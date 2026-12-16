@@ -10,18 +10,19 @@ type PublicProviderClaim = {
 	};
 };
 
-export const appUrl = 'https://app.openpo.st';
-export const managedSignupUrl = `${appUrl}/register?plan=founder&billing_period=monthly`;
-export const billingSettingsUrl = `${appUrl}/settings?tab=billing#billing`;
-export const userDocsUrl = 'https://openpo.st/docs/guides/quickstart';
-export const selfHostingDocsUrl = 'https://openpo.st/docs/self-hosting/';
+export const appUrl = 'https://app.postmovo.com';
+export const upstreamHostedAppUrl = 'https://app.openpo.st';
+export const managedSignupUrl = appUrl;
+export const billingSettingsUrl = `${upstreamHostedAppUrl}/settings?tab=billing#billing`;
+export const userDocsUrl = 'https://postmovo.com/docs/guides/quickstart';
+export const selfHostingDocsUrl = 'https://postmovo.com/docs/self-hosting/';
 export const developerDocsUrl =
 	'https://github.com/getopenpost/openpost/blob/main/docs/development/index.md';
 export const agentPublishingDocsUrl = 'https://openpo.st/docs/automate';
 export const docsUrl = userDocsUrl;
 export const githubUrl = 'https://github.com/getopenpost/openpost';
 export const siteUrl = 'https://openpo.st';
-export const discordCommunityUrl = 'https://discord.com/invite/u2QwukmY4W';
+export const discordCommunityUrl = 'https://discord.com/channels/1582733902261522575/1582733903595045076';
 export const supportEmail = 'openpost@rgo.pt';
 export const supportMailUrl = `mailto:${supportEmail}`;
 export const demoVideoUrl = 'https://www.youtube.com/watch?v=eiwOnwxanTQ';
@@ -216,7 +217,7 @@ export const managedPaymentExpectation = purchaseTerms.card_required
 	? `${dueToday} is due today. A card is required at checkout.`
 	: `${dueToday} is due today. No card is required at checkout.`;
 const managedAccessSummary = `Start with a ${purchaseTerms.trial_days}-day free trial. ${managedCardRequirement}, and you can cancel before the first charge.`;
-export const managedTrialNote = `${purchaseTerms.trial_days} days free. ${dueToday} today. ${purchaseTerms.card_required ? 'Card required.' : 'No card required.'}`;
+export const managedTrialNote = 'PostMovo test workspace. No PostMovo checkout on this preview.';
 
 const formatUSD = (value: number) => `$${value.toLocaleString('en-US')}`;
 const formatLimit = (count: number, singular: string, plural = `${singular}s`) =>
@@ -1225,7 +1226,7 @@ const platformImplementations = [
 		],
 		verification:
 			'Publish a test commit and confirm the link before you rely on scheduled commits.',
-		docsUrl: 'https://openpo.st/docs/self-hosting/integrations/devnull'
+		docsUrl: 'https://postmovo.com/docs/self-hosting/integrations/devnull'
 	}
 ] as const;
 

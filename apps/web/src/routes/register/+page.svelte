@@ -341,7 +341,7 @@
 </svelte:head>
 
 {#if (configurationLoading && !authConfiguration) || invitationLoading}
-	<StandaloneShell title="OpenPost" logoHref="/" loading loadingLabel={m.common_loading()} />
+	<StandaloneShell title="PostMovo" logoHref="/" loading loadingLabel={m.common_loading()} />
 {:else if authConfiguration?.waitlist_enabled && !invitation}
 	<HostedWaitlist privacyURL={authConfiguration.privacy_url} loginHref={loginTarget()} />
 {:else}
@@ -458,7 +458,7 @@
 					<Label for="legal-acceptance" class="block min-w-0 flex-1 text-sm leading-5 font-normal">
 						{m.auth_register_legal_prefix()}
 						<a
-							{...externalHref(authConfiguration.terms_url, 'https://openpo.st/terms')}
+							{...externalHref(authConfiguration.terms_url, 'https://postmovo.com/terms')}
 							target="_blank"
 							rel="noreferrer"
 							class="font-medium text-primary underline-offset-4 hover:underline"
@@ -466,7 +466,7 @@
 						>
 						{m.auth_register_legal_join()}
 						<a
-							{...externalHref(authConfiguration.privacy_url, 'https://openpo.st/privacy')}
+							{...externalHref(authConfiguration.privacy_url, 'https://postmovo.com/privacy')}
 							target="_blank"
 							rel="noreferrer"
 							class="font-medium text-primary underline-offset-4 hover:underline"

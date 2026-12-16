@@ -9,7 +9,7 @@
 	<div class="band" data-dither-panel use:ditherSurface use:reveal={{ kind: 'zoom' }}>
 		<h2 id="mid-cta-title">Schedule your first post.</h2>
 		<div class="actions">
-			<Button size="lg" class="marketing-cta" href={managedSignupUrl}>Start your free trial</Button>
+			<Button size="lg" class="marketing-cta" href={managedSignupUrl}>Open test workspace</Button>
 			<p class="note">{managedTrialNote}</p>
 		</div>
 	</div>

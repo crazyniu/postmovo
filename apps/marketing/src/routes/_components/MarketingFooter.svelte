@@ -66,7 +66,7 @@
 		<div class="sendoff-copy">
 			<h2>Go make something<br /><HeroAccent>worth sharing.</HeroAccent></h2>
 			<Button href={managedSignupUrl} size="lg" class="marketing-cta"
-				>Start your free trial <ArrowRight data-icon="inline-end" /></Button
+				>Open test workspace <ArrowRight data-icon="inline-end" /></Button
 			>
 			<p class="sendoff-proof">
 				<span>{managedTrialNote}</span>
@@ -93,7 +93,7 @@
 				<a
 					href={resolve('/')}
 					class="focus-ring inline-flex min-h-11 items-center gap-2 rounded-md"
-					aria-label="OpenPost home"
+					aria-label="PostMovo home"
 				>
 					<ThemeImage
 						lightSrc="/assets/brand/logo.svg"
@@ -104,20 +104,15 @@
 						class="shrink-0"
 					/>
 					<span class="font-brand text-[15px] leading-none font-semibold tracking-[-0.02em]"
-						>OpenPost</span
+						>PostMovo</span
 					>
 				</a>
 				<p class="mt-2 max-w-xs text-[15px] leading-6">
 					Write posts, edit images and videos, and plan your week.
 				</p>
-				<p class="mt-2 text-sm leading-6 text-muted-foreground">Operated by Rodrigo Martins Dias</p>
-				<a
-					{...externalHref('https://www.google.com/preferences/source?q=openpo.st')}
-					target="_blank"
-					rel="noopener noreferrer"
-					class="focus-ring mt-1 inline-flex min-h-11 items-center gap-1 rounded-md text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
-				>
-					Prefer OpenPost on Google <ArrowUpRight class="size-3.5" aria-hidden="true" />
+				<p class="mt-2 text-sm leading-6 text-muted-foreground">Based on the OpenPost open-source project.</p>
+				<a href="/source/postmovo-source.tar.gz" class="focus-ring mt-1 inline-flex min-h-11 items-center rounded-md text-sm text-muted-foreground underline-offset-4 hover:underline">
+					Download corresponding source (AGPL-3.0)
 				</a>
 			</div>
 
@@ -176,8 +171,8 @@
 	</div>
 	<div class="footer-bottom marketing-shell">
 		<p class="footer-legal-note">
-			<span>© 2026 OpenPost</span>
-			<span>Made in Porto. For your business.</span>
+			<span>Based on OpenPost · © 2026 OpenPost</span>
+			<span>PostMovo test preview.</span>
 		</p>
 		<div class="footer-legal">
 			<button
@@ -194,9 +189,9 @@
 			<button type="button" class="focus-ring" onclick={openTelemetryPreferences}>
 				Cookie preferences
 			</button>
-			<a class="focus-ring" href={resolve('privacy')}>Privacy</a>
-			<a class="focus-ring" href={resolve('terms')}>Terms</a>
-			<a class="focus-ring" href={resolve('refunds')}>Refunds</a>
+			<a class="focus-ring" href={resolve('privacy')}>OpenPost Privacy</a>
+			<a class="focus-ring" href={resolve('terms')}>OpenPost Terms</a>
+			<a class="focus-ring" href={resolve('refunds')}>OpenPost Refunds</a>
 			<a class="focus-ring" href={resolve('trust')}>Your data</a>
 		</div>
 	</div>

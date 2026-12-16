@@ -169,7 +169,7 @@
 		<a
 			class="focus-ring inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md"
 			href={resolve('/')}
-			aria-label="OpenPost home"
+			aria-label="PostMovo home"
 		>
 			<ThemeImage
 				lightSrc="/assets/brand/logo.svg"
@@ -182,7 +182,7 @@
 			/>
 			<span
 				class="hidden font-brand text-[15px] leading-none font-semibold tracking-[-0.02em] min-[360px]:inline"
-				>OpenPost</span
+				>PostMovo</span
 			>
 		</a>
 		<GitHubStarPill class="max-sm:hidden" />
@@ -402,7 +402,7 @@
 				>Sign in</a
 			>
 			<Button href={managedSignupUrl} size="lg" class="nav-cta ml-1">
-				Start free trial
+				Open test workspace
 				<ArrowRight data-icon="inline-end" class="hidden sm:block" />
 			</Button>
 			<Button

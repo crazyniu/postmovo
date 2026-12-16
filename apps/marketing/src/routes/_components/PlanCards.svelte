@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { planCatalog } from '@openpost/plan-catalog';
 	import { Button } from '@openpost/ui/components/button';
-	import { appUrl } from '../_marketing';
+	import { upstreamHostedAppUrl } from '../_marketing';
 	import AnimatedPrice from './AnimatedPrice.svelte';
 	import { reveal, STAGGER_MS } from './motion/reveal';
 
@@ -45,10 +45,10 @@
 					>
 				</p>
 				<Button
-					href={`${appUrl}/register?plan=${plan.id}&billing_period=${billingPeriod}`}
+					href={`${upstreamHostedAppUrl}/register?plan=${plan.id}&billing_period=${billingPeriod}`}
 					variant={plan.featured ? 'default' : 'outline'}
 					size="lg"
-					class="marketing-cta plan-button">Start {plan.name}</Button
+					class="marketing-cta plan-button">View {plan.name} on OpenPost</Button
 				>
 			</article>
 		</li>

@@ -195,7 +195,7 @@
 	</div>
 	<div class="trial">
 		<Button href={managedSignupUrl} size="lg" class="marketing-cta"
-			>Start your free trial <ArrowRight data-icon="inline-end" /></Button
+			>Open test workspace <ArrowRight data-icon="inline-end" /></Button
 		>
 		<p class="trial-note">{managedTrialNote}</p>
 	</div>
