@@ -160,9 +160,9 @@
 <header class="border-b py-14 sm:py-20">
 	<div class="reading-shell">
 		<p class="section-label">Legal</p>
-		<h1 class="mt-4 text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
+		<h2 class="mt-4 text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
 			Privacy Policy
-		</h1>
+		</h2>
 		<p class="mt-5 text-lg leading-8 text-muted-foreground">
 			What the hosted OpenPost service processes, why it does so, and the choices available to you.
 		</p>
