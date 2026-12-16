@@ -120,7 +120,7 @@
 	<link
 		rel="alternate"
 		type="application/atom+xml"
-		href="https://openpo.st/changelog.xml"
+		href="https://postmovo.com/changelog.xml"
 		title="OpenPost changelog"
 	/>
 	<meta name="robots" content="index, follow" />
@@ -146,7 +146,7 @@
 		<link
 			rel="alternate"
 			type="text/markdown"
-			href="https://openpo.st/sitemap.md"
+			href="https://postmovo.com/sitemap.md"
 			title="Markdown sitemap"
 		/>
 

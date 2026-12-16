@@ -12,7 +12,7 @@ FIRST VIEWPORT: Brand and sign-in sit above the offer; entry price and trial ter
 	import { hostedPlans, type HostedPlanID } from '#lib/billing.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
-	const productSite = 'https://openpo.st';
+	const productSite = 'https://postmovo.com';
 	const planBestFor = {
 		founder: m.settings_plan_founder_description,
 		team: m.settings_plan_team_description,
@@ -40,7 +40,7 @@ FIRST VIEWPORT: Brand and sign-in sit above the offer; entry price and trial ter
 <svelte:head>
 	<title>{appBranding.title(m.public_home_meta_title())}</title>
 	<meta name="description" content={m.public_home_meta_description()} />
-	<link rel="canonical" href="https://app.openpo.st/" />
+	<link rel="canonical" href="https://app.postmovo.com/" />
 </svelte:head>
 
 <div
@@ -57,7 +57,7 @@ FIRST VIEWPORT: Brand and sign-in sit above the offer; entry price and trial ter
 			>
 				<Logo width={36} height={28} decorative />
 				<span class="font-brand text-sm leading-none font-semibold tracking-[-0.02em]"
-					>shopmovo</span
+					>PostMovo</span
 				>
 			</a>
 			<div class="flex items-center gap-1.5">

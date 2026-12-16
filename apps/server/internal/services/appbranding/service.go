@@ -91,7 +91,7 @@ type Service struct {
 func New(db *bun.DB, storage mediastore.BlobStorage) *Service {
 	return &Service{db: db, storage: storage}
 }
-func Default() Profile { return Profile{DisplayName: "shopmovo"} }
+func Default() Profile { return Profile{DisplayName: "PostMovo"} }
 
 // load reads the organization's branding. Without a saved name it uses the
 // organization name, so turning branding on never shows a blank.

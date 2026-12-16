@@ -93,7 +93,7 @@
 				<a
 					href={resolve('/')}
 					class="focus-ring inline-flex min-h-11 items-center gap-2 rounded-md"
-					aria-label="shopmovo home"
+					aria-label="PostMovo home"
 				>
 					<ThemeImage
 						lightSrc="/assets/brand/logo.svg"
@@ -104,7 +104,7 @@
 						class="shrink-0"
 					/>
 					<span class="font-brand text-[15px] leading-none font-semibold tracking-[-0.02em]"
-						>shopmovo</span
+						>PostMovo</span
 					>
 				</a>
 				<p class="mt-2 max-w-xs text-[15px] leading-6">

@@ -341,7 +341,7 @@
 </svelte:head>
 
 {#if (configurationLoading && !authConfiguration) || invitationLoading}
-	<StandaloneShell title="shopmovo" logoHref="/" loading loadingLabel={m.common_loading()} />
+	<StandaloneShell title="PostMovo" logoHref="/" loading loadingLabel={m.common_loading()} />
 {:else if authConfiguration?.waitlist_enabled && !invitation}
 	<HostedWaitlist privacyURL={authConfiguration.privacy_url} loginHref={loginTarget()} />
 {:else}

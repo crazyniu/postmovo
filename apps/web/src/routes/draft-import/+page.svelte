@@ -94,7 +94,7 @@
 <div class="mx-auto flex min-h-dvh w-full max-w-lg flex-col justify-center gap-4 px-4 py-12">
 	{#if failed}
 		<InlineNotice tone="error" message={m.tool_draft_transfer_failed()} />
-		<Button href="https://openpo.st/tools" variant="outline">{m.tool_draft_back_to_tools()}</Button>
+		<Button href="https://postmovo.com/tools" variant="outline">{m.tool_draft_back_to_tools()}</Button>
 	{:else}
 		<p role="status">{m.tool_draft_opening()}</p>
 	{/if}
