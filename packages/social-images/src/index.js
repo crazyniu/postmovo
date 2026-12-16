@@ -334,10 +334,10 @@ const staticMarketingEntries = [
   {
     path: "/privacy",
     key: "privacy",
-    title: "Privacy Policy: how OpenPost handles your data",
-    socialTitle: "OpenPost privacy policy.",
+    title: "PostMovo Privacy Policy",
+    socialTitle: "PostMovo privacy policy.",
     description:
-      "Read how OpenPost collects, uses, shares, protects, exports, and deletes your data in the Hosted service, and who to contact about privacy.",
+      "Read how PostMovo uses your data and how to request deletion.",
     label: "Legal",
     kind: "document",
     agentRepresentation: "static",
