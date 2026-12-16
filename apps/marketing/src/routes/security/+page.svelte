@@ -97,7 +97,7 @@
 		{/snippet}
 		{#snippet actions()}
 			<Button href={managedSignupUrl} size="lg"
-				>Open test workspace <ArrowRight data-icon="inline-end" /></Button
+				>Start your free trial <ArrowRight data-icon="inline-end" /></Button
 			>
 			<p class="trial-note">{managedTrialNote}</p>
 		{/snippet}

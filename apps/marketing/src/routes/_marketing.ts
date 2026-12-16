@@ -11,17 +11,16 @@ type PublicProviderClaim = {
 };
 
 export const appUrl = 'https://app.postmovo.com';
-export const upstreamHostedAppUrl = 'https://app.openpo.st';
-export const managedSignupUrl = appUrl;
-export const billingSettingsUrl = `${upstreamHostedAppUrl}/settings?tab=billing#billing`;
+export const managedSignupUrl = `${appUrl}/register?plan=founder&billing_period=monthly`;
+export const billingSettingsUrl = `${appUrl}/settings?tab=billing#billing`;
 export const userDocsUrl = 'https://postmovo.com/docs/guides/quickstart';
 export const selfHostingDocsUrl = 'https://postmovo.com/docs/self-hosting/';
 export const developerDocsUrl =
 	'https://github.com/getopenpost/openpost/blob/main/docs/development/index.md';
-export const agentPublishingDocsUrl = 'https://openpo.st/docs/automate';
+export const agentPublishingDocsUrl = 'https://postmovo.com/docs/automate';
 export const docsUrl = userDocsUrl;
 export const githubUrl = 'https://github.com/getopenpost/openpost';
-export const siteUrl = 'https://openpo.st';
+export const siteUrl = 'https://postmovo.com';
 export const discordCommunityUrl = 'https://discord.com/channels/1582733902261522575/1582733903595045076';
 export const supportEmail = 'openpost@rgo.pt';
 export const supportMailUrl = `mailto:${supportEmail}`;
@@ -70,7 +69,7 @@ const navigationRegistry: readonly MarketingNavigationItem[] = [
 	},
 	{
 		label: 'Workflows',
-		href: 'https://openpo.st/docs/workflows',
+		href: 'https://postmovo.com/docs/workflows',
 		footerGroup: 'Product',
 		surfaces: ['footer']
 	},
@@ -217,7 +216,7 @@ export const managedPaymentExpectation = purchaseTerms.card_required
 	? `${dueToday} is due today. A card is required at checkout.`
 	: `${dueToday} is due today. No card is required at checkout.`;
 const managedAccessSummary = `Start with a ${purchaseTerms.trial_days}-day free trial. ${managedCardRequirement}, and you can cancel before the first charge.`;
-export const managedTrialNote = 'PostMovo test workspace. No PostMovo checkout on this preview.';
+export const managedTrialNote = `${purchaseTerms.trial_days} days free. ${dueToday} today. ${purchaseTerms.card_required ? 'Card required.' : 'No card required.'}`;
 
 const formatUSD = (value: number) => `$${value.toLocaleString('en-US')}`;
 const formatLimit = (count: number, singular: string, plural = `${singular}s`) =>
@@ -325,7 +324,7 @@ const platformImplementations = [
 			'Polls, quote posts, and other format settings remain subject to the account API tier.'
 		],
 		verification: 'Check OAuth, account limits, and each post type you plan to use.',
-		docsUrl: 'https://openpo.st/docs/guides/accounts'
+		docsUrl: 'https://postmovo.com/docs/guides/accounts'
 	},
 	{
 		slug: 'mastodon',
@@ -376,7 +375,7 @@ const platformImplementations = [
 		],
 		verification:
 			'Check the server rules and publish one media test before you rely on a new server.',
-		docsUrl: 'https://openpo.st/docs/guides/accounts'
+		docsUrl: 'https://postmovo.com/docs/guides/accounts'
 	},
 	{
 		slug: 'pixelfed',
@@ -427,7 +426,7 @@ const platformImplementations = [
 		],
 		verification:
 			'Check the server rules and publish one photo test before you rely on a new server.',
-		docsUrl: 'https://openpo.st/docs/guides/accounts'
+		docsUrl: 'https://postmovo.com/docs/guides/accounts'
 	},
 	{
 		slug: 'peertube',
@@ -472,7 +471,7 @@ const platformImplementations = [
 			'One adapter registration is maintained per PeerTube instance.'
 		],
 		verification: 'Upload one test video and confirm it finishes transcoding before scheduling.',
-		docsUrl: 'https://openpo.st/docs/guides/accounts'
+		docsUrl: 'https://postmovo.com/docs/guides/accounts'
 	},
 	{
 		slug: 'lemmy',
@@ -522,7 +521,7 @@ const platformImplementations = [
 			'Removed remote posts are reported, never reposted automatically.'
 		],
 		verification: 'Post one test discussion and confirm it is visible in the target community.',
-		docsUrl: 'https://openpo.st/docs/guides/accounts'
+		docsUrl: 'https://postmovo.com/docs/guides/accounts'
 	},
 	{
 		slug: 'piefed',
@@ -572,7 +571,7 @@ const platformImplementations = [
 			'Removed remote posts are reported, never reposted automatically.'
 		],
 		verification: 'Post one test discussion and confirm it is visible in the target community.',
-		docsUrl: 'https://openpo.st/docs/guides/accounts'
+		docsUrl: 'https://postmovo.com/docs/guides/accounts'
 	},
 	{
 		slug: 'bluesky',
@@ -628,7 +627,7 @@ const platformImplementations = [
 		],
 		verification:
 			'Text and image posts work in OpenPost. Test video with the account before a scheduled campaign.',
-		docsUrl: 'https://openpo.st/docs/guides/accounts'
+		docsUrl: 'https://postmovo.com/docs/guides/accounts'
 	},
 	{
 		slug: 'linkedin',
@@ -685,7 +684,7 @@ const platformImplementations = [
 		],
 		verification:
 			'OAuth success alone does not prove every publishing permission; test the formats your team will schedule.',
-		docsUrl: 'https://openpo.st/docs/guides/accounts'
+		docsUrl: 'https://postmovo.com/docs/guides/accounts'
 	},
 	{
 		slug: 'threads',
@@ -741,7 +740,7 @@ const platformImplementations = [
 		],
 		verification:
 			'Verify that Meta can fetch the exact production media URL before scheduling media-heavy work.',
-		docsUrl: 'https://openpo.st/docs/guides/accounts'
+		docsUrl: 'https://postmovo.com/docs/guides/accounts'
 	},
 	{
 		slug: 'facebook',
@@ -797,7 +796,7 @@ const platformImplementations = [
 		],
 		verification:
 			'Do not plan a launch around this integration until Page selection and every required format pass a live test.',
-		docsUrl: 'https://openpo.st/docs/guides/accounts'
+		docsUrl: 'https://postmovo.com/docs/guides/accounts'
 	},
 	{
 		slug: 'instagram',
@@ -853,7 +852,7 @@ const platformImplementations = [
 		],
 		verification:
 			'Test each planned format—feed, carousel, Story, and Reel—because one successful format does not prove the others.',
-		docsUrl: 'https://openpo.st/docs/guides/accounts'
+		docsUrl: 'https://postmovo.com/docs/guides/accounts'
 	},
 	{
 		slug: 'tiktok',
@@ -905,7 +904,7 @@ const platformImplementations = [
 		],
 		verification:
 			'Do not use it for real posts until TikTok approves the app and your posting test works.',
-		docsUrl: 'https://openpo.st/docs/guides/accounts'
+		docsUrl: 'https://postmovo.com/docs/guides/accounts'
 	},
 	{
 		slug: 'youtube',
@@ -956,7 +955,7 @@ const platformImplementations = [
 		],
 		verification:
 			'Confirm upload, processing completion, thumbnail, playlist, and final privacy on the production channel.',
-		docsUrl: 'https://openpo.st/docs/guides/accounts'
+		docsUrl: 'https://postmovo.com/docs/guides/accounts'
 	},
 	{
 		slug: 'pinterest',
@@ -1010,7 +1009,7 @@ const platformImplementations = [
 		],
 		verification:
 			'Check the OpenPost result and the Pin on the chosen board after the first publish.',
-		docsUrl: 'https://openpo.st/docs/guides/accounts'
+		docsUrl: 'https://postmovo.com/docs/guides/accounts'
 	},
 	{
 		slug: 'googlebusiness',
@@ -1066,7 +1065,7 @@ const platformImplementations = [
 		],
 		verification:
 			'Wait for Google to accept the first post, then check it on the Business Profile.',
-		docsUrl: 'https://openpo.st/docs/guides/accounts'
+		docsUrl: 'https://postmovo.com/docs/guides/accounts'
 	},
 	{
 		slug: 'telegram',
@@ -1117,7 +1116,7 @@ const platformImplementations = [
 			'Post the command inside the destination chat. A command sent anywhere else does nothing.'
 		],
 		verification: 'Send a test message to the exact chat and confirm it arrives before scheduling.',
-		docsUrl: 'https://openpo.st/docs/guides/accounts'
+		docsUrl: 'https://postmovo.com/docs/guides/accounts'
 	},
 	{
 		slug: 'discord',
@@ -1169,7 +1168,7 @@ const platformImplementations = [
 		],
 		verification:
 			'Test the exact webhook and file type before you rely on it for scheduled messages.',
-		docsUrl: 'https://openpo.st/docs/guides/accounts'
+		docsUrl: 'https://postmovo.com/docs/guides/accounts'
 	},
 	{
 		slug: 'devnull',
@@ -1412,7 +1411,7 @@ export const faqs = [
 			'OpenPost shows which account failed and what went wrong. Review the error and retry the accounts that can be retried, without publishing the successful ones again.',
 		learnMore: {
 			label: 'Help with scheduled posts',
-			href: 'https://openpo.st/docs/guides/scheduling'
+			href: 'https://postmovo.com/docs/guides/scheduling'
 		}
 	},
 	{
@@ -1423,7 +1422,7 @@ export const faqs = [
 			'Yes. See account growth and post results when your social network provides them. Available numbers, comments, and replies vary by connected account.',
 		learnMore: {
 			label: 'Learn about results',
-			href: 'https://openpo.st/docs/guides/analytics'
+			href: 'https://postmovo.com/docs/guides/analytics'
 		}
 	},
 	{

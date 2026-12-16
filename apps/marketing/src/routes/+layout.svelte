@@ -58,7 +58,9 @@
 	onMount(() => {
 		soundPreferences.initialize();
 		configureTelemetry({
-			enabled: false,
+			enabled: Boolean(
+				import.meta.env.VITE_POSTHOG_PROJECT_TOKEN && import.meta.env.VITE_POSTHOG_API_HOST
+			),
 			projectToken: import.meta.env.VITE_POSTHOG_PROJECT_TOKEN,
 			apiHost: import.meta.env.VITE_POSTHOG_API_HOST,
 			uiHost: import.meta.env.VITE_POSTHOG_UI_HOST,
@@ -121,8 +123,8 @@
 		href="https://openpo.st/changelog.xml"
 		title="OpenPost changelog"
 	/>
-	<meta name="robots" content="noindex, nofollow" />
-	<meta property="og:site_name" content="PostMovo" />
+	<meta name="robots" content="index, follow" />
+	<meta property="og:site_name" content="OpenPost" />
 	<meta property="og:type" content="website" />
 	<meta property="og:title" content={social.socialTitle} />
 	<meta property="og:description" content={social.description} />
@@ -179,7 +181,6 @@
 
 <div data-theme-button="dither" class="min-h-screen bg-background text-foreground">
 	<MarketingNav />
-	<p class="marketing-shell py-2 text-sm text-muted-foreground">PostMovo test preview. Pricing, policies and checkout links are OpenPost references, not PostMovo offers or policies.</p>
 	<main id="main-content">
 		{@render children()}
 	</main>

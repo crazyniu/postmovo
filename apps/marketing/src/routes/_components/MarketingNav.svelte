@@ -402,7 +402,7 @@
 				>Sign in</a
 			>
 			<Button href={managedSignupUrl} size="lg" class="nav-cta ml-1">
-				Open test workspace
+				Start free trial
 				<ArrowRight data-icon="inline-end" class="hidden sm:block" />
 			</Button>
 			<Button

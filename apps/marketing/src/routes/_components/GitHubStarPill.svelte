@@ -1,10 +1,10 @@
 <script lang="ts" module>
-	import { upstreamHostedAppUrl } from '../_marketing';
+	import { appUrl } from '../_marketing';
 
 	// The header and footer both show the count; one request serves every instance on a page.
 	let starCountRequest: Promise<number | null> | undefined;
 	function loadStarCount() {
-		starCountRequest ??= fetch(`${upstreamHostedAppUrl}/api/v1/github-stars`, { cache: 'no-store' })
+		starCountRequest ??= fetch(`${appUrl}/api/v1/github-stars`, { cache: 'no-store' })
 			.then(async (response) => {
 				if (!response.ok) return null;
 				// SAFETY: The value is checked for an integer and non-negative range immediately below.

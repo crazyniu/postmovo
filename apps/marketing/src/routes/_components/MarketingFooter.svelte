@@ -66,7 +66,7 @@
 		<div class="sendoff-copy">
 			<h2>Go make something<br /><HeroAccent>worth sharing.</HeroAccent></h2>
 			<Button href={managedSignupUrl} size="lg" class="marketing-cta"
-				>Open test workspace <ArrowRight data-icon="inline-end" /></Button
+				>Start your free trial <ArrowRight data-icon="inline-end" /></Button
 			>
 			<p class="sendoff-proof">
 				<span>{managedTrialNote}</span>
@@ -110,9 +110,14 @@
 				<p class="mt-2 max-w-xs text-[15px] leading-6">
 					Write posts, edit images and videos, and plan your week.
 				</p>
-				<p class="mt-2 text-sm leading-6 text-muted-foreground">Based on the OpenPost open-source project.</p>
-				<a href="https://postmovo.com/source/postmovo-source.tar.gz" class="focus-ring mt-1 inline-flex min-h-11 items-center rounded-md text-sm text-muted-foreground underline-offset-4 hover:underline">
-					Download corresponding source (AGPL-3.0)
+				<p class="mt-2 text-sm leading-6 text-muted-foreground">OpenPost upstream author: Rodrigo Martins Dias</p>
+				<a
+					{...externalHref('https://www.google.com/preferences/source?q=postmovo.com')}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="focus-ring mt-1 inline-flex min-h-11 items-center gap-1 rounded-md text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
+				>
+					Prefer PostMovo on Google <ArrowUpRight class="size-3.5" aria-hidden="true" />
 				</a>
 			</div>
 
@@ -171,10 +176,11 @@
 	</div>
 	<div class="footer-bottom marketing-shell">
 		<p class="footer-legal-note">
-			<span>Based on OpenPost · © 2026 OpenPost</span>
-			<span>PostMovo test preview.</span>
+			<span>© 2026 OpenPost</span>
+			<span>Made in Porto. For your business.</span>
 		</p>
 		<div class="footer-legal">
+			<a href="https://postmovo.com/source/postmovo-source.tar.gz" class="focus-ring">Source (AGPL-3.0)</a>
 			<button
 				type="button"
 				class="focus-ring"
@@ -189,9 +195,9 @@
 			<button type="button" class="focus-ring" onclick={openTelemetryPreferences}>
 				Cookie preferences
 			</button>
-			<a class="focus-ring" href={resolve('privacy')}>OpenPost Privacy</a>
-			<a class="focus-ring" href={resolve('terms')}>OpenPost Terms</a>
-			<a class="focus-ring" href={resolve('refunds')}>OpenPost Refunds</a>
+			<a class="focus-ring" href={resolve('privacy')}>Privacy</a>
+			<a class="focus-ring" href={resolve('terms')}>Terms</a>
+			<a class="focus-ring" href={resolve('refunds')}>Refunds</a>
 			<a class="focus-ring" href={resolve('trust')}>Your data</a>
 		</div>
 	</div>

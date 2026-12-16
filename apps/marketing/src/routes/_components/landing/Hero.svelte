@@ -41,7 +41,7 @@
 					size="lg"
 					class="marketing-cta"
 					aria-describedby="trial-terms"
-					>Open test workspace <ArrowRight data-icon="inline-end" /></Button
+					>Start your free trial <ArrowRight data-icon="inline-end" /></Button
 				>
 				<a href={demoVideoUrl} class="focus-ring marketing-link" target="_blank" rel="noreferrer"
 					><Play size={16} aria-hidden="true" /> Watch demo</a

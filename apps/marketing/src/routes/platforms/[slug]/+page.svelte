@@ -50,7 +50,7 @@
 				</h1>
 				<p class="marketing-copy">{story.intro}</p>
 				<Button href={managedSignupUrl} size="lg" class="marketing-cta"
-					>Open test workspace <ArrowRight data-icon="inline-end" /></Button
+					>Start your free trial <ArrowRight data-icon="inline-end" /></Button
 				>
 				<p class="trial-note">{managedTrialNote}</p>
 				<aside class="availability" aria-label={`${platform.name} availability`}>

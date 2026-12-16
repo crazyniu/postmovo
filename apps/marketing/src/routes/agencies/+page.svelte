@@ -7,7 +7,7 @@
 	import { ditherSurface } from '@openpost/dither';
 	import { Button } from '@openpost/ui/components/button';
 	import {
-		upstreamHostedAppUrl,
+		appUrl,
 		discordCommunityUrl,
 		faqs as siteFaqs,
 		managedTrialNote,
@@ -23,7 +23,7 @@
 	import { reveal } from '../_components/motion/reveal';
 
 	const agencyPlan = plans.find((plan) => plan.id === 'agency') ?? plans[plans.length - 1];
-	const agencySignupUrl = `${upstreamHostedAppUrl}/register?plan=${agencyPlan.id}&billing_period=monthly`;
+	const agencySignupUrl = `${appUrl}/register?plan=${agencyPlan.id}&billing_period=monthly`;
 
 	// A capture shown at one region: x, y, w, h are fractions of the full image.
 	type Crop = {
@@ -175,7 +175,7 @@
 		{/snippet}
 		{#snippet actions()}
 			<Button href={agencySignupUrl} size="lg" class="marketing-cta">
-				View OpenPost agency plan
+				Start your free trial
 				<ArrowRight data-icon="inline-end" />
 			</Button><a class="focus-ring marketing-link" href={resolve('/pricing')}
 				>Compare plans <ArrowUpRight size={16} /></a
@@ -368,7 +368,7 @@
 				</p>
 				<div class="plan-line-actions">
 					<Button href={agencySignupUrl} size="lg" class="marketing-cta">
-						View OpenPost agency plan
+						Start your free trial
 						<ArrowRight data-icon="inline-end" />
 					</Button>
 					<p class="trial-note">{managedTrialNote}</p>
