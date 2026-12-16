@@ -1,0 +1,67 @@
+name: Repository policy
+
+# PostMovo fork: the default-branch ruleset requires this check. It stays fast
+# and dependency-free; the full gates live in ci.yml.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: [main, dev/postmovo-brand]
+
+permissions:
+  contents: read
+
+jobs:
+  repository-policy:
+    name: repository-policy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Keep internal documents out of the public repository
+        run: |
+          tracked="$(git ls-files -- docs/postmovo)"
+          if [ -n "$tracked" ]; then
+            echo "::error::docs/postmovo/ holds internal documents. Keep them in the private postmovo-internal repository."
+            echo "$tracked"
+            exit 1
+          fi
+
+      - name: Pull request title is an English Conventional Commit
+        if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          python3 - <<'PY'
+          import os, re, sys
+          title = os.environ["TITLE"]
+          kinds = "feat|fix|docs|ci|chore|refactor|test|perf|build|style|revert"
+          if not re.match(rf"^({kinds})(\([a-z0-9./-]+\))?!?: \S", title):
+              print(f"::error::Use a Conventional Commit title, for example 'fix: ...'. Got: {title}")
+              sys.exit(1)
+          if re.search(r"[぀-ヿ㐀-鿿가-힯＀-￯]", title):
+              print("::error::Write the pull request title in English.")
+              sys.exit(1)
+          PY
+
+      - name: Commit messages are in English
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git log --format='%H%n%B%n--end--' "$BASE_SHA..$HEAD_SHA" > "$RUNNER_TEMP/messages.txt"
+          python3 - "$RUNNER_TEMP/messages.txt" <<'PY'
+          import re, sys
+          text = open(sys.argv[1], encoding="utf-8").read()
+          bad = [block.splitlines()[0] for block in text.split("--end--\n")
+                 if re.search(r"[぀-ヿ㐀-鿿가-힯＀-￯]", block)]
+          if bad:
+              print("::error::Write commit messages in English. Offending commits:")
+              print("\n".join(bad))
+              sys.exit(1)
+          PY

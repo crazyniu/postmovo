@@ -28,7 +28,7 @@ Load only the branch the task needs:
 | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | Substantial, ambiguous, or multi-ticket work                            | `agent-workflow`; the matching GitHub issue for the current spec, priority, and execution state |
 | Product scope, public copy, provider support, or capability claims      | `README.md` for current public claims and readiness; `PRODUCT.md` for purpose, terms, and scope |
-| PostMovo requirements, pricing, platform apps, competitors              | `docs/postmovo/prd/README.md` (owner PRD, Chinese) and its numbered pages                       |
+| PostMovo requirements, pricing, platform apps, competitors              | Private `postmovo-internal` repository, checked out at `docs/postmovo/`; never commit it here   |
 | UI, visual, or user-facing copy changes                                 | `docs/specs/calm-ux.md`, `ux-consistency`, `DESIGN.md`; add `impeccable` for design critique    |
 | Public documentation structure, prose, examples, or images              | `documentation` and `unslop`; preserve complete tasks, useful images, and old routes            |
 | Public SEO, search discovery, or agent access audits                    | `openpost-seo`; verify live findings against the marketing and documentation source owners      |
