@@ -549,6 +549,43 @@
 			<a href="https://www.cnpd.pt/">Comissão Nacional de Proteção de Dados (CNPD)</a>.
 		</p>
 
+		<h2 id="data-deletion">Data deletion instructions for PostMovo</h2>
+		<p>
+			These steps apply to the PostMovo instance at <a href="https://app.postmovo.com/"
+				>app.postmovo.com</a
+			>, not to accounts on the OpenPost Hosted service.
+		</p>
+		<ol>
+			<li>
+				To disconnect a social account, open <a href="https://app.postmovo.com/accounts"
+					>Accounts</a
+				> and choose <strong>Remove connection</strong>. If several destinations share a grant,
+				choose <strong>Remove saved authorization</strong> to remove its saved credentials. To
+				revoke access at the social network, also remove the app in that network's settings. For
+				Facebook-linked accounts, check <a href="https://www.facebook.com/settings?tab=business_tools"
+					>Facebook Business Integrations</a
+				>.
+			</li>
+			<li>
+				To request deletion of your PostMovo account and its personal workspace data, go to
+				<a href="https://app.postmovo.com/settings?tab=security">Settings → Security</a>. In
+				<strong>Delete account</strong>, select <strong>Review account deletion</strong>, review
+				the impact, and complete the identity confirmation. Resolve any ownership or billing blockers
+				the page lists before confirming deletion.
+			</li>
+			<li>
+				If you cannot sign in or want help removing specific connected-account data without closing
+				your whole account, use the contact address in our <a href="/terms">Terms of Service</a>.
+				Include your PostMovo account email and the connected platform, but never send a password
+				or access token.
+			</li>
+		</ol>
+		<p>
+			Removing a connection does not itself erase all previously saved data. Account deletion
+			does not automatically delete posts already published on a social network, and data owned
+			by a shared workspace may remain. Use the social network to remove posts there.
+		</p>
+
 		<h2>11. Security</h2>
 		<p>
 			OpenPost uses encrypted social account tokens, password hashing, secure session cookies,
