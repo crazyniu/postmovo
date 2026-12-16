@@ -6,7 +6,7 @@
 	let { editor }: { editor: 'image' | 'video' } = $props();
 	const isVideo = $derived(editor === 'video');
 	const url = $derived(
-		`${appUrl}/${editor}-editor?utm_source=postmovo.com&utm_medium=free-tool&utm_campaign=public-${editor}-editor`
+		`${appUrl}/${editor}-editor?utm_source=openpo.st&utm_medium=free-tool&utm_campaign=public-${editor}-editor`
 	);
 </script>
 

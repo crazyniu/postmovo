@@ -3,8 +3,8 @@ import type { ManifestOptions } from 'vite-plugin-pwa';
 export const appManifest = {
 	id: '/',
 	scope: '/',
-	name: 'PostMovo',
-	short_name: 'PostMovo',
+	name: 'OpenPost',
+	short_name: 'OpenPost',
 	description: 'Schedule and publish content across multiple social platforms.',
 	theme_color: '#b74c05',
 	background_color: '#faf9f7',

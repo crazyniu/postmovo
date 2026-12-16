@@ -13,7 +13,7 @@
 	</p>
 	<Button
 		size="lg"
-		href={`${appUrl}/video-editor/new?preset=quick-trim&utm_source=postmovo.com&utm_medium=free-tool&utm_campaign=quick-cut`}
+		href={`${appUrl}/video-editor/new?preset=quick-trim&utm_source=openpo.st&utm_medium=free-tool&utm_campaign=quick-cut`}
 		>Open Quick trim <ArrowRight data-icon="inline-end" /></Button
 	>
 	<small

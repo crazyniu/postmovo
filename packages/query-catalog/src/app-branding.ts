@@ -25,4 +25,4 @@ export function appBrandingQueryOptions(api: AppBrandingQueryAPI, workspaceId: s
   };
 }
 
-export const defaultAppBranding: AppBrandingProfile = { display_name: "PostMovo" };
+export const defaultAppBranding: AppBrandingProfile = { display_name: "OpenPost" };
