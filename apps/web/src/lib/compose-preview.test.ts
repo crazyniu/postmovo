@@ -236,7 +236,12 @@ describe('link card metadata', () => {
 			account: { ...account, platform },
 			mode: 'post',
 			segments: [
-				{ id: 'one', text: 'Launch day https://postmovo.com', url: 'https://postmovo.com', settings }
+				{
+					id: 'one',
+					text: 'Launch day https://postmovo.com',
+					url: 'https://postmovo.com',
+					settings
+				}
 			]
 		});
 	}
@@ -249,7 +254,7 @@ describe('link card metadata', () => {
 			title: 'OpenPost',
 			description: 'The all-in-one content team',
 			imageUrl: 'https://postmovo.com/og.png',
-			domain: 'openpo.st'
+			domain: 'postmovo.com'
 		});
 	});
 

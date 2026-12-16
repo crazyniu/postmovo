@@ -20,7 +20,7 @@ describe("richTextTokens", () => {
 
   it("shortens X links like t.co display URLs and links cashtags", () => {
     expect(entities(post, "x")).toEqual([
-      ["url", "openpo.st/docs/getting-st…"],
+      ["url", "postmovo.com/docs/getting…"],
       ["mention", "@rodrgds"],
       ["hashtag", "#buildinpublic"],
       ["cashtag", "$TSLA"],
@@ -91,12 +91,12 @@ describe("richTextTokens", () => {
 
   it("auto-links bare domains on networks that link them without false positives", () => {
     const text =
-      "Check openpo.st/docs and www.example.com (not v9.4.0 or index.ts or me@example.com)";
+      "Check postmovo.com/docs and www.example.com (not v9.4.0 or index.ts or me@example.com)";
     expect(entities(text, "x")).toEqual([
-      ["url", "openpo.st/docs"],
+      ["url", "postmovo.com/docs"],
       ["url", "example.com"],
     ]);
-    const bare = richTextTokens(text, "linkedin").find((t) => t.text === "openpo.st/docs");
+    const bare = richTextTokens(text, "linkedin").find((t) => t.text === "postmovo.com/docs");
     expect(bare?.href).toBe("https://postmovo.com/docs");
     // Mastodon and Discord do not auto-link bare domains without a scheme.
     expect(entities(text, "mastodon")).toEqual([]);
@@ -105,7 +105,10 @@ describe("richTextTokens", () => {
 
   it("highlights Reddit communities/users and Lemmy/PieFed mentions and markdown links", () => {
     expect(
-      entities("Crosspost from r/selfhosted by u/rodrgds — [guide](https://postmovo.com)", "reddit"),
+      entities(
+        "Crosspost from r/selfhosted by u/rodrgds — [guide](https://postmovo.com)",
+        "reddit",
+      ),
     ).toEqual([
       ["mention", "r/selfhosted"],
       ["mention", "u/rodrgds"],
