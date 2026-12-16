@@ -11,8 +11,8 @@ type PublicProviderClaim = {
 };
 
 export const appUrl = 'https://app.postmovo.com';
-export const managedSignupUrl = 'https://app.openpo.st/register?plan=founder&billing_period=monthly';
-export const billingSettingsUrl = 'https://app.openpo.st/settings?tab=billing#billing';
+export const managedSignupUrl = `${appUrl}/register?plan=founder&billing_period=monthly`;
+export const billingSettingsUrl = `${appUrl}/settings?tab=billing#billing`;
 export const userDocsUrl = 'https://postmovo.com/docs/guides/quickstart';
 export const selfHostingDocsUrl = 'https://postmovo.com/docs/self-hosting/';
 export const developerDocsUrl =
