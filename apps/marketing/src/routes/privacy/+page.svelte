@@ -53,7 +53,7 @@
 		<p><strong>Effective date:</strong> December 16, 2026</p>
 		<h2>Who operates PostMovo</h2>
 		<p>
-			Zhengzhou Caiwei Trading Co., Ltd is the operator and data controller for PostMovo at
+			PostMovo is the operator and data controller for
 			<a href="https://postmovo.com/">postmovo.com</a> and
 			<a href="https://app.postmovo.com/">app.postmovo.com</a>. Contact
 			<a href="mailto:contact@postmovo.com">contact@postmovo.com</a>
