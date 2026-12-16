@@ -60,7 +60,7 @@
 	let authState = $derived($authStore);
 	let userCode = $derived(dependencies.page.url.searchParams.get('user_code') ?? '');
 	let session = $state<CLIAuthSession | null>(null);
-	let tokenName = $state('PostMovo');
+	let tokenName = $state('OpenPost');
 	let selectedWorkspaceID = $state<string | null>(null);
 	let error = $state('');
 	let sessionLoadFailed = $state(false);
@@ -99,7 +99,7 @@
 		sessionRequestSequence += 1;
 		decisionRequestSequence += 1;
 		session = null;
-		tokenName = 'PostMovo';
+		tokenName = 'OpenPost';
 		selectedWorkspaceID = null;
 		error = '';
 		sessionLoadFailed = false;
@@ -136,7 +136,7 @@
 			}
 
 			session = data;
-			tokenName = data.client_name.trim() || 'PostMovo';
+			tokenName = data.client_name.trim() || 'OpenPost';
 			loadedUserCode = code;
 		} catch (cause) {
 			if (
@@ -187,7 +187,7 @@
 				decision === 'approved'
 					? {
 							user_code: code,
-							name: tokenName.trim() || session.client_name.trim() || 'PostMovo',
+							name: tokenName.trim() || session.client_name.trim() || 'OpenPost',
 							workspace_id: selectedWorkspaceID ?? ''
 						}
 					: { user_code: code };

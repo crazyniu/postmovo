@@ -739,7 +739,7 @@
 			optionsLabel={m.common_more_options()}
 			offLabel={m.common_decline()}
 			privacyLabel={m.common_details()}
-			privacyHref="https://postmovo.com/privacy"
+			privacyHref="https://openpo.st/privacy"
 			closeLabel={m.common_close()}
 		/>
 		{#if !isPreviewRoute && !isErrorRoute}<ConnectivityNotice />{/if}

@@ -51,7 +51,7 @@
 				? (readQueryErrorMessage(authConfigurationQuery.error) ?? '')
 				: ''
 	);
-	const profileName = $derived(profile?.display_name || profile?.username || 'PostMovo');
+	const profileName = $derived(profile?.display_name || profile?.username || 'OpenPost');
 	const title = $derived(
 		profile ? `${profileName} (@${profile.username})` : m.common_public_profile()
 	);
@@ -138,7 +138,7 @@
 			>
 				<Logo width={34} height={27} decorative />
 				<span class="font-brand text-sm leading-none font-semibold tracking-[-0.02em]"
-					>PostMovo</span
+					>OpenPost</span
 				>
 			</a>
 			{#if $auth.isAuthenticated}

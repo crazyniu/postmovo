@@ -300,7 +300,7 @@
 				};
 			})
 	);
-	// Group only known PostMovo publications. Keep remote IDs and reply trees
+	// Group only known OpenPost publications. Keep remote IDs and reply trees
 	// local to a single destination, even when two networks reuse an ID.
 	const groupedItems = $derived(groupTriageItems(items));
 	const triageOrder = $derived(

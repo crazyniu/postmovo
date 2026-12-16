@@ -535,13 +535,13 @@
 					</a>
 					<a
 						class="inline-flex min-h-11 items-center rounded-sm px-1 font-medium text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-						href="https://postmovo.com/terms"
+						href="https://openpo.st/terms"
 					>
 						{m.public_home_terms()}
 					</a>
 					<a
 						class="inline-flex min-h-11 items-center rounded-sm px-1 font-medium text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-						href="https://postmovo.com/privacy"
+						href="https://openpo.st/privacy"
 					>
 						{m.public_home_privacy()}
 					</a>

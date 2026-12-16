@@ -93,7 +93,7 @@
 				<a
 					href={resolve('/')}
 					class="focus-ring inline-flex min-h-11 items-center gap-2 rounded-md"
-					aria-label="PostMovo home"
+					aria-label="shopmovo home"
 				>
 					<ThemeImage
 						lightSrc="/assets/brand/logo.svg"
@@ -104,20 +104,20 @@
 						class="shrink-0"
 					/>
 					<span class="font-brand text-[15px] leading-none font-semibold tracking-[-0.02em]"
-						>PostMovo</span
+						>shopmovo</span
 					>
 				</a>
 				<p class="mt-2 max-w-xs text-[15px] leading-6">
 					Write posts, edit images and videos, and plan your week.
 				</p>
-				<p class="mt-2 text-sm leading-6 text-muted-foreground">OpenPost upstream author: Rodrigo Martins Dias</p>
+				<p class="mt-2 text-sm leading-6 text-muted-foreground">Operated by Rodrigo Martins Dias</p>
 				<a
-					{...externalHref('https://www.google.com/preferences/source?q=postmovo.com')}
+					{...externalHref('https://www.google.com/preferences/source?q=openpo.st')}
 					target="_blank"
 					rel="noopener noreferrer"
 					class="focus-ring mt-1 inline-flex min-h-11 items-center gap-1 rounded-md text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
 				>
-					Prefer PostMovo on Google <ArrowUpRight class="size-3.5" aria-hidden="true" />
+					Prefer OpenPost on Google <ArrowUpRight class="size-3.5" aria-hidden="true" />
 				</a>
 			</div>
 
@@ -180,7 +180,6 @@
 			<span>Made in Porto. For your business.</span>
 		</p>
 		<div class="footer-legal">
-			<a href="https://postmovo.com/source/postmovo-source.tar.gz" class="focus-ring">Source (AGPL-3.0)</a>
 			<button
 				type="button"
 				class="focus-ring"
