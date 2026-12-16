@@ -182,7 +182,7 @@
 			/>
 			<span
 				class="hidden font-brand text-[15px] leading-none font-semibold tracking-[-0.02em] min-[360px]:inline"
-				>OpenPost</span
+				>PostMovo</span
 			>
 		</a>
 		<GitHubStarPill class="max-sm:hidden" />
