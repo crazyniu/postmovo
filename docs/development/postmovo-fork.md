@@ -27,8 +27,8 @@ PostMovo is a fork of [OpenPost](https://github.com/getopenpost/openpost), licen
 - The trunk is `dev/postmovo-brand`, the default branch. Every change lands there through a pull request; the branch ruleset blocks direct pushes and force pushes.
 - Work on a short-lived branch named `<type>/<short-slug>`, for example `feat/connect-sessions` or `fix/tiktok-privacy-default`.
 - Squash-merge into the trunk and delete the branch. The pull request title becomes the commit title, so it follows the commit rules below.
-- A pull request merges when `repository-policy` passes. Read the `CI` results too: do not add new failures.
-- `main` is the production line. It does not exist yet. Create it, and merge into it, only with the owner's confirmation. Pushes to `main` run the full CI gates.
+- A pull request merges when `repository-policy` and `CI` pass. The ruleset enforces only `repository-policy`; do not merge with `CI` red.
+- `main` is the production line. It does not exist yet. Create it, and merge into it, only with the owner's confirmation.
 - Upstream's rule to commit straight to `main` does not apply here.
 
 ## Commits
@@ -65,11 +65,10 @@ Users of a hosted AGPL program must be able to get the source of the version the
 ## CI
 
 - `repository-policy` runs on every pull request and on pushes to the trunk and `main`. It is fast and is the check the ruleset requires.
-- `CI` runs on pull requests to the trunk and to `main`, and on pushes to `main`. A pull request runs only the gates for the surfaces it touches.
-- There is no nightly run: upstream's nightly run qualifies release candidates, and nothing is released from the trunk yet.
-- Upstream's maintenance workflows are disabled in the repository settings: README assets, product screenshot refresh, and the Expo SDK refresh. Re-enable one with `gh workflow enable <file>` only if PostMovo takes over that job.
-- `release.yml` still deploys to upstream's hosting. Do not run it until it is replaced with PostMovo's deployment.
-- Dependabot opens weekly update pull requests. Merge security fixes; routine updates arrive with upstream syncs.
+- `CI` runs on pull requests and on pushes to the trunk and `main`, and skips changes that touch only Markdown or `docs/`. It runs backend lint and Go tests against PostgreSQL, web lint and types, unit tests, and the production web build.
+- Upstream's release qualification is not used here: its public-site contracts, browser suites, package, mobile, image and release jobs, and its repository script tests. Their code stays in the repository, but they are not kept passing in the fork.
+- Upstream's release, release announcement, public-site delivery, README asset, screenshot refresh and Expo refresh workflows are removed, and so is the Dependabot configuration. Dependency updates arrive with upstream syncs.
+- Do not use `bun run release`: it pushes to `main` and deploys to upstream's hosting.
 
 ## Secrets
 
@@ -84,7 +83,8 @@ Users of a hosted AGPL program must be able to get the source of the version the
 
 - Domains: `openpo.st` is replaced with `postmovo.com` and `app.postmovo.com` in server configuration, legal policy constants, CORS defaults, docs and the plan catalog. Some references remain.
 - Marketing site: the PostMovo name in the header, the privacy notice and data-deletion section, and the terms contact address.
-- `.github/workflows/ci.yml`: also runs on pull requests to `dev/postmovo-brand`; no nightly schedule.
+- `.github/workflows/ci.yml`: replaced with the lean CI described above.
+- Removed: `release.yml`, `release-announce.yml`, `public-site-delivery.yml`, `readme-assets.yml`, `screenshot-refresh.yml`, `mobile-expo-refresh.yml`, `.github/dependabot.yml`.
 - `.github/workflows/repository-policy.yml`: the check the ruleset requires.
 - `.gitignore`: ignores `/docs/postmovo/` for the local checkout of the internal documents.
 - `AGENTS.md`: the PostMovo fork section and the routing row for the internal documents.
