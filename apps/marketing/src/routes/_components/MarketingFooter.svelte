@@ -111,7 +111,7 @@
 					Write posts, edit images and videos, and plan your week.
 				</p>
 				<p class="mt-2 text-sm leading-6 text-muted-foreground">Based on the OpenPost open-source project.</p>
-				<a href="/source/postmovo-source.tar.gz" class="focus-ring mt-1 inline-flex min-h-11 items-center rounded-md text-sm text-muted-foreground underline-offset-4 hover:underline">
+				<a href="https://postmovo.com/source/postmovo-source.tar.gz" class="focus-ring mt-1 inline-flex min-h-11 items-center rounded-md text-sm text-muted-foreground underline-offset-4 hover:underline">
 					Download corresponding source (AGPL-3.0)
 				</a>
 			</div>
