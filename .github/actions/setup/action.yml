@@ -1,0 +1,141 @@
+name: Set up OpenPost
+description: Pinned Bun, cached dependencies, and optional Go, Node, Chromium and media tools.
+
+inputs:
+  go:
+    description: Install Go from apps/server/go.mod
+    default: "false"
+  go-cache-scope:
+    description: Target scope for the Go build cache (e.g. linux-amd64, darwin-arm64)
+    default: "linux-amd64"
+  go-cache-save:
+    description: Save the Go module and build caches when the exact key missed
+    default: "false"
+  node:
+    description: Install the pinned Node.js runtime
+    default: "false"
+  install:
+    description: Run a frozen root Bun install
+    default: "true"
+  turbo-cache-save:
+    description: Save the postinstall cache after a successful job with subsequent Turbo writes disabled
+    default: "false"
+  posthog:
+    description: Cache the PostHog CLI for source map uploads
+    default: "false"
+  chromium:
+    description: "Playwright Chromium build: none, full (channel chromium) or shell (headless shell)"
+    default: none
+  media:
+    description: Install the pinned static FFmpeg and ffprobe
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      with:
+        bun-version-file: package.json
+    - if: inputs.node == 'true'
+      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      with:
+        node-version: "24.19.0"
+    - if: inputs.go == 'true'
+      uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      with:
+        go-version-file: apps/server/go.mod
+        # Manage Go caches explicitly so non-compiling jobs (like repository-tests)
+        # cannot poison the shared key with an empty 7 KB archive.
+        cache: false
+    - if: inputs.go == 'true'
+      id: go-env
+      shell: bash
+      run: |
+        gocache="$(go env GOCACHE)"
+        gomodcache="$(go env GOMODCACHE)"
+        echo "GOCACHE=$gocache" >> "$GITHUB_ENV"
+        echo "GOMODCACHE=$gomodcache" >> "$GITHUB_ENV"
+        echo "gocache=$gocache" >> "$GITHUB_OUTPUT"
+        echo "gomodcache=$gomodcache" >> "$GITHUB_OUTPUT"
+    - if: inputs.go == 'true' && inputs.go-cache-save == 'true'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ${{ steps.go-env.outputs.gomodcache }}
+          ${{ steps.go-env.outputs.gocache }}
+        key: go-build-v2-${{ runner.os }}-${{ runner.arch }}-${{ inputs.go-cache-scope }}-${{ hashFiles('apps/server/go.sum', 'apps/cli/go.sum') }}
+        restore-keys: |
+          go-build-v2-${{ runner.os }}-${{ runner.arch }}-${{ inputs.go-cache-scope }}-
+          go-build-v2-${{ runner.os }}-${{ runner.arch }}-linux-amd64-${{ hashFiles('apps/server/go.sum', 'apps/cli/go.sum') }}
+          go-build-v2-${{ runner.os }}-${{ runner.arch }}-linux-amd64-
+    - if: inputs.go == 'true' && inputs.go-cache-save != 'true'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ${{ steps.go-env.outputs.gomodcache }}
+          ${{ steps.go-env.outputs.gocache }}
+        key: go-build-v2-${{ runner.os }}-${{ runner.arch }}-${{ inputs.go-cache-scope }}-${{ hashFiles('apps/server/go.sum', 'apps/cli/go.sum') }}
+        restore-keys: |
+          go-build-v2-${{ runner.os }}-${{ runner.arch }}-${{ inputs.go-cache-scope }}-
+          go-build-v2-${{ runner.os }}-${{ runner.arch }}-linux-amd64-${{ hashFiles('apps/server/go.sum', 'apps/cli/go.sum') }}
+          go-build-v2-${{ runner.os }}-${{ runner.arch }}-linux-amd64-
+    - if: inputs.install == 'true'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.bun/install/cache
+        key: bun-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bun.lock') }}
+        restore-keys: bun-${{ runner.os }}-${{ runner.arch }}-
+    # Share only the UI postinstall graph. Exact keys prevent accumulating
+    # obsolete task archives each time a new version is saved.
+    - if: inputs.install == 'true'
+      id: ui-cache
+      shell: bash
+      run: echo "key=turbo-ui-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bun.lock', 'bunfig.toml', 'package.json', 'turbo.json', 'packages/ui/**', 'packages/dither/**', 'packages/platform-text/**') }}" >> "$GITHUB_OUTPUT"
+    - if: inputs.install == 'true' && inputs.turbo-cache-save == 'true'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: .turbo/cache
+        key: ${{ steps.ui-cache.outputs.key }}
+    - if: inputs.install == 'true' && inputs.turbo-cache-save != 'true'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: .turbo/cache
+        key: ${{ steps.ui-cache.outputs.key }}
+    - if: inputs.install == 'true'
+      shell: bash
+      run: bun install --frozen-lockfile
+    # The PostHog CLI downloads its binary from GitHub releases on first use.
+    - if: inputs.install == 'true' && inputs.posthog == 'true'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: node_modules/@posthog/cli/node_modules/.bin_real
+        key: posthog-cli-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bun.lock') }}
+        restore-keys: posthog-cli-${{ runner.os }}-${{ runner.arch }}-
+    # Key browsers on the installed Playwright version, not the whole lockfile,
+    # so unrelated dependency changes keep reusing the downloaded browser.
+    - if: inputs.chromium != 'none'
+      id: playwright
+      shell: bash
+      run: |
+        version="$(bunx --no-install playwright --version | awk '{print $2}')"
+        [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+ ]]
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+    - if: inputs.chromium != 'none'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ inputs.chromium }}-${{ steps.playwright.outputs.version }}
+    - if: inputs.chromium != 'none'
+      shell: bash
+      env:
+        CHROMIUM: ${{ inputs.chromium }}
+      run: timeout 300 bash scripts/ci-setup-tools.sh chromium "$CHROMIUM"
+    # The script pins and verifies a static FFmpeg build; never use apt here.
+    - if: inputs.media == 'true'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/openpost-ffmpeg
+        key: ffmpeg-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/ci-setup-tools.sh') }}
+    - if: inputs.media == 'true'
+      shell: bash
+      run: timeout 300 bash scripts/ci-setup-tools.sh media
