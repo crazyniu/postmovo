@@ -156,3 +156,7 @@ packages/dither/dist/
 
 # Hosted data-plane test report
 apps/server/hosted-data-plane.json
+
+# PostMovo internal documents (PRD, assessments) live in the private
+# postmovo-internal repository; clone it here, never commit it.
+/docs/postmovo/
