@@ -7,6 +7,15 @@ OpenPost is the all-in-one content team for solo founders. It turns their work i
 
 Product copy calls these posts and variants. `Publication` and `Rendition` remain the internal model names.
 
+## PostMovo fork
+
+This repository is PostMovo, a public fork of OpenPost. Read [the fork conventions](docs/development/postmovo-fork.md) before changing anything; where they differ from this guide, they win.
+
+- Merge every change into the trunk `dev/postmovo-brand` through a pull request. Never commit to `main`: it is the production line and moves only with the owner's confirmation.
+- Write everything in this repository in English. Internal documents live in a private repository, checked out at the Git-ignored `docs/postmovo/`; never commit them here.
+- Change upstream code as little as possible: configure, flag, or add new files, and keep internal `openpost` identifiers.
+- Product scope comes from the internal PRD where it differs from `PRODUCT.md`.
+
 ## Product bar
 
 - Start with the founder's launches, updates, lessons, and ideas. Remove repeat work without hiding decisions.

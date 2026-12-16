@@ -15,6 +15,7 @@ Developer docs are separate from user-facing docs and self-hosting docs. They ca
 - [Contributing](contributing.md) covers contribution workflow.
 - [Testing](testing.md) covers local and CI checks.
 - [Releases and Versioning](releases.md) covers SemVer, production releases, and failure handling.
+- [PostMovo Fork Conventions](postmovo-fork.md) covers branches, language, upstream sync, and license obligations for the PostMovo fork.
 
 ## Backend and API
 
