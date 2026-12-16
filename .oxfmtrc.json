@@ -11,6 +11,7 @@
     "packages/api-contract/src/schema.d.ts",
     "config/provider-certification/",
     "docs/references/",
+    "docs/postmovo/prd/",
     "assets/social/"
   ]
 }
