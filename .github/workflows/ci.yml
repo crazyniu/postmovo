@@ -7,9 +7,9 @@ on:
     # receives the push, so the public changelog can deploy.
     paths-ignore: ["CHANGELOG.md", "changes/**"]
   pull_request:
-    branches: [main]
-  schedule:
-    - cron: "23 3 * * *"
+    # PostMovo fork: the trunk is dev/postmovo-brand; main is the production line.
+    branches: [main, dev/postmovo-brand]
+  # PostMovo fork: no nightly qualification run; nothing is released from the trunk yet.
   workflow_dispatch:
 
 permissions:
