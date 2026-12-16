@@ -247,7 +247,7 @@ jobs:
           CONFIG: ${{ needs.qualify.outputs.config }}
           DELIVERY: ${{ github.event_name == 'workflow_dispatch' && inputs.delivery || 'production' }}
         run: |
-          origin=https://openpo.st
+          origin=https://postmovo.com
           if [ "$DELIVERY" != production ]; then
             origin=$(timeout 120 bun -e 'const log=await Bun.file("/tmp/pages-deploy.log").text(); const urls=log.match(/https:\/\/[a-f0-9]+\.openpost-marketing\.pages\.dev/g); if(!urls?.length) throw Error("No immutable preview deployment URL in Wrangler output"); console.log(urls.at(-1))')
           fi

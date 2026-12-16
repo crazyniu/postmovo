@@ -36,7 +36,7 @@ curl() {
       esac
       if [ "$TEST_UPLOAD_KIND" = "relative" ]; then
         case "$joined" in
-          *"https://app.openpo.st/api/v1/media/upload-session/media_pending/content"*"Authorization: Bearer test-token"*) ;;
+          *"https://app.postmovo.com/api/v1/media/upload-session/media_pending/content"*"Authorization: Bearer test-token"*) ;;
           *) printf 'relative target was not resolved and authenticated: %s\n' "$joined" >&2; return 1 ;;
         esac
       else

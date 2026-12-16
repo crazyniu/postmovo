@@ -31,7 +31,7 @@ Send a stable `Idempotency-Key` on operations that declare it in the [API refere
 Schedule and publish responses can include a `job_id`. Poll `GET /jobs/{id}` until it reaches `completed` or `failed`, then read the Publication for each Rendition's provider result.
 
 ```sh
-curl https://app.openpo.st/api/v1/jobs/job_... \
+curl https://app.postmovo.com/api/v1/jobs/job_... \
   -H "Authorization: Bearer $OPENPOST_TOKEN" \
   -H "Accept: application/json"
 ```

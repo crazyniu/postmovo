@@ -12,7 +12,7 @@ import {
 const staleMessage =
   "Failed to fetch dynamically imported module: https://marketing.openpo.st/_app/immutable/chunks/old.js?x=1#frag";
 const firefoxStaleMessage =
-  "error loading dynamically imported module: https://openpo.st/_app/immutable/chunks/C_lq0IyJ.js";
+  "error loading dynamically imported module: https://postmovo.com/_app/immutable/chunks/C_lq0IyJ.js";
 
 const oldAsset = "/_app/immutable/chunks/old.js";
 const noURL = "Failed to fetch dynamically imported module";

@@ -21,7 +21,7 @@ import { docsRouteFromPage } from "./docs-route.js";
 
 export { docsRouteFromPage } from "./docs-route.js";
 
-export const marketingSiteUrl = "https://openpo.st";
+export const marketingSiteUrl = "https://postmovo.com";
 export const docsBasePath = "/docs";
 export const docsSiteUrl = `${marketingSiteUrl}${docsBasePath}`;
 

@@ -344,7 +344,7 @@ describe("BrowserTelemetry", () => {
 
   it("uses the originating route template for SDK-owned lifecycle and Web Vitals URLs", () => {
     const location = {
-      origin: "https://app.openpo.st",
+      origin: "https://app.postmovo.com",
       pathname: "/publications/private-publication-id",
     };
     vi.stubGlobal("window", { location });
@@ -359,12 +359,12 @@ describe("BrowserTelemetry", () => {
       event: "$web_vitals",
       properties: {
         $current_url:
-          "https://app.openpo.st/publications/private-publication-id?token=secret#private",
+          "https://app.postmovo.com/publications/private-publication-id?token=secret#private",
         $pathname: "/publications/private-publication-id",
         $initial_pathname: "/publications/private-publication-id",
         $session_entry_pathname: "/publications/private-publication-id",
         $session_entry_url:
-          "https://app.openpo.st/publications/private-publication-id?token=secret#private",
+          "https://app.postmovo.com/publications/private-publication-id?token=secret#private",
         $referrer: "https://search.example/private/path?query=secret",
         $session_entry_referrer: "https://search.example/private/path?query=secret",
         title: "Private launch artwork",
@@ -372,8 +372,8 @@ describe("BrowserTelemetry", () => {
         $web_vitals_LCP_event: {
           name: "LCP",
           value: 123,
-          $current_url: "https://app.openpo.st/publications/private-publication-id?token=secret",
-          navigationURL: "https://app.openpo.st/publications/private-publication-id?token=secret",
+          $current_url: "https://app.postmovo.com/publications/private-publication-id?token=secret",
+          navigationURL: "https://app.postmovo.com/publications/private-publication-id?token=secret",
           entries: [
             {
               name: "https://cdn.example/private-project-name.png?token=secret",
@@ -385,16 +385,16 @@ describe("BrowserTelemetry", () => {
     });
 
     expect(event?.properties).toMatchObject({
-      $current_url: "https://app.openpo.st/publications/[id]",
+      $current_url: "https://app.postmovo.com/publications/[id]",
       $pathname: "/publications/[id]",
       $initial_pathname: "/publications/[id]",
       $session_entry_pathname: "/publications/[id]",
-      $session_entry_url: "https://app.openpo.st/publications/[id]",
+      $session_entry_url: "https://app.postmovo.com/publications/[id]",
       $referrer: "https://search.example",
       $session_entry_referrer: "https://search.example",
       $web_vitals_LCP_event: {
-        $current_url: "https://app.openpo.st/publications/[id]",
-        navigationURL: "https://app.openpo.st/publications/[id]",
+        $current_url: "https://app.postmovo.com/publications/[id]",
+        navigationURL: "https://app.postmovo.com/publications/[id]",
       },
     });
     expect(event?.properties).not.toHaveProperty("title");
@@ -531,7 +531,7 @@ describe("BrowserTelemetry", () => {
 
   it("retains source-map asset locations through the SDK before_send boundary", () => {
     vi.stubGlobal("window", {
-      location: { origin: "https://app.openpo.st", pathname: "/" },
+      location: { origin: "https://app.postmovo.com", pathname: "/" },
     });
     const { sdk } = configuredTelemetry();
     const event = settings(sdk).before_send({
@@ -543,7 +543,7 @@ describe("BrowserTelemetry", () => {
               frames: [
                 {
                   filename:
-                    "https://app.openpo.st/_app/immutable/chunks/editor.ABC123.js?token=secret",
+                    "https://app.postmovo.com/_app/immutable/chunks/editor.ABC123.js?token=secret",
                   lineno: 12,
                   colno: 3,
                 },
@@ -562,7 +562,7 @@ describe("BrowserTelemetry", () => {
         stacktrace: {
           frames: [
             {
-              filename: "https://app.openpo.st/_app/immutable/chunks/editor.ABC123.js",
+              filename: "https://app.postmovo.com/_app/immutable/chunks/editor.ABC123.js",
               lineno: 12,
               colno: 3,
             },
@@ -577,20 +577,20 @@ describe("BrowserTelemetry", () => {
 
   it("redacts foreign stack URLs while retaining source-map asset URLs", () => {
     vi.stubGlobal("window", {
-      location: { origin: "https://app.openpo.st", pathname: "/" },
+      location: { origin: "https://app.postmovo.com", pathname: "/" },
     });
     const { sdk, subject } = configuredTelemetry();
     const error = new Error("Navigation failed");
     error.stack = [
       "Error: Navigation failed",
-      "    at load (https://app.openpo.st/_app/immutable/chunks/app.ABC123.js:12:3?token=secret)",
+      "    at load (https://app.postmovo.com/_app/immutable/chunks/app.ABC123.js:12:3?token=secret)",
       "    at reset (https://example.com/reset/path-secret:4:2)",
     ].join("\n");
 
     subject.captureException(error);
 
     const stack = sdk.captureException.mock.calls[0]?.[0].stack ?? "";
-    expect(stack).toContain("https://app.openpo.st/_app/immutable/chunks/app.ABC123.js:12:3");
+    expect(stack).toContain("https://app.postmovo.com/_app/immutable/chunks/app.ABC123.js:12:3");
     expect(stack).toContain("[redacted-url]");
     expect(stack).not.toContain("path-secret");
     expect(stack).not.toContain("token=secret");
@@ -598,23 +598,23 @@ describe("BrowserTelemetry", () => {
 
   it("retains same-origin public Next chunks while redacting other same-origin paths", () => {
     vi.stubGlobal("window", {
-      location: { origin: "https://openpo.st", pathname: "/docs" },
+      location: { origin: "https://postmovo.com", pathname: "/docs" },
     });
     const { sdk, subject } = configuredTelemetry();
     const error = new Error("Docs navigation failed");
     error.stack = [
       "Error: Docs navigation failed",
-      "    at load (https://openpo.st/_next/static/chunks/webpack.ABC123.js:1:100?token=secret)",
-      "    at render (https://openpo.st/docs/_next/static/chunks/main.ABC123.js:2:200#secret)",
-      "    at open (https://openpo.st/docs/guide?token=secret:3:4)",
+      "    at load (https://postmovo.com/_next/static/chunks/webpack.ABC123.js:1:100?token=secret)",
+      "    at render (https://postmovo.com/docs/_next/static/chunks/main.ABC123.js:2:200#secret)",
+      "    at open (https://postmovo.com/docs/guide?token=secret:3:4)",
       "    at remote (https://cdn.example/assets/widget.js:5:6)",
     ].join("\n");
 
     subject.captureException(error);
 
     const stack = sdk.captureException.mock.calls[0]?.[0].stack ?? "";
-    expect(stack).toContain("https://openpo.st/_next/static/chunks/webpack.ABC123.js:1:100");
-    expect(stack).toContain("https://openpo.st/docs/_next/static/chunks/main.ABC123.js:2:200");
+    expect(stack).toContain("https://postmovo.com/_next/static/chunks/webpack.ABC123.js:1:100");
+    expect(stack).toContain("https://postmovo.com/docs/_next/static/chunks/main.ABC123.js:2:200");
     expect(stack).not.toContain("token=secret");
     expect(stack).not.toContain("#secret");
     expect(stack).not.toContain("openpo.st/docs/guide");
@@ -647,13 +647,13 @@ describe("BrowserTelemetry", () => {
 
   it("strips advertising click identifiers from the outgoing SDK payload", () => {
     vi.stubGlobal("window", {
-      location: { origin: "https://app.openpo.st", pathname: "/settings" },
+      location: { origin: "https://app.postmovo.com", pathname: "/settings" },
     });
     const { sdk } = configuredTelemetry();
     const event = settings(sdk).before_send({
       event: "$pageview",
       properties: {
-        $current_url: "https://app.openpo.st/settings",
+        $current_url: "https://app.postmovo.com/settings",
         ...Object.fromEntries(clickIDs.map((key) => [key, "ad-click-id"])),
         $set: { fbclid: "ad-click-id", gclid: "ad-click-id" },
         $set_once: {
@@ -706,7 +706,7 @@ describe("installGlobalErrorCapture", () => {
 
   it("drops browser warnings and contentless script errors but keeps real errors", async () => {
     const runtime = Object.assign(new EventTarget(), {
-      location: { origin: "https://app.openpo.st", pathname: "/image-editor/[id]" },
+      location: { origin: "https://app.postmovo.com", pathname: "/image-editor/[id]" },
     });
     const dispatch = await listen(runtime);
     dispatch("ResizeObserver loop completed with undelivered notifications.", null);

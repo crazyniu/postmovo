@@ -378,7 +378,7 @@ func normalizedRequestPath(requestURL *url.URL) string {
 
 const managedEditionReviewMetadata = `<title data-openpost-review-fallback>OpenPost - content publishing workspace</title>
 		<meta data-openpost-review-fallback name="description" content="Create, adapt, schedule, publish, and review social content from one OpenPost workspace.">
-		<link data-openpost-review-fallback rel="canonical" href="https://app.openpo.st/">`
+		<link data-openpost-review-fallback rel="canonical" href="https://app.postmovo.com/">`
 
 // managedEditionReviewPlanIDs mirrors the catalogue display order
 // (canonicalPlanOrder in the generated billing catalogue, hostedPlanIDs in
@@ -393,13 +393,13 @@ const managedEditionReviewFallbackHead = `<main data-openpost-review-fallback st
 		<p>Create one source, adapt it for each social platform, schedule every destination, and review publishing results from one OpenPost workspace.</p>`
 
 const managedEditionReviewFallbackTail = `		<nav aria-label="OpenPost product and policies">
-			<a href="https://openpo.st/pricing">Compare plans</a>
+			<a href="https://postmovo.com/pricing">Compare plans</a>
 			<span aria-hidden="true"> · </span>
-			<a href="https://openpo.st/terms">Terms of service</a>
+			<a href="https://postmovo.com/terms">Terms of service</a>
 			<span aria-hidden="true"> · </span>
-			<a href="https://openpo.st/privacy">Privacy policy</a>
+			<a href="https://postmovo.com/privacy">Privacy policy</a>
 			<span aria-hidden="true"> · </span>
-			<a href="https://openpo.st/refunds">Refund policy</a>
+			<a href="https://postmovo.com/refunds">Refund policy</a>
 		</nav>
 	</main>
 	<script data-openpost-review-fallback>

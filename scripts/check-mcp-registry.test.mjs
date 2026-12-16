@@ -6,7 +6,7 @@ import { validateMCPRegistryOwnership } from "./check-mcp-registry.mjs";
 const manifest = {
   name: "io.github.rodrgds/openpost",
   version: "1.32.3",
-  remotes: [{ type: "streamable-http", url: "https://app.openpo.st/mcp" }],
+  remotes: [{ type: "streamable-http", url: "https://app.postmovo.com/mcp" }],
 };
 const listings =
   "Published as `io.github.rodrgds/openpost` version `1.32.3` with the canonical endpoint.";

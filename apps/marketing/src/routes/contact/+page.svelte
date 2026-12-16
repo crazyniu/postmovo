@@ -88,7 +88,7 @@
 					<a
 						href={channel.link.href}
 						class="focus-ring primary-link"
-						data-sveltekit-reload={channel.link.href.startsWith('https://openpo.st')
+						data-sveltekit-reload={channel.link.href.startsWith('https://postmovo.com')
 							? ''
 							: undefined}>{channel.link.label}<ArrowUpRight size={20} aria-hidden="true" /></a
 					>
@@ -96,7 +96,7 @@
 						<a
 							href={channel.secondary.href}
 							class="focus-ring"
-							data-sveltekit-reload={channel.secondary.href.startsWith('https://openpo.st')
+							data-sveltekit-reload={channel.secondary.href.startsWith('https://postmovo.com')
 								? ''
 								: undefined}
 							>{channel.secondary.label}<ArrowUpRight size={16} aria-hidden="true" /></a

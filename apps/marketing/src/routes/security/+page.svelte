@@ -62,7 +62,7 @@
 			title: 'Review your sessions',
 			icon: UserRoundCheck,
 			detail: 'Check which devices are signed in to your account.',
-			link: { label: 'Protect your account', href: 'https://openpo.st/docs/guides/workspaces' }
+			link: { label: 'Protect your account', href: 'https://postmovo.com/docs/guides/workspaces' }
 		},
 		{
 			title: 'Keep account keys private',

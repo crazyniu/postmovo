@@ -24,7 +24,7 @@ Read-only MCP access can be limited with `mcp:read`. Creating drafts or scheduli
 
 Use the Hosted service or self-host the same AGPL product as one container with PostgreSQL included. Redis is not required.
 
-https://openpo.st (5/5)
+https://postmovo.com (5/5)
 
 ## Why this version differs
 

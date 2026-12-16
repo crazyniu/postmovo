@@ -19,7 +19,7 @@ async function connectPublicOrigins(
   if (!(await stat(root).catch(() => null))?.isDirectory()) {
     throw new Error("Tool handoff tests require the marketing build in apps/marketing/dist.");
   }
-  await context.route("https://openpo.st/**", async (route) => {
+  await context.route("https://postmovo.com/**", async (route) => {
     const url = new URL(route.request().url());
     let file = path.join(root, decodeURIComponent(url.pathname));
     if (!file.startsWith(`${root}/`)) return route.abort();
@@ -47,7 +47,7 @@ async function connectPublicOrigins(
       await route.fulfill({ status: 404, body: "Not found" });
     }
   });
-  await context.route("https://app.openpo.st/**", async (route) => {
+  await context.route("https://app.postmovo.com/**", async (route) => {
     const original = new URL(route.request().url());
     const upstream = await route.fetch({
       url: `${baseURL}${original.pathname}${original.search}`,
@@ -57,7 +57,7 @@ async function connectPublicOrigins(
       response: upstream,
       headers: {
         ...upstream.headers(),
-        "access-control-allow-origin": route.request().headers().origin ?? "https://app.openpo.st",
+        "access-control-allow-origin": route.request().headers().origin ?? "https://app.postmovo.com",
       },
     });
   });
@@ -72,7 +72,7 @@ test("a reviewed thread survives sign-in and becomes an editable draft with its 
   const auth = await registerUser(request, `tool-thread-${randomUUID()}@example.com`);
   const workspace = await createWorkspace(request, auth.token, "Imported thread");
   await connectPublicOrigins(context, baseURL!);
-  await page.goto("https://openpo.st/tools/thread-splitter");
+  await page.goto("https://postmovo.com/tools/thread-splitter");
   const first = "The first launch lesson belongs in the first post. ".repeat(4).trim();
   const second = "The second lesson belongs in the second post. ".repeat(4).trim();
   await page.getByLabel("Text to split into a thread").fill(`${first}\n\n${second}`);
@@ -88,7 +88,7 @@ test("a reviewed thread survives sign-in and becomes an editable draft with its 
     {
       name: "openpost_session",
       value: auth.token,
-      domain: "app.openpo.st",
+      domain: "app.postmovo.com",
       path: "/",
       secure: true,
       httpOnly: true,
@@ -133,14 +133,14 @@ test("preview files and alt text reach the same draft after a failed upload is r
     {
       name: "openpost_session",
       value: auth.token,
-      domain: "app.openpo.st",
+      domain: "app.postmovo.com",
       path: "/",
       secure: true,
       httpOnly: true,
       sameSite: "Lax",
     },
   ]);
-  await page.goto("https://openpo.st/tools/bluesky-post-preview");
+  await page.goto("https://postmovo.com/tools/bluesky-post-preview");
   await page.getByLabel("Post copy").fill("A preview with our original image.");
   await page.getByRole("button", { name: /Post details/ }).click();
   await page.getByLabel("Media alt text").fill("A yellow tram in Lisbon.");
@@ -169,7 +169,7 @@ test("preview files and alt text reach the same draft after a failed upload is r
         headers: {
           ...upstream.headers(),
           "access-control-allow-origin":
-            route.request().headers().origin ?? "https://app.openpo.st",
+            route.request().headers().origin ?? "https://app.postmovo.com",
         },
       });
     },

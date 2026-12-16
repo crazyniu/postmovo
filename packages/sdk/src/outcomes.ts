@@ -139,7 +139,7 @@ export interface PostOutcomeSummary {
  * @example
  * const summary = summarizePost(await openpost.posts.get(id));
  * console.log(summary.status, summary.failed, summary.unknown);
- * @see {@link https://openpo.st/docs/automate/sdk/reliability#read-the-outcome-per-account}
+ * @see {@link https://postmovo.com/docs/automate/sdk/reliability#read-the-outcome-per-account}
  */
 export function summarizePost(publication: Post): PostOutcomeSummary {
   const outcomes = publication.renditions.map(describeVariant);

@@ -4,7 +4,7 @@ import type { SocialAccount } from '#lib/api/client.ts';
 import type { Definition, Step } from './api';
 import { m } from '#lib/paraglide/messages.js';
 
-export const AI_SETUP_URL = 'https://openpo.st/docs/self-hosting/ai';
+export const AI_SETUP_URL = 'https://postmovo.com/docs/self-hosting/ai';
 
 export type Fix = { label: string; href: string; external?: boolean };
 /** A step that validates but cannot succeed until something outside the workflow changes. */

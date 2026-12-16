@@ -3,10 +3,10 @@ import { identityStore } from "./identity-store";
 import { validateServerHeaders, serverHeadersForUrl, type ServerHeader } from "./server-headers";
 import { normalizeServerUrl } from "./server-url";
 
-export const HOSTED_URL = "https://app.openpo.st";
+export const HOSTED_URL = "https://app.postmovo.com";
 
 export type ServerConfig = {
-  /** Origin of the OpenPost server, e.g. https://app.openpo.st */
+  /** Origin of the OpenPost server, e.g. https://app.postmovo.com */
   baseUrl: string;
   isHosted: boolean;
   headers: ServerHeader[];

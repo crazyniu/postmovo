@@ -36,7 +36,7 @@ function env(name: string): string | undefined {
  *   workspaceId: process.env.OPENPOST_WORKSPACE_ID,
  * });
  * const workspaces = await openpost.workspaces.list();
- * @see {@link https://openpo.st/docs/automate/sdk}
+ * @see {@link https://postmovo.com/docs/automate/sdk}
  */
 export class OpenPost {
   /** List and create workspaces. */
@@ -46,19 +46,19 @@ export class OpenPost {
   /** Social Sets: saved groups of accounts and destination defaults. */
   readonly socialSets: SocialSets;
   /**
-   * Create, validate, schedule, publish, and inspect posts. See {@link https://openpo.st/docs/automate/sdk/posts}.
+   * Create, validate, schedule, publish, and inspect posts. See {@link https://postmovo.com/docs/automate/sdk/posts}.
    */
   readonly posts: Posts;
   /**
-   * Upload and manage media. See {@link https://openpo.st/docs/automate/sdk/posts#upload-and-attach-media}.
+   * Upload and manage media. See {@link https://postmovo.com/docs/automate/sdk/posts#upload-and-attach-media}.
    */
   readonly media: Media;
   /**
-   * Inspect and wait on background jobs. See {@link https://openpo.st/docs/automate/sdk/reliability}.
+   * Inspect and wait on background jobs. See {@link https://postmovo.com/docs/automate/sdk/reliability}.
    */
   readonly jobs: Jobs;
   /**
-   * Read and act on Inbox activity such as reviews. See {@link https://openpo.st/docs/automate/sdk#read-inbox-activity}.
+   * Read and act on Inbox activity such as reviews. See {@link https://postmovo.com/docs/automate/sdk#read-inbox-activity}.
    */
   readonly inbox: Inbox;
   /** Create and manage tracked links, QR codes, and click reports. */

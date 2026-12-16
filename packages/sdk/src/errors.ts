@@ -81,7 +81,7 @@ export function retryAfterMsFromHeaders(headers: Headers): number | undefined {
 /**
  * What to do after an error: `never`, `after-delay`, `after-reconnect`, or `reconcile-first`.
  * `reconcile-first` means the request may have run, so read saved state before retrying.
- * @see {@link https://openpo.st/docs/automate/sdk/reliability#handle-typed-errors}
+ * @see {@link https://postmovo.com/docs/automate/sdk/reliability#handle-typed-errors}
  */
 export type OpenPostRetryDisposition =
   | "never"
@@ -124,7 +124,7 @@ export function dispositionFor(code: OpenPostErrorCode): OpenPostRetryDispositio
  *   }
  *   throw error;
  * }
- * @see {@link https://openpo.st/docs/automate/sdk/reliability#handle-typed-errors}
+ * @see {@link https://postmovo.com/docs/automate/sdk/reliability#handle-typed-errors}
  */
 export class OpenPostError extends Error {
   /** HTTP status, when the error came from a response. */

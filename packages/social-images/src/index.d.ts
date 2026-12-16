@@ -79,9 +79,9 @@ export interface CounterPlatform {
   name: string;
 }
 export const counterPlatforms: readonly CounterPlatform[];
-export const marketingSiteUrl: "https://openpo.st";
+export const marketingSiteUrl: "https://postmovo.com";
 export const docsBasePath: "/docs";
-export const docsSiteUrl: "https://openpo.st/docs";
+export const docsSiteUrl: "https://postmovo.com/docs";
 export function docsPath(pathname?: string): string;
 export function docsSocialImageKey(route: string): string;
 export function docsSocialImageUrlForRoute(route: string): string;

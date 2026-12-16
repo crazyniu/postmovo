@@ -70,7 +70,7 @@ test("binds proof to the exact clean local revision", () => {
 });
 
 test("requires each Markdown artifact to name its exact canonical HTML URL", () => {
-  const canonical = "https://openpo.st/docs/usage/";
+  const canonical = "https://postmovo.com/docs/usage/";
   assert.equal(
     assertCanonicalProvenance(
       `Title: Usage\nCanonical: ${canonical}\n`,
@@ -82,27 +82,27 @@ test("requires each Markdown artifact to name its exact canonical HTML URL", () 
   assert.throws(
     () =>
       assertCanonicalProvenance(
-        "Canonical: https://openpo.st/docs/other\n",
+        "Canonical: https://postmovo.com/docs/other\n",
         canonical,
         "usage/index.md",
       ),
     /does not name its exact canonical URL/u,
   );
   assert.equal(
-    assertCanonicalProvenance("Canonical: https://openpo.st/\n", "https://openpo.st", "index.md"),
-    "Canonical: https://openpo.st/",
+    assertCanonicalProvenance("Canonical: https://postmovo.com/\n", "https://postmovo.com", "index.md"),
+    "Canonical: https://postmovo.com/",
   );
   for (const normalizedButNotExact of [
-    "https://openpo.st/docs/usage/./composing-posts",
+    "https://postmovo.com/docs/usage/./composing-posts",
     "https://DOCS.openpo.st/usage/composing-posts",
-    "https://openpo.st/docs:443/usage/composing-posts",
+    "https://postmovo.com/docs:443/usage/composing-posts",
     "not a URL",
   ]) {
     assert.throws(
       () =>
         assertCanonicalProvenance(
           `Canonical: ${normalizedButNotExact}\n`,
-          "https://openpo.st/docs/usage/composing-posts",
+          "https://postmovo.com/docs/usage/composing-posts",
           "usage/composing-posts.md",
         ),
       /does not name its exact canonical URL/u,
@@ -156,32 +156,32 @@ test("reads explicit Markdown and intentional native links from discovery files"
     linksFromMarkdown(`
 # OpenPost
 
-- [Guide](https://openpo.st/docs/usage/index.md)
-- [OpenAPI](https://openpo.st/docs/openapi.json): authoritative JSON.
+- [Guide](https://postmovo.com/docs/usage/index.md)
+- [OpenAPI](https://postmovo.com/docs/openapi.json): authoritative JSON.
 
-![Codex logo](https://openpo.st/docs/clients/codex.svg)
+![Codex logo](https://postmovo.com/docs/clients/codex.svg)
 
 Ignore https://example.com/bare and [local](./local.md).
 `),
-    ["https://openpo.st/docs/usage/index.md", "https://openpo.st/docs/openapi.json", "./local.md"],
+    ["https://postmovo.com/docs/usage/index.md", "https://postmovo.com/docs/openapi.json", "./local.md"],
   );
 });
 
 test("rejects HTML and external links from indexes and the full corpus", () => {
   const known = new Set([
-    "https://openpo.st/docs/usage/accounts.md",
-    "https://openpo.st/docs/llms-full.txt",
+    "https://postmovo.com/docs/usage/accounts.md",
+    "https://postmovo.com/docs/llms-full.txt",
   ]);
   assert.doesNotThrow(() =>
     validateMachineLinks(
       "corpus",
-      "[Accounts](https://openpo.st/docs/usage/accounts.md)\n![Image](https://openpo.st/docs/assets/image.png)\n[API](https://openpo.st/docs/openapi.json)",
+      "[Accounts](https://postmovo.com/docs/usage/accounts.md)\n![Image](https://postmovo.com/docs/assets/image.png)\n[API](https://postmovo.com/docs/openapi.json)",
       known,
     ),
   );
   assert.throws(
     () =>
-      validateMachineLinks("corpus", "[Accounts](https://openpo.st/docs/usage/accounts)", known),
+      validateMachineLinks("corpus", "[Accounts](https://postmovo.com/docs/usage/accounts)", known),
     /non-resolving or non-machine/u,
   );
   assert.throws(
@@ -221,10 +221,10 @@ test("the live sample plan covers every required public category and machine bou
   const native = new Map(samples.native.map(([, url, type]) => [url, type]));
   assert.equal(native.size, samples.native.length, "native boundaries are unique");
   // Protocol endpoints are stable contracts; display labels and representative page routes are not.
-  for (const host of ["https://openpo.st/docs", "https://app.openpo.st"]) {
+  for (const host of ["https://postmovo.com/docs", "https://app.postmovo.com"]) {
     assert.equal(native.get(`${host}/openapi.json`)?.split(";")[0], "application/json");
   }
-  for (const host of ["https://openpo.st", "https://app.openpo.st"]) {
+  for (const host of ["https://postmovo.com", "https://app.postmovo.com"]) {
     assert.equal(
       native.get(`${host}/.well-known/api-catalog`),
       'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"',
@@ -236,31 +236,31 @@ test("the live sample plan covers every required public category and machine bou
   }
   for (const suffix of ["", "/mcp"]) {
     assert.equal(
-      native.get(`https://app.openpo.st/.well-known/oauth-protected-resource${suffix}`),
+      native.get(`https://app.postmovo.com/.well-known/oauth-protected-resource${suffix}`),
       "application/json",
     );
   }
   for (const endpoint of ["ard.json", "agent-skills/index.json"]) {
     assert.equal(
-      native.get(`https://openpo.st/.well-known/${endpoint}`)?.split(";")[0],
+      native.get(`https://postmovo.com/.well-known/${endpoint}`)?.split(";")[0],
       "application/json",
     );
   }
   assert.equal(
-    native.get("https://openpo.st/.well-known/agent-skills/openpost-cli.tar.gz"),
+    native.get("https://postmovo.com/.well-known/agent-skills/openpost-cli.tar.gz"),
     "application/gzip",
   );
-  for (const host of ["https://openpo.st", "https://openpo.st/docs", "https://app.openpo.st"]) {
+  for (const host of ["https://postmovo.com", "https://postmovo.com/docs", "https://app.postmovo.com"]) {
     assert.equal(native.get(`${host}/robots.txt`)?.split(";")[0], "text/plain");
   }
-  assert.equal(native.get("https://openpo.st/favicon.ico"), "image/x-icon");
-  assert.equal(native.get("https://app.openpo.st/mcp"), "application/json");
-  for (const host of ["https://openpo.st", "https://openpo.st/docs"]) {
+  assert.equal(native.get("https://postmovo.com/favicon.ico"), "image/x-icon");
+  assert.equal(native.get("https://app.postmovo.com/mcp"), "application/json");
+  for (const host of ["https://postmovo.com", "https://postmovo.com/docs"]) {
     assert.equal(native.get(`${host}/og/home.png`), "image/png");
   }
   for (const [prefix, type] of [
-    ["https://openpo.st/assets/", "image/svg+xml"],
-    ["https://openpo.st/docs/assets/", "image/webp"],
+    ["https://postmovo.com/assets/", "image/svg+xml"],
+    ["https://postmovo.com/docs/assets/", "image/webp"],
   ]) {
     assert.ok(
       [...native].some(([url, mediaType]) => url.startsWith(prefix) && mediaType === type),
@@ -270,11 +270,11 @@ test("the live sample plan covers every required public category and machine bou
 });
 
 test("proves status, media type, exact content, query isolation, and redirect behavior", async () => {
-  const canonical = "https://openpo.st/pricing.md";
+  const canonical = "https://postmovo.com/pricing.md";
   const deployment = "https://deployment.example/pricing.md";
   const query = `${canonical}?openpost_proof=query-isolation`;
-  const redirect = "https://openpo.st/pricing/?openpost_proof=redirect";
-  const location = "https://openpo.st/pricing?openpost_proof=redirect";
+  const redirect = "https://postmovo.com/pricing/?openpost_proof=redirect";
+  const location = "https://postmovo.com/pricing?openpost_proof=redirect";
   const checks = [
     {
       kind: "artifact",
@@ -367,7 +367,7 @@ test("fails when a query changes generated content", async () => {
         {
           kind: "artifact",
           name: "query isolation",
-          canonicalURL: "https://openpo.st/index.md",
+          canonicalURL: "https://postmovo.com/index.md",
           contentType: "text/markdown; charset=utf-8",
           expectedBody: "stable",
           queryIsolation: true,
@@ -380,7 +380,7 @@ test("fails when a query changes generated content", async () => {
 
 test("proves binary discovery artifacts byte for byte", async () => {
   const expectedBody = Buffer.from([0, 255, 1, 254]);
-  const canonical = "https://openpo.st/skill.tar.gz";
+  const canonical = "https://postmovo.com/skill.tar.gz";
   const deployment = "https://deployment.example/skill.tar.gz";
   const responses = new Map(
     [canonical, deployment].map((url) => [url, response(200, "application/gzip", expectedBody)]),

@@ -101,7 +101,7 @@ test("origin Vary headers cover only canonical HTML and explicit Markdown within
     "  Content-Type: text/plain; charset=utf-8",
     "",
   ].join("\n");
-  const pages = [{ canonical: "https://openpo.st/" }, { canonical: "https://openpo.st/features" }];
+  const pages = [{ canonical: "https://postmovo.com/" }, { canonical: "https://postmovo.com/features" }];
   const rendered = renderOriginVaryHeaders(base, pages);
 
   assert.ok(headerRuleHas(rendered, "/index.md", "Content-Type: text/markdown; charset=utf-8"));
@@ -119,7 +119,7 @@ test("origin Vary headers cover only canonical HTML and explicit Markdown within
       renderOriginVaryHeaders(
         base,
         Array.from({ length: 99 }, (_, index) => ({
-          canonical: `https://openpo.st/page-${index}`,
+          canonical: `https://postmovo.com/page-${index}`,
         })),
       ),
     /uses 102 rules; Free limit is 100/u,
@@ -138,9 +138,9 @@ test("origin Vary headers compact dense route namespaces before the Pages limit"
     "",
   ].join("\n");
   const pages = [
-    { canonical: "https://openpo.st/docs/" },
+    { canonical: "https://postmovo.com/docs/" },
     ...Array.from({ length: 100 }, (_, index) => ({
-      canonical: `https://openpo.st/docs/usage/page-${index}`,
+      canonical: `https://postmovo.com/docs/usage/page-${index}`,
     })),
   ];
 
@@ -476,9 +476,9 @@ const marketingHTML = `<!doctype html>
 <html><head>
 <title>OpenPost - Social publishing</title>
 <meta name="description" content="Create, adapt, and publish from one workspace.">
-<link rel="canonical" href="https://openpo.st">
-<link rel="alternate" type="text/markdown" href="https://openpo.st/index.md">
-<link rel="alternate" type="text/plain" href="https://openpo.st/llms.txt">
+<link rel="canonical" href="https://postmovo.com">
+<link rel="alternate" type="text/markdown" href="https://postmovo.com/index.md">
+<link rel="alternate" type="text/plain" href="https://postmovo.com/llms.txt">
 </head><body><nav>Navigation noise</nav><main>
 <h1>Publish everywhere</h1><p>Prepare one idea for every destination.</p>
 <a href="/features">See the features</a><script>privateState = true</script>
@@ -506,12 +506,12 @@ test("marketing production projection emits deterministic homepage Markdown and 
         route: {
           title: "OpenPost - Social publishing",
           description: "Create, adapt, and publish from one workspace.",
-          canonical: "https://openpo.st",
+          canonical: "https://postmovo.com",
           agentDiscovery: { membership: "primary" },
         },
       },
     ],
-    knownCanonicalURLs: ["https://openpo.st/", "https://openpo.st/features"],
+    knownCanonicalURLs: ["https://postmovo.com/", "https://postmovo.com/features"],
     discovery: {
       title: "OpenPost",
       description: "Create, adapt, and publish from one workspace.",
@@ -521,7 +521,7 @@ test("marketing production projection emits deterministic homepage Markdown and 
         {
           title: "OpenPost overview",
           description: "See the product workflow.",
-          url: "https://openpo.st/index.md",
+          url: "https://postmovo.com/index.md",
         },
       ],
     },
@@ -586,7 +586,7 @@ test("documentation size exceptions require reviewed canonical metadata", async 
   const page = {
     sourcePath,
     outputPath: "large.md",
-    canonical: "https://openpo.st/docs/self-hosting/large-guide",
+    canonical: "https://postmovo.com/docs/self-hosting/large-guide",
     title: "Large guide",
     description: "A deliberately large reviewed guide.",
   };
@@ -659,7 +659,7 @@ test("marketing projection rejects rendered metadata that drifts from its canoni
             path: "/",
             title: "Canonical OpenPost title",
             description: "Canonical OpenPost description.",
-            canonical: "https://openpo.st/",
+            canonical: "https://postmovo.com/",
           },
         },
       ],
@@ -709,7 +709,7 @@ test("documentation projection keeps one canonical heading for an ordinary sourc
   const sourcePath = path.join(directory, "accounts.md");
   await writeFile(
     sourcePath,
-    "# Accounts\n\nConnect each destination account to the current workspace. [Open settings](https://app.openpo.st/settings).\n\n```md\n# Keep this shell comment.\n[Literal example](/kept-relative)\n```\n",
+    "# Accounts\n\nConnect each destination account to the current workspace. [Open settings](https://app.postmovo.com/settings).\n\n```md\n# Keep this shell comment.\n[Literal example](/kept-relative)\n```\n",
   );
   await generateAgentSurface({
     surface: "documentation",
@@ -718,7 +718,7 @@ test("documentation projection keeps one canonical heading for an ordinary sourc
       {
         sourcePath,
         outputPath: "accounts.md",
-        canonical: "https://openpo.st/docs/usage/accounts",
+        canonical: "https://postmovo.com/docs/usage/accounts",
         title: "Accounts",
         description: "Connect social accounts to OpenPost.",
       },
@@ -757,7 +757,7 @@ OPENPOST_INLINE_CODE_0_ remains ordinary maintained prose.
       {
         sourcePath,
         outputPath: "providers.md",
-        canonical: "https://openpo.st/docs/providers/",
+        canonical: "https://postmovo.com/docs/providers/",
         title: "Providers",
         description: "Review provider requirements and outcomes.",
       },
@@ -820,7 +820,7 @@ import { SetupScreenshot } from "@/components/setup-screenshot";
       {
         sourcePath,
         outputPath: "integration.md",
-        canonical: "https://openpo.st/docs/integration",
+        canonical: "https://postmovo.com/docs/integration",
         title: "Connect a network",
         description: "Configure your provider app.",
       },
@@ -873,7 +873,7 @@ openpost schedule
 <AgentPrompt title="Set it up with your agent">
 
 \`\`\`text
-Read https://openpo.st/docs/guides/scheduling.md, then schedule my draft.
+Read https://postmovo.com/docs/guides/scheduling.md, then schedule my draft.
 \`\`\`
 
 </AgentPrompt>
@@ -892,7 +892,7 @@ Read https://openpo.st/docs/guides/scheduling.md, then schedule my draft.
       {
         sourcePath,
         outputPath: "task.md",
-        canonical: "https://openpo.st/docs/guides/scheduling",
+        canonical: "https://postmovo.com/docs/guides/scheduling",
         title: "Schedule a post",
         description: "Pick a time.",
       },
@@ -929,12 +929,12 @@ test("documentation full corpus groups selected pages with provenance and no rep
   const excludedSource = path.join(directory, "notices.md.source");
   await writeFile(
     includedSource,
-    "# Accounts\n\nConnect a destination. See [Review](https://openpo.st/docs/usage/accounts#review) or [watch a video](https://youtu.be/example).\n\n![Dashboard](https://openpo.st/docs/assets/screenshots/main-dark.png)\n\n## Review\n\nCheck access.\n",
+    "# Accounts\n\nConnect a destination. See [Review](https://postmovo.com/docs/usage/accounts#review) or [watch a video](https://youtu.be/example).\n\n![Dashboard](https://postmovo.com/docs/assets/screenshots/main-dark.png)\n\n## Review\n\nCheck access.\n",
   );
   await writeFile(excludedSource, "# Notices\n\nLegal notice body must stay separate.\n");
   const page = (overrides) => ({
     outputPath: path.basename(overrides.page),
-    canonical: `https://openpo.st/docs/${overrides.page.replace(/\.md$/u, "")}`,
+    canonical: `https://postmovo.com/docs/${overrides.page.replace(/\.md$/u, "")}`,
     title: overrides.title,
     description: `${overrides.title} documentation.`,
     ...overrides,
@@ -1007,7 +1007,7 @@ test("documentation full corpus warns above 1 MiB and fails above 2 MiB", async 
     pages.push({
       sourcePath,
       outputPath: `large-${index}.md`,
-      canonical: `https://openpo.st/docs/self-hosting/large-${index}`,
+      canonical: `https://postmovo.com/docs/self-hosting/large-${index}`,
       title: `Large ${index}`,
       description: `Large documentation page ${index}.`,
       catalog: {
@@ -1051,7 +1051,7 @@ test("documentation full corpus warns above 1 MiB and fails above 2 MiB", async 
       {
         sourcePath: exactSource,
         outputPath: "exact.md",
-        canonical: "https://openpo.st/docs/self-hosting/exact-boundary",
+        canonical: "https://postmovo.com/docs/self-hosting/exact-boundary",
         title: "Exact boundary",
         description: "Exact corpus boundary fixture.",
         catalog: {
@@ -1090,7 +1090,7 @@ test("projection validation rejects unsafe or incomplete production contracts", 
     surface: "marketing",
     outputDirectory: directory,
     pages: [{ sourcePath: htmlPath, outputPath: "index.md" }],
-    knownCanonicalURLs: ["https://openpo.st/", "https://openpo.st/features"],
+    knownCanonicalURLs: ["https://postmovo.com/", "https://postmovo.com/features"],
     discovery: {
       title: "OpenPost",
       description: "Public product information.",
@@ -1098,7 +1098,7 @@ test("projection validation rejects unsafe or incomplete production contracts", 
         {
           title: "OpenPost overview",
           description: "Public product information.",
-          url: "https://openpo.st/index.md",
+          url: "https://postmovo.com/index.md",
         },
       ],
     },
@@ -1117,7 +1117,7 @@ test("projection validation rejects unsafe or incomplete production contracts", 
       pages: ["first.md", "second.md"].map((outputPath) => ({
         sourcePath: docsSource,
         outputPath,
-        canonical: "https://openpo.st/docs/guide",
+        canonical: "https://postmovo.com/docs/guide",
         title: "Public guide",
         description: "One maintained page.",
       })),
@@ -1137,7 +1137,7 @@ test("projection validation rejects unsafe or incomplete production contracts", 
         links: [
           {
             ...base.discovery.links[0],
-            url: "https://openpo.st/missing.md",
+            url: "https://postmovo.com/missing.md",
           },
         ],
       },
@@ -1152,7 +1152,7 @@ test("projection validation rejects unsafe or incomplete production contracts", 
         links: [
           {
             ...base.discovery.links[0],
-            url: "https://openpo.st/docs/does-not-exist.md",
+            url: "https://postmovo.com/docs/does-not-exist.md",
           },
         ],
       },
@@ -1179,7 +1179,7 @@ test("projection validation rejects unsafe or incomplete production contracts", 
         links: [
           {
             ...base.discovery.links[0],
-            url: "https://app.openpo.st/publications.md",
+            url: "https://app.postmovo.com/publications.md",
           },
         ],
       },
@@ -1194,7 +1194,7 @@ test("projection validation rejects unsafe or incomplete production contracts", 
         links: [
           {
             ...base.discovery.links[0],
-            url: "https://app.openpo.st/workspaces",
+            url: "https://app.postmovo.com/workspaces",
           },
         ],
       },
@@ -1214,7 +1214,7 @@ test("projection validation rejects unsafe or incomplete production contracts", 
         {
           sourcePath: docsSource,
           outputPath: "guide.md",
-          canonical: "https://openpo.st/docs/guide",
+          canonical: "https://postmovo.com/docs/guide",
           title: "Public guide",
           description: "Useful public instructions.",
         },
@@ -1244,13 +1244,13 @@ test("projection validation rejects unsafe or incomplete production contracts", 
     htmlPath,
     marketingHTML.replace(
       '<a href="/features">See the features</a>',
-      '<a href="https://openpo.st/docs/does-not-exist">Missing docs page</a>',
+      '<a href="https://postmovo.com/docs/does-not-exist">Missing docs page</a>',
     ),
   );
   await assert.rejects(
     generateAgentSurface({
       ...base,
-      knownCanonicalURLs: [...base.knownCanonicalURLs, "https://openpo.st/docs/usage/"],
+      knownCanonicalURLs: [...base.knownCanonicalURLs, "https://postmovo.com/docs/usage/"],
     }),
     /https:\/\/openpo\.st\/: broken internal link.*openpo\.st\/docs\/does-not-exist/u,
   );
@@ -1281,7 +1281,7 @@ test("projection validation rejects unsafe or incomplete production contracts", 
       ...base,
       fragmentSources: [
         {
-          canonical: "https://openpo.st/features",
+          canonical: "https://postmovo.com/features",
           sourcePath: featuresPath,
         },
       ],
@@ -1412,13 +1412,13 @@ test(
     for (const production of [
       {
         directory: path.join(root, "apps/marketing/dist"),
-        canonical: "https://openpo.st/",
-        discoveryTarget: "https://openpo.st/index.md",
+        canonical: "https://postmovo.com/",
+        discoveryTarget: "https://postmovo.com/index.md",
       },
       {
         directory: path.join(root, "apps/docs/out"),
-        canonical: "https://openpo.st/docs",
-        discoveryTarget: "https://openpo.st/docs/index.md",
+        canonical: "https://postmovo.com/docs",
+        discoveryTarget: "https://postmovo.com/docs/index.md",
       },
     ]) {
       const markdown = await readFile(path.join(production.directory, "index.md"), "utf8");
@@ -1499,7 +1499,7 @@ test(
             node.tagName === "link" &&
             documentAttribute(node, "rel") === "alternate" &&
             documentAttribute(node, "type") === "text/markdown" &&
-            documentAttribute(node, "href") === new URL(outputPath, "https://openpo.st/").href,
+            documentAttribute(node, "href") === new URL(outputPath, "https://postmovo.com/").href,
         ),
         `${route.canonical} must advertise its explicit Markdown artifact`,
       );
@@ -1531,10 +1531,10 @@ test(
     assert.match(marketingDiscovery, /^## When to use OpenPost$/m);
     assert.match(marketingDiscovery, /^## When OpenPost is not a fit$/m);
     for (const url of [
-      "https://openpo.st/docs/openapi.json",
-      "https://openpo.st/docs/automate/index.md",
-      "https://openpo.st/docs/automate/cli/index.md",
-      "https://openpo.st/docs/mcp/index.md",
+      "https://postmovo.com/docs/openapi.json",
+      "https://postmovo.com/docs/automate/index.md",
+      "https://postmovo.com/docs/automate/cli/index.md",
+      "https://postmovo.com/docs/mcp/index.md",
     ])
       assert.ok(marketingDiscovery.includes(url));
     assert.doesNotMatch(marketingDiscovery, /https:\/\/openpo\.st\/docs\/automate\/cli\.md/u);
@@ -1719,7 +1719,7 @@ test(
       });
       assert.ok(
         html.includes(
-          `rel="alternate" type="text/markdown" href="${new URL(entry.page.replace(/\.mdx$/, ".md"), "https://openpo.st/docs/").href}"`,
+          `rel="alternate" type="text/markdown" href="${new URL(entry.page.replace(/\.mdx$/, ".md"), "https://postmovo.com/docs/").href}"`,
         ),
       );
       assert.match(
@@ -1761,7 +1761,7 @@ test(
       assert.ok(entry);
       assert.ok(
         docsDiscovery.includes(
-          new URL(entry.page.replace(/\.mdx$/, ".md"), "https://openpo.st/docs/").href,
+          new URL(entry.page.replace(/\.mdx$/, ".md"), "https://postmovo.com/docs/").href,
         ),
       );
     }
@@ -1783,7 +1783,7 @@ test(
       /^### (?:Privacy Policy|Terms of Service|Refund Policy|Changelog)$/m,
     );
     for (const entry of docsSocialEntries) {
-      const artifact = new URL(entry.page.replace(/\.mdx$/, ".md"), "https://openpo.st/docs/").href;
+      const artifact = new URL(entry.page.replace(/\.mdx$/, ".md"), "https://postmovo.com/docs/").href;
       const provenance = `Source: [${artifact}](${artifact})`;
       if (entry.agentCorpus.membership === "included") {
         assert.ok(docsCorpus.includes(provenance), `${entry.page} is missing from llms-full.txt`);
@@ -1800,7 +1800,7 @@ test(
     )) {
       assert.equal(
         docsDiscovery.includes(
-          `(${new URL(entry.page.replace(/\.mdx$/, ".md"), "https://openpo.st/docs/").href})`,
+          `(${new URL(entry.page.replace(/\.mdx$/, ".md"), "https://postmovo.com/docs/").href})`,
         ),
         false,
       );
@@ -1813,8 +1813,8 @@ test(
         .filter((file) => !["404.html", "_not-found.html", "_not-found/index.html"].includes(file))
         .map((file) =>
           file === "index.html"
-            ? "https://openpo.st/docs"
-            : new URL(file.replace(/\.html$/, ""), "https://openpo.st/docs/").href,
+            ? "https://postmovo.com/docs"
+            : new URL(file.replace(/\.html$/, ""), "https://postmovo.com/docs/").href,
         )
         .toSorted(),
     );

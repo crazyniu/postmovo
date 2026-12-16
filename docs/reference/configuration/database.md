@@ -23,7 +23,7 @@ Connection pools use explicit per-process limits. The combined single-process ro
 
 ## Importing v7 SQLite data
 
-`OPENPOST_DATABASE_DRIVER` no longer exists. `OPENPOST_DATABASE_PATH` is read only as the location of a v7 SQLite file to import, and defaults to `/data/db/openpost.db`. On first start with an empty PostgreSQL database, OpenPost imports the file, verifies row counts and renames it to `openpost.db.migrated-to-postgres`. See [Upgrade to v8](https://openpo.st/docs/self-hosting/upgrade-to-v8).
+`OPENPOST_DATABASE_DRIVER` no longer exists. `OPENPOST_DATABASE_PATH` is read only as the location of a v7 SQLite file to import, and defaults to `/data/db/openpost.db`. On first start with an empty PostgreSQL database, OpenPost imports the file, verifies row counts and renames it to `openpost.db.migrated-to-postgres`. See [Upgrade to v8](https://postmovo.com/docs/self-hosting/upgrade-to-v8).
 
 ```sh
 openpost db import-sqlite --from <file> --to <url> [--dry-run]

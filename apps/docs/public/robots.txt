@@ -3,4 +3,4 @@ User-agent: *
 Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
 
-Sitemap: https://openpo.st/docs/sitemap.xml
+Sitemap: https://postmovo.com/docs/sitemap.xml

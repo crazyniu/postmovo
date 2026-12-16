@@ -30,9 +30,9 @@
       "replacement": {
         "status": "available",
         "operations": [
-          "https://openpo.st",
-          "https://openpo.st/docs",
-          "https://app.openpo.st",
+          "https://postmovo.com",
+          "https://postmovo.com/docs",
+          "https://app.postmovo.com",
           "https://media.openpo.st",
           "https://cool.openpo.st"
         ],
@@ -75,7 +75,7 @@
           },
           "mcp": {
             "status": "not-applicable",
-            "evidence": "The Official MCP Registry advertises only app.openpo.st in its current version."
+            "evidence": "The Official MCP Registry advertises only app.postmovo.com in its current version."
           },
           "mcp-media": {
             "status": "not-applicable",

@@ -1,6 +1,6 @@
 # MCP And ChatGPT App
 
-This page is for MCP implementation and protocol details. For setup-oriented user docs, see [AI assistants](https://openpo.st/docs/mcp).
+This page is for MCP implementation and protocol details. For setup-oriented user docs, see [AI assistants](https://postmovo.com/docs/mcp).
 
 OpenPost exposes an authenticated MCP foundation at:
 
@@ -59,7 +59,7 @@ GET /.well-known/oauth-authorization-server
 The `/mcp` protected-resource identifier deterministically maps to the metadata
 path ending in `/mcp` under RFC 9728. The root protected-resource path remains
 available because MCP authentication challenges name it explicitly. Both paths
-describe the same `https://app.openpo.st/mcp` resource on Hosted. The compact
+describe the same `https://app.postmovo.com/mcp` resource on Hosted. The compact
 endpoint shares that OAuth resource and audience. Authorization-server metadata
 advertises RFC 9207 issuer identification, and approval and denial redirects
 include the exact discovery issuer as `iss`.
@@ -406,7 +406,7 @@ MCP assistant-facing surface uses post/variant names.
 
 The `version` in the repository's `config/mcp/server.json` belongs to the immutable **Official MCP Registry listing**. It is not the OpenPost application version and it is not the date-based MCP protocol version negotiated during `initialize`. The application reports its release through `/api/v1/version`; each MCP session reports and validates its negotiated protocol version separately.
 
-OpenPost changes the registry version only when it publishes a new registry entry for the Hosted service `https://app.openpo.st/mcp` endpoint. Registry versions use stable semantic versioning:
+OpenPost changes the registry version only when it publishes a new registry entry for the Hosted service `https://app.postmovo.com/mcp` endpoint. Registry versions use stable semantic versioning:
 
 - Major: an intentionally incompatible transport, authentication, tool-name, required-input, or result-contract change.
 - Minor: a backward-compatible tool, prompt, resource, optional input, or result addition.
@@ -414,7 +414,7 @@ OpenPost changes the registry version only when it publishes a new registry entr
 
 Every published registry version is immutable. During a coordinated endpoint migration, `config/mcp/server.json` and `docs/launch-kit/listings.md` may identify the same prepared version before publication. The listing must state that it is prepared, name the publication blocker, and preserve the currently published version. After publication, replace that preparation note with the live registry evidence. The repository check rejects ranges, prereleases, a changed Hosted service endpoint, or unexplained version drift.
 
-The Hosted MCP endpoint is `https://app.openpo.st/mcp`. Clients configured with another origin must reconnect so the OAuth issuer and resource audience match the canonical endpoint.
+The Hosted MCP endpoint is `https://app.postmovo.com/mcp`. Clients configured with another origin must reconnect so the OAuth issuer and resource audience match the canonical endpoint.
 
 The registry identity remains `io.github.rodrgds/openpost` after the source repository moved to `getopenpost/openpost`. Registry names identify immutable published records; the `repository.url` field points clients to the current organization-owned source.
 

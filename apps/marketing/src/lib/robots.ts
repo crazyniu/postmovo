@@ -7,9 +7,9 @@ export function renderPublicRobots() {
 		publicContentSignal,
 		'Allow: /',
 		'',
-		'Sitemap: https://openpo.st/sitemap.xml',
-		'Sitemap: https://openpo.st/docs/sitemap.xml',
-		'# Agent Markdown indexes: https://openpo.st/sitemap.md and https://openpo.st/docs/sitemap.md',
+		'Sitemap: https://postmovo.com/sitemap.xml',
+		'Sitemap: https://postmovo.com/docs/sitemap.xml',
+		'# Agent Markdown indexes: https://postmovo.com/sitemap.md and https://postmovo.com/docs/sitemap.md',
 		''
 	].join('\n');
 }

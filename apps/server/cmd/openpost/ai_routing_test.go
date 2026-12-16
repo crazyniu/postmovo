@@ -17,7 +17,7 @@ func TestPublicationBuilderDeadlineFitsItsSequentialRequests(t *testing.T) {
 func TestOpenRouterDecisionConfigRespectsEnablementRoutingAndGateway(t *testing.T) {
 	cfg := &config.Config{
 		AIAPIKey:             "or-key",
-		PublicURL:            "https://app.openpo.st",
+		PublicURL:            "https://app.postmovo.com",
 		DecisionAIEnabled:    true,
 		DecisionModel:        "typesafe/jev-1.13",
 		DecisionAIRequireZDR: true,

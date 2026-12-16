@@ -96,7 +96,7 @@ func TestRunSessionRestoresPresenceAfterGatewayReconnect(t *testing.T) {
 }
 
 func TestNewServiceRejectsInvalidStreamingURL(t *testing.T) {
-	_, err := NewService("bot-token", Options{StreamURL: "https://openpo.st/live"})
+	_, err := NewService("bot-token", Options{StreamURL: "https://postmovo.com/live"})
 
 	require.ErrorContains(t, err, "Twitch or YouTube")
 }

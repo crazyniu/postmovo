@@ -290,7 +290,7 @@ func TestEncryptionKeyringFilesFailClosedWhenUnreadableOrEmpty(t *testing.T) {
 }
 
 func TestLoadSupportsHostedAndSelfHostedProviderBotContracts(t *testing.T) {
-	t.Setenv("OPENPOST_APP_URL", "https://app.openpo.st")
+	t.Setenv("OPENPOST_APP_URL", "https://app.postmovo.com")
 	t.Setenv("OPENPOST_PROVIDER_APPS", `[
 		{"provider":"pinterest","client_id":"pin-client","client_secret":"pin-secret"},
 		{"provider":"telegram","bot_token":"telegram-token","bot_username":"@openpost_bot","webhook_secret":"telegram-webhook-secret"},
@@ -309,13 +309,13 @@ func TestLoadSupportsHostedAndSelfHostedProviderBotContracts(t *testing.T) {
 	require.Equal(t, "piefed", cfg.ProviderApps[5].Provider)
 	require.Equal(t, "slack", cfg.ProviderApps[6].Provider)
 	require.Equal(t, "pinterest", cfg.ProviderApps[7].Provider)
-	require.Equal(t, "https://app.openpo.st/api/v1/accounts/pinterest/callback", cfg.ProviderApps[7].RedirectURI)
+	require.Equal(t, "https://app.postmovo.com/api/v1/accounts/pinterest/callback", cfg.ProviderApps[7].RedirectURI)
 	require.Equal(t, "telegram", cfg.ProviderApps[8].Provider)
 	require.Equal(t, "openpost_bot", cfg.ProviderApps[8].BotUsername)
 	require.Empty(t, cfg.ProviderApps[8].RedirectURI)
 	require.Equal(t, "discord", cfg.ProviderApps[9].Provider)
 	require.Equal(t, "bot", cfg.ProviderApps[9].ConnectionMode)
-	require.Equal(t, "https://app.openpo.st/api/v1/accounts/discord/callback", cfg.ProviderApps[9].RedirectURI)
+	require.Equal(t, "https://app.postmovo.com/api/v1/accounts/discord/callback", cfg.ProviderApps[9].RedirectURI)
 }
 
 func TestLoadReadsBillingDiscordWebhookFromFile(t *testing.T) {
@@ -364,8 +364,8 @@ func validCloudRuntimeConfig() *Config {
 		PaddleAgencyMonthlyPriceID:  "pri_agency_monthly",
 		PaddleAgencyAnnualPriceID:   "pri_agency_annual",
 		LegalAcceptanceRequired:     true,
-		TermsURL:                    "https://openpo.st/terms",
-		PrivacyURL:                  "https://openpo.st/privacy",
+		TermsURL:                    "https://postmovo.com/terms",
+		PrivacyURL:                  "https://postmovo.com/privacy",
 		TermsVersion:                legalpolicy.TermsVersion,
 		PrivacyVersion:              legalpolicy.PrivacyVersion,
 		SupportEmail:                "openpost@rgo.pt",
@@ -458,7 +458,7 @@ func TestLoadReadsThePostgreSQLURLAndTheV7SQLiteImportPath(t *testing.T) {
 }
 
 func TestLoadReadsXOAuth2ClientFromEnvAndProviderApps(t *testing.T) {
-	t.Setenv("OPENPOST_APP_URL", "https://app.openpo.st")
+	t.Setenv("OPENPOST_APP_URL", "https://app.postmovo.com")
 	t.Setenv("X_OAUTH2_CLIENT_ID", "env-oauth2-client")
 	t.Setenv("X_OAUTH2_CLIENT_SECRET", "env-oauth2-secret")
 
@@ -477,7 +477,7 @@ func TestLoadReadsXOAuth2ClientFromEnvAndProviderApps(t *testing.T) {
 	require.Empty(t, app.ClientID)
 	require.Equal(t, "env-oauth2-client", app.OAuth2ClientID)
 	require.Equal(t, "env-oauth2-secret", app.OAuth2ClientSecret)
-	require.Equal(t, "https://app.openpo.st/api/v1/accounts/x/callback", app.RedirectURI)
+	require.Equal(t, "https://app.postmovo.com/api/v1/accounts/x/callback", app.RedirectURI)
 
 	t.Setenv("OPENPOST_PROVIDER_APPS", `[{"provider":"x","client_id":"consumer-key","client_secret":"consumer-secret","oauth2_client_id":"json-oauth2-client","oauth2_client_secret":"json-oauth2-secret"}]`)
 	app = xApp(Load())

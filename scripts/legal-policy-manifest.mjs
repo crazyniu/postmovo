@@ -52,7 +52,7 @@ export function validateLegalPolicyManifest(manifest) {
       url.search ||
       url.hash
     ) {
-      throw new Error(`${name}.url must be https://openpo.st/${name}`);
+      throw new Error(`${name}.url must be https://postmovo.com/${name}`);
     }
     if (typeof policy.requires_acceptance !== "boolean") {
       throw new Error(`${name}.requires_acceptance must be boolean`);

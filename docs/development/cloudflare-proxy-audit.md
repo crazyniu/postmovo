@@ -1,6 +1,6 @@
-# Cloudflare proxy audit for app.openpo.st
+# Cloudflare proxy audit for app.postmovo.com
 
-Audit date: 2026-12-10. Scope: the Go server in `apps/server` behind the Cloudflare Free plan proxy (orange cloud) on `app.openpo.st`.
+Audit date: 2026-12-10. Scope: the Go server in `apps/server` behind the Cloudflare Free plan proxy (orange cloud) on `app.postmovo.com`.
 
 Cloudflare Free limits that matter here:
 
@@ -26,7 +26,7 @@ The findings below describe the code and configuration on the audit date. Resolv
 | Meme suggestions                 | 80 s request deadline.                                                                                                                                                                                                                                                             |
 | Uploads over 100 MB              | Upload sessions accept direct multipart uploads to the bucket. MCP file-picker uploads go to `OPENPOST_UPLOAD_URL`, which Hosted points at the DNS-only `upload.openpo.st` (Caddy serves only `PUT /mcp/media-upload` there). Browser playback redirects to presigned bucket URLs. |
 | Paddle webhook body              | Bounded at 1 MiB.                                                                                                                                                                                                                                                                  |
-| Origin lock                      | `vps.caddy.cloudflareOnlyHosts` aborts connections that do not come from Cloudflare; enable it for `app.openpo.st` after the proxy is on.                                                                                                                                          |
+| Origin lock                      | `vps.caddy.cloudflareOnlyHosts` aborts connections that do not come from Cloudflare; enable it for `app.postmovo.com` after the proxy is on.                                                                                                                                          |
 
 Still open: the P3 items (backup restore off-proxy, `batch-upload`, a server `WriteTimeout`), and completion of very large uploads, which hashes the whole object inline and could pass 100 s for files of many gigabytes.
 
@@ -34,7 +34,7 @@ Still open: the P3 items (backup restore off-proxy, `batch-upload`, a server `Wr
 
 Browser → Cloudflare (new) → Caddy on the VPS → podman container `openpost` (`127.0.0.1:8090` → `:8080`). The worker container serves no HTTP. Both live outside this repository, in `~/.config/home`:
 
-- `modules/services/caddy/default.nix` (`app.openpo.st` virtual host) is a bare `reverse_proxy` with no `trusted_proxies` in the server options.
+- `modules/services/caddy/default.nix` (`app.postmovo.com` virtual host) is a bare `reverse_proxy` with no `trusted_proxies` in the server options.
 - `hosts/rgo-vps/default.nix` sets `OPENPOST_TRUSTED_PROXY_CIDRS = "10.88.0.1/32"`, the podman gateway, which is Caddy's address as the container sees it.
 - `modules/services/openpost/default.nix` sets `OPENPOST_STORAGE_DRIVER=s3` for Hosted, so the web app uses direct S3 upload sessions.
 
@@ -127,7 +127,7 @@ Cloudflare settings to apply with the proxy (P0, all available on the Free plan)
 - **Bot Fight Mode off.** On Free it cannot be skipped per path, and it challenges webhooks, the CLI, the SDK, n8n, mobile and MCP clients.
 - Leave **Browser Integrity Check** on only if a Configuration Rule turns it off for `/api/*`, `/mcp*` and `/oauth/*`.
 - **Email Obfuscation**, **Rocket Loader** and any HTML rewriting off for the app host.
-- A **Cache Rule "Bypass cache"** for `app.openpo.st/api/*`, `/mcp*` and `/oauth/*`.
+- A **Cache Rule "Bypass cache"** for `app.postmovo.com/api/*`, `/mcp*` and `/oauth/*`.
 
 ### Edge caching of authenticated responses
 

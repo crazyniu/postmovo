@@ -30,7 +30,7 @@ const (
 	maxIdentityLength    = 320
 )
 
-var proxyIdentityNamespace = uuid.NewSHA1(uuid.NameSpaceURL, []byte("https://openpo.st/proxy-auth"))
+var proxyIdentityNamespace = uuid.NewSHA1(uuid.NameSpaceURL, []byte("https://postmovo.com/proxy-auth"))
 
 type Config struct {
 	SharedSecret  string

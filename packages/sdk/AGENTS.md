@@ -18,7 +18,7 @@ const openpost = new OpenPost({
 ```
 
 - Environment fallbacks: `OPENPOST_TOKEN`, `OPENPOST_WORKSPACE_ID` (then `OPENPOST_WORKSPACE`), `OPENPOST_URL` (then `OPENPOST_INSTANCE`).
-- Default origin is `https://app.openpo.st`. For self-hosting set `baseUrl` to the origin, without `/api/v1`.
+- Default origin is `https://app.postmovo.com`. For self-hosting set `baseUrl` to the origin, without `/api/v1`.
 - Never hardcode or log the token. The SDK refuses HTTP origins unless `allowInsecureHttp: true`.
 - `openpost.workspaceId()` returns the default workspace or throws `missing_config`.
 - Find IDs with `openpost.workspaces.list()` and `openpost.accounts.list(workspaceId)`.
@@ -60,9 +60,9 @@ const post = await openpost.posts.wait(draft.id);
 ## Read more
 
 - Exported types, errors, and helpers carry JSDoc in `dist/*.d.ts`.
-- Index for agents: https://openpo.st/docs/llms.txt
+- Index for agents: https://postmovo.com/docs/llms.txt
 - Markdown pages (append `.md`):
-  - https://openpo.st/docs/automate/sdk/index.md
-  - https://openpo.st/docs/automate/sdk/posts.md
-  - https://openpo.st/docs/automate/sdk/resources.md (every method and type)
-  - https://openpo.st/docs/automate/sdk/reliability.md
+  - https://postmovo.com/docs/automate/sdk/index.md
+  - https://postmovo.com/docs/automate/sdk/posts.md
+  - https://postmovo.com/docs/automate/sdk/resources.md (every method and type)
+  - https://postmovo.com/docs/automate/sdk/reliability.md

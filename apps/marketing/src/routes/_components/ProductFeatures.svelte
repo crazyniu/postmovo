@@ -43,7 +43,7 @@
 				'Stagger posts across accounts',
 				'Get a reminder when a queue runs low'
 			],
-			href: 'https://openpo.st/docs/guides/scheduling',
+			href: 'https://postmovo.com/docs/guides/scheduling',
 			link: 'Plan your publishing',
 			tone: 'mint',
 			capture: capture(
@@ -65,7 +65,7 @@
 				'Preview each account’s version',
 				'Save account groups as Social Sets'
 			],
-			href: 'https://openpo.st/docs/guides/ideas',
+			href: 'https://postmovo.com/docs/guides/ideas',
 			link: 'Explore AI writing',
 			tone: 'blue',
 			capture: capture(
@@ -87,7 +87,7 @@
 				'Track follower growth',
 				'Turn a past post into a new draft'
 			],
-			href: 'https://openpo.st/docs/guides/analytics',
+			href: 'https://postmovo.com/docs/guides/analytics',
 			link: 'Explore analytics',
 			tone: 'lilac',
 			capture: capture(
@@ -109,7 +109,7 @@
 				'Add AI, conditions, and HTTP requests',
 				'Review drafts before publishing'
 			],
-			href: 'https://openpo.st/docs/workflows',
+			href: 'https://postmovo.com/docs/workflows',
 			link: 'Build your first workflow',
 			tone: 'mint',
 			capture: capture(
@@ -132,7 +132,7 @@
 				'Filter by account or unread status',
 				'Search comments by name or text'
 			],
-			href: 'https://openpo.st/docs/guides/inbox',
+			href: 'https://postmovo.com/docs/guides/inbox',
 			link: 'See inbox support',
 			tone: 'blue',
 			capture: capture(
@@ -150,42 +150,42 @@
 		{
 			title: 'Your media library',
 			text: 'Organize images, videos, fonts, and brand assets with tags and collections.',
-			href: 'https://openpo.st/docs/guides/media-library',
+			href: 'https://postmovo.com/docs/guides/media-library',
 			link: 'Organize your media',
 			icon: Images
 		},
 		{
 			title: 'Grow your network',
 			text: 'Find people your network follows on Bluesky and Mastodon.',
-			href: 'https://openpo.st/docs/guides/find-people',
+			href: 'https://postmovo.com/docs/guides/find-people',
 			link: 'Explore Grow',
 			icon: UserPlus
 		},
 		{
 			title: 'Auto repost',
 			text: 'Set repost delays and engagement rules. Change them for any post.',
-			href: 'https://openpo.st/docs/workflows/runs#reposts',
+			href: 'https://postmovo.com/docs/workflows/runs#reposts',
 			link: 'Set repost rules',
 			icon: Repeat2
 		},
 		{
 			title: 'Meme maker',
 			text: 'Add images and captions to a template. Save to Media or attach it to a post.',
-			href: 'https://openpo.st/docs/guides/media-library#add-media-to-a-post',
+			href: 'https://postmovo.com/docs/guides/media-library#add-media-to-a-post',
 			link: 'Make a meme',
 			icon: Laugh
 		},
 		{
 			title: 'API, CLI, and MCP',
 			text: 'Draft, schedule, and check results from scripts, the TypeScript SDK, n8n, or your AI assistant.',
-			href: 'https://openpo.st/docs/automate',
+			href: 'https://postmovo.com/docs/automate',
 			link: 'Connect your tools',
 			icon: SquareTerminal
 		},
 		{
 			title: 'Teams and security',
 			text: 'Manage workspace roles, passkeys, two-factor sign-in, and active sessions.',
-			href: 'https://openpo.st/docs/guides/workspaces',
+			href: 'https://postmovo.com/docs/guides/workspaces',
 			link: 'Explore account security',
 			icon: ShieldCheck
 		}

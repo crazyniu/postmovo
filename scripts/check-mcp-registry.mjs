@@ -18,7 +18,7 @@ export function validateMCPRegistryOwnership({ manifest, listings, docs }) {
   if (
     remotes.length !== 1 ||
     remotes[0]?.type !== "streamable-http" ||
-    remotes[0]?.url !== "https://app.openpo.st/mcp"
+    remotes[0]?.url !== "https://app.postmovo.com/mcp"
   ) {
     throw new Error("config/mcp/server.json must describe the canonical managed MCP endpoint");
   }

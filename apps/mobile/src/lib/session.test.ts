@@ -322,11 +322,11 @@ function synchronizer(
   };
   state.dependencies = {
     queryClient,
-    getServer: () => ({ baseUrl: "https://app.openpo.st", isHosted: true, headers: [] }),
+    getServer: () => ({ baseUrl: "https://app.postmovo.com", isHosted: true, headers: [] }),
     getToken: () => state.token,
     getWorkspaceId: () => workspaceId,
     captureIdentity: () => ({
-      serverBaseUrl: "https://app.openpo.st",
+      serverBaseUrl: "https://app.postmovo.com",
       serverMutationRevision: 0,
       serverMutationPendingAtCapture: false,
       token: state.token,
@@ -337,7 +337,7 @@ function synchronizer(
       workspaceMutationPendingAtCapture: false,
     }),
     identityIsCurrent: (identity) =>
-      identity.serverBaseUrl === "https://app.openpo.st" && identity.token === state.token,
+      identity.serverBaseUrl === "https://app.postmovo.com" && identity.token === state.token,
     commitWorkspaceId: async (nextWorkspaceId) => {
       if (nextWorkspaceId) savedWorkspaceIds.push(nextWorkspaceId);
       else state.clearWorkspaceCalls += 1;

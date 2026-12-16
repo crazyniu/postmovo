@@ -5,7 +5,7 @@ const freeEditorCosts = {
 
 const editorSources = [
   { label: "OpenPost free editor scope", href: "https://github.com/getopenpost/openpost#readme" },
-  { label: "OpenPost free tools", href: "https://openpo.st/tools" },
+  { label: "OpenPost free tools", href: "https://postmovo.com/tools" },
 ];
 
 export const creativeComparisons = [

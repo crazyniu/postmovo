@@ -6,14 +6,14 @@ const (
 
 	TermsVersion       = "2026-11-02"
 	TermsEffectiveDate = "2026-11-02"
-	TermsURL           = "https://openpo.st/terms"
+	TermsURL           = "https://postmovo.com/terms"
 
 	PrivacyVersion       = "2026-11-02"
 	PrivacyEffectiveDate = "2026-11-02"
-	PrivacyURL           = "https://openpo.st/privacy"
+	PrivacyURL           = "https://postmovo.com/privacy"
 
 	RefundsVersion            = "2026-08-05"
 	RefundsEffectiveDate      = "2026-08-05"
-	RefundsURL                = "https://openpo.st/refunds"
+	RefundsURL                = "https://postmovo.com/refunds"
 	RefundsRequiresAcceptance = false
 )

@@ -1,6 +1,6 @@
 export type ServerHeader = { name: string; value: string };
 
-const HOSTED_ORIGIN = "https://app.openpo.st";
+const HOSTED_ORIGIN = "https://app.postmovo.com";
 const RESERVED_NAMES = new Set([
   "authorization",
   "proxy-authorization",

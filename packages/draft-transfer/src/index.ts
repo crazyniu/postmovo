@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const draftTransferOrigin = "https://openpo.st";
+export const draftTransferOrigin = "https://postmovo.com";
 export const draftTransferTimeoutMS = 30_000;
 export const draftTransferLimits = {
   parts: 100,

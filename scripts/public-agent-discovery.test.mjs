@@ -11,15 +11,15 @@ import { generateMarketingDiscoveryArtifacts } from "./public-agent-discovery.mj
 const expectedArtifactURLs = [
   {
     identifier: "urn:air:openpo.st:api:openpost",
-    url: "https://openpo.st/openapi.json",
+    url: "https://postmovo.com/openapi.json",
   },
   {
     identifier: "urn:air:openpo.st:mcp:openpost",
-    url: "https://openpo.st/.well-known/mcp/server-card.json",
+    url: "https://postmovo.com/.well-known/mcp/server-card.json",
   },
   {
     identifier: "urn:air:openpo.st:skill:openpost-cli",
-    url: "https://openpo.st/.well-known/agent-skills/openpost-cli.tar.gz",
+    url: "https://postmovo.com/.well-known/agent-skills/openpost-cli.tar.gz",
   },
 ];
 
@@ -99,16 +99,16 @@ test("marketing discovery build publishes a verifiable complete CLI skill", asyn
     version: "4.16.0",
     description: "Create, schedule, publish, and inspect social content through OpenPost.",
     title: "OpenPost MCP server",
-    websiteUrl: "https://openpo.st",
+    websiteUrl: "https://postmovo.com",
     repository: {
       url: "https://github.com/getopenpost/openpost",
       source: "github",
     },
-    icons: [{ src: "https://openpo.st/icon.svg", mimeType: "image/svg+xml" }],
+    icons: [{ src: "https://postmovo.com/icon.svg", mimeType: "image/svg+xml" }],
     remotes: [
       {
         type: "streamable-http",
-        url: "https://app.openpo.st/mcp",
+        url: "https://app.postmovo.com/mcp",
         supportedProtocolVersions: ["2025-06-18", "2025-03-26"],
       },
     ],

@@ -56,11 +56,11 @@ The tables on this page describe direct connections. On Hosted and self-hosted i
 - Facebook Pages, Threads, LinkedIn, X, Google Business and Discord support text or a single JPEG or PNG. Existing Bluesky and Telegram connections have the same limits. Use direct connections for new Bluesky and Telegram accounts.
 - Instagram and Pinterest require one image. Pinterest also requires a board ID.
 - YouTube and TikTok require one MP4 and an explicit audience or visibility choice.
-- Slack supports channel text through Zernio or a [direct bot connection](https://openpo.st/docs/self-hosting/integrations/slack).
+- Slack supports channel text through Zernio or a [direct bot connection](https://postmovo.com/docs/self-hosting/integrations/slack).
 - Existing Snapchat connections support Saved Story photos and Spotlight videos on eligible Public Profiles. Snap currently blocks new Zernio connections.
 - WhatsApp Business supports message replies only, within the 24-hour service window.
 
-OpenPost uploads files directly. Analytics, comments, reviews and messages are opt-in per account. Post imports require a supported direct connection and include only posts published after you enable imports. See [Zernio setup and format limits](https://openpo.st/docs/self-hosting/integrations/zernio).
+OpenPost uploads files directly. Analytics, comments, reviews and messages are opt-in per account. Post imports require a supported direct connection and include only posts published after you enable imports. See [Zernio setup and format limits](https://postmovo.com/docs/self-hosting/integrations/zernio).
 
 ## Support matrix
 
@@ -138,6 +138,6 @@ A platform can offer a feature while OpenPost still marks its implementation mis
 
 Social network API rules, access, request limits, and app review can change. Check that network's docs if a feature stops working.
 
-See [Analytics](https://openpo.st/docs/guides/quickstart) for collection timing, metric definitions, reconnect requirements, and provider-specific coverage. See [Accounts](https://openpo.st/docs/guides/quickstart), [Engagement, Inbox, and Notifications](https://openpo.st/docs/guides/quickstart), and [Grow](https://openpo.st/docs/guides/quickstart) for the per-account optional feature model.
+See [Analytics](https://postmovo.com/docs/guides/quickstart) for collection timing, metric definitions, reconnect requirements, and provider-specific coverage. See [Accounts](https://postmovo.com/docs/guides/quickstart), [Engagement, Inbox, and Notifications](https://postmovo.com/docs/guides/quickstart), and [Grow](https://postmovo.com/docs/guides/quickstart) for the per-account optional feature model.
 
-Native auto reposts are currently available for X, Mastodon, Bluesky, and LinkedIn. OpenPost reposts only within the source network; it never turns a repost into a copied post on another network. See [Auto Reposts](https://openpo.st/docs/guides/quickstart) for rule and account-access details.
+Native auto reposts are currently available for X, Mastodon, Bluesky, and LinkedIn. OpenPost reposts only within the source network; it never turns a repost into a copied post on another network. See [Auto Reposts](https://postmovo.com/docs/guides/quickstart) for rule and account-access details.

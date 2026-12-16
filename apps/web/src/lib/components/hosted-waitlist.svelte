@@ -60,7 +60,7 @@
 			<p id="waitlist-purpose" class="text-sm/relaxed text-muted-foreground">
 				{m.waitlist_email_purpose()}
 				<a
-					href={privacyURL || 'https://openpo.st/privacy'}
+					href={privacyURL || 'https://postmovo.com/privacy'}
 					class="font-medium text-primary underline underline-offset-4"
 					target="_blank"
 					rel="noreferrer">{m.public_home_privacy()}</a

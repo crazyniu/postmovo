@@ -30,7 +30,7 @@ export interface InboxActionInput {
 }
 
 /**
- * Stored Inbox activity such as comments, mentions, and reviews. See {@link https://openpo.st/docs/automate/sdk#read-inbox-activity}.
+ * Stored Inbox activity such as comments, mentions, and reviews. See {@link https://postmovo.com/docs/automate/sdk#read-inbox-activity}.
  */
 export class Inbox {
   constructor(private readonly http: HttpClient) {}

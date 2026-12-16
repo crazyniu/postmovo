@@ -31,4 +31,4 @@ Before opening a pull request:
 - Include migration notes for database changes and screenshots for visible UI changes.
 - Never commit credentials, provider tokens, local dotenv files, or production data.
 
-Read the [full development setup](https://openpo.st/docs/development/setup), [architecture guide](https://openpo.st/docs/development/architecture), [testing guide](https://openpo.st/docs/development/testing), and [release policy](https://openpo.st/docs/development/releases). Repository-specific rules live in [AGENTS.md](../AGENTS.md).
+Read the [full development setup](https://postmovo.com/docs/development/setup), [architecture guide](https://postmovo.com/docs/development/architecture), [testing guide](https://postmovo.com/docs/development/testing), and [release policy](https://postmovo.com/docs/development/releases). Repository-specific rules live in [AGENTS.md](../AGENTS.md).

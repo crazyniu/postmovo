@@ -31,7 +31,7 @@ function renderMCPServerCard(version) {
     version,
     remotes: mcpServerCardBase.remotes.map((remote) => ({
       ...remote,
-      url: "https://app.openpo.st/mcp",
+      url: "https://app.postmovo.com/mcp",
     })),
   };
 }
@@ -43,7 +43,7 @@ function renderARDManifest() {
         identifier: "urn:air:openpo.st:api:openpost",
         displayName: "OpenPost HTTP API",
         type: "application/vnd.oai.openapi+json",
-        url: "https://openpo.st/openapi.json",
+        url: "https://postmovo.com/openapi.json",
         description:
           "Authenticated HTTP API for OpenPost workspaces, publications, renditions, media, providers, jobs, analytics, and billing.",
         capabilities: ["OpenAPI", "social-publishing", "content-operations"],
@@ -56,7 +56,7 @@ function renderARDManifest() {
         identifier: "urn:air:openpo.st:mcp:openpost",
         displayName: "OpenPost MCP server",
         type: "application/mcp-server-card+json",
-        url: "https://openpo.st/.well-known/mcp/server-card.json",
+        url: "https://postmovo.com/.well-known/mcp/server-card.json",
         description:
           "Remote MCP server for scoped discovery and execution of OpenPost publishing operations.",
         capabilities: ["MCP", "social-publishing", "content-operations"],
@@ -69,7 +69,7 @@ function renderARDManifest() {
         identifier: "urn:air:openpo.st:skill:openpost-cli",
         displayName: "OpenPost CLI Agent Skill",
         type: "application/gzip",
-        url: "https://openpo.st/.well-known/agent-skills/openpost-cli.tar.gz",
+        url: "https://postmovo.com/.well-known/agent-skills/openpost-cli.tar.gz",
         description: ardSkillDescription,
         capabilities: ["Agent Skills", "CLI", "social-publishing"],
         representativeQueries: [

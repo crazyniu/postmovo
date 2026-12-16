@@ -26,7 +26,7 @@
 		online,
 		onBack,
 		onRetry,
-		documentationURL = 'https://openpo.st/docs/usage/',
+		documentationURL = 'https://postmovo.com/docs/usage/',
 		supportURL = 'mailto:openpost@rgo.pt',
 		links = {
 			home: '/',

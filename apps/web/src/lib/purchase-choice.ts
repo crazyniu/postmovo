@@ -94,7 +94,7 @@ export function copyPurchaseChoice(source: ReadonlyURLSearchParams, target: URLS
 	}
 }
 
-const externalPricingBase = 'https://openpo.st/pricing';
+const externalPricingBase = 'https://postmovo.com/pricing';
 
 export function purchaseChoiceChangeHref(currentUrl: ReadonlyURL): string {
 	const returnTo = `${currentUrl.pathname}${currentUrl.search}${currentUrl.hash}`;

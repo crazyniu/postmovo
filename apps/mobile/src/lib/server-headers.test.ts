@@ -17,7 +17,7 @@ describe("custom proxy headers", () => {
       "data:image/png;base64,abcd",
     ])
       expect(serverHeadersForUrl(target, "https://proxy.example.com", headers)).toEqual({});
-    expect(serverHeadersForUrl("/api/v1/ready", "https://app.openpo.st", headers)).toEqual({});
+    expect(serverHeadersForUrl("/api/v1/ready", "https://app.postmovo.com", headers)).toEqual({});
   });
 
   test("rejects reserved, duplicate, and malformed headers without exposing values", () => {

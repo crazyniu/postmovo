@@ -24,12 +24,12 @@ const openPostPlans = {
 };
 
 const openPostSources = [
-  { label: "OpenPost pricing and usage limits", href: "https://openpo.st/pricing" },
+  { label: "OpenPost pricing and usage limits", href: "https://postmovo.com/pricing" },
   {
     label: "OpenPost admission and product scope",
     href: "https://github.com/getopenpost/openpost#readme",
   },
-  { label: "OpenPost channel requirements", href: "https://openpo.st/platforms" },
+  { label: "OpenPost channel requirements", href: "https://postmovo.com/platforms" },
 ];
 
 // Review competitor facts against these official sources before changing the date.
@@ -103,7 +103,7 @@ export const comparisonGuides = [
       },
       { label: "Buffer pricing calculator and fair-use terms", href: "https://buffer.com/pricing" },
       ...openPostSources,
-      { label: "OpenPost Workflows", href: "https://openpo.st/docs/workflows" },
+      { label: "OpenPost Workflows", href: "https://postmovo.com/docs/workflows" },
     ],
     next: { label: "Compare OpenPost plans", href: "/pricing" },
   },

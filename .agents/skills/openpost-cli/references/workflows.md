@@ -5,9 +5,9 @@ Use live `--help` output if a flag in this reference differs from the installed 
 ## Authenticate and select the target
 
 ```sh
-openpost auth login https://app.openpo.st
-openpost auth login https://app.openpo.st --device
-printf '%s\n' "$OPENPOST_TOKEN" | openpost auth login https://app.openpo.st --with-token
+openpost auth login https://app.postmovo.com
+openpost auth login https://app.postmovo.com --device
+printf '%s\n' "$OPENPOST_TOKEN" | openpost auth login https://app.postmovo.com --with-token
 openpost auth status --json
 openpost auth logout
 ```
@@ -22,7 +22,7 @@ openpost auth token revoke token-id --json
 Manage instance profiles and workspaces:
 
 ```sh
-openpost instance add personal https://app.openpo.st --json
+openpost instance add personal https://app.postmovo.com --json
 openpost instance list --json
 openpost instance use personal --json
 openpost instance health --json

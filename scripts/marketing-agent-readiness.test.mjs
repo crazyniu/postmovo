@@ -62,27 +62,27 @@ test("public crawler policy explicitly permits search, AI input, and model train
 test("structured data joins each page to the product, site, and real operator", () => {
   const about = structuredDataForMarketingPage(resolveMarketingSocial("/about"));
   const graph = about["@graph"];
-  const page = graph.find((entry) => entry["@id"] === "https://openpo.st/about#webpage");
-  const software = graph.find((entry) => entry["@id"] === "https://openpo.st/#software");
-  const source = graph.find((entry) => entry["@id"] === "https://openpo.st/#source");
-  const operator = graph.find((entry) => entry["@id"] === "https://openpo.st/#operator");
+  const page = graph.find((entry) => entry["@id"] === "https://postmovo.com/about#webpage");
+  const software = graph.find((entry) => entry["@id"] === "https://postmovo.com/#software");
+  const source = graph.find((entry) => entry["@id"] === "https://postmovo.com/#source");
+  const operator = graph.find((entry) => entry["@id"] === "https://postmovo.com/#operator");
 
   assert.equal(page["@type"], "AboutPage");
-  assert.deepEqual(page.about, { "@id": "https://openpo.st/#software" });
+  assert.deepEqual(page.about, { "@id": "https://postmovo.com/#software" });
   assert.equal(software.name, "OpenPost");
   assert.equal(software.operatingSystem, "Web, Android");
   assert.ok(software.sameAs.includes("https://github.com/getopenpost/openpost"));
   assert.ok(software.sameAs.includes("https://glama.ai/mcp/connectors/io.github.rodrgds/openpost"));
-  const organization = graph.find((entry) => entry["@id"] === "https://openpo.st/#organization");
+  const organization = graph.find((entry) => entry["@id"] === "https://postmovo.com/#organization");
   assert.equal(organization["@type"], "Organization");
   assert.equal(organization.name, "OpenPost");
-  assert.equal(organization.logo.url, "https://openpo.st/icon.svg");
+  assert.equal(organization.logo.url, "https://postmovo.com/icon.svg");
   assert.ok(organization.logo.width >= 112 && organization.logo.height >= 112);
-  assert.deepEqual(organization.founder, { "@id": "https://openpo.st/#operator" });
-  assert.deepEqual(software.publisher, { "@id": "https://openpo.st/#organization" });
+  assert.deepEqual(organization.founder, { "@id": "https://postmovo.com/#operator" });
+  assert.deepEqual(software.publisher, { "@id": "https://postmovo.com/#organization" });
   assert.deepEqual(software.softwareHelp, {
     "@type": "WebPage",
-    url: "https://openpo.st/docs/guides/quickstart",
+    url: "https://postmovo.com/docs/guides/quickstart",
   });
   assert.deepEqual(software.subjectOf, [
     {
@@ -91,11 +91,11 @@ test("structured data joins each page to the product, site, and real operator", 
     },
     {
       "@type": "WebPage",
-      url: "https://openpo.st/docs/automate",
+      url: "https://postmovo.com/docs/automate",
     },
     {
       "@type": "WebPage",
-      url: "https://discord.com/invite/u2QwukmY4W",
+      url: "https://discord.gg/CZkV3654c",
     },
   ]);
   assert.ok(
@@ -108,10 +108,10 @@ test("structured data joins each page to the product, site, and real operator", 
   assert.deepEqual(source.runtimePlatform, ["Web", "Linux", "Android"]);
   assert.equal(operator.name, "Rodrigo Dias");
   assert.equal(operator.homeLocation.address.addressCountry, "PT");
-  assert.equal(operator.contactPoint.url, "https://openpo.st/contact");
+  assert.equal(operator.contactPoint.url, "https://postmovo.com/contact");
 
   const faq = structuredDataForMarketingPage(resolveMarketingSocial("/faq"));
-  const faqPage = faq["@graph"].find((entry) => entry["@id"] === "https://openpo.st/faq#webpage");
+  const faqPage = faq["@graph"].find((entry) => entry["@id"] === "https://postmovo.com/faq#webpage");
   assert.equal(faqPage["@type"], "FAQPage");
   assert.ok(faqPage.mainEntity.length >= 7);
   assert.equal(faqPage.mainEntity[0].acceptedAnswer["@type"], "Answer");
@@ -130,9 +130,9 @@ test("nested pages, guides and pricing carry breadcrumbs, articles and catalogue
   assert.deepEqual(
     platform.itemListElement.map(({ position, name, item }) => [position, name, item]),
     [
-      [1, "Home", "https://openpo.st"],
-      [2, "Platforms", "https://openpo.st/platforms"],
-      [3, "Mastodon", "https://openpo.st/platforms/mastodon"],
+      [1, "Home", "https://postmovo.com"],
+      [2, "Platforms", "https://postmovo.com/platforms"],
+      [3, "Mastodon", "https://postmovo.com/platforms/mastodon"],
     ],
   );
   assert.ok(typeOf(graphFor("/tools/utm-link-builder"), "BreadcrumbList"));
@@ -145,7 +145,7 @@ test("nested pages, guides and pricing carry breadcrumbs, articles and catalogue
   assert.equal(typeOf(guide, "BreadcrumbList").itemListElement[1].name, "Guides");
 
   const software = (path) =>
-    graphFor(path).find((node) => node["@id"] === "https://openpo.st/#software");
+    graphFor(path).find((node) => node["@id"] === "https://postmovo.com/#software");
   const prices = software("/pricing").offers.map((offer) => Number(offer.price));
   assert.deepEqual(prices, [...planCatalog.plans.map((plan) => plan.monthly_price_usd), 0]);
   assert.ok(software("/").offers.length > 0);

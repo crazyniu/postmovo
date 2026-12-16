@@ -26,7 +26,7 @@ icon: Boxes
     Open **Settings → You → Developer access**. For a workflow that creates or changes content, choose **REST API read and change** and limit the token to one workspace. Name it after the workflow or n8n instance so you can revoke it later. See [token expiry](/automate/api#choose-token-expiry).
   </Step>
   <Step title="Add an OpenPost API credential in n8n.">
-    Set **Base URL** to `https://app.openpo.st`, or the public address of your self-hosted instance. Do not add `/api` or `/api/v1`. Paste the token into **API Token**.
+    Set **Base URL** to `https://app.postmovo.com`, or the public address of your self-hosted instance. Do not add `/api` or `/api/v1`. Paste the token into **API Token**.
   </Step>
   <Step title="Run a read-only test.">
     Import the package's `list-workspaces` example, select the credential, and run it. The items show the workspaces the token can open. A workspace-bound token cannot write to another workspace, even if an earlier node passes its ID.

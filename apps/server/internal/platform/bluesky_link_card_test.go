@@ -27,7 +27,7 @@ func stubBlueskyLinkCard(t *testing.T, preview LinkPreview, previewErr error) (*
 	})
 	fetchLinkPreviewFunc = func(context.Context, string) (LinkPreview, error) { return preview, previewErr }
 	fetchLinkImageFunc = func(_ context.Context, imageURL string) ([]byte, error) {
-		require.Equal(t, "https://openpo.st/og.png", imageURL)
+		require.Equal(t, "https://postmovo.com/og.png", imageURL)
 		return []byte("large png"), nil
 	}
 	prepareBlueskyLinkThumbFunc = func(_ context.Context, content []byte) ([]byte, string, error) {
@@ -40,7 +40,7 @@ func stubBlueskyLinkCard(t *testing.T, preview LinkPreview, previewErr error) (*
 func blueskyCardRecord(t *testing.T, adapter *BlueskyAdapter, settings map[string]interface{}) map[string]interface{} {
 	t.Helper()
 	record, err := adapter.buildPostRecord("did:plc:openpost", &PublishRequest{
-		Content:  "Launch day https://openpo.st",
+		Content:  "Launch day https://postmovo.com",
 		Settings: settings,
 	}, fixedBlueskyTime())
 	require.NoError(t, err)
@@ -51,10 +51,10 @@ func TestCompleteBlueskyLinkCardFillsPageMetadataAndThumb(t *testing.T) {
 	adapter, uploads := stubBlueskyLinkCard(t, LinkPreview{
 		Title:       "OpenPost",
 		Description: "The all-in-one content team",
-		ImageURL:    "https://openpo.st/og.png",
+		ImageURL:    "https://postmovo.com/og.png",
 	}, nil)
 	record := blueskyCardRecord(t, adapter, map[string]interface{}{
-		"link_url":   "https://openpo.st",
+		"link_url":   "https://postmovo.com",
 		"link_title": "Our launch",
 	})
 
@@ -74,7 +74,7 @@ func TestCompleteBlueskyLinkCardFillsPageMetadataAndThumb(t *testing.T) {
 
 func TestCompleteBlueskyLinkCardKeepsCardWhenPageIsUnreadable(t *testing.T) {
 	adapter, uploads := stubBlueskyLinkCard(t, LinkPreview{}, errors.New("timeout"))
-	record := blueskyCardRecord(t, adapter, map[string]interface{}{"link_url": "https://openpo.st"})
+	record := blueskyCardRecord(t, adapter, map[string]interface{}{"link_url": "https://postmovo.com"})
 
 	adapter.completeBlueskyLinkCard(t.Context(), "token", record)
 

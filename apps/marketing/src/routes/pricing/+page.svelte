@@ -39,7 +39,7 @@
 				provider API use. The official image runs in one container with PostgreSQL included.
 			</p>
 		</div>
-		<a class="focus-ring" href="https://openpo.st/docs/self-hosting" data-sveltekit-reload
+		<a class="focus-ring" href="https://postmovo.com/docs/self-hosting" data-sveltekit-reload
 			>Review self-hosting <ArrowRight aria-hidden="true" /></a
 		>
 	</div>

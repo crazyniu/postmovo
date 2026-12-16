@@ -52,41 +52,41 @@ const apiCatalog = JSON.parse(
 assert.deepEqual(apiCatalog, {
 	linkset: [
 		{
-			anchor: 'https://openpo.st',
-			item: [{ href: 'https://app.openpo.st/api/v1' }, { href: 'https://app.openpo.st/mcp' }]
+			anchor: 'https://postmovo.com',
+			item: [{ href: 'https://app.postmovo.com/api/v1' }, { href: 'https://app.postmovo.com/mcp' }]
 		},
 		{
-			anchor: 'https://app.openpo.st/api/v1',
+			anchor: 'https://app.postmovo.com/api/v1',
 			'service-desc': [
 				{
-					href: 'https://openpo.st/openapi.json',
+					href: 'https://postmovo.com/openapi.json',
 					type: 'application/vnd.oai.openapi+json;version=3.1'
 				}
 			],
 			'service-doc': [
 				{
-					href: 'https://openpo.st/docs/api-reference',
+					href: 'https://postmovo.com/docs/api-reference',
 					type: 'text/html'
 				}
 			],
 			status: [
 				{
-					href: 'https://app.openpo.st/api/v1/ready',
+					href: 'https://app.postmovo.com/api/v1/ready',
 					type: 'application/json'
 				}
 			]
 		},
 		{
-			anchor: 'https://app.openpo.st/mcp',
+			anchor: 'https://app.postmovo.com/mcp',
 			'service-desc': [
 				{
-					href: 'https://openpo.st/.well-known/mcp/server-card.json',
+					href: 'https://postmovo.com/.well-known/mcp/server-card.json',
 					type: 'application/mcp-server-card+json'
 				}
 			],
 			'service-doc': [
 				{
-					href: 'https://openpo.st/docs/mcp',
+					href: 'https://postmovo.com/docs/mcp',
 					type: 'text/html'
 				}
 			]
@@ -114,7 +114,7 @@ assert.ok(
 	integrations.surfaces.every(
 		(surface) =>
 			surface.basis.via === 'declared' &&
-			surface.basis.source === 'https://openpo.st/.well-known/integrations.json'
+			surface.basis.source === 'https://postmovo.com/.well-known/integrations.json'
 	)
 );
 
@@ -129,7 +129,7 @@ assert.equal(mcpServerCard.name, 'getopenpost/openpost');
 assert.deepEqual(mcpServerCard.remotes, [
 	{
 		type: 'streamable-http',
-		url: 'https://app.openpo.st/mcp',
+		url: 'https://app.postmovo.com/mcp',
 		supportedProtocolVersions: ['2025-06-18', '2025-03-26']
 	}
 ]);

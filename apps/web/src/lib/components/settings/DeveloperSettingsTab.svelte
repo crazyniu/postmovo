@@ -752,7 +752,7 @@
 {/if}
 
 <a
-	href="https://openpo.st/docs/development/api-tokens"
+	href="https://postmovo.com/docs/development/api-tokens"
 	target="_blank"
 	rel="noreferrer"
 	class="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary hover:underline"

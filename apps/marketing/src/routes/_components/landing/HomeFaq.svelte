@@ -8,8 +8,8 @@
 
 	// The site publishes an agent-readable index at /llms.txt (scripts/generate-agent-surfaces.mjs).
 	const askPrompt =
-		'I am deciding whether OpenPost (https://openpo.st) fits how I post to social media. ' +
-		'Read https://openpo.st/llms.txt and the pages it links to. Then ask me about my situation ' +
+		'I am deciding whether OpenPost (https://postmovo.com) fits how I post to social media. ' +
+		'Read https://postmovo.com/llms.txt and the pages it links to. Then ask me about my situation ' +
 		'and tell me whether OpenPost fits it, including where it does not.';
 	const q = encodeURIComponent(askPrompt);
 	const assistants = [

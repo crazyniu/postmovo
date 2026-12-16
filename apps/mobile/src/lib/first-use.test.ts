@@ -5,7 +5,7 @@ import { destinationState, workspaceEmptyState } from "./first-use";
 describe("first-use recovery", () => {
   test("routes onboarding around missing workspaces and destinations", () => {
     // No workspaces: offer a way out instead of landing on an empty app.
-    expect(workspaceEmptyState("https://app.openpo.st").actions.length).toBeGreaterThan(0);
+    expect(workspaceEmptyState("https://app.postmovo.com").actions.length).toBeGreaterThan(0);
 
     // Destinations still loading: wait before choosing a landing route.
     expect(destinationState(null).route).toBe("/onboarding/destination");

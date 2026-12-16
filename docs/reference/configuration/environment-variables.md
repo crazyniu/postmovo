@@ -274,7 +274,7 @@ On Hosted or self-hosted instances, set `OPENPOST_ZERNIO_WORKSPACE_ID` to one Op
 
 Sign in through a browser as an instance admin who also administers that workspace. On first setup, open **Accounts → Manage Zernio** and choose an existing profile or let OpenPost create one with an unscoped key. Check each allowed network and choose **Save**. Removing a key keeps the profile reserved. Only workspaces with earlier imports from several profiles can switch sign-in between those profiles. OpenPost stores the verified server key's fingerprint in place of any encrypted key for that workspace. After rotating the server key, save the settings again to verify access before delivery resumes.
 
-Alternatively, leave these variables unset and enter the key in **Accounts → Set up Zernio**. OpenPost encrypts it when you save. Members with permission to connect accounts sign in to each enabled network from OpenPost. See the [Zernio setup guide](https://openpo.st/docs/self-hosting/integrations/zernio).
+Alternatively, leave these variables unset and enter the key in **Accounts → Set up Zernio**. OpenPost encrypts it when you save. Members with permission to connect accounts sign in to each enabled network from OpenPost. See the [Zernio setup guide](https://postmovo.com/docs/self-hosting/integrations/zernio).
 
 ## TikTok
 

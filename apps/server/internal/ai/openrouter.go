@@ -19,7 +19,7 @@ import (
 
 const (
 	defaultOpenRouterBaseURL     = "https://openrouter.ai/api/v1"
-	defaultOpenRouterHTTPReferer = "https://openpo.st"
+	defaultOpenRouterHTTPReferer = "https://postmovo.com"
 	defaultOpenRouterTitle       = "OpenPost"
 	defaultOpenRouterTimeout     = 15 * time.Second
 	defaultOpenRouterMaxRetries  = 4

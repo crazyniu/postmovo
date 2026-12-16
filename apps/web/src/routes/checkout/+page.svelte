@@ -652,16 +652,16 @@
 						{m.checkout_paddle_mor()}
 						<a
 							class="underline underline-offset-2 hover:text-foreground"
-							href="https://openpo.st/terms">{m.checkout_terms()}</a
+							href="https://postmovo.com/terms">{m.checkout_terms()}</a
 						>,
 						<a
 							class="underline underline-offset-2 hover:text-foreground"
-							href="https://openpo.st/privacy">{m.public_home_privacy()}</a
+							href="https://postmovo.com/privacy">{m.public_home_privacy()}</a
 						>,
 						{m.checkout_and()}
 						<a
 							class="underline underline-offset-2 hover:text-foreground"
-							href="https://openpo.st/refunds">{m.public_home_refunds()}</a
+							href="https://postmovo.com/refunds">{m.public_home_refunds()}</a
 						>.
 					</p>
 				{/if}

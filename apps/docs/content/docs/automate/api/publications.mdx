@@ -19,7 +19,7 @@ The API calls a post a `Publication` and its version for one account a `Renditio
   <Tab title="curl">
 
 ```sh
-curl https://app.openpo.st/api/v1/publications \
+curl https://app.postmovo.com/api/v1/publications \
   -X POST \
   -H "Authorization: Bearer $OPENPOST_TOKEN" \
   -H "Content-Type: application/json" \
@@ -58,7 +58,7 @@ Raw HTTP requests record `creation_source: "api"`.
 Search through the account that will publish the post:
 
 ```sh
-curl 'https://app.openpo.st/api/v1/accounts/acc_bluesky/mentions?query=alice' \
+curl 'https://app.postmovo.com/api/v1/accounts/acc_bluesky/mentions?query=alice' \
   -H "Authorization: Bearer $OPENPOST_TOKEN"
 ```
 
@@ -177,7 +177,7 @@ Option IDs must be unique and stable. Each answer is one line, and commas stay p
 Validate the saved Publication before scheduling or publishing:
 
 ```sh
-curl https://app.openpo.st/api/v1/publications/pub_.../validate \
+curl https://app.postmovo.com/api/v1/publications/pub_.../validate \
   -X POST \
   -H "Authorization: Bearer $OPENPOST_TOKEN" \
   -H "Content-Type: application/json" \
@@ -187,7 +187,7 @@ curl https://app.openpo.st/api/v1/publications/pub_.../validate \
 Send the `revision` from the latest response when you schedule, publish, cancel, update, or replace versions. This example publishes now, so its job can be polled to completion:
 
 ```sh
-curl https://app.openpo.st/api/v1/publications/pub_.../publish-now \
+curl https://app.postmovo.com/api/v1/publications/pub_.../publish-now \
   -X POST \
   -H "Authorization: Bearer $OPENPOST_TOKEN" \
   -H "Content-Type: application/json" \

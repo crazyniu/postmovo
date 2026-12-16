@@ -111,7 +111,7 @@ func (h *PublicDiscoveryHandler) apiCatalog(c echo.Context) error {
 				},
 				"service-doc": []any{
 					map[string]any{
-						"href": "https://openpo.st/docs/development/api-reference",
+						"href": "https://postmovo.com/docs/development/api-reference",
 						"type": "text/html",
 					},
 				},
@@ -129,7 +129,7 @@ func (h *PublicDiscoveryHandler) apiCatalog(c echo.Context) error {
 				},
 				"service-doc": []any{
 					map[string]any{
-						"href": "https://openpo.st/docs/mcp/",
+						"href": "https://postmovo.com/docs/mcp/",
 						"type": "text/html",
 					},
 				},

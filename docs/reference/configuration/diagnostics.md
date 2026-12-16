@@ -4,7 +4,7 @@ Self-hosted instances send privacy-limited diagnostic reports to OpenPost so cra
 
 ## Defaults and opt-out
 
-Reporting is **on by default**. Instances report to the official receiver at `https://app.openpo.st/api/v1/diagnostics/ingest` unless the operator overrides it. To opt out completely:
+Reporting is **on by default**. Instances report to the official receiver at `https://app.postmovo.com/api/v1/diagnostics/ingest` unless the operator overrides it. To opt out completely:
 
 ```dotenv
 # Prevent diagnostic reports from being sent to OpenPost.
@@ -54,7 +54,7 @@ Delivery never blocks application work: bounded in-memory queue, short timeouts,
 # Send diagnostic reports to OpenPost. On by default.
 OPENPOST_DIAGNOSTICS_ENABLED=true
 # Receiver endpoint. Defaults to the official OpenPost receiver.
-OPENPOST_DIAGNOSTICS_RECEIVER_URL=https://app.openpo.st/api/v1/diagnostics/ingest
+OPENPOST_DIAGNOSTICS_RECEIVER_URL=https://app.postmovo.com/api/v1/diagnostics/ingest
 # Installation identity file. The release container defaults this to the
 # persistent /data volume; standalone installs may override the path.
 OPENPOST_DIAGNOSTICS_STATE_FILE=/data/diagnostics-installation-id

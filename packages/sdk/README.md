@@ -1,12 +1,12 @@
 # @getopenpost/sdk
 
-Official TypeScript SDK for the [OpenPost](https://openpo.st) API. Create posts, manage per-account variants, upload media, and track publishing jobs from Node 20+, Bun, or Cloudflare Workers. Zero runtime dependencies: only `fetch` is used.
+Official TypeScript SDK for the [OpenPost](https://postmovo.com) API. Create posts, manage per-account variants, upload media, and track publishing jobs from Node 20+, Bun, or Cloudflare Workers. Zero runtime dependencies: only `fetch` is used.
 
 ```ts
 import { OpenPost } from "@getopenpost/sdk";
 
 const openpost = new OpenPost({
-  baseUrl: "https://app.openpo.st",
+  baseUrl: "https://app.postmovo.com",
   token: process.env.OPENPOST_TOKEN,
   workspaceId: process.env.OPENPOST_WORKSPACE_ID,
 });
@@ -47,7 +47,7 @@ await openpost.posts.upsertVariants(draft.id, draft.revision, [
   {
     social_account_id: "acc_...",
     body: "We just shipped our TypeScript SDK. Try it:",
-    settings: { url: "https://openpo.st" },
+    settings: { url: "https://postmovo.com" },
   },
 ]);
 
@@ -79,7 +79,7 @@ Destinations are kept exactly as given, and no post changes when you create a li
 
 ```ts
 const [link] = await openpost.links.create("ws_...", "launch-2027", [
-  { destination: "https://openpo.st/?utm_campaign=launch", title: "Launch" },
+  { destination: "https://postmovo.com/?utm_campaign=launch", title: "Launch" },
 ]);
 const qrDataUrl = await openpost.links.qr("ws_...", link.id, "svg");
 const report = await openpost.links.report("ws_...", { link_id: link.id, days: 7 });

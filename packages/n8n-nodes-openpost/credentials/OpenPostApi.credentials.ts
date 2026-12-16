@@ -9,13 +9,13 @@ export class OpenPostApi implements ICredentialType {
   name = "openPostApi";
   displayName = "OpenPost API";
   icon = "file:openpost.svg" as const;
-  documentationUrl = "https://openpo.st/docs/development/api-tokens";
+  documentationUrl = "https://postmovo.com/docs/development/api-tokens";
   genericAuth = true;
   supportedNodes = ["openPost"];
   httpRequestNode = {
     name: "OpenPost API",
-    docsUrl: "https://openpo.st/docs/development/api-tokens",
-    apiBaseUrlPlaceholder: "https://app.openpo.st/api/v1",
+    docsUrl: "https://postmovo.com/docs/development/api-tokens",
+    apiBaseUrlPlaceholder: "https://app.postmovo.com/api/v1",
   };
 
   properties: INodeProperties[] = [
@@ -23,8 +23,8 @@ export class OpenPostApi implements ICredentialType {
       displayName: "Base URL",
       name: "baseUrl",
       type: "string",
-      default: "https://app.openpo.st",
-      placeholder: "https://app.openpo.st",
+      default: "https://app.postmovo.com",
+      placeholder: "https://app.postmovo.com",
       required: true,
       description:
         "OpenPost origin without /api or /api/v1. In Docker, localhost means the n8n container.",

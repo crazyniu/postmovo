@@ -3,7 +3,7 @@
 This directory maintains the OpenPost package submitted to the official
 [Umbrel App Store](https://github.com/getumbrel/umbrel-apps/pull/6230).
 The submission is awaiting review. Until it is accepted, use the
-[Portainer installation guide](https://openpo.st/docs/self-hosting/umbrelos).
+[Portainer installation guide](https://postmovo.com/docs/self-hosting/umbrelos).
 
 The package is pinned to a v7 image until the v8 image is published. Repin it
 to the v8 release tag and digest, and keep the `/data` mount, so existing data
@@ -17,7 +17,7 @@ the backend port. No other apps or host permissions are required.
 Create the first OpenPost account through the Umbrel home-screen entry. There
 are no default OpenPost credentials. Configure provider applications in
 OpenPost's instance administration, following the
-[integration guides](https://openpo.st/docs/self-hosting/integrations).
+[integration guides](https://postmovo.com/docs/self-hosting/integrations).
 
 Before connecting social accounts, configure a public HTTPS reverse proxy or
 tunnel to the Umbrel app port. In the app's Umbrel settings, set
@@ -76,4 +76,4 @@ the data folder and Umbrel's device seed together through Umbrel's backup system
 copying only the database and media to another Umbrel does not preserve
 the keys needed to decrypt provider credentials. For a manual migration, retain
 both original secret values privately and follow OpenPost's
-[backup and restore guide](https://openpo.st/docs/self-hosting/maintenance).
+[backup and restore guide](https://postmovo.com/docs/self-hosting/maintenance).

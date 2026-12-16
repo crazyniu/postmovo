@@ -30,7 +30,7 @@ type MastodonServerConfig struct {
 // OPENPOST_DIAGNOSTICS_RECEIVER_URL or disables reporting with
 // OPENPOST_DIAGNOSTICS_ENABLED=false. It is a public endpoint address,
 // not a secret.
-const defaultDiagnosticsReceiverURL = "https://app.openpo.st/api/v1/diagnostics/ingest"
+const defaultDiagnosticsReceiverURL = "https://app.postmovo.com/api/v1/diagnostics/ingest"
 
 type Config struct {
 	Zernio                   ZernioKey `json:"-"`
@@ -670,9 +670,9 @@ func buildCORSOrigins(edition, frontendURL, extraRaw string) []string {
 	}
 
 	addOrigin(frontendURL)
-	if edition == EditionCloud && frontendURL == "https://app.openpo.st" {
+	if edition == EditionCloud && frontendURL == "https://app.postmovo.com" {
 		// The hosted marketing site reads the cached public GitHub count from the app API.
-		addOrigin("https://openpo.st")
+		addOrigin("https://postmovo.com")
 	}
 	if edition != EditionCloud {
 		addOrigin("http://localhost:5173")

@@ -414,7 +414,7 @@ export const appEditorSocialEntries = [
 ];
 
 export function appEditorSocialImageUrl(entry) {
-  return `https://app.openpo.st/og/${entry.key}.png`;
+  return `https://app.postmovo.com/og/${entry.key}.png`;
 }
 
 function drawCover(context, image, x, y, width, height) {

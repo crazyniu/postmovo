@@ -70,7 +70,7 @@ test.describe("marketing guides", () => {
         }
         await expect(page.getByRole("heading", { name: "Sources", exact: true })).toBeVisible();
         const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
-        expect(canonical).toBe(`https://openpo.st${new URL(page.url()).pathname}`);
+        expect(canonical).toBe(`https://postmovo.com${new URL(page.url()).pathname}`);
         expect(sitemapText).toContain(canonical);
         const markdownURL = `${canonical}.md`;
         await expect(

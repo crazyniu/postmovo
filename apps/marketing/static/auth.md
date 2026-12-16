@@ -4,19 +4,19 @@ This file tells agents and machine clients how a user grants access to OpenPost.
 
 ## Hosted service
 
-- Register or sign in: https://app.openpo.st/register
-- API base: https://app.openpo.st/api/v1
-- MCP endpoint: https://app.openpo.st/mcp
-- OpenAPI contract: https://openpo.st/docs/openapi.json
-- Authentication guide: https://openpo.st/docs/api-reference
+- Register or sign in: https://app.postmovo.com/register
+- API base: https://app.postmovo.com/api/v1
+- MCP endpoint: https://app.postmovo.com/mcp
+- OpenAPI contract: https://postmovo.com/docs/openapi.json
+- Authentication guide: https://postmovo.com/docs/api-reference
 
 ## MCP OAuth
 
 MCP clients should discover the supported authorization flow from these public documents:
 
-- Protected resource metadata: https://app.openpo.st/.well-known/oauth-protected-resource
-- Deterministic MCP resource metadata: https://app.openpo.st/.well-known/oauth-protected-resource/mcp
-- Authorization server metadata: https://app.openpo.st/.well-known/oauth-authorization-server
+- Protected resource metadata: https://app.postmovo.com/.well-known/oauth-protected-resource
+- Deterministic MCP resource metadata: https://app.postmovo.com/.well-known/oauth-protected-resource/mcp
+- Authorization server metadata: https://app.postmovo.com/.well-known/oauth-authorization-server
 
 The hosted service uses the OAuth authorization-code flow with PKCE. It supports `mcp:read` and `mcp:full`. A browser opens so the signed-in user can review and approve access.
 

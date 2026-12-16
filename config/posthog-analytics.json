@@ -2,7 +2,7 @@
   "projectId": 246054,
   "organizationId": "018ec888-6e26-0000-526e-87fa41f55a7f",
   "project": {
-    "app_urls": ["https://openpo.st", "https://app.openpo.st", "https://openpo.st/docs"],
+    "app_urls": ["https://postmovo.com", "https://app.postmovo.com", "https://postmovo.com/docs"],
     "test_account_filters_default_checked": true
   },
   "insights": [

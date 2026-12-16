@@ -189,7 +189,7 @@ function sleep(ms: number, signal?: AbortSignal): Promise<void> {
 }
 
 /**
- * Media library. See {@link https://openpo.st/docs/automate/sdk/posts#upload-and-attach-media}.
+ * Media library. See {@link https://postmovo.com/docs/automate/sdk/posts#upload-and-attach-media}.
  */
 export class Media {
   constructor(private readonly http: HttpClient) {}
@@ -231,7 +231,7 @@ export class Media {
    *   // ...
    *   media: [{ media_id: asset.id }],
    * });
-   * @see {@link https://openpo.st/docs/automate/sdk/posts#upload-and-attach-media}
+   * @see {@link https://postmovo.com/docs/automate/sdk/posts#upload-and-attach-media}
    */
   async upload(input: UploadMediaInput): Promise<MediaUploadResult> {
     const size = HttpClient.sizeOf(input.file);

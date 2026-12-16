@@ -715,7 +715,7 @@
 					variant="muted"
 				/>
 				<a
-					href="https://openpo.st/docs/self-hosting/ai"
+					href="https://postmovo.com/docs/self-hosting/ai"
 					target="_blank"
 					rel="noopener noreferrer"
 					class="justify-self-center text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"

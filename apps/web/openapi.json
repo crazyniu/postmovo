@@ -30718,14 +30718,14 @@
 		"contact": {
 			"email": "hello@openpo.st",
 			"name": "OpenPost support",
-			"url": "https://openpo.st/contact"
+			"url": "https://postmovo.com/contact"
 		},
 		"description": "OpenPost HTTP API for workspace-scoped social publishing. Use it to inspect accounts and provider readiness, manage media and publications, schedule work, and read publishing results. Every operation still follows token scopes, workspace roles, plan limits, provider capabilities, and destination validation.",
 		"license": {
 			"identifier": "AGPL-3.0-only",
 			"name": "AGPL-3.0-only"
 		},
-		"termsOfService": "https://openpo.st/terms",
+		"termsOfService": "https://postmovo.com/terms",
 		"title": "OpenPost API",
 		"version": "1.0.0"
 	},
@@ -73950,7 +73950,7 @@
 	"servers": [
 		{
 			"description": "OpenPost Hosted service",
-			"url": "https://app.openpo.st/api/v1"
+			"url": "https://app.postmovo.com/api/v1"
 		},
 		{
 			"description": "The OpenPost instance serving this contract",

@@ -78,7 +78,7 @@
 			const url = new URL(anchor.href, location.origin);
 			let action: 'signup' | 'pricing' | 'docs' | 'tool' | 'github';
 			let target: string;
-			if (url.origin === 'https://app.openpo.st' && url.pathname === '/register') {
+			if (url.origin === 'https://app.postmovo.com' && url.pathname === '/register') {
 				action = 'signup';
 				target = '/register';
 			} else if (url.origin === location.origin && url.pathname === '/pricing') {
@@ -120,7 +120,7 @@
 	<link
 		rel="alternate"
 		type="application/atom+xml"
-		href="https://openpo.st/changelog.xml"
+		href="https://postmovo.com/changelog.xml"
 		title="OpenPost changelog"
 	/>
 	<meta name="robots" content="index, follow" />
@@ -146,16 +146,16 @@
 		<link
 			rel="alternate"
 			type="text/markdown"
-			href="https://openpo.st/sitemap.md"
+			href="https://postmovo.com/sitemap.md"
 			title="Markdown sitemap"
 		/>
 
-		<link rel="alternate" type="text/plain" href="https://openpo.st/llms.txt" title="llms.txt" />
+		<link rel="alternate" type="text/plain" href="https://postmovo.com/llms.txt" title="llms.txt" />
 
 		<link
 			rel="alternate"
 			type="text/plain"
-			href="https://openpo.st/llms-full.txt"
+			href="https://postmovo.com/llms-full.txt"
 			title="Product overview"
 		/>
 	{/if}

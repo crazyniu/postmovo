@@ -70,7 +70,7 @@ for (const file of files) {
   if (html.split('property="og:image"').length - 1 !== 1) {
     problems.push(`${outputPath}: expected exactly one og:image tag`);
   }
-  if (html.includes("https://openpo.st/og?")) {
+  if (html.includes("https://postmovo.com/og?")) {
     problems.push(`${outputPath}: still references the retired social image renderer`);
   }
 

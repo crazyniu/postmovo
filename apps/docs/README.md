@@ -139,7 +139,7 @@ A task to paste into a coding agent, for pages where an agent can do the work (S
 <AgentPrompt title="Hand this to an agent on your server">
 
 ```text
-Read https://openpo.st/docs/self-hosting/index.md first and follow it exactly.
+Read https://postmovo.com/docs/self-hosting/index.md first and follow it exactly.
 ```
 
 </AgentPrompt>
@@ -148,7 +148,7 @@ Read https://openpo.st/docs/self-hosting/index.md first and follow it exactly.
 ### SectionHero, BeforeYouStart, Kbd
 
 ```mdx
-<SectionHero href="https://app.openpo.st/video-editor" action="Open Video Editor">
+<SectionHero href="https://app.postmovo.com/video-editor" action="Open Video Editor">
   <Demo ... />
 </SectionHero>
 

@@ -21,7 +21,7 @@ Example with fictional counts. One launch has 684 clicks on the LinkedIn link, 3
 
 ## Ownership and pricing
 
-Follow the [product](../../PRODUCT.md), [plan catalogue](../../packages/plan-catalog/src/catalog.json), [Hosted pricing](https://openpo.st/pricing) and [usage rules](../development/billing-and-usage.md). An Organization buys a plan. Each Workspace owns its hostnames, links, history, placements and allowances independently. A customer hostname belongs to only one Workspace across the installation. A service-owned Hosted hostname uses globally unique paths and isolates each mapping by Workspace. Start with a subdomain like `go.studio.example`, excluding apex domains, wildcards and transfers. The customer owns the parent domain.
+Follow the [product](../../PRODUCT.md), [plan catalogue](../../packages/plan-catalog/src/catalog.json), [Hosted pricing](https://postmovo.com/pricing) and [usage rules](../development/billing-and-usage.md). An Organization buys a plan. Each Workspace owns its hostnames, links, history, placements and allowances independently. A customer hostname belongs to only one Workspace across the installation. A service-owned Hosted hostname uses globally unique paths and isolates each mapping by Workspace. Start with a subdomain like `go.studio.example`, excluding apex domains, wildcards and transfers. The customer owns the parent domain.
 
 | Hosted plan | Existing monthly / annual USD | Workspaces | Proposed branded subdomains at full use |
 | ----------- | ----------------------------: | ---------: | --------------------------------------: |

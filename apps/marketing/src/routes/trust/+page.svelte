@@ -69,7 +69,7 @@
 				it.
 			</p>
 			<p class="marketing-copy">
-				The details below cover app.openpo.st and are reviewed regularly. They describe our
+				The details below cover app.postmovo.com and are reviewed regularly. They describe our
 				practices, not a security certification.
 			</p>
 		</div>

@@ -45,7 +45,7 @@ test.describe("landing page", () => {
     }
     await expect(
       features.getByRole("link", { name: "Connect your tools", exact: true }),
-    ).toHaveAttribute("href", "https://openpo.st/docs/automate");
+    ).toHaveAttribute("href", "https://postmovo.com/docs/automate");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   });
 

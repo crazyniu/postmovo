@@ -14,7 +14,7 @@ icon: FileCode
 Hosted base URL:
 
 ```text
-https://app.openpo.st/api/v1
+https://app.postmovo.com/api/v1
 ```
 
 For self-hosting, append `/api/v1` to your public address. Use the API from any language, or for an operation the SDK lacks.
@@ -27,10 +27,10 @@ Use this prompt to have a coding agent write the client in your project's langua
 Add an OpenPost HTTP API client to this project, in the language it already uses.
 
 Read these pages before you write code:
-- https://openpo.st/docs/automate/api/index.md
-- https://openpo.st/docs/automate/api/publications.md
-- https://openpo.st/docs/automate/api/reliability.md
-The OpenAPI contract is at https://openpo.st/openapi.json.
+- https://postmovo.com/docs/automate/api/index.md
+- https://postmovo.com/docs/automate/api/publications.md
+- https://postmovo.com/docs/automate/api/reliability.md
+The OpenAPI contract is at https://postmovo.com/openapi.json.
 
 Then:
 1. Read the base URL and bearer token from environment variables. Never put the token in source code, and never print its value in commands, logs or your replies.
@@ -55,7 +55,7 @@ Stop there. Do not publish or schedule a real post with my credentials until I a
 Set `OPENPOST_TOKEN` to the token you copied. For self-hosting, replace the host before running the request.
 
 ```sh
-curl https://app.openpo.st/api/v1/workspaces \
+curl https://app.postmovo.com/api/v1/workspaces \
   -H "Authorization: Bearer $OPENPOST_TOKEN" \
   -H "Accept: application/json"
 ```

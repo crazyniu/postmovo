@@ -6,9 +6,9 @@ Installs the `openpost` CLI and the `openpost-mcp` proxy. The npm package downlo
 
 ```sh
 npm install -g @getopenpost/cli
-openpost auth login https://app.openpo.st              # browser
-openpost auth login https://app.openpo.st --device     # headless
-printf '%s\n' "$OPENPOST_TOKEN" | openpost auth login https://app.openpo.st --with-token
+openpost auth login https://app.postmovo.com              # browser
+openpost auth login https://app.postmovo.com --device     # headless
+printf '%s\n' "$OPENPOST_TOKEN" | openpost auth login https://app.postmovo.com --with-token
 openpost workspace list && openpost workspace use <name-or-id>
 openpost account list
 ```
@@ -58,15 +58,15 @@ openpost post retry <post-id> <account-id>
 
 ## MCP proxy
 
-`openpost-mcp` runs the same release's MCP proxy for agents and coding tools. See https://openpo.st/docs/mcp/index.md (HTML: https://openpo.st/docs/mcp).
+`openpost-mcp` runs the same release's MCP proxy for agents and coding tools. See https://postmovo.com/docs/mcp/index.md (HTML: https://postmovo.com/docs/mcp).
 
 ## Read more
 
 - Every command and flag: `openpost <command> --help`
-- Index for agents: https://openpo.st/docs/llms.txt
+- Index for agents: https://postmovo.com/docs/llms.txt
 - Markdown pages (append `.md`):
-  - https://openpo.st/docs/automate/cli/index.md
-  - https://openpo.st/docs/automate/cli/publishing.md
-  - https://openpo.st/docs/automate/cli/inspect-and-recover.md
-  - https://openpo.st/docs/automate/cli/scripts-and-ci.md
-  - https://openpo.st/docs/automate/cli/reference.md
+  - https://postmovo.com/docs/automate/cli/index.md
+  - https://postmovo.com/docs/automate/cli/publishing.md
+  - https://postmovo.com/docs/automate/cli/inspect-and-recover.md
+  - https://postmovo.com/docs/automate/cli/scripts-and-ci.md
+  - https://postmovo.com/docs/automate/cli/reference.md

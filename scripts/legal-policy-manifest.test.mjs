@@ -12,19 +12,19 @@ const manifest = {
   terms: {
     version: "2024-01-02",
     effective_date: "2024-01-02",
-    url: "https://openpo.st/terms",
+    url: "https://postmovo.com/terms",
     requires_acceptance: true,
   },
   privacy: {
     version: "2024-03-04",
     effective_date: "2024-03-04",
-    url: "https://openpo.st/privacy",
+    url: "https://postmovo.com/privacy",
     requires_acceptance: true,
   },
   refunds: {
     version: "2024-05-06",
     effective_date: "2024-05-06",
-    url: "https://openpo.st/refunds",
+    url: "https://postmovo.com/refunds",
     requires_acceptance: false,
   },
 };
@@ -37,8 +37,8 @@ test("generates backend constants and deployment variables from policy dates", (
   assert.match(generated, /RefundsRequiresAcceptance\s+= false/u);
   assert.equal(
     renderLegalPolicyEnv(manifest),
-    "OPENPOST_TERMS_URL=https://openpo.st/terms\n" +
-      "OPENPOST_PRIVACY_URL=https://openpo.st/privacy\n" +
+    "OPENPOST_TERMS_URL=https://postmovo.com/terms\n" +
+      "OPENPOST_PRIVACY_URL=https://postmovo.com/privacy\n" +
       "OPENPOST_TERMS_VERSION=2024-01-02\n" +
       "OPENPOST_PRIVACY_VERSION=2024-03-04\n",
   );

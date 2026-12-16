@@ -135,6 +135,6 @@ test("proxy credentials apply to same-origin public images without adding a bear
     });
   }
   expect(
-    mediaImageSource("/media/photo", "https://app.openpo.st", null, proxyHeaders).headers,
+    mediaImageSource("/media/photo", "https://app.postmovo.com", null, proxyHeaders).headers,
   ).toBeUndefined();
 });

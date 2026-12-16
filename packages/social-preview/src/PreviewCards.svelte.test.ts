@@ -276,7 +276,7 @@ it("restores the selected poster when an authored cover replaces a cover frame",
 });
 
 it("highlights Discord mentions as blurple pills and renders markdown links", async () => {
-  const text = "Hey @everyone and @Release Crew — read [the docs](https://openpo.st/docs)";
+  const text = "Hey @everyone and @Release Crew — read [the docs](https://postmovo.com/docs)";
   const roleStart = text.indexOf("@Release Crew");
   const screen = render(SocialPreview, {
     scheme: "dark",
@@ -297,5 +297,5 @@ it("highlights Discord mentions as blurple pills and renders markdown links", as
   expect(everyone.classList.contains("rt-mention")).toBe(true);
   expect(role.classList.contains("rt-mention")).toBe(true);
   expect(getComputedStyle(role).backgroundColor).toBe("rgba(88, 101, 242, 0.3)");
-  expect(link.getAttribute("href")).toBe("https://openpo.st/docs");
+  expect(link.getAttribute("href")).toBe("https://postmovo.com/docs");
 });

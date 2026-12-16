@@ -83,10 +83,10 @@ describe("server persistence", () => {
   });
 
   test("keeps the server snapshot stable until the selected server changes", async () => {
-    values.set(SERVER_KEY, "https://app.openpo.st");
+    values.set(SERVER_KEY, "https://app.postmovo.com");
     await loadServer();
     const hosted = getServer();
-    expect(hosted).toEqual({ baseUrl: "https://app.openpo.st", isHosted: true, headers: [] });
+    expect(hosted).toEqual({ baseUrl: "https://app.postmovo.com", isHosted: true, headers: [] });
     expect(getServer()).toBe(hosted);
 
     await loadServer();

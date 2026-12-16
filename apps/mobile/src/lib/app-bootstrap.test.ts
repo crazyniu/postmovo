@@ -18,7 +18,7 @@ describe("mobile application bootstrap", () => {
     );
 
     await expect(
-      reader("https://app.openpo.st", "workspace-1", new AbortController().signal),
+      reader("https://app.postmovo.com", "workspace-1", new AbortController().signal),
     ).resolves.toBe(expected);
     expect(calls).toEqual(["bootstrap"]);
   });

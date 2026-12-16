@@ -137,7 +137,7 @@ test.describe("free media tools", () => {
       expect(html).toContain(`Free ${source} to ${destination} converter, full resolution`);
       expect(html).toContain(`When to convert ${source} to ${destination}`);
       expect(html).toContain('"isAccessibleForFree":true');
-      expect(sitemap).toContain(`<loc>https://openpo.st/tools/${slug}</loc>`);
+      expect(sitemap).toContain(`<loc>https://postmovo.com/tools/${slug}</loc>`);
     }
     expect((await request.get("/tools/unsupported-to-png")).status()).toBe(404);
   });

@@ -137,7 +137,7 @@ test.describe("not found", () => {
     await expect(page.getByRole("link", { name: "Media" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Documentation" })).toHaveAttribute(
       "href",
-      "https://openpo.st/docs/usage/",
+      "https://postmovo.com/docs/usage/",
     );
     await expect(page.getByRole("link", { name: "Contact support" })).toHaveCount(0);
 

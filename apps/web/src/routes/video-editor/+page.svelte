@@ -564,7 +564,7 @@
 		name="description"
 		content="Record or import footage, edit for four social formats, and export without a watermark."
 	/>
-	<link rel="canonical" href="https://app.openpo.st/video-editor" />
+	<link rel="canonical" href="https://app.postmovo.com/video-editor" />
 	<meta property="og:site_name" content="OpenPost" />
 	<meta property="og:type" content="website" />
 	<meta property="og:title" content="Free social media video editor - OpenPost Video Editor" />
@@ -572,9 +572,9 @@
 		property="og:description"
 		content="Record or import footage, edit for four social formats, and export without a watermark."
 	/>
-	<meta property="og:url" content="https://app.openpo.st/video-editor" />
-	<meta property="og:image" content="https://app.openpo.st/og/app-video-editor.png" />
-	<meta property="og:image:secure_url" content="https://app.openpo.st/og/app-video-editor.png" />
+	<meta property="og:url" content="https://app.postmovo.com/video-editor" />
+	<meta property="og:image" content="https://app.postmovo.com/og/app-video-editor.png" />
+	<meta property="og:image:secure_url" content="https://app.postmovo.com/og/app-video-editor.png" />
 	<meta property="og:image:type" content="image/png" />
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
@@ -585,7 +585,7 @@
 		name="twitter:description"
 		content="Record or import footage, edit for four social formats, and export without a watermark."
 	/>
-	<meta name="twitter:image" content="https://app.openpo.st/og/app-video-editor.png" />
+	<meta name="twitter:image" content="https://app.postmovo.com/og/app-video-editor.png" />
 	<meta name="twitter:image:alt" content="Video Editor OpenPost editor social preview." />
 </svelte:head>
 

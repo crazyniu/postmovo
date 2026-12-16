@@ -24,7 +24,7 @@ x-casaos:
   index: /
   port_map: "8080"
   scheme: http
-  icon: https://openpo.st/docs/assets/brand/icon.svg
+  icon: https://postmovo.com/docs/assets/brand/icon.svg
   title:
     en_US: OpenPost
   tagline:
@@ -41,7 +41,7 @@ x-casaos:
   update_at: "2026-09-13"
   release_notes:
     en_US: Ready-to-import CasaOS customized-app recipe for OpenPost.
-  website: https://openpo.st
+  website: https://postmovo.com
   repo: https://github.com/getopenpost/openpost
   support: https://github.com/getopenpost/openpost/issues
-  docs: https://openpo.st/docs/self-hosting/casaos
+  docs: https://postmovo.com/docs/self-hosting/casaos

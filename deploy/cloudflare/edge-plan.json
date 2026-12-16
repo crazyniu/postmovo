@@ -68,7 +68,7 @@
         {
           "key": "legacy-application",
           "hostname": "app.openpost.social",
-          "target_hostname": "app.openpo.st",
+          "target_hostname": "app.postmovo.com",
           "surface": "application"
         },
         {

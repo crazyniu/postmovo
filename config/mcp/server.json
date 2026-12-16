@@ -7,11 +7,11 @@
     "url": "https://github.com/getopenpost/openpost",
     "source": "github"
   },
-  "websiteUrl": "https://openpo.st/docs/mcp",
+  "websiteUrl": "https://postmovo.com/docs/mcp",
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://app.openpo.st/mcp"
+      "url": "https://app.postmovo.com/mcp"
     }
   ],
   "title": "OpenPost"

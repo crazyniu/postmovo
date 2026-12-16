@@ -6,7 +6,7 @@ import { resolveWaitOptions } from "../wait.js";
 const TERMINAL_JOB_STATUSES: JobStatus[] = ["completed", "failed"];
 
 /**
- * Background jobs. Publishing actions return a `job_id`. See {@link https://openpo.st/docs/automate/sdk/reliability}.
+ * Background jobs. Publishing actions return a `job_id`. See {@link https://postmovo.com/docs/automate/sdk/reliability}.
  */
 export class Jobs {
   constructor(private readonly http: HttpClient) {}
@@ -38,7 +38,7 @@ export class Jobs {
    *   const job = await openpost.jobs.wait(action.job_id);
    *   console.log(job.status);
    * }
-   * @see {@link https://openpo.st/docs/automate/sdk/reliability}
+   * @see {@link https://postmovo.com/docs/automate/sdk/reliability}
    */
   async wait(id: string, options: WaitOptions = {}): Promise<Job> {
     const { timeoutMs, intervalMs } = resolveWaitOptions(options);

@@ -529,25 +529,25 @@
 				>
 					<a
 						class="inline-flex min-h-11 items-center rounded-sm px-1 font-medium text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-						href="https://openpo.st/pricing"
+						href="https://postmovo.com/pricing"
 					>
 						{m.public_home_full_pricing()}
 					</a>
 					<a
 						class="inline-flex min-h-11 items-center rounded-sm px-1 font-medium text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-						href="https://openpo.st/terms"
+						href="https://postmovo.com/terms"
 					>
 						{m.public_home_terms()}
 					</a>
 					<a
 						class="inline-flex min-h-11 items-center rounded-sm px-1 font-medium text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-						href="https://openpo.st/privacy"
+						href="https://postmovo.com/privacy"
 					>
 						{m.public_home_privacy()}
 					</a>
 					<a
 						class="inline-flex min-h-11 items-center rounded-sm px-1 font-medium text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-						href="https://openpo.st/refunds"
+						href="https://postmovo.com/refunds"
 					>
 						{m.public_home_refunds()}
 					</a>

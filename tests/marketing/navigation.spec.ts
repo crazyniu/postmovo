@@ -11,10 +11,10 @@ test.describe("marketing", () => {
     await expect(page).toHaveTitle("OpenPost - Social media content and scheduling for founders");
     await expect(
       page.getByRole("link", { name: "Start free trial", exact: true }).first(),
-    ).toHaveAttribute("href", "https://app.openpo.st/register?plan=founder&billing_period=monthly");
+    ).toHaveAttribute("href", "https://app.postmovo.com/register?plan=founder&billing_period=monthly");
     await expect(
       page.getByRole("link", { name: "Help centre", exact: true }).first(),
-    ).toHaveAttribute("href", "https://openpo.st/docs/guides/quickstart");
+    ).toHaveAttribute("href", "https://postmovo.com/docs/guides/quickstart");
   });
 
   test("retired marketing pages and compatibility redirects stay removed", async ({ request }) => {
@@ -62,7 +62,7 @@ test.describe("marketing", () => {
     await expect(selfHosted).toContainText("no software fee");
     await expect(selfHosted.getByRole("link", { name: "Review self-hosting" })).toHaveAttribute(
       "href",
-      "https://openpo.st/docs/self-hosting",
+      "https://postmovo.com/docs/self-hosting",
     );
     await page.getByText("Trial and billing details").click();
     await expect(
@@ -74,7 +74,7 @@ test.describe("marketing", () => {
     );
     await expect(page.getByRole("link", { name: "Billing settings", exact: true })).toHaveAttribute(
       "href",
-      "https://app.openpo.st/settings?tab=billing#billing",
+      "https://app.postmovo.com/settings?tab=billing#billing",
     );
     await expect(page.locator('[role="status"][aria-live="polite"]')).toHaveCount(1);
     for (const billing of ["monthly", "annual"] as const) {
@@ -89,7 +89,7 @@ test.describe("marketing", () => {
           card.getByRole("link", { name: `Start ${plan.name}`, exact: true }),
         ).toHaveAttribute(
           "href",
-          `https://app.openpo.st/register?plan=${plan.id}&billing_period=${billing}`,
+          `https://app.postmovo.com/register?plan=${plan.id}&billing_period=${billing}`,
         );
         const price = card.locator(".price-line");
         await expect(price).toContainText(billing === "monthly" ? plan.monthly : plan.annual);

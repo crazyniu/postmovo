@@ -228,7 +228,7 @@ describe('link card metadata', () => {
 	const page = {
 		title: 'OpenPost',
 		description: 'The all-in-one content team',
-		image_url: 'https://openpo.st/og.png',
+		image_url: 'https://postmovo.com/og.png',
 		site_name: 'OpenPost'
 	};
 	function preview(platform: string, settings = {}) {
@@ -236,35 +236,35 @@ describe('link card metadata', () => {
 			account: { ...account, platform },
 			mode: 'post',
 			segments: [
-				{ id: 'one', text: 'Launch day https://openpo.st', url: 'https://openpo.st', settings }
+				{ id: 'one', text: 'Launch day https://postmovo.com', url: 'https://postmovo.com', settings }
 			]
 		});
 	}
 
 	it('fills the card from the linked page as the network scrapes it', () => {
 		const model = preview('linkedin');
-		expect(previewCardURLs(model)).toEqual(['https://openpo.st']);
-		const card = withLinkMetadata(model, new Map([['https://openpo.st', page]])).card;
+		expect(previewCardURLs(model)).toEqual(['https://postmovo.com']);
+		const card = withLinkMetadata(model, new Map([['https://postmovo.com', page]])).card;
 		expect(card).toMatchObject({
 			title: 'OpenPost',
 			description: 'The all-in-one content team',
-			imageUrl: 'https://openpo.st/og.png',
+			imageUrl: 'https://postmovo.com/og.png',
 			domain: 'openpo.st'
 		});
 	});
 
 	it('keeps a title set on the variant', () => {
 		const model = preview('linkedin', { article_title: 'Our launch' });
-		expect(withLinkMetadata(model, new Map([['https://openpo.st', page]])).card?.title).toBe(
+		expect(withLinkMetadata(model, new Map([['https://postmovo.com', page]])).card?.title).toBe(
 			'Our launch'
 		);
 	});
 
 	it('fills Bluesky cards, which OpenPost completes from the page', () => {
-		const model = preview('bluesky', { link_url: 'https://openpo.st' });
-		expect(previewCardURLs(model)).toEqual(['https://openpo.st']);
-		expect(withLinkMetadata(model, new Map([['https://openpo.st', page]])).card?.imageUrl).toBe(
-			'https://openpo.st/og.png'
+		const model = preview('bluesky', { link_url: 'https://postmovo.com' });
+		expect(previewCardURLs(model)).toEqual(['https://postmovo.com']);
+		expect(withLinkMetadata(model, new Map([['https://postmovo.com', page]])).card?.imageUrl).toBe(
+			'https://postmovo.com/og.png'
 		);
 	});
 });

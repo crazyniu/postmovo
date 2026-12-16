@@ -50,7 +50,7 @@ Download `openpost-cli-<os>-<arch>` from [GitHub Releases](https://github.com/ge
   <Tab title="Browser">
 
 ```sh
-openpost auth login https://app.openpo.st
+openpost auth login https://app.postmovo.com
 ```
 
   </Tab>
@@ -59,7 +59,7 @@ openpost auth login https://app.openpo.st
 Print a verification URL and code instead of opening a browser.
 
 ```sh
-openpost auth login https://app.openpo.st --device
+openpost auth login https://app.postmovo.com --device
 ```
 
   </Tab>
@@ -69,7 +69,7 @@ Pass a developer token through stdin. Create one in **Settings → You → Devel
 
 ```sh
 printf '%s\n' "$OPENPOST_TOKEN" | \
-  openpost auth login https://app.openpo.st --with-token
+  openpost auth login https://app.postmovo.com --with-token
 ```
 
   </Tab>
@@ -100,7 +100,7 @@ Replace `personal` with a name or ID from the list. The choice belongs to the ac
 The CLI stores named profiles. Use them to keep Hosted, staging, and self-hosted credentials separate:
 
 ```sh
-openpost instance add hosted https://app.openpo.st
+openpost instance add hosted https://app.postmovo.com
 openpost instance use hosted
 openpost instance health
 ```

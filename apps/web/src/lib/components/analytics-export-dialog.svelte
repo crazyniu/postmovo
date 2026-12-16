@@ -323,7 +323,7 @@
 				<p class="text-xs leading-5 text-muted-foreground">
 					{m.analytics_export_youtube_retention()}
 					<a
-						href="https://openpo.st/terms#youtube-data-exports"
+						href="https://postmovo.com/terms#youtube-data-exports"
 						target="_blank"
 						rel="noopener noreferrer"
 						class="underline underline-offset-2">{m.analytics_export_youtube_terms()}</a

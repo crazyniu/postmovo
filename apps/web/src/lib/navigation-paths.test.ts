@@ -18,7 +18,7 @@ describe('concrete app paths', () => {
 describe('safeSameOriginRedirect', () => {
 	it('preserves a same-origin path, query, and hash', () => {
 		const url = new URL(
-			`https://app.openpo.st/login?redirect=${encodeURIComponent('/calendar?view=week#scheduled')}`
+			`https://app.postmovo.com/login?redirect=${encodeURIComponent('/calendar?view=week#scheduled')}`
 		);
 
 		expect(safeSameOriginRedirect(url)).toBe('/calendar?view=week#scheduled');
@@ -30,7 +30,7 @@ describe('safeSameOriginRedirect', () => {
 		'\\example.com\\steal',
 		'javascript:alert(1)'
 	])('rejects an unsafe redirect target: %s', (redirect) => {
-		const url = new URL(`https://app.openpo.st/login?redirect=${encodeURIComponent(redirect)}`);
+		const url = new URL(`https://app.postmovo.com/login?redirect=${encodeURIComponent(redirect)}`);
 
 		expect(safeSameOriginRedirect(url)).toBe('/');
 	});

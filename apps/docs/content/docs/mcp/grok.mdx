@@ -21,7 +21,7 @@ icon: grok
     Go to [Grok Connectors](https://grok.com/connectors).
   </Step>
   <Step title="Create a custom connector.">
-    Choose **New Connector > Custom** and name it `OpenPost`. Enter `https://app.openpo.st/mcp` as the server URL.
+    Choose **New Connector > Custom** and name it `OpenPost`. Enter `https://app.postmovo.com/mcp` as the server URL.
   </Step>
   <Step title="Complete the sign-in.">
     For OAuth, sign in to OpenPost and choose read-only or full access. If you configure a bearer header instead, use an OpenPost developer token with the matching MCP scope from **Settings → You → Developer access**.
@@ -35,7 +35,7 @@ icon: grok
   <Tab title="Grok Build CLI">
 
 ```sh
-grok mcp add --transport http openpost https://app.openpo.st/mcp
+grok mcp add --transport http openpost https://app.postmovo.com/mcp
 ```
 
 Complete OAuth when prompted. A Grok web connector does not configure the CLI automatically.

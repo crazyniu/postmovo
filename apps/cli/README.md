@@ -37,9 +37,9 @@ Hosted profiles are not rewritten automatically. To move a profile that points
 exactly to the former Hosted address, replace that named profile explicitly:
 
 ```sh
-openpost instance add hosted https://app.openpo.st
+openpost instance add hosted https://app.postmovo.com
 openpost instance use hosted
-openpost auth login https://app.openpo.st
+openpost auth login https://app.postmovo.com
 ```
 
 Use your existing profile name in place of `hosted`. Self-hosted profiles are
@@ -145,7 +145,7 @@ openpost thread create ./thread.md --accounts x --schedule "next monday 9am"
 Use `post create` with `--content-profile` for platform-specific post types and media workflows:
 
 ```sh
-openpost post create --content-profile link_share --accounts linkedin --url https://openpo.st --content "Launch notes"
+openpost post create --content-profile link_share --accounts linkedin --url https://postmovo.com --content "Launch notes"
 openpost post create --content-profile short_video --accounts youtube,tiktok --video-title "Short title" --video-description "YouTube description" --caption "TikTok caption" --media ./short.mp4
 openpost post create --content-profile long_video --accounts youtube --video-title "Full walkthrough" --video-description "Long-form description" --privacy private --media ./walkthrough.mp4 --schedule next-slot
 openpost post schedule post_123 --at "tomorrow 9am"

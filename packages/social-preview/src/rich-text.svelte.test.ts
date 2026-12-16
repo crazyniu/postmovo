@@ -9,11 +9,11 @@ function entities(text: string, platform: Parameters<typeof richTextTokens>[1]) 
 
 describe("richTextTokens", () => {
   const post =
-    "Shipped! https://openpo.st/docs/getting-started/install. Thanks @rodrgds #buildinpublic $TSLA";
+    "Shipped! https://postmovo.com/docs/getting-started/install. Thanks @rodrgds #buildinpublic $TSLA";
 
   it("links a LinkedIn URL and hashtag as written, leaving a typed mention as text", () => {
     expect(entities(post, "linkedin")).toEqual([
-      ["url", "https://openpo.st/docs/getting-started/install"],
+      ["url", "https://postmovo.com/docs/getting-started/install"],
       ["hashtag", "#buildinpublic"],
     ]);
   });
@@ -56,7 +56,7 @@ describe("richTextTokens", () => {
 
   it("highlights Discord mentions, raw tags, markdown links and angle-bracket URLs", () => {
     const text =
-      "Hey @everyone and @rodrgds (<@12345> <@&999> <#42>) see [docs](https://openpo.st/docs) and <https://openpo.st>";
+      "Hey @everyone and @rodrgds (<@12345> <@&999> <#42>) see [docs](https://postmovo.com/docs) and <https://postmovo.com>";
     expect(entities(text, "discord")).toEqual([
       ["mention", "@everyone"],
       ["mention", "@rodrgds"],
@@ -64,12 +64,12 @@ describe("richTextTokens", () => {
       ["mention", "<@&999>"],
       ["mention", "<#42>"],
       ["url", "docs"],
-      ["url", "https://openpo.st"],
+      ["url", "https://postmovo.com"],
     ]);
     const tokens = richTextTokens(text, "discord");
     expect(tokens.map((t) => t.text).join("")).toBe(text);
     const mdLink = tokens.find((t) => t.display === "docs");
-    expect(mdLink?.href).toBe("https://openpo.st/docs");
+    expect(mdLink?.href).toBe("https://postmovo.com/docs");
   });
 
   it("highlights explicit selected mention ranges including multi-word names on LinkedIn and Discord", () => {
@@ -97,7 +97,7 @@ describe("richTextTokens", () => {
       ["url", "example.com"],
     ]);
     const bare = richTextTokens(text, "linkedin").find((t) => t.text === "openpo.st/docs");
-    expect(bare?.href).toBe("https://openpo.st/docs");
+    expect(bare?.href).toBe("https://postmovo.com/docs");
     // Mastodon and Discord do not auto-link bare domains without a scheme.
     expect(entities(text, "mastodon")).toEqual([]);
     expect(entities(text, "discord")).toEqual([]);
@@ -105,7 +105,7 @@ describe("richTextTokens", () => {
 
   it("highlights Reddit communities/users and Lemmy/PieFed mentions and markdown links", () => {
     expect(
-      entities("Crosspost from r/selfhosted by u/rodrgds — [guide](https://openpo.st)", "reddit"),
+      entities("Crosspost from r/selfhosted by u/rodrgds — [guide](https://postmovo.com)", "reddit"),
     ).toEqual([
       ["mention", "r/selfhosted"],
       ["mention", "u/rodrgds"],
@@ -113,7 +113,7 @@ describe("richTextTokens", () => {
     ]);
     expect(
       entities(
-        "See !selfhosted@lemmy.world cc @alice@piefed.social [link](https://openpo.st)",
+        "See !selfhosted@lemmy.world cc @alice@piefed.social [link](https://postmovo.com)",
         "lemmy",
       ),
     ).toEqual([

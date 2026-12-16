@@ -40,6 +40,6 @@ OpenPost signs locally with the stored key and does not use a shared dev/null ap
 
 ## No Hosted certification claim
 
-The integration is implemented in the repository, but it has no current OpenPost Hosted service certification claim. Self-hosted operators follow the [dev/null integration guide](https://openpo.st/docs/self-hosting/integrations/devnull) and do not need to enable any provider application.
+The integration is implemented in the repository, but it has no current OpenPost Hosted service certification claim. Self-hosted operators follow the [dev/null integration guide](https://postmovo.com/docs/self-hosting/integrations/devnull) and do not need to enable any provider application.
 
 Use the [Provider Readiness and Launch Gate](../operations/provider-launch-matrix.md) before changing any public availability claim.

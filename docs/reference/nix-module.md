@@ -325,7 +325,7 @@ in
 
     domain = lib.mkOption {
       type = lib.types.str;
-      default = "app.openpo.st";
+      default = "app.postmovo.com";
       description = "Domain for OpenPost";
     };
 
@@ -599,8 +599,8 @@ in
             OPENPOST_S3_SECRET_ACCESS_KEY=${config.sops.placeholder.openpost_s3_secret_access_key}
             OPENPOST_S3_PUBLIC_BASE_URL=${config.sops.placeholder.openpost_s3_public_base_url}
             OPENPOST_LEGAL_ACCEPTANCE_REQUIRED=true
-            OPENPOST_TERMS_URL=https://openpo.st/terms
-            OPENPOST_PRIVACY_URL=https://openpo.st/privacy
+            OPENPOST_TERMS_URL=https://postmovo.com/terms
+            OPENPOST_PRIVACY_URL=https://postmovo.com/privacy
             OPENPOST_TELEMETRY_ENABLED=true
             OPENPOST_POSTHOG_API_HOST=https://eu.i.posthog.com
             OPENPOST_POSTHOG_BROWSER_HOST=https://cool.openpo.st

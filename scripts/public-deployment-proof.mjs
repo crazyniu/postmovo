@@ -33,7 +33,7 @@ const nativeBoundaries = Object.freeze([
   {
     label: "OpenAPI",
     name: "OpenAPI JSON",
-    canonicalURL: "https://openpo.st/docs/openapi.json",
+    canonicalURL: "https://postmovo.com/docs/openapi.json",
     contentType: "application/json",
     deployment: "documentation",
     localPath: "openapi.json",
@@ -42,61 +42,61 @@ const nativeBoundaries = Object.freeze([
   {
     label: "app OpenAPI",
     name: "app OpenAPI JSON",
-    canonicalURL: "https://app.openpo.st/openapi.json",
+    canonicalURL: "https://app.postmovo.com/openapi.json",
     contentType: "application/json",
   },
   {
     label: "marketing API catalog",
     name: "marketing RFC 9727 API catalog",
-    canonicalURL: "https://openpo.st/.well-known/api-catalog",
+    canonicalURL: "https://postmovo.com/.well-known/api-catalog",
     contentType: 'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"',
     deployment: "marketing",
     localPath: ".well-known/api-catalog",
     responseHeaders: { link: '</.well-known/api-catalog>; rel="api-catalog"' },
-    bodyIncludes: ["https://app.openpo.st/api/v1", "https://app.openpo.st/mcp"],
+    bodyIncludes: ["https://app.postmovo.com/api/v1", "https://app.postmovo.com/mcp"],
   },
   {
     label: "app API catalog",
     name: "app RFC 9727 API catalog",
-    canonicalURL: "https://app.openpo.st/.well-known/api-catalog",
+    canonicalURL: "https://app.postmovo.com/.well-known/api-catalog",
     contentType: 'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"',
     responseHeaders: { link: '</.well-known/api-catalog>; rel="api-catalog"' },
-    bodyIncludes: ["https://app.openpo.st/api/v1", "https://app.openpo.st/mcp"],
+    bodyIncludes: ["https://app.postmovo.com/api/v1", "https://app.postmovo.com/mcp"],
   },
   {
     label: "MCP authorization metadata",
     name: "MCP RFC 9728 challenged resource metadata",
-    canonicalURL: "https://app.openpo.st/.well-known/oauth-protected-resource",
+    canonicalURL: "https://app.postmovo.com/.well-known/oauth-protected-resource",
     contentType: "application/json",
-    bodyIncludes: ['"resource":"https://app.openpo.st/mcp"'],
+    bodyIncludes: ['"resource":"https://app.postmovo.com/mcp"'],
   },
   {
     label: "MCP deterministic authorization metadata",
     name: "MCP RFC 9728 deterministic resource metadata",
-    canonicalURL: "https://app.openpo.st/.well-known/oauth-protected-resource/mcp",
+    canonicalURL: "https://app.postmovo.com/.well-known/oauth-protected-resource/mcp",
     contentType: "application/json",
-    bodyIncludes: ['"resource":"https://app.openpo.st/mcp"'],
+    bodyIncludes: ['"resource":"https://app.postmovo.com/mcp"'],
   },
   {
     label: "marketing MCP card",
     name: "marketing MCP Server Card",
-    canonicalURL: "https://openpo.st/.well-known/mcp/server-card.json",
+    canonicalURL: "https://postmovo.com/.well-known/mcp/server-card.json",
     contentType: "application/json; charset=utf-8",
     deployment: "marketing",
     localPath: ".well-known/mcp/server-card.json",
-    bodyIncludes: ['"url": "https://app.openpo.st/mcp"'],
+    bodyIncludes: ['"url": "https://app.postmovo.com/mcp"'],
   },
   {
     label: "app MCP card",
     name: "app MCP Server Card",
-    canonicalURL: "https://app.openpo.st/.well-known/mcp/server-card.json",
+    canonicalURL: "https://app.postmovo.com/.well-known/mcp/server-card.json",
     contentType: "application/json",
-    bodyIncludes: ['"url":"https://app.openpo.st/mcp"'],
+    bodyIncludes: ['"url":"https://app.postmovo.com/mcp"'],
   },
   {
     label: "ARD",
     name: "Agent Resource Discovery manifest",
-    canonicalURL: "https://openpo.st/.well-known/ard.json",
+    canonicalURL: "https://postmovo.com/.well-known/ard.json",
     contentType: "application/json; charset=utf-8",
     deployment: "marketing",
     localPath: ".well-known/ard.json",
@@ -105,7 +105,7 @@ const nativeBoundaries = Object.freeze([
   {
     label: "Agent Skills index",
     name: "Agent Skills discovery index",
-    canonicalURL: "https://openpo.st/.well-known/agent-skills/index.json",
+    canonicalURL: "https://postmovo.com/.well-known/agent-skills/index.json",
     contentType: "application/json; charset=utf-8",
     deployment: "marketing",
     localPath: ".well-known/agent-skills/index.json",
@@ -114,7 +114,7 @@ const nativeBoundaries = Object.freeze([
   {
     label: "Agent Skill",
     name: "OpenPost CLI Agent Skill archive",
-    canonicalURL: "https://openpo.st/.well-known/agent-skills/openpost-cli.tar.gz",
+    canonicalURL: "https://postmovo.com/.well-known/agent-skills/openpost-cli.tar.gz",
     contentType: "application/gzip",
     deployment: "marketing",
     localPath: ".well-known/agent-skills/openpost-cli.tar.gz",
@@ -123,7 +123,7 @@ const nativeBoundaries = Object.freeze([
   {
     label: "marketing robots",
     name: "marketing crawler policy",
-    canonicalURL: "https://openpo.st/robots.txt",
+    canonicalURL: "https://postmovo.com/robots.txt",
     contentType: "text/plain; charset=utf-8",
     deployment: "marketing",
     localPath: "robots.txt",
@@ -134,7 +134,7 @@ const nativeBoundaries = Object.freeze([
   {
     label: "documentation robots",
     name: "documentation crawler policy",
-    canonicalURL: "https://openpo.st/docs/robots.txt",
+    canonicalURL: "https://postmovo.com/docs/robots.txt",
     contentType: "text/plain; charset=utf-8",
     deployment: "documentation",
     localPath: "robots.txt",
@@ -145,14 +145,14 @@ const nativeBoundaries = Object.freeze([
   {
     label: "app robots",
     name: "app crawler policy",
-    canonicalURL: "https://app.openpo.st/robots.txt",
+    canonicalURL: "https://app.postmovo.com/robots.txt",
     contentType: "text/plain; charset=UTF-8",
     bodyIncludes: ["Allow: /", "Disallow: /api/"],
   },
   {
     label: "marketing favicon",
     name: "marketing domain favicon",
-    canonicalURL: "https://openpo.st/favicon.ico",
+    canonicalURL: "https://postmovo.com/favicon.ico",
     contentType: "image/x-icon",
     deployment: "marketing",
     localPath: "favicon.ico",
@@ -161,7 +161,7 @@ const nativeBoundaries = Object.freeze([
   {
     label: "MCP",
     name: "MCP native JSON-RPC boundary",
-    canonicalURL: "https://app.openpo.st/mcp",
+    canonicalURL: "https://app.postmovo.com/mcp",
     contentType: "application/json",
     status: 401,
     method: "POST",
@@ -175,13 +175,13 @@ const nativeBoundaries = Object.freeze([
   {
     label: "marketing asset",
     name: "marketing SVG asset",
-    canonicalURL: "https://openpo.st/assets/brand/logo.svg",
+    canonicalURL: "https://postmovo.com/assets/brand/logo.svg",
     contentType: "image/svg+xml",
   },
   {
     label: "marketing social image",
     name: "marketing social preview image",
-    canonicalURL: "https://openpo.st/og/home.png",
+    canonicalURL: "https://postmovo.com/og/home.png",
     contentType: "image/png",
     deployment: "marketing",
     localPath: "og/home.png",
@@ -190,7 +190,7 @@ const nativeBoundaries = Object.freeze([
   {
     label: "documentation social image",
     name: "documentation social preview image",
-    canonicalURL: "https://openpo.st/docs/og/home.png",
+    canonicalURL: "https://postmovo.com/docs/og/home.png",
     contentType: "image/png",
     deployment: "documentation",
     localPath: "og/home.png",
@@ -199,7 +199,7 @@ const nativeBoundaries = Object.freeze([
   {
     label: "documentation asset",
     name: "documentation WebP asset",
-    canonicalURL: "https://openpo.st/docs/assets/screenshots/image-layers-detail-light.webp",
+    canonicalURL: "https://postmovo.com/docs/assets/screenshots/image-layers-detail-light.webp",
     contentType: "image/webp",
     deployment: "documentation",
     localPath: "assets/screenshots/image-layers-detail-light.webp",
@@ -530,8 +530,8 @@ export function validateMachineLinks(indexName, markdown, knownMarkdownURLs) {
     }
     url.hash = "";
     const intentionalNative =
-      target === "https://openpo.st/docs/openapi.json" ||
-      (url.origin === "https://openpo.st" &&
+      target === "https://postmovo.com/docs/openapi.json" ||
+      (url.origin === "https://postmovo.com" &&
         (url.pathname.startsWith("/assets/") || url.pathname.startsWith("/docs/assets/")));
     if (intentionalNative) continue;
     if (!knownMarkdownURLs.has(url.href)) {
@@ -554,7 +554,7 @@ export async function buildPublicProofChecks({
   const surfaces = [
     {
       key: "marketing",
-      origin: "https://openpo.st",
+      origin: "https://postmovo.com",
       directory: publicSiteDirectory,
       artifactPrefix: "",
       deployment: publicSiteDeployment,
@@ -565,7 +565,7 @@ export async function buildPublicProofChecks({
     },
     {
       key: "documentation",
-      origin: "https://openpo.st/docs",
+      origin: "https://postmovo.com/docs",
       directory: publicSiteDirectory,
       artifactPrefix: "docs",
       deployment: publicSiteDeployment,
@@ -573,7 +573,7 @@ export async function buildPublicProofChecks({
         .filter(({ agentRepresentation }) => agentRepresentation.membership === "ordinary")
         .map(({ route }) => ({
           route,
-          canonical: route === "/" ? "https://openpo.st/docs" : `https://openpo.st/docs${route}`,
+          canonical: route === "/" ? "https://postmovo.com/docs" : `https://postmovo.com/docs${route}`,
         })),
       samples: samples.documentation,
     },
@@ -603,7 +603,7 @@ export async function buildPublicProofChecks({
 
   const marketingIndex = await localArtifact(publicSiteDirectory, "llms.txt");
   const documentationIndex = await localArtifact(publicSiteDirectory, "docs/llms.txt");
-  knownMarkdownURLs.add("https://openpo.st/docs/llms-full.txt");
+  knownMarkdownURLs.add("https://postmovo.com/docs/llms-full.txt");
   validateMachineLinks("marketing llms.txt", marketingIndex, knownMarkdownURLs);
   validateMachineLinks("documentation llms.txt", documentationIndex, knownMarkdownURLs);
   const marketingCorpus = await localArtifact(publicSiteDirectory, "llms-full.txt");
@@ -649,7 +649,7 @@ export async function buildPublicProofChecks({
           `rel="alternate" type="text/markdown" href="${surface.origin}/${markdownPath}"`,
           `href="${surface.origin}/llms.txt"`,
           ...(surface.key === "documentation"
-            ? [`href="https://openpo.st/docs/llms-full.txt"`]
+            ? [`href="https://postmovo.com/docs/llms-full.txt"`]
             : []),
         ],
       });
@@ -707,14 +707,14 @@ export async function buildPublicProofChecks({
     {
       kind: "redirect",
       name: "marketing canonical redirect",
-      url: "https://openpo.st/pricing/?openpost_proof=redirect",
+      url: "https://postmovo.com/pricing/?openpost_proof=redirect",
       status: 308,
       location: "/pricing?openpost_proof=redirect",
     },
     {
       kind: "redirect",
       name: "documentation canonical redirect",
-      url: "https://openpo.st/docs/mcp/claude-code/?openpost_proof=redirect",
+      url: "https://postmovo.com/docs/mcp/claude-code/?openpost_proof=redirect",
       status: 308,
       location: "/docs/mcp/claude-code?openpost_proof=redirect",
     },
@@ -723,14 +723,14 @@ export async function buildPublicProofChecks({
       name: "retired documentation host redirect",
       url: "https://docs.openpo.st/guides/quickstart?openpost_proof=redirect",
       status: 308,
-      location: "https://openpo.st/docs/guides/quickstart?openpost_proof=redirect",
+      location: "https://postmovo.com/docs/guides/quickstart?openpost_proof=redirect",
     },
     {
       kind: "redirect",
       name: "legacy documentation host redirect",
       url: "https://docs.openpost.social/guides/quickstart?openpost_proof=redirect",
       status: 308,
-      location: "https://openpo.st/docs/guides/quickstart?openpost_proof=redirect",
+      location: "https://postmovo.com/docs/guides/quickstart?openpost_proof=redirect",
     },
   );
 

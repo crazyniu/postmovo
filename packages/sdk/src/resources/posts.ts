@@ -20,7 +20,7 @@ function encodeId(id: string): string {
 }
 
 /**
- * Posts and their per-account variants. Creating or editing never publishes. See {@link https://openpo.st/docs/automate/sdk/posts}.
+ * Posts and their per-account variants. Creating or editing never publishes. See {@link https://postmovo.com/docs/automate/sdk/posts}.
  */
 export class Posts {
   constructor(private readonly http: HttpClient) {}
@@ -59,7 +59,7 @@ export class Posts {
    *   source_text: "We just shipped the new import flow.",
    *   social_account_ids: ["acc_linkedin", "acc_x"],
    * });
-   * @see {@link https://openpo.st/docs/automate/sdk/posts#create-a-draft}
+   * @see {@link https://postmovo.com/docs/automate/sdk/posts#create-a-draft}
    */
   async create(input: CreatePostInput): Promise<Post> {
     return (await this.http.post("/api/v1/publications", input)) as Post;
@@ -92,7 +92,7 @@ export class Posts {
    * @throws OpenPostError with code `validation` when `throwOnInvalid` is set and the post is invalid; `details` holds the result.
    * @example
    * await openpost.posts.validate(post.id, { throwOnInvalid: true });
-   * @see {@link https://openpo.st/docs/automate/sdk/posts#validate-and-publish-now}
+   * @see {@link https://postmovo.com/docs/automate/sdk/posts#validate-and-publish-now}
    */
   async validate(id: string, options: { throwOnInvalid?: boolean } = {}): Promise<PostValidation> {
     const result = (await this.http.post(
@@ -113,7 +113,7 @@ export class Posts {
    * @example
    * const action = await openpost.posts.schedule(post.id, post.revision);
    * // Store post.id and action.job_id; do not jobs.wait for a future time.
-   * @see {@link https://openpo.st/docs/automate/sdk/posts#validate-and-publish-now}
+   * @see {@link https://postmovo.com/docs/automate/sdk/posts#validate-and-publish-now}
    */
   async schedule(id: string, expectedRevision: number): Promise<PostAction> {
     return (await this.http.post(`/api/v1/publications/${encodeId(id)}/schedule`, {
@@ -129,7 +129,7 @@ export class Posts {
    * @example
    * const action = await openpost.posts.publishNow(post.id, post.revision);
    * if (action.job_id) await openpost.jobs.wait(action.job_id);
-   * @see {@link https://openpo.st/docs/automate/sdk/posts#validate-and-publish-now}
+   * @see {@link https://postmovo.com/docs/automate/sdk/posts#validate-and-publish-now}
    */
   async publishNow(id: string, expectedRevision: number): Promise<PostAction> {
     return (await this.http.post(`/api/v1/publications/${encodeId(id)}/publish-now`, {
@@ -168,7 +168,7 @@ export class Posts {
    * Saves per-account variants. This replaces the saved destination set, so send every variant you want to keep.
    * @param expectedRevision The revision you last read.
    * @throws OpenPostError with code `conflict` when the revision is stale, or when an account has several subdestinations and a variant lacks `target_key`.
-   * @see {@link https://openpo.st/docs/automate/sdk/posts#customize-a-destination}
+   * @see {@link https://postmovo.com/docs/automate/sdk/posts#customize-a-destination}
    */
   async upsertVariants(
     id: string,
@@ -225,7 +225,7 @@ export class Posts {
    * for (const rendition of result.renditions) {
    *   console.log(rendition.platform, rendition.status, rendition.external_url);
    * }
-   * @see {@link https://openpo.st/docs/automate/sdk/posts#read-the-outcome}
+   * @see {@link https://postmovo.com/docs/automate/sdk/posts#read-the-outcome}
    */
   async wait(id: string, options: WaitOptions = {}): Promise<Post> {
     const { timeoutMs, intervalMs } = resolveWaitOptions(options);

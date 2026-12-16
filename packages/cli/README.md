@@ -5,7 +5,7 @@ Run the OpenPost CLI and MCP proxy without installing Go or downloading release 
 ```bash
 npm install -g @getopenpost/cli
 openpost --help
-openpost auth login https://app.openpo.st
+openpost auth login https://app.postmovo.com
 openpost post create --help
 ```
 

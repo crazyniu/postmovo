@@ -93,7 +93,7 @@ export function SectionNav() {
           <a
             ref={openApp}
             data-dither-button="always"
-            href="https://app.openpo.st"
+            href="https://app.postmovo.com"
             className="docs-open-app"
           >
             Open OpenPost

@@ -96,7 +96,7 @@ Likely cause: the URL host, password escaping or `sslmode` is wrong, or the data
 
 How to check: read the startup log and test the URL with `psql`.
 
-How to fix: percent-encode the password, set `sslmode`, and make the user the database owner so it can create `citext`, `pg_trgm` and `unaccent`. See the [self-hosting troubleshooting guide](https://openpo.st/docs/self-hosting/maintenance#troubleshoot).
+How to fix: percent-encode the password, set `sslmode`, and make the user the database owner so it can create `citext`, `pg_trgm` and `unaccent`. See the [self-hosting troubleshooting guide](https://postmovo.com/docs/self-hosting/maintenance#troubleshoot).
 
 ## Reverse proxy redirects incorrectly
 

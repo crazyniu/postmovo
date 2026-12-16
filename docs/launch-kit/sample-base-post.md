@@ -10,7 +10,7 @@ You review every account, variant, media choice, and time in the web app. Then y
 
 Use the Hosted service, or self-host the same AGPL product as one container with PostgreSQL included.
 
-https://openpo.st
+https://postmovo.com
 
 `[ATTACH THE NEW 45–75 SECOND DEMO AFTER REHEARSAL]`
 

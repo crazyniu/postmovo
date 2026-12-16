@@ -8,7 +8,7 @@ body:
     attributes:
       label: Page
       description: The docs page with the problem. The page's feedback link fills this in.
-      placeholder: https://openpo.st/docs/guides/quickstart
+      placeholder: https://postmovo.com/docs/guides/quickstart
     validations:
       required: true
   - type: textarea

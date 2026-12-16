@@ -8,7 +8,7 @@ OpenPost uses one product core for the Hosted service and self-hosted deployment
 - The official operated product is the **Hosted service**.
 - `openpo.st` is the marketing site.
 - `openpo.st/docs` is the docs site.
-- `app.openpo.st` is the Hosted service.
+- `app.postmovo.com` is the Hosted service.
 - The self-hosted server uses the same AGPL application code.
 
 ## Shared architecture
@@ -27,7 +27,7 @@ Keep production secrets, social app keys, monitoring, backups, and private opera
 - OpenPost saves current Paddle customer and subscription mirrors plus plan limits in its own database. Normal API requests do not call Paddle.
 - Limits cover workspaces, members, social accounts, posts, media, schedules, and provider writes.
 - Self-hosted mode has permissive defaults unless the operator changes them.
-- The Hosted service creates one workspace before checkout. See the [canonical pricing page](https://openpo.st/pricing) for current plan and trial terms; an active or trialing membership is required to connect social accounts, upload media, schedule, or publish.
+- The Hosted service creates one workspace before checkout. See the [canonical pricing page](https://postmovo.com/pricing) for current plan and trial terms; an active or trialing membership is required to connect social accounts, upload media, schedule, or publish.
 - The public prices and limits live in `apps/marketing/src/routes/_marketing.ts`.
 
 ## Social networks
@@ -98,7 +98,7 @@ archive's SHA-256 digest. The build regenerates both files from
 `skills/openpost-cli`, so a skill change cannot leave a stale digest. The ARD
 manifest points to that archive, the OpenAPI document, and the MCP Server Card.
 
-Authentication metadata stays on `app.openpo.st`, the origin that protects the
+Authentication metadata stays on `app.postmovo.com`, the origin that protects the
 MCP resource. Marketing does not mirror or redirect the RFC 9728 well-known
 path. OpenPost does not publish an A2A Agent Card because it does not implement
 an A2A protocol binding. It also does not register marketing-page WebMCP tools,
@@ -124,5 +124,5 @@ This content covers public product and operating information only. Do not add au
 2. Run `bun run doctor` before broad or release work.
 3. Run scoped root checks while editing, then `bun run verify`.
 4. For visible changes, run the related app, docs, or marketing browser suite at desktop and phone widths.
-5. Before a public campaign, complete the [Launch Verification Matrix](https://openpo.st/docs/self-hosting/maintenance) for each account and format.
+5. Before a public campaign, complete the [Launch Verification Matrix](https://postmovo.com/docs/self-hosting/maintenance) for each account and format.
 6. For a production release, follow [Releases and Versioning](releases.md) and verify the workflow, release, deployed revision, and public readiness.

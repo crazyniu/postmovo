@@ -10,7 +10,7 @@ The Hosted service and self-hosted deployment use the same AGPL code. A self-hos
 
 Provider differences remain visible, including Mastodon instance limits and media behavior.
 
-https://openpo.st
+https://postmovo.com
 
 `[ATTACH THE VERIFIED DEMO VIDEO WITH COMPLETE ALT TEXT]`
 

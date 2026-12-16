@@ -7,11 +7,11 @@ import {
 import { SDK_VERSION } from "./version.js";
 
 /**
- * Connection options shared by the client. See {@link https://openpo.st/docs/automate/sdk#configure-the-client}.
+ * Connection options shared by the client. See {@link https://postmovo.com/docs/automate/sdk#configure-the-client}.
  */
 export interface OpenPostClientOptions {
   /**
-   * OpenPost origin without `/api/v1`. Defaults to `OPENPOST_URL`, then `OPENPOST_INSTANCE`, then `https://app.openpo.st`.
+   * OpenPost origin without `/api/v1`. Defaults to `OPENPOST_URL`, then `OPENPOST_INSTANCE`, then `https://app.postmovo.com`.
    */
   baseUrl?: string;
   /** Developer token. Defaults to `OPENPOST_TOKEN`. */
@@ -65,7 +65,7 @@ function byteSize(body: Uint8Array | ArrayBuffer | Blob): number {
 /**
  * Low-level authenticated HTTP client behind every resource. Prefer {@link OpenPost}.
  * Only retries one failed GET (429 or 5xx); writes are never retried.
- * @see {@link https://openpo.st/docs/automate/sdk/reliability}
+ * @see {@link https://postmovo.com/docs/automate/sdk/reliability}
  */
 export class HttpClient {
   readonly baseUrl: string;
@@ -80,7 +80,7 @@ export class HttpClient {
    */
   constructor(options: OpenPostClientOptions = {}) {
     const baseUrl =
-      options.baseUrl ?? env("OPENPOST_URL") ?? env("OPENPOST_INSTANCE") ?? "https://app.openpo.st";
+      options.baseUrl ?? env("OPENPOST_URL") ?? env("OPENPOST_INSTANCE") ?? "https://app.postmovo.com";
     this.baseUrl = baseUrl.replace(/\/$/, "");
     this.token = options.token ?? env("OPENPOST_TOKEN");
     this.fetchImpl = options.fetch ?? globalThis.fetch.bind(globalThis);

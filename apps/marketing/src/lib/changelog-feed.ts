@@ -1,6 +1,6 @@
 import { parseChangelog } from '@openpost/changelog';
 
-const canonicalChangelogUrl = 'https://openpo.st/changelog';
+const canonicalChangelogUrl = 'https://postmovo.com/changelog';
 const stableChangelogId = canonicalChangelogUrl;
 
 function escapeXml(value: string) {

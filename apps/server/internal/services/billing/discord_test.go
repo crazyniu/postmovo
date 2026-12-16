@@ -33,7 +33,7 @@ func TestHandleJobSendsBillingEmbedOnceWithUserDetails(t *testing.T) {
 
 	customerID := "ctm_1"
 	subscriptionID := "sub_1"
-	service := NewService(db, "", PaddleConfig{AppURL: "https://app.openpo.st", Plans: testCatalog()})
+	service := NewService(db, "", PaddleConfig{AppURL: "https://app.postmovo.com", Plans: testCatalog()})
 	service.api = &fakePaddleAPI{customer: &paddle.Customer{ID: customerID, Email: "owner@example.com"}, subscription: &paddle.Subscription{ID: subscriptionID, CustomerID: customerID, Status: paddle.SubscriptionStatusActive, UpdatedAt: now.Format(time.RFC3339), CustomData: paddle.CustomData{"checkout_id": "chkat_discord"}, Items: []paddle.SubscriptionItem{{Recurring: true, Price: paddle.Price{ID: "pri_founder_month"}}}}, transaction: &paddle.Transaction{ID: "txn_1", CustomerID: &customerID, SubscriptionID: &subscriptionID, Status: paddle.TransactionStatusCompleted, CurrencyCode: paddle.CurrencyCode("USD"), CustomData: paddle.CustomData{"checkout_id": "chkat_discord"}, Details: paddle.TransactionDetails{Totals: paddle.TransactionTotals{Total: "2900"}}}}
 	service.discordNotifier = &billingDiscordNotifier{webhookURL: server.URL, client: server.Client()}
 	service.SetNowForTest(func() time.Time { return now.Add(time.Minute) })
@@ -46,7 +46,7 @@ func TestHandleJobSendsBillingEmbedOnceWithUserDetails(t *testing.T) {
 	require.Empty(t, received.AllowedMentions.Parse)
 	require.Equal(t, "OpenPost billing", received.Username)
 	require.Equal(t, "Paddle Transaction Completed", received.Embeds[0].Title)
-	require.Equal(t, "https://app.openpo.st/avatars/owner.png", received.Embeds[0].Thumbnail.URL)
+	require.Equal(t, "https://app.postmovo.com/avatars/owner.png", received.Embeds[0].Thumbnail.URL)
 
 	fields := make(map[string]string, len(received.Embeds[0].Fields))
 	for _, field := range received.Embeds[0].Fields {

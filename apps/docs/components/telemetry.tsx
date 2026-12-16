@@ -119,7 +119,7 @@ function CookieBanner() {
             {copy.cookielessLabel}
           </button>
         </details>
-        <a href="https://openpo.st/privacy">{copy.privacyLabel}</a>
+        <a href="https://postmovo.com/privacy">{copy.privacyLabel}</a>
       </div>
     </section>
   );

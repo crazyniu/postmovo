@@ -13,10 +13,10 @@ func OpenAPIConfig(version string) huma.Config {
 	// Huma builds the reference URL while registering routes, before finalization.
 	config.Servers = []*huma.Server{{URL: "https://example.com/api/v1"}}
 	config.Info.Description = openAPIDescription
-	config.Info.TermsOfService = "https://openpo.st/terms"
+	config.Info.TermsOfService = "https://postmovo.com/terms"
 	config.Info.Contact = &huma.Contact{
 		Name:  "OpenPost support",
-		URL:   "https://openpo.st/contact",
+		URL:   "https://postmovo.com/contact",
 		Email: "hello@openpo.st",
 	}
 	config.Info.License = &huma.License{
@@ -31,7 +31,7 @@ func OpenAPIConfig(version string) huma.Config {
 func FinalizeOpenAPIContract(api huma.API) {
 	api.OpenAPI().Servers = []*huma.Server{
 		{
-			URL:         "https://app.openpo.st/api/v1",
+			URL:         "https://app.postmovo.com/api/v1",
 			Description: "OpenPost Hosted service",
 		},
 		{
