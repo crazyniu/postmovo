@@ -1,14 +1,12 @@
 {
-  "name": "OpenPost",
+  "name": "PostMovo",
   "url": "https://postmovo.com",
   "logo": "https://postmovo.com/icon.svg",
   "banner": "https://postmovo.com/og/home.png",
-  "email": "openpost@rgo.pt",
-  "shortDescription": "Create, adapt, schedule, and track social posts in one workspace. OpenPost is built for solo founders, with Hosted and self-hosted options.",
-  "longDescription": "OpenPost helps solo founders turn launches, product updates, lessons, and ideas into social content. Write a post once, adapt its text and media for each connected account, review the variants, and schedule or publish from one workspace.\n\nThe workspace includes an image editor, video editor, media library, and visual workflows. Publishing results remain inspectable, including drafts, schedules, completed deliveries, and failures. Inbox and analytics features depend on each platform's capabilities and permissions. The image and video editors are also available as free browser tools without an account or watermark.\n\nUse OpenPost Hosted or self-host the open-source service. Developers and AI assistants can work through the HTTP API, CLI, SDK, and authenticated MCP server. OpenPost is built and operated by Rodrigo Dias in Porto, Portugal.",
+  "email": "support@postmovo.com",
+  "shortDescription": "Schedule and publish posts to many social accounts from one workspace, or let your AI assistant do it through MCP.",
+  "longDescription": "PostMovo publishes your posts and videos to YouTube, Instagram, Facebook, TikTok and other networks. Connect several accounts per network, adjust the text and media for each one, and add posts to a queue, schedule them or publish now. Every result stays visible: drafts, scheduled, published and failed posts.\n\nAI assistants such as Claude and ChatGPT can create, schedule and check posts through the PostMovo MCP server, and developers can use the REST API. You never register developer apps with the networks: PostMovo connects to them through its own approved apps.",
   "sameAs": [
-    "https://github.com/getopenpost",
-    "https://github.com/getopenpost/openpost",
-    "https://glama.ai/mcp/connectors/io.github.rodrgds/openpost"
+    "https://github.com/crazyniu/postmovo"
   ]
 }

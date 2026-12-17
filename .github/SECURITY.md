@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-Security patches are currently provided for the latest OpenPost release.
+Security patches are currently provided for the latest PostMovo release.
 
 | Version        | Supported |
 | -------------- | --------- |
@@ -15,7 +15,7 @@ We recommend always using the latest release for security patches and improvemen
 
 Please do not create a public GitHub issue for security vulnerabilities.
 
-Email the maintainer at `openpost+security@rgo.pt` and include:
+Email the maintainer at `security@postmovo.com` and include:
 
 - Description of the vulnerability
 - Steps to reproduce the issue

@@ -1,11 +1,11 @@
-# Contributing to OpenPost
+# Contributing to PostMovo
 
 Install Git and the Bun version pinned in `package.json`. To run the full app,
 use Devenv or install Node.js 24, Go and PostgreSQL 17.
 
 ```bash
-git clone https://github.com/getopenpost/openpost.git
-cd openpost
+git clone https://github.com/crazyniu/postmovo.git
+cd postmovo
 bun dev
 ```
 

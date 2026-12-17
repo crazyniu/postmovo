@@ -31,7 +31,7 @@ ARG COMMIT=unknown
 LABEL org.opencontainers.image.title="OpenPost" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.revision="${COMMIT}" \
-      org.opencontainers.image.source="https://github.com/getopenpost/openpost" \
+      org.opencontainers.image.source="https://github.com/crazyniu/postmovo" \
       org.opencontainers.image.base.name="docker.io/library/alpine:3.24.4" \
       org.opencontainers.image.base.digest="sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf"
 
