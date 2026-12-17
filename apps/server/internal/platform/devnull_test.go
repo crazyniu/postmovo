@@ -130,7 +130,7 @@ func TestDevNullSignatureVerifiesWithSSHKeygen(t *testing.T) {
 	}
 	signer, pemKey := devNullTestSigner(t)
 	dir := t.TempDir()
-	payload := devNullPayload("01a14c0f", "Hello from OpenPost", nil)
+	payload := devNullPayload("01a14c0f", "Hello from PostMovo", nil)
 	dataPath := dir + "/commit"
 	if err := os.WriteFile(dataPath, []byte(payload), 0o600); err != nil {
 		t.Fatal(err)

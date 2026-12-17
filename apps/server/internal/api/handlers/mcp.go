@@ -603,7 +603,7 @@ func (h *MCPHandler) protectedResourceMetadata(c echo.Context) error {
 		"authorization_servers":    []string{baseURL},
 		"scopes_supported":         []string{mcpScopeRead, mcpScopeFull},
 		"bearer_methods_supported": []string{"header"},
-		"resource_name":            "OpenPost MCP",
+		"resource_name":            "PostMovo MCP",
 	})
 }
 
@@ -631,7 +631,7 @@ func requestBaseURL(r *http.Request, publicURL string) string {
 
 func (h *MCPHandler) mcpWWWAuthenticate(r *http.Request) string {
 	baseURL := requestBaseURL(r, h.publicURL)
-	return fmt.Sprintf(`Bearer realm="OpenPost MCP", resource_metadata="%s/.well-known/oauth-protected-resource", scope="%s"`, baseURL, mcpScopeFull)
+	return fmt.Sprintf(`Bearer realm="PostMovo MCP", resource_metadata="%s/.well-known/oauth-protected-resource", scope="%s"`, baseURL, mcpScopeFull)
 }
 
 func (h *MCPHandler) authenticate(r *http.Request) (*middleware.Principal, error) {
@@ -708,11 +708,11 @@ func (h *MCPHandler) mcpInstructions(scope string, mode mcpToolMode) string {
 	var base string
 	switch mode {
 	case mcpToolModeSearch:
-		base = "OpenPost schedules social posts and format-first posts through a compact safety-aware tool surface. Call search_operations with a plain-language task to discover relevant operation names and schemas. Call query_operation only for guaranteed read-only operations. Search again when required fields are unclear. Use render_scheduler_widget directly when a visual summary helps." + shared
+		base = "PostMovo schedules social posts and format-first posts through a compact safety-aware tool surface. Call search_operations with a plain-language task to discover relevant operation names and schemas. Call query_operation only for guaranteed read-only operations. Search again when required fields are unclear. Use render_scheduler_widget directly when a visual summary helps." + shared
 	case mcpToolModeBoth:
-		base = "OpenPost schedules social posts and format-first posts through a compact safety-aware tool surface. The listed operation tools are callable directly with their own arguments; alternatively, call search_operations with a plain-language task to discover relevant operation names and schemas, then query_operation for guaranteed read-only operations. Search again when required fields are unclear. Use render_scheduler_widget directly when a visual summary helps." + shared
+		base = "PostMovo schedules social posts and format-first posts through a compact safety-aware tool surface. The listed operation tools are callable directly with their own arguments; alternatively, call search_operations with a plain-language task to discover relevant operation names and schemas, then query_operation for guaranteed read-only operations. Search again when required fields are unclear. Use render_scheduler_widget directly when a visual summary helps." + shared
 	default:
-		base = "OpenPost schedules social posts and format-first posts through a compact safety-aware tool surface. The listed operation tools are callable directly with their own arguments. Call query_operation only for guaranteed read-only operations. Use render_scheduler_widget directly when a visual summary helps." + shared
+		base = "PostMovo schedules social posts and format-first posts through a compact safety-aware tool surface. The listed operation tools are callable directly with their own arguments. Call query_operation only for guaranteed read-only operations. Use render_scheduler_widget directly when a visual summary helps." + shared
 	}
 	if mcpScopeIsReadOnly(scope) {
 		return base + " This connection is read-only: mutation operations are hidden from discovery and rejected by the server."

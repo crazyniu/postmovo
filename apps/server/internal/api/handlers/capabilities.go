@@ -11,7 +11,7 @@ import (
 type CapabilitiesOutput struct {
 	CacheControl string `header:"Cache-Control"`
 	Body         struct {
-		Profiles     []capabilities.Profile    `json:"profiles" doc:"Content profiles supported by OpenPost"`
+		Profiles     []capabilities.Profile    `json:"profiles" doc:"Content profiles supported by PostMovo"`
 		Capabilities []capabilities.Capability `json:"capabilities" doc:"Provider/profile capability matrix"`
 	} `json:"body"`
 }

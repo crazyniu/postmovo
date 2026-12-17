@@ -175,7 +175,7 @@ func (s *Service) MarkAmbiguousWrite(ctx context.Context, payload string) {
 		return
 	}
 	if execution != nil {
-		if err := s.failExecution(ctx, execution, "ambiguous_provider_result", "The worker stopped during the provider repost. OpenPost did not retry because the provider result may be ambiguous."); err != nil {
+		if err := s.failExecution(ctx, execution, "ambiguous_provider_result", "The worker stopped during the provider repost. PostMovo did not retry because the provider result may be ambiguous."); err != nil {
 			log.Printf("Cannot mark ambiguous repost execution %s failed: %v", execution.ID, err)
 		}
 	}
@@ -424,7 +424,7 @@ func (s *Service) execute(ctx context.Context, executionID string) error {
 
 	result, err := s.executeRepostWrite(ctx, *execution, source, target, rendition, adapter, token)
 	if err != nil {
-		if persistErr := s.failExecution(ctx, execution, "provider_write_failed", "The provider write failed. OpenPost did not retry because the result may be ambiguous."); persistErr != nil {
+		if persistErr := s.failExecution(ctx, execution, "provider_write_failed", "The provider write failed. PostMovo did not retry because the result may be ambiguous."); persistErr != nil {
 			return errors.Join(err, persistErr)
 		}
 		return err
@@ -620,7 +620,7 @@ func (s *Service) executeUnrepostWrite(
 }
 
 func (s *Service) freshnessSkip(ctx context.Context, execution *models.RepostExecution) (string, string) {
-	const unavailable = "OpenPost couldn’t check the post’s freshness."
+	const unavailable = "PostMovo couldn’t check the post’s freshness."
 	if s.freshness == nil {
 		return "freshness_unavailable", unavailable
 	}
@@ -632,7 +632,7 @@ func (s *Service) freshnessSkip(ctx context.Context, execution *models.RepostExe
 	case contentfreshness.TimeSensitive:
 		return "freshness_time_sensitive", "The post contains time-sensitive wording."
 	case contentfreshness.Uncertain:
-		return "freshness_uncertain", "OpenPost couldn’t tell whether the wording was still current."
+		return "freshness_uncertain", "PostMovo couldn’t tell whether the wording was still current."
 	}
 	return "", ""
 }

@@ -221,11 +221,11 @@
 						"type": "string"
 					},
 					"account_id": {
-						"description": "OpenPost destination account ID",
+						"description": "PostMovo destination account ID",
 						"type": "string"
 					},
 					"account_ids": {
-						"description": "All connected OpenPost account IDs",
+						"description": "All connected PostMovo account IDs",
 						"items": {
 							"type": "string"
 						},
@@ -1122,7 +1122,7 @@
 						"type": "string"
 					},
 					"account_ids": {
-						"description": "OpenPost destination account IDs created by this selection",
+						"description": "PostMovo destination account IDs created by this selection",
 						"items": {
 							"type": "string"
 						},
@@ -1759,7 +1759,7 @@
 						"description": "What the app shows in this workspace"
 					},
 					"enabled": {
-						"description": "Whether the organization's name and logo replace OpenPost in the app",
+						"description": "Whether the organization's name and logo replace PostMovo in the app",
 						"type": "boolean"
 					},
 					"organization": {
@@ -1799,7 +1799,7 @@
 						"type": "string"
 					},
 					"enabled": {
-						"description": "Show the organization's name and logo instead of OpenPost",
+						"description": "Show the organization's name and logo instead of PostMovo",
 						"type": "boolean"
 					},
 					"expected_revision": {
@@ -2383,7 +2383,7 @@
 						"type": "string"
 					},
 					"authenticated": {
-						"description": "Whether the request has a valid OpenPost session",
+						"description": "Whether the request has a valid PostMovo session",
 						"type": "boolean"
 					},
 					"user": {
@@ -3009,11 +3009,11 @@
 						"type": "string"
 					},
 					"id": {
-						"description": "OpenPost checkout attempt or Paddle portal session ID",
+						"description": "PostMovo checkout attempt or Paddle portal session ID",
 						"type": "string"
 					},
 					"plan_id": {
-						"description": "OpenPost plan ID",
+						"description": "PostMovo plan ID",
 						"type": "string"
 					},
 					"price_ids": {
@@ -3032,7 +3032,7 @@
 						"type": "string"
 					},
 					"return_url": {
-						"description": "OpenPost URL used after Paddle checkout completes",
+						"description": "PostMovo URL used after Paddle checkout completes",
 						"type": "string"
 					},
 					"trial_ends_at": {
@@ -3040,11 +3040,11 @@
 						"type": "string"
 					},
 					"url": {
-						"description": "OpenPost checkout URL or short-lived Paddle customer portal URL",
+						"description": "PostMovo checkout URL or short-lived Paddle customer portal URL",
 						"type": "string"
 					},
 					"used_generic_fallback": {
-						"description": "Whether Paddle omitted the purpose-specific link and OpenPost returned the generic portal",
+						"description": "Whether Paddle omitted the purpose-specific link and PostMovo returned the generic portal",
 						"type": "boolean"
 					},
 					"workspace_id": {
@@ -3113,11 +3113,11 @@
 						"type": "string"
 					},
 					"edition": {
-						"description": "Configured OpenPost edition",
+						"description": "Configured PostMovo edition",
 						"type": "string"
 					},
 					"enabled": {
-						"description": "Whether browser telemetry is enabled for this OpenPost instance",
+						"description": "Whether browser telemetry is enabled for this PostMovo instance",
 						"type": "boolean"
 					},
 					"environment": {
@@ -3129,7 +3129,7 @@
 						"type": "string"
 					},
 					"revision": {
-						"description": "Running OpenPost source revision",
+						"description": "Running PostMovo source revision",
 						"type": "string"
 					},
 					"ui_host": {
@@ -3137,7 +3137,7 @@
 						"type": "string"
 					},
 					"version": {
-						"description": "Running OpenPost version",
+						"description": "Running PostMovo version",
 						"type": "string"
 					}
 				},
@@ -3409,7 +3409,7 @@
 						"type": ["array", "null"]
 					},
 					"profiles": {
-						"description": "Content profiles supported by OpenPost",
+						"description": "Content profiles supported by PostMovo",
 						"items": {
 							"$ref": "#/components/schemas/Profile"
 						},
@@ -5468,11 +5468,11 @@
 						"type": "string"
 					},
 					"design_document_id": {
-						"description": "Producing OpenPost Image Editor design ID",
+						"description": "Producing PostMovo Image Editor design ID",
 						"type": "string"
 					},
 					"design_page_id": {
-						"description": "Producing OpenPost Image Editor page ID",
+						"description": "Producing PostMovo Image Editor page ID",
 						"type": "string"
 					},
 					"filename": {
@@ -9053,11 +9053,11 @@
 						"type": "string"
 					},
 					"account_id": {
-						"description": "OpenPost destination account ID",
+						"description": "PostMovo destination account ID",
 						"type": "string"
 					},
 					"account_ids": {
-						"description": "All connected OpenPost account IDs",
+						"description": "All connected PostMovo account IDs",
 						"items": {
 							"type": "string"
 						},
@@ -9427,7 +9427,7 @@
 						"type": "string"
 					},
 					"edition": {
-						"description": "Configured OpenPost edition",
+						"description": "Configured PostMovo edition",
 						"type": "string"
 					},
 					"revision": {
@@ -11984,7 +11984,7 @@
 						"type": "integer"
 					},
 					"revision": {
-						"description": "OpenPost source revision reported by the sending instance",
+						"description": "PostMovo source revision reported by the sending instance",
 						"maxLength": 128,
 						"type": "string"
 					},
@@ -11999,7 +11999,7 @@
 						"type": "string"
 					},
 					"version": {
-						"description": "OpenPost release reported by the sending instance",
+						"description": "PostMovo release reported by the sending instance",
 						"maxLength": 64,
 						"type": "string"
 					}
@@ -12855,7 +12855,7 @@
 						"type": "string"
 					},
 					"shared": {
-						"description": "Run by this OpenPost installation for every Workspace",
+						"description": "Run by this PostMovo installation for every Workspace",
 						"type": "boolean"
 					},
 					"status": {
@@ -13675,11 +13675,11 @@
 						"type": "string"
 					},
 					"design_document_id": {
-						"description": "Producing OpenPost Image Editor design",
+						"description": "Producing PostMovo Image Editor design",
 						"type": "string"
 					},
 					"design_page_id": {
-						"description": "Producing OpenPost Image Editor page",
+						"description": "Producing PostMovo Image Editor page",
 						"type": "string"
 					},
 					"duration_ms": {
@@ -14065,11 +14065,11 @@
 						"type": "boolean"
 					},
 					"design_document_id": {
-						"description": "Producing OpenPost Image Editor design ID",
+						"description": "Producing PostMovo Image Editor design ID",
 						"type": "string"
 					},
 					"design_page_id": {
-						"description": "Producing OpenPost Image Editor page ID",
+						"description": "Producing PostMovo Image Editor page ID",
 						"type": "string"
 					},
 					"height": {
@@ -16975,7 +16975,7 @@
 						"type": ["array", "null"]
 					},
 					"template_id": {
-						"description": "OpenPost meme template ID",
+						"description": "PostMovo meme template ID",
 						"maxLength": 80,
 						"minLength": 1,
 						"type": "string"
@@ -17587,7 +17587,7 @@
 						"type": "string"
 					},
 					"capabilities": {
-						"description": "High-level OpenPost capabilities available or planned for this provider",
+						"description": "High-level PostMovo capabilities available or planned for this provider",
 						"items": {
 							"type": "string"
 						},
@@ -17865,7 +17865,7 @@
 				"additionalProperties": false,
 				"properties": {
 					"count": {
-						"description": "Published OpenPost publications on this date",
+						"description": "Published PostMovo publications on this date",
 						"format": "int64",
 						"type": "integer"
 					},
@@ -17929,7 +17929,7 @@
 						"type": "integer"
 					},
 					"plan_id": {
-						"description": "Highest active OpenPost plan available to the profile owner",
+						"description": "Highest active PostMovo plan available to the profile owner",
 						"type": "string"
 					},
 					"top_platforms": {
@@ -19865,7 +19865,7 @@
 						"type": "string"
 					},
 					"username": {
-						"description": "Optional unique public username; OpenPost creates one from the email when omitted",
+						"description": "Optional unique public username; PostMovo creates one from the email when omitted",
 						"maxLength": 30,
 						"minLength": 3,
 						"pattern": "^[A-Za-z0-9](?:[A-Za-z0-9_-]*[A-Za-z0-9])?$",
@@ -19989,7 +19989,7 @@
 						"type": "string"
 					},
 					"template_id": {
-						"description": "OpenPost meme template ID",
+						"description": "PostMovo meme template ID",
 						"maxLength": 80,
 						"minLength": 1,
 						"type": "string"
@@ -21996,7 +21996,7 @@
 						"type": "integer"
 					},
 					"evaluation_window_seconds": {
-						"description": "How long OpenPost may wait for engagement gates",
+						"description": "How long PostMovo may wait for engagement gates",
 						"format": "int64",
 						"maximum": 2592000,
 						"minimum": 900,
@@ -27820,7 +27820,7 @@
 						"type": "boolean"
 					},
 					"latest_version": {
-						"description": "Latest stable OpenPost release tag",
+						"description": "Latest stable PostMovo release tag",
 						"type": "string"
 					},
 					"published_at": {
@@ -30731,7 +30731,7 @@
 		},
 		"securitySchemes": {
 			"bearerAuth": {
-				"bearerFormat": "OpenPost API token or session JWT",
+				"bearerFormat": "PostMovo API token or session JWT",
 				"scheme": "bearer",
 				"type": "http"
 			},
@@ -30745,16 +30745,16 @@
 	"info": {
 		"contact": {
 			"email": "hello@openpo.st",
-			"name": "OpenPost support",
+			"name": "PostMovo support",
 			"url": "https://postmovo.com/contact"
 		},
-		"description": "OpenPost HTTP API for workspace-scoped social publishing. Use it to inspect accounts and provider readiness, manage media and publications, schedule work, and read publishing results. Every operation still follows token scopes, workspace roles, plan limits, provider capabilities, and destination validation.",
+		"description": "PostMovo HTTP API for workspace-scoped social publishing. Use it to inspect accounts and provider readiness, manage media and publications, schedule work, and read publishing results. Every operation still follows token scopes, workspace roles, plan limits, provider capabilities, and destination validation.",
 		"license": {
 			"identifier": "AGPL-3.0-only",
 			"name": "AGPL-3.0-only"
 		},
 		"termsOfService": "https://postmovo.com/terms",
-		"title": "OpenPost API",
+		"title": "PostMovo API",
 		"version": "1.0.0"
 	},
 	"openapi": "3.1.0",
@@ -33790,12 +33790,12 @@
 				"operationId": "refresh-account-metadata",
 				"parameters": [
 					{
-						"description": "OpenPost account ID",
+						"description": "PostMovo account ID",
 						"in": "path",
 						"name": "account_id",
 						"required": true,
 						"schema": {
-							"description": "OpenPost account ID",
+							"description": "PostMovo account ID",
 							"type": "string"
 						}
 					}
@@ -36905,7 +36905,7 @@
 						"description": "Service Unavailable"
 					}
 				},
-				"summary": "Set the organization's name and logo and whether they replace OpenPost",
+				"summary": "Set the organization's name and logo and whether they replace PostMovo",
 				"tags": ["App Branding"]
 			}
 		},
@@ -38962,7 +38962,7 @@
 						"description": "Error"
 					}
 				},
-				"summary": "Revoke the OpenPost session and prepare optional provider logout",
+				"summary": "Revoke the PostMovo session and prepare optional provider logout",
 				"tags": ["Auth"]
 			}
 		},
@@ -40976,12 +40976,12 @@
 				"operationId": "resume-billing-checkout",
 				"parameters": [
 					{
-						"description": "Opaque OpenPost checkout attempt ID",
+						"description": "Opaque PostMovo checkout attempt ID",
 						"in": "path",
 						"name": "attempt_id",
 						"required": true,
 						"schema": {
-							"description": "Opaque OpenPost checkout attempt ID",
+							"description": "Opaque PostMovo checkout attempt ID",
 							"type": "string"
 						}
 					}
@@ -41047,12 +41047,12 @@
 				"operationId": "consume-billing-checkout-return",
 				"parameters": [
 					{
-						"description": "Opaque OpenPost checkout attempt ID",
+						"description": "Opaque PostMovo checkout attempt ID",
 						"in": "path",
 						"name": "attempt_id",
 						"required": true,
 						"schema": {
-							"description": "Opaque OpenPost checkout attempt ID",
+							"description": "Opaque PostMovo checkout attempt ID",
 							"type": "string"
 						}
 					}
@@ -41968,12 +41968,12 @@
 				"operationId": "delete-comment",
 				"parameters": [
 					{
-						"description": "Opaque OpenPost comment ID",
+						"description": "Opaque PostMovo comment ID",
 						"in": "path",
 						"name": "id",
 						"required": true,
 						"schema": {
-							"description": "Opaque OpenPost comment ID",
+							"description": "Opaque PostMovo comment ID",
 							"type": "string"
 						}
 					}
@@ -42059,12 +42059,12 @@
 				"operationId": "hide-comment",
 				"parameters": [
 					{
-						"description": "Opaque OpenPost comment ID",
+						"description": "Opaque PostMovo comment ID",
 						"in": "path",
 						"name": "id",
 						"required": true,
 						"schema": {
-							"description": "Opaque OpenPost comment ID",
+							"description": "Opaque PostMovo comment ID",
 							"type": "string"
 						}
 					}
@@ -42150,12 +42150,12 @@
 				"operationId": "reply-to-comment",
 				"parameters": [
 					{
-						"description": "Opaque OpenPost comment ID",
+						"description": "Opaque PostMovo comment ID",
 						"in": "path",
 						"name": "id",
 						"required": true,
 						"schema": {
-							"description": "Opaque OpenPost comment ID",
+							"description": "Opaque PostMovo comment ID",
 							"type": "string"
 						}
 					}
@@ -42249,7 +42249,7 @@
 		"/diagnostics/config": {
 			"get": {
 				"deprecated": true,
-				"description": "Deprecated: read GET /diagnostics/public-config, which returns the same switch without authentication. Whether this instance sends privacy-limited diagnostic reports to OpenPost. No receiver URL, token, or installation identifier is exposed.",
+				"description": "Deprecated: read GET /diagnostics/public-config, which returns the same switch without authentication. Whether this instance sends privacy-limited diagnostic reports to PostMovo. No receiver URL, token, or installation identifier is exposed.",
 				"operationId": "get-diagnostics-config",
 				"responses": {
 					"200": {
@@ -42279,7 +42279,7 @@
 		},
 		"/diagnostics/ingest": {
 			"post": {
-				"description": "Public receiver for privacy-limited diagnostic reports sent by OpenPost instances. Strictly validated and quota-limited; accepted reports are forwarded to the maintainer channel.",
+				"description": "Public receiver for privacy-limited diagnostic reports sent by PostMovo instances. Strictly validated and quota-limited; accepted reports are forwarded to the maintainer channel.",
 				"operationId": "ingest-diagnostics",
 				"requestBody": {
 					"content": {
@@ -42359,7 +42359,7 @@
 		},
 		"/diagnostics/public-config": {
 			"get": {
-				"description": "Whether this instance sends privacy-limited diagnostic reports to OpenPost. Browser reports always go through their own instance.",
+				"description": "Whether this instance sends privacy-limited diagnostic reports to PostMovo. Browser reports always go through their own instance.",
 				"operationId": "get-diagnostics-public-config",
 				"responses": {
 					"200": {
@@ -45581,7 +45581,7 @@
 		},
 		"/github-stars": {
 			"get": {
-				"description": "Returns a cached public count for the OpenPost GitHub repository when GitHub is available.",
+				"description": "Returns a cached public count for the PostMovo GitHub repository when GitHub is available.",
 				"operationId": "get-github-star-count",
 				"responses": {
 					"200": {
@@ -45606,7 +45606,7 @@
 					}
 				},
 				"security": [],
-				"summary": "Get the OpenPost GitHub star count",
+				"summary": "Get the PostMovo GitHub star count",
 				"tags": ["System"]
 			}
 		},
@@ -46095,8 +46095,8 @@
 						"description": "Internal Server Error"
 					}
 				},
-				"summary": "Get the workspace OpenPost Image Editor brand kit",
-				"tags": ["OpenPost Image Editor"]
+				"summary": "Get the workspace PostMovo Image Editor brand kit",
+				"tags": ["PostMovo Image Editor"]
 			},
 			"put": {
 				"operationId": "update-image-editor-brand-kit",
@@ -46162,8 +46162,8 @@
 						"description": "Internal Server Error"
 					}
 				},
-				"summary": "Create or update the workspace OpenPost Image Editor brand kit",
-				"tags": ["OpenPost Image Editor"]
+				"summary": "Create or update the workspace PostMovo Image Editor brand kit",
+				"tags": ["PostMovo Image Editor"]
 			}
 		},
 		"/image-editor/designs": {
@@ -46271,8 +46271,8 @@
 						"description": "Internal Server Error"
 					}
 				},
-				"summary": "List OpenPost Image Editor designs",
-				"tags": ["OpenPost Image Editor"]
+				"summary": "List PostMovo Image Editor designs",
+				"tags": ["PostMovo Image Editor"]
 			},
 			"post": {
 				"operationId": "create-image-editor-design",
@@ -46348,8 +46348,8 @@
 						"description": "Internal Server Error"
 					}
 				},
-				"summary": "Create an OpenPost Image Editor design",
-				"tags": ["OpenPost Image Editor"]
+				"summary": "Create a PostMovo Image Editor design",
+				"tags": ["PostMovo Image Editor"]
 			}
 		},
 		"/image-editor/designs/{id}": {
@@ -46417,8 +46417,8 @@
 						"description": "Internal Server Error"
 					}
 				},
-				"summary": "Move an OpenPost Image Editor design to trash",
-				"tags": ["OpenPost Image Editor"]
+				"summary": "Move a PostMovo Image Editor design to trash",
+				"tags": ["PostMovo Image Editor"]
 			},
 			"get": {
 				"operationId": "get-image-editor-design",
@@ -46484,8 +46484,8 @@
 						"description": "Internal Server Error"
 					}
 				},
-				"summary": "Get an OpenPost Image Editor design",
-				"tags": ["OpenPost Image Editor"]
+				"summary": "Get a PostMovo Image Editor design",
+				"tags": ["PostMovo Image Editor"]
 			},
 			"patch": {
 				"operationId": "update-image-editor-design",
@@ -46581,8 +46581,8 @@
 						"description": "Internal Server Error"
 					}
 				},
-				"summary": "Save an OpenPost Image Editor design with optimistic concurrency",
-				"tags": ["OpenPost Image Editor"]
+				"summary": "Save a PostMovo Image Editor design with optimistic concurrency",
+				"tags": ["PostMovo Image Editor"]
 			}
 		},
 		"/image-editor/designs/{id}/duplicate": {
@@ -46650,8 +46650,8 @@
 						"description": "Internal Server Error"
 					}
 				},
-				"summary": "Duplicate an OpenPost Image Editor design",
-				"tags": ["OpenPost Image Editor"]
+				"summary": "Duplicate a PostMovo Image Editor design",
+				"tags": ["PostMovo Image Editor"]
 			}
 		},
 		"/image-editor/designs/{id}/favorite": {
@@ -46719,8 +46719,8 @@
 						"description": "Internal Server Error"
 					}
 				},
-				"summary": "Toggle an OpenPost Image Editor design favorite",
-				"tags": ["OpenPost Image Editor"]
+				"summary": "Toggle a PostMovo Image Editor design favorite",
+				"tags": ["PostMovo Image Editor"]
 			}
 		},
 		"/image-editor/designs/{id}/restore": {
@@ -46788,8 +46788,8 @@
 						"description": "Internal Server Error"
 					}
 				},
-				"summary": "Restore a trashed OpenPost Image Editor design",
-				"tags": ["OpenPost Image Editor"]
+				"summary": "Restore a trashed PostMovo Image Editor design",
+				"tags": ["PostMovo Image Editor"]
 			}
 		},
 		"/image-editor/designs/{id}/revisions": {
@@ -46887,8 +46887,8 @@
 						"description": "Internal Server Error"
 					}
 				},
-				"summary": "List OpenPost Image Editor design recovery revisions and checkpoints",
-				"tags": ["OpenPost Image Editor"]
+				"summary": "List PostMovo Image Editor design recovery revisions and checkpoints",
+				"tags": ["PostMovo Image Editor"]
 			},
 			"post": {
 				"operationId": "create-image-editor-design-checkpoint",
@@ -46984,8 +46984,8 @@
 						"description": "Internal Server Error"
 					}
 				},
-				"summary": "Create a named OpenPost Image Editor design checkpoint",
-				"tags": ["OpenPost Image Editor"]
+				"summary": "Create a named PostMovo Image Editor design checkpoint",
+				"tags": ["PostMovo Image Editor"]
 			}
 		},
 		"/image-editor/designs/{id}/revisions/{revision_id}": {
@@ -47083,8 +47083,8 @@
 						"description": "Internal Server Error"
 					}
 				},
-				"summary": "Remove a named OpenPost Image Editor checkpoint",
-				"tags": ["OpenPost Image Editor"]
+				"summary": "Remove a named PostMovo Image Editor checkpoint",
+				"tags": ["PostMovo Image Editor"]
 			},
 			"get": {
 				"operationId": "get-image-editor-design-revision",
@@ -47168,8 +47168,8 @@
 						"description": "Internal Server Error"
 					}
 				},
-				"summary": "Inspect an OpenPost Image Editor design revision",
-				"tags": ["OpenPost Image Editor"]
+				"summary": "Inspect a PostMovo Image Editor design revision",
+				"tags": ["PostMovo Image Editor"]
 			}
 		},
 		"/image-editor/designs/{id}/revisions/{revision_id}/restore": {
@@ -47275,8 +47275,8 @@
 						"description": "Internal Server Error"
 					}
 				},
-				"summary": "Restore an OpenPost Image Editor design revision as a new head",
-				"tags": ["OpenPost Image Editor"]
+				"summary": "Restore a PostMovo Image Editor design revision as a new head",
+				"tags": ["PostMovo Image Editor"]
 			}
 		},
 		"/image-editor/effect-presets/{id}": {
@@ -47355,7 +47355,7 @@
 					}
 				},
 				"summary": "Delete a workspace layer effect preset",
-				"tags": ["OpenPost Image Editor"]
+				"tags": ["PostMovo Image Editor"]
 			},
 			"put": {
 				"operationId": "save-image-editor-effect-preset",
@@ -47433,7 +47433,7 @@
 					}
 				},
 				"summary": "Save a workspace layer effect preset",
-				"tags": ["OpenPost Image Editor"]
+				"tags": ["PostMovo Image Editor"]
 			}
 		},
 		"/image-editor/presets": {
@@ -47462,8 +47462,8 @@
 					}
 				},
 				"security": [],
-				"summary": "List OpenPost Image Editor presets and runtime configuration",
-				"tags": ["OpenPost Image Editor"]
+				"summary": "List PostMovo Image Editor presets and runtime configuration",
+				"tags": ["PostMovo Image Editor"]
 			}
 		},
 		"/image-editor/public-templates": {
@@ -47492,8 +47492,8 @@
 					}
 				},
 				"security": [],
-				"summary": "List built-in OpenPost Image Editor templates available without a workspace",
-				"tags": ["OpenPost Image Editor"]
+				"summary": "List built-in PostMovo Image Editor templates available without a workspace",
+				"tags": ["PostMovo Image Editor"]
 			}
 		},
 		"/image-editor/return-tokens": {
@@ -47561,8 +47561,8 @@
 						"description": "Internal Server Error"
 					}
 				},
-				"summary": "Create a one-time OpenPost Image Editor composer return token",
-				"tags": ["OpenPost Image Editor"]
+				"summary": "Create a one-time PostMovo Image Editor composer return token",
+				"tags": ["PostMovo Image Editor"]
 			}
 		},
 		"/image-editor/return-tokens/{token}/complete": {
@@ -47660,8 +47660,8 @@
 						"description": "Internal Server Error"
 					}
 				},
-				"summary": "Store ordered OpenPost Image Editor exports for a composer return",
-				"tags": ["OpenPost Image Editor"]
+				"summary": "Store ordered PostMovo Image Editor exports for a composer return",
+				"tags": ["PostMovo Image Editor"]
 			}
 		},
 		"/image-editor/return-tokens/{token}/consume": {
@@ -47749,8 +47749,8 @@
 						"description": "Internal Server Error"
 					}
 				},
-				"summary": "Consume a completed OpenPost Image Editor composer return token",
-				"tags": ["OpenPost Image Editor"]
+				"summary": "Consume a completed PostMovo Image Editor composer return token",
+				"tags": ["PostMovo Image Editor"]
 			}
 		},
 		"/image-editor/templates": {
@@ -47819,8 +47819,8 @@
 						"description": "Internal Server Error"
 					}
 				},
-				"summary": "List built-in and workspace OpenPost Image Editor templates",
-				"tags": ["OpenPost Image Editor"]
+				"summary": "List built-in and workspace PostMovo Image Editor templates",
+				"tags": ["PostMovo Image Editor"]
 			},
 			"post": {
 				"operationId": "create-image-editor-template",
@@ -47886,8 +47886,8 @@
 						"description": "Internal Server Error"
 					}
 				},
-				"summary": "Save an OpenPost Image Editor design as a workspace template",
-				"tags": ["OpenPost Image Editor"]
+				"summary": "Save a PostMovo Image Editor design as a workspace template",
+				"tags": ["PostMovo Image Editor"]
 			}
 		},
 		"/image-editor/templates/{id}": {
@@ -47955,8 +47955,8 @@
 						"description": "Internal Server Error"
 					}
 				},
-				"summary": "Delete a workspace OpenPost Image Editor template",
-				"tags": ["OpenPost Image Editor"]
+				"summary": "Delete a workspace PostMovo Image Editor template",
+				"tags": ["PostMovo Image Editor"]
 			},
 			"patch": {
 				"operationId": "update-image-editor-template",
@@ -48042,8 +48042,8 @@
 						"description": "Internal Server Error"
 					}
 				},
-				"summary": "Replace a workspace OpenPost Image Editor template snapshot",
-				"tags": ["OpenPost Image Editor"]
+				"summary": "Replace a workspace PostMovo Image Editor template snapshot",
+				"tags": ["PostMovo Image Editor"]
 			}
 		},
 		"/image-editor/templates/{id}/instantiate": {
@@ -48131,8 +48131,8 @@
 						"description": "Internal Server Error"
 					}
 				},
-				"summary": "Create an OpenPost Image Editor design from a template",
-				"tags": ["OpenPost Image Editor"]
+				"summary": "Create a PostMovo Image Editor design from a template",
+				"tags": ["PostMovo Image Editor"]
 			}
 		},
 		"/image-generations": {
@@ -51618,7 +51618,7 @@
 		},
 		"/memes/templates/{template_id}/thumbnail": {
 			"get": {
-				"description": "Returns bounded cacheable image bytes from OpenPost's configured template catalog.",
+				"description": "Returns bounded cacheable image bytes from PostMovo's configured template catalog.",
 				"operationId": "get-meme-template-thumbnail",
 				"parameters": [
 					{
@@ -58943,7 +58943,7 @@
 		},
 		"/publications/{id}": {
 			"delete": {
-				"description": "Permanently removes a publication and its destinations from OpenPost. Published posts remain on the social networks. Publications with active delivery cannot be removed.",
+				"description": "Permanently removes a publication and its destinations from PostMovo. Published posts remain on the social networks. Publications with active delivery cannot be removed.",
 				"operationId": "delete-publication",
 				"parameters": [
 					{
@@ -74017,11 +74017,11 @@
 	],
 	"servers": [
 		{
-			"description": "OpenPost Hosted service",
+			"description": "PostMovo Hosted service",
 			"url": "https://app.postmovo.com/api/v1"
 		},
 		{
-			"description": "The OpenPost instance serving this contract",
+			"description": "The PostMovo instance serving this contract",
 			"url": "/api/v1"
 		}
 	]

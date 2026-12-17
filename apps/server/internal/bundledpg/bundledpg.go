@@ -167,7 +167,7 @@ func lockDataDir(dataDir string) (*os.File, error) {
 	}
 	if err := syscall.Flock(int(file.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
 		_ = file.Close()
-		return nil, fmt.Errorf("the bundled PostgreSQL in %s is in use by another OpenPost process: %w", dataDir, err)
+		return nil, fmt.Errorf("the bundled PostgreSQL in %s is in use by another PostMovo process: %w", dataDir, err)
 	}
 	return file, nil
 }

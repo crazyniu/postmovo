@@ -23,7 +23,7 @@ import { defaultEditorColorGradeAdjustments } from '#lib/editor-color-grade/mode
 import { prepareRasterOperation, rasterRenderDocument } from './raster-operations';
 import type { ImageEditorDocument, ImageEditorLayer } from './types';
 
-describe('OpenPost Image Editor area selection geometry', () => {
+describe('PostMovo Image Editor area selection geometry', () => {
 	it('finds points and layer bounds crossed by a lasso', () => {
 		const polygon = [
 			{ x: 0, y: 0 },
@@ -37,7 +37,7 @@ describe('OpenPost Image Editor area selection geometry', () => {
 	});
 });
 
-describe('OpenPost Image Editor selection composition', () => {
+describe('PostMovo Image Editor selection composition', () => {
 	it('supports replace, add, subtract, intersect, and toggle without duplicate IDs', () => {
 		expect(mergeSelectionIDs(['a'], ['b', 'b'], 'replace')).toEqual(['b']);
 		expect(mergeSelectionIDs(['a'], ['a', 'b'], 'add')).toEqual(['a', 'b']);

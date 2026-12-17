@@ -787,9 +787,9 @@ func (t *TikTokAdapter) postingModeUnavailableReason(settings map[string]interfa
 	}
 	switch {
 	case method == "UPLOAD" && !t.capabilities.InboxUpload:
-		return "Upload to TikTok inbox is turned off for this OpenPost installation. Choose Direct Post."
+		return "Upload to TikTok inbox is turned off for this PostMovo installation. Choose Direct Post."
 	case method == "DIRECT_POST" && !t.capabilities.DirectPost:
-		return "Direct Post to TikTok is turned off for this OpenPost installation. Choose Upload to inbox."
+		return "Direct Post to TikTok is turned off for this PostMovo installation. Choose Upload to inbox."
 	default:
 		return ""
 	}

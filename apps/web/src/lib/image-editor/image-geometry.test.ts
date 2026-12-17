@@ -56,7 +56,7 @@ describe('crop transforms', () => {
 		};
 	}
 
-	describe('OpenPost Image Editor interactive crop geometry', () => {
+	describe('PostMovo Image Editor interactive crop geometry', () => {
 		it('repositions source pixels without moving the outer crop frame', () => {
 			const result = applyImageEditorCropWindow(
 				layer(),
@@ -140,7 +140,7 @@ describe('page resizing', () => {
 		};
 	}
 
-	describe('OpenPost Image Editor design resize', () => {
+	describe('PostMovo Image Editor design resize', () => {
 		it('resizes only the selected page and keeps other page formats intact', () => {
 			const source = blankImageEditorDocument({
 				...preset,

@@ -89,7 +89,7 @@ func (s *Service) nonResumablePlatformMediaID(
 	if previous.Status == platform.MediaUploadFailed && previous.RetryClassification == platform.MediaRetryTerminal {
 		return "", &platform.MediaUploadError{
 			RetryClassification: platform.MediaRetryTerminal,
-			Err:                 errors.New("the previous provider media upload ended with an unknown or rejected outcome; OpenPost did not upload it again"),
+			Err:                 errors.New("the previous provider media upload ended with an unknown or rejected outcome; PostMovo did not upload it again"),
 		}
 	}
 	id, err := s.uploadRenditionMediaToPlatform(ctx, target, media, settings)

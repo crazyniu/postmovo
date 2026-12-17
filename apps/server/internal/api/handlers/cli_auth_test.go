@@ -368,7 +368,7 @@ func (s *cliAuthTestServer) request(t *testing.T, method, path string, body any,
 
 func startRequest() map[string]string {
 	return map[string]string{
-		"client_name":      "OpenPost CLI",
+		"client_name":      "PostMovo CLI",
 		"client_version":   "1.2.3",
 		"client_os":        "linux/amd64",
 		"requested_scopes": "cli:full",

@@ -9,7 +9,7 @@ const resolveRuntimePath = resolve as RuntimePathResolver;
 
 export function resolveAppPath(path: string): ResolvedPathname {
 	if (!path.startsWith('/') || path.startsWith('//') || path.startsWith('/\\')) {
-		throw new Error('OpenPost app paths must be root-relative.');
+		throw new Error('PostMovo app paths must be root-relative.');
 	}
 	// SvelteKit reads a leading slash as a route ID (dropping `(group)` segments and decoding
 	// escapes); a pathname without it is prefixed verbatim.

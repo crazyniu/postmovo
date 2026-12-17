@@ -139,7 +139,7 @@ func (c *Config) resolveEncryptionKey(resolution *SecretResolution, stored *inst
 		return false, err
 	}
 	if environmentKey != "" {
-		log.Printf("WARNING: OPENPOST_ENCRYPTION_KEY %s. Nothing was encrypted with it, so OpenPost generated a new key in %s and ignores the environment value. Remove OPENPOST_ENCRYPTION_KEY from your configuration.",
+		log.Printf("WARNING: OPENPOST_ENCRYPTION_KEY %s. Nothing was encrypted with it, so PostMovo generated a new key in %s and ignores the environment value. Remove OPENPOST_ENCRYPTION_KEY from your configuration.",
 			WeakSecretReason(environmentKey), resolution.Path)
 	}
 	c.ReplaceEncryptionKey(generated)
@@ -169,7 +169,7 @@ func (c *Config) resolveJWTSecret(resolution *SecretResolution, stored *instance
 		return false, err
 	}
 	if environmentSecret != "" {
-		log.Printf("WARNING: OPENPOST_JWT_SECRET %s, so anyone could sign in as any account. OpenPost generated a new secret in %s and ignores the environment value; everyone has to sign in again. Remove OPENPOST_JWT_SECRET from your configuration.",
+		log.Printf("WARNING: OPENPOST_JWT_SECRET %s, so anyone could sign in as any account. PostMovo generated a new secret in %s and ignores the environment value; everyone has to sign in again. Remove OPENPOST_JWT_SECRET from your configuration.",
 			WeakSecretReason(environmentSecret), resolution.Path)
 	}
 	c.JWTSecret, stored.JWTSecret = generated, generated
@@ -182,7 +182,7 @@ func (c *Config) resolveJWTSecret(resolution *SecretResolution, stored *instance
 // generated value in the secrets file.
 func warnIgnoredWeakSecret(name, value, path string) {
 	if value != "" {
-		log.Printf("WARNING: %s %s, so OpenPost ignores it and uses the generated value in %s. Remove %s from your configuration.",
+		log.Printf("WARNING: %s %s, so PostMovo ignores it and uses the generated value in %s. Remove %s from your configuration.",
 			name, WeakSecretReason(value), path, name)
 	}
 }

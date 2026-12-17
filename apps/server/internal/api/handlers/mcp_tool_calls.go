@@ -431,7 +431,7 @@ func (h *MCPHandler) renderSchedulerWidget(args map[string]any) (any, *mcpError)
 	return map[string]any{
 		"content": []mcpContent{{
 			Type: "text",
-			Text: "Rendered OpenPost scheduler view.",
+			Text: "Rendered PostMovo scheduler view.",
 		}},
 		"structuredContent": map[string]any{
 			"view":         view,

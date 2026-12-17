@@ -1,6 +1,6 @@
 ---
 title: MCP tool reference
-description: Every OpenPost MCP tool, what it does, and the access it needs.
+description: Every PostMovo MCP tool, what it does, and the access it needs.
 icon: ListTree
 ---
 
@@ -258,7 +258,7 @@ Access: Full.
 
 | Argument                     | Type     | Description                                                                                                                                                                                                                     |
 | ---------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `content_profile` (required) | string   | OpenPost content profile: short_text, thread, link_share, image_post, carousel, story, short_video, or long_video. One of `short_text`, `thread`, `link_share`, `image_post`, `carousel`, `story`, `short_video`, `long_video`. |
+| `content_profile` (required) | string   | PostMovo content profile: short_text, thread, link_share, image_post, carousel, story, short_video, or long_video. One of `short_text`, `thread`, `link_share`, `image_post`, `carousel`, `story`, `short_video`, `long_video`. |
 | `source_text` (required)     | string   | Canonical source text. Compute from description, caption, or title; do not expose this term to users.                                                                                                                           |
 | `workspace_id` (required)    | string   | Workspace ID returned by list_workspaces.                                                                                                                                                                                       |
 | `detail`                     | string   | Post result shape. Defaults to summary; use full when ordered media, variants, and delivery fields are needed. One of `summary`, `full`.                                                                                        |
@@ -315,7 +315,7 @@ Access: Full.
 | `post_id` (required)           | string   | Post ID returned by create_post or list_posts.                                                                                                                          |
 | `audience`                     | string   | Optional replacement audience description used as planning context.                                                                                                     |
 | `clear_schedule`               | boolean  | Clear the saved schedule and cancel its pending post job. Do not combine with scheduled_at.                                                                             |
-| `content_profile`              | string   | Optional replacement OpenPost content profile. One of `short_text`, `thread`, `link_share`, `image_post`, `carousel`, `story`, `short_video`, `long_video`.             |
+| `content_profile`              | string   | Optional replacement PostMovo content profile. One of `short_text`, `thread`, `link_share`, `image_post`, `carousel`, `story`, `short_video`, `long_video`.             |
 | `detail`                       | string   | Post result shape. Defaults to summary; use full when ordered media, variants, and delivery fields are needed. One of `summary`, `full`.                                |
 | `goal`                         | string   | Optional replacement publishing goal used as planning context.                                                                                                          |
 | `idempotency_key`              | string   | Optional replay key scoped to the caller, workspace, and operation. Repeating a call with the same key returns the stored result instead of running the mutation again. |
@@ -552,7 +552,7 @@ Access: Read.
 
 ### get_inbox_item
 
-**Read Inbox item.** Read one stored item and available parent context. Incoming activity can exist without an OpenPost post. Review owner replies include moderation state and durable operation receipts. Returns structured operation data in the structured result.
+**Read Inbox item.** Read one stored item and available parent context. Incoming activity can exist without a PostMovo post. Review owner replies include moderation state and durable operation receipts. Returns structured operation data in the structured result.
 
 Access: Read.
 
@@ -617,7 +617,7 @@ Access: Full, reaches a network.
 
 ### list_variant_comments
 
-**List variant comments.** Read live comments before replying to or moderating a published variant. Returns up to limit provider comments with opaque OpenPost comment IDs safe for follow-up actions. Results beyond limit are truncated in provider order; the response text notes when truncation occurred.
+**List variant comments.** Read live comments before replying to or moderating a published variant. Returns up to limit provider comments with opaque PostMovo comment IDs safe for follow-up actions. Results beyond limit are truncated in provider order; the response text notes when truncation occurred.
 
 Access: Read, reaches a network.
 
@@ -1664,7 +1664,7 @@ Point the person at the right page in the app or the docs.
 | Tool                                        | Access | What it does                                                                                          |
 | ------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------- |
 | [`get_dashboard_link`](#get_dashboard_link) | Read   | Build a dashboard URL to hand to the user when they should see a visualization themselves.            |
-| [`search_docs`](#search_docs)               | Read   | Search OpenPost documentation and assistant skills when setup, concept, or how-to guidance is needed. |
+| [`search_docs`](#search_docs)               | Read   | Search PostMovo documentation and assistant skills when setup, concept, or how-to guidance is needed. |
 
 ### get_dashboard_link
 
@@ -1680,7 +1680,7 @@ Access: Read.
 
 ### search_docs
 
-**Search docs.** Search OpenPost documentation and assistant skills when setup, concept, or how-to guidance is needed. Returns matching guide titles, /docs paths, and snippets; resolve paths against the app origin. Backed by a curated offline registry, so it never calls external services.
+**Search docs.** Search PostMovo documentation and assistant skills when setup, concept, or how-to guidance is needed. Returns matching guide titles, /docs paths, and snippets; resolve paths against the app origin. Backed by a curated offline registry, so it never calls external services.
 
 Access: Read.
 
@@ -1695,16 +1695,16 @@ The `/mcp/code` endpoint lists only these routing tools, and ChatGPT uses the wi
 
 | Tool                                                                    | Access                  | What it does                                                                                                             |
 | ----------------------------------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| [`search_operations`](#search_operations)                               | Read                    | Search the OpenPost capability catalog before a task when the exact operation or arguments are unknown.                  |
-| [`query_operation`](#query_operation)                                   | Read, reaches a network | Run one guaranteed read-only operation returned by search_operations; use it to inspect OpenPost without changing state. |
+| [`search_operations`](#search_operations)                               | Read                    | Search the PostMovo capability catalog before a task when the exact operation or arguments are unknown.                  |
+| [`query_operation`](#query_operation)                                   | Read, reaches a network | Run one guaranteed read-only operation returned by search_operations; use it to inspect PostMovo without changing state. |
 | [`execute_operation`](#execute_operation)                               | Full, reaches a network | Run one state-changing or external-action operation returned by search_operations; use it only after mutation approval.  |
 | [`render_scheduler_widget`](#render_scheduler_widget)                   | Read                    | Render structured results as an interactive scheduler view when a visual summary helps.                                  |
-| [`render_local_media_upload`](#render_local_media_upload)               | Read                    | Open a secure file picker so the user can add an image or video from their device to an OpenPost workspace.              |
+| [`render_local_media_upload`](#render_local_media_upload)               | Read                    | Open a secure file picker so the user can add an image or video from their device to a PostMovo workspace.               |
 | [`create_local_media_upload_ticket`](#create_local_media_upload_ticket) | Full                    | Create a one-use upload ticket for the local-media widget.                                                               |
 
 ### search_operations
 
-**Search OpenPost operations.** Search the OpenPost capability catalog before a task when the exact operation or arguments are unknown. Returns matching operation names, input and output schemas, safety annotations, and the required query_operation or execute_operation tool.
+**Search PostMovo operations.** Search the PostMovo capability catalog before a task when the exact operation or arguments are unknown. Returns matching operation names, input and output schemas, safety annotations, and the required query_operation or execute_operation tool.
 
 Access: Read.
 
@@ -1715,7 +1715,7 @@ Access: Read.
 
 ### query_operation
 
-**Query OpenPost.** Run one guaranteed read-only operation returned by search_operations; use it to inspect OpenPost without changing state. Returns that operation's structured result and rejects every mutation.
+**Query PostMovo.** Run one guaranteed read-only operation returned by search_operations; use it to inspect PostMovo without changing state. Returns that operation's structured result and rejects every mutation.
 
 Access: Read, reaches a network.
 
@@ -1726,7 +1726,7 @@ Access: Read, reaches a network.
 
 ### execute_operation
 
-**Execute OpenPost mutation.** Run one state-changing or external-action operation returned by search_operations; use it only after mutation approval. Returns that operation's structured result and rejects every read-only operation.
+**Execute PostMovo mutation.** Run one state-changing or external-action operation returned by search_operations; use it only after mutation approval. Returns that operation's structured result and rejects every read-only operation.
 
 Access: Full, reaches a network.
 
@@ -1743,14 +1743,14 @@ Access: Read.
 
 | Argument          | Type   | Description                                                                                                                                                                         |
 | ----------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `data` (required) | object | Structured data returned by another OpenPost MCP tool.                                                                                                                              |
+| `data` (required) | object | Structured data returned by another PostMovo MCP tool.                                                                                                                              |
 | `title`           | string | Optional title shown at the top of the widget.                                                                                                                                      |
 | `view`            | string | Widget view to render. Defaults to a view inferred from the data keys. One of `summary`, `workspaces`, `providers`, `accounts`, `media`, `post`, `posts`, `suggestion`, `variants`. |
 | `workspace_id`    | string | Optional workspace ID for the rendered data.                                                                                                                                        |
 
 ### render_local_media_upload
 
-**Upload local media.** Open a secure file picker so the user can add an image or video from their device to an OpenPost workspace. Returns the selected workspace for the upload widget.
+**Upload local media.** Open a secure file picker so the user can add an image or video from their device to a PostMovo workspace. Returns the selected workspace for the upload widget.
 
 Access: Read.
 

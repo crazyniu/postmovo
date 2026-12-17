@@ -131,7 +131,7 @@ func mcpCreatePublicationTool() mcpOperationDefinition {
 				"detail":          mcpDetailSchema(),
 				"content_profile": map[string]any{
 					"type":        "string",
-					"description": "OpenPost content profile: short_text, thread, link_share, image_post, carousel, story, short_video, or long_video.",
+					"description": "PostMovo content profile: short_text, thread, link_share, image_post, carousel, story, short_video, or long_video.",
 					"enum":        []string{"short_text", "thread", "link_share", "image_post", "carousel", "story", "short_video", "long_video"},
 				},
 				"title":       map[string]any{"type": "string", "description": "Internal post title."},
@@ -232,7 +232,7 @@ func mcpUpdatePublicationTool() mcpOperationDefinition {
 				},
 				"title": map[string]any{"type": "string", "description": "Optional replacement internal title used to identify the post."},
 				"content_profile": map[string]any{
-					"type": "string", "description": "Optional replacement OpenPost content profile.",
+					"type": "string", "description": "Optional replacement PostMovo content profile.",
 					"enum": []string{"short_text", "thread", "link_share", "image_post", "carousel", "story", "short_video", "long_video"},
 				},
 				"source_text": map[string]any{"type": "string", "description": "Optional replacement canonical source copy used to derive destination outputs."},
@@ -527,7 +527,7 @@ func mcpListRenditionCommentsTool() mcpOperationDefinition {
 	return mcpOperationDescriptor(map[string]any{
 		"name":        mcpToolComments,
 		"title":       "List variant comments",
-		"description": "Read live comments before replying to or moderating a published variant. Returns up to limit provider comments with opaque OpenPost comment IDs safe for follow-up actions. Results beyond limit are truncated in provider order; the response text notes when truncation occurred.",
+		"description": "Read live comments before replying to or moderating a published variant. Returns up to limit provider comments with opaque PostMovo comment IDs safe for follow-up actions. Results beyond limit are truncated in provider order; the response text notes when truncation occurred.",
 		"inputSchema": map[string]any{
 			"type": "object",
 			"properties": map[string]any{
@@ -671,7 +671,7 @@ func mcpSearchDocsTool() mcpOperationDefinition {
 	return mcpOperationDescriptor(map[string]any{
 		"name":        mcpToolSearchDocs,
 		"title":       "Search docs",
-		"description": "Search OpenPost documentation and assistant skills when setup, concept, or how-to guidance is needed. Returns matching guide titles, /docs paths, and snippets; resolve paths against the app origin. Backed by a curated offline registry, so it never calls external services.",
+		"description": "Search PostMovo documentation and assistant skills when setup, concept, or how-to guidance is needed. Returns matching guide titles, /docs paths, and snippets; resolve paths against the app origin. Backed by a curated offline registry, so it never calls external services.",
 		"inputSchema": map[string]any{
 			"type": "object",
 			"properties": map[string]any{
@@ -760,7 +760,7 @@ func mcpRenderSchedulerWidgetTool() map[string]any {
 				},
 				"data": map[string]any{
 					"type":                 "object",
-					"description":          "Structured data returned by another OpenPost MCP tool.",
+					"description":          "Structured data returned by another PostMovo MCP tool.",
 					"additionalProperties": true,
 				},
 			},
@@ -774,7 +774,7 @@ func mcpRenderLocalUploadTool() map[string]any {
 	return mcpToolDescriptor(map[string]any{
 		"name":        mcpToolRenderUpload,
 		"title":       "Upload local media",
-		"description": "Open a secure file picker so the user can add an image or video from their device to an OpenPost workspace. Returns the selected workspace for the upload widget.",
+		"description": "Open a secure file picker so the user can add an image or video from their device to a PostMovo workspace. Returns the selected workspace for the upload widget.",
 		"inputSchema": map[string]any{
 			"type": "object",
 			"properties": map[string]any{
@@ -903,8 +903,8 @@ type mcpToolStatus struct {
 
 var mcpToolStatuses = map[string]mcpToolStatus{
 	mcpToolSearch:         {Invoking: "Searching operations", Invoked: "Operations found"},
-	mcpToolQuery:          {Invoking: "Querying OpenPost", Invoked: "OpenPost query complete"},
-	mcpToolExecute:        {Invoking: "Running OpenPost mutation", Invoked: "OpenPost mutation complete"},
+	mcpToolQuery:          {Invoking: "Querying PostMovo", Invoked: "PostMovo query complete"},
+	mcpToolExecute:        {Invoking: "Running PostMovo mutation", Invoked: "PostMovo mutation complete"},
 	mcpToolWorkspaces:     {Invoking: "Loading workspaces", Invoked: "Workspaces loaded"},
 	mcpToolProviders:      {Invoking: "Loading providers", Invoked: "Providers loaded"},
 	mcpToolAccounts:       {Invoking: "Loading accounts", Invoked: "Accounts loaded"},

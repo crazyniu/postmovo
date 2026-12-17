@@ -10,7 +10,7 @@ import (
 func BenchmarkRenderSingleCard(b *testing.B) {
 	body := strings.Repeat("Shipping the new renderer today. It is faster, sharper and works headless. ", 4)
 	style := Style{Appearance: "light", Rounded: true, Shadow: true}
-	identity := Identity{Name: "OpenPost", Handle: "openpost"}
+	identity := Identity{Name: "PostMovo", Handle: "openpost"}
 	if _, err := Render(context.Background(), body, "", style, identity, nil, 0); err != nil {
 		b.Fatal(err)
 	}
@@ -25,7 +25,7 @@ func BenchmarkRenderSingleCard(b *testing.B) {
 func BenchmarkRenderCarousel(b *testing.B) {
 	body := strings.Repeat("Shipping the new renderer today. It is faster, sharper and works headless.\n", 25)
 	style := Style{Appearance: "dark", Rounded: true, Shadow: true}
-	identity := Identity{Name: "OpenPost", Handle: "openpost"}
+	identity := Identity{Name: "PostMovo", Handle: "openpost"}
 	b.ReportAllocs()
 	for b.Loop() {
 		images, err := Render(context.Background(), body, "", style, identity, nil, 0)
@@ -48,7 +48,7 @@ func BenchmarkDefaultPhotoCarousel(b *testing.B) {
 	}
 	b.ReportAllocs()
 	for b.Loop() {
-		if _, err := Render(b.Context(), body, "instagram.feed", DefaultStyle, Identity{Name: "OpenPost", Handle: "openpost"}, photo, 0); err != nil {
+		if _, err := Render(b.Context(), body, "instagram.feed", DefaultStyle, Identity{Name: "PostMovo", Handle: "openpost"}, photo, 0); err != nil {
 			b.Fatal(err)
 		}
 	}

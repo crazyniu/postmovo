@@ -22,7 +22,7 @@ export const appBranding = {
 	title(value: string) {
 		// Read the name up front so every title tracks it, even one without the brand.
 		const name = this.profile.display_name;
-		return value.replaceAll('OpenPost', () => name);
+		return value.replaceAll('PostMovo', () => name);
 	},
 	apply(identity: string, active: boolean, profile: AppBrandingProfile) {
 		state.identity = identity;
