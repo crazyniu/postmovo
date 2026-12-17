@@ -62,7 +62,7 @@ Set these as environment variables, or change them as an admin in **Settings →
 
 Every variable also accepts a ` + "`_FILE`" + ` suffix that points at a file holding the value, for Docker or Kubernetes secrets: ` + "`OPENPOST_SMTP_PASSWORD_FILE=/run/secrets/smtp`" + `.
 
-Variables that OpenPost needs before it can read its database, such as addresses, secrets, storage, and the database itself, are not listed here. They are in [Configuration](/self-hosting/configuration). Billing settings exist only on the Hosted service.
+Variables that PostMovo needs before it can read its database, such as addresses, secrets, storage, and the database itself, are not listed here. They are in [Configuration](/self-hosting/configuration). Billing settings exist only on the Hosted service.
 
 `)
 	for _, group := range groups {

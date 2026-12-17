@@ -100,7 +100,7 @@ func generate(tools []handlers.MCPToolDoc) (string, error) {
 	var out strings.Builder
 	out.WriteString(`---
 title: MCP tool reference
-description: Every OpenPost MCP tool, what it does, and the access it needs.
+description: Every PostMovo MCP tool, what it does, and the access it needs.
 icon: ListTree
 ---
 

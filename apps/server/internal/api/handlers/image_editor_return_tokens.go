@@ -42,11 +42,11 @@ func (h *ImageEditorHandler) createReturnToken(ctx context.Context, input *Creat
 	}
 	constraints, err := json.Marshal(input.Body.Constraints)
 	if err != nil || len(constraints) > 32<<10 {
-		return nil, huma.Error400BadRequest("OpenPost Image Editor return constraints are invalid")
+		return nil, huma.Error400BadRequest("PostMovo Image Editor return constraints are invalid")
 	}
 	rawToken, tokenHash, err := newImageEditorReturnToken()
 	if err != nil {
-		return nil, huma.Error500InternalServerError("failed to create OpenPost Image Editor return token")
+		return nil, huma.Error500InternalServerError("failed to create PostMovo Image Editor return token")
 	}
 	now := time.Now().UTC()
 	record := &models.DesignReturnToken{
@@ -66,7 +66,7 @@ func (h *ImageEditorHandler) createReturnToken(ctx context.Context, input *Creat
 		record.Purpose = "post_media"
 	}
 	if _, err := h.db.NewInsert().Model(record).Exec(ctx); err != nil {
-		return nil, huma.Error500InternalServerError("failed to store OpenPost Image Editor return token")
+		return nil, huma.Error500InternalServerError("failed to store PostMovo Image Editor return token")
 	}
 	out := &CreateImageEditorReturnTokenOutput{}
 	out.Body.Token = rawToken
@@ -81,21 +81,21 @@ func (h *ImageEditorHandler) completeReturnToken(ctx context.Context, input *Com
 		return nil, err
 	}
 	if !record.CompletedAt.IsZero() || !record.ConsumedAt.IsZero() {
-		return nil, huma.NewError(http.StatusConflict, "OpenPost Image Editor return token has already been used")
+		return nil, huma.NewError(http.StatusConflict, "PostMovo Image Editor return token has already been used")
 	}
 	mediaIDs := uniqueImageEditorStringsInOrder(input.Body.MediaIDs)
 	if len(mediaIDs) == 0 || len(mediaIDs) > record.MaxSelection {
-		return nil, huma.Error400BadRequest("OpenPost Image Editor export count does not match the return constraints")
+		return nil, huma.Error400BadRequest("PostMovo Image Editor export count does not match the return constraints")
 	}
 	var media []models.MediaAttachment
 	err = h.db.NewSelect().Model(&media).
 		Where("workspace_id = ? AND processing_status = ? AND id IN (?)", record.WorkspaceID, mediaReadyStatus, bun.List(mediaIDs)).
 		Scan(ctx)
 	if err != nil {
-		return nil, huma.Error500InternalServerError("failed to validate OpenPost Image Editor exports")
+		return nil, huma.Error500InternalServerError("failed to validate PostMovo Image Editor exports")
 	}
 	if len(media) != len(mediaIDs) {
-		return nil, huma.Error400BadRequest("every OpenPost Image Editor export must belong to the workspace")
+		return nil, huma.Error400BadRequest("every PostMovo Image Editor export must belong to the workspace")
 	}
 	var constraints struct {
 		AllowedMIMEs []string `json:"allowed_mimes"`
@@ -104,7 +104,7 @@ func (h *ImageEditorHandler) completeReturnToken(ctx context.Context, input *Com
 		MaxFileSize  int64    `json:"max_file_size"`
 	}
 	if err := json.Unmarshal([]byte(record.ConstraintsJSON), &constraints); err != nil {
-		return nil, huma.Error400BadRequest("OpenPost Image Editor return constraints are invalid")
+		return nil, huma.Error400BadRequest("PostMovo Image Editor return constraints are invalid")
 	}
 	allowedMIMEs := make(map[string]struct{}, len(constraints.AllowedMIMEs))
 	for _, mime := range constraints.AllowedMIMEs {
@@ -113,20 +113,20 @@ func (h *ImageEditorHandler) completeReturnToken(ctx context.Context, input *Com
 	for _, item := range media {
 		if len(allowedMIMEs) > 0 {
 			if _, ok := allowedMIMEs[strings.ToLower(item.MimeType)]; !ok {
-				return nil, huma.Error400BadRequest("an OpenPost Image Editor export format is not supported by the composer")
+				return nil, huma.Error400BadRequest("a PostMovo Image Editor export format is not supported by the composer")
 			}
 		}
 		if constraints.MaxWidth > 0 && item.Width > constraints.MaxWidth {
-			return nil, huma.Error400BadRequest("an OpenPost Image Editor export is wider than the composer allows")
+			return nil, huma.Error400BadRequest("a PostMovo Image Editor export is wider than the composer allows")
 		}
 		if constraints.MaxHeight > 0 && item.Height > constraints.MaxHeight {
-			return nil, huma.Error400BadRequest("an OpenPost Image Editor export is taller than the composer allows")
+			return nil, huma.Error400BadRequest("a PostMovo Image Editor export is taller than the composer allows")
 		}
 		if constraints.MaxFileSize > 0 && item.Size > constraints.MaxFileSize {
-			return nil, huma.Error400BadRequest("an OpenPost Image Editor export is larger than the composer allows")
+			return nil, huma.Error400BadRequest("a PostMovo Image Editor export is larger than the composer allows")
 		}
 		if input.Body.DesignID != "" && item.DesignDocumentID != input.Body.DesignID {
-			return nil, huma.Error400BadRequest("every OpenPost Image Editor export must come from the returning design")
+			return nil, huma.Error400BadRequest("every PostMovo Image Editor export must come from the returning design")
 		}
 	}
 	if input.Body.DesignID != "" {
@@ -134,7 +134,7 @@ func (h *ImageEditorHandler) completeReturnToken(ctx context.Context, input *Com
 			Where("id = ? AND workspace_id = ? AND deleted_at IS NULL", input.Body.DesignID, record.WorkspaceID).
 			Count(ctx)
 		if err != nil || count != 1 {
-			return nil, huma.Error400BadRequest("OpenPost Image Editor design must belong to the workspace")
+			return nil, huma.Error400BadRequest("PostMovo Image Editor design must belong to the workspace")
 		}
 	}
 	encodedIDs, _ := json.Marshal(mediaIDs)
@@ -146,12 +146,12 @@ func (h *ImageEditorHandler) completeReturnToken(ctx context.Context, input *Com
 		Where("id = ? AND completed_at IS NULL AND consumed_at IS NULL", record.ID).
 		Exec(ctx)
 	if err != nil {
-		log.Printf("failed to complete OpenPost Image Editor return token %s: %v", record.ID, err)
-		return nil, huma.Error500InternalServerError("failed to complete OpenPost Image Editor return token")
+		log.Printf("failed to complete PostMovo Image Editor return token %s: %v", record.ID, err)
+		return nil, huma.Error500InternalServerError("failed to complete PostMovo Image Editor return token")
 	}
 	affected, _ := result.RowsAffected()
 	if affected != 1 {
-		return nil, huma.NewError(http.StatusConflict, "OpenPost Image Editor return token has already been used")
+		return nil, huma.NewError(http.StatusConflict, "PostMovo Image Editor return token has already been used")
 	}
 	out := &CompleteImageEditorReturnTokenOutput{}
 	out.Body.ReturnURL = record.ReturnURL
@@ -164,10 +164,10 @@ func (h *ImageEditorHandler) consumeReturnToken(ctx context.Context, input *Cons
 		return nil, err
 	}
 	if record.CompletedAt.IsZero() {
-		return nil, huma.NewError(http.StatusConflict, "OpenPost Image Editor return token is not complete")
+		return nil, huma.NewError(http.StatusConflict, "PostMovo Image Editor return token is not complete")
 	}
 	if !record.ConsumedAt.IsZero() {
-		return nil, huma.NewError(http.StatusConflict, "OpenPost Image Editor return token has already been consumed")
+		return nil, huma.NewError(http.StatusConflict, "PostMovo Image Editor return token has already been consumed")
 	}
 	now := time.Now().UTC()
 	result, err := h.db.NewUpdate().Model((*models.DesignReturnToken)(nil)).
@@ -175,11 +175,11 @@ func (h *ImageEditorHandler) consumeReturnToken(ctx context.Context, input *Cons
 		Where("id = ? AND consumed_at IS NULL", record.ID).
 		Exec(ctx)
 	if err != nil {
-		return nil, huma.Error500InternalServerError("failed to consume OpenPost Image Editor return token")
+		return nil, huma.Error500InternalServerError("failed to consume PostMovo Image Editor return token")
 	}
 	affected, _ := result.RowsAffected()
 	if affected != 1 {
-		return nil, huma.NewError(http.StatusConflict, "OpenPost Image Editor return token has already been consumed")
+		return nil, huma.NewError(http.StatusConflict, "PostMovo Image Editor return token has already been consumed")
 	}
 	out := &ConsumeImageEditorReturnTokenOutput{}
 	out.Body.WorkspaceID = record.WorkspaceID
@@ -187,7 +187,7 @@ func (h *ImageEditorHandler) consumeReturnToken(ctx context.Context, input *Cons
 	out.Body.Purpose = record.Purpose
 	out.Body.DesignID = record.DesignID
 	if err := json.Unmarshal([]byte(record.ResultMediaIDs), &out.Body.MediaIDs); err != nil {
-		return nil, huma.Error500InternalServerError("OpenPost Image Editor return token result is corrupt")
+		return nil, huma.Error500InternalServerError("PostMovo Image Editor return token result is corrupt")
 	}
 	if err := json.Unmarshal([]byte(record.ConstraintsJSON), &out.Body.Constraints); err != nil {
 		out.Body.Constraints = map[string]any{}
@@ -197,7 +197,7 @@ func (h *ImageEditorHandler) consumeReturnToken(ctx context.Context, input *Cons
 
 func (h *ImageEditorHandler) loadReturnToken(ctx context.Context, rawToken string) (*models.DesignReturnToken, error) {
 	if strings.TrimSpace(rawToken) == "" {
-		return nil, huma.Error400BadRequest("OpenPost Image Editor return token is required")
+		return nil, huma.Error400BadRequest("PostMovo Image Editor return token is required")
 	}
 	hash := sha256.Sum256([]byte(rawToken))
 	var record models.DesignReturnToken
@@ -205,13 +205,13 @@ func (h *ImageEditorHandler) loadReturnToken(ctx context.Context, rawToken strin
 		Where("token_hash = ? AND user_id = ?", hex.EncodeToString(hash[:]), middleware.GetUserID(ctx)).
 		Scan(ctx)
 	if errors.Is(err, sql.ErrNoRows) {
-		return nil, huma.Error404NotFound("OpenPost Image Editor return token not found")
+		return nil, huma.Error404NotFound("PostMovo Image Editor return token not found")
 	}
 	if err != nil {
-		return nil, huma.Error500InternalServerError("failed to load OpenPost Image Editor return token")
+		return nil, huma.Error500InternalServerError("failed to load PostMovo Image Editor return token")
 	}
 	if time.Now().UTC().After(record.ExpiresAt) {
-		return nil, huma.Error404NotFound("OpenPost Image Editor return token has expired")
+		return nil, huma.Error404NotFound("PostMovo Image Editor return token has expired")
 	}
 	if _, err := h.requireAccess(ctx, record.WorkspaceID, true); err != nil {
 		return nil, err
@@ -232,7 +232,7 @@ func newImageEditorReturnToken() (string, string, error) {
 func normalizeImageEditorReturnURL(raw string) (string, error) {
 	parsed, err := url.ParseRequestURI(strings.TrimSpace(raw))
 	if err != nil || parsed.IsAbs() || parsed.Host != "" || !strings.HasPrefix(parsed.Path, "/") || strings.HasPrefix(parsed.Path, "//") {
-		return "", errors.New("image editor return URL must be a same-origin OpenPost route")
+		return "", errors.New("image editor return URL must be a same-origin PostMovo route")
 	}
 	path := parsed.Path
 	allowed := path == "/" ||

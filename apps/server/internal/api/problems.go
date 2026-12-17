@@ -15,7 +15,7 @@ import (
 // failure, deadlock or lock timeout) answers 503 with a retry hint, and every other 5xx drops the wrapped error messages.
 const (
 	busyRetryAfterSeconds = "5"
-	busyDetail            = "OpenPost is busy right now. Try again in a few seconds."
+	busyDetail            = "PostMovo is busy right now. Try again in a few seconds."
 )
 
 var installProblemDetailsOnce sync.Once

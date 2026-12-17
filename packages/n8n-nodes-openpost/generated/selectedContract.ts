@@ -2933,7 +2933,7 @@ export const selectedContract = {
   source: {
     openapi: "3.1.0",
     server: "https://app.postmovo.com/api/v1",
-    title: "OpenPost API",
+    title: "PostMovo API",
     version: "1.0.0",
   },
 } as const;

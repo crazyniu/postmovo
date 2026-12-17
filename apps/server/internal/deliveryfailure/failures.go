@@ -150,7 +150,7 @@ func classifyLocalFailure(err error) (Failure, bool) {
 			Kind:    KindUnknown,
 			Code:    "publication_panic",
 			Action:  ActionEdit,
-			Message: "OpenPost could not finish publishing this destination.",
+			Message: "PostMovo could not finish publishing this destination.",
 		}, true
 	}
 	return Failure{}, false
@@ -159,11 +159,11 @@ func classifyLocalFailure(err error) (Failure, bool) {
 func classifyAmbiguousWrite(err error) Failure {
 	if retryAfter, retryable := providerwrite.IsRetryable(err); retryable {
 		failure := failureForKind(KindProviderProcessing, "idempotent_provider_retry", 0, retryAfter)
-		failure.Message = "The provider result was interrupted. OpenPost will retry with the same provider idempotency key."
+		failure.Message = "The provider result was interrupted. PostMovo will retry with the same provider idempotency key."
 		return failure
 	}
 	failure := failureForKind(KindUnknown, "ambiguous_provider_write", 0, 0)
-	failure.Message = "The provider may have accepted this publish. OpenPost did not send it again. Check the provider before retrying manually."
+	failure.Message = "The provider may have accepted this publish. PostMovo did not send it again. Check the provider before retrying manually."
 	failure.Action = ActionProvider
 	failure.Retryable = false
 	return failure
@@ -225,10 +225,10 @@ var providerFailureOverrides = map[string]providerFailureOverride{
 		action:  ActionEdit,
 	},
 	"devnull:rate_limited": {
-		message: "dev/null allows 10 commits a minute. OpenPost will retry.",
+		message: "dev/null allows 10 commits a minute. PostMovo will retry.",
 	},
 	"google:invalid_rapt": {
-		message: "Google requires a new sign-in or approval from your Workspace administrator. Ask the administrator to trust OpenPost, then reconnect this account.",
+		message: "Google requires a new sign-in or approval from your Workspace administrator. Ask the administrator to trust PostMovo, then reconnect this account.",
 		action:  ActionReconnect,
 	},
 	"pinterest:board_permission:29": {
@@ -280,7 +280,7 @@ func classifyProviderSpecificFailure(err error, providerErr *platform.HTTPError)
 		failure := failureForKind(KindProviderServer, providerErr.Code, providerErr.StatusCode, 0)
 		failure.Retryable = true
 		failure.Action = ActionRetry
-		failure.Message = "Pinterest temporarily refused this Pin. OpenPost will retry later."
+		failure.Message = "Pinterest temporarily refused this Pin. PostMovo will retry later."
 		return failure, true
 	}
 	if providerErr.Code == "linkedin:duplicate_content" {
@@ -414,19 +414,19 @@ func failureForKind(kind, code string, status int, retryAfter time.Duration) Fai
 		failure.Message = "The provider rejected this as duplicate content. Change the text or media so it differs from a recent post, then publish again."
 		failure.Action = ActionEdit
 	case KindRateLimited:
-		failure.Message = "The provider is rate limiting this account. OpenPost will retry."
+		failure.Message = "The provider is rate limiting this account. PostMovo will retry."
 		failure.Action = ActionRetry
 		failure.Retryable = true
 	case KindNetwork:
-		failure.Message = "OpenPost could not reach the provider. It will retry automatically. If this keeps failing, check the provider status page."
+		failure.Message = "PostMovo could not reach the provider. It will retry automatically. If this keeps failing, check the provider status page."
 		failure.Action = ActionRetry
 		failure.Retryable = true
 	case KindProviderServer:
-		failure.Message = "The provider is temporarily unavailable. OpenPost will retry."
+		failure.Message = "The provider is temporarily unavailable. PostMovo will retry."
 		failure.Action = ActionRetry
 		failure.Retryable = true
 	case KindProviderProcessing:
-		failure.Message = "The provider did not finish processing the media. OpenPost will retry."
+		failure.Message = "The provider did not finish processing the media. PostMovo will retry."
 		failure.Action = ActionRetry
 		failure.Retryable = true
 	default:
@@ -459,12 +459,12 @@ func RetryDelay(attempt int, retryAfter time.Duration, jitterFraction float64) t
 
 func pendingProviderFailure(err error, retryAfter time.Duration) Failure {
 	failure := failureForKind(KindProviderProcessing, "provider_submission_pending", 0, retryAfter)
-	failure.Message = "The provider is still processing this publish. OpenPost will check its status without sending it again."
+	failure.Message = "The provider is still processing this publish. PostMovo will check its status without sending it again."
 	var outcome *providerwrite.OutcomeError
 	if errors.As(err, &outcome) && outcome.ProviderState == "inbox_delivered" {
 		failure.Code = "tiktok_inbox_delivered"
 		failure.Action = ActionProvider
-		failure.Message = "Delivered to your TikTok inbox. Open TikTok to finish publishing. OpenPost will check for the published post."
+		failure.Message = "Delivered to your TikTok inbox. Open TikTok to finish publishing. PostMovo will check for the published post."
 	}
 	return failure
 }

@@ -26,7 +26,7 @@ func newImageEditorHandlerTest(t *testing.T) (*ImageEditorHandler, context.Conte
 	}
 	_, err := db.NewInsert().Model(&users).Exec(ctx)
 	require.NoError(t, err)
-	_, err = db.NewInsert().Model(&models.Workspace{ID: "workspace-1", Name: "OpenPost Image Editor"}).Exec(ctx)
+	_, err = db.NewInsert().Model(&models.Workspace{ID: "workspace-1", Name: "PostMovo Image Editor"}).Exec(ctx)
 	require.NoError(t, err)
 	members := []models.WorkspaceMember{
 		{WorkspaceID: "workspace-1", UserID: "user-1", Role: models.WorkspaceRoleAdmin},

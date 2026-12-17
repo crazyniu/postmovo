@@ -191,8 +191,8 @@ type MediaListItem struct {
 	Source             string   `json:"source" doc:"Media provenance"`
 	AssetKind          string   `json:"asset_kind" doc:"Media library role"`
 	ParentMediaID      string   `json:"parent_media_id,omitempty" doc:"Source media for this derivative"`
-	DesignDocumentID   string   `json:"design_document_id,omitempty" doc:"Producing OpenPost Image Editor design"`
-	DesignPageID       string   `json:"design_page_id,omitempty" doc:"Producing OpenPost Image Editor page"`
+	DesignDocumentID   string   `json:"design_document_id,omitempty" doc:"Producing PostMovo Image Editor design"`
+	DesignPageID       string   `json:"design_page_id,omitempty" doc:"Producing PostMovo Image Editor page"`
 	Tags               []string `json:"tags" doc:"Tag IDs assigned to this media"`
 	RetentionClass     string   `json:"retention_class" enum:"library,temporary" doc:"Whether the asset is kept in the library or managed as temporary post media"`
 	LastUsedAt         string   `json:"last_used_at,omitempty" doc:"Most recent known reference time"`
@@ -384,8 +384,8 @@ type CreateMediaUploadSessionInput struct {
 		RetentionClass   string                `json:"retention_class,omitempty" enum:"library,temporary" doc:"Keep in the library or manage as temporary post media"`
 		TagID            string                `json:"tag_id,omitempty" doc:"Optional tag to assign to this upload"`
 		ParentMediaID    string                `json:"parent_media_id,omitempty" doc:"Source media ID for a derivative"`
-		DesignDocumentID string                `json:"design_document_id,omitempty" doc:"Producing OpenPost Image Editor design ID"`
-		DesignPageID     string                `json:"design_page_id,omitempty" doc:"Producing OpenPost Image Editor page ID"`
+		DesignDocumentID string                `json:"design_document_id,omitempty" doc:"Producing PostMovo Image Editor design ID"`
+		DesignPageID     string                `json:"design_page_id,omitempty" doc:"Producing PostMovo Image Editor page ID"`
 		ClientSHA256     string                `json:"client_sha256,omitempty" pattern:"^[a-fA-F0-9]{64}$" doc:"Optional SHA-256 used to reuse an identical ready asset in this workspace"`
 		ProjectAssetID   string                `json:"project_asset_id,omitempty" doc:"Reserved Project Asset receiving this upload"`
 		StockProvenance  *StockMediaProvenance `json:"stock_provenance,omitempty" doc:"License and creator provenance for a selected stock asset"`
@@ -475,8 +475,8 @@ type MediaUploadResult struct {
 	AssetKind          string `json:"asset_kind" doc:"Media library role"`
 	RetentionClass     string `json:"retention_class" enum:"library,temporary" doc:"Media lifecycle class"`
 	ParentMediaID      string `json:"parent_media_id,omitempty" doc:"Source media ID"`
-	DesignDocumentID   string `json:"design_document_id,omitempty" doc:"Producing OpenPost Image Editor design ID"`
-	DesignPageID       string `json:"design_page_id,omitempty" doc:"Producing OpenPost Image Editor page ID"`
+	DesignDocumentID   string `json:"design_document_id,omitempty" doc:"Producing PostMovo Image Editor design ID"`
+	DesignPageID       string `json:"design_page_id,omitempty" doc:"Producing PostMovo Image Editor page ID"`
 	ProcessingStatus   string `json:"processing_status" doc:"Media processing status"`
 	ProcessingProgress int    `json:"processing_progress" doc:"Server processing progress from 0 to 100"`
 	AnalysisStatus     string `json:"analysis_status" doc:"Media analysis status"`

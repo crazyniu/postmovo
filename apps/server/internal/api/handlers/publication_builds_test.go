@@ -201,13 +201,13 @@ func newPublicationBuildTestServer(t *testing.T) *publicationBuildTestServer {
 	_, err = db.NewInsert().Model(&users).Exec(t.Context())
 	require.NoError(t, err)
 	organizations := []models.Organization{
-		{ID: "org-1", Name: "OpenPost", CreatedByID: "user-1"},
+		{ID: "org-1", Name: "PostMovo", CreatedByID: "user-1"},
 		{ID: "org-2", Name: "Other", CreatedByID: "user-1"},
 	}
 	_, err = db.NewInsert().Model(&organizations).Exec(t.Context())
 	require.NoError(t, err)
 	workspaces := []models.Workspace{
-		{ID: "ws-1", OrganizationID: "org-1", Name: "OpenPost"},
+		{ID: "ws-1", OrganizationID: "org-1", Name: "PostMovo"},
 		{ID: "ws-2", OrganizationID: "org-2", Name: "Other"},
 	}
 	_, err = db.NewInsert().Model(&workspaces).Exec(t.Context())

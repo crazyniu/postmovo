@@ -1121,7 +1121,7 @@ export interface paths {
         /** Get the organization branding shown in a workspace */
         get: operations["get-app-branding"];
         /**
-         * Set the organization's name and logo and whether they replace OpenPost
+         * Set the organization's name and logo and whether they replace PostMovo
          * @description Requires an Organization owner or admin. Applies to every workspace in the organization.
          */
         put: operations["update-app-branding"];
@@ -1624,7 +1624,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Revoke the OpenPost session and prepare optional provider logout */
+        /** Revoke the PostMovo session and prepare optional provider logout */
         post: operations["logout-oidc-session"];
         delete?: never;
         options?: never;
@@ -2388,7 +2388,7 @@ export interface paths {
         /**
          * Get maintainer diagnostics reporting settings
          * @deprecated
-         * @description Deprecated: read GET /diagnostics/public-config, which returns the same switch without authentication. Whether this instance sends privacy-limited diagnostic reports to OpenPost. No receiver URL, token, or installation identifier is exposed.
+         * @description Deprecated: read GET /diagnostics/public-config, which returns the same switch without authentication. Whether this instance sends privacy-limited diagnostic reports to PostMovo. No receiver URL, token, or installation identifier is exposed.
          */
         get: operations["get-diagnostics-config"];
         put?: never;
@@ -2410,7 +2410,7 @@ export interface paths {
         put?: never;
         /**
          * Ingest a cross-instance diagnostic report
-         * @description Public receiver for privacy-limited diagnostic reports sent by OpenPost instances. Strictly validated and quota-limited; accepted reports are forwarded to the maintainer channel.
+         * @description Public receiver for privacy-limited diagnostic reports sent by PostMovo instances. Strictly validated and quota-limited; accepted reports are forwarded to the maintainer channel.
          */
         post: operations["ingest-diagnostics"];
         delete?: never;
@@ -2428,7 +2428,7 @@ export interface paths {
         };
         /**
          * Get maintainer diagnostics reporting switch
-         * @description Whether this instance sends privacy-limited diagnostic reports to OpenPost. Browser reports always go through their own instance.
+         * @description Whether this instance sends privacy-limited diagnostic reports to PostMovo. Browser reports always go through their own instance.
          */
         get: operations["get-diagnostics-public-config"];
         put?: never;
@@ -3095,8 +3095,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get the OpenPost GitHub star count
-         * @description Returns a cached public count for the OpenPost GitHub repository when GitHub is available.
+         * Get the PostMovo GitHub star count
+         * @description Returns a cached public count for the PostMovo GitHub repository when GitHub is available.
          */
         get: operations["get-github-star-count"];
         put?: never;
@@ -3211,9 +3211,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get the workspace OpenPost Image Editor brand kit */
+        /** Get the workspace PostMovo Image Editor brand kit */
         get: operations["get-image-editor-brand-kit"];
-        /** Create or update the workspace OpenPost Image Editor brand kit */
+        /** Create or update the workspace PostMovo Image Editor brand kit */
         put: operations["update-image-editor-brand-kit"];
         post?: never;
         delete?: never;
@@ -3229,10 +3229,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List OpenPost Image Editor designs */
+        /** List PostMovo Image Editor designs */
         get: operations["list-image-editor-designs"];
         put?: never;
-        /** Create an OpenPost Image Editor design */
+        /** Create a PostMovo Image Editor design */
         post: operations["create-image-editor-design"];
         delete?: never;
         options?: never;
@@ -3247,15 +3247,15 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get an OpenPost Image Editor design */
+        /** Get a PostMovo Image Editor design */
         get: operations["get-image-editor-design"];
         put?: never;
         post?: never;
-        /** Move an OpenPost Image Editor design to trash */
+        /** Move a PostMovo Image Editor design to trash */
         delete: operations["delete-image-editor-design"];
         options?: never;
         head?: never;
-        /** Save an OpenPost Image Editor design with optimistic concurrency */
+        /** Save a PostMovo Image Editor design with optimistic concurrency */
         patch: operations["update-image-editor-design"];
         trace?: never;
     };
@@ -3268,7 +3268,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Duplicate an OpenPost Image Editor design */
+        /** Duplicate a PostMovo Image Editor design */
         post: operations["duplicate-image-editor-design"];
         delete?: never;
         options?: never;
@@ -3289,7 +3289,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Toggle an OpenPost Image Editor design favorite */
+        /** Toggle a PostMovo Image Editor design favorite */
         patch: operations["toggle-image-editor-design-favorite"];
         trace?: never;
     };
@@ -3302,7 +3302,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Restore a trashed OpenPost Image Editor design */
+        /** Restore a trashed PostMovo Image Editor design */
         post: operations["restore-image-editor-design"];
         delete?: never;
         options?: never;
@@ -3317,10 +3317,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List OpenPost Image Editor design recovery revisions and checkpoints */
+        /** List PostMovo Image Editor design recovery revisions and checkpoints */
         get: operations["list-image-editor-design-revisions"];
         put?: never;
-        /** Create a named OpenPost Image Editor design checkpoint */
+        /** Create a named PostMovo Image Editor design checkpoint */
         post: operations["create-image-editor-design-checkpoint"];
         delete?: never;
         options?: never;
@@ -3335,12 +3335,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Inspect an OpenPost Image Editor design revision */
+        /** Inspect a PostMovo Image Editor design revision */
         get: operations["get-image-editor-design-revision"];
         put?: never;
         post?: never;
         /**
-         * Remove a named OpenPost Image Editor checkpoint
+         * Remove a named PostMovo Image Editor checkpoint
          * @description Removes only the selected named checkpoint and its snapshot references. The current design and other versions remain unchanged.
          */
         delete: operations["delete-image-editor-design-checkpoint"];
@@ -3358,7 +3358,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Restore an OpenPost Image Editor design revision as a new head */
+        /** Restore a PostMovo Image Editor design revision as a new head */
         post: operations["restore-image-editor-design-revision"];
         delete?: never;
         options?: never;
@@ -3391,7 +3391,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List OpenPost Image Editor presets and runtime configuration */
+        /** List PostMovo Image Editor presets and runtime configuration */
         get: operations["list-image-editor-presets"];
         put?: never;
         post?: never;
@@ -3408,7 +3408,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List built-in OpenPost Image Editor templates available without a workspace */
+        /** List built-in PostMovo Image Editor templates available without a workspace */
         get: operations["list-public-image-editor-templates"];
         put?: never;
         post?: never;
@@ -3427,7 +3427,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Create a one-time OpenPost Image Editor composer return token */
+        /** Create a one-time PostMovo Image Editor composer return token */
         post: operations["create-image-editor-return-token"];
         delete?: never;
         options?: never;
@@ -3444,7 +3444,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Store ordered OpenPost Image Editor exports for a composer return */
+        /** Store ordered PostMovo Image Editor exports for a composer return */
         post: operations["complete-image-editor-return-token"];
         delete?: never;
         options?: never;
@@ -3461,7 +3461,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Consume a completed OpenPost Image Editor composer return token */
+        /** Consume a completed PostMovo Image Editor composer return token */
         post: operations["consume-image-editor-return-token"];
         delete?: never;
         options?: never;
@@ -3476,10 +3476,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List built-in and workspace OpenPost Image Editor templates */
+        /** List built-in and workspace PostMovo Image Editor templates */
         get: operations["list-image-editor-templates"];
         put?: never;
-        /** Save an OpenPost Image Editor design as a workspace template */
+        /** Save a PostMovo Image Editor design as a workspace template */
         post: operations["create-image-editor-template"];
         delete?: never;
         options?: never;
@@ -3497,11 +3497,11 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Delete a workspace OpenPost Image Editor template */
+        /** Delete a workspace PostMovo Image Editor template */
         delete: operations["delete-image-editor-template"];
         options?: never;
         head?: never;
-        /** Replace a workspace OpenPost Image Editor template snapshot */
+        /** Replace a workspace PostMovo Image Editor template snapshot */
         patch: operations["update-image-editor-template"];
         trace?: never;
     };
@@ -3514,7 +3514,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Create an OpenPost Image Editor design from a template */
+        /** Create a PostMovo Image Editor design from a template */
         post: operations["instantiate-image-editor-template"];
         delete?: never;
         options?: never;
@@ -4119,7 +4119,7 @@ export interface paths {
         };
         /**
          * Load a meme template thumbnail
-         * @description Returns bounded cacheable image bytes from OpenPost's configured template catalog.
+         * @description Returns bounded cacheable image bytes from PostMovo's configured template catalog.
          */
         get: operations["get-meme-template-thumbnail"];
         put?: never;
@@ -5430,7 +5430,7 @@ export interface paths {
         post?: never;
         /**
          * Delete a publication
-         * @description Permanently removes a publication and its destinations from OpenPost. Published posts remain on the social networks. Publications with active delivery cannot be removed.
+         * @description Permanently removes a publication and its destinations from PostMovo. Published posts remain on the social networks. Publications with active delivery cannot be removed.
          */
         delete: operations["delete-publication"];
         options?: never;
@@ -7636,9 +7636,9 @@ export interface components {
              * @example https://example.com/api/v1/schemas/AccountConnectionResponse.json
              */
             readonly $schema?: string;
-            /** @description OpenPost destination account ID */
+            /** @description PostMovo destination account ID */
             account_id: string;
-            /** @description All connected OpenPost account IDs */
+            /** @description All connected PostMovo account IDs */
             account_ids: string[] | null;
             /** @description Whether this is the Workspace's first connected destination */
             open_fresh_composer: boolean;
@@ -7954,7 +7954,7 @@ export interface components {
             account_avatar_url: string;
             /** @description Platform-specific account ID */
             account_id: string;
-            /** @description OpenPost destination account IDs created by this selection */
+            /** @description PostMovo destination account IDs created by this selection */
             account_ids: string[] | null;
             /** @description Normalized identity kind, such as person, organization, creator, or business */
             account_kind?: string;
@@ -8225,7 +8225,7 @@ export interface components {
             can_manage: boolean;
             /** @description What the app shows in this workspace */
             effective: components["schemas"]["AppBrandingProfile"];
-            /** @description Whether the organization's name and logo replace OpenPost in the app */
+            /** @description Whether the organization's name and logo replace PostMovo in the app */
             enabled: boolean;
             /** @description The organization's branding; its name defaults to the organization name */
             organization: components["schemas"]["AppBrandingProfile"];
@@ -8241,7 +8241,7 @@ export interface components {
              * @example https://example.com/api/v1/schemas/AppBrandingUpdate.json
              */
             readonly $schema?: string;
-            /** @description Show the organization's name and logo instead of OpenPost */
+            /** @description Show the organization's name and logo instead of PostMovo */
             enabled: boolean;
             /** Format: int64 */
             expected_revision: number;
@@ -8466,7 +8466,7 @@ export interface components {
              * @example https://example.com/api/v1/schemas/AuthSessionStateOutputBody.json
              */
             readonly $schema?: string;
-            /** @description Whether the request has a valid OpenPost session */
+            /** @description Whether the request has a valid PostMovo session */
             authenticated: boolean;
             user?: components["schemas"]["UserProfile"];
         };
@@ -8735,9 +8735,9 @@ export interface components {
             customer_email?: string;
             /** @description Explicit Paddle.js environment: sandbox or production */
             environment?: string;
-            /** @description OpenPost checkout attempt or Paddle portal session ID */
+            /** @description PostMovo checkout attempt or Paddle portal session ID */
             id?: string;
-            /** @description OpenPost plan ID */
+            /** @description PostMovo plan ID */
             plan_id?: string;
             /** @description Paddle price IDs for localized previews in the selected billing period */
             price_ids?: {
@@ -8747,13 +8747,13 @@ export interface components {
             provider_price_id?: string;
             /** @description Requested Paddle portal destination */
             purpose?: string;
-            /** @description OpenPost URL used after Paddle checkout completes */
+            /** @description PostMovo URL used after Paddle checkout completes */
             return_url?: string;
             /** @description Expected end of the 14-day trial */
             trial_ends_at?: string;
-            /** @description OpenPost checkout URL or short-lived Paddle customer portal URL */
+            /** @description PostMovo checkout URL or short-lived Paddle customer portal URL */
             url?: string;
-            /** @description Whether Paddle omitted the purpose-specific link and OpenPost returned the generic portal */
+            /** @description Whether Paddle omitted the purpose-specific link and PostMovo returned the generic portal */
             used_generic_fallback?: boolean;
             /** @description Workspace bound to this checkout attempt */
             workspace_id?: string;
@@ -8790,19 +8790,19 @@ export interface components {
             readonly $schema?: string;
             /** @description PostHog browser ingestion endpoint or proxy */
             api_host?: string;
-            /** @description Configured OpenPost edition */
+            /** @description Configured PostMovo edition */
             edition: string;
-            /** @description Whether browser telemetry is enabled for this OpenPost instance */
+            /** @description Whether browser telemetry is enabled for this PostMovo instance */
             enabled: boolean;
             /** @description Deployment environment attached to telemetry */
             environment: string;
             /** @description Browser-safe PostHog project token */
             project_token?: string;
-            /** @description Running OpenPost source revision */
+            /** @description Running PostMovo source revision */
             revision: string;
             /** @description PostHog user interface host used for generated links */
             ui_host?: string;
-            /** @description Running OpenPost version */
+            /** @description Running PostMovo version */
             version: string;
         };
         Build: {
@@ -8903,7 +8903,7 @@ export interface components {
             readonly $schema?: string;
             /** @description Provider/profile capability matrix */
             capabilities: components["schemas"]["Capability"][] | null;
-            /** @description Content profiles supported by OpenPost */
+            /** @description Content profiles supported by PostMovo */
             profiles: components["schemas"]["Profile"][] | null;
         };
         Capability: {
@@ -9780,9 +9780,9 @@ export interface components {
             asset_kind?: "library" | "brand_asset" | "brand_font" | "design_preview" | "template_preview" | "project_asset";
             /** @description Optional SHA-256 used to reuse an identical ready asset in this workspace */
             client_sha256?: string;
-            /** @description Producing OpenPost Image Editor design ID */
+            /** @description Producing PostMovo Image Editor design ID */
             design_document_id?: string;
-            /** @description Producing OpenPost Image Editor page ID */
+            /** @description Producing PostMovo Image Editor page ID */
             design_page_id?: string;
             /** @description Original filename */
             filename: string;
@@ -11337,9 +11337,9 @@ export interface components {
              * @example https://example.com/api/v1/schemas/FediverseLoginResponse.json
              */
             readonly $schema?: string;
-            /** @description OpenPost destination account ID */
+            /** @description PostMovo destination account ID */
             account_id: string;
-            /** @description All connected OpenPost account IDs */
+            /** @description All connected PostMovo account IDs */
             account_ids: string[] | null;
             /** @description Pending selection ID for the channel picker */
             connection_id?: string;
@@ -11521,7 +11521,7 @@ export interface components {
              * @example https://example.com/api/v1/schemas/Get-running-versionResponse.json
              */
             readonly $schema?: string;
-            /** @description Configured OpenPost edition */
+            /** @description Configured PostMovo edition */
             edition: string;
             /** @description Full source revision embedded in the server */
             revision: string;
@@ -12462,7 +12462,7 @@ export interface components {
              * @description Retry count, when relevant
              */
             retry_count?: number;
-            /** @description OpenPost source revision reported by the sending instance */
+            /** @description PostMovo source revision reported by the sending instance */
             revision: string;
             /** @description Normalized media storage driver */
             storage_driver?: string;
@@ -12471,7 +12471,7 @@ export interface components {
              * @enum {string}
              */
             surface: "browser" | "backend" | "worker";
-            /** @description OpenPost release reported by the sending instance */
+            /** @description PostMovo release reported by the sending instance */
             version: string;
         };
         IngestDiagnosticsOutputBody: {
@@ -12877,7 +12877,7 @@ export interface components {
             challenge?: string;
             hostname: string;
             id: string;
-            /** @description Run by this OpenPost installation for every Workspace */
+            /** @description Run by this PostMovo installation for every Workspace */
             shared: boolean;
             /** @enum {string} */
             status: "active" | "pending" | "disabled";
@@ -13253,9 +13253,9 @@ export interface components {
             container_format?: string;
             /** @description Creation time */
             created_at: string;
-            /** @description Producing OpenPost Image Editor design */
+            /** @description Producing PostMovo Image Editor design */
             design_document_id?: string;
-            /** @description Producing OpenPost Image Editor page */
+            /** @description Producing PostMovo Image Editor page */
             design_page_id?: string;
             /**
              * Format: int64
@@ -13447,9 +13447,9 @@ export interface components {
             asset_kind: string;
             /** @description Whether an existing media attachment was reused */
             deduped: boolean;
-            /** @description Producing OpenPost Image Editor design ID */
+            /** @description Producing PostMovo Image Editor design ID */
             design_document_id?: string;
-            /** @description Producing OpenPost Image Editor page ID */
+            /** @description Producing PostMovo Image Editor page ID */
             design_page_id?: string;
             /**
              * Format: int64
@@ -14637,7 +14637,7 @@ export interface components {
             format: "png" | "jpg" | "jpeg" | "gif" | "webp";
             /** @description Workspace media IDs for replaceable image slots */
             overlay_media_ids?: string[] | null;
-            /** @description OpenPost meme template ID */
+            /** @description PostMovo meme template ID */
             template_id: string;
             /** @description Workspace ID */
             workspace_id: string;
@@ -14937,7 +14937,7 @@ export interface components {
         ProviderInfo: {
             /** @description Primary connection method retained for compatibility */
             auth_mode: string;
-            /** @description High-level OpenPost capabilities available or planned for this provider */
+            /** @description High-level PostMovo capabilities available or planned for this provider */
             capabilities?: string[] | null;
             /** @description Whether this provider can currently be connected */
             configured: boolean;
@@ -15045,7 +15045,7 @@ export interface components {
         PublicProfileActivityDay: {
             /**
              * Format: int64
-             * @description Published OpenPost publications on this date
+             * @description Published PostMovo publications on this date
              */
             count: number;
             /** @description UTC activity date in YYYY-MM-DD format */
@@ -15078,7 +15078,7 @@ export interface components {
             longest_streak?: number;
             /** Format: int64 */
             peak_posts?: number;
-            /** @description Highest active OpenPost plan available to the profile owner */
+            /** @description Highest active PostMovo plan available to the profile owner */
             plan_id?: string;
             top_platforms?: components["schemas"]["PublicProfileRanking"][] | null;
             top_workspaces?: components["schemas"]["PublicProfileRanking"][] | null;
@@ -15919,7 +15919,7 @@ export interface components {
             password: string;
             /** @description Integrity-protected hosted plan and billing-period choice; required for hosted registration */
             purchase_choice_token?: string;
-            /** @description Optional unique public username; OpenPost creates one from the email when omitted */
+            /** @description Optional unique public username; PostMovo creates one from the email when omitted */
             username?: string;
         };
         RemoveAvatarOutputBody: {
@@ -15982,7 +15982,7 @@ export interface components {
              * @enum {string}
              */
             retention_class: "library" | "temporary";
-            /** @description OpenPost meme template ID */
+            /** @description PostMovo meme template ID */
             template_id: string;
             /** @description Workspace ID */
             workspace_id: string;
@@ -16798,7 +16798,7 @@ export interface components {
             delay_seconds: number;
             /**
              * Format: int64
-             * @description How long OpenPost may wait for engagement gates
+             * @description How long PostMovo may wait for engagement gates
              */
             evaluation_window_seconds: number;
             /**
@@ -19014,7 +19014,7 @@ export interface components {
             disabled_reason?: "managed_edition" | "configuration";
             /** @description Whether release checks run in this process */
             effective_enabled: boolean;
-            /** @description Latest stable OpenPost release tag */
+            /** @description Latest stable PostMovo release tag */
             latest_version?: string;
             /** @description Latest release publication time */
             published_at?: string;
@@ -22610,7 +22610,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description OpenPost account ID */
+                /** @description PostMovo account ID */
                 account_id: string;
             };
             cookie?: never;
@@ -28112,7 +28112,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Opaque OpenPost checkout attempt ID */
+                /** @description Opaque PostMovo checkout attempt ID */
                 attempt_id: string;
             };
             cookie?: never;
@@ -28171,7 +28171,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Opaque OpenPost checkout attempt ID */
+                /** @description Opaque PostMovo checkout attempt ID */
                 attempt_id: string;
             };
             cookie?: never;
@@ -28941,7 +28941,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Opaque OpenPost comment ID */
+                /** @description Opaque PostMovo comment ID */
                 id: string;
             };
             cookie?: never;
@@ -29018,7 +29018,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Opaque OpenPost comment ID */
+                /** @description Opaque PostMovo comment ID */
                 id: string;
             };
             cookie?: never;
@@ -29095,7 +29095,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Opaque OpenPost comment ID */
+                /** @description Opaque PostMovo comment ID */
                 id: string;
             };
             cookie?: never;

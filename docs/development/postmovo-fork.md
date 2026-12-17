@@ -94,3 +94,4 @@ Users of a hosted AGPL program must be able to get the source of the version the
 - `.github/workflows/repository-policy.yml`: a check the ruleset requires.
 - `.gitignore`: ignores `/docs/postmovo/` for the local checkout of the internal documents.
 - `AGENTS.md`: the PostMovo fork section and the routing row for the internal documents.
+- Product name: the app's messages in every locale, web app strings, server-generated text (emails, notifications, provider requests) and the default app branding say PostMovo instead of OpenPost. `scripts/postmovo-rebrand.mjs` makes these edits; run it after every upstream sync, and `--check` to confirm nothing was missed. It leaves code comments, internal identifiers, the SQLite importer and the embedded public pages alone.

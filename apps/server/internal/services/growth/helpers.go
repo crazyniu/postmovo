@@ -63,7 +63,7 @@ func classifyGrowthError(err error) (status, code, message string) {
 		case httpErr.StatusCode == 401 || httpErr.StatusCode == 403:
 			return models.GrowthSyncStatusPermissionRequired, textutil.FirstNonEmpty(code, "permission"), "Reconnect this account to continue discovery."
 		case httpErr.StatusCode == 429:
-			return models.GrowthSyncStatusRateLimited, textutil.FirstNonEmpty(code, "rate_limited"), "The provider is rate limiting. OpenPost will retry."
+			return models.GrowthSyncStatusRateLimited, textutil.FirstNonEmpty(code, "rate_limited"), "The provider is rate limiting. PostMovo will retry."
 		case httpErr.StatusCode >= 500:
 			return models.GrowthSyncStatusTemporarilyUnavailable, textutil.FirstNonEmpty(code, "provider_server"), "The provider is temporarily unavailable."
 		default:
@@ -77,7 +77,7 @@ func classifyGrowthError(err error) (status, code, message string) {
 	if strings.Contains(lower, "rate") {
 		return models.GrowthSyncStatusRateLimited, "rate_limited", "The provider is rate limiting."
 	}
-	return models.GrowthSyncStatusTemporarilyUnavailable, "unknown", "OpenPost could not reach the provider."
+	return models.GrowthSyncStatusTemporarilyUnavailable, "unknown", "PostMovo could not reach the provider."
 }
 
 func providerKeyForAccount(account models.SocialAccount) string {

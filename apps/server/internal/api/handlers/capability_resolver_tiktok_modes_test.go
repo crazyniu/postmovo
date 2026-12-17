@@ -66,7 +66,7 @@ func TestPublicationValidationFlagsDisabledTikTokPostingMode(t *testing.T) {
 	t.Parallel()
 	rendition := models.Rendition{ID: "rendition-1", Platform: capabilities.ProviderTikTok}
 	result := platform.AccountCapabilityResult{
-		UnavailableReason: "Upload to TikTok inbox is turned off for this OpenPost installation. Choose Direct Post.",
+		UnavailableReason: "Upload to TikTok inbox is turned off for this PostMovo installation. Choose Direct Post.",
 		SettingOptions:    map[string][]string{"content_posting_method": {"DIRECT_POST"}},
 		Options:           map[string][]platform.DestinationOption{"tiktok_privacy_levels": {{Value: "SELF_ONLY"}}},
 	}

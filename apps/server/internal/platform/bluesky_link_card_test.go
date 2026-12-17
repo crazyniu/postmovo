@@ -49,7 +49,7 @@ func blueskyCardRecord(t *testing.T, adapter *BlueskyAdapter, settings map[strin
 
 func TestCompleteBlueskyLinkCardFillsPageMetadataAndThumb(t *testing.T) {
 	adapter, uploads := stubBlueskyLinkCard(t, LinkPreview{
-		Title:       "OpenPost",
+		Title:       "PostMovo",
 		Description: "The all-in-one content team",
 		ImageURL:    "https://postmovo.com/og.png",
 	}, nil)

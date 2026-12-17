@@ -493,7 +493,7 @@ func normalizeMediaProvenance(source, assetKind string) (string, string, error) 
 		return "", "", errors.New("invalid media asset kind")
 	}
 	if assetKind == "design_preview" && source != "image_editor_export" && source != "image_editor_edit" {
-		return "", "", errors.New("design previews must be produced by OpenPost Image Editor")
+		return "", "", errors.New("design previews must be produced by PostMovo Image Editor")
 	}
 	if assetKind == "project_asset" && source != "upload" && source != "camera" && source != "video_editor_source" {
 		return "", "", errors.New("project Assets must come from an upload, camera, or Video Editor source")
@@ -654,10 +654,10 @@ func (h *MediaHandler) validateMediaProvenanceReferences(ctx context.Context, wo
 			Where("id = ? AND workspace_id = ? AND deleted_at IS NULL", designDocumentID, workspaceID).
 			Count(ctx)
 		if err != nil {
-			return huma.Error500InternalServerError("failed to validate OpenPost Image Editor design")
+			return huma.Error500InternalServerError("failed to validate PostMovo Image Editor design")
 		}
 		if count != 1 {
-			return huma.Error400BadRequest("OpenPost Image Editor design must belong to the workspace")
+			return huma.Error400BadRequest("PostMovo Image Editor design must belong to the workspace")
 		}
 	}
 	if designPageID != "" {
@@ -665,10 +665,10 @@ func (h *MediaHandler) validateMediaProvenanceReferences(ctx context.Context, wo
 			Where("id = ? AND design_document_id = ?", designPageID, designDocumentID).
 			Count(ctx)
 		if err != nil {
-			return huma.Error500InternalServerError("failed to validate OpenPost Image Editor page")
+			return huma.Error500InternalServerError("failed to validate PostMovo Image Editor page")
 		}
 		if count != 1 {
-			return huma.Error400BadRequest("OpenPost Image Editor page must belong to the design")
+			return huma.Error400BadRequest("PostMovo Image Editor page must belong to the design")
 		}
 	}
 	return nil

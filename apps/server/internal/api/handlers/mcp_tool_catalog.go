@@ -81,8 +81,8 @@ func (h *MCPHandler) mcpAdvertisedToolsForScope(scope string, mode mcpToolMode) 
 func mcpSearchTool() map[string]any {
 	return mcpToolDescriptor(map[string]any{
 		"name":  mcpToolSearch,
-		"title": "Search OpenPost operations",
-		"description": "Search the OpenPost capability catalog before a task when the exact operation or arguments are unknown. " +
+		"title": "Search PostMovo operations",
+		"description": "Search the PostMovo capability catalog before a task when the exact operation or arguments are unknown. " +
 			"Returns matching operation names, input and output schemas, safety annotations, and the required query_operation or execute_operation tool.",
 		"inputSchema": map[string]any{
 			"type": "object",
@@ -107,8 +107,8 @@ func mcpSearchTool() map[string]any {
 func mcpQueryTool() map[string]any {
 	return mcpToolDescriptor(map[string]any{
 		"name":        mcpToolQuery,
-		"title":       "Query OpenPost",
-		"description": "Run one guaranteed read-only operation returned by search_operations; use it to inspect OpenPost without changing state. Returns that operation's structured result and rejects every mutation.",
+		"title":       "Query PostMovo",
+		"description": "Run one guaranteed read-only operation returned by search_operations; use it to inspect PostMovo without changing state. Returns that operation's structured result and rejects every mutation.",
 		"inputSchema": mcpDelegatedOperationInputSchema(
 			"Exact read-only operation name returned by search_operations.",
 			"Arguments matching the read-only operation input schema returned by search_operations.",
@@ -119,7 +119,7 @@ func mcpQueryTool() map[string]any {
 func mcpExecuteTool() map[string]any {
 	return mcpToolDescriptor(map[string]any{
 		"name":        mcpToolExecute,
-		"title":       "Execute OpenPost mutation",
+		"title":       "Execute PostMovo mutation",
 		"description": "Run one state-changing or external-action operation returned by search_operations; use it only after mutation approval. Returns that operation's structured result and rejects every read-only operation.",
 		"inputSchema": mcpDelegatedOperationInputSchema(
 			"Exact state-changing operation name returned by search_operations.",
@@ -382,9 +382,9 @@ func searchMCPOperations(args map[string]any, allowedModes ...mcpOperationMode) 
 	for _, match := range matches {
 		operations = append(operations, match.doc)
 	}
-	message := fmt.Sprintf("Found %d OpenPost operation(s) for %q.", len(operations), input.Query)
+	message := fmt.Sprintf("Found %d PostMovo operation(s) for %q.", len(operations), input.Query)
 	if len(operations) == 0 {
-		message = "No matching OpenPost operations found. Try a focused capability phrase such as 'draft', 'scheduled post', 'media', or 'connected accounts'."
+		message = "No matching PostMovo operations found. Try a focused capability phrase such as 'draft', 'scheduled post', 'media', or 'connected accounts'."
 	}
 	return map[string]any{
 		"content": []mcpContent{{Type: "text", Text: message}},

@@ -36,7 +36,7 @@ func (h *ImageEditorHandler) listRevisions(ctx context.Context, input *ListImage
 	var revisions []models.DesignRevision
 	cursor, err := decodeEditorRevisionCursor(input.Cursor)
 	if err != nil {
-		return nil, huma.Error400BadRequest("invalid OpenPost Image Editor revision cursor")
+		return nil, huma.Error400BadRequest("invalid PostMovo Image Editor revision cursor")
 	}
 	limit := editorRevisionLimit(input.Limit)
 	query := h.db.NewSelect().Model(&revisions).
@@ -52,7 +52,7 @@ func (h *ImageEditorHandler) listRevisions(ctx context.Context, input *ListImage
 		)
 	}
 	if err := query.Scan(ctx); err != nil {
-		return nil, huma.Error500InternalServerError("failed to list OpenPost Image Editor revisions")
+		return nil, huma.Error500InternalServerError("failed to list PostMovo Image Editor revisions")
 	}
 	nextCursor := ""
 	if len(revisions) > limit {
@@ -67,7 +67,7 @@ func (h *ImageEditorHandler) listRevisions(ctx context.Context, input *ListImage
 	currentUserID := middleware.GetUserID(ctx)
 	actors, err := loadEditorRevisionActors(ctx, h.db, actorIDs, currentUserID)
 	if err != nil {
-		return nil, huma.Error500InternalServerError("failed to load OpenPost Image Editor revision actors")
+		return nil, huma.Error500InternalServerError("failed to load PostMovo Image Editor revision actors")
 	}
 	out := &ListImageEditorRevisionsOutput{}
 	out.Body.NextCursor = nextCursor
@@ -100,12 +100,12 @@ func (h *ImageEditorHandler) getRevision(
 		return nil, err
 	}
 	if err := validateImageEditorPayload(snapshot.Document); err != nil {
-		return nil, huma.Error400BadRequest("OpenPost Image Editor revision is invalid")
+		return nil, huma.Error400BadRequest("PostMovo Image Editor revision is invalid")
 	}
 	currentUserID := middleware.GetUserID(ctx)
 	actors, err := loadEditorRevisionActors(ctx, h.db, []string{revision.CreatedByID}, currentUserID)
 	if err != nil {
-		return nil, huma.Error500InternalServerError("failed to load OpenPost Image Editor revision actor")
+		return nil, huma.Error500InternalServerError("failed to load PostMovo Image Editor revision actor")
 	}
 	return &GetImageEditorRevisionOutput{Body: ImageEditorRevisionResponse{
 		Summary: imageRevisionSummary(
@@ -128,14 +128,14 @@ func (h *ImageEditorHandler) loadImageEditorRevisionSnapshot(
 		Where("id = ? AND design_document_id = ?", revisionID, documentID).
 		Scan(ctx)
 	if errors.Is(err, sql.ErrNoRows) {
-		return nil, imageEditorRevisionSnapshot{}, huma.Error404NotFound("OpenPost Image Editor revision not found")
+		return nil, imageEditorRevisionSnapshot{}, huma.Error404NotFound("PostMovo Image Editor revision not found")
 	}
 	if err != nil {
-		return nil, imageEditorRevisionSnapshot{}, huma.Error500InternalServerError("failed to load OpenPost Image Editor revision")
+		return nil, imageEditorRevisionSnapshot{}, huma.Error500InternalServerError("failed to load PostMovo Image Editor revision")
 	}
 	snapshot, err := decompressImageEditorSnapshot(revision.Snapshot)
 	if err != nil {
-		return nil, imageEditorRevisionSnapshot{}, huma.Error400BadRequest("OpenPost Image Editor revision is corrupt")
+		return nil, imageEditorRevisionSnapshot{}, huma.Error400BadRequest("PostMovo Image Editor revision is corrupt")
 	}
 	return &revision, snapshot, nil
 }
@@ -159,7 +159,7 @@ func (h *ImageEditorHandler) deleteRevision(ctx context.Context, input *DeleteIm
 		// FOR UPDATE: this transaction deletes the checkpoint.
 		query := tx.NewSelect().Model(&revision).Where("id = ? AND design_document_id = ?", input.RevisionID, document.ID).For("UPDATE")
 		if err := query.Scan(txCtx); errors.Is(err, sql.ErrNoRows) {
-			return huma.Error404NotFound("OpenPost Image Editor checkpoint not found")
+			return huma.Error404NotFound("PostMovo Image Editor checkpoint not found")
 		} else if err != nil {
 			return err
 		}
@@ -186,7 +186,7 @@ func (h *ImageEditorHandler) deleteRevision(ctx context.Context, input *DeleteIm
 		if errors.As(err, &status) {
 			return nil, err
 		}
-		return nil, huma.Error500InternalServerError("failed to remove OpenPost Image Editor checkpoint")
+		return nil, huma.Error500InternalServerError("failed to remove PostMovo Image Editor checkpoint")
 	}
 	out := &DeleteImageEditorRevisionOutput{}
 	out.Body.Deleted = true
@@ -257,15 +257,15 @@ func (h *ImageEditorHandler) createCheckpoint(ctx context.Context, input *Create
 		)
 	})
 	if errors.Is(err, errImageEditorRevisionConflict) {
-		return nil, huma.NewError(http.StatusConflict, "OpenPost Image Editor design changed elsewhere; reload before creating a checkpoint")
+		return nil, huma.NewError(http.StatusConflict, "PostMovo Image Editor design changed elsewhere; reload before creating a checkpoint")
 	}
 	if err != nil || revision == nil {
-		return nil, huma.Error500InternalServerError("failed to create OpenPost Image Editor checkpoint")
+		return nil, huma.Error500InternalServerError("failed to create PostMovo Image Editor checkpoint")
 	}
 	currentUserID := middleware.GetUserID(ctx)
 	actors, err := loadEditorRevisionActors(ctx, h.db, []string{currentUserID}, currentUserID)
 	if err != nil {
-		return nil, huma.Error500InternalServerError("failed to load OpenPost Image Editor revision actor")
+		return nil, huma.Error500InternalServerError("failed to load PostMovo Image Editor revision actor")
 	}
 	return &CreateImageEditorCheckpointOutput{Body: imageRevisionSummary(
 		*revision,
@@ -295,15 +295,15 @@ func (h *ImageEditorHandler) restoreRevision(ctx context.Context, input *Restore
 		now,
 	)
 	if errors.Is(err, errImageEditorRevisionConflict) {
-		return nil, huma.NewError(http.StatusConflict, "OpenPost Image Editor design changed elsewhere; reload before restoring")
+		return nil, huma.NewError(http.StatusConflict, "PostMovo Image Editor design changed elsewhere; reload before restoring")
 	}
 	if err != nil {
 		var statusError huma.StatusError
 		if errors.As(err, &statusError) {
 			return nil, err
 		}
-		log.Printf("failed to restore OpenPost Image Editor design %s: %v", document.ID, err)
-		return nil, huma.Error500InternalServerError("failed to restore OpenPost Image Editor revision")
+		log.Printf("failed to restore PostMovo Image Editor design %s: %v", document.ID, err)
+		return nil, huma.Error500InternalServerError("failed to restore PostMovo Image Editor revision")
 	}
 	response, err := h.documentResponse(ctx, document.ID)
 	if err != nil {
@@ -379,7 +379,7 @@ func (h *ImageEditorHandler) prepareImageEditorRevisionRestore(
 		return current, target, err
 	}
 	if err := validateImageEditorPayload(target.Document); err != nil {
-		return current, target, huma.Error400BadRequest("OpenPost Image Editor revision is invalid")
+		return current, target, huma.Error400BadRequest("PostMovo Image Editor revision is invalid")
 	}
 	if err := validateImageEditorMediaReferences(
 		ctx,
@@ -594,7 +594,7 @@ func decompressImageEditorSnapshot(compressed []byte) (imageEditorRevisionSnapsh
 	const envelopeAllowance = 64 << 10
 	data, err := io.ReadAll(io.LimitReader(reader, imageEditorMaxDocumentBytes+envelopeAllowance+1))
 	if err != nil || len(data) > imageEditorMaxDocumentBytes+envelopeAllowance {
-		return snapshot, fmt.Errorf("invalid OpenPost Image Editor snapshot")
+		return snapshot, fmt.Errorf("invalid PostMovo Image Editor snapshot")
 	}
 	var probe struct {
 		SnapshotVersion int `json:"snapshot_version"`
@@ -609,7 +609,7 @@ func decompressImageEditorSnapshot(compressed []byte) (imageEditorRevisionSnapsh
 		return snapshot, nil
 	}
 	if probe.SnapshotVersion != imageEditorSnapshotVersion {
-		return snapshot, fmt.Errorf("unsupported OpenPost Image Editor snapshot version %d", probe.SnapshotVersion)
+		return snapshot, fmt.Errorf("unsupported PostMovo Image Editor snapshot version %d", probe.SnapshotVersion)
 	}
 	if err := json.Unmarshal(data, &snapshot); err != nil {
 		return snapshot, err
