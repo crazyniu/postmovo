@@ -14,7 +14,7 @@ This repository is PostMovo, a fork of OpenPost, private until launch. Read [the
 - Merge every change into the trunk `dev/postmovo-brand` through a pull request. Never commit to `main`: it is the production line and moves only with the owner's confirmation.
 - Write everything in this repository in English. Internal documents live in a private repository, checked out at the Git-ignored `docs/postmovo/`; never commit them here.
 - Change upstream code as little as possible: configure, flag, or add new files, and keep internal `openpost` identifiers.
-- Product scope comes from the internal PRD where it differs from `PRODUCT.md`. Keep all OpenPost features switched on until the owner decides otherwise.
+- Product scope follows Buffer and the internal PRD where they differ from `PRODUCT.md`. Keep all OpenPost code; hide features outside that scope from customers with `OPENPOST_ADMIN_ONLY_FEATURES` instead of deleting them.
 - Develop and test on this Linux host; expose it through a Cloudflare Tunnel when a public URL is needed.
 
 ## Product bar
