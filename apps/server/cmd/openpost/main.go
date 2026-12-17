@@ -1132,6 +1132,7 @@ func main() {
 			EmailVerificationRequired: cfg.EmailVerificationRequired,
 			PurchaseChoiceRequired:    cfg.Edition == config.EditionCloud || cfg.AppE2EHostedSignup,
 			PublicProfilesEnabled:     cfg.PublicProfilesEnabled,
+			AdminOnlyFeatures:         cfg.AdminOnlyFeatures,
 			AccountPolicy: handlers.AccountPolicy{
 				Required:       cfg.LegalAcceptanceRequired,
 				TermsURL:       cfg.TermsURL,

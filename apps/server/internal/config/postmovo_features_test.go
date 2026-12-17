@@ -1,0 +1,50 @@
+package config
+
+import (
+	"testing"
+
+	"github.com/stretchr/testify/require"
+)
+
+func TestAdminOnlyFeaturesDefaultToTheBufferScope(t *testing.T) {
+	cfg := Load()
+	require.Equal(t, []string{
+		"studio", "automations", "messages", "grow", "links", "media_library", "creative_tools",
+		"themes", "brand_kit", "app_branding", "sso", "audit_log", "public_profiles",
+	}, cfg.AdminOnlyFeatures)
+	require.NoError(t, cfg.ValidateManagedSettings())
+}
+
+func TestAdminOnlyFeaturesNoneShowsEverything(t *testing.T) {
+	t.Setenv(AdminOnlyFeaturesEnv, "none")
+	cfg := Load()
+	require.Empty(t, cfg.AdminOnlyFeatures)
+	require.NoError(t, cfg.ValidateManagedSettings())
+	value, err := cfg.ManagedValue(AdminOnlyFeaturesEnv)
+	require.NoError(t, err)
+	require.Equal(t, "none", value)
+}
+
+func TestAdminOnlyFeaturesReadAList(t *testing.T) {
+	t.Setenv(AdminOnlyFeaturesEnv, "studio, links")
+	require.Equal(t, []string{"studio", "links"}, Load().AdminOnlyFeatures)
+}
+
+func TestAdminOnlyFeaturesRejectUnknownFeatures(t *testing.T) {
+	t.Setenv(AdminOnlyFeaturesEnv, "studio,calendar")
+	err := Load().ValidateManagedSettings()
+	require.ErrorContains(t, err, "unknown features: calendar")
+}
+
+func TestAdminOnlyFeaturesAreAnAdminManagedSetting(t *testing.T) {
+	definition, ok := ManagedSettingDefinitionFor(AdminOnlyFeaturesEnv)
+	require.True(t, ok)
+	require.Equal(t, ManagedSettingList, definition.Kind)
+
+	cfg := Load()
+	require.NoError(t, cfg.ApplyManagedValue(AdminOnlyFeaturesEnv, "grow, sso"))
+	require.Equal(t, []string{"grow", "sso"}, cfg.AdminOnlyFeatures)
+	value, err := cfg.ManagedValue(AdminOnlyFeaturesEnv)
+	require.NoError(t, err)
+	require.Equal(t, "grow, sso", value)
+}
