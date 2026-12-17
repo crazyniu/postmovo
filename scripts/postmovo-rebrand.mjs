@@ -20,10 +20,17 @@ const supportEmail = "support@postmovo.com";
 // The standalone product name: not part of an identifier, header or path.
 const productName = /(?<![\w/-])OpenPost(?![\w/-])/g;
 
-// "an OpenPost account" reads "a PostMovo account" once renamed.
+// "an OpenPost account" reads "a PostMovo account" once renamed. The TOTP
+// label path ("/OpenPost:user") carries the issuer name too.
 function renameProduct(text) {
-  return text.replace(productName, brand).replace(/\b([Aa])n PostMovo\b/g, "$1 PostMovo");
+  return text
+    .replace(productName, brand)
+    .replaceAll("/OpenPost:", `/${brand}:`)
+    .replace(/\b([Aa])n PostMovo\b/g, "$1 PostMovo");
 }
+
+// Test fixtures where "OpenPost" is a social account's handle, not the product.
+const accountHandle = /\b(AuthorName|Username|Handle|account_username):\s*["']OpenPost/;
 
 // Copy that describes upstream's operator rather than the product.
 const messageOverrides = {
@@ -74,6 +81,7 @@ function rewriteCodeLines(source) {
         return line;
       }
       if (trimmed.startsWith("//") || trimmed.startsWith("*")) return line;
+      if (accountHandle.test(line)) return line;
       return renameProduct(line);
     })
     .join("\n");
@@ -96,10 +104,11 @@ for (const file of await listFiles("apps/web/messages", (f) => f.endsWith(".json
   });
 }
 
-// 2. Web app source: strings, markup and metadata.
+// 2. Web app source: strings, markup and metadata, including the tests that
+// assert them.
 const webFiles = await listFiles(
   "apps/web/src",
-  (f) => /\.(svelte|ts)$/.test(f) && !f.includes("/paraglide/") && !/\.(test|spec)\.ts$/.test(f),
+  (f) => /\.(svelte|ts)$/.test(f) && !f.includes("/paraglide/"),
 );
 for (const file of webFiles) {
   await rewrite(file, (source) =>

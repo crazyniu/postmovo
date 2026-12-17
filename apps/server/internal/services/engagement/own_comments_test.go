@@ -81,7 +81,7 @@ func TestPersistEngagementCommentsExcludesOwnRepliesAndDedupesNotifications(t *t
 		// Case 2: reply sent via OpenPost where Instagram omitted both from and username.
 		{ID: "reply-via-openpost", ParentID: "fan-comment", Text: "Thanks for commenting!", IsOurs: false},
 		// Case 3: native Instagram reply where from.id differs (e.g. app-scoped IGSID) but username matches our handle.
-		{ID: "reply-ig-login", ParentID: "fan-comment", AuthorID: "260000000999", AuthorName: "PostMovo", Text: "Native IG reply", IsOurs: false},
+		{ID: "reply-ig-login", ParentID: "fan-comment", AuthorID: "260000000999", AuthorName: "OpenPost", Text: "Native IG reply", IsOurs: false},
 		// Case 4: genuine fan comment.
 		{ID: "fan-comment", AuthorID: "fan-1", AuthorName: "fan", Text: "Love this!", IsOurs: false},
 	}

@@ -19,7 +19,7 @@ const pendingSelection = {
 	options: [
 		{
 			id: 'page_1',
-			display_name: 'OpenPost Page',
+			display_name: 'PostMovo Page',
 			username: 'openpost',
 			kind: 'page',
 			description: 'Main brand page',
@@ -88,7 +88,7 @@ describe('account OAuth callback selection flow', () => {
 				})
 			)
 			.toBeVisible();
-		await expect.element(screen.getByText('OpenPost Page')).toBeVisible();
+		await expect.element(screen.getByText('PostMovo Page')).toBeVisible();
 		expect(screen.container.textContent).toMatch(/Facebook\s*·\s*openpost\s*·\s*page/);
 		await expect.element(screen.getByText('followers: 1,240')).toBeVisible();
 		await expect

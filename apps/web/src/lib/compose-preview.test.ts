@@ -226,10 +226,10 @@ it('projects an account-specific cover frame and Mastodon focal point without ch
 
 describe('link card metadata', () => {
 	const page = {
-		title: 'OpenPost',
+		title: 'PostMovo',
 		description: 'The all-in-one content team',
 		image_url: 'https://postmovo.com/og.png',
-		site_name: 'OpenPost'
+		site_name: 'PostMovo'
 	};
 	function preview(platform: string, settings = {}) {
 		return buildComposerPreview({
@@ -251,7 +251,7 @@ describe('link card metadata', () => {
 		expect(previewCardURLs(model)).toEqual(['https://postmovo.com']);
 		const card = withLinkMetadata(model, new Map([['https://postmovo.com', page]])).card;
 		expect(card).toMatchObject({
-			title: 'OpenPost',
+			title: 'PostMovo',
 			description: 'The all-in-one content team',
 			imageUrl: 'https://postmovo.com/og.png',
 			domain: 'postmovo.com'
@@ -265,7 +265,7 @@ describe('link card metadata', () => {
 		);
 	});
 
-	it('fills Bluesky cards, which OpenPost completes from the page', () => {
+	it('fills Bluesky cards, which PostMovo completes from the page', () => {
 		const model = preview('bluesky', { link_url: 'https://postmovo.com' });
 		expect(previewCardURLs(model)).toEqual(['https://postmovo.com']);
 		expect(withLinkMetadata(model, new Map([['https://postmovo.com', page]])).card?.imageUrl).toBe(

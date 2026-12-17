@@ -100,7 +100,7 @@ func TestTOTPRecoveryCodeLifecycle(t *testing.T) {
 	}
 	require.Equal(t, "otpauth", setupURI.Scheme)
 	require.Equal(t, "totp", setupURI.Host)
-	require.Equal(t, "/OpenPost:user@example.com", setupURI.Path)
+	require.Equal(t, "/PostMovo:user@example.com", setupURI.Path)
 	require.Equal(t, "PostMovo", setupURI.Query().Get("issuer"))
 	if subtle.ConstantTimeCompare(
 		[]byte(setupBody.Body.ManualEntryKey),

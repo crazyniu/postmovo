@@ -536,7 +536,7 @@ async function freshRenderDigest(page: ImageEditorPage, selectedIDs: string[]): 
 	}
 }
 
-describe('OpenPost Image Editor Fabric reconciliation', () => {
+describe('PostMovo Image Editor Fabric reconciliation', () => {
 	it('persists a rotated mixed selection without changing its rendered pixels', async () => {
 		interface ActiveSelectionFixture {
 			set(updates: { angle: number }): void;
@@ -606,7 +606,7 @@ describe('OpenPost Image Editor Fabric reconciliation', () => {
 	});
 });
 
-describe('OpenPost Image Editor text layer outlines', () => {
+describe('PostMovo Image Editor text layer outlines', () => {
 	function textLayer(): ImageEditorLayer {
 		return {
 			...renderLayer('text', 40, 40, 260, 100),
@@ -767,7 +767,7 @@ it('scales nested mixed selection glyphs with geometry, history and export', asy
 	}
 });
 
-describe('OpenPost Image Editor canvas pointer selection', () => {
+describe('PostMovo Image Editor canvas pointer selection', () => {
 	interface PointerAdapterInternals {
 		canvas: { upperCanvasEl: HTMLCanvasElement };
 		selectedIDs(): string[];
