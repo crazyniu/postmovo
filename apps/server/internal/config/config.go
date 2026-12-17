@@ -1055,10 +1055,7 @@ func (c *Config) ValidateManagedSettings() error {
 	if c.DisableTikTokDirectPost && c.DisableTikTokInboxUpload {
 		return fmt.Errorf("OPENPOST_DISABLE_TIKTOK_DIRECT_POST and OPENPOST_DISABLE_TIKTOK_INBOX_UPLOAD cannot both be true; TikTok needs at least one posting mode")
 	}
-	if err := validateAdminOnlyFeatures(c.AdminOnlyFeatures); err != nil {
-		return err
-	}
-	return nil
+	return validateAdminOnlyFeatures(c.AdminOnlyFeatures)
 }
 
 func (c *Config) missingCloudAccountConfig() []string {
