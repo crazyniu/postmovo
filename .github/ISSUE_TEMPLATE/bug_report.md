@@ -59,4 +59,4 @@ Add any other details needed to understand or reproduce the problem.
 
 - [ ] I have searched for similar issues
 - [ ] I have included all information requested above
-- [ ] This is not a security vulnerability (if so, please email openpost+security@rgo.pt)
+- [ ] This is not a security vulnerability (if so, please email security@postmovo.com)

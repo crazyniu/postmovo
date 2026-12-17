@@ -9,7 +9,7 @@ PostMovo is a fork of [OpenPost](https://github.com/getopenpost/openpost), licen
 
 ## Repositories
 
-- `crazyniu/postmovo` is public. It is both the open-source project and where development happens: code, issues and pull requests live here.
+- `crazyniu/postmovo` is private until PostMovo launches, then becomes the public open-source repository. Code, issues and pull requests live here. Write everything as if it were already public.
 - Internal documents (the PRD, assessments, platform application records) live in a separate private repository. Locally, clone it into `docs/postmovo/`; that folder is ignored by Git, and the `repository-policy` check fails if anything under it is committed.
 
 ## Development environment
@@ -30,7 +30,7 @@ PostMovo is a fork of [OpenPost](https://github.com/getopenpost/openpost), licen
 
 ## Branches and pull requests
 
-- The trunk is `dev/postmovo-brand`, the default branch. Every change lands there through a pull request. The branch ruleset covers the trunk and `main`: it blocks direct pushes, force pushes and deletion, allows only squash merges, and requires `repository-policy` and `CI result`.
+- The trunk is `dev/postmovo-brand`, the default branch. Every change lands there through a pull request. While the repository is private, GitHub's free plan does not enforce rulesets; follow the same rules anyway. The branch ruleset covers the trunk and `main`: it blocks direct pushes, force pushes and deletion, allows only squash merges, and requires `repository-policy` and `CI result`.
 - Work on a short-lived branch named `<type>/<short-slug>`, for example `feat/connect-sessions` or `fix/tiktok-privacy-default`.
 - Squash-merge into the trunk and delete the branch. The pull request title becomes the commit title, so it follows the commit rules below.
 - Pushing a branch, opening its pull request and merging it once checks pass are part of the normal flow and need no separate request. Never bypass the ruleset with administrator rights.
@@ -65,7 +65,7 @@ Upstream ships often. Every line we change can conflict on the next sync.
 Users of a hosted AGPL program must be able to get the source of the version they use.
 
 - Deploy only commits that are in this repository.
-- Point the source links in the app, the website, the plan catalog and the container image at this repository. Today they still point to upstream.
+- Point the source links in the app, the website, the plan catalog and the container image at this repository.
 - Keep `LICENSE`, `licenses/` and the other third-party notices intact, and credit OpenPost as the upstream project.
 
 ## CI
@@ -78,7 +78,7 @@ Users of a hosted AGPL program must be able to get the source of the version the
 
 ## Secrets
 
-- This repository is public. Never commit credentials, provider app secrets, tokens, dotenv files or production data.
+- This repository becomes public at launch, history included. Never commit credentials, provider app secrets, tokens, dotenv files or production data.
 - Provider app credentials go in environment variables, the file named by `OPENPOST_PROVIDER_APPS_FILE`, or the instance admin screen.
 
 ## Deployment
@@ -94,3 +94,5 @@ Users of a hosted AGPL program must be able to get the source of the version the
 - `.github/workflows/repository-policy.yml`: a check the ruleset requires.
 - `.gitignore`: ignores `/docs/postmovo/` for the local checkout of the internal documents.
 - `AGENTS.md`: the PostMovo fork section and the routing row for the internal documents.
+- `README.md`: rewritten for PostMovo; it credits OpenPost. `.github` contacts and the security address point to PostMovo.
+- Source links: the plan catalog, container image label, MCP server card, `config/public-brand.json`, update check and GitHub star count point at this repository; the feedback link defaults to `mailto:support@postmovo.com`.

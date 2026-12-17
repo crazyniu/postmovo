@@ -9,7 +9,7 @@ Product copy calls these posts and variants. `Publication` and `Rendition` remai
 
 ## PostMovo fork
 
-This repository is PostMovo, a public fork of OpenPost. Read [the fork conventions](docs/development/postmovo-fork.md) before changing anything; where they differ from this guide, they win.
+This repository is PostMovo, a fork of OpenPost, private until launch. Read [the fork conventions](docs/development/postmovo-fork.md) before changing anything; where they differ from this guide, they win.
 
 - Merge every change into the trunk `dev/postmovo-brand` through a pull request. Never commit to `main`: it is the production line and moves only with the owner's confirmation.
 - Write everything in this repository in English. Internal documents live in a private repository, checked out at the Git-ignored `docs/postmovo/`; never commit them here.
