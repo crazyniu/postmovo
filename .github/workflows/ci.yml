@@ -5,13 +5,15 @@ name: CI
 # and tests, web lint and types, unit tests, and the production web build.
 # Upstream's public-site contracts, browser suites, package, mobile, image and
 # release jobs are not used here.
+#
+# Every run ends with the `CI result` job, the check the branch ruleset requires.
+# Changes that touch only Markdown, docs/ or changes/ skip the backend and web
+# jobs, and `CI result` still passes.
 
 on:
   pull_request:
-    paths-ignore: ["**/*.md", "docs/**", "changes/**"]
   push:
     branches: [main, dev/postmovo-brand]
-    paths-ignore: ["**/*.md", "docs/**", "changes/**"]
   workflow_dispatch:
 
 permissions:
@@ -22,8 +24,34 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  changes:
+    name: Changes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - id: filter
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          code=true
+          if [ "$EVENT" != workflow_dispatch ] && [ -n "$BASE" ] && git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            if ! git diff --name-only "$BASE" HEAD | grep -qvE '(\.md$|^docs/|^changes/)'; then
+              code=false
+            fi
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "Code changed: $code"
+
   backend:
     name: Backend (${{ matrix.shard }})
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     # Go tests need PostgreSQL; the role is a superuser so tests can clone databases.
@@ -77,6 +105,8 @@ jobs:
 
   web:
     name: Web
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -101,3 +131,20 @@ jobs:
           bunx turbo run test --filter @openpost/query-catalog --filter @openpost/telemetry --filter @openpost/social-preview
       - name: Production build
         run: bun run build -- frontend
+
+  result:
+    name: CI result
+    if: always()
+    needs: [changes, backend, web]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          for result in $RESULTS; do
+            case "$result" in
+              success | skipped) ;;
+              *) echo "A CI job ended with: $result"; exit 1 ;;
+            esac
+          done
