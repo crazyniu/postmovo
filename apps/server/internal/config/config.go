@@ -60,6 +60,7 @@ type Config struct {
 	OAuthDCR                                 bool
 	MCPMode                                  string
 	PublicProfilesEnabled                    bool
+	AdminOnlyFeatures                        []string
 	LinkSharedHost, LinkCNAME, LinkCountryDB string
 	LinkStopIssuance                         bool
 	FrontendURL                              string
@@ -490,6 +491,7 @@ func finalizeLoadedConfig(cfg *Config, encryptionKeyIDErr error) {
 	mediaSigningKey, mediaSigningKeyErr := getEncryptionKeyringEnvDefault("OPENPOST_MEDIA_SIGNING_KEY", cfg.EncryptionKey)
 	cfg.MediaSigningKey = mediaSigningKey
 	cfg.setEncryptionKeyringLoadError(mediaSigningKeyErr)
+	cfg.AdminOnlyFeatures = loadAdminOnlyFeatures()
 	cfg.TrustedProxyCIDRs = nil
 	for _, cidr := range strings.Split(getEnvDefault("OPENPOST_TRUSTED_PROXY_CIDRS", ""), ",") {
 		if cidr = strings.TrimSpace(cidr); cidr != "" {
@@ -1052,6 +1054,9 @@ func (c *Config) ValidateManagedSettings() error {
 	}
 	if c.DisableTikTokDirectPost && c.DisableTikTokInboxUpload {
 		return fmt.Errorf("OPENPOST_DISABLE_TIKTOK_DIRECT_POST and OPENPOST_DISABLE_TIKTOK_INBOX_UPLOAD cannot both be true; TikTok needs at least one posting mode")
+	}
+	if err := validateAdminOnlyFeatures(c.AdminOnlyFeatures); err != nil {
+		return err
 	}
 	return nil
 }
