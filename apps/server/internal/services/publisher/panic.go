@@ -25,7 +25,7 @@ func (e *renditionRecoveryError) DeliveryFailure() deliveryfailure.Failure {
 		Code:      "publication_recovery_pending",
 		Retryable: true,
 		Action:    deliveryfailure.ActionRetry,
-		Message:   "Publishing was interrupted. OpenPost will check the saved delivery before sending again.",
+		Message:   "Publishing was interrupted. PostMovo will check the saved delivery before sending again.",
 	}
 }
 

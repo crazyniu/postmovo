@@ -58,7 +58,7 @@ type AppBrandingProfileInput struct {
 type AppBrandingSettings struct {
 	WorkspaceID    string  `json:"workspace_id"`
 	OrganizationID string  `json:"organization_id"`
-	Enabled        bool    `json:"enabled" doc:"Whether the organization's name and logo replace OpenPost in the app"`
+	Enabled        bool    `json:"enabled" doc:"Whether the organization's name and logo replace PostMovo in the app"`
 	Organization   Profile `json:"organization" doc:"The organization's branding; its name defaults to the organization name"`
 	Revision       int     `json:"revision"`
 	Effective      Profile `json:"effective" doc:"What the app shows in this workspace"`
@@ -68,7 +68,7 @@ type AppBrandingSettings struct {
 //nolint:revive // OpenAPI schemas share a global registry; the prefix prevents collisions.
 type AppBrandingUpdate struct {
 	ExpectedRevision int          `json:"expected_revision" minimum:"0"`
-	Enabled          bool         `json:"enabled" doc:"Show the organization's name and logo instead of OpenPost"`
+	Enabled          bool         `json:"enabled" doc:"Show the organization's name and logo instead of PostMovo"`
 	Profile          ProfileInput `json:"profile"`
 }
 
@@ -91,7 +91,7 @@ type Service struct {
 func New(db *bun.DB, storage mediastore.BlobStorage) *Service {
 	return &Service{db: db, storage: storage}
 }
-func Default() Profile { return Profile{DisplayName: "OpenPost"} }
+func Default() Profile { return Profile{DisplayName: "PostMovo"} }
 
 // load reads the organization's branding. Without a saved name it uses the
 // organization name, so turning branding on never shows a blank.

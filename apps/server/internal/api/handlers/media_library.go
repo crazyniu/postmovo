@@ -430,7 +430,7 @@ func (h *MediaHandler) getMediaUsage(ctx context.Context, input *GetMediaUsageIn
 	}
 	otherUsage, err := h.nonPublicationMediaUsage(ctx, media.WorkspaceID, input.PathID)
 	if err != nil {
-		return nil, huma.Error500InternalServerError("failed to fetch OpenPost Image Editor media usage")
+		return nil, huma.Error500InternalServerError("failed to fetch PostMovo Image Editor media usage")
 	}
 	usage = append(usage, otherUsage...)
 

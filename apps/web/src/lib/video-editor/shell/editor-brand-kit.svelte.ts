@@ -179,7 +179,7 @@ export function provideEditorBrandKit(env: {
 				: await importCollectedFont(file, {
 						projectId: targetProjectID,
 						attribution: {
-							provider: 'OpenPost brand kit',
+							provider: 'PostMovo brand kit',
 							sourceId: selection.assetID,
 							license: 'Workspace asset'
 						}

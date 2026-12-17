@@ -47,10 +47,10 @@ func validateImageEditorMediaReferences(
 	}
 	valid, err := allEditorMediaBelongToWorkspace(ctx, db, workspaceID, ids, "")
 	if err != nil {
-		return huma.Error500InternalServerError("failed to validate OpenPost Image Editor media")
+		return huma.Error500InternalServerError("failed to validate PostMovo Image Editor media")
 	}
 	if !valid {
-		return huma.Error400BadRequest("every OpenPost Image Editor media reference must belong to the workspace")
+		return huma.Error400BadRequest("every PostMovo Image Editor media reference must belong to the workspace")
 	}
 	return nil
 }
@@ -71,7 +71,7 @@ func resolveImageEditorDimensions(presetKey string, customWidth, customHeight in
 			return preset.WidthPX, preset.HeightPX, key, nil
 		}
 	}
-	return 0, 0, "", fmt.Errorf("unknown OpenPost Image Editor preset")
+	return 0, 0, "", fmt.Errorf("unknown PostMovo Image Editor preset")
 }
 
 func validateImageEditorDimensions(width, height int) error {
@@ -87,7 +87,7 @@ func validateImageEditorDimensions(width, height int) error {
 //nolint:gocyclo // Document validation reports precise failures across bounded pages and hierarchy.
 func validateImageEditorPayload(payload ImageEditorDocumentPayload) error {
 	if payload.SchemaVersion != 1 && payload.SchemaVersion != imageEditorSchemaVersion {
-		return fmt.Errorf("unsupported OpenPost Image Editor schema version")
+		return fmt.Errorf("unsupported PostMovo Image Editor schema version")
 	}
 	if strings.TrimSpace(payload.Title) == "" || len([]rune(payload.Title)) > 160 {
 		return fmt.Errorf("image editor title must be between 1 and 160 characters")
@@ -140,7 +140,7 @@ func validateImageEditorPayload(payload ImageEditorDocumentPayload) error {
 
 func validateImageEditorPage(payload ImageEditorDocumentPayload, page ImageEditorPagePayload, pageIDs, layerIDs map[string]struct{}) error {
 	if strings.TrimSpace(page.ID) == "" {
-		return fmt.Errorf("every OpenPost Image Editor page requires an ID")
+		return fmt.Errorf("every PostMovo Image Editor page requires an ID")
 	}
 	if _, exists := pageIDs[page.ID]; exists {
 		return fmt.Errorf("image editor page IDs must be unique")
@@ -155,7 +155,7 @@ func validateImageEditorPage(payload ImageEditorDocumentPayload, page ImageEdito
 		return err
 	}
 	if len(page.Layers) > imageEditorMaxLayersPerPage {
-		return fmt.Errorf("an OpenPost Image Editor page cannot contain more than %d layers", imageEditorMaxLayersPerPage)
+		return fmt.Errorf("a PostMovo Image Editor page cannot contain more than %d layers", imageEditorMaxLayersPerPage)
 	}
 	if err := validateImageEditorPageTextSchema(payload.SchemaVersion, page.Layers); err != nil {
 		return err
@@ -222,7 +222,7 @@ func collectImageEditorPageLayers(page ImageEditorPagePayload, layerIDs map[stri
 	parents := make(map[string]string, len(page.Layers))
 	for _, layer := range page.Layers {
 		if strings.TrimSpace(layer.ID) == "" {
-			return nil, nil, fmt.Errorf("every OpenPost Image Editor layer requires an ID")
+			return nil, nil, fmt.Errorf("every PostMovo Image Editor layer requires an ID")
 		}
 		if _, exists := layerIDs[layer.ID]; exists {
 			return nil, nil, fmt.Errorf("image editor layer IDs must be unique across the document")
@@ -318,7 +318,7 @@ func validateImageEditorPageBackground(page ImageEditorPagePayload) error {
 
 func validateTransparentImageEditorBackground(background *ImageEditorPageBackground) error {
 	if background.Gradient != nil || background.Image != nil {
-		return fmt.Errorf("transparent OpenPost Image Editor backgrounds cannot include fill properties")
+		return fmt.Errorf("transparent PostMovo Image Editor backgrounds cannot include fill properties")
 	}
 	return nil
 }
@@ -327,14 +327,14 @@ func validateSolidImageEditorBackground(background *ImageEditorPageBackground) e
 	if !imageEditorHexColor.MatchString(background.Color) ||
 		background.Gradient != nil ||
 		background.Image != nil {
-		return fmt.Errorf("solid OpenPost Image Editor backgrounds are invalid")
+		return fmt.Errorf("solid PostMovo Image Editor backgrounds are invalid")
 	}
 	return nil
 }
 
 func validateGradientImageEditorBackground(background *ImageEditorPageBackground) error {
 	if background.Image != nil {
-		return fmt.Errorf("gradient OpenPost Image Editor backgrounds cannot include an image")
+		return fmt.Errorf("gradient PostMovo Image Editor backgrounds cannot include an image")
 	}
 	return validateImageEditorGradient(background.Gradient)
 }
@@ -344,7 +344,7 @@ func validateImageImageEditorBackground(background *ImageEditorPageBackground) e
 		background.Image == nil ||
 		strings.TrimSpace(background.Image.MediaID) == "" ||
 		!oneOfImageEditorString(background.Image.Fit, "cover", "contain", "stretch") {
-		return fmt.Errorf("image OpenPost Image Editor backgrounds are invalid")
+		return fmt.Errorf("image PostMovo Image Editor backgrounds are invalid")
 	}
 	return nil
 }
@@ -366,7 +366,7 @@ func validateImageEditorLayer(layer ImageEditorLayer) error {
 	case "group":
 		return validateImageEditorGroupLayer(layer)
 	default:
-		return fmt.Errorf("unsupported OpenPost Image Editor layer type")
+		return fmt.Errorf("unsupported PostMovo Image Editor layer type")
 	}
 }
 

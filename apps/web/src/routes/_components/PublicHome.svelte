@@ -57,7 +57,7 @@ FIRST VIEWPORT: Brand and sign-in sit above the offer; entry price and trial ter
 			>
 				<Logo width={36} height={28} decorative />
 				<span class="font-brand text-sm leading-none font-semibold tracking-[-0.02em]"
-					>OpenPost</span
+					>PostMovo</span
 				>
 			</a>
 			<div class="flex items-center gap-1.5">

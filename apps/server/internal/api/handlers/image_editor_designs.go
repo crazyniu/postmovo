@@ -44,7 +44,7 @@ func (h *ImageEditorHandler) listDesigns(ctx context.Context, input *ListImageEd
 	}
 	total, err := query.Count(ctx)
 	if err != nil {
-		return nil, huma.Error500InternalServerError("failed to count OpenPost Image Editor designs")
+		return nil, huma.Error500InternalServerError("failed to count PostMovo Image Editor designs")
 	}
 	var rows []struct {
 		models.DesignDocument
@@ -77,7 +77,7 @@ func (h *ImageEditorHandler) listDesigns(ctx context.Context, input *ListImageEd
 		Offset(int64(input.Offset)).
 		Scan(ctx, &rows)
 	if err != nil {
-		return nil, huma.Error500InternalServerError("failed to list OpenPost Image Editor designs")
+		return nil, huma.Error500InternalServerError("failed to list PostMovo Image Editor designs")
 	}
 	out := &ListImageEditorDesignsOutput{}
 	out.Body.Total = int(total)
@@ -192,7 +192,7 @@ func (h *ImageEditorHandler) completeDesignCreation(ctx context.Context, documen
 				return &CreateImageEditorDesignOutput{Body: *response}, nil
 			}
 		}
-		return nil, huma.Error500InternalServerError("failed to create OpenPost Image Editor design")
+		return nil, huma.Error500InternalServerError("failed to create PostMovo Image Editor design")
 	}
 	response, err := h.documentResponse(ctx, document.ID)
 	if err != nil {
@@ -240,7 +240,7 @@ func (h *ImageEditorHandler) resolveCreateDesignRequest(
 		Where("id = ? AND workspace_id = ? AND created_by_id = ?", documentID, workspaceID, userID).
 		Exists(ctx)
 	if err != nil {
-		return "", nil, huma.Error500InternalServerError("failed to check OpenPost Image Editor design request")
+		return "", nil, huma.Error500InternalServerError("failed to check PostMovo Image Editor design request")
 	}
 	if !exists {
 		return documentID, nil, nil
@@ -325,7 +325,7 @@ func (h *ImageEditorHandler) updateDesign(ctx context.Context, input *UpdateImag
 		return nil, err
 	}
 	if document.Revision != input.Body.ExpectedRevision {
-		return nil, huma.NewError(http.StatusConflict, "OpenPost Image Editor design changed elsewhere; reload or save a copy")
+		return nil, huma.NewError(http.StatusConflict, "PostMovo Image Editor design changed elsewhere; reload or save a copy")
 	}
 	if err := h.validateMediaReferences(
 		ctx,
@@ -384,11 +384,11 @@ func (h *ImageEditorHandler) updateDesign(ctx context.Context, input *UpdateImag
 		)
 	})
 	if errors.Is(err, errImageEditorRevisionConflict) {
-		return nil, huma.NewError(http.StatusConflict, "OpenPost Image Editor design changed elsewhere; reload or save a copy")
+		return nil, huma.NewError(http.StatusConflict, "PostMovo Image Editor design changed elsewhere; reload or save a copy")
 	}
 	if err != nil {
-		log.Printf("failed to save OpenPost Image Editor design %s: %v", document.ID, err)
-		return nil, huma.Error500InternalServerError("failed to save OpenPost Image Editor design")
+		log.Printf("failed to save PostMovo Image Editor design %s: %v", document.ID, err)
+		return nil, huma.Error500InternalServerError("failed to save PostMovo Image Editor design")
 	}
 	response, err := h.documentResponse(ctx, document.ID)
 	if err != nil {
@@ -416,11 +416,11 @@ func (h *ImageEditorHandler) deleteDesign(ctx context.Context, input *DeleteImag
 		Where("id = ? AND deleted_at IS NULL", document.ID).
 		Exec(ctx)
 	if err != nil {
-		return nil, huma.Error500InternalServerError("failed to delete OpenPost Image Editor design")
+		return nil, huma.Error500InternalServerError("failed to delete PostMovo Image Editor design")
 	}
 	affected, _ := result.RowsAffected()
 	if affected == 0 {
-		return nil, huma.Error404NotFound("OpenPost Image Editor design not found")
+		return nil, huma.Error404NotFound("PostMovo Image Editor design not found")
 	}
 	return &DeleteImageEditorDesignOutput{Body: struct {
 		Deleted bool `json:"deleted"`
@@ -434,7 +434,7 @@ func (h *ImageEditorHandler) restoreDesign(ctx context.Context, input *DeleteIma
 	var document models.DesignDocument
 	err := h.db.NewSelect().Model(&document).Where("id = ? AND deleted_at IS NOT NULL", input.PathID).Scan(ctx)
 	if errors.Is(err, sql.ErrNoRows) {
-		return nil, huma.Error404NotFound("trashed OpenPost Image Editor design not found")
+		return nil, huma.Error404NotFound("trashed PostMovo Image Editor design not found")
 	}
 	if err != nil {
 		return nil, huma.Error500InternalServerError("failed to load trashed design")
@@ -481,7 +481,7 @@ func (h *ImageEditorHandler) toggleDesignFavorite(ctx context.Context, input *To
 		WherePK().
 		Exec(ctx)
 	if err != nil {
-		return nil, huma.Error500InternalServerError("failed to update OpenPost Image Editor design favorite")
+		return nil, huma.Error500InternalServerError("failed to update PostMovo Image Editor design favorite")
 	}
 	out := &ToggleImageEditorDesignFavoriteOutput{}
 	out.Body.IsFavorite = document.IsFavorite
@@ -530,7 +530,7 @@ func (h *ImageEditorHandler) duplicateDesign(ctx context.Context, input *Duplica
 		}
 		return replaceImageEditorMediaReferences(txCtx, tx, document, payload.Pages)
 	}); err != nil {
-		return nil, huma.Error500InternalServerError("failed to duplicate OpenPost Image Editor design")
+		return nil, huma.Error500InternalServerError("failed to duplicate PostMovo Image Editor design")
 	}
 	response, err := h.documentResponse(ctx, document.ID)
 	if err != nil {

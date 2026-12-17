@@ -18,7 +18,7 @@ func seedGuardedWorkspace(t *testing.T) *bun.DB {
 	db.SetMaxOpenConns(4)
 	for _, statement := range []string{
 		`INSERT INTO users (id, email) VALUES ('admin-1', 'admin@example.test')`,
-		`INSERT INTO organizations (id, name, created_by) VALUES ('org-1', 'OpenPost', 'admin-1')`,
+		`INSERT INTO organizations (id, name, created_by) VALUES ('org-1', 'PostMovo', 'admin-1')`,
 		`INSERT INTO workspaces (id, organization_id, name) VALUES ('workspace-1', 'org-1', 'Main'), ('workspace-2', 'org-1', 'Second')`,
 	} {
 		_, err := db.ExecContext(t.Context(), statement)

@@ -23,7 +23,7 @@ func openRouterConfigs(cfg *config.Config) (ai.OpenRouterConfig, ai.OpenRouterCo
 		BaseURL:            cfg.AIBaseURL,
 		CompatibleEndpoint: strings.TrimSpace(cfg.AIBaseURL) != "",
 		HTTPReferer:        cfg.PublicURL,
-		XTitle:             "OpenPost",
+		XTitle:             "PostMovo",
 	}
 	imageConfig := base
 	imageConfig.Provider = cfg.ImageCaptionProvider
@@ -48,7 +48,7 @@ func openRouterDecisionConfig(cfg *config.Config) (ai.OpenRouterConfig, bool) {
 		BaseURL:            cfg.AIBaseURL,
 		CompatibleEndpoint: strings.TrimSpace(cfg.AIBaseURL) != "",
 		HTTPReferer:        cfg.PublicURL,
-		XTitle:             "OpenPost",
+		XTitle:             "PostMovo",
 		Timeout:            contentAIRequestTimeout,
 		Provider:           cfg.EffectiveDecisionProvider(),
 		RequireZDR:         cfg.EffectiveDecisionRequireZDR(),

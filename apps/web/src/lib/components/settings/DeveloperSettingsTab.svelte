@@ -56,14 +56,14 @@
 	let mcpActivityLoading = $state(true);
 	let mcpActivityError = $state('');
 	let apiTokenBusy = $state(false);
-	let apiTokenName = $state('OpenPost MCP');
+	let apiTokenName = $state('PostMovo MCP');
 	let apiTokenScope = $state<APITokenScope>('mcp:read');
 	let apiTokenWorkspaceScope = $state('current');
 	let apiTokenExpiryPreset = $state<APITokenExpiryPreset>('90');
 	let apiTokenCustomExpiry = $state('');
 	let savedAPITokenDraft = $state(
 		JSON.stringify({
-			name: 'OpenPost MCP',
+			name: 'PostMovo MCP',
 			scope: 'mcp:read',
 			workspace: 'current',
 			expiry: '90',
@@ -391,7 +391,7 @@
 		resetAPITokenCopyFeedback();
 		revokeDialogOpen = false;
 		pendingTokenID = '';
-		apiTokenName = 'OpenPost MCP';
+		apiTokenName = 'PostMovo MCP';
 		apiTokenScope = 'mcp:read';
 		apiTokenWorkspaceScope = 'current';
 		apiTokenExpiryPreset = '90';

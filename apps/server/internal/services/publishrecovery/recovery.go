@@ -113,14 +113,14 @@ func recoverStaleJobTx(ctx context.Context, tx bun.Tx, jobID string, cutoff time
 	}
 	// A stale job without authorization targets has nothing it may safely
 	// resume, so it is quarantined rather than left to fail recovery forever.
-	return quarantineJob(ctx, tx, job.ID, "OpenPost did not resume this interrupted job because it has no authorized destinations. Review the post before publishing again.")
+	return quarantineJob(ctx, tx, job.ID, "PostMovo did not resume this interrupted job because it has no authorized destinations. Review the post before publishing again.")
 }
 
 // QuarantineUnscopedStaleJob fails a stale job whose payload names no
 // aggregate. It cannot become pending without a scope, and replaying it could
 // repeat a provider write that already happened.
 func QuarantineUnscopedStaleJob(ctx context.Context, tx bun.Tx, jobID string, cutoff time.Time) error {
-	const message = "OpenPost could not identify the post for this interrupted job, so it did not retry it. Review the post before publishing again."
+	const message = "PostMovo could not identify the post for this interrupted job, so it did not retry it. Review the post before publishing again."
 	result, err := tx.NewUpdate().Model((*models.Job)(nil)).
 		Set("status = ?", "failed").
 		Set("last_error = ?", message).
@@ -246,7 +246,7 @@ func usesCurrentAuthorization(ctx context.Context, db bun.IDB, jobID string) (bo
 }
 
 func quarantineProtectedJob(ctx context.Context, tx bun.Tx, jobID string) error {
-	return quarantineJob(ctx, tx, jobID, "Provider delivery may already have succeeded before authorization receipts were introduced. OpenPost preserved this job and did not retry it.")
+	return quarantineJob(ctx, tx, jobID, "Provider delivery may already have succeeded before authorization receipts were introduced. PostMovo preserved this job and did not retry it.")
 }
 
 func quarantineInvalidJob(ctx context.Context, tx bun.Tx, jobID string, err error) error {
@@ -255,7 +255,7 @@ func quarantineInvalidJob(ctx context.Context, tx bun.Tx, jobID string, err erro
 	if !errors.Is(err, errAuthorizationInvalid) && !errors.Is(err, errAuthorizationMissing) {
 		return err
 	}
-	return quarantineJob(ctx, tx, jobID, "OpenPost did not run this job because its authorization could not be verified. Review the post before retrying. Reason: "+err.Error())
+	return quarantineJob(ctx, tx, jobID, "PostMovo did not run this job because its authorization could not be verified. Review the post before retrying. Reason: "+err.Error())
 }
 
 func quarantineJob(ctx context.Context, tx bun.Tx, jobID, message string) error {

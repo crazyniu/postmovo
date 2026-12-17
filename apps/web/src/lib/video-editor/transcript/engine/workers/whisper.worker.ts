@@ -174,7 +174,7 @@ async function initPipeline(
 					postMain({ type: 'runtime', info: { backend: 'webgpu' } });
 				} catch (error) {
 					logger.warn(
-						`[OpenPost transcription] WebGPU initialization failed: ${
+						`[PostMovo transcription] WebGPU initialization failed: ${
 							error instanceof Error ? error.message : String(error)
 						}. Falling back to WASM.`
 					);

@@ -60,7 +60,7 @@ function response(): ImageEditorDocumentResponse {
 	};
 }
 
-describe('OpenPost Image Editor editor layer interactions', () => {
+describe('PostMovo Image Editor editor layer interactions', () => {
 	it('keeps new cover text readable over light and dark frames without restyling other designs', () => {
 		const editor = new ImageEditorController({
 			textAppearance: () => 'over-image'
@@ -97,8 +97,8 @@ describe('OpenPost Image Editor editor layer interactions', () => {
 		expect(added.transform.y + added.transform.height).toBeGreaterThan(700);
 		expect(added.text).toMatchObject({ color: '#ffffff', align: 'left' });
 
-		editor.updateTextContent(id, 'OpenPost 2.0 is live\nTry it today');
-		expect(editor.selectedLayers[0].name).toBe('OpenPost 2.0 is live');
+		editor.updateTextContent(id, 'PostMovo 2.0 is live\nTry it today');
+		expect(editor.selectedLayers[0].name).toBe('PostMovo 2.0 is live');
 		editor.updateLayer(id, { name: 'Headline' });
 		editor.updateTextContent(id, 'Launch week');
 		expect(editor.selectedLayers[0].name).toBe('Headline');

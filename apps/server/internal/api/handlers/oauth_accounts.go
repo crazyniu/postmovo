@@ -367,7 +367,7 @@ func (h *OAuthHandler) handleFeatureMessagingUpdate(ctx context.Context, account
 		}
 	}
 	if enabled && !supported {
-		return huma.Error400BadRequest("This network does not support messages in OpenPost. Use its own app to read and reply.")
+		return huma.Error400BadRequest("This network does not support messages in PostMovo. Use its own app to read and reply.")
 	}
 	if _, err := h.accountFeatures.BatchSave(ctx, account.WorkspaceID, actor, []accountfeatures.ChoiceInput{{
 		AccountID: account.ID,
@@ -387,7 +387,7 @@ func (h *OAuthHandler) handleLegacyMessagingUpdate(ctx context.Context, account 
 		capabilityState = map[string]string{}
 	}
 	if enabled && !accountMessagingSupported(account.Platform) {
-		return huma.Error400BadRequest("This network does not support messages in OpenPost. Use its own app to read and reply.")
+		return huma.Error400BadRequest("This network does not support messages in PostMovo. Use its own app to read and reply.")
 	}
 	capabilityState["messages_enabled"] = strings.TrimSpace(fmt.Sprintf("%t", enabled))
 	encoded, _ := json.Marshal(capabilityState)

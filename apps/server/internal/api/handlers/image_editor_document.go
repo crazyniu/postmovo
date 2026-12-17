@@ -359,10 +359,10 @@ func (h *ImageEditorHandler) loadDocument(ctx context.Context, id string) (*mode
 		Where("id = ? AND deleted_at IS NULL", id).
 		Scan(ctx)
 	if errors.Is(err, sql.ErrNoRows) {
-		return nil, huma.Error404NotFound("OpenPost Image Editor design not found")
+		return nil, huma.Error404NotFound("PostMovo Image Editor design not found")
 	}
 	if err != nil {
-		return nil, huma.Error500InternalServerError("failed to load OpenPost Image Editor design")
+		return nil, huma.Error500InternalServerError("failed to load PostMovo Image Editor design")
 	}
 	return &document, nil
 }
@@ -417,13 +417,13 @@ func imageEditorDocumentPayload(
 		Where("design_document_id = ?", document.ID).
 		OrderExpr("display_order ASC").
 		Scan(ctx); err != nil {
-		return payload, errors.New("failed to load OpenPost Image Editor pages")
+		return payload, errors.New("failed to load PostMovo Image Editor pages")
 	}
 	payload.Pages = make([]ImageEditorPagePayload, 0, len(pages))
 	for _, page := range pages {
 		var layers []ImageEditorLayer
 		if err := json.Unmarshal([]byte(page.SceneJSON), &layers); err != nil {
-			return payload, errors.New("OpenPost Image Editor design contains an invalid page")
+			return payload, errors.New("PostMovo Image Editor design contains an invalid page")
 		}
 		background := defaultImageEditorPageBackground(page.BackgroundColor)
 		var guides *ImageEditorPageGuides
@@ -438,7 +438,7 @@ func imageEditorDocumentPayload(
 			var storedColorGrade *ImageEditorColorGrade
 			storedBackground, storedGuides, storedColorGradeVersion, storedColorGrade, pageWidth, pageHeight, err = decodeImageEditorPageState(encoded, page.BackgroundColor)
 			if err != nil {
-				return payload, errors.New("OpenPost Image Editor design contains an invalid page background")
+				return payload, errors.New("PostMovo Image Editor design contains an invalid page background")
 			}
 			background = storedBackground
 			guides = storedGuides

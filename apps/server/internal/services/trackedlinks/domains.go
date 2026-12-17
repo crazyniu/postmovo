@@ -264,7 +264,7 @@ func (s *Service) domainLimit() int {
 func (s *Service) addDomain(ctx context.Context, db bun.IDB, workspaceID, userID, rawHostname string) (models.TrackedLinkDomain, error) {
 	var none models.TrackedLinkDomain
 	if s.cfg.CNAME == "" {
-		return none, conflict("This OpenPost installation has no CNAME target for link domains")
+		return none, conflict("This PostMovo installation has no CNAME target for link domains")
 	}
 	hostname, err := brandedHostname(rawHostname, s.cfg)
 	if err != nil {
@@ -380,7 +380,7 @@ func (s *Service) verifyDomain(ctx context.Context, workspaceID, hostname string
 
 func (s *Service) checkClaim(ctx context.Context, claim models.TrackedLinkDomain) error {
 	if s.cfg.CNAME == "" {
-		return conflict("This OpenPost installation has no CNAME target for link domains")
+		return conflict("This PostMovo installation has no CNAME target for link domains")
 	}
 	ctx, cancel := context.WithTimeout(ctx, verificationBudget)
 	defer cancel()
@@ -393,7 +393,7 @@ func (s *Service) checkClaim(ctx context.Context, claim models.TrackedLinkDomain
 	}
 	body, err := s.verifier.FetchProbe(ctx, "https://"+claim.Hostname+ProbePathPrefix+claim.ID)
 	if err != nil || subtle.ConstantTimeCompare([]byte(body), []byte(probeToken(claim))) != 1 {
-		return conflict("DNS is ready, but https://" + claim.Hostname + " does not reach OpenPost yet. The certificate can take a few minutes")
+		return conflict("DNS is ready, but https://" + claim.Hostname + " does not reach PostMovo yet. The certificate can take a few minutes")
 	}
 	return nil
 }

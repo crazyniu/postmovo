@@ -22,7 +22,7 @@ func mcpPlanSocialPostPrompt() map[string]any {
 	return map[string]any{
 		"name":        mcpPromptPlanPost,
 		"title":       "Plan a post",
-		"description": "Turn an idea into a workspace-aware OpenPost Post draft.",
+		"description": "Turn an idea into a workspace-aware PostMovo Post draft.",
 		"arguments": []map[string]any{
 			{"name": "idea", "description": "The source idea, note, link, or rough content to develop.", "required": true},
 			{"name": "workspace_id", "description": "Optional workspace ID if already known.", "required": false},
@@ -66,11 +66,11 @@ func mcpGetPrompt(raw json.RawMessage, readOnly ...bool) (any, *mcpError) {
 	}
 	params.Name = strings.TrimSpace(params.Name)
 	if len(readOnly) > 0 && readOnly[0] && params.Name != mcpPromptReviewQueue {
-		return nil, &mcpError{Code: -32602, Message: "this prompt requires mcp:full because it creates or changes OpenPost data"}
+		return nil, &mcpError{Code: -32602, Message: "this prompt requires mcp:full because it creates or changes PostMovo data"}
 	}
 	switch params.Name {
 	case mcpPromptPlanPost:
-		return mcpPromptResult("Plan an OpenPost Post draft from an idea.", mcpPlanPostPromptText(params.Arguments)), nil
+		return mcpPromptResult("Plan a PostMovo Post draft from an idea.", mcpPlanPostPromptText(params.Arguments)), nil
 	case mcpPromptRenditions:
 		return mcpPromptResult("Adapt a Post into platform-native variants.", mcpRenditionsPromptText(params.Arguments)), nil
 	case mcpPromptReviewQueue:
@@ -85,15 +85,15 @@ func (h *MCPHandler) listMCPResources() any {
 		"resources": []map[string]any{{
 			"uri":         mcpAppWidgetURI,
 			"name":        "openpost_scheduler",
-			"title":       "OpenPost Scheduler",
-			"description": "Renders OpenPost workspaces, accounts, media, Posts, Variants, schedules, and provider status in ChatGPT.",
+			"title":       "PostMovo Scheduler",
+			"description": "Renders PostMovo workspaces, accounts, media, Posts, Variants, schedules, and provider status in ChatGPT.",
 			"mimeType":    mcpAppWidgetMimeType,
 			"_meta":       h.mcpAppWidgetResourceMeta(),
 		}, {
 			"uri":         mcpUploadWidgetURI,
 			"name":        "openpost_local_media_upload",
-			"title":       "OpenPost local media upload",
-			"description": "Lets a person choose a local image or video and add it to an OpenPost workspace without exposing the upload credential to the model.",
+			"title":       "PostMovo local media upload",
+			"description": "Lets a person choose a local image or video and add it to a PostMovo workspace without exposing the upload credential to the model.",
 			"mimeType":    mcpAppWidgetMimeType,
 			"_meta":       h.mcpUploadWidgetResourceMeta(),
 		}},
@@ -145,7 +145,7 @@ func (h *MCPHandler) mcpUploadWidgetResourceMeta() map[string]any {
 	ui := map[string]any{"prefersBorder": true, "csp": standardCSP}
 	meta := map[string]any{
 		"ui":                         ui,
-		"openai/widgetDescription":   "Choose a local file and upload it to the selected OpenPost workspace.",
+		"openai/widgetDescription":   "Choose a local file and upload it to the selected PostMovo workspace.",
 		"openai/widgetPrefersBorder": true,
 		"openai/widgetCSP":           legacyCSP,
 	}
@@ -164,7 +164,7 @@ func (h *MCPHandler) mcpAppWidgetResourceMeta() map[string]any {
 	}
 	meta := map[string]any{
 		"ui":                         ui,
-		"openai/widgetDescription":   "OpenPost scheduler view for workspaces, accounts, media, Posts, Variants, schedules, and provider status.",
+		"openai/widgetDescription":   "PostMovo scheduler view for workspaces, accounts, media, Posts, Variants, schedules, and provider status.",
 		"openai/widgetPrefersBorder": true,
 		"openai/widgetCSP":           legacyCSP,
 	}
@@ -224,7 +224,7 @@ func mcpPromptResult(description, text string) map[string]any {
 
 func mcpPlanPostPromptText(args map[string]string) string {
 	return strings.TrimSpace(fmt.Sprintf(`
-Develop one post in OpenPost. Call the listed tools directly. On the compact endpoint, discover schemas with search_operations and use query_operation for reads or execute_operation for approved changes.
+Develop one post in PostMovo. Call the listed tools directly. On the compact endpoint, discover schemas with search_operations and use query_operation for reads or execute_operation for approved changes.
 
 Source idea:
 %s
@@ -240,7 +240,7 @@ workspace_id: %s
 
 func mcpRenditionsPromptText(args map[string]string) string {
 	return strings.TrimSpace(fmt.Sprintf(`
-Adapt an existing OpenPost Post into platform-native variants.
+Adapt an existing PostMovo Post into platform-native variants.
 
 workspace_id: %s
 post_id: %s
@@ -257,7 +257,7 @@ Workflow:
 
 func mcpReviewQueuePromptText(args map[string]string) string {
 	return strings.TrimSpace(fmt.Sprintf(`
-Review the OpenPost publishing queue and recommend useful next actions.
+Review the PostMovo publishing queue and recommend useful next actions.
 
 workspace_id: %s
 window: %s

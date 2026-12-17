@@ -247,7 +247,7 @@ func (s Service) chooseProfile(ctx context.Context, workspace, id string, setup 
 			return p, nil
 		}
 	}
-	p, err := s.Client.CreateProfile(ctx, setup.key, "OpenPost "+workspace, external)
+	p, err := s.Client.CreateProfile(ctx, setup.key, "PostMovo "+workspace, external)
 	if err != nil {
 		return zernio.Profile{}, s.providerError(ctx, setup.before, setup.key, err)
 	}

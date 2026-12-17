@@ -26,7 +26,7 @@ it('interpolates missing Cap click positions, preserving button timing', () => {
 	expect(cursorSpring(true, false).k).toBeGreaterThan(cursorSpring(false, true).k);
 	expect(cursorSpring(false, true).k).toBeGreaterThan(cursorSpring(false, false).k);
 });
-it('normalizes OpenPost pixel samples and rejects unsafe values and oversized projects', () => {
+it('normalizes PostMovo pixel samples and rejects unsafe values and oversized projects', () => {
 	const track = parseCursor(
 		JSON.stringify({ width: 200, height: 100, samples: [{ time: 0, x: 20, y: 80 }] })
 	);

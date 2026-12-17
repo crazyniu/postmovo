@@ -47,7 +47,7 @@ func (h *AppBrandingHandler) RegisterRoutes(api huma.API) {
 	auth := huma.Middlewares{middleware.AuthMiddleware(api, h.auth)}
 	path := "/app-branding/{workspace_id}"
 	huma.Register(api, huma.Operation{OperationID: "get-app-branding", Method: http.MethodGet, Path: path, Summary: "Get the organization branding shown in a workspace", Tags: []string{"App Branding"}, Middlewares: auth, Errors: []int{403, 503}}, h.get)
-	huma.Register(api, huma.Operation{OperationID: "update-app-branding", Method: http.MethodPut, Path: path, Summary: "Set the organization's name and logo and whether they replace OpenPost", Description: "Requires an Organization owner or admin. Applies to every workspace in the organization.", Tags: []string{"App Branding"}, Middlewares: auth, MaxBodyBytes: 2 * 1024 * 1024, Errors: []int{400, 403, 409, 503}}, h.save)
+	huma.Register(api, huma.Operation{OperationID: "update-app-branding", Method: http.MethodPut, Path: path, Summary: "Set the organization's name and logo and whether they replace PostMovo", Description: "Requires an Organization owner or admin. Applies to every workspace in the organization.", Tags: []string{"App Branding"}, Middlewares: auth, MaxBodyBytes: 2 * 1024 * 1024, Errors: []int{400, 403, 409, 503}}, h.save)
 	huma.Register(api, huma.Operation{OperationID: "get-app-branding-image", Method: http.MethodGet, Path: path + "/images/{id}", Summary: "Read an authorized app branding image", Responses: map[string]*huma.Response{"200": {Description: "PNG branding image", Content: map[string]*huma.MediaType{"image/png": {Schema: &huma.Schema{Type: "string", Format: "binary"}}}}}, Tags: []string{"App Branding"}, Middlewares: auth, Errors: []int{403, 503}}, h.image)
 }
 func brandingActor(ctx context.Context) appbranding.Actor {

@@ -78,7 +78,7 @@ type LinkDomain struct {
 	Hostname  string `json:"hostname"`
 	Status    string `json:"status" enum:"active,pending,disabled"`
 	Challenge string `json:"challenge,omitempty" doc:"TXT value for _openpost.<hostname>. Admins only"`
-	Shared    bool   `json:"shared" doc:"Run by this OpenPost installation for every Workspace"`
+	Shared    bool   `json:"shared" doc:"Run by this PostMovo installation for every Workspace"`
 }
 
 type TrackedLinkLibrary struct {

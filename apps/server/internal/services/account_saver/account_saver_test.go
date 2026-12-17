@@ -76,7 +76,7 @@ func TestSaveAccountsFromInputsKeepsDestinationsDistinctFromGrantSubject(t *test
 				},
 				{
 					Actor: accountSaverActor("user-1"), UserID: "user-1", WorkspaceID: "workspace-1", PlatformName: tc.provider,
-					AccountID: tc.secondID, AccountUsername: "OpenPost", Token: token,
+					AccountID: tc.secondID, AccountUsername: "PostMovo", Token: token,
 					CapabilityState: tc.secondCapabilities,
 				},
 			})

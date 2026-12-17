@@ -42,7 +42,7 @@ describe('document validation', () => {
 		};
 	}
 
-	describe('OpenPost Image Editor document contracts', () => {
+	describe('PostMovo Image Editor document contracts', () => {
 		it('opens and snapshots reactive template documents without sharing authored state', () => {
 			const original = blankImageEditorDocument(preset);
 			const reactive = new Proxy(original, {});
@@ -119,7 +119,7 @@ describe('document validation', () => {
 			});
 			expect(result.readOnly).toBe(true);
 			expect(result.document?.schema_version).toBe(99);
-			expect(result.error).toContain('newer OpenPost version');
+			expect(result.error).toContain('newer PostMovo version');
 		});
 
 		it('validates masks, curved text, blend modes, and layer shadows', () => {
@@ -134,7 +134,7 @@ describe('document validation', () => {
 					opacity: 1,
 					transform: defaultTransform(600, 180),
 					text: {
-						text: 'OpenPost',
+						text: 'PostMovo',
 						font_family: 'Geist Variable',
 						font_weight: 700,
 						font_style: 'normal',
@@ -186,7 +186,7 @@ describe('portable designs', () => {
 		profiles: []
 	};
 
-	describe('OpenPost Image Editor portable projects', () => {
+	describe('PostMovo Image Editor portable projects', () => {
 		it('reopens selected-range text emphasis without changing whole-layer defaults', async () => {
 			const document = blankImageEditorDocument(preset);
 			document.pages[0].layers.push({

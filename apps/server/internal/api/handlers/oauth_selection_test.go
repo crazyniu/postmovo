@@ -73,7 +73,7 @@ func (a *selectionTestAdapter) ListAccountSelections(_ context.Context, token *p
 	}
 	return []platform.AccountSelectionOption{
 		{ID: "page-1", DisplayName: "Main Page", Username: "main-page", Kind: "page"},
-		{ID: "page-2", DisplayName: "OpenPost Image Editor Page", Username: "studio", AvatarURL: "https://cdn.example/image-editor.png", Kind: "page"},
+		{ID: "page-2", DisplayName: "PostMovo Image Editor Page", Username: "studio", AvatarURL: "https://cdn.example/image-editor.png", Kind: "page"},
 	}, nil
 }
 

@@ -195,7 +195,7 @@ func brandedHostname(raw string, cfg Config) (string, error) {
 	for _, reserved := range []string{cfg.SharedHost, cfg.CNAME} {
 		reserved, _ = normalizeHost(reserved)
 		if reserved != "" && (host == reserved || strings.HasSuffix(host, "."+reserved)) {
-			return "", invalid("OpenPost uses this hostname. Enter a subdomain you own")
+			return "", invalid("PostMovo uses this hostname. Enter a subdomain you own")
 		}
 	}
 	registrable, err := publicsuffix.EffectiveTLDPlusOne(host)

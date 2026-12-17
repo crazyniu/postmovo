@@ -34,7 +34,7 @@ func TestTelemetryServerDeadlineWithActiveRequestRemainsFailure(t *testing.T) {
 	require.NoError(t, request.Context().Err())
 	require.Equal(t, http.StatusInternalServerError, response.Code)
 	require.Len(t, recorder.Exceptions, 1)
-	require.Equal(t, "OpenPost HTTP 500", recorder.Exceptions[0].Title)
+	require.Equal(t, "PostMovo HTTP 500", recorder.Exceptions[0].Title)
 	require.Equal(t, http.StatusInternalServerError, recorder.Exceptions[0].Properties["status"])
 }
 

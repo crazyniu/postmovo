@@ -50,7 +50,7 @@ func ApplySchemaTx(ctx context.Context, tx pgx.Tx, versions []int64) error {
 	for _, version := range ordered {
 		file, ok := byVersion[version]
 		if !ok {
-			return fmt.Errorf("schema version %d is not shipped in this OpenPost binary", version)
+			return fmt.Errorf("schema version %d is not shipped in this PostMovo binary", version)
 		}
 		// No arguments: pgx sends the file over the simple protocol, which
 		// accepts several statements.
