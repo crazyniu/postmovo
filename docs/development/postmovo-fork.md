@@ -12,6 +12,11 @@ PostMovo is a fork of [OpenPost](https://github.com/getopenpost/openpost), licen
 - `crazyniu/postmovo` is public. It is both the open-source project and where development happens: code, issues and pull requests live here.
 - Internal documents (the PRD, assessments, platform application records) live in a separate private repository. Locally, clone it into `docs/postmovo/`; that folder is ignored by Git, and the `repository-policy` check fails if anything under it is committed.
 
+## Development environment
+
+- Develop and test on the Linux development host, where this checkout lives. There is no separate test server.
+- When something needs a public URL, such as provider OAuth callbacks or webhooks, expose the local app through a Cloudflare Tunnel on a `postmovo.com` hostname. Changing that DNS needs the owner's confirmation.
+
 ## Language
 
 - Everything in this repository is in English: code, comments, commit messages, pull request titles and descriptions, issues, docs, changelog fragments, and product copy in the default locale.
@@ -20,6 +25,7 @@ PostMovo is a fork of [OpenPost](https://github.com/getopenpost/openpost), licen
 ## Scope
 
 - Product scope comes from the internal PRD. Where it differs from `PRODUCT.md`, the PRD wins.
+- Keep all of OpenPost's features, including those the PRD leaves out. Do not remove, hide or switch them off until the owner decides to.
 - `PRODUCT.md` and `DESIGN.md` stay as upstream wrote them until PostMovo replaces them, so upstream syncs stay simple.
 
 ## Branches and pull requests
@@ -28,12 +34,13 @@ PostMovo is a fork of [OpenPost](https://github.com/getopenpost/openpost), licen
 - Work on a short-lived branch named `<type>/<short-slug>`, for example `feat/connect-sessions` or `fix/tiktok-privacy-default`.
 - Squash-merge into the trunk and delete the branch. The pull request title becomes the commit title, so it follows the commit rules below.
 - A pull request merges when `repository-policy` and `CI` pass. The ruleset enforces only `repository-policy`; do not merge with `CI` red.
+- Pushing a branch, opening its pull request and merging it once checks pass are part of the normal flow and need no separate request. Never bypass the ruleset with administrator rights.
 - `main` is the production line. It does not exist yet. Create it, and merge into it, only with the owner's confirmation.
-- Upstream's rule to commit straight to `main` does not apply here.
+- Upstream's rules to commit straight to `main` and to push only when asked do not apply here.
 
 ## Commits
 
-- Use [Conventional Commits](https://www.conventionalcommits.org/) as upstream does: `feat:`, `fix:`, `docs:`, `ci:`, `chore:`, `refactor:`, `test:`. Release versions are derived from them.
+- Use [Conventional Commits](https://www.conventionalcommits.org/) as upstream does: `feat:`, `fix:`, `docs:`, `ci:`, `chore:`, `refactor:`, `test:`.
 - Put the issue number in the title when the change resolves an issue, for example `feat: connect sessions for API clients (#12)`.
 - A `feat` or `fix` change adds a `changes/<name>.md` fragment or carries a `Changelog: none` trailer (see `changes/README.md`).
 - Author commits with a GitHub noreply address. Commit metadata is public.
@@ -42,7 +49,7 @@ PostMovo is a fork of [OpenPost](https://github.com/getopenpost/openpost), licen
 
 Upstream ships often. Every line we change can conflict on the next sync.
 
-- Prefer configuration, feature flags and environment variables to editing upstream code. Switch off features PostMovo does not sell; do not delete them.
+- Prefer configuration, feature flags and environment variables to editing upstream code. Do not delete upstream features; [Scope](#scope) says what stays switched on.
 - Do not rename internal identifiers: Go module and package paths, the `openpost` binary, `OPENPOST_*` environment variables, database objects, and `@openpost/*` packages. Rebrand only what users see.
 - Put PostMovo-only code in new files whose names make that clear, rather than spreading edits through upstream files.
 - Add each deliberate change to upstream behavior to [Fork divergences](#fork-divergences) in the same pull request.
@@ -77,7 +84,7 @@ Users of a hosted AGPL program must be able to get the source of the version the
 
 ## Deployment
 
-- Deploy to production only with the owner's confirmation.
+- Deploy to production, and change production DNS, billing or tenant permissions, only with the owner's confirmation.
 
 ## Fork divergences
 
