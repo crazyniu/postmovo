@@ -418,6 +418,7 @@ var reviewOnlySweepReachable = map[string]string{
 	"get-diagnostics-config":              "instance configuration or a public catalogue; the same for every signed-in user",
 	"get-diagnostics-public-config":       "instance configuration or a public catalogue; the same for every signed-in user",
 	"get-email-change":                    "the caller's own account, sessions or credentials; no workspace content",
+	"get-feature-visibility":              "which features the instance hides from the caller; no workspace content",
 	"get-feedback-config":                 "instance configuration or a public catalogue; the same for every signed-in user",
 	"get-github-star-count":               "instance configuration or a public catalogue; the same for every signed-in user",
 	"get-me":                              "the caller's own account, sessions or credentials; no workspace content",

@@ -115,6 +115,7 @@ type RouteDeps struct {
 	EmailVerificationRequired    bool
 	PurchaseChoiceRequired       bool
 	PublicProfilesEnabled        bool
+	AdminOnlyFeatures            []string
 	AccountPolicy                handlers.AccountPolicy
 	Providers                    map[string]platform.Adapter
 	ProviderApps                 []platform.AppConfig
@@ -287,6 +288,7 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	).RegisterRoutes(api)
 	handlers.NewOIDCHandler(deps.IdentityService, authHandler, deps.Authenticator).RegisterRoutes(api)
 	handlers.NewPublicProfileHandler(deps.DB, deps.PublicProfilesEnabled).RegisterRoutes(api)
+	handlers.NewFeatureVisibilityHandler(deps.DB, deps.Authenticator, deps.AdminOnlyFeatures).RegisterRoutes(api)
 
 	accountLifecycleHandler := handlers.NewAccountLifecycleHandler(
 		deps.DB,

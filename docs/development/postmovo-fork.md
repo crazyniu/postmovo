@@ -24,8 +24,8 @@ PostMovo is a fork of [OpenPost](https://github.com/getopenpost/openpost), licen
 
 ## Scope
 
-- Product scope comes from the internal PRD. Where it differs from `PRODUCT.md`, the PRD wins.
-- Keep all of OpenPost's features, including those the PRD leaves out. Do not remove, hide or switch them off until the owner decides to.
+- Product scope follows Buffer: what Buffer offers, PostMovo offers to customers. Where this and the internal PRD differ from `PRODUCT.md`, they win.
+- Keep all of OpenPost's code. Features outside that scope are hidden from customers and stay visible to the instance admin, through `OPENPOST_ADMIN_ONLY_FEATURES`. Never delete them; releasing one later means removing it from that list.
 - `PRODUCT.md` and `DESIGN.md` stay as upstream wrote them until PostMovo replaces them, so upstream syncs stay simple.
 
 ## Branches and pull requests
@@ -94,4 +94,5 @@ Users of a hosted AGPL program must be able to get the source of the version the
 - `.github/workflows/repository-policy.yml`: a check the ruleset requires.
 - `.gitignore`: ignores `/docs/postmovo/` for the local checkout of the internal documents.
 - `AGENTS.md`: the PostMovo fork section and the routing row for the internal documents.
+- Admin-only features: `internal/config/postmovo_features.go` and `handlers/postmovo_feature_visibility.go` add the `OPENPOST_ADMIN_ONLY_FEATURES` managed setting and `GET /api/v1/feature-visibility`, wired in `config.go`, `managed.go`, `routes.go` and `main.go`.
 - Product name: the app's messages in every locale, web app strings, server-generated text (emails, notifications, provider requests) and the default app branding say PostMovo instead of OpenPost. `scripts/postmovo-rebrand.mjs` makes these edits; run it after every upstream sync, and `--check` to confirm nothing was missed. It leaves code comments, internal identifiers, the SQLite importer and the embedded public pages alone.

@@ -1,0 +1,109 @@
+package config
+
+import (
+	"fmt"
+	"slices"
+	"strings"
+)
+
+// PostMovo keeps every OpenPost feature in the code but sells a Buffer-sized
+// product. Features outside that scope are hidden from customers and stay
+// visible to the instance admin, so they can be released later by editing
+// one setting instead of restoring code.
+
+// AdminOnlyFeaturesEnv names the managed setting that lists the features only
+// the instance admin sees. Set it to "none" to show every feature; an empty
+// value means unset, which keeps the default list.
+const AdminOnlyFeaturesEnv = "OPENPOST_ADMIN_ONLY_FEATURES"
+
+const adminOnlyFeaturesNone = "none"
+
+// AdminOnlyFeature identifies one customer-facing feature area that can be
+// limited to the instance admin.
+type AdminOnlyFeature struct {
+	ID    string
+	Label string
+}
+
+// AdminOnlyFeatureCatalog lists every feature area the setting accepts.
+var AdminOnlyFeatureCatalog = []AdminOnlyFeature{
+	{ID: "studio", Label: "Studio: image and video editors, quick cut, recorder, templates, prompts and voice profiles"},
+	{ID: "automations", Label: "Automations: workflows and automatic reposts"},
+	{ID: "messages", Label: "Direct messages in the inbox"},
+	{ID: "grow", Label: "Grow: engagement automation"},
+	{ID: "links", Label: "Tracked links"},
+	{ID: "media_library", Label: "Media library page"},
+	{ID: "creative_tools", Label: "Composer creative tools: text cards, memes, stock media, camera, image design and video creation"},
+	{ID: "themes", Label: "Theme catalog beyond light and dark"},
+	{ID: "brand_kit", Label: "Workspace brand kit"},
+	{ID: "app_branding", Label: "Organization app branding"},
+	{ID: "sso", Label: "Organization single sign-on"},
+	{ID: "audit_log", Label: "Organization audit log"},
+	{ID: "public_profiles", Label: "Public profiles"},
+}
+
+// DefaultAdminOnlyFeatures is the PostMovo product scope: everything Buffer
+// does not offer.
+var DefaultAdminOnlyFeatures = []string{
+	"studio",
+	"automations",
+	"messages",
+	"grow",
+	"links",
+	"media_library",
+	"creative_tools",
+	"themes",
+	"brand_kit",
+	"app_branding",
+	"sso",
+	"audit_log",
+	"public_profiles",
+}
+
+func loadAdminOnlyFeatures() []string {
+	if !isEnvSet(AdminOnlyFeaturesEnv) {
+		return slices.Clone(DefaultAdminOnlyFeatures)
+	}
+	return parseAdminOnlyFeatures(getEnvDefault(AdminOnlyFeaturesEnv, ""))
+}
+
+func parseAdminOnlyFeatures(raw string) []string {
+	features := parseStringList(raw)
+	if len(features) == 1 && strings.EqualFold(features[0], adminOnlyFeaturesNone) {
+		return []string{}
+	}
+	return features
+}
+
+func adminOnlyFeaturesBinding() managedSettingBinding {
+	return managedSettingBinding{
+		get: func(c *Config) string {
+			if len(c.AdminOnlyFeatures) == 0 {
+				return adminOnlyFeaturesNone
+			}
+			return strings.Join(c.AdminOnlyFeatures, ", ")
+		},
+		set: func(c *Config, value string) { c.AdminOnlyFeatures = parseAdminOnlyFeatures(value) },
+	}
+}
+
+func validateAdminOnlyFeatures(features []string) error {
+	unknown := make([]string, 0)
+	for _, feature := range features {
+		if !slices.ContainsFunc(AdminOnlyFeatureCatalog, func(f AdminOnlyFeature) bool { return f.ID == feature }) {
+			unknown = append(unknown, feature)
+		}
+	}
+	if len(unknown) > 0 {
+		return fmt.Errorf("%s contains unknown features: %s", AdminOnlyFeaturesEnv, strings.Join(unknown, ", "))
+	}
+	return nil
+}
+
+func adminOnlyFeaturesDescription() string {
+	ids := make([]string, 0, len(AdminOnlyFeatureCatalog))
+	for _, feature := range AdminOnlyFeatureCatalog {
+		ids = append(ids, feature.ID)
+	}
+	return "Features only the instance admin sees. Customers see neither their navigation nor their pages. Enter none to show every feature. Accepted: " + strings.Join(ids, ", ") + "."
+}

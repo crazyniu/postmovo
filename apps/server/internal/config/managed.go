@@ -50,6 +50,7 @@ func int64Ptr(v int64) *int64 { return &v }
 var managedSettingDefinitions = []ManagedSettingDefinition{
 	{Key: "OPENPOST_DISABLE_REGISTRATIONS", Group: "accounts", Label: "Disable new registrations", Description: "Stop new password and identity-provider registrations once the first account exists. Invitations and existing users are not affected.", Kind: ManagedSettingBoolean, EnvVars: []string{"OPENPOST_DISABLE_REGISTRATIONS"}},
 	{Key: "OPENPOST_OAUTH_DYNAMIC_REGISTRATION_ENABLED", Group: "authentication", Label: "OAuth dynamic client registration", Description: "Allow external applications to register OAuth clients without operator approval.", Kind: ManagedSettingBoolean, EnvVars: []string{"OPENPOST_OAUTH_DYNAMIC_REGISTRATION_ENABLED"}},
+	{Key: AdminOnlyFeaturesEnv, Group: "features", Label: "Admin-only features", Description: adminOnlyFeaturesDescription(), Kind: ManagedSettingList, EnvVars: []string{AdminOnlyFeaturesEnv}},
 	{Key: "OPENPOST_PUBLIC_PROFILES_ENABLED", Group: "accounts", Label: "Public profiles", Description: "Allow users to publish username-based profiles with per-field visibility controls.", Kind: ManagedSettingBoolean, EnvVars: []string{"OPENPOST_PUBLIC_PROFILES_ENABLED"}},
 	{Key: "OPENPOST_LEGAL_ACCEPTANCE_REQUIRED", Group: "accounts", Label: "Require legal acceptance", Description: "Require users to accept the configured terms and privacy policy versions.", Kind: ManagedSettingBoolean, EnvVars: []string{"OPENPOST_LEGAL_ACCEPTANCE_REQUIRED"}},
 	{Key: "OPENPOST_TERMS_URL", Group: "accounts", Label: "Terms URL", Description: "Public URL for the terms of service.", Kind: ManagedSettingURL, Optional: true, EnvVars: []string{"OPENPOST_TERMS_URL"}},
@@ -274,6 +275,7 @@ func listBinding(field func(*Config) *[]string) managedSettingBinding {
 var managedSettingBindings = map[string]managedSettingBinding{
 	"OPENPOST_DISABLE_REGISTRATIONS":                registrationsBinding(),
 	"OPENPOST_OAUTH_DYNAMIC_REGISTRATION_ENABLED":   boolBinding(func(c *Config) *bool { return &c.OAuthDCR }),
+	AdminOnlyFeaturesEnv:                            adminOnlyFeaturesBinding(),
 	"OPENPOST_PUBLIC_PROFILES_ENABLED":              boolBinding(func(c *Config) *bool { return &c.PublicProfilesEnabled }),
 	"OPENPOST_LEGAL_ACCEPTANCE_REQUIRED":            boolBinding(func(c *Config) *bool { return &c.LegalAcceptanceRequired }),
 	"OPENPOST_TERMS_URL":                            stringBinding(func(c *Config) *string { return &c.TermsURL }),
