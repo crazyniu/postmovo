@@ -337,7 +337,7 @@ func Load() *Config {
 		FeedbackEnabled:              getEnvBoolWithAliases(false, "OPENPOST_FEEDBACK_ENABLED"),
 		FeedbackDestinationURL:       getEnvDefault("OPENPOST_FEEDBACK_DESTINATION_URL", ""),
 		FeedbackRecipient:            getEnvDefault("OPENPOST_FEEDBACK_RECIPIENT", ""),
-		FeedbackSupportURL:           getEnvDefault("OPENPOST_FEEDBACK_SUPPORT_URL", "mailto:support@postmovo.com"),
+		FeedbackSupportURL:           getEnvDefault("OPENPOST_FEEDBACK_SUPPORT_URL", ""),
 		DiscordPresenceStreamURL:     strings.TrimSpace(getEnvDefault("OPENPOST_DISCORD_PRESENCE_STREAM_URL", "")),
 		DiagnosticsEnabled:           getEnvBoolWithAliases(true, "OPENPOST_DIAGNOSTICS_ENABLED"),
 		DiagnosticsEnvSet:            isEnvSet("OPENPOST_DIAGNOSTICS_ENABLED"),

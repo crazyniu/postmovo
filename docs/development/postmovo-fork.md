@@ -95,4 +95,4 @@ Users of a hosted AGPL program must be able to get the source of the version the
 - `.gitignore`: ignores `/docs/postmovo/` for the local checkout of the internal documents.
 - `AGENTS.md`: the PostMovo fork section and the routing row for the internal documents.
 - `README.md`: rewritten for PostMovo; it credits OpenPost. `.github` contacts and the security address point to PostMovo.
-- Source links: the plan catalog, container image label, MCP server card, `config/public-brand.json`, update check and GitHub star count point at this repository; the feedback link defaults to `mailto:support@postmovo.com`.
+- Source links: the plan catalog, container image label, MCP server card, `config/public-brand.json`, update check and GitHub star count point at this repository; the feedback support link has no default until the public site has a contact page.
