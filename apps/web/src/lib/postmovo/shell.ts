@@ -1,0 +1,97 @@
+// PostMovo fork: reads and lists for the Buffer-style sidebar.
+import type { ThemeIconRole } from '@openpost/ui/themes/index';
+import { client } from '#lib/api/client.ts';
+import { queryGET } from '#lib/query/transport.ts';
+import { m } from '#lib/paraglide/messages.js';
+
+const refreshPolicy = { staleTime: 30_000, refetchOnWindowFocus: true } as const;
+
+export function channelQueueCountsQueryOptions(workspaceId: string) {
+	return {
+		...refreshPolicy,
+		queryKey: ['postmovo', 'channel-queue-counts', workspaceId] as const,
+		queryFn: async ({ signal }: { signal: AbortSignal }) => {
+			const { data } = await queryGET({
+				signal,
+				fallback: m.postmovo_load_failed_queue(),
+				request: (requestSignal) =>
+					client.GET('/posting-schedules/channel-queue-counts', {
+						params: { query: { workspace_id: workspaceId } },
+						signal: requestSignal
+					})
+			});
+			return data.items;
+		}
+	};
+}
+
+export function featureVisibilityQueryOptions() {
+	return {
+		staleTime: 5 * 60_000,
+		queryKey: ['postmovo', 'feature-visibility'] as const,
+		queryFn: async ({ signal }: { signal: AbortSignal }) => {
+			const { data } = await queryGET({
+				signal,
+				fallback: m.load_failed_features(),
+				request: (requestSignal) => client.GET('/feature-visibility', { signal: requestSignal })
+			});
+			return data;
+		}
+	};
+}
+
+export type OptionalArea = {
+	id: string;
+	href: string;
+	icon: ThemeIconRole;
+	label: () => string;
+};
+
+// Areas with a page of their own, in sidebar order. The other admin-only
+// features live inside settings or the composer.
+const adminAreaPages: OptionalArea[] = [
+	{ id: 'studio', href: '/studio', icon: 'editors', label: () => m.nav_studio() },
+	{ id: 'automations', href: '/workflows', icon: 'repeat', label: () => m.nav_automations() },
+	{ id: 'messages', href: '/inbox/messages', icon: 'mail', label: () => m.common_messages() },
+	{
+		id: 'links',
+		href: '/analytics/links',
+		icon: 'link',
+		label: () => m.compose_ai_context_links()
+	},
+	{ id: 'grow', href: '/grow', icon: 'growth', label: () => m.account_setup_feature_grow_label() },
+	{
+		id: 'media_library',
+		href: '/media',
+		icon: 'media',
+		label: () => m.postmovo_admin_media_library()
+	},
+	{ id: 'themes', href: '/themes', icon: 'appearance', label: () => m.theme_library_heading() }
+];
+
+// Split the optional areas: released ones join the main navigation, the
+// rest stay in the instance admin's box.
+export function optionalAreas(adminOnly: readonly string[]) {
+	const limited = new Set(adminOnly);
+	return {
+		released: adminAreaPages.filter((area) => !limited.has(area.id)),
+		adminOnly: adminAreaPages.filter((area) => limited.has(area.id))
+	};
+}
+
+const suggestedPlatforms = [
+	'x',
+	'bluesky',
+	'linkedin',
+	'facebook',
+	'instagram',
+	'tiktok',
+	'threads',
+	'pinterest'
+];
+
+// A few networks the workspace has not connected yet, as Buffer suggests them.
+export function suggestedChannelPlatforms(connected: readonly string[], limit = 4): string[] {
+	const have = new Set(connected);
+	return suggestedPlatforms.filter((platform) => !have.has(platform)).slice(0, limit);
+}

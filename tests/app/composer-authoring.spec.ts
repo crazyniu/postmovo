@@ -930,7 +930,7 @@ test.describe("unsaved navigation", () => {
     await input.fill(edited);
     await page
       .getByTestId("sidebar-workspace-navigation")
-      .getByRole("link", { name: "Posts", exact: true })
+      .getByRole("link", { name: "Publish", exact: true })
       .click();
     await expect(page).toHaveURL(/\/publications$/);
     const response = await request.get(`/api/v1/publications/${publication.id}`, {

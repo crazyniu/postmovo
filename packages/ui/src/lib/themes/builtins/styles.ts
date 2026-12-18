@@ -430,8 +430,8 @@ export const BUILT_IN_STYLES: readonly BuiltInStyle[] = [
   style(
     "postmovo",
     "PostMovo",
-    "White cards on soft grey, solid buttons, and rounded corners.",
-    { hue: 90, chroma: 0.003, canvas: 0.97, border: { light: [0.92, 0.84], dark: [0.27, 0.36] } },
+    "White pages framed in soft grey, solid buttons, and rounded corners.",
+    { hue: 90, chroma: 0.003, canvas: 1, border: { light: [0.92, 0.84], dark: [0.27, 0.36] } },
     () => ({
       typography: familyTypography("inter", { titleTracking: "-0.01em" }),
       spacing: { sectionGap: "1.5rem", componentGap: "0.75rem" },

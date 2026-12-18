@@ -6,7 +6,7 @@ test.describe("theme management", () => {
   async function openPostsFromSidebar(page: Page) {
     await page
       .getByTestId("sidebar-workspace-navigation")
-      .getByRole("link", { name: "Posts", exact: true })
+      .getByRole("link", { name: "Publish", exact: true })
       .click();
   }
 

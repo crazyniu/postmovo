@@ -8670,5 +8670,18 @@
 	"postmovo_consent_disconnect": "Disconnect {client} anytime in Settings.",
 	"postmovo_link_broken_heading": "This link didn't work",
 	"postmovo_link_broken_body": "It expired or is missing a part. Go back to the app you were connecting and start again.",
-	"postmovo_go_home": "Go to {app}"
+	"postmovo_go_home": "Go to {app}",
+	"postmovo_nav_publish": "Publish",
+	"postmovo_nav_community": "Community",
+	"postmovo_nav_insights": "Insights",
+	"postmovo_sidebar_channels": "Channels",
+	"postmovo_sidebar_channel_settings": "Channel settings",
+	"postmovo_sidebar_connect_channel": "Connect a channel",
+	"postmovo_sidebar_connect_more": "Connect more channels",
+	"postmovo_sidebar_reconnect": "Reconnect needed",
+	"postmovo_admin_only": "Admin only",
+	"postmovo_admin_hidden": "Hidden from customers",
+	"postmovo_admin_media_library": "Media library",
+	"postmovo_admin_instance_settings": "Instance settings",
+	"postmovo_load_failed_queue": "Could not load your queue. Reload the page to try again."
 }
