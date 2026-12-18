@@ -611,6 +611,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/accounts/{id}/queue/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pause a channel's queue
+         * @description Holds the channel's scheduled posts until the queue resumes. Share now still publishes. Pausing a paused queue changes nothing.
+         */
+        post: operations["pause-channel-queue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/{id}/queue/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resume a channel's queue
+         * @description Resumes the channel's queue. Posts whose time passed while it was paused move to the channel's next free posting times in their original order; later posts keep their times.
+         */
+        post: operations["resume-channel-queue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/accounts/{platform}/auth-url": {
         parameters: {
             query?: never;
@@ -5166,6 +5206,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/posting-schedules/queue-pauses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List paused queues
+         * @description Returns the workspace's channels whose queue is paused.
+         */
+        get: operations["list-queue-pauses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/posting-schedules/suggest": {
         parameters: {
             query?: never;
@@ -9497,6 +9557,33 @@ export interface components {
             /** @description The workspace time zone */
             workspace_timezone: string;
         };
+        ChannelQueueState: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/ChannelQueueState.json
+             */
+            readonly $schema?: string;
+            /**
+             * Format: int64
+             * @description Posts that resuming moved to new posting times
+             */
+            moved: number;
+            /**
+             * Format: int64
+             * @description Overdue posts resuming could not move; reschedule them by hand
+             */
+            not_moved: number;
+            /** @description Whether the queue is paused */
+            paused: boolean;
+            /**
+             * Format: date-time
+             * @description When the queue was paused
+             */
+            paused_at?: string;
+            /** @description Channel */
+            social_account_id: string;
+        };
         CheckContentFreshnessInputBody: {
             /**
              * Format: uri
@@ -13719,6 +13806,16 @@ export interface components {
             readonly $schema?: string;
             templates: components["schemas"]["ImageEditorTemplateResponse"][] | null;
         };
+        ListQueuePausesOutputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/ListQueuePausesOutputBody.json
+             */
+            readonly $schema?: string;
+            /** @description Channels whose queue is paused */
+            items: components["schemas"]["QueuePause"][] | null;
+        };
         ListResult: {
             /**
              * Format: uri
@@ -16382,6 +16479,15 @@ export interface components {
              * @description Trial length in calendar days
              */
             trial_days: number;
+        };
+        QueuePause: {
+            /**
+             * Format: date-time
+             * @description When the queue was paused
+             */
+            paused_at: string;
+            /** @description Channel */
+            social_account_id: string;
         };
         QueuePublicationInputBody: {
             /**
@@ -23585,6 +23691,124 @@ export interface operations {
             };
             /** @description Bad Gateway */
             502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "pause-channel-queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Channel (social account) ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChannelQueueState"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "resume-channel-queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Channel (social account) ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChannelQueueState"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -41530,6 +41754,65 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NextAvailableSlotOutputBody"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "list-queue-pauses": {
+        parameters: {
+            query: {
+                /** @description Workspace ID */
+                workspace_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListQueuePausesOutputBody"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
                 };
             };
             /** @description Forbidden */

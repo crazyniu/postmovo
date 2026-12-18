@@ -71,10 +71,16 @@ func (h *PublicationHandler) rescheduleVariant(ctx context.Context, userID strin
 	if err != nil {
 		return PublicationResponse{}, err
 	}
+	return h.applySchedulePlan(ctx, userID, post, input.Body.ExpectedRevision, plan)
+}
+
+// applySchedulePlan stores new destination times for a scheduled post and
+// replaces its publishing jobs.
+func (h *PublicationHandler) applySchedulePlan(ctx context.Context, userID string, post *models.Publication, expectedRevision int, plan channelQueuePlan) (PublicationResponse, error) {
 	commands := h.publicationApplication()
 	ctx, cleanupTextCards := commands.handler.textCards.Mutation(ctx)
 	defer cleanupTextCards()
-	prepared, err := commands.prepareUpdate(ctx, userID, post.ID, PublicationUpdateBody{ExpectedRevision: input.Body.ExpectedRevision, ScheduledAt: &plan.earliest})
+	prepared, err := commands.prepareUpdate(ctx, userID, post.ID, PublicationUpdateBody{ExpectedRevision: expectedRevision, ScheduledAt: &plan.earliest})
 	if err != nil {
 		return PublicationResponse{}, err
 	}

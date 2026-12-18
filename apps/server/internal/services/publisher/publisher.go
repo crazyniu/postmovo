@@ -245,6 +245,12 @@ func (s *Service) HandlePublishPublicationJob(ctx context.Context, jobPayload st
 	var outcome publishOutcome
 	for i := range renditions {
 		rendition := &renditions[i]
+		// PostMovo: a paused channel's destination waits; a failed check
+		// retries the job instead of publishing.
+		if held, err := s.heldByPausedQueue(ctx, rendition, receiptByRendition[rendition.ID]); err != nil || held {
+			outcome.state = errors.Join(outcome.state, err)
+			continue
+		}
 		wasRetry := rendition.Status == models.RenditionStatusFailed
 		if wasRetry {
 			s.recordPublicationLifecycleEvent(ctx, publication.WorkspaceID, publication.ID, rendition.ID, lifecycle.EventRetried, lifecycle.StatusStarted, "retrying failed rendition", map[string]any{

@@ -14,7 +14,7 @@ Assistants discover the exact input schema from the server, so this page is for 
 | ------------------------------------------------------------------ | ----- |
 | [Workspaces and accounts](#workspaces-and-accounts)                | 6     |
 | [Scratchpad and writing](#scratchpad-and-writing)                  | 9     |
-| [Posts](#posts)                                                    | 13    |
+| [Posts](#posts)                                                    | 15    |
 | [Delivery and results](#delivery-and-results)                      | 5     |
 | [Comments and Inbox](#comments-and-inbox)                          | 10    |
 | [Media](#media)                                                    | 7     |
@@ -246,21 +246,23 @@ Access: Full.
 
 Create a post, adjust each network's variant, and schedule or publish it.
 
-| Tool                                      | Access                  | What it does                                                                                                                  |
-| ----------------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| [`create_post`](#create_post)             | Full                    | Create a format-first post draft when one source needs provider-specific outputs, such as a YouTube title and TikTok caption. |
-| [`list_posts`](#list_posts)               | Read                    | Find format-first posts before reading, editing, validating, or scheduling one.                                               |
-| [`get_post`](#get_post)                   | Read                    | Read one format-first post when its full source and destination state is needed.                                              |
-| [`update_post`](#update_post)             | Full                    | Edit a post's source fields or proposed schedule while preserving omitted values.                                             |
-| [`set_post_variants`](#set_post_variants) | Full                    | Replace every destination output after post accounts, provider fields, media roles, or captions change.                       |
-| [`preview_text_card`](#preview_text_card) | Read                    | Preview Instagram or Pixelfed text cards with the publishing renderer.                                                        |
-| [`validate_post`](#validate_post)         | Read                    | Validate a post before scheduling or immediate publishing.                                                                    |
-| [`suggest_next_slot`](#suggest_next_slot) | Read                    | Find a free configured time before scheduling when the user has not chosen an exact timestamp.                                |
-| [`add_post_to_queue`](#add_post_to_queue) | Full, reaches a network | Schedule a draft in its channels' queues: each destination gets its channel's next free posting slot.                         |
-| [`schedule_post`](#schedule_post)         | Full, reaches a network | Validate and enqueue a post after its future scheduled_at value is set.                                                       |
-| [`cancel_post`](#cancel_post)             | Full, reaches a network | Cancel a scheduled post and its pending durable delivery work.                                                                |
-| [`publish_post_now`](#publish_post_now)   | Full, reaches a network | Validate and queue a post when it should publish as soon as a worker is available.                                            |
-| [`delete_post`](#delete_post)             | Full                    | Permanently delete an editable post, its destination variants, and any linked draft.                                          |
+| Tool                                            | Access                  | What it does                                                                                                                  |
+| ----------------------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| [`create_post`](#create_post)                   | Full                    | Create a format-first post draft when one source needs provider-specific outputs, such as a YouTube title and TikTok caption. |
+| [`list_posts`](#list_posts)                     | Read                    | Find format-first posts before reading, editing, validating, or scheduling one.                                               |
+| [`get_post`](#get_post)                         | Read                    | Read one format-first post when its full source and destination state is needed.                                              |
+| [`update_post`](#update_post)                   | Full                    | Edit a post's source fields or proposed schedule while preserving omitted values.                                             |
+| [`set_post_variants`](#set_post_variants)       | Full                    | Replace every destination output after post accounts, provider fields, media roles, or captions change.                       |
+| [`preview_text_card`](#preview_text_card)       | Read                    | Preview Instagram or Pixelfed text cards with the publishing renderer.                                                        |
+| [`validate_post`](#validate_post)               | Read                    | Validate a post before scheduling or immediate publishing.                                                                    |
+| [`suggest_next_slot`](#suggest_next_slot)       | Read                    | Find a free configured time before scheduling when the user has not chosen an exact timestamp.                                |
+| [`add_post_to_queue`](#add_post_to_queue)       | Full, reaches a network | Schedule a draft in its channels' queues: each destination gets its channel's next free posting slot.                         |
+| [`pause_channel_queue`](#pause_channel_queue)   | Full                    | Hold a channel's scheduled posts until its queue resumes; publish_post_now still publishes.                                   |
+| [`resume_channel_queue`](#resume_channel_queue) | Full                    | Resume a paused channel's queue.                                                                                              |
+| [`schedule_post`](#schedule_post)               | Full, reaches a network | Validate and enqueue a post after its future scheduled_at value is set.                                                       |
+| [`cancel_post`](#cancel_post)                   | Full, reaches a network | Cancel a scheduled post and its pending durable delivery work.                                                                |
+| [`publish_post_now`](#publish_post_now)         | Full, reaches a network | Validate and queue a post when it should publish as soon as a worker is available.                                            |
+| [`delete_post`](#delete_post)                   | Full                    | Permanently delete an editable post, its destination variants, and any linked draft.                                          |
 
 ### create_post
 
@@ -401,6 +403,26 @@ Access: Full, reaches a network.
 | `expected_revision` (required) | integer | Revision returned by get_post or the last change to the draft.                                                                           |
 | `post_id` (required)           | string  | Draft post ID returned by create_post or list_posts.                                                                                     |
 | `detail`                       | string  | Post result shape. Defaults to summary; use full when ordered media, variants, and delivery fields are needed. One of `summary`, `full`. |
+
+### pause_channel_queue
+
+**Pause channel queue.** Hold a channel's scheduled posts until its queue resumes; publish_post_now still publishes. Returns the channel's queue state.
+
+Access: Full.
+
+| Argument                | Type   | Description                                            |
+| ----------------------- | ------ | ------------------------------------------------------ |
+| `account_id` (required) | string | Channel (social account) ID returned by list_accounts. |
+
+### resume_channel_queue
+
+**Resume channel queue.** Resume a paused channel's queue. Posts whose time passed while it was paused move to the channel's next free posting times in their original order; later posts keep their times. Returns the queue state and how many posts moved.
+
+Access: Full.
+
+| Argument                | Type   | Description                                            |
+| ----------------------- | ------ | ------------------------------------------------------ |
+| `account_id` (required) | string | Channel (social account) ID returned by list_accounts. |
 
 ### schedule_post
 
