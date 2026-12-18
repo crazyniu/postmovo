@@ -81,7 +81,7 @@
 			addOpen = false;
 			if (feed) void goto(feedHref(feed.id), { replace: true, reset: false });
 		} catch (cause) {
-			addFailure = toUserMessage(cause, m.postmovo_feeds_failed());
+			addFailure = toUserMessage(cause, m.postmovo_feeds_add_failed());
 		} finally {
 			adding = false;
 		}
@@ -206,7 +206,7 @@
 				/>
 				{#if selected}
 					<div class="mb-4 flex flex-wrap items-center gap-2">
-						<div class="min-w-0 flex-1">
+						<div class="min-w-0 flex-1 max-sm:basis-full">
 							<h2 class="truncate font-semibold">{feedName(selected)}</h2>
 							{#if selected.fetched_at}
 								<p class="text-xs text-muted-foreground">
@@ -281,8 +281,12 @@
 										</p>
 									{/if}
 									<p class="mt-2 text-xs text-muted-foreground">
-										{source ? feedName(source) : ''}{#if item.published_at}
-											· {formatActivityTime(item.published_at)}{/if}
+										{[
+											source ? feedName(source) : '',
+											item.published_at ? formatActivityTime(item.published_at) : ''
+										]
+											.filter(Boolean)
+											.join(' · ')}
 									</p>
 								</div>
 								<div class="flex shrink-0 gap-2 sm:flex-col">

@@ -8918,6 +8918,7 @@
 	"postmovo_feeds_remove_title": "Stop following {name}?",
 	"postmovo_feeds_remove_description": "Its stories leave this list. Ideas you saved from it stay.",
 	"postmovo_feeds_load_failed": "Couldn’t load feeds.",
-	"postmovo_feeds_failed": "Couldn’t update the feed. Try again.",
+	"postmovo_feeds_add_failed": "Couldn’t add the feed.",
+	"postmovo_feeds_failed": "Couldn’t update the feed.",
 	"postmovo_feeds_refreshed": "Feed checked"
 }
