@@ -1,10 +1,11 @@
 <script lang="ts">
-	// PostMovo fork: Buffer's phone bar. The main areas plus More; New sits
+	// PostMovo fork: Buffer's phone bar. Home, the main areas plus More; New sits
 	// in the top bar.
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { page } from '$app/state';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import {
+		isConfinedApprover,
 		isMoreNavigationRoute,
 		isNavigationItemActive,
 		isNavigationItemAvailable,
@@ -29,6 +30,8 @@
 			.filter(({ item }) => isNavigationItemAvailable(item, workspaceCtx.currentWorkspace))
 	);
 	const pathname = $derived(String(page.url.pathname));
+	const showHome = $derived(!isConfinedApprover(workspaceCtx.currentWorkspace));
+	const homeActive = $derived(pathname === '/home');
 	const moreActive = $derived(isMoreNavigationRoute(pathname));
 	let moreMenuOpen = $state(false);
 	let moreMenuContent = $state<HTMLDivElement | null>(null);
@@ -52,8 +55,24 @@
 >
 	<ul
 		class="grid min-h-[calc(var(--mobile-bottom-nav-height)-0.6rem)]"
-		style="grid-template-columns: repeat({items.length + 1}, minmax(0, 1fr));"
+		style="grid-template-columns: repeat({items.length + (showHome ? 2 : 1)}, minmax(0, 1fr));"
 	>
+		{#if showHome}
+			<li>
+				<a
+					href={resolveAppPath('/home')}
+					data-theme-navigation-item
+					data-active={homeActive}
+					class={[tabClass, homeActive ? 'text-primary' : 'text-muted-foreground']}
+					aria-current={homeActive ? 'page' : undefined}
+				>
+					<ThemeIcon role="home" class="size-5" />
+					<span class="max-w-full truncate text-xs leading-none font-medium"
+						>{m.preview_home()}</span
+					>
+				</a>
+			</li>
+		{/if}
 		{#each items as { id, icon, label, item } (id)}
 			{@const active = isNavigationItemActive(item, pathname)}
 			<li>

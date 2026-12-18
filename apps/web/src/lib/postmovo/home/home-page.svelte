@@ -15,7 +15,6 @@
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import type { ThemeIconRole } from '@openpost/ui/themes/index';
 	import { resolveAppPath } from '#lib/app-path.ts';
-	import PlatformIcon from '#lib/components/platform-icon.svelte';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
 	import { getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -24,6 +23,7 @@
 	import { developerQueryAPI } from '#lib/query/developer.ts';
 	import { inboxQueryAPI, inboxUnreadQueryOptions, inboxUnreadTotal } from '#lib/query/inbox.ts';
 	import { auth } from '#lib/stores/auth.ts';
+	import { ui } from '#lib/stores/ui.svelte.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { destinationAccountLabel } from '#lib/components/account-presentation.ts';
 	import { channelFreeSlotsQueryOptions } from '#lib/postmovo/publish/api.ts';
@@ -223,6 +223,9 @@
 		return account ? destinationAccountLabel(account) : '';
 	}
 	const upNext = $derived(days.slice(0, upNextDays));
+	function startSlotPost(event: MouseEvent) {
+		if (!ui.startNewPost()) event.preventDefault();
+	}
 	const firstLoad = $derived(accountsQuery.isPending);
 </script>
 
@@ -392,9 +395,17 @@
 								{@const account = accountByID.get(entry.accountId)}
 								<a
 									href={resolveAppPath(newPostHref(entry, timeZone))}
+									onclick={startSlotPost}
 									class="flex min-h-11 items-center justify-center gap-2 rounded-md border border-dashed text-sm text-muted-foreground hover:bg-muted/40 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
 								>
-									{#if account}<PlatformIcon platform={account.platform} class="size-4" />{/if}
+									{#if account}
+										<SocialAccountAvatar
+											name={destinationAccountLabel(account)}
+											platform={account.platform}
+											avatarUrl={account.account_avatar_url}
+											size="sm"
+										/>
+									{/if}
 									{m.common_create_post()} · {timeLabel(entry.at)}
 								</a>
 							{/if}
@@ -416,12 +427,20 @@
 				)}
 				<div class="flex flex-col gap-2 px-4 pb-4">
 					{#each comments as comment (comment.id)}
+						{@const account = accountByID.get(comment.social_account_id)}
 						<a
 							href={resolveAppPath('/inbox/engagement')}
 							class="rounded-md border p-3 hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
 						>
 							<span class="flex items-center gap-2 text-xs text-muted-foreground">
-								<PlatformIcon platform={comment.platform} class="size-4" />
+								{#if account}
+									<SocialAccountAvatar
+										name={destinationAccountLabel(account)}
+										platform={account.platform}
+										avatarUrl={account.account_avatar_url}
+										size="sm"
+									/>
+								{/if}
 								<span class="truncate">
 									{comment.author_handle ? `@${comment.author_handle}` : comment.author_name}
 								</span>
