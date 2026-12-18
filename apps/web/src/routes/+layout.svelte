@@ -21,6 +21,7 @@
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import { Button } from '@openpost/ui/components/button';
 	import StandaloneShell from '#lib/components/standalone-shell.svelte';
+	import HiddenAreaGuard from '#lib/postmovo/hidden-area-guard.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { provideUiMessages } from '@openpost/ui/messages';
 	import { onboardingPathForPlan, paddleTransactionIDFromSearchParams } from '#lib/billing.ts';
@@ -724,6 +725,8 @@
 				].includes(currentPath)}
 		/>
 		<NavigationProgress />
+		<!-- PostMovo fork: keep customers out of hidden areas. -->
+		{#if authState.isAuthenticated}<HiddenAreaGuard />{/if}
 		{#if !isPreviewRoute}
 			<PwaManager />
 		{/if}
