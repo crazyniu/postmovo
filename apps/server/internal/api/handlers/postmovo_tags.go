@@ -105,113 +105,114 @@ func (h *TagsHandler) RegisterRoutes(api huma.API) {
 		}
 	}
 
-	huma.Register(api, op("list-tags", http.MethodGet, "", "List the workspace's tags with their post and idea counts"),
-		func(ctx context.Context, input *TagWorkspaceInput) (*TagListOutput, error) {
-			if err := h.require(ctx, input.WorkspaceID, workspaceaccess.LevelRead); err != nil {
-				return nil, err
-			}
-			out := &TagListOutput{}
-			out.Body.Tags = []TagSummary{}
-			err := h.db.NewSelect().TableExpr("content_tags AS t").
-				ColumnExpr("t.id, t.name, t.color").
-				ColumnExpr("(SELECT count(*) FROM publication_tags p WHERE p.tag_id = t.id) AS post_count").
-				ColumnExpr("(SELECT count(*) FROM idea_tags i WHERE i.tag_id = t.id) AS idea_count").
-				Where("t.workspace_id = ?", input.WorkspaceID).
-				OrderExpr("lower(t.name), t.id").Scan(ctx, &out.Body.Tags)
-			if err != nil {
-				return nil, huma.Error500InternalServerError("failed to load tags")
-			}
-			return out, nil
-		})
+	huma.Register(api, op("list-tags", http.MethodGet, "", "List the workspace's tags with their post and idea counts"), h.listTags)
+	huma.Register(api, op("create-tag", http.MethodPost, "", "Create a tag"), h.createTag)
+	huma.Register(api, op("update-tag", http.MethodPatch, "/{id}", "Rename or recolour a tag"), h.updateTag)
+	huma.Register(api, op("delete-tag", http.MethodDelete, "/{id}", "Delete a tag and take it off every post and idea"), h.deleteTag)
+	huma.Register(api, op("list-tag-assignments", http.MethodGet, "/assignments", "List which posts and ideas carry which tags"), h.listTagAssignments)
+	huma.Register(api, op("set-publication-tags", http.MethodPut, "/publications/{id}", "Set the tags a post carries"), h.setPublicationTags)
+	huma.Register(api, op("set-idea-tags", http.MethodPut, "/ideas/{id}", "Set the tags an idea carries"), h.setIdeaTags)
+}
 
-	huma.Register(api, op("create-tag", http.MethodPost, "", "Create a tag"),
-		func(ctx context.Context, input *CreateTagInput) (*TagOutput, error) {
-			body := input.Body
-			if err := h.require(ctx, body.WorkspaceID, workspaceaccess.LevelEdit); err != nil {
-				return nil, err
-			}
-			name, err := tagName(body.Name)
-			if err != nil {
-				return nil, err
-			}
-			tag := models.ContentTag{ID: uuid.NewString(), WorkspaceID: body.WorkspaceID, Name: name, NormalizedName: normalizeTagName(name), Color: body.Color}
-			if _, err := h.db.NewInsert().Model(&tag).Returning("created_at").Exec(ctx); err != nil {
-				return nil, tagWriteError(err, "failed to create the tag")
-			}
-			return &TagOutput{Body: tag}, nil
-		})
+func (h *TagsHandler) listTags(ctx context.Context, input *TagWorkspaceInput) (*TagListOutput, error) {
+	if err := h.require(ctx, input.WorkspaceID, workspaceaccess.LevelRead); err != nil {
+		return nil, err
+	}
+	out := &TagListOutput{}
+	out.Body.Tags = []TagSummary{}
+	err := h.db.NewSelect().TableExpr("content_tags AS t").
+		ColumnExpr("t.id, t.name, t.color").
+		ColumnExpr("(SELECT count(*) FROM publication_tags p WHERE p.tag_id = t.id) AS post_count").
+		ColumnExpr("(SELECT count(*) FROM idea_tags i WHERE i.tag_id = t.id) AS idea_count").
+		Where("t.workspace_id = ?", input.WorkspaceID).
+		OrderExpr("lower(t.name), t.id").Scan(ctx, &out.Body.Tags)
+	if err != nil {
+		return nil, huma.Error500InternalServerError("failed to load tags")
+	}
+	return out, nil
+}
 
-	huma.Register(api, op("update-tag", http.MethodPatch, "/{id}", "Rename or recolour a tag"),
-		func(ctx context.Context, input *UpdateTagInput) (*TagOutput, error) {
-			body := input.Body
-			if err := h.require(ctx, body.WorkspaceID, workspaceaccess.LevelEdit); err != nil {
-				return nil, err
-			}
-			name, err := tagName(body.Name)
-			if err != nil {
-				return nil, err
-			}
-			var tag models.ContentTag
-			err = h.db.NewUpdate().Model(&tag).
-				Set("name = ?, normalized_name = ?, color = ?", name, normalizeTagName(name), body.Color).
-				Where("id = ? AND workspace_id = ?", input.ID, body.WorkspaceID).
-				Returning("*").Scan(ctx)
-			if errors.Is(err, sql.ErrNoRows) {
-				return nil, huma.Error404NotFound("tag not found")
-			}
-			if err != nil {
-				return nil, tagWriteError(err, "failed to update the tag")
-			}
-			return &TagOutput{Body: tag}, nil
-		})
+func (h *TagsHandler) createTag(ctx context.Context, input *CreateTagInput) (*TagOutput, error) {
+	body := input.Body
+	if err := h.require(ctx, body.WorkspaceID, workspaceaccess.LevelEdit); err != nil {
+		return nil, err
+	}
+	name, err := tagName(body.Name)
+	if err != nil {
+		return nil, err
+	}
+	tag := models.ContentTag{ID: uuid.NewString(), WorkspaceID: body.WorkspaceID, Name: name, NormalizedName: normalizeTagName(name), Color: body.Color}
+	if _, err := h.db.NewInsert().Model(&tag).Returning("created_at").Exec(ctx); err != nil {
+		return nil, tagWriteError(err, "failed to create the tag")
+	}
+	return &TagOutput{Body: tag}, nil
+}
 
-	huma.Register(api, op("delete-tag", http.MethodDelete, "/{id}", "Delete a tag and take it off every post and idea"),
-		func(ctx context.Context, input *DeleteTagInput) (*struct{}, error) {
-			if err := h.require(ctx, input.WorkspaceID, workspaceaccess.LevelEdit); err != nil {
-				return nil, err
-			}
-			res, err := h.db.NewDelete().Model((*models.ContentTag)(nil)).
-				Where("id = ? AND workspace_id = ?", input.ID, input.WorkspaceID).Exec(ctx)
-			if err != nil {
-				return nil, huma.Error500InternalServerError("failed to delete the tag")
-			}
-			if rows, _ := res.RowsAffected(); rows == 0 {
-				return nil, huma.Error404NotFound("tag not found")
-			}
-			return nil, nil
-		})
+func (h *TagsHandler) updateTag(ctx context.Context, input *UpdateTagInput) (*TagOutput, error) {
+	body := input.Body
+	if err := h.require(ctx, body.WorkspaceID, workspaceaccess.LevelEdit); err != nil {
+		return nil, err
+	}
+	name, err := tagName(body.Name)
+	if err != nil {
+		return nil, err
+	}
+	var tag models.ContentTag
+	err = h.db.NewUpdate().Model(&tag).
+		Set("name = ?, normalized_name = ?, color = ?", name, normalizeTagName(name), body.Color).
+		Where("id = ? AND workspace_id = ?", input.ID, body.WorkspaceID).
+		Returning("*").Scan(ctx)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, huma.Error404NotFound("tag not found")
+	}
+	if err != nil {
+		return nil, tagWriteError(err, "failed to update the tag")
+	}
+	return &TagOutput{Body: tag}, nil
+}
 
-	huma.Register(api, op("list-tag-assignments", http.MethodGet, "/assignments", "List which posts and ideas carry which tags"),
-		func(ctx context.Context, input *TagWorkspaceInput) (*TagAssignmentsOutput, error) {
-			if err := h.require(ctx, input.WorkspaceID, workspaceaccess.LevelRead); err != nil {
-				return nil, err
-			}
-			out := &TagAssignmentsOutput{Body: TagAssignments{Publications: []models.PublicationTag{}, Ideas: []models.IdeaTag{}}}
-			if err := h.db.NewSelect().Model(&out.Body.Publications).Where("workspace_id = ?", input.WorkspaceID).
-				Order("publication_id", "tag_id").Scan(ctx); err != nil {
-				return nil, huma.Error500InternalServerError("failed to load tags")
-			}
-			if err := h.db.NewSelect().Model(&out.Body.Ideas).Where("workspace_id = ?", input.WorkspaceID).
-				Order("item_id", "tag_id").Scan(ctx); err != nil {
-				return nil, huma.Error500InternalServerError("failed to load tags")
-			}
-			return out, nil
-		})
+func (h *TagsHandler) deleteTag(ctx context.Context, input *DeleteTagInput) (*struct{}, error) {
+	if err := h.require(ctx, input.WorkspaceID, workspaceaccess.LevelEdit); err != nil {
+		return nil, err
+	}
+	res, err := h.db.NewDelete().Model((*models.ContentTag)(nil)).
+		Where("id = ? AND workspace_id = ?", input.ID, input.WorkspaceID).Exec(ctx)
+	if err != nil {
+		return nil, huma.Error500InternalServerError("failed to delete the tag")
+	}
+	if rows, _ := res.RowsAffected(); rows == 0 {
+		return nil, huma.Error404NotFound("tag not found")
+	}
+	return nil, nil
+}
 
-	huma.Register(api, op("set-publication-tags", http.MethodPut, "/publications/{id}", "Set the tags a post carries"),
-		func(ctx context.Context, input *SetTagsInput) (*TagAssignmentsOutput, error) {
-			return h.set(ctx, input, "publications", (*models.PublicationTag)(nil), "publication_id",
-				func(tagID string) any {
-					return &models.PublicationTag{PublicationID: input.ID, TagID: tagID, WorkspaceID: input.Body.WorkspaceID}
-				})
-		})
+func (h *TagsHandler) listTagAssignments(ctx context.Context, input *TagWorkspaceInput) (*TagAssignmentsOutput, error) {
+	if err := h.require(ctx, input.WorkspaceID, workspaceaccess.LevelRead); err != nil {
+		return nil, err
+	}
+	out := &TagAssignmentsOutput{Body: TagAssignments{Publications: []models.PublicationTag{}, Ideas: []models.IdeaTag{}}}
+	if err := h.db.NewSelect().Model(&out.Body.Publications).Where("workspace_id = ?", input.WorkspaceID).
+		Order("publication_id", "tag_id").Scan(ctx); err != nil {
+		return nil, huma.Error500InternalServerError("failed to load tags")
+	}
+	if err := h.db.NewSelect().Model(&out.Body.Ideas).Where("workspace_id = ?", input.WorkspaceID).
+		Order("item_id", "tag_id").Scan(ctx); err != nil {
+		return nil, huma.Error500InternalServerError("failed to load tags")
+	}
+	return out, nil
+}
 
-	huma.Register(api, op("set-idea-tags", http.MethodPut, "/ideas/{id}", "Set the tags an idea carries"),
-		func(ctx context.Context, input *SetTagsInput) (*TagAssignmentsOutput, error) {
-			return h.set(ctx, input, "scratchpad_items", (*models.IdeaTag)(nil), "item_id",
-				func(tagID string) any {
-					return &models.IdeaTag{ItemID: input.ID, TagID: tagID, WorkspaceID: input.Body.WorkspaceID}
-				})
+func (h *TagsHandler) setPublicationTags(ctx context.Context, input *SetTagsInput) (*TagAssignmentsOutput, error) {
+	return h.set(ctx, input, "publications", (*models.PublicationTag)(nil), "publication_id",
+		func(tagID string) any {
+			return &models.PublicationTag{PublicationID: input.ID, TagID: tagID, WorkspaceID: input.Body.WorkspaceID}
+		})
+}
+
+func (h *TagsHandler) setIdeaTags(ctx context.Context, input *SetTagsInput) (*TagAssignmentsOutput, error) {
+	return h.set(ctx, input, "scratchpad_items", (*models.IdeaTag)(nil), "item_id",
+		func(tagID string) any {
+			return &models.IdeaTag{ItemID: input.ID, TagID: tagID, WorkspaceID: input.Body.WorkspaceID}
 		})
 }
 
@@ -226,23 +227,8 @@ func (h *TagsHandler) set(ctx context.Context, input *SetTagsInput, ownerTable s
 		return nil, huma.Error400BadRequest("tag_ids must not repeat")
 	}
 	err := h.db.RunInTx(ctx, &sql.TxOptions{}, func(ctx context.Context, tx bun.Tx) error {
-		exists, err := tx.NewSelect().Table(ownerTable).
-			Where("id = ? AND workspace_id = ?", input.ID, body.WorkspaceID).Exists(ctx)
-		if err != nil {
+		if err := checkTagOwner(ctx, tx, ownerTable, input.ID, body.WorkspaceID, body.TagIDs); err != nil {
 			return err
-		}
-		if !exists {
-			return huma.Error404NotFound("not found in this workspace")
-		}
-		if len(body.TagIDs) > 0 {
-			count, err := tx.NewSelect().Model((*models.ContentTag)(nil)).
-				Where("workspace_id = ? AND id IN (?)", body.WorkspaceID, bun.List(body.TagIDs)).Count(ctx)
-			if err != nil {
-				return err
-			}
-			if count != int64(len(body.TagIDs)) {
-				return huma.Error404NotFound("a tag was not found")
-			}
 		}
 		if _, err := tx.NewDelete().Model(model).
 			Where("? = ? AND workspace_id = ?", bun.Ident(ownerColumn), input.ID, body.WorkspaceID).Exec(ctx); err != nil {
@@ -269,6 +255,31 @@ func (h *TagsHandler) set(ctx context.Context, input *SetTagsInput, ownerTable s
 		}
 	}
 	return out, nil
+}
+
+// checkTagOwner answers 404 unless the post or idea and every tag belong to
+// the workspace.
+func checkTagOwner(ctx context.Context, tx bun.Tx, ownerTable, id, workspaceID string, tagIDs []string) error {
+	exists, err := tx.NewSelect().Table(ownerTable).
+		Where("id = ? AND workspace_id = ?", id, workspaceID).Exists(ctx)
+	if err != nil {
+		return err
+	}
+	if !exists {
+		return huma.Error404NotFound("not found in this workspace")
+	}
+	if len(tagIDs) == 0 {
+		return nil
+	}
+	count, err := tx.NewSelect().Model((*models.ContentTag)(nil)).
+		Where("workspace_id = ? AND id IN (?)", workspaceID, bun.List(tagIDs)).Count(ctx)
+	if err != nil {
+		return err
+	}
+	if count != int64(len(tagIDs)) {
+		return huma.Error404NotFound("a tag was not found")
+	}
+	return nil
 }
 
 func (h *TagsHandler) require(ctx context.Context, workspaceID string, level workspaceaccess.Level) error {
