@@ -3656,6 +3656,21 @@
 				"required": ["workspace_id"],
 				"type": "object"
 			},
+			"ChannelFreeSlot": {
+				"additionalProperties": false,
+				"properties": {
+					"at": {
+						"description": "Slot time (ISO 8601, UTC)",
+						"type": "string"
+					},
+					"social_account_id": {
+						"description": "Channel",
+						"type": "string"
+					}
+				},
+				"required": ["social_account_id", "at"],
+				"type": "object"
+			},
 			"ChannelPreference": {
 				"additionalProperties": false,
 				"properties": {
@@ -13138,6 +13153,27 @@
 					}
 				},
 				"required": ["revision", "changed_at", "destination", "status"],
+				"type": "object"
+			},
+			"ListChannelFreeSlotsOutputBody": {
+				"additionalProperties": false,
+				"properties": {
+					"$schema": {
+						"description": "A URL to the JSON Schema for this object.",
+						"examples": ["https://example.com/api/v1/schemas/ListChannelFreeSlotsOutputBody.json"],
+						"format": "uri",
+						"readOnly": true,
+						"type": "string"
+					},
+					"items": {
+						"description": "Free slots in time order",
+						"items": {
+							"$ref": "#/components/schemas/ChannelFreeSlot"
+						},
+						"type": ["array", "null"]
+					}
+				},
+				"required": ["items"],
 				"type": "object"
 			},
 			"ListChannelQueueCountsOutputBody": {
@@ -56056,6 +56092,101 @@
 					}
 				},
 				"summary": "Atomically delete a weekly posting time row",
+				"tags": ["Posting Schedules"]
+			}
+		},
+		"/posting-schedules/channel-free-slots": {
+			"get": {
+				"description": "Returns every channel's posting slots in the range that no queued post has taken yet, read in each channel's time zone.",
+				"operationId": "list-channel-free-slots",
+				"parameters": [
+					{
+						"description": "Workspace ID",
+						"explode": false,
+						"in": "query",
+						"name": "workspace_id",
+						"required": true,
+						"schema": {
+							"description": "Workspace ID",
+							"type": "string"
+						}
+					},
+					{
+						"description": "Start of the range (ISO 8601); past slots are never free",
+						"explode": false,
+						"in": "query",
+						"name": "from",
+						"required": true,
+						"schema": {
+							"description": "Start of the range (ISO 8601); past slots are never free",
+							"type": "string"
+						}
+					},
+					{
+						"description": "End of the range (ISO 8601), at most six weeks after the start",
+						"explode": false,
+						"in": "query",
+						"name": "to",
+						"required": true,
+						"schema": {
+							"description": "End of the range (ISO 8601), at most six weeks after the start",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ListChannelFreeSlotsOutputBody"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Bad Request"
+					},
+					"403": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Forbidden"
+					},
+					"422": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Unprocessable Entity"
+					},
+					"500": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Internal Server Error"
+					}
+				},
+				"summary": "List channels' free posting slots",
 				"tags": ["Posting Schedules"]
 			}
 		},

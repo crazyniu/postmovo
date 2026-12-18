@@ -4894,6 +4894,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/posting-schedules/channel-free-slots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List channels' free posting slots
+         * @description Returns every channel's posting slots in the range that no queued post has taken yet, read in each channel's time zone.
+         */
+        get: operations["list-channel-free-slots"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/posting-schedules/channel-queue-counts": {
         parameters: {
             query?: never;
@@ -9096,6 +9116,12 @@ export interface components {
             readonly $schema?: string;
             workspace_id: string;
         };
+        ChannelFreeSlot: {
+            /** @description Slot time (ISO 8601, UTC) */
+            at: string;
+            /** @description Channel */
+            social_account_id: string;
+        };
         ChannelPreference: {
             /** @enum {string} */
             email_frequency: "off" | "immediate" | "daily";
@@ -13123,6 +13149,16 @@ export interface components {
             /** Format: date-time */
             switch_at?: string;
             targets?: components["schemas"]["TrackedLinkTarget"][] | null;
+        };
+        ListChannelFreeSlotsOutputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/ListChannelFreeSlotsOutputBody.json
+             */
+            readonly $schema?: string;
+            /** @description Free slots in time order */
+            items: components["schemas"]["ChannelFreeSlot"][] | null;
         };
         ListChannelQueueCountsOutputBody: {
             /**
@@ -39463,6 +39499,69 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DeletePostingScheduleOutputBody"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "list-channel-free-slots": {
+        parameters: {
+            query: {
+                /** @description Workspace ID */
+                workspace_id: string;
+                /** @description Start of the range (ISO 8601); past slots are never free */
+                from: string;
+                /** @description End of the range (ISO 8601), at most six weeks after the start */
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListChannelFreeSlotsOutputBody"];
                 };
             };
             /** @description Bad Request */

@@ -1,0 +1,874 @@
+<script lang="ts">
+	// PostMovo fork: Buffer's Publish page. Queue, Drafts and Sent tabs over
+	// upstream's publication lists, one card per channel, free posting slots
+	// between queued posts, and the channel filter the sidebar links to.
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import { onDestroy } from 'svelte';
+	import { createInfiniteQuery, createQuery } from '@tanstack/svelte-query';
+	import {
+		activityPublicationsInfiniteQueryOptions,
+		workspaceAccountsQueryOptions,
+		type ActivityPublicationBucket
+	} from '@openpost/query-catalog';
+	import { Button } from '@openpost/ui/components/button';
+	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
+	import type { SocialAccount } from '#lib/api/client.ts';
+	import { client } from '#lib/api/client.ts';
+	import { resolveAppPath } from '#lib/app-path.ts';
+	import AppSelect from '#lib/components/app-select.svelte';
+	import DestructiveConfirmDialog from '#lib/components/destructive-confirm-dialog.svelte';
+	import EmptyState from '#lib/components/empty-state.svelte';
+	import InlineNotice from '#lib/components/inline-notice.svelte';
+	import ObjectActionsMenu from '#lib/components/object-actions-menu.svelte';
+	import PageContainer from '#lib/components/page-container.svelte';
+	import PlanDraftDialog from '#lib/calendar/plan-draft-dialog.svelte';
+	import type { PlannableDraft } from '#lib/calendar/draft-plan.ts';
+	import { createComposerPublicationClient } from '#lib/composer/publication-client.ts';
+	import { deliveryRecoveryAction } from '#lib/delivery-presentation.ts';
+	import type { DestructiveActionOutcome } from '#lib/destructive-action-outcome.ts';
+	import { requestDestructiveAction } from '#lib/destructive-action.ts';
+	import { toUserMessage } from '#lib/errors.ts';
+	import { getLocaleTag } from '#lib/i18n.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import {
+		copyPublicationLink,
+		duplicatePublicationAsDraft
+	} from '#lib/publications/post-actions.ts';
+	import { publicationDeleteKind, publicationMenuEntries } from '#lib/publications/post-menu.ts';
+	import { queryAPI } from '#lib/query/api.ts';
+	import { ui } from '#lib/stores/ui.svelte.ts';
+	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
+	import { showToast } from '#lib/toast.ts';
+	import { formatSocialAccountName } from '#lib/utils.ts';
+	import { channelQueueCountsQueryOptions } from '#lib/postmovo/shell.ts';
+	import { addToQueue, channelFreeSlotsQueryOptions, refreshPublishViews } from './api.ts';
+	import PostCard from './post-card.svelte';
+	import PublishViewSwitch from './publish-view-switch.svelte';
+	import {
+		createdWith,
+		dayInZone,
+		newPostHref,
+		otherDestinations,
+		postText,
+		publishTabFromURL,
+		queueDays,
+		renditionTime,
+		type Publication,
+		type PublishTab,
+		type QueueSlot,
+		type Rendition
+	} from './queue.ts';
+
+	const dayMs = 86_400_000;
+	const slotWindowStep = 7;
+	const slotWindowMax = 42;
+
+	const workspace = $derived(workspaceCtx.currentWorkspace);
+	const workspaceId = $derived(workspace?.id ?? '');
+	const canEdit = $derived(Boolean(workspace?.can_edit));
+	const settingsLoaded = $derived(workspaceCtx.settingsWorkspaceID === workspaceId);
+	const timeZone = $derived(settingsLoaded ? workspaceCtx.settings.timezone || 'UTC' : 'UTC');
+	const tab = $derived(publishTabFromURL(page.url));
+	const channel = $derived(page.url.searchParams.get('channel') ?? '');
+
+	// Free slots are read for the next week, a week more per "Show more times".
+	let slotDays = $state(slotWindowStep);
+	let now = $state(Date.now());
+	const clock = setInterval(() => (now = Date.now()), 60_000);
+	onDestroy(() => clearInterval(clock));
+	$effect(() => {
+		void workspaceId;
+		slotDays = slotWindowStep;
+	});
+	// Whole hours keep the query key steady; the server drops slots already past.
+	const slotsFrom = $derived(new Date(Math.floor(now / 3_600_000) * 3_600_000).toISOString());
+	const slotsTo = $derived(new Date(Date.parse(slotsFrom) + slotDays * dayMs).toISOString());
+
+	const accountsQuery = createQuery(() => workspaceAccountsQueryOptions(queryAPI, workspaceId));
+	const accounts = $derived<SocialAccount[]>(accountsQuery.data ?? []);
+	const accountByID = $derived(new Map(accounts.map((account) => [account.id, account])));
+
+	function bucketQuery(bucket: ActivityPublicationBucket, limit: number) {
+		return createInfiniteQuery(() =>
+			activityPublicationsInfiniteQueryOptions(queryAPI, workspaceId, bucket, { limit })
+		);
+	}
+	const scheduledQuery = bucketQuery('scheduled', 100);
+	const draftQuery = bucketQuery('draft', 40);
+	const publishedQuery = bucketQuery('published', 40);
+	const failedQuery = bucketQuery('failed', 40);
+	const slotsQuery = createQuery(() => ({
+		...channelFreeSlotsQueryOptions(workspaceId, slotsFrom, slotsTo),
+		enabled: Boolean(workspaceId) && canEdit && tab === 'queue'
+	}));
+	const countsQuery = createQuery(() => ({
+		...channelQueueCountsQueryOptions(workspaceId),
+		enabled: Boolean(workspaceId)
+	}));
+
+	type BucketQuery = typeof scheduledQuery;
+	function items(query: BucketQuery): Publication[] {
+		const seen = new Set<string>();
+		const list: Publication[] = [];
+		for (const result of query.data?.pages ?? []) {
+			for (const publication of result.items) {
+				if (seen.has(publication.id)) continue;
+				seen.add(publication.id);
+				list.push(publication);
+			}
+		}
+		return list;
+	}
+	function total(query: BucketQuery) {
+		return query.data?.pages[0]?.total ?? 0;
+	}
+
+	const inChannel = (rendition: Rendition) => !channel || rendition.social_account_id === channel;
+
+	const days = $derived(
+		queueDays<Rendition, Publication>({
+			publications: items(scheduledQuery),
+			slots: canEdit ? (slotsQuery.data ?? []) : [],
+			timeZone,
+			channel
+		})
+	);
+	const drafts = $derived(
+		items(draftQuery).filter(
+			(publication) => !channel || (publication.renditions ?? []).some(inChannel)
+		)
+	);
+	const failedCards = $derived(
+		items(failedQuery).flatMap((publication) =>
+			(publication.renditions ?? [])
+				.filter((rendition) => rendition.status === 'failed' && inChannel(rendition))
+				.map((rendition) => ({ publication, rendition }))
+		)
+	);
+	const sentCards = $derived(
+		items(publishedQuery).flatMap((publication) =>
+			(publication.renditions ?? [])
+				.filter((rendition) => rendition.status === 'published' && inChannel(rendition))
+				.map((rendition) => ({ publication, rendition }))
+		)
+	);
+
+	const queuedCounts = $derived(
+		new Map((countsQuery.data ?? []).map((count) => [count.social_account_id, count.queued]))
+	);
+	const tabCounts = $derived<Record<PublishTab, number>>({
+		queue: channel
+			? (queuedCounts.get(channel) ?? 0)
+			: [...queuedCounts.values()].reduce((sum, count) => sum + count, 0),
+		drafts: channel ? drafts.length : total(draftQuery),
+		sent: channel ? sentCards.length : total(publishedQuery)
+	});
+	const tabs: { id: PublishTab; label: () => string }[] = [
+		{ id: 'queue', label: m.postmovo_publish_queue },
+		{ id: 'drafts', label: m.common_drafts },
+		{ id: 'sent', label: m.messages_sent_status }
+	];
+
+	const disconnected = $derived(
+		accounts.filter((account) => !account.is_active && (!channel || account.id === channel))
+	);
+	const channelOptions = $derived([
+		{ value: '', label: m.postmovo_publish_all_channels() },
+		...accounts.map((account) => ({ value: account.id, label: channelName(account) }))
+	]);
+	const zoneName = $derived(timeZone.split('/').at(-1)?.replaceAll('_', ' ') ?? timeZone);
+
+	const activeQuery = $derived(
+		tab === 'queue' ? scheduledQuery : tab === 'drafts' ? draftQuery : publishedQuery
+	);
+	const initialLoading = $derived(
+		Boolean(workspaceId) && (activeQuery.isPending || accountsQuery.isPending)
+	);
+	const loadError = $derived(
+		activeQuery.isError || (tab === 'sent' && failedQuery.isError) ? m.activity_failed_posts() : ''
+	);
+
+	function channelName(account: SocialAccount | undefined, platform = '') {
+		return (
+			formatSocialAccountName(account?.account_username, account?.platform ?? platform) ||
+			account?.slug ||
+			platform
+		);
+	}
+	function renditionChannelName(rendition: Rendition) {
+		return channelName(accountByID.get(rendition.social_account_id), rendition.platform);
+	}
+	function postHref(publication: Publication) {
+		return resolveAppPath(`/publications/${encodeURIComponent(publication.id)}`);
+	}
+	function tabHref(target: PublishTab) {
+		const url = new URL(page.url.href);
+		url.searchParams.delete('status');
+		if (target === 'queue') url.searchParams.delete('tab');
+		else url.searchParams.set('tab', target);
+		return `${url.pathname}${url.search}`;
+	}
+	function selectChannel(value: string) {
+		const url = new URL(page.url.href);
+		if (value) url.searchParams.set('channel', value);
+		else url.searchParams.delete('channel');
+		void goto(url, { replace: true, reset: false });
+	}
+
+	function formatTime(at: string) {
+		return new Date(at).toLocaleTimeString(getLocaleTag(), {
+			hour: 'numeric',
+			minute: '2-digit',
+			timeZone
+		});
+	}
+	function formatDateTime(at: string | undefined) {
+		if (!at) return '';
+		return new Date(at).toLocaleString(getLocaleTag(), {
+			month: 'short',
+			day: 'numeric',
+			hour: 'numeric',
+			minute: '2-digit',
+			timeZone
+		});
+	}
+	function dayLabel(day: string) {
+		// Noon UTC of the day formats as that day in any locale.
+		const date = new Date(`${day}T12:00:00Z`);
+		const short = date.toLocaleDateString(getLocaleTag(), {
+			month: 'short',
+			day: 'numeric',
+			timeZone: 'UTC'
+		});
+		const today = dayInZone(new Date(now), timeZone);
+		if (day === today) return m.postmovo_publish_today({ date: short });
+		if (day === dayInZone(new Date(now + dayMs), timeZone)) {
+			return m.postmovo_publish_tomorrow({ date: short });
+		}
+		return date.toLocaleDateString(getLocaleTag(), {
+			weekday: 'long',
+			month: 'short',
+			day: 'numeric',
+			timeZone: 'UTC'
+		});
+	}
+	function alsoOn(publication: Publication, rendition: Rendition) {
+		return otherDestinations(publication, rendition)
+			.map((other) => {
+				const at = renditionTime(publication, other);
+				const name = renditionChannelName(other);
+				return at ? `${name} · ${formatDateTime(at)}` : name;
+			})
+			.join(', ');
+	}
+	function reconnectHref(accountId: string) {
+		return resolveAppPath(`/settings?tab=accounts&account_id=${encodeURIComponent(accountId)}`);
+	}
+
+	function newPost() {
+		if (ui.startNewPost()) void goto(resolveAppPath('/'));
+	}
+
+	function startSlotPost(event: MouseEvent) {
+		if (!ui.startNewPost()) event.preventDefault();
+	}
+
+	let busy = $state('');
+
+	async function shareNow(publication: Publication) {
+		busy = `share:${publication.id}`;
+		try {
+			await createComposerPublicationClient(publication.workspace_id).publishNow(
+				publication.id,
+				publication.revision
+			);
+			refreshPublishViews(publication.workspace_id);
+			showToast(m.postmovo_publish_shared(), 'success');
+		} catch (cause) {
+			showToast(toUserMessage(cause, m.postmovo_publish_share_failed()), 'error');
+		} finally {
+			busy = '';
+		}
+	}
+
+	async function queueDraft(publication: Publication) {
+		busy = `queue:${publication.id}`;
+		try {
+			await addToQueue(publication);
+			showToast(m.postmovo_publish_queued(), 'success');
+		} catch (cause) {
+			showToast(toUserMessage(cause, m.postmovo_publish_queue_failed()), 'error');
+		} finally {
+			busy = '';
+		}
+	}
+
+	async function retry(publication: Publication, rendition: Rendition) {
+		busy = `retry:${rendition.id}`;
+		try {
+			await createComposerPublicationClient(publication.workspace_id).retry(
+				publication.id,
+				rendition.social_account_id,
+				rendition.target_key
+			);
+			refreshPublishViews(publication.workspace_id);
+			showToast(m.activity_retry_queued(), 'success');
+		} catch (cause) {
+			showToast(toUserMessage(cause, m.activity_delivery_failed()), 'error');
+		} finally {
+			busy = '';
+		}
+	}
+
+	// A validation failure cannot pass on retry: edit a copy of the post instead.
+	const editRetryKeys = new Map<string, string>();
+	async function editAndRetry(publication: Publication) {
+		let key = editRetryKeys.get(publication.id);
+		if (!key) {
+			key = crypto.randomUUID();
+			editRetryKeys.set(publication.id, key);
+		}
+		const outcome = await duplicatePublicationAsDraft(publication, {
+			idempotencyKey: key,
+			failureMessage: m.publication_edit_retry_failed()
+		});
+		if (outcome.status === 'failed') showToast(outcome.message, 'error');
+		if (outcome.status === 'created') await goto(postHref(outcome.draft));
+	}
+
+	function needsEdit(rendition: Rendition) {
+		return rendition.error_action === 'edit' || rendition.delivery?.error_kind === 'validation';
+	}
+
+	async function dismissFailure(publication: Publication) {
+		const response = await client.POST('/publications/{id}/failure-dismissal', {
+			params: { path: { id: publication.id } }
+		});
+		if (response.error) {
+			showToast(response.error.detail || m.activity_dismiss_failed_error(), 'error');
+			return;
+		}
+		refreshPublishViews(publication.workspace_id);
+		showToast(m.activity_dismissed_failed(), 'success', {
+			actionLabel: m.common_undo(),
+			onAction: () =>
+				void client
+					.DELETE('/publications/{id}/failure-dismissal', {
+						params: { path: { id: publication.id } }
+					})
+					.then(() => refreshPublishViews(publication.workspace_id))
+		});
+	}
+
+	const duplicateKeys = new Map<string, string>();
+	async function duplicate(publication: Publication) {
+		if (busy) return;
+		let key = duplicateKeys.get(publication.id);
+		if (!key) {
+			key = crypto.randomUUID();
+			duplicateKeys.set(publication.id, key);
+		}
+		busy = `duplicate:${publication.id}`;
+		try {
+			const outcome = await duplicatePublicationAsDraft(publication, { idempotencyKey: key });
+			if (outcome.status === 'failed') showToast(outcome.message, 'error');
+			if (outcome.status === 'created') {
+				duplicateKeys.delete(publication.id);
+				refreshPublishViews(publication.workspace_id);
+				showToast(m.publication_draft_created(), 'success', {
+					actionLabel: m.common_open_draft(),
+					onAction: () => void goto(postHref(outcome.draft))
+				});
+			}
+		} finally {
+			busy = '';
+		}
+	}
+
+	let deleteTarget = $state.raw<Publication | null>(null);
+	let deleteDialogOpen = $state(false);
+	const deleteKind = $derived(deleteTarget ? publicationDeleteKind(deleteTarget, canEdit) : null);
+	function requestDelete(event: MouseEvent, publication: Publication) {
+		deleteTarget = publication;
+		void requestDestructiveAction(
+			{ shiftKey: event.shiftKey && publication.status === 'draft' },
+			() => (deleteDialogOpen = true),
+			deletePost
+		);
+	}
+	async function deletePost(): Promise<DestructiveActionOutcome> {
+		const target = deleteTarget;
+		if (!target) return { ok: false };
+		const kind = publicationDeleteKind(target, canEdit);
+		try {
+			await createComposerPublicationClient(target.workspace_id).delete(target.id, target.revision);
+		} catch (cause) {
+			return { ok: false, message: toUserMessage(cause, m.day_posts_delete_failed()) };
+		}
+		refreshPublishViews(target.workspace_id);
+		deleteTarget = null;
+		return {
+			ok: true,
+			successMessage: kind === 'remove' ? m.publication_remove_success() : m.common_post_deleted()
+		};
+	}
+
+	let planDialogOpen = $state(false);
+	let draftToPlan = $state.raw<PlannableDraft | null>(null);
+	function planDraft(publication: Publication) {
+		draftToPlan = {
+			id: publication.id,
+			workspaceId: publication.workspace_id,
+			revision: publication.revision,
+			title: publication.title.trim() || m.common_untitled_post(),
+			scheduledAt: publication.scheduled_at ?? ''
+		};
+		planDialogOpen = true;
+	}
+
+	function menuEntries(publication: Publication) {
+		return publicationMenuEntries(publication, {
+			canEdit,
+			onOpen: () => void goto(postHref(publication)),
+			onDuplicate: () => void duplicate(publication),
+			duplicating: busy === `duplicate:${publication.id}`,
+			onCopyLink: () => void copyPublicationLink(publication),
+			onDelete: (event) => requestDelete(event, publication)
+		});
+	}
+	function menuLabel(publication: Publication) {
+		const title = postText(publication) || m.common_untitled_post();
+		return m.publication_menu_actions_for({
+			title: title.length > 40 ? `${title.slice(0, 40).trim()}…` : title
+		});
+	}
+</script>
+
+{#snippet menu(publication: Publication)}
+	<ObjectActionsMenu
+		label={menuLabel(publication)}
+		entries={menuEntries(publication)}
+		class="shrink-0 [@media(pointer:coarse)]:size-11"
+	/>
+{/snippet}
+
+{#snippet createdWithNote(publication: Publication)}
+	{@const app = createdWith(publication)}
+	{#if app}
+		<span class="inline-flex items-center gap-1 font-medium text-primary">
+			<ThemeIcon role="idea" class="size-3.5" />{m.postmovo_publish_created_with({ app })}
+		</span>
+	{/if}
+{/snippet}
+
+{#snippet loadMore(query: BucketQuery)}
+	{#if query.hasNextPage}
+		<div class="flex justify-center pt-2">
+			<Button
+				variant="outline"
+				size="sm"
+				disabled={query.isFetchingNextPage}
+				onclick={() => void query.fetchNextPage()}>{m.common_load_more()}</Button
+			>
+		</div>
+	{/if}
+{/snippet}
+
+{#snippet slotRow(slot: QueueSlot)}
+	{@const account = accountByID.get(slot.accountId)}
+	{@const name = channelName(account)}
+	<a
+		href={resolveAppPath(newPostHref(slot, timeZone))}
+		onclick={startSlotPost}
+		class="flex min-h-11 items-center gap-2 rounded-xl border border-dashed px-3 text-sm text-muted-foreground transition-colors hover:border-primary/50 hover:bg-primary/5 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+		aria-label={m.postmovo_publish_new_at({ time: formatTime(slot.at), channel: name })}
+		data-testid="publish-free-slot"
+	>
+		<ThemeIcon role="add" class="size-4" />
+		<span class="font-medium">{m.sidebar_new()}</span>
+		{#if !channel && name}
+			<span class="ms-auto truncate text-xs">{name}</span>
+		{/if}
+	</a>
+{/snippet}
+
+{#snippet queueView()}
+	{#each disconnected as account (account.id)}
+		<InlineNotice
+			tone="warning"
+			message={m.postmovo_publish_reconnect_banner({ channel: channelName(account) })}
+		>
+			{#snippet actions()}
+				<Button variant="outline" size="sm" href={reconnectHref(account.id)}
+					>{m.video_editor_gate_reconnect_cta()}</Button
+				>
+			{/snippet}
+		</InlineNotice>
+	{/each}
+	{#if days.length === 0}
+		<EmptyState
+			themeIconRole="calendar"
+			title={m.activity_empty_scheduled_title()}
+			description={canEdit && slotsQuery.isSuccess
+				? m.postmovo_publish_queue_empty_slots()
+				: undefined}
+			actionLabel={canEdit ? m.common_new_post() : undefined}
+			onAction={canEdit ? newPost : undefined}
+			variant="muted"
+		/>
+	{:else}
+		<div class="flex flex-col gap-6" data-testid="publish-queue">
+			{#each days as day (day.day)}
+				<section aria-labelledby={`publish-day-${day.day}`}>
+					<h2 id={`publish-day-${day.day}`} class="mb-2 text-sm font-semibold">
+						{dayLabel(day.day)}
+					</h2>
+					<ol class="flex flex-col gap-2">
+						{#each day.entries as entry (entry.key)}
+							<li class="grid grid-cols-[4.5rem_minmax(0,1fr)] items-start gap-3">
+								<time datetime={entry.at} class="pt-3 text-xs text-muted-foreground tabular-nums"
+									>{formatTime(entry.at)}</time
+								>
+								{#if entry.kind === 'slot'}
+									{@render slotRow(entry)}
+								{:else}
+									{@const account = accountByID.get(entry.rendition.social_account_id)}
+									{@const others = alsoOn(entry.publication, entry.rendition)}
+									{@const destinations = (entry.publication.renditions ?? []).filter(
+										(rendition) => rendition.status === 'scheduled'
+									).length}
+									<PostCard
+										publication={entry.publication}
+										rendition={entry.rendition}
+										channel={account}
+										channelName={renditionChannelName(entry.rendition)}
+										href={postHref(entry.publication)}
+										tone={account && !account.is_active ? 'warning' : 'default'}
+									>
+										{#snippet meta()}
+											{#if account && !account.is_active}
+												<span class="inline-flex items-center gap-1 font-medium text-destructive">
+													<ThemeIcon
+														role="unlink"
+														class="size-3.5"
+													/>{m.postmovo_publish_reconnect_warning()}
+												</span>
+											{/if}
+											{@render createdWithNote(entry.publication)}
+											{#if others}<span class="min-w-0 truncate"
+													>{m.postmovo_publish_also_on({ channels: others })}</span
+												>{/if}
+										{/snippet}
+										{#snippet actions()}
+											{#if canEdit}
+												<Button variant="outline" size="sm" href={postHref(entry.publication)}
+													>{m.common_edit()}</Button
+												>
+												<Button
+													variant="outline"
+													size="sm"
+													disabled={busy !== ''}
+													onclick={() => void shareNow(entry.publication)}
+													>{destinations > 1
+														? m.postmovo_publish_share_all_now({ count: destinations })
+														: m.postmovo_publish_share_now()}</Button
+												>
+											{/if}
+											{@render menu(entry.publication)}
+										{/snippet}
+									</PostCard>
+								{/if}
+							</li>
+						{/each}
+					</ol>
+				</section>
+			{/each}
+		</div>
+		{@render loadMore(scheduledQuery)}
+	{/if}
+	{#if canEdit && slotDays < slotWindowMax}
+		<div class="flex justify-center pt-4">
+			<Button
+				variant="outline"
+				size="sm"
+				disabled={slotsQuery.isFetching}
+				onclick={() => (slotDays = Math.min(slotWindowMax, slotDays + slotWindowStep))}
+				>{m.postmovo_publish_show_more_times()}</Button
+			>
+		</div>
+	{/if}
+{/snippet}
+
+{#snippet draftsView()}
+	{#if drafts.length === 0}
+		<EmptyState
+			themeIconRole="file"
+			title={m.activity_empty_drafts_title()}
+			actionLabel={canEdit ? m.common_new_post() : undefined}
+			onAction={canEdit ? newPost : undefined}
+			variant="muted"
+		/>
+	{:else}
+		<div class="flex flex-col gap-3" data-testid="publish-drafts">
+			{#each drafts as publication (publication.id)}
+				{@const destinations = publication.renditions ?? []}
+				{@const first = destinations.find(inChannel) ?? destinations[0]}
+				<PostCard
+					{publication}
+					rendition={first}
+					channel={first ? accountByID.get(first.social_account_id) : undefined}
+					channelName={first ? renditionChannelName(first) : m.common_untitled_post()}
+					href={postHref(publication)}
+				>
+					{#snippet meta()}
+						{@render createdWithNote(publication)}
+						<time datetime={publication.updated_at}>{formatDateTime(publication.updated_at)}</time>
+						{#if destinations.length > 1}<span
+								>{m.postmovo_publish_more_channels({ count: destinations.length - 1 })}</span
+							>{/if}
+					{/snippet}
+					{#snippet actions()}
+						{#if canEdit}
+							<Button variant="outline" size="sm" href={postHref(publication)}
+								>{m.common_edit()}</Button
+							>
+							{#if settingsLoaded && publication.status === 'draft'}
+								<Button variant="outline" size="sm" onclick={() => planDraft(publication)}
+									>{m.compose_schedule()}</Button
+								>
+							{/if}
+							{#if destinations.length > 0}
+								<Button
+									size="sm"
+									disabled={busy !== ''}
+									onclick={() => void queueDraft(publication)}
+									>{m.postmovo_publish_add_to_queue()}</Button
+								>
+							{/if}
+						{/if}
+						{@render menu(publication)}
+					{/snippet}
+				</PostCard>
+			{/each}
+		</div>
+		{@render loadMore(draftQuery)}
+	{/if}
+{/snippet}
+
+{#snippet failedCard(publication: Publication, rendition: Rendition)}
+	{@const recovery = deliveryRecoveryAction(rendition.delivery, rendition.status)}
+	{@const platform = renditionChannelName(rendition)}
+	<PostCard
+		{publication}
+		{rendition}
+		channel={accountByID.get(rendition.social_account_id)}
+		channelName={platform}
+		href={postHref(publication)}
+		tone="error"
+	>
+		{#snippet meta()}
+			{#if recovery === 'reconcile'}
+				<span class="font-medium text-foreground"
+					>{m.postmovo_publish_checking({ platform: rendition.platform })}</span
+				>
+				<span>{m.postmovo_publish_checking_hint({ platform: rendition.platform })}</span>
+			{:else}
+				<span class="font-medium text-destructive"
+					>{m.postmovo_publish_failed_at({
+						time: formatDateTime(publication.actual_run_at || renditionTime(publication, rendition))
+					})}</span
+				>
+				{#if rendition.error_message}<span class="text-foreground">{rendition.error_message}</span
+					>{/if}
+			{/if}
+			{@render createdWithNote(publication)}
+		{/snippet}
+		{#snippet actions()}
+			{#if canEdit}
+				{#if recovery === 'manual_resolution'}
+					<Button variant="outline" size="sm" href={reconnectHref(rendition.social_account_id)}
+						>{m.postmovo_publish_reconnect_channel()}</Button
+					>
+				{/if}
+				{#if recovery === 'retry' && needsEdit(rendition)}
+					<Button size="sm" onclick={() => void editAndRetry(publication)}
+						>{m.publication_delivery_edit_retry()}</Button
+					>
+				{:else if recovery === 'retry' || recovery === 'manual_resolution'}
+					<!-- After a reconnect the same post can go out again (#50). -->
+					<Button
+						size="sm"
+						disabled={busy !== ''}
+						onclick={() => void retry(publication, rendition)}
+						>{m.publication_delivery_retry()}</Button
+					>
+				{/if}
+				<Button variant="ghost" size="sm" onclick={() => void dismissFailure(publication)}
+					>{m.common_dismiss()}</Button
+				>
+			{/if}
+			{@render menu(publication)}
+		{/snippet}
+	</PostCard>
+{/snippet}
+
+{#snippet sentView()}
+	{#if failedCards.length > 0}
+		<section aria-labelledby="publish-needs-attention" class="mb-8">
+			<h2 id="publish-needs-attention" class="mb-2 text-sm font-semibold">
+				{m.common_needs_attention()}
+			</h2>
+			<div class="flex flex-col gap-3" data-testid="publish-needs-attention">
+				{#each failedCards as card (card.rendition.id)}
+					{@render failedCard(card.publication, card.rendition)}
+				{/each}
+			</div>
+			{@render loadMore(failedQuery)}
+		</section>
+	{/if}
+	<section aria-labelledby="publish-sent">
+		<h2 id="publish-sent" class="mb-2 text-sm font-semibold">{m.messages_sent_status()}</h2>
+		{#if sentCards.length === 0}
+			<EmptyState
+				themeIconRole="file"
+				title={m.activity_empty_published_title()}
+				variant="muted"
+				headingLevel={3}
+			/>
+		{:else}
+			<div class="flex flex-col gap-3" data-testid="publish-sent-list">
+				{#each sentCards as card (card.rendition.id)}
+					<PostCard
+						publication={card.publication}
+						rendition={card.rendition}
+						channel={accountByID.get(card.rendition.social_account_id)}
+						channelName={renditionChannelName(card.rendition)}
+						href={postHref(card.publication)}
+					>
+						{#snippet meta()}
+							<span
+								>{m.postmovo_publish_published_at({
+									time: formatDateTime(
+										card.publication.actual_run_at ||
+											renditionTime(card.publication, card.rendition)
+									)
+								})}</span
+							>
+							{@render createdWithNote(card.publication)}
+						{/snippet}
+						{#snippet actions()}
+							{@const postURL =
+								card.rendition.external_url || card.rendition.delivery?.external_url}
+							{#if postURL}
+								<Button
+									variant="outline"
+									size="sm"
+									href={postURL}
+									target="_blank"
+									rel="noopener noreferrer">{m.workspace_activation_view_publication()}</Button
+								>
+							{/if}
+							{#if canEdit}
+								<Button
+									variant="outline"
+									size="sm"
+									disabled={busy !== ''}
+									onclick={() => void duplicate(card.publication)}>{m.common_duplicate()}</Button
+								>
+							{/if}
+							{@render menu(card.publication)}
+						{/snippet}
+					</PostCard>
+				{/each}
+			</div>
+			{@render loadMore(publishedQuery)}
+		{/if}
+	</section>
+{/snippet}
+
+<PageContainer
+	title={m.postmovo_nav_publish()}
+	themeIconRole="calendar"
+	headerActionLayout="inline"
+	loading={initialLoading}
+	loadingLayout="list"
+>
+	{#snippet actions()}
+		<PublishViewSwitch view="list" />
+		{#if canEdit}
+			<Button variant="outline" size="sm" class="max-md:hidden" onclick={newPost}>
+				<ThemeIcon role="add" class="size-4" />{m.common_new_post()}
+			</Button>
+		{/if}
+	{/snippet}
+	{#snippet navigation()}
+		<div class="flex flex-col gap-3">
+			<div>
+				<nav aria-label={m.postmovo_nav_publish()} class="flex items-center gap-1 border-b">
+					{#each tabs as item (item.id)}
+						<a
+							href={tabHref(item.id)}
+							aria-current={tab === item.id ? 'page' : undefined}
+							class={[
+								'-mb-px inline-flex min-h-11 items-center gap-1.5 border-b-2 px-3 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+								tab === item.id
+									? 'border-primary text-foreground'
+									: 'border-transparent text-muted-foreground hover:text-foreground'
+							]}
+							data-testid={`publish-tab-${item.id}`}
+						>
+							{item.label()}
+							<span class="rounded-full bg-muted px-1.5 text-xs text-muted-foreground tabular-nums"
+								>{tabCounts[item.id]}</span
+							>
+						</a>
+					{/each}
+				</nav>
+			</div>
+			<div class="flex flex-wrap items-center gap-2">
+				<AppSelect
+					value={channel}
+					options={channelOptions}
+					ariaLabel={m.accounts_fediverse_channel()}
+					class="w-full sm:w-56"
+					onValueChange={selectChannel}
+				/>
+				<span class="inline-flex items-center gap-1 text-xs text-muted-foreground">
+					<ThemeIcon role="time" class="size-3.5" />{m.postmovo_publish_time_zone({
+						zone: zoneName
+					})}
+				</span>
+			</div>
+		</div>
+	{/snippet}
+
+	{#if loadError}
+		<InlineNotice tone="error" message={loadError}>
+			{#snippet actions()}
+				<Button variant="outline" size="sm" onclick={() => void activeQuery.refetch()}
+					>{m.common_refresh()}</Button
+				>
+			{/snippet}
+		</InlineNotice>
+	{/if}
+	{#if tab === 'queue'}
+		{@render queueView()}
+	{:else if tab === 'drafts'}
+		{@render draftsView()}
+	{:else}
+		{@render sentView()}
+	{/if}
+</PageContainer>
+
+<PlanDraftDialog bind:open={planDialogOpen} draft={draftToPlan} {timeZone} />
+
+<DestructiveConfirmDialog
+	bind:open={deleteDialogOpen}
+	title={deleteKind === 'remove' ? m.common_remove_from_openpost() : m.day_posts_delete_confirm()}
+	description={deleteKind === 'remove'
+		? m.publication_remove_description()
+		: m.day_posts_delete_body()}
+	confirmLabel={deleteKind === 'remove' ? m.common_remove_from_openpost() : undefined}
+	onConfirm={deletePost}
+/>

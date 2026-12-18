@@ -190,7 +190,7 @@ func (commands publicationApplication) Create(
 	if err != nil {
 		return PublicationResponse{}, err
 	}
-	publication := publicationModelFromCreate(prepared.input, userID, publicationCreationSource(ctx, userID), prepared.repostOverrideJSON, prepared.now)
+	publication := stampCreatedWith(ctx, publicationModelFromCreate(prepared.input, userID, publicationCreationSource(ctx, userID), prepared.repostOverrideJSON, prepared.now))
 	result, err := commands.persistCreate(ctx, publication, prepared)
 	if err != nil {
 		return PublicationResponse{}, fmt.Errorf("persist publication creation: %w", err)
@@ -212,7 +212,7 @@ func (commands publicationApplication) CreateIdempotent(
 	if err != nil {
 		return PublicationResponse{}, false, err
 	}
-	publication := publicationModelFromCreate(prepared.input, userID, publicationCreationSource(ctx, userID), prepared.repostOverrideJSON, prepared.now)
+	publication := stampCreatedWith(ctx, publicationModelFromCreate(prepared.input, userID, publicationCreationSource(ctx, userID), prepared.repostOverrideJSON, prepared.now))
 	request.RequestHash, err = idempotency.Hash(prepared.input)
 	if err != nil {
 		return PublicationResponse{}, false, err
@@ -254,7 +254,7 @@ func (commands publicationApplication) CreateFromWorkflow(ctx context.Context, u
 	if len(prepared.input.Renditions) == 0 {
 		return PublicationResponse{}, huma.Error400BadRequest("Select at least one destination")
 	}
-	publication := publicationModelFromCreate(prepared.input, userID, publicationCreationSource(ctx, userID), prepared.repostOverrideJSON, prepared.now)
+	publication := stampCreatedWith(ctx, publicationModelFromCreate(prepared.input, userID, publicationCreationSource(ctx, userID), prepared.repostOverrideJSON, prepared.now))
 	request.ResourceID = publication.ID
 	result, err := idempotency.Execute(ctx, commands.handler.db, request, func(txCtx context.Context, tx bun.Tx) (PublicationResponse, error) {
 		return commands.persistCreateTx(txCtx, tx, publication, prepared)
@@ -280,7 +280,7 @@ func (commands publicationApplication) CreateFromBuild(
 	if err != nil {
 		return PublicationResponse{}, err
 	}
-	publication := publicationModelFromCreate(prepared.input, userID, publicationCreationSource(ctx, userID), prepared.repostOverrideJSON, prepared.now)
+	publication := stampCreatedWith(ctx, publicationModelFromCreate(prepared.input, userID, publicationCreationSource(ctx, userID), prepared.repostOverrideJSON, prepared.now))
 	request := idempotency.Request{
 		PrincipalID: "user:" + strings.TrimSpace(userID),
 		WorkspaceID: prepared.input.WorkspaceID,
