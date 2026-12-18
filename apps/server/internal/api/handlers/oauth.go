@@ -324,6 +324,8 @@ type OAuthCallbackInput struct {
 	ServerName       string `query:"server_name" doc:"Mastodon server name (required for mastodon)" required:"false"`
 	Error            string `query:"error" doc:"OAuth error" required:"false"`
 	ErrorDescription string `query:"error_description" doc:"OAuth error description" required:"false"`
+	// PostMovo: binds a hosted connect link's callback to the browser that started it.
+	ConnectCookie string `cookie:"postmovo_connect" required:"false"`
 }
 
 type ExchangeCodeInput struct {

@@ -1,0 +1,230 @@
+package handlers
+
+import (
+	"bytes"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/danielgtaylor/huma/v2"
+	"github.com/danielgtaylor/huma/v2/adapters/humaecho"
+	"github.com/labstack/echo/v4"
+	"github.com/stretchr/testify/require"
+	"github.com/uptrace/bun"
+
+	"github.com/openpost/backend/internal/models"
+	"github.com/openpost/backend/internal/platform"
+	"github.com/openpost/backend/internal/services/crypto"
+	"github.com/openpost/backend/internal/services/providerreadiness"
+	"github.com/openpost/backend/internal/testdb"
+)
+
+type connectLinkTest struct {
+	t  *testing.T
+	e  *echo.Echo
+	db *bun.DB
+}
+
+func newConnectLinkTest(t *testing.T, providerName string, adapter platform.Adapter) *connectLinkTest {
+	t.Helper()
+	db := newOAuthWorkspaceDB(t)
+	e := echo.New()
+	api := humaecho.NewV4WithGroup(e, e.Group("/api/v1"), huma.DefaultConfig("Test", "1.0.0"))
+	handler := NewOAuthHandler(db, crypto.NewTokenEncryptor("0123456789abcdef0123456789abcdef"),
+		map[string]platform.Adapter{providerName: adapter}, testAuthenticator{}, false, "https://app.openpost.test")
+	handler.SetProviderReadiness(oauthConnectionReadiness(t,
+		&oauthReadinessLedger{control: providerreadiness.RuntimeControlStateEnabled, approved: true},
+		platform.AppConfig{Provider: providerName, ClientID: providerName + "-app"},
+	))
+	handler.Callback(api)
+	NewConnectLinksHandler(db, testAuthenticator{}, handler).RegisterRoutes(api)
+	return &connectLinkTest{t: t, e: e, db: db}
+}
+
+func newOAuthWorkspaceDB(t *testing.T) *bun.DB {
+	t.Helper()
+	db := testdb.New(t)
+	seedOAuthTestWorkspace(t, db)
+	seedHandlerUsers(t, db, "user-1")
+	_, err := db.NewInsert().Model(&models.WorkspaceMember{WorkspaceID: "ws-1", UserID: "user-1", Role: models.WorkspaceRoleAdmin}).Exec(t.Context())
+	require.NoError(t, err)
+	return db
+}
+
+// request sends a request, signed in as user-1 when authenticated, with the
+// connect cookie when cookie is set.
+func (c *connectLinkTest) request(method, path string, body any, authenticated bool, cookie string) *httptest.ResponseRecorder {
+	c.t.Helper()
+	var payload *bytes.Buffer
+	if body != nil {
+		payload = bytes.NewBuffer(nil)
+		require.NoError(c.t, json.NewEncoder(payload).Encode(body))
+	}
+	var req *http.Request
+	if payload != nil {
+		req = httptest.NewRequestWithContext(c.t.Context(), method, path, payload)
+		req.Header.Set("Content-Type", "application/json")
+	} else {
+		req = httptest.NewRequestWithContext(c.t.Context(), method, path, nil)
+	}
+	if authenticated {
+		req.Header.Set("Authorization", "Bearer web-token")
+	}
+	if cookie != "" {
+		req.AddCookie(&http.Cookie{Name: connectLinkCookie, Value: cookie})
+	}
+	rec := httptest.NewRecorder()
+	c.e.ServeHTTP(rec, req)
+	return rec
+}
+
+func (c *connectLinkTest) createLink(platforms ...string) (ConnectLink, string) {
+	c.t.Helper()
+	rec := c.request(http.MethodPost, "/api/v1/connect-links", map[string]any{
+		"workspace_id": "ws-1", "return_url": "https://customer.example/done?ref=7", "platforms": platforms,
+	}, true, "")
+	require.Equal(c.t, http.StatusOK, rec.Code, rec.Body.String())
+	var link ConnectLink
+	require.NoError(c.t, json.Unmarshal(rec.Body.Bytes(), &link))
+	token, ok := strings.CutPrefix(link.URL, "https://app.openpost.test/connect/")
+	require.True(c.t, ok, link.URL)
+	return link, token
+}
+
+func (c *connectLinkTest) page(token string) ConnectPage {
+	c.t.Helper()
+	rec := c.request(http.MethodGet, "/api/v1/connect/"+token, nil, false, "")
+	require.Equal(c.t, http.StatusOK, rec.Code, rec.Body.String())
+	var page ConnectPage
+	require.NoError(c.t, json.Unmarshal(rec.Body.Bytes(), &page))
+	return page
+}
+
+// start begins connecting and returns the OAuth state and the browser cookie.
+func (c *connectLinkTest) start(token, platformName string) (string, string) {
+	c.t.Helper()
+	rec := c.request(http.MethodPost, "/api/v1/connect/"+token+"/start", map[string]any{"platform": platformName}, false, "")
+	require.Equal(c.t, http.StatusOK, rec.Code, rec.Body.String())
+	var body struct{ URL string }
+	require.NoError(c.t, json.Unmarshal(rec.Body.Bytes(), &body))
+	parsed, err := url.Parse(body.URL)
+	require.NoError(c.t, err)
+	var cookie string
+	for _, set := range rec.Result().Cookies() {
+		if set.Name == connectLinkCookie {
+			cookie = set.Value
+			require.True(c.t, set.HttpOnly)
+		}
+	}
+	require.NotEmpty(c.t, cookie)
+	return parsed.Query().Get("state"), cookie
+}
+
+func (c *connectLinkTest) callback(platformName, state, cookie string) string {
+	c.t.Helper()
+	rec := c.request(http.MethodGet, "/api/v1/accounts/"+platformName+"/callback?code=provider-code&state="+url.QueryEscape(state), nil, false, cookie)
+	require.Equal(c.t, http.StatusTemporaryRedirect, rec.Code, rec.Body.String())
+	return rec.Header().Get("Location")
+}
+
+func TestConnectLinkConnectsWithoutPostMovoLogin(t *testing.T) {
+	t.Parallel()
+	c := newConnectLinkTest(t, "threads", &directOAuthTestAdapter{})
+	ctx := t.Context()
+	_, err := c.db.NewInsert().Model(&models.WorkspaceWebhook{
+		ID: "hook-1", WorkspaceID: "ws-1", URL: "https://customer.example/hooks", SecretEncrypted: []byte("x"),
+		EventTypes: "connection.completed", Enabled: true, CreatedByID: "user-1", CreatedAt: time.Now().UTC(),
+	}).Exec(ctx)
+	require.NoError(t, err)
+
+	for _, bad := range []map[string]any{
+		{"workspace_id": "ws-1", "return_url": "http://customer.example/done"},
+		{"workspace_id": "ws-1", "return_url": "https://customer.example/done", "platforms": []string{"discord"}},
+	} {
+		require.Equal(t, http.StatusBadRequest, c.request(http.MethodPost, "/api/v1/connect-links", bad, true, "").Code)
+	}
+	require.Equal(t, http.StatusUnauthorized, c.request(http.MethodPost, "/api/v1/connect-links",
+		map[string]any{"workspace_id": "ws-1", "return_url": "https://customer.example/done"}, false, "").Code)
+
+	link, token := c.createLink("threads")
+	require.Equal(t, "open", link.Status)
+	page := c.page(token)
+	require.Equal(t, "OAuth", page.WorkspaceName)
+	require.Equal(t, []string{"threads"}, page.Platforms)
+	require.Equal(t, "customer.example", page.ReturnHost)
+	require.Equal(t, http.StatusNotFound, c.request(http.MethodGet, "/api/v1/connect/not-a-token", nil, false, "").Code)
+
+	state, _ := c.start(token, "threads")
+	pageURL := "https://app.openpost.test/connect/" + token
+
+	// Another browser can't finish what this one started.
+	require.Equal(t, pageURL, c.callback("threads", state, "someone-else"))
+	require.Equal(t, "failed", c.page(token).Status)
+	require.Equal(t, "browser_mismatch", c.page(token).Error)
+	count, err := c.db.NewSelect().Model((*models.SocialAccount)(nil)).Where("workspace_id = 'ws-1'").Count(ctx)
+	require.NoError(t, err)
+	require.Zero(t, count)
+
+	state, cookie := c.start(token, "threads")
+	require.Equal(t, pageURL, c.callback("threads", state, cookie))
+	page = c.page(token)
+	require.Equal(t, "connected", page.Status, page.Error)
+	require.Len(t, page.Accounts, 1)
+	require.Equal(t, "openpost", page.Accounts[0].Username)
+	returned, err := url.Parse(page.ReturnURL)
+	require.NoError(t, err)
+	require.Equal(t, "7", returned.Query().Get("ref"))
+	require.Equal(t, "connected", returned.Query().Get("status"))
+	require.Equal(t, page.Accounts[0].ID, returned.Query().Get("account_ids"))
+	require.Equal(t, link.ID, returned.Query().Get("connect_link_id"))
+
+	// The link is single use; the customer sees the result.
+	require.Equal(t, http.StatusConflict, c.request(http.MethodPost, "/api/v1/connect/"+token+"/start", map[string]any{"platform": "threads"}, false, "").Code)
+	rec := c.request(http.MethodGet, "/api/v1/connect-links/"+link.ID+"?workspace_id=ws-1", nil, true, "")
+	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	var stored ConnectLink
+	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &stored))
+	require.Equal(t, "connected", stored.Status)
+	require.Equal(t, []string{page.Accounts[0].ID}, stored.AccountIDs)
+	require.Empty(t, stored.URL)
+
+	var delivery models.WorkspaceWebhookDelivery
+	require.NoError(t, c.db.NewSelect().Model(&delivery).Where("webhook_id = 'hook-1'").Scan(ctx))
+	require.Equal(t, "connection.completed", delivery.EventType)
+	require.Contains(t, delivery.PayloadJSON, page.Accounts[0].ID)
+}
+
+func TestConnectLinkChoosesPagesOnTheHostedPage(t *testing.T) {
+	t.Parallel()
+	c := newConnectLinkTest(t, "facebook", &selectionTestAdapter{})
+	_, token := c.createLink()
+	require.Equal(t, []string{"facebook"}, c.page(token).Platforms, "only configured networks are offered")
+
+	state, cookie := c.start(token, "facebook")
+	require.Equal(t, "https://app.openpost.test/connect/"+token, c.callback("facebook", state, cookie))
+	page := c.page(token)
+	require.Equal(t, "selecting", page.Status, page.Error)
+	require.Len(t, page.Options, 2)
+
+	rec := c.request(http.MethodPost, "/api/v1/connect/"+token+"/selection", map[string]any{"selection_ids": []string{"page-2"}}, false, "")
+	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &page))
+	require.Equal(t, "connected", page.Status)
+	require.Len(t, page.Accounts, 1)
+	require.Equal(t, "studio", page.Accounts[0].Username)
+}
+
+func TestConnectLinkExpires(t *testing.T) {
+	t.Parallel()
+	c := newConnectLinkTest(t, "threads", &directOAuthTestAdapter{})
+	link, token := c.createLink("threads")
+	_, err := c.db.NewUpdate().Model((*models.ConnectLink)(nil)).Set("expires_at = ?", time.Now().UTC().Add(-time.Minute)).
+		Where("id = ?", link.ID).Exec(t.Context())
+	require.NoError(t, err)
+	require.Equal(t, "expired", c.page(token).Status)
+	require.Equal(t, http.StatusConflict, c.request(http.MethodPost, "/api/v1/connect/"+token+"/start", map[string]any{"platform": "threads"}, false, "").Code)
+}

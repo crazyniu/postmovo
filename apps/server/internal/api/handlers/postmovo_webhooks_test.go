@@ -62,7 +62,7 @@ func TestWorkspaceWebhooks(t *testing.T) {
 	}
 	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &list))
 	require.Len(t, list.Webhooks, 1)
-	require.Len(t, list.Events, 4)
+	require.Len(t, list.Events, 5)
 	require.Equal(t, http.StatusForbidden, srv.getJSON(t, "/api/v1/webhooks?workspace_id=ws-1", "viewer-token").Code)
 
 	rec = srv.patchJSON(t, "/api/v1/webhooks/"+id, map[string]any{"workspace_id": "ws-1", "enabled": false, "events": []string{"post.scheduled"}}, "web-token")

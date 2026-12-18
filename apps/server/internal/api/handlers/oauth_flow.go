@@ -208,6 +208,7 @@ func (h *OAuthHandler) generateProviderAuthURL(
 	state, err := h.oauthStates.Create(ctx, oauthstate.Payload{
 		UserID: userID, WorkspaceID: input.WorkspaceID, Platform: input.Platform,
 		ServerName: textutil.FirstNonEmpty(serverNameForState, input.ServerName), ExecutionIntent: string(intent),
+		ConnectLinkID: connectLinkIDFromContext(ctx), // PostMovo: hosted connect links
 	})
 	if err != nil {
 		return nil, huma.Error500InternalServerError("failed to create oauth state")
@@ -265,6 +266,7 @@ func (h *OAuthHandler) generateXOAuth2AuthURL(
 	state, err := h.oauthStates.Create(ctx, oauthstate.Payload{
 		UserID: userID, WorkspaceID: input.WorkspaceID, Platform: input.Platform,
 		ExecutionIntent: string(intent), CodeVerifierEncrypted: encryptedVerifier,
+		ConnectLinkID: connectLinkIDFromContext(ctx), // PostMovo: hosted connect links
 	})
 	if err != nil {
 		return nil, huma.Error500InternalServerError("failed to create oauth state")
@@ -292,18 +294,26 @@ func (h *OAuthHandler) Callback(api huma.API) {
 		Errors:      []int{400},
 		Hidden:      true,
 	}, func(ctx context.Context, input *OAuthCallbackInput) (*huma.StreamResponse, error) {
-		if resp, err := h.oauthCallbackDenialResponse(ctx, input); err != nil || resp != nil {
-			return resp, err
+		// PostMovo: a hosted connect link's callback returns to its own page.
+		if link := h.connectLinkForCallback(ctx, input); link != nil {
+			return h.finishConnectLinkCallback(ctx, link, input, h.handleOAuthCallback)
 		}
-		session, resp, err := h.resolveOAuthCallbackSession(ctx, input)
-		if err != nil || resp != nil {
-			return resp, err
-		}
-		if resp, err := h.resolveOAuthCallbackAdapter(ctx, input, session); err != nil || resp != nil {
-			return resp, err
-		}
-		return h.finishOAuthCallback(ctx, input, session)
+		return h.handleOAuthCallback(ctx, input)
 	})
+}
+
+func (h *OAuthHandler) handleOAuthCallback(ctx context.Context, input *OAuthCallbackInput) (*huma.StreamResponse, error) {
+	if resp, err := h.oauthCallbackDenialResponse(ctx, input); err != nil || resp != nil {
+		return resp, err
+	}
+	session, resp, err := h.resolveOAuthCallbackSession(ctx, input)
+	if err != nil || resp != nil {
+		return resp, err
+	}
+	if resp, err := h.resolveOAuthCallbackAdapter(ctx, input, session); err != nil || resp != nil {
+		return resp, err
+	}
+	return h.finishOAuthCallback(ctx, input, session)
 }
 
 func (h *OAuthHandler) finishOAuthCallback(ctx context.Context, input *OAuthCallbackInput, session *oauthCallbackSession) (*huma.StreamResponse, error) {
@@ -560,6 +570,7 @@ func (h *OAuthHandler) saveAccountAndRedirect(
 	}
 	firstConnection := account.ClaimedFirst
 	h.captureDestinationConnected(ctx, userID, workspaceID, platformName, 1, firstConnection)
+	recordConnectedAccount(ctx, account.ID) // PostMovo: hosted connect links
 
 	log.Printf("[Callback] Account saved successfully: ID=%s", account.ID)
 	if firstConnection {
