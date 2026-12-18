@@ -8784,5 +8784,16 @@
 	"postmovo_home_unanswered": "{count} unanswered",
 	"postmovo_home_up_next_empty": "Nothing scheduled in the next few days.",
 	"postmovo_home_comments_empty": "You’re all caught up.",
-	"postmovo_home_last_7_days": "Last 7 days"
+	"postmovo_home_last_7_days": "Last 7 days",
+	"postmovo_community_by_post": "By post",
+	"postmovo_community_view": "Community view",
+	"postmovo_community_unanswered": "Unanswered",
+	"postmovo_community_answered": "Answered",
+	"postmovo_community_mark_answered": "Mark as answered",
+	"postmovo_community_you_replied": "You replied",
+	"postmovo_community_on_post": "On “{post}”",
+	"postmovo_community_show": "Which comments",
+	"postmovo_community_reconnect": "We can’t read comments from {channel}. Reconnect it to see and answer them.",
+	"postmovo_community_off": "Comments are off for {channel}.",
+	"postmovo_community_empty_body": "New comments on your posts show up here. We check every few minutes."
 }

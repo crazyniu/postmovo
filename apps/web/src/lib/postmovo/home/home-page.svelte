@@ -355,12 +355,7 @@
 		<div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
 			{@render stat('send', postsThisWeek, m.postmovo_home_posts_week(), '/publications')}
 			{@render stat('time', openTimesThisWeek, m.postmovo_home_open_times_week(), '/publications')}
-			{@render stat(
-				'communications',
-				toAnswer,
-				m.postmovo_home_comments_to_answer(),
-				'/inbox/engagement'
-			)}
+			{@render stat('communications', toAnswer, m.postmovo_home_comments_to_answer(), '/community')}
 		</div>
 
 		<div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -422,14 +417,14 @@
 				{@render sectionHead(
 					'communications',
 					m.common_comments(),
-					'/inbox/engagement',
+					'/community',
 					toAnswer > 0 ? m.postmovo_home_unanswered({ count: toAnswer }) : ''
 				)}
 				<div class="flex flex-col gap-2 px-4 pb-4">
 					{#each comments as comment (comment.id)}
 						{@const account = accountByID.get(comment.social_account_id)}
 						<a
-							href={resolveAppPath('/inbox/engagement')}
+							href={resolveAppPath('/community')}
 							class="rounded-md border p-3 hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
 						>
 							<span class="flex items-center gap-2 text-xs text-muted-foreground">

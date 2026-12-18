@@ -4,11 +4,9 @@
 	// about the post on the start side and its actions on the end side.
 	import type { Snippet } from 'svelte';
 	import type { SocialAccount } from '#lib/api/client.ts';
-	import MediaPreviewImage from '#lib/components/media-preview-image.svelte';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
-	import { getAuthenticatedMediaURL } from '#lib/media-url.ts';
-	import { publicationPreviewMedia } from '#lib/publication-preview.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import PostThumbnail from './post-thumbnail.svelte';
 	import { postText, type Publication } from './queue.ts';
 	import type { Rendition } from './queue.ts';
 
@@ -33,8 +31,6 @@
 	} = $props();
 
 	const text = $derived(postText(publication, rendition) || m.common_untitled_post());
-	const media = $derived(publicationPreviewMedia(publication));
-	let mediaMissing = $state(false);
 </script>
 
 <article
@@ -64,26 +60,7 @@
 				{text}
 			</a>
 		</div>
-		{#if media && !mediaMissing}
-			<span class="size-16 shrink-0 overflow-hidden rounded-lg border bg-muted sm:size-20">
-				{#if media.poster_thumbnail_url}
-					<img
-						src={getAuthenticatedMediaURL(media.poster_thumbnail_url)}
-						alt=""
-						loading="lazy"
-						class="size-full object-cover"
-						onerror={() => (mediaMissing = true)}
-					/>
-				{:else}
-					<MediaPreviewImage
-						mediaId={media.id}
-						alt=""
-						class="size-full object-cover"
-						onMissing={() => (mediaMissing = true)}
-					/>
-				{/if}
-			</span>
-		{/if}
+		<PostThumbnail {publication} class="size-16 sm:size-20" />
 	</div>
 	{#if meta || actions}
 		<div
