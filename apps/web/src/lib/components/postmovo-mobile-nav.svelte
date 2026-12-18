@@ -32,7 +32,8 @@
 	const pathname = $derived(String(page.url.pathname));
 	const showHome = $derived(!isConfinedApprover(workspaceCtx.currentWorkspace));
 	const homeActive = $derived(pathname === '/home');
-	const moreActive = $derived(isMoreNavigationRoute(pathname));
+	const moreActive = $derived(!homeActive && isMoreNavigationRoute(pathname));
+
 	let moreMenuOpen = $state(false);
 	let moreMenuContent = $state<HTMLDivElement | null>(null);
 
