@@ -6,6 +6,7 @@ import { m } from '#lib/paraglide/messages.js';
 import { ui } from '#lib/stores/ui.svelte.ts';
 import { FEEDBACK_SHORTCUT } from '#lib/shortcuts.ts';
 import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
+import { cachedHiddenAreas } from '#lib/postmovo/settings-areas.ts';
 import { publicationView } from '#lib/stores/publication-view.svelte.ts';
 import {
 	getSettingsDestinations,
@@ -216,6 +217,7 @@ export function createAppCommandProvider(context: AppCommandContext): CommandPro
 				run: open('/settings')
 			},
 			...getSettingsDestinations({
+				hiddenAreas: cachedHiddenAreas(),
 				instanceAdmin: context.isInstanceAdmin(),
 				hostedBilling: context.showHostedBilling,
 				workspace,

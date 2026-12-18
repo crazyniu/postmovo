@@ -15,12 +15,14 @@ describe('PostMovo sidebar areas', () => {
 	});
 
 	it('suggests networks the workspace has not connected', () => {
-		expect(suggestedChannelPlatforms(['x', 'linkedin'])).toEqual([
+		const connectable = ['x', 'linkedin', 'bluesky', 'facebook', 'instagram', 'tiktok', 'threads'];
+		expect(suggestedChannelPlatforms(['x', 'linkedin'], connectable)).toEqual([
 			'bluesky',
 			'facebook',
 			'instagram',
 			'tiktok'
 		]);
+		expect(suggestedChannelPlatforms([], ['youtube', 'bluesky', 'discord'])).toEqual(['bluesky']);
 	});
 
 	it('recognises pages of hidden areas only', () => {

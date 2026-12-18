@@ -843,6 +843,19 @@
 					class="w-full sm:w-56"
 					onValueChange={selectChannel}
 				/>
+				{#if channel && canEdit}
+					<Button
+						variant="ghost"
+						size="icon-sm"
+						class="size-11 text-muted-foreground md:size-8"
+						href={resolveAppPath(`/channels/${encodeURIComponent(channel)}`)}
+						aria-label={m.settings_posting_schedule()}
+						title={m.settings_posting_schedule()}
+						data-testid="publish-channel-schedule"
+					>
+						<ThemeIcon role="settings" class="size-4" />
+					</Button>
+				{/if}
 				<span class="inline-flex items-center gap-1 text-xs text-muted-foreground">
 					<ThemeIcon role="time" class="size-3.5" />{m.postmovo_publish_time_zone({
 						zone: zoneName
