@@ -265,7 +265,7 @@
 						>
 							<ThemeIcon
 								role="check"
-								class="size-3 text-success"
+								class="size-3 text-success-foreground"
 							/>{m.postmovo_community_answered()}
 						</span>
 					{/if}

@@ -261,7 +261,8 @@
 		<p class="text-sm text-muted-foreground">{label}</p>
 		<p class="mt-2 text-xl font-semibold tabular-nums">
 			{value}
-			{#if delta > 0}<span class="ms-1 text-xs font-semibold text-success">+{delta}</span>{/if}
+			{#if delta > 0}<span class="ms-1 text-xs font-semibold text-success-foreground">+{delta}</span
+				>{/if}
 		</p>
 	</div>
 {/snippet}
@@ -453,7 +454,7 @@
 		</div>
 
 		<section class="rounded-lg border bg-card" aria-label={m.postmovo_home_last_7_days()}>
-			{@render sectionHead('analytics', m.postmovo_home_last_7_days(), '/analytics')}
+			{@render sectionHead('analytics', m.postmovo_home_last_7_days(), '/insights')}
 			<div class="grid grid-cols-2 gap-2 px-4 pb-4 md:grid-cols-4">
 				{@render metric(m.common_posts(), String(summary?.published ?? 0))}
 				{@render metric(
