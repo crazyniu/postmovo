@@ -44,6 +44,7 @@
 	import { channelQueueCountsQueryOptions } from '#lib/postmovo/shell.ts';
 	import { addToQueue, channelFreeSlotsQueryOptions, refreshPublishViews } from './api.ts';
 	import PostCard from './post-card.svelte';
+	import PublishCalendar from './publish-calendar.svelte';
 	import PublishViewSwitch from './publish-view-switch.svelte';
 	import {
 		createdWith,
@@ -63,6 +64,8 @@
 	const dayMs = 86_400_000;
 	const slotWindowStep = 7;
 	const slotWindowMax = 42;
+
+	let { view = 'list' }: { view?: 'list' | 'calendar' } = $props();
 
 	const workspace = $derived(workspaceCtx.currentWorkspace);
 	const workspaceId = $derived(workspace?.id ?? '');
@@ -100,7 +103,7 @@
 	const failedQuery = bucketQuery('failed', 40);
 	const slotsQuery = createQuery(() => ({
 		...channelFreeSlotsQueryOptions(workspaceId, slotsFrom, slotsTo),
-		enabled: Boolean(workspaceId) && canEdit && tab === 'queue'
+		enabled: Boolean(workspaceId) && canEdit && view === 'list' && tab === 'queue'
 	}));
 	const countsQuery = createQuery(() => ({
 		...channelQueueCountsQueryOptions(workspaceId),
@@ -183,10 +186,12 @@
 		tab === 'queue' ? scheduledQuery : tab === 'drafts' ? draftQuery : publishedQuery
 	);
 	const initialLoading = $derived(
-		Boolean(workspaceId) && (activeQuery.isPending || accountsQuery.isPending)
+		Boolean(workspaceId) && (accountsQuery.isPending || (view === 'list' && activeQuery.isPending))
 	);
 	const loadError = $derived(
-		activeQuery.isError || (tab === 'sent' && failedQuery.isError) ? m.activity_failed_posts() : ''
+		view === 'list' && (activeQuery.isError || (tab === 'sent' && failedQuery.isError))
+			? m.activity_failed_posts()
+			: ''
 	);
 
 	function channelName(account: SocialAccount | undefined, platform = '') {
@@ -202,12 +207,16 @@
 	function postHref(publication: Publication) {
 		return resolveAppPath(`/publications/${encodeURIComponent(publication.id)}`);
 	}
+	// Tabs always lead to the list, keeping the workspace and channel.
 	function tabHref(target: PublishTab) {
-		const url = new URL(page.url.href);
-		url.searchParams.delete('status');
-		if (target === 'queue') url.searchParams.delete('tab');
-		else url.searchParams.set('tab', target);
-		return `${url.pathname}${url.search}`;
+		const params = new URLSearchParams();
+		for (const key of ['workspace_id', 'channel']) {
+			const value = page.url.searchParams.get(key);
+			if (value) params.set(key, value);
+		}
+		if (target !== 'queue') params.set('tab', target);
+		const query = params.toString();
+		return resolveAppPath(query ? `/publications?${query}` : '/publications');
 	}
 	function selectChannel(value: string) {
 		const url = new URL(page.url.href);
@@ -795,7 +804,7 @@
 	loadingLayout="list"
 >
 	{#snippet actions()}
-		<PublishViewSwitch view="list" />
+		<PublishViewSwitch {view} />
 		{#if canEdit}
 			<Button variant="outline" size="sm" class="max-md:hidden" onclick={newPost}>
 				<ThemeIcon role="add" class="size-4" />{m.common_new_post()}
@@ -809,10 +818,10 @@
 					{#each tabs as item (item.id)}
 						<a
 							href={tabHref(item.id)}
-							aria-current={tab === item.id ? 'page' : undefined}
+							aria-current={view === 'list' && tab === item.id ? 'page' : undefined}
 							class={[
 								'-mb-px inline-flex min-h-11 items-center gap-1.5 border-b-2 px-3 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-								tab === item.id
+								view === 'list' && tab === item.id
 									? 'border-primary text-foreground'
 									: 'border-transparent text-muted-foreground hover:text-foreground'
 							]}
@@ -852,7 +861,19 @@
 			{/snippet}
 		</InlineNotice>
 	{/if}
-	{#if tab === 'queue'}
+	{#if view === 'calendar'}
+		<PublishCalendar
+			{workspaceId}
+			{timeZone}
+			weekStartsOn={workspaceCtx.weekStartsOn}
+			{channel}
+			{canEdit}
+			{accountByID}
+			{channelName}
+			{formatTime}
+			onNewPost={startSlotPost}
+		/>
+	{:else if tab === 'queue'}
 		{@render queueView()}
 	{:else if tab === 'drafts'}
 		{@render draftsView()}

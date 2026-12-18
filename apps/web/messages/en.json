@@ -8708,5 +8708,6 @@
 	"postmovo_publish_failed_at": "Failed · {time}",
 	"postmovo_publish_checking": "Checking with {platform}",
 	"postmovo_publish_checking_hint": "{platform} didn’t confirm the result. We check before retrying so it isn’t posted twice.",
-	"postmovo_publish_queue_empty_slots": "No free times in this range. Add posting times in Channel settings."
+	"postmovo_publish_queue_empty_slots": "No free times in this range. Add posting times in Channel settings.",
+	"postmovo_publish_free_slot_legend": "Dashed = free time slot"
 }
