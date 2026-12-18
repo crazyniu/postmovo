@@ -5,11 +5,14 @@
 	import { appBranding } from '#lib/app-branding.svelte.ts';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import { page } from '$app/state';
 	import CreatePage from '#lib/postmovo/create/create-page.svelte';
+	import TemplatesPage from '#lib/postmovo/templates/templates-page.svelte';
 	import { auth } from '#lib/stores/auth.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 
 	const workspace = $derived(workspaceCtx.currentWorkspace);
+	const templates = $derived(page.url.searchParams.get('tab') === 'templates');
 	$effect(() => {
 		if (!workspace || workspace.can_edit) return;
 		untrack(() => void goto(resolveAppPath('/publications'), { replaceState: true }));
@@ -21,5 +24,9 @@
 </svelte:head>
 
 {#if workspace?.can_edit}
-	{#key `${$auth.user?.id}:${workspace.id}`}<CreatePage workspaceId={workspace.id} />{/key}
+	{#key `${$auth.user?.id}:${workspace.id}`}
+		{#if templates}<TemplatesPage workspaceId={workspace.id} />{:else}<CreatePage
+				workspaceId={workspace.id}
+			/>{/if}
+	{/key}
 {/if}
