@@ -8903,5 +8903,22 @@
 	"postmovo_tpl_delete_description": "Posts made from it keep their text.",
 	"postmovo_tpl_fill_hint": "Replace the parts in [brackets] in the composer.",
 	"postmovo_tpl_suits": "Suits",
-	"postmovo_tpl_network_filter": "Show templates for {network}"
+	"postmovo_tpl_network_filter": "Show templates for {network}",
+	"postmovo_feeds_add": "Add feed",
+	"postmovo_feeds_all": "All feeds",
+	"postmovo_feeds_add_hint": "Paste the address of an RSS or Atom feed. Most blogs, news sites and YouTube channels have one.",
+	"postmovo_feeds_url_placeholder": "https://example.com/feed",
+	"postmovo_feeds_empty": "Follow feeds to find things to post about",
+	"postmovo_feeds_empty_hint": "Add the blogs and news sites you read. New stories show up here every hour.",
+	"postmovo_feeds_no_items": "No stories in this feed yet.",
+	"postmovo_feeds_save_idea": "Save as idea",
+	"postmovo_feeds_saved": "Saved to Ideas",
+	"postmovo_feeds_last_error": "The last check failed: {reason}",
+	"postmovo_feeds_remove": "Stop following",
+	"postmovo_feeds_remove_title": "Stop following {name}?",
+	"postmovo_feeds_remove_description": "Its stories leave this list. Ideas you saved from it stay.",
+	"postmovo_feeds_load_failed": "Couldn’t load feeds.",
+	"postmovo_feeds_add_failed": "Couldn’t add the feed.",
+	"postmovo_feeds_failed": "Couldn’t update the feed.",
+	"postmovo_feeds_refreshed": "Feed checked"
 }

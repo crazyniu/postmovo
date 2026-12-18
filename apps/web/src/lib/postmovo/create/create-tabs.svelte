@@ -4,11 +4,12 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { createPath } from '../shell.ts';
 
-	let { active }: { active: 'ideas' | 'templates' } = $props();
+	let { active }: { active: 'ideas' | 'templates' | 'feeds' } = $props();
 
 	const tabs = [
 		{ id: 'ideas', label: m.common_ideas, href: createPath },
-		{ id: 'templates', label: m.common_templates, href: `${createPath}?tab=templates` }
+		{ id: 'templates', label: m.common_templates, href: `${createPath}?tab=templates` },
+		{ id: 'feeds', label: m.preview_feeds, href: `${createPath}?tab=feeds` }
 	] as const;
 </script>
 

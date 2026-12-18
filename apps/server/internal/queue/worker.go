@@ -34,6 +34,7 @@ import (
 	"github.com/openpost/backend/internal/services/organizationownership"
 	"github.com/openpost/backend/internal/services/planningruns"
 	postimportservice "github.com/openpost/backend/internal/services/postimport"
+	"github.com/openpost/backend/internal/services/postmovofeeds"
 	"github.com/openpost/backend/internal/services/providerwrite"
 	"github.com/openpost/backend/internal/services/publicationbuilder"
 	"github.com/openpost/backend/internal/services/publisher"
@@ -191,6 +192,9 @@ func (w *BackgroundWorker) registerExecutors() {
 		return trackedlinks.NewService(w.db, s.TrackedLinks).Sweep(ctx)
 	})
 	add(jobregistry.ExecuteWorkflow, s.Workflows != nil, byType(s.Workflows))
+	add(jobregistry.ExecutePostmovoFeeds, s.Workflows != nil, func(ctx context.Context, job *models.Job) error {
+		return postmovofeeds.New(w.db, s.Workflows).HandleJob(ctx, job.Payload)
+	})
 	add(jobregistry.ExecuteFeedback, s.Feedback != nil, func(ctx context.Context, job *models.Job) error {
 		return s.Feedback.HandleDeliveryJob(ctx, job.Payload)
 	})
