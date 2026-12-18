@@ -1051,6 +1051,7 @@ func main() {
 		mcpHandler := handlers.NewMCPHandler(db, authenticator, entitlementService)
 		mcpHandler.SetRateLimiter(ratelimit.NewShared(db), 0, 0)
 		mcpHandler.SetToolMode(cfg.MCPMode)
+		mcpHandler.SetAdminOnlyFeatures(cfg.AdminOnlyFeatures)
 		mcpHandler.SetServerVersion(version)
 		mcpHandler.SetMediaStorage(storage)
 		mcpHandler.SetMediaHandler(mediaHandler)

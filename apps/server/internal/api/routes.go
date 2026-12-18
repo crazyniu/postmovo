@@ -173,6 +173,7 @@ type RouteDeps struct {
 }
 
 func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
+	handlers.InstallAdminOnlyFeatureGate(api, deps.DB, deps.AdminOnlyFeatures)
 	providerRegistrars := append([]func(string, platform.Adapter){}, deps.ProviderRegistrars...)
 	profileHandler := deps.ProfileHandler
 	if profileHandler == nil {

@@ -208,6 +208,8 @@ type MCPHandler struct {
 	engagement       *engagementservice.Service
 	trackedLinks     *trackedLinkHandler
 	toolMode         mcpToolMode
+	// adminOnlyFeatures is PostMovo's admin-only feature list (postmovo_feature_gate.go).
+	adminOnlyFeatures []string
 }
 
 func NewMCPHandler(db *bun.DB, authenticator middleware.Authenticator, entitlement ...entitlements.Service) *MCPHandler {
@@ -797,12 +799,16 @@ func (h *MCPHandler) acceptNotification(req mcpRequest) *mcpError {
 func (h *MCPHandler) dispatch(ctx context.Context, principal *middleware.Principal, req mcpRequest, protocolVersion string, mode mcpToolMode) (any, *mcpError) {
 	ctx = contextWithMCPPrincipal(ctx, principal)
 	ctx = contextWithMCPWorkspaceScope(ctx, principal.WorkspaceID)
+	ctx, rpcErr := h.contextWithMCPHiddenTools(ctx, principal.UserID)
+	if rpcErr != nil {
+		return nil, rpcErr
+	}
 	switch req.Method {
 	case "initialize":
 		return map[string]any{
 			"protocolVersion": protocolVersion,
 			"serverInfo": map[string]string{
-				"name":    "openpost",
+				"name":    "postmovo",
 				"version": h.serverVersion,
 			},
 			"instructions": h.mcpInstructions(principal.Scope, mode),
@@ -815,7 +821,7 @@ func (h *MCPHandler) dispatch(ctx context.Context, principal *middleware.Princip
 	case "ping":
 		return map[string]any{}, nil
 	case "tools/list":
-		return map[string]any{"tools": h.mcpAdvertisedToolsForScope(principal.Scope, mode)}, nil
+		return map[string]any{"tools": mcpWithoutHiddenTools(ctx, h.mcpAdvertisedToolsForScope(principal.Scope, mode))}, nil
 	case "resources/list":
 		return h.listMCPResources(), nil
 	case "resources/read":
