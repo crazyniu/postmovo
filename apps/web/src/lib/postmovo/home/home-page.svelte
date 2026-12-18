@@ -124,10 +124,8 @@
 		accountsQuery.isSuccess && scheduledQuery.isSuccess && tokensQuery.isSuccess
 	);
 	const dismissKey = $derived(`postmovo.home.setup-dismissed.${workspaceId}`);
-	let dismissed = $state(false);
-	$effect(() => {
-		dismissed = localStorage.getItem(dismissKey) === '1';
-	});
+	// Read per workspace; dismissing overrides it until the workspace changes.
+	let dismissed = $derived(localStorage.getItem(dismissKey) === '1');
 	let chosen = $state<SetupStep | null>(null);
 	const openStep = $derived(chosen && !done.has(chosen) ? chosen : nextSetupStep(done));
 	const showSetup = $derived(setupLoaded && canEdit && !dismissed && openStep !== null);
