@@ -442,6 +442,12 @@ func TestZernioFeatureOptInAndRotation(t *testing.T) {
 		}))
 	}
 	check("messaging", true)
+	// PostMovo fork: analytics is on until someone turns it off, and that choice wins.
+	check("analytics", true)
+	_, err = features.BatchSave(ctx, "one", actor, []accountfeatures.ChoiceInput{
+		{AccountID: id, Feature: "analytics", Enabled: false, Source: "settings"},
+	})
+	require.NoError(t, err)
 	check("analytics", false)
 	check("engagement", true)
 	_, err = features.Read(ctx, "two", actor, []string{id})

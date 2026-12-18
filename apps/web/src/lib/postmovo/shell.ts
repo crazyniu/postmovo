@@ -135,3 +135,12 @@ export function isHiddenAreaRoute(pathname: string, hidden: readonly string[]): 
 		)
 	);
 }
+
+// PostMovo fork: Buffer's Community replaces the Inbox in the customer's
+// navigation; upstream's Inbox stays reachable for admins.
+export const communityPath = '/community';
+export function postmovoNavigationPath(id: string, href: string, publicationsHref: string): string {
+	if (id === 'publications') return publicationsHref;
+	if (id === 'communications') return communityPath;
+	return href;
+}

@@ -598,7 +598,8 @@ func (s *Service) resolveWith(ctx context.Context, account models.SocialAccount,
 	availability, reason, unavailable := resolveAvailability(supported, allowed, missing, planReason, unavailable)
 	storedExists := pref != nil
 	storedEnabled := storedExists && pref.Enabled
-	effective := storedExists && storedEnabled && supported && len(missing) == 0 && allowed
+	chosen := storedEnabled || (!storedExists && postmovoDefaultOn(feature))
+	effective := chosen && supported && len(missing) == 0 && allowed
 	decidedAt, decidedBy, source := extractPreferenceMeta(pref)
 	return ResolvedFeature{
 		WorkspaceID:       account.WorkspaceID,

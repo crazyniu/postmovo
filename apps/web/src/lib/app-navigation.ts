@@ -39,7 +39,8 @@ const appRouteFamilies = {
 	root: ['/'],
 	publications: ['/publications', '/calendar'],
 	review: ['/review'],
-	communications: ['/inbox', '/grow'],
+	// PostMovo fork: Community is the customer's comments page.
+	communications: ['/inbox', '/grow', '/community'],
 	growth: ['/grow'],
 	ideate: ['/ideate'],
 	workflows: ['/workflows'],
@@ -224,6 +225,7 @@ export function isSettingsTabAvailable(workspace: NavigationWorkspace, tab: stri
 
 const confinedApproverBlockedRoutes = [
 	'/home',
+	'/community',
 	'/draft-import',
 	'/inbox/engagement',
 	'/inbox/messages'

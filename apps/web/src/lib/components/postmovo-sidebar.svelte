@@ -49,6 +49,7 @@
 		channelQueueCountsQueryOptions,
 		featureVisibilityQueryOptions,
 		optionalAreas,
+		postmovoNavigationPath,
 		suggestedChannelPlatforms,
 		type OptionalArea
 	} from '#lib/postmovo/shell.ts';
@@ -145,7 +146,7 @@
 	}
 
 	function navigationHref(item: PrimaryNavigationItem) {
-		return resolveAppPath(item.id === 'publications' ? publicationView.href : item.href);
+		return resolveAppPath(postmovoNavigationPath(item.id, item.href, publicationView.href));
 	}
 
 	function closeOnPhone(event: MouseEvent) {

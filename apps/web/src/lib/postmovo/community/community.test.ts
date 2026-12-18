@@ -1,0 +1,90 @@
+import { describe, expect, it } from 'vitest';
+import { channelProblems, communityViewFromURL, groupByPost, isUnanswered } from './community.ts';
+
+function item(
+	id: string,
+	at: string,
+	extra: Partial<Parameters<typeof groupByPost>[0][number]> = {}
+) {
+	return {
+		id,
+		publication_id: 'p1',
+		rendition_id: 'r1',
+		social_account_id: 'a1',
+		platform: 'youtube',
+		publication_title: 'Level pack',
+		publication_excerpt: '',
+		provider_post_url: 'https://youtube.com/watch?v=1',
+		remote_id: `remote-${id}`,
+		parent_remote_id: '',
+		is_ours: false,
+		read_at: undefined,
+		created_at: at,
+		remote_created_at: at,
+		...extra
+	};
+}
+
+describe('community', () => {
+	it('reads the view from the URL', () => {
+		expect(communityViewFromURL(new URL('https://x/community'))).toBe('post');
+		expect(communityViewFromURL(new URL('https://x/community?view=list'))).toBe('list');
+	});
+
+	it('counts only unread comments from other people as unanswered', () => {
+		expect(isUnanswered({ is_ours: false, read_at: undefined })).toBe(true);
+		expect(isUnanswered({ is_ours: false, read_at: '2026-12-18T00:00:00Z' })).toBe(false);
+		expect(isUnanswered({ is_ours: true, read_at: undefined })).toBe(false);
+	});
+
+	it('groups comments by post, newest post first', () => {
+		const groups = groupByPost([
+			item('a', '2026-12-10T10:00:00Z'),
+			item('b', '2026-12-12T10:00:00Z', { rendition_id: 'r2', publication_id: 'p2' }),
+			item('c', '2026-12-11T10:00:00Z', { read_at: '2026-12-11T11:00:00Z' })
+		]);
+		expect(groups.map((group) => group.key)).toEqual(['r2', 'r1']);
+		expect(groups[1]?.unanswered).toBe(1);
+		expect(groups[1]?.threads.map((thread) => thread.comment.id)).toEqual(['a', 'c']);
+	});
+
+	it('nests replies, including replies to replies, under the top comment', () => {
+		const [group] = groupByPost([
+			item('reply2', '2026-12-10T12:00:00Z', { parent_remote_id: 'remote-reply1' }),
+			item('top', '2026-12-10T10:00:00Z'),
+			item('reply1', '2026-12-10T11:00:00Z', { parent_remote_id: 'remote-top', is_ours: true }),
+			item('orphan', '2026-12-10T13:00:00Z', { parent_remote_id: 'remote-missing' })
+		]);
+		expect(group?.threads.map((thread) => thread.comment.id)).toEqual(['top', 'orphan']);
+		expect(group?.threads[0]?.replies.map((reply) => reply.id)).toEqual(['reply1', 'reply2']);
+	});
+});
+
+describe('channelProblems', () => {
+	const state = (id: string, status: string, error_code = '', feed?: string) => ({
+		social_account_id: id,
+		platform: 'youtube',
+		status,
+		error_code,
+		feed
+	});
+
+	it('names each channel once, preferring reconnect over off', () => {
+		expect(
+			channelProblems([
+				state('a', 'disabled'),
+				state('a', 'failed', 'auth_expired'),
+				state('b', 'ok'),
+				state('c', 'rate_limited'),
+				state('d', 'permission_required'),
+				state('e', 'disabled', '', 'reviews')
+			])
+		).toEqual([
+			{ accountId: 'a', platform: 'youtube', problem: 'reconnect' },
+			{ accountId: 'd', platform: 'youtube', problem: 'reconnect' }
+		]);
+		expect(channelProblems([state('a', 'failed', 'feature_disabled')])).toEqual([
+			{ accountId: 'a', platform: 'youtube', problem: 'off' }
+		]);
+	});
+});

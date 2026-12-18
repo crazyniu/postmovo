@@ -1,0 +1,60 @@
+// PostMovo fork: Community's comment actions over upstream's engagement
+// endpoints. Replies carry a client operation id so a retry never posts twice.
+import { inboxQueryKeys } from '@openpost/query-catalog';
+import { client } from '#lib/api/client.ts';
+import { inboxSendOperation } from '#lib/inbox-send-operation.ts';
+import { queryClient } from '#lib/query/client.ts';
+import type { EngagementItem } from './community.ts';
+
+export type CommentAction = 'reply' | 'hide';
+export type ActionResult = { ok: true } | { ok: false; error: unknown };
+
+function refresh(workspaceId: string) {
+	void queryClient.invalidateQueries({ queryKey: inboxQueryKeys.engagementRoot(workspaceId) });
+	void queryClient.invalidateQueries({ queryKey: inboxQueryKeys.summary(workspaceId) });
+}
+
+export async function commentAction(
+	actorId: string,
+	workspaceId: string,
+	item: Pick<EngagementItem, 'id'>,
+	action: CommentAction,
+	message = ''
+): Promise<ActionResult> {
+	const text = message.trim();
+	const operation = await inboxSendOperation(
+		actorId,
+		workspaceId,
+		`engagement:${item.id}:${action}`,
+		text
+	);
+	const { error, response } = await client.POST('/engagement/{item_id}/actions', {
+		params: { path: { item_id: item.id } },
+		body: {
+			workspace_id: workspaceId,
+			action,
+			client_operation_id: operation.id,
+			message: action === 'reply' ? text : undefined
+		}
+	});
+	if (error) return { ok: false, error: { ...error, status: response.status } };
+	operation.complete();
+	// A reply answers the comment.
+	if (action === 'reply') await markAnswered(workspaceId, [item.id], true);
+	else refresh(workspaceId);
+	return { ok: true };
+}
+
+// Marks comments answered (read) or brings them back as unanswered.
+export async function markAnswered(
+	workspaceId: string,
+	ids: readonly string[],
+	answered: boolean
+): Promise<ActionResult> {
+	const { error, response } = await client.POST('/engagement/state', {
+		body: { workspace_id: workspaceId, ids: [...ids], read: answered }
+	});
+	refresh(workspaceId);
+	if (error) return { ok: false, error: { ...error, status: response.status } };
+	return { ok: true };
+}
