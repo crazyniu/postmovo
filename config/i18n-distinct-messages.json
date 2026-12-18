@@ -179,7 +179,11 @@
   ],
   "On": ["settings_configuration_enabled", "video_editor_shape_mask_on"],
   "Original": ["image_editor_crop_original", "image_editor_look_original", "media_original"],
-  "Other": ["video_editor_keyframe_sheet_group_other", "video_editor_media_filter_other"],
+  "Other": [
+    "postmovo_settings_other",
+    "video_editor_keyframe_sheet_group_other",
+    "video_editor_media_filter_other"
+  ],
   "Out": [
     "video_editor_easing_filter_out",
     "video_editor_export_range_out",
@@ -284,6 +288,7 @@
   "Switch": ["theme_token_component_switch", "video_editor_workspace_switch"],
   "System": ["settings_audit_system_actor", "sidebar_appearance_system"],
   "Table": ["analytics_export_table", "workflows_table"],
+  "Team": ["postmovo_settings_team", "settings_plan_team"],
   "Text": ["theme_token_ink", "video_editor_tool_text", "workflows_response_text"],
   "Threshold": ["video_editor_gpu_option_threshold", "video_editor_gpu_param_threshold"],
   "Time": ["batch_time", "video_editor_audio_effects_time", "video_editor_scene_sort_time"],
@@ -309,5 +314,5 @@
   "Week": ["analytics_export_group_week", "calendar_week_view"],
   "Width": ["image_editor_width", "video_editor_audio_eq_band_width"],
   "Workspace": ["settings_audit_workspace", "settings_workspace", "theme_token_workspace"],
-  "You": ["preview_you", "settings_group_you", "templates_you"]
+  "You": ["preview_you", "templates_you"]
 }

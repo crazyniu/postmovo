@@ -2301,7 +2301,6 @@
 	"prompts_example_placeholder": "I block an hour on my calendar to write before meetings start.",
 	"prompts_example_preview_hint": "Optional. View the example above your draft. Your post starts blank.",
 	"common_advanced": "Advanced",
-	"settings_group_you": "You",
 	"settings_groups_label": "Settings sections",
 	"settings_personal": "Personal",
 	"settings_unsaved_changes": "You have unsaved settings. Leave without saving them?",
@@ -8802,5 +8801,9 @@
 	"postmovo_insights_take_comments_title": "Your audience is waiting",
 	"postmovo_insights_take_comments_action": "Reply to comments",
 	"postmovo_insights_take_best_title": "Your best post this period",
-	"postmovo_insights_take_reconnect": "Reconnect {channel} to keep its insights current"
+	"postmovo_insights_take_reconnect": "Reconnect {channel} to keep its insights current",
+	"postmovo_settings_team": "Team",
+	"postmovo_settings_api": "API",
+	"postmovo_settings_billing": "Plans and billing",
+	"postmovo_settings_other": "Other"
 }

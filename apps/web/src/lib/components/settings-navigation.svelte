@@ -9,10 +9,14 @@
 		settingsDestinationIcons,
 		type SettingsAccess,
 		type SettingsDestination,
-		type SettingsDestinationID,
-		type SettingsDestinationGroup
+		type SettingsDestinationID
 	} from '#lib/settings-navigation.ts';
-	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
+	import {
+		postmovoSettingsGroup,
+		postmovoSettingsGroups,
+		postmovoSettingsRank,
+		type PostmovoSettingsGroup
+	} from '#lib/postmovo/settings-groups.ts';
 
 	interface Props {
 		active: SettingsDestinationID;
@@ -26,35 +30,69 @@
 		allDestinations.find((destination) => destination.id === active) ?? allDestinations[0]
 	);
 	const activeLabel = $derived(activeDestination?.label ?? m.common_general());
+	// PostMovo fork: Buffer's rail groups. Channels live on their own page,
+	// so the rail links there from Organization.
+	function groupLabel(group: PostmovoSettingsGroup) {
+		switch (group) {
+			case 'account':
+				return m.common_account();
+			case 'organization':
+				return m.settings_audit_organization();
+			case 'features':
+				return m.settings_configuration_features();
+			case 'other':
+				return m.postmovo_settings_other();
+			case 'instance':
+				return m.settings_instance();
+		}
+	}
+	type RailEntry =
+		| { kind: 'tab'; id: string; destination: SettingsDestination }
+		| { kind: 'channels'; id: string };
+	const channelsLink = 'channels';
+	const showChannels = $derived(Boolean(access.workspace));
 	const visibleGroups = $derived(
-		(
-			[
-				{ id: 'you', label: m.settings_group_you() },
-				{
-					id: 'workspace',
-					label: workspaceCtx.currentWorkspace?.name || m.settings_workspace()
-				},
-				{ id: 'organization', label: m.settings_audit_organization() },
-				{ id: 'instance', label: m.settings_instance() }
-			] as const
-		)
-			.map((group) => ({
-				...group,
-				destinations: destinationsInGroup(group.id)
-			}))
-			.filter((group) => group.destinations.length > 0)
+		postmovoSettingsGroups
+			.map((id) => ({ id, label: groupLabel(id), entries: railEntries(id) }))
+			.filter((group) => group.entries.length > 0)
 	);
 
-	function destinationsInGroup(group: SettingsDestinationGroup) {
-		return allDestinations.filter((destination) => destination.group === group);
+	function railEntries(group: PostmovoSettingsGroup): RailEntry[] {
+		const destinations = destinationsInGroup(group);
+		const entries: RailEntry[] = destinations.map((destination) => ({
+			kind: 'tab',
+			id: destination.id,
+			destination
+		}));
+		if (group === 'organization' && showChannels) {
+			entries.splice(channelsIndex(destinations), 0, { kind: 'channels', id: channelsLink });
+		}
+		return entries;
+	}
+
+	function destinationsInGroup(group: PostmovoSettingsGroup) {
+		return allDestinations
+			.filter((destination) => postmovoSettingsGroup(destination.id, destination.group) === group)
+			.toSorted((left, right) => postmovoSettingsRank(left.id) - postmovoSettingsRank(right.id));
+	}
+	// Channels sits after the workspace's own settings, before Team.
+	function channelsIndex(destinations: SettingsDestination[]) {
+		const index = destinations.findIndex(
+			(destination) => postmovoSettingsRank(destination.id) > postmovoSettingsRank('schedule')
+		);
+		return index === -1 ? destinations.length : index;
 	}
 
 	function destinationHref(destination: SettingsDestinationID): string {
 		return `/settings?tab=${destination}`;
 	}
 
-	function openDestination(destination: SettingsDestinationID) {
-		void goto(resolveAppPath(destinationHref(destination)));
+	function openDestination(destination: string) {
+		if (destination === channelsLink) {
+			void goto(resolveAppPath('/accounts'));
+			return;
+		}
+		void goto(resolveAppPath(`/settings?tab=${destination}`));
 	}
 </script>
 
@@ -81,7 +119,7 @@
 		<Select.Root
 			type="single"
 			value={active}
-			onValueChange={(value) => value && openDestination(value as SettingsDestinationID)}
+			onValueChange={(value) => value && openDestination(value)}
 		>
 			<Select.Trigger class="min-h-11 w-full" aria-label={m.common_settings()}>
 				{activeLabel}
@@ -91,8 +129,12 @@
 					{#if index > 0}<Select.Separator />{/if}
 					<Select.Group>
 						<Select.GroupHeading>{group.label}</Select.GroupHeading>
-						{#each group.destinations as destination (destination.id)}
-							<Select.Item value={destination.id}>{destination.label}</Select.Item>
+						{#each group.entries as entry (entry.id)}
+							<Select.Item value={entry.id}
+								>{entry.kind === 'tab'
+									? entry.destination.label
+									: m.postmovo_sidebar_channels()}</Select.Item
+							>
 						{/each}
 					</Select.Group>
 				{/each}
@@ -108,8 +150,18 @@
 					{group.label}
 				</p>
 				<div class="space-y-0.5">
-					{#each group.destinations as destination (destination.id)}
-						{@render destinationLink(destination)}
+					{#each group.entries as entry (entry.id)}
+						{#if entry.kind === 'tab'}
+							{@render destinationLink(entry.destination)}
+						{:else}
+							<a
+								href={resolveAppPath('/accounts')}
+								class="flex min-h-9 items-center gap-2.5 rounded-md px-2.5 text-sm text-muted-foreground hover:bg-navigation-hover/50 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [@media(pointer:coarse)]:min-h-11"
+							>
+								<ThemeIcon role="plugin" class="size-4 shrink-0" />
+								<span class="min-w-0 truncate">{m.postmovo_sidebar_channels()}</span>
+							</a>
+						{/if}
 					{/each}
 				</div>
 			</div>
