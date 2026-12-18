@@ -26,6 +26,7 @@
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import type { ThemeIconRole } from '@openpost/ui/themes/index';
 	import { createQuery } from '@tanstack/svelte-query';
+	import type { Component } from 'svelte';
 	import {
 		accountProvidersQueryOptions,
 		workspaceAccountsQueryOptions
@@ -154,6 +155,20 @@
 		sidebar.setOpenMobile(false);
 	}
 
+	type ConnectDialogProps = { open?: boolean; onConnected: (accountIDs: string[]) => void };
+
+	// Connect a channel opens Buffer's connect dialog in place; a modified click
+	// still opens the Accounts page. The dialog loads on first use.
+	let ConnectDialog = $state.raw<Component<ConnectDialogProps, object, 'open'>>();
+	let connectOpen = $state(false);
+	async function openConnect(event: MouseEvent) {
+		if (isBrowserHandledClick(event)) return;
+		event.preventDefault();
+		sidebar.setOpenMobile(false);
+		ConnectDialog ??= (await import('./compose/composer-connect-dialog.svelte')).default;
+		connectOpen = true;
+	}
+
 	function startNewPost(event: MouseEvent) {
 		sidebar.setOpenMobile(false);
 		if (!ui.startNewPost() || pathname === '/') event.preventDefault();
@@ -276,7 +291,7 @@
 					>
 					<div class="flex items-center">
 						<a
-							href={resolveAppPath('/accounts')}
+							href={resolveAppPath('/settings?tab=channels')}
 							class="flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-navigation-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none [@media(pointer:coarse)]:size-11"
 							aria-label={m.postmovo_sidebar_channel_settings()}
 							title={m.postmovo_sidebar_channel_settings()}
@@ -290,7 +305,7 @@
 								class="flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-navigation-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none [@media(pointer:coarse)]:size-11"
 								aria-label={m.postmovo_sidebar_connect_channel()}
 								title={m.postmovo_sidebar_connect_channel()}
-								onclick={closeOnPhone}
+								onclick={openConnect}
 							>
 								<ThemeIcon role="add" class="size-4" />
 							</a>
@@ -344,7 +359,7 @@
 								href={resolveAppPath('/accounts')}
 								class="flex size-7 items-center justify-center rounded-md border bg-background focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none [@media(pointer:coarse)]:size-11"
 								aria-label={`${m.common_connect()} ${platform}`}
-								onclick={closeOnPhone}
+								onclick={openConnect}
 							>
 								<PlatformIcon {platform} class="size-4" />
 							</a>
@@ -448,3 +463,6 @@
 </Sidebar.Root>
 
 <CreateWorkspaceDialog bind:open={createWorkspaceOpen} />
+{#if ConnectDialog}
+	<ConnectDialog bind:open={connectOpen} onConnected={() => ui.refreshWorkspaceSetup()} />
+{/if}

@@ -152,6 +152,14 @@ const settingsDestinationDefinitions = [
 		access: 'everyone',
 		aliases: ['team']
 	},
+	// PostMovo fork: Buffer's Settings › Channels.
+	{
+		id: 'channels',
+		group: 'workspace',
+		label: m.postmovo_sidebar_channels,
+		loadingVariant: 'list',
+		access: 'everyone'
+	},
 	// PostMovo fork: Buffer's tags for posts and ideas.
 	{
 		id: 'tags',
@@ -418,6 +426,7 @@ export const settingsDestinationIcons = {
 	brand: 'image',
 	schedule: 'time',
 	members: 'users',
+	channels: 'plugin',
 	tags: 'tag',
 	'saved-replies': 'reply',
 	plan: 'billing',
