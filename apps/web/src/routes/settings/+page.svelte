@@ -39,6 +39,7 @@
 		notifications: () => import('#lib/components/notification-preferences.svelte'),
 		security: () => import('#lib/components/settings/SecuritySettingsTab.svelte'),
 		developer: () => import('#lib/components/settings/DeveloperSettingsTab.svelte'),
+		integrations: () => import('#lib/postmovo/integrations/integrations-panel.svelte'),
 		general: () => import('#lib/components/settings/WorkspacePreferencesSettings.svelte'),
 		brand: () => import('#lib/components/settings/BrandSettingsTab.svelte'),
 		appearance: () => import('#lib/components/themes/theme-appearance-settings.svelte'),
@@ -290,6 +291,11 @@
 							{#if panels['developer']}
 								{@const DeveloperSettingsTab = panels['developer'].default}
 								<DeveloperSettingsTab />
+							{/if}
+						{:else if activeSettingsTab === 'integrations'}
+							{#if panels['integrations']}
+								{@const IntegrationsPanel = panels['integrations'].default}
+								<IntegrationsPanel />
 							{/if}
 						{:else if activeSettingsTab === 'general'}
 							{#if panels['general']}
