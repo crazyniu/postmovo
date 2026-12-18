@@ -1,0 +1,157 @@
+// PostMovo fork: the Publish calendar, as Buffer shows it. Week and month
+// grids in the workspace time zone with each channel's posts and free slots.
+import {
+	dayInZone,
+	renditionTime,
+	type FreeSlot,
+	type Publication,
+	type Rendition
+} from './queue.ts';
+
+export type CalendarMode = 'week' | 'month';
+export type CalendarStatus = 'queued' | 'published' | 'failed';
+type CalendarRendition = Pick<
+	Rendition,
+	'id' | 'status' | 'social_account_id' | 'schedule_override'
+>;
+type CalendarPublication<R extends CalendarRendition> = {
+	id: string;
+	scheduled_at?: string;
+	actual_run_at?: string;
+	renditions?: R[] | null;
+};
+export type CalendarPost<P = Publication, R = Rendition> = {
+	kind: 'post';
+	key: string;
+	at: string;
+	status: CalendarStatus;
+	publication: P;
+	rendition: R;
+};
+export type CalendarSlot = { kind: 'slot'; key: string; at: string; accountId: string };
+export type CalendarEntry<P = Publication, R = Rendition> = CalendarPost<P, R> | CalendarSlot;
+
+const dayMs = 86_400_000;
+
+function dayDate(day: string) {
+	return new Date(`${day}T00:00:00Z`);
+}
+
+export function addDays(day: string, count: number): string {
+	return new Date(dayDate(day).getTime() + count * dayMs).toISOString().slice(0, 10);
+}
+
+// The instant a calendar day starts in a time zone.
+export function zonedDayStart(day: string, timeZone: string): Date {
+	const parts = (at: Date) => {
+		const values = new Intl.DateTimeFormat('en-US', {
+			timeZone,
+			hourCycle: 'h23',
+			year: 'numeric',
+			month: '2-digit',
+			day: '2-digit',
+			hour: '2-digit',
+			minute: '2-digit',
+			second: '2-digit'
+		}).formatToParts(at);
+		const part = (type: string) => Number(values.find((item) => item.type === type)?.value);
+		return Date.UTC(
+			part('year'),
+			part('month') - 1,
+			part('day'),
+			part('hour'),
+			part('minute'),
+			part('second')
+		);
+	};
+	const midnight = dayDate(day).getTime();
+	// Two passes settle days that start next to a daylight-saving change.
+	let guess = midnight - (parts(new Date(midnight)) - midnight);
+	guess = guess - (parts(new Date(guess)) - midnight);
+	return new Date(guess);
+}
+
+// The days a week or month view shows around a day, starting on the week start
+// (0 Sunday … 6 Saturday). A month view always shows six whole weeks.
+export function calendarDays(anchor: string, mode: CalendarMode, weekStartsOn: number): string[] {
+	const first = mode === 'week' ? anchor : `${anchor.slice(0, 8)}01`;
+	const lead = (dayDate(first).getUTCDay() - weekStartsOn + 7) % 7;
+	const start = addDays(first, -lead);
+	return Array.from({ length: mode === 'week' ? 7 : 42 }, (_, index) => addDays(start, index));
+}
+
+// The next or previous week or month from a day.
+export function shiftAnchor(anchor: string, mode: CalendarMode, step: number): string {
+	if (mode === 'week') return addDays(anchor, step * 7);
+	const date = dayDate(anchor);
+	date.setUTCDate(1);
+	date.setUTCMonth(date.getUTCMonth() + step);
+	return date.toISOString().slice(0, 10);
+}
+
+function renditionStatus(rendition: CalendarRendition): CalendarStatus | null {
+	switch (rendition.status) {
+		case 'scheduled':
+		case 'publishing':
+			return 'queued';
+		case 'published':
+			return 'published';
+		case 'failed':
+			return 'failed';
+		default:
+			return null;
+	}
+}
+
+// Each channel's posts and free slots by day. Sent posts sit at the time they
+// went out, queued ones at their channel's planned time.
+export function calendarEntries<
+	R extends CalendarRendition,
+	P extends CalendarPublication<R>
+>(input: {
+	publications: readonly P[];
+	slots: readonly FreeSlot[];
+	timeZone: string;
+	channel?: string;
+}): Map<string, CalendarEntry<P, R>[]> {
+	const byDay = new Map<string, CalendarEntry<P, R>[]>();
+	const add = (entry: CalendarEntry<P, R>) => {
+		const day = dayInZone(entry.at, input.timeZone);
+		const list = byDay.get(day);
+		if (list) list.push(entry);
+		else byDay.set(day, [entry]);
+	};
+	for (const publication of input.publications) {
+		for (const rendition of publication.renditions ?? []) {
+			const status = renditionStatus(rendition);
+			if (!status) continue;
+			if (input.channel && rendition.social_account_id !== input.channel) continue;
+			const at =
+				status === 'queued'
+					? renditionTime(publication, rendition)
+					: publication.actual_run_at || renditionTime(publication, rendition);
+			if (!at) continue;
+			add({
+				kind: 'post',
+				key: `${publication.id}:${rendition.id}`,
+				at,
+				status,
+				publication,
+				rendition
+			});
+		}
+	}
+	for (const slot of input.slots) {
+		if (input.channel && slot.social_account_id !== input.channel) continue;
+		add({
+			kind: 'slot',
+			key: `slot:${slot.social_account_id}:${slot.at}`,
+			at: slot.at,
+			accountId: slot.social_account_id
+		});
+	}
+	for (const list of byDay.values()) {
+		list.sort((left, right) => Date.parse(left.at) - Date.parse(right.at));
+	}
+	return byDay;
+}
