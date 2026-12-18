@@ -314,6 +314,9 @@ type preparedPublicationUpdate struct {
 	input      PublicationUpdateBody
 	accountMap map[string]models.SocialAccount
 	now        time.Time
+	// scheduleOverrides sets destination times by rendition ID (PostMovo's
+	// channel queue); a zero time clears one. Nil leaves them alone.
+	scheduleOverrides map[string]time.Time
 }
 
 func (commands publicationApplication) Update(
@@ -526,6 +529,9 @@ func (commands publicationApplication) updateTx(
 		); err != nil {
 			return PublicationResponse{}, err
 		}
+	}
+	if err := applyScheduleOverridesTx(ctx, tx, publication.ID, prepared.scheduleOverrides); err != nil {
+		return PublicationResponse{}, err
 	}
 	resolveFormats := prepared.input.Renditions == nil && (prepared.input.Segments != nil || prepared.input.SourceText != nil)
 	if err := commands.handler.refreshPublicationTextCards(ctx, tx, publication.ID, resolveFormats, publicationTextCardIDs(before.response)...); err != nil {

@@ -14,7 +14,7 @@ Assistants discover the exact input schema from the server, so this page is for 
 | ------------------------------------------------------------------ | ----- |
 | [Workspaces and accounts](#workspaces-and-accounts)                | 5     |
 | [Scratchpad and writing](#scratchpad-and-writing)                  | 9     |
-| [Posts](#posts)                                                    | 12    |
+| [Posts](#posts)                                                    | 13    |
 | [Delivery and results](#delivery-and-results)                      | 5     |
 | [Comments and Inbox](#comments-and-inbox)                          | 10    |
 | [Media](#media)                                                    | 7     |
@@ -245,6 +245,7 @@ Create a post, adjust each network's variant, and schedule or publish it.
 | [`preview_text_card`](#preview_text_card) | Read                    | Preview Instagram or Pixelfed text cards with the publishing renderer.                                                        |
 | [`validate_post`](#validate_post)         | Read                    | Validate a post before scheduling or immediate publishing.                                                                    |
 | [`suggest_next_slot`](#suggest_next_slot) | Read                    | Find a free configured time before scheduling when the user has not chosen an exact timestamp.                                |
+| [`add_post_to_queue`](#add_post_to_queue) | Full, reaches a network | Schedule a draft in its channels' queues: each destination gets its channel's next free posting slot.                         |
 | [`schedule_post`](#schedule_post)         | Full, reaches a network | Validate and enqueue a post after its future scheduled_at value is set.                                                       |
 | [`cancel_post`](#cancel_post)             | Full, reaches a network | Cancel a scheduled post and its pending durable delivery work.                                                                |
 | [`publish_post_now`](#publish_post_now)   | Full, reaches a network | Validate and queue a post when it should publish as soon as a worker is available.                                            |
@@ -372,10 +373,23 @@ Access: Read.
 
 Access: Read.
 
-| Argument                  | Type   | Description                                                 |
-| ------------------------- | ------ | ----------------------------------------------------------- |
-| `workspace_id` (required) | string | Workspace ID returned by list_workspaces.                   |
-| `after`                   | string | Optional RFC3339 lower bound. Defaults to the current time. |
+| Argument                  | Type   | Description                                                                                        |
+| ------------------------- | ------ | -------------------------------------------------------------------------------------------------- |
+| `workspace_id` (required) | string | Workspace ID returned by list_workspaces.                                                          |
+| `account_id`              | string | Optional connected account ID from list_accounts: find the next free slot in that channel's queue. |
+| `after`                   | string | Optional RFC3339 lower bound. Defaults to the current time.                                        |
+
+### add_post_to_queue
+
+**Add post to queue.** Schedule a draft in its channels' queues: each destination gets its channel's next free posting slot. Use this when the user wants to queue a post rather than pick an exact time. Returns the scheduled post and its publishing job ID.
+
+Access: Full, reaches a network.
+
+| Argument                       | Type    | Description                                                                                                                              |
+| ------------------------------ | ------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `expected_revision` (required) | integer | Revision returned by get_post or the last change to the draft.                                                                           |
+| `post_id` (required)           | string  | Draft post ID returned by create_post or list_posts.                                                                                     |
+| `detail`                       | string  | Post result shape. Defaults to summary; use full when ordered media, variants, and delivery fields are needed. One of `summary`, `full`. |
 
 ### schedule_post
 

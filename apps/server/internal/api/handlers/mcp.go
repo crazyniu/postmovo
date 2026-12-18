@@ -869,6 +869,7 @@ func mcpOperationCatalog() []mcpOperationDefinition {
 		mcpReplyToRenditionTool(),
 		mcpValidatePublicationTool(),
 		mcpSchedulePublicationTool(),
+		mcpAddToQueueTool(),
 		mcpCancelPublicationTool(),
 		mcpPublishPublicationNowTool(),
 		mcpDeletePublicationTool(),

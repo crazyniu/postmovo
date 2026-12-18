@@ -38,10 +38,13 @@ type PostingScheduleResponse struct {
 	Label          string `json:"label,omitempty" doc:"Display label (e.g., Morning, Lunch)"`
 	IsActive       bool   `json:"is_active" doc:"Whether this slot is active"`
 	CreatedAt      string `json:"created_at" doc:"Creation time (ISO 8601)"`
+	// SocialAccountID is PostMovo's channel slot owner; empty for workspace slots.
+	SocialAccountID string `json:"social_account_id,omitempty" doc:"Channel that owns this slot; omitted for workspace default slots"`
 }
 
 type ListPostingSchedulesInput struct {
-	WorkspaceID string `query:"workspace_id" doc:"Filter by workspace ID"`
+	WorkspaceID     string `query:"workspace_id" doc:"Filter by workspace ID"`
+	SocialAccountID string `query:"social_account_id" doc:"List this channel's own slots instead of the workspace default slots"`
 }
 
 type ListPostingSchedulesOutput struct {
@@ -65,9 +68,9 @@ func (h *PostingScheduleHandler) ListSchedules(api huma.API) {
 		}
 
 		var schedules []models.PostingSchedule
-		query := h.db.NewSelect().
+		query := scopePostingSchedules(h.db.NewSelect().
 			Model(&schedules).
-			Where("workspace_id = ?", input.WorkspaceID)
+			Where("workspace_id = ?", input.WorkspaceID), input.SocialAccountID)
 
 		query = query.Order("day_of_week ASC", "utc_hour ASC", "utc_minute ASC")
 
@@ -94,6 +97,8 @@ type CreatePostingScheduleInput struct {
 		LocalMinute    *int   `json:"local_minute,omitempty" doc:"Minute in workspace local time (0-59)"`
 		LocalDayOfWeek *int   `json:"local_day_of_week,omitempty" doc:"Day of week in workspace local time (0=Sunday, 6=Saturday)"`
 		Label          string `json:"label,omitempty" doc:"Display label"`
+		// SocialAccountID is PostMovo's channel slot owner.
+		SocialAccountID string `json:"social_account_id,omitempty" doc:"Channel that owns the slot; omit for a workspace default slot"`
 	}
 }
 
@@ -125,6 +130,9 @@ func (h *PostingScheduleHandler) CreateSchedule(api huma.API) {
 		}
 
 		if err := requireWorkspaceLevel(ctx, h.db, input.Body.WorkspaceID, userID, workspaceaccess.LevelAdminister); err != nil {
+			return nil, err
+		}
+		if err := requireScheduleChannel(ctx, h.db, input.Body.WorkspaceID, input.Body.SocialAccountID); err != nil {
 			return nil, err
 		}
 
@@ -161,6 +169,7 @@ func (h *PostingScheduleHandler) CreateSchedule(api huma.API) {
 			IsActive:    true,
 			CreatedAt:   time.Now().UTC(),
 		}
+		schedule.SocialAccountID = input.Body.SocialAccountID
 
 		if _, err := h.db.NewInsert().Model(schedule).Exec(ctx); err != nil {
 			return nil, huma.Error500InternalServerError("failed to create schedule")
@@ -356,6 +365,8 @@ type SuggestScheduleInput struct {
 		PostsPerDay int    `json:"posts_per_day" doc:"Number of posts per day (1-10)"`
 		Days        []int  `json:"days,omitempty" maxItems:"7" doc:"Workspace-local days to fill, 0=Sunday to 6=Saturday. Omit for every day."`
 		Replace     bool   `json:"replace,omitempty" doc:"Remove the workspace's current posting times before adding the suggestion. Otherwise existing times are kept and not duplicated."`
+		// SocialAccountID is PostMovo's channel slot owner.
+		SocialAccountID string `json:"social_account_id,omitempty" doc:"Fill this channel's own slots instead of the workspace default slots"`
 	}
 }
 
@@ -367,7 +378,8 @@ type SuggestScheduleOutput struct {
 }
 
 type NextAvailableSlotInput struct {
-	WorkspaceID string `query:"workspace_id" doc:"Workspace ID"`
+	WorkspaceID     string `query:"workspace_id" doc:"Workspace ID"`
+	SocialAccountID string `query:"social_account_id" doc:"Find the next free slot in this channel's queue"`
 }
 
 type NextAvailableSlotOutput struct {
@@ -384,17 +396,18 @@ func sameMinute(a, b time.Time) bool {
 
 func postingScheduleResponseFromModel(schedule models.PostingSchedule) PostingScheduleResponse {
 	return PostingScheduleResponse{
-		ID:             schedule.ID,
-		WorkspaceID:    schedule.WorkspaceID,
-		UTCHour:        schedule.UTCHour,
-		UTCMinute:      schedule.UTCMinute,
-		DayOfWeek:      schedule.DayOfWeek,
-		LocalHour:      schedule.UTCHour,
-		LocalMinute:    schedule.UTCMinute,
-		LocalDayOfWeek: schedule.DayOfWeek,
-		Label:          schedule.Label,
-		IsActive:       schedule.IsActive,
-		CreatedAt:      schedule.CreatedAt.Format(time.RFC3339),
+		ID:              schedule.ID,
+		WorkspaceID:     schedule.WorkspaceID,
+		UTCHour:         schedule.UTCHour,
+		UTCMinute:       schedule.UTCMinute,
+		DayOfWeek:       schedule.DayOfWeek,
+		LocalHour:       schedule.UTCHour,
+		LocalMinute:     schedule.UTCMinute,
+		LocalDayOfWeek:  schedule.DayOfWeek,
+		Label:           schedule.Label,
+		IsActive:        schedule.IsActive,
+		CreatedAt:       schedule.CreatedAt.Format(time.RFC3339),
+		SocialAccountID: schedule.SocialAccountID,
 	}
 }
 
@@ -483,6 +496,7 @@ func loadWorkspaceNextSlot(
 	if err := db.NewSelect().
 		Model(&schedules).
 		Where("workspace_id = ?", workspaceID).
+		Where("social_account_id IS NULL").
 		Where("is_active = ?", true).
 		Scan(ctx); err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return nil, time.Time{}, false, errors.New("failed to fetch schedules")
@@ -533,6 +547,10 @@ func (h *PostingScheduleHandler) SuggestSchedule(api huma.API) {
 			return nil, err
 		}
 
+		if err := requireScheduleChannel(ctx, h.db, input.Body.WorkspaceID, input.Body.SocialAccountID); err != nil {
+			return nil, err
+		}
+
 		var workspace models.Workspace
 		err := h.db.NewSelect().Model(&workspace).Where("id = ?", input.Body.WorkspaceID).Scan(ctx)
 		if err != nil {
@@ -552,11 +570,14 @@ func (h *PostingScheduleHandler) SuggestSchedule(api huma.API) {
 		}
 		defer func() { _ = tx.Rollback() }()
 
-		existing, err := existingScheduleSlots(ctx, tx, input.Body.WorkspaceID, input.Body.Replace)
+		existing, err := existingScheduleSlots(ctx, tx, input.Body.WorkspaceID, input.Body.SocialAccountID, input.Body.Replace)
 		if err != nil {
 			return nil, err
 		}
 		schedules := buildSuggestedSchedules(input.Body.WorkspaceID, days, templates, existing)
+		for i := range schedules {
+			schedules[i].SocialAccountID = input.Body.SocialAccountID
+		}
 
 		for i := range schedules {
 			if _, err := tx.NewInsert().Model(&schedules[i]).Exec(ctx); err != nil {
@@ -606,16 +627,22 @@ var suggestionTemplates = map[int][]suggestionSlot{
 
 // existingScheduleSlots clears the workspace schedule when replacing, otherwise
 // returns the slots already present so suggestions never duplicate them.
-func existingScheduleSlots(ctx context.Context, tx bun.Tx, workspaceID string, replace bool) (map[[3]int]bool, error) {
+func existingScheduleSlots(ctx context.Context, tx bun.Tx, workspaceID, socialAccountID string, replace bool) (map[[3]int]bool, error) {
 	existing := map[[3]int]bool{}
 	if replace {
-		if _, err := tx.NewDelete().Model((*models.PostingSchedule)(nil)).Where("workspace_id = ?", workspaceID).Exec(ctx); err != nil {
+		del := tx.NewDelete().Model((*models.PostingSchedule)(nil)).Where("workspace_id = ?", workspaceID)
+		if socialAccountID == "" {
+			del = del.Where("social_account_id IS NULL")
+		} else {
+			del = del.Where("social_account_id = ?", socialAccountID)
+		}
+		if _, err := del.Exec(ctx); err != nil {
 			return nil, huma.Error500InternalServerError("failed to replace schedule")
 		}
 		return existing, nil
 	}
 	var current []models.PostingSchedule
-	if err := tx.NewSelect().Model(&current).Column("day_of_week", "utc_hour", "utc_minute").Where("workspace_id = ?", workspaceID).Scan(ctx); err != nil {
+	if err := scopePostingSchedules(tx.NewSelect().Model(&current).Column("day_of_week", "utc_hour", "utc_minute").Where("workspace_id = ?", workspaceID), socialAccountID).Scan(ctx); err != nil {
 		return nil, huma.Error500InternalServerError("failed to read schedule")
 	}
 	for _, slot := range current {
@@ -699,9 +726,23 @@ func (h *PostingScheduleHandler) GetNextAvailableSlot(api huma.API) {
 
 		now := time.Now().In(loc)
 
-		nextSlot, nextSlotTime, suggested, err := loadWorkspaceNextSlot(
-			ctx, h.db, input.WorkspaceID, now, loc, workspace.RandomDelayMinutes,
+		if err := requireScheduleChannel(ctx, h.db, input.WorkspaceID, input.SocialAccountID); err != nil {
+			return nil, err
+		}
+		var (
+			nextSlot     *models.PostingSchedule
+			nextSlotTime time.Time
+			suggested    bool
 		)
+		if input.SocialAccountID != "" {
+			nextSlot, nextSlotTime, suggested, err = loadChannelNextSlot(
+				ctx, h.db, input.WorkspaceID, input.SocialAccountID, now, loc, workspace.RandomDelayMinutes, nil,
+			)
+		} else {
+			nextSlot, nextSlotTime, suggested, err = loadWorkspaceNextSlot(
+				ctx, h.db, input.WorkspaceID, now, loc, workspace.RandomDelayMinutes,
+			)
+		}
 		if err != nil {
 			return nil, huma.Error500InternalServerError(err.Error())
 		}

@@ -207,6 +207,7 @@ type mcpSlotSuggestion struct {
 type mcpSuggestNextSlotInput struct {
 	WorkspaceID string `json:"workspace_id"`
 	After       string `json:"after"`
+	AccountID   string `json:"account_id"`
 }
 
 func (h *MCPHandler) suggestNextSlot(ctx context.Context, userID string, args map[string]any) (any, *mcpError) {
@@ -236,9 +237,19 @@ func (h *MCPHandler) suggestNextSlot(ctx context.Context, userID string, args ma
 		now = after.In(loc)
 	}
 
-	nextSlot, nextSlotTime, suggested, err := loadWorkspaceNextSlot(
-		ctx, h.db, input.WorkspaceID, now, loc, workspace.RandomDelayMinutes,
+	var (
+		nextSlot     *models.PostingSchedule
+		nextSlotTime time.Time
+		suggested    bool
 	)
+	if input.AccountID != "" {
+		if err := requireScheduleChannel(ctx, h.db, input.WorkspaceID, input.AccountID); err != nil {
+			return nil, &mcpError{Code: -32602, Message: "account_id is not a connected account in this workspace"}
+		}
+		nextSlot, nextSlotTime, suggested, err = loadChannelNextSlot(ctx, h.db, input.WorkspaceID, input.AccountID, now, loc, workspace.RandomDelayMinutes, nil)
+	} else {
+		nextSlot, nextSlotTime, suggested, err = loadWorkspaceNextSlot(ctx, h.db, input.WorkspaceID, now, loc, workspace.RandomDelayMinutes)
+	}
 	if err != nil {
 		return nil, &mcpError{Code: -32603, Message: err.Error()}
 	}

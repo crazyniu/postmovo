@@ -5533,6 +5533,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/publications/{id}/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add a draft to the queue
+         * @description Schedules every destination of a draft at its channel's next free posting slot. Channels without their own slots use the workspace default slots.
+         */
+        post: operations["queue-publication"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/publications/{id}/renditions": {
         parameters: {
             query?: never;
@@ -9899,6 +9919,8 @@ export interface components {
              * @description Minute in workspace local time (0-59)
              */
             local_minute?: number;
+            /** @description Channel that owns the slot; omit for a workspace default slot */
+            social_account_id?: string;
             /**
              * Format: int64
              * @description Legacy field name for the workspace-local hour (0-23)
@@ -14516,6 +14538,8 @@ export interface components {
              * @description Minute in workspace local time (0-59)
              */
             local_minute: number;
+            /** @description Channel that owns this slot; omitted for workspace default slots */
+            social_account_id?: string;
             /**
              * Format: int64
              * @description Legacy field name for the workspace-local hour (0-23)
@@ -15687,6 +15711,33 @@ export interface components {
              */
             trial_days: number;
         };
+        QueuePublicationInputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/QueuePublicationInputBody.json
+             */
+            readonly $schema?: string;
+            /**
+             * Format: int64
+             * @description Revision of the draft being queued
+             */
+            expected_revision: number;
+        };
+        QueuePublicationOutputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/QueuePublicationOutputBody.json
+             */
+            readonly $schema?: string;
+            /** @description The queue slot each destination received */
+            destinations: components["schemas"]["QueuedDestination"][] | null;
+            /** @description Publishing job */
+            job_id?: string;
+            /** @description The scheduled post */
+            post: components["schemas"]["PublicationResponse"];
+        };
         QueueReminderSettings: {
             /**
              * Format: uri
@@ -15715,6 +15766,14 @@ export interface components {
             queue_emptied_enabled: boolean;
             /** Format: int64 */
             runway_days: number;
+        };
+        QueuedDestination: {
+            /** @description The channel's queue slot (ISO 8601) */
+            scheduled_at: string;
+            /** @description Channel */
+            social_account_id: string;
+            /** @description Destination variant ID */
+            variant_id: string;
         };
         Readiness: {
             /**
@@ -17948,6 +18007,8 @@ export interface components {
             posts_per_day: number;
             /** @description Remove the workspace's current posting times before adding the suggestion. Otherwise existing times are kept and not duplicated. */
             replace?: boolean;
+            /** @description Fill this channel's own slots instead of the workspace default slots */
+            social_account_id?: string;
             /** @description Workspace ID */
             workspace_id: string;
         };
@@ -39076,6 +39137,8 @@ export interface operations {
             query?: {
                 /** @description Filter by workspace ID */
                 workspace_id?: string;
+                /** @description List this channel's own slots instead of the workspace default slots */
+                social_account_id?: string;
             };
             header?: never;
             path?: never;
@@ -39246,6 +39309,8 @@ export interface operations {
             query?: {
                 /** @description Workspace ID */
                 workspace_id?: string;
+                /** @description Find the next free slot in this channel's queue */
+                social_account_id?: string;
             };
             header?: never;
             path?: never;
@@ -42127,6 +42192,87 @@ export interface operations {
             };
             /** @description Error */
             default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "queue-publication": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Post ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QueuePublicationInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QueuePublicationOutputBody"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };

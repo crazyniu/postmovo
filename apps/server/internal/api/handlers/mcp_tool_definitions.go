@@ -589,6 +589,10 @@ func mcpSuggestNextSlotTool() mcpOperationDefinition {
 					"format":      "date-time",
 					"description": "Optional RFC3339 lower bound. Defaults to the current time.",
 				},
+				"account_id": map[string]any{
+					"type":        "string",
+					"description": "Optional connected account ID from list_accounts: find the next free slot in that channel's queue.",
+				},
 			},
 			"required":             []string{"workspace_id"},
 			"additionalProperties": false,
@@ -918,6 +922,7 @@ var mcpToolStatuses = map[string]mcpToolStatus{
 	mcpToolReplyRendition: {Invoking: "Queueing reply", Invoked: "Reply queued"},
 	mcpToolValidatePub:    {Invoking: "Validating post", Invoked: "Post validated"},
 	mcpToolSchedulePub:    {Invoking: "Scheduling post", Invoked: "Post scheduled"},
+	mcpToolAddToQueue:     {Invoking: "Adding post to queue", Invoked: "Post queued"},
 	mcpToolCancelPub:      {Invoking: "Cancelling post", Invoked: "Post cancelled"},
 	mcpToolPublishPubNow:  {Invoking: "Queueing post", Invoked: "Post queued"},
 	mcpToolDeletePub:      {Invoking: "Deleting post", Invoked: "Post deleted"},
@@ -985,7 +990,7 @@ func mcpToolOutputSchema(toolName string) map[string]any {
 	}
 	switch toolName {
 	case mcpToolCreatePub, mcpToolGetPub, mcpToolUpdatePub, mcpToolPubRenditions, mcpToolCancelPub,
-		mcpToolSchedulePub, mcpToolPublishPubNow, mcpToolReplyRendition, mcpToolRetryFailed, mcpToolRetryOne:
+		mcpToolSchedulePub, mcpToolAddToQueue, mcpToolPublishPubNow, mcpToolReplyRendition, mcpToolRetryFailed, mcpToolRetryOne:
 		return mcpStructuredOutputSchema(map[string]any{
 			"post":   mcpOpenObjectSchema(),
 			"job_id": map[string]any{"type": "string"},
