@@ -286,3 +286,26 @@ func TestYouTubeUploadMediaWithMetadataSurfacesProcessingFailures(t *testing.T) 
 		t.Fatalf("expected terminal processing classification, got %q, %v", retryClass, ok)
 	}
 }
+
+func TestYouTubeProcessedVideoKeepsItsWatchURL(t *testing.T) {
+	originalClient := httpClient
+	defer func() { httpClient = originalClient }()
+
+	httpClient = &http.Client{Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
+		if req.Method != http.MethodGet || req.URL.Path != "/youtube/v3/videos" || req.URL.Query().Get("id") != "GM9B69NjvQQ" {
+			t.Fatalf("unexpected request %s %s", req.Method, req.URL.String())
+		}
+		return jsonResponseWithStatus(req, http.StatusOK, `{"items":[{"id":"GM9B69NjvQQ","status":{"uploadStatus":"processed"},"processingDetails":{"processingStatus":"succeeded"}}]}`), nil
+	})}
+	adapter := NewYouTubeAdapter("client-id", "client-secret", "https://app.example/callback")
+	result, err := adapter.ReconcilePublishRequest(context.Background(), "access-token", "channel-1", &PublishRequest{}, "yt1:GM9B69NjvQQ")
+	if err != nil {
+		t.Fatalf("reconcile processed video: %v", err)
+	}
+	if result.SubmissionState != PublishSubmissionAccepted || result.ExternalID != "GM9B69NjvQQ" {
+		t.Fatalf("expected accepted GM9B69NjvQQ, got %+v", result)
+	}
+	if result.ExternalURL != "https://www.youtube.com/watch?v=GM9B69NjvQQ" {
+		t.Fatalf("published video must keep its watch URL, got %q", result.ExternalURL)
+	}
+}
