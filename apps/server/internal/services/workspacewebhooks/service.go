@@ -46,7 +46,7 @@ const (
 )
 
 // Events lists the event types an endpoint can subscribe to.
-var Events = []string{"post.scheduled", "post.published", "post.failed", "post.cancelled"}
+var Events = []string{"post.scheduled", "post.published", "post.failed", "post.cancelled", "connection.completed"}
 
 // lifecycleEvents maps publication lifecycle events to public event types.
 var lifecycleEvents = map[string]string{
@@ -277,13 +277,6 @@ func EnqueueEvent(ctx context.Context, db bun.IDB, event models.PublicationLifec
 	if !ok || event.WorkspaceID == "" {
 		return nil
 	}
-	var webhooks []models.WorkspaceWebhook
-	if err := db.NewSelect().Model(&webhooks).Where("workspace_id = ? AND enabled", event.WorkspaceID).Scan(ctx); err != nil {
-		return err
-	}
-	if len(webhooks) == 0 {
-		return nil
-	}
 	data := json.RawMessage(event.MetadataJSON)
 	if !json.Valid(data) {
 		data = json.RawMessage(`{}`)
@@ -300,13 +293,35 @@ func EnqueueEvent(ctx context.Context, db bun.IDB, event models.PublicationLifec
 	if err != nil {
 		return err
 	}
+	return enqueueToSubscribers(ctx, db, event.WorkspaceID, event.ID, eventType, string(payload), createdAt)
+}
+
+// EnqueueConnection queues a connection.completed event: an end user
+// connected accounts through a hosted connect link. It runs in the writer's
+// transaction.
+func EnqueueConnection(ctx context.Context, db bun.IDB, workspaceID, linkID string, accountIDs []string, at time.Time) error {
+	payload, err := json.Marshal(map[string]any{
+		"id": "connect-link:" + linkID, "type": "connection.completed", "created_at": at.UTC().Format(time.RFC3339Nano),
+		"workspace_id": workspaceID, "data": map[string]any{"connect_link_id": linkID, "account_ids": accountIDs},
+	})
+	if err != nil {
+		return err
+	}
+	return enqueueToSubscribers(ctx, db, workspaceID, "connect-link:"+linkID, "connection.completed", string(payload), at)
+}
+
+func enqueueToSubscribers(ctx context.Context, db bun.IDB, workspaceID, eventID, eventType, payload string, at time.Time) error {
+	var webhooks []models.WorkspaceWebhook
+	if err := db.NewSelect().Model(&webhooks).Where("workspace_id = ? AND enabled", workspaceID).Scan(ctx); err != nil {
+		return err
+	}
 	for _, webhook := range webhooks {
 		if !slices.Contains(EventTypes(webhook), eventType) {
 			continue
 		}
 		delivery := models.WorkspaceWebhookDelivery{
-			ID: uuid.NewString(), WebhookID: webhook.ID, EventID: event.ID, EventType: eventType,
-			PayloadJSON: string(payload), Status: StatusPending, CreatedAt: createdAt, UpdatedAt: createdAt,
+			ID: uuid.NewString(), WebhookID: webhook.ID, EventID: eventID, EventType: eventType,
+			PayloadJSON: payload, Status: StatusPending, CreatedAt: at, UpdatedAt: at,
 		}
 		result, err := db.NewInsert().Model(&delivery).On("CONFLICT (webhook_id, event_id) DO NOTHING").Exec(ctx)
 		if err != nil {
@@ -315,7 +330,7 @@ func EnqueueEvent(ctx context.Context, db bun.IDB, event models.PublicationLifec
 		if rows, _ := result.RowsAffected(); rows == 0 {
 			continue
 		}
-		if err := enqueueDelivery(ctx, db, delivery.ID, createdAt, "first"); err != nil {
+		if err := enqueueDelivery(ctx, db, delivery.ID, at, "first"); err != nil {
 			return err
 		}
 	}

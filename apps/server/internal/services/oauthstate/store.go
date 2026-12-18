@@ -31,6 +31,9 @@ type Payload struct {
 	// CodeVerifierEncrypted is a PKCE code verifier encrypted with the token
 	// encryptor. It is never stored in plaintext.
 	CodeVerifierEncrypted []byte `json:"code_verifier_encrypted,omitempty"`
+	// ConnectLinkID is the PostMovo hosted connect link this authorization
+	// started from, if any.
+	ConnectLinkID string `json:"connect_link_id,omitempty"`
 }
 
 func NewStore(db *bun.DB) *Store {

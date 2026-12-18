@@ -2418,6 +2418,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/connect-links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create a connect link
+         * @description Creates a page where your end user connects a social account to this workspace without a PostMovo login. The link works for 30 minutes and connects one account (or several pages from one sign-in). Send the end user to url; they come back to return_url.
+         */
+        post: operations["create-connect-link"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/connect-links/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a connect link
+         * @description Shows whether the end user has connected, and which accounts.
+         */
+        get: operations["get-connect-link"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/diagnostics/config": {
         parameters: {
             query?: never;
@@ -9971,6 +10011,38 @@ export interface components {
             /** @description Workspace receiving the connected destinations */
             workspace_id: string;
         };
+        ConnectLink: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/ConnectLink.json
+             */
+            readonly $schema?: string;
+            /** @description Accounts connected through the link */
+            account_ids: string[] | null;
+            /** Format: date-time */
+            completed_at?: string;
+            /** Format: date-time */
+            created_at: string;
+            /** @description Why the last attempt failed */
+            error?: string;
+            /** Format: date-time */
+            expires_at: string;
+            id: string;
+            /** @description The network the end user chose */
+            platform?: string;
+            /** @description Networks the end user can choose from */
+            platforms: string[] | null;
+            return_url: string;
+            /**
+             * @description failed means the last attempt failed; the end user can try again until the link expires
+             * @enum {string}
+             */
+            status: "open" | "selecting" | "connected" | "failed" | "expired";
+            /** @description The page to send the end user to; returned only when the link is created */
+            url?: string;
+            workspace_id: string;
+        };
         ConsumeBillingCheckoutReturnOutputBody: {
             /**
              * Format: uri
@@ -10273,6 +10345,19 @@ export interface components {
             purpose: "manage" | "update_payment_method" | "cancel_subscription" | "invoices" | "billing_details";
             /** @description Workspace ID */
             workspace_id?: string;
+        };
+        CreateConnectLinkInputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/CreateConnectLinkInputBody.json
+             */
+            readonly $schema?: string;
+            /** @description Limit the networks offered; omit to offer every network available */
+            platforms?: string[] | null;
+            /** @description Where the end user goes when they finish or cancel: an https URL (http only for localhost). PostMovo adds connect_link_id, status (connected or cancelled) and account_ids. */
+            return_url: string;
+            workspace_id: string;
         };
         CreateExternalApplicationInputBody: {
             /**
@@ -30505,6 +30590,127 @@ export interface operations {
             };
             /** @description Not Implemented */
             501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "create-connect-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateConnectLinkInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectLink"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "get-connect-link": {
+        parameters: {
+            query: {
+                /** @description Workspace ID */
+                workspace_id: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectLink"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };

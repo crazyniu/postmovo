@@ -493,6 +493,7 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	oauthHandler.ListPixelfedServers(api)
 	oauthHandler.GetAuthURL(api)
 	oauthHandler.Callback(api)
+	handlers.NewConnectLinksHandler(deps.DB, deps.Authenticator, oauthHandler).RegisterRoutes(api)
 	oauthHandler.ExchangeCode(api)
 	oauthHandler.BlueskyLogin(api)
 	oauthHandler.DevNullLogin(api)
