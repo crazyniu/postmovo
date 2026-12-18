@@ -33,7 +33,7 @@ describe("native theme runtime", () => {
     });
 
     expect(prior.familyId).toBe("org-theme");
-    expect(afterSwitch.familyId).toBe("dither-orange");
+    expect(afterSwitch.familyId).toBe("postmovo-techblue");
     expect(afterSwitch.source).toEqual({
       kind: "fallback",
       reason: "stale-contract",
@@ -64,12 +64,12 @@ describe("native theme runtime", () => {
     });
 
     expect(resolved.effectiveScheme).toBe("light");
-    expect(resolved.familyId).toBe("dither-orange");
+    expect(resolved.familyId).toBe("postmovo-techblue");
     expect(resolved.source).toEqual({
       kind: "fallback",
       reason: "unsupported-scheme",
     });
-    expect(resolved.manifest.id).toBe("dither-orange-light-builtin-v1");
+    expect(resolved.manifest.id).toBe("postmovo-techblue-light-builtin-v1");
   });
 
   test("falls back on invalid contract manifests before they reach React Native", () => {
@@ -110,7 +110,7 @@ describe("native theme runtime", () => {
         workspaceId: "workspace-1",
       });
 
-      expect(resolved.familyId, name).toBe("dither-orange");
+      expect(resolved.familyId, name).toBe("postmovo-techblue");
       expect(resolved.source, name).toEqual({
         kind: "fallback",
         reason: "invalid-contract",

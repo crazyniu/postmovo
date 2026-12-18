@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { resolveBuiltInTheme } from '@openpost/ui/themes/builtins.js';
+import { DEFAULT_BUILT_IN_THEME, resolveBuiltInTheme } from '@openpost/ui/themes/builtins.js';
 import type { ThemeAsset, WebResolvedTheme } from '@openpost/ui/themes/contracts.js';
 import {
 	WebThemeRuntime,
@@ -176,7 +176,7 @@ describe('WebThemeRuntime', () => {
 
 		expect(await runtime.apply(selected, scope)).toBe(true);
 		expect(scope.getAttribute('data-theme-fallback')).toBe('unsafe-resource');
-		expect(scope.getAttribute('data-theme-id')).toBe('dither-orange');
+		expect(scope.getAttribute('data-theme-id')).toBe(DEFAULT_BUILT_IN_THEME.id);
 		expect(runtimeLoaders.loadAssets).toHaveBeenCalledWith([]);
 	});
 
@@ -290,9 +290,9 @@ describe('WebThemeRuntime', () => {
 				scope
 			)
 		).toBe(true);
-		expect(scope.getAttribute('data-theme-id')).toBe('dither-orange');
+		expect(scope.getAttribute('data-theme-id')).toBe(DEFAULT_BUILT_IN_THEME.id);
 		expect(scope.getAttribute('data-theme-fallback')).toBe('resource-failed');
-		expect(scope.properties.get('--action-focal')).toBe('oklch(0.5 0.165 45)');
+		expect(scope.properties.get('--action-focal')).toBe(DEFAULT_BUILT_IN_THEME.schemes.light!.colors.actionFocal);
 	});
 
 	it('never blocks product access when fallback resource staging also fails', async () => {
@@ -308,9 +308,9 @@ describe('WebThemeRuntime', () => {
 		await expect(runtime.apply(resolveBuiltInTheme('flat-blue', 'light'), scope)).resolves.toBe(
 			true
 		);
-		expect(scope.getAttribute('data-theme-id')).toBe('dither-orange');
+		expect(scope.getAttribute('data-theme-id')).toBe(DEFAULT_BUILT_IN_THEME.id);
 		expect(scope.getAttribute('data-theme-fallback')).toBe('resource-failed');
-		expect(scope.properties.get('--action-focal')).toBe('oklch(0.5 0.165 45)');
+		expect(scope.properties.get('--action-focal')).toBe(DEFAULT_BUILT_IN_THEME.schemes.light!.colors.actionFocal);
 	});
 
 	it('rejects protected editor token drift as one invalid manifest', async () => {
@@ -320,7 +320,7 @@ describe('WebThemeRuntime', () => {
 		selected.manifest.protectedEditor.timelineWaveform = 'transparent';
 
 		expect(await runtime.apply(selected, scope)).toBe(true);
-		expect(scope.getAttribute('data-theme-id')).toBe('dither-orange');
+		expect(scope.getAttribute('data-theme-id')).toBe(DEFAULT_BUILT_IN_THEME.id);
 		expect(scope.getAttribute('data-theme-fallback')).toBe('invalid-manifest');
 		expect(scope.properties.get('--timeline-waveform')).toBe('oklch(0.3 0.05 245)');
 	});
@@ -328,12 +328,12 @@ describe('WebThemeRuntime', () => {
 	it('validates an altered copy of the default theme instead of trusting its id', async () => {
 		const scope = fakeScope();
 		const runtime = new WebThemeRuntime(loaders());
-		const altered = resolveBuiltInTheme('dither-orange', 'light');
+		const altered = resolveBuiltInTheme(DEFAULT_BUILT_IN_THEME.id, 'light');
 		altered.manifest.colors.ink = altered.manifest.colors.canvas;
 
 		expect(await runtime.apply(altered, scope)).toBe(true);
 		expect(scope.getAttribute('data-theme-fallback')).toBe('invalid-manifest');
-		expect(scope.properties.get('--background')).toBe('oklch(0.985 0.003 70)');
+		expect(scope.properties.get('--background')).toBe(DEFAULT_BUILT_IN_THEME.schemes.light!.colors.canvas);
 	});
 
 	it('rejects remote CSS and negative or unbounded render values before committing', async () => {
@@ -362,9 +362,9 @@ describe('WebThemeRuntime', () => {
 			const runtime = new WebThemeRuntime(loaders());
 
 			expect(await runtime.apply(unsafeTheme(), scope)).toBe(true);
-			expect(scope.getAttribute('data-theme-id')).toBe('dither-orange');
+			expect(scope.getAttribute('data-theme-id')).toBe(DEFAULT_BUILT_IN_THEME.id);
 			expect(scope.getAttribute('data-theme-fallback')).toBe('invalid-manifest');
-			expect(scope.properties.get('--background')).toBe('oklch(0.985 0.003 70)');
+			expect(scope.properties.get('--background')).toBe(DEFAULT_BUILT_IN_THEME.schemes.light!.colors.canvas);
 		}
 	});
 });

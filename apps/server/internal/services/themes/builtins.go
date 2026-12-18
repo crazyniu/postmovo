@@ -23,7 +23,7 @@ import (
 var builtInFixture []byte
 
 // DefaultBuiltInID is the default and fallback theme.
-const DefaultBuiltInID = "dither-orange"
+const DefaultBuiltInID = "postmovo-techblue"
 
 type builtInStyle struct {
 	ID          string        `json:"id"`

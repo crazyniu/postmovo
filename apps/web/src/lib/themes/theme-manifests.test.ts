@@ -136,7 +136,7 @@ describe('built-in themes', () => {
 		const expected = DEFAULT_BUILT_IN_THEME.schemes.light!;
 
 		expect(retired.source).toBe('fallback');
-		expect(retired.id).toBe('dither-orange');
+		expect(retired.id).toBe(DEFAULT_BUILT_IN_THEME.id);
 		expect(retired.fallbackReason).toBe('missing-theme');
 		expect(retired.manifest).toEqual(expected);
 		expect(retired.manifest).not.toBe(expected);

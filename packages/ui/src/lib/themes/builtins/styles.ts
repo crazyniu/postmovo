@@ -424,6 +424,38 @@ export const BUILT_IN_STYLES: readonly BuiltInStyle[] = [
     }),
     "warm",
   ),
+  // PostMovo: Buffer-like white cards on a soft warm grey, solid buttons and
+  // Inter, as in the approved stage 1 prototypes. Every PostMovo page draws its
+  // colour, radius and type from these tokens, so a theme switch restyles all.
+  style(
+    "postmovo",
+    "PostMovo",
+    "White cards on soft grey, solid buttons, and rounded corners.",
+    { hue: 90, chroma: 0.003, canvas: 0.97, border: { light: [0.92, 0.84], dark: [0.27, 0.36] } },
+    () => ({
+      typography: familyTypography("inter", { titleTracking: "-0.01em" }),
+      spacing: { sectionGap: "1.5rem", componentGap: "0.75rem" },
+      shape: {
+        radius: "0.5rem",
+        radiusSm: "0.375rem",
+        radiusMd: "0.5rem",
+        radiusLg: "0.625rem",
+        radiusMedia: "0.5rem",
+      },
+      elevation: { card: "none", focalAction: "none" },
+      shell: { contentMaxWidth: "70rem", sidebarWidth: "14.5rem" },
+      components: {
+        button: "solid",
+        card: "outlined",
+        navigation: "tonal",
+        tabs: "underline",
+        badge: "tonal",
+        chip: "tonal",
+        decoration: "none",
+      },
+    }),
+  ),
 ];
 
-export const DEFAULT_THEME_STYLE: ThemeStyleId = "dither";
+// PostMovo default style. Saved organization and Workspace choices still win.
+export const DEFAULT_THEME_STYLE: ThemeStyleId = "postmovo";

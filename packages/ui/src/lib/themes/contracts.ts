@@ -5,9 +5,9 @@ export { DITHER_BUTTON_OPACITY as THEME_DITHER_BUTTON_OPACITY } from "@openpost/
 export const THEME_DITHER_MAX_OPACITY = 0.22;
 
 /** Built-in themes are a structural style worn in an accent colour. */
-export const THEME_STYLE_IDS = ["dither", "flat", "soft", "sharp", "editorial"] as const;
+export const THEME_STYLE_IDS = ["dither", "flat", "soft", "sharp", "editorial", "postmovo"] as const;
 export type ThemeStyleId = (typeof THEME_STYLE_IDS)[number];
-export const THEME_COLOR_IDS = ["orange", "green", "blue", "violet", "rose", "graphite"] as const;
+export const THEME_COLOR_IDS = ["orange", "green", "blue", "violet", "rose", "graphite", "techblue"] as const;
 export type ThemeColorId = (typeof THEME_COLOR_IDS)[number];
 /** Background tones a tinted style can wear. Each style's own tone keeps the plain id. */
 export const THEME_TONE_IDS = ["warm", "gray", "slate"] as const;

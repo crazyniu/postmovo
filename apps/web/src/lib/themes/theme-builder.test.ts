@@ -58,7 +58,8 @@ describe('theme builder', () => {
 				}
 			}
 		}
-	});
+		// Every style times every background and colour: allow for slow runners.
+	}, 20_000);
 
 	it('keeps a readable brand colour exactly in light mode and lifts it after dark', () => {
 		// Flat buttons are solid fills; dithered ones need extra contrast for their texture.

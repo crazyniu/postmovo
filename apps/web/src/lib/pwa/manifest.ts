@@ -7,7 +7,7 @@ export const appManifest = {
 	short_name: 'PostMovo',
 	description: 'Schedule and publish content across multiple social platforms.',
 	theme_color: '#b74c05',
-	background_color: '#faf9f7',
+	background_color: '#f6f5f3',
 	display: 'standalone',
 	start_url: '/',
 	icons: [
