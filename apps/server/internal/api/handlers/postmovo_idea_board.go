@@ -199,7 +199,7 @@ func (h *IdeaBoardHandler) orderIdeaGroups(ctx context.Context, input *OrderIdea
 		return nil
 	})
 	if err != nil {
-		return nil, ideaBoardError(err, "failed to reorder the columns")
+		return nil, postmovoError(err, "failed to reorder the columns")
 	}
 	return h.board(ctx, body.WorkspaceID)
 }
@@ -216,7 +216,7 @@ func (h *IdeaBoardHandler) placeIdeas(ctx context.Context, input *PlaceIdeasInpu
 		return placeIdeas(ctx, tx, body.WorkspaceID, body.GroupID, body.ItemIDs)
 	})
 	if err != nil {
-		return nil, ideaBoardError(err, "failed to move the ideas")
+		return nil, postmovoError(err, "failed to move the ideas")
 	}
 	return h.board(ctx, body.WorkspaceID)
 }
@@ -296,7 +296,7 @@ func ideaGroupName(raw string) (string, error) {
 	return name, nil
 }
 
-func ideaBoardError(err error, fallback string) error {
+func postmovoError(err error, fallback string) error {
 	var status huma.StatusError
 	if errors.As(err, &status) {
 		return status
