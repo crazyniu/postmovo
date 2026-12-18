@@ -19,6 +19,7 @@
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
 	import StandaloneShell from '#lib/components/standalone-shell.svelte';
+	import Logo from '#lib/components/Logo.svelte';
 	import { client } from '#lib/api/client.ts';
 	import { queryClient } from '#lib/query/client.ts';
 	import { createOpenPostQueryAPI } from '#lib/query/api.ts';
@@ -30,7 +31,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 
 	interface AuthorizationAuthState {
-		user: { id: string } | null;
+		user: { id: string; email?: string } | null;
 		isLoading: boolean;
 		isAuthenticated: boolean;
 	}
@@ -66,8 +67,10 @@
 	let submitting = $state(false);
 	let redirecting = $state(false);
 	let pendingDecision = $state<boolean | null>(null);
-	let oauthWorkspaceScope = $state('current');
+	let oauthWorkspaceScope = $state('');
 	let externalApplicationName = $state('');
+	let mcpClient = $state<{ name: string; redirect_host: string; local: boolean } | null>(null);
+	let switchingAccount = $state(false);
 	let externalRequestLoading = $state(false);
 	let selectedWorkspaceIDs = $state<string[]>([]);
 	let accountsByWorkspace = $state<Record<string, SocialAccount[]>>({});
@@ -122,24 +125,24 @@
 				!accountErrorByWorkspace[workspaceID]
 		)
 	);
-	let clientLabel = $derived(externalApplicationName || clientDisplayName(params.client_id));
+	let clientLabel = $derived(
+		externalApplicationName || mcpClient?.name || clientDisplayName(params.client_id)
+	);
 	let redirectHost = $derived(hostname(params.redirect_uri));
 	let requestError = $derived(validateRequest());
+	// PostMovo: the assistant gets one workspace, or every workspace you can open.
 	const oauthWorkspaceOptions = $derived([
-		{
-			value: 'current',
-			label: m.common_current_workspace(),
-			description:
-				dependencies.workspace.currentWorkspace?.name ?? m.common_selected_workspace_only()
-		},
-		{
-			value: 'all',
-			label: m.common_all_workspaces(),
-			description: m.settings_all_workspaces_body()
-		}
+		...dependencies.workspace.workspaces.map((workspace) => ({
+			value: workspace.id,
+			label: workspace.name
+		})),
+		{ value: 'all', label: m.postmovo_consent_all_workspaces() }
 	]);
 	const selectedOAuthWorkspaceScope = $derived(
 		oauthWorkspaceOptions.find((option) => option.value === oauthWorkspaceScope) ??
+			oauthWorkspaceOptions.find(
+				(option) => option.value === dependencies.workspace.currentWorkspace?.id
+			) ??
 			oauthWorkspaceOptions[0]
 	);
 
@@ -192,8 +195,8 @@
 		error = '';
 
 		const workspaceID =
-			approved && oauthWorkspaceScope === 'current'
-				? (dependencies.workspace.currentWorkspace?.id ?? '')
+			approved && selectedOAuthWorkspaceScope.value !== 'all'
+				? selectedOAuthWorkspaceScope.value
 				: '';
 
 		try {
@@ -300,6 +303,25 @@
 		}
 	}
 
+	async function loadMCPClient() {
+		const { data } = await dependencies.get('/mcp/oauth/client', {
+			params: {
+				query: {
+					client_id: params.client_id,
+					redirect_uri: params.redirect_uri,
+					scope: scopes.join(' ')
+				}
+			}
+		});
+		if (data) mcpClient = data;
+	}
+
+	async function switchAccount() {
+		switchingAccount = true;
+		await auth.logout();
+		await dependencies.navigate(resolveAppPath(loginRedirect()));
+	}
+
 	function loadAccounts(workspaceID: string): Promise<void> {
 		if (accountsByWorkspace[workspaceID] !== undefined) return Promise.resolve();
 		const inFlight = accountLoadPromises.get(workspaceID);
@@ -356,6 +378,11 @@
 		if (!isExternalApplication) return;
 		for (const workspaceID of selectedWorkspaceIDs) void loadAccounts(workspaceID);
 	});
+
+	$effect(() => {
+		if (isExternalApplication || !authState.isAuthenticated || requestError || mcpClient) return;
+		void loadMCPClient();
+	});
 </script>
 
 <svelte:head>
@@ -366,55 +393,205 @@
 	>
 </svelte:head>
 
+{#snippet canRow(text: string)}
+	<li class="flex gap-2.5 py-1.5">
+		<ThemeIcon role="check" class="mt-0.5 size-4 shrink-0 text-success-foreground" />
+		<span>{text}</span>
+	</li>
+{/snippet}
+
+{#snippet cannotRow(text: string)}
+	<li class="flex gap-2.5 py-1.5">
+		<ThemeIcon role="close" class="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+		<span>{text}</span>
+	</li>
+{/snippet}
+
+{#snippet appTiles()}
+	<div class="mb-5 flex items-center justify-center gap-3.5" aria-hidden="true">
+		<span
+			class="flex size-14 items-center justify-center rounded-2xl bg-foreground text-2xl font-bold text-background uppercase"
+			>{clientLabel.slice(0, 1)}</span
+		>
+		<span class="flex gap-1.5">
+			<i class="size-1.5 rounded-full bg-border"></i>
+			<i class="size-1.5 rounded-full bg-border"></i>
+			<i class="size-1.5 rounded-full bg-border"></i>
+		</span>
+		<Logo width={56} height={56} decorative />
+	</div>
+{/snippet}
+
 {#snippet botIcon()}
 	<ThemeIcon role="assistant" class="size-6" />
 {/snippet}
 
-<StandaloneShell
-	title={isExternalApplication ? m.oauth_authorize_app_heading() : m.oauth_authorize_title()}
-	description={isExternalApplication
-		? m.oauth_authorize_app_description({ client: clientLabel })
-		: m.oauth_authorize_description({ client: clientLabel })}
-	icon={botIcon}
-	maxWidth="lg"
->
-	{#if error || requestError}
-		<InlineNotice tone="error" message={error || requestError} class="mb-4" />
-	{/if}
+{#snippet brokenIcon()}
+	<ThemeIcon role="unlink" class="size-6" />
+{/snippet}
 
-	<div class="space-y-5">
-		<div class="rounded-md border bg-muted/30 p-4">
-			<div class="text-base font-semibold">{clientLabel}</div>
-			{#if redirectHost}
-				<p class="mt-1 text-sm text-muted-foreground">
-					{m.oauth_authorize_redirects_to({ host: redirectHost })}
-				</p>
-			{/if}
-		</div>
+{#if requestError && !isExternalApplication}
+	<StandaloneShell
+		title={m.postmovo_link_broken_heading()}
+		description={m.postmovo_link_broken_body()}
+		icon={brokenIcon}
+		logoHref="/"
+	>
+		<Button href={resolve('/')} variant="outline" class="h-11 w-full">
+			{m.postmovo_go_home({ app: appBranding.profile.display_name })}
+		</Button>
+	</StandaloneShell>
+{:else if !isExternalApplication}
+	<StandaloneShell
+		title={m.postmovo_consent_heading({
+			client: clientLabel,
+			app: appBranding.profile.display_name
+		})}
+		lead={appTiles}
+	>
+		{#if authState.user?.email}
+			<p
+				class="-mt-2 mb-5 flex flex-wrap items-center justify-center gap-x-1.5 text-sm text-muted-foreground"
+			>
+				{m.postmovo_consent_signed_in_as({ email: authState.user.email })} ·
+				<button
+					type="button"
+					class="inline-flex min-h-11 items-center font-semibold text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+					onclick={switchAccount}
+					disabled={switchingAccount || submitting}
+				>
+					{m.postmovo_consent_switch_account()}
+				</button>
+			</p>
+		{/if}
 
-		<div class="space-y-2">
-			<p class="text-sm font-medium">{m.common_requested_access()}</p>
-			<div class="flex flex-wrap gap-2">
-				{#each scopes as scope (scope)}
-					<Badge>{scope}</Badge>
-				{:else}
-					<Badge>mcp:full</Badge>
-				{/each}
+		{#if error}
+			<InlineNotice tone="error" message={error} class="mb-4" />
+		{/if}
+
+		<div class="overflow-hidden rounded-lg border text-sm">
+			<div class="px-4 pt-3 pb-2">
+				<p class="font-semibold">{m.postmovo_consent_can({ client: clientLabel })}</p>
+				<ul class="mt-1">
+					{@render canRow(m.postmovo_consent_see())}
+					{#if !requestedReadOnlyAccess}
+						{@render canRow(m.postmovo_consent_write())}
+						{@render canRow(m.postmovo_consent_publish())}
+						{@render canRow(m.postmovo_consent_upload())}
+						{@render canRow(m.postmovo_consent_comments())}
+					{/if}
+				</ul>
+			</div>
+			<div class="border-t px-4 pt-3 pb-2">
+				<p class="font-semibold">{m.postmovo_consent_cannot({ client: clientLabel })}</p>
+				<ul class="mt-1">
+					{#if requestedReadOnlyAccess}
+						{@render cannotRow(
+							m.postmovo_consent_no_changes({ app: appBranding.profile.display_name })
+						)}
+					{/if}
+					{@render cannotRow(m.postmovo_consent_no_keys())}
+					{@render cannotRow(m.postmovo_consent_no_channels())}
+				</ul>
 			</div>
 		</div>
 
-		<InlineNotice
-			tone={requestedReadOnlyAccess ? 'info' : 'warning'}
-			message={isExternalApplication && !requestsMCPAccess
-				? m.oauth_authorize_app_access_description()
-				: requestedReadOnlyAccess
-					? m.oauth_authorize_read_access_description()
-					: isExternalApplication
-						? m.oauth_authorize_app_full_access_description()
-						: m.oauth_authorize_full_access_description()}
-		/>
+		{#if dependencies.workspace.workspaces.length > 1}
+			<div class="mt-5 space-y-2">
+				<Label for="oauth-workspace">{m.settings_workspace()}</Label>
+				<Select.Root
+					type="single"
+					value={selectedOAuthWorkspaceScope?.value ?? ''}
+					onValueChange={(value) => value && (oauthWorkspaceScope = value)}
+				>
+					<Select.Trigger id="oauth-workspace" class="h-11 w-full"
+						>{selectedOAuthWorkspaceScope?.label}</Select.Trigger
+					>
+					<Select.Content>
+						{#each oauthWorkspaceOptions as option (option.value)}
+							<Select.Item value={option.value}>{option.label}</Select.Item>
+						{/each}
+					</Select.Content>
+				</Select.Root>
+			</div>
+		{/if}
 
-		{#if isExternalApplication}
+		<div class="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row">
+			<Button
+				variant="outline"
+				class="h-11 w-full gap-2 sm:flex-1"
+				onclick={() => submit(false)}
+				disabled={submitting || !params.redirect_uri || !params.client_id}
+			>
+				{#if pendingDecision === false}
+					<ProtectedIcon icon="loading" class="size-4 animate-spin motion-reduce:animate-none" />
+				{/if}
+				{pendingDecision === false ? m.oauth_authorize_denying() : m.common_cancel()}
+			</Button>
+			<Button
+				variant="focal"
+				class="h-11 w-full gap-2 sm:flex-1"
+				onclick={() => submit(true)}
+				disabled={submitting || !selectedOAuthWorkspaceScope}
+			>
+				{#if pendingDecision === true}
+					<ProtectedIcon icon="loading" class="size-4 animate-spin motion-reduce:animate-none" />
+				{/if}
+				{pendingDecision === true
+					? m.oauth_authorize_authorizing()
+					: m.video_editor_convert_allow()}
+			</Button>
+		</div>
+
+		<p class="mt-4 text-center text-xs/relaxed text-muted-foreground">
+			{mcpClient?.local
+				? m.postmovo_consent_returns_local({ client: clientLabel })
+				: m.postmovo_consent_returns_web({ host: mcpClient?.redirect_host || redirectHost })}
+			<br />
+			{m.postmovo_consent_disconnect({ client: clientLabel })}
+		</p>
+	</StandaloneShell>
+{:else}
+	<StandaloneShell
+		title={m.oauth_authorize_app_heading()}
+		description={m.oauth_authorize_app_description({ client: clientLabel })}
+		icon={botIcon}
+		maxWidth="lg"
+	>
+		{#if error || requestError}
+			<InlineNotice tone="error" message={error || requestError} class="mb-4" />
+		{/if}
+
+		<div class="space-y-5">
+			<div class="rounded-md border bg-muted/30 p-4">
+				<div class="text-base font-semibold">{clientLabel}</div>
+				{#if redirectHost}
+					<p class="mt-1 text-sm text-muted-foreground">
+						{m.oauth_authorize_redirects_to({ host: redirectHost })}
+					</p>
+				{/if}
+			</div>
+
+			<div class="space-y-2">
+				<p class="text-sm font-medium">{m.common_requested_access()}</p>
+				<div class="flex flex-wrap gap-2">
+					{#each scopes as scope (scope)}
+						<Badge>{scope}</Badge>
+					{:else}
+						<Badge>mcp:full</Badge>
+					{/each}
+				</div>
+			</div>
+
+			<InlineNotice
+				tone={requestedReadOnlyAccess ? 'info' : 'warning'}
+				message={!requestsMCPAccess
+					? m.oauth_authorize_app_access_description()
+					: requestedReadOnlyAccess
+						? m.postmovo_consent_see()
+						: m.oauth_authorize_app_full_access_description()}
+			/>
+
 			<div class="space-y-3">
 				<div class="flex items-center justify-between gap-3">
 					<p class="text-sm font-medium">{m.common_workspace_access()}</p>
@@ -479,62 +656,38 @@
 					<InlineNotice tone="warning" message={m.oauth_authorize_no_admin_workspaces()} />
 				{/each}
 			</div>
-		{:else}
-			<div class="space-y-2">
-				<p class="text-sm font-medium">{m.common_workspace_access()}</p>
-				<Select.Root
-					type="single"
-					value={oauthWorkspaceScope}
-					onValueChange={(value) => value && (oauthWorkspaceScope = value)}
-				>
-					<Select.Trigger class="w-full">{selectedOAuthWorkspaceScope.label}</Select.Trigger>
-					<Select.Content>
-						{#each oauthWorkspaceOptions as option (option.value)}
-							<Select.Item value={option.value}>
-								<div class="flex flex-col gap-0.5 text-start">
-									<span>{option.label}</span>
-									<span class="text-xs text-muted-foreground">{option.description}</span>
-								</div>
-							</Select.Item>
-						{/each}
-					</Select.Content>
-				</Select.Root>
-			</div>
-		{/if}
 
-		<div class="flex flex-col gap-2 sm:flex-row">
-			<Button
-				class="w-full gap-2 sm:flex-1"
-				onclick={() => submit(true)}
-				disabled={submitting ||
-					externalRequestLoading ||
-					!!requestError ||
-					(isExternalApplication && selectedWorkspaceIDs.length === 0) ||
-					(isExternalApplication && !externalAccountsReady) ||
-					(!isExternalApplication &&
-						oauthWorkspaceScope === 'current' &&
-						!dependencies.workspace.currentWorkspace)}
-			>
-				{#if pendingDecision === true}
-					<ProtectedIcon icon="loading" class="size-4 animate-spin motion-reduce:animate-none" />
-				{:else}
-					<ThemeIcon role="security" class="h-4 w-4" />
-				{/if}
-				{pendingDecision === true ? m.oauth_authorize_authorizing() : m.oauth_authorize_approve()}
-			</Button>
-			<Button
-				variant="outline"
-				class="w-full gap-2 sm:flex-1"
-				onclick={() => submit(false)}
-				disabled={submitting || !params.redirect_uri || !params.client_id}
-			>
-				{#if pendingDecision === false}
-					<ProtectedIcon icon="loading" class="size-4 animate-spin motion-reduce:animate-none" />
-				{:else}
-					<ThemeIcon role="close" class="h-4 w-4" />
-				{/if}
-				{pendingDecision === false ? m.oauth_authorize_denying() : m.common_deny()}
-			</Button>
+			<div class="flex flex-col gap-2 sm:flex-row">
+				<Button
+					class="w-full gap-2 sm:flex-1"
+					onclick={() => submit(true)}
+					disabled={submitting ||
+						externalRequestLoading ||
+						!!requestError ||
+						selectedWorkspaceIDs.length === 0 ||
+						!externalAccountsReady}
+				>
+					{#if pendingDecision === true}
+						<ProtectedIcon icon="loading" class="size-4 animate-spin motion-reduce:animate-none" />
+					{:else}
+						<ThemeIcon role="security" class="h-4 w-4" />
+					{/if}
+					{pendingDecision === true ? m.oauth_authorize_authorizing() : m.oauth_authorize_approve()}
+				</Button>
+				<Button
+					variant="outline"
+					class="w-full gap-2 sm:flex-1"
+					onclick={() => submit(false)}
+					disabled={submitting || !params.redirect_uri || !params.client_id}
+				>
+					{#if pendingDecision === false}
+						<ProtectedIcon icon="loading" class="size-4 animate-spin motion-reduce:animate-none" />
+					{:else}
+						<ThemeIcon role="close" class="h-4 w-4" />
+					{/if}
+					{pendingDecision === false ? m.oauth_authorize_denying() : m.common_deny()}
+				</Button>
+			</div>
 		</div>
-	</div>
-</StandaloneShell>
+	</StandaloneShell>
+{/if}

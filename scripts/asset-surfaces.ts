@@ -30,6 +30,7 @@ export const assetSurfaceManifest = {
     "brand/pwa-512.png",
     "brand/pwa-maskable-512.png",
     "brand/apple-touch-icon.png",
+    "brand/postmovo-mark.png",
   ],
   docs: [
     "screenshots/connect-instagram-light.webp",

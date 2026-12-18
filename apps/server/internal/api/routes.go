@@ -389,6 +389,7 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	mcpOAuthHandler.SetIdentityService(deps.IdentityService)
 	mcpOAuthHandler.SetExternalApplicationService(deps.ExternalApps)
 	mcpOAuthHandler.RegisterAPIRoutes(api)
+	mcpOAuthHandler.RegisterPostMovoClientPreview(api)
 
 	workspaceHandler := handlers.NewWorkspaceHandler(deps.DB, deps.Authenticator, deps.Entitlement)
 	workspaceHandler.SetSensitiveActionServices(deps.AuthService, deps.IdentityService, deps.TokenEncryptor)

@@ -88,6 +88,25 @@
 		return safeSameOriginRedirect(page.url);
 	}
 
+	// PostMovo: a sign-in started by an assistant's connection names the app.
+	const connectingClient = $derived.by(() => {
+		const redirect = page.url.searchParams.get('redirect');
+		if (!redirect) return '';
+		try {
+			const target = new URL(redirect, page.url.origin);
+			if (target.origin !== page.url.origin || !target.pathname.endsWith('/oauth/authorize'))
+				return '';
+			const clientID = target.searchParams.get('client_id') ?? '';
+			try {
+				return new URL(clientID).hostname || clientID;
+			} catch {
+				return clientID;
+			}
+		} catch {
+			return '';
+		}
+	});
+
 	function registrationTarget() {
 		const redirect = page.url.searchParams.get('redirect');
 
@@ -278,12 +297,33 @@
 		? m.auth_login_mfa_heading()
 		: invitation
 			? m.invite_landing_heading({ workspace: invitation.workspace_name })
-			: m.auth_login_heading()}
-	description={!needsMfa && invitation
-		? m.invite_login_description({ inviter: invitation.inviter_name })
-		: undefined}
+			: m.postmovo_login_heading({ app: appBranding.profile.display_name })}
+	description={needsMfa
+		? undefined
+		: invitation
+			? m.invite_login_description({ inviter: invitation.inviter_name })
+			: m.postmovo_login_welcome()}
 	logoHref="/"
 >
+	{#snippet lead()}
+		{#if connectingClient && !needsMfa}
+			<div
+				class="mb-6 flex items-center gap-3 rounded-lg border bg-muted/50 px-3.5 py-3 text-sm"
+				data-testid="login-connecting-app"
+			>
+				<span
+					class="flex size-8 shrink-0 items-center justify-center rounded-md bg-foreground text-sm font-bold text-background uppercase"
+					aria-hidden="true">{connectingClient.slice(0, 1)}</span
+				>
+				<span
+					>{m.postmovo_login_connecting({
+						client: connectingClient,
+						app: appBranding.profile.display_name
+					})}</span
+				>
+			</div>
+		{/if}
+	{/snippet}
 	{#if error}
 		<InlineNotice tone="error" message={error} class="mb-4" />
 	{/if}
@@ -466,7 +506,7 @@
 				</div>
 			{/if}
 
-			<Button type="submit" disabled={isLoading} class="w-full gap-2">
+			<Button type="submit" variant="focal" disabled={isLoading} class="h-11 w-full gap-2">
 				{#if isLoading}
 					<ProtectedIcon icon="loading" class="h-4 w-4 animate-spin motion-reduce:animate-none" />
 					{m.auth_login_loading()}

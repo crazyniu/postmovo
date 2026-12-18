@@ -3,7 +3,6 @@
 	import type { Snippet } from 'svelte';
 	import { resolve } from '$app/paths';
 	import Logo from '#lib/components/Logo.svelte';
-	import { Card, CardContent, CardDescription, CardHeader } from '@openpost/ui/components/card';
 	import { Skeleton } from '@openpost/ui/components/skeleton';
 	import { cn } from '#lib/utils.ts';
 
@@ -11,6 +10,8 @@
 		title: string;
 		description?: string;
 		icon?: Snippet;
+		/** Shown above the heading, such as the app a sign-in was started from. */
+		lead?: Snippet;
 		children?: Snippet;
 		maxWidth?: 'md' | 'lg';
 		logoHref?: string | null;
@@ -23,6 +24,7 @@
 		title,
 		description,
 		icon,
+		lead,
 		children,
 		maxWidth = 'md',
 		logoHref = null,
@@ -31,52 +33,61 @@
 		class: className
 	}: Props = $props();
 
-	const widthClass = $derived(maxWidth === 'lg' ? 'max-w-lg' : 'max-w-md');
+	const widthClass = $derived(maxWidth === 'lg' ? 'max-w-lg' : 'max-w-[25rem]');
 </script>
 
-<!-- Grid tracks size to their content, so a long localized string could push the
-card past the viewport on narrow phones. Keep the single track shrinkable. -->
+<!-- PostMovo fork: Buffer-style entry pages. The brand sits at the top start,
+and the page is one centred column without a card. Grid tracks size to their
+content, so keep the single track shrinkable for long localized strings. -->
 <main
 	data-slot="standalone-shell"
-	class="grid w-full grid-cols-[minmax(0,1fr)] place-items-center px-4 sm:px-6"
-	style="min-height: 100dvh; padding-top: max(3rem, calc(env(safe-area-inset-top) + 1.5rem)); padding-bottom: max(3rem, calc(env(safe-area-inset-bottom) + 1.5rem));"
+	class="flex w-full flex-col"
+	style="min-height: 100dvh; padding-top: env(safe-area-inset-top); padding-bottom: max(2.5rem, calc(env(safe-area-inset-bottom) + 1.5rem));"
 >
-	<div class={cn('flex w-full flex-col items-center gap-6', widthClass, className)}>
+	<header class="flex items-center px-5 py-4 sm:px-7 sm:py-5">
 		{#if logoHref}
 			<a
 				href={resolve(logoHref as '/')}
-				class="inline-flex size-16 items-center justify-center rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
-				aria-label={appBranding.profile.display_name}
+				class="inline-flex min-h-11 items-center gap-2 rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
 			>
-				<Logo width={64} height={50} decorative />
+				<Logo width={28} height={28} decorative />
+				<span class="text-[1.0625rem] font-bold tracking-tight"
+					>{appBranding.profile.display_name}</span
+				>
 			</a>
 		{:else}
-			<div class="flex size-16 items-center justify-center" aria-hidden="true">
-				<Logo width={64} height={50} decorative />
+			<div class="inline-flex min-h-11 items-center gap-2">
+				<Logo width={28} height={28} decorative />
+				<span class="text-[1.0625rem] font-bold tracking-tight"
+					>{appBranding.profile.display_name}</span
+				>
 			</div>
 		{/if}
+	</header>
 
-		<Card class="w-full gap-0 py-0">
-			<CardHeader class="gap-2 px-5 pt-6 pb-4 text-center sm:px-6">
-				{#if icon}
-					<div
-						class="mx-auto mb-1 flex size-12 items-center justify-center rounded-lg bg-primary/10 text-primary"
-						aria-hidden="true"
-					>
-						{@render icon()}
-					</div>
-				{/if}
-				<!-- Error pages focus the heading programmatically; it is not a control. -->
-				<h1 class="text-lg/6 font-semibold tracking-tight focus:outline-none">{title}</h1>
-				{#if description}
-					<CardDescription class="mx-auto max-w-[48ch] text-sm/relaxed">
-						{description}
-					</CardDescription>
-				{/if}
-			</CardHeader>
+	<div class="grid grid-cols-[minmax(0,1fr)] justify-items-center px-5 pt-6 sm:pt-10">
+		<div class={cn('flex w-full flex-col', widthClass, className)}>
+			{@render lead?.()}
+			{#if icon}
+				<div
+					class="mx-auto mb-5 flex size-14 items-center justify-center rounded-full bg-primary/10 text-primary"
+					aria-hidden="true"
+				>
+					{@render icon()}
+				</div>
+			{/if}
+			<!-- Error pages focus the heading programmatically; it is not a control. -->
+			<h1 class="text-center text-2xl/tight font-bold tracking-tight focus:outline-none">
+				{title}
+			</h1>
+			{#if description}
+				<p class="mx-auto mt-2 max-w-[48ch] text-center text-sm/relaxed text-muted-foreground">
+					{description}
+				</p>
+			{/if}
 
 			{#if loading || children}
-				<CardContent class="px-5 pb-6 sm:px-6">
+				<div class="mt-6">
 					{#if loading}
 						<div
 							data-slot="standalone-loading"
@@ -93,8 +104,8 @@ card past the viewport on narrow phones. Keep the single track shrinkable. -->
 					{:else}
 						{@render children?.()}
 					{/if}
-				</CardContent>
+				</div>
 			{/if}
-		</Card>
+		</div>
 	</div>
 </main>

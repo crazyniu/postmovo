@@ -3733,6 +3733,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/mcp/oauth/client": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Describe an MCP OAuth client for consent
+         * @description Resolves the client of an MCP authorization request the same way authorization does and returns its display name.
+         */
+        get: operations["get-mcp-oauth-client"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/media": {
         parameters: {
             query?: never;
@@ -11654,6 +11674,20 @@ export interface components {
             readonly $schema?: string;
             available: boolean;
             enabled: boolean;
+        };
+        GetMCPOAuthClientOutputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/GetMCPOAuthClientOutputBody.json
+             */
+            readonly $schema?: string;
+            /** @description True when the client runs on this computer (loopback redirect) */
+            local: boolean;
+            /** @description The client's display name */
+            name: string;
+            /** @description Host the browser returns to after the decision */
+            redirect_host: string;
         };
         GetMediaStorageOutputBody: {
             /**
@@ -34621,6 +34655,78 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CreateMCPOAuthAuthorizationOutputBody"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "get-mcp-oauth-client": {
+        parameters: {
+            query: {
+                /** @description OAuth client ID from the authorization request */
+                client_id: string;
+                /** @description Redirect URI from the authorization request */
+                redirect_uri: string;
+                /** @description Scope from the authorization request */
+                scope?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetMCPOAuthClientOutputBody"];
                 };
             };
             /** @description Bad Request */
