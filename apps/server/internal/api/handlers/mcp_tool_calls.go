@@ -296,7 +296,7 @@ func (h *MCPHandler) callMCPOperation(ctx context.Context, userID, operation str
 		return h.callTrackedLinkTool(ctx, userID, operation, args)
 	case mcpToolWorkspaces, mcpToolProviders, mcpToolSearchDocs:
 		return h.callReadOnlyGlobalTool(ctx, userID, operation, args)
-	case mcpToolLookupMentions, mcpToolAccounts, mcpToolListMedia, mcpToolReadiness, mcpToolPostMetrics, mcpToolDashboardLink:
+	case mcpToolLookupMentions, mcpToolAccounts, mcpToolListMedia, mcpToolReadiness, mcpToolPostMetrics, mcpToolDashboardLink, mcpToolUsage:
 		return h.callReadOnlyWorkspaceTool(ctx, userID, operation, args)
 	case mcpToolRenderWidget:
 		return h.renderSchedulerWidget(args)
@@ -395,6 +395,8 @@ func (h *MCPHandler) callReadOnlyWorkspaceTool(ctx context.Context, userID, tool
 		return h.getPostMetrics(ctx, userID, args)
 	case mcpToolDashboardLink:
 		return h.dashboardLink(ctx, userID, args)
+	case mcpToolUsage:
+		return h.getUsage(ctx, userID, args)
 	default:
 		return nil, &mcpError{Code: -32602, Message: "unknown tool"}
 	}

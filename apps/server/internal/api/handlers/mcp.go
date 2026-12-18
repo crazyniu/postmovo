@@ -885,6 +885,7 @@ func mcpOperationCatalog() []mcpOperationDefinition {
 		mcpUploadMediaBase64Tool(),
 		mcpPrepareMediaImageTool(),
 		mcpPostMetricsTool(),
+		mcpUsageTool(),
 		mcpDashboardLinkTool(),
 		mcpSearchDocsTool(),
 		mcpGetMediaTool(),
