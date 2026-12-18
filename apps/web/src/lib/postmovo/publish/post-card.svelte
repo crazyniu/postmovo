@@ -6,6 +6,8 @@
 	import type { SocialAccount } from '#lib/api/client.ts';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
 	import { m } from '#lib/paraglide/messages.js';
+	import TagChip from '../tags/tag-chip.svelte';
+	import type { Tag } from '../tags/tags.ts';
 	import PostThumbnail from './post-thumbnail.svelte';
 	import { postText, type Publication } from './queue.ts';
 	import type { Rendition } from './queue.ts';
@@ -18,7 +20,8 @@
 		href,
 		tone = 'default',
 		meta,
-		actions
+		actions,
+		tags = []
 	}: {
 		publication: Publication;
 		rendition?: Rendition;
@@ -28,6 +31,7 @@
 		tone?: 'default' | 'warning' | 'error';
 		meta?: Snippet;
 		actions?: Snippet;
+		tags?: readonly Tag[];
 	} = $props();
 
 	const text = $derived(postText(publication, rendition) || m.common_untitled_post());
@@ -59,6 +63,11 @@
 			>
 				{text}
 			</a>
+			{#if tags.length}
+				<div class="mt-2 flex flex-wrap gap-1">
+					{#each tags as tag (tag.id)}<TagChip name={tag.name} color={tag.color} />{/each}
+				</div>
+			{/if}
 		</div>
 		<PostThumbnail {publication} class="size-16 sm:size-20" />
 	</div>

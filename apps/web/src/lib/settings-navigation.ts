@@ -152,6 +152,14 @@ const settingsDestinationDefinitions = [
 		access: 'everyone',
 		aliases: ['team']
 	},
+	// PostMovo fork: Buffer's tags for posts and ideas.
+	{
+		id: 'tags',
+		group: 'workspace',
+		label: m.common_tags,
+		loadingVariant: 'list',
+		access: 'workspace-editor'
+	},
 	{
 		id: 'people',
 		group: 'organization',
@@ -402,6 +410,7 @@ export const settingsDestinationIcons = {
 	brand: 'image',
 	schedule: 'time',
 	members: 'users',
+	tags: 'tag',
 	plan: 'billing',
 	appearance: 'appearance',
 	sso: 'key',

@@ -9750,7 +9750,8 @@ export interface components {
              * @example https://example.com/api/v1/schemas/ContentTag.json
              */
             readonly $schema?: string;
-            color: string;
+            /** @enum {string} */
+            color: "blue" | "green" | "pink" | "amber" | "violet" | "teal" | "red" | "gray";
             id: string;
             name: string;
         };
@@ -18573,7 +18574,8 @@ export interface components {
             tags: components["schemas"]["TagSummary"][] | null;
         };
         TagSummary: {
-            color: string;
+            /** @enum {string} */
+            color: "blue" | "green" | "pink" | "amber" | "violet" | "teal" | "red" | "gray";
             id: string;
             /** Format: int64 */
             idea_count: number;

@@ -1,6 +1,7 @@
 <script lang="ts">
 	// PostMovo fork: Buffer's Create page, Ideas as a board of named groups or
 	// a gallery. Ideas are Scratchpad items; groups and order are the fork's.
+	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { tick } from 'svelte';
 	import { createQuery } from '@tanstack/svelte-query';
@@ -29,6 +30,9 @@
 		renameGroup
 	} from './api.ts';
 	import { boardColumns, ideaColumn, moveIdea, unassigned, type BoardColumn } from './board.ts';
+	import { tagAssignmentsQueryOptions, tagsQueryOptions } from '../tags/api.ts';
+	import TagFilter from '../tags/tag-filter.svelte';
+	import { matchesTags, tagIndex, tagsFor } from '../tags/tags.ts';
 	import GenerateIdeas from './generate-ideas.svelte';
 	import IdeaCard from './idea-card.svelte';
 	import IdeaEditor from './idea-editor.svelte';
@@ -48,7 +52,22 @@
 	]);
 	const canGenerate = $derived(builder.data?.available === true && platforms.length > 0);
 
-	const columns = $derived(
+	const tags = createQuery(() => tagsQueryOptions(workspaceId));
+	const assignments = createQuery(() => tagAssignmentsQueryOptions(workspaceId));
+	const tagList = $derived(tags.data ?? []);
+	const ideaTags = $derived(tagIndex(assignments.data).ideas);
+	const tagFilter = $derived((page.url.searchParams.get('tags') ?? '').split(',').filter(Boolean));
+	const shown = (item: ScratchpadItem) => matchesTags(ideaTags.get(item.id), tagFilter);
+	const ideas = $derived((notes.data ?? []).filter(shown));
+	function setTagFilter(ids: string[]) {
+		const url = new URL(page.url.href);
+		if (ids.length) url.searchParams.set('tags', ids.join(','));
+		else url.searchParams.delete('tags');
+		void goto(`${url.pathname}${url.search}`, { replace: true, reset: false });
+	}
+
+	// Moves and the editor work on whole groups; a tag filter only hides cards.
+	const allColumns = $derived(
 		boardColumns(
 			notes.data ?? [],
 			board.data?.groups ?? [],
@@ -56,10 +75,11 @@
 			m.video_editor_shortcuts_unassigned()
 		)
 	);
-	const groupNames = $derived(new Map(columns.map((column) => [column.id, column.name])));
-	const gallery = $derived(
-		(notes.data ?? []).toSorted((a, b) => b.created_at.localeCompare(a.created_at))
+	const columns = $derived(
+		allColumns.map((column) => ({ ...column, ideas: column.ideas.filter(shown) }))
 	);
+	const groupNames = $derived(new Map(columns.map((column) => [column.id, column.name])));
+	const gallery = $derived(ideas.toSorted((a, b) => b.created_at.localeCompare(a.created_at)));
 	const view = $derived(page.url.searchParams.get('view') === 'gallery' ? 'gallery' : 'board');
 	const viewOptions: { id: 'board' | 'gallery'; label: () => string; icon: ThemeIconRole }[] = [
 		{ id: 'board', label: () => m.scratchpad_board(), icon: 'layout' },
@@ -79,7 +99,7 @@
 	let generateOpen = $state(false);
 	function openIdea(item?: ScratchpadItem, column = unassigned) {
 		editing = item;
-		editingColumn = item ? ideaColumn(columns, item.id) : column;
+		editingColumn = item ? ideaColumn(allColumns, item.id) : column;
 		editorOpen = true;
 	}
 
@@ -167,7 +187,7 @@
 		dragged = '';
 		drop = undefined;
 		if (!target || !id) return;
-		const move = moveIdea(columns, id, target.column, target.index);
+		const move = moveIdea(allColumns, id, target.column, target.index);
 		if (!move) return;
 		try {
 			await placeIdeas(workspaceId, move.groupId, move.itemIds);
@@ -209,10 +229,9 @@
 	{#snippet navigation()}
 		<div class="flex items-center gap-3">
 			<h2 class="text-sm font-semibold">{m.common_ideas()}</h2>
-			<nav
-				aria-label={m.postmovo_ideas_view()}
-				class="ms-auto inline-flex gap-0.5 rounded-lg border p-0.5"
-			>
+			<span class="ms-auto"></span>
+			<TagFilter tags={tagList} selected={tagFilter} onchange={setTagFilter} />
+			<nav aria-label={m.postmovo_ideas_view()} class="inline-flex gap-0.5 rounded-lg border p-0.5">
 				{#each viewOptions as option (option.id)}
 					<a
 						href={viewHref(option.id)}
@@ -251,7 +270,8 @@
 				{#each gallery as item (item.id)}
 					<IdeaCard
 						{item}
-						group={groupNames.get(ideaColumn(columns, item.id)) ?? ''}
+						tags={tagsFor(ideaTags.get(item.id), tagList)}
+						group={groupNames.get(ideaColumn(allColumns, item.id)) ?? ''}
 						onopen={() => openIdea(item)}
 					/>
 				{/each}
@@ -359,7 +379,8 @@
 								{/if}
 								<IdeaCard
 									{item}
-									draggable
+									tags={tagsFor(ideaTags.get(item.id), tagList)}
+									draggable={!tagFilter.length}
 									dragging={dragged === item.id}
 									onopen={() => openIdea(item, column.id)}
 									ondragstart={(event) => dragStart(event, item.id)}
@@ -411,7 +432,15 @@
 	{/if}
 </PageContainer>
 
-<IdeaEditor bind:open={editorOpen} {workspaceId} item={editing} column={editingColumn} {columns} />
+<IdeaEditor
+	bind:open={editorOpen}
+	{workspaceId}
+	item={editing}
+	column={editingColumn}
+	columns={allColumns}
+	tags={tagList}
+	tagIds={editing ? (ideaTags.get(editing.id) ?? []) : []}
+/>
 {#if canGenerate}
 	<GenerateIdeas bind:open={generateOpen} {workspaceId} {platforms} />
 {/if}

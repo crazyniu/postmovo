@@ -22,6 +22,10 @@
 	import { mediaQueryAPI } from '#lib/query/media.ts';
 	import { editInput, postDraft, removeNote, saveNote } from '#lib/scratchpad/client.ts';
 	import { showToast } from '#lib/toast.ts';
+	import { setTags } from '../tags/api.ts';
+	import TagChip from '../tags/tag-chip.svelte';
+	import TagPicker from '../tags/tag-picker.svelte';
+	import { tagsFor, type Tag } from '../tags/tags.ts';
 	import { placeIdeas } from './api.ts';
 	import { ideaSummary, unassigned, type BoardColumn } from './board.ts';
 
@@ -30,19 +34,24 @@
 		workspaceId,
 		item,
 		column,
-		columns
+		columns,
+		tags,
+		tagIds = []
 	}: {
 		open?: boolean;
 		workspaceId: string;
 		item?: ScratchpadItem;
 		column: string;
 		columns: readonly BoardColumn[];
+		tags: readonly Tag[];
+		tagIds?: readonly string[];
 	} = $props();
 
 	let title = $state('');
 	let body = $state('');
 	let mediaIds = $state<string[]>([]);
 	let group = $state('');
+	let chosenTags = $state<string[]>([]);
 	let busy = $state(false);
 	let uploading = $state(false);
 	let failure = $state('');
@@ -65,6 +74,7 @@
 		body = summary?.body ?? item?.draft_text ?? '';
 		mediaIds = [...(item?.media_ids ?? [])];
 		group = column;
+		chosenTags = [...tagIds];
 		failure = '';
 	});
 
@@ -86,6 +96,9 @@
 			const rest = (target?.ideas ?? []).map((idea) => idea.id).filter((id) => id !== saved.id);
 			await placeIdeas(workspaceId, group, group ? [...rest, saved.id] : [saved.id]);
 		}
+		const before = [...tagIds].sort().join();
+		if ([...chosenTags].sort().join() !== before)
+			await setTags(workspaceId, 'idea', saved.id, chosenTags);
 		return saved;
 	}
 
@@ -128,6 +141,8 @@
 			}
 			const drafted = await postDraft(saved);
 			if (!drafted?.publication_id) throw new Error(m.scratchpad_failed());
+			// Like Buffer, the new post keeps the idea's tags.
+			if (chosenTags.length) await setTags(workspaceId, 'post', drafted.publication_id, chosenTags);
 			open = false;
 			const query = params.size ? `?${params.toString()}` : '';
 			await goto(
@@ -224,6 +239,27 @@
 					multiple
 					class="hidden"
 					onchange={(event) => attach(event.currentTarget.files)}
+				/>
+			</div>
+			<div class="flex flex-wrap items-center gap-2">
+				{#each tagsFor(chosenTags, tags) as tag (tag.id)}
+					<span class="inline-flex items-center gap-0.5">
+						<TagChip name={tag.name} color={tag.color} />
+						<Button
+							size="icon-sm"
+							variant="ghost"
+							class="size-6"
+							aria-label={m.media_upload_remove({ name: tag.name })}
+							onclick={() => (chosenTags = chosenTags.filter((id) => id !== tag.id))}
+							><ThemeIcon role="close" class="size-3.5" /></Button
+						>
+					</span>
+				{/each}
+				<TagPicker
+					{workspaceId}
+					{tags}
+					selected={chosenTags}
+					onchange={(ids) => (chosenTags = ids)}
 				/>
 			</div>
 			<div class="grid gap-1.5 sm:max-w-64">

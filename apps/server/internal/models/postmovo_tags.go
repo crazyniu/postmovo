@@ -14,7 +14,7 @@ type ContentTag struct {
 	WorkspaceID    string    `bun:"workspace_id,notnull" json:"-"`
 	Name           string    `bun:"name,notnull" json:"name"`
 	NormalizedName string    `bun:"normalized_name,notnull" json:"-"`
-	Color          string    `bun:"color,notnull" json:"color"`
+	Color          string    `bun:"color,notnull" json:"color" enum:"blue,green,pink,amber,violet,teal,red,gray"`
 	CreatedAt      time.Time `bun:"created_at,notnull,default:current_timestamp" json:"-"`
 }
 

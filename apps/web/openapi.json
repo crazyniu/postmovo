@@ -4724,6 +4724,7 @@
 						"type": "string"
 					},
 					"color": {
+						"enum": ["blue", "green", "pink", "amber", "violet", "teal", "red", "gray"],
 						"type": "string"
 					},
 					"id": {
@@ -25610,6 +25611,7 @@
 				"additionalProperties": false,
 				"properties": {
 					"color": {
+						"enum": ["blue", "green", "pink", "amber", "violet", "teal", "red", "gray"],
 						"type": "string"
 					},
 					"id": {

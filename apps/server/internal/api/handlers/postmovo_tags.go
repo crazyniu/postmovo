@@ -38,7 +38,7 @@ func NewTagsHandler(db *bun.DB, auth middleware.Authenticator) *TagsHandler {
 type TagSummary struct {
 	ID        string `json:"id" bun:"id"`
 	Name      string `json:"name" bun:"name"`
-	Color     string `json:"color" bun:"color"`
+	Color     string `json:"color" bun:"color" enum:"blue,green,pink,amber,violet,teal,red,gray"`
 	PostCount int    `json:"post_count" bun:"post_count"`
 	IdeaCount int    `json:"idea_count" bun:"idea_count"`
 }

@@ -6,11 +6,14 @@
 	import MediaThumbnail from '#lib/components/media-thumbnail.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { mediaQueryAPI } from '#lib/query/media.ts';
+	import TagChip from '../tags/tag-chip.svelte';
+	import type { Tag } from '../tags/tags.ts';
 	import { ideaSummary } from './board.ts';
 
 	let {
 		item,
 		group = '',
+		tags = [],
 		draggable = false,
 		dragging = false,
 		onopen,
@@ -19,6 +22,7 @@
 	}: {
 		item: ScratchpadItem;
 		group?: string;
+		tags?: readonly Tag[];
 		draggable?: boolean;
 		dragging?: boolean;
 		onopen: () => void;
@@ -57,6 +61,11 @@
 	</strong>
 	{#if summary.body}
 		<span class="line-clamp-3 break-words text-muted-foreground">{summary.body}</span>
+	{/if}
+	{#if tags.length}
+		<span class="mt-1 flex flex-wrap gap-1">
+			{#each tags as tag (tag.id)}<TagChip name={tag.name} color={tag.color} />{/each}
+		</span>
 	{/if}
 	{#if item.publication_id || group}
 		<span class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">

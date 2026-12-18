@@ -8826,5 +8826,21 @@
 	"postmovo_ideas_delete_group_description": "Its ideas move to Unassigned.",
 	"postmovo_ideas_drop_here": "Drag ideas here",
 	"postmovo_ideas_empty": "No ideas yet",
-	"postmovo_ideas_empty_hint": "Save what you want to post about. Turn it into a post when you’re ready."
+	"postmovo_ideas_empty_hint": "Save what you want to post about. Turn it into a post when you’re ready.",
+	"postmovo_tags_load_failed": "Couldn’t load tags.",
+	"postmovo_tags_save_failed": "Couldn’t save the tag. Try again.",
+	"postmovo_tags_create_named": "Create “{name}”",
+	"postmovo_tags_type_to_create": "Type a name to create a tag.",
+	"postmovo_tags_intro": "Everyone in this workspace can see and use tags.",
+	"postmovo_tags_empty": "Tag posts and ideas by campaign or topic, then filter Publish and Create by them.",
+	"postmovo_tags_edit": "Edit tag",
+	"postmovo_tags_delete_title": "Delete “{name}”?",
+	"postmovo_tags_delete_description": "It comes off every post and idea.",
+	"postmovo_tags_color_pink": "Pink",
+	"postmovo_tags_color_amber": "Amber",
+	"postmovo_tags_color_violet": "Violet",
+	"postmovo_tags_color_teal": "Teal",
+	"postmovo_tags_color_gray": "Gray",
+	"postmovo_tags_ideas": "{count} ideas",
+	"postmovo_tags_ideas_one": "{count} idea"
 }

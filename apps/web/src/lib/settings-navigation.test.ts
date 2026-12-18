@@ -55,6 +55,7 @@ describe('settings destinations by role', () => {
 			'brand',
 			'schedule',
 			'members',
+			'tags',
 			'people',
 			'branding',
 			'plan',
@@ -72,7 +73,12 @@ describe('settings destinations by role', () => {
 	});
 
 	it('shows an Organization member only the Workspace destinations their role can use', () => {
-		expect(visible(access(member('editor', 'member')))).toEqual([...personal, 'brand', 'members']);
+		expect(visible(access(member('editor', 'member')))).toEqual([
+			...personal,
+			'brand',
+			'members',
+			'tags'
+		]);
 		expect(visible(access(member('viewer', 'member')))).toEqual([...personal, 'members']);
 		expect(visible(access(member('admin', 'member')))).toEqual([
 			...personal,
@@ -80,7 +86,8 @@ describe('settings destinations by role', () => {
 			'appearance',
 			'brand',
 			'schedule',
-			'members'
+			'members',
+			'tags'
 		]);
 	});
 
