@@ -27,6 +27,8 @@ export interface AnalyticsFilters {
   readonly to?: string;
   readonly accountId?: string;
   readonly accountIds?: readonly string[];
+  // PostMovo fork: content whose post carries any of these tags.
+  readonly tagIds?: readonly string[];
   readonly sort?: AnalyticsSort;
   readonly limit?: number;
 }
@@ -81,11 +83,13 @@ export function normalizeAnalyticsFilters(filters: AnalyticsFilters) {
         .filter(Boolean),
     ),
   ].sort();
+  const tagIds = [...new Set((filters.tagIds ?? []).map((id) => id.trim()).filter(Boolean))].sort();
   return {
     days: filters.days,
     ...(filters.from || filters.to ? { from: filters.from ?? "", to: filters.to ?? "" } : {}),
     accountId: accountIds.length === 1 ? (accountIds[0] ?? "") : "",
     accountIds,
+    ...(tagIds.length ? { tagIds } : {}),
     sort: filters.sort ?? "engagement",
     limit: filters.limit ?? 50,
   } as const;

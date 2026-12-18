@@ -62,6 +62,8 @@ WITH daily AS (
 	CROSS JOIN LATERAL (SELECT (s.captured_at AT TIME ZONE ?tz)::date AS local_day) AS d
 	WHERE s.workspace_id = ?workspace AND s.captured_at >= ?start AND s.captured_at < ?end
 		AND (cardinality(?accounts::text[]) = 0 OR s.social_account_id = ANY(?accounts::text[]))
+		AND (cardinality(?tags::text[]) = 0 OR s.publication_id IN (
+			SELECT t.publication_id FROM publication_tags AS t WHERE t.tag_id = ANY(?tags::text[])))
 	ORDER BY s.rendition_id, local_day, s.captured_at DESC, s.id DESC
 ), baseline AS (
 	SELECT b.*
@@ -97,11 +99,15 @@ func (s *Service) loadDailyContentTrends(
 	ctx context.Context,
 	workspaceID string,
 	start, end time.Time,
-	accountIDs []string,
+	accountIDs, tagIDs []string,
 	location *time.Location,
 ) ([]DailyBreakdownPoint, []DailyBreakdownPoint, []DailyBreakdownPoint, error) {
 	var rows []renditionTrendRow
-	if err := s.db.NewRaw(renditionTrendQuery, newTrendQueryArgs(workspaceID, start, end, accountIDs, location)).Scan(ctx, &rows); err != nil && !errors.Is(err, sql.ErrNoRows) {
+	args := newTrendQueryArgs(workspaceID, start, end, accountIDs, location)
+	if len(tagIDs) > 0 {
+		args.Tags = tagIDs
+	}
+	if err := s.db.NewRaw(renditionTrendQuery, args).Scan(ctx, &rows); err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return nil, nil, nil, fmt.Errorf("list rendition analytics trend: %w", err)
 	}
 	engagementByDate := map[string][]DailyBreakdownItem{}
@@ -125,13 +131,14 @@ type trendQueryArgs struct {
 	Start     time.Time `bun:"start"`
 	End       time.Time `bun:"end"`
 	Accounts  []string  `bun:"accounts,array"`
+	Tags      []string  `bun:"tags,array"`
 }
 
 func newTrendQueryArgs(workspaceID string, start, end time.Time, accountIDs []string, location *time.Location) *trendQueryArgs {
 	if accountIDs == nil {
 		accountIDs = []string{}
 	}
-	return &trendQueryArgs{TZ: location.String(), Workspace: workspaceID, Start: start, End: end, Accounts: accountIDs}
+	return &trendQueryArgs{TZ: location.String(), Workspace: workspaceID, Start: start, End: end, Accounts: accountIDs, Tags: []string{}}
 }
 
 // appendRenditionTrend turns one rendition's baseline and daily rows into
