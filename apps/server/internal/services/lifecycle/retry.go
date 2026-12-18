@@ -27,6 +27,8 @@ func retryDecision(rendition models.Rendition, delivery *models.ProviderDelivery
 	switch {
 	case rendition.Status != models.RenditionStatusFailed:
 		return ErrRetryNotFailed
+	case failedBeforeSending(rendition, delivery):
+		return nil
 	case delivery == nil:
 		return ErrRetryNoSafeOutcome
 	case providerwrite.DeliveryRecoveryAction(*delivery) != providerwrite.RecoveryRetry:
