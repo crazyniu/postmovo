@@ -8795,5 +8795,12 @@
 	"postmovo_community_show": "Which comments",
 	"postmovo_community_reconnect": "We can’t read comments from {channel}. Reconnect it to see and answer them.",
 	"postmovo_community_off": "Comments are off for {channel}.",
-	"postmovo_community_empty_body": "New comments on your posts show up here. We check every few minutes."
+	"postmovo_community_empty_body": "New comments on your posts show up here. We check every few minutes.",
+	"postmovo_insights_summary": "Summary",
+	"postmovo_insights_compared": "{range} · compared to {previous}",
+	"postmovo_insights_takeaways": "Takeaways",
+	"postmovo_insights_take_comments_title": "Your audience is waiting",
+	"postmovo_insights_take_comments_action": "Reply to comments",
+	"postmovo_insights_take_best_title": "Your best post this period",
+	"postmovo_insights_take_reconnect": "Reconnect {channel} to keep its insights current"
 }

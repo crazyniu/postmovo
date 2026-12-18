@@ -33,7 +33,12 @@
 	const pathname = $derived(String(page.url.pathname));
 	const showHome = $derived(!isConfinedApprover(workspaceCtx.currentWorkspace));
 	const homeActive = $derived(pathname === '/home');
-	const moreActive = $derived(!homeActive && isMoreNavigationRoute(pathname));
+	// More holds everything the bar doesn't show, so it is active only off the bar.
+	const moreActive = $derived(
+		!homeActive &&
+			!items.some(({ item }) => isNavigationItemActive(item, pathname)) &&
+			isMoreNavigationRoute(pathname)
+	);
 
 	let moreMenuOpen = $state(false);
 	let moreMenuContent = $state<HTMLDivElement | null>(null);

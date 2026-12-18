@@ -44,7 +44,8 @@ const appRouteFamilies = {
 	growth: ['/grow'],
 	ideate: ['/ideate'],
 	workflows: ['/workflows'],
-	analytics: ['/analytics'],
+	// PostMovo fork: Insights is the customer's analytics page.
+	analytics: ['/analytics', '/insights'],
 	links: ['/analytics/links'],
 	media: ['/media'],
 	studio: [
