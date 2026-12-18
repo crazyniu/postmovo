@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { isHiddenAreaRoute, optionalAreas, suggestedChannelPlatforms } from './shell.ts';
+import {
+	isHiddenAreaRoute,
+	optionalAreas,
+	postmovoNavigationPath,
+	suggestedChannelPlatforms
+} from './shell.ts';
 
 describe('PostMovo sidebar areas', () => {
 	it('keeps limited areas in the admin box and moves released ones to the main list', () => {
@@ -31,5 +36,15 @@ describe('PostMovo sidebar areas', () => {
 		expect(isHiddenAreaRoute('/inbox/engagement', ['messages'])).toBe(false);
 		expect(isHiddenAreaRoute('/mediakit', ['media_library'])).toBe(false);
 		expect(isHiddenAreaRoute('/studio', [])).toBe(false);
+	});
+});
+
+describe('postmovoNavigationPath', () => {
+	it('sends customers to the Buffer pages instead of the upstream ones', () => {
+		expect(postmovoNavigationPath('ideate', '/ideate', '/publications')).toBe('/create');
+		expect(postmovoNavigationPath('communications', '/inbox', '/publications')).toBe('/community');
+		expect(postmovoNavigationPath('analytics', '/analytics', '/publications')).toBe('/insights');
+		expect(postmovoNavigationPath('publications', '/publications', '/calendar')).toBe('/calendar');
+		expect(postmovoNavigationPath('studio', '/studio', '/publications')).toBe('/studio');
 	});
 });

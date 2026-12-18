@@ -19,8 +19,9 @@ import (
 // scratchpad_items, scratchpad_media and scratchpad_references (0083), plus four
 // management tables (0084), four analytics tables and the totals view (0085),
 // decision_ai_calls (0090), two comment triage tables (0091), and
-// content_freshness_assessments (0092), and PostMovo's channel_queue_settings (9002).
-const v8Tables = 232
+// content_freshness_assessments (0092), and PostMovo's channel_queue_settings (9002),
+// idea_groups and idea_placements (9003).
+const v8Tables = 234
 
 func appliedSchemaVersions(t *testing.T, db *bun.DB) []int64 {
 	t.Helper()

@@ -1,0 +1,424 @@
+<script lang="ts">
+	// PostMovo fork: Buffer's Create page, Ideas as a board of named groups or
+	// a gallery. Ideas are Scratchpad items; groups and order are the fork's.
+	import { page } from '$app/state';
+	import { tick } from 'svelte';
+	import { createQuery } from '@tanstack/svelte-query';
+	import { workspaceAccountsQueryOptions, type ScratchpadItem } from '@openpost/query-catalog';
+	import { Button } from '@openpost/ui/components/button';
+	import * as DropdownMenu from '@openpost/ui/components/dropdown-menu';
+	import { Input } from '@openpost/ui/components/input';
+	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
+	import type { ThemeIconRole } from '@openpost/ui/themes/index';
+	import DestructiveConfirmDialog from '#lib/components/destructive-confirm-dialog.svelte';
+	import InlineNotice from '#lib/components/inline-notice.svelte';
+	import PageContainer from '#lib/components/page-container.svelte';
+	import type { DestructiveActionOutcome } from '#lib/destructive-action-outcome.ts';
+	import { toUserMessage } from '#lib/errors.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { queryAPI } from '#lib/query/api.ts';
+	import { publicationBuilderConfigQuery } from '#lib/query/publication-builds.ts';
+	import { notesQuery } from '#lib/query/scratchpad.ts';
+	import { showToast } from '#lib/toast.ts';
+	import {
+		addGroup,
+		ideaBoardQueryOptions,
+		orderGroups,
+		placeIdeas,
+		removeGroup,
+		renameGroup
+	} from './api.ts';
+	import { boardColumns, ideaColumn, moveIdea, unassigned, type BoardColumn } from './board.ts';
+	import GenerateIdeas from './generate-ideas.svelte';
+	import IdeaCard from './idea-card.svelte';
+	import IdeaEditor from './idea-editor.svelte';
+
+	let { workspaceId }: { workspaceId: string } = $props();
+
+	const notes = createQuery(() => notesQuery(workspaceId));
+	const board = createQuery(() => ideaBoardQueryOptions(workspaceId));
+	const accounts = createQuery(() => workspaceAccountsQueryOptions(queryAPI, workspaceId));
+	const builder = createQuery(() => publicationBuilderConfigQuery());
+	const platforms = $derived([
+		...new Set(
+			(accounts.data ?? [])
+				.map((account) => account.platform)
+				.filter((platform) => platform !== 'devnull')
+		)
+	]);
+	const canGenerate = $derived(builder.data?.available === true && platforms.length > 0);
+
+	const columns = $derived(
+		boardColumns(
+			notes.data ?? [],
+			board.data?.groups ?? [],
+			board.data?.placements ?? [],
+			m.video_editor_shortcuts_unassigned()
+		)
+	);
+	const groupNames = $derived(new Map(columns.map((column) => [column.id, column.name])));
+	const gallery = $derived(
+		(notes.data ?? []).toSorted((a, b) => b.created_at.localeCompare(a.created_at))
+	);
+	const view = $derived(page.url.searchParams.get('view') === 'gallery' ? 'gallery' : 'board');
+	const viewOptions: { id: 'board' | 'gallery'; label: () => string; icon: ThemeIconRole }[] = [
+		{ id: 'board', label: () => m.scratchpad_board(), icon: 'layout' },
+		{ id: 'gallery', label: () => m.scratchpad_gallery(), icon: 'image' }
+	];
+	function viewHref(id: 'board' | 'gallery') {
+		const url = new URL(page.url.href);
+		if (id === 'gallery') url.searchParams.set('view', 'gallery');
+		else url.searchParams.delete('view');
+		return `${url.pathname}${url.search}`;
+	}
+
+	// Editor
+	let editorOpen = $state(false);
+	let editing = $state.raw<ScratchpadItem>();
+	let editingColumn = $state('');
+	let generateOpen = $state(false);
+	function openIdea(item?: ScratchpadItem, column = unassigned) {
+		editing = item;
+		editingColumn = item ? ideaColumn(columns, item.id) : column;
+		editorOpen = true;
+	}
+
+	// Groups. Group ids are UUIDs, so this key never names one.
+	const newGroup = 'new';
+	let failure = $state('');
+	let naming = $state<{ id: string; name: string }>();
+	let nameField = $state<HTMLInputElement | null>(null);
+	let deleting = $state<BoardColumn>();
+	let deleteOpen = $state(false);
+	async function startNaming(id: string, name: string) {
+		naming = { id, name };
+		await tick();
+		nameField?.focus();
+		nameField?.select();
+	}
+	async function finishNaming() {
+		const current = naming;
+		naming = undefined;
+		const name = current?.name.trim();
+		if (!current || !name) return;
+		try {
+			if (current.id === newGroup) await addGroup(workspaceId, name);
+			else if (name !== groupNames.get(current.id))
+				await renameGroup(workspaceId, current.id, name);
+		} catch (cause) {
+			failure = toUserMessage(cause, m.scratchpad_failed());
+		}
+	}
+	function nameKeydown(event: KeyboardEvent) {
+		if (event.key === 'Enter') {
+			event.preventDefault();
+			void finishNaming();
+		} else if (event.key === 'Escape') {
+			event.preventDefault();
+			naming = undefined;
+		}
+	}
+	async function shiftGroup(id: string, by: number) {
+		const ids = columns.slice(1).map((column) => column.id);
+		const from = ids.indexOf(id);
+		const to = from + by;
+		if (from < 0 || to < 0 || to >= ids.length) return;
+		ids.splice(to, 0, ...ids.splice(from, 1));
+		try {
+			await orderGroups(workspaceId, ids);
+		} catch (cause) {
+			failure = toUserMessage(cause, m.scratchpad_failed());
+		}
+	}
+	async function confirmDeleteGroup(): Promise<DestructiveActionOutcome> {
+		const group = deleting;
+		if (!group) return { ok: false };
+		try {
+			await removeGroup(workspaceId, group.id);
+			return { ok: true };
+		} catch (cause) {
+			return { ok: false, message: toUserMessage(cause, m.scratchpad_failed()) };
+		}
+	}
+
+	// Drag and drop. The editor's Group field is the keyboard way to move an idea.
+	let dragged = $state('');
+	let drop = $state<{ column: string; index: number }>();
+	function dragStart(event: DragEvent, id: string) {
+		dragged = id;
+		event.dataTransfer?.setData('text/plain', id);
+		if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
+	}
+	function dragOver(event: DragEvent, column: BoardColumn) {
+		if (!dragged) return;
+		event.preventDefault();
+		const list = event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
+		const cards = [...(list?.querySelectorAll<HTMLElement>('[data-idea]') ?? [])];
+		const index = cards.findIndex((card) => {
+			const box = card.getBoundingClientRect();
+			return event.clientY < box.top + box.height / 2;
+		});
+		drop = { column: column.id, index: index < 0 ? cards.length : index };
+	}
+	async function dropIdea(event: DragEvent) {
+		event.preventDefault();
+		const target = drop;
+		const id = dragged;
+		dragged = '';
+		drop = undefined;
+		if (!target || !id) return;
+		const move = moveIdea(columns, id, target.column, target.index);
+		if (!move) return;
+		try {
+			await placeIdeas(workspaceId, move.groupId, move.itemIds);
+		} catch (cause) {
+			failure = toUserMessage(cause, m.scratchpad_failed());
+		}
+	}
+	function dragEnd() {
+		dragged = '';
+		drop = undefined;
+	}
+
+	const loading = $derived(Boolean(workspaceId) && (notes.isPending || board.isPending));
+	const loadError = $derived(notes.error ?? board.error);
+	$effect(() => {
+		if (!failure) return;
+		showToast(failure, 'error');
+		failure = '';
+	});
+</script>
+
+<PageContainer
+	title={m.common_create()}
+	themeIconRole="idea"
+	{loading}
+	loadingLayout="list"
+	contentLayout={view === 'board' ? 'fill' : 'document'}
+>
+	{#snippet actions()}
+		{#if canGenerate}
+			<Button variant="outline" onclick={() => (generateOpen = true)}>
+				<ThemeIcon role="sparkles" class="size-4" />{m.meme_generator_generate()}
+			</Button>
+		{/if}
+		<Button variant="focal" onclick={() => openIdea()}>
+			<ThemeIcon role="add" class="size-4" />{m.postmovo_ideas_new()}
+		</Button>
+	{/snippet}
+	{#snippet navigation()}
+		<div class="flex items-center gap-3">
+			<h2 class="text-sm font-semibold">{m.common_ideas()}</h2>
+			<nav
+				aria-label={m.postmovo_ideas_view()}
+				class="ms-auto inline-flex gap-0.5 rounded-lg border p-0.5"
+			>
+				{#each viewOptions as option (option.id)}
+					<a
+						href={viewHref(option.id)}
+						aria-current={view === option.id ? 'page' : undefined}
+						class={[
+							'inline-flex min-h-9 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [@media(pointer:coarse)]:min-h-11',
+							view === option.id
+								? 'bg-muted text-foreground'
+								: 'text-muted-foreground hover:text-foreground'
+						]}
+					>
+						<ThemeIcon role={option.icon} class="size-4" />
+						<span class="max-sm:sr-only">{option.label()}</span>
+					</a>
+				{/each}
+			</nav>
+		</div>
+	{/snippet}
+
+	{#if loadError}
+		<InlineNotice tone="error" message={toUserMessage(loadError, m.scratchpad_error())}>
+			{#snippet actions()}
+				<Button
+					size="sm"
+					variant="outline"
+					onclick={() => {
+						void notes.refetch();
+						void board.refetch();
+					}}>{m.common_retry()}</Button
+				>
+			{/snippet}
+		</InlineNotice>
+	{:else if view === 'gallery'}
+		{#if gallery.length}
+			<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+				{#each gallery as item (item.id)}
+					<IdeaCard
+						{item}
+						group={groupNames.get(ideaColumn(columns, item.id)) ?? ''}
+						onopen={() => openIdea(item)}
+					/>
+				{/each}
+			</div>
+		{:else}
+			<div class="grid justify-items-center gap-3 py-16 text-center">
+				<ThemeIcon role="idea" class="size-8 text-muted-foreground" />
+				<p class="font-medium">{m.postmovo_ideas_empty()}</p>
+				<p class="max-w-sm text-sm text-muted-foreground">{m.postmovo_ideas_empty_hint()}</p>
+			</div>
+		{/if}
+	{:else}
+		<div class="flex min-h-0 flex-1 items-start gap-3 overflow-x-auto pb-4">
+			{#each columns as column, position (column.id)}
+				<section
+					aria-label={column.name}
+					class={[
+						'flex max-h-full w-72 shrink-0 flex-col rounded-xl bg-muted/55 p-2 transition-shadow',
+						drop?.column === column.id && 'ring-2 ring-ring'
+					]}
+				>
+					<header class="flex min-h-9 items-center gap-2 px-1 pb-1.5">
+						{#if naming && naming.id === column.id}
+							<Input
+								bind:ref={nameField}
+								bind:value={naming.name}
+								maxlength={100}
+								aria-label={m.postmovo_ideas_group_name()}
+								class="h-8"
+								onkeydown={nameKeydown}
+								onblur={finishNaming}
+							/>
+						{:else}
+							<h3 class="min-w-0 truncate text-sm font-semibold">{column.name}</h3>
+							<span
+								class="rounded-full bg-background/80 px-1.5 py-0.5 text-xs text-muted-foreground tabular-nums"
+								>{column.ideas.length}</span
+							>
+							<span class="flex-1"></span>
+							<Button
+								size="icon-sm"
+								variant="ghost"
+								aria-label={m.postmovo_ideas_new_in({ group: column.name })}
+								onclick={() => openIdea(undefined, column.id)}
+								><ThemeIcon role="add" class="size-4" /></Button
+							>
+							{#if column.id !== unassigned}
+								<DropdownMenu.Root>
+									<DropdownMenu.Trigger>
+										{#snippet child({ props })}
+											<Button
+												{...props}
+												size="icon-sm"
+												variant="ghost"
+												aria-label={m.common_more_actions()}
+												><ThemeIcon role="more-horizontal" class="size-4" /></Button
+											>
+										{/snippet}
+									</DropdownMenu.Trigger>
+									<DropdownMenu.Content align="end" class="w-48">
+										<DropdownMenu.Item onSelect={() => startNaming(column.id, column.name)}>
+											<ThemeIcon role="edit" class="size-4" />{m.common_rename()}
+										</DropdownMenu.Item>
+										{#if position > 1}
+											<DropdownMenu.Item onSelect={() => shiftGroup(column.id, -1)}>
+												<ThemeIcon
+													role="arrow-left"
+													class="size-4"
+												/>{m.postmovo_ideas_move_earlier()}
+											</DropdownMenu.Item>
+										{/if}
+										{#if position < columns.length - 1}
+											<DropdownMenu.Item onSelect={() => shiftGroup(column.id, 1)}>
+												<ThemeIcon
+													role="arrow-right"
+													class="size-4"
+												/>{m.postmovo_ideas_move_later()}
+											</DropdownMenu.Item>
+										{/if}
+										<DropdownMenu.Separator />
+										<DropdownMenu.Item
+											variant="destructive"
+											onSelect={() => {
+												deleting = column;
+												deleteOpen = true;
+											}}
+										>
+											<ThemeIcon role="delete" class="size-4" />{m.common_delete()}
+										</DropdownMenu.Item>
+									</DropdownMenu.Content>
+								</DropdownMenu.Root>
+							{/if}
+						{/if}
+					</header>
+					<div
+						role="list"
+						class="grid min-h-16 gap-2 overflow-y-auto"
+						ondragover={(event) => dragOver(event, column)}
+						ondrop={dropIdea}
+					>
+						{#each column.ideas as item, index (item.id)}
+							<div role="listitem" class="relative">
+								{#if drop?.column === column.id && drop.index === index}
+									<span class="absolute inset-x-1 -top-1.5 h-0.5 rounded bg-ring"></span>
+								{/if}
+								<IdeaCard
+									{item}
+									draggable
+									dragging={dragged === item.id}
+									onopen={() => openIdea(item, column.id)}
+									ondragstart={(event) => dragStart(event, item.id)}
+									ondragend={dragEnd}
+								/>
+							</div>
+						{:else}
+							<p class="px-2 py-3 text-sm text-muted-foreground">
+								{column.id === unassigned && !(notes.data ?? []).length
+									? m.postmovo_ideas_empty_hint()
+									: m.postmovo_ideas_drop_here()}
+							</p>
+						{/each}
+						{#if drop?.column === column.id && drop.index === column.ideas.length && column.ideas.length}
+							<span class="mx-1 h-0.5 rounded bg-ring"></span>
+						{/if}
+					</div>
+					<Button
+						variant="ghost"
+						class="mt-1.5 justify-start text-muted-foreground"
+						onclick={() => openIdea(undefined, column.id)}
+					>
+						<ThemeIcon role="add" class="size-4" />{m.postmovo_ideas_new()}
+					</Button>
+				</section>
+			{/each}
+			<div class="w-64 shrink-0">
+				{#if naming && naming.id === newGroup}
+					<Input
+						bind:ref={nameField}
+						bind:value={naming.name}
+						maxlength={100}
+						aria-label={m.postmovo_ideas_group_name()}
+						placeholder={m.postmovo_ideas_group_name()}
+						onkeydown={nameKeydown}
+						onblur={finishNaming}
+					/>
+				{:else}
+					<Button
+						variant="ghost"
+						class="text-muted-foreground"
+						onclick={() => startNaming(newGroup, '')}
+					>
+						<ThemeIcon role="add" class="size-4" />{m.postmovo_ideas_new_group()}
+					</Button>
+				{/if}
+			</div>
+		</div>
+	{/if}
+</PageContainer>
+
+<IdeaEditor bind:open={editorOpen} {workspaceId} item={editing} column={editingColumn} {columns} />
+{#if canGenerate}
+	<GenerateIdeas bind:open={generateOpen} {workspaceId} {platforms} />
+{/if}
+<DestructiveConfirmDialog
+	bind:open={deleteOpen}
+	title={m.postmovo_ideas_delete_group_title({ group: deleting?.name ?? '' })}
+	description={m.postmovo_ideas_delete_group_description()}
+	confirmLabel={m.common_delete()}
+	onConfirm={confirmDeleteGroup}
+/>

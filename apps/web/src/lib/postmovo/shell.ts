@@ -136,12 +136,15 @@ export function isHiddenAreaRoute(pathname: string, hidden: readonly string[]): 
 	);
 }
 
-// PostMovo fork: Buffer's Community and Insights replace the Inbox and
-// Analytics in the customer's navigation; upstream's pages stay for admins.
+// PostMovo fork: Buffer's Create, Community and Insights replace Scratchpad,
+// the Inbox and Analytics in the customer's navigation; upstream's pages stay
+// for admins.
+export const createPath = '/create';
 export const communityPath = '/community';
 export const insightsPath = '/insights';
 export function postmovoNavigationPath(id: string, href: string, publicationsHref: string): string {
 	if (id === 'publications') return publicationsHref;
+	if (id === 'ideate') return createPath;
 	if (id === 'communications') return communityPath;
 	if (id === 'analytics') return insightsPath;
 	return href;
