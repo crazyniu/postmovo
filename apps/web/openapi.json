@@ -3670,6 +3670,36 @@
 				"required": ["in_app", "email_frequency"],
 				"type": "object"
 			},
+			"ChannelQueueSettings": {
+				"additionalProperties": false,
+				"properties": {
+					"$schema": {
+						"description": "A URL to the JSON Schema for this object.",
+						"examples": ["https://example.com/api/v1/schemas/ChannelQueueSettings.json"],
+						"format": "uri",
+						"readOnly": true,
+						"type": "string"
+					},
+					"effective_timezone": {
+						"description": "The time zone the channel's posting slots are read in",
+						"type": "string"
+					},
+					"social_account_id": {
+						"description": "Channel",
+						"type": "string"
+					},
+					"timezone": {
+						"description": "The channel's own IANA time zone; empty when it follows the workspace",
+						"type": "string"
+					},
+					"workspace_timezone": {
+						"description": "The workspace time zone",
+						"type": "string"
+					}
+				},
+				"required": ["social_account_id", "timezone", "workspace_timezone", "effective_timezone"],
+				"type": "object"
+			},
 			"CheckContentFreshnessInputBody": {
 				"additionalProperties": false,
 				"properties": {
@@ -27443,6 +27473,34 @@
 					}
 				},
 				"required": ["slug"],
+				"type": "object"
+			},
+			"UpdateChannelQueueSettingsInputBody": {
+				"additionalProperties": false,
+				"properties": {
+					"$schema": {
+						"description": "A URL to the JSON Schema for this object.",
+						"examples": [
+							"https://example.com/api/v1/schemas/UpdateChannelQueueSettingsInputBody.json"
+						],
+						"format": "uri",
+						"readOnly": true,
+						"type": "string"
+					},
+					"social_account_id": {
+						"description": "Channel",
+						"type": "string"
+					},
+					"timezone": {
+						"description": "IANA time zone, such as Asia/Tokyo; empty to follow the workspace time zone",
+						"type": "string"
+					},
+					"workspace_id": {
+						"description": "Workspace ID",
+						"type": "string"
+					}
+				},
+				"required": ["workspace_id", "social_account_id", "timezone"],
 				"type": "object"
 			},
 			"UpdateImageEditorBrandKitInputBody": {
@@ -55829,6 +55887,158 @@
 					}
 				},
 				"summary": "Atomically delete a weekly posting time row",
+				"tags": ["Posting Schedules"]
+			}
+		},
+		"/posting-schedules/channel-settings": {
+			"get": {
+				"description": "Returns the time zone a channel's posting slots are read in.",
+				"operationId": "get-channel-queue-settings",
+				"parameters": [
+					{
+						"description": "Workspace ID",
+						"explode": false,
+						"in": "query",
+						"name": "workspace_id",
+						"required": true,
+						"schema": {
+							"description": "Workspace ID",
+							"type": "string"
+						}
+					},
+					{
+						"description": "Channel",
+						"explode": false,
+						"in": "query",
+						"name": "social_account_id",
+						"required": true,
+						"schema": {
+							"description": "Channel",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ChannelQueueSettings"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Bad Request"
+					},
+					"403": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Forbidden"
+					},
+					"422": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Unprocessable Entity"
+					},
+					"500": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Internal Server Error"
+					}
+				},
+				"summary": "Get a channel's queue settings",
+				"tags": ["Posting Schedules"]
+			},
+			"patch": {
+				"description": "Sets the time zone a channel's posting slots are read in. Slot times keep their hours. An empty time zone makes the channel follow the workspace again.",
+				"operationId": "update-channel-queue-settings",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/UpdateChannelQueueSettingsInputBody"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ChannelQueueSettings"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Bad Request"
+					},
+					"403": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Forbidden"
+					},
+					"422": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Unprocessable Entity"
+					},
+					"500": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Internal Server Error"
+					}
+				},
+				"summary": "Set a channel's queue time zone",
 				"tags": ["Posting Schedules"]
 			}
 		},

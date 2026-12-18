@@ -4874,6 +4874,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/posting-schedules/channel-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a channel's queue settings
+         * @description Returns the time zone a channel's posting slots are read in.
+         */
+        get: operations["get-channel-queue-settings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Set a channel's queue time zone
+         * @description Sets the time zone a channel's posting slots are read in. Slot times keep their hours. An empty time zone makes the channel follow the workspace again.
+         */
+        patch: operations["update-channel-queue-settings"];
+        trace?: never;
+    };
     "/posting-schedules/next-slot": {
         parameters: {
             query?: never;
@@ -9036,6 +9060,22 @@ export interface components {
             /** @enum {string} */
             email_frequency: "off" | "immediate" | "daily";
             in_app: boolean;
+        };
+        ChannelQueueSettings: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/ChannelQueueSettings.json
+             */
+            readonly $schema?: string;
+            /** @description The time zone the channel's posting slots are read in */
+            effective_timezone: string;
+            /** @description Channel */
+            social_account_id: string;
+            /** @description The channel's own IANA time zone; empty when it follows the workspace */
+            timezone: string;
+            /** @description The workspace time zone */
+            workspace_timezone: string;
         };
         CheckContentFreshnessInputBody: {
             /**
@@ -18879,6 +18919,20 @@ export interface components {
             messages_enabled?: boolean;
             /** @description New account slug. Use lowercase letters, numbers, and hyphens. */
             slug: string;
+        };
+        UpdateChannelQueueSettingsInputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/UpdateChannelQueueSettingsInputBody.json
+             */
+            readonly $schema?: string;
+            /** @description Channel */
+            social_account_id: string;
+            /** @description IANA time zone, such as Asia/Tokyo; empty to follow the workspace time zone */
+            timezone: string;
+            /** @description Workspace ID */
+            workspace_id: string;
         };
         UpdateImageEditorBrandKitInputBody: {
             /**
@@ -39264,6 +39318,127 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DeletePostingScheduleOutputBody"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "get-channel-queue-settings": {
+        parameters: {
+            query: {
+                /** @description Workspace ID */
+                workspace_id: string;
+                /** @description Channel */
+                social_account_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChannelQueueSettings"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "update-channel-queue-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateChannelQueueSettingsInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChannelQueueSettings"];
                 };
             };
             /** @description Bad Request */
