@@ -102,7 +102,7 @@
 	import ComposerRequiredFields from './composer-required-fields.svelte';
 	import ComposerPublishActions from './composer-publish-actions.svelte';
 	import ComposerAIActionButton from './composer-ai-action-button.svelte';
-	import ComposerVoiceChip from './compose/composer-voice-chip.svelte';
+	import ComposerVoiceChip from '#lib/postmovo/studio-voice-chip.svelte';
 	import ComposerPromptNote from './compose/composer-prompt-note.svelte';
 	import ComposerDeliveryFeedback from './composer-delivery-feedback.svelte';
 	import ComposerDestinationTabs from './composer-destination-tabs.svelte';
