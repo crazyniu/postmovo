@@ -138,6 +138,11 @@ func loadChannelNextSlotExcluding(
 	if err != nil {
 		return nil, time.Time{}, suggested, err
 	}
+	// A channel with its own time zone reads its slots in that zone.
+	if loc, err = channelLocation(ctx, db, socialAccountID, loc); err != nil {
+		return nil, time.Time{}, suggested, err
+	}
+	now = now.In(loc)
 	taken, err := channelQueuedTimes(ctx, db, workspaceID, socialAccountID, excludePublicationID, now)
 	if err != nil {
 		return nil, time.Time{}, suggested, err
