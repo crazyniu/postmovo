@@ -95,3 +95,35 @@ export function suggestedChannelPlatforms(connected: readonly string[], limit = 
 	const have = new Set(connected);
 	return suggestedPlatforms.filter((platform) => !have.has(platform)).slice(0, limit);
 }
+
+// Routes of each area OPENPOST_ADMIN_ONLY_FEATURES can hide, matched by prefix.
+const hiddenAreaRoutes = new Map<string, readonly string[]>([
+	[
+		'studio',
+		[
+			'/studio',
+			'/image-editor',
+			'/video-editor',
+			'/quick-cut',
+			'/record',
+			'/templates',
+			'/prompts',
+			'/voice-profiles'
+		]
+	],
+	['automations', ['/workflows', '/automations']],
+	['messages', ['/inbox/messages']],
+	['grow', ['/grow']],
+	['links', ['/analytics/links']],
+	['media_library', ['/media']],
+	['themes', ['/themes']]
+]);
+
+// Whether a page belongs to an area hidden from the current user.
+export function isHiddenAreaRoute(pathname: string, hidden: readonly string[]): boolean {
+	return hidden.some((area) =>
+		(hiddenAreaRoutes.get(area) ?? []).some(
+			(route) => pathname === route || pathname.startsWith(`${route}/`)
+		)
+	);
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { optionalAreas, suggestedChannelPlatforms } from './shell.ts';
+import { isHiddenAreaRoute, optionalAreas, suggestedChannelPlatforms } from './shell.ts';
 
 describe('PostMovo sidebar areas', () => {
 	it('keeps limited areas in the admin box and moves released ones to the main list', () => {
@@ -21,5 +21,13 @@ describe('PostMovo sidebar areas', () => {
 			'instagram',
 			'tiktok'
 		]);
+	});
+
+	it('recognises pages of hidden areas only', () => {
+		expect(isHiddenAreaRoute('/video-editor/abc', ['studio'])).toBe(true);
+		expect(isHiddenAreaRoute('/inbox/messages', ['messages'])).toBe(true);
+		expect(isHiddenAreaRoute('/inbox/engagement', ['messages'])).toBe(false);
+		expect(isHiddenAreaRoute('/mediakit', ['media_library'])).toBe(false);
+		expect(isHiddenAreaRoute('/studio', [])).toBe(false);
 	});
 });
