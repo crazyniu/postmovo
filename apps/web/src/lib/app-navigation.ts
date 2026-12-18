@@ -222,7 +222,12 @@ export function isSettingsTabAvailable(workspace: NavigationWorkspace, tab: stri
 	return !isConfinedApprover(workspace) || confinedApproverSettingsTabs.includes(tab);
 }
 
-const confinedApproverBlockedRoutes = ['/draft-import', '/inbox/engagement', '/inbox/messages'];
+const confinedApproverBlockedRoutes = [
+	'/home',
+	'/draft-import',
+	'/inbox/engagement',
+	'/inbox/messages'
+];
 
 /**
  * Where a confined client goes instead of a workspace route they cannot use,
@@ -256,10 +261,9 @@ export function confinedApproverRedirect(
 }
 
 /** Where opening the app lands when the composer is not requested. */
-export function appEntryPath(
-	workspace: { role: string } | null | undefined
-): '/review' | '/publications' {
-	return workspace?.role === 'approver' ? '/review' : '/publications';
+export function appEntryPath(workspace: { role: string } | null | undefined): '/review' | '/home' {
+	// PostMovo fork: the app opens on Home, as in Buffer.
+	return workspace?.role === 'approver' ? '/review' : '/home';
 }
 
 export function isNavigationItemActive(item: PrimaryNavigationItem, pathname: string): boolean {

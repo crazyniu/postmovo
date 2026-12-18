@@ -182,7 +182,7 @@
 	<Sidebar.Header class="gap-3 p-3" data-testid="app-sidebar">
 		<div class="flex items-center gap-2 group-data-[collapsible=icon]:flex-col">
 			<a
-				href={resolve('/publications')}
+				href={resolve('/home')}
 				class="flex min-h-9 min-w-0 flex-1 items-center gap-2 rounded-md px-1 text-[1.0625rem] font-bold tracking-tight focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none"
 				aria-label={m.app_branding_home({ name: appBranding.profile.display_name })}
 				data-testid="sidebar-home-brand"
@@ -210,6 +210,24 @@
 
 	<Sidebar.Content class="gap-0 overflow-y-auto px-3 pb-3">
 		<Sidebar.Menu class="gap-0.5" data-testid="sidebar-workspace-navigation">
+			{#if !confined}
+				{@const active = pathname === '/home'}
+				<Sidebar.MenuItem>
+					<Sidebar.MenuButton
+						isActive={active}
+						class="h-9 text-sm [@media(pointer:coarse)]:h-11"
+						tooltipContent={m.preview_home()}
+						onclick={closeOnPhone}
+					>
+						{#snippet child({ props })}
+							<a {...props} href={resolve('/home')} aria-current={active ? 'page' : undefined}>
+								<ThemeIcon role="home" class="size-4" />
+								<span>{m.preview_home()}</span>
+							</a>
+						{/snippet}
+					</Sidebar.MenuButton>
+				</Sidebar.MenuItem>
+			{/if}
 			{#each navigation as { id, label, icon, item } (id)}
 				{@const active = isNavigationItemActive(item, pathname) && !activeChannel}
 				{@const badge = id === 'communications' ? communityUnread : 0}
