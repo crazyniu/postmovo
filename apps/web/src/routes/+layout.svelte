@@ -727,7 +727,7 @@
 		{#if !isPreviewRoute}
 			<PwaManager />
 		{/if}
-		<ModeWatcher disableHeadScriptInjection themeColors={{ light: '#faf9f7', dark: '#251f1c' }} />
+		<ModeWatcher disableHeadScriptInjection themeColors={{ light: '#f6f5f3', dark: '#0e0d0a' }} />
 		<!-- Touch dismisses toasts with a swipe, so the close button is for fine pointers. -->
 		<Toaster position="bottom-center" richColors closeButton={finePointer.current} />
 		<TelemetryConsent

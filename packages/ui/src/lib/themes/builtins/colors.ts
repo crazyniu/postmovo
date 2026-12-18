@@ -162,6 +162,14 @@ export const BUILT_IN_COLORS: readonly BuiltInColor[] = [
     focus: blueFocus,
     chartHues: [255, 45, 155, 305, 85],
   }),
+  // PostMovo: the bright "tech blue" of the approved stage 1 prototypes (#1F5EFF).
+  color("techblue", "Tech blue", {
+    hue: 264,
+    focal: { light: [0.49, 0.23], dark: [0.74, 0.14] },
+    tint: 0.045,
+    chartHues: [264, 45, 155, 320, 85],
+  }),
 ];
 
-export const DEFAULT_THEME_COLOR: ThemeColorId = "orange";
+// PostMovo default: tech blue. Saved organization and Workspace choices still win.
+export const DEFAULT_THEME_COLOR: ThemeColorId = "techblue";

@@ -10,8 +10,8 @@ const { createBuiltinThemeContract } = await import("../theme/builtins");
 const { resolveNativeThemeIcon } = await import("../theme/icons");
 
 const manifest = createBuiltinThemeContract({
-  familyId: "dither-orange",
-  identity: "dither-orange@accessibility-test",
+  familyId: "postmovo-techblue",
+  identity: "postmovo-techblue@accessibility-test",
   workspaceId: "workspace-1",
 }).manifests.light!;
 const selection = resolveNativeThemeIcon(manifest, "edit");
