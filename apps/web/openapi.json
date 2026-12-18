@@ -6398,6 +6398,38 @@
 				"required": ["workspace_id", "name", "definition"],
 				"type": "object"
 			},
+			"CreateWebhookInputBody": {
+				"additionalProperties": false,
+				"properties": {
+					"$schema": {
+						"description": "A URL to the JSON Schema for this object.",
+						"examples": ["https://example.com/api/v1/schemas/CreateWebhookInputBody.json"],
+						"format": "uri",
+						"readOnly": true,
+						"type": "string"
+					},
+					"events": {
+						"description": "Event types to send",
+						"items": {
+							"type": "string"
+						},
+						"minItems": 1,
+						"type": ["array", "null"]
+					},
+					"url": {
+						"description": "A public https URL",
+						"maxLength": 2048,
+						"minLength": 1,
+						"type": "string"
+					},
+					"workspace_id": {
+						"minLength": 1,
+						"type": "string"
+					}
+				},
+				"required": ["workspace_id", "url", "events"],
+				"type": "object"
+			},
 			"CreateWorkspaceInputBody": {
 				"additionalProperties": false,
 				"properties": {
@@ -6472,6 +6504,69 @@
 					}
 				},
 				"required": ["id", "organization_id", "name", "created_at"],
+				"type": "object"
+			},
+			"CreatedWebhookOutputBody": {
+				"additionalProperties": false,
+				"properties": {
+					"$schema": {
+						"description": "A URL to the JSON Schema for this object.",
+						"examples": ["https://example.com/api/v1/schemas/CreatedWebhookOutputBody.json"],
+						"format": "uri",
+						"readOnly": true,
+						"type": "string"
+					},
+					"consecutive_failures": {
+						"format": "int64",
+						"type": "integer"
+					},
+					"created_at": {
+						"format": "date-time",
+						"type": "string"
+					},
+					"enabled": {
+						"type": "boolean"
+					},
+					"events": {
+						"description": "Subscribed event types",
+						"items": {
+							"type": "string"
+						},
+						"type": ["array", "null"]
+					},
+					"failing": {
+						"description": "Recent deliveries keep failing",
+						"type": "boolean"
+					},
+					"id": {
+						"type": "string"
+					},
+					"last_delivery_at": {
+						"format": "date-time",
+						"type": "string"
+					},
+					"secret": {
+						"description": "Signing secret; returned only now",
+						"type": "string"
+					},
+					"url": {
+						"type": "string"
+					},
+					"workspace_id": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"secret",
+					"id",
+					"workspace_id",
+					"url",
+					"events",
+					"enabled",
+					"failing",
+					"consecutive_failures",
+					"created_at"
+				],
 				"type": "object"
 			},
 			"DailyBreakdownItem": {
@@ -21685,6 +21780,24 @@
 				"required": ["challenge_id"],
 				"type": "object"
 			},
+			"ResendWebhookDeliveryInputBody": {
+				"additionalProperties": false,
+				"properties": {
+					"$schema": {
+						"description": "A URL to the JSON Schema for this object.",
+						"examples": ["https://example.com/api/v1/schemas/ResendWebhookDeliveryInputBody.json"],
+						"format": "uri",
+						"readOnly": true,
+						"type": "string"
+					},
+					"workspace_id": {
+						"minLength": 1,
+						"type": "string"
+					}
+				},
+				"required": ["workspace_id"],
+				"type": "object"
+			},
 			"ReserveProjectAssetInputBody": {
 				"additionalProperties": false,
 				"properties": {
@@ -28959,6 +29072,37 @@
 				"required": ["workspace_id", "expected_revision", "name", "definition"],
 				"type": "object"
 			},
+			"UpdateWebhookInputBody": {
+				"additionalProperties": false,
+				"properties": {
+					"$schema": {
+						"description": "A URL to the JSON Schema for this object.",
+						"examples": ["https://example.com/api/v1/schemas/UpdateWebhookInputBody.json"],
+						"format": "uri",
+						"readOnly": true,
+						"type": "string"
+					},
+					"enabled": {
+						"type": "boolean"
+					},
+					"events": {
+						"items": {
+							"type": "string"
+						},
+						"type": ["array", "null"]
+					},
+					"url": {
+						"maxLength": 2048,
+						"type": "string"
+					},
+					"workspace_id": {
+						"minLength": 1,
+						"type": "string"
+					}
+				},
+				"required": ["workspace_id"],
+				"type": "object"
+			},
 			"UpdateWorkspaceMemberInputBody": {
 				"additionalProperties": false,
 				"properties": {
@@ -30060,6 +30204,169 @@
 					}
 				},
 				"required": ["definition"],
+				"type": "object"
+			},
+			"Webhook": {
+				"additionalProperties": false,
+				"properties": {
+					"$schema": {
+						"description": "A URL to the JSON Schema for this object.",
+						"examples": ["https://example.com/api/v1/schemas/Webhook.json"],
+						"format": "uri",
+						"readOnly": true,
+						"type": "string"
+					},
+					"consecutive_failures": {
+						"format": "int64",
+						"type": "integer"
+					},
+					"created_at": {
+						"format": "date-time",
+						"type": "string"
+					},
+					"enabled": {
+						"type": "boolean"
+					},
+					"events": {
+						"description": "Subscribed event types",
+						"items": {
+							"type": "string"
+						},
+						"type": ["array", "null"]
+					},
+					"failing": {
+						"description": "Recent deliveries keep failing",
+						"type": "boolean"
+					},
+					"id": {
+						"type": "string"
+					},
+					"last_delivery_at": {
+						"format": "date-time",
+						"type": "string"
+					},
+					"url": {
+						"type": "string"
+					},
+					"workspace_id": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"id",
+					"workspace_id",
+					"url",
+					"events",
+					"enabled",
+					"failing",
+					"consecutive_failures",
+					"created_at"
+				],
+				"type": "object"
+			},
+			"WebhookDeliveriesOutputBody": {
+				"additionalProperties": false,
+				"properties": {
+					"$schema": {
+						"description": "A URL to the JSON Schema for this object.",
+						"examples": ["https://example.com/api/v1/schemas/WebhookDeliveriesOutputBody.json"],
+						"format": "uri",
+						"readOnly": true,
+						"type": "string"
+					},
+					"deliveries": {
+						"items": {
+							"$ref": "#/components/schemas/WebhookDelivery"
+						},
+						"type": ["array", "null"]
+					}
+				},
+				"required": ["deliveries"],
+				"type": "object"
+			},
+			"WebhookDelivery": {
+				"additionalProperties": false,
+				"properties": {
+					"$schema": {
+						"description": "A URL to the JSON Schema for this object.",
+						"examples": ["https://example.com/api/v1/schemas/WebhookDelivery.json"],
+						"format": "uri",
+						"readOnly": true,
+						"type": "string"
+					},
+					"attempt_count": {
+						"format": "int64",
+						"type": "integer"
+					},
+					"created_at": {
+						"format": "date-time",
+						"type": "string"
+					},
+					"delivered_at": {
+						"format": "date-time",
+						"type": "string"
+					},
+					"event_id": {
+						"type": "string"
+					},
+					"event_type": {
+						"type": "string"
+					},
+					"id": {
+						"type": "string"
+					},
+					"last_error": {
+						"type": "string"
+					},
+					"response_status": {
+						"description": "The endpoint's last HTTP status",
+						"format": "int64",
+						"type": "integer"
+					},
+					"status": {
+						"enum": ["pending", "delivered", "failed", "cancelled"],
+						"type": "string"
+					},
+					"webhook_id": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"id",
+					"webhook_id",
+					"event_id",
+					"event_type",
+					"status",
+					"attempt_count",
+					"created_at"
+				],
+				"type": "object"
+			},
+			"WebhookListOutputBody": {
+				"additionalProperties": false,
+				"properties": {
+					"$schema": {
+						"description": "A URL to the JSON Schema for this object.",
+						"examples": ["https://example.com/api/v1/schemas/WebhookListOutputBody.json"],
+						"format": "uri",
+						"readOnly": true,
+						"type": "string"
+					},
+					"events": {
+						"description": "Event types an endpoint can subscribe to",
+						"items": {
+							"type": "string"
+						},
+						"type": ["array", "null"]
+					},
+					"webhooks": {
+						"items": {
+							"$ref": "#/components/schemas/Webhook"
+						},
+						"type": ["array", "null"]
+					}
+				},
+				"required": ["webhooks", "events"],
 				"type": "object"
 			},
 			"Workflow": {
@@ -73068,6 +73375,495 @@
 				},
 				"summary": "Set the Workspace default Voice Profile",
 				"tags": ["Voice Profiles"]
+			}
+		},
+		"/webhooks": {
+			"get": {
+				"description": "Lists the workspace's webhook endpoints and the events they can subscribe to.",
+				"operationId": "list-webhooks",
+				"parameters": [
+					{
+						"description": "Workspace ID",
+						"explode": false,
+						"in": "query",
+						"name": "workspace_id",
+						"required": true,
+						"schema": {
+							"description": "Workspace ID",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/WebhookListOutputBody"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Bad Request"
+					},
+					"403": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Forbidden"
+					},
+					"422": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Unprocessable Entity"
+					},
+					"500": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Internal Server Error"
+					}
+				},
+				"summary": "List webhooks",
+				"tags": ["Webhooks"]
+			},
+			"post": {
+				"description": "Adds an https endpoint that receives signed events. The signing secret is returned only in this response. Each request carries X-PostMovo-Signature: v1= followed by the hex HMAC-SHA256 of timestamp + \".\" + body, keyed with the secret, with the timestamp in X-PostMovo-Timestamp.",
+				"operationId": "create-webhook",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateWebhookInputBody"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/CreatedWebhookOutputBody"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Bad Request"
+					},
+					"403": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Forbidden"
+					},
+					"409": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Conflict"
+					},
+					"422": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Unprocessable Entity"
+					},
+					"500": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Internal Server Error"
+					}
+				},
+				"summary": "Add a webhook",
+				"tags": ["Webhooks"]
+			}
+		},
+		"/webhooks/deliveries": {
+			"get": {
+				"description": "Lists recent deliveries, newest first.",
+				"operationId": "list-webhook-deliveries",
+				"parameters": [
+					{
+						"description": "Workspace ID",
+						"explode": false,
+						"in": "query",
+						"name": "workspace_id",
+						"required": true,
+						"schema": {
+							"description": "Workspace ID",
+							"type": "string"
+						}
+					},
+					{
+						"description": "Only this endpoint's deliveries",
+						"explode": false,
+						"in": "query",
+						"name": "webhook_id",
+						"schema": {
+							"description": "Only this endpoint's deliveries",
+							"type": "string"
+						}
+					},
+					{
+						"description": "At most this many, newest first (default 20)",
+						"explode": false,
+						"in": "query",
+						"name": "limit",
+						"schema": {
+							"description": "At most this many, newest first (default 20)",
+							"format": "int64",
+							"maximum": 100,
+							"minimum": 0,
+							"type": "integer"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/WebhookDeliveriesOutputBody"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Bad Request"
+					},
+					"403": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Forbidden"
+					},
+					"422": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Unprocessable Entity"
+					},
+					"500": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Internal Server Error"
+					}
+				},
+				"summary": "List webhook deliveries",
+				"tags": ["Webhooks"]
+			}
+		},
+		"/webhooks/deliveries/{id}/resend": {
+			"post": {
+				"description": "Sends a delivery again.",
+				"operationId": "resend-webhook-delivery",
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/ResendWebhookDeliveryInputBody"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/WebhookDelivery"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"403": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Not Found"
+					},
+					"422": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Unprocessable Entity"
+					},
+					"500": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Internal Server Error"
+					}
+				},
+				"summary": "Resend a delivery",
+				"tags": ["Webhooks"]
+			}
+		},
+		"/webhooks/{id}": {
+			"delete": {
+				"description": "Deletes an endpoint and its delivery history.",
+				"operationId": "delete-webhook",
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"description": "Workspace ID",
+						"explode": false,
+						"in": "query",
+						"name": "workspace_id",
+						"required": true,
+						"schema": {
+							"description": "Workspace ID",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"204": {
+						"description": "No Content"
+					},
+					"403": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Not Found"
+					},
+					"422": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Unprocessable Entity"
+					},
+					"500": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Internal Server Error"
+					}
+				},
+				"summary": "Delete a webhook",
+				"tags": ["Webhooks"]
+			},
+			"patch": {
+				"description": "Changes an endpoint's URL, events, or whether it is on. Turning it back on clears its failure count.",
+				"operationId": "update-webhook",
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/UpdateWebhookInputBody"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Webhook"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Bad Request"
+					},
+					"403": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Not Found"
+					},
+					"422": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Unprocessable Entity"
+					},
+					"500": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Internal Server Error"
+					}
+				},
+				"summary": "Change a webhook",
+				"tags": ["Webhooks"]
 			}
 		},
 		"/workflow-connections": {

@@ -114,6 +114,7 @@ import (
 	"github.com/openpost/backend/internal/services/waitlist"
 	"github.com/openpost/backend/internal/services/workflows"
 	"github.com/openpost/backend/internal/services/workspaceteam"
+	"github.com/openpost/backend/internal/services/workspacewebhooks"
 	"github.com/openpost/backend/internal/services/youtubeprofile"
 	"github.com/openpost/backend/internal/sqliteimport"
 	"github.com/openpost/backend/internal/telemetry"
@@ -943,7 +944,8 @@ func main() {
 			PublicationBuilder: publicationBuilderApplication, RepurposeSuggestions: repurposeSuggestions,
 			PlanningRuns: planningRuns, ImageGeneration: imageGeneration, PostImports: postImportService,
 			AccountPreflight: accountPreflightService, ExternalWebhooks: externalWebhookService,
-			Telemetry: telemetryRecorder, Diagnostics: diagnosticsReporter,
+			WorkspaceWebhooks: workspacewebhooks.New(db, tokenEncryptor),
+			Telemetry:         telemetryRecorder, Diagnostics: diagnosticsReporter,
 		}
 		// Each lane claims its registered job kinds one at a time, so scheduled
 		// posts and inbox replies never wait behind builds, probes or sweeps.

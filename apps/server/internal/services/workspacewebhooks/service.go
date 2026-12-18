@@ -1,0 +1,420 @@
+// Package workspacewebhooks sends a workspace's post events to endpoints the
+// workspace owns (PostMovo). External applications keep their own
+// subscriptions in externalwebhooks; this package reuses its signature.
+package workspacewebhooks
+
+import (
+	"bytes"
+	"context"
+	"crypto/rand"
+	"database/sql"
+	"encoding/base64"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"net/url"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/google/uuid"
+	"github.com/uptrace/bun"
+
+	"github.com/openpost/backend/internal/jobregistry"
+	"github.com/openpost/backend/internal/models"
+	"github.com/openpost/backend/internal/netguard"
+	servicecrypto "github.com/openpost/backend/internal/services/crypto"
+	"github.com/openpost/backend/internal/services/externalwebhooks"
+)
+
+// Delivery states.
+const (
+	StatusPending   = "pending"
+	StatusDelivered = "delivered"
+	StatusFailed    = "failed"
+	StatusCancelled = "cancelled"
+)
+
+const (
+	// MaxWebhooks bounds the endpoints of one workspace.
+	MaxWebhooks = 10
+	// FailingAfter is the number of failed deliveries in a row that marks an
+	// endpoint as failing.
+	FailingAfter = 5
+)
+
+// Events lists the event types an endpoint can subscribe to.
+var Events = []string{"post.scheduled", "post.published", "post.failed", "post.cancelled"}
+
+// lifecycleEvents maps publication lifecycle events to public event types.
+var lifecycleEvents = map[string]string{
+	"scheduled": "post.scheduled",
+	"published": "post.published",
+	"failed":    "post.failed",
+	"cancelled": "post.cancelled",
+}
+
+var (
+	ErrInvalid  = errors.New("invalid webhook")
+	ErrNotFound = errors.New("webhook not found")
+	ErrLimit    = fmt.Errorf("a workspace can have up to %d webhooks", MaxWebhooks)
+)
+
+var urlPolicy = netguard.URLPolicy{Label: "webhook URL", AllowedSchemes: []string{"https"}, AllowCustomPorts: true}
+
+type Service struct {
+	db          *bun.DB
+	encryptor   *servicecrypto.TokenEncryptor
+	httpClient  *http.Client
+	now         func() time.Time
+	validateURL func(context.Context, *url.URL) error
+}
+
+func New(db *bun.DB, encryptor *servicecrypto.TokenEncryptor) *Service {
+	return &Service{
+		db: db, encryptor: encryptor,
+		httpClient: netguard.NewHTTPClient(15*time.Second, urlPolicy),
+		now:        func() time.Time { return time.Now().UTC() },
+		validateURL: func(ctx context.Context, value *url.URL) error {
+			return netguard.ValidateURL(ctx, value, urlPolicy)
+		},
+	}
+}
+
+// EventTypes returns the events an endpoint subscribes to.
+func EventTypes(webhook models.WorkspaceWebhook) []string {
+	return strings.Fields(webhook.EventTypes)
+}
+
+// Failing reports whether recent deliveries keep failing.
+func Failing(webhook models.WorkspaceWebhook) bool {
+	return webhook.ConsecutiveFailures >= FailingAfter
+}
+
+func (s *Service) checkURL(ctx context.Context, raw string) (string, error) {
+	parsed, err := url.Parse(strings.TrimSpace(raw))
+	if err != nil || parsed.Host == "" {
+		return "", fmt.Errorf("%w: enter an https URL", ErrInvalid)
+	}
+	if err := s.validateURL(ctx, parsed); err != nil {
+		return "", fmt.Errorf("%w: the URL must be a public https address", ErrInvalid)
+	}
+	return parsed.String(), nil
+}
+
+func checkEvents(events []string) (string, error) {
+	out := make([]string, 0, len(events))
+	for _, event := range events {
+		event = strings.TrimSpace(event)
+		if !slices.Contains(Events, event) {
+			return "", fmt.Errorf("%w: unknown event %q", ErrInvalid, event)
+		}
+		if !slices.Contains(out, event) {
+			out = append(out, event)
+		}
+	}
+	if len(out) == 0 {
+		return "", fmt.Errorf("%w: choose at least one event", ErrInvalid)
+	}
+	slices.Sort(out)
+	return strings.Join(out, " "), nil
+}
+
+// Create adds an endpoint and returns its signing secret, shown only now.
+func (s *Service) Create(ctx context.Context, workspaceID, userID, rawURL string, events []string) (models.WorkspaceWebhook, string, error) {
+	endpoint, err := s.checkURL(ctx, rawURL)
+	if err != nil {
+		return models.WorkspaceWebhook{}, "", err
+	}
+	eventTypes, err := checkEvents(events)
+	if err != nil {
+		return models.WorkspaceWebhook{}, "", err
+	}
+	count, err := s.db.NewSelect().Model((*models.WorkspaceWebhook)(nil)).Where("workspace_id = ?", workspaceID).Count(ctx)
+	if err != nil {
+		return models.WorkspaceWebhook{}, "", err
+	}
+	if count >= MaxWebhooks {
+		return models.WorkspaceWebhook{}, "", ErrLimit
+	}
+	secret, err := newSecret()
+	if err != nil {
+		return models.WorkspaceWebhook{}, "", err
+	}
+	ciphertext, err := s.encryptor.Encrypt(secret)
+	if err != nil {
+		return models.WorkspaceWebhook{}, "", err
+	}
+	webhook := models.WorkspaceWebhook{
+		ID: uuid.NewString(), WorkspaceID: workspaceID, URL: endpoint, SecretEncrypted: ciphertext,
+		EventTypes: eventTypes, Enabled: true, CreatedByID: userID, CreatedAt: s.now(),
+	}
+	if _, err := s.db.NewInsert().Model(&webhook).Exec(ctx); err != nil {
+		return models.WorkspaceWebhook{}, "", err
+	}
+	return webhook, secret, nil
+}
+
+// Update is the change an Update call makes; nil fields stay as they are.
+type Update struct {
+	URL     *string
+	Events  []string
+	Enabled *bool
+}
+
+// Update changes an endpoint. Turning it back on clears its failure streak.
+func (s *Service) Update(ctx context.Context, workspaceID, id string, change Update) (models.WorkspaceWebhook, error) {
+	webhook, err := s.Get(ctx, workspaceID, id)
+	if err != nil {
+		return webhook, err
+	}
+	if change.URL != nil {
+		if webhook.URL, err = s.checkURL(ctx, *change.URL); err != nil {
+			return webhook, err
+		}
+	}
+	if change.Events != nil {
+		if webhook.EventTypes, err = checkEvents(change.Events); err != nil {
+			return webhook, err
+		}
+	}
+	if change.Enabled != nil {
+		if *change.Enabled && !webhook.Enabled {
+			webhook.ConsecutiveFailures = 0
+		}
+		webhook.Enabled = *change.Enabled
+	}
+	_, err = s.db.NewUpdate().Model(&webhook).Column("url", "event_types", "enabled", "consecutive_failures").WherePK().Exec(ctx)
+	return webhook, err
+}
+
+func (s *Service) Get(ctx context.Context, workspaceID, id string) (models.WorkspaceWebhook, error) {
+	var webhook models.WorkspaceWebhook
+	err := s.db.NewSelect().Model(&webhook).Where("id = ? AND workspace_id = ?", id, workspaceID).Scan(ctx)
+	if errors.Is(err, sql.ErrNoRows) {
+		return webhook, ErrNotFound
+	}
+	return webhook, err
+}
+
+func (s *Service) List(ctx context.Context, workspaceID string) ([]models.WorkspaceWebhook, error) {
+	webhooks := []models.WorkspaceWebhook{}
+	err := s.db.NewSelect().Model(&webhooks).Where("workspace_id = ?", workspaceID).Order("created_at ASC", "id ASC").Scan(ctx)
+	return webhooks, err
+}
+
+func (s *Service) Delete(ctx context.Context, workspaceID, id string) error {
+	result, err := s.db.NewDelete().Model((*models.WorkspaceWebhook)(nil)).Where("id = ? AND workspace_id = ?", id, workspaceID).Exec(ctx)
+	if err != nil {
+		return err
+	}
+	if rows, _ := result.RowsAffected(); rows == 0 {
+		return ErrNotFound
+	}
+	return nil
+}
+
+// Deliveries lists recent deliveries, newest first, optionally for one endpoint.
+func (s *Service) Deliveries(ctx context.Context, workspaceID, webhookID string, limit int) ([]models.WorkspaceWebhookDelivery, error) {
+	if limit <= 0 || limit > 100 {
+		limit = 20
+	}
+	deliveries := []models.WorkspaceWebhookDelivery{}
+	query := s.db.NewSelect().Model(&deliveries).
+		Where("webhook_id IN (SELECT id FROM workspace_webhooks WHERE workspace_id = ?)", workspaceID).
+		Order("created_at DESC", "id DESC").Limit(int64(limit))
+	if webhookID != "" {
+		query = query.Where("webhook_id = ?", webhookID)
+	}
+	return deliveries, query.Scan(ctx)
+}
+
+// Resend queues a delivery again.
+func (s *Service) Resend(ctx context.Context, workspaceID, deliveryID string) (models.WorkspaceWebhookDelivery, error) {
+	var delivery models.WorkspaceWebhookDelivery
+	err := s.db.NewSelect().Model(&delivery).
+		Where("id = ?", deliveryID).
+		Where("webhook_id IN (SELECT id FROM workspace_webhooks WHERE workspace_id = ?)", workspaceID).
+		Scan(ctx)
+	if errors.Is(err, sql.ErrNoRows) {
+		return delivery, ErrNotFound
+	}
+	if err != nil {
+		return delivery, err
+	}
+	err = s.db.RunInTx(ctx, nil, func(ctx context.Context, tx bun.Tx) error {
+		delivery.Status, delivery.UpdatedAt = StatusPending, s.now()
+		if _, err := tx.NewUpdate().Model(&delivery).Column("status", "updated_at").WherePK().Exec(ctx); err != nil {
+			return err
+		}
+		return enqueueDelivery(ctx, tx, delivery.ID, s.now(), uuid.NewString())
+	})
+	return delivery, err
+}
+
+type jobPayload struct {
+	DeliveryID string `json:"delivery_id"`
+}
+
+func enqueueDelivery(ctx context.Context, db bun.IDB, deliveryID string, at time.Time, attempt string) error {
+	payload, err := json.Marshal(jobPayload{DeliveryID: deliveryID})
+	if err != nil {
+		return err
+	}
+	_, _, err = jobregistry.Enqueue(ctx, db, jobregistry.Spec{
+		Type: jobregistry.TypePostmovoWebhookDelivery, Payload: string(payload), RunAt: at,
+		Identity: jobregistry.Identity{ScopeID: deliveryID, DedupeKey: "postmovo-webhook:" + deliveryID + ":" + attempt},
+	})
+	return err
+}
+
+// EnqueueEvent queues a delivery of a post event to every enabled endpoint of
+// its workspace that subscribes to it. It runs in the writer's transaction.
+func EnqueueEvent(ctx context.Context, db bun.IDB, event models.PublicationLifecycleEvent) error {
+	eventType, ok := lifecycleEvents[event.Type]
+	if !ok || event.WorkspaceID == "" {
+		return nil
+	}
+	var webhooks []models.WorkspaceWebhook
+	if err := db.NewSelect().Model(&webhooks).Where("workspace_id = ? AND enabled", event.WorkspaceID).Scan(ctx); err != nil {
+		return err
+	}
+	if len(webhooks) == 0 {
+		return nil
+	}
+	data := json.RawMessage(event.MetadataJSON)
+	if !json.Valid(data) {
+		data = json.RawMessage(`{}`)
+	}
+	createdAt := event.CreatedAt
+	if createdAt.IsZero() {
+		createdAt = time.Now().UTC()
+	}
+	payload, err := json.Marshal(map[string]any{
+		"id": event.ID, "type": eventType, "created_at": createdAt.UTC().Format(time.RFC3339Nano),
+		"workspace_id": event.WorkspaceID, "post_id": event.PublicationID, "variant_id": event.RenditionID,
+		"status": event.Status, "message": event.Message, "data": data,
+	})
+	if err != nil {
+		return err
+	}
+	for _, webhook := range webhooks {
+		if !slices.Contains(EventTypes(webhook), eventType) {
+			continue
+		}
+		delivery := models.WorkspaceWebhookDelivery{
+			ID: uuid.NewString(), WebhookID: webhook.ID, EventID: event.ID, EventType: eventType,
+			PayloadJSON: string(payload), Status: StatusPending, CreatedAt: createdAt, UpdatedAt: createdAt,
+		}
+		result, err := db.NewInsert().Model(&delivery).On("CONFLICT (webhook_id, event_id) DO NOTHING").Exec(ctx)
+		if err != nil {
+			return err
+		}
+		if rows, _ := result.RowsAffected(); rows == 0 {
+			continue
+		}
+		if err := enqueueDelivery(ctx, db, delivery.ID, createdAt, "first"); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// HandleJob sends one delivery. A failed send returns an error so the job
+// retries with backoff.
+func (s *Service) HandleJob(ctx context.Context, payload string) error {
+	var job jobPayload
+	if json.Unmarshal([]byte(payload), &job) != nil || job.DeliveryID == "" {
+		return ErrInvalid
+	}
+	var delivery models.WorkspaceWebhookDelivery
+	if err := s.db.NewSelect().Model(&delivery).Where("id = ?", job.DeliveryID).Scan(ctx); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil
+		}
+		return err
+	}
+	if delivery.Status == StatusDelivered || delivery.Status == StatusCancelled {
+		return nil
+	}
+	var webhook models.WorkspaceWebhook
+	if err := s.db.NewSelect().Model(&webhook).Where("id = ?", delivery.WebhookID).Scan(ctx); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil
+		}
+		return err
+	}
+	if !webhook.Enabled {
+		return s.finish(ctx, delivery.ID, StatusCancelled, 0, "the webhook is turned off")
+	}
+	secret, err := s.encryptor.Decrypt(webhook.SecretEncrypted)
+	if err != nil {
+		return err
+	}
+	status, sendErr := s.send(ctx, webhook.URL, secret, delivery)
+	if sendErr != nil {
+		s.recordFailure(ctx, webhook.ID, delivery.ID, status, sendErr.Error())
+		return sendErr
+	}
+	now := s.now()
+	if _, err := s.db.NewUpdate().Model((*models.WorkspaceWebhook)(nil)).
+		Set("consecutive_failures = 0").Set("last_delivery_at = ?", now).Where("id = ?", webhook.ID).Exec(ctx); err != nil {
+		return err
+	}
+	_, err = s.db.NewUpdate().Model((*models.WorkspaceWebhookDelivery)(nil)).
+		Set("status = ?", StatusDelivered).Set("attempt_count = attempt_count + 1").Set("response_status = ?", status).
+		Set("last_error = ''").Set("delivered_at = ?", now).Set("updated_at = ?", now).
+		Where("id = ?", delivery.ID).Exec(ctx)
+	return err
+}
+
+func (s *Service) send(ctx context.Context, endpoint, secret string, delivery models.WorkspaceWebhookDelivery) (int, error) {
+	timestamp := s.now().Format(time.RFC3339Nano)
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewBufferString(delivery.PayloadJSON))
+	if err != nil {
+		return 0, err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("User-Agent", "PostMovo-Webhooks/1.0")
+	req.Header.Set("X-PostMovo-Delivery", delivery.ID)
+	req.Header.Set("X-PostMovo-Event", delivery.EventType)
+	req.Header.Set("X-PostMovo-Timestamp", timestamp)
+	req.Header.Set("X-PostMovo-Signature", "v1="+externalwebhooks.Signature(secret, timestamp, delivery.PayloadJSON))
+	response, err := s.httpClient.Do(req)
+	if err != nil {
+		return 0, err
+	}
+	defer response.Body.Close()
+	_, _ = io.Copy(io.Discard, io.LimitReader(response.Body, 64*1024))
+	if response.StatusCode < 200 || response.StatusCode >= 300 {
+		return response.StatusCode, fmt.Errorf("webhook returned HTTP %d", response.StatusCode)
+	}
+	return response.StatusCode, nil
+}
+
+func (s *Service) recordFailure(ctx context.Context, webhookID, deliveryID string, status int, message string) {
+	_ = s.finish(ctx, deliveryID, StatusFailed, status, message)
+	_, _ = s.db.NewUpdate().Model((*models.WorkspaceWebhook)(nil)).
+		Set("consecutive_failures = consecutive_failures + 1").Where("id = ?", webhookID).Exec(ctx)
+}
+
+func (s *Service) finish(ctx context.Context, deliveryID, status string, responseStatus int, message string) error {
+	query := s.db.NewUpdate().Model((*models.WorkspaceWebhookDelivery)(nil)).
+		Set("status = ?", status).Set("response_status = ?", responseStatus).
+		Set("last_error = ?", message).Set("updated_at = ?", s.now()).Where("id = ?", deliveryID)
+	if status == StatusFailed {
+		query = query.Set("attempt_count = attempt_count + 1")
+	}
+	_, err := query.Exec(ctx)
+	return err
+}
+
+func newSecret() (string, error) {
+	value := make([]byte, 32)
+	if _, err := rand.Read(value); err != nil {
+		return "", err
+	}
+	return "whsec_" + base64.RawURLEncoding.EncodeToString(value), nil
+}

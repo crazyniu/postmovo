@@ -1,0 +1,170 @@
+package workspacewebhooks
+
+import (
+	"context"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"testing"
+	"time"
+
+	"github.com/stretchr/testify/require"
+	"github.com/uptrace/bun"
+
+	"github.com/openpost/backend/internal/models"
+	servicecrypto "github.com/openpost/backend/internal/services/crypto"
+	"github.com/openpost/backend/internal/services/externalwebhooks"
+	"github.com/openpost/backend/internal/testdb"
+)
+
+type received struct{ signature, timestamp, delivery, event, body string }
+
+func newTestService(t *testing.T, status int) (*Service, *bun.DB, *httptest.Server, *[]received) {
+	t.Helper()
+	ctx := context.Background()
+	db := testdb.New(t)
+	now := time.Now().UTC()
+	_, err := db.NewInsert().Model(&models.User{ID: "user-1", Email: "user@example.test", CreatedAt: now}).Exec(ctx)
+	require.NoError(t, err)
+	for _, id := range []string{"ws-1", "ws-2"} {
+		_, err = db.NewInsert().Model(&models.Workspace{ID: id, Name: id, CreatedAt: now}).Exec(ctx)
+		require.NoError(t, err)
+	}
+	var got []received
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		got = append(got, received{
+			signature: r.Header.Get("X-PostMovo-Signature"), timestamp: r.Header.Get("X-PostMovo-Timestamp"),
+			delivery: r.Header.Get("X-PostMovo-Delivery"), event: r.Header.Get("X-PostMovo-Event"), body: string(body),
+		})
+		w.WriteHeader(status)
+	}))
+	t.Cleanup(server.Close)
+	service := New(db, servicecrypto.NewTokenEncryptor("test-webhook-key"))
+	service.httpClient = server.Client()
+	service.validateURL = func(context.Context, *url.URL) error { return nil }
+	return service, db, server, &got
+}
+
+func runJobs(t *testing.T, db *bun.DB, service *Service) []error {
+	t.Helper()
+	var jobs []models.Job
+	require.NoError(t, db.NewSelect().Model(&jobs).Where("type = ?", "postmovo_webhook_delivery").Order("created_at ASC").Scan(context.Background()))
+	errs := make([]error, 0, len(jobs))
+	for _, job := range jobs {
+		errs = append(errs, service.HandleJob(context.Background(), job.Payload))
+	}
+	_, err := db.NewDelete().Model((*models.Job)(nil)).Where("type = ?", "postmovo_webhook_delivery").Exec(context.Background())
+	require.NoError(t, err)
+	return errs
+}
+
+func TestSubscribedEventIsDeliveredSigned(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	service, db, server, got := newTestService(t, http.StatusNoContent)
+
+	webhook, secret, err := service.Create(ctx, "ws-1", "user-1", server.URL, []string{"post.published"})
+	require.NoError(t, err)
+	require.Regexp(t, `^whsec_`, secret)
+	// Another workspace's endpoint never sees ws-1's events.
+	_, _, err = service.Create(ctx, "ws-2", "user-1", server.URL, []string{"post.published"})
+	require.NoError(t, err)
+
+	event := func(id, kind string) models.PublicationLifecycleEvent {
+		return models.PublicationLifecycleEvent{ID: id, WorkspaceID: "ws-1", PublicationID: "post-1", Type: kind, Status: "succeeded", MetadataJSON: `{}`, CreatedAt: time.Now().UTC()}
+	}
+	require.NoError(t, EnqueueEvent(ctx, db, event("event-1", "published")))
+	require.NoError(t, EnqueueEvent(ctx, db, event("event-2", "failed")))    // not subscribed
+	require.NoError(t, EnqueueEvent(ctx, db, event("event-1", "published"))) // same event again
+
+	errs := runJobs(t, db, service)
+	require.Len(t, errs, 1)
+	require.NoError(t, errs[0])
+	require.Len(t, *got, 1)
+	sent := (*got)[0]
+	require.Equal(t, "post.published", sent.event)
+	require.Contains(t, sent.body, `"id":"event-1"`)
+	require.Contains(t, sent.body, `"post_id":"post-1"`)
+	require.Equal(t, "v1="+externalwebhooks.Signature(secret, sent.timestamp, sent.body), sent.signature)
+
+	deliveries, err := service.Deliveries(ctx, "ws-1", "", 0)
+	require.NoError(t, err)
+	require.Len(t, deliveries, 1)
+	require.Equal(t, sent.delivery, deliveries[0].ID)
+	require.Equal(t, StatusDelivered, deliveries[0].Status)
+	require.Equal(t, http.StatusNoContent, deliveries[0].ResponseStatus)
+	stored, err := service.Get(ctx, "ws-1", webhook.ID)
+	require.NoError(t, err)
+	require.False(t, stored.LastDeliveryAt.IsZero())
+}
+
+func TestFailedDeliveriesMarkEndpointFailingAndResendRetries(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	service, db, server, got := newTestService(t, http.StatusInternalServerError)
+	webhook, _, err := service.Create(ctx, "ws-1", "user-1", server.URL, []string{"post.failed"})
+	require.NoError(t, err)
+
+	for i := range FailingAfter {
+		id := "event-" + string(rune('a'+i))
+		require.NoError(t, EnqueueEvent(ctx, db, models.PublicationLifecycleEvent{ID: id, WorkspaceID: "ws-1", Type: "failed", CreatedAt: time.Now().UTC()}))
+	}
+	for _, err := range runJobs(t, db, service) {
+		require.Error(t, err)
+	}
+	require.Len(t, *got, FailingAfter)
+	stored, err := service.Get(ctx, "ws-1", webhook.ID)
+	require.NoError(t, err)
+	require.True(t, Failing(stored))
+
+	deliveries, err := service.Deliveries(ctx, "ws-1", webhook.ID, 0)
+	require.NoError(t, err)
+	require.Len(t, deliveries, FailingAfter)
+	require.Equal(t, StatusFailed, deliveries[0].Status)
+	require.Equal(t, http.StatusInternalServerError, deliveries[0].ResponseStatus)
+
+	// Another workspace can't resend it.
+	_, err = service.Resend(ctx, "ws-2", deliveries[0].ID)
+	require.ErrorIs(t, err, ErrNotFound)
+	resent, err := service.Resend(ctx, "ws-1", deliveries[0].ID)
+	require.NoError(t, err)
+	require.Equal(t, StatusPending, resent.Status)
+	require.Len(t, runJobs(t, db, service), 1)
+	require.Len(t, *got, FailingAfter+1)
+
+	// Turning it off cancels what is still queued; turning it on clears the streak.
+	off := false
+	_, err = service.Update(ctx, "ws-1", webhook.ID, Update{Enabled: &off})
+	require.NoError(t, err)
+	_, err = service.Resend(ctx, "ws-1", deliveries[0].ID)
+	require.NoError(t, err)
+	require.NoError(t, runJobs(t, db, service)[0])
+	require.Len(t, *got, FailingAfter+1)
+	on := true
+	stored, err = service.Update(ctx, "ws-1", webhook.ID, Update{Enabled: &on})
+	require.NoError(t, err)
+	require.False(t, Failing(stored))
+}
+
+func TestCreateRejectsBadInput(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	service, _, server, _ := newTestService(t, http.StatusOK)
+	_, _, err := service.Create(ctx, "ws-1", "user-1", server.URL, []string{"post.deleted"})
+	require.ErrorIs(t, err, ErrInvalid)
+	_, _, err = service.Create(ctx, "ws-1", "user-1", server.URL, nil)
+	require.ErrorIs(t, err, ErrInvalid)
+
+	strict := New(service.db, service.encryptor)
+	_, _, err = strict.Create(ctx, "ws-1", "user-1", "http://example.com/hook", []string{"post.published"})
+	require.ErrorIs(t, err, ErrInvalid)
+
+	for range MaxWebhooks {
+		_, _, err = service.Create(ctx, "ws-1", "user-1", server.URL, []string{"post.published"})
+		require.NoError(t, err)
+	}
+	_, _, err = service.Create(ctx, "ws-1", "user-1", server.URL, []string{"post.published"})
+	require.ErrorIs(t, err, ErrLimit)
+}
