@@ -1,0 +1,52 @@
+// PostMovo fork: reads and actions of the Publish page that upstream has no
+// client for: each channel's free posting slots, and Add to Queue.
+import { client } from '#lib/api/client.ts';
+import { apiProblem } from '#lib/errors.ts';
+import { m } from '#lib/paraglide/messages.js';
+import { queryClient } from '#lib/query/client.ts';
+import { queryGET } from '#lib/query/transport.ts';
+import { ui } from '#lib/stores/ui.svelte.ts';
+import type { Publication } from './queue.ts';
+
+export function channelFreeSlotsQueryOptions(workspaceId: string, from: string, to: string) {
+	return {
+		staleTime: 30_000,
+		refetchOnWindowFocus: true,
+		enabled: Boolean(workspaceId),
+		queryKey: ['postmovo', 'channel-free-slots', workspaceId, from, to] as const,
+		queryFn: async ({ signal }: { signal: AbortSignal }) => {
+			const { data } = await queryGET({
+				signal,
+				fallback: m.postmovo_load_failed_queue(),
+				request: (requestSignal) =>
+					client.GET('/posting-schedules/channel-free-slots', {
+						params: { query: { workspace_id: workspaceId, from, to } },
+						signal: requestSignal
+					})
+			});
+			return data.items;
+		}
+	};
+}
+
+// After a post changes: refresh upstream's lists and the PostMovo counts and slots.
+export function refreshPublishViews(workspaceId: string) {
+	ui.invalidatePublications(
+		{ workspaceId, scopes: ['activity', 'calendar', 'drafts'] },
+		{ immediate: true }
+	);
+	void queryClient.invalidateQueries({
+		queryKey: ['postmovo', 'channel-queue-counts', workspaceId]
+	});
+	void queryClient.invalidateQueries({ queryKey: ['postmovo', 'channel-free-slots', workspaceId] });
+}
+
+// Add to Queue: every channel of the draft takes its own next free slot.
+export async function addToQueue(publication: Publication): Promise<void> {
+	const result = await client.POST('/publications/{id}/queue', {
+		params: { path: { id: publication.id } },
+		body: { expected_revision: publication.revision }
+	});
+	if (result.error) throw apiProblem(result);
+	refreshPublishViews(publication.workspace_id);
+}

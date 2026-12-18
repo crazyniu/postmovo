@@ -437,6 +437,7 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	postingScheduleHandler.GetNextAvailableSlot(api)
 	postingScheduleHandler.RegisterChannelQueueSettings(api)
 	postingScheduleHandler.RegisterChannelQueueCounts(api)
+	postingScheduleHandler.RegisterChannelFreeSlots(api)
 
 	promptHandler := handlers.NewPromptHandler(deps.DB, deps.Authenticator)
 	handlers.RegisterSavedMentionRoutes(api, deps.DB, deps.Authenticator)

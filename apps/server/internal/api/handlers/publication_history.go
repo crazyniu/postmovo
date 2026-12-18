@@ -167,6 +167,7 @@ func (h *PublicationHandler) loadLifecycleHistoryItems(
 		publicationHistoryLifecycleRank,
 		cursor,
 	)
+	query = postmovoHideRepeatedLifecycleEvents(query)
 	if err := query.Scan(ctx); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, nil
