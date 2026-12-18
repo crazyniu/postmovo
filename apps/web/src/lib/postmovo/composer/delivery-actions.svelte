@@ -97,6 +97,7 @@
 		{@render timingMenu()}
 		{#if primary.kind === 'edit'}
 			<Button
+				variant="focal"
 				size="sm"
 				class="h-11 shrink-0 gap-1.5 rounded-s-none px-4 md:h-8"
 				onclick={primary.onSave}
@@ -147,6 +148,7 @@
 					>
 						<AsyncActionButton
 							type="button"
+							variant="focal"
 							size="sm"
 							class="h-11 shrink-0 rounded-s-none px-4 max-sm:flex-1 md:h-8"
 							disabled={!schedule.enabled}

@@ -292,7 +292,9 @@
 			<h2 class="text-lg font-semibold">{m.postmovo_sidebar_connect_channel()}</h2>
 			<p class="max-w-md text-sm text-muted-foreground">{m.postmovo_home_step_channel_body()}</p>
 			{#if workspace?.can_connect}
-				<Button href={resolveAppPath('/accounts')}>{m.postmovo_sidebar_connect_channel()}</Button>
+				<Button variant="focal" href={resolveAppPath('/accounts')}
+					>{m.postmovo_sidebar_connect_channel()}</Button
+				>
 			{/if}
 		</section>
 	{:else}
@@ -301,7 +303,7 @@
 			<section class="rounded-lg border bg-card" aria-labelledby="home-setup">
 				<div class="flex items-center gap-2 px-4 pt-4">
 					<h2 id="home-setup" class="font-semibold">{m.postmovo_home_setup_title()}</h2>
-					<span class="ms-auto text-sm text-muted-foreground">
+					<span class="ms-auto text-sm whitespace-nowrap text-muted-foreground">
 						{m.postmovo_home_setup_progress({ done: done.size, total: setupSteps.length })}
 					</span>
 					<Button
@@ -346,7 +348,7 @@
 					<div class="flex-1 rounded-md bg-muted/50 p-5">
 						<h3 class="font-semibold">{open.label}</h3>
 						<p class="mt-1 mb-4 max-w-xl text-sm text-muted-foreground">{open.body}</p>
-						<Button href={resolveAppPath(open.href)}>{open.action}</Button>
+						<Button variant="focal" href={resolveAppPath(open.href)}>{open.action}</Button>
 					</div>
 				</div>
 			</section>

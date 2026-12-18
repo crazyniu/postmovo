@@ -67,7 +67,7 @@
 					aria-current={homeActive ? 'page' : undefined}
 				>
 					<ThemeIcon role="home" class="size-5" />
-					<span class="max-w-full truncate text-xs leading-none font-medium"
+					<span class="max-w-full truncate text-[0.6875rem] leading-none font-medium"
 						>{m.preview_home()}</span
 					>
 				</a>
@@ -84,7 +84,9 @@
 					aria-current={active ? 'page' : undefined}
 				>
 					<ThemeIcon role={icon} class="size-5" />
-					<span class="max-w-full truncate text-xs leading-none font-medium">{label()}</span>
+					<span class="max-w-full truncate text-[0.6875rem] leading-none font-medium"
+						>{label()}</span
+					>
 				</a>
 			</li>
 		{/each}
@@ -101,7 +103,7 @@
 							aria-current={moreActive ? 'page' : undefined}
 						>
 							<ThemeIcon role="menu" class="size-5" />
-							<span class="max-w-full truncate text-xs leading-none font-medium"
+							<span class="max-w-full truncate text-[0.6875rem] leading-none font-medium"
 								>{m.sidebar_more()}</span
 							>
 						</button>

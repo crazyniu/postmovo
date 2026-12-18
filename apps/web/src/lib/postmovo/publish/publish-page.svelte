@@ -509,7 +509,7 @@
 			message={m.postmovo_publish_reconnect_banner({ channel: channelName(account) })}
 		>
 			{#snippet actions()}
-				<Button variant="outline" size="sm" href={reconnectHref(account.id)}
+				<Button variant="focal" size="sm" href={reconnectHref(account.id)}
 					>{m.video_editor_gate_reconnect_cta()}</Button
 				>
 			{/snippet}

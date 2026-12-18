@@ -613,6 +613,7 @@
 	</div>
 	<div class="flex items-end">
 		<Button
+			variant="focal"
 			onclick={createAPIToken}
 			disabled={apiTokenBusy ||
 				!apiTokenName.trim() ||
