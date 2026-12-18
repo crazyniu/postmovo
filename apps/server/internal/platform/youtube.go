@@ -982,6 +982,8 @@ func (y *YouTubeAdapter) reconcileVideoProcessing(ctx context.Context, token str
 		return pending, nil
 	}
 	result := AcceptedPublishResult(videoID)
+	// Completion replaces the stored URL, which the upload already set.
+	result.ExternalURL = youtubeContentURL(videoID)
 	result.ProviderState = "published"
 	result.ProviderReference = pending.ProviderReference
 	if req != nil {
