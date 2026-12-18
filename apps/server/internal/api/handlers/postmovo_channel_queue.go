@@ -300,37 +300,71 @@ func (h *PublicationHandler) RegisterChannelQueueRoutes(api huma.API) {
 // slots are placed again under the workspace lock, so two posts queued at
 // once cannot take the same slot.
 func (h *PublicationHandler) queuePublication(ctx context.Context, userID, publicationID string, expectedRevision int) (PublicationResponse, []QueuedDestination, string, error) {
+	post, err := h.loadQueueableDraft(ctx, userID, publicationID)
+	if err != nil {
+		return PublicationResponse{}, nil, "", err
+	}
+	plan, prepared, err := h.prepareChannelQueue(ctx, userID, post, expectedRevision)
+	if err != nil {
+		return PublicationResponse{}, nil, "", err
+	}
+	result, err := h.commitChannelQueue(ctx, userID, post, plan, prepared)
+	if err != nil {
+		return PublicationResponse{}, nil, "", publicationApplicationError(err)
+	}
+	h.captureActivationEvent(ctx, userID, post.WorkspaceID, result)
+	response, err := h.publicationApplication().Get(ctx, userID, post.ID)
+	if err != nil {
+		return PublicationResponse{}, nil, "", err
+	}
+	return response, plan.destinations, result.JobID, nil
+}
+
+func (h *PublicationHandler) loadQueueableDraft(ctx context.Context, userID, publicationID string) (*models.Publication, error) {
 	post, err := h.loadPublication(ctx, publicationID, userID)
 	if err != nil {
-		return PublicationResponse{}, nil, "", err
+		return nil, err
 	}
 	if err := requireWorkspaceLevel(ctx, h.db, post.WorkspaceID, userID, workspaceaccess.LevelEdit); err != nil {
-		return PublicationResponse{}, nil, "", err
+		return nil, err
 	}
 	if post.Status != models.PublicationStatusDraft {
-		return PublicationResponse{}, nil, "", huma.Error409Conflict("Only drafts can be added to the queue.")
+		return nil, huma.Error409Conflict("Only drafts can be added to the queue.")
 	}
+	return post, nil
+}
+
+// prepareChannelQueue plans the slots and runs the checks scheduling needs
+// before the transaction.
+func (h *PublicationHandler) prepareChannelQueue(ctx context.Context, userID string, post *models.Publication, expectedRevision int) (channelQueuePlan, preparedPublicationUpdate, error) {
 	plan, err := h.planChannelQueue(ctx, h.db, post)
 	if err != nil {
-		return PublicationResponse{}, nil, "", err
+		return channelQueuePlan{}, preparedPublicationUpdate{}, err
 	}
 	commands := h.publicationApplication()
 	if err := commands.validateForEnqueue(ctx, userID, post.ID); err != nil {
-		return PublicationResponse{}, nil, "", err
+		return channelQueuePlan{}, preparedPublicationUpdate{}, err
 	}
 	if err := h.checkScheduledPublicationQuota(ctx, post.WorkspaceID, plan.earliest); err != nil {
-		return PublicationResponse{}, nil, "", err
+		return channelQueuePlan{}, preparedPublicationUpdate{}, err
 	}
 	prepared, err := commands.prepareUpdate(ctx, userID, post.ID, PublicationUpdateBody{ExpectedRevision: expectedRevision, ScheduledAt: &plan.earliest})
 	if err != nil {
-		return PublicationResponse{}, nil, "", err
+		return channelQueuePlan{}, preparedPublicationUpdate{}, err
 	}
 	prepared.scheduleOverrides = plan.overrides()
 	if err := commands.beforeQueueTransaction(ctx); err != nil {
-		return PublicationResponse{}, nil, "", err
+		return channelQueuePlan{}, preparedPublicationUpdate{}, err
 	}
+	return plan, prepared, nil
+}
+
+// commitChannelQueue re-plans under the workspace lock, refuses a queue that
+// changed meanwhile, then stores the schedule and creates the jobs.
+func (h *PublicationHandler) commitChannelQueue(ctx context.Context, userID string, post *models.Publication, plan channelQueuePlan, prepared preparedPublicationUpdate) (publicationEnqueueResult, error) {
+	commands := h.publicationApplication()
 	var result publicationEnqueueResult
-	err = h.db.RunInTx(ctx, &sql.TxOptions{}, func(ctx context.Context, tx bun.Tx) error {
+	err := h.db.RunInTx(ctx, &sql.TxOptions{}, func(ctx context.Context, tx bun.Tx) error {
 		if err := lockOrganizationForPublicationMutationTx(ctx, tx, post.ID); err != nil {
 			return err
 		}
@@ -351,13 +385,5 @@ func (h *PublicationHandler) queuePublication(ctx context.Context, userID, publi
 		result, err = h.queueScheduledPublicationTx(ctx, tx, post.ID, updated.Revision, providerreadiness.ExecutionIntentProduction)
 		return err
 	})
-	if err != nil {
-		return PublicationResponse{}, nil, "", publicationApplicationError(err)
-	}
-	h.captureActivationEvent(ctx, userID, post.WorkspaceID, result)
-	response, err := commands.Get(ctx, userID, post.ID)
-	if err != nil {
-		return PublicationResponse{}, nil, "", err
-	}
-	return response, plan.destinations, result.JobID, nil
+	return result, err
 }
