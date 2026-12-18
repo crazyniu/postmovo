@@ -533,6 +533,12 @@ export const selectedContract = {
             required: false,
             type: "string",
           },
+          {
+            in: "query",
+            name: "social_account_id",
+            required: false,
+            type: "string",
+          },
         ],
       },
       resource: "postingSchedule",
@@ -2917,7 +2923,7 @@ export const selectedContract = {
       synthetic: false,
     },
   ],
-  checksum: "d3afe2badeb69977c30628215c10b3a012bab3ba46225620977b2473d3247818",
+  checksum: "fbeca84cf0c324bc7ee0ad3d1ec0f21cec0f0603be487e131e899d42d9ddb884",
   findings: [
     {
       code: "selector-metadata-missing",

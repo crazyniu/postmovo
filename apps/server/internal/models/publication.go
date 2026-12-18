@@ -536,6 +536,9 @@ type PostingSchedule struct {
 	ID          string `bun:",pk" json:"id"`
 	WorkspaceID string `bun:",notnull" json:"workspace_id"`
 	SetID       string `bun:"set_id,nullzero" json:"-"` // Legacy column kept for old databases; schedules are workspace-scoped.
+	// SocialAccountID ties the slot to one channel (PostMovo); empty is the
+	// workspace default slot.
+	SocialAccountID string `bun:"social_account_id,nullzero" json:"social_account_id,omitempty"`
 
 	// Legacy column names; values are workspace-local wall-clock fields so
 	// recurring slots remain stable through daylight-saving transitions.

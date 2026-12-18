@@ -286,6 +286,12 @@ export const generatedActionRequestMappers = [
           required: false,
           type: "string",
         },
+        {
+          in: "query",
+          name: "social_account_id",
+          required: false,
+          type: "string",
+        },
       ],
     },
     result: {

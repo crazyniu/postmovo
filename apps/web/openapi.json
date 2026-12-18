@@ -5638,6 +5638,10 @@
 						"format": "int64",
 						"type": "integer"
 					},
+					"social_account_id": {
+						"description": "Channel that owns the slot; omit for a workspace default slot",
+						"type": "string"
+					},
 					"utc_hour": {
 						"description": "Legacy field name for the workspace-local hour (0-23)",
 						"format": "int64",
@@ -16619,6 +16623,10 @@
 						"format": "int64",
 						"type": "integer"
 					},
+					"social_account_id": {
+						"description": "Channel that owns this slot; omitted for workspace default slots",
+						"type": "string"
+					},
 					"utc_hour": {
 						"description": "Legacy field name for the workspace-local hour (0-23)",
 						"format": "int64",
@@ -19273,6 +19281,55 @@
 				],
 				"type": "object"
 			},
+			"QueuePublicationInputBody": {
+				"additionalProperties": false,
+				"properties": {
+					"$schema": {
+						"description": "A URL to the JSON Schema for this object.",
+						"examples": ["https://example.com/api/v1/schemas/QueuePublicationInputBody.json"],
+						"format": "uri",
+						"readOnly": true,
+						"type": "string"
+					},
+					"expected_revision": {
+						"description": "Revision of the draft being queued",
+						"format": "int64",
+						"minimum": 1,
+						"type": "integer"
+					}
+				},
+				"required": ["expected_revision"],
+				"type": "object"
+			},
+			"QueuePublicationOutputBody": {
+				"additionalProperties": false,
+				"properties": {
+					"$schema": {
+						"description": "A URL to the JSON Schema for this object.",
+						"examples": ["https://example.com/api/v1/schemas/QueuePublicationOutputBody.json"],
+						"format": "uri",
+						"readOnly": true,
+						"type": "string"
+					},
+					"destinations": {
+						"description": "The queue slot each destination received",
+						"items": {
+							"$ref": "#/components/schemas/QueuedDestination"
+						},
+						"type": ["array", "null"]
+					},
+					"job_id": {
+						"description": "Publishing job",
+						"type": "string"
+					},
+					"post": {
+						"$ref": "#/components/schemas/PublicationResponse",
+						"description": "The scheduled post"
+					}
+				},
+				"required": ["post", "destinations"],
+				"type": "object"
+			},
 			"QueueReminderSettings": {
 				"additionalProperties": false,
 				"properties": {
@@ -19347,6 +19404,25 @@
 					}
 				},
 				"required": ["low_runway_enabled", "queue_emptied_enabled", "runway_days"],
+				"type": "object"
+			},
+			"QueuedDestination": {
+				"additionalProperties": false,
+				"properties": {
+					"scheduled_at": {
+						"description": "The channel's queue slot (ISO 8601)",
+						"type": "string"
+					},
+					"social_account_id": {
+						"description": "Channel",
+						"type": "string"
+					},
+					"variant_id": {
+						"description": "Destination variant ID",
+						"type": "string"
+					}
+				},
+				"required": ["variant_id", "social_account_id", "scheduled_at"],
 				"type": "object"
 			},
 			"Readiness": {
@@ -24820,6 +24896,10 @@
 					"replace": {
 						"description": "Remove the workspace's current posting times before adding the suggestion. Otherwise existing times are kept and not duplicated.",
 						"type": "boolean"
+					},
+					"social_account_id": {
+						"description": "Fill this channel's own slots instead of the workspace default slots",
+						"type": "string"
 					},
 					"workspace_id": {
 						"description": "Workspace ID",
@@ -55541,6 +55621,16 @@
 							"description": "Filter by workspace ID",
 							"type": "string"
 						}
+					},
+					{
+						"description": "List this channel's own slots instead of the workspace default slots",
+						"explode": false,
+						"in": "query",
+						"name": "social_account_id",
+						"schema": {
+							"description": "List this channel's own slots instead of the workspace default slots",
+							"type": "string"
+						}
 					}
 				],
 				"responses": {
@@ -55753,6 +55843,16 @@
 						"name": "workspace_id",
 						"schema": {
 							"description": "Workspace ID",
+							"type": "string"
+						}
+					},
+					{
+						"description": "Find the next free slot in this channel's queue",
+						"explode": false,
+						"in": "query",
+						"name": "social_account_id",
+						"schema": {
+							"description": "Find the next free slot in this channel's queue",
 							"type": "string"
 						}
 					}
@@ -59716,6 +59816,108 @@
 						}
 					]
 				}
+			}
+		},
+		"/publications/{id}/queue": {
+			"post": {
+				"description": "Schedules every destination of a draft at its channel's next free posting slot. Channels without their own slots use the workspace default slots.",
+				"operationId": "queue-publication",
+				"parameters": [
+					{
+						"description": "Post ID",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"description": "Post ID",
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/QueuePublicationInputBody"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/QueuePublicationOutputBody"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Bad Request"
+					},
+					"403": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Not Found"
+					},
+					"409": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Conflict"
+					},
+					"422": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Unprocessable Entity"
+					},
+					"500": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Internal Server Error"
+					}
+				},
+				"summary": "Add a draft to the queue",
+				"tags": ["Publications"]
 			}
 		},
 		"/publications/{id}/renditions": {
