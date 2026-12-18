@@ -940,6 +940,7 @@ var mcpToolStatuses = map[string]mcpToolStatus{
 	mcpToolUploadURL:      {Invoking: "Uploading media", Invoked: "Media uploaded"},
 	mcpToolUploadBase64:   {Invoking: "Uploading media", Invoked: "Media uploaded"},
 	mcpToolPostMetrics:    {Invoking: "Loading post metrics", Invoked: "Post metrics loaded"},
+	mcpToolUsage:          {Invoking: "Loading usage", Invoked: "Usage loaded"},
 	mcpToolDashboardLink:  {Invoking: "Building dashboard link", Invoked: "Dashboard link ready"},
 	mcpToolSearchDocs:     {Invoking: "Searching docs", Invoked: "Docs found"},
 	mcpToolRenderWidget:   {Invoking: "Rendering view", Invoked: "View rendered"},
@@ -1013,6 +1014,8 @@ func mcpToolOutputSchema(toolName string) map[string]any {
 		return mcpAuthoringSchema[mcpWritingBrief]()
 	case mcpToolContentWeek:
 		return mcpAuthoringSchema[mcpContentWeek]()
+	case mcpToolUsage:
+		return mcpAuthoringSchema[mcpUsage]()
 	case mcpToolInboxList:
 		return mcpAuthoringSchema[EngagementPage]()
 	case mcpToolInboxGet:
