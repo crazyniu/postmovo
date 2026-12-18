@@ -54,6 +54,8 @@ const (
 	TypeWorkflowApprovalNotice  = "workflow_approval_notice"
 	// PostMovo fork: Create › Feeds reads each followed feed hourly.
 	TypePostmovoFeedRefresh = "postmovo_feed_refresh"
+	// PostMovo fork: signed delivery to a workspace's own webhooks.
+	TypePostmovoWebhookDelivery = "postmovo_webhook_delivery"
 )
 
 // ExecutionKind selects the injected implementation for a registered Job.
@@ -90,6 +92,7 @@ const (
 	ExecuteTrackedLinkSweep      ExecutionKind = "tracked_link_sweep"
 	ExecuteWorkflow              ExecutionKind = "workflow"
 	ExecutePostmovoFeeds         ExecutionKind = "postmovo_feeds"
+	ExecutePostmovoWebhooks      ExecutionKind = "postmovo_webhooks"
 )
 
 // FailurePolicy describes how the runtime interprets an execution error.
@@ -257,12 +260,13 @@ var definitions = withRuntimePolicy(map[string]Definition{
 	TypeExternalWebhookDelivery: definition(TypeExternalWebhookDelivery, 8, ExecuteExternalWebhook, FailureDefault, RecoveryRequeue),
 	TypePostImportSync: providerReadDefinition(TypePostImportSync, 3, ExecutePostImport, RecoveryRequeue,
 		"Native post import failed. PostMovo will resume from its stored checkpoint when the failure is temporary.", ""),
-	TypeTrackedLinkSweep:       {Type: TypeTrackedLinkSweep, DefaultMaxAttempts: 5, Recurrence: 15 * time.Second, Execution: ExecuteTrackedLinkSweep, Failure: FailureDefault, Recovery: RecoveryRequeue},
-	TypeWorkflowSweep:          {Type: TypeWorkflowSweep, DefaultMaxAttempts: 5, Recurrence: time.Minute, Execution: ExecuteWorkflow, Failure: FailureDefault, Recovery: RecoveryRequeue},
-	TypeWorkflowPoll:           definition(TypeWorkflowPoll, 3, ExecuteWorkflow, FailureDefault, RecoveryRequeue),
-	TypeWorkflowRun:            definition(TypeWorkflowRun, 5, ExecuteWorkflow, FailureDefault, RecoveryRequeue),
-	TypeWorkflowApprovalNotice: definition(TypeWorkflowApprovalNotice, 5, ExecuteWorkflow, FailureDefault, RecoveryRequeue),
-	TypePostmovoFeedRefresh:    definition(TypePostmovoFeedRefresh, 3, ExecutePostmovoFeeds, FailureDefault, RecoveryRequeue),
+	TypeTrackedLinkSweep:        {Type: TypeTrackedLinkSweep, DefaultMaxAttempts: 5, Recurrence: 15 * time.Second, Execution: ExecuteTrackedLinkSweep, Failure: FailureDefault, Recovery: RecoveryRequeue},
+	TypeWorkflowSweep:           {Type: TypeWorkflowSweep, DefaultMaxAttempts: 5, Recurrence: time.Minute, Execution: ExecuteWorkflow, Failure: FailureDefault, Recovery: RecoveryRequeue},
+	TypeWorkflowPoll:            definition(TypeWorkflowPoll, 3, ExecuteWorkflow, FailureDefault, RecoveryRequeue),
+	TypeWorkflowRun:             definition(TypeWorkflowRun, 5, ExecuteWorkflow, FailureDefault, RecoveryRequeue),
+	TypeWorkflowApprovalNotice:  definition(TypeWorkflowApprovalNotice, 5, ExecuteWorkflow, FailureDefault, RecoveryRequeue),
+	TypePostmovoFeedRefresh:     definition(TypePostmovoFeedRefresh, 3, ExecutePostmovoFeeds, FailureDefault, RecoveryRequeue),
+	TypePostmovoWebhookDelivery: definition(TypePostmovoWebhookDelivery, 8, ExecutePostmovoWebhooks, FailureDefault, RecoveryRequeue),
 })
 
 // Execution deadlines and lanes that differ from the defaults.

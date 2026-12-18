@@ -449,6 +449,7 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 		feedReader = workflows.NewService(deps.DB, nil, deps.TokenEncryptor)
 	}
 	handlers.NewFeedsHandler(deps.DB, deps.Authenticator, feedReader).RegisterRoutes(api)
+	handlers.NewWebhooksHandler(deps.DB, deps.Authenticator, deps.TokenEncryptor).RegisterRoutes(api)
 
 	promptHandler := handlers.NewPromptHandler(deps.DB, deps.Authenticator)
 	handlers.RegisterSavedMentionRoutes(api, deps.DB, deps.Authenticator)
