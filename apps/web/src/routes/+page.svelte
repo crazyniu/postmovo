@@ -5,6 +5,7 @@
 	import { page } from '$app/state';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import ComposeShell from '#lib/components/compose-shell.svelte';
+	import ComposerFrame from '#lib/postmovo/composer/composer-frame.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { sidebarPreferences } from '#lib/stores/sidebar-preferences.svelte.ts';
@@ -41,6 +42,8 @@
 		</div>
 	{/if}
 	{#if openComposer && workspaceCtx.currentWorkspace?.can_edit}
-		<ComposeShell onHandoffSelected={() => (handoffSelected = true)} />
+		<ComposerFrame title={m.common_create_post()}>
+			<ComposeShell onHandoffSelected={() => (handoffSelected = true)} />
+		</ComposerFrame>
 	{/if}
 </div>

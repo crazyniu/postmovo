@@ -25,6 +25,7 @@
 	import type { components } from '#lib/api/types.js';
 	import { Button } from '@openpost/ui/components/button';
 	import PageContainer from '#lib/components/page-container.svelte';
+	import ComposerFrame from '#lib/postmovo/composer/composer-frame.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import PublicationReviewControl from '#lib/components/publication-review-control.svelte';
 	import PublicationReviewPreview from '#lib/components/publication-review-preview.svelte';
@@ -594,48 +595,50 @@
 		{/if}
 	</PageContainer>
 {:else if publication}
-	<div class="flex flex-1 flex-col overflow-hidden">
-		{#if copyError}
-			<div class="shrink-0 px-3 pt-2 sm:px-4">
-				<InlineNotice tone="error" message={copyError} />
-			</div>
-		{/if}
-		<ComposeTextPost
-			initialPublication={publication}
-			{initialWorkspaceId}
-			{initialMediaIds}
-			onSuccess={handleSuccess}
-			onDeleted={handleSuccess}
-			onOpenVersionHistory={() => (historyOpen = true)}
-			onCopyAsDraft={publication.status === 'scheduled' ? copyAsDraft : undefined}
-			copyingDraft={copying}
-		/>
-		<Sheet.Root bind:open={historyOpen}>
-			<Sheet.Content
-				side="right"
-				class="w-full! gap-0 overflow-hidden p-0 sm:max-w-lg!"
-				data-testid="publication-history-drawer"
-			>
-				<Sheet.Header class="shrink-0 border-b px-4 py-3 pe-14 text-start">
-					<Sheet.Title>{m.common_version_history()}</Sheet.Title>
-				</Sheet.Header>
-				<div
-					class="min-h-0 flex-1 overflow-y-auto px-4 py-4"
-					data-testid="publication-history-scroll"
-				>
-					<PublicationHistory
-						publicationId={publication.id}
-						workspaceId={publication.workspace_id}
-						headingLevel={3}
-						showHeading={false}
-						onManualResolution={workspaceCtx.currentWorkspace?.can_edit
-							? reviewDestination
-							: undefined}
-					/>
+	<ComposerFrame title={m.publication_edit_title()}>
+		<div class="flex min-h-0 flex-1 flex-col overflow-hidden">
+			{#if copyError}
+				<div class="shrink-0 px-3 pt-2 sm:px-4">
+					<InlineNotice tone="error" message={copyError} />
 				</div>
-			</Sheet.Content>
-		</Sheet.Root>
-	</div>
+			{/if}
+			<ComposeTextPost
+				initialPublication={publication}
+				{initialWorkspaceId}
+				{initialMediaIds}
+				onSuccess={handleSuccess}
+				onDeleted={handleSuccess}
+				onOpenVersionHistory={() => (historyOpen = true)}
+				onCopyAsDraft={publication.status === 'scheduled' ? copyAsDraft : undefined}
+				copyingDraft={copying}
+			/>
+			<Sheet.Root bind:open={historyOpen}>
+				<Sheet.Content
+					side="right"
+					class="w-full! gap-0 overflow-hidden p-0 sm:max-w-lg!"
+					data-testid="publication-history-drawer"
+				>
+					<Sheet.Header class="shrink-0 border-b px-4 py-3 pe-14 text-start">
+						<Sheet.Title>{m.common_version_history()}</Sheet.Title>
+					</Sheet.Header>
+					<div
+						class="min-h-0 flex-1 overflow-y-auto px-4 py-4"
+						data-testid="publication-history-scroll"
+					>
+						<PublicationHistory
+							publicationId={publication.id}
+							workspaceId={publication.workspace_id}
+							headingLevel={3}
+							showHeading={false}
+							onManualResolution={workspaceCtx.currentWorkspace?.can_edit
+								? reviewDestination
+								: undefined}
+						/>
+					</div>
+				</Sheet.Content>
+			</Sheet.Root>
+		</div>
+	</ComposerFrame>
 {/if}
 
 <DestructiveConfirmDialog

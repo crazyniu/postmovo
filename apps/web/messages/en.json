@@ -8709,5 +8709,10 @@
 	"postmovo_publish_checking": "Checking with {platform}",
 	"postmovo_publish_checking_hint": "{platform} didn’t confirm the result. We check before retrying so it isn’t posted twice.",
 	"postmovo_publish_queue_empty_slots": "No free times in this range. Add posting times in Channel settings.",
-	"postmovo_publish_free_slot_legend": "Dashed = free time slot"
+	"postmovo_publish_free_slot_legend": "Dashed = free time slot",
+	"postmovo_composer_next_available": "Next available",
+	"postmovo_composer_queue_hint": "Next free time: {schedule}",
+	"postmovo_composer_share_hint": "Publish to every channel right away",
+	"postmovo_composer_custom_time": "Custom time",
+	"postmovo_composer_custom_hint": "Pick a date and time for all channels"
 }

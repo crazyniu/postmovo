@@ -40,6 +40,7 @@ var AdminOnlyFeatureCatalog = []AdminOnlyFeature{
 	{ID: "sso", Label: "Organization single sign-on"},
 	{ID: "audit_log", Label: "Organization audit log"},
 	{ID: "public_profiles", Label: "Public profiles"},
+	{ID: "social_sets", Label: "Social sets: saved channel groups and the composer's set picker"},
 }
 
 // DefaultAdminOnlyFeatures is the PostMovo product scope: everything Buffer
@@ -58,6 +59,7 @@ var DefaultAdminOnlyFeatures = []string{
 	"sso",
 	"audit_log",
 	"public_profiles",
+	"social_sets",
 }
 
 func loadAdminOnlyFeatures() []string {
