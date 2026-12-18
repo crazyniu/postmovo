@@ -33,6 +33,7 @@
 	import { tagAssignmentsQueryOptions, tagsQueryOptions } from '../tags/api.ts';
 	import TagFilter from '../tags/tag-filter.svelte';
 	import { matchesTags, tagIndex, tagsFor } from '../tags/tags.ts';
+	import CreateTabs from './create-tabs.svelte';
 	import GenerateIdeas from './generate-ideas.svelte';
 	import IdeaCard from './idea-card.svelte';
 	import IdeaEditor from './idea-editor.svelte';
@@ -227,9 +228,8 @@
 		</Button>
 	{/snippet}
 	{#snippet navigation()}
-		<div class="flex items-center gap-3">
-			<h2 class="text-sm font-semibold">{m.common_ideas()}</h2>
-			<span class="ms-auto"></span>
+		<CreateTabs active="ideas" />
+		<div class="mt-3 flex items-center justify-end gap-3">
 			<TagFilter tags={tagList} selected={tagFilter} onchange={setTagFilter} />
 			<nav aria-label={m.postmovo_ideas_view()} class="inline-flex gap-0.5 rounded-lg border p-0.5">
 				{#each viewOptions as option (option.id)}
