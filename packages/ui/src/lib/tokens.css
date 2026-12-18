@@ -20,15 +20,13 @@
   --theme-type-label-size: 0.8125rem;
   --theme-type-label-line-height: 1.25;
   --theme-type-label-tracking: 0em;
-  --theme-type-metadata-family:
-    "Inter Variable", "Inter", system-ui, sans-serif;
+  --theme-type-metadata-family: "Inter Variable", "Inter", system-ui, sans-serif;
   --theme-type-metadata-weight: 500;
   --theme-type-metadata-size: 0.75rem;
   --theme-type-metadata-line-height: 1.35;
   --theme-type-metadata-tracking: 0.015em;
   --theme-type-code-family:
-    "Geist Mono Variable", "Geist Mono", ui-monospace, "SFMono-Regular",
-    monospace;
+    "Geist Mono Variable", "Geist Mono", ui-monospace, "SFMono-Regular", monospace;
   --theme-type-code-weight: 400;
   --theme-type-code-size: 0.8125rem;
   --theme-type-code-line-height: 1.45;
@@ -36,9 +34,7 @@
   --theme-font-sans: "Inter Variable", "Inter", system-ui, sans-serif;
   --theme-font-brand: "Manrope Variable", "Manrope", system-ui, sans-serif;
   --theme-font-display: "Inter Variable", "Inter", system-ui, sans-serif;
-  --theme-font-mono:
-    "Geist Mono Variable", "Geist Mono", ui-monospace, "SFMono-Regular",
-    monospace;
+  --theme-font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, "SFMono-Regular", monospace;
   --theme-font-body-weight: 400;
   --theme-font-emphasis-weight: 600;
   --theme-font-heading-weight: 600;
@@ -157,27 +153,11 @@
   --action-quiet: transparent;
   --action-quiet-foreground: oklch(0.2 0.012 90);
   --action-quiet-hover: oklch(0.94 0.005 90);
-  --action-quiet-active: color-mix(
-    in oklch,
-    oklch(0.94 0.005 90) 86%,
-    oklch(0.2 0.012 90)
-  );
-  --action-destructive: color-mix(
-    in oklch,
-    oklch(0.53 0.19 25) 12%,
-    transparent
-  );
+  --action-quiet-active: color-mix(in oklch, oklch(0.94 0.005 90) 86%, oklch(0.2 0.012 90));
+  --action-destructive: color-mix(in oklch, oklch(0.53 0.19 25) 12%, transparent);
   --action-destructive-foreground: oklch(0.43 0.18 25);
-  --action-destructive-hover: color-mix(
-    in oklch,
-    oklch(0.53 0.19 25) 20%,
-    transparent
-  );
-  --action-destructive-active: color-mix(
-    in oklch,
-    oklch(0.53 0.19 25) 28%,
-    transparent
-  );
+  --action-destructive-hover: color-mix(in oklch, oklch(0.53 0.19 25) 20%, transparent);
+  --action-destructive-active: color-mix(in oklch, oklch(0.53 0.19 25) 28%, transparent);
   --action-link: oklch(0.48 0.23 264);
   --action-link-hover: oklch(0.4 0.23 264);
   --disabled: oklch(0.94 0.005 90);
@@ -295,27 +275,11 @@
   --action-quiet: transparent;
   --action-quiet-foreground: oklch(0.94 0.003 90);
   --action-quiet-hover: oklch(0.135 0.007 90);
-  --action-quiet-active: color-mix(
-    in oklch,
-    oklch(0.135 0.007 90) 86%,
-    oklch(0.94 0.003 90)
-  );
-  --action-destructive: color-mix(
-    in oklch,
-    oklch(0.35 0.1 25) 12%,
-    transparent
-  );
+  --action-quiet-active: color-mix(in oklch, oklch(0.135 0.007 90) 86%, oklch(0.94 0.003 90));
+  --action-destructive: color-mix(in oklch, oklch(0.35 0.1 25) 12%, transparent);
   --action-destructive-foreground: oklch(0.83 0.12 25);
-  --action-destructive-hover: color-mix(
-    in oklch,
-    oklch(0.35 0.1 25) 20%,
-    transparent
-  );
-  --action-destructive-active: color-mix(
-    in oklch,
-    oklch(0.35 0.1 25) 28%,
-    transparent
-  );
+  --action-destructive-hover: color-mix(in oklch, oklch(0.35 0.1 25) 20%, transparent);
+  --action-destructive-active: color-mix(in oklch, oklch(0.35 0.1 25) 28%, transparent);
   --action-link: oklch(0.78 0.119 264);
   --action-link-hover: oklch(0.84 0.098 264);
   --disabled: oklch(0.135 0.007 90);
@@ -327,11 +291,7 @@
   --field-focus: oklch(0.195 0.009 90);
   --field-disabled: oklch(0.135 0.007 90);
   --field-disabled-foreground: oklch(0.72 0.007 90);
-  --card-hover: color-mix(
-    in oklch,
-    oklch(0.195 0.009 90) 94%,
-    oklch(0.135 0.007 90)
-  );
+  --card-hover: color-mix(in oklch, oklch(0.195 0.009 90) 94%, oklch(0.135 0.007 90));
   --navigation-hover: oklch(0.22 0.009 90);
   --navigation-active: oklch(0.28 0.058 264);
   --navigation-active-foreground: oklch(0.95 0.018 264);
@@ -368,15 +328,13 @@
   --theme-type-label-size: 0.8125rem;
   --theme-type-label-line-height: 1.25;
   --theme-type-label-tracking: 0em;
-  --theme-type-metadata-family:
-    "Inter Variable", "Inter", system-ui, sans-serif;
+  --theme-type-metadata-family: "Inter Variable", "Inter", system-ui, sans-serif;
   --theme-type-metadata-weight: 500;
   --theme-type-metadata-size: 0.75rem;
   --theme-type-metadata-line-height: 1.35;
   --theme-type-metadata-tracking: 0.015em;
   --theme-type-code-family:
-    "Geist Mono Variable", "Geist Mono", ui-monospace, "SFMono-Regular",
-    monospace;
+    "Geist Mono Variable", "Geist Mono", ui-monospace, "SFMono-Regular", monospace;
   --theme-type-code-weight: 400;
   --theme-type-code-size: 0.8125rem;
   --theme-type-code-line-height: 1.45;
@@ -384,9 +342,7 @@
   --theme-font-sans: "Inter Variable", "Inter", system-ui, sans-serif;
   --theme-font-brand: "Manrope Variable", "Manrope", system-ui, sans-serif;
   --theme-font-display: "Inter Variable", "Inter", system-ui, sans-serif;
-  --theme-font-mono:
-    "Geist Mono Variable", "Geist Mono", ui-monospace, "SFMono-Regular",
-    monospace;
+  --theme-font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, "SFMono-Regular", monospace;
   --theme-font-body-weight: 400;
   --theme-font-emphasis-weight: 600;
   --theme-font-heading-weight: 600;

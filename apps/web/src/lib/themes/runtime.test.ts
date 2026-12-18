@@ -292,7 +292,9 @@ describe('WebThemeRuntime', () => {
 		).toBe(true);
 		expect(scope.getAttribute('data-theme-id')).toBe(DEFAULT_BUILT_IN_THEME.id);
 		expect(scope.getAttribute('data-theme-fallback')).toBe('resource-failed');
-		expect(scope.properties.get('--action-focal')).toBe(DEFAULT_BUILT_IN_THEME.schemes.light!.colors.actionFocal);
+		expect(scope.properties.get('--action-focal')).toBe(
+			DEFAULT_BUILT_IN_THEME.schemes.light!.colors.actionFocal
+		);
 	});
 
 	it('never blocks product access when fallback resource staging also fails', async () => {
@@ -310,7 +312,9 @@ describe('WebThemeRuntime', () => {
 		);
 		expect(scope.getAttribute('data-theme-id')).toBe(DEFAULT_BUILT_IN_THEME.id);
 		expect(scope.getAttribute('data-theme-fallback')).toBe('resource-failed');
-		expect(scope.properties.get('--action-focal')).toBe(DEFAULT_BUILT_IN_THEME.schemes.light!.colors.actionFocal);
+		expect(scope.properties.get('--action-focal')).toBe(
+			DEFAULT_BUILT_IN_THEME.schemes.light!.colors.actionFocal
+		);
 	});
 
 	it('rejects protected editor token drift as one invalid manifest', async () => {
@@ -333,7 +337,9 @@ describe('WebThemeRuntime', () => {
 
 		expect(await runtime.apply(altered, scope)).toBe(true);
 		expect(scope.getAttribute('data-theme-fallback')).toBe('invalid-manifest');
-		expect(scope.properties.get('--background')).toBe(DEFAULT_BUILT_IN_THEME.schemes.light!.colors.canvas);
+		expect(scope.properties.get('--background')).toBe(
+			DEFAULT_BUILT_IN_THEME.schemes.light!.colors.canvas
+		);
 	});
 
 	it('rejects remote CSS and negative or unbounded render values before committing', async () => {
@@ -364,7 +370,9 @@ describe('WebThemeRuntime', () => {
 			expect(await runtime.apply(unsafeTheme(), scope)).toBe(true);
 			expect(scope.getAttribute('data-theme-id')).toBe(DEFAULT_BUILT_IN_THEME.id);
 			expect(scope.getAttribute('data-theme-fallback')).toBe('invalid-manifest');
-			expect(scope.properties.get('--background')).toBe(DEFAULT_BUILT_IN_THEME.schemes.light!.colors.canvas);
+			expect(scope.properties.get('--background')).toBe(
+				DEFAULT_BUILT_IN_THEME.schemes.light!.colors.canvas
+			);
 		}
 	});
 });
