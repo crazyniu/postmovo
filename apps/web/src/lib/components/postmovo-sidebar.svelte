@@ -26,7 +26,12 @@
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import type { ThemeIconRole } from '@openpost/ui/themes/index';
 	import { createQuery } from '@tanstack/svelte-query';
-	import { workspaceAccountsQueryOptions } from '@openpost/query-catalog';
+	import {
+		accountProvidersQueryOptions,
+		workspaceAccountsQueryOptions
+	} from '@openpost/query-catalog';
+	import { accountCatalogQueryAPI } from '#lib/query/accounts.ts';
+	import { providerNeedsAdminSetup } from './account-presentation.ts';
 	import { queryAPI } from '#lib/query/api.ts';
 	import {
 		formatUnreadBadge,
@@ -89,8 +94,18 @@
 	const queuedTotal = $derived(
 		channels.reduce((total, channel) => total + (queued.get(channel.id) ?? 0), 0)
 	);
+	// Only networks the operator has set up, so a suggestion never dead-ends.
+	const providers = createQuery(() => ({
+		...accountProvidersQueryOptions(accountCatalogQueryAPI, workspaceId),
+		enabled: Boolean(workspaceId) && !confined && Boolean(workspace?.can_connect)
+	}));
 	const suggested = $derived(
-		suggestedChannelPlatforms(channels.map((channel) => channel.platform))
+		suggestedChannelPlatforms(
+			channels.map((channel) => channel.platform),
+			(providers.data ?? [])
+				.filter((provider) => !providerNeedsAdminSetup(provider))
+				.map((provider) => provider.platform)
+		)
 	);
 	const activeChannel = $derived(
 		pathname === '/publications' ? page.url.searchParams.get('channel') : null

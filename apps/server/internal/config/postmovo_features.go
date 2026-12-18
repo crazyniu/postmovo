@@ -41,6 +41,7 @@ var AdminOnlyFeatureCatalog = []AdminOnlyFeature{
 	{ID: "audit_log", Label: "Organization audit log"},
 	{ID: "public_profiles", Label: "Public profiles"},
 	{ID: "social_sets", Label: "Social sets: saved channel groups and the composer's set picker"},
+	{ID: "extra_networks", Label: "Networks Buffer does not offer, such as Discord, Pixelfed, PeerTube, Lemmy and PieFed"},
 }
 
 // DefaultAdminOnlyFeatures is the PostMovo product scope: everything Buffer
@@ -60,6 +61,7 @@ var DefaultAdminOnlyFeatures = []string{
 	"audit_log",
 	"public_profiles",
 	"social_sets",
+	"extra_networks",
 }
 
 func loadAdminOnlyFeatures() []string {

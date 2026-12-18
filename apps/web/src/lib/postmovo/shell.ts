@@ -90,10 +90,18 @@ const suggestedPlatforms = [
 	'pinterest'
 ];
 
-// A few networks the workspace has not connected yet, as Buffer suggests them.
-export function suggestedChannelPlatforms(connected: readonly string[], limit = 4): string[] {
+// A few networks the workspace has not connected yet and can connect now,
+// as Buffer suggests them.
+export function suggestedChannelPlatforms(
+	connected: readonly string[],
+	connectable: readonly string[],
+	limit = 4
+): string[] {
 	const have = new Set(connected);
-	return suggestedPlatforms.filter((platform) => !have.has(platform)).slice(0, limit);
+	const open = new Set(connectable);
+	return suggestedPlatforms
+		.filter((platform) => open.has(platform) && !have.has(platform))
+		.slice(0, limit);
 }
 
 // Routes of each area OPENPOST_ADMIN_ONLY_FEATURES can hide, matched by prefix.

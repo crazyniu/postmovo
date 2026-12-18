@@ -61,6 +61,8 @@
 		providerTitle
 	} from './account-presentation';
 	import { m } from '#lib/paraglide/messages.js';
+	import { featureVisibilityQueryOptions } from '#lib/postmovo/shell.ts';
+	import { offeredNetworks } from '#lib/postmovo/channel-networks.ts';
 	import AccountFeaturePresentation from '#lib/components/account-feature-presentation.svelte';
 	import PostImportSettings from '#lib/components/post-import-settings.svelte';
 	import type { components } from '#lib/api/types.js';
@@ -387,10 +389,18 @@
 		if (result.isSuccess && selectedWorkspaceId === workspaceID) clearConnectionFailure();
 	}
 
-	let directProviders = $derived(
-		connectionProviderEntries.filter((provider) => !providerNeedsAdminSetup(provider))
+	// PostMovo fork: customers see only the networks Buffer offers, and never
+	// the ones waiting for the operator's setup.
+	const postmovoVisibility = createQuery(() => featureVisibilityQueryOptions());
+	const offeredProviderEntries = $derived(
+		offeredNetworks(connectionProviderEntries, postmovoVisibility.data?.hidden)
 	);
-	let setupRequiredProviders = $derived(connectionProviderEntries.filter(providerNeedsAdminSetup));
+	let directProviders = $derived(
+		offeredProviderEntries.filter((provider) => !providerNeedsAdminSetup(provider))
+	);
+	let setupRequiredProviders = $derived(
+		$auth.user?.is_admin ? offeredProviderEntries.filter(providerNeedsAdminSetup) : []
+	);
 
 	let discordBotConfigured = $derived(
 		providerEntries
@@ -1749,6 +1759,16 @@
 													<DropdownMenu.Item onclick={() => openEditAccount(account)}
 														>{m.accounts_details()}</DropdownMenu.Item
 													>
+													{#if canEditWorkspace}
+														<DropdownMenu.Item
+															onSelect={() =>
+																void goto(
+																	resolveAppPath(`/channels/${encodeURIComponent(account.id)}`)
+																)}
+															data-testid="account-posting-schedule"
+															>{m.settings_posting_schedule()}</DropdownMenu.Item
+														>
+													{/if}
 													{#if canRemoveAccount(account)}<DropdownMenu.Separator />
 														{#each accountRemovalKinds(account) as kind (kind)}
 															<DropdownMenu.Item

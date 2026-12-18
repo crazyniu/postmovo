@@ -1,4 +1,5 @@
 import type { ReadonlyURL } from '$app/state';
+import { settingsTabHidden } from '#lib/postmovo/settings-areas.ts';
 import { m } from '#lib/paraglide/messages.js';
 import type { ThemeIconRole } from '@openpost/ui/themes/index';
 import { isSettingsTabAvailable } from '#lib/app-navigation.ts';
@@ -36,6 +37,8 @@ export interface SettingsAccess {
 	workspaceLoading: boolean;
 	/** Whether the person owns any Organization, in any workspace they belong to. */
 	ownsAnyOrganization: boolean;
+	/** PostMovo: feature areas hidden from this person. */
+	hiddenAreas?: readonly string[];
 	/** The current workspace, or null while it loads. */
 	workspace:
 		| {
@@ -277,6 +280,7 @@ function meetsAccess(access: SettingsDestinationAccess, context: SettingsAccess)
 
 function isVisible(destination: DeclaredSettingsDestination, context: SettingsAccess): boolean {
 	if ('moved' in destination && destination.moved) return false;
+	if (settingsTabHidden(destination.id, context.hiddenAreas)) return false;
 	if ('hostedOnly' in destination && destination.hostedOnly && !context.hostedBilling) return false;
 	if (destination.group === 'workspace' && !context.workspace && !context.workspaceLoading)
 		return false;

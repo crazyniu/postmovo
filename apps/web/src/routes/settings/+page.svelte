@@ -30,6 +30,8 @@
 	import { showToast } from '#lib/toast.ts';
 	import SaveIndicator from '#lib/components/save-indicator.svelte';
 	import { SettingsAutosave, setSettingsAutosave } from '#lib/settings-autosave.svelte.ts';
+	import { createQuery } from '@tanstack/svelte-query';
+	import { featureVisibilityQueryOptions } from '#lib/postmovo/shell.ts';
 
 	const settingsPanelLoaders = {
 		profile: () => import('#lib/components/settings/ProfileSettingsTab.svelte'),
@@ -73,7 +75,9 @@
 	const showHostedBilling =
 		typeof document === 'undefined' ||
 		document.querySelector('meta[name="openpost-edition"]')?.getAttribute('content') === 'cloud';
+	const featureVisibility = createQuery(() => featureVisibilityQueryOptions());
 	const settingsAccess: SettingsAccess = $derived({
+		hiddenAreas: featureVisibility.data?.hidden ?? undefined,
 		instanceAdmin: Boolean(authState.user?.is_admin),
 		hostedBilling: showHostedBilling,
 		workspace: workspaceCtx.currentWorkspace,
