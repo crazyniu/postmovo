@@ -52,6 +52,8 @@ const (
 	TypeWorkflowPoll            = "workflow_poll"
 	TypeWorkflowRun             = "workflow_run"
 	TypeWorkflowApprovalNotice  = "workflow_approval_notice"
+	// PostMovo fork: Create › Feeds reads each followed feed hourly.
+	TypePostmovoFeedRefresh = "postmovo_feed_refresh"
 )
 
 // ExecutionKind selects the injected implementation for a registered Job.
@@ -87,6 +89,7 @@ const (
 	ExecutePostImport            ExecutionKind = "post_import"
 	ExecuteTrackedLinkSweep      ExecutionKind = "tracked_link_sweep"
 	ExecuteWorkflow              ExecutionKind = "workflow"
+	ExecutePostmovoFeeds         ExecutionKind = "postmovo_feeds"
 )
 
 // FailurePolicy describes how the runtime interprets an execution error.
@@ -259,6 +262,7 @@ var definitions = withRuntimePolicy(map[string]Definition{
 	TypeWorkflowPoll:           definition(TypeWorkflowPoll, 3, ExecuteWorkflow, FailureDefault, RecoveryRequeue),
 	TypeWorkflowRun:            definition(TypeWorkflowRun, 5, ExecuteWorkflow, FailureDefault, RecoveryRequeue),
 	TypeWorkflowApprovalNotice: definition(TypeWorkflowApprovalNotice, 5, ExecuteWorkflow, FailureDefault, RecoveryRequeue),
+	TypePostmovoFeedRefresh:    definition(TypePostmovoFeedRefresh, 3, ExecutePostmovoFeeds, FailureDefault, RecoveryRequeue),
 })
 
 // Execution deadlines and lanes that differ from the defaults.
