@@ -37,7 +37,14 @@ function visible(context: SettingsAccess) {
 	return getSettingsDestinations(context).map((destination) => destination.id);
 }
 
-const personal = ['profile', 'preferences', 'notifications', 'security', 'developer'];
+const personal = [
+	'profile',
+	'preferences',
+	'notifications',
+	'security',
+	'developer',
+	'integrations'
+];
 
 describe('settings destinations by role', () => {
 	it('gives an Organization owner every Workspace and Organization destination in order', () => {

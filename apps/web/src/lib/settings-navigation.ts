@@ -106,6 +106,14 @@ const settingsDestinationDefinitions = [
 		access: 'everyone',
 		aliases: ['tokens']
 	},
+	// PostMovo fork: connect AI assistants over MCP.
+	{
+		id: 'integrations',
+		group: 'you',
+		label: m.postmovo_settings_integrations,
+		loadingVariant: 'cards',
+		access: 'everyone'
+	},
 	{
 		id: 'general',
 		group: 'workspace',
@@ -387,6 +395,7 @@ export const settingsDestinationIcons = {
 	notifications: 'notification',
 	security: 'security',
 	developer: 'code',
+	integrations: 'sparkles',
 	general: 'settings',
 	brand: 'image',
 	schedule: 'time',
