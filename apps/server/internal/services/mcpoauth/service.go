@@ -392,7 +392,7 @@ func (s *Service) fetchClientMetadata(ctx context.Context, clientURL string) (cl
 }
 
 func validateClientMetadata(metadata clientMetadata, redirectURI, scope string) error {
-	if len(metadata.RedirectURIs) == 0 || !slices.Contains(metadata.RedirectURIs, redirectURI) {
+	if len(metadata.RedirectURIs) == 0 || !redirectURIRegistered(metadata.RedirectURIs, redirectURI) {
 		return ErrInvalidClient
 	}
 	if metadata.TokenEndpointAuthMethod != "" && metadata.TokenEndpointAuthMethod != "none" {
