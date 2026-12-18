@@ -21,8 +21,8 @@ import (
 // decision_ai_calls (0090), two comment triage tables (0091), and
 // content_freshness_assessments (0092), and PostMovo's channel_queue_settings (9002),
 // idea_groups and idea_placements (9003), and content_tags, publication_tags
-// and idea_tags (9004).
-const v8Tables = 237
+// and idea_tags (9004), and saved_replies (9005).
+const v8Tables = 238
 
 func appliedSchemaVersions(t *testing.T, db *bun.DB) []int64 {
 	t.Helper()

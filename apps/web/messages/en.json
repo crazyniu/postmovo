@@ -8842,5 +8842,17 @@
 	"postmovo_tags_color_teal": "Teal",
 	"postmovo_tags_color_gray": "Gray",
 	"postmovo_tags_ideas": "{count} ideas",
-	"postmovo_tags_ideas_one": "{count} idea"
+	"postmovo_tags_ideas_one": "{count} idea",
+	"postmovo_replies_title": "Saved replies",
+	"postmovo_replies_new": "New saved reply",
+	"postmovo_replies_edit": "Edit saved reply",
+	"postmovo_replies_intro": "Everyone in this workspace can see and use saved replies.",
+	"postmovo_replies_empty": "No saved replies yet",
+	"postmovo_replies_empty_hint": "Save answers you give often, then add one to a reply in Community with a click.",
+	"postmovo_replies_title_placeholder": "Thanks",
+	"postmovo_replies_body_placeholder": "Thanks for watching! New videos every week.",
+	"postmovo_replies_load_failed": "Couldn’t load saved replies.",
+	"postmovo_replies_save_failed": "Couldn’t save the reply. Try again.",
+	"postmovo_replies_delete_description": "Community stops offering it. Replies already sent stay as they are.",
+	"postmovo_replies_insert": "Insert saved reply {title}"
 }
