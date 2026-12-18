@@ -98,126 +98,127 @@ func (h *IdeaBoardHandler) RegisterRoutes(api huma.API) {
 		}
 	}
 
-	huma.Register(api, op("get-idea-board", http.MethodGet, "", "List the Ideas board columns and placements"),
-		func(ctx context.Context, input *GetIdeaBoardInput) (*IdeaBoardOutput, error) {
-			if err := h.require(ctx, input.WorkspaceID); err != nil {
-				return nil, err
-			}
-			return h.board(ctx, input.WorkspaceID)
-		})
+	huma.Register(api, op("get-idea-board", http.MethodGet, "", "List the Ideas board columns and placements"), h.getIdeaBoard)
+	huma.Register(api, op("create-idea-group", http.MethodPost, "/groups", "Add a column at the end of the board"), h.createIdeaGroup)
+	huma.Register(api, op("update-idea-group", http.MethodPatch, "/groups/{id}", "Rename a column"), h.updateIdeaGroup)
+	huma.Register(api, op("delete-idea-group", http.MethodDelete, "/groups/{id}", "Delete a column; its ideas go to Unassigned"), h.deleteIdeaGroup)
+	huma.Register(api, op("order-idea-groups", http.MethodPost, "/groups/order", "Reorder the columns"), h.orderIdeaGroups)
+	huma.Register(api, op("place-ideas", http.MethodPost, "/place", "Set the ideas a column holds and their order"), h.placeIdeas)
+}
 
-	huma.Register(api, op("create-idea-group", http.MethodPost, "/groups", "Add a column at the end of the board"),
-		func(ctx context.Context, input *CreateIdeaGroupInput) (*IdeaGroupOutput, error) {
-			body := input.Body
-			if err := h.require(ctx, body.WorkspaceID); err != nil {
-				return nil, err
-			}
-			name, err := ideaGroupName(body.Name)
-			if err != nil {
-				return nil, err
-			}
-			group := models.IdeaGroup{ID: uuid.NewString(), WorkspaceID: body.WorkspaceID, Name: name}
-			err = h.db.RunInTx(ctx, &sql.TxOptions{}, func(ctx context.Context, tx bun.Tx) error {
-				if err := tx.NewSelect().Model((*models.IdeaGroup)(nil)).
-					ColumnExpr("COALESCE(MAX(position) + 1, 0)").Where("workspace_id = ?", body.WorkspaceID).
-					Scan(ctx, &group.Position); err != nil {
-					return err
-				}
-				_, err := tx.NewInsert().Model(&group).Exec(ctx)
+func (h *IdeaBoardHandler) getIdeaBoard(ctx context.Context, input *GetIdeaBoardInput) (*IdeaBoardOutput, error) {
+	if err := h.require(ctx, input.WorkspaceID); err != nil {
+		return nil, err
+	}
+	return h.board(ctx, input.WorkspaceID)
+}
+
+func (h *IdeaBoardHandler) createIdeaGroup(ctx context.Context, input *CreateIdeaGroupInput) (*IdeaGroupOutput, error) {
+	body := input.Body
+	if err := h.require(ctx, body.WorkspaceID); err != nil {
+		return nil, err
+	}
+	name, err := ideaGroupName(body.Name)
+	if err != nil {
+		return nil, err
+	}
+	group := models.IdeaGroup{ID: uuid.NewString(), WorkspaceID: body.WorkspaceID, Name: name}
+	err = h.db.RunInTx(ctx, &sql.TxOptions{}, func(ctx context.Context, tx bun.Tx) error {
+		if err := tx.NewSelect().Model((*models.IdeaGroup)(nil)).
+			ColumnExpr("COALESCE(MAX(position) + 1, 0)").Where("workspace_id = ?", body.WorkspaceID).
+			Scan(ctx, &group.Position); err != nil {
+			return err
+		}
+		_, err := tx.NewInsert().Model(&group).Exec(ctx)
+		return err
+	})
+	if err != nil {
+		return nil, huma.Error500InternalServerError("failed to add the column")
+	}
+	return &IdeaGroupOutput{Body: group}, nil
+}
+
+func (h *IdeaBoardHandler) updateIdeaGroup(ctx context.Context, input *UpdateIdeaGroupInput) (*IdeaGroupOutput, error) {
+	body := input.Body
+	if err := h.require(ctx, body.WorkspaceID); err != nil {
+		return nil, err
+	}
+	name, err := ideaGroupName(body.Name)
+	if err != nil {
+		return nil, err
+	}
+	var group models.IdeaGroup
+	err = h.db.NewUpdate().Model(&group).
+		Set("name = ?, updated_at = ?", name, time.Now().UTC()).
+		Where("id = ? AND workspace_id = ?", input.ID, body.WorkspaceID).
+		Returning("*").Scan(ctx)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, huma.Error404NotFound("column not found")
+	}
+	if err != nil {
+		return nil, huma.Error500InternalServerError("failed to rename the column")
+	}
+	return &IdeaGroupOutput{Body: group}, nil
+}
+
+func (h *IdeaBoardHandler) deleteIdeaGroup(ctx context.Context, input *DeleteIdeaGroupInput) (*struct{}, error) {
+	if err := h.require(ctx, input.WorkspaceID); err != nil {
+		return nil, err
+	}
+	res, err := h.db.NewDelete().Model((*models.IdeaGroup)(nil)).
+		Where("id = ? AND workspace_id = ?", input.ID, input.WorkspaceID).Exec(ctx)
+	if err != nil {
+		return nil, huma.Error500InternalServerError("failed to delete the column")
+	}
+	if rows, _ := res.RowsAffected(); rows == 0 {
+		return nil, huma.Error404NotFound("column not found")
+	}
+	return nil, nil
+}
+
+func (h *IdeaBoardHandler) orderIdeaGroups(ctx context.Context, input *OrderIdeaGroupsInput) (*IdeaBoardOutput, error) {
+	body := input.Body
+	if err := h.require(ctx, body.WorkspaceID); err != nil {
+		return nil, err
+	}
+	err := h.db.RunInTx(ctx, &sql.TxOptions{}, func(ctx context.Context, tx bun.Tx) error {
+		var ids []string
+		if err := tx.NewSelect().Model((*models.IdeaGroup)(nil)).Column("id").
+			Where("workspace_id = ?", body.WorkspaceID).For("UPDATE").Scan(ctx, &ids); err != nil {
+			return err
+		}
+		if !sameIDSet(ids, body.IDs) {
+			return huma.Error400BadRequest("ids must list every column exactly once")
+		}
+		for position, id := range body.IDs {
+			if _, err := tx.NewUpdate().Model((*models.IdeaGroup)(nil)).Set("position = ?", position).
+				Where("id = ? AND workspace_id = ?", id, body.WorkspaceID).Exec(ctx); err != nil {
 				return err
-			})
-			if err != nil {
-				return nil, huma.Error500InternalServerError("failed to add the column")
 			}
-			return &IdeaGroupOutput{Body: group}, nil
-		})
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, ideaBoardError(err, "failed to reorder the columns")
+	}
+	return h.board(ctx, body.WorkspaceID)
+}
 
-	huma.Register(api, op("update-idea-group", http.MethodPatch, "/groups/{id}", "Rename a column"),
-		func(ctx context.Context, input *UpdateIdeaGroupInput) (*IdeaGroupOutput, error) {
-			body := input.Body
-			if err := h.require(ctx, body.WorkspaceID); err != nil {
-				return nil, err
-			}
-			name, err := ideaGroupName(body.Name)
-			if err != nil {
-				return nil, err
-			}
-			var group models.IdeaGroup
-			err = h.db.NewUpdate().Model(&group).
-				Set("name = ?, updated_at = ?", name, time.Now().UTC()).
-				Where("id = ? AND workspace_id = ?", input.ID, body.WorkspaceID).
-				Returning("*").Scan(ctx)
-			if errors.Is(err, sql.ErrNoRows) {
-				return nil, huma.Error404NotFound("column not found")
-			}
-			if err != nil {
-				return nil, huma.Error500InternalServerError("failed to rename the column")
-			}
-			return &IdeaGroupOutput{Body: group}, nil
-		})
-
-	huma.Register(api, op("delete-idea-group", http.MethodDelete, "/groups/{id}", "Delete a column; its ideas go to Unassigned"),
-		func(ctx context.Context, input *DeleteIdeaGroupInput) (*struct{}, error) {
-			if err := h.require(ctx, input.WorkspaceID); err != nil {
-				return nil, err
-			}
-			res, err := h.db.NewDelete().Model((*models.IdeaGroup)(nil)).
-				Where("id = ? AND workspace_id = ?", input.ID, input.WorkspaceID).Exec(ctx)
-			if err != nil {
-				return nil, huma.Error500InternalServerError("failed to delete the column")
-			}
-			if rows, _ := res.RowsAffected(); rows == 0 {
-				return nil, huma.Error404NotFound("column not found")
-			}
-			return nil, nil
-		})
-
-	huma.Register(api, op("order-idea-groups", http.MethodPost, "/groups/order", "Reorder the columns"),
-		func(ctx context.Context, input *OrderIdeaGroupsInput) (*IdeaBoardOutput, error) {
-			body := input.Body
-			if err := h.require(ctx, body.WorkspaceID); err != nil {
-				return nil, err
-			}
-			err := h.db.RunInTx(ctx, &sql.TxOptions{}, func(ctx context.Context, tx bun.Tx) error {
-				var ids []string
-				if err := tx.NewSelect().Model((*models.IdeaGroup)(nil)).Column("id").
-					Where("workspace_id = ?", body.WorkspaceID).For("UPDATE").Scan(ctx, &ids); err != nil {
-					return err
-				}
-				if !sameIDSet(ids, body.IDs) {
-					return huma.Error400BadRequest("ids must list every column exactly once")
-				}
-				for position, id := range body.IDs {
-					if _, err := tx.NewUpdate().Model((*models.IdeaGroup)(nil)).Set("position = ?", position).
-						Where("id = ? AND workspace_id = ?", id, body.WorkspaceID).Exec(ctx); err != nil {
-						return err
-					}
-				}
-				return nil
-			})
-			if err != nil {
-				return nil, ideaBoardError(err, "failed to reorder the columns")
-			}
-			return h.board(ctx, body.WorkspaceID)
-		})
-
-	huma.Register(api, op("place-ideas", http.MethodPost, "/place", "Set the ideas a column holds and their order"),
-		func(ctx context.Context, input *PlaceIdeasInput) (*IdeaBoardOutput, error) {
-			body := input.Body
-			if err := h.require(ctx, body.WorkspaceID); err != nil {
-				return nil, err
-			}
-			if !uniqueIDs(body.ItemIDs) {
-				return nil, huma.Error400BadRequest("item_ids must not repeat")
-			}
-			err := h.db.RunInTx(ctx, &sql.TxOptions{}, func(ctx context.Context, tx bun.Tx) error {
-				return placeIdeas(ctx, tx, body.WorkspaceID, body.GroupID, body.ItemIDs)
-			})
-			if err != nil {
-				return nil, ideaBoardError(err, "failed to move the ideas")
-			}
-			return h.board(ctx, body.WorkspaceID)
-		})
+func (h *IdeaBoardHandler) placeIdeas(ctx context.Context, input *PlaceIdeasInput) (*IdeaBoardOutput, error) {
+	body := input.Body
+	if err := h.require(ctx, body.WorkspaceID); err != nil {
+		return nil, err
+	}
+	if !uniqueIDs(body.ItemIDs) {
+		return nil, huma.Error400BadRequest("item_ids must not repeat")
+	}
+	err := h.db.RunInTx(ctx, &sql.TxOptions{}, func(ctx context.Context, tx bun.Tx) error {
+		return placeIdeas(ctx, tx, body.WorkspaceID, body.GroupID, body.ItemIDs)
+	})
+	if err != nil {
+		return nil, ideaBoardError(err, "failed to move the ideas")
+	}
+	return h.board(ctx, body.WorkspaceID)
 }
 
 func (h *IdeaBoardHandler) require(ctx context.Context, workspaceID string) error {
