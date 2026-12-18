@@ -43,6 +43,10 @@
 	import { formatSocialAccountName } from '#lib/utils.ts';
 	import { channelQueueCountsQueryOptions } from '#lib/postmovo/shell.ts';
 	import { addToQueue, channelFreeSlotsQueryOptions, refreshPublishViews } from './api.ts';
+	import { tagAssignmentsQueryOptions, tagsQueryOptions } from '../tags/api.ts';
+	import PostTagsDialog from '../tags/post-tags-dialog.svelte';
+	import TagFilter from '../tags/tag-filter.svelte';
+	import { matchesTags, tagIndex, tagsFor } from '../tags/tags.ts';
 	import PostCard from './post-card.svelte';
 	import PublishCalendar from './publish-calendar.svelte';
 	import PublishViewSwitch from './publish-view-switch.svelte';
@@ -129,9 +133,25 @@
 
 	const inChannel = (rendition: Rendition) => !channel || rendition.social_account_id === channel;
 
+	// Tags: the filter keeps posts carrying any chosen tag.
+	const tagsQuery = createQuery(() => tagsQueryOptions(workspaceId));
+	const tagAssignments = createQuery(() => tagAssignmentsQueryOptions(workspaceId));
+	const tagList = $derived(tagsQuery.data ?? []);
+	const postTags = $derived(tagIndex(tagAssignments.data).posts);
+	const tagFilter = $derived((page.url.searchParams.get('tags') ?? '').split(',').filter(Boolean));
+	const tagged = (publication: Publication) => matchesTags(postTags.get(publication.id), tagFilter);
+	function selectTags(ids: string[]) {
+		const url = new URL(page.url.href);
+		if (ids.length) url.searchParams.set('tags', ids.join(','));
+		else url.searchParams.delete('tags');
+		void goto(url, { replace: true, reset: false });
+	}
+	let tagsOpen = $state(false);
+	let taggingId = $state('');
+
 	const days = $derived(
 		queueDays<Rendition, Publication>({
-			publications: items(scheduledQuery),
+			publications: items(scheduledQuery).filter(tagged),
 			slots: canEdit ? (slotsQuery.data ?? []) : [],
 			timeZone,
 			channel
@@ -139,33 +159,40 @@
 	);
 	const drafts = $derived(
 		items(draftQuery).filter(
-			(publication) => !channel || (publication.renditions ?? []).some(inChannel)
+			(publication) =>
+				tagged(publication) && (!channel || (publication.renditions ?? []).some(inChannel))
 		)
 	);
 	const failedCards = $derived(
-		items(failedQuery).flatMap((publication) =>
-			(publication.renditions ?? [])
-				.filter((rendition) => rendition.status === 'failed' && inChannel(rendition))
-				.map((rendition) => ({ publication, rendition }))
-		)
+		items(failedQuery)
+			.filter(tagged)
+			.flatMap((publication) =>
+				(publication.renditions ?? [])
+					.filter((rendition) => rendition.status === 'failed' && inChannel(rendition))
+					.map((rendition) => ({ publication, rendition }))
+			)
 	);
 	const sentCards = $derived(
-		items(publishedQuery).flatMap((publication) =>
-			(publication.renditions ?? [])
-				.filter((rendition) => rendition.status === 'published' && inChannel(rendition))
-				.map((rendition) => ({ publication, rendition }))
-		)
+		items(publishedQuery)
+			.filter(tagged)
+			.flatMap((publication) =>
+				(publication.renditions ?? [])
+					.filter((rendition) => rendition.status === 'published' && inChannel(rendition))
+					.map((rendition) => ({ publication, rendition }))
+			)
 	);
 
 	const queuedCounts = $derived(
 		new Map((countsQuery.data ?? []).map((count) => [count.social_account_id, count.queued]))
 	);
 	const tabCounts = $derived<Record<PublishTab, number>>({
-		queue: channel
-			? (queuedCounts.get(channel) ?? 0)
-			: [...queuedCounts.values()].reduce((sum, count) => sum + count, 0),
-		drafts: channel ? drafts.length : total(draftQuery),
-		sent: channel ? sentCards.length : total(publishedQuery)
+		queue: tagFilter.length
+			? days.reduce((sum, day) => sum + day.entries.filter((e) => e.kind === 'post').length, 0)
+			: channel
+				? (queuedCounts.get(channel) ?? 0)
+				: [...queuedCounts.values()].reduce((sum, count) => sum + count, 0),
+		drafts: channel || tagFilter.length ? drafts.length : total(draftQuery),
+		sent: channel || tagFilter.length ? sentCards.length : total(publishedQuery)
 	});
 	const tabs: { id: PublishTab; label: () => string }[] = [
 		{ id: 'queue', label: m.postmovo_publish_queue },
@@ -210,7 +237,7 @@
 	// Tabs always lead to the list, keeping the workspace and channel.
 	function tabHref(target: PublishTab) {
 		const params = new URLSearchParams();
-		for (const key of ['workspace_id', 'channel']) {
+		for (const key of ['workspace_id', 'channel', 'tags']) {
 			const value = page.url.searchParams.get(key);
 			if (value) params.set(key, value);
 		}
@@ -443,7 +470,21 @@
 			onDuplicate: () => void duplicate(publication),
 			duplicating: busy === `duplicate:${publication.id}`,
 			onCopyLink: () => void copyPublicationLink(publication),
-			onDelete: (event) => requestDelete(event, publication)
+			onDelete: (event) => requestDelete(event, publication),
+			extra: canEdit
+				? [
+						{
+							kind: 'item',
+							id: 'tags',
+							label: m.common_tags(),
+							icon: 'tag',
+							run: () => {
+								taggingId = publication.id;
+								tagsOpen = true;
+							}
+						}
+					]
+				: []
 		});
 	}
 	function menuLabel(publication: Publication) {
@@ -549,6 +590,7 @@
 									).length}
 									<PostCard
 										publication={entry.publication}
+										tags={tagsFor(postTags.get(entry.publication.id), tagList)}
 										rendition={entry.rendition}
 										channel={account}
 										channelName={renditionChannelName(entry.rendition)}
@@ -625,6 +667,7 @@
 				{@const first = destinations.find(inChannel) ?? destinations[0]}
 				<PostCard
 					{publication}
+					tags={tagsFor(postTags.get(publication.id), tagList)}
 					rendition={first}
 					channel={first ? accountByID.get(first.social_account_id) : undefined}
 					channelName={first ? renditionChannelName(first) : m.common_untitled_post()}
@@ -670,6 +713,7 @@
 	{@const platform = renditionChannelName(rendition)}
 	<PostCard
 		{publication}
+		tags={tagsFor(postTags.get(publication.id), tagList)}
 		{rendition}
 		channel={accountByID.get(rendition.social_account_id)}
 		channelName={platform}
@@ -750,6 +794,7 @@
 				{#each sentCards as card (card.rendition.id)}
 					<PostCard
 						publication={card.publication}
+						tags={tagsFor(postTags.get(card.publication.id), tagList)}
 						rendition={card.rendition}
 						channel={accountByID.get(card.rendition.social_account_id)}
 						channelName={renditionChannelName(card.rendition)}
@@ -843,6 +888,7 @@
 					class="w-full sm:w-56"
 					onValueChange={selectChannel}
 				/>
+				<TagFilter tags={tagList} selected={tagFilter} onchange={selectTags} />
 				{#if channel && canEdit}
 					<Button
 						variant="ghost"
@@ -894,6 +940,14 @@
 		{@render sentView()}
 	{/if}
 </PageContainer>
+
+<PostTagsDialog
+	bind:open={tagsOpen}
+	{workspaceId}
+	publicationId={taggingId}
+	tags={tagList}
+	tagIds={postTags.get(taggingId) ?? []}
+/>
 
 <PlanDraftDialog bind:open={planDialogOpen} draft={draftToPlan} {timeZone} />
 

@@ -35,6 +35,8 @@ export function postmovoSettingsGroup(id: string, upstreamGroup: string): Postmo
 		case 'notifications':
 		case 'security':
 			return 'account';
+		case 'tags':
+			return 'features';
 		case 'developer':
 		case 'integrations':
 			return 'other';
