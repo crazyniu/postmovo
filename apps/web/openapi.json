@@ -9549,6 +9549,32 @@
 				"required": ["enabled", "available"],
 				"type": "object"
 			},
+			"GetMCPOAuthClientOutputBody": {
+				"additionalProperties": false,
+				"properties": {
+					"$schema": {
+						"description": "A URL to the JSON Schema for this object.",
+						"examples": ["https://example.com/api/v1/schemas/GetMCPOAuthClientOutputBody.json"],
+						"format": "uri",
+						"readOnly": true,
+						"type": "string"
+					},
+					"local": {
+						"description": "True when the client runs on this computer (loopback redirect)",
+						"type": "boolean"
+					},
+					"name": {
+						"description": "The client's display name",
+						"type": "string"
+					},
+					"redirect_host": {
+						"description": "Host the browser returns to after the decision",
+						"type": "string"
+					}
+				},
+				"required": ["name", "redirect_host", "local"],
+				"type": "object"
+			},
 			"GetMediaStorageOutputBody": {
 				"additionalProperties": false,
 				"properties": {
@@ -49295,6 +49321,110 @@
 					}
 				},
 				"summary": "Create or deny an MCP OAuth authorization response",
+				"tags": ["Auth"]
+			}
+		},
+		"/mcp/oauth/client": {
+			"get": {
+				"description": "Resolves the client of an MCP authorization request the same way authorization does and returns its display name.",
+				"operationId": "get-mcp-oauth-client",
+				"parameters": [
+					{
+						"description": "OAuth client ID from the authorization request",
+						"explode": false,
+						"in": "query",
+						"name": "client_id",
+						"required": true,
+						"schema": {
+							"description": "OAuth client ID from the authorization request",
+							"type": "string"
+						}
+					},
+					{
+						"description": "Redirect URI from the authorization request",
+						"explode": false,
+						"in": "query",
+						"name": "redirect_uri",
+						"required": true,
+						"schema": {
+							"description": "Redirect URI from the authorization request",
+							"type": "string"
+						}
+					},
+					{
+						"description": "Scope from the authorization request",
+						"explode": false,
+						"in": "query",
+						"name": "scope",
+						"schema": {
+							"description": "Scope from the authorization request",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/GetMCPOAuthClientOutputBody"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Bad Request"
+					},
+					"401": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Forbidden"
+					},
+					"422": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Unprocessable Entity"
+					},
+					"500": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Internal Server Error"
+					}
+				},
+				"summary": "Describe an MCP OAuth client for consent",
 				"tags": ["Auth"]
 			}
 		},

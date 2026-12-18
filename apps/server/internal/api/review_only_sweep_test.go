@@ -421,6 +421,7 @@ var reviewOnlySweepReachable = map[string]string{
 	"get-feature-visibility":              "which features the instance hides from the caller; no workspace content",
 	"get-feedback-config":                 "instance configuration or a public catalogue; the same for every signed-in user",
 	"get-github-star-count":               "instance configuration or a public catalogue; the same for every signed-in user",
+	"get-mcp-oauth-client":                "an assistant's public name and return host from its own metadata; no workspace content",
 	"get-me":                              "the caller's own account, sessions or credentials; no workspace content",
 	"get-notification-preferences":        "the caller's own account, sessions or credentials; no workspace content",
 	"get-organization-ownership-transfer": "answers pending:false to anyone outside the organization's owners",

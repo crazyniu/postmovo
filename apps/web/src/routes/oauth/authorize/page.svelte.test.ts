@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
+import { page } from 'vitest/browser';
 import { QueryClient } from '@tanstack/svelte-query';
 import AuthorizePage from './oauth-authorize-page.svelte';
 import type { SocialAccount, Workspace } from '#lib/api/client.ts';
@@ -94,14 +95,64 @@ describe('OAuth authorization request validation', () => {
 		);
 	});
 
-	it('disables denial when the request has no client ID', async () => {
+	it('explains a broken link instead of asking for consent when the request has no client ID', async () => {
 		const screen = await renderAuthorizePage();
 
 		await expect
-			.element(screen.getByText('This OAuth request is missing a client ID.'))
+			.element(screen.getByRole('heading', { name: "This link didn't work" }))
 			.toBeVisible();
-		await expect.element(screen.getByRole('button', { name: 'Deny' })).toBeDisabled();
+		await expect.element(screen.getByRole('link', { name: 'Go to PostMovo' })).toBeVisible();
+		await expect
+			.element(screen.getByRole('button', { name: 'Allow access' }))
+			.not.toBeInTheDocument();
 		expect(mocks.post).not.toHaveBeenCalled();
+	});
+
+	it('names the assistant, lists what it can do and can share every workspace', async () => {
+		const url = new URL('http://localhost/oauth/authorize');
+		url.search = new URLSearchParams({
+			response_type: 'code',
+			client_id: 'https://claude.ai/oauth/claude-code-client-metadata',
+			redirect_uri: 'http://127.0.0.1:54123/callback',
+			scope: 'mcp:read',
+			code_challenge: '3rgf7n37A6IgrmPpqiynur2As3KRmee9Zl1gtrIEXRg',
+			code_challenge_method: 'S256'
+		}).toString();
+		mocks.pageValue.url = url;
+		mocks.get.mockImplementation(async (path) =>
+			path === '/mcp/oauth/client'
+				? {
+						data: { name: 'Claude Code', redirect_host: '127.0.0.1', local: true },
+						error: undefined,
+						response: new Response(null, { status: 200 })
+					}
+				: { data: [], error: undefined, response: new Response(null, { status: 200 }) }
+		);
+		mocks.post.mockResolvedValue({ data: undefined, error: { detail: 'stop redirect' } });
+
+		const screen = await renderAuthorizePage();
+		await expect
+			.element(
+				screen.getByRole('heading', { name: 'Claude Code wants to access your PostMovo account' })
+			)
+			.toBeVisible();
+		await expect
+			.element(screen.getByText('See your channels, posts, queue and results'))
+			.toBeVisible();
+		await expect
+			.element(screen.getByText('Schedule, publish and delete posts'))
+			.not.toBeInTheDocument();
+		await expect.element(screen.getByText('Change anything in PostMovo')).toBeVisible();
+		await expect.element(screen.getByText(/go back to Claude Code on this computer/)).toBeVisible();
+
+		await screen.getByRole('button', { name: 'Workspace' }).click();
+		await page.getByRole('option', { name: 'All my workspaces' }).click();
+		await screen.getByRole('button', { name: 'Allow access' }).click();
+		expect(mocks.post).toHaveBeenCalledTimes(1);
+		const [path, { body }] = mocks.post.mock.calls[0];
+		expect(path).toBe('/mcp/oauth/authorize');
+		expect(body).toMatchObject({ scope: 'mcp:read' });
+		expect(body).not.toHaveProperty('workspace_id');
 	});
 
 	it('reviews Grok metadata clients as MCP when they request the advertised REST scopes too', async () => {
@@ -130,12 +181,14 @@ describe('OAuth authorization request validation', () => {
 
 		const screen = await renderAuthorizePage();
 		await expect
-			.element(screen.getByRole('heading', { name: 'Authorize PostMovo MCP' }))
+			.element(
+				screen.getByRole('heading', { name: 'grok.com wants to access your PostMovo account' })
+			)
 			.toBeVisible();
 		await expect
 			.element(screen.getByText('accounts:read', { exact: true }))
 			.not.toBeInTheDocument();
-		await screen.getByRole('button', { name: 'Authorize' }).click();
+		await screen.getByRole('button', { name: 'Allow access' }).click();
 		expect(mocks.post).toHaveBeenCalledWith('/mcp/oauth/authorize', {
 			body: expect.objectContaining({
 				client_id: 'https://grok.com/oauth/mcp-client.json',
@@ -239,7 +292,7 @@ describe('OAuth authorization request validation', () => {
 		mocks.post.mockReturnValue(post.promise);
 
 		const screen = await renderAuthorizePage();
-		const authorize = screen.getByRole('button', { name: /Authoriz/ });
+		const authorize = screen.getByRole('button', { name: /Allow access|Authorizing/ });
 		await authorize.click();
 		await expect.element(authorize).toBeDisabled();
 

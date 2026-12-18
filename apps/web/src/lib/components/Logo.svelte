@@ -42,23 +42,17 @@
 			}}
 		/>
 	{:else}
-		<svg
-			xmlns="http://www.w3.org/2000/svg"
-			viewBox="0 0 128 128"
+		<!-- PostMovo fork: the PostMovo tile replaces the OpenPost Converge mark. -->
+		<img
+			src="/assets/brand/postmovo-mark.png"
+			alt={decorative || showText ? '' : profile.display_name}
+			aria-hidden={decorative || showText ? 'true' : undefined}
 			width={size}
 			height={size}
-			role={decorative || showText ? undefined : 'img'}
-			aria-label={decorative || showText ? undefined : profile.display_name}
-			aria-hidden={decorative || showText ? 'true' : undefined}
-			class="h-auto max-w-full shrink-0"
-		>
-			<g fill="var(--action-focal)">
-				<path d="M24 4h36v28L32 60H4V24A20 20 0 0 1 24 4Z" />
-				<path d="M68 4h36a20 20 0 0 1 20 20v36H96L68 32Z" />
-				<path d="M4 68h28l28 28v28H24a20 20 0 0 1-20-20Z" />
-				<path d="m68 96 28-28h28v36a20 20 0 0 1-20 20H68Z" />
-			</g>
-		</svg>
+			style:height={`${size}px`}
+			style:max-width={`${size}px`}
+			class="min-w-0 shrink-0 object-contain"
+		/>
 	{/if}
 	{#if showText}
 		<span
