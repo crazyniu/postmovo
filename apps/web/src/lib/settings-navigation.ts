@@ -160,6 +160,14 @@ const settingsDestinationDefinitions = [
 		loadingVariant: 'list',
 		access: 'workspace-editor'
 	},
+	// PostMovo fork: Buffer's saved replies, offered in Community.
+	{
+		id: 'saved-replies',
+		group: 'workspace',
+		label: m.postmovo_replies_title,
+		loadingVariant: 'list',
+		access: 'workspace-editor'
+	},
 	{
 		id: 'people',
 		group: 'organization',
@@ -411,6 +419,7 @@ export const settingsDestinationIcons = {
 	schedule: 'time',
 	members: 'users',
 	tags: 'tag',
+	'saved-replies': 'reply',
 	plan: 'billing',
 	appearance: 'appearance',
 	sso: 'key',

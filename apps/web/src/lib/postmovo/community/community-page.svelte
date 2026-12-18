@@ -30,6 +30,7 @@
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { showToast } from '#lib/toast.ts';
 	import { getPlatformName } from '#lib/utils.ts';
+	import { savedRepliesQueryOptions } from '../replies/api.ts';
 	import { commentAction, markAnswered } from './actions.ts';
 	import CommunityPostThumb from './community-post-thumb.svelte';
 	import {
@@ -131,6 +132,11 @@
 	// Replying: one open reply box, and replies sent here shown until the next sync.
 	let replyTo = $state('');
 	let draft = $state('');
+	const savedReplies = createQuery(() => savedRepliesQueryOptions(canEdit ? workspaceId : ''));
+	// A saved reply fills an empty box, or follows what is already written.
+	function insertSaved(text: string) {
+		draft = !draft.trim() ? text : `${draft.trimEnd()} ${text}`;
+	}
 	let busy = $state('');
 	const sentReplies = new SvelteMap<string, string>();
 	const firstUnanswered = $derived(
@@ -229,7 +235,18 @@
 				}
 			}}
 		/>
-		<div class="flex items-center justify-end gap-2 px-2 pb-2">
+		<div class="flex items-center gap-2 px-2 pb-2">
+			<div class="flex min-w-0 flex-1 gap-1.5 overflow-x-auto">
+				{#each savedReplies.data ?? [] as saved (saved.id)}
+					<button
+						type="button"
+						class="h-7 max-w-48 shrink-0 truncate rounded-full border px-3 text-xs hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-ring [@media(pointer:coarse)]:h-9"
+						aria-label={m.postmovo_replies_insert({ title: saved.title })}
+						title={saved.body}
+						onclick={() => insertSaved(saved.body)}>{saved.title}</button
+					>
+				{/each}
+			</div>
 			<Button
 				type="submit"
 				variant="focal"

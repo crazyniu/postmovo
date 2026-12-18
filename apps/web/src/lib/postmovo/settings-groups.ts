@@ -36,6 +36,7 @@ export function postmovoSettingsGroup(id: string, upstreamGroup: string): Postmo
 		case 'security':
 			return 'account';
 		case 'tags':
+		case 'saved-replies':
 			return 'features';
 		case 'developer':
 		case 'integrations':

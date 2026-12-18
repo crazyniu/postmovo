@@ -48,6 +48,7 @@
 		schedule: () => import('#lib/components/settings/ScheduleSettingsTab.svelte'),
 		members: () => import('#lib/components/workspace-team-settings.svelte'),
 		tags: () => import('#lib/postmovo/tags/tags-panel.svelte'),
+		'saved-replies': () => import('#lib/postmovo/replies/saved-replies-panel.svelte'),
 		people: () => import('#lib/components/organization-people-settings.svelte'),
 		branding: () => import('#lib/components/settings/OrganizationBrandingSettings.svelte'),
 		plan: () => import('#lib/components/settings/BillingSettingsTab.svelte'),
@@ -297,6 +298,11 @@
 							{#if panels['tags']}
 								{@const TagsPanel = panels['tags'].default}
 								<TagsPanel />
+							{/if}
+						{:else if activeSettingsTab === 'saved-replies'}
+							{#if panels['saved-replies']}
+								{@const SavedRepliesPanel = panels['saved-replies'].default}
+								<SavedRepliesPanel />
 							{/if}
 						{:else if activeSettingsTab === 'integrations'}
 							{#if panels['integrations']}
