@@ -1,19 +1,24 @@
 <script lang="ts">
 	// PostMovo fork: Buffer's Publish calendar. A week or month in the workspace
 	// time zone with each channel's queued, published and failed posts, and the
-	// week's free posting slots as dashed times that open the composer.
+	// week's free posting slots as dashed times that open the composer. Queued
+	// posts drag to another day (same time) or onto a free slot of their channel.
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { schedulingPublicationsQueryOptions } from '@openpost/query-catalog';
 	import { Button } from '@openpost/ui/components/button';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
+	import { CalendarDate } from '@internationalized/date';
 	import type { SocialAccount } from '#lib/api/client.ts';
+	import { workspaceScheduleMoveToDate } from '#lib/components/compose/schedule-timezone.ts';
+	import { toUserMessage } from '#lib/errors.ts';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import { getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { schedulingQueryAPI } from '#lib/query/scheduling.ts';
-	import { channelFreeSlotsQueryOptions } from './api.ts';
+	import { showToast } from '#lib/toast.ts';
+	import { channelFreeSlotsQueryOptions, rescheduleVariant } from './api.ts';
 	import {
 		addDays,
 		calendarDays,
@@ -22,6 +27,7 @@
 		zonedDayStart,
 		type CalendarEntry,
 		type CalendarMode,
+		type CalendarPost,
 		type CalendarStatus
 	} from './calendar.ts';
 	import { dayInZone, newPostHref, postText, type Publication, type Rendition } from './queue.ts';
@@ -147,6 +153,85 @@
 		failed: m.activity_tab_failed
 	} satisfies Record<CalendarStatus, () => string>;
 	const weekdays = $derived(days.slice(0, 7));
+
+	// Drag to reschedule. Only queued posts move, and only by someone who can edit.
+	let dragging = $state.raw<CalendarPost>();
+	let dropTarget = $state('');
+	let moving = $state('');
+	const movable = (item: CalendarEntry) =>
+		canEdit && item.kind === 'post' && item.status === 'queued';
+	function startDrag(event: DragEvent, item: CalendarPost) {
+		dragging = item;
+		if (event.dataTransfer) {
+			event.dataTransfer.effectAllowed = 'move';
+			event.dataTransfer.setData('text/plain', item.key);
+		}
+	}
+	function endDrag() {
+		dragging = undefined;
+		dropTarget = '';
+	}
+	// A slot accepts only a post of its own channel; a day accepts any.
+	function accepts(target: { day: string } | CalendarEntry) {
+		if (!dragging || moving) return false;
+		if ('kind' in target) {
+			return target.kind === 'slot' && target.accountId === dragging.rendition.social_account_id;
+		}
+		return true;
+	}
+	function over(event: DragEvent, key: string, target: { day: string } | CalendarEntry) {
+		if (!accepts(target)) return;
+		event.preventDefault();
+		event.stopPropagation();
+		if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+		dropTarget = key;
+	}
+	function leave(key: string) {
+		if (dropTarget === key) dropTarget = '';
+	}
+	function drop(event: DragEvent, target: { day: string } | CalendarEntry) {
+		const item = dragging;
+		const accepted = accepts(target);
+		endDrag();
+		if (!item || !accepted) return;
+		event.preventDefault();
+		event.stopPropagation();
+		let at: string | undefined;
+		if ('kind' in target) at = target.at;
+		else {
+			const [year, month, date] = target.day.split('-').map(Number);
+			at = workspaceScheduleMoveToDate(item.at, new CalendarDate(year, month, date), timeZone);
+		}
+		if (!at || at === item.at) return;
+		if (Date.parse(at) <= Date.now()) {
+			showToast(m.calendar_past_date(), 'error');
+			return;
+		}
+		void move(item, at);
+	}
+	async function move(item: CalendarPost, at: string) {
+		moving = item.key;
+		try {
+			await rescheduleVariant(item.publication, item.rendition.id, at);
+			const title = postText(item.publication, item.rendition) || m.common_untitled_post();
+			showToast(
+				m.calendar_rescheduled({
+					title: title.length > 40 ? `${title.slice(0, 40)}…` : title,
+					date: new Date(at).toLocaleString(getLocaleTag(), {
+						dateStyle: 'medium',
+						timeStyle: 'short',
+						timeZone
+					})
+				}),
+				'success'
+			);
+		} catch (error) {
+			showToast(toUserMessage(error, m.calendar_reschedule_failed()), 'error');
+		} finally {
+			moving = '';
+		}
+	}
+	const dropClass = 'ring-2 ring-primary/60 bg-primary/5';
 	const inMonth = (day: string) => day.slice(0, 7) === anchor.slice(0, 7);
 </script>
 
@@ -155,7 +240,13 @@
 		<a
 			href={resolveAppPath(newPostHref(item, timeZone))}
 			onclick={onNewPost}
-			class="flex min-h-8 items-center gap-1 rounded-md border border-dashed px-2 text-xs text-muted-foreground tabular-nums hover:border-primary/50 hover:bg-primary/5 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [@media(pointer:coarse)]:min-h-11"
+			ondragover={(event) => over(event, item.key, item)}
+			ondragleave={() => leave(item.key)}
+			ondrop={(event) => drop(event, item)}
+			class={[
+				dropTarget === item.key && dropClass,
+				'flex min-h-8 items-center gap-1 rounded-md border border-dashed px-2 text-xs text-muted-foreground tabular-nums hover:border-primary/50 hover:bg-primary/5 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [@media(pointer:coarse)]:min-h-11'
+			]}
 			aria-label={m.postmovo_publish_new_at({
 				time: formatTime(item.at),
 				channel: channelName(accountByID.get(item.accountId))
@@ -171,9 +262,16 @@
 		)}
 		<a
 			href={resolveAppPath(`/publications/${encodeURIComponent(item.publication.id)}`)}
+			draggable={movable(item)}
+			ondragstart={(event) => (movable(item) ? startDrag(event, item) : event.preventDefault())}
+			ondragend={endDrag}
+			aria-busy={moving === item.key}
 			class={[
 				'block min-w-0 rounded-md border-s-2 px-2 py-1 text-xs focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-				statusClass[item.status]
+				statusClass[item.status],
+				movable(item) && 'cursor-grab active:cursor-grabbing',
+				(dragging?.key === item.key || moving === item.key) &&
+					'opacity-50 motion-safe:animate-pulse'
 			]}
 			title={`${statusLabel[item.status]()} · ${name}`}
 			data-testid="calendar-post"
@@ -232,7 +330,21 @@
 		<ol class="grid gap-2 md:grid-cols-7">
 			{#each days as day (day)}
 				{@const items = entries.get(day) ?? []}
-				<li class="flex min-w-0 flex-col gap-1.5 rounded-xl border p-2 md:min-h-64">
+				<li
+					class={[
+						'flex min-w-0 flex-col gap-1.5 rounded-xl border p-2 transition-colors md:min-h-64',
+						dropTarget === day && dropClass
+					]}
+					ondragover={(event) => over(event, day, { day })}
+					ondragleave={(event) => {
+						if (!(
+							event.relatedTarget instanceof Node &&
+							event.currentTarget.contains(event.relatedTarget)
+						))
+							leave(day);
+					}}
+					ondrop={(event) => drop(event, { day })}
+				>
 					<h3
 						class={[
 							'flex items-baseline gap-1.5 px-0.5 text-xs font-medium',
@@ -262,8 +374,18 @@
 					<li
 						class={[
 							'flex min-h-20 min-w-0 flex-col gap-1 border-e border-b p-1 sm:min-h-28 sm:p-1.5 [&:nth-child(7n)]:border-e-0',
-							!inMonth(day) && 'bg-muted/30'
+							!inMonth(day) && 'bg-muted/30',
+							dropTarget === day && dropClass
 						]}
+						ondragover={(event) => over(event, day, { day })}
+						ondragleave={(event) => {
+							if (!(
+								event.relatedTarget instanceof Node &&
+								event.currentTarget.contains(event.relatedTarget)
+							))
+								leave(day);
+						}}
+						ondrop={(event) => drop(event, { day })}
 					>
 						<button
 							type="button"
