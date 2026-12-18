@@ -31,6 +31,8 @@
 	import { showToast } from '#lib/toast.ts';
 	import { formatSocialAccountName, getPlatformName } from '#lib/utils.ts';
 	import CommunityPostThumb from '#lib/postmovo/community/community-post-thumb.svelte';
+	import { tagsQueryOptions } from '#lib/postmovo/tags/api.ts';
+	import TagFilter from '#lib/postmovo/tags/tag-filter.svelte';
 	import {
 		engagementRate,
 		previousPeriod,
@@ -50,14 +52,17 @@
 	const selection = $derived(rangeFromURL(page.url));
 	const filters = $derived(rangeFilters(selection));
 	const channel = $derived(page.url.searchParams.get('channel') ?? '');
+	const tagsQuery = createQuery(() => tagsQueryOptions(workspaceId));
+	const tagFilter = $derived((page.url.searchParams.get('tags') ?? '').split(',').filter(Boolean));
 	let topSort = $state<TopSort>('engagement');
 
 	const overviewQuery = createInfiniteQuery(() =>
 		analyticsOverviewQueryOptions(analyticsQueryAPI, workspaceId, {
 			...filters,
 			accountId: channel,
+			tagIds: tagFilter,
 			sort: topSort,
-			limit: channel ? 20 : 5
+			limit: channel || tagFilter.length ? 20 : 5
 		})
 	);
 	const unreadQuery = createQuery(() => inboxUnreadQueryOptions(workspaceId));
@@ -91,6 +96,9 @@
 	}
 	function selectChannel(value: string) {
 		void goto(hrefWith([['channel', value]]), { replace: true, reset: false });
+	}
+	function selectTags(ids: string[]) {
+		void goto(hrefWith([['tags', ids.join(',')]]), { replace: true, reset: false });
 	}
 	const ranges: { id: Exclude<InsightsRange, 'custom'>; label: () => string }[] = [
 		{ id: '7', label: () => m.analytics_range_days({ days: 7 }) },
@@ -449,13 +457,16 @@
 					</Popover.Content>
 				</Popover.Root>
 			</div>
-			<AppSelect
-				value={channel}
-				options={channelOptions}
-				ariaLabel={m.postmovo_sidebar_channels()}
-				class="w-full sm:ms-auto sm:w-56"
-				onValueChange={selectChannel}
-			/>
+			<div class="flex w-full items-center gap-2 sm:ms-auto sm:w-auto">
+				<TagFilter tags={tagsQuery.data ?? []} selected={tagFilter} onchange={selectTags} />
+				<AppSelect
+					value={channel}
+					options={channelOptions}
+					ariaLabel={m.postmovo_sidebar_channels()}
+					class="min-w-0 flex-1 sm:w-56 sm:flex-none"
+					onValueChange={selectChannel}
+				/>
+			</div>
 		</div>
 	{/snippet}
 

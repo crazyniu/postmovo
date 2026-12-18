@@ -8832,7 +8832,7 @@
 	"postmovo_tags_create_named": "Create “{name}”",
 	"postmovo_tags_type_to_create": "Type a name to create a tag.",
 	"postmovo_tags_intro": "Everyone in this workspace can see and use tags.",
-	"postmovo_tags_empty": "Tag posts and ideas by campaign or topic, then filter Publish and Create by them.",
+	"postmovo_tags_empty": "Tag posts and ideas by campaign or topic, then filter Publish, Create and Insights by them.",
 	"postmovo_tags_edit": "Edit tag",
 	"postmovo_tags_delete_title": "Delete “{name}”?",
 	"postmovo_tags_delete_description": "It comes off every post and idea.",
