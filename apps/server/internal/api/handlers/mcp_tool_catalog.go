@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"sort"
@@ -330,7 +331,7 @@ type mcpOperationMatch struct {
 	doc   map[string]any
 }
 
-func searchMCPOperations(args map[string]any, allowedModes ...mcpOperationMode) (any, *mcpError) {
+func searchMCPOperations(ctx context.Context, args map[string]any, allowedModes ...mcpOperationMode) (any, *mcpError) {
 	var input struct {
 		Query string `json:"query"`
 		Limit int    `json:"limit"`
@@ -358,6 +359,9 @@ func searchMCPOperations(args map[string]any, allowedModes ...mcpOperationMode) 
 		}
 		doc := mcpOperationDocument(operation)
 		name, _ := doc["name"].(string)
+		if mcpToolHidden(ctx, name) {
+			continue
+		}
 		title, _ := doc["title"].(string)
 		description, _ := doc["description"].(string)
 		schema, _ := json.Marshal(map[string]any{

@@ -9,7 +9,6 @@ import (
 	"github.com/uptrace/bun"
 
 	"github.com/openpost/backend/internal/api/middleware"
-	"github.com/openpost/backend/internal/models"
 )
 
 // FeatureVisibilityHandler tells clients which PostMovo feature areas the
@@ -62,12 +61,8 @@ func (h *FeatureVisibilityHandler) get(ctx context.Context, _ *struct{}) (*Featu
 	if len(h.adminOnlyFeatures) == 0 {
 		return out, nil
 	}
-	var isAdmin bool
-	if err := h.db.NewSelect().
-		Model((*models.User)(nil)).
-		Column("is_admin").
-		Where("id = ?", userID).
-		Scan(ctx, &isAdmin); err != nil {
+	isAdmin, err := isInstanceAdmin(ctx, h.db, userID)
+	if err != nil {
 		return nil, huma.Error500InternalServerError("failed to load user")
 	}
 	if !isAdmin {

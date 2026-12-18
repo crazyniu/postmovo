@@ -204,7 +204,7 @@ func TestMCPOAuthAuthorizationCodeFlowIssuesUsableMCPToken(t *testing.T) {
 			require.NotContains(t, initialized, "error")
 			initializedResult := initialized["result"].(map[string]any)
 			require.Equal(t, "2025-06-18", initializedResult["protocolVersion"])
-			require.Equal(t, "openpost", initializedResult["serverInfo"].(map[string]any)["name"])
+			require.Equal(t, "postmovo", initializedResult["serverInfo"].(map[string]any)["name"])
 			require.Contains(t, initializedResult["capabilities"].(map[string]any), "tools")
 
 			var stored models.APIToken

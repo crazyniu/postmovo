@@ -34,6 +34,11 @@ func (h *MCPHandler) callTool(ctx context.Context, principal *middleware.Princip
 		h.recordToolCall(ctx, principal, auditToolName, workspaceIDFromMCPArguments(auditArgs), time.Since(start), rpcErr)
 		return nil, rpcErr
 	}
+	if mcpToolHidden(ctx, canonicalName) || mcpToolHidden(ctx, auditToolName) {
+		rpcErr := mcpHiddenToolError(auditToolName)
+		h.recordToolCall(ctx, principal, auditToolName, workspaceIDFromMCPArguments(auditArgs), time.Since(start), rpcErr)
+		return nil, rpcErr
+	}
 	if mcpScopeIsReadOnly(principal.Scope) && mcpToolCallChangesState(canonicalName) {
 		toolErr := &mcpError{Code: mcpCodeInvalidParams, Kind: mcpToolErrorInsufficientScope, Message: "this token has mcp:read scope and cannot run state-changing operations; authorize mcp:full access to make changes"}
 		h.recordToolCall(ctx, principal, auditToolName, workspaceIDFromMCPArguments(auditArgs), time.Since(start), toolErr)
@@ -110,9 +115,9 @@ func (h *MCPHandler) executeMCPTool(ctx context.Context, userID, scope, canonica
 	switch canonicalName {
 	case mcpToolSearch:
 		if mcpScopeIsReadOnly(scope) {
-			result, rpcErr = searchMCPOperations(arguments, mcpOperationQuery)
+			result, rpcErr = searchMCPOperations(ctx, arguments, mcpOperationQuery)
 		} else {
-			result, rpcErr = searchMCPOperations(arguments)
+			result, rpcErr = searchMCPOperations(ctx, arguments)
 		}
 	case mcpToolQuery, mcpToolExecute:
 		var input mcpDelegatedOperationInput

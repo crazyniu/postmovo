@@ -116,6 +116,8 @@ export default defineConfig({
         OPENPOST_CLIENT_REVIEWS_ENABLED: "true",
         // Stored Builder fixtures exercise mutations without sending generation requests.
         OPENPOST_AI_API_KEY: "e2e-unused-openrouter-key",
+        // The suite covers every feature, including those PostMovo hides from customers.
+        OPENPOST_ADMIN_ONLY_FEATURES: "none",
       },
       command: [
         // Start from a fresh, empty database; the server migrates it on boot.
