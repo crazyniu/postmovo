@@ -47,6 +47,7 @@
 		reposts: () => import('#lib/components/repost-automation-settings.svelte'),
 		schedule: () => import('#lib/components/settings/ScheduleSettingsTab.svelte'),
 		members: () => import('#lib/components/workspace-team-settings.svelte'),
+		channels: () => import('#lib/postmovo/channels/channels-panel.svelte'),
 		tags: () => import('#lib/postmovo/tags/tags-panel.svelte'),
 		'saved-replies': () => import('#lib/postmovo/replies/saved-replies-panel.svelte'),
 		people: () => import('#lib/components/organization-people-settings.svelte'),
@@ -293,6 +294,11 @@
 							{#if panels['developer']}
 								{@const DeveloperSettingsTab = panels['developer'].default}
 								<DeveloperSettingsTab />
+							{/if}
+						{:else if activeSettingsTab === 'channels'}
+							{#if panels['channels']}
+								{@const ChannelsPanel = panels['channels'].default}
+								<ChannelsPanel />
 							{/if}
 						{:else if activeSettingsTab === 'tags'}
 							{#if panels['tags']}

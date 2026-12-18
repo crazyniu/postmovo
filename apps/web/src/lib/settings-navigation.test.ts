@@ -55,6 +55,7 @@ describe('settings destinations by role', () => {
 			'brand',
 			'schedule',
 			'members',
+			'channels',
 			'tags',
 			'saved-replies',
 			'people',
@@ -78,10 +79,15 @@ describe('settings destinations by role', () => {
 			...personal,
 			'brand',
 			'members',
+			'channels',
 			'tags',
 			'saved-replies'
 		]);
-		expect(visible(access(member('viewer', 'member')))).toEqual([...personal, 'members']);
+		expect(visible(access(member('viewer', 'member')))).toEqual([
+			...personal,
+			'members',
+			'channels'
+		]);
 		expect(visible(access(member('admin', 'member')))).toEqual([
 			...personal,
 			'general',
@@ -89,6 +95,7 @@ describe('settings destinations by role', () => {
 			'brand',
 			'schedule',
 			'members',
+			'channels',
 			'tags',
 			'saved-replies'
 		]);

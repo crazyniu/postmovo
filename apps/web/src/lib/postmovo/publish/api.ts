@@ -50,3 +50,17 @@ export async function addToQueue(publication: Publication): Promise<void> {
 	if (result.error) throw apiProblem(result);
 	refreshPublishViews(publication.workspace_id);
 }
+
+// Calendar drag: one channel's post takes a new time; the others keep theirs.
+export async function rescheduleVariant(
+	publication: Publication,
+	variantId: string,
+	scheduledAt: string
+): Promise<void> {
+	const result = await client.POST('/publications/{id}/variants/{variant_id}/reschedule', {
+		params: { path: { id: publication.id, variant_id: variantId } },
+		body: { expected_revision: publication.revision, scheduled_at: scheduledAt }
+	});
+	if (result.error) throw apiProblem(result);
+	refreshPublishViews(publication.workspace_id);
+}
