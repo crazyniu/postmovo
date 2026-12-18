@@ -36910,6 +36910,16 @@
 						}
 					},
 					{
+						"description": "Optional comma-separated tag IDs; keeps content whose post carries any of them",
+						"explode": false,
+						"in": "query",
+						"name": "tag_ids",
+						"schema": {
+							"description": "Optional comma-separated tag IDs; keeps content whose post carries any of them",
+							"type": "string"
+						}
+					},
+					{
 						"description": "Stored result ordering",
 						"explode": false,
 						"in": "query",

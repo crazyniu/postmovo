@@ -24959,6 +24959,8 @@ export interface operations {
                 account_id?: string;
                 /** @description Optional comma-separated social account IDs, combined with account_id */
                 account_ids?: string;
+                /** @description Optional comma-separated tag IDs; keeps content whose post carries any of them */
+                tag_ids?: string;
                 /** @description Stored result ordering */
                 sort?: "engagement" | "views" | "visibility" | "newest";
                 /** @description Opaque source-bound content cursor */

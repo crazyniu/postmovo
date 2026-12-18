@@ -39,6 +39,7 @@ type GetAnalyticsOverviewInput struct {
 	To          string `query:"to" doc:"Inclusive end date (YYYY-MM-DD) in the Workspace timezone, supplied together with from"`
 	AccountID   string `query:"account_id" doc:"Optional social account ID used to filter results and content totals"`
 	AccountIDs  string `query:"account_ids" doc:"Optional comma-separated social account IDs, combined with account_id"`
+	TagIDs      string `query:"tag_ids" doc:"Optional comma-separated tag IDs; keeps content whose post carries any of them"`
 	Sort        string `query:"sort" default:"engagement" enum:"engagement,views,visibility,newest" doc:"Stored result ordering"`
 	Cursor      string `query:"cursor" doc:"Opaque source-bound content cursor"`
 	Limit       int    `query:"limit" default:"50" minimum:"1" maximum:"100" doc:"Content results per page"`
@@ -105,6 +106,7 @@ func (h *AnalyticsHandler) RegisterRoutes(api huma.API) {
 		}
 		overview, err := h.service.OverviewWithOptions(ctx, input.WorkspaceID, input.Days, analyticsservice.OverviewOptions{
 			From: input.From, To: input.To, AccountID: input.AccountID, AccountIDs: strings.Split(input.AccountIDs, ","),
+			TagIDs: strings.Split(input.TagIDs, ","),
 			Sort:   input.Sort,
 			Cursor: input.Cursor,
 			Limit:  input.Limit,

@@ -187,9 +187,11 @@ type OverviewOptions struct {
 	To         string
 	AccountID  string
 	AccountIDs []string
-	Sort       string
-	Cursor     string
-	Limit      int
+	// TagIDs (PostMovo fork) keeps content whose post carries any of these tags.
+	TagIDs []string
+	Sort   string
+	Cursor string
+	Limit  int
 	// Unpaged returns every matching content row in one pass, with no cursor.
 	// Exports use it so a large workspace is not recomputed once per page.
 	Unpaged bool
@@ -255,11 +257,11 @@ func (s *Service) OverviewWithOptions(ctx context.Context, workspaceID string, d
 	result.Summary.Followers = selectedFollowerSummary(selectedAccounts)
 	result.FollowerSeries = combinedFollowerSeries(selectedAccounts)
 	result.Trends.Followers = dailyFollowerTrend(selectedAccounts)
-	result.Trends.Engagement, result.Trends.Views, result.Trends.Visibility, err = s.loadDailyContentTrends(ctx, workspaceID, start, end, options.AccountIDs, location)
+	result.Trends.Engagement, result.Trends.Views, result.Trends.Visibility, err = s.loadDailyContentTrends(ctx, workspaceID, start, end, options.AccountIDs, options.TagIDs, location)
 	if err != nil {
 		return Overview{}, err
 	}
-	allContent, err := s.loadManagedContent(ctx, workspaceID, start, end, options.AccountIDs, accountByID, now)
+	allContent, err := s.loadManagedContent(ctx, workspaceID, start, end, options.AccountIDs, options.TagIDs, accountByID, now)
 	if err != nil {
 		return Overview{}, err
 	}
@@ -330,6 +332,7 @@ func normalizeOverviewOptions(options OverviewOptions) OverviewOptions {
 	if len(options.AccountIDs) == 1 {
 		options.AccountID = options.AccountIDs[0]
 	}
+	options.TagIDs = normalizedOverviewAccountIDs("", options.TagIDs)
 	options.Sort = strings.ToLower(strings.TrimSpace(options.Sort))
 	switch options.Sort {
 	case "views", "visibility", "newest":
@@ -704,6 +707,7 @@ type overviewCursor struct {
 	Offset      int       `json:"offset"`
 	AccountID   string    `json:"account_id"`
 	AccountIDs  []string  `json:"account_ids,omitempty"`
+	TagIDs      []string  `json:"tag_ids,omitempty"`
 	Sort        string    `json:"sort"`
 	Days        int       `json:"days"`
 	From        string    `json:"from,omitempty"`
@@ -795,7 +799,7 @@ func (s *Service) loadManagedContent(
 	ctx context.Context,
 	workspaceID string,
 	start, end time.Time,
-	accountIDs []string,
+	accountIDs, tagIDs []string,
 	accountByID map[string]models.SocialAccount,
 	now time.Time,
 ) ([]ContentOverview, error) {
@@ -809,6 +813,9 @@ func (s *Service) loadManagedContent(
 		Where("COALESCE(publication.actual_run_at, publication.updated_at) < ?", end)
 	if len(accountIDs) > 0 {
 		query = query.Where("rendition.social_account_id IN (?)", bun.List(accountIDs))
+	}
+	if len(tagIDs) > 0 {
+		query = query.Where("rendition.publication_id IN (SELECT publication_id FROM publication_tags WHERE tag_id IN (?))", bun.List(tagIDs))
 	}
 	if err := query.Scan(ctx); err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return nil, fmt.Errorf("load managed whole-account content: %w", err)

@@ -109,12 +109,18 @@ func (s *Service) decodeSignedOverviewCursor(workspaceID string, options Overvie
 		return overviewCursor{}, ErrInvalidOverviewCursor
 	}
 	var cursor overviewCursor
-	if json.Unmarshal(decoded, &cursor) != nil || cursor.Offset < 0 || cursor.WorkspaceID != workspaceID ||
-		!slices.Equal(normalizedOverviewAccountIDs(cursor.AccountID, cursor.AccountIDs), normalizedOverviewAccountIDs(options.AccountID, options.AccountIDs)) || cursor.Sort != options.Sort || cursor.Days != days || cursor.From != options.From || cursor.To != options.To ||
-		cursor.Revision == "" || cursor.RangeEnd.IsZero() {
+	if json.Unmarshal(decoded, &cursor) != nil || !cursor.matches(workspaceID, options, days) {
 		return overviewCursor{}, ErrInvalidOverviewCursor
 	}
 	return cursor, nil
+}
+
+func (cursor overviewCursor) matches(workspaceID string, options OverviewOptions, days int) bool {
+	return cursor.Offset >= 0 && cursor.WorkspaceID == workspaceID &&
+		slices.Equal(normalizedOverviewAccountIDs(cursor.AccountID, cursor.AccountIDs), normalizedOverviewAccountIDs(options.AccountID, options.AccountIDs)) &&
+		slices.Equal(normalizedOverviewAccountIDs("", cursor.TagIDs), options.TagIDs) &&
+		cursor.Sort == options.Sort && cursor.Days == days && cursor.From == options.From && cursor.To == options.To &&
+		cursor.Revision != "" && !cursor.RangeEnd.IsZero()
 }
 
 func (s *Service) decodeOverviewOffset(workspaceID string, options OverviewOptions, days, total int, populationRevision string) (int, error) {
@@ -133,7 +139,7 @@ func (s *Service) encodeOverviewNextCursor(workspaceID string, offset, pageSize,
 	if nextOffset >= total {
 		return ""
 	}
-	next, _ := json.Marshal(overviewCursor{WorkspaceID: workspaceID, Offset: nextOffset, AccountID: options.AccountID, AccountIDs: options.AccountIDs, Sort: options.Sort, Days: days, From: options.From, To: options.To, Revision: populationRevision, RangeEnd: rangeEnd.UTC()})
+	next, _ := json.Marshal(overviewCursor{WorkspaceID: workspaceID, Offset: nextOffset, AccountID: options.AccountID, AccountIDs: options.AccountIDs, TagIDs: options.TagIDs, Sort: options.Sort, Days: days, From: options.From, To: options.To, Revision: populationRevision, RangeEnd: rangeEnd.UTC()})
 	signature := hmac.New(sha256.New, s.cursorSigningKey)
 	_, _ = signature.Write(next)
 	return base64.RawURLEncoding.EncodeToString(next) + "." + base64.RawURLEncoding.EncodeToString(signature.Sum(nil))
