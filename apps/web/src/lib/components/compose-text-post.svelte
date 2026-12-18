@@ -98,9 +98,9 @@
 	import { getOptionalUnsavedChanges } from '#lib/unsaved-changes.svelte.ts';
 	import { Button } from '@openpost/ui/components/button';
 	import { Input } from '@openpost/ui/components/input';
-	import SocialSetControl from './social-set-control.svelte';
+	import SocialSetControl from '#lib/postmovo/composer/channel-picker.svelte';
 	import ComposerRequiredFields from './composer-required-fields.svelte';
-	import ComposerPublishActions from './composer-publish-actions.svelte';
+	import ComposerPublishActions from '#lib/postmovo/composer/delivery-actions.svelte';
 	import ComposerAIActionButton from './composer-ai-action-button.svelte';
 	import ComposerVoiceChip from '#lib/postmovo/studio-voice-chip.svelte';
 	import ComposerPromptNote from './compose/composer-prompt-note.svelte';
@@ -5327,6 +5327,8 @@
 	{#key autoSavesDraft}
 		<ComposerPublishActions
 			class={className}
+			queued={!hasSchedule}
+			when={hasSchedule ? scheduleLabel : queueSlotLabel}
 			{scheduleLabel}
 			{busy}
 			deleting={isDeleting}
@@ -5501,14 +5503,7 @@
 				>
 					<ThemeIcon role="eye" class="size-4" />
 				</Button>
-
-				{@render deliveryActions()}
 			</div>
-			<DestinationNoticeList
-				notices={publishNotices}
-				accountLabels={deliveryAccountLabels}
-				class="basis-full text-end"
-			/>
 		</div>
 	{/if}
 
@@ -6360,19 +6355,17 @@
 			</aside>
 		{/if}
 	</div>
-	{#if !desktopComposerControls.current}
-		<div
-			class="shrink-0 border-t bg-background/95 px-3 py-2 backdrop-blur-md"
-			data-testid="mobile-composer-action-bar"
-		>
-			<DestinationNoticeList
-				notices={publishNotices}
-				accountLabels={deliveryAccountLabels}
-				class="mb-2"
-			/>
-			{@render deliveryActions('w-full')}
-		</div>
-	{/if}
+	<div
+		class="shrink-0 border-t bg-background/95 px-3 py-2 backdrop-blur-md md:px-4 md:py-3"
+		data-testid="mobile-composer-action-bar"
+	>
+		<DestinationNoticeList
+			notices={publishNotices}
+			accountLabels={deliveryAccountLabels}
+			class="mb-2"
+		/>
+		{@render deliveryActions('w-full')}
+	</div>
 </div>
 
 {#snippet previewHeading(account: SocialAccount)}
