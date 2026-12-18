@@ -1,8 +1,13 @@
 <script lang="ts">
 	import { untrack, type Snippet } from 'svelte';
 	import * as Sidebar from '@openpost/ui/components/sidebar';
-	import SidebarLeft from './sidebar-left.svelte';
+	import PostMovoSidebar from './postmovo-sidebar.svelte';
 	import MobileBottomNav from './mobile-bottom-nav.svelte';
+	import PostMovoMobileNav from './postmovo-mobile-nav.svelte';
+	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
+	import { ui } from '#lib/stores/ui.svelte.ts';
+	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import NotificationBell from './notification-bell.svelte';
 	import MobileWorkspaceSwitcher from './mobile-workspace-switcher.svelte';
 	import BillingRecoveryNotice from './billing-recovery-notice.svelte';
@@ -20,6 +25,10 @@
 	const confined = $derived(isConfinedApprover(workspaceCtx.currentWorkspace));
 
 	$effect(() => trackOnScreenKeyboard());
+
+	function startNewPost(event: MouseEvent) {
+		if (!ui.startNewPost() || page.url.pathname === '/') event.preventDefault();
+	}
 
 	$effect(() => {
 		const workspaceId = workspaceCtx.currentWorkspace?.id ?? '';
@@ -42,18 +51,33 @@
 	class="max-md:h-auto max-md:min-h-svh md:pt-[env(safe-area-inset-top)]"
 	style="--mobile-bottom-nav-height: 3.5rem; --mobile-bottom-nav-clearance: calc(var(--mobile-bottom-nav-height) + env(safe-area-inset-bottom));"
 >
-	<SidebarLeft />
+	<PostMovoSidebar />
 	<Sidebar.Inset
 		id="main-content"
 		tabindex={-1}
-		class="pb-[var(--mobile-bottom-nav-clearance)] md:overflow-hidden md:pb-0"
+		class="pb-[var(--mobile-bottom-nav-clearance)] md:overflow-hidden md:pb-0 md:peer-data-[variant=inset]:border md:peer-data-[variant=inset]:shadow-none"
 	>
 		<div
 			data-keyboard-collapse
 			class="sticky top-0 z-30 flex min-h-12 shrink-0 items-center justify-between gap-3 border-b bg-background/96 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-md md:hidden"
 		>
 			<MobileWorkspaceSwitcher />
-			<NotificationBell />
+			<div class="flex items-center gap-1">
+				{#if workspaceCtx.currentWorkspace?.can_edit}
+					<!-- PostMovo fork: New lives in the phone top bar, as in Buffer. -->
+					<a
+						href={resolve('/')}
+						class="flex h-9 items-center gap-1.5 rounded-full bg-primary/10 px-3.5 text-sm font-semibold text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [@media(pointer:coarse)]:h-11"
+						aria-label={m.common_new_post()}
+						data-testid="mobile-new-post"
+						onclick={startNewPost}
+					>
+						<ThemeIcon role="add" class="size-4" />
+						{m.sidebar_new()}
+					</a>
+				{/if}
+				<NotificationBell />
+			</div>
 		</div>
 		{#if !confined}
 			<BillingRecoveryNotice workspaceID={workspaceCtx.currentWorkspace?.id ?? ''} />
@@ -61,7 +85,7 @@
 		<div class="flex min-h-0 flex-1 flex-col md:overflow-auto">
 			{@render children()}
 		</div>
-		<MobileBottomNav />
+		{#if confined}<MobileBottomNav />{:else}<PostMovoMobileNav />{/if}
 		<DayPostsModal />
 		<FeedbackDialog />
 		<PersonalPreferencesDialog />

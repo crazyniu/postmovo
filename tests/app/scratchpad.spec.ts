@@ -646,7 +646,7 @@ test("saving a draft locks suggested edits until the handoff finishes", async ({
     await pending;
     try {
       await expect(action).toBeDisabled({ timeout: 1500 });
-      await page.getByRole("link", { name: "Posts", exact: true }).click();
+      await page.getByRole("link", { name: "Publish", exact: true }).click();
     } finally {
       release();
     }
@@ -890,7 +890,7 @@ test("a link clicked during draft handoff opens after the draft is saved", async
   await page.getByRole("button", { name: "Save draft", exact: true }).click();
   await pending;
   try {
-    await page.getByRole("link", { name: "Posts", exact: true }).click();
+    await page.getByRole("link", { name: "Publish", exact: true }).click();
     await expect(page).toHaveURL(/\/ideate$/);
   } finally {
     release();

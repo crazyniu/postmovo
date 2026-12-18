@@ -4894,6 +4894,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/posting-schedules/channel-queue-counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Count each channel's queued posts
+         * @description Returns how many scheduled posts wait to go out on each channel of the workspace.
+         */
+        get: operations["list-channel-queue-counts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/posting-schedules/channel-settings": {
         parameters: {
             query?: never;
@@ -9081,6 +9101,15 @@ export interface components {
             email_frequency: "off" | "immediate" | "daily";
             in_app: boolean;
         };
+        ChannelQueueCount: {
+            /**
+             * Format: int64
+             * @description Scheduled posts that have not gone out yet
+             */
+            queued: number;
+            /** @description Channel */
+            social_account_id: string;
+        };
         ChannelQueueSettings: {
             /**
              * Format: uri
@@ -13094,6 +13123,16 @@ export interface components {
             /** Format: date-time */
             switch_at?: string;
             targets?: components["schemas"]["TrackedLinkTarget"][] | null;
+        };
+        ListChannelQueueCountsOutputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/ListChannelQueueCountsOutputBody.json
+             */
+            readonly $schema?: string;
+            /** @description Channels with at least one queued post */
+            items: components["schemas"]["ChannelQueueCount"][] | null;
         };
         ListImageEditorDesignsOutputBody: {
             /**
@@ -39424,6 +39463,65 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DeletePostingScheduleOutputBody"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "list-channel-queue-counts": {
+        parameters: {
+            query: {
+                /** @description Workspace ID */
+                workspace_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListChannelQueueCountsOutputBody"];
                 };
             };
             /** @description Bad Request */

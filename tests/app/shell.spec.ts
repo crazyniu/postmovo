@@ -16,23 +16,25 @@ test.describe("navigation organization", () => {
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto("/publications");
     const workNavigation = page.getByTestId("sidebar-workspace-navigation");
+    // The browser suite releases every admin-only area, so they join the main list.
     for (const name of [
-      "Posts",
-      "Inbox",
-      "Analytics",
       "Create",
+      "Publish",
+      "Community",
+      "Insights",
       "Studio",
-      "Media",
+      "Media library",
       "Automations",
     ]) {
       await expect(workNavigation.getByRole("link", { name, exact: true })).toBeVisible();
     }
-    const footerNavigation = page.getByTestId("sidebar-footer-navigation");
-    for (const name of ["Accounts", "Settings"]) {
-      await expect(footerNavigation.getByRole("link", { name, exact: true })).toBeVisible();
-    }
+    await expect(page.getByTestId("sidebar-admin-only")).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Channel settings", exact: true })).toBeVisible();
     await expect(page.getByTestId("sidebar-new-post")).toHaveAccessibleName("New post");
-    await page.getByTestId("profile-menu-trigger").click();
+    await page.getByTestId("workspace-menu-trigger").click();
+    await expect(
+      page.getByRole("menuitem", { name: "Workspace settings", exact: true }),
+    ).toBeVisible();
     await expect(
       page.getByRole("menuitem", { name: "Profile settings", exact: true }),
     ).toBeVisible();
@@ -58,7 +60,7 @@ test.describe("navigation organization", () => {
       page.getByRole("menuitem", { name: "Connected accounts", exact: true }),
     ).toHaveCount(0);
     await page.keyboard.press("Escape");
-    await footerNavigation.getByRole("link", { name: "Accounts", exact: true }).click();
+    await page.getByRole("link", { name: "Channel settings", exact: true }).click();
     await expect(page).toHaveURL(/\/accounts$/);
     // URLs shaped like navigation labels open the route that owns them.
     await page.goto("/posts");
@@ -69,7 +71,7 @@ test.describe("navigation organization", () => {
       .click();
     await expect(page).toHaveURL(/\/calendar$/);
     await page.goto("/media");
-    await workNavigation.getByRole("link", { name: "Posts", exact: true }).click();
+    await workNavigation.getByRole("link", { name: "Publish", exact: true }).click();
     await expect(page).toHaveURL(/\/calendar$/);
     await page.reload();
     await page
@@ -83,10 +85,10 @@ test.describe("navigation organization", () => {
     });
     await collapse.focus();
     await page.keyboard.press("Enter");
-    for (const name of ["Posts", "Inbox", "Analytics", "Media"]) {
+    for (const name of ["Publish", "Community", "Insights", "Media library"]) {
       await expect(workNavigation.getByRole("link", { name, exact: true })).toBeVisible();
     }
-    await workNavigation.getByRole("link", { name: "Media", exact: true }).focus();
+    await workNavigation.getByRole("link", { name: "Media library", exact: true }).focus();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/media$/);
     expect(errors).toEqual([]);
@@ -379,7 +381,7 @@ test.describe("workspace switcher", () => {
     await expect(workspaceButton).toContainText(firstName);
     await page
       .getByTestId("sidebar-workspace-navigation")
-      .getByRole("link", { name: "Inbox", exact: true })
+      .getByRole("link", { name: "Community", exact: true })
       .click();
     await expect(page).toHaveURL(/\/inbox\/engagement/);
     await expect(
