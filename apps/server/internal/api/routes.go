@@ -339,6 +339,7 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	publications.publication.RegisterScratchpadRoutes(api)
 	publications.publication.RegisterChannelQueueRoutes(api)
 	publications.publication.RegisterRescheduleRoutes(api)
+	publications.publication.RegisterQueuePauseRoutes(api)
 	publications.build.RegisterRoutes(api)
 	handlers.NewRepurposeHandler(deps.RepurposeSuggestions, deps.Authenticator).RegisterRoutes(api)
 	handlers.NewImageGenerationHandler(deps.ImageGeneration, deps.Authenticator).RegisterRoutes(api)

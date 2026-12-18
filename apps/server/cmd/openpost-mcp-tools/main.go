@@ -27,7 +27,7 @@ var groups = []group{
 	}},
 	{"Posts", "Create a post, adjust each network's variant, and schedule or publish it.", []string{
 		"create_post", "list_posts", "get_post", "update_post", "set_post_variants", "preview_text_card", "validate_post",
-		"suggest_next_slot", "add_post_to_queue", "schedule_post", "cancel_post", "publish_post_now", "delete_post",
+		"suggest_next_slot", "add_post_to_queue", "pause_channel_queue", "resume_channel_queue", "schedule_post", "cancel_post", "publish_post_now", "delete_post",
 	}},
 	{"Delivery and results", "Follow what happened after publishing, retry what failed, and read metrics.", []string{
 		"list_post_events", "retry_failed_variants", "retry_variant", "reply_to_variant", "get_post_metrics",

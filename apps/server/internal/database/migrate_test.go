@@ -22,8 +22,8 @@ import (
 // content_freshness_assessments (0092), and PostMovo's channel_queue_settings (9002),
 // idea_groups and idea_placements (9003), and content_tags, publication_tags
 // and idea_tags (9004), saved_replies (9005), post_templates (9006), and content_feeds and
-// content_feed_items (9007).
-const v8Tables = 241
+// content_feed_items (9007), and channel_queue_pauses (9008).
+const v8Tables = 242
 
 func appliedSchemaVersions(t *testing.T, db *bun.DB) []int64 {
 	t.Helper()

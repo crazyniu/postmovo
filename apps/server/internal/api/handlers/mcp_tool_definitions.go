@@ -923,6 +923,8 @@ var mcpToolStatuses = map[string]mcpToolStatus{
 	mcpToolValidatePub:    {Invoking: "Validating post", Invoked: "Post validated"},
 	mcpToolSchedulePub:    {Invoking: "Scheduling post", Invoked: "Post scheduled"},
 	mcpToolAddToQueue:     {Invoking: "Adding post to queue", Invoked: "Post queued"},
+	mcpToolPauseQueue:     {Invoking: "Pausing queue", Invoked: "Queue paused"},
+	mcpToolResumeQueue:    {Invoking: "Resuming queue", Invoked: "Queue resumed"},
 	mcpToolCancelPub:      {Invoking: "Cancelling post", Invoked: "Post cancelled"},
 	mcpToolPublishPubNow:  {Invoking: "Queueing post", Invoked: "Post queued"},
 	mcpToolDeletePub:      {Invoking: "Deleting post", Invoked: "Post deleted"},
@@ -1016,6 +1018,8 @@ func mcpToolOutputSchema(toolName string) map[string]any {
 		return mcpAuthoringSchema[mcpContentWeek]()
 	case mcpToolUsage:
 		return mcpAuthoringSchema[mcpUsage]()
+	case mcpToolPauseQueue, mcpToolResumeQueue:
+		return mcpAuthoringSchema[ChannelQueueState]()
 	case mcpToolInboxList:
 		return mcpAuthoringSchema[EngagementPage]()
 	case mcpToolInboxGet:

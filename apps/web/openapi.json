@@ -3755,6 +3755,43 @@
 				"required": ["social_account_id", "timezone", "workspace_timezone", "effective_timezone"],
 				"type": "object"
 			},
+			"ChannelQueueState": {
+				"additionalProperties": false,
+				"properties": {
+					"$schema": {
+						"description": "A URL to the JSON Schema for this object.",
+						"examples": ["https://example.com/api/v1/schemas/ChannelQueueState.json"],
+						"format": "uri",
+						"readOnly": true,
+						"type": "string"
+					},
+					"moved": {
+						"description": "Posts that resuming moved to new posting times",
+						"format": "int64",
+						"type": "integer"
+					},
+					"not_moved": {
+						"description": "Overdue posts resuming could not move; reschedule them by hand",
+						"format": "int64",
+						"type": "integer"
+					},
+					"paused": {
+						"description": "Whether the queue is paused",
+						"type": "boolean"
+					},
+					"paused_at": {
+						"description": "When the queue was paused",
+						"format": "date-time",
+						"type": "string"
+					},
+					"social_account_id": {
+						"description": "Channel",
+						"type": "string"
+					}
+				},
+				"required": ["social_account_id", "paused", "moved", "not_moved"],
+				"type": "object"
+			},
 			"CheckContentFreshnessInputBody": {
 				"additionalProperties": false,
 				"properties": {
@@ -13694,6 +13731,27 @@
 				"required": ["templates"],
 				"type": "object"
 			},
+			"ListQueuePausesOutputBody": {
+				"additionalProperties": false,
+				"properties": {
+					"$schema": {
+						"description": "A URL to the JSON Schema for this object.",
+						"examples": ["https://example.com/api/v1/schemas/ListQueuePausesOutputBody.json"],
+						"format": "uri",
+						"readOnly": true,
+						"type": "string"
+					},
+					"items": {
+						"description": "Channels whose queue is paused",
+						"items": {
+							"$ref": "#/components/schemas/QueuePause"
+						},
+						"type": ["array", "null"]
+					}
+				},
+				"required": ["items"],
+				"type": "object"
+			},
 			"ListResult": {
 				"additionalProperties": false,
 				"properties": {
@@ -19852,6 +19910,22 @@
 					"catalog_version",
 					"expires_at"
 				],
+				"type": "object"
+			},
+			"QueuePause": {
+				"additionalProperties": false,
+				"properties": {
+					"paused_at": {
+						"description": "When the queue was paused",
+						"format": "date-time",
+						"type": "string"
+					},
+					"social_account_id": {
+						"description": "Channel",
+						"type": "string"
+					}
+				},
+				"required": ["social_account_id", "paused_at"],
 				"type": "object"
 			},
 			"QueuePublicationInputBody": {
@@ -34834,6 +34908,150 @@
 				},
 				"summary": "Refresh a connected account's provider profile metadata",
 				"tags": ["Accounts"]
+			}
+		},
+		"/accounts/{id}/queue/pause": {
+			"post": {
+				"description": "Holds the channel's scheduled posts until the queue resumes. Share now still publishes. Pausing a paused queue changes nothing.",
+				"operationId": "pause-channel-queue",
+				"parameters": [
+					{
+						"description": "Channel (social account) ID",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"description": "Channel (social account) ID",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ChannelQueueState"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"403": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Not Found"
+					},
+					"422": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Unprocessable Entity"
+					},
+					"500": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Internal Server Error"
+					}
+				},
+				"summary": "Pause a channel's queue",
+				"tags": ["Posting Schedules"]
+			}
+		},
+		"/accounts/{id}/queue/resume": {
+			"post": {
+				"description": "Resumes the channel's queue. Posts whose time passed while it was paused move to the channel's next free posting times in their original order; later posts keep their times.",
+				"operationId": "resume-channel-queue",
+				"parameters": [
+					{
+						"description": "Channel (social account) ID",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"description": "Channel (social account) ID",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ChannelQueueState"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"403": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Not Found"
+					},
+					"422": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Unprocessable Entity"
+					},
+					"500": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Internal Server Error"
+					}
+				},
+				"summary": "Resume a channel's queue",
+				"tags": ["Posting Schedules"]
 			}
 		},
 		"/accounts/{platform}/auth-url": {
@@ -58505,6 +58723,79 @@
 						}
 					]
 				}
+			}
+		},
+		"/posting-schedules/queue-pauses": {
+			"get": {
+				"description": "Returns the workspace's channels whose queue is paused.",
+				"operationId": "list-queue-pauses",
+				"parameters": [
+					{
+						"description": "Workspace ID",
+						"explode": false,
+						"in": "query",
+						"name": "workspace_id",
+						"required": true,
+						"schema": {
+							"description": "Workspace ID",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ListQueuePausesOutputBody"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Bad Request"
+					},
+					"403": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Forbidden"
+					},
+					"422": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Unprocessable Entity"
+					},
+					"500": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Internal Server Error"
+					}
+				},
+				"summary": "List paused queues",
+				"tags": ["Posting Schedules"]
 			}
 		},
 		"/posting-schedules/suggest": {
