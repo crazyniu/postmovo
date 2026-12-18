@@ -1,5 +1,6 @@
 import type { ReadonlyURL } from '$app/state';
 import { settingsTabHidden } from '#lib/postmovo/settings-areas.ts';
+import { postmovoSettingsLabel } from '#lib/postmovo/settings-groups.ts';
 import { m } from '#lib/paraglide/messages.js';
 import type { ThemeIconRole } from '@openpost/ui/themes/index';
 import { isSettingsTabAvailable } from '#lib/app-navigation.ts';
@@ -379,7 +380,8 @@ export function settingsTabRedirect(id: SettingsDestinationID, url: ReadonlyURL)
 }
 
 function resolveSettingsDestination(destination: DeclaredSettingsDestination): SettingsDestination {
-	const label = destination.label();
+	// PostMovo fork: Buffer's names for Team, API and billing.
+	const label = postmovoSettingsLabel(destination.id) ?? destination.label();
 	return {
 		id: destination.id,
 		group: destination.group,

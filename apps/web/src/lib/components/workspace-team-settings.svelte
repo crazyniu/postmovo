@@ -47,6 +47,8 @@
 		WorkspaceTeam
 	} from '#lib/settings/settings-data.ts';
 	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
+	import { createQuery } from '@tanstack/svelte-query';
+	import { featureVisibilityQueryOptions } from '#lib/postmovo/shell.ts';
 
 	type WorkspaceRole = 'admin' | 'editor' | 'approver' | 'viewer';
 	type InvitationStatus = WorkspaceInvitation['status'];
@@ -99,13 +101,17 @@
 	let mutationScope = '';
 
 	const canManage = $derived(team?.can_manage ?? false);
+	// PostMovo fork: access history is the admin-only audit log; people it is
+	// hidden from never ask for it.
+	const featureVisibility = createQuery(() => featureVisibilityQueryOptions());
+	const auditHidden = $derived((featureVisibility.data?.hidden ?? []).includes('audit_log'));
 	const reportInitialLoad = registerSettingsInitialLoad(SETTINGS_INITIAL_LOAD_PARTICIPANT.members);
 	$effect(() => {
 		// Load-state reads stay unconditional so the effect keeps tracking them even
 		// when an earlier term short-circuits; otherwise the boundary never settles.
 		const scopeStale = loadedWorkspaceID !== workspaceID && !loadError;
 		const waitingForTeam = loading && !team;
-		const waitingForAudit = Boolean(team?.can_manage) && !auditReady && !auditError;
+		const waitingForAudit = Boolean(team?.can_manage) && !auditHidden && !auditReady && !auditError;
 		reportInitialLoad(
 			Boolean(active && workspaceID && (scopeStale || waitingForTeam || waitingForAudit))
 		);
@@ -333,6 +339,7 @@
 	}
 
 	async function loadAudit(targetWorkspaceID: string, sequence = requestSequence) {
+		if (auditHidden) return;
 		const options = workspaceAccessAuditQueryOptions(
 			workspaceSettingsQueryAPI,
 			targetWorkspaceID,
@@ -859,6 +866,7 @@
 			<div class="lg:pt-[21px]">
 				<Button
 					type="submit"
+					variant="focal"
 					class="w-full lg:w-auto"
 					disabled={Boolean(busyKey) || !inviteEmail.trim()}
 				>
@@ -1121,7 +1129,7 @@
 		</div>
 	{/if}
 
-	{#if canManage}
+	{#if canManage && !auditHidden}
 		<section class="mt-10 space-y-3" aria-labelledby="team-access-history-heading">
 			<div>
 				<h2 id="team-access-history-heading" class="text-base font-semibold">
