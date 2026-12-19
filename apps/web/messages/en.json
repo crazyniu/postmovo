@@ -8677,7 +8677,6 @@
 	"postmovo_sidebar_channel_settings": "Channel settings",
 	"postmovo_sidebar_connect_channel": "Connect a channel",
 	"postmovo_sidebar_connect_more": "Connect more channels",
-	"postmovo_sidebar_reconnect": "Reconnect needed",
 	"postmovo_sidebar_new_post_for": "New post for {channel}",
 	"postmovo_sidebar_channel_pages": "Pages for {channel}",
 	"postmovo_sidebar_channel_problem": "There is a problem with this channel. Refresh it to keep posting.",
@@ -8979,7 +8978,6 @@
 	"postmovo_channels_summary_one": "{count} channel connected",
 	"postmovo_channels_load_failed": "Couldn’t load your channels.",
 	"postmovo_channels_empty": "Connect a channel to start posting",
-	"postmovo_channels_connected": "Connected",
 	"postmovo_team_invite": "Invite",
 	"postmovo_team_invite_title": "Invite to {workspace}",
 	"postmovo_queue_pause_hint": "Stop sending this channel’s posts without deleting them. Other channels keep posting.",
@@ -9090,5 +9088,6 @@
 	"postmovo_connect_kind_linkedin": "Page or Profile",
 	"postmovo_connect_kind_pinterest": "Business account",
 	"postmovo_connect_kind_mastodon": "Account on any server",
-	"postmovo_connect_kind_google_business": "Business Profile"
+	"postmovo_connect_kind_google_business": "Business Profile",
+	"postmovo_channels_needs_refresh": "Requires refreshing"
 }

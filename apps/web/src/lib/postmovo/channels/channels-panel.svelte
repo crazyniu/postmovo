@@ -1,21 +1,17 @@
 <script lang="ts">
 	// PostMovo fork: Buffer's Settings › Channels. Every channel with its state,
 	// Connect a channel, and per channel its posting schedule, Reconnect and
-	// Disconnect. Connecting reuses upstream's connect-only account flow.
-	import { goto } from '$app/navigation';
+	// Disconnect, and Pause queue. Connecting reuses upstream's connect-only account flow.
 	import { createQuery } from '@tanstack/svelte-query';
 	import { workspaceAccountsQueryOptions } from '@openpost/query-catalog';
 	import { Button } from '@openpost/ui/components/button';
-	import * as DropdownMenu from '@openpost/ui/components/dropdown-menu';
 	import { Skeleton } from '@openpost/ui/components/skeleton';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { client, type SocialAccount } from '#lib/api/client.ts';
-	import { resolveAppPath } from '#lib/app-path.ts';
 	import { accountKindLabel } from '#lib/components/account-presentation.ts';
 	import ConnectDialog from '#lib/components/compose/composer-connect-dialog.svelte';
 	import DestructiveConfirmDialog from '#lib/components/destructive-confirm-dialog.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
-	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
 	import type { DestructiveActionOutcome } from '#lib/destructive-action-outcome.ts';
 	import { apiProblem, toUserMessage } from '#lib/errors.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -26,6 +22,10 @@
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { showToast } from '#lib/toast.ts';
 	import { getPlatformName } from '#lib/utils.ts';
+	import { queuePausesQueryOptions } from '../shell.ts';
+	import ChannelRow from './channel-row.svelte';
+	import QueuePauseConfirm from './queue-pause-confirm.svelte';
+	import { resumeQueue } from './queue-pause.ts';
 
 	const workspace = $derived(workspaceCtx.currentWorkspace);
 	const workspaceId = $derived(workspace?.id ?? '');
@@ -35,6 +35,15 @@
 		enabled: Boolean(workspaceId)
 	}));
 	const channels = $derived(accounts.data ?? []);
+	const pauses = createQuery(() => ({
+		...queuePausesQueryOptions(workspaceId),
+		enabled: Boolean(workspaceId)
+	}));
+	const pausedChannels = $derived(
+		new Set((pauses.data ?? []).map((pause) => pause.social_account_id))
+	);
+	let pausing = $state.raw<SocialAccount>();
+	let pauseOpen = $state(false);
 
 	let connectOpen = $state(false);
 	// Reconnect goes straight to the channel's network sign-in.
@@ -116,72 +125,34 @@
 {:else}
 	<ul class="divide-y rounded-xl border" data-testid="settings-channels">
 		{#each channels as channel (channel.id)}
-			{@const scheduleHref = resolveAppPath(`/channels/${encodeURIComponent(channel.id)}`)}
-			<li class="flex flex-wrap items-center gap-3 px-4 py-3">
-				<SocialAccountAvatar
-					name={channelName(channel)}
-					platform={channel.platform}
-					avatarUrl={channel.account_avatar_url}
-					size="default"
-				/>
-				<div class="min-w-0 flex-1">
-					<p class="truncate text-sm font-medium">{channelName(channel)}</p>
-					<p class="truncate text-xs text-muted-foreground">{channelKind(channel)}</p>
-				</div>
-				{#if channel.is_active}
-					<span
-						class="inline-flex items-center gap-1.5 rounded-full bg-success/15 px-2 py-0.5 text-xs font-medium text-success-foreground"
-						><span class="size-1.5 rounded-full bg-success-foreground"
-						></span>{m.postmovo_channels_connected()}</span
-					>
-				{:else}
-					<span
-						class="inline-flex items-center gap-1.5 rounded-full bg-destructive/10 px-2 py-0.5 text-xs font-medium text-destructive"
-						><ThemeIcon role="unlink" class="size-3" />{m.postmovo_sidebar_reconnect()}</span
-					>
-					{#if canConnect}
-						<Button variant="outline" size="sm" onclick={() => openConnect(channel.platform)}
-							>{m.video_editor_gate_reconnect_cta()}</Button
-						>
-					{/if}
-				{/if}
-				<Button variant="ghost" size="sm" href={scheduleHref}>
-					<ThemeIcon role="settings" class="size-4" />{m.common_settings()}
-				</Button>
-				<DropdownMenu.Root>
-					<DropdownMenu.Trigger>
-						{#snippet child({ props })}
-							<Button {...props} size="icon-sm" variant="ghost" aria-label={m.common_more_actions()}
-								><ThemeIcon role="more-horizontal" class="size-4" /></Button
-							>
-						{/snippet}
-					</DropdownMenu.Trigger>
-					<DropdownMenu.Content align="end" class="w-48">
-						{#if canConnect}
-							<DropdownMenu.Item onSelect={() => openConnect(channel.platform)}>
-								<ThemeIcon role="refresh" class="size-4" />{m.video_editor_gate_reconnect_cta()}
-							</DropdownMenu.Item>
-						{/if}
-						<DropdownMenu.Item onSelect={() => void goto(scheduleHref)}>
-							<ThemeIcon role="time" class="size-4" />{m.settings_posting_schedule()}
-						</DropdownMenu.Item>
-						{#if canConnect}
-							<DropdownMenu.Separator />
-							<DropdownMenu.Item
-								variant="destructive"
-								onSelect={() => {
-									removing = channel;
-									removeOpen = true;
-								}}
-							>
-								<ThemeIcon role="delete" class="size-4" />{m.settings_disconnect()}
-							</DropdownMenu.Item>
-						{/if}
-					</DropdownMenu.Content>
-				</DropdownMenu.Root>
-			</li>
+			<ChannelRow
+				{channel}
+				name={channelName(channel)}
+				kind={channelKind(channel)}
+				paused={pausedChannels.has(channel.id)}
+				{canConnect}
+				onrefresh={() => openConnect(channel.platform)}
+				onpause={() => {
+					pausing = channel;
+					pauseOpen = true;
+				}}
+				onresume={() => void resumeQueue(workspaceId, channel.id)}
+				ondisconnect={() => {
+					removing = channel;
+					removeOpen = true;
+				}}
+			/>
 		{/each}
 	</ul>
+{/if}
+
+{#if pausing}
+	<QueuePauseConfirm
+		bind:open={pauseOpen}
+		{workspaceId}
+		channelId={pausing.id}
+		channelName={channelName(pausing)}
+	/>
 {/if}
 
 {#if canConnect}
