@@ -74,7 +74,8 @@
 	const groups = $derived(groupByPost(items));
 	const problems = $derived(channelProblems(listQuery.data?.pages[0]?.sync_states ?? []));
 
-	let chosenKey = $state('');
+	// `post` opens one post's comments, as Insights' per-post table links them.
+	let chosenKey = $state(page.url.searchParams.get('post') ?? '');
 	const selected = $derived(groups.find((group) => group.key === chosenKey) ?? groups[0]);
 	// The open post shows every comment on it, answered ones too.
 	const threadQuery = createInfiniteQuery(() => ({

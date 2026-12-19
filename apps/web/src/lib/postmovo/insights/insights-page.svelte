@@ -38,6 +38,7 @@
 	import ReportExportDialog from './report-export-dialog.svelte';
 	import { reportMarkdown } from './report-markdown.ts';
 	import type { ReportContent } from './report-pdf.ts';
+	import PostTable from './post-table.svelte';
 	import {
 		engagementRate,
 		previousPeriod,
@@ -671,92 +672,106 @@
 				</div>
 			</section>
 
-			<section class="rounded-lg border bg-card p-4" aria-labelledby="insights-top">
-				<div class="flex flex-wrap items-start gap-3">
-					<div id="insights-top" class="flex-1">
-						{@render sectionTitle(
-							selectedAccount ? m.common_posts() : m.analytics_top_posts(),
-							rangeLabel
+			{#if channel}
+				<PostTable
+					{workspaceId}
+					{channel}
+					{filters}
+					tagIds={tagFilter}
+					rangeStart={overview.range_start}
+					rangeEnd={overview.range_end}
+					accountName={accountLabel(selectedAccount)}
+					avatarUrl={selectedAccount?.avatar_url}
+				/>
+			{:else}
+				<section class="rounded-lg border bg-card p-4" aria-labelledby="insights-top">
+					<div class="flex flex-wrap items-start gap-3">
+						<div id="insights-top" class="flex-1">
+							{@render sectionTitle(
+								selectedAccount ? m.common_posts() : m.analytics_top_posts(),
+								rangeLabel
+							)}
+						</div>
+						{@render segment(
+							[
+								{
+									id: 'engagement',
+									label: m.analytics_summary_engagement(),
+									active: topSort === 'engagement',
+									onclick: () => (topSort = 'engagement')
+								},
+								{
+									id: 'views',
+									label: m.analytics_views(),
+									active: topSort === 'views',
+									onclick: () => (topSort = 'views')
+								}
+							],
+							m.common_sort_by()
 						)}
 					</div>
-					{@render segment(
-						[
-							{
-								id: 'engagement',
-								label: m.analytics_summary_engagement(),
-								active: topSort === 'engagement',
-								onclick: () => (topSort = 'engagement')
-							},
-							{
-								id: 'views',
-								label: m.analytics_views(),
-								active: topSort === 'views',
-								onclick: () => (topSort = 'views')
-							}
-						],
-						m.common_sort_by()
-					)}
-				</div>
-				{#if content.length === 0}
-					<p class="mt-4 text-sm text-muted-foreground">{m.analytics_waiting_description()}</p>
-				{:else}
-					<ol class="mt-4 flex flex-col divide-y">
-						{#each content as item, index (`${item.account_id}:${item.rendition_id ?? item.title}:${index}`)}
-							{@const account = accountByID.get(item.account_id)}
-							<li class="flex items-center gap-3 py-3">
-								<span class="w-6 shrink-0 text-sm font-semibold text-muted-foreground tabular-nums"
-									>#{index + 1}</span
+					{#if content.length === 0}
+						<p class="mt-4 text-sm text-muted-foreground">{m.analytics_waiting_description()}</p>
+					{:else}
+						<ol class="mt-4 flex flex-col divide-y">
+							{#each content as item, index (`${item.account_id}:${item.rendition_id ?? item.title}:${index}`)}
+								{@const account = accountByID.get(item.account_id)}
+								<li class="flex items-center gap-3 py-3">
+									<span
+										class="w-6 shrink-0 text-sm font-semibold text-muted-foreground tabular-nums"
+										>#{index + 1}</span
+									>
+									<CommunityPostThumb
+										{workspaceId}
+										publicationId={item.publication_id ?? ''}
+										name={accountLabel(account)}
+										platform={item.platform}
+										avatarUrl={account?.avatar_url}
+									/>
+									<div class="min-w-0 flex-1">
+										<p class="text-xs text-muted-foreground">
+											{accountLabel(account) || getPlatformName(item.platform)} · {shortDate(
+												item.published_at
+											)}
+										</p>
+										{#if item.external_url}
+											<a
+												href={item.external_url}
+												target="_blank"
+												rel="noopener noreferrer"
+												class="line-clamp-2 text-sm hover:underline">{item.title || item.excerpt}</a
+											>
+										{:else}
+											<p class="line-clamp-2 text-sm">{item.title || item.excerpt}</p>
+										{/if}
+									</div>
+									<dl class="flex shrink-0 gap-4 text-end text-sm">
+										<div class={topSort === 'views' ? '' : 'max-sm:hidden'}>
+											<dt class="text-xs text-muted-foreground">{m.analytics_views()}</dt>
+											<dd class="font-semibold tabular-nums">{countOf(viewsOf(item)) || '–'}</dd>
+										</div>
+										<div class={topSort === 'engagement' ? '' : 'max-sm:hidden'}>
+											<dt class="text-xs text-muted-foreground">
+												{m.analytics_summary_engagement()}
+											</dt>
+											<dd class="font-semibold tabular-nums">{formatNumber(item.engagement)}</dd>
+										</div>
+									</dl>
+								</li>
+							{/each}
+						</ol>
+						{#if channel && overviewQuery.hasNextPage}
+							<div class="flex justify-center pt-2">
+								<Button
+									variant="outline"
+									disabled={overviewQuery.isFetchingNextPage}
+									onclick={() => void overviewQuery.fetchNextPage()}>{m.common_load_more()}</Button
 								>
-								<CommunityPostThumb
-									{workspaceId}
-									publicationId={item.publication_id ?? ''}
-									name={accountLabel(account)}
-									platform={item.platform}
-									avatarUrl={account?.avatar_url}
-								/>
-								<div class="min-w-0 flex-1">
-									<p class="text-xs text-muted-foreground">
-										{accountLabel(account) || getPlatformName(item.platform)} · {shortDate(
-											item.published_at
-										)}
-									</p>
-									{#if item.external_url}
-										<a
-											href={item.external_url}
-											target="_blank"
-											rel="noopener noreferrer"
-											class="line-clamp-2 text-sm hover:underline">{item.title || item.excerpt}</a
-										>
-									{:else}
-										<p class="line-clamp-2 text-sm">{item.title || item.excerpt}</p>
-									{/if}
-								</div>
-								<dl class="flex shrink-0 gap-4 text-end text-sm">
-									<div class={topSort === 'views' ? '' : 'max-sm:hidden'}>
-										<dt class="text-xs text-muted-foreground">{m.analytics_views()}</dt>
-										<dd class="font-semibold tabular-nums">{countOf(viewsOf(item)) || '–'}</dd>
-									</div>
-									<div class={topSort === 'engagement' ? '' : 'max-sm:hidden'}>
-										<dt class="text-xs text-muted-foreground">
-											{m.analytics_summary_engagement()}
-										</dt>
-										<dd class="font-semibold tabular-nums">{formatNumber(item.engagement)}</dd>
-									</div>
-								</dl>
-							</li>
-						{/each}
-					</ol>
-					{#if channel && overviewQuery.hasNextPage}
-						<div class="flex justify-center pt-2">
-							<Button
-								variant="outline"
-								disabled={overviewQuery.isFetchingNextPage}
-								onclick={() => void overviewQuery.fetchNextPage()}>{m.common_load_more()}</Button
-							>
-						</div>
+							</div>
+						{/if}
 					{/if}
-				{/if}
-			</section>
+				</section>
+			{/if}
 
 			{#if !channel && performance.length > 0}
 				<section class="rounded-lg border bg-card p-4" aria-labelledby="insights-performance">

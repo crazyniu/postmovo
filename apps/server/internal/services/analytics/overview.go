@@ -334,8 +334,8 @@ func normalizeOverviewOptions(options OverviewOptions) OverviewOptions {
 	}
 	options.TagIDs = normalizedOverviewAccountIDs("", options.TagIDs)
 	options.Sort = strings.ToLower(strings.TrimSpace(options.Sort))
-	switch options.Sort {
-	case "views", "visibility", "newest":
+	switch {
+	case options.Sort == "views", options.Sort == "visibility", options.Sort == "newest", isPostmovoContentSort(options.Sort):
 	default:
 		options.Sort = "engagement"
 	}
@@ -886,6 +886,12 @@ func orderContentOverviews(content []ContentOverview, order string) {
 			rightViews, _ := compatibleCountMetricValue(right.Metrics, right.MetricMetadata, platform.MetricViews, platform.AnalyticsMetricAggregationLifetimeTotal)
 			if leftViews != rightViews {
 				return leftViews > rightViews
+			}
+		case "likes", "comments", "engagement_rate":
+			leftValue, _ := postmovoContentSortValue(left, order)
+			rightValue, _ := postmovoContentSortValue(right, order)
+			if leftValue != rightValue {
+				return leftValue > rightValue
 			}
 		default:
 			if left.Engagement != right.Engagement {

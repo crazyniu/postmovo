@@ -37751,7 +37751,15 @@
 						"schema": {
 							"default": "engagement",
 							"description": "Stored result ordering",
-							"enum": ["engagement", "views", "visibility", "newest"],
+							"enum": [
+								"engagement",
+								"views",
+								"visibility",
+								"newest",
+								"likes",
+								"comments",
+								"engagement_rate"
+							],
 							"type": "string"
 						}
 					},

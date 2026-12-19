@@ -132,6 +132,9 @@ func contentMetricKnown(item ContentOverview, order string) bool {
 		return ok
 	case "newest":
 		return true
+	case "likes", "comments", "engagement_rate":
+		_, ok := postmovoContentSortValue(item, order)
+		return ok
 	default:
 		return platform.HasEngagementMetric(compatibleContentValues(item.Metrics, item.MetricMetadata))
 	}
