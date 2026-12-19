@@ -55,7 +55,7 @@ func (h *OAuthHandler) SetChannelOrder(api huma.API) {
 		positions := make([]models.ChannelPosition, 0, len(input.Body.AccountIDs))
 		if len(input.Body.AccountIDs) > 0 {
 			count, err := h.db.NewSelect().Model((*models.SocialAccount)(nil)).
-				Where("workspace_id = ?", workspaceID).Where("id IN (?)", bun.In(input.Body.AccountIDs)).Count(ctx)
+				Where("workspace_id = ?", workspaceID).Where("id IN (?)", bun.List(input.Body.AccountIDs)).Count(ctx)
 			if err != nil {
 				return nil, huma.Error500InternalServerError("failed to load the channels")
 			}
