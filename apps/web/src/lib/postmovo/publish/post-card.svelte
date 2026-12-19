@@ -33,7 +33,8 @@
 		channel?: SocialAccount;
 		channelName: string;
 		href: string;
-		tone?: 'default' | 'warning' | 'error';
+		/** `muted`: the post is no longer on its network (#108). */
+		tone?: 'default' | 'warning' | 'error' | 'muted';
 		/** The link opens the post in the composer dialog. */
 		editable?: boolean;
 		meta?: Snippet;
@@ -81,7 +82,8 @@
 	class={[
 		'min-w-0 overflow-hidden rounded-xl border bg-card text-card-foreground',
 		tone === 'warning' && 'border-warning/60',
-		tone === 'error' && 'border-destructive/50'
+		tone === 'error' && 'border-destructive/50',
+		tone === 'muted' && 'bg-muted/40'
 	]}
 	data-testid="publish-post-card"
 >
@@ -130,7 +132,7 @@
 				</div>
 			{/if}
 		</div>
-		<span class="relative shrink-0 self-start">
+		<span class={['relative shrink-0 self-start', tone === 'muted' && 'opacity-60 grayscale']}>
 			<PostThumbnail {publication} class={`block ${frame}`}>
 				{#snippet fallback()}
 					{#if video}<span class={`block rounded-lg border bg-foreground/70 ${frame}`}></span>{/if}

@@ -2,12 +2,13 @@
 	// PostMovo fork: one post on the Publish calendar, as Buffer's card: the
 	// channel, time and state on top, the title in two lines and the video frame.
 	import type { HTMLButtonAttributes } from 'svelte/elements';
-	import { ProtectedIcon } from '@openpost/ui/themes/icons/index';
+	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import type { SocialAccount } from '#lib/api/client.ts';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import PostThumbnail from './post-thumbnail.svelte';
 	import { renditionTitle, type CalendarPost } from './calendar.ts';
+	import { offNetwork } from './network-deletion.ts';
 	import { postText, postVideo } from './queue.ts';
 
 	let {
@@ -35,6 +36,8 @@
 			m.common_untitled_post()
 	);
 	const video = $derived(Boolean(postVideo(item.publication)));
+	// Deleted from its network (#108): the card stays on its day, greyed.
+	const gone = $derived(item.status === 'published' && offNetwork(item.rendition));
 	const thumbClass = $derived(
 		[
 			'col-start-2 row-span-2 row-start-1 shrink-0 rounded-md',
@@ -63,10 +66,12 @@
 		item.status === 'failed' && 'border-destructive/50 bg-destructive/5',
 		item.status === 'draft' && 'border-dashed shadow-none',
 		rest.draggable && 'cursor-grab active:cursor-grabbing',
-		(dragging || busy) && 'opacity-40'
+		(dragging || busy) && 'opacity-40',
+		gone && 'text-muted-foreground shadow-none'
 	]}
 	data-testid="calendar-post"
 	data-status={item.status}
+	data-off-network={gone || undefined}
 >
 	<span class="flex min-w-0 items-center gap-1.5 overflow-hidden text-xs whitespace-nowrap">
 		<SocialAccountAvatar
@@ -76,8 +81,10 @@
 			size="sm"
 			class="size-4 shrink-0"
 		/>
-		<span class="truncate font-semibold tabular-nums">{time}</span>
-		{#if item.status === 'published'}
+		<span class={['truncate font-semibold tabular-nums', gone && 'line-through']}>{time}</span>
+		{#if gone}
+			<ThemeIcon role="delete" class="size-3.5 shrink-0" />
+		{:else if item.status === 'published'}
 			<ProtectedIcon icon="success" class="size-3.5 shrink-0 text-success-foreground" />
 		{:else if item.status === 'failed'}
 			<ProtectedIcon icon="warning" class="size-3.5 shrink-0 text-destructive" />
@@ -87,11 +94,15 @@
 	<span
 		dir="auto"
 		class={[
-			'col-start-1 min-w-0 text-xs break-words text-foreground',
+			'col-start-1 min-w-0 text-xs break-words',
+			gone ? 'text-muted-foreground' : 'text-foreground',
 			compact ? 'truncate text-muted-foreground' : 'line-clamp-2 leading-snug'
 		]}>{title}</span
 	>
-	<PostThumbnail publication={item.publication} class={thumbClass}>
+	<PostThumbnail
+		publication={item.publication}
+		class={[thumbClass, gone && 'opacity-60 grayscale'].filter(Boolean).join(' ')}
+	>
 		{#snippet fallback()}
 			{#if video}
 				<span class="{thumbClass} border bg-foreground/70"></span>
