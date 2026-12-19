@@ -51,8 +51,9 @@ func TestRescheduleMovesOneDestination(t *testing.T) {
 
 	// Moving it before account-1 makes it the post's own time.
 	earlier := before["account-1"].Add(-30 * time.Minute)
-	if !earlier.After(time.Now()) {
-		earlier = time.Now().Add(time.Hour).Truncate(time.Minute)
+	if now := time.Now(); !earlier.After(now) {
+		// account-1's slot is under 30 minutes away: land between now and that slot.
+		earlier = now.Add(before["account-1"].Sub(now) / 2).Truncate(time.Second)
 	}
 	response, err = move(moved.ID, response.Revision, earlier)
 	require.NoError(t, err)
