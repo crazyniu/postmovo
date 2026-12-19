@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { resolveAppPath } from '#lib/app-path.ts';
@@ -16,21 +15,25 @@
 	import { Button } from '@openpost/ui/components/button';
 	import { m } from '#lib/paraglide/messages.js';
 	import { composerPrefs } from '#lib/postmovo/composer/composer-prefs.svelte.ts';
+	import { composerModal, composerPlace } from '#lib/postmovo/composer/composer-modal.ts';
 
 	let {
 		onHandoffSelected,
 		hideSetupGuideOnDesktop = false
 	}: { onHandoffSelected?: () => void; hideSetupGuideOnDesktop?: boolean } = $props();
 
-	const initialScheduleDate = $derived(page.url.searchParams.get('date'));
-	const initialScheduleTime = $derived(page.url.searchParams.get('time'));
-	const initialWorkspaceId = $derived(page.url.searchParams.get('workspace_id'));
+	// PostMovo fork: the URL is the composer dialog's when it is open over a page.
+	const place = composerPlace();
+	const modal = composerModal();
+	const initialScheduleDate = $derived(place.url.searchParams.get('date'));
+	const initialScheduleTime = $derived(place.url.searchParams.get('time'));
+	const initialWorkspaceId = $derived(place.url.searchParams.get('workspace_id'));
 	const initialAccountIds = $derived(
-		(page.url.searchParams.get('account_ids') ?? '').split(',').filter(Boolean)
+		(place.url.searchParams.get('account_ids') ?? '').split(',').filter(Boolean)
 	);
-	const initialMediaIds = $derived(page.url.searchParams.getAll('media_id'));
+	const initialMediaIds = $derived(place.url.searchParams.getAll('media_id'));
 	const composerResetCounter = $derived(ui.composerResetCounter);
-	const toolDraftToken = $derived(page.url.searchParams.get('tool_draft') ?? '');
+	const toolDraftToken = $derived(place.url.searchParams.get('tool_draft') ?? '');
 	const toolDraftActor = $derived($auth.user?.id ?? '');
 	const toolDraftWorkspace = $derived(workspaceCtx.currentWorkspace?.id ?? '');
 	let toolDraftConsumed = $state(false);
@@ -84,10 +87,13 @@
 	}
 
 	// PostMovo fork: like Buffer, a scheduled or shared post returns to
-	// Publish unless the author ticked "Create another".
+	// Publish, or to the page under the dialog, unless the author ticked
+	// "Create another".
 	function handleComposerSuccess() {
 		handleComposerReset();
-		if (!composerPrefs.createAnother) void goto(resolveAppPath('/publications'));
+		if (composerPrefs.createAnother) return;
+		if (modal) modal.close();
+		else void goto(resolveAppPath('/publications'));
 	}
 
 	function handlePublicationDraftCreated(id: string) {

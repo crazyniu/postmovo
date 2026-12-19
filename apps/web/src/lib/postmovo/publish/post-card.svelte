@@ -22,6 +22,7 @@
 		channelName,
 		href,
 		tone = 'default',
+		editable = false,
 		meta,
 		actions,
 		stats,
@@ -33,6 +34,8 @@
 		channelName: string;
 		href: string;
 		tone?: 'default' | 'warning' | 'error';
+		/** The link opens the post in the composer dialog. */
+		editable?: boolean;
 		meta?: Snippet;
 		actions?: Snippet;
 		/** The post's numbers once sent, between the post and its footer. */
@@ -100,6 +103,7 @@
 			</div>
 			<a
 				{href}
+				data-composer-modal={editable || undefined}
 				class="mt-2 block rounded-sm focus-visible:outline-2 focus-visible:outline-ring"
 				data-testid="post-card-body"
 			>

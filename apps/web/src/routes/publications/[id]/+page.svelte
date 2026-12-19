@@ -18,7 +18,6 @@
 	import { goto } from '$app/navigation';
 	import { ThemeIcon, ProtectedIcon } from '@openpost/ui/themes/icons/index';
 	import { resolve } from '$app/paths';
-	import { page } from '$app/state';
 	import { onDestroy } from 'svelte';
 	import { loadPublicationDetail } from '#lib/api/performance-cache.ts';
 	import { client } from '#lib/api/client.ts';
@@ -26,6 +25,7 @@
 	import { Button } from '@openpost/ui/components/button';
 	import PageContainer from '#lib/components/page-container.svelte';
 	import ComposerFrame from '#lib/postmovo/composer/composer-frame.svelte';
+	import { composerModal, composerPlace } from '#lib/postmovo/composer/composer-modal.ts';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import PublicationReviewControl from '#lib/components/publication-review-control.svelte';
 	import PublicationReviewPreview from '#lib/components/publication-review-preview.svelte';
@@ -76,12 +76,15 @@
 	let copyRequestSequence = 0;
 	const operationScope = new PublicationOperationScope<AuthIdentityToken | undefined>();
 
-	const publicationId = $derived(page.params.id);
-	const initialWorkspaceId = $derived(page.url.searchParams.get('workspace_id'));
+	// PostMovo fork: in the composer dialog the post comes from the dialog's URL.
+	const place = composerPlace();
+	const modal = composerModal();
+	const publicationId = $derived(place.params.id ?? '');
+	const initialWorkspaceId = $derived(place.url.searchParams.get('workspace_id'));
 	const publicationWorkspaceId = $derived(
 		initialWorkspaceId || workspaceCtx.currentWorkspace?.id || ''
 	);
-	const initialMediaIds = $derived(page.url.searchParams.getAll('media_id'));
+	const initialMediaIds = $derived(place.url.searchParams.getAll('media_id'));
 	const readOnlyPublication = $derived(
 		!workspaceCtx.currentWorkspace?.can_edit ||
 			publication?.status === 'published' ||
@@ -273,7 +276,8 @@
 
 	async function handleSuccess() {
 		ui.triggerRefresh();
-		await goto(resolve('/'));
+		if (modal) modal.close();
+		else await goto(resolve('/'));
 	}
 
 	async function retryRendition(renditionID: string) {
