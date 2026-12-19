@@ -158,7 +158,9 @@
 		if (isEditorRoute(currentPath)) document.documentElement.dataset.density = 'editor';
 		else delete document.documentElement.dataset.density;
 	});
-	let isPreviewRoute = $derived(currentPath === '/preview');
+	// PostMovo fork: hosted connect pages are for an API customer's end users,
+	// who have no account here, so they skip sign-in like the preview page.
+	let isPreviewRoute = $derived(currentPath === '/preview' || currentPath.startsWith('/connect/'));
 	let isPublicProfileRoute = $derived(currentPath.startsWith('/u/'));
 	$effect(() => {
 		if (!isPublicProfileRoute || authState.isLoading || !authState.isAuthenticated) return;
