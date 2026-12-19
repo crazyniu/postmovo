@@ -3,7 +3,7 @@
 import { inboxQueryKeys } from '@openpost/query-catalog';
 import { client } from '#lib/api/client.ts';
 import { inboxSendOperation } from '#lib/inbox-send-operation.ts';
-import { scorecardQueryKey } from '#lib/postmovo/home/scorecard.ts';
+import { scorecardQueryKey } from '#lib/postmovo/scorecard/scorecard.ts';
 import { queryClient } from '#lib/query/client.ts';
 import type { EngagementItem } from './community.ts';
 

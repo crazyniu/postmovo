@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { channelProblems, communityViewFromURL, groupByPost, isUnanswered } from './community.ts';
+import {
+	channelProblems,
+	commentUrl,
+	communityViewFromURL,
+	groupByPost,
+	isUnanswered,
+	sortGroups
+} from './community.ts';
 
 function item(
 	id: string,
@@ -86,5 +93,40 @@ describe('channelProblems', () => {
 		expect(channelProblems([state('a', 'failed', 'feature_disabled')])).toEqual([
 			{ accountId: 'a', platform: 'youtube', problem: 'off' }
 		]);
+	});
+
+	it('sorts posts by latest activity or by unanswered comments', () => {
+		const groups = groupByPost([
+			item('a', '2026-12-10T10:00:00Z', { rendition_id: 'old' }),
+			item('b', '2026-12-10T11:00:00Z', { rendition_id: 'old' }),
+			item('c', '2026-12-12T10:00:00Z', { rendition_id: 'new' })
+		]);
+		expect(sortGroups(groups, 'recent').map((group) => group.key)).toEqual(['new', 'old']);
+		expect(sortGroups(groups, 'unanswered').map((group) => group.key)).toEqual(['old', 'new']);
+	});
+
+	it('links a comment where its network can open it', () => {
+		const comment = { remote_id: 'Ugx9', platform: 'youtube' };
+		expect(
+			commentUrl({ ...comment, provider_post_url: 'https://www.youtube.com/watch?v=abc' })
+		).toBe('https://www.youtube.com/watch?v=abc&lc=Ugx9');
+		expect(commentUrl({ ...comment, provider_post_url: 'https://youtube.com/shorts/xyz' })).toBe(
+			'https://www.youtube.com/watch?v=xyz&lc=Ugx9'
+		);
+		expect(
+			commentUrl({
+				platform: 'facebook',
+				remote_id: '111_222',
+				provider_post_url: 'https://www.facebook.com/111'
+			})
+		).toBe('https://www.facebook.com/111?comment_id=222');
+		expect(
+			commentUrl({
+				platform: 'tiktok',
+				remote_id: '9',
+				provider_post_url: 'https://tiktok.com/@a/video/1'
+			})
+		).toBe('https://tiktok.com/@a/video/1');
+		expect(commentUrl({ platform: 'youtube', remote_id: '9', provider_post_url: '' })).toBe('');
 	});
 });

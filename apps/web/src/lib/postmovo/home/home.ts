@@ -37,11 +37,3 @@ export function upNextEntries<T extends { kind: string }>(
 	const slot = entries.find((entry) => entry.kind === 'slot');
 	return slot ? [...posts, slot] : posts;
 }
-
-// The weekday a week ends on, for "send a post by Sunday": the day before the
-// next week starts. weekStart is a YYYY-MM-DD date.
-export function weekEndDay(weekStart: string, locale: string): string {
-	const date = new Date(`${weekStart}T12:00:00Z`);
-	date.setUTCDate(date.getUTCDate() + 6);
-	return date.toLocaleDateString(locale, { weekday: 'long', timeZone: 'UTC' });
-}

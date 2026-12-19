@@ -44,7 +44,7 @@
 	import SocialAccountAvatar from './social-account-avatar.svelte';
 	import PlatformIcon from './platform-icon.svelte';
 	import ReorderList from './reorder-list.svelte';
-	import StreakButton from '#lib/postmovo/home/streak-button.svelte';
+	import StreakButton from '#lib/postmovo/scorecard/streak-button.svelte';
 	import { saveChannelOrder } from '#lib/postmovo/channels/channel-order.ts';
 	import WorkspaceMenuItems from './workspace-menu-items.svelte';
 	import AccountPreferencesMenu from './account-preferences-menu.svelte';
