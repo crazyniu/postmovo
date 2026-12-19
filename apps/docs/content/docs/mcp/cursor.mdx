@@ -25,11 +25,16 @@ Create or edit `~/.cursor/mcp.json` for all projects, or `.cursor/mcp.json` for 
 {
   "mcpServers": {
     "openpost": {
-      "url": "https://app.postmovo.com/mcp"
+      "url": "https://app.postmovo.com/mcp",
+      "auth": {
+        "CLIENT_ID": "Cursor"
+      }
     }
   }
 }
 ```
+
+Hosted doesn't offer dynamic client registration, so Cursor needs the `CLIENT_ID` line; leave out a secret. Any name works, and the sign-in page shows it. Sign-in returns to Cursor through `http://localhost:8787/callback`.
 
   </Tab>
   <Tab title="Token header">

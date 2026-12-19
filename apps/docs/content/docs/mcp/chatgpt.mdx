@@ -48,6 +48,8 @@ ChatGPT can show schedules in an interactive view with `render_scheduler_widget`
 
 **ChatGPT cannot reach a private server.** ChatGPT web cannot reach `localhost` or a private LAN address. Use a public HTTPS URL or OpenAI's [Secure MCP Tunnel](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels). The local `openpost-mcp` bridge does not work with ChatGPT web.
 
+**ChatGPT asks for an OAuth client ID.** Under the connection's advanced OAuth settings, enter `ChatGPT` as the client ID and leave the secret empty.
+
 **The connection lost access.** Reopen it in ChatGPT Plugins and sign in again.
 
 **Tools are missing or outdated.** Refresh the connection's metadata and start a new chat. If the client has a strict tool limit, try `https://app.postmovo.com/mcp/code`.
