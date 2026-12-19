@@ -165,3 +165,29 @@ export function postVideo(publication: Publication) {
 		...(publication.renditions ?? []).flatMap((rendition) => rendition.media ?? [])
 	].find((item) => item.mime_type?.startsWith('video/'));
 }
+
+export type LimitedQueue<P, R> = { days: QueueDay<P, R>[]; hidden: number };
+
+// Buffer suggests only the next few open times: posts all stay, open times
+// beyond the first `limit` across the list drop, and days left empty go.
+export function limitSlots<P, R>(
+	days: readonly QueueDay<P, R>[],
+	limit: number
+): LimitedQueue<P, R> {
+	let shown = 0;
+	let hidden = 0;
+	const kept: QueueDay<P, R>[] = [];
+	for (const day of days) {
+		const entries = day.entries.filter((entry) => {
+			if (entry.kind !== 'slot') return true;
+			if (shown < limit) {
+				shown += 1;
+				return true;
+			}
+			hidden += 1;
+			return false;
+		});
+		if (entries.length > 0) kept.push({ day: day.day, entries });
+	}
+	return { days: kept, hidden };
+}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
 	createdWith,
+	limitSlots,
 	newPostHref,
 	postVideo,
 	publishTabFromURL,
@@ -59,6 +60,27 @@ describe('Publish queue', () => {
 			['slot', '2026-12-18T16:00:00Z'],
 			['post', '2026-12-19T01:00:00Z']
 		]);
+	});
+
+	it('keeps every post and only the next open times', () => {
+		const days = queueDays({
+			publications: [post('p', '2026-12-20T02:00:00Z', [{ social_account_id: 'a' }])],
+			slots: [
+				{ social_account_id: 'a', at: '2026-12-19T01:00:00Z' },
+				{ social_account_id: 'b', at: '2026-12-19T03:00:00Z' },
+				{ social_account_id: 'a', at: '2026-12-20T03:00:00Z' },
+				{ social_account_id: 'b', at: '2026-12-21T03:00:00Z' }
+			],
+			timeZone: 'UTC'
+		});
+		const { days: shown, hidden } = limitSlots(days, 2);
+		expect(hidden).toBe(2);
+		// The 20th keeps its post; the 21st had only a dropped open time.
+		expect(shown.map((day) => [day.day, day.entries.map((entry) => entry.kind)])).toEqual([
+			['2026-12-19', ['slot', 'slot']],
+			['2026-12-20', ['post']]
+		]);
+		expect(limitSlots(days, 10).hidden).toBe(0);
 	});
 
 	it('shows only the chosen channel', () => {

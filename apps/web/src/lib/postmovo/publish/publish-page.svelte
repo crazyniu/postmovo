@@ -50,6 +50,7 @@
 	import PostTagsDialog from '../tags/post-tags-dialog.svelte';
 	import TagFilter from '../tags/tag-filter.svelte';
 	import { matchesTags, tagIndex, tagsFor } from '../tags/tags.ts';
+	import PlatformIcon from '#lib/components/platform-icon.svelte';
 	import ChannelGoal from './channel-goal.svelte';
 	import PostCard from './post-card.svelte';
 	import { numbersByRendition } from './post-numbers.ts';
@@ -67,6 +68,7 @@
 		otherDestinations,
 		postText,
 		publishTabFromURL,
+		limitSlots,
 		queueDays,
 		renditionTime,
 		type Publication,
@@ -89,14 +91,20 @@
 	const tab = $derived(publishTabFromURL(page.url));
 	const channel = $derived(page.url.searchParams.get('channel') ?? '');
 
-	// Free slots are read for the next week, a week more per "Show more times".
+	// Free slots are read for the next week; the queue suggests the next
+	// `slotStep` open times, more per "More recommended times", reading further
+	// weeks once those run out.
+	const slotStep = 6;
 	let slotDays = $state(slotWindowStep);
+	let slotLimit = $state(slotStep);
 	let now = $state(Date.now());
 	const clock = setInterval(() => (now = Date.now()), 60_000);
 	onDestroy(() => clearInterval(clock));
 	$effect(() => {
 		void workspaceId;
+		void channel;
 		slotDays = slotWindowStep;
+		slotLimit = slotStep;
 	});
 	// Whole hours keep the query key steady; the server drops slots already past.
 	const slotsFrom = $derived(new Date(Math.floor(now / 3_600_000) * 3_600_000).toISOString());
@@ -183,6 +191,11 @@
 			channel
 		})
 	);
+	const queue = $derived(limitSlots(days, slotLimit));
+	function moreTimes() {
+		slotLimit += slotStep;
+		if (queue.hidden < slotStep) slotDays = Math.min(slotWindowMax, slotDays + slotWindowStep);
+	}
 	const drafts = $derived(
 		items(draftQuery).filter(
 			(publication) =>
@@ -604,14 +617,20 @@
 	<a
 		href={resolveAppPath(newPostHref(slot, timeZone))}
 		onclick={startSlotPost}
-		class="flex min-h-11 items-center gap-2 rounded-xl border border-dashed px-3 text-sm text-muted-foreground transition-colors hover:border-primary/50 hover:bg-primary/5 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+		class="group flex min-h-11 items-center gap-2 rounded-xl border border-dashed px-3 text-sm text-muted-foreground transition-colors hover:border-primary/50 hover:bg-primary/5 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
 		aria-label={m.postmovo_publish_new_at({ time: formatTime(slot.at), channel: name })}
 		data-testid="publish-free-slot"
 	>
+		{#if account}
+			<PlatformIcon platform={account.platform} class="size-4 shrink-0" />
+		{/if}
 		<ThemeIcon role="add" class="size-4" />
 		<span class="font-medium">{m.sidebar_new()}</span>
 		{#if !channel && name}
-			<span class="ms-auto truncate text-xs">{name}</span>
+			<span
+				class="ms-auto truncate text-xs transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-visible:opacity-100"
+				>{name}</span
+			>
 		{/if}
 	</a>
 {/snippet}
@@ -762,7 +781,7 @@
 		/>
 	{:else}
 		<div class="flex flex-col gap-6" data-testid="publish-queue">
-			{#each days as day (day.day)}
+			{#each queue.days as day (day.day)}
 				<section aria-labelledby={`publish-day-${day.day}`}>
 					<h2 id={`publish-day-${day.day}`} class="mb-2 text-sm font-semibold">
 						{dayLabel(day.day)}
@@ -846,14 +865,15 @@
 		</div>
 		{@render loadMore(scheduledQuery)}
 	{/if}
-	{#if canEdit && slotDays < slotWindowMax}
-		<div class="flex justify-center pt-4">
+	{#if canEdit && (queue.hidden > 0 || slotDays < slotWindowMax)}
+		<div class="flex ps-[5.25rem] pt-4">
 			<Button
-				variant="outline"
+				variant="ghost"
 				size="sm"
 				disabled={slotsQuery.isFetching}
-				onclick={() => (slotDays = Math.min(slotWindowMax, slotDays + slotWindowStep))}
-				>{m.postmovo_publish_show_more_times()}</Button
+				onclick={moreTimes}
+				data-testid="publish-more-times"
+				><ThemeIcon role="add" class="size-4" />{m.postmovo_publish_more_times()}</Button
 			>
 		</div>
 	{/if}
@@ -1130,11 +1150,23 @@
 					onValueChange={selectChannel}
 				/>
 				<TagFilter tags={tagList} selected={tagFilter} onchange={selectTags} />
-				<span class="inline-flex items-center gap-1 text-xs text-muted-foreground">
-					<ThemeIcon role="time" class="size-3.5" />{m.postmovo_publish_time_zone({
-						zone: zoneName
-					})}
-				</span>
+				{#if canEdit}
+					<a
+						href={resolveAppPath('/settings?tab=general')}
+						class="inline-flex min-h-9 items-center gap-1 rounded-md px-1 text-xs text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [@media(pointer:coarse)]:min-h-11"
+						title={m.postmovo_publish_change_time_zone()}
+					>
+						<ThemeIcon role="time" class="size-3.5" />{m.postmovo_publish_time_zone({
+							zone: zoneName
+						})}
+					</a>
+				{:else}
+					<span class="inline-flex items-center gap-1 text-xs text-muted-foreground">
+						<ThemeIcon role="time" class="size-3.5" />{m.postmovo_publish_time_zone({
+							zone: zoneName
+						})}
+					</span>
+				{/if}
 			</div>
 		</div>
 	{/snippet}
