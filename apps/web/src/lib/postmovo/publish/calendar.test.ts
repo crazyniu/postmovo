@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { calendarDays, calendarEntries, shiftAnchor, zonedDayStart } from './calendar.ts';
+import {
+	calendarDays,
+	calendarEntries,
+	hourInZone,
+	quarterFromOffset,
+	renditionTitle,
+	shiftAnchor,
+	zonedDayStart,
+	zonedInstant
+} from './calendar.ts';
 
 type FixtureRendition = {
 	id: string;
@@ -80,5 +89,53 @@ describe('Publish calendar', () => {
 			['slot', '2026-12-18T10:00:00Z']
 		]);
 		expect(days.get('2026-12-19')?.[0]).toMatchObject({ kind: 'post', status: 'queued' });
+	});
+
+	it('turns a day, hour and quarter into the instant in the workspace time zone', () => {
+		// 3:15 PM in Taipei on Dec 18 is 7:15 UTC.
+		expect(zonedInstant('2026-12-18', 15 * 60 + 15, 'Asia/Taipei').toISOString()).toBe(
+			'2026-12-18T07:15:00.000Z'
+		);
+		// 9:30 AM in New York on the first day of daylight saving time.
+		expect(zonedInstant('2026-03-08', 9 * 60 + 30, 'America/New_York').toISOString()).toBe(
+			'2026-03-08T13:30:00.000Z'
+		);
+		expect(hourInZone('2026-12-18T07:15:00Z', 'Asia/Taipei')).toBe(15);
+	});
+
+	it('drops onto the quarter hour under the pointer', () => {
+		expect(quarterFromOffset(0, 80)).toBe(0);
+		expect(quarterFromOffset(25, 80)).toBe(1);
+		expect(quarterFromOffset(79, 80)).toBe(3);
+		expect(quarterFromOffset(120, 80)).toBe(3);
+		expect(quarterFromOffset(-4, 80)).toBe(0);
+	});
+
+	it('shows only the chosen state', () => {
+		const days = calendarEntries({
+			timeZone: 'UTC',
+			status: 'published',
+			publications: [
+				{
+					id: 'p1',
+					scheduled_at: '2026-12-18T09:00:00Z',
+					renditions: [
+						{ id: 'r1', status: 'scheduled', social_account_id: 'yt' },
+						{ id: 'r2', status: 'published', social_account_id: 'yt' }
+					]
+				}
+			],
+			slots: []
+		});
+
+		expect(days.get('2026-12-18')?.map((entry) => entry.key)).toEqual(['p1:r2']);
+	});
+
+	it('heads a card with the video title, else nothing', () => {
+		expect(renditionTitle({ title: ' Level 20 ', segments: [] })).toBe('Level 20');
+		expect(renditionTitle({ title: '', segments: [{ title: '' }, { title: 'Second' }] })).toBe(
+			'Second'
+		);
+		expect(renditionTitle({ segments: null })).toBe('');
 	});
 });

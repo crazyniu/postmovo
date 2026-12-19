@@ -10,6 +10,7 @@ import {
 
 export type CalendarMode = 'week' | 'month';
 export type CalendarStatus = 'queued' | 'published' | 'failed';
+export type CalendarFilter = 'all' | CalendarStatus;
 type CalendarRendition = Pick<
 	Rendition,
 	'id' | 'status' | 'social_account_id' | 'schedule_override'
@@ -41,8 +42,9 @@ export function addDays(day: string, count: number): string {
 	return new Date(dayDate(day).getTime() + count * dayMs).toISOString().slice(0, 10);
 }
 
-// The instant a calendar day starts in a time zone.
-export function zonedDayStart(day: string, timeZone: string): Date {
+// The instant a wall-clock time of a calendar day happens in a time zone,
+// minutes counted from midnight.
+export function zonedInstant(day: string, minutes: number, timeZone: string): Date {
 	const parts = (at: Date) => {
 		const values = new Intl.DateTimeFormat('en-US', {
 			timeZone,
@@ -64,11 +66,26 @@ export function zonedDayStart(day: string, timeZone: string): Date {
 			part('second')
 		);
 	};
-	const midnight = dayDate(day).getTime();
-	// Two passes settle days that start next to a daylight-saving change.
-	let guess = midnight - (parts(new Date(midnight)) - midnight);
-	guess = guess - (parts(new Date(guess)) - midnight);
+	const wall = dayDate(day).getTime() + minutes * 60_000;
+	// Two passes settle times next to a daylight-saving change.
+	let guess = wall - (parts(new Date(wall)) - wall);
+	guess = guess - (parts(new Date(guess)) - wall);
 	return new Date(guess);
+}
+
+// The instant a calendar day starts in a time zone.
+export function zonedDayStart(day: string, timeZone: string): Date {
+	return zonedInstant(day, 0, timeZone);
+}
+
+// The hour of the day (0-23) an instant falls in, in a time zone.
+export function hourInZone(at: string, timeZone: string): number {
+	const hour = new Intl.DateTimeFormat('en-GB', {
+		timeZone,
+		hour: '2-digit',
+		hourCycle: 'h23'
+	}).format(new Date(at));
+	return Number(hour);
 }
 
 // The days a week or month view shows around a day, starting on the week start
@@ -113,6 +130,7 @@ export function calendarEntries<
 	slots: readonly FreeSlot[];
 	timeZone: string;
 	channel?: string;
+	status?: CalendarFilter;
 }): Map<string, CalendarEntry<P, R>[]> {
 	const byDay = new Map<string, CalendarEntry<P, R>[]>();
 	const add = (entry: CalendarEntry<P, R>) => {
@@ -125,6 +143,7 @@ export function calendarEntries<
 		for (const rendition of publication.renditions ?? []) {
 			const status = renditionStatus(rendition);
 			if (!status) continue;
+			if (input.status && input.status !== 'all' && input.status !== status) continue;
 			if (input.channel && rendition.social_account_id !== input.channel) continue;
 			const at =
 				status === 'queued'
@@ -154,4 +173,22 @@ export function calendarEntries<
 		list.sort((left, right) => Date.parse(left.at) - Date.parse(right.at));
 	}
 	return byDay;
+}
+
+type TitledRendition = { title?: string; segments?: { title?: string }[] | null };
+
+// The headline a calendar card shows: the destination's own title (a YouTube
+// video's), else nothing, and the caller falls back to the post text.
+export function renditionTitle(rendition: TitledRendition): string {
+	return (
+		rendition.title?.trim() ||
+		rendition.segments?.find((segment) => segment.title?.trim())?.title?.trim() ||
+		''
+	);
+}
+
+// A drop on an hour cell lands on a quarter hour, from where in the cell it falls.
+export function quarterFromOffset(offset: number, height: number): number {
+	if (height <= 0) return 0;
+	return Math.min(3, Math.max(0, Math.floor((offset / height) * 4)));
 }

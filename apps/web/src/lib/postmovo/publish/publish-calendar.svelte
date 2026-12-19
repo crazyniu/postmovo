@@ -1,13 +1,21 @@
 <script lang="ts">
-	// PostMovo fork: Buffer's Publish calendar. A week or month in the workspace
-	// time zone with each channel's queued, published and failed posts, and the
-	// week's free posting slots as dashed times that open the composer. Queued
-	// posts drag to another day (same time) or onto a free slot of their channel.
+	// PostMovo fork: Buffer's Publish calendar. A week of hour rows or a month
+	// in the workspace time zone with each channel's queued, published and
+	// failed posts as cards with their video frame. A click opens the post's
+	// preview, an empty future hour opens the composer at that time, and a
+	// queued post drags to another day and quarter hour.
+	import type { Snippet } from 'svelte';
+	import { MediaQuery } from 'svelte/reactivity';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { createQuery } from '@tanstack/svelte-query';
-	import { schedulingPublicationsQueryOptions } from '@openpost/query-catalog';
+	import { createInfiniteQuery, createQuery } from '@tanstack/svelte-query';
+	import {
+		analyticsOverviewQueryOptions,
+		schedulingPublicationsQueryOptions
+	} from '@openpost/query-catalog';
 	import { Button } from '@openpost/ui/components/button';
+	import * as DropdownMenu from '@openpost/ui/components/dropdown-menu';
+	import * as Popover from '@openpost/ui/components/popover';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { CalendarDate } from '@internationalized/date';
 	import type { SocialAccount } from '#lib/api/client.ts';
@@ -16,21 +24,27 @@
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import { getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import { analyticsQueryAPI } from '#lib/query/analytics.ts';
 	import { schedulingQueryAPI } from '#lib/query/scheduling.ts';
 	import { showToast } from '#lib/toast.ts';
-	import { channelFreeSlotsQueryOptions, rescheduleVariant } from './api.ts';
+	import { rescheduleVariant } from './api.ts';
+	import CalendarCard from './calendar-card.svelte';
+	import CalendarPostPreview, { type PostNumbers } from './calendar-post-preview.svelte';
 	import {
 		addDays,
 		calendarDays,
 		calendarEntries,
+		hourInZone,
+		quarterFromOffset,
+		renditionTitle,
 		shiftAnchor,
 		zonedDayStart,
-		type CalendarEntry,
+		zonedInstant,
+		type CalendarFilter,
 		type CalendarMode,
-		type CalendarPost,
-		type CalendarStatus
+		type CalendarPost
 	} from './calendar.ts';
-	import { dayInZone, newPostHref, postText, type Publication, type Rendition } from './queue.ts';
+	import { dayInZone, postText, timeInZone, type Publication, type Rendition } from './queue.ts';
 
 	let {
 		workspaceId,
@@ -41,7 +55,9 @@
 		accountByID,
 		channelName,
 		formatTime,
-		onNewPost
+		onNewPost,
+		postActions,
+		toolbarEnd
 	}: {
 		workspaceId: string;
 		timeZone: string;
@@ -52,10 +68,13 @@
 		channelName: (account: SocialAccount | undefined, platform?: string) => string;
 		formatTime: (at: string) => string;
 		onNewPost: (event: MouseEvent) => void;
+		postActions: Snippet<[CalendarPost, () => void]>;
+		toolbarEnd?: Snippet;
 	} = $props();
 
 	const monthCellLimit = 3;
-	const hourMs = 3_600_000;
+	const hourCellLimit = 3;
+	const hours = Array.from({ length: 24 }, (_, hour) => hour);
 
 	let now = $state(Date.now());
 	$effect(() => {
@@ -63,12 +82,27 @@
 		return () => clearInterval(clock);
 	});
 	const today = $derived(dayInZone(new Date(now), timeZone));
+	const nowHour = $derived(hourInZone(new Date(now).toISOString(), timeZone));
+	const nowMinute = $derived(Number(timeInZone(new Date(now).toISOString(), timeZone).slice(3)));
 	const mode = $derived<CalendarMode>(
 		page.url.searchParams.get('range') === 'month' ? 'month' : 'week'
+	);
+	const status = $derived<CalendarFilter>(
+		(['queued', 'published', 'failed'] as const).find(
+			(value) => value === page.url.searchParams.get('posts')
+		) ?? 'all'
 	);
 	const requestedDay = $derived(page.url.searchParams.get('date') ?? '');
 	const anchor = $derived(/^\d{4}-\d{2}-\d{2}$/.test(requestedDay) ? requestedDay : today);
 	const days = $derived(calendarDays(anchor, mode, weekStartsOn));
+	// Phones show one day of the week at a time, picked from a strip of days.
+	const narrow = new MediaQuery('(max-width: 639px)');
+	const columns = $derived(narrow.current ? [anchor] : days);
+	const gridColumns = $derived(
+		narrow.current
+			? 'grid-cols-[3.25rem_minmax(0,1fr)]'
+			: 'grid-cols-[3.5rem_repeat(7,minmax(0,1fr))]'
+	);
 	const rangeFrom = $derived(zonedDayStart(days[0], timeZone).toISOString());
 	const rangeBefore = $derived(
 		zonedDayStart(addDays(days.at(-1) ?? anchor, 1), timeZone).toISOString()
@@ -82,85 +116,150 @@
 			allPages: true
 		})
 	);
-	// Free slots only from now on; whole hours keep the query key steady.
-	const slotsFrom = $derived(
-		new Date(Math.max(Date.parse(rangeFrom), Math.floor(now / hourMs) * hourMs)).toISOString()
-	);
-	const slotsQuery = createQuery(() => ({
-		...channelFreeSlotsQueryOptions(workspaceId, slotsFrom, rangeBefore),
-		enabled: Boolean(workspaceId) && canEdit && mode === 'week' && slotsFrom < rangeBefore
-	}));
 	const entries = $derived(
 		calendarEntries<Rendition, Publication>({
 			publications: publicationsQuery.data ?? [],
-			slots: mode === 'week' && canEdit ? (slotsQuery.data ?? []) : [],
+			slots: [],
 			timeZone,
-			channel
+			channel,
+			status
 		})
 	);
+	const posts = (day: string) =>
+		(entries.get(day) ?? []).filter((entry): entry is CalendarPost => entry.kind === 'post');
 
-	function setView(next: { date?: string; range?: CalendarMode }) {
+	// Sent posts show their numbers from Insights, read for the days on screen.
+	const hasSent = $derived(
+		[...entries.values()].some((list) =>
+			list.some((entry) => entry.kind === 'post' && entry.status === 'published')
+		)
+	);
+	const numbersQuery = createInfiniteQuery(() => ({
+		...analyticsOverviewQueryOptions(analyticsQueryAPI, workspaceId, {
+			days: 0,
+			from: days[0],
+			to: days.at(-1) ?? anchor,
+			accountId: channel,
+			sort: 'newest',
+			limit: 100
+		}),
+		enabled: Boolean(workspaceId) && hasSent
+	}));
+	const numbers = $derived.by(() => {
+		const byRendition = new Map<string, PostNumbers>();
+		for (const part of numbersQuery.data?.pages ?? []) {
+			for (const content of part.content ?? []) {
+				if (!content.rendition_id) continue;
+				byRendition.set(content.rendition_id, {
+					views: content.metrics?.views,
+					likes: content.metrics?.likes,
+					comments: content.metrics?.comments
+				});
+			}
+		}
+		return byRendition;
+	});
+
+	function setParams(changes: Record<string, string>) {
 		const url = new URL(page.url.href);
-		const date = next.date ?? anchor;
-		if (date === today) url.searchParams.delete('date');
-		else url.searchParams.set('date', date);
-		const range = next.range ?? mode;
-		if (range === 'week') url.searchParams.delete('range');
-		else url.searchParams.set('range', range);
+		for (const [key, value] of Object.entries(changes)) {
+			if (value) url.searchParams.set(key, value);
+			else url.searchParams.delete(key);
+		}
 		void goto(url, { replace: true, reset: false });
+	}
+	function setView(next: { date?: string; range?: CalendarMode }) {
+		const date = next.date ?? anchor;
+		const range = next.range ?? mode;
+		setParams({ date: date === today ? '' : date, range: range === 'week' ? '' : range });
 	}
 
 	const dayNumber = (day: string) => Number(day.slice(8));
-	function weekday(day: string) {
+	function weekday(day: string, style: 'narrow' | 'short' | 'long' = 'short') {
 		return new Date(`${day}T12:00:00Z`).toLocaleDateString(getLocaleTag(), {
-			weekday: 'short',
+			weekday: style,
 			timeZone: 'UTC'
 		});
 	}
-	const rangeLabel = $derived.by(() => {
-		if (mode === 'month') {
-			return new Date(`${anchor.slice(0, 8)}15T12:00:00Z`).toLocaleDateString(getLocaleTag(), {
-				month: 'long',
-				year: 'numeric',
-				timeZone: 'UTC'
-			});
-		}
-		const format = new Intl.DateTimeFormat(getLocaleTag(), {
-			month: 'short',
-			day: 'numeric',
+	const rangeLabel = $derived(
+		new Date(`${anchor.slice(0, 8)}15T12:00:00Z`).toLocaleDateString(getLocaleTag(), {
+			month: 'long',
 			year: 'numeric',
 			timeZone: 'UTC'
+		})
+	);
+	function hourLabel(hour: number) {
+		return new Date(Date.UTC(2026, 0, 1, hour)).toLocaleTimeString(getLocaleTag(), {
+			hour: 'numeric',
+			timeZone: 'UTC'
 		});
-		return format.formatRange(
-			new Date(`${days[0]}T12:00:00Z`),
-			new Date(`${days.at(-1)}T12:00:00Z`)
-		);
+	}
+	function slotLabel(at: Date) {
+		return at.toLocaleString(getLocaleTag(), {
+			weekday: 'short',
+			day: 'numeric',
+			hour: 'numeric',
+			minute: '2-digit',
+			timeZone
+		});
+	}
+	function whenLabel(item: CalendarPost) {
+		return new Date(item.at).toLocaleString(getLocaleTag(), {
+			month: 'short',
+			day: 'numeric',
+			hour: 'numeric',
+			minute: '2-digit',
+			timeZone
+		});
+	}
+
+	// An empty future hour opens the composer there, for the channel in view.
+	const isPast = (day: string, hour: number) => day < today || (day === today && hour < nowHour);
+	function newPostHrefAt(day: string, hour: number | null) {
+		let time = hour === null ? '' : `${String(hour).padStart(2, '0')}:00`;
+		if (day === today && (hour === null || hour === nowHour)) {
+			const next = Math.min(23 * 60 + 45, nowHour * 60 + Math.ceil((nowMinute + 1) / 15) * 15);
+			time = `${String(Math.floor(next / 60)).padStart(2, '0')}:${String(next % 60).padStart(2, '0')}`;
+		}
+		const params = new URLSearchParams({ date: day });
+		if (time) params.set('time', time);
+		if (channel) params.set('account_ids', channel);
+		return resolveAppPath(`/?${params.toString()}`);
+	}
+
+	// The week opens on the current hour, or on the first post of another week.
+	let scroller = $state<HTMLElement>();
+	let scrolledFor = '';
+	$effect(() => {
+		if (mode !== 'week' || !scroller || publicationsQuery.isPending) return;
+		const key = `${days[0]}:${narrow.current ? anchor : ''}`;
+		if (scrolledFor === key) return;
+		scrolledFor = key;
+		let hour = columns.includes(today) ? Math.max(0, nowHour - 1) : 8;
+		if (!columns.includes(today)) {
+			const first = columns
+				.flatMap((day) => posts(day))
+				.map((item) => hourInZone(item.at, timeZone))
+				.sort((left, right) => left - right)[0];
+			if (first !== undefined) hour = Math.max(0, first - 1);
+		}
+		const row = scroller.querySelector<HTMLElement>(`[data-hour="${hour}"]`);
+		const header = scroller.querySelector<HTMLElement>('[data-calendar-header]');
+		if (!row) return;
+		scroller.scrollTop +=
+			row.getBoundingClientRect().top -
+			scroller.getBoundingClientRect().top -
+			(header?.offsetHeight ?? 0);
 	});
 
-	const statusClass = {
-		queued: 'border-s-primary bg-primary/8',
-		published: 'border-s-success-foreground bg-success/15',
-		failed: 'border-s-destructive bg-destructive/10'
-	} satisfies Record<CalendarStatus, string>;
-	const statusSwatch = {
-		queued: 'bg-primary',
-		published: 'bg-success-foreground',
-		failed: 'bg-destructive'
-	} satisfies Record<CalendarStatus, string>;
-	const statusLabel = {
-		queued: m.postmovo_publish_queue,
-		published: m.activity_tab_published,
-		failed: m.activity_tab_failed
-	} satisfies Record<CalendarStatus, () => string>;
-	const weekdays = $derived(days.slice(0, 7));
-
-	// Drag to reschedule. Only queued posts move, and only by someone who can edit.
+	// Drag to change the day and time. Only queued posts move, and only forward.
 	let dragging = $state.raw<CalendarPost>();
-	let dropTarget = $state('');
+	let dropCell = $state('');
+	let dropQuarter = $state(0);
 	let moving = $state('');
-	const movable = (item: CalendarEntry) =>
-		canEdit && item.kind === 'post' && item.status === 'queued';
+	const movable = (item: CalendarPost) => canEdit && item.status === 'queued' && !moving;
 	function startDrag(event: DragEvent, item: CalendarPost) {
+		openKey = '';
 		dragging = item;
 		if (event.dataTransfer) {
 			event.dataTransfer.effectAllowed = 'move';
@@ -169,61 +268,85 @@
 	}
 	function endDrag() {
 		dragging = undefined;
-		dropTarget = '';
+		dropCell = '';
 	}
-	// A slot accepts only a post of its own channel; a day accepts any.
-	function accepts(target: { day: string } | CalendarEntry) {
-		if (!dragging || moving) return false;
-		if ('kind' in target) {
-			return target.kind === 'slot' && target.accountId === dragging.rendition.social_account_id;
-		}
-		return true;
+	function hourTarget(event: DragEvent, cell: HTMLElement, day: string, hour: number) {
+		const rect = cell.getBoundingClientRect();
+		const quarter = quarterFromOffset(event.clientY - rect.top, rect.height);
+		return { quarter, at: zonedInstant(day, hour * 60 + quarter * 15, timeZone) };
 	}
-	function over(event: DragEvent, key: string, target: { day: string } | CalendarEntry) {
-		if (!accepts(target)) return;
-		event.preventDefault();
-		event.stopPropagation();
-		if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
-		dropTarget = key;
-	}
-	function leave(key: string) {
-		if (dropTarget === key) dropTarget = '';
-	}
-	function drop(event: DragEvent, target: { day: string } | CalendarEntry) {
-		const item = dragging;
-		const accepted = accepts(target);
-		endDrag();
-		if (!item || !accepted) return;
-		event.preventDefault();
-		event.stopPropagation();
-		let at: string | undefined;
-		if ('kind' in target) at = target.at;
-		else {
-			const [year, month, date] = target.day.split('-').map(Number);
-			at = workspaceScheduleMoveToDate(item.at, new CalendarDate(year, month, date), timeZone);
-		}
-		if (!at || at === item.at) return;
-		if (Date.parse(at) <= Date.now()) {
-			showToast(m.calendar_past_date(), 'error');
+	function overHour(event: DragEvent, cell: HTMLElement, day: string, hour: number) {
+		if (!dragging) return;
+		const { quarter, at } = hourTarget(event, cell, day, hour);
+		if (at.getTime() <= Date.now()) {
+			if (dropCell === `${day}:${hour}`) dropCell = '';
 			return;
 		}
+		event.preventDefault();
+		if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+		dropCell = `${day}:${hour}`;
+		dropQuarter = quarter;
+	}
+	function dropHour(event: DragEvent, cell: HTMLElement, day: string, hour: number) {
+		const item = dragging;
+		if (!item) return;
+		const { at } = hourTarget(event, cell, day, hour);
+		endDrag();
+		if (at.getTime() <= Date.now()) return;
+		event.preventDefault();
+		void move(item, at.toISOString());
+	}
+	function monthTarget(item: CalendarPost, day: string) {
+		const [year, month, date] = day.split('-').map(Number);
+		return workspaceScheduleMoveToDate(item.at, new CalendarDate(year, month, date), timeZone);
+	}
+	function overDay(event: DragEvent, day: string) {
+		if (!dragging) return;
+		const at = monthTarget(dragging, day);
+		if (!at || Date.parse(at) <= Date.now()) return;
+		event.preventDefault();
+		if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+		dropCell = day;
+	}
+	function dropDay(event: DragEvent, day: string) {
+		const item = dragging;
+		if (!item) return;
+		const at = monthTarget(item, day);
+		endDrag();
+		if (!at || Date.parse(at) <= Date.now()) return;
+		event.preventDefault();
 		void move(item, at);
 	}
-	async function move(item: CalendarPost, at: string) {
+	function leaveCell(event: DragEvent, cell: HTMLElement, key: string) {
+		if (event.relatedTarget instanceof Node && cell.contains(event.relatedTarget)) return;
+		if (dropCell === key) dropCell = '';
+	}
+	async function move(item: CalendarPost, at: string, undo = false) {
+		if (at === item.at) return;
 		moving = item.key;
 		try {
-			await rescheduleVariant(item.publication, item.rendition.id, at);
-			const title = postText(item.publication, item.rendition) || m.common_untitled_post();
+			const saved = await rescheduleVariant(item.publication, item.rendition.id, at);
+			const title =
+				renditionTitle(item.rendition) ||
+				postText(item.publication, item.rendition) ||
+				m.common_untitled_post();
+			const date = new Date(at).toLocaleString(getLocaleTag(), {
+				dateStyle: 'medium',
+				timeStyle: 'short',
+				timeZone
+			});
 			showToast(
 				m.calendar_rescheduled({
 					title: title.length > 40 ? `${title.slice(0, 40)}…` : title,
-					date: new Date(at).toLocaleString(getLocaleTag(), {
-						dateStyle: 'medium',
-						timeStyle: 'short',
-						timeZone
-					})
+					date
 				}),
-				'success'
+				'success',
+				undo
+					? undefined
+					: {
+							actionLabel: m.common_undo(),
+							onAction: () => void move({ ...item, at, publication: saved }, item.at, true)
+						}
 			);
 		} catch (error) {
 			showToast(toUserMessage(error, m.calendar_reschedule_failed()), 'error');
@@ -231,66 +354,66 @@
 			moving = '';
 		}
 	}
-	const dropClass = 'ring-2 ring-primary/60 bg-primary/5';
+
+	let openKey = $state('');
+	let expanded = $state<string[]>([]);
 	const inMonth = (day: string) => day.slice(0, 7) === anchor.slice(0, 7);
+	const statusOptions = [
+		{ id: 'all', label: m.common_all_posts },
+		{ id: 'queued', label: m.postmovo_publish_queue },
+		{ id: 'published', label: m.messages_sent_status },
+		{ id: 'failed', label: m.activity_tab_failed }
+	] as const;
+	const statusLabel = $derived(statusOptions.find((option) => option.id === status)?.label() ?? '');
 </script>
 
-{#snippet entry(item: CalendarEntry, compact: boolean)}
-	{#if item.kind === 'slot'}
-		<a
-			href={resolveAppPath(newPostHref(item, timeZone))}
-			onclick={onNewPost}
-			ondragover={(event) => over(event, item.key, item)}
-			ondragleave={() => leave(item.key)}
-			ondrop={(event) => drop(event, item)}
-			class={[
-				dropTarget === item.key && dropClass,
-				'flex min-h-8 items-center gap-1 rounded-md border border-dashed px-2 text-xs text-muted-foreground tabular-nums hover:border-primary/50 hover:bg-primary/5 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [@media(pointer:coarse)]:min-h-11'
-			]}
-			aria-label={m.postmovo_publish_new_at({
-				time: formatTime(item.at),
-				channel: channelName(accountByID.get(item.accountId))
-			})}
-			data-testid="calendar-free-slot"
+{#snippet card(item: CalendarPost, compact: boolean)}
+	{@const account = accountByID.get(item.rendition.social_account_id)}
+	{@const name = channelName(account, item.rendition.platform)}
+	<Popover.Root
+		open={openKey === item.key}
+		onOpenChange={(open) => (openKey = open ? item.key : openKey === item.key ? '' : openKey)}
+	>
+		<Popover.Trigger>
+			{#snippet child({ props })}
+				<CalendarCard
+					{item}
+					channel={account}
+					channelName={name}
+					time={formatTime(item.at)}
+					{compact}
+					{...props}
+					draggable={movable(item)}
+					dragging={dragging?.key === item.key}
+					busy={moving === item.key}
+					ondragstart={(event) => (movable(item) ? startDrag(event, item) : event.preventDefault())}
+					ondragend={endDrag}
+				/>
+			{/snippet}
+		</Popover.Trigger>
+		<Popover.Content
+			side="right"
+			align="start"
+			collisionPadding={12}
+			class="w-[min(26rem,calc(100vw-1.5rem))] overflow-hidden p-0"
 		>
-			<ThemeIcon role="add" class="size-3" />{formatTime(item.at)}
-		</a>
-	{:else}
-		{@const name = channelName(
-			accountByID.get(item.rendition.social_account_id),
-			item.rendition.platform
-		)}
-		<a
-			href={resolveAppPath(`/publications/${encodeURIComponent(item.publication.id)}`)}
-			draggable={movable(item)}
-			ondragstart={(event) => (movable(item) ? startDrag(event, item) : event.preventDefault())}
-			ondragend={endDrag}
-			aria-busy={moving === item.key}
-			class={[
-				'block min-w-0 rounded-md border-s-2 px-2 py-1 text-xs focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-				statusClass[item.status],
-				movable(item) && 'cursor-grab active:cursor-grabbing',
-				(dragging?.key === item.key || moving === item.key) &&
-					'opacity-50 motion-safe:animate-pulse'
-			]}
-			title={`${statusLabel[item.status]()} · ${name}`}
-			data-testid="calendar-post"
-		>
-			<span class="block font-medium text-muted-foreground tabular-nums">{formatTime(item.at)}</span
+			<CalendarPostPreview
+				{item}
+				channel={account}
+				channelName={name}
+				when={whenLabel(item)}
+				numbers={item.status === 'published' ? numbers.get(item.rendition.id) : undefined}
 			>
-			<span class={['break-words text-foreground', compact ? 'block truncate' : 'line-clamp-3']}
-				>{postText(item.publication, item.rendition) || m.common_untitled_post()}</span
-			>
-			<span class="sr-only">{statusLabel[item.status]()}, {name}</span>
-		</a>
-	{/if}
+				{#snippet actions()}
+					{@render postActions(item, () => (openKey = ''))}
+				{/snippet}
+			</CalendarPostPreview>
+		</Popover.Content>
+	</Popover.Root>
 {/snippet}
 
-<div class="flex flex-col gap-4" data-testid="publish-calendar">
+<div class="flex flex-col gap-3" data-testid="publish-calendar">
 	<div class="flex flex-wrap items-center gap-2">
-		<Button variant="outline" size="sm" onclick={() => setView({ date: today })}
-			>{m.common_today()}</Button
-		>
 		<div class="flex items-center">
 			<Button
 				variant="ghost"
@@ -307,140 +430,276 @@
 				><ThemeIcon role="chevron-right" class="size-4" /></Button
 			>
 		</div>
-		<h2 class="text-sm font-semibold" aria-live="polite">{rangeLabel}</h2>
-		<div class="ms-auto inline-flex gap-0.5 rounded-lg border p-0.5" role="group">
-			{#each [{ id: 'week', label: m.calendar_week_view }, { id: 'month', label: m.calendar_month_view }] as option (option.id)}
-				<button
-					type="button"
-					aria-pressed={mode === option.id}
-					class={[
-						'inline-flex min-h-8 items-center rounded-md px-2.5 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [@media(pointer:coarse)]:min-h-11',
-						mode === option.id
-							? 'bg-muted text-foreground'
-							: 'text-muted-foreground hover:text-foreground'
-					]}
-					onclick={() => setView({ range: option.id === 'month' ? 'month' : 'week' })}
-					>{option.label()}</button
+		<h2 class="text-base font-semibold" aria-live="polite">{rangeLabel}</h2>
+		<Button variant="outline" size="sm" onclick={() => setView({ date: today })}
+			>{m.common_today()}</Button
+		>
+		<DropdownMenu.Root>
+			<DropdownMenu.Trigger>
+				{#snippet child({ props })}
+					<Button {...props} variant="ghost" size="sm" data-testid="calendar-range"
+						>{mode === 'week' ? m.calendar_week_view() : m.calendar_month_view()}<ThemeIcon
+							role="chevron-down"
+							class="size-4"
+						/></Button
+					>
+				{/snippet}
+			</DropdownMenu.Trigger>
+			<DropdownMenu.Content align="start">
+				<DropdownMenu.Item onSelect={() => setView({ range: 'week' })}
+					>{m.calendar_week_view()}</DropdownMenu.Item
 				>
-			{/each}
+				<DropdownMenu.Item onSelect={() => setView({ range: 'month' })}
+					>{m.calendar_month_view()}</DropdownMenu.Item
+				>
+			</DropdownMenu.Content>
+		</DropdownMenu.Root>
+		<div class="ms-auto flex flex-wrap items-center gap-1">
+			<DropdownMenu.Root>
+				<DropdownMenu.Trigger>
+					{#snippet child({ props })}
+						<Button {...props} variant="ghost" size="sm" data-testid="calendar-status"
+							><ThemeIcon role="filter" class="size-4" />{statusLabel}<ThemeIcon
+								role="chevron-down"
+								class="size-4"
+							/></Button
+						>
+					{/snippet}
+				</DropdownMenu.Trigger>
+				<DropdownMenu.Content align="end">
+					{#each statusOptions as option (option.id)}
+						<DropdownMenu.Item
+							onSelect={() => setParams({ posts: option.id === 'all' ? '' : option.id })}
+							>{option.label()}</DropdownMenu.Item
+						>
+					{/each}
+				</DropdownMenu.Content>
+			</DropdownMenu.Root>
+			{@render toolbarEnd?.()}
 		</div>
 	</div>
 
 	{#if mode === 'week'}
-		<ol class="grid gap-2 md:grid-cols-7">
-			{#each days as day (day)}
-				{@const items = entries.get(day) ?? []}
-				<li
-					class={[
-						'flex min-w-0 flex-col gap-1.5 rounded-xl border p-2 transition-colors md:min-h-64',
-						dropTarget === day && dropClass
-					]}
-					ondragover={(event) => over(event, day, { day })}
-					ondragleave={(event) => {
-						if (!(
-							event.relatedTarget instanceof Node &&
-							event.currentTarget.contains(event.relatedTarget)
-						))
-							leave(day);
-					}}
-					ondrop={(event) => drop(event, { day })}
-				>
-					<h3
-						class={[
-							'flex items-baseline gap-1.5 px-0.5 text-xs font-medium',
-							day === today ? 'text-primary' : 'text-muted-foreground'
-						]}
-						aria-current={day === today ? 'date' : undefined}
-					>
-						{weekday(day)}
-						<span class="text-sm font-semibold tabular-nums">{dayNumber(day)}</span>
-					</h3>
-					{#each items as item (item.key)}
-						{@render entry(item, false)}
-					{/each}
-				</li>
-			{/each}
-		</ol>
-	{:else}
 		<div class="overflow-hidden rounded-xl border">
-			<div class="grid grid-cols-7 border-b bg-muted/40" aria-hidden="true">
-				{#each weekdays as day (day)}
-					<div class="px-2 py-1.5 text-xs font-medium text-muted-foreground">{weekday(day)}</div>
-				{/each}
-			</div>
-			<ol class="grid grid-cols-7">
-				{#each days as day (day)}
-					{@const items = (entries.get(day) ?? []).filter((item) => item.kind === 'post')}
-					<li
-						class={[
-							'flex min-h-20 min-w-0 flex-col gap-1 border-e border-b p-1 sm:min-h-28 sm:p-1.5 [&:nth-child(7n)]:border-e-0',
-							!inMonth(day) && 'bg-muted/30',
-							dropTarget === day && dropClass
-						]}
-						ondragover={(event) => over(event, day, { day })}
-						ondragleave={(event) => {
-							if (!(
-								event.relatedTarget instanceof Node &&
-								event.currentTarget.contains(event.relatedTarget)
-							))
-								leave(day);
-						}}
-						ondrop={(event) => drop(event, { day })}
-					>
-						<button
-							type="button"
-							class={[
-								'flex size-6 items-center justify-center self-start rounded-full text-xs tabular-nums focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-								day === today
-									? 'bg-primary font-semibold text-primary-foreground'
-									: inMonth(day)
-										? 'text-foreground hover:bg-muted'
-										: 'text-muted-foreground hover:bg-muted'
-							]}
-							aria-current={day === today ? 'date' : undefined}
-							onclick={() => setView({ date: day, range: 'week' })}>{dayNumber(day)}</button
+			<div
+				bind:this={scroller}
+				class="max-h-[calc(100dvh-16rem)] min-h-96 overflow-auto"
+				data-testid="calendar-week"
+			>
+				<div class={narrow.current ? '' : 'min-w-[52rem]'}>
+					{#if narrow.current}
+						<div
+							class="sticky top-0 z-20 grid grid-cols-7 gap-0.5 border-b bg-background p-1"
+							data-calendar-header
 						>
-						<div class="hidden min-w-0 flex-col gap-1 sm:flex">
-							{#each items.slice(0, monthCellLimit) as item (item.key)}
-								{@render entry(item, true)}
+							{#each days as day (day)}
+								<button
+									type="button"
+									class={[
+										'flex flex-col items-center rounded-lg py-1.5 text-xs focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+										day === anchor
+											? 'bg-primary text-primary-foreground'
+											: day === today
+												? 'text-primary'
+												: 'text-muted-foreground hover:bg-muted'
+									]}
+									aria-pressed={day === anchor}
+									aria-current={day === today ? 'date' : undefined}
+									onclick={() => setView({ date: day })}
+								>
+									{weekday(day, 'narrow')}
+									<span class="text-sm font-semibold tabular-nums">{dayNumber(day)}</span>
+									<span
+										class={[
+											'size-1 rounded-full',
+											posts(day).length > 0
+												? day === anchor
+													? 'bg-primary-foreground'
+													: 'bg-primary'
+												: 'bg-transparent'
+										]}
+										aria-hidden="true"
+									></span>
+								</button>
 							{/each}
 						</div>
-						{#if items.length > 0}
-							<!-- Phones show a day's count; wider screens list the first posts. -->
-							<button
-								type="button"
-								class="self-start rounded px-1 text-xs text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:hidden"
-								onclick={() => setView({ date: day, range: 'week' })}
-								>{m.calendar_day_posts_summary({ count: items.length })}</button
-							>
-						{/if}
-						{#if items.length > monthCellLimit}
-							<button
-								type="button"
-								class="hidden self-start rounded px-1 text-xs text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:block"
-								onclick={() => setView({ date: day, range: 'week' })}
-								>{m.scratchpad_more_day({ count: items.length - monthCellLimit })}</button
-							>
-						{/if}
-					</li>
-				{/each}
-			</ol>
+					{:else}
+						<div
+							class="sticky top-0 z-20 grid grid-cols-[3.5rem_repeat(7,minmax(0,1fr))] border-b bg-background"
+							data-calendar-header
+						>
+							<div></div>
+							{#each days as day (day)}
+								<div
+									class={[
+										'border-s px-2 py-2.5 text-center text-sm',
+										day === today
+											? 'font-medium text-primary shadow-[inset_0_-2px_0_var(--color-primary)]'
+											: 'text-muted-foreground'
+									]}
+									aria-current={day === today ? 'date' : undefined}
+								>
+									{weekday(day)}
+									<span
+										class={[
+											'ms-1 font-semibold tabular-nums',
+											day === today ? 'text-primary' : 'text-foreground'
+										]}>{dayNumber(day)}</span
+									>
+								</div>
+							{/each}
+						</div>
+					{/if}
+					{#each hours as hour (hour)}
+						<div class={['grid border-b last:border-b-0', gridColumns]} data-hour={hour}>
+							<div class="px-2 pt-1.5 text-end text-[11px] text-muted-foreground tabular-nums">
+								{hourLabel(hour)}
+							</div>
+							{#each columns as day (day)}
+								{@const key = `${day}:${hour}`}
+								{@const items = posts(day).filter((item) => hourInZone(item.at, timeZone) === hour)}
+								{@const open = expanded.includes(key) || items.length <= hourCellLimit}
+								{@const shown = open ? items : items.slice(0, hourCellLimit - 1)}
+								{@const past = isPast(day, hour)}
+								<div
+									class={[
+										'group relative flex min-h-16 min-w-0 flex-col gap-1 border-s p-1',
+										past ? 'bg-muted/50' : 'bg-background',
+										dropCell === key && 'bg-primary/5 ring-2 ring-primary ring-inset'
+									]}
+									ondragover={(event) => overHour(event, event.currentTarget, day, hour)}
+									ondragleave={(event) => leaveCell(event, event.currentTarget, key)}
+									ondrop={(event) => dropHour(event, event.currentTarget, day, hour)}
+									role="group"
+									aria-label={`${weekday(day, 'long')} ${dayNumber(day)}, ${hourLabel(hour)}`}
+									data-testid="calendar-hour"
+								>
+									{#if canEdit && !past && !dragging}
+										<a
+											href={newPostHrefAt(day, hour)}
+											onclick={onNewPost}
+											tabindex="-1"
+											class="absolute inset-1 z-0 flex items-center justify-center gap-1 rounded-md border border-dashed border-primary/40 bg-primary/5 text-xs font-medium text-primary opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+											aria-label={m.postmovo_calendar_new_at({
+												time: slotLabel(zonedInstant(day, hour * 60, timeZone))
+											})}
+											data-testid="calendar-new-at"
+										>
+											{#if items.length === 0}<ThemeIcon role="add" class="size-3.5" />{hourLabel(
+													hour
+												)}{/if}
+										</a>
+									{/if}
+									{#if dropCell === key}
+										<div class="pointer-events-none absolute inset-0 z-10 grid grid-rows-4">
+											{#each [0, 1, 2, 3] as quarter (quarter)}
+												<span
+													class={[
+														'border-t border-dashed border-primary/30 first:border-t-0',
+														quarter === dropQuarter && 'bg-primary/15'
+													]}
+												></span>
+											{/each}
+										</div>
+										<span
+											class="pointer-events-none absolute start-1 -top-3 z-30 rounded-md bg-foreground px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap text-background tabular-nums"
+											>{slotLabel(zonedInstant(day, hour * 60 + dropQuarter * 15, timeZone))}</span
+										>
+									{/if}
+									{#each shown as item (item.key)}
+										<div class="relative z-[5] min-w-0">{@render card(item, false)}</div>
+									{/each}
+									{#if !open}
+										<button
+											type="button"
+											class="relative z-[5] self-start rounded px-1 text-xs font-semibold text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+											onclick={() => (expanded = [...expanded, key])}
+											>{m.scratchpad_more_day({ count: items.length - shown.length })}</button
+										>
+									{/if}
+									{#if day === today && hour === nowHour}
+										<div
+											class="pointer-events-none absolute inset-x-0 z-[6] border-t-2 border-destructive before:absolute before:-start-1 before:-top-[5px] before:size-2 before:rounded-full before:bg-destructive"
+											style:top={`${(nowMinute / 60) * 100}%`}
+											aria-hidden="true"
+										></div>
+									{/if}
+								</div>
+							{/each}
+						</div>
+					{/each}
+				</div>
+			</div>
+		</div>
+	{:else}
+		<div class="overflow-x-auto rounded-xl border">
+			<div class="min-w-[44rem]">
+				<div class="grid grid-cols-7 border-b" aria-hidden="true">
+					{#each days.slice(0, 7) as day (day)}
+						<div class="px-2 py-2 text-center text-xs font-medium text-muted-foreground">
+							{weekday(day)}
+						</div>
+					{/each}
+				</div>
+				<ol class="grid grid-cols-7">
+					{#each days as day (day)}
+						{@const items = posts(day)}
+						{@const past = day < today}
+						<li
+							class={[
+								'group relative flex min-h-32 min-w-0 flex-col gap-1 border-e border-b p-1.5 [&:nth-child(7n)]:border-e-0',
+								past || !inMonth(day) ? 'bg-muted/50' : 'bg-background',
+								dropCell === day && 'bg-primary/5 ring-2 ring-primary ring-inset'
+							]}
+							ondragover={(event) => overDay(event, day)}
+							ondragleave={(event) => leaveCell(event, event.currentTarget, day)}
+							ondrop={(event) => dropDay(event, day)}
+							data-testid="calendar-day"
+						>
+							<div class="flex items-center justify-between">
+								<button
+									type="button"
+									class={[
+										'flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-xs font-semibold tabular-nums focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+										day === today
+											? 'bg-primary text-primary-foreground'
+											: inMonth(day)
+												? 'text-foreground hover:bg-muted'
+												: 'text-muted-foreground hover:bg-muted'
+									]}
+									aria-current={day === today ? 'date' : undefined}
+									aria-label={m.calendar_week_view()}
+									onclick={() => setView({ date: day, range: 'week' })}>{dayNumber(day)}</button
+								>
+								{#if canEdit && !past}
+									<a
+										href={newPostHrefAt(day, null)}
+										onclick={onNewPost}
+										class="flex size-6 items-center justify-center rounded-md bg-primary/10 text-primary opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+										aria-label={m.postmovo_calendar_new_on({
+											day: `${weekday(day, 'long')} ${dayNumber(day)}`
+										})}
+										data-testid="calendar-new-on"
+									>
+										<ThemeIcon role="add" class="size-3.5" />
+									</a>
+								{/if}
+							</div>
+							{#each items.slice(0, monthCellLimit) as item (item.key)}
+								{@render card(item, true)}
+							{/each}
+							{#if items.length > monthCellLimit}
+								<button
+									type="button"
+									class="self-start rounded px-1 text-xs font-semibold text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+									onclick={() => setView({ date: day, range: 'week' })}
+									>{m.scratchpad_more_day({ count: items.length - monthCellLimit })}</button
+								>
+							{/if}
+						</li>
+					{/each}
+				</ol>
+			</div>
 		</div>
 	{/if}
-
-	<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-		{#each ['queued', 'published', 'failed'] as const as status (status)}
-			<span class="inline-flex items-center gap-1.5"
-				><span class={['size-2.5 rounded-sm', statusSwatch[status]]}></span>{statusLabel[
-					status
-				]()}</span
-			>
-		{/each}
-		{#if canEdit && mode === 'week'}
-			<span class="inline-flex items-center gap-1.5"
-				><span class="size-2.5 rounded-sm border border-dashed"
-				></span>{m.postmovo_publish_free_slot_legend()}</span
-			>
-		{/if}
-	</div>
 </div>

@@ -156,3 +156,12 @@ export function postText(publication: Publication, rendition?: Rendition): strin
 		publication.title.trim()
 	);
 }
+
+// The post's video, if it has one, even before its poster frame exists.
+export function postVideo(publication: Publication) {
+	return [
+		...(publication.media ?? []),
+		...(publication.segments ?? []).flatMap((segment) => segment.media ?? []),
+		...(publication.renditions ?? []).flatMap((rendition) => rendition.media ?? [])
+	].find((item) => item.mime_type?.startsWith('video/'));
+}

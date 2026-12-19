@@ -50,6 +50,7 @@
 	import { matchesTags, tagIndex, tagsFor } from '../tags/tags.ts';
 	import PostCard from './post-card.svelte';
 	import PublishCalendar from './publish-calendar.svelte';
+	import type { CalendarPost } from './calendar.ts';
 	import PublishViewSwitch from './publish-view-switch.svelte';
 	import {
 		createdWith,
@@ -558,6 +559,66 @@
 	</a>
 {/snippet}
 
+{#snippet calendarActions(item: CalendarPost, close: () => void)}
+	{@const postURL = item.rendition.external_url || item.rendition.delivery?.external_url}
+	{#if item.status === 'queued' && canEdit}
+		<Button size="sm" href={postHref(item.publication)}
+			><ThemeIcon role="edit" class="size-4" />{m.common_edit()}</Button
+		>
+		<Button
+			variant="outline"
+			size="sm"
+			disabled={busy !== ''}
+			onclick={() => {
+				close();
+				void shareNow(item.publication);
+			}}><ThemeIcon role="send" class="size-4" />{m.postmovo_publish_share_now()}</Button
+		>
+	{:else if item.status === 'published'}
+		{#if postURL}
+			<Button variant="outline" size="sm" href={postURL} target="_blank" rel="noopener noreferrer"
+				><ThemeIcon
+					role="external-link"
+					class="size-4"
+				/>{m.workspace_activation_view_publication()}</Button
+			>
+		{/if}
+		{#if canEdit}
+			<Button
+				variant="outline"
+				size="sm"
+				disabled={busy !== ''}
+				onclick={() => {
+					close();
+					void duplicate(item.publication);
+				}}><ThemeIcon role="copy" class="size-4" />{m.common_duplicate()}</Button
+			>
+		{/if}
+	{:else if item.status === 'failed' && canEdit}
+		{#if needsEdit(item.rendition)}
+			<Button size="sm" onclick={() => void editAndRetry(item.publication)}
+				>{m.publication_delivery_edit_retry()}</Button
+			>
+		{:else}
+			<Button
+				size="sm"
+				disabled={busy !== ''}
+				onclick={() => {
+					close();
+					void retry(item.publication, item.rendition);
+				}}>{m.publication_delivery_retry()}</Button
+			>
+		{/if}
+		{#if accountByID.get(item.rendition.social_account_id)?.is_active === false}
+			<Button variant="outline" size="sm" href={reconnectHref(item.rendition.social_account_id)}
+				>{m.postmovo_publish_reconnect_channel()}</Button
+			>
+		{/if}
+	{/if}
+	<span class="ms-auto"></span>
+	{@render menu(item.publication)}
+{/snippet}
+
 {#snippet queueView()}
 	{#if channel && pausedChannels.has(channel)}
 		<div class="mb-4" data-testid="publish-queue-paused">
@@ -905,7 +966,7 @@
 	{/snippet}
 	{#snippet navigation()}
 		<div class="flex flex-col gap-3">
-			<div>
+			<div hidden={view === 'calendar'}>
 				<nav aria-label={m.postmovo_nav_publish()} class="flex items-center gap-1 border-b">
 					{#each tabs as item (item.id)}
 						<a
@@ -978,6 +1039,7 @@
 			{channelName}
 			{formatTime}
 			onNewPost={startSlotPost}
+			postActions={calendarActions}
 		/>
 	{:else if tab === 'queue'}
 		{@render queueView()}

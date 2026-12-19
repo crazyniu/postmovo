@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { createdWith, newPostHref, publishTabFromURL, queueDays, type QueueSlot } from './queue.ts';
+import {
+	createdWith,
+	newPostHref,
+	postVideo,
+	publishTabFromURL,
+	queueDays,
+	type Publication,
+	type QueueSlot
+} from './queue.ts';
 
 type FixtureRendition = {
 	id: string;
@@ -110,5 +118,24 @@ describe('Publish queue', () => {
 		expect(tab('?tab=drafts')).toBe('drafts');
 		expect(tab('?tab=failed')).toBe('sent');
 		expect(tab('?status=published')).toBe('sent');
+	});
+
+	it('finds a video on any destination, even without its poster frame', () => {
+		const video = { id: 'video', mime_type: 'video/mp4', duration_ms: 42_000 };
+		const image = { id: 'image', mime_type: 'image/png' };
+		type Media = { id: string; mime_type: string };
+		type Fixture = {
+			media?: Media[];
+			segments?: { media: Media[] }[];
+			renditions?: { media: Media[] }[];
+		};
+		// SAFETY: the fixture fills only the media fields postVideo reads.
+		const publication = (fields: Fixture) => fields as Publication;
+
+		expect(postVideo(publication({ media: [image] }))).toBeUndefined();
+		expect(postVideo(publication({ media: [image], renditions: [{ media: [video] }] }))?.id).toBe(
+			'video'
+		);
+		expect(postVideo(publication({ segments: [{ media: [video] }] }))?.id).toBe('video');
 	});
 });
