@@ -56,6 +56,8 @@ const (
 	TypePostmovoFeedRefresh = "postmovo_feed_refresh"
 	// PostMovo fork: signed delivery to a workspace's own webhooks.
 	TypePostmovoWebhookDelivery = "postmovo_webhook_delivery"
+	// PostMovo fork: deleting a published post from its network.
+	TypePostmovoPostDelete = "postmovo_post_delete"
 )
 
 // ExecutionKind selects the injected implementation for a registered Job.
@@ -93,6 +95,7 @@ const (
 	ExecuteWorkflow              ExecutionKind = "workflow"
 	ExecutePostmovoFeeds         ExecutionKind = "postmovo_feeds"
 	ExecutePostmovoWebhooks      ExecutionKind = "postmovo_webhooks"
+	ExecutePostmovoPostDelete    ExecutionKind = "postmovo_post_delete"
 )
 
 // FailurePolicy describes how the runtime interprets an execution error.
@@ -267,6 +270,8 @@ var definitions = withRuntimePolicy(map[string]Definition{
 	TypeWorkflowApprovalNotice:  definition(TypeWorkflowApprovalNotice, 5, ExecuteWorkflow, FailureDefault, RecoveryRequeue),
 	TypePostmovoFeedRefresh:     definition(TypePostmovoFeedRefresh, 3, ExecutePostmovoFeeds, FailureDefault, RecoveryRequeue),
 	TypePostmovoWebhookDelivery: definition(TypePostmovoWebhookDelivery, 8, ExecutePostmovoWebhooks, FailureDefault, RecoveryRequeue),
+	TypePostmovoPostDelete: providerWriteDefinition(TypePostmovoPostDelete, ExecutePostmovoPostDelete,
+		"Deleting the post from its network failed. PostMovo did not retry because the network may already have deleted it."),
 })
 
 // Execution deadlines and lanes that differ from the defaults.
@@ -285,6 +290,7 @@ var (
 		TypeMessagesSync:            2 * time.Minute,
 		TypeMessageSend:             2 * time.Minute,
 		TypeEngagementAction:        2 * time.Minute,
+		TypePostmovoPostDelete:      2 * time.Minute,
 		TypeEngagementCommentTriage: 30 * time.Second,
 	}
 	lanes = map[string]Lane{

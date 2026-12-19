@@ -190,6 +190,9 @@ type RenditionResponse struct {
 	Delivery         *ProviderDeliveryResponse  `json:"delivery,omitempty"`
 	Segments         []RenditionSegmentResponse `json:"segments"`
 	Media            []MediaSummary             `json:"media"`
+
+	// PostMovo fork: deleting the published post from its network.
+	NetworkDeletion *NetworkDeletionResponse `json:"network_deletion,omitempty" doc:"Published destinations only: whether PostMovo can delete the post from its network, and any deletion"`
 }
 
 // RenditionAccountIdentity is the bounded destination account identity

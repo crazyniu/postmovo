@@ -15517,6 +15517,49 @@
 				"required": ["provider", "kind", "id"],
 				"type": "object"
 			},
+			"NetworkDeletionResponse": {
+				"additionalProperties": false,
+				"properties": {
+					"$schema": {
+						"description": "A URL to the JSON Schema for this object.",
+						"examples": ["https://example.com/api/v1/schemas/NetworkDeletionResponse.json"],
+						"format": "uri",
+						"readOnly": true,
+						"type": "string"
+					},
+					"at": {
+						"description": "When the post was deleted, the delete last changed, or PostMovo noticed it was gone",
+						"type": "string"
+					},
+					"error_code": {
+						"description": "Failure code; reconnect_required when reconnecting fixes it",
+						"type": "string"
+					},
+					"error_message": {
+						"description": "Failure message for people",
+						"type": "string"
+					},
+					"reconnect_required": {
+						"description": "The connection must be reconnected to grant the delete permission",
+						"type": "boolean"
+					},
+					"state": {
+						"description": "deleting or deleted through PostMovo, failed with the error below, or gone: no longer on the network without PostMovo deleting it",
+						"enum": ["deleting", "deleted", "failed", "gone"],
+						"type": "string"
+					},
+					"supported": {
+						"description": "PostMovo can delete posts on this network and connection",
+						"type": "boolean"
+					},
+					"unsupported_reason": {
+						"description": "Why the post can't be deleted from PostMovo, when it can't",
+						"type": "string"
+					}
+				},
+				"required": ["supported", "reconnect_required"],
+				"type": "object"
+			},
 			"NextAvailableSlotOutputBody": {
 				"additionalProperties": false,
 				"properties": {
@@ -21214,6 +21257,10 @@
 							"$ref": "#/components/schemas/MediaSummary"
 						},
 						"type": ["array", "null"]
+					},
+					"network_deletion": {
+						"$ref": "#/components/schemas/NetworkDeletionResponse",
+						"description": "Published destinations only: whether PostMovo can delete the post from its network, and any deletion"
 					},
 					"output_profile": {
 						"type": "string"
@@ -64089,6 +64136,98 @@
 					}
 				},
 				"summary": "Delete one saved publication destination",
+				"tags": ["Publications"]
+			}
+		},
+		"/publications/{id}/renditions/{account_id}/network-deletion": {
+			"post": {
+				"description": "Queues deleting one published destination from its network. The post stays in PostMovo, marked deleted. Asking again while a delete runs, or after it finished, returns the existing deletion.",
+				"operationId": "delete-publication-rendition-from-network",
+				"parameters": [
+					{
+						"description": "Publication ID",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"description": "Publication ID",
+							"type": "string"
+						}
+					},
+					{
+						"description": "Destination account ID",
+						"in": "path",
+						"name": "account_id",
+						"required": true,
+						"schema": {
+							"description": "Destination account ID",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"202": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/NetworkDeletionResponse"
+								}
+							}
+						},
+						"description": "Accepted"
+					},
+					"403": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Not Found"
+					},
+					"409": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Conflict"
+					},
+					"422": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Unprocessable Entity"
+					},
+					"500": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Internal Server Error"
+					}
+				},
+				"summary": "Delete a published post from its network",
 				"tags": ["Publications"]
 			}
 		},

@@ -6025,6 +6025,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/publications/{id}/renditions/{account_id}/network-deletion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Delete a published post from its network
+         * @description Queues deleting one published destination from its network. The post stays in PostMovo, marked deleted. Asking again while a delete runs, or after it finished, returns the existing deletion.
+         */
+        post: operations["delete-publication-rendition-from-network"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/publications/{id}/renditions/{account_id}/retry": {
         parameters: {
             query?: never;
@@ -14827,6 +14847,31 @@ export interface components {
             /** @enum {string} */
             provider: "bluesky" | "mastodon" | "linkedin";
         };
+        NetworkDeletionResponse: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/NetworkDeletionResponse.json
+             */
+            readonly $schema?: string;
+            /** @description When the post was deleted, the delete last changed, or PostMovo noticed it was gone */
+            at?: string;
+            /** @description Failure code; reconnect_required when reconnecting fixes it */
+            error_code?: string;
+            /** @description Failure message for people */
+            error_message?: string;
+            /** @description The connection must be reconnected to grant the delete permission */
+            reconnect_required: boolean;
+            /**
+             * @description deleting or deleted through PostMovo, failed with the error below, or gone: no longer on the network without PostMovo deleting it
+             * @enum {string}
+             */
+            state?: "deleting" | "deleted" | "failed" | "gone";
+            /** @description PostMovo can delete posts on this network and connection */
+            supported: boolean;
+            /** @description Why the post can't be deleted from PostMovo, when it can't */
+            unsupported_reason?: string;
+        };
         NextAvailableSlotOutputBody: {
             /**
              * Format: uri
@@ -17276,6 +17321,8 @@ export interface components {
             format_locked: boolean;
             id: string;
             media: components["schemas"]["MediaSummary"][] | null;
+            /** @description Published destinations only: whether PostMovo can delete the post from its network, and any deletion */
+            network_deletion?: components["schemas"]["NetworkDeletionResponse"];
             output_profile: string;
             platform: string;
             profile: string;
@@ -45689,6 +45736,76 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "delete-publication-rendition-from-network": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Publication ID */
+                id: string;
+                /** @description Destination account ID */
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NetworkDeletionResponse"];
                 };
             };
             /** @description Forbidden */
