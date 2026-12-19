@@ -7,7 +7,7 @@
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { isAbortError, toUserMessage } from '#lib/errors.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { renderTextCardPreview } from '#lib/text-card-renderer.ts';
+	import { renderShareCard } from './share-card.ts';
 	import type { TextCardImage } from '#lib/text-cards.ts';
 	import { showToast } from '#lib/toast.ts';
 	import { openComposerWith } from '../templates/open-composer.ts';
@@ -40,13 +40,11 @@
 		image = null;
 		error = '';
 		try {
-			const [first] = await renderTextCardPreview(
-				{ social_account_id: accountId, text },
-				current.signal
-			);
-			if (!current.signal.aborted) image = first ?? null;
+			const rendered = await renderShareCard(accountId, text, current.signal);
+			if (!current.signal.aborted) image = rendered;
 		} catch (cause) {
-			if (!isAbortError(cause)) error = toUserMessage(cause, m.text_card_preview_failed());
+			if (!isAbortError(cause))
+				error = toUserMessage(cause, m.postmovo_insights_share_image_failed());
 		}
 	}
 	function openChange(next: boolean) {

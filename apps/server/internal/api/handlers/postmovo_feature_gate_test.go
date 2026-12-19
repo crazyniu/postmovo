@@ -92,8 +92,9 @@ func TestAdminOnlyOperationMatchesPathTemplates(t *testing.T) {
 		{http.MethodGet, "/accounts/{account_id}/messaging/x", true},
 		{http.MethodGet, "/accounts/{id}", false},
 		{http.MethodGet, "/memes/templates", true},
-		// Insights shares its summary as a text card.
-		{http.MethodPost, "/publications/preview-text-card", false},
+		{http.MethodPost, "/publications/preview-text-card", true},
+		// Insights renders its share image through its own route.
+		{http.MethodPost, "/insights/share-card", false},
 		// The app still resolves its own theme and branding.
 		{http.MethodGet, "/themes/available", false},
 		{http.MethodGet, "/themes/resolved", false},
