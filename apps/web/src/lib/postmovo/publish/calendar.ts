@@ -9,7 +9,7 @@ import {
 } from './queue.ts';
 
 export type CalendarMode = 'week' | 'month';
-export type CalendarStatus = 'queued' | 'published' | 'failed';
+export type CalendarStatus = 'queued' | 'draft' | 'published' | 'failed';
 export type CalendarFilter = 'all' | CalendarStatus;
 type CalendarRendition = Pick<
 	Rendition,
@@ -17,6 +17,7 @@ type CalendarRendition = Pick<
 >;
 type CalendarPublication<R extends CalendarRendition> = {
 	id: string;
+	status?: string;
 	scheduled_at?: string;
 	actual_run_at?: string;
 	renditions?: R[] | null;
@@ -106,7 +107,12 @@ export function shiftAnchor(anchor: string, mode: CalendarMode, step: number): s
 	return date.toISOString().slice(0, 10);
 }
 
-function renditionStatus(rendition: CalendarRendition): CalendarStatus | null {
+function renditionStatus(
+	publication: { status?: string },
+	rendition: CalendarRendition
+): CalendarStatus | null {
+	// A draft with a date sits on the calendar until it is scheduled.
+	if (publication.status === 'draft') return 'draft';
 	switch (rendition.status) {
 		case 'scheduled':
 		case 'publishing':
@@ -141,12 +147,12 @@ export function calendarEntries<
 	};
 	for (const publication of input.publications) {
 		for (const rendition of publication.renditions ?? []) {
-			const status = renditionStatus(rendition);
+			const status = renditionStatus(publication, rendition);
 			if (!status) continue;
 			if (input.status && input.status !== 'all' && input.status !== status) continue;
 			if (input.channel && rendition.social_account_id !== input.channel) continue;
 			const at =
-				status === 'queued'
+				status === 'queued' || status === 'draft'
 					? renditionTime(publication, rendition)
 					: publication.actual_run_at || renditionTime(publication, rendition);
 			if (!at) continue;

@@ -1,7 +1,7 @@
 package handlers
 
 // PostMovo fork: Buffer's calendar drag. Moves one destination of a scheduled
-// post to another time. The other destinations keep their times and the
+// post, or of a draft with a date, to another time. A draft stays a draft. The other destinations keep their times and the
 // post's own time becomes its earliest destination, as Add to Queue leaves it.
 
 import (
@@ -37,7 +37,7 @@ func (h *PublicationHandler) RegisterRescheduleRoutes(api huma.API) {
 		Method:      http.MethodPost,
 		Path:        publicationsPath + "/{id}/variants/{variant_id}/reschedule",
 		Summary:     "Move one destination of a scheduled post",
-		Description: "Gives one unpublished destination of a scheduled post a new time. The other destinations keep theirs.",
+		Description: "Gives one unpublished destination of a scheduled post, or of a draft with a date, a new time. The other destinations keep theirs, and a draft stays a draft.",
 		Tags:        []string{tagPublications},
 		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
 		Errors:      []int{400, 403, 404, 409},
@@ -60,8 +60,9 @@ func (h *PublicationHandler) rescheduleVariant(ctx context.Context, userID strin
 	if err := requireWorkspaceLevel(ctx, h.db, post.WorkspaceID, userID, workspaceaccess.LevelEdit); err != nil {
 		return PublicationResponse{}, err
 	}
-	if post.Status != models.PublicationStatusScheduled {
-		return PublicationResponse{}, huma.Error409Conflict("Only scheduled posts can be moved.")
+	datedDraft := post.Status == models.PublicationStatusDraft && !post.ScheduledAt.IsZero()
+	if post.Status != models.PublicationStatusScheduled && !datedDraft {
+		return PublicationResponse{}, huma.Error409Conflict("Only scheduled posts and drafts with a date can be moved.")
 	}
 	at := input.Body.ScheduledAt.UTC().Truncate(time.Second)
 	if !at.After(time.Now()) {

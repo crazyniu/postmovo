@@ -44,6 +44,44 @@ export function refreshPublishViews(workspaceId: string) {
 		queryKey: ['postmovo', 'channel-queue-counts', workspaceId]
 	});
 	void queryClient.invalidateQueries({ queryKey: ['postmovo', 'channel-free-slots', workspaceId] });
+	void queryClient.invalidateQueries({ queryKey: ['postmovo', 'posting-goals', workspaceId] });
+}
+
+// Buffer's weekly posting goal: each channel's goal and the posts it sent in
+// the week from `from` to `before`.
+export function postingGoalsQueryOptions(workspaceId: string, from: string, before: string) {
+	return {
+		staleTime: 30_000,
+		refetchOnWindowFocus: true,
+		enabled: Boolean(workspaceId),
+		queryKey: ['postmovo', 'posting-goals', workspaceId, from, before] as const,
+		queryFn: async ({ signal }: { signal: AbortSignal }) => {
+			const { data } = await queryGET({
+				signal,
+				fallback: m.postmovo_goal_load_failed(),
+				request: (requestSignal) =>
+					client.GET('/posting-schedules/posting-goals', {
+						params: { query: { workspace_id: workspaceId, from, before } },
+						signal: requestSignal
+					})
+			});
+			return data.items;
+		}
+	};
+}
+
+// Sets how many posts a channel should send each week; 0 removes the goal.
+export async function setPostingGoal(
+	workspaceId: string,
+	accountId: string,
+	weeklyPosts: number
+): Promise<void> {
+	const result = await client.PUT('/accounts/{id}/posting-goal', {
+		params: { path: { id: accountId } },
+		body: { weekly_posts: weeklyPosts }
+	});
+	if (result.error) throw apiProblem(result);
+	await queryClient.invalidateQueries({ queryKey: ['postmovo', 'posting-goals', workspaceId] });
 }
 
 // Add to Queue: every channel of the draft takes its own next free slot.

@@ -4,7 +4,7 @@
 	// between queued posts, and the channel filter the sidebar links to.
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { onDestroy } from 'svelte';
+	import { onDestroy, type Component } from 'svelte';
 	import { createInfiniteQuery, createQuery } from '@tanstack/svelte-query';
 	import {
 		activityPublicationsInfiniteQueryOptions,
@@ -22,6 +22,7 @@
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import ObjectActionsMenu from '#lib/components/object-actions-menu.svelte';
 	import PageContainer from '#lib/components/page-container.svelte';
+	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
 	import PlanDraftDialog from '#lib/calendar/plan-draft-dialog.svelte';
 	import type { PlannableDraft } from '#lib/calendar/draft-plan.ts';
 	import { createComposerPublicationClient } from '#lib/composer/publication-client.ts';
@@ -48,6 +49,7 @@
 	import PostTagsDialog from '../tags/post-tags-dialog.svelte';
 	import TagFilter from '../tags/tag-filter.svelte';
 	import { matchesTags, tagIndex, tagsFor } from '../tags/tags.ts';
+	import ChannelGoal from './channel-goal.svelte';
 	import PostCard from './post-card.svelte';
 	import PublishCalendar from './publish-calendar.svelte';
 	import type { CalendarPost } from './calendar.ts';
@@ -97,6 +99,8 @@
 	const accountsQuery = createQuery(() => workspaceAccountsQueryOptions(queryAPI, workspaceId));
 	const accounts = $derived<SocialAccount[]>(accountsQuery.data ?? []);
 	const accountByID = $derived(new Map(accounts.map((account) => [account.id, account])));
+	// A channel picked from the sidebar heads the page, as Buffer's channel page.
+	const channelAccount = $derived(channel ? accountByID.get(channel) : undefined);
 
 	function bucketQuery(bucket: ActivityPublicationBucket, limit: number) {
 		return createInfiniteQuery(() =>
@@ -314,8 +318,22 @@
 			})
 			.join(', ');
 	}
-	function reconnectHref(accountId: string) {
-		return resolveAppPath(`/settings?tab=accounts&account_id=${encodeURIComponent(accountId)}`);
+	// Refresh connection opens the connect dialog straight on the channel's
+	// network sign-in; the dialog loads on first use.
+	type ConnectDialogProps = {
+		open?: boolean;
+		onConnected: (accountIDs: string[]) => void;
+		platform?: string;
+	};
+	let ConnectDialog = $state.raw<Component<ConnectDialogProps, object, 'open'>>();
+	let reconnectOpen = $state(false);
+	let reconnectPlatform = $state('');
+	const canConnect = $derived(Boolean(workspaceCtx.currentWorkspace?.can_connect));
+	async function reconnect(accountId: string) {
+		reconnectPlatform = accountByID.get(accountId)?.platform ?? '';
+		ConnectDialog ??= (await import('#lib/components/compose/composer-connect-dialog.svelte'))
+			.default;
+		reconnectOpen = true;
 	}
 
 	function newPost() {
@@ -574,6 +592,19 @@
 				void shareNow(item.publication);
 			}}><ThemeIcon role="send" class="size-4" />{m.postmovo_publish_share_now()}</Button
 		>
+	{:else if item.status === 'draft' && canEdit}
+		<Button size="sm" href={postHref(item.publication)}
+			><ThemeIcon role="edit" class="size-4" />{m.common_edit()}</Button
+		>
+		<Button
+			variant="outline"
+			size="sm"
+			disabled={busy !== ''}
+			onclick={() => {
+				close();
+				void queueDraft(item.publication);
+			}}><ThemeIcon role="time" class="size-4" />{m.postmovo_publish_add_to_queue()}</Button
+		>
 	{:else if item.status === 'published'}
 		{#if postURL}
 			<Button variant="outline" size="sm" href={postURL} target="_blank" rel="noopener noreferrer"
@@ -609,14 +640,52 @@
 				}}>{m.publication_delivery_retry()}</Button
 			>
 		{/if}
-		{#if accountByID.get(item.rendition.social_account_id)?.is_active === false}
-			<Button variant="outline" size="sm" href={reconnectHref(item.rendition.social_account_id)}
-				>{m.postmovo_publish_reconnect_channel()}</Button
+		{#if canConnect && accountByID.get(item.rendition.social_account_id)?.is_active === false}
+			<Button
+				variant="outline"
+				size="sm"
+				onclick={() => {
+					close();
+					void reconnect(item.rendition.social_account_id);
+				}}>{m.postmovo_publish_reconnect_channel()}</Button
 			>
 		{/if}
 	{/if}
 	<span class="ms-auto"></span>
 	{@render menu(item.publication)}
+{/snippet}
+
+{#snippet channelAvatar()}
+	{#if channelAccount}
+		<SocialAccountAvatar
+			name={channelName(channelAccount)}
+			platform={channelAccount.platform}
+			avatarUrl={channelAccount.account_avatar_url}
+			size="lg"
+		/>
+	{/if}
+{/snippet}
+
+{#snippet channelSettings()}
+	<a
+		href={resolveAppPath(`/channels/${encodeURIComponent(channel)}`)}
+		class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [@media(pointer:coarse)]:size-11"
+		aria-label={m.postmovo_sidebar_channel_settings()}
+		title={m.postmovo_sidebar_channel_settings()}
+		data-testid="publish-channel-schedule"
+	>
+		<ThemeIcon role="settings" class="size-4" />
+	</a>
+{/snippet}
+
+{#snippet channelGoal()}
+	<ChannelGoal
+		{workspaceId}
+		{channel}
+		{timeZone}
+		weekStartsOn={workspaceCtx.weekStartsOn}
+		{canEdit}
+	/>
 {/snippet}
 
 {#snippet queueView()}
@@ -642,18 +711,6 @@
 			</InlineNotice>
 		</div>
 	{/if}
-	{#each disconnected as account (account.id)}
-		<InlineNotice
-			tone="warning"
-			message={m.postmovo_publish_reconnect_banner({ channel: channelName(account) })}
-		>
-			{#snippet actions()}
-				<Button variant="focal" size="sm" href={reconnectHref(account.id)}
-					>{m.video_editor_gate_reconnect_cta()}</Button
-				>
-			{/snippet}
-		</InlineNotice>
-	{/each}
 	{#if days.length === 0}
 		<EmptyState
 			themeIconRole="calendar"
@@ -847,8 +904,11 @@
 		{/snippet}
 		{#snippet actions()}
 			{#if canEdit}
-				{#if recovery === 'manual_resolution'}
-					<Button variant="outline" size="sm" href={reconnectHref(rendition.social_account_id)}
+				{#if recovery === 'manual_resolution' && canConnect}
+					<Button
+						variant="outline"
+						size="sm"
+						onclick={() => void reconnect(rendition.social_account_id)}
 						>{m.postmovo_publish_reconnect_channel()}</Button
 					>
 				{/if}
@@ -950,11 +1010,14 @@
 {/snippet}
 
 <PageContainer
-	title={m.postmovo_nav_publish()}
+	title={channelAccount ? channelName(channelAccount) : m.postmovo_nav_publish()}
 	themeIconRole="calendar"
 	headerActionLayout="inline"
 	loading={initialLoading}
 	loadingLayout="list"
+	leading={channelAccount ? channelAvatar : undefined}
+	trailing={channelAccount && canEdit ? channelSettings : undefined}
+	meta={channelAccount ? channelGoal : undefined}
 >
 	{#snippet actions()}
 		<PublishViewSwitch {view} />
@@ -997,19 +1060,6 @@
 					onValueChange={selectChannel}
 				/>
 				<TagFilter tags={tagList} selected={tagFilter} onchange={selectTags} />
-				{#if channel && canEdit}
-					<Button
-						variant="ghost"
-						size="icon-sm"
-						class="size-11 text-muted-foreground md:size-8"
-						href={resolveAppPath(`/channels/${encodeURIComponent(channel)}`)}
-						aria-label={m.settings_posting_schedule()}
-						title={m.settings_posting_schedule()}
-						data-testid="publish-channel-schedule"
-					>
-						<ThemeIcon role="settings" class="size-4" />
-					</Button>
-				{/if}
 				<span class="inline-flex items-center gap-1 text-xs text-muted-foreground">
 					<ThemeIcon role="time" class="size-3.5" />{m.postmovo_publish_time_zone({
 						zone: zoneName
@@ -1019,6 +1069,24 @@
 		</div>
 	{/snippet}
 
+	{#if disconnected.length > 0}
+		<div class="mb-4 flex flex-col gap-2" data-testid="publish-lost-access">
+			{#each disconnected as account (account.id)}
+				<InlineNotice
+					tone="error"
+					message={m.postmovo_publish_reconnect_banner({ channel: channelName(account) })}
+				>
+					{#snippet actions()}
+						{#if canConnect}
+							<Button variant="focal" size="sm" onclick={() => void reconnect(account.id)}
+								><ThemeIcon role="refresh" class="size-4" />{m.postmovo_channel_refresh()}</Button
+							>
+						{/if}
+					{/snippet}
+				</InlineNotice>
+			{/each}
+		</div>
+	{/if}
 	{#if loadError}
 		<InlineNotice tone="error" message={loadError}>
 			{#snippet actions()}
@@ -1049,6 +1117,14 @@
 		{@render sentView()}
 	{/if}
 </PageContainer>
+
+{#if ConnectDialog}
+	<ConnectDialog
+		bind:open={reconnectOpen}
+		platform={reconnectPlatform}
+		onConnected={() => ui.refreshWorkspaceSetup()}
+	/>
+{/if}
 
 <PostTagsDialog
 	bind:open={tagsOpen}

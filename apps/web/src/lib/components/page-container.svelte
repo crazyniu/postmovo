@@ -14,6 +14,12 @@
 		icon?: IconComponent;
 		themeIconRole?: ThemeIconRole;
 		description?: string;
+		/** Replaces the title icon, such as a channel's avatar. */
+		leading?: Snippet;
+		/** Follows the title inside the heading, such as a settings link. */
+		trailing?: Snippet;
+		/** A line under the title, such as a channel's posting goal. */
+		meta?: Snippet;
 		actions?: Snippet;
 		/** Keep a single compact action beside the title at phone widths. */
 		headerActionLayout?: 'responsive' | 'inline';
@@ -38,6 +44,9 @@
 		icon: Icon,
 		themeIconRole,
 		description,
+		leading,
+		trailing,
+		meta,
 		actions,
 		headerActionLayout = 'responsive',
 		navigation,
@@ -95,6 +104,9 @@
 			icon={Icon}
 			{themeIconRole}
 			{description}
+			{leading}
+			{trailing}
+			{meta}
 			{actions}
 			actionLayout={headerActionLayout}
 		/>

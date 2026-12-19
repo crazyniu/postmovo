@@ -15,8 +15,14 @@
 
 	let {
 		open = $bindable(false),
-		onConnected
-	}: { open?: boolean; onConnected: (accountIDs: string[]) => void } = $props();
+		onConnected,
+		platform = ''
+	}: {
+		open?: boolean;
+		onConnected: (accountIDs: string[]) => void;
+		/** Starts connecting this platform at once, to refresh a channel's connection. */
+		platform?: string;
+	} = $props();
 
 	const links = {
 		createWorkspaceHref: '/',
@@ -24,6 +30,13 @@
 		mastodonCallbackHref: '/accounts/mastodon/callback',
 		pixelfedCallbackHref: '/accounts/pixelfed/callback'
 	};
+
+	// The network's sign-in opens once this dialog has taken focus; opened any
+	// earlier, the dialog's own focus would close it again.
+	let focused = $state(false);
+	$effect(() => {
+		if (!open) focused = false;
+	});
 
 	function continueConnection(continuation: AccountManagementContinuation) {
 		rememberAccountManagementContinuation(continuation);
@@ -36,7 +49,11 @@
 </script>
 
 <Dialog.Root bind:open>
-	<Dialog.Content class="sm:max-w-2xl" data-testid="composer-connect-dialog">
+	<Dialog.Content
+		class="sm:max-w-2xl"
+		data-testid="composer-connect-dialog"
+		onOpenAutoFocus={() => (focused = true)}
+	>
 		<Dialog.Header>
 			<Dialog.Title>{m.common_connect_an_account()}</Dialog.Title>
 		</Dialog.Header>
@@ -47,6 +64,7 @@
 			{links}
 			onContinue={continueConnection}
 			onAccountsChanged={() => ui.refreshWorkspaceSetup()}
+			startPlatform={focused ? platform : ''}
 			onConnected={(accountIDs) => {
 				open = false;
 				onConnected(accountIDs);

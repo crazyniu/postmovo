@@ -50,8 +50,11 @@
 		channelQueueCountsQueryOptions,
 		queuePausesQueryOptions,
 		featureVisibilityQueryOptions,
+		channelAreaOf,
+		channelAreaPath,
 		optionalAreas,
 		postmovoNavigationPath,
+		type ChannelArea,
 		suggestedChannelPlatforms,
 		type OptionalArea
 	} from '#lib/postmovo/shell.ts';
@@ -115,9 +118,43 @@
 				.map((provider) => provider.platform)
 		)
 	);
-	const activeChannel = $derived(
-		pathname === '/publications' ? page.url.searchParams.get('channel') : null
+	const activeArea = $derived(channelAreaOf(pathname));
+	const activeChannel = $derived(activeArea ? page.url.searchParams.get('channel') : null);
+
+	// A channel opens into its Publish, Community and Insights. The channel in
+	// view stays open unless it is closed by hand.
+	let openedChannels = $state<string[]>([]);
+	let closedChannels = $state<string[]>([]);
+	const channelOpen = (id: string) =>
+		openedChannels.includes(id) || (activeChannel === id && !closedChannels.includes(id));
+	function toggleChannel(id: string) {
+		const open = channelOpen(id);
+		openedChannels = open
+			? openedChannels.filter((other) => other !== id)
+			: [...openedChannels, id];
+		closedChannels = open
+			? [...closedChannels, id]
+			: closedChannels.filter((other) => other !== id);
+	}
+	const channelAreas: { area: ChannelArea; id: NavItem['id'] }[] = [
+		{ area: 'publish', id: 'publications' },
+		{ area: 'community', id: 'communications' },
+		{ area: 'insights', id: 'analytics' }
+	];
+	const channelLinks = $derived(
+		channelAreas.flatMap(({ area, id }) => {
+			const entry = navigation.find((nav) => nav.id === id);
+			return entry ? [{ area, label: entry.label, icon: entry.icon }] : [];
+		})
 	);
+	function channelHref(area: ChannelArea, id: string) {
+		return resolveAppPath(channelAreaPath(area, id, publicationView.href));
+	}
+	function newChannelPost(event: MouseEvent) {
+		if (isBrowserHandledClick(event)) return;
+		if (!ui.startNewPost()) event.preventDefault();
+		else sidebar.setOpenMobile(false);
+	}
 
 	const inboxSummary = createQuery(() => ({
 		...inboxUnreadQueryOptions(workspaceId),
@@ -321,42 +358,121 @@
 				<Sidebar.Menu class="gap-0.5" data-testid="sidebar-channels">
 					{#each channels as channel (channel.id)}
 						{@const active = activeChannel === channel.id}
+						{@const open = channelOpen(channel.id)}
 						{@const count = queued.get(channel.id) ?? 0}
-						<Sidebar.MenuItem>
-							<Sidebar.MenuButton
-								isActive={active}
-								class="h-10 text-sm [@media(pointer:coarse)]:h-11"
-								onclick={closeOnPhone}
-							>
-								{#snippet child({ props })}
-									<a
-										{...props}
-										href={resolveAppPath(`/publications?channel=${encodeURIComponent(channel.id)}`)}
-										aria-current={active ? 'page' : undefined}
+						{@const name = channelName(channel)}
+						<Sidebar.MenuItem data-testid="sidebar-channel">
+							<div class="group/channel relative">
+								<Sidebar.MenuButton
+									isActive={active && !open}
+									class="h-10 pe-16 text-sm [@media(pointer:coarse)]:h-11"
+									onclick={closeOnPhone}
+								>
+									{#snippet child({ props })}
+										<a
+											{...props}
+											href={channelHref('publish', channel.id)}
+											aria-current={active && activeArea === 'publish' && !open
+												? 'page'
+												: undefined}
+										>
+											<SocialAccountAvatar
+												{name}
+												platform={channel.platform}
+												avatarUrl={channel.account_avatar_url}
+												size="sm"
+											/>
+											<span class="min-w-0 flex-1 truncate">{name}</span>
+										</a>
+									{/snippet}
+								</Sidebar.MenuButton>
+								<span
+									class={[
+										'pointer-events-none absolute end-2 top-1/2 -translate-y-1/2 text-xs',
+										'group-focus-within/channel:hidden group-hover/channel:hidden',
+										open && 'hidden',
+										'[@media(pointer:coarse)]:hidden'
+									]}
+								>
+									{#if !channel.is_active}
+										<span class="text-destructive" title={m.postmovo_sidebar_reconnect()}>
+											<ThemeIcon role="unlink" class="size-4" />
+											<span class="sr-only">{m.postmovo_sidebar_reconnect()}</span>
+										</span>
+									{:else if paused.has(channel.id)}
+										<span class="text-warning-foreground" title={m.postmovo_queue_paused_chip()}>
+											<ProtectedIcon icon="pause" class="size-4" />
+											<span class="sr-only">{m.postmovo_queue_paused_chip()}</span>
+										</span>
+									{:else if count > 0}
+										<span class="text-muted-foreground tabular-nums">{count}</span>
+									{/if}
+								</span>
+								<div
+									class={[
+										'absolute end-1 top-1/2 flex -translate-y-1/2 items-center gap-0.5',
+										!open &&
+											'opacity-0 group-focus-within/channel:opacity-100 group-hover/channel:opacity-100 [@media(pointer:coarse)]:opacity-100'
+									]}
+								>
+									{#if workspace?.can_edit && channel.is_active}
+										<a
+											href={resolveAppPath(`/?account_ids=${encodeURIComponent(channel.id)}`)}
+											class="flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-navigation-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none [@media(pointer:coarse)]:size-9"
+											aria-label={m.postmovo_sidebar_new_post_for({ channel: name })}
+											title={m.postmovo_sidebar_new_post_for({ channel: name })}
+											onclick={newChannelPost}
+											data-testid="sidebar-channel-new-post"
+										>
+											<ThemeIcon role="add" class="size-4" />
+										</a>
+									{/if}
+									<button
+										type="button"
+										class="flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-navigation-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none [@media(pointer:coarse)]:size-9"
+										aria-expanded={open}
+										aria-label={m.postmovo_sidebar_channel_pages({ channel: name })}
+										onclick={() => toggleChannel(channel.id)}
+										data-testid="sidebar-channel-toggle"
 									>
-										<SocialAccountAvatar
-											name={channelName(channel)}
-											platform={channel.platform}
-											avatarUrl={channel.account_avatar_url}
-											size="sm"
-										/>
-										<span class="min-w-0 flex-1 truncate">{channelName(channel)}</span>
-										{#if !channel.is_active}
-											<span class="text-destructive" title={m.postmovo_sidebar_reconnect()}>
-												<ThemeIcon role="unlink" class="size-4" />
-												<span class="sr-only">{m.postmovo_sidebar_reconnect()}</span>
-											</span>
-										{:else if paused.has(channel.id)}
-											<span class="text-warning-foreground" title={m.postmovo_queue_paused_chip()}>
-												<ProtectedIcon icon="pause" class="size-4" />
-												<span class="sr-only">{m.postmovo_queue_paused_chip()}</span>
-											</span>
-										{:else if count > 0}
-											<span class="text-xs text-muted-foreground tabular-nums">{count}</span>
-										{/if}
-									</a>
-								{/snippet}
-							</Sidebar.MenuButton>
+										<ThemeIcon role={open ? 'chevron-up' : 'chevron-down'} class="size-4" />
+									</button>
+								</div>
+							</div>
+							{#if open}
+								<Sidebar.MenuSub
+									class="mx-4 mt-0.5 mb-1 gap-0.5"
+									data-testid="sidebar-channel-pages"
+								>
+									{#each channelLinks as link (link.area)}
+										{@const here = active && activeArea === link.area}
+										<Sidebar.MenuSubItem>
+											<Sidebar.MenuSubButton
+												isActive={here}
+												class="h-8 text-[13px] [@media(pointer:coarse)]:h-11"
+												href={channelHref(link.area, channel.id)}
+												aria-current={here ? 'page' : undefined}
+												onclick={closeOnPhone}
+											>
+												<ThemeIcon role={link.icon} class="size-4" />
+												<span>{link.label}</span>
+												{#if link.area === 'publish' && !channel.is_active}
+													<span
+														class="ms-auto text-destructive"
+														title={m.postmovo_sidebar_reconnect()}
+													>
+														<ThemeIcon role="unlink" class="size-3.5" />
+													</span>
+												{:else if link.area === 'publish' && count > 0}
+													<span class="ms-auto text-xs text-muted-foreground tabular-nums"
+														>{count}</span
+													>
+												{/if}
+											</Sidebar.MenuSubButton>
+										</Sidebar.MenuSubItem>
+									{/each}
+								</Sidebar.MenuSub>
+							{/if}
 						</Sidebar.MenuItem>
 					{/each}
 				</Sidebar.Menu>

@@ -64,13 +64,20 @@ func TestCalendarIncludesOnlyDatedDraftsWithinRangeAndReviewScope(t *testing.T) 
 		_, err := db.NewInsert().Model(&models.Publication{ID: id, WorkspaceID: "studio", CreatedByID: "author", ContentProfile: models.ContentProfileShortText, Status: models.PublicationStatusDraft, ScheduledAt: at, CreatedAt: day, UpdatedAt: day}).Exec(t.Context())
 		require.NoError(t, err)
 	}
+	// PostMovo fork: failed posts stay on the calendar until dismissed.
+	for id, dismissed := range map[string]time.Time{"failed": {}, "dismissed": day} {
+		_, err := db.NewInsert().Model(&models.Publication{ID: id, WorkspaceID: "studio", CreatedByID: "author", ContentProfile: models.ContentProfileShortText, Status: models.PublicationStatusFailed, ScheduledAt: day.Add(time.Hour), FailureDismissedAt: dismissed, CreatedAt: day, UpdatedAt: day}).Exec(t.Context())
+		require.NoError(t, err)
+	}
 	h := &PublicationHandler{db: db}
 	input := &ListPublicationsInput{WorkspaceID: "studio", CalendarFrom: day.Format(time.RFC3339), CalendarBefore: day.AddDate(0, 0, 1).Format(time.RFC3339)}
 	posts, err := h.listPublicationsPage(t.Context(), input, "")
 	require.NoError(t, err)
-	require.Len(t, posts.Body, 1)
-	require.Equal(t, "planned", posts.Body[0].ID)
-	require.Equal(t, models.PublicationStatusDraft, posts.Body[0].Status)
+	statuses := map[string]string{}
+	for _, post := range posts.Body {
+		statuses[post.ID] = post.Status
+	}
+	require.Equal(t, map[string]string{"planned": models.PublicationStatusDraft, "failed": models.PublicationStatusFailed}, statuses)
 	review, err := h.listPublicationsPage(t.Context(), input, "reviewer")
 	require.NoError(t, err)
 	require.Empty(t, review.Body)

@@ -77,4 +77,20 @@ func TestRescheduleMovesOneDestination(t *testing.T) {
 	_, err = handler.rescheduleVariant(t.Context(), "user-1", input)
 	require.ErrorAs(t, err, &status)
 	require.Equal(t, 409, status.GetStatus())
+
+	// A draft with a date moves on the calendar and stays a draft, with no job.
+	planned := time.Now().Add(48 * time.Hour).Truncate(time.Second).UTC()
+	_, err = srv.db.NewUpdate().Table("publications").Set("scheduled_at = ?", planned).Where("id = ?", draftID).Exec(t.Context())
+	require.NoError(t, err)
+	var draftVariant models.Rendition
+	require.NoError(t, srv.db.NewSelect().Model(&draftVariant).Where("publication_id = ?", draftID).Scan(t.Context()))
+	input = &RescheduleVariantInput{ID: draftID, VariantID: draftVariant.ID}
+	input.Body.ExpectedRevision, input.Body.ScheduledAt = draftRevision, later
+	draft, err := handler.rescheduleVariant(t.Context(), "user-1", input)
+	require.NoError(t, err)
+	require.Equal(t, models.PublicationStatusDraft, draft.Status)
+	draftAt, err := time.Parse(time.RFC3339, draft.ScheduledAt)
+	require.NoError(t, err)
+	require.True(t, draftAt.Equal(later), "draft moved: %s", draft.ScheduledAt)
+	require.Empty(t, pendingRunAts(t, srv, draftID))
 }

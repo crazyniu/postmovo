@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
 	isHiddenAreaRoute,
 	optionalAreas,
+	channelAreaOf,
+	channelAreaPath,
 	postmovoNavigationPath,
 	suggestedChannelPlatforms
 } from './shell.ts';
@@ -46,5 +48,19 @@ describe('postmovoNavigationPath', () => {
 		expect(postmovoNavigationPath('analytics', '/analytics', '/publications')).toBe('/insights');
 		expect(postmovoNavigationPath('publications', '/publications', '/calendar')).toBe('/calendar');
 		expect(postmovoNavigationPath('studio', '/studio', '/publications')).toBe('/studio');
+	});
+});
+
+describe('channel pages', () => {
+	it('knows which channel page is open and links each one to the channel', () => {
+		expect(channelAreaOf('/calendar')).toBe('publish');
+		expect(channelAreaOf('/publications')).toBe('publish');
+		expect(channelAreaOf('/community')).toBe('community');
+		expect(channelAreaOf('/insights')).toBe('insights');
+		expect(channelAreaOf('/home')).toBeNull();
+		expect(channelAreaPath('publish', 'yt 1', '/publications?tab=drafts')).toBe(
+			'/publications?tab=drafts&channel=yt+1'
+		);
+		expect(channelAreaPath('insights', 'yt', '/calendar')).toBe('/insights?channel=yt');
 	});
 });

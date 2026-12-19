@@ -216,8 +216,11 @@ func publicationListQuery(
 				models.PublicationStatusScheduled,
 				models.PublicationStatusPublishing,
 				models.PublicationStatusPublished,
+				// PostMovo fork: failed posts stay on the calendar until dismissed.
+				models.PublicationStatusFailed,
 			})).
 			Where("(publication.status <> ? OR publication.scheduled_at IS NOT NULL)", models.PublicationStatusDraft).
+			Where("(publication.status <> ? OR publication.failure_dismissed_at IS NULL)", models.PublicationStatusFailed).
 			Where(publicationCalendarOccurrenceSQL+" >= ?", ranges.calendarFrom).
 			Where(publicationCalendarOccurrenceSQL+" < ?", ranges.calendarBefore)
 	}

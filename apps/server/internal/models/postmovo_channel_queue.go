@@ -26,3 +26,15 @@ type ChannelQueuePause struct {
 	PausedByID      string    `bun:"paused_by_id,notnull"`
 	PausedAt        time.Time `bun:"paused_at,notnull,default:current_timestamp"`
 }
+
+// ChannelPostingGoal is a channel's weekly posting goal, as Buffer's: how many
+// posts it should send each week.
+type ChannelPostingGoal struct {
+	bun.BaseModel `bun:"table:channel_posting_goals"`
+
+	SocialAccountID string    `bun:"social_account_id,pk"`
+	WorkspaceID     string    `bun:"workspace_id,notnull"`
+	WeeklyPosts     int       `bun:"weekly_posts,notnull"`
+	UpdatedByID     string    `bun:"updated_by_id,notnull"`
+	UpdatedAt       time.Time `bun:"updated_at,notnull,default:current_timestamp"`
+}

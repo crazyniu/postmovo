@@ -111,6 +111,27 @@ describe('Publish calendar', () => {
 		expect(quarterFromOffset(-4, 80)).toBe(0);
 	});
 
+	it('shows a draft with a date at its date', () => {
+		const days = calendarEntries({
+			timeZone: 'UTC',
+			publications: [
+				{
+					id: 'p1',
+					status: 'draft',
+					scheduled_at: '2026-12-18T09:00:00Z',
+					renditions: [{ id: 'r1', status: 'draft', social_account_id: 'yt' }]
+				}
+			],
+			slots: []
+		});
+
+		expect(days.get('2026-12-18')?.[0]).toMatchObject({
+			kind: 'post',
+			status: 'draft',
+			at: '2026-12-18T09:00:00Z'
+		});
+	});
+
 	it('shows only the chosen state', () => {
 		const days = calendarEntries({
 			timeZone: 'UTC',
