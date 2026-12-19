@@ -125,7 +125,7 @@ assert.equal(
 	mcpServerCard.$schema,
 	'https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json'
 );
-assert.equal(mcpServerCard.name, 'getopenpost/openpost');
+assert.equal(mcpServerCard.name, 'crazyniu/postmovo');
 assert.deepEqual(mcpServerCard.remotes, [
 	{
 		type: 'streamable-http',

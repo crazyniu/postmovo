@@ -1,8 +1,26 @@
 {
   "schema_version": 1,
-  "reviewed_on": "2026-11-02",
+  "reviewed_on": "2026-12-19",
   "scope": "This register records material changes to the official hosted-service legal documents. Spelling, formatting, and link corrections that do not change meaning are not separate entries.",
   "entries": [
+    {
+      "document": "terms",
+      "version": "2026-12-19",
+      "effective_date": "2026-12-19",
+      "url": "https://postmovo.com/terms",
+      "changes": [
+        "First PostMovo Terms of Service: the service, accounts, connected social accounts, YouTube data exports, content, acceptable use, plans and payment, ending the service, liability and changes."
+      ]
+    },
+    {
+      "document": "refunds",
+      "version": "2026-12-19",
+      "effective_date": "2026-12-19",
+      "url": "https://postmovo.com/refunds",
+      "changes": [
+        "First PostMovo Refund Policy: cancelling, a full refund within 14 days of the first paid charge, billing mistakes and service problems."
+      ]
+    },
     {
       "document": "privacy",
       "version": "2026-11-02",
@@ -12,16 +30,6 @@
         "Specified the YouTube channel, video, playlist, publication, analytics, comment, and authorization information accessed and stored, with each category's purpose and recipients.",
         "Explained how to request deletion of stored YouTube data, revoke access in OpenPost or Google security settings, and distinguish service deletion from deleting content on YouTube.",
         "Linked YouTube export retention conditions and stated the seven-day direct-revocation or deletion-request deadline and the 30-day Google-revocation deadline. Described provider-cache expiry, profile refresh and the bounded NAS recovery-copy window."
-      ]
-    },
-    {
-      "document": "terms",
-      "version": "2026-11-02",
-      "effective_date": "2026-11-02",
-      "url": "https://postmovo.com/terms",
-      "changes": [
-        "Required recipients of exported YouTube API data, including CSV reports, to delete or refresh it within 30 calendar days of its last fetch or refresh from YouTube; downloading or copying does not restart that period.",
-        "Applied authorization, revocation, user-deletion, current-data display, and downstream-recipient obligations to exported copies outside OpenPost."
       ]
     },
     {
@@ -79,40 +87,12 @@
       ]
     },
     {
-      "document": "terms",
-      "version": "2026-08-05",
-      "effective_date": "2026-08-05",
-      "url": "https://postmovo.com/terms",
-      "changes": [
-        "Added Paddle's Merchant of Record role, subscription and cancellation terms, the incorporated Refund Policy, and the operator and governing-law facts.",
-        "Clarified the hosted-service boundary and the acceptance version recorded by the application."
-      ]
-    },
-    {
-      "document": "refunds",
-      "version": "2026-08-05",
-      "effective_date": "2026-08-05",
-      "url": "https://postmovo.com/refunds",
-      "changes": [
-        "Published the first separate Refund Policy incorporated into the Terms, including the standard request window, statutory-rights boundary, exclusions, and Paddle processing path."
-      ]
-    },
-    {
       "document": "privacy",
       "version": "2026-07-22",
       "effective_date": "2026-07-22",
       "url": "https://postmovo.com/privacy",
       "changes": [
         "Published the first complete hosted-service Privacy Policy covering account, publishing, connected-account, security, billing, support, sharing, retention, browser storage, transfer, and user-rights categories."
-      ]
-    },
-    {
-      "document": "terms",
-      "version": "2026-07-22",
-      "effective_date": "2026-07-22",
-      "url": "https://postmovo.com/terms",
-      "changes": [
-        "Published the first complete hosted-service Terms of Service covering accounts, acceptable use, customer content, connected services, paid plans, availability, liability, termination, and changes."
       ]
     }
   ]

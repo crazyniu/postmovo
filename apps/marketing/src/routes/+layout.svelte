@@ -1,5 +1,6 @@
 <script lang="ts">
 	import './layout.css';
+	import './_postmovo/site.css';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import {
@@ -18,8 +19,9 @@
 		telemetryConsentCopy
 	} from '@openpost/telemetry';
 	import { soundPreferences } from '#lib/stores/sound-preferences.svelte.ts';
-	import MarketingFooter from './_components/MarketingFooter.svelte';
-	import MarketingNav from './_components/MarketingNav.svelte';
+	import SiteFooter from './_postmovo/SiteFooter.svelte';
+	import SiteNav from './_postmovo/SiteNav.svelte';
+	import { publicPaths } from './_postmovo/site';
 	import { structuredDataForMarketingPage } from './_structured-data';
 	import TelemetryConsent from '@openpost/ui/components/telemetry-consent';
 
@@ -121,10 +123,13 @@
 		rel="alternate"
 		type="application/atom+xml"
 		href="https://postmovo.com/changelog.xml"
-		title="OpenPost changelog"
+		title="PostMovo changelog"
 	/>
-	<meta name="robots" content="index, follow" />
-	<meta property="og:site_name" content="OpenPost" />
+	<meta
+		name="robots"
+		content={publicPaths.has(social.path) ? 'index, follow' : 'noindex, follow'}
+	/>
+	<meta property="og:site_name" content="PostMovo" />
 	<meta property="og:type" content="website" />
 	<meta property="og:title" content={social.socialTitle} />
 	<meta property="og:description" content={social.description} />
@@ -180,11 +185,11 @@
 </a>
 
 <div data-theme-button="dither" class="min-h-screen bg-background text-foreground">
-	<MarketingNav />
+	<SiteNav />
 	<main id="main-content">
 		{@render children()}
 	</main>
-	<MarketingFooter />
+	<SiteFooter />
 </div>
 
 <TelemetryConsent {...telemetryConsentCopy} privacyHref={resolve('privacy')} />

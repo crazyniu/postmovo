@@ -47,7 +47,7 @@ export function validateLegalPolicyManifest(manifest) {
     const url = new URL(policy.url);
     if (
       url.protocol !== "https:" ||
-      url.hostname !== "openpo.st" ||
+      url.hostname !== "postmovo.com" ||
       url.pathname !== `/${name}` ||
       url.search ||
       url.hash
