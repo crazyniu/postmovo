@@ -63,6 +63,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { featureVisibilityQueryOptions } from '#lib/postmovo/shell.ts';
 	import { offeredNetworks } from '#lib/postmovo/channel-networks.ts';
+	import ConnectGrid from '#lib/postmovo/channels/connect-grid.svelte';
 	import AccountFeaturePresentation from '#lib/components/account-feature-presentation.svelte';
 	import PostImportSettings from '#lib/components/post-import-settings.svelte';
 	import type { components } from '#lib/api/types.js';
@@ -1845,7 +1846,7 @@
 
 {#snippet connectSection()}
 	<div>
-		<SectionHeader title={m.accounts_add_channel()} class="mb-4" />
+		{#if !connectOnly}<SectionHeader title={m.accounts_add_channel()} class="mb-4" />{/if}
 
 		{#if providersLoadError}
 			<div data-testid="providers-load-error" class="mb-4">
@@ -1893,7 +1894,25 @@
 		{#if providersLoading && !providersReady}
 			<PageLoading layout="grid" label={m.common_loading()} items={4} />
 		{:else if providersReady && providerEntries.length > 0}
-			{#if directProviders.length > 0}
+			{#if connectOnly && directProviders.length > 0}
+				<!-- PostMovo fork: the connect dialog offers networks as a grid. -->
+				<ConnectGrid
+					providers={directProviders}
+					key={providerKey}
+					testId={providerTestID}
+					title={providerTitle}
+					enabled={providerActionEnabled}
+					connecting={(provider) =>
+						Boolean(connectingInstallationID) &&
+						connectingInstallationID === provider.installation_id}
+					note={(provider) =>
+						!provider.zernio_available &&
+						(provider.status === 'planned' || !providerReadiness(provider).quiet)
+							? providerReadinessMessage(provider)
+							: ''}
+					onselect={handleProviderAction}
+				/>
+			{:else if directProviders.length > 0}
 				<div class="@container">
 					<ul class="grid grid-cols-1 gap-2 @2xl:grid-cols-2" data-testid="provider-list">
 						{#each directProviders as provider (providerKey(provider))}
