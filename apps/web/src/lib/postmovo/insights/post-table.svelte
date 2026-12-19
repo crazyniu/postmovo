@@ -268,7 +268,7 @@
 				value={sort}
 				options={sortOptions}
 				ariaLabel={m.common_sort_by()}
-				class="h-11"
+				class="h-11 w-full"
 				onValueChange={(value) => (sort = sortFrom(value))}
 			/>
 			<ol class="mt-2 divide-y">
@@ -287,9 +287,9 @@
 						<div class="min-w-0 flex-1">
 							<p class="line-clamp-2 text-sm font-medium">{item.title || item.excerpt}</p>
 							<p class="text-xs text-muted-foreground">{dateCell(item.published_at)}</p>
-							<dl class="mt-1.5 grid grid-cols-4 gap-1 text-xs">
+							<dl class="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-0.5 text-xs">
 								{#each columns as column (column.sort)}
-									<div class="min-w-0">
+									<div class="flex min-w-0 gap-1">
 										<dt class="truncate text-muted-foreground">{column.label()}</dt>
 										<dd class="tabular-nums {sort === column.sort ? 'font-semibold' : ''}">
 											{column.value(item)}
