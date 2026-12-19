@@ -42,6 +42,7 @@
 	import TopPostCard from './top-post-card.svelte';
 	import {
 		engagementRate,
+		formatWatchTime,
 		previousPeriod,
 		rangeFilters,
 		rangeFromURL,
@@ -224,7 +225,26 @@
 						key: 'rate',
 						label: m.analytics_engagement_rate(),
 						value: formatRate(engagementRate(summary.engagement, summary.views))
-					}
+					},
+					// Numbers only some networks report join when one did.
+					...(summary.shares.measured > 0
+						? [
+								{
+									key: 'shares',
+									label: m.common_shares(),
+									value: formatNumber(summary.shares.value)
+								}
+							]
+						: []),
+					...(summary.watch_time.measured > 0
+						? [
+								{
+									key: 'watch',
+									label: m.analytics_watch_time(),
+									value: formatWatchTime(summary.watch_time.value)
+								}
+							]
+						: [])
 				]
 			: []
 	);

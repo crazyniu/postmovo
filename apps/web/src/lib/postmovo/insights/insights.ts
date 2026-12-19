@@ -53,3 +53,14 @@ export function shareSummaryText(heading: string, lines: readonly ShareLine[]): 
 	const known = lines.filter((line) => line.value !== '');
 	return [heading, '', ...known.map((line) => `${line.label}: ${line.value}`)].join('\n');
 }
+
+// Time watched as its two largest units: 41h 20m, 12m 5s.
+export function formatWatchTime(milliseconds: number): string {
+	const seconds = Math.round(milliseconds / 1000);
+	const hours = Math.floor(seconds / 3600);
+	const minutes = Math.floor((seconds % 3600) / 60);
+	if (hours > 0) return minutes > 0 ? `${hours}h ${minutes}m` : `${hours}h`;
+	const rest = seconds % 60;
+	if (minutes > 0) return rest > 0 ? `${minutes}m ${rest}s` : `${minutes}m`;
+	return `${rest}s`;
+}
