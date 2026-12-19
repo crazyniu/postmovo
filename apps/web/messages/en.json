@@ -8941,5 +8941,11 @@
 	"postmovo_queue_resume_failed": "Couldn’t resume the queue.",
 	"postmovo_queue_paused_chip": "Queue paused",
 	"postmovo_queue_paused_bar": "This queue is paused.",
-	"postmovo_queue_paused_bar_hint": "Its posts won’t go out until you resume."
+	"postmovo_queue_paused_bar_hint": "Its posts won’t go out until you resume.",
+	"postmovo_request_channel": "Request a channel",
+	"postmovo_request_channel_missing": "Don’t see your network?",
+	"postmovo_request_channel_plans": "What would you post there? (optional)",
+	"postmovo_request_channel_send": "Send request",
+	"postmovo_request_channel_sent": "Thanks, we’ll let you know",
+	"postmovo_request_channel_failed": "Couldn’t send the request. Try again."
 }
