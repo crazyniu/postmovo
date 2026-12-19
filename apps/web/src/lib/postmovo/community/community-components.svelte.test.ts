@@ -12,6 +12,7 @@ import '../../../routes/layout.css';
 const wrapper = { wrapper: QueryClientProvider, wrapperProps: { client: queryClient } };
 
 function comment(id: string, at: string, extra: Partial<EngagementItem> = {}): EngagementItem {
+	// SAFETY: the fixture sets every field the components read; the others stay unset.
 	return {
 		id,
 		kind: 'comment',
