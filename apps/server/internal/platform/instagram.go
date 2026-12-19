@@ -1270,6 +1270,14 @@ func (i *InstagramAdapter) resumeFinalContainer(ctx context.Context, accessToken
 		result.ProviderReference = pending.ProviderReference
 		return result, nil
 	case "ERROR", "EXPIRED":
+		if checkpoint.kind == instagramCheckpointPublishKind { // PostMovo fork: the post can be live despite the container error
+			if mediaID := i.publishedDespiteContainerError(ctx, accessToken, instagramUserID, req); mediaID != "" {
+				result := AcceptedPublishResult(mediaID)
+				result.ProviderState = instagramPublishedProviderState
+				result.ProviderReference = pending.ProviderReference
+				return result, nil
+			}
+		}
 		return PublishResult{
 			SubmissionState:   PublishSubmissionRejected,
 			ProviderState:     instagramFinalProviderState,
