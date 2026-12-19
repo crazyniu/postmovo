@@ -191,6 +191,7 @@
   ],
   "Output": ["video_editor_audio_eq_output", "workflows_output"],
   "Overlay": ["image_editor_blend_overlay", "theme_token_overlay"],
+  "Page": ["image_editor_page", "postmovo_connect_kind_page"],
   "Playful": ["meme_generator_tone_playful", "theme_value_playful"],
   "Preview": ["compose_preview", "stock_media_preview"],
   "Publish": ["postmovo_nav_publish", "theme_editor_publish"],

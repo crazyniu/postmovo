@@ -9083,5 +9083,12 @@
 	"postmovo_deleted_from_network": "Deleted from {network}",
 	"postmovo_deleted_from_network_at": "Deleted from {network} · {time}",
 	"postmovo_deleting_from_network": "Deleting from {network}…",
-	"postmovo_gone_from_network": "No longer on {network} · noticed {date}"
+	"postmovo_gone_from_network": "No longer on {network} · noticed {date}",
+	"postmovo_connect_kind_instagram": "Business, Creator, or Personal",
+	"postmovo_connect_kind_page": "Page",
+	"postmovo_connect_kind_tiktok": "Business or Personal",
+	"postmovo_connect_kind_linkedin": "Page or Profile",
+	"postmovo_connect_kind_pinterest": "Business account",
+	"postmovo_connect_kind_mastodon": "Account on any server",
+	"postmovo_connect_kind_google_business": "Business Profile"
 }
