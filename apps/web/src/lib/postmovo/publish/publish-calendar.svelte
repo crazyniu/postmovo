@@ -88,7 +88,7 @@
 		page.url.searchParams.get('range') === 'month' ? 'month' : 'week'
 	);
 	const status = $derived<CalendarFilter>(
-		(['queued', 'published', 'failed'] as const).find(
+		(['queued', 'draft', 'published', 'failed'] as const).find(
 			(value) => value === page.url.searchParams.get('posts')
 		) ?? 'all'
 	);
@@ -252,12 +252,14 @@
 			(header?.offsetHeight ?? 0);
 	});
 
-	// Drag to change the day and time. Only queued posts move, and only forward.
+	// Drag to change the day and time. Queued posts and dated drafts move, and
+	// only forward.
 	let dragging = $state.raw<CalendarPost>();
 	let dropCell = $state('');
 	let dropQuarter = $state(0);
 	let moving = $state('');
-	const movable = (item: CalendarPost) => canEdit && item.status === 'queued' && !moving;
+	const movable = (item: CalendarPost) =>
+		canEdit && (item.status === 'queued' || item.status === 'draft') && !moving;
 	function startDrag(event: DragEvent, item: CalendarPost) {
 		openKey = '';
 		dragging = item;
@@ -361,6 +363,7 @@
 	const statusOptions = [
 		{ id: 'all', label: m.common_all_posts },
 		{ id: 'queued', label: m.postmovo_publish_queue },
+		{ id: 'draft', label: m.common_drafts },
 		{ id: 'published', label: m.messages_sent_status },
 		{ id: 'failed', label: m.activity_tab_failed }
 	] as const;

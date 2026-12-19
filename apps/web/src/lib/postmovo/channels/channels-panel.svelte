@@ -37,6 +37,12 @@
 	const channels = $derived(accounts.data ?? []);
 
 	let connectOpen = $state(false);
+	// Reconnect goes straight to the channel's network sign-in.
+	let connectPlatform = $state('');
+	function openConnect(platform = '') {
+		connectPlatform = platform;
+		connectOpen = true;
+	}
 	let removing = $state.raw<SocialAccount>();
 	let removeOpen = $state(false);
 
@@ -80,7 +86,7 @@
 		{/if}
 	</p>
 	{#if canConnect && channels.length}
-		<Button variant="focal" onclick={() => (connectOpen = true)}>
+		<Button variant="focal" onclick={() => openConnect()}>
 			<ThemeIcon role="add" class="size-4" />{m.postmovo_sidebar_connect_channel()}
 		</Button>
 	{/if}
@@ -102,7 +108,7 @@
 		<ThemeIcon role="users" class="size-8 text-muted-foreground" />
 		<p class="font-medium">{m.postmovo_channels_empty()}</p>
 		{#if canConnect}
-			<Button variant="focal" onclick={() => (connectOpen = true)}>
+			<Button variant="focal" onclick={() => openConnect()}>
 				<ThemeIcon role="add" class="size-4" />{m.postmovo_sidebar_connect_channel()}
 			</Button>
 		{/if}
@@ -134,7 +140,7 @@
 						><ThemeIcon role="unlink" class="size-3" />{m.postmovo_sidebar_reconnect()}</span
 					>
 					{#if canConnect}
-						<Button variant="outline" size="sm" onclick={() => (connectOpen = true)}
+						<Button variant="outline" size="sm" onclick={() => openConnect(channel.platform)}
 							>{m.video_editor_gate_reconnect_cta()}</Button
 						>
 					{/if}
@@ -152,7 +158,7 @@
 					</DropdownMenu.Trigger>
 					<DropdownMenu.Content align="end" class="w-48">
 						{#if canConnect}
-							<DropdownMenu.Item onSelect={() => (connectOpen = true)}>
+							<DropdownMenu.Item onSelect={() => openConnect(channel.platform)}>
 								<ThemeIcon role="refresh" class="size-4" />{m.video_editor_gate_reconnect_cta()}
 							</DropdownMenu.Item>
 						{/if}
@@ -179,7 +185,7 @@
 {/if}
 
 {#if canConnect}
-	<ConnectDialog bind:open={connectOpen} onConnected={refresh} />
+	<ConnectDialog bind:open={connectOpen} platform={connectPlatform} onConnected={refresh} />
 {/if}
 
 <DestructiveConfirmDialog

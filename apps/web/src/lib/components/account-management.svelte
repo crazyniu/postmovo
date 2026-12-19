@@ -3,7 +3,7 @@
 	import { UserFacingError, toUserMessage } from '#lib/errors.ts';
 	import YouTubeBrand from './youtube-brand.svelte';
 	import XMessagingSettings from '#lib/components/x-messaging-settings.svelte';
-	import { onDestroy } from 'svelte';
+	import { onDestroy, untrack } from 'svelte';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { auth, type AuthIdentityToken } from '#lib/stores/auth.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
@@ -109,7 +109,8 @@
 		onContinue,
 		onAccountsChanged,
 		connectOnly = false,
-		onConnected
+		onConnected,
+		startPlatform = ''
 	}: AccountManagementProps = $props();
 
 	type AccountRemovalAction = {
@@ -584,6 +585,17 @@
 			}
 		}
 	}
+
+	// PostMovo fork: a channel's Refresh connection goes straight to its
+	// network's sign-in once the providers load.
+	let startedPlatform = '';
+	$effect(() => {
+		if (!startPlatform || startedPlatform === startPlatform) return;
+		const provider = providerEntries.find((entry) => entry.platform === startPlatform);
+		if (!provider) return;
+		startedPlatform = startPlatform;
+		untrack(() => connectProvider(provider));
+	});
 
 	let openedDeepLink = '';
 	$effect(() => {

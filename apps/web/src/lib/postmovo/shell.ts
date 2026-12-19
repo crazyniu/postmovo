@@ -163,6 +163,27 @@ export function isHiddenAreaRoute(pathname: string, hidden: readonly string[]): 
 export const createPath = '/create';
 export const communityPath = '/community';
 export const insightsPath = '/insights';
+// A channel's own pages in the sidebar tree: Publish, Community and Insights
+// filtered to it, as Buffer's channel menu.
+export type ChannelArea = 'publish' | 'community' | 'insights';
+export function channelAreaOf(pathname: string): ChannelArea | null {
+	if (pathname === '/publications' || pathname === '/calendar') return 'publish';
+	if (pathname === communityPath) return 'community';
+	if (pathname === insightsPath) return 'insights';
+	return null;
+}
+export function channelAreaPath(
+	area: ChannelArea,
+	channelId: string,
+	publicationsHref: string
+): string {
+	const base =
+		area === 'publish' ? publicationsHref : area === 'community' ? communityPath : insightsPath;
+	const [path, query = ''] = base.split('?');
+	const params = new URLSearchParams(query);
+	params.set('channel', channelId);
+	return `${path}?${params.toString()}`;
+}
 export function postmovoNavigationPath(id: string, href: string, publicationsHref: string): string {
 	if (id === 'publications') return publicationsHref;
 	if (id === 'ideate') return createPath;

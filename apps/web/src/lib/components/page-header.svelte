@@ -13,6 +13,10 @@
 		eyebrow?: string;
 		description?: string;
 		meta?: Snippet;
+		/** Replaces the title icon, such as a channel's avatar. */
+		leading?: Snippet;
+		/** Follows the title inside the heading, such as a settings link. */
+		trailing?: Snippet;
 		actions?: Snippet;
 		actionLayout?: 'responsive' | 'inline';
 		contentClass?: string;
@@ -27,6 +31,8 @@
 		eyebrow,
 		description,
 		meta,
+		leading,
+		trailing,
 		actions,
 		actionLayout = 'responsive',
 		contentClass,
@@ -57,12 +63,15 @@
 			</div>
 		{/if}
 		<h1 data-theme-type="title" data-app-title class="flex items-center gap-2.5">
-			{#if themeIconRole && !eyebrow}
+			{#if leading}
+				{@render leading()}
+			{:else if themeIconRole && !eyebrow}
 				<ThemeIcon role={themeIconRole} class="size-5 shrink-0 text-primary" />
 			{:else if Icon && !eyebrow}
 				<Icon class="size-5 shrink-0 text-primary" />
 			{/if}
 			<span class={cn('min-w-0 break-words', titleClass)}>{title}</span>
+			{@render trailing?.()}
 		</h1>
 		{#if description}
 			<p data-theme-type="body" class="mt-1 max-w-2xl text-muted-foreground">{description}</p>

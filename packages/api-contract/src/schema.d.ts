@@ -611,6 +611,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/accounts/{id}/posting-goal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set a channel's posting goal
+         * @description Sets how many posts the channel should send each week. 0 removes the goal.
+         */
+        put: operations["set-posting-goal"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/accounts/{id}/queue/pause": {
         parameters: {
             query?: never;
@@ -5246,6 +5266,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/posting-schedules/posting-goals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List channels' posting goals
+         * @description Returns each channel's weekly posting goal with the posts it sent in the given week.
+         */
+        get: operations["list-posting-goals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/posting-schedules/queue-pauses": {
         parameters: {
             query?: never;
@@ -6082,7 +6122,7 @@ export interface paths {
         put?: never;
         /**
          * Move one destination of a scheduled post
-         * @description Gives one unpublished destination of a scheduled post a new time. The other destinations keep theirs.
+         * @description Gives one unpublished destination of a scheduled post, or of a draft with a date, a new time. The other destinations keep theirs, and a draft stays a draft.
          */
         post: operations["reschedule-publication-variant"];
         delete?: never;
@@ -14007,6 +14047,16 @@ export interface components {
             configured: boolean;
             templates: components["schemas"]["Template"][] | null;
         };
+        ListPostingGoalsOutputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/ListPostingGoalsOutputBody.json
+             */
+            readonly $schema?: string;
+            /** @description Channels with a posting goal */
+            items: components["schemas"]["PostingGoal"][] | null;
+        };
         ListPublicImageEditorTemplatesOutputBody: {
             /**
              * Format: uri
@@ -15477,6 +15527,20 @@ export interface components {
              */
             readonly $schema?: string;
             templates: components["schemas"]["PostTemplate"][] | null;
+        };
+        PostingGoal: {
+            /**
+             * Format: int64
+             * @description Posts the channel sent between from and before
+             */
+            sent: number;
+            /** @description Channel */
+            social_account_id: string;
+            /**
+             * Format: int64
+             * @description Posts the channel should send each week
+             */
+            weekly_posts: number;
         };
         PostingScheduleResponse: {
             /**
@@ -18503,6 +18567,34 @@ export interface components {
             ids: string[] | null;
             read?: boolean;
             workspace_id: string;
+        };
+        SetPostingGoalInputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/SetPostingGoalInputBody.json
+             */
+            readonly $schema?: string;
+            /**
+             * Format: int64
+             * @description Posts to send each week; 0 removes the goal
+             */
+            weekly_posts: number;
+        };
+        SetPostingGoalOutputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/SetPostingGoalOutputBody.json
+             */
+            readonly $schema?: string;
+            /** @description Channel */
+            social_account_id: string;
+            /**
+             * Format: int64
+             * @description Posts to send each week; 0 when the channel has no goal
+             */
+            weekly_posts: number;
         };
         SetTagsInputBody: {
             /**
@@ -23990,6 +24082,69 @@ export interface operations {
             };
             /** @description Bad Gateway */
             502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "set-posting-goal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Channel (social account) ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetPostingGoalInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetPostingGoalOutputBody"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -42174,6 +42329,69 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NextAvailableSlotOutputBody"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "list-posting-goals": {
+        parameters: {
+            query: {
+                /** @description Workspace ID */
+                workspace_id: string;
+                /** @description Start of the week (ISO 8601, inclusive) */
+                from: string;
+                /** @description End of the week (ISO 8601, exclusive), at most eight days after the start */
+                before: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListPostingGoalsOutputBody"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
                 };
             };
             /** @description Forbidden */

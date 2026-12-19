@@ -8,6 +8,7 @@
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
 	import { getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import { publicationPreviewMedia } from '#lib/publication-preview.ts';
 	import PostThumbnail from './post-thumbnail.svelte';
 	import { renditionTitle, type CalendarPost } from './calendar.ts';
 	import { postText, postVideo } from './queue.ts';
@@ -34,6 +35,8 @@
 	const text = $derived(postText(item.publication, item.rendition));
 	const videoMedia = $derived(postVideo(item.publication));
 	const video = $derived(Boolean(videoMedia));
+	// A post without a picture or video shows its text across the preview.
+	const hasMedia = $derived(video || Boolean(publicationPreviewMedia(item.publication)));
 	const duration = $derived.by(() => {
 		const seconds = Math.round((videoMedia?.duration_ms ?? 0) / 1000);
 		if (seconds <= 0) return '';
@@ -65,9 +68,10 @@
 				'inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium',
 				item.status === 'published' && 'bg-success/15 text-success-foreground',
 				item.status === 'failed' && 'bg-destructive/10 text-destructive',
-				item.status === 'queued' && 'bg-muted text-muted-foreground'
+				(item.status === 'queued' || item.status === 'draft') && 'bg-muted text-muted-foreground'
 			]}
 		>
+			{#if item.status === 'draft'}<span>{m.activity_status_draft()} ·</span>{/if}
 			<ProtectedIcon
 				icon={item.status === 'published'
 					? 'success'
@@ -79,27 +83,27 @@
 		</span>
 	</div>
 	<div class="flex gap-3.5 p-4">
-		<span class="relative shrink-0">
-			<PostThumbnail publication={item.publication} class="block h-36 w-20 rounded-lg">
-				{#snippet fallback()}
+		{#if hasMedia}
+			<span class="relative shrink-0">
+				<PostThumbnail publication={item.publication} class="block h-36 w-20 rounded-lg">
+					{#snippet fallback()}
+						<span class="block h-36 w-20 rounded-lg border bg-foreground/70"></span>
+					{/snippet}
+				</PostThumbnail>
+				{#if video}
 					<span
-						class={['block h-36 w-20 rounded-lg border', video ? 'bg-foreground/70' : 'bg-muted']}
-					></span>
-				{/snippet}
-			</PostThumbnail>
-			{#if video}
-				<span
-					class="pointer-events-none absolute inset-0 grid place-items-center text-white drop-shadow"
-					aria-hidden="true"><ProtectedIcon icon="play" class="size-6 fill-current" /></span
-				>
-			{/if}
-			{#if duration}
-				<span
-					class="absolute end-1 bottom-1 rounded bg-black/60 px-1 text-[10.5px] text-white tabular-nums"
-					>{duration}</span
-				>
-			{/if}
-		</span>
+						class="pointer-events-none absolute inset-0 grid place-items-center text-white drop-shadow"
+						aria-hidden="true"><ProtectedIcon icon="play" class="size-6 fill-current" /></span
+					>
+				{/if}
+				{#if duration}
+					<span
+						class="absolute end-1 bottom-1 rounded bg-black/60 px-1 text-[10.5px] text-white tabular-nums"
+						>{duration}</span
+					>
+				{/if}
+			</span>
+		{/if}
 		<div class="min-w-0 flex-1">
 			{#if title}
 				<p dir="auto" class="mb-1 text-sm leading-snug font-semibold break-words">{title}</p>

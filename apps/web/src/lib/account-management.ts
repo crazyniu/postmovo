@@ -45,4 +45,6 @@ export interface AccountManagementProps {
 	 * fresh composer.
 	 */
 	onConnected?: (accountIDs: string[]) => void;
+	/** PostMovo fork: starts connecting this platform at once, as a channel's Refresh connection. */
+	startPlatform?: string;
 }

@@ -46,7 +46,9 @@
 			? m.activity_tab_published()
 			: item.status === 'failed'
 				? m.activity_tab_failed()
-				: m.postmovo_publish_queue()
+				: item.status === 'draft'
+					? m.activity_status_draft()
+					: m.postmovo_publish_queue()
 	);
 </script>
 
@@ -59,6 +61,7 @@
 		compact ? 'px-1.5 py-1' : 'gap-y-0.5 px-2 py-1.5',
 		item.status === 'published' && 'bg-muted/40',
 		item.status === 'failed' && 'border-destructive/50 bg-destructive/5',
+		item.status === 'draft' && 'border-dashed shadow-none',
 		rest.draggable && 'cursor-grab active:cursor-grabbing',
 		(dragging || busy) && 'opacity-40'
 	]}
