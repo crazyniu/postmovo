@@ -77,7 +77,7 @@
 					aria-label={m.postmovo_streak_title({ weeks: streak.weeks })}
 					data-testid="sidebar-streak"
 				>
-					<ThemeIcon role="growth" class="size-4" />
+					<ThemeIcon role="repeat" class="size-4" />
 					{streak.weeks}
 				</button>
 			{/snippet}

@@ -418,7 +418,7 @@
 
 		<div class="grid grid-cols-1 gap-4 sm:grid-cols-3" data-testid="home-scorecard">
 			{@render scoreCard(
-				'growth',
+				'repeat',
 				'bg-success/15 text-success-foreground',
 				scorecard ? String(scorecard.streak.weeks) : '–',
 				m.postmovo_scorecard_streak(),
