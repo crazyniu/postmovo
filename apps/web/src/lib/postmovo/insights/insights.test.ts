@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { engagementRate, previousPeriod, rangeFilters, rangeFromURL } from './insights.ts';
+import {
+	engagementRate,
+	previousPeriod,
+	rangeFilters,
+	rangeFromURL,
+	shareSummaryText
+} from './insights.ts';
 
 const url = (query: string) => ({ searchParams: new URLSearchParams(query) });
 
@@ -42,5 +48,15 @@ describe('engagementRate', () => {
 		);
 		expect(engagementRate({ value: 5, measured: 0 }, { value: 100, measured: 2 })).toBeNull();
 		expect(engagementRate({ value: 5, measured: 1 }, { value: 0, measured: 1 })).toBeNull();
+	});
+
+	it('writes a shared summary without the numbers nobody reported', () => {
+		expect(
+			shareSummaryText('Nov 20 – Dec 19', [
+				{ label: 'Views', value: '34.2K' },
+				{ label: 'Reach', value: '' },
+				{ label: 'Followers', value: '+25' }
+			])
+		).toBe('Nov 20 – Dec 19\n\nViews: 34.2K\nFollowers: +25');
 	});
 });
