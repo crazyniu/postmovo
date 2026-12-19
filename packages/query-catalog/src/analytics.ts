@@ -5,7 +5,14 @@ import { openPostQueryPolicy, queryStaleTime } from "./policies";
 
 export type AnalyticsOverview = components["schemas"]["Overview"];
 export type AnalyticsRangeDays = 0 | 7 | 30 | 90 | 365;
-export type AnalyticsSort = "engagement" | "views" | "visibility" | "newest";
+export type AnalyticsSort =
+  | "engagement"
+  | "views"
+  | "visibility"
+  | "newest"
+  | "likes"
+  | "comments"
+  | "engagement_rate";
 
 export type AnalyticsCalendarPreset = "month_to_date" | "last_month";
 

@@ -1,0 +1,57 @@
+package analytics
+
+import (
+	"fmt"
+	"testing"
+	"time"
+
+	"github.com/openpost/backend/internal/models"
+	"github.com/openpost/backend/internal/platform"
+	"github.com/openpost/backend/internal/testdb"
+	"github.com/stretchr/testify/require"
+)
+
+// PostMovo fork: a channel's per-post table sorts by likes, comments and
+// engagement rate.
+func TestOverviewSortsPostsByLikesCommentsAndEngagementRate(t *testing.T) {
+	t.Parallel()
+	db := testdb.New(t)
+	now := time.Date(2026, 10, 14, 12, 0, 0, 0, time.UTC)
+	count := `{"unit":"count","aggregation":"lifetime_total","source":"provider"}`
+	metadata := fmt.Sprintf(`{"views":%s,"likes":%s,"comments":%s}`, count, count, count)
+	insert := func(row any) {
+		_, err := db.NewInsert().Model(row).Exec(t.Context())
+		require.NoError(t, err)
+	}
+	insert(&models.User{ID: "user", Email: "user@example.com", PasswordHash: "hash"})
+	insert(&models.Organization{ID: "organization", Name: "Analytics"})
+	insert(&models.Workspace{ID: "workspace", OrganizationID: "organization", Name: "Analytics"})
+	insert(&models.SocialAccount{ID: "account", WorkspaceID: "workspace", Platform: "test", AccountUsername: "person", IsActive: true, AccessTokenEnc: []byte("fixture-token")})
+	posts := map[string]string{
+		"steady":  `{"views":100,"likes":5,"comments":9}`,
+		"loved":   `{"views":10,"likes":8,"comments":1}`,
+		"popular": `{"views":1000,"likes":20,"comments":0}`,
+	}
+	for id, metrics := range posts {
+		insert(&models.Publication{ID: id, WorkspaceID: "workspace", CreatedByID: "user", Status: models.PublicationStatusPublished, ActualRunAt: now.Add(-24 * time.Hour), Title: id})
+		insert(&models.Rendition{ID: id, PublicationID: id, SocialAccountID: "account", Platform: "test", Status: models.RenditionStatusPublished})
+		insert(&models.AnalyticsSyncState{ID: stateID(subjectRendition, id), WorkspaceID: "workspace", SubjectType: subjectRendition, SubjectID: id, SocialAccountID: "account", Platform: "test", Status: "ready", MetricsJSON: metrics, MetricMetadataJSON: metadata, LastSuccessAt: now.Add(-time.Hour)})
+	}
+	service := NewService(db, nil)
+	service.now = func() time.Time { return now }
+	service.SetProvider("test", &fakeAnalyticsAdapter{support: platform.AnalyticsSupport{Account: true, Content: true}})
+
+	order := func(sort string) []string {
+		overview, err := service.OverviewWithOptions(t.Context(), "workspace", 7, OverviewOptions{AccountID: "account", Sort: sort, Limit: 10})
+		require.NoError(t, err)
+		require.Len(t, overview.Content, 3)
+		ids := make([]string, 0, len(overview.Content))
+		for _, item := range overview.Content {
+			ids = append(ids, item.RenditionID)
+		}
+		return ids
+	}
+	require.Equal(t, []string{"popular", "loved", "steady"}, order("likes"))
+	require.Equal(t, []string{"steady", "loved", "popular"}, order("comments"))
+	require.Equal(t, []string{"loved", "steady", "popular"}, order("engagement_rate"))
+}

@@ -25678,7 +25678,7 @@ export interface operations {
                 /** @description Optional comma-separated tag IDs; keeps content whose post carries any of them */
                 tag_ids?: string;
                 /** @description Stored result ordering */
-                sort?: "engagement" | "views" | "visibility" | "newest";
+                sort?: "engagement" | "views" | "visibility" | "newest" | "likes" | "comments" | "engagement_rate";
                 /** @description Opaque source-bound content cursor */
                 cursor?: string;
                 /** @description Content results per page */

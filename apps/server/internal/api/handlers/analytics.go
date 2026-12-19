@@ -40,7 +40,7 @@ type GetAnalyticsOverviewInput struct {
 	AccountID   string `query:"account_id" doc:"Optional social account ID used to filter results and content totals"`
 	AccountIDs  string `query:"account_ids" doc:"Optional comma-separated social account IDs, combined with account_id"`
 	TagIDs      string `query:"tag_ids" doc:"Optional comma-separated tag IDs; keeps content whose post carries any of them"`
-	Sort        string `query:"sort" default:"engagement" enum:"engagement,views,visibility,newest" doc:"Stored result ordering"`
+	Sort        string `query:"sort" default:"engagement" enum:"engagement,views,visibility,newest,likes,comments,engagement_rate" doc:"Stored result ordering"`
 	Cursor      string `query:"cursor" doc:"Opaque source-bound content cursor"`
 	Limit       int    `query:"limit" default:"50" minimum:"1" maximum:"100" doc:"Content results per page"`
 }
