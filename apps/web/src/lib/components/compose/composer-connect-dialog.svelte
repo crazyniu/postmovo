@@ -4,6 +4,7 @@
 	// for the provider and the draft is already saved (and kept on this device).
 	import * as Dialog from '@openpost/ui/components/dialog';
 	import AccountManagement from '#lib/components/account-management.svelte';
+	import RequestChannel from '#lib/postmovo/channels/request-channel.svelte';
 	import type { AccountManagementContinuation } from '#lib/account-management.ts';
 	import { rememberAccountManagementContinuation } from '#lib/account-management-route.ts';
 	import { resolveAppPath } from '#lib/app-path.ts';
@@ -51,5 +52,6 @@
 				onConnected(accountIDs);
 			}}
 		/>
+		<RequestChannel />
 	</Dialog.Content>
 </Dialog.Root>
