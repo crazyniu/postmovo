@@ -190,6 +190,27 @@ describe('DestinationSettingsDialog', () => {
 		);
 	});
 
+	it('counts a limited title by character, not by UTF-16 unit', async () => {
+		const screen = await render(DestinationSettingsDialog, {
+			props: {
+				open: true,
+				inline: true,
+				account: youtubeAccount,
+				settings: [
+					setting('title', 'Title', {
+						output_profiles: ['youtube.video'],
+						media_shapes: ['video'],
+						constraints: { max_length: 100 }
+					})
+				],
+				values: { title: 'Launch day 🚀' },
+				onChange: vi.fn()
+			}
+		});
+
+		await expect.element(screen.getByText('12/100')).toBeVisible();
+	});
+
 	it.each([
 		['invalid field collection', '{"fields":123}'],
 		['missing nested text', '{"footer":{}}'],

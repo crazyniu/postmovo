@@ -986,6 +986,15 @@
 									disabled={Boolean(setting.unavailable_reason)}
 									oninput={(event) => onChange(setting.key, event.currentTarget.value)}
 								/>
+								<!-- PostMovo fork: a limited text field counts up to its limit, as YouTube's title. -->
+								{#if setting.constraints?.max_length && inputType(setting) === 'text'}
+									<p class="mt-1 text-end text-xs text-muted-foreground tabular-nums">
+										{m.postmovo_setting_character_count({
+											count: Array.from(valueAsString(setting.key)).length,
+											limit: setting.constraints.max_length
+										})}
+									</p>
+								{/if}
 							{/if}
 						{/if}
 
