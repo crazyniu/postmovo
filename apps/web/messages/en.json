@@ -9069,5 +9069,19 @@
 	"postmovo_report_page": "{page} / {total}",
 	"postmovo_report_tags": "Tags: {tags}",
 	"postmovo_calendar_new_at": "New post at {time}",
-	"postmovo_calendar_new_on": "New post on {day}"
+	"postmovo_calendar_new_on": "New post on {day}",
+	"postmovo_delete_from_network": "Delete from {network}",
+	"postmovo_delete_from_network_ellipsis": "Delete from {network}…",
+	"postmovo_delete_from_network_unsupported": "{network} doesn't let apps delete posts. Delete it in the {network} app.",
+	"postmovo_delete_from_network_title": "Delete this post from {network}?",
+	"postmovo_delete_from_network_body": "It disappears from {account} for everyone, with its likes and comments. This can't be undone.",
+	"postmovo_delete_from_network_kept": "PostMovo keeps it in Sent, marked as deleted.",
+	"postmovo_delete_from_network_reconnect": "{network} needs one more permission. Reconnect {account} to allow PostMovo to delete posts, then try again.",
+	"postmovo_delete_from_network_failed": "Couldn't delete the post from its network",
+	"postmovo_delete_from_network_slow": "The network hasn't confirmed yet. The post shows as deleted once it does.",
+	"postmovo_reconnect_network": "Reconnect {network}",
+	"postmovo_deleted_from_network": "Deleted from {network}",
+	"postmovo_deleted_from_network_at": "Deleted from {network} · {time}",
+	"postmovo_deleting_from_network": "Deleting from {network}…",
+	"postmovo_gone_from_network": "No longer on {network} · noticed {date}"
 }

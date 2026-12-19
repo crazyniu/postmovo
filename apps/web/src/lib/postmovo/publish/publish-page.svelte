@@ -53,6 +53,13 @@
 	import PlatformIcon from '#lib/components/platform-icon.svelte';
 	import ChannelGoal from './channel-goal.svelte';
 	import PostCard from './post-card.svelte';
+	import NetworkDeleteDialog from './network-delete-dialog.svelte';
+	import {
+		networkDeleteMenuEntry,
+		networkPresence,
+		offNetwork,
+		withNetworkDeleteEntry
+	} from './network-deletion.ts';
 	import { numbersByRendition } from './post-numbers.ts';
 	import PostStats from './post-stats.svelte';
 	import { openComposerDialog } from '#lib/postmovo/composer/composer-modal.ts';
@@ -330,6 +337,14 @@
 			timeZone
 		});
 	}
+	function formatDay(at: string | undefined) {
+		if (!at) return '';
+		return new Date(at).toLocaleDateString(getLocaleTag(), {
+			month: 'short',
+			day: 'numeric',
+			timeZone
+		});
+	}
 	function formatDateTime(at: string | undefined) {
 		if (!at) return '';
 		return new Date(at).toLocaleString(getLocaleTag(), {
@@ -548,7 +563,22 @@
 		planDialogOpen = true;
 	}
 
-	function menuEntries(publication: Publication) {
+	// A sent destination can also be deleted from its network (#108).
+	let networkTarget = $state.raw<{ publication: Publication; rendition: Rendition } | null>(null);
+	let networkDialogOpen = $state(false);
+	function requestNetworkDelete(publication: Publication, rendition: Rendition) {
+		networkTarget = { publication, rendition };
+		networkDialogOpen = true;
+	}
+	function menuEntries(publication: Publication, rendition?: Rendition) {
+		const entries = publicationEntries(publication);
+		if (!rendition || !canEdit || publication.status !== 'published') return entries;
+		return withNetworkDeleteEntry(
+			entries,
+			networkDeleteMenuEntry(rendition, () => requestNetworkDelete(publication, rendition))
+		);
+	}
+	function publicationEntries(publication: Publication) {
 		return publicationMenuEntries(publication, {
 			canEdit,
 			onOpen: () =>
@@ -581,12 +611,35 @@
 	}
 </script>
 
-{#snippet menu(publication: Publication)}
+{#snippet menu(publication: Publication, rendition?: Rendition)}
 	<ObjectActionsMenu
 		label={menuLabel(publication)}
-		entries={menuEntries(publication)}
+		entries={menuEntries(publication, rendition)}
 		class="shrink-0 [@media(pointer:coarse)]:size-11"
 	/>
+{/snippet}
+
+{#snippet networkNote(rendition: Rendition, presence: ReturnType<typeof networkPresence>)}
+	{@const network = getPlatformName(rendition.platform)}
+	{@const at = rendition.network_deletion?.at}
+	{#if presence === 'deleting'}
+		<span class="inline-flex items-center gap-1" data-testid="network-presence"
+			><ProtectedIcon
+				icon="loading"
+				class="size-3.5 animate-spin motion-reduce:animate-none"
+			/>{m.postmovo_deleting_from_network({ network })}</span
+		>
+	{:else if presence === 'deleted'}
+		<span class="font-medium text-foreground" data-testid="network-presence"
+			>{at
+				? m.postmovo_deleted_from_network_at({ network, time: formatDateTime(at) })
+				: m.postmovo_deleted_from_network({ network })}</span
+		>
+	{:else if presence === 'gone'}
+		<span class="font-medium text-foreground" data-testid="network-presence"
+			>{m.postmovo_gone_from_network({ network, date: formatDay(at) })}</span
+		>
+	{/if}
 {/snippet}
 
 {#snippet createdWithNote(publication: Publication)}
@@ -664,7 +717,7 @@
 			}}><ThemeIcon role="time" class="size-4" />{m.postmovo_publish_add_to_queue()}</Button
 		>
 	{:else if item.status === 'published'}
-		{#if postURL}
+		{#if postURL && !offNetwork(item.rendition)}
 			<Button variant="outline" size="sm" href={postURL} target="_blank" rel="noopener noreferrer"
 				><ThemeIcon role="external-link" class="size-4" />{m.publication_view_on_platform({
 					platform: getPlatformName(item.rendition.platform)
@@ -709,7 +762,7 @@
 		{/if}
 	{/if}
 	<span class="ms-auto"></span>
-	{@render menu(item.publication)}
+	{@render menu(item.publication, item.rendition)}
 {/snippet}
 
 {#snippet channelAvatar()}
@@ -1024,7 +1077,10 @@
 		{:else}
 			<div class="flex flex-col gap-3" data-testid="publish-sent-list">
 				{#each sentCards as card (card.rendition.id)}
+					{@const presence = networkPresence(card.rendition)}
+					{@const gone = offNetwork(card.rendition)}
 					<PostCard
+						tone={gone ? 'muted' : 'default'}
 						publication={card.publication}
 						tags={tagsFor(postTags.get(card.publication.id), tagList)}
 						rendition={card.rendition}
@@ -1033,24 +1089,26 @@
 						href={postHref(card.publication)}
 					>
 						{#snippet stats()}
-							<!-- Every sent post shows its numbers; dashes until Insights has them. -->
-							{@const numbers =
-								sentNumbers.get(card.rendition.id) ?? (numbersQuery.isSuccess ? {} : undefined)}
-							{#if numbers}
-								<PostStats {numbers}>
-									{#snippet end()}
-										<Button
-											variant="ghost"
-											size="icon-sm"
-											href={resolveAppPath(
-												`/insights?channel=${encodeURIComponent(card.rendition.social_account_id)}`
-											)}
-											aria-label={m.postmovo_post_insights()}
-											title={m.postmovo_post_insights()}
-											><ThemeIcon role="analytics" class="size-4" /></Button
-										>
-									{/snippet}
-								</PostStats>
+							{#if !gone}
+								<!-- Every sent post shows its numbers; dashes until Insights has them. -->
+								{@const numbers =
+									sentNumbers.get(card.rendition.id) ?? (numbersQuery.isSuccess ? {} : undefined)}
+								{#if numbers}
+									<PostStats {numbers}>
+										{#snippet end()}
+											<Button
+												variant="ghost"
+												size="icon-sm"
+												href={resolveAppPath(
+													`/insights?channel=${encodeURIComponent(card.rendition.social_account_id)}`
+												)}
+												aria-label={m.postmovo_post_insights()}
+												title={m.postmovo_post_insights()}
+												><ThemeIcon role="analytics" class="size-4" /></Button
+											>
+										{/snippet}
+									</PostStats>
+								{/if}
 							{/if}
 						{/snippet}
 						{#snippet meta()}
@@ -1063,11 +1121,12 @@
 								})}</span
 							>
 							{@render createdWithNote(card.publication)}
+							{@render networkNote(card.rendition, presence)}
 						{/snippet}
 						{#snippet actions()}
 							{@const postURL =
 								card.rendition.external_url || card.rendition.delivery?.external_url}
-							{#if postURL}
+							{#if postURL && !gone}
 								<Button
 									variant="outline"
 									size="sm"
@@ -1089,7 +1148,7 @@
 									onclick={() => void duplicate(card.publication)}>{m.common_duplicate()}</Button
 								>
 							{/if}
-							{@render menu(card.publication)}
+							{@render menu(card.publication, card.rendition)}
 						{/snippet}
 					</PostCard>
 				{/each}
@@ -1237,6 +1296,23 @@
 />
 
 <PlanDraftDialog bind:open={planDialogOpen} draft={draftToPlan} {timeZone} />
+
+<NetworkDeleteDialog
+	bind:open={networkDialogOpen}
+	publication={networkTarget?.publication ?? null}
+	rendition={networkTarget?.rendition ?? null}
+	channelName={networkTarget ? renditionChannelName(networkTarget.rendition) : ''}
+	when={networkTarget
+		? formatDateTime(
+				networkTarget.publication.actual_run_at ||
+					renditionTime(networkTarget.publication, networkTarget.rendition)
+			)
+		: ''}
+	onDeleted={() => networkTarget && refreshPublishViews(networkTarget.publication.workspace_id)}
+	onReconnect={canConnect && networkTarget
+		? () => networkTarget && void reconnect(networkTarget.rendition.social_account_id)
+		: undefined}
+/>
 
 <DestructiveConfirmDialog
 	bind:open={deleteDialogOpen}
