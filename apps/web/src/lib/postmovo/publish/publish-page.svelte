@@ -8,6 +8,7 @@
 	import { createInfiniteQuery, createQuery } from '@tanstack/svelte-query';
 	import {
 		activityPublicationsInfiniteQueryOptions,
+		analyticsOverviewQueryOptions,
 		workspaceAccountsQueryOptions,
 		type ActivityPublicationBucket
 	} from '@openpost/query-catalog';
@@ -51,6 +52,10 @@
 	import { matchesTags, tagIndex, tagsFor } from '../tags/tags.ts';
 	import ChannelGoal from './channel-goal.svelte';
 	import PostCard from './post-card.svelte';
+	import { numbersByRendition } from './post-numbers.ts';
+	import PostStats from './post-stats.svelte';
+	import { getPlatformName } from '#lib/utils.ts';
+	import { analyticsQueryAPI } from '#lib/query/analytics.ts';
 	import PublishCalendar from './publish-calendar.svelte';
 	import type { CalendarPost } from './calendar.ts';
 	import PublishViewSwitch from './publish-view-switch.svelte';
@@ -201,6 +206,29 @@
 					.map((rendition) => ({ publication, rendition }))
 			)
 	);
+	// Sent posts show their numbers from Insights, read from the oldest one on
+	// the page to today.
+	const sentFrom = $derived(
+		sentCards
+			.map(
+				(card) => card.publication.actual_run_at || renditionTime(card.publication, card.rendition)
+			)
+			.filter(Boolean)
+			.map((at) => dayInZone(at, timeZone))
+			.sort()[0] ?? ''
+	);
+	const numbersQuery = createInfiniteQuery(() => ({
+		...analyticsOverviewQueryOptions(analyticsQueryAPI, workspaceId, {
+			days: 0,
+			from: sentFrom,
+			to: dayInZone(new Date(), timeZone),
+			accountId: channel,
+			sort: 'newest',
+			limit: 100
+		}),
+		enabled: Boolean(workspaceId) && view === 'list' && tab === 'sent' && sentFrom !== ''
+	}));
+	const sentNumbers = $derived(numbersByRendition(numbersQuery.data?.pages ?? []));
 
 	const queuedCounts = $derived(
 		new Map((countsQuery.data ?? []).map((count) => [count.social_account_id, count.queued]))
@@ -608,10 +636,9 @@
 	{:else if item.status === 'published'}
 		{#if postURL}
 			<Button variant="outline" size="sm" href={postURL} target="_blank" rel="noopener noreferrer"
-				><ThemeIcon
-					role="external-link"
-					class="size-4"
-				/>{m.workspace_activation_view_publication()}</Button
+				><ThemeIcon role="external-link" class="size-4" />{m.publication_view_on_platform({
+					platform: getPlatformName(item.rendition.platform)
+				})}</Button
 			>
 		{/if}
 		{#if canEdit}
@@ -779,14 +806,14 @@
 										{#snippet actions()}
 											{#if canEdit}
 												<Button variant="outline" size="sm" href={postHref(entry.publication)}
-													>{m.common_edit()}</Button
+													><ThemeIcon role="edit" class="size-4" />{m.common_edit()}</Button
 												>
 												<Button
 													variant="outline"
 													size="sm"
 													disabled={busy !== ''}
 													onclick={() => void shareNow(entry.publication)}
-													>{destinations > 1
+													><ThemeIcon role="send" class="size-4" />{destinations > 1
 														? m.postmovo_publish_share_all_now({ count: destinations })
 														: m.postmovo_publish_share_now()}</Button
 												>
@@ -968,6 +995,27 @@
 						channelName={renditionChannelName(card.rendition)}
 						href={postHref(card.publication)}
 					>
+						{#snippet stats()}
+							<!-- Every sent post shows its numbers; dashes until Insights has them. -->
+							{@const numbers =
+								sentNumbers.get(card.rendition.id) ?? (numbersQuery.isSuccess ? {} : undefined)}
+							{#if numbers}
+								<PostStats {numbers}>
+									{#snippet end()}
+										<Button
+											variant="ghost"
+											size="icon-sm"
+											href={resolveAppPath(
+												`/insights?channel=${encodeURIComponent(card.rendition.social_account_id)}`
+											)}
+											aria-label={m.postmovo_post_insights()}
+											title={m.postmovo_post_insights()}
+											><ThemeIcon role="analytics" class="size-4" /></Button
+										>
+									{/snippet}
+								</PostStats>
+							{/if}
+						{/snippet}
 						{#snippet meta()}
 							<span
 								>{m.postmovo_publish_published_at({
@@ -988,7 +1036,12 @@
 									size="sm"
 									href={postURL}
 									target="_blank"
-									rel="noopener noreferrer">{m.workspace_activation_view_publication()}</Button
+									rel="noopener noreferrer"
+									><ThemeIcon role="external-link" class="size-4" />{m.publication_view_on_platform(
+										{
+											platform: getPlatformName(card.rendition.platform)
+										}
+									)}</Button
 								>
 							{/if}
 							{#if canEdit}
