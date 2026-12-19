@@ -7,7 +7,7 @@ import { m } from '#lib/paraglide/messages.js';
 import { queryClient } from '#lib/query/client.ts';
 import { queryGET } from '#lib/query/transport.ts';
 import { ui } from '#lib/stores/ui.svelte.ts';
-import { scorecardQueryKey } from '#lib/postmovo/home/scorecard.ts';
+import { scorecardQueryKey } from '#lib/postmovo/scorecard/scorecard.ts';
 import type { Publication } from './queue.ts';
 
 export function channelFreeSlotsQueryOptions(workspaceId: string, from: string, to: string) {

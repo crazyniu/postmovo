@@ -148,3 +148,46 @@ export function channelProblems(states: readonly SyncState[]): ChannelProblem[] 
 	}
 	return [...problems.values()];
 }
+
+export type PostSort = 'recent' | 'unanswered';
+
+// Posts in the strip: latest activity first, or most unanswered first.
+export function sortGroups<T extends Item>(groups: readonly PostGroup<T>[], sort: PostSort) {
+	const recent = (left: PostGroup<T>, right: PostGroup<T>) =>
+		Date.parse(right.latestAt) - Date.parse(left.latestAt);
+	return [...groups].sort((left, right) =>
+		sort === 'unanswered'
+			? right.unanswered - left.unanswered || recent(left, right)
+			: recent(left, right)
+	);
+}
+
+// Where a comment lives on its network: YouTube and Facebook can open the
+// comment itself; elsewhere the post it is on.
+export function commentUrl(
+	item: Pick<Item, 'platform' | 'provider_post_url' | 'remote_id'>
+): string {
+	const post = item.provider_post_url ?? '';
+	if (!post || !item.remote_id) return post;
+	let url: URL;
+	try {
+		url = new URL(post);
+	} catch {
+		return post;
+	}
+	if (item.platform === 'youtube') {
+		const video =
+			url.searchParams.get('v') ||
+			(url.hostname === 'youtu.be' ? url.pathname.slice(1) : '') ||
+			url.pathname.match(/^\/shorts\/([^/]+)/)?.[1] ||
+			'';
+		if (!video) return post;
+		return `https://www.youtube.com/watch?v=${encodeURIComponent(video)}&lc=${encodeURIComponent(item.remote_id)}`;
+	}
+	if (item.platform === 'facebook') {
+		// Graph comment ids are {post}_{comment}; the link takes the comment part.
+		url.searchParams.set('comment_id', item.remote_id.split('_').at(-1) ?? item.remote_id);
+		return url.toString();
+	}
+	return post;
+}

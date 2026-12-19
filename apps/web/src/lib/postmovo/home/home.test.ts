@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { greetingFor, hourInZone, nextSetupStep, upNextEntries, weekEndDay } from './home.ts';
+import { greetingFor, hourInZone, nextSetupStep, upNextEntries } from './home.ts';
 
 describe('home', () => {
 	it('greets by the hour', () => {
@@ -36,10 +36,5 @@ describe('home', () => {
 		];
 		expect(upNextEntries(entries, 2).map((entry) => entry.at)).toEqual(['10:00', '12:00', '09:00']);
 		expect(upNextEntries([{ kind: 'post', at: '10:00' }], 3)).toHaveLength(1);
-	});
-
-	it('names the last day of the week', () => {
-		expect(weekEndDay('2026-12-14', 'en')).toBe('Sunday');
-		expect(weekEndDay('2026-12-13', 'en')).toBe('Saturday');
 	});
 });

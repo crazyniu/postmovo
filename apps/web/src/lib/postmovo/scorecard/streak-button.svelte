@@ -11,8 +11,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { ui } from '#lib/stores/ui.svelte.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
-	import { weekEndDay } from './home.ts';
-	import { hasStreakHistory, scorecardQueryOptions, streakState } from './scorecard.ts';
+	import { hasStreakHistory, scorecardQueryOptions, streakState, weekEndDay } from './scorecard.ts';
 
 	let { goalHref, onnavigate }: { goalHref: string; onnavigate: () => void } = $props();
 

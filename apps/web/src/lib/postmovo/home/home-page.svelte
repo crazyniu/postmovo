@@ -2,7 +2,7 @@
 	// PostMovo fork: Buffer's Home. A greeting, the setup checklist, the
 	// scorecard, what goes out next, comments waiting for a reply and a few
 	// templates. Everything links into Publish, Community and Create.
-	import { onDestroy, type Snippet } from 'svelte';
+	import { onDestroy } from 'svelte';
 	import { createInfiniteQuery, createQuery } from '@tanstack/svelte-query';
 	import {
 		activityPublicationsInfiniteQueryOptions,
@@ -11,8 +11,7 @@
 		workspaceAccountsQueryOptions
 	} from '@openpost/query-catalog';
 	import { Button } from '@openpost/ui/components/button';
-	import { Tip } from '@openpost/ui/components/tooltip';
-	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
+	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import type { ThemeIconRole } from '@openpost/ui/themes/index';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import PlatformIcon from '#lib/components/platform-icon.svelte';
@@ -47,7 +46,8 @@
 		upNextEntries,
 		type SetupStep
 	} from './home.ts';
-	import { scorecardQueryOptions } from './scorecard.ts';
+	import ScoreCard from '#lib/postmovo/scorecard/score-card.svelte';
+	import { scorecardQueryOptions } from '#lib/postmovo/scorecard/scorecard.ts';
 
 	const dayMs = 86_400_000;
 	const upNextDays = 3;
@@ -260,42 +260,6 @@
 	</div>
 {/snippet}
 
-{#snippet scoreCard(
-	icon: ThemeIconRole,
-	tone: string,
-	value: string,
-	label: string,
-	hint: string,
-	badge?: Snippet
-)}
-	<div class="flex items-center gap-3 rounded-lg border bg-card p-4">
-		<span class={['grid size-10 shrink-0 place-items-center rounded-md', tone]}>
-			<ThemeIcon role={icon} class="size-5" />
-		</span>
-		<span class="min-w-0">
-			<span class="flex flex-wrap items-center gap-2">
-				<span class="text-xl font-semibold tabular-nums">{value}</span>
-				{@render badge?.()}
-			</span>
-			<span class="flex items-center gap-1 text-sm text-muted-foreground">
-				{label}
-				<Tip {label} {hint} side="top">
-					{#snippet trigger(tipProps)}
-						<button
-							{...tipProps}
-							type="button"
-							class="grid size-5 place-items-center rounded-full hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [@media(pointer:coarse)]:size-8"
-							aria-label={hint}
-						>
-							<ProtectedIcon icon="info" class="size-3.5" />
-						</button>
-					{/snippet}
-				</Tip>
-			</span>
-		</span>
-	</div>
-{/snippet}
-
 {#snippet onTrack()}
 	<span
 		class="rounded-full bg-success/15 px-2 py-0.5 text-xs font-semibold text-success-foreground"
@@ -417,30 +381,30 @@
 		{/if}
 
 		<div class="grid grid-cols-1 gap-4 sm:grid-cols-3" data-testid="home-scorecard">
-			{@render scoreCard(
-				'repeat',
-				'bg-success/15 text-success-foreground',
-				scorecard ? String(scorecard.streak.weeks) : '–',
-				m.postmovo_scorecard_streak(),
-				m.postmovo_scorecard_streak_hint(),
-				scorecard?.streak.on_track ? onTrack : undefined
-			)}
-			{@render scoreCard(
-				'calendar',
-				'bg-warning/15 text-warning-foreground',
-				scorecard?.posting_goal ? `${scorecard.posting_goal.percent}%` : '–',
-				m.postmovo_scorecard_goal(),
-				m.postmovo_scorecard_goal_hint(),
-				scorecard && !scorecard.posting_goal ? setGoal : undefined
-			)}
-			{@render scoreCard(
-				'communications',
-				'bg-primary/10 text-primary',
-				scorecard?.comment_score ? String(scorecard.comment_score.score) : '–',
-				m.postmovo_scorecard_comment_score(),
-				m.postmovo_scorecard_comment_score_hint(),
-				scoreDelta
-			)}
+			<ScoreCard
+				icon="repeat"
+				tone="bg-success/15 text-success-foreground"
+				value={scorecard ? String(scorecard.streak.weeks) : '–'}
+				label={m.postmovo_scorecard_streak()}
+				hint={m.postmovo_scorecard_streak_hint()}
+				badge={scorecard?.streak.on_track ? onTrack : undefined}
+			/>
+			<ScoreCard
+				icon="calendar"
+				tone="bg-warning/15 text-warning-foreground"
+				value={scorecard?.posting_goal ? `${scorecard.posting_goal.percent}%` : '–'}
+				label={m.postmovo_scorecard_goal()}
+				hint={m.postmovo_scorecard_goal_hint()}
+				badge={scorecard && !scorecard.posting_goal ? setGoal : undefined}
+			/>
+			<ScoreCard
+				icon="communications"
+				tone="bg-primary/10 text-primary"
+				value={scorecard?.comment_score ? String(scorecard.comment_score.score) : '–'}
+				label={m.postmovo_scorecard_comment_score()}
+				hint={m.postmovo_scorecard_comment_score_hint()}
+				badge={scoreDelta}
+			/>
 		</div>
 
 		<div class="grid grid-cols-1 gap-4 lg:grid-cols-2">

@@ -18,7 +18,7 @@
 	import EmptyState from '#lib/components/empty-state.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import PageContainer from '#lib/components/page-container.svelte';
-	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
+
 	import type { DestructiveActionOutcome } from '#lib/destructive-action-outcome.ts';
 	import { toUserMessage } from '#lib/errors.ts';
 	import { isSubmitShortcut } from '#lib/inbox-triage.ts';
@@ -30,9 +30,12 @@
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { showToast } from '#lib/toast.ts';
 	import { getPlatformName } from '#lib/utils.ts';
+	import CommentScoreRing from '#lib/postmovo/scorecard/comment-score-ring.svelte';
 	import { savedRepliesQueryOptions } from '../replies/api.ts';
 	import { commentAction, markAnswered } from './actions.ts';
+	import CommentCard from './comment-card.svelte';
 	import CommunityPostThumb from './community-post-thumb.svelte';
+	import PostStrip from './post-strip.svelte';
 	import {
 		channelProblems,
 		communityViewFromURL,
@@ -51,7 +54,9 @@
 	const view = $derived<CommunityView>(communityViewFromURL(page.url));
 	const kind = $derived(page.url.searchParams.get('tab') === 'mentions' ? 'mention' : 'comment');
 	const channel = $derived(page.url.searchParams.get('channel') ?? '');
-	const showAll = $derived(page.url.searchParams.get('show') === 'all');
+	// Unanswered (default), all, or answered only; answered filters the full list here.
+	const show = $derived(page.url.searchParams.get('show') ?? '');
+	const showAll = $derived(show === 'all' || show === 'answered');
 
 	const accountsQuery = createQuery(() => workspaceAccountsQueryOptions(queryAPI, workspaceId));
 	const accounts = $derived(accountsQuery.data ?? []);
@@ -70,7 +75,9 @@
 			(result.items ?? []).flatMap((item) => (item ? [item] : []))
 		);
 	}
-	const items = $derived(pageItems(listQuery.data?.pages));
+	const items = $derived(
+		pageItems(listQuery.data?.pages).filter((item) => show !== 'answered' || !isUnanswered(item))
+	);
 	const groups = $derived(groupByPost(items));
 	const problems = $derived(channelProblems(listQuery.data?.pages[0]?.sync_states ?? []));
 
@@ -104,7 +111,8 @@
 	]);
 	const showOptions = [
 		{ value: '', label: m.postmovo_community_unanswered() },
-		{ value: 'all', label: m.common_all() }
+		{ value: 'all', label: m.common_all() },
+		{ value: 'answered', label: m.postmovo_community_answered() }
 	];
 
 	const viewOptions: { id: CommunityView; icon: ThemeIconRole; label: () => string }[] = [
@@ -199,23 +207,32 @@
 			: ''
 	);
 	const totalUnanswered = $derived(groups.reduce((sum, group) => sum + group.unanswered, 0));
+
+	// Mark all as answered: every unanswered comment the filters show, undoable.
+	const unansweredIds = $derived(items.filter(isUnanswered).map((item) => item.id));
+	async function answerAll() {
+		const ids = unansweredIds;
+		if (ids.length === 0 || busy) return;
+		busy = 'all:read';
+		const result = await markAnswered(workspaceId, ids, true);
+		busy = '';
+		if (!result.ok) {
+			showToast(toUserMessage(result.error, m.engagement_action_failed()), 'error');
+			return;
+		}
+		showToast(m.postmovo_community_answered_all({ count: ids.length }), 'success', {
+			actionLabel: m.common_undo(),
+			onAction: () => void markAnswered(workspaceId, ids, false)
+		});
+	}
+	function selectPost(key: string) {
+		chosenKey = key;
+		replyTo = '';
+		draft = '';
+	}
 </script>
 
-{#snippet iconButton(icon: ThemeIconRole, label: string, onclick: () => void, pending = false)}
-	<Button
-		variant="ghost"
-		size="icon-sm"
-		class="size-11 text-muted-foreground md:size-8"
-		aria-label={label}
-		title={label}
-		disabled={pending || Boolean(busy)}
-		{onclick}
-	>
-		<ThemeIcon role={icon} class="size-4" />
-	</Button>
-{/snippet}
-
-{#snippet replyBox(item: EngagementItem)}
+{#snippet replyForm(item: EngagementItem)}
 	<form
 		class="mt-3 rounded-lg border bg-background focus-within:ring-2 focus-within:ring-ring"
 		onsubmit={(event) => {
@@ -262,81 +279,24 @@
 	</form>
 {/snippet}
 
-{#snippet comment(item: EngagementItem, replies: EngagementItem[], onPost = '')}
-	{@const unanswered = isUnanswered(item)}
-	{@const sent = sentReplies.get(item.id)}
-	<article class="rounded-lg border bg-card p-4" data-testid="community-comment">
-		<div class="flex items-start gap-3">
-			<SocialAccountAvatar
-				name={item.author_name || item.author_handle || ''}
-				platform={item.platform}
-				avatarUrl={item.author_avatar_url}
-				size="sm"
-			/>
-			<div class="min-w-0 flex-1">
-				<div class="flex flex-wrap items-center gap-x-2 text-sm">
-					<span class="font-semibold">{item.author_name || item.author_handle}</span>
-					<span class="text-muted-foreground">{formatActivityTime(itemTime(item))}</span>
-					{#if !unanswered && !item.is_ours}
-						<span
-							class="inline-flex items-center gap-1 rounded-full bg-muted px-2 text-xs font-medium text-muted-foreground"
-						>
-							<ThemeIcon
-								role="check"
-								class="size-3 text-success-foreground"
-							/>{m.postmovo_community_answered()}
-						</span>
-					{/if}
-				</div>
-				{#if onPost}
-					<p class="truncate text-xs text-muted-foreground">
-						{m.postmovo_community_on_post({ post: onPost })}
-					</p>
-				{/if}
-				<p class="mt-1 text-sm break-words whitespace-pre-line">{item.body}</p>
-			</div>
-			{#if canEdit && !item.is_ours}
-				<div class="flex shrink-0 items-center">
-					{#if item.can_reply && openReply !== item.id}
-						{@render iconButton('reply', m.engagement_reply(), () => startReply(item))}
-					{/if}
-					{#if item.can_hide}
-						{@render iconButton('eye-off', m.common_hide(), () => askHide(item))}
-					{/if}
-					{@render iconButton(
-						unanswered ? 'check' : 'undo',
-						unanswered ? m.postmovo_community_mark_answered() : m.engagement_mark_unread(),
-						() => void toggleAnswered(item),
-						busy === `${item.id}:read`
-					)}
-				</div>
-			{/if}
-		</div>
-		{#if replies.length > 0 || sent}
-			<ul class="ms-4 mt-3 flex flex-col gap-2 border-s-2 ps-4">
-				{#each replies as reply (reply.id)}
-					<li class="text-sm">
-						<span class="text-xs text-muted-foreground">
-							{reply.is_ours
-								? m.postmovo_community_you_replied()
-								: reply.author_name || reply.author_handle}
-							· {formatActivityTime(itemTime(reply))}
-						</span>
-						<p class="break-words whitespace-pre-line">{reply.body}</p>
-					</li>
-				{/each}
-				{#if sent}
-					<li class="text-sm">
-						<span class="text-xs text-muted-foreground">{m.postmovo_community_you_replied()}</span>
-						<p class="break-words whitespace-pre-line">{sent}</p>
-					</li>
-				{/if}
-			</ul>
-		{/if}
-		{#if canEdit && item.can_reply && openReply === item.id}
-			{@render replyBox(item)}
-		{/if}
-	</article>
+{#snippet card(item: EngagementItem, replies: EngagementItem[], onPost = '')}
+	<CommentCard
+		{item}
+		{replies}
+		{onPost}
+		sent={sentReplies.get(item.id)}
+		{canEdit}
+		busy={Boolean(busy)}
+		answering={busy === `${item.id}:read`}
+		replyOpen={openReply === item.id}
+		onreply={() => startReply(item)}
+		onhide={() => askHide(item)}
+		ontoggleanswered={() => void toggleAnswered(item)}
+	>
+		{#snippet replyBox()}
+			{@render replyForm(item)}
+		{/snippet}
+	</CommentCard>
 {/snippet}
 
 <PageContainer
@@ -346,6 +306,11 @@
 	loading={initialLoading}
 	loadingLayout="list"
 >
+	{#snippet trailing()}
+		{#if kind === 'comment'}
+			<CommentScoreRing unanswered={totalUnanswered} />
+		{/if}
+	{/snippet}
 	{#snippet actions()}
 		<nav
 			aria-label={m.postmovo_community_view()}
@@ -400,12 +365,25 @@
 					onValueChange={(value) => setParam('channel', value)}
 				/>
 				<AppSelect
-					value={showAll ? 'all' : ''}
+					value={show}
 					options={showOptions}
 					ariaLabel={m.postmovo_community_show()}
 					class="w-full sm:w-44"
 					onValueChange={(value) => setParam('show', value)}
 				/>
+				{#if canEdit && unansweredIds.length > 0}
+					<Button
+						variant="ghost"
+						size="sm"
+						class="ms-auto [@media(pointer:coarse)]:min-h-11"
+						disabled={Boolean(busy)}
+						onclick={() => void answerAll()}
+						data-testid="community-answer-all"
+					>
+						<ThemeIcon role="check" class="size-4" />
+						{m.postmovo_community_answer_all()}
+					</Button>
+				{/if}
 			</div>
 		</div>
 	{/snippet}
@@ -445,7 +423,7 @@
 		{:else if view === 'list'}
 			<div class="flex flex-col gap-3">
 				{#each items.filter((item) => !item.is_ours) as item (item.id)}
-					{@render comment(
+					{@render card(
 						item,
 						[],
 						item.publication_title?.trim() || item.publication_excerpt?.trim() || ''
@@ -454,46 +432,13 @@
 			</div>
 		{:else}
 			<div class="flex flex-col gap-4 md:flex-row md:items-start">
-				<nav
-					aria-label={m.common_posts()}
-					class="flex gap-2 overflow-x-auto pb-1 md:w-64 md:shrink-0 md:flex-col md:overflow-visible md:pb-0"
-				>
-					{#each groups as group (group.key)}
-						{@const active = group.key === selected?.key}
-						{@const account = accountByID.get(group.accountId)}
-						<button
-							type="button"
-							aria-current={active ? 'true' : undefined}
-							onclick={() => {
-								chosenKey = group.key;
-								replyTo = '';
-								draft = '';
-							}}
-							class={[
-								'flex w-56 shrink-0 items-center gap-3 rounded-lg border p-2 text-start focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:w-full',
-								active ? 'border-primary bg-primary/5' : 'bg-card hover:bg-muted/40'
-							]}
-						>
-							<CommunityPostThumb
-								{workspaceId}
-								publicationId={group.publicationId}
-								name={account ? destinationAccountLabel(account) : ''}
-								platform={group.platform}
-								avatarUrl={account?.account_avatar_url}
-							/>
-							<span class="min-w-0 flex-1">
-								<span class="line-clamp-2 text-sm"
-									>{group.title || accountName(group.accountId)}</span
-								>
-								<span class="text-xs text-muted-foreground">
-									{group.unanswered > 0
-										? m.postmovo_home_unanswered({ count: group.unanswered })
-										: formatActivityTime(group.latestAt)}
-								</span>
-							</span>
-						</button>
-					{/each}
-				</nav>
+				<PostStrip
+					{workspaceId}
+					{groups}
+					selectedKey={selected?.key ?? ''}
+					{accountByID}
+					onselect={selectPost}
+				/>
 
 				{#if selectedFull}
 					{@const account = accountByID.get(selectedFull.accountId)}
@@ -525,20 +470,38 @@
 									{/if}
 								</p>
 							</div>
-							{#if selectedFull.url}
-								<Button
-									variant="ghost"
-									size="sm"
-									href={selectedFull.url}
-									target="_blank"
-									rel="noopener noreferrer"
-								>
-									{m.common_open_post()}
-								</Button>
-							{/if}
 						</div>
+						{#if selectedFull.url || selectedFull.publicationId}
+							<div class="flex flex-wrap gap-2">
+								{#if selectedFull.url}
+									<Button
+										variant="outline"
+										size="sm"
+										href={selectedFull.url}
+										target="_blank"
+										rel="noopener noreferrer"
+									>
+										<ThemeIcon role="external-link" class="size-4" />
+										{m.publication_view_on_platform({
+											platform: getPlatformName(selectedFull.platform)
+										})}
+									</Button>
+								{/if}
+								{#if selectedFull.publicationId}
+									<Button
+										variant="outline"
+										size="sm"
+										href={resolveAppPath(
+											`/publications/${encodeURIComponent(selectedFull.publicationId)}`
+										)}
+									>
+										{m.publication_detail_title()}
+									</Button>
+								{/if}
+							</div>
+						{/if}
 						{#each selectedFull.threads as thread (thread.comment.id)}
-							{@render comment(thread.comment, thread.replies)}
+							{@render card(thread.comment, thread.replies)}
 						{/each}
 					</section>
 				{/if}
