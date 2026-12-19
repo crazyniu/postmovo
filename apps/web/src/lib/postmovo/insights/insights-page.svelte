@@ -8,7 +8,9 @@
 	import { analyticsOverviewQueryOptions, analyticsQueryKeys } from '@openpost/query-catalog';
 	import { Button } from '@openpost/ui/components/button';
 	import { Input } from '@openpost/ui/components/input';
+	import * as DropdownMenu from '@openpost/ui/components/dropdown-menu';
 	import * as Popover from '@openpost/ui/components/popover';
+	import { downloadBlob } from '@openpost/editor-shared/download-blob';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import type { ThemeIconRole } from '@openpost/ui/themes/index';
 	import { client } from '#lib/api/client.ts';
@@ -33,6 +35,9 @@
 	import CommunityPostThumb from '#lib/postmovo/community/community-post-thumb.svelte';
 	import { tagsQueryOptions } from '#lib/postmovo/tags/api.ts';
 	import TagFilter from '#lib/postmovo/tags/tag-filter.svelte';
+	import ReportExportDialog from './report-export-dialog.svelte';
+	import { reportMarkdown } from './report-markdown.ts';
+	import type { ReportContent } from './report-pdf.ts';
 	import {
 		engagementRate,
 		previousPeriod,
@@ -316,13 +321,95 @@
 		}))
 	);
 
+	const selectedAccount = $derived(channel ? accountByID.get(channel) : undefined);
+
+	// The PDF and Markdown reports print the view on screen.
+	let reportOpen = $state(false);
+	const tagNames = $derived(
+		(tagsQuery.data ?? []).filter((tag) => tagFilter.includes(tag.id)).map((tag) => tag.name)
+	);
+	const reportSubtitle = $derived(
+		[
+			rangeLabel,
+			selectedAccount ? accountLabel(selectedAccount) : m.postmovo_publish_all_channels(),
+			tagNames.length ? m.postmovo_report_tags({ tags: tagNames.join(', ') }) : ''
+		]
+			.filter(Boolean)
+			.join(' · ')
+	);
+	const reportFilename = $derived(
+		`insights-${overview?.range_start?.slice(0, 10) ?? ''}-${overview?.range_end?.slice(0, 10) ?? ''}`
+	);
+	const reportContent = $derived<ReportContent>({
+		subtitle: reportSubtitle,
+		compared: comparedLabel,
+		labels: {
+			summary: selectedAccount ? accountLabel(selectedAccount) : m.postmovo_insights_summary(),
+			top: selectedAccount ? m.common_posts() : m.analytics_top_posts(),
+			performance: m.postmovo_report_section_performance(),
+			views: m.analytics_views(),
+			engagement: m.analytics_summary_engagement(),
+			notAvailable: m.common_not_available(),
+			noData: m.analytics_waiting_description(),
+			page: (current, total) => m.postmovo_report_page({ page: current, total })
+		},
+		kpis: kpis.map((kpi) => ({
+			label: kpi.label,
+			value: kpi.value,
+			delta: kpi.delta
+				? `${kpi.delta > 0 ? '+' : '−'}${formatNumber(Math.abs(kpi.delta))}`
+				: undefined
+		})),
+		series: [
+			{ label: m.analytics_views(), points: overview?.trends?.views ?? [] },
+			{ label: m.analytics_summary_followers(), points: overview?.trends?.followers ?? [] }
+		].map((series) => ({
+			label: series.label,
+			points: series.points.map((point) => ({ date: shortDate(point.date), value: point.value }))
+		})),
+		posts: content.map((item) => ({
+			meta: `${accountLabel(accountByID.get(item.account_id)) || getPlatformName(item.platform)} · ${shortDate(item.published_at)}`,
+			text: item.title || item.excerpt,
+			views: countOf(viewsOf(item)) || '–',
+			engagement: formatNumber(item.engagement)
+		})),
+		table: {
+			head: [
+				m.accounts_fediverse_channel(),
+				m.common_posts(),
+				m.analytics_summary_followers(),
+				m.analytics_summary_engagement(),
+				m.analytics_views(),
+				m.analytics_engagement_rate()
+			],
+			rows: channel
+				? []
+				: performance.map((row) => ({
+						cells: [
+							accountLabel(row),
+							formatNumber(row.published),
+							row.followers === undefined ? '–' : formatNumber(row.followers),
+							measuredValue(row.engagement) || '–',
+							measuredValue(row.visibility) || '–',
+							formatRate(engagementRate(row.engagement, row.visibility)) || '–'
+						]
+					}))
+		}
+	});
+	function downloadMarkdown() {
+		const title = `${workspace?.name ?? m.postmovo_nav_insights()} · ${m.postmovo_nav_insights()}`;
+		downloadBlob(
+			new Blob([reportMarkdown(title, reportContent)], { type: 'text/markdown' }),
+			`${reportFilename}.md`
+		);
+	}
+
 	const initialLoading = $derived(Boolean(workspaceId) && overviewQuery.isPending);
 	const loadError = $derived(
 		overviewQuery.isError && !overviewQuery.data
 			? toUserMessage(overviewQuery.error, m.analytics_failed_load())
 			: ''
 	);
-	const selectedAccount = $derived(channel ? accountByID.get(channel) : undefined);
 </script>
 
 {#snippet kpiTile(kpi: Kpi)}
@@ -395,15 +482,41 @@
 			<ThemeIcon role="refresh" class="size-4" />
 			<span class="max-sm:sr-only">{m.common_refresh()}</span>
 		</Button>
-		<Button
-			variant="outline"
-			size="sm"
-			disabled={!overview || accounts.length === 0}
-			onclick={() => (exportOpen = true)}
-		>
-			<ThemeIcon role="download" class="size-4" />
-			<span class="max-sm:sr-only">{m.common_export()}</span>
-		</Button>
+		<DropdownMenu.Root>
+			<DropdownMenu.Trigger disabled={!overview || accounts.length === 0}>
+				{#snippet child({ props })}
+					<Button {...props} variant="outline" size="sm" data-testid="insights-export">
+						<ThemeIcon role="download" class="size-4" />
+						<span class="max-sm:sr-only">{m.common_export()}</span>
+						<ThemeIcon role="chevron-down" class="size-3.5 max-sm:hidden" />
+					</Button>
+				{/snippet}
+			</DropdownMenu.Trigger>
+			<DropdownMenu.Content align="end" class="w-72">
+				<DropdownMenu.Item onSelect={() => (reportOpen = true)}>
+					<ThemeIcon role="file" class="size-4" />
+					<span class="grid">
+						<span>{m.postmovo_report_pdf()}</span>
+						<span class="text-xs text-muted-foreground">{m.postmovo_report_pdf_hint()}</span>
+					</span>
+				</DropdownMenu.Item>
+				<DropdownMenu.Item onSelect={() => (exportOpen = true)}>
+					<ThemeIcon role="analytics" class="size-4" />
+					<span class="grid">
+						<span>{m.postmovo_report_spreadsheet()}</span>
+						<span class="text-xs text-muted-foreground">{m.postmovo_report_spreadsheet_hint()}</span
+						>
+					</span>
+				</DropdownMenu.Item>
+				<DropdownMenu.Item onSelect={downloadMarkdown}>
+					<ThemeIcon role="code" class="size-4" />
+					<span class="grid">
+						<span>{m.postmovo_report_markdown()}</span>
+						<span class="text-xs text-muted-foreground">{m.postmovo_report_markdown_hint()}</span>
+					</span>
+				</DropdownMenu.Item>
+			</DropdownMenu.Content>
+		</DropdownMenu.Root>
 	{/snippet}
 	{#snippet navigation()}
 		<div class="flex flex-wrap items-center gap-2">
@@ -713,6 +826,15 @@
 		{/if}
 	</div>
 </PageContainer>
+
+<ReportExportDialog
+	bind:open={reportOpen}
+	{workspaceId}
+	defaultName={`${workspace?.name ?? m.postmovo_nav_insights()} · ${rangeLabel}`}
+	filename={reportFilename}
+	content={reportContent}
+	showPerformance={!channel && performance.length > 0}
+/>
 
 <AnalyticsExportDialog
 	bind:open={exportOpen}
