@@ -713,11 +713,6 @@ func (s *Service) recordUnavailable(ctx context.Context, subjectType, subjectID 
 
 func (s *Service) recordFailure(ctx context.Context, subjectType, subjectID string, account models.SocialAccount, adapter platform.AnalyticsAdapter, cause error) error {
 	status, code, retryAfter := classifyAnalyticsError(cause)
-	if subjectType == subjectRendition && platform.IsMetaUnavailableTarget(cause) {
-		// PostMovo fork: a Meta post read answering 100/33 means the post is
-		// gone, as comment collection already treats it.
-		status = platform.AnalyticsStatusNotFound
-	}
 	if status == platform.AnalyticsStatusFailed {
 		// Provider errors carry status, code and trace only, never response bodies or tokens.
 		log.Printf("analytics %s sync for %s account %s failed: %v", subjectType, account.Platform, account.ID, cause)

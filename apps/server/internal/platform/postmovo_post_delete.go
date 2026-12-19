@@ -102,20 +102,22 @@ func providerDisplayName(provider string) string {
 // DeletePublishedPost deletes a Page post, photo, Reel or video. Feed posts
 // store the post ID and Reels and videos the video ID; Graph deletes both at
 // the object's own endpoint.
-func (f *FacebookAdapter) DeletePublishedPost(ctx context.Context, accessToken, _ string, externalID string) error {
-	return deleteMetaObject(ctx, f.graphURL, accessToken, externalID, "facebook")
+func (f *FacebookAdapter) DeletePublishedPost(ctx context.Context, accessToken, accountID, externalID string) error {
+	return deleteMetaObject(ctx, f.graphURL, accessToken, accountID+"/feed", externalID, "facebook")
 }
 
 // DeletePublishedPost deletes Instagram media, a carousel as a whole. Meta
 // offers it only to Facebook Login connections.
-func (i *InstagramAdapter) DeletePublishedPost(ctx context.Context, accessToken, _ string, externalID string) error {
+func (i *InstagramAdapter) DeletePublishedPost(ctx context.Context, accessToken, accountID, externalID string) error {
 	if i.instagramLogin {
 		return fmt.Errorf("instagram delete post: %w", ErrPostDeleteUnsupported)
 	}
-	return deleteMetaObject(ctx, i.graphURL, accessToken, externalID, "instagram")
+	return deleteMetaObject(ctx, i.graphURL, accessToken, accountID+"/media", externalID, "instagram")
 }
 
-func deleteMetaObject(ctx context.Context, graphURL func(string) string, accessToken, externalID, label string) error {
+// postsEdge is the account's post list, read to confirm the token still
+// reads posts.
+func deleteMetaObject(ctx context.Context, graphURL func(string) string, accessToken, postsEdge, externalID, label string) error {
 	id := strings.TrimSpace(externalID)
 	if id == "" || strings.ContainsAny(id, "/?#") {
 		return fmt.Errorf("%s delete post: invalid post ID", label)
@@ -134,18 +136,16 @@ func deleteMetaObject(ctx context.Context, graphURL func(string) string, accessT
 	case providerErr.StatusCode == http.StatusNotFound || providerErr.StatusCode == http.StatusGone:
 		return nil
 	case providerErr.Code == metaUnavailableTargetCode:
-		// Graph answers 100/33 both for a missing object and for one this
-		// token cannot delete. Read it back to tell them apart.
+		// Graph answers 100/33 both for a post that is gone and for one
+		// this token cannot delete. Read it back to tell them apart.
 		_, readErr := doMetaRequest(ctx, http.MethodGet, graphURL(id)+"?fields=id&access_token="+url.QueryEscape(accessToken), nil, nil)
 		if readErr == nil {
 			return fmt.Errorf("%s delete post: %w", label, ErrPostDeletePermission)
 		}
-		readErr = normalizeMetaPublishError(readErr)
-		var readProviderErr *HTTPError
-		if errors.As(readErr, &readProviderErr) && (readProviderErr.Code == metaUnavailableTargetCode || readProviderErr.StatusCode == http.StatusNotFound) {
+		if metaPostGone(ctx, graphURL, accessToken, postsEdge, readErr) {
 			return nil
 		}
-		return fmt.Errorf("%s delete post: %w", label, readErr)
+		return fmt.Errorf("%s delete post: %w", label, normalizeMetaPublishError(readErr))
 	case providerErr.StatusCode == http.StatusForbidden || providerErr.Code == "meta:3":
 		return fmt.Errorf("%s delete post: %w: %w", label, ErrPostDeletePermission, err)
 	}
@@ -179,12 +179,35 @@ func (y *YouTubeAdapter) DeletePublishedPost(ctx context.Context, accessToken, _
 	return nil
 }
 
-// IsMetaUnavailableTarget reports Graph's code 100, subcode 33 on a post
-// read: the post is gone, or Graph no longer exposes it to this token.
-func IsMetaUnavailableTarget(err error) bool {
+// metaPostGone reports whether a post Graph will not show is gone. Graph
+// words a deleted post as #10 or 100/33, the same codes it uses for a
+// missing permission, so the account's post list is read with the same
+// token: when it reads, the token can read posts and this one is gone.
+func metaPostGone(ctx context.Context, graphURL func(string) string, accessToken, postsEdge string, err error) bool {
 	var providerErr *HTTPError
 	if !errors.As(err, &providerErr) {
 		return false
 	}
-	return providerErr.Code == metaUnavailableTargetCode || (providerErr.Code == "100" && providerErr.Subcode == "33")
+	missing := providerErr.StatusCode == http.StatusNotFound || providerErr.StatusCode == http.StatusGone ||
+		providerErr.Code == metaUnavailableTargetCode || (providerErr.Code == "100" && providerErr.Subcode == "33") ||
+		providerErr.Code == "10" || providerErr.Code == "meta:permission:10"
+	account, edge, ok := strings.Cut(strings.TrimSpace(postsEdge), "/")
+	if !missing || !ok || account == "" || strings.ContainsAny(account, "?#") {
+		return false
+	}
+	_, probeErr := doMetaRequest(ctx, http.MethodGet, graphURL(account+"/"+edge)+"?fields=id&limit=1&access_token="+url.QueryEscape(accessToken), nil, nil)
+	return probeErr == nil
+}
+
+// metaContentReadError turns a content analytics read of a post that is
+// gone into not found, so Insights leaves it out and Sent can say it is no
+// longer on the network.
+func metaContentReadError(ctx context.Context, graphURL func(string) string, accessToken, postsEdge string, err error) error {
+	if err == nil {
+		return nil
+	}
+	if metaPostGone(ctx, graphURL, accessToken, postsEdge, err) {
+		return NewAnalyticsError(AnalyticsStatusNotFound, "content_not_found")
+	}
+	return err
 }

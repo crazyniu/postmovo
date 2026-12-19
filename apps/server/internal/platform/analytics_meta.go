@@ -72,7 +72,8 @@ func (f *FacebookAdapter) FetchAccountAnalytics(ctx context.Context, accessToken
 	return values, nil
 }
 
-func (f *FacebookAdapter) FetchContentAnalytics(ctx context.Context, accessToken string, input ContentAnalyticsRequest) (AnalyticsValues, error) {
+func (f *FacebookAdapter) FetchContentAnalytics(ctx context.Context, accessToken string, input ContentAnalyticsRequest) (_ AnalyticsValues, err error) {
+	defer func() { err = metaContentReadError(ctx, f.graphURL, accessToken, input.AccountID+"/feed", err) }() // PostMovo fork
 	total := AnalyticsValues{}
 	for _, externalID := range uniqueNonEmpty(input.ExternalIDs) {
 		edge, metrics, feedPost := facebookContentInsightRequest(input, externalID)
@@ -183,7 +184,8 @@ func (i *InstagramAdapter) FetchAccountAnalytics(ctx context.Context, accessToke
 	return values, nil
 }
 
-func (i *InstagramAdapter) FetchContentAnalytics(ctx context.Context, accessToken string, input ContentAnalyticsRequest) (AnalyticsValues, error) {
+func (i *InstagramAdapter) FetchContentAnalytics(ctx context.Context, accessToken string, input ContentAnalyticsRequest) (_ AnalyticsValues, err error) {
+	defer func() { err = metaContentReadError(ctx, i.graphURL, accessToken, input.AccountID+"/media", err) }() // PostMovo fork
 	total := AnalyticsValues{}
 	for _, externalID := range uniqueNonEmpty(input.ExternalIDs) {
 		baseQuery := url.Values{

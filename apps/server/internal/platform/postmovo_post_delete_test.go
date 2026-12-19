@@ -1,6 +1,7 @@
 package platform
 
 import (
+	"errors"
 	"net/http"
 	"testing"
 
@@ -39,15 +40,30 @@ func TestFacebookDeletesThePostAtItsGraphObject(t *testing.T) {
 	require.Empty(t, (*calls)[0].query, "the token travels in the header, not the URL")
 }
 
-// Graph answers 100/33 both for a post that is gone and for one the token
-// cannot delete; reading it back tells them apart.
-func TestFacebookDeleteOfAMissingPostSucceedsButAnUndeletableOneAsksForPermission(t *testing.T) {
-	adapter := NewFacebookAdapter("id", "secret", "https://app.example.com/cb")
+// Recorded from Graph v25 for a Page post deleted earlier: the delete
+// answers 100/33 and a read answers #10, the codes Graph also uses for a
+// missing permission. The Page itself still reads, so the post is gone.
+const metaReadOfDeletedPost = `{"error":{"message":"(#10) Object does not exist, cannot be loaded due to missing permission or reviewable feature, or does not support this operation.","code":10,"type":"OAuthException","fbtrace_id":"A2"}}`
 
-	calls := stubDeleteTransport(t, func(*http.Request) (int, string) { return http.StatusBadRequest, metaObjectGone })
-	require.NoError(t, adapter.DeletePublishedPost(t.Context(), "page-token", "1405", "1405_99"))
-	require.Len(t, *calls, 2)
-	require.Equal(t, http.MethodGet, (*calls)[1].method)
+func TestFacebookDeleteOfAPostAlreadyGoneSucceeds(t *testing.T) {
+	calls := stubDeleteTransport(t, func(req *http.Request) (int, string) {
+		switch {
+		case req.Method == http.MethodDelete:
+			return http.StatusBadRequest, metaObjectGone
+		case req.URL.Path == "/v25.0/1405_99":
+			return http.StatusBadRequest, metaReadOfDeletedPost
+		default:
+			return http.StatusOK, `{"data":[{"id":"1405_98"}]}`
+		}
+	})
+
+	require.NoError(t, NewFacebookAdapter("id", "secret", "https://app.example.com/cb").DeletePublishedPost(t.Context(), "page-token", "1405", "1405_99"))
+	require.Len(t, *calls, 3)
+	require.Equal(t, "graph.facebook.com/v25.0/1405/feed", (*calls)[2].path, "the Page's posts are read to confirm the token still reads posts")
+}
+
+func TestFacebookDeleteThatGraphRefusesIsNotReportedAsDone(t *testing.T) {
+	adapter := NewFacebookAdapter("id", "secret", "https://app.example.com/cb")
 
 	stubDeleteTransport(t, func(req *http.Request) (int, string) {
 		if req.Method == http.MethodGet {
@@ -55,8 +71,38 @@ func TestFacebookDeleteOfAMissingPostSucceedsButAnUndeletableOneAsksForPermissio
 		}
 		return http.StatusBadRequest, metaObjectGone
 	})
-	err := adapter.DeletePublishedPost(t.Context(), "page-token", "1405", "1405_99")
-	require.ErrorIs(t, err, ErrPostDeletePermission)
+	require.ErrorIs(t, adapter.DeletePublishedPost(t.Context(), "page-token", "1405", "1405_99"), ErrPostDeletePermission, "the post still reads, so the token cannot delete it")
+
+	stubDeleteTransport(t, func(req *http.Request) (int, string) {
+		if req.Method == http.MethodDelete {
+			return http.StatusBadRequest, metaObjectGone
+		}
+		return http.StatusBadRequest, metaReadOfDeletedPost
+	})
+	require.Error(t, adapter.DeletePublishedPost(t.Context(), "page-token", "1405", "1405_99"), "nothing reads, so the post may still exist")
+}
+
+// Insights leaves out a post deleted outside PostMovo, but a token that
+// lost access keeps its own failure.
+func TestFacebookAnalyticsOfADeletedPostIsNotFound(t *testing.T) {
+	adapter := NewFacebookAdapter("id", "secret", "https://app.example.com/cb")
+	request := ContentAnalyticsRequest{AccountID: "1405", ExternalIDs: []string{"1405_99"}}
+
+	stubDeleteTransport(t, func(req *http.Request) (int, string) {
+		if req.URL.Path == "/v25.0/1405/feed" {
+			return http.StatusOK, `{"data":[{"id":"1405_98"}]}`
+		}
+		return http.StatusBadRequest, metaReadOfDeletedPost
+	})
+	_, err := adapter.FetchContentAnalytics(t.Context(), "page-token", request)
+	var analyticsErr *AnalyticsError
+	require.ErrorAs(t, err, &analyticsErr)
+	require.Equal(t, AnalyticsStatusNotFound, analyticsErr.Status)
+
+	stubDeleteTransport(t, func(*http.Request) (int, string) { return http.StatusBadRequest, metaReadOfDeletedPost })
+	_, err = adapter.FetchContentAnalytics(t.Context(), "page-token", request)
+	require.Error(t, err)
+	require.False(t, errors.As(err, &analyticsErr), "when the Page does not read either, the post is not reported gone")
 }
 
 func TestInstagramDeleteWithoutThePermissionAsksToReconnect(t *testing.T) {
