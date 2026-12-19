@@ -1,0 +1,118 @@
+// PostMovo fork: a workspace's webhook endpoints and their deliveries.
+import { client } from '#lib/api/client.ts';
+import type { components } from '#lib/api/types.js';
+import { apiProblem } from '#lib/errors.ts';
+import { m } from '#lib/paraglide/messages.js';
+import { queryClient } from '#lib/query/client.ts';
+import { queryGET } from '#lib/query/transport.ts';
+
+export type Webhook = components['schemas']['Webhook'];
+export type WebhookDelivery = components['schemas']['WebhookDelivery'];
+
+const webhooksKey = (workspaceId: string) => ['postmovo', 'webhooks', workspaceId] as const;
+const deliveriesKey = (workspaceId: string) =>
+	['postmovo', 'webhooks', workspaceId, 'deliveries'] as const;
+
+export function webhooksQueryOptions(workspaceId: string) {
+	return {
+		enabled: Boolean(workspaceId),
+		staleTime: 30_000,
+		queryKey: webhooksKey(workspaceId),
+		queryFn: async ({ signal }: { signal: AbortSignal }) => {
+			const { data } = await queryGET({
+				signal,
+				fallback: m.postmovo_webhooks_load_failed(),
+				request: (requestSignal) =>
+					client.GET('/webhooks', {
+						params: { query: { workspace_id: workspaceId } },
+						signal: requestSignal
+					})
+			});
+			return { webhooks: data.webhooks ?? [], events: data.events ?? [] };
+		}
+	};
+}
+
+export function webhookDeliveriesQueryOptions(workspaceId: string) {
+	return {
+		enabled: Boolean(workspaceId),
+		staleTime: 15_000,
+		queryKey: deliveriesKey(workspaceId),
+		queryFn: async ({ signal }: { signal: AbortSignal }) => {
+			const { data } = await queryGET({
+				signal,
+				fallback: m.postmovo_webhooks_load_failed(),
+				request: (requestSignal) =>
+					client.GET('/webhooks/deliveries', {
+						params: { query: { workspace_id: workspaceId, limit: 10 } },
+						signal: requestSignal
+					})
+			});
+			return data.deliveries ?? [];
+		}
+	};
+}
+
+async function ensure<T extends { error?: unknown; response: Response }>(request: Promise<T>) {
+	const result = await request;
+	if (result.error !== undefined) throw apiProblem(result);
+	return result;
+}
+
+function refresh(workspaceId: string) {
+	void queryClient.invalidateQueries({ queryKey: webhooksKey(workspaceId) });
+}
+
+/** Adds an endpoint and returns its signing secret, which is shown only now. */
+export async function createWebhook(workspaceId: string, url: string, events: string[]) {
+	try {
+		const { data } = await ensure(
+			client.POST('/webhooks', { body: { workspace_id: workspaceId, url, events } })
+		);
+		return data?.secret ?? '';
+	} finally {
+		refresh(workspaceId);
+	}
+}
+
+export async function updateWebhook(
+	workspaceId: string,
+	id: string,
+	change: { url?: string; events?: string[]; enabled?: boolean }
+) {
+	try {
+		await ensure(
+			client.PATCH('/webhooks/{id}', {
+				params: { path: { id } },
+				body: { workspace_id: workspaceId, ...change }
+			})
+		);
+	} finally {
+		refresh(workspaceId);
+	}
+}
+
+export async function deleteWebhook(workspaceId: string, id: string) {
+	try {
+		await ensure(
+			client.DELETE('/webhooks/{id}', {
+				params: { path: { id }, query: { workspace_id: workspaceId } }
+			})
+		);
+	} finally {
+		refresh(workspaceId);
+	}
+}
+
+export async function resendDelivery(workspaceId: string, id: string) {
+	try {
+		await ensure(
+			client.POST('/webhooks/deliveries/{id}/resend', {
+				params: { path: { id } },
+				body: { workspace_id: workspaceId }
+			})
+		);
+	} finally {
+		refresh(workspaceId);
+	}
+}

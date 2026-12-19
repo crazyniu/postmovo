@@ -176,6 +176,14 @@ const settingsDestinationDefinitions = [
 		loadingVariant: 'list',
 		access: 'workspace-editor'
 	},
+	// PostMovo fork: signed event deliveries to the workspace's own server.
+	{
+		id: 'webhooks',
+		group: 'workspace',
+		label: m.postmovo_settings_webhooks,
+		loadingVariant: 'list',
+		access: 'workspace-editor'
+	},
 	{
 		id: 'people',
 		group: 'organization',
@@ -429,6 +437,7 @@ export const settingsDestinationIcons = {
 	channels: 'plugin',
 	tags: 'tag',
 	'saved-replies': 'reply',
+	webhooks: 'link',
 	plan: 'billing',
 	appearance: 'appearance',
 	sso: 'key',

@@ -58,6 +58,7 @@ describe('settings destinations by role', () => {
 			'channels',
 			'tags',
 			'saved-replies',
+			'webhooks',
 			'people',
 			'branding',
 			'plan',
@@ -81,7 +82,8 @@ describe('settings destinations by role', () => {
 			'members',
 			'channels',
 			'tags',
-			'saved-replies'
+			'saved-replies',
+			'webhooks'
 		]);
 		expect(visible(access(member('viewer', 'member')))).toEqual([
 			...personal,
@@ -97,7 +99,8 @@ describe('settings destinations by role', () => {
 			'members',
 			'channels',
 			'tags',
-			'saved-replies'
+			'saved-replies',
+			'webhooks'
 		]);
 	});
 

@@ -26,6 +26,7 @@ const order = [
 	'plan',
 	'ownership',
 	'developer',
+	'webhooks',
 	'integrations'
 ];
 
@@ -40,6 +41,7 @@ export function postmovoSettingsGroup(id: string, upstreamGroup: string): Postmo
 		case 'saved-replies':
 			return 'features';
 		case 'developer':
+		case 'webhooks':
 		case 'integrations':
 			return 'other';
 	}
