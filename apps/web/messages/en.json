@@ -8925,5 +8925,7 @@
 	"postmovo_channels_summary_one": "{count} channel connected",
 	"postmovo_channels_load_failed": "Couldn’t load your channels.",
 	"postmovo_channels_empty": "Connect a channel to start posting",
-	"postmovo_channels_connected": "Connected"
+	"postmovo_channels_connected": "Connected",
+	"postmovo_team_invite": "Invite",
+	"postmovo_team_invite_title": "Invite to {workspace}"
 }

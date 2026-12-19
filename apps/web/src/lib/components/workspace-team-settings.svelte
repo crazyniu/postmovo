@@ -4,6 +4,7 @@
 	import * as Avatar from '@openpost/ui/components/avatar';
 	import * as DropdownMenu from '@openpost/ui/components/dropdown-menu';
 	import { Button } from '@openpost/ui/components/button';
+	import * as Dialog from '@openpost/ui/components/dialog';
 	import CopyButton from '#lib/components/copy-button.svelte';
 	import { Input } from '@openpost/ui/components/input';
 	import AppSelect from '#lib/components/app-select.svelte';
@@ -87,6 +88,8 @@
 	let inviteEmail = $state('');
 	let inviteEmailTouched = $state(false);
 	let inviteRole = $state<WorkspaceRole>('editor');
+	// PostMovo: Buffer's Invite button opens the invitation form in a dialog.
+	let inviteOpen = $state(false);
 	let search = $state('');
 	let roleFilter = $state<'all' | WorkspaceRole>('all');
 	let statusFilter = $state<TeamStatus>('all');
@@ -418,6 +421,7 @@
 				inviteEmail = '';
 				inviteRole = 'editor';
 				inviteEmailTouched = false;
+				inviteOpen = false;
 				createdInviteURL = result.data.accept_url || '';
 				createdInviteDeliveryStatus = result.data.email_delivery_status;
 				showToast(m.settings_invite_created());
@@ -789,11 +793,19 @@
 {/snippet}
 
 {#if team}
-	<p class="mb-6 text-sm text-muted-foreground">
-		{team.current_seats === 1
-			? m.settings_seat_reserved()
-			: m.settings_seats_reserved({ count: team.current_seats })}
-	</p>
+	<div class="mb-6 flex flex-wrap items-center gap-3">
+		<p class="min-w-0 flex-1 text-sm text-muted-foreground">
+			{team.current_seats === 1
+				? m.settings_seat_reserved()
+				: m.settings_seats_reserved({ count: team.current_seats })}
+		</p>
+		{#if canManage}
+			<Button variant="focal" data-testid="team-invite-open" onclick={() => (inviteOpen = true)}>
+				<ThemeIcon role="add" class="size-4" />
+				{m.postmovo_team_invite()}
+			</Button>
+		{/if}
+	</div>
 {/if}
 
 {#if loadError}
@@ -826,66 +838,72 @@
 	<PageLoading layout="list" label={m.common_loading()} items={3} />
 {:else if team}
 	{#if canManage}
-		<form
-			novalidate
-			onsubmit={createInvitation}
-			class="mb-8 grid gap-3 sm:grid-cols-[minmax(0,1fr)_12rem] lg:grid-cols-[minmax(0,1fr)_12rem_auto] lg:items-start"
-		>
-			<FormField
-				id="team-invite-email"
-				label={m.settings_invite_email()}
-				error={inviteEmailError}
-				touched={inviteEmailTouched}
-			>
-				{#snippet children({ id, describedBy, invalid })}
-					<Input
-						{id}
-						aria-describedby={describedBy}
-						aria-invalid={invalid}
-						data-testid="team-invite-email"
-						type="email"
-						bind:value={inviteEmail}
-						onblur={() => (inviteEmailTouched = Boolean(inviteEmail.trim()))}
-						placeholder="teammate@example.com"
-						autocomplete="email"
-					/>
-				{/snippet}
-			</FormField>
-			<FormField id="team-invite-role" label={m.settings_role()}>
-				{#snippet children({ id, invalid })}
-					<AppSelect
-						{id}
-						ariaInvalid={invalid}
-						bind:value={inviteRole}
-						ariaDescribedBy="invite-role-help"
-						options={editableRoleOptions}
-						ariaLabel={m.settings_role()}
-					/>
-				{/snippet}
-			</FormField>
-			<div class="lg:pt-[21px]">
-				<Button
-					type="submit"
-					variant="focal"
-					class="w-full lg:w-auto"
-					disabled={Boolean(busyKey) || !inviteEmail.trim()}
-				>
-					{#if busyKey === 'invite'}
-						<ProtectedIcon icon="loading" class="size-4 animate-spin motion-reduce:animate-none" />
-					{:else}
-						<ThemeIcon role="send" class="size-4" />
-					{/if}
-					{m.settings_send_invite()}
-				</Button>
-			</div>
-			<p
-				id="invite-role-help"
-				aria-live="polite"
-				class="text-sm text-muted-foreground sm:col-span-full"
-			>
-				{roleDescription(inviteRole)}
-			</p>
-		</form>
+		<Dialog.Root bind:open={inviteOpen}>
+			<Dialog.Content class="sm:max-w-md">
+				<Dialog.Header>
+					<Dialog.Title>
+						{m.postmovo_team_invite_title({ workspace: workspaceCtx.currentWorkspace?.name ?? '' })}
+					</Dialog.Title>
+				</Dialog.Header>
+				<form novalidate onsubmit={createInvitation} class="grid gap-4">
+					<FormField
+						id="team-invite-email"
+						label={m.settings_invite_email()}
+						error={inviteEmailError}
+						touched={inviteEmailTouched}
+					>
+						{#snippet children({ id, describedBy, invalid })}
+							<Input
+								{id}
+								aria-describedby={describedBy}
+								aria-invalid={invalid}
+								data-testid="team-invite-email"
+								type="email"
+								bind:value={inviteEmail}
+								onblur={() => (inviteEmailTouched = Boolean(inviteEmail.trim()))}
+								placeholder="teammate@example.com"
+								autocomplete="email"
+							/>
+						{/snippet}
+					</FormField>
+					<FormField id="team-invite-role" label={m.settings_role()}>
+						{#snippet children({ id, invalid })}
+							<AppSelect
+								{id}
+								ariaInvalid={invalid}
+								bind:value={inviteRole}
+								ariaDescribedBy="invite-role-help"
+								options={editableRoleOptions}
+								ariaLabel={m.settings_role()}
+							/>
+						{/snippet}
+					</FormField>
+					<p id="invite-role-help" aria-live="polite" class="-mt-2 text-sm text-muted-foreground">
+						{roleDescription(inviteRole)}
+					</p>
+					<Dialog.Footer class="gap-2">
+						<Button type="button" variant="ghost" onclick={() => (inviteOpen = false)}>
+							{m.common_cancel()}
+						</Button>
+						<Button
+							type="submit"
+							variant="focal"
+							disabled={Boolean(busyKey) || !inviteEmail.trim()}
+						>
+							{#if busyKey === 'invite'}
+								<ProtectedIcon
+									icon="loading"
+									class="size-4 animate-spin motion-reduce:animate-none"
+								/>
+							{:else}
+								<ThemeIcon role="send" class="size-4" />
+							{/if}
+							{m.settings_send_invite()}
+						</Button>
+					</Dialog.Footer>
+				</form>
+			</Dialog.Content>
+		</Dialog.Root>
 	{:else}
 		<p class="mb-6 text-sm text-muted-foreground">{m.settings_team_read_only()}</p>
 	{/if}
@@ -1069,15 +1087,18 @@
 												date: formatDate(invitation.expires_at)
 											})}
 										</p>
-										<p
-											data-testid={`invitation-email-delivery-${invitation.id}`}
-											class={[
-												'text-xs',
-												delivery.needsAction ? 'text-warning-foreground' : 'text-muted-foreground'
-											]}
-										>
-											{delivery.label}{#if delivery.needsAction}. {m.settings_invitation_delivery_action()}{/if}
-										</p>
+										<!-- PostMovo: an accepted or revoked invitation needs no email. -->
+										{#if invitationCanRecover(invitation.status)}
+											<p
+												data-testid={`invitation-email-delivery-${invitation.id}`}
+												class={[
+													'text-xs',
+													delivery.needsAction ? 'text-warning-foreground' : 'text-muted-foreground'
+												]}
+											>
+												{delivery.label}{#if delivery.needsAction}. {m.settings_invitation_delivery_action()}{/if}
+											</p>
+										{/if}
 									</div>
 									<div class="flex items-center gap-2 sm:ms-auto">
 										<span class="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">
