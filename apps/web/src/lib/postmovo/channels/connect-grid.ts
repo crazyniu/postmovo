@@ -19,3 +19,14 @@ const accountKinds = new Map<string, () => string>([
 export function networkAccountKinds(platform: string): string {
 	return accountKinds.get(platform)?.() ?? '';
 }
+
+// Networks that connect only one kind of account, so a connected channel can
+// say what it is even when the network reports nothing more.
+const onlyKind = new Map<string, () => string>([
+	['facebook', () => m.postmovo_connect_kind_page()],
+	['youtube', () => m.accounts_fediverse_channel()]
+]);
+
+export function connectedAccountKind(platform: string): string {
+	return onlyKind.get(platform)?.() ?? '';
+}

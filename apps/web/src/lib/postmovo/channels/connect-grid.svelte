@@ -6,6 +6,10 @@
 	import { getPlatformColor } from '#lib/utils.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { networkAccountKinds } from './connect-grid.ts';
+	import youtube from '../../../../../../assets/logos/youtube.svg?raw';
+
+	// YouTube's brand rules ask for its own full-colour mark, never a recoloured one.
+	const youtubeMark = youtube.replace('<svg ', '<svg aria-hidden="true" class="w-8 h-auto" ');
 
 	let {
 		providers,
@@ -45,9 +49,12 @@
 				onclick={() => onselect(provider)}
 			>
 				<span
-					class={`flex size-10 items-center justify-center rounded-[10px] ${getPlatformColor(provider.platform)}`}
+					class={`flex size-10 items-center justify-center rounded-[10px] ${provider.platform === 'youtube' && !busy ? 'border bg-white' : getPlatformColor(provider.platform)}`}
 				>
-					{#if busy}
+					{#if provider.platform === 'youtube' && !busy}
+						<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+						{@html youtubeMark}
+					{:else if busy}
 						<ProtectedIcon
 							icon="loading"
 							class="size-5 animate-spin text-white motion-reduce:animate-none"

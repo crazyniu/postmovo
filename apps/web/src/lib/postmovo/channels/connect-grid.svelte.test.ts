@@ -10,7 +10,8 @@ it('offers each network with its account kinds and signs in on choice', async ()
 	const onselect = vi.fn();
 	const providers: Network[] = [
 		{ platform: 'instagram', name: 'Instagram', ready: true },
-		{ platform: 'pinterest', name: 'Pinterest', ready: false }
+		{ platform: 'pinterest', name: 'Pinterest', ready: false },
+		{ platform: 'youtube', name: 'YouTube', ready: true }
 	];
 	render(ConnectGrid<Network>, {
 		providers,
@@ -31,4 +32,9 @@ it('offers each network with its account kinds and signs in on choice', async ()
 	const pinterest = page.getByTestId('provider-card-pinterest');
 	await expect.element(pinterest).toBeDisabled();
 	await expect.element(pinterest).toHaveTextContent('Waiting for setup');
+
+	// YouTube shows its own mark rather than an empty brand square.
+	const youtube = page.getByTestId('provider-card-youtube');
+	await expect.element(youtube).toHaveTextContent('Channel');
+	expect(youtube.element().querySelector('svg path')).not.toBeNull();
 });
