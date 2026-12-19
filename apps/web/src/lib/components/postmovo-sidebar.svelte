@@ -44,6 +44,7 @@
 	import SocialAccountAvatar from './social-account-avatar.svelte';
 	import PlatformIcon from './platform-icon.svelte';
 	import ReorderList from './reorder-list.svelte';
+	import StreakButton from '#lib/postmovo/home/streak-button.svelte';
 	import { saveChannelOrder } from '#lib/postmovo/channels/channel-order.ts';
 	import WorkspaceMenuItems from './workspace-menu-items.svelte';
 	import AccountPreferencesMenu from './account-preferences-menu.svelte';
@@ -94,6 +95,9 @@
 	const channels = $derived(accounts.data ?? []);
 	const channelEntries = $derived(channels.map((channel) => ({ key: channel.id, channel })));
 	const canReorder = $derived(Boolean(workspace?.can_edit) && channels.length > 1);
+	const goalHref = $derived(
+		channels[0] ? `/publications?channel=${encodeURIComponent(channels[0].id)}` : '/publications'
+	);
 	const queueCounts = createQuery(() => ({
 		...channelQueueCountsQueryOptions(workspaceId),
 		enabled: Boolean(workspaceId) && !confined
@@ -257,6 +261,9 @@
 					>{appBranding.profile.display_name}</span
 				>
 			</a>
+			{#if !confined}
+				<StreakButton {goalHref} onnavigate={() => sidebar.setOpenMobile(false)} />
+			{/if}
 			<NotificationBell />
 		</div>
 		{#if workspace?.can_edit}
@@ -577,8 +584,11 @@
 		{/if}
 	</Sidebar.Content>
 
-	<Sidebar.Footer class="p-3" data-testid="sidebar-workspace-footer">
-		<Sidebar.Menu>
+	<Sidebar.Footer
+		class="flex-row items-center gap-1 p-3 group-data-[collapsible=icon]:flex-col"
+		data-testid="sidebar-workspace-footer"
+	>
+		<Sidebar.Menu class="min-w-0 flex-1">
 			<Sidebar.MenuItem>
 				<DropdownMenu.Root bind:open={footerMenuOpen}>
 					<DropdownMenu.Trigger>
@@ -635,6 +645,19 @@
 				</DropdownMenu.Root>
 			</Sidebar.MenuItem>
 		</Sidebar.Menu>
+		{#if !sidebar.isMobile}
+			<button
+				type="button"
+				class="grid size-8 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none"
+				aria-label={m.common_toggle_sidebar()}
+				aria-expanded={sidebar.open}
+				title={m.common_toggle_sidebar()}
+				data-testid="sidebar-collapse"
+				onclick={() => sidebar.toggle()}
+			>
+				<ThemeIcon role="layout" class="size-4" />
+			</button>
+		{/if}
 	</Sidebar.Footer>
 	<Sidebar.Rail />
 </Sidebar.Root>

@@ -1,24 +1,24 @@
 <script lang="ts">
-	// PostMovo fork: Buffer's Home. A greeting, the setup checklist, this
-	// week's counts, what goes out next, comments waiting for a reply and the
-	// last seven days. Everything links into Publish, Community and Insights.
-	import { onDestroy } from 'svelte';
+	// PostMovo fork: Buffer's Home. A greeting, the setup checklist, the
+	// scorecard, what goes out next, comments waiting for a reply and a few
+	// templates. Everything links into Publish, Community and Create.
+	import { onDestroy, type Snippet } from 'svelte';
 	import { createInfiniteQuery, createQuery } from '@tanstack/svelte-query';
 	import {
 		activityPublicationsInfiniteQueryOptions,
-		analyticsOverviewQueryOptions,
 		apiTokensQueryOptions,
 		engagementQueryOptions,
 		workspaceAccountsQueryOptions
 	} from '@openpost/query-catalog';
 	import { Button } from '@openpost/ui/components/button';
-	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
+	import { Tip } from '@openpost/ui/components/tooltip';
+	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import type { ThemeIconRole } from '@openpost/ui/themes/index';
 	import { resolveAppPath } from '#lib/app-path.ts';
+	import PlatformIcon from '#lib/components/platform-icon.svelte';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
 	import { getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { analyticsQueryAPI } from '#lib/query/analytics.ts';
 	import { queryAPI } from '#lib/query/api.ts';
 	import { developerQueryAPI } from '#lib/query/developer.ts';
 	import { inboxQueryAPI, inboxUnreadQueryOptions, inboxUnreadTotal } from '#lib/query/inbox.ts';
@@ -36,18 +36,22 @@
 		type Rendition
 	} from '#lib/postmovo/publish/queue.ts';
 	import { aiConnections } from '#lib/postmovo/integrations/connections.ts';
+	import TemplateCard from '#lib/postmovo/templates/template-card.svelte';
+	import { openComposerWith } from '#lib/postmovo/templates/open-composer.ts';
+	import { catalogTemplates, templateCategories } from '#lib/postmovo/templates/templates.ts';
 	import {
-		compactCount,
-		countBefore,
 		greetingFor,
 		hourInZone,
 		nextSetupStep,
 		setupSteps,
+		upNextEntries,
 		type SetupStep
 	} from './home.ts';
+	import { scorecardQueryOptions } from './scorecard.ts';
 
 	const dayMs = 86_400_000;
 	const upNextDays = 3;
+	const upNextPostsPerDay = 3;
 
 	const workspace = $derived(workspaceCtx.currentWorkspace);
 	const workspaceId = $derived(workspace?.id ?? '');
@@ -59,7 +63,6 @@
 	let now = $state(Date.now());
 	const clock = setInterval(() => (now = Date.now()), 60_000);
 	onDestroy(() => clearInterval(clock));
-	const weekEnd = $derived(now + 7 * dayMs);
 	// Whole hours keep the query key steady, as on the Publish page.
 	const slotsFrom = $derived(new Date(Math.floor(now / 3_600_000) * 3_600_000).toISOString());
 	const slotsTo = $derived(new Date(Date.parse(slotsFrom) + 7 * dayMs).toISOString());
@@ -86,9 +89,12 @@
 			limit: 3
 		})
 	);
-	const insightsQuery = createInfiniteQuery(() =>
-		analyticsOverviewQueryOptions(analyticsQueryAPI, workspaceId, { days: 7, limit: 1 })
-	);
+	// Waits for the workspace's time zone so the weeks match the sidebar streak.
+	const scorecardQuery = createQuery(() => ({
+		...scorecardQueryOptions(workspaceId, timeZone, workspaceCtx.weekStartsOn),
+		enabled: Boolean(workspaceId) && settingsLoaded
+	}));
+	const scorecard = $derived(scorecardQuery.data);
 
 	const scheduled = $derived((scheduledQuery.data?.pages ?? []).flatMap((result) => result.items));
 	const days = $derived(
@@ -98,16 +104,22 @@
 			timeZone
 		})
 	);
-	const entries = $derived(days.flatMap((day) => day.entries));
-	const postsThisWeek = $derived(countBefore(entries, 'post', weekEnd));
-	const openTimesThisWeek = $derived(countBefore(entries, 'slot', weekEnd));
 	const toAnswer = $derived(inboxUnreadTotal(unreadQuery.data));
 	const comments = $derived(
 		(commentsQuery.data?.pages ?? [])
 			.flatMap((result) => (result.items ?? []).flatMap((item) => (item ? [item] : [])))
 			.slice(0, 3)
 	);
-	const summary = $derived(insightsQuery.data?.pages[0]?.summary);
+	// One starter per kind of post, as Buffer's Home row.
+	const homeTemplates = $derived(
+		templateCategories.flatMap((category) => {
+			const template = catalogTemplates.find((item) => item.category === category);
+			return template ? [template] : [];
+		})
+	);
+	const goalHref = $derived(
+		accounts[0] ? `/publications?channel=${encodeURIComponent(accounts[0].id)}` : '/publications'
+	);
 
 	// Setup: done steps come from the data, so the list stays true after a reload.
 	const done = $derived(
@@ -168,13 +180,16 @@
 		}
 	}
 
+	const greetingKind = $derived(greetingFor(hourInZone(new Date(now), timeZone)));
 	const greeting = $derived.by(() => {
 		const name = $auth.user?.display_name?.trim() || $auth.user?.username || '';
-		const kind = greetingFor(hourInZone(new Date(now), timeZone));
-		if (kind === 'morning') return m.postmovo_home_good_morning({ name });
-		if (kind === 'afternoon') return m.postmovo_home_good_afternoon({ name });
+		if (greetingKind === 'morning') return m.postmovo_home_good_morning({ name });
+		if (greetingKind === 'afternoon') return m.postmovo_home_good_afternoon({ name });
 		return m.postmovo_home_good_evening({ name });
 	});
+	const greetingEmoji = $derived(
+		greetingKind === 'morning' ? '🌅' : greetingKind === 'afternoon' ? '☀️' : '🌙'
+	);
 	const today = $derived(
 		new Date(now).toLocaleDateString(locale, {
 			weekday: 'short',
@@ -220,7 +235,11 @@
 		const account = accountByID.get(id);
 		return account ? destinationAccountLabel(account) : '';
 	}
-	const upNext = $derived(days.slice(0, upNextDays));
+	const upNext = $derived(
+		days
+			.slice(0, upNextDays)
+			.map((day) => ({ day: day.day, entries: upNextEntries(day.entries, upNextPostsPerDay) }))
+	);
 	function startSlotPost(event: MouseEvent) {
 		if (!ui.startNewPost()) event.preventDefault();
 	}
@@ -241,30 +260,73 @@
 	</div>
 {/snippet}
 
-{#snippet stat(icon: ThemeIconRole, value: number, label: string, href: string)}
-	<a
-		href={resolveAppPath(href)}
-		class="flex items-center gap-3 rounded-lg border bg-card p-4 hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-	>
-		<span class="grid size-10 shrink-0 place-items-center rounded-md bg-primary/10 text-primary">
+{#snippet scoreCard(
+	icon: ThemeIconRole,
+	tone: string,
+	value: string,
+	label: string,
+	hint: string,
+	badge?: Snippet
+)}
+	<div class="flex items-center gap-3 rounded-lg border bg-card p-4">
+		<span class={['grid size-10 shrink-0 place-items-center rounded-md', tone]}>
 			<ThemeIcon role={icon} class="size-5" />
 		</span>
 		<span class="min-w-0">
-			<span class="block text-xl font-semibold tabular-nums">{value}</span>
-			<span class="block text-sm text-muted-foreground">{label}</span>
+			<span class="flex flex-wrap items-center gap-2">
+				<span class="text-xl font-semibold tabular-nums">{value}</span>
+				{@render badge?.()}
+			</span>
+			<span class="flex items-center gap-1 text-sm text-muted-foreground">
+				{label}
+				<Tip {label} {hint} side="top">
+					{#snippet trigger(tipProps)}
+						<button
+							{...tipProps}
+							type="button"
+							class="grid size-5 place-items-center rounded-full hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [@media(pointer:coarse)]:size-8"
+							aria-label={hint}
+						>
+							<ProtectedIcon icon="info" class="size-3.5" />
+						</button>
+					{/snippet}
+				</Tip>
+			</span>
 		</span>
-	</a>
+	</div>
 {/snippet}
 
-{#snippet metric(label: string, value: string, delta = 0)}
-	<div class="rounded-lg border bg-card p-3">
-		<p class="text-sm text-muted-foreground">{label}</p>
-		<p class="mt-2 text-xl font-semibold tabular-nums">
-			{value}
-			{#if delta > 0}<span class="ms-1 text-xs font-semibold text-success-foreground">+{delta}</span
-				>{/if}
-		</p>
-	</div>
+{#snippet onTrack()}
+	<span
+		class="rounded-full bg-success/15 px-2 py-0.5 text-xs font-semibold text-success-foreground"
+	>
+		{m.postmovo_scorecard_on_track()}
+	</span>
+{/snippet}
+
+{#snippet setGoal()}
+	{#if canEdit}
+		<a
+			href={resolveAppPath(goalHref)}
+			class="rounded-sm text-sm font-medium text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+		>
+			{m.postmovo_goal_set()}
+		</a>
+	{/if}
+{/snippet}
+
+{#snippet scoreDelta()}
+	{@const delta = scorecard?.comment_score?.delta ?? 0}
+	{#if delta !== 0}
+		<span
+			class={[
+				'rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums',
+				delta > 0 ? 'bg-success/15 text-success-foreground' : 'bg-muted text-muted-foreground'
+			]}
+		>
+			{delta > 0 ? `+${delta}` : `−${-delta}`}
+		</span>
+	{/if}
 {/snippet}
 
 <div
@@ -272,9 +334,10 @@
 	data-testid="postmovo-home"
 >
 	<header class="flex items-center gap-3">
-		<span class="grid size-10 shrink-0 place-items-center rounded-lg border">
-			<ThemeIcon role="home" class="size-5" />
-		</span>
+		<span
+			class="grid size-10 shrink-0 place-items-center rounded-lg bg-muted text-xl"
+			aria-hidden="true">{greetingEmoji}</span
+		>
 		<div class="min-w-0">
 			<h1 data-app-title class="truncate text-xl font-semibold">{greeting}</h1>
 			<p class="text-sm text-muted-foreground">{today}</p>
@@ -353,10 +416,31 @@
 			</section>
 		{/if}
 
-		<div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-			{@render stat('send', postsThisWeek, m.postmovo_home_posts_week(), '/publications')}
-			{@render stat('time', openTimesThisWeek, m.postmovo_home_open_times_week(), '/publications')}
-			{@render stat('communications', toAnswer, m.postmovo_home_comments_to_answer(), '/community')}
+		<div class="grid grid-cols-1 gap-4 sm:grid-cols-3" data-testid="home-scorecard">
+			{@render scoreCard(
+				'growth',
+				'bg-success/15 text-success-foreground',
+				scorecard ? String(scorecard.streak.weeks) : '–',
+				m.postmovo_scorecard_streak(),
+				m.postmovo_scorecard_streak_hint(),
+				scorecard?.streak.on_track ? onTrack : undefined
+			)}
+			{@render scoreCard(
+				'calendar',
+				'bg-warning/15 text-warning-foreground',
+				scorecard?.posting_goal ? `${scorecard.posting_goal.percent}%` : '–',
+				m.postmovo_scorecard_goal(),
+				m.postmovo_scorecard_goal_hint(),
+				scorecard && !scorecard.posting_goal ? setGoal : undefined
+			)}
+			{@render scoreCard(
+				'communications',
+				'bg-primary/10 text-primary',
+				scorecard?.comment_score ? String(scorecard.comment_score.score) : '–',
+				m.postmovo_scorecard_comment_score(),
+				m.postmovo_scorecard_comment_score_hint(),
+				scoreDelta
+			)}
 		</div>
 
 		<div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -365,7 +449,7 @@
 				<div class="flex flex-col gap-2 px-4 pb-4">
 					{#each upNext as day (day.day)}
 						<h3 class="mt-2 text-sm font-medium text-muted-foreground">{dayLabel(day.day)}</h3>
-						{#each day.entries.slice(0, 4) as entry (entry.key)}
+						{#each day.entries as entry (entry.key)}
 							{#if entry.kind === 'post'}
 								{@const account = accountByID.get(entry.rendition.social_account_id)}
 								<a
@@ -393,14 +477,10 @@
 									href={resolveAppPath(newPostHref(entry, timeZone))}
 									onclick={startSlotPost}
 									class="flex min-h-11 items-center justify-center gap-2 rounded-md border border-dashed text-sm text-muted-foreground hover:bg-muted/40 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+									title={account ? destinationAccountLabel(account) : undefined}
 								>
 									{#if account}
-										<SocialAccountAvatar
-											name={destinationAccountLabel(account)}
-											platform={account.platform}
-											avatarUrl={account.account_avatar_url}
-											size="sm"
-										/>
+										<PlatformIcon platform={account.platform} class="size-4" />
 									{/if}
 									{m.common_create_post()} · {timeLabel(entry.at)}
 								</a>
@@ -430,12 +510,7 @@
 						>
 							<span class="flex items-center gap-2 text-xs text-muted-foreground">
 								{#if account}
-									<SocialAccountAvatar
-										name={destinationAccountLabel(account)}
-										platform={account.platform}
-										avatarUrl={account.account_avatar_url}
-										size="sm"
-									/>
+									<PlatformIcon platform={account.platform} class="size-4 shrink-0" />
 								{/if}
 								<span class="truncate">
 									{comment.author_handle ? `@${comment.author_handle}` : comment.author_name}
@@ -453,24 +528,20 @@
 			</section>
 		</div>
 
-		<section class="rounded-lg border bg-card" aria-label={m.postmovo_home_last_7_days()}>
-			{@render sectionHead('analytics', m.postmovo_home_last_7_days(), '/insights')}
-			<div class="grid grid-cols-2 gap-2 px-4 pb-4 md:grid-cols-4">
-				{@render metric(m.common_posts(), String(summary?.published ?? 0))}
-				{@render metric(
-					m.analytics_views(),
-					compactCount(summary?.views?.value, summary?.views?.measured, locale)
-				)}
-				{@render metric(
-					m.analytics_summary_engagement(),
-					compactCount(summary?.engagement?.value, summary?.engagement?.measured, locale)
-				)}
-				{@render metric(
-					m.analytics_summary_followers(),
-					compactCount(summary?.followers?.value, summary?.followers?.measured, locale),
-					summary?.followers?.delta ?? 0
-				)}
-			</div>
-		</section>
+		{#if canEdit}
+			<section class="rounded-lg border bg-card" aria-label={m.common_templates()}>
+				{@render sectionHead('file', m.common_templates(), '/create')}
+				<div class="grid grid-cols-1 gap-3 px-4 pb-4 sm:grid-cols-2 lg:grid-cols-4">
+					{#each homeTemplates as template (template.id)}
+						<TemplateCard
+							icon={template.icon}
+							title={template.title()}
+							text={template.text()}
+							onopen={() => void openComposerWith(template.text())}
+						/>
+					{/each}
+				</div>
+			</section>
+		{/if}
 	{/if}
 </div>

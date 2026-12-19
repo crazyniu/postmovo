@@ -6341,6 +6341,26 @@ export interface paths {
         patch: operations["update-saved-reply"];
         trace?: never;
     };
+    "/scorecard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the workspace scorecard
+         * @description Returns the week streak, this week's posting goal progress and the comment score.
+         */
+        get: operations["get-scorecard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/scratchpad": {
         parameters: {
             query?: never;
@@ -12584,6 +12604,19 @@ export interface components {
             /** @description Available prompt categories */
             categories: string[] | null;
         };
+        GetScorecardOutputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/GetScorecardOutputBody.json
+             */
+            readonly $schema?: string;
+            /** @description Absent when no comments came in during the last 30 days */
+            comment_score?: components["schemas"]["ScorecardCommentScore"];
+            /** @description Absent when no channel has a posting goal */
+            posting_goal?: components["schemas"]["ScorecardGoal"];
+            streak: components["schemas"]["ScorecardStreak"];
+        };
         GetWorkspaceSettingsOutputBody: {
             /**
              * Format: uri
@@ -18238,6 +18271,85 @@ export interface components {
              */
             readonly $schema?: string;
             replies: components["schemas"]["SavedReply"][] | null;
+        };
+        ScorecardCommentScore: {
+            /**
+             * Format: int64
+             * @description Days of the last seven with at least one reply
+             */
+            active_days: number;
+            /**
+             * Format: int64
+             * @description Of those, comments replied to or marked answered
+             */
+            answered: number;
+            /**
+             * Format: int64
+             * @description Comments received in the last 30 days
+             */
+            comments: number;
+            /**
+             * Format: int64
+             * @description Change from the 30 days before; absent when those had no comments
+             */
+            delta?: number;
+            /**
+             * Format: int64
+             * @description Median time to reply; absent when nothing was replied to
+             */
+            median_response_minutes?: number;
+            /**
+             * Format: int64
+             * @description Answered as a share of comments, 0 to 100
+             */
+            response_rate: number;
+            /**
+             * Format: int64
+             * @description 0 to 100: half response rate, a quarter response time, a quarter consistency
+             */
+            score: number;
+        };
+        ScorecardGoal: {
+            /**
+             * Format: int64
+             * @description Sum of the channels' weekly posting goals
+             */
+            goal: number;
+            /**
+             * Format: int64
+             * @description Sent as a share of the goal, 0 to 100
+             */
+            percent: number;
+            /**
+             * Format: int64
+             * @description Posts sent this week toward those goals, at most each channel's goal
+             */
+            sent: number;
+        };
+        ScorecardStreak: {
+            /** @description The last five weeks, oldest first, ending with this week */
+            history: components["schemas"]["ScorecardWeek"][] | null;
+            /** @description This week already has a post sent */
+            on_track: boolean;
+            /**
+             * Format: int64
+             * @description Posts sent this week
+             */
+            this_week: number;
+            /**
+             * Format: int64
+             * @description Weeks in a row with at least one post sent, counting this week once it has one
+             */
+            weeks: number;
+        };
+        ScorecardWeek: {
+            /**
+             * Format: int64
+             * @description Posts sent that week
+             */
+            sent: number;
+            /** @description First day of the week (YYYY-MM-DD) in the requested time zone */
+            week_start: string;
         };
         ScratchpadInput: {
             /**
@@ -47129,6 +47241,69 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "get-scorecard": {
+        parameters: {
+            query: {
+                /** @description Workspace ID */
+                workspace_id: string;
+                /** @description IANA time zone weeks and days are counted in; defaults to UTC */
+                time_zone?: string;
+                /** @description First day of the week, 0 for Sunday to 6 for Saturday */
+                week_starts_on?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetScorecardOutputBody"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

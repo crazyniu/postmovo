@@ -27,23 +27,21 @@ export function nextSetupStep(done: ReadonlySet<SetupStep>): SetupStep | null {
 	return setupSteps.find((step) => !done.has(step)) ?? null;
 }
 
-// Entries due before a moment: posts and open times in the coming week.
-export function countBefore<T extends { kind: string; at: string }>(
+// Up next on Home: each day's posts, then only its first open time, so a
+// full schedule never buries the posts.
+export function upNextEntries<T extends { kind: string }>(
 	entries: readonly T[],
-	kind: T['kind'],
-	until: number
-): number {
-	return entries.filter((entry) => entry.kind === kind && Date.parse(entry.at) < until).length;
+	postsPerDay: number
+): T[] {
+	const posts = entries.filter((entry) => entry.kind === 'post').slice(0, postsPerDay);
+	const slot = entries.find((entry) => entry.kind === 'slot');
+	return slot ? [...posts, slot] : posts;
 }
 
-// A compact count, such as 8.4k, or a dash when the platform measured nothing.
-export function compactCount(
-	value: number | undefined,
-	measured: number | undefined,
-	locale: string
-) {
-	if (value === undefined || !measured) return '–';
-	return new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 }).format(
-		value
-	);
+// The weekday a week ends on, for "send a post by Sunday": the day before the
+// next week starts. weekStart is a YYYY-MM-DD date.
+export function weekEndDay(weekStart: string, locale: string): string {
+	const date = new Date(`${weekStart}T12:00:00Z`);
+	date.setUTCDate(date.getUTCDate() + 6);
+	return date.toLocaleDateString(locale, { weekday: 'long', timeZone: 'UTC' });
 }

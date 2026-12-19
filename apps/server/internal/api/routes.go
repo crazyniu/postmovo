@@ -441,6 +441,7 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	postingScheduleHandler.RegisterChannelQueueCounts(api)
 	postingScheduleHandler.RegisterChannelFreeSlots(api)
 	postingScheduleHandler.RegisterPostingGoals(api)
+	handlers.NewScorecardHandler(deps.DB, deps.Authenticator).RegisterRoutes(api)
 	handlers.NewIdeaBoardHandler(deps.DB, deps.Authenticator).RegisterRoutes(api)
 	handlers.NewTagsHandler(deps.DB, deps.Authenticator).RegisterRoutes(api)
 	handlers.NewSavedRepliesHandler(deps.DB, deps.Authenticator).RegisterRoutes(api)
