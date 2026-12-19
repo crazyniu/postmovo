@@ -34,11 +34,13 @@
 		suggestSlots
 	} from './api.ts';
 	import { dayIsOn, daysFor, daysMissingTime, slotsByDay } from './schedule.ts';
+	import QueuePauseSection from './queue-pause-section.svelte';
 
 	let { channelId }: { channelId: string } = $props();
 
 	const workspaceId = $derived(workspaceCtx.currentWorkspace?.id ?? '');
 	const canManage = $derived(workspaceCtx.currentWorkspace?.role === 'admin');
+	const canEdit = $derived(workspaceCtx.currentWorkspace?.can_edit === true);
 	const accountsQuery = createQuery(() => workspaceAccountsQueryOptions(queryAPI, workspaceId));
 	const account = $derived(accountsQuery.data?.find((item) => item.id === channelId));
 	const slotsQuery = createQuery(() => channelSlotsQueryOptions(workspaceId, channelId));
@@ -144,9 +146,16 @@
 				/>
 				<div class="min-w-0">
 					<p class="truncate font-medium">{destinationAccountLabel(account)}</p>
-					<p class="text-sm text-muted-foreground">{m.settings_posting_schedule()}</p>
+					<p class="text-sm text-muted-foreground">{m.postmovo_sidebar_channel_settings()}</p>
 				</div>
 			</div>
+
+			<QueuePauseSection
+				{workspaceId}
+				{channelId}
+				channelName={destinationAccountLabel(account)}
+				{canEdit}
+			/>
 
 			<section class="flex flex-col gap-3" aria-labelledby="channel-timezone">
 				<div>

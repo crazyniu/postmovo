@@ -8927,5 +8927,19 @@
 	"postmovo_channels_empty": "Connect a channel to start posting",
 	"postmovo_channels_connected": "Connected",
 	"postmovo_team_invite": "Invite",
-	"postmovo_team_invite_title": "Invite to {workspace}"
+	"postmovo_team_invite_title": "Invite to {workspace}",
+	"postmovo_queue_pause_hint": "Stop sending this channel’s posts without deleting them. Other channels keep posting.",
+	"postmovo_queue_paused_since": "Paused since {time}. Nothing in this queue is sent until you resume.",
+	"postmovo_queue_pause_confirm_title": "Pause {channel}?",
+	"postmovo_queue_pause_confirm_one": "1 queued post stops going out.",
+	"postmovo_queue_pause_confirm_count": "{count} queued posts stop going out.",
+	"postmovo_queue_pause_confirm_body": "When you resume, posts whose time has passed move to the channel’s next free posting times, in their original order. Posts in other channels aren’t affected.",
+	"postmovo_queue_resumed_toast": "Queue resumed",
+	"postmovo_queue_resumed_moved": "Queue resumed. {count} overdue posts moved to the next free times.",
+	"postmovo_queue_resumed_not_moved": "Queue resumed, but {count} overdue posts couldn’t be moved. Reschedule them in Publish.",
+	"postmovo_queue_pause_failed": "Couldn’t pause the queue.",
+	"postmovo_queue_resume_failed": "Couldn’t resume the queue.",
+	"postmovo_queue_paused_chip": "Queue paused",
+	"postmovo_queue_paused_bar": "This queue is paused.",
+	"postmovo_queue_paused_bar_hint": "Its posts won’t go out until you resume."
 }

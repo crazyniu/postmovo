@@ -25,6 +25,27 @@ export function channelQueueCountsQueryOptions(workspaceId: string) {
 	};
 }
 
+// Channels whose queue is paused (Buffer's Pause queue).
+export function queuePausesQueryOptions(workspaceId: string) {
+	return {
+		...refreshPolicy,
+		enabled: Boolean(workspaceId),
+		queryKey: ['postmovo', 'queue-pauses', workspaceId] as const,
+		queryFn: async ({ signal }: { signal: AbortSignal }) => {
+			const { data } = await queryGET({
+				signal,
+				fallback: m.postmovo_load_failed_queue(),
+				request: (requestSignal) =>
+					client.GET('/posting-schedules/queue-pauses', {
+						params: { query: { workspace_id: workspaceId } },
+						signal: requestSignal
+					})
+			});
+			return data.items;
+		}
+	};
+}
+
 export function featureVisibilityQueryOptions() {
 	return {
 		staleTime: 5 * 60_000,
