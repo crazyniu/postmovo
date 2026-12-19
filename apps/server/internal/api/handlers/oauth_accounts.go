@@ -74,7 +74,7 @@ func (h *OAuthHandler) ListAccounts(api huma.API) {
 
 func (h *OAuthHandler) listWorkspaceAccounts(ctx context.Context, workspaceID string) ([]models.SocialAccount, error) {
 	var accounts []models.SocialAccount
-	err := h.db.NewSelect().Model(&accounts).Where("workspace_id = ?", workspaceID).Where("is_active = ?", true).Order("created_at DESC").Scan(ctx)
+	err := h.db.NewSelect().Model(&accounts).Where("workspace_id = ?", workspaceID).Where("is_active = ?", true).OrderExpr(channelPositionOrder).Order("created_at DESC").Scan(ctx)
 	if err != nil {
 		return nil, huma.Error500InternalServerError("failed to list accounts")
 	}

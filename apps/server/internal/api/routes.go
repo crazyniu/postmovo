@@ -489,6 +489,7 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	oauthHandler.SetAccountAvatarStorage(deps.MediaStorage)
 	oauthHandler.RegisterPublishingConnections(api, deps.Zernio)
 	oauthHandler.ListProviders(api)
+	oauthHandler.SetChannelOrder(api)
 	oauthHandler.ConnectConnector(api)
 	oauthHandler.ListMastodonServers(api)
 	oauthHandler.ListPixelfedServers(api)
