@@ -885,6 +885,49 @@
 	const settingsAccount = $derived(
 		accounts.find((account) => account.id === settingsAccountId) ?? null
 	);
+	// PostMovo fork: the YouTube destination whose settings sit under the text:
+	// the open YouTube tab, or the only YouTube channel on All. Other fields stay
+	// in the settings dialog.
+	const inlineSettingsAccount = $derived.by(() => {
+		const youtube = (account: SocialAccount) => getPlatformKey(account.platform) === 'youtube';
+		if (activeVariantAccount) return youtube(activeVariantAccount) ? activeVariantAccount : null;
+		const channels = selectedAccounts.filter(youtube);
+		return channels.length === 1 ? channels[0] : null;
+	});
+	// YouTube resolves its fields once a video is attached; until then the
+	// required details above ask for one.
+	const inlineSettingsReady = $derived(
+		inlineSettingsAccount
+			? visibleSettings(inlineSettingsAccount).some((field) =>
+					inlineSettingsFields(inlineSettingsAccount).includes(field.key)
+				)
+			: false
+	);
+	$effect(() => {
+		const account = inlineSettingsAccount;
+		if (account && inlineSettingsReady) {
+			untrack(() => void capabilityResolver.loadDestinationOptions(account));
+		}
+	});
+	function inlineSettingsFields(account: SocialAccount): string[] {
+		const short =
+			(requestedOutputProfiles[account.id] ||
+				capabilityResolver.resolvedCapabilities[account.id]?.output_profile) === 'youtube.short';
+		return [
+			'title',
+			'category_id',
+			'privacy',
+			'license',
+			'playlist_id',
+			'tags',
+			'notify_subscribers',
+			'embeddable',
+			'self_declared_made_for_kids',
+			'contains_synthetic_media',
+			'first_comment',
+			...(short ? [] : ['thumbnail_media_id'])
+		];
+	}
 	const settingsDialogFields = $derived(
 		settingsAccount
 			? visibleSettings(settingsAccount).filter(
@@ -6326,6 +6369,89 @@
 							{/snippet}
 						</ReorderList>
 					</div>
+				{/if}
+				{#if inlineSettingsAccount && inlineSettingsReady && !(settingsDialogOpen && settingsAccountId === inlineSettingsAccount.id)}
+					{@const account = inlineSettingsAccount}
+					<!-- PostMovo fork: YouTube settings sit under the text, like Buffer. -->
+					<section
+						class="mt-4 rounded-lg border p-4"
+						aria-labelledby="composer-inline-settings-title"
+						data-testid="composer-inline-settings"
+					>
+						<div class="mb-3 flex items-center gap-2">
+							<h2
+								id="composer-inline-settings-title"
+								class="min-w-0 flex-1 truncate text-sm font-semibold"
+							>
+								{m.compose_account_settings({ platform: destinationPlatformName(account) })}
+							</h2>
+							<Button
+								variant="ghost"
+								size="sm"
+								onclick={() => capabilityResolver.openDestinationSettings(account)}
+								data-testid="composer-inline-settings-more"
+								><ThemeIcon role="settings" class="size-4" />{m.common_more_options()}</Button
+							>
+						</div>
+						{#await import('./destination-settings-dialog.svelte') then { default: DestinationSettingsDialog }}
+							<DestinationSettingsDialog
+								inline
+								fieldOrder={inlineSettingsFields(account)}
+								{account}
+								notices={capabilityResolver.resolvedCapabilities[account.id]?.notices ?? []}
+								settings={visibleSettings(account)}
+								values={dialogSettingsForAccount(account)}
+								optionGroups={capabilityResolver.destinationOptionsByAccount[account.id] ?? {}}
+								optionNextCursors={capabilityResolver.destinationOptionCursorsByAccount[
+									account.id
+								] ?? {}}
+								optionsLoading={capabilityResolver.destinationOptionsLoadingAccountIds.has(
+									account.id
+								)}
+								optionsError={capabilityResolver.destinationOptionsErrors[account.id] ?? ''}
+								formatValue={requestedOutputProfiles[account.id] ||
+									capabilityResolver.resolvedCapabilities[account.id]?.output_profile ||
+									''}
+								formatOptions={accountUsesManualFormat(account)
+									? destinationFormatOptions(account)
+									: []}
+								formatRequired={capabilityResolver.resolvedCapabilities[account.id]
+									?.format_selection_required ?? false}
+								onFormatChange={(value) => selectDestinationFormat(account, value)}
+								onChange={(key, value) => updateAccountSetting(account, key, value)}
+								onOptionSearch={(setting, search) => {
+									if (setting.options_source) {
+										void capabilityResolver.loadDestinationOptions(
+											account,
+											true,
+											setting.options_source,
+											search
+										);
+									}
+								}}
+								onOptionLoadMore={(setting) => {
+									if (setting.options_source) {
+										void capabilityResolver.loadDestinationOptions(
+											account,
+											true,
+											setting.options_source,
+											'',
+											true
+										);
+									}
+								}}
+								onRetry={() => void capabilityResolver.loadDestinationOptions(account, true)}
+								onFileChange={(setting, file, metadata) => {
+									settingsAccountId = account.id;
+									return uploadDestinationSettingFile(setting, file, metadata);
+								}}
+								onEditCover={(setting, file, metadata) => {
+									settingsAccountId = account.id;
+									return editorHandoff.editDestinationCover(setting, file, metadata);
+								}}
+							/>
+						{/await}
+					</section>
 				{/if}
 			</div>
 		</div>
