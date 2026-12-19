@@ -6,14 +6,13 @@
 	import { ProtectedIcon } from '@openpost/ui/themes/icons/index';
 	import type { SocialAccount } from '#lib/api/client.ts';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
-	import { getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { publicationPreviewMedia } from '#lib/publication-preview.ts';
+	import PostStats from './post-stats.svelte';
 	import PostThumbnail from './post-thumbnail.svelte';
+	import type { PostNumbers } from './post-numbers.ts';
 	import { renditionTitle, type CalendarPost } from './calendar.ts';
 	import { postText, postVideo } from './queue.ts';
-
-	export type PostNumbers = { views?: number; likes?: number; comments?: number };
 
 	let {
 		item,
@@ -42,16 +41,6 @@
 		if (seconds <= 0) return '';
 		return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 	});
-	const count = new Intl.NumberFormat(getLocaleTag(), { notation: 'compact' });
-	const stats = $derived(
-		numbers
-			? [
-					{ label: m.analytics_views(), value: numbers.views },
-					{ label: m.analytics_likes(), value: numbers.likes },
-					{ label: m.common_comments(), value: numbers.comments }
-				]
-			: []
-	);
 </script>
 
 <div class="flex flex-col" data-testid="calendar-post-preview">
@@ -121,17 +110,8 @@
 			{/if}
 		</div>
 	</div>
-	{#if stats.length}
-		<dl class="grid grid-cols-3 border-t">
-			{#each stats as stat (stat.label)}
-				<div class="px-4 py-2.5">
-					<dt class="text-xs text-muted-foreground">{stat.label}</dt>
-					<dd class="text-base font-semibold tabular-nums">
-						{stat.value === undefined ? '–' : count.format(stat.value)}
-					</dd>
-				</div>
-			{/each}
-		</dl>
+	{#if numbers}
+		<PostStats {numbers} />
 	{/if}
 	<div class="flex flex-wrap items-center gap-1.5 border-t bg-muted/30 px-4 py-2.5">
 		{@render actions()}

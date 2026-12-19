@@ -29,7 +29,8 @@
 	import { showToast } from '#lib/toast.ts';
 	import { rescheduleVariant } from './api.ts';
 	import CalendarCard from './calendar-card.svelte';
-	import CalendarPostPreview, { type PostNumbers } from './calendar-post-preview.svelte';
+	import CalendarPostPreview from './calendar-post-preview.svelte';
+	import { numbersByRendition } from './post-numbers.ts';
 	import {
 		addDays,
 		calendarDays,
@@ -145,20 +146,7 @@
 		}),
 		enabled: Boolean(workspaceId) && hasSent
 	}));
-	const numbers = $derived.by(() => {
-		const byRendition = new Map<string, PostNumbers>();
-		for (const part of numbersQuery.data?.pages ?? []) {
-			for (const content of part.content ?? []) {
-				if (!content.rendition_id) continue;
-				byRendition.set(content.rendition_id, {
-					views: content.metrics?.views,
-					likes: content.metrics?.likes,
-					comments: content.metrics?.comments
-				});
-			}
-		}
-		return byRendition;
-	});
+	const numbers = $derived(numbersByRendition(numbersQuery.data?.pages ?? []));
 
 	function setParams(changes: Record<string, string>) {
 		const url = new URL(page.url.href);
