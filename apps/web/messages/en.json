@@ -8811,6 +8811,7 @@
 	"postmovo_insights_this_period": "This period",
 	"postmovo_insights_previous_period": "Previous period",
 	"postmovo_insights_posts_count": "Posts · {count}",
+	"postmovo_insights_engagement_rate_short": "Eng. rate",
 	"postmovo_insights_open_comments": "Open comments",
 	"postmovo_setting_character_count": "{count}/{limit}",
 	"postmovo_insights_compared": "{range} · compared to {previous}",

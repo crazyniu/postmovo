@@ -110,7 +110,13 @@
 		return value ? longDate(value) : '';
 	}
 
-	const columns: { sort: Sort; label: () => string; value: (item: Content) => string }[] = [
+	// shortLabel fits the two-column phone rows.
+	const columns: {
+		sort: Sort;
+		label: () => string;
+		shortLabel?: () => string;
+		value: (item: Content) => string;
+	}[] = [
 		{ sort: 'views', label: m.analytics_views, value: (item) => numberCell(views(item)) },
 		{
 			sort: 'likes',
@@ -122,7 +128,12 @@
 			label: m.common_comments,
 			value: (item) => numberCell(item.metrics?.comments)
 		},
-		{ sort: 'engagement_rate', label: m.analytics_engagement_rate, value: rateCell }
+		{
+			sort: 'engagement_rate',
+			label: m.analytics_engagement_rate,
+			shortLabel: m.postmovo_insights_engagement_rate_short,
+			value: rateCell
+		}
 	];
 
 	const sortOptions = $derived([
@@ -290,7 +301,9 @@
 							<dl class="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-0.5 text-xs">
 								{#each columns as column (column.sort)}
 									<div class="flex min-w-0 gap-1">
-										<dt class="truncate text-muted-foreground">{column.label()}</dt>
+										<dt class="truncate text-muted-foreground">
+											{(column.shortLabel ?? column.label)()}
+										</dt>
 										<dd class="tabular-nums {sort === column.sort ? 'font-semibold' : ''}">
 											{column.value(item)}
 										</dd>
