@@ -32,13 +32,14 @@
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { showToast } from '#lib/toast.ts';
 	import { formatSocialAccountName, getPlatformName } from '#lib/utils.ts';
-	import CommunityPostThumb from '#lib/postmovo/community/community-post-thumb.svelte';
 	import { tagsQueryOptions } from '#lib/postmovo/tags/api.ts';
 	import TagFilter from '#lib/postmovo/tags/tag-filter.svelte';
 	import ReportExportDialog from './report-export-dialog.svelte';
 	import { reportMarkdown } from './report-markdown.ts';
 	import type { ReportContent } from './report-pdf.ts';
 	import PostTable from './post-table.svelte';
+	import ShareSummary from './share-summary.svelte';
+	import TopPostCard from './top-post-card.svelte';
 	import {
 		engagementRate,
 		previousPeriod,
@@ -632,11 +633,25 @@
 			{/if}
 
 			<section class="rounded-lg border bg-card p-4" aria-labelledby="insights-summary">
-				<div id="insights-summary">
-					{@render sectionTitle(
-						selectedAccount ? accountLabel(selectedAccount) : m.postmovo_insights_summary(),
-						comparedLabel
-					)}
+				<div class="flex items-start gap-3">
+					<div id="insights-summary" class="min-w-0 flex-1">
+						{@render sectionTitle(
+							selectedAccount ? accountLabel(selectedAccount) : m.postmovo_insights_summary(),
+							comparedLabel
+						)}
+					</div>
+					<ShareSummary
+						accountId={channel || accounts[0]?.id || ''}
+						heading={m.postmovo_insights_share_heading({ range: rangeLabel })}
+						lines={kpis.map((kpi) => ({
+							label: kpi.label,
+							value:
+								kpi.delta !== undefined && kpi.delta !== 0
+									? `${kpi.value} (${kpi.delta > 0 ? '+' : '−'}${formatNumber(Math.abs(kpi.delta))})`
+									: kpi.value
+						}))}
+						canEdit={Boolean(workspace?.can_edit)}
+					/>
 				</div>
 				<div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
 					{#each kpis as kpi (kpi.key)}
@@ -713,51 +728,27 @@
 					{#if content.length === 0}
 						<p class="mt-4 text-sm text-muted-foreground">{m.analytics_waiting_description()}</p>
 					{:else}
-						<ol class="mt-4 flex flex-col divide-y">
+						<ol class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
 							{#each content as item, index (`${item.account_id}:${item.rendition_id ?? item.title}:${index}`)}
 								{@const account = accountByID.get(item.account_id)}
-								<li class="flex items-center gap-3 py-3">
-									<span
-										class="w-6 shrink-0 text-sm font-semibold text-muted-foreground tabular-nums"
-										>#{index + 1}</span
-									>
-									<CommunityPostThumb
-										{workspaceId}
-										publicationId={item.publication_id ?? ''}
-										name={accountLabel(account)}
-										platform={item.platform}
-										avatarUrl={account?.avatar_url}
-									/>
-									<div class="min-w-0 flex-1">
-										<p class="text-xs text-muted-foreground">
-											{accountLabel(account) || getPlatformName(item.platform)} · {shortDate(
-												item.published_at
-											)}
-										</p>
-										{#if item.external_url}
-											<a
-												href={item.external_url}
-												target="_blank"
-												rel="noopener noreferrer"
-												class="line-clamp-2 text-sm hover:underline">{item.title || item.excerpt}</a
-											>
-										{:else}
-											<p class="line-clamp-2 text-sm">{item.title || item.excerpt}</p>
-										{/if}
-									</div>
-									<dl class="flex shrink-0 gap-4 text-end text-sm">
-										<div class={topSort === 'views' ? '' : 'max-sm:hidden'}>
-											<dt class="text-xs text-muted-foreground">{m.analytics_views()}</dt>
-											<dd class="font-semibold tabular-nums">{countOf(viewsOf(item)) || '–'}</dd>
-										</div>
-										<div class={topSort === 'engagement' ? '' : 'max-sm:hidden'}>
-											<dt class="text-xs text-muted-foreground">
-												{m.analytics_summary_engagement()}
-											</dt>
-											<dd class="font-semibold tabular-nums">{formatNumber(item.engagement)}</dd>
-										</div>
-									</dl>
-								</li>
+								<TopPostCard
+									rank={index + 1}
+									value={topSort === 'views'
+										? countOf(viewsOf(item)) || '–'
+										: formatNumber(item.engagement)}
+									valueLabel={topSort === 'views'
+										? m.analytics_views()
+										: m.analytics_summary_engagement()}
+									{workspaceId}
+									platform={item.platform}
+									accountName={accountLabel(account)}
+									avatarUrl={account?.avatar_url}
+									date={shortDate(item.published_at)}
+									text={item.title || item.excerpt}
+									publicationId={item.publication_id ?? ''}
+									postKey={item.rendition_id || item.publication_id || ''}
+									url={item.external_url ?? ''}
+								/>
 							{/each}
 						</ol>
 						{#if channel && overviewQuery.hasNextPage}

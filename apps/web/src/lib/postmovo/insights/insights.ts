@@ -44,3 +44,12 @@ export function engagementRate(engagement: Measured, views: Measured): number | 
 	if (engagement.measured === 0 || views.measured === 0 || views.value <= 0) return null;
 	return (engagement.value / views.value) * 100;
 }
+
+export type ShareLine = { label: string; value: string };
+
+// The post text for a shared summary: a heading, then one number per line.
+// Numbers the networks did not report are left out.
+export function shareSummaryText(heading: string, lines: readonly ShareLine[]): string {
+	const known = lines.filter((line) => line.value !== '');
+	return [heading, '', ...known.map((line) => `${line.label}: ${line.value}`)].join('\n');
+}
