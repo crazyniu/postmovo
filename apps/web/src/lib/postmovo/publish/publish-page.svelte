@@ -54,6 +54,7 @@
 	import PostCard from './post-card.svelte';
 	import { numbersByRendition } from './post-numbers.ts';
 	import PostStats from './post-stats.svelte';
+	import { openComposerDialog } from '#lib/postmovo/composer/composer-modal.ts';
 	import { getPlatformName } from '#lib/utils.ts';
 	import { analyticsQueryAPI } from '#lib/query/analytics.ts';
 	import PublishCalendar from './publish-calendar.svelte';
@@ -282,6 +283,15 @@
 	function postHref(publication: Publication) {
 		return resolveAppPath(`/publications/${encodeURIComponent(publication.id)}`);
 	}
+	// Posts the edit page opens in the composer rather than as a read-only
+	// record, as `routes/publications/[id]` decides.
+	function editableInComposer(publication: Publication) {
+		return (
+			canEdit &&
+			(publication.status === 'draft' || publication.status === 'scheduled') &&
+			!publication.renditions?.some((rendition) => rendition.delivery !== undefined)
+		);
+	}
 	// Tabs always lead to the list, keeping the workspace and channel.
 	function tabHref(target: PublishTab) {
 		const params = new URLSearchParams();
@@ -432,7 +442,7 @@
 			failureMessage: m.publication_edit_retry_failed()
 		});
 		if (outcome.status === 'failed') showToast(outcome.message, 'error');
-		if (outcome.status === 'created') await goto(postHref(outcome.draft));
+		if (outcome.status === 'created') await openComposerDialog(postHref(outcome.draft));
 	}
 
 	function needsEdit(rendition: Rendition) {
@@ -476,7 +486,7 @@
 				refreshPublishViews(publication.workspace_id);
 				showToast(m.publication_draft_created(), 'success', {
 					actionLabel: m.common_open_draft(),
-					onAction: () => void goto(postHref(outcome.draft))
+					onAction: () => void openComposerDialog(postHref(outcome.draft))
 				});
 			}
 		} finally {
@@ -528,7 +538,8 @@
 	function menuEntries(publication: Publication) {
 		return publicationMenuEntries(publication, {
 			canEdit,
-			onOpen: () => void goto(postHref(publication)),
+			onOpen: () =>
+				void (editableInComposer(publication) ? openComposerDialog : goto)(postHref(publication)),
 			onDuplicate: () => void duplicate(publication),
 			duplicating: busy === `duplicate:${publication.id}`,
 			onCopyLink: () => void copyPublicationLink(publication),
@@ -608,7 +619,7 @@
 {#snippet calendarActions(item: CalendarPost, close: () => void)}
 	{@const postURL = item.rendition.external_url || item.rendition.delivery?.external_url}
 	{#if item.status === 'queued' && canEdit}
-		<Button size="sm" href={postHref(item.publication)}
+		<Button size="sm" href={postHref(item.publication)} data-composer-modal onclick={close}
 			><ThemeIcon role="edit" class="size-4" />{m.common_edit()}</Button
 		>
 		<Button
@@ -621,7 +632,7 @@
 			}}><ThemeIcon role="send" class="size-4" />{m.postmovo_publish_share_now()}</Button
 		>
 	{:else if item.status === 'draft' && canEdit}
-		<Button size="sm" href={postHref(item.publication)}
+		<Button size="sm" href={postHref(item.publication)} data-composer-modal onclick={close}
 			><ThemeIcon role="edit" class="size-4" />{m.common_edit()}</Button
 		>
 		<Button
@@ -777,6 +788,7 @@
 										channel={account}
 										channelName={renditionChannelName(entry.rendition)}
 										href={postHref(entry.publication)}
+										editable={canEdit}
 										tone={account && !account.is_active ? 'warning' : 'default'}
 									>
 										{#snippet meta()}
@@ -805,7 +817,11 @@
 										{/snippet}
 										{#snippet actions()}
 											{#if canEdit}
-												<Button variant="outline" size="sm" href={postHref(entry.publication)}
+												<Button
+													variant="outline"
+													size="sm"
+													href={postHref(entry.publication)}
+													data-composer-modal
 													><ThemeIcon role="edit" class="size-4" />{m.common_edit()}</Button
 												>
 												<Button
@@ -864,6 +880,7 @@
 					channel={first ? accountByID.get(first.social_account_id) : undefined}
 					channelName={first ? renditionChannelName(first) : m.common_untitled_post()}
 					href={postHref(publication)}
+					editable={canEdit}
 				>
 					{#snippet meta()}
 						{@render createdWithNote(publication)}
@@ -874,8 +891,8 @@
 					{/snippet}
 					{#snippet actions()}
 						{#if canEdit}
-							<Button variant="outline" size="sm" href={postHref(publication)}
-								>{m.common_edit()}</Button
+							<Button variant="outline" size="sm" href={postHref(publication)} data-composer-modal
+								><ThemeIcon role="edit" class="size-4" />{m.common_edit()}</Button
 							>
 							{#if settingsLoaded && publication.status === 'draft'}
 								<Button variant="outline" size="sm" onclick={() => planDraft(publication)}

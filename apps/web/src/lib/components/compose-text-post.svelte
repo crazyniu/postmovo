@@ -60,7 +60,7 @@
 		writeUnsavedDraft
 	} from '#lib/composer/unsaved-draft-storage.ts';
 	import { captureTelemetryEvent } from '@openpost/telemetry';
-	import { page } from '$app/state';
+	import { composerPlace } from '#lib/postmovo/composer/composer-modal.ts';
 	import { beforeNavigate, goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { resolveAppPath } from '#lib/app-path.ts';
@@ -304,6 +304,8 @@
 	}: Props = $props();
 	const unsavedChangesKey = $props.id();
 	const unsavedChanges = getOptionalUnsavedChanges();
+	// PostMovo fork: the composer dialog's URL when it is open over a page.
+	const place = composerPlace();
 
 	// The domain controllers below read and write composer state only through this host. Getters
 	// are lazy, so they may reference state declared later in this script.
@@ -336,7 +338,7 @@
 			mediaSettingsByAccount = value;
 		},
 		get pageURL() {
-			return page.url;
+			return place.url;
 		},
 		get activePost() {
 			return activePost;
