@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "terms": {
-    "version": "2026-11-02",
-    "effective_date": "2026-11-02",
+    "version": "2026-12-19",
+    "effective_date": "2026-12-19",
     "url": "https://postmovo.com/terms",
     "requires_acceptance": true
   },
@@ -13,8 +13,8 @@
     "requires_acceptance": true
   },
   "refunds": {
-    "version": "2026-08-05",
-    "effective_date": "2026-08-05",
+    "version": "2026-12-19",
+    "effective_date": "2026-12-19",
     "url": "https://postmovo.com/refunds",
     "requires_acceptance": false
   }

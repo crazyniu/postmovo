@@ -191,11 +191,11 @@ const staticMarketingEntries = [
   {
     path: "/",
     key: "home",
-    title: "OpenPost - Social media content and scheduling for founders",
-    socialTitle: "Your socials, on steroids.",
+    title: "PostMovo - Schedule posts and videos to every channel",
+    socialTitle: "Every channel, one queue.",
     description:
-      "Create, edit, and schedule social content in OpenPost. Turn GitHub releases and RSS feeds into drafts with visual workflows, AI, and review steps.",
-    label: "The content team for companies of one",
+      "Schedule videos and posts to YouTube, TikTok, Instagram, Facebook and more from one queue, with a version for each channel, an API and MCP for AI assistants.",
+    label: "Social media scheduling for creators and small teams",
     kind: "home",
     agentRepresentation: "static",
     agentDiscovery: { membership: "primary" },
@@ -204,11 +204,11 @@ const staticMarketingEntries = [
   {
     path: "/pricing",
     key: "pricing",
-    title: "Pricing: Hosted plans and free self-hosting - OpenPost",
-    socialTitle: "A content system that grows with your company.",
+    title: "Pricing: pay per channel - PostMovo",
+    socialTitle: "Pay for the channels you use.",
     description:
-      "Compare OpenPost Hosted plans for solo founders, teams, and agencies, with clear limits on accounts, posts, media, and seats. Self-hosting is free.",
-    label: "Hosted service plans",
+      "PostMovo costs $5 per connected channel per month with every feature included, after a 7-day free trial.",
+    label: "Pricing",
     kind: "workflow",
     agentRepresentation: "static",
     agentDiscovery: { membership: "primary" },
@@ -308,11 +308,11 @@ const staticMarketingEntries = [
   {
     path: "/contact",
     key: "contact",
-    title: "Contact OpenPost: support, billing and security",
-    socialTitle: "Contact OpenPost support or the community.",
+    title: "Contact PostMovo: support, channel requests and security",
+    socialTitle: "Contact PostMovo.",
     description:
-      "Find the right OpenPost contact for product, account, billing, privacy, security, community, and contribution questions.",
-    label: "Contact OpenPost",
+      "Reach PostMovo support for account and billing help, request a new channel, or report a security issue.",
+    label: "Contact PostMovo",
     kind: "document",
     agentRepresentation: "static",
     agentDiscovery: { membership: "primary" },
@@ -336,8 +336,7 @@ const staticMarketingEntries = [
     key: "privacy",
     title: "PostMovo Privacy Policy",
     socialTitle: "PostMovo privacy policy.",
-    description:
-      "Read how PostMovo uses your data and how to request deletion.",
+    description: "Read how PostMovo uses your data and how to request deletion.",
     label: "Legal",
     kind: "document",
     agentRepresentation: "static",
@@ -347,10 +346,10 @@ const staticMarketingEntries = [
   {
     path: "/terms",
     key: "terms",
-    title: "Terms of Service for OpenPost Hosted accounts",
-    socialTitle: "OpenPost terms of service.",
+    title: "PostMovo Terms of Service",
+    socialTitle: "PostMovo terms of service.",
     description:
-      "Read the terms for OpenPost Hosted accounts, plans and billing, connected social networks, publishing, and acceptable use of the service.",
+      "Read the terms for PostMovo accounts, connected social accounts, plans and payment, and acceptable use of the service.",
     label: "Legal",
     kind: "document",
     agentRepresentation: "static",
@@ -360,10 +359,9 @@ const staticMarketingEntries = [
   {
     path: "/refunds",
     key: "refunds",
-    title: "Refund Policy: cancellations and refunds - OpenPost",
-    socialTitle: "OpenPost refund policy.",
-    description:
-      "Learn how to cancel an OpenPost plan, request a refund, report a billing error, and use the mandatory consumer rights that apply to you.",
+    title: "PostMovo Refund Policy",
+    socialTitle: "PostMovo refund policy.",
+    description: "How to cancel a PostMovo plan and when we refund a charge.",
     label: "Legal",
     kind: "document",
     agentRepresentation: "static",
