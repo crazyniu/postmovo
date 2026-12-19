@@ -24,6 +24,7 @@
 	import { getPlatformName } from '#lib/utils.ts';
 	import { queuePausesQueryOptions } from '../shell.ts';
 	import ChannelRow from './channel-row.svelte';
+	import { connectedAccountKind } from './connect-grid.ts';
 	import QueuePauseConfirm from './queue-pause-confirm.svelte';
 	import { resumeQueue } from './queue-pause.ts';
 
@@ -58,7 +59,12 @@
 	const channelName = (channel: SocialAccount) =>
 		channel.alias || channel.account_username || getPlatformName(channel.platform);
 	const channelKind = (channel: SocialAccount) =>
-		[getPlatformName(channel.platform), accountKindLabel(channel)].filter(Boolean).join(' · ');
+		[
+			getPlatformName(channel.platform),
+			accountKindLabel(channel) || connectedAccountKind(channel.platform)
+		]
+			.filter(Boolean)
+			.join(' · ');
 	// A sign-in shared with other channels stays; otherwise disconnecting removes it.
 	const sharesSignIn = (channel: SocialAccount) => (channel.grant_destination_count ?? 0) > 1;
 
