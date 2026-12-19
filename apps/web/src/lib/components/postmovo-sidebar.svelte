@@ -43,6 +43,8 @@
 	import NotificationBell from './notification-bell.svelte';
 	import SocialAccountAvatar from './social-account-avatar.svelte';
 	import PlatformIcon from './platform-icon.svelte';
+	import ReorderList from './reorder-list.svelte';
+	import { saveChannelOrder } from '#lib/postmovo/channels/channel-order.ts';
 	import WorkspaceMenuItems from './workspace-menu-items.svelte';
 	import AccountPreferencesMenu from './account-preferences-menu.svelte';
 	import CreateWorkspaceDialog from './create-workspace-dialog.svelte';
@@ -90,6 +92,8 @@
 		enabled: Boolean(workspaceId) && !confined
 	}));
 	const channels = $derived(accounts.data ?? []);
+	const channelEntries = $derived(channels.map((channel) => ({ key: channel.id, channel })));
+	const canReorder = $derived(Boolean(workspace?.can_edit) && channels.length > 1);
 	const queueCounts = createQuery(() => ({
 		...channelQueueCountsQueryOptions(workspaceId),
 		enabled: Boolean(workspaceId) && !confined
@@ -97,6 +101,8 @@
 	const queued = $derived(
 		new Map((queueCounts.data ?? []).map((count) => [count.social_account_id, count.queued]))
 	);
+	// Buffer counts every channel's queue, 0 included, once the counts are in.
+	const countsLoaded = $derived(queueCounts.data !== undefined);
 	const pauses = createQuery(() => ({
 		...queuePausesQueryOptions(workspaceId),
 		enabled: Boolean(workspaceId) && !confined
@@ -309,7 +315,7 @@
 							</a>
 						{/snippet}
 					</Sidebar.MenuButton>
-					{#if id === 'publications' && queuedTotal > 0}
+					{#if id === 'publications' && countsLoaded}
 						<Sidebar.MenuBadge class="font-normal text-muted-foreground" aria-hidden="true"
 							>{queuedTotal}</Sidebar.MenuBadge
 						>
@@ -355,128 +361,163 @@
 						{/if}
 					</div>
 				</div>
-				<Sidebar.Menu class="gap-0.5" data-testid="sidebar-channels">
-					{#each channels as channel (channel.id)}
-						{@const active = activeChannel === channel.id}
-						{@const open = channelOpen(channel.id)}
-						{@const count = queued.get(channel.id) ?? 0}
-						{@const name = channelName(channel)}
-						<Sidebar.MenuItem data-testid="sidebar-channel">
-							<div class="group/channel relative">
-								<Sidebar.MenuButton
-									isActive={active && !open}
-									class="h-10 pe-16 text-sm [@media(pointer:coarse)]:h-11"
-									onclick={closeOnPhone}
-								>
-									{#snippet child({ props })}
-										<a
-											{...props}
-											href={channelHref('publish', channel.id)}
-											aria-current={active && activeArea === 'publish' && !open
-												? 'page'
-												: undefined}
+				<div data-testid="sidebar-channels">
+					<ReorderList
+						items={channelEntries}
+						scope={workspaceId}
+						label={m.postmovo_sidebar_channels()}
+						onReorder={(entries) =>
+							saveChannelOrder(
+								workspaceId,
+								entries.map((entry) => entry.key)
+							)}
+					>
+						{#snippet item({ channel }, _index, handle)}
+							{@const active = activeChannel === channel.id}
+							{@const open = channelOpen(channel.id)}
+							{@const count = queued.get(channel.id) ?? 0}
+							{@const name = channelName(channel)}
+							<div
+								data-testid="sidebar-channel"
+								data-sidebar="menu-item"
+								class="group/menu-item relative mb-0.5"
+							>
+								<div class="group/channel relative">
+									{#if canReorder}
+										<button
+											{...handle}
+											type="button"
+											class="absolute -start-3 top-1/2 z-10 flex h-6 w-3 -translate-y-1/2 cursor-grab items-center justify-center rounded-sm text-muted-foreground opacity-0 group-focus-within/channel:opacity-100 group-hover/channel:opacity-100 hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none [@media(pointer:coarse)]:hidden"
+											aria-label={m.image_editor_reorder_layer({ name })}
+											title={m.common_drag_to_reorder()}
+											data-testid="sidebar-channel-reorder"
 										>
-											<SocialAccountAvatar
-												{name}
-												platform={channel.platform}
-												avatarUrl={channel.account_avatar_url}
-												size="sm"
-											/>
-											<span class="min-w-0 flex-1 truncate">{name}</span>
-										</a>
-									{/snippet}
-								</Sidebar.MenuButton>
-								<span
-									class={[
-										'pointer-events-none absolute end-2 top-1/2 -translate-y-1/2 text-xs',
-										'group-focus-within/channel:hidden group-hover/channel:hidden',
-										open && 'hidden',
-										'[@media(pointer:coarse)]:hidden'
-									]}
-								>
-									{#if !channel.is_active}
-										<span class="text-destructive" title={m.postmovo_sidebar_reconnect()}>
-											<ThemeIcon role="unlink" class="size-4" />
-											<span class="sr-only">{m.postmovo_sidebar_reconnect()}</span>
-										</span>
-									{:else if paused.has(channel.id)}
-										<span class="text-warning-foreground" title={m.postmovo_queue_paused_chip()}>
-											<ProtectedIcon icon="pause" class="size-4" />
-											<span class="sr-only">{m.postmovo_queue_paused_chip()}</span>
-										</span>
-									{:else if count > 0}
-										<span class="text-muted-foreground tabular-nums">{count}</span>
+											<ThemeIcon role="drag" class="size-3.5" />
+										</button>
 									{/if}
-								</span>
-								<div
-									class={[
-										'absolute end-1 top-1/2 flex -translate-y-1/2 items-center gap-0.5',
-										!open &&
-											'opacity-0 group-focus-within/channel:opacity-100 group-hover/channel:opacity-100 [@media(pointer:coarse)]:opacity-100'
-									]}
-								>
-									{#if workspace?.can_edit && channel.is_active}
-										<a
-											href={resolveAppPath(`/?account_ids=${encodeURIComponent(channel.id)}`)}
-											class="flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-navigation-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none [@media(pointer:coarse)]:size-9"
-											aria-label={m.postmovo_sidebar_new_post_for({ channel: name })}
-											title={m.postmovo_sidebar_new_post_for({ channel: name })}
-											onclick={newChannelPost}
-											data-testid="sidebar-channel-new-post"
-										>
-											<ThemeIcon role="add" class="size-4" />
-										</a>
-									{/if}
-									<button
-										type="button"
-										class="flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-navigation-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none [@media(pointer:coarse)]:size-9"
-										aria-expanded={open}
-										aria-label={m.postmovo_sidebar_channel_pages({ channel: name })}
-										onclick={() => toggleChannel(channel.id)}
-										data-testid="sidebar-channel-toggle"
+									<Sidebar.MenuButton
+										isActive={active && !open}
+										class={[
+											'h-10 text-sm [@media(pointer:coarse)]:h-11',
+											open
+												? 'pe-16'
+												: 'pe-9 group-focus-within/channel:pe-16 group-hover/channel:pe-16 [@media(pointer:coarse)]:pe-16'
+										]}
+										onclick={closeOnPhone}
 									>
-										<ThemeIcon role={open ? 'chevron-up' : 'chevron-down'} class="size-4" />
-									</button>
-								</div>
-							</div>
-							{#if open}
-								<Sidebar.MenuSub
-									class="mx-4 mt-0.5 mb-1 gap-0.5"
-									data-testid="sidebar-channel-pages"
-								>
-									{#each channelLinks as link (link.area)}
-										{@const here = active && activeArea === link.area}
-										<Sidebar.MenuSubItem>
-											<Sidebar.MenuSubButton
-												isActive={here}
-												class="h-8 text-[13px] [@media(pointer:coarse)]:h-11"
-												href={channelHref(link.area, channel.id)}
-												aria-current={here ? 'page' : undefined}
-												onclick={closeOnPhone}
+										{#snippet child({ props })}
+											<a
+												{...props}
+												href={channelHref('publish', channel.id)}
+												aria-current={active && activeArea === 'publish' && !open
+													? 'page'
+													: undefined}
 											>
-												<ThemeIcon role={link.icon} class="size-4" />
-												<span>{link.label}</span>
-												{#if link.area === 'publish' && !channel.is_active}
-													<span
-														class="ms-auto text-destructive"
-														title={m.postmovo_sidebar_reconnect()}
-													>
-														<ThemeIcon role="unlink" class="size-3.5" />
-													</span>
-												{:else if link.area === 'publish' && count > 0}
-													<span class="ms-auto text-xs text-muted-foreground tabular-nums"
-														>{count}</span
-													>
-												{/if}
-											</Sidebar.MenuSubButton>
-										</Sidebar.MenuSubItem>
-									{/each}
-								</Sidebar.MenuSub>
-							{/if}
-						</Sidebar.MenuItem>
-					{/each}
-				</Sidebar.Menu>
-				{#if workspace?.can_connect && suggested.length > 0}
+												<SocialAccountAvatar
+													{name}
+													platform={channel.platform}
+													avatarUrl={channel.account_avatar_url}
+													size="sm"
+												/>
+												<span class="min-w-0 flex-1 truncate">{name}</span>
+											</a>
+										{/snippet}
+									</Sidebar.MenuButton>
+									<span
+										class={[
+											'pointer-events-none absolute end-2 top-1/2 -translate-y-1/2 text-xs',
+											'group-focus-within/channel:hidden group-hover/channel:hidden',
+											open && 'hidden',
+											'[@media(pointer:coarse)]:hidden'
+										]}
+									>
+										{#if !channel.is_active}
+											<span
+												class="flex size-5 items-center justify-center rounded-full bg-destructive/10 text-destructive"
+												title={m.postmovo_sidebar_channel_problem()}
+											>
+												<ProtectedIcon icon="warning" class="size-3.5" />
+												<span class="sr-only">{m.postmovo_sidebar_channel_problem()}</span>
+											</span>
+										{:else if paused.has(channel.id)}
+											<span class="text-warning-foreground" title={m.postmovo_queue_paused_chip()}>
+												<ProtectedIcon icon="pause" class="size-4" />
+												<span class="sr-only">{m.postmovo_queue_paused_chip()}</span>
+											</span>
+										{:else if countsLoaded}
+											<span class="text-muted-foreground tabular-nums">{count}</span>
+										{/if}
+									</span>
+									<div
+										class={[
+											'absolute end-1 top-1/2 flex -translate-y-1/2 items-center gap-0.5',
+											!open &&
+												'opacity-0 group-focus-within/channel:opacity-100 group-hover/channel:opacity-100 [@media(pointer:coarse)]:opacity-100'
+										]}
+									>
+										{#if workspace?.can_edit && channel.is_active}
+											<a
+												href={resolveAppPath(`/?account_ids=${encodeURIComponent(channel.id)}`)}
+												class="flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-navigation-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none [@media(pointer:coarse)]:size-9"
+												aria-label={m.postmovo_sidebar_new_post_for({ channel: name })}
+												title={m.postmovo_sidebar_new_post_for({ channel: name })}
+												onclick={newChannelPost}
+												data-testid="sidebar-channel-new-post"
+											>
+												<ThemeIcon role="add" class="size-4" />
+											</a>
+										{/if}
+										<button
+											type="button"
+											class="flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-navigation-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none [@media(pointer:coarse)]:size-9"
+											aria-expanded={open}
+											aria-label={m.postmovo_sidebar_channel_pages({ channel: name })}
+											onclick={() => toggleChannel(channel.id)}
+											data-testid="sidebar-channel-toggle"
+										>
+											<ThemeIcon role={open ? 'chevron-up' : 'chevron-down'} class="size-4" />
+										</button>
+									</div>
+								</div>
+								{#if open}
+									<Sidebar.MenuSub
+										class="mx-4 mt-0.5 mb-1 gap-0.5"
+										data-testid="sidebar-channel-pages"
+									>
+										{#each channelLinks as link (link.area)}
+											{@const here = active && activeArea === link.area}
+											<Sidebar.MenuSubItem>
+												<Sidebar.MenuSubButton
+													isActive={here}
+													class="h-8 text-[13px] [@media(pointer:coarse)]:h-11"
+													href={channelHref(link.area, channel.id)}
+													aria-current={here ? 'page' : undefined}
+													onclick={closeOnPhone}
+												>
+													<ThemeIcon role={link.icon} class="size-4" />
+													<span>{link.label}</span>
+													{#if link.area === 'publish' && !channel.is_active}
+														<span
+															class="ms-auto text-destructive"
+															title={m.postmovo_sidebar_channel_problem()}
+														>
+															<ProtectedIcon icon="warning" class="size-3.5" />
+														</span>
+													{:else if link.area === 'publish' && countsLoaded}
+														<span class="ms-auto text-xs text-muted-foreground tabular-nums"
+															>{count}</span
+														>
+													{/if}
+												</Sidebar.MenuSubButton>
+											</Sidebar.MenuSubItem>
+										{/each}
+									</Sidebar.MenuSub>
+								{/if}
+							</div>
+						{/snippet}
+					</ReorderList>
+				</div>
+				{#if workspace?.can_connect}
 					<p class="px-2 pt-4 pb-1.5 text-xs text-muted-foreground">
 						{m.postmovo_sidebar_connect_more()}
 					</p>
@@ -491,6 +532,15 @@
 								<PlatformIcon {platform} class="size-4" />
 							</a>
 						{/each}
+						<a
+							href={resolveAppPath('/accounts')}
+							class="flex size-7 items-center justify-center rounded-md border bg-background text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none [@media(pointer:coarse)]:size-11"
+							aria-label={m.postmovo_sidebar_more_channels()}
+							title={m.postmovo_sidebar_more_channels()}
+							onclick={openConnect}
+						>
+							<ThemeIcon role="add" class="size-4" />
+						</a>
 					</div>
 				{/if}
 			</Sidebar.Group>

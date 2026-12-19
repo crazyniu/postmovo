@@ -24458,6 +24458,54 @@
 				],
 				"type": "object"
 			},
+			"SetChannelOrderInputBody": {
+				"additionalProperties": false,
+				"properties": {
+					"$schema": {
+						"description": "A URL to the JSON Schema for this object.",
+						"examples": ["https://example.com/api/v1/schemas/SetChannelOrderInputBody.json"],
+						"format": "uri",
+						"readOnly": true,
+						"type": "string"
+					},
+					"account_ids": {
+						"description": "The workspace's channels in their new order",
+						"items": {
+							"type": "string"
+						},
+						"maxItems": 500,
+						"type": ["array", "null"]
+					},
+					"workspace_id": {
+						"description": "Workspace ID",
+						"minLength": 1,
+						"type": "string"
+					}
+				},
+				"required": ["workspace_id", "account_ids"],
+				"type": "object"
+			},
+			"SetChannelOrderOutputBody": {
+				"additionalProperties": false,
+				"properties": {
+					"$schema": {
+						"description": "A URL to the JSON Schema for this object.",
+						"examples": ["https://example.com/api/v1/schemas/SetChannelOrderOutputBody.json"],
+						"format": "uri",
+						"readOnly": true,
+						"type": "string"
+					},
+					"account_ids": {
+						"description": "The saved order",
+						"items": {
+							"type": "string"
+						},
+						"type": ["array", "null"]
+					}
+				},
+				"required": ["account_ids"],
+				"type": "object"
+			},
 			"SetCommentTriageInputBody": {
 				"additionalProperties": false,
 				"properties": {
@@ -33038,6 +33086,66 @@
 					}
 				},
 				"summary": "List configured Mastodon servers",
+				"tags": ["Accounts"]
+			}
+		},
+		"/accounts/order": {
+			"put": {
+				"description": "Saves the order channels list in. Channels left out follow the listed ones, newest first.",
+				"operationId": "set-channel-order",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/SetChannelOrderInputBody"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/SetChannelOrderOutputBody"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"403": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Forbidden"
+					},
+					"422": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Unprocessable Entity"
+					},
+					"500": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Internal Server Error"
+					}
+				},
+				"summary": "Set the order of a workspace's channels",
 				"tags": ["Accounts"]
 			}
 		},
