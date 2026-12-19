@@ -81,7 +81,7 @@ func TestAdminOnlyFeatureRoutesKeepAuthenticationFirst(t *testing.T) {
 }
 
 func TestAdminOnlyOperationMatchesPathTemplates(t *testing.T) {
-	all := []string{"themes", "app_branding", "links", "messages"}
+	all := []string{"themes", "app_branding", "links", "messages", "creative_tools"}
 	for _, tc := range []struct {
 		method, path string
 		hidden       bool
@@ -91,6 +91,9 @@ func TestAdminOnlyOperationMatchesPathTemplates(t *testing.T) {
 		{http.MethodGet, "/workspaces/{id}", false},
 		{http.MethodGet, "/accounts/{account_id}/messaging/x", true},
 		{http.MethodGet, "/accounts/{id}", false},
+		{http.MethodGet, "/memes/templates", true},
+		// Insights shares its summary as a text card.
+		{http.MethodPost, "/publications/preview-text-card", false},
 		// The app still resolves its own theme and branding.
 		{http.MethodGet, "/themes/available", false},
 		{http.MethodGet, "/themes/resolved", false},
