@@ -114,6 +114,7 @@ import (
 	"github.com/openpost/backend/internal/services/waitlist"
 	"github.com/openpost/backend/internal/services/workflows"
 	"github.com/openpost/backend/internal/services/workspaceteam"
+	"github.com/openpost/backend/internal/services/postmovopostdelete"
 	"github.com/openpost/backend/internal/services/workspacewebhooks"
 	"github.com/openpost/backend/internal/services/youtubeprofile"
 	"github.com/openpost/backend/internal/sqliteimport"
@@ -640,6 +641,7 @@ func main() {
 	publishSvc.SetNotificationService(notificationService)
 	publishSvc.SetRepostScheduler(repostService)
 	engagementService := engagementservice.NewService(db, tokenManager, notificationService)
+	postDeleteService := postmovopostdelete.New(db, tokenManager)
 	engagementService.SetXDailyReadBudget(cfg.XEngagementDailyReadBudget)
 	messagingService := messagingservice.NewService(db, tokenManager, notificationService)
 	if cfg.Edition != config.EditionCloud && xMessagingConfig.MonthlyBudgetMicrousd > 0 {
@@ -683,6 +685,7 @@ func main() {
 			messagingService.SetProvider(name, messagingAdapter)
 		}
 		repostService.SetProvider(name, adapter)
+		postDeleteService.SetProvider(name, adapter)
 		growthService.SetProvider(name, adapter)
 		accountPreflightService.SetProvider(name, adapter)
 	}
@@ -945,6 +948,7 @@ func main() {
 			PlanningRuns: planningRuns, ImageGeneration: imageGeneration, PostImports: postImportService,
 			AccountPreflight: accountPreflightService, ExternalWebhooks: externalWebhookService,
 			WorkspaceWebhooks: workspacewebhooks.New(db, tokenEncryptor),
+			PostDeletes:       postDeleteService,
 			Telemetry:         telemetryRecorder, Diagnostics: diagnosticsReporter,
 		}
 		// Each lane claims its registered job kinds one at a time, so scheduled

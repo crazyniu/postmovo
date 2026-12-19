@@ -1683,6 +1683,8 @@ func instagramScopes() []string {
 		metaBusinessManagementScope,
 		"instagram_basic",
 		"instagram_content_publish",
+		// PostMovo fork: deleting published media.
+		"instagram_manage_contents",
 		"instagram_manage_comments",
 		"instagram_manage_messages",
 		"instagram_manage_insights",

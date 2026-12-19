@@ -130,6 +130,9 @@ func (h *PublicationHandler) loadPublicationResponsesWithDB(
 		}
 		body = append(body, response)
 	}
+	if err := attachNetworkDeletions(ctx, db, body); err != nil {
+		return nil, err
+	}
 	return body, nil
 }
 
