@@ -82,7 +82,7 @@ func (h *PublicationHandler) RegisterNetworkDeletionRoutes(api huma.API) {
 }
 
 // attachNetworkDeletions adds the deletion view to published destinations.
-func attachNetworkDeletions(ctx context.Context, db bun.IDB, responses []PublicationResponse) error {
+func attachNetworkDeletions(ctx context.Context, db bun.IDB, responses []PublicationResponse) ([]PublicationResponse, error) {
 	ids := make([]string, 0, len(responses))
 	for _, response := range responses {
 		for _, rendition := range response.Renditions {
@@ -93,18 +93,18 @@ func attachNetworkDeletions(ctx context.Context, db bun.IDB, responses []Publica
 		}
 	}
 	if len(ids) == 0 {
-		return nil
+		return responses, nil
 	}
 	views, err := postmovopostdelete.LoadViews(ctx, db, ids)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	for i := range responses {
 		for j := range responses[i].Renditions {
 			responses[i].Renditions[j].NetworkDeletion = networkDeletionResponse(views, responses[i].Renditions[j].ID)
 		}
 	}
-	return nil
+	return responses, nil
 }
 
 func networkDeletionResponse(views map[string]postmovopostdelete.View, renditionID string) *publicationservice.NetworkDeletionResponse {
