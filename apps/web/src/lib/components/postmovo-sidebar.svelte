@@ -23,7 +23,7 @@
 	import * as Sidebar from '@openpost/ui/components/sidebar';
 	import * as DropdownMenu from '@openpost/ui/components/dropdown-menu';
 	import * as Avatar from '@openpost/ui/components/avatar';
-	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
+	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import type { ThemeIconRole } from '@openpost/ui/themes/index';
 	import { createQuery } from '@tanstack/svelte-query';
 	import type { Component } from 'svelte';
@@ -48,6 +48,7 @@
 	import CreateWorkspaceDialog from './create-workspace-dialog.svelte';
 	import {
 		channelQueueCountsQueryOptions,
+		queuePausesQueryOptions,
 		featureVisibilityQueryOptions,
 		optionalAreas,
 		postmovoNavigationPath,
@@ -93,6 +94,11 @@
 	const queued = $derived(
 		new Map((queueCounts.data ?? []).map((count) => [count.social_account_id, count.queued]))
 	);
+	const pauses = createQuery(() => ({
+		...queuePausesQueryOptions(workspaceId),
+		enabled: Boolean(workspaceId) && !confined
+	}));
+	const paused = $derived(new Set((pauses.data ?? []).map((pause) => pause.social_account_id)));
 	const queuedTotal = $derived(
 		channels.reduce((total, channel) => total + (queued.get(channel.id) ?? 0), 0)
 	);
@@ -339,6 +345,11 @@
 											<span class="text-destructive" title={m.postmovo_sidebar_reconnect()}>
 												<ThemeIcon role="unlink" class="size-4" />
 												<span class="sr-only">{m.postmovo_sidebar_reconnect()}</span>
+											</span>
+										{:else if paused.has(channel.id)}
+											<span class="text-warning-foreground" title={m.postmovo_queue_paused_chip()}>
+												<ProtectedIcon icon="pause" class="size-4" />
+												<span class="sr-only">{m.postmovo_queue_paused_chip()}</span>
 											</span>
 										{:else if count > 0}
 											<span class="text-xs text-muted-foreground tabular-nums">{count}</span>

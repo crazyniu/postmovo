@@ -151,3 +151,30 @@ export async function setChannelTimezone(workspaceId: string, channelId: string,
 		refresh(workspaceId, channelId);
 	}
 }
+
+function refreshPauses(workspaceId: string) {
+	void queryClient.invalidateQueries({ queryKey: ['postmovo', 'queue-pauses', workspaceId] });
+	refreshPublishViews(workspaceId);
+}
+
+export async function pauseChannelQueue(workspaceId: string, channelId: string) {
+	try {
+		const { data } = await ensure(
+			client.POST('/accounts/{id}/queue/pause', { params: { path: { id: channelId } } })
+		);
+		return data;
+	} finally {
+		refreshPauses(workspaceId);
+	}
+}
+
+export async function resumeChannelQueue(workspaceId: string, channelId: string) {
+	try {
+		const { data } = await ensure(
+			client.POST('/accounts/{id}/queue/resume', { params: { path: { id: channelId } } })
+		);
+		return data;
+	} finally {
+		refreshPauses(workspaceId);
+	}
+}

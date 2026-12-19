@@ -12,7 +12,7 @@
 		type ActivityPublicationBucket
 	} from '@openpost/query-catalog';
 	import { Button } from '@openpost/ui/components/button';
-	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
+	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import type { SocialAccount } from '#lib/api/client.ts';
 	import { client } from '#lib/api/client.ts';
 	import { resolveAppPath } from '#lib/app-path.ts';
@@ -41,7 +41,8 @@
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { showToast } from '#lib/toast.ts';
 	import { formatSocialAccountName } from '#lib/utils.ts';
-	import { channelQueueCountsQueryOptions } from '#lib/postmovo/shell.ts';
+	import { channelQueueCountsQueryOptions, queuePausesQueryOptions } from '#lib/postmovo/shell.ts';
+	import { resumeQueue } from '#lib/postmovo/channels/queue-pause.ts';
 	import { addToQueue, channelFreeSlotsQueryOptions, refreshPublishViews } from './api.ts';
 	import { tagAssignmentsQueryOptions, tagsQueryOptions } from '../tags/api.ts';
 	import PostTagsDialog from '../tags/post-tags-dialog.svelte';
@@ -131,6 +132,20 @@
 		return query.data?.pages[0]?.total ?? 0;
 	}
 
+	// PostMovo: Buffer's Pause queue.
+	const pausesQuery = createQuery(() => queuePausesQueryOptions(workspaceId));
+	const pausedChannels = $derived(
+		new Set((pausesQuery.data ?? []).map((pause) => pause.social_account_id))
+	);
+	let resuming = $state(false);
+	async function resumeChannel() {
+		resuming = true;
+		try {
+			await resumeQueue(workspaceId, channel);
+		} finally {
+			resuming = false;
+		}
+	}
 	const inChannel = (rendition: Rendition) => !channel || rendition.social_account_id === channel;
 
 	// Tags: the filter keeps posts carrying any chosen tag.
@@ -544,6 +559,28 @@
 {/snippet}
 
 {#snippet queueView()}
+	{#if channel && pausedChannels.has(channel)}
+		<div class="mb-4" data-testid="publish-queue-paused">
+			<InlineNotice tone="warning">
+				<p>
+					<span class="font-medium">{m.postmovo_queue_paused_bar()}</span>
+					{m.postmovo_queue_paused_bar_hint()}
+				</p>
+				{#snippet actions()}
+					{#if canEdit}
+						<Button
+							variant="outline"
+							size="sm"
+							disabled={resuming}
+							onclick={() => void resumeChannel()}
+						>
+							<ProtectedIcon icon="play" class="size-4" />{m.video_editor_queue_resume()}
+						</Button>
+					{/if}
+				{/snippet}
+			</InlineNotice>
+		</div>
+	{/if}
 	{#each disconnected as account (account.id)}
 		<InlineNotice
 			tone="warning"
@@ -598,6 +635,16 @@
 										tone={account && !account.is_active ? 'warning' : 'default'}
 									>
 										{#snippet meta()}
+											{#if pausedChannels.has(entry.rendition.social_account_id)}
+												<span
+													class="inline-flex items-center gap-1 font-medium text-warning-foreground"
+												>
+													<ProtectedIcon
+														icon="pause"
+														class="size-3.5"
+													/>{m.postmovo_queue_paused_chip()}
+												</span>
+											{/if}
 											{#if account && !account.is_active}
 												<span class="inline-flex items-center gap-1 font-medium text-destructive">
 													<ThemeIcon
