@@ -3,6 +3,7 @@
 import { inboxQueryKeys } from '@openpost/query-catalog';
 import { client } from '#lib/api/client.ts';
 import { inboxSendOperation } from '#lib/inbox-send-operation.ts';
+import { scorecardQueryKey } from '#lib/postmovo/home/scorecard.ts';
 import { queryClient } from '#lib/query/client.ts';
 import type { EngagementItem } from './community.ts';
 
@@ -12,6 +13,7 @@ export type ActionResult = { ok: true } | { ok: false; error: unknown };
 function refresh(workspaceId: string) {
 	void queryClient.invalidateQueries({ queryKey: inboxQueryKeys.engagementRoot(workspaceId) });
 	void queryClient.invalidateQueries({ queryKey: inboxQueryKeys.summary(workspaceId) });
+	void queryClient.invalidateQueries({ queryKey: scorecardQueryKey(workspaceId) });
 }
 
 export async function commentAction(

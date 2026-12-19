@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compactCount, countBefore, greetingFor, hourInZone, nextSetupStep } from './home.ts';
+import { greetingFor, hourInZone, nextSetupStep, upNextEntries, weekEndDay } from './home.ts';
 
 describe('home', () => {
 	it('greets by the hour', () => {
@@ -26,20 +26,20 @@ describe('home', () => {
 		expect(nextSetupStep(new Set(['channel', 'post', 'claude', 'times']))).toBeNull();
 	});
 
-	it('counts only the kind due before the end of the window', () => {
+	it('keeps a day’s posts and only its first open time', () => {
 		const entries = [
-			{ kind: 'post', at: '2026-12-18T09:00:00Z' },
-			{ kind: 'slot', at: '2026-12-19T09:00:00Z' },
-			{ kind: 'slot', at: '2026-12-26T09:00:00Z' }
+			{ kind: 'slot', at: '09:00' },
+			{ kind: 'post', at: '10:00' },
+			{ kind: 'slot', at: '11:00' },
+			{ kind: 'post', at: '12:00' },
+			{ kind: 'post', at: '13:00' }
 		];
-		const until = Date.parse('2026-12-25T00:00:00Z');
-		expect(countBefore(entries, 'slot', until)).toBe(1);
-		expect(countBefore(entries, 'post', until)).toBe(1);
+		expect(upNextEntries(entries, 2).map((entry) => entry.at)).toEqual(['10:00', '12:00', '09:00']);
+		expect(upNextEntries([{ kind: 'post', at: '10:00' }], 3)).toHaveLength(1);
 	});
 
-	it('shows a dash for metrics the platform did not measure', () => {
-		expect(compactCount(8400, 3, 'en')).toBe('8.4K');
-		expect(compactCount(0, 0, 'en')).toBe('–');
-		expect(compactCount(undefined, undefined, 'en')).toBe('–');
+	it('names the last day of the week', () => {
+		expect(weekEndDay('2026-12-14', 'en')).toBe('Sunday');
+		expect(weekEndDay('2026-12-13', 'en')).toBe('Saturday');
 	});
 });
