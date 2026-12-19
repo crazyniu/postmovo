@@ -1,5 +1,6 @@
 // PostMovo fork: reads and actions of the Publish page that upstream has no
 // client for: each channel's free posting slots, and Add to Queue.
+import { schedulingQueryKeys } from '@openpost/query-catalog';
 import { client } from '#lib/api/client.ts';
 import { apiProblem } from '#lib/errors.ts';
 import { m } from '#lib/paraglide/messages.js';
@@ -29,12 +30,16 @@ export function channelFreeSlotsQueryOptions(workspaceId: string, from: string, 
 	};
 }
 
-// After a post changes: refresh upstream's lists and the PostMovo counts and slots.
+// After a post changes: refresh upstream's lists, the calendar, and the PostMovo
+// counts and slots.
 export function refreshPublishViews(workspaceId: string) {
 	ui.invalidatePublications(
 		{ workspaceId, scopes: ['activity', 'calendar', 'drafts'] },
 		{ immediate: true }
 	);
+	void queryClient.invalidateQueries({
+		queryKey: schedulingQueryKeys.publicationLists(workspaceId)
+	});
 	void queryClient.invalidateQueries({
 		queryKey: ['postmovo', 'channel-queue-counts', workspaceId]
 	});
@@ -52,15 +57,17 @@ export async function addToQueue(publication: Publication): Promise<void> {
 }
 
 // Calendar drag: one channel's post takes a new time; the others keep theirs.
+// Returns the post as saved, so Undo can move it back on its new revision.
 export async function rescheduleVariant(
 	publication: Publication,
 	variantId: string,
 	scheduledAt: string
-): Promise<void> {
+): Promise<Publication> {
 	const result = await client.POST('/publications/{id}/variants/{variant_id}/reschedule', {
 		params: { path: { id: publication.id, variant_id: variantId } },
 		body: { expected_revision: publication.revision, scheduled_at: scheduledAt }
 	});
 	if (result.error) throw apiProblem(result);
 	refreshPublishViews(publication.workspace_id);
+	return result.data;
 }

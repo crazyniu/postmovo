@@ -8708,7 +8708,6 @@
 	"postmovo_publish_checking": "Checking with {platform}",
 	"postmovo_publish_checking_hint": "{platform} didn’t confirm the result. We check before retrying so it isn’t posted twice.",
 	"postmovo_publish_queue_empty_slots": "No free times in this range. Add posting times in Channel settings.",
-	"postmovo_publish_free_slot_legend": "Dashed = free time slot",
 	"postmovo_composer_next_available": "Next available",
 	"postmovo_composer_queue_hint": "Next free time: {schedule}",
 	"postmovo_composer_share_hint": "Publish to every channel right away",
@@ -9013,5 +9012,7 @@
 	"postmovo_report_failed": "Couldn’t make the PDF. Try again.",
 	"postmovo_report_made_with": "Made with {name}",
 	"postmovo_report_page": "{page} / {total}",
-	"postmovo_report_tags": "Tags: {tags}"
+	"postmovo_report_tags": "Tags: {tags}",
+	"postmovo_calendar_new_at": "New post at {time}",
+	"postmovo_calendar_new_on": "New post on {day}"
 }
