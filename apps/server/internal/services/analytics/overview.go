@@ -35,6 +35,9 @@ type Summary struct {
 	Views         MetricSummary `json:"views"`
 	Impressions   MetricSummary `json:"impressions"`
 	Reach         MetricSummary `json:"reach"`
+	// PostMovo fork: shares and milliseconds watched (postmovo_summary_extra.go).
+	Shares    MetricSummary `json:"shares"`
+	WatchTime MetricSummary `json:"watch_time" doc:"Milliseconds watched, where the network reports it"`
 	// Published counts published destination outputs (renditions where both
 	// the publication and the rendition are published), not publications.
 	// One publication delivered to three destinations contributes 3. Use
@@ -571,6 +574,7 @@ func buildContentOverviews(
 		addMeasuredSummary(&summary.Views, compatible, platform.MetricViews)
 		addMeasuredSummary(&summary.Impressions, compatible, platform.MetricImpressions)
 		addMeasuredSummary(&summary.Reach, compatible, platform.MetricReach)
+		addPostmovoSummary(summary, item.Metrics, item.MetricMetadata)
 		content = append(content, item)
 	}
 	sort.SliceStable(content, func(i, j int) bool {
@@ -851,6 +855,7 @@ func summarizeWholeAccountContent(content []ContentOverview) Summary {
 		addMeasuredSummary(&summary.Views, compatible, platform.MetricViews)
 		addMeasuredSummary(&summary.Impressions, compatible, platform.MetricImpressions)
 		addMeasuredSummary(&summary.Reach, compatible, platform.MetricReach)
+		addPostmovoSummary(&summary, item.Metrics, item.MetricMetadata)
 	}
 	return summary
 }

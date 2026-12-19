@@ -26422,11 +26422,18 @@
 					"reach": {
 						"$ref": "#/components/schemas/MetricSummary"
 					},
+					"shares": {
+						"$ref": "#/components/schemas/MetricSummary"
+					},
 					"views": {
 						"$ref": "#/components/schemas/MetricSummary"
 					},
 					"visibility": {
 						"$ref": "#/components/schemas/MetricSummary"
+					},
+					"watch_time": {
+						"$ref": "#/components/schemas/MetricSummary",
+						"description": "Milliseconds watched, where the network reports it"
 					}
 				},
 				"required": [
@@ -26437,6 +26444,8 @@
 					"views",
 					"impressions",
 					"reach",
+					"shares",
+					"watch_time",
 					"published"
 				],
 				"type": "object"

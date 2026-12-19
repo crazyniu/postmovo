@@ -19466,8 +19466,11 @@ export interface components {
             /** Format: int64 */
             published: number;
             reach: components["schemas"]["MetricSummary"];
+            shares: components["schemas"]["MetricSummary"];
             views: components["schemas"]["MetricSummary"];
             visibility: components["schemas"]["MetricSummary"];
+            /** @description Milliseconds watched, where the network reports it */
+            watch_time: components["schemas"]["MetricSummary"];
         };
         SyncStateView: {
             /** Format: date-time */
