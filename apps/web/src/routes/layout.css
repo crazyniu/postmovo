@@ -276,3 +276,11 @@
 		display: none;
 	}
 }
+
+/* PostMovo fork: as Buffer, app pages use the window's whole width instead of
+   the theme's centred content column. Text blocks keep their own measure. */
+@layer components {
+	[data-slot='page-container'][data-theme-content] {
+		max-width: none;
+	}
+}
