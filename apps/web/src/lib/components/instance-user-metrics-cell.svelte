@@ -15,13 +15,14 @@
 	}
 </script>
 
-<dl class="grid min-w-32 grid-cols-2 gap-3">
+<!-- Columns size to their labels: equal halves of a fixed width let "Organizations" run into "Workspaces". -->
+<dl class="grid w-max grid-cols-[auto_auto] gap-x-4">
 	<div>
-		<dt class="text-xs text-muted-foreground">{primaryLabel}</dt>
+		<dt class="text-xs whitespace-nowrap text-muted-foreground">{primaryLabel}</dt>
 		<dd class="mt-0.5 text-sm font-medium tabular-nums">{formatNumber(primaryValue)}</dd>
 	</div>
 	<div>
-		<dt class="text-xs text-muted-foreground">{secondaryLabel}</dt>
+		<dt class="text-xs whitespace-nowrap text-muted-foreground">{secondaryLabel}</dt>
 		<dd class="mt-0.5 text-sm font-medium tabular-nums">{formatNumber(secondaryValue)}</dd>
 	</div>
 </dl>
