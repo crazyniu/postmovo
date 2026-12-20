@@ -51,6 +51,7 @@
 	import AccountMenu from '#lib/postmovo/account/account-menu.svelte';
 	import ChannelUsageCard from '#lib/postmovo/billing/channel-usage-card.svelte';
 	import PlanDialog from '#lib/postmovo/billing/plan-dialog.svelte';
+	import { claimPendingReferral } from '#lib/postmovo/referral/referral.ts';
 	import { createPlanStanding } from '#lib/postmovo/billing/plan-standing.svelte.ts';
 	import SettingsSidebarNav from '#lib/postmovo/settings-sidebar-nav.svelte';
 	import CreateWorkspaceDialog from './create-workspace-dialog.svelte';
@@ -82,6 +83,11 @@
 	let settingsBackHref = $state('/home');
 	$effect(() => {
 		if (!inSettings) settingsBackHref = `${pathname}${page.url.search}`;
+	});
+	// A person who signed up through a Refer a Friend link is counted for it
+	// the first time the app opens; a failed request waits for the next visit.
+	$effect(() => {
+		void claimPendingReferral().catch(() => {});
 	});
 	const confined = $derived(isConfinedApprover(workspace));
 	const isInstanceAdmin = $derived(Boolean(authState.user?.is_admin));

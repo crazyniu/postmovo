@@ -42,6 +42,7 @@
 	} from '@openpost/query-catalog';
 	import { authQueryAPI } from '#lib/query/auth.ts';
 	import { queryClient } from '#lib/query/client.ts';
+	import { captureReferral } from '#lib/postmovo/referral/referral.ts';
 	import {
 		invitationTokenFromRedirect,
 		loadInvitationPreview,
@@ -52,6 +53,8 @@
 	let invitation = $state.raw<InvitationPreview | null>(null);
 	// An invitation link still admits its invitee when public registration is closed.
 	const invitationToken = invitationTokenFromRedirect(page.url);
+	// PostMovo fork: a Refer a Friend link's code waits here until the account exists.
+	captureReferral(page.url);
 	const passwordRegistrationAllowed = (configuration: AuthConfiguration | null) =>
 		Boolean(
 			configuration?.registration_enabled ||
