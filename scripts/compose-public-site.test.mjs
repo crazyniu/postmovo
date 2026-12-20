@@ -101,6 +101,41 @@ test("one-segment Markdown headers keep the composed site within the Pages rule 
   assert.ok(headers.split("\n").filter((line) => line.startsWith("/")).length <= 100);
 });
 
+test("per-page docs Vary rules fall back to one rule for the mount when they do not fit", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "openpost-public-docs-headers-"));
+  const marketing = path.join(root, "marketing");
+  const docs = path.join(root, "documentation");
+  const output = path.join(root, "output");
+  await Promise.all([mkdir(marketing), mkdir(docs)]);
+  await Promise.all([
+    writeFile(
+      path.join(marketing, "_headers"),
+      `${Array.from({ length: 60 }, (_, index) => `/page-${index}\n  Vary: Accept`).join("\n")}\n`,
+    ),
+    writeFile(path.join(marketing, "_redirects"), ""),
+    writeFile(
+      path.join(docs, "_headers"),
+      `/api/search\n  Content-Type: application/json\n/docs/guides/quickstart\n  X-Kept: yes\n${Array.from({ length: 60 }, (_, index) => `/docs/guides/page-${index}\n  Vary: Accept`).join("\n")}\n`,
+    ),
+    writeFile(path.join(docs, "_redirects"), ""),
+  ]);
+
+  await composePublicSite({
+    marketingDirectory: marketing,
+    docsDirectory: docs,
+    outputDirectory: output,
+  });
+
+  const headers = await readFile(path.join(output, "_headers"), "utf8");
+  const rules = headers.split("\n").filter((line) => line.startsWith("/"));
+  assert.equal(rules.length, 64);
+  assert.equal(rules.filter((rule) => rule.startsWith("/docs/guides/page-")).length, 0);
+  assert.match(headers, /^\/docs\n  Vary: Accept\n\/docs\/\*\n  Vary: Accept$/mu);
+  assert.match(headers, /^\/docs\/guides\/quickstart\n  X-Kept: yes$/mu);
+  assert.match(headers, /^\/docs\/api\/search\n  Content-Type: application\/json$/mu);
+  assert.match(headers, /^\/page-59\n  Vary: Accept$/mu);
+});
+
 test("rejects a marketing route that collides with the docs mount", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "openpost-public-site-collision-"));
   const marketing = path.join(root, "marketing");

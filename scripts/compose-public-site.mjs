@@ -116,6 +116,33 @@ function deduplicateInheritedHeaders(source) {
   return lines.filter((_, index) => !duplicateLines.has(index)).join("\n");
 }
 
+// The docs build writes one Vary rule per page while they fit its own file. Beside the marketing
+// rules they may not fit, and then one rule covers the whole mount.
+function collapseDocsVaryRules(source) {
+  const lines = source.split("\n");
+  const kept = [];
+  let collapsed = false;
+  for (let index = 0; index < lines.length; index++) {
+    const line = lines[index];
+    if (line === "/docs" || line.startsWith("/docs/")) {
+      let end = index + 1;
+      while (end < lines.length && !lines[end].startsWith("/")) end++;
+      const body = lines
+        .slice(index + 1, end)
+        .map((entry) => entry.trim())
+        .filter((entry) => entry && !entry.startsWith("#"));
+      if (body.length === 1 && body[0] === "Vary: Accept") {
+        collapsed = true;
+        index = end - 1;
+        continue;
+      }
+    }
+    kept.push(line);
+  }
+  if (!collapsed) return source;
+  return `${kept.join("\n").trimEnd()}\n/docs\n  Vary: Accept\n/docs/*\n  Vary: Accept\n`;
+}
+
 async function exists(target) {
   try {
     await stat(target);
@@ -148,10 +175,15 @@ export async function composePublicSite({ marketingDirectory, docsDirectory, out
   await cp(marketingDirectory, outputDirectory, { recursive: true });
 
   const marketingFiles = await readdir(marketingDirectory, { recursive: true });
-  const composedHeaders = deduplicateInheritedHeaders(
+  const countHeaderRules = (source) =>
+    source.split("\n").filter((line) => line.startsWith("/")).length;
+  let composedHeaders = deduplicateInheritedHeaders(
     `${expandHeaderRule(marketingHeaders, "/*.md", markdownHeaderPaths(marketingFiles)).trimEnd()}\n${scopeDocsHeaders(docsHeaders).trimEnd()}\n`,
   );
-  const headerRuleCount = composedHeaders.split("\n").filter((line) => line.startsWith("/")).length;
+  if (countHeaderRules(composedHeaders) > maximumPagesHeaderRules) {
+    composedHeaders = deduplicateInheritedHeaders(collapseDocsVaryRules(composedHeaders));
+  }
+  const headerRuleCount = countHeaderRules(composedHeaders);
   if (headerRuleCount > maximumPagesHeaderRules) {
     throw new Error(
       `composed Cloudflare Pages headers use ${headerRuleCount} rules; limit is ${maximumPagesHeaderRules}`,

@@ -38,7 +38,8 @@ func TestMCPDocRegistryPathsExist(t *testing.T) {
 		require.NotEmpty(t, entry.Keywords)
 
 		page, anchor, _ := strings.Cut(strings.TrimPrefix(entry.Path, "/docs"), "#")
-		require.False(t, redirects[page], "%s is a redirect source; point the registry at its target", entry.Path)
+		// PostMovo: unpublished pages redirect to the docs home and search_docs skips them.
+		require.False(t, postmovoDocPublished(entry.Path) && redirects[page], "%s is a redirect source; point the registry at its target", entry.Path)
 		source := docsPageSource(t, filepath.Join(docsRoot, "content", "docs"), page)
 		require.NotEmpty(t, source, "%s has no page under apps/docs/content/docs", entry.Path)
 		if anchor != "" {
@@ -47,17 +48,13 @@ func TestMCPDocRegistryPathsExist(t *testing.T) {
 	}
 }
 
+// PostMovo: the editor, workflow and self-hosting pages are not published, so
+// their cases moved to TestMCPSearchDocsLeavesOutUnpublishedPages.
 func TestMCPSearchDocsCoversEditorsWorkflowsAndSelfHosting(t *testing.T) {
 	t.Parallel()
 	handler := &MCPHandler{}
 	cases := map[string]string{
-		"add captions to a video":           "/docs/video-editor/speech",
-		"design a carousel":                 "/docs/image-editor/pages-and-carousels",
-		"workflow trigger from a feed":      "/docs/workflows/triggers",
-		"oidc single sign-on":               "/docs/self-hosting/sso",
-		"agent edits the video timeline":    "/docs/mcp/mcp-guide/video-editing",
 		"cli command flags":                 "/docs/automate/cli/reference",
-		"back up and upgrade my instance":   "/docs/self-hosting/maintenance",
 		"mcp tool list and their arguments": "/docs/mcp/mcp-guide/tool-reference",
 	}
 	for query, want := range cases {
