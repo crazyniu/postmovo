@@ -451,8 +451,7 @@
 										/>
 									{/if}
 									<span class="min-w-0 flex-1 truncate">
-										{timeLabel(entry.at)}{#if account}
-											· {accountName(entry.accountId)}{/if}
+										{timeLabel(entry.at)}{#if account}{` · ${accountName(entry.accountId)}`}{/if}
 									</span>
 									<span class="flex shrink-0 items-center gap-1 font-medium">
 										<ThemeIcon role="add" class="size-4" />{m.common_create_post()}

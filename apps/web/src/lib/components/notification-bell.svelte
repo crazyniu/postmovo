@@ -109,16 +109,18 @@
 	}
 </script>
 
+<!-- PostMovo fork: the unread count sits on the bell's corner, so the bell
+	 keeps its width and the sidebar brand beside it stays whole. -->
 <Popover.Root bind:open>
 	<Popover.Trigger
-		class="inline-flex h-11 min-w-11 shrink-0 items-center justify-center rounded-md px-1 text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:h-8 md:min-w-8 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:min-w-11"
+		class="relative inline-flex h-11 min-w-11 shrink-0 items-center justify-center rounded-md px-1 text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:h-8 md:min-w-8 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:min-w-11"
 		aria-label={m.notifications_bell_label({ count: unreadCount })}
 		data-testid="sidebar-notifications"
 	>
 		<ThemeIcon role="notification" class="size-4" />
 		{#if unreadCount > 0}
 			<span
-				class="ms-1 min-w-4 rounded-full bg-primary px-1 text-center text-[10px] font-semibold text-primary-foreground"
+				class="absolute -end-1 top-0 min-w-4 rounded-full bg-primary px-1 text-center text-[10px] leading-4 font-semibold text-primary-foreground ring-2 ring-background md:-end-1.5 md:-top-1"
 				aria-hidden="true">{unreadCount > 99 ? '99+' : unreadCount}</span
 			>
 		{/if}

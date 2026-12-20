@@ -267,7 +267,8 @@
 			{#if mediaAccounts.length > 0}
 				<div
 					class={[
-						'flex min-h-11 items-center justify-between gap-3 rounded-md border bg-background px-3 py-2',
+						// PostMovo fork: min-w-0 keeps the truncated account list inside the grid.
+						'flex min-h-11 min-w-0 items-center justify-between gap-3 rounded-md border bg-background px-3 py-2',
 						totalItems > 1 ? 'sm:col-span-2' : ''
 					]
 						.filter(Boolean)

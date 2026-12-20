@@ -30,6 +30,8 @@
 	import { authQueryAPI } from '#lib/query/auth.ts';
 	import { queryClient } from '#lib/query/client.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
+	import { featureVisibilityQueryOptions } from '#lib/postmovo/shell.ts';
+	import { settingsSectionShown } from '#lib/postmovo/settings-areas.ts';
 
 	const publicProfileFieldIDs = [
 		'display_name',
@@ -63,6 +65,11 @@
 	let profileMutationGeneration = 0;
 	let mounted = true;
 	const authConfigurationQuery = createQuery(() => authConfigurationQueryOptions(authQueryAPI));
+	// PostMovo fork: public profiles are an admin-only area.
+	const featureVisibility = createQuery(() => featureVisibilityQueryOptions());
+	const publicProfilesHidden = $derived(
+		!settingsSectionShown('public_profiles', featureVisibility.data?.hidden ?? undefined)
+	);
 	const publicProfilesAvailable = $derived(
 		authConfigurationQuery.data?.public_profiles_enabled ?? null
 	);
@@ -483,7 +490,9 @@
 		</InlineNotice>
 	{/if}
 
-	{#if publicProfilesAvailable === false}
+	{#if publicProfilesHidden}
+		<!-- Nothing: customers do not get public profiles. -->
+	{:else if publicProfilesAvailable === false}
 		<p class="text-sm text-muted-foreground">{m.settings_public_profile_unavailable()}</p>
 	{:else if publicProfilesAvailable === true}
 		<section class="space-y-5">

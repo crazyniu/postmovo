@@ -86,17 +86,7 @@
 				changed(() => sidebarPreferences.setLanding(value as LandingPreference))}
 		/>
 	</div>
-	<div class="flex min-h-11 max-w-md items-center justify-between gap-3">
-		<Label class="flex min-h-11 flex-1 items-center" for="preferences-sidebar-drafts"
-			>{m.personal_sidebar_drafts()}</Label
-		>
-		<Checkbox
-			id="preferences-sidebar-drafts"
-			checked={sidebarPreferences.draftsVisible}
-			onCheckedChange={(checked) =>
-				changed(() => sidebarPreferences.setDraftsVisible(checked === true))}
-		/>
-	</div>
+	<!-- PostMovo fork: the PostMovo sidebar lists no drafts, so its "Show drafts in the sidebar" switch is gone. -->
 	<div class="flex min-h-11 max-w-md items-center justify-between gap-3">
 		<Label class="flex min-h-11 flex-1 items-center" for="preferences-compact-destination-tabs"
 			>{m.personal_composer_compact_tabs()}</Label
@@ -119,14 +109,13 @@
 			onCheckedChange={(checked) => changed(() => soundPreferences.setEnabled(checked))}
 		/>
 	</div>
-	<div class="grid max-w-md gap-2 border-t pt-4">
-		<span class="text-sm font-medium">{m.personal_usage_data()}</span>
-		<p class="text-xs leading-relaxed text-muted-foreground">
-			{preference === 'unavailable'
-				? m.personal_usage_unavailable()
-				: m.telemetry_consent_description()}
-		</p>
-		{#if preference !== 'unavailable'}
+	<!-- PostMovo fork: nothing to choose where usage data is unavailable. -->
+	{#if preference !== 'unavailable'}
+		<div class="grid max-w-md gap-2 border-t pt-4">
+			<span class="text-sm font-medium">{m.personal_usage_data()}</span>
+			<p class="text-xs leading-relaxed text-muted-foreground">
+				{m.telemetry_consent_description()}
+			</p>
 			<AppSelect
 				id="preferences-telemetry"
 				ariaLabel={m.personal_usage_data()}
@@ -143,6 +132,6 @@
 						changed(() => setTelemetryPreference(value));
 				}}
 			/>
-		{/if}
-	</div>
+		</div>
+	{/if}
 </div>
