@@ -11,8 +11,15 @@ import brand from "../config/public-brand.json" with { type: "json" };
 import { publicPaths } from "../apps/marketing/src/routes/_postmovo/site.ts";
 import { marketingRouteManifest } from "../packages/social-images/src/index.js";
 
-// Indexes and feeds generated from the whole OpenPost catalogue.
+// Indexes and feeds generated from the whole OpenPost catalogue, and files only its pages use:
+// app captures, customer portraits, the upstream repository's star history and free-tool bundles.
 const upstreamFiles = [
+  "assets/screenshots",
+  "assets/marketing/people",
+  "assets/marketing/extensions",
+  "assets/star-history",
+  "image-editor-models",
+  "pdfjs",
   "llms-full.txt",
   "sitemap.md",
   "auth.md",
@@ -21,8 +28,8 @@ const upstreamFiles = [
   ".well-known/integrations.json",
   ".well-known/agent-skills",
 ];
-// Roots the route allowlist does not describe: the documentation, and bundles with their own pages.
-const unprunedRoots = new Set(["docs", "_app", "assets", "pdfjs"]);
+// Roots the route allowlist does not describe: the documentation and the pages' own bundles.
+const unprunedRoots = new Set(["docs", "_app", "assets"]);
 const keptPages = new Set(["404.html"]);
 
 const pageFile = /(?:\.html|\.md|\/__data\.json)$/u;
