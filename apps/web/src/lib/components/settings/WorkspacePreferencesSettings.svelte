@@ -17,6 +17,9 @@
 	import { toUserMessage } from '#lib/errors.ts';
 	import { getAuthenticatedMediaURL } from '#lib/media-url.ts';
 	import { queryImageEditorBrandKit } from '#lib/query/image-editor.ts';
+	import { queryClient } from '#lib/query/client.ts';
+	import { featureVisibilityQueryOptions } from '#lib/postmovo/shell.ts';
+	import { settingsSectionShown } from '#lib/postmovo/settings-areas.ts';
 	import { workspaceSettingsQueryAPI } from '#lib/query/workspace-settings.ts';
 	import type { ImageEditorBrandKit } from '#lib/image-editor/types.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
@@ -59,6 +62,7 @@
 		)
 	);
 
+	const featureVisibility = createQuery(() => featureVisibilityQueryOptions());
 	const nameError = $derived(
 		workspaceCtx.settings.name.trim() ? '' : m.settings_workspace_name_required()
 	);
@@ -66,7 +70,13 @@
 	async function loadBrandColors(workspaceID: string) {
 		const sequence = ++requestSequence;
 		loadedWorkspaceID = workspaceID;
-		const kit = await queryImageEditorBrandKit(workspaceID).catch(() => null);
+		// PostMovo fork: the brand kit is hidden from customers, so skip its request.
+		const visibility = await queryClient
+			.fetchQuery(featureVisibilityQueryOptions())
+			.catch(() => null);
+		const kit = visibility?.hidden?.includes('brand_kit')
+			? null
+			: await queryImageEditorBrandKit(workspaceID).catch(() => null);
 		if (sequence !== requestSequence) return;
 		brandColors = kit?.colors ?? [];
 	}
@@ -263,12 +273,15 @@
 			</div>
 		</section>
 
-		<section id="link-domains" class="flex scroll-mt-24 items-center justify-between gap-3">
-			<SectionHeader title={m.links_domains()} />
-			<Button variant="outline" size="sm" href={resolveAppPath('/analytics/links?domains')}>
-				{m.links_manage()}
-			</Button>
-		</section>
+		<!-- PostMovo fork: link domains and comment labels belong to admin-only areas. -->
+		{#if settingsSectionShown('links', featureVisibility.data?.hidden ?? undefined)}
+			<section id="link-domains" class="flex scroll-mt-24 items-center justify-between gap-3">
+				<SectionHeader title={m.links_domains()} />
+				<Button variant="outline" size="sm" href={resolveAppPath('/analytics/links?domains')}>
+					{m.links_manage()}
+				</Button>
+			</section>
+		{/if}
 
 		{#if isAdmin && (workspaceCtx.currentWorkspace?.client_reviews_enabled || workspaceCtx.savedSettings.require_client_review || workspaceCtx.savedSettings.approver_review_only)}
 			<section id="client-review" class="scroll-mt-24 space-y-4">
@@ -319,7 +332,7 @@
 </form>
 
 {#if isAdmin}
-	{#if workspaceCtx.currentWorkspace}
+	{#if workspaceCtx.currentWorkspace && settingsSectionShown('organization_settings', featureVisibility.data?.hidden ?? undefined)}
 		{#key workspaceCtx.currentWorkspace.id}
 			<CommentTriageSettings workspaceId={workspaceCtx.currentWorkspace.id} />
 		{/key}

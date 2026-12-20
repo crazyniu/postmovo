@@ -26,3 +26,25 @@ export function cachedHiddenAreas(): readonly string[] | undefined {
 			?.hidden ?? undefined
 	);
 }
+
+// A settings section of an admin-only area shows once visibility has loaded
+// and the area is not hidden, so hidden sections never flash in.
+export function settingsSectionShown(area: string, hiddenAreas: readonly string[] | undefined) {
+	return hiddenAreas !== undefined && !hiddenAreas.includes(area);
+}
+
+// Notification topics that belong to an admin-only area.
+const topicAreas = new Map<string, string>([
+	['workflow_approval', 'automations'],
+	['new_message', 'messages']
+]);
+
+export function visibleNotificationTopics<T extends { id: string }>(
+	topics: readonly T[],
+	hiddenAreas: readonly string[] | undefined
+): T[] {
+	return topics.filter((topic) => {
+		const area = topicAreas.get(topic.id);
+		return area === undefined || settingsSectionShown(area, hiddenAreas);
+	});
+}

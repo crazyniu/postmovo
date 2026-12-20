@@ -42,7 +42,7 @@ var AdminOnlyFeatureCatalog = []AdminOnlyFeature{
 	{ID: "public_profiles", Label: "Public profiles"},
 	{ID: "social_sets", Label: "Social sets: saved channel groups and the composer's set picker"},
 	{ID: "extra_networks", Label: "Networks Buffer does not offer, such as Discord, Pixelfed, PeerTube, Lemmy and PieFed"},
-	{ID: "organization_settings", Label: "Settings Buffer does not offer: the workspace posting schedule (channels keep their own), organization People and Ownership"},
+	{ID: "organization_settings", Label: "Settings Buffer does not offer: the workspace posting schedule (channels keep their own), organization People and Ownership, AI labels for new comments"},
 }
 
 // DefaultAdminOnlyFeatures is the PostMovo product scope: everything Buffer
