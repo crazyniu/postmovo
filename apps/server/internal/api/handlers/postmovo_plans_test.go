@@ -28,11 +28,12 @@ func TestPlansTrialLimitsAndLockedChannels(t *testing.T) {
 	ctx := t.Context()
 	start := time.Now().UTC()
 	plans := postmovoplans.NewService(srv.db)
-	rows := []any{
+	rows := make([]any, 0, 8)
+	rows = append(rows,
 		&models.User{ID: "viewer-1", Email: "viewer@example.com", PasswordHash: "hash", CreatedAt: start},
 		&models.WorkspaceMember{WorkspaceID: "ws-1", UserID: "viewer-1", Role: models.WorkspaceRoleViewer},
 		&models.User{ID: "operator-1", Email: "operator@example.com", PasswordHash: "hash", IsAdmin: true, CreatedAt: start},
-	}
+	)
 	// Five channels in connection order; the second is on X.
 	for index, platform := range []string{"threads", "x", "youtube", "facebook", "tiktok"} {
 		rows = append(rows, &models.SocialAccount{

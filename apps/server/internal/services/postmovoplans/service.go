@@ -330,32 +330,25 @@ func (s *Service) Check(ctx context.Context, req entitlements.Request) (entitlem
 		decision.Unlimited = true
 		return decision, nil
 	}
-	organizationID := strings.TrimSpace(req.OrganizationID)
+	organizationID, err := s.organizationOfRequest(ctx, req)
+	if err != nil {
+		return entitlements.Decision{}, err
+	}
 	if organizationID == "" {
-		if strings.TrimSpace(req.WorkspaceID) == "" {
-			decision.Unlimited = true
-			return decision, nil
-		}
-		var err error
-		organizationID, err = s.OrganizationOfWorkspace(ctx, req.WorkspaceID)
-		if errors.Is(err, ErrNoOrganization) || errors.Is(err, sql.ErrNoRows) {
-			decision.Unlimited = true
-			return decision, nil
-		}
-		if err != nil {
-			return entitlements.Decision{}, err
-		}
+		decision.Unlimited = true
+		return decision, nil
 	}
 	standing, err := s.Standing(ctx, organizationID)
 	if err != nil {
 		return entitlements.Decision{}, err
 	}
-	limit := standing.Limits.Users
-	if req.Limit == entitlements.LimitWorkspaces {
-		limit = standing.Limits.Workspaces
-	}
-	if req.Limit == entitlements.LimitSocialAccounts {
+	limit, reason := standing.Limits.Users, "Your plan has one user. Upgrade to Team to invite people."
+	switch req.Limit {
+	case entitlements.LimitWorkspaces:
+		limit, reason = standing.Limits.Workspaces, "Your plan has one workspace. Upgrade to Team to add more."
+	case entitlements.LimitSocialAccounts:
 		limit = standing.Limits.Channels
+		reason = fmt.Sprintf("Your plan connects %d channels. Start the free trial or upgrade to connect more.", limit)
 		// Channels count across the organization, not one workspace.
 		rows, err := s.channels(ctx, organizationID)
 		if err != nil {
@@ -370,16 +363,25 @@ func (s *Service) Check(ctx context.Context, req entitlements.Request) (entitlem
 	decision.Limit = limit
 	if decision.Current+req.Amount > limit {
 		decision.Allowed = false
-		switch req.Limit {
-		case entitlements.LimitSocialAccounts:
-			decision.Reason = fmt.Sprintf("Your plan connects %d channels. Start the free trial or upgrade to connect more.", limit)
-		case entitlements.LimitWorkspaces:
-			decision.Reason = "Your plan has one workspace. Upgrade to Team to add more."
-		default:
-			decision.Reason = "Your plan has one user. Upgrade to Team to invite people."
-		}
+		decision.Reason = reason
 	}
 	return decision, nil
+}
+
+// organizationOfRequest names the organization a limit check is about, or
+// nothing when the request has no organization to hold a plan.
+func (s *Service) organizationOfRequest(ctx context.Context, req entitlements.Request) (string, error) {
+	if organizationID := strings.TrimSpace(req.OrganizationID); organizationID != "" {
+		return organizationID, nil
+	}
+	if strings.TrimSpace(req.WorkspaceID) == "" {
+		return "", nil
+	}
+	organizationID, err := s.OrganizationOfWorkspace(ctx, req.WorkspaceID)
+	if errors.Is(err, ErrNoOrganization) || errors.Is(err, sql.ErrNoRows) {
+		return "", nil
+	}
+	return organizationID, err
 }
 
 // CheckScheduling rejects scheduling the publication for a future time when
@@ -401,55 +403,70 @@ func (s *Service) CheckScheduling(ctx context.Context, publicationID string, at 
 	if at.IsZero() || !at.After(now.Add(2*time.Minute)) {
 		return nil
 	}
-	workspaceID := post.WorkspaceID
-	standing, err := s.StandingOfWorkspace(ctx, workspaceID)
+	standing, err := s.StandingOfWorkspace(ctx, post.WorkspaceID)
 	if errors.Is(err, ErrNoOrganization) {
 		return nil
 	}
 	if err != nil {
 		return err
 	}
-	if perChannel := standing.Limits.ScheduledPostsPerChannel; perChannel != Unlimited {
-		var full []string
-		err := s.db.NewSelect().
-			TableExpr("renditions AS mine").
-			ColumnExpr("COALESCE(NULLIF(account.account_username, ''), account.platform)").
-			Join("JOIN social_accounts AS account ON account.id = mine.social_account_id").
-			Where("mine.publication_id = ?", publicationID).
-			Where(`(SELECT count(DISTINCT other.publication_id) FROM renditions AS other
-				JOIN publications AS post ON post.id = other.publication_id
-				WHERE other.social_account_id = mine.social_account_id AND post.id <> ?
-				AND post.status = ? AND post.scheduled_at > ?) >= ?`,
-				publicationID, models.PublicationStatusScheduled, now, perChannel).
-			OrderExpr("1").
-			Scan(ctx, &full)
-		if err != nil {
-			return fmt.Errorf("counting scheduled posts: %w", err)
-		}
-		if len(full) > 0 {
-			return &LimitError{Message: fmt.Sprintf("The Free plan holds %d scheduled posts per channel, and %s is full. Start the free trial or upgrade to schedule more.", perChannel, strings.Join(full, ", "))}
-		}
+	if err := s.checkScheduledPerChannel(ctx, standing, publicationID, now); err != nil {
+		return err
 	}
-	if threads := standing.Limits.ScheduledThreads; threads != Unlimited {
-		segments, err := s.db.NewSelect().Model((*models.PublicationSegment)(nil)).Where("publication_id = ?", publicationID).Count(ctx)
-		if err != nil {
-			return fmt.Errorf("counting thread posts: %w", err)
-		}
-		if segments > 1 {
-			others, err := s.db.NewSelect().
-				TableExpr("publications AS post").
-				Join("JOIN workspaces AS workspace ON workspace.id = post.workspace_id").
-				Where("workspace.organization_id = ?", standing.OrganizationID).
-				Where("post.id <> ? AND post.status = ? AND post.scheduled_at > ?", publicationID, models.PublicationStatusScheduled, now).
-				Where("(SELECT count(*) FROM publication_segments AS segment WHERE segment.publication_id = post.id) > 1").
-				Count(ctx)
-			if err != nil {
-				return fmt.Errorf("counting scheduled threads: %w", err)
-			}
-			if int64(others) >= threads {
-				return &LimitError{Message: fmt.Sprintf("The Free plan holds %d scheduled thread. Start the free trial or upgrade to schedule more.", threads)}
-			}
-		}
+	return s.checkScheduledThreads(ctx, standing, publicationID, now)
+}
+
+func (s *Service) checkScheduledPerChannel(ctx context.Context, standing Standing, publicationID string, now time.Time) error {
+	perChannel := standing.Limits.ScheduledPostsPerChannel
+	if perChannel == Unlimited {
+		return nil
+	}
+	var full []string
+	err := s.db.NewSelect().
+		TableExpr("renditions AS mine").
+		ColumnExpr("COALESCE(NULLIF(account.account_username, ''), account.platform)").
+		Join("JOIN social_accounts AS account ON account.id = mine.social_account_id").
+		Where("mine.publication_id = ?", publicationID).
+		Where(`(SELECT count(DISTINCT other.publication_id) FROM renditions AS other
+			JOIN publications AS post ON post.id = other.publication_id
+			WHERE other.social_account_id = mine.social_account_id AND post.id <> ?
+			AND post.status = ? AND post.scheduled_at > ?) >= ?`,
+			publicationID, models.PublicationStatusScheduled, now, perChannel).
+		OrderExpr("1").
+		Scan(ctx, &full)
+	if err != nil {
+		return fmt.Errorf("counting scheduled posts: %w", err)
+	}
+	if len(full) > 0 {
+		return &LimitError{Message: fmt.Sprintf("The Free plan holds %d scheduled posts per channel, and %s is full. Start the free trial or upgrade to schedule more.", perChannel, strings.Join(full, ", "))}
+	}
+	return nil
+}
+
+func (s *Service) checkScheduledThreads(ctx context.Context, standing Standing, publicationID string, now time.Time) error {
+	threads := standing.Limits.ScheduledThreads
+	if threads == Unlimited {
+		return nil
+	}
+	segments, err := s.db.NewSelect().Model((*models.PublicationSegment)(nil)).Where("publication_id = ?", publicationID).Count(ctx)
+	if err != nil {
+		return fmt.Errorf("counting thread posts: %w", err)
+	}
+	if segments <= 1 {
+		return nil
+	}
+	others, err := s.db.NewSelect().
+		TableExpr("publications AS post").
+		Join("JOIN workspaces AS workspace ON workspace.id = post.workspace_id").
+		Where("workspace.organization_id = ?", standing.OrganizationID).
+		Where("post.id <> ? AND post.status = ? AND post.scheduled_at > ?", publicationID, models.PublicationStatusScheduled, now).
+		Where("(SELECT count(*) FROM publication_segments AS segment WHERE segment.publication_id = post.id) > 1").
+		Count(ctx)
+	if err != nil {
+		return fmt.Errorf("counting scheduled threads: %w", err)
+	}
+	if others >= threads {
+		return &LimitError{Message: fmt.Sprintf("The Free plan holds %d scheduled thread. Start the free trial or upgrade to schedule more.", threads)}
 	}
 	return nil
 }
