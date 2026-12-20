@@ -51,10 +51,7 @@
 						/>
 					</span>
 				{:else}
-					<PlatformTile
-						platform={provider.platform}
-						class="size-10 rounded-[10px] [&_svg]:size-5"
-					/>
+					<PlatformTile platform={provider.platform} glyph={20} class="size-10 rounded-[10px]" />
 				{/if}
 				<span class="grid min-w-0 gap-0.5">
 					<span class="truncate text-sm font-medium">{title(provider)}</span>

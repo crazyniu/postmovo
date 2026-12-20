@@ -7,7 +7,16 @@
 	import PlatformIcon from '#lib/components/platform-icon.svelte';
 	import { cn, getPlatformColor, getPlatformKey } from '#lib/utils.ts';
 
-	let { platform, class: className = '' }: { platform: string; class?: string } = $props();
+	let {
+		platform,
+		glyph: glyphSize,
+		class: className = ''
+	}: {
+		platform: string;
+		/** The mark's size in pixels. Fixed here, so a host's `[&_svg]` sizing cannot override it. */
+		glyph: number;
+		class?: string;
+	} = $props();
 
 	// Each glyph with the box that frames it at the size of the other marks.
 	const glyphs = new Map<string, { path: string; box: string }>([
@@ -51,9 +60,11 @@
 	class={cn('flex shrink-0 items-center justify-center text-white', background, className)}
 	aria-hidden="true"
 >
-	{#if glyph}
-		<svg viewBox={glyph.box} fill="currentColor"><path d={glyph.path} /></svg>
-	{:else}
-		<PlatformIcon {platform} />
-	{/if}
+	<span class="flex" style:width="{glyphSize}px" style:height="{glyphSize}px">
+		{#if glyph}
+			<svg class="size-full!" viewBox={glyph.box} fill="currentColor"><path d={glyph.path} /></svg>
+		{:else}
+			<PlatformIcon {platform} class="size-full!" />
+		{/if}
+	</span>
 </span>

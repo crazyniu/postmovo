@@ -71,13 +71,10 @@
 			<!-- The badge stays inside the avatar's corner so it never reaches the name beside it. -->
 			<PlatformTile
 				{platform}
+				glyph={size === 'sm' ? 8 : size === 'lg' ? 11 : 9}
 				class={cn(
 					'absolute -end-0.5 -bottom-0.5 z-10 rounded-[3px] ring-[1.5px] ring-background',
-					size === 'sm'
-						? 'size-3 [&_svg]:size-2'
-						: size === 'lg'
-							? 'size-4 [&_svg]:size-[11px]'
-							: 'size-3.5 [&_svg]:size-[9px]'
+					size === 'sm' ? 'size-3' : size === 'lg' ? 'size-4' : 'size-3.5'
 				)}
 			/>
 		</span>
