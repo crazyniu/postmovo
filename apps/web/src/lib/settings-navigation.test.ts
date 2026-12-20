@@ -44,7 +44,8 @@ const personal = [
 	'security',
 	'developer',
 	'integrations',
-	'refer'
+	'refer',
+	'apps'
 ];
 
 describe('settings destinations by role', () => {

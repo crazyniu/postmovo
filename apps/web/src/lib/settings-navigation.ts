@@ -123,6 +123,14 @@ const settingsDestinationDefinitions = [
 		loadingVariant: 'cards',
 		access: 'everyone'
 	},
+	// PostMovo fork: Buffer's Apps & Extras.
+	{
+		id: 'apps',
+		group: 'you',
+		label: m.postmovo_settings_apps,
+		loadingVariant: 'cards',
+		access: 'everyone'
+	},
 	{
 		id: 'general',
 		group: 'workspace',
@@ -469,6 +477,7 @@ export const settingsDestinationIcons = {
 	developer: 'code',
 	integrations: 'sparkles',
 	refer: 'share',
+	apps: 'plugin',
 	general: 'settings',
 	brand: 'image',
 	schedule: 'time',

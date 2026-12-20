@@ -199,3 +199,71 @@ func TestPlansFreeSchedulingLimits(t *testing.T) {
 	require.NoError(t, plans.CheckScheduling(ctx, "draft", later))
 	require.NoError(t, plans.CheckScheduling(ctx, "thread-2", later))
 }
+
+func TestPlansCountLimitsOnIdeasTagsAndAPIKeys(t *testing.T) {
+	t.Parallel()
+	authenticator := workspaceTestAuthenticator{"web-token": {UserID: "user-1", Email: "user@example.com"}}
+	srv := newWorkspaceTestServerWithAuthenticator(t, entitlements.NewSelfHostedService(), authenticator)
+	seedWorkspaceUserAndMember(t, srv.db, "user-1", "user@example.com", models.WorkspaceRoleAdmin)
+	ctx := t.Context()
+	plans := postmovoplans.NewService(srv.db)
+	NewTagsHandler(srv.db, authenticator).WithPlans(plans).RegisterRoutes(srv.api)
+
+	limited := func(err error) string {
+		t.Helper()
+		var limit *postmovoplans.LimitError
+		require.ErrorAs(t, err, &limit)
+		return limit.Message
+	}
+
+	// Ideas: the Free plan holds 100; the trial lifts the limit.
+	_, err := srv.db.NewRaw(`INSERT INTO scratchpad_items (id, workspace_id, text, source_url, source_author, source_excerpt, draft_text)
+		SELECT 'idea-' || n, 'ws-1', 'idea', '', '', '', '' FROM generate_series(1, ?) AS n`, postmovoplans.FreeIdeas-1).Exec(ctx)
+	require.NoError(t, err)
+	require.NoError(t, plans.CheckIdeas(ctx, "ws-1"))
+	_, err = srv.db.NewRaw(`INSERT INTO scratchpad_items (id, workspace_id, text, source_url, source_author, source_excerpt, draft_text)
+		VALUES ('idea-last', 'ws-1', 'idea', '', '', '', '')`).Exec(ctx)
+	require.NoError(t, err)
+	require.Contains(t, limited(plans.CheckIdeas(ctx, "ws-1")), "100 ideas")
+	_, err = plans.ClaimTrial(ctx, "org-1")
+	require.NoError(t, err)
+	require.NoError(t, plans.CheckIdeas(ctx, "ws-1"))
+
+	// Tags: 250 on every plan, the trial included.
+	_, err = srv.db.NewRaw(`INSERT INTO content_tags (id, workspace_id, name, normalized_name, color)
+		SELECT 'tag-' || n, 'ws-1', 'tag ' || n, 'tag ' || n, 'blue' FROM generate_series(1, ?) AS n`, postmovoplans.MaxTags-1).Exec(ctx)
+	require.NoError(t, err)
+	tag := func(name string) *httptest.ResponseRecorder {
+		return srv.postJSON(t, "/api/v1/tags", map[string]any{"workspace_id": "ws-1", "name": name, "color": "green"}, "web-token")
+	}
+	rec := tag("Launch")
+	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	rec = tag("One too many")
+	require.Equal(t, http.StatusPaymentRequired, rec.Code, rec.Body.String())
+	require.Contains(t, rec.Body.String(), "250 tags")
+
+	// API keys: five that still work; revoked, expired, app-granted and AI assistant ones do not count.
+	key := func(id, client string, revoked, expires time.Time) {
+		t.Helper()
+		scope := "cli:full"
+		if id == "assistant" {
+			scope = "mcp:full"
+		}
+		_, err := srv.db.NewInsert().Model(&models.APIToken{
+			ID: id, UserID: "user-1", Name: id, ClientID: client, TokenHash: "hash-" + id, TokenPrefix: "op_", Scope: scope,
+			RevokedAt: revoked, ExpiresAt: expires,
+		}).Exec(ctx)
+		require.NoError(t, err)
+	}
+	now := time.Now().UTC()
+	key("revoked", "", now, time.Time{})
+	key("expired", "", time.Time{}, now.Add(-time.Hour))
+	key("app", "op_app_client", time.Time{}, time.Time{})
+	key("assistant", "", time.Time{}, time.Time{})
+	for index := range postmovoplans.MaxAPIKeys - 1 {
+		key(fmt.Sprintf("key-%d", index), "", time.Time{}, now.Add(time.Hour))
+	}
+	require.NoError(t, plans.CheckAPIKeys(ctx, "user-1"))
+	key("key-last", "", time.Time{}, time.Time{})
+	require.Contains(t, limited(plans.CheckAPIKeys(ctx, "user-1")), "5 API keys")
+}

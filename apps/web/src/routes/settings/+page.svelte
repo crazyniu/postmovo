@@ -39,6 +39,7 @@
 		developer: () => import('#lib/components/settings/DeveloperSettingsTab.svelte'),
 		integrations: () => import('#lib/postmovo/integrations/integrations-panel.svelte'),
 		refer: () => import('#lib/postmovo/referral/referral-panel.svelte'),
+		apps: () => import('#lib/postmovo/apps/apps-panel.svelte'),
 		general: () => import('#lib/components/settings/WorkspacePreferencesSettings.svelte'),
 		brand: () => import('#lib/components/settings/BrandSettingsTab.svelte'),
 		appearance: () => import('#lib/components/themes/theme-appearance-settings.svelte'),
@@ -324,6 +325,11 @@
 							{#if panels['refer']}
 								{@const ReferralPanel = panels['refer'].default}
 								<ReferralPanel />
+							{/if}
+						{:else if activeSettingsTab === 'apps'}
+							{#if panels['apps']}
+								{@const AppsPanel = panels['apps'].default}
+								<AppsPanel />
 							{/if}
 						{:else if activeSettingsTab === 'general'}
 							{#if panels['general']}

@@ -50,6 +50,7 @@
 	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { createQuery } from '@tanstack/svelte-query';
 	import TeamStats from '#lib/postmovo/team/team-stats.svelte';
+	import { memberSecurityQueryOptions } from '#lib/postmovo/team/member-security.ts';
 	import { featureVisibilityQueryOptions } from '#lib/postmovo/shell.ts';
 
 	type WorkspaceRole = 'admin' | 'editor' | 'approver' | 'viewer';
@@ -108,6 +109,8 @@
 	// PostMovo fork: access history is the admin-only audit log; people it is
 	// hidden from never ask for it.
 	const featureVisibility = createQuery(() => featureVisibilityQueryOptions());
+	// PostMovo fork: Buffer's 2FA column, as a mark beside each member for admins.
+	const memberSecurity = createQuery(() => memberSecurityQueryOptions(workspaceID, canManage));
 	const auditHidden = $derived((featureVisibility.data?.hidden ?? []).includes('audit_log'));
 	const reportInitialLoad = registerSettingsInitialLoad(SETTINGS_INITIAL_LOAD_PARTICIPANT.members);
 	$effect(() => {
@@ -786,6 +789,20 @@
 			{#if member.user_id === currentUserID}<span class="shrink-0 font-normal text-muted-foreground"
 					>{m.settings_member_you()}</span
 				>{/if}
+			{#if memberSecurity.data?.has(member.user_id)}
+				{@const on = memberSecurity.data.get(member.user_id)}
+				<span
+					class={[
+						'inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-0.5 text-[11px] leading-none font-normal',
+						on ? 'border-success/40 text-success-foreground' : 'text-muted-foreground'
+					]}
+					title={on ? m.postmovo_team_2fa_on_hint() : m.postmovo_team_2fa_off_hint()}
+					data-testid="team-member-2fa"
+				>
+					<ThemeIcon role="lock" class="size-3" />
+					{on ? m.postmovo_team_2fa_on() : m.postmovo_team_2fa_off()}
+				</span>
+			{/if}
 		</p>
 		{#if member.display_name}
 			<p class="truncate text-xs text-muted-foreground">{member.email}</p>

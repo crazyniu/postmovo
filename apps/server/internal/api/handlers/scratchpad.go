@@ -90,6 +90,10 @@ func (h *PublicationHandler) RegisterScratchpadRoutes(api huma.API) {
 		})
 	huma.Register(api, op("create-scratchpad-item", http.MethodPost, "", "Save working material without creating a post"),
 		func(ctx context.Context, in *createScratchpadInput) (*scratchpadItemOutput, error) {
+			// PostMovo fork: the plan's idea limit.
+			if err := h.checkPlanIdeas(ctx, in.Body.WorkspaceID); err != nil {
+				return nil, err
+			}
 			item, err := service.Create(ctx, actor(ctx), in.Body)
 			return &scratchpadItemOutput{Body: item}, scratchpadError(err)
 		})

@@ -64,6 +64,8 @@ type Limits struct {
 	ScheduledThreads         int64
 	Users                    int64
 	Workspaces               int64
+	// Ideas is how many ideas the organization keeps.
+	Ideas int64
 	// X reports whether the plan connects X channels.
 	X bool
 }
@@ -100,15 +102,15 @@ func NewService(db *bun.DB) *Service {
 
 func limitsFor(plan Plan, trial bool, paidChannels int) Limits {
 	if trial {
-		return Limits{Channels: Unlimited, ScheduledPostsPerChannel: Unlimited, ScheduledThreads: Unlimited, Users: Unlimited, Workspaces: Unlimited, X: true}
+		return Limits{Channels: Unlimited, ScheduledPostsPerChannel: Unlimited, ScheduledThreads: Unlimited, Users: Unlimited, Workspaces: Unlimited, Ideas: Unlimited, X: true}
 	}
 	switch plan {
 	case Essentials:
-		return Limits{Channels: int64(max(paidChannels, 1)), ScheduledPostsPerChannel: Unlimited, ScheduledThreads: Unlimited, Users: 1, Workspaces: 1, X: true}
+		return Limits{Channels: int64(max(paidChannels, 1)), ScheduledPostsPerChannel: Unlimited, ScheduledThreads: Unlimited, Users: 1, Workspaces: 1, Ideas: Unlimited, X: true}
 	case Team:
-		return Limits{Channels: int64(max(paidChannels, 1)), ScheduledPostsPerChannel: Unlimited, ScheduledThreads: Unlimited, Users: Unlimited, Workspaces: Unlimited, X: true}
+		return Limits{Channels: int64(max(paidChannels, 1)), ScheduledPostsPerChannel: Unlimited, ScheduledThreads: Unlimited, Users: Unlimited, Workspaces: Unlimited, Ideas: Unlimited, X: true}
 	default:
-		return Limits{Channels: FreeChannels, ScheduledPostsPerChannel: FreeScheduledPerChannel, ScheduledThreads: FreeScheduledThreads, Users: 1, Workspaces: 1}
+		return Limits{Channels: FreeChannels, ScheduledPostsPerChannel: FreeScheduledPerChannel, ScheduledThreads: FreeScheduledThreads, Users: 1, Workspaces: 1, Ideas: FreeIdeas}
 	}
 }
 

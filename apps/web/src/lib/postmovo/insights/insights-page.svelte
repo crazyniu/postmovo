@@ -2,6 +2,7 @@
 	// PostMovo fork: Buffer's Insights over upstream's analytics overview.
 	// Takeaways, the range and channel, a summary with two trends, the top
 	// posts and how each channel did. Upstream's Analytics stays for admins.
+	import SaveViewButton from '#lib/postmovo/views/save-view-button.svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { createInfiniteQuery, createQuery } from '@tanstack/svelte-query';
@@ -494,6 +495,9 @@
 	loading={initialLoading}
 	loadingLayout="list"
 >
+	{#snippet trailing()}
+		<SaveViewButton />
+	{/snippet}
 	{#snippet actions()}
 		<Button
 			variant="outline"

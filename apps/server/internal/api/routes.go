@@ -301,7 +301,7 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	accountLifecycleHandler.SetInvitationDecryptor(deps.TokenEncryptor)
 	accountLifecycleHandler.RegisterRoutes(api)
 
-	handlers.NewAPITokenHandler(deps.APITokenService, deps.Authenticator, deps.DB).RegisterRoutes(api)
+	handlers.NewAPITokenHandler(deps.APITokenService, deps.Authenticator, deps.DB).WithPlans(deps.Entitlement).RegisterRoutes(api)
 	handlers.NewExternalApplicationHandler(deps.ExternalApps, deps.DB, deps.Authenticator).RegisterRoutes(api)
 	handlers.NewExternalWebhookHandler(deps.ExternalWebhooks, deps.DB, deps.Authenticator).RegisterRoutes(api)
 	cliAuthHandler := handlers.NewCLIAuthHandler(deps.CLIAuthService, deps.Authenticator, deps.PublicURL)
@@ -445,12 +445,16 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	postingScheduleHandler.RegisterPostingGoals(api)
 	handlers.NewScorecardHandler(deps.DB, deps.Authenticator).RegisterRoutes(api)
 	handlers.NewIdeaBoardHandler(deps.DB, deps.Authenticator).RegisterRoutes(api)
-	handlers.NewTagsHandler(deps.DB, deps.Authenticator).RegisterRoutes(api)
+	handlers.NewTagsHandler(deps.DB, deps.Authenticator).WithPlans(deps.Entitlement).RegisterRoutes(api)
 	handlers.NewSavedRepliesHandler(deps.DB, deps.Authenticator).RegisterRoutes(api)
 	handlers.NewSnippetsHandler(deps.DB, deps.Authenticator).RegisterRoutes(api)
 	handlers.NewWorkspaceExternalIDsHandler(deps.DB, deps.Authenticator).RegisterRoutes(api)
 	handlers.NewPlansHandler(deps.DB, deps.Authenticator, deps.Entitlement).RegisterRoutes(api)
 	handlers.NewReferralsHandler(deps.DB, deps.Authenticator).RegisterRoutes(api)
+	// PostMovo fork: a person's saved views (Buffer's bookmark).
+	handlers.NewSavedViewsHandler(deps.DB, deps.Authenticator).RegisterRoutes(api)
+	// PostMovo fork: which members use two-step sign-in, for the team list.
+	handlers.NewMemberSecurityHandler(deps.DB, deps.Authenticator).RegisterRoutes(api)
 	handlers.NewPostTemplatesHandler(deps.DB, deps.Authenticator).RegisterRoutes(api)
 	feedReader := deps.WorkflowService
 	if feedReader == nil {

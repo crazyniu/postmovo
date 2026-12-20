@@ -1,6 +1,7 @@
 <script lang="ts">
 	// PostMovo fork: Buffer's Create page, Ideas as a board of named groups or
 	// a gallery. Ideas are Scratchpad items; groups and order are the fork's.
+	import SaveViewButton from '#lib/postmovo/views/save-view-button.svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { tick } from 'svelte';
@@ -217,6 +218,9 @@
 	loadingLayout="list"
 	contentLayout={view === 'board' ? 'fill' : 'document'}
 >
+	{#snippet trailing()}
+		<SaveViewButton />
+	{/snippet}
 	{#snippet actions()}
 		{#if canGenerate}
 			<Button variant="outline" onclick={() => (generateOpen = true)}>
