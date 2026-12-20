@@ -34,7 +34,7 @@ PostMovo is a fork of [OpenPost](https://github.com/getopenpost/openpost), licen
 - Work on a short-lived branch named `<type>/<short-slug>`, for example `feat/connect-sessions` or `fix/tiktok-privacy-default`.
 - Squash-merge into the trunk and delete the branch. The pull request title becomes the commit title, so it follows the commit rules below.
 - Pushing a branch, opening its pull request and merging it once checks pass are part of the normal flow and need no separate request. Never bypass the ruleset with administrator rights.
-- `main` is the production line. It does not exist yet. Create it, and merge into it, only with the owner's confirmation.
+- `main` is the production line: it points at the commit that is live. Move it only with the owner's confirmation, to a commit that is already on the trunk.
 - Upstream's rules to commit straight to `main` and to push only when asked do not apply here.
 
 ## Commits
