@@ -11,6 +11,7 @@
 	import { sidebarPreferences } from '#lib/stores/sidebar-preferences.svelte.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { refreshPublishViews } from '#lib/postmovo/publish/api.ts';
+	import { composerHeader } from './composer-header.svelte.ts';
 	import {
 		composerModalTarget,
 		isComposerRoute,
@@ -89,7 +90,12 @@
 	<Dialog.Content
 		showCloseButton={false}
 		mobileLayout="fullscreen"
-		class="flex flex-col gap-0 overflow-hidden p-0 text-sm sm:top-6 sm:h-[calc(100dvh-3rem)] sm:max-h-none sm:max-w-[min(78rem,calc(100%-3rem))] sm:translate-y-0"
+		class={[
+			'flex flex-col gap-0 overflow-hidden p-0 text-sm sm:max-h-none sm:translate-y-0',
+			composerHeader.expanded
+				? 'sm:top-2 sm:h-[calc(100dvh-1rem)] sm:max-w-[calc(100%-1rem)]'
+				: 'sm:top-6 sm:h-[calc(100dvh-3rem)] sm:max-w-[min(78rem,calc(100%-3rem))]'
+		]}
 		data-testid="composer-modal"
 	>
 		{#if mode}

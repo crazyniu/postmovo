@@ -111,6 +111,9 @@
 	import SnippetsMenu from '#lib/postmovo/snippets/snippets-menu.svelte';
 	import EmojiPicker from '#lib/postmovo/emoji/emoji-picker.svelte';
 	import FormatMenu from '#lib/postmovo/format/format-menu.svelte';
+	import { composerHeader } from '#lib/postmovo/composer/composer-header.svelte.ts';
+	import ComposerTags from '#lib/postmovo/composer/composer-tags.svelte';
+	import ComposerTools from '#lib/postmovo/composer/composer-tools.svelte';
 	import { formatText } from '#lib/postmovo/format/unicode-format.ts';
 	import { overLimitHighlights } from '#lib/postmovo/format/over-limit.ts';
 	import { snippetsQueryOptions } from '#lib/postmovo/snippets/api.ts';
@@ -4901,6 +4904,42 @@
 		editor.insertText(text);
 		if (focus) editor.focus();
 	}
+	// PostMovo fork: Buffer's Tools panel takes the side panel's place; Tools
+	// and Preview sit in the frame's title bar.
+	let toolsOpen = $state(false);
+	function toggleTools() {
+		toolsOpen = !toolsOpen;
+		if (toolsOpen) compactPreviewOpen = false;
+	}
+	function togglePreviewPanel() {
+		if (toolsOpen) {
+			toolsOpen = false;
+			if (wideLayout.current) {
+				if (!sidePreviewVisible) toggleSidePreview();
+				return;
+			}
+		}
+		showPreview();
+	}
+	const previewPanelShown = $derived(
+		!toolsOpen && (wideLayout.current ? sidePreviewVisible : compactPreviewOpen)
+	);
+	// A template or snippet goes where the cursor is; an account's own version
+	// has no shared editor, so there it is added to the end of the post.
+	function insertFromTools(text: string) {
+		const index = activePostIndex;
+		if (postEditors[index]) {
+			insertIntoPost(index, text);
+			return;
+		}
+		const post = posts[index];
+		if (!post) return;
+		const content = post.content.trim() ? `${post.content}\n\n${text}` : text;
+		posts = posts.map((entry, at) => (at === index ? { ...entry, content } : entry));
+	}
+	$effect(() =>
+		composerHeader.fill({ leading: composerHeaderLeading, actions: composerHeaderActions })
+	);
 	const mentionMinimumQueryLength = $derived(
 		activeVariantAccount
 			? accountMentionMinimumQueryLength(
@@ -5359,6 +5398,48 @@
 {/snippet}
 
 <!-- Controls shared by the phone and desktop composer toolbars. -->
+{#snippet composerHeaderLeading()}
+	{#if selectedWorkspaceId}
+		<ComposerTags workspaceId={selectedWorkspaceId} {publicationId} disabled={isSubmitting} />
+	{/if}
+{/snippet}
+
+{#snippet composerHeaderActions()}
+	<Button
+		variant={toolsOpen ? 'secondary' : 'ghost'}
+		size="sm"
+		class="h-11 gap-1.5 md:h-8"
+		aria-pressed={toolsOpen}
+		onclick={toggleTools}
+		data-testid="composer-tools-toggle"
+	>
+		<ThemeIcon role="plugin" class="size-4" />
+		<span class="max-sm:sr-only">{m.common_tools()}</span>
+	</Button>
+	{#if desktopComposerControls.current && (wideLayout.current || sidePreviewAccount)}
+		<Button
+			variant={previewPanelShown ? 'secondary' : 'ghost'}
+			size="sm"
+			class="h-11 gap-1.5 md:h-8"
+			aria-pressed={previewPanelShown}
+			onclick={togglePreviewPanel}
+			data-testid="composer-side-preview-toggle"
+		>
+			<ThemeIcon role="eye" class="size-4" />
+			<span class="max-sm:sr-only">{m.compose_preview()}</span>
+		</Button>
+	{/if}
+{/snippet}
+
+{#snippet composerTools()}
+	<ComposerTools
+		workspaceId={selectedWorkspaceId}
+		{publicationId}
+		text={posts[activePostIndex]?.content ?? ''}
+		onInsert={insertFromTools}
+	/>
+{/snippet}
+
 {#snippet socialSetControl()}
 	{#if selectedWorkspaceId && accounts.length === 0 && !accountControlLoading && !accountLoadError && canConnectAccounts}
 		<!-- First run: the destination slot connects an account in place and keeps the draft. -->
@@ -5389,6 +5470,7 @@
 			onToggle={(account) => toggleAccount(account.id)}
 			onSelectAll={selectAllAccounts}
 			onClearAll={clearAllAccounts}
+			onConnect={canConnectAccounts ? () => void openConnectDialog() : undefined}
 		/>
 	{/if}
 {/snippet}
@@ -5590,20 +5672,6 @@
 				>
 					<ThemeIcon role="settings" class="size-4" />
 				</Button>
-
-				<Button
-					variant="ghost"
-					size="icon"
-					class={['text-muted-foreground', !wideLayout.current && !sidePreviewAccount && 'hidden']}
-					onclick={() => showPreview()}
-					aria-label={wideLayout.current && sidePreviewVisible
-						? m.compose_hide_preview()
-						: m.compose_show_preview()}
-					aria-pressed={wideLayout.current ? sidePreviewVisible : undefined}
-					data-testid="composer-side-preview-toggle"
-				>
-					<ThemeIcon role="eye" class="size-4" />
-				</Button>
 			</div>
 		</div>
 	{/if}
@@ -5728,7 +5796,13 @@
 					onCreateAnother={resetAfterDeliveryFeedback}
 				/>
 			{/if}
-			<div class="mx-auto w-full max-w-2xl px-3 py-4 md:px-6 md:py-6">
+			<!-- PostMovo fork: the writing column grows with the expanded dialog. -->
+			<div
+				class={[
+					'mx-auto w-full px-3 py-4 md:px-6 md:py-6',
+					composerHeader.expanded ? 'max-w-4xl' : 'max-w-2xl'
+				]}
+			>
 				{#if error}
 					<InlineNotice
 						tone="error"
@@ -6097,8 +6171,11 @@
 						</div>
 					{/key}
 				{:else}
-					<!-- Posts -->
-					<div class="space-y-0">
+					<!-- Posts. PostMovo fork: framed as a card, like Buffer's editor. -->
+					<div
+						class="space-y-0 rounded-xl border bg-card px-4 pt-2 pb-1 transition-colors focus-within:border-primary/50"
+						data-testid="composer-editor-card"
+					>
 						{#if undoReorderIDs}<Button variant="ghost" size="sm" onclick={undoThreadReorder}
 								>{m.interaction_reorder_undo()}</Button
 							>{/if}
@@ -6538,7 +6615,15 @@
 				{/if}
 			</div>
 		</div>
-		{#if wideLayout.current && sidePreviewVisible && sidePreviewAccount && !activeVariantAccount}
+		{#if wideLayout.current && toolsOpen}
+			<aside
+				class="flex w-[22rem] shrink-0 flex-col border-s bg-muted/20"
+				aria-label={m.common_tools()}
+				data-testid="composer-tools-panel"
+			>
+				{@render composerTools()}
+			</aside>
+		{:else if wideLayout.current && sidePreviewVisible && sidePreviewAccount && !activeVariantAccount}
 			{@const sidePreviewModel = previewForAccount(sidePreviewAccount)}
 			<aside
 				class="flex w-[22rem] shrink-0 flex-col border-s bg-muted/20"
@@ -6597,6 +6682,21 @@
 		</p>
 	{/if}
 {/snippet}
+
+{#if !wideLayout.current}
+	<Sheet.Root bind:open={toolsOpen}>
+		<Sheet.Content
+			side={desktopComposerControls.current ? 'right' : 'bottom'}
+			class="w-full! gap-0 p-0 max-sm:max-h-[90dvh] max-sm:rounded-t-xl sm:max-w-md!"
+			data-testid="composer-tools-sheet"
+		>
+			<Sheet.Header class="sr-only">
+				<Sheet.Title>{m.common_tools()}</Sheet.Title>
+			</Sheet.Header>
+			{@render composerTools()}
+		</Sheet.Content>
+	</Sheet.Root>
+{/if}
 
 {#if !wideLayout.current && sidePreviewAccount}
 	<Sheet.Root bind:open={compactPreviewOpen}>
