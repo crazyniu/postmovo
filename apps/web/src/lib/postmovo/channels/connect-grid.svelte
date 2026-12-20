@@ -1,15 +1,10 @@
 <script lang="ts" generics="P extends { platform: string }">
 	// PostMovo's connect dialog: one tile per network with the kinds of account
 	// it takes. Choosing a tile goes straight to that network's sign-in.
-	import PlatformIcon from '#lib/components/platform-icon.svelte';
 	import { ProtectedIcon } from '@openpost/ui/themes/icons/index';
-	import { getPlatformColor } from '#lib/utils.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { networkAccountKinds } from './connect-grid.ts';
-	import youtube from '../../../../../../assets/logos/youtube.svg?raw';
-
-	// YouTube's brand rules ask for its own full-colour mark, never a recoloured one.
-	const youtubeMark = youtube.replace('<svg ', '<svg aria-hidden="true" class="w-8 h-auto" ');
+	import PlatformTile from '../platform-tile.svelte';
 
 	let {
 		providers,
@@ -48,21 +43,19 @@
 				aria-busy={busy}
 				onclick={() => onselect(provider)}
 			>
-				<span
-					class={`flex size-10 items-center justify-center rounded-[10px] ${provider.platform === 'youtube' && !busy ? 'border bg-white' : getPlatformColor(provider.platform)}`}
-				>
-					{#if provider.platform === 'youtube' && !busy}
-						<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-						{@html youtubeMark}
-					{:else if busy}
+				{#if busy}
+					<span class="flex size-10 items-center justify-center rounded-[10px] bg-muted">
 						<ProtectedIcon
 							icon="loading"
-							class="size-5 animate-spin text-white motion-reduce:animate-none"
+							class="size-5 animate-spin text-muted-foreground motion-reduce:animate-none"
 						/>
-					{:else}
-						<PlatformIcon platform={provider.platform} class="size-5 text-white" />
-					{/if}
-				</span>
+					</span>
+				{:else}
+					<PlatformTile
+						platform={provider.platform}
+						class="size-10 rounded-[10px] [&_svg]:size-5"
+					/>
+				{/if}
 				<span class="grid min-w-0 gap-0.5">
 					<span class="truncate text-sm font-medium">{title(provider)}</span>
 					{#if detail}

@@ -1,18 +1,10 @@
 <script lang="ts">
-	import PlatformIcon from '#lib/components/platform-icon.svelte';
+	import PlatformTile from '#lib/postmovo/platform-tile.svelte';
 	import * as Avatar from '@openpost/ui/components/avatar';
-	import { cn, getPlatformColor, getPlatformKey } from '#lib/utils.ts';
+	import { cn } from '#lib/utils.ts';
 	import { monogramFor } from '@openpost/ui/components/avatar/monogram.js';
-	import youtubeIcon from '../../../../../assets/logos/youtube.svg?raw';
 
-	// PostMovo fork: every channel carries its platform badge, as in Buffer. YouTube shows its
-	// official full-colour icon, unaltered and at least 12px tall (YouTube API branding
-	// guidelines), cropped to the icon on a solid tile; the other platforms keep a white
-	// glyph on their brand colour.
-	const youtubeBadge = youtubeIcon
-		.replace(/viewBox="[^"]*"/, 'viewBox="102 119 398 278"')
-		.replace(/<title>[^<]*<\/title>/, '')
-		.replace('<svg ', '<svg aria-hidden="true" class="h-[13px] w-auto" ');
+	// PostMovo fork: every channel carries its platform badge, as in Buffer.
 
 	interface Props {
 		name: string;
@@ -34,7 +26,6 @@
 		'data-testid': testId
 	}: Props = $props();
 
-	const isYouTube = $derived(getPlatformKey(platform) === 'youtube');
 	// At the small size the corner badge covers a second letter, so keep only the first.
 	const fallback = $derived.by(() => {
 		const monogram = monogramFor(name, handle);
@@ -77,28 +68,18 @@
 				/>
 			{/if}
 			<Avatar.Fallback class={avatarLoaded ? 'invisible' : ''}>{fallback}</Avatar.Fallback>
-			{#if isYouTube}
-				<span
-					class="absolute -end-1.5 -bottom-1 z-10 flex items-center rounded-[4px] bg-white px-px ring-2 ring-background"
-				>
-					<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-					{@html youtubeBadge}
-				</span>
-			{:else}
-				<span
-					class={cn(
-						'absolute -end-1 -bottom-1 z-10 flex items-center justify-center rounded-[4px] text-white ring-2 ring-background',
-						getPlatformColor(platform),
-						size === 'sm'
-							? 'size-3.5 [&_svg]:size-2.5'
-							: size === 'lg'
-								? 'size-[18px] [&_svg]:size-3'
-								: 'size-4 [&_svg]:size-2.5'
-					)}
-				>
-					<PlatformIcon {platform} />
-				</span>
-			{/if}
+			<!-- The badge stays inside the avatar's corner so it never reaches the name beside it. -->
+			<PlatformTile
+				{platform}
+				class={cn(
+					'absolute -end-0.5 -bottom-0.5 z-10 rounded-[3px] ring-[1.5px] ring-background',
+					size === 'sm'
+						? 'size-3 [&_svg]:size-2'
+						: size === 'lg'
+							? 'size-4 [&_svg]:size-[11px]'
+							: 'size-3.5 [&_svg]:size-[9px]'
+				)}
+			/>
 		</span>
 	{/snippet}
 </Avatar.Root>
