@@ -69,6 +69,34 @@ function isHiddenListItem(node: Node) {
   return others.length === 0 && link?.type === "link" && isHiddenDocsHref(link.url);
 }
 
+function links(node: Node): Node[] {
+  return (node.children ?? []).flatMap((child) =>
+    child.type === "link" ? [child] : isCode(child) ? [] : links(child),
+  );
+}
+
+/** A table row whose links all lead to pages that are left out. */
+function isHiddenTableRow(node: Node) {
+  if (node.type !== "tableRow") return false;
+  const targets = links(node);
+  return targets.length > 0 && targets.every((link) => isHiddenDocsHref(link.url));
+}
+
+/** `pages` of a `meta.json` without hidden pages, and without a separator left over nothing. */
+function publishedPages(pages: unknown[], folder: string) {
+  const kept = pages.filter((item) => {
+    if (typeof item !== "string") return true;
+    if (isHiddenDocsHref(item.match(/\]\(([^)]+)\)$/u)?.[1])) return false;
+    if (/^[\w-]+$/u.test(item)) return !isHiddenDocsHref(`${folder}/${item}`);
+    return true;
+  });
+  const isSeparator = (item: unknown) => typeof item === "string" && /^---.*---$/u.test(item);
+  return kept.filter(
+    (item, index) =>
+      !isSeparator(item) || (index + 1 < kept.length && !isSeparator(kept[index + 1])),
+  );
+}
+
 function rewrite(parent: Node, page: string) {
   if (!parent.children) return;
   const children: Node[] = [];
@@ -90,7 +118,7 @@ function rewrite(parent: Node, page: string) {
         }
       }
     }
-    if (isHiddenListItem(child)) continue;
+    if (isHiddenListItem(child) || isHiddenTableRow(child)) continue;
     if (child.type === "text" && typeof child.value === "string") {
       child.value = postmovoDocsText(child.value, page);
     }
@@ -114,7 +142,7 @@ function rewrite(parent: Node, page: string) {
 
 /**
  * Remark plugin: PostMovo's name in prose and prose attributes, and no links to pages that are
- * left out. It runs after heading ids are assigned, so anchors keep upstream's ids and links
+ * left out (a list item, card or table row that only leads to one is dropped). It runs after heading ids are assigned, so anchors keep upstream's ids and links
  * from the app, redirects and other pages still land. Code is never touched.
  */
 export function remarkPostmovoDocs() {
@@ -155,19 +183,15 @@ export function postmovoDocsSource<Source extends { files: SourceFile[] }>(sourc
       };
     }
     if (file.type === "meta" && Array.isArray(data.pages)) {
-      data.pages = data.pages
-        .filter(
-          (item) =>
-            typeof item !== "string" || !isHiddenDocsHref(item.match(/\]\(([^)]+)\)$/u)?.[1]),
-        )
-        .map((item) =>
-          typeof item === "string"
-            ? item.replace(
-                /\[([^\]]*)\]\((?=[^)]*\)$)/u,
-                (_, label) => `[${postmovoDocsText(label, file.path)}](`,
-              )
-            : item,
-        );
+      const folder = `/${file.path.replace(/\/?meta\.json$/u, "")}`.replace(/\/$/u, "");
+      data.pages = publishedPages(data.pages, folder).map((item) =>
+        typeof item === "string"
+          ? item.replace(
+              /\[([^\]]*)\]\((?=[^)]*\)$)/u,
+              (_, label) => `[${postmovoDocsText(label, file.path)}](`,
+            )
+          : item,
+      );
     }
   }
   return { ...source, files };

@@ -97,13 +97,6 @@ test.describe("retained routes", () => {
 
   test("moved guides keep their public routes", async ({ request }) => {
     for (const [oldPath, replacement] of [
-      ["/guides/video-editor", "/video-editor"],
-      ["/guides/image-editor", "/image-editor"],
-      ["/guides/quick-cut", "/video-editor/quick-trim"],
-      ["/guides/recording", "/video-editor/recorder"],
-      ["/video-editor/quick-cut-and-recorder", "/video-editor/quick-trim"],
-      ["/video-editor/color-motion-and-effects", "/video-editor/color"],
-      ["/video-editor/transcript-and-audio", "/video-editor/speech"],
       ["/guides/automation", "/automate"],
       ["/guides/sdk", "/automate/sdk"],
       ["/guides/cli", "/automate/cli"],
@@ -115,7 +108,8 @@ test.describe("retained routes", () => {
     }
   });
 
-  // PostMovo does not publish the self-hosting section, so its URLs end at the docs home. The
+  // PostMovo does not publish self-hosting or the features customers cannot use
+  // (`postmovoHiddenDocsRoutes`), so their URLs end at the docs home. The
   // public site drops upstream's older redirects into it (`postmovo-prune-public-site.mjs`).
   test("unpublished guides resolve to the docs home", async ({ request }) => {
     const unpublished = [
@@ -124,6 +118,19 @@ test.describe("retained routes", () => {
       ...socialNetworks.map((network) => `/docs/self-hosting/integrations/${network}`),
       "/docs/self-hosting/integrations/meta-platforms",
       "/docs/guides/mobile-app",
+      "/docs/video-editor",
+      "/docs/video-editor/timeline",
+      "/docs/image-editor",
+      "/docs/image-editor/layers",
+      "/docs/workflows",
+      "/docs/workflows/editor",
+      "/docs/guides/studio",
+      "/docs/guides/visuals",
+      "/docs/guides/screenshot-templates",
+      "/docs/guides/messages",
+      "/docs/guides/find-people",
+      "/docs/mcp/mcp-guide/video-editing",
+      "/docs/mcp/mcp-guide/image-editing",
     ];
     for (const path of unpublished) {
       const response = await request.get(path);

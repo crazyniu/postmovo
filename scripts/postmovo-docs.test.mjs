@@ -94,7 +94,31 @@ test("links to pages that are left out lose their target or their line", () => {
   );
 });
 
+test("a table row that only leads to pages that are left out is dropped", () => {
+  const source = [
+    "| Choice | Result |",
+    "| --- | --- |",
+    "| **Upload** | A file from [Media](/guides/media-library) |",
+    "| **Design an image** | A new [Image Editor](/image-editor) design |",
+    "| **Plain** | No link at all |",
+  ].join("\n");
+  assert.equal(
+    postmovoDocsMarkdown(source),
+    [
+      "| Choice | Result |",
+      "| --- | --- |",
+      "| **Upload** | A file from [Media](/guides/media-library) |",
+      "| **Plain** | No link at all |",
+    ].join("\n"),
+  );
+});
+
 test("only the unpublished sections are hidden", () => {
+  assert.equal(isHiddenDocsPage("workflows/index.mdx"), true);
+  assert.equal(isHiddenDocsPage("guides/studio.mdx"), true);
+  assert.equal(isHiddenDocsPage("mcp/mcp-guide/video-editing.mdx"), true);
+  assert.equal(isHiddenDocsPage("mcp/mcp-guide/index.mdx"), false);
+  assert.equal(isHiddenDocsPage("automate/n8n/index.mdx"), false);
   assert.equal(isHiddenDocsPage("self-hosting/integrations/x.mdx"), true);
   assert.equal(isHiddenDocsPage("self-hosting/meta.json"), true);
   assert.equal(isHiddenDocsPage("guides/mobile-app.mdx"), true);

@@ -10,12 +10,38 @@
 export const postmovoDocsName = "PostMovo";
 
 /**
- * Routes left out of the published docs, with everything below them.
- * - `/self-hosting`: PostMovo is a hosted service; running it yourself is not offered yet.
- * - `/guides/mobile-app`: describes upstream's mobile app; PostMovo has none.
- * Removing a route here publishes it again, in PostMovo's name.
+ * Routes left out of the published docs, with everything below them. Removing a route here
+ * publishes it again, in PostMovo's name; remove its redirect in `apps/docs/public/_redirects`
+ * too.
+ *
+ * Most are features customers cannot use: the areas `DefaultAdminOnlyFeatures` hides
+ * (`apps/server/internal/config/postmovo_features.go`). Publish a guide when its area is released.
  */
-export const postmovoHiddenDocsRoutes = Object.freeze(["/self-hosting", "/guides/mobile-app"]);
+export const postmovoHiddenDocsRoutes = Object.freeze([
+  // PostMovo is a hosted service; running it yourself is not offered yet.
+  "/self-hosting",
+  // Describes upstream's mobile app; PostMovo has none.
+  "/guides/mobile-app",
+  // Studio: the video editor, quick trim and recorder.
+  "/video-editor",
+  // Studio: the image editor.
+  "/image-editor",
+  // Automations: workflows and automatic reposts.
+  "/workflows",
+  // Studio: templates, prompts and voice profiles.
+  "/guides/studio",
+  // Creative tools: memes and text cards in the composer.
+  "/guides/visuals",
+  // Creative tools: screenshot templates.
+  "/guides/screenshot-templates",
+  // Messages: direct messages in the inbox.
+  "/guides/messages",
+  // Grow: engagement automation.
+  "/guides/find-people",
+  // Studio: the MCP tools that edit an open video or design, closed with it.
+  "/mcp/mcp-guide/video-editing",
+  "/mcp/mcp-guide/image-editing",
+]);
 
 const docsOrigin = "https://postmovo.com/docs";
 
@@ -121,10 +147,23 @@ const hiddenElement = new RegExp(
   "gmu",
 );
 const hiddenLink = new RegExp(`\\[([^\\]]*)\\]\\(${hiddenTarget}\\)`, "gu");
+const anyLink = /\[[^\]]*\]\([^)\s]*\)/gu;
+
+// A table row whose links all lead to hidden pages describes something that is left out.
+function dropHiddenTableRows(chunk) {
+  return chunk
+    .split("\n")
+    .filter((line) => {
+      if (!/^\s*\|/u.test(line)) return true;
+      const links = line.match(anyLink) ?? [];
+      return links.length === 0 || links.some((link) => link.replace(hiddenLink, "") !== "");
+    })
+    .join("\n");
+}
 
 function rewriteProse(chunk, page) {
   const kept = [];
-  const masked = chunk
+  const masked = dropHiddenTableRows(chunk)
     .replace(hiddenListItem, "")
     .replace(hiddenElement, "")
     .replace(hiddenLink, "$1")
@@ -140,7 +179,8 @@ function rewriteProse(chunk, page) {
 
 /**
  * A Markdown or MDX document with PostMovo's name in its prose and without links to hidden
- * pages: a list item or card that only links to one is dropped, any other link keeps its text.
+ * pages: a list item or card that only links to one is dropped, and so is a table row whose
+ * links all do; any other link keeps its text.
  * Fenced code and everything `notProse` matches stay byte for byte.
  */
 export function postmovoDocsMarkdown(markdown, page = "") {
