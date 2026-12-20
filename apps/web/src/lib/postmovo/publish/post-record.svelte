@@ -1,0 +1,111 @@
+<script lang="ts">
+	// PostMovo fork: the record of a post that is out, going out or failed. One
+	// readable column (what was posted, how it went on each channel, results)
+	// beside a compact preview, with the activity log closed until asked for.
+	import type { Snippet } from 'svelte';
+	import { Badge } from '@openpost/ui/components/badge';
+	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
+	import type { components } from '#lib/api/types.js';
+	import { m } from '#lib/paraglide/messages.js';
+	import { publicationStatusLabel, publicationStatusTone } from '#lib/publication-status.ts';
+
+	type Publication = components['schemas']['PublicationResponse'];
+	type Rendition = NonNullable<Publication['renditions']>[number];
+
+	let {
+		publication,
+		when,
+		blocks,
+		notices,
+		results,
+		channel,
+		preview,
+		history
+	}: {
+		publication: Publication;
+		when: string;
+		blocks: { id: string; title: string; body: string }[];
+		notices: Snippet;
+		results?: Snippet;
+		channel: Snippet<[Rendition]>;
+		preview?: Snippet;
+		history: Snippet;
+	} = $props();
+
+	// The log is long and rarely needed: it loads when first opened.
+	let historyOpen = $state(false);
+	const renditions = $derived(publication.renditions ?? []);
+</script>
+
+<div
+	class={[
+		'mx-auto grid w-full max-w-6xl gap-6',
+		preview && 'lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-start'
+	]}
+	data-testid="post-record"
+>
+	<div class="min-w-0 space-y-6">
+		{@render notices()}
+
+		<section class="rounded-xl border bg-card p-4 sm:p-5" data-testid="post-record-summary">
+			<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+				<Badge tone={publicationStatusTone(publication.status)}
+					>{publicationStatusLabel(publication.status)}</Badge
+				>
+				<span>{when}</span>
+			</div>
+			<div class="mt-3 space-y-4">
+				{#each blocks as block, index (block.id)}
+					<div class={[index > 0 && 'border-t pt-4']}>
+						{#if block.title && block.title !== publication.title}
+							<h2 class="font-semibold">{block.title}</h2>
+						{/if}
+						{#if block.body}
+							<p class="leading-7 [overflow-wrap:anywhere] whitespace-pre-wrap">{block.body}</p>
+						{/if}
+					</div>
+				{/each}
+			</div>
+		</section>
+
+		<section aria-labelledby="post-record-channels">
+			<h2 id="post-record-channels" class="mb-2 text-sm font-semibold">
+				{m.postmovo_sidebar_channels()}
+			</h2>
+			<div class="divide-y rounded-xl border bg-card px-4" data-testid="post-record-channels">
+				{#each renditions as rendition (rendition.id)}
+					{@render channel(rendition)}
+				{/each}
+			</div>
+		</section>
+
+		{@render results?.()}
+
+		<details
+			class="group rounded-xl border bg-card"
+			bind:open={historyOpen}
+			data-testid="post-record-activity"
+		>
+			<summary
+				class="flex cursor-pointer list-none items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [&::-webkit-details-marker]:hidden"
+			>
+				<ThemeIcon role="history" class="size-4 text-muted-foreground" />
+				<span class="flex-1">{m.postmovo_post_record_activity()}</span>
+				<ThemeIcon
+					role="chevron-down"
+					class="size-4 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none"
+				/>
+			</summary>
+			{#if historyOpen}
+				<div class="border-t px-4 py-4">{@render history()}</div>
+			{/if}
+		</details>
+	</div>
+
+	{#if preview}
+		<aside class="min-w-0" aria-labelledby="post-record-preview">
+			<h2 id="post-record-preview" class="mb-2 text-sm font-semibold">{m.compose_preview()}</h2>
+			{@render preview()}
+		</aside>
+	{/if}
+</div>

@@ -14,9 +14,15 @@
 	import { settingLabel } from '#lib/setting-label.ts';
 	let {
 		publication,
-		accounts
-	}: { publication: components['schemas']['PublicationResponse']; accounts: SocialAccount[] } =
-		$props();
+		accounts,
+		// PostMovo fork: the post record page tucks each channel's settings under
+		// a closed "Post settings" disclosure instead of listing them in full.
+		settingsDisclosure = false
+	}: {
+		publication: components['schemas']['PublicationResponse'];
+		accounts: SocialAccount[];
+		settingsDisclosure?: boolean;
+	} = $props();
 
 	const scalarSchema = z.union([z.string(), z.number(), z.boolean()]);
 	const jsonSchema = z.json();
@@ -149,34 +155,47 @@
 				<p class="whitespace-pre-wrap">{rendition.body}</p>
 				<p class="text-sm text-destructive">{m.review_account_missing()}</p>
 			{/if}
-			{#each rendition.segments?.length ? rendition.segments : [null] as segment, index (segment?.id ?? rendition.id)}
-				{@const title = segment?.title?.trim()
-					? segment.title
-					: rendition.title || publication.title}
-				{@const description = segment?.description?.trim()
-					? segment.description
-					: rendition.description}
-				{@const values = { ...rendition.settings, ...segment?.settings }}
-				<dl
-					class="grid gap-2 text-sm"
-					aria-label={(rendition.segments?.length ?? 0) > 1 ? String(index + 1) : undefined}
-				>
-					{#if title}<div class="grid min-w-0 gap-1">
-							<dt class="font-medium">{m.workflows_sample_title()}</dt>
-							<dd class="break-words whitespace-pre-wrap">{title}</dd>
-						</div>{/if}
-					{#if description}<div class="grid min-w-0 gap-1">
-							<dt class="font-medium">{m.common_description()}</dt>
-							<dd class="break-words whitespace-pre-wrap">{description}</dd>
-						</div>{/if}
-					{#each settingRows(rendition, values).filter((row) => row.key !== 'first_comment' || index === 0) as row (row.key)}
-						<div class="grid min-w-0 gap-1">
-							<dt class="font-medium">{row.label}</dt>
-							<dd class="break-words whitespace-pre-wrap">{row.value}</dd>
-						</div>
-					{/each}
-				</dl>
-			{/each}
+			{#snippet settingLists()}
+				{#each rendition.segments?.length ? rendition.segments : [null] as segment, index (segment?.id ?? rendition.id)}
+					{@const title = segment?.title?.trim()
+						? segment.title
+						: rendition.title || publication.title}
+					{@const description = segment?.description?.trim()
+						? segment.description
+						: rendition.description}
+					{@const values = { ...rendition.settings, ...segment?.settings }}
+					<dl
+						class="grid gap-2 text-sm"
+						aria-label={(rendition.segments?.length ?? 0) > 1 ? String(index + 1) : undefined}
+					>
+						{#if title}<div class="grid min-w-0 gap-1">
+								<dt class="font-medium">{m.workflows_sample_title()}</dt>
+								<dd class="break-words whitespace-pre-wrap">{title}</dd>
+							</div>{/if}
+						{#if description}<div class="grid min-w-0 gap-1">
+								<dt class="font-medium">{m.common_description()}</dt>
+								<dd class="break-words whitespace-pre-wrap">{description}</dd>
+							</div>{/if}
+						{#each settingRows(rendition, values).filter((row) => (row.key !== 'first_comment' || index === 0) && !(settingsDisclosure && (row.key === 'title' || row.key === 'description'))) as row (row.key)}
+							<div class="grid min-w-0 gap-1">
+								<dt class="font-medium">{row.label}</dt>
+								<dd class="break-words whitespace-pre-wrap">{row.value}</dd>
+							</div>
+						{/each}
+					</dl>
+				{/each}
+			{/snippet}
+			{#if settingsDisclosure}
+				<details class="rounded-lg border bg-card text-sm">
+					<summary
+						class="cursor-pointer rounded-lg px-3 py-2 font-medium select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+						>{m.compose_post_settings()}</summary
+					>
+					<div class="grid gap-3 border-t px-3 py-3">{@render settingLists()}</div>
+				</details>
+			{:else}
+				{@render settingLists()}
+			{/if}
 		</section>
 	{/each}
 </div>

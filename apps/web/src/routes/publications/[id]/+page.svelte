@@ -10,7 +10,6 @@
 		duplicatePublicationAsDraft
 	} from '#lib/publications/post-actions.ts';
 	import { publicationDeleteKind, publicationMenuEntries } from '#lib/publications/post-menu.ts';
-	import { Badge } from '@openpost/ui/components/badge';
 	import { writeClipboardText } from '#lib/clipboard.ts';
 	import { toUserMessage } from '#lib/errors.ts';
 	import { buildDeliveryReport } from '#lib/delivery-report.ts';
@@ -25,6 +24,7 @@
 	import { Button } from '@openpost/ui/components/button';
 	import PageContainer from '#lib/components/page-container.svelte';
 	import ComposerFrame from '#lib/postmovo/composer/composer-frame.svelte';
+	import PostRecord from '#lib/postmovo/publish/post-record.svelte';
 	import { composerModal, composerPlace } from '#lib/postmovo/composer/composer-modal.ts';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import PublicationReviewControl from '#lib/components/publication-review-control.svelte';
@@ -40,7 +40,6 @@
 	import * as Sheet from '@openpost/ui/components/sheet';
 	import { ui } from '#lib/stores/ui.svelte.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { publicationStatusLabel, publicationStatusTone } from '#lib/publication-status.ts';
 	import { getLocaleTag } from '#lib/i18n.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { isConfinedApprover } from '#lib/app-navigation.ts';
@@ -323,7 +322,8 @@
 		)?.social_account_id;
 		await goto(
 			resolve(
-				accountID ? `/settings?tab=accounts&account_id=${accountID}` : '/settings?tab=accounts'
+				// PostMovo fork: channels are fixed in Settings › Channels.
+				accountID ? `/settings?tab=channels&account_id=${accountID}` : '/settings?tab=channels'
 			)
 		);
 	}
@@ -462,13 +462,38 @@
 	>
 </svelte:head>
 
+{#snippet recordPreview()}
+	{#if publication}
+		<PublicationReviewPreview
+			{publication}
+			accounts={accountsQuery.data ?? []}
+			settingsDisclosure
+		/>
+	{/if}
+{/snippet}
+{#snippet recordResults()}
+	{#if publication}
+		{#key publication.id}
+			<PublicationResults
+				workspaceId={publication.workspace_id}
+				publicationId={publication.id}
+				hasLinks={hasPublishedLinks}
+				accountLabel={(accountId) => {
+					const rendition = publication?.renditions?.find(
+						(item) => item.social_account_id === accountId
+					);
+					return rendition && renditionLabel(rendition);
+				}}
+				onreuse={canEdit ? copyAsDraft : undefined}
+				reusing={copying}
+			/>
+		{/key}
+	{/if}
+{/snippet}
+
 {#if !hasLoaded || (error && !publication) || (publication && readOnlyPublication)}
 	<PageContainer
-		title={!hasLoaded
-			? m.publication_edit_loading_title()
-			: publication
-				? publication.title || m.publication_detail_title()
-				: m.publication_detail_title()}
+		title={!hasLoaded ? m.publication_edit_loading_title() : m.publication_detail_title()}
 		loading={!hasLoaded}
 		loadingLayout="composer"
 		loadingMessage={m.publication_edit_loading_title()}
@@ -505,97 +530,62 @@
 				{/snippet}
 			</InlineNotice>
 		{:else if publication}
-			<div class="space-y-6">
-				<PublicationReviewControl
-					workspaceId={publication.workspace_id}
-					publicationId={publication.id}
-					reviewState={publication.review_state ?? ''}
-					onChanged={(next) => {
-						publication = next;
-					}}
-				/>
-
-				{#if !resultsAvailable && (!canEdit || (accountsQuery.data?.length ?? 0) > 0)}
-					<PublicationReviewPreview {publication} accounts={accountsQuery.data ?? []} />
-				{/if}
-				{#if recoveryMessage}
-					<InlineNotice tone={recoveryFailed ? 'error' : 'info'} message={recoveryMessage} />
-				{/if}
-				{#if copyError}
-					<InlineNotice tone="error" message={copyError} />
-				{/if}
-
-				<section class="rounded-xl border bg-card p-4 sm:p-6">
-					<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-						<Badge tone={publicationStatusTone(publication.status)}
-							>{publicationStatusLabel(publication.status)}</Badge
-						>
-						<span>{formatDateTime(publicationActivityOccurrence(publication))}</span>
-					</div>
-					<div class="mt-4 space-y-4">
-						{#each postBlocks as block, index (block.id)}
-							<div class={['max-w-3xl', index > 0 && 'border-t pt-4']}>
-								{#if block.title && block.title !== publication.title}<h2 class="font-semibold">
-										{block.title}
-									</h2>{/if}
-								{#if block.body}<p class="leading-7 [overflow-wrap:anywhere] whitespace-pre-wrap">
-										{block.body}
-									</p>{/if}
-							</div>
-						{/each}
-					</div>
-				</section>
-
-				{#if resultsAvailable}
-					{#key publication.id}
-						<PublicationResults
-							workspaceId={publication.workspace_id}
-							publicationId={publication.id}
-							hasLinks={hasPublishedLinks}
-							accountLabel={(accountId) => {
-								const rendition = publication?.renditions?.find(
-									(item) => item.social_account_id === accountId
-								);
-								return rendition && renditionLabel(rendition);
-							}}
-							onreuse={canEdit ? copyAsDraft : undefined}
-							reusing={copying}
-						/>
-					{/key}
-				{/if}
-
-				{#if resultsAvailable && (!canEdit || (accountsQuery.data?.length ?? 0) > 0)}
-					<PublicationReviewPreview {publication} accounts={accountsQuery.data ?? []} />
-				{/if}
-
-				<section aria-labelledby="publication-destinations-heading">
-					<h2 id="publication-destinations-heading" class="mb-3 text-base font-semibold">
-						{m.common_destinations()}
-					</h2>
-					<div class="divide-y rounded-xl border bg-card px-4">
-						{#each publication.renditions ?? [] as rendition (rendition.id)}
-							<PublicationDeliveryCard
-								{rendition}
-								variant="compact"
-								destinationLabel={renditionLabel(rendition)}
-								accountAvatarUrl={renditionAccount(rendition)?.account_avatar_url}
-								retrying={retryingRenditionID === rendition.id}
-								onRetry={canEdit ? retryRendition : undefined}
-								onEdit={canEdit ? copyAsDraft : undefined}
-								onManualResolution={canEdit ? reviewDestination : undefined}
-							/>
-						{/each}
-					</div>
-				</section>
-
-				<PublicationHistory
-					publicationId={publication.id}
-					workspaceId={publication.workspace_id}
-					onManualResolution={workspaceCtx.currentWorkspace?.can_edit
-						? reviewDestination
-						: undefined}
-				/>
-			</div>
+			<!-- PostMovo fork: the record in PostMovo's layout; the pieces and their
+				 actions stay upstream's. -->
+			<PostRecord
+				{publication}
+				when={formatDateTime(publicationActivityOccurrence(publication))}
+				blocks={postBlocks}
+				preview={!canEdit || (accountsQuery.data?.length ?? 0) > 0 ? recordPreview : undefined}
+				results={resultsAvailable ? recordResults : undefined}
+			>
+				{#snippet notices()}
+					<PublicationReviewControl
+						workspaceId={publication!.workspace_id}
+						publicationId={publication!.id}
+						reviewState={publication!.review_state ?? ''}
+						onChanged={(next) => {
+							publication = next;
+						}}
+					/>
+					{#if recoveryMessage}
+						<InlineNotice tone={recoveryFailed ? 'error' : 'info'} message={recoveryMessage} />
+					{/if}
+					{#if copyError}
+						<InlineNotice tone="error" message={copyError} />
+					{/if}
+				{/snippet}
+				{#snippet channel(rendition)}
+					<!-- The target key and reconcile time are operator detail. -->
+					<PublicationDeliveryCard
+						rendition={{
+							...rendition,
+							target_key: '',
+							delivery: rendition.delivery && {
+								...rendition.delivery,
+								last_reconciled_at: undefined
+							}
+						}}
+						variant="compact"
+						destinationLabel={renditionLabel(rendition)}
+						accountAvatarUrl={renditionAccount(rendition)?.account_avatar_url}
+						retrying={retryingRenditionID === rendition.id}
+						onRetry={canEdit ? retryRendition : undefined}
+						onEdit={canEdit ? copyAsDraft : undefined}
+						onManualResolution={canEdit ? reviewDestination : undefined}
+					/>
+				{/snippet}
+				{#snippet history()}
+					<PublicationHistory
+						publicationId={publication!.id}
+						workspaceId={publication!.workspace_id}
+						showHeading={false}
+						onManualResolution={workspaceCtx.currentWorkspace?.can_edit
+							? reviewDestination
+							: undefined}
+					/>
+				{/snippet}
+			</PostRecord>
 		{/if}
 	</PageContainer>
 {:else if publication}

@@ -349,6 +349,12 @@
 			!publication.renditions?.some((rendition) => rendition.delivery !== undefined)
 		);
 	}
+	// Older notification and email links name a post as ?publication=<id>:
+	// send them on to the post's own page.
+	$effect(() => {
+		const id = page.url.searchParams.get('publication');
+		if (id) void goto(resolveAppPath(`/publications/${encodeURIComponent(id)}`), { replace: true });
+	});
 	// Tabs always lead to the list, keeping the workspace and channel.
 	function tabHref(target: PublishTab) {
 		const params = new URLSearchParams();

@@ -114,9 +114,6 @@
 	const channels = $derived(accounts.data ?? []);
 	const channelEntries = $derived(channels.map((channel) => ({ key: channel.id, channel })));
 	const canReorder = $derived(Boolean(workspace?.can_edit) && channels.length > 1);
-	const goalHref = $derived(
-		channels[0] ? `/publications?channel=${encodeURIComponent(channels[0].id)}` : '/publications'
-	);
 	const queueCounts = createQuery(() => ({
 		...channelQueueCountsQueryOptions(workspaceId),
 		enabled: Boolean(workspaceId) && !confined
@@ -133,6 +130,14 @@
 	const paused = $derived(new Set((pauses.data ?? []).map((pause) => pause.social_account_id)));
 	// Channels the plan locks: over its count, or X on Free.
 	const plan = createPlanStanding(() => workspaceId);
+	// The streak's "Set a posting goal" opens the goal editor of the first
+	// channel the plan lets this workspace post to.
+	const goalChannel = $derived(channels.find((channel) => !plan.locked.has(channel.id)));
+	const goalHref = $derived(
+		goalChannel
+			? `/publications?channel=${encodeURIComponent(goalChannel.id)}&goal=set`
+			: '/settings?tab=channels'
+	);
 	const queuedTotal = $derived(
 		channels.reduce((total, channel) => total + (queued.get(channel.id) ?? 0), 0)
 	);
@@ -328,7 +333,10 @@
 					</Sidebar.MenuItem>
 				{/if}
 				{#each navigation as { id, label, icon, item } (id)}
-					{@const active = isNavigationItemActive(item, pathname) && !activeChannel}
+					{@const active =
+						isNavigationItemActive(item, pathname) &&
+						!activeChannel &&
+						!(id === 'communications' && pathname.startsWith('/inbox/notifications'))}
 					{@const badge = id === 'communications' ? communityUnread : 0}
 					<Sidebar.MenuItem>
 						<Sidebar.MenuButton
