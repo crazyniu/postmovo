@@ -48,7 +48,7 @@
 	<div class="pm-wrap pm-nav-row">
 		<a class="pm-logo" href="/" aria-label="PostMovo home">
 			<img src="/assets/brand/logo-dark.svg" alt="" width="32" height="32" />
-			<span>PostMovo</span>
+			<span>Post<span class="pm-brand-accent">Movo</span></span>
 		</a>
 
 		<nav class="pm-nav-links" aria-label="Primary navigation">
@@ -457,5 +457,9 @@
 		.pm-logo span {
 			display: none;
 		}
+	}
+	/* The coral of the PostMovo paper-plane tile. */
+	.pm-brand-accent {
+		color: #f74f30;
 	}
 </style>

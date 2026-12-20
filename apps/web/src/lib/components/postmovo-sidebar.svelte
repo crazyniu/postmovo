@@ -40,6 +40,7 @@
 		inboxUnreadTotal
 	} from '#lib/query/inbox.ts';
 	import Logo from './Logo.svelte';
+	import BrandName from '#lib/postmovo/brand-name.svelte';
 	import NotificationBell from './notification-bell.svelte';
 	import SocialAccountAvatar from './social-account-avatar.svelte';
 	import NetworkMark from '#lib/postmovo/network-mark.svelte';
@@ -275,9 +276,7 @@
 					data-testid="sidebar-home-brand"
 				>
 					<Logo width={24} height={24} decorative />
-					<span class="truncate group-data-[collapsible=icon]:hidden"
-						>{appBranding.profile.display_name}</span
-					>
+					<BrandName class="group-data-[collapsible=icon]:hidden" />
 				</a>
 				{#if !confined}
 					<StreakButton {goalHref} onnavigate={() => sidebar.setOpenMobile(false)} />
