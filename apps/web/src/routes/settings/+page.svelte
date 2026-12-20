@@ -49,6 +49,7 @@
 		'channel-groups': () => import('#lib/postmovo/channel-groups/channel-groups-panel.svelte'),
 		tags: () => import('#lib/postmovo/tags/tags-panel.svelte'),
 		'saved-replies': () => import('#lib/postmovo/replies/saved-replies-panel.svelte'),
+		snippets: () => import('#lib/postmovo/snippets/snippets-panel.svelte'),
 		webhooks: () => import('#lib/postmovo/webhooks/webhooks-panel.svelte'),
 		people: () => import('#lib/components/organization-people-settings.svelte'),
 		branding: () => import('#lib/components/settings/OrganizationBrandingSettings.svelte'),
@@ -302,6 +303,11 @@
 							{#if panels['saved-replies']}
 								{@const SavedRepliesPanel = panels['saved-replies'].default}
 								<SavedRepliesPanel />
+							{/if}
+						{:else if activeSettingsTab === 'snippets'}
+							{#if panels['snippets']}
+								{@const SnippetsPanel = panels['snippets'].default}
+								<SnippetsPanel />
 							{/if}
 						{:else if activeSettingsTab === 'webhooks'}
 							{#if panels['webhooks']}
