@@ -221,6 +221,12 @@ func (s *Service) finalizePublicationTx(ctx context.Context, tx bun.Tx, publicat
 	if err := s.createPublicationResultNotifications(ctx, tx, publication, status, renditions); err != nil {
 		return "", err
 	}
+	// PostMovo fork: tell webhook subscribers about a mixed outcome.
+	if status == models.PublicationStatusFailed {
+		if err := workspacewebhooks.EnqueuePostPartial(ctx, tx, publication, renditions, publicationNotificationCohort(ctx, publication), now); err != nil {
+			return "", err
+		}
+	}
 	return status, nil
 }
 

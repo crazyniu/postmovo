@@ -1,0 +1,88 @@
+package workspacewebhooks
+
+import (
+	"context"
+	"net/http"
+	"testing"
+	"time"
+
+	"github.com/stretchr/testify/require"
+
+	"github.com/openpost/backend/internal/models"
+)
+
+func TestPostPartialFiresOnlyForAFinishedMixedOutcome(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	service, db, server, got := newTestService(t, http.StatusNoContent)
+	_, _, err := service.Create(ctx, "ws-1", "user-1", server.URL, []string{"post.partial"})
+	require.NoError(t, err)
+
+	post := &models.Publication{ID: "post-1", WorkspaceID: "ws-1"}
+	published := models.Rendition{ID: "v-1", SocialAccountID: "a-1", Status: models.RenditionStatusPublished, ExternalURL: "https://example.test/1"}
+	failed := models.Rendition{ID: "v-2", SocialAccountID: "a-2", Status: models.RenditionStatusFailed, ErrorMessage: "Token expired"}
+	waiting := models.Rendition{ID: "v-3", SocialAccountID: "a-3", Status: models.RenditionStatusScheduled}
+	at := time.Now().UTC()
+
+	require.NoError(t, EnqueuePostPartial(ctx, db, post, []models.Rendition{failed, failed}, "job:1", at))
+	require.NoError(t, EnqueuePostPartial(ctx, db, post, []models.Rendition{published, failed, waiting}, "job:1", at))
+	require.NoError(t, EnqueuePostPartial(ctx, db, post, []models.Rendition{published, failed}, "job:1", at))
+	require.NoError(t, EnqueuePostPartial(ctx, db, post, []models.Rendition{published, failed}, "job:1", at)) // same attempt again
+	require.NoError(t, EnqueuePostPartial(ctx, db, post, []models.Rendition{published, failed}, "job:2", at))
+
+	require.Len(t, runJobs(t, db, service), 2)
+	require.Len(t, *got, 2)
+	first := (*got)[0]
+	require.Equal(t, "post.partial", first.event)
+	require.Contains(t, first.body, `"post_id":"post-1"`)
+	require.Contains(t, first.body, `"published":[{"account_id":"a-1","url":"https://example.test/1","variant_id":"v-1"}]`)
+	require.Contains(t, first.body, `"failed":[{"account_id":"a-2","message":"Token expired","variant_id":"v-2"}]`)
+}
+
+func TestAccountConnectedReportsReconnection(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	service, db, server, got := newTestService(t, http.StatusNoContent)
+	_, _, err := service.Create(ctx, "ws-1", "user-1", server.URL, []string{"account.connected"})
+	require.NoError(t, err)
+
+	account := &models.SocialAccount{ID: "a-1", WorkspaceID: "ws-1", Platform: "threads", AccountUsername: "maker"}
+	at := time.Now().UTC()
+	require.NoError(t, EnqueueAccountConnected(ctx, db, account, false, at))
+	require.NoError(t, EnqueueAccountConnected(ctx, db, account, true, at.Add(time.Hour)))
+	require.NoError(t, EnqueueAccountConnected(ctx, db, &models.SocialAccount{ID: "a-2", WorkspaceID: "ws-2", Platform: "x"}, false, at))
+
+	require.Len(t, runJobs(t, db, service), 2)
+	require.Len(t, *got, 2)
+	require.Equal(t, "account.connected", (*got)[0].event)
+	require.Contains(t, (*got)[0].body, `"account_id":"a-1"`)
+	require.Contains(t, (*got)[0].body, `"platform":"threads"`)
+	require.Contains(t, (*got)[0].body, `"reconnected":false`)
+	require.Contains(t, (*got)[1].body, `"reconnected":true`)
+}
+
+func TestCommentReceivedFiresOncePerComment(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	service, db, server, got := newTestService(t, http.StatusNoContent)
+	_, _, err := service.Create(ctx, "ws-1", "user-1", server.URL, []string{"comment.received"})
+	require.NoError(t, err)
+
+	comment := models.EngagementItem{
+		ID: "c-1", WorkspaceID: "ws-1", RenditionID: "v-1", SocialAccountID: "a-1", Platform: "youtube",
+		RemoteID: "yt-1", AuthorName: "Ann", AuthorHandle: "@ann", Body: "Love it",
+	}
+	at := time.Now().UTC()
+	require.NoError(t, EnqueueCommentReceived(ctx, db, "post-1", comment, at))
+	require.NoError(t, EnqueueCommentReceived(ctx, db, "post-1", comment, at))
+	ours := comment
+	ours.ID, ours.IsOurs = "c-2", true
+	require.NoError(t, EnqueueCommentReceived(ctx, db, "post-1", ours, at))
+
+	require.Len(t, runJobs(t, db, service), 1)
+	require.Len(t, *got, 1)
+	require.Equal(t, "comment.received", (*got)[0].event)
+	require.Contains(t, (*got)[0].body, `"post_id":"post-1"`)
+	require.Contains(t, (*got)[0].body, `"comment_id":"c-1"`)
+	require.Contains(t, (*got)[0].body, `"text":"Love it"`)
+}

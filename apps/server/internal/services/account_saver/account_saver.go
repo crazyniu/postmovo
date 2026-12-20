@@ -23,6 +23,7 @@ import (
 	"github.com/openpost/backend/internal/services/organizationguard"
 	"github.com/openpost/backend/internal/services/tokenmanager"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
+	"github.com/openpost/backend/internal/services/workspacewebhooks"
 	"github.com/uptrace/bun"
 )
 
@@ -330,6 +331,10 @@ func activeAccountSlugs(ctx context.Context, db bun.IDB, workspaceID string) (ma
 
 func persistSaveAccountRows(txCtx context.Context, tx bun.Tx, first SaveAccountInput, accounts []*models.SocialAccount, isExisting []bool, now time.Time) error {
 	for index, account := range accounts {
+		// PostMovo fork: tell webhook subscribers about the connected channel.
+		if err := workspacewebhooks.EnqueueAccountConnected(txCtx, tx, account, isExisting[index], now); err != nil {
+			return err
+		}
 		if !isExisting[index] {
 			if _, err := tx.NewInsert().Model(account).Exec(txCtx); err != nil {
 				return err
