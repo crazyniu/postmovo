@@ -15,6 +15,7 @@ import (
 	"github.com/openpost/backend/internal/api/middleware"
 	"github.com/openpost/backend/internal/database"
 	"github.com/openpost/backend/internal/models"
+	"github.com/openpost/backend/internal/services/postmovoplans"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
 )
 
@@ -28,6 +29,8 @@ const tagContentTags = "Tags"
 type TagsHandler struct {
 	db   *bun.DB
 	auth middleware.Authenticator
+	// plans is set on an instance with plans; it caps how many tags there are.
+	plans *postmovoplans.Service
 }
 
 func NewTagsHandler(db *bun.DB, auth middleware.Authenticator) *TagsHandler {
@@ -140,6 +143,11 @@ func (h *TagsHandler) createTag(ctx context.Context, input *CreateTagInput) (*Ta
 	name, err := tagName(body.Name)
 	if err != nil {
 		return nil, err
+	}
+	if h.plans != nil {
+		if err := planCountError(h.plans.CheckTags(ctx, body.WorkspaceID)); err != nil {
+			return nil, err
+		}
 	}
 	tag := models.ContentTag{ID: uuid.NewString(), WorkspaceID: body.WorkspaceID, Name: name, NormalizedName: normalizeTagName(name), Color: body.Color}
 	if _, err := h.db.NewInsert().Model(&tag).Returning("created_at").Exec(ctx); err != nil {

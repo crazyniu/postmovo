@@ -48,6 +48,7 @@ type PlanLimits struct {
 	ScheduledPostsPerChannel *int64 `json:"scheduled_posts_per_channel,omitempty" doc:"Absent when unlimited"`
 	ScheduledThreads         *int64 `json:"scheduled_threads,omitempty" doc:"Absent when unlimited"`
 	Users                    *int64 `json:"users,omitempty" doc:"Absent when unlimited"`
+	Ideas                    *int64 `json:"ideas,omitempty" doc:"Ideas the organization keeps. Absent when unlimited."`
 	X                        bool   `json:"x" doc:"Whether the plan connects X channels"`
 }
 
@@ -192,6 +193,7 @@ func (h *PlansHandler) output(ctx context.Context, workspaceID, userID string, s
 			ScheduledPostsPerChannel: planLimit(standing.Limits.ScheduledPostsPerChannel),
 			ScheduledThreads:         planLimit(standing.Limits.ScheduledThreads),
 			Users:                    planLimit(standing.Limits.Users),
+			Ideas:                    planLimit(standing.Limits.Ideas),
 			X:                        standing.Limits.X,
 		},
 		ConnectedChannels: connected, LockedAccountIDs: locked,
@@ -233,4 +235,51 @@ func (h *PublicationHandler) checkPlanScheduling(ctx context.Context, publicatio
 		return huma.Error500InternalServerError("failed to check the plan's scheduling limits")
 	}
 	return nil
+}
+
+// planCounts are the plan's count limits on ideas, tags and API keys. They
+// exist only on an instance with plans.
+func planCounts(entitlement any) *postmovoplans.Service {
+	plans, _ := entitlement.(*postmovoplans.Service)
+	return plans
+}
+
+// planCountError turns a count check's answer into the API's error.
+func planCountError(err error) error {
+	if limit := (*postmovoplans.LimitError)(nil); errors.As(err, &limit) {
+		return huma.NewError(http.StatusPaymentRequired, limit.Message)
+	}
+	if err != nil {
+		return huma.Error500InternalServerError("failed to check the plan's limits")
+	}
+	return nil
+}
+
+// checkPlanIdeas applies the plan's idea limit before another idea is saved.
+func (h *PublicationHandler) checkPlanIdeas(ctx context.Context, workspaceID string) error {
+	plans := planCounts(h.entitlement)
+	if plans == nil {
+		return nil
+	}
+	return planCountError(plans.CheckIdeas(ctx, workspaceID))
+}
+
+// WithPlans applies the plan's tag limit on an instance with plans.
+func (h *TagsHandler) WithPlans(entitlement any) *TagsHandler {
+	h.plans = planCounts(entitlement)
+	return h
+}
+
+// WithPlans applies the plan's API key limit on an instance with plans.
+func (h *APITokenHandler) WithPlans(entitlement any) *APITokenHandler {
+	h.plans = planCounts(entitlement)
+	return h
+}
+
+// checkPlanAPIKeys applies the API key limit before another key is made.
+func (h *APITokenHandler) checkPlanAPIKeys(ctx context.Context, userID string) error {
+	if h.plans == nil {
+		return nil
+	}
+	return planCountError(h.plans.CheckAPIKeys(ctx, userID))
 }

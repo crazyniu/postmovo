@@ -46,6 +46,7 @@
 	import NetworkMark from '#lib/postmovo/network-mark.svelte';
 	import { getPlatformName } from '#lib/utils.ts';
 	import ReorderList from './reorder-list.svelte';
+	import SidebarViews from '#lib/postmovo/views/sidebar-views.svelte';
 	import StreakButton from '#lib/postmovo/scorecard/streak-button.svelte';
 	import { saveChannelOrder } from '#lib/postmovo/channels/channel-order.ts';
 	import AccountMenu from '#lib/postmovo/account/account-menu.svelte';
@@ -375,6 +376,7 @@
 			</Sidebar.Menu>
 
 			{#if !confined}
+				<SidebarViews {workspaceId} onnavigate={() => sidebar.setOpenMobile(false)} />
 				<Sidebar.Group class="mt-3 p-0 group-data-[collapsible=icon]:hidden">
 					<div class="flex items-center justify-between px-2 pt-2 pb-1.5">
 						<Sidebar.GroupLabel class="h-auto p-0 text-xs font-normal text-muted-foreground"

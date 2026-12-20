@@ -311,6 +311,7 @@
   "Uploaded media": ["compose_uploaded_media", "settings_usage_uploaded_media"],
   "User": ["common_untitled_user", "settings_instance_user_member"],
   "View": ["image_editor_view", "publication_menu_view"],
+  "Views": ["analytics_views", "postmovo_views_title"],
   "Voice": ["ideate_voice_profile", "video_editor_local_ai_voice_label"],
   "Warmth": ["video_editor_audio_eq_preset_warmth", "video_editor_transition_parameter_warmth"],
   "Wave": ["image_editor_curve_wave", "video_editor_scope_short_waveform"],

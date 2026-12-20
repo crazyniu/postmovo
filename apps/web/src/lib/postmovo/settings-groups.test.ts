@@ -6,6 +6,7 @@ describe('postmovoSettingsGroup', () => {
 		expect(postmovoSettingsGroup('security', 'you')).toBe('account');
 		expect(postmovoSettingsGroup('developer', 'you')).toBe('other');
 		expect(postmovoSettingsGroup('refer', 'you')).toBe('other');
+		expect(postmovoSettingsGroup('apps', 'you')).toBe('other');
 		expect(postmovoSettingsGroup('members', 'workspace')).toBe('organization');
 		expect(postmovoSettingsGroup('plan', 'organization')).toBe('organization');
 		expect(postmovoSettingsGroup('users', 'instance')).toBe('instance');

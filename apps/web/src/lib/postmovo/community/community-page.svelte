@@ -2,6 +2,7 @@
 	// PostMovo fork: Buffer's Community. Comments sit under the post they are
 	// on (or in one list), and each can be answered, hidden or marked answered
 	// without leaving the page. Upstream's Inbox stays for admins.
+	import SaveViewButton from '#lib/postmovo/views/save-view-button.svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { createInfiniteQuery, createQuery } from '@tanstack/svelte-query';
@@ -307,6 +308,7 @@
 	loadingLayout="list"
 >
 	{#snippet trailing()}
+		<SaveViewButton />
 		{#if kind === 'comment'}
 			<CommentScoreRing unanswered={totalUnanswered} />
 		{/if}

@@ -199,7 +199,8 @@ function reasonMessage(reason: ErrorReason): string {
  * request: validation, conflicts and provider limits. Other statuses map to a
  * generic reason so internal text never leaks.
  */
-const USER_DETAIL_STATUSES = new Set([400, 409, 422]);
+// PostMovo fork: 402 carries a plan limit's own words ("The Free plan holds 100 ideas…").
+const USER_DETAIL_STATUSES = new Set([400, 402, 409, 422]);
 
 /** The server's own explanation when an API problem response carries one users can act on. */
 function ownProblemDetail(error: unknown): string | undefined {

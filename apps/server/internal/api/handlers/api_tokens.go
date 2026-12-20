@@ -13,6 +13,7 @@ import (
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/services/apitokens"
 	"github.com/openpost/backend/internal/services/identity"
+	"github.com/openpost/backend/internal/services/postmovoplans"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
 	"github.com/uptrace/bun"
 )
@@ -21,6 +22,8 @@ type APITokenHandler struct {
 	tokens *apitokens.Service
 	auth   middleware.Authenticator
 	db     *bun.DB
+	// PostMovo fork: set on an instance with plans; it caps a person's API keys.
+	plans *postmovoplans.Service
 }
 
 func NewAPITokenHandler(tokens *apitokens.Service, authenticator middleware.Authenticator, db *bun.DB) *APITokenHandler {
@@ -124,6 +127,10 @@ func (h *APITokenHandler) createToken(ctx context.Context, input *CreateAPIToken
 	}
 	policyDecision, err := h.authorizeTokenCreation(ctx, userID, workspaceID, input.Body.ExpiresAt)
 	if err != nil {
+		return nil, err
+	}
+	// PostMovo fork: the plan's API key limit.
+	if err := h.checkPlanAPIKeys(ctx, userID); err != nil {
 		return nil, err
 	}
 

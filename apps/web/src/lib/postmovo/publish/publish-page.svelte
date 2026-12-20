@@ -54,6 +54,7 @@
 	import TagFilter from '../tags/tag-filter.svelte';
 	import { matchesTags, tagIndex, tagsFor } from '../tags/tags.ts';
 	import ChannelGoal from './channel-goal.svelte';
+	import SaveViewButton from '#lib/postmovo/views/save-view-button.svelte';
 	import PostCard from './post-card.svelte';
 	import NetworkDeleteDialog from './network-delete-dialog.svelte';
 	import {
@@ -849,6 +850,11 @@
 	</a>
 {/snippet}
 
+{#snippet titleTools()}
+	<SaveViewButton channelName={channelAccount ? channelName(channelAccount) : ''} />
+	{#if channelAccount && canEdit}{@render channelSettings()}{/if}
+{/snippet}
+
 {#snippet channelGoal()}
 	<ChannelGoal
 		{workspaceId}
@@ -1234,7 +1240,7 @@
 	loading={initialLoading}
 	loadingLayout="list"
 	leading={channelAccount ? channelAvatar : undefined}
-	trailing={channelAccount && canEdit ? channelSettings : undefined}
+	trailing={titleTools}
 	meta={channelAccount ? channelGoal : undefined}
 >
 	{#snippet actions()}

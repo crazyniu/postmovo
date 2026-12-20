@@ -34,7 +34,8 @@ const order = [
 	'developer',
 	'webhooks',
 	'refer',
-	'integrations'
+	'integrations',
+	'apps'
 ];
 
 export function postmovoSettingsGroup(id: string, upstreamGroup: string): PostmovoSettingsGroup {
@@ -53,6 +54,7 @@ export function postmovoSettingsGroup(id: string, upstreamGroup: string): Postmo
 		case 'webhooks':
 		case 'refer':
 		case 'integrations':
+		case 'apps':
 			return 'other';
 	}
 	return upstreamGroup === 'instance' ? 'instance' : 'organization';
