@@ -60,7 +60,6 @@ var adminOnlyRoutes = []adminOnlyRoute{
 	{feature: "stock_media", path: "/stock-media"},
 	{feature: "creative_tools", path: "/image-generations"},
 	{feature: "creative_tools", path: "/screenshot-templates"},
-	{feature: "creative_tools", path: "/publications/preview-text-card"},
 	// The app resolves its own theme through the remaining theme reads, so
 	// only the catalog and its management close.
 	{feature: "themes", path: "/themes", writes: true},
@@ -82,7 +81,7 @@ var adminOnlyRoutes = []adminOnlyRoute{
 
 // adminOnlyMCPTools maps MCP operation names to their feature area.
 var adminOnlyMCPTools = sync.OnceValue(func() map[string]string {
-	tools := map[string]string{"preview_text_card": "creative_tools"}
+	tools := map[string]string{}
 	for _, name := range []string{
 		"editor_sessions", "editor_reference", "editor_context", "editor_reveal",
 		"timeline_inspect", "item_inspect", "transcript_inspect",
