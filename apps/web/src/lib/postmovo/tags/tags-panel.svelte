@@ -5,6 +5,7 @@
 	import * as Dialog from '@openpost/ui/components/dialog';
 	import * as DropdownMenu from '@openpost/ui/components/dropdown-menu';
 	import { Input } from '@openpost/ui/components/input';
+	import * as RadioGroup from '@openpost/ui/components/radio-group';
 	import { Label } from '@openpost/ui/components/label';
 	import { Skeleton } from '@openpost/ui/components/skeleton';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
@@ -27,6 +28,10 @@
 	let editing = $state.raw<Tag>();
 	let name = $state('');
 	let color = $state<TagColor>('blue');
+	function pickColor(value: string) {
+		const picked = tagColors.find((option) => option.id === value);
+		if (picked) color = picked.id;
+	}
 	let busy = $state(false);
 	let failure = $state('');
 	let deleting = $state.raw<Tag>();
@@ -154,26 +159,26 @@
 				<Label for="tag-name">{m.media_sort_name()}</Label>
 				<Input id="tag-name" bind:value={name} maxlength={50} required />
 			</div>
-			<fieldset class="grid gap-2">
-				<legend class="mb-1.5 text-sm font-medium">{m.image_editor_color()}</legend>
-				<div class="flex flex-wrap gap-2">
+			<div class="grid gap-2">
+				<span id="tag-color-label" class="mb-1.5 text-sm font-medium">{m.image_editor_color()}</span
+				>
+				<RadioGroup.Root
+					value={color}
+					onValueChange={pickColor}
+					aria-labelledby="tag-color-label"
+					class="flex flex-wrap gap-2"
+				>
 					{#each tagColors as option (option.id)}
-						<label
-							class="grid size-8 cursor-pointer place-items-center rounded-full has-[:checked]:ring-2 has-[:checked]:ring-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring [@media(pointer:coarse)]:size-11"
-						>
-							<input
-								type="radio"
-								name="tag-color"
-								value={option.id}
-								bind:group={color}
-								class="sr-only"
-								aria-label={tagColorLabel(option.id)}
-							/>
-							<i class="size-6 rounded-full" style:background={option.hex}></i>
-						</label>
+						<!-- The swatch is the radio: its own colour fills it and a ring marks the choice. -->
+						<RadioGroup.Item
+							value={option.id}
+							aria-label={tagColorLabel(option.id)}
+							style="background: {option.hex}"
+							class="m-1 size-6 border-0 shadow-none after:-inset-1 focus-visible:ring-offset-2 focus-visible:ring-offset-background data-[state=checked]:ring-2 data-[state=checked]:ring-ring data-[state=checked]:ring-offset-2 data-[state=checked]:ring-offset-background [&>[data-slot=radio-group-indicator]]:hidden [@media(pointer:coarse)]:m-2.5"
+						/>
 					{/each}
-				</div>
-			</fieldset>
+				</RadioGroup.Root>
+			</div>
 			{#if failure}<InlineNotice tone="error" message={failure} />{/if}
 			<Dialog.Footer class="gap-2">
 				<Button type="button" variant="ghost" onclick={() => (editorOpen = false)}

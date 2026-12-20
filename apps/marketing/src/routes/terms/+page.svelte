@@ -101,15 +101,15 @@
 			our network access at risk. Where we can, we tell you first and give you a chance to fix it.
 		</p>
 
-		<h2>7. Plans, trials and payment</h2>
+		<h2>7. Plans and payment</h2>
 		<p>
 			Paid plans are priced per connected channel and shown on the <a href="/pricing"
 				>pricing page</a
-			>. A free trial lets you try the service with limited channels; when it ends, scheduled posts
-			pause until you choose a plan. Payments are processed by our reseller, which acts as the
-			merchant of record and handles sales tax and VAT. Subscriptions renew until you cancel. You
-			can cancel any time in Settings and keep access until the end of the period you paid for. We
-			give notice before changing prices for an existing subscription.
+			>. The Free plan covers a limited number of channels at no cost; connecting more needs a paid
+			plan. Payments are processed by our reseller, which acts as the merchant of record and handles
+			sales tax and VAT. Subscriptions renew until you cancel. You can cancel any time in Settings
+			and keep access until the end of the period you paid for. We give notice before changing
+			prices for an existing subscription.
 		</p>
 
 		<h2>8. Ending the service</h2>

@@ -56,7 +56,7 @@
 	let uploading = $state(false);
 	let failure = $state('');
 	let confirmDelete = $state(false);
-	let fileInput = $state<HTMLInputElement>();
+	let fileInput = $state<HTMLInputElement | null>(null);
 
 	// Fill the form each time the dialog opens.
 	let filledFor: string | undefined;
@@ -232,13 +232,13 @@
 				>
 					<ThemeIcon role={uploading ? 'refresh' : 'image-add'} class="size-5" />
 				</button>
-				<input
-					bind:this={fileInput}
+				<Input
+					bind:ref={fileInput}
 					type="file"
 					accept="image/*,video/*"
 					multiple
 					class="hidden"
-					onchange={(event) => attach(event.currentTarget.files)}
+					onchange={() => attach(fileInput?.files ?? null)}
 				/>
 			</div>
 			<div class="flex flex-wrap items-center gap-2">

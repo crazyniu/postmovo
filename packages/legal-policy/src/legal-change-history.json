@@ -1,8 +1,24 @@
 {
   "schema_version": 1,
-  "reviewed_on": "2026-12-19",
+  "reviewed_on": "2026-12-20",
   "scope": "This register records material changes to the official hosted-service legal documents. Spelling, formatting, and link corrections that do not change meaning are not separate entries.",
   "entries": [
+    {
+      "document": "terms",
+      "version": "2026-12-20",
+      "effective_date": "2026-12-20",
+      "url": "https://postmovo.com/terms",
+      "changes": [
+        "Replaced the free trial with the Free plan: it covers a limited number of channels at no cost, and connecting more needs a paid plan."
+      ]
+    },
+    {
+      "document": "refunds",
+      "version": "2026-12-20",
+      "effective_date": "2026-12-20",
+      "url": "https://postmovo.com/refunds",
+      "changes": ["Every account now starts on the Free plan instead of a free trial."]
+    },
     {
       "document": "terms",
       "version": "2026-12-19",

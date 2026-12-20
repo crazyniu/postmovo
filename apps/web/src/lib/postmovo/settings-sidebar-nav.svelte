@@ -42,7 +42,7 @@
 				aria-label={m.common_back()}
 				data-testid="settings-back"
 			>
-				<ThemeIcon role="arrow-left" class="size-4 rtl:-scale-x-100" />
+				<ThemeIcon role="arrow-left" class="size-4" />
 				<span>{m.common_settings()}</span>
 			</Sidebar.MenuButton>
 		</Sidebar.MenuItem>

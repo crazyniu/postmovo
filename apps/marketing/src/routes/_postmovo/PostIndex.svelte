@@ -1,5 +1,7 @@
 <script lang="ts">
+	import { afterNavigate } from '$app/navigation';
 	import BlogNav from './BlogNav.svelte';
+	import { blogSearch } from './blog-search.svelte';
 	import Doodle from './Doodle.svelte';
 	import PostCard from './PostCard.svelte';
 	import TopicCloud from './TopicCloud.svelte';
@@ -19,6 +21,7 @@
 		subtitle,
 		cards,
 		featured = true,
+		search = false,
 		allLabel
 	}: {
 		blog?: boolean;
@@ -29,11 +32,31 @@
 		subtitle: string;
 		cards: readonly PostCardData[];
 		featured?: boolean;
+		// Filter the list by what the reader types in the blog bar's search box.
+		search?: boolean;
 		allLabel: string;
 	} = $props();
 
-	const latest = $derived(featured ? cards[0] : undefined);
-	const rest = $derived(featured ? cards.slice(1) : cards);
+	// Punctuation right after the marked words stays on their line.
+	const markTail = $derived(/^[,.:;!?]/.exec(titleEnd)?.[0] ?? '');
+
+	// How many cards one step of "Show more" adds: three rows of three.
+	const step = 9;
+	let shown = $state(step);
+	afterNavigate(() => {
+		shown = step;
+	});
+	const query = $derived(search ? blogSearch.query.trim() : '');
+
+	const words = $derived(query.toLowerCase().split(/\s+/).filter(Boolean));
+	const matches = (card: PostCardData) => {
+		const text =
+			`${card.title} ${card.summary} ${card.topic?.name ?? ''} ${card.author.name}`.toLowerCase();
+		return words.every((word) => text.includes(word));
+	};
+	const searching = $derived(words.length > 0);
+	const latest = $derived(featured && !searching ? cards[0] : undefined);
+	const rest = $derived(searching ? cards.filter(matches) : featured ? cards.slice(1) : cards);
 </script>
 
 <div class="pm-site pm-page">
@@ -48,9 +71,11 @@
 			{#if eyebrow}<a class="pm-pi-eyebrow" href={eyebrow.href}>{eyebrow.label}</a>{/if}
 			<h1>
 				{titleStart}
-				{#if titleMark}<span class="pm-pi-mark"
-						>{titleMark}<Doodle kind="double" class="pm-pi-underline" color="#6d7cff" /></span
-					>{titleEnd}{/if}
+				{#if titleMark}<span class="pm-pi-keep"
+						><span class="pm-pi-mark"
+							>{titleMark}<Doodle kind="double" class="pm-pi-underline" color="#6d7cff" /></span
+						>{markTail}</span
+					>{titleEnd.slice(markTail.length)}{/if}
 			</h1>
 			<p>{subtitle}</p>
 		</div>
@@ -76,13 +101,34 @@
 					</div>
 				</a>
 			{/if}
-			{#if rest.length}
+			{#if searching}
+				<h2 class="pm-pi-all" data-first aria-live="polite">
+					{rest.length === 1 ? '1 post' : `${rest.length} posts`} for “{query}”
+				</h2>
+				{#if rest.length === 0}
+					<p class="pm-pi-none">
+						Nothing matches yet. Try another word, or <a class="pm-link" href="/blog"
+							>see all posts</a
+						>.
+					</p>
+				{/if}
+			{:else if rest.length}
 				<h2 class="pm-pi-all" data-first={latest ? undefined : ''}>{allLabel}</h2>
+			{/if}
+			{#if rest.length}
+				<!-- Every card is in the page for crawlers; the ones past `shown` are only hidden. -->
 				<ul class="pm-pi-grid">
-					{#each rest as card (card.href)}
-						<li><PostCard {card} /></li>
+					{#each rest as card, index (card.href)}
+						<li hidden={index >= shown}><PostCard {card} /></li>
 					{/each}
 				</ul>
+				{#if rest.length > shown}
+					<p class="pm-pi-more">
+						<button type="button" class="pm-btn" onclick={() => (shown += step)}
+							>Show more posts</button
+						>
+					</p>
+				{/if}
 			{/if}
 		</div>
 	</section>
@@ -232,6 +278,17 @@
 		margin: 80px 0 28px;
 		font-size: clamp(30px, 3vw, 40px);
 		letter-spacing: -0.02em;
+	}
+	.pm-pi-keep {
+		white-space: nowrap;
+	}
+	.pm-pi-none {
+		color: var(--pm-muted);
+		font-size: 17px;
+	}
+	.pm-pi-more {
+		margin-block-start: 36px;
+		text-align: center;
 	}
 	.pm-pi-grid {
 		list-style: none;

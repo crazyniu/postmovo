@@ -569,7 +569,7 @@ export const postmovoNews = [
     title: "Discord, Telegram and a shared media library",
     date: "2026-12-20",
     summary:
-      "Post to Discord and Telegram channels, keep every image and video in one library, and pull free stock photos into a post.",
+      "Post to Discord and Telegram channels, keep every image and video in one library, and shorten links before you post them.",
   },
   {
     slug: "delete-from-network-and-reconnect",

@@ -4,16 +4,16 @@ package legalpolicy
 const (
 	SchemaVersion = 1
 
-	TermsVersion       = "2026-12-19"
-	TermsEffectiveDate = "2026-12-19"
+	TermsVersion       = "2026-12-20"
+	TermsEffectiveDate = "2026-12-20"
 	TermsURL           = "https://postmovo.com/terms"
 
 	PrivacyVersion       = "2026-11-02"
 	PrivacyEffectiveDate = "2026-11-02"
 	PrivacyURL           = "https://postmovo.com/privacy"
 
-	RefundsVersion            = "2026-12-19"
-	RefundsEffectiveDate      = "2026-12-19"
+	RefundsVersion            = "2026-12-20"
+	RefundsEffectiveDate      = "2026-12-20"
 	RefundsURL                = "https://postmovo.com/refunds"
 	RefundsRequiresAcceptance = false
 )

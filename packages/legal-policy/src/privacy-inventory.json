@@ -532,7 +532,7 @@
       "owner": "OpenPost telemetry preference control",
       "identifier_kind": "exact",
       "identifier": "openpost_analytics",
-      "purpose": "Keeps the visitor\u2019s persistent, cookieless, or fully off browser-analytics choice and prevents repeated prompts.",
+      "purpose": "Keeps the visitor’s persistent, cookieless, or fully off browser-analytics choice and prevents repeated prompts.",
       "scope": "Hosted OpenPost sibling subdomains through Domain=.openpo.st; host-only on self-hosted domains; Path=/; SameSite=Lax; Secure on HTTPS.",
       "duration": "One year after the latest choice, or until the visitor changes the choice or clears site data.",
       "necessity": "functional",
@@ -1629,6 +1629,66 @@
       "duration": "Removed after confirmed completion, when the tab session ends, or when site data is cleared.",
       "necessity": "strictly_necessary",
       "source_refs": ["apps/web/src/lib/inbox-send-operation.ts"]
+    },
+    {
+      "id": "cookie-connect-link",
+      "technology": "cookie",
+      "owner": "PostMovo hosted connect links",
+      "identifier_kind": "exact",
+      "identifier": "postmovo_connect",
+      "purpose": "Ties the browser that opened a connect link to the social account sign-in it starts, so another browser cannot finish it.",
+      "scope": "Application origin; Path=/; HttpOnly; SameSite=Lax; Secure on HTTPS.",
+      "duration": "Thirty minutes.",
+      "necessity": "strictly_necessary",
+      "source_refs": ["apps/server/internal/api/handlers/postmovo_connect_links.go"]
+    },
+    {
+      "id": "local-community-post-sort",
+      "technology": "localStorage",
+      "owner": "PostMovo Community",
+      "identifier_kind": "exact",
+      "identifier": "postmovo.community.post-sort",
+      "purpose": "Remembers how the Community post list is sorted.",
+      "scope": "Application origin and browser profile.",
+      "duration": "Until site data is cleared.",
+      "necessity": "functional",
+      "source_refs": ["apps/web/src/lib/postmovo/community/post-strip.svelte"]
+    },
+    {
+      "id": "local-community-posts-folded",
+      "technology": "localStorage",
+      "owner": "PostMovo Community",
+      "identifier_kind": "exact",
+      "identifier": "postmovo.community.posts-folded",
+      "purpose": "Remembers whether the Community post list is folded.",
+      "scope": "Application origin and browser profile.",
+      "duration": "Until site data is cleared.",
+      "necessity": "functional",
+      "source_refs": ["apps/web/src/lib/postmovo/community/post-strip.svelte"]
+    },
+    {
+      "id": "local-emoji-recent",
+      "technology": "localStorage",
+      "owner": "PostMovo emoji picker",
+      "identifier_kind": "exact",
+      "identifier": "postmovo:emoji-recent",
+      "purpose": "Remembers the emoji used most recently, to show them first.",
+      "scope": "Application origin and browser profile.",
+      "duration": "Until site data is cleared.",
+      "necessity": "functional",
+      "source_refs": ["apps/web/src/lib/postmovo/emoji/emoji-data.ts"]
+    },
+    {
+      "id": "local-emoji-tone",
+      "technology": "localStorage",
+      "owner": "PostMovo emoji picker",
+      "identifier_kind": "exact",
+      "identifier": "postmovo:emoji-tone",
+      "purpose": "Remembers the chosen emoji skin tone.",
+      "scope": "Application origin and browser profile.",
+      "duration": "Until site data is cleared.",
+      "necessity": "functional",
+      "source_refs": ["apps/web/src/lib/postmovo/emoji/emoji-data.ts"]
     }
   ]
 }
