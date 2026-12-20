@@ -188,7 +188,7 @@ assert.deepEqual([...favicon.subarray(0, 4)], [0, 0, 1, 0]);
 assert.ok((await readFile(path.join(outputRoot, 'apple-touch-icon.png'))).length > 0);
 
 const notFound = await readFile(path.join(outputRoot, '404.html'), 'utf8');
-assert.match(notFound, /<title>Page not found · OpenPost<\/title>/);
+assert.match(notFound, /<title>Page not found · PostMovo<\/title>/);
 assert.match(notFound, /<meta name="robots" content="noindex" \/>/);
 assert.ok(notFound.includes(`<h1>${marketingErrorRecovery.title}</h1>`));
 assert.ok(notFound.includes(marketingErrorRecovery.description));
