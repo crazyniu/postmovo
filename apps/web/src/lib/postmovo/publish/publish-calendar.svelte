@@ -5,6 +5,8 @@
 	// the channels' free posting times as dashed slots. A click opens the
 	// post's preview, a slot or an empty future hour opens the composer at
 	// that time, and a queued post drags to another day and quarter hour.
+	// Drafts without a day wait in the "No date" list beside the grid and drag
+	// onto it; a dated draft drags back to lose its day.
 	import type { Snippet } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { goto } from '$app/navigation';
@@ -21,6 +23,8 @@
 	import { CalendarDate } from '@internationalized/date';
 	import type { SocialAccount } from '#lib/api/client.ts';
 	import { workspaceScheduleMoveToDate } from '#lib/components/compose/schedule-timezone.ts';
+	import { defaultDraftTime, draftScheduleAt } from '#lib/calendar/draft-plan.ts';
+	import { planDraft } from '#lib/calendar/plan-draft.ts';
 	import { toUserMessage } from '#lib/errors.ts';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import { getLocaleTag } from '#lib/i18n.ts';
@@ -29,11 +33,17 @@
 	import { schedulingQueryAPI } from '#lib/query/scheduling.ts';
 	import { showToast } from '#lib/toast.ts';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
-	import { channelFreeSlotsQueryOptions, rescheduleVariant } from './api.ts';
+	import {
+		channelFreeSlotsQueryOptions,
+		refreshPublishViews,
+		rescheduleVariant,
+		unplanDraft
+	} from './api.ts';
 	import type { ChannelSelection } from './channel-filter.ts';
 	import type { Tag } from '../tags/tags.ts';
 	import CalendarCard from './calendar-card.svelte';
 	import CalendarPostPreview from './calendar-post-preview.svelte';
+	import CalendarUndated from './calendar-undated.svelte';
 	import { numbersByRendition } from './post-numbers.ts';
 	import {
 		addDays,
@@ -74,6 +84,10 @@
 		formatTime,
 		onNewPost,
 		postActions,
+		undated,
+		draftHref,
+		onPlanDraft,
+		undatedFooter,
 		toolbarEnd
 	}: {
 		workspaceId: string;
@@ -91,6 +105,11 @@
 		formatTime: (at: string) => string;
 		onNewPost: (event: MouseEvent) => void;
 		postActions: Snippet<[CalendarPost, () => void]>;
+		/** Drafts with no day yet, already narrowed by the page's filters. */
+		undated: Publication[];
+		draftHref: (publication: Publication) => string;
+		onPlanDraft: (publication: Publication) => void;
+		undatedFooter?: Snippet;
 		toolbarEnd?: Snippet;
 	} = $props();
 
@@ -304,6 +323,8 @@
 	// Drag to change the day and time. Queued posts and dated drafts move, and
 	// only forward.
 	let dragging = $state.raw<CalendarPost>();
+	// A draft from the "No date" list on its way to a day.
+	let draggingDraft = $state.raw<Publication>();
 	let dropCell = $state('');
 	let dropQuarter = $state(0);
 	let moving = $state('');
@@ -317,8 +338,17 @@
 			event.dataTransfer.setData('text/plain', item.key);
 		}
 	}
+	function startDraftDrag(event: DragEvent, draft: Publication) {
+		openKey = '';
+		draggingDraft = draft;
+		if (event.dataTransfer) {
+			event.dataTransfer.effectAllowed = 'move';
+			event.dataTransfer.setData('text/plain', draft.id);
+		}
+	}
 	function endDrag() {
 		dragging = undefined;
+		draggingDraft = undefined;
 		dropCell = '';
 	}
 	function hourTarget(event: DragEvent, cell: HTMLElement, day: string, hour: number) {
@@ -327,7 +357,7 @@
 		return { quarter, at: zonedInstant(day, hour * 60 + quarter * 15, timeZone) };
 	}
 	function overHour(event: DragEvent, cell: HTMLElement, day: string, hour: number) {
-		if (!dragging) return;
+		if (!dragging && !draggingDraft) return;
 		const { quarter, at } = hourTarget(event, cell, day, hour);
 		if (at.getTime() <= Date.now()) {
 			if (dropCell === `${day}:${hour}`) dropCell = '';
@@ -340,20 +370,34 @@
 	}
 	function dropHour(event: DragEvent, cell: HTMLElement, day: string, hour: number) {
 		const item = dragging;
-		if (!item) return;
+		const draft = draggingDraft;
+		if (!item && !draft) return;
 		const { at } = hourTarget(event, cell, day, hour);
 		endDrag();
 		if (at.getTime() <= Date.now()) return;
 		event.preventDefault();
-		void move(item, at.toISOString());
+		if (item) void move(item, at.toISOString());
+		else if (draft) void plan(draft, at.toISOString());
 	}
 	function monthTarget(item: CalendarPost, day: string) {
 		const [year, month, date] = day.split('-').map(Number);
 		return workspaceScheduleMoveToDate(item.at, new CalendarDate(year, month, date), timeZone);
 	}
+	// A post keeps its time of day on another day of the month; a draft with
+	// no time takes 9:00, or the next quarter hour today.
+	function dayTarget(day: string) {
+		if (dragging) return monthTarget(dragging, day);
+		if (!draggingDraft) return undefined;
+		const [year, month, date] = day.split('-').map(Number);
+		const planned = draftScheduleAt(
+			new CalendarDate(year, month, date),
+			defaultDraftTime(day, today, nowHour * 60 + nowMinute),
+			timeZone
+		);
+		return 'scheduledAt' in planned ? planned.scheduledAt : undefined;
+	}
 	function overDay(event: DragEvent, day: string) {
-		if (!dragging) return;
-		const at = monthTarget(dragging, day);
+		const at = dayTarget(day);
 		if (!at || Date.parse(at) <= Date.now()) return;
 		event.preventDefault();
 		if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
@@ -361,12 +405,13 @@
 	}
 	function dropDay(event: DragEvent, day: string) {
 		const item = dragging;
-		if (!item) return;
-		const at = monthTarget(item, day);
+		const draft = draggingDraft;
+		const at = dayTarget(day);
 		endDrag();
 		if (!at || Date.parse(at) <= Date.now()) return;
 		event.preventDefault();
-		void move(item, at);
+		if (item) void move(item, at);
+		else if (draft) void plan(draft, at);
 	}
 	function leaveCell(event: DragEvent, cell: HTMLElement, key: string) {
 		if (event.relatedTarget instanceof Node && cell.contains(event.relatedTarget)) return;
@@ -388,7 +433,7 @@
 			});
 			showToast(
 				m.calendar_rescheduled({
-					title: title.length > 40 ? `${title.slice(0, 40)}…` : title,
+					title: shortTitle(title),
 					date
 				}),
 				'success',
@@ -403,6 +448,77 @@
 			showToast(toUserMessage(error, m.calendar_reschedule_failed()), 'error');
 		} finally {
 			moving = '';
+		}
+	}
+
+	const shortTitle = (title: string) => (title.length > 40 ? `${title.slice(0, 40)}…` : title);
+	// A draft from the list takes a day and time and stays a draft.
+	async function plan(draft: Publication, at: string) {
+		moving = draft.id;
+		try {
+			const title = draft.title.trim() || postText(draft) || m.common_untitled_post();
+			const saved = await planDraft(
+				{
+					id: draft.id,
+					workspaceId: draft.workspace_id,
+					revision: draft.revision,
+					title,
+					scheduledAt: ''
+				},
+				at,
+				timeZone
+			);
+			if (!saved) return;
+			refreshPublishViews(draft.workspace_id);
+			const date = new Date(at).toLocaleString(getLocaleTag(), {
+				dateStyle: 'medium',
+				timeStyle: 'short',
+				timeZone
+			});
+			showToast(m.calendar_draft_planned({ title: shortTitle(title), date }), 'success', {
+				actionLabel: m.common_undo(),
+				onAction: () => void unplan(saved, true)
+			});
+		} catch (error) {
+			showToast(toUserMessage(error, m.calendar_plan_draft_failed()), 'error');
+		} finally {
+			moving = '';
+		}
+	}
+	// A dated draft dropped on the list goes back to having no day.
+	async function unplan(draft: Publication, undo = false) {
+		moving = draft.id;
+		try {
+			await unplanDraft(draft);
+			if (!undo) showToast(m.postmovo_calendar_date_removed(), 'success');
+		} catch (error) {
+			showToast(toUserMessage(error, m.calendar_reschedule_failed()), 'error');
+		} finally {
+			moving = '';
+		}
+	}
+	function dropOnUndated() {
+		const item = dragging;
+		endDrag();
+		if (item?.status === 'draft') void unplan(item.publication);
+	}
+
+	// The list stays open or closed per browser.
+	const undatedKey = 'postmovo.calendar.no-date';
+	function readUndatedOpen() {
+		try {
+			return globalThis.localStorage?.getItem(undatedKey) === '1';
+		} catch {
+			return false;
+		}
+	}
+	let undatedOpen = $state(readUndatedOpen());
+	function showUndated(open: boolean) {
+		undatedOpen = open;
+		try {
+			globalThis.localStorage?.setItem(undatedKey, open ? '1' : '0');
+		} catch {
+			// Private browsing can refuse storage; the choice then lasts for this page.
 		}
 	}
 
@@ -528,6 +644,20 @@
 			</DropdownMenu.Content>
 		</DropdownMenu.Root>
 		<div class="ms-auto flex flex-wrap items-center gap-1">
+			<Button
+				variant={undatedOpen ? 'secondary' : 'ghost'}
+				size="sm"
+				aria-pressed={undatedOpen}
+				onclick={() => showUndated(!undatedOpen)}
+				data-testid="calendar-undated-toggle"
+				><ThemeIcon
+					role="file"
+					class="size-4"
+				/>{m.postmovo_calendar_no_date()}{#if undated.length}<span
+						class="rounded-full bg-primary/10 px-1.5 text-xs font-semibold text-primary tabular-nums"
+						>{undated.length}</span
+					>{/if}</Button
+			>
 			<DropdownMenu.Root>
 				<DropdownMenu.Trigger>
 					{#snippet child({ props })}
@@ -552,236 +682,261 @@
 		</div>
 	</div>
 
-	{#if mode !== 'month'}
-		<div class="overflow-hidden rounded-xl border">
-			<div
-				bind:this={scroller}
-				class="max-h-[calc(100dvh-16rem)] min-h-96 overflow-auto"
-				data-testid="calendar-week"
-			>
-				<div class={single ? '' : 'min-w-[52rem]'}>
-					{#if narrow.current}
-						<div
-							class="sticky top-0 z-20 grid grid-cols-7 gap-0.5 border-b bg-background p-1"
-							data-calendar-header
-						>
-							{#each strip as day (day)}
-								<button
-									type="button"
-									class={[
-										'flex flex-col items-center rounded-lg py-1.5 text-xs focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-										day === anchor
-											? 'bg-primary text-primary-foreground'
-											: day === today
-												? 'text-primary'
-												: 'text-muted-foreground hover:bg-muted'
-									]}
-									aria-pressed={day === anchor}
-									aria-current={day === today ? 'date' : undefined}
-									onclick={() => setView({ date: day })}
-								>
-									{weekday(day, 'narrow')}
-									<span class="text-sm font-semibold tabular-nums">{dayNumber(day)}</span>
-									<span
+	<div class="flex flex-col gap-3 lg:flex-row-reverse lg:items-start">
+		{#if undatedOpen}
+			<CalendarUndated
+				drafts={undated}
+				{canEdit}
+				accepting={dragging?.status === 'draft'}
+				draggingId={draggingDraft?.id ?? ''}
+				busyId={moving}
+				{accountByID}
+				{channelName}
+				{tagsOf}
+				hrefOf={draftHref}
+				onPlan={onPlanDraft}
+				onDragStart={startDraftDrag}
+				onDragEnd={endDrag}
+				onDropDated={dropOnUndated}
+				onClose={() => showUndated(false)}
+				footer={undatedFooter}
+			/>
+		{/if}
+		{#if mode !== 'month'}
+			<div class="min-w-0 flex-1 overflow-hidden rounded-xl border">
+				<div
+					bind:this={scroller}
+					class="max-h-[calc(100dvh-16rem)] min-h-96 overflow-auto"
+					data-testid="calendar-week"
+				>
+					<div class={single ? '' : 'min-w-[52rem]'}>
+						{#if narrow.current}
+							<div
+								class="sticky top-0 z-20 grid grid-cols-7 gap-0.5 border-b bg-background p-1"
+								data-calendar-header
+							>
+								{#each strip as day (day)}
+									<button
+										type="button"
 										class={[
-											'size-1 rounded-full',
-											posts(day).length > 0
-												? day === anchor
-													? 'bg-primary-foreground'
-													: 'bg-primary'
-												: 'bg-transparent'
+											'flex flex-col items-center rounded-lg py-1.5 text-xs focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+											day === anchor
+												? 'bg-primary text-primary-foreground'
+												: day === today
+													? 'text-primary'
+													: 'text-muted-foreground hover:bg-muted'
 										]}
-										aria-hidden="true"
-									></span>
-								</button>
-							{/each}
-						</div>
-					{:else}
-						<div
-							class={['sticky top-0 z-20 grid border-b bg-background', gridColumns]}
-							data-calendar-header
-						>
-							<div></div>
-							{#each columns as day (day)}
-								<div
-									class={[
-										'border-s px-2 py-2.5 text-center text-sm',
-										day === today
-											? 'font-medium text-primary shadow-[inset_0_-2px_0_var(--color-primary)]'
-											: 'text-muted-foreground'
-									]}
-									aria-current={day === today ? 'date' : undefined}
-								>
-									{weekday(day)}
-									<span
-										class={[
-											'ms-1 font-semibold tabular-nums',
-											day === today ? 'text-primary' : 'text-foreground'
-										]}>{dayNumber(day)}</span
+										aria-pressed={day === anchor}
+										aria-current={day === today ? 'date' : undefined}
+										onclick={() => setView({ date: day })}
 									>
-								</div>
-							{/each}
-						</div>
-					{/if}
-					{#each hours as hour (hour)}
-						<div class={['grid border-b last:border-b-0', gridColumns]} data-hour={hour}>
-							<div class="px-2 pt-1.5 text-end text-[11px] text-muted-foreground tabular-nums">
-								{hourLabel(hour)}
+										{weekday(day, 'narrow')}
+										<span class="text-sm font-semibold tabular-nums">{dayNumber(day)}</span>
+										<span
+											class={[
+												'size-1 rounded-full',
+												posts(day).length > 0
+													? day === anchor
+														? 'bg-primary-foreground'
+														: 'bg-primary'
+													: 'bg-transparent'
+											]}
+											aria-hidden="true"
+										></span>
+									</button>
+								{/each}
 							</div>
-							{#each columns as day (day)}
-								{@const key = `${day}:${hour}`}
-								{@const items = posts(day).filter((item) => hourInZone(item.at, timeZone) === hour)}
-								{@const open = expanded.includes(key) || items.length <= hourCellLimit}
-								{@const shown = open ? items : items.slice(0, hourCellLimit - 1)}
-								{@const past = isPast(day, hour)}
-								{@const slots = open
-									? freeSlots(day)
-											.filter((slot) => hourInZone(slot.at, timeZone) === hour)
-											.slice(0, Math.max(0, hourCellLimit - items.length))
-									: []}
-								<div
-									class={[
-										'group relative flex min-h-16 min-w-0 flex-col gap-1 border-s p-1',
-										past ? 'bg-muted/50' : 'bg-background',
-										dropCell === key && 'bg-primary/5 ring-2 ring-primary ring-inset'
-									]}
-									ondragover={(event) => overHour(event, event.currentTarget, day, hour)}
-									ondragleave={(event) => leaveCell(event, event.currentTarget, key)}
-									ondrop={(event) => dropHour(event, event.currentTarget, day, hour)}
-									role="group"
-									aria-label={`${weekday(day, 'long')} ${dayNumber(day)}, ${hourLabel(hour)}`}
-									data-testid="calendar-hour"
-								>
-									{#if canEdit && !past && !dragging}
-										<a
-											href={newPostHrefAt(day, hour)}
-											onclick={onNewPost}
-											tabindex="-1"
-											class="absolute inset-1 z-0 flex items-center justify-center gap-1 rounded-md border border-dashed border-primary/40 bg-primary/5 text-xs font-medium text-primary opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
-											aria-label={m.postmovo_calendar_new_at({
-												time: slotLabel(zonedInstant(day, hour * 60, timeZone))
-											})}
-											data-testid="calendar-new-at"
+						{:else}
+							<div
+								class={['sticky top-0 z-20 grid border-b bg-background', gridColumns]}
+								data-calendar-header
+							>
+								<div></div>
+								{#each columns as day (day)}
+									<div
+										class={[
+											'border-s px-2 py-2.5 text-center text-sm',
+											day === today
+												? 'font-medium text-primary shadow-[inset_0_-2px_0_var(--color-primary)]'
+												: 'text-muted-foreground'
+										]}
+										aria-current={day === today ? 'date' : undefined}
+									>
+										{weekday(day)}
+										<span
+											class={[
+												'ms-1 font-semibold tabular-nums',
+												day === today ? 'text-primary' : 'text-foreground'
+											]}>{dayNumber(day)}</span
 										>
-											{#if items.length === 0 && slots.length === 0}<ThemeIcon
-													role="add"
-													class="size-3.5"
-												/>{hourLabel(hour)}{/if}
+									</div>
+								{/each}
+							</div>
+						{/if}
+						{#each hours as hour (hour)}
+							<div class={['grid border-b last:border-b-0', gridColumns]} data-hour={hour}>
+								<div class="px-2 pt-1.5 text-end text-[11px] text-muted-foreground tabular-nums">
+									{hourLabel(hour)}
+								</div>
+								{#each columns as day (day)}
+									{@const key = `${day}:${hour}`}
+									{@const items = posts(day).filter(
+										(item) => hourInZone(item.at, timeZone) === hour
+									)}
+									{@const open = expanded.includes(key) || items.length <= hourCellLimit}
+									{@const shown = open ? items : items.slice(0, hourCellLimit - 1)}
+									{@const past = isPast(day, hour)}
+									{@const slots = open
+										? freeSlots(day)
+												.filter((slot) => hourInZone(slot.at, timeZone) === hour)
+												.slice(0, Math.max(0, hourCellLimit - items.length))
+										: []}
+									<div
+										class={[
+											'group relative flex min-h-16 min-w-0 flex-col gap-1 border-s p-1',
+											past ? 'bg-muted/50' : 'bg-background',
+											dropCell === key && 'bg-primary/5 ring-2 ring-primary ring-inset'
+										]}
+										ondragover={(event) => overHour(event, event.currentTarget, day, hour)}
+										ondragleave={(event) => leaveCell(event, event.currentTarget, key)}
+										ondrop={(event) => dropHour(event, event.currentTarget, day, hour)}
+										role="group"
+										aria-label={`${weekday(day, 'long')} ${dayNumber(day)}, ${hourLabel(hour)}`}
+										data-testid="calendar-hour"
+									>
+										{#if canEdit && !past && !dragging && !draggingDraft}
+											<a
+												href={newPostHrefAt(day, hour)}
+												onclick={onNewPost}
+												tabindex="-1"
+												class="absolute inset-1 z-0 flex items-center justify-center gap-1 rounded-md border border-dashed border-primary/40 bg-primary/5 text-xs font-medium text-primary opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+												aria-label={m.postmovo_calendar_new_at({
+													time: slotLabel(zonedInstant(day, hour * 60, timeZone))
+												})}
+												data-testid="calendar-new-at"
+											>
+												{#if items.length === 0 && slots.length === 0}<ThemeIcon
+														role="add"
+														class="size-3.5"
+													/>{hourLabel(hour)}{/if}
+											</a>
+										{/if}
+										{#if dropCell === key}
+											<div class="pointer-events-none absolute inset-0 z-10 grid grid-rows-4">
+												{#each [0, 1, 2, 3] as quarter (quarter)}
+													<span
+														class={[
+															'border-t border-dashed border-primary/30 first:border-t-0',
+															quarter === dropQuarter && 'bg-primary/15'
+														]}
+													></span>
+												{/each}
+											</div>
+											<span
+												class="pointer-events-none absolute start-1 -top-3 z-30 rounded-md bg-foreground px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap text-background tabular-nums"
+												>{slotLabel(
+													zonedInstant(day, hour * 60 + dropQuarter * 15, timeZone)
+												)}</span
+											>
+										{/if}
+										{#each shown as item (item.key)}
+											<div class="relative z-[5] min-w-0">{@render card(item, false)}</div>
+										{/each}
+										{#each slots as slot (slot.key)}
+											{@render freeSlot(slot)}
+										{/each}
+										{#if !open}
+											<button
+												type="button"
+												class="relative z-[5] self-start rounded px-1 text-xs font-semibold text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+												onclick={() => (expanded = [...expanded, key])}
+												>{m.scratchpad_more_day({ count: items.length - shown.length })}</button
+											>
+										{/if}
+										{#if day === today && hour === nowHour}
+											<div
+												class="pointer-events-none absolute inset-x-0 z-[6] border-t-2 border-destructive before:absolute before:-start-1 before:-top-[5px] before:size-2 before:rounded-full before:bg-destructive"
+												style:top={`${(nowMinute / 60) * 100}%`}
+												aria-hidden="true"
+											></div>
+										{/if}
+									</div>
+								{/each}
+							</div>
+						{/each}
+					</div>
+				</div>
+			</div>
+		{:else}
+			<div class="min-w-0 flex-1 overflow-x-auto rounded-xl border">
+				<div class="min-w-[44rem]">
+					<div class="grid grid-cols-7 border-b" aria-hidden="true">
+						{#each days.slice(0, 7) as day (day)}
+							<div class="px-2 py-2 text-center text-xs font-medium text-muted-foreground">
+								{weekday(day)}
+							</div>
+						{/each}
+					</div>
+					<ol class="grid grid-cols-7">
+						{#each days as day (day)}
+							{@const items = posts(day)}
+							{@const past = day < today}
+							<li
+								class={[
+									'group relative flex min-h-32 min-w-0 flex-col gap-1 border-e border-b p-1.5 [&:nth-child(7n)]:border-e-0',
+									past || !inMonth(day) ? 'bg-muted/50' : 'bg-background',
+									dropCell === day && 'bg-primary/5 ring-2 ring-primary ring-inset'
+								]}
+								ondragover={(event) => overDay(event, day)}
+								ondragleave={(event) => leaveCell(event, event.currentTarget, day)}
+								ondrop={(event) => dropDay(event, day)}
+								data-testid="calendar-day"
+							>
+								<div class="flex items-center justify-between">
+									<button
+										type="button"
+										class={[
+											'flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-xs font-semibold tabular-nums focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+											day === today
+												? 'bg-primary text-primary-foreground'
+												: inMonth(day)
+													? 'text-foreground hover:bg-muted'
+													: 'text-muted-foreground hover:bg-muted'
+										]}
+										aria-current={day === today ? 'date' : undefined}
+										aria-label={m.calendar_week_view()}
+										onclick={() => setView({ date: day, range: 'week' })}>{dayNumber(day)}</button
+									>
+									{#if canEdit && !past}
+										<a
+											href={newPostHrefAt(day, null)}
+											onclick={onNewPost}
+											class="flex size-6 items-center justify-center rounded-md bg-primary/10 text-primary opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+											aria-label={m.postmovo_calendar_new_on({
+												day: `${weekday(day, 'long')} ${dayNumber(day)}`
+											})}
+											data-testid="calendar-new-on"
+										>
+											<ThemeIcon role="add" class="size-3.5" />
 										</a>
 									{/if}
-									{#if dropCell === key}
-										<div class="pointer-events-none absolute inset-0 z-10 grid grid-rows-4">
-											{#each [0, 1, 2, 3] as quarter (quarter)}
-												<span
-													class={[
-														'border-t border-dashed border-primary/30 first:border-t-0',
-														quarter === dropQuarter && 'bg-primary/15'
-													]}
-												></span>
-											{/each}
-										</div>
-										<span
-											class="pointer-events-none absolute start-1 -top-3 z-30 rounded-md bg-foreground px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap text-background tabular-nums"
-											>{slotLabel(zonedInstant(day, hour * 60 + dropQuarter * 15, timeZone))}</span
-										>
-									{/if}
-									{#each shown as item (item.key)}
-										<div class="relative z-[5] min-w-0">{@render card(item, false)}</div>
-									{/each}
-									{#each slots as slot (slot.key)}
-										{@render freeSlot(slot)}
-									{/each}
-									{#if !open}
-										<button
-											type="button"
-											class="relative z-[5] self-start rounded px-1 text-xs font-semibold text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-											onclick={() => (expanded = [...expanded, key])}
-											>{m.scratchpad_more_day({ count: items.length - shown.length })}</button
-										>
-									{/if}
-									{#if day === today && hour === nowHour}
-										<div
-											class="pointer-events-none absolute inset-x-0 z-[6] border-t-2 border-destructive before:absolute before:-start-1 before:-top-[5px] before:size-2 before:rounded-full before:bg-destructive"
-											style:top={`${(nowMinute / 60) * 100}%`}
-											aria-hidden="true"
-										></div>
-									{/if}
 								</div>
-							{/each}
-						</div>
-					{/each}
-				</div>
-			</div>
-		</div>
-	{:else}
-		<div class="overflow-x-auto rounded-xl border">
-			<div class="min-w-[44rem]">
-				<div class="grid grid-cols-7 border-b" aria-hidden="true">
-					{#each days.slice(0, 7) as day (day)}
-						<div class="px-2 py-2 text-center text-xs font-medium text-muted-foreground">
-							{weekday(day)}
-						</div>
-					{/each}
-				</div>
-				<ol class="grid grid-cols-7">
-					{#each days as day (day)}
-						{@const items = posts(day)}
-						{@const past = day < today}
-						<li
-							class={[
-								'group relative flex min-h-32 min-w-0 flex-col gap-1 border-e border-b p-1.5 [&:nth-child(7n)]:border-e-0',
-								past || !inMonth(day) ? 'bg-muted/50' : 'bg-background',
-								dropCell === day && 'bg-primary/5 ring-2 ring-primary ring-inset'
-							]}
-							ondragover={(event) => overDay(event, day)}
-							ondragleave={(event) => leaveCell(event, event.currentTarget, day)}
-							ondrop={(event) => dropDay(event, day)}
-							data-testid="calendar-day"
-						>
-							<div class="flex items-center justify-between">
-								<button
-									type="button"
-									class={[
-										'flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-xs font-semibold tabular-nums focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-										day === today
-											? 'bg-primary text-primary-foreground'
-											: inMonth(day)
-												? 'text-foreground hover:bg-muted'
-												: 'text-muted-foreground hover:bg-muted'
-									]}
-									aria-current={day === today ? 'date' : undefined}
-									aria-label={m.calendar_week_view()}
-									onclick={() => setView({ date: day, range: 'week' })}>{dayNumber(day)}</button
-								>
-								{#if canEdit && !past}
-									<a
-										href={newPostHrefAt(day, null)}
-										onclick={onNewPost}
-										class="flex size-6 items-center justify-center rounded-md bg-primary/10 text-primary opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-										aria-label={m.postmovo_calendar_new_on({
-											day: `${weekday(day, 'long')} ${dayNumber(day)}`
-										})}
-										data-testid="calendar-new-on"
+								{#each items.slice(0, monthCellLimit) as item (item.key)}
+									{@render card(item, true)}
+								{/each}
+								{#if items.length > monthCellLimit}
+									<button
+										type="button"
+										class="self-start rounded px-1 text-xs font-semibold text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+										onclick={() => setView({ date: day, range: 'week' })}
+										>{m.scratchpad_more_day({ count: items.length - monthCellLimit })}</button
 									>
-										<ThemeIcon role="add" class="size-3.5" />
-									</a>
 								{/if}
-							</div>
-							{#each items.slice(0, monthCellLimit) as item (item.key)}
-								{@render card(item, true)}
-							{/each}
-							{#if items.length > monthCellLimit}
-								<button
-									type="button"
-									class="self-start rounded px-1 text-xs font-semibold text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-									onclick={() => setView({ date: day, range: 'week' })}
-									>{m.scratchpad_more_day({ count: items.length - monthCellLimit })}</button
-								>
-							{/if}
-						</li>
-					{/each}
-				</ol>
+							</li>
+						{/each}
+					</ol>
+				</div>
 			</div>
-		</div>
-	{/if}
+		{/if}
+	</div>
 </div>
