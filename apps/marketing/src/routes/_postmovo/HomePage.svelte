@@ -1,933 +1,1366 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
-	import Check from '@lucide/svelte/icons/check';
-	import Clock from '@lucide/svelte/icons/clock';
-	import Eye from '@lucide/svelte/icons/eye';
-	import Film from '@lucide/svelte/icons/film';
-	import Github from '@lucide/svelte/icons/github';
-	import Image from '@lucide/svelte/icons/image';
-	import Sparkles from '@lucide/svelte/icons/sparkles';
-	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
-	import Faq from './Faq.svelte';
-	import PlatformTile from './PlatformTile.svelte';
-	import ProductShot from './ProductShot.svelte';
+	import ChevronsRight from '@lucide/svelte/icons/chevrons-right';
+	import CodeXml from '@lucide/svelte/icons/code-xml';
+	import House from '@lucide/svelte/icons/house';
+	import Smile from '@lucide/svelte/icons/smile';
+	import SquareTerminal from '@lucide/svelte/icons/square-terminal';
+	import AgentIcon from './AgentIcon.svelte';
+	import AnalyticsMock from './AnalyticsMock.svelte';
+	import CalendarMock from './CalendarMock.svelte';
+	import ChannelTile from './ChannelTile.svelte';
+	import ChatMock from './ChatMock.svelte';
+	import CtaBand from './CtaBand.svelte';
+	import Doodle from './Doodle.svelte';
+	import Faq, { type FaqItem } from './Faq.svelte';
+	import IdeasMock from './IdeasMock.svelte';
+	import InboxMock from './InboxMock.svelte';
+	import TeamMock from './TeamMock.svelte';
+	import TerminalMock from './TerminalMock.svelte';
+	import { art } from './art';
 	import {
-		channels,
+		agents,
+		channelList,
+		channelName,
+		channelNameBySlug,
+		docsLinks,
+		mcpUrl,
 		pricePerChannel,
 		signupUrl,
-		sourceUrl,
-		trialChannels,
 		trialDays
 	} from './site';
 
-	const accounts = [
-		{
-			initials: 'LG',
-			color: '#0E9F8E',
-			platform: 'youtube',
-			name: 'Littlejoy Games',
-			handle: 'YouTube channel · @littlejoygames',
-			ok: true
-		},
-		{
-			initials: 'LK',
-			color: '#F59E0B',
-			platform: 'youtube',
-			name: 'Littlejoy Kids',
-			handle: 'YouTube channel · @littlejoykids',
-			ok: true
-		},
-		{
-			initials: 'DV',
-			color: '#6366F1',
-			platform: 'youtube',
-			name: 'Dev Diaries',
-			handle: 'YouTube channel · @devdiaries',
-			ok: false
-		},
-		{
-			initials: 'LJ',
-			color: '#E0A100',
-			platform: 'tiktok',
-			name: 'littlejoy_games',
-			handle: 'TikTok account',
-			ok: true
-		},
-		{
-			initials: 'LJ',
-			color: '#2563EB',
-			platform: 'facebook',
-			name: 'Littlejoy Games',
-			handle: 'Facebook Page',
-			ok: true
-		}
-	];
-	const timeline = [
-		{
-			time: 'Mon 9:00',
-			platform: 'youtube',
-			title: 'Level 40 walkthrough',
-			channel: 'Littlejoy Games',
-			status: 'published'
-		},
-		{
-			time: 'Mon 9:00',
-			platform: 'tiktok',
-			title: 'Level 40 in 30 seconds',
-			channel: 'littlejoy_games',
-			status: 'published'
-		},
-		{
-			time: 'Mon 9:05',
-			platform: 'instagram',
-			title: 'Level 40 reel',
-			channel: 'littlejoygames',
-			status: 'failed'
-		},
-		{
-			time: 'Tue 12:30',
-			platform: 'youtube',
-			title: 'Devlog #12',
-			channel: 'Littlejoy Games',
-			status: 'scheduled'
-		}
-	] as const;
-	const bars = [35, 48, 40, 62, 55, 70, 66, 82, 74, 90, 86, 100];
-	const steps = [
-		{
-			title: 'Connect your channels',
-			text: 'Sign in to each network on its own page. We never see your passwords.'
-		},
-		{
-			title: 'Write and schedule',
-			text: 'Upload once, adjust each channel’s version, then pick a time or add it to the queue.'
-		},
-		{
-			title: 'Track the results',
-			text: 'Every post shows its status and live link. Fix and retry anything that failed.'
-		}
-	];
-	const faqs = [
-		{
-			question: 'What counts as a channel?',
-			answer:
-				'One YouTube channel, TikTok account, Instagram account, Facebook Page and so on. Three YouTube channels are three channels, even under one Google account.'
-		},
-		{
-			question: 'Do I need my own developer apps or API keys for each network?',
-			answer:
-				'No. You sign in to each network through PostMovo. Our apps are reviewed by the networks, so there is nothing to set up.'
-		},
-		{
-			question: 'Which networks can I post to today?',
-			answer:
-				'The pricing page lists every network and whether you can connect it yet. Each network has to approve our app first, and we open them as approvals arrive. You can ask for one we don’t support.'
-		},
-		{
-			question: 'Will PostMovo post anything without me?',
-			answer:
-				'Only what you scheduled. Your AI assistant can draft and schedule through MCP, but it uses your channels and permissions, and you can see every post it made.'
-		},
-		{
-			question: 'What happens when my trial ends?',
-			answer:
-				'Choose how many channels to keep and pay for those. If you don’t, your scheduled posts pause; nothing is deleted.'
-		},
-		{
-			question: 'Can I cancel any time?',
-			answer: 'Yes, from Settings. You keep access until the end of the period you paid for.'
-		}
-	];
-	const curl = [
-		['c', '# Schedule a video to two channels\n'],
-		['', 'curl https://app.postmovo.com/api/v1/publications \\\n  -H '],
-		['s', '"Authorization: Bearer $POSTMOVO_KEY"'],
-		['', ' \\\n  -d '],
+	const heroAgents = [
+		'chatgpt',
+		'claude',
+		'claude-code',
+		'codex',
+		'cursor',
+		'gemini-cli',
+		'openclaw',
+		'hermes'
+	]
+		.map((slug) => agents.find((agent) => agent.slug === slug))
+		.filter((agent) => agent !== undefined);
+	let heroIndex = $state(0);
+	const heroAgent = $derived(heroAgents[heroIndex]);
+	let classic = $state(false);
+
+	onMount(() => {
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		const timer = setInterval(() => (heroIndex = (heroIndex + 1) % heroAgents.length), 2400);
+		return () => clearInterval(timer);
+	});
+
+	// Example requests, not customer results: PostMovo has no customer numbers to show yet.
+	const asks = [
 		[
-			's',
-			`'{"text": "Devlog #12", "media": ["med_8f2…"],\n       "accounts": ["acc_yt_…", "acc_tt_…"],\n       "scheduled_at": "2026-12-22T12:30:00Z"}'`
+			{ big: '20 Shorts', text: 'scheduled for the week, 8 hours apart', platform: 'youtube' },
+			{ big: '1 → 6', text: 'one launch post, a version per network', platform: 'linkedin' },
+			{ big: 'Top 3', text: 'posts of last week, ranked by views', platform: 'tiktok' },
+			{ big: '9 AM', text: 'every weekday, straight from the queue', platform: 'instagram' },
+			{ big: '12 replies', text: 'drafted for comments that need you', platform: 'facebook' },
+			{ big: 'Draft only', text: 'nothing goes live until you approve', platform: 'threads' }
+		],
+		[
+			{ big: 'Changelog', text: 'turned into posts for X and Bluesky', platform: 'x' },
+			{ big: '30 days', text: 'of posts planned from one brief', platform: 'pinterest' },
+			{ big: 'Reels', text: 'cross-posted to TikTok and Shorts', platform: 'instagram' },
+			{ big: 'Mon 10:00', text: 'the best open slot in your queue', platform: 'youtube' },
+			{ big: 'Discord', text: 'announcement when the video goes live', platform: 'discord' },
+			{ big: 'Weekly', text: 'update for your Google Business profile', platform: 'googlebusiness' }
 		]
 	] as const;
+
+	const audiences = [
+		{
+			icon: Smile,
+			color: '#e879f9',
+			title: 'AI-first creators',
+			text: 'Prompt PostMovo from Claude, ChatGPT, Codex or OpenClaw. Your agent drafts and schedules through our MCP server, and you approve.'
+		},
+		{
+			icon: CodeXml,
+			color: '#a78bfa',
+			title: 'Developers',
+			text: 'Build on PostMovo with the REST API, a TypeScript SDK and webhooks. Your users connect once and publish everywhere.'
+		},
+		{
+			icon: House,
+			color: '#60a5fa',
+			title: 'Automation teams',
+			text: 'Connect PostMovo to n8n or your own scripts and let workflows draft, queue and publish posts hands-free.'
+		}
+	];
+
+	const floatingAgents = [
+		{ icon: 'chatgpt', x: 2, y: 10 },
+		{ icon: 'claude', x: 30, y: -8 },
+		{ icon: 'hermes', x: 56, y: -4 },
+		{ icon: 'cursor', x: 16, y: 34 },
+		{ icon: 'openclaw', x: 66, y: 26 },
+		{ icon: 'gemini', x: 80, y: 2 },
+		{ icon: 'codex', x: 40, y: 30 },
+		{ icon: 'vscode', x: 82, y: 40 }
+	];
+
+	// Rows for the channel wall; empty strings are blank tiles that fade into the edges.
+	const wall = [
+		['', 'discord', 'instagram', 'threads', 'facebook', 'youtube', ''],
+		['', 'bluesky', 'linkedin', 'tiktok', 'pinterest', 'mastodon', ''],
+		['', '', 'x', 'googlebusiness', 'telegram', '', '']
+	];
+
+	const faqs: FaqItem[] = [
+		{
+			question: 'What is PostMovo?',
+			answer: [
+				'PostMovo is a social media scheduler that your AI agent can drive. You, or an assistant such as Claude, ChatGPT, Cursor, Codex or OpenClaw, plan, write and schedule posts and videos, and everything lands on one calendar where you review it before it goes out.',
+				'Agents connect through our hosted MCP server with a browser sign-in; developers use the REST API, SDK, CLI and webhooks.'
+			]
+		},
+		{
+			question: 'Can AI agents like Claude or ChatGPT post to social media through PostMovo?',
+			answer: [
+				'Yes. Add one MCP URL to your assistant, sign in to PostMovo, and choose read-only or full access. The agent can then list your channels, draft posts, schedule them and report on results.',
+				[
+					`MCP server: ${mcpUrl}, with OAuth sign-in and no API key to copy. Works with Claude, Claude Code, ChatGPT, Codex, Cursor, Gemini CLI, VS Code and other MCP clients.`,
+					'Local bridge: for desktop apps that only run local MCP servers.',
+					'REST API and developer tokens: for bots and scripts, such as a Grok Bot routine.'
+				],
+				'Setup guides for each agent are on the AI agents page.'
+			]
+		},
+		{
+			question: 'Which social networks does PostMovo support?',
+			answer: [
+				`PostMovo publishes to ${channelList.map(channelName).join(', ')}.`,
+				'Each network has to approve our app before customers can connect it. YouTube, Discord and Telegram are open today; the others open as their approvals arrive.'
+			]
+		},
+		{
+			question: 'Can I cross-post the same content to several networks at once?',
+			answer: [
+				'Yes. Write a post once, pick the channels, and PostMovo gives each one its own version, so you can change the caption, media or settings per network before it goes out.'
+			]
+		},
+		{
+			question: 'Does PostMovo have a public API and webhooks?',
+			answer: [
+				'Yes. Every account includes the REST API for posts, media and channels, webhooks for post and channel events, a TypeScript SDK, a CLI and an n8n node.'
+			]
+		},
+		{
+			question: 'What analytics does PostMovo show?',
+			answer: [
+				'Insights shows views, engagement, followers and more for each post and channel, from each network’s official API. You can export a PDF report or share a summary as a post.'
+			]
+		},
+		{
+			question: 'Can I work with a team?',
+			answer: [
+				'Yes. Invite teammates to your workspace at no extra cost. Roles decide who can publish and who drafts for approval.'
+			]
+		},
+		{
+			question: 'How much does PostMovo cost?',
+			answer: [
+				`$${pricePerChannel} per connected channel per month, with every feature included. Start with a ${trialDays}-day free trial.`
+			]
+		}
+	];
 </script>
 
-<div class="pm-site">
+<div class="pm-site pm-page">
+	<!-- Hero -->
 	<section class="pm-hero">
-		<div class="pm-wrap">
-			<span class="pm-eyebrow"
-				><Sparkles aria-hidden="true" />Now with MCP for Claude, ChatGPT and Cursor</span
-			>
-			<h1>Every channel, <em>one queue.</em></h1>
-			<p class="pm-hero-lead">
-				Schedule videos and posts to YouTube, TikTok, Instagram, Facebook and more. Give each
-				channel its own caption, then see exactly what went out and when.
-			</p>
-			<div class="pm-hero-ctas">
-				<a class="pm-btn pm-btn--primary pm-btn--lg" href={signupUrl}
-					>Start your free trial<ArrowRight aria-hidden="true" /></a
-				>
-				<a class="pm-btn pm-btn--lg" href="/pricing">See pricing</a>
-			</div>
-			<p class="pm-hero-fine">
-				{trialDays} days free · up to {trialChannels} channels · cancel any time
-			</p>
-			<ProductShot />
-		</div>
-	</section>
-
-	<section id="channels" class="pm-logos" aria-labelledby="pm-channels-title">
-		<div class="pm-wrap">
-			<h2 id="pm-channels-title">Post to the channels your audience uses</h2>
-			<ul>
-				{#each channels as channel (channel.slug)}
-					<li><PlatformTile platform={channel.slug} />{channel.name}</li>
-				{/each}
-			</ul>
-		</div>
-	</section>
-
-	<section id="features" class="pm-section" aria-labelledby="pm-features-title">
-		<div class="pm-wrap">
-			<div class="pm-section-head">
-				<span class="pm-kicker">Features</span>
-				<h2 id="pm-features-title">Everything you need to post everywhere, nothing you don’t.</h2>
-			</div>
-
-			<div class="pm-feat">
-				<div>
-					<span class="pm-kicker">Many accounts</span>
-					<h3>Three YouTube channels? Two TikToks? No mix-ups.</h3>
-					<p>
-						Connect as many accounts per network as you run. Every one shows its real name, picture
-						and network, so a post never goes to the wrong place.
-					</p>
-					<ul class="pm-checks">
-						<li><Check aria-hidden="true" />Each channel gets its own queue and posting times</li>
-						<li><Check aria-hidden="true" />See every account’s real name, picture and network</li>
-						<li><Check aria-hidden="true" />Expired access is flagged before a post fails</li>
-					</ul>
-				</div>
-				<div class="pm-panel" aria-hidden="true">
-					<div class="pm-panel-label">Your channels</div>
-					{#each accounts as account (account.handle)}
-						<div class="pm-acct">
-							<span class="pm-avatar">
-								<span style:background={account.color}>{account.initials}</span>
-								<PlatformTile platform={account.platform} size={15} />
-							</span>
-							<div class="pm-acct-who"><b>{account.name}</b><small>{account.handle}</small></div>
-							{#if account.ok}
-								<span class="pm-chip pm-chip--ok">Connected</span>
-							{:else}
-								<span class="pm-chip pm-chip--error"><TriangleAlert />Reconnect</span>
-							{/if}
-						</div>
-					{/each}
-				</div>
-			</div>
-
-			<div class="pm-feat pm-feat--reverse">
-				<div>
-					<span class="pm-kicker">Write once, adjust per channel</span>
-					<h3>One post, the right version for every channel.</h3>
-					<p>
-						Start with one idea and one video. Then give YouTube a title and tags, TikTok a short
-						hook and Instagram its hashtags, each checked against that network’s limits.
-					</p>
-					<ul class="pm-checks">
-						<li><Check aria-hidden="true" />Titles, captions, privacy and covers per channel</li>
-						<li><Check aria-hidden="true" />Live previews that look like the real post</li>
-						<li>
-							<Check aria-hidden="true" />Different media or times for each channel when you need
-							them
-						</li>
-					</ul>
-				</div>
-				<div class="pm-panel" aria-hidden="true">
-					<div class="pm-tabs">
-						<span>All</span>
-						<span data-on><PlatformTile platform="youtube" size={16} />Littlejoy Games</span>
-						<span><PlatformTile platform="tiktok" size={16} />littlejoy_games</span>
-						<span><PlatformTile platform="instagram" size={16} />littlejoygames</span>
-					</div>
-					<div class="pm-field">
-						<small>Title <span>41 / 100</span></small>Level 40 is finally beatable — here’s how
-					</div>
-					<div class="pm-field">
-						<small>Description</small>The trick is to sort the blue birds first. Full walkthrough of
-						the hardest level so far…
-					</div>
-					<div class="pm-opts">
-						<span><Eye />Public</span><span><Film />Short</span><span><Image />Custom cover</span
-						><span><Clock />Thu 9:00 AM</span>
-					</div>
-				</div>
-			</div>
-
-			<div class="pm-feat">
-				<div>
-					<span class="pm-kicker">Calendar and queue</span>
-					<h3>Know what went out, what’s next and what needs you.</h3>
-					<p>
-						Plan on a calendar, fill posting slots from a queue, and follow every post to its
-						result: published with a link, waiting, or failed with the reason and a retry.
-					</p>
-					<ul class="pm-checks">
-						<li><Check aria-hidden="true" />Day, week and month calendar, or a simple list</li>
-						<li><Check aria-hidden="true" />Pause a channel’s queue without losing posts</li>
-						<li><Check aria-hidden="true" />Email alerts when something needs your attention</li>
-					</ul>
-				</div>
-				<div class="pm-panel pm-timeline" aria-hidden="true">
-					{#each timeline as item (item.title)}
-						<div class="pm-tl-row">
-							<span class="pm-tl-time">{item.time}</span>
-							<div class="pm-tl-text">
-								<PlatformTile platform={item.platform} />
-								<div><b>{item.title}</b><small>{item.channel}</small></div>
-							</div>
-							{#if item.status === 'published'}
-								<span class="pm-chip pm-chip--ok"><Check />Published</span>
-							{:else if item.status === 'failed'}
-								<span class="pm-chip pm-chip--error"><TriangleAlert />Failed · video too long</span>
-							{:else}
-								<span class="pm-chip pm-chip--scheduled"><Clock />Scheduled</span>
-							{/if}
-						</div>
-					{/each}
-				</div>
-			</div>
-
-			<div class="pm-feat pm-feat--reverse">
-				<div>
-					<span class="pm-kicker">API and MCP</span>
-					<h3>Let your AI assistant and your code do the posting.</h3>
-					<p>
-						Connect PostMovo to Claude, ChatGPT or Cursor and ask it to draft and schedule posts. Or
-						call the REST API and get webhooks when posts publish. Same channels, same rules, same
-						results.
-					</p>
-					<ul class="pm-checks">
-						<li><Check aria-hidden="true" />MCP server with sign-in, no keys to paste</li>
-						<li><Check aria-hidden="true" />REST API, SDK and n8n node</li>
-						<li><Check aria-hidden="true" />Signed webhooks for published and failed posts</li>
-					</ul>
-				</div>
-				<div>
-					<div class="pm-ais" aria-label="Works with">
-						<span>Claude</span><span>ChatGPT</span><span>Cursor</span><span>VS Code</span><span
-							>n8n</span
+		<Doodle kind="loop" class="pm-hero-doodle pm-hero-doodle--start" color="#fff" />
+		<Doodle kind="sparkle" class="pm-hero-doodle pm-hero-doodle--end" color="#fff" />
+		<Doodle kind="arrow" class="pm-hero-doodle pm-hero-doodle--corner" color="#fff" />
+		<div class="pm-wrap pm-hero-inner">
+			<h1>
+				Run your social media on autopilot with
+				<span class="pm-hero-rotor" aria-live="polite">
+					{#key heroAgent.slug}
+						<span class="pm-hero-agent"
+							><AgentIcon icon={heroAgent.icon} size={52} />{heroAgent.name}</span
 						>
-					</div>
-					<pre class="pm-code"><code
-							>{#each curl as [kind, text], index (index)}{#if kind === 'c'}<span class="c"
-										>{text}</span
-									>{:else if kind === 's'}<span class="s">{text}</span
-									>{:else}{text}{/if}{/each}</code
-						></pre>
-				</div>
-			</div>
-
-			<div class="pm-feat">
-				<div>
-					<span class="pm-kicker">Insights</span>
-					<h3>See what worked, and share it.</h3>
-					<p>
-						Views, likes and followers for every channel in one place. Find your best posts and
-						export a clean report as PDF or a spreadsheet.
-					</p>
-					<ul class="pm-checks">
-						<li><Check aria-hidden="true" />All channels together or one at a time</li>
-						<li><Check aria-hidden="true" />Best time to post, from your own results</li>
-						<li><Check aria-hidden="true" />Reports with your logo</li>
-					</ul>
-				</div>
-				<div class="pm-panel" aria-hidden="true">
-					<div class="pm-kpis">
-						<div><small>Views</small><b>184.2K</b><em>+23%</em></div>
-						<div><small>Engagement</small><b>9.4K</b><em>+11%</em></div>
-						<div><small>Followers</small><b>+1,208</b><em>+6%</em></div>
-					</div>
-					<div class="pm-bars">
-						{#each bars as height, index (index)}<i style:height="{height}%"></i>{/each}
-					</div>
-				</div>
-			</div>
-		</div>
-	</section>
-
-	<section class="pm-section pm-section--alt" aria-labelledby="pm-steps-title">
-		<div class="pm-wrap">
-			<div class="pm-section-head"><h2 id="pm-steps-title">Up and running in minutes</h2></div>
-			<ol class="pm-steps">
-				{#each steps as step, index (step.title)}
+					{/key}
+				</span>
+			</h1>
+			<p class="pm-hero-sub">
+				PostMovo is the agentic social media scheduler: AI agents plan, write and schedule posts to
+				{channelList.length} networks, and you review everything in one visual calendar.
+			</p>
+			<a class="pm-btn pm-btn--primary pm-btn--lg" href={signupUrl}
+				>Start a {trialDays}-day trial for $0<ChevronsRight aria-hidden="true" /></a
+			>
+			<ul class="pm-hero-channels" aria-label="Supported channels">
+				{#each channelList as channel (channel.slug)}
 					<li>
-						<span class="pm-step-num">{index + 1}</span>
-						<h3>{step.title}</h3>
-						<p>{step.text}</p>
+						<a href="/channels/{channel.slug}" title={channelName(channel)}
+							><ChannelTile platform={channel.slug} size={26} /><span class="sr-only"
+								>{channelName(channel)}</span
+							></a
+						>
 					</li>
 				{/each}
-			</ol>
-		</div>
-	</section>
-
-	<section class="pm-section" aria-labelledby="pm-pricing-title">
-		<div class="pm-wrap">
-			<div class="pm-section-head">
-				<span class="pm-kicker">Pricing</span>
-				<h2 id="pm-pricing-title">Pay per channel. That’s it.</h2>
-				<p>Every feature on every plan. No per-post fees, no seat fees.</p>
-			</div>
-			<div class="pm-price-card">
-				<div class="pm-price-top">
-					<div>
-						<b>PostMovo</b>
-						<div class="pm-price"><b>${pricePerChannel}</b><span>per channel / month</span></div>
-					</div>
-					<a class="pm-btn pm-btn--primary pm-btn--lg" href={signupUrl}>Start free trial</a>
-				</div>
-				<ul class="pm-checks pm-checks--ok pm-incl">
-					<li><Check aria-hidden="true" />Unlimited scheduled posts</li>
-					<li><Check aria-hidden="true" />Calendar, queue and drafts</li>
-					<li><Check aria-hidden="true" />Per-channel captions and media</li>
-					<li><Check aria-hidden="true" />Insights and reports</li>
-					<li><Check aria-hidden="true" />REST API, MCP and webhooks</li>
-					<li><Check aria-hidden="true" />Team members and approvals</li>
-				</ul>
-				<a class="pm-link pm-price-more" href="/pricing">Compare details on the pricing page →</a>
-			</div>
-		</div>
-	</section>
-
-	<section class="pm-section pm-section--alt pm-oss-section">
-		<div class="pm-wrap">
-			<div class="pm-oss">
-				<span class="pm-oss-icon"><Github aria-hidden="true" /></span>
-				<div>
-					<h2>Open source, so you can check our work.</h2>
-					<p>
-						PostMovo’s code is public under the AGPL. Read how your posts are handled, or run your
-						own copy.
-					</p>
-				</div>
-				<a class="pm-btn" href={sourceUrl}><Github aria-hidden="true" />View the source</a>
-			</div>
-		</div>
-	</section>
-
-	<section class="pm-section" aria-labelledby="pm-faq-title">
-		<div class="pm-wrap">
-			<div class="pm-section-head"><h2 id="pm-faq-title">Questions</h2></div>
-			<Faq items={faqs} open={2} />
-		</div>
-	</section>
-
-	<div class="pm-wrap">
-		<div class="pm-cta">
-			<h2>Your next post, on every channel.</h2>
-			<p>Try PostMovo free for {trialDays} days.</p>
-			<a class="pm-btn pm-btn--lg" href={signupUrl}
-				>Start free trial<ArrowRight aria-hidden="true" /></a
+			</ul>
+			<button
+				type="button"
+				class="pm-switch"
+				role="switch"
+				aria-checked={classic}
+				aria-label="Show classic scheduling instead of agentic scheduling"
+				onclick={() => (classic = !classic)}
 			>
+				<span aria-hidden="true">I need agentic scheduling</span>
+				<i aria-hidden="true"></i>
+				<span aria-hidden="true">I need classic scheduling</span>
+			</button>
 		</div>
-	</div>
+		<div class="pm-wrap">
+			<div class="pm-hero-stage">
+				<Doodle kind="double" class="pm-stage-doodle" color="#fff" />
+				<div class="pm-hero-window">
+					{#if classic}
+						<CalendarMock />
+					{:else}
+						<ChatMock
+							agent="ChatGPT"
+							icon="chatgpt"
+							prompt="Schedule this week's three Shorts to YouTube, TikTok and Instagram, one per day at 6pm. Keep my usual tone."
+							reply="Done. I found your three videos and your YouTube, TikTok and Instagram channels, wrote a caption for each network and queued them for Mon, Wed and Fri at 6:00 PM."
+							cards={[
+								{
+									platform: 'youtube',
+									name: 'YouTube',
+									text: 'Sunrise above the clouds ☁️ full hike tomorrow',
+									time: 'Mon, 6:00 PM',
+									image: 1
+								},
+								{
+									platform: 'tiktok',
+									name: 'TikTok',
+									text: 'POV: you finally make the summit at 5am #hiking',
+									time: 'Wed, 6:00 PM',
+									image: 3
+								},
+								{
+									platform: 'instagram',
+									name: 'Instagram',
+									text: 'Worth every step. Save this for your next trip ✨',
+									time: 'Fri, 6:00 PM',
+									image: 0
+								}
+							]}
+						/>
+					{/if}
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- Example asks, in place of customer numbers PostMovo doesn't have yet -->
+	<section class="pm-asks" aria-labelledby="pm-asks-title">
+		<h2 id="pm-asks-title">One sentence to your agent. A week of posts done.</h2>
+		<div class="pm-asks-rows">
+			{#each asks as row, rowIndex (rowIndex)}
+				<div class="pm-asks-row" data-row={rowIndex}>
+					<div class="pm-asks-track">
+						{#each [...row, ...row] as ask, index (index)}
+							<div class="pm-ask" aria-hidden={index >= row.length}>
+								<b>{ask.big}</b>
+								<span>{ask.text}</span>
+								<small
+									><ChannelTile platform={ask.platform} size={16} />{channelNameBySlug(
+										ask.platform
+									)}</small
+								>
+							</div>
+						{/each}
+					</div>
+				</div>
+			{/each}
+		</div>
+	</section>
+
+	<!-- Audiences -->
+	<section class="pm-section" aria-labelledby="pm-who-title">
+		<div class="pm-wrap">
+			<h2 id="pm-who-title" class="pm-title">Who is PostMovo for?</h2>
+			<div class="pm-who">
+				{#each audiences as audience (audience.title)}
+					<div>
+						<span class="pm-who-icon" style:color={audience.color}
+							><audience.icon aria-hidden="true" /></span
+						>
+						<h3>{audience.title}</h3>
+						<p>{audience.text}</p>
+					</div>
+				{/each}
+			</div>
+		</div>
+	</section>
+
+	<!-- In action -->
+	<section class="pm-section pm-section--top0" aria-labelledby="pm-action-title">
+		<div class="pm-wrap">
+			<div class="pm-head pm-head--tight">
+				<h2 id="pm-action-title">See PostMovo in action</h2>
+				<p>Watch how PostMovo plans, schedules and publishes your posts.</p>
+			</div>
+			<a class="pm-action" href="/blog/schedule-youtube-shorts-with-claude">
+				<img
+					src={art.videoBanner}
+					alt="Post everywhere, once: a creator holds up a phone in front of app tiles"
+					width="1280"
+					height="720"
+					loading="lazy"
+				/>
+			</a>
+		</div>
+	</section>
+
+	<!-- Agents -->
+	<section class="pm-section" aria-labelledby="pm-ai-title">
+		<div class="pm-wrap">
+			<h2 id="pm-ai-title" class="pm-title">
+				Power your content<br />with
+				<span class="pm-circled"
+					>AI<Doodle kind="circle" class="pm-circle-doodle" color="#e879f9" /></span
+				>
+				and automation
+			</h2>
+			<div class="pm-via">
+				<a class="pm-via-card" data-tone="violet" href="/agents/chatgpt">
+					<div class="pm-via-copy">
+						<h3><AgentIcon icon="chatgpt" size={34} />Via ChatGPT</h3>
+						<p>Generate and refine social media posts using ChatGPT with simple prompts.</p>
+					</div>
+					<ChatMock
+						compact
+						agent="ChatGPT"
+						icon="chatgpt"
+						prompt="Create 2 posts about our fitness challenge and schedule them this week."
+						reply="Two posts are ready and scheduled for Tue and Thu at 7:00 AM."
+						cards={[
+							{
+								platform: 'instagram',
+								name: 'Instagram',
+								text: 'Day 1 of 30. Who’s in? 💪',
+								time: 'Tue, 7:00 AM',
+								image: 3
+							},
+							{
+								platform: 'facebook',
+								name: 'Facebook',
+								text: 'Join the 30-day challenge, starts Monday',
+								time: 'Thu, 7:00 AM',
+								image: 1
+							}
+						]}
+					/>
+				</a>
+				<a class="pm-via-card pm-via-card--flip" data-tone="magenta" href="/agents/claude">
+					<div class="pm-via-copy">
+						<h3><AgentIcon icon="claude" size={34} />Via Claude</h3>
+						<p>Connect Claude to PostMovo through MCP to plan, create, and schedule posts.</p>
+					</div>
+					<ChatMock
+						compact
+						agent="Claude"
+						icon="claude"
+						prompt="Create 3 posts for our product launch across LinkedIn, X and Threads this week."
+						reply="I drafted three posts, one per network, and scheduled them for Tue, Thu and Fri."
+						cards={[
+							{
+								platform: 'linkedin',
+								name: 'LinkedIn',
+								text: 'After 8 months of building, it’s live.',
+								time: 'Tue, 10:00 AM'
+							},
+							{
+								platform: 'x',
+								name: 'X',
+								text: 'Shipped. One app, every channel.',
+								time: 'Thu, 12:30 PM'
+							},
+							{
+								platform: 'threads',
+								name: 'Threads',
+								text: 'We launched! Ask me anything',
+								time: 'Fri, 6:00 PM'
+							}
+						]}
+					/>
+				</a>
+				<a class="pm-via-card" data-tone="blue" href="/agents/claude-code">
+					<div class="pm-via-copy">
+						<h3><AgentIcon icon="claude" size={34} />Via Claude Code</h3>
+						<p>Create and schedule posts directly from your terminal using Claude Code.</p>
+					</div>
+					<TerminalMock
+						title="claude — ~/my-app"
+						lines={[
+							`$ claude mcp add --transport http postmovo ${mcpUrl}`,
+							'✓ Added postmovo (HTTP)',
+							'> Turn CHANGELOG.md v2.4 into posts for X and LinkedIn, tomorrow 10am',
+							'> Drafted 2 posts from 5 changes',
+							'✓ Scheduled: X · LinkedIn — Tue 10:00'
+						]}
+					/>
+				</a>
+				<a class="pm-via-card pm-via-card--flip" data-tone="violet" href="/agents/cursor">
+					<div class="pm-via-copy">
+						<h3><AgentIcon icon="cursor" size={34} />Via Cursor & Codex</h3>
+						<p>Announce what you just shipped from the editor you shipped it in.</p>
+					</div>
+					<TerminalMock
+						title="~/.cursor/mcp.json"
+						lines={[
+							'{',
+							'  "mcpServers": {',
+							'    "postmovo": {',
+							`      "url": "${mcpUrl}"`,
+							'    }',
+							'  }',
+							'}'
+						]}
+					/>
+				</a>
+				<a class="pm-via-card" data-tone="magenta" href="/agents/hermes">
+					<div class="pm-via-copy">
+						<h3><AgentIcon icon="hermes" size={34} />Via Hermes / OpenClaw</h3>
+						<p>Automate content creation and scheduling through Telegram with simple messages.</p>
+					</div>
+					<div class="pm-phone" aria-hidden="true">
+						<div class="pm-phone-head">
+							<AgentIcon icon="hermes" size={34} /><b>Hermes Agent</b><span>bot</span>
+						</div>
+						<div class="pm-phone-day">Today</div>
+						<div class="pm-phone-msg">Hey! How can I help you today?</div>
+						<div class="pm-phone-msg pm-phone-msg--me">
+							Create 10 posts about fitness and schedule them for this week
+						</div>
+						<div class="pm-phone-msg">
+							On it. 10 posts are on your PostMovo calendar, Mon–Fri at 8am and 6pm ✅
+						</div>
+					</div>
+				</a>
+				<a class="pm-via-card pm-via-card--flip" data-tone="violet" href="/agents/gemini-cli">
+					<div class="pm-via-copy">
+						<h3><AgentIcon icon="gemini" size={34} />Via Gemini CLI</h3>
+						<p>Plan, draft and schedule social content from Gemini CLI with one settings entry.</p>
+					</div>
+					<TerminalMock
+						title="gemini"
+						lines={[
+							'> Plan next week: two LinkedIn posts and a YouTube Short about the beta',
+							'> Using postmovo · list_accounts, create_post, schedule_post',
+							'✓ 3 posts scheduled · Mon 9:00 · Wed 9:00 · Fri 17:00',
+							'> Want me to queue a reminder post on Discord too?'
+						]}
+					/>
+				</a>
+				<a class="pm-via-card pm-via-card--wide" data-tone="blue" href={docsLinks.api}>
+					<div class="pm-via-copy">
+						<span class="pm-via-ico"><SquareTerminal aria-hidden="true" /></span>
+						<h3>Automate everything</h3>
+						<p>
+							PostMovo helps you automate your social media marketing using a public API, webhooks,
+							the CLI or n8n.
+						</p>
+					</div>
+					<div class="pm-api" aria-hidden="true">
+						<div class="pm-api-row">
+							<em>POST</em><span>https://app.postmovo.com/api/v1/publications</span><b>SEND</b>
+						</div>
+						<div class="pm-api-tabs">
+							<span>Params</span><span>Authorization</span><span>Headers</span><u>Body</u><span
+								>Settings</span
+							>
+						</div>
+						<pre>{`{
+  "workspace_id": "ws_9f2c",
+  "title": "Feature launch",
+  "content_profile": "text",
+  "source_text": "Our new feature is live 🚀",
+  "social_account_ids": ["acc_youtube", "acc_tiktok"],
+  "scheduled_at": "2026-12-22T09:00:00Z"
+}`}</pre>
+					</div>
+				</a>
+			</div>
+		</div>
+	</section>
+
+	<!-- Features -->
+	<section class="pm-section pm-section--top0" aria-labelledby="pm-tools-title" id="features">
+		<div class="pm-wrap">
+			<h2 id="pm-tools-title" class="pm-title">
+				All the tools you need for social<br />media growth
+				<span class="pm-underlined"
+					>in one place<Doodle kind="double" class="pm-underline-doodle" color="#6d7cff" /></span
+				>
+			</h2>
+			<div class="pm-bento">
+				<div class="pm-bento-row">
+					<div class="pm-bento-card" data-tone="magenta">
+						<div class="pm-bento-copy">
+							<span class="pm-pill">Planning</span>
+							<h3>Schedule everywhere at once</h3>
+							<p>
+								Write a post once and publish it to every channel you pick, on the schedule you set.
+								Preview it all in a visual calendar before it goes out.
+							</p>
+						</div>
+						<CalendarMock />
+					</div>
+					<div class="pm-bento-card pm-bento-card--flip" data-tone="violet">
+						<div class="pm-bento-copy">
+							<span class="pm-pill">AI agents</span>
+							<h3>Work with AI agents</h3>
+							<p>
+								Use Claude, ChatGPT, Claude Code, Codex, Cursor or OpenClaw to create and manage
+								content through PostMovo.
+							</p>
+						</div>
+						<div class="pm-agents-panel" aria-hidden="true">
+							{#each floatingAgents as item, index (item.icon)}
+								<span style:inset-inline-start="{item.x}%" style:top="{item.y}%" style:--i={index}
+									><AgentIcon icon={item.icon} size={60} /></span
+								>
+							{/each}
+							<div class="pm-agents-ask">Ask anything<i></i></div>
+						</div>
+					</div>
+				</div>
+				<div class="pm-bento-card pm-bento-card--wide" data-tone="deep">
+					<div class="pm-bento-copy">
+						<span class="pm-pill">Ideas</span>
+						<h3>Never start from a blank page</h3>
+						<p>
+							Collect ideas on a board, tag them, and turn the best ones into posts when you're
+							ready.
+						</p>
+					</div>
+					<IdeasMock />
+				</div>
+				<div class="pm-bento-row pm-bento-row--rev">
+					<div class="pm-bento-card" data-tone="blue">
+						<div class="pm-bento-copy">
+							<span class="pm-pill">Organizing</span>
+							<h3>Built for teams</h3>
+							<p>
+								Invite your team, decide who publishes and who drafts for approval, and keep every
+								channel in one workspace.
+							</p>
+						</div>
+						<TeamMock />
+					</div>
+					<div class="pm-bento-card pm-bento-card--flip" data-tone="violet">
+						<div class="pm-bento-copy">
+							<span class="pm-pill">Community</span>
+							<h3>Every comment in one inbox</h3>
+							<p>
+								Answer comments from YouTube, Instagram, Facebook and more without opening five
+								apps, so no question waits for days.
+							</p>
+						</div>
+						<InboxMock />
+					</div>
+				</div>
+				<div class="pm-bento-card pm-bento-card--wide" data-tone="magenta">
+					<div class="pm-bento-copy">
+						<span class="pm-pill">Analytics</span>
+						<h3>Comprehensive analytics</h3>
+						<p>See which posts and channels perform best, then double down on what works.</p>
+					</div>
+					<AnalyticsMock />
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- Channels -->
+	<section class="pm-section pm-section--top0" aria-labelledby="pm-channels-title" id="channels">
+		<div class="pm-wrap">
+			<div class="pm-head">
+				<h2 id="pm-channels-title">
+					Publish to {channelList.length} social media<br />
+					<span class="pm-underlined"
+						>channels<Doodle kind="double" class="pm-underline-doodle" color="#6d7cff" /></span
+					>
+				</h2>
+				<p>
+					Connect the channels you already use, from YouTube and TikTok to LinkedIn and Telegram,
+					and manage them all from one calendar.
+				</p>
+			</div>
+		</div>
+		<div class="pm-wall">
+			{#each wall as row, rowIndex (rowIndex)}
+				<ul class="pm-wall-row" data-row={rowIndex}>
+					{#each row as slug, index (index)}
+						<li>
+							{#if slug}
+								<a href="/channels/{slug}" aria-label={channelNameBySlug(slug)}
+									><ChannelTile platform={slug} size={58} /></a
+								>
+							{:else}
+								<span aria-hidden="true"></span>
+							{/if}
+						</li>
+					{/each}
+				</ul>
+			{/each}
+		</div>
+		<p class="pm-chnote">
+			YouTube, Discord and Telegram are open today; the others open as each network approves our
+			app.
+			<a href="/channels">See every channel<ArrowRight aria-hidden="true" /></a>
+		</p>
+	</section>
+
+	<CtaBand />
+
+	<section class="pm-section pm-section--top0" aria-label="Frequently asked questions">
+		<div class="pm-wrap">
+			<Faq items={faqs} />
+		</div>
+	</section>
 </div>
 
 <style>
-	.pm-hero {
-		padding: 72px 0 40px;
+	.pm-title {
 		text-align: center;
-		background: radial-gradient(
-			1000px 420px at 50% -80px,
-			color-mix(in oklab, var(--pm-brand) 13%, var(--pm-bg)) 0%,
-			transparent 70%
-		);
+		font-size: clamp(32px, 3.4vw, 46px);
+		margin-bottom: 48px;
+	}
+	.pm-head--tight {
+		margin-bottom: 40px;
+	}
+	.pm-head--tight p {
+		margin-top: 10px;
+	}
+	.pm-section--top0 {
+		padding-top: 30px;
+	}
+
+	/* Hero */
+	.pm-hero {
+		position: relative;
+		padding: 76px 0 0;
+		overflow: hidden;
+	}
+	:global(.pm-hero-doodle) {
+		position: absolute;
+		opacity: 0.85;
+	}
+	:global(.pm-hero-doodle--start) {
+		width: 170px;
+		inset-inline-start: -10px;
+		top: 220px;
+	}
+	:global(.pm-hero-doodle--end) {
+		width: 84px;
+		inset-inline-end: 6%;
+		top: 150px;
+	}
+	:global(.pm-hero-doodle--corner) {
+		width: 110px;
+		inset-inline-end: -20px;
+		top: 60px;
+		rotate: 120deg;
+	}
+	.pm-hero-inner {
+		position: relative;
+		text-align: center;
+		display: grid;
+		justify-items: center;
 	}
 	.pm-hero h1 {
-		font-size: 62px;
-		line-height: 1.04;
-		font-weight: 700;
-		max-width: 860px;
-		margin: 22px auto 0;
+		font-size: clamp(40px, 5.6vw, 76px);
+		line-height: 1.02;
+		max-width: 1000px;
+		letter-spacing: -0.035em;
 	}
-	.pm-hero h1 em {
-		font-style: normal;
-		color: var(--pm-brand);
-	}
-	.pm-hero-lead {
-		font-size: 19px;
-		color: var(--pm-muted);
-		max-width: 660px;
-		margin: 22px auto 0;
-	}
-	.pm-hero-ctas {
-		display: flex;
-		gap: 12px;
-		justify-content: center;
-		margin-top: 32px;
-		flex-wrap: wrap;
-	}
-	.pm-hero-fine {
-		font-size: 13.5px;
-		color: var(--pm-muted);
-		margin: 14px 0 0;
-	}
-	.pm-logos {
-		padding: 48px 0 16px;
-		text-align: center;
-		scroll-margin-top: 72px;
-	}
-	.pm-logos h2 {
-		font-size: 14px;
-		font-weight: 500;
-		color: var(--pm-muted);
-		letter-spacing: 0;
-		margin-bottom: 18px;
-	}
-	.pm-logos ul {
-		list-style: none;
-		padding: 0;
-		margin: 0;
-		display: flex;
-		justify-content: center;
-		gap: 14px 24px;
-		flex-wrap: wrap;
-	}
-	.pm-logos li {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		font-weight: 600;
-	}
-	#features {
-		scroll-margin-top: 40px;
-	}
-	.pm-feat {
-		display: grid;
-		grid-template-columns: 1fr 1.1fr;
-		gap: 56px;
-		align-items: center;
-		margin-bottom: 88px;
-	}
-	.pm-feat:last-child {
-		margin-bottom: 0;
-	}
-	.pm-feat > * {
-		min-width: 0;
-	}
-	.pm-feat--reverse > :first-child {
-		order: 2;
-	}
-	.pm-feat h3 {
-		font-size: 32px;
-		line-height: 1.15;
-		margin-top: 12px;
-	}
-	.pm-feat p {
-		font-size: 17px;
-		color: var(--pm-muted);
-		margin: 14px 0 0;
-	}
-	.pm-panel-label {
-		font-size: 12px;
-		color: var(--pm-muted);
-		font-weight: 600;
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
-		margin-bottom: 6px;
-	}
-	.pm-acct {
-		display: flex;
-		align-items: center;
-		gap: 12px;
-		padding: 10px 4px;
-		border-bottom: 1px solid var(--pm-line);
-		font-size: 14px;
-	}
-	.pm-acct:last-child {
-		border-bottom: 0;
-	}
-	.pm-acct-who {
-		flex: 1;
-		min-width: 0;
-	}
-	.pm-acct-who b,
-	.pm-acct-who small {
-		display: block;
-	}
-	.pm-acct-who small {
-		color: var(--pm-muted);
-		font-size: 12.5px;
-	}
-	.pm-avatar {
-		position: relative;
-		width: 34px;
-		height: 34px;
-		flex: none;
-	}
-	.pm-avatar > span:first-child {
-		width: 34px;
-		height: 34px;
-		border-radius: 50%;
-		display: grid;
-		place-items: center;
-		font-size: 11px;
-		font-weight: 700;
-		color: #fff;
-	}
-	.pm-avatar :global(.pm-tile) {
-		position: absolute;
-		inset-inline-end: -3px;
-		bottom: -3px;
-		outline: 2px solid var(--pm-card);
-	}
-	.pm-tabs {
-		display: flex;
-		gap: 4px;
-		border-bottom: 1px solid var(--pm-line);
-		margin-bottom: 14px;
-		flex-wrap: wrap;
-		font-size: 13px;
-	}
-	.pm-tabs span {
-		display: flex;
-		align-items: center;
-		gap: 7px;
-		padding: 8px 10px;
-		color: var(--pm-muted);
-		border-bottom: 2px solid transparent;
-	}
-	.pm-tabs span[data-on] {
-		color: var(--pm-fg);
-		border-bottom-color: var(--pm-brand);
-		font-weight: 600;
-	}
-	.pm-field {
-		border: 1px solid var(--pm-line);
-		border-radius: 10px;
-		padding: 10px 12px;
-		font-size: 13.5px;
-		margin-top: 10px;
-	}
-	.pm-field small {
-		display: flex;
-		justify-content: space-between;
-		font-size: 11.5px;
-		color: var(--pm-muted);
-		margin-bottom: 3px;
-		font-weight: 600;
-	}
-	.pm-opts {
-		display: flex;
-		gap: 8px;
-		margin-top: 10px;
-		flex-wrap: wrap;
-	}
-	.pm-opts span {
-		font-size: 12.5px;
-		border: 1px solid var(--pm-line);
-		border-radius: 999px;
-		padding: 4px 10px;
+	.pm-hero-rotor {
 		display: inline-flex;
-		gap: 6px;
-		align-items: center;
+		white-space: nowrap;
 	}
-	.pm-opts :global(svg) {
+	.pm-hero-agent {
+		display: inline-flex;
+		align-items: center;
+		gap: 12px;
+		animation: pm-rise 0.45s ease both;
+	}
+	@keyframes pm-rise {
+		from {
+			opacity: 0;
+			transform: translateY(14px);
+		}
+	}
+	.pm-hero-sub {
+		margin: 26px auto;
+		max-width: 560px;
+		font-size: 18px;
+		line-height: 1.45;
+		color: rgb(255 255 255 / 0.86);
+	}
+	.pm-hero-channels {
+		list-style: none;
+		margin: 30px 0 0;
+		padding: 0;
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 9px;
+		max-width: 620px;
+	}
+	.pm-hero-channels a {
+		display: block;
+		border-radius: 8px;
+		transition: transform 0.15s;
+	}
+	.pm-hero-channels a:hover {
+		transform: translateY(-2px);
+	}
+	.pm-switch {
+		margin-top: 54px;
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		min-height: 44px;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		font-size: 13.5px;
+		cursor: pointer;
+	}
+	.pm-switch i {
+		width: 38px;
+		height: 20px;
+		border-radius: 999px;
+		background: #e879f9;
+		position: relative;
+		flex: none;
+		transition: background 0.2s;
+	}
+	.pm-switch i::after {
+		content: '';
+		position: absolute;
+		top: 3px;
+		inset-inline-start: 3px;
 		width: 14px;
 		height: 14px;
+		border-radius: 50%;
+		background: #fff;
+		transition: inset-inline-start 0.2s;
 	}
-	.pm-timeline {
-		padding: 4px 16px 16px;
+	.pm-switch[aria-checked='true'] i {
+		background: var(--pm-brand-2);
 	}
-	.pm-tl-row {
-		display: grid;
-		grid-template-columns: 74px 1fr auto;
-		gap: 12px;
-		align-items: center;
-		border: 1px solid var(--pm-line);
-		border-radius: 12px;
-		padding: 12px 14px;
-		margin-top: 12px;
-		font-size: 13.5px;
+	.pm-switch[aria-checked='true'] i::after {
+		inset-inline-start: 21px;
 	}
-	.pm-tl-time {
-		font-weight: 600;
-		font-size: 13px;
+	.pm-switch:focus-visible {
+		outline: none;
 	}
-	.pm-tl-text {
-		display: flex;
-		gap: 12px;
-		align-items: center;
-		min-width: 0;
+	.pm-switch:focus-visible i {
+		outline: 2px solid var(--pm-pink);
+		outline-offset: 3px;
 	}
-	.pm-tl-text b,
-	.pm-tl-text small {
-		display: block;
-	}
-	.pm-tl-text small {
-		color: var(--pm-muted);
-		font-size: 12px;
-	}
-	.pm-ais {
-		display: flex;
-		gap: 8px;
-		margin-bottom: 12px;
-		flex-wrap: wrap;
-	}
-	.pm-ais span {
-		font-size: 12.5px;
-		font-weight: 600;
-		background: var(--pm-card);
-		border: 1px solid var(--pm-line);
-		border-radius: 999px;
-		padding: 5px 11px;
-	}
-	.pm-code {
-		background: #0f1726;
-		color: #d6e2ff;
-		border-radius: 14px;
-		padding: 18px 20px;
-		font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-		font-size: 13px;
-		line-height: 1.7;
-		overflow-x: auto;
-		margin: 0;
-	}
-	.pm-code :global(.s) {
-		color: #a7e3b8;
-	}
-	.pm-code :global(.c) {
-		color: #8b98b4;
-	}
-	.pm-kpis {
-		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: 10px;
-	}
-	.pm-kpis div {
-		border: 1px solid var(--pm-line);
-		border-radius: 10px;
-		padding: 10px 12px;
-	}
-	.pm-kpis small {
-		color: var(--pm-muted);
-		font-size: 12px;
-	}
-	.pm-kpis b {
-		display: block;
-		font-size: 20px;
-	}
-	.pm-kpis em {
-		font-style: normal;
-		color: var(--pm-ok);
-		font-size: 12px;
-		font-weight: 600;
-	}
-	.pm-bars {
-		display: flex;
-		align-items: flex-end;
-		gap: 8px;
-		height: 120px;
-		margin-top: 14px;
-	}
-	.pm-bars i {
-		flex: 1;
-		background: var(--pm-brand);
-		opacity: 0.85;
-		border-radius: 4px 4px 0 0;
-	}
-	.pm-steps {
-		list-style: none;
-		padding: 0;
-		margin: 0;
-		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: 20px;
-	}
-	.pm-steps li {
-		background: var(--pm-card);
-		border: 1px solid var(--pm-line);
-		border-radius: 16px;
-		padding: 26px;
-	}
-	.pm-step-num {
-		width: 34px;
-		height: 34px;
-		border-radius: 10px;
-		background: var(--pm-soft);
-		color: var(--pm-soft-ink);
-		font-weight: 700;
-		display: grid;
-		place-items: center;
-	}
-	.pm-steps h3 {
-		font-size: 19px;
-		margin-top: 16px;
-	}
-	.pm-steps p {
-		color: var(--pm-muted);
-		margin: 8px 0 0;
-	}
-	.pm-price-card {
-		max-width: 760px;
-		margin: 0 auto;
-		border: 1px solid var(--pm-line);
-		border-radius: 20px;
-		background: var(--pm-card);
-		padding: 34px;
-		box-shadow: var(--pm-shadow);
-	}
-	.pm-price-top {
-		display: flex;
-		gap: 20px;
-		align-items: flex-end;
-		flex-wrap: wrap;
-		justify-content: space-between;
-	}
-	.pm-price-top > div > b {
-		font-size: 18px;
-	}
-	.pm-price {
-		display: flex;
-		align-items: baseline;
-		gap: 8px;
-		margin-top: 10px;
-	}
-	.pm-price b {
-		font-size: 58px;
-		letter-spacing: -0.03em;
-		line-height: 1;
-	}
-	.pm-price span {
-		color: var(--pm-muted);
-		font-size: 16px;
-	}
-	.pm-incl {
-		grid-template-columns: 1fr 1fr;
-		gap: 10px 24px;
+	.pm-hero-stage {
+		position: relative;
 		margin-top: 24px;
+		padding: 70px 9% 0;
+		border-radius: 26px;
+		background:
+			radial-gradient(60% 80% at 100% 100%, #c026d3 0%, transparent 60%),
+			linear-gradient(120deg, #3b1fd6 0%, #5b2be0 45%, #8b2ee6 100%);
+		height: 520px;
+		overflow: hidden;
 	}
-	.pm-price-more {
-		display: inline-block;
-		margin-top: 20px;
-		font-size: 14px;
+	:global(.pm-stage-doodle) {
+		position: absolute;
+		width: 100px;
+		inset-inline-start: 50px;
+		top: 34px;
+		rotate: -24deg;
 	}
-	.pm-oss-section {
-		padding: 64px 0;
+	.pm-hero-window {
+		padding: 10px 10px 0;
+		background: rgb(255 255 255 / 0.18);
+		border-radius: 22px 22px 0 0;
+		height: 100%;
 	}
-	.pm-oss {
-		display: flex;
-		gap: 28px;
-		align-items: center;
-		border: 1px solid var(--pm-line);
-		border-radius: 20px;
-		padding: 34px 38px;
-		background: var(--pm-card);
+	.pm-hero-window > :global(.pm-window) {
+		height: 100%;
+		border-radius: 16px 16px 0 0;
 	}
-	.pm-oss > div {
-		flex: 1;
+
+	/* Example asks */
+	.pm-asks {
+		padding: 110px 0 40px;
+		overflow: hidden;
 	}
-	.pm-oss-icon {
-		width: 56px;
-		height: 56px;
-		border-radius: 14px;
-		background: var(--pm-fg);
-		color: var(--pm-bg);
+	.pm-asks h2 {
+		text-align: center;
+		font-size: clamp(26px, 2.6vw, 34px);
+		margin: 0 20px 40px;
+	}
+	.pm-asks-rows {
 		display: grid;
-		place-items: center;
-		flex: none;
+		gap: 12px;
+		mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
 	}
-	.pm-oss-icon :global(svg) {
-		width: 26px;
-		height: 26px;
+	.pm-asks-track {
+		display: flex;
+		gap: 12px;
+		width: max-content;
+		animation: pm-marquee 60s linear infinite;
 	}
-	.pm-oss h2 {
-		font-size: 24px;
+	.pm-asks-row[data-row='1'] .pm-asks-track {
+		animation-direction: reverse;
+		animation-duration: 70s;
 	}
-	.pm-oss p {
-		margin: 6px 0 0;
-		color: var(--pm-muted);
+	@keyframes pm-marquee {
+		to {
+			transform: translateX(-50%);
+		}
 	}
-	.pm-cta {
-		background: linear-gradient(
-			135deg,
-			var(--pm-brand),
-			color-mix(in oklab, var(--pm-brand) 75%, black)
-		);
-		color: #fff;
-		border-radius: 24px;
-		padding: 60px 40px;
+	.pm-ask {
+		width: 270px;
+		padding: 22px 24px;
+		border-radius: 16px;
+		display: grid;
+		gap: 2px;
+		background: linear-gradient(135deg, #5a12c8, #7a1ee0);
+	}
+	.pm-ask:nth-child(3n + 2) {
+		background: linear-gradient(135deg, #3420d8, #5b2be0);
+	}
+	.pm-ask:nth-child(3n) {
+		background: linear-gradient(135deg, #1d3bd6, #2f4be6);
+	}
+	.pm-asks-row[data-row='1'] .pm-ask {
+		background: linear-gradient(135deg, #8e15b8, #b81fd0);
+	}
+	.pm-asks-row[data-row='1'] .pm-ask:nth-child(2n) {
+		background: linear-gradient(135deg, #a3127e, #c21f9c);
+	}
+	.pm-ask b {
+		font-family: var(--pm-font-display);
+		font-size: 30px;
+		line-height: 1.1;
+		letter-spacing: -0.02em;
+	}
+	.pm-ask span {
+		font-size: 14.5px;
+		color: rgb(255 255 255 / 0.9);
+	}
+	.pm-ask small {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		margin-top: 14px;
+		font-size: 13px;
+	}
+
+	/* Audiences */
+	.pm-who {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 40px;
 		text-align: center;
 	}
-	.pm-cta h2 {
+	.pm-who-icon {
+		display: block;
+		width: 74px;
+		height: 74px;
+		margin: 0 auto 22px;
+	}
+	.pm-who-icon :global(svg) {
+		width: 100%;
+		height: 100%;
+		stroke-width: 1.2;
+	}
+	.pm-who h3 {
+		font-size: 30px;
+		margin-bottom: 12px;
+	}
+	.pm-who p {
+		color: rgb(255 255 255 / 0.86);
+		font-size: 17px;
+		max-width: 400px;
+		margin-inline: auto;
+	}
+
+	/* In action */
+	.pm-action {
+		display: block;
+		max-width: 1260px;
+		margin: 0 auto;
+		border-radius: 26px;
+		overflow: hidden;
+		box-shadow:
+			0 0 0 3px #7c3aed,
+			0 0 60px 6px rgb(147 51 234 / 0.55);
+		transition: transform 0.2s;
+	}
+	.pm-action:hover {
+		transform: translateY(-3px);
+	}
+	.pm-action img {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+
+	/* Headings with doodles */
+	.pm-circled {
+		position: relative;
+		display: inline-block;
+		padding-inline: 0.34em;
+		margin-inline: -0.12em;
+	}
+	:global(.pm-circle-doodle) {
+		position: absolute;
+		inset: -24% -10%;
+		width: 120%;
+		height: 148%;
+	}
+	.pm-underlined {
+		position: relative;
+		display: inline-block;
+		white-space: nowrap;
+	}
+	:global(.pm-underline-doodle) {
+		position: absolute;
+		inset-inline-start: 0;
+		bottom: -0.32em;
+		width: 100%;
+		height: 0.4em;
+	}
+
+	/* Gradient cards */
+	[data-tone] {
+		position: relative;
+		border-radius: 26px;
+		overflow: hidden;
+		color: var(--pm-fg);
+		text-decoration: none;
+	}
+	[data-tone='violet'] {
+		background: linear-gradient(150deg, #5b17d6 0%, #6a19c9 45%, #3c0b8a 100%);
+	}
+	[data-tone='magenta'] {
+		background: linear-gradient(150deg, #a020c8 0%, #7a12a8 55%, #4a0a78 100%);
+	}
+	[data-tone='blue'] {
+		background: linear-gradient(150deg, #2337e0 0%, #1d2cc4 55%, #12208f 100%);
+	}
+	[data-tone='deep'] {
+		background: linear-gradient(150deg, #2a0f86 0%, #3b13a8 55%, #1c0a5e 100%);
+	}
+
+	/* Agents */
+	.pm-via {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 14px;
+	}
+	.pm-via-card {
+		display: flex;
+		flex-direction: column;
+		gap: 26px;
+		padding: 36px 36px 0;
+		min-height: 600px;
+		transition: transform 0.2s;
+	}
+	.pm-via-card:hover {
+		transform: translateY(-3px);
+	}
+	.pm-via-card--flip {
+		flex-direction: column-reverse;
+		justify-content: flex-end;
+		padding: 36px 36px 40px;
+	}
+	.pm-via-card h3 {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		font-family: var(--pm-font);
+		font-size: 34px;
+		font-weight: 600;
+		letter-spacing: -0.02em;
+	}
+	.pm-via-copy p {
+		margin-top: 12px;
+		color: rgb(255 255 255 / 0.9);
+		font-size: 17.5px;
+		max-width: 500px;
+	}
+	.pm-via-card > :global(.pm-window),
+	.pm-via-card > .pm-phone {
+		margin-top: auto;
+		border-radius: 18px 18px 0 0;
+		border-bottom: 0;
+	}
+	.pm-via-card--flip > :global(.pm-window) {
+		margin-top: 0;
+		margin-bottom: auto;
+		border-radius: 18px;
+		border-bottom: 1px solid rgb(255 255 255 / 0.1);
+	}
+	.pm-via-card--wide {
+		grid-column: 1 / -1;
+		display: grid;
+		grid-template-columns: 0.72fr 1.28fr;
+		align-items: center;
+		gap: 40px;
+		padding: 36px;
+		min-height: 0;
+	}
+	.pm-via-ico {
+		display: grid;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+		border-radius: 10px;
+		background: #fff;
+		color: #2337e0;
+		margin-bottom: 20px;
+	}
+	.pm-via-ico :global(svg) {
+		width: 24px;
+		height: 24px;
+	}
+	.pm-via-card--wide h3 {
 		font-size: 40px;
 	}
-	.pm-cta p {
-		color: rgb(255 255 255 / 0.82);
-		font-size: 18px;
-		margin: 14px 0 0;
+	.pm-api {
+		background: #0f0f0f;
+		border-radius: 18px;
+		padding: 28px 30px;
+		font-size: 14px;
+		border: 1px solid rgb(255 255 255 / 0.1);
+		min-width: 0;
 	}
-	.pm-cta .pm-btn {
-		margin-top: 28px;
+	.pm-api-row {
+		display: grid;
+		grid-template-columns: auto 1fr auto;
+		gap: 10px;
+		align-items: center;
+	}
+	.pm-api-row em {
+		font-style: normal;
+		color: #fb923c;
+		font-weight: 700;
+		border: 1px solid #333;
+		border-radius: 8px;
+		padding: 8px 16px;
+	}
+	.pm-api-row span {
+		background: #1c1c1c;
+		border-radius: 8px;
+		padding: 8px 12px;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.pm-api-row b {
+		background: #4ade80;
+		color: #052e16;
+		border-radius: 8px;
+		padding: 8px 18px;
+	}
+	.pm-api-tabs {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 16px;
+		margin: 16px 0 6px;
+		color: var(--pm-muted);
+		font-size: 12.5px;
+	}
+	.pm-api-tabs u {
+		color: #fb923c;
+	}
+	.pm-api pre {
+		margin: 10px 0 0;
+		font-family: 'Geist Mono Variable', ui-monospace, monospace;
+		font-size: 13.5px;
+		color: #fcd34d;
+		white-space: pre-wrap;
+		word-break: break-word;
+	}
+	.pm-phone {
+		background: #161616;
+		border: 1px solid rgb(255 255 255 / 0.1);
+		padding: 18px 20px 26px;
+		display: grid;
+		gap: 12px;
+		align-content: start;
+		font-size: 14px;
+	}
+	.pm-phone-head {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		background: #222;
+		border-radius: 14px;
+		padding: 12px 14px;
+		margin-bottom: 6px;
+	}
+	.pm-phone-head span {
+		color: var(--pm-faint);
+		font-size: 13px;
+	}
+	.pm-phone-day {
+		justify-self: center;
+		background: #262626;
+		border-radius: 999px;
+		padding: 2px 12px;
+		font-size: 12px;
+		color: var(--pm-muted);
+	}
+	.pm-phone-msg {
+		max-width: 76%;
+		background: #262626;
+		border-radius: 14px;
+		padding: 10px 14px;
+	}
+	.pm-phone-msg--me {
+		justify-self: end;
+		background: #5b2be0;
+	}
+
+	/* Features */
+	.pm-bento {
+		display: grid;
+		gap: 14px;
+	}
+	.pm-bento-row {
+		display: grid;
+		grid-template-columns: 1.6fr 1fr;
+		gap: 14px;
+	}
+	.pm-bento-row--rev {
+		grid-template-columns: 1fr 1.6fr;
+	}
+	.pm-bento-card {
+		display: flex;
+		flex-direction: column;
+		gap: 28px;
+		padding: 36px;
+	}
+	.pm-bento-card--flip {
+		flex-direction: column-reverse;
+		justify-content: flex-end;
+	}
+	.pm-bento-card--wide {
+		display: grid;
+		grid-template-columns: 0.75fr 1.25fr;
+		align-items: center;
+		gap: 40px;
+	}
+	.pm-bento-copy {
+		display: grid;
+		gap: 14px;
+		justify-items: start;
+	}
+	.pm-pill {
+		font-size: 13px;
+		font-weight: 600;
+		text-transform: uppercase;
+		background: rgb(255 255 255 / 0.16);
+		border-radius: 999px;
+		padding: 5px 12px;
+	}
+	.pm-bento-copy h3 {
+		font-family: var(--pm-font);
+		font-size: 36px;
+		font-weight: 600;
+		letter-spacing: -0.02em;
+	}
+	.pm-bento-copy p {
+		font-size: 17.5px;
+		color: rgb(255 255 255 / 0.92);
+		max-width: 520px;
+	}
+	.pm-bento-card > :global(.pm-window) {
+		margin-top: auto;
+	}
+	.pm-bento-card--flip > :global(.pm-window),
+	.pm-bento-card--wide > :global(.pm-window) {
+		margin: 0;
+	}
+	.pm-agents-panel {
+		position: relative;
+		height: 300px;
+		background: #0f0f0f;
+		border-radius: 18px;
+		overflow: hidden;
+	}
+	.pm-agents-panel span {
+		position: absolute;
+		animation: pm-bob 6s ease-in-out infinite;
+		animation-delay: calc(var(--i) * -0.8s);
+	}
+	@keyframes pm-bob {
+		50% {
+			transform: translateY(-8px);
+		}
+	}
+	.pm-agents-ask {
+		position: absolute;
+		inset-inline: 22px;
+		bottom: 22px;
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		background: #2a2a2a;
+		border-radius: 999px;
+		padding-block: 12px;
+		padding-inline: 20px 12px;
+		color: var(--pm-muted);
+		font-size: 15px;
+	}
+	.pm-agents-ask i {
+		width: 30px;
+		height: 30px;
+		border-radius: 50%;
 		background: #fff;
-		border-color: #fff;
-		color: color-mix(in oklab, var(--pm-brand) 80%, black);
+	}
+
+	/* Channel wall */
+	.pm-wall {
+		display: grid;
+		gap: 12px;
+		mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+		overflow: hidden;
+	}
+	.pm-wall-row {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		justify-content: center;
+		gap: 12px;
+	}
+	.pm-wall-row[data-row='1'] {
+		translate: 62px 0;
+	}
+	.pm-wall-row a,
+	.pm-wall-row span {
+		display: grid;
+		place-items: center;
+		width: 112px;
+		height: 106px;
+		border-radius: 18px;
+		background: #17112a;
+		border: 1px solid rgb(139 92 246 / 0.25);
+		transition: transform 0.15s;
+	}
+	.pm-wall-row a:hover {
+		transform: translateY(-3px);
+		border-color: rgb(196 161 255 / 0.6);
+	}
+	.pm-chnote {
+		margin: 32px auto 0;
+		max-width: 620px;
+		padding-inline: 20px;
+		text-align: center;
+		color: var(--pm-muted);
+		font-size: 15px;
+	}
+	.pm-chnote a {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		color: var(--pm-fg);
+		font-weight: 700;
+		text-decoration: none;
+	}
+	.pm-chnote :global(svg) {
+		width: 16px;
+		height: 16px;
+	}
+
+	@media (max-width: 1000px) {
+		.pm-via,
+		.pm-bento-row,
+		.pm-bento-row--rev,
+		.pm-via-card--wide,
+		.pm-bento-card--wide {
+			grid-template-columns: 1fr;
+		}
+		.pm-via-card {
+			min-height: 0;
+		}
+		.pm-who {
+			grid-template-columns: 1fr;
+			gap: 48px;
+		}
 	}
 	@media (max-width: 760px) {
 		.pm-hero {
-			padding: 44px 0 28px;
+			padding-top: 44px;
 		}
-		.pm-hero h1 {
-			font-size: 40px;
-		}
-		.pm-hero-lead {
+		.pm-hero-sub {
 			font-size: 16.5px;
 		}
-		.pm-hero-ctas .pm-btn {
-			width: 100%;
+		.pm-hero :global(.pm-hero-doodle) {
+			display: none;
 		}
-		.pm-feat {
-			grid-template-columns: 1fr;
-			gap: 28px;
-			margin-bottom: 56px;
-		}
-		.pm-feat--reverse > :first-child {
-			order: 0;
-		}
-		.pm-feat h3 {
-			font-size: 26px;
-		}
-		.pm-tl-row {
-			grid-template-columns: 1fr;
+		.pm-switch {
+			font-size: 12px;
 			gap: 8px;
 		}
-		.pm-tl-row .pm-chip {
-			justify-self: start;
+		.pm-hero-stage {
+			padding: 40px 14px 0;
+			height: 420px;
 		}
-		.pm-tl-time {
-			color: var(--pm-muted);
-			font-size: 12px;
+		.pm-via-card,
+		.pm-bento-card {
+			padding: 26px 20px;
 		}
-		.pm-steps,
-		.pm-incl {
-			grid-template-columns: 1fr;
+		.pm-via-card {
+			padding-bottom: 0;
 		}
-		.pm-price-card {
-			padding: 24px;
+		.pm-via-card--flip {
+			padding-bottom: 26px;
 		}
-		.pm-price b {
-			font-size: 46px;
+		.pm-via-card h3,
+		.pm-via-card--wide h3 {
+			font-size: 26px;
 		}
-		.pm-oss {
-			flex-direction: column;
-			align-items: flex-start;
-			padding: 26px;
+		.pm-bento-copy h3 {
+			font-size: 28px;
 		}
-		.pm-cta {
-			padding: 40px 22px;
-			border-radius: 18px;
+		.pm-api {
+			padding: 18px;
 		}
-		.pm-cta h2 {
-			font-size: 30px;
+		.pm-agents-panel {
+			height: 260px;
+		}
+		.pm-wall-row a,
+		.pm-wall-row span {
+			width: 74px;
+			height: 70px;
+			border-radius: 14px;
+		}
+		.pm-wall-row :global(.pm-tile) {
+			width: 40px !important;
+			height: 40px !important;
+		}
+		.pm-wall-row[data-row='1'] {
+			translate: 43px 0;
 		}
 	}
 </style>

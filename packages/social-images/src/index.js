@@ -16,6 +16,7 @@ export {
   audioFormats,
 } from "./media-tools.js";
 export { marketingGuides } from "./guides.js";
+import { postmovoAgents, postmovoChannels, postmovoNews, postmovoPosts } from "./postmovo-site.js";
 import { docsPageCatalog } from "./docs-catalog.js";
 import { docsRouteFromPage } from "./docs-route.js";
 
@@ -408,21 +409,136 @@ const toolEntries = toolPages.map((tool) => ({
   priority: "0.6",
 }));
 
-export const marketingRouteManifest = Object.freeze(
-  [...staticMarketingEntries, ...platformEntries, ...toolEntries].map((entry) => {
-    const resolved = {
-      ...entry,
-      id: `marketing:${entry.key}`,
-      canonical: canonicalMarketingUrl(entry.path),
-      imageAlt: `${/[.?!]$/u.test(entry.socialTitle) ? entry.socialTitle : `${entry.socialTitle}.`} ${entry.label}. OpenPost preview card.`,
-    };
-    return { ...resolved, imageUrl: socialImageUrl(resolved) };
+// PostMovo fork: pages built from the public site catalogue (postmovo-site.js).
+const postmovoEntry = (entry) => ({
+  kind: "document",
+  agentRepresentation: "static",
+  agentDiscovery: { membership: "primary" },
+  priority: "0.7",
+  ...entry,
+});
+const postmovoEntries = [
+  postmovoEntry({
+    path: "/agents",
+    key: "pm-agents",
+    title: "AI agent social media posting - PostMovo",
+    socialTitle: "Let your AI agent post for you.",
+    description:
+      "Connect ChatGPT, Claude, Claude Code, Codex, Cursor and other AI agents to PostMovo over MCP, then draft, schedule and publish to every channel while you approve.",
+    label: "AI agents",
+    priority: "0.8",
   }),
+  postmovoEntry({
+    path: "/mcp",
+    key: "pm-mcp",
+    title: "Social media MCP server for AI agents - PostMovo",
+    socialTitle: "One MCP link. Every channel.",
+    description:
+      "PostMovo's MCP server lets Claude, ChatGPT, Cursor, Codex and any MCP client schedule and publish posts. Paste one URL and sign in; no API key to copy.",
+    label: "MCP server",
+    priority: "0.8",
+  }),
+  ...postmovoAgents.map((agent) =>
+    postmovoEntry({
+      path: `/agents/${agent.slug}`,
+      key: `pm-agent-${agent.slug}`,
+      title: `Post to social media from ${agent.name} - PostMovo`,
+      socialTitle: `${agent.name} + PostMovo.`,
+      description: `${agent.tagline} Connect ${agent.name} to PostMovo in a few minutes and schedule posts to YouTube, TikTok, Instagram and more.`,
+      label: `${agent.name} guide`,
+      subject: agent.name,
+    }),
+  ),
+  postmovoEntry({
+    path: "/channels",
+    key: "pm-channels",
+    title: "Social media channels you can schedule to - PostMovo",
+    socialTitle: "Every channel, one calendar.",
+    description:
+      "Schedule posts and videos to YouTube, TikTok, Instagram, Facebook, LinkedIn, X, Threads, Pinterest and more from one calendar.",
+    label: "Channels",
+    priority: "0.8",
+  }),
+  ...postmovoChannels.map((channel) =>
+    postmovoEntry({
+      path: `/channels/${channel.slug}`,
+      key: `pm-channel-${channel.slug}`,
+      title: `${channel.name} scheduler: schedule ${channel.formats} - PostMovo`,
+      socialTitle: `${channel.name} post scheduler.`,
+      description: `Schedule ${channel.name} ${channel.formats.toLowerCase()} from one calendar, let your AI agent draft them, and see what worked.`,
+      label: `${channel.name} scheduler`,
+      subject: channel.name,
+      platform: channel.slug,
+    }),
+  ),
+  postmovoEntry({
+    path: "/news",
+    key: "pm-news",
+    title: "News and product updates - PostMovo",
+    socialTitle: "What's new in PostMovo.",
+    description: "Product updates from PostMovo: new channels, new features and what changed.",
+    label: "News",
+  }),
+  ...postmovoNews.map((item) =>
+    postmovoEntry({
+      path: `/news/${item.slug}`,
+      key: `pm-news-${item.slug}`,
+      title: `${item.title} - PostMovo`,
+      socialTitle: item.title,
+      description: item.summary,
+      label: "News",
+      lastModified: item.date,
+      priority: "0.5",
+    }),
+  ),
+  postmovoEntry({
+    path: "/blog",
+    key: "pm-blog",
+    title: "The PostMovo blog: scheduling, AI agents and growth",
+    socialTitle: "The PostMovo blog.",
+    description:
+      "Guides on scheduling with AI agents, posting video to every network, and running your social media from one calendar.",
+    label: "Blog",
+  }),
+  ...postmovoPosts.map((post) =>
+    postmovoEntry({
+      path: `/blog/${post.slug}`,
+      key: `pm-blog-${post.slug}`,
+      title: `${post.title} - PostMovo`,
+      socialTitle: post.title,
+      description: post.summary,
+      label: "Blog",
+      lastModified: post.date,
+      priority: "0.6",
+    }),
+  ),
+];
+
+export const marketingRouteManifest = Object.freeze(
+  [...staticMarketingEntries, ...platformEntries, ...toolEntries, ...postmovoEntries].map(
+    (entry) => {
+      const resolved = {
+        ...entry,
+        id: `marketing:${entry.key}`,
+        canonical: canonicalMarketingUrl(entry.path),
+        imageAlt: `${/[.?!]$/u.test(entry.socialTitle) ? entry.socialTitle : `${entry.socialTitle}.`} ${entry.label}. OpenPost preview card.`,
+      };
+      return { ...resolved, imageUrl: socialImageUrl(resolved) };
+    },
+  ),
 );
 
 export { marketingRouteManifest as marketingSocialEntries };
 
-const prerenderSections = new Set(["/platforms", "/tools", "/guides"]);
+const prerenderSections = new Set([
+  "/platforms",
+  "/tools",
+  "/guides",
+  "/agents",
+  "/channels",
+  "/news",
+  "/blog",
+]);
 
 export function marketingPrerenderEntries(section) {
   const normalizedSection = normalizeMarketingPath(section);

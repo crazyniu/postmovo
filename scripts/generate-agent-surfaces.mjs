@@ -1069,6 +1069,8 @@ export const productionProjections = {
       "https://postmovo.com/docs/openapi.json",
       // The Atom feed is a prerendered endpoint, not a catalogued page; the changelog links to it.
       "https://postmovo.com/changelog.xml",
+      "https://postmovo.com/blog.xml",
+      "https://postmovo.com/news.xml",
     ],
     knownArtifactURLs: [
       documentationMarkdownURL("/"),

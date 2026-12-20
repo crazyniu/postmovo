@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Store from '@lucide/svelte/icons/store';
 	import PlatformGlyph from '../_components/PlatformGlyph.svelte';
 	import { channelColor } from './site';
 
@@ -16,5 +17,9 @@
 	style:background={channelColor(platform)}
 	aria-hidden="true"
 >
-	<PlatformGlyph {platform} class="pm-tile-glyph" />
+	{#if platform === 'googlebusiness'}
+		<Store class="pm-tile-glyph" style="fill:none" />
+	{:else}
+		<PlatformGlyph {platform} class="pm-tile-glyph" />
+	{/if}
 </span>

@@ -1,370 +1,503 @@
 <script lang="ts">
 	import Check from '@lucide/svelte/icons/check';
-	import Clock from '@lucide/svelte/icons/clock';
-	import Info from '@lucide/svelte/icons/info';
-	import Lock from '@lucide/svelte/icons/lock';
-	import Minus from '@lucide/svelte/icons/minus';
-	import Plus from '@lucide/svelte/icons/plus';
-	import Faq from './Faq.svelte';
-	import PlatformTile from './PlatformTile.svelte';
-	import { channels, loginUrl, pricePerChannel, signupUrl, trialChannels, trialDays } from './site';
+	import ChevronsRight from '@lucide/svelte/icons/chevrons-right';
+	import Doodle from './Doodle.svelte';
+	import Faq, { type FaqItem } from './Faq.svelte';
+	import { pricePerChannel, signupUrl, trialChannels, trialDays } from './site';
 
-	let count = $state(6);
-	const total = $derived(count * pricePerChannel);
+	// One plan priced per channel. The columns are examples of channel counts, not tiers:
+	// every column carries the same features, and any other count works the same way.
+	const columns = [
+		{ channels: 2, best: 'Best for a creator with a couple of accounts' },
+		{ channels: 5, best: 'Best for small businesses on several networks', popular: true },
+		{ channels: 10, best: 'Best for growing teams and multiple brands' },
+		{ channels: 25, best: 'Best for agencies running client accounts' }
+	];
 
 	const included = [
 		'Unlimited scheduled posts',
 		'Calendar, queue and drafts',
-		'Per-channel captions and media',
-		'Ideas board and templates',
+		'A version of each post per channel',
+		'AI agents over MCP',
+		'REST API, CLI, SDK and webhooks',
+		'Ideas board, tags and templates',
+		'Community inbox and saved replies',
 		'Insights and PDF reports',
-		'Comments inbox',
 		'Team members and approvals',
-		'REST API, MCP and webhooks'
+		'Media library and free stock photos'
 	];
-	const faqs = [
+
+	const compare = [
+		{
+			group: 'Publishing',
+			rows: [
+				'Unlimited posts',
+				'Per-channel queues and posting slots',
+				'Drag-and-drop calendar',
+				'Drafts and approvals',
+				'Delete a sent post from its network'
+			]
+		},
+		{
+			group: 'AI and automation',
+			rows: [
+				'MCP server for Claude, ChatGPT, Cursor and more',
+				'REST API and TypeScript SDK',
+				'CLI and n8n node',
+				'Webhooks'
+			]
+		},
+		{
+			group: 'Engage and measure',
+			rows: [
+				'Community inbox',
+				'Insights per post and channel',
+				'PDF and Markdown reports',
+				'Posting goal and streak'
+			]
+		},
+		{ group: 'Team', rows: ['Unlimited team members', 'Roles for who publishes and who drafts'] }
+	];
+
+	const faqs: FaqItem[] = [
+		{
+			question: 'Is there a free trial?',
+			answer: [
+				`Yes. Every account starts with a ${trialDays}-day free trial with up to ${trialChannels} channels and every feature. After that, PostMovo is $${pricePerChannel} per channel per month.`
+			]
+		},
 		{
 			question: 'What counts as a channel?',
-			answer:
+			answer: [
 				'Each account you post to: a YouTube channel, a TikTok account, a Facebook Page. Three YouTube channels count as three.'
+			]
 		},
 		{
-			question: 'Are there limits on posts?',
-			answer:
-				'No monthly post limit and no per-post fees. Networks have their own daily limits, which we show before you schedule.'
+			question: 'Can I add or remove channels later?',
+			answer: [
+				'Yes. Connect or disconnect channels whenever you like, and your bill follows the number of channels you have connected.'
+			]
 		},
 		{
-			question: 'Can several people use one account?',
-			answer:
-				'Yes. Invite your team to a workspace at no extra cost; roles control who can publish and who only drafts.'
+			question: 'Who handles sales tax and VAT?',
+			answer: [
+				'Payments are handled by our reseller, who also takes care of sales tax and VAT. Cancel any time from Settings.'
+			]
 		},
 		{
 			question: 'Do you offer refunds?',
-			answer: 'Yes. Our refund policy explains when and how.'
+			answer: ['Yes. The refund policy below explains when and how.']
+		},
+		{
+			question: 'Are AI agents included?',
+			answer: [
+				'Yes. The MCP server, CLI and API are included at no extra cost, so Claude, ChatGPT or any agent can schedule for you.'
+			]
+		},
+		{
+			question: 'Are there limits on posts?',
+			answer: [
+				'No monthly post limit and no per-post fees. Networks have their own daily limits, which we show before you schedule.'
+			]
+		},
+		{
+			question: 'Can several people use one account?',
+			answer: [
+				'Yes. Invite your team to a workspace at no extra cost. Roles control who can publish and who only drafts.'
+			]
 		}
 	];
 </script>
 
-<div class="pm-site">
-	<section class="pm-phero">
+<div class="pm-site pm-page">
+	<section class="pm-prh">
+		<Doodle kind="sparkle" class="pm-prh-spark pm-prh-spark--a" color="#d65cfb" />
+		<Doodle kind="sparkle" class="pm-prh-spark pm-prh-spark--b" color="#a78bfa" />
 		<div class="pm-wrap">
-			<h1>Simple pricing.<br />Pay for the channels you use.</h1>
+			<h1>
+				<span class="pm-prh-keep"
+					>PostMovo <span class="pm-prh-ring"
+						>Pricing<Doodle kind="circle" class="pm-prh-circle" color="#d65cfb" /></span
+					>:</span
+				>
+				${pricePerChannel} per channel
+			</h1>
 			<p>
-				${pricePerChannel} per channel per month, every feature included. Start with a {trialDays}-day
-				free trial.
+				Every feature is included, and so are the MCP server, CLI and API, so Claude, ChatGPT or any
+				agent can schedule for you. Start with a {trialDays}-day free trial.
 			</p>
-			<div class="pm-pgrid">
-				<div class="pm-pcard">
-					<b class="pm-pname">PostMovo</b>
-					<div class="pm-price"><b>${pricePerChannel}</b><span>per channel / month</span></div>
-					<p class="pm-muted">
-						Every feature included. Add or remove channels whenever you like; we prorate the
-						difference.
-					</p>
-					<div class="pm-calc">
-						<span id="pm-calc-label">Channels</span>
-						<div class="pm-stepper" role="group" aria-labelledby="pm-calc-label">
-							<button
-								type="button"
-								aria-label="Fewer channels"
-								disabled={count <= 1}
-								onclick={() => (count = Math.max(1, count - 1))}><Minus /></button
-							>
-							<span class="pm-count" aria-live="polite">{count}</span>
-							<button
-								type="button"
-								aria-label="More channels"
-								disabled={count >= 99}
-								onclick={() => (count = Math.min(99, count + 1))}><Plus /></button
-							>
-						</div>
-						<div class="pm-calc-total"><b>${total} / month</b><small>billed monthly</small></div>
+		</div>
+	</section>
+
+	<section class="pm-wrap" aria-label="Price examples">
+		<div class="pm-prc-grid">
+			{#each columns as column (column.channels)}
+				<article class="pm-prc" class:pm-prc--pop={column.popular}>
+					<div class="pm-prc-head">
+						<h2>{column.channels} channels</h2>
+						{#if column.popular}<span class="pm-prc-badge">Popular</span>{/if}
 					</div>
-					<a class="pm-btn pm-btn--primary pm-btn--lg pm-pcard-cta" href={signupUrl}
-						>Start {trialDays}-day free trial</a
+					<div class="pm-prc-price">
+						<b>${column.channels * pricePerChannel}</b><span>/month</span>
+					</div>
+					<p class="pm-prc-best">{column.best}</p>
+					<a
+						class="pm-btn pm-prc-cta"
+						class:pm-btn--primary={column.popular}
+						href={signupUrl}
+						aria-label="Start for $0 with {column.channels} channels"
+						>Start for $0<ChevronsRight aria-hidden="true" /></a
 					>
-					<ul class="pm-checks pm-checks--ok pm-incl">
+					<ul class="pm-prc-list">
 						{#each included as item (item)}
-							<li><Check aria-hidden="true" />{item}</li>
+							<li><Check aria-hidden="true" strokeWidth={2.4} />{item}</li>
 						{/each}
 					</ul>
-				</div>
-				<div>
-					<div class="pm-trial">
-						<span class="pm-eyebrow"><Clock aria-hidden="true" />Free trial</span>
-						<h2>{trialDays} days, on us</h2>
-						<ul class="pm-checks">
-							<li><Check aria-hidden="true" />Connect up to {trialChannels} channels</li>
-							<li><Check aria-hidden="true" />Every feature, including API and MCP</li>
-							<li><Check aria-hidden="true" />Your posts stay if you don’t continue</li>
-						</ul>
-					</div>
-					<p class="pm-note">
-						<Info aria-hidden="true" /><span
-							><b>X</b> is included in paid plans with a monthly posting allowance that covers X’s own
-							API fees. It isn’t available during the trial.</span
-						>
-					</p>
-					<p class="pm-note">
-						<Lock aria-hidden="true" /><span
-							>Payments are handled by our reseller, who also takes care of sales tax and VAT.
-							Cancel any time from Settings.</span
-						>
-					</p>
-				</div>
+				</article>
+			{/each}
+		</div>
+		<p class="pm-prc-note">
+			Every column is the same plan at ${pricePerChannel} per channel per month, with every feature. Connect
+			1, 7 or 40 channels and you pay for exactly that many.
+		</p>
+	</section>
+
+	<section class="pm-section" aria-labelledby="pm-cmp-title">
+		<div class="pm-wrap">
+			<h2 id="pm-cmp-title" class="pm-cmp-title">Compare and explore what each plan includes</h2>
+			<p class="pm-cmp-lede">
+				Spoiler: the only difference is the number of channels. Nothing is locked behind a bigger
+				bill.
+			</p>
+			<!-- The table scrolls sideways on phones; keyboard users need to focus it to scroll. -->
+			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+			<div class="pm-cmp-scroll" role="region" aria-labelledby="pm-cmp-title" tabindex="0">
+				<table class="pm-cmp">
+					<thead>
+						<tr>
+							<th scope="col"><span class="pm-sr">Feature</span></th>
+							{#each columns as column (column.channels)}
+								<th scope="col" class:pm-cmp-pop={column.popular}>
+									<span class="pm-cmp-plan">{column.channels} channels</span>
+									<span class="pm-cmp-price">${column.channels * pricePerChannel}/month</span>
+								</th>
+							{/each}
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<th scope="row">Channels</th>
+							{#each columns as column (column.channels)}
+								<td class:pm-cmp-pop={column.popular}>{column.channels}</td>
+							{/each}
+						</tr>
+						<tr>
+							<th scope="row">Price per channel</th>
+							{#each columns as column (column.channels)}
+								<td class:pm-cmp-pop={column.popular}>${pricePerChannel}</td>
+							{/each}
+						</tr>
+						{#each compare as section (section.group)}
+							<tr class="pm-cmp-group">
+								<th scope="rowgroup" colspan={columns.length + 1}>{section.group}</th>
+							</tr>
+							{#each section.rows as row (row)}
+								<tr>
+									<th scope="row">{row}</th>
+									{#each columns as column (column.channels)}
+										<td class:pm-cmp-pop={column.popular}
+											><Check aria-label="Included" strokeWidth={2.4} /></td
+										>
+									{/each}
+								</tr>
+							{/each}
+						{/each}
+					</tbody>
+				</table>
 			</div>
 		</div>
 	</section>
 
-	<section class="pm-section pm-channels" aria-labelledby="pm-pchannels-title">
+	<section class="pm-section pm-section--tight">
 		<div class="pm-wrap">
-			<div class="pm-section-head">
-				<h2 id="pm-pchannels-title">Channels you can connect</h2>
-				<p>
-					Each network has to approve our app before we can post for you. We open them as approvals
-					arrive.
-				</p>
-			</div>
-			<ul class="pm-chgrid">
-				{#each channels as channel (channel.slug)}
-					<li>
-						<PlatformTile platform={channel.slug} size={30} />
-						<b>{channel.name}</b>
-						{#if channel.available}
-							<span class="pm-chip pm-chip--ok">Available</span>
-						{:else}
-							<span class="pm-chip">Coming soon{channel.note ? ` · ${channel.note}` : ''}</span>
-						{/if}
-					</li>
-				{/each}
-			</ul>
-			<p class="pm-muted pm-request">
-				Missing one? <a class="pm-link" href={loginUrl}>Request a channel</a> from the Connect dialog
-				in the app.
-			</p>
-		</div>
-	</section>
-
-	<section class="pm-section pm-section--alt" aria-labelledby="pm-pfaq-title">
-		<div class="pm-wrap">
-			<div class="pm-section-head"><h2 id="pm-pfaq-title">Pricing questions</h2></div>
-			<Faq items={faqs} open={1} />
-			<p class="pm-muted pm-request">
-				<a class="pm-link" href="/refunds">Read the refund policy</a>
-			</p>
+			<Faq items={faqs} id="pm-pfaq-title" />
+			<p class="pm-prc-refund"><a class="pm-link" href="/refunds">Read the refund policy</a></p>
 		</div>
 	</section>
 </div>
 
 <style>
-	.pm-phero {
-		padding: 72px 0 24px;
+	.pm-prh {
+		position: relative;
+		padding-block: 96px 56px;
 		text-align: center;
 	}
-	.pm-phero h1 {
-		font-size: 52px;
-		line-height: 1.06;
+	.pm-prh h1 {
+		font-size: clamp(36px, 5.6vw, 68px);
+		line-height: 1.08;
+		max-width: 940px;
+		margin-inline: auto;
 	}
-	.pm-phero > div > p {
-		font-size: 19px;
+	.pm-prh p {
+		max-width: 640px;
+		margin: 22px auto 0;
 		color: var(--pm-muted);
-		max-width: 620px;
-		margin: 18px auto 0;
+		font-size: 18px;
 	}
-	.pm-pgrid {
+	.pm-prh-ring {
+		position: relative;
+		display: inline-block;
+		padding-inline: 0.3em;
+		margin-inline: -0.3em;
+	}
+	.pm-prh-keep {
+		white-space: nowrap;
+	}
+	.pm-prh-ring :global(.pm-prh-circle) {
+		position: absolute;
+		inset: -22% -6%;
+		width: 112%;
+		height: 144%;
+		pointer-events: none;
+	}
+	.pm-prh :global(.pm-prh-spark) {
+		position: absolute;
+		width: 56px;
+		height: 56px;
+		pointer-events: none;
+	}
+	.pm-prh :global(.pm-prh-spark--a) {
+		inset-block-start: 86px;
+		inset-inline-start: max(24px, calc(50% - 560px));
+	}
+	.pm-prh :global(.pm-prh-spark--b) {
+		inset-block-start: 190px;
+		inset-inline-end: max(24px, calc(50% - 560px));
+		width: 40px;
+		height: 40px;
+	}
+
+	.pm-prc-grid {
 		display: grid;
-		grid-template-columns: 1.25fr 1fr;
-		gap: 24px;
-		align-items: start;
-		margin-top: 40px;
-		text-align: start;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 16px;
+		align-items: stretch;
 	}
-	.pm-pcard {
+	.pm-prc {
+		display: flex;
+		flex-direction: column;
+		gap: 18px;
+		padding: 28px 24px 30px;
 		border: 1px solid var(--pm-line);
 		border-radius: 20px;
 		background: var(--pm-card);
-		padding: 34px;
-		box-shadow: var(--pm-shadow);
 	}
-	.pm-pname {
-		font-size: 18px;
+	.pm-prc--pop {
+		border-color: transparent;
+		background: linear-gradient(170deg, #7c3aed 0%, #612bd3 45%, #3b0f8f 100%);
+		box-shadow: 0 30px 70px -32px rgb(124 58 237 / 0.75);
 	}
-	.pm-price {
+	.pm-prc-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 10px;
+	}
+	.pm-prc-head h2 {
+		font-size: 20px;
+		letter-spacing: -0.01em;
+	}
+	.pm-prc-badge {
+		padding: 4px 12px;
+		border-radius: 999px;
+		background: #fff;
+		color: #3b0f8f;
+		font-size: 12.5px;
+		font-weight: 700;
+	}
+	.pm-prc-price {
 		display: flex;
 		align-items: baseline;
-		gap: 8px;
-		margin-top: 10px;
+		gap: 4px;
 	}
-	.pm-price b {
-		font-size: 58px;
-		letter-spacing: -0.03em;
+	.pm-prc-price b {
+		font-family: var(--pm-font-display);
+		font-size: 48px;
+		font-weight: 750;
+		letter-spacing: -0.04em;
 		line-height: 1;
 	}
-	.pm-price span {
+	.pm-prc-price span {
 		color: var(--pm-muted);
-		font-size: 16px;
+		font-size: 15px;
 	}
-	.pm-pcard > p {
-		margin: 10px 0 0;
+	.pm-prc--pop .pm-prc-price span,
+	.pm-prc--pop .pm-prc-best {
+		color: rgb(255 255 255 / 0.82);
 	}
-	.pm-calc {
-		display: flex;
-		align-items: center;
-		gap: 14px;
-		border: 1px solid var(--pm-line);
-		border-radius: 14px;
-		padding: 14px 16px;
-		margin-top: 24px;
-		background: var(--pm-section);
-		flex-wrap: wrap;
+	.pm-prc-best {
+		min-height: 3.2em;
+		color: var(--pm-muted);
+		font-size: 15px;
+		line-height: 1.5;
 	}
-	.pm-calc > span {
-		font-weight: 600;
+	.pm-prc-cta {
+		width: 100%;
 	}
-	.pm-stepper {
-		display: flex;
-		align-items: center;
-		border: 1px solid var(--pm-line);
-		border-radius: 10px;
-		background: var(--pm-card);
-	}
-	.pm-stepper button {
-		width: 44px;
-		height: 44px;
+	.pm-prc-list {
 		display: grid;
-		place-items: center;
-		background: none;
-		border: 0;
-		color: var(--pm-fg);
-		cursor: pointer;
-		border-radius: 10px;
+		gap: 12px;
+		margin: 6px 0 0;
+		padding: 18px 0 0;
+		border-block-start: 1px solid var(--pm-line);
+		list-style: none;
+		font-size: 14.5px;
+		line-height: 1.4;
 	}
-	.pm-stepper button:disabled {
+	.pm-prc--pop .pm-prc-list {
+		border-color: rgb(255 255 255 / 0.2);
+	}
+	.pm-prc-list li {
+		display: flex;
+		align-items: flex-start;
+		gap: 10px;
+	}
+	.pm-prc-list :global(svg) {
+		flex: none;
+		width: 16px;
+		height: 16px;
+		margin-block-start: 1px;
+		color: #c084fc;
+	}
+	.pm-prc--pop .pm-prc-list :global(svg) {
+		color: #fff;
+	}
+	.pm-prc-note {
+		max-width: 700px;
+		margin: 28px auto 0;
 		color: var(--pm-muted);
-		cursor: default;
-	}
-	.pm-stepper :global(svg) {
-		width: 18px;
-		height: 18px;
-	}
-	.pm-stepper .pm-count {
-		min-width: 36px;
 		text-align: center;
+	}
+
+	.pm-cmp-title {
+		max-width: 760px;
+		margin-inline: auto;
+		font-size: clamp(30px, 4vw, 48px);
+		text-align: center;
+	}
+	.pm-cmp-lede {
+		max-width: 560px;
+		margin: 16px auto 40px;
+		color: var(--pm-muted);
+		text-align: center;
+	}
+	.pm-cmp-scroll {
+		overflow-x: auto;
+		border: 1px solid var(--pm-line);
+		border-radius: 20px;
+		background: #111;
+	}
+	.pm-cmp-scroll:focus-visible {
+		outline: 2px solid var(--pm-pink);
+		outline-offset: 3px;
+	}
+	.pm-cmp {
+		width: 100%;
+		min-width: 720px;
+		border-collapse: collapse;
+		font-size: 15px;
+	}
+	.pm-cmp th,
+	.pm-cmp td {
+		padding: 14px 18px;
+		border-block-end: 1px solid var(--pm-line);
+		text-align: center;
+	}
+	.pm-cmp tbody th {
+		width: 34%;
+		color: #e5e5e5;
+		font-weight: 500;
+		text-align: start;
+	}
+	.pm-cmp thead th {
+		padding-block: 22px;
+		vertical-align: bottom;
+	}
+	.pm-cmp-plan {
+		display: block;
+		font-family: var(--pm-font-display);
 		font-size: 17px;
 		font-weight: 700;
 	}
-	.pm-calc-total {
-		margin-inline-start: auto;
-		text-align: end;
-	}
-	.pm-calc-total b {
+	.pm-cmp-price {
 		display: block;
-		font-size: 22px;
-	}
-	.pm-calc-total small {
+		margin-block-start: 4px;
 		color: var(--pm-muted);
+		font-size: 13.5px;
+		font-weight: 500;
 	}
-	.pm-pcard-cta {
-		width: 100%;
-		margin-top: 18px;
+	.pm-cmp .pm-cmp-pop {
+		background: rgb(97 43 211 / 0.16);
 	}
-	.pm-incl {
-		grid-template-columns: 1fr 1fr;
-		gap: 10px 24px;
-		margin-top: 24px;
-		font-size: 14.5px;
+	.pm-cmp thead .pm-cmp-pop {
+		background: rgb(97 43 211 / 0.3);
 	}
-	.pm-trial {
-		border: 1px solid color-mix(in oklab, var(--pm-brand) 25%, var(--pm-bg));
-		background: color-mix(in oklab, var(--pm-brand) 5%, var(--pm-bg));
-		border-radius: 20px;
-		padding: 28px;
-	}
-	.pm-trial h2 {
-		font-size: 22px;
-		margin-top: 14px;
-	}
-	.pm-trial ul {
-		margin-top: 16px;
-		font-size: 14.5px;
-	}
-	.pm-note {
+	.pm-cmp-group th {
+		padding-block: 22px 10px;
+		color: #c4a1ff;
 		font-size: 13px;
-		color: var(--pm-muted);
-		background: var(--pm-card);
-		border: 1px solid var(--pm-line);
-		border-radius: 12px;
-		padding: 14px 16px;
-		margin: 16px 0 0;
-		display: flex;
-		gap: 10px;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-align: start;
+		text-transform: uppercase;
 	}
-	.pm-note :global(svg) {
-		width: 17px;
-		height: 17px;
-		flex: none;
-		margin-top: 1px;
+	.pm-cmp td :global(svg) {
+		width: 18px;
+		height: 18px;
+		color: #c084fc;
+		vertical-align: middle;
 	}
-	.pm-note b {
-		color: var(--pm-fg);
+	.pm-cmp tbody tr:last-child > * {
+		border-block-end: 0;
 	}
-	.pm-channels {
-		padding-top: 40px;
+	.pm-sr {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
 	}
-	.pm-channels .pm-section-head {
-		margin-bottom: 28px;
-	}
-	.pm-channels .pm-section-head h2 {
-		font-size: 32px;
-	}
-	.pm-chgrid {
-		list-style: none;
-		padding: 0;
-		margin: 0;
-		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: 12px;
-	}
-	.pm-chgrid li {
-		display: flex;
-		align-items: center;
-		gap: 12px;
-		border: 1px solid var(--pm-line);
-		border-radius: 12px;
-		padding: 12px 14px;
-		background: var(--pm-card);
-	}
-	.pm-chgrid b {
-		flex: 1;
-	}
-	.pm-request {
+	.pm-prc-refund {
+		margin-block-start: 24px;
 		text-align: center;
-		margin: 18px 0 0;
-		font-size: 14px;
 	}
-	@media (max-width: 760px) {
-		.pm-phero {
-			padding: 44px 0 16px;
+
+	@media (max-width: 1100px) {
+		.pm-prc-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
-		.pm-phero h1 {
-			font-size: 36px;
+	}
+	@media (max-width: 640px) {
+		.pm-prh {
+			padding-block: 64px 40px;
 		}
-		.pm-phero > div > p {
+		.pm-prh :global(.pm-prh-spark) {
+			display: none;
+		}
+		.pm-prh p {
 			font-size: 16.5px;
 		}
-		.pm-pgrid,
-		.pm-chgrid,
-		.pm-incl {
+		.pm-prc-grid {
 			grid-template-columns: 1fr;
 		}
-		.pm-pcard {
-			padding: 22px;
+		.pm-prc-best {
+			min-height: 0;
 		}
-		.pm-price b {
-			font-size: 46px;
-		}
-		.pm-channels .pm-section-head h2 {
-			font-size: 28px;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.pm-prc-cta {
+			transition: none;
 		}
 	}
 </style>

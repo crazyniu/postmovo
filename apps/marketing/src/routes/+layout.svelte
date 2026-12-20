@@ -28,6 +28,7 @@
 	let { children } = $props();
 	const social = $derived(resolveMarketingSocial(page.url.pathname));
 	const socialImage = $derived(social.imageUrl);
+	const isArticle = $derived(/^\/(?:blog|news)\/./u.test(social.path));
 	const agentMarkdown = $derived(marketingAgentMarkdownUrl(social));
 	const structuredData = $derived(structuredDataForMarketingPage(social));
 	const structuredDataJSON = $derived(JSON.stringify(structuredData).replaceAll('<', '\\u003c'));
@@ -125,12 +126,27 @@
 		href="https://postmovo.com/changelog.xml"
 		title="PostMovo changelog"
 	/>
+	<link
+		rel="alternate"
+		type="application/atom+xml"
+		href="https://postmovo.com/blog.xml"
+		title="PostMovo blog"
+	/>
+	<link
+		rel="alternate"
+		type="application/atom+xml"
+		href="https://postmovo.com/news.xml"
+		title="PostMovo news"
+	/>
 	<meta
 		name="robots"
 		content={publicPaths.has(social.path) ? 'index, follow' : 'noindex, follow'}
 	/>
 	<meta property="og:site_name" content="PostMovo" />
-	<meta property="og:type" content="website" />
+	<meta property="og:type" content={isArticle ? 'article' : 'website'} />
+	{#if isArticle && social.lastModified}
+		<meta property="article:published_time" content={social.lastModified} />
+	{/if}
 	<meta property="og:title" content={social.socialTitle} />
 	<meta property="og:description" content={social.description} />
 	<meta property="og:url" content={social.canonical} />
@@ -168,12 +184,15 @@
 	{@html `<script type="application/ld+json">${structuredDataJSON}<\/script>`}
 </svelte:head>
 
+<!-- PostMovo's public site is designed dark only; the stored key is its own so app choices don't leak in. -->
 <ModeWatcher
-	defaultMode="system"
+	defaultMode="dark"
+	track={false}
+	modeStorageKey="postmovo-site-mode"
 	synchronousModeChanges
 	themeColors={{
-		light: 'oklch(0.985 0.002 80)',
-		dark: 'oklch(0.145 0.008 55)'
+		light: '#0e0e0e',
+		dark: '#0e0e0e'
 	}}
 />
 
@@ -184,7 +203,7 @@
 	Skip to content
 </a>
 
-<div data-theme-button="dither" class="min-h-screen bg-background text-foreground">
+<div data-theme-button="dither" class="pm-root min-h-screen bg-background text-foreground">
 	<SiteNav />
 	<main id="main-content">
 		{@render children()}
