@@ -28,4 +28,3 @@
 /guides/screenshot-templates /docs/guides/screenshot-templates 301
 /workflows/* /docs/workflows/:splat 301
 /api-reference/* /docs/api-reference/:splat 301
-/mcp/* /docs/mcp/:splat 301
