@@ -145,3 +145,4 @@ Users of a hosted AGPL program must be able to get the source of the version the
 - Account features: engagement and analytics are on for a channel until a choice is stored (`accountfeatures/postmovo_defaults.go`), as in Buffer. Messaging and growth keep upstream's opt-in.
 - Reconnect state: `AccountResponse.needs_reconnect` (`handlers/postmovo_needs_reconnect.go`) is true for an active channel whose last check found an expired, revoked or under-permissioned sign-in. The web reads it with `is_active` through `channelNeedsReconnect` in `lib/postmovo/shell.ts`.
 - Network marks: `lib/postmovo/network-mark.svelte` wraps upstream `PlatformIcon` and draws YouTube, which upstream leaves blank; fork views use it for inline marks.
+- Curated feeds: `lib/postmovo/feeds/curated.ts` lists suggested public feeds by topic (addresses checked 2026-12-20); `curated-feeds.svelte` shows them on the empty Feeds page and in the Add feed dialog.

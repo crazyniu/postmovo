@@ -9092,5 +9092,12 @@
 	"postmovo_channels_needs_refresh": "Requires refreshing",
 	"postmovo_insights_share_image_failed": "Couldn’t draw the image.",
 	"postmovo_webhooks_event_disconnected": "A channel stopped working and needs reconnecting",
-	"notifications_event_webhook_failing": "Webhook keeps failing"
+	"notifications_event_webhook_failing": "Webhook keeps failing",
+	"postmovo_feeds_suggested": "Suggested feeds",
+	"postmovo_feeds_topic_startups": "Startups",
+	"postmovo_feeds_topic_marketing": "Marketing",
+	"postmovo_feeds_topic_creators": "Creators",
+	"postmovo_feeds_topic_tech": "Tech",
+	"postmovo_feeds_topic_games": "Games",
+	"postmovo_feeds_add_named": "Add {name}"
 }

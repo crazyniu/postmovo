@@ -1203,7 +1203,7 @@
 	{#snippet actions()}
 		<PublishViewSwitch {view} />
 		{#if canEdit}
-			<Button variant="outline" size="sm" class="max-md:hidden" onclick={newPost}>
+			<Button variant="focal" class="max-md:hidden" onclick={newPost}>
 				<ThemeIcon role="add" class="size-4" />{m.common_new_post()}
 			</Button>
 		{/if}

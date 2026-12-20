@@ -20,6 +20,8 @@
 	import { saveNote } from '#lib/scratchpad/client.ts';
 	import { showToast } from '#lib/toast.ts';
 	import CreateTabs from '../create/create-tabs.svelte';
+	import CuratedFeeds from './curated-feeds.svelte';
+	import { feedKey } from './curated.ts';
 	import { openComposerWith } from '../templates/open-composer.ts';
 	import {
 		addFeed,
@@ -35,6 +37,7 @@
 
 	const feedsQuery = createQuery(() => feedsQueryOptions(workspaceId));
 	const feeds = $derived(feedsQuery.data ?? []);
+	const followed = $derived(new Set(feeds.map((feed) => feedKey(feed.url))));
 	const feedByID = $derived(new Map(feeds.map((feed) => [feed.id, feed])));
 	// The chosen feed lives in the URL; a removed feed falls back to all.
 	const feedParam = $derived(page.url.searchParams.get('feed') ?? '');
@@ -84,6 +87,22 @@
 			addFailure = toUserMessage(cause, m.postmovo_feeds_add_failed());
 		} finally {
 			adding = false;
+		}
+	}
+
+	// A suggested feed is added straight away; failures show as a toast.
+	let addingCurated = $state('');
+	async function addCurated(url: string) {
+		if (addingCurated) return;
+		addingCurated = url;
+		try {
+			const feed = await addFeed(workspaceId, url);
+			addOpen = false;
+			if (feed) void goto(feedHref(feed.id), { replace: true, reset: false });
+		} catch (cause) {
+			showToast(toUserMessage(cause, m.postmovo_feeds_add_failed()), 'error');
+		} finally {
+			addingCurated = '';
 		}
 	}
 
@@ -171,6 +190,9 @@
 			<Button variant="focal" onclick={openAdd}>
 				<ThemeIcon role="add" class="size-4" />{m.postmovo_feeds_add()}
 			</Button>
+		</div>
+		<div class="mt-8 max-w-2xl">
+			<CuratedFeeds {followed} adding={addingCurated} onadd={(url) => void addCurated(url)} />
 		</div>
 	{:else}
 		<div class="grid gap-6 md:grid-cols-[13.75rem_1fr]">
@@ -345,6 +367,11 @@
 				>
 			</Dialog.Footer>
 		</form>
+		{#if feeds.length}
+			<div class="-mx-1 max-h-80 overflow-y-auto border-t px-1 pt-4">
+				<CuratedFeeds {followed} adding={addingCurated} onadd={(url) => void addCurated(url)} />
+			</div>
+		{/if}
 	</Dialog.Content>
 </Dialog.Root>
 
