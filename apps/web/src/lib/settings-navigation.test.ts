@@ -62,7 +62,7 @@ describe('settings destinations by role', () => {
 			'webhooks',
 			'people',
 			'branding',
-			'plan',
+			'plans',
 			'sso',
 			'audit',
 			'ownership'
@@ -71,7 +71,7 @@ describe('settings destinations by role', () => {
 
 	it('keeps Audit log and Ownership for the Organization owner', () => {
 		const ids = visible(access(member('admin', 'admin')));
-		expect(ids).toEqual(expect.arrayContaining(['people', 'branding', 'plan', 'sso']));
+		expect(ids).toEqual(expect.arrayContaining(['people', 'branding', 'plans', 'sso']));
 		expect(ids).not.toContain('audit');
 		expect(ids).not.toContain('ownership');
 	});
@@ -117,9 +117,14 @@ describe('settings destinations by role', () => {
 		]);
 	});
 
-	it('offers Plan and usage only on the hosted edition and Instance only to instance admins', () => {
+	it('offers Plans and billing on every edition and Instance only to instance admins', () => {
 		const owner = member('admin', 'owner');
-		expect(visible(access(owner, { hostedBilling: false }))).not.toContain('plan');
+		// PostMovo fork: the hosted subscription page opens from Plans and billing.
+		expect(visible(access(owner, { hostedBilling: false }))).toContain('plans');
+		expect(visible(access(owner))).not.toContain('plan');
+		expect(normalizeSettingsTab('billing', access(owner))).toBe('plans');
+		expect(normalizeSettingsTab('plan', access(owner))).toBe('plan');
+		expect(normalizeSettingsTab('billing', access(owner, { hostedBilling: false }))).toBe('plans');
 		expect(visible(access(owner))).not.toContain('instance');
 		expect(visible(access(owner, { instanceAdmin: true }))).toEqual(
 			expect.arrayContaining(['instance', 'configuration', 'ai-prompts', 'users', 'instance-audit'])

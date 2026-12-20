@@ -15,7 +15,6 @@
 	import {
 		getSettingsDestination,
 		normalizeSettingsTab,
-		ownsAnyOrganization,
 		settingsDestinationIcons,
 		settingsTabRedirect,
 		type SettingsAccess,
@@ -30,8 +29,7 @@
 	import { showToast } from '#lib/toast.ts';
 	import SaveIndicator from '#lib/components/save-indicator.svelte';
 	import { SettingsAutosave, setSettingsAutosave } from '#lib/settings-autosave.svelte.ts';
-	import { createQuery } from '@tanstack/svelte-query';
-	import { featureVisibilityQueryOptions } from '#lib/postmovo/shell.ts';
+	import { createSettingsAccess } from '#lib/postmovo/settings-access.svelte.ts';
 
 	const settingsPanelLoaders = {
 		profile: () => import('#lib/components/settings/ProfileSettingsTab.svelte'),
@@ -54,6 +52,7 @@
 		webhooks: () => import('#lib/postmovo/webhooks/webhooks-panel.svelte'),
 		people: () => import('#lib/components/organization-people-settings.svelte'),
 		branding: () => import('#lib/components/settings/OrganizationBrandingSettings.svelte'),
+		plans: () => import('#lib/postmovo/billing/plans-panel.svelte'),
 		plan: () => import('#lib/components/settings/BillingSettingsTab.svelte'),
 		sso: () => import('#lib/components/organization-sso-settings.svelte'),
 		audit: () => import('#lib/components/organization-audit-settings.svelte'),
@@ -74,22 +73,9 @@
 	let panelFailure = $state<{ tab: SettingsTabID; message: string } | null>(null);
 	const pendingPanels = new Set<SettingsTabID>();
 	const authState = $derived($auth);
-	// Hosted (Paddle) billing has no meaning on self-hosted instances: the
-	// server only renders the openpost-edition meta tag for cloud, so its
-	// absence means this is self-hosted and the Plan & usage tab stays hidden.
-	// Default to visible during SSR so hosted renders do not flash.
-	const showHostedBilling =
-		typeof document === 'undefined' ||
-		document.querySelector('meta[name="openpost-edition"]')?.getAttribute('content') === 'cloud';
-	const featureVisibility = createQuery(() => featureVisibilityQueryOptions());
-	const settingsAccess: SettingsAccess = $derived({
-		hiddenAreas: featureVisibility.data?.hidden ?? undefined,
-		instanceAdmin: Boolean(authState.user?.is_admin),
-		hostedBilling: showHostedBilling,
-		workspace: workspaceCtx.currentWorkspace,
-		workspaceLoading: workspaceCtx.loading,
-		ownsAnyOrganization: ownsAnyOrganization(workspaceCtx.workspaces)
-	});
+	// PostMovo fork: one access rule for this page and the Settings menu in the sidebar.
+	const settingsAccessState = createSettingsAccess();
+	const settingsAccess: SettingsAccess = $derived(settingsAccessState.current);
 	const activeSettingsTab = $derived(
 		normalizeSettingsTab(
 			page.url.searchParams.get('tab') || page.url.hash.replace(/^#/, '') || null,
@@ -372,6 +358,11 @@
 								{@const OrganizationBrandingSettings = panels['branding'].default}
 								<OrganizationBrandingSettings />
 							{/if}
+						{:else if activeSettingsTab === 'plans'}
+							{#if panels['plans']}
+								{@const PlansPanel = panels['plans'].default}
+								<PlansPanel />
+							{/if}
 						{:else if activeSettingsTab === 'plan'}
 							{#if panels['plan']}
 								{@const BillingSettingsTab = panels['plan'].default}
@@ -443,36 +434,3 @@
 	hasPassword={Boolean(authState.user?.password_usable)}
 	onConfirm={deleteCurrentWorkspace}
 />
-
-<style>
-	/* Desktop: a left rail beside the panel. The rail stays mounted outside the
-	   content loading boundary, so it remains usable while a panel loads. The
-	   breakpoint matches the navigation's rail switch: below it the app sidebar
-	   plus a rail would leave the panel too narrow. */
-	@media (min-width: 80rem) {
-		.settings-page :global([data-slot='page-container']) {
-			display: grid;
-			grid-template-columns: 14rem minmax(0, 1fr);
-			grid-template-rows: auto 1fr;
-			grid-template-areas:
-				'nav header'
-				'nav content';
-			column-gap: 2.5rem;
-			align-items: start;
-		}
-
-		.settings-page :global([data-slot='page-header']) {
-			grid-area: header;
-		}
-
-		.settings-page :global([data-slot='page-navigation']) {
-			grid-area: nav;
-			position: sticky;
-			top: 1.5rem;
-		}
-
-		.settings-page :global([data-slot='page-content']) {
-			grid-area: content;
-		}
-	}
-</style>
