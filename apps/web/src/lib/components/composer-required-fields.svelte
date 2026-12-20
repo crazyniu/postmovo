@@ -33,6 +33,8 @@
 		onFormatChange: (account: SocialAccount, outputProfile: string) => void;
 		onAddMedia: () => void;
 		mediaActionDisabled?: boolean;
+		/** PostMovo fork: accounts whose link URL the post's link choice supplies. */
+		linkedAccountIds?: ReadonlySet<string>;
 	}
 
 	let {
@@ -46,7 +48,8 @@
 		onChange,
 		onFormatChange,
 		onAddMedia,
-		mediaActionDisabled = false
+		mediaActionDisabled = false,
+		linkedAccountIds
 	}: Props = $props();
 
 	const accountById = $derived(new Map(accounts.map((account) => [account.id, account])));
@@ -55,6 +58,15 @@
 			accounts.map((account) => account.id),
 			resolvedByAccount,
 			valuesByAccount
+		).filter(
+			// PostMovo fork: the link in the post, or the one chosen in its
+			// preview, is the URL; asking for it again would repeat the link.
+			(field) =>
+				!(
+					(field.setting.key === 'url' || field.setting.key === 'link_url') &&
+					linkedAccountIds?.has(field.accountId) &&
+					!requiredFieldIsMissing(field.setting, valuesByAccount[field.accountId] ?? {})
+				)
 		)
 	);
 	const formatAccounts = $derived(

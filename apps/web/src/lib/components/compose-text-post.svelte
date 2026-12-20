@@ -945,9 +945,38 @@
 	const settingsDialogMediaValues = $derived(
 		settingsAccount ? mediaSettingsForDialog(settingsAccount) : {}
 	);
+	// PostMovo fork: accounts whose link URL follows the post's link choice
+	// rather than a URL typed into an older publication's settings.
+	const linkedAccountIds = $derived(
+		new Set(
+			posts[0]
+				? selectedAccounts
+						.filter((account) => linkChoice(posts[0].link, account.id).mode !== 'legacy')
+						.map((account) => account.id)
+				: []
+		)
+	);
+	// PostMovo fork: a link format's URL comes from the post text unless the
+	// author chose another one, as delivery resolves it. Readiness checks the
+	// same value, so a link in the text never asks for the URL again.
 	const requiredValuesByAccount = $derived(
 		Object.fromEntries(
-			selectedAccounts.map((account) => [account.id, dialogSettingsForAccount(account)])
+			selectedAccounts.map((account) => {
+				const values = dialogSettingsForAccount(account);
+				const first = posts[0];
+				if (!first) return [account.id, values];
+				return [
+					account.id,
+					resolveLinkPreview(
+						first.link,
+						account.id,
+						getPlatformKey(account.platform),
+						outgoingBody(first, account),
+						values,
+						(getVariantMediaIds(account.id, first.key) ?? first.mediaIds).length
+					)
+				];
+			})
 		)
 	);
 	const publishNotices = $derived(
@@ -5841,6 +5870,7 @@
 						accounts={selectedAccounts}
 						resolvedByAccount={capabilityResolver.resolvedCapabilities}
 						valuesByAccount={requiredValuesByAccount}
+						{linkedAccountIds}
 						optionGroupsByAccount={capabilityResolver.destinationOptionsByAccount}
 						optionErrorsByAccount={capabilityResolver.destinationOptionsErrors}
 						optionsLoadingAccountIds={capabilityResolver.destinationOptionsLoadingAccountIds}
