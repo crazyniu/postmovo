@@ -50,12 +50,13 @@
 
 <Dialog.Root bind:open>
 	<Dialog.Content
-		class="sm:max-w-2xl"
+		class="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-3xl"
 		data-testid="composer-connect-dialog"
 		onOpenAutoFocus={() => (focused = true)}
 	>
-		<Dialog.Header>
-			<Dialog.Title>{m.common_connect_an_account()}</Dialog.Title>
+		<!-- PostMovo fork: Buffer's centred "Connect a new channel" title. -->
+		<Dialog.Header class="sm:text-center">
+			<Dialog.Title class="text-xl">{m.postmovo_connect_new_channel()}</Dialog.Title>
 		</Dialog.Header>
 		<AccountManagement
 			connectOnly

@@ -283,4 +283,9 @@
 	[data-slot='page-container'][data-theme-content] {
 		max-width: none;
 	}
+
+	/* Settings read as a centred column, as Buffer's do. */
+	[data-slot='page-container'][data-theme-content]:has([data-postmovo-reading-width]) {
+		max-width: 64rem;
+	}
 }

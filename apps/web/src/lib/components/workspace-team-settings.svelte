@@ -49,6 +49,7 @@
 	} from '#lib/settings/settings-data.ts';
 	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { createQuery } from '@tanstack/svelte-query';
+	import TeamStats from '#lib/postmovo/team/team-stats.svelte';
 	import { featureVisibilityQueryOptions } from '#lib/postmovo/shell.ts';
 
 	type WorkspaceRole = 'admin' | 'editor' | 'approver' | 'viewer';
@@ -806,6 +807,8 @@
 			</Button>
 		{/if}
 	</div>
+	<!-- PostMovo fork: Buffer's role summary. -->
+	<TeamStats members={team.members} />
 {/if}
 
 {#if loadError}
