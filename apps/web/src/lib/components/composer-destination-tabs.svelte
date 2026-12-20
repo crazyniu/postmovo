@@ -34,24 +34,6 @@
 		const account = accounts.find((account) => account.id === activeAccountId);
 		return account ? isCustomFor(account) : false;
 	});
-	// Two accounts with the same handle are told apart by their network.
-	const tabLabels = $derived.by(() => {
-		const counts = new Map<string, number>();
-		for (const account of accounts) {
-			const label = accountLabel(account);
-			counts.set(label, (counts.get(label) ?? 0) + 1);
-		}
-		return new Map(
-			accounts.map((account) => {
-				const label = accountLabel(account);
-				// SocialAccountIdentity always renders YouTube attribution beside the name.
-				const showNetwork =
-					account.platform !== 'youtube' &&
-					((counts.get(label) ?? 0) > 1 || account.publishing_backend === 'zernio');
-				return [account.id, showNetwork ? `${label} · ${destinationPlatformName(account)}` : label];
-			})
-		);
-	});
 	const fadeMask = $derived.by(() => {
 		if (!overflowStart && !overflowEnd) return undefined;
 		const [left, right] = rightToLeft ? [overflowEnd, overflowStart] : [overflowStart, overflowEnd];
@@ -139,8 +121,10 @@
 			{#each accounts as account (account.id)}
 				{@const issues = issuesFor(account)}
 				{@const custom = isCustomFor(account)}
-				{@const label = tabLabels.get(account.id) ?? accountLabel(account)}
+				{@const label = accountLabel(account)}
 				{@const compact = composerPreferences.compactDestinationTabs}
+				<!-- PostMovo fork: the avatar's network badge tells channels with the same
+				     handle apart, so the tab shows the name alone and is not cut short. -->
 				<!-- Only what the tab cannot show: the account behind a compact avatar, and problems to fix. -->
 				<Tip
 					label={compact

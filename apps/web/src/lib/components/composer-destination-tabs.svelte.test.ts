@@ -43,11 +43,14 @@ it('shows each destination account name beside its avatar by default', async () 
 	await page.viewport(1280, 800);
 	const screen = await renderTabs();
 
-	// Both accounts share a handle, so each name carries its network.
-	for (const name of ['@rodrgds · Threads', '@rodrgds · X']) {
-		const text = screen.getByText(name, { exact: true });
-		await expect.element(text).toBeVisible();
+	// PostMovo fork: both accounts share a handle; the avatar's network badge
+	// and the accessible name tell them apart, so the visible name stays whole.
+	for (const network of ['Threads', 'X']) {
+		const tab = screen.getByRole('tab', { name: `@rodrgds, ${network}`, exact: true });
+		await expect.element(tab).toBeVisible();
+		const text = tab.getByText('@rodrgds', { exact: true });
 		expect(text.element().getBoundingClientRect().width).toBeGreaterThan(20);
+		expect(text.element().scrollWidth).toBeLessThanOrEqual(text.element().clientWidth);
 	}
 });
 
