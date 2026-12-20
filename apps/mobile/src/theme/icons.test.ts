@@ -114,7 +114,7 @@ test("publishes a native theme snapshot only after its complete pack is staged",
   );
   const stager = createNativeThemeIconStager(registry);
   const requested = withIconPack(builtinSnapshot("other-theme", "light"), "phosphor");
-  const fallback = builtinSnapshot("postmovo-techblue", "light");
+  const fallback = builtinSnapshot("flat-techblue", "light");
   const published: NativeThemeSnapshot[] = [];
 
   const activation = activateNativeThemeSnapshotIcons({

@@ -35,7 +35,7 @@ var AdminOnlyFeatureCatalog = []AdminOnlyFeature{
 	{ID: "media_library", Label: "Media library page"},
 	{ID: "creative_tools", Label: "Composer creative tools: memes, screenshot templates, camera and AI images"},
 	{ID: "stock_media", Label: "Free stock photos and videos in the media picker"},
-	{ID: "themes", Label: "Theme catalog beyond light and dark"},
+	{ID: "themes", Label: "Theme Studio: custom themes and the organization default theme (the built-in theme picker stays open)"},
 	{ID: "brand_kit", Label: "Workspace brand kit"},
 	{ID: "app_branding", Label: "Organization app branding"},
 	{ID: "sso", Label: "Organization single sign-on"},

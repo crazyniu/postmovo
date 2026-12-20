@@ -14,6 +14,7 @@
 		type ThemeStyleId,
 		type ThemeToneId
 	} from '@openpost/ui/themes/index';
+	import { PICKABLE_STYLES } from '#lib/postmovo/theme-styles.ts';
 	import { parseThemeExternalErrorMessage } from './theme-editor-presenter';
 	import ThemeLibraryBuiltins from './theme-library-builtins.svelte';
 	import ThemeLibraryColors from './theme-library-colors.svelte';
@@ -84,7 +85,7 @@
 		return effectiveBuiltInThemes.find((item) => item.manifest.id === id);
 	}
 	const styleCards = $derived(
-		BUILT_IN_STYLES.flatMap((style) => {
+		PICKABLE_STYLES.flatMap((style) => {
 			const current = selectedParts?.style === style.id;
 			const tone = current && activeTone !== style.tone ? activeTone : undefined;
 			const item = builtInItem(style.id, activeColor, tone);

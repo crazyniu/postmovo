@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { PICKABLE_STYLES } from '#lib/postmovo/theme-styles.ts';
 	import { Input } from '@openpost/ui/components/input';
 	import ColorPicker from '@openpost/ui/components/color-picker';
 	import * as Select from '@openpost/ui/components/select';
@@ -217,7 +218,7 @@
 	<section class="space-y-2.5" aria-labelledby="essentials-style">
 		<h3 id="essentials-style" class="text-sm font-semibold">{m.brand_font_style()}</h3>
 		<div class="grid grid-cols-2 gap-2" role="radiogroup" aria-labelledby="essentials-style">
-			{#each BUILT_IN_STYLES as option (option.id)}
+			{#each PICKABLE_STYLES as option (option.id)}
 				<button
 					type="button"
 					role="radio"

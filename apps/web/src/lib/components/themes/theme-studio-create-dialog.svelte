@@ -1,11 +1,11 @@
 <script lang="ts">
+	import { PICKABLE_STYLES } from '#lib/postmovo/theme-styles.ts';
 	import { Button } from '@openpost/ui/components/button';
 	import * as Dialog from '@openpost/ui/components/dialog';
 	import { Input } from '@openpost/ui/components/input';
 	import * as RadioGroup from '@openpost/ui/components/radio-group';
 	import { m } from '#lib/paraglide/messages.js';
 	import {
-		BUILT_IN_STYLES,
 		BUILT_IN_THEMES,
 		DEFAULT_THEME_COLOR,
 		applyThemeBrandColor,
@@ -30,7 +30,7 @@
 
 	let { open = $bindable(), organizationThemes, scheme, onCreate }: Props = $props();
 
-	const styleSources = BUILT_IN_STYLES.flatMap((style) => {
+	const styleSources = PICKABLE_STYLES.flatMap((style) => {
 		const manifest = BUILT_IN_THEMES.find(
 			(theme) => theme.id === `${style.id}-${DEFAULT_THEME_COLOR}`
 		);

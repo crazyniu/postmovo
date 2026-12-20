@@ -105,7 +105,9 @@ func TestAdminOnlyOperationMatchesPathTemplates(t *testing.T) {
 		{http.MethodGet, "/themes", true},
 		{http.MethodGet, "/themes/{id}/revisions", true},
 		{http.MethodPost, "/themes", true},
-		{http.MethodPut, "/theme-assignments/{workspace_id}", true},
+		// Customers pick their workspace's theme; Theme Studio and the organization default stay closed.
+		{http.MethodPut, "/theme-assignments/{workspace_id}", false},
+		{http.MethodPut, "/theme-settings/organization", true},
 		{http.MethodPut, "/app-branding/{workspace_id}", true},
 	} {
 		require.Equal(t, tc.hidden, adminOnlyOperation(all, tc.method, tc.path), "%s %s", tc.method, tc.path)

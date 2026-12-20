@@ -60,14 +60,14 @@ var adminOnlyRoutes = []adminOnlyRoute{
 	{feature: "stock_media", path: "/stock-media"},
 	{feature: "creative_tools", path: "/image-generations"},
 	{feature: "creative_tools", path: "/screenshot-templates"},
-	// The app resolves its own theme through the remaining theme reads, so
-	// only the catalog and its management close.
+	// Customers pick a built-in theme for their workspace (Settings ›
+	// Appearance), so the theme reads and workspace assignment stay open;
+	// Theme Studio's custom themes and the organization default close.
 	{feature: "themes", path: "/themes", writes: true},
 	{feature: "themes", path: "/themes", exact: true, reads: true},
 	{feature: "themes", path: "/themes/{}", reads: true},
 	{feature: "themes", path: "/theme-assets", writes: true},
 	{feature: "themes", path: "/theme-assets", exact: true, reads: true},
-	{feature: "themes", path: "/theme-assignments", writes: true},
 	{feature: "themes", path: "/theme-settings", writes: true},
 	// The shell reads the workspace's branding; only changing it closes.
 	{feature: "app_branding", path: "/app-branding", writes: true},

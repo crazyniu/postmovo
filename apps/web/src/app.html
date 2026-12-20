@@ -10,7 +10,7 @@
 		/>
 		<link rel="manifest" href="/manifest.webmanifest" />
 		<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png" />
-		<meta name="theme-color" content="#ffffff" />
+		<meta name="theme-color" content="#f2f4f6" />
 		<script>
 			// The client-only app cannot inject ModeWatcher's head script before first paint.
 			let preference;
@@ -22,13 +22,13 @@
 				(preference !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
 			document.documentElement.classList.toggle('dark', dark);
 			document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
-			document.querySelector('meta[name="theme-color"]').content = dark ? '#0e0d0a' : '#ffffff';
+			document.querySelector('meta[name="theme-color"]').content = dark ? '#0a0e12' : '#f2f4f6';
 		</script>
 		<style>
 			/* Paint the canvas even while the app stylesheet is still downloading. */
 			@layer base {
 				html {
-					background: light-dark(oklch(1 0.003 90), oklch(0.16 0.007 90));
+					background: light-dark(oklch(0.965 0.004 255), oklch(0.16 0.01 255));
 				}
 			}
 		</style>
