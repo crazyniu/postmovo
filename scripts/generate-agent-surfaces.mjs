@@ -22,6 +22,9 @@ const maximumRepresentationBytes = 256 * 1024;
 const corpusWarningBytes = 1024 * 1024;
 const maximumCorpusBytes = 2 * 1024 * 1024;
 const maximumPagesHeaderRules = 100;
+// The composed public site adds the documentation's rules and expands the Markdown rule, so the
+// marketing file leaves room for them inside Cloudflare's limit.
+const composedSiteHeaderRuleReserve = 20;
 const maximumPagesHeaderLineCharacters = 2000;
 const generatedVaryHeaderMarker = "# OpenPost canonical Vary rules (generated)";
 const privateRoutePattern =
@@ -117,7 +120,8 @@ export function renderOriginVaryHeaders(baseHeaders, pages) {
   const uncoveredPaths = canonicalPaths.filter(
     (pathname) => !hasOriginVaryRule(operatorHeaders, pathname),
   );
-  const availablePatterns = maximumPagesHeaderRules - headerRuleCount(operatorHeaders);
+  const availablePatterns =
+    maximumPagesHeaderRules - composedSiteHeaderRuleReserve - headerRuleCount(operatorHeaders);
   const generatedPatterns = compactHeaderPatterns(uncoveredPaths, availablePatterns);
   const blocks = generatedPatterns.map((pattern) => `${pattern}\n  Vary: Accept`).join("\n");
   const rendered = `${operatorHeaders.trimEnd()}\n${generatedVaryHeaderMarker}\n${blocks}\n`;
