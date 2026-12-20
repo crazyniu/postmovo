@@ -1,6 +1,7 @@
 // PostMovo fork: Buffer's Settings rail. Destinations keep their upstream ids
 // and panels; only their group, order and a few labels change.
 import { m } from '#lib/paraglide/messages.js';
+import type { SettingsDestination } from '#lib/settings-navigation.ts';
 
 export type PostmovoSettingsGroup = 'account' | 'organization' | 'features' | 'other' | 'instance';
 
@@ -24,6 +25,7 @@ const order = [
 	'schedule',
 	'members',
 	'people',
+	'plans',
 	'plan',
 	'ownership',
 	'developer',
@@ -64,4 +66,40 @@ export function postmovoSettingsLabel(id: string): string | undefined {
 			return m.postmovo_settings_billing();
 	}
 	return undefined;
+}
+
+function groupLabel(group: PostmovoSettingsGroup): string {
+	switch (group) {
+		case 'account':
+			return m.common_account();
+		case 'organization':
+			return m.settings_audit_organization();
+		case 'features':
+			return m.settings_configuration_features();
+		case 'other':
+			return m.postmovo_settings_other();
+		case 'instance':
+			return m.settings_instance();
+	}
+}
+
+export interface SettingsRailGroup {
+	id: PostmovoSettingsGroup;
+	label: string;
+	entries: SettingsDestination[];
+}
+
+/** The destinations a person can open, in Buffer's groups and order. */
+export function settingsRailGroups(
+	destinations: readonly SettingsDestination[]
+): SettingsRailGroup[] {
+	return postmovoSettingsGroups
+		.map((id) => ({
+			id,
+			label: groupLabel(id),
+			entries: destinations
+				.filter((destination) => postmovoSettingsGroup(destination.id, destination.group) === id)
+				.toSorted((left, right) => postmovoSettingsRank(left.id) - postmovoSettingsRank(right.id))
+		}))
+		.filter((group) => group.entries.length > 0);
 }

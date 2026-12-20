@@ -207,13 +207,23 @@ const settingsDestinationDefinitions = [
 		access: 'organization-admin',
 		aliases: ['app-branding']
 	},
+	// PostMovo fork: Buffer's Plans and billing with per-channel pricing. It
+	// links to upstream's plan page for the subscription itself.
+	{
+		id: 'plans',
+		group: 'organization',
+		label: m.postmovo_settings_billing,
+		loadingVariant: 'cards',
+		access: 'organization-admin',
+		aliases: ['billing']
+	},
 	{
 		id: 'plan',
 		group: 'organization',
 		label: m.settings_plan,
 		loadingVariant: 'cards',
 		access: 'organization-admin',
-		aliases: ['billing', 'organization'],
+		aliases: ['organization'],
 		hostedOnly: true
 	},
 	{
@@ -341,9 +351,13 @@ function isVisible(destination: DeclaredSettingsDestination, context: SettingsAc
 
 /** The destinations this person can use, in rail order. */
 export function getSettingsDestinations(context: SettingsAccess): SettingsDestination[] {
-	return settingsDestinationDefinitions
-		.filter((destination) => isVisible(destination, context))
-		.map((destination) => resolveSettingsDestination(destination));
+	return (
+		settingsDestinationDefinitions
+			.filter((destination) => isVisible(destination, context))
+			// PostMovo fork: the subscription page opens from Plans and billing.
+			.filter((destination) => destination.id !== 'plan')
+			.map((destination) => resolveSettingsDestination(destination))
+	);
 }
 
 export function getSettingsDestination(id: SettingsDestinationID): SettingsDestination {
@@ -447,6 +461,7 @@ export const settingsDestinationIcons = {
 	tags: 'tag',
 	'saved-replies': 'reply',
 	webhooks: 'link',
+	plans: 'billing',
 	plan: 'billing',
 	appearance: 'appearance',
 	sso: 'key',

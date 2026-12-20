@@ -59,7 +59,7 @@ test("a failed settings download leaves navigation usable and can recover", asyn
   await page.route("**/*.js", (route) => route.abort("failed"));
   await page.locator('[data-settings-tab="security"]').click();
   await expect(page.getByText("Could not load settings. Refresh to try again.")).toBeVisible();
-  await expect(page.getByTestId("settings-navigation")).toBeVisible();
+  await expect(page.getByTestId("settings-sidebar-nav")).toBeVisible();
   await page.locator('[data-settings-tab="profile"]').click();
   await expect(page.locator('[data-slot="page-content"]').first()).toHaveAttribute(
     "aria-busy",

@@ -31,29 +31,14 @@ test.describe("navigation organization", () => {
     await expect(page.getByTestId("sidebar-admin-only")).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Channel settings", exact: true })).toBeVisible();
     await expect(page.getByTestId("sidebar-new-post")).toHaveAccessibleName("New post");
+    // PostMovo fork: Buffer's account menu.
     await page.getByTestId("workspace-menu-trigger").click();
-    await expect(
-      page.getByRole("menuitem", { name: "Workspace settings", exact: true }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("menuitem", { name: "Profile settings", exact: true }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("menuitem", { name: "Profile & security", exact: true }),
-    ).toHaveCount(0);
-    await expect(page.getByRole("menuitem", { name: "Preferences", exact: true })).toBeVisible();
-    // The visible shortcut is part of the menu item's accessible name.
-    await expect(page.getByRole("menuitem", { name: /^Send feedback\b/ })).toBeVisible();
+    for (const name of ["Settings", "Channels", "API", "Apps and integrations"]) {
+      await expect(page.getByRole("menuitem", { name, exact: true })).toBeVisible();
+    }
+    await expect(page.getByRole("menuitem", { name: "Help and support" })).toBeVisible();
+    await expect(page.getByRole("menuitem", { name: "Sign out", exact: true })).toBeVisible();
     await expect(page.getByRole("menuitem", { name: "Editors", exact: true })).toHaveCount(0);
-    await page.getByRole("menuitem", { name: "Preferences", exact: true }).click();
-    const dialog = page.getByRole("dialog", { name: "Preferences", exact: true });
-    await expect(dialog).toBeVisible();
-    await expect(dialog.getByText("Language", { exact: true })).toBeVisible();
-    await expect(dialog.getByText("Usage data sharing", { exact: true })).toBeVisible();
-    const sounds = dialog.getByRole("checkbox", { name: "Interface sounds" });
-    const checked = await sounds.getAttribute("aria-checked");
-    await sounds.click();
-    await expect(sounds).toHaveAttribute("aria-checked", checked === "true" ? "false" : "true");
     await page.keyboard.press("Escape");
     await page.getByTestId("workspace-menu-trigger").click();
     await expect(
