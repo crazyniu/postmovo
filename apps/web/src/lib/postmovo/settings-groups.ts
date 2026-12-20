@@ -21,13 +21,16 @@ const order = [
 	'security',
 	'general',
 	'channels',
-	'channel-groups',
 	'schedule',
 	'members',
 	'people',
 	'plans',
 	'plan',
 	'ownership',
+	'tags',
+	'channel-groups',
+	'saved-replies',
+	'snippets',
 	'developer',
 	'webhooks',
 	'integrations'
@@ -41,7 +44,9 @@ export function postmovoSettingsGroup(id: string, upstreamGroup: string): Postmo
 		case 'security':
 			return 'account';
 		case 'tags':
+		case 'channel-groups':
 		case 'saved-replies':
+		case 'snippets':
 			return 'features';
 		case 'developer':
 		case 'webhooks':

@@ -29,9 +29,9 @@
 	let preview = $state(false);
 	let picked = false;
 	$effect(() => {
-		const billed = plan.billedChannels;
-		if (picked || billed === undefined) return;
-		channels = Math.min(MAX_CHANNELS, Math.max(1, billed));
+		const used = plan.usedChannels;
+		if (picked || used === undefined) return;
+		channels = Math.min(MAX_CHANNELS, Math.max(1, used));
 	});
 
 	const names = {

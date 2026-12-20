@@ -10,12 +10,11 @@
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { createPlanStanding } from './plan-standing.svelte.ts';
 
-	let { channelCount }: { channelCount: number } = $props();
-
 	const MAX_SEGMENTS = 12;
 	const workspace = $derived(workspaceCtx.currentWorkspace);
 	const plan = createPlanStanding(() => workspace?.id ?? '');
-	const used = $derived(plan.billedChannels ?? channelCount);
+	const loaded = $derived(plan.usedChannels !== undefined);
+	const used = $derived(plan.usedChannels ?? 0);
 	const limit = $derived(plan.standing.channelLimit);
 	const managesBilling = $derived(
 		(workspace?.organization_role === 'owner' || workspace?.organization_role === 'admin') &&
@@ -24,7 +23,9 @@
 	const storageKey = $derived(`postmovo:channel-usage-closed:${workspace?.id ?? ''}`);
 	const marker = $derived(`${used}/${limit}`);
 	let closedAt = $derived(localStorage.getItem(storageKey));
-	const shown = $derived(Boolean(workspace) && !plan.standing.paid && closedAt !== marker);
+	const shown = $derived(
+		loaded && Boolean(workspace) && !plan.standing.paid && closedAt !== marker
+	);
 	const segments = $derived(limit <= MAX_SEGMENTS ? limit : 0);
 
 	function close() {

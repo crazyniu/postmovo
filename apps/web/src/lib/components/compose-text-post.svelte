@@ -107,6 +107,10 @@
 	import ComposerDeliveryFeedback from './composer-delivery-feedback.svelte';
 	import ComposerDestinationTabs from './composer-destination-tabs.svelte';
 	import ComposerVariantToolbar from './composer-variant-toolbar.svelte';
+	// PostMovo fork: Buffer's snippets, inserted from the toolbar or added to new posts.
+	import SnippetsMenu from '#lib/postmovo/snippets/snippets-menu.svelte';
+	import { snippetsQueryOptions } from '#lib/postmovo/snippets/api.ts';
+	import { autoSnippetText } from '#lib/postmovo/snippets/auto-add.ts';
 	import ComposerCharCounter from './composer-char-counter.svelte';
 	import ComposerMediaGrid from './composer-media-grid.svelte';
 	import ComposerMediaActions from './composer-media-actions.svelte';
@@ -4874,6 +4878,24 @@
 		}
 		setEditorContent(index, value.body, metadata);
 	}
+	// PostMovo fork: a new post starts with the workspace's auto-added snippet,
+	// once, unless it already has text (a restored or prepared draft).
+	const snippets = createQuery(() => snippetsQueryOptions(selectedWorkspaceId));
+	const postEditors: Record<number, ReturnType<typeof PostEditor> | undefined> = $state({});
+	let autoSnippetPending = untrack(() => !initialPublication && !initialToolDraft);
+	$effect(() => {
+		if (!autoSnippetPending || !snippets.isSuccess || publicationId) return;
+		autoSnippetPending = false;
+		const text = autoSnippetText(snippets.data);
+		if (!text || hasContent || posts.length !== 1) return;
+		posts = [{ ...posts[0], content: text }];
+	});
+	function insertSnippet(index: number, text: string) {
+		const editor = postEditors[index];
+		if (!editor) return;
+		editor.insertText(text);
+		editor.focus();
+	}
 	const mentionMinimumQueryLength = $derived(
 		activeVariantAccount
 			? accountMentionMinimumQueryLength(
@@ -6135,6 +6157,7 @@
 											<div class="relative">
 												{#key `${post.key}:${activeVariantAccountId ?? 'shared'}`}
 													<PostEditor
+														bind:this={postEditors[i]}
 														id="post-textarea-{i}"
 														label={editorTextIsYouTubeDescription
 															? m.common_description()
@@ -6276,6 +6299,14 @@
 														{/snippet}
 													</Tip>
 												{/if}
+
+												<SnippetsMenu
+													workspaceId={selectedWorkspaceId}
+													disabled={isSubmitting ||
+														ai.buildingPost ||
+														(!!activeVariantAccountId && !activeVariantIsUnsynced)}
+													onInsert={(text) => insertSnippet(i, text)}
+												/>
 
 												<ComposerCharCounter
 													content={countedText(post)}

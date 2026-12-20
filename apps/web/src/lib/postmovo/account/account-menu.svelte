@@ -19,13 +19,11 @@
 	import { createPlanStanding } from '../billing/plan-standing.svelte.ts';
 
 	interface Props {
-		/** Channels connected in the current workspace. */
-		channelCount: number;
 		onNavigate: () => void;
 		onCreateWorkspace: () => void;
 	}
 
-	let { channelCount, onNavigate, onCreateWorkspace }: Props = $props();
+	let { onNavigate, onCreateWorkspace }: Props = $props();
 
 	const HELP_URL = 'https://postmovo.com/docs/';
 	const SUPPORT_URL = 'mailto:support@postmovo.com';
@@ -38,7 +36,7 @@
 			plan.canManageBilling
 	);
 	const planLabel = $derived(plan.standing.name ?? m.postmovo_plan_free());
-	const channels = $derived(plan.billedChannels ?? channelCount);
+	const channels = $derived(plan.usedChannels ?? 0);
 
 	const rows = $derived<{ icon: ThemeIconRole; label: string; tab: string; shown: boolean }[]>([
 		{ icon: 'settings', label: m.common_settings(), tab: '', shown: true },

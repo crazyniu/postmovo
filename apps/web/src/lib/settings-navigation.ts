@@ -184,6 +184,14 @@ const settingsDestinationDefinitions = [
 		loadingVariant: 'list',
 		access: 'workspace-editor'
 	},
+	// PostMovo fork: Buffer's snippets, inserted from the composer.
+	{
+		id: 'snippets',
+		group: 'workspace',
+		label: m.postmovo_snippets_title,
+		loadingVariant: 'list',
+		access: 'workspace-editor'
+	},
 	// PostMovo fork: signed event deliveries to the workspace's own server.
 	{
 		id: 'webhooks',
@@ -460,6 +468,7 @@ export const settingsDestinationIcons = {
 	'channel-groups': 'layout',
 	tags: 'tag',
 	'saved-replies': 'reply',
+	snippets: 'file',
 	webhooks: 'link',
 	plans: 'billing',
 	plan: 'billing',

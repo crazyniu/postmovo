@@ -604,7 +604,7 @@
 			{/if}
 		</Sidebar.Content>
 
-		<ChannelUsageCard channelCount={channels.length} />
+		<ChannelUsageCard />
 	{/if}
 	<Sidebar.Footer
 		class="flex-row items-center gap-1 p-3 group-data-[collapsible=icon]:flex-col"
@@ -645,7 +645,6 @@
 					</DropdownMenu.Trigger>
 					<DropdownMenu.Content class="w-72 p-1.5" side="top" align="start" sideOffset={6}>
 						<AccountMenu
-							channelCount={channels.length}
 							onNavigate={() => {
 								footerMenuOpen = false;
 								sidebar.setOpenMobile(false);

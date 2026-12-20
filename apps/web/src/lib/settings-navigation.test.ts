@@ -59,6 +59,7 @@ describe('settings destinations by role', () => {
 			'channel-groups',
 			'tags',
 			'saved-replies',
+			'snippets',
 			'webhooks',
 			'people',
 			'branding',
@@ -85,6 +86,7 @@ describe('settings destinations by role', () => {
 			'channel-groups',
 			'tags',
 			'saved-replies',
+			'snippets',
 			'webhooks'
 		]);
 		expect(visible(access(member('viewer', 'member')))).toEqual([
@@ -103,6 +105,7 @@ describe('settings destinations by role', () => {
 			'channel-groups',
 			'tags',
 			'saved-replies',
+			'snippets',
 			'webhooks'
 		]);
 	});
