@@ -13,7 +13,7 @@
 	import DestructiveConfirmDialog from '#lib/components/destructive-confirm-dialog.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import PageContainer from '#lib/components/page-container.svelte';
-	import PlatformIcon from '#lib/components/platform-icon.svelte';
+	import NetworkMark from '#lib/postmovo/network-mark.svelte';
 	import type { DestructiveActionOutcome } from '#lib/destructive-action-outcome.ts';
 	import { toUserMessage } from '#lib/errors.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -191,10 +191,7 @@
 						]}
 						onclick={() => setParam('network', network === option ? '' : option)}
 					>
-						<!-- Upstream draws no small YouTube mark (brand minimum size), so it is named. -->
-						{#if option === 'youtube'}<span class="text-xs font-medium"
-								>{getPlatformName(option)}</span
-							>{:else}<PlatformIcon platform={option} class="size-5" />{/if}
+						<NetworkMark platform={option} class="size-5" />
 					</button>
 				{/each}
 			</div>

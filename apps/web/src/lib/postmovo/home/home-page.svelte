@@ -14,7 +14,7 @@
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import type { ThemeIconRole } from '@openpost/ui/themes/index';
 	import { resolveAppPath } from '#lib/app-path.ts';
-	import PlatformIcon from '#lib/components/platform-icon.svelte';
+	import NetworkMark from '#lib/postmovo/network-mark.svelte';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
 	import { getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -440,13 +440,23 @@
 								<a
 									href={resolveAppPath(newPostHref(entry, timeZone))}
 									onclick={startSlotPost}
-									class="flex min-h-11 items-center justify-center gap-2 rounded-md border border-dashed text-sm text-muted-foreground hover:bg-muted/40 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-									title={account ? destinationAccountLabel(account) : undefined}
+									class="flex min-h-11 items-center gap-3 rounded-md border border-dashed px-3 py-2 text-sm text-muted-foreground hover:border-primary/50 hover:bg-primary/5 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
 								>
 									{#if account}
-										<PlatformIcon platform={account.platform} class="size-4" />
+										<SocialAccountAvatar
+											name={destinationAccountLabel(account)}
+											platform={account.platform}
+											avatarUrl={account.account_avatar_url}
+											size="sm"
+										/>
 									{/if}
-									{m.common_create_post()} · {timeLabel(entry.at)}
+									<span class="min-w-0 flex-1 truncate">
+										{timeLabel(entry.at)}{#if account}
+											· {accountName(entry.accountId)}{/if}
+									</span>
+									<span class="flex shrink-0 items-center gap-1 font-medium">
+										<ThemeIcon role="add" class="size-4" />{m.common_create_post()}
+									</span>
 								</a>
 							{/if}
 						{/each}
@@ -474,7 +484,7 @@
 						>
 							<span class="flex items-center gap-2 text-xs text-muted-foreground">
 								{#if account}
-									<PlatformIcon platform={account.platform} class="size-4 shrink-0" />
+									<NetworkMark platform={account.platform} class="size-4 shrink-0" />
 								{/if}
 								<span class="truncate">
 									{comment.author_handle ? `@${comment.author_handle}` : comment.author_name}

@@ -54,7 +54,6 @@
 	import PostTagsDialog from '../tags/post-tags-dialog.svelte';
 	import TagFilter from '../tags/tag-filter.svelte';
 	import { matchesTags, tagIndex, tagsFor } from '../tags/tags.ts';
-	import PlatformIcon from '#lib/components/platform-icon.svelte';
 	import ChannelGoal from './channel-goal.svelte';
 	import PostCard from './post-card.svelte';
 	import NetworkDeleteDialog from './network-delete-dialog.svelte';
@@ -235,6 +234,17 @@
 					.map((rendition) => ({ publication, rendition }))
 			)
 	);
+	// Sent posts grouped by the day they went out, newest first as listed.
+	type SentCard = (typeof sentCards)[number];
+	const sentDays = $derived.by(() => {
+		const days = new Map<string, SentCard[]>();
+		for (const card of sentCards) {
+			const at = card.publication.actual_run_at || renditionTime(card.publication, card.rendition);
+			const day = at ? dayInZone(at, timeZone) : '';
+			days.set(day, [...(days.get(day) ?? []), card]);
+		}
+		return [...days].map(([day, cards]) => ({ day, cards }));
+	});
 	// Sent posts show their numbers from Insights, read from the oldest one on
 	// the page to today.
 	const sentFrom = $derived(
@@ -684,17 +694,21 @@
 		aria-label={m.postmovo_publish_new_at({ time: formatTime(slot.at), channel: name })}
 		data-testid="publish-free-slot"
 	>
-		{#if account}
-			<PlatformIcon platform={account.platform} class="size-4 shrink-0" />
+		{#if account && !channel}
+			<SocialAccountAvatar
+				{name}
+				platform={account.platform}
+				avatarUrl={account.account_avatar_url}
+				size="sm"
+				class="shrink-0"
+			/>
+			<span class="min-w-0 truncate text-foreground/80">{name}</span>
 		{/if}
-		<ThemeIcon role="add" class="size-4" />
-		<span class="font-medium">{m.sidebar_new()}</span>
-		{#if !channel && name}
-			<span
-				class="ms-auto truncate text-xs transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-visible:opacity-100"
-				>{name}</span
-			>
-		{/if}
+		<span
+			class={['flex shrink-0 items-center gap-1 font-medium', account && !channel && 'ms-auto']}
+		>
+			<ThemeIcon role="add" class="size-4" />{m.sidebar_new()}
+		</span>
 	</a>
 {/snippet}
 
@@ -1076,7 +1090,9 @@
 		</section>
 	{/if}
 	<section aria-labelledby="publish-sent">
-		<h2 id="publish-sent" class="mb-2 text-sm font-semibold">{m.messages_sent_status()}</h2>
+		<h2 id="publish-sent" class={failedCards.length > 0 ? 'mb-2 text-sm font-semibold' : 'sr-only'}>
+			{m.messages_sent_status()}
+		</h2>
 		{#if sentCards.length === 0}
 			<EmptyState
 				themeIconRole="file"
@@ -1086,81 +1102,87 @@
 			/>
 		{:else}
 			<div class="flex flex-col gap-3" data-testid="publish-sent-list">
-				{#each sentCards as card (card.rendition.id)}
-					{@const presence = networkPresence(card.rendition)}
-					{@const gone = offNetwork(card.rendition)}
-					<PostCard
-						tone={gone ? 'muted' : 'default'}
-						publication={card.publication}
-						tags={tagsFor(postTags.get(card.publication.id), tagList)}
-						rendition={card.rendition}
-						channel={accountByID.get(card.rendition.social_account_id)}
-						channelName={renditionChannelName(card.rendition)}
-						href={postHref(card.publication)}
-					>
-						{#snippet stats()}
-							{#if !gone}
-								<!-- Every sent post shows its numbers; dashes until Insights has them. -->
-								{@const numbers =
-									sentNumbers.get(card.rendition.id) ?? (numbersQuery.isSuccess ? {} : undefined)}
-								{#if numbers}
-									<PostStats {numbers}>
-										{#snippet end()}
-											<Button
-												variant="ghost"
-												size="icon-sm"
-												href={resolveAppPath(
-													`/insights?channel=${encodeURIComponent(card.rendition.social_account_id)}`
-												)}
-												aria-label={m.postmovo_post_insights()}
-												title={m.postmovo_post_insights()}
-												><ThemeIcon role="analytics" class="size-4" /></Button
-											>
-										{/snippet}
-									</PostStats>
+				{#each sentDays as group (group.day)}
+					{#if group.day}
+						<h3 class="mt-3 text-sm font-semibold first:mt-0">{dayLabel(group.day)}</h3>
+					{/if}
+					{#each group.cards as card (card.rendition.id)}
+						{@const presence = networkPresence(card.rendition)}
+						{@const gone = offNetwork(card.rendition)}
+						<PostCard
+							tone={gone ? 'muted' : 'default'}
+							publication={card.publication}
+							tags={tagsFor(postTags.get(card.publication.id), tagList)}
+							rendition={card.rendition}
+							channel={accountByID.get(card.rendition.social_account_id)}
+							channelName={renditionChannelName(card.rendition)}
+							href={postHref(card.publication)}
+						>
+							{#snippet stats()}
+								{#if !gone}
+									<!-- Every sent post shows its numbers; dashes until Insights has them. -->
+									{@const numbers =
+										sentNumbers.get(card.rendition.id) ?? (numbersQuery.isSuccess ? {} : undefined)}
+									{#if numbers}
+										<PostStats {numbers}>
+											{#snippet end()}
+												<Button
+													variant="ghost"
+													size="icon-sm"
+													href={resolveAppPath(
+														`/insights?channel=${encodeURIComponent(card.rendition.social_account_id)}`
+													)}
+													aria-label={m.postmovo_post_insights()}
+													title={m.postmovo_post_insights()}
+													><ThemeIcon role="analytics" class="size-4" /></Button
+												>
+											{/snippet}
+										</PostStats>
+									{/if}
 								{/if}
-							{/if}
-						{/snippet}
-						{#snippet meta()}
-							<span
-								>{m.postmovo_publish_published_at({
-									time: formatDateTime(
-										card.publication.actual_run_at ||
-											renditionTime(card.publication, card.rendition)
-									)
-								})}</span
-							>
-							{@render createdWithNote(card.publication)}
-							{@render networkNote(card.rendition, presence)}
-						{/snippet}
-						{#snippet actions()}
-							{@const postURL =
-								card.rendition.external_url || card.rendition.delivery?.external_url}
-							{#if postURL && !gone}
-								<Button
-									variant="outline"
-									size="sm"
-									href={postURL}
-									target="_blank"
-									rel="noopener noreferrer"
-									><ThemeIcon role="external-link" class="size-4" />{m.publication_view_on_platform(
-										{
+							{/snippet}
+							{#snippet meta()}
+								<span
+									>{m.postmovo_publish_published_at({
+										time: formatDateTime(
+											card.publication.actual_run_at ||
+												renditionTime(card.publication, card.rendition)
+										)
+									})}</span
+								>
+								{@render createdWithNote(card.publication)}
+								{@render networkNote(card.rendition, presence)}
+							{/snippet}
+							{#snippet actions()}
+								{@const postURL =
+									card.rendition.external_url || card.rendition.delivery?.external_url}
+								{#if postURL && !gone}
+									<Button
+										variant="outline"
+										size="sm"
+										href={postURL}
+										target="_blank"
+										rel="noopener noreferrer"
+										><ThemeIcon
+											role="external-link"
+											class="size-4"
+										/>{m.publication_view_on_platform({
 											platform: getPlatformName(card.rendition.platform)
-										}
-									)}</Button
-								>
-							{/if}
-							{#if canEdit}
-								<Button
-									variant="outline"
-									size="sm"
-									disabled={busy !== ''}
-									onclick={() => void duplicate(card.publication)}>{m.common_duplicate()}</Button
-								>
-							{/if}
-							{@render menu(card.publication, card.rendition)}
-						{/snippet}
-					</PostCard>
+										})}</Button
+									>
+								{/if}
+								{#if canEdit}
+									<Button
+										variant="outline"
+										size="sm"
+										disabled={busy !== ''}
+										onclick={() => void duplicate(card.publication)}>{m.common_duplicate()}</Button
+									>
+								{/if}
+								{@render menu(card.publication, card.rendition)}
+							{/snippet}
+						</PostCard>
+					{/each}
 				{/each}
 			</div>
 			{@render loadMore(publishedQuery)}

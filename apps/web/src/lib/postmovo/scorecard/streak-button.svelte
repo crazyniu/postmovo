@@ -70,7 +70,7 @@
 					{...props}
 					type="button"
 					class={[
-						'flex h-8 shrink-0 items-center gap-1 rounded-full px-2 text-sm font-semibold tabular-nums group-data-[collapsible=icon]:hidden hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none [@media(pointer:coarse)]:h-11',
+						'flex h-8 shrink-0 items-center gap-1 rounded-full px-1.5 text-sm font-semibold tabular-nums group-data-[collapsible=icon]:hidden hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none [@media(pointer:coarse)]:h-11',
 						streak.on_track ? 'text-success-foreground' : 'text-muted-foreground'
 					]}
 					aria-label={m.postmovo_streak_title({ weeks: streak.weeks })}
