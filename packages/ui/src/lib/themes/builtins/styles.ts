@@ -457,5 +457,5 @@ export const BUILT_IN_STYLES: readonly BuiltInStyle[] = [
   ),
 ];
 
-// PostMovo default style. Saved organization and Workspace choices still win.
-export const DEFAULT_THEME_STYLE: ThemeStyleId = "postmovo";
+// PostMovo default style (owner 2026-12-20: Flat). Saved organization and Workspace choices still win.
+export const DEFAULT_THEME_STYLE: ThemeStyleId = "flat";

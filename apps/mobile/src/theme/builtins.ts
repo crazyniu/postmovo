@@ -13,7 +13,7 @@ export { validateNativeThemeManifest } from "./validation";
 
 export const BUILTIN_THEME_IDS = GENERATED_BUILTIN_THEME_IDS;
 export type BuiltinThemeId = (typeof BUILTIN_THEME_IDS)[number];
-export const DEFAULT_BUILTIN_THEME_ID: BuiltinThemeId = "postmovo-techblue";
+export const DEFAULT_BUILTIN_THEME_ID: BuiltinThemeId = "flat-techblue";
 
 export const BUILTIN_THEME_FAMILIES: Readonly<Record<BuiltinThemeId, NativeThemeFamily>> =
   deepFreeze(GENERATED_BUILTIN_THEME_FAMILIES);

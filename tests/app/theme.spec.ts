@@ -129,7 +129,7 @@ test.describe("profile theme continuity", () => {
     await expect(page.locator("html")).toHaveAttribute("data-theme-id", "soft-green");
     await page.context().clearCookies();
     await page.goto(`/u/${identity.username}`);
-    await expect(page.locator("html")).toHaveAttribute("data-theme-id", "postmovo-techblue");
+    await expect(page.locator("html")).toHaveAttribute("data-theme-id", "flat-techblue");
     await expect(
       page.getByRole("heading", { name: "Publishing record", exact: true }),
     ).toBeVisible();
@@ -139,7 +139,7 @@ test.describe("profile theme continuity", () => {
     for (const scheme of ["light", "dark"] as const) {
       await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
       await page.goto("/login");
-      await expect(page.locator("html")).toHaveAttribute("data-theme-id", "postmovo-techblue");
+      await expect(page.locator("html")).toHaveAttribute("data-theme-id", "flat-techblue");
       await expect(page.locator("html")).toHaveAttribute("data-theme-scheme", scheme);
       await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
     }
