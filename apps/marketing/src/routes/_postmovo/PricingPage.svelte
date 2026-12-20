@@ -721,15 +721,22 @@
 		.pm-cmp td {
 			padding: 12px 8px;
 		}
+		/* A fixed layout takes its column widths from the first row. */
+		.pm-cmp thead th:first-child {
+			width: 38%;
+		}
+		.pm-cmp thead th {
+			padding-inline: 2px;
+		}
 		.pm-cmp tbody th {
-			width: 40%;
 			padding-inline-start: 14px;
 		}
 		.pm-cmp-plan {
-			font-size: 14.5px;
+			font-size: 13px;
 		}
+		/* The cards above carry the prices; the narrow columns keep only the plan names. */
 		.pm-cmp-price {
-			font-size: 11.5px;
+			display: none;
 		}
 		.pm-cmp-group th {
 			padding-inline-start: 14px;
