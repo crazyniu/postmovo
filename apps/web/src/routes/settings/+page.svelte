@@ -255,7 +255,7 @@
 						</InlineNotice>
 					{/if}
 
-					<div class="max-w-5xl min-w-0 space-y-6">
+					<div class="min-w-0 space-y-6" data-postmovo-reading-width>
 						{#if activeSettingsTab === 'profile'}
 							{#if panels['profile']}
 								{@const ProfileSettingsTab = panels['profile'].default}

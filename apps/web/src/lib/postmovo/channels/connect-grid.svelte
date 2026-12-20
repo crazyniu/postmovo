@@ -28,7 +28,7 @@
 	} = $props();
 </script>
 
-<ul class="grid grid-cols-2 gap-2 sm:grid-cols-3" data-testid="provider-list">
+<ul class="grid grid-cols-2 gap-3 sm:grid-cols-3" data-testid="provider-list">
 	{#each providers as provider (key(provider))}
 		{@const busy = connecting(provider)}
 		{@const detail = busy
@@ -38,25 +38,25 @@
 			<button
 				type="button"
 				data-testid={`provider-card-${testId(provider)}`}
-				class="flex h-full min-h-28 w-full flex-col items-start gap-2 rounded-xl border bg-card p-3 text-start transition-colors hover:border-primary/40 hover:bg-navigation-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-border disabled:hover:bg-card"
+				class="flex h-full min-h-36 w-full flex-col items-center justify-center gap-3 rounded-xl border bg-card px-3 py-5 text-center transition-colors hover:border-primary/40 hover:bg-navigation-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-border disabled:hover:bg-card"
 				disabled={!enabled(provider)}
 				aria-busy={busy}
 				onclick={() => onselect(provider)}
 			>
 				{#if busy}
-					<span class="flex size-10 items-center justify-center rounded-[10px] bg-muted">
+					<span class="flex size-12 items-center justify-center rounded-xl bg-muted">
 						<ProtectedIcon
 							icon="loading"
 							class="size-5 animate-spin text-muted-foreground motion-reduce:animate-none"
 						/>
 					</span>
 				{:else}
-					<PlatformTile platform={provider.platform} glyph={20} class="size-10 rounded-[10px]" />
+					<PlatformTile platform={provider.platform} glyph={24} class="size-12 rounded-xl" />
 				{/if}
-				<span class="grid min-w-0 gap-0.5">
-					<span class="truncate text-sm font-medium">{title(provider)}</span>
+				<span class="grid min-w-0 justify-items-center gap-0.5">
+					<span class="truncate text-base font-semibold">{title(provider)}</span>
 					{#if detail}
-						<span class="text-xs leading-4 text-muted-foreground">{detail}</span>
+						<span class="text-sm leading-5 text-muted-foreground">{detail}</span>
 					{/if}
 				</span>
 			</button>
