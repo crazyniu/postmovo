@@ -9097,5 +9097,7 @@
 	"postmovo_feeds_topic_creators": "Creators",
 	"postmovo_feeds_topic_tech": "Tech",
 	"postmovo_feeds_topic_games": "Games",
-	"postmovo_feeds_add_named": "Add {name}"
+	"postmovo_feeds_add_named": "Add {name}",
+	"postmovo_connect_kind_discord": "Server channel",
+	"postmovo_connect_kind_telegram": "Channel or group"
 }

@@ -13,7 +13,9 @@ const accountKinds = new Map<string, () => string>([
 	['linkedin', () => m.postmovo_connect_kind_linkedin()],
 	['pinterest', () => m.postmovo_connect_kind_pinterest()],
 	['mastodon', () => m.postmovo_connect_kind_mastodon()],
-	['googlebusiness', () => m.postmovo_connect_kind_google_business()]
+	['googlebusiness', () => m.postmovo_connect_kind_google_business()],
+	['discord', () => m.postmovo_connect_kind_discord()],
+	['telegram', () => m.postmovo_connect_kind_telegram()]
 ]);
 
 export function networkAccountKinds(platform: string): string {

@@ -57,7 +57,7 @@ var adminOnlyRoutes = []adminOnlyRoute{
 	{feature: "grow", path: "/growth"},
 	{feature: "links", path: "/workspaces/{}/links"},
 	{feature: "creative_tools", path: "/memes"},
-	{feature: "creative_tools", path: "/stock-media"},
+	{feature: "stock_media", path: "/stock-media"},
 	{feature: "creative_tools", path: "/image-generations"},
 	{feature: "creative_tools", path: "/screenshot-templates"},
 	{feature: "creative_tools", path: "/publications/preview-text-card"},

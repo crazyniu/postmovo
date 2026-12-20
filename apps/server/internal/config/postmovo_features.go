@@ -33,7 +33,8 @@ var AdminOnlyFeatureCatalog = []AdminOnlyFeature{
 	{ID: "grow", Label: "Grow: engagement automation"},
 	{ID: "links", Label: "Tracked links"},
 	{ID: "media_library", Label: "Media library page"},
-	{ID: "creative_tools", Label: "Composer creative tools: text cards, memes, stock media, camera, image design and video creation"},
+	{ID: "creative_tools", Label: "Composer creative tools: text cards, memes, screenshot templates, camera and AI images"},
+	{ID: "stock_media", Label: "Free stock photos and videos in the media picker"},
 	{ID: "themes", Label: "Theme catalog beyond light and dark"},
 	{ID: "brand_kit", Label: "Workspace brand kit"},
 	{ID: "app_branding", Label: "Organization app branding"},
@@ -41,19 +42,18 @@ var AdminOnlyFeatureCatalog = []AdminOnlyFeature{
 	{ID: "audit_log", Label: "Organization audit log"},
 	{ID: "public_profiles", Label: "Public profiles"},
 	{ID: "social_sets", Label: "Social sets: saved channel groups and the composer's set picker"},
-	{ID: "extra_networks", Label: "Networks Buffer does not offer, such as Discord, Pixelfed, PeerTube, Lemmy and PieFed"},
+	{ID: "extra_networks", Label: "Networks beyond Buffer's, Discord and Telegram, such as Slack, Pixelfed, PeerTube, Lemmy and PieFed"},
 	{ID: "organization_settings", Label: "Settings Buffer does not offer: the workspace posting schedule (channels keep their own), organization People and Ownership, AI labels for new comments"},
 }
 
 // DefaultAdminOnlyFeatures is the PostMovo product scope: everything Buffer
-// does not offer.
+// does not offer, less what customers of Buffer and its peers expect anyway
+// (the media library and short links, released 2026-12-20).
 var DefaultAdminOnlyFeatures = []string{
 	"studio",
 	"automations",
 	"messages",
 	"grow",
-	"links",
-	"media_library",
 	"creative_tools",
 	"themes",
 	"brand_kit",
