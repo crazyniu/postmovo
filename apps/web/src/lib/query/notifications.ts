@@ -1,6 +1,7 @@
 import { m } from '#lib/paraglide/messages.js';
 import type { NotificationQueryAPI } from '@openpost/query-catalog';
 import { client } from '#lib/api/client.ts';
+import { localizeNotification } from '#lib/postmovo/notifications/localize.ts';
 import { queryGET } from './transport';
 
 type QueryTransport = Pick<typeof client, 'GET'>;
@@ -23,7 +24,8 @@ export function createNotificationQueryAPI(transport: QueryTransport): Notificat
 						signal: requestSignal
 					})
 			});
-			return data;
+			// PostMovo fork: PostMovo's words and pages for the notifications it shows differently.
+			return { ...data, items: data.items?.map(localizeNotification) ?? null };
 		},
 		async getNotificationPreferences(signal) {
 			const { data } = await queryGET({

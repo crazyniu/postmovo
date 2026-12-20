@@ -406,8 +406,9 @@
 			onValueChange={(value) => library.setLifecycle(value)}
 			class="pb-3"
 		>
+			<!-- PostMovo fork: on a full-width page the tabs keep their own width. -->
 			<TabsList
-				class="no-scrollbar w-full justify-start overflow-x-auto overflow-y-hidden sm:w-auto"
+				class="no-scrollbar w-full justify-start overflow-x-auto overflow-y-hidden sm:w-fit"
 				aria-label={m.media_lifecycle_navigation()}
 				data-testid="media-lifecycle-tabs"
 			>

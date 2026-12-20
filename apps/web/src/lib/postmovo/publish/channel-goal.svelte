@@ -2,6 +2,8 @@
 	// PostMovo fork: Buffer's weekly posting goal under a channel's name. Shows
 	// this week's sent posts against the goal; editors set or remove it here.
 	import { createQuery } from '@tanstack/svelte-query';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import { Button } from '@openpost/ui/components/button';
 	import { Input } from '@openpost/ui/components/input';
 	import * as Popover from '@openpost/ui/components/popover';
@@ -46,6 +48,15 @@
 		open = next;
 		if (next) draft = String(goal?.weekly_posts ?? 3);
 	}
+	// The streak's "Set a posting goal" lands here with ?goal=set: open the
+	// editor once and drop the parameter, so a reload does not reopen it.
+	$effect(() => {
+		if (!canEdit || !goals.isSuccess || page.url.searchParams.get('goal') !== 'set') return;
+		openChange(true);
+		const url = new URL(page.url.href);
+		url.searchParams.delete('goal');
+		void goto(url, { replace: true, reset: false });
+	});
 	async function save(weeklyPosts: number) {
 		saving = true;
 		try {

@@ -78,7 +78,7 @@
 					{...props}
 					type="button"
 					class={[
-						'relative flex size-9 shrink-0 items-center justify-center rounded-lg group-data-[collapsible=icon]:hidden hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none data-[state=open]:bg-sidebar-accent [@media(pointer:coarse)]:size-11',
+						'relative flex size-9 shrink-0 items-center justify-center rounded-lg bg-sidebar-accent/60 group-data-[collapsible=icon]:hidden hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none data-[state=open]:bg-sidebar-accent [@media(pointer:coarse)]:size-11',
 						streak.on_track ? 'text-success-foreground' : 'text-muted-foreground'
 					]}
 					aria-label={m.postmovo_streak_title({ weeks: streak.weeks })}
@@ -94,17 +94,18 @@
 			{/snippet}
 		</Popover.Trigger>
 		<Popover.Content
-			align="start"
-			class="w-80 overflow-hidden p-0"
+			align="center"
+			collisionPadding={12}
+			class="w-80 overflow-hidden p-2"
 			data-testid="sidebar-streak-popover"
 		>
-			<div class="relative h-20 overflow-hidden bg-primary/10" aria-hidden="true">
+			<div class="relative h-20 overflow-hidden rounded-lg bg-primary/10" aria-hidden="true">
 				<span class="absolute -end-6 -top-10 size-36 rounded-full bg-primary/15"></span>
 				<span class="absolute start-6 top-4 size-1.5 rounded-full bg-primary/50"></span>
 				<span class="absolute start-16 top-10 size-1 rounded-full bg-success"></span>
 				<span class="absolute end-10 bottom-3 size-1.5 rounded-full bg-success"></span>
 			</div>
-			<div class="-mt-12 flex flex-col items-center px-4 pb-4 text-center">
+			<div class="-mt-12 flex flex-col items-center px-2 pb-2 text-center">
 				<span class="relative">
 					<span
 						class={[
