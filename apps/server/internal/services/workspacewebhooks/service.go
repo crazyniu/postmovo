@@ -13,6 +13,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"net/url"
 	"slices"
@@ -27,6 +28,7 @@ import (
 	"github.com/openpost/backend/internal/netguard"
 	servicecrypto "github.com/openpost/backend/internal/services/crypto"
 	"github.com/openpost/backend/internal/services/externalwebhooks"
+	"github.com/openpost/backend/internal/services/notifications"
 )
 
 // Delivery states.
@@ -46,7 +48,18 @@ const (
 )
 
 // Events lists the event types an endpoint can subscribe to.
-var Events = []string{"post.scheduled", "post.published", "post.failed", "post.cancelled", "connection.completed"}
+var Events = []string{"post.scheduled", "post.published", "post.failed", "post.cancelled", "connection.completed", "channel.disconnected"}
+
+// Why a channel stopped working, in channel.disconnected events.
+const (
+	// DisconnectExpired: the network's sign-in expired or was withdrawn on the
+	// network; reconnecting the channel restores it.
+	DisconnectExpired = "auth_expired"
+	// DisconnectedInPostMovo: someone in the workspace disconnected the channel
+	// or revoked its sign-in. Other reasons name the network's failure, such as
+	// reconnect_required or permission.
+	DisconnectedInPostMovo = "disconnected"
+)
 
 // lifecycleEvents maps publication lifecycle events to public event types.
 var lifecycleEvents = map[string]string{
@@ -70,6 +83,15 @@ type Service struct {
 	httpClient  *http.Client
 	now         func() time.Time
 	validateURL func(context.Context, *url.URL) error
+	// notifications, when set, tells people about an endpoint that keeps failing.
+	notifications *notifications.Service
+}
+
+// WithNotifications alerts the endpoint's creator and the workspace's
+// administrators when an endpoint reaches FailingAfter failures in a row.
+func (s *Service) WithNotifications(service *notifications.Service) *Service {
+	s.notifications = service
+	return s
 }
 
 func New(db *bun.DB, encryptor *servicecrypto.TokenEncryptor) *Service {
@@ -310,6 +332,27 @@ func EnqueueConnection(ctx context.Context, db bun.IDB, workspaceID, linkID stri
 	return enqueueToSubscribers(ctx, db, workspaceID, "connect-link:"+linkID, "connection.completed", string(payload), at)
 }
 
+// EnqueueChannelDisconnected queues a channel.disconnected event: a channel
+// can no longer publish until it is reconnected. key separates repeated
+// disconnections of one channel, such as its credential failure generation.
+// It runs in the writer's transaction.
+func EnqueueChannelDisconnected(ctx context.Context, db bun.IDB, account models.SocialAccount, reason, key string, at time.Time) error {
+	if account.WorkspaceID == "" {
+		return nil
+	}
+	eventID := "channel-disconnected:" + account.ID + ":" + key
+	payload, err := json.Marshal(map[string]any{
+		"id": eventID, "type": "channel.disconnected", "created_at": at.UTC().Format(time.RFC3339Nano),
+		"workspace_id": account.WorkspaceID, "data": map[string]any{
+			"account_id": account.ID, "platform": account.Platform, "username": account.AccountUsername, "reason": reason,
+		},
+	})
+	if err != nil {
+		return err
+	}
+	return enqueueToSubscribers(ctx, db, account.WorkspaceID, eventID, "channel.disconnected", string(payload), at)
+}
+
 func enqueueToSubscribers(ctx context.Context, db bun.IDB, workspaceID, eventID, eventType, payload string, at time.Time) error {
 	var webhooks []models.WorkspaceWebhook
 	if err := db.NewSelect().Model(&webhooks).Where("workspace_id = ? AND enabled", workspaceID).Scan(ctx); err != nil {
@@ -411,8 +454,39 @@ func (s *Service) send(ctx context.Context, endpoint, secret string, delivery mo
 
 func (s *Service) recordFailure(ctx context.Context, webhookID, deliveryID string, status int, message string) {
 	_ = s.finish(ctx, deliveryID, StatusFailed, status, message)
-	_, _ = s.db.NewUpdate().Model((*models.WorkspaceWebhook)(nil)).
-		Set("consecutive_failures = consecutive_failures + 1").Where("id = ?", webhookID).Exec(ctx)
+	var webhook models.WorkspaceWebhook
+	if err := s.db.NewUpdate().Model(&webhook).
+		Set("consecutive_failures = consecutive_failures + 1").Where("id = ?", webhookID).
+		Returning("*").Scan(ctx); err != nil {
+		return
+	}
+	// Alert once per streak: exactly when it crosses the threshold.
+	if webhook.ConsecutiveFailures == FailingAfter {
+		s.alertFailing(ctx, webhook, deliveryID)
+	}
+}
+
+func (s *Service) alertFailing(ctx context.Context, webhook models.WorkspaceWebhook, deliveryID string) {
+	if s.notifications == nil {
+		return
+	}
+	recipients, err := notifications.WebhookFailingRecipients(ctx, s.db, webhook.WorkspaceID, webhook.CreatedByID)
+	if err != nil {
+		log.Printf("[Webhooks] Failed to resolve recipients for failing webhook %s: %v", webhook.ID, err)
+		return
+	}
+	for _, recipientID := range recipients {
+		outcome, err := notifications.NewWebhookFailingOutcome(notifications.WebhookFailingFacts{
+			RecipientUserID: recipientID, WorkspaceID: webhook.WorkspaceID, WebhookID: webhook.ID,
+			URL: webhook.URL, Streak: deliveryID, Failures: webhook.ConsecutiveFailures,
+		})
+		if err == nil {
+			err = s.notifications.Record(ctx, outcome)
+		}
+		if err != nil {
+			log.Printf("[Webhooks] Failed to alert about failing webhook %s: %v", webhook.ID, err)
+		}
+	}
 }
 
 func (s *Service) finish(ctx context.Context, deliveryID, status string, responseStatus int, message string) error {

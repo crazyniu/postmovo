@@ -8,6 +8,7 @@ import (
 	"log"
 	"net"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -22,6 +23,7 @@ import (
 	"github.com/openpost/backend/internal/platform"
 	"github.com/openpost/backend/internal/services/crypto"
 	"github.com/openpost/backend/internal/services/notifications"
+	"github.com/openpost/backend/internal/services/workspacewebhooks"
 )
 
 const (
@@ -472,6 +474,10 @@ func claimRefreshFailureAccounts(ctx context.Context, tx bun.Tx, grantID, worksp
 			account.CredentialFailureGeneration++
 			account.PreflightFailure = "auth_expired"
 			claimed = append(claimed, account)
+			// PostMovo fork: tell the workspace's webhooks the channel stopped working.
+			if err := workspacewebhooks.EnqueueChannelDisconnected(ctx, tx, account, account.PreflightFailure, strconv.FormatInt(account.CredentialFailureGeneration, 10), time.Now().UTC()); err != nil {
+				return nil, err
+			}
 		}
 	}
 	return claimed, nil

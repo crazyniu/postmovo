@@ -9090,5 +9090,7 @@
 	"postmovo_connect_kind_mastodon": "Account on any server",
 	"postmovo_connect_kind_google_business": "Business Profile",
 	"postmovo_channels_needs_refresh": "Requires refreshing",
-	"postmovo_insights_share_image_failed": "Couldn’t draw the image."
+	"postmovo_insights_share_image_failed": "Couldn’t draw the image.",
+	"postmovo_webhooks_event_disconnected": "A channel stopped working and needs reconnecting",
+	"notifications_event_webhook_failing": "Webhook keeps failing"
 }

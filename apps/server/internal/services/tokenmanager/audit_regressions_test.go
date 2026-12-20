@@ -19,6 +19,8 @@ func TestPermanentRefreshFailureNotifiesConnectorAndAdminOncePerGeneration(t *te
 		(*models.WorkspaceMember)(nil),
 		(*models.UserNotification)(nil),
 		(*models.UserNotificationPreference)(nil),
+		(*models.WorkspaceWebhook)(nil),
+		(*models.WorkspaceWebhookDelivery)(nil),
 	} {
 		_, err := db.NewCreateTable().Model(model).IfNotExists().Exec(t.Context())
 		require.NoError(t, err)
@@ -41,6 +43,12 @@ func TestPermanentRefreshFailureNotifiesConnectorAndAdminOncePerGeneration(t *te
 		Set("consented_by_id = ?", "user-connector").
 		Where("id = ?", "grant-shared").
 		Exec(t.Context())
+	require.NoError(t, err)
+
+	_, err = db.NewInsert().Model(&models.WorkspaceWebhook{
+		ID: "hook-1", WorkspaceID: "workspace-1", URL: "https://hooks.example.test/in", SecretEncrypted: []byte("secret"),
+		EventTypes: "channel.disconnected", Enabled: true, CreatedByID: "user-admin", CreatedAt: time.Now().UTC(),
+	}).Exec(t.Context())
 	require.NoError(t, err)
 
 	notifSvc := notifications.NewService(db)
@@ -70,6 +78,14 @@ func TestPermanentRefreshFailureNotifiesConnectorAndAdminOncePerGeneration(t *te
 	require.GreaterOrEqual(t, recipients["user-connector"], 1)
 	require.GreaterOrEqual(t, recipients["user-admin"], 1)
 	require.Zero(t, recipients["user-editor"], "non-admin non-connector must not receive reconnect alert")
+	disconnects := func() int64 {
+		count, err := db.NewSelect().Model((*models.WorkspaceWebhookDelivery)(nil)).Where("event_type = ?", "channel.disconnected").Count(t.Context())
+		require.NoError(t, err)
+		return count
+	}
+	// PostMovo: the workspace's webhooks hear once per channel per break.
+	firstDisconnects := disconnects()
+	require.Positive(t, firstDisconnects)
 
 	// Second failure for the same unhealthy break must not spam another generation.
 	_, err = manager.ForceRefreshGrant(t.Context(), "grant-shared")
@@ -78,6 +94,7 @@ func TestPermanentRefreshFailureNotifiesConnectorAndAdminOncePerGeneration(t *te
 	var secondBatch []models.UserNotification
 	require.NoError(t, db.NewSelect().Model(&secondBatch).Scan(t.Context()))
 	require.Len(t, secondBatch, len(firstBatch))
+	require.Equal(t, firstDisconnects, disconnects())
 
 	// A successful refresh heals preflight_failure so a later break claims a fresh generation.
 	adapter.refreshErr = nil
@@ -97,4 +114,5 @@ func TestPermanentRefreshFailureNotifiesConnectorAndAdminOncePerGeneration(t *te
 	var thirdBatch []models.UserNotification
 	require.NoError(t, db.NewSelect().Model(&thirdBatch).Scan(t.Context()))
 	require.Greater(t, len(thirdBatch), len(firstBatch))
+	require.Equal(t, 2*firstDisconnects, disconnects())
 }

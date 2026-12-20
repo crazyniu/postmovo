@@ -15,6 +15,7 @@ import (
 	"github.com/openpost/backend/internal/models"
 	servicecrypto "github.com/openpost/backend/internal/services/crypto"
 	"github.com/openpost/backend/internal/services/externalwebhooks"
+	"github.com/openpost/backend/internal/services/notifications"
 	"github.com/openpost/backend/internal/testdb"
 )
 
@@ -27,8 +28,10 @@ func newTestService(t *testing.T, status int) (*Service, *bun.DB, *httptest.Serv
 	now := time.Now().UTC()
 	_, err := db.NewInsert().Model(&models.User{ID: "user-1", Email: "user@example.test", CreatedAt: now}).Exec(ctx)
 	require.NoError(t, err)
+	_, err = db.NewInsert().Model(&models.Organization{ID: "org-1", Name: "Hooks", CreatedAt: now, UpdatedAt: now}).Exec(ctx)
+	require.NoError(t, err)
 	for _, id := range []string{"ws-1", "ws-2"} {
-		_, err = db.NewInsert().Model(&models.Workspace{ID: id, Name: id, CreatedAt: now}).Exec(ctx)
+		_, err = db.NewInsert().Model(&models.Workspace{ID: id, OrganizationID: "org-1", Name: id, CreatedAt: now}).Exec(ctx)
 		require.NoError(t, err)
 	}
 	var got []received
@@ -104,6 +107,9 @@ func TestFailedDeliveriesMarkEndpointFailingAndResendRetries(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
 	service, db, server, got := newTestService(t, http.StatusInternalServerError)
+	service.WithNotifications(notifications.NewService(db))
+	_, err := db.NewInsert().Model(&models.WorkspaceMember{WorkspaceID: "ws-1", UserID: "user-1", Role: models.WorkspaceRoleAdmin, Status: models.WorkspaceMemberStatusActive}).Exec(ctx)
+	require.NoError(t, err)
 	webhook, _, err := service.Create(ctx, "ws-1", "user-1", server.URL, []string{"post.failed"})
 	require.NoError(t, err)
 
@@ -118,6 +124,14 @@ func TestFailedDeliveriesMarkEndpointFailingAndResendRetries(t *testing.T) {
 	stored, err := service.Get(ctx, "ws-1", webhook.ID)
 	require.NoError(t, err)
 	require.True(t, Failing(stored))
+	alerts := func() int64 {
+		count, err := db.NewSelect().Model((*models.UserNotification)(nil)).
+			Where("user_id = ? AND type = ?", "user-1", notifications.TypeWebhookFailing).Count(ctx)
+		require.NoError(t, err)
+		return count
+	}
+	// Crossing the threshold alerts the creator once.
+	require.EqualValues(t, 1, alerts())
 
 	deliveries, err := service.Deliveries(ctx, "ws-1", webhook.ID, 0)
 	require.NoError(t, err)
@@ -133,6 +147,7 @@ func TestFailedDeliveriesMarkEndpointFailingAndResendRetries(t *testing.T) {
 	require.Equal(t, StatusPending, resent.Status)
 	require.Len(t, runJobs(t, db, service), 1)
 	require.Len(t, *got, FailingAfter+1)
+	require.EqualValues(t, 1, alerts(), "a longer streak does not alert again")
 
 	// Turning it off cancels what is still queued; turning it on clears the streak.
 	off := false
@@ -167,4 +182,30 @@ func TestCreateRejectsBadInput(t *testing.T) {
 	}
 	_, _, err = service.Create(ctx, "ws-1", "user-1", server.URL, []string{"post.published"})
 	require.ErrorIs(t, err, ErrLimit)
+}
+
+func TestChannelDisconnectedReachesSubscribersOncePerBreak(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	service, db, server, got := newTestService(t, http.StatusNoContent)
+	_, _, err := service.Create(ctx, "ws-1", "user-1", server.URL, []string{"channel.disconnected"})
+	require.NoError(t, err)
+	_, _, err = service.Create(ctx, "ws-1", "user-1", server.URL, []string{"post.published"})
+	require.NoError(t, err)
+
+	channel := models.SocialAccount{ID: "channel-1", WorkspaceID: "ws-1", Platform: "youtube", AccountUsername: "Channel"}
+	at := time.Now().UTC()
+	require.NoError(t, EnqueueChannelDisconnected(ctx, db, channel, DisconnectExpired, "1", at))
+	require.NoError(t, EnqueueChannelDisconnected(ctx, db, channel, DisconnectExpired, "1", at)) // same break again
+	require.NoError(t, EnqueueChannelDisconnected(ctx, db, channel, DisconnectedInPostMovo, "2", at))
+
+	errs := runJobs(t, db, service)
+	require.Len(t, errs, 2)
+	require.Len(t, *got, 2)
+	first := (*got)[0]
+	require.Equal(t, "channel.disconnected", first.event)
+	require.Contains(t, first.body, `"account_id":"channel-1"`)
+	require.Contains(t, first.body, `"platform":"youtube"`)
+	require.Contains(t, first.body, `"reason":"auth_expired"`)
+	require.Contains(t, (*got)[1].body, `"reason":"disconnected"`)
 }
