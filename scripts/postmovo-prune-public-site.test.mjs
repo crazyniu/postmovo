@@ -101,3 +101,12 @@ test("keeps PostMovo's pages and removes OpenPost's pages, indexes and the rules
   assert.match(index, /\(https:\/\/postmovo\.com\/pricing\.md\)/u);
   assert.doesNotMatch(index, /about\.md|OpenPost/u);
 });
+
+test("rejects a redirect that would replace a published page", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "postmovo-prune-"));
+  await writeFile(path.join(root, "pricing.html"), "pricing");
+  await writeFile(path.join(root, "_headers"), "");
+  await writeFile(path.join(root, "_redirects"), "/pricing/* /docs/billing/:splat 301\n");
+
+  await assert.rejects(prunePublicSite(root), /hides the published page \/pricing/u);
+});

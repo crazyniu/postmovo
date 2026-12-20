@@ -107,7 +107,12 @@ async function pruneHeaders(outputDirectory, source) {
 async function pruneRedirects(outputDirectory, source) {
   const kept = [];
   for (const line of source.split("\n")) {
-    const [, to] = line.trim().split(/\s+/u);
+    const [from = "", to] = line.trim().split(/\s+/u);
+    // Cloudflare applies redirects before pages, and "/page/*" also matches "/page".
+    const page = from.replace(/\/\*$/u, "");
+    if (publicPaths.has(page) && (await publishes(outputDirectory, page))) {
+      throw new Error(`redirect "${line.trim()}" hides the published page ${page}`);
+    }
     if (!to?.startsWith("/") || (await publishes(outputDirectory, to))) kept.push(line);
   }
   return kept.join("\n");
