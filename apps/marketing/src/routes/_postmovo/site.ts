@@ -11,6 +11,8 @@ import {
 	type PostmovoPost,
 	type PostmovoTopic
 } from '@openpost/social-images/postmovo-site';
+// Only the language list: this file is also read by build scripts, which have no page state.
+import { localizedRoutes } from './i18n/locales';
 
 export const appUrl = 'https://app.postmovo.com';
 export const loginUrl = `${appUrl}/login`;
@@ -104,7 +106,9 @@ export const publicPaths: ReadonlySet<string> = new Set([
 	...postmovoChannels.map((channel) => `/channels/${channel.slug}`),
 	...postmovoNews.map((item) => `/news/${item.slug}`),
 	...postmovoPosts.map((post) => `/blog/${post.slug}`),
-	...topics.map((topic) => topicPath(topic.slug))
+	...topics.map((topic) => topicPath(topic.slug)),
+	// The pages that exist in every language, under each language's prefix.
+	...localizedRoutes.map((route) => route.path)
 ]);
 
 // Search engines get every public page except topic pages that list a single post: those repeat

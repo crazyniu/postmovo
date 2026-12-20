@@ -20,6 +20,10 @@ test("keeps PostMovo's pages and removes OpenPost's pages, indexes and the rules
     "index.md": "home Markdown",
     "404.html": "not found",
     "pricing.html": "pricing",
+    "ja.html": "home in Japanese",
+    "zh-tw/pricing.html": "pricing in Traditional Chinese",
+    "ja/about.html": "an OpenPost page under a language",
+    "xx.html": "not a language of the site",
     "about.html": "OpenPost about",
     "about.md": "OpenPost about Markdown",
     "guides/openpost-vs-buffer.html": "guide",
@@ -60,6 +64,8 @@ test("keeps PostMovo's pages and removes OpenPost's pages, indexes and the rules
     "index.md",
     "404.html",
     "pricing.html",
+    "ja.html",
+    "zh-tw/pricing.html",
     "og/pricing.png",
     ".well-known/brand-facts.json",
     "docs/about.html",
@@ -67,6 +73,8 @@ test("keeps PostMovo's pages and removes OpenPost's pages, indexes and the rules
     assert.equal(await published(root, file), true, `${file} stays`);
   }
   for (const file of [
+    "ja/about.html",
+    "xx.html",
     "about.html",
     "about.md",
     "guides",
@@ -100,6 +108,8 @@ test("keeps PostMovo's pages and removes OpenPost's pages, indexes and the rules
   assert.match(index, /^# PostMovo\n/u);
   assert.match(index, /\(https:\/\/postmovo\.com\/pricing\.md\)/u);
   assert.doesNotMatch(index, /about\.md|OpenPost/u);
+  // Translated pages are published but have no Markdown twin to list.
+  assert.doesNotMatch(index, /postmovo\.com\/(?:ja|zh-tw)\b/u);
 });
 
 test("rejects a redirect that would replace a published page", async () => {

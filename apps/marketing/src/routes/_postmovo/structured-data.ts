@@ -167,7 +167,9 @@ function listing(entry: MarketingRouteEntry) {
 	};
 }
 
-export function structuredDataForPage(entry: MarketingRouteEntry) {
+// `language` is the page's own language: a translated page passes its localized title,
+// description and URL in `entry`, and the nodes about that URL say which language they are in.
+export function structuredDataForPage(entry: MarketingRouteEntry, language = 'en') {
 	const upstream = structuredDataForMarketingPage(entry);
 	const softwareBase = {
 		'@id': softwareId,
@@ -203,8 +205,9 @@ export function structuredDataForPage(entry: MarketingRouteEntry) {
 		.filter((node) => !upstreamProductIds.has(node['@id']))
 		.filter((node) => !(isTopic && node['@id'] === `${entry.canonical}#article`))
 		.map((node) => {
-			if (node['@id'] === `${entry.canonical}#webpage` && crumbs) {
-				return { ...node, breadcrumb: { '@id': crumbs['@id'] } };
+			if (node['@id'] === `${entry.canonical}#webpage`) {
+				const webpage = { ...node, inLanguage: language };
+				return crumbs ? { ...webpage, breadcrumb: { '@id': crumbs['@id'] } } : webpage;
 			}
 			if (node['@id'] === `${entry.canonical}#article` && post) {
 				return {

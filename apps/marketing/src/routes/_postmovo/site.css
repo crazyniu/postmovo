@@ -47,6 +47,44 @@
 :where(.pm-site) p {
 	margin: 0;
 }
+
+/* Chinese, Japanese and Korean. The site's Latin faces have no glyphs for these scripts, so each
+   language names its own system faces after them: without that a browser picks one CJK font for
+   all three and draws the wrong forms of shared characters. Nothing is downloaded. */
+.pm-site:lang(zh-Hant) {
+	--pm-cjk: 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', 'Noto Sans CJK TC';
+}
+.pm-site:lang(zh-Hans) {
+	--pm-cjk: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC';
+}
+.pm-site:lang(ja) {
+	--pm-cjk:
+		'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', 'Noto Sans JP',
+		'Noto Sans CJK JP';
+}
+.pm-site:lang(ko) {
+	--pm-cjk: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Noto Sans CJK KR';
+}
+.pm-site:is(:lang(zh), :lang(ja), :lang(ko)) {
+	--pm-font: 'DM Sans Variable', 'Geist Variable', var(--pm-cjk), system-ui, sans-serif;
+	--pm-font-display: 'Manrope Variable', 'DM Sans Variable', var(--pm-cjk), system-ui, sans-serif;
+	line-height: 1.7;
+}
+/* Headings are set tight for Latin capitals. Full-width characters fill their box, so they need
+   no negative tracking and more room between lines. Page styles set their own heading sizes with
+   scoped rules, which only !important reaches from here. */
+.pm-site:is(:lang(zh), :lang(ja), :lang(ko)) :is(h1, h2, h3, h4) {
+	letter-spacing: 0 !important;
+	line-height: 1.3 !important;
+}
+/* Break lines where the language allows: Chinese and Japanese by their punctuation rules,
+   Korean between words instead of inside them. */
+.pm-site:is(:lang(zh), :lang(ja)) {
+	line-break: strict;
+}
+.pm-site:lang(ko) {
+	word-break: keep-all;
+}
 .pm-wrap {
 	max-width: 1360px;
 	margin-inline: auto;

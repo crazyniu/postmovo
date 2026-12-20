@@ -5,18 +5,16 @@
 	import Plus from '@lucide/svelte/icons/plus';
 	import Doodle from './Doodle.svelte';
 	import Faq, { type FaqItem } from './Faq.svelte';
+	import { fill, localize, messages } from './i18n';
 	import {
 		comparison,
-		freeChannels,
 		maxChannels,
 		planCards,
 		planMonthly,
 		planTotal,
-		priceFrom,
-		trialDays,
+		pricingValues,
 		usd,
 		volumeBands,
-		yearlyFreeMonths,
 		type BillingCycle
 	} from './pricing';
 	import { signupUrl } from './site';
@@ -25,75 +23,33 @@
 	let channels = $state(1);
 	let cycle = $state<BillingCycle>('yearly');
 
+	// Every text comes from the page's language; every number comes from pricing.ts.
+	const t = $derived(messages().pricing);
+	const cards = $derived(planCards(t));
+	const compare = $derived(comparison(t));
+	const say = (text: string) => fill(text, pricingValues);
+
 	const setChannels = (next: number) => {
 		channels = Math.min(maxChannels, Math.max(1, next));
 	};
-	const channelWord = (count: number) => (count === 1 ? '1 channel' : `${count} channels`);
-	const cycles = [
-		{ value: 'monthly', label: 'Monthly' },
-		{ value: 'yearly', label: 'Yearly' }
-	] as const;
+	const channelWord = (count: number) =>
+		count === 1 ? t.controls.oneChannel : fill(t.controls.channels, { count });
+	const cycles = $derived([
+		{ value: 'monthly', label: t.controls.monthly },
+		{ value: 'yearly', label: t.controls.yearly }
+	] as const);
 
-	const faqs: FaqItem[] = [
-		{
-			question: 'Is PostMovo free?',
-			answer: [
-				`Yes. The Free plan lets you connect up to ${freeChannels} channels and schedule posts at no cost. Paid plans start at $${priceFrom} per channel a month, billed yearly.`
-			]
-		},
-		{
-			question: 'Is there a free trial?',
-			answer: [
-				`Yes. Every account can start a ${trialDays}-day trial of the Team plan from inside the app, once, without a card. When it ends you are back on Free: your channels stay connected, and the ones past the first ${freeChannels} are locked until you upgrade.`
-			]
-		},
-		{
-			question: 'What counts as a channel?',
-			answer: [
-				'Each account you post to: a YouTube channel, a TikTok account, a Facebook Page. Three YouTube channels count as three.'
-			]
-		},
-		{
-			question: 'How does the price change with more channels?',
-			answer: [
-				`The first ${volumeBands[0]?.label.split('–')[1] ?? '10'} channels are charged at the full rate, and every channel after that costs less. The table on this page lists the rate for each band of channels.`
-			]
-		},
-		{
-			question: 'Should I pay monthly or yearly?',
-			answer: [
-				`Either works. Yearly billing charges ten months for twelve, so you save ${yearlyFreeMonths} months.`
-			]
-		},
-		{
-			question: 'What is the difference between Essentials and Team?',
-			answer: [
-				'Essentials is for one person. Team adds unlimited team members, access levels, content approval and several workspaces.'
-			]
-		},
-		{
-			question: 'Can I add or remove channels later?',
-			answer: [
-				'Yes. Connect or disconnect channels whenever you like, and your bill follows the number of channels you have connected.'
-			]
-		},
-		{
-			question: 'Are AI agents included?',
-			answer: [
-				'Yes, on every plan, Free included. The MCP server, CLI and API have no separate charge, so Claude, ChatGPT or any agent can schedule for you.'
-			]
-		},
-		{
-			question: 'Who handles sales tax and VAT?',
-			answer: [
-				'Payments are handled by our reseller, who also takes care of sales tax and VAT. Cancel any time from Settings.'
-			]
-		},
-		{
-			question: 'Do you offer refunds?',
-			answer: ['Yes. The refund policy below explains when and how.']
-		}
-	];
+	// The bracketed part of the title is the one the underline is drawn under.
+	const title = $derived.by(() => {
+		const parts = /^(.*?)\[(.+?)\](.*)$/su.exec(t.hero.title);
+		return parts
+			? { before: parts[1] ?? '', mark: parts[2] ?? '', after: parts[3] ?? '' }
+			: { before: t.hero.title, mark: '', after: '' };
+	});
+
+	const faqs: FaqItem[] = $derived(
+		t.faq.items.map((item) => ({ question: item.question, answer: item.answer.map(say) }))
+	);
 </script>
 
 <div class="pm-site pm-page">
@@ -102,36 +58,32 @@
 		<Doodle kind="sparkle" class="pm-prh-spark pm-prh-spark--b" color="#a78bfa" />
 		<div class="pm-wrap">
 			<h1>
-				<span class="pm-prh-ring"
-					>Pricing<Doodle kind="underline" class="pm-prh-line" color="#d65cfb" /></span
-				>
-				that follows your channels
+				{title.before}{#if title.mark}<span class="pm-prh-ring"
+						>{title.mark}<Doodle kind="underline" class="pm-prh-line" color="#d65cfb" /></span
+					>{/if}{title.after}
 			</h1>
-			<p>
-				Start free with up to {freeChannels} channels. After that you pay per connected channel, and each
-				extra channel costs less.
-			</p>
+			<p>{say(t.hero.text)}</p>
 		</div>
 	</section>
 
-	<section class="pm-wrap" aria-label="Plans">
+	<section class="pm-wrap" aria-label={t.controls.plans}>
 		<div class="pm-prt">
-			<div class="pm-prt-step" role="group" aria-label="Number of channels">
+			<div class="pm-prt-step" role="group" aria-label={t.controls.channelCount}>
 				<button
 					type="button"
-					aria-label="Fewer channels"
+					aria-label={t.controls.fewer}
 					disabled={channels <= 1}
 					onclick={() => setChannels(channels - 1)}><Minus aria-hidden="true" /></button
 				>
 				<span aria-live="polite">{channelWord(channels)}</span>
 				<button
 					type="button"
-					aria-label="More channels"
+					aria-label={t.controls.more}
 					disabled={channels >= maxChannels}
 					onclick={() => setChannels(channels + 1)}><Plus aria-hidden="true" /></button
 				>
 			</div>
-			<div class="pm-prt-cycle" role="group" aria-label="Billing frequency">
+			<div class="pm-prt-cycle" role="group" aria-label={t.controls.billing}>
 				{#each cycles as option (option.value)}
 					<button
 						type="button"
@@ -139,31 +91,31 @@
 						onclick={() => (cycle = option.value)}
 					>
 						{option.label}
-						{#if option.value === 'yearly'}<em>Save {yearlyFreeMonths} months</em>{/if}
+						{#if option.value === 'yearly'}<em>{say(t.controls.save)}</em>{/if}
 					</button>
 				{/each}
 			</div>
 		</div>
 
 		<div class="pm-prc-grid">
-			{#each planCards as plan (plan.id)}
+			{#each cards as plan (plan.id)}
 				<article class="pm-prc" class:pm-prc--pop={plan.recommended}>
 					<div class="pm-prc-head">
 						<h2>{plan.name}</h2>
-						{#if plan.recommended}<span class="pm-prc-badge">Recommended</span>{/if}
+						{#if plan.recommended}<span class="pm-prc-badge">{t.plans.recommended}</span>{/if}
 					</div>
 					{#if plan.id === 'free'}
-						<div class="pm-prc-price"><b>$0</b></div>
-						<p class="pm-prc-sub">Up to {freeChannels} channels</p>
+						<div class="pm-prc-price"><b>{usd(0)}</b></div>
+						<p class="pm-prc-sub">{say(t.plans.freeSub)}</p>
 					{:else}
 						<div class="pm-prc-price">
-							<b>{usd(planMonthly(plan.id, channels, cycle))}</b><span>/month</span>
+							<b>{usd(planMonthly(plan.id, channels, cycle))}</b><span>{t.plans.perMonth}</span>
 						</div>
 						<p class="pm-prc-sub">
 							{channelWord(channels)} ·
 							{cycle === 'yearly'
-								? `${usd(planTotal(plan.id, channels, cycle))} billed yearly`
-								: 'billed monthly'}
+								? fill(t.plans.billedYearly, { total: usd(planTotal(plan.id, channels, cycle)) })
+								: t.plans.billedMonthly}
 						</p>
 					{/if}
 					<p class="pm-prc-best">{plan.tagline}</p>
@@ -171,7 +123,7 @@
 						class="pm-btn pm-prc-cta"
 						class:pm-btn--primary={plan.recommended}
 						href={signupUrl}
-						aria-label="{plan.cta} on the {plan.name} plan"
+						aria-label={fill(t.plans.ctaLabel, { cta: plan.cta, plan: plan.name })}
 						>{plan.cta}<ChevronsRight aria-hidden="true" /></a
 					>
 					<div class="pm-prc-list">
@@ -185,36 +137,30 @@
 				</article>
 			{/each}
 		</div>
-		<p class="pm-prc-note">
-			Every account starts on Free. Upgrade in the app when you need more channels or want to bring
-			your team.
-		</p>
+		<p class="pm-prc-note">{t.plans.note}</p>
 	</section>
 
 	<section class="pm-section pm-section--tight" aria-labelledby="pm-vol-title">
 		<div class="pm-wrap pm-vol">
 			<div class="pm-vol-copy">
-				<h2 id="pm-vol-title">Each extra channel costs less</h2>
-				<p>
-					Your first channels are charged at the full rate. Past ten, every channel you add is
-					cheaper, so the average price per channel falls as you grow. Rates are per channel per
-					month on monthly billing; yearly billing takes {yearlyFreeMonths} months off.
-				</p>
+				<h2 id="pm-vol-title">{t.volume.title}</h2>
+				<p>{say(t.volume.text)}</p>
 			</div>
 			<table class="pm-vol-table">
 				<thead>
 					<tr>
-						<th scope="col">Channels</th>
-						<th scope="col">Essentials</th>
-						<th scope="col">Team</th>
+						<th scope="col">{t.volume.channels}</th>
+						{#each cards as plan (plan.id)}
+							{#if plan.id !== 'free'}<th scope="col">{plan.name}</th>{/if}
+						{/each}
 					</tr>
 				</thead>
 				<tbody>
 					{#each volumeBands as band (band.label)}
 						<tr>
 							<th scope="row">{band.label}</th>
-							<td>{usd(band.essentials)} each</td>
-							<td>{usd(band.team)} each</td>
+							<td>{fill(t.volume.each, { price: usd(band.essentials) })}</td>
+							<td>{fill(t.volume.each, { price: usd(band.team) })}</td>
 						</tr>
 					{/each}
 				</tbody>
@@ -224,44 +170,43 @@
 
 	<section class="pm-section" aria-labelledby="pm-cmp-title">
 		<div class="pm-wrap">
-			<h2 id="pm-cmp-title" class="pm-cmp-title">Compare what each plan includes</h2>
-			<p class="pm-cmp-lede">
-				AI agents, the API, the inbox and Insights are on every plan. Paid plans add channels,
-				publishing extras and teamwork.
-			</p>
+			<h2 id="pm-cmp-title" class="pm-cmp-title">{t.compare.title}</h2>
+			<p class="pm-cmp-lede">{t.compare.lede}</p>
 			<!-- The table scrolls sideways on phones; keyboard users need to focus it to scroll. -->
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 			<div class="pm-cmp-scroll" role="region" aria-labelledby="pm-cmp-title" tabindex="0">
 				<table class="pm-cmp">
 					<thead>
 						<tr>
-							<th scope="col"><span class="pm-sr">Feature</span></th>
-							{#each planCards as plan (plan.id)}
+							<th scope="col"><span class="pm-sr">{t.compare.feature}</span></th>
+							{#each cards as plan (plan.id)}
 								<th scope="col" class:pm-cmp-pop={plan.recommended}>
 									<span class="pm-cmp-plan">{plan.name}</span>
 									<span class="pm-cmp-price"
 										>{plan.id === 'free'
-											? '$0'
-											: `From ${usd(planMonthly(plan.id, 1, 'yearly'))} a channel`}</span
+											? usd(0)
+											: fill(t.compare.from, {
+													price: usd(planMonthly(plan.id, 1, 'yearly'))
+												})}</span
 									>
 								</th>
 							{/each}
 						</tr>
 					</thead>
 					<tbody>
-						{#each comparison as section (section.group)}
+						{#each compare as section (section.group)}
 							<tr class="pm-cmp-group">
-								<th scope="rowgroup" colspan={planCards.length + 1}>{section.group}</th>
+								<th scope="rowgroup" colspan={cards.length + 1}>{section.group}</th>
 							</tr>
 							{#each section.rows as row (row.name)}
 								<tr>
 									<th scope="row">{row.name}</th>
 									{#each row.values as value, index (index)}
-										<td class:pm-cmp-pop={planCards[index]?.recommended}>
+										<td class:pm-cmp-pop={cards[index]?.recommended}>
 											{#if value === true}
-												<Check aria-label="Included" strokeWidth={2.4} />
+												<Check aria-label={t.compare.included} strokeWidth={2.4} />
 											{:else if value === false}
-												<span class="pm-cmp-no" aria-label="Not included">–</span>
+												<span class="pm-cmp-no" aria-label={t.compare.notIncluded}>–</span>
 											{:else}
 												{value}
 											{/if}
@@ -278,8 +223,10 @@
 
 	<section class="pm-section pm-section--tight">
 		<div class="pm-wrap">
-			<Faq items={faqs} id="pm-pfaq-title" />
-			<p class="pm-prc-refund"><a class="pm-link" href="/refunds">Read the refund policy</a></p>
+			<Faq items={faqs} id="pm-pfaq-title" title={t.faq.title} />
+			<p class="pm-prc-refund">
+				<a class="pm-link" href={localize('/refunds')}>{t.refund}</a>
+			</p>
 		</div>
 	</section>
 </div>

@@ -163,7 +163,6 @@ export const assetSurfaceManifest = {
     "marketing/postmovo/news-3.webp",
     "marketing/postmovo/news-4.webp",
     "marketing/postmovo/news-5.webp",
-    "marketing/postmovo/video-banner.webp",
     "marketing/postmovo/authors/maya-lindqvist.webp",
     "marketing/postmovo/authors/daniel-okafor.webp",
     "marketing/postmovo/authors/sofia-marchetti.webp",

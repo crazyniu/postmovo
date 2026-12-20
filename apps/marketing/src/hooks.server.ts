@@ -1,4 +1,5 @@
 import type { Handle } from '@sveltejs/kit/hooks';
+import { defaultLocale, localizedPaths, splitLocalePath } from './routes/_postmovo/i18n/locales';
 
 const modulePreload = /<link href="[^"]+" rel="modulepreload">/g;
 
@@ -7,10 +8,19 @@ const modulePreload = /<link href="[^"]+" rel="modulepreload">/g;
 const preload = ({ type, path }: { type: string; path: string }) =>
 	type === 'js' || type === 'css' || (type === 'font' && path.includes('geist-latin-wght-normal'));
 
+// app.html says English; a translated page says its own language.
+const htmlLang = '<html lang="en"';
+
 export const handle: Handle = ({ event, resolve }) => {
-	if (event.url.pathname !== '/') return resolve(event, { preload });
+	const { locale, path } = splitLocalePath(event.url.pathname);
+	const translated = locale.code !== defaultLocale && localizedPaths.has(path);
+	// The home page, in every language, drops its module preloads.
+	if (!translated && path !== '/') return resolve(event, { preload });
 	return resolve(event, {
 		preload,
-		transformPageChunk: ({ html }) => html.replace(modulePreload, '')
+		transformPageChunk: ({ html }) => {
+			const page = path === '/' ? html.replace(modulePreload, '') : html;
+			return translated ? page.replace(htmlLang, `<html lang="${locale.lang}"`) : page;
+		}
 	});
 };

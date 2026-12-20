@@ -1,9 +1,5 @@
 // Every image the PostMovo site ships. Paths are written out in full because the asset
 // manifest check (scripts/asset-surfaces.mjs) finds assets by their literal references.
-export const art = {
-	videoBanner: '/assets/marketing/postmovo/video-banner.webp'
-} as const;
-
 // One mascot per AI agent guide, each in its own material, drawn on a transparent background.
 const agentMascots = {
 	chatgpt: '/assets/marketing/postmovo/agents/chatgpt.webp',

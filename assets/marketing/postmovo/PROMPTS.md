@@ -86,10 +86,6 @@ Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand 
 
 Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: 1970s retro screen print, matte inks in burnt orange, mustard and deep teal on off-white, sunburst rays behind. Scene: a big friendly plug and socket shape connecting a chat window to a calendar, little sparkles around. Bold rounded retro title at the top: PLUG IN YOUR AI
 
-## video-banner
-
-Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: high-energy YouTube video thumbnail, photorealistic. A smiling fictional young content creator (not a real person) with curly hair, wearing a black t-shirt, holding up a smartphone towards the camera, cut out with a thin white outline, placed in the centre against a vivid violet-to-indigo gradient background. Behind and around them, two rows of colourful rounded square app tiles with simple generic glyphs (play button, camera, speech bubble, heart, calendar, paper plane) and NO real logos. Huge bold white headline across the top with a dark drop shadow: POST EVERYWHERE and below it in giant bright yellow letters: ONCE
-
 ## agents/antigravity
 
 Create a square 1024x1024 PNG image of one cute original mascot character, whole character visible, centered, about 70% of the canvas height, nothing cropped, three-quarter view, friendly face with two small eyes and a small smile. Matte surfaces only: NO gloss, NO white highlight band, NO shine spots, NO plastic sheen. Soft even studio light. No text, no letters, no logos, no brand marks, no watermark. Background: one perfectly flat uniform pure magenta #FF00FF filling the whole canvas edge to edge, no gradient, no floor, no cast shadow on the background, no vignette. The character itself contains no pink or magenta. Character: a floating dog shaped like a twisted balloon animal made of matte (not shiny) blue #4285F4 latex, drifting upward with a tiny open laptop in its paws, two small round clouds nearby.

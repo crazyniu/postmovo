@@ -53,6 +53,15 @@ export function routePatternRegex(pattern) {
   return new RegExp(`^${expression}$`, "u");
 }
 
+// PostMovo: a page under a language segment (`[lang=locale]`) is a translation of an English
+// page. It owns no manifest entry: the English page it translates does. Returns that page's
+// pattern, or undefined for an ordinary page.
+export function translatedPagePattern(pattern) {
+  const language = /^\/\[[^\]=]+=locale\](?=\/|$)/u;
+  if (!language.test(pattern)) return undefined;
+  return pattern.replace(language, "") || "/";
+}
+
 function catalogSlugs(source, catalog) {
   const boundaries = routeCatalogBoundaries[catalog];
   if (!boundaries) throw new Error(`Unknown route catalog: ${catalog}`);
@@ -96,7 +105,8 @@ export async function validateMarketingRouteManifest({
   const problems = [];
   const routesDirectory = path.join(root, "apps/marketing/src/routes");
   const pageComponents = await listPageComponents(routesDirectory);
-  const patterns = pageComponents.map((page) => marketingPagePattern(routesDirectory, page));
+  const allPatterns = pageComponents.map((page) => marketingPagePattern(routesDirectory, page));
+  const patterns = allPatterns.filter((pattern) => translatedPagePattern(pattern) === undefined);
   const manifestPaths = manifest.map((entry) => entry.path);
   const manifestPathSet = new Set(manifestPaths);
 
@@ -112,6 +122,14 @@ export async function validateMarketingRouteManifest({
     }
     if (!pattern.includes("[") && !manifestPathSet.has(pattern)) {
       problems.push(`${pattern} is missing its exact canonical manifest entry`);
+    }
+  }
+
+  for (const pattern of allPatterns) {
+    const english = translatedPagePattern(pattern);
+    if (english === undefined) continue;
+    if (!manifestPathSet.has(english) || !patterns.includes(english)) {
+      problems.push(`${pattern} translates ${english}, which is not a canonical English page`);
     }
   }
 

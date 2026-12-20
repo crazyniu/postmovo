@@ -1,0 +1,87 @@
+import {
+	marketingSiteUrl,
+	resolveMarketingSocial,
+	type MarketingRouteEntry
+} from '@openpost/social-images';
+import { pricingValues } from '../pricing';
+import { channelList } from '../site';
+import { fill } from './fill';
+import {
+	defaultLocale,
+	localePath,
+	localizedPaths,
+	siteLocales,
+	splitLocalePath,
+	type SiteLocale
+} from './locales';
+import type { Messages } from './messages/en/index';
+
+export interface PageAlternate {
+	hreflang: string;
+	href: string;
+}
+
+export interface PageHead {
+	locale: SiteLocale;
+	/** The page's English path: what telemetry, robots rules and the menus go by. */
+	path: string;
+	/** True on a page in another language than English. */
+	translated: boolean;
+	/** The route's entry; on a translated page its title, description and URL are that page's own. */
+	social: MarketingRouteEntry;
+	/** The title social cards show. */
+	socialTitle: string;
+	/** The same page in every language, with English as `x-default`; empty when untranslated. */
+	alternates: readonly PageAlternate[];
+}
+
+const absolute = (path: string) => (path === '/' ? marketingSiteUrl : `${marketingSiteUrl}${path}`);
+
+/** The public URL of a translated page in one language. */
+export const localizedUrl = (code: string, path: string) => absolute(localePath(code, path));
+
+/** Every language's URL of a page that exists in all of them, ending with `x-default`. */
+export function alternatesFor(path: string): readonly PageAlternate[] {
+	if (!localizedPaths.has(path)) return [];
+	return [
+		...siteLocales.map((locale) => ({
+			hreflang: locale.lang,
+			href: localizedUrl(locale.code, path)
+		})),
+		{ hreflang: 'x-default', href: localizedUrl(defaultLocale, path) }
+	];
+}
+
+/** The title and description a language gives a translated path, with the numbers filled in. */
+export function pageMeta(path: string, texts: Messages) {
+	const meta = path === '/pricing' ? texts.pricing.meta : texts.home.meta;
+	const values = { ...pricingValues, count: channelList.length };
+	return { title: fill(meta.title, values), description: fill(meta.description, values) };
+}
+
+/** What the document head says about a URL: the English route's facts, in the page's language. */
+export function pageHead(pathname: string, texts: Messages): PageHead {
+	const { locale, path } = splitLocalePath(pathname);
+	const english = resolveMarketingSocial(path);
+	const alternates = alternatesFor(path);
+	if (locale.code === defaultLocale || !localizedPaths.has(path)) {
+		return {
+			locale,
+			path,
+			translated: false,
+			social: english,
+			socialTitle: english.socialTitle,
+			alternates
+		};
+	}
+	// A translated page keeps the English page's card image and says the rest in its own words.
+	const meta = pageMeta(path, texts);
+	return {
+		locale,
+		path,
+		translated: true,
+		social: { ...english, ...meta, canonical: localizedUrl(locale.code, path) },
+		socialTitle: meta.title,
+		alternates
+	};
+}
