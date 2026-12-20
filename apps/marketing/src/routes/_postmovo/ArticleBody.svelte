@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Lightbulb from '@lucide/svelte/icons/lightbulb';
-	import type { Block, Rich } from './content/blocks';
+	import { headingId, type Block, type Rich } from './content/blocks';
 
 	let { blocks }: { blocks: readonly Block[] } = $props();
 
@@ -22,7 +22,7 @@
 <div class="pm-prose">
 	{#each blocks as block, index (index)}
 		{#if 'h2' in block}
-			<h2>{@render rich(block.h2)}</h2>
+			<h2 id={headingId(block.h2)}>{@render rich(block.h2)}</h2>
 		{:else if 'h3' in block}
 			<h3>{@render rich(block.h3)}</h3>
 		{:else if 'p' in block}

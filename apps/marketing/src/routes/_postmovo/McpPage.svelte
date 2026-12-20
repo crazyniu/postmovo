@@ -21,17 +21,8 @@
 	import HeroStage from './HeroStage.svelte';
 	import PlatformList from './PlatformList.svelte';
 	import TerminalMock from './TerminalMock.svelte';
-	import {
-		agentDocsUrl,
-		agents,
-		channelList,
-		docsLinks,
-		docsUrl,
-		mcpUrl,
-		pricePerChannel,
-		signupUrl,
-		trialDays
-	} from './site';
+	import { pricingLine } from './pricing';
+	import { agentDocsUrl, agents, channelList, docsLinks, docsUrl, mcpUrl, signupUrl } from './site';
 
 	const mcpAgents = agents.filter((agent) => agent.slug !== 'grok-bot');
 	const featured = ['claude', 'chatgpt', 'cursor'].flatMap(
@@ -168,9 +159,7 @@
 		},
 		{
 			question: 'How much does it cost?',
-			answer: [
-				`The MCP server has no separate charge. PostMovo starts with a ${trialDays}-day free trial, then costs $${pricePerChannel} per connected channel per month.`
-			]
+			answer: [`The MCP server has no separate charge and works on every plan. ${pricingLine}`]
 		},
 		{
 			question: 'Can I use it with a self-hosted instance?',

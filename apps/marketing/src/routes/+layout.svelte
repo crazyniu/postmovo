@@ -21,14 +21,15 @@
 	import { soundPreferences } from '#lib/stores/sound-preferences.svelte.ts';
 	import SiteFooter from './_postmovo/SiteFooter.svelte';
 	import SiteNav from './_postmovo/SiteNav.svelte';
-	import { publicPaths } from './_postmovo/site';
-	import { structuredDataForPage } from './_postmovo/structured-data';
+	import { indexablePaths } from './_postmovo/site';
+	import { articleTopics, structuredDataForPage } from './_postmovo/structured-data';
 	import TelemetryConsent from '@openpost/ui/components/telemetry-consent';
 
 	let { children } = $props();
 	const social = $derived(resolveMarketingSocial(page.url.pathname));
 	const socialImage = $derived(social.imageUrl);
-	const isArticle = $derived(/^\/(?:blog|news)\/./u.test(social.path));
+	const isArticle = $derived(/^\/(?:blog|news)\/[^/]+$/u.test(social.path));
+	const topicsMeta = $derived(articleTopics(social.path));
 	const agentMarkdown = $derived(marketingAgentMarkdownUrl(social));
 	const structuredData = $derived(structuredDataForPage(social));
 	const structuredDataJSON = $derived(JSON.stringify(structuredData).replaceAll('<', '\\u003c'));
@@ -134,12 +135,18 @@
 	/>
 	<meta
 		name="robots"
-		content={publicPaths.has(social.path) ? 'index, follow' : 'noindex, follow'}
+		content={indexablePaths.has(social.path) ? 'index, follow' : 'noindex, follow'}
 	/>
 	<meta property="og:site_name" content="PostMovo" />
 	<meta property="og:type" content={isArticle ? 'article' : 'website'} />
+	<meta property="og:locale" content="en_US" />
 	{#if isArticle && social.lastModified}
 		<meta property="article:published_time" content={social.lastModified} />
+		<meta property="article:modified_time" content={social.lastModified} />
+	{/if}
+	{#if topicsMeta}
+		{#if topicsMeta.section}<meta property="article:section" content={topicsMeta.section} />{/if}
+		{#each topicsMeta.tags as tag (tag)}<meta property="article:tag" content={tag} />{/each}
 	{/if}
 	<meta property="og:title" content={social.socialTitle} />
 	<meta property="og:description" content={social.description} />

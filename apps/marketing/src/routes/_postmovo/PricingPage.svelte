@@ -1,69 +1,43 @@
 <script lang="ts">
 	import Check from '@lucide/svelte/icons/check';
 	import ChevronsRight from '@lucide/svelte/icons/chevrons-right';
+	import Minus from '@lucide/svelte/icons/minus';
+	import Plus from '@lucide/svelte/icons/plus';
 	import Doodle from './Doodle.svelte';
 	import Faq, { type FaqItem } from './Faq.svelte';
-	import { pricePerChannel, signupUrl, trialChannels, trialDays } from './site';
+	import {
+		comparison,
+		freeChannels,
+		maxChannels,
+		planCards,
+		planMonthly,
+		planTotal,
+		priceFrom,
+		usd,
+		volumeBands,
+		yearlyFreeMonths,
+		type BillingCycle
+	} from './pricing';
+	import { signupUrl } from './site';
 
-	// One plan priced per channel. The columns are examples of channel counts, not tiers:
-	// every column carries the same features, and any other count works the same way.
-	const columns = [
-		{ channels: 2, best: 'Best for a creator with a couple of accounts' },
-		{ channels: 5, best: 'Best for small businesses on several networks', popular: true },
-		{ channels: 10, best: 'Best for growing teams and multiple brands' },
-		{ channels: 25, best: 'Best for agencies running client accounts' }
-	];
+	// Buffer's pricing layout: one channel count and one billing choice drive every card.
+	let channels = $state(1);
+	let cycle = $state<BillingCycle>('yearly');
 
-	const included = [
-		'Unlimited scheduled posts',
-		'Calendar, queue and drafts',
-		'A version of each post per channel',
-		'AI agents over MCP',
-		'REST API, CLI, SDK and webhooks',
-		'Ideas board, tags and templates',
-		'Community inbox and saved replies',
-		'Insights and PDF reports',
-		'Team members and approvals',
-		'Media library and free stock photos'
-	];
-
-	const compare = [
-		{
-			group: 'Publishing',
-			rows: [
-				'Unlimited posts',
-				'Per-channel queues and posting slots',
-				'Drag-and-drop calendar',
-				'Drafts and approvals',
-				'Delete a sent post from its network'
-			]
-		},
-		{
-			group: 'AI and automation',
-			rows: [
-				'MCP server for Claude, ChatGPT, Cursor and more',
-				'REST API and TypeScript SDK',
-				'CLI and n8n node',
-				'Webhooks'
-			]
-		},
-		{
-			group: 'Engage and measure',
-			rows: [
-				'Community inbox',
-				'Insights per post and channel',
-				'PDF and Markdown reports',
-				'Posting goal and streak'
-			]
-		},
-		{ group: 'Team', rows: ['Unlimited team members', 'Roles for who publishes and who drafts'] }
-	];
+	const setChannels = (next: number) => {
+		channels = Math.min(maxChannels, Math.max(1, next));
+	};
+	const channelWord = (count: number) => (count === 1 ? '1 channel' : `${count} channels`);
+	const cycles = [
+		{ value: 'monthly', label: 'Monthly' },
+		{ value: 'yearly', label: 'Yearly' }
+	] as const;
 
 	const faqs: FaqItem[] = [
 		{
-			question: 'Is there a free trial?',
+			question: 'Is PostMovo free?',
 			answer: [
-				`Yes. Every account starts with a ${trialDays}-day free trial with up to ${trialChannels} channels and every feature. After that, PostMovo is $${pricePerChannel} per channel per month.`
+				`Yes. The Free plan lets you connect up to ${freeChannels} channels and schedule posts at no cost. Paid plans start at $${priceFrom} per channel a month, billed yearly.`
 			]
 		},
 		{
@@ -73,9 +47,33 @@
 			]
 		},
 		{
+			question: 'How does the price change with more channels?',
+			answer: [
+				`The first ${volumeBands[0]?.label.split('–')[1] ?? '10'} channels are charged at the full rate, and every channel after that costs less. The table on this page lists the rate for each band of channels.`
+			]
+		},
+		{
+			question: 'Should I pay monthly or yearly?',
+			answer: [
+				`Either works. Yearly billing charges ten months for twelve, so you save ${yearlyFreeMonths} months.`
+			]
+		},
+		{
+			question: 'What is the difference between Essentials and Team?',
+			answer: [
+				'Essentials is for one person. Team adds unlimited team members, access levels, content approval and several workspaces.'
+			]
+		},
+		{
 			question: 'Can I add or remove channels later?',
 			answer: [
 				'Yes. Connect or disconnect channels whenever you like, and your bill follows the number of channels you have connected.'
+			]
+		},
+		{
+			question: 'Are AI agents included?',
+			answer: [
+				'Yes, on every plan, Free included. The MCP server, CLI and API have no separate charge, so Claude, ChatGPT or any agent can schedule for you.'
 			]
 		},
 		{
@@ -87,24 +85,6 @@
 		{
 			question: 'Do you offer refunds?',
 			answer: ['Yes. The refund policy below explains when and how.']
-		},
-		{
-			question: 'Are AI agents included?',
-			answer: [
-				'Yes. The MCP server, CLI and API are included at no extra cost, so Claude, ChatGPT or any agent can schedule for you.'
-			]
-		},
-		{
-			question: 'Are there limits on posts?',
-			answer: [
-				'No monthly post limit and no per-post fees. Networks have their own daily limits, which we show before you schedule.'
-			]
-		},
-		{
-			question: 'Can several people use one account?',
-			answer: [
-				'Yes. Invite your team to a workspace at no extra cost. Roles control who can publish and who only drafts.'
-			]
 		}
 	];
 </script>
@@ -115,59 +95,132 @@
 		<Doodle kind="sparkle" class="pm-prh-spark pm-prh-spark--b" color="#a78bfa" />
 		<div class="pm-wrap">
 			<h1>
-				<span class="pm-prh-keep"
-					>PostMovo <span class="pm-prh-ring"
-						>Pricing<Doodle kind="circle" class="pm-prh-circle" color="#d65cfb" /></span
-					>:</span
+				<span class="pm-prh-ring"
+					>Pricing<Doodle kind="underline" class="pm-prh-line" color="#d65cfb" /></span
 				>
-				${pricePerChannel} per channel
+				that follows your channels
 			</h1>
 			<p>
-				Every feature is included, and so are the MCP server, CLI and API, so Claude, ChatGPT or any
-				agent can schedule for you. Start with a {trialDays}-day free trial.
+				Start free with up to {freeChannels} channels. After that you pay per connected channel, and each
+				extra channel costs less.
 			</p>
 		</div>
 	</section>
 
-	<section class="pm-wrap" aria-label="Price examples">
+	<section class="pm-wrap" aria-label="Plans">
+		<div class="pm-prt">
+			<div class="pm-prt-step" role="group" aria-label="Number of channels">
+				<button
+					type="button"
+					aria-label="Fewer channels"
+					disabled={channels <= 1}
+					onclick={() => setChannels(channels - 1)}><Minus aria-hidden="true" /></button
+				>
+				<span aria-live="polite">{channelWord(channels)}</span>
+				<button
+					type="button"
+					aria-label="More channels"
+					disabled={channels >= maxChannels}
+					onclick={() => setChannels(channels + 1)}><Plus aria-hidden="true" /></button
+				>
+			</div>
+			<div class="pm-prt-cycle" role="group" aria-label="Billing frequency">
+				{#each cycles as option (option.value)}
+					<button
+						type="button"
+						aria-pressed={cycle === option.value}
+						onclick={() => (cycle = option.value)}
+					>
+						{option.label}
+						{#if option.value === 'yearly'}<em>Save {yearlyFreeMonths} months</em>{/if}
+					</button>
+				{/each}
+			</div>
+		</div>
+
 		<div class="pm-prc-grid">
-			{#each columns as column (column.channels)}
-				<article class="pm-prc" class:pm-prc--pop={column.popular}>
+			{#each planCards as plan (plan.id)}
+				<article class="pm-prc" class:pm-prc--pop={plan.recommended}>
 					<div class="pm-prc-head">
-						<h2>{column.channels} channels</h2>
-						{#if column.popular}<span class="pm-prc-badge">Popular</span>{/if}
+						<h2>{plan.name}</h2>
+						{#if plan.recommended}<span class="pm-prc-badge">Recommended</span>{/if}
 					</div>
-					<div class="pm-prc-price">
-						<b>${column.channels * pricePerChannel}</b><span>/month</span>
-					</div>
-					<p class="pm-prc-best">{column.best}</p>
+					{#if plan.id === 'free'}
+						<div class="pm-prc-price"><b>$0</b></div>
+						<p class="pm-prc-sub">Up to {freeChannels} channels</p>
+					{:else}
+						<div class="pm-prc-price">
+							<b>{usd(planMonthly(plan.id, channels, cycle))}</b><span>/month</span>
+						</div>
+						<p class="pm-prc-sub">
+							{channelWord(channels)} ·
+							{cycle === 'yearly'
+								? `${usd(planTotal(plan.id, channels, cycle))} billed yearly`
+								: 'billed monthly'}
+						</p>
+					{/if}
+					<p class="pm-prc-best">{plan.tagline}</p>
 					<a
 						class="pm-btn pm-prc-cta"
-						class:pm-btn--primary={column.popular}
+						class:pm-btn--primary={plan.recommended}
 						href={signupUrl}
-						aria-label="Start for $0 with {column.channels} channels"
-						>Start for $0<ChevronsRight aria-hidden="true" /></a
+						aria-label="{plan.cta} on the {plan.name} plan"
+						>{plan.cta}<ChevronsRight aria-hidden="true" /></a
 					>
-					<ul class="pm-prc-list">
-						{#each included as item (item)}
-							<li><Check aria-hidden="true" strokeWidth={2.4} />{item}</li>
-						{/each}
-					</ul>
+					<div class="pm-prc-list">
+						<p>{plan.listLabel}</p>
+						<ul>
+							{#each plan.features as item (item)}
+								<li><Check aria-hidden="true" strokeWidth={2.4} />{item}</li>
+							{/each}
+						</ul>
+					</div>
 				</article>
 			{/each}
 		</div>
 		<p class="pm-prc-note">
-			Every column is the same plan at ${pricePerChannel} per channel per month, with every feature. Connect
-			1, 7 or 40 channels and you pay for exactly that many.
+			Every account starts on Free. Upgrade in the app when you need more channels or want to bring
+			your team.
 		</p>
+	</section>
+
+	<section class="pm-section pm-section--tight" aria-labelledby="pm-vol-title">
+		<div class="pm-wrap pm-vol">
+			<div class="pm-vol-copy">
+				<h2 id="pm-vol-title">Each extra channel costs less</h2>
+				<p>
+					Your first channels are charged at the full rate. Past ten, every channel you add is
+					cheaper, so the average price per channel falls as you grow. Rates are per channel per
+					month on monthly billing; yearly billing takes {yearlyFreeMonths} months off.
+				</p>
+			</div>
+			<table class="pm-vol-table">
+				<thead>
+					<tr>
+						<th scope="col">Channels</th>
+						<th scope="col">Essentials</th>
+						<th scope="col">Team</th>
+					</tr>
+				</thead>
+				<tbody>
+					{#each volumeBands as band (band.label)}
+						<tr>
+							<th scope="row">{band.label}</th>
+							<td>{usd(band.essentials)} each</td>
+							<td>{usd(band.team)} each</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
 	</section>
 
 	<section class="pm-section" aria-labelledby="pm-cmp-title">
 		<div class="pm-wrap">
-			<h2 id="pm-cmp-title" class="pm-cmp-title">Compare and explore what each plan includes</h2>
+			<h2 id="pm-cmp-title" class="pm-cmp-title">Compare what each plan includes</h2>
 			<p class="pm-cmp-lede">
-				Spoiler: the only difference is the number of channels. Nothing is locked behind a bigger
-				bill.
+				AI agents, the API, the inbox and Insights are on every plan. Paid plans add channels,
+				publishing extras and teamwork.
 			</p>
 			<!-- The table scrolls sideways on phones; keyboard users need to focus it to scroll. -->
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
@@ -176,38 +229,36 @@
 					<thead>
 						<tr>
 							<th scope="col"><span class="pm-sr">Feature</span></th>
-							{#each columns as column (column.channels)}
-								<th scope="col" class:pm-cmp-pop={column.popular}>
-									<span class="pm-cmp-plan">{column.channels} channels</span>
-									<span class="pm-cmp-price">${column.channels * pricePerChannel}/month</span>
+							{#each planCards as plan (plan.id)}
+								<th scope="col" class:pm-cmp-pop={plan.recommended}>
+									<span class="pm-cmp-plan">{plan.name}</span>
+									<span class="pm-cmp-price"
+										>{plan.id === 'free'
+											? '$0'
+											: `From ${usd(planMonthly(plan.id, 1, 'yearly'))} a channel`}</span
+									>
 								</th>
 							{/each}
 						</tr>
 					</thead>
 					<tbody>
-						<tr>
-							<th scope="row">Channels</th>
-							{#each columns as column (column.channels)}
-								<td class:pm-cmp-pop={column.popular}>{column.channels}</td>
-							{/each}
-						</tr>
-						<tr>
-							<th scope="row">Price per channel</th>
-							{#each columns as column (column.channels)}
-								<td class:pm-cmp-pop={column.popular}>${pricePerChannel}</td>
-							{/each}
-						</tr>
-						{#each compare as section (section.group)}
+						{#each comparison as section (section.group)}
 							<tr class="pm-cmp-group">
-								<th scope="rowgroup" colspan={columns.length + 1}>{section.group}</th>
+								<th scope="rowgroup" colspan={planCards.length + 1}>{section.group}</th>
 							</tr>
-							{#each section.rows as row (row)}
+							{#each section.rows as row (row.name)}
 								<tr>
-									<th scope="row">{row}</th>
-									{#each columns as column (column.channels)}
-										<td class:pm-cmp-pop={column.popular}
-											><Check aria-label="Included" strokeWidth={2.4} /></td
-										>
+									<th scope="row">{row.name}</th>
+									{#each row.values as value, index (index)}
+										<td class:pm-cmp-pop={planCards[index]?.recommended}>
+											{#if value === true}
+												<Check aria-label="Included" strokeWidth={2.4} />
+											{:else if value === false}
+												<span class="pm-cmp-no" aria-label="Not included">–</span>
+											{:else}
+												{value}
+											{/if}
+										</td>
 									{/each}
 								</tr>
 							{/each}
@@ -247,17 +298,13 @@
 	.pm-prh-ring {
 		position: relative;
 		display: inline-block;
-		padding-inline: 0.3em;
-		margin-inline: -0.3em;
 	}
-	.pm-prh-keep {
-		white-space: nowrap;
-	}
-	.pm-prh-ring :global(.pm-prh-circle) {
+	.pm-prh-ring :global(.pm-prh-line) {
 		position: absolute;
-		inset: -22% -6%;
-		width: 112%;
-		height: 144%;
+		inset-block-end: -0.16em;
+		inset-inline: -2% -2%;
+		width: 104%;
+		height: auto;
 		pointer-events: none;
 	}
 	.pm-prh :global(.pm-prh-spark) {
@@ -277,17 +324,102 @@
 		height: 40px;
 	}
 
+	.pm-prt {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: 14px;
+		margin-block-end: 32px;
+	}
+	.pm-prt-step,
+	.pm-prt-cycle {
+		display: flex;
+		align-items: center;
+		height: 52px;
+		padding: 5px;
+		border: 1px solid var(--pm-line);
+		border-radius: 999px;
+		background: var(--pm-card);
+	}
+	.pm-prt button {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8px;
+		height: 100%;
+		border: 0;
+		border-radius: 999px;
+		background: none;
+		color: var(--pm-muted);
+		font: inherit;
+		font-size: 15px;
+		font-weight: 600;
+		cursor: pointer;
+		transition:
+			background 0.15s,
+			color 0.15s;
+	}
+	.pm-prt button:hover:not(:disabled) {
+		color: var(--pm-fg);
+	}
+	.pm-prt button:focus-visible {
+		outline: 2px solid var(--pm-pink);
+		outline-offset: 2px;
+	}
+	.pm-prt button:disabled {
+		opacity: 0.35;
+		cursor: default;
+	}
+	.pm-prt-step button {
+		width: 42px;
+		background: rgb(255 255 255 / 0.06);
+		color: var(--pm-fg);
+	}
+	.pm-prt-step button :global(svg) {
+		width: 16px;
+		height: 16px;
+	}
+	.pm-prt-step span {
+		min-width: 124px;
+		font-weight: 650;
+		font-variant-numeric: tabular-nums;
+		text-align: center;
+	}
+	.pm-prt-cycle button {
+		padding-inline: 18px;
+	}
+	.pm-prt-cycle button[aria-pressed='true'] {
+		background: #612bd3;
+		color: #fff;
+	}
+	.pm-prt-cycle em {
+		padding: 2px 8px;
+		border-radius: 999px;
+		background: rgb(192 132 252 / 0.18);
+		color: #d8b4fe;
+		font-size: 12px;
+		font-style: normal;
+		font-weight: 700;
+	}
+	.pm-prt-cycle button[aria-pressed='true'] em {
+		background: rgb(255 255 255 / 0.2);
+		color: #fff;
+	}
+
 	.pm-prc-grid {
 		display: grid;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
-		gap: 16px;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 20px;
 		align-items: stretch;
+		max-width: 1120px;
+		margin-inline: auto;
 	}
 	.pm-prc {
 		display: flex;
 		flex-direction: column;
-		gap: 18px;
-		padding: 28px 24px 30px;
+		gap: 14px;
+		padding: 30px 28px 32px;
 		border: 1px solid var(--pm-line);
 		border-radius: 20px;
 		background: var(--pm-card);
@@ -298,6 +430,7 @@
 		box-shadow: 0 30px 70px -32px rgb(124 58 237 / 0.75);
 	}
 	.pm-prc-head {
+		min-height: 30px;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
@@ -332,11 +465,19 @@
 		font-size: 15px;
 	}
 	.pm-prc--pop .pm-prc-price span,
-	.pm-prc--pop .pm-prc-best {
+	.pm-prc--pop .pm-prc-sub,
+	.pm-prc--pop .pm-prc-best,
+	.pm-prc--pop .pm-prc-list p {
 		color: rgb(255 255 255 / 0.82);
 	}
+	.pm-prc-sub {
+		margin-block-start: -4px;
+		color: var(--pm-muted);
+		font-size: 14.5px;
+		font-variant-numeric: tabular-nums;
+	}
 	.pm-prc-best {
-		min-height: 3.2em;
+		min-height: 3em;
 		color: var(--pm-muted);
 		font-size: 15px;
 		line-height: 1.5;
@@ -345,11 +486,21 @@
 		width: 100%;
 	}
 	.pm-prc-list {
+		margin-block-start: 8px;
+		padding-block-start: 20px;
+		border-block-start: 1px solid var(--pm-line);
+	}
+	.pm-prc-list p {
+		margin-block-end: 14px;
+		color: var(--pm-muted);
+		font-size: 13.5px;
+		font-weight: 600;
+	}
+	.pm-prc-list ul {
 		display: grid;
 		gap: 12px;
-		margin: 6px 0 0;
-		padding: 18px 0 0;
-		border-block-start: 1px solid var(--pm-line);
+		margin: 0;
+		padding: 0;
 		list-style: none;
 		font-size: 14.5px;
 		line-height: 1.4;
@@ -379,6 +530,56 @@
 		text-align: center;
 	}
 
+	.pm-vol {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: 48px;
+		align-items: center;
+		max-width: 1120px;
+	}
+	.pm-vol-copy h2 {
+		font-size: clamp(28px, 3.4vw, 40px);
+	}
+	.pm-vol-copy p {
+		margin-block-start: 16px;
+		color: var(--pm-muted);
+		font-size: 16.5px;
+		line-height: 1.6;
+	}
+	.pm-vol-table {
+		width: 100%;
+		border: 1px solid var(--pm-line);
+		border-radius: 20px;
+		border-collapse: separate;
+		border-spacing: 0;
+		background: var(--pm-card);
+		font-size: 15.5px;
+		font-variant-numeric: tabular-nums;
+		overflow: hidden;
+	}
+	.pm-vol-table th,
+	.pm-vol-table td {
+		padding: 15px 22px;
+		border-block-end: 1px solid var(--pm-line);
+		text-align: start;
+	}
+	.pm-vol-table thead th {
+		color: #c4a1ff;
+		font-size: 13px;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+	.pm-vol-table tbody th {
+		font-weight: 600;
+	}
+	.pm-vol-table td {
+		color: #e5e5e5;
+	}
+	.pm-vol-table tbody tr:last-child > * {
+		border-block-end: 0;
+	}
+
 	.pm-cmp-title {
 		max-width: 760px;
 		margin-inline: auto;
@@ -403,7 +604,7 @@
 	}
 	.pm-cmp {
 		width: 100%;
-		min-width: 720px;
+		min-width: 640px;
 		border-collapse: collapse;
 		font-size: 15px;
 	}
@@ -451,7 +652,14 @@
 		text-align: start;
 		text-transform: uppercase;
 	}
+	.pm-cmp td {
+		color: #e5e5e5;
+	}
+	.pm-cmp-no {
+		color: var(--pm-faint);
+	}
 	.pm-cmp td :global(svg) {
+		display: inline-block;
 		width: 18px;
 		height: 18px;
 		color: #c084fc;
@@ -473,9 +681,17 @@
 		text-align: center;
 	}
 
-	@media (max-width: 1100px) {
+	@media (max-width: 960px) {
 		.pm-prc-grid {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
+			grid-template-columns: 1fr;
+			max-width: 520px;
+		}
+		.pm-prc-best {
+			min-height: 0;
+		}
+		.pm-vol {
+			grid-template-columns: 1fr;
+			gap: 28px;
 		}
 	}
 	@media (max-width: 640px) {
@@ -488,15 +704,40 @@
 		.pm-prh p {
 			font-size: 16.5px;
 		}
-		.pm-prc-grid {
-			grid-template-columns: 1fr;
+		.pm-prt-cycle button {
+			padding-inline: 14px;
 		}
-		.pm-prc-best {
-			min-height: 0;
+		.pm-vol-table th,
+		.pm-vol-table td {
+			padding: 14px 16px;
+			white-space: nowrap;
+		}
+		.pm-cmp {
+			min-width: 0;
+			font-size: 13.5px;
+			table-layout: fixed;
+		}
+		.pm-cmp th,
+		.pm-cmp td {
+			padding: 12px 8px;
+		}
+		.pm-cmp tbody th {
+			width: 40%;
+			padding-inline-start: 14px;
+		}
+		.pm-cmp-plan {
+			font-size: 14.5px;
+		}
+		.pm-cmp-price {
+			font-size: 11.5px;
+		}
+		.pm-cmp-group th {
+			padding-inline-start: 14px;
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.pm-prc-cta {
+		.pm-prc-cta,
+		.pm-prt button {
 			transition: none;
 		}
 	}

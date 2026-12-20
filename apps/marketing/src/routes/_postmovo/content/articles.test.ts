@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'vitest';
-import { postmovoNews, postmovoPosts } from '@openpost/social-images/postmovo-site';
-import { articleFileSlugs, blogBody, newsBody } from './articles';
+import { postmovoNews, postmovoPosts, postmovoTopics } from '@openpost/social-images/postmovo-site';
+import { articleFileSlugs, blogBody, newsBody, readMinutes } from './articles';
+import { headingId } from './blocks';
+import { relatedBlogCards } from './cards';
 import { parseArticle } from './markdown';
 
 describe('article Markdown files', () => {
@@ -47,5 +49,43 @@ describe('article Markdown files', () => {
 		expect(() => parseArticle('# Title', 'a.md')).toThrow('a.md: Markdown level 1 heading');
 		expect(() => parseArticle('<div>raw</div>', 'b.md')).toThrow('b.md: Markdown html');
 		expect(() => parseArticle('- a\n  - b', 'c.md')).toThrow('nested list content');
+	});
+
+	test('every post names at least one topic, and only catalogued ones', () => {
+		const known = new Set(postmovoTopics.map((topic) => topic.slug));
+		for (const post of postmovoPosts) {
+			expect(post.topics.length, post.slug).toBeGreaterThan(0);
+			expect(
+				post.topics.filter((topic) => !known.has(topic)),
+				post.slug
+			).toEqual([]);
+		}
+	});
+
+	test('reading time counts every kind of block at 220 words a minute', () => {
+		const word = (count: number) => [
+			{ text: Array.from({ length: count }, () => 'word').join(' ') }
+		];
+		expect(readMinutes([{ p: word(3) }])).toBe(1);
+		expect(
+			readMinutes([{ p: word(300) }, { ul: [word(100), word(100)] }, { code: 'a b c d e f' }])
+		).toBe(2);
+	});
+
+	test('section anchors are lowercase words joined by hyphens', () => {
+		expect(
+			headingId([{ text: 'Set ' }, { text: 'it', strong: true }, { text: ' up: step 1!' }])
+		).toBe('set-it-up-step-1');
+	});
+
+	test('related articles share the most topics first and leave the post itself out', () => {
+		const post = postmovoPosts.find((item) => item.slug === 'one-long-video-many-short-ones');
+		expect(post).toBeDefined();
+		if (!post) return;
+		const related = relatedBlogCards(post);
+		expect(related).toHaveLength(3);
+		expect(related.map((card) => card.href)).not.toContain(`/blog/${post.slug}`);
+		// The cross-posting guide shares YouTube, TikTok and Instagram with it; nothing shares more.
+		expect(related[0].href).toBe('/blog/cross-post-without-sounding-like-a-robot');
 	});
 });

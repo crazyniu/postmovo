@@ -8,7 +8,7 @@ import { readdir, readFile, rm, rmdir, stat, writeFile } from "node:fs/promises"
 import path from "node:path";
 
 import brand from "../config/public-brand.json" with { type: "json" };
-import { publicPaths } from "../apps/marketing/src/routes/_postmovo/site.ts";
+import { indexablePaths, publicPaths } from "../apps/marketing/src/routes/_postmovo/site.ts";
 import { marketingRouteManifest } from "../packages/social-images/src/index.js";
 
 // Indexes and feeds generated from the whole OpenPost catalogue, and files only its pages use:
@@ -140,7 +140,9 @@ export async function prunePublicSite(outputDirectory) {
     removed.map((file) => rm(path.join(outputDirectory, file), { recursive: true, force: true })),
   );
   await removeEmptyDirectories(outputDirectory);
-  await writeFile(path.join(outputDirectory, "llms.txt"), llmsIndex(publicEntries), "utf8");
+  // The index lists what the sitemap lists: thin topic pages are served but not advertised.
+  const indexedEntries = publicEntries.filter((entry) => indexablePaths.has(entry.path));
+  await writeFile(path.join(outputDirectory, "llms.txt"), llmsIndex(indexedEntries), "utf8");
 
   for (const [file, prune] of [
     ["_headers", pruneHeaders],

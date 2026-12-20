@@ -25,7 +25,26 @@
 		title?: string;
 		id?: string;
 	} = $props();
+
+	// The same questions as structured data, so search engines and assistants can read them.
+	const faqData = $derived(
+		JSON.stringify({
+			'@context': 'https://schema.org',
+			'@type': 'FAQPage',
+			mainEntity: items.map((item) => ({
+				'@type': 'Question',
+				name: item.question,
+				acceptedAnswer: { '@type': 'Answer', text: item.answer.flat().join(' ') }
+			}))
+		}).replaceAll('<', '\\u003c')
+	);
 </script>
+
+<svelte:head>
+	<!-- SAFETY: JSON is built from the page's own FAQ copy; '<' is escaped above. -->
+	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+	{@html `<script type="application/ld+json">${faqData}<\/script>`}
+</svelte:head>
 
 {#snippet answer(item: FaqItem)}
 	<div class="pm-faq-body">

@@ -2,7 +2,7 @@
 // `postmovoPosts` or `postmovoNews` (packages/social-images/src/postmovo-site.js). The catalogue
 // holds the title, summary, date and cover; the file holds the body. Server-only: the parsed
 // blocks reach the page through prerendered data.
-import type { Block } from './blocks';
+import type { Block, Rich } from './blocks';
 import { parseArticle } from './markdown';
 
 const blogFiles = import.meta.glob<string>('./blog/*.md', {
@@ -32,3 +32,25 @@ export const newsBody = (slug: string) => body(newsFiles, 'news', slug);
 const slugsOf = (files: typeof blogFiles) =>
 	Object.keys(files).map((path) => path.replace(/^.*\/(.+)\.md$/u, '$1'));
 export const articleFileSlugs = { blog: slugsOf(blogFiles), news: slugsOf(newsFiles) };
+
+const words = (text: string) => text.split(/\s+/u).filter(Boolean).length;
+const richWords = (rich: Rich) => words(rich.map((part) => part.text).join(''));
+
+function blockWords(block: Block): number {
+	if ('code' in block) return words(block.code);
+	if ('image' in block) return 0;
+	if ('ul' in block) return block.ul.reduce((sum, item) => sum + richWords(item), 0);
+	if ('ol' in block) return block.ol.reduce((sum, item) => sum + richWords(item), 0);
+	if ('h2' in block) return richWords(block.h2);
+	if ('h3' in block) return richWords(block.h3);
+	if ('quote' in block) return richWords(block.quote);
+	if ('tip' in block) return richWords(block.tip);
+	return richWords(block.p);
+}
+
+export const wordCount = (blocks: readonly Block[]) =>
+	blocks.reduce((sum, block) => sum + blockWords(block), 0);
+
+// Reading time at 220 words a minute, never less than one minute.
+export const readMinutes = (blocks: readonly Block[]) =>
+	Math.max(1, Math.round(wordCount(blocks) / 220));

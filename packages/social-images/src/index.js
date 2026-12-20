@@ -16,7 +16,14 @@ export {
   audioFormats,
 } from "./media-tools.js";
 export { marketingGuides } from "./guides.js";
-import { postmovoAgents, postmovoChannels, postmovoNews, postmovoPosts } from "./postmovo-site.js";
+import {
+  postmovoAgents,
+  postmovoChannels,
+  postmovoFeatures,
+  postmovoNews,
+  postmovoPosts,
+  postmovoTopics,
+} from "./postmovo-site.js";
 import { docsPageCatalog } from "./docs-catalog.js";
 import { docsRouteFromPage } from "./docs-route.js";
 
@@ -192,10 +199,9 @@ const staticMarketingEntries = [
   {
     path: "/",
     key: "home",
-    title: "PostMovo - Schedule posts and videos to every channel",
+    title: "PostMovo: Social media scheduler for creators and AI agents",
     socialTitle: "Every channel, one queue.",
-    description:
-      "Schedule videos and posts to YouTube, TikTok, Instagram, Facebook and more from one queue, with a version for each channel, an API and MCP for AI assistants.",
+    description: `Schedule posts and videos to YouTube, TikTok, Instagram and ${postmovoChannels.length - 3} more networks from one calendar, by hand or through Claude and ChatGPT. Free for up to 3 channels.`,
     label: "Social media scheduling for creators and small teams",
     kind: "home",
     agentRepresentation: "static",
@@ -205,10 +211,10 @@ const staticMarketingEntries = [
   {
     path: "/pricing",
     key: "pricing",
-    title: "Pricing: pay per channel - PostMovo",
+    title: "PostMovo pricing: free for 3 channels, then from $5 per channel",
     socialTitle: "Pay for the channels you use.",
     description:
-      "PostMovo costs $5 per connected channel per month with every feature included, after a 7-day free trial.",
+      "PostMovo is free for up to 3 channels. Essentials starts at $5 and Team at $10 per channel a month, billed yearly, and each extra channel costs less.",
     label: "Pricing",
     kind: "workflow",
     agentRepresentation: "static",
@@ -449,10 +455,21 @@ const postmovoEntries = [
       subject: agent.name,
     }),
   ),
+  ...postmovoFeatures.map((feature) =>
+    postmovoEntry({
+      path: `/features/${feature.slug}`,
+      key: `pm-feature-${feature.slug}`,
+      title: `${feature.title} - PostMovo`,
+      socialTitle: `${feature.title}.`,
+      description: feature.description,
+      label: `${feature.name} feature`,
+      priority: "0.8",
+    }),
+  ),
   postmovoEntry({
     path: "/channels",
     key: "pm-channels",
-    title: "Social media channels you can schedule to - PostMovo",
+    title: `Schedule posts to ${postmovoChannels.length} social networks from one calendar - PostMovo`,
     socialTitle: "Every channel, one calendar.",
     description:
       "Schedule posts and videos to YouTube, TikTok, Instagram, Facebook, LinkedIn, X, Threads, Pinterest and more from one calendar.",
@@ -465,7 +482,7 @@ const postmovoEntries = [
       key: `pm-channel-${channel.slug}`,
       title: `${channel.name} scheduler: schedule ${channel.formats} - PostMovo`,
       socialTitle: `${channel.name} post scheduler.`,
-      description: `Schedule ${channel.name} ${channel.formats.toLowerCase()} from one calendar, let your AI agent draft them, and see what worked.`,
+      description: `Schedule ${channel.name} ${channel.formats.toLowerCase()} from one calendar and let your AI agent draft them${channel.insights ? ", then see what worked in Insights" : ""}. 7-day free trial.`,
       label: `${channel.name} scheduler`,
       subject: channel.name,
       platform: channel.slug,
@@ -474,7 +491,7 @@ const postmovoEntries = [
   postmovoEntry({
     path: "/news",
     key: "pm-news",
-    title: "News and product updates - PostMovo",
+    title: "PostMovo news: product updates and new channels",
     socialTitle: "What's new in PostMovo.",
     description: "Product updates from PostMovo: new channels, new features and what changed.",
     label: "News",
@@ -512,6 +529,20 @@ const postmovoEntries = [
       priority: "0.6",
     }),
   ),
+  // A topic page exists once a post names the topic.
+  ...postmovoTopics
+    .filter((topic) => postmovoPosts.some((post) => post.topics.includes(topic.slug)))
+    .map((topic) =>
+      postmovoEntry({
+        path: `/blog/topic/${topic.slug}`,
+        key: `pm-topic-${topic.slug}`,
+        title: `${topic.title}: guides and how-tos - PostMovo blog`,
+        socialTitle: `${topic.title}.`,
+        description: topic.description,
+        label: "Blog topic",
+        priority: "0.5",
+      }),
+    ),
 ];
 
 export const marketingRouteManifest = Object.freeze(
@@ -535,6 +566,7 @@ const prerenderSections = new Set([
   "/tools",
   "/guides",
   "/agents",
+  "/features",
   "/channels",
   "/news",
   "/blog",

@@ -1,372 +1,370 @@
 <script lang="ts">
-	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
-	import Check from '@lucide/svelte/icons/check';
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import ChevronsRight from '@lucide/svelte/icons/chevrons-right';
 	import ArticleBody from './ArticleBody.svelte';
-	import Byline from './Byline.svelte';
-	import ChannelTile from './ChannelTile.svelte';
+	import AuthorAvatar from './AuthorAvatar.svelte';
+	import BlogNav from './BlogNav.svelte';
 	import PostCard from './PostCard.svelte';
-	import type { Block } from './content/blocks';
-	import { art, coverSrc } from './art';
-	import { channelList, channelName, signupUrl, trialDays } from './site';
+	import ShareRail from './ShareRail.svelte';
+	import TopicCloud from './TopicCloud.svelte';
+	import TopicPill from './TopicPill.svelte';
+	import { coverSrc } from './art';
+	import { headingId, richText, type Block } from './content/blocks';
+	import type { PostCardData } from './content/cards';
+	import { freeChannels } from './pricing';
+	import { channelList, formatShortDate, signupUrl, topicPath } from './site';
 
-	interface Related {
-		href: string;
-		title: string;
-		summary: string;
-		date: string;
-		cover: string;
-	}
-
-	// One blog post or news update: the article with a sticky sign-up card beside it, a
-	// channel band halfway through, the author card and three related posts.
+	// One blog post or news update: a header with the cover beside it, the article with a share
+	// rail, the author, a sign-up note, related articles and, on the blog, every topic.
 	let {
 		section,
+		topic,
+		url,
 		title,
 		date,
 		summary,
 		cover,
+		minutes,
+		author,
 		blocks,
-		related
+		related,
+		blog = false
 	}: {
 		section: { href: string; label: string };
+		topic?: { slug: string; name: string; color: string };
+		url: string;
 		title: string;
 		date: string;
 		summary: string;
-		tag?: string;
-		cover?: string;
+		cover: string;
+		minutes: number;
+		author: { slug: string; name: string };
 		blocks: readonly Block[];
-		related: readonly Related[];
+		related: readonly PostCardData[];
+		blog?: boolean;
 	} = $props();
 
-	// Split at the section heading nearest the middle so the channel band never cuts a section.
-	const split = $derived.by(() => {
-		const middle = blocks.length / 2;
-		let best = -1;
-		blocks.forEach((block, index) => {
-			if (
-				index > 0 &&
-				'h2' in block &&
-				(best < 0 || Math.abs(index - middle) < Math.abs(best - middle))
-			) {
-				best = index;
-			}
-		});
-		return best;
-	});
-	const firstHalf = $derived(split > 0 ? blocks.slice(0, split) : blocks);
-	const secondHalf = $derived(split > 0 ? blocks.slice(split) : []);
+	const sections = $derived(
+		blocks.flatMap((block) =>
+			'h2' in block ? [{ id: headingId(block.h2), text: richText(block.h2) }] : []
+		)
+	);
 </script>
 
 <div class="pm-site pm-page">
-	<div class="pm-wrap pm-art">
-		<article class="pm-art-main">
-			<a class="pm-art-back" href={section.href}><ArrowLeft aria-hidden="true" />{section.label}</a>
-			<h1>{title}</h1>
-			<Byline {date} />
-			{#if cover}
-				<img class="pm-art-cover" src={coverSrc(cover)} alt="" width="1280" height="720" />
-			{/if}
-			<p class="pm-art-lead">{summary}</p>
-			<div class="pm-art-body">
-				<ArticleBody blocks={firstHalf} />
-				{#if secondHalf.length}
-					<aside class="pm-art-band" aria-labelledby="pm-art-band-title">
-						<h2 id="pm-art-band-title">Manage all your social media in one place with PostMovo</h2>
-						<div class="pm-art-band-card">
-							<ul>
-								{#each channelList as channel (channel.slug)}
-									<li><ChannelTile platform={channel.slug} size={18} />{channelName(channel)}</li>
-								{/each}
-							</ul>
-							<a class="pm-btn pm-btn--primary pm-art-band-btn" href={signupUrl}
-								>Start now for $0<ChevronsRight aria-hidden="true" /></a
-							>
-						</div>
-					</aside>
-					<ArticleBody blocks={secondHalf} />
-				{/if}
-			</div>
-			<div class="pm-art-author">
-				<span class="pm-art-author-mark" aria-hidden="true"
-					><img src="/assets/brand/logo-dark.svg" alt="" width="44" height="44" /></span
-				>
-				<div>
-					<b>PostMovo team</b>
-					<p>We build PostMovo, the social media scheduler your AI agent can drive.</p>
+	{#if blog}<BlogNav />{/if}
+	<article>
+		<header class="pm-art-hero">
+			<div class="pm-wrap pm-art-hero-grid">
+				<div class="pm-art-head">
+					<nav class="pm-art-crumbs" aria-label="Breadcrumb">
+						<ol>
+							<li><a href={section.href}>{section.label}</a></li>
+							{#if topic}
+								<li>
+									<ChevronRight aria-hidden="true" /><a href={topicPath(topic.slug)}>{topic.name}</a
+									>
+								</li>
+							{/if}
+						</ol>
+					</nav>
+					<div class="pm-art-meta">
+						{#if topic}
+							<TopicPill {topic} link />
+						{:else}
+							<span class="pm-art-label">{section.label}</span>
+						{/if}
+						<time datetime={date}>{formatShortDate(date)}</time>
+					</div>
+					<h1>{title}</h1>
+					<p class="pm-art-lead">{summary}</p>
+					<span class="pm-art-read">{minutes} minute read</span>
+					<div class="pm-art-by">
+						<AuthorAvatar author={author.slug} size={52} />
+						<span>{author.name}</span>
+					</div>
 				</div>
+				<img class="pm-art-cover" src={coverSrc(cover)} alt={title} width="1280" height="720" />
 			</div>
-		</article>
-		<aside class="pm-art-side" aria-label="Try PostMovo">
-			<div class="pm-art-promo">
-				<span class="pm-art-promo-mark" aria-hidden="true"
-					><img src="/assets/brand/logo-dark.svg" alt="" width="34" height="34" /></span
-				>
-				<h2>Let your AI agent run your social media</h2>
-				<p>Plan, write and schedule posts from Claude, ChatGPT or Cursor, and review them first.</p>
-				<ul>
-					<li><Check aria-hidden="true" />Schedule to {channelList.length} networks at once</li>
-					<li><Check aria-hidden="true" />Let AI draft posts for you</li>
-					<li><Check aria-hidden="true" />See what works in Insights</li>
-					<li><Check aria-hidden="true" />{trialDays}-day free trial</li>
-				</ul>
-				<a class="pm-art-promo-btn" href={signupUrl}>Start a {trialDays}-day trial for $0</a>
+		</header>
+
+		<div class="pm-wrap pm-art">
+			<div class="pm-art-rail"><ShareRail {url} {title} /></div>
+			<div class="pm-art-main">
+				{#if sections.length > 2}
+					<nav class="pm-art-toc" aria-labelledby="pm-art-toc-title">
+						<h2 id="pm-art-toc-title">In this article</h2>
+						<ol>
+							{#each sections as item (item.id)}
+								<li><a href="#{item.id}">{item.text}</a></li>
+							{/each}
+						</ol>
+					</nav>
+				{/if}
+				<div class="pm-art-body">
+					<ArticleBody {blocks} />
+				</div>
+				<div class="pm-art-author">
+					<AuthorAvatar author={author.slug} size={76} />
+					<div>
+						<b>{author.name}</b>
+						<p>
+							{author.name} is a pen name of the PostMovo team. We build PostMovo, the social media scheduler
+							your AI agent can drive.
+						</p>
+					</div>
+				</div>
+				<aside class="pm-art-try" aria-labelledby="pm-art-try-title">
+					<h2 id="pm-art-try-title">Try PostMovo for free</h2>
+					<p>
+						Schedule to {channelList.length} networks from one calendar, by hand or through your AI agent.
+						It is free for up to {freeChannels} channels.
+					</p>
+					<a class="pm-btn pm-btn--primary" href={signupUrl}
+						>Get started for free<ChevronsRight aria-hidden="true" /></a
+					>
+				</aside>
 			</div>
-			<a class="pm-art-video" href="/blog/schedule-youtube-shorts-with-claude">
-				<span>See PostMovo in action</span>
-				<img src={art.videoBanner} alt="" width="1280" height="720" loading="lazy" />
-			</a>
-		</aside>
-	</div>
+		</div>
+	</article>
 
 	{#if related.length}
 		<section class="pm-art-related" aria-labelledby="pm-art-related-title">
 			<div class="pm-wrap">
-				<h2 id="pm-art-related-title">Related posts</h2>
+				<h2 id="pm-art-related-title">Related articles</h2>
 				<ul>
-					{#each related as item (item.href)}
-						<li><PostCard {...item} /></li>
+					{#each related as card (card.href)}
+						<li><PostCard {card} /></li>
 					{/each}
 				</ul>
 			</div>
 		</section>
 	{/if}
+
+	{#if blog}<TopicCloud />{/if}
 </div>
 
 <style>
-	.pm-art {
-		display: grid;
-		grid-template-columns: minmax(0, 720px) 300px;
-		justify-content: center;
-		gap: 64px;
-		padding-block: 40px 60px;
+	.pm-art-hero {
+		background: #131313;
+		border-bottom: 1px solid var(--pm-line);
+		padding-block: 56px 64px;
 	}
-	.pm-art-main {
+	.pm-art-hero-grid {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 22px;
-		align-content: start;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		align-items: center;
+		gap: 64px;
+	}
+	.pm-art-head {
+		display: grid;
+		justify-items: start;
+		gap: 18px;
 		min-width: 0;
 	}
-	.pm-art-back {
+	.pm-art-crumbs ol {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		font-size: 15px;
+	}
+	.pm-art-crumbs li {
 		display: inline-flex;
 		align-items: center;
-		gap: 6px;
-		justify-self: start;
+	}
+	.pm-art-crumbs a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 32px;
 		color: var(--pm-muted);
 		text-decoration: none;
+	}
+	.pm-art-crumbs a:hover {
+		color: var(--pm-fg);
+	}
+	.pm-art-crumbs :global(svg) {
+		width: 16px;
+		height: 16px;
+		margin-inline: 6px;
+		color: var(--pm-faint);
+	}
+	.pm-art-meta {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		width: 100%;
+		font-size: 15px;
+		color: var(--pm-muted);
+	}
+	.pm-art-label {
+		padding: 3px 9px;
+		border-radius: 6px;
+		background: rgb(255 255 255 / 0.1);
+		color: var(--pm-fg);
+		font-size: 13px;
 		font-weight: 600;
-		min-height: 44px;
 	}
-	.pm-art-back :global(svg) {
-		width: 18px;
-		height: 18px;
+	.pm-art-head h1 {
+		font-size: clamp(32px, 3.6vw, 48px);
+		line-height: 1.12;
+		letter-spacing: -0.03em;
+		text-wrap: balance;
 	}
-	.pm-art h1 {
-		font-size: clamp(30px, 3.2vw, 42px);
-		line-height: 1.15;
-		letter-spacing: -0.025em;
+	.pm-art-lead {
+		font-size: 19px;
+		line-height: 1.55;
+		color: #d4d4d4;
+	}
+	.pm-art-read {
+		font-size: 15px;
+		color: var(--pm-muted);
+	}
+	.pm-art-by {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		margin-top: 10px;
+		font-weight: 600;
 	}
 	.pm-art-cover {
 		display: block;
 		width: 100%;
 		height: auto;
-		border-radius: 14px;
-		margin-top: 6px;
+		aspect-ratio: 16 / 9;
+		object-fit: cover;
+		border-radius: 20px;
 	}
-	.pm-art-lead {
-		font-size: 19px;
-		line-height: 1.6;
-		color: var(--pm-fg);
-	}
-	.pm-art-body :global(.pm-prose) {
-		font-size: 17px;
-	}
-	.pm-art-body :global(.pm-prose > h2:first-child) {
-		margin-top: 1.6em;
-	}
-	.pm-art-band {
-		margin-block: 64px;
+
+	.pm-art {
 		display: grid;
-		gap: 22px;
-	}
-	.pm-art-band h2 {
-		text-align: center;
-		font-size: clamp(26px, 2.6vw, 34px);
-		line-height: 1.15;
-	}
-	.pm-art-band-card {
-		display: grid;
-		gap: 22px;
-		padding: 24px;
-		border-radius: 18px;
-		background: linear-gradient(160deg, #5b2be0 0%, #4316b8 55%, #2a0f86 100%);
-	}
-	.pm-art-band ul {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: flex;
-		flex-wrap: wrap;
-		gap: 8px;
-	}
-	.pm-art-band li {
-		display: inline-flex;
-		align-items: center;
-		gap: 7px;
-		padding: 5px 12px 5px 6px;
-		border-radius: 999px;
-		background: rgb(0 0 0 / 0.25);
-		font-size: 13.5px;
-	}
-	.pm-art-band-btn {
+		grid-template-columns: 44px minmax(0, 760px) 44px;
 		justify-content: center;
-		width: 100%;
+		gap: 72px;
+		padding-block: 56px 40px;
+	}
+	.pm-art-rail {
+		position: sticky;
+		top: 108px;
+		align-self: start;
+	}
+	.pm-art-main {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		min-width: 0;
+	}
+	.pm-art-toc {
+		margin-bottom: 36px;
+		padding: 22px 26px;
+		border: 1px solid var(--pm-line);
+		border-radius: 16px;
+		background: #151515;
+	}
+	.pm-art-toc h2 {
+		font-size: 17px;
+		letter-spacing: 0;
+		margin-bottom: 10px;
+	}
+	.pm-art-toc ol {
+		display: grid;
+		gap: 2px;
+		margin: 0;
+		padding-inline-start: 22px;
+		color: var(--pm-faint);
+	}
+	.pm-art-toc a {
+		display: inline-block;
+		padding-block: 5px;
+		color: #c4a1ff;
+		text-underline-offset: 3px;
+	}
+	.pm-art-body :global(.pm-prose > :first-child) {
+		margin-top: 0;
+	}
+	.pm-art-body :global(.pm-prose h2) {
+		scroll-margin-top: 100px;
 	}
 	.pm-art-author {
 		display: flex;
 		gap: 20px;
 		align-items: center;
-		margin-top: 40px;
+		margin-top: 56px;
 		padding: 26px;
 		border-radius: 18px;
-		background: #1c1c1c;
+		background: #1a1a1a;
 		border: 1px solid #2a2a2a;
-	}
-	.pm-art-author-mark {
-		display: grid;
-		place-items: center;
-		width: 76px;
-		height: 76px;
-		border-radius: 50%;
-		background: #2a2a2a;
-		flex: none;
 	}
 	.pm-art-author b {
 		font-family: var(--pm-font-display);
-		font-size: 24px;
+		font-size: 20px;
 	}
 	.pm-art-author p {
 		margin-top: 4px;
 		color: var(--pm-muted);
-		font-size: 16px;
 	}
-
-	.pm-art-side {
-		display: grid;
-		gap: 14px;
-		align-content: start;
-		position: sticky;
-		top: 96px;
-		align-self: start;
-	}
-	.pm-art-promo {
+	.pm-art-try {
 		display: grid;
 		justify-items: center;
-		gap: 12px;
-		padding: 26px 22px 22px;
-		border-radius: 18px;
+		gap: 14px;
+		margin-top: 56px;
+		padding-block: 44px;
+		border-block: 1px solid var(--pm-line-strong);
 		text-align: center;
-		background: linear-gradient(165deg, #7c3aed 0%, #6d28d9 45%, #4c1d95 100%);
 	}
-	.pm-art-promo-mark {
-		display: grid;
-		place-items: center;
-		width: 58px;
-		height: 58px;
-		border-radius: 50%;
-		background: #fff;
+	.pm-art-try h2 {
+		font-size: 30px;
 	}
-	.pm-art-promo h2 {
-		font-size: 22px;
-		line-height: 1.2;
+	.pm-art-try p {
+		max-width: 520px;
+		color: #d4d4d4;
+		font-size: 17px;
+		line-height: 1.5;
 	}
-	.pm-art-promo p {
-		font-size: 14px;
-		color: rgb(255 255 255 / 0.86);
-	}
-	.pm-art-promo ul {
-		list-style: none;
-		margin: 4px 0;
-		padding: 0;
-		display: grid;
-		gap: 8px;
-		justify-self: stretch;
-		text-align: start;
-		font-size: 14px;
-	}
-	.pm-art-promo li {
-		display: flex;
-		gap: 8px;
-		align-items: center;
-	}
-	.pm-art-promo li :global(svg) {
-		width: 16px;
-		height: 16px;
-		flex: none;
-	}
-	.pm-art-promo-btn {
-		display: block;
-		width: 100%;
-		padding: 12px 16px;
-		border-radius: 999px;
-		background: #fff;
-		color: #111;
-		font-weight: 700;
-		font-size: 15px;
-		text-decoration: none;
-	}
-	.pm-art-promo-btn:hover {
-		background: #ede7ff;
-	}
-	.pm-art-video {
-		display: grid;
-		gap: 8px;
-		padding: 10px;
-		border-radius: 14px;
-		background: #1a1a1a;
-		border: 1px solid #2a2a2a;
-		color: var(--pm-fg);
-		text-decoration: none;
-		font-size: 13px;
-		font-weight: 600;
-	}
-	.pm-art-video img {
-		display: block;
-		width: 100%;
-		height: auto;
-		border-radius: 8px;
+	.pm-art-try .pm-btn {
+		margin-top: 8px;
 	}
 
 	.pm-art-related {
-		padding-block: 40px 110px;
+		padding-block: 60px 70px;
 	}
 	.pm-art-related h2 {
-		text-align: center;
-		font-size: clamp(28px, 2.8vw, 38px);
-		margin-bottom: 32px;
+		margin-bottom: 28px;
+		font-size: clamp(28px, 3vw, 38px);
+		letter-spacing: -0.02em;
 	}
 	.pm-art-related ul {
-		list-style: none;
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 20px;
 		margin: 0;
 		padding: 0;
-		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: 10px;
+		list-style: none;
 	}
 
-	@media (max-width: 1100px) {
-		.pm-art {
-			grid-template-columns: minmax(0, 720px);
+	@media (max-width: 1000px) {
+		.pm-art-hero {
+			padding-block: 36px 44px;
 		}
-		.pm-art-side {
+		.pm-art-hero-grid {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 32px;
+		}
+		.pm-art {
+			grid-template-columns: minmax(0, 760px);
+			gap: 20px;
+			padding-top: 28px;
+		}
+		.pm-art-rail {
 			position: static;
-			grid-template-columns: 1fr 1fr;
-			max-width: 720px;
+		}
+		.pm-art-related ul {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
 	}
-	@media (max-width: 760px) {
-		.pm-art-side,
+	@media (max-width: 640px) {
 		.pm-art-related ul {
 			grid-template-columns: minmax(0, 1fr);
 		}
@@ -375,7 +373,7 @@
 			align-items: flex-start;
 		}
 		.pm-art-lead {
-			font-size: 17.5px;
+			font-size: 17px;
 		}
 	}
 </style>

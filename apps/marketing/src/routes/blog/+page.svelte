@@ -1,5 +1,7 @@
 <script lang="ts">
 	import BlogPage from '../_postmovo/BlogPage.svelte';
+
+	let { data } = $props();
 </script>
 
-<BlogPage />
+<BlogPage cards={data.cards} />

@@ -513,6 +513,54 @@ export const postmovoChannels = [
   },
 ];
 
+/**
+ * Product areas with a page at `/features/<slug>`, in menu order. `name` and `menu` are the
+ * navigation label and its one-line description; `title` and `description` are the page's search
+ * title and summary. The page copy lives in `apps/marketing/src/routes/_postmovo/content/features.ts`.
+ */
+export const postmovoFeatures = [
+  {
+    slug: "publish",
+    name: "Publish",
+    menu: "Plan and schedule posts on a drag-and-drop calendar",
+    title: "Social media calendar and post scheduler",
+    description:
+      "Plan a week of posts on a drag-and-drop calendar, give each channel its own queue and posting times, and publish to every network from one place.",
+  },
+  {
+    slug: "create",
+    name: "Create",
+    menu: "Collect ideas on a board and turn them into posts",
+    title: "Content ideas board for social media",
+    description:
+      "Save post ideas on a board, tag them, reuse templates and turn the best ideas into a version for each channel when you are ready.",
+  },
+  {
+    slug: "community",
+    name: "Community",
+    menu: "Answer comments from your channels in one inbox",
+    title: "Social media inbox for comments",
+    description:
+      "Read and answer comments from your channels in one inbox, with saved replies for the questions you get every week, so no question waits for days.",
+  },
+  {
+    slug: "insights",
+    name: "Insights",
+    menu: "See which posts and channels work best",
+    title: "Social media analytics and reports",
+    description:
+      "See views, engagement, followers and watch time for your channels, sort posts to find what worked, and export a PDF or Markdown report.",
+  },
+  {
+    slug: "collaborate",
+    name: "Collaborate",
+    menu: "Invite your team and approve posts before they go out",
+    title: "Social media collaboration and approvals",
+    description:
+      "Invite your team, choose who writes and who approves, and review every post before it goes out, in one shared workspace.",
+  },
+];
+
 /** Product updates, newest first. Each body is `apps/marketing/src/routes/_postmovo/content/news/<slug>.md`. */
 export const postmovoNews = [
   {
@@ -557,6 +605,153 @@ export const postmovoNews = [
   },
 ];
 
+/**
+ * Pen names the blog and news are published under, each with an illustrated avatar at
+ * `assets/marketing/postmovo/authors/<slug>.webp`. They are bylines of the PostMovo team, not
+ * real people, and every article says so beside the name.
+ */
+export const postmovoAuthors = [
+  { slug: "maya-lindqvist", name: "Maya Lindqvist" },
+  { slug: "daniel-okafor", name: "Daniel Okafor" },
+  { slug: "sofia-marchetti", name: "Sofia Marchetti" },
+  { slug: "kenji-watanabe", name: "Kenji Watanabe" },
+  { slug: "priya-nair", name: "Priya Nair" },
+  { slug: "lucas-ferreira", name: "Lucas Ferreira" },
+  { slug: "hannah-becker", name: "Hannah Becker" },
+  { slug: "omar-haddad", name: "Omar Haddad" },
+  { slug: "chloe-tremblay", name: "Chloe Tremblay" },
+  { slug: "tomasz-kowalski", name: "Tomasz Kowalski" },
+  { slug: "aisha-rahman", name: "Aisha Rahman" },
+  { slug: "ethan-brooks", name: "Ethan Brooks" },
+  { slug: "mei-lin-chen", name: "Mei Lin Chen" },
+  { slug: "mateo-alvarez", name: "Mateo Alvarez" },
+  { slug: "nora-eriksen", name: "Nora Eriksen" },
+  { slug: "kwame-mensah", name: "Kwame Mensah" },
+  { slug: "elena-petrova", name: "Elena Petrova" },
+  { slug: "arjun-mehta", name: "Arjun Mehta" },
+  { slug: "zoe-papadakis", name: "Zoe Papadakis" },
+  { slug: "liam-oconnor", name: "Liam O'Connor" },
+];
+
+/**
+ * The pen name of a post or news item. An `author` slug on the item wins; otherwise the item's
+ * slug picks one, so the choice looks random and stays the same after the post is out.
+ */
+export function postmovoAuthorFor(item) {
+  const named = postmovoAuthors.find((author) => author.slug === item.author);
+  if (named) return named;
+  let hash = 0;
+  for (const character of item.slug) hash = (hash * 31 + character.codePointAt(0)) % 2147483647;
+  return postmovoAuthors[hash % postmovoAuthors.length];
+}
+
+/**
+ * Blog topics, in the order the blog lists them. A post names its topics by slug; the first one
+ * is its category, shown on its card and in its breadcrumb. `nav` topics sit in the blog's bar.
+ */
+export const postmovoTopics = [
+  {
+    slug: "ai-agents",
+    name: "AI agents",
+    color: "#c084fc",
+    nav: true,
+    title: "AI agents for social media",
+    description:
+      "How to let Claude, ChatGPT and other AI agents draft, schedule and publish your social media posts while you keep the final say.",
+  },
+  {
+    slug: "social-media-marketing",
+    name: "Social media marketing",
+    color: "#60a5fa",
+    nav: true,
+    title: "Social media marketing",
+    description:
+      "Practical guides to planning posts, writing a version for each network and keeping a schedule you can sustain.",
+  },
+  {
+    slug: "video",
+    name: "Video",
+    color: "#4ade80",
+    nav: true,
+    title: "Short-form video",
+    description:
+      "How to plan, cut and schedule Shorts, Reels and TikToks, and get more posts out of every video you record.",
+  },
+  {
+    slug: "analytics",
+    name: "Analytics",
+    color: "#fbbf24",
+    nav: true,
+    title: "Social media analytics",
+    description:
+      "Which social media numbers to read, how to compare posts fairly and when to change what you post.",
+  },
+  {
+    slug: "developers",
+    name: "Developers",
+    color: "#22d3ee",
+    nav: true,
+    title: "Social media for developers",
+    description:
+      "Post from the terminal, a script or your own app with the PostMovo MCP server, CLI and REST API.",
+  },
+  {
+    slug: "youtube",
+    name: "YouTube",
+    color: "#f87171",
+    title: "YouTube scheduling and growth",
+    description:
+      "Guides to scheduling YouTube videos and Shorts, writing titles and descriptions, and posting on a steady rhythm.",
+  },
+  {
+    slug: "tiktok",
+    name: "TikTok",
+    color: "#f472b6",
+    title: "TikTok scheduling and growth",
+    description:
+      "Guides to scheduling TikTok videos and adapting clips you already posted elsewhere.",
+  },
+  {
+    slug: "instagram",
+    name: "Instagram",
+    color: "#e879f9",
+    title: "Instagram scheduling and growth",
+    description:
+      "Guides to scheduling Instagram posts, Reels and Stories and writing captions that fit the network.",
+  },
+  {
+    slug: "linkedin",
+    name: "LinkedIn",
+    color: "#38bdf8",
+    title: "LinkedIn scheduling and growth",
+    description: "Guides to writing and scheduling LinkedIn posts for a person or a company page.",
+  },
+  {
+    slug: "x",
+    name: "X (Twitter)",
+    color: "#d4d4d8",
+    title: "X (Twitter) scheduling and growth",
+    description:
+      "Guides to scheduling posts and threads on X and keeping them short enough to read.",
+  },
+  {
+    slug: "claude",
+    name: "Claude",
+    color: "#fb923c",
+    title: "Claude for social media",
+    description:
+      "Prompts and setups for running your social media from Claude, Claude Desktop and Claude Code.",
+  },
+  {
+    slug: "mcp",
+    name: "MCP",
+    color: "#a78bfa",
+    title: "MCP for social media",
+    description:
+      "How the Model Context Protocol connects AI assistants to your social media schedule, and what to ask once it does.",
+  },
+];
+
 /** Blog posts, newest first. Each body is `apps/marketing/src/routes/_postmovo/content/blog/<slug>.md`. */
 export const postmovoPosts = [
   {
@@ -564,7 +759,7 @@ export const postmovoPosts = [
     title: "How to schedule YouTube Shorts with Claude",
     date: "2026-12-20",
     cover: "blog-1",
-    tag: "AI agents",
+    topics: ["ai-agents", "youtube", "video", "claude"],
     summary:
       "Connect Claude to PostMovo once, then ask it to title, describe and schedule a week of Shorts. The prompts and the review step that keep you in control.",
   },
@@ -573,7 +768,7 @@ export const postmovoPosts = [
     title: "An AI social media manager for a one-person company",
     date: "2026-12-18",
     cover: "blog-2",
-    tag: "Workflows",
+    topics: ["ai-agents", "social-media-marketing"],
     summary:
       "What to hand to an AI agent, what to keep for yourself, and a weekly routine that takes twenty minutes.",
   },
@@ -582,7 +777,7 @@ export const postmovoPosts = [
     title: "Post from the terminal with Claude Code",
     date: "2026-12-16",
     cover: "blog-3",
-    tag: "Developers",
+    topics: ["developers", "ai-agents", "claude", "mcp"],
     summary:
       "Turn a changelog or a merged pull request into scheduled posts without opening a browser.",
   },
@@ -591,7 +786,7 @@ export const postmovoPosts = [
     title: "Cross-post to every network without sounding like a robot",
     date: "2026-12-14",
     cover: "blog-4",
-    tag: "Strategy",
+    topics: ["social-media-marketing", "youtube", "tiktok", "instagram", "linkedin", "x"],
     summary:
       "One idea, a version per network: what to change for YouTube, TikTok, Instagram, LinkedIn and X, and what to leave alone.",
   },
@@ -600,7 +795,7 @@ export const postmovoPosts = [
     title: "Read your social numbers in ten minutes a week",
     date: "2026-12-12",
     cover: "blog-5",
-    tag: "Analytics",
+    topics: ["analytics", "social-media-marketing"],
     summary:
       "The three numbers worth checking every week, how to compare posts fairly, and when to change your schedule.",
   },
@@ -609,7 +804,7 @@ export const postmovoPosts = [
     title: "Turn one long video into a week of Shorts, Reels and TikToks",
     date: "2026-12-10",
     cover: "blog-6",
-    tag: "Video",
+    topics: ["video", "youtube", "tiktok", "instagram"],
     summary:
       "Find the moments worth cutting, export them once, and give each network the version it wants.",
   },

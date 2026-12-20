@@ -19,6 +19,7 @@
 	import TeamMock from './TeamMock.svelte';
 	import TerminalMock from './TerminalMock.svelte';
 	import { art } from './art';
+	import { pricingLine } from './pricing';
 	import {
 		agents,
 		channelList,
@@ -26,9 +27,7 @@
 		channelNameBySlug,
 		docsLinks,
 		mcpUrl,
-		pricePerChannel,
-		signupUrl,
-		trialDays
+		signupUrl
 	} from './site';
 
 	const heroAgents = [
@@ -160,14 +159,12 @@
 		{
 			question: 'Can I work with a team?',
 			answer: [
-				'Yes. Invite teammates to your workspace at no extra cost. Roles decide who can publish and who drafts for approval.'
+				'Yes. The Team plan has unlimited team members, access levels and content approval, so a post can wait for review before it goes out.'
 			]
 		},
 		{
 			question: 'How much does PostMovo cost?',
-			answer: [
-				`$${pricePerChannel} per connected channel per month, with every feature included. Start with a ${trialDays}-day free trial.`
-			]
+			answer: [pricingLine]
 		}
 	];
 </script>
@@ -194,7 +191,7 @@
 				{channelList.length} networks, and you review everything in one visual calendar.
 			</p>
 			<a class="pm-btn pm-btn--primary pm-btn--lg" href={signupUrl}
-				>Start a {trialDays}-day trial for $0<ChevronsRight aria-hidden="true" /></a
+				>Get started for free<ChevronsRight aria-hidden="true" /></a
 			>
 			<ul class="pm-hero-channels" aria-label="Supported channels">
 				{#each channelList as channel (channel.slug)}
@@ -324,7 +321,7 @@
 	</section>
 
 	<!-- Agents -->
-	<section class="pm-section" aria-labelledby="pm-ai-title">
+	<section class="pm-section" aria-labelledby="pm-ai-title" id="agents">
 		<div class="pm-wrap">
 			<h2 id="pm-ai-title" class="pm-title">
 				Power your content<br />with
@@ -515,6 +512,9 @@
 								Write a post once and publish it to every channel you pick, on the schedule you set.
 								Preview it all in a visual calendar before it goes out.
 							</p>
+							<a class="pm-bento-more" href="/features/publish"
+								>Explore Publish<ArrowRight aria-hidden="true" /></a
+							>
 						</div>
 						<CalendarMock />
 					</div>
@@ -526,6 +526,9 @@
 								Use Claude, ChatGPT, Claude Code, Codex, Cursor or OpenClaw to create and manage
 								content through PostMovo.
 							</p>
+							<a class="pm-bento-more" href="/agents"
+								>Explore AI agents<ArrowRight aria-hidden="true" /></a
+							>
 						</div>
 						<div class="pm-agents-panel" aria-hidden="true">
 							{#each floatingAgents as item, index (item.icon)}
@@ -545,6 +548,9 @@
 							Collect ideas on a board, tag them, and turn the best ones into posts when you're
 							ready.
 						</p>
+						<a class="pm-bento-more" href="/features/create"
+							>Explore Create<ArrowRight aria-hidden="true" /></a
+						>
 					</div>
 					<IdeasMock />
 				</div>
@@ -554,9 +560,12 @@
 							<span class="pm-pill">Organizing</span>
 							<h3>Built for teams</h3>
 							<p>
-								Invite your team, decide who publishes and who drafts for approval, and keep every
-								channel in one workspace.
+								Invite your team, decide who writes and who approves, and keep every channel in one
+								workspace.
 							</p>
+							<a class="pm-bento-more" href="/features/collaborate"
+								>Explore Collaborate<ArrowRight aria-hidden="true" /></a
+							>
 						</div>
 						<TeamMock />
 					</div>
@@ -568,6 +577,9 @@
 								Answer comments from YouTube, Instagram, Facebook and more without opening five
 								apps, so no question waits for days.
 							</p>
+							<a class="pm-bento-more" href="/features/community"
+								>Explore Community<ArrowRight aria-hidden="true" /></a
+							>
 						</div>
 						<InboxMock />
 					</div>
@@ -577,6 +589,9 @@
 						<span class="pm-pill">Analytics</span>
 						<h3>Comprehensive analytics</h3>
 						<p>See which posts and channels perform best, then double down on what works.</p>
+						<a class="pm-bento-more" href="/features/insights"
+							>Explore Insights<ArrowRight aria-hidden="true" /></a
+						>
 					</div>
 					<AnalyticsMock />
 				</div>
@@ -1362,5 +1377,18 @@
 		.pm-wall-row[data-row='1'] {
 			translate: 43px 0;
 		}
+	}
+	.pm-bento-more {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		min-height: 44px;
+		color: var(--pm-fg);
+		font-weight: 600;
+		text-underline-offset: 4px;
+	}
+	.pm-bento-more :global(svg) {
+		width: 18px;
+		height: 18px;
 	}
 </style>
