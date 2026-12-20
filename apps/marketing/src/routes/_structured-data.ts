@@ -58,11 +58,19 @@ function breadcrumbData(entry: MarketingRouteEntry) {
 	};
 }
 
+function articleType(path: string) {
+	if (path.startsWith('/guides/')) return 'Article';
+	if (path.startsWith('/blog/')) return 'BlogPosting';
+	if (path.startsWith('/news/')) return 'NewsArticle';
+	return undefined;
+}
+
 function articleData(entry: MarketingRouteEntry) {
-	if (!entry.path.startsWith('/guides/')) return undefined;
+	const type = articleType(entry.path);
+	if (!type) return undefined;
 	const article = {
 		'@id': `${entry.canonical}#article`,
-		'@type': 'Article',
+		'@type': type,
 		headline: entry.socialTitle,
 		description: entry.description,
 		url: entry.canonical,
@@ -73,7 +81,11 @@ function articleData(entry: MarketingRouteEntry) {
 		mainEntityOfPage: { '@id': `${entry.canonical}#webpage` },
 		about: { '@id': softwareId }
 	};
-	return entry.lastModified ? { ...article, dateModified: entry.lastModified } : article;
+	if (!entry.lastModified) return article;
+	// Blog and news dates are publication dates; guides record their last review.
+	return type === 'Article'
+		? { ...article, dateModified: entry.lastModified }
+		: { ...article, datePublished: entry.lastModified, dateModified: entry.lastModified };
 }
 
 // Prices come from the plan catalogue so markup never drifts from checkout.

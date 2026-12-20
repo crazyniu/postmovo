@@ -6,18 +6,13 @@
 		<link rel="icon" type="image/svg+xml" href="/icon.svg" fetchpriority="low" />
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-		<meta name="theme-color" content="#faf9f7" />
+		<meta name="theme-color" content="#0e0e0e" />
 		<script>
 			(() => {
 				// Entrance motion plays on a full page load only; the layout clears this after in-site navigation.
 				document.documentElement.classList.add('landing');
-				try {
-					const mode = localStorage.getItem('mode-watcher-mode');
-					const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-					document.documentElement.classList.toggle('dark', mode ? mode === 'dark' : prefersDark);
-				} catch {
-					/* no-op */
-				}
+				// PostMovo's public site is dark only.
+				document.documentElement.classList.add('dark');
 			})();
 		</script>
 		%sveltekit.head%

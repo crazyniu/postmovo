@@ -42,7 +42,7 @@
 	];
 </script>
 
-<div class="pm-site">
+<div class="pm-site pm-page">
 	<section class="pm-contact">
 		<div class="pm-wrap">
 			<h1>Contact us</h1>
@@ -64,10 +64,11 @@
 
 <style>
 	.pm-contact {
-		padding: 72px 0 0;
+		padding: 88px 0 110px;
+		background: radial-gradient(50% 50% at 50% 0%, rgb(61 90 254 / 0.26), transparent 70%);
 	}
 	.pm-contact h1 {
-		font-size: 52px;
+		font-size: clamp(40px, 5vw, 60px);
 		text-align: center;
 	}
 	.pm-contact-lead {
@@ -94,8 +95,8 @@
 		width: 42px;
 		height: 42px;
 		border-radius: 12px;
-		background: var(--pm-soft);
-		color: var(--pm-soft-ink);
+		background: var(--pm-grad-blue);
+		color: #fff;
 		display: grid;
 		place-items: center;
 	}

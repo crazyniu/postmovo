@@ -6,6 +6,10 @@
     ".": {
       "types": "./src/index.d.ts",
       "default": "./src/index.js"
+    },
+    "./postmovo-site": {
+      "types": "./src/postmovo-site.d.ts",
+      "default": "./src/postmovo-site.js"
     }
   },
   "dependencies": {

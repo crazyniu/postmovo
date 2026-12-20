@@ -1,0 +1,112 @@
+<script lang="ts">
+	import { avatars } from './art';
+
+	// Team members and their roles, with sample people.
+	const people = [
+		{ name: 'Maya Ortiz', handle: 'maya@studio.co', role: 'Owner', avatar: 0 },
+		{ name: 'Arjun Rao', handle: 'arjun@studio.co', role: 'Admin', avatar: 5 },
+		{ name: 'Ellen Hart', handle: 'ellen@studio.co', role: 'Editor', avatar: 2, active: true },
+		{ name: 'Mina Cho', handle: 'mina@studio.co', role: 'Needs approval', avatar: 4 }
+	];
+</script>
+
+<div class="pm-team pm-window" aria-hidden="true">
+	<div class="pm-team-head"><b>Team</b><span>+ Invite</span></div>
+	{#each people as person (person.name)}
+		<div class="pm-team-row" data-active={person.active ? '' : undefined}>
+			<img src={avatars[person.avatar]} alt="" width="34" height="34" loading="lazy" />
+			<div><b>{person.name}</b><span>{person.handle}</span></div>
+			<em data-role={person.role === 'Needs approval' ? 'wait' : person.role.toLowerCase()}
+				>{person.role}</em
+			>
+		</div>
+	{/each}
+</div>
+
+<style>
+	.pm-team {
+		padding: 16px;
+		display: grid;
+		gap: 8px;
+		text-align: start;
+	}
+	.pm-team-head {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		margin-bottom: 4px;
+	}
+	.pm-team-head span {
+		font-size: 12px;
+		font-weight: 650;
+		color: #fff;
+		background: var(--pm-brand);
+		border-radius: 999px;
+		padding: 4px 12px;
+	}
+	.pm-team {
+		background: #111;
+	}
+	.pm-team-row {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		background: #1c1c1c;
+		border: 1px solid rgb(255 255 255 / 0.06);
+		border-radius: 12px;
+		padding: 8px 10px;
+		transition: transform 0.2s;
+	}
+	.pm-team-row[data-active] {
+		border-color: transparent;
+		background: #612bd3;
+		box-shadow: 0 16px 34px -16px rgb(97 43 211 / 0.9);
+		transform: scale(1.03);
+	}
+	.pm-team-row img {
+		width: 34px;
+		height: 34px;
+		border-radius: 50%;
+		object-fit: cover;
+	}
+	.pm-team-row div {
+		display: grid;
+		flex: 1;
+		min-width: 0;
+		line-height: 1.3;
+	}
+	.pm-team-row span {
+		font-size: 11px;
+		color: var(--pm-muted);
+	}
+	.pm-team-row em {
+		font-style: normal;
+		font-size: 11px;
+		font-weight: 700;
+		border-radius: 999px;
+		padding: 3px 9px;
+		background: rgb(168 85 247 / 0.18);
+		color: #d8b4fe;
+		white-space: nowrap;
+	}
+	.pm-team-row em[data-role='admin'] {
+		background: rgb(91 140 255 / 0.18);
+		color: #a9c1ff;
+	}
+	.pm-team-row em[data-role='wait'] {
+		background: rgb(214 92 251 / 0.16);
+		color: #f0abfc;
+	}
+	.pm-team-row[data-active] span {
+		color: rgb(255 255 255 / 0.78);
+	}
+	.pm-team-row[data-active] em {
+		background: #fff;
+		color: #3b0f8f;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.pm-team-row {
+			transition: none;
+		}
+	}
+</style>

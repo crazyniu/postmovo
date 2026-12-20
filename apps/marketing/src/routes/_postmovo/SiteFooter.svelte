@@ -1,130 +1,223 @@
 <script lang="ts">
-	import ThemeImage from '../_components/ThemeImage.svelte';
-	import { docsLinks, sourceUrl } from './site';
+	import ChevronsRight from '@lucide/svelte/icons/chevrons-right';
+	import Plug from '@lucide/svelte/icons/plug';
+	import AgentIcon from './AgentIcon.svelte';
+	import { agents, docsLinks, docsUrl, signupUrl } from './site';
 
-	const columns = [
-		{
-			title: 'Product',
-			links: [
-				{ href: '/#features', label: 'Features' },
-				{ href: '/#channels', label: 'Channels' },
-				{ href: '/pricing', label: 'Pricing' }
-			]
-		},
-		{
-			title: 'Developers',
-			links: [
-				{ href: docsLinks.start, label: 'Documentation' },
-				{ href: docsLinks.api, label: 'REST API' },
-				{ href: docsLinks.mcp, label: 'MCP for AI assistants' },
-				{ href: docsLinks.reference, label: 'API reference' },
-				{ href: sourceUrl, label: 'Source code' }
-			]
-		},
-		{
-			title: 'Company',
-			links: [
-				{ href: '/contact', label: 'Contact' },
-				{ href: '/privacy', label: 'Privacy' },
-				{ href: '/terms', label: 'Terms' },
-				{ href: '/refunds', label: 'Refunds' },
-				{ href: '/privacy#data-deletion', label: 'Data deletion' }
-			]
-		}
+	const tools = [
+		{ href: docsLinks.api, label: 'API' },
+		{ href: docsLinks.cli, label: 'CLI' },
+		{ href: docsLinks.n8n, label: 'n8n node' },
+		{ href: docsLinks.sdk, label: 'TypeScript SDK' }
 	];
+	const resources = [
+		{ href: '/blog', label: 'Blog' },
+		{ href: '/news', label: 'News' },
+		{ href: docsUrl, label: 'Docs' },
+		{ href: '/channels', label: 'Channels' },
+		{ href: '/agents', label: 'AI agents' }
+	];
+	const company = [
+		{ href: '/pricing', label: 'Pricing' },
+		{ href: '/contact', label: 'Contact' },
+		{ href: '/terms', label: 'Terms of service' },
+		{ href: '/privacy', label: 'Privacy policy' },
+		{ href: '/refunds', label: 'Refunds' }
+	];
+	const year = 2026;
 </script>
 
+<section class="pm-site pm-ready" aria-labelledby="pm-ready-title">
+	<div class="pm-ready-copy">
+		<h2 id="pm-ready-title">Ready to get started?</h2>
+		<p>
+			Grow your social media presence with PostMovo.<br />Schedule, analyze, and engage with your
+			audience.
+		</p>
+		<a class="pm-btn pm-btn--primary" href={signupUrl}
+			>Start for $0<ChevronsRight aria-hidden="true" /></a
+		>
+	</div>
+	<div class="pm-ready-mark" aria-hidden="true">postmovo</div>
+</section>
 <footer class="pm-site pm-footer">
-	<div class="pm-wrap">
-		<div class="pm-footer-cols">
-			<div>
-				<a class="pm-footer-logo" href="/" aria-label="PostMovo home">
-					<ThemeImage
-						lightSrc="/assets/brand/logo.svg"
-						darkSrc="/assets/brand/logo-dark.svg"
-						alt=""
-						width={26}
-						height={26}
-					/>
-					<span>PostMovo</span>
-				</a>
-				<p class="pm-muted">Schedule posts and videos to every channel, from one queue.</p>
-			</div>
-			{#each columns as column (column.title)}
-				<nav aria-label={column.title}>
-					<h2>{column.title}</h2>
-					{#each column.links as link (link.href)}
-						<a href={link.href}>{link.label}</a>
-					{/each}
-				</nav>
+	<div class="pm-footer-grid">
+		<div class="pm-footer-brand">
+			<a class="pm-footer-logo" href="/" aria-label="PostMovo home">
+				<img src="/assets/brand/logo-dark.svg" alt="" width="34" height="34" />
+				<span>PostMovo</span>
+			</a>
+			<p>Agentic social media scheduler for founders and small teams.</p>
+		</div>
+		<nav aria-label="Tools">
+			<h2>Tools</h2>
+			{#each tools as link (link.href)}
+				<a href={link.href}>{link.label}</a>
 			{/each}
-		</div>
-		<div class="pm-footer-base">
-			<span>© {new Date().getFullYear()} PostMovo</span>
-			<span>Made for creators and small teams</span>
-		</div>
+		</nav>
+		<nav aria-label="AI agents">
+			<h2>AI Agents</h2>
+			{#each agents as agent (agent.slug)}
+				<a href="/agents/{agent.slug}"><AgentIcon icon={agent.icon} size={16} />{agent.name}</a>
+			{/each}
+			<a href="/mcp"><span class="pm-footer-glyph"><Plug aria-hidden="true" /></span>MCP Server</a>
+		</nav>
+		<nav aria-label="Resources">
+			<h2>Resources</h2>
+			{#each resources as link (link.href)}
+				<a href={link.href}>{link.label}</a>
+			{/each}
+		</nav>
+		<nav aria-label="Company">
+			<h2>Company</h2>
+			{#each company as link (link.href)}
+				<a href={link.href}>{link.label}</a>
+			{/each}
+		</nav>
+	</div>
+	<div class="pm-footer-bottom">
+		<span>© {year} PostMovo. All rights reserved.</span>
+		<a href="/privacy#data-deletion">Data deletion</a>
 	</div>
 </footer>
 
 <style>
-	.pm-footer {
-		border-top: 1px solid var(--pm-line);
-		padding: 56px 0 32px;
-		margin-top: 88px;
-		font-size: 14px;
+	.pm-ready {
+		position: relative;
+		overflow: hidden;
+		background: #1c1c1c;
+		border-radius: 40px 40px 0 0;
+		padding: 110px 24px 0;
+		text-align: center;
 	}
-	.pm-footer-cols {
+	.pm-ready h2 {
+		font-size: clamp(34px, 4.4vw, 54px);
+	}
+	.pm-ready p {
+		margin: 14px auto 32px;
+		color: var(--pm-muted);
+		font-size: 18px;
+		line-height: 1.45;
+	}
+	.pm-ready-mark {
+		margin: 50px auto 0;
+		font-family: var(--pm-font-display);
+		font-weight: 800;
+		font-size: min(20vw, 290px);
+		line-height: 0.74;
+		letter-spacing: -0.06em;
+		color: #d65cfb;
+		user-select: none;
+		height: 0.62em;
+		overflow: hidden;
+	}
+	.pm-footer {
+		background: var(--pm-bg);
+		padding: 72px 0 32px;
+	}
+	.pm-footer-grid {
+		max-width: 1280px;
+		margin-inline: auto;
+		padding-inline: 32px;
 		display: grid;
-		grid-template-columns: 1.4fr repeat(3, 1fr);
+		grid-template-columns: 1.7fr 0.9fr 1.1fr 0.8fr 0.8fr;
 		gap: 32px;
+	}
+	.pm-footer-brand {
+		align-self: end;
+		padding-bottom: 8px;
 	}
 	.pm-footer-logo {
 		display: inline-flex;
 		align-items: center;
-		gap: 9px;
+		gap: 10px;
+		font-family: var(--pm-font-display);
+		font-weight: 800;
+		font-size: 24px;
+		letter-spacing: -0.03em;
+		color: var(--pm-fg);
+		text-decoration: none;
+	}
+	.pm-footer-brand p {
+		margin-top: 12px;
+		color: var(--pm-fg);
+		max-width: 300px;
+		font-size: 15px;
+	}
+	h2 {
+		font-family: var(--pm-font);
+		font-size: 14px;
 		font-weight: 700;
-		font-size: 17px;
 		color: var(--pm-fg);
-		text-decoration: none;
-	}
-	.pm-footer p {
-		margin: 12px 0 0;
-		max-width: 260px;
-	}
-	.pm-footer h2 {
-		font-size: 13px;
-		margin: 0 0 10px;
 		letter-spacing: 0;
+		margin-bottom: 10px;
 	}
-	.pm-footer nav a {
-		display: block;
-		color: var(--pm-muted);
-		text-decoration: none;
-		padding: 5px 0;
+	nav {
+		display: grid;
+		align-content: start;
+		gap: 0;
 	}
-	.pm-footer nav a:hover {
+	nav a {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		min-height: 30px;
 		color: var(--pm-fg);
+		text-decoration: none;
+		font-size: 14.5px;
+		transition: color 0.15s;
 	}
-	.pm-footer-base {
+	nav a:hover {
+		color: var(--pm-pink);
+	}
+	.pm-footer-glyph {
+		display: grid;
+		place-items: center;
+		width: 16px;
+		height: 16px;
+		border-radius: 27%;
+		background: #fff;
+		color: #111;
+	}
+	.pm-footer-glyph :global(svg) {
+		width: 11px;
+		height: 11px;
+	}
+	.pm-footer-bottom {
+		max-width: 1280px;
+		margin: 48px auto 0;
+		padding: 24px 32px 0;
 		display: flex;
 		justify-content: space-between;
 		gap: 16px;
-		flex-wrap: wrap;
-		margin-top: 44px;
-		padding-top: 22px;
 		border-top: 1px solid var(--pm-line);
 		color: var(--pm-muted);
-		font-size: 13px;
+		font-size: 13.5px;
 	}
-	@media (max-width: 760px) {
-		.pm-footer {
-			margin-top: 56px;
-		}
-		.pm-footer-cols {
+	.pm-footer-bottom a {
+		color: var(--pm-muted);
+	}
+	@media (max-width: 960px) {
+		.pm-footer-grid {
 			grid-template-columns: 1fr 1fr;
 		}
-		.pm-footer-cols > div:first-child {
+		.pm-footer-brand {
 			grid-column: 1 / -1;
+			order: -1;
+		}
+	}
+	@media (max-width: 560px) {
+		.pm-ready {
+			padding-top: 72px;
+			border-radius: 28px 28px 0 0;
+		}
+		.pm-footer-grid {
+			padding-inline: 20px;
+			gap: 28px 16px;
+		}
+		.pm-footer-bottom {
+			flex-direction: column;
+			padding-inline: 20px;
 		}
 	}
 </style>
