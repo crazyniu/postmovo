@@ -81,7 +81,7 @@ func TestAdminOnlyFeatureRoutesKeepAuthenticationFirst(t *testing.T) {
 }
 
 func TestAdminOnlyOperationMatchesPathTemplates(t *testing.T) {
-	all := []string{"themes", "app_branding", "links", "messages", "creative_tools"}
+	all := []string{"themes", "app_branding", "links", "messages", "creative_tools", "stock_media"}
 	for _, tc := range []struct {
 		method, path string
 		hidden       bool
@@ -92,6 +92,7 @@ func TestAdminOnlyOperationMatchesPathTemplates(t *testing.T) {
 		{http.MethodGet, "/accounts/{account_id}/messaging/x", true},
 		{http.MethodGet, "/accounts/{id}", false},
 		{http.MethodGet, "/memes/templates", true},
+		{http.MethodGet, "/stock-media/search", true},
 		{http.MethodPost, "/publications/preview-text-card", true},
 		// Insights renders its share image through its own route.
 		{http.MethodPost, "/insights/share-card", false},
@@ -109,6 +110,8 @@ func TestAdminOnlyOperationMatchesPathTemplates(t *testing.T) {
 		require.Equal(t, tc.hidden, adminOnlyOperation(all, tc.method, tc.path), "%s %s", tc.method, tc.path)
 	}
 	require.False(t, adminOnlyOperation([]string{"studio"}, http.MethodGet, "/workspaces/{workspace_id}/links"))
+	// Free stock is its own area, so it stays open while the other creative tools are hidden.
+	require.False(t, adminOnlyOperation([]string{"creative_tools"}, http.MethodGet, "/stock-media/search"))
 }
 
 func listedMCPTools(t *testing.T, resp *httptest.ResponseRecorder) []string {

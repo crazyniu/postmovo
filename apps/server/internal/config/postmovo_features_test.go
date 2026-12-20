@@ -9,7 +9,7 @@ import (
 func TestAdminOnlyFeaturesDefaultToTheBufferScope(t *testing.T) {
 	cfg := Load()
 	require.Equal(t, []string{
-		"studio", "automations", "messages", "grow", "links", "media_library", "creative_tools",
+		"studio", "automations", "messages", "grow", "creative_tools",
 		"themes", "brand_kit", "app_branding", "sso", "audit_log", "public_profiles",
 		"social_sets", "extra_networks", "organization_settings",
 	}, cfg.AdminOnlyFeatures)

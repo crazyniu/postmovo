@@ -1,4 +1,6 @@
-// PostMovo fork: the networks Buffer offers. Other networks belong to the
+// PostMovo fork: the networks Buffer offers, plus Discord and Telegram, which
+// PostMovo's peers (Postiz, Zernio) offer and need no platform review. Other
+// networks belong to the
 // `extra_networks` area, which OPENPOST_ADMIN_ONLY_FEATURES can limit to the
 // instance admin.
 const bufferNetworks = new Set([
@@ -12,7 +14,9 @@ const bufferNetworks = new Set([
 	'threads',
 	'pinterest',
 	'mastodon',
-	'googlebusiness'
+	'googlebusiness',
+	'discord',
+	'telegram'
 ]);
 
 export function offeredNetworks<P extends { platform: string }>(

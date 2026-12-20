@@ -34,6 +34,12 @@
 	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { m } from '#lib/paraglide/messages.js';
 	import { toUserMessage } from '#lib/errors.ts';
+	// PostMovo fork: offer only the sources the viewer's feature areas allow.
+	import { createQuery } from '@tanstack/svelte-query';
+	import { stockProvidersQueryOptions } from '@openpost/query-catalog';
+	import { mediaQueryAPI } from '#lib/query/media.ts';
+	import { featureVisibilityQueryOptions } from '#lib/postmovo/shell.ts';
+	import { mediaSources } from '#lib/postmovo/media-sources.ts';
 	import type { VideoConstraint } from '#lib/video/types.ts';
 
 	let {
@@ -150,9 +156,27 @@
 		(mediaType === 'all' ? 0 : 1) + selectedTagIDs.length + (showUntagged ? 1 : 0)
 	);
 	let sort = $state<'newest' | 'oldest' | 'name' | 'size' | 'recently_used'>('newest');
-	const canUseCamera = $derived(mimeTypeAllowed('image'));
-	const canUseStock = $derived(mimeTypeAllowed('image') || mimeTypeAllowed('video'));
-	const canProbeMeme = $derived(Boolean(loadMemeEditor) && mimeTypeAllowed('image'));
+	// PostMovo fork: each extra source also needs its feature area, and stock a
+	// configured provider (an error keeps it, so the stock panel can explain).
+	const featureVisibility = createQuery(() => featureVisibilityQueryOptions());
+	const sources = $derived(mediaSources(featureVisibility.data?.hidden));
+	const stockProviders = createQuery(() => ({
+		...stockProvidersQueryOptions(mediaQueryAPI),
+		enabled: open && sources.stock
+	}));
+	const stockConfigured = $derived(
+		stockProviders.isError || (stockProviders.data?.providers?.length ?? 0) > 0
+	);
+	const canUseCamera = $derived(sources.camera && mimeTypeAllowed('image'));
+	const canUseStock = $derived(
+		sources.stock && stockConfigured && (mimeTypeAllowed('image') || mimeTypeAllowed('video'))
+	);
+	const canProbeMeme = $derived(
+		sources.meme && Boolean(loadMemeEditor) && mimeTypeAllowed('image')
+	);
+	const canCreateTemplate = $derived(sources.template && showCreate && mimeTypeAllowed('image'));
+	const canCreateDesign = $derived(sources.design && showCreate);
+	const canCreateVideo = $derived(sources.video && Boolean(onCreateVideo));
 	const canUseMeme = $derived(
 		canProbeMeme && (memeAvailability === 'available' || memeAvailability === 'degraded')
 	);
@@ -576,7 +600,7 @@
 				{/if}
 			</TabsList>
 		</Tabs>
-		{#if !useCompactNavigation && showCreate && mimeTypeAllowed('image')}
+		{#if !useCompactNavigation && canCreateTemplate}
 			<Button
 				variant="ghost"
 				size="sm"
@@ -585,7 +609,7 @@
 				onclick={createTemplate}><ThemeIcon role="editors" />{m.common_templates()}</Button
 			>
 		{/if}
-		{#if !useCompactNavigation && showCreate}
+		{#if !useCompactNavigation && canCreateDesign}
 			<Button
 				variant="ghost"
 				size="sm"
@@ -597,7 +621,7 @@
 				{m.media_picker_create()}
 			</Button>
 		{/if}
-		{#if !useCompactNavigation && onCreateVideo}
+		{#if !useCompactNavigation && canCreateVideo}
 			<Button
 				variant="ghost"
 				size="sm"
@@ -609,7 +633,7 @@
 				{selectedVideoForEditing ? m.media_edit_video_editor() : m.media_picker_create_video()}
 			</Button>
 		{/if}
-		{#if useCompactNavigation}
+		{#if useCompactNavigation && (canUseCamera || canUseStock || canUseMeme || canCreateTemplate || canCreateDesign || canCreateVideo)}
 			<DropdownMenu.Root>
 				<DropdownMenu.Trigger>
 					{#snippet child({ props })}
@@ -652,10 +676,10 @@
 							{m.common_make_a_meme()}
 						</DropdownMenu.Item>
 					{/if}
-					{#if (canUseCamera || canUseStock || canUseMeme) && (showCreate || onCreateVideo)}
+					{#if (canUseCamera || canUseStock || canUseMeme) && (canCreateTemplate || canCreateDesign || canCreateVideo)}
 						<DropdownMenu.Separator />
 					{/if}
-					{#if showCreate && mimeTypeAllowed('image')}
+					{#if canCreateTemplate}
 						<DropdownMenu.Item disabled={actionLoading} onclick={createTemplate}
 							><ThemeIcon
 								role="editors"
@@ -663,13 +687,13 @@
 							/>{m.common_start_from_a_template()}</DropdownMenu.Item
 						>
 					{/if}
-					{#if showCreate}
+					{#if canCreateDesign}
 						<DropdownMenu.Item disabled={actionLoading} onclick={createDesign}>
 							<ThemeIcon role="appearance" class="size-4" />
 							{m.media_picker_create()}
 						</DropdownMenu.Item>
 					{/if}
-					{#if onCreateVideo}
+					{#if canCreateVideo}
 						<DropdownMenu.Item disabled={actionLoading} onclick={createVideo}>
 							<ThemeIcon role="video" class="size-4" />
 							{selectedVideoForEditing
