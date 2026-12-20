@@ -472,6 +472,20 @@
 	export function focus() {
 		editor?.commands.focus();
 	}
+	// PostMovo fork: the composer's text formatting rewrites the selected text
+	// and keeps it selected, so the same format can be undone.
+	export function hasSelection() {
+		return Boolean(editor && !editor.state.selection.empty);
+	}
+	export function transformSelection(transform: (text: string) => string) {
+		if (!editor || editor.state.selection.empty) return;
+		const { from } = editor.state.selection;
+		const content = editor.state.selection.content().content.toJSON();
+		const next = transform(postTextValue({ type: 'doc', content }).body);
+		const inline = postTextDocument({ body: next, mentions: [] }).content?.[0]?.content ?? [];
+		editor.chain().focus().insertContent(inline).run();
+		editor.commands.setTextSelection({ from, to: editor.state.selection.from });
+	}
 	export function insertText(text: string) {
 		editor?.commands.insertContent(
 			postTextDocument({ body: text, mentions: [] }).content?.[0]?.content ?? []

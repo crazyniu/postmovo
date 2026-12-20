@@ -120,6 +120,7 @@
 		"bits-ui": "2.19.0",
 		"canvas-confetti": "^1.9.4",
 		"cuelume": "0.2.8",
+		"emojibase-data": "18.0.0",
 		"fabric": "7.4.0",
 		"fflate": "0.8.3",
 		"gifenc": "1.0.3",

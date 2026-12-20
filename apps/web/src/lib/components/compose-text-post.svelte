@@ -109,6 +109,10 @@
 	import ComposerVariantToolbar from './composer-variant-toolbar.svelte';
 	// PostMovo fork: Buffer's snippets, inserted from the toolbar or added to new posts.
 	import SnippetsMenu from '#lib/postmovo/snippets/snippets-menu.svelte';
+	import EmojiPicker from '#lib/postmovo/emoji/emoji-picker.svelte';
+	import FormatMenu from '#lib/postmovo/format/format-menu.svelte';
+	import { formatText } from '#lib/postmovo/format/unicode-format.ts';
+	import { overLimitHighlights } from '#lib/postmovo/format/over-limit.ts';
 	import { snippetsQueryOptions } from '#lib/postmovo/snippets/api.ts';
 	import { autoSnippetText } from '#lib/postmovo/snippets/auto-add.ts';
 	import ComposerCharCounter from './composer-char-counter.svelte';
@@ -4890,11 +4894,12 @@
 		if (!text || hasContent || posts.length !== 1) return;
 		posts = [{ ...posts[0], content: text }];
 	});
-	function insertSnippet(index: number, text: string) {
+	// Inserts at the post's cursor. The emoji picker stays open, so it keeps focus.
+	function insertIntoPost(index: number, text: string, focus = true) {
 		const editor = postEditors[index];
 		if (!editor) return;
 		editor.insertText(text);
-		editor.focus();
+		if (focus) editor.focus();
 	}
 	const mentionMinimumQueryLength = $derived(
 		activeVariantAccount
@@ -6170,7 +6175,10 @@
 														onpaste={(event) => composerMedia.handlePaste(event, i)}
 														onpasted={({ start, end }) =>
 															void linkTracking.pasted(post.key, linkScope(post), start, end)}
-														highlight={(text) => trackedHighlights(post, text)}
+														highlight={(text) => [
+															...trackedHighlights(post, text),
+															...overLimitHighlights(text, editorPlatformLimits)
+														]}
 														onfocus={() => setActivePost(i)}
 														placeholder={i === 0
 															? editorTextIsYouTubeDescription
@@ -6305,7 +6313,21 @@
 													disabled={isSubmitting ||
 														ai.buildingPost ||
 														(!!activeVariantAccountId && !activeVariantIsUnsynced)}
-													onInsert={(text) => insertSnippet(i, text)}
+													onInsert={(text) => insertIntoPost(i, text)}
+												/>
+												<EmojiPicker
+													disabled={isSubmitting ||
+														ai.buildingPost ||
+														(!!activeVariantAccountId && !activeVariantIsUnsynced)}
+													onPick={(emoji) => insertIntoPost(i, emoji, false)}
+												/>
+												<FormatMenu
+													disabled={isSubmitting ||
+														ai.buildingPost ||
+														(!!activeVariantAccountId && !activeVariantIsUnsynced)}
+													hasSelection={() => postEditors[i]?.hasSelection() ?? false}
+													onFormat={(format) =>
+														postEditors[i]?.transformSelection((text) => formatText(text, format))}
 												/>
 
 												<ComposerCharCounter
