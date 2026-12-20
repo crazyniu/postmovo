@@ -411,6 +411,7 @@ var reviewOnlySweepReachable = map[string]string{
 	"editor-agent-assistant-status":       "reports only whether the assistant is available to the caller; a client gets no_edit_access",
 	"get-account-deletion-impact":         "the caller's own account, sessions or credentials; no workspace content",
 	"get-app-branding":                    "the look of the workspace the client is working in: its theme and branding, no content",
+	"get-referral":                        "the caller's own referral code and how many accounts joined through it; no workspace content",
 	"resolve-theme":                       "the look of the workspace the client is working in: its theme and branding, no content",
 	"get-app-bootstrap":                   "app shell: the caller, their workspaces and the non-sensitive workspace settings",
 	"get-auth-configuration":              "instance configuration or a public catalogue; the same for every signed-in user",

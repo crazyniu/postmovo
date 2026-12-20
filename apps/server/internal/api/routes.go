@@ -450,6 +450,7 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	handlers.NewSnippetsHandler(deps.DB, deps.Authenticator).RegisterRoutes(api)
 	handlers.NewWorkspaceExternalIDsHandler(deps.DB, deps.Authenticator).RegisterRoutes(api)
 	handlers.NewPlansHandler(deps.DB, deps.Authenticator, deps.Entitlement).RegisterRoutes(api)
+	handlers.NewReferralsHandler(deps.DB, deps.Authenticator).RegisterRoutes(api)
 	handlers.NewPostTemplatesHandler(deps.DB, deps.Authenticator).RegisterRoutes(api)
 	feedReader := deps.WorkflowService
 	if feedReader == nil {

@@ -33,6 +33,7 @@ const order = [
 	'snippets',
 	'developer',
 	'webhooks',
+	'refer',
 	'integrations'
 ];
 
@@ -50,6 +51,7 @@ export function postmovoSettingsGroup(id: string, upstreamGroup: string): Postmo
 			return 'features';
 		case 'developer':
 		case 'webhooks':
+		case 'refer':
 		case 'integrations':
 			return 'other';
 	}

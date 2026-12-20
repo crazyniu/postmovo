@@ -115,6 +115,14 @@ const settingsDestinationDefinitions = [
 		loadingVariant: 'cards',
 		access: 'everyone'
 	},
+	// PostMovo fork: Buffer's Refer a Friend.
+	{
+		id: 'refer',
+		group: 'you',
+		label: m.postmovo_settings_refer,
+		loadingVariant: 'cards',
+		access: 'everyone'
+	},
 	{
 		id: 'general',
 		group: 'workspace',
@@ -460,6 +468,7 @@ export const settingsDestinationIcons = {
 	security: 'security',
 	developer: 'code',
 	integrations: 'sparkles',
+	refer: 'share',
 	general: 'settings',
 	brand: 'image',
 	schedule: 'time',
