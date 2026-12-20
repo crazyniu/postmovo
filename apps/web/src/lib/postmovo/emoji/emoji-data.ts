@@ -150,21 +150,37 @@ export function loadEmojiGroups(appLocale: string): Promise<EmojiGroup[]> {
 	return pending;
 }
 
-/** Emoji whose name or a keyword starts with every word of the query. */
+/**
+ * Emoji whose name or a keyword starts with every word of the query. Exact
+ * names come first, then names that start with the query, then names with
+ * the words, then keyword matches; each in emojibase's order.
+ */
 export function searchEmojis(groups: readonly EmojiGroup[], query: string, limit = 90): Emoji[] {
-	const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+	const phrase = query.trim().toLowerCase();
+	const words = phrase.split(/\s+/).filter(Boolean);
 	if (!words.length) return [];
-	const found: Emoji[] = [];
+	const ranked: { emoji: Emoji; rank: number }[] = [];
 	for (const group of groups) {
 		for (const emoji of group.emojis) {
 			const terms = emoji.terms.split(' ');
-			if (words.every((word) => terms.some((term) => term.startsWith(word)))) {
-				found.push(emoji);
-				if (found.length >= limit) return found;
-			}
+			if (!words.every((word) => terms.some((term) => term.startsWith(word)))) continue;
+			const label = emoji.label.toLowerCase();
+			const labelWords = label.split(/[\s:-]+/);
+			const rank =
+				label === phrase
+					? 0
+					: label.startsWith(phrase)
+						? 1
+						: words.every((word) => labelWords.some((term) => term.startsWith(word)))
+							? 2
+							: 3;
+			ranked.push({ emoji, rank });
 		}
 	}
-	return found;
+	return ranked
+		.toSorted((a, b) => a.rank - b.rank)
+		.slice(0, limit)
+		.map((entry) => entry.emoji);
 }
 
 /** 0 is the default yellow; 1–5 are light to dark. */

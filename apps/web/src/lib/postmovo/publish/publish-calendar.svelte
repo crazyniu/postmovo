@@ -1,9 +1,10 @@
 <script lang="ts">
-	// PostMovo fork: Buffer's Publish calendar. A week of hour rows or a month
-	// in the workspace time zone with each channel's queued, published and
-	// failed posts as cards with their video frame. A click opens the post's
-	// preview, an empty future hour opens the composer at that time, and a
-	// queued post drags to another day and quarter hour.
+	// PostMovo fork: Buffer's Publish calendar. A day or week of hour rows or a
+	// month in the workspace time zone with each channel's queued, published
+	// and failed posts as cards with their video frame and tag colours, and
+	// the channels' free posting times as dashed slots. A click opens the
+	// post's preview, a slot or an empty future hour opens the composer at
+	// that time, and a queued post drags to another day and quarter hour.
 	import type { Snippet } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { goto } from '$app/navigation';
@@ -27,7 +28,10 @@
 	import { analyticsQueryAPI } from '#lib/query/analytics.ts';
 	import { schedulingQueryAPI } from '#lib/query/scheduling.ts';
 	import { showToast } from '#lib/toast.ts';
-	import { rescheduleVariant } from './api.ts';
+	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
+	import { channelFreeSlotsQueryOptions, rescheduleVariant } from './api.ts';
+	import type { ChannelSelection } from './channel-filter.ts';
+	import type { Tag } from '../tags/tags.ts';
 	import CalendarCard from './calendar-card.svelte';
 	import CalendarPostPreview from './calendar-post-preview.svelte';
 	import { numbersByRendition } from './post-numbers.ts';
@@ -43,15 +47,27 @@
 		zonedInstant,
 		type CalendarFilter,
 		type CalendarMode,
-		type CalendarPost
+		type CalendarPost,
+		type CalendarSlot
 	} from './calendar.ts';
-	import { dayInZone, postText, timeInZone, type Publication, type Rendition } from './queue.ts';
+	import {
+		dayInZone,
+		newPostHref,
+		postText,
+		timeInZone,
+		type Publication,
+		type Rendition
+	} from './queue.ts';
 
 	let {
 		workspaceId,
 		timeZone,
 		weekStartsOn,
 		channel,
+		channels,
+		matches,
+		tagsOf,
+		showSlots = true,
 		canEdit,
 		accountByID,
 		channelName,
@@ -64,6 +80,11 @@
 		timeZone: string;
 		weekStartsOn: number;
 		channel: string;
+		channels: ChannelSelection;
+		matches: (publication: Publication) => boolean;
+		tagsOf: (publication: Publication) => Tag[];
+		/** Free posting times show only while no tag or search filter narrows the posts. */
+		showSlots?: boolean;
 		canEdit: boolean;
 		accountByID: Map<string, SocialAccount>;
 		channelName: (account: SocialAccount | undefined, platform?: string) => string;
@@ -86,7 +107,8 @@
 	const nowHour = $derived(hourInZone(new Date(now).toISOString(), timeZone));
 	const nowMinute = $derived(Number(timeInZone(new Date(now).toISOString(), timeZone).slice(3)));
 	const mode = $derived<CalendarMode>(
-		page.url.searchParams.get('range') === 'month' ? 'month' : 'week'
+		(['day', 'month'] as const).find((value) => value === page.url.searchParams.get('range')) ??
+			'week'
 	);
 	const status = $derived<CalendarFilter>(
 		(['queued', 'draft', 'published', 'failed'] as const).find(
@@ -98,10 +120,12 @@
 	const days = $derived(calendarDays(anchor, mode, weekStartsOn));
 	// Phones show one day of the week at a time, picked from a strip of days.
 	const narrow = new MediaQuery('(max-width: 639px)');
-	const columns = $derived(narrow.current ? [anchor] : days);
+	const strip = $derived(calendarDays(anchor, 'week', weekStartsOn));
+	const single = $derived(narrow.current || mode === 'day');
+	const columns = $derived(single ? [anchor] : days);
 	const gridColumns = $derived(
-		narrow.current
-			? 'grid-cols-[3.25rem_minmax(0,1fr)]'
+		single
+			? 'grid-cols-[3.25rem_minmax(0,1fr)] sm:grid-cols-[3.5rem_minmax(0,1fr)]'
 			: 'grid-cols-[3.5rem_repeat(7,minmax(0,1fr))]'
 	);
 	const rangeFrom = $derived(zonedDayStart(days[0], timeZone).toISOString());
@@ -117,17 +141,36 @@
 			allPages: true
 		})
 	);
+	// Free posting times from this hour to the end of the range on screen.
+	// Whole hours keep the query key steady.
+	const slotsFrom = $derived(
+		new Date(Math.max(Date.parse(rangeFrom), Math.floor(now / 3_600_000) * 3_600_000)).toISOString()
+	);
+	const slotsShown = $derived(
+		canEdit &&
+			showSlots &&
+			mode !== 'month' &&
+			(status === 'all' || status === 'queued') &&
+			slotsFrom < rangeBefore
+	);
+	const slotsQuery = createQuery(() => ({
+		...channelFreeSlotsQueryOptions(workspaceId, slotsFrom, rangeBefore),
+		enabled: Boolean(workspaceId) && slotsShown
+	}));
 	const entries = $derived(
 		calendarEntries<Rendition, Publication>({
 			publications: publicationsQuery.data ?? [],
-			slots: [],
+			slots: slotsShown ? (slotsQuery.data ?? []) : [],
 			timeZone,
-			channel,
-			status
+			channels,
+			status,
+			matches: (publication) => matches(publication)
 		})
 	);
 	const posts = (day: string) =>
 		(entries.get(day) ?? []).filter((entry): entry is CalendarPost => entry.kind === 'post');
+	const freeSlots = (day: string) =>
+		(entries.get(day) ?? []).filter((entry): entry is CalendarSlot => entry.kind === 'slot');
 
 	// Sent posts show their numbers from Insights, read for the days on screen.
 	const hasSent = $derived(
@@ -170,12 +213,30 @@
 		});
 	}
 	const rangeLabel = $derived(
-		new Date(`${anchor.slice(0, 8)}15T12:00:00Z`).toLocaleDateString(getLocaleTag(), {
-			month: 'long',
-			year: 'numeric',
-			timeZone: 'UTC'
-		})
+		mode === 'day'
+			? new Date(`${anchor}T12:00:00Z`).toLocaleDateString(getLocaleTag(), {
+					weekday: 'long',
+					month: 'long',
+					day: 'numeric',
+					year: 'numeric',
+					timeZone: 'UTC'
+				})
+			: new Date(`${anchor.slice(0, 8)}15T12:00:00Z`).toLocaleDateString(getLocaleTag(), {
+					month: 'long',
+					year: 'numeric',
+					timeZone: 'UTC'
+				})
 	);
+	const rangeNames = {
+		day: m.analytics_export_group_day,
+		week: m.calendar_week_view,
+		month: m.calendar_month_view
+	} satisfies Record<CalendarMode, () => string>;
+	const stepLabels = {
+		day: [m.postmovo_calendar_previous_day, m.postmovo_calendar_next_day],
+		week: [m.calendar_previous_week, m.calendar_next_week],
+		month: [m.calendar_previous, m.calendar_next]
+	} satisfies Record<CalendarMode, [() => string, () => string]>;
 	function hourLabel(hour: number) {
 		return new Date(Date.UTC(2026, 0, 1, hour)).toLocaleTimeString(getLocaleTag(), {
 			hour: 'numeric',
@@ -219,8 +280,8 @@
 	let scroller = $state<HTMLElement>();
 	let scrolledFor = '';
 	$effect(() => {
-		if (mode !== 'week' || !scroller || publicationsQuery.isPending) return;
-		const key = `${days[0]}:${narrow.current ? anchor : ''}`;
+		if (mode === 'month' || !scroller || publicationsQuery.isPending) return;
+		const key = `${mode}:${days[0]}:${single ? anchor : ''}`;
 		if (scrolledFor === key) return;
 		scrolledFor = key;
 		let hour = columns.includes(today) ? Math.max(0, nowHour - 1) : 8;
@@ -372,6 +433,7 @@
 					channel={account}
 					channelName={name}
 					time={formatTime(item.at)}
+					tags={tagsOf(item.publication)}
 					{compact}
 					{...props}
 					draggable={movable(item)}
@@ -403,20 +465,44 @@
 	</Popover.Root>
 {/snippet}
 
+{#snippet freeSlot(slot: CalendarSlot)}
+	{@const account = accountByID.get(slot.accountId)}
+	{@const name = channelName(account)}
+	<a
+		href={resolveAppPath(newPostHref(slot, timeZone))}
+		onclick={onNewPost}
+		class="relative z-[5] flex min-w-0 items-center gap-1.5 rounded-lg border border-dashed border-primary/40 px-2 py-1 text-xs text-primary transition-colors hover:border-primary hover:bg-primary/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+		aria-label={m.postmovo_publish_new_at({ time: formatTime(slot.at), channel: name })}
+		data-testid="calendar-slot"
+	>
+		{#if account && channels?.length !== 1}
+			<SocialAccountAvatar
+				{name}
+				platform={account.platform}
+				avatarUrl={account.account_avatar_url}
+				size="sm"
+				class="size-4 shrink-0"
+			/>
+		{/if}
+		<span class="font-semibold tabular-nums">{formatTime(slot.at)}</span>
+		<ThemeIcon role="add" class="ms-auto size-3.5 shrink-0" />
+	</a>
+{/snippet}
+
 <div class="flex flex-col gap-3" data-testid="publish-calendar">
 	<div class="flex flex-wrap items-center gap-2">
 		<div class="flex items-center">
 			<Button
 				variant="ghost"
 				size="icon-sm"
-				aria-label={mode === 'week' ? m.calendar_previous_week() : m.calendar_previous()}
+				aria-label={stepLabels[mode][0]()}
 				onclick={() => setView({ date: shiftAnchor(anchor, mode, -1) })}
 				><ThemeIcon role="chevron-left" class="size-4" /></Button
 			>
 			<Button
 				variant="ghost"
 				size="icon-sm"
-				aria-label={mode === 'week' ? m.calendar_next_week() : m.calendar_next()}
+				aria-label={stepLabels[mode][1]()}
 				onclick={() => setView({ date: shiftAnchor(anchor, mode, 1) })}
 				><ThemeIcon role="chevron-right" class="size-4" /></Button
 			>
@@ -429,20 +515,16 @@
 			<DropdownMenu.Trigger>
 				{#snippet child({ props })}
 					<Button {...props} variant="ghost" size="sm" data-testid="calendar-range"
-						>{mode === 'week' ? m.calendar_week_view() : m.calendar_month_view()}<ThemeIcon
-							role="chevron-down"
-							class="size-4"
-						/></Button
+						>{rangeNames[mode]()}<ThemeIcon role="chevron-down" class="size-4" /></Button
 					>
 				{/snippet}
 			</DropdownMenu.Trigger>
 			<DropdownMenu.Content align="start">
-				<DropdownMenu.Item onSelect={() => setView({ range: 'week' })}
-					>{m.calendar_week_view()}</DropdownMenu.Item
-				>
-				<DropdownMenu.Item onSelect={() => setView({ range: 'month' })}
-					>{m.calendar_month_view()}</DropdownMenu.Item
-				>
+				{#each ['day', 'week', 'month'] as const as range (range)}
+					<DropdownMenu.Item onSelect={() => setView({ range })}
+						>{rangeNames[range]()}</DropdownMenu.Item
+					>
+				{/each}
 			</DropdownMenu.Content>
 		</DropdownMenu.Root>
 		<div class="ms-auto flex flex-wrap items-center gap-1">
@@ -470,20 +552,20 @@
 		</div>
 	</div>
 
-	{#if mode === 'week'}
+	{#if mode !== 'month'}
 		<div class="overflow-hidden rounded-xl border">
 			<div
 				bind:this={scroller}
 				class="max-h-[calc(100dvh-16rem)] min-h-96 overflow-auto"
 				data-testid="calendar-week"
 			>
-				<div class={narrow.current ? '' : 'min-w-[52rem]'}>
+				<div class={single ? '' : 'min-w-[52rem]'}>
 					{#if narrow.current}
 						<div
 							class="sticky top-0 z-20 grid grid-cols-7 gap-0.5 border-b bg-background p-1"
 							data-calendar-header
 						>
-							{#each days as day (day)}
+							{#each strip as day (day)}
 								<button
 									type="button"
 									class={[
@@ -516,11 +598,11 @@
 						</div>
 					{:else}
 						<div
-							class="sticky top-0 z-20 grid grid-cols-[3.5rem_repeat(7,minmax(0,1fr))] border-b bg-background"
+							class={['sticky top-0 z-20 grid border-b bg-background', gridColumns]}
 							data-calendar-header
 						>
 							<div></div>
-							{#each days as day (day)}
+							{#each columns as day (day)}
 								<div
 									class={[
 										'border-s px-2 py-2.5 text-center text-sm',
@@ -552,6 +634,11 @@
 								{@const open = expanded.includes(key) || items.length <= hourCellLimit}
 								{@const shown = open ? items : items.slice(0, hourCellLimit - 1)}
 								{@const past = isPast(day, hour)}
+								{@const slots = open
+									? freeSlots(day)
+											.filter((slot) => hourInZone(slot.at, timeZone) === hour)
+											.slice(0, Math.max(0, hourCellLimit - items.length))
+									: []}
 								<div
 									class={[
 										'group relative flex min-h-16 min-w-0 flex-col gap-1 border-s p-1',
@@ -576,9 +663,10 @@
 											})}
 											data-testid="calendar-new-at"
 										>
-											{#if items.length === 0}<ThemeIcon role="add" class="size-3.5" />{hourLabel(
-													hour
-												)}{/if}
+											{#if items.length === 0 && slots.length === 0}<ThemeIcon
+													role="add"
+													class="size-3.5"
+												/>{hourLabel(hour)}{/if}
 										</a>
 									{/if}
 									{#if dropCell === key}
@@ -599,6 +687,9 @@
 									{/if}
 									{#each shown as item (item.key)}
 										<div class="relative z-[5] min-w-0">{@render card(item, false)}</div>
+									{/each}
+									{#each slots as slot (slot.key)}
+										{@render freeSlot(slot)}
 									{/each}
 									{#if !open}
 										<button

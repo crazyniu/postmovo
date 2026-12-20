@@ -17,7 +17,6 @@
 	import type { SocialAccount } from '#lib/api/client.ts';
 	import { client } from '#lib/api/client.ts';
 	import { resolveAppPath } from '#lib/app-path.ts';
-	import AppSelect from '#lib/components/app-select.svelte';
 	import DestructiveConfirmDialog from '#lib/components/destructive-confirm-dialog.svelte';
 	import EmptyState from '#lib/components/empty-state.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
@@ -71,6 +70,11 @@
 	import PublishCalendar from './publish-calendar.svelte';
 	import type { CalendarPost } from './calendar.ts';
 	import PublishViewSwitch from './publish-view-switch.svelte';
+	import ChannelFilter from './channel-filter.svelte';
+	import { channelSelection, channelSelectionParams } from './channel-filter.ts';
+	import { inChannels } from './calendar.ts';
+	import { postMatchesSearch, searchWords } from './post-search.ts';
+	import { Input } from '@openpost/ui/components/input';
 	import {
 		createdWith,
 		dayInZone,
@@ -100,6 +104,8 @@
 	const timeZone = $derived(settingsLoaded ? workspaceCtx.settings.timezone || 'UTC' : 'UTC');
 	const tab = $derived(publishTabFromURL(page.url));
 	const channel = $derived(page.url.searchParams.get('channel') ?? '');
+	// The channels the filter keeps; null keeps every channel.
+	const channels = $derived(channelSelection(page.url));
 
 	// Free slots are read for the next week; the queue suggests the next
 	// `slotStep` open times, more per "More recommended times", reading further
@@ -179,7 +185,7 @@
 			resuming = false;
 		}
 	}
-	const inChannel = (rendition: Rendition) => !channel || rendition.social_account_id === channel;
+	const inChannel = (rendition: Rendition) => inChannels(channels, rendition.social_account_id);
 
 	// Tags: the filter keeps posts carrying any chosen tag.
 	const tagsQuery = createQuery(() => tagsQueryOptions(workspaceId));
@@ -187,7 +193,19 @@
 	const tagList = $derived(tagsQuery.data ?? []);
 	const postTags = $derived(tagIndex(tagAssignments.data).posts);
 	const tagFilter = $derived((page.url.searchParams.get('tags') ?? '').split(',').filter(Boolean));
-	const tagged = (publication: Publication) => matchesTags(postTags.get(publication.id), tagFilter);
+	// Search filters the list and the calendar as the words are typed; the URL
+	// keeps them once typing pauses.
+	let search = $state(page.url.searchParams.get('q') ?? '');
+	const words = $derived(searchWords(search));
+	$effect(() => {
+		const value = search.trim();
+		if (value === (page.url.searchParams.get('q') ?? '')) return;
+		const pause = setTimeout(() => setFilterParams({ q: value }), 400);
+		return () => clearTimeout(pause);
+	});
+	const filtering = $derived(Boolean(channels || tagFilter.length || words.length));
+	const tagged = (publication: Publication) =>
+		matchesTags(postTags.get(publication.id), tagFilter) && postMatchesSearch(publication, words);
 	function selectTags(ids: string[]) {
 		const url = new URL(page.url.href);
 		if (ids.length) url.searchParams.set('tags', ids.join(','));
@@ -200,9 +218,9 @@
 	const days = $derived(
 		queueDays<Rendition, Publication>({
 			publications: items(scheduledQuery).filter(tagged),
-			slots: canEdit ? (slotsQuery.data ?? []) : [],
+			slots: canEdit && !words.length && !tagFilter.length ? (slotsQuery.data ?? []) : [],
 			timeZone,
-			channel
+			channels
 		})
 	);
 	const queue = $derived(limitSlots(days, slotLimit));
@@ -213,7 +231,7 @@
 	const drafts = $derived(
 		items(draftQuery).filter(
 			(publication) =>
-				tagged(publication) && (!channel || (publication.renditions ?? []).some(inChannel))
+				tagged(publication) && (!channels || (publication.renditions ?? []).some(inChannel))
 		)
 	);
 	const failedCards = $derived(
@@ -273,13 +291,14 @@
 		new Map((countsQuery.data ?? []).map((count) => [count.social_account_id, count.queued]))
 	);
 	const tabCounts = $derived<Record<PublishTab, number>>({
-		queue: tagFilter.length
-			? days.reduce((sum, day) => sum + day.entries.filter((e) => e.kind === 'post').length, 0)
-			: channel
-				? (queuedCounts.get(channel) ?? 0)
-				: [...queuedCounts.values()].reduce((sum, count) => sum + count, 0),
-		drafts: channel || tagFilter.length ? drafts.length : total(draftQuery),
-		sent: channel || tagFilter.length ? sentCards.length : total(publishedQuery)
+		queue:
+			tagFilter.length || words.length
+				? days.reduce((sum, day) => sum + day.entries.filter((e) => e.kind === 'post').length, 0)
+				: channels
+					? channels.reduce((sum, id) => sum + (queuedCounts.get(id) ?? 0), 0)
+					: [...queuedCounts.values()].reduce((sum, count) => sum + count, 0),
+		drafts: filtering ? drafts.length : total(draftQuery),
+		sent: filtering ? sentCards.length : total(publishedQuery)
 	});
 	const tabs: { id: PublishTab; label: () => string }[] = [
 		{ id: 'queue', label: m.postmovo_publish_queue },
@@ -288,14 +307,8 @@
 	];
 
 	const disconnected = $derived(
-		accounts.filter(
-			(account) => channelNeedsReconnect(account) && (!channel || account.id === channel)
-		)
+		accounts.filter((account) => channelNeedsReconnect(account) && inChannels(channels, account.id))
 	);
-	const channelOptions = $derived([
-		{ value: '', label: m.postmovo_publish_all_channels() },
-		...accounts.map((account) => ({ value: account.id, label: channelName(account) }))
-	]);
 	const zoneName = $derived(timeZone.split('/').at(-1)?.replaceAll('_', ' ') ?? timeZone);
 
 	const activeQuery = $derived(
@@ -335,7 +348,7 @@
 	// Tabs always lead to the list, keeping the workspace and channel.
 	function tabHref(target: PublishTab) {
 		const params = new URLSearchParams();
-		for (const key of ['workspace_id', 'channel', 'tags']) {
+		for (const key of ['workspace_id', 'channel', 'channels', 'tags', 'q']) {
 			const value = page.url.searchParams.get(key);
 			if (value) params.set(key, value);
 		}
@@ -343,11 +356,21 @@
 		const query = params.toString();
 		return resolveAppPath(query ? `/publications?${query}` : '/publications');
 	}
-	function selectChannel(value: string) {
+	function setFilterParams(changes: Record<string, string>) {
 		const url = new URL(page.url.href);
-		if (value) url.searchParams.set('channel', value);
-		else url.searchParams.delete('channel');
+		for (const [key, value] of Object.entries(changes)) {
+			if (value) url.searchParams.set(key, value);
+			else url.searchParams.delete(key);
+		}
 		void goto(url, { replace: true, reset: false });
+	}
+	function selectChannels(ids: string[]) {
+		setFilterParams(
+			channelSelectionParams(
+				ids,
+				accounts.map((account) => account.id)
+			)
+		);
 	}
 
 	function formatTime(at: string) {
@@ -1233,14 +1256,21 @@
 				</nav>
 			</div>
 			<div class="flex flex-wrap items-center gap-2">
-				<AppSelect
-					value={channel}
-					options={channelOptions}
-					ariaLabel={m.accounts_fediverse_channel()}
-					class="w-full sm:w-56"
-					onValueChange={selectChannel}
+				<ChannelFilter
+					{accounts}
+					selected={channels}
+					channelName={(account) => channelName(account)}
+					onchange={selectChannels}
 				/>
 				<TagFilter tags={tagList} selected={tagFilter} onchange={selectTags} />
+				<Input
+					type="search"
+					bind:value={search}
+					placeholder={m.common_search_posts()}
+					aria-label={m.common_search_posts()}
+					class="h-8 w-full sm:w-56"
+					data-testid="publish-search"
+				/>
 				{#if canEdit}
 					<a
 						href={resolveAppPath('/settings?tab=general')}
@@ -1295,6 +1325,9 @@
 			{timeZone}
 			weekStartsOn={workspaceCtx.weekStartsOn}
 			{channel}
+			{channels}
+			matches={tagged}
+			tagsOf={(publication) => tagsFor(postTags.get(publication.id), tagList)}
 			{canEdit}
 			{accountByID}
 			{channelName}
