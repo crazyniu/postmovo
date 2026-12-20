@@ -17,14 +17,8 @@
 	import InboxMock from './InboxMock.svelte';
 	import TeamMock from './TeamMock.svelte';
 	import { avatars, media } from './art';
-	import {
-		channelList,
-		channelName,
-		pricePerChannel,
-		signupUrl,
-		trialDays,
-		type PostmovoChannel
-	} from './site';
+	import { pricingLine } from './pricing';
+	import { channelList, channelName, signupUrl, type PostmovoChannel } from './site';
 
 	let { channel }: { channel: PostmovoChannel } = $props();
 	const name = $derived(channelName(channel));
@@ -72,7 +66,7 @@
 					icon: Users,
 					tint: '#60a5fa',
 					title: 'Built for teams',
-					text: `Invite teammates and decide who publishes to ${name} and who drafts for approval.`
+					text: `Invite teammates and decide who writes ${name} posts and who approves them.`
 				}
 	]);
 
@@ -100,14 +94,12 @@
 			answer: channel.live
 				? [`Yes. You can connect ${name} today.`]
 				: [
-						`${name} opens to customers once ${name} approves our app. Start your trial now with YouTube, Discord or Telegram, and connect ${name} when it opens.`
+						`${name} opens to customers once ${name} approves our app. Start free now with YouTube, Discord or Telegram, and connect ${name} when it opens.`
 					]
 		},
 		{
 			question: `Is there a free ${name} scheduler?`,
-			answer: [
-				`Every account starts with a ${trialDays}-day free trial with every feature. After that it is $${pricePerChannel} per connected channel per month.`
-			]
+			answer: [pricingLine]
 		},
 		...(channel.insights
 			? [
@@ -301,8 +293,8 @@
 					<div class="pm-row-copy">
 						<h3>Team approvals without the spreadsheet</h3>
 						<p>
-							Invite editors, reviewers and clients. Decide who publishes to {name} and who drafts for
-							approval, and stop chasing sign-off in chat threads.
+							Invite editors, reviewers and clients. Decide who writes {name} posts and who approves them,
+							and stop chasing sign-off in chat threads.
 						</p>
 					</div>
 				</div>

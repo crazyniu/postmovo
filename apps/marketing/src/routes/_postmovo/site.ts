@@ -3,9 +3,13 @@
 import {
 	postmovoAgents,
 	postmovoChannels,
+	postmovoFeatures,
 	postmovoNews,
 	postmovoPosts,
-	type PostmovoChannel
+	postmovoTopics,
+	type PostmovoChannel,
+	type PostmovoPost,
+	type PostmovoTopic
 } from '@openpost/social-images/postmovo-site';
 
 export const appUrl = 'https://app.postmovo.com';
@@ -34,9 +38,16 @@ export const agentDocsUrl = (docs: string) => `${docsUrl}/mcp/${docs}`;
 
 export const agents = postmovoAgents;
 export const channelList = postmovoChannels;
+export const features = postmovoFeatures;
 export const news = postmovoNews;
 export const posts = postmovoPosts;
-export type { PostmovoAgent, PostmovoChannel } from '@openpost/social-images/postmovo-site';
+export type {
+	PostmovoAgent,
+	PostmovoChannel,
+	PostmovoFeature,
+	PostmovoPost,
+	PostmovoTopic
+} from '@openpost/social-images/postmovo-site';
 
 export const channelName = (channel: PostmovoChannel) => channel.short ?? channel.name;
 export const channelNameBySlug = (slug: string) => {
@@ -46,10 +57,6 @@ export const channelNameBySlug = (slug: string) => {
 export const channelColor = (slug: string) =>
 	postmovoChannels.find((channel) => channel.slug === slug)?.color ?? '#1B2140';
 
-export const pricePerChannel = 5;
-export const trialDays = 7;
-export const trialChannels = 2;
-
 export const formatDate = (iso: string) =>
 	new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', {
 		month: 'long',
@@ -57,6 +64,26 @@ export const formatDate = (iso: string) =>
 		year: 'numeric',
 		timeZone: 'UTC'
 	});
+
+export const formatShortDate = (iso: string) =>
+	new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', {
+		month: 'short',
+		day: 'numeric',
+		year: 'numeric',
+		timeZone: 'UTC'
+	});
+
+// Blog topics that have at least one post, in catalogue order. Each has a page at `topicPath`.
+export const topics: readonly PostmovoTopic[] = postmovoTopics.filter((topic) =>
+	postmovoPosts.some((post) => post.topics.includes(topic.slug))
+);
+export const topicPath = (slug: string) => `/blog/topic/${slug}`;
+export const postsInTopic = (slug: string) =>
+	postmovoPosts.filter((post) => post.topics.includes(slug));
+export const postTopics = (post: PostmovoPost): readonly PostmovoTopic[] =>
+	post.topics.flatMap((slug) => topics.filter((topic) => topic.slug === slug));
+// A post's category is its first topic.
+export const postCategory = (post: PostmovoPost) => postTopics(post)[0];
 
 // Pages the PostMovo site lists. Upstream's other marketing pages stay in the code, unlinked,
 // out of the sitemap and marked noindex until we decide to use them.
@@ -73,7 +100,19 @@ export const publicPaths: ReadonlySet<string> = new Set([
 	'/news',
 	'/blog',
 	...postmovoAgents.map((agent) => `/agents/${agent.slug}`),
+	...postmovoFeatures.map((feature) => `/features/${feature.slug}`),
 	...postmovoChannels.map((channel) => `/channels/${channel.slug}`),
 	...postmovoNews.map((item) => `/news/${item.slug}`),
-	...postmovoPosts.map((post) => `/blog/${post.slug}`)
+	...postmovoPosts.map((post) => `/blog/${post.slug}`),
+	...topics.map((topic) => topicPath(topic.slug))
 ]);
+
+// Search engines get every public page except topic pages that list a single post: those repeat
+// the post's own card and add nothing yet. They are served, marked noindex and left out of the
+// sitemap until a second post joins the topic.
+export const indexablePaths: ReadonlySet<string> = new Set(
+	[...publicPaths].filter(
+		(path) =>
+			!topics.some((topic) => topicPath(topic.slug) === path && postsInTopic(topic.slug).length < 2)
+	)
+);

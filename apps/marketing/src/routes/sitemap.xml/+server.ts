@@ -1,6 +1,6 @@
 import type { RequestHandler } from './$types';
 import { marketingRouteManifest, marketingSiteUrl } from '@openpost/social-images';
-import { publicPaths } from '../_postmovo/site';
+import { indexablePaths } from '../_postmovo/site';
 
 export const prerender = true;
 
@@ -17,7 +17,7 @@ export const GET: RequestHandler = () => {
 	const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${marketingRouteManifest
-	.filter((route) => publicPaths.has(route.path))
+	.filter((route) => indexablePaths.has(route.path))
 	.map(
 		(route) => `  <url>
     <loc>${escapeXml(`${marketingSiteUrl}${route.path}`)}</loc>${route.lastModified ? `\n    <lastmod>${route.lastModified}</lastmod>` : ''}

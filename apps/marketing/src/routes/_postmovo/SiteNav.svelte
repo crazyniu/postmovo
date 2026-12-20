@@ -1,16 +1,116 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import ArrowRight from '@lucide/svelte/icons/arrow-right';
+	import BookOpen from '@lucide/svelte/icons/book-open';
+	import CalendarDays from '@lucide/svelte/icons/calendar-days';
+	import ChartColumn from '@lucide/svelte/icons/chart-column';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import ChevronsRight from '@lucide/svelte/icons/chevrons-right';
+	import CodeXml from '@lucide/svelte/icons/code-xml';
+	import LifeBuoy from '@lucide/svelte/icons/life-buoy';
+	import Lightbulb from '@lucide/svelte/icons/lightbulb';
 	import Menu from '@lucide/svelte/icons/menu';
+	import MessagesSquare from '@lucide/svelte/icons/messages-square';
+	import Newspaper from '@lucide/svelte/icons/newspaper';
+	import Plug from '@lucide/svelte/icons/plug';
 	import Server from '@lucide/svelte/icons/server';
 	import Sparkles from '@lucide/svelte/icons/sparkles';
+	import Users from '@lucide/svelte/icons/users';
 	import X from '@lucide/svelte/icons/x';
 	import AgentIcon from './AgentIcon.svelte';
 	import ChannelTile from './ChannelTile.svelte';
-	import { agents, channelList, channelName, docsUrl, loginUrl, signupUrl } from './site';
+	import {
+		agents,
+		channelList,
+		channelName,
+		docsLinks,
+		docsUrl,
+		features,
+		loginUrl,
+		signupUrl
+	} from './site';
 
-	type MenuId = 'agents' | 'channels';
+	// The header: three menus and Pricing, after Buffer's layout. Features and Resources list a
+	// title with one line of description; Integrations puts channels beside AI agents. Every link
+	// is in the page from the first render, so a closed menu is still followed by crawlers.
+	type MenuId = 'features' | 'integrations' | 'resources';
+	type Icon = typeof Sparkles;
+	interface MenuLink {
+		href: string;
+		title: string;
+		text: string;
+		icon: Icon;
+	}
+
+	const featureIcons = new Map<string, Icon>([
+		['publish', CalendarDays],
+		['create', Lightbulb],
+		['community', MessagesSquare],
+		['insights', ChartColumn],
+		['collaborate', Users]
+	]);
+	const featureLinks: readonly MenuLink[] = [
+		...features.map((feature) => ({
+			href: `/features/${feature.slug}`,
+			title: feature.name,
+			text: feature.menu,
+			icon: featureIcons.get(feature.slug) ?? Sparkles
+		})),
+		{
+			href: '/agents',
+			title: 'AI agents',
+			text: 'Let Claude, ChatGPT or Cursor schedule for you',
+			icon: Sparkles
+		},
+		{ href: '/mcp', title: 'MCP server', text: 'One URL connects any MCP client', icon: Server }
+	];
+	const resourceLinks: readonly MenuLink[] = [
+		{
+			href: '/blog',
+			title: 'Blog',
+			text: 'Guides on scheduling, AI agents and growth',
+			icon: BookOpen
+		},
+		{
+			href: '/news',
+			title: 'News',
+			text: 'New channels and features as they ship',
+			icon: Newspaper
+		},
+		{
+			href: docsUrl,
+			title: 'Developer docs',
+			text: 'Connect PostMovo to your agents, scripts and apps',
+			icon: CodeXml
+		},
+		{
+			href: docsLinks.mcp,
+			title: 'MCP setup',
+			text: 'Step-by-step guides for each AI client',
+			icon: Plug
+		},
+		{
+			href: '/contact',
+			title: 'Support',
+			text: 'Account, billing and channel requests',
+			icon: LifeBuoy
+		}
+	];
+	// The menu shows the most-used agents; the rest are one click away on /agents.
+	const menuAgents = agents.slice(0, 8);
+	const developerLinks = [
+		{ href: docsLinks.api, label: 'API' },
+		{ href: docsLinks.cli, label: 'CLI' },
+		{ href: docsLinks.n8n, label: 'n8n' },
+		{ href: docsLinks.sdk, label: 'SDK' }
+	];
+	// `sections` are the site areas that mark a menu as the current one.
+	const menus: readonly { id: MenuId; label: string; sections: readonly string[] }[] = [
+		{ id: 'features', label: 'Features', sections: ['/features'] },
+		{ id: 'integrations', label: 'Integrations', sections: ['/channels', '/agents', '/mcp'] },
+		{ id: 'resources', label: 'Resources', sections: ['/blog', '/news'] }
+	];
+
 	let openMenu = $state<MenuId | null>(null);
 	let mobileOpen = $state(false);
 	let mobileSection = $state<MenuId | null>(null);
@@ -24,25 +124,86 @@
 		mobileOpen = false;
 	});
 
-	function show(menu: MenuId) {
+	// Menus follow the mouse; touch and pen open them with a tap on the button instead.
+	function onPointerEnter(event: PointerEvent, menu: MenuId) {
+		if (event.pointerType !== 'mouse') return;
 		clearTimeout(closeTimer);
 		openMenu = menu;
 	}
-	function hideSoon() {
+	function onPointerLeave(event: PointerEvent) {
+		if (event.pointerType !== 'mouse') return;
 		clearTimeout(closeTimer);
 		closeTimer = setTimeout(() => (openMenu = null), 140);
 	}
-	function onKeydown(event: KeyboardEvent) {
-		if (event.key === 'Escape') {
-			openMenu = null;
-			mobileOpen = false;
-		}
+	// Hovering has already opened the menu when a mouse clicks its button, so a mouse click
+	// keeps it open; a tap or the keyboard toggles it.
+	function toggle(event: MouseEvent, menu: MenuId) {
+		clearTimeout(closeTimer);
+		const byMouse = event instanceof PointerEvent && event.pointerType === 'mouse';
+		openMenu = !byMouse && openMenu === menu ? null : menu;
 	}
-	const current = (path: string) =>
-		page.url.pathname === path || page.url.pathname.startsWith(`${path}/`) ? 'page' : undefined;
+	// Tabbing out of a menu closes it.
+	function onFocusOut(event: FocusEvent & { currentTarget: HTMLElement }, menu: MenuId) {
+		const next = event.relatedTarget;
+		if (openMenu !== menu || !(next instanceof Node)) return;
+		if (!event.currentTarget.contains(next)) openMenu = null;
+	}
+	function onKeydown(event: KeyboardEvent) {
+		if (event.key !== 'Escape') return;
+		if (openMenu) document.getElementById(`pm-menu-button-${openMenu}`)?.focus();
+		openMenu = null;
+		mobileOpen = false;
+	}
+	const inSection = (path: string) =>
+		page.url.pathname === path || page.url.pathname.startsWith(`${path}/`);
+	const current = (path: string) => (inSection(path) ? 'page' : undefined);
 </script>
 
 <svelte:window onscroll={() => (scrolled = window.scrollY > 8)} onkeydown={onKeydown} />
+
+{#snippet described(links: readonly MenuLink[])}
+	<div class="pm-mega-list">
+		{#each links as link (link.href)}
+			<a href={link.href}>
+				<span class="pm-mega-ico"><link.icon aria-hidden="true" /></span>
+				<span class="pm-mega-text"><b>{link.title}</b><small>{link.text}</small></span>
+			</a>
+		{/each}
+	</div>
+{/snippet}
+
+{#snippet integrations()}
+	<div class="pm-mega-split">
+		<div class="pm-mega-col">
+			<h2>Channels</h2>
+			<div class="pm-mega-grid pm-mega-grid--3">
+				{#each channelList as channel (channel.slug)}
+					<a href="/channels/{channel.slug}"
+						><ChannelTile platform={channel.slug} size={24} /><span>{channelName(channel)}</span></a
+					>
+				{/each}
+			</div>
+			<a class="pm-mega-more" href="/channels">See all channels<ArrowRight aria-hidden="true" /></a>
+		</div>
+		<div class="pm-mega-col pm-mega-col--side">
+			<h2>AI agents</h2>
+			<div class="pm-mega-grid pm-mega-grid--2">
+				{#each menuAgents as agent (agent.slug)}
+					<a href="/agents/{agent.slug}"
+						><AgentIcon icon={agent.icon} size={24} /><span>{agent.name}</span></a
+					>
+				{/each}
+			</div>
+			<a class="pm-mega-more" href="/agents">See all AI agents<ArrowRight aria-hidden="true" /></a>
+			<h2 class="pm-mega-sub">Developers</h2>
+			<div class="pm-mega-chips">
+				{#each developerLinks as link (link.href)}
+					<a href={link.href}>{link.label}</a>
+				{/each}
+			</div>
+		</div>
+	</div>
+{/snippet}
 
 <header class="pm-site pm-nav" data-solid={scrolled || mobileOpen || openMenu ? '' : undefined}>
 	<div class="pm-wrap pm-nav-row">
@@ -52,76 +213,36 @@
 		</a>
 
 		<nav class="pm-nav-links" aria-label="Primary navigation">
-			<div
-				class="pm-nav-item"
-				role="presentation"
-				onmouseenter={() => show('agents')}
-				onmouseleave={hideSoon}
-			>
-				<button
-					type="button"
-					aria-expanded={openMenu === 'agents'}
-					aria-controls="pm-menu-agents"
-					aria-current={current('/agents')}
-					onclick={() => (openMenu = openMenu === 'agents' ? null : 'agents')}
-					>AI Agents<ChevronDown aria-hidden="true" /></button
+			{#each menus as menu (menu.id)}
+				<div
+					class="pm-nav-item"
+					role="presentation"
+					onpointerenter={(event) => onPointerEnter(event, menu.id)}
+					onpointerleave={onPointerLeave}
+					onfocusout={(event) => onFocusOut(event, menu.id)}
 				>
-				{#if openMenu === 'agents'}
-					<div class="pm-mega" id="pm-menu-agents">
-						<div class="pm-mega-grid pm-mega-grid--agents">
-							{#each agents as agent (agent.slug)}
-								<a href="/agents/{agent.slug}"
-									><AgentIcon icon={agent.icon} size={26} />{agent.name}</a
-								>
-							{/each}
-						</div>
-						<div class="pm-mega-foot">
-							<a href="/mcp"
-								><span class="pm-mega-ico"><Server aria-hidden="true" /></span><span
-									><b>MCP Server</b><small>One link for any MCP client</small></span
-								></a
-							>
-							<a href="/agents"
-								><span class="pm-mega-ico"><Sparkles aria-hidden="true" /></span><span
-									><b>All AI agents</b><small>Setup guides, CLI and skills</small></span
-								></a
-							>
-						</div>
+					<button
+						type="button"
+						id="pm-menu-button-{menu.id}"
+						aria-expanded={openMenu === menu.id}
+						aria-controls="pm-menu-{menu.id}"
+						data-current={menu.sections.some(inSection) ? '' : undefined}
+						onclick={(event) => toggle(event, menu.id)}
+						>{menu.label}<ChevronDown aria-hidden="true" /></button
+					>
+					<div
+						class="pm-mega pm-mega--{menu.id}"
+						id="pm-menu-{menu.id}"
+						data-open={openMenu === menu.id ? '' : undefined}
+					>
+						{#if menu.id === 'integrations'}
+							{@render integrations()}
+						{:else}
+							{@render described(menu.id === 'features' ? featureLinks : resourceLinks)}
+						{/if}
 					</div>
-				{/if}
-			</div>
-			<a href={docsUrl}>Dev Docs</a>
-			<div
-				class="pm-nav-item"
-				role="presentation"
-				onmouseenter={() => show('channels')}
-				onmouseleave={hideSoon}
-			>
-				<button
-					type="button"
-					aria-expanded={openMenu === 'channels'}
-					aria-controls="pm-menu-channels"
-					aria-current={current('/channels')}
-					onclick={() => (openMenu = openMenu === 'channels' ? null : 'channels')}
-					>Channels<ChevronDown aria-hidden="true" /></button
-				>
-				{#if openMenu === 'channels'}
-					<div class="pm-mega pm-mega--channels" id="pm-menu-channels">
-						<div class="pm-mega-grid">
-							{#each channelList as channel (channel.slug)}
-								<a href="/channels/{channel.slug}"
-									><ChannelTile platform={channel.slug} size={26} />{channelName(channel)}</a
-								>
-							{/each}
-						</div>
-						<div class="pm-mega-foot pm-mega-foot--one">
-							<a href="/channels"><b>See every channel</b><ChevronsRight aria-hidden="true" /></a>
-						</div>
-					</div>
-				{/if}
-			</div>
-			<a href="/news" aria-current={current('/news')}>News</a>
-			<a href="/blog" aria-current={current('/blog')}>Blog</a>
+				</div>
+			{/each}
 			<a href="/pricing" aria-current={current('/pricing')}>Pricing</a>
 		</nav>
 
@@ -145,38 +266,56 @@
 	{#if mobileOpen}
 		<nav id="pm-mobile-menu" class="pm-mobile" aria-label="Primary navigation">
 			<div class="pm-wrap">
-				{#each [{ id: 'agents', label: 'AI Agents' }, { id: 'channels', label: 'Channels' }] as section (section.id)}
+				{#each menus as menu (menu.id)}
 					<button
 						type="button"
 						class="pm-mobile-row"
-						aria-expanded={mobileSection === section.id}
-						onclick={() =>
-							(mobileSection = mobileSection === section.id ? null : (section.id as MenuId))}
-						>{section.label}<ChevronDown aria-hidden="true" /></button
+						aria-expanded={mobileSection === menu.id}
+						aria-controls="pm-mobile-{menu.id}"
+						onclick={() => (mobileSection = mobileSection === menu.id ? null : menu.id)}
+						>{menu.label}<ChevronDown aria-hidden="true" /></button
 					>
-					{#if mobileSection === section.id}
-						<div class="pm-mobile-grid">
-							{#if section.id === 'agents'}
-								{#each agents as agent (agent.slug)}
-									<a href="/agents/{agent.slug}"
-										><AgentIcon icon={agent.icon} size={22} />{agent.name}</a
+					{#if mobileSection === menu.id}
+						<div class="pm-mobile-panel" id="pm-mobile-{menu.id}">
+							{#if menu.id === 'integrations'}
+								<h2>Channels</h2>
+								<div class="pm-mobile-grid">
+									{#each channelList as channel (channel.slug)}
+										<a href="/channels/{channel.slug}"
+											><ChannelTile platform={channel.slug} size={22} />{channelName(channel)}</a
+										>
+									{/each}
+									<a class="pm-mobile-more" href="/channels"
+										>See all channels<ArrowRight aria-hidden="true" /></a
 									>
-								{/each}
-								<a href="/mcp"><Server aria-hidden="true" />MCP Server</a>
-								<a href="/agents"><Sparkles aria-hidden="true" />All AI agents</a>
+								</div>
+								<h2>AI agents</h2>
+								<div class="pm-mobile-grid">
+									{#each menuAgents as agent (agent.slug)}
+										<a href="/agents/{agent.slug}"
+											><AgentIcon icon={agent.icon} size={22} />{agent.name}</a
+										>
+									{/each}
+									<a class="pm-mobile-more" href="/agents"
+										>See all AI agents<ArrowRight aria-hidden="true" /></a
+									>
+								</div>
+								<h2>Developers</h2>
+								<div class="pm-mobile-grid">
+									{#each developerLinks as link (link.href)}
+										<a href={link.href}>{link.label}</a>
+									{/each}
+								</div>
 							{:else}
-								{#each channelList as channel (channel.slug)}
-									<a href="/channels/{channel.slug}"
-										><ChannelTile platform={channel.slug} size={22} />{channelName(channel)}</a
-									>
-								{/each}
+								<div class="pm-mobile-grid">
+									{#each menu.id === 'features' ? featureLinks : resourceLinks as link (link.href)}
+										<a href={link.href}><link.icon aria-hidden="true" />{link.title}</a>
+									{/each}
+								</div>
 							{/if}
 						</div>
 					{/if}
 				{/each}
-				<a class="pm-mobile-row" href={docsUrl}>Dev Docs</a>
-				<a class="pm-mobile-row" href="/news">News</a>
-				<a class="pm-mobile-row" href="/blog">Blog</a>
 				<a class="pm-mobile-row" href="/pricing">Pricing</a>
 				<div class="pm-mobile-actions">
 					<a class="pm-btn" href={loginUrl}>Log in</a>
@@ -203,7 +342,10 @@
 		background: rgb(10 10 10 / 0.92);
 		border-bottom-color: var(--pm-line);
 	}
+	/* Menus hang from the row, not from their own button, so every panel opens in the same
+	   place and none can run past the page edge. */
 	.pm-nav-row {
+		position: relative;
 		display: flex;
 		align-items: center;
 		gap: 20px;
@@ -247,11 +389,9 @@
 		color: #fff;
 		background: rgb(255 255 255 / 0.07);
 	}
-	.pm-nav-links [aria-current='page'] {
+	.pm-nav-links > [aria-current='page'],
+	.pm-nav-item > button[data-current] {
 		color: #fff;
-	}
-	.pm-nav-item {
-		position: relative;
 	}
 	.pm-nav-item > button :global(svg) {
 		width: 16px;
@@ -261,26 +401,38 @@
 	.pm-nav-item > button[aria-expanded='true'] :global(svg) {
 		transform: rotate(180deg);
 	}
+
 	.pm-mega {
+		--pm-mega-w: 680px;
+		/* The row's own inline padding: an absolute box is placed from the padding edge. */
+		--pm-mega-pad: 40px;
 		position: absolute;
-		top: calc(100% + 10px);
-		left: -20px;
-		width: 640px;
+		top: calc(100% - 6px);
+		inset-inline-start: max(
+			var(--pm-mega-pad),
+			min(180px, 100% - var(--pm-mega-w) - var(--pm-mega-pad))
+		);
+		width: min(var(--pm-mega-w), 100% - 2 * var(--pm-mega-pad));
 		background: #161616;
 		border: 1px solid var(--pm-line-strong);
-		border-radius: 20px;
+		border-radius: 24px;
 		box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.8);
-		padding: 14px;
+		padding: 18px;
 		animation: pm-drop 0.16s ease-out;
 	}
+	.pm-mega:not([data-open]) {
+		display: none;
+	}
+	.pm-mega--integrations {
+		--pm-mega-w: 1040px;
+		padding: 26px 28px 24px;
+	}
+	/* Bridges the gap under the button so the pointer can reach the panel. */
 	.pm-mega::before {
 		content: '';
 		position: absolute;
-		inset: -12px 0 auto;
-		height: 12px;
-	}
-	.pm-mega--channels {
-		width: 560px;
+		inset: -11px 0 auto;
+		height: 11px;
 	}
 	@keyframes pm-drop {
 		from {
@@ -288,78 +440,154 @@
 			transform: translateY(-6px);
 		}
 	}
+	@media (prefers-reduced-motion: reduce) {
+		.pm-mega {
+			animation: none;
+		}
+	}
+
+	.pm-mega-list {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 4px;
+	}
+	.pm-mega-list a {
+		display: flex;
+		align-items: flex-start;
+		gap: 14px;
+		padding: 12px;
+		border-radius: 16px;
+		color: var(--pm-fg);
+		text-decoration: none;
+	}
+	.pm-mega-list a:hover {
+		background: rgb(255 255 255 / 0.06);
+	}
+	.pm-mega-ico {
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: 38px;
+		height: 38px;
+		border-radius: 11px;
+		background: rgb(168 85 247 / 0.16);
+		color: #d8b4fe;
+	}
+	.pm-mega-ico :global(svg) {
+		width: 19px;
+		height: 19px;
+	}
+	.pm-mega-text {
+		display: grid;
+		gap: 4px;
+		min-width: 0;
+	}
+	.pm-mega-text b {
+		font-weight: 650;
+		font-size: 15.5px;
+		line-height: 1.25;
+	}
+	.pm-mega-text small {
+		color: var(--pm-muted);
+		font-size: 13.5px;
+		line-height: 1.4;
+	}
+
+	.pm-mega-split {
+		display: grid;
+		grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+	}
+	.pm-mega-col {
+		min-width: 0;
+	}
+	.pm-mega-col--side {
+		margin-inline-start: 24px;
+		padding-inline-start: 24px;
+		border-inline-start: 1px solid var(--pm-line);
+	}
+	.pm-mega h2 {
+		margin: 0 0 10px;
+		padding-inline: 10px;
+		font: 600 12px/1 var(--pm-font);
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--pm-faint);
+	}
+	.pm-mega h2.pm-mega-sub {
+		margin-top: 20px;
+	}
 	.pm-mega-grid {
 		display: grid;
-		grid-template-columns: repeat(3, 1fr);
 		gap: 2px;
+	}
+	.pm-mega-grid--3 {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+	.pm-mega-grid--2 {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
 	.pm-mega-grid a {
 		display: flex;
 		align-items: center;
 		gap: 10px;
-		padding: 9px 10px;
+		min-height: 44px;
+		padding: 0 10px;
 		border-radius: 12px;
 		color: #ececec;
 		text-decoration: none;
 		font-weight: 600;
 		font-size: 14.5px;
 	}
-	.pm-mega-grid a:hover {
+	.pm-mega-grid a span:last-child {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.pm-mega-grid a:hover,
+	.pm-mega-chips a:hover {
 		background: rgb(255 255 255 / 0.07);
 	}
-	.pm-mega-foot {
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: 8px;
-		margin-top: 10px;
-		padding-top: 12px;
-		border-top: 1px solid var(--pm-line);
-	}
-	.pm-mega-foot a {
-		display: flex;
+	.pm-mega-more {
+		display: inline-flex;
 		align-items: center;
-		gap: 12px;
-		padding: 10px;
-		border-radius: 14px;
-		background: rgb(255 255 255 / 0.04);
-		color: var(--pm-fg);
+		gap: 6px;
+		min-height: 36px;
+		margin-top: 8px;
+		padding-inline: 10px;
+		color: #c4a1ff;
+		font-weight: 600;
+		font-size: 14px;
+		text-decoration: underline;
+		text-decoration-color: rgb(196 161 255 / 0.4);
+		text-underline-offset: 3px;
+	}
+	.pm-mega-more:hover {
+		text-decoration-color: currentColor;
+	}
+	.pm-mega-more :global(svg) {
+		width: 15px;
+		height: 15px;
+	}
+	.pm-mega-chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+		padding-inline: 10px;
+	}
+	.pm-mega-chips a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 34px;
+		padding: 0 14px;
+		border: 1px solid var(--pm-line-strong);
+		border-radius: 999px;
+		color: #ececec;
+		font-weight: 600;
+		font-size: 13.5px;
 		text-decoration: none;
 	}
-	.pm-mega-foot a:hover {
-		background: rgb(97 43 211 / 0.18);
-	}
-	.pm-mega-foot--one {
-		grid-template-columns: 1fr;
-	}
-	.pm-mega-foot--one a {
-		justify-content: center;
-		gap: 6px;
-	}
-	.pm-mega-foot--one a :global(svg) {
-		width: 16px;
-		height: 16px;
-	}
-	.pm-mega-foot span:last-child {
-		display: grid;
-		line-height: 1.3;
-	}
-	.pm-mega-foot small {
-		color: var(--pm-muted);
-		font-size: 12.5px;
-	}
-	.pm-mega-ico {
-		display: grid;
-		place-items: center;
-		width: 36px;
-		height: 36px;
-		border-radius: 10px;
-		background: var(--pm-grad-blue);
-		flex: none;
-	}
-	.pm-mega-ico :global(svg) {
-		width: 18px;
-		height: 18px;
-	}
+
 	.pm-nav-spacer {
 		flex: 1;
 	}
@@ -399,11 +627,21 @@
 	.pm-mobile-row[aria-expanded='true'] :global(svg) {
 		transform: rotate(180deg);
 	}
+	.pm-mobile-panel {
+		padding: 8px 0 12px;
+		border-bottom: 1px solid var(--pm-line);
+	}
+	.pm-mobile-panel h2 {
+		margin: 12px 0 2px;
+		font: 600 12px/1 var(--pm-font);
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--pm-faint);
+	}
 	.pm-mobile-grid {
 		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: 2px;
-		padding: 8px 0;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 2px 12px;
 	}
 	.pm-mobile-grid a {
 		display: flex;
@@ -416,9 +654,19 @@
 		font-size: 15px;
 	}
 	.pm-mobile-grid a :global(svg) {
+		flex: none;
 		width: 20px;
 		height: 20px;
 		color: #c4a1ff;
+	}
+	.pm-mobile-grid a.pm-mobile-more {
+		grid-column: 1 / -1;
+		gap: 6px;
+		color: #c4a1ff;
+	}
+	.pm-mobile-grid a.pm-mobile-more :global(svg) {
+		width: 16px;
+		height: 16px;
 	}
 	.pm-mobile-actions {
 		display: grid;
@@ -426,7 +674,7 @@
 		gap: 10px;
 		margin-top: 20px;
 	}
-	@media (max-width: 1080px) {
+	@media (max-width: 1120px) {
 		.pm-nav-links > a,
 		.pm-nav-item > button {
 			padding: 0 10px;
@@ -434,8 +682,20 @@
 		.pm-logo {
 			margin-inline-end: 4px;
 		}
+		.pm-mega--integrations {
+			padding: 22px 18px 20px;
+		}
+		.pm-mega-col--side {
+			margin-inline-start: 14px;
+			padding-inline-start: 14px;
+		}
+		.pm-mega-grid a {
+			gap: 8px;
+			padding: 0 8px;
+			font-size: 14px;
+		}
 	}
-	@media (max-width: 960px) {
+	@media (max-width: 1000px) {
 		.pm-nav-links,
 		.pm-nav-login {
 			display: none;

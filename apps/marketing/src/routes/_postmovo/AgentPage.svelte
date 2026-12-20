@@ -16,15 +16,14 @@
 	import HeroStage from './HeroStage.svelte';
 	import PlatformList from './PlatformList.svelte';
 	import { agentArt } from './art';
+	import { pricingLine } from './pricing';
 	import {
 		agentDocsUrl,
 		agents,
 		channelList,
 		channelName,
 		mcpUrl,
-		pricePerChannel,
 		signupUrl,
-		trialDays,
 		type PostmovoAgent
 	} from './site';
 
@@ -163,9 +162,7 @@
 		},
 		{
 			question: `Is it free to use PostMovo with ${agent.name}?`,
-			answer: [
-				`The connection has no separate charge. PostMovo starts with a ${trialDays}-day free trial, then costs $${pricePerChannel} per connected channel per month.`
-			]
+			answer: [`The connection has no separate charge and works on every plan. ${pricingLine}`]
 		},
 		{
 			question: `Is it safe to let ${agent.name} post to my social accounts?`,
@@ -444,9 +441,8 @@
 				<div class="pm-box pm-trust">
 					<h3>How much does it cost?</h3>
 					<p>
-						The {agent.name} connection has no separate charge. PostMovo starts with a {trialDays}-day
-						free trial, then costs ${pricePerChannel} per connected channel per month. Every feature is
-						included.
+						The {agent.name} connection has no separate charge and works on every plan.
+						{pricingLine}
 					</p>
 					<a href="/pricing">See PostMovo pricing</a>
 				</div>

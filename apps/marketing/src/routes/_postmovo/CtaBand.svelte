@@ -8,13 +8,14 @@
 <script lang="ts">
 	import ChevronsRight from '@lucide/svelte/icons/chevrons-right';
 	import Doodle from './Doodle.svelte';
-	import { signupUrl, trialDays } from './site';
+	import { freeChannels } from './pricing';
+	import { signupUrl } from './site';
 
 	// Without an image the band carries a curl doodle and one button on the end side (home,
 	// channels). With an image the buttons sit under the copy and the art fills the end side.
 	let {
 		title = 'Ready to get started?',
-		text = `Connect your channels and schedule your first post in minutes. Your first ${trialDays} days cost $0.`,
+		text = `Connect your channels and schedule your first post in minutes. It is free for up to ${freeChannels} channels.`,
 		primary = { label: 'Start for $0', href: signupUrl },
 		secondary,
 		image,

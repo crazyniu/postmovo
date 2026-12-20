@@ -2,7 +2,7 @@ Writing a title and description for every Short is small work that adds up. If y
 
 ## What you need
 
-- A PostMovo account with your YouTube channel connected. The 7-day free trial is enough to follow along.
+- A PostMovo account with your YouTube channel connected. The Free plan is enough to follow along.
 - A Claude account on the web, desktop or phone.
 - The Shorts themselves, already edited and exported as vertical video files.
 

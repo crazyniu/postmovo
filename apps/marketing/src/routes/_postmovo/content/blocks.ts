@@ -19,3 +19,12 @@ export type Block =
 	| { quote: Rich }
 	| { tip: Rich }
 	| { image: string; alt: string };
+
+export const richText = (rich: Rich) => rich.map((part) => part.text).join('');
+
+// The anchor of a section heading, so a table of contents and search results can link to it.
+export const headingId = (rich: Rich) =>
+	richText(rich)
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/gu, '-')
+		.replace(/^-|-$/gu, '');

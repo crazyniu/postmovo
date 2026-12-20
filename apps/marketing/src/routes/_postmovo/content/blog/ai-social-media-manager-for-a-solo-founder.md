@@ -29,7 +29,7 @@ A few settings decide how much damage a bad draft can do.
 3. Fill your Ideas board. An agent writes better from your own rough notes than from a blank page. Drop ideas in as they come, with tags if that helps you sort them.
 4. Keep your posting times per channel. When each channel has its own queue and time zone, the agent does not need to decide when to post. It fills the next open time.
 
-If you work with a freelancer or a part-time helper, the same idea applies to people. Team roles in PostMovo let you decide who can publish and who drafts for approval.
+If you work with a freelancer or a part-time helper, the same idea applies to people. Team roles in PostMovo let you decide who writes and who approves, so a helper's posts wait for your review.
 
 ## A twenty-minute weekly routine
 

@@ -1,21 +1,31 @@
 <script lang="ts">
 	import ChevronsRight from '@lucide/svelte/icons/chevrons-right';
-	import Plug from '@lucide/svelte/icons/plug';
 	import AgentIcon from './AgentIcon.svelte';
-	import { agents, docsLinks, docsUrl, signupUrl } from './site';
+	import ChannelTile from './ChannelTile.svelte';
+	import {
+		agents,
+		channelList,
+		channelName,
+		docsLinks,
+		docsUrl,
+		features,
+		signupUrl
+	} from './site';
 
-	const tools = [
-		{ href: docsLinks.api, label: 'API' },
-		{ href: docsLinks.cli, label: 'CLI' },
-		{ href: docsLinks.n8n, label: 'n8n node' },
-		{ href: docsLinks.sdk, label: 'TypeScript SDK' }
+	// Link columns follow the header's menus: Features, the two halves of Integrations, Resources.
+	const featureLinks = [
+		...features.map((feature) => ({ href: `/features/${feature.slug}`, label: feature.name })),
+		{ href: '/agents', label: 'AI agents' },
+		{ href: '/mcp', label: 'MCP server' }
 	];
 	const resources = [
 		{ href: '/blog', label: 'Blog' },
 		{ href: '/news', label: 'News' },
 		{ href: docsUrl, label: 'Docs' },
-		{ href: '/channels', label: 'Channels' },
-		{ href: '/agents', label: 'AI agents' }
+		{ href: docsLinks.api, label: 'API' },
+		{ href: docsLinks.cli, label: 'CLI' },
+		{ href: docsLinks.n8n, label: 'n8n node' },
+		{ href: docsLinks.sdk, label: 'TypeScript SDK' }
 	];
 	const company = [
 		{ href: '/pricing', label: 'Pricing' },
@@ -49,18 +59,25 @@
 			</a>
 			<p>Agentic social media scheduler for founders and small teams.</p>
 		</div>
-		<nav aria-label="Tools">
-			<h2>Tools</h2>
-			{#each tools as link (link.href)}
+		<nav aria-label="Features">
+			<h2>Features</h2>
+			{#each featureLinks as link (link.href)}
 				<a href={link.href}>{link.label}</a>
 			{/each}
 		</nav>
+		<nav aria-label="Channels">
+			<h2>Channels</h2>
+			{#each channelList as channel (channel.slug)}
+				<a href="/channels/{channel.slug}"
+					><ChannelTile platform={channel.slug} size={16} />{channelName(channel)}</a
+				>
+			{/each}
+		</nav>
 		<nav aria-label="AI agents">
-			<h2>AI Agents</h2>
+			<h2>AI agents</h2>
 			{#each agents as agent (agent.slug)}
 				<a href="/agents/{agent.slug}"><AgentIcon icon={agent.icon} size={16} />{agent.name}</a>
 			{/each}
-			<a href="/mcp"><span class="pm-footer-glyph"><Plug aria-hidden="true" /></span>MCP Server</a>
 		</nav>
 		<nav aria-label="Resources">
 			<h2>Resources</h2>
@@ -120,12 +137,11 @@
 		margin-inline: auto;
 		padding-inline: 32px;
 		display: grid;
-		grid-template-columns: 1.7fr 0.9fr 1.1fr 0.8fr 0.8fr;
-		gap: 32px;
+		grid-template-columns: 1.5fr repeat(5, minmax(0, 1fr));
+		gap: 32px 24px;
 	}
 	.pm-footer-brand {
-		align-self: end;
-		padding-bottom: 8px;
+		align-self: start;
 	}
 	.pm-footer-logo {
 		display: inline-flex;
@@ -170,19 +186,6 @@
 	nav a:hover {
 		color: var(--pm-pink);
 	}
-	.pm-footer-glyph {
-		display: grid;
-		place-items: center;
-		width: 16px;
-		height: 16px;
-		border-radius: 27%;
-		background: #fff;
-		color: #111;
-	}
-	.pm-footer-glyph :global(svg) {
-		width: 11px;
-		height: 11px;
-	}
 	.pm-footer-bottom {
 		max-width: 1280px;
 		margin: 48px auto 0;
@@ -197,13 +200,18 @@
 	.pm-footer-bottom a {
 		color: var(--pm-muted);
 	}
-	@media (max-width: 960px) {
+	@media (max-width: 1120px) {
 		.pm-footer-grid {
-			grid-template-columns: 1fr 1fr;
+			grid-template-columns: repeat(5, minmax(0, 1fr));
 		}
 		.pm-footer-brand {
 			grid-column: 1 / -1;
 			order: -1;
+		}
+	}
+	@media (max-width: 860px) {
+		.pm-footer-grid {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
 		}
 	}
 	@media (max-width: 560px) {
@@ -212,6 +220,7 @@
 			border-radius: 28px 28px 0 0;
 		}
 		.pm-footer-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
 			padding-inline: 20px;
 			gap: 28px 16px;
 		}

@@ -6,7 +6,8 @@
 	import Doodle from './Doodle.svelte';
 	import Faq, { type FaqItem } from './Faq.svelte';
 	import { avatars, media } from './art';
-	import { channelList, channelName, pricePerChannel, signupUrl, trialDays } from './site';
+	import { freeChannels, pricingLine } from './pricing';
+	import { channelList, channelName, signupUrl } from './site';
 
 	const live = channelList.filter((channel) => channel.live);
 	const liveNames = live.map((channel) => channelName(channel)).join(', ');
@@ -32,9 +33,7 @@
 		},
 		{
 			question: 'How much does each channel cost?',
-			answer: [
-				`$${pricePerChannel} per connected channel per month, every feature included, after a ${trialDays}-day free trial.`
-			]
+			answer: [pricingLine]
 		},
 		{
 			question: 'Is a network missing?',
@@ -103,7 +102,7 @@
 
 	<CtaBand
 		title="One post, every channel"
-		text="Connect your channels and schedule your first post in minutes. Your first {trialDays} days cost $0."
+		text="Connect your channels and schedule your first post in minutes. It is free for up to {freeChannels} channels."
 	/>
 
 	<section class="pm-section pm-section--tight">

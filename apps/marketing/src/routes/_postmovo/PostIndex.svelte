@@ -1,51 +1,56 @@
 <script lang="ts">
-	import Byline from './Byline.svelte';
+	import BlogNav from './BlogNav.svelte';
 	import Doodle from './Doodle.svelte';
 	import PostCard from './PostCard.svelte';
+	import TopicCloud from './TopicCloud.svelte';
+	import TopicPill from './TopicPill.svelte';
 	import { coverSrc } from './art';
+	import type { PostCardData } from './content/cards';
+	import { formatShortDate } from './site';
 
-	interface Item {
-		slug: string;
-		title: string;
-		summary: string;
-		date: string;
-		cover: string;
-	}
-
-	// The blog and news indexes: hero, the newest post as a wide card, then every other post.
+	// The blog, news and blog-topic indexes: a hero, optionally the newest post as a wide card,
+	// then the other posts. Blog pages add the category bar and the topic list.
 	let {
-		base,
+		blog = false,
+		eyebrow,
 		titleStart,
 		titleMark,
-		titleEnd,
+		titleEnd = '',
 		subtitle,
-		items,
+		cards,
+		featured = true,
 		allLabel
 	}: {
-		base: '/blog' | '/news';
+		blog?: boolean;
+		eyebrow?: { href: string; label: string };
 		titleStart: string;
-		titleMark: string;
-		titleEnd: string;
+		titleMark?: string;
+		titleEnd?: string;
 		subtitle: string;
-		items: readonly Item[];
+		cards: readonly PostCardData[];
+		featured?: boolean;
 		allLabel: string;
 	} = $props();
 
-	const latest = $derived(items[0]);
-	const rest = $derived(items.slice(1));
+	const latest = $derived(featured ? cards[0] : undefined);
+	const rest = $derived(featured ? cards.slice(1) : cards);
 </script>
 
 <div class="pm-site pm-page">
-	<section class="pm-pi-hero">
-		<Doodle kind="sparkle" class="pm-pi-sparkle" color="#e879f9" />
-		<Doodle kind="loop" class="pm-pi-star" color="#fff" />
-		<Doodle kind="arrow" class="pm-pi-zig" color="#fff" />
+	{#if blog}<BlogNav />{/if}
+	<section class="pm-pi-hero" data-compact={featured ? undefined : ''}>
+		{#if featured}
+			<Doodle kind="sparkle" class="pm-pi-sparkle" color="#e879f9" />
+			<Doodle kind="loop" class="pm-pi-star" color="#fff" />
+			<Doodle kind="arrow" class="pm-pi-zig" color="#fff" />
+		{/if}
 		<div class="pm-wrap">
+			{#if eyebrow}<a class="pm-pi-eyebrow" href={eyebrow.href}>{eyebrow.label}</a>{/if}
 			<h1>
 				{titleStart}
-				<span class="pm-pi-mark"
-					>{titleMark}<Doodle kind="double" class="pm-pi-underline" color="#6d7cff" /></span
-				>{titleEnd}
+				{#if titleMark}<span class="pm-pi-mark"
+						>{titleMark}<Doodle kind="double" class="pm-pi-underline" color="#6d7cff" /></span
+					>{titleEnd}{/if}
 			</h1>
 			<p>{subtitle}</p>
 		</div>
@@ -54,34 +59,35 @@
 	<section class="pm-pi-body">
 		<div class="pm-wrap">
 			{#if latest}
-				<a class="pm-pi-latest" href="{base}/{latest.slug}">
+				<a class="pm-pi-latest" href={latest.href}>
 					<img src={coverSrc(latest.cover)} alt="" width="1280" height="720" />
 					<div>
-						<span class="pm-pi-label">Latest post</span>
+						<span class="pm-pi-meta">
+							{#if latest.topic}<TopicPill topic={latest.topic} />{/if}
+							<span class="pm-pi-label">Latest</span>
+						</span>
 						<h2>{latest.title}</h2>
 						<p>{latest.summary}</p>
-						<Byline date={latest.date} />
+						<span class="pm-pi-foot"
+							><time datetime={latest.date}>{formatShortDate(latest.date)}</time><i
+								aria-hidden="true"
+							></i>{latest.minutes} minute read</span
+						>
 					</div>
 				</a>
 			{/if}
 			{#if rest.length}
-				<h2 class="pm-pi-all">{allLabel}</h2>
+				<h2 class="pm-pi-all" data-first={latest ? undefined : ''}>{allLabel}</h2>
 				<ul class="pm-pi-grid">
-					{#each rest as item (item.slug)}
-						<li>
-							<PostCard
-								href="{base}/{item.slug}"
-								title={item.title}
-								summary={item.summary}
-								date={item.date}
-								cover={item.cover}
-							/>
-						</li>
+					{#each rest as card (card.href)}
+						<li><PostCard {card} /></li>
 					{/each}
 				</ul>
 			{/if}
 		</div>
 	</section>
+
+	{#if blog}<TopicCloud />{/if}
 </div>
 
 <style>
@@ -140,7 +146,7 @@
 		opacity: 0.85;
 	}
 	.pm-pi-body {
-		padding-bottom: 100px;
+		padding-bottom: 80px;
 	}
 	.pm-pi-latest {
 		display: grid;
@@ -170,11 +176,42 @@
 		gap: 18px;
 		padding: 36px 44px;
 	}
-	.pm-pi-label {
+	.pm-pi-hero[data-compact] {
+		padding: 72px 0 48px;
+	}
+	.pm-pi-eyebrow {
 		color: #e879f9;
 		font-weight: 600;
 		font-size: 15px;
 		text-transform: uppercase;
+		text-decoration: none;
+	}
+	.pm-pi-meta {
+		display: inline-flex;
+		align-items: center;
+		gap: 12px;
+	}
+	.pm-pi-label {
+		color: #e879f9;
+		font-weight: 600;
+		font-size: 14px;
+		text-transform: uppercase;
+	}
+	.pm-pi-foot {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		font-size: 15px;
+		color: var(--pm-muted);
+	}
+	.pm-pi-foot i {
+		width: 4px;
+		height: 4px;
+		border-radius: 50%;
+		background: var(--pm-faint);
+	}
+	.pm-pi-all[data-first] {
+		margin-top: 0;
 	}
 	.pm-pi-latest h2 {
 		font-size: clamp(24px, 2.4vw, 32px);
@@ -201,12 +238,12 @@
 		margin: 0;
 		padding: 0;
 		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: 10px;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 20px;
 	}
 	@media (max-width: 1000px) {
 		.pm-pi-grid {
-			grid-template-columns: repeat(2, 1fr);
+			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
 		.pm-pi-latest {
 			grid-template-columns: 1fr;
@@ -220,7 +257,7 @@
 			padding: 80px 0 40px;
 		}
 		.pm-pi-grid {
-			grid-template-columns: 1fr;
+			grid-template-columns: minmax(0, 1fr);
 		}
 		:global(.pm-pi-star),
 		:global(.pm-pi-zig) {
