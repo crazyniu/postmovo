@@ -234,6 +234,10 @@
 				tagged(publication) && (!channels || (publication.renditions ?? []).some(inChannel))
 		)
 	);
+	// The calendar's "No date" list: drafts that have no day yet.
+	const undatedDrafts = $derived(
+		drafts.filter((publication) => publication.status === 'draft' && !publication.scheduled_at)
+	);
 	const failedCards = $derived(
 		items(failedQuery)
 			.filter(tagged)
@@ -705,6 +709,10 @@
 			>
 		</div>
 	{/if}
+{/snippet}
+
+{#snippet moreUndated()}
+	{@render loadMore(draftQuery)}
 {/snippet}
 
 {#snippet slotRow(slot: QueueSlot)}
@@ -1334,6 +1342,10 @@
 			{formatTime}
 			onNewPost={startSlotPost}
 			postActions={calendarActions}
+			undated={undatedDrafts}
+			draftHref={postHref}
+			onPlanDraft={planDraft}
+			undatedFooter={moreUndated}
 		/>
 	{:else if tab === 'queue'}
 		{@render queueView()}

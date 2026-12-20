@@ -97,6 +97,18 @@ export async function addToQueue(publication: Publication): Promise<void> {
 	refreshPublishViews(publication.workspace_id);
 }
 
+// Calendar: a dated draft loses its day and goes back under "No date".
+export async function unplanDraft(
+	publication: Pick<Publication, 'id' | 'revision' | 'workspace_id'>
+): Promise<void> {
+	const result = await client.PUT('/publications/{id}', {
+		params: { path: { id: publication.id } },
+		body: { expected_revision: publication.revision, clear_schedule: true }
+	});
+	if (result.error) throw apiProblem(result);
+	refreshPublishViews(publication.workspace_id);
+}
+
 // Calendar drag: one channel's post takes a new time; the others keep theirs.
 // Returns the post as saved, so Undo can move it back on its new revision.
 export async function rescheduleVariant(
