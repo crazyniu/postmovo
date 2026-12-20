@@ -949,7 +949,11 @@ func (commands publicationApplication) validateForEnqueue(ctx context.Context, u
 	if err != nil {
 		return err
 	}
-	return publicationValidationError(issues)
+	if err := publicationValidationError(issues); err != nil {
+		return err
+	}
+	// PostMovo fork: the plan's scheduled-post limits, at the stored time.
+	return commands.handler.checkPlanScheduling(ctx, publicationID, time.Time{})
 }
 
 func (commands publicationApplication) RetryRendition(

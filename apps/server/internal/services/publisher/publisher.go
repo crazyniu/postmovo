@@ -257,7 +257,11 @@ func (s *Service) HandlePublishPublicationJob(ctx context.Context, jobPayload st
 				"platform": rendition.Platform,
 			})
 		}
-		err := s.markDeliveryPublishing(ctx, (*models.Rendition)(nil), rendition.ID)
+		// PostMovo fork: a channel the plan locks fails for billing.
+		err := s.lockedByPlan(ctx, rendition)
+		if err == nil {
+			err = s.markDeliveryPublishing(ctx, (*models.Rendition)(nil), rendition.ID)
+		}
 		if err == nil {
 			err = s.publishRendition(ctx, publication, rendition, receiptByRendition[rendition.ID], readinessIntent)
 		}

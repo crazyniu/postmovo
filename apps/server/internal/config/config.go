@@ -47,20 +47,22 @@ type Config struct {
 	BundledPostgres bool
 	// V7SQLiteImportPath is where a v7 SQLite database may still live
 	// (OPENPOST_DATABASE_PATH). v8 only reads it to import that file.
-	V7SQLiteImportPath                       string
-	JWTSecret                                string
-	EncryptionKey                            string
-	EncryptionKeyID                          string
-	EncryptionPreviousKeys                   map[string]string
-	MediaSigningKey                          string
-	ProxyAuthSecret                          string
-	ProxyAuthWorkspaceName                   string
-	DisableRegistrations                     bool
-	HostedWaitlistEnabled                    bool
-	OAuthDCR                                 bool
-	MCPMode                                  string
-	PublicProfilesEnabled                    bool
-	AdminOnlyFeatures                        []string
+	V7SQLiteImportPath     string
+	JWTSecret              string
+	EncryptionKey          string
+	EncryptionKeyID        string
+	EncryptionPreviousKeys map[string]string
+	MediaSigningKey        string
+	ProxyAuthSecret        string
+	ProxyAuthWorkspaceName string
+	DisableRegistrations   bool
+	HostedWaitlistEnabled  bool
+	OAuthDCR               bool
+	MCPMode                string
+	PublicProfilesEnabled  bool
+	AdminOnlyFeatures      []string
+	// PostMovo fork: sell plans and enforce their limits.
+	PostmovoPlans                            bool
 	LinkSharedHost, LinkCNAME, LinkCountryDB string
 	LinkStopIssuance                         bool
 	FrontendURL                              string
@@ -492,6 +494,7 @@ func finalizeLoadedConfig(cfg *Config, encryptionKeyIDErr error) {
 	cfg.MediaSigningKey = mediaSigningKey
 	cfg.setEncryptionKeyringLoadError(mediaSigningKeyErr)
 	cfg.AdminOnlyFeatures = loadAdminOnlyFeatures()
+	cfg.PostmovoPlans = loadPostmovoPlans()
 	cfg.TrustedProxyCIDRs = nil
 	for _, cidr := range strings.Split(getEnvDefault("OPENPOST_TRUSTED_PROXY_CIDRS", ""), ",") {
 		if cidr = strings.TrimSpace(cidr); cidr != "" {

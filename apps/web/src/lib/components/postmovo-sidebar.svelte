@@ -50,6 +50,8 @@
 	import { saveChannelOrder } from '#lib/postmovo/channels/channel-order.ts';
 	import AccountMenu from '#lib/postmovo/account/account-menu.svelte';
 	import ChannelUsageCard from '#lib/postmovo/billing/channel-usage-card.svelte';
+	import PlanDialog from '#lib/postmovo/billing/plan-dialog.svelte';
+	import { createPlanStanding } from '#lib/postmovo/billing/plan-standing.svelte.ts';
 	import SettingsSidebarNav from '#lib/postmovo/settings-sidebar-nav.svelte';
 	import CreateWorkspaceDialog from './create-workspace-dialog.svelte';
 	import {
@@ -123,6 +125,8 @@
 		enabled: Boolean(workspaceId) && !confined
 	}));
 	const paused = $derived(new Set((pauses.data ?? []).map((pause) => pause.social_account_id)));
+	// Channels the plan locks: over its count, or X on Free.
+	const plan = createPlanStanding(() => workspaceId);
 	const queuedTotal = $derived(
 		channels.reduce((total, channel) => total + (queued.get(channel.id) ?? 0), 0)
 	);
@@ -463,6 +467,15 @@
 													<ProtectedIcon icon="warning" class="size-3.5" />
 													<span class="sr-only">{m.postmovo_sidebar_channel_problem()}</span>
 												</span>
+											{:else if plan.locked.has(channel.id)}
+												<span
+													class="text-muted-foreground"
+													title={m.postmovo_plan_locked_channel()}
+													data-testid="sidebar-channel-locked"
+												>
+													<ThemeIcon role="lock" class="size-4" />
+													<span class="sr-only">{m.postmovo_plan_locked_channel()}</span>
+												</span>
 											{:else if paused.has(channel.id)}
 												<span
 													class="text-warning-foreground"
@@ -605,6 +618,7 @@
 		</Sidebar.Content>
 
 		<ChannelUsageCard />
+		<PlanDialog />
 	{/if}
 	<Sidebar.Footer
 		class="flex-row items-center gap-1 p-3 group-data-[collapsible=icon]:flex-col"

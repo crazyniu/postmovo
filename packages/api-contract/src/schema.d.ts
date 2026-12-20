@@ -8159,6 +8159,50 @@ export interface paths {
         patch: operations["update-workspace-member"];
         trace?: never;
     };
+    "/workspaces/{id}/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the organization's plan
+         * @description The plan, trial, limits and locked channels of the workspace's organization.
+         */
+        get: operations["get-workspace-plan"];
+        /**
+         * Set the organization's paid plan
+         * @description Instance admins only: stores the plan the organization pays for and how many channels it covers, and can reset the trial.
+         */
+        put: operations["set-workspace-plan"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{id}/plan/trial": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start the 14-day Team trial
+         * @description Starts the organization's free trial. It runs once, on the Free plan, and needs workspace admin access.
+         */
+        post: operations["claim-plan-trial"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/workspaces/{id}/settings": {
         parameters: {
             query?: never;
@@ -15573,6 +15617,65 @@ export interface components {
             item_ids: string[] | null;
             workspace_id: string;
         };
+        PlanBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/PlanBody.json
+             */
+            readonly $schema?: string;
+            /** @enum {string} */
+            billing_cycle: "monthly" | "yearly";
+            /** @description Whether the caller may claim the trial */
+            can_manage: boolean;
+            /** @description Whether paid plans can be bought here */
+            checkout_available: boolean;
+            /**
+             * Format: int64
+             * @description Channels connected across the organization
+             */
+            connected_channels: number;
+            /** @description False when this instance has no plans or limits */
+            enabled: boolean;
+            limits: components["schemas"]["PlanLimits"];
+            /** @description Channels the plan locks: nothing publishes to them until the plan covers them */
+            locked_account_ids: string[] | null;
+            /**
+             * Format: int64
+             * @description Channels a paid plan pays for
+             */
+            paid_channels: number;
+            /**
+             * @description The plan in effect; team during the trial
+             * @enum {string}
+             */
+            plan: "free" | "essentials" | "team";
+            trial: components["schemas"]["PlanTrial"];
+        };
+        PlanLimits: {
+            /**
+             * Format: int64
+             * @description Connected channels. Absent when unlimited.
+             */
+            channels?: number;
+            /**
+             * Format: int64
+             * @description Absent when unlimited
+             */
+            scheduled_posts_per_channel?: number;
+            /**
+             * Format: int64
+             * @description Absent when unlimited
+             */
+            scheduled_threads?: number;
+            /**
+             * Format: int64
+             * @description Absent when unlimited
+             */
+            users?: number;
+            /** @description Whether the plan connects X channels */
+            x: boolean;
+        };
         PlanScratchpadInputBody: {
             /**
              * Format: uri
@@ -15582,6 +15685,18 @@ export interface components {
             readonly $schema?: string;
             items: components["schemas"]["ScratchpadPlanChange"][] | null;
             workspace_id: string;
+        };
+        PlanTrial: {
+            active: boolean;
+            /** @description The trial was never claimed and the organization is on Free */
+            available: boolean;
+            /**
+             * Format: int64
+             * @description How long a claimed trial runs
+             */
+            days: number;
+            /** Format: date-time */
+            ends_at?: string;
         };
         PlatformTreatment: {
             format: string;
@@ -18936,6 +19051,25 @@ export interface components {
             readonly $schema?: string;
             /** @description Your own ID for this workspace, unique in its organization. Empty removes it. */
             external_id: string;
+        };
+        SetWorkspacePlanInputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/SetWorkspacePlanInputBody.json
+             */
+            readonly $schema?: string;
+            /** @enum {string} */
+            billing_cycle?: "monthly" | "yearly";
+            /**
+             * Format: int64
+             * @description Channels the paid plan covers
+             */
+            channels?: number;
+            /** @enum {string} */
+            plan: "free" | "essentials" | "team";
+            /** @description Let the organization claim the trial again, ending one that is running */
+            reset_trial?: boolean;
         };
         SettingCondition: {
             key: string;
@@ -57397,6 +57531,205 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "get-workspace-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanBody"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "set-workspace-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetWorkspacePlanInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanBody"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "claim-plan-trial": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanBody"];
                 };
             };
             /** @description Forbidden */

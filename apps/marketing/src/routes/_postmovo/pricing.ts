@@ -67,8 +67,10 @@ export const planCards: readonly PlanCard[] = [
 		tagline: 'For getting started and trying every channel you care about.',
 		listLabel: 'Included:',
 		features: [
-			`Up to ${freeChannels} channels`,
+			`Up to ${freeChannels} channels, X not included`,
 			'Calendar and queue scheduling',
+			'10 scheduled posts per channel',
+			'1 scheduled thread',
 			'Ideas board, tags and templates',
 			'Community inbox',
 			'Insights',
@@ -85,10 +87,8 @@ export const planCards: readonly PlanCard[] = [
 		listLabel: 'Everything in Free, plus:',
 		features: [
 			'As many channels as you pay for',
-			'First comment scheduling',
-			'Short links with click tracking',
-			'Channel groups',
-			'Media library',
+			'X channels',
+			'Unlimited scheduled posts and threads',
 			'1 user'
 		],
 		cta: 'Get started',
@@ -131,13 +131,16 @@ export const comparison: readonly CompareGroup[] = [
 		group: 'Publish',
 		rows: [
 			{ name: 'Channels', values: [`Up to ${freeChannels}`, paidChannels, paidChannels] },
+			{ name: 'X channels', values: paid },
+			{ name: 'Scheduled posts per channel', values: ['10', 'Unlimited', 'Unlimited'] },
+			{ name: 'Scheduled threads', values: ['1', 'Unlimited', 'Unlimited'] },
 			{ name: 'Calendar with drag and drop', values: all },
 			{ name: 'A queue and posting times for each channel', values: all },
 			{ name: 'A version of each post for each channel', values: all },
-			{ name: 'First comment scheduling', values: paid },
-			{ name: 'Short links with click tracking', values: paid },
-			{ name: 'Channel groups', values: paid },
-			{ name: 'Media library', values: paid }
+			{ name: 'First comment scheduling', values: all },
+			{ name: 'Short links with click tracking', values: all },
+			{ name: 'Channel groups', values: all },
+			{ name: 'Media library', values: all }
 		]
 	},
 	{

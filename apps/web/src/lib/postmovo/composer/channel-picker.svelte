@@ -17,6 +17,8 @@
 	import ChannelGroupsMenu from '../channel-groups/channel-groups-menu.svelte';
 	import { featureVisibilityQueryOptions } from '../shell.ts';
 	import { matchingChannels } from './channel-search.ts';
+	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
+	import { createPlanStanding } from '../billing/plan-standing.svelte.ts';
 
 	let {
 		selectedSetId = $bindable(''),
@@ -33,6 +35,8 @@
 	);
 	const accounts = $derived(props.accounts.filter((account) => account.platform !== 'whatsapp'));
 	const selected = $derived(new Set(props.selectedAccountIds ?? []));
+	// Channels the plan locks can be taken off a post but not added to one.
+	const plan = createPlanStanding(() => workspaceCtx.currentWorkspace?.id ?? '');
 	const chosen = $derived(accounts.filter((account) => selected.has(account.id)));
 
 	let open = $state(false);
@@ -161,7 +165,14 @@
 							/>
 							<span class="grid min-w-0 flex-1">
 								<span class="truncate text-sm font-medium">{name}</span>
-								{#if issues.length > 0}
+								{#if plan.locked.has(account.id)}
+									<span
+										class="flex items-center gap-1 truncate text-xs text-muted-foreground"
+										data-testid="composer-channel-locked"
+									>
+										<ThemeIcon role="lock" class="size-3" />{m.postmovo_plan_locked_channel()}
+									</span>
+								{:else if issues.length > 0}
 									<span class="truncate text-xs text-destructive">{issues.join(' · ')}</span>
 								{:else if note}
 									<span class="truncate text-xs text-muted-foreground">{note}</span>
@@ -169,7 +180,7 @@
 							</span>
 							<Checkbox
 								checked={on}
-								disabled={props.disabled}
+								disabled={props.disabled || (!on && plan.locked.has(account.id))}
 								onCheckedChange={() => props.onToggle?.(account)}
 								data-testid="composer-channel-option"
 							/>

@@ -17084,6 +17084,106 @@
 				"required": ["workspace_id", "group_id", "item_ids"],
 				"type": "object"
 			},
+			"PlanBody": {
+				"additionalProperties": false,
+				"properties": {
+					"$schema": {
+						"description": "A URL to the JSON Schema for this object.",
+						"examples": ["https://example.com/api/v1/schemas/PlanBody.json"],
+						"format": "uri",
+						"readOnly": true,
+						"type": "string"
+					},
+					"billing_cycle": {
+						"enum": ["monthly", "yearly"],
+						"type": "string"
+					},
+					"can_manage": {
+						"description": "Whether the caller may claim the trial",
+						"type": "boolean"
+					},
+					"checkout_available": {
+						"description": "Whether paid plans can be bought here",
+						"type": "boolean"
+					},
+					"connected_channels": {
+						"description": "Channels connected across the organization",
+						"format": "int64",
+						"type": "integer"
+					},
+					"enabled": {
+						"description": "False when this instance has no plans or limits",
+						"type": "boolean"
+					},
+					"limits": {
+						"$ref": "#/components/schemas/PlanLimits"
+					},
+					"locked_account_ids": {
+						"description": "Channels the plan locks: nothing publishes to them until the plan covers them",
+						"items": {
+							"type": "string"
+						},
+						"type": ["array", "null"]
+					},
+					"paid_channels": {
+						"description": "Channels a paid plan pays for",
+						"format": "int64",
+						"type": "integer"
+					},
+					"plan": {
+						"description": "The plan in effect; team during the trial",
+						"enum": ["free", "essentials", "team"],
+						"type": "string"
+					},
+					"trial": {
+						"$ref": "#/components/schemas/PlanTrial"
+					}
+				},
+				"required": [
+					"enabled",
+					"plan",
+					"paid_channels",
+					"billing_cycle",
+					"trial",
+					"limits",
+					"connected_channels",
+					"locked_account_ids",
+					"can_manage",
+					"checkout_available"
+				],
+				"type": "object"
+			},
+			"PlanLimits": {
+				"additionalProperties": false,
+				"properties": {
+					"channels": {
+						"description": "Connected channels. Absent when unlimited.",
+						"format": "int64",
+						"type": "integer"
+					},
+					"scheduled_posts_per_channel": {
+						"description": "Absent when unlimited",
+						"format": "int64",
+						"type": "integer"
+					},
+					"scheduled_threads": {
+						"description": "Absent when unlimited",
+						"format": "int64",
+						"type": "integer"
+					},
+					"users": {
+						"description": "Absent when unlimited",
+						"format": "int64",
+						"type": "integer"
+					},
+					"x": {
+						"description": "Whether the plan connects X channels",
+						"type": "boolean"
+					}
+				},
+				"required": ["x"],
+				"type": "object"
+			},
 			"PlanScratchpadInputBody": {
 				"additionalProperties": false,
 				"properties": {
@@ -17108,6 +17208,29 @@
 					}
 				},
 				"required": ["workspace_id", "items"],
+				"type": "object"
+			},
+			"PlanTrial": {
+				"additionalProperties": false,
+				"properties": {
+					"active": {
+						"type": "boolean"
+					},
+					"available": {
+						"description": "The trial was never claimed and the organization is on Free",
+						"type": "boolean"
+					},
+					"days": {
+						"description": "How long a claimed trial runs",
+						"format": "int64",
+						"type": "integer"
+					},
+					"ends_at": {
+						"format": "date-time",
+						"type": "string"
+					}
+				},
+				"required": ["available", "active", "days"],
 				"type": "object"
 			},
 			"PlatformTreatment": {
@@ -24922,6 +25045,39 @@
 					}
 				},
 				"required": ["external_id"],
+				"type": "object"
+			},
+			"SetWorkspacePlanInputBody": {
+				"additionalProperties": false,
+				"properties": {
+					"$schema": {
+						"description": "A URL to the JSON Schema for this object.",
+						"examples": ["https://example.com/api/v1/schemas/SetWorkspacePlanInputBody.json"],
+						"format": "uri",
+						"readOnly": true,
+						"type": "string"
+					},
+					"billing_cycle": {
+						"enum": ["monthly", "yearly"],
+						"type": "string"
+					},
+					"channels": {
+						"description": "Channels the paid plan covers",
+						"format": "int64",
+						"maximum": 1000,
+						"minimum": 0,
+						"type": "integer"
+					},
+					"plan": {
+						"enum": ["free", "essentials", "team"],
+						"type": "string"
+					},
+					"reset_trial": {
+						"description": "Let the organization claim the trial again, ending one that is running",
+						"type": "boolean"
+					}
+				},
+				"required": ["plan"],
 				"type": "object"
 			},
 			"SettingCondition": {
@@ -79330,6 +79486,250 @@
 					}
 				},
 				"summary": "Change a workspace member's role or access state",
+				"tags": ["Workspaces"]
+			}
+		},
+		"/workspaces/{id}/plan": {
+			"get": {
+				"description": "The plan, trial, limits and locked channels of the workspace's organization.",
+				"operationId": "get-workspace-plan",
+				"parameters": [
+					{
+						"description": "Workspace ID",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"description": "Workspace ID",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/PlanBody"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"403": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Not Found"
+					},
+					"422": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Unprocessable Entity"
+					},
+					"500": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Internal Server Error"
+					}
+				},
+				"summary": "Get the organization's plan",
+				"tags": ["Workspaces"]
+			},
+			"put": {
+				"description": "Instance admins only: stores the plan the organization pays for and how many channels it covers, and can reset the trial.",
+				"operationId": "set-workspace-plan",
+				"parameters": [
+					{
+						"description": "Workspace ID",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"description": "Workspace ID",
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/SetWorkspacePlanInputBody"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/PlanBody"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Bad Request"
+					},
+					"403": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Not Found"
+					},
+					"422": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Unprocessable Entity"
+					},
+					"500": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Internal Server Error"
+					}
+				},
+				"summary": "Set the organization's paid plan",
+				"tags": ["Workspaces"]
+			}
+		},
+		"/workspaces/{id}/plan/trial": {
+			"post": {
+				"description": "Starts the organization's free trial. It runs once, on the Free plan, and needs workspace admin access.",
+				"operationId": "claim-plan-trial",
+				"parameters": [
+					{
+						"description": "Workspace ID",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"description": "Workspace ID",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/PlanBody"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"403": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Not Found"
+					},
+					"409": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Conflict"
+					},
+					"422": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Unprocessable Entity"
+					},
+					"500": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Internal Server Error"
+					}
+				},
+				"summary": "Start the 14-day Team trial",
 				"tags": ["Workspaces"]
 			}
 		},

@@ -1,0 +1,200 @@
+package handlers
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+	"time"
+
+	"github.com/stretchr/testify/require"
+
+	"github.com/openpost/backend/internal/models"
+	"github.com/openpost/backend/internal/services/entitlements"
+	"github.com/openpost/backend/internal/services/postmovoplans"
+)
+
+func TestPlansTrialLimitsAndLockedChannels(t *testing.T) {
+	t.Parallel()
+	authenticator := workspaceTestAuthenticator{
+		"owner-token":    {UserID: "user-1", Email: "user@example.com"},
+		"viewer-token":   {UserID: "viewer-1", Email: "viewer@example.com"},
+		"operator-token": {UserID: "operator-1", Email: "operator@example.com"},
+	}
+	srv := newWorkspaceTestServerWithAuthenticator(t, entitlements.NewSelfHostedService(), authenticator)
+	seedWorkspaceUserAndMember(t, srv.db, "user-1", "user@example.com", models.WorkspaceRoleAdmin)
+	ctx := t.Context()
+	start := time.Now().UTC()
+	plans := postmovoplans.NewService(srv.db)
+	rows := []any{
+		&models.User{ID: "viewer-1", Email: "viewer@example.com", PasswordHash: "hash", CreatedAt: start},
+		&models.WorkspaceMember{WorkspaceID: "ws-1", UserID: "viewer-1", Role: models.WorkspaceRoleViewer},
+		&models.User{ID: "operator-1", Email: "operator@example.com", PasswordHash: "hash", IsAdmin: true, CreatedAt: start},
+	}
+	// Five channels in connection order; the second is on X.
+	for index, platform := range []string{"threads", "x", "youtube", "facebook", "tiktok"} {
+		rows = append(rows, &models.SocialAccount{
+			ID: fmt.Sprintf("channel-%d", index+1), WorkspaceID: "ws-1", Platform: platform,
+			AccountID: fmt.Sprintf("a-%d", index+1), AccountUsername: fmt.Sprintf("name%d", index+1), Slug: fmt.Sprintf("s-%d", index+1),
+			AccessTokenEnc: []byte("token"), IsActive: true, CreatedAt: start.Add(time.Duration(index) * time.Minute),
+		})
+	}
+	for _, row := range rows {
+		_, err := srv.db.NewInsert().Model(row).Exec(ctx)
+		require.NoError(t, err)
+	}
+	NewPlansHandler(srv.db, authenticator, plans).RegisterRoutes(srv.api)
+
+	call := func(method, path, token string, body any) (int, PlanBody) {
+		t.Helper()
+		var payload bytes.Buffer
+		if body != nil {
+			require.NoError(t, json.NewEncoder(&payload).Encode(body))
+		}
+		req := httptest.NewRequestWithContext(ctx, method, "/api/v1/workspaces/ws-1/plan"+path, &payload)
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("Authorization", "Bearer "+token)
+		rec := httptest.NewRecorder()
+		srv.echo.ServeHTTP(rec, req)
+		var out PlanBody
+		if rec.Code == http.StatusOK {
+			require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &out), rec.Body.String())
+		}
+		return rec.Code, out
+	}
+
+	// Free: three channels without X. The X channel and the newest are locked.
+	code, plan := call(http.MethodGet, "", "viewer-token", nil)
+	require.Equal(t, http.StatusOK, code)
+	require.True(t, plan.Enabled)
+	require.Equal(t, "free", plan.Plan)
+	require.True(t, plan.Trial.Available)
+	require.False(t, plan.CanManage)
+	require.EqualValues(t, 3, *plan.Limits.Channels)
+	require.EqualValues(t, 10, *plan.Limits.ScheduledPostsPerChannel)
+	require.EqualValues(t, 1, *plan.Limits.Users)
+	require.False(t, plan.Limits.X)
+	require.Equal(t, 5, plan.ConnectedChannels)
+	require.Equal(t, []string{"channel-2", "channel-5"}, plan.LockedAccountIDs)
+
+	locked, err := plans.ChannelLocked(ctx, "channel-5")
+	require.NoError(t, err)
+	require.True(t, locked)
+	channels, err := plans.Check(ctx, entitlements.Request{WorkspaceID: "ws-1", Limit: entitlements.LimitSocialAccounts, Amount: 1})
+	require.NoError(t, err)
+	require.False(t, channels.Allowed, "a full Free plan connects no more channels")
+	second, err := plans.Check(ctx, entitlements.Request{OrganizationID: "org-1", Limit: entitlements.LimitWorkspaces, Current: 1, Amount: 1})
+	require.NoError(t, err)
+	require.False(t, second.Allowed, "Free has one workspace")
+	require.Error(t, plans.CheckNetwork(ctx, "ws-1", "x"), "Free leaves X out")
+	require.NoError(t, plans.CheckNetwork(ctx, "ws-1", "threads"))
+
+	// The trial is claimed by an admin, once.
+	code, _ = call(http.MethodPost, "/trial", "viewer-token", nil)
+	require.Equal(t, http.StatusForbidden, code)
+	code, plan = call(http.MethodPost, "/trial", "owner-token", nil)
+	require.Equal(t, http.StatusOK, code)
+	require.Equal(t, "team", plan.Plan)
+	require.True(t, plan.Trial.Active)
+	require.False(t, plan.Trial.Available)
+	require.WithinDuration(t, start.AddDate(0, 0, 14), *plan.Trial.EndsAt, time.Minute)
+	require.Nil(t, plan.Limits.Channels)
+	require.True(t, plan.Limits.X)
+	require.Empty(t, plan.LockedAccountIDs)
+	require.True(t, plan.CanManage)
+	code, _ = call(http.MethodPost, "/trial", "owner-token", nil)
+	require.Equal(t, http.StatusConflict, code, "the trial runs once")
+	seats, err := plans.Check(ctx, entitlements.Request{WorkspaceID: "ws-1", Limit: entitlements.LimitTeamMembers, Amount: 1})
+	require.NoError(t, err)
+	require.True(t, seats.Unlimited, "the trial is Team")
+
+	// After 14 days the organization is on Free again, and cannot claim twice.
+	_, err = srv.db.NewUpdate().Model((*models.OrganizationPlan)(nil)).
+		Set("trial_ends_at = ?", time.Now().UTC().Add(-time.Second)).Where("organization_id = ?", "org-1").Exec(ctx)
+	require.NoError(t, err)
+	code, plan = call(http.MethodGet, "", "owner-token", nil)
+	require.Equal(t, http.StatusOK, code)
+	require.Equal(t, "free", plan.Plan)
+	require.False(t, plan.Trial.Active)
+	require.False(t, plan.Trial.Available)
+	require.Equal(t, []string{"channel-2", "channel-5"}, plan.LockedAccountIDs)
+	code, _ = call(http.MethodPost, "/trial", "owner-token", nil)
+	require.Equal(t, http.StatusConflict, code)
+
+	// Only the instance admin sets a paid plan; it covers the channels paid for.
+	paid := map[string]any{"plan": "essentials", "channels": 4, "billing_cycle": "yearly"}
+	code, _ = call(http.MethodPut, "", "owner-token", paid)
+	require.Equal(t, http.StatusForbidden, code)
+	code, plan = call(http.MethodPut, "", "operator-token", paid)
+	require.Equal(t, http.StatusOK, code)
+	require.Equal(t, "essentials", plan.Plan)
+	require.Equal(t, "yearly", plan.BillingCycle)
+	require.EqualValues(t, 4, *plan.Limits.Channels)
+	require.EqualValues(t, 1, *plan.Limits.Users)
+	require.True(t, plan.Limits.X)
+	require.Equal(t, []string{"channel-5"}, plan.LockedAccountIDs)
+
+	// The instance admin can hand the trial back.
+	code, plan = call(http.MethodPut, "", "operator-token", map[string]any{"plan": "free", "reset_trial": true})
+	require.Equal(t, http.StatusOK, code)
+	require.Equal(t, "free", plan.Plan)
+	require.True(t, plan.Trial.Available)
+}
+
+func TestPlansFreeSchedulingLimits(t *testing.T) {
+	t.Parallel()
+	srv := newWorkspaceTestServer(t, entitlements.NewSelfHostedService())
+	seedWorkspaceUserAndMember(t, srv.db, "user-1", "user@example.com", models.WorkspaceRoleAdmin)
+	ctx := t.Context()
+	now := time.Now().UTC()
+	plans := postmovoplans.NewService(srv.db)
+	later := now.Add(48 * time.Hour)
+	accounts := []models.SocialAccount{
+		{ID: "channel-1", WorkspaceID: "ws-1", Platform: "threads", AccountID: "t-1", AccountUsername: "busy", Slug: "t-1", AccessTokenEnc: []byte("token"), IsActive: true},
+		{ID: "channel-2", WorkspaceID: "ws-1", Platform: "youtube", AccountID: "y-1", AccountUsername: "quiet", Slug: "y-1", AccessTokenEnc: []byte("token"), IsActive: true},
+	}
+	_, err := srv.db.NewInsert().Model(&accounts).Exec(ctx)
+	require.NoError(t, err)
+	post := func(id, status, channel string, at time.Time, segments int) {
+		t.Helper()
+		_, err := srv.db.NewInsert().Model(&models.Publication{ID: id, WorkspaceID: "ws-1", CreatedByID: "user-1", Title: id, SourceContent: id, Status: status, ScheduledAt: at}).Exec(ctx)
+		require.NoError(t, err)
+		_, err = srv.db.NewInsert().Model(&models.Rendition{ID: "r-" + id, PublicationID: id, SocialAccountID: channel, TargetKey: "a", Platform: "threads", Profile: "post", Status: models.RenditionStatusScheduled}).Exec(ctx)
+		require.NoError(t, err)
+		for position := range segments {
+			_, err = srv.db.NewInsert().Model(&models.PublicationSegment{ID: fmt.Sprintf("seg-%s-%d", id, position), PublicationID: id, Position: position, Body: "text"}).Exec(ctx)
+			require.NoError(t, err)
+		}
+	}
+	// Nine scheduled posts on the busy channel, one sent, one draft to schedule.
+	for index := range 9 {
+		post(fmt.Sprintf("scheduled-%d", index), models.PublicationStatusScheduled, "channel-1", later, 1)
+	}
+	post("sent", models.PublicationStatusPublished, "channel-1", now.Add(-time.Hour), 1)
+	post("draft", models.PublicationStatusDraft, "channel-1", time.Time{}, 1)
+
+	require.NoError(t, plans.CheckScheduling(ctx, "draft", later), "the tenth scheduled post fits")
+	post("scheduled-9", models.PublicationStatusScheduled, "channel-1", later, 1)
+	err = plans.CheckScheduling(ctx, "draft", later)
+	var limit *postmovoplans.LimitError
+	require.ErrorAs(t, err, &limit)
+	require.Contains(t, limit.Message, "busy")
+	require.NoError(t, plans.CheckScheduling(ctx, "draft", now.Add(time.Minute)), "sharing now is never held back")
+	require.NoError(t, plans.CheckScheduling(ctx, "scheduled-0", later), "a post already scheduled does not count against itself")
+
+	// One scheduled thread across the organization.
+	post("thread-1", models.PublicationStatusDraft, "channel-2", time.Time{}, 3)
+	post("thread-2", models.PublicationStatusDraft, "channel-2", time.Time{}, 2)
+	require.NoError(t, plans.CheckScheduling(ctx, "thread-1", later))
+	_, err = srv.db.NewUpdate().Model((*models.Publication)(nil)).Set("status = ?, scheduled_at = ?", models.PublicationStatusScheduled, later).Where("id = ?", "thread-1").Exec(ctx)
+	require.NoError(t, err)
+	require.ErrorAs(t, plans.CheckScheduling(ctx, "thread-2", later), &limit)
+
+	// The trial lifts both limits.
+	_, err = plans.ClaimTrial(ctx, "org-1")
+	require.NoError(t, err)
+	require.NoError(t, plans.CheckScheduling(ctx, "draft", later))
+	require.NoError(t, plans.CheckScheduling(ctx, "thread-2", later))
+}
