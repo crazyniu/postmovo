@@ -365,6 +365,7 @@ type AccountResponse struct {
 	AccountAvatarURL       string     `json:"account_avatar_url" doc:"Account avatar URL"`
 	InstanceURL            string     `json:"instance_url" doc:"Instance URL (Mastodon/Bluesky)"`
 	IsActive               bool       `json:"is_active" doc:"Whether the account is active"`
+	NeedsReconnect         bool       `json:"needs_reconnect,omitempty" doc:"Whether the active account's sign-in stopped working and it must be reconnected to publish"`
 	LimitProfile           string     `json:"limit_profile,omitempty" enum:"standard,x-premium" doc:"Account-specific publishing limit profile"`
 	CapabilityCheckedAt    *time.Time `json:"capability_checked_at,omitempty" doc:"When account-specific publishing limits were last verified"`
 	ThreadRepliesSupported bool       `json:"thread_replies_supported" doc:"Whether this account supports thread replies in current server config"`

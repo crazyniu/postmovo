@@ -50,6 +50,7 @@
 	import AccountPreferencesMenu from './account-preferences-menu.svelte';
 	import CreateWorkspaceDialog from './create-workspace-dialog.svelte';
 	import {
+		channelNeedsReconnect,
 		channelQueueCountsQueryOptions,
 		queuePausesQueryOptions,
 		featureVisibilityQueryOptions,
@@ -438,7 +439,7 @@
 											'[@media(pointer:coarse)]:hidden'
 										]}
 									>
-										{#if !channel.is_active}
+										{#if channelNeedsReconnect(channel)}
 											<span
 												class="flex size-5 items-center justify-center rounded-full bg-destructive/10 text-destructive"
 												title={m.postmovo_sidebar_channel_problem()}
@@ -503,7 +504,7 @@
 												>
 													<ThemeIcon role={link.icon} class="size-4" />
 													<span>{link.label}</span>
-													{#if link.area === 'publish' && !channel.is_active}
+													{#if link.area === 'publish' && channelNeedsReconnect(channel)}
 														<span
 															class="ms-auto text-destructive"
 															title={m.postmovo_sidebar_channel_problem()}

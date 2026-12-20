@@ -1,8 +1,16 @@
 // PostMovo fork: reads and lists for the Buffer-style sidebar.
 import type { ThemeIconRole } from '@openpost/ui/themes/index';
-import { client } from '#lib/api/client.ts';
+import { client, type SocialAccount } from '#lib/api/client.ts';
 import { queryGET } from '#lib/query/transport.ts';
 import { m } from '#lib/paraglide/messages.js';
+
+// A channel must be reconnected when it was disconnected, or when it is still
+// connected but its sign-in stopped working (expired or revoked).
+export function channelNeedsReconnect(
+	channel: Pick<SocialAccount, 'is_active' | 'needs_reconnect'>
+): boolean {
+	return !channel.is_active || channel.needs_reconnect === true;
+}
 
 const refreshPolicy = { staleTime: 30_000, refetchOnWindowFocus: true } as const;
 

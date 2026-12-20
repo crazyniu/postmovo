@@ -8696,6 +8696,8 @@ export interface components {
              * @description Deprecated compatibility shim. Use GET /account-features for messaging availability and enabled state.
              */
             messaging_supported: boolean;
+            /** @description Whether the active account's sign-in stopped working and it must be reconnected to publish */
+            needs_reconnect?: boolean;
             /** @description Platform name */
             platform: string;
             /** @description Operator connector installation used by this account */
@@ -8761,6 +8763,8 @@ export interface components {
              * @description Deprecated compatibility shim. Use GET /account-features for messaging availability and enabled state.
              */
             messaging_supported: boolean;
+            /** @description Whether the active account's sign-in stopped working and it must be reconnected to publish */
+            needs_reconnect?: boolean;
             /** @description Whether these are the Workspace's first connected destinations */
             open_fresh_composer: boolean;
             /** @description Platform name */
