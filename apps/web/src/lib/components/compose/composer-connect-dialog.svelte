@@ -5,6 +5,7 @@
 	import * as Dialog from '@openpost/ui/components/dialog';
 	import AccountManagement from '#lib/components/account-management.svelte';
 	import RequestChannel from '#lib/postmovo/channels/request-channel.svelte';
+	import { planDialog } from '#lib/postmovo/billing/plan-dialog-state.svelte.ts';
 	import type { AccountManagementContinuation } from '#lib/account-management.ts';
 	import { rememberAccountManagementContinuation } from '#lib/account-management-route.ts';
 	import { resolveAppPath } from '#lib/app-path.ts';
@@ -23,6 +24,11 @@
 		/** Starts connecting this platform at once, to refresh a channel's connection. */
 		platform?: string;
 	} = $props();
+
+	// PostMovo fork: the plans take this dialog's place; they would open behind it.
+	$effect(() => {
+		if (planDialog.open) open = false;
+	});
 
 	const links = {
 		createWorkspaceHref: '/',
