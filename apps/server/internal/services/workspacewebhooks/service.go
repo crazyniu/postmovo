@@ -48,7 +48,7 @@ const (
 )
 
 // Events lists the event types an endpoint can subscribe to.
-var Events = []string{"post.scheduled", "post.published", "post.failed", "post.cancelled", "connection.completed", "channel.disconnected"}
+var Events = []string{"post.scheduled", "post.published", "post.failed", "post.cancelled", "post.partial", "connection.completed", "account.connected", "channel.disconnected", "comment.received"}
 
 // Why a channel stopped working, in channel.disconnected events.
 const (

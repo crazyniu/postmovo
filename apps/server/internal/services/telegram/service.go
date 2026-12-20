@@ -20,6 +20,7 @@ import (
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/services/botingress"
 	"github.com/openpost/backend/internal/services/providerreadiness"
+	"github.com/openpost/backend/internal/services/workspacewebhooks"
 	"github.com/uptrace/bun"
 )
 
@@ -375,6 +376,10 @@ func (service *Service) saveConnection(ctx context.Context, workspaceID string, 
 				WherePK().Exec(txCtx); err != nil {
 				return ErrPersistenceFailed
 			}
+		}
+		// PostMovo fork: tell webhook subscribers about the connected channel.
+		if err := workspacewebhooks.EnqueueAccountConnected(txCtx, tx, &account, exists, now); err != nil {
+			return ErrPersistenceFailed
 		}
 
 		connection := &models.TelegramConnection{

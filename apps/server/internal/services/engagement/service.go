@@ -26,6 +26,7 @@ import (
 	"github.com/openpost/backend/internal/services/organizationguard"
 	"github.com/openpost/backend/internal/services/providerwrite"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
+	"github.com/openpost/backend/internal/services/workspacewebhooks"
 	"github.com/openpost/backend/internal/textsearch"
 	"github.com/uptrace/bun"
 )
@@ -854,6 +855,10 @@ func (s *Service) notifyNewEngagement(
 	account models.SocialAccount,
 	item models.EngagementItem,
 ) error {
+	// PostMovo fork: tell webhook subscribers about the new comment.
+	if err := workspacewebhooks.EnqueueCommentReceived(ctx, db, publication.ID, item, time.Now().UTC()); err != nil {
+		return err
+	}
 	if s.notifications == nil || publication.CreatedByID == "" {
 		return nil
 	}
