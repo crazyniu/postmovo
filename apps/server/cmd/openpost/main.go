@@ -90,6 +90,7 @@ import (
 	"github.com/openpost/backend/internal/services/planningruns"
 	"github.com/openpost/backend/internal/services/postgeneration"
 	postimportservice "github.com/openpost/backend/internal/services/postimport"
+	"github.com/openpost/backend/internal/services/postmovoplans"
 	"github.com/openpost/backend/internal/services/postmovopostdelete"
 	"github.com/openpost/backend/internal/services/providerapps"
 	"github.com/openpost/backend/internal/services/providerinbox"
@@ -388,6 +389,10 @@ func main() {
 	entitlementService := entitlements.Service(entitlements.NewSelfHostedService())
 	if cfg.Edition == config.EditionCloud {
 		entitlementService = entitlements.NewSubscriptionService(db, entitlements.NewCloudBootstrapService())
+	}
+	// PostMovo fork: an instance that sells plans checks limits against them.
+	if cfg.PostmovoPlans {
+		entitlementService = postmovoplans.NewService(db)
 	}
 	authenticator := apimiddleware.NewCompositeServiceWithSessions(authService, apiTokenService, sessionService)
 	cliAuthService := cliauth.NewService(db, apiTokenService)

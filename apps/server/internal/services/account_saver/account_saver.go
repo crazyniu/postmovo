@@ -307,6 +307,10 @@ func (s *AccountSaver) persistSaveAccounts(ctx context.Context, first SaveAccoun
 		if err := s.checkSocialAccountQuotaWithDB(txCtx, tx, first.UserID, first.WorkspaceID, amount); err != nil {
 			return err
 		}
+		// PostMovo fork: the plan decides which networks connect.
+		if err := s.checkPlanNetwork(txCtx, first.WorkspaceID, first.PlatformName, amount); err != nil {
+			return err
+		}
 		for _, prepared := range preparedGrants {
 			if err := persistAuthorizationGrant(txCtx, tx, prepared); err != nil {
 				return err

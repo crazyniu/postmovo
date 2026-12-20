@@ -1,32 +1,125 @@
-// PostMovo fork: the organization's plan and channel usage, shared by the
-// account menu, the channel usage card and Plans and billing.
-import { createQuery } from "@tanstack/svelte-query";
-import { billingStatusQueryOptions, workspaceAccountsQueryOptions } from "@openpost/query-catalog";
-import { queryAPI } from "#lib/query/api.ts";
-import { billingQueryAPI } from "#lib/query/billing.ts";
-import { hostedBillingAvailable, planStanding } from "./plans.ts";
+// PostMovo fork: the organization's plan, trial and channel usage, shared by
+// the account menu, the channel usage card, the plans panel and every place
+// that marks a locked channel.
+import { createQuery } from '@tanstack/svelte-query';
+import { workspaceAccountsQueryOptions } from '@openpost/query-catalog';
+import { client } from '#lib/api/client.ts';
+import { apiProblem } from '#lib/errors.ts';
+import { m } from '#lib/paraglide/messages.js';
+import { queryAPI } from '#lib/query/api.ts';
+import { queryClient } from '#lib/query/client.ts';
+import { queryGET } from '#lib/query/transport.ts';
+import { FREE_CHANNEL_LIMIT, trialDaysLeft, type BillingCycle, type PlanID } from './plans.ts';
+
+const planNames = {
+	free: m.postmovo_plan_free,
+	essentials: m.postmovo_plan_essentials,
+	team: m.settings_plan_team
+} satisfies Record<PlanID, () => string>;
+
+export function planName(id: PlanID): string {
+	return planNames[id]();
+}
+
+function planQueryOptions(workspaceId: string) {
+	return {
+		enabled: Boolean(workspaceId),
+		queryKey: ['postmovo', 'plan', workspaceId] as const,
+		queryFn: async ({ signal }: { signal: AbortSignal }) => {
+			const { data } = await queryGET({
+				signal,
+				fallback: m.postmovo_plan_load_failed(),
+				request: (requestSignal) =>
+					client.GET('/workspaces/{id}/plan', {
+						params: { path: { id: workspaceId } },
+						signal: requestSignal
+					})
+			});
+			return data;
+		}
+	};
+}
+
+/** Starts the organization's 14-day trial and refreshes everything the plan gates. */
+export async function claimTrial(workspaceId: string): Promise<void> {
+	const result = await client.POST('/workspaces/{id}/plan/trial', {
+		params: { path: { id: workspaceId } }
+	});
+	if (result.error !== undefined) throw apiProblem(result);
+	queryClient.setQueryData(planQueryOptions(workspaceId).queryKey, result.data);
+}
+
+type PlanData = Awaited<ReturnType<ReturnType<typeof planQueryOptions>['queryFn']>>;
+
+/**
+ * The channels the plan locks, from the plan already loaded for the shell.
+ * For code that picks channels outside a component, such as a new post's
+ * default selection.
+ */
+export function planLockedChannels(workspaceId: string): ReadonlySet<string> {
+	const data = queryClient.getQueryData<PlanData>(planQueryOptions(workspaceId).queryKey);
+	return new Set(data?.locked_account_ids ?? []);
+}
 
 export function createPlanStanding(workspaceId: () => string) {
-  const hosted = hostedBillingAvailable();
-  const status = createQuery(() => ({
-    ...billingStatusQueryOptions(billingQueryAPI, workspaceId()),
-    enabled: hosted && Boolean(workspaceId()),
-  }));
-  const accounts = createQuery(() => ({
-    ...workspaceAccountsQueryOptions(queryAPI, workspaceId()),
-    enabled: Boolean(workspaceId()),
-  }));
-  const standing = $derived(planStanding(status.data));
-  return {
-    get standing() {
-      return standing;
-    },
-    /** Connected channels: the subscription's count when billing reports one. */
-    get usedChannels(): number | undefined {
-      return status.data?.usage?.social_accounts ?? accounts.data?.length;
-    },
-    get canManageBilling(): boolean {
-      return status.data?.can_manage_billing ?? true;
-    },
-  };
+	const query = createQuery(() => planQueryOptions(workspaceId()));
+	const accounts = createQuery(() => ({
+		...workspaceAccountsQueryOptions(queryAPI, workspaceId()),
+		enabled: Boolean(workspaceId())
+	}));
+	const data = $derived(query.data);
+	const locked = $derived(new Set(data?.locked_account_ids ?? []));
+	return {
+		get loaded(): boolean {
+			return data !== undefined;
+		},
+		/** False on an installation without plans: nothing is limited or sold. */
+		get enabled(): boolean {
+			return data?.enabled ?? false;
+		},
+		get plan(): PlanID {
+			return data?.enabled ? data.plan : 'free';
+		},
+		/** A plan the organization pays for, which a trial is not. */
+		get paid(): boolean {
+			return Boolean(data?.enabled) && data?.plan !== 'free' && !data?.trial.active;
+		},
+		get trialAvailable(): boolean {
+			return data?.trial.available ?? false;
+		},
+		get trialActive(): boolean {
+			return data?.trial.active ?? false;
+		},
+		get trialDaysLeft(): number {
+			return trialDaysLeft(data?.trial.ends_at, new Date());
+		},
+		/** How many channels the plan connects; undefined when it has no limit. */
+		get channelLimit(): number | undefined {
+			if (!data) return FREE_CHANNEL_LIMIT;
+			return data.limits.channels;
+		},
+		get paidChannels(): number {
+			return data?.paid_channels ?? 0;
+		},
+		get cycle(): BillingCycle {
+			return data?.billing_cycle ?? 'monthly';
+		},
+		get usedChannels(): number | undefined {
+			return data?.enabled ? data.connected_channels : accounts.data?.length;
+		},
+		/** Channels the plan locks: connected, but nothing publishes to them. */
+		get locked(): ReadonlySet<string> {
+			return locked;
+		},
+		/** Whether the plan connects X. */
+		get xAllowed(): boolean {
+			return data?.limits.x ?? true;
+		},
+		get canManage(): boolean {
+			return data?.can_manage ?? false;
+		},
+		get checkoutAvailable(): boolean {
+			return data?.checkout_available ?? false;
+		}
+	};
 }

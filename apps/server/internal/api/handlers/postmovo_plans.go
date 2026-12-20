@@ -1,0 +1,236 @@
+package handlers
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"net/http"
+	"time"
+
+	"github.com/danielgtaylor/huma/v2"
+	"github.com/uptrace/bun"
+
+	"github.com/openpost/backend/internal/api/middleware"
+	"github.com/openpost/backend/internal/services/entitlements"
+	"github.com/openpost/backend/internal/services/postmovoplans"
+	"github.com/openpost/backend/internal/services/workspaceaccess"
+)
+
+// PostMovo's plans, as Buffer's: Free, Essentials and Team priced per channel,
+// and a 14-day Team trial the customer claims once. The plan belongs to the
+// organization; every workspace in it reads the same one. Checkout is not
+// wired yet, so the instance admin sets a paid plan.
+
+// PlansHandler serves the organization's plan. Without a plan service the
+// instance has no plans and reports so.
+type PlansHandler struct {
+	db    *bun.DB
+	auth  middleware.Authenticator
+	plans *postmovoplans.Service
+}
+
+// NewPlansHandler takes the instance's entitlement service: plans are on when
+// it is PostMovo's plan service.
+func NewPlansHandler(db *bun.DB, auth middleware.Authenticator, entitlement entitlements.Service) *PlansHandler {
+	plans, _ := entitlement.(*postmovoplans.Service)
+	return &PlansHandler{db: db, auth: auth, plans: plans}
+}
+
+type PlanTrial struct {
+	Available bool       `json:"available" doc:"The trial was never claimed and the organization is on Free"`
+	Active    bool       `json:"active"`
+	EndsAt    *time.Time `json:"ends_at,omitempty"`
+	Days      int        `json:"days" doc:"How long a claimed trial runs"`
+}
+
+type PlanLimits struct {
+	Channels                 *int64 `json:"channels,omitempty" doc:"Connected channels. Absent when unlimited."`
+	ScheduledPostsPerChannel *int64 `json:"scheduled_posts_per_channel,omitempty" doc:"Absent when unlimited"`
+	ScheduledThreads         *int64 `json:"scheduled_threads,omitempty" doc:"Absent when unlimited"`
+	Users                    *int64 `json:"users,omitempty" doc:"Absent when unlimited"`
+	X                        bool   `json:"x" doc:"Whether the plan connects X channels"`
+}
+
+type PlanBody struct {
+	Enabled           bool       `json:"enabled" doc:"False when this instance has no plans or limits"`
+	Plan              string     `json:"plan" enum:"free,essentials,team" doc:"The plan in effect; team during the trial"`
+	PaidChannels      int        `json:"paid_channels" doc:"Channels a paid plan pays for"`
+	BillingCycle      string     `json:"billing_cycle" enum:"monthly,yearly"`
+	Trial             PlanTrial  `json:"trial"`
+	Limits            PlanLimits `json:"limits"`
+	ConnectedChannels int        `json:"connected_channels" doc:"Channels connected across the organization"`
+	LockedAccountIDs  []string   `json:"locked_account_ids" doc:"Channels the plan locks: nothing publishes to them until the plan covers them"`
+	CanManage         bool       `json:"can_manage" doc:"Whether the caller may claim the trial"`
+	CheckoutAvailable bool       `json:"checkout_available" doc:"Whether paid plans can be bought here"`
+}
+
+type PlanOutput struct {
+	Body PlanBody
+}
+
+type WorkspacePlanInput struct {
+	ID string `path:"id" doc:"Workspace ID"`
+}
+
+type SetWorkspacePlanInput struct {
+	ID   string `path:"id" doc:"Workspace ID"`
+	Body struct {
+		Plan         string `json:"plan" enum:"free,essentials,team"`
+		Channels     int    `json:"channels,omitempty" minimum:"0" maximum:"1000" doc:"Channels the paid plan covers"`
+		BillingCycle string `json:"billing_cycle,omitempty" enum:"monthly,yearly"`
+		ResetTrial   bool   `json:"reset_trial,omitempty" doc:"Let the organization claim the trial again, ending one that is running"`
+	}
+}
+
+func (h *PlansHandler) RegisterRoutes(api huma.API) {
+	huma.Register(api, huma.Operation{
+		OperationID: "get-workspace-plan", Method: http.MethodGet, Path: "/workspaces/{id}/plan",
+		Summary:     "Get the organization's plan",
+		Description: "The plan, trial, limits and locked channels of the workspace's organization.",
+		Tags:        []string{tagWorkspaces},
+		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
+		Errors:      []int{403, 404},
+	}, h.get)
+	huma.Register(api, huma.Operation{
+		OperationID: "claim-plan-trial", Method: http.MethodPost, Path: "/workspaces/{id}/plan/trial",
+		Summary:     "Start the 14-day Team trial",
+		Description: "Starts the organization's free trial. It runs once, on the Free plan, and needs workspace admin access.",
+		Tags:        []string{tagWorkspaces},
+		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
+		Errors:      []int{403, 404, 409},
+	}, h.claimTrial)
+	huma.Register(api, huma.Operation{
+		OperationID: "set-workspace-plan", Method: http.MethodPut, Path: "/workspaces/{id}/plan",
+		Summary:     "Set the organization's paid plan",
+		Description: "Instance admins only: stores the plan the organization pays for and how many channels it covers, and can reset the trial.",
+		Tags:        []string{tagWorkspaces},
+		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
+		Errors:      []int{400, 403, 404},
+	}, h.set)
+}
+
+func (h *PlansHandler) get(ctx context.Context, input *WorkspacePlanInput) (*PlanOutput, error) {
+	userID := middleware.GetUserID(ctx)
+	if err := requireWorkspaceLevel(ctx, h.db, input.ID, userID, workspaceaccess.LevelRead); err != nil {
+		return nil, err
+	}
+	if h.plans == nil {
+		return &PlanOutput{Body: PlanBody{Plan: string(postmovoplans.Team), BillingCycle: "monthly", Limits: PlanLimits{X: true}, LockedAccountIDs: []string{}}}, nil
+	}
+	standing, err := h.plans.StandingOfWorkspace(ctx, input.ID)
+	if err != nil {
+		return nil, planLoadError(err)
+	}
+	return h.output(ctx, input.ID, userID, standing)
+}
+
+func (h *PlansHandler) claimTrial(ctx context.Context, input *WorkspacePlanInput) (*PlanOutput, error) {
+	userID := middleware.GetUserID(ctx)
+	if err := requireWorkspaceLevel(ctx, h.db, input.ID, userID, workspaceaccess.LevelAdminister); err != nil {
+		return nil, err
+	}
+	if h.plans == nil {
+		return nil, huma.Error409Conflict("this instance has no plans")
+	}
+	organizationID, err := h.plans.OrganizationOfWorkspace(ctx, input.ID)
+	if err != nil {
+		return nil, planLoadError(err)
+	}
+	standing, err := h.plans.ClaimTrial(ctx, organizationID)
+	switch {
+	case errors.Is(err, postmovoplans.ErrTrialUsed):
+		return nil, huma.Error409Conflict("The free trial was already used.")
+	case errors.Is(err, postmovoplans.ErrTrialNotNeeded):
+		return nil, huma.Error409Conflict("This organization already has a paid plan.")
+	case err != nil:
+		return nil, huma.Error500InternalServerError("failed to start the trial")
+	}
+	return h.output(ctx, input.ID, userID, standing)
+}
+
+func (h *PlansHandler) set(ctx context.Context, input *SetWorkspacePlanInput) (*PlanOutput, error) {
+	userID := middleware.GetUserID(ctx)
+	admin, err := isInstanceAdmin(ctx, h.db, userID)
+	if err != nil {
+		return nil, huma.Error500InternalServerError("failed to load user")
+	}
+	if !admin {
+		return nil, huma.Error403Forbidden("instance admin access required")
+	}
+	if h.plans == nil {
+		return nil, huma.Error400BadRequest("this instance has no plans")
+	}
+	organizationID, err := h.plans.OrganizationOfWorkspace(ctx, input.ID)
+	if err != nil {
+		return nil, planLoadError(err)
+	}
+	if input.Body.ResetTrial {
+		if err := h.plans.ResetTrial(ctx, organizationID); err != nil {
+			return nil, huma.Error500InternalServerError("failed to reset the trial")
+		}
+	}
+	standing, err := h.plans.SetPlan(ctx, organizationID, postmovoplans.Plan(input.Body.Plan), input.Body.Channels, input.Body.BillingCycle)
+	if err != nil {
+		return nil, huma.Error500InternalServerError("failed to save the plan")
+	}
+	return h.output(ctx, input.ID, userID, standing)
+}
+
+func (h *PlansHandler) output(ctx context.Context, workspaceID, userID string, standing postmovoplans.Standing) (*PlanOutput, error) {
+	connected, locked, err := h.plans.Channels(ctx, standing)
+	if err != nil {
+		return nil, huma.Error500InternalServerError("failed to load channels")
+	}
+	body := PlanBody{
+		Enabled: true, Plan: string(standing.Plan), PaidChannels: standing.PaidChannels, BillingCycle: standing.BillingCycle,
+		Trial: PlanTrial{
+			Available: !standing.TrialClaimed && standing.Plan == postmovoplans.Free,
+			Active:    standing.TrialActive, Days: postmovoplans.TrialDays,
+		},
+		Limits: PlanLimits{
+			Channels:                 planLimit(standing.Limits.Channels),
+			ScheduledPostsPerChannel: planLimit(standing.Limits.ScheduledPostsPerChannel),
+			ScheduledThreads:         planLimit(standing.Limits.ScheduledThreads),
+			Users:                    planLimit(standing.Limits.Users),
+			X:                        standing.Limits.X,
+		},
+		ConnectedChannels: connected, LockedAccountIDs: locked,
+		CanManage: requireWorkspaceLevel(ctx, h.db, workspaceID, userID, workspaceaccess.LevelAdminister) == nil,
+	}
+	if standing.TrialActive {
+		endsAt := standing.TrialEndsAt
+		body.Trial.EndsAt = &endsAt
+	}
+	return &PlanOutput{Body: body}, nil
+}
+
+func planLimit(limit int64) *int64 {
+	if limit == postmovoplans.Unlimited {
+		return nil
+	}
+	return &limit
+}
+
+func planLoadError(err error) error {
+	if errors.Is(err, sql.ErrNoRows) || errors.Is(err, postmovoplans.ErrNoOrganization) {
+		return huma.Error404NotFound("workspace has no organization plan")
+	}
+	return huma.Error500InternalServerError("failed to load the plan")
+}
+
+// checkPlanScheduling applies the plan's scheduled-post limits to a
+// publication about to be scheduled. A zero time means its stored one.
+func (h *PublicationHandler) checkPlanScheduling(ctx context.Context, publicationID string, at time.Time) error {
+	plans, ok := h.entitlement.(*postmovoplans.Service)
+	if !ok {
+		return nil
+	}
+	err := plans.CheckScheduling(ctx, publicationID, at)
+	if limit := (*postmovoplans.LimitError)(nil); errors.As(err, &limit) {
+		return huma.NewError(http.StatusPaymentRequired, limit.Message)
+	}
+	if err != nil {
+		return huma.Error500InternalServerError("failed to check the plan's scheduling limits")
+	}
+	return nil
+}

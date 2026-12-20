@@ -1,57 +1,58 @@
 <script lang="ts">
-	// PostMovo fork: Buffer's Plans and billing. Prices are per channel: the
-	// stepper sets how many channels and every card follows it. On the hosted
-	// edition the subscription itself opens upstream's plan page.
-	import { goto } from '$app/navigation';
+	// PostMovo fork: Buffer's "Change your plan". Prices are per channel: the
+	// stepper sets how many channels and every card follows it. The trial is
+	// claimed here, once. Paid plans cannot be bought yet, so Upgrade says so.
 	import { Button } from '@openpost/ui/components/button';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
-	import { resolveAppPath } from '#lib/app-path.ts';
+	import { toUserMessage } from '#lib/errors.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
-	import { createPlanStanding } from './plan-standing.svelte.ts';
+	import { claimTrial, createPlanStanding, planName } from './plan-standing.svelte.ts';
 	import {
 		FREE_CHANNEL_LIMIT,
-		hostedBillingAvailable,
+		TRIAL_DAYS,
 		paidPlans,
 		planPrice,
 		type BillingCycle,
 		type PaidPlanID
 	} from './plans.ts';
 
+	/** Inside the dialog, which has its own title. */
+	let { compact = false }: { compact?: boolean } = $props();
+
 	const MAX_CHANNELS = 100;
 	const workspace = $derived(workspaceCtx.currentWorkspace);
 	const plan = createPlanStanding(() => workspace?.id ?? '');
-	const hosted = hostedBillingAvailable();
 
 	let channels = $state(FREE_CHANNEL_LIMIT);
-	let cycle = $state<BillingCycle>('yearly');
-	let preview = $state(false);
+	let cycle = $state<BillingCycle>('monthly');
+	let notOnSale = $state(false);
+	let claiming = $state(false);
+	let failure = $state('');
 	let picked = false;
 	$effect(() => {
-		const used = plan.usedChannels;
+		const used = plan.paid ? plan.paidChannels : plan.usedChannels;
 		if (picked || used === undefined) return;
 		channels = Math.min(MAX_CHANNELS, Math.max(1, used));
+		if (plan.paid) cycle = plan.cycle;
 	});
 
-	const names = {
-		essentials: m.postmovo_plan_essentials,
-		team: m.settings_plan_team
-	} satisfies Record<PaidPlanID, () => string>;
 	const features = {
 		free: [
 			m.postmovo_plan_feature_free_channels,
 			m.postmovo_plan_feature_scheduling,
+			m.postmovo_plan_feature_free_posts,
+			m.postmovo_plan_feature_free_thread,
+			m.postmovo_plan_feature_free_user,
 			m.postmovo_nav_insights,
 			m.postmovo_plan_feature_community,
 			m.postmovo_plan_feature_api
 		],
 		essentials: [
 			m.postmovo_plan_feature_any_channels,
-			m.postmovo_plan_feature_first_comment,
-			m.postmovo_plan_feature_links,
-			m.postmovo_groups_title,
-			m.postmovo_admin_media_library
+			m.postmovo_plan_feature_x,
+			m.postmovo_plan_feature_unlimited_posts
 		],
 		team: [
 			m.postmovo_plan_feature_members,
@@ -61,36 +62,48 @@
 		]
 	} satisfies Record<'free' | PaidPlanID, (() => string)[]>;
 
+	const status = $derived.by(() => {
+		if (plan.trialActive) {
+			return plan.trialDaysLeft > 1
+				? m.postmovo_plan_current_trial({ days: plan.trialDaysLeft })
+				: m.postmovo_plan_current_trial_one();
+		}
+		if (plan.paid) {
+			return m.postmovo_plan_current_paid({
+				plan: planName(plan.plan),
+				count: plan.channelLimit ?? plan.paidChannels
+			});
+		}
+		return m.postmovo_plan_current_free({ count: FREE_CHANNEL_LIMIT });
+	});
+
 	function setChannels(next: number) {
 		picked = true;
 		channels = Math.min(MAX_CHANNELS, Math.max(1, next));
 	}
 
-	function upgrade() {
-		if (hosted) void goto(resolveAppPath('/settings?tab=plan'));
-		else preview = true;
-	}
-
-	function priceLine(id: PaidPlanID) {
-		const definition = paidPlans.find((candidate) => candidate.id === id)!;
-		const total = planPrice(definition, channels, cycle);
-		return cycle === 'yearly'
-			? m.postmovo_plan_price_yearly({ count: channels, total })
-			: m.postmovo_plan_price_monthly({ count: channels, total });
+	async function startTrial() {
+		if (!workspace || claiming) return;
+		claiming = true;
+		failure = '';
+		try {
+			await claimTrial(workspace.id);
+		} catch (cause) {
+			failure = toUserMessage(cause, m.postmovo_plan_trial_failed());
+		} finally {
+			claiming = false;
+		}
 	}
 </script>
 
 <div class="grid gap-6" data-testid="plans-panel">
 	<div class="flex flex-wrap items-start gap-4">
 		<div class="min-w-0 flex-1">
-			<h2 class="text-xl font-semibold">{m.postmovo_plan_headline()}</h2>
-			<p class="mt-1 text-sm text-muted-foreground">
-				{plan.standing.paid
-					? m.postmovo_plan_current_paid({
-							plan: plan.standing.name ?? '',
-							count: plan.standing.channelLimit
-						})
-					: m.postmovo_plan_current_free({ count: FREE_CHANNEL_LIMIT })}
+			{#if !compact}
+				<h2 class="text-xl font-semibold">{m.postmovo_plan_headline()}</h2>
+			{/if}
+			<p class={['text-sm text-muted-foreground', !compact && 'mt-1']} data-testid="plan-status">
+				{status}
 			</p>
 		</div>
 		<div
@@ -140,20 +153,57 @@
 		</div>
 	</div>
 
-	{#if preview}
+	{#if plan.loaded && !plan.enabled}
+		<InlineNotice tone="info" message={m.postmovo_plan_no_limits()} />
+	{/if}
+	{#if plan.trialAvailable}
+		<section
+			class="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-primary/30 bg-primary/5 p-4"
+			data-testid="plan-trial-offer"
+		>
+			<div class="min-w-0 flex-1">
+				<h3 class="font-semibold">{m.postmovo_plan_trial_offer_title({ days: TRIAL_DAYS })}</h3>
+				<p class="mt-0.5 text-sm text-muted-foreground">{m.postmovo_plan_trial_offer_body()}</p>
+			</div>
+			{#if plan.canManage}
+				<Button
+					variant="focal"
+					class="[@media(pointer:coarse)]:min-h-11"
+					disabled={claiming}
+					onclick={startTrial}
+					data-testid="plan-trial-start">{m.postmovo_plan_trial_start()}</Button
+				>
+			{:else}
+				<p class="text-sm text-muted-foreground">{m.postmovo_plan_trial_ask_admin()}</p>
+			{/if}
+		</section>
+	{:else if plan.trialActive}
+		<InlineNotice
+			tone="info"
+			message={m.postmovo_plan_trial_after({ count: FREE_CHANNEL_LIMIT })}
+		/>
+	{/if}
+	{#if failure}
+		<InlineNotice tone="error" message={failure} />
+	{/if}
+	{#if notOnSale}
 		<InlineNotice tone="info" message={m.postmovo_plan_not_on_sale()} />
 	{/if}
 
 	<div class="grid gap-4 lg:grid-cols-3">
 		<section class="relative flex flex-col rounded-2xl border p-5" data-testid="plan-free">
-			{#if !plan.standing.paid}
+			{#if plan.enabled && plan.plan === 'free'}
 				<span
 					class="absolute start-5 -top-2.5 rounded-full bg-foreground px-2.5 py-0.5 text-xs font-semibold text-background"
 					>{m.settings_current_plan()}</span
 				>
 			{/if}
 			<h3 class="font-semibold">{m.postmovo_plan_free()}</h3>
-			<p class="mt-3 text-3xl font-semibold">$0</p>
+			<p class="mt-3 text-3xl font-semibold">
+				$0<span class="ms-1 text-sm font-normal text-muted-foreground"
+					>{m.postmovo_plan_forever()}</span
+				>
+			</p>
 			<p class="mt-1 min-h-10 text-sm text-muted-foreground">
 				{m.postmovo_plan_free_line({ count: FREE_CHANNEL_LIMIT })}
 			</p>
@@ -169,8 +219,10 @@
 			</ul>
 		</section>
 		{#each paidPlans as paid (paid.id)}
-			{@const current = plan.standing.paid && plan.standing.name === names[paid.id]()}
+			{@const current = plan.enabled && plan.plan === paid.id}
 			{@const recommended = paid.id === 'essentials'}
+			{@const billed = planPrice(paid, channels, cycle)}
+			{@const perMonth = cycle === 'yearly' ? Math.round(billed / 12) : billed}
 			<section
 				class={[
 					'relative flex flex-col rounded-2xl border p-5',
@@ -183,28 +235,36 @@
 						class={[
 							'absolute start-5 -top-2.5 rounded-full px-2.5 py-0.5 text-xs font-semibold',
 							current ? 'bg-foreground text-background' : 'bg-primary text-primary-foreground'
-						]}>{current ? m.settings_current_plan() : m.common_recommended()}</span
+						]}
+						>{current
+							? plan.trialActive
+								? m.postmovo_plan_current_trial_badge()
+								: m.settings_current_plan()
+							: m.common_recommended()}</span
 					>
 				{/if}
-				<h3 class="font-semibold">{names[paid.id]()}</h3>
-				<p class="mt-3 text-3xl font-semibold">
-					${cycle === 'yearly' ? paid.monthlyPerChannel * 10 : paid.monthlyPerChannel}<span
-						class="ms-1 text-sm font-normal text-muted-foreground"
-						>{cycle === 'yearly'
-							? m.postmovo_plan_per_channel_year()
-							: m.postmovo_plan_per_channel_month()}</span
+				<h3 class="font-semibold">{planName(paid.id)}</h3>
+				<p class="mt-3 text-3xl font-semibold" data-testid="plan-price-{paid.id}">
+					${perMonth}<span class="ms-1 text-sm font-normal text-muted-foreground"
+						>{channels === 1
+							? m.postmovo_plan_price_for_one()
+							: m.postmovo_plan_price_for({ count: channels })}</span
 					>
 				</p>
-				<p class="mt-1 min-h-10 text-sm text-muted-foreground">{priceLine(paid.id)}</p>
+				<p class="mt-1 min-h-10 text-sm text-muted-foreground">
+					{cycle === 'yearly'
+						? m.postmovo_plan_billed_yearly({ total: billed })
+						: m.postmovo_plan_billed_monthly()}
+				</p>
 				<Button
 					variant={recommended ? 'focal' : 'outline'}
 					class="mt-4 w-full [@media(pointer:coarse)]:min-h-11"
-					disabled={current}
-					onclick={upgrade}
+					disabled={current && plan.paid}
+					onclick={() => (notOnSale = true)}
 					data-testid="plan-upgrade-{paid.id}"
 				>
-					{current ? m.settings_current_plan() : m.postmovo_plan_upgrade_short()}
-					{#if !current}<ThemeIcon role="chevron-right" class="size-4" />{/if}
+					{current && plan.paid ? m.settings_current_plan() : m.postmovo_plan_upgrade_short()}
+					{#if !(current && plan.paid)}<ThemeIcon role="chevron-right" class="size-4" />{/if}
 				</Button>
 				<p class="mt-4 text-xs font-medium text-muted-foreground">
 					{paid.id === 'essentials'
@@ -224,11 +284,4 @@
 			</section>
 		{/each}
 	</div>
-
-	{#if hosted && plan.standing.paid}
-		<a
-			class="justify-self-center text-sm font-medium text-primary hover:underline"
-			href={resolveAppPath('/settings?tab=plan')}>{m.postmovo_plan_manage()}</a
-		>
-	{/if}
 </div>

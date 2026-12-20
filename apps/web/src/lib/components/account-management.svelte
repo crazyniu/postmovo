@@ -64,6 +64,8 @@
 	import { featureVisibilityQueryOptions } from '#lib/postmovo/shell.ts';
 	import { offeredNetworks } from '#lib/postmovo/channel-networks.ts';
 	import ConnectGrid from '#lib/postmovo/channels/connect-grid.svelte';
+	import { planDialog } from '#lib/postmovo/billing/plan-dialog-state.svelte.ts';
+	import { createPlanStanding } from '#lib/postmovo/billing/plan-standing.svelte.ts';
 	import AccountFeaturePresentation from '#lib/components/account-feature-presentation.svelte';
 	import PostImportSettings from '#lib/components/post-import-settings.svelte';
 	import type { components } from '#lib/api/types.js';
@@ -1322,7 +1324,24 @@
 		}
 	}
 
+	// PostMovo fork: a network the plan leaves out, or any network once the
+	// plan's channels are full, opens the plans instead of the sign-in.
+	const connectPlan = createPlanStanding(() => selectedWorkspaceId);
+	const planChannelsFull = $derived(
+		connectPlan.enabled &&
+			connectPlan.channelLimit !== undefined &&
+			(connectPlan.usedChannels ?? 0) >= connectPlan.channelLimit
+	);
+	function planNote(provider: ProviderEntry): string {
+		if (provider.platform === 'x' && !connectPlan.xAllowed) return m.postmovo_plan_x_paid();
+		return '';
+	}
+
 	function handleProviderAction(provider: ProviderEntry) {
+		if (planNote(provider) || planChannelsFull) {
+			planDialog.show();
+			return;
+		}
 		if (providerCanConnect(provider)) {
 			connectProvider(provider);
 			return;
@@ -1896,6 +1915,14 @@
 		{:else if providersReady && providerEntries.length > 0}
 			{#if connectOnly && directProviders.length > 0}
 				<!-- PostMovo fork: the connect dialog offers networks as a grid. -->
+				{#if planChannelsFull}
+					<div class="mb-3" data-testid="connect-plan-full">
+						<InlineNotice
+							tone="info"
+							message={m.postmovo_plan_channels_full({ count: connectPlan.channelLimit ?? 0 })}
+						/>
+					</div>
+				{/if}
 				<ConnectGrid
 					providers={directProviders}
 					key={providerKey}
@@ -1906,10 +1933,11 @@
 						Boolean(connectingInstallationID) &&
 						connectingInstallationID === provider.installation_id}
 					note={(provider) =>
-						!provider.zernio_available &&
+						planNote(provider) ||
+						(!provider.zernio_available &&
 						(provider.status === 'planned' || !providerReadiness(provider).quiet)
 							? providerReadinessMessage(provider)
-							: ''}
+							: '')}
 					onselect={handleProviderAction}
 				/>
 			{:else if directProviders.length > 0}

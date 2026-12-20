@@ -112,6 +112,7 @@
 	import EmojiPicker from '#lib/postmovo/emoji/emoji-picker.svelte';
 	import FormatMenu from '#lib/postmovo/format/format-menu.svelte';
 	import { composerHeader } from '#lib/postmovo/composer/composer-header.svelte.ts';
+	import { planLockedChannels } from '#lib/postmovo/billing/plan-standing.svelte.ts';
 	import ComposerTags from '#lib/postmovo/composer/composer-tags.svelte';
 	import ComposerTools from '#lib/postmovo/composer/composer-tools.svelte';
 	import { formatText } from '#lib/postmovo/format/unicode-format.ts';
@@ -3112,7 +3113,9 @@
 					onHandoffSelected?.();
 				}
 			} else {
-				selectedAccountIds = accounts.map((account) => account.id);
+				// PostMovo fork: a new post leaves out channels the plan locks.
+				const locked = planLockedChannels(selectedWorkspaceId);
+				selectedAccountIds = accounts.map((account) => account.id).filter((id) => !locked.has(id));
 			}
 			sanitizeSelectedAccounts(accounts);
 		} catch (e) {
@@ -3229,7 +3232,9 @@
 	}
 
 	function selectAllAccounts() {
-		selectedAccountIds = accounts.map((account) => account.id);
+		// PostMovo fork: Select all skips channels the plan locks.
+		const locked = planLockedChannels(selectedWorkspaceId);
+		selectedAccountIds = accounts.map((account) => account.id).filter((id) => !locked.has(id));
 		selectedSocialSetId = '';
 		scheduleAutoSave();
 		capabilityResolver.scheduleCapabilityResolve();

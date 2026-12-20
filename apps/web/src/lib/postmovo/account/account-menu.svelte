@@ -16,7 +16,7 @@
 	import { ui } from '#lib/stores/ui.svelte.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { showToast } from '#lib/toast.ts';
-	import { createPlanStanding } from '../billing/plan-standing.svelte.ts';
+	import { createPlanStanding, planName } from '../billing/plan-standing.svelte.ts';
 
 	interface Props {
 		onNavigate: () => void;
@@ -33,9 +33,11 @@
 	const plan = createPlanStanding(() => workspace?.id ?? '');
 	const managesBilling = $derived(
 		(workspace?.organization_role === 'owner' || workspace?.organization_role === 'admin') &&
-			plan.canManageBilling
+			plan.enabled
 	);
-	const planLabel = $derived(plan.standing.name ?? m.postmovo_plan_free());
+	const planLabel = $derived(
+		plan.trialActive ? m.postmovo_plan_trial_label() : planName(plan.plan)
+	);
 	const channels = $derived(plan.usedChannels ?? 0);
 
 	const rows = $derived<{ icon: ThemeIconRole; label: string; tab: string; shown: boolean }[]>([
@@ -76,7 +78,7 @@
 		>{m.postmovo_plan_summary({ plan: planLabel, count: channels })}</span
 	>
 </div>
-{#if managesBilling && !plan.standing.paid}
+{#if managesBilling && !plan.paid}
 	<DropdownMenu.Item
 		class="mx-1 my-1.5 min-h-9 justify-center gap-2 rounded-lg border font-medium [@media(pointer:coarse)]:min-h-11"
 		onSelect={() => open('plans')}
