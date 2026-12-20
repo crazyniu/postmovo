@@ -93,7 +93,8 @@ func TestAdminOnlyOperationMatchesPathTemplates(t *testing.T) {
 		{http.MethodGet, "/accounts/{id}", false},
 		{http.MethodGet, "/memes/templates", true},
 		{http.MethodGet, "/stock-media/search", true},
-		{http.MethodPost, "/publications/preview-text-card", true},
+		// Instagram text posts publish as text cards, so their preview stays open.
+		{http.MethodPost, "/publications/preview-text-card", false},
 		// Insights renders its share image through its own route.
 		{http.MethodPost, "/insights/share-card", false},
 		// The app still resolves its own theme and branding.
@@ -129,13 +130,14 @@ func TestMCPHidesAdminOnlyToolsFromCustomers(t *testing.T) {
 	require.Contains(t, everything, "video_edit")
 	require.Contains(t, everything, "list_tracked_links")
 
-	srv.handler.SetAdminOnlyFeatures([]string{"studio", "links"})
+	srv.handler.SetAdminOnlyFeatures([]string{"studio", "links", "creative_tools"})
 	resp = srv.request(t, "web-token", map[string]any{"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
 	visible := listedMCPTools(t, resp)
 	require.NotContains(t, visible, "video_edit")
 	require.NotContains(t, visible, "editor_sessions")
 	require.NotContains(t, visible, "list_tracked_links")
 	require.Contains(t, visible, "create_post")
+	// Instagram text posts publish as text cards, so their preview is not a creative tool.
 	require.Contains(t, visible, "preview_text_card")
 
 	// A hidden tool cannot be called directly, through query_operation, or found.

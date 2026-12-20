@@ -33,7 +33,7 @@ var AdminOnlyFeatureCatalog = []AdminOnlyFeature{
 	{ID: "grow", Label: "Grow: engagement automation"},
 	{ID: "links", Label: "Tracked links"},
 	{ID: "media_library", Label: "Media library page"},
-	{ID: "creative_tools", Label: "Composer creative tools: text cards, memes, screenshot templates, camera and AI images"},
+	{ID: "creative_tools", Label: "Composer creative tools: memes, screenshot templates, camera and AI images"},
 	{ID: "stock_media", Label: "Free stock photos and videos in the media picker"},
 	{ID: "themes", Label: "Theme catalog beyond light and dark"},
 	{ID: "brand_kit", Label: "Workspace brand kit"},
