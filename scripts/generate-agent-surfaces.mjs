@@ -17,7 +17,7 @@ import { generateMarketingDiscoveryArtifacts } from "./public-agent-discovery.mj
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const generatedNotice =
-  "<!-- Generated from the canonical OpenPost public page. Do not edit this build artifact. -->";
+  "<!-- Generated from the canonical PostMovo public page. Do not edit this build artifact. -->";
 const maximumRepresentationBytes = 256 * 1024;
 const corpusWarningBytes = 1024 * 1024;
 const maximumCorpusBytes = 2 * 1024 * 1024;

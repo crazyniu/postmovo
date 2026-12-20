@@ -267,7 +267,7 @@ func Load() *Config {
 		defaultPrivacyURL = legalpolicy.PrivacyURL
 		defaultTermsVersion = legalpolicy.TermsVersion
 		defaultPrivacyVersion = legalpolicy.PrivacyVersion
-		defaultSupportEmail = "hello@openpo.st"
+		defaultSupportEmail = "support@postmovo.com"
 	}
 
 	cfg := &Config{

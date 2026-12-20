@@ -22,7 +22,7 @@
 	import SiteFooter from './_postmovo/SiteFooter.svelte';
 	import SiteNav from './_postmovo/SiteNav.svelte';
 	import { publicPaths } from './_postmovo/site';
-	import { structuredDataForMarketingPage } from './_structured-data';
+	import { structuredDataForPage } from './_postmovo/structured-data';
 	import TelemetryConsent from '@openpost/ui/components/telemetry-consent';
 
 	let { children } = $props();
@@ -30,7 +30,7 @@
 	const socialImage = $derived(social.imageUrl);
 	const isArticle = $derived(/^\/(?:blog|news)\/./u.test(social.path));
 	const agentMarkdown = $derived(marketingAgentMarkdownUrl(social));
-	const structuredData = $derived(structuredDataForMarketingPage(social));
+	const structuredData = $derived(structuredDataForPage(social));
 	const structuredDataJSON = $derived(JSON.stringify(structuredData).replaceAll('<', '\\u003c'));
 
 	onNavigate((navigation) => {
@@ -123,12 +123,6 @@
 	<link
 		rel="alternate"
 		type="application/atom+xml"
-		href="https://postmovo.com/changelog.xml"
-		title="PostMovo changelog"
-	/>
-	<link
-		rel="alternate"
-		type="application/atom+xml"
 		href="https://postmovo.com/blog.xml"
 		title="PostMovo blog"
 	/>
@@ -163,22 +157,7 @@
 	<meta name="twitter:image:alt" content={social.imageAlt} />
 	{#if agentMarkdown}
 		<link rel="alternate" type="text/markdown" href={agentMarkdown} />
-
-		<link
-			rel="alternate"
-			type="text/markdown"
-			href="https://postmovo.com/sitemap.md"
-			title="Markdown sitemap"
-		/>
-
 		<link rel="alternate" type="text/plain" href="https://postmovo.com/llms.txt" title="llms.txt" />
-
-		<link
-			rel="alternate"
-			type="text/plain"
-			href="https://postmovo.com/llms-full.txt"
-			title="Product overview"
-		/>
 	{/if}
 	<!-- SAFETY: JSON is built only from maintained route and product constants; '<' is escaped above. -->
 	{@html `<script type="application/ld+json">${structuredDataJSON}<\/script>`}

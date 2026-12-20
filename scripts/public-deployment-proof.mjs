@@ -596,7 +596,7 @@ export async function buildPublicProofChecks({
         contentType: "text/markdown; charset=utf-8",
         expectedBody,
         queryIsolation: Boolean(sample),
-        bodyIncludes: ["Generated from the canonical OpenPost public page", provenance],
+        bodyIncludes: ["Generated from the canonical PostMovo public page", provenance],
       });
     }
   }

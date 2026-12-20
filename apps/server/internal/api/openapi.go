@@ -17,7 +17,7 @@ func OpenAPIConfig(version string) huma.Config {
 	config.Info.Contact = &huma.Contact{
 		Name:  "PostMovo support",
 		URL:   "https://postmovo.com/contact",
-		Email: "hello@openpo.st",
+		Email: "support@postmovo.com",
 	}
 	config.Info.License = &huma.License{
 		Name:       "AGPL-3.0-only",
