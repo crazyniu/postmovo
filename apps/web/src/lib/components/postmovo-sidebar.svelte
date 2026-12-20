@@ -271,7 +271,7 @@
 		{#if workspace?.can_edit}
 			<a
 				href={resolve('/')}
-				class="flex h-10 items-center justify-center gap-1.5 rounded-full bg-primary/10 font-semibold text-primary transition-colors group-data-[collapsible=icon]:size-9 group-data-[collapsible=icon]:self-center hover:bg-primary/15 focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none [@media(pointer:coarse)]:h-11"
+				class="flex h-10 items-center justify-center gap-1.5 rounded-full bg-primary font-semibold text-primary-foreground transition-colors group-data-[collapsible=icon]:size-9 group-data-[collapsible=icon]:self-center hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar focus-visible:outline-none [@media(pointer:coarse)]:h-11"
 				aria-label={m.common_new_post()}
 				data-testid="sidebar-new-post"
 				onclick={startNewPost}

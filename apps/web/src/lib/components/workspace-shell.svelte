@@ -68,7 +68,7 @@
 					<!-- PostMovo fork: New lives in the phone top bar, as in Buffer. -->
 					<a
 						href={resolve('/')}
-						class="flex h-9 items-center gap-1.5 rounded-full bg-primary/10 px-3.5 text-sm font-semibold text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [@media(pointer:coarse)]:h-11"
+						class="flex h-9 items-center gap-1.5 rounded-full bg-primary px-3.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none [@media(pointer:coarse)]:h-11"
 						aria-label={m.common_new_post()}
 						data-testid="mobile-new-post"
 						onclick={startNewPost}
