@@ -4,6 +4,8 @@ import { cp, mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promi
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { prunePublicSite } from "./postmovo-prune-public-site.mjs";
+
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const maximumPagesHeaderRules = 100;
 
@@ -182,7 +184,10 @@ async function main() {
     docsDirectory: path.join(repositoryRoot, "apps/docs/out"),
     outputDirectory,
   });
-  console.log(`Composed public site at ${path.relative(repositoryRoot, outputDirectory)}.`);
+  const removed = await prunePublicSite(outputDirectory);
+  console.log(
+    `Composed public site at ${path.relative(repositoryRoot, outputDirectory)}; removed ${removed} OpenPost files.`,
+  );
 }
 
 if (import.meta.main) await main();

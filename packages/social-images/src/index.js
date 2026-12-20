@@ -521,7 +521,7 @@ export const marketingRouteManifest = Object.freeze(
         ...entry,
         id: `marketing:${entry.key}`,
         canonical: canonicalMarketingUrl(entry.path),
-        imageAlt: `${/[.?!]$/u.test(entry.socialTitle) ? entry.socialTitle : `${entry.socialTitle}.`} ${entry.label}. OpenPost preview card.`,
+        imageAlt: `${/[.?!]$/u.test(entry.socialTitle) ? entry.socialTitle : `${entry.socialTitle}.`} ${entry.label}. PostMovo preview card.`,
       };
       return { ...resolved, imageUrl: socialImageUrl(resolved) };
     },
