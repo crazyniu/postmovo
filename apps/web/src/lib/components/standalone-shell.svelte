@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { appBranding } from '#lib/app-branding.svelte.ts';
 	import type { Snippet } from 'svelte';
 	import { resolve } from '$app/paths';
 	import Logo from '#lib/components/Logo.svelte';
+	import BrandName from '#lib/postmovo/brand-name.svelte';
 	import { Skeleton } from '@openpost/ui/components/skeleton';
 	import { cn } from '#lib/utils.ts';
 
@@ -51,16 +51,12 @@ content, so keep the single track shrinkable for long localized strings. -->
 				class="inline-flex min-h-11 items-center gap-2 rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
 			>
 				<Logo width={28} height={28} decorative />
-				<span class="text-[1.0625rem] font-bold tracking-tight"
-					>{appBranding.profile.display_name}</span
-				>
+				<BrandName class="text-[1.0625rem] font-bold tracking-tight" />
 			</a>
 		{:else}
 			<div class="inline-flex min-h-11 items-center gap-2">
 				<Logo width={28} height={28} decorative />
-				<span class="text-[1.0625rem] font-bold tracking-tight"
-					>{appBranding.profile.display_name}</span
-				>
+				<BrandName class="text-[1.0625rem] font-bold tracking-tight" />
 			</div>
 		{/if}
 	</header>

@@ -45,7 +45,7 @@
 		<div class="pm-footer-brand">
 			<a class="pm-footer-logo" href="/" aria-label="PostMovo home">
 				<img src="/assets/brand/logo-dark.svg" alt="" width="34" height="34" />
-				<span>PostMovo</span>
+				<span>Post<span class="pm-brand-accent">Movo</span></span>
 			</a>
 			<p>Agentic social media scheduler for founders and small teams.</p>
 		</div>
@@ -219,5 +219,9 @@
 			flex-direction: column;
 			padding-inline: 20px;
 		}
+	}
+	/* The coral of the PostMovo paper-plane tile. */
+	.pm-brand-accent {
+		color: #f74f30;
 	}
 </style>
