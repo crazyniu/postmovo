@@ -19,6 +19,10 @@
 	import X from '@lucide/svelte/icons/x';
 	import AgentIcon from './AgentIcon.svelte';
 	import ChannelTile from './ChannelTile.svelte';
+	import { fill, localize, messages } from './i18n';
+	import { splitLocalePath } from './i18n/locales';
+	import LanguageMenu from './LanguageMenu.svelte';
+	import { usd } from './pricing';
 	import {
 		agents,
 		channelList,
@@ -49,53 +53,30 @@
 		['insights', ChartColumn],
 		['collaborate', Users]
 	]);
-	const featureLinks: readonly MenuLink[] = [
-		...features.map((feature) => ({
-			href: `/features/${feature.slug}`,
-			title: feature.name,
-			text: feature.menu,
-			icon: featureIcons.get(feature.slug) ?? Sparkles
-		})),
-		{
-			href: '/agents',
-			title: 'AI agents',
-			text: 'Let Claude, ChatGPT or Cursor schedule for you',
-			icon: Sparkles
-		},
-		{ href: '/mcp', title: 'MCP server', text: 'One URL connects any MCP client', icon: Server }
-	];
-	const resourceLinks: readonly MenuLink[] = [
-		{
-			href: '/blog',
-			title: 'Blog',
-			text: 'Guides on scheduling, AI agents and growth',
-			icon: BookOpen
-		},
-		{
-			href: '/news',
-			title: 'News',
-			text: 'New channels and features as they ship',
-			icon: Newspaper
-		},
-		{
-			href: docsUrl,
-			title: 'Developer docs',
-			text: 'Connect PostMovo to your agents, scripts and apps',
-			icon: CodeXml
-		},
-		{
-			href: docsLinks.mcp,
-			title: 'MCP setup',
-			text: 'Step-by-step guides for each AI client',
-			icon: Plug
-		},
-		{
-			href: '/contact',
-			title: 'Support',
-			text: 'Account, billing and channel requests',
-			icon: LifeBuoy
-		}
-	];
+	// Every visible text comes from the page's language; site links follow it too.
+	const t = $derived(messages().shell.nav);
+	const signupLabel = $derived(fill(t.signup, { price: usd(0) }));
+	const featureLinks: readonly MenuLink[] = $derived([
+		...features.map((feature) => {
+			// A feature the texts do not know yet keeps the catalogue's English.
+			const copy = Object.entries(t.features).find(([slug]) => slug === feature.slug)?.[1];
+			return {
+				href: localize(`/features/${feature.slug}`),
+				title: copy?.title ?? feature.name,
+				text: copy?.text ?? feature.menu,
+				icon: featureIcons.get(feature.slug) ?? Sparkles
+			};
+		}),
+		{ href: localize('/agents'), ...t.features.agents, icon: Sparkles },
+		{ href: localize('/mcp'), ...t.features.mcp, icon: Server }
+	]);
+	const resourceLinks: readonly MenuLink[] = $derived([
+		{ href: localize('/blog'), ...t.resources.blog, icon: BookOpen },
+		{ href: localize('/news'), ...t.resources.news, icon: Newspaper },
+		{ href: docsUrl, ...t.resources.docs, icon: CodeXml },
+		{ href: docsLinks.mcp, ...t.resources.mcpSetup, icon: Plug },
+		{ href: localize('/contact'), ...t.resources.support, icon: LifeBuoy }
+	]);
 	// The menu shows the most-used agents; the rest are one click away on /agents.
 	const menuAgents = agents.slice(0, 8);
 	const developerLinks = [
@@ -105,10 +86,10 @@
 		{ href: docsLinks.sdk, label: 'SDK' }
 	];
 	// `sections` are the site areas that mark a menu as the current one.
-	const menus: readonly { id: MenuId; label: string; sections: readonly string[] }[] = [
-		{ id: 'features', label: 'Features', sections: ['/features'] },
-		{ id: 'integrations', label: 'Integrations', sections: ['/channels', '/agents', '/mcp'] },
-		{ id: 'resources', label: 'Resources', sections: ['/blog', '/news'] }
+	const menus: readonly { id: MenuId; sections: readonly string[] }[] = [
+		{ id: 'features', sections: ['/features'] },
+		{ id: 'integrations', sections: ['/channels', '/agents', '/mcp'] },
+		{ id: 'resources', sections: ['/blog', '/news'] }
 	];
 
 	let openMenu = $state<MenuId | null>(null);
@@ -154,8 +135,9 @@
 		openMenu = null;
 		mobileOpen = false;
 	}
-	const inSection = (path: string) =>
-		page.url.pathname === path || page.url.pathname.startsWith(`${path}/`);
+	// A translated page belongs to the same section as its English page.
+	const here = $derived(splitLocalePath(page.url.pathname).path);
+	const inSection = (path: string) => here === path || here.startsWith(`${path}/`);
 	const current = (path: string) => (inSection(path) ? 'page' : undefined);
 </script>
 
@@ -175,27 +157,31 @@
 {#snippet integrations()}
 	<div class="pm-mega-split">
 		<div class="pm-mega-col">
-			<h2>Channels</h2>
+			<h2>{t.integrations.channels}</h2>
 			<div class="pm-mega-grid pm-mega-grid--3">
 				{#each channelList as channel (channel.slug)}
-					<a href="/channels/{channel.slug}"
+					<a href={localize(`/channels/${channel.slug}`)}
 						><ChannelTile platform={channel.slug} size={24} /><span>{channelName(channel)}</span></a
 					>
 				{/each}
 			</div>
-			<a class="pm-mega-more" href="/channels">See all channels<ArrowRight aria-hidden="true" /></a>
+			<a class="pm-mega-more" href={localize('/channels')}
+				>{t.integrations.allChannels}<ArrowRight aria-hidden="true" /></a
+			>
 		</div>
 		<div class="pm-mega-col pm-mega-col--side">
-			<h2>AI agents</h2>
+			<h2>{t.integrations.agents}</h2>
 			<div class="pm-mega-grid pm-mega-grid--2">
 				{#each menuAgents as agent (agent.slug)}
-					<a href="/agents/{agent.slug}"
+					<a href={localize(`/agents/${agent.slug}`)}
 						><AgentIcon icon={agent.icon} size={24} /><span>{agent.name}</span></a
 					>
 				{/each}
 			</div>
-			<a class="pm-mega-more" href="/agents">See all AI agents<ArrowRight aria-hidden="true" /></a>
-			<h2 class="pm-mega-sub">Developers</h2>
+			<a class="pm-mega-more" href={localize('/agents')}
+				>{t.integrations.allAgents}<ArrowRight aria-hidden="true" /></a
+			>
+			<h2 class="pm-mega-sub">{t.integrations.developers}</h2>
 			<div class="pm-mega-chips">
 				{#each developerLinks as link (link.href)}
 					<a href={link.href}>{link.label}</a>
@@ -207,12 +193,12 @@
 
 <header class="pm-site pm-nav" data-solid={scrolled || mobileOpen || openMenu ? '' : undefined}>
 	<div class="pm-wrap pm-nav-row">
-		<a class="pm-logo" href="/" aria-label="PostMovo home">
+		<a class="pm-logo" href={localize('/')} aria-label={t.home}>
 			<img src="/assets/brand/logo-dark.svg" alt="" width="32" height="32" />
 			<span>Post<span class="pm-brand-accent">Movo</span></span>
 		</a>
 
-		<nav class="pm-nav-links" aria-label="Primary navigation">
+		<nav class="pm-nav-links" aria-label={t.primary}>
 			{#each menus as menu (menu.id)}
 				<div
 					class="pm-nav-item"
@@ -228,7 +214,7 @@
 						aria-controls="pm-menu-{menu.id}"
 						data-current={menu.sections.some(inSection) ? '' : undefined}
 						onclick={(event) => toggle(event, menu.id)}
-						>{menu.label}<ChevronDown aria-hidden="true" /></button
+						>{t.menus[menu.id]}<ChevronDown aria-hidden="true" /></button
 					>
 					<div
 						class="pm-mega pm-mega--{menu.id}"
@@ -243,20 +229,21 @@
 					</div>
 				</div>
 			{/each}
-			<a href="/pricing" aria-current={current('/pricing')}>Pricing</a>
+			<a href={localize('/pricing')} aria-current={current('/pricing')}>{t.pricing}</a>
 		</nav>
 
 		<span class="pm-nav-spacer"></span>
-		<a class="pm-btn pm-nav-login" href={loginUrl}>Log in</a>
+		<div class="pm-nav-lang"><LanguageMenu /></div>
+		<a class="pm-btn pm-nav-login" href={loginUrl}>{t.login}</a>
 		<a class="pm-btn pm-btn--primary pm-nav-cta" href={signupUrl}
-			>Start for $0<ChevronsRight aria-hidden="true" /></a
+			>{signupLabel}<ChevronsRight aria-hidden="true" /></a
 		>
 		<button
 			type="button"
 			class="pm-btn pm-nav-burger"
 			aria-expanded={mobileOpen}
 			aria-controls="pm-mobile-menu"
-			aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+			aria-label={mobileOpen ? t.closeMenu : t.openMenu}
 			onclick={() => (mobileOpen = !mobileOpen)}
 		>
 			{#if mobileOpen}<X />{:else}<Menu />{/if}
@@ -264,7 +251,7 @@
 	</div>
 
 	{#if mobileOpen}
-		<nav id="pm-mobile-menu" class="pm-mobile" aria-label="Primary navigation">
+		<nav id="pm-mobile-menu" class="pm-mobile" aria-label={t.primary}>
 			<div class="pm-wrap">
 				{#each menus as menu (menu.id)}
 					<button
@@ -273,34 +260,34 @@
 						aria-expanded={mobileSection === menu.id}
 						aria-controls="pm-mobile-{menu.id}"
 						onclick={() => (mobileSection = mobileSection === menu.id ? null : menu.id)}
-						>{menu.label}<ChevronDown aria-hidden="true" /></button
+						>{t.menus[menu.id]}<ChevronDown aria-hidden="true" /></button
 					>
 					{#if mobileSection === menu.id}
 						<div class="pm-mobile-panel" id="pm-mobile-{menu.id}">
 							{#if menu.id === 'integrations'}
-								<h2>Channels</h2>
+								<h2>{t.integrations.channels}</h2>
 								<div class="pm-mobile-grid">
 									{#each channelList as channel (channel.slug)}
-										<a href="/channels/{channel.slug}"
+										<a href={localize(`/channels/${channel.slug}`)}
 											><ChannelTile platform={channel.slug} size={22} />{channelName(channel)}</a
 										>
 									{/each}
-									<a class="pm-mobile-more" href="/channels"
-										>See all channels<ArrowRight aria-hidden="true" /></a
+									<a class="pm-mobile-more" href={localize('/channels')}
+										>{t.integrations.allChannels}<ArrowRight aria-hidden="true" /></a
 									>
 								</div>
-								<h2>AI agents</h2>
+								<h2>{t.integrations.agents}</h2>
 								<div class="pm-mobile-grid">
 									{#each menuAgents as agent (agent.slug)}
-										<a href="/agents/{agent.slug}"
+										<a href={localize(`/agents/${agent.slug}`)}
 											><AgentIcon icon={agent.icon} size={22} />{agent.name}</a
 										>
 									{/each}
-									<a class="pm-mobile-more" href="/agents"
-										>See all AI agents<ArrowRight aria-hidden="true" /></a
+									<a class="pm-mobile-more" href={localize('/agents')}
+										>{t.integrations.allAgents}<ArrowRight aria-hidden="true" /></a
 									>
 								</div>
-								<h2>Developers</h2>
+								<h2>{t.integrations.developers}</h2>
 								<div class="pm-mobile-grid">
 									{#each developerLinks as link (link.href)}
 										<a href={link.href}>{link.label}</a>
@@ -316,10 +303,11 @@
 						</div>
 					{/if}
 				{/each}
-				<a class="pm-mobile-row" href="/pricing">Pricing</a>
+				<a class="pm-mobile-row" href={localize('/pricing')}>{t.pricing}</a>
+				<LanguageMenu variant="drawer" />
 				<div class="pm-mobile-actions">
-					<a class="pm-btn" href={loginUrl}>Log in</a>
-					<a class="pm-btn pm-btn--primary" href={signupUrl}>Start for $0</a>
+					<a class="pm-btn" href={loginUrl}>{t.login}</a>
+					<a class="pm-btn pm-btn--primary" href={signupUrl}>{signupLabel}</a>
 				</div>
 			</div>
 		</nav>
@@ -591,6 +579,10 @@
 	.pm-nav-spacer {
 		flex: 1;
 	}
+	/* The language menu sits closer to Log in than the row's gap allows. */
+	.pm-nav-lang {
+		margin-inline-end: -8px;
+	}
 	.pm-nav-cta :global(svg) {
 		width: 16px;
 		height: 16px;
@@ -697,6 +689,7 @@
 	}
 	@media (max-width: 1000px) {
 		.pm-nav-links,
+		.pm-nav-lang,
 		.pm-nav-login {
 			display: none;
 		}

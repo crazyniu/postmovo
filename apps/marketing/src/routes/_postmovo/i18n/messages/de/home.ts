@@ -1,0 +1,133 @@
+import type en from '../en/home';
+
+// Home page texts. `{count}`, `{free}`, `{channels}`, `{mcpUrl}` and `{pricing}` are filled in by
+// the page.
+const home: typeof en = {
+	meta: {
+		title: 'PostMovo: Social-Media-Planer für Creator und KI-Agenten',
+		description:
+			'Plane Beiträge und Videos für {count} soziale Netzwerke in einem Kalender, selbst oder über ChatGPT und Claude. Beantworte Kommentare und sieh, was funktioniert. Kostenlos für bis zu {free} Kanäle.'
+	},
+	hero: {
+		title: 'Plane und veröffentliche deine Social-Media-Beiträge an einem Ort',
+		sub: 'Schreib einen Beitrag einmal, plane ihn für {count} Netzwerke ein, beantworte Kommentare und sieh, was funktioniert. Mach es selbst oder überlass es ChatGPT oder Claude.',
+		cta: 'Kostenlos starten',
+		note: 'Kostenlos für bis zu {free} Kanäle',
+		channelsLabel: 'Unterstützte Kanäle'
+	},
+	core: {
+		heading: 'Die wichtigsten Funktionen',
+		learnMore: 'Mehr erfahren',
+		publish: {
+			label: 'Veröffentlichen',
+			title: 'Plane die Woche und veröffentliche pünktlich',
+			text: 'Sieh alle Beiträge in einem Kalender. Gib jedem Kanal eine eigene Warteschlange mit eigenen Posting-Zeiten, und PostMovo veröffentlicht pünktlich.'
+		},
+		create: {
+			label: 'Erstellen',
+			title: 'Halte jede Idee fest und mach aus den besten Beiträge',
+			text: 'Speichere Ideen, sobald sie dir kommen, versieh sie mit Tags und mach Beiträge daraus, wenn du so weit bist.'
+		},
+		community: {
+			label: 'Community',
+			title: 'Beantworte Kommentare an einem Ort',
+			text: 'Lies und beantworte Kommentare aus deinen Kanälen in einer Liste, mit gespeicherten Antworten für die Fragen, die jede Woche kommen.'
+		},
+		insights: {
+			label: 'Analysen',
+			title: 'Sieh, was funktioniert',
+			text: 'Sieh, wie deine Kanäle und Beiträge laufen, finde heraus, was gut ankam, und exportiere einen Bericht, wenn du einen brauchst.'
+		}
+	},
+	more: {
+		heading: 'Und noch mehr',
+		collaborate: {
+			title: 'Teamarbeit',
+			text: 'Hol dein Team in einen Workspace mit Rollen und lass Beiträge auf die Freigabe warten, bevor sie rausgehen.'
+		},
+		agents: {
+			title: 'KI-Assistenten',
+			text: 'Verbinde ChatGPT, Claude, Cursor und andere Assistenten. Sie entwerfen und planen Beiträge in deinem Workspace.'
+		},
+		api: {
+			title: 'API und Automatisierung',
+			text: 'Eine REST-API, Webhooks, ein TypeScript-SDK, eine CLI und ein n8n-Node für alles, was du automatisieren willst.'
+		}
+	},
+	channels: {
+		title: 'Verbinde deine Kanäle'
+	},
+	assistant: {
+		eyebrow: 'MCP · API · Agenten',
+		title: 'Plane und poste mit deinem KI-Assistenten',
+		text: 'Verbinde PostMovo mit ChatGPT oder Claude und steuere deine Beiträge im Chat. Beim Verbinden wählst du zwischen Lesezugriff und Vollzugriff.',
+		askLabel: 'Fragen:',
+		ask: '„Welche Beiträge liefen diesen Monat am besten?“ Dein Assistent liest die Zahlen aus PostMovo.',
+		planLabel: 'Planen:',
+		plan: 'Mach aus dem, was funktioniert hat, die Beiträge für nächste Woche.',
+		postLabel: 'Posten:',
+		post: 'Die Beiträge landen in deiner Warteschlange, zu den Zeiten, die du festgelegt hast.',
+		learnMore: 'Mehr erfahren',
+		docs: 'Zur Doku',
+		chatPrompt:
+			'Plane die drei Shorts dieser Woche für YouTube, TikTok und Instagram, eins pro Tag um 18 Uhr.',
+		chatReply:
+			'Erledigt. Ich habe deine drei Videos gefunden, für jedes Netzwerk eine Caption geschrieben und sie für Mo, Mi und Fr um 18:00 Uhr eingeplant.',
+		chatDone: 'In PostMovo geplant'
+	},
+	faq: {
+		title: 'Häufige Fragen',
+		items: [
+			{
+				question: 'Was ist PostMovo?',
+				answer: [
+					'PostMovo ist ein Planungstool für Social Media. Du schreibst einen Beitrag einmal, wählst die Kanäle aus, und PostMovo veröffentlicht ihn auf jedem Kanal zur geplanten Zeit. Kommentare und Ergebnisse landen wieder am selben Ort.',
+					'Du kannst Beiträge auch von einem KI-Assistenten wie ChatGPT oder Claude planen, schreiben und terminieren lassen. Alles landet in einem Kalender.'
+				]
+			},
+			{
+				question: 'Welche sozialen Netzwerke unterstützt PostMovo?',
+				answer: [
+					'PostMovo veröffentlicht auf {channels}.',
+					'Jedes Netzwerk muss unsere App freigeben, bevor Kunden es verbinden können. YouTube, Discord und Telegram sind schon heute offen; die anderen folgen, sobald ihre Freigaben da sind.'
+				]
+			},
+			{
+				question: 'Kann ich denselben Inhalt auf mehreren Netzwerken gleichzeitig posten?',
+				answer: [
+					'Ja. Schreib einen Beitrag einmal, wähl die Kanäle aus, und PostMovo legt für jeden eine eigene Version an. So kannst du Caption, Medien oder Einstellungen pro Netzwerk ändern, bevor der Beitrag rausgeht.'
+				]
+			},
+			{
+				question: 'Können KI-Assistenten wie ChatGPT oder Claude über PostMovo posten?',
+				answer: [
+					'Ja. Füge deinem Assistenten eine MCP-URL ({mcpUrl}) hinzu, melde dich bei PostMovo an und wähle Lesezugriff oder Vollzugriff. Danach kann der Assistent deine Kanäle auflisten, Beiträge entwerfen, sie einplanen und über die Ergebnisse berichten.'
+				]
+			},
+			{
+				question: 'Hat PostMovo eine API und Webhooks?',
+				answer: [
+					'Ja. Zu jedem Konto gehören die REST-API für Beiträge, Medien und Kanäle, Webhooks für Ereignisse bei Beiträgen und Kanälen, ein TypeScript-SDK, eine CLI und ein n8n-Node.'
+				]
+			},
+			{
+				question: 'Welche Statistiken zeigt PostMovo?',
+				answer: [
+					'Der Bereich „Analysen“ zeigt Aufrufe, Interaktionen, Follower und mehr für jeden Beitrag und Kanal, direkt aus der offiziellen API des jeweiligen Netzwerks. Du kannst einen PDF-Bericht exportieren oder eine Zusammenfassung als Beitrag teilen.'
+				]
+			},
+			{
+				question: 'Kann ich im Team arbeiten?',
+				answer: [
+					'Ja. Im Team-Tarif gibt es unbegrenzt viele Teammitglieder, Zugriffsstufen und die Freigabe von Inhalten. So kann ein Beitrag auf die Prüfung warten, bevor er rausgeht.'
+				]
+			},
+			{
+				question: 'Was kostet PostMovo?',
+				answer: ['{pricing}']
+			}
+		]
+	}
+};
+
+export default home;

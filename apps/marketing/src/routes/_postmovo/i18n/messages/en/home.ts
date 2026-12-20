@@ -1,0 +1,131 @@
+// Home page texts. `{count}`, `{free}`, `{channels}`, `{mcpUrl}` and `{pricing}` are filled in by
+// the page; keep them as they are in every language.
+const home = {
+	meta: {
+		title: 'PostMovo: Social media scheduler for creators and AI agents',
+		description:
+			'Schedule posts and videos to {count} social networks from one calendar, by hand or through ChatGPT and Claude. Answer comments and see what works. Free for up to {free} channels.'
+	},
+	hero: {
+		title: 'Schedule and publish your social media from one place',
+		sub: 'Write a post once, queue it for {count} networks, answer comments and see what works. Do it yourself, or let ChatGPT or Claude do it for you.',
+		cta: 'Get started for free',
+		note: 'Free for up to {free} channels',
+		channelsLabel: 'Supported channels'
+	},
+	core: {
+		heading: 'Core features',
+		learnMore: 'Learn more',
+		publish: {
+			label: 'Publish',
+			title: 'Plan the week and publish on schedule',
+			text: 'See every post on one calendar. Give each channel its own queue and posting times, and PostMovo publishes on time.'
+		},
+		create: {
+			label: 'Create',
+			title: 'Keep every idea and turn the best into posts',
+			text: 'Save ideas the moment you have them, tag them, and turn them into posts when you are ready.'
+		},
+		community: {
+			label: 'Community',
+			title: 'Answer comments in one place',
+			text: 'Read and answer comments from your channels in one list, with saved replies for the questions you get every week.'
+		},
+		insights: {
+			label: 'Insights',
+			title: 'See what works',
+			text: 'See how your channels and posts are doing, find what worked, and export a report when you need one.'
+		}
+	},
+	more: {
+		heading: 'And more',
+		collaborate: {
+			title: 'Collaborate',
+			text: 'Bring your team into one workspace with roles, and let posts wait for approval before they go out.'
+		},
+		agents: {
+			title: 'AI assistants',
+			text: 'Connect ChatGPT, Claude, Cursor and other assistants. They draft and schedule posts in your workspace.'
+		},
+		api: {
+			title: 'API and automation',
+			text: 'A REST API, webhooks, a TypeScript SDK, a CLI and an n8n node for everything you want to automate.'
+		}
+	},
+	channels: {
+		title: 'Connect your channels'
+	},
+	assistant: {
+		eyebrow: 'MCP · API · Agents',
+		title: 'Plan and post from your AI assistant',
+		text: 'Connect PostMovo to ChatGPT or Claude and run your posting from a conversation. You choose read-only or full access when you connect.',
+		askLabel: 'Ask:',
+		ask: '“What were my top posts this month?” Your assistant reads the numbers from PostMovo.',
+		planLabel: 'Plan:',
+		plan: 'Turn what worked into next week’s posts.',
+		postLabel: 'Post:',
+		post: 'The posts land in your queue, at the times you set.',
+		learnMore: 'Learn more',
+		docs: 'Read the docs',
+		chatPrompt:
+			'Schedule this week’s three Shorts to YouTube, TikTok and Instagram, one per day at 6pm.',
+		chatReply:
+			'Done. I found your three videos, wrote a caption for each network and queued them for Mon, Wed and Fri at 6:00 PM.',
+		chatDone: 'Scheduled in PostMovo'
+	},
+	faq: {
+		title: 'Frequently asked questions',
+		items: [
+			{
+				question: 'What is PostMovo?',
+				answer: [
+					'PostMovo is a social media scheduler. You write a post once, pick the channels, and it publishes each one on schedule. Comments and results come back to the same place.',
+					'You can also let an AI assistant such as ChatGPT or Claude plan, write and schedule posts for you. Everything lands on one calendar.'
+				]
+			},
+			{
+				question: 'Which social networks does PostMovo support?',
+				answer: [
+					'PostMovo publishes to {channels}.',
+					'Each network has to approve our app before customers can connect it. YouTube, Discord and Telegram are open today; the others open as their approvals arrive.'
+				]
+			},
+			{
+				question: 'Can I post the same content to several networks at once?',
+				answer: [
+					'Yes. Write a post once, pick the channels, and PostMovo gives each one its own version, so you can change the caption, media or settings per network before it goes out.'
+				]
+			},
+			{
+				question: 'Can AI assistants like ChatGPT or Claude post through PostMovo?',
+				answer: [
+					'Yes. Add one MCP URL ({mcpUrl}) to your assistant, sign in to PostMovo, and choose read-only or full access. The assistant can then list your channels, draft posts, schedule them and report on results.'
+				]
+			},
+			{
+				question: 'Does PostMovo have an API and webhooks?',
+				answer: [
+					'Yes. Every account includes the REST API for posts, media and channels, webhooks for post and channel events, a TypeScript SDK, a CLI and an n8n node.'
+				]
+			},
+			{
+				question: 'What analytics does PostMovo show?',
+				answer: [
+					'Insights shows views, engagement, followers and more for each post and channel, from each network’s official API. You can export a PDF report or share a summary as a post.'
+				]
+			},
+			{
+				question: 'Can I work with a team?',
+				answer: [
+					'Yes. The Team plan has unlimited team members, access levels and content approval, so a post can wait for review before it goes out.'
+				]
+			},
+			{
+				question: 'How much does PostMovo cost?',
+				answer: ['{pricing}']
+			}
+		]
+	}
+};
+
+export default home;

@@ -2,6 +2,9 @@
 	import ChevronsRight from '@lucide/svelte/icons/chevrons-right';
 	import AgentIcon from './AgentIcon.svelte';
 	import ChannelTile from './ChannelTile.svelte';
+	import { fill, localize, messages } from './i18n';
+	import LanguageMenu from './LanguageMenu.svelte';
+	import { usd } from './pricing';
 	import {
 		agents,
 		channelList,
@@ -13,39 +16,47 @@
 	} from './site';
 
 	// Link columns follow the header's menus: Features, the two halves of Integrations, Resources.
-	const featureLinks = [
-		...features.map((feature) => ({ href: `/features/${feature.slug}`, label: feature.name })),
-		{ href: '/agents', label: 'AI agents' },
-		{ href: '/mcp', label: 'MCP server' }
-	];
-	const resources = [
-		{ href: '/blog', label: 'Blog' },
-		{ href: '/news', label: 'News' },
-		{ href: docsUrl, label: 'Docs' },
+	// Every visible text comes from the page's language; site links follow it too.
+	const t = $derived(messages().shell.footer);
+	const nav = $derived(messages().shell.nav);
+	const featureLinks = $derived([
+		...features.map((feature) => ({
+			href: localize(`/features/${feature.slug}`),
+			// A feature the texts do not know yet keeps the catalogue's English.
+			label:
+				Object.entries(nav.features).find(([slug]) => slug === feature.slug)?.[1].title ??
+				feature.name
+		})),
+		{ href: localize('/agents'), label: nav.features.agents.title },
+		{ href: localize('/mcp'), label: nav.features.mcp.title }
+	]);
+	const resources = $derived([
+		{ href: localize('/blog'), label: t.links.blog },
+		{ href: localize('/news'), label: t.links.news },
+		{ href: docsUrl, label: t.links.docs },
 		{ href: docsLinks.api, label: 'API' },
 		{ href: docsLinks.cli, label: 'CLI' },
-		{ href: docsLinks.n8n, label: 'n8n node' },
-		{ href: docsLinks.sdk, label: 'TypeScript SDK' }
-	];
-	const company = [
-		{ href: '/pricing', label: 'Pricing' },
-		{ href: '/contact', label: 'Contact' },
-		{ href: '/terms', label: 'Terms of service' },
-		{ href: '/privacy', label: 'Privacy policy' },
-		{ href: '/refunds', label: 'Refunds' }
-	];
+		{ href: docsLinks.n8n, label: t.links.n8n },
+		{ href: docsLinks.sdk, label: t.links.sdk }
+	]);
+	const company = $derived([
+		{ href: localize('/pricing'), label: t.links.pricing },
+		{ href: localize('/contact'), label: t.links.contact },
+		{ href: localize('/terms'), label: t.links.terms },
+		{ href: localize('/privacy'), label: t.links.privacy },
+		{ href: localize('/refunds'), label: t.links.refunds }
+	]);
 	const year = 2026;
 </script>
 
 <section class="pm-site pm-ready" aria-labelledby="pm-ready-title">
 	<div class="pm-ready-copy">
-		<h2 id="pm-ready-title">Ready to get started?</h2>
+		<h2 id="pm-ready-title">{t.ready.title}</h2>
 		<p>
-			Grow your social media presence with PostMovo.<br />Schedule, analyze, and engage with your
-			audience.
+			{#each t.ready.lines as line, index (index)}{#if index > 0}<br />{/if}{line}{/each}
 		</p>
 		<a class="pm-btn pm-btn--primary" href={signupUrl}
-			>Start for $0<ChevronsRight aria-hidden="true" /></a
+			>{fill(nav.signup, { price: usd(0) })}<ChevronsRight aria-hidden="true" /></a
 		>
 	</div>
 	<div class="pm-ready-mark" aria-hidden="true">postmovo</div>
@@ -53,48 +64,53 @@
 <footer class="pm-site pm-footer">
 	<div class="pm-footer-grid">
 		<div class="pm-footer-brand">
-			<a class="pm-footer-logo" href="/" aria-label="PostMovo home">
+			<a class="pm-footer-logo" href={localize('/')} aria-label={nav.home}>
 				<img src="/assets/brand/logo-dark.svg" alt="" width="34" height="34" />
 				<span>Post<span class="pm-brand-accent">Movo</span></span>
 			</a>
-			<p>Agentic social media scheduler for founders and small teams.</p>
+			<p>{t.tagline}</p>
 		</div>
-		<nav aria-label="Features">
-			<h2>Features</h2>
+		<nav aria-label={t.columns.features}>
+			<h2>{t.columns.features}</h2>
 			{#each featureLinks as link (link.href)}
 				<a href={link.href}>{link.label}</a>
 			{/each}
 		</nav>
-		<nav aria-label="Channels">
-			<h2>Channels</h2>
+		<nav aria-label={t.columns.channels}>
+			<h2>{t.columns.channels}</h2>
 			{#each channelList as channel (channel.slug)}
-				<a href="/channels/{channel.slug}"
+				<a href={localize(`/channels/${channel.slug}`)}
 					><ChannelTile platform={channel.slug} size={16} />{channelName(channel)}</a
 				>
 			{/each}
 		</nav>
-		<nav aria-label="AI agents">
-			<h2>AI agents</h2>
+		<nav aria-label={t.columns.agents}>
+			<h2>{t.columns.agents}</h2>
 			{#each agents as agent (agent.slug)}
-				<a href="/agents/{agent.slug}"><AgentIcon icon={agent.icon} size={16} />{agent.name}</a>
+				<a href={localize(`/agents/${agent.slug}`)}
+					><AgentIcon icon={agent.icon} size={16} />{agent.name}</a
+				>
 			{/each}
 		</nav>
-		<nav aria-label="Resources">
-			<h2>Resources</h2>
+		<nav aria-label={t.columns.resources}>
+			<h2>{t.columns.resources}</h2>
 			{#each resources as link (link.href)}
 				<a href={link.href}>{link.label}</a>
 			{/each}
 		</nav>
-		<nav aria-label="Company">
-			<h2>Company</h2>
+		<nav aria-label={t.columns.company}>
+			<h2>{t.columns.company}</h2>
 			{#each company as link (link.href)}
 				<a href={link.href}>{link.label}</a>
 			{/each}
 		</nav>
 	</div>
 	<div class="pm-footer-bottom">
-		<span>© {year} PostMovo. All rights reserved.</span>
-		<a href="/privacy#data-deletion">Data deletion</a>
+		<span>{fill(t.rights, { year })}</span>
+		<div class="pm-footer-end">
+			<LanguageMenu variant="footer" />
+			<a href="{localize('/privacy')}#data-deletion">{t.links.dataDeletion}</a>
+		</div>
 	</div>
 </footer>
 
@@ -192,12 +208,22 @@
 		padding: 24px 32px 0;
 		display: flex;
 		justify-content: space-between;
+		align-items: center;
 		gap: 16px;
 		border-top: 1px solid var(--pm-line);
 		color: var(--pm-muted);
 		font-size: 13.5px;
 	}
-	.pm-footer-bottom a {
+	.pm-footer-end {
+		display: flex;
+		align-items: center;
+		gap: 8px 20px;
+		flex-wrap: wrap;
+	}
+	.pm-footer-end > a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
 		color: var(--pm-muted);
 	}
 	@media (max-width: 1120px) {
@@ -226,6 +252,7 @@
 		}
 		.pm-footer-bottom {
 			flex-direction: column;
+			align-items: flex-start;
 			padding-inline: 20px;
 		}
 	}

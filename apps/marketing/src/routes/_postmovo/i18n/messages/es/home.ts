@@ -1,0 +1,134 @@
+import type en from '../en/home';
+
+// Home page texts. `{count}`, `{free}`, `{channels}`, `{mcpUrl}` and `{pricing}` are filled in by
+// the page.
+const home: typeof en = {
+	meta: {
+		title: 'PostMovo: programador de redes sociales para creadores y agentes de IA',
+		description:
+			'Programa publicaciones y videos en {count} redes sociales desde un solo calendario, a mano o con ChatGPT y Claude. Responde comentarios y descubre qué funciona. Gratis hasta {free} canales.'
+	},
+	hero: {
+		title: 'Programa y publica en tus redes sociales desde un solo lugar',
+		sub: 'Escribe una publicación una vez, ponla en cola para {count} redes, responde comentarios y descubre qué funciona. Hazlo tú o deja que ChatGPT o Claude lo hagan por ti.',
+		cta: 'Empieza gratis',
+		note: 'Gratis hasta {free} canales',
+		channelsLabel: 'Canales compatibles'
+	},
+	core: {
+		heading: 'Funciones principales',
+		learnMore: 'Más información',
+		publish: {
+			label: 'Publicar',
+			title: 'Planifica la semana y publica a la hora prevista',
+			text: 'Ten todas tus publicaciones a la vista en un solo calendario. Dale a cada canal su propia cola y sus horarios de publicación, y PostMovo lo publica todo a su hora.'
+		},
+		create: {
+			label: 'Crear',
+			title: 'Guarda todas tus ideas y convierte las mejores en publicaciones',
+			text: 'Guarda las ideas en cuanto se te ocurran, etiquétalas y conviértelas en publicaciones cuando llegue el momento.'
+		},
+		community: {
+			label: 'Comunidad',
+			title: 'Responde los comentarios desde un solo lugar',
+			text: 'Lee y responde los comentarios de tus canales en una sola lista, con respuestas guardadas para las preguntas que te hacen cada semana.'
+		},
+		insights: {
+			label: 'Estadísticas',
+			title: 'Descubre qué funciona',
+			text: 'Mira cómo van tus canales y publicaciones, encuentra lo que funcionó y exporta un informe cuando lo necesites.'
+		}
+	},
+	more: {
+		heading: 'Y más',
+		collaborate: {
+			title: 'Colaborar',
+			text: 'Reúne a tu equipo en un mismo espacio de trabajo con roles y haz que las publicaciones esperen aprobación antes de salir.'
+		},
+		agents: {
+			title: 'Asistentes de IA',
+			text: 'Conecta ChatGPT, Claude, Cursor y otros asistentes. Redactan y programan publicaciones en tu espacio de trabajo.'
+		},
+		api: {
+			title: 'API y automatización',
+			text: 'Una API REST, webhooks, un SDK de TypeScript, una CLI y un nodo de n8n para todo lo que quieras automatizar.'
+		}
+	},
+	channels: {
+		title: 'Conecta tus canales'
+	},
+	assistant: {
+		eyebrow: 'MCP · API · Agentes',
+		title: 'Planifica y publica desde tu asistente de IA',
+		text: 'Conecta PostMovo con ChatGPT o Claude y gestiona tus publicaciones desde una conversación. Al conectarlo, eliges entre acceso de solo lectura o acceso completo.',
+		askLabel: 'Pregunta:',
+		ask: '«¿Cuáles fueron mis mejores publicaciones de este mes?» Tu asistente lee las cifras en PostMovo.',
+		planLabel: 'Planifica:',
+		plan: 'Convierte lo que funcionó en las publicaciones de la próxima semana.',
+		postLabel: 'Publica:',
+		post: 'Las publicaciones entran en tu cola, a las horas que tú hayas fijado.',
+		learnMore: 'Más información',
+		docs: 'Leer la documentación',
+		chatPrompt:
+			'Programa los tres Shorts de esta semana en YouTube, TikTok e Instagram, uno al día a las 6 de la tarde.',
+		chatReply:
+			'Listo. Encontré tus tres videos, escribí un texto para cada red y los puse en cola para el lunes, el miércoles y el viernes a las 18:00.',
+		chatDone: 'Programado en PostMovo'
+	},
+	faq: {
+		title: 'Preguntas frecuentes',
+		items: [
+			{
+				question: '¿Qué es PostMovo?',
+				answer: [
+					'PostMovo es una herramienta para programar publicaciones en redes sociales. Escribes una publicación una vez, eliges los canales y PostMovo la publica en cada uno a la hora programada. Los comentarios y los resultados vuelven al mismo lugar.',
+					'También puedes dejar que un asistente de IA como ChatGPT o Claude planifique, redacte y programe las publicaciones por ti. Todo acaba en un mismo calendario.'
+				]
+			},
+			{
+				question: '¿Con qué redes sociales es compatible PostMovo?',
+				answer: [
+					'PostMovo publica en {channels}.',
+					'Cada red tiene que aprobar nuestra aplicación antes de que los clientes puedan conectarla. YouTube, Discord y Telegram ya están disponibles; las demás se irán abriendo a medida que lleguen sus aprobaciones.'
+				]
+			},
+			{
+				question: '¿Puedo publicar el mismo contenido en varias redes a la vez?',
+				answer: [
+					'Sí. Escribe una publicación una vez, elige los canales y PostMovo crea una versión propia para cada uno, así puedes cambiar el texto, los archivos multimedia o los ajustes de cada red antes de que salga.'
+				]
+			},
+			{
+				question:
+					'¿Pueden los asistentes de IA como ChatGPT o Claude publicar a través de PostMovo?',
+				answer: [
+					'Sí. Añade una URL de MCP ({mcpUrl}) a tu asistente, inicia sesión en PostMovo y elige entre acceso de solo lectura o acceso completo. A partir de ahí, el asistente puede ver tus canales, redactar publicaciones, programarlas e informarte de los resultados.'
+				]
+			},
+			{
+				question: '¿PostMovo tiene API y webhooks?',
+				answer: [
+					'Sí. Todas las cuentas incluyen la API REST para publicaciones, archivos multimedia y canales, webhooks para eventos de publicaciones y canales, un SDK de TypeScript, una CLI y un nodo de n8n.'
+				]
+			},
+			{
+				question: '¿Qué estadísticas muestra PostMovo?',
+				answer: [
+					'La sección Estadísticas muestra las visualizaciones, la interacción, los seguidores y más datos de cada publicación y canal, tomados de la API oficial de cada red. Puedes exportar un informe en PDF o compartir un resumen como publicación.'
+				]
+			},
+			{
+				question: '¿Puedo trabajar en equipo?',
+				answer: [
+					'Sí. El plan Team incluye miembros del equipo ilimitados, niveles de acceso y aprobación de contenido, para que una publicación pueda esperar una revisión antes de salir.'
+				]
+			},
+			{
+				question: '¿Cuánto cuesta PostMovo?',
+				answer: ['{pricing}']
+			}
+		]
+	}
+};
+
+export default home;

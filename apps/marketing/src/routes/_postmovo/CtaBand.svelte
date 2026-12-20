@@ -8,15 +8,16 @@
 <script lang="ts">
 	import ChevronsRight from '@lucide/svelte/icons/chevrons-right';
 	import Doodle from './Doodle.svelte';
-	import { freeChannels } from './pricing';
+	import { fill, messages } from './i18n';
+	import { freeChannels, usd } from './pricing';
 	import { signupUrl } from './site';
 
 	// Without an image the band carries a curl doodle and one button on the end side (home,
 	// channels). With an image the buttons sit under the copy and the art fills the end side.
 	let {
-		title = 'Ready to get started?',
-		text = `Connect your channels and schedule your first post in minutes. It is free for up to ${freeChannels} channels.`,
-		primary = { label: 'Start for $0', href: signupUrl },
+		title: ownTitle,
+		text: ownText,
+		primary: ownPrimary,
 		secondary,
 		image,
 		accent
@@ -28,6 +29,14 @@
 		image?: string;
 		accent?: string;
 	} = $props();
+
+	// What the page does not say itself comes from the page's language.
+	const shell = $derived(messages().shell.cta);
+	const title = $derived(ownTitle ?? shell.title);
+	const text = $derived(ownText ?? fill(shell.text, { free: freeChannels }));
+	const primary = $derived(
+		ownPrimary ?? { label: fill(shell.button, { price: usd(0) }), href: signupUrl }
+	);
 </script>
 
 <section class="pm-wrap pm-cta-wrap">

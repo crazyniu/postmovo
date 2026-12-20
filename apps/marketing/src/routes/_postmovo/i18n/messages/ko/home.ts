@@ -1,0 +1,133 @@
+import type en from '../en/home';
+
+// Home page texts. `{count}`, `{free}`, `{channels}`, `{mcpUrl}` and `{pricing}` are filled in by
+// the page; keep them as they are.
+const home: typeof en = {
+	meta: {
+		title: 'PostMovo: 크리에이터와 AI 에이전트를 위한 소셜 미디어 예약 게시 도구',
+		description:
+			'캘린더 하나로 게시물과 동영상을 {count}개 SNS에 예약하세요. 직접 해도 되고 ChatGPT나 Claude에 맡겨도 됩니다. 댓글에 답하고 성과도 확인하세요. 채널 {free}개까지 무료입니다.'
+	},
+	hero: {
+		title: '소셜 미디어 예약과 게시를 한곳에서',
+		sub: '게시물을 한 번만 작성해 {count}개 SNS에 예약하고, 댓글에 답하고, 성과를 확인하세요. 직접 해도 좋고, ChatGPT나 Claude에 맡겨도 좋습니다.',
+		cta: '무료로 시작하기',
+		note: '채널 {free}개까지 무료',
+		channelsLabel: '지원 채널'
+	},
+	core: {
+		heading: '핵심 기능',
+		learnMore: '자세히 보기',
+		publish: {
+			label: '게시',
+			title: '한 주를 계획하고 예약한 시간에 게시하세요',
+			text: '모든 게시물을 캘린더 하나에서 확인하세요. 채널마다 대기열과 게시 시간을 정해 두면 PostMovo가 제시간에 게시합니다.'
+		},
+		create: {
+			label: '제작',
+			title: '아이디어는 모두 모아 두고, 좋은 것은 게시물로',
+			text: '아이디어가 떠오르는 순간 저장하고 태그를 붙여 두었다가, 준비되면 게시물로 만드세요.'
+		},
+		community: {
+			label: '커뮤니티',
+			title: '댓글에 한곳에서 답하세요',
+			text: '여러 채널의 댓글을 목록 하나에서 읽고 답하세요. 매주 받는 질문에는 저장해 둔 답글을 쓰면 됩니다.'
+		},
+		insights: {
+			label: '인사이트',
+			title: '어떤 게시물이 통하는지 확인하세요',
+			text: '채널과 게시물의 성과를 살펴보고, 반응이 좋았던 콘텐츠를 찾고, 필요할 때 리포트로 내보내세요.'
+		}
+	},
+	more: {
+		heading: '그 밖의 기능',
+		collaborate: {
+			title: '협업',
+			text: '팀을 워크스페이스 하나에 초대해 역할을 나누고, 게시물이 승인을 받은 뒤에 나가도록 하세요.'
+		},
+		agents: {
+			title: 'AI 어시스턴트',
+			text: 'ChatGPT, Claude, Cursor 등 여러 어시스턴트를 연결하세요. 내 워크스페이스에서 게시물 초안을 쓰고 예약해 줍니다.'
+		},
+		api: {
+			title: 'API와 자동화',
+			text: 'REST API, 웹훅, TypeScript SDK, CLI, n8n 노드로 원하는 작업을 모두 자동화하세요.'
+		}
+	},
+	channels: {
+		title: '채널을 연결하세요'
+	},
+	assistant: {
+		eyebrow: 'MCP · API · 에이전트',
+		title: 'AI 어시스턴트에서 계획하고 게시하세요',
+		text: 'PostMovo를 ChatGPT나 Claude에 연결하고 대화로 게시를 관리하세요. 연결할 때 읽기 전용과 전체 액세스 중에서 선택할 수 있습니다.',
+		askLabel: '질문:',
+		ask: '“이번 달에 성과가 가장 좋았던 게시물은?” 어시스턴트가 PostMovo에서 수치를 읽어 옵니다.',
+		planLabel: '계획:',
+		plan: '반응이 좋았던 콘텐츠를 다음 주 게시물로 만듭니다.',
+		postLabel: '게시:',
+		post: '게시물은 정해 둔 시간에 맞춰 대기열에 들어갑니다.',
+		learnMore: '자세히 보기',
+		docs: '문서 보기',
+		chatPrompt:
+			'이번 주 Shorts 3개를 YouTube, TikTok, Instagram에 하루에 하나씩 오후 6시로 예약해 줘.',
+		chatReply:
+			'완료했습니다. 동영상 3개를 찾아 SNS별로 캡션을 쓰고, 월·수·금 오후 6:00에 예약해 두었습니다.',
+		chatDone: 'PostMovo에 예약됨'
+	},
+	faq: {
+		title: '자주 묻는 질문',
+		items: [
+			{
+				question: 'PostMovo는 무엇인가요?',
+				answer: [
+					'PostMovo는 소셜 미디어 예약 게시 도구입니다. 게시물을 한 번 작성하고 채널을 고르면 채널마다 예약한 시간에 게시합니다. 댓글과 성과도 같은 곳에서 확인할 수 있습니다.',
+					'ChatGPT나 Claude 같은 AI 어시스턴트에 게시물 계획, 작성, 예약을 맡길 수도 있습니다. 모든 게시물은 캘린더 하나에 모입니다.'
+				]
+			},
+			{
+				question: 'PostMovo는 어떤 SNS를 지원하나요?',
+				answer: [
+					'PostMovo는 {channels}에 게시합니다.',
+					'고객이 채널을 연결하려면 각 플랫폼이 먼저 PostMovo 앱을 승인해야 합니다. 현재 YouTube, Discord, Telegram을 연결할 수 있으며, 나머지는 승인이 나는 대로 열립니다.'
+				]
+			},
+			{
+				question: '같은 콘텐츠를 여러 SNS에 한 번에 게시할 수 있나요?',
+				answer: [
+					'네. 게시물을 한 번 작성하고 채널을 고르면 PostMovo가 채널마다 별도 버전을 만들어 줍니다. 그래서 게시 전에 SNS별로 캡션, 미디어, 설정을 바꿀 수 있습니다.'
+				]
+			},
+			{
+				question: 'ChatGPT나 Claude 같은 AI 어시스턴트가 PostMovo로 게시할 수 있나요?',
+				answer: [
+					'네. 어시스턴트에 MCP URL({mcpUrl}) 하나를 추가하고 PostMovo에 로그인한 뒤 읽기 전용 또는 전체 액세스를 선택하세요. 그러면 어시스턴트가 채널 목록을 확인하고, 게시물 초안을 쓰고, 예약하고, 성과를 알려 줍니다.'
+				]
+			},
+			{
+				question: 'PostMovo에 API와 웹훅이 있나요?',
+				answer: [
+					'네. 모든 계정에 게시물·미디어·채널용 REST API, 게시물·채널 이벤트용 웹훅, TypeScript SDK, CLI, n8n 노드가 포함됩니다.'
+				]
+			},
+			{
+				question: 'PostMovo는 어떤 분석 데이터를 보여 주나요?',
+				answer: [
+					'인사이트는 각 SNS의 공식 API에서 가져온 조회수, 참여도, 팔로워 수 등을 게시물별·채널별로 보여 줍니다. PDF 리포트로 내보내거나 요약을 게시물로 공유할 수 있습니다.'
+				]
+			},
+			{
+				question: '팀과 함께 쓸 수 있나요?',
+				answer: [
+					'네. Team 플랜에는 팀원 무제한, 멤버별 접근 권한, 콘텐츠 승인이 포함되어 있어, 게시물이 나가기 전에 검토를 거치게 할 수 있습니다.'
+				]
+			},
+			{
+				question: 'PostMovo 요금은 얼마인가요?',
+				answer: ['{pricing}']
+			}
+		]
+	}
+};
+
+export default home;

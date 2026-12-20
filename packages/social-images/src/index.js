@@ -202,7 +202,9 @@ const staticMarketingEntries = [
     key: "home",
     title: "PostMovo: Social media scheduler for creators and AI agents",
     socialTitle: "Every channel, one queue.",
-    description: `Schedule posts and videos to YouTube, TikTok, Instagram and ${postmovoChannels.length - 3} more networks from one calendar, by hand or through Claude and ChatGPT. Free for up to 3 channels.`,
+    // The same words as the home page's own texts (apps/marketing .../i18n/messages/en/home.ts,
+    // `meta`); a marketing test keeps the two alike.
+    description: `Schedule posts and videos to ${postmovoChannels.length} social networks from one calendar, by hand or through ChatGPT and Claude. Answer comments and see what works. Free for up to 3 channels.`,
     label: "Social media scheduling for creators and small teams",
     kind: "home",
     agentRepresentation: "static",

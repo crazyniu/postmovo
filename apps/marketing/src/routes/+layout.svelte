@@ -3,11 +3,7 @@
 	import './_postmovo/site.css';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import {
-		marketingAgentMarkdownUrl,
-		marketingTelemetryPath,
-		resolveMarketingSocial
-	} from '@openpost/social-images';
+	import { marketingAgentMarkdownUrl, marketingTelemetryPath } from '@openpost/social-images';
 	import { ModeWatcher } from 'mode-watcher';
 	import { onMount } from 'svelte';
 	import { afterNavigate, onNavigate } from '$app/navigation';
@@ -19,6 +15,9 @@
 		telemetryConsentCopy
 	} from '@openpost/telemetry';
 	import { soundPreferences } from '#lib/stores/sound-preferences.svelte.ts';
+	import { messages } from './_postmovo/i18n';
+	import { pageHead } from './_postmovo/i18n/head';
+	import { splitLocalePath } from './_postmovo/i18n/locales';
 	import SiteFooter from './_postmovo/SiteFooter.svelte';
 	import SiteNav from './_postmovo/SiteNav.svelte';
 	import { indexablePaths } from './_postmovo/site';
@@ -26,12 +25,18 @@
 	import TelemetryConsent from '@openpost/ui/components/telemetry-consent';
 
 	let { children } = $props();
-	const social = $derived(resolveMarketingSocial(page.url.pathname));
+	// A translated page describes itself in its own language and names its other languages.
+	const head = $derived(pageHead(page.url.pathname, messages()));
+	const social = $derived(head.social);
 	const socialImage = $derived(social.imageUrl);
 	const isArticle = $derived(/^\/(?:blog|news)\/[^/]+$/u.test(social.path));
 	const topicsMeta = $derived(articleTopics(social.path));
-	const agentMarkdown = $derived(marketingAgentMarkdownUrl(social));
-	const structuredData = $derived(structuredDataForPage(social));
+	// Only English pages have a Markdown twin.
+	const agentMarkdown = $derived(head.translated ? undefined : marketingAgentMarkdownUrl(social));
+	const structuredData = $derived(structuredDataForPage(social, head.locale.lang));
+	// Analytics count a translated page as its English page; unknown paths stay unknown.
+	const telemetryPath = (pathname: string) =>
+		marketingTelemetryPath(splitLocalePath(pathname).path);
 	const structuredDataJSON = $derived(JSON.stringify(structuredData).replaceAll('<', '\\u003c'));
 
 	onNavigate((navigation) => {
@@ -51,12 +56,15 @@
 		});
 	});
 
+	// The prerendered page already says its language; in-site navigation has to keep it right.
+	$effect(() => {
+		document.documentElement.lang = head.locale.lang;
+	});
+
 	afterNavigate((navigation) => {
 		if (navigation.shallow && navigation.type === 'goto') return;
 
-		captureTelemetryPageView(
-			marketingTelemetryPath(navigation.to?.url.pathname ?? page.url.pathname)
-		);
+		captureTelemetryPageView(telemetryPath(navigation.to?.url.pathname ?? page.url.pathname));
 	});
 
 	onMount(() => {
@@ -85,7 +93,10 @@
 			if (url.origin === 'https://app.postmovo.com' && url.pathname === '/register') {
 				action = 'signup';
 				target = '/register';
-			} else if (url.origin === location.origin && url.pathname === '/pricing') {
+			} else if (
+				url.origin === location.origin &&
+				splitLocalePath(url.pathname).path === '/pricing'
+			) {
 				action = 'pricing';
 				target = '/pricing';
 			} else if (url.origin === location.origin && /^\/docs(?:\/|$)/.test(url.pathname)) {
@@ -121,6 +132,9 @@
 	<title>{social.title}</title>
 	<meta name="description" content={social.description} />
 	<link rel="canonical" href={social.canonical} />
+	{#each head.alternates as alternate (alternate.hreflang)}
+		<link rel="alternate" hreflang={alternate.hreflang} href={alternate.href} />
+	{/each}
 	<link
 		rel="alternate"
 		type="application/atom+xml"
@@ -139,7 +153,7 @@
 	/>
 	<meta property="og:site_name" content="PostMovo" />
 	<meta property="og:type" content={isArticle ? 'article' : 'website'} />
-	<meta property="og:locale" content="en_US" />
+	<meta property="og:locale" content={head.locale.og} />
 	{#if isArticle && social.lastModified}
 		<meta property="article:published_time" content={social.lastModified} />
 		<meta property="article:modified_time" content={social.lastModified} />
@@ -148,7 +162,7 @@
 		{#if topicsMeta.section}<meta property="article:section" content={topicsMeta.section} />{/if}
 		{#each topicsMeta.tags as tag (tag)}<meta property="article:tag" content={tag} />{/each}
 	{/if}
-	<meta property="og:title" content={social.socialTitle} />
+	<meta property="og:title" content={head.socialTitle} />
 	<meta property="og:description" content={social.description} />
 	<meta property="og:url" content={social.canonical} />
 	<meta property="og:image" content={socialImage} />
@@ -158,7 +172,7 @@
 	<meta property="og:image:height" content="630" />
 	<meta property="og:image:alt" content={social.imageAlt} />
 	<meta name="twitter:card" content="summary_large_image" />
-	<meta name="twitter:title" content={social.socialTitle} />
+	<meta name="twitter:title" content={head.socialTitle} />
 	<meta name="twitter:description" content={social.description} />
 	<meta name="twitter:image" content={socialImage} />
 	<meta name="twitter:image:alt" content={social.imageAlt} />
@@ -186,7 +200,7 @@
 	href="#main-content"
 	class="sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:block focus:rounded-md focus:bg-background focus:px-4 focus:py-2 focus:text-foreground focus:shadow-lg"
 >
-	Skip to content
+	{messages().shell.skipToContent}
 </a>
 
 <div data-theme-button="dither" class="pm-root min-h-screen bg-background text-foreground">
