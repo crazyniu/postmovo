@@ -39,6 +39,11 @@ const notificationPresentation = {
 		label: m.notifications_event_reply_failed,
 		icon: { kind: 'theme', role: 'reply' }
 	},
+	// PostMovo fork: a workspace webhook endpoint that keeps failing.
+	webhook_failing: {
+		label: m.notifications_event_webhook_failing,
+		icon: { kind: 'protected', role: 'error' }
+	},
 	workspace_invite: {
 		label: m.common_workspace_invitation,
 		icon: { kind: 'theme', role: 'growth' }
@@ -109,6 +114,7 @@ export type NotificationTone = 'error' | 'warning' | 'success' | 'neutral';
 const TONES = new Map<string, NotificationTone>([
 	['publish_failed', 'error'],
 	['reply_failed', 'error'],
+	['webhook_failing', 'error'],
 	['account_needs_attention', 'warning'],
 	['critical_billing', 'warning'],
 	['post_published', 'success']

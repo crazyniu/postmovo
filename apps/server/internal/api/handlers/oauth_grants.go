@@ -65,6 +65,10 @@ func (h *OAuthHandler) DisconnectAccount(api huma.API) {
 			if updated != 1 {
 				return sql.ErrNoRows
 			}
+			// PostMovo fork: tell the workspace's webhooks the channel stopped working.
+			if err := enqueueDisconnectedChannels(txCtx, tx, []models.SocialAccount{account}, time.Now().UTC()); err != nil {
+				return err
+			}
 			if account.Platform == "youtube" {
 				return dataretention.RetireYouTubeAccount(txCtx, tx, time.Now().UTC(), account.WorkspaceID, account.ID)
 			}
@@ -167,13 +171,20 @@ func persistAccountGrantRevocation(ctx context.Context, db bun.IDB, account mode
 			return err
 		}
 	}
-	var err error
+	// PostMovo fork: channels this revocation turns off, for webhooks.
+	channels, err := channelsLosingGrant(ctx, db, account)
+	if err != nil {
+		return err
+	}
 	if account.OAuthGrantID == "" {
 		err = revokeLegacyAccountGrant(ctx, db, account)
 	} else {
 		err = revokeSharedAccountGrant(ctx, db, account, userID, now)
 	}
-	return err
+	if err != nil {
+		return err
+	}
+	return enqueueDisconnectedChannels(ctx, db, channels, now)
 }
 
 func enqueueYouTubeRevocationCleanup(ctx context.Context, db bun.IDB, account models.SocialAccount, now time.Time) error {

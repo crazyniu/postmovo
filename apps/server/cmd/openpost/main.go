@@ -947,7 +947,7 @@ func main() {
 			PublicationBuilder: publicationBuilderApplication, RepurposeSuggestions: repurposeSuggestions,
 			PlanningRuns: planningRuns, ImageGeneration: imageGeneration, PostImports: postImportService,
 			AccountPreflight: accountPreflightService, ExternalWebhooks: externalWebhookService,
-			WorkspaceWebhooks: workspacewebhooks.New(db, tokenEncryptor),
+			WorkspaceWebhooks: workspacewebhooks.New(db, tokenEncryptor).WithNotifications(notificationService),
 			PostDeletes:       postDeleteService,
 			Telemetry:         telemetryRecorder, Diagnostics: diagnosticsReporter,
 		}

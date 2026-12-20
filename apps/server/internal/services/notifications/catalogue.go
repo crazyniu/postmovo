@@ -38,6 +38,8 @@ var topicCatalogue = []topicPolicy{
 	newOptionalTopic(TypeNewEngagement, "conversations", inAppDefaultOn, EmailFrequencyOff, materializeEngagementOutcome),
 	newOptionalTopic(TypeNewMessage, "conversations", inAppDefaultOn, EmailFrequencyOff, materializeMessageOutcome),
 	newOptionalTopic(TypeReplyFailed, "conversations", inAppRequired, EmailFrequencyImmediate, materializeReplyFailedOutcome),
+	// PostMovo fork: a workspace webhook endpoint that keeps failing.
+	newOptionalTopic(TypeWebhookFailing, "workspace", inAppDefaultOn, EmailFrequencyImmediate, materializeWebhookFailingOutcome),
 	newTransactionalTopic(TypeWorkspaceInvite, "workspace", materializeWorkspaceInvitationOutcome),
 	newTransactionalTopic(TypeOwnershipTransfer, "account", materializeOwnershipTransferOutcome),
 	newTransactionalTopic(TypeSecurityAction, "account", materializeRequiredAccountOutcome),

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"strconv"
 	"strings"
 	"time"
 
@@ -16,6 +17,7 @@ import (
 	"github.com/openpost/backend/internal/services/medialifecycle"
 	"github.com/openpost/backend/internal/services/notifications"
 	"github.com/openpost/backend/internal/services/providerwrite"
+	"github.com/openpost/backend/internal/services/workspacewebhooks"
 	"github.com/uptrace/bun"
 )
 
@@ -447,6 +449,10 @@ func (s *Service) recordCredentialFailureTransition(ctx context.Context, db bun.
 		Set("preflight_failure = ?", failureKind).
 		Where("id = ?", accountID).
 		Exec(ctx); err != nil {
+		return err
+	}
+	// PostMovo fork: tell the workspace's webhooks the channel stopped working.
+	if err := workspacewebhooks.EnqueueChannelDisconnected(ctx, db, account, failureKind, strconv.FormatInt(account.CredentialFailureGeneration, 10), time.Now().UTC()); err != nil {
 		return err
 	}
 	recipients, err := notifications.AccountCredentialFailureRecipients(ctx, db, &account)

@@ -13,6 +13,8 @@ export function eventDescription(event: string): string {
 			return m.postmovo_webhooks_event_cancelled();
 		case 'connection.completed':
 			return m.postmovo_webhooks_event_connection();
+		case 'channel.disconnected':
+			return m.postmovo_webhooks_event_disconnected();
 	}
 	return '';
 }

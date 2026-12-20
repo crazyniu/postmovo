@@ -299,6 +299,10 @@ func (s *Service) recordConfirmedFailure(ctx context.Context, group []upcomingCa
 			return err
 		}
 		if affected == 1 {
+			// PostMovo fork: tell the workspace's webhooks the channel stopped working.
+			if err := enqueueChannelDisconnected(ctx, tx, candidate.SocialAccountID, now); err != nil {
+				return err
+			}
 			if err := s.recordCredentialFailureTransitions(ctx, tx, candidate); err != nil {
 				return err
 			}
