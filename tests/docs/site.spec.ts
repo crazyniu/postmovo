@@ -115,16 +115,20 @@ test.describe("retained routes", () => {
     }
   });
 
-  test("older provider URLs resolve to the individual guides", async ({ request }) => {
-    for (const network of socialNetworks) {
-      const response = await request.get(`/docs/providers/${network}`);
-      expect(response.ok()).toBe(true);
-      expect(new URL(response.url()).pathname).toBe(`/docs/self-hosting/integrations/${network}`);
-    }
-    for (const group of ["meta-platforms", "bluesky-mastodon", "discord-telegram"]) {
-      const response = await request.get(`/docs/self-hosting/integrations/${group}`);
-      expect(response.ok()).toBe(true);
-      expect(new URL(response.url()).pathname).toBe("/docs/self-hosting/integrations");
+  // PostMovo does not publish the self-hosting section, so its URLs end at the docs home. The
+  // public site drops upstream's older redirects into it (`postmovo-prune-public-site.mjs`).
+  test("unpublished guides resolve to the docs home", async ({ request }) => {
+    const unpublished = [
+      "/docs/self-hosting",
+      "/docs/self-hosting/integrations",
+      ...socialNetworks.map((network) => `/docs/self-hosting/integrations/${network}`),
+      "/docs/self-hosting/integrations/meta-platforms",
+      "/docs/guides/mobile-app",
+    ];
+    for (const path of unpublished) {
+      const response = await request.get(path);
+      expect(response.ok(), path).toBe(true);
+      expect(new URL(response.url()).pathname, path).toMatch(/^\/docs\/?$/u);
     }
   });
 });

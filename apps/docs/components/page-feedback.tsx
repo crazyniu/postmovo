@@ -5,26 +5,24 @@ import { captureTelemetryEvent } from "@openpost/telemetry";
 import { ThumbsDown, ThumbsUp } from "lucide-react";
 import { useState } from "react";
 
-const repository = "https://github.com/getopenpost/openpost";
+// PostMovo: reports go to support by email. Upstream opened a GitHub issue and linked the page's
+// source; PostMovo's repository is private until launch.
+const supportEmail = "support@postmovo.com";
 
-/** A prefilled docs issue for the page, using `.github/ISSUE_TEMPLATE/docs.yml`. */
+/** A prefilled email about the page. */
 function docsIssueUrl(title: string, pageUrl: string) {
-  const params = new URLSearchParams({
-    template: "docs.yml",
-    title: `docs: ${title}`,
-    page: `${docsSiteUrl}${pageUrl === "/" ? "" : pageUrl}`,
-  });
-  return `${repository}/issues/new?${params}`;
+  const subject = encodeURIComponent(`Docs: ${title}`);
+  const body = encodeURIComponent(`Page: ${docsSiteUrl}${pageUrl === "/" ? "" : pageUrl}\n\n`);
+  return `mailto:${supportEmail}?subject=${subject}&body=${body}`;
 }
 
 /**
- * The end of every page: a one-click rating, a prefilled problem report, the
- * page's source on GitHub, and the section's help page.
+ * The end of every page: a one-click rating, a prefilled problem report and the
+ * section's help page.
  */
 export function PageFeedback({
   title,
   pageUrl,
-  sourcePath,
   help,
 }: {
   title: string;
@@ -60,26 +58,11 @@ export function PageFeedback({
         ) : null}
         <p className="docs-feedback-thanks" role="status">
           {rating === "yes" && "Thanks for your feedback."}
-          {rating === "no" && (
-            <a href={issueUrl} target="_blank" rel="noreferrer">
-              Tell us what was missing on GitHub
-            </a>
-          )}
+          {rating === "no" && <a href={issueUrl}>Tell us what was missing</a>}
         </p>
       </div>
       <nav className="docs-page-links" aria-label="Page help">
-        <a href={issueUrl} target="_blank" rel="noreferrer">
-          Report a docs issue
-        </a>
-        {sourcePath ? (
-          <a
-            href={`${repository}/edit/main/apps/docs/content/docs/${sourcePath}`}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Edit this page
-          </a>
-        ) : null}
+        <a href={issueUrl}>Report a docs issue</a>
         <a href={docsPath(help.href)}>{help.label}</a>
       </nav>
     </footer>

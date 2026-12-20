@@ -91,11 +91,7 @@ export default async function Page({ params }: Props) {
           {!page.data._openapi && (
             <div className="page-actions">
               <MarkdownCopyButton markdownUrl={markdownUrl}>Copy page</MarkdownCopyButton>
-              <PageOptions
-                aria-label="Open page options"
-                markdownUrl={markdownUrl}
-                githubUrl={`https://github.com/getopenpost/openpost/edit/main/apps/docs/content/docs/${page.path}`}
-              >
+              <PageOptions aria-label="Open page options" markdownUrl={markdownUrl}>
                 Ask AI
               </PageOptions>
             </div>
@@ -159,8 +155,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       canonical,
       types: {
         "text/plain": [
-          { url: "/llms.txt", title: "OpenPost documentation index" },
-          { url: "/llms-full.txt", title: "OpenPost documentation" },
+          { url: "/llms.txt", title: "PostMovo documentation index" },
+          { url: "/llms-full.txt", title: "PostMovo documentation" },
         ],
         ...(!page.data._openapi
           ? {
@@ -176,7 +172,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description,
       url: canonical,
-      siteName: "OpenPost Docs",
+      siteName: "PostMovo Docs",
       type: "website",
       images: [{ url: image, width: 1200, height: 630, type: "image/png", alt: title }],
     },

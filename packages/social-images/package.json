@@ -10,6 +10,10 @@
     "./postmovo-site": {
       "types": "./src/postmovo-site.d.ts",
       "default": "./src/postmovo-site.js"
+    },
+    "./postmovo-docs": {
+      "types": "./src/postmovo-docs.d.ts",
+      "default": "./src/postmovo-docs.js"
     }
   },
   "dependencies": {

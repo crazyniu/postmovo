@@ -148,3 +148,8 @@
 /mcp/coding-assistants /mcp 301
 /mcp/chat-assistants.md /mcp/index.md 301
 /mcp/coding-assistants.md /mcp/index.md 301
+# PostMovo: pages it does not publish (see packages/social-images/src/postmovo-docs.js).
+/guides/mobile-app / 302
+/guides/mobile-app.md /index.md 302
+/self-hosting / 302
+/self-hosting/* / 302

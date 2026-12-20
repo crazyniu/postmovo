@@ -4,6 +4,7 @@ import { openapiPlugin } from "fumadocs-openapi/server";
 import { icons } from "lucide-react";
 import { createElement } from "react";
 import { docsPath } from "@openpost/social-images";
+import { postmovoDocsSource } from "./postmovo-docs";
 
 const providerIcons: Record<string, string> = {
   linkedin: docsPath("/assets/logos/linkedin.svg"),
@@ -83,7 +84,7 @@ const monochromeClients = new Set([
 const docs = defineDocs({ dir: "content/docs" });
 export const source = loader({
   baseUrl: "/",
-  source: docs.toFumadocsSource(),
+  source: postmovoDocsSource(docs.toFumadocsSource()),
   plugins: [openapiPlugin()],
   icon: documentationIcon,
 });

@@ -73,7 +73,6 @@ test("search filters keep guides, automation, and API reference separate", async
     "AI assistants",
     "Developers",
     "API reference",
-    "Self-hosting",
   ]);
   await page.getByRole("combobox", { name: "Search" }).fill("schedule");
   await page.getByRole("button", { name: "All docs", exact: true }).focus();
@@ -133,7 +132,8 @@ const socialNetworks = [
   "pinterest",
 ];
 
-test("social integration directory opens each network setup guide", async ({ page }) => {
+// PostMovo does not publish the self-hosting section (`postmovoHiddenDocsRoutes`).
+test.skip("social integration directory opens each network setup guide", async ({ page }) => {
   test.setTimeout(60_000);
   await page.goto("/docs/self-hosting/integrations");
   await expect(page.getByRole("link", { name: "Image credits" })).toHaveCount(0);
@@ -170,7 +170,7 @@ const sectionGuides = [
   ["/mcp/grok-bot", "Create a Grok Bot"],
   ["/mcp/mcp-guide/media", "Upload media"],
   ["/mcp/mcp-guide/use-cases", "Tasks and troubleshooting"],
-  ["/mcp/skills", "Install and use the OpenPost skill"],
+  ["/mcp/skills", "Install and use the PostMovo skill"],
   ["/automate", "Developers"],
   ["/automate/sdk", "TypeScript SDK"],
   ["/automate/sdk/posts", "Create and publish posts with the SDK"],
