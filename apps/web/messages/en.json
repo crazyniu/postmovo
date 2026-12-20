@@ -9099,5 +9099,15 @@
 	"postmovo_feeds_topic_games": "Games",
 	"postmovo_feeds_add_named": "Add {name}",
 	"postmovo_connect_kind_discord": "Server channel",
-	"postmovo_connect_kind_telegram": "Channel or group"
+	"postmovo_connect_kind_telegram": "Channel or group",
+	"postmovo_groups_title": "Channel groups",
+	"postmovo_groups_intro": "Pick several channels at once in the composer.",
+	"postmovo_groups_edit": "Edit group",
+	"postmovo_groups_empty": "No channel groups yet",
+	"postmovo_groups_empty_hint": "Group the channels you often post to together, then pick the group in the composer.",
+	"postmovo_groups_name_placeholder": "e.g. Video channels",
+	"postmovo_groups_manage": "Manage groups",
+	"postmovo_groups_delete_description": "Posts made with it keep their channels.",
+	"postmovo_groups_load_failed": "Could not load your channel groups. Reload the page and try again.",
+	"postmovo_groups_save_failed": "The group was not saved. Try again."
 }

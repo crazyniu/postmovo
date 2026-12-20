@@ -4,6 +4,7 @@ import { featureVisibilityQueryOptions } from './shell.ts';
 // PostMovo fork: Settings tabs that belong to an admin-only feature area.
 // They leave the Settings rail for people the area is hidden from.
 const settingsTabAreas = new Map<string, string>([
+	['channel-groups', 'social_sets'],
 	['appearance', 'themes'],
 	['brand', 'brand_kit'],
 	['branding', 'app_branding'],

@@ -41,14 +41,14 @@ var AdminOnlyFeatureCatalog = []AdminOnlyFeature{
 	{ID: "sso", Label: "Organization single sign-on"},
 	{ID: "audit_log", Label: "Organization audit log"},
 	{ID: "public_profiles", Label: "Public profiles"},
-	{ID: "social_sets", Label: "Social sets: saved channel groups and the composer's set picker"},
+	{ID: "social_sets", Label: "Channel groups: Settings › Channel groups and the composer's groups menu"},
 	{ID: "extra_networks", Label: "Networks beyond Buffer's, Discord and Telegram, such as Slack, Pixelfed, PeerTube, Lemmy and PieFed"},
 	{ID: "organization_settings", Label: "Settings Buffer does not offer: the workspace posting schedule (channels keep their own), organization People and Ownership, AI labels for new comments"},
 }
 
 // DefaultAdminOnlyFeatures is the PostMovo product scope: everything Buffer
 // does not offer, less what customers of Buffer and its peers expect anyway
-// (the media library and short links, released 2026-12-20).
+// (the media library, short links and channel groups, released 2026-12-20).
 var DefaultAdminOnlyFeatures = []string{
 	"studio",
 	"automations",
@@ -61,7 +61,6 @@ var DefaultAdminOnlyFeatures = []string{
 	"sso",
 	"audit_log",
 	"public_profiles",
-	"social_sets",
 	"extra_networks",
 	"organization_settings",
 }
