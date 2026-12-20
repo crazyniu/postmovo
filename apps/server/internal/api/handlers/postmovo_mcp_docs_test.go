@@ -16,8 +16,9 @@ func TestPostMovoHiddenDocsRoutesMatchTheDocsBuild(t *testing.T) {
 	require.NoError(t, err, "the docs rules are readable")
 	list := regexp.MustCompile(`(?s)postmovoHiddenDocsRoutes = Object\.freeze\(\[(.*?)\]\)`).FindSubmatch(source)
 	require.NotNil(t, list, "the docs rules declare postmovoHiddenDocsRoutes")
-	var routes []string
-	for _, match := range regexp.MustCompile(`(?m)^\s*"([^"]+)",?\s*$`).FindAllSubmatch(list[1], -1) {
+	matches := regexp.MustCompile(`(?m)^\s*"([^"]+)",?\s*$`).FindAllSubmatch(list[1], -1)
+	routes := make([]string, 0, len(matches))
+	for _, match := range matches {
 		routes = append(routes, string(match[1]))
 	}
 	require.NotEmpty(t, routes)
