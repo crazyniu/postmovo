@@ -1059,6 +1059,10 @@
 						"description": "Deprecated compatibility shim. Use GET /account-features for messaging availability and enabled state.",
 						"type": "boolean"
 					},
+					"needs_reconnect": {
+						"description": "Whether the active account's sign-in stopped working and it must be reconnected to publish",
+						"type": "boolean"
+					},
 					"platform": {
 						"description": "Platform name",
 						"type": "string"
@@ -1179,6 +1183,10 @@
 					"messaging_supported": {
 						"deprecated": true,
 						"description": "Deprecated compatibility shim. Use GET /account-features for messaging availability and enabled state.",
+						"type": "boolean"
+					},
+					"needs_reconnect": {
+						"description": "Whether the active account's sign-in stopped working and it must be reconnected to publish",
 						"type": "boolean"
 					},
 					"open_fresh_composer": {

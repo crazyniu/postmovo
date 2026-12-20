@@ -5,12 +5,13 @@ import type { SocialAccount } from '#lib/api/client.ts';
 import ChannelRow from './channel-row.svelte';
 import '../../../routes/layout.css';
 
-function channel(active: boolean): SocialAccount {
+function channel(active: boolean, needsReconnect = false): SocialAccount {
 	// SAFETY: the row reads only these fields; the others stay unset.
 	return {
 		id: 'ch-1',
 		platform: 'instagram',
 		is_active: active,
+		needs_reconnect: needsReconnect,
 		account_username: 'littlejoy'
 	} as SocialAccount;
 }
@@ -30,6 +31,10 @@ it('asks for a refresh only when a channel lost access', async () => {
 
 	await view.rerender({ channel: channel(true), ...props });
 	await expect.element(page.getByTestId('settings-channel-refresh-needed')).not.toBeInTheDocument();
+
+	// Still connected, but its sign-in expired.
+	await view.rerender({ channel: channel(true, true), ...props });
+	await expect.element(page.getByTestId('settings-channel-refresh-needed')).toBeVisible();
 });
 
 it('offers Resume queue for a paused channel', async () => {

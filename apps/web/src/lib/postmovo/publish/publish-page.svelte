@@ -43,7 +43,11 @@
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { showToast } from '#lib/toast.ts';
 	import { formatSocialAccountName } from '#lib/utils.ts';
-	import { channelQueueCountsQueryOptions, queuePausesQueryOptions } from '#lib/postmovo/shell.ts';
+	import {
+		channelNeedsReconnect,
+		channelQueueCountsQueryOptions,
+		queuePausesQueryOptions
+	} from '#lib/postmovo/shell.ts';
 	import { resumeQueue } from '#lib/postmovo/channels/queue-pause.ts';
 	import { addToQueue, channelFreeSlotsQueryOptions, refreshPublishViews } from './api.ts';
 	import { tagAssignmentsQueryOptions, tagsQueryOptions } from '../tags/api.ts';
@@ -120,6 +124,10 @@
 	const accountsQuery = createQuery(() => workspaceAccountsQueryOptions(queryAPI, workspaceId));
 	const accounts = $derived<SocialAccount[]>(accountsQuery.data ?? []);
 	const accountByID = $derived(new Map(accounts.map((account) => [account.id, account])));
+	function needsReconnectByID(accountID: string): boolean {
+		const account = accountByID.get(accountID);
+		return account !== undefined && channelNeedsReconnect(account);
+	}
 	// A channel picked from the sidebar heads the page, as Buffer's channel page.
 	const channelAccount = $derived(channel ? accountByID.get(channel) : undefined);
 
@@ -270,7 +278,9 @@
 	];
 
 	const disconnected = $derived(
-		accounts.filter((account) => !account.is_active && (!channel || account.id === channel))
+		accounts.filter(
+			(account) => channelNeedsReconnect(account) && (!channel || account.id === channel)
+		)
 	);
 	const channelOptions = $derived([
 		{ value: '', label: m.postmovo_publish_all_channels() },
@@ -750,7 +760,7 @@
 				}}>{m.publication_delivery_retry()}</Button
 			>
 		{/if}
-		{#if canConnect && accountByID.get(item.rendition.social_account_id)?.is_active === false}
+		{#if canConnect && needsReconnectByID(item.rendition.social_account_id)}
 			<Button
 				variant="outline"
 				size="sm"
@@ -861,7 +871,7 @@
 										channelName={renditionChannelName(entry.rendition)}
 										href={postHref(entry.publication)}
 										editable={canEdit}
-										tone={account && !account.is_active ? 'warning' : 'default'}
+										tone={account && channelNeedsReconnect(account) ? 'warning' : 'default'}
 									>
 										{#snippet meta()}
 											{#if pausedChannels.has(entry.rendition.social_account_id)}
@@ -874,7 +884,7 @@
 													/>{m.postmovo_queue_paused_chip()}
 												</span>
 											{/if}
-											{#if account && !account.is_active}
+											{#if account && channelNeedsReconnect(account)}
 												<span class="inline-flex items-center gap-1 font-medium text-destructive">
 													<ThemeIcon
 														role="unlink"

@@ -513,6 +513,7 @@ func accountResponse(acc models.SocialAccount, disableLinkedInThreadReplies bool
 		AccountAvatarURL:       acc.AccountAvatarURL,
 		InstanceURL:            acc.InstanceURL,
 		IsActive:               acc.IsActive,
+		NeedsReconnect:         needsReconnect(acc),
 		LimitProfile:           accountLimitProfile(acc),
 		CapabilityCheckedAt:    capabilityCheckedAt,
 		ThreadRepliesSupported: threadRepliesSupported,

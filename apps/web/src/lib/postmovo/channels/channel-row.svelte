@@ -8,6 +8,7 @@
 	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { goto } from '$app/navigation';
 	import type { SocialAccount } from '#lib/api/client.ts';
+	import { channelNeedsReconnect } from '#lib/postmovo/shell.ts';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
 	import { m } from '#lib/paraglide/messages.js';
@@ -48,7 +49,7 @@
 		<p class="truncate text-sm font-medium">{name}</p>
 		<p class="truncate text-xs text-muted-foreground">{kind}</p>
 	</div>
-	{#if !channel.is_active}
+	{#if channelNeedsReconnect(channel)}
 		<span
 			class="inline-flex items-center gap-1.5 text-xs font-medium text-warning-foreground"
 			data-testid="settings-channel-refresh-needed"
