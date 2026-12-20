@@ -408,7 +408,7 @@ export const docsPageCatalog = Object.freeze([
   {
     "page": "guides/media-limits.mdx",
     "title": "Media limits",
-    "description": "Default attachment limits used by OpenPost before publishing.",
+    "description": "Default attachment limits used by PostMovo before publishing.",
     "route": "/guides/media-limits",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -1164,7 +1164,7 @@ export const docsPageCatalog = Object.freeze([
   {
     "page": "mcp/mcp-guide/tool-reference.mdx",
     "title": "MCP tool reference",
-    "description": "Every OpenPost MCP tool, what it does, and the access it needs.",
+    "description": "Every PostMovo MCP tool, what it does, and the access it needs.",
     "route": "/mcp/mcp-guide/tool-reference",
     "agentRepresentation": {
       "membership": "ordinary"
