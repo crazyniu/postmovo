@@ -65,7 +65,7 @@
 <style>
 	.pm-contact {
 		padding: 88px 0 110px;
-		background: radial-gradient(50% 50% at 50% 0%, rgb(61 90 254 / 0.26), transparent 70%);
+		background: radial-gradient(50% 50% at 50% 0%, rgb(124 58 237 / 0.28), transparent 70%);
 	}
 	.pm-contact h1 {
 		font-size: clamp(40px, 5vw, 60px);
@@ -95,7 +95,7 @@
 		width: 42px;
 		height: 42px;
 		border-radius: 12px;
-		background: var(--pm-grad-blue);
+		background: var(--pm-grad-violet);
 		color: #fff;
 		display: grid;
 		place-items: center;
