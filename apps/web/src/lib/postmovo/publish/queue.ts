@@ -2,6 +2,7 @@
 // posts and its free posting slots, grouped by day in the workspace time zone.
 import { z } from 'zod';
 import type { components } from '#lib/api/types.js';
+import type { ChannelSelection } from './channel-filter.ts';
 
 export type Publication = components['schemas']['PublicationResponse'];
 export type Rendition = NonNullable<Publication['renditions']>[number];
@@ -78,14 +79,15 @@ export function queueDays<R extends QueueRendition, P extends QueuePublication<R
 	publications: readonly P[];
 	slots: readonly FreeSlot[];
 	timeZone: string;
-	channel?: string;
+	/** The channels shown; null shows every channel. */
+	channels?: ChannelSelection;
 }): QueueDay<P, R>[] {
 	const entries: QueueEntry<P, R>[] = [];
 	const seen = new Set<string>();
 	for (const publication of input.publications) {
 		for (const rendition of publication.renditions ?? []) {
 			if (rendition.status !== 'scheduled' && rendition.status !== 'publishing') continue;
-			if (input.channel && rendition.social_account_id !== input.channel) continue;
+			if (input.channels && !input.channels.includes(rendition.social_account_id)) continue;
 			const at = renditionTime(publication, rendition);
 			const key = `${publication.id}:${rendition.id}`;
 			if (!at || seen.has(key)) continue;
@@ -94,7 +96,7 @@ export function queueDays<R extends QueueRendition, P extends QueuePublication<R
 		}
 	}
 	for (const slot of input.slots) {
-		if (input.channel && slot.social_account_id !== input.channel) continue;
+		if (input.channels && !input.channels.includes(slot.social_account_id)) continue;
 		entries.push({
 			kind: 'slot',
 			key: `slot:${slot.social_account_id}:${slot.at}`,
@@ -145,7 +147,10 @@ export function newPostHref(slot: QueueSlot, timeZone: string): string {
 }
 
 // The text one channel posts: its own version, else the shared post.
-export function postText(publication: Publication, rendition?: Rendition): string {
+export function postText(
+	publication: Pick<Publication, 'source_text' | 'segments' | 'title'>,
+	rendition?: Pick<Rendition, 'body' | 'segments'>
+): string {
 	const own =
 		rendition?.body?.trim() ||
 		rendition?.segments?.find((segment) => segment.body?.trim())?.body?.trim();

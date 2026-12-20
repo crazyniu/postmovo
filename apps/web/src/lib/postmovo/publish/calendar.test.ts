@@ -40,7 +40,9 @@ describe('Publish calendar', () => {
 		expect(days.at(-1)).toBe('2027-01-10');
 	});
 
-	it('moves by weeks and by months', () => {
+	it('moves by days, weeks and months', () => {
+		expect(calendarDays('2026-12-18', 'day', 1)).toEqual(['2026-12-18']);
+		expect(shiftAnchor('2026-12-31', 'day', 1)).toBe('2027-01-01');
 		expect(shiftAnchor('2026-12-18', 'week', 1)).toBe('2026-12-25');
 		expect(shiftAnchor('2026-12-31', 'month', 1)).toBe('2027-01-01');
 		expect(shiftAnchor('2026-03-31', 'month', -1)).toBe('2026-02-01');
@@ -130,6 +132,40 @@ describe('Publish calendar', () => {
 			status: 'draft',
 			at: '2026-12-18T09:00:00Z'
 		});
+	});
+
+	it('shows only the chosen channels and the posts the other filters keep', () => {
+		const days = calendarEntries({
+			timeZone: 'UTC',
+			channels: ['yt', 'ig'],
+			matches: (publication) => publication.id !== 'p2',
+			publications: [
+				{
+					id: 'p1',
+					scheduled_at: '2026-12-18T09:00:00Z',
+					renditions: [
+						{ id: 'r1', status: 'scheduled', social_account_id: 'yt' },
+						{ id: 'r2', status: 'scheduled', social_account_id: 'ig' },
+						{ id: 'r3', status: 'scheduled', social_account_id: 'x' }
+					]
+				},
+				{
+					id: 'p2',
+					scheduled_at: '2026-12-18T10:00:00Z',
+					renditions: [{ id: 'r4', status: 'scheduled', social_account_id: 'yt' }]
+				}
+			],
+			slots: [
+				{ social_account_id: 'x', at: '2026-12-18T11:00:00Z' },
+				{ social_account_id: 'ig', at: '2026-12-18T12:00:00Z' }
+			]
+		});
+
+		expect(days.get('2026-12-18')?.map((entry) => entry.key)).toEqual([
+			'p1:r1',
+			'p1:r2',
+			'slot:ig:2026-12-18T12:00:00Z'
+		]);
 	});
 
 	it('shows only the chosen state', () => {

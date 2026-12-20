@@ -7,8 +7,9 @@ import {
 	type Publication,
 	type Rendition
 } from './queue.ts';
+import type { ChannelSelection } from './channel-filter.ts';
 
-export type CalendarMode = 'week' | 'month';
+export type CalendarMode = 'day' | 'week' | 'month';
 export type CalendarStatus = 'queued' | 'draft' | 'published' | 'failed';
 export type CalendarFilter = 'all' | CalendarStatus;
 type CalendarRendition = Pick<
@@ -34,6 +35,10 @@ export type CalendarSlot = { kind: 'slot'; key: string; at: string; accountId: s
 export type CalendarEntry<P = Publication, R = Rendition> = CalendarPost<P, R> | CalendarSlot;
 
 const dayMs = 86_400_000;
+
+export function inChannels(channels: ChannelSelection | undefined, accountId: string): boolean {
+	return !channels || channels.includes(accountId);
+}
 
 function dayDate(day: string) {
 	return new Date(`${day}T00:00:00Z`);
@@ -89,17 +94,19 @@ export function hourInZone(at: string, timeZone: string): number {
 	return Number(hour);
 }
 
-// The days a week or month view shows around a day, starting on the week start
-// (0 Sunday … 6 Saturday). A month view always shows six whole weeks.
+// The days a view shows around a day: the day itself, its week from the week
+// start (0 Sunday … 6 Saturday), or six whole weeks around its month.
 export function calendarDays(anchor: string, mode: CalendarMode, weekStartsOn: number): string[] {
+	if (mode === 'day') return [anchor];
 	const first = mode === 'week' ? anchor : `${anchor.slice(0, 8)}01`;
 	const lead = (dayDate(first).getUTCDay() - weekStartsOn + 7) % 7;
 	const start = addDays(first, -lead);
 	return Array.from({ length: mode === 'week' ? 7 : 42 }, (_, index) => addDays(start, index));
 }
 
-// The next or previous week or month from a day.
+// The next or previous day, week or month from a day.
 export function shiftAnchor(anchor: string, mode: CalendarMode, step: number): string {
+	if (mode === 'day') return addDays(anchor, step);
 	if (mode === 'week') return addDays(anchor, step * 7);
 	const date = dayDate(anchor);
 	date.setUTCDate(1);
@@ -135,8 +142,11 @@ export function calendarEntries<
 	publications: readonly P[];
 	slots: readonly FreeSlot[];
 	timeZone: string;
-	channel?: string;
+	/** The channels shown; null shows every channel. */
+	channels?: ChannelSelection;
 	status?: CalendarFilter;
+	/** Further filters on the post, such as tags and search. */
+	matches?: (publication: P, rendition: R) => boolean;
 }): Map<string, CalendarEntry<P, R>[]> {
 	const byDay = new Map<string, CalendarEntry<P, R>[]>();
 	const add = (entry: CalendarEntry<P, R>) => {
@@ -150,7 +160,8 @@ export function calendarEntries<
 			const status = renditionStatus(publication, rendition);
 			if (!status) continue;
 			if (input.status && input.status !== 'all' && input.status !== status) continue;
-			if (input.channel && rendition.social_account_id !== input.channel) continue;
+			if (!inChannels(input.channels, rendition.social_account_id)) continue;
+			if (input.matches && !input.matches(publication, rendition)) continue;
 			const at =
 				status === 'queued' || status === 'draft'
 					? renditionTime(publication, rendition)
@@ -167,7 +178,7 @@ export function calendarEntries<
 		}
 	}
 	for (const slot of input.slots) {
-		if (input.channel && slot.social_account_id !== input.channel) continue;
+		if (!inChannels(input.channels, slot.social_account_id)) continue;
 		add({
 			kind: 'slot',
 			key: `slot:${slot.social_account_id}:${slot.at}`,

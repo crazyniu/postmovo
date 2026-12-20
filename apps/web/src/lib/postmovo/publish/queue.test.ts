@@ -83,10 +83,10 @@ describe('Publish queue', () => {
 		expect(limitSlots(days, 10).hidden).toBe(0);
 	});
 
-	it('shows only the chosen channel', () => {
+	it('shows only the chosen channels', () => {
 		const days = queueDays({
 			timeZone: 'UTC',
-			channel: 'ig',
+			channels: ['ig'],
 			publications: [
 				post('p1', '2026-12-18T09:00:00Z', [
 					{ social_account_id: 'yt' },

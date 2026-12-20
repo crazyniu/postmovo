@@ -1,6 +1,7 @@
 <script lang="ts">
 	// PostMovo fork: one post on the Publish calendar, as Buffer's card: the
-	// channel, time and state on top, the title in two lines and the video frame.
+	// channel, time, state and tag colours on top, the title in two lines and
+	// the video frame.
 	import type { HTMLButtonAttributes } from 'svelte/elements';
 	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import type { SocialAccount } from '#lib/api/client.ts';
@@ -10,12 +11,14 @@
 	import { renditionTitle, type CalendarPost } from './calendar.ts';
 	import { offNetwork } from './network-deletion.ts';
 	import { postText, postVideo } from './queue.ts';
+	import { tagHex, type Tag } from '../tags/tags.ts';
 
 	let {
 		item,
 		channel,
 		channelName,
 		time,
+		tags = [],
 		compact = false,
 		dragging = false,
 		busy = false,
@@ -25,6 +28,7 @@
 		channel?: SocialAccount;
 		channelName: string;
 		time: string;
+		tags?: readonly Pick<Tag, 'id' | 'name' | 'color'>[];
 		compact?: boolean;
 		dragging?: boolean;
 		busy?: boolean;
@@ -89,7 +93,22 @@
 		{:else if item.status === 'failed'}
 			<ProtectedIcon icon="warning" class="size-3.5 shrink-0 text-destructive" />
 		{/if}
-		<span class="sr-only">{statusLabel}, {channelName}</span>
+		{#if tags.length}
+			<span class="ms-auto flex shrink-0 items-center -space-x-0.5" aria-hidden="true">
+				{#each tags.slice(0, 3) as tag (tag.id)}
+					<i
+						class="size-2 rounded-full ring-1 ring-card"
+						style:background={tagHex(tag.color)}
+						title={tag.name}
+					></i>
+				{/each}
+			</span>
+		{/if}
+		<span class="sr-only"
+			>{statusLabel}, {channelName}{#if tags.length}, {tags
+					.map((tag) => tag.name)
+					.join(', ')}{/if}</span
+		>
 	</span>
 	<span
 		dir="auto"

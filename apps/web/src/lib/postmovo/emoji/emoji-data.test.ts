@@ -42,6 +42,24 @@ describe('emoji data', () => {
 		expect(searchEmojis(grouped, '  ')).toEqual([]);
 	});
 
+	it('puts the emoji named by the search first', () => {
+		const grouped = groupEmojis(
+			[
+				{ unicode: '❤️‍🔥', label: 'heart on fire', group: 0, order: 1, tags: ['fire', 'love'] },
+				{ unicode: '🧯', label: 'fire extinguisher', group: 0, order: 2, tags: ['extinguish'] },
+				{ unicode: '🔥', label: 'fire', group: 0, order: 3, tags: ['flame', 'hot'] },
+				{ unicode: '🚒', label: 'fire engine', group: 0, order: 4, tags: ['engine', 'truck'] }
+			],
+			groups
+		);
+		expect(searchEmojis(grouped, 'fire').map((emoji) => emoji.unicode)).toEqual([
+			'🔥',
+			'🧯',
+			'🚒',
+			'❤️‍🔥'
+		]);
+	});
+
 	it('uses the chosen skin tone only where an emoji has one', () => {
 		const [smileys, people] = groupEmojis(data, groups);
 		expect(withSkin(people!.emojis[0]!, 3)).toBe('👋🏽');
