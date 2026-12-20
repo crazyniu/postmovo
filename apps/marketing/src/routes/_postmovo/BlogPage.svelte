@@ -7,6 +7,7 @@
 
 <PostIndex
 	blog
+	search
 	titleStart="The PostMovo blog: social media scheduling,"
 	titleMark="AI agents"
 	titleEnd=", and growth"

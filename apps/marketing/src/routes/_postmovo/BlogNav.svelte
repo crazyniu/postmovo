@@ -1,14 +1,35 @@
 <script lang="ts">
+	import Search from '@lucide/svelte/icons/search';
+	import { Input } from '@openpost/ui/components/input';
+	import { afterNavigate, replaceState } from '$app/navigation';
 	import { page } from '$app/state';
+	import { blogSearch } from './blog-search.svelte';
 	import { topicPath, topics } from './site';
 
-	// The bar under the header on blog pages: the blog home and its main categories.
+	// The bar under the header on blog pages: the blog home, its main categories and a search
+	// box. On the index the list follows the typing; from any other page, Enter opens the index
+	// with the search in the address (/blog?q=…).
 	const links = [
 		{ href: '/blog', label: 'All posts' },
 		...topics
 			.filter((topic) => topic.nav)
 			.map((topic) => ({ href: topicPath(topic.slug), label: topic.name }))
 	];
+
+	// A prerendered page has no query string on the server, so read it after each navigation.
+	afterNavigate(() => {
+		blogSearch.query = new URL(window.location.href).searchParams.get('q') ?? '';
+	});
+
+	// Keep the address in step with the box, so a filtered list can be shared or reloaded.
+	function onInput() {
+		if (page.url.pathname !== '/blog') return;
+		const q = blogSearch.query.trim();
+		replaceState(q ? `/blog?q=${encodeURIComponent(q)}` : '/blog', page.state);
+	}
+	function onSubmit(event: SubmitEvent) {
+		if (page.url.pathname === '/blog') event.preventDefault();
+	}
 </script>
 
 <nav class="pm-blognav" aria-label="Blog categories">
@@ -23,6 +44,19 @@
 				</li>
 			{/each}
 		</ul>
+		<form class="pm-blognav-search" role="search" action="/blog" onsubmit={onSubmit}>
+			<Search aria-hidden="true" />
+			<Input
+				type="search"
+				name="q"
+				bind:value={blogSearch.query}
+				oninput={onInput}
+				placeholder="Search the blog"
+				aria-label="Search the blog"
+				autocomplete="off"
+				class="pm-blognav-input"
+			/>
+		</form>
 	</div>
 </nav>
 
@@ -63,6 +97,62 @@
 	}
 	.pm-blognav a[aria-current='page'] {
 		font-weight: 600;
+	}
+	.pm-blognav-search {
+		position: relative;
+		flex: none;
+		margin-inline-start: auto;
+	}
+	.pm-blognav-search :global(svg) {
+		position: absolute;
+		inset-block-start: 50%;
+		inset-inline-start: 12px;
+		width: 16px;
+		height: 16px;
+		color: var(--pm-faint);
+		transform: translateY(-50%);
+		pointer-events: none;
+	}
+	.pm-blognav-search :global(.pm-blognav-input) {
+		width: 220px;
+		height: 36px;
+		padding-inline: 36px 12px;
+		border: 1px solid var(--pm-line);
+		border-radius: 999px;
+		background: #1a1a1a;
+		box-shadow: none;
+		color: var(--pm-fg);
+		font-size: 14.5px;
+	}
+	.pm-blognav-search :global(.pm-blognav-input::placeholder) {
+		color: var(--pm-faint);
+	}
+	.pm-blognav-search :global(.pm-blognav-input:focus-visible) {
+		border-color: var(--pm-pink);
+		outline: none;
+		box-shadow: 0 0 0 3px rgb(214 92 251 / 0.22);
+	}
+	/* On a phone the categories scroll in their own row and the search box takes the next one. */
+	@media (max-width: 760px) {
+		.pm-blognav .pm-wrap {
+			flex-wrap: wrap;
+			overflow-x: visible;
+			padding-block-end: 12px;
+		}
+		.pm-blognav ul {
+			flex: 1 1 0;
+			min-width: 0;
+			overflow-x: auto;
+			scrollbar-width: none;
+		}
+		.pm-blognav-search {
+			flex: 1 1 100%;
+		}
+		.pm-blognav-search :global(.pm-blognav-input) {
+			width: 100%;
+			height: 42px;
+			font-size: 16px;
+		}
 	}
 	.pm-blognav-home {
 		padding-inline-start: 0 !important;

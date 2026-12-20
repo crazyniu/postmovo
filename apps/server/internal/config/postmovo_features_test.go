@@ -26,6 +26,19 @@ func TestAdminOnlyFeaturesNoneShowsEverything(t *testing.T) {
 	require.Equal(t, "none", value)
 }
 
+func TestStockMediaIsAdminOnlyUntilAProviderKeyIsSet(t *testing.T) {
+	t.Setenv(AdminOnlyFeaturesEnv, "studio")
+	for _, name := range []string{"OPENPOST_PEXELS_API_KEY", "OPENPOST_UNSPLASH_ACCESS_KEY", "OPENPOST_PIXABAY_API_KEY"} {
+		t.Setenv(name, "")
+	}
+	cfg := Load()
+	require.Equal(t, []string{"studio", "stock_media"}, cfg.EffectiveAdminOnlyFeatures())
+	require.Equal(t, []string{"studio"}, cfg.AdminOnlyFeatures)
+
+	t.Setenv("OPENPOST_PEXELS_API_KEY", "key")
+	require.Equal(t, []string{"studio"}, Load().EffectiveAdminOnlyFeatures())
+}
+
 func TestAdminOnlyFeaturesReadAList(t *testing.T) {
 	t.Setenv(AdminOnlyFeaturesEnv, "studio, links")
 	require.Equal(t, []string{"studio", "links"}, Load().AdminOnlyFeatures)

@@ -1057,7 +1057,7 @@ func main() {
 		mcpHandler := handlers.NewMCPHandler(db, authenticator, entitlementService)
 		mcpHandler.SetRateLimiter(ratelimit.NewShared(db), 0, 0)
 		mcpHandler.SetToolMode(cfg.MCPMode)
-		mcpHandler.SetAdminOnlyFeatures(cfg.AdminOnlyFeatures)
+		mcpHandler.SetAdminOnlyFeatures(cfg.EffectiveAdminOnlyFeatures())
 		mcpHandler.SetServerVersion(version)
 		mcpHandler.SetMediaStorage(storage)
 		mcpHandler.SetMediaHandler(mediaHandler)
@@ -1139,7 +1139,7 @@ func main() {
 			EmailVerificationRequired: cfg.EmailVerificationRequired,
 			PurchaseChoiceRequired:    cfg.Edition == config.EditionCloud || cfg.AppE2EHostedSignup,
 			PublicProfilesEnabled:     cfg.PublicProfilesEnabled,
-			AdminOnlyFeatures:         cfg.AdminOnlyFeatures,
+			AdminOnlyFeatures:         cfg.EffectiveAdminOnlyFeatures(),
 			AccountPolicy: handlers.AccountPolicy{
 				Required:       cfg.LegalAcceptanceRequired,
 				TermsURL:       cfg.TermsURL,

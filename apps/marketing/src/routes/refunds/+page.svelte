@@ -24,7 +24,7 @@
 
 		<h2>Try before you pay</h2>
 		<p>
-			Every account starts with a free trial, so you can check that PostMovo works for your channels
+			Every account starts on the Free plan, so you can check that PostMovo works for your channels
 			before paying anything.
 		</p>
 

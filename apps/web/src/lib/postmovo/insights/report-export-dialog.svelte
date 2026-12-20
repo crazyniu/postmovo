@@ -39,7 +39,7 @@
 	let sections = $state<ReportSection[]>([]);
 	let busy = $state(false);
 	let failure = $state('');
-	let fileInput = $state<HTMLInputElement>();
+	let fileInput = $state<HTMLInputElement | null>(null);
 
 	const sectionOptions = $derived<{ id: ReportSection; label: string }[]>([
 		{ id: 'summary', label: m.postmovo_report_section_summary() },
@@ -164,12 +164,12 @@
 							data-testid="report-logo"
 						/>
 					{/if}
-					<input
-						bind:this={fileInput}
+					<Input
+						bind:ref={fileInput}
 						type="file"
 						accept="image/png,image/jpeg"
 						class="sr-only"
-						tabindex="-1"
+						tabindex={-1}
 						aria-hidden="true"
 						onchange={chooseLogo}
 						data-testid="report-logo-input"
