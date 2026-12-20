@@ -5,7 +5,7 @@
 	import { Button } from '@openpost/ui/components/button';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { resolveAppPath } from '#lib/app-path.ts';
-	import PlatformIcon from '#lib/components/platform-icon.svelte';
+	import NetworkMark from '#lib/postmovo/network-mark.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getPlatformName } from '#lib/utils.ts';
 	import CommunityPostThumb from '../community/community-post-thumb.svelte';
@@ -51,7 +51,7 @@
 	</div>
 	<div class="flex flex-1 flex-col gap-2 p-3">
 		<p class="flex items-center gap-1.5 text-xs text-muted-foreground">
-			<PlatformIcon {platform} class="size-3.5 shrink-0" />
+			<NetworkMark {platform} class="size-3.5 shrink-0" />
 			<span class="truncate">{accountName || getPlatformName(platform)} · {date}</span>
 		</p>
 		<p class="line-clamp-3 text-sm">{text}</p>

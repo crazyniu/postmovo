@@ -5,7 +5,7 @@
 	import * as Dialog from '@openpost/ui/components/dialog';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
-	import PlatformIcon from '#lib/components/platform-icon.svelte';
+	import NetworkMark from '#lib/postmovo/network-mark.svelte';
 	import { toUserMessage } from '#lib/errors.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getPlatformName } from '#lib/utils.ts';
@@ -56,13 +56,11 @@
 			<div class="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
 				{m.postmovo_tpl_suits()}
 				{#each networks as network (network)}
-					{#if network === 'youtube'}<span class="text-xs font-medium"
+					<span title={getPlatformName(network)}
+						><NetworkMark platform={network} class="size-4" /><span class="sr-only"
 							>{getPlatformName(network)}</span
-						>{:else}<span title={getPlatformName(network)}
-							><PlatformIcon platform={network} class="size-4" /><span class="sr-only"
-								>{getPlatformName(network)}</span
-							></span
-						>{/if}
+						></span
+					>
 				{/each}
 			</div>
 		{/if}

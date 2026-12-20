@@ -42,7 +42,8 @@
 	import Logo from './Logo.svelte';
 	import NotificationBell from './notification-bell.svelte';
 	import SocialAccountAvatar from './social-account-avatar.svelte';
-	import PlatformIcon from './platform-icon.svelte';
+	import NetworkMark from '#lib/postmovo/network-mark.svelte';
+	import { getPlatformName } from '#lib/utils.ts';
 	import ReorderList from './reorder-list.svelte';
 	import StreakButton from '#lib/postmovo/scorecard/streak-button.svelte';
 	import { saveChannelOrder } from '#lib/postmovo/channels/channel-order.ts';
@@ -250,14 +251,14 @@
 
 <Sidebar.Root collapsible="icon" variant="inset" class="pt-[env(safe-area-inset-top)]">
 	<Sidebar.Header class="gap-3 p-3" data-testid="app-sidebar">
-		<div class="flex items-center gap-2 group-data-[collapsible=icon]:flex-col">
+		<div class="flex items-center gap-0.5 group-data-[collapsible=icon]:flex-col">
 			<a
 				href={resolve('/home')}
-				class="flex min-h-9 min-w-0 flex-1 items-center gap-2 rounded-md px-1 text-[1.0625rem] font-bold tracking-tight focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none"
+				class="flex min-h-9 min-w-0 flex-1 items-center gap-1.5 rounded-md px-1 text-base font-bold tracking-tight focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none"
 				aria-label={m.app_branding_home({ name: appBranding.profile.display_name })}
 				data-testid="sidebar-home-brand"
 			>
-				<Logo width={26} height={26} decorative />
+				<Logo width={24} height={24} decorative />
 				<span class="truncate group-data-[collapsible=icon]:hidden"
 					>{appBranding.profile.display_name}</span
 				>
@@ -534,10 +535,10 @@
 							<a
 								href={resolveAppPath('/accounts')}
 								class="flex size-7 items-center justify-center rounded-md border bg-background focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none [@media(pointer:coarse)]:size-11"
-								aria-label={`${m.common_connect()} ${platform}`}
+								aria-label={`${m.common_connect()} ${getPlatformName(platform)}`}
 								onclick={openConnect}
 							>
-								<PlatformIcon {platform} class="size-4" />
+								<NetworkMark {platform} class="size-4" />
 							</a>
 						{/each}
 						<a

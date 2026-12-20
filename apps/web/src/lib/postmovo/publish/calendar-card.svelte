@@ -81,7 +81,7 @@
 			size="sm"
 			class="size-4 shrink-0"
 		/>
-		<span class={['truncate font-semibold tabular-nums', gone && 'line-through']}>{time}</span>
+		<span class={['shrink-0 font-semibold tabular-nums', gone && 'line-through']}>{time}</span>
 		{#if gone}
 			<ThemeIcon role="delete" class="size-3.5 shrink-0" />
 		{:else if item.status === 'published'}
