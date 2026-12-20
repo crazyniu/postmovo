@@ -169,7 +169,7 @@
 						type="file"
 						accept="image/png,image/jpeg"
 						class="sr-only"
-						tabindex="-1"
+						tabindex={-1}
 						aria-hidden="true"
 						onchange={chooseLogo}
 						data-testid="report-logo-input"
