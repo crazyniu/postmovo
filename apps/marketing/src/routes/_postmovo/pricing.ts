@@ -3,6 +3,7 @@
 // its plans panel (plans-panel.svelte). Change a plan there first, then here.
 import {
 	FREE_CHANNEL_LIMIT,
+	TRIAL_DAYS,
 	YEARLY_MONTHS,
 	paidPlans,
 	planPrice,
@@ -16,6 +17,7 @@ export type PlanID = 'free' | PaidPlanID;
 
 export const freeChannels = FREE_CHANNEL_LIMIT;
 export const yearlyFreeMonths = 12 - YEARLY_MONTHS;
+export const trialDays = TRIAL_DAYS;
 export const maxChannels = 100;
 
 const paidPlan = (id: PaidPlanID): PaidPlan => {

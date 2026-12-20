@@ -47,7 +47,11 @@
 			account.platform
 		])
 	);
-	const allChosen = $derived(accounts.length > 0 && chosen.length === accounts.length);
+	// Channels the plan locks cannot be chosen, so "all" is every other channel.
+	const allChosen = $derived(
+		accounts.some((account) => !plan.locked.has(account.id)) &&
+			accounts.every((account) => plan.locked.has(account.id) || selected.has(account.id))
+	);
 
 	function toggleAll() {
 		if (allChosen) props.onClearAll?.();

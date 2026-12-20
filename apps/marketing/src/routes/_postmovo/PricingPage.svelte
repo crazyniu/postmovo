@@ -13,6 +13,7 @@
 		planMonthly,
 		planTotal,
 		priceFrom,
+		trialDays,
 		usd,
 		volumeBands,
 		yearlyFreeMonths,
@@ -38,6 +39,12 @@
 			question: 'Is PostMovo free?',
 			answer: [
 				`Yes. The Free plan lets you connect up to ${freeChannels} channels and schedule posts at no cost. Paid plans start at $${priceFrom} per channel a month, billed yearly.`
+			]
+		},
+		{
+			question: 'Is there a free trial?',
+			answer: [
+				`Yes. Every account can start a ${trialDays}-day trial of the Team plan from inside the app, once, without a card. When it ends you are back on Free: your channels stay connected, and the ones past the first ${freeChannels} are locked until you upgrade.`
 			]
 		},
 		{
