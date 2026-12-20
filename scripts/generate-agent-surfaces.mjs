@@ -7,11 +7,16 @@ import { parse, parseFragment } from "parse5";
 import {
   docsSiteUrl,
   docsSocialEntries,
+  docsUnpublishedCanonicals,
   docsRouteFromPage,
   marketingAgentMarkdownUrl,
   marketingRouteManifest,
   marketingSiteUrl,
 } from "../packages/social-images/src/index.js";
+import {
+  isHiddenDocsRoute,
+  postmovoDocsMarkdown,
+} from "../packages/social-images/src/postmovo-docs.js";
 import { calloutAliases, calloutLabels } from "../apps/docs/components/mdx/callout-tones.mjs";
 import { generateMarketingDiscoveryArtifacts } from "./public-agent-discovery.mjs";
 
@@ -202,15 +207,19 @@ function documentationMarkdownURL(route) {
 }
 
 const documentationDiscoverySections = [
-  ["user-guide", "User guide", "Create, schedule, publish, and review work in the OpenPost app."],
+  ["user-guide", "User guide", "Create, schedule, publish, and review work in the PostMovo app."],
   ["video-editor", "Video Editor", "Create, edit, export, and publish video."],
   ["image-editor", "Image Editor", "Create, edit, export, and publish images and carousels."],
   ["workflows", "Automations", "Build, test, and manage built-in content workflows."],
-  ["automate", "Developers", "Use the SDK, HTTP API, CLI, or n8n with OpenPost."],
-  ["mcp", "AI assistants", "Connect an AI assistant to your OpenPost workspace."],
+  ["automate", "Developers", "Use the SDK, HTTP API, CLI, or n8n with PostMovo."],
+  ["mcp", "AI assistants", "Connect an AI assistant to your PostMovo workspace."],
   ["self-hosting", "Self-hosting", "Run and maintain the complete OpenPost service."],
   ["api", "API", "Read the API guide and follow its authoritative OpenAPI JSON contract."],
 ];
+// PostMovo: a section it does not publish has no pages to list.
+const publishedDiscoverySections = documentationDiscoverySections.filter(
+  ([key]) => !isHiddenDocsRoute(`/${key}`),
+);
 const documentationSectionTitles = new Map(
   documentationDiscoverySections.map(([key, title]) => [key, title]),
 );
@@ -656,8 +665,8 @@ export function discoveryDocument(discovery) {
     )
     .join("\n\n");
   const guidance = [
-    renderGuidance("When to use OpenPost", discovery.whenToUse),
-    renderGuidance("When OpenPost is not a fit", discovery.whenNotToUse),
+    renderGuidance("When to use PostMovo", discovery.whenToUse),
+    renderGuidance("When PostMovo is not a fit", discovery.whenNotToUse),
   ]
     .filter(Boolean)
     .join("\n\n");
@@ -788,7 +797,7 @@ ${included.map((page) => `## ${page.title}\n\nCanonical: ${page.canonical}\nSour
   });
   return cleanMarkdown(`# ${corpus.title}
 
-> This documentation-only file is an OpenPost convenience artifact for reading the selected public documentation as one bounded corpus.
+> This documentation-only file is a PostMovo convenience artifact for reading the selected public documentation as one bounded corpus.
 >
 > It is not part of the llms.txt v2 proposal. Use llms.txt for the discovery index and each page's canonical URL for current source provenance.
 
@@ -968,7 +977,10 @@ export async function generateAgentSurface(projection) {
   }
   for (const page of projection.pages) {
     await requireSource(page.sourcePath);
-    const source = await readFile(page.sourcePath, "utf8");
+    const authored = await readFile(page.sourcePath, "utf8");
+    // PostMovo: documentation pages carry its name and lose links to pages it does not publish.
+    const source =
+      projection.surface === "marketing" ? authored : postmovoDocsMarkdown(authored, page.page);
     const rendered =
       projection.surface === "marketing"
         ? marketingRepresentation(source, page)
@@ -1070,6 +1082,8 @@ export const productionProjections = {
     knownCanonicalURLs: [
       ...marketingRouteManifest.map((entry) => entry.canonical),
       ...docsSocialEntries.map((entry) => entry.canonical),
+      // PostMovo: docs pages it leaves out redirect to the docs home, so links to them resolve.
+      ...docsUnpublishedCanonicals,
       "https://postmovo.com/docs/openapi.json",
       // The Atom feed is a prerendered endpoint, not a catalogued page; the changelog links to it.
       "https://postmovo.com/changelog.xml",
@@ -1188,7 +1202,7 @@ export const productionProjections = {
   documentation: {
     surface: "documentation",
     originHeadersRequired: true,
-    corpus: { title: "OpenPost Documentation Full Corpus" },
+    corpus: { title: "PostMovo Documentation Full Corpus" },
     outputDirectory: path.join(repositoryRoot, "apps/docs/out"),
     pages: docsSocialEntries
       .filter((entry) => entry.agentRepresentation.membership === "ordinary")
@@ -1225,15 +1239,14 @@ export const productionProjections = {
       sourcePath: path.join(repositoryRoot, "apps/docs/out", documentationHTMLArtifact(entry.page)),
     })),
     discovery: {
-      title: "OpenPost Documentation",
+      title: "PostMovo Documentation",
       description:
-        "Guides to publishing, image and video editing, automation, self-hosting, and the OpenPost API.",
+        "Guides to publishing, image and video editing, automation, and the PostMovo API.",
       whenToUse: [
-        "Use the user guide for work in the OpenPost web or mobile app.",
+        "Use the user guide for work in the PostMovo web app.",
         "Use the Video Editor and Image Editor guides for browser editing, export, and publishing workflows.",
         "Use the Automate and AI assistants guides for the SDK, HTTP API, CLI, n8n, skills, and MCP.",
         "Use the API reference and authoritative OpenAPI JSON contract for automation and agent access.",
-        "Use the self-hosting guide to install, configure, back up, and upgrade an OpenPost instance.",
       ],
       whenNotToUse: [
         "Do not treat documentation as proof that a social provider or exact account can publish a format today; check current readiness and run the documented live test.",
@@ -1245,26 +1258,26 @@ export const productionProjections = {
             (entry) => entry.page === "index.mdx" && entry.agentDiscovery.membership === "primary",
           )
           .map((entry) => ({
-            title: "OpenPost documentation home",
+            title: "PostMovo documentation home",
             description: entry.description,
             url: new URL(documentationMarkdownArtifact(entry.page), `${docsSiteUrl}/`).href,
             classification: entry.agentDiscovery.membership,
           })),
         {
-          title: "OpenPost product overview",
-          description: "See the public product overview and Hosted service path.",
+          title: "PostMovo product overview",
+          description: "See the public product overview.",
           url: "https://postmovo.com/index.md",
           classification: "optional",
         },
         {
-          title: "OpenPost documentation full corpus",
+          title: "PostMovo documentation full corpus",
           description:
-            "Read the selected public documentation as one bounded OpenPost convenience artifact.",
+            "Read the selected public documentation as one bounded PostMovo convenience artifact.",
           url: "https://postmovo.com/docs/llms-full.txt",
           classification: "optional",
         },
       ],
-      sections: documentationDiscoverySections.map(([key, title, description]) => ({
+      sections: publishedDiscoverySections.map(([key, title, description]) => ({
         title,
         description,
         links: [

@@ -3,6 +3,7 @@ import { SectionNav } from "@/components/section-nav";
 import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import { source } from "@/lib/source";
 import { BrandMark } from "@/components/brand-mark";
+import { PostmovoName } from "@/components/postmovo-name";
 import { SidebarKeyboard } from "@/components/sidebar-keyboard";
 import { documentationSections } from "@/lib/sections";
 
@@ -41,7 +42,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           title: (
             <span className="docs-brand">
               <BrandMark size={24} />
-              OpenPost<span className="docs-brand-label">Docs</span>
+              <PostmovoName />
+              <span className="docs-brand-label">Docs</span>
             </span>
           ),
         }}

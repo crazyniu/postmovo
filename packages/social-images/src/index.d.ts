@@ -88,6 +88,7 @@ export function docsSocialImageUrlForRoute(route: string): string;
 export const marketingRouteManifest: readonly MarketingRouteEntry[];
 export const marketingSocialEntries: readonly MarketingRouteEntry[];
 export const docsSocialEntries: readonly DocumentationPageEntry[];
+export const docsUnpublishedCanonicals: readonly string[];
 
 export function normalizeMarketingPath(pathname: string): string;
 export function marketingTelemetryPath(pathname: string): string;

@@ -45,7 +45,7 @@ test("selected generation writes stable page-key filenames", async () => {
     await generateSocialImages({
       surface: "docs",
       outputDirectory: docsDirectory,
-      keys: ["guides--quickstart", "self-hosting--integrations--mastodon"],
+      keys: ["guides--quickstart", "automate--cli"],
     });
     const cards = await Promise.all(
       [
@@ -53,7 +53,7 @@ test("selected generation writes stable page-key filenames", async () => {
         join(marketingDirectory, "platform-bluesky.png"),
         join(marketingDirectory, "tool-social-media-video-editor.png"),
         join(docsDirectory, "guides--quickstart.png"),
-        join(docsDirectory, "self-hosting--integrations--mastodon.png"),
+        join(docsDirectory, "automate--cli.png"),
       ].map((file) => readFile(file)),
     );
     for (const card of cards) {

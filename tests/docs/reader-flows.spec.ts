@@ -6,7 +6,7 @@ test("page options provide working document and assistant links", async ({ page 
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const [route, title] of [
     ["/docs/mcp/claude", "Connect Claude web"],
-    ["/docs/video-editor/quick-trim", "Trim with Quick trim"],
+    ["/docs/guides/quickstart", "Schedule your first post"],
   ]) {
     await page.goto(route);
     const trigger = page.getByRole("button", { name: "Open page options" });
@@ -67,13 +67,9 @@ test("search filters keep guides, automation, and API reference separate", async
   await expect(page.locator(".docs-search-filters").getByRole("button")).toHaveText([
     "All docs",
     "Guides",
-    "Video Editor",
-    "Image Editor",
-    "Automations",
     "AI assistants",
     "Developers",
     "API reference",
-    "Self-hosting",
   ]);
   await page.getByRole("combobox", { name: "Search" }).fill("schedule");
   await page.getByRole("button", { name: "All docs", exact: true }).focus();
@@ -103,8 +99,8 @@ test("search ranks guides above assistant and API pages", async ({ page }) => {
   await page.goto("/docs/");
   await page.getByRole("button", { name: /Search documentation/ }).click();
   await expect(page.getByRole("option", { name: "Schedule your first post" })).toBeVisible();
-  await page.getByRole("combobox", { name: "Search" }).fill("captions");
-  await expect(page.getByRole("option").first()).toContainText("Video Editor");
+  await page.getByRole("combobox", { name: "Search" }).fill("schedule");
+  await expect(page.getByRole("option").first()).toContainText("Guides");
   await page.getByRole("button", { name: /Close/i }).click();
   await expect(page.getByRole("combobox", { name: "Search" })).not.toBeVisible();
 });
@@ -133,7 +129,8 @@ const socialNetworks = [
   "pinterest",
 ];
 
-test("social integration directory opens each network setup guide", async ({ page }) => {
+// PostMovo does not publish the self-hosting section (`postmovoHiddenDocsRoutes`).
+test.skip("social integration directory opens each network setup guide", async ({ page }) => {
   test.setTimeout(60_000);
   await page.goto("/docs/self-hosting/integrations");
   await expect(page.getByRole("link", { name: "Image credits" })).toHaveCount(0);
@@ -170,7 +167,7 @@ const sectionGuides = [
   ["/mcp/grok-bot", "Create a Grok Bot"],
   ["/mcp/mcp-guide/media", "Upload media"],
   ["/mcp/mcp-guide/use-cases", "Tasks and troubleshooting"],
-  ["/mcp/skills", "Install and use the OpenPost skill"],
+  ["/mcp/skills", "Install and use the PostMovo skill"],
   ["/automate", "Developers"],
   ["/automate/sdk", "TypeScript SDK"],
   ["/automate/sdk/posts", "Create and publish posts with the SDK"],
@@ -186,24 +183,7 @@ const sectionGuides = [
   ["/automate/n8n", "n8n workflows"],
   ["/automate/n8n/build-a-workflow", "Build a publishing workflow"],
   ["/automate/n8n/reliability", "Handle n8n retries and failures"],
-  ["/image-editor", "Image Editor"],
-  ["/image-editor/create-a-design", "Create a design"],
-  ["/image-editor/layers", "Layers"],
-  ["/image-editor/pages-and-carousels", "Pages and carousels"],
-  ["/image-editor/color-and-effects", "Color and effects"],
-  ["/image-editor/templates-and-brand", "Templates and brand"],
-  ["/image-editor/export-and-publish", "Export and publish"],
-  ["/image-editor/saving-and-recovery", "Saving and recovery"],
-  ["/video-editor", "Video Editor"],
-  ["/video-editor/start", "Start a project"],
-  ["/video-editor/timeline", "Edit on the timeline"],
-  ["/video-editor/color", "Color grading"],
-  ["/video-editor/speech", "Speech and captions"],
-  ["/video-editor/export-and-publish", "Export and publish"],
-  ["/video-editor/quick-trim", "Trim with Quick trim"],
-  ["/video-editor/recorder", "Record your screen and camera"],
   ["/guides", "Guides"],
-  ["/video-editor/browser-and-recovery", "Browser support and recovery"],
 ] as const;
 
 test("every section guide renders without page errors", async ({ page }) => {
@@ -232,8 +212,6 @@ test("section overview and guide links resolve", async ({ page, request }) => {
       expect((await request.get(href)).ok(), `${from} -> ${href}`).toBe(true);
     }
   };
-  await resolve("/image-editor", 'main a[href^="/docs/image-editor/"]');
-  await resolve("/video-editor", 'main a[href^="/docs/video-editor/"]');
   for (const [route] of sectionGuides.filter(([route]) => route.startsWith("/automate"))) {
     await resolve(route, 'main a[href^="/docs/automate/"], main a[href^="/docs/api-reference"]');
   }
@@ -294,13 +272,13 @@ test("Escape closes mobile contents and returns focus from a section link", asyn
 test("phones switch sections from the header and list each section once", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/docs/video-editor/timeline");
+  await page.goto("/docs/guides/quickstart");
   await page
     .getByRole("navigation", { name: "Documentation sections" })
-    .getByRole("link", { name: "Image Editor" })
+    .getByRole("link", { name: "Developers" })
     .click();
-  await expect(page).toHaveURL(/\/docs\/image-editor$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Image Editor" })).toBeVisible();
+  await expect(page).toHaveURL(/\/docs\/automate$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Developers" })).toBeVisible();
   await page
     .locator("#nd-subnav")
     .getByRole("button", { name: "Open Sidebar", exact: true })
@@ -308,9 +286,9 @@ test("phones switch sections from the header and list each section once", async 
   const sidebar = page.locator("#nd-sidebar-mobile");
   await expect(sidebar.getByRole("link", { name: "Overview", exact: true })).toHaveAttribute(
     "href",
-    /\/docs\/image-editor$/,
+    /\/docs\/automate$/,
   );
-  await expect(sidebar.getByText("Image Editor", { exact: true })).toHaveCount(0);
+  await expect(sidebar.getByText("Developers", { exact: true })).toHaveCount(0);
 });
 
 // One phone-width sweep across representative pages replaces per-section
@@ -326,16 +304,11 @@ for (const scheme of ["light", "dark"] as const) {
       "/",
       "/guides/quickstart",
       "/guides/tracked-links",
-      "/self-hosting",
       "/mcp",
       "/mcp/mcp-guide",
       "/automate/sdk/posts",
       "/automate/api/media",
       "/automate/n8n/build-a-workflow",
-      "/image-editor/export-and-publish",
-      "/video-editor/timeline",
-      "/workflows",
-      "/workflows/editor",
       "/api-reference",
     ]) {
       await page.goto(`/docs${route}`);

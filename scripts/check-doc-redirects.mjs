@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import GithubSlugger from "github-slugger";
+import { isHiddenDocsRoute } from "../packages/social-images/src/postmovo-docs.js";
 
 // Every documentation redirect must land on a page (and heading) that exists,
 // and must not shadow a page that now exists at its source.
@@ -69,7 +70,8 @@ export function redirectProblems(root, contents) {
     }
     if (sources.has(from)) problems.push(`${where} repeats the source ${from}`);
     sources.add(from);
-    if (!from.includes("*") && documentationPage(root, from)) {
+    // PostMovo: a page it does not publish keeps its source and may be redirected.
+    if (!from.includes("*") && documentationPage(root, from) && !isHiddenDocsRoute(from)) {
       problems.push(`${where} redirects ${from}, which is now a page; delete the rule`);
     }
     // External, wildcard and generated targets are outside the authored tree.

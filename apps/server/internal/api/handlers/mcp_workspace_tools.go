@@ -465,6 +465,9 @@ func (h *MCPHandler) searchDocs(args map[string]any) (any, *mcpError) {
 	terms := mcpSearchTerms(strings.ToLower(input.Query))
 	hits := make([]mcpDocHit, 0, limit)
 	for index, entry := range mcpDocRegistry {
+		if !postmovoDocPublished(entry.Path) {
+			continue
+		}
 		score := mcpDocScore(terms, entry)
 		if score > 0 {
 			hits = append(hits, mcpDocHit{index: index, score: score})
@@ -488,7 +491,7 @@ func (h *MCPHandler) searchDocs(args map[string]any) (any, *mcpError) {
 	}
 	message := fmt.Sprintf("Found %d doc(s) for %q. Resolve paths under /docs on the app origin.", len(results), input.Query)
 	if len(results) == 0 {
-		message = fmt.Sprintf("No docs matched %q. Try a broader topic such as 'schedule', 'accounts', or 'self-hosting'.", input.Query)
+		message = fmt.Sprintf("No docs matched %q. Try a broader topic such as 'schedule', 'accounts', or 'api'.", input.Query)
 	}
 	return map[string]any{
 		"content": []mcpContent{{Type: "text", Text: message}},

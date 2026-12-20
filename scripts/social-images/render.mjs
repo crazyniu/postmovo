@@ -14,6 +14,10 @@ import {
   imageConversions,
   previewTools,
 } from "../../packages/social-images/src/index.js";
+import {
+  isHiddenDocsRoute,
+  postmovoDocsText,
+} from "../../packages/social-images/src/postmovo-docs.js";
 
 export const SOCIAL_IMAGE_WIDTH = 1200;
 export const SOCIAL_IMAGE_HEIGHT = 630;
@@ -235,11 +239,12 @@ async function drawSubject(context, entry, icon, ink) {
 }
 
 async function drawBrand(context, { docs = false, y = 56 } = {}) {
-  const mark = await cachedImage(join(root, `assets/brand/logo${docs ? "-dark" : ""}.svg`));
+  // PostMovo: the tile as a PNG. `logo.svg` embeds its picture, which canvas does not draw.
+  const mark = await cachedImage(join(root, "assets/brand/postmovo-mark.png"));
   context.drawImage(mark, 64, y, 40, 40);
   context.fillStyle = docs ? "#f6f1eb" : "#302b28";
   setFont(context, 30, 600, "Manrope");
-  context.fillText("OpenPost", 120, y + 31);
+  context.fillText("PostMovo", 120, y + 31);
 }
 
 async function renderSocialCard(entry) {
@@ -333,6 +338,8 @@ export async function readDocsSocialEntries() {
   const entries = [];
   for (const path of files) {
     const route = docsRouteForFile(path);
+    // PostMovo: no card for a page it does not publish, and its name on the others.
+    if (isHiddenDocsRoute(route)) continue;
     const frontmatter = parseFrontmatter(await readFile(path, "utf8"), path);
     if (!frontmatter?.title) throw new Error(`Missing title in ${path}`);
     entries.push({
@@ -340,7 +347,7 @@ export async function readDocsSocialEntries() {
       key: docsSocialImageKey(route),
       kind: "docs",
       path: route,
-      socialTitle: String(frontmatter.title),
+      socialTitle: postmovoDocsText(String(frontmatter.title), relative(docsContentRoot, path)),
       sectionLabel: docsSectionLabel(route),
     });
   }

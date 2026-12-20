@@ -1,8 +1,9 @@
 import { docsBasePath } from "@openpost/social-images";
+import { isHiddenDocsRoute } from "@openpost/social-images/postmovo-docs";
 
 // Reader order: using the hosted product first, building on it next, running
 // your own instance last. Keep in step with `content/docs/meta.json`.
-export const documentationSections = [
+const upstreamSections = [
   { id: "guides", label: "Guides", href: "/guides" },
   { id: "video-editor", label: "Video Editor", href: "/video-editor" },
   { id: "image-editor", label: "Image Editor", href: "/image-editor" },
@@ -13,7 +14,12 @@ export const documentationSections = [
   { id: "self-hosting", label: "Self-hosting", href: "/self-hosting" },
 ] as const;
 
-export type DocumentationSection = (typeof documentationSections)[number];
+export type DocumentationSection = (typeof upstreamSections)[number];
+
+// PostMovo leaves out the sections it does not offer.
+export const documentationSections: readonly DocumentationSection[] = upstreamSections.filter(
+  ({ href }) => !isHiddenDocsRoute(href),
+);
 
 function localPathname(pathname: string) {
   return pathname.startsWith(docsBasePath) ? pathname.slice(docsBasePath.length) || "/" : pathname;

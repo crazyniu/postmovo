@@ -64,7 +64,7 @@ export default function Search(props: SharedProps) {
       <SearchDialogOverlay />
       <SearchDialogContent className="docs-search-dialog">
         <SearchDialogHeader>
-          <SearchDialogInput placeholder="Search OpenPost docs..." />
+          <SearchDialogInput placeholder="Search PostMovo docs..." />
           <SearchDialogClose />
         </SearchDialogHeader>
         <TagsList

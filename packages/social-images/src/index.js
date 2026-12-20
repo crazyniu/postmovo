@@ -26,6 +26,7 @@ import {
 } from "./postmovo-site.js";
 import { docsPageCatalog } from "./docs-catalog.js";
 import { docsRouteFromPage } from "./docs-route.js";
+import { isHiddenDocsPage, postmovoDocsEntry, postmovoDocsText } from "./postmovo-docs.js";
 
 export { docsRouteFromPage } from "./docs-route.js";
 
@@ -623,7 +624,7 @@ export function resolveMarketingSocial(pathname) {
 }
 
 function docsSectionForRoute(route) {
-  if (route === "/") return "OpenPost docs";
+  if (route === "/") return "PostMovo docs";
   if (route.startsWith("/usage/") || route.startsWith("/guide/what-is")) {
     return "User guide";
   }
@@ -638,12 +639,12 @@ function docsSectionForRoute(route) {
   if (route.startsWith("/mcp/")) return "MCP guide";
   if (route.startsWith("/development/")) return "Developer docs";
   if (route.startsWith("/reference/")) return "Reference";
-  return "OpenPost docs";
+  return "PostMovo docs";
 }
 
 const docsSectionDescriptions = {
-  "OpenPost docs":
-    "Learn how to create, adapt, schedule, publish, and track content with OpenPost.",
+  "PostMovo docs":
+    "Learn how to create, adapt, schedule, publish, and track content with PostMovo.",
   "User guide":
     "Use the OpenPost app to manage drafts, destinations, media, schedules, results, and replies.",
   "Provider guide":
@@ -668,28 +669,36 @@ export function docsDescriptionForPage(page) {
 
 export function resolveDocsSocial({ page, title, description }) {
   const route = docsRouteFromPage(page);
-  const cleanTitle = title?.trim() || "OpenPost documentation";
+  const cleanTitle = title?.trim() || "PostMovo documentation";
   const section = docsSectionForRoute(route);
-  const cleanDescription = description?.trim() || docsSectionDescriptions[section];
+  const cleanDescription = postmovoDocsText(
+    description?.trim() || docsSectionDescriptions[section],
+  );
   const key = docsSocialImageKey(route);
 
   const resolved = {
     id: `docs:${key}`,
     path: route,
     key,
-    title: `${cleanTitle} | OpenPost Docs`,
+    title: `${cleanTitle} | PostMovo Docs`,
     socialTitle: cleanTitle,
     description: cleanDescription,
     label: section,
     kind: "docs",
     canonical: route === "/" ? docsSiteUrl : `${docsSiteUrl}${route}`,
-    imageAlt: `${cleanTitle}. OpenPost documentation social preview.`,
+    imageAlt: `${cleanTitle}. PostMovo documentation social preview.`,
   };
   return { ...resolved, imageUrl: socialImageUrl(resolved) };
 }
 
+// PostMovo: the catalogue is generated from upstream's MDX. The published docs leave out the
+// pages PostMovo does not offer and carry its name (`postmovo-docs.js`).
+const publishedDocsCatalog = docsPageCatalog
+  .filter((entry) => !isHiddenDocsPage(entry.page))
+  .map(postmovoDocsEntry);
+
 export const docsSocialEntries = Object.freeze(
-  docsPageCatalog.map((entry) => ({
+  publishedDocsCatalog.map((entry) => ({
     ...resolveDocsSocial(entry),
     page: entry.page,
     route: entry.route,
@@ -697,6 +706,13 @@ export const docsSocialEntries = Object.freeze(
     agentDiscovery: entry.agentDiscovery,
     agentCorpus: entry.agentCorpus,
   })),
+);
+
+/** Canonical URLs of the docs pages PostMovo leaves out. They redirect to the docs home. */
+export const docsUnpublishedCanonicals = Object.freeze(
+  docsPageCatalog
+    .filter((entry) => isHiddenDocsPage(entry.page))
+    .map((entry) => `${docsSiteUrl}${entry.route}`),
 );
 
 const documentationRoutes = new Set(docsSocialEntries.map((entry) => entry.route));

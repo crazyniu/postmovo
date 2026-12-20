@@ -10,7 +10,6 @@ import {
   Server,
   Search,
   ArrowUpRight,
-  Github,
   Bot,
   Clapperboard,
   Image as ImageIcon,
@@ -19,6 +18,7 @@ import {
   FileCode,
 } from "lucide-react";
 import { BrandMark } from "@/components/brand-mark";
+import { PostmovoName } from "@/components/postmovo-name";
 
 export function SectionNav() {
   const pathname = usePathname();
@@ -78,7 +78,8 @@ export function SectionNav() {
       <div className="docs-topbar">
         <Link href="/" className="docs-brand">
           <BrandMark />
-          OpenPost<span className="docs-brand-label">Docs</span>
+          <PostmovoName />
+          <span className="docs-brand-label">Docs</span>
         </Link>
         <button type="button" className="docs-search" onClick={() => setOpenSearch(true)}>
           <Search size={17} />
@@ -86,17 +87,13 @@ export function SectionNav() {
           <kbd>⌘ K</kbd>
         </button>
         <div className="docs-header-actions">
-          <a href="https://github.com/getopenpost/openpost" className="docs-github">
-            <Github size={16} />
-            GitHub
-          </a>
           <a
             ref={openApp}
             data-dither-button="always"
             href="https://app.postmovo.com"
             className="docs-open-app"
           >
-            Open OpenPost
+            Open PostMovo
             <ArrowUpRight size={16} />
           </a>
         </div>

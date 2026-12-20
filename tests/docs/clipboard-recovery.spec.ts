@@ -40,7 +40,7 @@ for (const { control, width, scheme } of cases) {
         },
       });
     });
-    await page.goto("/docs/self-hosting");
+    await page.goto("/docs/automate/cli");
     const label =
       control === "code" ? "Copy Text" : control === "heading" ? "Copy Anchor Link" : "Copy page";
     const button = page.getByRole("button", { name: label, exact: true }).first();
@@ -54,7 +54,7 @@ for (const { control, width, scheme } of cases) {
       url.hash = id!;
       expected = url.href;
     } else {
-      const response = await page.request.get("/docs/self-hosting/index.md");
+      const response = await page.request.get("/docs/automate/cli/index.md");
       expect(response.ok()).toBe(true);
       expected = await response.text();
     }
