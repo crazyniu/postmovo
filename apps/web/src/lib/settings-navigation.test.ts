@@ -56,6 +56,7 @@ describe('settings destinations by role', () => {
 			'schedule',
 			'members',
 			'channels',
+			'channel-groups',
 			'tags',
 			'saved-replies',
 			'webhooks',
@@ -81,6 +82,7 @@ describe('settings destinations by role', () => {
 			'brand',
 			'members',
 			'channels',
+			'channel-groups',
 			'tags',
 			'saved-replies',
 			'webhooks'
@@ -98,6 +100,7 @@ describe('settings destinations by role', () => {
 			'schedule',
 			'members',
 			'channels',
+			'channel-groups',
 			'tags',
 			'saved-replies',
 			'webhooks'

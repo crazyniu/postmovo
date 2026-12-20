@@ -160,6 +160,14 @@ const settingsDestinationDefinitions = [
 		loadingVariant: 'list',
 		access: 'everyone'
 	},
+	// PostMovo fork: Buffer's channel groups, picked together in the composer.
+	{
+		id: 'channel-groups',
+		group: 'workspace',
+		label: m.postmovo_groups_title,
+		loadingVariant: 'list',
+		access: 'workspace-editor'
+	},
 	// PostMovo fork: Buffer's tags for posts and ideas.
 	{
 		id: 'tags',
@@ -435,6 +443,7 @@ export const settingsDestinationIcons = {
 	schedule: 'time',
 	members: 'users',
 	channels: 'plugin',
+	'channel-groups': 'layout',
 	tags: 'tag',
 	'saved-replies': 'reply',
 	webhooks: 'link',

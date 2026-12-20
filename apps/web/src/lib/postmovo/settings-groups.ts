@@ -20,6 +20,7 @@ const order = [
 	'security',
 	'general',
 	'channels',
+	'channel-groups',
 	'schedule',
 	'members',
 	'people',

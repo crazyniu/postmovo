@@ -48,6 +48,7 @@
 		schedule: () => import('#lib/components/settings/ScheduleSettingsTab.svelte'),
 		members: () => import('#lib/components/workspace-team-settings.svelte'),
 		channels: () => import('#lib/postmovo/channels/channels-panel.svelte'),
+		'channel-groups': () => import('#lib/postmovo/channel-groups/channel-groups-panel.svelte'),
 		tags: () => import('#lib/postmovo/tags/tags-panel.svelte'),
 		'saved-replies': () => import('#lib/postmovo/replies/saved-replies-panel.svelte'),
 		webhooks: () => import('#lib/postmovo/webhooks/webhooks-panel.svelte'),
@@ -300,6 +301,11 @@
 							{#if panels['channels']}
 								{@const ChannelsPanel = panels['channels'].default}
 								<ChannelsPanel />
+							{/if}
+						{:else if activeSettingsTab === 'channel-groups'}
+							{#if panels['channel-groups']}
+								{@const ChannelGroupsPanel = panels['channel-groups'].default}
+								<ChannelGroupsPanel />
 							{/if}
 						{:else if activeSettingsTab === 'tags'}
 							{#if panels['tags']}
