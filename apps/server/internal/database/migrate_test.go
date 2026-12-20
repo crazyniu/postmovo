@@ -24,8 +24,9 @@ import (
 // and idea_tags (9004), saved_replies (9005), post_templates (9006), and content_feeds and
 // content_feed_items (9007), and channel_queue_pauses (9008), and workspace_webhooks and
 // workspace_webhook_deliveries (9009), connect_links (9010), channel_posting_goals (9011),
-// channel_positions (9012), network_post_deletions (9013); 9014 adds none; snippets (9015).
-const v8Tables = 249
+// channel_positions (9012), network_post_deletions (9013); 9014 adds none; snippets (9015),
+// workspace_external_ids (9016).
+const v8Tables = 250
 
 func appliedSchemaVersions(t *testing.T, db *bun.DB) []int64 {
 	t.Helper()
