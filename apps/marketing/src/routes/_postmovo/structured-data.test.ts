@@ -162,8 +162,8 @@ describe('search results', () => {
 	});
 
 	test('a topic is listed once it has two posts, and only then indexed', () => {
+		// Every topic has two posts at the moment; the loop still holds a new one-post topic back.
 		expect(listedTopics.length).toBeGreaterThan(0);
-		expect(listedTopics.length).toBeLessThan(topics.length);
 		for (const topic of topics) {
 			const listed = posts.filter((post) => post.topics.includes(topic.slug)).length >= 2;
 			expect(listedTopics.includes(topic), topic.slug).toBe(listed);

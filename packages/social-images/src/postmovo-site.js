@@ -692,6 +692,15 @@ export const postmovoTopics = [
       "Practical guides to planning posts, writing a version for each network and keeping a schedule you can sustain.",
   },
   {
+    slug: "scheduling",
+    name: "Scheduling",
+    color: "#a3e635",
+    nav: true,
+    title: "How to schedule social media posts",
+    description:
+      "Step-by-step guides to scheduling posts and videos on each network, with the limits to know and the mistakes to avoid.",
+  },
+  {
     slug: "video",
     name: "Video",
     color: "#4ade80",
@@ -707,7 +716,7 @@ export const postmovoTopics = [
     nav: true,
     title: "Social media analytics",
     description:
-      "Which social media numbers to read, how to compare posts fairly and when to change what you post.",
+      "Which social media numbers to read each week, how to compare posts fairly, how to find your best time to post and when to change your plan.",
   },
   {
     slug: "developers",
@@ -716,7 +725,7 @@ export const postmovoTopics = [
     nav: true,
     title: "Social media for developers",
     description:
-      "Post from the terminal, a script or your own app with the PostMovo MCP server, CLI and REST API.",
+      "Post from the terminal, a script or your own app: guides to the PostMovo MCP server, the CLI, the REST API and the n8n node.",
   },
   {
     slug: "youtube",
@@ -747,7 +756,8 @@ export const postmovoTopics = [
     name: "LinkedIn",
     color: "#38bdf8",
     title: "LinkedIn scheduling and growth",
-    description: "Guides to writing and scheduling LinkedIn posts for a person or a company page.",
+    description:
+      "Guides to writing and scheduling LinkedIn posts for a personal profile or a company page, and to adapting posts from other networks.",
   },
   {
     slug: "x",
@@ -755,7 +765,23 @@ export const postmovoTopics = [
     color: "#d4d4d8",
     title: "X (Twitter) scheduling and growth",
     description:
-      "Guides to scheduling posts and threads on X and keeping them short enough to read.",
+      "Guides to scheduling posts and threads on X, splitting a long idea into parts and keeping every post short enough to read.",
+  },
+  {
+    slug: "community-channels",
+    name: "Discord & Telegram",
+    color: "#818cf8",
+    title: "Scheduling for Discord and Telegram",
+    description:
+      "Guides to scheduling announcements in Discord servers and posts in Telegram channels and groups, and to writing ones people read.",
+  },
+  {
+    slug: "automation",
+    name: "Automation",
+    color: "#2dd4bf",
+    title: "Social media automation",
+    description:
+      "How to draft and schedule social media posts from n8n, a script or your own app with the PostMovo API, and keep every run safe to repeat.",
   },
   {
     slug: "claude",
@@ -777,6 +803,150 @@ export const postmovoTopics = [
 
 /** Blog posts, newest first. Each body is `apps/marketing/src/routes/_postmovo/content/blog/<slug>.md`. */
 export const postmovoPosts = [
+  {
+    slug: "how-to-schedule-youtube-videos-and-shorts",
+    title: "How to schedule YouTube videos and Shorts",
+    date: "2026-12-21",
+    cover: "blog-7",
+    topics: ["video", "youtube", "scheduling"],
+    summary:
+      "Schedule YouTube videos and Shorts in YouTube Studio or from a scheduler: the steps, the limits that trip people up and a checklist before you set the time.",
+  },
+  {
+    slug: "what-is-mcp-for-social-media",
+    title: "What is an MCP server? MCP for social media, explained",
+    date: "2026-12-21",
+    cover: "blog-15",
+    topics: ["ai-agents", "mcp"],
+    summary:
+      "What MCP means in plain words, what an MCP server lets ChatGPT or Claude do with your social media schedule, and what to check before you connect one.",
+  },
+  {
+    slug: "social-media-content-calendar",
+    title: "How to build a social media content calendar",
+    date: "2026-12-21",
+    cover: "blog-14",
+    topics: ["social-media-marketing", "scheduling"],
+    summary:
+      "Build a social media content calendar in seven steps: themes, a rhythm for each channel, a sample week, a spreadsheet layout and a monthly review.",
+  },
+  {
+    slug: "schedule-social-media-posts-with-chatgpt",
+    title: "How to schedule social media posts with ChatGPT",
+    date: "2026-12-21",
+    cover: "blog-16",
+    topics: ["ai-agents", "mcp", "social-media-marketing"],
+    summary:
+      "Connect ChatGPT to PostMovo once, then ask it to draft and schedule your posts. Setup steps, prompts for a whole week, and the limits to know first.",
+  },
+  {
+    slug: "how-to-schedule-discord-announcements",
+    title: "How to schedule Discord messages and announcements",
+    date: "2026-12-21",
+    cover: "blog-8",
+    topics: ["social-media-marketing", "community-channels", "scheduling"],
+    summary:
+      "Discord has no send-later button. Schedule messages and announcements through a webhook, show times in every member\u2019s time zone and avoid the usual mistakes.",
+  },
+  {
+    slug: "find-your-best-time-to-post",
+    title: "How to find your best time to post on social media",
+    date: "2026-12-21",
+    cover: "blog-19",
+    topics: ["analytics", "social-media-marketing"],
+    summary:
+      "Published charts describe other people's audiences. A four-week method to find your own best time to post from your own numbers, one network at a time.",
+  },
+  {
+    slug: "how-to-schedule-telegram-channel-posts",
+    title: "How to schedule Telegram channel posts",
+    date: "2026-12-21",
+    cover: "blog-9",
+    topics: ["social-media-marketing", "community-channels", "scheduling"],
+    summary:
+      "Schedule Telegram channel posts with Telegram\u2019s own scheduler or from one calendar with your other channels. Steps, character limits and a checklist.",
+  },
+  {
+    slug: "social-media-api-schedule-posts-with-one-request",
+    title: "Social media API: schedule posts from your own code",
+    date: "2026-12-21",
+    cover: "blog-17",
+    topics: ["developers", "automation"],
+    summary:
+      "Create a post for several channels with one request to the PostMovo REST API, then validate it, schedule it and read each channel's result, with curl.",
+  },
+  {
+    slug: "batch-a-month-of-social-media-content",
+    title: "How to batch a month of social media content",
+    date: "2026-12-21",
+    cover: "blog-21",
+    topics: ["social-media-marketing"],
+    summary:
+      "Content batching step by step: collect ideas, write, make visuals and schedule a month of social media posts in one or two sittings, with a timetable.",
+  },
+  {
+    slug: "how-to-schedule-instagram-posts-and-reels",
+    title: "How to schedule Instagram posts and Reels",
+    date: "2026-12-21",
+    cover: "blog-11",
+    topics: ["social-media-marketing", "instagram", "video", "scheduling"],
+    summary:
+      "Schedule Instagram posts, carousels and Reels in the app, in Meta Business Suite or from a scheduler. The steps, the limits and the mistakes to avoid.",
+  },
+  {
+    slug: "automate-social-media-with-n8n",
+    title: "n8n social media automation: schedule posts from a workflow",
+    date: "2026-12-21",
+    cover: "blog-18",
+    topics: ["developers", "automation"],
+    summary:
+      "Install the node, add an API key and build an n8n workflow that drafts, validates and schedules social media posts, and stays safe to run twice.",
+  },
+  {
+    slug: "how-to-schedule-tiktok-videos",
+    title: "How to schedule TikTok videos, step by step",
+    date: "2026-12-21",
+    cover: "blog-10",
+    topics: ["video", "tiktok", "scheduling"],
+    summary:
+      "How to schedule TikTok videos in TikTok Studio or from a scheduling tool, what scheduling cannot do, the limits to check and a weekly batching routine.",
+  },
+  {
+    slug: "social-media-approval-workflow-for-small-teams",
+    title: "A social media approval workflow for small teams",
+    date: "2026-12-21",
+    cover: "blog-20",
+    topics: ["social-media-marketing"],
+    summary:
+      "A three-step approval workflow for teams of two to ten: who approves, what they check, the rules that keep review fast, and how to set it up.",
+  },
+  {
+    slug: "how-to-schedule-linkedin-posts",
+    title: "How to schedule LinkedIn posts for a profile or a page",
+    date: "2026-12-21",
+    cover: "blog-12",
+    topics: ["social-media-marketing", "linkedin", "scheduling"],
+    summary:
+      "Schedule LinkedIn posts for a profile or a company page: LinkedIn\u2019s built-in scheduler, when a tool helps, the limits and a half-hour weekly routine.",
+  },
+  {
+    slug: "reply-to-comments-faster-with-saved-replies",
+    title: "How to manage social media comments with saved replies",
+    date: "2026-12-21",
+    cover: "blog-22",
+    topics: ["social-media-marketing"],
+    summary:
+      "Sort comments into four kinds, write saved replies that still sound like you, and clear your inbox in fifteen minutes a day. Sample replies included.",
+  },
+  {
+    slug: "how-to-schedule-a-thread-on-x-threads-and-bluesky",
+    title: "How to schedule a thread on X, Threads and Bluesky",
+    date: "2026-12-21",
+    cover: "blog-13",
+    topics: ["social-media-marketing", "x", "scheduling"],
+    summary:
+      "Write a thread once and schedule it on X, Threads and Bluesky: each network\u2019s limits, an outline that holds together and how to adapt one idea for three.",
+  },
   {
     slug: "schedule-youtube-shorts-with-claude",
     title: "How to schedule YouTube Shorts with Claude",
