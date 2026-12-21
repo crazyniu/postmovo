@@ -27,7 +27,6 @@ export const docsUrl = 'https://postmovo.com/docs';
 export const docsLinks = {
 	home: docsUrl,
 	start: `${docsUrl}/guides/quickstart`,
-	accounts: `${docsUrl}/guides/accounts`,
 	api: `${docsUrl}/automate/api`,
 	cli: `${docsUrl}/automate/cli`,
 	n8n: `${docsUrl}/automate/n8n`,
@@ -52,10 +51,6 @@ export type {
 } from '@openpost/social-images/postmovo-site';
 
 export const channelName = (channel: PostmovoChannel) => channel.short ?? channel.name;
-export const channelNameBySlug = (slug: string) => {
-	const channel = postmovoChannels.find((item) => item.slug === slug);
-	return channel ? channelName(channel) : slug;
-};
 export const channelColor = (slug: string) =>
 	postmovoChannels.find((channel) => channel.slug === slug)?.color ?? '#1B2140';
 

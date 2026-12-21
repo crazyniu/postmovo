@@ -25,8 +25,6 @@ const popularPages = [
   { url: "/guides/quickstart", title: "Schedule your first post" },
   { url: "/guides/scheduling", title: "Schedule posts" },
   { url: "/guides/accounts", title: "Connect accounts" },
-  { url: "/video-editor", title: "Edit a video" },
-  { url: "/image-editor", title: "Design an image" },
   { url: "/guides/troubleshooting", title: "Fix a failed post" },
 ];
 const popularResults: SearchResult[] = popularPages.map(({ url, title }) => ({

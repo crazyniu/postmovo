@@ -73,7 +73,6 @@ export interface PostmovoTopic {
   description: string;
 }
 export const postmovoMcpUrl: string;
-export const postmovoDocsUrl: string;
 /** Search results cut a longer title off: 60 Latin letters, or half as many full-width characters. */
 export const postmovoTitleLimit: number;
 /** How wide a text is in a search result: a Chinese, Japanese or Korean character counts as two. */

@@ -16,7 +16,6 @@ const env = {
 const generatedPaths = [
   "apps/web/openapi.json",
   "apps/docs/content/docs/guides/media-limits.mdx",
-  "apps/docs/content/docs/self-hosting/settings-reference.mdx",
   "apps/docs/content/docs/mcp/mcp-guide/tool-reference.mdx",
   "packages/api-contract/src/schema.d.ts",
   "apps/docs/content/docs/automate/cli/reference.mdx",
@@ -41,7 +40,6 @@ const snapshotPathspecs = [
   "apps/web/package.json",
   "apps/web/.oxfmtrc.json",
   "apps/docs/content/docs/guides/media-limits.mdx",
-  "apps/docs/content/docs/self-hosting/settings-reference.mdx",
   "apps/docs/content/docs/mcp/mcp-guide/tool-reference.mdx",
   "apps/docs/content/docs/automate/cli/reference.mdx",
   "package.json",

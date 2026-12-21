@@ -3,7 +3,6 @@
 // from it, so a page and its metadata cannot drift apart.
 
 export const postmovoMcpUrl = "https://app.postmovo.com/mcp";
-export const postmovoDocsUrl = "https://postmovo.com/docs";
 
 /** Search results cut a longer title off: 60 Latin letters, or half as many full-width characters. */
 export const postmovoTitleLimit = 60;

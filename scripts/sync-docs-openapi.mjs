@@ -35,19 +35,17 @@ await cachedDocsInputs({
     const cliDir = path.join(root, "apps/cli");
     const cliDocs = path.join(root, "apps/docs/content/docs/automate/cli/reference.mdx");
 
-    // All five Go generators are read-only over source and write distinct files,
-    // so run them concurrently instead of paying five sequential Go startups.
-    const [openapiStdout, mediaLimitsStdout, settingsStdout, mcpToolsStdout] = await Promise.all([
+    // All four Go generators are read-only over source and write distinct files,
+    // so run them concurrently instead of paying four sequential Go startups.
+    const [openapiStdout, mediaLimitsStdout, mcpToolsStdout] = await Promise.all([
       runAsync(["go", "run", "./cmd/openpost-openapi"], serverDir),
       runAsync(["go", "run", "./cmd/openpost-media-limits"], serverDir),
-      runAsync(["go", "run", "./cmd/openpost-settings-reference"], serverDir),
       runAsync(["go", "run", "./cmd/openpost-mcp-tools"], serverDir),
       runAsync(["go", "run", "./cmd/openpost-docs", cliDocs], cliDir),
     ]);
 
     const mdxTargets = [
       ["apps/docs/content/docs/guides/media-limits.mdx", mediaLimitsStdout],
-      ["apps/docs/content/docs/self-hosting/settings-reference.mdx", settingsStdout],
       ["apps/docs/content/docs/mcp/mcp-guide/tool-reference.mdx", mcpToolsStdout],
     ];
 
@@ -57,7 +55,7 @@ await cachedDocsInputs({
       ...mdxTargets.map(([target, content]) => writeFile(path.join(root, target), content)),
     ]);
 
-    // Format OpenAPI with the web oxfmt config and all 4 generated MDX files in
+    // Format OpenAPI with the web oxfmt config and all 3 generated MDX files in
     // one batched root oxfmt invocation in parallel.
     await Promise.all([
       runAsync(

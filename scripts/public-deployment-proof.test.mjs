@@ -89,7 +89,11 @@ test("requires each Markdown artifact to name its exact canonical HTML URL", () 
     /does not name its exact canonical URL/u,
   );
   assert.equal(
-    assertCanonicalProvenance("Canonical: https://postmovo.com/\n", "https://postmovo.com", "index.md"),
+    assertCanonicalProvenance(
+      "Canonical: https://postmovo.com/\n",
+      "https://postmovo.com",
+      "index.md",
+    ),
     "Canonical: https://postmovo.com/",
   );
   for (const normalizedButNotExact of [
@@ -163,7 +167,11 @@ test("reads explicit Markdown and intentional native links from discovery files"
 
 Ignore https://example.com/bare and [local](./local.md).
 `),
-    ["https://postmovo.com/docs/usage/index.md", "https://postmovo.com/docs/openapi.json", "./local.md"],
+    [
+      "https://postmovo.com/docs/usage/index.md",
+      "https://postmovo.com/docs/openapi.json",
+      "./local.md",
+    ],
   );
 });
 
@@ -211,7 +219,7 @@ test("the live sample plan covers every required public category and machine bou
   const samples = publicSurfaceSamples();
   for (const [surface, categories] of [
     ["marketing", ["core", "legal", "platform", "guide", "tool"]],
-    ["documentation", ["root", "guide", "self-hosting", "API reference"]],
+    ["documentation", ["root", "guide", "AI assistants", "API reference"]],
   ]) {
     assert.deepEqual(samples[surface].map(({ category }) => category).sort(), categories.sort());
     const routes = samples[surface].map(({ route }) => route);
@@ -250,7 +258,11 @@ test("the live sample plan covers every required public category and machine bou
     native.get("https://postmovo.com/.well-known/agent-skills/openpost-cli.tar.gz"),
     "application/gzip",
   );
-  for (const host of ["https://postmovo.com", "https://postmovo.com/docs", "https://app.postmovo.com"]) {
+  for (const host of [
+    "https://postmovo.com",
+    "https://postmovo.com/docs",
+    "https://app.postmovo.com",
+  ]) {
     assert.equal(native.get(`${host}/robots.txt`)?.split(";")[0], "text/plain");
   }
   assert.equal(native.get("https://postmovo.com/favicon.ico"), "image/x-icon");
@@ -426,8 +438,8 @@ function response(status, contentType, body, headers = {}) {
 }
 
 test("resolves section Markdown from each surface source", () => {
-  assert.equal(markdownOutputForRoute("/self-hosting", "marketing"), "self-hosting.md");
-  assert.equal(markdownOutputForRoute("/self-hosting", "documentation"), "self-hosting/index.md");
+  assert.equal(markdownOutputForRoute("/automate", "marketing"), "automate.md");
+  assert.equal(markdownOutputForRoute("/automate", "documentation"), "automate/index.md");
   assert.equal(markdownOutputForRoute("/api-reference", "documentation"), "api-reference/index.md");
   assert.equal(markdownOutputForRoute("/mcp/claude-code", "documentation"), "mcp/claude-code.md");
 });

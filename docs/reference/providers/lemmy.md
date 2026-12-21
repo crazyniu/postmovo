@@ -9,5 +9,3 @@ Configure an instance-scoped Lemmy provider app through `OPENPOST_PROVIDER_APPS`
 ## Publishing behavior
 
 Every post requires a community and an independently authored title. Optional body text, links, one uploaded image, NSFW state, and language are preserved. OpenPost resolves the community immediately before publishing and rejects moderator-only destinations for accounts that cannot post there.
-
-For setup details, see the [Lemmy self-hosting integration guide](../../../apps/docs/content/docs/self-hosting/integrations/lemmy.mdx).

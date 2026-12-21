@@ -2,21 +2,16 @@
    Every colour is a --pm-* token here, so the site can be restyled in one place. */
 .pm-site {
 	--pm-bg: #0e0e0e;
-	--pm-bg-2: #141414;
 	--pm-card: #1a1a1a;
-	--pm-card-2: #222222;
 	--pm-line: rgb(255 255 255 / 0.08);
 	--pm-line-strong: rgb(255 255 255 / 0.18);
 	--pm-fg: #ffffff;
 	--pm-muted: #b3b3b3;
 	--pm-faint: #7a7a7a;
 	--pm-brand: #612bd3;
-	--pm-brand-2: #7c4dea;
-	--pm-brand-fg: #ffffff;
 	--pm-violet: #a855f7;
 	--pm-pink: #d65cfb;
 	--pm-cyan: #c084fc;
-	--pm-coral: #ff6b57;
 	--pm-ok: #4ade80;
 	--pm-grad-blue: linear-gradient(135deg, #1c22c9 0%, #2a35e4 50%, #4a2fe0 100%);
 	--pm-grad-violet: linear-gradient(135deg, #3c0c9e 0%, #6a16d1 55%, #8f1fe0 100%);
@@ -24,7 +19,6 @@
 	--pm-grad-deep: linear-gradient(160deg, #24095e 0%, #3f0c86 100%);
 	--pm-grad-text: linear-gradient(92deg, #c084fc 0%, #e879f9 100%);
 	--pm-radius: 22px;
-	--pm-shadow: 0 30px 80px -30px rgb(110 40 220 / 0.55);
 	--pm-font: 'DM Sans Variable', 'Geist Variable', system-ui, sans-serif;
 	--pm-font-display: 'Manrope Variable', 'DM Sans Variable', system-ui, sans-serif;
 	/* The accent face: italics for the key words of a heading (`.pm-em`). */
@@ -100,12 +94,6 @@
 .pm-muted {
 	color: var(--pm-muted);
 }
-.pm-grad-text {
-	background: var(--pm-grad-text);
-	-webkit-background-clip: text;
-	background-clip: text;
-	color: transparent;
-}
 /* The key words of a heading (`Marked.svelte`): accent serif italics in the brand gradient. The
    padding keeps the slanted last letter inside the painted box. */
 .pm-em {
@@ -164,24 +152,10 @@
 	border-color: #ececec;
 	transform: translateY(-1px);
 }
-.pm-btn--brand {
-	background: var(--pm-brand);
-	border-color: var(--pm-brand);
-	color: #fff;
-}
-.pm-btn--brand:hover {
-	background: #7c4dea;
-	border-color: #7c4dea;
-}
 .pm-btn--lg {
 	min-height: 54px;
 	padding: 0 28px;
 	font-size: 16.5px;
-}
-.pm-btn--sm {
-	min-height: 38px;
-	padding: 0 16px;
-	font-size: 14px;
 }
 .pm-btn svg {
 	width: 18px;
@@ -199,20 +173,6 @@
 }
 
 /* Small labels */
-.pm-badge {
-	display: inline-flex;
-	align-items: center;
-	gap: 8px;
-	font-size: 13px;
-	font-weight: 700;
-	letter-spacing: 0.04em;
-	text-transform: uppercase;
-	color: #eeeeee;
-	background: rgb(255 255 255 / 0.1);
-	border: 1px solid rgb(255 255 255 / 0.14);
-	border-radius: 999px;
-	padding: 5px 12px;
-}
 .pm-chip {
 	display: inline-flex;
 	align-items: center;
@@ -261,61 +221,6 @@
 .pm-section--tight {
 	padding: 72px 0;
 }
-.pm-head {
-	text-align: center;
-	max-width: 760px;
-	margin: 0 auto 56px;
-}
-.pm-head h2 {
-	font-size: clamp(34px, 4.4vw, 54px);
-}
-.pm-head p {
-	font-size: 18px;
-	color: var(--pm-muted);
-	margin-top: 18px;
-}
-.pm-head--start {
-	text-align: start;
-	margin-inline: 0;
-}
-.pm-h2 {
-	font-size: clamp(30px, 3.6vw, 44px);
-}
-
-/* Cards */
-.pm-card {
-	background: var(--pm-card);
-	border: 1px solid var(--pm-line);
-	border-radius: var(--pm-radius);
-}
-.pm-gcard {
-	position: relative;
-	border-radius: 28px;
-	overflow: hidden;
-	isolation: isolate;
-	border: 1px solid rgb(255 255 255 / 0.1);
-}
-.pm-gcard[data-tone='blue'] {
-	background: var(--pm-grad-blue);
-}
-.pm-gcard[data-tone='violet'] {
-	background: var(--pm-grad-violet);
-}
-.pm-gcard[data-tone='cyan'] {
-	background: var(--pm-grad-cyan);
-}
-.pm-gcard[data-tone='deep'] {
-	background: var(--pm-grad-deep);
-}
-.pm-gcard::before {
-	content: '';
-	position: absolute;
-	inset: 0;
-	z-index: -1;
-	background:
-		radial-gradient(120% 80% at 100% 0%, rgb(255 255 255 / 0.16), transparent 55%),
-		radial-gradient(90% 70% at 0% 100%, rgb(10 10 10 / 0.45), transparent 60%);
-}
 
 /* Product mock window */
 .pm-window {
@@ -348,60 +253,6 @@
 .pm-window-bar i:nth-child(3) {
 	background: #28c840;
 	margin-inline-end: 8px;
-}
-
-/* FAQ */
-.pm-faq {
-	max-width: 860px;
-	margin: 0 auto;
-	display: grid;
-	gap: 12px;
-}
-.pm-faq details {
-	background: var(--pm-card);
-	border: 1px solid var(--pm-line);
-	border-radius: 16px;
-	padding: 0 24px;
-	transition: border-color 0.15s;
-}
-.pm-faq details[open] {
-	border-color: rgb(97 43 211 / 0.5);
-}
-.pm-faq summary {
-	display: flex;
-	justify-content: space-between;
-	gap: 16px;
-	align-items: center;
-	font-size: 17.5px;
-	font-weight: 650;
-	padding: 20px 0;
-	cursor: pointer;
-	list-style: none;
-}
-.pm-faq summary::-webkit-details-marker {
-	display: none;
-}
-.pm-faq summary svg {
-	width: 20px;
-	height: 20px;
-	flex: none;
-	color: var(--pm-muted);
-	transition: transform 0.2s;
-}
-.pm-faq details[open] summary svg {
-	transform: rotate(45deg);
-}
-.pm-faq-body {
-	color: var(--pm-muted);
-	padding-bottom: 22px;
-	display: grid;
-	gap: 12px;
-}
-.pm-faq-body ul {
-	margin: 0;
-	padding-inline-start: 20px;
-	display: grid;
-	gap: 6px;
 }
 
 /* Checks */
@@ -507,18 +358,6 @@
 	}
 	.pm-section {
 		padding: 72px 0;
-	}
-	.pm-head {
-		margin-bottom: 36px;
-	}
-	.pm-head p {
-		font-size: 16px;
-	}
-	.pm-faq details {
-		padding: 0 18px;
-	}
-	.pm-faq summary {
-		font-size: 16px;
 	}
 	.pm-prose {
 		font-size: 16.5px;

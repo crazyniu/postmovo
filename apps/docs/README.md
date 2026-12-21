@@ -12,7 +12,7 @@ Open the dev server through `localhost`, not `127.0.0.1`; Next dev blocks the sc
 
 ## Where pages go
 
-Sections, in reader order: Guides, Video Editor, Image Editor, Automations (`workflows/`), AI assistants (`mcp/`), Developers (`automate/`), API reference, Self-hosting. Each folder's `meta.json` sets its order. The API reference is generated from `apps/web/openapi.json`; never edit those pages.
+Sections, in reader order: Guides, AI assistants (`mcp/`), Developers (`automate/`), API reference. Each folder's `meta.json` sets its order. The API reference is generated from `apps/web/openapi.json`; never edit those pages.
 
 Keep a page's URL. When a page moves or splits, add three static lines to `public/_redirects` (`/old`, `/old/` and `/old.md`, the last pointing at the new `.md` copy) and keep any linked heading on the new page. `scripts/check-doc-redirects.mjs` fails when a target page or heading is missing, or when a rule shadows a page that now exists.
 
@@ -33,7 +33,7 @@ The page template renders the title, the description as the lead, the page actio
 ## Voice
 
 1. Write about what the reader sees and does, not how the system guarantees it.
-2. Name the control, not the engine. Keep engine and model names for self-hosting pages.
+2. Name the control, not the engine or model behind it.
 3. Lead with the outcome, then the steps. Move edge cases into a closing `<details>`.
 4. Use human units and plain names (8 GB, JPEG). Keep exact values for the reference.
 5. Say each thing once, where the reader needs it, in the app's words (`apps/web/messages/en.json`): Posts, Calendar, Create, Studio, Automations, Accounts.
@@ -89,8 +89,8 @@ Every card takes `href`, `title`, and optionally `description`, `meta` (such as 
 </TaskCards>
 
 <Journey>
-  <Card href="/video-editor/start" title="Start a project" description="Pick a format." />
-  <Card href="/video-editor/timeline" title="Cut on the timeline" description="Trim and arrange." />
+  <Card href="/guides/accounts" title="Connect a channel" description="Sign in to a network." />
+  <Card href="/guides/publishing" title="Write a post" description="One draft for every channel." />
 </Journey>
 
 <WhatsNext>
@@ -133,13 +133,13 @@ A muted demo from `assets/demos/`. It loads when scrolled into view, plays while
 
 ### AgentPrompt
 
-A task to paste into a coding agent, for pages where an agent can do the work (SDK or API integration, installing on a server). It wraps one fenced `text` block, which gets the usual copy button, and adds **Open in Cursor**. Point the prompt at the pages' `.md` copies so the agent reads current instructions, keep secrets out of its output, and tell it where to stop. Put it after `BeforeYouStart`, with one sentence saying who it is for.
+A task to paste into a coding agent, for pages where an agent can do the work (SDK or API integration). It wraps one fenced `text` block, which gets the usual copy button, and adds **Open in Cursor**. Point the prompt at the pages' `.md` copies so the agent reads current instructions, keep secrets out of its output, and tell it where to stop. Put it after `BeforeYouStart`, with one sentence saying who it is for.
 
 ````mdx
-<AgentPrompt title="Hand this to an agent on your server">
+<AgentPrompt title="Hand this to a coding agent">
 
 ```text
-Read https://postmovo.com/docs/self-hosting/index.md first and follow it exactly.
+Read https://postmovo.com/docs/automate/sdk/index.md first and follow it exactly.
 ```
 
 </AgentPrompt>
