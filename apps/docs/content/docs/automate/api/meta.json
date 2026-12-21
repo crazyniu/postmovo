@@ -1,5 +1,5 @@
 {
   "title": "HTTP API",
-  "icon": "FileCode",
+  "icon": "Globe",
   "pages": ["!index", "publications", "media", "reliability"]
 }

@@ -1,42 +1,44 @@
 ---
-title: Scripts and CI
-description: Run the CLI unattended with JSON output, a workspace-bound token, and no duplicate posts on rerun.
+title: Post to social media from CI
+description: Run the openpost command unattended in GitHub Actions or any CI job, with JSON output, a PostMovo API key from a secret store and no duplicate posts.
 icon: ScrollText
 ---
 
 <BeforeYouStart>
 
-- A CI secret store for the token
+- A CI secret store for the API key
 - `jq`, if you parse JSON output
 
 </BeforeYouStart>
 
-Add `--json` for machine-readable output in the API response shape. Table and prose output may change.
+Add `--json` to get output in the shape of the API response. Table and prose output may change between versions.
 
 ```sh
-post_json=$(openpost --profile ci --json post create \
+post_json=$(openpost --json post create \
   --content "Build $BUILD_VERSION is ready for review." \
-  --accounts company-linkedin)
+  --accounts discord)
 
 post_id=$(printf '%s' "$post_json" | jq -r '.id')
-openpost --profile ci --json post validate "$post_id"
+openpost --json post validate "$post_id"
 ```
 
-## Set up an unattended profile
+## Set up the job
 
 <Steps>
-  <Step title="Create a token for the job.">
-    In **Settings → You → Developer access**, create a token limited to one workspace, with an expiry. Store it in your CI secret store.
+  <Step title="Create a key for the job.">
+    In PostMovo, open **Settings → API** and choose **New key**. Choose the **CLI and automation**
+    access level, **This workspace only** and an expiration. Save the key in your CI secret store.
+    See [Create an API key](/automate/authentication#create-an-api-key).
   </Step>
   <Step title="Pass it through environment variables.">
 
 ```sh
 export OPENPOST_INSTANCE=https://app.postmovo.com
 export OPENPOST_WORKSPACE=ws_...
-export OPENPOST_TOKEN="$CI_OPENPOST_TOKEN"
+export OPENPOST_TOKEN="$CI_POSTMOVO_KEY"
 ```
 
-Set `OPENPOST_WORKSPACE` to your workspace ID. The matching flags override these for one command, and `OPENPOST_PROFILE` selects a saved profile.
+Set `OPENPOST_WORKSPACE` to your workspace ID. The matching flags override these for one command.
 
   </Step>
   <Step title="Check access before writing.">
@@ -49,48 +51,78 @@ openpost workspace list --json
   </Step>
 </Steps>
 
-<Callout type="warning" title="Keep the token out of logs">
-  Do not echo `OPENPOST_TOKEN` or pass it with `--token` in a logged command line.
+<Callout type="warning" title="Set the address and keep the key out of logs">
+  Always set `OPENPOST_INSTANCE` to `https://app.postmovo.com`. Without it the tool sends your key
+  to its own default service. Do not echo `OPENPOST_TOKEN` or pass it with `--token` in a logged
+  command line.
 </Callout>
 
-## Review and revoke tokens
+## A GitHub Actions example
 
-`openpost auth token list` shows each token's scope, last use, and expiry. A token created with **Never** shows `never` under `EXPIRES`. Revoke a token you no longer use with `openpost auth token revoke <id>`.
+```yaml
+jobs:
+  announce:
+    runs-on: ubuntu-latest
+    env:
+      OPENPOST_INSTANCE: https://app.postmovo.com
+      OPENPOST_WORKSPACE: ${{ vars.POSTMOVO_WORKSPACE_ID }}
+      OPENPOST_TOKEN: ${{ secrets.POSTMOVO_API_KEY }}
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install -g @getopenpost/cli
+      - run: |
+          openpost --json post create \
+            --content "Release ${{ github.ref_name }} is out." \
+            --accounts discord \
+            --schedule draft
+```
+
+`--schedule draft` saves the post without a time, so a person can review it in PostMovo before it goes out.
 
 ## Avoid duplicate drafts
 
-Store the post ID in your job output and check it before a rerun creates anything. If `post create --schedule` reports a saved draft but failed scheduling, run the command in the error against the existing post, not `post create` again.
+Store the post ID in your job output and check it before a rerun creates anything. If `post create --schedule` reports a saved draft and a failed schedule, schedule the existing post. Do not run `post create` again.
 
-In a script, use an RFC 3339 time, or pass `--yes`. A natural-language time like `"tomorrow 2pm"` otherwise waits for a confirmation prompt.
+In a script, give an exact time such as `2026-12-28T14:00:00+01:00`. A time in words waits for a confirmation prompt unless you pass `--yes`.
 
-## Read generated content from stdin
+## Read text from standard input
 
-`--file -` reads text from stdin on `post create`:
+`--file -` reads the post text from standard input:
 
 ```sh
 generate-release-copy | \
-  openpost post create --file - --accounts company-linkedin
+  openpost post create --file - --accounts discord
 ```
 
-`--yes` skips confirmation prompts, so use it only in a reviewed command. With `--json`, a delete asks for `--yes` instead of prompting. `post delete-variant` and `post delete-comment` need `--confirm`; `post delete` accepts it to skip the prompt.
+`--yes` skips confirmation prompts, so use it only in a command you have reviewed. With `--json`, a delete needs `--yes`. `post delete-variant` and `post delete-comment` need `--confirm`.
+
+## Review and revoke keys
+
+`openpost auth token list` shows each key's access level, last use and expiration. Revoke one with `openpost auth token revoke <id>`, or under **Settings → API** in the app.
+
+## Stay inside the request limit
+
+Every command sends one or more API requests, and all your keys share one limit. A job that reaches it gets `429`. See [rate limits](/automate/rate-limits).
 
 <WhatsNext>
   <Card
     href="/automate/cli/inspect-and-recover"
     icon="SearchCheck"
-    title="Inspect and recover"
-    description="Read results and retry failures."
+    title="Check results and retry"
+    description="Read what happened on each channel."
+  />
+  <Card
+    href="/automate/authentication"
+    icon="KeyRound"
+    title="API keys"
+    description="Access levels, expiration and limits per plan."
   />
   <Card
     href="/automate/cli/reference"
     icon="ListTree"
     title="Command reference"
-    description="Every command, flag, and output format."
-  />
-  <Card
-    href="/automate/api"
-    icon="FileCode"
-    title="HTTP API tokens"
-    description="Token scopes and expiry."
+    description="Every command and flag."
   />
 </WhatsNext>

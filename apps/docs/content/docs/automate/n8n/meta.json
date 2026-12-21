@@ -1,5 +1,5 @@
 {
-  "title": "n8n workflows",
+  "title": "n8n",
   "icon": "Boxes",
   "pages": ["!index", "build-a-workflow", "reliability"]
 }

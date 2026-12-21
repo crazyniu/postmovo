@@ -1,13 +1,13 @@
 ---
-title: Connect OpenClaw
-description: Connect an OpenClaw agent to your OpenPost workspace.
+title: Connect OpenClaw to PostMovo
+description: Register PostMovo's MCP server with an OpenClaw agent, sign in with OAuth, and let it review your queue and draft or schedule social media posts.
 icon: openclaw
 ---
 
 <BeforeYouStart>
 
 - OpenClaw installed on the machine that runs your agent
-- An OpenPost account with access to the workspace you want to use
+- A PostMovo account with access to the workspace you want to use
 
 </BeforeYouStart>
 
@@ -17,7 +17,7 @@ icon: openclaw
   <Step title="Register the server.">
 
 ```sh
-openclaw mcp set openpost \
+openclaw mcp set postmovo \
   '{"url":"https://app.postmovo.com/mcp","transport":"streamable-http","auth":"oauth"}'
 ```
 
@@ -25,10 +25,10 @@ openclaw mcp set openpost \
   <Step title="Sign in.">
 
 ```sh
-openclaw mcp login openpost
+openclaw mcp login postmovo
 ```
 
-Complete the sign-in instructions printed by OpenClaw. Choose read-only access to inspect posts, or full access to let the agent change them.
+Follow the sign-in instructions OpenClaw prints, and approve access on the PostMovo page.
 
   </Step>
   <Step title="Check the connection.">
@@ -37,7 +37,7 @@ Complete the sign-in instructions printed by OpenClaw. Choose read-only access t
 openclaw mcp doctor --probe
 ```
 
-Restart your active agent or gateway to refresh its tool list. Ask, "List my OpenPost workspaces," then name one and ask for this week's schedule without changing anything.
+Restart your active agent or gateway to refresh its tool list. Ask, "List my PostMovo workspaces," then name one and ask for this week's queue without changing anything.
 
   </Step>
 </Steps>
@@ -46,8 +46,21 @@ Restart your active agent or gateway to refresh its tool list. Ask, "List my Ope
 
 **`mcp set` is unavailable.** Check your installed OpenClaw version against the current CLI guide.
 
-**The authorization expired.** Run `openclaw mcp login openpost` again. For a remote gateway, finish login on the host that stores the gateway's configuration.
-
-**A self-hosted URL is unreachable.** It must be reachable from the OpenClaw host. A gateway running elsewhere cannot use `localhost` to reach your laptop.
+**The authorization expired.** Run `openclaw mcp login postmovo` again. For a remote gateway, finish the login on the host that stores the gateway's configuration.
 
 See [OpenClaw MCP commands](https://docs.openclaw.ai/cli/mcp).
+
+<WhatsNext>
+  <Card
+    href="/mcp/mcp-guide/use-cases"
+    icon="ListChecks"
+    title="Prompts to try"
+    description="Reviews, drafts, scheduling and failed posts."
+  />
+  <Card
+    href="/mcp/mcp-guide"
+    icon="Plug"
+    title="MCP server guide"
+    description="Access levels and safety."
+  />
+</WhatsNext>

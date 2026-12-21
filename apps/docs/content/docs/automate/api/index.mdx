@@ -1,121 +1,163 @@
 ---
-title: HTTP API
-description: Create an API token, send your first authenticated request, and learn how tokens expire.
-icon: FileCode
+title: "Social media API: make your first request"
+description: Call the PostMovo REST API with curl, JavaScript or Python to list your workspaces and channels, save a draft post and find every operation.
+icon: Globe
 ---
 
 <BeforeYouStart>
 
-- An OpenPost account, Hosted or self-hosted
+- A PostMovo account. The Free plan includes one API key.
 - `curl`, or any HTTP client
 
 </BeforeYouStart>
 
-Hosted base URL:
+The PostMovo API is a REST API with JSON bodies. Every request goes to one base address and carries your key.
 
 ```text
 https://app.postmovo.com/api/v1
 ```
 
-For self-hosting, append `/api/v1` to your public address. Use the API from any language, or for an operation the SDK lacks.
+## Make your first request
 
-Use this prompt to have a coding agent write the client in your project's language and stop before publishing or scheduling a real post.
+<Steps>
+  <Step title="Create an API key.">
+    Open **Settings → API** in PostMovo and choose **New key**. Choose **REST API read and change**
+    to follow this page. Copy the key when it appears; it is shown once. See [API
+    keys](/automate/authentication#create-an-api-key).
+  </Step>
+  <Step title="List your workspaces.">
+
+<Tabs group="language">
+  <Tab title="curl">
+
+```sh
+export OPENPOST_TOKEN="op_cli_..."
+
+curl https://app.postmovo.com/api/v1/workspaces \
+  -H "Authorization: Bearer $OPENPOST_TOKEN"
+```
+
+  </Tab>
+  <Tab title="JavaScript">
+
+```js
+const base = "https://app.postmovo.com/api/v1";
+const headers = { Authorization: `Bearer ${process.env.OPENPOST_TOKEN}` };
+
+const workspaces = await fetch(`${base}/workspaces`, { headers }).then((r) => r.json());
+console.log(workspaces.map((w) => [w.id, w.name]));
+```
+
+  </Tab>
+  <Tab title="Python">
+
+```python
+import os
+import requests
+
+base = "https://app.postmovo.com/api/v1"
+headers = {"Authorization": f"Bearer {os.environ['OPENPOST_TOKEN']}"}
+
+workspaces = requests.get(f"{base}/workspaces", headers=headers, timeout=30).json()
+print([(w["id"], w["name"]) for w in workspaces])
+```
+
+  </Tab>
+</Tabs>
+
+The answer is a list. Copy the `id` of the workspace you want to use.
+
+  </Step>
+  <Step title="List its channels.">
+
+```sh
+curl "https://app.postmovo.com/api/v1/accounts?workspace_id=$WORKSPACE_ID" \
+  -H "Authorization: Bearer $OPENPOST_TOKEN"
+```
+
+Each entry is a connected channel with an `id`, a `platform` such as `youtube`, `discord` or `telegram`, and an `account_username`. Channels are connected in the app, not through the API.
+
+  </Step>
+  <Step title="Save a draft.">
+
+```sh
+curl https://app.postmovo.com/api/v1/publications \
+  -X POST \
+  -H "Authorization: Bearer $OPENPOST_TOKEN" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: first-draft-1" \
+  --data "{
+    \"workspace_id\": \"$WORKSPACE_ID\",
+    \"title\": \"Hello from the API\",
+    \"content_profile\": \"short_text\",
+    \"source_text\": \"Our first post from the PostMovo API.\",
+    \"social_account_ids\": [\"$ACCOUNT_ID\"]
+  }"
+```
+
+Open **Publish → Drafts** in the app. The draft is there. Nothing was published.
+
+  </Step>
+</Steps>
+
+## Let a coding agent write the client
+
+Paste this prompt into a coding agent. It writes the client in your project's language and stops before it publishes a real post.
 
 <AgentPrompt>
 
 ```text
-Add an OpenPost HTTP API client to this project, in the language it already uses.
+Add a PostMovo HTTP API client to this project, in the language it already uses.
 
 Read these pages before you write code:
 - https://postmovo.com/docs/automate/api/index.md
 - https://postmovo.com/docs/automate/api/publications.md
 - https://postmovo.com/docs/automate/api/reliability.md
+- https://postmovo.com/docs/automate/rate-limits.md
 The OpenAPI contract is at https://postmovo.com/openapi.json.
 
 Then:
-1. Read the base URL and bearer token from environment variables. Never put the token in source code, and never print its value in commands, logs or your replies.
-2. Add a function that creates a draft for the account IDs it is given, validates it, and publishes or schedules it.
+1. Read the API key from an environment variable. Use https://app.postmovo.com/api/v1 as the base address. Never put the key in source code, and never print its value in commands, logs or your replies.
+2. Add a function that creates a draft for the account IDs it is given, validates it, and schedules or publishes it.
 3. Send the revision with every change and an idempotency key with every retried write, as the reliability page describes.
-4. Follow the returned job and report each account's result.
-5. Show me a curl command that checks the token works, reading the token from its environment variable.
+4. Wait for Retry-After on a 429 response.
+5. Read the post again and report each channel's result.
+6. Show me a curl command that checks the key works, reading the key from its environment variable.
 
-Stop there. Do not publish or schedule a real post with my credentials until I ask.
+Stop there. Do not publish or schedule a real post with my key until I ask.
 ```
 
 </AgentPrompt>
 
-## Make your first request
+## How requests and answers look
 
-<Steps>
-  <Step title="Create a token.">
-    Open **Settings → You → Developer access**, name the token, and choose its access level. Pick **REST API read-only** (`api:read`) for reads or **REST API read and change** (`api:write`) for changes. Copy the token when it appears. It is shown once.
-  </Step>
-  <Step title="Send it as a bearer token.">
-
-Set `OPENPOST_TOKEN` to the token you copied. For self-hosting, replace the host before running the request.
-
-```sh
-curl https://app.postmovo.com/api/v1/workspaces \
-  -H "Authorization: Bearer $OPENPOST_TOKEN" \
-  -H "Accept: application/json"
-```
-
-  </Step>
-  <Step title="Pick a workspace.">
-    Use an ID from the response wherever an operation asks for `workspace_id`. A workspace-bound token cannot reach another workspace.
-  </Step>
-</Steps>
-
-## Choose token expiry
-
-Tokens expire after 90 days unless you choose otherwise. The **Expiration** menu in **Settings → You → Developer access** offers 30 days, 90 days, 1 year, a custom date, or **Never**.
-
-| Choice  | `POST /api-tokens` field       | Result                                                |
-| ------- | ------------------------------ | ----------------------------------------------------- |
-| Default | `expires_at` omitted or `null` | Expires after 90 days                                 |
-| Date    | `expires_at`                   | Expires then. The latest allowed date is one year out |
-| Never   | `never_expires: true`          | Works until you revoke it                             |
-
-Send either `expires_at` or `never_expires`, not both. A request with both fails with `400`.
-
-<Callout type="warning" title="A token that never expires is a standing key">
-  Anyone who gets it keeps access until you revoke it in **Settings → You → Developer access**.
-  Prefer a date, limit the token to one workspace, and store it in a secret manager. If your
-  organization sets a maximum token lifetime, that limit replaces **Never**.
-</Callout>
-
-Expired and revoked tokens fail with `401`. `openpost auth token list` shows a token without an expiry as `never`.
-
-## Store credentials
-
-- Put tokens in your platform's secret store, not in source code or command history.
-- Keep Hosted and self-hosted tokens separate.
-- Revoke a token when its integration stops running.
-- Use HTTPS for every remote instance.
-
-For what `401` and `403` mean, see [errors by status](/automate/api/reliability#handle-errors-by-status).
+- **Bodies** are JSON. Send `Content-Type: application/json` with every body.
+- **Times** are RFC 3339 with an offset, such as `2026-12-28T14:00:00+01:00`.
+- **Lists** take `limit` and `offset`, or a `cursor` where the reference names one.
+- **Errors** are `application/problem+json` with `status`, `title`, `detail` and a stable `code`. See [errors by status](/automate/api/reliability#handle-errors-by-status).
+- **Limits** depend on your plan. A request over the limit answers `429`. See [rate limits](/automate/rate-limits).
 
 ## Use the API reference
 
-The [API reference](/api-reference) lists every path, body, response, and header. Download the contract from [`/openapi.json`](/openapi.json) to generate a client.
+The [API reference](/api-reference) lists every path with its body, answer and headers. Download the OpenAPI document from [`/openapi.json`](/openapi.json) to generate a client or to load it into an API tool.
 
 <WhatsNext>
   <Card
     href="/automate/api/publications"
     icon="Send"
-    title="Create and publish posts"
-    description="Drafts, mentions, polls, and scheduling over HTTP."
+    title="Create and schedule posts"
+    description="Drafts, queues, exact times and YouTube videos."
   />
   <Card
     href="/automate/api/media"
     icon="ImageUp"
     title="Upload media"
-    description="The three-request upload flow."
+    description="Send an image or a video in three requests."
   />
   <Card
     href="/automate/api/reliability"
     icon="ShieldCheck"
-    title="Handle retries and jobs"
-    description="Revisions, idempotency keys, and errors."
+    title="Errors and retries"
+    description="Revisions, idempotency keys and status codes."
   />
 </WhatsNext>

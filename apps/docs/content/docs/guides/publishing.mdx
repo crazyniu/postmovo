@@ -1,141 +1,119 @@
 ---
-title: Write a post
-description: Write one post for several accounts, then tune each account's version, add media, threads, polls and mentions.
+title: Write a post for several channels
+description: Write one post in PostMovo, give each channel its own version, add media and tags, then queue it, share it now or pick a time.
 icon: PenLine
 ---
 
-Write in **All** to update every account that shares the post. Customize an account to change only its version. For a launch, you could use a short opening on X, a longer story on LinkedIn, and a vertical card on Instagram.
+Write once, then adjust the text or media for the channels that need it. PostMovo saves the post as you type and checks it against each network's rules before it goes out.
 
 <BeforeYouStart>
 
-- At least one [connected account](/guides/accounts)
-- Editor or admin access to the workspace
+- The Editor or Admin role in the workspace
+- At least one [connected channel](/guides/accounts)
 
 </BeforeYouStart>
 
-## Write and choose accounts
+## Write the post
 
 <Steps>
-  <Step title="Choose New post.">
-    The composer opens with your default Social Set, if you have one.
+  <Step title="Open the composer.">
+    Choose **New** at the top of the sidebar, or **New post** in **Publish**. The composer opens
+    over the page you are on. **Fill the window** in its title bar enlarges it.
   </Step>
-  <Step title="Pick the accounts.">
-    Open the account picker in the top corner. Select accounts one by one, choose **Select all**, or
-    pick a saved Social Set. Where available, **Format for** lets you choose a format such as an X
-    thread or an Instagram Story. Accounts marked **via Zernio** have their own [supported
-    formats](/self-hosting/integrations/zernio#what-you-can-publish). If the same profile appears
-    twice, select it only once.
+  <Step title="Choose the channels.">
+    A new post starts with all your channels, shown as pictures at the top. Select a picture to
+    remove that channel. Choose **+** to search your channels and tick others. On paid plans,
+    **Groups** picks a saved set of channels at once.
   </Step>
-  <Step title="Write in All.">
-    The preview on the right shows the post as it will look on one network. Switch it with the
-    account menu at the top of the preview, or hide it with the eye button.
+  <Step title="Write under All.">
+    Text and media on the **All** tab go to every chosen channel. The buttons under the text add
+    media, a snippet, an emoji, or bold, italic and list formatting for selected text.
   </Step>
-  <Step title="Fix anything flagged.">
-    If a tab shows **1 issue**, check for a missing title, long text, or unsupported media. Open
-    **Check before publishing** beside the publish button and choose **Edit** next to an issue. For
-    long text, try **Shorten with AI**. Press <Kbd>⌘ Z</Kbd> or <Kbd>Ctrl Z</Kbd> to undo.
+  <Step title="Fill in what a channel needs.">
+    Some channels ask for more: a YouTube channel needs a video, and its title and other settings
+    appear under the text. A tab shows how many issues its channel still has.
+  </Step>
+  <Step title="Send it.">
+    Choose **Add to Queue**, or open the menu beside it for **Share now** or **Custom time**. See
+    [Choose when it goes out](#choose-when-it-goes-out).
   </Step>
 </Steps>
 
-OpenPost saves as you type. When the header shows **Saved**, [schedule or publish the post](/guides/scheduling) or return to it later in **Posts → Drafts**. You can also show drafts in the sidebar.
+**Preview** in the title bar shows the post as each network will display it.
 
-Paste a URL and choose **Track** to [measure clicks on the published post](/guides/tracked-links). The preview shows the short address while the editor keeps your original.
+## Customize one channel
 
-## Customize one account
+Each chosen channel has its own tab beside **All**.
 
-Open the account tab and turn off **Shared content** with the link button. Edit the text or media for that account. Other accounts keep their versions.
+1. Open the channel's tab and turn off **Shared content**.
+2. Change the text or the media. The tab is now marked **custom**, and later edits on **All** leave this channel alone.
+3. To go back, turn **Shared content** on again, or open **⋯** and choose **Use shared** for the text or **Use shared media** for the media.
 
-- Turn **Shared content** back on to replace that account's text and media with the current version in **All**. Poll and link settings stay separate.
-- **Copy variant to…** copies this variant's text to other accounts.
-- **Apply media to…** reuses this version's media elsewhere.
-- **Platform settings** holds network-only options, such as a YouTube title, a Pinterest board, or the Instagram text card.
-- **Full preview** opens a larger preview of this version.
-
-## Write a thread
-
-Choose **Add post** under the text, or press <Kbd>⌘ Enter</Kbd> (<Kbd>Ctrl Enter</Kbd> on Windows and Linux) while typing. Each post in the thread gets its own text, media, and poll. Drag the handle to reorder, or choose **Remove post**. A thread needs at least two posts with text or media.
-
-Check each account’s preview. OpenPost joins the posts into one for networks without threads.
-
-<Screenshot
-  src="/docs/assets/screenshots/main-light.webp"
-  darkSrc="/docs/assets/screenshots/main-dark.webp"
-  alt="A two-post thread with a Lisbon tram photo in the first post and the Threads preview beside it."
-  caption="Switch accounts in the preview to see how each one will display the thread."
-/>
+**⋯** on a channel's tab also copies its version to other channels (**Copy variant to…**) and opens **Platform settings** for options that only that network has.
 
 ## Add media
 
-Choose the image button under the text to open **Add media**:
+Choose **Add media** under the text, drop files on the post, or paste an image. Pick files from your computer or from the [media library](/guides/media-library). Select **ALT** on an image to describe it for people who use screen readers.
 
-| Source                    | What you get                                                           |
-| ------------------------- | ---------------------------------------------------------------------- |
-| **Device**                | Files from your computer, up to 10 at a time                           |
-| **Library**               | Anything already in [Media](/guides/media-library)                     |
-| **Camera**                | A new photo, on devices with a camera                                  |
-| **Stock media**           | Free stock photos and video                                            |
-| **Make a meme**           | A captioned meme from a template ([how](/guides/visuals#make-a-meme))  |
-| **Start from a template** | A chat, receipt, or status image ([how](/guides/screenshot-templates)) |
-| **Design an image**       | A new [Image Editor](/image-editor) design                             |
-| **Create video**          | A new [Video Editor](/video-editor) project                            |
+Every network has its own limits on file type, size and length. The composer tells you when a file does not fit a channel. See [Media limits](/guides/media-limits).
 
-Files attach in the order you add them; drag to reorder. You can paste or drop images straight into the text area too. Before you upload a single video, you can trim its ends and crop it, and OpenPost converts it in your browser if a selected network needs a different file. See [Media limits](/guides/media-limits) for what each network accepts.
+## Write a thread
 
-In **All**, select an image to see it in full. Use the arrows to browse multiple images. Open an account tab to check that network's layout.
+Choose **Add post** under the text to add a second post, and repeat for more. Drag the handle beside a post to reorder the thread. On networks without threads, the composer joins the posts into one and says so.
 
-Choose **Edit** on a photo to open the Image Editor. **Replace image** puts the edited copy in the same position and keeps its alt text. **Back to post** leaves the attachment unchanged.
+## Tags, snippets and templates
 
-## Add a poll
+- **Tags** in the title bar labels the post, so you can filter **Publish** and **Insights** by campaign or topic. Type a new name to create a tag.
+- **Tools** in the title bar opens a side panel. **Use a template** starts from a ready post, and **Snippets** inserts text you use often, such as hashtags or a sign-off.
+- The same panel links the post to an AI assistant you connected. See [Connect an AI assistant](/guides/ai-assistant).
 
-Choose **Add poll** under the text. Enter a question and at least two options. Set the duration under **Voting closes after** and confirm with **Add poll**. You can add an introduction above the poll.
+Manage tags and snippets in **Settings**. See [Save ideas, tags and templates](/guides/ideas).
 
-Poll support varies by network. Choose a version for each account.
+## Choose when it goes out
 
-- **Native poll** lets people vote on the network.
-- **Custom poll** gives this account different options.
-- **Text version** adds the question and numbered options as plain text.
-- **Post without poll** posts the text and media only.
+| Choice           | What happens                                                                 |
+| ---------------- | ---------------------------------------------------------------------------- |
+| **Add to Queue** | Each channel takes its own next free posting time. The menu shows that time. |
+| **Share now**    | Publishes to every chosen channel right away.                                |
+| **Custom time**  | You pick one date and time for all channels.                                 |
+| **Save draft**   | Keeps the post in **Publish → Drafts** without a time.                       |
 
-You can save the draft at any time. To publish, choose a version for every account.
+For **Custom time**, type a time such as "tomorrow at 9am" or "in 3 hours", or pick a date and time. Times are in the workspace time zone.
 
-## Mention people and company pages
+Tick **Create another** to keep the composer open after each post.
 
-Type `@` in an account's version, followed by at least two letters, and choose a match. Bluesky finds people, Mastodon searches through your server, and LinkedIn finds a company page by its exact vanity name, such as `openpost`.
+<Callout title="Free plan limits">
+  On the Free plan each channel holds up to 10 scheduled posts, and you can have one scheduled
+  thread at a time. Paid plans have no such limit.
+</Callout>
 
-To mention the same person on every network, type `@` and the name in **All**, then choose **Add mention**. Check the **Mention name**, enter the handle on each network, and choose **Save and insert**. Next time, type `@` in **All** and pick the saved name. A network without a handle for that person gets the name as plain text.
+## Edit a post later
 
-Editing inside a mention turns it back into plain text. Undo brings it back.
+Select a queued post or a draft in **Publish** and choose **Edit**. Change it and choose **Save changes**. The menu beside that button moves a queued post back to drafts or deletes it.
 
-## More post settings
+<details>
+<summary>If the button will not let you continue</summary>
 
-The gear button in the header opens **Post settings**:
+- Hover over **Add to Queue** to read what is missing, then select it to jump to the first issue.
+- A channel marked **Locked on your plan** cannot be chosen until you upgrade or remove another channel.
+- If you edited a channel separately and then change **All**, PostMovo asks whether to copy the change to that channel too or keep its version.
 
-- **Version history** shows earlier saves of this post.
-- **Copy as draft** makes an independent copy.
-- In **Repost settings**, choose **Use workspace rules**, **Do not repost**, or **Custom** [reposts](/workflows) for this post.
-- **Send to client** asks a client to approve it first. See [client review](/guides/workspaces#send-a-post-to-a-client).
-
-## If something goes wrong
-
-- **This draft changed elsewhere** means someone saved another version, possibly in another tab. Your edits are still open. Choose **Save edits as a copy** to keep both, **Reload saved draft** to discard your edits, or **Overwrite saved draft** to replace the other version.
-- **If you are signed out while typing,** a **Sign in to keep working** dialog opens on the same page. Sign in and your edits save.
-- **If the browser closed before a save,** reopen the composer. OpenPost restores the text and says **Restored text that hadn't saved yet.**
-- **If an account is missing from the picker,** check the workspace switcher at the top of the sidebar, then [Accounts](/guides/accounts).
+</details>
 
 <WhatsNext>
   <Card
     href="/guides/scheduling"
-    title="Schedule posts"
-    description="Queue it, pick a time, or plan the week."
+    title="Set posting times"
+    description="Decide when each channel's queue posts."
   />
   <Card
-    href="/guides/ideas"
-    title="Create with Scratchpad"
-    description="Start from a rough idea instead."
+    href="/guides/calendar"
+    title="Plan in the calendar"
+    description="See the week and drag posts to new times."
   />
   <Card
-    href="/guides/visuals"
-    title="Text cards and memes"
-    description="Add a quick visual without an editor."
+    href="/guides/posts"
+    title="Find a post"
+    description="Check results and retry a failed channel."
   />
 </WhatsNext>

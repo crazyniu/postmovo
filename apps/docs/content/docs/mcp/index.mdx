@@ -1,28 +1,36 @@
 ---
-title: AI assistants
-description: Let ChatGPT, Claude, Codex, or another assistant work in your OpenPost workspace.
+title: Connect an AI assistant to PostMovo
+description: Use PostMovo's MCP server to let ChatGPT, Claude, Cursor, Codex or another assistant draft, schedule and report on your social media posts.
 icon: Bot
 full: true
 ---
 
+PostMovo is a social media MCP server as well as an app. Add one URL to your assistant, sign in, and it can read your queue, write drafts, schedule posts and tell you what went out. The assistant is your own: PostMovo has no built-in AI writer.
+
+```text
+https://app.postmovo.com/mcp
+```
+
 <BeforeYouStart>
 
-- An OpenPost workspace
-- An assistant that supports MCP, or a terminal for the CLI
+- A PostMovo account with at least one connected channel
+- An assistant that supports MCP (the Model Context Protocol)
 
 </BeforeYouStart>
 
 ## Connect in three steps
 
 <Steps>
-  <Step title="Open the setup guide for your assistant below." />
-  <Step title="Sign in and choose what it may do.">
-    For MCP, request `mcp:read` to review schedules. OAuth defaults to `mcp:full` if you omit the
-    scope. Full access also allows edits, drafts, and publishing within your permissions.
+  <Step title="Open the setup page for your assistant below.">
+    Each one shows where the URL goes in that product.
   </Step>
-  <Step title="Check the connection.">
-    Ask the assistant to list your workspaces and review one schedule without changes. If you grant
-    write access, ask for an unpublished draft and check it in OpenPost before scheduling.
+  <Step title="Sign in to PostMovo and choose Allow access.">
+    The page names the assistant, lists what it will be able to do, and lets you pick one workspace
+    or all of them.
+  </Step>
+  <Step title="Ask for something that changes nothing.">
+    Try "Show me everything scheduled this week." For a first write, ask for a draft and check it in
+    **Publish → Drafts**.
   </Step>
 </Steps>
 
@@ -34,7 +42,7 @@ full: true
     mark="/docs/clients/chatgpt.svg"
     monochrome
     title="ChatGPT"
-    description="Review schedules and write drafts."
+    description="Add PostMovo as a connection."
   />
   <FeatureTile
     href="/mcp/claude"
@@ -46,7 +54,7 @@ full: true
     href="/mcp/claude-desktop"
     mark="/docs/clients/claude.svg"
     title="Claude Desktop"
-    description="Use account settings or a local bridge."
+    description="The same connector, in the app."
   />
   <FeatureTile
     href="/mcp/grok"
@@ -63,11 +71,11 @@ full: true
   />
 </FeatureTiles>
 
-## Coding assistants
+## Editors and coding agents
 
 <FeatureTiles>
-  <FeatureTile href="/mcp/codex" mark="/docs/clients/codex.svg" title="Codex" />
   <FeatureTile href="/mcp/claude-code" mark="/docs/clients/claude.svg" title="Claude Code" />
+  <FeatureTile href="/mcp/codex" mark="/docs/clients/codex.svg" title="Codex" />
   <FeatureTile href="/mcp/cursor" mark="/docs/clients/cursor.svg" monochrome title="Cursor" />
   <FeatureTile href="/mcp/vs-code" mark="/docs/clients/vscode.svg" title="VS Code" />
   <FeatureTile
@@ -84,15 +92,37 @@ full: true
   <FeatureTile href="/mcp/hermes" mark="/docs/clients/hermes.png" title="Hermes Agent" />
 </FeatureTiles>
 
-- On Hosted, use `https://app.postmovo.com/mcp`. If your client limits the number of tools, use `https://app.postmovo.com/mcp/code`.
-- For a [self-hosted instance](/mcp/mcp-guide#connect-a-self-hosted-instance), use your public HTTPS origin or the local bridge for a private instance. Cloud connectors cannot reach `localhost` or a private network address.
+Any other MCP client works with the same URL. If it limits how many tools a server may list, use `https://app.postmovo.com/mcp/code`.
 
-## Choose a connection
+## What an assistant can do
 
-| Connection                    | You need                               | Use it for                                   |
-| ----------------------------- | -------------------------------------- | -------------------------------------------- |
-| [MCP](/mcp/mcp-guide)         | Remote HTTP MCP or a local MCP command | OpenPost tools inside a conversation         |
-| [OpenPost skill](/mcp/skills) | Agent Skills and terminal access       | OpenPost instructions for a coding assistant |
-| [CLI](/automate/cli)          | Terminal access                        | Scripts, CI, and exact command sequences     |
+| It can                                      | It cannot                                 |
+| ------------------------------------------- | ----------------------------------------- |
+| See your channels, posts, queue and results | See your social account passwords or keys |
+| Write drafts and add posts to your queue    | Connect or remove channels                |
+| Schedule, publish and delete posts          |                                           |
+| Upload images and videos                    |                                           |
+| Reply to and hide comments on your posts    |                                           |
 
-The skill teaches a coding assistant to use the CLI. Skip it when MCP already works. Building an application instead? Use the [SDK](/automate/sdk) or the [HTTP API](/automate/api).
+A read-only connection only sees. Posts an assistant created are labelled with its name in your queue, and you can disconnect it at any time in **Settings → Integrations**.
+
+<WhatsNext>
+  <Card
+    href="/mcp/mcp-guide"
+    icon="Plug"
+    title="MCP server guide"
+    description="The URL, sign-in, access levels and safety."
+  />
+  <Card
+    href="/mcp/mcp-guide/use-cases"
+    icon="ListChecks"
+    title="Prompts to try"
+    description="Reviews, drafts, scheduling and failed posts."
+  />
+  <Card
+    href="/automate"
+    icon="Braces"
+    title="Developers"
+    description="Build your own integration with the API."
+  />
+</WhatsNext>

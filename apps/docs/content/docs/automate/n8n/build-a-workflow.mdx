@@ -1,86 +1,86 @@
 ---
-title: Build a publishing workflow
-description: Create a draft from n8n input, validate it, schedule it, and check each account's result.
+title: Schedule social posts from an n8n workflow
+description: Build an n8n workflow that creates a PostMovo draft from your data, validates it, schedules it, uploads media and reads the result for each channel.
 icon: Workflow
 ---
 
 <BeforeYouStart>
 
-- The OpenPost node installed and an **OpenPost API** credential, as in [n8n workflows](/automate/n8n)
-- A token with **REST API read and change** access, limited to one workspace
+- The OpenPost node installed and an **OpenPost API** credential that points at PostMovo, as in [n8n node](/automate/n8n)
+- An API key with **REST API read and change** access, limited to one workspace
 
 </BeforeYouStart>
 
-Creating a post does not schedule or publish it.
+Creating a post does not schedule or publish it. Each step below is one node.
 
 <Steps>
   <Step title="Start with input.">
-    Use a Schedule Trigger for a recurring workflow, a Webhook for event-driven input, or any node
-    that returns content. Keep one intended post per input item.
+    Use a Schedule Trigger for a recurring workflow, a Webhook for input from another system, or any
+    node that returns content, such as an RSS or a spreadsheet node. Keep one intended post per
+    input item.
   </Step>
   <Step title="Create a draft.">
-    Add an OpenPost node and choose **Post → Create**. Map the workspace, internal title, content
-    profile, source text, and accounts from the incoming item. Leave the first run unpublished, then
-    open the draft in **Posts** and check its accounts, text, media, and settings. The package
-    includes a `create-draft` example. Replace its placeholder workspace and account IDs before you
-    run it.
+    Add the OpenPost node and choose **Post → Create**. Map the workspace, the internal title, the
+    content profile, the source text and the accounts from the incoming item. Run it once, then open
+    the draft under **Publish → Drafts** in PostMovo and check its channels and text.
   </Step>
   <Step title="Validate it.">
-    Add **Post → Validate** with the new post's ID. Stop the workflow or route the item for review
-    when it returns issues. Validate again at publish time, because account settings can change
-    after an earlier draft passed.
+    Add **Post → Validate** with the new post's ID. When it returns issues, stop the workflow or
+    route the item to a person.
   </Step>
   <Step title="Schedule or publish.">
-    Add **Post → Schedule** or **Post → Publish Now**, and pass the revision from the latest create,
-    update, or Set Variants result. Scheduling uses the saved `scheduled_at`. To use a workspace
-    slot, run **Posting Schedule → Get Next Available Slot** and update the post first.
+    Add **Post → Schedule** or **Post → Publish Now**, and pass the revision from the latest Create,
+    Update or Set Variants result. Schedule uses the saved `scheduled_at`: set it in **Post →
+    Create** or **Post → Update** as a time with an offset, such as `2026-12-28T14:00:00+01:00`.
   </Step>
   <Step title="Check the result.">
     When the action returns a job ID, use **Job → Get** until the job finishes. Then use **Post →
-    Get** or **Post → Get Events** to read each account's outcome. Keep the post and job IDs in the
-    workflow output.
+    Get** or **Post → Get Events** to read the result for each channel. Keep the post ID and the job
+    ID in the workflow output.
   </Step>
 </Steps>
 
+<Callout type="note" title="Channel queues">
+  The node schedules for an exact time. To give a post its channel's next posting time, call the
+  [queue request of the API](/automate/api/publications#schedule-or-publish) from n8n's HTTP Request
+  node.
+</Callout>
+
+## Give a channel its own text
+
+Add **Post → Set Variants** after Create. Send one variant per channel with its own body. The action replaces the saved variants, so include every channel you want to keep. For a YouTube video, the variant carries the title and the privacy setting, as in [Post a video to YouTube](/automate/api/publications#post-a-video-to-youtube).
+
 ## Upload media
 
-Use **Media → Upload Binary** when an earlier node returns an image or video as binary data.
+Use **Media → Upload Binary** when an earlier node returns an image or a video as binary data.
 
 <Steps>
   <Step title="Select the workspace." />
   <Step title="Set the binary property name.">
     Use the property that holds the file, such as `data`.
   </Step>
-  <Step title="Add alt text.">
-    Do this for images and video when the source does not supply it.
-  </Step>
+  <Step title="Add alt text.">Do this for images when the source does not supply it.</Step>
   <Step title="Run the node and keep the returned media ID.">
-    Map that ID into the post's or variant's media field.
+    Map that ID into the media field of the post or of a variant.
   </Step>
 </Steps>
 
-The node runs the full upload. A finished upload can still need processing, and quota, file type, and network limits are checked afterward. If OpenPost already holds identical media, the node returns it and uploads nothing.
+The node runs the full upload. File type, size and network limits are checked after the upload. If the workspace already holds the same file, the node returns it and uploads nothing. Your key is sent only to PostMovo, never to the file storage address.
 
-<Callout type="note" title="Self-hosted storage receives the token">
-  With local storage, which is the default for self-hosting, the upload target is an OpenPost
-  address and the node sends your credential to it. With cloud storage, the target is another host.
-  The node sends it only the headers OpenPost returned, never your token.
-</Callout>
-
-Use **Media → Get Many** to pick an existing library item instead of uploading another copy.
+Use **Media → Get Many** to pick a file that is already in the library.
 
 <WhatsNext>
   <Card
     href="/automate/n8n/reliability"
     icon="ShieldCheck"
-    title="Handle retries and failures"
+    title="Retries and failures"
     description="Make a rerun safe."
   />
   <Card
-    href="/automate/sdk/resources"
-    icon="ListTree"
-    title="SDK resources"
-    description="The same operations as code."
+    href="/automate/webhooks"
+    icon="Webhook"
+    title="Webhooks"
+    description="Start a workflow when a post publishes or fails."
   />
   <Card
     href="/api-reference"

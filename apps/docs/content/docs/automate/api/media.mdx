@@ -1,17 +1,17 @@
 ---
-title: Media uploads
-description: Upload an image or video in three requests, then attach it to a post.
+title: Upload images and videos with the API
+description: Upload an image or a video to PostMovo in three HTTP requests, get a media ID, attach it to a post and fit an image to one channel's limits.
 icon: ImageUp
 ---
 
 <BeforeYouStart>
 
-- A token with **REST API read and change** access, as in [HTTP API](/automate/api)
+- An API key with **REST API read and change** access, as in [Make your first request](/automate/api)
 - Your workspace ID, a local file, and `curl` and `jq`
 
 </BeforeYouStart>
 
-An upload takes three requests: create a session, send the bytes, complete the session. If the workspace already has identical ready media, the first response has `deduped: true`: use its `media_id` and skip the other two. In JavaScript, [`media.upload()`](/automate/sdk/posts#upload-and-attach-media) runs all three.
+An upload takes three requests: create a session, send the bytes, complete the session. If the workspace already holds the same file, the first answer has `deduped: true`. Use its `media_id` and skip the other two requests. In JavaScript, [`media.upload()`](/automate/sdk/posts#upload-and-attach-media) runs all three.
 
 <Steps>
   <Step title="Create a session.">
@@ -36,15 +36,15 @@ MEDIA_ID="$(printf '%s' "$SESSION_JSON" | jq -r '.media_id')"
 DEDUPED="$(printf '%s' "$SESSION_JSON" | jq -r '.deduped')"
 ```
 
-The response includes `media_id`, `deduped`, `complete_url`, and an `upload` object with a method, URL, and headers. The following steps only run when `DEDUPED` is `false`.
+The answer includes `media_id`, `deduped`, `complete_url` and an `upload` object with a method, an address and headers. The next steps run only when `DEDUPED` is `false`.
 
   </Step>
   <Step title="Send the bytes.">
 
-Use the exact method and headers from `upload`. A relative target is an OpenPost endpoint and needs your bearer token. An absolute target is external storage.
+Use the exact method and headers from `upload`. A relative address is a PostMovo endpoint and needs your key. An absolute address is file storage.
 
-<Callout type="warning" title="Never send your token to external storage">
-  Send an absolute target only the headers OpenPost returned for it.
+<Callout type="warning" title="Never send your key to file storage">
+  Send an absolute address only the headers the session returned for it.
 </Callout>
 
 ```bash
@@ -89,7 +89,7 @@ fi
   </Step>
   <Step title="Complete the session.">
 
-Completion starts validation and media processing.
+Completing starts the file checks and media processing.
 
 ```bash
 if [ "$DEDUPED" = "false" ]; then
@@ -103,62 +103,77 @@ if [ "$DEDUPED" = "false" ]; then
 fi
 ```
 
-Use the completion response's `id` in Publication or Rendition media fields.
-
-<Callout title="Files larger than 5 GB">
-  Storage accepts one request of at most 5 GB. For a larger file, send `accept_multipart: true` when
-  you create the session. When `upload.mode` is `multipart`, upload the file in the parts that
-  `upload.multipart` describes: sign them with `parts_url`, `PUT` each part to its signed URL, then
-  complete the session. The SDK and CLI do this for you.
-</Callout>
-
-<Callout title="Completing a large file">
-  OpenPost reads the whole stored file to verify it, which can take minutes for a large video. Send
-  `"accept_pending": true` with the completion request. For a file larger than 512 MiB, the server
-  then answers `202` with a `Retry-After` header and verifies the file in the background. Repeat the
-  same request after that many seconds until it returns `200` with the media. Without the flag, the
-  request waits for verification, and a proxy in front of the server may time it out. The SDK, CLI
-  and apps send the flag for you.
-</Callout>
-
-The [create upload session reference](/api-reference/media/create-media-upload-session) has the exact request and response schemas.
+Use the `id` from this answer in the `media` fields of a post or a rendition.
 
   </Step>
 </Steps>
 
-## Fit an image to a destination
-
-After uploading an image, call `POST /api/v1/media/{id}/prepare-image` with a connected `account_id`, its explicit `output_profile` from [capability resolution](/api-reference/capabilities/resolve-publishing-capabilities), and any destination `settings` used for that resolution. The account and image must belong to the same workspace, and the caller needs editor access. A scoped API token needs `media:write`.
+## Attach the media to a post
 
 ```json
 {
-  "account_id": "account_...",
-  "output_profile": "instagram.feed",
-  "alt_text": "The completed product import screen"
+  "workspace_id": "ws_...",
+  "title": "Import screen",
+  "content_profile": "image_post",
+  "source_text": "The new import screen.",
+  "social_account_ids": ["acc_telegram"],
+  "media": [{ "media_id": "MEDIA_ID", "alt_text": "Import screen with the completed file list" }]
 }
 ```
 
-OpenPost pads and downscales the image to the account's limits without cropping, and may re-encode it to fit formats and byte limits. JPEG padding is white; PNG and WebP keep transparent padding. Animated images are rejected. An image that cannot fit returns an error.
+Send this body to `POST /publications`, as in [Create a draft](/automate/api/publications#create-a-draft).
 
-The response has `status: "ready"` and a separate `media` object with its ID, `width`, `height`, and `parent_media_id`. Attach the returned ID explicitly: the original asset and existing posts are unchanged. Repeating the request reuses a matching copy. Validate the complete post separately before publishing.
+## Large files
+
+<Callout title="Files larger than 5 GB">
+  One upload request carries at most 5 GB. For a larger file, send `accept_multipart: true` when you
+  create the session. When `upload.mode` is `multipart`, upload the file in the parts that
+  `upload.multipart` describes: sign them with `parts_url`, `PUT` each part to its signed address,
+  then complete the session. The SDK and the command-line tool do this for you.
+</Callout>
+
+<Callout title="Completing a large file">
+  PostMovo reads the whole stored file to check it, which can take minutes for a large video. Send
+  `"accept_pending": true` with the completion request. For a file larger than 512 MiB, the answer
+  is then `202` with a `Retry-After` header, and the check continues in the background. Repeat the
+  same request after that many seconds until it answers `200` with the media.
+</Callout>
+
+The [create upload session reference](/api-reference/media/create-media-upload-session) has the exact request and answer.
+
+## Fit an image to a channel
+
+After you upload an image, call `POST /media/{id}/prepare-image` with a connected `account_id` and the `output_profile` you will post with.
+
+```json
+{
+  "account_id": "acc_telegram",
+  "output_profile": "telegram.post",
+  "alt_text": "Import screen with the completed file list"
+}
+```
+
+PostMovo pads and scales the image down to the channel's limits without cropping, and may save it in another format to fit a size limit. Animated images are refused. An image that cannot fit answers an error.
+
+The answer has `status: "ready"` and a separate `media` object with its own ID, `width` and `height`. Attach that ID yourself. The original file and existing posts do not change.
 
 <WhatsNext>
   <Card
     href="/automate/api/publications"
     icon="Send"
-    title="Create and publish posts"
+    title="Create and schedule posts"
     description="Attach the media ID to a draft."
   />
   <Card
     href="/guides/media-limits"
     icon="Ruler"
     title="Media limits"
-    description="File sizes and formats per network."
+    description="File sizes and formats for each network."
   />
   <Card
     href="/automate/api/reliability"
     icon="ShieldCheck"
-    title="Handle retries and jobs"
-    description="Reuse an Idempotency-Key safely."
+    title="Errors and retries"
+    description="Reuse an idempotency key safely."
   />
 </WhatsNext>

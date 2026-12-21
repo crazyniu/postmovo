@@ -1,6 +1,6 @@
 {
-  "title": "MCP",
+  "title": "MCP server",
   "icon": "Plug",
   "defaultOpen": true,
-  "pages": ["index", "media", "video-editing", "image-editing", "use-cases", "tool-reference"]
+  "pages": ["index", "use-cases", "media", "video-editing", "image-editing", "tool-reference"]
 }

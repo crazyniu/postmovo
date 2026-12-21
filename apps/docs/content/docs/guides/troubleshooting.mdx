@@ -1,73 +1,84 @@
 ---
 title: Troubleshooting
-description: Fix the problems people hit most, from accounts that will not connect to posts that did not publish.
+description: Fix the problems people hit most in PostMovo, such as a channel that will not connect, a post that did not publish or media a network rejects.
 icon: CircleQuestionMark
 ---
 
-Start with the message OpenPost shows on the post, account, or file. It usually names the fix.
+Start with the message PostMovo shows on the post, the channel or the file. It usually names the fix. If it does not, find your problem below.
 
-## An account will not connect
+## A channel will not connect
 
-1. Sign in to the network directly and check you can reach the profile, Page, or channel you want.
-2. In **Accounts**, try again and approve every permission it asks for, using the profile that manages the destination.
-3. For Bluesky, use your handle and an app password. For Mastodon, Pixelfed, and other servers, enter the server's public address, such as `mastodon.social`.
+1. Sign in to the network itself and check you can reach the page, profile or channel you want to post to.
+2. In PostMovo, connect again and approve every permission the network asks for. Use the account that manages that page or channel.
+3. If the network is not in the list, it is not open yet. Choose **Request a channel** to tell us you want it.
 
-If the network shows **Admin setup required**, a self-hosted administrator must add that network first. See [provider setup](/self-hosting/integrations). More detail is in [Connect accounts](/guides/accounts).
+If the list says your plan's channels are all in use, disconnect one or upgrade. X needs a paid plan. See [Plans, the free trial and billing](/guides/billing).
+
+More detail is in [Connect and manage channels](/guides/accounts).
+
+## A channel reads "Requires refreshing"
+
+PostMovo lost access to the channel, often because the network's sign-in expired or the password changed. Posts for that channel cannot go out until you fix it.
+
+Open **Settings → Channels**, open the channel's **⋯** menu and choose **Refresh connection**. Sign in to the network again and approve the permissions. Posts that failed meanwhile can be retried.
 
 ## A post did not publish
 
-Open **Posts → Failed** and select the post. Each failed account shows the network's reason. Fix it, for example by reconnecting the account or changing the media, then choose **Retry account**. Accounts that already published are not posted again. See [Retry a failed destination](/guides/posts#retry-a-failed-destination).
+Open **Publish → Sent**. Failed posts are at the top, each with the network's reason.
 
-For accounts marked **via Zernio**, check the destination profile and ask your instance admin to verify delivery in Zernio before retrying a timed-out post. OpenPost checks for a result when it has a post ID. If delivery is uncertain, it stops sending to avoid a duplicate. Ask your instance admin to [check the key and account access](/self-hosting/integrations/zernio#troubleshoot) if the account needs to reconnect.
+- **Retry** sends the post again to the channel that failed. Channels that already published are not posted to twice.
+- **Edit and retry** opens the post so you can change the text or media first.
+- **Reconnect channel** appears when the channel lost access.
 
-If the post is still **Scheduled**, it has not failed. Check its time and the workspace **Timezone** in **Settings → General**.
+A post that reads **Checking with** a network is not lost. The network did not confirm the result, and PostMovo checks before it retries, so the post is not published twice.
+
+If the post is still in **Queue**, it has not failed. Check its time, and whether the channel shows **Queue paused**. See [Pause a queue](/guides/scheduling#pause-a-queue).
+
+## The composer will not let me schedule
+
+Point at the greyed-out button: it says what is missing. The usual reasons:
+
+- A channel tab shows issues. Open the tab and fix what it lists, such as text that is too long or a missing video title.
+- On the Free plan, the channel already has ten scheduled posts, or you already have one scheduled thread. Save the post as a draft, or wait for one to go out.
+- The workspace requires approval and the post is not approved yet. See [approvals](/guides/approvals).
 
 ## A post went out at the wrong time
 
-Check the workspace timezone in **Settings → General → Timezone**. It can differ from your device timezone. Under **Settings → Posting schedule**, check **Vary each post’s time by**. Posts can go out earlier or later by up to that amount.
+Two time zones matter:
+
+- The workspace's, in **Settings → General → Timezone**. The calendar and custom times use it.
+- The channel's, in its posting schedule. Its queue times use it. See [Choose the time zone](/guides/scheduling#choose-the-time-zone).
+
+The time-zone menu on **Publish** only changes how times are shown on your device. It does not move any post.
 
 ## A network rejects my media
 
-- Check the file type, size, length, and number of attachments the composer shows for that account. See [Media limits](/guides/media-limits).
-- Make sure you attached the finished export, not an unfinished editor project.
-- Direct Instagram and Threads connections need a public HTTPS address to download the file from OpenPost. Zernio connections use direct uploads.
+Check the file type, size, length and number of attachments against what the network accepts. The composer names the problem on that channel's tab. See [Media limits](/guides/media-limits).
 
-Change that account's version or [export a new file](/video-editor), then retry only that account.
+Then change the media on that channel only, with [a version for that channel](/guides/publishing#customize-one-channel), and retry.
 
-## A file in Media shows an error
+## A channel is locked
 
-**Video processing failed.** means OpenPost could not prepare the video. Editors can choose **Try again** on the tile. **Couldn't process this file. Remove it and upload again.** means the image could not be read; export it again from its app and re-upload.
+**Locked on your plan** means the workspace has more channels than its plan allows, usually after a trial ended. The channel and its posts are still there. Upgrade to unlock it, or disconnect a channel you no longer need.
+
+## Comments or numbers are missing
+
+A newly connected channel needs a while to collect its first comments and results. If Community or Insights asks you to reconnect a channel, do it: the channel lost access. See [Reply to comments](/guides/inbox#if-comments-are-missing).
 
 ## I was asked to sign in again
 
-Sign-in sessions end after a while. When yours does, OpenPost opens **Sign in to keep working** on the same page. Your unsaved changes stay put and save once you sign in. If you signed in with the wrong account, choose **Use another account**.
+Sessions end after a while. PostMovo then shows **Sign in to keep working** on the same page. Sign in and carry on. If you signed in with the wrong account, choose **Use another account**.
 
 ## An invitation link does not work
 
-- **"This invitation is for … but you're signed in as …"**: choose **Use another account** and sign in with the invited email.
-- **"This invitation expired or was withdrawn"**: ask the person who invited you for a new one.
-- **"This invitation … was already accepted"**: you are already in. Choose **Open workspace**.
-
-## Inbox or Analytics is empty for an account
-
-Turn on **Inbox activity**, **Direct messages**, or **Analytics** for that account in **Accounts → ⋯ → Account details**. A new connection takes a little while to collect its first results. If the option asks for a permission, choose **Reconnect account**.
+- **The invitation is for another email than the one you are signed in with.** Choose **Use another account** and sign in with the invited email.
+- **The invitation expired or was withdrawn.** Ask the person who invited you for a new one.
+- **The invitation was already accepted.** You are already in. Choose **Open workspace**.
 
 ## I cannot change a setting
 
-Greyed-out settings mean you are not an admin of this workspace. Ask an admin. See [Settings](/guides/settings#if-something-goes-wrong).
-
-## A self-hosted server is not ready
-
-From the directory with your Compose file:
-
-```sh
-docker compose ps
-docker compose logs --tail=100 openpost
-curl -i http://localhost:8080/api/v1/ready
-```
-
-If the container stopped, read the error in the logs. If it runs but is not ready, check free disk space and access to the database and media folders. See [configuration](/self-hosting/configuration) and [backup and recovery](/self-hosting/maintenance) before changing storage or restoring data.
+A greyed-out setting means you are not an admin of this workspace. Ask an admin. See [Find a setting](/guides/settings).
 
 ## Get help
 
-If you are still stuck, email [support@postmovo.com](mailto:support@postmovo.com) with the network, what you did, and the exact message. On a failed post, **Copy diagnostic report** gives you the details to paste. Remove passwords, tokens, and private links before you share logs or screenshots.
+Still stuck? Open the menu at the bottom of the sidebar and choose **Help and support → Contact support**, or email [support@postmovo.com](mailto:support@postmovo.com). Tell us the network, what you did and the exact message. Leave passwords and private links out of screenshots.

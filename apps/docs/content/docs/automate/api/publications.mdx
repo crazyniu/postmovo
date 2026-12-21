@@ -1,17 +1,17 @@
 ---
-title: Create and publish posts over HTTP
-description: Create a draft, choose each account's version, then validate, publish, and read the result over HTTP.
+title: Schedule posts with the API
+description: Create a post over HTTP, add it to a channel's queue, schedule it for an exact time or publish it now, upload a video to YouTube and read each result.
 icon: Send
 ---
 
 <BeforeYouStart>
 
-- A token with **REST API read and change** access, as in [HTTP API](/automate/api)
-- Your workspace ID and the IDs of the connected accounts, from `GET /workspaces` and `GET /accounts`
+- An API key with **REST API read and change** access, as in [Make your first request](/automate/api)
+- Your workspace ID and the IDs of your channels, from `GET /workspaces` and `GET /accounts`
 
 </BeforeYouStart>
 
-The API calls a post a `Publication` and its version for one account a `Rendition`. A post owns the source text, schedule, and status. Each version belongs to one connected account.
+The API calls a post a `publication` and its version for one channel a `rendition`. The post owns the text, the time and the status. Each rendition belongs to one connected channel and records what happened there.
 
 ## Create a draft
 
@@ -23,65 +23,223 @@ curl https://app.postmovo.com/api/v1/publications \
   -X POST \
   -H "Authorization: Bearer $OPENPOST_TOKEN" \
   -H "Content-Type: application/json" \
-  -H "Idempotency-Key: release-2026-09-19-draft" \
+  -H "Idempotency-Key: release-2-4-draft" \
   --data '{
     "workspace_id": "ws_...",
-    "title": "Launch day",
+    "title": "Version 2.4",
     "content_profile": "short_text",
-    "source_text": "The new import flow is live.",
-    "social_account_ids": ["acc_linkedin", "acc_x"]
+    "source_text": "Version 2.4 is out. Imports now check every row before saving.",
+    "social_account_ids": ["acc_discord", "acc_telegram"]
   }'
 ```
 
   </Tab>
-  <Tab title="TypeScript">
+  <Tab title="TypeScript SDK">
 
 ```ts
-const draft = await openpost.publications.create({
+const draft = await openpost.posts.create({
   workspace_id: "ws_...",
-  title: "Launch day",
+  title: "Version 2.4",
   content_profile: "short_text",
-  source_text: "The new import flow is live.",
-  social_account_ids: ["acc_linkedin", "acc_x"],
+  source_text: "Version 2.4 is out. Imports now check every row before saving.",
+  social_account_ids: ["acc_discord", "acc_telegram"],
 });
 ```
 
   </Tab>
 </Tabs>
 
-Replace the `ws_...` and `acc_...` placeholders with your IDs. The `Idempotency-Key` makes a retry safe. Creating a post does not publish it. Omit `social_account_ids` for a draft without destinations. Pass `social_set_id` to start from a Social Set's accounts and defaults.
+Replace the `ws_...` and `acc_...` placeholders with your IDs. `title` is an internal name for the post. `content_profile` is the kind of post: `short_text`, `link_share`, `image_post`, `carousel`, `story`, `short_video`, `long_video` or `thread`.
 
-Raw HTTP requests record `creation_source: "api"`.
+The answer is the saved post with its `id`, its `revision` and one rendition per channel. Creating a post never publishes it. The `Idempotency-Key` makes a retry of the same request safe.
 
-## Select people and company mentions
-
-Search through the account that will publish the post:
+## Check the draft
 
 ```sh
-curl 'https://app.postmovo.com/api/v1/accounts/acc_bluesky/mentions?query=alice' \
+curl https://app.postmovo.com/api/v1/publications/pub_.../validate \
+  -X POST \
   -H "Authorization: Bearer $OPENPOST_TOKEN"
 ```
 
-For a Discord bot account, omit `query` to list roles and broadcast mentions. Type at least two characters to search for members.
+The answer has `valid` and a list of `issues`, such as text that is too long for a channel or a channel that must be reconnected.
 
-Use the returned stable `target` with its visible label in a segment's `settings.mentions`:
+## Schedule or publish
+
+Every action takes the `revision` you last read as `expected_revision`. If the post changed in the meantime, the request answers `409` and changes nothing.
+
+<Tabs group="schedule">
+  <Tab title="Exact time">
+
+Set `scheduled_at` when you create or update the post, then confirm with `/schedule`.
+
+```sh
+curl https://app.postmovo.com/api/v1/publications/pub_... \
+  -X PUT \
+  -H "Authorization: Bearer $OPENPOST_TOKEN" \
+  -H "Content-Type: application/json" \
+  --data '{"expected_revision": 1, "scheduled_at": "2026-12-28T14:00:00+01:00"}'
+
+curl https://app.postmovo.com/api/v1/publications/pub_.../schedule \
+  -X POST \
+  -H "Authorization: Bearer $OPENPOST_TOKEN" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: release-2-4-schedule" \
+  --data '{"expected_revision": 2}'
+```
+
+  </Tab>
+  <Tab title="Channel queue">
+
+Give every channel of the draft its next free posting time. This request needs a key with the **CLI and automation** access level.
+
+```sh
+curl https://app.postmovo.com/api/v1/publications/pub_.../queue \
+  -X POST \
+  -H "Authorization: Bearer $OPENPOST_TOKEN" \
+  -H "Content-Type: application/json" \
+  --data '{"expected_revision": 1}'
+```
+
+The answer lists the time each channel received in `destinations`.
+
+  </Tab>
+  <Tab title="Now">
+
+```sh
+curl https://app.postmovo.com/api/v1/publications/pub_.../publish-now \
+  -X POST \
+  -H "Authorization: Bearer $OPENPOST_TOKEN" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: release-2-4-publish" \
+  --data '{"expected_revision": 1}'
+```
+
+  </Tab>
+</Tabs>
+
+Each answer carries a `job_id` and the new `revision`. `POST /publications/{id}/cancel` stops a scheduled post before it goes out.
+
+<Callout type="warning" title="Publishing twice posts twice">
+  Send the same `Idempotency-Key` when you retry a publish. A new key for the same post can publish
+  it again.
+</Callout>
+
+On the Free plan a channel holds 10 scheduled posts. One more answers `402`.
+
+## Give a channel its own text
+
+`PUT /publications/{id}/renditions` replaces the saved renditions. Send every channel you want to keep.
+
+```sh
+curl https://app.postmovo.com/api/v1/publications/pub_.../renditions \
+  -X PUT \
+  -H "Authorization: Bearer $OPENPOST_TOKEN" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: release-2-4-variants" \
+  --data '{
+    "expected_revision": 1,
+    "renditions": [
+      { "social_account_id": "acc_discord", "body": "**Version 2.4 is out.** Imports now check every row." },
+      { "social_account_id": "acc_telegram", "body": "Version 2.4 is out. Imports now check every row before saving." }
+    ]
+  }'
+```
+
+`GET /accounts/{account_id}/destination-options` returns the settings a channel accepts. Read it before you send network-specific `settings`.
+
+## Post a video to YouTube
+
+<Steps>
+  <Step title="Upload the video.">
+    Follow [Upload media](/automate/api/media) with `mime_type` set to `video/mp4`. Keep the media
+    ID from the last answer.
+  </Step>
+  <Step title="Create the post with a title and a privacy setting.">
+
+```sh
+curl https://app.postmovo.com/api/v1/publications \
+  -X POST \
+  -H "Authorization: Bearer $OPENPOST_TOKEN" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: walkthrough-video-draft" \
+  --data '{
+    "workspace_id": "ws_...",
+    "title": "Import walkthrough",
+    "content_profile": "long_video",
+    "source_text": "A complete walkthrough of the new import flow.",
+    "social_account_ids": ["acc_youtube"],
+    "media": [{ "media_id": "MEDIA_ID", "role": "attachment" }],
+    "renditions": [
+      {
+        "social_account_id": "acc_youtube",
+        "profile": "long_video",
+        "title": "Import walkthrough",
+        "body": "A complete walkthrough of the new import flow.",
+        "description": "A complete walkthrough of the new import flow.",
+        "media": [{ "media_id": "MEDIA_ID", "role": "attachment" }],
+        "settings": {
+          "title": "Import walkthrough",
+          "description": "A complete walkthrough of the new import flow.",
+          "privacy": "private"
+        }
+      }
+    ]
+  }'
+```
+
+`privacy` is `private`, `unlisted` or `public`. Use `short_video` as the profile for a Short.
+
+  </Step>
+  <Step title="Validate, then schedule or publish.">
+    Use the requests above. A large video takes time to process on YouTube after PostMovo sends it.
+  </Step>
+</Steps>
+
+## Read the result for each channel
+
+Publishing runs in the background. Read the post after its time has passed:
+
+```sh
+curl https://app.postmovo.com/api/v1/publications/pub_... \
+  -H "Authorization: Bearer $OPENPOST_TOKEN"
+```
+
+Each rendition has a `status`, the `external_url` of the published post, and `error_message` with `error_retryable` when it failed. `GET /publications/{id}/events` lists what happened in order. To be told instead of asking, [add a webhook](/automate/webhooks).
+
+`POST /publications/{id}/retry-failed` retries the channels that failed and leaves the ones that succeeded alone.
+
+## List and filter posts
+
+```sh
+curl "https://app.postmovo.com/api/v1/publications?workspace_id=ws_...&status=scheduled&limit=20" \
+  -H "Authorization: Bearer $OPENPOST_TOKEN"
+```
+
+`platform`, `search`, `calendar_from` and `calendar_before` narrow the list. See [list publications](/api-reference/publications/list-publications).
+
+## Select people and company mentions
+
+Look up who a channel can mention. On Discord, a request without `query` lists roles, and a `query` of two or more characters searches members.
+
+```sh
+curl https://app.postmovo.com/api/v1/accounts/acc_discord/mentions \
+  -H "Authorization: Bearer $OPENPOST_TOKEN"
+```
+
+Put a returned `target` with its visible text into a segment's `settings.mentions`:
 
 ```json
 {
-  "body": "Hi @alice",
+  "body": "Hi @Launch crew",
   "settings": {
     "mentions": {
       "version": 1,
       "spans": [
         {
           "start": 3,
-          "end": 9,
-          "text": "@alice",
-          "target": {
-            "provider": "bluesky",
-            "kind": "person",
-            "id": "did:plc:ewvi7nxzyoun6zhxrhs64oiz"
-          }
+          "end": 15,
+          "text": "@Launch crew",
+          "target": { "provider": "discord", "kind": "role", "id": "555" }
         }
       ]
     }
@@ -89,126 +247,7 @@ Use the returned stable `target` with its visible label in a segment's `settings
 }
 ```
 
-- `start` and `end` are UTF-8 byte offsets, end excluded. In JavaScript, use `new TextEncoder().encode(prefix).length`, not string length.
-- The selected text must match exactly. Each field accepts up to 50 selections.
-- Choose targets per network. Bluesky supports people, Mastodon searches the connected instance, and LinkedIn looks up a company page by exact vanity name where the provider grants access. Permission and rate-limit failures come back as errors, not empty results.
-
-For an independent account version, put the text in `renditions[].segments[].body_override` and its annotations in that segment's `settings.mentions`. For a joined thread, pair each source's `body_override` with `source_overrides[].mentions`.
-
-When you edit, omitted metadata keeps existing selections and `spans: []` removes them. Safe text edits keep identities. An ambiguous edit fails without changing the draft, so send updated annotations.
-
-A literal qualified Mastodon address can trigger a mention without a selected token. Validation blocks publishing while a draft has unsupported mention choices.
-
-## Publish to an account connected through Zernio
-
-A workspace member with permission to connect accounts [signs in through a browser](/self-hosting/integrations/zernio#connect-an-account). An API token cannot start sign-in or manage the workspace key.
-
-`GET /accounts` identifies these connections with `publishing_backend: "zernio"`. Use the OpenPost account's `id` as `social_account_id`. The `platform` still names the social network. Leave the backend and the Zernio key out of your post request. WhatsApp Business supports message replies only.
-
-Use the account's resolved formats and settings. For example, an Instagram feed photo uses `image_post` with `instagram.feed`, one JPEG or PNG and no text card settings. Pinterest needs a numeric `board_id` string. YouTube needs a title and `privacy`. TikTok video (`tiktok.video`) and photo (`tiktok.photo`, 1–35 images) posts need `privacy_level` plus `content_preview_confirmed` and `express_consent_given` from the person publishing the post.
-
-OpenPost schedules and checks each destination separately. If a write times out, inspect the existing post before creating another one.
-
-## Text cards for Instagram and Pixelfed
-
-New direct Instagram and Pixelfed variants default to `text_card: "text_only"`. Social Set defaults are copied on creation, and explicit variant settings win. Existing variants are unchanged.
-
-Use `text_card: "always"` to prepend the card to attached media, or `"off"` to disable conversion:
-
-```json
-{
-  "social_account_id": "acc_instagram",
-  "output_profile": "instagram.feed",
-  "format_locked": true,
-  "settings": {
-    "text_card": "always",
-    "text_card_appearance": "dark",
-    "text_card_background": "gradient",
-    "text_card_rounded": true,
-    "text_card_shadow": true
-  }
-}
-```
-
-Appearance accepts `light` or `dark`; background accepts `solid`, `gradient` or `mesh`. Colors are six-digit hex values. Omit `text_card_color` and `text_card_color_end` to use the defaults. Read each `text_card_*` default from the resolved capability instead of hardcoding it. Use `instagram.story` for vertical Story cards. Reels are not converted. Text is limited to 2,200 characters and can span multiple images, within the destination's media count limit.
-
-`POST /api/v1/publications/preview-text-card` accepts `social_account_id`, effective `text`, `output_profile`, `attachment_count`, and the same `settings`. It returns private JPEG data URLs in `images` without saving media. MCP exposes this renderer through `preview_text_card`, returning image content directly.
-
-After saving, read `renditions[].segments[].output_media` for the ordered delivery assets. Generated entries have `role: "text_card"`. When editing or copying, keep using `media` for authored attachments and do not send generated cards back. Validation counts cards with the original media.
-
-## Shared polls
-
-Put a shared poll in a canonical segment's `settings.poll`. Choose a mode for each account; missing choices may save as a draft but block publishing.
-
-```json
-{
-  "segments": [
-    {
-      "body": "Help us plan.",
-      "settings": {
-        "poll": {
-          "question": "What should we build next?",
-          "options": [
-            { "id": "workflows", "text": "Workflows" },
-            { "id": "analytics", "text": "Better analytics" }
-          ],
-          "duration_seconds": 86400,
-          "destinations": {
-            "acc_x": { "mode": "native" },
-            "acc_bluesky": { "mode": "text" }
-          }
-        }
-      }
-    }
-  ]
-}
-```
-
-- `native` uses the shared poll.
-- `text` appends the question and numbered answers.
-- `omit` posts without a poll.
-- `custom` needs an independent `poll` object (question, options, duration) in that destination choice.
-- `legacy` keeps the destination's existing `poll_*` settings when you add a shared poll.
-
-Option IDs must be unique and stable. Each answer is one line, and commas stay part of it. `multiple` and `hide_totals` need native destination support. When editing or copying, preserve the whole `settings.poll` object and keep generated poll text out of `body_override`.
-
-## Validate and publish
-
-Validate the saved Publication before scheduling or publishing:
-
-```sh
-curl https://app.postmovo.com/api/v1/publications/pub_.../validate \
-  -X POST \
-  -H "Authorization: Bearer $OPENPOST_TOKEN" \
-  -H "Content-Type: application/json" \
-  --data '{}'
-```
-
-Send the `revision` from the latest response when you schedule, publish, cancel, update, or replace versions. This example publishes now, so its job can be polled to completion:
-
-```sh
-curl https://app.postmovo.com/api/v1/publications/pub_.../publish-now \
-  -X POST \
-  -H "Authorization: Bearer $OPENPOST_TOKEN" \
-  -H "Content-Type: application/json" \
-  -H "Idempotency-Key: release-2026-09-19-publish" \
-  --data '{"expected_revision": 3}'
-```
-
-A `409` means the post changed after revision 3. Read it again before you write.
-
-<Callout type="warning" title="Publishing twice posts twice">
-  Send the same `Idempotency-Key` when you retry a publish. A new key for the same post can publish
-  it again.
-</Callout>
-
-To publish later, set `scheduled_at` to a future RFC 3339 time when you create or update the Publication, then call `/schedule` with the latest revision. Do not wait synchronously for that job: it stays pending until the scheduled time.
-
-## Inspect each destination
-
-Read `GET /publications/{id}` after the job finishes. Check each Rendition's status, provider URL, and error fields. Use `GET /publications/{id}/events` when you need the ordered lifecycle history.
-
-Start with the [create Publication reference](/api-reference/publications/create-publication), then use the operation list to find update bodies, Rendition fields, filters, cancellation, deletion, and failed-destination retries.
+`start` and `end` are UTF-8 byte offsets with the end excluded, and `text` must match the body exactly. What a lookup returns depends on the network. A failed lookup answers an error, not an empty list.
 
 <WhatsNext>
   <Card
@@ -220,13 +259,13 @@ Start with the [create Publication reference](/api-reference/publications/create
   <Card
     href="/automate/api/reliability"
     icon="ShieldCheck"
-    title="Handle retries and jobs"
-    description="Revisions, keys, and errors."
+    title="Errors and retries"
+    description="Revisions, idempotency keys and status codes."
   />
   <Card
     href="/api-reference/publications/create-publication"
     icon="FileCode"
-    title="Create Publication reference"
-    description="Every field and response."
+    title="Create publication reference"
+    description="Every field and answer."
   />
 </WhatsNext>

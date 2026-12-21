@@ -1,42 +1,17 @@
 ---
-title: TypeScript SDK
-description: Install @getopenpost/sdk, authenticate with a developer token, and list your workspaces from Node.js, Bun, or Workers.
-icon: Braces
+title: TypeScript SDK for social media posting
+description: Install the TypeScript SDK, point it at PostMovo with an API key, and list your workspaces and channels from Node.js, Bun or Cloudflare Workers.
+icon: Package
 ---
 
 <BeforeYouStart>
 
-- Node.js 20 or newer, Bun, or Cloudflare Workers
-- An OpenPost account, Hosted or self-hosted
-- A developer token with `api:read` or `api:write` (step 2)
+- Node.js 20 or later, Bun, or Cloudflare Workers
+- A PostMovo account. The Free plan includes one API key.
 
 </BeforeYouStart>
 
-The SDK has no runtime dependencies and uses the platform `fetch`. For another language, or an operation it lacks, use the [HTTP API](/automate/api).
-
-Use this prompt to have a coding agent read the current SDK guides and add scheduling to your project without sending a real post.
-
-<AgentPrompt>
-
-```text
-Add OpenPost publishing to this project with the TypeScript SDK, @getopenpost/sdk.
-
-Read these pages before you write code:
-- https://postmovo.com/docs/automate/sdk/index.md
-- https://postmovo.com/docs/automate/sdk/posts.md
-- https://postmovo.com/docs/automate/sdk/reliability.md
-
-Then:
-1. Install @getopenpost/sdk with this project's package manager.
-2. Create one OpenPost client that reads OPENPOST_TOKEN and OPENPOST_WORKSPACE_ID from the environment. Never put the token in source code, and never print its value in commands, logs or your replies. Add both names to the example env file if the project has one.
-3. Add a function that creates a draft for the account IDs it is given, validates it, and schedules it for a given time.
-4. Store the post ID and job ID, and handle retries as the reliability page describes, so a rerun never posts twice.
-5. Tell me which token access to create in Settings > You > Developer access, and how to list my account IDs.
-
-Stop there. Do not publish or schedule a real post with my credentials until I ask.
-```
-
-</AgentPrompt>
+The SDK gives you typed calls for posts, media, channels and jobs. It has no runtime dependencies and uses the platform `fetch`. For another language, use the [HTTP API](/automate/api).
 
 ## Install
 
@@ -68,9 +43,9 @@ bun add @getopenpost/sdk
 </Tabs>
 
   </Step>
-  <Step title="Create a developer token.">
+  <Step title="Create an API key.">
 
-Open **Settings → You → Developer access** and create a token. Use one per integration, with the least access it needs, limited to one workspace, and with an expiry. See [token expiry](/automate/api#choose-token-expiry). Read it from an environment variable or secret store, never from source code.
+In PostMovo, open **Settings → API** and choose **New key**. Choose **REST API read and change**, one workspace and an expiration. See [API keys](/automate/authentication#create-an-api-key).
 
   </Step>
   <Step title="Create the client.">
@@ -79,95 +54,121 @@ Open **Settings → You → Developer access** and create a token. Use one per i
 import { OpenPost } from "@getopenpost/sdk";
 
 const openpost = new OpenPost({
+  baseUrl: "https://app.postmovo.com",
   token: process.env.OPENPOST_TOKEN,
   workspaceId: process.env.OPENPOST_WORKSPACE_ID,
 });
 ```
 
   </Step>
-  <Step title="List your workspaces.">
+  <Step title="List your workspaces and channels.">
 
 ```ts
 const workspaces = await openpost.workspaces.list();
 console.log(workspaces.map(({ id, name }) => ({ id, name })));
+
+const accounts = await openpost.accounts.list(workspaces[0].id);
+console.log(
+  accounts.map(({ id, platform, account_username }) => ({ id, platform, account_username })),
+);
 ```
 
-Use an ID from this response as `workspaceId`. A workspace-bound token cannot reach another workspace, even if your code passes its ID.
+Use a workspace `id` as `workspaceId`, and the account IDs when you create posts.
 
   </Step>
 </Steps>
 
+<Callout type="warning" title="Always set baseUrl">
+  Set `baseUrl` to `https://app.postmovo.com`, as shown. Without it the SDK contacts its own default
+  service, which is not PostMovo, and sends your key there.
+</Callout>
+
 ## Configure the client
 
-The default origin is `https://app.postmovo.com`. For self-hosting, set `baseUrl` to your OpenPost origin, without `/api/v1`:
+Pass options to the constructor, or set environment variables and call `new OpenPost()`.
 
-```ts
-const openpost = new OpenPost({
-  baseUrl: "https://social.example.com",
-  token: process.env.OPENPOST_TOKEN,
-  workspaceId: process.env.OPENPOST_WORKSPACE_ID,
-});
+| Option        | Environment variable    | Value                                   |
+| ------------- | ----------------------- | --------------------------------------- |
+| `baseUrl`     | `OPENPOST_URL`          | `https://app.postmovo.com`              |
+| `token`       | `OPENPOST_TOKEN`        | Your API key                            |
+| `workspaceId` | `OPENPOST_WORKSPACE_ID` | The workspace your calls use by default |
+
+`baseUrl` is the origin without `/api/v1`. `openpost.workspaceId()` returns the default workspace, so your code does not repeat the ID.
+
+## Let a coding agent add it
+
+<AgentPrompt>
+
+```text
+Add PostMovo publishing to this project with the TypeScript SDK, @getopenpost/sdk.
+
+Read these pages before you write code:
+- https://postmovo.com/docs/automate/sdk/index.md
+- https://postmovo.com/docs/automate/sdk/posts.md
+- https://postmovo.com/docs/automate/sdk/reliability.md
+
+Then:
+1. Install @getopenpost/sdk with this project's package manager.
+2. Create one client with baseUrl "https://app.postmovo.com" that reads OPENPOST_TOKEN and OPENPOST_WORKSPACE_ID from the environment. Never put the key in source code, and never print its value in commands, logs or your replies. Add both names to the example env file if the project has one.
+3. Add a function that creates a draft for the account IDs it is given, validates it, and schedules it for a given time.
+4. Store the post ID and job ID, and handle retries as the reliability page describes, so a rerun never posts twice.
+5. Tell me which API key to create under Settings > API, and how to list my account IDs.
+
+Stop there. Do not publish or schedule a real post with my key until I ask.
 ```
 
-You can set these environment variables instead of constructor options:
-
-| Variable                | Purpose                                      |
-| ----------------------- | -------------------------------------------- |
-| `OPENPOST_TOKEN`        | Developer token                              |
-| `OPENPOST_URL`          | OpenPost origin                              |
-| `OPENPOST_INSTANCE`     | Fallback name for the OpenPost origin        |
-| `OPENPOST_WORKSPACE_ID` | Default workspace ID                         |
-| `OPENPOST_WORKSPACE`    | Fallback workspace value shared with the CLI |
-
-The SDK refuses to send a token over plain HTTP. For a local self-hosted instance on a network you control, pass `allowInsecureHttp: true`.
-
-Records you create through the SDK show `creation_source: "sdk"`.
+</AgentPrompt>
 
 ## Read Inbox activity
 
+`openpost.inbox` reads the comments you see on the **Community** page of the app.
+
 ```ts
 const workspaceId = openpost.workspaceId();
-const reviews = await openpost.inbox.list({
+const page = await openpost.inbox.list({
   workspace_id: workspaceId,
-  kind: "review",
+  kind: "comment",
+  unread_only: true,
   limit: 50,
 });
 
-const receipt = await openpost.inbox.act("REVIEW_ID", {
+const receipt = await openpost.inbox.act("ITEM_ID", {
   workspace_id: workspaceId,
   action: "reply",
-  message: "Thanks for your feedback",
+  message: "Thanks for asking. The fix ships this week.",
   client_operation_id: crypto.randomUUID(),
 });
 await openpost.jobs.wait(receipt.job_id);
-const current = await openpost.inbox.get(workspaceId, "REVIEW_ID");
-console.log(current.item.subject?.review?.owner_reply?.state);
 ```
 
-Replace `REVIEW_ID` with an item `id` from the list. `list` and `get` read saved state, and `refresh` queues a new collection. Follow `next_cursor` to read older activity. See the [Inbox guide](/guides/inbox).
+Replace `ITEM_ID` with an item `id` from the list. Follow `next_cursor` to read older items.
 
 <Callout type="warning" title="Retries can reply twice">
   If the request is interrupted, keep the same `client_operation_id` and send the same action again.
   A new ID for the same reply can post it twice.
 </Callout>
 
+## What the SDK does not cover
+
+Channel queues and webhooks have no SDK method. Call the HTTP API for them with `fetch`: [add a post to the queue](/automate/api/publications#schedule-or-publish) and [manage webhooks](/automate/webhooks#manage-webhooks-from-the-api).
+
 <WhatsNext>
   <Card
     href="/automate/sdk/posts"
     icon="Send"
-    title="Create and publish posts"
-    description="Drafts, media, and scheduling."
-  />
-  <Card
-    href="/automate/sdk/resources"
-    icon="ListTree"
-    title="SDK resources"
-    description="Every method, parameter, and type."
+    title="Create and schedule posts"
+    description="Drafts, media, YouTube videos and exact times."
   />
   <Card
     href="/automate/sdk/reliability"
     icon="ShieldCheck"
-    title="Handle jobs and errors"
-    description="Rerun automation without posting twice."
+    title="Jobs and errors"
+    description="Rerun a job without posting twice."
+  />
+  <Card
+    href="/automate/sdk/resources"
+    icon="ListTree"
+    title="SDK reference"
+    description="Every method, parameter and type."
   />
 </WhatsNext>

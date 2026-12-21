@@ -1,87 +1,79 @@
 ---
-title: Media library
-description: Upload images, video and audio once, find them fast, and reuse them in any post or design.
+title: Reuse uploads from the media library
+description: Upload images and video once to the PostMovo media library, find them by name or tag, and attach them to any post. How Temporary and Trash work.
 icon: FolderOpen
 ---
 
-**Media** holds every file in the workspace: uploads, editor exports, memes, and screenshot images. Upload once, then reuse a file in any post or design.
+The **Media library** holds the images and videos of a workspace. Upload a file once, then attach it to as many posts as you like.
 
-<Screenshot
-  src="/docs/assets/screenshots/media-light.webp"
-  darkSrc="/docs/assets/screenshots/media-dark.webp"
-  alt="The Media page with Library, Temporary and Trash tabs above a grid of uploaded images."
-  caption="Library holds saved files; Temporary and Trash hold the rest."
-/>
+<BeforeYouStart>
+
+- The Editor or Admin role to upload, tag and delete files. Viewers can look.
+
+</BeforeYouStart>
 
 ## Upload files
 
-Choose **Add media** in the top corner, or drop files anywhere on the page. Up to 10 files at a time.
+Open **Media library** in the sidebar. Choose **Add media**, or drop files anywhere on the page. The upload dialog states the largest file it accepts for each type.
 
-| File type | Largest upload                        |
-| --------- | ------------------------------------- |
-| Video     | 16 GB                                 |
-| Images    | 50 MB, and at most 64 megapixels each |
-| Audio     | 50 MB                                 |
-
-Networks have their own, usually lower, limits; the composer checks them. See [Media limits](/guides/media-limits).
-
-Videos process after upload and their tile shows progress. If it fails, the tile says **Video processing failed.** with the reason; editors can choose **Try again**. An unreadable image shows **Couldn't process this file. Remove it and upload again.**
+Each network has its own, often lower, limits. The composer checks them when you attach a file to a post. See [Media limits](/guides/media-limits).
 
 ## Find a file
 
-Type in **Search media**. Long names are shortened on the tile; hover one to see the full name.
+- Type in **Search media** to search by file name.
+- Open the view options to show **Favorites only** or **Unused** files, to sort by **Newest**, **Oldest**, **Name** or **Size**, and to open **More filters**.
+- **Filter media by tag** shows the files with the tags you pick.
 
-Choose **View** to narrow and sort the grid:
+## Organize with tags and favorites
 
-- **Favorites** or **Unused** files only. Select the heart on a tile to make it a favorite.
-- **Filter media by tag**, or **More filters** for **Type**, **Source**, **Aspect ratio**, **Dimensions**, and a date range.
-- **Sort by** **Newest**, **Oldest**, **Name**, or **Size**, in a **Grid view** or a **List**.
+Choose **New tag** to create a tag and **Manage tags** to rename or delete tags. Deleting a tag leaves its files alone.
 
-Selecting several tags shows files that have all of them.
+To change several files at once, tick them and use the actions that appear: add tags, favorite them or delete them. Open a file's menu and choose **Favorite** to mark a single file.
 
-## Organize with tags
+<Callout title="Two kinds of tags">
+  Media tags sort files in the library. The tags you put on posts and ideas are a separate list. See
+  [tags for posts](/guides/ideas#label-posts-and-ideas-with-tags).
+</Callout>
 
-Choose **New tag** under the search box to create one, or **Manage tags** to rename and delete them. To tag files, choose **Select**, tick the files, and use the selection actions to add tags, favorite them, or move them to Trash.
+## Check one file
 
-Deleting a tag leaves its files alone. New uploads are untagged, unless you upload while a tag filter is on.
+Select a file to open **Media details**. There you can:
 
-## Inspect a file
-
-Select a file to open **Media details**. You can:
-
-- Write **Alt text**, so screen reader users know what the image shows. Posts that use the file pick it up.
-- Add **Tags**, and see where the file is **Used by**: posts, designs, and templates.
-- **Use in post**, **Download**, **Rename**, or **Replace file**.
-- Choose **Edit image** to open or resume a design. The original file stays in Media. You can also open a video in **Video Editor**.
-- **Edit a copy** of a meme or screenshot image, to change its fields and make a new version.
-
-To make a square photo, open the photo’s **⋯** menu in the library and choose **Crop**. Select **Square · 1:1**, position the frame, then choose **Apply crop**. For a single photo that fills the page, the page fits the crop. In a layered design, only the image layer changes.
+- Write **Alt text**, a description for people who use screen readers. Posts that use the file pick it up.
+- Add **Tags** and see under **Used by** which posts use the file.
+- **Rename**, **Duplicate**, **Download** or **Replace file**. A replaced file goes to Trash.
 
 ## Add media to a post
 
-In the composer, choose the image button under the text and pick **Library**. See [Write a post](/guides/publishing#add-media) for every source.
+There are two ways:
 
-When writing help is set up, OpenPost suggests alt text for an attached image that has none, using a small thumbnail and the post text. It never overwrites alt text you wrote or blocks the attachment. Read the suggestion before you publish.
+- **From the library.** Open a file's menu and choose **Use in post**. Or tick several files and choose **Use in post** to start one post with all of them.
+- **From the composer.** Choose **Add media** under the text and pick **Library**. See [Write a post](/guides/publishing#add-media).
 
-## Trash and cleanup
+## Temporary and Trash
 
-**Trash** keeps deleted files for seven days, with the date each one will go. Choose **Restore** to bring one back.
+The tabs at the top split the files into three groups.
 
-A file cannot be deleted while a post, design, template, or brand item uses it. **Used by** in its details shows what to change first.
+| Tab           | What it holds                                                | How long                                                                                 |
+| ------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| **Library**   | Files you uploaded here or chose to keep                     | Until you delete them                                                                    |
+| **Temporary** | Files you attached to one post without saving to the library | Moved to Trash after 14 days without use, or once the last post using them has published |
+| **Trash**     | Deleted files                                                | Deleted for good after 7 days                                                            |
 
-**Temporary** holds files you attached to one post without saving them to the library. OpenPost moves them to Trash after the post's last successful publish, or after 14 days without use. Favorites, tagged files, brand files, and anything a draft or scheduled post still uses stay put.
-
-Uploads, exports, edited copies, brand files, and custom fonts count toward the workspace's storage. Hidden design previews do not.
+To get a file back from **Trash**, choose **Restore** before the seven days are over.
 
 ## If something goes wrong
 
-- **If an upload is refused,** check its size against the table above. For a long video, export a smaller file from the [Video Editor](/video-editor).
-- **If a video stays on processing,** wait a minute, then reload.
-- **If a network rejects a file the library accepted,** it is outside that network's limits. See [Media limits](/guides/media-limits).
-- **If you cannot delete a file,** open its details and check **Used by**.
+- **An upload is refused.** The file is larger than the size the upload dialog names, or a type PostMovo does not accept.
+- **A network rejects a file the library accepted.** It is outside that network's limits. See [Media limits](/guides/media-limits).
+- **A file cannot be deleted.** A post still uses it. Open **Media details** and check **Used by**.
 
 <WhatsNext>
   <Card href="/guides/media-limits" title="Media limits" description="What each network accepts." />
-  <Card href="/image-editor" title="Image Editor" description="Turn a file into a design." />
-  <Card href="/video-editor" title="Video Editor" description="Cut and caption a video." />
+  <Card
+    href="/guides/publishing"
+    title="Write a post"
+    description="Attach media and adapt it per channel."
+  />
+  <Card href="/guides/ideas" title="Ideas and templates" description="Keep material for later." />
 </WhatsNext>

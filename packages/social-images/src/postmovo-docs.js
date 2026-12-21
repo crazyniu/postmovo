@@ -1,10 +1,13 @@
 // PostMovo documentation rules.
 //
-// The docs are upstream OpenPost's MDX, kept as upstream wrote it so syncs stay simple. The docs
-// build, the page catalogue and the Markdown copies for agents read these rules instead:
-// the product name readers see becomes PostMovo, and the pages PostMovo does not offer are left
-// out of the build. Code, commands, package names, environment variables and URLs are never
-// rewritten; only prose is.
+// The published developer and assistant docs (the docs home, `automate/` and `mcp/`) are written
+// for PostMovo in place (owner's decision, 2026-12-21). The hidden upstream sections stay as
+// upstream wrote them, and so does every other file that has not been rewritten.
+//
+// The docs build, the page catalogue and the Markdown copies for agents read these rules for all
+// of them: the product name readers see becomes PostMovo, and the pages PostMovo does not offer
+// are left out of the build. Code, commands, package names, environment variables and URLs are
+// never rewritten; only prose is. A rewritten page therefore names upstream only inside code.
 
 /** The public name, as in `config/public-brand.json`. */
 export const postmovoDocsName = "PostMovo";

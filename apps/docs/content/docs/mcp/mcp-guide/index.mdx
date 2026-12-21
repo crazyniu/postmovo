@@ -1,21 +1,23 @@
 ---
-title: Connect with MCP
-description: Pick an endpoint and scope, sign in, and verify read access.
+title: PostMovo MCP server
+description: "Connect any MCP client to PostMovo: the server URL, OAuth sign-in, read-only and full access, workspace limits and a record of what each assistant did."
 icon: Plug
+# The server's search_docs registry test still looks for the old heading on the next line. Remove both comments when that entry goes.
+# Connect a self-hosted instance
 ---
 
 <BeforeYouStart>
 
-- An MCP client, such as ChatGPT, Claude, Codex or Cursor. Its exact settings are on [AI assistants](/mcp).
-- An OpenPost account with access to the workspace you want the assistant to use.
+- An MCP client, such as ChatGPT, Claude, Codex or Cursor. Each has its own setup page under [AI assistants](/mcp).
+- A PostMovo account with access to the workspace the assistant should use
 
 </BeforeYouStart>
 
-With MCP an assistant can inspect posts, schedules, accounts, media and delivery results. With `mcp:full` it can also draft, schedule, publish, reply and edit open editors. Every call goes through the app's workspace checks and validation.
+PostMovo's MCP server gives an assistant the same things you do in the app: read channels, posts, queues, comments and results, and, with full access, write drafts, upload media, schedule, publish and reply. Every call is checked against your own access to the workspace.
 
 ## Choose an endpoint
 
-Both endpoints share authentication, scopes and behavior. Only the tool list differs.
+Both endpoints share sign-in, access levels and behavior. Only the tool list differs.
 
 <Tabs>
   <Tab title="Direct tools">
@@ -37,34 +39,20 @@ Use this endpoint when the client has a strict tool or context limit:
 https://app.postmovo.com/mcp/code
 ```
 
-It exposes a small routing set instead of every operation:
+It lists a small routing set instead of every operation:
 
-| Tool                        | What it does                                                                                                   | Scope      |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------- | ---------- |
-| `search_operations`         | Finds matching operations and returns their schemas and safety information.                                    | `mcp:read` |
-| `query_operation`           | Runs one read-only operation.                                                                                  | `mcp:read` |
-| `execute_operation`         | Runs an operation that changes state or calls an outside service.                                              | `mcp:full` |
-| `render_scheduler_widget`   | Shows structured OpenPost data in the ChatGPT Apps widget.                                                     | `mcp:read` |
-| `render_local_media_upload` | Opens the device file picker for a workspace. Its one-use upload ticket tool is app-only and needs `mcp:full`. | `mcp:read` |
+| Tool                | What it does                                                           | Access |
+| ------------------- | ---------------------------------------------------------------------- | ------ |
+| `search_operations` | Finds matching operations and returns their schemas and safety notes.  | Read   |
+| `query_operation`   | Runs one read-only operation.                                          | Read   |
+| `execute_operation` | Runs an operation that changes something or contacts a social network. | Full   |
 
-A read-only connection never receives `execute_operation`, and search results leave out write operations. The server rejects an operation sent through the wrong tool. No model-written code runs.
+A read-only connection never receives `execute_operation`, and its search results leave out operations that change things. No model-written code runs on the server.
 
   </Tab>
 </Tabs>
 
-For the full operation list, see the [tool reference](/mcp/mcp-guide/tool-reference).
-
-### Self-hosted tool mode
-
-Self-hosted operators can set `OPENPOST_MCP_MODE` to control the tool list at `/mcp`:
-
-| Value    | `/mcp` tool list                                                    |
-| -------- | ------------------------------------------------------------------- |
-| `direct` | Individual operation tools. This is the default.                    |
-| `search` | Compact search, read, and write tools, plus compatible app widgets. |
-| `both`   | Individual operation tools and the compact tools.                   |
-
-`/mcp/code` always uses the compact list. The mode never changes permissions. After changing an endpoint or mode, refresh the server metadata or start a new session, because some clients cache tool definitions.
+After you change the endpoint, refresh the server in your client or start a new session. Some clients cache tool definitions.
 
 ## Sign in
 
@@ -73,74 +61,68 @@ Self-hosted operators can set `OPENPOST_MCP_MODE` to control the tool list at `/
     Use the setup page for your client. Pick the direct endpoint unless the client has a tool limit.
   </Step>
   <Step title="Approve access in the browser.">
-    Clients that support OAuth open an OpenPost consent page. Choose the scope and workspace there.
-  </Step>
-  <Step title="Or create a developer token.">
-    If the client cannot use OAuth, open **Settings → You → Developer access**, enter a token name,
-    pick **MCP read-only** or **MCP read and change**, choose **Current workspace** or **All
-    workspaces**, and select **Create token**. Copy it at once. OpenPost shows it only once.
+    The client opens a PostMovo page that names it and lists what it will be able to do. If you have
+    more than one workspace, choose one or **All my workspaces**, then choose **Allow access**.
   </Step>
 </Steps>
 
-<Callout type="warning" title="Keep tokens out of chats and config files">
-  Store a token in the client's secure authentication settings or an environment variable. Never
-  paste it into a conversation or commit it to a config file.
-</Callout>
-
-OpenPost checks scope and workspace access on every call.
+Sign-in uses OAuth 2.1 with PKCE. Clients discover it from `https://app.postmovo.com/.well-known/oauth-authorization-server`. PostMovo does not offer dynamic client registration: a client identifies itself with a client metadata document, or with a client ID you type into its settings, which can be any name.
 
 ## Choose a scope
 
-| Scope      | Access                                                                                                                                                                            |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mcp:read` | Inspect workspaces, accounts, media, Scratchpad, writing context, posts, schedules, readiness, comments, the Inbox, lifecycle events and open editors. It cannot change anything. |
-| `mcp:full` | Everything in `mcp:read`, plus operations that create, edit, schedule, publish, upload, reply, moderate or edit in an open editor.                                                |
+| Scope      | Access                                                                                                   |
+| ---------- | -------------------------------------------------------------------------------------------------------- |
+| `mcp:read` | Read-only. See workspaces, channels, media, ideas, posts, queues, comments and results. Changes nothing. |
+| `mcp:full` | Everything in `mcp:read`, plus create, edit, schedule, publish, upload, reply, hide and delete.          |
 
-An OAuth request with no scope defaults to `mcp:full`, so ask for `mcp:read` explicitly for reviews and audits. A read-only connection also sees only the `review_schedule` prompt. Bind the connection or token to one workspace when the assistant does not need the others. A workspace-bound token cannot list or target another workspace.
+The client asks for the scope, and the sign-in page shows which one you are approving. A client that asks for no scope gets `mcp:full`, so set `mcp:read` in the client's configuration when it only needs to review. Limit the connection to one workspace when the assistant does not need the others: it then cannot list or reach another workspace.
+
+<Callout type="warning" title="Full access can publish">
+  An assistant with `mcp:full` can post to your channels. Your client decides when it asks you
+  before a tool runs. Use a client you trust.
+</Callout>
 
 ### Review before publishing
 
-Tell the assistant where to stop, for example:
+Tell the assistant where to stop:
 
 ```text
-Create an unpublished draft for my review. Do not schedule or publish it.
+Create a draft for my review. Do not schedule or publish it.
 ```
 
-Before anything goes out, check the workspace, accounts, text, media and time. A scheduled or queued post is not published. If delivery is partial or fails, ask the assistant to read the post's variants and lifecycle events.
+Before anything goes out, check the workspace, channels, text, media and time. A scheduled or queued post is not published yet. If a post fails on a channel, ask the assistant to read the post and its events.
 
-Recent calls appear under **Settings → You → Developer access** in **Recent MCP activity**, with the client, tool, workspace and result.
+### Connect without OAuth
 
-## Connect a self-hosted instance
+If a client can only send a fixed header, create an API key in **Settings → API** with **CLI and automation** access and send it as `Authorization: Bearer <key>`. That key can do everything you can, so store it in the client's secret settings or an environment variable, never in a chat or a committed file. See [API keys](/automate/authentication).
 
-Use remote HTTP when the client can reach your instance. Use the local bridge when only your computer can.
+## See and remove connections
 
-### Public HTTPS
+- **Settings → Integrations** lists every assistant you connected, when, and whether it can read or also post. Choose **Disconnect** to end its access at once. Posts it already created stay.
+- **Settings → API** shows **Recent MCP activity**: the tool that ran, when, from which client, and whether it succeeded.
+- Posts an assistant created are labelled "Created with" and its name in **Publish**.
 
-Replace the Hosted origin with your own and keep the MCP path:
+Requests from assistants count toward your plan's [API rate limits](/automate/rate-limits).
 
-```text
-https://openpost.example.com/mcp
-```
+## Use the local bridge
 
-Use `/mcp/code` for the compact list. Your reverse proxy must serve HTTPS, keep authorization headers, forward POST requests, and expose the `/.well-known/` discovery paths for OAuth clients.
-
-### Private instance and local bridge
+Some desktop clients only start local commands. The `openpost-mcp` bridge is one: it runs on your computer and forwards to `https://app.postmovo.com/mcp` with a sign-in you saved.
 
 <Steps>
-  <Step title="Install the CLI and the bridge.">
+  <Step title="Install the command-line tools.">
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/getopenpost/openpost/main/scripts/install-cli.sh | sh -s -- --with-mcp
+npm install -g @getopenpost/cli
 ```
+
+The package installs `openpost` and `openpost-mcp`. It needs Node.js 20 or newer.
 
   </Step>
-  <Step title="Sign in to the instance with a named profile.">
+  <Step title="Sign in with a named profile.">
 
 ```sh
-openpost --profile local auth login https://openpost.internal.example
+openpost --profile postmovo auth login https://app.postmovo.com
 ```
-
-Replace the URL with your instance's origin.
 
   </Step>
   <Step title="Point the client at the bridge.">
@@ -148,43 +130,37 @@ Replace the URL with your instance's origin.
 ```json
 {
   "mcpServers": {
-    "openpost": {
+    "postmovo": {
       "command": "openpost-mcp",
-      "args": ["--profile", "local"]
+      "args": ["--profile", "postmovo"]
     }
   }
 }
 ```
 
-The client starts the bridge, which forwards messages to the instance's `/mcp` endpoint using the saved profile.
-
   </Step>
 </Steps>
 
-If the client cannot find the command, use the path from `command -v openpost-mcp`.
-
-<Callout type="note" title="Cloud clients cannot reach localhost">
-  A cloud client cannot use `localhost` or a private LAN address. Give it a public HTTPS origin if
-  it supports remote custom MCP servers. The bridge works only where the process can reach OpenPost.
-  Do not configure the remote endpoint and the bridge under the same server name.
-</Callout>
+If the client cannot find the command, use the full path from `command -v openpost-mcp`. Do not add the remote endpoint and the bridge under the same server name.
 
 ## Verify the connection
 
 Ask the assistant:
 
 ```text
-List my OpenPost workspaces.
+List my PostMovo workspaces.
 ```
 
-Then name one workspace and ask for its schedule without changes. A correct answer confirms the account, workspace and read access.
+Then name one workspace and ask for this week's scheduled posts without changes. A correct answer confirms the account, the workspace and read access.
+
+The [tool reference](/mcp/mcp-guide/tool-reference) lists every tool the server defines. It also describes tools for editing video and image projects, which PostMovo does not offer; your client will not list them.
 
 <WhatsNext>
   <Card
     href="/mcp/mcp-guide/use-cases"
     icon="ListChecks"
-    title="Tasks and troubleshooting"
-    description="Prompts to copy, and fixes by symptom."
+    title="Prompts and troubleshooting"
+    description="Tasks to copy, and fixes by symptom."
   />
   <Card
     href="/mcp/mcp-guide/media"

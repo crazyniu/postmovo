@@ -1,50 +1,30 @@
 ---
-title: Command-line interface
-description: Install the openpost CLI, sign in to your instance, and choose a workspace so you can script posting.
+title: Social media CLI for PostMovo
+description: Install the openpost command-line tool, sign in to PostMovo and choose a workspace, so you can draft, schedule and check social posts from a terminal.
 icon: Terminal
 ---
 
 <BeforeYouStart>
 
-- An OpenPost account on Hosted or a self-hosted instance
+- A PostMovo account. The Free plan is enough.
 - Linux, macOS on Apple silicon, or Windows on x64
-- Node.js 20 or newer, only for the npm install
+- Node.js 20 or later
 
 </BeforeYouStart>
 
-The `openpost` CLI controls a running instance. For a long-running JavaScript service, use the [SDK](/automate/sdk). For a visual workflow, use [n8n](/automate/n8n).
+The `openpost` command-line tool works with your PostMovo workspace from a terminal or a CI job. For a long-running JavaScript service, use the [TypeScript SDK](/automate/sdk). For a visual workflow, use [n8n](/automate/n8n).
 
 <Steps>
-  <Step title="Install the CLI.">
-
-<Tabs group="install">
-  <Tab title="npm">
-
-The npm package downloads the matching release binary and checks its SHA-256 checksum.
+  <Step title="Install the tool.">
 
 ```sh
 npm install -g @getopenpost/cli
 ```
 
-  </Tab>
-  <Tab title="Install script">
-
-For Linux and macOS on Apple silicon. It installs `openpost` to `~/.local/bin`, or to `/usr/local/bin` when run as root or when that folder is not writable.
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/getopenpost/openpost/main/scripts/install-cli.sh | sh
-```
-
-  </Tab>
-  <Tab title="Binary">
-
-Download `openpost-cli-<os>-<arch>` from [GitHub Releases](https://github.com/getopenpost/openpost/releases), make it executable, and put it on your `PATH` as `openpost`. Builds exist for Linux (x64 and arm64), macOS (arm64), and Windows (x64, `.exe`).
-
-  </Tab>
-</Tabs>
+The package downloads the program for your system and checks its SHA-256 checksum. The command it installs is named `openpost`.
 
   </Step>
-  <Step title="Sign in.">
+  <Step title="Sign in to PostMovo.">
 
 <Tabs group="login">
   <Tab title="Browser">
@@ -54,18 +34,18 @@ openpost auth login https://app.postmovo.com
 ```
 
   </Tab>
-  <Tab title="Headless">
+  <Tab title="No browser">
 
-Print a verification URL and code instead of opening a browser.
+Print a verification address and a code instead of opening a browser.
 
 ```sh
 openpost auth login https://app.postmovo.com --device
 ```
 
   </Tab>
-  <Tab title="CI token">
+  <Tab title="API key">
 
-Pass a developer token through stdin. Create one in **Settings → You → Developer access**.
+Pass an [API key](/automate/authentication#create-an-api-key) through standard input. Choose the **CLI and automation** access level for the key.
 
 ```sh
 printf '%s\n' "$OPENPOST_TOKEN" | \
@@ -75,7 +55,7 @@ printf '%s\n' "$OPENPOST_TOKEN" | \
   </Tab>
 </Tabs>
 
-Replace the address with your own for a self-hosted instance. The CLI keeps the token in your OS keyring.
+The tool keeps the key in your system keyring.
 
   </Step>
   <Step title="Choose a workspace.">
@@ -86,41 +66,45 @@ openpost workspace use personal
 openpost account list
 ```
 
-Replace `personal` with a name or ID from the list. The choice belongs to the active profile.
+Replace `personal` with a name or ID from the list. `account list` shows the channels you can post to.
 
   </Step>
 </Steps>
 
-<Callout type="warning" title="A pasted token is a secret">
-  Pipe it from a secret store, as above. Shell history keeps anything typed on a command line.
+<Callout type="warning" title="Always give the PostMovo address">
+  Sign in with `https://app.postmovo.com`, or set `OPENPOST_INSTANCE` to it. Without an address the
+  tool contacts its own default service, which is not PostMovo, and sends your key there.
 </Callout>
 
-## Keep several instances apart
+## Change the context for one command
 
-The CLI stores named profiles. Use them to keep Hosted, staging, and self-hosted credentials separate:
+Every command accepts `--workspace`, `--profile`, `--instance` and `--token`. Add `--json` for output a script can read.
 
 ```sh
-openpost instance add hosted https://app.postmovo.com
-openpost instance use hosted
-openpost instance health
+openpost --workspace marketing --json post list
 ```
 
-For one command, override the profile, instance, workspace, or token with `--profile`, `--instance`, `--workspace`, or `--token`. Social accounts are connected in the web app, under **Accounts**. The CLI never collects network credentials.
+Channels are connected in the PostMovo app, under **Channels**. The tool never asks for a network's password. Three networks can be connected today: YouTube, Discord and Telegram.
 
-Other commands: `workspace create <name>` makes a workspace and selects it, `account rename <account> --slug <new-slug>` changes an account's short name, and `billing status`, `billing checkout <plan>`, and `billing portal` manage the Hosted plan. Run `openpost doctor` to check your local setup without contacting the instance. `openpost completion bash` (or `zsh`, `fish`, `powershell`) prints a shell completion script. Records you create show `creation_source: "cli"`. For every command and flag, see the [command reference](/automate/cli/reference).
+`openpost doctor` checks your local setup without sending a request. `openpost completion bash` (or `zsh`, `fish`, `powershell`) prints a shell completion script.
+
+<Callout type="note" title="Commands that do not apply to PostMovo">
+  The [command reference](/automate/cli/reference) lists every command the tool has. Change your
+  plan in the app under **Settings → Plans and billing**, not with the `billing` commands.
+</Callout>
 
 <WhatsNext>
   <Card
     href="/automate/cli/publishing"
     icon="Send"
-    title="Create and publish posts with the CLI"
-    description="Posts, threads, media, and scheduling."
+    title="Create and schedule posts"
+    description="Text, images, video and exact times."
   />
   <Card
     href="/automate/cli/scripts-and-ci"
     icon="ScrollText"
     title="Scripts and CI"
-    description="JSON output and unattended profiles."
+    description="JSON output and a key from a secret store."
   />
   <Card
     href="/automate/cli/reference"

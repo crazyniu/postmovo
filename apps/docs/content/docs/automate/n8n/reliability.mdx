@@ -1,55 +1,67 @@
 ---
-title: Handle n8n retries and failures
-description: Make n8n workflows safe to rerun, and trace every error back to its input item.
+title: n8n retries and failed posts
+description: "Make an n8n workflow for PostMovo safe to run again: idempotency keys, automatic retries, rate limits, and how to trace a failed item and retry it."
 icon: ShieldCheck
 ---
 
+<BeforeYouStart>
+
+- A workflow that creates posts, as in [Build a publishing workflow](/automate/n8n/build-a-workflow)
+
+</BeforeYouStart>
+
 ## Idempotency keys
 
-Every write action sends an `Idempotency-Key`. Leave the **Idempotency Key** field empty and the node builds one from the n8n execution ID, the action, and the item's position. Use your own value when the same input must always map to one post, for example an ID from your source system.
+Every action that changes something sends an `Idempotency-Key`. Leave the **Idempotency Key** field empty and the node builds one from the n8n execution ID, the action and the item's position. Set your own value when the same input must always map to one post, for example an ID from your source system.
 
-Reuse a key only for the same action with the same input. A different payload under a used key returns a conflict.
+Reuse a key only for the same action with the same input. A different input under a used key answers a conflict.
 
 <Callout type="warning" title="A new execution can create a second draft">
-  The automatic key includes the execution ID. Retries inside one execution are safe. Re-running the
-  whole workflow from the start gets new keys and can create the post again. Set your own key, or
-  resume from the saved post ID.
+  The automatic key includes the execution ID. Retries inside one execution are safe. Running the
+  whole workflow again gets new keys and can create the post again. Set your own key, or continue
+  from the saved post ID.
 </Callout>
 
 ## Automatic retries
 
-The node retries up to three attempts when no response arrives, and on `429`, `502`, `503`, and `504`. It retries a write only when the action sends an idempotency key, which every write action does. Revision conflicts are not transient. Read the post again, then keep the other person's change, apply yours, or stop for review.
+The node tries up to three times when no answer arrives, and on `429`, `502`, `503` and `504`. A revision conflict is not retried. Read the post again, then keep the other change, apply yours or stop for review.
+
+## Rate limits
+
+Each node action sends at least one API request, and a loop over many items sends many. All your keys share one [request limit](/automate/rate-limits) that depends on your plan. For a large batch, add a Wait node or use the Loop Over Items node with a small batch size.
 
 ## Multiple items
 
-An output item stays linked to the input item that produced it. Turn on continue-on-fail only when later nodes can tell error items apart and handle them safely.
+An output item stays linked to the input item that produced it. Turn on continue-on-fail only when later nodes can tell error items apart and handle them.
 
 ## Diagnose a failed item
 
-Errors include the OpenPost `X-Request-ID` when the server returns one. Store it with the n8n execution ID, and never log the token or the full credential.
+An error includes the `X-Request-ID` of the answer when there is one. Store it with the n8n execution ID. Never log the API key.
 
 <Steps>
   <Step title="Read the job.">Use **Job → Get** if the action returned a job ID.</Step>
-  <Step title="Read the post.">Use **Post → Get** and check each account's status and error.</Step>
+  <Step title="Read the post.">Use **Post → Get** and check each channel's status and error.</Step>
   <Step title="Read its events.">
-    Use **Post → Get Events** for the network's error and the attempt history.
+    Use **Post → Get Events** for the network's error and the list of attempts.
   </Step>
   <Step title="Retry only what failed.">
     Run **Post → Retry Failed Variants** after you fix the reported problem.
   </Step>
 </Steps>
 
+A plan limit, such as scheduled posts on the Free plan, answers `402`. Retrying does not help; the message names the limit.
+
 <WhatsNext>
   <Card
     href="/automate/n8n/build-a-workflow"
     icon="Workflow"
     title="Build a publishing workflow"
-    description="The full draft-to-published flow."
+    description="From draft to published."
   />
   <Card
     href="/automate/api/reliability"
     icon="ShieldCheck"
-    title="API retries and jobs"
+    title="API errors and retries"
     description="The rules the node follows."
   />
   <Card

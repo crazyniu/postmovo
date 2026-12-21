@@ -1,24 +1,29 @@
 ---
-title: Connect Antigravity
-description: Use the OpenPost local bridge from Antigravity.
+title: Connect Antigravity to PostMovo
+description: Use PostMovo from Google Antigravity through the local MCP bridge, so its agent can review your queue and draft or schedule social media posts.
 icon: antigravity
 ---
 
 <BeforeYouStart>
 
 - Antigravity installed
-- An OpenPost account with access to the workspace you want to use
-- The `openpost-mcp` bridge installed and signed in with the `local` profile, for Hosted or a self-hosted instance your computer can reach
+- Node.js 20 or newer, for the bridge
+- A PostMovo account with access to the workspace you want to use
 
 </BeforeYouStart>
 
-The bridge avoids remote-authentication differences between Antigravity surfaces.
+Antigravity starts MCP servers as local commands, so it connects through the `openpost-mcp` bridge on your computer.
 
 ## Add the bridge
 
 <Steps>
-  <Step title="Install and authenticate.">
-    Follow [the local bridge setup](/mcp/mcp-guide#connect-a-self-hosted-instance) to install `openpost-mcp` and sign in with the `local` profile. Use your Hosted or self-hosted origin during login.
+  <Step title="Install the bridge and sign in.">
+
+```sh
+npm install -g @getopenpost/cli
+openpost --profile postmovo auth login https://app.postmovo.com
+```
+
   </Step>
   <Step title="Open the MCP configuration.">
     Open **Settings > Customizations > Open MCP Config**, or **MCP Servers > Manage > View raw config** in the IDE.
@@ -28,9 +33,9 @@ The bridge avoids remote-authentication differences between Antigravity surfaces
 ```json
 {
   "mcpServers": {
-    "openpost": {
+    "postmovo": {
       "command": "openpost-mcp",
-      "args": ["--profile", "local"]
+      "args": ["--profile", "postmovo"]
     }
   }
 }
@@ -40,7 +45,7 @@ Save and refresh the MCP servers, or restart the app.
 
   </Step>
   <Step title="Check the connection.">
-    Ask, "List my OpenPost workspaces," then name one and request its schedule without making changes.
+    Ask, "List my PostMovo workspaces," then name one and ask for its queue without making changes.
   </Step>
 </Steps>
 
@@ -48,6 +53,21 @@ Save and refresh the MCP servers, or restart the app.
 
 **Antigravity cannot find the command.** Use the full path from `command -v openpost-mcp` as `command`.
 
-**Authentication fails.** Sign in again with the same profile. The bridge must run as the user who saved those credentials.
+**Authentication fails.** Sign in again with the same profile. The bridge must run as the computer user who saved the sign-in.
 
 See Google's [Antigravity setup guide](https://codelabs.developers.google.com/getting-started-google-antigravity) for the MCP configuration controls.
+
+<WhatsNext>
+  <Card
+    href="/mcp/mcp-guide/use-cases"
+    icon="ListChecks"
+    title="Prompts to try"
+    description="Reviews, drafts, scheduling and failed posts."
+  />
+  <Card
+    href="/mcp/mcp-guide#use-the-local-bridge"
+    icon="Plug"
+    title="The local bridge"
+    description="How it signs in and forwards requests."
+  />
+</WhatsNext>
