@@ -9,7 +9,7 @@ const home: typeof en = {
 			'{count}のSNSへの投稿や動画を、1つのカレンダーからまとめて予約。自分の手でも、ChatGPTやClaude経由でも使えます。{free}チャンネルまで無料です。'
 	},
 	hero: {
-		title: 'SNSの予約投稿を、ひとつの場所で',
+		title: 'SNSの予約投稿を、[ひとつの場所で]',
 		sub: '一度書いた投稿を{count}のSNSに予約して、コメントに返信し、成果を確認。自分で進めても、ChatGPTやClaudeに任せてもかまいません。',
 		cta: '無料で始める',
 		note: '{free}チャンネルまで無料',
@@ -59,7 +59,7 @@ const home: typeof en = {
 	},
 	assistant: {
 		eyebrow: 'MCP・API・エージェント',
-		title: 'AIアシスタントから計画して投稿',
+		title: '[AIアシスタント]から計画して投稿',
 		text: 'PostMovoをChatGPTやClaudeに接続すれば、会話しながら投稿を運用できます。接続するときに、読み取り専用かフルアクセスかを選べます。',
 		askLabel: '質問：',
 		ask: '「今月、反応がよかった投稿は？」と聞けば、アシスタントがPostMovoから数字を読み取ります。',
@@ -90,7 +90,7 @@ const home: typeof en = {
 		price: '1チャンネルあたりの月額（年払い）'
 	},
 	cta: {
-		title: 'SNSの投稿を予定どおりに',
+		title: 'SNSの投稿を[予定どおりに]',
 		note: 'クレジットカードは不要です。{free}チャンネルまで無料。'
 	},
 	faq: {

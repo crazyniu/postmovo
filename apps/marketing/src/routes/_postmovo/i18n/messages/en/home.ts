@@ -7,7 +7,7 @@ const home = {
 			'Schedule posts and videos to {count} social networks from one calendar, by hand or through ChatGPT and Claude. Free for up to {free} channels.'
 	},
 	hero: {
-		title: 'Schedule and publish your social media from one place',
+		title: 'Schedule and publish your social media [from one place]',
 		sub: 'Write a post once, queue it for {count} networks, answer comments and see what works. Do it yourself, or let ChatGPT or Claude do it for you.',
 		cta: 'Get started for free',
 		note: 'Free for up to {free} channels',
@@ -57,7 +57,7 @@ const home = {
 	},
 	assistant: {
 		eyebrow: 'MCP · API · Agents',
-		title: 'Plan and post from your AI assistant',
+		title: 'Plan and post [from your AI assistant]',
 		text: 'Connect PostMovo to ChatGPT or Claude and run your posting from a conversation. You choose read-only or full access when you connect.',
 		askLabel: 'Ask:',
 		ask: '“What were my top posts this month?” Your assistant reads the numbers from PostMovo.',
@@ -90,7 +90,7 @@ const home = {
 		price: 'a month per channel, billed yearly'
 	},
 	cta: {
-		title: 'Put your social media on a schedule',
+		title: 'Put your social media [on a schedule]',
 		note: 'No card needed. Free for up to {free} channels.'
 	},
 	faq: {

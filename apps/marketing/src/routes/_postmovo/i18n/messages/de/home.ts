@@ -9,7 +9,7 @@ const home: typeof en = {
 			'Plane Beiträge und Videos für {count} soziale Netzwerke in einem Kalender, selbst oder über ChatGPT und Claude. Kostenlos für bis zu {free} Kanäle.'
 	},
 	hero: {
-		title: 'Plane und veröffentliche deine Social-Media-Beiträge an einem Ort',
+		title: 'Plane und veröffentliche deine Social-Media-Beiträge [an einem Ort]',
 		sub: 'Schreib einen Beitrag einmal, plane ihn für {count} Netzwerke ein, beantworte Kommentare und sieh, was funktioniert. Mach es selbst oder überlass es ChatGPT oder Claude.',
 		cta: 'Kostenlos starten',
 		note: 'Kostenlos für bis zu {free} Kanäle',
@@ -59,7 +59,7 @@ const home: typeof en = {
 	},
 	assistant: {
 		eyebrow: 'MCP · API · Agenten',
-		title: 'Plane und poste mit deinem KI-Assistenten',
+		title: 'Plane und poste [mit deinem KI-Assistenten]',
 		text: 'Verbinde PostMovo mit ChatGPT oder Claude und steuere deine Beiträge im Chat. Beim Verbinden wählst du zwischen Lesezugriff und Vollzugriff.',
 		askLabel: 'Fragen:',
 		ask: '„Welche Beiträge liefen diesen Monat am besten?“ Dein Assistent liest die Zahlen aus PostMovo.',
@@ -91,7 +91,7 @@ const home: typeof en = {
 		price: 'pro Kanal und Monat bei jährlicher Abrechnung'
 	},
 	cta: {
-		title: 'Bring deine Social-Media-Beiträge in den Zeitplan',
+		title: 'Bring deine Social-Media-Beiträge [in den Zeitplan]',
 		note: 'Keine Karte nötig. Kostenlos für bis zu {free} Kanäle.'
 	},
 	faq: {

@@ -11,9 +11,11 @@
 	import Faq, { type FaqItem } from './Faq.svelte';
 	import IdeasMock from './IdeasMock.svelte';
 	import InboxMock from './InboxMock.svelte';
+	import Marked from './Marked.svelte';
 	import TeamMock from './TeamMock.svelte';
 	import TerminalMock from './TerminalMock.svelte';
 	import { coverSources } from './cover-sources';
+	import { heroField } from './hero-field';
 	import { currentLocale, fill, localize, messages } from './i18n';
 	import { siteLocale } from './i18n/locales';
 	import { countUp, play, reveal } from './motion';
@@ -53,51 +55,21 @@
 		[79, 72],
 		[86, 92]
 	];
-	// `depth` is how far a tile follows the pointer, in pixels: nearer tiles move more.
+	// A dark brand colour would not show as a glow on the dark page, so those tiles glow white.
+	const glow = (hex: string) => {
+		const value = Number.parseInt(hex.slice(1), 16);
+		const light = ((value >> 16) & 255) * 0.3 + ((value >> 8) & 255) * 0.59 + (value & 255) * 0.11;
+		return light < 60 ? '#ffffff' : hex;
+	};
+	// `depth` is how far a tile leans with the pointer, in pixels: nearer tiles move more. The
+	// pointer behaviour itself is `heroField`.
 	const tiles = channelList.map((channel, index) => ({
 		channel,
 		x: spots[index % spots.length]?.[0] ?? 0,
 		y: spots[index % spots.length]?.[1] ?? 0,
-		depth: 8 + ((index * 5) % 4) * 5
+		depth: 8 + ((index * 5) % 4) * 5,
+		glow: glow(channel.color)
 	}));
-
-	// The tiles lean towards the pointer on wide screens with a mouse. `--px` and `--py` run from
-	// -1 to 1 across the hero; the CSS turns them into each tile's own shift.
-	function follow(node: HTMLElement) {
-		if (
-			!matchMedia('(hover: hover) and (min-width: 1180px)').matches ||
-			matchMedia('(prefers-reduced-motion: reduce)').matches
-		)
-			return;
-		let frame = 0;
-		const set = (x: number, y: number) => {
-			node.style.setProperty('--px', x.toFixed(3));
-			node.style.setProperty('--py', y.toFixed(3));
-		};
-		const move = (event: PointerEvent) => {
-			cancelAnimationFrame(frame);
-			frame = requestAnimationFrame(() => {
-				const box = node.getBoundingClientRect();
-				set(
-					((event.clientX - box.left) / box.width - 0.5) * 2,
-					((event.clientY - box.top) / box.height - 0.5) * 2
-				);
-			});
-		};
-		const leave = () => {
-			cancelAnimationFrame(frame);
-			set(0, 0);
-		};
-		node.addEventListener('pointermove', move);
-		node.addEventListener('pointerleave', leave);
-		return {
-			destroy() {
-				cancelAnimationFrame(frame);
-				node.removeEventListener('pointermove', move);
-				node.removeEventListener('pointerleave', leave);
-			}
-		};
-	}
 
 	const assistants = ['chatgpt', 'claude', 'cursor', 'codex', 'gemini-cli', 'github-copilot']
 		.map((slug) => agents.find((agent) => agent.slug === slug))
@@ -157,25 +129,30 @@
 {/snippet}
 
 <div class="pm-site pm-page">
-	<section class="pm-home-hero" use:follow>
+	<section class="pm-home-hero" use:heroField>
+		<span class="pm-home-spot" data-field-spot aria-hidden="true"></span>
 		<div class="pm-wrap pm-home-hero-inner">
-			<ul class="pm-home-float" aria-label={t.hero.channelsLabel}>
+			<ul class="pm-home-float" data-field-tiles aria-label={t.hero.channelsLabel}>
 				{#each tiles as tile, index (tile.channel.slug)}
 					<li
+						data-depth={tile.depth}
 						style:inset-inline-start="{tile.x}%"
 						style:top="{tile.y}%"
 						style:--i={index}
 						style:--d={tile.depth}
+						style:--x={tile.x}
+						style:--y={tile.y}
+						style:--glow={tile.glow}
 					>
-						<a href={localize(`/channels/${tile.channel.slug}`)} title={channelName(tile.channel)}
-							><ChannelTile platform={tile.channel.slug} size={30} /><span class="sr-only"
+						<a href={localize(`/channels/${tile.channel.slug}`)}
+							><ChannelTile platform={tile.channel.slug} size={30} /><span class="pm-home-tip"
 								>{channelName(tile.channel)}</span
 							></a
 						>
 					</li>
 				{/each}
 			</ul>
-			<h1 class="pm-enter">{t.hero.title}</h1>
+			<h1 class="pm-enter"><Marked text={t.hero.title} /></h1>
 			<p class="pm-home-sub pm-enter" style:--i={1}>{fill(t.hero.sub, counts)}</p>
 			<a class="pm-btn pm-btn--primary pm-btn--lg pm-enter" style:--i={2} href={signupUrl}
 				>{t.hero.cta}<ArrowRight aria-hidden="true" /></a
@@ -301,7 +278,7 @@
 			<div class="pm-home-assistant" use:reveal>
 				<div class="pm-home-assistant-copy">
 					<span class="pm-home-label">{t.assistant.eyebrow}</span>
-					<h2 id="pm-assistant-title">{t.assistant.title}</h2>
+					<h2 id="pm-assistant-title"><Marked text={t.assistant.title} /></h2>
 					<p>{t.assistant.text}</p>
 					<dl>
 						<div>
@@ -462,7 +439,7 @@
 	<section class="pm-home-block pm-home-block--last" aria-labelledby="pm-cta-title">
 		<div class="pm-wrap">
 			<div class="pm-home-cta" use:reveal={{ kind: 'zoom' }}>
-				<h2 id="pm-cta-title">{t.cta.title}</h2>
+				<h2 id="pm-cta-title"><Marked text={t.cta.title} /></h2>
 				<a class="pm-btn pm-btn--primary pm-btn--lg" href={signupUrl}
 					>{t.hero.cta}<ArrowRight aria-hidden="true" /></a
 				>
@@ -500,8 +477,38 @@
 			transform: translate3d(7%, 9%, 0) scale(1.15);
 		}
 	}
+	/* Under the pointer the grid lights up (`heroField` moves it and sets `data-lit`). */
+	.pm-home-spot {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		background-image:
+			linear-gradient(rgb(255 255 255 / 0.2) 1px, transparent 1px),
+			linear-gradient(90deg, rgb(255 255 255 / 0.2) 1px, transparent 1px),
+			radial-gradient(
+				circle 300px at var(--mx, 50%) var(--my, 50%),
+				rgb(168 85 247 / 0.2),
+				transparent
+			);
+		background-size:
+			72px 72px,
+			72px 72px,
+			auto;
+		background-position:
+			center top,
+			center top,
+			0 0;
+		mask-image: radial-gradient(circle 260px at var(--mx, 50%) var(--my, 50%), #000, transparent);
+		opacity: 0;
+		transition: opacity 0.6s var(--pm-ease);
+	}
+	.pm-home-spot:global([data-lit]) {
+		opacity: 1;
+		transition-duration: 0.25s;
+	}
 	.pm-home-hero-inner {
 		position: relative;
+		z-index: 1;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
@@ -527,9 +534,19 @@
 		text-wrap: pretty;
 	}
 	.pm-home-note {
-		margin-top: 16px;
+		margin-top: 18px;
 		color: var(--pm-faint);
-		font-size: 0.95rem;
+		font-family: var(--pm-font-mono);
+		font-size: 0.8rem;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+	}
+	/* The mono face has no Chinese, Japanese or Korean glyphs, and its wide spaces look wrong
+	   between them: those languages keep the text face. */
+	:global(:is(:lang(zh), :lang(ja), :lang(ko))) .pm-home-note {
+		font-family: inherit;
+		font-size: 0.92rem;
+		letter-spacing: 0;
 	}
 	.pm-home-float {
 		display: flex;
@@ -539,7 +556,16 @@
 		order: 5;
 		margin-top: 34px;
 	}
+	/* A tile under the pointer, with its name, lies over its neighbours. The list items are only
+	   positioned on wide screens; in the row it is the link that is raised. */
+	.pm-home-float li:hover,
+	.pm-home-float li:focus-within,
+	.pm-home-float a:hover,
+	.pm-home-float a:focus-visible {
+		z-index: 2;
+	}
 	.pm-home-float a {
+		position: relative;
 		display: grid;
 		place-items: center;
 		width: 52px;
@@ -554,6 +580,32 @@
 	.pm-home-float a:hover {
 		scale: 1.1;
 		border-color: var(--pm-line-strong);
+	}
+	/* The channel's name, under its tile, for whoever points at it or tabs to it. */
+	.pm-home-tip {
+		position: absolute;
+		top: calc(100% + 9px);
+		left: 50%;
+		padding: 4px 9px;
+		border: 1px solid var(--pm-line);
+		border-radius: 8px;
+		background: #0e0e0e;
+		color: var(--pm-fg);
+		font-size: 0.78rem;
+		font-weight: 600;
+		line-height: 1.2;
+		white-space: nowrap;
+		pointer-events: none;
+		opacity: 0;
+		translate: -50% -4px;
+		transition:
+			opacity 0.18s,
+			translate 0.25s var(--pm-spring);
+	}
+	.pm-home-float a:hover .pm-home-tip,
+	.pm-home-float a:focus-visible .pm-home-tip {
+		opacity: 1;
+		translate: -50% 0;
 	}
 	/* On a full page load the tiles pop in one after another. */
 	:global(html.landing) .pm-home-float a {
@@ -676,9 +728,10 @@
 	.pm-home-label {
 		margin-bottom: 10px;
 		color: var(--pm-pink);
-		font-size: 0.8rem;
-		font-weight: 700;
-		letter-spacing: 0.09em;
+		font-family: var(--pm-font-mono);
+		font-size: 0.78rem;
+		font-weight: 600;
+		letter-spacing: 0.07em;
 		text-transform: uppercase;
 	}
 	.pm-home-copy h3 {
@@ -1140,6 +1193,11 @@
 		letter-spacing: -0.03em;
 		text-wrap: balance;
 	}
+	/* On the coloured band the key words stay white: only the face changes. */
+	.pm-home-cta h2 :global(.pm-em) {
+		background: none;
+		color: inherit;
+	}
 	.pm-home-cta p {
 		margin-top: 16px;
 		color: rgb(255 255 255 / 0.8);
@@ -1157,17 +1215,84 @@
 			display: block;
 			margin: 0;
 		}
-		/* Each tile drifts on its own beat and leans towards the pointer (`follow`). */
+		/* `cqw` and `cqh` below are percent of the tile area, which is how the tiles are placed. */
+		.pm-home-float {
+			container-type: size;
+		}
 		.pm-home-float li {
 			position: absolute;
-			translate: calc(var(--px, 0) * var(--d) * 1px) calc(var(--py, 0) * var(--d) * 1px);
-			transition: translate 0.8s var(--pm-ease);
-			animation: pm-float calc(4.6s + var(--i) * 0.41s) ease-in-out calc(var(--i) * -1.3s) infinite
-				alternate;
 		}
 		.pm-home-float a {
 			width: 60px;
 			height: 60px;
+			/* Each tile drifts on its own beat. The drift is on the link and uses `translate` and
+			   `rotate`, so it adds to what `heroField` does to the list item. */
+			animation: pm-home-drift calc(5.2s + var(--i) * 0.47s) ease-in-out calc(var(--i) * -1.7s)
+				infinite alternate;
+		}
+		.pm-home-float li:nth-child(even) a {
+			animation-direction: alternate-reverse;
+		}
+		.pm-home-float a:hover,
+		.pm-home-float a:focus-visible {
+			animation-play-state: paused;
+		}
+		/* A ring leaves one tile after another, like a post going out to each channel in turn. */
+		.pm-home-float a::after {
+			content: '';
+			position: absolute;
+			inset: -1px;
+			border: 1.5px solid var(--glow);
+			border-radius: inherit;
+			opacity: 0;
+			pointer-events: none;
+			animation: pm-home-ping 9.1s ease-out calc(var(--i) * 0.7s + 2.4s) infinite;
+		}
+		/* On a full page load the tiles fly out from behind the headline to their places. */
+		:global(html.landing) .pm-home-float a {
+			animation:
+				pm-home-burst 1s var(--pm-spring) calc(var(--i) * 38ms + 180ms) both,
+				pm-home-drift calc(5.2s + var(--i) * 0.47s) ease-in-out calc(var(--i) * -1.7s) infinite
+					alternate;
+		}
+		/* With the pointer field on, a tile near the pointer grows and glows in its own colour. */
+		.pm-home-hero:global([data-field]) .pm-home-float a {
+			scale: calc(1 + var(--near, 0) * 0.2);
+			border-color: color-mix(in srgb, var(--glow) calc(var(--near, 0) * 75%), var(--pm-line));
+			box-shadow: 0 0 calc(var(--near, 0) * 46px) calc(var(--near, 0) * 1px)
+				color-mix(in srgb, var(--glow) calc(var(--near, 0) * 55%), transparent);
+			transition: none;
+		}
+	}
+	@keyframes pm-home-drift {
+		from {
+			translate: calc(var(--d) * -0.16px) calc(var(--d) * 0.36px);
+			rotate: -2.2deg;
+		}
+		to {
+			translate: calc(var(--d) * 0.16px) calc(var(--d) * -0.36px);
+			rotate: 2.2deg;
+		}
+	}
+	@keyframes pm-home-burst {
+		from {
+			opacity: 0;
+			transform: translate(calc((50 - var(--x)) * 0.62cqw), calc((50 - var(--y)) * 0.62cqh))
+				scale(0.25);
+		}
+		55% {
+			opacity: 1;
+		}
+	}
+	@keyframes pm-home-ping {
+		0% {
+			opacity: 0.55;
+			transform: scale(1);
+		}
+		9%,
+		100% {
+			opacity: 0;
+			transform: scale(1.75);
 		}
 	}
 	@media (max-width: 980px) {

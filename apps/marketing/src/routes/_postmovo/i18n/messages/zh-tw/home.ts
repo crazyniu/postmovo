@@ -9,7 +9,7 @@ const home: typeof en = {
 			'用一個行事曆把貼文和影片排程到 {count} 個社群平台，可以自己動手，也可以透過 ChatGPT 和 Claude。最多 {free} 個頻道免費。'
 	},
 	hero: {
-		title: '在一個地方排程、發佈所有社群貼文',
+		title: '[在一個地方]排程、發佈所有社群貼文',
 		sub: '貼文寫一次，排進 {count} 個社群平台，回覆留言，看出什麼有效。可以自己來，也可以交給 ChatGPT 或 Claude。',
 		cta: '免費開始使用',
 		note: '最多 {free} 個頻道免費',
@@ -59,7 +59,7 @@ const home: typeof en = {
 	},
 	assistant: {
 		eyebrow: 'MCP · API · AI 代理',
-		title: '直接在 AI 助理裡規劃與發文',
+		title: '直接在 [AI 助理]裡規劃與發文',
 		text: '把 PostMovo 連結到 ChatGPT 或 Claude，用對話就能處理發文。連結時由你選擇唯讀或完整存取權限。',
 		askLabel: '詢問：',
 		ask: '「這個月表現最好的貼文是哪些？」你的助理會從 PostMovo 讀取數據。',
@@ -90,7 +90,7 @@ const home: typeof en = {
 		price: '每個頻道每月，年繳'
 	},
 	cta: {
-		title: '讓社群貼文按時發出',
+		title: '讓社群貼文[按時發出]',
 		note: '不需要信用卡。最多 {free} 個頻道免費。'
 	},
 	faq: {

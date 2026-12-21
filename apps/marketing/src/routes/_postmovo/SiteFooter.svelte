@@ -6,7 +6,7 @@
 	import { fill, localize, messages } from './i18n';
 	import { splitLocalePath } from './i18n/locales';
 	import LanguageMenu from './LanguageMenu.svelte';
-	import { reveal } from './motion';
+	import { play, reveal } from './motion';
 	import { usd } from './pricing';
 	import {
 		agents,
@@ -52,11 +52,21 @@
 	const year = 2026;
 	// The home page ends with its own call to sign up, so there the band keeps only the wordmark.
 	const onHome = $derived(splitLocalePath(page.url.pathname).path === '/');
+	const letters = [...'postmovo'];
 </script>
 
+<!-- The big wordmark that closes every page. Its letters rise one after another when the band
+     scrolls into view, and each lifts under the pointer. It is decoration: the name is already
+     in the footer below. -->
+{#snippet wordmark()}
+	<div class="pm-ready-mark" aria-hidden="true" use:play>
+		{#each letters as letter, index (index)}<span style:--i={index}>{letter}</span>{/each}
+	</div>
+{/snippet}
+
 {#if onHome}
-	<div class="pm-site pm-ready pm-ready--bare" aria-hidden="true">
-		<div class="pm-ready-mark">postmovo</div>
+	<div class="pm-site pm-ready pm-ready--bare">
+		{@render wordmark()}
 	</div>
 {:else}
 	<section class="pm-site pm-ready" aria-labelledby="pm-ready-title">
@@ -69,7 +79,7 @@
 				>{fill(nav.signup, { price: usd(0) })}<ChevronsRight aria-hidden="true" /></a
 			>
 		</div>
-		<div class="pm-ready-mark" aria-hidden="true">postmovo</div>
+		{@render wordmark()}
 	</section>
 {/if}
 <footer class="pm-site pm-footer">
@@ -149,17 +159,44 @@
 	.pm-ready--bare .pm-ready-mark {
 		margin-top: 0;
 	}
+	/* The whole word shows, descender included; the band ends a little below it. */
 	.pm-ready-mark {
-		margin: 50px auto 0;
+		display: flex;
+		justify-content: center;
+		margin: 18px auto 0;
+		padding-bottom: 0.1em;
 		font-family: var(--pm-font-display);
 		font-weight: 800;
-		font-size: min(20vw, 290px);
-		line-height: 0.74;
+		font-size: min(19.5vw, 290px);
+		line-height: 1.12;
 		letter-spacing: -0.06em;
 		color: #d65cfb;
 		user-select: none;
-		height: 0.62em;
+		/* The letters come up from below this box, so it cuts them off until they arrive. */
 		overflow: hidden;
+	}
+	.pm-ready-mark span {
+		display: block;
+		transition:
+			translate 0.45s var(--pm-spring),
+			color 0.3s;
+	}
+	.pm-ready-mark:global([data-armed]:not([data-seen])) span {
+		translate: 0 105%;
+	}
+	.pm-ready-mark:global([data-seen]) span {
+		animation: pm-mark-rise 0.95s var(--pm-spring) calc(var(--i) * 70ms) backwards;
+	}
+	@keyframes pm-mark-rise {
+		from {
+			translate: 0 105%;
+		}
+	}
+	@media (hover: hover) {
+		.pm-ready-mark span:hover {
+			translate: 0 -0.05em;
+			color: #e48bff;
+		}
 	}
 	.pm-footer {
 		background: var(--pm-bg);
