@@ -1,0 +1,117 @@
+<script lang="ts">
+	// PostMovo fork: one post in the Posts grid, as Zernio's card: the channels
+	// it goes to, its state, a thumbnail beside three lines of text, when it
+	// goes out, and its id to copy. A click anywhere opens the post's details.
+	import type { Snippet } from 'svelte';
+	import { Badge, type BadgeTone } from '@openpost/ui/components/badge';
+	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
+	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
+	import { m } from '#lib/paraglide/messages.js';
+	import { publicationPreviewMedia } from '#lib/publication-preview.ts';
+	import TagChip from '../tags/tag-chip.svelte';
+	import type { Tag } from '../tags/tags.ts';
+	import PostIdChip from './post-id-chip.svelte';
+	import PostThumbnail from './post-thumbnail.svelte';
+	import type { PostChannel } from './post-views.ts';
+	import { postText, postVideo, type Publication } from './queue.ts';
+
+	let {
+		publication,
+		channels,
+		status,
+		tone,
+		when,
+		note = '',
+		warning = '',
+		error = '',
+		tags = [],
+		onopen,
+		menu
+	}: {
+		publication: Publication;
+		channels: readonly PostChannel[];
+		status: string;
+		tone: BadgeTone;
+		/** When the post goes out, went out or was last changed, already formatted. */
+		when: string;
+		/** A short line after the date, such as the app that made the post. */
+		note?: string;
+		warning?: string;
+		error?: string;
+		tags?: readonly Tag[];
+		onopen: () => void;
+		menu?: Snippet;
+	} = $props();
+
+	const shown = 4;
+	const text = $derived(postText(publication) || publication.title || m.common_untitled_post());
+	const video = $derived(Boolean(postVideo(publication)));
+	// Without a picture the text starts at the card's edge.
+	const thumb = $derived(video || Boolean(publicationPreviewMedia(publication)));
+</script>
+
+<article
+	class={[
+		'group relative flex min-w-0 flex-col gap-2.5 rounded-xl border bg-card p-3 text-card-foreground transition-shadow focus-within:ring-2 focus-within:ring-ring hover:shadow-sm',
+		error && 'border-destructive/50'
+	]}
+	data-testid="post-grid-card"
+	data-status={publication.status}
+>
+	<div class="flex min-h-8 items-center gap-2">
+		<div class="flex min-w-0 items-center -space-x-1.5">
+			{#each channels.slice(0, shown) as channel (channel.id)}
+				<SocialAccountAvatar
+					name={channel.name}
+					platform={channel.platform}
+					avatarUrl={channel.avatarUrl}
+					size="sm"
+					class="ring-2 ring-card"
+				/>
+			{/each}
+		</div>
+		{#if channels.length > shown}
+			<span class="text-xs text-muted-foreground tabular-nums">+{channels.length - shown}</span>
+		{/if}
+		<span class="sr-only">{channels.map((channel) => channel.name).join(', ')}</span>
+		{#if menu}<span class="relative z-10 ms-auto">{@render menu()}</span>{/if}
+	</div>
+	<div><Badge {tone}>{status}</Badge></div>
+	<button
+		type="button"
+		class="flex min-w-0 items-start gap-3 text-start after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none"
+		onclick={onopen}
+		data-testid="post-grid-open"
+	>
+		{#if thumb}
+			<span class="relative shrink-0">
+				<PostThumbnail {publication} class="block size-14">
+					{#snippet fallback()}
+						{#if video}<span class="block size-14 rounded-lg border bg-foreground/70"></span>{/if}
+					{/snippet}
+				</PostThumbnail>
+				{#if video}
+					<span
+						class="pointer-events-none absolute inset-0 grid place-items-center text-white drop-shadow"
+						aria-hidden="true"><ProtectedIcon icon="play" class="size-4 fill-current" /></span
+					>
+				{/if}
+			</span>
+		{/if}
+		<span dir="auto" class="line-clamp-3 min-w-0 flex-1 text-sm leading-5 break-words">{text}</span>
+	</button>
+	<p class="mt-auto truncate text-xs text-muted-foreground">
+		{when}{#if note}{` · ${note}`}{/if}
+	</p>
+	{#if error}
+		<p class="line-clamp-2 text-xs text-destructive">{error}</p>
+	{:else if warning}
+		<p class="inline-flex items-center gap-1 text-xs font-medium text-warning-foreground">
+			<ThemeIcon role="unlink" class="size-3.5 shrink-0" />{warning}
+		</p>
+	{/if}
+	<div class="relative z-10 flex min-w-0 flex-wrap items-center gap-1.5">
+		<PostIdChip id={publication.id} />
+		{#each tags.slice(0, 2) as tag (tag.id)}<TagChip name={tag.name} color={tag.color} />{/each}
+	</div>
+</article>

@@ -1,9 +1,9 @@
 import { expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import '../../routes/layout.css';
+import '../../../routes/layout.css';
 import type { SocialAccount } from '#lib/api/client.ts';
 import type { components } from '#lib/api/types.js';
-import ComposerRequiredFields from './composer-required-fields.svelte';
+import RequiredDetails from './required-details.svelte';
 
 const threads: SocialAccount = {
 	id: 'threads',
@@ -95,7 +95,7 @@ const linkFormat: components['schemas']['ResolvedAccountCapability'] = {
 };
 
 function renderFields(linked: boolean) {
-	return render(ComposerRequiredFields, {
+	return render(RequiredDetails, {
 		accounts: [threads],
 		resolvedByAccount: { threads: linkFormat },
 		valuesByAccount: { threads: { url: 'https://example.com/launch' } },
@@ -107,7 +107,7 @@ function renderFields(linked: boolean) {
 	});
 }
 
-// PostMovo fork: a link in the post text is the link post's URL.
+// A link in the post text is the link post's URL.
 it('does not ask again for a URL the post link already supplies', async () => {
 	const screen = renderFields(true);
 	expect(screen.getByText('Required destination details').elements()).toHaveLength(0);
@@ -116,4 +116,63 @@ it('does not ask again for a URL the post link already supplies', async () => {
 it('still shows a URL typed into an older publication', async () => {
 	const screen = renderFields(false);
 	await expect.element(screen.getByText('Required destination details')).toBeVisible();
+});
+
+const tiktok: SocialAccount = {
+	...threads,
+	id: 'tiktok',
+	slug: 'tiktok',
+	platform: 'tiktok',
+	account_id: 'tiktok',
+	account_username: 'littlejoy'
+};
+
+const tiktokVideo: components['schemas']['ResolvedAccountCapability'] = {
+	...linkFormat,
+	account_id: 'tiktok',
+	label: 'TikTok video',
+	output_profile: 'tiktok.video',
+	provider: 'tiktok',
+	setting_groups: [
+		{
+			key: 'content',
+			settings: [
+				{
+					key: 'content_posting_method',
+					message_key: 'settings.content_posting_method',
+					label: 'Posting method',
+					type: 'select',
+					control: 'select',
+					group: 'content',
+					scope: 'destination',
+					required: true,
+					options: ['DIRECT_POST', 'UPLOAD']
+				}
+			]
+		}
+	]
+};
+
+it('groups details per channel, opens the ones to fill and names options in words', async () => {
+	const screen = render(RequiredDetails, {
+		accounts: [threads, tiktok],
+		resolvedByAccount: { threads: linkFormat, tiktok: tiktokVideo },
+		valuesByAccount: { threads: { url: 'https://example.com/launch' }, tiktok: {} },
+		optionGroupsByAccount: {},
+		onChange: () => {},
+		onFormatChange: () => {},
+		onAddMedia: () => {}
+	});
+	const rows = screen.getByTestId('required-details-channel');
+	expect(rows.elements()).toHaveLength(2);
+	// Threads has its URL, so its row starts closed; TikTok's is open.
+	const toggles = screen.getByTestId('required-details-toggle');
+	await expect.element(toggles.nth(0)).toHaveAttribute('aria-expanded', 'false');
+	await expect.element(toggles.nth(1)).toHaveAttribute('aria-expanded', 'true');
+	await expect.element(screen.getByText('1 to fill')).toBeVisible();
+
+	await screen.getByLabelText(/^Posting method ·/).click();
+	await expect.element(screen.getByRole('option', { name: 'Post directly' })).toBeVisible();
+	await expect.element(screen.getByRole('option', { name: 'Send to TikTok inbox' })).toBeVisible();
+	expect(screen.getByText('DIRECT_POST').elements()).toHaveLength(0);
 });

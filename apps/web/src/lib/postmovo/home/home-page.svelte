@@ -18,6 +18,7 @@
 	import NetworkMark from '#lib/postmovo/network-mark.svelte';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
 	import { getLocaleTag } from '#lib/i18n.ts';
+	import { timeLocale } from '#lib/postmovo/preferences/personal.svelte.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { queryAPI } from '#lib/query/api.ts';
 	import { developerQueryAPI } from '#lib/query/developer.ts';
@@ -162,7 +163,7 @@
 		});
 	}
 	function timeLabel(at: string) {
-		return new Date(at).toLocaleTimeString(locale, {
+		return new Date(at).toLocaleTimeString(timeLocale(), {
 			hour: 'numeric',
 			minute: '2-digit',
 			timeZone
