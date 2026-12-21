@@ -1,8 +1,8 @@
 <script lang="ts">
-	// PostMovo fork: Home. A guide first, laid out as Zernio's dashboard home:
-	// connect channels, then give an agent or your own app access. Under it
-	// Buffer's Home: the scorecard, what goes out next, comments waiting for a
-	// reply and a few templates.
+	// PostMovo fork: Home, on one three-column grid. Get started (channels, a
+	// first post, an AI agent), the scorecard, what goes out next beside the
+	// comments waiting for a reply, how to use PostMovo from an agent, and a few
+	// templates.
 	import { onDestroy } from 'svelte';
 	import { Sprout } from '@lucide/svelte';
 	import { createInfiniteQuery, createQuery } from '@tanstack/svelte-query';
@@ -41,6 +41,7 @@
 	import { openComposerWith } from '#lib/postmovo/templates/open-composer.ts';
 	import { catalogTemplates, templateCategories } from '#lib/postmovo/templates/templates.ts';
 	import HomeGuide from './home-guide.svelte';
+	import HomeStart from './home-start.svelte';
 	import { greetingFor, hourInZone, upNextEntries } from './home.ts';
 	import ScoreCard from '#lib/postmovo/scorecard/score-card.svelte';
 	import { scorecardQueryOptions } from '#lib/postmovo/scorecard/scorecard.ts';
@@ -90,6 +91,21 @@
 	const scorecard = $derived(scorecardQuery.data);
 
 	const scheduled = $derived((scheduledQuery.data?.pages ?? []).flatMap((result) => result.items));
+	// Get started only asks whether anything was ever published, and only when
+	// nothing is scheduled.
+	const publishedQuery = createInfiniteQuery(() => ({
+		...activityPublicationsInfiniteQueryOptions(queryAPI, workspaceId, 'published', { limit: 1 }),
+		enabled: Boolean(workspaceId) && scheduledQuery.isSuccess && scheduled.length === 0
+	}));
+	const publishedPosts = $derived(
+		(publishedQuery.data?.pages ?? []).reduce((count, result) => count + result.items.length, 0)
+	);
+	const startReady = $derived(
+		accountsQuery.isSuccess &&
+			tokensQuery.isSuccess &&
+			scheduledQuery.isSuccess &&
+			(scheduled.length > 0 || publishedQuery.isSuccess)
+	);
 	const days = $derived(
 		queueDays<Rendition, Publication>({
 			publications: scheduled,
@@ -103,12 +119,14 @@
 			.flatMap((result) => (result.items ?? []).flatMap((item) => (item ? [item] : [])))
 			.slice(0, 3)
 	);
-	// One starter per kind of post, as Buffer's Home row.
+	// One starter per kind of post, as Buffer's Home row; three fill the grid.
 	const homeTemplates = $derived(
-		templateCategories.flatMap((category) => {
-			const template = catalogTemplates.find((item) => item.category === category);
-			return template ? [template] : [];
-		})
+		templateCategories
+			.flatMap((category) => {
+				const template = catalogTemplates.find((item) => item.category === category);
+				return template ? [template] : [];
+			})
+			.slice(0, 3)
 	);
 	// Template cards show the starter as a post from the first channel.
 	const templateAuthor = $derived(
@@ -189,12 +207,12 @@
 </script>
 
 {#snippet sectionHead(icon: ThemeIconRole, title: string, href: string, note = '')}
-	<div class="flex items-center gap-2 px-4 pt-4 pb-3">
-		<ThemeIcon role={icon} class="size-4 text-muted-foreground" />
+	<div class="flex min-h-9 items-center gap-2">
+		<ThemeIcon role={icon} class="size-4 shrink-0 text-muted-foreground" />
 		<h2 class="font-semibold">{title}</h2>
-		{#if note}<span class="text-sm text-muted-foreground">· {note}</span>{/if}
+		{#if note}<span class="truncate text-sm text-muted-foreground">· {note}</span>{/if}
 		<a
-			class="ms-auto flex items-center gap-1 rounded-sm text-sm text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+			class="ms-auto flex min-h-11 shrink-0 items-center gap-1 rounded-sm text-sm text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8"
 			href={resolveAppPath(href)}
 		>
 			{m.sidebar_view_all()}<ThemeIcon role="chevron-right" class="size-3.5" />
@@ -236,20 +254,27 @@
 {/snippet}
 
 <div
-	class="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-6 md:px-8"
+	class="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 md:px-8"
 	data-testid="postmovo-home"
 >
-	<header class="flex flex-col gap-1 pb-2">
-		<p class="text-sm text-muted-foreground" data-testid="home-greeting">{greeting} · {today}</p>
-		<h1 data-app-title class="max-w-3xl text-2xl font-semibold text-balance">
-			{m.postmovo_home_guide_title()}
-		</h1>
+	<header class="flex flex-col gap-1">
+		<h1 data-app-title class="text-2xl font-semibold" data-testid="home-greeting">{greeting}</h1>
+		<p class="text-sm text-muted-foreground">{today}</p>
 	</header>
 
-	<HomeGuide channels={accounts} canConnect={Boolean(workspace?.can_connect)} {connectedAgents} />
+	<HomeStart
+		{workspaceId}
+		ready={startReady}
+		channels={accounts}
+		canConnect={Boolean(workspace?.can_connect)}
+		{canEdit}
+		scheduled={scheduled.length}
+		posts={scheduled.length + publishedPosts}
+		{connectedAgents}
+	/>
 
 	{#if accounts.length > 0}
-		<div class="grid grid-cols-1 gap-4 sm:grid-cols-3" data-testid="home-scorecard">
+		<div class="grid grid-cols-1 gap-4 lg:grid-cols-3" data-testid="home-scorecard">
 			<ScoreCard
 				icon="repeat"
 				tone="bg-success/15 text-success-foreground"
@@ -278,12 +303,18 @@
 			/>
 		</div>
 
-		<div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-			<section class="rounded-lg border bg-card" aria-label={m.sidebar_up_next()}>
+		<div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+			<section
+				class="flex flex-col rounded-xl border bg-card p-5 lg:col-span-2"
+				aria-label={m.sidebar_up_next()}
+				data-testid="home-up-next"
+			>
 				{@render sectionHead('calendar', m.sidebar_up_next(), '/publications')}
-				<div class="flex flex-col gap-2 px-4 pb-4">
+				<div class="mt-2 flex flex-1 flex-col gap-2">
 					{#each upNext as day (day.day)}
-						<h3 class="mt-2 text-sm font-medium text-muted-foreground">{dayLabel(day.day)}</h3>
+						<h3 class="mt-2 text-sm font-medium text-muted-foreground first:mt-0">
+							{dayLabel(day.day)}
+						</h3>
 						{#each day.entries as entry (entry.key)}
 							{#if entry.kind === 'post'}
 								{@const account = accountByID.get(entry.rendition.social_account_id)}
@@ -331,21 +362,25 @@
 							{/if}
 						{/each}
 					{:else}
-						<p class="py-6 text-center text-sm text-muted-foreground">
+						<p class="m-auto py-6 text-center text-sm text-muted-foreground">
 							{m.postmovo_home_up_next_empty()}
 						</p>
 					{/each}
 				</div>
 			</section>
 
-			<section class="rounded-lg border bg-card" aria-label={m.common_comments()}>
+			<section
+				class="flex flex-col rounded-xl border bg-card p-5"
+				aria-label={m.common_comments()}
+				data-testid="home-comments"
+			>
 				{@render sectionHead(
 					'communications',
 					m.common_comments(),
 					'/community',
 					toAnswer > 0 ? m.postmovo_home_unanswered({ count: toAnswer }) : ''
 				)}
-				<div class="flex flex-col gap-2 px-4 pb-4">
+				<div class="mt-2 flex flex-1 flex-col gap-2">
 					{#each comments as comment (comment.id)}
 						{@const account = accountByID.get(comment.social_account_id)}
 						<a
@@ -364,29 +399,31 @@
 							<span class="mt-1 line-clamp-2 block text-sm">{comment.body}</span>
 						</a>
 					{:else}
-						<p class="py-6 text-center text-sm text-muted-foreground">
+						<p class="m-auto py-6 text-center text-sm text-muted-foreground">
 							{m.postmovo_home_comments_empty()}
 						</p>
 					{/each}
 				</div>
 			</section>
 		</div>
+	{/if}
 
-		{#if canEdit}
-			<section class="rounded-lg border bg-card" aria-label={m.common_templates()}>
-				{@render sectionHead('file', m.common_templates(), '/create')}
-				<div class="grid grid-cols-1 gap-3 px-4 pb-4 sm:grid-cols-2 lg:grid-cols-4">
-					{#each homeTemplates as template (template.id)}
-						<TemplateCard
-							icon={template.icon}
-							title={template.title()}
-							text={template.text()}
-							author={templateAuthor}
-							onopen={() => void openComposerWith(template.text())}
-						/>
-					{/each}
-				</div>
-			</section>
-		{/if}
+	<HomeGuide {connectedAgents} />
+
+	{#if accounts.length > 0 && canEdit}
+		<section aria-label={m.common_templates()} data-testid="home-templates">
+			{@render sectionHead('file', m.common_templates(), '/create')}
+			<div class="mt-2 grid grid-cols-1 gap-4 lg:grid-cols-3">
+				{#each homeTemplates as template (template.id)}
+					<TemplateCard
+						icon={template.icon}
+						title={template.title()}
+						text={template.text()}
+						author={templateAuthor}
+						onopen={() => void openComposerWith(template.text())}
+					/>
+				{/each}
+			</div>
+		</section>
 	{/if}
 </div>
