@@ -1,24 +1,26 @@
 // PostMovo documentation rules.
 //
-// The published developer and assistant docs (the docs home, `automate/` and `mcp/`) are written
-// for PostMovo in place (owner's decision, 2026-12-21). The hidden upstream sections stay as
-// upstream wrote them, and so does every other file that has not been rewritten.
+// The published docs (the docs home, `guides/`, `automate/` and `mcp/`) are written for PostMovo
+// in place (owner's decision, 2026-12-21). Upstream's sections for the features PostMovo does not
+// offer were deleted the same day; any other file that has not been rewritten stays as upstream
+// wrote it.
 //
 // The docs build, the page catalogue and the Markdown copies for agents read these rules for all
-// of them: the product name readers see becomes PostMovo, and the pages PostMovo does not offer
-// are left out of the build. Code, commands, package names, environment variables and URLs are
+// of them: the product name readers see becomes PostMovo, and a page under a route PostMovo
+// never publishes is left out of the build. Code, commands, package names, environment variables and URLs are
 // never rewritten; only prose is. A rewritten page therefore names upstream only inside code.
 
 /** The public name, as in `config/public-brand.json`. */
 export const postmovoDocsName = "PostMovo";
 
 /**
- * Routes left out of the published docs, with everything below them. Removing a route here
- * publishes it again, in PostMovo's name; remove its redirect in `apps/docs/public/_redirects`
- * too.
+ * Routes PostMovo never publishes, with everything below them. Their upstream pages were deleted
+ * on 2026-12-21. The list stays: `apps/docs/public/_redirects` sends these routes to the docs
+ * home, and a page an upstream sync brings back under one of them stays out of the build.
  *
  * Most are features customers cannot use: the areas `DefaultAdminOnlyFeatures` hides
- * (`apps/server/internal/config/postmovo_features.go`). Publish a guide when its area is released.
+ * (`apps/server/internal/config/postmovo_features.go`). When an area is released, write its
+ * guide, then remove its route here and its redirect.
  */
 export const postmovoHiddenDocsRoutes = Object.freeze([
   // PostMovo is a hosted service; running it yourself is not offered yet.

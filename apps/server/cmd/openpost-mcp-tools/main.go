@@ -42,7 +42,7 @@ var groups = []group{
 	{"Tracked links", "Create short links, connect a domain, download QR codes and read click reports for a workspace or post.", []string{
 		"list_tracked_links", "create_tracked_links", "update_tracked_link", "get_tracked_link_qr", "get_link_report", "manage_link_domain",
 	}},
-	{"Editor sessions and projects", "Work with an Image Editor or Video Editor that is open in the person's browser. See [Edit videos with an agent](/mcp/mcp-guide/video-editing) and [Edit images with an agent](/mcp/mcp-guide/image-editing).", []string{
+	{"Editor sessions and projects", "Work with an Image Editor or Video Editor that is open in the person's browser.", []string{
 		"editor_sessions", "editor_context", "editor_reference", "editor_reveal", "project_list", "project_create", "project_open",
 		"editor_work_status", "editor_work_cancel", "editor_history_inspect", "editor_history_undo", "editor_history_redo",
 	}},

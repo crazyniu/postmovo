@@ -9,7 +9,6 @@ export const docsOutputs = [
   "apps/docs/.generated/openapi.json",
   "apps/docs/public/openapi.json",
   "apps/docs/content/docs/guides/media-limits.mdx",
-  "apps/docs/content/docs/self-hosting/settings-reference.mdx",
   "apps/docs/content/docs/mcp/mcp-guide/tool-reference.mdx",
   "apps/docs/content/docs/automate/cli/reference.mdx",
 ];

@@ -29,21 +29,14 @@ import type { Metadata } from "next";
 const featureMarks: Record<string, string> = {
   "guides/quickstart.mdx": docsPath("/assets/brand/features/compose.svg"),
   "guides/publishing.mdx": docsPath("/assets/brand/features/compose.svg"),
-  "image-editor/index.mdx": docsPath("/assets/brand/features/image-editor.svg"),
-  "video-editor/index.mdx": docsPath("/assets/brand/features/video-editor.svg"),
   "guides/analytics.mdx": docsPath("/assets/brand/features/analytics.svg"),
   "guides/media-library.mdx": docsPath("/assets/brand/features/media.svg"),
   "guides/inbox.mdx": docsPath("/assets/brand/features/inbox.svg"),
   "guides/accounts.mdx": docsPath("/assets/brand/features/accounts.svg"),
   "guides/workspaces.mdx": docsPath("/assets/brand/features/workspaces.svg"),
   "automate/index.mdx": docsPath("/assets/brand/features/automation.svg"),
-  "workflows/index.mdx": docsPath("/assets/brand/features/workflows.svg"),
-  "workflows/reposts.mdx": docsPath("/assets/brand/features/repost.svg"),
   "guides/scheduling.mdx": docsPath("/assets/brand/features/calendar.svg"),
   "guides/ideas.mdx": docsPath("/assets/brand/features/ideas.svg"),
-  "guides/find-people.mdx": docsPath("/assets/brand/features/grow.svg"),
-  "guides/visuals.mdx": docsPath("/assets/brand/features/memes.svg"),
-  "video-editor/recorder.mdx": docsPath("/assets/brand/features/recorder.svg"),
 };
 
 type Props = { params: Promise<{ slug?: string[] }> };

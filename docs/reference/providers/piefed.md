@@ -9,5 +9,3 @@ Configure an instance-scoped PieFed provider app through `OPENPOST_PROVIDER_APPS
 ## Publishing behavior
 
 Every post requires a community and an independently authored title. Optional body text, links, one uploaded image, NSFW state, and language are preserved. OpenPost resolves the community immediately before publishing and keeps PieFed's endpoint names and wire fields separate from Lemmy's.
-
-For setup details, see the [PieFed self-hosting integration guide](../../../apps/docs/content/docs/self-hosting/integrations/piefed.mdx).

@@ -27,7 +27,12 @@ import {
 } from "./postmovo-site.js";
 import { docsPageCatalog } from "./docs-catalog.js";
 import { docsRouteFromPage } from "./docs-route.js";
-import { isHiddenDocsPage, postmovoDocsEntry, postmovoDocsText } from "./postmovo-docs.js";
+import {
+  isHiddenDocsPage,
+  postmovoDocsEntry,
+  postmovoDocsText,
+  postmovoHiddenDocsRoutes,
+} from "./postmovo-docs.js";
 
 export { docsRouteFromPage } from "./docs-route.js";
 
@@ -735,8 +740,8 @@ export function resolveDocsSocial({ page, title, description }) {
   return { ...resolved, imageUrl: socialImageUrl(resolved) };
 }
 
-// PostMovo: the catalogue is generated from upstream's MDX. The published docs leave out the
-// pages PostMovo does not offer and carry its name (`postmovo-docs.js`).
+// PostMovo: the published docs carry its name, and a page under a route it never publishes
+// stays out even if an upstream sync brings its file back (`postmovo-docs.js`).
 const publishedDocsCatalog = docsPageCatalog
   .filter((entry) => !isHiddenDocsPage(entry.page))
   .map(postmovoDocsEntry);
@@ -752,11 +757,12 @@ export const docsSocialEntries = Object.freeze(
   })),
 );
 
-/** Canonical URLs of the docs pages PostMovo leaves out. They redirect to the docs home. */
+/**
+ * Canonical URLs of the docs routes PostMovo never publishes (`postmovoHiddenDocsRoutes`). Each
+ * one, and every page below it, redirects to the docs home.
+ */
 export const docsUnpublishedCanonicals = Object.freeze(
-  docsPageCatalog
-    .filter((entry) => isHiddenDocsPage(entry.page))
-    .map((entry) => `${docsSiteUrl}${entry.route}`),
+  postmovoHiddenDocsRoutes.map((route) => `${docsSiteUrl}${route}`),
 );
 
 const documentationRoutes = new Set(docsSocialEntries.map((entry) => entry.route));

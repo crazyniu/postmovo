@@ -105,61 +105,6 @@ test("search ranks guides above assistant and API pages", async ({ page }) => {
   await expect(page.getByRole("combobox", { name: "Search" })).not.toBeVisible();
 });
 
-const socialNetworks = [
-  "bluesky",
-  "devnull",
-  "mastodon",
-  "pixelfed",
-  "peertube",
-  "lemmy",
-  "piefed",
-  "discord",
-  "telegram",
-  "slack",
-  "whatsapp",
-  "snapchat",
-  "linkedin",
-  "x",
-  "facebook",
-  "instagram",
-  "threads",
-  "youtube",
-  "google-business",
-  "tiktok",
-  "pinterest",
-];
-
-// PostMovo does not publish the self-hosting section (`postmovoHiddenDocsRoutes`).
-test.skip("social integration directory opens each network setup guide", async ({ page }) => {
-  test.setTimeout(60_000);
-  await page.goto("/docs/self-hosting/integrations");
-  await expect(page.getByRole("link", { name: "Image credits" })).toHaveCount(0);
-  await expect(page.locator("main")).not.toContainText("images from Postiz");
-  const directory = page.locator("#nd-page table");
-  await expect(directory.locator("tbody tr")).toHaveCount(socialNetworks.length);
-  for (const network of socialNetworks) {
-    await expect(directory.locator(`a[href$="/${network}"]`)).toHaveCount(1);
-  }
-  await directory.getByRole("link", { name: "Facebook", exact: true }).click();
-  await expect(page).toHaveURL(/\/integrations\/facebook$/);
-  await page.getByRole("link", { name: "Connect through Zernio", exact: true }).first().click();
-  await expect(page.locator("#connect-through-zernio")).toBeInViewport();
-
-  for (const network of [...socialNetworks, "zernio"]) {
-    await page.goto(`/docs/self-hosting/integrations/${network}`);
-    // Brand marks are images or inline SVG; either must actually render.
-    const icon = page.locator(".docs-title-icon").locator("img, svg").first();
-    await expect(icon, network).toBeVisible();
-    await expect
-      .poll(() =>
-        icon.evaluate((mark) =>
-          mark instanceof HTMLImageElement ? mark.naturalWidth : mark.getBoundingClientRect().width,
-        ),
-      )
-      .toBeGreaterThan(0);
-  }
-});
-
 // Every guide in the reader-facing sections renders its heading.
 const sectionGuides = [
   ["/mcp", "AI assistants"],

@@ -8,7 +8,7 @@ Use the HTTP API when your own app or script needs to read OpenPost data or mana
 
 ## Base URL
 
-For Hosted, use `https://app.postmovo.com/api/v1`. For a self-hosted instance, append `/api/v1` to your public OpenPost origin.
+Every request goes to `https://app.postmovo.com/api/v1`.
 
 ## Authentication
 
@@ -24,7 +24,7 @@ Copy the token when it is created. OpenPost shows it once. Tokens expire after 9
 
 ## Try a read request
 
-Set `OPENPOST_TOKEN` in your shell to the token you created, then list the workspaces it can access. Replace the origin if you self-host:
+Set `OPENPOST_TOKEN` in your shell to the token you created, then list the workspaces it can access:
 
 ```sh
 curl https://app.postmovo.com/api/v1/workspaces \

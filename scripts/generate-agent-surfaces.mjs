@@ -1117,7 +1117,8 @@ export const productionProjections = {
     knownCanonicalURLs: [
       ...marketingRouteManifest.map((entry) => entry.canonical),
       ...docsSocialEntries.map((entry) => entry.canonical),
-      // PostMovo: docs pages it leaves out redirect to the docs home, so links to them resolve.
+      // PostMovo: docs routes it never publishes redirect to the docs home, so links to them
+      // resolve.
       ...docsUnpublishedCanonicals,
       "https://postmovo.com/docs/openapi.json",
       // The Atom feed is a prerendered endpoint, not a catalogued page; the changelog links to it.
@@ -1125,6 +1126,8 @@ export const productionProjections = {
       "https://postmovo.com/blog.xml",
       "https://postmovo.com/news.xml",
     ],
+    // The redirect covers every page below those routes too.
+    knownCanonicalPrefixes: docsUnpublishedCanonicals.map((canonical) => `${canonical}/`),
     knownArtifactURLs: [
       documentationMarkdownURL("/"),
       "https://postmovo.com/docs/openapi.json",

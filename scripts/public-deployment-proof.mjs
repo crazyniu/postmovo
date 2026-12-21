@@ -24,7 +24,7 @@ const sampleRoutes = Object.freeze({
   documentation: [
     { category: "root", route: "/" },
     { category: "guide", route: "/guides/quickstart" },
-    { category: "self-hosting", route: "/self-hosting" },
+    { category: "AI assistants", route: "/mcp" },
     { category: "API reference", route: "/api-reference" },
   ],
 });
@@ -199,10 +199,10 @@ const nativeBoundaries = Object.freeze([
   {
     label: "documentation asset",
     name: "documentation WebP asset",
-    canonicalURL: "https://postmovo.com/docs/assets/screenshots/image-layers-detail-light.webp",
+    canonicalURL: "https://postmovo.com/docs/assets/marketing/paper-plane.webp",
     contentType: "image/webp",
     deployment: "documentation",
-    localPath: "assets/screenshots/image-layers-detail-light.webp",
+    localPath: "assets/marketing/paper-plane.webp",
     binary: true,
   },
 ]);
@@ -573,7 +573,8 @@ export async function buildPublicProofChecks({
         .filter(({ agentRepresentation }) => agentRepresentation.membership === "ordinary")
         .map(({ route }) => ({
           route,
-          canonical: route === "/" ? "https://postmovo.com/docs" : `https://postmovo.com/docs${route}`,
+          canonical:
+            route === "/" ? "https://postmovo.com/docs" : `https://postmovo.com/docs${route}`,
         })),
       samples: samples.documentation,
     },
