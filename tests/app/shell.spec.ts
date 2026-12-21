@@ -157,7 +157,7 @@ test.describe("chunk recovery navigation", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
     await page.goto("/login");
-    await expect(page.getByRole("heading", { name: "Sign in to PostMovo" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Sign in", level: 1 })).toBeVisible();
 
     let failedAsset = "";
     let failures = 0;

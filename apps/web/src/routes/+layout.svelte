@@ -153,6 +153,13 @@
 
 	let authState = $derived($auth);
 	let currentPath = $derived(page.url.pathname);
+	const postmovoAuthRoutes = [
+		'/login',
+		'/register',
+		'/forgot-password',
+		'/reset-password',
+		'/verify-email'
+	];
 	// PostMovo fork: hosted connect pages are for an API customer's end users,
 	// who have no account here, so they skip sign-in like the preview page.
 	let isPreviewRoute = $derived(currentPath === '/preview' || currentPath.startsWith('/connect/'));
@@ -741,7 +748,8 @@
 				</div>
 			{:else if !authState.isAuthenticated}
 				{#if !isPublicProfileRoute && !(currentPath === '/' && isManagedEdition)}
-					<div class="fixed end-4 top-4 z-20">
+					<!-- PostMovo: the sign-in pages are always dark, so their switcher is too. -->
+					<div class="fixed end-4 top-4 z-20" class:dark={postmovoAuthRoutes.includes(currentPath)}>
 						<LanguageSwitcher compact />
 					</div>
 				{/if}

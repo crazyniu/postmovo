@@ -12,7 +12,8 @@
 	import PasswordField from '#lib/components/password-field.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import PurchaseChoiceError from '#lib/components/purchase-choice-error.svelte';
-	import StandaloneShell from '#lib/components/standalone-shell.svelte';
+	import AuthShell from '#lib/postmovo/auth/auth-shell.svelte';
+	import AuthDivider from '#lib/postmovo/auth/auth-divider.svelte';
 	import HostedWaitlist from '#lib/components/hosted-waitlist.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { onboardingPathForPlan } from '#lib/billing.ts';
@@ -78,7 +79,10 @@
 	let purchaseChoiceRequestSequence = 0;
 	let registrationRequestSequence = 0;
 	let active = true;
-	const signupProviders = $derived(oidcProviders.filter((provider) => provider.kind === 'oauth'));
+	// PostMovo: sign-up offers Google and email only.
+	const signupProviders = $derived(
+		oidcProviders.filter((provider) => provider.kind === 'oauth' && provider.id === 'google')
+	);
 	// An invitee joins an existing workspace, so no plan is chosen and the waitlist does not apply.
 	const purchaseChoiceNeeded = $derived(
 		Boolean(authConfiguration?.purchase_choice_required) && !invitation
@@ -335,16 +339,14 @@
 </svelte:head>
 
 {#if (configurationLoading && !authConfiguration) || invitationLoading}
-	<StandaloneShell title="PostMovo" logoHref="/" loading loadingLabel={m.common_loading()} />
+	<AuthShell title={m.preview_sign_up()} logoHref="/" loading loadingLabel={m.common_loading()} />
 {:else if authConfiguration?.waitlist_enabled && !invitation}
 	<HostedWaitlist privacyURL={authConfiguration.privacy_url} loginHref={loginTarget()} />
 {:else}
-	<StandaloneShell
+	<AuthShell
 		title={invitation
 			? m.invite_landing_heading({ workspace: invitation.workspace_name })
-			: hostedSignup
-				? m.auth_register_heading()
-				: m.auth_register_selfhost_heading()}
+			: m.preview_sign_up()}
 		description={invitation
 			? m.invite_register_description({ inviter: invitation.inviter_name })
 			: hostedSignup
@@ -391,11 +393,7 @@
 				onstart={() => captureTelemetryEvent('signup started')}
 				onerror={(message) => (error = message)}
 			/>
-			<div class="my-5 flex items-center gap-3" aria-hidden="true">
-				<div class="h-px flex-1 bg-border"></div>
-				<span class="text-xs font-medium text-muted-foreground">{m.common_or()}</span>
-				<div class="h-px flex-1 bg-border"></div>
-			</div>
+			<AuthDivider />
 		{/if}
 
 		<form onsubmit={handleSubmit} class="space-y-4">
@@ -479,7 +477,8 @@
 					purchaseChoiceLoading ||
 					(purchaseChoiceNeeded && !purchaseChoice) ||
 					(Boolean(authConfiguration?.legal_acceptance_required) && !acceptedLegal)}
-				class="w-full gap-2"
+				variant="focal"
+				class="mt-2 h-13 w-full gap-2 rounded-lg text-base"
 			>
 				{#if isLoading}
 					<ProtectedIcon icon="loading" class="h-4 w-4 animate-spin motion-reduce:animate-none" />
@@ -490,13 +489,13 @@
 			</Button>
 		</form>
 
-		<p class="mt-6 text-center text-sm text-muted-foreground">
+		<p class="mt-4 text-center text-sm">
 			{m.auth_register_have_account()}
 			<a
 				href={resolveAppPath(loginTarget())}
-				class="inline-flex min-h-11 items-center px-1 font-medium text-primary hover:underline"
+				class="inline-flex min-h-11 items-center px-1 font-medium underline underline-offset-4 hover:text-primary"
 				>{m.common_sign_in()}</a
 			>
 		</p>
-	</StandaloneShell>
+	</AuthShell>
 {/if}

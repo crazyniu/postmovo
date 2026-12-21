@@ -13,7 +13,7 @@
 		passwordCharacterCount
 	} from '#lib/password-policy.ts';
 	import FieldFeedback from '#lib/components/field-feedback.svelte';
-	import StandaloneShell from '#lib/components/standalone-shell.svelte';
+	import AuthShell from '#lib/postmovo/auth/auth-shell.svelte';
 	import { client } from '#lib/api/client.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
@@ -92,7 +92,7 @@
 	{#snippet successIcon()}
 		<ProtectedIcon icon="success" class="size-6 text-emerald-600 dark:text-emerald-400" />
 	{/snippet}
-	<StandaloneShell
+	<AuthShell
 		title={m.auth_reset_success_title()}
 		description={m.auth_reset_success_description()}
 		icon={successIcon}
@@ -103,13 +103,9 @@
 		>
 			{m.auth_reset_sign_in()}
 		</a>
-	</StandaloneShell>
+	</AuthShell>
 {:else}
-	<StandaloneShell
-		title={m.auth_reset_heading()}
-		description={m.auth_reset_description()}
-		logoHref="/"
-	>
+	<AuthShell title={m.auth_reset_heading()} description={m.auth_reset_description()} logoHref="/">
 		{#if error}
 			<InlineNotice tone="error" message={error} class="mb-4" />
 		{/if}
@@ -173,5 +169,5 @@
 				>
 			</p>
 		{/if}
-	</StandaloneShell>
+	</AuthShell>
 {/if}
