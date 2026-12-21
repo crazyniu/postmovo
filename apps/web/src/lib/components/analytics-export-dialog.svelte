@@ -147,7 +147,7 @@
 	function filenameFrom(response: Response) {
 		const match = /filename="?([^";]+)"?/i.exec(response.headers.get('content-disposition') ?? '');
 		const range = from && to ? `${from}_${to}` : days === 0 ? 'all-time' : `last-${days}-days`;
-		return match?.[1] ?? `openpost-analytics-${range}.${format}`;
+		return match?.[1] ?? `postmovo-analytics-${range}.${format}`;
 	}
 
 	async function download() {

@@ -8,6 +8,8 @@
 	import { beforeNavigate, goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import * as Dialog from '@openpost/ui/components/dialog';
+	import { ProtectedIcon } from '@openpost/ui/themes/icons/index';
+	import { m } from '#lib/paraglide/messages.js';
 	import { sidebarPreferences } from '#lib/stores/sidebar-preferences.svelte.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { refreshPublishViews } from '#lib/postmovo/publish/api.ts';
@@ -99,7 +101,15 @@
 		data-testid="composer-modal"
 	>
 		{#if mode}
-			{#await import('./composer-modal-body.svelte') then { default: Body }}
+			{#await import('./composer-modal-body.svelte')}
+				<div class="grid flex-1 place-items-center" role="status" data-testid="composer-loading">
+					<ProtectedIcon
+						icon="loading"
+						class="size-6 animate-spin text-muted-foreground motion-reduce:animate-none"
+					/>
+					<span class="sr-only">{m.common_loading()}</span>
+				</div>
+			{:then { default: Body }}
 				<Body target={mode} />
 			{/await}
 		{/if}

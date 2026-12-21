@@ -22,6 +22,8 @@
 		queued?: boolean;
 		// The time the post will get: the next free slot or the chosen time.
 		when?: string;
+		// Saves the draft and clears the composer for the next post.
+		onSaveAndNew?: () => void;
 	};
 
 	let {
@@ -37,7 +39,8 @@
 		onPublish,
 		onDelete,
 		queued = true,
-		when = ''
+		when = '',
+		onSaveAndNew
 	}: Props = $props();
 
 	const uid = $props.id();
@@ -57,6 +60,10 @@
 	);
 
 	function saveDraft() {
+		if (composerPrefs.createAnother && onSaveAndNew) {
+			onSaveAndNew();
+			return;
+		}
 		// Leaving the composer saves the draft first.
 		void goto(resolveAppPath('/publications?tab=drafts'));
 	}

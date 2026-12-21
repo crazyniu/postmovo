@@ -163,11 +163,21 @@
 			timeZone: 'UTC'
 		});
 	}
+	// The server cuts the range at the workspace's midnight, so its two instants
+	// are named by their day there, not by their UTC date.
+	function workspaceDay(value: string) {
+		return new Date(value).toLocaleDateString(locale, {
+			month: 'short',
+			day: 'numeric',
+			year: 'numeric',
+			timeZone: workspaceCtx.settings.timezone || 'UTC'
+		});
+	}
 	const rangeLabel = $derived(
 		overview?.range_start && overview.range_end
 			? m.analytics_range_dates({
-					from: longDate(overview.range_start),
-					to: longDate(overview.range_end)
+					from: workspaceDay(overview.range_start),
+					to: workspaceDay(overview.range_end)
 				})
 			: ''
 	);

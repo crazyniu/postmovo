@@ -102,7 +102,8 @@
 	// PostMovo fork: required details grouped per channel, raw option values in words.
 	import ComposerRequiredFields from '#lib/postmovo/composer/required-details.svelte';
 	import ComposerPublishActions from '#lib/postmovo/composer/delivery-actions.svelte';
-	import ComposerAIActionButton from './composer-ai-action-button.svelte';
+	// PostMovo fork: the Ideas button shows only where AI writing is set up.
+	import ComposerAIActionButton from '#lib/postmovo/composer/ai-action-button.svelte';
 	import ComposerVoiceChip from '#lib/postmovo/studio-voice-chip.svelte';
 	import ComposerPromptNote from './compose/composer-prompt-note.svelte';
 	import ComposerDeliveryFeedback from './composer-delivery-feedback.svelte';
@@ -5116,6 +5117,16 @@
 		}
 	}
 
+	// PostMovo fork: "Create another" with Save draft keeps the composer open
+	// on an empty post, as it does after scheduling.
+	async function saveDraftAndStartNew() {
+		if (!(await saveDraft())) return;
+		resetAfterSuccessfulPublication();
+		onSuccess?.();
+		success = m.common_draft_saved();
+		scheduleUiTimeout(() => (success = ''), 3000);
+	}
+
 	function resetAfterSuccessfulPublication() {
 		// The published post takes the previewed queue slot.
 		if (selectedWorkspaceId) {
@@ -5526,6 +5537,7 @@
 			{publishDisabledReason}
 			onSchedule={openScheduleDialog}
 			onPublish={() => publish(true)}
+			onSaveAndNew={() => void saveDraftAndStartNew()}
 			onDelete={!autoSavesDraft || publicationId ? requestDraftDelete : undefined}
 			primary={autoSavesDraft
 				? {

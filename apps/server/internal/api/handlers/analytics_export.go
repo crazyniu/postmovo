@@ -94,7 +94,7 @@ func (h *AnalyticsHandler) registerExportRoute(api huma.API) {
 			return nil, huma.Error500InternalServerError("failed to build analytics export")
 		}
 
-		name := fmt.Sprintf("openpost-analytics-%s-%s_%s", dataset.GroupBy, dataset.From, dataset.To)
+		name := fmt.Sprintf("postmovo-analytics-%s-%s_%s", dataset.GroupBy, dataset.From, dataset.To)
 		var (
 			body        []byte
 			contentType string

@@ -16,6 +16,12 @@
 	import WorkspaceMenuItems from './workspace-menu-items.svelte';
 	import AccountPreferencesMenu from './account-preferences-menu.svelte';
 	import { commandPalette } from './command-palette/palette-store.svelte';
+	// PostMovo fork: the menu follows the sidebar: nothing of a hidden area, and
+	// Buffer's pages for a customer.
+	import { createQuery } from '@tanstack/svelte-query';
+	import { featureVisibilityQueryOptions, moreMenuEntry } from '#lib/postmovo/shell.ts';
+	const visibility = createQuery(() => featureVisibilityQueryOptions());
+	const hiddenAreas = $derived(visibility.data?.hidden ?? []);
 	const destinations = $derived(
 		primaryNavigation.filter(
 			(item) =>
@@ -120,14 +126,18 @@
 		<DropdownMenu.Separator />
 	{/if}
 	{#each destinations.filter((item) => item.id !== 'ideate' || workspaceCtx.currentWorkspace?.can_edit) as item (item.id)}
-		<DropdownMenu.Item
-			class="min-h-11 gap-3"
-			onclick={() => {
-				onNavigate();
-				goto(resolveAppPath(item.href));
-			}}
-			><ThemeIcon role={itemIcon(item.id)} class="size-4" />{itemLabel(item.id)}</DropdownMenu.Item
-		>
+		{@const entry = visibility.isSuccess ? moreMenuEntry(item.id, item.href, hiddenAreas) : null}
+		{#if entry}
+			<DropdownMenu.Item
+				class="min-h-11 gap-3"
+				onclick={() => {
+					onNavigate();
+					goto(resolveAppPath(entry.href));
+				}}
+				><ThemeIcon role={itemIcon(item.id)} class="size-4" />{entry.label?.() ??
+					itemLabel(item.id)}</DropdownMenu.Item
+			>
+		{/if}
 	{/each}
 	<DropdownMenu.Separator />
 	<DropdownMenu.Item

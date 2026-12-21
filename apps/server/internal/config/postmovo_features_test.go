@@ -31,11 +31,23 @@ func TestStockMediaIsAdminOnlyUntilAProviderKeyIsSet(t *testing.T) {
 	for _, name := range []string{"OPENPOST_PEXELS_API_KEY", "OPENPOST_UNSPLASH_ACCESS_KEY", "OPENPOST_PIXABAY_API_KEY"} {
 		t.Setenv(name, "")
 	}
+	t.Setenv("OPENPOST_LINK_SHARED_HOST", "go.example.com")
 	cfg := Load()
 	require.Equal(t, []string{"studio", "stock_media"}, cfg.EffectiveAdminOnlyFeatures())
 	require.Equal(t, []string{"studio"}, cfg.AdminOnlyFeatures)
 
 	t.Setenv("OPENPOST_PEXELS_API_KEY", "key")
+	require.Equal(t, []string{"studio"}, Load().EffectiveAdminOnlyFeatures())
+}
+
+func TestLinksAreAdminOnlyUntilALinkHostIsSet(t *testing.T) {
+	t.Setenv(AdminOnlyFeaturesEnv, "studio")
+	t.Setenv("OPENPOST_PEXELS_API_KEY", "key")
+	t.Setenv("OPENPOST_LINK_SHARED_HOST", "")
+	t.Setenv("OPENPOST_LINK_CNAME", "")
+	require.Equal(t, []string{"studio", "links"}, Load().EffectiveAdminOnlyFeatures())
+
+	t.Setenv("OPENPOST_LINK_CNAME", "links.example.com")
 	require.Equal(t, []string{"studio"}, Load().EffectiveAdminOnlyFeatures())
 }
 

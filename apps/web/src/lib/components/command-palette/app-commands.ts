@@ -22,6 +22,8 @@ import type {
 	CommandProvider
 } from './palette-store.svelte';
 
+import { postmovoCommands } from '#lib/postmovo/commands.ts';
+
 export interface AppCommandContext {
 	/** The signed-in shell renders Preferences and Feedback; editor routes do not. */
 	shellDialogs: () => boolean;
@@ -344,6 +346,7 @@ export function createAppCommandProvider(context: AppCommandContext): CommandPro
 				items: preferences
 			}
 		];
-		return groups.filter((group) => group.items.length > 0);
+		// PostMovo fork: hidden areas' commands leave the palette.
+		return postmovoCommands(groups);
 	};
 }

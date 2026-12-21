@@ -510,7 +510,7 @@
 													'opacity-0 group-focus-within/channel:opacity-100 group-hover/channel:opacity-100 [@media(pointer:coarse)]:opacity-100'
 											]}
 										>
-											{#if workspace?.can_edit && channel.is_active}
+											{#if workspace?.can_edit && channel.is_active && !plan.locked.has(channel.id)}
 												<a
 													href={resolveAppPath(`/?account_ids=${encodeURIComponent(channel.id)}`)}
 													class="flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-navigation-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none [@media(pointer:coarse)]:size-9"

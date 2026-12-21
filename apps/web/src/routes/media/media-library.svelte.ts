@@ -20,6 +20,7 @@ import {
 } from '@openpost/query-catalog';
 import { mediaQueryAPI } from '#lib/query/media.ts';
 import { imageEditorQueryAPI } from '#lib/query/image-editor.ts';
+import { featureVisibilityQueryOptions } from '#lib/postmovo/shell.ts';
 import { clampMediaPage } from '#lib/media-pagination.ts';
 import { isVideo, normalizeMediaItem, type MediaItem } from '#lib/media-presentation.ts';
 import type { MediaTag } from '#lib/media-tags.ts';
@@ -178,7 +179,16 @@ export class MediaLibrary {
 	readonly totalPages = $derived(Math.ceil(this.total / MEDIA_PAGE_SIZE));
 	readonly tags = $derived.by<MediaTag[]>(() => this.tagsQuery.data?.tags ?? []);
 	readonly canEdit = $derived.by(() => Boolean(this.tagsQuery.data?.can_edit));
-	readonly imageEditorEnabled = $derived.by(() => this.configQuery.data?.enabled ?? true);
+	// PostMovo fork: the Image Editor belongs to Studio. A user Studio is hidden
+	// from gets no edit action, and the page does not ask for the editor's presets.
+	readonly #visibility: CreateQueryResult<{ hidden?: string[] | null }, unknown>;
+	readonly #studioOpen = $derived.by(() => {
+		const hidden = this.#visibility.data?.hidden;
+		return this.#visibility.isSuccess && !(hidden ?? []).includes('studio');
+	});
+	readonly imageEditorEnabled = $derived.by(
+		() => this.#studioOpen && (this.configQuery.data?.enabled ?? true)
+	);
 	/** The first load for this scope has not answered yet. */
 	readonly initialLoading = $derived.by(
 		() =>
@@ -233,7 +243,11 @@ export class MediaLibrary {
 		});
 
 		this.tagsQuery = createQuery(() => mediaTagsQueryOptions(mediaQueryAPI, this.workspaceID));
-		this.configQuery = createQuery(() => imageEditorConfigQueryOptions(imageEditorQueryAPI));
+		this.#visibility = createQuery(() => featureVisibilityQueryOptions());
+		this.configQuery = createQuery(() => ({
+			...imageEditorConfigQueryOptions(imageEditorQueryAPI),
+			enabled: this.#studioOpen
+		}));
 	}
 
 	/**

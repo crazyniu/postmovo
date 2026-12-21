@@ -22,10 +22,15 @@ export function resolveImageCaptionRetryContext(
 	return storedContext ?? boundImageCaptionPostContext(currentContext);
 }
 
+// PostMovo fork: once the server says captioning is not set up, later uploads
+// on this page don't ask again.
+let captioningOff = false;
+
 export async function generateImageAltText(
 	mediaID: string,
 	options: ImageCaptionOptions
 ): Promise<ImageCaptionResult | null> {
+	if (captioningOff) return null;
 	const postContext = boundImageCaptionPostContext(options.postContext ?? '');
 	const body: components['schemas']['GenerateMediaAltTextInputBody'] = {
 		locale: options.locale
@@ -38,6 +43,7 @@ export async function generateImageAltText(
 	});
 
 	if (response.status === 503 && error?.detail === 'automatic image captioning is not configured') {
+		captioningOff = true;
 		return null;
 	}
 	if (error || !data) {

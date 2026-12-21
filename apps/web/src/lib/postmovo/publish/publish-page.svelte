@@ -265,7 +265,11 @@
 	const days = $derived(
 		queueDays<Rendition, Publication>({
 			publications: [],
-			slots: canEdit && !narrowed && !range ? (slotsQuery.data ?? []) : [],
+			// A channel the plan locks cannot be posted to, so it offers no time.
+			slots:
+				canEdit && !narrowed && !range
+					? (slotsQuery.data ?? []).filter((slot) => !plan.locked.has(slot.social_account_id))
+					: [],
 			timeZone,
 			channels
 		})
@@ -1319,13 +1323,16 @@
 	{#snippet navigation()}
 		<div class="flex flex-col gap-3">
 			<div hidden={view === 'calendar'}>
-				<nav aria-label={m.postmovo_nav_publish()} class="flex items-center gap-1 border-b">
+				<nav
+					aria-label={m.postmovo_nav_publish()}
+					class="flex items-center gap-1 border-b max-sm:gap-0"
+				>
 					{#each tabs as item (item.id)}
 						<a
 							href={tabHref(item.id)}
 							aria-current={view === 'list' && tab === item.id ? 'page' : undefined}
 							class={[
-								'-mb-px inline-flex min-h-11 items-center gap-1.5 border-b-2 px-3 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+								'-mb-px inline-flex min-h-11 min-w-0 items-center gap-1.5 border-b-2 px-3 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none max-sm:gap-1 max-sm:px-1.5',
 								view === 'list' && tab === item.id
 									? 'border-primary text-foreground'
 									: 'border-transparent text-muted-foreground hover:text-foreground'

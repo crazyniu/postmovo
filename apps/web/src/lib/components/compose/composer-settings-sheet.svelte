@@ -6,7 +6,8 @@
 	import * as Sheet from '@openpost/ui/components/sheet';
 	import { m } from '#lib/paraglide/messages.js';
 	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
-	import ComposerRepostControl from '../composer-repost-control.svelte';
+	// PostMovo fork: repost rules show only to people who can see Automations.
+	import ComposerRepostControl from '#lib/postmovo/composer/repost-control.svelte';
 	import type { Publication } from './composer-host';
 
 	interface Props {
