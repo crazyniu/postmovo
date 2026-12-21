@@ -1,13 +1,13 @@
 ---
-title: Connect Claude web
-description: Connect OpenPost to Claude through a custom connector.
+title: Connect Claude to PostMovo
+description: Add PostMovo to Claude on the web as a custom connector, sign in, and let Claude draft, queue and report on your social media posts over MCP.
 icon: claude
 ---
 
 <BeforeYouStart>
 
 - A Claude account or organization that allows custom connectors
-- An OpenPost account with access to the workspace you want to use
+- A PostMovo account with access to the workspace you want to use
 
 </BeforeYouStart>
 
@@ -19,32 +19,47 @@ icon: claude
   </Step>
   <Step title="Add a custom connector.">
 
-Choose **Add custom connector**, name it `OpenPost`, and enter:
+Choose **Add custom connector**, name it `PostMovo`, and enter:
 
 ```text
 https://app.postmovo.com/mcp
 ```
 
   </Step>
-  <Step title="Sign in to OpenPost.">
-    Add the connector and complete OpenPost's browser sign-in. Leave the optional client ID and secret empty; Claude identifies itself with a client metadata document.
+  <Step title="Sign in to PostMovo.">
+    Choose **Connect** and sign in if asked. Leave the optional client ID and secret empty; Claude identifies itself on its own.
   </Step>
-  <Step title="Choose access.">
-    Choose read-only access for reviews, or full access to create and publish. Enable OpenPost in the conversation's connector controls.
+  <Step title="Allow access.">
+    Check what Claude will be able to do, pick the workspace if you have several, and choose **Allow access**. Then turn PostMovo on in the conversation's connector controls.
   </Step>
   <Step title="Check the connection.">
 
-Ask, "List my OpenPost workspaces," then name one and ask for its scheduled posts. For a first write, request an unpublished draft and inspect it in OpenPost.
+Ask, "Show me everything scheduled this week." For a first write, ask for a draft and open it in **Publish → Drafts**.
 
   </Step>
 </Steps>
+
+The same steps, with the URL ready to copy, are in PostMovo under **Settings → Integrations**.
 
 ## If it does not connect
 
 **The connector cannot be added.** An organization owner may need to add or allow the connector first.
 
-**A self-hosted server does not respond.** Claude reaches remote servers from its cloud, so self-hosted OpenPost needs a public HTTPS URL.
-
 **Authorization expired.** Reconnect from the connector settings.
 
-Using another Claude client? See [Claude Desktop](/mcp/claude-desktop) or [Claude Code](/mcp/claude-code). See [Claude custom connector setup](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp).
+Using another Claude client? See [Claude Desktop](/mcp/claude-desktop) or [Claude Code](/mcp/claude-code). Anthropic documents the controls in [custom connector setup](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp).
+
+<WhatsNext>
+  <Card
+    href="/mcp/mcp-guide/use-cases"
+    icon="ListChecks"
+    title="Prompts to try"
+    description="Reviews, drafts, scheduling and failed posts."
+  />
+  <Card
+    href="/mcp/mcp-guide"
+    icon="Plug"
+    title="MCP server guide"
+    description="Access levels and safety."
+  />
+</WhatsNext>

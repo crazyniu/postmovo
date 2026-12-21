@@ -1,0 +1,209 @@
+---
+title: Webhooks for post and channel events
+description: Receive a signed HTTPS request from PostMovo when a post is scheduled, published or fails, when a channel disconnects or when a comment arrives.
+icon: Webhook
+---
+
+<BeforeYouStart>
+
+- A public HTTPS address that accepts `POST` requests
+- Edit access to the workspace
+
+</BeforeYouStart>
+
+A webhook tells your server about an event when it happens, so you do not poll the API. Each workspace can have up to 10 endpoints.
+
+## Add an endpoint
+
+<Steps>
+  <Step title="Open the Webhooks page.">
+    In PostMovo, open **Settings → Webhooks** and choose **Add endpoint**.
+  </Step>
+  <Step title="Enter the address and choose events.">
+    Enter your **Endpoint URL**. Choose the events to receive, or **All events**.
+  </Step>
+  <Step title="Copy the signing secret.">
+    The secret starts with `whsec_` and is shown once. Store it where your server can read it.
+  </Step>
+  <Step title="Check a delivery.">
+    Schedule a post, then open the endpoint's **Recent deliveries**. Each row shows the event, the
+    response status and a way to send it again.
+  </Step>
+</Steps>
+
+## Events
+
+| Event                  | Sent when                                                                            |
+| ---------------------- | ------------------------------------------------------------------------------------ |
+| `post.scheduled`       | A post gets a time                                                                   |
+| `post.published`       | A post is published on a channel                                                     |
+| `post.failed`          | A post fails on a channel                                                            |
+| `post.partial`         | A post finished: some channels published and the rest failed                         |
+| `post.cancelled`       | A scheduled post is cancelled                                                        |
+| `account.connected`    | A channel is connected or reconnected                                                |
+| `channel.disconnected` | A channel stops working or is disconnected                                           |
+| `connection.completed` | A person finished a [connect link](/api-reference/connect-links/create-connect-link) |
+| `comment.received`     | A new comment arrives on a published post                                            |
+
+## The request
+
+PostMovo sends a `POST` with a JSON body and these headers:
+
+| Header                 | Value                                             |
+| ---------------------- | ------------------------------------------------- |
+| `X-PostMovo-Event`     | The event name, such as `post.published`          |
+| `X-PostMovo-Delivery`  | The delivery ID. It stays the same across retries |
+| `X-PostMovo-Timestamp` | The UTC time the request was signed, in RFC 3339  |
+| `X-PostMovo-Signature` | `v1=` followed by the signature in lowercase hex  |
+| `User-Agent`           | `PostMovo-Webhooks/1.0`                           |
+
+A post event looks like this:
+
+```json
+{
+  "id": "5f2b8c1e-6a1d-4f0e-9b57-0c8d2e4a7f31",
+  "type": "post.published",
+  "created_at": "2026-12-28T13:00:04.512Z",
+  "workspace_id": "ws_...",
+  "post_id": "pub_...",
+  "variant_id": "rend_...",
+  "status": "published",
+  "message": "",
+  "data": {}
+}
+```
+
+`post_id` is the publication ID and `variant_id` is the rendition for one channel. Other events put their details in `data`:
+
+| Event                  | Fields in `data`                                                                                                    |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `post.partial`         | `published`: a list of `variant_id`, `account_id`, `url`. `failed`: a list of `variant_id`, `account_id`, `message` |
+| `account.connected`    | `account_id`, `platform`, `username`, `reconnected`                                                                 |
+| `channel.disconnected` | `account_id`, `platform`, `username`, `reason`, for example `auth_expired`                                          |
+| `connection.completed` | `connect_link_id`, `account_ids`                                                                                    |
+| `comment.received`     | `comment_id`, `account_id`, `platform`, `remote_id`, `parent_remote_id`, `author_name`, `author_handle`, `text`     |
+
+## Verify the signature
+
+The signature is an HMAC-SHA256 of the timestamp, a dot and the raw request body, keyed with your signing secret. Compute it over the bytes you received, before you parse the JSON.
+
+<Tabs group="language">
+  <Tab title="Node.js">
+
+```ts
+import { createHmac, timingSafeEqual } from "node:crypto";
+import express from "express";
+
+const secret = process.env.POSTMOVO_WEBHOOK_SECRET!;
+const app = express();
+
+app.post("/webhooks/postmovo", express.raw({ type: "application/json" }), (req, res) => {
+  const timestamp = req.header("X-PostMovo-Timestamp") ?? "";
+  const received = req.header("X-PostMovo-Signature") ?? "";
+  const expected =
+    "v1=" + createHmac("sha256", secret).update(`${timestamp}.`).update(req.body).digest("hex");
+
+  const valid =
+    received.length === expected.length &&
+    timingSafeEqual(Buffer.from(received), Buffer.from(expected));
+  const fresh = Math.abs(Date.now() - Date.parse(timestamp)) < 5 * 60 * 1000;
+  if (!valid || !fresh) return res.status(401).end();
+
+  const event = JSON.parse(req.body.toString("utf8"));
+  console.log(event.type, event.post_id);
+  res.status(204).end();
+});
+
+app.listen(3000);
+```
+
+  </Tab>
+  <Tab title="Python">
+
+```python
+import hashlib
+import hmac
+import os
+from datetime import datetime, timezone
+
+from flask import Flask, abort, request
+
+app = Flask(__name__)
+secret = os.environ["POSTMOVO_WEBHOOK_SECRET"].encode()
+
+
+@app.post("/webhooks/postmovo")
+def postmovo_webhook():
+    timestamp = request.headers.get("X-PostMovo-Timestamp", "")
+    received = request.headers.get("X-PostMovo-Signature", "")
+    signed = timestamp.encode() + b"." + request.get_data()
+    expected = "v1=" + hmac.new(secret, signed, hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(received, expected):
+        abort(401)
+
+    # The timestamp is UTC with fractional seconds; whole seconds are enough here.
+    sent = datetime.fromisoformat(timestamp[:19]).replace(tzinfo=timezone.utc)
+    if abs((datetime.now(timezone.utc) - sent).total_seconds()) > 300:
+        abort(401)
+
+    event = request.get_json()
+    print(event["type"], event.get("post_id"))
+    return "", 204
+```
+
+  </Tab>
+</Tabs>
+
+Reject a request whose signature does not match or whose timestamp is older than a few minutes.
+
+## Respond and retry
+
+- Answer with any `2xx` status within 15 seconds. Do slow work after you answer.
+- Any other answer, or no answer, counts as a failure. PostMovo tries a delivery up to 8 times, waiting longer each time.
+- A retry carries the same `X-PostMovo-Delivery`. Store that ID and skip one you already handled.
+- Events can arrive out of order. Read the post from the API when the order matters.
+
+## When an endpoint keeps failing
+
+After 5 failed deliveries in a row the endpoint shows **Failing**. The person who added it and the workspace admins get a notification. Fix your server, then open **Recent deliveries** and send the missed events again.
+
+The endpoint's menu pauses it, changes its address or events, or deletes it. A paused endpoint receives nothing.
+
+## Manage webhooks from the API
+
+The same actions are in the API. They need a key with the **CLI and automation** access level.
+
+```sh
+curl https://app.postmovo.com/api/v1/webhooks \
+  -X POST \
+  -H "Authorization: Bearer $OPENPOST_TOKEN" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "workspace_id": "ws_...",
+    "url": "https://example.com/webhooks/postmovo",
+    "events": ["post.published", "post.failed"]
+  }'
+```
+
+The response includes the signing secret once. See the [webhook operations](/api-reference/webhooks/create-webhook) in the API reference.
+
+<WhatsNext>
+  <Card
+    href="/automate/api/publications"
+    icon="Send"
+    title="Create and schedule posts"
+    description="The requests that cause these events."
+  />
+  <Card
+    href="/automate/api/reliability"
+    icon="ShieldCheck"
+    title="Errors and retries"
+    description="Read a result after a failure."
+  />
+  <Card
+    href="/api-reference/webhooks/list-webhook-deliveries"
+    icon="FileCode"
+    title="Deliveries in the API"
+    description="List deliveries and send one again."
+  />
+</WhatsNext>

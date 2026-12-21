@@ -10,6 +10,9 @@ const excludedPrefixes = [
   ".hermes/",
   "docs/research/",
   "apps/web/static/image-editor-models/",
+  // PostMovo's blog and news articles. Their root-relative links are routes of the marketing site,
+  // not files or documentation pages; the site's own tests and prerender check them.
+  "apps/marketing/src/routes/_postmovo/content/",
 ];
 
 function fumadocsPageRoute(page) {

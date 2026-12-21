@@ -1,24 +1,24 @@
 ---
-title: Connect ChatGPT
-description: Connect OpenPost's MCP server to ChatGPT.
+title: Connect ChatGPT to PostMovo
+description: Add PostMovo's MCP server to ChatGPT so it can review your queue, draft posts and schedule them to your social channels after you approve access.
 icon: chatgpt
 ---
 
 <BeforeYouStart>
 
 - A ChatGPT account or workspace that allows Developer mode and custom connections
-- An OpenPost account with access to the workspace you want to use
+- A PostMovo account with access to the workspace you want to use
 
 </BeforeYouStart>
 
-## Add OpenPost
+## Add PostMovo
 
 <Steps>
   <Step title="Turn on Developer mode.">
     In ChatGPT, open **Settings > Security and login** and turn on **Developer mode** if your workspace allows it.
   </Step>
   <Step title="Create the connection.">
-    Open [ChatGPT Plugins](https://chatgpt.com/plugins) and select the plus button. Name the connection `OpenPost`.
+    Open [ChatGPT Plugins](https://chatgpt.com/plugins) and select the plus button. Name the connection `PostMovo`.
   </Step>
   <Step title="Enter the remote MCP URL.">
 
@@ -26,34 +26,47 @@ icon: chatgpt
 https://app.postmovo.com/mcp
 ```
 
-Create the connection and review the tools it discovers.
+Create the connection and review the tools it finds.
 
   </Step>
-  <Step title="Sign in to OpenPost.">
-    Choose a workspace and `mcp:read` to review, or `mcp:full` to create, schedule, or publish.
+  <Step title="Sign in to PostMovo.">
+    Check what ChatGPT will be able to do, pick the workspace if you have several, and choose **Allow access**.
   </Step>
   <Step title="Use it in a chat.">
-    Start a new chat and add OpenPost from the tools menu.
+    Start a new chat and add PostMovo from the tools menu.
   </Step>
   <Step title="Check the connection.">
 
-Ask, "List my OpenPost workspaces," then name one and ask, "Review this week's scheduled posts without changing anything." For a first write, ask for an unpublished draft and inspect it in OpenPost.
+Ask, "List my PostMovo workspaces," then name one and ask, "Review this week's scheduled posts without changing anything." For a first write, ask for a draft and open it in **Publish → Drafts**.
 
   </Step>
 </Steps>
 
-ChatGPT can show schedules in an interactive view with `render_scheduler_widget`, which needs only `mcp:read`. Inspect a draft and its accounts before scheduling or publishing.
+ChatGPT can show a schedule as an interactive view through the `render_scheduler_widget` tool. Check a draft and its channels before you ask it to schedule or publish.
 
 ## If it does not connect
-
-**ChatGPT cannot reach a private server.** ChatGPT web cannot reach `localhost` or a private LAN address. Use a public HTTPS URL or OpenAI's [Secure MCP Tunnel](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels). The local `openpost-mcp` bridge does not work with ChatGPT web.
 
 **ChatGPT asks for an OAuth client ID.** Under the connection's advanced OAuth settings, enter `ChatGPT` as the client ID and leave the secret empty.
 
 **The connection lost access.** Reopen it in ChatGPT Plugins and sign in again.
 
-**Tools are missing or outdated.** Refresh the connection's metadata and start a new chat. If the client has a strict tool limit, try `https://app.postmovo.com/mcp/code`.
+**Tools are missing or outdated.** Refresh the connection's metadata and start a new chat. If ChatGPT limits the number of tools, use `https://app.postmovo.com/mcp/code`.
 
-**Developer mode or write tools are unavailable.** An administrator may control access to connections and write tools in a managed workspace.
+**Developer mode or write tools are unavailable.** In a managed ChatGPT workspace, an administrator may control connections and write tools.
 
 See [OpenAI's developer-mode connection guide](https://developers.openai.com/plugins/deploy/connect-chatgpt) for current ChatGPT controls.
+
+<WhatsNext>
+  <Card
+    href="/mcp/mcp-guide/use-cases"
+    icon="ListChecks"
+    title="Prompts to try"
+    description="Reviews, drafts, scheduling and failed posts."
+  />
+  <Card
+    href="/mcp/mcp-guide"
+    icon="Plug"
+    title="MCP server guide"
+    description="Access levels and safety."
+  />
+</WhatsNext>

@@ -1,0 +1,63 @@
+---
+title: Connect an AI assistant
+description: Let Claude, ChatGPT or another AI assistant draft, schedule and report on your posts in PostMovo over MCP, with read-only or full access.
+icon: Bot
+---
+
+PostMovo has no AI writer of its own. You connect the assistant you already use, and it works in your workspace: it reads your queue and results, writes drafts and adds posts to the queue. You approve what it may do.
+
+The connection uses MCP, an open standard that most assistants support. There is nothing to install.
+
+<BeforeYouStart>
+
+- A PostMovo account with at least one [connected channel](/guides/accounts)
+- An assistant that accepts custom MCP connectors, such as Claude or ChatGPT
+
+</BeforeYouStart>
+
+## Connect the assistant
+
+<Steps>
+  <Step title="Copy the server address.">
+    It is `https://app.postmovo.com/mcp`. **Settings → Integrations** shows it with a copy button.
+  </Step>
+  <Step title="Add it to your assistant as a connector.">
+    In Claude, open **Settings → Connectors** and choose **Add custom connector**. Other assistants
+    have a similar place. The [setup guides](/mcp) cover each one.
+  </Step>
+  <Step title="Sign in to PostMovo and approve.">
+    The assistant opens a PostMovo page. It lists what the assistant will and will not be able to
+    do. Pick the workspace and the access, then allow it.
+  </Step>
+</Steps>
+
+## Choose the access
+
+| Access    | What the assistant can do                                                                                      |
+| --------- | -------------------------------------------------------------------------------------------------------------- |
+| Read-only | See your channels, posts, queue and results                                                                    |
+| Full      | Also write drafts, add posts to the queue, schedule, publish and delete posts, upload media, reply to comments |
+
+With either access, the assistant never sees the passwords or keys of your social accounts, and it cannot connect or remove channels.
+
+Start with read-only if you only want reports. You can connect again with full access later.
+
+## Try it
+
+Ask in plain words:
+
+- "Show me everything scheduled this week."
+- "Write a post about our latest update for each of my channels and add it to my queue."
+- "Which posts failed this week, and why?"
+
+Posts an assistant created are labelled in your queue with the assistant's name. Assistants make mistakes, so read a post before it goes out. To make that a rule for a team, [require approval for every post](/guides/approvals#require-approval-for-every-post).
+
+## Disconnect an assistant
+
+Open **Settings → Integrations**. **Active connections** lists each assistant with the date it was connected and whether it can read or also post. Choose **Disconnect** beside one. It loses access at once, and the posts it created stay.
+
+<WhatsNext>
+  <Card href="/mcp" title="Setup guides" description="Steps for each assistant." />
+  <Card href="/guides/posts" title="Find a post" description="Check what the assistant queued." />
+  <Card href="/automate" title="Developers" description="Use the API from your own code." />
+</WhatsNext>

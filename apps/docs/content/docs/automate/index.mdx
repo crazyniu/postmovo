@@ -1,87 +1,128 @@
 ---
-title: Developers
-description: Create drafts, schedule posts, and check results from your own code, scripts, or n8n.
+title: PostMovo developer docs and social media API
+description: Schedule and publish social media posts from your own code with the PostMovo REST API, TypeScript SDK, command-line tool, webhooks and n8n node.
 icon: Braces
 full: true
 ---
 
-<BeforeYouStart>
+One API key lets your code do what you do in the PostMovo app: save drafts, add them to a channel's queue, schedule or publish them, upload media and read the result for each channel. YouTube, Discord and Telegram can be connected today.
 
-- A developer token from **Settings → You → Developer access**, or a signed-in CLI profile
-- Access to the workspace you want to automate
+```sh
+curl https://app.postmovo.com/api/v1/workspaces \
+  -H "Authorization: Bearer $OPENPOST_TOKEN"
+```
 
-</BeforeYouStart>
+## Start here
 
-## Choose an interface
+<Steps>
+  <Step title="Create an API key.">
+    Open **Settings → API** in PostMovo and choose **New key**. Every plan includes at least one
+    key. See [API keys and authentication](/automate/authentication).
+  </Step>
+  <Step title="Send your first request.">
+    List your workspaces with the request above, then save a draft. See [Make your first
+    request](/automate/api#make-your-first-request).
+  </Step>
+  <Step title="Schedule a post and read the result.">
+    Publishing runs in the background. Read the post again, or [receive a
+    webhook](/automate/webhooks), to learn what happened on each channel.
+  </Step>
+</Steps>
+
+## Choose how to connect
 
 <Cards>
-  <Card
-    href="/automate/sdk"
-    icon="Braces"
-    title="TypeScript SDK"
-    description="Use JavaScript or TypeScript on Node.js, Bun, or Cloudflare Workers."
-  />
   <Card
     href="/automate/api"
     icon="Globe"
     title="HTTP API"
-    description="Send requests in any language, even for operations the SDK lacks."
+    description="REST requests with JSON from any language."
+  />
+  <Card
+    href="/automate/sdk"
+    icon="Package"
+    title="TypeScript SDK"
+    description="Typed calls for Node.js, Bun and Cloudflare Workers."
   />
   <Card
     href="/automate/cli"
     icon="Terminal"
-    title="Command-line interface"
-    description="Shell commands, scripts, and CI jobs."
+    title="Command-line tool"
+    description="Shell commands for scripts and CI jobs."
   />
   <Card
     href="/automate/n8n"
     icon="Boxes"
-    title="n8n workflows"
-    description="Start a visual workflow with an n8n timer or webhook."
+    title="n8n node"
+    description="Create and schedule posts in a visual workflow."
   />
 </Cards>
 
-All four use the app's workspace permissions and publishing jobs.
+All four use the same API, the same workspace permissions and the same [request limits](/automate/rate-limits).
 
-## Your first integration
+## What you can build
 
-<Steps>
-  <Step title="List your workspaces.">
-    Check that the response includes your workspace and copy its ID.
-  </Step>
-  <Step title="Create an unpublished draft.">
-    Open **Posts → Drafts** and check the text and accounts.
-  </Step>
-  <Step title="Schedule or publish, then check each destination.">
-    Publishing runs in the background. A successful request alone does not confirm delivery.
-  </Step>
-</Steps>
+<Cards>
+  <Card
+    href="/automate/api/publications"
+    icon="Send"
+    title="Schedule posts from your product"
+    description="Create a post, pick channels and a time, then publish."
+  />
+  <Card
+    href="/automate/api/publications#post-a-video-to-youtube"
+    icon="Video"
+    title="Upload videos to YouTube"
+    description="Send the file, set the title and privacy, schedule it."
+  />
+  <Card
+    href="/automate/webhooks"
+    icon="Webhook"
+    title="React to events"
+    description="Get a signed request when a post publishes or fails."
+  />
+  <Card
+    href="/automate/apps"
+    icon="AppWindow"
+    title="Connect other people's accounts"
+    description="Add a Connect PostMovo button to your app with OAuth."
+  />
+</Cards>
 
-<Callout type="warning" title="Prevent duplicate posts">
-  Read the retry rules for [the SDK](/automate/sdk/reliability), [the HTTP
-  API](/automate/api/reliability), or [n8n](/automate/n8n/reliability). Check whether the first
-  write succeeded before retrying.
+## Core terms
+
+| Term in the API | In the app                                                   |
+| --------------- | ------------------------------------------------------------ |
+| `publication`   | A post: the text, media, time and status                     |
+| `rendition`     | The version of a post for one channel, also called a variant |
+| `account`       | A connected channel, such as a YouTube channel               |
+| `workspace`     | The space that holds channels, posts and members             |
+
+<Callout type="note" title="Names you will see in code">
+  The packages, commands and environment variables keep the names `openpost` and `OPENPOST_`. They
+  are the clients PostMovo's API works with. Always point them at `https://app.postmovo.com`, as
+  each page shows.
 </Callout>
 
-## More ways to build
+## Reference
 
 <Cards>
   <Card
     href="/api-reference"
     icon="FileCode"
     title="API reference"
-    description="Every HTTP operation, with its request and response."
+    description="Every operation with its request and response."
   />
   <Card
-    href="/workflows"
-    mark="/docs/assets/brand/features/workflows.svg"
-    title="Automations"
-    description="Build workflows inside OpenPost, no code needed."
+    href="/automate/api/reliability"
+    icon="ShieldCheck"
+    title="Errors and retries"
+    description="Status codes, revisions and idempotency keys."
   />
   <Card
     href="/mcp"
-    mark="/docs/assets/brand/features/automation.svg"
+    icon="Bot"
     title="AI assistants"
-    description="Review a schedule or create drafts with an assistant."
+    description="Connect ChatGPT, Claude or Cursor over MCP instead."
   />
 </Cards>

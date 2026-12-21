@@ -1,0 +1,101 @@
+---
+title: API rate limits
+description: See how many API requests each PostMovo plan allows per 15 minutes, 24 hours and 30 days, how a 429 response looks, and how to back off correctly.
+icon: Gauge
+---
+
+PostMovo counts API requests in three windows. A request must fit all three. Requests from AI assistants and apps you approved count too.
+
+## Limits per plan
+
+| Plan       | Per 15 minutes | Per 24 hours | Per 30 days                                 |
+| ---------- | -------------- | ------------ | ------------------------------------------- |
+| Free       | 150            | 600          | 1,000 per connected channel, up to 3,000    |
+| Essentials | 450            | 1,800        | 3,000 per connected channel, up to 30,000   |
+| Team       | 1,500          | 6,000        | 10,000 per connected channel, up to 100,000 |
+
+The 30-day number counts at least one channel. With two channels on Essentials you have 6,000 requests per 30 days.
+
+## What counts
+
+- The limit belongs to you, not to a key. All your keys share it, together with the assistants and apps you approved.
+- If you belong to several organizations, your best plan sets the limit.
+- Requests you make by using the PostMovo app in a browser do not count.
+
+## Read your usage
+
+**Settings → API** shows your use of each window: **Last 15 minutes**, **Last 24 hours** and **Last 30 days**. A key with the **CLI and automation** access level can read the same numbers:
+
+```sh
+curl https://app.postmovo.com/api/v1/api-usage \
+  -H "Authorization: Bearer $OPENPOST_TOKEN"
+```
+
+## Handle 429
+
+A request over a limit answers `429 Too Many Requests`. The `Retry-After` header gives the seconds to wait, and the message names the window that is full.
+
+```http
+HTTP/1.1 429 Too Many Requests
+Retry-After: 300
+Content-Type: application/problem+json
+
+{
+  "title": "Too Many Requests",
+  "status": 429,
+  "detail": "Your plan allows 150 API requests per 15 minutes. Try again in a few minutes.",
+  "code": "rate_limited"
+}
+```
+
+| Window full | `Retry-After` |
+| ----------- | ------------- |
+| 15 minutes  | 300           |
+| 24 hours    | 3600          |
+| 30 days     | 86400         |
+
+Wait for `Retry-After` before the next request. A request that got `429` was not carried out, so you can send it again unchanged.
+
+```ts
+async function request(url: string, init: RequestInit): Promise<Response> {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const response = await fetch(url, init);
+    if (response.status !== 429) return response;
+    const seconds = Number(response.headers.get("Retry-After") ?? "60");
+    await new Promise((resolve) => setTimeout(resolve, seconds * 1000));
+  }
+  throw new Error("PostMovo request limit reached");
+}
+```
+
+## Use fewer requests
+
+- [Receive webhooks](/automate/webhooks) instead of polling a post until it publishes.
+- Ask for a page of posts with `limit` instead of one request per post.
+- Keep workspace and channel IDs. They do not change.
+- When you poll a job, wait a few seconds between requests.
+
+## Limits that are not request limits
+
+Plans also limit channels, scheduled posts and keys. Those answer `402` with the code `payment_required` and the limit in the message. The Free plan holds 10 scheduled posts per channel. See [pricing](https://postmovo.com/pricing) for each plan.
+
+<WhatsNext>
+  <Card
+    href="/automate/api/reliability"
+    icon="ShieldCheck"
+    title="Errors and retries"
+    description="Status codes, revisions and idempotency keys."
+  />
+  <Card
+    href="/automate/webhooks"
+    icon="Webhook"
+    title="Webhooks"
+    description="Get events instead of polling."
+  />
+  <Card
+    href="/automate/authentication"
+    icon="KeyRound"
+    title="API keys"
+    description="Access levels and keys per plan."
+  />
+</WhatsNext>

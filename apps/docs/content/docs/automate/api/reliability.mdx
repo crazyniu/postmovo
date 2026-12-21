@@ -1,56 +1,31 @@
 ---
-title: Handle API revisions, retries, and jobs
-description: Prevent duplicate writes, follow background jobs, and read the outcome for every account.
+title: API errors, retries and idempotency
+description: Handle PostMovo API errors by status code, protect writes with revisions and idempotency keys, follow background jobs and avoid posting twice.
 icon: ShieldCheck
 ---
 
 <BeforeYouStart>
 
-- A token and a first request that works, as in [HTTP API](/automate/api)
-- A place to store each post ID and `job_id` your integration creates
+- An API key and a first request that works, as in [Make your first request](/automate/api)
+- A place to store the post ID and `job_id` of everything your integration creates
 
 </BeforeYouStart>
 
-## Protect writes with revisions
-
-Publication responses include a `revision`. Send that value as `expected_revision` when the operation asks for it. If someone edits the Publication first, OpenPost returns `409` instead of overwriting their change.
-
-After a `409`, read the current Publication, compare it with your change, and resubmit with the current revision.
-
-## Protect replays with idempotency keys
-
-Send a stable `Idempotency-Key` on operations that declare it in the [API reference](/api-reference). Reuse a key only to retry the same request with the same input. A key reused with different input returns `409`.
-
-<Callout type="warning" title="An uncertain write can double-post">
-  If a write times out or returns `5xx`, do not send it again until you read the saved post, unless
-  you send the same `Idempotency-Key` with the same body.
-</Callout>
-
-## Follow background jobs
-
-Schedule and publish responses can include a `job_id`. Poll `GET /jobs/{id}` until it reaches `completed` or `failed`, then read the Publication for each Rendition's provider result.
-
-```sh
-curl https://app.postmovo.com/api/v1/jobs/job_... \
-  -H "Authorization: Bearer $OPENPOST_TOKEN" \
-  -H "Accept: application/json"
-```
-
-A successful queue response means OpenPost accepted the work. It does not mean every provider published the content.
-
 ## Handle errors by status
 
-| Status | Action                                                                    |
-| ------ | ------------------------------------------------------------------------- |
-| `401`  | Replace the missing, invalid, expired, or revoked token                   |
-| `403`  | Check the token scope, workspace binding, account state, and plan         |
-| `404`  | Check the path, resource ID, and token visibility                         |
-| `409`  | Re-read after a revision conflict, or correct an idempotency-key mismatch |
-| `422`  | Fix the request or provider validation issues                             |
-| `429`  | Honor `Retry-After`                                                       |
-| `5xx`  | Retry safe reads with backoff; inspect state before replaying a write     |
+| Status | Meaning                                                | What to do                                                    |
+| ------ | ------------------------------------------------------ | ------------------------------------------------------------- |
+| `400`  | The request is malformed                               | Fix the request                                               |
+| `401`  | The key is missing, wrong, expired or revoked          | Replace the key                                               |
+| `402`  | A plan limit is reached, such as scheduled posts       | Read `detail`, then free space or change the plan             |
+| `403`  | The key or your role may not do this                   | Check the key's access level and workspace                    |
+| `404`  | The path or ID does not exist for this key             | Check the ID and the workspace                                |
+| `409`  | The post changed, or an idempotency key was reused     | Read the post again, then resend with the current revision    |
+| `422`  | The content fails a check                              | Fix the fields named in the answer                            |
+| `429`  | Your [request limit](/automate/rate-limits) is reached | Wait for `Retry-After`                                        |
+| `5xx`  | PostMovo failed                                        | Retry reads with a delay. Read the saved state before a write |
 
-Every error body is an `application/problem+json` [problem details](https://www.rfc-editor.org/rfc/rfc9457) object with `status`, `title`, `detail`, and a stable `code`. Branch on `code`, not on `detail` wording:
+Every error body is an `application/problem+json` [problem details](https://www.rfc-editor.org/rfc/rfc9457) object:
 
 ```json
 {
@@ -61,31 +36,69 @@ Every error body is an `application/problem+json` [problem details](https://www.
 }
 ```
 
-Errors without a more specific meaning use a code named after the status, such as `not_found`, `conflict`, `validation_failed` or `rate_limited`. Workspace checks return `workspace_id_required`, `workspace_access_denied` when the token cannot see the workspace, and `workspace_role_required` when its role is too low. Post commands return `invalid_input`, `not_found`, `revision_conflict`, `invalid_lifecycle_state` or `provider_readiness`.
+Branch on `code`, not on the words in `detail`. Errors without a more specific code use one named after the status: `bad_request`, `unauthorized`, `payment_required`, `forbidden`, `not_found`, `conflict`, `validation_failed` or `rate_limited`. Workspace checks answer `workspace_id_required`, `workspace_access_denied` or `workspace_role_required`. A key limited to one workspace answers `workspace_outside_token_scope` for another.
 
-Record the response's `X-Request-ID` in integration logs.
+Write the `X-Request-ID` header of an answer to your logs. Support can find a request by it.
 
-## Move off deprecated operations
+## Protect writes with revisions
 
-Deprecated operations keep working for at least 90 days and two stable releases after their announcement. The API reference marks them.
+Every post has a `revision` that grows with each change. Send the value you last read as `expected_revision`. If someone changed the post first, the request answers `409` and overwrites nothing.
 
-| Deprecated                             | Use instead                                                                                           |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `POST /publication-builds/{id}/commit` | Read the build, choose an option, and send `POST /publication-builds/{id}/options/{option_id}/commit` |
-| `GET /diagnostics/config`              | `GET /diagnostics/public-config`, which returns the same diagnostics switch without a token           |
+After a `409`, read the post, compare it with your change and send the request again with the current revision.
+
+## Make retries safe with idempotency keys
+
+Send an `Idempotency-Key` header on requests that create or change something. The [API reference](/api-reference) shows which operations accept it. A second request with the same key and the same body returns the first result and does nothing twice.
+
+```sh
+curl https://app.postmovo.com/api/v1/publications/pub_.../publish-now \
+  -X POST \
+  -H "Authorization: Bearer $OPENPOST_TOKEN" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: release-2-4-publish" \
+  --data '{"expected_revision": 3}'
+```
+
+Use one key per intended action, at most 200 characters, with no private content in it. The same key with a different body answers `409`.
+
+<Callout type="warning" title="An unclear write can post twice">
+  If a write times out or answers `5xx`, do not send it again with a new key. Send the same key with
+  the same body, or read the saved post first.
+</Callout>
+
+## Follow background jobs
+
+Scheduling and publishing answer with a `job_id`. The job does the work in the background.
+
+```sh
+curl https://app.postmovo.com/api/v1/jobs/job_... \
+  -H "Authorization: Bearer $OPENPOST_TOKEN"
+```
+
+Poll until `status` is `completed` or `failed`, a few seconds apart. Then read the post for the result on each channel. A job for a scheduled post stays pending until its time, so do not wait for it inside a short request. [Webhooks](/automate/webhooks) report the same results without polling.
+
+An accepted request means PostMovo took the work. It does not mean every network published the post.
+
+## A retry routine
+
+1. `429`: wait for `Retry-After`, then send the same request.
+2. Network error or `5xx` on a read: retry up to three times with a growing delay.
+3. Network error or `5xx` on a write: send the same request with the same `Idempotency-Key`.
+4. `409`: read the post, merge, send again with the new revision.
+5. `400`, `401`, `402`, `403`, `404`, `422`: do not retry. Fix the cause.
 
 <WhatsNext>
   <Card
     href="/automate/api/publications"
     icon="Send"
-    title="Create and publish posts"
-    description="The calls these rules protect."
+    title="Create and schedule posts"
+    description="The requests these rules protect."
   />
   <Card
-    href="/api-reference"
-    icon="FileCode"
-    title="API reference"
-    description="Which operations take Idempotency-Key."
+    href="/automate/rate-limits"
+    icon="Gauge"
+    title="Rate limits"
+    description="Requests per plan and the 429 answer."
   />
   <Card
     href="/guides/troubleshooting"

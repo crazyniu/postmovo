@@ -1,61 +1,57 @@
 ---
-title: Connect Claude Code
-description: Use OpenPost from Claude Code in your terminal.
+title: Connect Claude Code to PostMovo
+description: Add PostMovo's MCP server to Claude Code with one command, sign in from the terminal, and draft or schedule social media posts while you work.
 icon: claude
 ---
 
 <BeforeYouStart>
 
 - Claude Code installed
-- An OpenPost account with access to the workspace you want to use
+- A PostMovo account with access to the workspace you want to use
 
 </BeforeYouStart>
 
 ## Add the server
 
 <Steps>
-  <Step title="Add OpenPost.">
-
-<Tabs group="mcp-config">
-  <Tab title="Remote server">
+  <Step title="Add PostMovo.">
 
 ```sh
-claude mcp add --transport http --scope user openpost https://app.postmovo.com/mcp
+claude mcp add --transport http postmovo https://app.postmovo.com/mcp
 ```
 
-User scope makes OpenPost available in all your projects.
-
-For a self-hosted server, replace the Hosted origin with your server's HTTPS origin and keep `/mcp`.
-
-  </Tab>
-  <Tab title="Local bridge">
-
-Install and sign in to the bridge first, as in [Connect a self-hosted instance](/mcp/mcp-guide#connect-a-self-hosted-instance), then add it:
-
-```sh
-claude mcp add --scope user openpost -- openpost-mcp --profile local
-```
-
-Use one connection for `openpost`, not both.
-
-  </Tab>
-</Tabs>
+Add `--scope user` to make it available in all your projects.
 
   </Step>
   <Step title="Sign in.">
-    Start Claude Code, run `/mcp`, select `openpost`, and complete browser sign-in.
+    Start Claude Code, run `/mcp`, choose `postmovo`, and approve access in the browser.
   </Step>
   <Step title="Check the connection.">
-    Run `/mcp` to inspect the connection. Ask, "List my OpenPost workspaces," then name a workspace and ask Claude to review its schedule without making changes.
+    Ask, "List my PostMovo workspaces," then name a workspace and ask Claude to review its queue without making changes.
   </Step>
 </Steps>
 
+The same command, ready to copy, is in PostMovo under **Settings → Integrations**.
+
 ## If it does not connect
 
-**Authentication expired.** Use `/mcp` to reconnect.
+**Authentication expired.** Run `/mcp` and reconnect.
 
-**The bridge is not found.** Configure its absolute executable path from `command -v openpost-mcp`.
+**Two servers have the same name.** Remove one with `claude mcp remove postmovo` and add it again.
 
-**Both connections exist.** Remove one so only a single server is named `openpost`.
+Using another Claude client? See [Claude web](/mcp/claude) or [Claude Desktop](/mcp/claude-desktop). Anthropic documents the commands in [Claude Code MCP](https://code.claude.com/docs/en/mcp).
 
-Using another Claude client? See [Claude web](/mcp/claude) or [Claude Desktop](/mcp/claude-desktop). See [Claude Code MCP documentation](https://code.claude.com/docs/en/mcp).
+<WhatsNext>
+  <Card
+    href="/mcp/mcp-guide/use-cases"
+    icon="ListChecks"
+    title="Prompts to try"
+    description="Reviews, drafts, scheduling and failed posts."
+  />
+  <Card
+    href="/mcp/skills"
+    icon="Terminal"
+    title="Use the CLI from an agent"
+    description="Rules for agents that run shell commands."
+  />
+</WhatsNext>

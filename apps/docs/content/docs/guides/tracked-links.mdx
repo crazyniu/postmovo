@@ -1,13 +1,15 @@
 ---
 title: Track link clicks
-description: See which posts bring people to your site, share a branded short URL, or make a QR code for a flyer.
+description: Turn the URLs in your posts into short links, see which posts and channels bring visitors to your site, and make a QR code for print.
 icon: Link
 ---
 
+A network tells you how often a post was seen. A tracked link tells you how many people then came to your site. PostMovo replaces the URL in a post with a short link and counts the visits through it.
+
 <BeforeYouStart>
 
-- You need permission to edit posts to create links. A workspace admin connects domains.
-- You need a shared link domain or a verified subdomain. If you run OpenPost yourself, [set up the link host](/self-hosting/reverse-proxy#serve-short-links) first.
+- A link domain for the workspace. Links use a subdomain you own, such as `go.example.com`. A workspace admin connects it once. See [Connect your domain](#connect-your-domain).
+- The Editor or Admin role to create links
 
 </BeforeYouStart>
 
@@ -15,56 +17,77 @@ icon: Link
 
 <Steps>
   <Step title="Paste a URL into your post.">
-    Choose **Track** in the prompt to use the workspace default. If you typed the URL or dismissed
-    the prompt, choose **Track links** below the text. Pasting alone creates nothing.
+    The composer asks whether to track clicks. Choose **Track**. If you typed the URL or closed the
+    question, choose **Track links** under the text.
   </Step>
-  <Step title="Choose what to measure.">
-    If OpenPost offers **Review**, pick the URLs and accounts you want. Keep a separate short link
-    for each account to compare results. **Use one link for all accounts** gives you a combined
-    count. Check the preview for each account before publishing.
+  <Step title="Choose what to compare.">
+    By default every channel gets its own short link, so you can compare channels. **Use one link
+    for all accounts** gives one combined count instead.
   </Step>
-  <Step title="Check the published post.">
-    Open **Posts → Published** and select the post. Under **Tracked link clicks**, pick a date
-    range. Look under **Referring sites** to see where visits came from.
+  <Step title="Check the preview, then queue the post.">
+    Each channel's preview shows the short link it will publish.
   </Step>
 </Steps>
 
-The editor keeps the original URL. To stop tracking before publishing, select the tracked count and choose **Use original URL**. The short link stays in the library. Accounts with a separate video description or caption can keep the original address.
+Your text keeps the original URL. To stop tracking before the post goes out, select the tracked count under the text and choose **Use original URL**.
 
-## Read the numbers
+A URL that went out without tracking cannot be counted afterwards.
 
-**Network stats** shows the figures the social network reports for the post. A network can count clicks on other parts of the post. **Tracked link clicks** counts visits through OpenPost short URLs, including repeat visits. OpenPost filters known bots.
+## Read the clicks
 
-A link shared across accounts on the same post counts once toward the post total. OpenPost can’t split those clicks by account. If several posts use the same link, its clicks appear in the link report and workspace total only.
+Open **Links** in the sidebar. The list shows each link with its clicks in the last 30 days. Switch between **Standalone** links, which you made by hand, and **Post links**, which were made while writing a post.
 
-Open **Links → Clicks** for workspace totals or select one address under **Links → Library**. The download button exports the report as CSV. Daily totals cover up to 365 days. Choose 7 or 30 days to see all available breakdowns together, including referring sites, countries, devices, browsers, operating systems and time of day. Some apps hide the referring site. Country depends on the server's location database.
+Select a link for its report: clicks per day, the peak day and the posts it is **Used in**. For shorter periods the report adds a breakdown by **Referring sites**, **Countries**, **Devices**, **Browsers**, **Operating systems** and time of day.
 
-<Callout>
-  Older posts can show network stats. OpenPost cannot recover visits to a URL that went out without
-  tracking.
+Two things to know when you read the numbers:
+
+- Repeat clicks are counted. Known bots are left out.
+- A network's own click count can be higher, because networks count clicks anywhere on a post. PostMovo counts visits through the short link.
+
+## Make a link or a QR code
+
+<Steps>
+  <Step title="Choose New link.">
+    Enter the **Destination**, the address people should land on.
+  </Step>
+  <Step title="Choose Create link.">
+    Copy the short link from the list and use it in a newsletter, a bio or an email.
+  </Step>
+  <Step title="For print, open the link's actions and choose QR code.">
+    Download the code as an image. Scans count as clicks on that link, so make a separate link for
+    each flyer or poster you want to count on its own.
+  </Step>
+</Steps>
+
+**More options → Import CSV** creates many links at once from a file with a `destination` or `url` column.
+
+## Connect your domain
+
+<Steps>
+  <Step title="Open Links → More options → Link domains.">Only a workspace admin can do this.</Step>
+  <Step title="Enter a subdomain you own.">
+    For example `go.example.com`. Choose **Add domain**.
+  </Step>
+  <Step title="Add the DNS records.">
+    Choose **Copy DNS records** and add both records at your DNS provider. Keep them in place. On
+    Cloudflare, set the CNAME to DNS only.
+  </Step>
+  <Step title="Verify the domain.">
+    DNS changes can take a few hours to show. Once the domain is verified, choose **Make default**
+    to use it for new links.
+  </Step>
+</Steps>
+
+<Callout type="warning" title="Disabling a domain breaks its links">
+  Every link on a disabled domain stops opening, including links in posts that are already
+  published.
 </Callout>
 
-## Find a short link
-
-Open **Links → Library**. **Standalone** shows links you created in the library or imported, including existing addresses from before OpenPost recorded where links came from. Choose **Post links** for links created while writing a post, or **All** to search both groups. Neither group expires automatically.
-
-## Make a link or QR code
-
-Open **Links → New link**. Enter the destination and choose **Create link**. Use **Copy link** to share it. For a flyer, open the link's actions, choose **QR code** and download PNG or SVG. Make a separate link for print if you want to count scans separately.
-
-Use **More options → Import CSV** to bring in a list with a `destination` or `url` column. Review skipped rows before importing. A custom ending requires your own domain.
-
-Archiving keeps a link working. Pausing it or setting an expiry can stop visits from published posts. Once you request review or queue a post, its link destination stays locked.
-
-## Connect a branded domain
-
-1. Open **Links → More options → Link domains**. Enter a subdomain you own, such as `go.example.com`, and choose **Add domain**.
-2. Select **Copy DNS records**. Add the CNAME and TXT records at your DNS provider, or send them to your administrator. The CNAME points traffic to OpenPost. The TXT record proves you own the subdomain. Keep both records in place. On Cloudflare, set the CNAME to **DNS only**.
-3. Select **Verify**. OpenPost checks DNS and sets up HTTPS automatically. If the records are still updating, wait a few minutes and try again. Choose **Make default** to use the domain for new links. Create a new link and check its address. Existing links keep their original domain.
-
-On Hosted, each workspace can have 10 active or pending branded domains and create 5,000 links per calendar month in UTC. The shared domain takes no slot. Disabling a domain frees a slot and stops every link on it.
-
 <WhatsNext>
-  <Card href="/guides/analytics" title="Compare posts" description="Review network performance." />
-  <Card href="/guides/mobile-app" title="Work on your phone" description="Track a URL on mobile." />
+  <Card href="/guides/analytics" title="Insights" description="Views, engagement and followers." />
+  <Card
+    href="/guides/publishing"
+    title="Write a post"
+    description="Add the link and adapt it per channel."
+  />
 </WhatsNext>

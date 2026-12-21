@@ -1,13 +1,13 @@
 ---
-title: Connect Cursor
-description: Add OpenPost to Cursor using remote MCP and OAuth.
+title: Connect Cursor to PostMovo
+description: Add PostMovo's MCP server to Cursor with a few lines of JSON and browser sign-in, then draft and schedule social media posts from the editor.
 icon: cursor
 ---
 
 <BeforeYouStart>
 
-- Cursor with remote Streamable HTTP MCP servers
-- An OpenPost account with access to the workspace you want to use
+- Cursor with remote (Streamable HTTP) MCP servers
+- A PostMovo account with access to the workspace you want to use
 
 </BeforeYouStart>
 
@@ -16,15 +16,12 @@ icon: cursor
 <Steps>
   <Step title="Edit the MCP file.">
 
-Create or edit `~/.cursor/mcp.json` for all projects, or `.cursor/mcp.json` for one project.
-
-<Tabs group="mcp-config">
-  <Tab title="OAuth">
+Create or edit `~/.cursor/mcp.json` for all projects, or `.cursor/mcp.json` for one project:
 
 ```json
 {
   "mcpServers": {
-    "openpost": {
+    "postmovo": {
       "url": "https://app.postmovo.com/mcp",
       "auth": {
         "CLIENT_ID": "Cursor"
@@ -34,37 +31,14 @@ Create or edit `~/.cursor/mcp.json` for all projects, or `.cursor/mcp.json` for 
 }
 ```
 
-Hosted doesn't offer dynamic client registration, so Cursor needs the `CLIENT_ID` line; leave out a secret. Any name works, and the sign-in page shows it. Sign-in returns to Cursor through `http://localhost:8787/callback`.
-
-  </Tab>
-  <Tab title="Token header">
-
-Use this if your version of Cursor does not offer OAuth. Keep the token outside the file and use environment interpolation:
-
-```json
-{
-  "mcpServers": {
-    "openpost": {
-      "url": "https://app.postmovo.com/mcp",
-      "headers": {
-        "Authorization": "Bearer ${env:OPENPOST_MCP_TOKEN}"
-      }
-    }
-  }
-}
-```
-
-Create a developer token with the smallest MCP scope under **Settings → You → Developer access**, export `OPENPOST_MCP_TOKEN`, and restart Cursor. Do not commit a real token to a project-level config.
-
-  </Tab>
-</Tabs>
+PostMovo has no dynamic client registration, so Cursor needs the `CLIENT_ID` line. Any name works, and the sign-in page shows it. Leave out a secret.
 
   </Step>
   <Step title="Connect and sign in.">
-    Restart the Agent window, open Cursor's MCP or Customize view, and connect `openpost`. Complete the browser sign-in. For Cursor CLI, run `agent mcp login openpost`, then `agent mcp list-tools openpost`.
+    Restart the Agent window, open Cursor's MCP settings, and connect `postmovo`. Approve access in the browser. For Cursor CLI, run `agent mcp login postmovo`, then `agent mcp list-tools postmovo`.
   </Step>
   <Step title="Check the connection.">
-    Ask Cursor, "List my OpenPost workspaces," then "Review this week's schedule without changing anything."
+    Ask Cursor, "List my PostMovo workspaces," then "Review this week's queue without changing anything."
   </Step>
 </Steps>
 
@@ -72,8 +46,23 @@ Create a developer token with the smallest MCP scope under **Settings → You �
 
 **The server shows as disconnected.** Reload the MCP configuration and sign in again.
 
-**Cursor Cloud Agents cannot reach a private server.** Use a public HTTPS hostname or the local `openpost-mcp` stdio bridge.
-
 **The URL returns an error.** The path must be `/mcp`.
 
-For current client controls and plan availability, see [Cursor MCP documentation](https://cursor.com/docs/context/mcp).
+**Your version of Cursor has no OAuth sign-in.** Send an API key in a header instead, as in [Connect without OAuth](/mcp/mcp-guide#connect-without-oauth). Keep the key in an environment variable, not in a project file.
+
+For current client controls, see [Cursor MCP documentation](https://cursor.com/docs/context/mcp).
+
+<WhatsNext>
+  <Card
+    href="/mcp/mcp-guide/use-cases"
+    icon="ListChecks"
+    title="Prompts to try"
+    description="Reviews, drafts, scheduling and failed posts."
+  />
+  <Card
+    href="/mcp/mcp-guide"
+    icon="Plug"
+    title="MCP server guide"
+    description="Access levels and safety."
+  />
+</WhatsNext>

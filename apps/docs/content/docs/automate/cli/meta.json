@@ -1,5 +1,5 @@
 {
-  "title": "Command-line interface",
+  "title": "Command-line tool",
   "icon": "Terminal",
   "pages": ["!index", "publishing", "scripts-and-ci", "inspect-and-recover", "reference"]
 }

@@ -1,119 +1,96 @@
 ---
-title: Schedule posts
-description: Queue posts into your posting times, pick an exact time when it matters, and plan the week in Calendar.
+title: Set a posting schedule per channel
+description: Give each channel its own queue, posting times and time zone in PostMovo, add posts to the next free time, and pause a queue when you need to.
 icon: CalendarClock
 ---
 
-Use **Queue next slot** for the next opening in your posting schedule. For a launch or event, choose **Schedule** to set a specific date and time.
+Every channel has its own queue. When you choose **Add to Queue**, the post takes that channel's next free posting time, so each network gets posts at the hours that suit it.
 
 <BeforeYouStart>
 
-- A post with at least one account selected. See [Write a post](/guides/publishing).
+- A [connected channel](/guides/accounts)
+- The Admin role in the workspace to change posting times. Editors can queue posts at any time.
 
 </BeforeYouStart>
 
-## Queue a post
-
-In the composer header, choose **Queue next slot** or **Queue ·** followed by the suggested time. Check **Posts → Scheduled** or **Up next** in the sidebar for the queued post.
-
-Until you [set your posting times](#set-your-posting-times), OpenPost suggests 8:00, 12:00 and 18:00 every day in the workspace timezone. If nothing is free in the next month, it says **No open posting time was found.** Add more times or pick one by hand.
-
-## Pick an exact time
-
-<Steps>
-  <Step title="Open the arrow beside the publish button and choose Schedule.">
-    Check which posts are already scheduled for the selected day.
-  </Step>
-  <Step title="Choose the time.">
-
-    Type "tomorrow at 9am" or "in 3 hours". You can also choose **Next free slot**, **In 3 hours**, or tomorrow at 9:00. To set a time manually, choose a date and enter the **Publish time** or pick one of your **Saved times**.
-
-  </Step>
-  <Step title="Check the timezone and timing.">
-    The dialog shows the workspace timezone. Admins can change it in [Settings → General](/guides/settings#general).
-    Under **Randomize publish time**, choose **Exact time** to avoid a shift of up to an hour earlier or later.
-  </Step>
-  <Step title="Choose Schedule.">
-    Check the post's time in **Posts → Scheduled**.
-  </Step>
-</Steps>
-
-**Clear schedule** removes the selected time and keeps the draft.
-
-To publish immediately instead, choose **Publish now** from the same menu.
-
 ## Set your posting times
 
-Open **Posts** and choose **Posting schedule**, or go to **Settings → Posting schedule**. Admins can change these settings. Other members can view them.
-
-1. Under **Weekly times**, choose **Add time** and enter a **Publishing time**. Pick its **Active days**.
-2. To fill a week quickly, choose **Create a weekly pattern**. Enter **Suggested posts per day**, a **Start time** and **End time**, then **Generate**. If you already have times, OpenPost asks before it uses **Replace times**.
-3. Open **Time variation and composer time range**. Under **Vary each post’s time by**, choose a range or **No offset (exact time)**.
-
-**Composer time picker** sets the earliest time, latest time, and interval in the schedule dialog. To get an email when the queue runs low or empties, set up [Queue reminders](/guides/notifications#queue-reminders) in **Settings → Notifications**.
-
-## Schedule several drafts
-
-Preview dates for up to 20 drafts before you confirm.
-
 <Steps>
-  <Step title="Open Posts → Drafts and choose Select drafts.">
-    Select the posts you want to schedule.
+  <Step title="Open Channel settings.">
+    Select the channel in the sidebar, then the gear beside its name. Or open **Settings →
+    Channels**, choose **⋯** beside the channel and then **Posting schedule**.
   </Step>
-  <Step title="Choose Schedule selected.">
-    In **Schedule drafts**, set a **Start date** and **End date**. Choose **Use workspace posting
-    slots**, or a **Time** and **Days between posts**.
+  <Step title="Add a time.">
+    Under **Posting times**, choose who the time is for: **Every day**, **Weekdays**, **Weekends**
+    or one day. Set the time and choose **Add time**. Repeat for each time you want.
   </Step>
-  <Step title="Choose Preview dates.">
-    Check each draft's proposed date. Change one date or untick a draft without moving the others.
-    Drafts that already had a date are marked **Saved date retained**.
+  <Step title="Trim the week.">
+    Each day lists its times. Select the cross beside a time to remove it, or switch a whole day off
+    without losing its times.
   </Step>
-  <Step title="Choose Confirm remaining dates." />
 </Steps>
 
-If a draft fails, fix the issue shown beside it and confirm again. The other posts keep their dates. OpenPost schedules posts from the same [series](/guides/ideas#plan-a-series) on different days.
+**Suggest times** replaces the channel's times with a suggested set, two a day. **Clear all** removes them. The channel then uses the workspace's posting times, which is also where every new channel starts, and posts already in its queue keep their times.
 
-## Plan the week in Calendar
+## Choose the time zone
 
-Open **Posts** and choose **Calendar**. Choose **Week** to compare posting times or **Month** to find open days. **Today** takes you back to the current date. Use **Filters** to narrow by workspace, platform, account, or status.
+**Timezone** at the top of **Channel settings** is the zone the channel's posting times are read in. A 9:00 time on a channel set to New York goes out at 9:00 in New York, whatever zone you work in.
 
-Drag a draft from the sidebar onto a day in **Month** or a time slot in **Week**. You can also open the draft’s **⋯** menu and choose **Plan on calendar**. Move the dashed draft to change its time. It stays a draft until you schedule it.
+New channels start in the workspace time zone. A workspace admin sets it in **Settings → Preferences**.
 
-To pencil in an idea, choose **No date**, pick a note from [Create](/guides/ideas) and choose a day. Dashed entries are tentative. Open one to keep writing in Create. Only scheduling a finished post sets a delivery time.
+In **Publish**, the time zone menu at the end of the toolbar changes only how times are shown on your device. It moves no posts.
 
-<Screenshot
-  src="/docs/assets/screenshots/calendar-detail-light.webp"
-  darkSrc="/docs/assets/screenshots/calendar-detail-dark.webp"
-  alt="A month in Calendar. Published posts sit on past days, scheduled posts on the days ahead, each with its account avatars and time."
-  caption="Check the accounts and time on each published or scheduled post in Month view."
-/>
+## Fill the queue
 
-- **Create a post:** choose **Create post**.
-- **Open a post:** select it to see its accounts and status.
-- **Move a post in Calendar:** drag it to another day or time. The move saves when you drop it, and a message confirms the new date. Press <Kbd>Esc</Kbd> to cancel a drag. You cannot move a post into the past or move one that already published.
-- **On a phone:** Calendar shows one day at a time under a strip of dates. Tap a date, or use the arrow keys, to change day.
+- In the composer, **Add to Queue** places the post at each chosen channel's next free time. See [Write a post](/guides/publishing#choose-when-it-goes-out).
+- On **Publish → Queue**, **Next free times** lists the open times. Select one to start a post for that time. **More recommended times** shows later ones.
+- On a draft, choose **Add to Queue** to send it to the next free time.
+- In the [calendar](/guides/calendar), free times show as dashed slots you can select.
 
-## Change a scheduled post
+The number beside each channel in the sidebar is how many posts wait in its queue.
 
-Open the post from **Posts**, **Up next**, or Calendar. Edit it, then choose **Save changes**. To change only the time, open the arrow menu and choose **Change schedule**. **Move to drafts** takes it out of the queue and keeps it.
+## Pause a queue
 
-## If something goes wrong
+Pause a channel when you want its posts to stop without deleting them. Other channels keep posting.
 
-- **If the button says Fix 2 issues to schedule,** select it to jump to the first issue.
-- **If a post published at the wrong hour,** check the timezone in **Settings → General**. Times follow the workspace, not your device.
-- If a post still shows **Scheduled** after its time, wait a minute and check each account's status in [Posts](/guides/posts).
-- **If Calendar refuses a move,** pick a future time. Published posts stay where they are.
+<Steps>
+  <Step title="Choose Pause queue.">
+    It is in **Channel settings**, and in **Settings → Channels** under **⋯** beside the channel.
+  </Step>
+  <Step title="Confirm.">PostMovo tells you how many queued posts will stop going out.</Step>
+  <Step title="Resume when you are ready.">
+    Choose **Resume queue** in the same place, or in the banner on the channel's queue. Posts whose
+    time has passed move to the channel's next free posting times, in their original order.
+  </Step>
+</Steps>
+
+A paused channel shows **Queue paused** in the sidebar and in **Settings → Channels**. **Share now** still publishes a post to a paused channel.
+
+## Set a weekly posting goal
+
+Open a channel's **Publish** page and choose **Set a posting goal**. Enter **Posts per week** and save. The page then shows how many posts went out this week against the goal, and **Home** adds it to your scorecard beside your week streak.
+
+<details>
+<summary>How times are shown</summary>
+
+**Settings → Preferences** sets the **Time format** (12-hour, 24-hour, or following your language) for this browser, and the **Start of week** used by the calendar and date pickers.
+
+</details>
 
 <WhatsNext>
   <Card
+    href="/guides/calendar"
+    title="Plan in the calendar"
+    description="See queued and sent posts by day, week or month."
+  />
+  <Card
     href="/guides/posts"
-    title="Find and manage posts"
-    description="Check delivery and retry a failure."
+    title="Find a post"
+    description="Queue, Drafts and Sent, with filters."
   />
   <Card
     href="/guides/publishing"
     title="Write a post"
-    description="Threads, polls, and per-account versions."
+    description="One post, a version for each channel."
   />
-  <Card href="/workflows" title="Automations" description="Turn feeds and releases into drafts." />
 </WhatsNext>

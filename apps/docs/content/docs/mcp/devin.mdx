@@ -1,40 +1,52 @@
 ---
-title: Connect Devin
-description: Give Devin access to your OpenPost workspace through MCP.
+title: Connect Devin to PostMovo
+description: Add PostMovo's MCP server to your Devin organization with OAuth so Devin can prepare, schedule and check social media posts as part of its work.
 icon: devin
 ---
 
 <BeforeYouStart>
 
 - Permission to configure integrations for your Devin organization
-- An OpenPost account with access to the workspace you want to use
-- A public HTTPS endpoint: `https://app.postmovo.com/mcp`, or your own origin followed by `/mcp`
+- A PostMovo account with access to the workspace you want to use
 
 </BeforeYouStart>
 
-## Add OpenPost
+## Add PostMovo
 
 <Steps>
   <Step title="Add your own server.">
     Open **Settings > MCP Marketplace > Add Your Own**.
   </Step>
   <Step title="Enter the connection.">
-    Name the server `OpenPost`, select **HTTP** transport, and enter `https://app.postmovo.com/mcp`.
+    Name the server `PostMovo`, select **HTTP** transport, and enter `https://app.postmovo.com/mcp`.
   </Step>
   <Step title="Choose OAuth.">
-    Select **OAuth**, save, and start a Devin session. Complete OpenPost's sign-in when prompted. Choose read-only access to inspect posts and accounts, or full access when Devin needs to prepare, schedule, or publish content.
+    Select **OAuth**, save, and start a Devin session. Approve access on the PostMovo page when prompted.
   </Step>
   <Step title="Check the connection.">
-    Ask, "List my OpenPost workspaces," then name a workspace and request its scheduled posts. Try a draft before a publishing request: "Prepare a draft about this release. Leave it unpublished."
+    Ask, "List my PostMovo workspaces," then name a workspace and ask for its scheduled posts. Try a draft before a publishing request: "Prepare a draft about this release. Leave it unpublished."
   </Step>
 </Steps>
 
 ## If it does not connect
 
-**Devin cannot reach the server.** Cloud Devin must reach your server over public HTTPS. It cannot reach `localhost` on your laptop.
+**The server shows as disconnected.** Check the server's HTTP transport, connection status and authorization in the MCP settings.
 
-**The server shows as disconnected.** Check the server's HTTP transport, connection status, and authorization in the MCP settings.
-
-**The wrong URL.** Devin's own MCP server exposes Devin to other clients. It is a different integration; the URL you enter here must be OpenPost's endpoint.
+**The wrong URL.** Devin's own MCP server exposes Devin to other clients. It is a different integration; the URL you enter here must be PostMovo's.
 
 See [Devin's MCP marketplace guide](https://docs.devin.ai/work-with-devin/mcp).
+
+<WhatsNext>
+  <Card
+    href="/mcp/mcp-guide/use-cases"
+    icon="ListChecks"
+    title="Prompts to try"
+    description="Reviews, drafts, scheduling and failed posts."
+  />
+  <Card
+    href="/mcp/mcp-guide"
+    icon="Plug"
+    title="MCP server guide"
+    description="Access levels and safety."
+  />
+</WhatsNext>

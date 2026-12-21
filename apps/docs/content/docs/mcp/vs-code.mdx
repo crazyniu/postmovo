@@ -1,13 +1,13 @@
 ---
-title: Connect VS Code
-description: Use OpenPost tools in VS Code agent chat.
+title: Connect VS Code to PostMovo
+description: Add PostMovo's MCP server to VS Code agent chat, sign in in the browser, and review, draft or schedule social media posts without leaving the editor.
 icon: vscode
 ---
 
 <BeforeYouStart>
 
 - VS Code with Copilot agent chat available
-- An OpenPost account with access to the workspace you want to use
+- A PostMovo account with access to the workspace you want to use
 
 </BeforeYouStart>
 
@@ -15,7 +15,7 @@ icon: vscode
 
 <Steps>
   <Step title="Add an HTTP server.">
-    Open the Command Palette and run **MCP: Add Server**. Choose **HTTP**, enter `https://app.postmovo.com/mcp`, and name the server `openpost`. Choose user configuration to use it across projects, or workspace configuration for this project.
+    Open the Command Palette and run **MCP: Add Server**. Choose **HTTP**, enter `https://app.postmovo.com/mcp`, and name the server `postmovo`. Choose user configuration to use it across projects, or workspace configuration for this project.
   </Step>
   <Step title="Review the configuration.">
 
@@ -24,7 +24,7 @@ A workspace `.vscode/mcp.json` looks like this:
 ```json
 {
   "servers": {
-    "openpost": {
+    "postmovo": {
       "type": "http",
       "url": "https://app.postmovo.com/mcp"
     }
@@ -36,17 +36,32 @@ The top-level key is `servers`, not `mcpServers`.
 
   </Step>
   <Step title="Start the server and sign in.">
-    Start the server from its configuration and complete the OpenPost sign-in. Select read-only access for a first connection.
+    Start the server from its configuration and approve access in the browser.
   </Step>
   <Step title="Check the connection.">
-    In agent chat, enable the OpenPost tools and ask, "List my OpenPost workspaces."
+    In agent chat, turn the PostMovo tools on and ask, "List my PostMovo workspaces."
   </Step>
 </Steps>
 
 ## If it does not connect
 
-**Tools are missing.** Use **MCP: List Servers** to inspect the server status and output. Check that the current chat has the tools enabled.
+**Tools are missing.** Run **MCP: List Servers** to see the server's status and output. Check that the current chat has the tools turned on.
 
 **Authorization expired.** Sign in again.
 
-Using Copilot chat? See [GitHub Copilot](/mcp/github-copilot). See [VS Code MCP setup](https://code.visualstudio.com/docs/agent-customization/mcp-servers).
+Using Copilot chat? See [GitHub Copilot](/mcp/github-copilot). Microsoft documents the controls in [VS Code MCP setup](https://code.visualstudio.com/docs/agent-customization/mcp-servers).
+
+<WhatsNext>
+  <Card
+    href="/mcp/mcp-guide/use-cases"
+    icon="ListChecks"
+    title="Prompts to try"
+    description="Reviews, drafts, scheduling and failed posts."
+  />
+  <Card
+    href="/mcp/mcp-guide"
+    icon="Plug"
+    title="MCP server guide"
+    description="Access levels and safety."
+  />
+</WhatsNext>

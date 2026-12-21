@@ -20,8 +20,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "automate/api/index.mdx",
-    "title": "HTTP API",
-    "description": "Create an API token, send your first authenticated request, and learn how tokens expire.",
+    "title": "Social media API: make your first request",
+    "description": "Call the PostMovo REST API with curl, JavaScript or Python to list your workspaces and channels, save a draft post and find every operation.",
     "route": "/automate/api",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -36,8 +36,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "automate/api/media.mdx",
-    "title": "Media uploads",
-    "description": "Upload an image or video in three requests, then attach it to a post.",
+    "title": "Upload images and videos with the API",
+    "description": "Upload an image or a video to PostMovo in three HTTP requests, get a media ID, attach it to a post and fit an image to one channel's limits.",
     "route": "/automate/api/media",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -52,8 +52,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "automate/api/publications.mdx",
-    "title": "Create and publish posts over HTTP",
-    "description": "Create a draft, choose each account's version, then validate, publish, and read the result over HTTP.",
+    "title": "Schedule posts with the API",
+    "description": "Create a post over HTTP, add it to a channel's queue, schedule it for an exact time or publish it now, upload a video to YouTube and read each result.",
     "route": "/automate/api/publications",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -68,8 +68,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "automate/api/reliability.mdx",
-    "title": "Handle API revisions, retries, and jobs",
-    "description": "Prevent duplicate writes, follow background jobs, and read the outcome for every account.",
+    "title": "API errors, retries and idempotency",
+    "description": "Handle PostMovo API errors by status code, protect writes with revisions and idempotency keys, follow background jobs and avoid posting twice.",
     "route": "/automate/api/reliability",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -83,9 +83,41 @@ export const docsPageCatalog = Object.freeze([
     }
   },
   {
+    "page": "automate/apps.mdx",
+    "title": "Build an app with PostMovo OAuth",
+    "description": "Register an app client, send people through PostMovo's consent page with OAuth 2.0 and PKCE, and call the API for them with short-lived tokens.",
+    "route": "/automate/apps",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "automate"
+    }
+  },
+  {
+    "page": "automate/authentication.mdx",
+    "title": "API keys and authentication",
+    "description": "Create a PostMovo API key, send it as a bearer token, choose its access level and workspace, and see how many keys each plan includes.",
+    "route": "/automate/authentication",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "automate"
+    }
+  },
+  {
     "page": "automate/cli/index.mdx",
-    "title": "Command-line interface",
-    "description": "Install the openpost CLI, sign in to your instance, and choose a workspace so you can script posting.",
+    "title": "Social media CLI for PostMovo",
+    "description": "Install the openpost command-line tool, sign in to PostMovo and choose a workspace, so you can draft, schedule and check social posts from a terminal.",
     "route": "/automate/cli",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -100,8 +132,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "automate/cli/inspect-and-recover.mdx",
-    "title": "Inspect and recover",
-    "description": "Read a post's real outcome, retry only the failed accounts, and diagnose your instance.",
+    "title": "Check results and retry failed posts",
+    "description": "Read what happened to a post on each channel with the openpost command, retry only the channel that failed, and read or answer comments.",
     "route": "/automate/cli/inspect-and-recover",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -116,8 +148,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "automate/cli/publishing.mdx",
-    "title": "Create and publish posts with the CLI",
-    "description": "Create text posts, threads, and media posts from the CLI, then validate and schedule them.",
+    "title": "Schedule social posts from the terminal",
+    "description": "Create a draft with the openpost command, attach an image or a video, check it and schedule it for an exact time on YouTube, Discord or Telegram.",
     "route": "/automate/cli/publishing",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -148,8 +180,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "automate/cli/scripts-and-ci.mdx",
-    "title": "Scripts and CI",
-    "description": "Run the CLI unattended with JSON output, a workspace-bound token, and no duplicate posts on rerun.",
+    "title": "Post to social media from CI",
+    "description": "Run the openpost command unattended in GitHub Actions or any CI job, with JSON output, a PostMovo API key from a secret store and no duplicate posts.",
     "route": "/automate/cli/scripts-and-ci",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -164,8 +196,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "automate/index.mdx",
-    "title": "Developers",
-    "description": "Create drafts, schedule posts, and check results from your own code, scripts, or n8n.",
+    "title": "PostMovo developer docs and social media API",
+    "description": "Schedule and publish social media posts from your own code with the PostMovo REST API, TypeScript SDK, command-line tool, webhooks and n8n node.",
     "route": "/automate",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -181,8 +213,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "automate/n8n/build-a-workflow.mdx",
-    "title": "Build a publishing workflow",
-    "description": "Create a draft from n8n input, validate it, schedule it, and check each account's result.",
+    "title": "Schedule social posts from an n8n workflow",
+    "description": "Build an n8n workflow that creates a PostMovo draft from your data, validates it, schedules it, uploads media and reads the result for each channel.",
     "route": "/automate/n8n/build-a-workflow",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -197,8 +229,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "automate/n8n/index.mdx",
-    "title": "n8n workflows",
-    "description": "Install the OpenPost node in n8n, add a credential, and run a read-only test against your workspace.",
+    "title": "n8n social media node for PostMovo",
+    "description": "Install the community node in n8n, add your PostMovo API key and run a first test, then schedule posts to YouTube, Discord and Telegram from a workflow.",
     "route": "/automate/n8n",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -213,8 +245,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "automate/n8n/reliability.mdx",
-    "title": "Handle n8n retries and failures",
-    "description": "Make n8n workflows safe to rerun, and trace every error back to its input item.",
+    "title": "n8n retries and failed posts",
+    "description": "Make an n8n workflow for PostMovo safe to run again: idempotency keys, automatic retries, rate limits, and how to trace a failed item and retry it.",
     "route": "/automate/n8n/reliability",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -228,9 +260,25 @@ export const docsPageCatalog = Object.freeze([
     }
   },
   {
+    "page": "automate/rate-limits.mdx",
+    "title": "API rate limits",
+    "description": "See how many API requests each PostMovo plan allows per 15 minutes, 24 hours and 30 days, how a 429 response looks, and how to back off correctly.",
+    "route": "/automate/rate-limits",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "automate"
+    }
+  },
+  {
     "page": "automate/sdk/index.mdx",
-    "title": "TypeScript SDK",
-    "description": "Install @getopenpost/sdk, authenticate with a developer token, and list your workspaces from Node.js, Bun, or Workers.",
+    "title": "TypeScript SDK for social media posting",
+    "description": "Install the TypeScript SDK, point it at PostMovo with an API key, and list your workspaces and channels from Node.js, Bun or Cloudflare Workers.",
     "route": "/automate/sdk",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -245,8 +293,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "automate/sdk/posts.mdx",
-    "title": "Create and publish posts with the SDK",
-    "description": "Create a draft, attach media, customize each account's variant, then publish and read the result.",
+    "title": "Schedule posts with the TypeScript SDK",
+    "description": "Create a draft with the TypeScript SDK, upload an image or a YouTube video, give each channel its own text, then schedule or publish and read the result.",
     "route": "/automate/sdk/posts",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -261,8 +309,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "automate/sdk/reliability.mdx",
-    "title": "Handle SDK jobs, conflicts, and errors",
-    "description": "Use jobs, revisions, and typed errors so a rerun never posts twice.",
+    "title": "SDK jobs, errors and safe retries",
+    "description": "Follow publishing jobs, handle typed errors and rate limits, and read each channel's result with the TypeScript SDK, so a rerun never posts twice.",
     "route": "/automate/sdk/reliability",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -277,8 +325,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "automate/sdk/resources.mdx",
-    "title": "SDK resources",
-    "description": "Look up every resource, method, parameter, and return type in the TypeScript SDK.",
+    "title": "TypeScript SDK reference",
+    "description": "Look up every resource and method of the TypeScript SDK for PostMovo: workspaces, channels, posts, media, jobs, comments and tracked links.",
     "route": "/automate/sdk/resources",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -292,9 +340,25 @@ export const docsPageCatalog = Object.freeze([
     }
   },
   {
+    "page": "automate/webhooks.mdx",
+    "title": "Webhooks for post and channel events",
+    "description": "Receive a signed HTTPS request from PostMovo when a post is scheduled, published or fails, when a channel disconnects or when a comment arrives.",
+    "route": "/automate/webhooks",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "automate"
+    }
+  },
+  {
     "page": "guides/accounts.mdx",
-    "title": "Connect accounts",
-    "description": "Add the networks you post to, choose what OpenPost may do with each one, and keep them connected.",
+    "title": "Connect and manage channels",
+    "description": "Connect the social networks you post to in PostMovo, see which networks are open today, and reconnect, pause or disconnect a channel.",
     "route": "/guides/accounts",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -309,10 +373,74 @@ export const docsPageCatalog = Object.freeze([
     }
   },
   {
+    "page": "guides/ai-assistant.mdx",
+    "title": "Connect an AI assistant",
+    "description": "Let Claude, ChatGPT or another AI assistant draft, schedule and report on your posts in PostMovo over MCP, with read-only or full access.",
+    "route": "/guides/ai-assistant",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "user-guide"
+    }
+  },
+  {
     "page": "guides/analytics.mdx",
-    "title": "Analytics",
-    "description": "See which posts and networks work, compare accounts, export the numbers, and repurpose a winner.",
+    "title": "Read Insights and export a report",
+    "description": "See views, engagement and followers for every post and channel in Insights, then export a social media analytics report as PDF, CSV or Markdown.",
     "route": "/guides/analytics",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "user-guide"
+    }
+  },
+  {
+    "page": "guides/approvals.mdx",
+    "title": "Set up a social media approval workflow",
+    "description": "Send drafts to an approver before they go out, approve or request changes in Review, and track waiting posts in Publish.",
+    "route": "/guides/approvals",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "user-guide"
+    }
+  },
+  {
+    "page": "guides/billing.mdx",
+    "title": "Plans, the free trial and billing",
+    "description": "What the Free, Essentials and Team plans of PostMovo include, how the 14-day Team trial works, what each channel costs and where to change your plan.",
+    "route": "/guides/billing",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "user-guide"
+    }
+  },
+  {
+    "page": "guides/calendar.mdx",
+    "title": "Plan a social media content calendar",
+    "description": "See every channel's queued, sent and draft posts by day, week or month in PostMovo's calendar, fill free posting times and drag a post to move it.",
+    "route": "/guides/calendar",
     "agentRepresentation": {
       "membership": "ordinary"
     },
@@ -342,8 +470,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "guides/ideas.mdx",
-    "title": "Create with Scratchpad",
-    "description": "Save a thought or a post you like, write a draft and plan a week without scheduling anything.",
+    "title": "Save ideas, tags and templates",
+    "description": "Collect post ideas on a board in PostMovo, label posts and ideas with tags, start from a template and follow feeds to find things to post about.",
     "route": "/guides/ideas",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -358,8 +486,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "guides/inbox.mdx",
-    "title": "Inbox",
-    "description": "Read and answer comments, mentions, and Google reviews from every connected account in one place.",
+    "title": "Reply to comments in one inbox",
+    "description": "Read the comments on your posts from every channel in Community, reply to comments in one inbox, reuse saved replies and mark what is answered.",
     "route": "/guides/inbox",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -375,7 +503,7 @@ export const docsPageCatalog = Object.freeze([
   {
     "page": "guides/index.mdx",
     "title": "Guides",
-    "description": "Write, schedule, and publish posts for every network, then answer replies and see what worked.",
+    "description": "Step-by-step PostMovo guides.",
     "route": "/guides",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -391,8 +519,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "guides/media-library.mdx",
-    "title": "Media library",
-    "description": "Upload images, video and audio once, find them fast, and reuse them in any post or design.",
+    "title": "Reuse uploads from the media library",
+    "description": "Upload images and video once to the PostMovo media library, find them by name or tag, and attach them to any post.",
     "route": "/guides/media-library",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -456,7 +584,7 @@ export const docsPageCatalog = Object.freeze([
   {
     "page": "guides/notifications.mdx",
     "title": "Choose your notifications",
-    "description": "Choose which events reach you by email, set a daily digest, and mute for a while.",
+    "description": "Read your PostMovo notifications, choose which events reach you in the app or by email, and set a daily digest for the rest.",
     "route": "/guides/notifications",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -471,8 +599,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "guides/posts.mdx",
-    "title": "Find and manage posts",
-    "description": "Find any post, check whether each account published it, and retry the ones that failed.",
+    "title": "Find drafts, queued and sent posts",
+    "description": "Find any post in PostMovo's Publish page with the Queue, Drafts and Sent tabs, filters and search, then retry a failed channel or delete a post.",
     "route": "/guides/posts",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -487,8 +615,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "guides/publishing.mdx",
-    "title": "Write a post",
-    "description": "Write one post for several accounts, then tune each account's version, add media, threads, polls and mentions.",
+    "title": "Write a post for several channels",
+    "description": "Write one post in PostMovo, give each channel its own version, add media and tags, then queue it, share it now or pick a time.",
     "route": "/guides/publishing",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -503,8 +631,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "guides/quickstart.mdx",
-    "title": "Schedule your first post",
-    "description": "Connect one account, write a post, and queue it for the next open time, in about five minutes.",
+    "title": "Schedule your first social media post",
+    "description": "Sign up for PostMovo, connect your first channel and add a post to its queue.",
     "route": "/guides/quickstart",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -520,8 +648,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "guides/scheduling.mdx",
-    "title": "Schedule posts",
-    "description": "Queue posts into your posting times, pick an exact time when it matters, and plan the week in Calendar.",
+    "title": "Set a posting schedule per channel",
+    "description": "Give each channel its own queue, posting times and time zone in PostMovo, add posts to the next free time, and pause a queue when you need to.",
     "route": "/guides/scheduling",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -552,8 +680,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "guides/settings.mdx",
-    "title": "Settings",
-    "description": "Where to find each setting, from your profile and security to workspace timezone, theme, brand, and plan.",
+    "title": "Find a setting",
+    "description": "Where each PostMovo setting lives, from your profile, language and security to the workspace time zone, channels, team, tags and billing.",
     "route": "/guides/settings",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -583,9 +711,25 @@ export const docsPageCatalog = Object.freeze([
     }
   },
   {
+    "page": "guides/team.mdx",
+    "title": "Invite team members and set access levels",
+    "description": "Invite teammates and clients to a PostMovo workspace, give each one a role (Admin, Editor, Approver or Viewer) and change or remove access later.",
+    "route": "/guides/team",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "user-guide"
+    }
+  },
+  {
     "page": "guides/tracked-links.mdx",
     "title": "Track link clicks",
-    "description": "See which posts bring people to your site, share a branded short URL, or make a QR code for a flyer.",
+    "description": "Turn the URLs in your posts into short links, see which posts and channels bring visitors to your site, and make a QR code for print.",
     "route": "/guides/tracked-links",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -601,7 +745,7 @@ export const docsPageCatalog = Object.freeze([
   {
     "page": "guides/troubleshooting.mdx",
     "title": "Troubleshooting",
-    "description": "Fix the problems people hit most, from accounts that will not connect to posts that did not publish.",
+    "description": "Fix the problems people hit most in PostMovo, such as a channel that will not connect, a post that did not publish or media a network rejects.",
     "route": "/guides/troubleshooting",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -632,8 +776,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "guides/workspaces.mdx",
-    "title": "Workspaces and team",
-    "description": "Create workspaces, invite people with a role, and have clients approve posts before they go out.",
+    "title": "Run several brands with workspaces",
+    "description": "Keep each brand or client in its own PostMovo workspace, with its own channels, posts, team and time zone.",
     "route": "/guides/workspaces",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -873,8 +1017,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "index.mdx",
-    "title": "Learn OpenPost",
-    "description": "Write a post once, shape it for every network, and let the queue publish it on time.",
+    "title": "Learn, automate and build with PostMovo",
+    "description": "Learn to schedule posts in PostMovo, connect ChatGPT or Claude over MCP, and build on the REST API, TypeScript SDK, CLI, webhooks and n8n node.",
     "route": "/",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -890,8 +1034,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "mcp/antigravity.mdx",
-    "title": "Connect Antigravity",
-    "description": "Use the OpenPost local bridge from Antigravity.",
+    "title": "Connect Antigravity to PostMovo",
+    "description": "Use PostMovo from Google Antigravity through the local MCP bridge, so its agent can review your queue and draft or schedule social media posts.",
     "route": "/mcp/antigravity",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -906,8 +1050,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "mcp/chatgpt.mdx",
-    "title": "Connect ChatGPT",
-    "description": "Connect OpenPost's MCP server to ChatGPT.",
+    "title": "Connect ChatGPT to PostMovo",
+    "description": "Add PostMovo's MCP server to ChatGPT so it can review your queue, draft posts and schedule them to your social channels after you approve access.",
     "route": "/mcp/chatgpt",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -922,8 +1066,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "mcp/claude-code.mdx",
-    "title": "Connect Claude Code",
-    "description": "Use OpenPost from Claude Code in your terminal.",
+    "title": "Connect Claude Code to PostMovo",
+    "description": "Add PostMovo's MCP server to Claude Code with one command, sign in from the terminal, and draft or schedule social media posts while you work.",
     "route": "/mcp/claude-code",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -938,8 +1082,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "mcp/claude-desktop.mdx",
-    "title": "Connect Claude Desktop",
-    "description": "Connect through Claude account settings or a local bridge.",
+    "title": "Connect Claude Desktop to PostMovo",
+    "description": "Add PostMovo to the Claude Desktop app as a custom connector so Claude can review your queue and draft or schedule social media posts over MCP.",
     "route": "/mcp/claude-desktop",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -954,8 +1098,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "mcp/claude.mdx",
-    "title": "Connect Claude web",
-    "description": "Connect OpenPost to Claude through a custom connector.",
+    "title": "Connect Claude to PostMovo",
+    "description": "Add PostMovo to Claude on the web as a custom connector, sign in, and let Claude draft, queue and report on your social media posts over MCP.",
     "route": "/mcp/claude",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -970,8 +1114,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "mcp/codex.mdx",
-    "title": "Connect Codex",
-    "description": "Add OpenPost to Codex with remote MCP and browser sign-in.",
+    "title": "Connect Codex to PostMovo",
+    "description": "Add PostMovo's MCP server to Codex CLI, the IDE extension or the desktop app, sign in in the browser, and manage social media posts from Codex.",
     "route": "/mcp/codex",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -986,8 +1130,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "mcp/cursor.mdx",
-    "title": "Connect Cursor",
-    "description": "Add OpenPost to Cursor using remote MCP and OAuth.",
+    "title": "Connect Cursor to PostMovo",
+    "description": "Add PostMovo's MCP server to Cursor with a few lines of JSON and browser sign-in, then draft and schedule social media posts from the editor.",
     "route": "/mcp/cursor",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -1002,8 +1146,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "mcp/devin.mdx",
-    "title": "Connect Devin",
-    "description": "Give Devin access to your OpenPost workspace through MCP.",
+    "title": "Connect Devin to PostMovo",
+    "description": "Add PostMovo's MCP server to your Devin organization with OAuth so Devin can prepare, schedule and check social media posts as part of its work.",
     "route": "/mcp/devin",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -1018,8 +1162,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "mcp/gemini-cli.mdx",
-    "title": "Connect Gemini CLI",
-    "description": "Review and prepare OpenPost posts from Gemini CLI.",
+    "title": "Connect Gemini CLI to PostMovo",
+    "description": "Add PostMovo's MCP server to Gemini CLI settings, authorize it in the browser, and review, draft or schedule social media posts from your terminal.",
     "route": "/mcp/gemini-cli",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -1034,8 +1178,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "mcp/github-copilot.mdx",
-    "title": "Connect GitHub Copilot",
-    "description": "Use OpenPost from Copilot agent chat in VS Code.",
+    "title": "Connect GitHub Copilot to PostMovo",
+    "description": "Use PostMovo's MCP tools from GitHub Copilot agent chat in VS Code to review your queue and draft or schedule social media posts from the editor.",
     "route": "/mcp/github-copilot",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -1050,8 +1194,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "mcp/grok-bot.mdx",
-    "title": "Create a Grok Bot",
-    "description": "Build a Grok Bot that reviews your OpenPost schedule and prepares drafts.",
+    "title": "Create a Grok Bot for PostMovo",
+    "description": "Build a Grok Bot that reads your PostMovo queue through the API with a read-only key, prepares draft posts and sends you a weekly review.",
     "route": "/mcp/grok-bot",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -1066,8 +1210,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "mcp/grok.mdx",
-    "title": "Connect Grok",
-    "description": "Add OpenPost as a custom Grok connector.",
+    "title": "Connect Grok to PostMovo",
+    "description": "Add PostMovo's MCP server to Grok as a custom connector, or to the Grok Build CLI, and let Grok review your queue and draft social media posts.",
     "route": "/mcp/grok",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -1082,8 +1226,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "mcp/hermes.mdx",
-    "title": "Connect Hermes Agent",
-    "description": "Add OpenPost to Hermes Agent as an OAuth MCP server.",
+    "title": "Connect Hermes Agent to PostMovo",
+    "description": "Add PostMovo's MCP server to Hermes Agent with OAuth so it can review your queue and draft or schedule social media posts from chat or a gateway.",
     "route": "/mcp/hermes",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -1098,8 +1242,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "mcp/index.mdx",
-    "title": "AI assistants",
-    "description": "Let ChatGPT, Claude, Codex, or another assistant work in your OpenPost workspace.",
+    "title": "Connect an AI assistant to PostMovo",
+    "description": "Use PostMovo's MCP server to let ChatGPT, Claude, Cursor, Codex or another assistant draft, schedule and report on your social media posts.",
     "route": "/mcp",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -1131,8 +1275,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "mcp/mcp-guide/index.mdx",
-    "title": "Connect with MCP",
-    "description": "Pick an endpoint and scope, sign in, and verify read access.",
+    "title": "PostMovo MCP server",
+    "description": "Connect any MCP client to PostMovo: the server URL, OAuth sign-in, read-only and full access, workspace limits and a record of what each assistant did.",
     "route": "/mcp/mcp-guide",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -1147,8 +1291,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "mcp/mcp-guide/media.mdx",
-    "title": "Upload media",
-    "description": "Reuse workspace media, import a URL, upload a file, or fit an image to a destination.",
+    "title": "Upload media through an assistant",
+    "description": "Let an AI assistant reuse media from your PostMovo library, import a file from a public URL, upload from your device, or fit an image to a channel.",
     "route": "/mcp/mcp-guide/media",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -1179,8 +1323,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "mcp/mcp-guide/use-cases.mdx",
-    "title": "Tasks and troubleshooting",
-    "description": "Prompts to copy for common tasks, and fixes by symptom.",
+    "title": "Prompts and troubleshooting for assistants",
+    "description": "Prompts to copy for reviewing a queue, drafting, scheduling and fixing failed posts through PostMovo's MCP server, plus fixes for connection problems.",
     "route": "/mcp/mcp-guide/use-cases",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -1211,8 +1355,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "mcp/openclaw.mdx",
-    "title": "Connect OpenClaw",
-    "description": "Connect an OpenClaw agent to your OpenPost workspace.",
+    "title": "Connect OpenClaw to PostMovo",
+    "description": "Register PostMovo's MCP server with an OpenClaw agent, sign in with OAuth, and let it review your queue and draft or schedule social media posts.",
     "route": "/mcp/openclaw",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -1227,8 +1371,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "mcp/opencode.mdx",
-    "title": "Connect OpenCode",
-    "description": "Add OpenPost to OpenCode using remote MCP and OAuth.",
+    "title": "Connect OpenCode to PostMovo",
+    "description": "Add PostMovo's MCP server to OpenCode as a remote server with OAuth, then review your queue and draft or schedule social media posts from a session.",
     "route": "/mcp/opencode",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -1243,8 +1387,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "mcp/perplexity.mdx",
-    "title": "Connect Perplexity",
-    "description": "Connect OpenPost through a custom remote connector.",
+    "title": "Connect Perplexity to PostMovo",
+    "description": "Add PostMovo's MCP server to Perplexity as a custom remote connector with OAuth, then ask it to review your queue or draft social media posts.",
     "route": "/mcp/perplexity",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -1259,8 +1403,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "mcp/skills/index.mdx",
-    "title": "Install and use the OpenPost skill",
-    "description": "Teach a coding assistant to operate OpenPost through the CLI.",
+    "title": "Use PostMovo from a terminal agent",
+    "description": "Give Claude Code, Codex or another coding agent the PostMovo command-line tool and a short rule set, so it drafts and schedules posts from your terminal.",
     "route": "/mcp/skills",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -1275,8 +1419,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "mcp/vs-code.mdx",
-    "title": "Connect VS Code",
-    "description": "Use OpenPost tools in VS Code agent chat.",
+    "title": "Connect VS Code to PostMovo",
+    "description": "Add PostMovo's MCP server to VS Code agent chat, sign in in the browser, and review, draft or schedule social media posts without leaving the editor.",
     "route": "/mcp/vs-code",
     "agentRepresentation": {
       "membership": "ordinary"

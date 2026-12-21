@@ -1,13 +1,13 @@
 ---
-title: Connect Hermes Agent
-description: Add OpenPost to Hermes Agent as an OAuth MCP server.
+title: Connect Hermes Agent to PostMovo
+description: Add PostMovo's MCP server to Hermes Agent with OAuth so it can review your queue and draft or schedule social media posts from chat or a gateway.
 icon: hermes
 ---
 
 <BeforeYouStart>
 
-- Hermes installed. A desktop app, CLI, or messaging gateway must read the same configuration and credentials.
-- An OpenPost account with access to the workspace you want to use
+- Hermes installed. A desktop app, CLI or messaging gateway must read the same configuration and credentials.
+- A PostMovo account with access to the workspace you want to use
 
 </BeforeYouStart>
 
@@ -20,7 +20,7 @@ Add this to `~/.hermes/config.yaml`:
 
 ```yaml
 mcp_servers:
-  openpost:
+  postmovo:
     url: "https://app.postmovo.com/mcp"
     auth: oauth
 ```
@@ -29,24 +29,39 @@ mcp_servers:
   <Step title="Authenticate and test.">
 
 ```sh
-hermes mcp login openpost
-hermes mcp test openpost
+hermes mcp login postmovo
+hermes mcp test postmovo
 ```
 
-Complete the browser consent. Choose read-only access for inspection or full access for changes. Restart the agent session or use `/reload-mcp` to refresh its tools.
+Approve access on the PostMovo page. Restart the agent session or use `/reload-mcp` to refresh its tools.
 
   </Step>
   <Step title="Check the connection.">
-    Ask, "List my OpenPost workspaces," then name one and request its scheduled posts.
+    Ask, "List my PostMovo workspaces," then name one and ask for its scheduled posts.
   </Step>
 </Steps>
 
 ## If it does not connect
 
-**Hermes does not see the tools.** Run `hermes mcp test openpost` again and check whether the server is enabled.
+**Hermes does not see the tools.** Run `hermes mcp test postmovo` again and check whether the server is enabled.
 
 **The gateway cannot find credentials.** Authenticate as the operating-system user running the gateway.
 
 **Sign-in fails on SSH or a headless host.** Follow Hermes' [remote OAuth guide](https://hermes-agent.nousresearch.com/docs/guides/oauth-over-ssh) to complete the browser callback.
 
 See [Hermes MCP configuration](https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp).
+
+<WhatsNext>
+  <Card
+    href="/mcp/mcp-guide/use-cases"
+    icon="ListChecks"
+    title="Prompts to try"
+    description="Reviews, drafts, scheduling and failed posts."
+  />
+  <Card
+    href="/mcp/mcp-guide"
+    icon="Plug"
+    title="MCP server guide"
+    description="Access levels and safety."
+  />
+</WhatsNext>

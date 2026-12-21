@@ -4,17 +4,22 @@
   "root": true,
   "pages": [
     "index",
+    "---Get started---",
+    "authentication",
+    "rate-limits",
+    "webhooks",
+    "apps",
+    "---HTTP API---",
+    "[Globe][Make your first request](/automate/api)",
+    "...api",
     "---TypeScript SDK---",
     "[Package][Install and configure](/automate/sdk)",
     "...sdk",
-    "---HTTP API---",
-    "[KeyRound][Make your first request](/automate/api)",
-    "...api",
-    "---Command-line interface---",
+    "---Command-line tool---",
     "[Terminal][Install and sign in](/automate/cli)",
     "...cli",
-    "---n8n workflows---",
-    "[Boxes][Install the OpenPost node](/automate/n8n)",
+    "---n8n---",
+    "[Boxes][Install the n8n node](/automate/n8n)",
     "...n8n"
   ]
 }

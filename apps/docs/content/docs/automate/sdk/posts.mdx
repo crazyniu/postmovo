@@ -1,145 +1,128 @@
 ---
-title: Create and publish posts with the SDK
-description: Create a draft, attach media, customize each account's variant, then publish and read the result.
+title: Schedule posts with the TypeScript SDK
+description: Create a draft with the TypeScript SDK, upload an image or a YouTube video, give each channel its own text, then schedule or publish and read the result.
 icon: Send
 ---
 
 <BeforeYouStart>
 
 - A configured client, as in [TypeScript SDK](/automate/sdk)
-- IDs for the workspace and the connected accounts, from `workspaces.list()` and `accounts.list()`
+- IDs for the workspace and its channels, from `workspaces.list()` and `accounts.list()`
 
 </BeforeYouStart>
 
-The SDK calls a post a `Post` and its variant for one account a `PostVariant`.
+The SDK calls a post a `Post` and its version for one channel a `PostVariant`. The examples use Discord, Telegram and YouTube, the networks you can connect today.
 
 ## Create a draft
 
 ```ts
 const draft = await openpost.posts.create({
   workspace_id: openpost.workspaceId(),
-  title: "Launch day",
+  title: "Version 2.4",
   content_profile: "short_text",
-  source_text: "We just shipped the new import flow.",
-  social_account_ids: ["acc_linkedin", "acc_x"],
+  source_text: "Version 2.4 is out. Imports now check every row before saving.",
+  social_account_ids: ["acc_discord", "acc_telegram"],
 });
 ```
 
-Omit `social_account_ids` to keep the draft without destinations. Pass `social_set_id` to copy that Social Set's accounts and saved destination defaults into the new post.
-
-## Selected mentions
-
-Use the destination account's provider search, then retain its returned target:
-
-```ts
-const matches = await openpost.accounts.lookupMentions("acc_bluesky", "alice");
-const selectedDID = "did:plc:ewvi7nxzyoun6zhxrhs64oiz";
-const candidate = matches.candidates.find(({ target }) => target.id === selectedDID);
-if (!candidate) throw new Error("Choose a matching account first.");
-const prefix = "Hi ";
-const start = new TextEncoder().encode(prefix).length;
-const body = prefix + candidate.label;
-
-const draft = await openpost.posts.create({
-  workspace_id: openpost.workspaceId(),
-  title: "Hello",
-  content_profile: "short_text",
-  source_text: body,
-  social_account_ids: ["acc_bluesky"],
-  segments: [
-    {
-      body,
-      settings: {
-        mentions: {
-          version: 1,
-          spans: [
-            {
-              start,
-              end: new TextEncoder().encode(body).length,
-              text: candidate.label,
-              target: candidate.target,
-            },
-          ],
-        },
-      },
-    },
-  ],
-});
-```
-
-Ranges use UTF-8 bytes. Choose identities separately for each network and preserve metadata when editing threads or variants. See the [HTTP mention contract](/automate/api/publications#select-people-and-company-mentions) for inheritance, explicit removal and body-only compatibility.
+Creating never publishes. Leave out `social_account_ids` to save a draft with no channels.
 
 ## Upload and attach media
 
-`media.upload()` runs the whole upload-session flow.
+`media.upload()` runs the whole upload in one call.
 
 ```ts
-const bytes = new Uint8Array(await Bun.file("cover.png").arrayBuffer());
+import { readFile } from "node:fs/promises";
 
 const asset = await openpost.media.upload({
   workspaceId: openpost.workspaceId(),
-  file: bytes,
+  file: await readFile("cover.png"),
   filename: "cover.png",
   mimeType: "image/png",
-  altText: "Product import screen with the completed file list",
+  altText: "Import screen with the completed file list",
 });
 ```
-
-The SDK never sends your bearer token to an external storage origin.
 
 Attach the returned ID when you create a post:
 
 ```ts
 const draft = await openpost.posts.create({
   workspace_id: openpost.workspaceId(),
-  title: "Import walkthrough",
+  title: "Import screen",
   content_profile: "image_post",
-  source_text: "The new import flow is live.",
-  social_account_ids: ["acc_linkedin"],
-  media: [
+  source_text: "The new import screen.",
+  social_account_ids: ["acc_telegram"],
+  media: [{ media_id: asset.id, alt_text: "Import screen with the completed file list" }],
+});
+```
+
+The SDK never sends your key to the file storage address. `media.list(workspaceId)` reads the library and `media.remove(id)` deletes a file no post uses.
+
+To fit an image to one channel, ask for a separate copy and attach its ID yourself:
+
+```ts
+const fitted = await openpost.media.prepareImage(asset.id, {
+  account_id: "acc_telegram",
+  output_profile: "telegram.post",
+});
+console.log(fitted.status, fitted.media.id);
+```
+
+## Upload a video to YouTube
+
+```ts
+const video = await openpost.media.upload({
+  workspaceId: openpost.workspaceId(),
+  file: await readFile("walkthrough.mp4"),
+  filename: "walkthrough.mp4",
+  mimeType: "video/mp4",
+});
+
+const title = "Import walkthrough";
+const description = "A complete walkthrough of the new import flow.";
+const media = [{ media_id: video.id }];
+
+const post = await openpost.posts.create({
+  workspace_id: openpost.workspaceId(),
+  title,
+  content_profile: "long_video",
+  source_text: description,
+  social_account_ids: ["acc_youtube"],
+  media,
+  renditions: [
     {
-      media_id: asset.id,
-      alt_text: "Product import screen with the completed file list",
+      social_account_id: "acc_youtube",
+      profile: "long_video",
+      title,
+      body: description,
+      description,
+      media,
+      settings: { title, description, privacy: "private" },
     },
   ],
 });
 ```
 
-Use `media.list(workspaceId)` to inspect the library and `media.remove(id)` to remove an unused item. OpenPost still applies workspace quotas, file validation, provider limits, and media processing after the bytes arrive.
-
-To fit an image to one account and format, request a separate derivative:
-
-```ts
-const fitted = await openpost.media.prepareImage(asset.id, {
-  account_id: "acc_linkedin",
-  output_profile: "linkedin.post",
-});
-```
-
-Inspect the returned status and media, then explicitly attach `fitted.media.id` to the chosen variant. Preparation keeps the original and does not change a saved post's attachments.
+`privacy` is `private`, `unlisted` or `public`. Use `short_video` as the profile for a Short.
 
 ## Customize a destination
 
-Read the current revision before changing variants. Send every variant you want to keep because this method replaces the saved destination set.
+Read the current revision before you change variants. `upsertVariants` replaces the saved set, so send every channel you want to keep.
 
 ```ts
-const linkedinOptions = await openpost.accounts.destinationOptions("acc_linkedin");
-console.dir(linkedinOptions, { depth: null });
-
 const saved = await openpost.posts.upsertVariants(draft.id, draft.revision, [
   {
-    social_account_id: "acc_linkedin",
-    body: "We shipped a faster import flow. Read the release notes:",
-    settings: { url: "https://example.com/releases/imports" },
+    social_account_id: "acc_discord",
+    body: "**Version 2.4 is out.** Imports now check every row.",
   },
   {
-    social_account_id: "acc_x",
-    body: "The new import flow is live.",
+    social_account_id: "acc_telegram",
+    body: "Version 2.4 is out. Imports now check every row before saving.",
   },
 ]);
 ```
 
-Resolve `accounts.destinationOptions(accountId)` before constructing provider-specific settings. It returns the current keys and choices for that account. OpenPost returns a conflict when an account has multiple subdestinations and the variant does not include a `target_key`.
+`accounts.destinationOptions(accountId)` returns the settings a channel accepts. Read it before you write network-specific `settings`.
 
 ## Validate and publish now
 
@@ -152,12 +135,24 @@ if (action.job_id) {
 }
 ```
 
-To publish later, set `scheduled_at` with `create()` or `update()`, then call `schedule()` with the latest revision. A scheduled job stays pending until that time, so do not call `jobs.wait()` in a short-lived request.
+## Schedule for an exact time
 
-`publishNow`, `schedule`, `cancel`, and `remove` take the revision you last read, so a stale process cannot overwrite a newer edit. `retryFailed` retries failed variants without republishing the ones that succeeded.
+Set `scheduled_at`, then confirm with `schedule()` and the newest revision.
+
+```ts
+const timed = await openpost.posts.update(saved.id, {
+  expected_revision: saved.revision,
+  scheduled_at: "2026-12-28T14:00:00+01:00",
+});
+const action = await openpost.posts.schedule(timed.id, timed.revision);
+```
+
+A scheduled job stays pending until its time, so do not call `jobs.wait()` for it in a short-lived request. `cancel()` stops a scheduled post.
+
+`publishNow`, `schedule`, `cancel` and `remove` take the revision you last read, so an old process cannot overwrite a newer edit.
 
 <Callout type="warning" title="Check before you publish again">
-  The SDK never retries a write for you. If a response is lost, read the post first, and publish
+  The SDK never repeats a write for you. If an answer is lost, read the post first, and publish
   again only if it is still unpublished.
 </Callout>
 
@@ -174,25 +169,65 @@ for (const rendition of result.renditions) {
 }
 ```
 
-Do not treat a queued job as proof of provider delivery. Read the final post, its variants, or `posts.events(id)`.
+A queued job is not proof that a network published the post. Read the final post, its variants or `posts.events(id)`. `retryFailed(id)` retries the channels that failed and leaves the ones that succeeded alone.
+
+## Selected mentions
+
+Look up who a channel can mention, then keep the returned target with its text:
+
+```ts
+const lookup = await openpost.accounts.lookupMentions("acc_discord");
+const role = lookup.candidates[0];
+const prefix = "Hi ";
+const body = prefix + role.label;
+const encoder = new TextEncoder();
+
+await openpost.posts.create({
+  workspace_id: openpost.workspaceId(),
+  title: "Hello",
+  content_profile: "short_text",
+  source_text: body,
+  social_account_ids: ["acc_discord"],
+  segments: [
+    {
+      body,
+      settings: {
+        mentions: {
+          version: 1,
+          spans: [
+            {
+              start: encoder.encode(prefix).length,
+              end: encoder.encode(body).length,
+              text: role.label,
+              target: role.target,
+            },
+          ],
+        },
+      },
+    },
+  ],
+});
+```
+
+Ranges count UTF-8 bytes, not string length. See the [mention rules of the API](/automate/api/publications#select-people-and-company-mentions).
 
 <WhatsNext>
   <Card
     href="/automate/sdk/reliability"
     icon="ShieldCheck"
-    title="Handle jobs and errors"
-    description="Rerun automation without posting twice."
+    title="Jobs and errors"
+    description="Rerun a job without posting twice."
   />
   <Card
     href="/automate/sdk/resources"
     icon="ListTree"
-    title="SDK resources"
+    title="SDK reference"
     description="Every method and type."
   />
   <Card
     href="/guides/media-limits"
     icon="Ruler"
     title="Media limits"
-    description="File sizes and formats per network."
+    description="File sizes and formats for each network."
   />
 </WhatsNext>

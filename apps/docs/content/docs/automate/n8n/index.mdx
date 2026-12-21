@@ -1,62 +1,81 @@
 ---
-title: n8n workflows
-description: Install the OpenPost node in n8n, add a credential, and run a read-only test against your workspace.
+title: n8n social media node for PostMovo
+description: Install the community node in n8n, add your PostMovo API key and run a first test, then schedule posts to YouTube, Discord and Telegram from a workflow.
 icon: Boxes
 ---
 
 <BeforeYouStart>
 
-- An n8n instance on Node.js 22.22 or newer, with permission to install community nodes
-- An OpenPost account, Hosted or self-hosted
+- An n8n instance on Node.js 22.22 or later, with permission to install community nodes
+- A PostMovo account. The Free plan includes one API key.
 
 </BeforeYouStart>
 
-`@getopenpost/n8n-nodes-openpost` lets n8n create OpenPost content. It has no OpenPost trigger, so start from n8n's Schedule Trigger, Webhook, or another trigger.
+The community node `@getopenpost/n8n-nodes-openpost` lets an n8n workflow create, schedule and check posts in PostMovo. In n8n it appears as the OpenPost node, with a credential named **OpenPost API**. You point that credential at PostMovo.
 
 <Steps>
   <Step title="Install the node.">
-    In n8n, open **Settings > Community nodes**, select **Install**, and enter the package name:
+    In n8n, open **Settings > Community nodes**, select **Install** and enter the package name:
 
 ```text
 @getopenpost/n8n-nodes-openpost
 ```
 
   </Step>
-  <Step title="Create a developer token in OpenPost.">
-    Open **Settings → You → Developer access**. For a workflow that creates or changes content, choose **REST API read and change** and limit the token to one workspace. Name it after the workflow or n8n instance so you can revoke it later. See [token expiry](/automate/api#choose-token-expiry).
+  <Step title="Create an API key in PostMovo.">
+    Open **Settings → API** and choose **New key**. Choose **REST API read and change** and **This
+    workspace only**. Name the key after the workflow so you can revoke it later. See [API
+    keys](/automate/authentication#create-an-api-key).
   </Step>
   <Step title="Add an OpenPost API credential in n8n.">
-    Set **Base URL** to `https://app.postmovo.com`, or the public address of your self-hosted instance. Do not add `/api` or `/api/v1`. Paste the token into **API Token**.
+    Set **Base URL** to `https://app.postmovo.com`. Do not add `/api` or `/api/v1`. Paste the key
+    into **API Token**.
   </Step>
   <Step title="Run a read-only test.">
-    Import the package's `list-workspaces` example, select the credential, and run it. The items show the workspaces the token can open. A workspace-bound token cannot write to another workspace, even if an earlier node passes its ID.
+    Add the node, choose **Workspace → Get Many**, select the credential and run it. The output
+    lists the workspaces the key can open.
   </Step>
 </Steps>
 
-<Callout type="note" title="n8n in Docker">
-  Inside the n8n container, `localhost` is the container. Use the OpenPost Compose service name when
-  both share a network, or `host.docker.internal` when OpenPost runs on the host.
+<Callout type="warning" title="Change the Base URL">
+  The credential's **Base URL** field is filled with another service's address by default. Replace
+  it with `https://app.postmovo.com` before you save, or your key is sent to that service.
 </Callout>
 
-The node covers these resources: Account, Job, Media, Post, Posting Schedule, Social Set, and Workspace. The package version is independent of the OpenPost app version.
+## What the node can do
+
+| Resource     | Actions                                                                                                                 |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| Workspace    | Get Many                                                                                                                |
+| Account      | Get Many, Get Destination Options, Get Provider Readiness, Lookup Mentions                                              |
+| Post         | Create, Update, Set Variants, Validate, Schedule, Publish Now, Cancel, Get, Get Many, Get Events, Retry Failed Variants |
+| Media        | Upload Binary, Get Many                                                                                                 |
+| Job          | Get                                                                                                                     |
+| Tracked Link | Create, Update, Get Many, Get QR Code, Get Report                                                                       |
+
+An account is a connected channel. Three networks can be connected today: YouTube, Discord and Telegram.
+
+## Start a workflow from a PostMovo event
+
+The node has no trigger. Start a workflow with n8n's Schedule Trigger or another trigger node. To react when a post publishes or fails, add n8n's Webhook node and register its production address in PostMovo under **Settings → Webhooks**. See [webhooks](/automate/webhooks).
 
 <WhatsNext>
   <Card
     href="/automate/n8n/build-a-workflow"
     icon="Workflow"
     title="Build a publishing workflow"
-    description="Draft, validate, schedule, and check results."
+    description="Draft, validate, schedule and check the result."
   />
   <Card
     href="/automate/n8n/reliability"
     icon="ShieldCheck"
-    title="Handle retries and failures"
-    description="Make reruns safe."
+    title="Retries and failures"
+    description="Make a rerun safe."
   />
   <Card
-    href="/workflows"
-    mark="/docs/assets/brand/features/workflows.svg"
-    title="Automations in OpenPost"
-    description="Build workflows without n8n."
+    href="/automate/rate-limits"
+    icon="Gauge"
+    title="Rate limits"
+    description="How many requests a workflow may send."
   />
 </WhatsNext>
