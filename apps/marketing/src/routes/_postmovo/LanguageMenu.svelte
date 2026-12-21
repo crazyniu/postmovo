@@ -127,6 +127,9 @@
 		font: 600 15px/1 var(--pm-font);
 		white-space: nowrap;
 		cursor: pointer;
+		transition:
+			color 0.15s,
+			background-color 0.15s;
 	}
 	.pm-lang-button:hover,
 	.pm-lang-button[aria-expanded='true'] {
@@ -141,7 +144,7 @@
 	.pm-lang-button :global(.pm-lang-chevron) {
 		width: 16px;
 		height: 16px;
-		transition: transform 0.15s;
+		transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1);
 	}
 	.pm-lang-button[aria-expanded='true'] :global(.pm-lang-chevron) {
 		transform: rotate(180deg);
@@ -163,7 +166,8 @@
 		border: 1px solid var(--pm-line-strong);
 		border-radius: 18px;
 		box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.8);
-		animation: pm-lang-drop 0.16s ease-out;
+		transform-origin: 100% 0;
+		animation: pm-lang-drop 0.15s cubic-bezier(0.2, 0.7, 0.2, 1);
 	}
 	.pm-lang-list:not([data-open]) {
 		display: none;
@@ -178,7 +182,13 @@
 	@keyframes pm-lang-drop {
 		from {
 			opacity: 0;
-			transform: translateY(-6px);
+			transform: translate3d(0, -6px, 0) scale(0.97);
+		}
+	}
+	@keyframes pm-lang-rise {
+		from {
+			opacity: 0;
+			transform: translate3d(0, 6px, 0) scale(0.97);
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
@@ -200,6 +210,7 @@
 		line-height: 1.2;
 		text-decoration: none;
 		white-space: nowrap;
+		transition: background-color 0.12s;
 	}
 	.pm-lang-list a:hover {
 		background: rgb(255 255 255 / 0.07);
@@ -242,6 +253,8 @@
 	.pm-lang--footer .pm-lang-list {
 		inset-block: auto calc(100% + 6px);
 		inset-inline: 0 auto;
+		transform-origin: 0 100%;
+		animation-name: pm-lang-rise;
 	}
 	.pm-lang--footer .pm-lang-list::before {
 		inset: auto 0 -8px;

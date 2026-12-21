@@ -8,11 +8,13 @@ import { readdir, readFile, rm, rmdir, stat, writeFile } from "node:fs/promises"
 import path from "node:path";
 
 import brand from "../config/public-brand.json" with { type: "json" };
-import { indexablePaths, publicPaths } from "../apps/marketing/src/routes/_postmovo/site.ts";
+import { publicPaths } from "../apps/marketing/src/routes/_postmovo/site.ts";
 import { marketingRouteManifest } from "../packages/social-images/src/index.js";
 
-// Indexes and feeds generated from the whole OpenPost catalogue, and files only its pages use:
+// Feeds and manifests generated from the whole OpenPost catalogue, and files only its pages use:
 // app captures, customer portraits, the upstream repository's star history and free-tool bundles.
+// The agent indexes (llms.txt, llms-full.txt, sitemap.md) stay: `generate-agent-surfaces.mjs`
+// already writes them for PostMovo's indexed pages only.
 const upstreamFiles = [
   "assets/screenshots",
   "assets/marketing/people",
@@ -20,8 +22,6 @@ const upstreamFiles = [
   "assets/star-history",
   "image-editor-models",
   "pdfjs",
-  "llms-full.txt",
-  "sitemap.md",
   "auth.md",
   "changelog.xml",
   ".well-known/ard.json",
@@ -30,7 +30,8 @@ const upstreamFiles = [
 ];
 // Roots the route allowlist does not describe: the documentation and the pages' own bundles.
 const unprunedRoots = new Set(["docs", "_app", "assets"]);
-const keptPages = new Set(["404.html"]);
+// Kept though no route names them: the error page and the Markdown list of indexed pages.
+const keptPages = new Set(["404.html", "sitemap.md"]);
 
 const pageFile = /(?:\.html|\.md|\/__data\.json)$/u;
 
@@ -55,16 +56,6 @@ async function removeEmptyDirectories(directory) {
     await removeEmptyDirectories(child);
     if ((await readdir(child)).length === 0) await rmdir(child);
   }
-}
-
-function llmsIndex(entries) {
-  const lines = [`# ${brand.name}`, "", `> ${brand.shortDescription}`, "", "## Pages", ""];
-  for (const entry of entries) {
-    const markdown = entry.path === "/" ? "/index.md" : `${entry.path}.md`;
-    lines.push(`- [${entry.socialTitle}](${brand.url}${markdown}): ${entry.description}`);
-  }
-  lines.push("", "## Documentation", "", `- [${brand.name} documentation](${brand.url}/docs)`, "");
-  return lines.join("\n");
 }
 
 // A rule or link survives when the file it names is still published.
@@ -140,9 +131,6 @@ export async function prunePublicSite(outputDirectory) {
     removed.map((file) => rm(path.join(outputDirectory, file), { recursive: true, force: true })),
   );
   await removeEmptyDirectories(outputDirectory);
-  // The index lists what the sitemap lists: thin topic pages are served but not advertised.
-  const indexedEntries = publicEntries.filter((entry) => indexablePaths.has(entry.path));
-  await writeFile(path.join(outputDirectory, "llms.txt"), llmsIndex(indexedEntries), "utf8");
 
   for (const [file, prune] of [
     ["_headers", pruneHeaders],

@@ -4,7 +4,7 @@ Posting the same text and file everywhere saves time, and people can tell. A cap
 
 Start by writing the idea down in one or two sentences, without any network in mind. For example: “Most new founders price too low because they compare themselves to big companies.” That sentence is the part that stays the same everywhere. What changes is the hook, the length, the format and the call to action.
 
-In PostMovo, the composer gives each channel its own version of the post. You write the shared text once, then adjust caption, media and settings per channel. The edits stay separate, so changing the LinkedIn version does not touch the YouTube one.
+In PostMovo, [the composer gives each channel its own version](/features/publish) of the post. You write the shared text once, then adjust caption, media and settings per channel. The edits stay separate, so changing the LinkedIn version does not touch the YouTube one.
 
 ## What to change for each network
 
@@ -12,7 +12,7 @@ The notes below are general practice, not rules. Your audience may behave differ
 
 ### YouTube
 
-People find YouTube videos through search and suggestions, so the title does a lot of work. Say plainly what the viewer gets. Put the most useful line of the description first. For a Short, keep it vertical and get to the point in the first seconds.
+People find [YouTube](/channels/youtube) videos through search and suggestions, so the title does a lot of work. Say plainly what the viewer gets. Put the most useful line of the description first. For a Short, keep it vertical and get to the point in the first seconds.
 
 ### TikTok
 
@@ -47,6 +47,6 @@ Some things should be the same everywhere, or the posts stop feeling like they c
 4. Read each version on its own, as if you had never seen the others. If one feels pasted, rewrite its first line.
 5. Schedule them at different times so the same follower does not see the idea three times in an hour.
 
-If you use an AI agent with PostMovo, step three is a good job to hand over. Give it the strong version and ask for a draft per channel that keeps the claim and changes the delivery. Then read each one before you schedule it.
+If you use [an AI agent with PostMovo](/agents), step three is a good job to hand over. Give it the strong version and ask for a draft per channel that keeps the claim and changes the delivery. Then read each one before you schedule it.
 
-> **Tip:** Today, YouTube, Discord and Telegram are open to connect in PostMovo. The other networks open as each one approves our app, and the per-channel composer works the same way for all of them.
+> **Tip:** Today, YouTube, Discord and Telegram are open to connect in PostMovo. [The other networks](/channels) open as each one approves our app, and the per-channel composer works the same way for all of them.

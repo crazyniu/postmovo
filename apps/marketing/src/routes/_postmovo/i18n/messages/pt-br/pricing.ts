@@ -6,7 +6,7 @@ import type en from '../en/pricing';
 // sign next to one. Essentials and Team stay in English; the free plan is "Grátis".
 const pricing: typeof en = {
 	meta: {
-		title: 'Preços do PostMovo: grátis para {free} canais, depois a partir de {price} por canal',
+		title: 'Preços do PostMovo: {free} canais grátis, desde {price} por canal',
 		description:
 			'O PostMovo é grátis para até {free} canais. O Essentials começa em {essentials} e o Team em {team} por canal ao mês, com cobrança anual, e cada canal extra custa menos.'
 	},

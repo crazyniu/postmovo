@@ -1,12 +1,13 @@
 <script lang="ts">
 	import ChannelTile from './ChannelTile.svelte';
+	import { reveal } from './motion';
 	import { channelList, channelName } from './site';
 
 	// Every network a customer can connect, as a grid of links to its channel page.
 	const live = channelList.filter((channel) => channel.live).map(channelName);
 </script>
 
-<ul class="pm-plist">
+<ul class="pm-plist" use:reveal>
 	{#each channelList as channel (channel.slug)}
 		<li>
 			<a href="/channels/{channel.slug}">
@@ -19,7 +20,7 @@
 		</li>
 	{/each}
 </ul>
-<p class="pm-plist-note">
+<p class="pm-plist-note" use:reveal={{ delay: 100 }}>
 	<i class="pm-plist-live" aria-hidden="true"></i>{live.join(', ').replace(/, ([^,]*)$/, ' and $1')}
 	are open today; the others open as each network approves our app.
 </p>
@@ -45,10 +46,23 @@
 		color: var(--pm-fg);
 		text-decoration: none;
 		font-size: 14px;
-		transition: border-color 0.15s;
+		transition:
+			border-color 0.15s,
+			background-color 0.15s;
+	}
+	.pm-plist a :global(.pm-tile) {
+		transition: transform 0.3s var(--pm-spring);
 	}
 	.pm-plist a:hover {
 		border-color: var(--pm-line-strong);
+	}
+	@media (hover: hover) {
+		.pm-plist a:hover {
+			background: #1f1f1f;
+		}
+		.pm-plist a:hover :global(.pm-tile) {
+			transform: scale(1.12) rotate(-4deg);
+		}
 	}
 	.pm-plist span:not(.sr-only) {
 		flex: 1;

@@ -3,7 +3,7 @@
 	import type { PostCardData } from './content/cards';
 	import type { PostmovoTopic } from './site';
 
-	// Every blog post in one topic.
+	// Every blog post in one topic. The heading over the list names the topic, not a count.
 	let { topic, cards }: { topic: PostmovoTopic; cards: readonly PostCardData[] } = $props();
 </script>
 
@@ -14,5 +14,5 @@
 	titleStart={topic.title}
 	subtitle={topic.description}
 	{cards}
-	allLabel="{cards.length} {cards.length === 1 ? 'article' : 'articles'}"
+	allLabel="{topic.name} articles"
 />

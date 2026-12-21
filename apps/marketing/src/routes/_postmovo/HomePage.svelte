@@ -1,5 +1,8 @@
 <script lang="ts">
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
+	import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
+	import Mail from '@lucide/svelte/icons/mail';
+	import Plug from '@lucide/svelte/icons/plug';
 	import AgentIcon from './AgentIcon.svelte';
 	import AnalyticsMock from './AnalyticsMock.svelte';
 	import CalendarMock from './CalendarMock.svelte';
@@ -10,12 +13,27 @@
 	import InboxMock from './InboxMock.svelte';
 	import TeamMock from './TeamMock.svelte';
 	import TerminalMock from './TerminalMock.svelte';
+	import { coverSources } from './cover-sources';
 	import { currentLocale, fill, localize, messages } from './i18n';
 	import { siteLocale } from './i18n/locales';
-	import { freeChannels, localPricingLine } from './pricing';
-	import { agents, channelList, channelName, docsLinks, mcpUrl, signupUrl } from './site';
+	import { countUp, play, reveal } from './motion';
+	import { freeChannels, localPricingLine, priceFrom, usd } from './pricing';
+	import {
+		agents,
+		channelList,
+		channelName,
+		contactEmail,
+		docsLinks,
+		docsUrl,
+		formatShortDate,
+		mcpUrl,
+		news,
+		posts,
+		signupUrl
+	} from './site';
 
 	const t = $derived(messages().home);
+	const links = $derived(messages().shell.nav.resources);
 	const counts = { count: channelList.length, free: freeChannels };
 
 	// Where each channel tile sits around the headline on wide screens, in percent of the hero.
@@ -35,11 +53,51 @@
 		[79, 72],
 		[86, 92]
 	];
+	// `depth` is how far a tile follows the pointer, in pixels: nearer tiles move more.
 	const tiles = channelList.map((channel, index) => ({
 		channel,
 		x: spots[index % spots.length]?.[0] ?? 0,
-		y: spots[index % spots.length]?.[1] ?? 0
+		y: spots[index % spots.length]?.[1] ?? 0,
+		depth: 8 + ((index * 5) % 4) * 5
 	}));
+
+	// The tiles lean towards the pointer on wide screens with a mouse. `--px` and `--py` run from
+	// -1 to 1 across the hero; the CSS turns them into each tile's own shift.
+	function follow(node: HTMLElement) {
+		if (
+			!matchMedia('(hover: hover) and (min-width: 1180px)').matches ||
+			matchMedia('(prefers-reduced-motion: reduce)').matches
+		)
+			return;
+		let frame = 0;
+		const set = (x: number, y: number) => {
+			node.style.setProperty('--px', x.toFixed(3));
+			node.style.setProperty('--py', y.toFixed(3));
+		};
+		const move = (event: PointerEvent) => {
+			cancelAnimationFrame(frame);
+			frame = requestAnimationFrame(() => {
+				const box = node.getBoundingClientRect();
+				set(
+					((event.clientX - box.left) / box.width - 0.5) * 2,
+					((event.clientY - box.top) / box.height - 0.5) * 2
+				);
+			});
+		};
+		const leave = () => {
+			cancelAnimationFrame(frame);
+			set(0, 0);
+		};
+		node.addEventListener('pointermove', move);
+		node.addEventListener('pointerleave', leave);
+		return {
+			destroy() {
+				cancelAnimationFrame(frame);
+				node.removeEventListener('pointermove', move);
+				node.removeEventListener('pointerleave', leave);
+			}
+		};
+	}
 
 	const assistants = ['chatgpt', 'claude', 'cursor', 'codex', 'gemini-cli', 'github-copilot']
 		.map((slug) => agents.find((agent) => agent.slug === slug))
@@ -51,6 +109,31 @@
 			type: 'conjunction'
 		}).format(channelList.map(channelName))
 	);
+	// What the resource cards show: the real documentation sections, the newest articles and news.
+	const docsSections = [
+		['Quickstart', docsLinks.start],
+		['REST API', docsLinks.api],
+		['CLI', docsLinks.cli],
+		['TypeScript SDK', docsLinks.sdk],
+		['n8n', docsLinks.n8n],
+		['API reference', docsLinks.reference]
+	].map(([label = '', href = '']) => ({ label, path: href.replace(docsUrl, '') }));
+	const newest = <T extends { date: string }>(items: readonly T[], count: number) =>
+		items.toSorted((a, b) => b.date.localeCompare(a.date)).slice(0, count);
+	const latestPosts = newest(posts, 2).map((post) => ({
+		...post,
+		image: coverSources(post.cover)
+	}));
+	const latestNews = newest(news, 4);
+	const setupIcons = [...new Set(agents.map((agent) => agent.icon))].slice(0, 8);
+
+	const facts = $derived([
+		{ value: String(channelList.length), label: t.facts.networks },
+		{ value: String(agents.length), label: t.facts.assistants },
+		{ value: String(freeChannels), label: t.facts.free },
+		{ value: usd(priceFrom), label: t.facts.price }
+	]);
+
 	const faqs: FaqItem[] = $derived(
 		t.faq.items.map((item) => ({
 			question: item.question,
@@ -66,16 +149,24 @@
 	);
 </script>
 
-{#snippet more(href: string)}
-	<a class="pm-home-more" {href}>{t.core.learnMore}<ArrowRight aria-hidden="true" /></a>
+<!-- Every card says "Learn more"; the label tells a screen reader which one. -->
+{#snippet more(href: string, about: string)}
+	<a class="pm-home-more" {href} aria-label="{t.core.learnMore}: {about}"
+		>{t.core.learnMore}<ArrowRight aria-hidden="true" /></a
+	>
 {/snippet}
 
 <div class="pm-site pm-page">
-	<section class="pm-home-hero">
+	<section class="pm-home-hero" use:follow>
 		<div class="pm-wrap pm-home-hero-inner">
 			<ul class="pm-home-float" aria-label={t.hero.channelsLabel}>
-				{#each tiles as tile (tile.channel.slug)}
-					<li style:inset-inline-start="{tile.x}%" style:top="{tile.y}%">
+				{#each tiles as tile, index (tile.channel.slug)}
+					<li
+						style:inset-inline-start="{tile.x}%"
+						style:top="{tile.y}%"
+						style:--i={index}
+						style:--d={tile.depth}
+					>
 						<a href={localize(`/channels/${tile.channel.slug}`)} title={channelName(tile.channel)}
 							><ChannelTile platform={tile.channel.slug} size={30} /><span class="sr-only"
 								>{channelName(tile.channel)}</span
@@ -84,12 +175,12 @@
 					</li>
 				{/each}
 			</ul>
-			<h1>{t.hero.title}</h1>
-			<p class="pm-home-sub">{fill(t.hero.sub, counts)}</p>
-			<a class="pm-btn pm-btn--primary pm-btn--lg" href={signupUrl}
+			<h1 class="pm-enter">{t.hero.title}</h1>
+			<p class="pm-home-sub pm-enter" style:--i={1}>{fill(t.hero.sub, counts)}</p>
+			<a class="pm-btn pm-btn--primary pm-btn--lg pm-enter" style:--i={2} href={signupUrl}
 				>{t.hero.cta}<ArrowRight aria-hidden="true" /></a
 			>
-			<p class="pm-home-note">{fill(t.hero.note, counts)}</p>
+			<p class="pm-home-note pm-enter" style:--i={3}>{fill(t.hero.note, counts)}</p>
 		</div>
 	</section>
 
@@ -97,40 +188,40 @@
 		<div class="pm-wrap">
 			<h2 id="pm-core-title" class="sr-only">{t.core.heading}</h2>
 			<div class="pm-home-core">
-				<article class="pm-home-card">
+				<article class="pm-home-card pm-lift" use:reveal>
 					<div class="pm-home-shot" data-tone="violet"><CalendarMock /></div>
 					<div class="pm-home-copy">
 						<span class="pm-home-label">{t.core.publish.label}</span>
 						<h3>{t.core.publish.title}</h3>
 						<p>{t.core.publish.text}</p>
-						{@render more(localize('/features/publish'))}
+						{@render more(localize('/features/publish'), t.core.publish.label)}
 					</div>
 				</article>
-				<article class="pm-home-card">
+				<article class="pm-home-card pm-lift" use:reveal={{ delay: 90 }}>
 					<div class="pm-home-shot pm-home-shot--mid" data-tone="pink"><IdeasMock /></div>
 					<div class="pm-home-copy">
 						<span class="pm-home-label">{t.core.create.label}</span>
 						<h3>{t.core.create.title}</h3>
 						<p>{t.core.create.text}</p>
-						{@render more(localize('/features/create'))}
+						{@render more(localize('/features/create'), t.core.create.label)}
 					</div>
 				</article>
-				<article class="pm-home-card">
+				<article class="pm-home-card pm-lift" use:reveal>
 					<div class="pm-home-shot" data-tone="blue"><InboxMock /></div>
 					<div class="pm-home-copy">
 						<span class="pm-home-label">{t.core.community.label}</span>
 						<h3>{t.core.community.title}</h3>
 						<p>{t.core.community.text}</p>
-						{@render more(localize('/features/community'))}
+						{@render more(localize('/features/community'), t.core.community.label)}
 					</div>
 				</article>
-				<article class="pm-home-card">
+				<article class="pm-home-card pm-lift" use:reveal={{ delay: 90 }}>
 					<div class="pm-home-shot" data-tone="indigo"><AnalyticsMock /></div>
 					<div class="pm-home-copy">
 						<span class="pm-home-label">{t.core.insights.label}</span>
 						<h3>{t.core.insights.title}</h3>
 						<p>{t.core.insights.text}</p>
-						{@render more(localize('/features/insights'))}
+						{@render more(localize('/features/insights'), t.core.insights.label)}
 					</div>
 				</article>
 			</div>
@@ -139,17 +230,17 @@
 
 	<section class="pm-home-block" aria-labelledby="pm-more-title">
 		<div class="pm-wrap">
-			<h2 id="pm-more-title" class="pm-home-h2">{t.more.heading}</h2>
+			<h2 id="pm-more-title" class="pm-home-h2" use:reveal>{t.more.heading}</h2>
 			<div class="pm-home-trio">
-				<article class="pm-home-card">
+				<article class="pm-home-card pm-lift" use:reveal>
 					<div class="pm-home-shot pm-home-shot--sm" data-tone="blue"><TeamMock /></div>
 					<div class="pm-home-copy">
 						<h3>{t.more.collaborate.title}</h3>
 						<p>{t.more.collaborate.text}</p>
-						{@render more(localize('/features/collaborate'))}
+						{@render more(localize('/features/collaborate'), t.more.collaborate.title)}
 					</div>
 				</article>
-				<article class="pm-home-card">
+				<article class="pm-home-card pm-lift" use:reveal={{ delay: 90 }}>
 					<div class="pm-home-shot pm-home-shot--sm pm-home-shot--center" data-tone="violet">
 						<ul class="pm-home-agents" aria-hidden="true">
 							{#each assistants as agent (agent.slug)}
@@ -160,10 +251,10 @@
 					<div class="pm-home-copy">
 						<h3>{t.more.agents.title}</h3>
 						<p>{t.more.agents.text}</p>
-						{@render more('/agents')}
+						{@render more(localize('/agents'), t.more.agents.title)}
 					</div>
 				</article>
-				<article class="pm-home-card">
+				<article class="pm-home-card pm-lift" use:reveal={{ delay: 180 }}>
 					<div class="pm-home-shot pm-home-shot--sm" data-tone="indigo">
 						<TerminalMock
 							title="POST /api/v1/publications"
@@ -179,7 +270,7 @@
 					<div class="pm-home-copy">
 						<h3>{t.more.api.title}</h3>
 						<p>{t.more.api.text}</p>
-						{@render more(docsLinks.api)}
+						{@render more(docsLinks.api, t.more.api.title)}
 					</div>
 				</article>
 			</div>
@@ -188,11 +279,11 @@
 
 	<section class="pm-home-block pm-home-block--tight" aria-labelledby="pm-channels-title">
 		<div class="pm-wrap">
-			<div class="pm-home-channels">
+			<div class="pm-home-channels" use:reveal>
 				<h2 id="pm-channels-title">{t.channels.title}</h2>
-				<ul>
-					{#each channelList as channel (channel.slug)}
-						<li>
+				<ul use:play>
+					{#each channelList as channel, index (channel.slug)}
+						<li style:--i={index}>
 							<a href={localize(`/channels/${channel.slug}`)} title={channelName(channel)}
 								><ChannelTile platform={channel.slug} size={46} /><span class="sr-only"
 									>{channelName(channel)}</span
@@ -207,7 +298,7 @@
 
 	<section class="pm-home-block pm-home-block--tight" aria-labelledby="pm-assistant-title">
 		<div class="pm-wrap">
-			<div class="pm-home-assistant">
+			<div class="pm-home-assistant" use:reveal>
 				<div class="pm-home-assistant-copy">
 					<span class="pm-home-label">{t.assistant.eyebrow}</span>
 					<h2 id="pm-assistant-title">{t.assistant.title}</h2>
@@ -227,7 +318,7 @@
 						</div>
 					</dl>
 					<div class="pm-home-actions">
-						<a class="pm-btn pm-btn--primary" href="/agents"
+						<a class="pm-btn pm-btn--primary" href={localize('/agents')}
 							>{t.assistant.learnMore}<ArrowRight aria-hidden="true" /></a
 						>
 						<a class="pm-btn" href={docsLinks.mcp}
@@ -238,6 +329,7 @@
 				<div class="pm-home-assistant-chat">
 					<ChatMock
 						compact
+						animate
 						prompt={t.assistant.chatPrompt}
 						reply={t.assistant.chatReply}
 						done={t.assistant.chatDone}
@@ -247,9 +339,135 @@
 		</div>
 	</section>
 
+	<section class="pm-home-block" aria-labelledby="pm-resources-title">
+		<div class="pm-wrap">
+			<header class="pm-home-head" use:reveal>
+				<span class="pm-home-label">{t.resources.eyebrow}</span>
+				<h2 id="pm-resources-title" class="pm-home-h2">{t.resources.title}</h2>
+				<p>{t.resources.text}</p>
+			</header>
+			<!-- Each card is one link; what it shows inside is decoration for that link. -->
+			<div class="pm-home-bento">
+				<a class="pm-home-res pm-lift" data-area="docs" href={docsLinks.home} use:reveal>
+					<span class="pm-home-res-go"><ArrowUpRight aria-hidden="true" /></span>
+					<h3>{links.docs.title}</h3>
+					<p>{links.docs.text}</p>
+					<ul class="pm-home-res-art pm-home-res-docs" aria-hidden="true">
+						{#each docsSections as section, index (section.path)}
+							<li style:--i={index}><b>{section.label}</b><code>{section.path}</code></li>
+						{/each}
+					</ul>
+				</a>
+				<a
+					class="pm-home-res pm-lift"
+					data-area="mcp"
+					href={docsLinks.mcp}
+					use:reveal={{ delay: 90 }}
+				>
+					<span class="pm-home-res-go"><ArrowUpRight aria-hidden="true" /></span>
+					<div>
+						<h3>{links.mcpSetup.title}</h3>
+						<p>{links.mcpSetup.text}</p>
+					</div>
+					<div class="pm-home-res-art pm-home-res-mcp" aria-hidden="true">
+						<span class="pm-home-res-pill"><Plug />{mcpUrl}</span>
+						<ul>
+							{#each setupIcons as icon (icon)}
+								<li><AgentIcon {icon} size={34} /></li>
+							{/each}
+						</ul>
+					</div>
+				</a>
+				<a
+					class="pm-home-res pm-lift"
+					data-area="news"
+					href={localize('/news')}
+					use:reveal={{ delay: 90 }}
+				>
+					<span class="pm-home-res-go"><ArrowUpRight aria-hidden="true" /></span>
+					<h3>{links.news.title}</h3>
+					<p>{links.news.text}</p>
+					<ul class="pm-home-res-art pm-home-res-news" aria-hidden="true">
+						{#each latestNews as item (item.slug)}
+							<li><time datetime={item.date}>{formatShortDate(item.date)}</time>{item.title}</li>
+						{/each}
+					</ul>
+				</a>
+				<a
+					class="pm-home-res pm-lift"
+					data-area="blog"
+					href={localize('/blog')}
+					use:reveal={{ delay: 180 }}
+				>
+					<span class="pm-home-res-go"><ArrowUpRight aria-hidden="true" /></span>
+					<h3>{links.blog.title}</h3>
+					<p>{links.blog.text}</p>
+					<div class="pm-home-res-art pm-home-res-posts" aria-hidden="true">
+						{#each latestPosts as post (post.slug)}
+							<figure>
+								<img
+									src={post.image.src}
+									srcset={post.image.srcset}
+									sizes="(min-width: 981px) 340px, 60vw"
+									alt=""
+									width="1280"
+									height="720"
+									loading="lazy"
+								/>
+								<figcaption>{post.title}</figcaption>
+							</figure>
+						{/each}
+					</div>
+				</a>
+				<a class="pm-home-res pm-lift" data-area="support" href={localize('/contact')} use:reveal>
+					<span class="pm-home-res-go"><ArrowUpRight aria-hidden="true" /></span>
+					<h3>{links.support.title}</h3>
+					<p>{links.support.text}</p>
+					<div class="pm-home-res-art" aria-hidden="true">
+						<span class="pm-home-res-pill"><Mail />{contactEmail}</span>
+					</div>
+				</a>
+			</div>
+		</div>
+	</section>
+
+	<section class="pm-home-block" aria-labelledby="pm-facts-title">
+		<div class="pm-wrap">
+			<div class="pm-home-facts-head" use:reveal>
+				<div>
+					<span class="pm-home-label">{t.facts.eyebrow}</span>
+					<h2 id="pm-facts-title" class="pm-home-h2">{t.facts.title}</h2>
+					<p>{t.facts.text}</p>
+				</div>
+				<a class="pm-btn" href={localize('/pricing')}
+					>{t.facts.button}<ArrowRight aria-hidden="true" /></a
+				>
+			</div>
+			<ul class="pm-home-facts">
+				{#each facts as fact, index (index)}
+					<li class="pm-lift" use:reveal={{ delay: index * 80 }}>
+						<b use:countUp>{fact.value}</b><span>{fact.label}</span>
+					</li>
+				{/each}
+			</ul>
+		</div>
+	</section>
+
 	<section class="pm-home-block" aria-labelledby="pm-home-faq">
 		<div class="pm-wrap pm-wrap--narrow">
 			<Faq items={faqs} layout="card" title={t.faq.title} id="pm-home-faq" />
+		</div>
+	</section>
+
+	<section class="pm-home-block pm-home-block--last" aria-labelledby="pm-cta-title">
+		<div class="pm-wrap">
+			<div class="pm-home-cta" use:reveal={{ kind: 'zoom' }}>
+				<h2 id="pm-cta-title">{t.cta.title}</h2>
+				<a class="pm-btn pm-btn--primary pm-btn--lg" href={signupUrl}
+					>{t.hero.cta}<ArrowRight aria-hidden="true" /></a
+				>
+				<p>{fill(t.cta.note, counts)}</p>
+			</div>
 		</div>
 	</section>
 </div>
@@ -264,6 +482,23 @@
 		background-size: 72px 72px;
 		background-position: center top;
 		mask-image: radial-gradient(ellipse 80% 90% at 50% 40%, #000 55%, transparent 100%);
+	}
+	/* A slow glow behind the headline. */
+	.pm-home-hero::before {
+		content: '';
+		position: absolute;
+		inset: 6% 22% auto;
+		height: 62%;
+		border-radius: 50%;
+		background: radial-gradient(closest-side, rgb(168 85 247 / 0.2), transparent);
+		filter: blur(30px);
+		pointer-events: none;
+		animation: pm-home-glow 12s ease-in-out infinite alternate;
+	}
+	@keyframes pm-home-glow {
+		to {
+			transform: translate3d(7%, 9%, 0) scale(1.15);
+		}
 	}
 	.pm-home-hero-inner {
 		position: relative;
@@ -313,12 +548,17 @@
 		border-radius: 14px;
 		background: var(--pm-card);
 		transition:
-			transform 160ms ease,
-			border-color 160ms ease;
+			scale 0.25s var(--pm-spring),
+			border-color 0.2s;
 	}
 	.pm-home-float a:hover {
-		transform: translateY(-2px);
+		scale: 1.1;
 		border-color: var(--pm-line-strong);
+	}
+	/* On a full page load the tiles pop in one after another. */
+	:global(html.landing) .pm-home-float a {
+		animation: pm-pop 0.6s var(--pm-spring) both;
+		animation-delay: calc(var(--i) * 45ms + 260ms);
 	}
 
 	.pm-home-block {
@@ -326,6 +566,29 @@
 	}
 	.pm-home-block--tight {
 		padding: 12px 0;
+	}
+	.pm-home-block--last {
+		padding-bottom: clamp(48px, 7vw, 96px);
+	}
+	.pm-home-head {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		margin-bottom: clamp(22px, 3vw, 36px);
+		text-align: center;
+	}
+	.pm-home-head .pm-home-h2,
+	.pm-home-facts-head .pm-home-h2 {
+		margin-bottom: 0;
+	}
+	.pm-home-head p,
+	.pm-home-facts-head p {
+		max-width: 34em;
+		margin-top: 12px;
+		color: var(--pm-muted);
+		font-size: 1.08rem;
+		line-height: 1.55;
+		text-wrap: pretty;
 	}
 	.pm-home-h2 {
 		margin-bottom: clamp(22px, 3vw, 36px);
@@ -388,6 +651,20 @@
 	}
 	.pm-home-shot > :global(*) {
 		box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.6);
+		transition: translate 0.45s var(--pm-ease);
+	}
+	/* The sample screen comes up a little when its card is pointed at. */
+	@media (hover: hover) {
+		.pm-home-card:hover .pm-home-shot > :global(*) {
+			translate: 0 -8px;
+		}
+		.pm-home-card:hover .pm-home-shot--center > :global(*) {
+			translate: none;
+			scale: 1.05;
+		}
+	}
+	.pm-home-shot--center > :global(*) {
+		transition: scale 0.45s var(--pm-ease);
 	}
 	.pm-home-copy {
 		display: flex;
@@ -434,6 +711,13 @@
 	.pm-home-more :global(svg) {
 		width: 16px;
 		height: 16px;
+		transition: transform 0.2s var(--pm-ease);
+	}
+	.pm-home-more:hover :global(svg) {
+		transform: translate3d(4px, 0, 0);
+	}
+	.pm-home-more:dir(rtl):hover :global(svg) {
+		transform: translate3d(-4px, 0, 0);
 	}
 	.pm-home-agents {
 		display: grid;
@@ -468,10 +752,21 @@
 	.pm-home-channels a {
 		display: block;
 		border-radius: 12px;
-		transition: transform 160ms ease;
+		transition: transform 0.25s var(--pm-spring);
 	}
 	.pm-home-channels a:hover {
-		transform: translateY(-2px);
+		transform: translate3d(0, -4px, 0) scale(1.08);
+	}
+	/* The tiles arrive one after another once the row is on screen (`use:play`). */
+	.pm-home-channels ul:global([data-armed]) li {
+		transition:
+			opacity 0.4s var(--pm-ease),
+			transform 0.5s var(--pm-spring);
+		transition-delay: calc(var(--i) * 40ms + 120ms);
+	}
+	.pm-home-channels ul:global([data-armed]:not([data-seen])) li {
+		opacity: 0;
+		transform: scale(0.6);
 	}
 
 	.pm-home-assistant {
@@ -516,6 +811,340 @@
 		flex-wrap: wrap;
 		gap: 12px;
 	}
+	/* The chat stands on a sheet of grid paper that fades out at the edges. */
+	.pm-home-assistant-chat {
+		position: relative;
+		padding: clamp(14px, 2.4vw, 30px);
+	}
+	.pm-home-assistant-chat::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: 18px;
+		background-image:
+			linear-gradient(rgb(255 255 255 / 0.09) 1px, transparent 1px),
+			linear-gradient(90deg, rgb(255 255 255 / 0.09) 1px, transparent 1px);
+		background-size: 32px 32px;
+		background-position: center;
+		mask-image: radial-gradient(ellipse at center, #000 45%, transparent 100%);
+	}
+	.pm-home-assistant-chat > :global(*) {
+		position: relative;
+		box-shadow: 0 30px 70px -30px rgb(0 0 0 / 0.8);
+	}
+
+	/* Resources: five cards, each one link. */
+	.pm-home-bento {
+		display: grid;
+		grid-template-columns: 4fr 3fr 5fr;
+		grid-template-areas:
+			'docs mcp mcp'
+			'docs news blog'
+			'support news blog';
+		gap: 20px;
+	}
+	.pm-home-res {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+		padding: 26px 26px 0;
+		border: 1px solid var(--pm-line);
+		border-radius: var(--pm-radius);
+		background:
+			radial-gradient(110% 80% at 100% 100%, var(--tone), transparent 62%), var(--pm-card);
+		color: var(--pm-fg);
+		text-decoration: none;
+	}
+	.pm-home-res[data-area='docs'] {
+		grid-area: docs;
+		--tone: rgb(74 47 224 / 0.38);
+	}
+	.pm-home-res[data-area='mcp'] {
+		grid-area: mcp;
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+		gap: 24px;
+		padding-bottom: 26px;
+		--tone: rgb(143 31 224 / 0.36);
+	}
+	.pm-home-res[data-area='news'] {
+		grid-area: news;
+		--tone: rgb(42 53 228 / 0.34);
+	}
+	.pm-home-res[data-area='blog'] {
+		grid-area: blog;
+		--tone: rgb(184 31 208 / 0.34);
+	}
+	.pm-home-res[data-area='support'] {
+		grid-area: support;
+		padding-bottom: 26px;
+		--tone: rgb(97 43 211 / 0.36);
+	}
+	.pm-home-res h3 {
+		padding-inline-end: 44px;
+		font-family: var(--pm-font-display);
+		font-size: clamp(1.25rem, 1.9vw, 1.55rem);
+		font-weight: 700;
+		line-height: 1.2;
+		letter-spacing: -0.015em;
+	}
+	.pm-home-res p {
+		max-width: 24em;
+		margin-top: 8px;
+		color: var(--pm-muted);
+		font-size: 1rem;
+		line-height: 1.5;
+	}
+	.pm-home-res-go {
+		position: absolute;
+		inset-block-start: 20px;
+		inset-inline-end: 20px;
+		display: grid;
+		place-items: center;
+		width: 38px;
+		height: 38px;
+		border: 1px solid var(--pm-line-strong);
+		border-radius: 50%;
+		transition:
+			background-color 0.25s,
+			color 0.25s,
+			rotate 0.35s var(--pm-ease);
+	}
+	.pm-home-res-go :global(svg) {
+		width: 18px;
+		height: 18px;
+	}
+	.pm-home-res:hover .pm-home-res-go {
+		background: #fff;
+		color: #0a0f24;
+		rotate: 45deg;
+	}
+	.pm-home-res-art {
+		margin-top: 22px;
+	}
+	.pm-home-res-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		max-width: 100%;
+		padding: 10px 16px;
+		border: 1px solid var(--pm-line-strong);
+		border-radius: 999px;
+		background: rgb(0 0 0 / 0.35);
+		font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+		font-size: 0.88rem;
+		overflow-wrap: anywhere;
+	}
+	.pm-home-res-pill :global(svg) {
+		flex: none;
+		width: 16px;
+		height: 16px;
+		color: var(--pm-pink);
+	}
+	.pm-home-res-docs {
+		display: grid;
+		margin-top: auto;
+		padding-top: 26px;
+	}
+	.pm-home-res-docs li {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 12px;
+		padding: 13px 0;
+		border-top: 1px solid var(--pm-line);
+		transition: translate 0.4s var(--pm-ease);
+		transition-delay: calc(var(--i) * 30ms);
+	}
+	.pm-home-res-docs b {
+		font-weight: 600;
+	}
+	.pm-home-res-docs code {
+		color: var(--pm-faint);
+		font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+		font-size: 0.8rem;
+	}
+	.pm-home-res:hover .pm-home-res-docs li {
+		translate: 6px 0;
+	}
+	.pm-home-res:dir(rtl):hover .pm-home-res-docs li {
+		translate: -6px 0;
+	}
+	.pm-home-res-mcp {
+		display: grid;
+		flex: none;
+		justify-items: end;
+		gap: 16px;
+		margin-top: 0;
+		padding-inline-end: 52px;
+	}
+	.pm-home-res-mcp ul {
+		display: flex;
+	}
+	.pm-home-res-mcp li {
+		display: grid;
+		margin-inline-start: -8px;
+		border: 2px solid var(--pm-card);
+		border-radius: 12px;
+		background: var(--pm-card);
+		transition: margin 0.35s var(--pm-ease);
+	}
+	.pm-home-res:hover .pm-home-res-mcp li {
+		margin-inline-start: 4px;
+	}
+	.pm-home-res-news {
+		display: grid;
+		margin-top: auto;
+		padding: 22px 0 12px;
+	}
+	.pm-home-res-news li {
+		display: grid;
+		gap: 4px;
+		padding: 14px 0;
+		border-top: 1px solid var(--pm-line);
+		font-weight: 600;
+		line-height: 1.35;
+	}
+	.pm-home-res-news time {
+		color: var(--pm-faint);
+		font-size: 0.8rem;
+		font-weight: 500;
+	}
+	.pm-home-res-posts {
+		display: flex;
+		gap: 16px;
+		margin-top: auto;
+		padding-top: 26px;
+		/* The second article runs off the card's edge. */
+		margin-inline-end: -120px;
+		transition: translate 0.5s var(--pm-ease);
+	}
+	.pm-home-res-posts figure {
+		/* The newest article nearly fills the card; the one before it shows its edge. */
+		flex: 0 0 74%;
+		min-width: 0;
+		overflow: hidden;
+		border: 1px solid var(--pm-line);
+		border-bottom: 0;
+		border-radius: 14px 14px 0 0;
+		background: #121212;
+	}
+	.pm-home-res-posts img {
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 16 / 9;
+		object-fit: cover;
+		transition: scale 0.5s var(--pm-ease);
+	}
+	.pm-home-res-posts figcaption {
+		padding: 14px 16px 18px;
+		font-weight: 600;
+		line-height: 1.35;
+	}
+	.pm-home-res:hover .pm-home-res-posts {
+		translate: -28px 0;
+	}
+	.pm-home-res:dir(rtl):hover .pm-home-res-posts {
+		translate: 28px 0;
+	}
+	.pm-home-res:hover .pm-home-res-posts img {
+		scale: 1.05;
+	}
+
+	/* The numbers. */
+	.pm-home-facts-head {
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 20px 40px;
+		margin-bottom: clamp(22px, 3vw, 36px);
+	}
+	.pm-home-facts-head div {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+	}
+	.pm-home-facts-head .pm-home-h2 {
+		text-align: start;
+	}
+	.pm-home-facts-head .pm-btn {
+		flex: none;
+	}
+	.pm-home-facts {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 20px;
+	}
+	.pm-home-facts li {
+		display: grid;
+		align-content: start;
+		gap: 10px;
+		padding: 28px 26px 30px;
+		border: 1px solid var(--pm-line);
+		border-radius: var(--pm-radius);
+		background: var(--pm-card);
+	}
+	.pm-home-facts b {
+		background: var(--pm-grad-text);
+		background-clip: text;
+		color: transparent;
+		font-family: var(--pm-font-display);
+		font-size: clamp(2.6rem, 5vw, 4rem);
+		font-weight: 800;
+		line-height: 1;
+		letter-spacing: -0.03em;
+	}
+	.pm-home-facts span {
+		color: var(--pm-muted);
+		font-size: 1.02rem;
+		line-height: 1.4;
+	}
+
+	/* The closing band. */
+	.pm-home-cta {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		overflow: hidden;
+		padding: clamp(44px, 7vw, 92px) 24px;
+		border-radius: var(--pm-radius);
+		background: var(--pm-grad-violet);
+		text-align: center;
+	}
+	.pm-home-cta::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background-image:
+			linear-gradient(rgb(255 255 255 / 0.08) 1px, transparent 1px),
+			linear-gradient(90deg, rgb(255 255 255 / 0.08) 1px, transparent 1px);
+		background-size: 56px 56px;
+		background-position: center;
+		mask-image: radial-gradient(ellipse 70% 100% at 50% 0%, #000, transparent 85%);
+		pointer-events: none;
+	}
+	.pm-home-cta > * {
+		position: relative;
+	}
+	.pm-home-cta h2 {
+		max-width: 16em;
+		margin-bottom: 28px;
+		font-family: var(--pm-font-display);
+		font-size: clamp(1.9rem, 4vw, 3.2rem);
+		font-weight: 700;
+		line-height: 1.1;
+		letter-spacing: -0.03em;
+		text-wrap: balance;
+	}
+	.pm-home-cta p {
+		margin-top: 16px;
+		color: rgb(255 255 255 / 0.8);
+		font-size: 0.98rem;
+	}
 
 	@media (min-width: 1180px) {
 		.pm-home-hero-inner {
@@ -528,8 +1157,13 @@
 			display: block;
 			margin: 0;
 		}
+		/* Each tile drifts on its own beat and leans towards the pointer (`follow`). */
 		.pm-home-float li {
 			position: absolute;
+			translate: calc(var(--px, 0) * var(--d) * 1px) calc(var(--py, 0) * var(--d) * 1px);
+			transition: translate 0.8s var(--pm-ease);
+			animation: pm-float calc(4.6s + var(--i) * 0.41s) ease-in-out calc(var(--i) * -1.3s) infinite
+				alternate;
 		}
 		.pm-home-float a {
 			width: 60px;
@@ -541,6 +1175,17 @@
 		.pm-home-trio,
 		.pm-home-assistant {
 			grid-template-columns: minmax(0, 1fr);
+		}
+		.pm-home-bento {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			grid-template-areas:
+				'mcp mcp'
+				'docs news'
+				'blog blog'
+				'support support';
+		}
+		.pm-home-facts {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
 		.pm-home-channels {
 			flex-direction: column;
@@ -579,11 +1224,43 @@
 			flex-direction: column;
 			gap: 2px;
 		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.pm-home-float a,
-		.pm-home-channels a {
-			transition: none;
+		.pm-home-bento {
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-areas: 'mcp' 'docs' 'news' 'blog' 'support';
+		}
+		.pm-home-res {
+			padding: 22px 20px 0;
+		}
+		.pm-home-res[data-area='mcp'] {
+			flex-direction: column;
+			align-items: flex-start;
+			padding-bottom: 22px;
+		}
+		.pm-home-res[data-area='support'] {
+			padding-bottom: 22px;
+		}
+		.pm-home-res-mcp {
+			justify-items: start;
+			padding-inline-end: 0;
+		}
+		.pm-home-res-mcp li:first-child {
+			margin-inline-start: 0;
+		}
+		.pm-home-res-posts {
+			margin-inline-end: -60px;
+		}
+		.pm-home-res-posts figure {
+			flex-basis: 62%;
+		}
+		.pm-home-facts-head {
+			flex-direction: column;
+			align-items: flex-start;
+		}
+		.pm-home-facts {
+			gap: 12px;
+		}
+		.pm-home-facts li {
+			padding: 20px 18px 22px;
 		}
 	}
 </style>

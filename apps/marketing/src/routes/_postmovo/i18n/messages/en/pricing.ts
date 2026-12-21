@@ -5,7 +5,7 @@
 // stay in English; the Free plan's `name` is the language's own word for it.
 const pricing = {
 	meta: {
-		title: 'PostMovo pricing: free for {free} channels, then from {price} per channel',
+		title: 'PostMovo pricing: free for {free} channels, from {price} per channel',
 		description:
 			'PostMovo is free for up to {free} channels. Essentials starts at {essentials} and Team at {team} per channel a month, billed yearly, and each extra channel costs less.'
 	},

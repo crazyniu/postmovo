@@ -6,7 +6,7 @@ const home: typeof en = {
 	meta: {
 		title: 'PostMovo: agendador de redes sociais para criadores e agentes de IA',
 		description:
-			'Agende posts e vídeos em {count} redes sociais a partir de um só calendário, por conta própria ou pelo ChatGPT e pelo Claude. Responda comentários e veja o que funciona. Grátis para até {free} canais.'
+			'Agende posts e vídeos em {count} redes sociais a partir de um só calendário, por conta própria ou pelo ChatGPT e pelo Claude. Grátis para até {free} canais.'
 	},
 	hero: {
 		title: 'Agende e publique nas suas redes sociais em um só lugar',
@@ -74,6 +74,25 @@ const home: typeof en = {
 		chatReply:
 			'Pronto. Encontrei seus três vídeos, escrevi uma legenda para cada rede e coloquei tudo na fila para segunda, quarta e sexta, às 18h.',
 		chatDone: 'Agendado no PostMovo'
+	},
+	resources: {
+		eyebrow: 'Recursos',
+		title: 'Aprenda, crie e receba ajuda',
+		text: 'Guias para postar melhor, documentação para criar com o PostMovo e ajuda quando você precisar.'
+	},
+	facts: {
+		eyebrow: 'Sem surpresas',
+		title: 'Os números, logo de cara',
+		text: 'O que o PostMovo cobre e quanto custa, antes de você se cadastrar.',
+		button: 'Ver preços',
+		networks: 'redes sociais para publicar',
+		assistants: 'assistentes e agentes de IA que você pode conectar',
+		free: 'canais no plano grátis',
+		price: 'ao mês por canal, com cobrança anual'
+	},
+	cta: {
+		title: 'Coloque suas redes sociais em dia',
+		note: 'Sem cartão. Grátis para até {free} canais.'
 	},
 	faq: {
 		title: 'Perguntas frequentes',

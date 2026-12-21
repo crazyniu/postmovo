@@ -5,6 +5,22 @@
 export const postmovoMcpUrl = "https://app.postmovo.com/mcp";
 export const postmovoDocsUrl = "https://postmovo.com/docs";
 
+/** Search results cut a longer title off: 60 Latin letters, or half as many full-width characters. */
+export const postmovoTitleLimit = 60;
+const brandSuffix = / - PostMovo(?: blog)?$/u;
+const fullWidth = /[\u1100-\u11ff\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]/u;
+
+/** How wide a text is in a search result: a Chinese, Japanese or Korean character counts as two. */
+export const postmovoTextWidth = (text) =>
+  [...text].reduce((width, character) => width + (fullWidth.test(character) ? 2 : 1), 0);
+
+/** A page title without the brand at its end, as link previews show it beside the site name. */
+export const postmovoTitleWithoutBrand = (title) => title.replace(brandSuffix, "");
+
+/** A title that would pass the limit gives up the brand at its end; the words about the page stay. */
+export const postmovoFitTitle = (title) =>
+  postmovoTextWidth(title) > postmovoTitleLimit ? postmovoTitleWithoutBrand(title) : title;
+
 /**
  * AI clients with a maintained setup guide in the docs (`/docs/mcp/<docs>`).
  * `surface` says where the connection is made; `snippet` is what the reader pastes or runs.
@@ -570,14 +586,16 @@ export const postmovoNews = [
     cover: "news-1",
     title: "Discord, Telegram and a shared media library",
     date: "2026-12-20",
+    updated: "2026-12-21",
     summary:
       "Post to Discord and Telegram channels, keep every image and video in one library, and shorten links before you post them.",
   },
   {
     slug: "delete-from-network-and-reconnect",
     cover: "news-2",
-    title: "Delete a sent post from its network, and know when a channel needs you",
+    title: "Delete a sent post from its network, plus reconnect alerts",
     date: "2026-12-20",
+    updated: "2026-12-21",
     summary:
       "Remove a published post from the network without leaving PostMovo, and see right away when a channel's sign-in stops working.",
   },
@@ -586,14 +604,16 @@ export const postmovoNews = [
     cover: "news-3",
     title: "Insights, Community and a Home scorecard",
     date: "2026-12-19",
+    updated: "2026-12-21",
     summary:
-      "See what each post did, answer comments from one inbox, and track your posting streak and goal from Home.",
+      "See what each post did in Insights, answer comments from one Community inbox, and track your posting streak and goal from Home.",
   },
   {
     slug: "calendar-drag-and-queues",
     cover: "news-4",
     title: "A calendar you can drag, and a queue for every channel",
     date: "2026-12-19",
+    updated: "2026-12-21",
     summary:
       "Drag a post to a new time on the week grid, give each channel its own posting slots, and pause a queue when you need to.",
   },
@@ -602,6 +622,7 @@ export const postmovoNews = [
     cover: "news-5",
     title: "Connect Claude, ChatGPT, Cursor and VS Code over MCP",
     date: "2026-12-18",
+    updated: "2026-12-21",
     summary:
       "One MCP URL and a browser sign-in let your AI assistant read your schedule, draft posts and publish when you say so.",
   },
@@ -677,7 +698,7 @@ export const postmovoTopics = [
     nav: true,
     title: "Short-form video",
     description:
-      "How to plan, cut and schedule Shorts, Reels and TikToks, and get more posts out of every video you record.",
+      "How to plan, cut and schedule Shorts, Reels and TikToks, and get a week of posts out of every long video you record.",
   },
   {
     slug: "analytics",
@@ -711,7 +732,7 @@ export const postmovoTopics = [
     color: "#f472b6",
     title: "TikTok scheduling and growth",
     description:
-      "Guides to scheduling TikTok videos and adapting clips you already posted elsewhere.",
+      "Guides to scheduling TikTok videos, writing captions that add to the clip, and adapting clips you already posted elsewhere.",
   },
   {
     slug: "instagram",
@@ -719,7 +740,7 @@ export const postmovoTopics = [
     color: "#e879f9",
     title: "Instagram scheduling and growth",
     description:
-      "Guides to scheduling Instagram posts, Reels and Stories and writing captions that fit the network.",
+      "Guides to scheduling Instagram posts, Reels and Stories, and to writing first lines and captions that fit the network.",
   },
   {
     slug: "linkedin",
@@ -742,7 +763,7 @@ export const postmovoTopics = [
     color: "#fb923c",
     title: "Claude for social media",
     description:
-      "Prompts and setups for running your social media from Claude, Claude Desktop and Claude Code.",
+      "Prompts and setups for drafting, scheduling and reviewing your social media posts from Claude, Claude Desktop and Claude Code.",
   },
   {
     slug: "mcp",
@@ -760,6 +781,7 @@ export const postmovoPosts = [
     slug: "schedule-youtube-shorts-with-claude",
     title: "How to schedule YouTube Shorts with Claude",
     date: "2026-12-20",
+    updated: "2026-12-21",
     cover: "blog-1",
     topics: ["ai-agents", "youtube", "video", "claude"],
     summary:
@@ -769,24 +791,27 @@ export const postmovoPosts = [
     slug: "ai-social-media-manager-for-a-solo-founder",
     title: "An AI social media manager for a one-person company",
     date: "2026-12-18",
+    updated: "2026-12-21",
     cover: "blog-2",
     topics: ["ai-agents", "social-media-marketing"],
     summary:
-      "What to hand to an AI agent, what to keep for yourself, and a weekly routine that takes twenty minutes.",
+      "What to hand to an AI agent, what to keep for yourself, how to make mistakes cheap, and a weekly routine that takes twenty minutes.",
   },
   {
     slug: "post-from-the-terminal-with-claude-code",
     title: "Post from the terminal with Claude Code",
     date: "2026-12-16",
+    updated: "2026-12-21",
     cover: "blog-3",
     topics: ["developers", "ai-agents", "claude", "mcp"],
     summary:
-      "Turn a changelog or a merged pull request into scheduled posts without opening a browser.",
+      "Connect Claude Code to PostMovo with one command, then turn a changelog or a merged pull request into drafts and scheduled posts without opening a browser.",
   },
   {
     slug: "cross-post-without-sounding-like-a-robot",
     title: "Cross-post to every network without sounding like a robot",
     date: "2026-12-14",
+    updated: "2026-12-21",
     cover: "blog-4",
     topics: ["social-media-marketing", "youtube", "tiktok", "instagram", "linkedin", "x"],
     summary:
@@ -796,18 +821,20 @@ export const postmovoPosts = [
     slug: "read-your-numbers-in-ten-minutes",
     title: "Read your social numbers in ten minutes a week",
     date: "2026-12-12",
+    updated: "2026-12-21",
     cover: "blog-5",
     topics: ["analytics", "social-media-marketing"],
     summary:
-      "The three numbers worth checking every week, how to compare posts fairly, and when to change your schedule.",
+      "The three numbers worth checking every week, how to compare posts fairly, a ten-minute routine, and when to change your schedule.",
   },
   {
     slug: "one-long-video-many-short-ones",
     title: "Turn one long video into a week of Shorts, Reels and TikToks",
     date: "2026-12-10",
+    updated: "2026-12-21",
     cover: "blog-6",
     topics: ["video", "youtube", "tiktok", "instagram"],
     summary:
-      "Find the moments worth cutting, export them once, and give each network the version it wants.",
+      "Find the moments worth cutting, export them once, give each network the version it wants, and spread the clips across a week of posts.",
   },
 ];

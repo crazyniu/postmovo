@@ -6,6 +6,7 @@
 	import Doodle from './Doodle.svelte';
 	import Faq, { type FaqItem } from './Faq.svelte';
 	import { fill, localize, messages } from './i18n';
+	import { reveal } from './motion';
 	import {
 		comparison,
 		maxChannels,
@@ -29,8 +30,15 @@
 	const compare = $derived(comparison(t));
 	const say = (text: string) => fill(text, pricingValues);
 
+	// Set by the first change, so prices tick and the saving pops only in answer to the visitor.
+	let touched = $state(false);
 	const setChannels = (next: number) => {
 		channels = Math.min(maxChannels, Math.max(1, next));
+		touched = true;
+	};
+	const setCycle = (next: BillingCycle) => {
+		cycle = next;
+		touched = true;
 	};
 	const channelWord = (count: number) =>
 		count === 1 ? t.controls.oneChannel : fill(t.controls.channels, { count });
@@ -57,17 +65,17 @@
 		<Doodle kind="sparkle" class="pm-prh-spark pm-prh-spark--a" color="#d65cfb" />
 		<Doodle kind="sparkle" class="pm-prh-spark pm-prh-spark--b" color="#a78bfa" />
 		<div class="pm-wrap">
-			<h1>
+			<h1 class="pm-enter">
 				{title.before}{#if title.mark}<span class="pm-prh-ring"
 						>{title.mark}<Doodle kind="underline" class="pm-prh-line" color="#d65cfb" /></span
 					>{/if}{title.after}
 			</h1>
-			<p>{say(t.hero.text)}</p>
+			<p class="pm-enter" style="--i: 1">{say(t.hero.text)}</p>
 		</div>
 	</section>
 
 	<section class="pm-wrap" aria-label={t.controls.plans}>
-		<div class="pm-prt">
+		<div class="pm-prt pm-enter" style="--i: 2" data-touched={touched ? '' : undefined}>
 			<div class="pm-prt-step" role="group" aria-label={t.controls.channelCount}>
 				<button
 					type="button"
@@ -88,7 +96,7 @@
 					<button
 						type="button"
 						aria-pressed={cycle === option.value}
-						onclick={() => (cycle = option.value)}
+						onclick={() => setCycle(option.value)}
 					>
 						{option.label}
 						{#if option.value === 'yearly'}<em>{say(t.controls.save)}</em>{/if}
@@ -98,8 +106,12 @@
 		</div>
 
 		<div class="pm-prc-grid">
-			{#each cards as plan (plan.id)}
-				<article class="pm-prc" class:pm-prc--pop={plan.recommended}>
+			{#each cards as plan, index (plan.id)}
+				<article
+					class="pm-prc pm-lift pm-enter"
+					class:pm-prc--pop={plan.recommended}
+					style:--i={index + 3}
+				>
 					<div class="pm-prc-head">
 						<h2>{plan.name}</h2>
 						{#if plan.recommended}<span class="pm-prc-badge">{t.plans.recommended}</span>{/if}
@@ -108,8 +120,11 @@
 						<div class="pm-prc-price"><b>{usd(0)}</b></div>
 						<p class="pm-prc-sub">{say(t.plans.freeSub)}</p>
 					{:else}
+						{@const price = usd(planMonthly(plan.id, channels, cycle))}
 						<div class="pm-prc-price">
-							<b>{usd(planMonthly(plan.id, channels, cycle))}</b><span>{t.plans.perMonth}</span>
+							{#key price}<b class:pm-prc-tick={touched}>{price}</b>{/key}<span
+								>{t.plans.perMonth}</span
+							>
 						</div>
 						<p class="pm-prc-sub">
 							{channelWord(channels)} ·
@@ -142,11 +157,11 @@
 
 	<section class="pm-section pm-section--tight" aria-labelledby="pm-vol-title">
 		<div class="pm-wrap pm-vol">
-			<div class="pm-vol-copy">
+			<div class="pm-vol-copy" use:reveal>
 				<h2 id="pm-vol-title">{t.volume.title}</h2>
 				<p>{say(t.volume.text)}</p>
 			</div>
-			<table class="pm-vol-table">
+			<table class="pm-vol-table" use:reveal={{ delay: 120 }}>
 				<thead>
 					<tr>
 						<th scope="col">{t.volume.channels}</th>
@@ -170,11 +185,17 @@
 
 	<section class="pm-section" aria-labelledby="pm-cmp-title">
 		<div class="pm-wrap">
-			<h2 id="pm-cmp-title" class="pm-cmp-title">{t.compare.title}</h2>
-			<p class="pm-cmp-lede">{t.compare.lede}</p>
+			<h2 id="pm-cmp-title" class="pm-cmp-title" use:reveal>{t.compare.title}</h2>
+			<p class="pm-cmp-lede" use:reveal={{ delay: 80 }}>{t.compare.lede}</p>
 			<!-- The table scrolls sideways on phones; keyboard users need to focus it to scroll. -->
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-			<div class="pm-cmp-scroll" role="region" aria-labelledby="pm-cmp-title" tabindex="0">
+			<div
+				class="pm-cmp-scroll"
+				role="region"
+				aria-labelledby="pm-cmp-title"
+				tabindex="0"
+				use:reveal={{ delay: 140 }}
+			>
 				<table class="pm-cmp">
 					<thead>
 						<tr>
@@ -195,11 +216,11 @@
 					</thead>
 					<tbody>
 						{#each compare as section (section.group)}
-							<tr class="pm-cmp-group">
+							<tr class="pm-cmp-group" use:reveal={{ kind: 'fade' }}>
 								<th scope="rowgroup" colspan={cards.length + 1}>{section.group}</th>
 							</tr>
-							{#each section.rows as row (row.name)}
-								<tr>
+							{#each section.rows as row, rowIndex (row.name)}
+								<tr use:reveal={{ kind: 'fade', delay: Math.min(rowIndex + 1, 6) * 45 }}>
 									<th scope="row">{row.name}</th>
 									{#each row.values as value, index (index)}
 										<td class:pm-cmp-pop={cards[index]?.recommended}>
@@ -224,7 +245,7 @@
 	<section class="pm-section pm-section--tight">
 		<div class="pm-wrap">
 			<Faq items={faqs} id="pm-pfaq-title" title={t.faq.title} />
-			<p class="pm-prc-refund">
+			<p class="pm-prc-refund" use:reveal>
 				<a class="pm-link" href={localize('/refunds')}>{t.refund}</a>
 			</p>
 		</div>
@@ -242,12 +263,14 @@
 		line-height: 1.08;
 		max-width: 940px;
 		margin-inline: auto;
+		text-wrap: balance;
 	}
 	.pm-prh p {
 		max-width: 640px;
 		margin: 22px auto 0;
 		color: var(--pm-muted);
 		font-size: 18px;
+		text-wrap: pretty;
 	}
 	.pm-prh-ring {
 		position: relative;
@@ -261,11 +284,24 @@
 		height: auto;
 		pointer-events: none;
 	}
+	/* On a full page load the underline is drawn under its words. */
+	:global(html.landing) .pm-prh-ring :global(.pm-prh-line) {
+		animation: pm-prh-draw 0.7s var(--pm-ease) 0.5s both;
+	}
+	@keyframes pm-prh-draw {
+		from {
+			clip-path: inset(0 100% 0 0);
+		}
+		to {
+			clip-path: inset(0 0 0 0);
+		}
+	}
 	.pm-prh :global(.pm-prh-spark) {
 		position: absolute;
 		width: 56px;
 		height: 56px;
 		pointer-events: none;
+		animation: pm-float 7s ease-in-out infinite alternate;
 	}
 	.pm-prh :global(.pm-prh-spark--a) {
 		inset-block-start: 86px;
@@ -276,6 +312,8 @@
 		inset-inline-end: max(24px, calc(50% - 560px));
 		width: 40px;
 		height: 40px;
+		animation-duration: 9s;
+		animation-delay: -3s;
 	}
 
 	.pm-prt {
@@ -290,7 +328,7 @@
 	.pm-prt-cycle {
 		display: flex;
 		align-items: center;
-		height: 52px;
+		height: 54px;
 		padding: 5px;
 		border: 1px solid var(--pm-line);
 		border-radius: 999px;
@@ -311,11 +349,15 @@
 		font-weight: 600;
 		cursor: pointer;
 		transition:
-			background 0.15s,
-			color 0.15s;
+			background 0.2s,
+			color 0.2s,
+			transform 0.15s var(--pm-ease);
 	}
 	.pm-prt button:hover:not(:disabled) {
 		color: var(--pm-fg);
+	}
+	.pm-prt button:active:not(:disabled) {
+		transform: scale(0.94);
 	}
 	.pm-prt button:focus-visible {
 		outline: 2px solid var(--pm-pink);
@@ -326,9 +368,12 @@
 		cursor: default;
 	}
 	.pm-prt-step button {
-		width: 42px;
+		width: 44px;
 		background: rgb(255 255 255 / 0.06);
 		color: var(--pm-fg);
+	}
+	.pm-prt-step button:hover:not(:disabled) {
+		background: rgb(255 255 255 / 0.12);
 	}
 	.pm-prt-step button :global(svg) {
 		width: 16px;
@@ -360,6 +405,10 @@
 		background: rgb(255 255 255 / 0.2);
 		color: #fff;
 	}
+	/* Choosing yearly makes its saving pop. */
+	.pm-prt[data-touched] .pm-prt-cycle button[aria-pressed='true'] em {
+		animation: pm-pop 0.4s var(--pm-spring) both;
+	}
 
 	.pm-prc-grid {
 		display: grid;
@@ -379,9 +428,35 @@
 		background: var(--pm-card);
 	}
 	.pm-prc--pop {
+		position: relative;
 		border-color: transparent;
 		background: linear-gradient(170deg, #7c3aed 0%, #612bd3 45%, #3b0f8f 100%);
 		box-shadow: 0 30px 70px -32px rgb(124 58 237 / 0.75);
+	}
+	/* The recommended plan's glow breathes slowly: a second shadow fading in and out. */
+	.pm-prc--pop::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		box-shadow: 0 34px 90px -26px rgb(167 85 247 / 0.9);
+		opacity: 0;
+		pointer-events: none;
+		animation: pm-prc-glow 6s ease-in-out infinite alternate;
+	}
+	@keyframes pm-prc-glow {
+		to {
+			opacity: 1;
+		}
+	}
+	@media (hover: hover) {
+		.pm-prc:hover {
+			border-color: var(--pm-line-strong);
+		}
+		.pm-prc--pop:hover {
+			border-color: transparent;
+			box-shadow: 0 34px 76px -30px rgb(124 58 237 / 0.9);
+		}
 	}
 	.pm-prc-head {
 		min-height: 30px;
@@ -413,6 +488,17 @@
 		font-weight: 750;
 		letter-spacing: -0.04em;
 		line-height: 1;
+		font-variant-numeric: tabular-nums;
+	}
+	/* A changed price slides up into place. */
+	.pm-prc-tick {
+		animation: pm-prc-tick 0.32s var(--pm-ease) both;
+	}
+	@keyframes pm-prc-tick {
+		from {
+			opacity: 0;
+			transform: translate3d(0, 10px, 0);
+		}
 	}
 	.pm-prc-price span {
 		color: var(--pm-muted);
@@ -482,6 +568,7 @@
 		margin: 28px auto 0;
 		color: var(--pm-muted);
 		text-align: center;
+		text-wrap: balance;
 	}
 
 	.pm-vol {
@@ -493,6 +580,7 @@
 	}
 	.pm-vol-copy h2 {
 		font-size: clamp(28px, 3.4vw, 40px);
+		text-wrap: balance;
 	}
 	.pm-vol-copy p {
 		margin-block-start: 16px;
@@ -539,6 +627,7 @@
 		margin-inline: auto;
 		font-size: clamp(30px, 4vw, 48px);
 		text-align: center;
+		text-wrap: balance;
 	}
 	.pm-cmp-lede {
 		max-width: 560px;
@@ -608,6 +697,14 @@
 	}
 	.pm-cmp td {
 		color: #e5e5e5;
+	}
+	.pm-cmp tbody tr:not(.pm-cmp-group) > * {
+		transition: background-color 0.15s;
+	}
+	@media (hover: hover) {
+		.pm-cmp tbody tr:not(.pm-cmp-group):hover > :not(.pm-cmp-pop) {
+			background: rgb(255 255 255 / 0.035);
+		}
 	}
 	.pm-cmp-no {
 		color: var(--pm-faint);

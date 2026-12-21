@@ -86,6 +86,11 @@ export const postTopics = (post: PostmovoPost): readonly PostmovoTopic[] =>
 	post.topics.flatMap((slug) => topics.filter((topic) => topic.slug === slug));
 // A post's category is its first topic.
 export const postCategory = (post: PostmovoPost) => postTopics(post)[0];
+// A topic page with one post repeats that post's card and adds nothing yet. The topic list and
+// the sitemap name a topic once a second post joins it; until then only its post links to it.
+export const listedTopics: readonly PostmovoTopic[] = topics.filter(
+	(topic) => postsInTopic(topic.slug).length >= 2
+);
 
 // Pages the PostMovo site lists. Upstream's other marketing pages stay in the code, unlinked,
 // out of the sitemap and marked noindex until we decide to use them.
@@ -111,12 +116,11 @@ export const publicPaths: ReadonlySet<string> = new Set([
 	...localizedRoutes.map((route) => route.path)
 ]);
 
-// Search engines get every public page except topic pages that list a single post: those repeat
-// the post's own card and add nothing yet. They are served, marked noindex and left out of the
-// sitemap until a second post joins the topic.
+// Search engines get every public page except the topic pages `listedTopics` leaves out. Those
+// are served, marked noindex and left out of the sitemap and the agent indexes.
+const unlistedTopicPaths = new Set(
+	topics.filter((topic) => !listedTopics.includes(topic)).map((topic) => topicPath(topic.slug))
+);
 export const indexablePaths: ReadonlySet<string> = new Set(
-	[...publicPaths].filter(
-		(path) =>
-			!topics.some((topic) => topicPath(topic.slug) === path && postsInTopic(topic.slug).length < 2)
-	)
+	[...publicPaths].filter((path) => !unlistedTopicPaths.has(path))
 );

@@ -157,7 +157,7 @@
 {#snippet integrations()}
 	<div class="pm-mega-split">
 		<div class="pm-mega-col">
-			<h2>{t.integrations.channels}</h2>
+			<p class="pm-menu-title">{t.integrations.channels}</p>
 			<div class="pm-mega-grid pm-mega-grid--3">
 				{#each channelList as channel (channel.slug)}
 					<a href={localize(`/channels/${channel.slug}`)}
@@ -170,7 +170,7 @@
 			>
 		</div>
 		<div class="pm-mega-col pm-mega-col--side">
-			<h2>{t.integrations.agents}</h2>
+			<p class="pm-menu-title">{t.integrations.agents}</p>
 			<div class="pm-mega-grid pm-mega-grid--2">
 				{#each menuAgents as agent (agent.slug)}
 					<a href={localize(`/agents/${agent.slug}`)}
@@ -181,7 +181,7 @@
 			<a class="pm-mega-more" href={localize('/agents')}
 				>{t.integrations.allAgents}<ArrowRight aria-hidden="true" /></a
 			>
-			<h2 class="pm-mega-sub">{t.integrations.developers}</h2>
+			<p class="pm-menu-title pm-mega-sub">{t.integrations.developers}</p>
 			<div class="pm-mega-chips">
 				{#each developerLinks as link (link.href)}
 					<a href={link.href}>{link.label}</a>
@@ -265,7 +265,7 @@
 					{#if mobileSection === menu.id}
 						<div class="pm-mobile-panel" id="pm-mobile-{menu.id}">
 							{#if menu.id === 'integrations'}
-								<h2>{t.integrations.channels}</h2>
+								<p class="pm-menu-title">{t.integrations.channels}</p>
 								<div class="pm-mobile-grid">
 									{#each channelList as channel (channel.slug)}
 										<a href={localize(`/channels/${channel.slug}`)}
@@ -276,7 +276,7 @@
 										>{t.integrations.allChannels}<ArrowRight aria-hidden="true" /></a
 									>
 								</div>
-								<h2>{t.integrations.agents}</h2>
+								<p class="pm-menu-title">{t.integrations.agents}</p>
 								<div class="pm-mobile-grid">
 									{#each menuAgents as agent (agent.slug)}
 										<a href={localize(`/agents/${agent.slug}`)}
@@ -287,7 +287,7 @@
 										>{t.integrations.allAgents}<ArrowRight aria-hidden="true" /></a
 									>
 								</div>
-								<h2>{t.integrations.developers}</h2>
+								<p class="pm-menu-title">{t.integrations.developers}</p>
 								<div class="pm-mobile-grid">
 									{#each developerLinks as link (link.href)}
 										<a href={link.href}>{link.label}</a>
@@ -406,7 +406,8 @@
 		border-radius: 24px;
 		box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.8);
 		padding: 18px;
-		animation: pm-drop 0.16s ease-out;
+		transform-origin: top center;
+		animation: pm-drop 0.22s var(--pm-ease);
 	}
 	.pm-mega:not([data-open]) {
 		display: none;
@@ -425,7 +426,7 @@
 	@keyframes pm-drop {
 		from {
 			opacity: 0;
-			transform: translateY(-6px);
+			transform: translateY(-8px) scale(0.985);
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
@@ -493,7 +494,7 @@
 		padding-inline-start: 24px;
 		border-inline-start: 1px solid var(--pm-line);
 	}
-	.pm-mega h2 {
+	.pm-mega .pm-menu-title {
 		margin: 0 0 10px;
 		padding-inline: 10px;
 		font: 600 12px/1 var(--pm-font);
@@ -501,7 +502,7 @@
 		text-transform: uppercase;
 		color: var(--pm-faint);
 	}
-	.pm-mega h2.pm-mega-sub {
+	.pm-mega .pm-menu-title.pm-mega-sub {
 		margin-top: 20px;
 	}
 	.pm-mega-grid {
@@ -623,7 +624,7 @@
 		padding: 8px 0 12px;
 		border-bottom: 1px solid var(--pm-line);
 	}
-	.pm-mobile-panel h2 {
+	.pm-mobile-panel .pm-menu-title {
 		margin: 12px 0 2px;
 		font: 600 12px/1 var(--pm-font);
 		letter-spacing: 0.1em;

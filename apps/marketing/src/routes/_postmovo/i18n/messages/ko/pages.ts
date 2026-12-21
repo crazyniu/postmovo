@@ -43,7 +43,7 @@ const pages: typeof en = {
 	},
 	// One channel's page. A channel with Insights uses `descriptionWithInsights`.
 	channel: {
-		title: '{name} 예약 게시 도구: {formats} 예약 - PostMovo',
+		title: '{name} 예약 게시 도구: {formats} - PostMovo',
 		description:
 			'{name} {formatsText} 예약을 캘린더 하나에서 관리하고 초안은 AI 에이전트에 맡기세요. 채널 {free}개까지 무료입니다.',
 		descriptionWithInsights:

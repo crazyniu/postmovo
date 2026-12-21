@@ -43,7 +43,10 @@ export interface PostmovoNewsItem {
   /** A pen name slug from `postmovoAuthors`; one is picked from the slug when omitted. */
   author?: string;
   title: string;
+  /** The day it was published. */
   date: string;
+  /** The day its text last changed, when that is later. */
+  updated?: string;
   cover: string;
   summary: string;
 }
@@ -52,7 +55,10 @@ export interface PostmovoPost {
   /** A pen name slug from `postmovoAuthors`; one is picked from the slug when omitted. */
   author?: string;
   title: string;
+  /** The day it was published. */
   date: string;
+  /** The day its text last changed, when that is later. */
+  updated?: string;
   cover: string;
   /** Topic slugs from `postmovoTopics`; the first is the post's category. */
   topics: readonly string[];
@@ -68,6 +74,14 @@ export interface PostmovoTopic {
 }
 export const postmovoMcpUrl: string;
 export const postmovoDocsUrl: string;
+/** Search results cut a longer title off: 60 Latin letters, or half as many full-width characters. */
+export const postmovoTitleLimit: number;
+/** How wide a text is in a search result: a Chinese, Japanese or Korean character counts as two. */
+export function postmovoTextWidth(text: string): number;
+/** A page title without the brand at its end. */
+export function postmovoTitleWithoutBrand(title: string): string;
+/** A title past the limit gives up the brand at its end. */
+export function postmovoFitTitle(title: string): string;
 export const postmovoAgents: readonly PostmovoAgent[];
 export const postmovoChannels: readonly PostmovoChannel[];
 export const postmovoAuthors: readonly PostmovoAuthor[];

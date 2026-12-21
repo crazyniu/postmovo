@@ -10,6 +10,7 @@
 	import Plus from '@lucide/svelte/icons/plus';
 	import Doodle from './Doodle.svelte';
 	import { messages } from './i18n';
+	import { reveal } from './motion';
 
 	// Each answer is a list of paragraphs; a nested list renders as bullet points.
 	// `split` puts the title on the start side with separate cards; `card` stacks rows in one card.
@@ -65,13 +66,13 @@
 
 {#if layout === 'split'}
 	<div class="pm-faqs">
-		<div class="pm-faqs-title">
+		<div class="pm-faqs-title" use:reveal>
 			<h2 {id}>{title}</h2>
 			<Doodle kind="scribble" class="pm-faqs-scribble" color="#8b5cf6" />
 		</div>
 		<div class="pm-faqs-list">
 			{#each items as item, index (item.question)}
-				<details open={index < open}>
+				<details open={index < open} use:reveal={{ delay: Math.min(index, 5) * 60 }}>
 					<summary>{item.question}<ChevronDown aria-hidden="true" /></summary>
 					{@render answer(item)}
 				</details>
@@ -79,8 +80,8 @@
 		</div>
 	</div>
 {:else}
-	<h2 {id} class="pm-faqc-title">{title}</h2>
-	<div class="pm-faqc">
+	<h2 {id} class="pm-faqc-title" use:reveal>{title}</h2>
+	<div class="pm-faqc" use:reveal={{ delay: 80 }}>
 		{#each items as item, index (item.question)}
 			<details open={index < open}>
 				<summary
@@ -99,9 +100,14 @@
 		gap: 48px;
 		align-items: start;
 	}
+	.pm-faqs-title {
+		position: sticky;
+		top: 104px;
+	}
 	.pm-faqs-title h2 {
 		font-size: clamp(34px, 3.4vw, 46px);
 		line-height: 1.05;
+		text-wrap: balance;
 	}
 	:global(.pm-faqs-scribble) {
 		width: 230px;
@@ -117,6 +123,11 @@
 		border: 1px solid var(--pm-line);
 		border-radius: 14px;
 		padding: 0 28px;
+		transition: border-color 0.2s;
+	}
+	.pm-faqs details:hover,
+	.pm-faqs details[open] {
+		border-color: var(--pm-line-strong);
 	}
 	summary {
 		display: flex;
@@ -138,10 +149,31 @@
 		width: 20px;
 		height: 20px;
 		flex: none;
-		transition: transform 0.2s;
+		transition: transform 0.3s var(--pm-ease);
 	}
 	.pm-faqs details[open] summary :global(svg) {
 		transform: rotate(180deg);
+	}
+	/* Answers open and close smoothly where the browser can animate to the content's own height;
+	   elsewhere they open at once, as before. */
+	@supports (interpolate-size: allow-keywords) {
+		.pm-faqs-list,
+		.pm-faqc {
+			interpolate-size: allow-keywords;
+		}
+		details::details-content {
+			block-size: 0;
+			opacity: 0;
+			overflow-y: clip;
+			transition:
+				block-size 0.32s var(--pm-ease),
+				opacity 0.32s var(--pm-ease),
+				content-visibility 0.32s allow-discrete;
+		}
+		details[open]::details-content {
+			block-size: auto;
+			opacity: 1;
+		}
 	}
 	.pm-faq-body {
 		color: var(--pm-muted);
@@ -185,7 +217,10 @@
 		flex: none;
 		border-radius: 50%;
 		border: 1px solid var(--pm-line-strong);
-		transition: transform 0.2s;
+		transition:
+			transform 0.3s var(--pm-ease),
+			border-color 0.2s,
+			color 0.2s;
 	}
 	.pm-faqc-icon :global(svg) {
 		width: 13px;
@@ -200,6 +235,9 @@
 		.pm-faqs {
 			grid-template-columns: 1fr;
 			gap: 24px;
+		}
+		.pm-faqs-title {
+			position: static;
 		}
 		.pm-faqs details {
 			padding: 0 18px;

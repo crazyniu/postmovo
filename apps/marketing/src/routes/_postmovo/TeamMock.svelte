@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { avatars } from './art';
+	import { play } from './motion';
 
 	// Team members and their roles, with sample people.
 	const people = [
@@ -10,10 +11,10 @@
 	];
 </script>
 
-<div class="pm-team pm-window" aria-hidden="true">
+<div class="pm-team pm-window" aria-hidden="true" use:play>
 	<div class="pm-team-head"><b>Team</b><span>+ Invite</span></div>
-	{#each people as person (person.name)}
-		<div class="pm-team-row" data-active={person.active ? '' : undefined}>
+	{#each people as person, index (person.name)}
+		<div class="pm-team-row" data-active={person.active ? '' : undefined} style:--i={index}>
 			<img src={avatars[person.avatar]} alt="" width="34" height="34" loading="lazy" />
 			<div><b>{person.name}</b><span>{person.handle}</span></div>
 			<em data-role={person.role === 'Needs approval' ? 'wait' : person.role.toLowerCase()}
@@ -103,6 +104,41 @@
 	.pm-team-row[data-active] em {
 		background: #fff;
 		color: #3b0f8f;
+	}
+	/* Plays once on screen: rows rise in, the chosen member's row lifts and its role chip pops as
+	   if the role was just set, then "+ Invite" pulses. `translate` leaves the row's scale alone. */
+	.pm-team:global([data-armed]:not([data-seen])) .pm-team-row {
+		opacity: 0;
+	}
+	.pm-team:global([data-seen]) .pm-team-row {
+		animation: pm-team-rise 0.55s var(--pm-ease) calc(var(--i) * 110ms) both;
+	}
+	.pm-team:global([data-seen]) .pm-team-row[data-active] {
+		animation:
+			pm-team-rise 0.55s var(--pm-ease) calc(var(--i) * 110ms) both,
+			pm-team-lift 0.5s var(--pm-spring) 1.1s both;
+	}
+	.pm-team:global([data-seen]) .pm-team-row[data-active] em {
+		animation: pm-team-pulse 0.55s var(--pm-ease) 1.5s;
+	}
+	.pm-team:global([data-seen]) .pm-team-head span {
+		animation: pm-team-pulse 0.6s var(--pm-ease) 2.2s;
+	}
+	@keyframes pm-team-rise {
+		from {
+			opacity: 0;
+			translate: 0 16px;
+		}
+	}
+	@keyframes pm-team-lift {
+		from {
+			transform: none;
+		}
+	}
+	@keyframes pm-team-pulse {
+		50% {
+			transform: scale(1.12);
+		}
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.pm-team-row {

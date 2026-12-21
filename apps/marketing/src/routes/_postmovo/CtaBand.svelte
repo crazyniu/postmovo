@@ -9,6 +9,7 @@
 	import ChevronsRight from '@lucide/svelte/icons/chevrons-right';
 	import Doodle from './Doodle.svelte';
 	import { fill, messages } from './i18n';
+	import { reveal } from './motion';
 	import { freeChannels, usd } from './pricing';
 	import { signupUrl } from './site';
 
@@ -45,6 +46,7 @@
 		class:pm-cta--art={image}
 		class:pm-cta--accent={accent}
 		style:--accent={accent}
+		use:reveal
 	>
 		<div class="pm-cta-copy">
 			<h2>{title}</h2>
@@ -107,12 +109,14 @@
 	}
 	.pm-cta h2 {
 		font-size: clamp(28px, 3.2vw, 40px);
+		text-wrap: balance;
 	}
 	.pm-cta p {
 		margin-top: 10px;
 		font-size: 16px;
 		color: rgb(255 255 255 / 0.9);
 		max-width: 470px;
+		text-wrap: pretty;
 	}
 	.pm-cta-actions {
 		display: flex;
@@ -138,6 +142,7 @@
 		bottom: -24px;
 		width: 230px;
 		height: auto;
+		animation: pm-float 7s ease-in-out infinite alternate;
 	}
 	.pm-cta--art .pm-cta-copy {
 		max-width: calc(100% - 280px);

@@ -43,11 +43,11 @@ const pages: typeof en = {
 	},
 	// One channel's page. A channel with Insights uses `descriptionWithInsights`.
 	channel: {
-		title: 'Planer für {name}: {formats} planen - PostMovo',
+		title: 'Planer für {name}: {formats} - PostMovo',
 		description:
 			'Plane {formatsText} für {name} in einem Kalender und lass sie von deinem KI-Agenten entwerfen. Bis zu {free} Kanäle kostenlos.',
 		descriptionWithInsights:
-			'Plane {formatsText} für {name} in einem Kalender, lass sie von deinem KI-Agenten entwerfen und sieh in den Analysen, was ankam. Bis zu {free} Kanäle kostenlos.'
+			'Plane {formatsText} für {name} in einem Kalender, lass deinen KI-Agenten sie entwerfen und sieh in den Analysen, was ankam. {free} Kanäle kostenlos.'
 	},
 	// What each channel publishes. `title` stands alone as a label or ends a heading; `text` sits
 	// inside a sentence ("Plane Videos und Shorts für YouTube gebündelt ein").

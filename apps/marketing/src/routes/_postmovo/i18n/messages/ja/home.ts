@@ -6,7 +6,7 @@ const home: typeof en = {
 	meta: {
 		title: 'PostMovo：クリエイターとAIエージェントのためのSNS予約投稿ツール',
 		description:
-			'{count}のSNSへの投稿や動画を、1つのカレンダーからまとめて予約。自分の手でも、ChatGPTやClaude経由でも使えます。コメントへの返信も、成果の確認もここで。{free}チャンネルまで無料です。'
+			'{count}のSNSへの投稿や動画を、1つのカレンダーからまとめて予約。自分の手でも、ChatGPTやClaude経由でも使えます。{free}チャンネルまで無料です。'
 	},
 	hero: {
 		title: 'SNSの予約投稿を、ひとつの場所で',
@@ -73,6 +73,25 @@ const home: typeof en = {
 		chatReply:
 			'完了しました。動画を3本見つけ、SNSごとにキャプションを書いて、月・水・金の18:00に予約しました。',
 		chatDone: 'PostMovoで予約済み'
+	},
+	resources: {
+		eyebrow: 'リソース',
+		title: '学ぶ、作る、相談する',
+		text: '投稿を良くするためのガイド、PostMovoで開発するためのドキュメント、そして困ったときのサポート。'
+	},
+	facts: {
+		eyebrow: '隠しごとなし',
+		title: '数字を先にお見せします',
+		text: 'PostMovoでできることと料金を、登録の前にご確認ください。',
+		button: '料金を見る',
+		networks: 'のSNSに投稿できます',
+		assistants: 'のAIアシスタントとエージェントを接続できます',
+		free: 'チャンネルまで無料プランで使えます',
+		price: '1チャンネルあたりの月額（年払い）'
+	},
+	cta: {
+		title: 'SNSの投稿を予定どおりに',
+		note: 'クレジットカードは不要です。{free}チャンネルまで無料。'
 	},
 	faq: {
 		title: 'よくある質問',

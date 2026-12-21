@@ -2,6 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import AgentIcon from './AgentIcon.svelte';
 	import ChannelTile from './ChannelTile.svelte';
+	import { play } from './motion';
 	import { channelList } from './site';
 
 	// Channel bubbles on two rings around a big centre mark: one connection, every channel.
@@ -16,7 +17,7 @@
 	};
 </script>
 
-<div class="pm-orbit" aria-hidden="true">
+<div class="pm-orbit" aria-hidden="true" use:play>
 	<span class="pm-orbit-ring" style="--r:56%"></span>
 	<span class="pm-orbit-ring" style="--r:92%"></span>
 	<div class="pm-orbit-center">
@@ -32,12 +33,15 @@
 			/>{/if}
 	</div>
 	{#each inner as channel, index (channel.slug)}
-		<span class="pm-orbit-item" style={place(index, inner.length, 28, -Math.PI / 2)}>
+		<span class="pm-orbit-item" style="{place(index, inner.length, 28, -Math.PI / 2)};--i:{index}">
 			<ChannelTile platform={channel.slug} size={22} />
 		</span>
 	{/each}
 	{#each outer as channel, index (channel.slug)}
-		<span class="pm-orbit-item" style={place(index, outer.length, 46, -Math.PI / 2.6)}>
+		<span
+			class="pm-orbit-item"
+			style="{place(index, outer.length, 46, -Math.PI / 2.6)};--i:{index + inner.length}"
+		>
 			<ChannelTile platform={channel.slug} size={22} />
 		</span>
 	{/each}
@@ -82,10 +86,33 @@
 		display: grid;
 		place-items: center;
 		box-shadow: 0 10px 24px -10px rgb(0 0 0 / 0.6);
-		animation: pm-bob 5s ease-in-out infinite;
+		animation: pm-bob 5s ease-in-out var(--bob, 0s) infinite;
 	}
+	/* Every other bubble bobs half a turn out of step. */
 	.pm-orbit-item:nth-child(odd) {
-		animation-delay: -2.5s;
+		--bob: -2.5s;
+	}
+	/* Plays once on screen: the rings fade in, the centre pops, then the bubbles pop in around it,
+	   inner ring first. The pop uses `scale`, so it runs together with the bob (`translate`). */
+	.pm-orbit:global([data-armed]:not([data-seen])) > * {
+		opacity: 0;
+	}
+	.pm-orbit:global([data-seen]) .pm-orbit-ring {
+		animation: pm-fade 0.9s var(--pm-ease) both;
+	}
+	.pm-orbit:global([data-seen]) .pm-orbit-center {
+		animation: pm-orbit-pop 0.55s var(--pm-spring) 0.1s both;
+	}
+	.pm-orbit:global([data-seen]) .pm-orbit-item {
+		animation:
+			pm-orbit-pop 0.5s var(--pm-spring) calc(var(--i) * 50ms + 300ms) backwards,
+			pm-bob 5s ease-in-out var(--bob, 0s) infinite;
+	}
+	@keyframes pm-orbit-pop {
+		from {
+			opacity: 0;
+			scale: 0.6;
+		}
 	}
 	@keyframes pm-bob {
 		50% {

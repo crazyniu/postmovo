@@ -2,16 +2,26 @@
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import AuthorAvatar from './AuthorAvatar.svelte';
 	import TopicPill from './TopicPill.svelte';
-	import { coverSrc } from './art';
 	import type { PostCardData } from './content/cards';
+	import { cardCoverSizes, coverSources } from './cover-sources';
 	import { formatShortDate } from './site';
 
 	// One post in a blog, news, topic or related-articles grid.
 	let { card, headingLevel = 3 }: { card: PostCardData; headingLevel?: 2 | 3 } = $props();
+	const cover = $derived(coverSources(card.cover));
 </script>
 
 <a class="pm-postcard" href={card.href}>
-	<img src={coverSrc(card.cover)} alt="" width="1280" height="720" loading="lazy" />
+	<img
+		src={cover.src}
+		srcset={cover.srcset}
+		sizes={cardCoverSizes}
+		alt=""
+		width="1280"
+		height="720"
+		loading="lazy"
+		decoding="async"
+	/>
 	<div class="pm-postcard-body">
 		<div class="pm-postcard-meta">
 			{#if card.topic}

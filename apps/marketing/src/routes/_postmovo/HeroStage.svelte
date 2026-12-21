@@ -44,19 +44,19 @@
 <section class="pm-hstage" style:--accent={accent}>
 	<div class="pm-wrap pm-hstage-grid">
 		<div class="pm-hstage-copy">
-			<span class="pm-hstage-badge">{@render badge()}{label}</span>
-			<h1>{title}</h1>
+			<span class="pm-hstage-badge pm-enter">{@render badge()}{label}</span>
+			<h1 class="pm-enter" style:--i={1}>{title}</h1>
 			{#if bullets.length}
-				<ul>
+				<ul class="pm-enter" style:--i={2}>
 					{#each bullets as bullet (bullet)}<li>{bullet}</li>{/each}
 				</ul>
 			{/if}
-			{#if lead}<p class="pm-hstage-lead">{lead}</p>{/if}
-			<div class="pm-hstage-actions">{@render actions()}</div>
-			{#if note}<div class="pm-hstage-note">{@render note()}</div>{/if}
+			{#if lead}<p class="pm-hstage-lead pm-enter" style:--i={3}>{lead}</p>{/if}
+			<div class="pm-hstage-actions pm-enter" style:--i={4}>{@render actions()}</div>
+			{#if note}<div class="pm-hstage-note pm-enter" style:--i={5}>{@render note()}</div>{/if}
 		</div>
 		<div class="pm-hstage-art" aria-hidden="true">
-			<div class="pm-hstage-centre">{@render art()}</div>
+			<div class="pm-hstage-centre pm-enter" style:--i={2}>{@render art()}</div>
 			{#each tiles as tile, index (tile.platform)}
 				<span
 					class="pm-hstage-tile"
@@ -186,15 +186,29 @@
 		background: #fff;
 		box-shadow: 0 14px 28px -12px rgb(0 0 0 / 0.55);
 		rotate: var(--r);
-		animation: pm-hstage-float 6s ease-in-out infinite;
-		animation-delay: calc(var(--i) * -0.7s);
+		animation: pm-hstage-float 6s ease-in-out calc(var(--i) * -0.7s) infinite;
+	}
+	/* On a full page load the copy and art rise (`.pm-enter`) and the tiles pop in one by one;
+	   the pop uses `scale`, so it runs together with the float. */
+	:global(html.landing) .pm-hstage-tile {
+		animation:
+			pm-hstage-pop 0.5s var(--pm-spring) calc(var(--i) * 60ms + 350ms) backwards,
+			pm-hstage-float 6s ease-in-out calc(var(--i) * -0.7s) infinite;
 	}
 	.pm-hstage-tile :global(.pm-tile) {
 		display: grid;
 	}
+	/* The calm loop of the art and the tiles. People who ask for reduced motion get neither this
+	   nor the entrance: `site.css` turns all animation off for them. */
 	@keyframes pm-hstage-float {
 		50% {
-			transform: translateY(-10px);
+			transform: translate3d(0, -10px, 0);
+		}
+	}
+	@keyframes pm-hstage-pop {
+		from {
+			opacity: 0;
+			scale: 0.6;
 		}
 	}
 	@media (max-width: 960px) {

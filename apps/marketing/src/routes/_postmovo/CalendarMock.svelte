@@ -2,6 +2,7 @@
 	import Plus from '@lucide/svelte/icons/plus';
 	import ChannelTile from './ChannelTile.svelte';
 	import { avatars, media } from './art';
+	import { play } from './motion';
 
 	// The Publish calendar with sample channels and posts. Drawn in HTML, not a screenshot.
 	let { focus }: { focus?: string } = $props();
@@ -28,16 +29,25 @@
 		{ day: 2, row: 0, time: '10:00', platform: focus ?? 'instagram', image: 0, tone: '#d65cfb' },
 		{ day: 3, row: 2, time: '14:15', platform: 'linkedin', avatar: 5, tone: '#5b8cff' },
 		{ day: 4, row: 1, time: '18:00', platform: focus ?? 'facebook', image: 1, tone: '#a78bfa' },
-		{ day: 2, row: 2, time: '16:45', platform: 'youtube', avatar: 3, tone: '#c084fc' }
+		// `moved` is the post the sample drags into place, from the free slot above it.
+		{
+			day: 2,
+			row: 2,
+			time: '16:45',
+			platform: 'youtube',
+			avatar: 3,
+			tone: '#c084fc',
+			moved: true
+		}
 	]);
 </script>
 
-<div class="pm-cal pm-window" aria-hidden="true">
+<div class="pm-cal pm-window" aria-hidden="true" use:play>
 	<aside>
 		<b>Channels</b>
 		<span class="pm-cal-new"><Plus />New post</span>
-		{#each channels as channel (channel.platform + channel.name)}
-			<span class="pm-cal-ch">
+		{#each channels as channel, index (channel.platform + channel.name)}
+			<span class="pm-cal-ch" style:--i={index}>
 				<span class="pm-cal-av"
 					><img
 						src={avatars[channel.avatar]}
@@ -57,7 +67,13 @@
 			{#each days as day, dayIndex (day)}
 				<div class="pm-cal-col">
 					{#each events.filter((event) => event.day === dayIndex) as event (event.time)}
-						<div class="pm-cal-ev" style:--tone={event.tone} style:grid-row={event.row + 1}>
+						<div
+							class="pm-cal-ev"
+							data-moved={event.moved ? '' : undefined}
+							style:--tone={event.tone}
+							style:--i={events.indexOf(event)}
+							style:grid-row={event.row + 1}
+						>
 							<span class="pm-cal-ev-time">{event.time}</span>
 							{#if event.image !== undefined}
 								<img src={media[event.image]} alt="" width="80" height="44" loading="lazy" />
@@ -199,6 +215,55 @@
 		position: absolute;
 		top: 4px;
 		inset-inline-end: 4px;
+	}
+	/* Plays once on screen: channels fade in, posts pop into their slots one after another, the
+	   16:45 post is dragged down from the slot above, then "New post" pulses. */
+	.pm-cal:global([data-armed]:not([data-seen])) .pm-cal-ch,
+	.pm-cal:global([data-armed]:not([data-seen])) .pm-cal-ev {
+		opacity: 0;
+	}
+	.pm-cal:global([data-seen]) .pm-cal-ch {
+		animation: pm-fade 0.5s var(--pm-ease) calc(var(--i) * 70ms) both;
+	}
+	.pm-cal:global([data-seen]) .pm-cal-ev {
+		animation: pm-pop 0.5s var(--pm-spring) calc(var(--i) * 90ms + 150ms) both;
+	}
+	.pm-cal:global([data-seen]) .pm-cal-ev[data-moved] {
+		z-index: 1;
+		animation:
+			pm-pop 0.5s var(--pm-spring) calc(var(--i) * 90ms + 150ms) both,
+			pm-cal-drag 1.5s var(--pm-ease) 1.4s both;
+	}
+	.pm-cal:global([data-seen]) .pm-cal-new {
+		animation: pm-cal-pulse 0.7s var(--pm-ease) 3.1s;
+	}
+	/* One slot is the card's own height plus the 6px gap: lift, slide down, settle. */
+	@keyframes pm-cal-drag {
+		0% {
+			translate: 0 calc(-100% - 6px);
+			scale: 1;
+			rotate: 0deg;
+		}
+		20% {
+			translate: 0 calc(-100% - 6px);
+			scale: 1.07;
+			rotate: -3deg;
+		}
+		75% {
+			translate: 0 0;
+			scale: 1.07;
+			rotate: -3deg;
+		}
+		100% {
+			translate: 0 0;
+			scale: 1;
+			rotate: 0deg;
+		}
+	}
+	@keyframes pm-cal-pulse {
+		50% {
+			transform: scale(1.07);
+		}
 	}
 	@media (max-width: 760px) {
 		.pm-cal {

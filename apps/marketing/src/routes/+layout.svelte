@@ -17,11 +17,11 @@
 	import { soundPreferences } from '#lib/stores/sound-preferences.svelte.ts';
 	import { messages } from './_postmovo/i18n';
 	import { pageHead } from './_postmovo/i18n/head';
-	import { splitLocalePath } from './_postmovo/i18n/locales';
+	import { siteLocales, splitLocalePath } from './_postmovo/i18n/locales';
 	import SiteFooter from './_postmovo/SiteFooter.svelte';
 	import SiteNav from './_postmovo/SiteNav.svelte';
 	import { indexablePaths } from './_postmovo/site';
-	import { articleTopics, structuredDataForPage } from './_postmovo/structured-data';
+	import { articleDates, articleTopics, structuredDataForPage } from './_postmovo/structured-data';
 	import TelemetryConsent from '@openpost/ui/components/telemetry-consent';
 
 	let { children } = $props();
@@ -30,7 +30,15 @@
 	const social = $derived(head.social);
 	const socialImage = $derived(social.imageUrl);
 	const isArticle = $derived(/^\/(?:blog|news)\/[^/]+$/u.test(social.path));
+	const dates = $derived(articleDates(social.path));
 	const topicsMeta = $derived(articleTopics(social.path));
+	const indexable = $derived(indexablePaths.has(social.path));
+	// A page that exists in every language names the other ones to link previews.
+	const otherLocales = $derived(
+		head.alternates.length > 0
+			? siteLocales.filter((locale) => locale.code !== head.locale.code)
+			: []
+	);
 	// Only English pages have a Markdown twin.
 	const agentMarkdown = $derived(head.translated ? undefined : marketingAgentMarkdownUrl(social));
 	const structuredData = $derived(
@@ -152,16 +160,20 @@
 		href="https://postmovo.com/news.xml"
 		title="PostMovo news"
 	/>
-	<meta
-		name="robots"
-		content={indexablePaths.has(social.path) ? 'index, follow' : 'noindex, follow'}
-	/>
+	<meta name="robots" content={indexable ? 'index, follow' : 'noindex, follow'} />
+	{#if indexable}
+		<!-- Its own tag: search engines add it to the one above, and the cards are made to be shown large. -->
+		<meta name="robots" content="max-image-preview:large" />
+	{/if}
 	<meta property="og:site_name" content="PostMovo" />
 	<meta property="og:type" content={isArticle ? 'article' : 'website'} />
 	<meta property="og:locale" content={head.locale.og} />
-	{#if isArticle && social.lastModified}
-		<meta property="article:published_time" content={social.lastModified} />
-		<meta property="article:modified_time" content={social.lastModified} />
+	{#each otherLocales as locale (locale.code)}
+		<meta property="og:locale:alternate" content={locale.og} />
+	{/each}
+	{#if isArticle && dates}
+		<meta property="article:published_time" content={dates.published} />
+		<meta property="article:modified_time" content={dates.modified} />
 	{/if}
 	{#if topicsMeta}
 		{#if topicsMeta.section}<meta property="article:section" content={topicsMeta.section} />{/if}

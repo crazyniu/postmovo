@@ -4,7 +4,7 @@ const home = {
 	meta: {
 		title: 'PostMovo: Social media scheduler for creators and AI agents',
 		description:
-			'Schedule posts and videos to {count} social networks from one calendar, by hand or through ChatGPT and Claude. Answer comments and see what works. Free for up to {free} channels.'
+			'Schedule posts and videos to {count} social networks from one calendar, by hand or through ChatGPT and Claude. Free for up to {free} channels.'
 	},
 	hero: {
 		title: 'Schedule and publish your social media from one place',
@@ -72,6 +72,26 @@ const home = {
 		chatReply:
 			'Done. I found your three videos, wrote a caption for each network and queued them for Mon, Wed and Fri at 6:00 PM.',
 		chatDone: 'Scheduled in PostMovo'
+	},
+	resources: {
+		eyebrow: 'Resources',
+		title: 'Learn, build and get help',
+		text: 'Guides for posting better, documentation for building on PostMovo, and help when you need it.'
+	},
+	facts: {
+		eyebrow: 'No surprises',
+		title: 'The numbers, up front',
+		text: 'What PostMovo covers and what it costs, before you sign up.',
+		button: 'See pricing',
+		// Each line stands under a big number: 13, 20, 3, $5.
+		networks: 'social networks to publish to',
+		assistants: 'AI assistants and agents you can connect',
+		free: 'channels on the free plan',
+		price: 'a month per channel, billed yearly'
+	},
+	cta: {
+		title: 'Put your social media on a schedule',
+		note: 'No card needed. Free for up to {free} channels.'
 	},
 	faq: {
 		title: 'Frequently asked questions',
