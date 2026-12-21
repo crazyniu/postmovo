@@ -128,7 +128,8 @@ export async function validateMarketingRouteManifest({
   for (const pattern of allPatterns) {
     const english = translatedPagePattern(pattern);
     if (english === undefined) continue;
-    if (!manifestPathSet.has(english) || !patterns.includes(english)) {
+    const pages = routePatternRegex(english);
+    if (!patterns.includes(english) || !manifestPaths.some((route) => pages.test(route))) {
       problems.push(`${pattern} translates ${english}, which is not a canonical English page`);
     }
   }

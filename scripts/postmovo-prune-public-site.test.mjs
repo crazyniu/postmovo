@@ -22,6 +22,10 @@ test("keeps PostMovo's pages and removes OpenPost's pages, indexes and the rules
     "pricing.html": "pricing",
     "ja.html": "home in Japanese",
     "zh-tw/pricing.html": "pricing in Traditional Chinese",
+    "ja/features/publish.html": "a feature in Japanese",
+    "de/channels.html": "the channels in German",
+    "de/channels/youtube.html": "a channel in German",
+    "ja/features/about.html": "not a feature",
     "ja/about.html": "an OpenPost page under a language",
     "xx.html": "not a language of the site",
     "about.html": "OpenPost about",
@@ -66,6 +70,9 @@ test("keeps PostMovo's pages and removes OpenPost's pages, indexes and the rules
     "pricing.html",
     "ja.html",
     "zh-tw/pricing.html",
+    "ja/features/publish.html",
+    "de/channels.html",
+    "de/channels/youtube.html",
     "og/pricing.png",
     ".well-known/brand-facts.json",
     "docs/about.html",
@@ -74,6 +81,7 @@ test("keeps PostMovo's pages and removes OpenPost's pages, indexes and the rules
   }
   for (const file of [
     "ja/about.html",
+    "ja/features/about.html",
     "xx.html",
     "about.html",
     "about.md",

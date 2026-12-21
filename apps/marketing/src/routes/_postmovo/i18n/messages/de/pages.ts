@@ -1,0 +1,80 @@
+import type en from '../en/pages';
+
+// Browser-tab and search-result texts of the feature and channel pages, and the words for what
+// each channel publishes. `{count}` (how many networks), `{name}` (a channel's name), `{free}`
+// (how many channels are free), `{formats}` (from `formats.*.title`) and `{formatsText}` (from
+// `formats.*.text`) are filled in by the page. German nouns keep their capitals inside a
+// sentence, so `title` and `text` are the same words.
+const pages: typeof en = {
+	// The first step of a breadcrumb trail.
+	home: 'Startseite',
+	features: {
+		publish: {
+			title: 'Social-Media-Kalender und Beitragsplaner - PostMovo',
+			description:
+				'Plane die Woche per Drag-and-drop im Kalender, gib jedem Kanal eine eigene Warteschlange mit Posting-Zeiten und veröffentliche überall von einem Ort aus.'
+		},
+		create: {
+			title: 'Ideen-Board für Social-Media-Content - PostMovo',
+			description:
+				'Sammle Beitragsideen auf einem Board, versieh sie mit Tags, nutze Vorlagen und mach aus den besten Ideen eine Version für jeden Kanal, wenn du so weit bist.'
+		},
+		community: {
+			title: 'Social-Media-Posteingang für Kommentare - PostMovo',
+			description:
+				'Lies und beantworte Kommentare aus deinen Kanälen in einem Posteingang, mit gespeicherten Antworten für wiederkehrende Fragen, damit keine Frage tagelang wartet.'
+		},
+		insights: {
+			title: 'Social-Media-Analysen und Berichte - PostMovo',
+			description:
+				'Sieh Aufrufe, Interaktionen, Follower und Wiedergabezeit deiner Kanäle, finde per Sortierung die besten Beiträge und exportiere Berichte als PDF oder Markdown.'
+		},
+		collaborate: {
+			title: 'Social-Media-Teamarbeit mit Freigaben - PostMovo',
+			description:
+				'Lade dein Team ein, lege fest, wer schreibt und wer freigibt, und prüfe jeden Beitrag, bevor er rausgeht, in einem gemeinsamen Workspace.'
+		}
+	},
+	// The page that lists every channel.
+	channels: {
+		title: 'Beiträge für {count} soziale Netzwerke in einem Kalender planen - PostMovo',
+		description:
+			'Plane Beiträge und Videos für YouTube, TikTok, Instagram, Facebook, LinkedIn, X, Threads, Pinterest und mehr in einem Kalender.'
+	},
+	// One channel's page. A channel with Insights uses `descriptionWithInsights`.
+	channel: {
+		title: 'Planer für {name}: {formats} planen - PostMovo',
+		description:
+			'Plane {formatsText} für {name} in einem Kalender und lass sie von deinem KI-Agenten entwerfen. Bis zu {free} Kanäle kostenlos.',
+		descriptionWithInsights:
+			'Plane {formatsText} für {name} in einem Kalender, lass sie von deinem KI-Agenten entwerfen und sieh in den Analysen, was ankam. Bis zu {free} Kanäle kostenlos.'
+	},
+	// What each channel publishes. `title` stands alone as a label or ends a heading; `text` sits
+	// inside a sentence ("Plane Videos und Shorts für YouTube gebündelt ein").
+	formats: {
+		facebook: { title: 'Beiträge, Reels und Stories', text: 'Beiträge, Reels und Stories' },
+		instagram: {
+			title: 'Beiträge, Reels, Karussells und Stories',
+			text: 'Beiträge, Reels, Karussells und Stories'
+		},
+		threads: {
+			title: 'Beiträge, Threads und Karussells',
+			text: 'Beiträge, Threads und Karussells'
+		},
+		linkedin: {
+			title: 'Beiträge, Dokumente und Umfragen',
+			text: 'Beiträge, Dokumente und Umfragen'
+		},
+		bluesky: { title: 'Beiträge, Threads und Videos', text: 'Beiträge, Threads und Videos' },
+		x: { title: 'Beiträge, Threads und Umfragen', text: 'Beiträge, Threads und Umfragen' },
+		tiktok: { title: 'Videos und Foto-Karussells', text: 'Videos und Foto-Karussells' },
+		youtube: { title: 'Videos und Shorts', text: 'Videos und Shorts' },
+		googlebusiness: { title: 'Updates, Angebote und Events', text: 'Updates, Angebote und Events' },
+		pinterest: { title: 'Pins und Video-Pins', text: 'Pins und Video-Pins' },
+		mastodon: { title: 'Beiträge und Threads', text: 'Beiträge und Threads' },
+		discord: { title: 'Kanalankündigungen', text: 'Kanalankündigungen' },
+		telegram: { title: 'Kanalbeiträge', text: 'Kanalbeiträge' }
+	}
+};
+
+export default pages;

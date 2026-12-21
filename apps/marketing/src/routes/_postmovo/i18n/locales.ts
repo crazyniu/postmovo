@@ -1,3 +1,5 @@
+import { postmovoChannels, postmovoFeatures } from '@openpost/social-images/postmovo-site';
+
 // Languages of the public site. English has no URL prefix; every other language lives under
 // `/<code>`. A page exists in other languages only when its path is in `localizedPaths`;
 // links to any other page lead to the English one.
@@ -29,7 +31,13 @@ export const siteLocales: readonly SiteLocale[] = [
 export const translatedLocales = siteLocales.filter((locale) => locale.code !== defaultLocale);
 
 /** English paths that also exist under every language prefix. */
-export const localizedPaths: ReadonlySet<string> = new Set(['/', '/pricing']);
+export const localizedPaths: ReadonlySet<string> = new Set([
+	'/',
+	'/pricing',
+	'/channels',
+	...postmovoChannels.map((channel) => `/channels/${channel.slug}`),
+	...postmovoFeatures.map((feature) => `/features/${feature.slug}`)
+]);
 
 export const isLocaleCode = (value: string) =>
 	translatedLocales.some((locale) => locale.code === value);

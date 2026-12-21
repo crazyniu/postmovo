@@ -10,13 +10,25 @@
 	import IdeasMock from './IdeasMock.svelte';
 	import InboxMock from './InboxMock.svelte';
 	import TeamMock from './TeamMock.svelte';
-	import type { FeatureContent } from './content/features';
-	import { freeChannels, priceFrom } from './pricing';
+	import type { FeatureContent, FeaturePageTexts } from './content/features';
+	import { fill, localize, messages, named } from './i18n';
+	import { pricingValues } from './pricing';
 	import { channelList, channelName, features, signupUrl, type PostmovoFeature } from './site';
 
 	// One product area: what it does, the channels it works with, the other areas and its FAQ.
-	// Every feature page uses this template; the words come from `content/features.ts`.
-	let { feature, content }: { feature: PostmovoFeature; content: FeatureContent } = $props();
+	// Every feature page uses this template. `content` is the feature's own words and `texts` the
+	// words all feature pages share, both in the page's language (`i18n/messages/*/features.ts`).
+	let {
+		feature,
+		content,
+		texts
+	}: { feature: PostmovoFeature; content: FeatureContent; texts: FeaturePageTexts } = $props();
+
+	// Feature names and their one-line descriptions are the menu's.
+	const menu = $derived(messages().shell.nav.features);
+	const menuEntry = (item: PostmovoFeature) =>
+		named(menu, item.slug) ?? { title: item.name, text: item.menu };
+	const name = $derived(menuEntry(feature).title);
 
 	const tones = ['magenta', 'violet', 'blue', 'indigo'] as const;
 	const channels = $derived(
@@ -32,20 +44,12 @@
 	const otherFeatures = $derived(features.filter((other) => other.slug !== feature.slug));
 	const more = $derived([
 		...otherFeatures.map((other) => ({
-			href: `/features/${other.slug}`,
-			name: other.name,
-			text: other.menu
+			href: localize(`/features/${other.slug}`),
+			name: menuEntry(other).title,
+			text: menuEntry(other).text
 		})),
-		{
-			href: '/agents',
-			name: 'AI agents',
-			text: 'Let Claude, ChatGPT or Cursor draft and schedule for you'
-		},
-		{
-			href: '/mcp',
-			name: 'MCP server',
-			text: 'One URL connects any MCP client to your schedule'
-		}
+		{ href: localize('/agents'), name: menu.agents.title, text: menu.agents.text },
+		{ href: localize('/mcp'), name: menu.mcp.title, text: menu.mcp.text }
 	]);
 </script>
 
@@ -54,18 +58,16 @@
 		<Doodle kind="sparkle" class="pm-fhero-spark pm-fhero-spark--a" color="#d65cfb" />
 		<Doodle kind="sparkle" class="pm-fhero-spark pm-fhero-spark--b" color="#a78bfa" />
 		<div class="pm-wrap pm-fhero-inner">
-			<span class="pm-fhero-eyebrow">{feature.name}</span>
+			<span class="pm-fhero-eyebrow">{name}</span>
 			<h1>{content.headline}</h1>
 			<p>{content.lead}</p>
 			<div class="pm-fhero-actions">
 				<a class="pm-btn pm-btn--primary pm-btn--lg" href={signupUrl}
-					>Get started for free<ChevronsRight aria-hidden="true" /></a
+					>{texts.cta}<ChevronsRight aria-hidden="true" /></a
 				>
-				<a class="pm-btn pm-btn--lg" href="/pricing">See pricing</a>
+				<a class="pm-btn pm-btn--lg" href={localize('/pricing')}>{texts.pricing}</a>
 			</div>
-			<span class="pm-fhero-note"
-				>Free for up to {freeChannels} channels, then from ${priceFrom} per channel a month</span
-			>
+			<span class="pm-fhero-note">{fill(texts.note, pricingValues)}</span>
 			<div class="pm-fhero-stage">
 				{#if feature.slug === 'publish'}
 					<CalendarMock />
@@ -82,7 +84,7 @@
 		</div>
 	</section>
 
-	<section class="pm-section pm-section--tight" aria-label="What {feature.name} does">
+	<section class="pm-section pm-section--tight" aria-label={fill(texts.sectionsLabel, { name })}>
 		<div class="pm-wrap pm-frows">
 			{#each content.sections as section, index (section.title)}
 				<div
@@ -128,17 +130,17 @@
 	<section class="pm-section pm-section--tight pm-fworks" aria-labelledby="pm-fworks-title">
 		<div class="pm-wrap">
 			<div class="pm-fhead">
-				<h2 id="pm-fworks-title">{feature.name} works with these channels</h2>
-				<p>
-					Some networks are open today. The others open as each network approves the PostMovo app.
-				</p>
+				<h2 id="pm-fworks-title">{fill(texts.worksTitle, { name })}</h2>
+				<p>{texts.worksText}</p>
 			</div>
 			{#if openChannels.length}
-				<h3 class="pm-fworks-label"><span class="pm-chip pm-chip--ok">Available now</span></h3>
+				<h3 class="pm-fworks-label">
+					<span class="pm-chip pm-chip--ok">{texts.availableNow}</span>
+				</h3>
 				<ul class="pm-fchannels">
 					{#each openChannels as channel (channel.slug)}
 						<li>
-							<a href="/channels/{channel.slug}"
+							<a href={localize(`/channels/${channel.slug}`)}
 								><ChannelTile platform={channel.slug} size={30} />{channelName(channel)}</a
 							>
 						</li>
@@ -146,11 +148,13 @@
 				</ul>
 			{/if}
 			{#if laterChannels.length}
-				<h3 class="pm-fworks-label"><span class="pm-chip pm-chip--soon">Opening next</span></h3>
+				<h3 class="pm-fworks-label">
+					<span class="pm-chip pm-chip--soon">{texts.openingNext}</span>
+				</h3>
 				<ul class="pm-fchannels">
 					{#each laterChannels as channel (channel.slug)}
 						<li>
-							<a href="/channels/{channel.slug}"
+							<a href={localize(`/channels/${channel.slug}`)}
 								><ChannelTile platform={channel.slug} size={30} />{channelName(channel)}</a
 							>
 						</li>
@@ -163,8 +167,8 @@
 	<section class="pm-section pm-section--tight" aria-labelledby="pm-fmore-title">
 		<div class="pm-wrap">
 			<div class="pm-fhead">
-				<h2 id="pm-fmore-title">More in PostMovo</h2>
-				<p>One workspace for ideas, publishing, comments, numbers and your team.</p>
+				<h2 id="pm-fmore-title">{texts.moreTitle}</h2>
+				<p>{texts.moreText}</p>
 			</div>
 			<ul class="pm-fmore">
 				{#each more as item (item.href)}

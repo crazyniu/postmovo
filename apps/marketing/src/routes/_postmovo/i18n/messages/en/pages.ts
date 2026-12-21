@@ -1,0 +1,76 @@
+// What the feature and channel pages say in the browser tab and in search results, and the words
+// for what each channel publishes. These ride with every page because the document head needs
+// them; the pages' own texts are in `features.ts` and `channels.ts`.
+//
+// Words in braces are filled in by the page: `{count}` (how many networks), `{name}` (a channel's
+// name), `{free}` (how many channels are free), `{formats}` (what it publishes, as written under `formats.*.title`) and `{formatsText}`
+// (the same, as written under `formats.*.text`). Keep them as they are in every language.
+// Channel and product names (YouTube, X, PostMovo, Insights) stay as they are.
+const pages = {
+	// The first step of a breadcrumb trail.
+	home: 'Home',
+	features: {
+		publish: {
+			title: 'Social media calendar and post scheduler - PostMovo',
+			description:
+				'Plan a week of posts on a drag-and-drop calendar, give each channel its own queue and posting times, and publish to every network from one place.'
+		},
+		create: {
+			title: 'Content ideas board for social media - PostMovo',
+			description:
+				'Save post ideas on a board, tag them, reuse templates and turn the best ideas into a version for each channel when you are ready.'
+		},
+		community: {
+			title: 'Social media inbox for comments - PostMovo',
+			description:
+				'Read and answer comments from your channels in one inbox, with saved replies for the questions you get every week, so no question waits for days.'
+		},
+		insights: {
+			title: 'Social media analytics and reports - PostMovo',
+			description:
+				'See views, engagement, followers and watch time for your channels, sort posts to find what worked, and export a PDF or Markdown report.'
+		},
+		collaborate: {
+			title: 'Social media collaboration and approvals - PostMovo',
+			description:
+				'Invite your team, choose who writes and who approves, and review every post before it goes out, in one shared workspace.'
+		}
+	},
+	// The page that lists every channel.
+	channels: {
+		title: 'Schedule posts to {count} social networks from one calendar - PostMovo',
+		description:
+			'Schedule posts and videos to YouTube, TikTok, Instagram, Facebook, LinkedIn, X, Threads, Pinterest and more from one calendar.'
+	},
+	// One channel's page. A channel with Insights uses `descriptionWithInsights`.
+	channel: {
+		title: '{name} scheduler: schedule {formats} - PostMovo',
+		description:
+			'Schedule {name} {formatsText} from one calendar and let your AI agent draft them. Free for up to {free} channels.',
+		descriptionWithInsights:
+			'Schedule {name} {formatsText} from one calendar and let your AI agent draft them, then see what worked in Insights. Free for up to {free} channels.'
+	},
+	// What each channel publishes. `title` stands alone as a label or ends a heading; `text` sits
+	// inside a sentence ("Schedule YouTube videos & shorts in bulk"). Use the words each network
+	// uses for its own formats in your language.
+	formats: {
+		facebook: { title: 'Posts, Reels & Stories', text: 'posts, reels & stories' },
+		instagram: {
+			title: 'Posts, Reels, Carousels & Stories',
+			text: 'posts, reels, carousels & stories'
+		},
+		threads: { title: 'Posts, Threads & Carousels', text: 'posts, threads & carousels' },
+		linkedin: { title: 'Posts, Documents & Polls', text: 'posts, documents & polls' },
+		bluesky: { title: 'Posts, Threads & Videos', text: 'posts, threads & videos' },
+		x: { title: 'Posts, Threads & Polls', text: 'posts, threads & polls' },
+		tiktok: { title: 'Videos & Photo Carousels', text: 'videos & photo carousels' },
+		youtube: { title: 'Videos & Shorts', text: 'videos & shorts' },
+		googlebusiness: { title: 'Updates, Offers & Events', text: 'updates, offers & events' },
+		pinterest: { title: 'Pins & Video Pins', text: 'pins & video pins' },
+		mastodon: { title: 'Posts & Threads', text: 'posts & threads' },
+		discord: { title: 'Channel Announcements', text: 'channel announcements' },
+		telegram: { title: 'Channel Posts', text: 'channel posts' }
+	}
+};
+
+export default pages;

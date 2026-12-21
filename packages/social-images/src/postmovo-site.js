@@ -516,7 +516,9 @@ export const postmovoChannels = [
 /**
  * Product areas with a page at `/features/<slug>`, in menu order. `name` and `menu` are the
  * navigation label and its one-line description; `title` and `description` are the page's search
- * title and summary. The page copy lives in `apps/marketing/src/routes/_postmovo/content/features.ts`.
+ * title and summary. The page copy lives in
+ * `apps/marketing/src/routes/_postmovo/i18n/messages/en/features.ts`; the menu label, the title and
+ * the summary are repeated in that folder's `shell.ts` and `pages.ts`, where a test keeps them equal.
  */
 export const postmovoFeatures = [
   {
