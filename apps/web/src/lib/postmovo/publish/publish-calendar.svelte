@@ -1,12 +1,12 @@
 <script lang="ts">
-	// PostMovo fork: Buffer's Publish calendar. A day or week of hour rows or a
-	// month in the workspace time zone with each channel's queued, published
-	// and failed posts as cards with their video frame and tag colours, and
-	// the channels' free posting times as dashed slots. A click opens the
-	// post's details, a slot or an empty future hour opens the composer at
-	// that time, and a queued post drags to another day and quarter hour.
-	// Drafts without a day wait in the "No date" list beside the grid and drag
-	// onto it; a dated draft drags back to lose its day.
+	// PostMovo fork: the Publish calendar, laid out as Zernio's. A month of
+	// plain lines (time, networks, text) with "+N more" opening the day in a
+	// drawer, or a week or day of hour rows with one card per post, all in the
+	// workspace time zone. A post that goes to several channels at once is one
+	// entry. A click opens the post's details, an empty future day or hour
+	// opens the composer there, and a queued post drags to another day and
+	// quarter hour. Drafts without a day wait in the "No date" list beside the
+	// grid and drag onto it; a dated draft drags back to lose its day.
 	import type { Snippet } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { goto } from '$app/navigation';
@@ -28,40 +28,32 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { schedulingQueryAPI } from '#lib/query/scheduling.ts';
 	import { showToast } from '#lib/toast.ts';
-	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
-	import {
-		channelFreeSlotsQueryOptions,
-		refreshPublishViews,
-		rescheduleVariant,
-		unplanDraft
-	} from './api.ts';
+	import { readLocalStorage, writeLocalStorage } from '#lib/safe-storage.ts';
+	import Segmented from '../segmented.svelte';
+	import { refreshPublishViews, rescheduleVariant, unplanDraft } from './api.ts';
 	import type { ChannelSelection } from './channel-filter.ts';
 	import type { Tag } from '../tags/tags.ts';
 	import CalendarCard from './calendar-card.svelte';
+	import CalendarDayDrawer from './calendar-day-drawer.svelte';
 	import CalendarUndated from './calendar-undated.svelte';
 	import {
 		addDays,
 		calendarDays,
 		calendarEntries,
+		calendarGroups,
 		hourInZone,
+		monthWeeks,
 		quarterFromOffset,
 		renditionTitle,
 		shiftAnchor,
 		zonedDayStart,
 		zonedInstant,
 		type CalendarFilter,
+		type CalendarGroup,
 		type CalendarMode,
-		type CalendarPost,
-		type CalendarSlot
+		type CalendarPost
 	} from './calendar.ts';
-	import {
-		dayInZone,
-		newPostHref,
-		postText,
-		timeInZone,
-		type Publication,
-		type Rendition
-	} from './queue.ts';
+	import { dayInZone, postText, timeInZone, type Publication, type Rendition } from './queue.ts';
 
 	let {
 		workspaceId,
@@ -71,13 +63,13 @@
 		channels,
 		matches,
 		tagsOf,
-		showSlots = true,
 		canEdit,
 		accountByID,
 		channelName,
 		formatTime,
 		onNewPost,
 		onOpenPost,
+		dayCard,
 		undated,
 		draftHref,
 		onPlanDraft,
@@ -91,8 +83,6 @@
 		channels: ChannelSelection;
 		matches: (publication: Publication) => boolean;
 		tagsOf: (publication: Publication) => Tag[];
-		/** Free posting times show only while no tag or search filter narrows the posts. */
-		showSlots?: boolean;
 		canEdit: boolean;
 		accountByID: Map<string, SocialAccount>;
 		channelName: (account: SocialAccount | undefined, platform?: string) => string;
@@ -100,6 +90,8 @@
 		onNewPost: (event: MouseEvent) => void;
 		/** Opens a post's details. */
 		onOpenPost: (item: CalendarPost) => void;
+		/** One post in the day drawer; its second argument opens the post's details. */
+		dayCard: Snippet<[CalendarGroup, () => void]>;
 		/** Drafts with no day yet, already narrowed by the page's filters. */
 		undated: Publication[];
 		draftHref: (publication: Publication) => string;
@@ -108,8 +100,8 @@
 		toolbarEnd?: Snippet;
 	} = $props();
 
-	// A month row is one line, so a day shows five before "+N more".
-	const monthCellLimit = 5;
+	// A month's day shows four lines before "+N more", as Zernio's.
+	const monthCellLimit = 4;
 	const hourCellLimit = 3;
 	const hours = Array.from({ length: 24 }, (_, hour) => hour);
 
@@ -121,9 +113,10 @@
 	const today = $derived(dayInZone(new Date(now), timeZone));
 	const nowHour = $derived(hourInZone(new Date(now).toISOString(), timeZone));
 	const nowMinute = $derived(Number(timeInZone(new Date(now).toISOString(), timeZone).slice(3)));
+	// The month is the view the calendar opens in.
 	const mode = $derived<CalendarMode>(
-		(['day', 'month'] as const).find((value) => value === page.url.searchParams.get('range')) ??
-			'week'
+		(['day', 'week'] as const).find((value) => value === page.url.searchParams.get('range')) ??
+			'month'
 	);
 	const status = $derived<CalendarFilter>(
 		(['queued', 'draft', 'published', 'failed'] as const).find(
@@ -132,10 +125,24 @@
 	);
 	const requestedDay = $derived(page.url.searchParams.get('date') ?? '');
 	const anchor = $derived(/^\d{4}-\d{2}-\d{2}$/.test(requestedDay) ? requestedDay : today);
-	const days = $derived(calendarDays(anchor, mode, weekStartsOn));
+	// The first day of the week is the workspace's until someone picks another
+	// here; the pick stays in this browser.
+	const weekStartKey = $derived(`postmovo.calendar.week-start.${workspaceId}`);
+	let weekStartPick = $state.raw<{ key: string; day: number }>();
+	const weekStart = $derived.by(() => {
+		if (weekStartPick?.key === weekStartKey) return weekStartPick.day;
+		const stored = readLocalStorage(weekStartKey);
+		return stored === '0' || stored === '1' ? Number(stored) : weekStartsOn;
+	});
+	function pickWeekStart(day: number) {
+		weekStartPick = { key: weekStartKey, day };
+		writeLocalStorage(weekStartKey, String(day));
+	}
+	const allDays = $derived(calendarDays(anchor, mode, weekStart));
+	const days = $derived(mode === 'month' ? monthWeeks(allDays, anchor) : allDays);
 	// Phones show one day of the week at a time, picked from a strip of days.
 	const narrow = new MediaQuery('(max-width: 639px)');
-	const strip = $derived(calendarDays(anchor, 'week', weekStartsOn));
+	const strip = $derived(calendarDays(anchor, 'week', weekStart));
 	const single = $derived(narrow.current || mode === 'day');
 	const columns = $derived(single ? [anchor] : days);
 	const gridColumns = $derived(
@@ -156,36 +163,26 @@
 			allPages: true
 		})
 	);
-	// Free posting times from this hour to the end of the range on screen.
-	// Whole hours keep the query key steady.
-	const slotsFrom = $derived(
-		new Date(Math.max(Date.parse(rangeFrom), Math.floor(now / 3_600_000) * 3_600_000)).toISOString()
-	);
-	const slotsShown = $derived(
-		canEdit &&
-			showSlots &&
-			mode !== 'month' &&
-			(status === 'all' || status === 'queued') &&
-			slotsFrom < rangeBefore
-	);
-	const slotsQuery = createQuery(() => ({
-		...channelFreeSlotsQueryOptions(workspaceId, slotsFrom, rangeBefore),
-		enabled: Boolean(workspaceId) && slotsShown
-	}));
 	const entries = $derived(
 		calendarEntries<Rendition, Publication>({
 			publications: publicationsQuery.data ?? [],
-			slots: slotsShown ? (slotsQuery.data ?? []) : [],
+			slots: [],
 			timeZone,
 			channels,
 			status,
 			matches: (publication) => matches(publication)
 		})
 	);
-	const posts = (day: string) =>
-		(entries.get(day) ?? []).filter((entry): entry is CalendarPost => entry.kind === 'post');
-	const freeSlots = (day: string) =>
-		(entries.get(day) ?? []).filter((entry): entry is CalendarSlot => entry.kind === 'slot');
+	// One entry per post and moment, with every channel it reaches then.
+	const grouped = $derived(
+		new Map(
+			[...entries].map(([day, list]) => [
+				day,
+				calendarGroups(list.filter((entry): entry is CalendarPost => entry.kind === 'post'))
+			])
+		)
+	);
+	const posts = (day: string) => grouped.get(day) ?? [];
 
 	function setParams(changes: Record<string, string>) {
 		const url = new URL(page.url.href);
@@ -198,13 +195,22 @@
 	function setView(next: { date?: string; range?: CalendarMode }) {
 		const date = next.date ?? anchor;
 		const range = next.range ?? mode;
-		setParams({ date: date === today ? '' : date, range: range === 'week' ? '' : range });
+		setParams({ date: date === today ? '' : date, range: range === 'month' ? '' : range });
 	}
 
 	const dayNumber = (day: string) => Number(day.slice(8));
 	function weekday(day: string, style: 'narrow' | 'short' | 'long' = 'short') {
 		return new Date(`${day}T12:00:00Z`).toLocaleDateString(getLocaleTag(), {
 			weekday: style,
+			timeZone: 'UTC'
+		});
+	}
+	// "Dec 1" on a month's first day, else the day's number.
+	function dayLabel(day: string) {
+		if (dayNumber(day) !== 1) return String(dayNumber(day));
+		return new Date(`${day}T12:00:00Z`).toLocaleDateString(getLocaleTag(), {
+			month: 'short',
+			day: 'numeric',
 			timeZone: 'UTC'
 		});
 	}
@@ -217,17 +223,35 @@
 					year: 'numeric',
 					timeZone: 'UTC'
 				})
-			: new Date(`${anchor.slice(0, 8)}15T12:00:00Z`).toLocaleDateString(getLocaleTag(), {
-					month: 'long',
-					year: 'numeric',
-					timeZone: 'UTC'
-				})
+			: mode === 'week'
+				? new Intl.DateTimeFormat(getLocaleTag(), {
+						month: 'short',
+						day: 'numeric',
+						year: 'numeric',
+						timeZone: 'UTC'
+					}).formatRange(
+						new Date(`${days[0]}T12:00:00Z`),
+						new Date(`${days.at(-1) ?? anchor}T12:00:00Z`)
+					)
+				: new Date(`${anchor.slice(0, 8)}15T12:00:00Z`).toLocaleDateString(getLocaleTag(), {
+						month: 'long',
+						year: 'numeric',
+						timeZone: 'UTC'
+					})
 	);
-	const rangeNames = {
-		day: m.analytics_export_group_day,
-		week: m.calendar_week_view,
-		month: m.calendar_month_view
-	} satisfies Record<CalendarMode, () => string>;
+	const rangeOptions = $derived([
+		{ value: 'month', label: m.calendar_month_view() },
+		{ value: 'week', label: m.calendar_week_view() },
+		{ value: 'day', label: m.analytics_export_group_day() }
+	] satisfies { value: CalendarMode; label: string }[]);
+	const weekStartOptions = $derived(
+		// The workspace's own first day stays on offer when it is neither.
+		[...new Set([0, 1, weekStart])].map((day) => ({
+			value: day,
+			// 2026-02-01 is a Sunday.
+			label: weekday(`2026-02-0${day + 1}`)
+		}))
+	);
 	const stepLabels = {
 		day: [m.postmovo_calendar_previous_day, m.postmovo_calendar_next_day],
 		week: [m.calendar_previous_week, m.calendar_next_week],
@@ -289,15 +313,15 @@
 
 	// Drag to change the day and time. Queued posts and dated drafts move, and
 	// only forward.
-	let dragging = $state.raw<CalendarPost>();
+	let dragging = $state.raw<CalendarGroup>();
 	// A draft from the "No date" list on its way to a day.
 	let draggingDraft = $state.raw<Publication>();
 	let dropCell = $state('');
 	let dropQuarter = $state(0);
 	let moving = $state('');
-	const movable = (item: CalendarPost) =>
+	const movable = (item: CalendarGroup) =>
 		canEdit && (item.status === 'queued' || item.status === 'draft') && !moving;
-	function startDrag(event: DragEvent, item: CalendarPost) {
+	function startDrag(event: DragEvent, item: CalendarGroup) {
 		dragging = item;
 		if (event.dataTransfer) {
 			event.dataTransfer.effectAllowed = 'move';
@@ -344,7 +368,7 @@
 		if (item) void move(item, at.toISOString());
 		else if (draft) void plan(draft, at.toISOString());
 	}
-	function monthTarget(item: CalendarPost, day: string) {
+	function monthTarget(item: CalendarGroup, day: string) {
 		const [year, month, date] = day.split('-').map(Number);
 		return workspaceScheduleMoveToDate(item.at, new CalendarDate(year, month, date), timeZone);
 	}
@@ -382,14 +406,20 @@
 		if (event.relatedTarget instanceof Node && cell.contains(event.relatedTarget)) return;
 		if (dropCell === key) dropCell = '';
 	}
-	async function move(item: CalendarPost, at: string, undo = false) {
+	// Every channel of the entry moves with it, one after the other, each from
+	// the revision the one before left.
+	async function move(item: CalendarGroup, at: string, undo = false) {
 		if (at === item.at) return;
 		moving = item.key;
 		try {
-			const saved = await rescheduleVariant(item.publication, item.rendition.id, at);
+			let saved = item.publication;
+			for (const rendition of item.renditions) {
+				saved = await rescheduleVariant(saved, rendition.id, at);
+			}
+			const single = item.renditions.length === 1 ? item.rendition : undefined;
 			const title =
-				renditionTitle(item.rendition) ||
-				postText(item.publication, item.rendition) ||
+				(single && renditionTitle(single)) ||
+				postText(item.publication, single) ||
 				m.common_untitled_post();
 			const date = new Date(at).toLocaleString(timeLocale(), {
 				dateStyle: 'medium',
@@ -488,6 +518,26 @@
 	}
 
 	let expanded = $state<string[]>([]);
+	// The day drawer: every post of one day. It follows the loaded posts, so a
+	// change made from it shows.
+	let drawerDay = $state('');
+	let drawerOpen = $state(false);
+	function openDay(day: string) {
+		drawerDay = day;
+		drawerOpen = true;
+	}
+	function namesOf(item: CalendarGroup) {
+		return item.renditions.map((rendition) =>
+			channelName(accountByID.get(rendition.social_account_id), rendition.platform)
+		);
+	}
+	// A dot per post on a phone's month, in the colour of its state.
+	const dotTone = {
+		queued: 'bg-primary',
+		draft: 'bg-muted-foreground/50',
+		published: 'bg-success-foreground',
+		failed: 'bg-destructive'
+	} satisfies Record<CalendarGroup['status'], string>;
 	const inMonth = (day: string) => day.slice(0, 7) === anchor.slice(0, 7);
 	const statusOptions = [
 		{ id: 'all', label: m.common_all_posts },
@@ -499,16 +549,13 @@
 	const statusLabel = $derived(statusOptions.find((option) => option.id === status)?.label() ?? '');
 </script>
 
-{#snippet card(item: CalendarPost, compact: boolean)}
-	{@const account = accountByID.get(item.rendition.social_account_id)}
-	{@const name = channelName(account, item.rendition.platform)}
+{#snippet card(item: CalendarGroup, line: boolean)}
 	<CalendarCard
 		{item}
-		channel={account}
-		channelName={name}
+		channelNames={namesOf(item)}
 		time={formatTime(item.at)}
 		tags={tagsOf(item.publication)}
-		{compact}
+		{line}
 		onclick={() => onOpenPost(item)}
 		draggable={movable(item)}
 		dragging={dragging?.key === item.key}
@@ -518,36 +565,29 @@
 	/>
 {/snippet}
 
-{#snippet freeSlot(slot: CalendarSlot)}
-	{@const account = accountByID.get(slot.accountId)}
-	{@const name = channelName(account)}
-	<a
-		href={resolveAppPath(newPostHref(slot, timeZone))}
-		onclick={onNewPost}
-		class="relative z-[5] flex min-w-0 items-center gap-1.5 rounded-lg border border-dashed border-primary/40 px-2 py-1 text-xs text-primary transition-colors hover:border-primary hover:bg-primary/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-		aria-label={m.postmovo_publish_new_at({ time: formatTime(slot.at), channel: name })}
-		data-testid="calendar-slot"
+{#snippet dayHead(day: string)}
+	<span
+		class={[
+			'inline-flex h-6 min-w-6 items-center justify-center rounded-md px-1.5 text-xs font-semibold tabular-nums',
+			day === today && 'bg-primary text-primary-foreground'
+		]}>{dayNumber(day)}</span
 	>
-		{#if account && channels?.length !== 1}
-			<SocialAccountAvatar
-				{name}
-				platform={account.platform}
-				avatarUrl={account.account_avatar_url}
-				size="sm"
-				class="size-4 shrink-0"
-			/>
-		{/if}
-		<span class="font-semibold tabular-nums">{formatTime(slot.at)}</span>
-		<ThemeIcon role="add" class="ms-auto size-3.5 shrink-0" />
-	</a>
 {/snippet}
 
-<div class="flex flex-col gap-3" data-testid="publish-calendar">
-	<div class="flex flex-wrap items-center gap-2">
-		<div class="flex items-center">
+<div class="flex flex-col gap-3" data-testid="publish-calendar" data-range={mode}>
+	<div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+		<div class="flex items-center gap-1">
+			<Button
+				variant="outline"
+				size="sm"
+				class="[@media(pointer:coarse)]:h-10"
+				onclick={() => setView({ date: today })}
+				data-testid="calendar-today">{m.common_today()}</Button
+			>
 			<Button
 				variant="ghost"
 				size="icon-sm"
+				class="[@media(pointer:coarse)]:size-10"
 				aria-label={stepLabels[mode][0]()}
 				onclick={() => setView({ date: shiftAnchor(anchor, mode, -1) })}
 				><ThemeIcon role="chevron-left" class="size-4" /></Button
@@ -555,66 +595,68 @@
 			<Button
 				variant="ghost"
 				size="icon-sm"
+				class="[@media(pointer:coarse)]:size-10"
 				aria-label={stepLabels[mode][1]()}
 				onclick={() => setView({ date: shiftAnchor(anchor, mode, 1) })}
 				><ThemeIcon role="chevron-right" class="size-4" /></Button
 			>
+			<h2 class="ms-1 text-base font-semibold" aria-live="polite" data-testid="calendar-title">
+				{rangeLabel}
+			</h2>
 		</div>
-		<h2 class="text-base font-semibold" aria-live="polite">{rangeLabel}</h2>
-		<Button variant="outline" size="sm" onclick={() => setView({ date: today })}
-			>{m.common_today()}</Button
-		>
-		<DropdownMenu.Root>
-			<DropdownMenu.Trigger>
-				{#snippet child({ props })}
-					<Button {...props} variant="ghost" size="sm" data-testid="calendar-range"
-						>{rangeNames[mode]()}<ThemeIcon role="chevron-down" class="size-4" /></Button
-					>
-				{/snippet}
-			</DropdownMenu.Trigger>
-			<DropdownMenu.Content align="start">
-				{#each ['day', 'week', 'month'] as const as range (range)}
-					<DropdownMenu.Item onSelect={() => setView({ range })}
-						>{rangeNames[range]()}</DropdownMenu.Item
-					>
-				{/each}
-			</DropdownMenu.Content>
-		</DropdownMenu.Root>
-		<div class="ms-auto flex flex-wrap items-center gap-1">
-			<Button
-				variant={undatedOpen ? 'secondary' : 'ghost'}
-				size="sm"
-				aria-pressed={undatedOpen}
-				onclick={() => showUndated(!undatedOpen)}
-				data-testid="calendar-undated-toggle"
-				><ThemeIcon
-					role="file"
-					class="size-4"
-				/>{m.postmovo_calendar_no_date()}{#if undated.length}<span
-						class="rounded-full bg-primary/10 px-1.5 text-xs font-semibold text-primary tabular-nums"
-						>{undated.length}</span
-					>{/if}</Button
-			>
-			<DropdownMenu.Root>
-				<DropdownMenu.Trigger>
-					{#snippet child({ props })}
-						<Button {...props} variant="ghost" size="sm" data-testid="calendar-status"
-							><ThemeIcon role="filter" class="size-4" />{statusLabel}<ThemeIcon
-								role="chevron-down"
-								class="size-4"
-							/></Button
-						>
-					{/snippet}
-				</DropdownMenu.Trigger>
-				<DropdownMenu.Content align="end">
-					{#each statusOptions as option (option.id)}
-						<DropdownMenu.Item
-							onSelect={() => setParams({ posts: option.id === 'all' ? '' : option.id })}
-							>{option.label()}</DropdownMenu.Item
-						>
-					{/each}
-				</DropdownMenu.Content>
-			</DropdownMenu.Root>
+		<div class="ms-auto flex flex-wrap items-center gap-x-3 gap-y-2">
+			<div class="flex items-center gap-1">
+				<Button
+					variant={undatedOpen ? 'secondary' : 'ghost'}
+					size="sm"
+					aria-pressed={undatedOpen}
+					onclick={() => showUndated(!undatedOpen)}
+					data-testid="calendar-undated-toggle"
+					><ThemeIcon
+						role="file"
+						class="size-4"
+					/>{m.postmovo_calendar_no_date()}{#if undated.length}<span
+							class="rounded-full bg-primary/10 px-1.5 text-xs font-semibold text-primary tabular-nums"
+							>{undated.length}</span
+						>{/if}</Button
+				>
+				<DropdownMenu.Root>
+					<DropdownMenu.Trigger>
+						{#snippet child({ props })}
+							<Button {...props} variant="ghost" size="sm" data-testid="calendar-status"
+								><ThemeIcon role="filter" class="size-4" />{statusLabel}<ThemeIcon
+									role="chevron-down"
+									class="size-4"
+								/></Button
+							>
+						{/snippet}
+					</DropdownMenu.Trigger>
+					<DropdownMenu.Content align="end">
+						{#each statusOptions as option (option.id)}
+							<DropdownMenu.Item
+								onSelect={() => setParams({ posts: option.id === 'all' ? '' : option.id })}
+								>{option.label()}</DropdownMenu.Item
+							>
+						{/each}
+					</DropdownMenu.Content>
+				</DropdownMenu.Root>
+			</div>
+			<Segmented
+				label={m.image_editor_view()}
+				value={mode}
+				options={rangeOptions}
+				onchange={(range) => setView({ range })}
+				testid="calendar-range"
+			/>
+			<div class="max-sm:hidden">
+				<Segmented
+					label={m.postmovo_calendar_week_starts()}
+					value={weekStart}
+					options={weekStartOptions}
+					onchange={pickWeekStart}
+					testid="calendar-week-start"
+				/>
+			</div>
 			{@render toolbarEnd?.()}
 		</div>
 	</div>
@@ -692,19 +734,14 @@
 								{#each columns as day (day)}
 									<div
 										class={[
-											'border-s px-2 py-2.5 text-center text-sm',
-											day === today
-												? 'font-medium text-primary shadow-[inset_0_-2px_0_var(--color-primary)]'
-												: 'text-muted-foreground'
+											'flex items-center gap-1.5 border-s px-2 py-2 text-xs',
+											day === today ? 'font-medium text-foreground' : 'text-muted-foreground'
 										]}
 										aria-current={day === today ? 'date' : undefined}
 									>
 										{weekday(day)}
-										<span
-											class={[
-												'ms-1 font-semibold tabular-nums',
-												day === today ? 'text-primary' : 'text-foreground'
-											]}>{dayNumber(day)}</span
+										<span class={day === today ? '' : 'text-foreground'}
+											>{@render dayHead(day)}</span
 										>
 									</div>
 								{/each}
@@ -723,15 +760,10 @@
 									{@const open = expanded.includes(key) || items.length <= hourCellLimit}
 									{@const shown = open ? items : items.slice(0, hourCellLimit - 1)}
 									{@const past = isPast(day, hour)}
-									{@const slots = open
-										? freeSlots(day)
-												.filter((slot) => hourInZone(slot.at, timeZone) === hour)
-												.slice(0, Math.max(0, hourCellLimit - items.length))
-										: []}
 									<div
 										class={[
-											'group relative flex min-h-16 min-w-0 flex-col gap-1 border-s p-1',
-											past ? 'bg-muted/50' : 'bg-background',
+											'group relative flex min-h-14 min-w-0 flex-col gap-1 border-s p-1',
+											past ? 'bg-muted/30' : 'bg-background',
 											dropCell === key && 'bg-primary/5 ring-2 ring-primary ring-inset'
 										]}
 										ondragover={(event) => overHour(event, event.currentTarget, day, hour)}
@@ -741,18 +773,19 @@
 										aria-label={`${weekday(day, 'long')} ${dayNumber(day)}, ${hourLabel(hour)}`}
 										data-testid="calendar-hour"
 									>
-										<!-- An empty hour offers one compact line on hover; an hour that
-											 already shows a free time or a post offers a corner "+", so no
-											 tinted block sits behind them. -->
+										<!-- An empty future hour is one target for a new post; an hour
+											 with posts offers a corner "+". Both show on hover only. -->
 										{#if canEdit && !past && !dragging && !draggingDraft}
-											{@const empty = items.length === 0 && slots.length === 0}
+											{@const empty = items.length === 0}
 											<a
 												href={newPostHrefAt(day, hour)}
 												onclick={onNewPost}
 												tabindex="-1"
 												class={[
-													'absolute z-[7] flex items-center justify-center gap-1 rounded-md border border-dashed border-primary/40 text-xs font-medium text-primary opacity-0 transition-opacity group-hover:opacity-100 hover:bg-primary/5 focus-visible:opacity-100',
-													empty ? 'inset-x-1 top-1 h-7' : 'end-1 bottom-1 size-5 bg-background'
+													'absolute z-[7] flex items-center justify-center gap-1 rounded-md text-xs font-medium text-primary opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100',
+													empty
+														? 'inset-0.5 bg-primary/5'
+														: 'end-1 bottom-1 size-5 border bg-background hover:bg-primary/5'
 												]}
 												aria-label={m.postmovo_calendar_new_at({
 													time: slotLabel(zonedInstant(day, hour * 60, timeZone))
@@ -783,13 +816,10 @@
 										{#each shown as item (item.key)}
 											<div class="relative z-[5] min-w-0">{@render card(item, false)}</div>
 										{/each}
-										{#each slots as slot (slot.key)}
-											{@render freeSlot(slot)}
-										{/each}
 										{#if !open}
 											<button
 												type="button"
-												class="relative z-[5] self-start rounded px-1 text-xs font-semibold text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+												class="relative z-[5] self-start rounded px-1 text-xs text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
 												onclick={() => (expanded = [...expanded, key])}
 												>{m.scratchpad_more_day({ count: items.length - shown.length })}</button
 											>
@@ -809,23 +839,57 @@
 				</div>
 			</div>
 		{:else}
-			<div class="min-w-0 flex-1 overflow-x-auto rounded-xl border">
-				<div class="min-w-[44rem]">
-					<div class="grid grid-cols-7 border-b" aria-hidden="true">
-						{#each days.slice(0, 7) as day (day)}
-							<div class="px-2 py-2 text-center text-xs font-medium text-muted-foreground">
-								{weekday(day)}
-							</div>
-						{/each}
-					</div>
-					<ol class="grid grid-cols-7">
-						{#each days as day (day)}
-							{@const items = posts(day)}
-							{@const past = day < today}
+			<div class="min-w-0 flex-1 overflow-hidden rounded-xl border" data-testid="calendar-month">
+				<div class="grid grid-cols-7 border-b" aria-hidden="true">
+					{#each days.slice(0, 7) as day (day)}
+						<div class="px-2 py-1.5 text-xs text-muted-foreground max-sm:text-center">
+							{weekday(day, narrow.current ? 'narrow' : 'short')}
+						</div>
+					{/each}
+				</div>
+				<ol class="grid grid-cols-7">
+					{#each days as day (day)}
+						{@const items = posts(day)}
+						{@const past = day < today}
+						{#if narrow.current}
+							<!-- A phone's month is a date picker: dots for the day's posts, and
+								 a tap opens the day. -->
+							<li
+								class="border-e border-b [&:nth-child(7n)]:border-e-0 [&:nth-last-child(-n+7)]:border-b-0"
+								data-testid="calendar-day"
+							>
+								<button
+									type="button"
+									class={[
+										'flex min-h-14 w-full flex-col items-center gap-1 py-1.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset',
+										inMonth(day) ? 'text-foreground' : 'bg-muted/30 text-muted-foreground'
+									]}
+									aria-current={day === today ? 'date' : undefined}
+									aria-label={`${weekday(day, 'long')} ${dayNumber(day)}, ${
+										items.length === 1
+											? m.activity_thread_post_one({ count: 1 })
+											: m.calendar_day_posts_summary({ count: items.length })
+									}`}
+									onclick={() => openDay(day)}
+								>
+									{@render dayHead(day)}
+									<span class="flex h-1.5 items-center gap-0.5" aria-hidden="true">
+										{#each items.slice(0, 3) as item (item.key)}
+											<i class={['size-1.5 rounded-full', dotTone[item.status]]}></i>
+										{/each}
+									</span>
+									{#if items.length > 3}
+										<span class="text-[10px] leading-none text-muted-foreground" aria-hidden="true"
+											>+{items.length - 3}</span
+										>
+									{/if}
+								</button>
+							</li>
+						{:else}
 							<li
 								class={[
-									'group relative flex min-h-32 min-w-0 flex-col gap-1 border-e border-b p-1.5 [&:nth-child(7n)]:border-e-0',
-									past || !inMonth(day) ? 'bg-muted/50' : 'bg-background',
+									'group relative flex min-h-36 min-w-0 flex-col gap-0.5 border-e border-b p-1 [&:nth-child(7n)]:border-e-0 [&:nth-last-child(-n+7)]:border-b-0',
+									!inMonth(day) && 'bg-muted/30',
 									dropCell === day && 'bg-primary/5 ring-2 ring-primary ring-inset'
 								]}
 								ondragover={(event) => overDay(event, day)}
@@ -837,7 +901,7 @@
 									<button
 										type="button"
 										class={[
-											'flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-xs font-semibold tabular-nums focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+											'flex h-6 min-w-6 items-center justify-center rounded-md px-1.5 text-xs font-semibold tabular-nums focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
 											day === today
 												? 'bg-primary text-primary-foreground'
 												: inMonth(day)
@@ -845,14 +909,15 @@
 													: 'text-muted-foreground hover:bg-muted'
 										]}
 										aria-current={day === today ? 'date' : undefined}
-										aria-label={m.calendar_week_view()}
-										onclick={() => setView({ date: day, range: 'week' })}>{dayNumber(day)}</button
+										aria-label={`${weekday(day, 'long')} ${dayNumber(day)}`}
+										onclick={() => setView({ date: day, range: 'day' })}
+										data-testid="calendar-day-open">{dayLabel(day)}</button
 									>
 									{#if canEdit && !past}
 										<a
 											href={newPostHrefAt(day, null)}
 											onclick={onNewPost}
-											class="flex size-6 items-center justify-center rounded-md bg-primary/10 text-primary opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+											class="flex size-6 items-center justify-center rounded-md text-primary opacity-0 transition-opacity group-hover:opacity-100 hover:bg-primary/10 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
 											aria-label={m.postmovo_calendar_new_on({
 												day: `${weekday(day, 'long')} ${dayNumber(day)}`
 											})}
@@ -868,16 +933,34 @@
 								{#if items.length > monthCellLimit}
 									<button
 										type="button"
-										class="self-start rounded px-1 text-xs font-semibold text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-										onclick={() => setView({ date: day, range: 'week' })}
+										class="self-start rounded px-1 py-0.5 text-xs text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+										onclick={() => openDay(day)}
+										data-testid="calendar-more"
 										>{m.scratchpad_more_day({ count: items.length - monthCellLimit })}</button
 									>
 								{/if}
 							</li>
-						{/each}
-					</ol>
-				</div>
+						{/if}
+					{/each}
+				</ol>
 			</div>
 		{/if}
 	</div>
 </div>
+
+<CalendarDayDrawer
+	bind:open={drawerOpen}
+	day={drawerDay}
+	items={posts(drawerDay)}
+	{timeZone}
+	{hourLabel}
+	newHref={canEdit && drawerDay >= today ? newPostHrefAt(drawerDay, null) : ''}
+	{onNewPost}
+>
+	{#snippet card(item)}
+		{@render dayCard(item, () => {
+			drawerOpen = false;
+			onOpenPost(item);
+		})}
+	{/snippet}
+</CalendarDayDrawer>

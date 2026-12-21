@@ -9453,5 +9453,8 @@
 	"postmovo_posts_delete_selected_body": "Scheduled posts will not go out. Posts already published stay on their networks.",
 	"postmovo_posts_deleted": "{count} posts deleted",
 	"postmovo_posts_delete_some_failed": "{count} posts could not be deleted",
-	"postmovo_required_to_fill": "{count} to fill"
+	"postmovo_required_to_fill": "{count} to fill",
+	"postmovo_calendar_week_starts": "Week starts",
+	"postmovo_calendar_day_empty": "No posts on this day.",
+	"postmovo_calendar_sort_note": "The calendar is always in time order."
 }

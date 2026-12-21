@@ -91,7 +91,7 @@
 	import { getPlatformName } from '#lib/utils.ts';
 	import { analyticsQueryAPI } from '#lib/query/analytics.ts';
 	import PublishCalendar from './publish-calendar.svelte';
-	import type { CalendarPost } from './calendar.ts';
+	import type { CalendarGroup } from './calendar.ts';
 	import PublishViewSwitch from './publish-view-switch.svelte';
 	import { channelSelection, channelSelectionParams } from './channel-filter.ts';
 	import { inChannels } from './calendar.ts';
@@ -1134,6 +1134,25 @@
 	/>
 {/snippet}
 
+<!-- One post in the calendar's day drawer: the Posts grid's card. -->
+{#snippet calendarDayCard(item: CalendarGroup, open: () => void)}
+	{@const row = toRow(item.publication)}
+	<PostGridCard
+		publication={row.publication}
+		channels={row.channels}
+		status={row.status}
+		tone={row.tone}
+		when={formatTime(item.at)}
+		note={madeWith(row.publication)}
+		warning={row.warning}
+		error={row.error}
+		tags={tagsFor(postTags.get(row.publication.id), tagList)}
+		onopen={open}
+	>
+		{#snippet menu()}{@render postMenu(row.publication)}{/snippet}
+	</PostGridCard>
+{/snippet}
+
 {#snippet emptyPosts()}
 	{#if filtering}
 		<EmptyState
@@ -1369,10 +1388,16 @@
 						</Select.Content>
 					</Select.Root>
 				{/if}
-				{#if view === 'list'}
+				<!-- The calendar is always in time order; the select stays so the
+					 toolbar keeps its shape across the three views. -->
+				<span
+					class={view === 'calendar' ? 'max-sm:hidden' : undefined}
+					title={view === 'calendar' ? m.postmovo_calendar_sort_note() : undefined}
+				>
 					<Select.Root
 						type="single"
 						value={sort}
+						disabled={view === 'calendar'}
 						onValueChange={(value) =>
 							setFilterParams({
 								sort: value === (tab === 'queue' ? 'oldest' : 'newest') ? '' : value
@@ -1393,14 +1418,14 @@
 							{/each}
 						</Select.Content>
 					</Select.Root>
-				{/if}
+				</span>
 				<PublishViewSwitch view={view === 'calendar' ? 'calendar' : layout} {layoutKey} />
 				<Input
 					type="search"
 					bind:value={search}
 					placeholder={m.common_search_posts()}
 					aria-label={m.common_search_posts()}
-					class="h-8 w-full sm:ms-auto sm:w-56"
+					class="h-8 min-w-0 flex-1 basis-40 sm:ms-auto sm:w-56 sm:flex-none sm:basis-auto"
 					data-testid="publish-search"
 				/>
 				{#if settingsLoaded}
@@ -1452,6 +1477,7 @@
 			{formatTime}
 			onNewPost={startSlotPost}
 			onOpenPost={(item) => openPost(item.publication)}
+			dayCard={calendarDayCard}
 			undated={undatedDrafts}
 			draftHref={postHref}
 			onPlanDraft={planDraft}

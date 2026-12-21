@@ -1,5 +1,6 @@
-// PostMovo fork: the Publish calendar, as Buffer shows it. Week and month
-// grids in the workspace time zone with each channel's posts and free slots.
+// PostMovo fork: the Publish calendar. Month, week and day grids in the
+// workspace time zone, laid out as Zernio's: one entry per post with the
+// networks it goes to.
 import {
 	dayInZone,
 	renditionTime,
@@ -30,6 +31,10 @@ export type CalendarPost<P = Publication, R = Rendition> = {
 	status: CalendarStatus;
 	publication: P;
 	rendition: R;
+};
+// A post on the calendar with every channel it reaches at that moment.
+export type CalendarGroup<P = Publication, R = Rendition> = CalendarPost<P, R> & {
+	renditions: R[];
 };
 export type CalendarSlot = { kind: 'slot'; key: string; at: string; accountId: string };
 export type CalendarEntry<P = Publication, R = Rendition> = CalendarPost<P, R> | CalendarSlot;
@@ -190,6 +195,50 @@ export function calendarEntries<
 		list.sort((left, right) => Date.parse(left.at) - Date.parse(right.at));
 	}
 	return byDay;
+}
+
+// One entry per post: a post's channels that share a minute and a state
+// become one entry, in the order the post lists them. A channel with its own
+// time, or one that failed while the others went out, stays its own entry.
+export function calendarGroups<P extends { id: string }, R>(
+	posts: readonly CalendarPost<P, R>[]
+): CalendarGroup<P, R>[] {
+	const groups = new Map<string, CalendarGroup<P, R>>();
+	for (const post of posts) {
+		const minute = Math.floor(Date.parse(post.at) / 60_000);
+		const key = `${post.publication.id}:${minute}:${post.status}`;
+		const group = groups.get(key);
+		if (group) group.renditions.push(post.rendition);
+		else groups.set(key, { ...post, key, renditions: [post.rendition] });
+	}
+	return [...groups.values()];
+}
+
+// The weeks a month view shows: a last week wholly in the next month is left out.
+export function monthWeeks(days: readonly string[], anchor: string): string[] {
+	const month = anchor.slice(0, 7);
+	const weeks = [...days];
+	while (weeks.length > 28 && weeks.slice(-7).every((day) => day.slice(0, 7) !== month)) {
+		weeks.splice(-7);
+	}
+	return weeks;
+}
+
+// Posts under the hour they fall in, hours in order.
+export function byHour<T extends { at: string }>(
+	items: readonly T[],
+	timeZone: string
+): { hour: number; items: T[] }[] {
+	const hours = new Map<number, T[]>();
+	for (const item of items) {
+		const hour = hourInZone(item.at, timeZone);
+		const list = hours.get(hour);
+		if (list) list.push(item);
+		else hours.set(hour, [item]);
+	}
+	return [...hours.entries()]
+		.toSorted((left, right) => left[0] - right[0])
+		.map(([hour, list]) => ({ hour, items: list }));
 }
 
 type TitledRendition = { title?: string; segments?: { title?: string }[] | null };
