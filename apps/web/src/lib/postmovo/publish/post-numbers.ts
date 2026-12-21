@@ -1,10 +1,16 @@
 // PostMovo fork: a sent post's numbers from Insights, as Buffer shows them
-// under each sent post: views, likes, comments and engagement rate.
+// under each sent post (views, likes, comments and engagement rate) and as
+// the Posts table and the post details list them.
 
 export type PostNumbers = {
 	views?: number;
 	likes?: number;
 	comments?: number;
+	shares?: number;
+	saves?: number;
+	clicks?: number;
+	impressions?: number;
+	reach?: number;
 	engagement?: number;
 };
 
@@ -26,6 +32,11 @@ export function numbersByRendition(
 				views: content.metrics?.views,
 				likes: content.metrics?.likes,
 				comments: content.metrics?.comments,
+				shares: content.metrics?.shares,
+				saves: content.metrics?.saves,
+				clicks: content.metrics?.clicks,
+				impressions: content.metrics?.impressions,
+				reach: content.metrics?.reach,
 				engagement: content.engagement
 			});
 		}

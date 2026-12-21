@@ -3,7 +3,7 @@
 	// month in the workspace time zone with each channel's queued, published
 	// and failed posts as cards with their video frame and tag colours, and
 	// the channels' free posting times as dashed slots. A click opens the
-	// post's preview, a slot or an empty future hour opens the composer at
+	// post's details, a slot or an empty future hour opens the composer at
 	// that time, and a queued post drags to another day and quarter hour.
 	// Drafts without a day wait in the "No date" list beside the grid and drag
 	// onto it; a dated draft drags back to lose its day.
@@ -11,14 +11,10 @@
 	import { MediaQuery } from 'svelte/reactivity';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { createInfiniteQuery, createQuery } from '@tanstack/svelte-query';
-	import {
-		analyticsOverviewQueryOptions,
-		schedulingPublicationsQueryOptions
-	} from '@openpost/query-catalog';
+	import { createQuery } from '@tanstack/svelte-query';
+	import { schedulingPublicationsQueryOptions } from '@openpost/query-catalog';
 	import { Button } from '@openpost/ui/components/button';
 	import * as DropdownMenu from '@openpost/ui/components/dropdown-menu';
-	import * as Popover from '@openpost/ui/components/popover';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { CalendarDate } from '@internationalized/date';
 	import type { SocialAccount } from '#lib/api/client.ts';
@@ -29,7 +25,6 @@
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import { getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { analyticsQueryAPI } from '#lib/query/analytics.ts';
 	import { schedulingQueryAPI } from '#lib/query/scheduling.ts';
 	import { showToast } from '#lib/toast.ts';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
@@ -42,9 +37,7 @@
 	import type { ChannelSelection } from './channel-filter.ts';
 	import type { Tag } from '../tags/tags.ts';
 	import CalendarCard from './calendar-card.svelte';
-	import CalendarPostPreview from './calendar-post-preview.svelte';
 	import CalendarUndated from './calendar-undated.svelte';
-	import { numbersByRendition } from './post-numbers.ts';
 	import {
 		addDays,
 		calendarDays,
@@ -83,7 +76,7 @@
 		channelName,
 		formatTime,
 		onNewPost,
-		postActions,
+		onOpenPost,
 		undated,
 		draftHref,
 		onPlanDraft,
@@ -104,7 +97,8 @@
 		channelName: (account: SocialAccount | undefined, platform?: string) => string;
 		formatTime: (at: string) => string;
 		onNewPost: (event: MouseEvent) => void;
-		postActions: Snippet<[CalendarPost, () => void]>;
+		/** Opens a post's details. */
+		onOpenPost: (item: CalendarPost) => void;
 		/** Drafts with no day yet, already narrowed by the page's filters. */
 		undated: Publication[];
 		draftHref: (publication: Publication) => string;
@@ -113,7 +107,8 @@
 		toolbarEnd?: Snippet;
 	} = $props();
 
-	const monthCellLimit = 3;
+	// A month row is one line, so a day shows five before "+N more".
+	const monthCellLimit = 5;
 	const hourCellLimit = 3;
 	const hours = Array.from({ length: 24 }, (_, hour) => hour);
 
@@ -191,25 +186,6 @@
 	const freeSlots = (day: string) =>
 		(entries.get(day) ?? []).filter((entry): entry is CalendarSlot => entry.kind === 'slot');
 
-	// Sent posts show their numbers from Insights, read for the days on screen.
-	const hasSent = $derived(
-		[...entries.values()].some((list) =>
-			list.some((entry) => entry.kind === 'post' && entry.status === 'published')
-		)
-	);
-	const numbersQuery = createInfiniteQuery(() => ({
-		...analyticsOverviewQueryOptions(analyticsQueryAPI, workspaceId, {
-			days: 0,
-			from: days[0],
-			to: days.at(-1) ?? anchor,
-			accountId: channel,
-			sort: 'newest',
-			limit: 100
-		}),
-		enabled: Boolean(workspaceId) && hasSent
-	}));
-	const numbers = $derived(numbersByRendition(numbersQuery.data?.pages ?? []));
-
 	function setParams(changes: Record<string, string>) {
 		const url = new URL(page.url.href);
 		for (const [key, value] of Object.entries(changes)) {
@@ -271,16 +247,6 @@
 			timeZone
 		});
 	}
-	function whenLabel(item: CalendarPost) {
-		return new Date(item.at).toLocaleString(getLocaleTag(), {
-			month: 'short',
-			day: 'numeric',
-			hour: 'numeric',
-			minute: '2-digit',
-			timeZone
-		});
-	}
-
 	// An empty future hour opens the composer there, for the channel in view.
 	const isPast = (day: string, hour: number) => day < today || (day === today && hour < nowHour);
 	function newPostHrefAt(day: string, hour: number | null) {
@@ -331,7 +297,6 @@
 	const movable = (item: CalendarPost) =>
 		canEdit && (item.status === 'queued' || item.status === 'draft') && !moving;
 	function startDrag(event: DragEvent, item: CalendarPost) {
-		openKey = '';
 		dragging = item;
 		if (event.dataTransfer) {
 			event.dataTransfer.effectAllowed = 'move';
@@ -339,7 +304,6 @@
 		}
 	}
 	function startDraftDrag(event: DragEvent, draft: Publication) {
-		openKey = '';
 		draggingDraft = draft;
 		if (event.dataTransfer) {
 			event.dataTransfer.effectAllowed = 'move';
@@ -522,7 +486,6 @@
 		}
 	}
 
-	let openKey = $state('');
 	let expanded = $state<string[]>([]);
 	const inMonth = (day: string) => day.slice(0, 7) === anchor.slice(0, 7);
 	const statusOptions = [
@@ -538,47 +501,20 @@
 {#snippet card(item: CalendarPost, compact: boolean)}
 	{@const account = accountByID.get(item.rendition.social_account_id)}
 	{@const name = channelName(account, item.rendition.platform)}
-	<Popover.Root
-		open={openKey === item.key}
-		onOpenChange={(open) => (openKey = open ? item.key : openKey === item.key ? '' : openKey)}
-	>
-		<Popover.Trigger>
-			{#snippet child({ props })}
-				<CalendarCard
-					{item}
-					channel={account}
-					channelName={name}
-					time={formatTime(item.at)}
-					tags={tagsOf(item.publication)}
-					{compact}
-					{...props}
-					draggable={movable(item)}
-					dragging={dragging?.key === item.key}
-					busy={moving === item.key}
-					ondragstart={(event) => (movable(item) ? startDrag(event, item) : event.preventDefault())}
-					ondragend={endDrag}
-				/>
-			{/snippet}
-		</Popover.Trigger>
-		<Popover.Content
-			side="right"
-			align="start"
-			collisionPadding={12}
-			class="w-[min(26rem,calc(100vw-1.5rem))] overflow-hidden p-0"
-		>
-			<CalendarPostPreview
-				{item}
-				channel={account}
-				channelName={name}
-				when={whenLabel(item)}
-				numbers={item.status === 'published' ? numbers.get(item.rendition.id) : undefined}
-			>
-				{#snippet actions()}
-					{@render postActions(item, () => (openKey = ''))}
-				{/snippet}
-			</CalendarPostPreview>
-		</Popover.Content>
-	</Popover.Root>
+	<CalendarCard
+		{item}
+		channel={account}
+		channelName={name}
+		time={formatTime(item.at)}
+		tags={tagsOf(item.publication)}
+		{compact}
+		onclick={() => onOpenPost(item)}
+		draggable={movable(item)}
+		dragging={dragging?.key === item.key}
+		busy={moving === item.key}
+		ondragstart={(event) => (movable(item) ? startDrag(event, item) : event.preventDefault())}
+		ondragend={endDrag}
+	/>
 {/snippet}
 
 {#snippet freeSlot(slot: CalendarSlot)}
@@ -804,21 +740,25 @@
 										aria-label={`${weekday(day, 'long')} ${dayNumber(day)}, ${hourLabel(hour)}`}
 										data-testid="calendar-hour"
 									>
+										<!-- An empty hour offers one compact line on hover; an hour that
+											 already shows a free time or a post offers a corner "+", so no
+											 tinted block sits behind them. -->
 										{#if canEdit && !past && !dragging && !draggingDraft}
+											{@const empty = items.length === 0 && slots.length === 0}
 											<a
 												href={newPostHrefAt(day, hour)}
 												onclick={onNewPost}
 												tabindex="-1"
-												class="absolute inset-1 z-0 flex items-center justify-center gap-1 rounded-md border border-dashed border-primary/40 bg-primary/5 text-xs font-medium text-primary opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+												class={[
+													'absolute z-[7] flex items-center justify-center gap-1 rounded-md border border-dashed border-primary/40 text-xs font-medium text-primary opacity-0 transition-opacity group-hover:opacity-100 hover:bg-primary/5 focus-visible:opacity-100',
+													empty ? 'inset-x-1 top-1 h-7' : 'end-1 bottom-1 size-5 bg-background'
+												]}
 												aria-label={m.postmovo_calendar_new_at({
 													time: slotLabel(zonedInstant(day, hour * 60, timeZone))
 												})}
 												data-testid="calendar-new-at"
 											>
-												{#if items.length === 0 && slots.length === 0}<ThemeIcon
-														role="add"
-														class="size-3.5"
-													/>{hourLabel(hour)}{/if}
+												<ThemeIcon role="add" class="size-3.5" />{#if empty}{hourLabel(hour)}{/if}
 											</a>
 										{/if}
 										{#if dropCell === key}

@@ -1,7 +1,8 @@
 <script lang="ts">
-	// PostMovo fork: Buffer's Publish page. Queue, Drafts and Sent tabs over
-	// upstream's publication lists, one card per channel, free posting slots
-	// between queued posts, and the channel filter the sidebar links to.
+	// PostMovo fork: the Posts page. Buffer's Queue, Drafts, Approvals and Sent
+	// tabs over upstream's publication lists, shown as Zernio's posts page: a
+	// grid of cards, a table with each post's numbers, or the calendar, under
+	// one toolbar of filters. A click on a post opens its details in a drawer.
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { onDestroy, type Component } from 'svelte';
@@ -20,6 +21,8 @@
 	import DestructiveConfirmDialog from '#lib/components/destructive-confirm-dialog.svelte';
 	import EmptyState from '#lib/components/empty-state.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
+	import * as Select from '@openpost/ui/components/select';
+	import { readLocalStorage } from '#lib/safe-storage.ts';
 	import ObjectActionsMenu from '#lib/components/object-actions-menu.svelte';
 	import PageContainer from '#lib/components/page-container.svelte';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
@@ -31,6 +34,7 @@
 	import { requestDestructiveAction } from '#lib/destructive-action.ts';
 	import { toUserMessage } from '#lib/errors.ts';
 	import { getLocaleTag } from '#lib/i18n.ts';
+	import { publicationStatusLabel } from '#lib/publication-status.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import {
 		copyPublicationLink,
@@ -42,16 +46,11 @@
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { showToast } from '#lib/toast.ts';
 	import { formatSocialAccountName } from '#lib/utils.ts';
-	import {
-		channelNeedsReconnect,
-		channelQueueCountsQueryOptions,
-		queuePausesQueryOptions
-	} from '#lib/postmovo/shell.ts';
+	import { channelNeedsReconnect, queuePausesQueryOptions } from '#lib/postmovo/shell.ts';
 	import { resumeQueue } from '#lib/postmovo/channels/queue-pause.ts';
 	import { addToQueue, channelFreeSlotsQueryOptions, refreshPublishViews } from './api.ts';
 	import { tagAssignmentsQueryOptions, tagsQueryOptions } from '../tags/api.ts';
 	import PostTagsDialog from '../tags/post-tags-dialog.svelte';
-	import TagFilter from '../tags/tag-filter.svelte';
 	import TimeZoneMenu from './time-zone-menu.svelte';
 	import { viewTimeZone } from './time-zone.ts';
 	import { Zap } from '@lucide/svelte';
@@ -60,7 +59,25 @@
 	import { matchesTags, tagIndex, tagsFor } from '../tags/tags.ts';
 	import ChannelGoal from './channel-goal.svelte';
 	import SaveViewButton from '#lib/postmovo/views/save-view-button.svelte';
-	import PostCard from './post-card.svelte';
+	import PostDrawer from './post-drawer.svelte';
+	import PostFilterMenu from './post-filter-menu.svelte';
+	import PostGridCard from './post-grid-card.svelte';
+	import PostTable from './post-table.svelte';
+	import {
+		inDateRange,
+		platformChannels,
+		platformsOf,
+		postDate,
+		postDateRange,
+		postLayout,
+		postSort,
+		postTone,
+		sortPosts,
+		sumNumbers,
+		type PostRow,
+		type PostSort
+	} from './post-views.ts';
+	import { plainWords } from '../composer/option-labels.ts';
 	import NetworkDeleteDialog from './network-delete-dialog.svelte';
 	import {
 		networkDeleteMenuEntry,
@@ -69,14 +86,12 @@
 		withNetworkDeleteEntry
 	} from './network-deletion.ts';
 	import { numbersByRendition } from './post-numbers.ts';
-	import PostStats from './post-stats.svelte';
 	import { openComposerDialog } from '#lib/postmovo/composer/composer-modal.ts';
 	import { getPlatformName } from '#lib/utils.ts';
 	import { analyticsQueryAPI } from '#lib/query/analytics.ts';
 	import PublishCalendar from './publish-calendar.svelte';
 	import type { CalendarPost } from './calendar.ts';
 	import PublishViewSwitch from './publish-view-switch.svelte';
-	import ChannelFilter from './channel-filter.svelte';
 	import { channelSelection, channelSelectionParams } from './channel-filter.ts';
 	import { inChannels } from './calendar.ts';
 	import { postMatchesSearch, searchWords } from './post-search.ts';
@@ -85,12 +100,12 @@
 		createdWith,
 		dayInZone,
 		newPostHref,
-		otherDestinations,
 		postText,
 		awaitsApproval,
 		publishTabFromURL,
 		limitSlots,
 		queueDays,
+		type QueueEntry,
 		renditionTime,
 		type Publication,
 		type PublishTab,
@@ -121,8 +136,13 @@
 	}
 	const tab = $derived(publishTabFromURL(page.url));
 	const channel = $derived(page.url.searchParams.get('channel') ?? '');
-	// The channels the filter keeps; null keeps every channel.
-	const channels = $derived(channelSelection(page.url));
+	// The grid or the table, as the URL says or as last used in this workspace.
+	const layoutKey = $derived(`postmovo.publish.layout.${workspaceId}`);
+	const layout = $derived(postLayout(page.url, readLocalStorage(layoutKey)));
+	const sort = $derived(postSort(page.url, tab));
+	const platform = $derived(page.url.searchParams.get('platform') ?? '');
+	const source = $derived(page.url.searchParams.get('source') ?? '');
+	const range = $derived(postDateRange(page.url));
 
 	// Free slots are read for the next week; the queue suggests the next
 	// `slotStep` open times, more per "More recommended times", reading further
@@ -146,6 +166,11 @@
 	const accountsQuery = createQuery(() => workspaceAccountsQueryOptions(queryAPI, workspaceId));
 	const accounts = $derived<SocialAccount[]>(accountsQuery.data ?? []);
 	const accountByID = $derived(new Map(accounts.map((account) => [account.id, account])));
+	// The channels the filter menu keeps; null keeps every channel. A platform
+	// choice narrows them to that platform's channels.
+	const pickedChannels = $derived(channelSelection(page.url));
+	const channels = $derived(platformChannels(accounts, platform, pickedChannels));
+	const platforms = $derived(platformsOf(accounts));
 	function needsReconnectByID(accountID: string): boolean {
 		const account = accountByID.get(accountID);
 		return account !== undefined && channelNeedsReconnect(account);
@@ -166,11 +191,6 @@
 		...channelFreeSlotsQueryOptions(workspaceId, slotsFrom, slotsTo),
 		enabled: Boolean(workspaceId) && canEdit && view === 'list' && tab === 'queue'
 	}));
-	const countsQuery = createQuery(() => ({
-		...channelQueueCountsQueryOptions(workspaceId),
-		enabled: Boolean(workspaceId)
-	}));
-
 	type BucketQuery = typeof scheduledQuery;
 	function items(query: BucketQuery): Publication[] {
 		const seen = new Set<string>();
@@ -220,36 +240,49 @@
 		const pause = setTimeout(() => setFilterParams({ q: value }), 400);
 		return () => clearTimeout(pause);
 	});
-	const filtering = $derived(Boolean(channels || tagFilter.length || words.length));
+	// Filters on the post itself: its tags, its words and where it was made.
+	// The calendar uses these; the grid and table also keep to a date range.
+	const narrowed = $derived(Boolean(tagFilter.length || words.length || source));
+	const filtering = $derived(Boolean(channels || narrowed || range));
+	const matchesPost = (publication: Publication) =>
+		matchesTags(postTags.get(publication.id), tagFilter) &&
+		postMatchesSearch(publication, words) &&
+		(!source || publication.creation_source === source);
 	const tagged = (publication: Publication) =>
-		matchesTags(postTags.get(publication.id), tagFilter) && postMatchesSearch(publication, words);
+		matchesPost(publication) &&
+		inDateRange(postDate(publication), range, new Date(now), timeZone, workspaceCtx.weekStartsOn);
+	const inPickedChannels = (publication: Publication) =>
+		!channels || (publication.renditions ?? []).some(inChannel);
 	function selectTags(ids: string[]) {
-		const url = new URL(page.url.href);
-		if (ids.length) url.searchParams.set('tags', ids.join(','));
-		else url.searchParams.delete('tags');
-		void goto(url, { replace: true, reset: false });
+		setFilterParams({ tags: ids.join(',') });
 	}
 	let tagsOpen = $state(false);
 	let taggingId = $state('');
 
+	// The channels' next free posting times, offered above the queue while no
+	// filter narrows the posts.
 	const days = $derived(
 		queueDays<Rendition, Publication>({
-			publications: items(scheduledQuery).filter(tagged),
-			slots: canEdit && !words.length && !tagFilter.length ? (slotsQuery.data ?? []) : [],
+			publications: [],
+			slots: canEdit && !narrowed && !range ? (slotsQuery.data ?? []) : [],
 			timeZone,
 			channels
 		})
 	);
 	const queue = $derived(limitSlots(days, slotLimit));
+	const isSlot = (entry: QueueEntry): entry is QueueSlot => entry.kind === 'slot';
+	const freeTimes = $derived(queue.days.flatMap((day) => day.entries.filter(isSlot)));
 	function moreTimes() {
 		slotLimit += slotStep;
 		if (queue.hidden < slotStep) slotDays = Math.min(slotWindowMax, slotDays + slotWindowStep);
 	}
-	const drafts = $derived(
-		items(draftQuery).filter(
-			(publication) =>
-				tagged(publication) && (!channels || (publication.renditions ?? []).some(inChannel))
+	const queued = $derived(
+		items(scheduledQuery).filter(
+			(publication) => tagged(publication) && inPickedChannels(publication)
 		)
+	);
+	const drafts = $derived(
+		items(draftQuery).filter((publication) => tagged(publication) && inPickedChannels(publication))
 	);
 	// Buffer's Approvals tab: drafts sent for approval that are not approved
 	// yet. Approval comes with the Team plan, as Buffer's.
@@ -259,44 +292,40 @@
 	const listedDrafts = $derived(tab === 'approvals' ? waitingApproval : drafts);
 	// The calendar's "No date" list: drafts that have no day yet.
 	const undatedDrafts = $derived(
-		drafts.filter((publication) => publication.status === 'draft' && !publication.scheduled_at)
+		items(draftQuery).filter(
+			(publication) =>
+				publication.status === 'draft' &&
+				!publication.scheduled_at &&
+				matchesPost(publication) &&
+				inPickedChannels(publication)
+		)
 	);
-	const failedCards = $derived(
-		items(failedQuery)
-			.filter(tagged)
-			.flatMap((publication) =>
-				(publication.renditions ?? [])
-					.filter((rendition) => rendition.status === 'failed' && inChannel(rendition))
-					.map((rendition) => ({ publication, rendition }))
-			)
+	// Sent lists what went out and, ahead of it, what failed on the way.
+	const failed = $derived(
+		items(failedQuery).filter(
+			(publication) =>
+				tagged(publication) &&
+				(publication.renditions ?? []).some(
+					(rendition) => rendition.status === 'failed' && inChannel(rendition)
+				)
+		)
 	);
-	const sentCards = $derived(
-		items(publishedQuery)
-			.filter(tagged)
-			.flatMap((publication) =>
-				(publication.renditions ?? [])
-					.filter((rendition) => rendition.status === 'published' && inChannel(rendition))
-					.map((rendition) => ({ publication, rendition }))
-			)
-	);
-	// Sent posts grouped by the day they went out, newest first as listed.
-	type SentCard = (typeof sentCards)[number];
-	const sentDays = $derived.by(() => {
-		const days = new Map<string, SentCard[]>();
-		for (const card of sentCards) {
-			const at = card.publication.actual_run_at || renditionTime(card.publication, card.rendition);
-			const day = at ? dayInZone(at, timeZone) : '';
-			days.set(day, [...(days.get(day) ?? []), card]);
-		}
-		return [...days].map(([day, cards]) => ({ day, cards }));
+	const sent = $derived.by(() => {
+		const failedIds = new Set(failed.map((publication) => publication.id));
+		return items(publishedQuery).filter(
+			(publication) =>
+				!failedIds.has(publication.id) &&
+				tagged(publication) &&
+				(publication.renditions ?? []).some(
+					(rendition) => rendition.status === 'published' && inChannel(rendition)
+				)
+		);
 	});
 	// Sent posts show their numbers from Insights, read from the oldest one on
 	// the page to today.
 	const sentFrom = $derived(
-		sentCards
-			.map(
-				(card) => card.publication.actual_run_at || renditionTime(card.publication, card.rendition)
-			)
+		sent
+			.map((publication) => postDate(publication))
 			.filter(Boolean)
 			.map((at) => dayInZone(at, timeZone))
 			.sort()[0] ?? ''
@@ -313,20 +342,63 @@
 		enabled: Boolean(workspaceId) && view === 'list' && tab === 'sent' && sentFrom !== ''
 	}));
 	const sentNumbers = $derived(numbersByRendition(numbersQuery.data?.pages ?? []));
+	function numbersOf(publication: Publication) {
+		return sumNumbers(
+			(publication.renditions ?? []).map((rendition) => rendition.id),
+			sentNumbers
+		);
+	}
 
-	const queuedCounts = $derived(
-		new Map((countsQuery.data ?? []).map((count) => [count.social_account_id, count.queued]))
+	// One row or card per post, with what its chip and warning lines say.
+	function toRow(publication: Publication): PostRow<Publication> {
+		const renditions = publication.renditions ?? [];
+		const seen = new Set<string>();
+		const rowChannels = renditions
+			.filter((rendition) => {
+				if (seen.has(rendition.social_account_id)) return false;
+				seen.add(rendition.social_account_id);
+				return true;
+			})
+			.map((rendition) => ({
+				id: rendition.social_account_id,
+				name: renditionChannelName(rendition),
+				platform: rendition.platform,
+				avatarUrl: accountByID.get(rendition.social_account_id)?.account_avatar_url ?? undefined
+			}));
+		const failedOne = renditions.find((rendition) => rendition.status === 'failed');
+		const state = failedOne ? 'failed' : publication.status;
+		const waiting = publication.status === 'draft' && awaitsApproval(publication);
+		const queuedHere = publication.status === 'scheduled';
+		return {
+			publication,
+			channels: rowChannels,
+			status: waiting ? m.workflows_awaiting_approval() : publicationStatusLabel(state),
+			tone: waiting ? 'warning' : postTone(state),
+			at: postDate(publication),
+			error: failedOne?.error_message ?? '',
+			warning: !queuedHere
+				? ''
+				: renditions.some((rendition) => needsReconnectByID(rendition.social_account_id))
+					? m.postmovo_publish_reconnect_warning()
+					: renditions.some((rendition) => pausedChannels.has(rendition.social_account_id))
+						? m.postmovo_queue_paused_chip()
+						: ''
+		};
+	}
+	const tabPosts = $derived(
+		tab === 'queue'
+			? sortPosts(queued, sort)
+			: tab === 'sent'
+				? [...sortPosts(failed, sort), ...sortPosts(sent, sort)]
+				: sortPosts(listedDrafts, sort)
 	);
+	const rows = $derived(tabPosts.map(toRow));
+
 	const tabCounts = $derived<Record<PublishTab, number>>({
-		queue:
-			tagFilter.length || words.length
-				? days.reduce((sum, day) => sum + day.entries.filter((e) => e.kind === 'post').length, 0)
-				: channels
-					? channels.reduce((sum, id) => sum + (queuedCounts.get(id) ?? 0), 0)
-					: [...queuedCounts.values()].reduce((sum, count) => sum + count, 0),
+		queue: filtering ? queued.length : total(scheduledQuery),
 		drafts: filtering ? drafts.length : total(draftQuery),
 		approvals: waitingApproval.length,
-		sent: filtering ? sentCards.length : total(publishedQuery)
+		sent: filtering ? sent.length : total(publishedQuery)
 	});
 	const tabs: { id: PublishTab; label: () => string }[] = [
 		{ id: 'queue', label: m.postmovo_publish_queue },
@@ -382,11 +454,21 @@
 	// Tabs always lead to the list, keeping the workspace and channel.
 	function tabHref(target: PublishTab) {
 		const params = new URLSearchParams();
-		for (const key of ['workspace_id', 'channel', 'channels', 'tags', 'q']) {
+		for (const key of [
+			'workspace_id',
+			'channel',
+			'channels',
+			'tags',
+			'q',
+			'platform',
+			'source',
+			'when'
+		]) {
 			const value = page.url.searchParams.get(key);
 			if (value) params.set(key, value);
 		}
 		if (target !== 'queue') params.set('tab', target);
+		if (page.url.searchParams.get('view')) params.set('view', layout);
 		const query = params.toString();
 		return resolveAppPath(query ? `/publications?${query}` : '/publications');
 	}
@@ -398,6 +480,44 @@
 		}
 		void goto(url, { replace: true, reset: false });
 	}
+	const sourceLabels = new Map<string, () => string>([
+		['web', m.postmovo_posts_source_web],
+		['api', m.postmovo_settings_api],
+		['sdk', m.postmovo_apps_sdk],
+		['mcp', m.postmovo_posts_source_mcp],
+		['cli', m.postmovo_apps_cli],
+		['autopost', m.postmovo_posts_source_autopost]
+	]);
+	function sourceLabel(id: string) {
+		return sourceLabels.get(id)?.() ?? plainWords(id);
+	}
+	// Only the places the loaded posts came from are offered.
+	const sources = $derived(
+		[
+			...new Set(
+				[scheduledQuery, draftQuery, publishedQuery]
+					.flatMap(items)
+					.map((publication) => publication.creation_source)
+					.filter((id) => id && id !== 'unknown')
+			)
+		].map((id) => ({ id, label: sourceLabel(id) }))
+	);
+	function clearFilters() {
+		search = '';
+		setFilterParams({
+			channel: '',
+			channels: '',
+			tags: '',
+			q: '',
+			source: '',
+			when: '',
+			platform: ''
+		});
+	}
+	const sortOptions: { id: PostSort; label: () => string }[] = [
+		{ id: 'newest', label: m.postmovo_posts_sort_newest },
+		{ id: 'oldest', label: m.postmovo_posts_sort_oldest }
+	];
 	function selectChannels(ids: string[]) {
 		setFilterParams(
 			channelSelectionParams(
@@ -432,34 +552,32 @@
 			timeZone
 		});
 	}
-	function dayLabel(day: string) {
-		// Noon UTC of the day formats as that day in any locale.
-		const date = new Date(`${day}T12:00:00Z`);
-		const short = date.toLocaleDateString(getLocaleTag(), {
+	// A card's date, with the zone it is shown in.
+	function formatWhen(at: string) {
+		if (!at) return '';
+		return new Date(at).toLocaleString(getLocaleTag(), {
 			month: 'short',
 			day: 'numeric',
-			timeZone: 'UTC'
-		});
-		const today = dayInZone(new Date(now), timeZone);
-		if (day === today) return m.postmovo_publish_today({ date: short });
-		if (day === dayInZone(new Date(now + dayMs), timeZone)) {
-			return m.postmovo_publish_tomorrow({ date: short });
-		}
-		return date.toLocaleDateString(getLocaleTag(), {
-			weekday: 'long',
-			month: 'short',
-			day: 'numeric',
-			timeZone: 'UTC'
+			hour: 'numeric',
+			minute: '2-digit',
+			timeZone,
+			timeZoneName: 'short'
 		});
 	}
-	function alsoOn(publication: Publication, rendition: Rendition) {
-		return otherDestinations(publication, rendition)
-			.map((other) => {
-				const at = renditionTime(publication, other);
-				const name = renditionChannelName(other);
-				return at ? `${name} · ${formatDateTime(at)}` : name;
-			})
-			.join(', ');
+	function formatSlot(at: string) {
+		return new Date(at).toLocaleString(getLocaleTag(), {
+			weekday: 'short',
+			hour: 'numeric',
+			minute: '2-digit',
+			timeZone
+		});
+	}
+	// What made a post, when it was not written here: the AI app, or the API.
+	function madeWith(publication: Publication) {
+		const app = createdWith(publication);
+		if (app) return m.postmovo_publish_created_with({ app });
+		const made = publication.creation_source;
+		return made && made !== 'web' && made !== 'unknown' ? sourceLabel(made) : '';
 	}
 	// Refresh connection opens the connect dialog straight on the channel's
 	// network sign-in; the dialog loads on first use.
@@ -489,6 +607,59 @@
 
 	let busy = $state('');
 
+	// The details drawer. It follows the post in the loaded lists, so it shows
+	// a change made from it; a post opened from the calendar that the lists
+	// have not loaded keeps the copy it was opened with.
+	let drawerOpen = $state(false);
+	let drawerPost = $state.raw<Publication | null>(null);
+	const drawerRow = $derived.by(() => {
+		if (!drawerPost) return null;
+		const id = drawerPost.id;
+		const fresh = [scheduledQuery, draftQuery, publishedQuery, failedQuery]
+			.flatMap(items)
+			.find((publication) => publication.id === id);
+		return toRow(fresh ?? drawerPost);
+	});
+	function openPost(publication: Publication) {
+		drawerPost = publication;
+		drawerOpen = true;
+	}
+
+	// The table's ticked posts, for deleting several at once.
+	let selectedIds = $state<string[]>([]);
+	let bulkDeleteOpen = $state(false);
+	$effect(() => {
+		void tab;
+		void workspaceId;
+		selectedIds = [];
+	});
+	const selectedPosts = $derived(
+		tabPosts.filter(
+			(publication) =>
+				selectedIds.includes(publication.id) && publicationDeleteKind(publication, canEdit)
+		)
+	);
+	async function deleteSelected(): Promise<DestructiveActionOutcome> {
+		let failures = 0;
+		let deleted = 0;
+		for (const target of selectedPosts) {
+			try {
+				await createComposerPublicationClient(target.workspace_id).delete(
+					target.id,
+					target.revision
+				);
+				deleted += 1;
+			} catch {
+				failures += 1;
+			}
+		}
+		refreshPublishViews(workspaceId);
+		selectedIds = [];
+		if (failures > 0)
+			return { ok: false, message: m.postmovo_posts_delete_some_failed({ count: failures }) };
+		return { ok: true, successMessage: m.postmovo_posts_deleted({ count: deleted }) };
+	}
+
 	async function shareNow(publication: Publication) {
 		busy = `share:${publication.id}`;
 		try {
@@ -497,6 +668,7 @@
 				publication.revision
 			);
 			refreshPublishViews(publication.workspace_id);
+			drawerOpen = false;
 			showToast(m.postmovo_publish_shared(), 'success');
 		} catch (cause) {
 			showToast(toUserMessage(cause, m.postmovo_publish_share_failed()), 'error');
@@ -509,6 +681,7 @@
 		busy = `queue:${publication.id}`;
 		try {
 			await addToQueue(publication);
+			drawerOpen = false;
 			showToast(m.postmovo_publish_queued(), 'success');
 		} catch (cause) {
 			showToast(toUserMessage(cause, m.postmovo_publish_queue_failed()), 'error');
@@ -526,6 +699,7 @@
 				rendition.target_key
 			);
 			refreshPublishViews(publication.workspace_id);
+			drawerOpen = false;
 			showToast(m.activity_retry_queued(), 'success');
 		} catch (cause) {
 			showToast(toUserMessage(cause, m.activity_delivery_failed()), 'error');
@@ -563,6 +737,7 @@
 			return;
 		}
 		refreshPublishViews(publication.workspace_id);
+		drawerOpen = false;
 		showToast(m.activity_dismissed_failed(), 'success', {
 			actionLabel: m.common_undo(),
 			onAction: () =>
@@ -620,6 +795,7 @@
 			return { ok: false, message: toUserMessage(cause, m.day_posts_delete_failed()) };
 		}
 		refreshPublishViews(target.workspace_id);
+		if (drawerPost?.id === target.id) drawerOpen = false;
 		deleteTarget = null;
 		return {
 			ok: true,
@@ -637,6 +813,7 @@
 			title: publication.title.trim() || m.common_untitled_post(),
 			scheduledAt: publication.scheduled_at ?? ''
 		};
+		drawerOpen = false;
 		planDialogOpen = true;
 	}
 
@@ -647,37 +824,100 @@
 		networkTarget = { publication, rendition };
 		networkDialogOpen = true;
 	}
-	function menuEntries(publication: Publication, rendition?: Rendition) {
-		const entries = publicationEntries(publication);
-		if (!rendition || !canEdit || publication.status !== 'published') return entries;
-		return withNetworkDeleteEntry(
-			entries,
-			networkDeleteMenuEntry(rendition, () => requestNetworkDelete(publication, rendition))
+	// A sent post's menu also deletes it from each network it is on.
+	function menuEntries(publication: Publication) {
+		let entries = publicationEntries(publication);
+		if (!canEdit || publication.status !== 'published') return entries;
+		const out = (publication.renditions ?? []).filter(
+			(rendition) => rendition.status === 'published'
 		);
+		for (const rendition of out) {
+			const entry = networkDeleteMenuEntry(rendition, () =>
+				requestNetworkDelete(publication, rendition)
+			);
+			if (!entry || entry.kind !== 'item') continue;
+			entries = withNetworkDeleteEntry(entries, {
+				...entry,
+				id: `delete-from-network:${rendition.id}`,
+				label: out.length > 1 ? `${renditionChannelName(rendition)} · ${entry.label}` : entry.label
+			});
+		}
+		return entries;
 	}
 	function publicationEntries(publication: Publication) {
 		return publicationMenuEntries(publication, {
 			canEdit,
+			// An editable post opens in the composer; any other opens its details.
 			onOpen: () =>
-				void (editableInComposer(publication) ? openComposerDialog : goto)(postHref(publication)),
+				editableInComposer(publication)
+					? void openComposerDialog(postHref(publication))
+					: openPost(publication),
 			onDuplicate: () => void duplicate(publication),
 			duplicating: busy === `duplicate:${publication.id}`,
 			onCopyLink: () => void copyPublicationLink(publication),
 			onDelete: (event) => requestDelete(event, publication),
-			extra: canEdit
-				? [
-						{
-							kind: 'item',
-							id: 'tags',
-							label: m.common_tags(),
-							icon: 'tag',
-							run: () => {
-								taggingId = publication.id;
-								tagsOpen = true;
+			extra: [
+				...(editableInComposer(publication)
+					? [
+							{
+								kind: 'item' as const,
+								id: 'details',
+								label: m.activity_view_details(),
+								icon: 'eye' as const,
+								run: () => openPost(publication)
 							}
-						}
-					]
-				: []
+						]
+					: []),
+				...(canEdit && publication.status === 'scheduled'
+					? [
+							{
+								kind: 'item' as const,
+								id: 'share-now',
+								label: m.postmovo_publish_share_now(),
+								icon: 'send' as const,
+								disabled: busy !== '',
+								run: () => void shareNow(publication)
+							}
+						]
+					: []),
+				...(canEdit && publication.status === 'draft' && (publication.renditions ?? []).length > 0
+					? [
+							{
+								kind: 'item' as const,
+								id: 'add-to-queue',
+								label: m.postmovo_publish_add_to_queue(),
+								icon: 'time' as const,
+								disabled: busy !== '',
+								run: () => void queueDraft(publication)
+							}
+						]
+					: []),
+				...(canEdit
+					? [
+							{
+								kind: 'item' as const,
+								id: 'tags',
+								label: m.common_tags(),
+								icon: 'tag' as const,
+								run: () => {
+									taggingId = publication.id;
+									tagsOpen = true;
+								}
+							}
+						]
+					: []),
+				...(editableInComposer(publication)
+					? []
+					: [
+							{
+								kind: 'item' as const,
+								id: 'activity',
+								label: m.postmovo_post_record_activity(),
+								icon: 'history' as const,
+								run: () => void goto(postHref(publication))
+							}
+						])
+			]
 		});
 	}
 	function menuLabel(publication: Publication) {
@@ -688,10 +928,10 @@
 	}
 </script>
 
-{#snippet menu(publication: Publication, rendition?: Rendition)}
+{#snippet postMenu(publication: Publication)}
 	<ObjectActionsMenu
 		label={menuLabel(publication)}
-		entries={menuEntries(publication, rendition)}
+		entries={menuEntries(publication)}
 		class="shrink-0 [@media(pointer:coarse)]:size-11"
 	/>
 {/snippet}
@@ -719,15 +959,6 @@
 	{/if}
 {/snippet}
 
-{#snippet createdWithNote(publication: Publication)}
-	{@const app = createdWith(publication)}
-	{#if app}
-		<span class="inline-flex items-center gap-1 font-medium text-primary">
-			<ThemeIcon role="idea" class="size-3.5" />{m.postmovo_publish_created_with({ app })}
-		</span>
-	{/if}
-{/snippet}
-
 {#snippet loadMore(query: BucketQuery)}
 	{#if query.hasNextPage}
 		<div class="flex justify-center pt-2">
@@ -745,14 +976,15 @@
 	{@render loadMore(draftQuery)}
 {/snippet}
 
-{#snippet slotRow(slot: QueueSlot)}
+{#snippet freeTime(slot: QueueSlot)}
 	{@const account = accountByID.get(slot.accountId)}
 	{@const name = channelName(account)}
 	<a
 		href={resolveAppPath(newPostHref(slot, timeZone))}
 		onclick={startSlotPost}
-		class="group flex min-h-11 items-center gap-2 rounded-xl border border-dashed px-3 text-sm text-muted-foreground transition-colors hover:border-primary/50 hover:bg-primary/5 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-		aria-label={m.postmovo_publish_new_at({ time: formatTime(slot.at), channel: name })}
+		class="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-dashed px-2.5 text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:bg-primary/5 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [@media(pointer:coarse)]:min-h-11"
+		aria-label={m.postmovo_publish_new_at({ time: formatSlot(slot.at), channel: name })}
+		title={name}
 		data-testid="publish-free-slot"
 	>
 		{#if account && !channel}
@@ -761,93 +993,106 @@
 				platform={account.platform}
 				avatarUrl={account.account_avatar_url}
 				size="sm"
-				class="shrink-0"
+				class="size-5 shrink-0"
 			/>
-			<span class="min-w-0 truncate text-foreground/80">{name}</span>
 		{/if}
-		<span
-			class={['flex shrink-0 items-center gap-1 font-medium', account && !channel && 'ms-auto']}
-		>
-			<ThemeIcon role="add" class="size-4" />{m.sidebar_new()}
-		</span>
+		<span class="font-medium text-foreground tabular-nums">{formatSlot(slot.at)}</span>
+		<ThemeIcon role="add" class="size-3.5" />
 	</a>
 {/snippet}
 
-{#snippet calendarActions(item: CalendarPost, close: () => void)}
-	{@const postURL = item.rendition.external_url || item.rendition.delivery?.external_url}
-	{#if item.status === 'queued' && canEdit}
-		<Button size="sm" href={postHref(item.publication)} data-composer-modal onclick={close}
+{#snippet destinationActions(publication: Publication, rendition: Rendition)}
+	{@const recovery = deliveryRecoveryAction(rendition.delivery, rendition.status)}
+	{@const presence = networkPresence(rendition)}
+	{#if rendition.status === 'failed'}
+		{#if recovery === 'reconcile'}
+			<p class="mt-2 text-xs text-muted-foreground">
+				<span class="font-medium text-foreground"
+					>{m.postmovo_publish_checking({ platform: rendition.platform })}</span
+				>
+				{m.postmovo_publish_checking_hint({ platform: rendition.platform })}
+			</p>
+		{:else if canEdit}
+			<div class="mt-2 flex flex-wrap gap-2">
+				{#if recovery === 'retry' && needsEdit(rendition)}
+					<Button size="sm" onclick={() => void editAndRetry(publication)}
+						>{m.publication_delivery_edit_retry()}</Button
+					>
+				{:else if recovery === 'retry' || recovery === 'manual_resolution'}
+					<!-- After a reconnect the same post can go out again (#50). -->
+					<Button
+						size="sm"
+						disabled={busy !== ''}
+						onclick={() => void retry(publication, rendition)}
+						>{m.publication_delivery_retry()}</Button
+					>
+				{/if}
+				{#if canConnect && (recovery === 'manual_resolution' || needsReconnectByID(rendition.social_account_id))}
+					<Button
+						variant="outline"
+						size="sm"
+						onclick={() => void reconnect(rendition.social_account_id)}
+						>{m.postmovo_publish_reconnect_channel()}</Button
+					>
+				{/if}
+			</div>
+		{/if}
+	{:else if presence !== 'live'}
+		<p class="mt-2 text-xs text-muted-foreground">{@render networkNote(rendition, presence)}</p>
+	{/if}
+{/snippet}
+
+{#snippet drawerActions(publication: Publication)}
+	{@const destinations = (publication.renditions ?? []).length}
+	{#if editableInComposer(publication)}
+		<Button
+			size="sm"
+			href={postHref(publication)}
+			data-composer-modal
+			onclick={() => (drawerOpen = false)}
 			><ThemeIcon role="edit" class="size-4" />{m.common_edit()}</Button
 		>
+	{/if}
+	{#if canEdit && publication.status === 'scheduled'}
 		<Button
 			variant="outline"
 			size="sm"
 			disabled={busy !== ''}
-			onclick={() => {
-				close();
-				void shareNow(item.publication);
-			}}><ThemeIcon role="send" class="size-4" />{m.postmovo_publish_share_now()}</Button
+			onclick={() => void shareNow(publication)}
+			><ThemeIcon role="send" class="size-4" />{destinations > 1
+				? m.postmovo_publish_share_all_now({ count: destinations })
+				: m.postmovo_publish_share_now()}</Button
 		>
-	{:else if item.status === 'draft' && canEdit}
-		<Button size="sm" href={postHref(item.publication)} data-composer-modal onclick={close}
-			><ThemeIcon role="edit" class="size-4" />{m.common_edit()}</Button
-		>
+	{:else if canEdit && publication.status === 'draft'}
+		{#if settingsLoaded}
+			<Button variant="outline" size="sm" onclick={() => planDraft(publication)}
+				>{m.compose_schedule()}</Button
+			>
+		{/if}
+		{#if destinations > 0}
+			<Button
+				variant="outline"
+				size="sm"
+				disabled={busy !== ''}
+				onclick={() => void queueDraft(publication)}>{m.postmovo_publish_add_to_queue()}</Button
+			>
+		{/if}
+	{:else if canEdit}
 		<Button
 			variant="outline"
 			size="sm"
 			disabled={busy !== ''}
-			onclick={() => {
-				close();
-				void queueDraft(item.publication);
-			}}><ThemeIcon role="time" class="size-4" />{m.postmovo_publish_add_to_queue()}</Button
+			onclick={() => void duplicate(publication)}
+			><ThemeIcon role="copy" class="size-4" />{m.common_duplicate()}</Button
 		>
-	{:else if item.status === 'published'}
-		{#if postURL && !offNetwork(item.rendition)}
-			<Button variant="outline" size="sm" href={postURL} target="_blank" rel="noopener noreferrer"
-				><ThemeIcon role="external-link" class="size-4" />{m.publication_view_on_platform({
-					platform: getPlatformName(item.rendition.platform)
-				})}</Button
-			>
-		{/if}
-		{#if canEdit}
-			<Button
-				variant="outline"
-				size="sm"
-				disabled={busy !== ''}
-				onclick={() => {
-					close();
-					void duplicate(item.publication);
-				}}><ThemeIcon role="copy" class="size-4" />{m.common_duplicate()}</Button
-			>
-		{/if}
-	{:else if item.status === 'failed' && canEdit}
-		{#if needsEdit(item.rendition)}
-			<Button size="sm" onclick={() => void editAndRetry(item.publication)}
-				>{m.publication_delivery_edit_retry()}</Button
-			>
-		{:else}
-			<Button
-				size="sm"
-				disabled={busy !== ''}
-				onclick={() => {
-					close();
-					void retry(item.publication, item.rendition);
-				}}>{m.publication_delivery_retry()}</Button
-			>
-		{/if}
-		{#if canConnect && needsReconnectByID(item.rendition.social_account_id)}
-			<Button
-				variant="outline"
-				size="sm"
-				onclick={() => {
-					close();
-					void reconnect(item.rendition.social_account_id);
-				}}>{m.postmovo_publish_reconnect_channel()}</Button
+		{#if (publication.renditions ?? []).some((rendition) => rendition.status === 'failed')}
+			<Button variant="ghost" size="sm" onclick={() => void dismissFailure(publication)}
+				>{m.common_dismiss()}</Button
 			>
 		{/if}
 	{/if}
 	<span class="ms-auto"></span>
-	{@render menu(item.publication, item.rendition)}
+	{@render postMenu(publication)}
 {/snippet}
 
 {#snippet channelAvatar()}
@@ -888,8 +1133,48 @@
 	/>
 {/snippet}
 
-{#snippet queueView()}
-	{#if channel && pausedChannels.has(channel)}
+{#snippet emptyPosts()}
+	{#if filtering}
+		<EmptyState
+			themeIconRole="search"
+			title={m.postmovo_posts_none_match()}
+			actionLabel={m.common_clear_filters()}
+			onAction={clearFilters}
+			variant="muted"
+		/>
+	{:else if tab === 'queue'}
+		<EmptyState
+			themeIconRole="calendar"
+			title={m.activity_empty_scheduled_title()}
+			description={canEdit && freeTimes.length > 0
+				? m.postmovo_publish_queue_empty_slots()
+				: undefined}
+			actionLabel={canEdit ? m.common_new_post() : undefined}
+			onAction={canEdit ? newPost : undefined}
+			variant="muted"
+		/>
+	{:else if tab === 'approvals'}
+		<EmptyState
+			themeIconRole="check"
+			title={m.postmovo_publish_approvals_empty()}
+			description={m.postmovo_publish_approvals_empty_hint()}
+			variant="muted"
+		/>
+	{:else if tab === 'drafts'}
+		<EmptyState
+			themeIconRole="file"
+			title={m.activity_empty_drafts_title()}
+			actionLabel={canEdit ? m.common_new_post() : undefined}
+			onAction={canEdit ? newPost : undefined}
+			variant="muted"
+		/>
+	{:else}
+		<EmptyState themeIconRole="file" title={m.activity_empty_published_title()} variant="muted" />
+	{/if}
+{/snippet}
+
+{#snippet postsView()}
+	{#if tab === 'queue' && channel && pausedChannels.has(channel)}
 		<div class="mb-4" data-testid="publish-queue-paused">
 			<InlineNotice tone="warning">
 				<p>
@@ -911,356 +1196,87 @@
 			</InlineNotice>
 		</div>
 	{/if}
-	{#if days.length === 0}
-		<EmptyState
-			themeIconRole="calendar"
-			title={m.activity_empty_scheduled_title()}
-			description={canEdit && slotsQuery.isSuccess
-				? m.postmovo_publish_queue_empty_slots()
-				: undefined}
-			actionLabel={canEdit ? m.common_new_post() : undefined}
-			onAction={canEdit ? newPost : undefined}
-			variant="muted"
-		/>
-	{:else}
-		<div class="flex flex-col gap-6" data-testid="publish-queue">
-			{#each queue.days as day (day.day)}
-				<section aria-labelledby={`publish-day-${day.day}`}>
-					<h2 id={`publish-day-${day.day}`} class="mb-2 text-sm font-semibold">
-						{dayLabel(day.day)}
-					</h2>
-					<ol class="flex flex-col gap-2">
-						{#each day.entries as entry (entry.key)}
-							<li class="grid grid-cols-[4.5rem_minmax(0,1fr)] items-start gap-3">
-								<time datetime={entry.at} class="pt-3 text-xs text-muted-foreground tabular-nums"
-									>{formatTime(entry.at)}</time
-								>
-								{#if entry.kind === 'slot'}
-									{@render slotRow(entry)}
-								{:else}
-									{@const account = accountByID.get(entry.rendition.social_account_id)}
-									{@const others = alsoOn(entry.publication, entry.rendition)}
-									{@const destinations = (entry.publication.renditions ?? []).filter(
-										(rendition) => rendition.status === 'scheduled'
-									).length}
-									<PostCard
-										publication={entry.publication}
-										tags={tagsFor(postTags.get(entry.publication.id), tagList)}
-										rendition={entry.rendition}
-										channel={account}
-										channelName={renditionChannelName(entry.rendition)}
-										href={postHref(entry.publication)}
-										editable={canEdit}
-										tone={account && channelNeedsReconnect(account) ? 'warning' : 'default'}
-									>
-										{#snippet meta()}
-											{#if pausedChannels.has(entry.rendition.social_account_id)}
-												<span
-													class="inline-flex items-center gap-1 font-medium text-warning-foreground"
-												>
-													<ProtectedIcon
-														icon="pause"
-														class="size-3.5"
-													/>{m.postmovo_queue_paused_chip()}
-												</span>
-											{/if}
-											{#if account && channelNeedsReconnect(account)}
-												<span class="inline-flex items-center gap-1 font-medium text-destructive">
-													<ThemeIcon
-														role="unlink"
-														class="size-3.5"
-													/>{m.postmovo_publish_reconnect_warning()}
-												</span>
-											{/if}
-											{@render createdWithNote(entry.publication)}
-											{#if others}<span class="min-w-0 truncate"
-													>{m.postmovo_publish_also_on({ channels: others })}</span
-												>{/if}
-										{/snippet}
-										{#snippet actions()}
-											{#if canEdit}
-												<Button
-													variant="outline"
-													size="sm"
-													href={postHref(entry.publication)}
-													data-composer-modal
-													><ThemeIcon role="edit" class="size-4" />{m.common_edit()}</Button
-												>
-												<Button
-													variant="outline"
-													size="sm"
-													disabled={busy !== ''}
-													onclick={() => void shareNow(entry.publication)}
-													><ThemeIcon role="send" class="size-4" />{destinations > 1
-														? m.postmovo_publish_share_all_now({ count: destinations })
-														: m.postmovo_publish_share_now()}</Button
-												>
-											{/if}
-											{@render menu(entry.publication)}
-										{/snippet}
-									</PostCard>
-								{/if}
-							</li>
-						{/each}
-					</ol>
-				</section>
-			{/each}
-		</div>
-		{@render loadMore(scheduledQuery)}
-	{/if}
-	{#if canEdit && (queue.hidden > 0 || slotDays < slotWindowMax)}
-		<div class="flex ps-[5.25rem] pt-4">
-			<Button
-				variant="ghost"
-				size="sm"
-				disabled={slotsQuery.isFetching}
-				onclick={moreTimes}
-				data-testid="publish-more-times"
-				><ThemeIcon role="add" class="size-4" />{m.postmovo_publish_more_times()}</Button
-			>
-		</div>
-	{/if}
-{/snippet}
-
-{#snippet draftsView()}
-	{#if listedDrafts.length === 0 && tab === 'approvals'}
-		<EmptyState
-			themeIconRole="check"
-			title={m.postmovo_publish_approvals_empty()}
-			description={m.postmovo_publish_approvals_empty_hint()}
-			variant="muted"
-		/>
-	{:else if listedDrafts.length === 0}
-		<EmptyState
-			themeIconRole="file"
-			title={m.activity_empty_drafts_title()}
-			actionLabel={canEdit ? m.common_new_post() : undefined}
-			onAction={canEdit ? newPost : undefined}
-			variant="muted"
-		/>
-	{:else}
-		<div class="flex flex-col gap-3" data-testid="publish-drafts">
-			{#each listedDrafts as publication (publication.id)}
-				{@const destinations = publication.renditions ?? []}
-				{@const first = destinations.find(inChannel) ?? destinations[0]}
-				<PostCard
-					{publication}
-					tags={tagsFor(postTags.get(publication.id), tagList)}
-					rendition={first}
-					channel={first ? accountByID.get(first.social_account_id) : undefined}
-					channelName={first ? renditionChannelName(first) : m.common_untitled_post()}
-					href={postHref(publication)}
-					editable={canEdit}
-				>
-					{#snippet meta()}
-						{@render createdWithNote(publication)}
-						<time datetime={publication.updated_at}>{formatDateTime(publication.updated_at)}</time>
-						{#if destinations.length > 1}<span
-								>{m.postmovo_publish_more_channels({ count: destinations.length - 1 })}</span
-							>{/if}
-					{/snippet}
-					{#snippet actions()}
-						{#if canEdit}
-							<Button variant="outline" size="sm" href={postHref(publication)} data-composer-modal
-								><ThemeIcon role="edit" class="size-4" />{m.common_edit()}</Button
-							>
-							{#if settingsLoaded && publication.status === 'draft'}
-								<Button variant="outline" size="sm" onclick={() => planDraft(publication)}
-									>{m.compose_schedule()}</Button
-								>
-							{/if}
-							{#if destinations.length > 0}
-								<Button
-									size="sm"
-									disabled={busy !== ''}
-									onclick={() => void queueDraft(publication)}
-									>{m.postmovo_publish_add_to_queue()}</Button
-								>
-							{/if}
-						{/if}
-						{@render menu(publication)}
-					{/snippet}
-				</PostCard>
-			{/each}
-		</div>
-		{@render loadMore(draftQuery)}
-	{/if}
-{/snippet}
-
-{#snippet failedCard(publication: Publication, rendition: Rendition)}
-	{@const recovery = deliveryRecoveryAction(rendition.delivery, rendition.status)}
-	{@const platform = renditionChannelName(rendition)}
-	<PostCard
-		{publication}
-		tags={tagsFor(postTags.get(publication.id), tagList)}
-		{rendition}
-		channel={accountByID.get(rendition.social_account_id)}
-		channelName={platform}
-		href={postHref(publication)}
-		tone="error"
-	>
-		{#snippet meta()}
-			{#if recovery === 'reconcile'}
-				<span class="font-medium text-foreground"
-					>{m.postmovo_publish_checking({ platform: rendition.platform })}</span
-				>
-				<span>{m.postmovo_publish_checking_hint({ platform: rendition.platform })}</span>
-			{:else}
-				<span class="font-medium text-destructive"
-					>{m.postmovo_publish_failed_at({
-						time: formatDateTime(publication.actual_run_at || renditionTime(publication, rendition))
-					})}</span
-				>
-				{#if rendition.error_message}<span class="text-foreground">{rendition.error_message}</span
-					>{/if}
-			{/if}
-			{@render createdWithNote(publication)}
-		{/snippet}
-		{#snippet actions()}
-			{#if canEdit}
-				{#if recovery === 'manual_resolution' && canConnect}
-					<Button
-						variant="outline"
-						size="sm"
-						onclick={() => void reconnect(rendition.social_account_id)}
-						>{m.postmovo_publish_reconnect_channel()}</Button
-					>
-				{/if}
-				{#if recovery === 'retry' && needsEdit(rendition)}
-					<Button size="sm" onclick={() => void editAndRetry(publication)}
-						>{m.publication_delivery_edit_retry()}</Button
-					>
-				{:else if recovery === 'retry' || recovery === 'manual_resolution'}
-					<!-- After a reconnect the same post can go out again (#50). -->
-					<Button
-						size="sm"
-						disabled={busy !== ''}
-						onclick={() => void retry(publication, rendition)}
-						>{m.publication_delivery_retry()}</Button
-					>
-				{/if}
-				<Button variant="ghost" size="sm" onclick={() => void dismissFailure(publication)}
-					>{m.common_dismiss()}</Button
-				>
-			{/if}
-			{@render menu(publication)}
-		{/snippet}
-	</PostCard>
-{/snippet}
-
-{#snippet sentView()}
-	{#if failedCards.length > 0}
-		<section aria-labelledby="publish-needs-attention" class="mb-8">
-			<h2 id="publish-needs-attention" class="mb-2 text-sm font-semibold">
-				{m.common_needs_attention()}
+	{#if tab === 'queue' && canEdit && freeTimes.length > 0}
+		<section
+			aria-labelledby="publish-free-times"
+			class="mb-4 flex flex-wrap items-center gap-2"
+			data-testid="publish-free-times"
+		>
+			<h2 id="publish-free-times" class="me-1 text-xs font-medium text-muted-foreground">
+				{m.postmovo_posts_free_times()}
 			</h2>
-			<div class="flex flex-col gap-3" data-testid="publish-needs-attention">
-				{#each failedCards as card (card.rendition.id)}
-					{@render failedCard(card.publication, card.rendition)}
-				{/each}
-			</div>
-			{@render loadMore(failedQuery)}
+			{#each freeTimes as slot (slot.key)}
+				{@render freeTime(slot)}
+			{/each}
+			{#if queue.hidden > 0 || slotDays < slotWindowMax}
+				<Button
+					variant="ghost"
+					size="sm"
+					disabled={slotsQuery.isFetching}
+					onclick={moreTimes}
+					data-testid="publish-more-times"
+					><ThemeIcon role="add" class="size-4" />{m.postmovo_publish_more_times()}</Button
+				>
+			{/if}
 		</section>
 	{/if}
-	<section aria-labelledby="publish-sent">
-		<h2 id="publish-sent" class={failedCards.length > 0 ? 'mb-2 text-sm font-semibold' : 'sr-only'}>
-			{m.messages_sent_status()}
-		</h2>
-		{#if sentCards.length === 0}
-			<EmptyState
-				themeIconRole="file"
-				title={m.activity_empty_published_title()}
-				variant="muted"
-				headingLevel={3}
-			/>
-		{:else}
-			<div class="flex flex-col gap-3" data-testid="publish-sent-list">
-				{#each sentDays as group (group.day)}
-					{#if group.day}
-						<h3 class="mt-3 text-sm font-semibold first:mt-0">{dayLabel(group.day)}</h3>
-					{/if}
-					{#each group.cards as card (card.rendition.id)}
-						{@const presence = networkPresence(card.rendition)}
-						{@const gone = offNetwork(card.rendition)}
-						<PostCard
-							tone={gone ? 'muted' : 'default'}
-							publication={card.publication}
-							tags={tagsFor(postTags.get(card.publication.id), tagList)}
-							rendition={card.rendition}
-							channel={accountByID.get(card.rendition.social_account_id)}
-							channelName={renditionChannelName(card.rendition)}
-							href={postHref(card.publication)}
-						>
-							{#snippet stats()}
-								{#if !gone}
-									<!-- Every sent post shows its numbers; dashes until Insights has them. -->
-									{@const numbers =
-										sentNumbers.get(card.rendition.id) ?? (numbersQuery.isSuccess ? {} : undefined)}
-									{#if numbers}
-										<PostStats {numbers}>
-											{#snippet end()}
-												<Button
-													variant="ghost"
-													size="icon-sm"
-													href={resolveAppPath(
-														`/insights?channel=${encodeURIComponent(card.rendition.social_account_id)}`
-													)}
-													aria-label={m.postmovo_post_insights()}
-													title={m.postmovo_post_insights()}
-													><ThemeIcon role="analytics" class="size-4" /></Button
-												>
-											{/snippet}
-										</PostStats>
-									{/if}
-								{/if}
-							{/snippet}
-							{#snippet meta()}
-								<span
-									>{m.postmovo_publish_published_at({
-										time: formatDateTime(
-											card.publication.actual_run_at ||
-												renditionTime(card.publication, card.rendition)
-										)
-									})}</span
-								>
-								{@render createdWithNote(card.publication)}
-								{@render networkNote(card.rendition, presence)}
-							{/snippet}
-							{#snippet actions()}
-								{@const postURL =
-									card.rendition.external_url || card.rendition.delivery?.external_url}
-								{#if postURL && !gone}
-									<Button
-										variant="outline"
-										size="sm"
-										href={postURL}
-										target="_blank"
-										rel="noopener noreferrer"
-										><ThemeIcon
-											role="external-link"
-											class="size-4"
-										/>{m.publication_view_on_platform({
-											platform: getPlatformName(card.rendition.platform)
-										})}</Button
-									>
-								{/if}
-								{#if canEdit}
-									<Button
-										variant="outline"
-										size="sm"
-										disabled={busy !== ''}
-										onclick={() => void duplicate(card.publication)}>{m.common_duplicate()}</Button
-									>
-								{/if}
-								{@render menu(card.publication, card.rendition)}
-							{/snippet}
-						</PostCard>
-					{/each}
-				{/each}
+	{#if rows.length === 0}
+		{@render emptyPosts()}
+	{:else if layout === 'grid'}
+		<div
+			class="grid [grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-3"
+			data-testid="posts-grid"
+			data-tab={tab}
+		>
+			{#each rows as row (row.publication.id)}
+				<PostGridCard
+					publication={row.publication}
+					channels={row.channels}
+					status={row.status}
+					tone={row.tone}
+					when={formatWhen(row.at)}
+					note={madeWith(row.publication)}
+					warning={row.warning}
+					error={row.error}
+					tags={tagsFor(postTags.get(row.publication.id), tagList)}
+					onopen={() => openPost(row.publication)}
+				>
+					{#snippet menu()}{@render postMenu(row.publication)}{/snippet}
+				</PostGridCard>
+			{/each}
+		</div>
+	{:else}
+		{#if selectedIds.length > 0}
+			<div
+				class="mb-2 flex flex-wrap items-center gap-2 rounded-lg border bg-muted/40 px-3 py-1.5 text-sm"
+				data-testid="posts-selection"
+			>
+				<span class="font-medium">{m.common_selected({ count: selectedIds.length })}</span>
+				<span class="ms-auto"></span>
+				<Button variant="ghost" size="sm" onclick={() => (selectedIds = [])}
+					>{m.video_editor_media_clear_selection()}</Button
+				>
+				<Button
+					variant="outline"
+					size="sm"
+					disabled={selectedPosts.length === 0}
+					onclick={() => (bulkDeleteOpen = true)}
+					><ThemeIcon role="delete" class="size-4" />{m.common_delete()}</Button
+				>
 			</div>
-			{@render loadMore(publishedQuery)}
 		{/if}
-	</section>
+		<PostTable
+			{rows}
+			{numbersOf}
+			{formatWhen}
+			selected={canEdit ? selectedIds : undefined}
+			onselect={canEdit ? (ids) => (selectedIds = ids) : undefined}
+			onopen={openPost}
+			menu={postMenu}
+		/>
+	{/if}
+	{@render loadMore(activeQuery)}
+	{#if tab === 'sent'}{@render loadMore(failedQuery)}{/if}
 {/snippet}
 
 <PageContainer
@@ -1274,7 +1290,6 @@
 	meta={channelAccount ? channelGoal : undefined}
 >
 	{#snippet actions()}
-		<PublishViewSwitch {view} />
 		{#if canEdit}
 			<Button variant="focal" class="max-md:hidden" onclick={newPost}>
 				<ThemeIcon role="add" class="size-4" />{m.common_new_post()}
@@ -1315,20 +1330,76 @@
 					{/each}
 				</nav>
 			</div>
-			<div class="flex flex-wrap items-center gap-2">
-				<ChannelFilter
+			<div class="flex flex-wrap items-center gap-2" data-testid="publish-toolbar">
+				<PostFilterMenu
 					{accounts}
-					selected={channels}
+					channels={pickedChannels}
 					channelName={(account) => channelName(account)}
-					onchange={selectChannels}
+					onchannels={selectChannels}
+					tags={tagList}
+					tagIds={tagFilter}
+					ontags={selectTags}
+					{source}
+					{sources}
+					onsource={(value) => setFilterParams({ source: value })}
+					range={view === 'list' ? range : ''}
+					onrange={(value) => setFilterParams({ when: value })}
+					dated={view === 'list'}
+					onclear={clearFilters}
 				/>
-				<TagFilter tags={tagList} selected={tagFilter} onchange={selectTags} />
+				{#if platforms.length > 1}
+					<Select.Root
+						type="single"
+						value={platform || 'all'}
+						onValueChange={(value) => setFilterParams({ platform: value === 'all' ? '' : value })}
+					>
+						<Select.Trigger
+							class="h-8 w-auto gap-1.5 text-sm [@media(pointer:coarse)]:h-11"
+							aria-label={m.calendar_platform_filter()}
+							data-testid="publish-platform"
+						>
+							{platform ? getPlatformName(platform) : m.postmovo_posts_all_platforms()}
+						</Select.Trigger>
+						<Select.Content align="start">
+							<Select.Item value="all">{m.postmovo_posts_all_platforms()}</Select.Item>
+							{#each platforms as id (id)}
+								<Select.Item value={id}>{getPlatformName(id)}</Select.Item>
+							{/each}
+						</Select.Content>
+					</Select.Root>
+				{/if}
+				{#if view === 'list'}
+					<Select.Root
+						type="single"
+						value={sort}
+						onValueChange={(value) =>
+							setFilterParams({
+								sort: value === (tab === 'queue' ? 'oldest' : 'newest') ? '' : value
+							})}
+					>
+						<Select.Trigger
+							class="h-8 w-auto gap-1.5 text-sm [@media(pointer:coarse)]:h-11"
+							aria-label={m.common_sort_by()}
+							data-testid="publish-sort"
+						>
+							{m.postmovo_posts_sort({
+								order: sortOptions.find((option) => option.id === sort)?.label() ?? ''
+							})}
+						</Select.Trigger>
+						<Select.Content align="start">
+							{#each sortOptions as option (option.id)}
+								<Select.Item value={option.id}>{option.label()}</Select.Item>
+							{/each}
+						</Select.Content>
+					</Select.Root>
+				{/if}
+				<PublishViewSwitch view={view === 'calendar' ? 'calendar' : layout} {layoutKey} />
 				<Input
 					type="search"
 					bind:value={search}
 					placeholder={m.common_search_posts()}
 					aria-label={m.common_search_posts()}
-					class="h-8 w-full sm:w-56"
+					class="h-8 w-full sm:ms-auto sm:w-56"
 					data-testid="publish-search"
 				/>
 				{#if settingsLoaded}
@@ -1372,21 +1443,19 @@
 			weekStartsOn={workspaceCtx.weekStartsOn}
 			{channel}
 			{channels}
-			matches={tagged}
+			matches={matchesPost}
 			tagsOf={(publication) => tagsFor(postTags.get(publication.id), tagList)}
 			{canEdit}
 			{accountByID}
 			{channelName}
 			{formatTime}
 			onNewPost={startSlotPost}
-			postActions={calendarActions}
+			onOpenPost={(item) => openPost(item.publication)}
 			undated={undatedDrafts}
 			draftHref={postHref}
 			onPlanDraft={planDraft}
 			undatedFooter={moreUndated}
 		/>
-	{:else if tab === 'queue'}
-		{@render queueView()}
 	{:else if tab === 'approvals' && approvalsLocked}
 		<PaidFeatureNotice
 			title={m.postmovo_paid_approvals_title()}
@@ -1394,12 +1463,30 @@
 			trialAvailable={plan.trialAvailable}
 			canManage={plan.canManage}
 		/>
-	{:else if tab === 'drafts' || tab === 'approvals'}
-		{@render draftsView()}
 	{:else}
-		{@render sentView()}
+		{@render postsView()}
 	{/if}
 </PageContainer>
+
+<PostDrawer
+	bind:open={drawerOpen}
+	row={drawerRow}
+	{workspaceId}
+	{timeZone}
+	{accountByID}
+	{channelName}
+	{formatDateTime}
+	tags={drawerRow ? tagsFor(postTags.get(drawerRow.publication.id), tagList) : []}
+	destination={destinationActions}
+	footer={drawerActions}
+/>
+
+<DestructiveConfirmDialog
+	bind:open={bulkDeleteOpen}
+	title={m.postmovo_posts_delete_selected({ count: selectedPosts.length })}
+	description={m.postmovo_posts_delete_selected_body()}
+	onConfirm={deleteSelected}
+/>
 
 {#if ConnectDialog}
 	<ConnectDialog
