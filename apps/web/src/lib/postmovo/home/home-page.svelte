@@ -118,6 +118,16 @@
 			return template ? [template] : [];
 		})
 	);
+	// Template cards show the starter as a post from the first channel.
+	const templateAuthor = $derived(
+		accounts[0]
+			? {
+					name: destinationAccountLabel(accounts[0]),
+					platform: accounts[0].platform,
+					avatarUrl: accounts[0].account_avatar_url
+				}
+			: undefined
+	);
 	const goalHref = $derived(
 		accounts[0] ? `/publications?channel=${encodeURIComponent(accounts[0].id)}` : '/publications'
 	);
@@ -510,6 +520,7 @@
 							icon={template.icon}
 							title={template.title()}
 							text={template.text()}
+							author={templateAuthor}
 							onopen={() => void openComposerWith(template.text())}
 						/>
 					{/each}

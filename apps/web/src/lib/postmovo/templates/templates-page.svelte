@@ -5,6 +5,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { createQuery } from '@tanstack/svelte-query';
+	import { workspaceAccountsQueryOptions } from '@openpost/query-catalog';
 	import { Button } from '@openpost/ui/components/button';
 	import { Input } from '@openpost/ui/components/input';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
@@ -18,6 +19,8 @@
 	import type { DestructiveActionOutcome } from '#lib/destructive-action-outcome.ts';
 	import { toUserMessage } from '#lib/errors.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import { queryAPI } from '#lib/query/api.ts';
+	import { destinationAccountLabel } from '#lib/components/account-presentation.ts';
 	import { getPlatformName } from '#lib/utils.ts';
 	import CreateTabs from '../create/create-tabs.svelte';
 	import { deleteTemplate, postTemplatesQueryOptions, type PostTemplate } from './api.ts';
@@ -27,10 +30,13 @@
 	import {
 		catalogTemplates,
 		categoryLabel,
+		audienceLabel,
 		filterCatalog,
+		isTemplateAudience,
 		isTemplateCategory,
 		isTemplateNetwork,
 		matchesSearch,
+		templateAudiences,
 		templateCategories,
 		templateNetworks,
 		type CatalogTemplate
@@ -44,6 +50,8 @@
 	const category = $derived(isTemplateCategory(categoryParam) ? categoryParam : '');
 	const networkParam = $derived(page.url.searchParams.get('network') ?? '');
 	const network = $derived(isTemplateNetwork(networkParam) ? networkParam : '');
+	const madeForParam = $derived(page.url.searchParams.get('for') ?? '');
+	const madeFor = $derived(isTemplateAudience(madeForParam) ? madeForParam : '');
 	let search = $state('');
 	const sourceOptions: { id: '' | 'mine'; label: () => string; icon: ThemeIconRole }[] = [
 		{ id: '', label: m.preview_explore, icon: 'eye' },
@@ -66,7 +74,7 @@
 		templateCategories
 			.map((id) => ({
 				id,
-				templates: filterCatalog(catalogTemplates, { search, category, network }).filter(
+				templates: filterCatalog(catalogTemplates, { search, category, network, madeFor }).filter(
 					(template) => template.category === id
 				)
 			}))
@@ -76,6 +84,23 @@
 		{ value: '', label: m.prompts_all_categories() },
 		...templateCategories.map((id) => ({ value: id, label: categoryLabel(id) }))
 	]);
+
+	const madeForOptions = $derived([
+		{ value: '', label: m.postmovo_tpl_made_for() },
+		...templateAudiences.map((id) => ({ value: id, label: audienceLabel(id) }))
+	]);
+	// A card shows the template as a post from the workspace's first channel.
+	const accountsQuery = createQuery(() => workspaceAccountsQueryOptions(queryAPI, workspaceId));
+	const author = $derived.by(() => {
+		const channel = accountsQuery.data?.[0];
+		return channel
+			? {
+					name: destinationAccountLabel(channel),
+					platform: channel.platform,
+					avatarUrl: channel.account_avatar_url
+				}
+			: undefined;
+	});
 
 	const ownQuery = createQuery(() => postTemplatesQueryOptions(workspaceId));
 	const own = $derived(
@@ -174,6 +199,13 @@
 	{#if !mine}
 		<div class="mt-6 flex flex-wrap items-center gap-2">
 			<AppSelect
+				value={madeFor}
+				options={madeForOptions}
+				ariaLabel={m.postmovo_tpl_made_for()}
+				class="w-full sm:w-44"
+				onValueChange={(value) => setParam('for', value)}
+			/>
+			<AppSelect
 				value={category}
 				options={categoryOptions}
 				ariaLabel={m.common_category()}
@@ -212,6 +244,7 @@
 							icon={template.icon}
 							title={template.title()}
 							text={template.text()}
+							{author}
 							onopen={() => openCatalog(template)}
 						/>
 					{/each}
@@ -251,6 +284,7 @@
 					icon="folder"
 					title={template.title}
 					text={template.body}
+					{author}
 					onopen={() => openOwn(template)}
 				/>
 			{/each}

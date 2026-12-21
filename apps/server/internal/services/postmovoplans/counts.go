@@ -76,3 +76,20 @@ func (s *Service) CheckAPIKeys(ctx context.Context, userID string) error {
 	}
 	return nil
 }
+
+// CheckChannelGroups rejects a new channel group on the Free plan, as
+// Buffer's: groups come with a paid plan or the trial. Groups a workspace
+// already has keep working.
+func (s *Service) CheckChannelGroups(ctx context.Context, workspaceID string) error {
+	standing, err := s.StandingOfWorkspace(ctx, workspaceID)
+	if errors.Is(err, ErrNoOrganization) || errors.Is(err, sql.ErrNoRows) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if standing.Plan == Free {
+		return &LimitError{Message: "Channel groups come with paid plans. Start the free trial or upgrade to add one."}
+	}
+	return nil
+}

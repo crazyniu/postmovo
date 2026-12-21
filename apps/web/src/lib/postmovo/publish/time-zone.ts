@@ -1,0 +1,22 @@
+// PostMovo fork: the time zone Publish shows its times in. It starts as the
+// workspace's; a person may view the queue and calendar in another one on
+// their device, as Buffer's time zone menu. Schedules stay in the workspace's.
+
+/** The zone's city, as the menu names it: "Asia/Taipei" is "Taipei". */
+export function zoneCity(zone: string): string {
+	return zone.split('/').at(-1)?.replaceAll('_', ' ') || zone;
+}
+
+function known(zone: string): boolean {
+	try {
+		new Intl.DateTimeFormat('en', { timeZone: zone });
+		return true;
+	} catch {
+		return false;
+	}
+}
+
+/** The zone to show: the stored choice while it is a real zone, else the workspace's. */
+export function viewTimeZone(stored: string | null, workspaceZone: string): string {
+	return stored && known(stored) ? stored : workspaceZone;
+}

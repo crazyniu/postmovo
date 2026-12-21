@@ -283,3 +283,17 @@ func (h *APITokenHandler) checkPlanAPIKeys(ctx context.Context, userID string) e
 	}
 	return planCountError(h.plans.CheckAPIKeys(ctx, userID))
 }
+
+// WithPlans keeps new channel groups to paid plans on an instance with plans.
+func (h *SocialSetHandler) WithPlans(entitlement any) *SocialSetHandler {
+	h.plans = planCounts(entitlement)
+	return h
+}
+
+// checkPlanChannelGroups applies the plan before another channel group is made.
+func (h *SocialSetHandler) checkPlanChannelGroups(ctx context.Context, workspaceID string) error {
+	if h.plans == nil {
+		return nil
+	}
+	return planCountError(h.plans.CheckChannelGroups(ctx, workspaceID))
+}
