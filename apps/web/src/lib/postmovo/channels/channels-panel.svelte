@@ -22,6 +22,8 @@
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { showToast } from '#lib/toast.ts';
 	import { getPlatformName } from '#lib/utils.ts';
+	import { planDialog } from '../billing/plan-dialog-state.svelte.ts';
+	import { createPlanStanding } from '../billing/plan-standing.svelte.ts';
 	import { queuePausesQueryOptions } from '../shell.ts';
 	import ChannelRow from './channel-row.svelte';
 	import { connectedAccountKind } from './connect-grid.ts';
@@ -36,6 +38,12 @@
 		enabled: Boolean(workspaceId)
 	}));
 	const channels = $derived(accounts.data ?? []);
+	// Buffer's "Get to know your plan" and "3/3 channels connected", for
+	// organizations that do not pay yet.
+	const plan = createPlanStanding(() => workspaceId);
+	const planShown = $derived(plan.loaded && plan.enabled && !plan.paid);
+	const usedChannels = $derived(plan.usedChannels ?? channels.length);
+	const channelLimit = $derived(planShown && !plan.trialActive ? plan.channelLimit : undefined);
 	const pauses = createQuery(() => ({
 		...queuePausesQueryOptions(workspaceId),
 		enabled: Boolean(workspaceId)
@@ -92,14 +100,56 @@
 	}
 </script>
 
-<div class="mb-6 flex flex-wrap items-center gap-3">
-	<p class="min-w-0 flex-1 text-sm text-muted-foreground">
-		{#if accounts.isSuccess}
-			{channels.length === 1
-				? m.postmovo_channels_summary_one({ count: 1 })
-				: m.postmovo_channels_summary({ count: channels.length })}
+{#if planShown}
+	<section class="mb-6 rounded-xl bg-muted/60 p-4" data-testid="channels-plan-card">
+		<h2 class="flex items-center gap-2 text-sm font-semibold">
+			<ThemeIcon role="launch" class="size-4" />{m.postmovo_plan_know_title()}
+		</h2>
+		<p class="mt-1 text-sm text-muted-foreground">
+			{#if plan.trialActive}
+				{plan.trialDaysLeft > 1
+					? m.postmovo_plan_current_trial({ days: plan.trialDaysLeft })
+					: m.postmovo_plan_current_trial_one()}
+			{:else}
+				{m.postmovo_plan_current_free({ count: plan.channelLimit ?? 0 })}
+			{/if}
+		</p>
+		{#if plan.canManage}
+			<Button variant="outline" size="sm" class="mt-3" onclick={() => planDialog.show()}>
+				{m.postmovo_plan_upgrade()}
+			</Button>
 		{/if}
-	</p>
+	</section>
+{/if}
+
+<div class="mb-6 flex flex-wrap items-center gap-3">
+	<div class="flex min-w-0 flex-1 items-center gap-3 text-sm text-muted-foreground">
+		{#if accounts.isSuccess}
+			{#if channelLimit !== undefined}
+				<p class="font-medium text-foreground" data-testid="channels-usage">
+					{m.postmovo_usage_title({ used: usedChannels, limit: channelLimit })}
+				</p>
+				{#if channelLimit <= 12}
+					<span class="flex gap-1" aria-hidden="true">
+						{#each Array.from({ length: channelLimit }, (_, index) => index) as index (index)}
+							<span
+								class={[
+									'h-1.5 w-5 rounded-full',
+									index < usedChannels ? 'bg-primary' : 'bg-muted-foreground/25'
+								]}
+							></span>
+						{/each}
+					</span>
+				{/if}
+			{:else}
+				<p>
+					{channels.length === 1
+						? m.postmovo_channels_summary_one({ count: 1 })
+						: m.postmovo_channels_summary({ count: channels.length })}
+				</p>
+			{/if}
+		{/if}
+	</div>
 	{#if canConnect && channels.length}
 		<Button variant="focal" onclick={() => openConnect()}>
 			<ThemeIcon role="add" class="size-4" />{m.postmovo_sidebar_connect_channel()}

@@ -13,6 +13,7 @@
 	import DestructiveConfirmDialog from '#lib/components/destructive-confirm-dialog.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import PageContainer from '#lib/components/page-container.svelte';
+	import SaveViewButton from '#lib/postmovo/views/save-view-button.svelte';
 	import NetworkMark from '#lib/postmovo/network-mark.svelte';
 	import type { DestructiveActionOutcome } from '#lib/destructive-action-outcome.ts';
 	import { toUserMessage } from '#lib/errors.ts';
@@ -122,6 +123,9 @@
 </script>
 
 <PageContainer title={m.common_create()} themeIconRole="idea" contentLayout="document">
+	{#snippet trailing()}
+		<SaveViewButton />
+	{/snippet}
 	{#snippet actions()}
 		<Button variant="focal" onclick={() => openEditor()}>
 			<ThemeIcon role="add" class="size-4" />{m.postmovo_tpl_new()}

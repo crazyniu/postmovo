@@ -52,6 +52,9 @@
 	import { tagAssignmentsQueryOptions, tagsQueryOptions } from '../tags/api.ts';
 	import PostTagsDialog from '../tags/post-tags-dialog.svelte';
 	import TagFilter from '../tags/tag-filter.svelte';
+	import { Zap } from '@lucide/svelte';
+	import PaidFeatureNotice from '../billing/paid-feature-notice.svelte';
+	import { createPlanStanding } from '../billing/plan-standing.svelte.ts';
 	import { matchesTags, tagIndex, tagsFor } from '../tags/tags.ts';
 	import ChannelGoal from './channel-goal.svelte';
 	import SaveViewButton from '#lib/postmovo/views/save-view-button.svelte';
@@ -235,6 +238,19 @@
 				tagged(publication) && (!channels || (publication.renditions ?? []).some(inChannel))
 		)
 	);
+	// Buffer's Approvals tab: drafts sent for approval that are not approved
+	// yet. Approval comes with the Team plan, as Buffer's.
+	const plan = createPlanStanding(() => workspaceId);
+	const approvalsLocked = $derived(plan.enabled && plan.plan !== 'team');
+	const waitingApproval = $derived(
+		drafts.filter(
+			(publication) =>
+				publication.review_state === 'pending' ||
+				publication.review_state === 'needs_review' ||
+				publication.review_state === 'changes_requested'
+		)
+	);
+	const listedDrafts = $derived(tab === 'approvals' ? waitingApproval : drafts);
 	// The calendar's "No date" list: drafts that have no day yet.
 	const undatedDrafts = $derived(
 		drafts.filter((publication) => publication.status === 'draft' && !publication.scheduled_at)
@@ -303,11 +319,13 @@
 					? channels.reduce((sum, id) => sum + (queuedCounts.get(id) ?? 0), 0)
 					: [...queuedCounts.values()].reduce((sum, count) => sum + count, 0),
 		drafts: filtering ? drafts.length : total(draftQuery),
+		approvals: waitingApproval.length,
 		sent: filtering ? sentCards.length : total(publishedQuery)
 	});
 	const tabs: { id: PublishTab; label: () => string }[] = [
 		{ id: 'queue', label: m.postmovo_publish_queue },
 		{ id: 'drafts', label: m.common_drafts },
+		{ id: 'approvals', label: m.postmovo_publish_approvals },
 		{ id: 'sent', label: m.messages_sent_status }
 	];
 
@@ -317,7 +335,7 @@
 	const zoneName = $derived(timeZone.split('/').at(-1)?.replaceAll('_', ' ') ?? timeZone);
 
 	const activeQuery = $derived(
-		tab === 'queue' ? scheduledQuery : tab === 'drafts' ? draftQuery : publishedQuery
+		tab === 'queue' ? scheduledQuery : tab === 'sent' ? publishedQuery : draftQuery
 	);
 	const initialLoading = $derived(
 		Boolean(workspaceId) && (accountsQuery.isPending || (view === 'list' && activeQuery.isPending))
@@ -1000,7 +1018,14 @@
 {/snippet}
 
 {#snippet draftsView()}
-	{#if drafts.length === 0}
+	{#if listedDrafts.length === 0 && tab === 'approvals'}
+		<EmptyState
+			themeIconRole="check"
+			title={m.postmovo_publish_approvals_empty()}
+			description={m.postmovo_publish_approvals_empty_hint()}
+			variant="muted"
+		/>
+	{:else if listedDrafts.length === 0}
 		<EmptyState
 			themeIconRole="file"
 			title={m.activity_empty_drafts_title()}
@@ -1010,7 +1035,7 @@
 		/>
 	{:else}
 		<div class="flex flex-col gap-3" data-testid="publish-drafts">
-			{#each drafts as publication (publication.id)}
+			{#each listedDrafts as publication (publication.id)}
 				{@const destinations = publication.renditions ?? []}
 				{@const first = destinations.find(inChannel) ?? destinations[0]}
 				<PostCard
@@ -1268,9 +1293,19 @@
 							data-testid={`publish-tab-${item.id}`}
 						>
 							{item.label()}
-							<span class="rounded-full bg-muted px-1.5 text-xs text-muted-foreground tabular-nums"
-								>{tabCounts[item.id]}</span
-							>
+							{#if item.id === 'approvals' && approvalsLocked}
+								<span
+									class="grid size-5 place-items-center rounded-md bg-primary/10 text-primary"
+									title={m.postmovo_plan_x_paid()}
+								>
+									<Zap class="size-3" aria-hidden="true" />
+								</span>
+							{:else}
+								<span
+									class="rounded-full bg-muted px-1.5 text-xs text-muted-foreground tabular-nums"
+									>{tabCounts[item.id]}</span
+								>
+							{/if}
 						</a>
 					{/each}
 				</nav>
@@ -1361,7 +1396,14 @@
 		/>
 	{:else if tab === 'queue'}
 		{@render queueView()}
-	{:else if tab === 'drafts'}
+	{:else if tab === 'approvals' && approvalsLocked}
+		<PaidFeatureNotice
+			title={m.postmovo_paid_approvals_title()}
+			body={m.postmovo_paid_approvals_body()}
+			trialAvailable={plan.trialAvailable}
+			canManage={plan.canManage}
+		/>
+	{:else if tab === 'drafts' || tab === 'approvals'}
 		{@render draftsView()}
 	{:else}
 		{@render sentView()}

@@ -3,6 +3,7 @@
 	// scorecard, what goes out next, comments waiting for a reply and a few
 	// templates. Everything links into Publish, Community and Create.
 	import { onDestroy } from 'svelte';
+	import { Sprout } from '@lucide/svelte';
 	import { createInfiniteQuery, createQuery } from '@tanstack/svelte-query';
 	import {
 		activityPublicationsInfiniteQueryOptions,
@@ -293,10 +294,7 @@
 	{/if}
 {/snippet}
 
-<div
-	class="flex w-full flex-col gap-4 px-4 py-6 md:px-8"
-	data-testid="postmovo-home"
->
+<div class="flex w-full flex-col gap-4 px-4 py-6 md:px-8" data-testid="postmovo-home">
 	<header class="flex items-center gap-3">
 		<span
 			class="grid size-10 shrink-0 place-items-center rounded-lg bg-muted text-xl"
@@ -388,7 +386,9 @@
 				label={m.postmovo_scorecard_streak()}
 				hint={m.postmovo_scorecard_streak_hint()}
 				badge={scorecard?.streak.on_track ? onTrack : undefined}
-			/>
+			>
+				{#snippet mark()}<Sprout class="size-5" aria-hidden="true" />{/snippet}
+			</ScoreCard>
 			<ScoreCard
 				icon="calendar"
 				tone="bg-warning/15 text-warning-foreground"

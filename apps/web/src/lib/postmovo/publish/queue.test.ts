@@ -138,6 +138,7 @@ describe('Publish queue', () => {
 		expect(tab('')).toBe('queue');
 		expect(tab('?tab=scheduled')).toBe('queue');
 		expect(tab('?tab=drafts')).toBe('drafts');
+		expect(tab('?tab=approvals')).toBe('approvals');
 		expect(tab('?tab=failed')).toBe('sent');
 		expect(tab('?status=published')).toBe('sent');
 	});
