@@ -34,6 +34,7 @@
 	import { requestDestructiveAction } from '#lib/destructive-action.ts';
 	import { toUserMessage } from '#lib/errors.ts';
 	import { getLocaleTag } from '#lib/i18n.ts';
+	import { timeLocale } from '#lib/postmovo/preferences/personal.svelte.ts';
 	import { publicationStatusLabel } from '#lib/publication-status.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import {
@@ -528,7 +529,7 @@
 	}
 
 	function formatTime(at: string) {
-		return new Date(at).toLocaleTimeString(getLocaleTag(), {
+		return new Date(at).toLocaleTimeString(timeLocale(), {
 			hour: 'numeric',
 			minute: '2-digit',
 			timeZone
@@ -544,7 +545,7 @@
 	}
 	function formatDateTime(at: string | undefined) {
 		if (!at) return '';
-		return new Date(at).toLocaleString(getLocaleTag(), {
+		return new Date(at).toLocaleString(timeLocale(), {
 			month: 'short',
 			day: 'numeric',
 			hour: 'numeric',
@@ -555,7 +556,7 @@
 	// A card's date, with the zone it is shown in.
 	function formatWhen(at: string) {
 		if (!at) return '';
-		return new Date(at).toLocaleString(getLocaleTag(), {
+		return new Date(at).toLocaleString(timeLocale(), {
 			month: 'short',
 			day: 'numeric',
 			hour: 'numeric',
@@ -565,7 +566,7 @@
 		});
 	}
 	function formatSlot(at: string) {
-		return new Date(at).toLocaleString(getLocaleTag(), {
+		return new Date(at).toLocaleString(timeLocale(), {
 			weekday: 'short',
 			hour: 'numeric',
 			minute: '2-digit',

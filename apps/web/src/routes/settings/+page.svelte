@@ -33,10 +33,12 @@
 
 	const settingsPanelLoaders = {
 		profile: () => import('#lib/components/settings/ProfileSettingsTab.svelte'),
-		preferences: () => import('#lib/components/settings/PreferencesSettingsTab.svelte'),
+		// PostMovo fork: Buffer's Preferences layout and settings.
+		preferences: () => import('#lib/postmovo/preferences/preferences-panel.svelte'),
 		notifications: () => import('#lib/components/notification-preferences.svelte'),
 		security: () => import('#lib/components/settings/SecuritySettingsTab.svelte'),
-		developer: () => import('#lib/components/settings/DeveloperSettingsTab.svelte'),
+		// PostMovo fork: Buffer's API page replaces the developer tab's token form.
+		developer: () => import('#lib/postmovo/api/api-panel.svelte'),
 		integrations: () => import('#lib/postmovo/integrations/integrations-panel.svelte'),
 		refer: () => import('#lib/postmovo/referral/referral-panel.svelte'),
 		apps: () => import('#lib/postmovo/apps/apps-panel.svelte'),
@@ -55,7 +57,7 @@
 		webhooks: () => import('#lib/postmovo/webhooks/webhooks-panel.svelte'),
 		people: () => import('#lib/components/organization-people-settings.svelte'),
 		branding: () => import('#lib/components/settings/OrganizationBrandingSettings.svelte'),
-		plans: () => import('#lib/postmovo/billing/plans-panel.svelte'),
+		plans: () => import('#lib/postmovo/billing/billing-panel.svelte'),
 		plan: () => import('#lib/components/settings/BillingSettingsTab.svelte'),
 		sso: () => import('#lib/components/organization-sso-settings.svelte'),
 		audit: () => import('#lib/components/organization-audit-settings.svelte'),

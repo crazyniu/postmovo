@@ -26,8 +26,8 @@ import (
 // workspace_webhook_deliveries (9009), connect_links (9010), channel_posting_goals (9011),
 // channel_positions (9012), network_post_deletions (9013); 9014 adds none; snippets (9015),
 // workspace_external_ids (9016), organization_plans (9017), referral_codes and
-// referrals (9018), saved_views (9019), and idea_board_starters (9020).
-const v8Tables = 255
+// referrals (9018), saved_views (9019), idea_board_starters (9020), and api_usage_buckets (9021).
+const v8Tables = 256
 
 func appliedSchemaVersions(t *testing.T, db *bun.DB) []int64 {
 	t.Helper()

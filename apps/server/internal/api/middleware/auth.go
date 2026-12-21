@@ -264,6 +264,8 @@ func (a *JWTAuthenticator) AuthenticateBearer(ctx context.Context, token string)
 type CompositeService struct {
 	jwt       Authenticator
 	apiTokens *apitokens.Service
+	// PostMovo fork: counts API key requests against the owner's plan.
+	usage APIUsageRecorder
 }
 
 func NewCompositeServiceWithSessions(
@@ -292,6 +294,10 @@ func (s *CompositeService) AuthenticateBearer(ctx context.Context, token string)
 			return nil, apiErr
 		}
 		return nil, authenticationUnavailableError(apiErr)
+	}
+	// PostMovo fork: a key's request counts against its owner's plan.
+	if err := s.recordAPIUsage(ctx, apiPrincipal.UserID); err != nil {
+		return nil, err
 	}
 	return &Principal{
 		UserID:          apiPrincipal.UserID,
@@ -341,6 +347,10 @@ func AuthMiddleware(api huma.API, authenticator Authenticator) func(ctx huma.Con
 				_ = huma.WriteErr(api, ctx, http.StatusServiceUnavailable, "authentication is temporarily unavailable")
 				return
 			}
+			// PostMovo fork: the plan's API request limit answers 429.
+			if writeAPIRateLimited(api, ctx, err) {
+				return
+			}
 			writeUnauthorized(api, ctx, "invalid or expired token")
 			return
 		}
@@ -379,6 +389,10 @@ func OptionalAuthMiddleware(api huma.API, authenticator Authenticator) func(ctx 
 			}
 			if isAuthenticationUnavailable(err) {
 				_ = huma.WriteErr(api, ctx, http.StatusServiceUnavailable, "authentication is temporarily unavailable")
+				return
+			}
+			// PostMovo fork: the plan's API request limit answers 429.
+			if writeAPIRateLimited(api, ctx, err) {
 				return
 			}
 			next(ctx)
@@ -570,6 +584,11 @@ func BearerMiddleware(authenticator Authenticator, operationID ...string) echo.M
 				}
 				if isAuthenticationUnavailable(err) {
 					return c.JSON(http.StatusServiceUnavailable, map[string]string{string(errorKey): "authentication is temporarily unavailable"})
+				}
+				// PostMovo fork: the plan's API request limit answers 429.
+				if message, retryAfter, limited := apiRateLimited(err); limited {
+					c.Response().Header().Set("Retry-After", retryAfterSeconds(retryAfter))
+					return c.JSON(http.StatusTooManyRequests, map[string]string{string(errorKey): message})
 				}
 				return echoUnauthorized(c, "invalid or expired token")
 			}

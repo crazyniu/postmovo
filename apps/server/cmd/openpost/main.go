@@ -395,6 +395,10 @@ func main() {
 		entitlementService = postmovoplans.NewService(db)
 	}
 	authenticator := apimiddleware.NewCompositeServiceWithSessions(authService, apiTokenService, sessionService)
+	// PostMovo fork: an instance that sells plans meters API key requests.
+	if plans, ok := entitlementService.(*postmovoplans.Service); ok {
+		authenticator.WithAPIUsage(plans)
+	}
 	cliAuthService := cliauth.NewService(db, apiTokenService)
 	mcpOAuthService := mcpoauth.NewService(db, apiTokenService)
 	externalApplicationService := externalapps.NewService(db, apiTokenService, cfg.PublicURL)

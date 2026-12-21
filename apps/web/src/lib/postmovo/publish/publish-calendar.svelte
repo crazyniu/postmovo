@@ -24,6 +24,7 @@
 	import { toUserMessage } from '#lib/errors.ts';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import { getLocaleTag } from '#lib/i18n.ts';
+	import { timeLocale } from '#lib/postmovo/preferences/personal.svelte.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { schedulingQueryAPI } from '#lib/query/scheduling.ts';
 	import { showToast } from '#lib/toast.ts';
@@ -233,13 +234,13 @@
 		month: [m.calendar_previous, m.calendar_next]
 	} satisfies Record<CalendarMode, [() => string, () => string]>;
 	function hourLabel(hour: number) {
-		return new Date(Date.UTC(2026, 0, 1, hour)).toLocaleTimeString(getLocaleTag(), {
+		return new Date(Date.UTC(2026, 0, 1, hour)).toLocaleTimeString(timeLocale(), {
 			hour: 'numeric',
 			timeZone: 'UTC'
 		});
 	}
 	function slotLabel(at: Date) {
-		return at.toLocaleString(getLocaleTag(), {
+		return at.toLocaleString(timeLocale(), {
 			weekday: 'short',
 			day: 'numeric',
 			hour: 'numeric',
@@ -390,7 +391,7 @@
 				renditionTitle(item.rendition) ||
 				postText(item.publication, item.rendition) ||
 				m.common_untitled_post();
-			const date = new Date(at).toLocaleString(getLocaleTag(), {
+			const date = new Date(at).toLocaleString(timeLocale(), {
 				dateStyle: 'medium',
 				timeStyle: 'short',
 				timeZone
@@ -434,7 +435,7 @@
 			);
 			if (!saved) return;
 			refreshPublishViews(draft.workspace_id);
-			const date = new Date(at).toLocaleString(getLocaleTag(), {
+			const date = new Date(at).toLocaleString(timeLocale(), {
 				dateStyle: 'medium',
 				timeStyle: 'short',
 				timeZone

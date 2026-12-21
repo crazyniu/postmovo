@@ -1191,6 +1191,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api-usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the caller's API usage
+         * @description Requests the caller's API keys and AI connections made in the last 15 minutes, 24 hours and 30 days, against their plan's limits.
+         */
+        get: operations["get-api-usage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/app-branding/{workspace_id}": {
         parameters: {
             query?: never;
@@ -1223,6 +1243,64 @@ export interface paths {
         get: operations["get-app-branding-image"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/app-clients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the caller's app clients */
+        get: operations["list-app-clients"];
+        put?: never;
+        /**
+         * Register an app client
+         * @description Registers an OAuth client that lets other people connect their PostMovo accounts to the caller's app. Needs a browser session.
+         */
+        post: operations["create-app-client"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/app-clients/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete an app client
+         * @description Revokes the client and every connection made through it.
+         */
+        delete: operations["delete-app-client"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/app-clients/{id}/secret": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Replace an app client's secret */
+        post: operations["rotate-app-client-secret"];
         delete?: never;
         options?: never;
         head?: never;
@@ -8287,6 +8365,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/workspaces/{id}/plan/billing-email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set where invoices go
+         * @description Stores the organization's billing email. Needs workspace admin access.
+         */
+        put: operations["set-plan-billing-email"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/workspaces/{id}/plan/trial": {
         parameters: {
             query?: never;
@@ -8545,6 +8643,8 @@ export interface components {
             prompts: components["schemas"]["AIPromptResponse"][] | null;
         };
         APITokenResponse: {
+            /** @description Client the token was issued to; empty for a key the person created */
+            client_id?: string;
             /** @description Creation time */
             created_at: string;
             /** @description Token expiry time. Omitted when the token never expires. */
@@ -8572,6 +8672,53 @@ export interface components {
             token_prefix: string;
             /** @description Optional workspace ID this token is limited to */
             workspace_id?: string;
+        };
+        APIUsageOutputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/APIUsageOutputBody.json
+             */
+            readonly $schema?: string;
+            /**
+             * Format: int64
+             * @description API keys the person keeps. Absent when unlimited.
+             */
+            api_keys?: number;
+            /**
+             * Format: int64
+             * @description App clients the person keeps. Absent when unlimited.
+             */
+            app_clients?: number;
+            /** @description Requests in the last 24 hours */
+            day: components["schemas"]["APIUsageWindow"];
+            /** @description False when this instance has no plans: requests are not counted or limited */
+            metered: boolean;
+            /** @description Requests in the last 30 days */
+            month: components["schemas"]["APIUsageWindow"];
+            /**
+             * Format: int64
+             * @description The most 30-day requests the plan allows
+             */
+            month_cap: number;
+            /**
+             * Format: int64
+             * @description 30-day requests the plan adds per connected channel
+             */
+            month_per_channel: number;
+            /**
+             * @description The plan the limits come from
+             * @enum {string}
+             */
+            plan: "free" | "essentials" | "team";
+            /** @description Requests in the last 15 minutes */
+            quarter_hour: components["schemas"]["APIUsageWindow"];
+        };
+        APIUsageWindow: {
+            /** Format: int64 */
+            limit: number;
+            /** Format: int64 */
+            used: number;
         };
         AbortMediaUploadSessionInputBody: {
             /**
@@ -9248,6 +9395,26 @@ export interface components {
             /** Format: int64 */
             expected_revision: number;
             profile: components["schemas"]["AppBrandingProfileInput"];
+        };
+        AppClientResponse: {
+            allowed_scopes: string[] | null;
+            client_id: string;
+            /** @enum {string} */
+            client_type: "public" | "confidential";
+            created_at: string;
+            id: string;
+            name: string;
+            redirect_uris: string[] | null;
+        };
+        AppClientSecretOutputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/AppClientSecretOutputBody.json
+             */
+            readonly $schema?: string;
+            /** @description Replacement secret. Returned once. */
+            client_secret: string;
         };
         AppendProviderApprovalReviewInputBody: {
             /**
@@ -10660,6 +10827,33 @@ export interface components {
             item: components["schemas"]["APITokenResponse"];
             /** @description Raw API token. Returned once and never stored in plaintext. */
             token: string;
+        };
+        CreateAppClientInputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/CreateAppClientInputBody.json
+             */
+            readonly $schema?: string;
+            allowed_scopes: string[] | null;
+            /**
+             * @description Confidential clients keep a secret on a server; public clients use PKCE only
+             * @enum {string}
+             */
+            client_type: "public" | "confidential";
+            name: string;
+            redirect_uris: string[] | null;
+        };
+        CreateAppClientOutputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/CreateAppClientOutputBody.json
+             */
+            readonly $schema?: string;
+            client: components["schemas"]["AppClientResponse"];
+            /** @description Confidential client secret. Returned once. */
+            client_secret?: string;
         };
         CreateBillingCheckoutInputBody: {
             /**
@@ -14287,6 +14481,17 @@ export interface components {
             switch_at?: string;
             targets?: components["schemas"]["TrackedLinkTarget"][] | null;
         };
+        ListAppClientsOutputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/ListAppClientsOutputBody.json
+             */
+            readonly $schema?: string;
+            clients: components["schemas"]["AppClientResponse"][] | null;
+            /** @description Scopes an app client can ask for */
+            scopes: string[] | null;
+        };
         ListChannelFreeSlotsOutputBody: {
             /**
              * Format: uri
@@ -15777,6 +15982,8 @@ export interface components {
             readonly $schema?: string;
             /** @enum {string} */
             billing_cycle: "monthly" | "yearly";
+            /** @description Where invoices go; the organization owner's address until one is set. Only for callers who can manage the plan. */
+            billing_email?: string;
             /** @description Whether the caller may claim the trial */
             can_manage: boolean;
             /** @description Whether paid plans can be bought here */
@@ -15793,6 +16000,11 @@ export interface components {
             locked_account_ids: string[] | null;
             /**
              * Format: int64
+             * @description People in the organization
+             */
+            members: number;
+            /**
+             * Format: int64
              * @description Channels a paid plan pays for
              */
             paid_channels: number;
@@ -15804,6 +16016,16 @@ export interface components {
             trial: components["schemas"]["PlanTrial"];
         };
         PlanLimits: {
+            /**
+             * Format: int64
+             * @description API keys a person keeps. Absent when unlimited.
+             */
+            api_keys?: number;
+            /**
+             * Format: int64
+             * @description App clients a person keeps. Absent when unlimited.
+             */
+            app_clients?: number;
             /**
              * Format: int64
              * @description Connected channels. Absent when unlimited.
@@ -19110,6 +19332,16 @@ export interface components {
             revision: string;
             storage: string;
             workspace_id: string;
+        };
+        SetBillingEmailInputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/SetBillingEmailInputBody.json
+             */
+            readonly $schema?: string;
+            /** @description Where invoices go. Empty goes back to the organization owner's address. */
+            email: string;
         };
         SetChannelOrderInputBody: {
             /**
@@ -26943,6 +27175,35 @@ export interface operations {
             };
         };
     };
+    "get-api-usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIUsageOutputBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
     "get-app-branding": {
         parameters: {
             query?: never;
@@ -27136,6 +27397,229 @@ export interface operations {
             };
             /** @description Service Unavailable */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "list-app-clients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListAppClientsOutputBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "create-app-client": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAppClientInputBody"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreateAppClientOutputBody"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Payment Required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "delete-app-client": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description App client ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "rotate-app-client-secret": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description App client ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppClientSecretOutputBody"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -58457,6 +58941,87 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "set-plan-billing-email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetBillingEmailInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanBody"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

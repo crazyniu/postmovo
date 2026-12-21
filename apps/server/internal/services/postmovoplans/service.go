@@ -68,6 +68,9 @@ type Limits struct {
 	Ideas int64
 	// X reports whether the plan connects X channels.
 	X bool
+	// APIKeys and AppClients are how many of each a person keeps.
+	APIKeys    int64
+	AppClients int64
 }
 
 // Standing is an organization's plan at a moment.
@@ -82,6 +85,8 @@ type Standing struct {
 	// PaidChannels is how many channels a paid plan pays for.
 	PaidChannels int
 	BillingCycle string
+	// BillingEmail is where invoices go; empty means the organization owner's.
+	BillingEmail string
 	Limits       Limits
 }
 
@@ -90,8 +95,9 @@ func (s Standing) Paid() bool { return !s.TrialActive && s.Plan != Free }
 
 // Service reads and changes organization plans.
 type Service struct {
-	db  *bun.DB
-	now func() time.Time
+	db    *bun.DB
+	now   func() time.Time
+	usage usageCache
 }
 
 // NewService returns the plan service. It also is the entitlement service of
@@ -102,15 +108,15 @@ func NewService(db *bun.DB) *Service {
 
 func limitsFor(plan Plan, trial bool, paidChannels int) Limits {
 	if trial {
-		return Limits{Channels: Unlimited, ScheduledPostsPerChannel: Unlimited, ScheduledThreads: Unlimited, Users: Unlimited, Workspaces: Unlimited, Ideas: Unlimited, X: true}
+		return Limits{Channels: Unlimited, ScheduledPostsPerChannel: Unlimited, ScheduledThreads: Unlimited, Users: Unlimited, Workspaces: Unlimited, Ideas: Unlimited, X: true, APIKeys: TeamAPIKeys, AppClients: TeamAPIKeys}
 	}
 	switch plan {
 	case Essentials:
-		return Limits{Channels: int64(max(paidChannels, 1)), ScheduledPostsPerChannel: Unlimited, ScheduledThreads: Unlimited, Users: 1, Workspaces: 1, Ideas: Unlimited, X: true}
+		return Limits{Channels: int64(max(paidChannels, 1)), ScheduledPostsPerChannel: Unlimited, ScheduledThreads: Unlimited, Users: 1, Workspaces: 1, Ideas: Unlimited, X: true, APIKeys: EssentialsAPIKeys, AppClients: EssentialsAPIKeys}
 	case Team:
-		return Limits{Channels: int64(max(paidChannels, 1)), ScheduledPostsPerChannel: Unlimited, ScheduledThreads: Unlimited, Users: Unlimited, Workspaces: Unlimited, Ideas: Unlimited, X: true}
+		return Limits{Channels: int64(max(paidChannels, 1)), ScheduledPostsPerChannel: Unlimited, ScheduledThreads: Unlimited, Users: Unlimited, Workspaces: Unlimited, Ideas: Unlimited, X: true, APIKeys: TeamAPIKeys, AppClients: TeamAPIKeys}
 	default:
-		return Limits{Channels: FreeChannels, ScheduledPostsPerChannel: FreeScheduledPerChannel, ScheduledThreads: FreeScheduledThreads, Users: 1, Workspaces: 1, Ideas: FreeIdeas}
+		return Limits{Channels: FreeChannels, ScheduledPostsPerChannel: FreeScheduledPerChannel, ScheduledThreads: FreeScheduledThreads, Users: 1, Workspaces: 1, Ideas: FreeIdeas, APIKeys: FreeAPIKeys, AppClients: FreeAPIKeys}
 	}
 }
 
@@ -139,6 +145,7 @@ func (s *Service) Standing(ctx context.Context, organizationID string) (Standing
 		standing.Plan = Plan(row.Plan)
 		standing.PaidChannels = row.Channels
 		standing.BillingCycle = row.BillingCycle
+		standing.BillingEmail = row.BillingEmail
 		standing.TrialClaimed = !row.TrialStartedAt.IsZero()
 		standing.TrialEndsAt = row.TrialEndsAt
 		// A paid plan outranks a trial still on the clock.
@@ -211,6 +218,76 @@ func (s *Service) SetPlan(ctx context.Context, organizationID string, plan Plan,
 		return Standing{}, fmt.Errorf("saving organization plan: %w", err)
 	}
 	return s.Standing(ctx, organizationID)
+}
+
+// SetBillingEmail stores where the organization's invoices go. An empty
+// address goes back to the organization owner's.
+func (s *Service) SetBillingEmail(ctx context.Context, organizationID, email string) error {
+	row := models.OrganizationPlan{OrganizationID: organizationID, Plan: string(Free), BillingCycle: "monthly", BillingEmail: strings.TrimSpace(email), UpdatedAt: s.now()}
+	if _, err := s.db.NewInsert().Model(&row).
+		On("CONFLICT (organization_id) DO UPDATE").
+		Set("billing_email = EXCLUDED.billing_email, updated_at = EXCLUDED.updated_at").
+		Exec(ctx); err != nil {
+		return fmt.Errorf("saving billing email: %w", err)
+	}
+	return nil
+}
+
+// OwnerEmail is the address of the organization's first owner, where invoices
+// go until a billing email is set.
+func (s *Service) OwnerEmail(ctx context.Context, organizationID string) (string, error) {
+	var email string
+	err := s.db.NewSelect().TableExpr("organization_members AS member").
+		Join("JOIN users AS person ON person.id = member.user_id").
+		ColumnExpr("person.email").
+		Where("member.organization_id = ? AND member.role = ?", organizationID, models.OrganizationRoleOwner).
+		OrderExpr("member.created_at ASC").Limit(1).Scan(ctx, &email)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return "", fmt.Errorf("loading organization owner: %w", err)
+	}
+	return email, nil
+}
+
+// Members counts the people in the organization.
+func (s *Service) Members(ctx context.Context, organizationID string) (int, error) {
+	count, err := s.db.NewSelect().Model((*models.OrganizationMember)(nil)).Where("organization_id = ?", organizationID).Count(ctx)
+	if err != nil {
+		return 0, fmt.Errorf("counting organization members: %w", err)
+	}
+	return int(count), nil
+}
+
+// StandingOfUser returns the best plan among the organizations a person
+// belongs to. API keys, app clients and API usage belong to the person, so
+// they follow that plan. A person in no organization is on Free.
+func (s *Service) StandingOfUser(ctx context.Context, userID string) (Standing, error) {
+	var organizationIDs []string
+	if err := s.db.NewSelect().Model((*models.OrganizationMember)(nil)).Column("organization_id").
+		Where("user_id = ?", userID).Order("created_at ASC").Scan(ctx, &organizationIDs); err != nil {
+		return Standing{}, fmt.Errorf("loading organizations: %w", err)
+	}
+	best := Standing{Plan: Free, BillingCycle: "monthly", Limits: limitsFor(Free, false, 0)}
+	for index, organizationID := range organizationIDs {
+		standing, err := s.Standing(ctx, organizationID)
+		if err != nil {
+			return Standing{}, err
+		}
+		if index == 0 || planRank(standing.Plan) > planRank(best.Plan) {
+			best = standing
+		}
+	}
+	return best, nil
+}
+
+func planRank(plan Plan) int {
+	switch plan {
+	case Team:
+		return 2
+	case Essentials:
+		return 1
+	default:
+		return 0
+	}
 }
 
 // ResetTrial lets the organization claim the trial again, ending one that is

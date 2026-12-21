@@ -1,13 +1,15 @@
 <script lang="ts">
-	// PostMovo fork: Buffer's "Change your plan". Prices are per channel: the
-	// stepper sets how many channels and every card follows it. The trial is
-	// claimed here, once. Paid plans cannot be bought yet, so Upgrade says so.
+	// PostMovo fork: what Buffer's "Change your plan" dialog holds. Prices are
+	// per channel: the stepper sets how many channels and every card follows
+	// it. The trial is claimed here, once. Paid plans cannot be bought yet, so
+	// Start subscription says so.
 	import { Button } from '@openpost/ui/components/button';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import { toUserMessage } from '#lib/errors.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
+	import { planBillingLine } from './billing.ts';
 	import { claimTrial, createPlanStanding, planName } from './plan-standing.svelte.ts';
 	import {
 		FREE_CHANNEL_LIMIT,
@@ -18,10 +20,8 @@
 		type PaidPlanID
 	} from './plans.ts';
 
-	/** Inside the dialog, which has its own title. */
-	let { compact = false }: { compact?: boolean } = $props();
-
 	const MAX_CHANNELS = 100;
+	const PRICING_URL = 'https://postmovo.com/pricing';
 	const workspace = $derived(workspaceCtx.currentWorkspace);
 	const plan = createPlanStanding(() => workspace?.id ?? '');
 
@@ -44,21 +44,26 @@
 			m.postmovo_plan_feature_scheduling,
 			m.postmovo_plan_feature_free_posts,
 			m.postmovo_plan_feature_free_thread,
+			m.postmovo_plan_feature_free_ideas,
 			m.postmovo_plan_feature_free_user,
+			m.postmovo_plan_feature_free_api,
 			m.postmovo_nav_insights,
-			m.postmovo_plan_feature_community,
-			m.postmovo_plan_feature_api
+			m.postmovo_plan_feature_community
 		],
 		essentials: [
 			m.postmovo_plan_feature_any_channels,
 			m.postmovo_plan_feature_x,
-			m.postmovo_plan_feature_unlimited_posts
+			m.postmovo_plan_feature_unlimited_posts,
+			m.postmovo_plan_feature_unlimited_ideas,
+			m.postmovo_groups_title,
+			m.postmovo_plan_feature_essentials_api
 		],
 		team: [
 			m.postmovo_plan_feature_members,
 			m.postmovo_plan_feature_access,
 			m.postmovo_plan_feature_approval,
-			m.postmovo_plan_feature_workspaces
+			m.postmovo_plan_feature_workspaces,
+			m.postmovo_plan_feature_team_api
 		]
 	} satisfies Record<'free' | PaidPlanID, (() => string)[]>;
 
@@ -99,11 +104,9 @@
 <div class="grid gap-6" data-testid="plans-panel">
 	<div class="flex flex-wrap items-start gap-4">
 		<div class="min-w-0 flex-1">
-			{#if !compact}
-				<h2 class="text-xl font-semibold">{m.postmovo_plan_headline()}</h2>
-			{/if}
-			<p class={['text-sm text-muted-foreground', !compact && 'mt-1']} data-testid="plan-status">
+			<p class="text-sm text-muted-foreground" data-testid="plan-status">
 				{status}
+				{m.postmovo_plan_customize()}
 			</p>
 		</div>
 		<div
@@ -207,6 +210,13 @@
 			<p class="mt-1 min-h-10 text-sm text-muted-foreground">
 				{m.postmovo_plan_free_line({ count: FREE_CHANNEL_LIMIT })}
 			</p>
+			<div class="mt-4 flex min-h-9 items-center [@media(pointer:coarse)]:min-h-11">
+				{#if plan.enabled && plan.plan === 'free'}
+					<Button variant="outline" class="w-full [@media(pointer:coarse)]:min-h-11" disabled
+						>{m.settings_current_plan()}</Button
+					>
+				{/if}
+			</div>
 			<ul class="mt-4 grid gap-2 text-sm">
 				{#each features.free as feature (feature)}
 					<li class="flex gap-2">
@@ -246,15 +256,11 @@
 				<h3 class="font-semibold">{planName(paid.id)}</h3>
 				<p class="mt-3 text-3xl font-semibold" data-testid="plan-price-{paid.id}">
 					${perMonth}<span class="ms-1 text-sm font-normal text-muted-foreground"
-						>{channels === 1
-							? m.postmovo_plan_price_for_one()
-							: m.postmovo_plan_price_for({ count: channels })}</span
+						>{m.settings_price_per_month()}</span
 					>
 				</p>
 				<p class="mt-1 min-h-10 text-sm text-muted-foreground">
-					{cycle === 'yearly'
-						? m.postmovo_plan_billed_yearly({ total: billed })
-						: m.postmovo_plan_billed_monthly()}
+					{planBillingLine(channels, cycle, billed)}
 				</p>
 				<Button
 					variant={recommended ? 'focal' : 'outline'}
@@ -263,8 +269,7 @@
 					onclick={() => (notOnSale = true)}
 					data-testid="plan-upgrade-{paid.id}"
 				>
-					{current && plan.paid ? m.settings_current_plan() : m.postmovo_plan_upgrade_short()}
-					{#if !(current && plan.paid)}<ThemeIcon role="chevron-right" class="size-4" />{/if}
+					{current && plan.paid ? m.settings_current_plan() : m.postmovo_plan_start_subscription()}
 				</Button>
 				<p class="mt-4 text-xs font-medium text-muted-foreground">
 					{paid.id === 'essentials'
@@ -284,4 +289,12 @@
 			</section>
 		{/each}
 	</div>
+	<p class="text-center text-sm">
+		<a
+			class="font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+			href={PRICING_URL}
+			target="_blank"
+			rel="noreferrer">{m.postmovo_plan_compare()}</a
+		>
+	</p>
 </div>

@@ -49,6 +49,16 @@ export async function claimTrial(workspaceId: string): Promise<void> {
 	queryClient.setQueryData(planQueryOptions(workspaceId).queryKey, result.data);
 }
 
+/** Stores where invoices go; an empty address goes back to the owner's. */
+export async function setBillingEmail(workspaceId: string, email: string): Promise<void> {
+	const result = await client.PUT('/workspaces/{id}/plan/billing-email', {
+		params: { path: { id: workspaceId } },
+		body: { email }
+	});
+	if (result.error !== undefined) throw apiProblem(result);
+	queryClient.setQueryData(planQueryOptions(workspaceId).queryKey, result.data);
+}
+
 type PlanData = Awaited<ReturnType<ReturnType<typeof planQueryOptions>['queryFn']>>;
 
 /**
@@ -120,6 +130,20 @@ export function createPlanStanding(workspaceId: () => string) {
 		},
 		get checkoutAvailable(): boolean {
 			return data?.checkout_available ?? false;
+		},
+		get trialEndsAt(): string | undefined {
+			return data?.trial.ends_at;
+		},
+		/** People in the organization, and how many the plan allows (undefined: no limit). */
+		get members(): number {
+			return data?.members ?? 0;
+		},
+		get memberLimit(): number | undefined {
+			return data?.limits.users;
+		},
+		/** Where invoices go. Empty for people who cannot manage the plan. */
+		get billingEmail(): string {
+			return data?.billing_email ?? '';
 		}
 	};
 }
