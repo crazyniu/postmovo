@@ -40,7 +40,8 @@
 	}}
 >
 	<Select.Trigger {id} class={triggerClass}>
-		{getTimezoneLabel(value, getLocaleTag())}
+		<!-- PostMovo fork: a long zone name shortens instead of pushing the arrow out of the field. -->
+		<span class="min-w-0 truncate">{getTimezoneLabel(value, getLocaleTag())}</span>
 	</Select.Trigger>
 	<Select.Content class="max-h-80 overflow-y-auto">
 		{#each Object.entries(groupedTimezones) as [group, values] (group)}

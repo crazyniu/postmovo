@@ -9415,7 +9415,7 @@
 	"postmovo_api_client_redirects_hint": "One per line. HTTPS, or http://localhost while you build.",
 	"postmovo_api_client_scopes": "Permissions your app can ask for",
 	"postmovo_api_client_create": "Create client",
-	"postmovo_api_client_failed": "Couldn’t create the client. Check the redirect URLs and try again.",
+	"postmovo_api_client_failed": "Couldn’t create the client.",
 	"postmovo_api_client_secret_note": "The secret is shown once. Store it somewhere safe now.",
 	"postmovo_api_client_delete_body": "Everyone who connected through it is disconnected at once.",
 	"postmovo_api_client_action_failed": "That didn’t work. Try again.",
