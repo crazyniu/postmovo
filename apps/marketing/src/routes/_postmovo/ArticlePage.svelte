@@ -8,9 +8,10 @@
 	import ShareRail from './ShareRail.svelte';
 	import TopicCloud from './TopicCloud.svelte';
 	import TopicPill from './TopicPill.svelte';
-	import { coverSrc } from './art';
+	import { articleCoverSizes, coverSources } from './cover-sources';
 	import { headingId, richText, type Block } from './content/blocks';
 	import type { PostCardData } from './content/cards';
+	import { reveal } from './motion';
 	import { freeChannels } from './pricing';
 	import { channelList, formatShortDate, signupUrl, topicPath } from './site';
 
@@ -44,6 +45,7 @@
 		blog?: boolean;
 	} = $props();
 
+	const coverImage = $derived(coverSources(cover));
 	const sections = $derived(
 		blocks.flatMap((block) =>
 			'h2' in block ? [{ id: headingId(block.h2), text: richText(block.h2) }] : []
@@ -76,15 +78,26 @@
 						{/if}
 						<time datetime={date}>{formatShortDate(date)}</time>
 					</div>
-					<h1>{title}</h1>
-					<p class="pm-art-lead">{summary}</p>
-					<span class="pm-art-read">{minutes} minute read</span>
-					<div class="pm-art-by">
+					<h1 class="pm-enter">{title}</h1>
+					<p class="pm-art-lead pm-enter" style:--i={1}>{summary}</p>
+					<span class="pm-art-read pm-enter" style:--i={2}>{minutes} minute read</span>
+					<div class="pm-art-by pm-enter" style:--i={2}>
 						<AuthorAvatar author={author.slug} size={52} />
 						<span>{author.name}</span>
 					</div>
 				</div>
-				<img class="pm-art-cover" src={coverSrc(cover)} alt={title} width="1280" height="720" />
+				<!-- The page's largest picture: fetched first, never lazily. -->
+				<img
+					class="pm-art-cover"
+					src={coverImage.src}
+					srcset={coverImage.srcset}
+					sizes={articleCoverSizes}
+					alt={title}
+					width="1280"
+					height="720"
+					loading="eager"
+					fetchpriority="high"
+				/>
 			</div>
 		</header>
 
@@ -131,10 +144,10 @@
 	{#if related.length}
 		<section class="pm-art-related" aria-labelledby="pm-art-related-title">
 			<div class="pm-wrap">
-				<h2 id="pm-art-related-title">Related articles</h2>
+				<h2 id="pm-art-related-title" use:reveal>Related articles</h2>
 				<ul>
-					{#each related as card (card.href)}
-						<li><PostCard {card} /></li>
+					{#each related as card, index (card.href)}
+						<li use:reveal={{ delay: (index % 3) * 90 }}><PostCard {card} /></li>
 					{/each}
 				</ul>
 			</div>

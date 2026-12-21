@@ -70,7 +70,19 @@ interface Crumb {
 }
 
 const postAt = (path: string) => posts.find((post) => `/blog/${post.slug}` === path);
+const newsAt = (path: string) => news.find((item) => `/news/${item.slug}` === path);
 const topicAt = (path: string) => topics.find((topic) => topicPath(topic.slug) === path);
+
+// The catalogue records days. A date with a time and an offset is what search engines ask for;
+// midnight UTC is the instant the feeds give the same day (`$lib/post-feed.ts`).
+const dateTime = (day: string) => `${day}T00:00:00+00:00`;
+
+/** When a blog post or news update was published and when its text last changed. */
+export function articleDates(path: string) {
+	const item = postAt(path) ?? newsAt(path);
+	if (!item) return undefined;
+	return { published: dateTime(item.date), modified: dateTime(item.updated ?? item.date) };
+}
 
 // The category and topic names of a blog post, for its meta tags and article data.
 export function articleTopics(path: string) {
@@ -103,7 +115,7 @@ function trail(path: string, texts: Messages): Crumb[] {
 			{ name: 'Blog', path: '/blog' },
 			{ name: topic.name, path }
 		];
-	const item = news.find((candidate) => `/news/${candidate.slug}` === path);
+	const item = newsAt(path);
 	if (item)
 		return [
 			{ name: 'News', path: '/news' },
@@ -153,11 +165,33 @@ const postSummary = (post: (typeof posts)[number]) => ({
 	'@type': 'BlogPosting',
 	headline: post.title,
 	url: `${siteUrl}/blog/${post.slug}`,
-	datePublished: post.date
+	datePublished: dateTime(post.date)
 });
 
-// The blog home lists its posts as a Blog; a topic page lists its own as an ItemList.
-function listing(entry: MarketingRouteEntry) {
+interface ListedPage {
+	name: string;
+	path: string;
+}
+
+// An index page names the pages it lists, in the order it shows them.
+function itemList(entry: MarketingRouteEntry, name: string, pages: readonly ListedPage[]) {
+	return {
+		'@id': `${entry.canonical}#list`,
+		'@type': 'ItemList',
+		name,
+		numberOfItems: pages.length,
+		itemListElement: pages.map((page, index) => ({
+			'@type': 'ListItem',
+			position: index + 1,
+			url: `${siteUrl}${page.path}`,
+			name: page.name
+		}))
+	};
+}
+
+// The blog home lists its posts as a Blog. The channel, agent, news and topic indexes list their
+// pages as an ItemList; the channel index links each channel's page in its own language.
+function listing(entry: MarketingRouteEntry, page: PageLanguage) {
 	if (entry.path === '/blog') {
 		return {
 			'@id': `${entry.canonical}#blog`,
@@ -170,19 +204,45 @@ function listing(entry: MarketingRouteEntry) {
 			blogPost: posts.map(postSummary)
 		};
 	}
+	if (entry.path === '/channels') {
+		return itemList(
+			entry,
+			page.texts.shell.nav.integrations.channels,
+			channelList.map((channel) => ({
+				name: channel.name,
+				path: localePath(page.code, `/channels/${channel.slug}`)
+			}))
+		);
+	}
+	if (entry.path === '/agents') {
+		return itemList(
+			entry,
+			'AI agents',
+			agents.map((agent) => ({ name: agent.name, path: `/agents/${agent.slug}` }))
+		);
+	}
+	if (entry.path === '/news') {
+		return itemList(
+			entry,
+			`${brand.name} news`,
+			news.map((item) => ({ name: item.title, path: `/news/${item.slug}` }))
+		);
+	}
 	const topic = topicAt(entry.path);
 	if (!topic) return undefined;
-	return {
-		'@id': `${entry.canonical}#list`,
-		'@type': 'ItemList',
-		name: topic.title,
-		itemListElement: postsInTopic(topic.slug).map((post, index) => ({
-			'@type': 'ListItem',
-			position: index + 1,
-			url: `${siteUrl}/blog/${post.slug}`,
-			name: post.title
-		}))
-	};
+	return itemList(
+		entry,
+		topic.title,
+		postsInTopic(topic.slug).map((post) => ({ name: post.title, path: `/blog/${post.slug}` }))
+	);
+}
+
+// The home page's canonical URL has no path, so `<url>#name` would differ from the site's own
+// nodes (`https://postmovo.com/#website`). Every node of the home page takes that one form.
+// The graph is plain JSON, so the ids are rewritten in its written form: every string value that
+// starts with the path-less URL and a `#`.
+function withSiteIds<T>(graph: T): T {
+	return JSON.parse(JSON.stringify(graph).replaceAll(`"${siteUrl}#`, `"${siteUrl}/#`));
 }
 
 // `language` is the page's own language: a translated page passes its localized title,
@@ -219,8 +279,9 @@ export function structuredDataForPage(
 			? { ...softwareBase, offers: offers() }
 			: softwareBase;
 	const crumbs = breadcrumb(entry, page);
-	const list = listing(entry);
+	const list = listing(entry, page);
 	const post = postAt(entry.path);
+	const dates = articleDates(entry.path);
 	const topicNames = post ? postTopics(post).map((topic) => topic.name) : [];
 	// Upstream calls every page under /blog/ an article; a topic page is a list, not a post.
 	const isTopic = Boolean(topicAt(entry.path));
@@ -230,11 +291,20 @@ export function structuredDataForPage(
 		.map((node) => {
 			if (node['@id'] === `${entry.canonical}#webpage`) {
 				const webpage = { ...node, inLanguage: language };
-				return crumbs ? { ...webpage, breadcrumb: { '@id': crumbs['@id'] } } : webpage;
+				const dated = entry.lastModified
+					? { ...webpage, dateModified: dateTime(entry.lastModified) }
+					: webpage;
+				const listed = list ? { ...dated, mainEntity: { '@id': list['@id'] } } : dated;
+				return crumbs ? { ...listed, breadcrumb: { '@id': crumbs['@id'] } } : listed;
 			}
-			if (node['@id'] === `${entry.canonical}#article` && post) {
+			if (node['@id'] === `${entry.canonical}#article`) {
+				// Upstream dates an article by its route's one day; the catalogue knows both days.
+				const article = dates
+					? { ...node, datePublished: dates.published, dateModified: dates.modified }
+					: node;
+				if (!post) return article;
 				return {
-					...node,
+					...article,
 					image: [`${siteUrl}${coverSrc(post.cover)}`, entry.imageUrl],
 					articleSection: topicNames[0],
 					keywords: topicNames.join(', ')
@@ -242,7 +312,7 @@ export function structuredDataForPage(
 			}
 			return node;
 		});
-	return {
+	const data = {
 		'@context': upstream['@context'],
 		'@graph': [
 			{
@@ -277,4 +347,5 @@ export function structuredDataForPage(
 			...(list ? [list] : [])
 		]
 	};
+	return entry.canonical === siteUrl ? withSiteIds(data) : data;
 }

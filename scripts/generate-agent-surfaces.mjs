@@ -18,6 +18,9 @@ import {
   postmovoDocsMarkdown,
 } from "../packages/social-images/src/postmovo-docs.js";
 import { calloutAliases, calloutLabels } from "../apps/docs/components/mdx/callout-tones.mjs";
+import brand from "../config/public-brand.json" with { type: "json" };
+// PostMovo: the pages its sitemap lists. The indexes below list the same pages and no others.
+import { indexablePaths } from "../apps/marketing/src/routes/_postmovo/site.ts";
 import { generateMarketingDiscoveryArtifacts } from "./public-agent-discovery.mjs";
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -680,7 +683,9 @@ function sitemapDocument(projection, pages) {
   for (const page of pages) {
     const section =
       projection.surface === "marketing"
-        ? ({ platform: "Channels", tool: "Free tools" }[page.route?.kind] ?? "OpenPost")
+        ? (projection.sectionOf?.(page.route) ??
+          { platform: "Channels", tool: "Free tools" }[page.route?.kind] ??
+          projection.discovery.title)
         : (documentationSectionTitles.get(page.catalog?.agentCorpus?.section) ?? "Documentation");
     const entries = sections.get(section) ?? [];
     entries.push(
@@ -1029,14 +1034,18 @@ export async function generateAgentSurface(projection) {
     discoveryDocument(projection.discovery),
     "utf8",
   );
+  // A projection may list fewer pages than it renders: the indexes then name only those.
+  const listedPages = projection.listed
+    ? generatedPages.filter((page) => projection.listed(page.route))
+    : generatedPages;
   await writeFile(
     path.join(projection.outputDirectory, "sitemap.md"),
-    sitemapDocument(projection, generatedPages),
+    sitemapDocument(projection, listedPages),
     "utf8",
   );
   let corpus;
   if (projection.corpus) {
-    corpus = corpusDocument(projection.corpus, generatedPages);
+    corpus = corpusDocument(projection.corpus, listedPages);
     const corpusBytes = Buffer.byteLength(corpus, "utf8");
     if (corpusBytes >= maximumCorpusBytes) {
       throw new Error(`documentation llms-full.txt reaches or exceeds 2 MiB`);
@@ -1062,10 +1071,36 @@ export async function generateAgentSurface(projection) {
   return generatedPages;
 }
 
+// PostMovo: its public pages as the indexes name them. Only what the sitemap lists is listed here.
+const postmovoListedRoutes = marketingRouteManifest.filter((route) =>
+  indexablePaths.has(route.path),
+);
+const postmovoLegalPaths = new Set(["/privacy", "/terms", "/refunds"]);
+const postmovoSections = [
+  ["/features/", "Features"],
+  ["/channels/", "Channels"],
+  ["/agents/", "AI agents"],
+  ["/blog/", "Blog"],
+  ["/news/", "News"],
+];
+
+function postmovoSection(route) {
+  return postmovoSections.find(([prefix]) => route.path.startsWith(prefix))?.[1] ?? brand.name;
+}
+
+function postmovoDiscoveryLink(route) {
+  return {
+    title:
+      route.path === "/" ? "PostMovo overview" : route.title.replace(/ - PostMovo(?: blog)?$/u, ""),
+    description: route.description,
+    url: marketingAgentMarkdownUrl(route),
+  };
+}
+
 export const productionProjections = {
   marketing: {
     surface: "marketing",
-    corpus: { title: "OpenPost Product Overview", surface: "marketing" },
+    corpus: { title: "PostMovo Product Overview", surface: "marketing" },
     originHeadersRequired: true,
     outputDirectory: path.join(repositoryRoot, "apps/marketing/dist"),
     pages: marketingRouteManifest
@@ -1106,49 +1141,51 @@ export const productionProjections = {
         marketingHTMLArtifact(route.path),
       ),
     })),
+    listed: (route) => indexablePaths.has(route.path),
+    sectionOf: postmovoSection,
     discovery: {
-      title: "OpenPost",
-      description: "Create, adapt, schedule, and track social content from one workspace.",
+      title: brand.name,
+      description: brand.shortDescription,
       whenToUse: [
-        "Use OpenPost to turn product work, launches, updates, lessons, and ideas into destination-specific social content.",
-        "Use it to draft, schedule, publish, and track work across supported social networks from one workspace.",
-        "Use its HTTP API, CLI, or MCP server when software or an AI assistant needs scoped access to the same publishing system.",
-        "Use the complete open-source service when you need to run the application on infrastructure you control.",
+        "Use PostMovo to plan, schedule and publish posts and videos to several social networks from one calendar.",
+        "Use it to answer comments from connected channels in one inbox and to see which posts and channels work.",
+        "Use its MCP server when an AI assistant should read the schedule, draft posts and publish what the account owner approves.",
+        "Use its REST API when software needs scoped access to the same workspace.",
       ],
       whenNotToUse: [
-        "OpenPost is not a social network, public feed, social-listening service, or general search index of social posts.",
-        "It does not bypass social-network approval, permissions, formats, limits, outages, or account readiness.",
-        "It is not a substitute for human review of facts, rights, account selection, media, alt text, timing, or an agent's proposed change.",
+        "PostMovo is not a social network, a public feed, a social-listening service or a search index of social posts.",
+        "It does not bypass a social network's approval, permissions, formats, limits or outages, or an account that needs to sign in again.",
+        "It does not replace the account owner's review of facts, rights, account choice, media and timing before a post goes out.",
       ],
       links: [
-        ...marketingRouteManifest
-          .filter(
-            (route) =>
-              route.agentRepresentation === "static" &&
-              route.agentDiscovery.membership !== "unlisted",
-          )
+        ...postmovoListedRoutes
+          .filter((route) => postmovoSection(route) === brand.name)
           .map((route) => ({
-            title: route.path === "/" ? "OpenPost overview" : route.title,
-            description: route.description,
-            url: new URL(marketingMarkdownArtifact(route.path), `${marketingSiteUrl}/`).href,
-            classification: route.agentDiscovery.membership,
+            ...postmovoDiscoveryLink(route),
+            classification: postmovoLegalPaths.has(route.path) ? "optional" : "primary",
           })),
         {
-          title: "OpenPost documentation",
-          description: "Read the user, self-hosting, and API documentation.",
+          title: "PostMovo documentation",
+          description: "Read the user guides, the AI assistant setup guides and the API reference.",
           url: documentationMarkdownURL("/"),
           classification: "primary",
         },
       ],
       sections: [
+        ...["Features", "Channels", "AI agents", "Blog", "News"].map((title) => ({
+          title,
+          links: postmovoListedRoutes
+            .filter((route) => postmovoSection(route) === title)
+            .map(postmovoDiscoveryLink),
+        })),
         {
           title: "Developer and agent interfaces",
           description:
-            "Choose the maintained interface that matches the client, then follow its token and workspace boundaries.",
+            "Choose the interface that matches the client, then follow its token and workspace boundaries.",
           links: [
             {
-              title: "OpenPost developer entry point",
-              description: "Choose the HTTP API, CLI, or MCP server for the job.",
+              title: "PostMovo developer entry point",
+              description: "Choose the HTTP API, SDK or MCP server for the job.",
               url: documentationMarkdownURL("/automate"),
             },
             {
@@ -1157,12 +1194,7 @@ export const productionProjections = {
               url: "https://postmovo.com/docs/openapi.json",
             },
             {
-              title: "OpenPost CLI",
-              description: "Use a terminal, script, CI job, cron job, or deploy process.",
-              url: documentationMarkdownURL("/automate/cli"),
-            },
-            {
-              title: "OpenPost MCP server",
+              title: "PostMovo MCP server",
               description: "Connect an AI assistant with explicit read and change scopes.",
               url: documentationMarkdownURL("/mcp"),
             },
@@ -1172,29 +1204,6 @@ export const productionProjections = {
               url: documentationMarkdownURL("/guides/publishing"),
             },
           ],
-        },
-        {
-          title: "Optional platforms",
-          description: "Destination-specific formats, setup needs, limits, and readiness notes.",
-          links: marketingRouteManifest
-            .filter((entry) => entry.agentDiscovery?.section === "platforms")
-            .map((entry) => ({
-              title: entry.title,
-              description: entry.description,
-              url: marketingAgentMarkdownUrl(entry),
-            })),
-        },
-        {
-          title: "Optional browser tools",
-          description:
-            "Browser-only tools for preparing content. These pages describe local interactive behavior, not a public machine API.",
-          links: marketingRouteManifest
-            .filter((entry) => entry.agentDiscovery?.section === "tools")
-            .map((entry) => ({
-              title: entry.title,
-              description: entry.description,
-              url: marketingAgentMarkdownUrl(entry),
-            })),
         },
       ],
     },

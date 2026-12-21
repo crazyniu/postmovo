@@ -21,6 +21,7 @@
 	import HeroStage from './HeroStage.svelte';
 	import PlatformList from './PlatformList.svelte';
 	import TerminalMock from './TerminalMock.svelte';
+	import { reveal } from './motion';
 	import { pricingLine } from './pricing';
 	import { agentDocsUrl, agents, channelList, docsLinks, docsUrl, mcpUrl, signupUrl } from './site';
 
@@ -200,7 +201,7 @@
 
 	<section class="pm-sec" aria-labelledby="pm-mcp-what">
 		<div class="pm-wrap">
-			<div class="pm-sec-head">
+			<div class="pm-sec-head" use:reveal>
 				<h2 id="pm-mcp-what">What is a social media MCP server?</h2>
 				<p>
 					A social media MCP server lets an AI assistant post for you. PostMovo’s server exposes
@@ -209,8 +210,8 @@
 				</p>
 			</div>
 			<div class="pm-grid3">
-				{#each features as feature (feature.title)}
-					<div class="pm-box pm-feature">
+				{#each features as feature, index (feature.title)}
+					<div class="pm-box pm-feature pm-lift" use:reveal={{ delay: (index % 3) * 80 }}>
 						<span class="pm-ico"><feature.icon aria-hidden="true" /></span>
 						<h3>{feature.title}</h3>
 						<p>{feature.text}</p>
@@ -222,14 +223,14 @@
 
 	<section class="pm-sec" aria-labelledby="pm-mcp-tools">
 		<div class="pm-wrap">
-			<div class="pm-sec-head">
+			<div class="pm-sec-head" use:reveal>
 				<h2 id="pm-mcp-tools">What can PostMovo MCP do?</h2>
 				<p>
 					These are the tools your AI gets. Read-only access covers looking things up; full access
 					adds the tools that change posts or reach a network.
 				</p>
 			</div>
-			<div class="pm-box pm-tablebox">
+			<div class="pm-box pm-tablebox" use:reveal={{ delay: 100 }}>
 				<table>
 					<thead>
 						<tr>
@@ -255,7 +256,7 @@
 					</tbody>
 				</table>
 			</div>
-			<p class="pm-fine pm-after">
+			<p class="pm-fine pm-after" use:reveal>
 				Full descriptions in the <a href="{docsUrl}/mcp/mcp-guide/tool-reference">tool reference</a
 				>.
 			</p>
@@ -264,17 +265,17 @@
 
 	<section class="pm-sec" aria-labelledby="pm-mcp-connect">
 		<div class="pm-wrap">
-			<div class="pm-sec-head">
+			<div class="pm-sec-head" use:reveal>
 				<h2 id="pm-mcp-connect">How do I connect an AI agent to the PostMovo MCP server?</h2>
 				<p>Add one link, sign in, and ask. It takes a few minutes.</p>
 			</div>
 			<div class="pm-two">
-				<div class="pm-box pm-feature">
+				<div class="pm-box pm-feature" use:reveal>
 					<h3>Copy the PostMovo MCP link</h3>
 					<p>The same link for every user and every client. It is not a secret.</p>
 					<CodeBlock label="PostMovo MCP link" code={mcpUrl} />
 				</div>
-				<div class="pm-box pm-feature">
+				<div class="pm-box pm-feature" use:reveal={{ delay: 100 }}>
 					<h3>Sign in and choose access</h3>
 					<p>
 						Your client opens a PostMovo sign-in in the browser. Choose read-only or full access,
@@ -288,17 +289,25 @@
 				</div>
 			</div>
 			<ol class="pm-steps-row">
-				<li><span>1</span>Copy the PostMovo MCP link.</li>
-				<li>
+				<li use:reveal><span>1</span>Copy the PostMovo MCP link.</li>
+				<li use:reveal={{ delay: 90 }}>
 					<span>2</span>Add it to your AI client as a remote (Streamable HTTP) MCP server or custom
 					connector.
 				</li>
-				<li><span>3</span>Sign in to PostMovo when the client asks and choose your access.</li>
-				<li><span>4</span>Ask your agent to post. Start with drafts.</li>
+				<li use:reveal={{ delay: 180 }}>
+					<span>3</span>Sign in to PostMovo when the client asks and choose your access.
+				</li>
+				<li use:reveal={{ delay: 270 }}>
+					<span>4</span>Ask your agent to post. Start with drafts.
+				</li>
 			</ol>
 			<div class="pm-grid3 pm-clients">
-				{#each featured as agent (agent.slug)}
-					<div class="pm-box pm-client" style:--client={agent.accent}>
+				{#each featured as agent, index (agent.slug)}
+					<div
+						class="pm-box pm-client pm-lift"
+						style:--client={agent.accent}
+						use:reveal={{ delay: (index % 3) * 80 }}
+					>
 						<div class="pm-client-top">
 							<AgentIcon icon={agent.icon} size={34} />
 							<div>
@@ -318,14 +327,14 @@
 
 	<section class="pm-sec" aria-labelledby="pm-mcp-ref">
 		<div class="pm-wrap">
-			<div class="pm-sec-head">
+			<div class="pm-sec-head" use:reveal>
 				<h2 id="pm-mcp-ref">Install reference by client</h2>
 				<p>
 					Most clients use the same link. Each guide has the exact steps and what to do if it
 					doesn’t connect.
 				</p>
 			</div>
-			<div class="pm-box pm-tablebox">
+			<div class="pm-box pm-tablebox" use:reveal={{ delay: 100 }}>
 				<table>
 					<thead>
 						<tr
@@ -354,7 +363,7 @@
 
 	<section class="pm-sec" aria-labelledby="pm-mcp-nomcp">
 		<div class="pm-wrap">
-			<div class="pm-box pm-nomcp">
+			<div class="pm-box pm-nomcp" use:reveal>
 				<div>
 					<h2 id="pm-mcp-nomcp">Using an agent that does not support MCP?</h2>
 					<p>
@@ -382,7 +391,7 @@
 
 	<section class="pm-orbit-band" aria-labelledby="pm-mcp-orbit">
 		<div class="pm-wrap">
-			<div class="pm-band-head">
+			<div class="pm-band-head" use:reveal>
 				<h2 id="pm-mcp-orbit">One MCP link powers every channel you run</h2>
 				<p>
 					Connect your accounts in PostMovo once. Any MCP client can then post to any of them, and
@@ -397,13 +406,13 @@
 
 	<section class="pm-sec" aria-labelledby="pm-mcp-secure">
 		<div class="pm-wrap">
-			<div class="pm-sec-head">
+			<div class="pm-sec-head" use:reveal>
 				<h2 id="pm-mcp-secure">Is the PostMovo MCP server secure?</h2>
 				<p>Your AI works inside your PostMovo account, with the access you approve.</p>
 			</div>
 			<div class="pm-two">
-				{#each security as item (item.title)}
-					<div class="pm-box pm-feature">
+				{#each security as item, index (item.title)}
+					<div class="pm-box pm-feature pm-lift" use:reveal={{ delay: (index % 2) * 100 }}>
 						<span class="pm-ico"><item.icon aria-hidden="true" /></span>
 						<h3>{item.title}</h3>
 						<p>{item.text}</p>
@@ -415,15 +424,15 @@
 
 	<section class="pm-sec" aria-labelledby="pm-mcp-ask">
 		<div class="pm-wrap">
-			<div class="pm-sec-head">
+			<div class="pm-sec-head" use:reveal>
 				<h2 id="pm-mcp-ask">What can you ask your AI to do?</h2>
 				<p>
 					Anything you would ask a teammate who runs your social accounts. Sample conversations.
 				</p>
 			</div>
 			<div class="pm-grid3">
-				{#each chats as chat (chat.agent)}
-					<div class="pm-chatcard">
+				{#each chats as chat, index (chat.agent)}
+					<div class="pm-chatcard" use:reveal={{ delay: (index % 3) * 80 }}>
 						<ChatMock
 							compact
 							agent={chat.agent}
@@ -440,7 +449,7 @@
 
 	<section class="pm-sec" aria-labelledby="pm-mcp-platforms">
 		<div class="pm-wrap">
-			<div class="pm-sec-head">
+			<div class="pm-sec-head" use:reveal>
 				<h2 id="pm-mcp-platforms">Which platforms can my AI post to?</h2>
 				<p>Every network PostMovo supports, {channelList.length} in total.</p>
 			</div>
@@ -456,13 +465,13 @@
 
 	<section class="pm-sec" aria-labelledby="pm-mcp-guides">
 		<div class="pm-wrap">
-			<div class="pm-sec-head">
+			<div class="pm-sec-head" use:reveal>
 				<h2 id="pm-mcp-guides">Setup guides by agent</h2>
 			</div>
 			<ul class="pm-guides">
-				{#each agents as agent (agent.slug)}
-					<li>
-						<a class="pm-box" href="/agents/{agent.slug}">
+				{#each agents as agent, index (agent.slug)}
+					<li use:reveal={{ delay: (index % 3) * 60 }}>
+						<a class="pm-box pm-lift" href="/agents/{agent.slug}">
 							<AgentIcon icon={agent.icon} size={30} />
 							<span><b>{agent.name}</b><small>{agent.surface}</small></span>
 						</a>
@@ -496,6 +505,7 @@
 	.pm-sec-head h2 {
 		font-size: clamp(28px, 3vw, 38px);
 		line-height: 1.1;
+		text-wrap: balance;
 	}
 	.pm-sec-head p {
 		margin-top: 14px;
@@ -576,7 +586,16 @@
 		font-size: 14px;
 		line-height: 1.55;
 	}
+	@media (hover: hover) {
+		.pm-feature.pm-lift:hover {
+			border-color: var(--pm-line-strong);
+		}
+		.pm-feature:hover .pm-ico {
+			transform: translate3d(0, -2px, 0) rotate(-6deg) scale(1.06);
+		}
+	}
 	.pm-ico {
+		transition: transform 0.35s var(--pm-spring);
 		display: grid;
 		place-items: center;
 		width: 32px;
@@ -637,6 +656,14 @@
 	}
 	tbody tr:last-child > * {
 		border-bottom: 0;
+	}
+	tbody tr > * {
+		transition: background-color 0.15s;
+	}
+	@media (hover: hover) {
+		tbody tr:hover > * {
+			background: rgb(255 255 255 / 0.035);
+		}
 	}
 	tbody th {
 		font-weight: 600;
@@ -714,6 +741,10 @@
 		align-content: start;
 		border-top: 3px solid var(--client);
 	}
+	.pm-client:hover {
+		border-color: var(--pm-line-strong);
+		border-top-color: var(--client);
+	}
 	.pm-client-top {
 		display: flex;
 		gap: 12px;
@@ -762,6 +793,7 @@
 	}
 	.pm-band-head h2 {
 		font-size: clamp(30px, 3.6vw, 44px);
+		text-wrap: balance;
 	}
 	.pm-band-head p {
 		margin-top: 16px;
@@ -798,7 +830,6 @@
 		gap: 12px;
 		padding: 14px 16px;
 		color: var(--pm-fg);
-		transition: border-color 0.15s;
 	}
 	.pm-guides a:hover {
 		border-color: var(--pm-line-strong);

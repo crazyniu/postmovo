@@ -2,12 +2,12 @@ When you run a company alone, social media is the job that is always half done. 
 
 ## What to hand to the agent
 
-Agents are good at work that follows a pattern and has clear inputs. With PostMovo connected over MCP, an agent such as Claude or ChatGPT can do these well:
+Agents are good at work that follows a pattern and has clear inputs. With PostMovo [connected over MCP](/mcp), an agent such as Claude or ChatGPT can do these well:
 
 - Turning a changelog, a blog post or your notes into a draft for each channel.
 - Rewriting the same idea for different networks, with the right length and tone for each.
 - Drafting posts for next week’s open posting times from your Ideas board.
-- Reading your Insights and summarizing what did well and what did not.
+- Reading your [Insights](/features/insights) and summarizing what did well and what did not.
 - Spotting gaps in the calendar, such as a channel with nothing planned for five days.
 
 ## What to keep for yourself
@@ -16,7 +16,7 @@ Some decisions carry your name and your company’s reputation. Keep them.
 
 - What you talk about. The agent can suggest topics, but you choose what the company stands for.
 - Facts and numbers. Check every claim, price, date and feature name before it goes out.
-- Replies to real people. Use saved replies in the Community inbox to go faster, but read each comment yourself.
+- Replies to real people. Use saved replies in the [Community inbox](/features/community) to go faster, but read each comment yourself.
 - Anything sensitive: outages, pricing changes, mistakes you are owning up to.
 - The final yes. A human should approve every post before it is published.
 
@@ -29,7 +29,7 @@ A few settings decide how much damage a bad draft can do.
 3. Fill your Ideas board. An agent writes better from your own rough notes than from a blank page. Drop ideas in as they come, with tags if that helps you sort them.
 4. Keep your posting times per channel. When each channel has its own queue and time zone, the agent does not need to decide when to post. It fills the next open time.
 
-If you work with a freelancer or a part-time helper, the same idea applies to people. Team roles in PostMovo let you decide who writes and who approves, so a helper's posts wait for your review.
+If you work with a freelancer or a part-time helper, the same idea applies to people. [Team roles in PostMovo](/features/collaborate) let you decide who writes and who approves, so a helper's posts wait for your review.
 
 ## A twenty-minute weekly routine
 

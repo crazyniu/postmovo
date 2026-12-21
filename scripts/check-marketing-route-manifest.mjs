@@ -173,9 +173,11 @@ export async function validateMarketingRouteManifest({
     path.join(routesDirectory, "sitemap.xml/+server.ts"),
     "utf8",
   );
+  // PostMovo: the sitemap writes each URL with `localizedUrl`, which the canonical links and the
+  // language alternates use too; it builds on `marketingSiteUrl`.
   if (
     !sitemapSource.includes("marketingRouteManifest") ||
-    !sitemapSource.includes("marketingSiteUrl")
+    !/\b(?:marketingSiteUrl|localizedUrl)\b/u.test(sitemapSource)
   ) {
     problems.push("sitemap must derive URLs from the canonical route manifest");
   }

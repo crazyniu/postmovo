@@ -6,7 +6,7 @@ const home: typeof en = {
 	meta: {
 		title: 'PostMovo: 크리에이터와 AI 에이전트를 위한 소셜 미디어 예약 게시 도구',
 		description:
-			'캘린더 하나로 게시물과 동영상을 {count}개 SNS에 예약하세요. 직접 해도 되고 ChatGPT나 Claude에 맡겨도 됩니다. 댓글에 답하고 성과도 확인하세요. 채널 {free}개까지 무료입니다.'
+			'캘린더 하나로 게시물과 동영상을 {count}개 SNS에 예약하세요. 직접 해도 되고 ChatGPT나 Claude에 맡겨도 됩니다. 채널 {free}개까지 무료입니다.'
 	},
 	hero: {
 		title: '소셜 미디어 예약과 게시를 한곳에서',
@@ -74,6 +74,25 @@ const home: typeof en = {
 		chatReply:
 			'완료했습니다. 동영상 3개를 찾아 SNS별로 캡션을 쓰고, 월·수·금 오후 6:00에 예약해 두었습니다.',
 		chatDone: 'PostMovo에 예약됨'
+	},
+	resources: {
+		eyebrow: '리소스',
+		title: '배우고, 만들고, 도움받기',
+		text: '더 좋은 게시물을 위한 가이드, PostMovo로 개발하기 위한 문서, 그리고 필요할 때 받는 도움.'
+	},
+	facts: {
+		eyebrow: '숨기는 것 없이',
+		title: '숫자부터 알려 드립니다',
+		text: '가입하기 전에 PostMovo로 할 수 있는 일과 요금을 확인하세요.',
+		button: '요금제 보기',
+		networks: '개 소셜 네트워크에 게시',
+		assistants: '개 AI 어시스턴트와 에이전트 연결 가능',
+		free: '개 채널까지 무료 플랜으로 사용',
+		price: '채널당 월 요금, 연간 결제 기준'
+	},
+	cta: {
+		title: '소셜 미디어를 일정대로 게시하세요',
+		note: '카드가 필요 없습니다. 채널 {free}개까지 무료.'
 	},
 	faq: {
 		title: '자주 묻는 질문',

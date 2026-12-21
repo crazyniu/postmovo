@@ -1,6 +1,7 @@
 <script lang="ts">
 	import ChannelTile from './ChannelTile.svelte';
 	import { avatars } from './art';
+	import { play } from './motion';
 
 	// The Community inbox with sample comments.
 	let { platform = 'youtube' }: { platform?: string } = $props();
@@ -11,10 +12,10 @@
 	]);
 </script>
 
-<div class="pm-inbox pm-window" aria-hidden="true">
+<div class="pm-inbox pm-window" aria-hidden="true" use:play>
 	<div class="pm-inbox-head"><b>Community</b><span>3 to answer</span></div>
 	{#each comments as comment, index (comment.name)}
-		<div class="pm-inbox-row" data-active={index === 0 ? '' : undefined}>
+		<div class="pm-inbox-row" data-active={index === 0 ? '' : undefined} style:--i={index}>
 			<span class="pm-inbox-av"
 				><img
 					src={avatars[comment.avatar]}
@@ -31,7 +32,11 @@
 		</div>
 	{/each}
 	<div class="pm-inbox-reply">
-		<span>It's linked in the description, Leo! Thanks for watching 🙌</span><em>Reply</em>
+		<span
+			><span class="pm-inbox-typed"
+				>It's linked in the description, Leo! Thanks for watching 🙌</span
+			></span
+		><em>Reply</em>
 	</div>
 </div>
 
@@ -103,8 +108,16 @@
 		font-size: 12px;
 		color: #e5e5e5;
 	}
-	.pm-inbox-reply span {
+	.pm-inbox-reply > span {
 		flex: 1;
+	}
+	/* As wide as its text, so the typing cover ends where the text ends. */
+	.pm-inbox-typed {
+		display: block;
+		position: relative;
+		width: fit-content;
+		max-width: 100%;
+		overflow: hidden;
 	}
 	.pm-inbox-reply em {
 		font-style: normal;
@@ -113,5 +126,50 @@
 		color: #111;
 		border-radius: 999px;
 		padding: 5px 12px;
+	}
+	/* Plays once on screen: comments come in one by one, the count ticks, the reply types itself
+	   behind a caret, then "Reply" pulses. The text is whole in the page: a cover (::before) and a
+	   caret (::after) slide off it in steps, and only exist once the sample is armed. */
+	.pm-inbox:global([data-armed]:not([data-seen])) .pm-inbox-row {
+		opacity: 0;
+	}
+	.pm-inbox:global([data-seen]) .pm-inbox-row {
+		animation: pm-rise 0.55s var(--pm-ease) calc(var(--i) * 160ms) both;
+	}
+	.pm-inbox:global([data-seen]) .pm-inbox-head span {
+		animation: pm-inbox-pulse 0.5s var(--pm-ease) 0.75s;
+	}
+	.pm-inbox:global([data-armed]) .pm-inbox-typed::before,
+	.pm-inbox:global([data-armed]) .pm-inbox-typed::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+	}
+	.pm-inbox:global([data-armed]) .pm-inbox-typed::before {
+		background: #111;
+	}
+	.pm-inbox:global([data-armed]) .pm-inbox-typed::after {
+		border-left: 1.5px solid #fff;
+	}
+	.pm-inbox:global([data-seen]) .pm-inbox-typed::before {
+		animation: pm-inbox-type 1.7s steps(40, end) 1s both;
+	}
+	.pm-inbox:global([data-seen]) .pm-inbox-typed::after {
+		animation:
+			pm-inbox-type 1.7s steps(40, end) 1s both,
+			pm-blink 0.9s steps(1) 3;
+	}
+	.pm-inbox:global([data-seen]) .pm-inbox-reply em {
+		animation: pm-inbox-pulse 0.6s var(--pm-ease) 2.85s;
+	}
+	@keyframes pm-inbox-type {
+		to {
+			transform: translateX(100%);
+		}
+	}
+	@keyframes pm-inbox-pulse {
+		50% {
+			transform: scale(1.1);
+		}
 	}
 </style>

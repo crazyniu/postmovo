@@ -6,7 +6,7 @@ const home: typeof en = {
 	meta: {
 		title: 'PostMovo：为创作者和 AI 智能体打造的社交媒体排期工具',
 		description:
-			'在一个日历上把帖子和视频定时发布到 {count} 个社交平台，可以自己动手，也可以交给 ChatGPT 和 Claude。回复评论，看清什么内容有效。最多 {free} 个渠道免费。'
+			'在一个日历上把帖子和视频定时发布到 {count} 个社交平台，可以自己动手，也可以交给 ChatGPT 和 Claude。最多 {free} 个渠道免费。'
 	},
 	hero: {
 		title: '一个地方，搞定社交媒体的排期和发布',
@@ -73,6 +73,25 @@ const home: typeof en = {
 		chatReply:
 			'搞定。我找到了你的三个视频，为每个平台各写了一段文案，并排在周一、周三和周五下午 6:00 发布。',
 		chatDone: '已在 PostMovo 中排期'
+	},
+	resources: {
+		eyebrow: '资源',
+		title: '学习、开发、获取帮助',
+		text: '把帖子发得更好的指南、在 PostMovo 上开发用的文档，还有需要时找得到的帮助。'
+	},
+	facts: {
+		eyebrow: '没有意外',
+		title: '数字先说清楚',
+		text: '注册之前，先看 PostMovo 覆盖什么、要花多少钱。',
+		button: '查看价格',
+		networks: '个可发布的平台',
+		assistants: '款可连接的 AI 助手与智能体',
+		free: '个渠道，免费版就能用',
+		price: '每个渠道每月，按年付费'
+	},
+	cta: {
+		title: '让社交媒体按时发布',
+		note: '无需信用卡。最多 {free} 个渠道免费。'
 	},
 	faq: {
 		title: '常见问题',

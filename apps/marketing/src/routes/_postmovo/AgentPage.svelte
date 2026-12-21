@@ -16,6 +16,7 @@
 	import HeroStage from './HeroStage.svelte';
 	import PlatformList from './PlatformList.svelte';
 	import { agentArt } from './art';
+	import { play, reveal } from './motion';
 	import { pricingLine } from './pricing';
 	import {
 		agentDocsUrl,
@@ -211,7 +212,7 @@
 
 	<section class="pm-sec" aria-labelledby="pm-steps-title">
 		<div class="pm-wrap">
-			<div class="pm-sec-head">
+			<div class="pm-sec-head" use:reveal>
 				<h2 id="pm-steps-title">How to post to social media from {agent.name} in 3 steps</h2>
 				<p>
 					Connect, approve, ask. {agent.tagline} The setup takes a few minutes and needs {usesApi
@@ -220,7 +221,7 @@
 				</p>
 			</div>
 			<div class="pm-two">
-				<div class="pm-box pm-step">
+				<div class="pm-box pm-step" use:reveal>
 					<div class="pm-step-top"><span>1</span>Connect<small>a few minutes</small></div>
 					<h3>Add PostMovo to {agent.name}</h3>
 					<p class="pm-muted">{agent.steps[0]}</p>
@@ -232,7 +233,7 @@
 						Details in the <a href={docs}>{agent.name} guide</a>.
 					</p>
 				</div>
-				<div class="pm-box pm-step">
+				<div class="pm-box pm-step" use:reveal={{ delay: 100 }}>
 					<div class="pm-step-top">
 						<span>2</span>Ask<small class="pm-step-live">live in PostMovo</small>
 					</div>
@@ -241,7 +242,7 @@
 						Once connected, {agent.name} calls PostMovo tools. Posts publish at the scheduled time even
 						after you close the chat.
 					</p>
-					<div class="pm-chatbox" aria-hidden="true">
+					<div class="pm-chatbox" aria-hidden="true" use:play>
 						<p class="pm-bubble pm-bubble--me">
 							Schedule a post to X and LinkedIn for tomorrow at 9am announcing our new feature. Keep
 							it short and upbeat.
@@ -270,7 +271,7 @@
 			</div>
 			<ol class="pm-steps-row">
 				{#each agent.steps as step, index (index)}
-					<li><span>{index + 1}</span>{step}</li>
+					<li use:reveal={{ delay: index * 90 }}><span>{index + 1}</span>{step}</li>
 				{/each}
 			</ol>
 		</div>
@@ -278,7 +279,7 @@
 
 	<section class="pm-orbit-band" aria-labelledby="pm-orbit-title">
 		<div class="pm-wrap">
-			<div class="pm-band-head">
+			<div class="pm-band-head" use:reveal>
 				<h2 id="pm-orbit-title">One connection powers every channel you run</h2>
 				<p>
 					Connect your accounts in PostMovo once. From then on {agent.name} can post to any of them, and
@@ -291,7 +292,7 @@
 
 	<section class="pm-sec" aria-labelledby="pm-can-title">
 		<div class="pm-wrap">
-			<div class="pm-sec-head">
+			<div class="pm-sec-head" use:reveal>
 				<h2 id="pm-can-title">What can {agent.name} do with PostMovo?</h2>
 				<p>
 					{agent.name} can write, schedule and publish posts for every channel connected to your PostMovo
@@ -299,8 +300,8 @@
 				</p>
 			</div>
 			<div class="pm-grid3">
-				{#each features as feature (feature.title)}
-					<div class="pm-box pm-feature">
+				{#each features as feature, index (feature.title)}
+					<div class="pm-box pm-feature pm-lift" use:reveal={{ delay: (index % 3) * 80 }}>
 						<span class="pm-ico"><feature.icon aria-hidden="true" /></span>
 						<h3>{feature.title}</h3>
 						<p>{feature.text}</p>
@@ -312,7 +313,7 @@
 
 	<section class="pm-sec" aria-labelledby="pm-mcp-title">
 		<div class="pm-wrap">
-			<div class="pm-sec-head">
+			<div class="pm-sec-head" use:reveal>
 				<h2 id="pm-mcp-title">
 					{usesApi ? 'How the Bot uses PostMovo' : 'What is the PostMovo MCP?'}
 				</h2>
@@ -322,7 +323,7 @@
 						: `The PostMovo MCP is a Model Context Protocol server that exposes your PostMovo channels, posts, comments and numbers to ${agent.name} as tools. MCP is the standard way AI assistants plug into apps, so ${agent.name} can post, schedule and report without you opening a dashboard.`}
 				</p>
 			</div>
-			<div class="pm-box pm-how">
+			<div class="pm-box pm-how" use:reveal>
 				<div>
 					<h3>How {agent.name} uses PostMovo</h3>
 					<p class="pm-muted">
@@ -352,7 +353,7 @@
 							: `MCP server (OAuth sign-in):\n  ${mcpUrl}\n${tools.map((tool) => `  # - ${tool}`).join('\n')}`}</pre>
 				</div>
 			</div>
-			<p class="pm-fine pm-after">
+			<p class="pm-fine pm-after" use:reveal>
 				Read more on the <a href="/mcp">PostMovo MCP server</a> page or in the
 				<a href={docs}>{agent.name} docs</a>.
 			</p>
@@ -361,7 +362,7 @@
 
 	<section class="pm-sec" aria-labelledby="pm-ask-title">
 		<div class="pm-wrap">
-			<div class="pm-sec-head">
+			<div class="pm-sec-head" use:reveal>
 				<h2 id="pm-ask-title">What can I ask {agent.name} to post?</h2>
 				<p>
 					Anything you would ask a teammate. Once connected, you don’t need any commands: name the
@@ -369,8 +370,8 @@
 				</p>
 			</div>
 			<div class="pm-grid4">
-				{#each prompts as prompt (prompt.title)}
-					<div class="pm-box pm-prompt">
+				{#each prompts as prompt, index (prompt.title)}
+					<div class="pm-box pm-prompt" use:reveal={{ delay: (index % 4) * 70 }}>
 						<div class="pm-prompt-top">
 							<small>{prompt.label}</small>
 							<span
@@ -390,7 +391,7 @@
 
 	<section class="pm-sec" aria-labelledby="pm-platforms-title">
 		<div class="pm-wrap">
-			<div class="pm-sec-head">
+			<div class="pm-sec-head" use:reveal>
 				<h2 id="pm-platforms-title">Which platforms can {agent.name} post to?</h2>
 				<p>
 					{agent.name} can post to every network PostMovo supports, {channelList.length} in total. Connect
@@ -403,7 +404,7 @@
 
 	<section class="pm-sec" aria-labelledby="pm-guides-title">
 		<div class="pm-wrap">
-			<div class="pm-sec-head">
+			<div class="pm-sec-head" use:reveal>
 				<h2 id="pm-guides-title">Which guide do I need?</h2>
 				<p>
 					Each AI agent connects a little differently. This page is for {agent.name} ({agent.kind}).
@@ -411,21 +412,25 @@
 				</p>
 			</div>
 			<div class="pm-grid3">
-				{#each guides as guide (guide.slug)}
+				{#each guides as guide, index (guide.slug)}
 					{#if guide.slug === agent.slug}
-						<div class="pm-box pm-guide pm-guide--current">
+						<div class="pm-box pm-guide pm-guide--current" use:reveal={{ delay: (index % 3) * 80 }}>
 							<h3>{guide.name} (this page)</h3>
 							<p>{guide.tagline} {guide.surface}.</p>
 						</div>
 					{:else}
-						<a class="pm-box pm-guide" href="/agents/{guide.slug}">
+						<a
+							class="pm-box pm-guide pm-lift"
+							href="/agents/{guide.slug}"
+							use:reveal={{ delay: (index % 3) * 80 }}
+						>
 							<h3>{guide.name}</h3>
 							<p>{guide.tagline} {guide.surface}.</p>
 						</a>
 					{/if}
 				{/each}
 			</div>
-			<p class="pm-fine pm-after">
+			<p class="pm-fine pm-after" use:reveal>
 				Using another agent? See the <a href="/agents">PostMovo AI agents</a> page for every supported
 				agent.
 			</p>
@@ -434,11 +439,11 @@
 
 	<section class="pm-sec" aria-labelledby="pm-trust-title">
 		<div class="pm-wrap">
-			<div class="pm-sec-head">
+			<div class="pm-sec-head" use:reveal>
 				<h2 id="pm-trust-title">Pricing, security, and troubleshooting</h2>
 			</div>
 			<div class="pm-grid3">
-				<div class="pm-box pm-trust">
+				<div class="pm-box pm-trust" use:reveal>
 					<h3>How much does it cost?</h3>
 					<p>
 						The {agent.name} connection has no separate charge and works on every plan.
@@ -446,7 +451,7 @@
 					</p>
 					<a href="/pricing">See PostMovo pricing</a>
 				</div>
-				<div class="pm-box pm-trust">
+				<div class="pm-box pm-trust" use:reveal={{ delay: 80 }}>
 					<h3>How is access secured?</h3>
 					<p>
 						{usesApi
@@ -454,7 +459,7 @@
 							: `${agent.name} signs in to your PostMovo account in the browser and you approve read-only or full access. No API key or password is stored in the chat, and ${agent.name} only reaches the channels already connected in PostMovo. Revoke access at any time.`}
 					</p>
 				</div>
-				<div class="pm-box pm-trust">
+				<div class="pm-box pm-trust" use:reveal={{ delay: 160 }}>
 					<h3>Something not working?</h3>
 					<ul class="pm-checklist">
 						<li>
@@ -484,7 +489,7 @@
 				id="pm-afaq-title"
 				open={1}
 			/>
-			<p class="pm-fine pm-after">
+			<p class="pm-fine pm-after" use:reveal>
 				Related: <a href="/agents">PostMovo for any AI agent</a>,
 				<a href="/mcp">PostMovo MCP server</a>{#each guides.slice(1) as other (other.slug)}, <a
 						href="/agents/{other.slug}">{other.name}</a
@@ -518,6 +523,7 @@
 	.pm-sec-head h2 {
 		font-size: clamp(28px, 3vw, 38px);
 		line-height: 1.1;
+		text-wrap: balance;
 	}
 	.pm-sec-head p {
 		margin-top: 14px;
@@ -610,6 +616,17 @@
 		align-items: flex-end;
 		max-width: 88%;
 	}
+	/* Once on screen (`use:play`) the request pops in, then the answer rises under it. */
+	.pm-chatbox:global([data-armed]:not([data-seen])) > * {
+		opacity: 0;
+	}
+	.pm-chatbox:global([data-seen]) > .pm-bubble--me {
+		transform-origin: 100% 100%;
+		animation: pm-pop 0.45s var(--pm-spring) 0.2s both;
+	}
+	.pm-chatbox:global([data-seen]) > .pm-reply {
+		animation: pm-rise 0.6s var(--pm-ease) 0.9s both;
+	}
 	.pm-bubble small {
 		display: flex;
 		align-items: center;
@@ -683,6 +700,7 @@
 	}
 	.pm-band-head h2 {
 		font-size: clamp(30px, 3.6vw, 44px);
+		text-wrap: balance;
 	}
 	.pm-band-head p {
 		margin-top: 16px;
@@ -719,7 +737,16 @@
 		font-size: 14px;
 		line-height: 1.55;
 	}
+	@media (hover: hover) {
+		.pm-feature.pm-lift:hover {
+			border-color: var(--pm-line-strong);
+		}
+		.pm-feature:hover .pm-ico {
+			transform: translate3d(0, -2px, 0) rotate(-6deg) scale(1.06);
+		}
+	}
 	.pm-ico {
+		transition: transform 0.35s var(--pm-spring);
 		display: grid;
 		place-items: center;
 		width: 32px;
@@ -853,7 +880,6 @@
 		align-content: start;
 		color: var(--pm-fg);
 		text-decoration: none;
-		transition: border-color 0.15s;
 	}
 	a.pm-guide h3 {
 		color: color-mix(in oklab, var(--accent) 70%, #fff);

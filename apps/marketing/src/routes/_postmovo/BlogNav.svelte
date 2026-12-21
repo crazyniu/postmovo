@@ -90,6 +90,14 @@
 		font-size: 15px;
 		text-decoration: none;
 		white-space: nowrap;
+		transition:
+			color 0.15s,
+			background-color 0.15s;
+	}
+	@media (hover: hover) {
+		.pm-blognav li a:hover {
+			background: rgb(255 255 255 / 0.06);
+		}
 	}
 	.pm-blognav a:hover,
 	.pm-blognav a[aria-current='page'] {
@@ -123,6 +131,9 @@
 		box-shadow: none;
 		color: var(--pm-fg);
 		font-size: 14.5px;
+		transition:
+			border-color 0.15s,
+			box-shadow 0.15s;
 	}
 	.pm-blognav-search :global(.pm-blognav-input::placeholder) {
 		color: var(--pm-faint);

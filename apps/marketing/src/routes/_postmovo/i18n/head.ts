@@ -3,6 +3,7 @@ import {
 	resolveMarketingSocial,
 	type MarketingRouteEntry
 } from '@openpost/social-images';
+import { postmovoFitTitle, postmovoTitleWithoutBrand } from '@openpost/social-images/postmovo-site';
 import { pricingValues } from '../pricing';
 import { channelList, features, type PostmovoChannel } from '../site';
 import { fill, named } from './fill';
@@ -29,7 +30,10 @@ export interface PageHead {
 	translated: boolean;
 	/** The route's entry; on a translated page its title, description and URL are that page's own. */
 	social: MarketingRouteEntry;
-	/** The title social cards show. */
+	/**
+	 * The title a link preview shows under the card. The card already carries the page's slogan
+	 * and the preview names the site, so an English page says what the page is, without the brand.
+	 */
 	socialTitle: string;
 	/** The same page in every language, with English as `x-default`; empty when untranslated. */
 	alternates: readonly PageAlternate[];
@@ -85,7 +89,8 @@ export function pageMeta(path: string, texts: Messages) {
 	if (!found) throw new Error(`No texts for the translated page ${path}`);
 	const values = { ...pricingValues, count: channelList.length, ...found.values };
 	return {
-		title: fill(found.meta.title, values),
+		// As in the route manifest: a title too long for a search result gives up the brand.
+		title: postmovoFitTitle(fill(found.meta.title, values)),
 		description: fill(found.meta.description, values)
 	};
 }
@@ -101,7 +106,7 @@ export function pageHead(pathname: string, texts: Messages): PageHead {
 			path,
 			translated: false,
 			social: english,
-			socialTitle: english.socialTitle,
+			socialTitle: postmovoTitleWithoutBrand(english.title),
 			alternates
 		};
 	}

@@ -6,7 +6,7 @@ const home: typeof en = {
 	meta: {
 		title: 'PostMovo：給創作者與 AI 代理用的社群媒體排程工具',
 		description:
-			'用一個行事曆把貼文和影片排程到 {count} 個社群平台，可以自己動手，也可以透過 ChatGPT 和 Claude。回覆留言，看出什麼有效。最多 {free} 個頻道免費。'
+			'用一個行事曆把貼文和影片排程到 {count} 個社群平台，可以自己動手，也可以透過 ChatGPT 和 Claude。最多 {free} 個頻道免費。'
 	},
 	hero: {
 		title: '在一個地方排程、發佈所有社群貼文',
@@ -73,6 +73,25 @@ const home: typeof en = {
 		chatReply:
 			'完成。我找到了你的三支影片，為每個平台各寫了一段說明文字，並排在週一、週三、週五晚上 6:00 發佈。',
 		chatDone: '已在 PostMovo 排程'
+	},
+	resources: {
+		eyebrow: '資源',
+		title: '學習、開發、取得協助',
+		text: '把貼文發得更好的指南、在 PostMovo 上開發用的文件，還有需要時找得到的協助。'
+	},
+	facts: {
+		eyebrow: '沒有意外',
+		title: '數字先講清楚',
+		text: '註冊之前，先看 PostMovo 涵蓋什麼、要花多少錢。',
+		button: '查看價格',
+		networks: '個可發佈的社群平台',
+		assistants: '款可連結的 AI 助理與代理',
+		free: '個頻道，免費方案就能用',
+		price: '每個頻道每月，年繳'
+	},
+	cta: {
+		title: '讓社群貼文按時發出',
+		note: '不需要信用卡。最多 {free} 個頻道免費。'
 	},
 	faq: {
 		title: '常見問題',

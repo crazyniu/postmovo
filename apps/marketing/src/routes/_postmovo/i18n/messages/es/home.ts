@@ -6,7 +6,7 @@ const home: typeof en = {
 	meta: {
 		title: 'PostMovo: programador de redes sociales para creadores y agentes de IA',
 		description:
-			'Programa publicaciones y videos en {count} redes sociales desde un solo calendario, a mano o con ChatGPT y Claude. Responde comentarios y descubre qué funciona. Gratis hasta {free} canales.'
+			'Programa publicaciones y videos en {count} redes sociales desde un solo calendario, a mano o con ChatGPT y Claude. Gratis hasta {free} canales.'
 	},
 	hero: {
 		title: 'Programa y publica en tus redes sociales desde un solo lugar',
@@ -74,6 +74,25 @@ const home: typeof en = {
 		chatReply:
 			'Listo. Encontré tus tres videos, escribí un texto para cada red y los puse en cola para el lunes, el miércoles y el viernes a las 18:00.',
 		chatDone: 'Programado en PostMovo'
+	},
+	resources: {
+		eyebrow: 'Recursos',
+		title: 'Aprende, crea y recibe ayuda',
+		text: 'Guías para publicar mejor, documentación para crear con PostMovo y ayuda cuando la necesites.'
+	},
+	facts: {
+		eyebrow: 'Sin sorpresas',
+		title: 'Los números, por delante',
+		text: 'Qué cubre PostMovo y cuánto cuesta, antes de registrarte.',
+		button: 'Ver precios',
+		networks: 'redes sociales en las que publicar',
+		assistants: 'asistentes y agentes de IA que puedes conectar',
+		free: 'canales en el plan gratuito',
+		price: 'al mes por canal, con facturación anual'
+	},
+	cta: {
+		title: 'Pon tus redes sociales en horario',
+		note: 'Sin tarjeta. Gratis hasta {free} canales.'
 	},
 	faq: {
 		title: 'Preguntas frecuentes',

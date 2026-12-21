@@ -6,8 +6,9 @@
 	import PostCard from './PostCard.svelte';
 	import TopicCloud from './TopicCloud.svelte';
 	import TopicPill from './TopicPill.svelte';
-	import { coverSrc } from './art';
+	import { coverSources } from './cover-sources';
 	import type { PostCardData } from './content/cards';
+	import { reveal } from './motion';
 	import { formatShortDate } from './site';
 
 	// The blog, news and blog-topic indexes: a hero, optionally the newest post as a wide card,
@@ -56,7 +57,17 @@
 	};
 	const searching = $derived(words.length > 0);
 	const latest = $derived(featured && !searching ? cards[0] : undefined);
+	const latestCover = $derived(latest ? coverSources(latest.cover) : undefined);
 	const rest = $derived(searching ? cards.filter(matches) : featured ? cards.slice(1) : cards);
+
+	// Cards below the fold come in as the reader scrolls, each a beat after the one beside it.
+	// Once the reader has searched, results simply appear: filtering must feel instant.
+	let instant = false;
+	$effect.pre(() => {
+		if (searching) instant = true;
+	});
+	const arrive = (node: HTMLElement, index: number) =>
+		instant ? undefined : reveal(node, { delay: (index % 3) * 70 });
 </script>
 
 <div class="pm-site pm-page">
@@ -68,8 +79,8 @@
 			<Doodle kind="arrow" class="pm-pi-zig" color="#fff" />
 		{/if}
 		<div class="pm-wrap">
-			{#if eyebrow}<a class="pm-pi-eyebrow" href={eyebrow.href}>{eyebrow.label}</a>{/if}
-			<h1>
+			{#if eyebrow}<a class="pm-pi-eyebrow pm-enter" href={eyebrow.href}>{eyebrow.label}</a>{/if}
+			<h1 class="pm-enter" style="--i: 1">
 				{titleStart}
 				{#if titleMark}<span class="pm-pi-keep"
 						><span class="pm-pi-mark"
@@ -77,15 +88,24 @@
 						>{markTail}</span
 					>{titleEnd.slice(markTail.length)}{/if}
 			</h1>
-			<p>{subtitle}</p>
+			<p class="pm-enter" style="--i: 2">{subtitle}</p>
 		</div>
 	</section>
 
 	<section class="pm-pi-body">
 		<div class="pm-wrap">
 			{#if latest}
-				<a class="pm-pi-latest" href={latest.href}>
-					<img src={coverSrc(latest.cover)} alt="" width="1280" height="720" />
+				<a class="pm-pi-latest pm-lift pm-enter" style="--i: 3" href={latest.href}>
+					<!-- The page's largest picture: fetched first, never lazily. -->
+					<img
+						src={latestCover?.src}
+						srcset={latestCover?.srcset}
+						sizes="(min-width: 901px) 600px, 92vw"
+						alt=""
+						width="1280"
+						height="720"
+						fetchpriority="high"
+					/>
 					<div>
 						<span class="pm-pi-meta">
 							{#if latest.topic}<TopicPill topic={latest.topic} />{/if}
@@ -113,13 +133,13 @@
 					</p>
 				{/if}
 			{:else if rest.length}
-				<h2 class="pm-pi-all" data-first={latest ? undefined : ''}>{allLabel}</h2>
+				<h2 class="pm-pi-all" data-first={latest ? undefined : ''} use:reveal>{allLabel}</h2>
 			{/if}
 			{#if rest.length}
 				<!-- Every card is in the page for crawlers; the ones past `shown` are only hidden. -->
 				<ul class="pm-pi-grid">
 					{#each rest as card, index (card.href)}
-						<li hidden={index >= shown}><PostCard {card} /></li>
+						<li hidden={index >= shown} use:arrive={index}><PostCard {card} /></li>
 					{/each}
 				</ul>
 				{#if rest.length > shown}
@@ -153,11 +173,13 @@
 		line-height: 1.12;
 		max-width: 900px;
 		letter-spacing: -0.03em;
+		text-wrap: balance;
 	}
 	.pm-pi-hero p {
 		color: rgb(255 255 255 / 0.8);
 		font-size: 18px;
 		max-width: 620px;
+		text-wrap: pretty;
 	}
 	.pm-pi-mark {
 		position: relative;
@@ -170,11 +192,24 @@
 		width: 100%;
 		height: 0.36em;
 	}
+	/* On a full page load the underline is drawn under its words; the doodles drift slowly. */
+	:global(html.landing .pm-pi-underline) {
+		animation: pm-pi-draw 0.7s var(--pm-ease) 0.55s both;
+	}
+	@keyframes pm-pi-draw {
+		from {
+			clip-path: inset(0 100% 0 0);
+		}
+		to {
+			clip-path: inset(0 0 0 0);
+		}
+	}
 	:global(.pm-pi-sparkle) {
 		position: absolute;
 		width: 56px;
 		top: 34px;
 		inset-inline-start: calc(50% - 28px);
+		animation: pm-float 7s ease-in-out infinite alternate;
 	}
 	:global(.pm-pi-star) {
 		position: absolute;
@@ -182,6 +217,7 @@
 		top: 210px;
 		inset-inline-start: -30px;
 		opacity: 0.85;
+		animation: pm-float 9s ease-in-out -2s infinite alternate;
 	}
 	:global(.pm-pi-zig) {
 		position: absolute;
@@ -190,6 +226,7 @@
 		inset-inline-end: -16px;
 		rotate: 140deg;
 		opacity: 0.85;
+		animation: pm-float 8s ease-in-out -5s infinite alternate;
 	}
 	.pm-pi-body {
 		padding-bottom: 80px;
@@ -203,7 +240,6 @@
 		overflow: hidden;
 		color: var(--pm-fg);
 		text-decoration: none;
-		transition: border-color 0.15s;
 	}
 	.pm-pi-latest:hover {
 		border-color: #4a3a7a;
@@ -263,6 +299,7 @@
 		font-size: clamp(24px, 2.4vw, 32px);
 		line-height: 1.15;
 		letter-spacing: -0.02em;
+		text-wrap: balance;
 	}
 	.pm-pi-latest p {
 		color: rgb(255 255 255 / 0.82);

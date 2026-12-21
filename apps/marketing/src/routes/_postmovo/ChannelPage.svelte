@@ -20,6 +20,7 @@
 	import { fill, listNames, messages } from './i18n';
 	import { channelFormats } from './i18n/head';
 	import type { ChannelsMessages } from './i18n/messages/en/channels';
+	import { play, reveal } from './motion';
 	import { localPricingLine, usd } from './pricing';
 	import { channelList, channelName, signupUrl, type PostmovoChannel } from './site';
 
@@ -114,28 +115,30 @@
 			</div>
 		</div>
 		<div class="pm-wrap pm-chero-inner">
-			<span class="pm-chero-tag">
+			<span class="pm-chero-tag pm-enter">
 				<ChannelTile platform={channel.slug} size={28} />{name.toUpperCase()}
 				<Doodle kind="underline" class="pm-chero-ud" color="#d65cfb" />
 			</span>
-			<h1>{say(texts.title)}</h1>
-			<p>{say(texts.lead)}</p>
-			<a class="pm-btn pm-btn--primary" href={signupUrl}
+			<h1 class="pm-enter" style="--i: 1">{say(texts.title)}</h1>
+			<p class="pm-enter" style="--i: 2">{say(texts.lead)}</p>
+			<a class="pm-btn pm-btn--primary pm-enter" style="--i: 3" href={signupUrl}
 				>{fill(messages().shell.nav.signup, { price: usd(0) })}<ChevronsRight
 					aria-hidden="true"
 				/></a
 			>
 			{#if channel.live}
-				<span class="pm-chip pm-chip--ok">{texts.availableNow}</span>
+				<span class="pm-chip pm-chip--ok pm-enter" style="--i: 4">{texts.availableNow}</span>
 			{:else}
-				<span class="pm-chip pm-chip--soon">{say(texts.opensWhenApproved)}</span>
+				<span class="pm-chip pm-chip--soon pm-enter" style="--i: 4"
+					>{say(texts.opensWhenApproved)}</span
+				>
 			{/if}
 		</div>
 	</section>
 
 	<section class="pm-wrap pm-ccards" aria-label={say(texts.cardsLabel)}>
-		{#each cards as card (card.title)}
-			<div class="pm-ccard">
+		{#each cards as card, index (card.title)}
+			<div class="pm-ccard pm-lift pm-enter" style:--i={index + 4}>
 				<card.icon aria-hidden="true" strokeWidth={1.4} color={card.tint} />
 				<h2>{card.title}</h2>
 				<p>{card.text}</p>
@@ -145,19 +148,19 @@
 
 	<section class="pm-section" aria-labelledby="pm-cone-title">
 		<div class="pm-wrap">
-			<div class="pm-chead">
+			<div class="pm-chead" use:reveal>
 				<h2 id="pm-cone-title">{say(texts.rows.title)}</h2>
 				<p>{say(texts.rows.text)}</p>
 			</div>
 			<div class="pm-rows">
-				<div class="pm-row" data-tone="magenta">
+				<div class="pm-row" data-tone="magenta" use:reveal>
 					<div class="pm-row-stage"><CalendarMock focus={channel.slug} /></div>
 					<div class="pm-row-copy">
 						<h3>{say(texts.rows.allInOne.title)}</h3>
 						<p>{say(texts.rows.allInOne.text)}</p>
 					</div>
 				</div>
-				<div class="pm-row pm-row--flip" data-tone="violet">
+				<div class="pm-row pm-row--flip" data-tone="violet" use:reveal>
 					<div class="pm-row-stage">
 						<ChatMock
 							compact
@@ -188,9 +191,9 @@
 						<p>{say(texts.rows.ai.text)}</p>
 					</div>
 				</div>
-				<div class="pm-row" data-tone="blue">
+				<div class="pm-row" data-tone="blue" use:reveal>
 					<div class="pm-row-stage">
-						<div class="pm-cross pm-window" aria-hidden="true">
+						<div class="pm-cross pm-window" aria-hidden="true" use:play>
 							<div class="pm-cross-src">
 								<img src={media[3]} alt="" width="200" height="200" />
 								<span><ChannelTile platform={channel.slug} size={20} />{name}</span>
@@ -208,8 +211,10 @@
 								/></svg
 							>
 							<div class="pm-cross-targets">
-								{#each crossTargets as target (target.slug)}
-									<span><ChannelTile platform={target.slug} size={22} />{channelName(target)}</span>
+								{#each crossTargets as target, index (target.slug)}
+									<span style:--step={index}
+										><ChannelTile platform={target.slug} size={22} />{channelName(target)}</span
+									>
 								{/each}
 							</div>
 						</div>
@@ -219,14 +224,14 @@
 						<p>{say(texts.rows.crossPost.text)}</p>
 					</div>
 				</div>
-				<div class="pm-row pm-row--flip" data-tone="indigo">
+				<div class="pm-row pm-row--flip" data-tone="indigo" use:reveal>
 					<div class="pm-row-stage"><TeamMock /></div>
 					<div class="pm-row-copy">
 						<h3>{say(texts.rows.approvals.title)}</h3>
 						<p>{say(texts.rows.approvals.text)}</p>
 					</div>
 				</div>
-				<div class="pm-row" data-tone="purple">
+				<div class="pm-row" data-tone="purple" use:reveal>
 					<div class="pm-row-stage">
 						{#if channel.insights}
 							<AnalyticsMock platform={channel.slug} />
@@ -289,12 +294,44 @@
 		font-size: clamp(38px, 5.4vw, 68px);
 		line-height: 1.04;
 		max-width: 900px;
+		text-wrap: balance;
 	}
 	.pm-chero p {
 		max-width: 640px;
 		color: var(--pm-muted);
 		font-size: 18px;
 		line-height: 1.45;
+		text-wrap: pretty;
+	}
+	/* On a full page load the underline is drawn and the side pieces pop in one after another;
+	   four of them then drift, each at its own slow pace. The pieces turn with `rotate`, so the
+	   animated `transform` leaves their tilt alone. */
+	:global(html.landing .pm-chero-ud) {
+		animation: pm-cdraw 0.7s var(--pm-ease) 0.45s both;
+	}
+	@keyframes pm-cdraw {
+		from {
+			clip-path: inset(0 100% 0 0);
+		}
+		to {
+			clip-path: inset(0 0 0 0);
+		}
+	}
+	.pm-deco-cal,
+	.pm-deco-face,
+	.pm-deco-photo,
+	.pm-deco-slots {
+		animation: pm-float var(--float, 7s) ease-in-out var(--pop, 0s) infinite alternate;
+	}
+	:global(html.landing) .pm-chero-deco > * {
+		animation: pm-pop 0.7s var(--pm-spring) var(--pop, 0s) both;
+	}
+	:global(html.landing)
+		.pm-chero-deco
+		> :is(.pm-deco-cal, .pm-deco-face, .pm-deco-photo, .pm-deco-slots) {
+		animation:
+			pm-pop 0.7s var(--pm-spring) var(--pop, 0s) both,
+			pm-float var(--float, 7s) ease-in-out calc(var(--pop, 0s) + 0.7s) infinite alternate;
 	}
 	.pm-chero-deco {
 		position: absolute;
@@ -320,6 +357,8 @@
 		rotate: -9deg;
 		text-align: start;
 		font-size: 11px;
+		--pop: 0.25s;
+		--float: 8s;
 	}
 	.pm-deco-cal-head {
 		display: flex;
@@ -353,6 +392,8 @@
 		background: #1c1c1c;
 		border: 1px solid var(--pm-line);
 		rotate: -7deg;
+		--pop: 0.45s;
+		--float: 6.5s;
 	}
 	.pm-deco-face img {
 		display: block;
@@ -391,6 +432,7 @@
 		border-radius: 12px;
 		background: #111;
 		border: 1px solid var(--pm-line);
+		--pop: 0.65s;
 	}
 	.pm-deco-wand :global(svg) {
 		width: 20px;
@@ -409,6 +451,7 @@
 		border: 1px solid var(--pm-line);
 		rotate: 10deg;
 		text-align: start;
+		--pop: 0.35s;
 	}
 	.pm-deco-profile img {
 		width: 40px;
@@ -437,6 +480,8 @@
 		border-radius: 20px;
 		border: 6px solid #1c1c1c;
 		rotate: 8deg;
+		--pop: 0.5s;
+		--float: 7.5s;
 	}
 	.pm-deco-slots {
 		position: absolute;
@@ -451,6 +496,8 @@
 		border: 1px solid var(--pm-line);
 		rotate: -5deg;
 		text-align: start;
+		--pop: 0.7s;
+		--float: 6s;
 	}
 	.pm-deco-slots b {
 		background: #4f46e5;
@@ -504,16 +551,27 @@
 		width: 52px;
 		height: 52px;
 		margin-bottom: 18px;
+		transition: transform 0.35s var(--pm-spring);
+	}
+	@media (hover: hover) {
+		.pm-ccard:hover {
+			border-color: var(--pm-line-strong);
+		}
+		.pm-ccard:hover :global(svg) {
+			transform: translate3d(0, -3px, 0) rotate(-6deg);
+		}
 	}
 	.pm-ccard h2 {
 		font-size: clamp(22px, 2.1vw, 27px);
 		line-height: 1.2;
 		letter-spacing: -0.01em;
+		text-wrap: balance;
 	}
 	.pm-ccard p {
 		color: var(--pm-muted);
 		font-size: 16.5px;
 		line-height: 1.45;
+		text-wrap: pretty;
 	}
 
 	/* Section heading and rows */
@@ -524,6 +582,7 @@
 	}
 	.pm-chead h2 {
 		font-size: clamp(30px, 3.4vw, 42px);
+		text-wrap: balance;
 	}
 	.pm-chead p {
 		max-width: 640px;
@@ -581,6 +640,7 @@
 		font-size: clamp(24px, 2.4vw, 31px);
 		line-height: 1.12;
 		letter-spacing: -0.01em;
+		text-wrap: balance;
 	}
 	.pm-row-copy p {
 		font-size: 16.5px;
@@ -631,6 +691,28 @@
 		padding-inline: 6px 12px;
 		border-radius: 999px;
 		background: #222;
+	}
+	/* Once on screen (`use:play`) the lines run out from the post and each network pops in at
+	   the end of its line; the dashes then keep drifting towards the networks. */
+	.pm-cross:global([data-armed]:not([data-seen])) svg {
+		clip-path: inset(0 100% 0 0);
+	}
+	.pm-cross:global([data-armed]:not([data-seen])) .pm-cross-targets span {
+		opacity: 0;
+	}
+	.pm-cross:global([data-seen]) svg {
+		animation:
+			pm-cdraw 0.8s var(--pm-ease) 0.2s both,
+			pm-cflow 6s linear 1s infinite;
+	}
+	.pm-cross:global([data-seen]) .pm-cross-targets span {
+		animation: pm-pop 0.5s var(--pm-spring) both;
+		animation-delay: calc(var(--step, 0) * 110ms + 700ms);
+	}
+	@keyframes pm-cflow {
+		to {
+			stroke-dashoffset: -44;
+		}
 	}
 
 	@media (max-width: 1180px) {

@@ -20,7 +20,12 @@
 	<div class="pm-code-bar">
 		<span class="pm-code-dots" aria-hidden="true"><i></i><i></i><i></i></span>
 		<span class="pm-code-label">{label}</span>
-		<button type="button" onclick={copy} aria-label="Copy {label}">
+		<button
+			type="button"
+			onclick={copy}
+			aria-label="Copy {label}"
+			data-copied={copied ? '' : undefined}
+		>
 			{#if copied}<Check aria-hidden="true" />Copied{:else}<Copy aria-hidden="true" />Copy{/if}
 		</button>
 	</div>
@@ -80,10 +85,23 @@
 		color: #0a0f24;
 		font: 600 12.5px/1 var(--pm-font);
 		cursor: pointer;
+		transition:
+			background-color 0.15s,
+			transform 0.15s;
+	}
+	button:hover {
+		background: #e9e2ff;
+	}
+	button:active {
+		transform: scale(0.95);
 	}
 	button :global(svg) {
 		width: 13px;
 		height: 13px;
+	}
+	/* The tick pops in when the code has been copied. */
+	button[data-copied] :global(svg) {
+		animation: pm-pop 0.35s cubic-bezier(0.34, 1.4, 0.64, 1) both;
 	}
 	pre {
 		margin: 0;

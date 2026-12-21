@@ -45,11 +45,11 @@
 <div class="pm-site pm-page">
 	<section class="pm-contact">
 		<div class="pm-wrap">
-			<h1>Contact us</h1>
-			<p class="pm-contact-lead">Pick the quickest way to reach us.</p>
+			<h1 class="pm-enter">Contact us</h1>
+			<p class="pm-contact-lead pm-enter" style="--i: 1">Pick the quickest way to reach us.</p>
 			<ul class="pm-cgrid">
-				{#each cards as card (card.title)}
-					<li>
+				{#each cards as card, index (card.title)}
+					<li class="pm-lift pm-enter" style:--i={index + 2}>
 						<span class="pm-cicon"><card.icon aria-hidden="true" /></span>
 						<small>{card.need}</small>
 						<h2>{card.title}</h2>
@@ -91,6 +91,17 @@
 		padding: 26px;
 		background: var(--pm-card);
 	}
+	@media (hover: hover) {
+		.pm-cgrid li:hover {
+			border-color: var(--pm-line-strong);
+		}
+		.pm-cgrid li:hover .pm-cicon {
+			transform: translate3d(0, -2px, 0) rotate(-6deg) scale(1.06);
+		}
+		.pm-cgrid a:hover :global(svg) {
+			transform: translate3d(3px, 0, 0);
+		}
+	}
 	.pm-cicon {
 		width: 42px;
 		height: 42px;
@@ -99,6 +110,7 @@
 		color: #fff;
 		display: grid;
 		place-items: center;
+		transition: transform 0.35s var(--pm-spring);
 	}
 	.pm-cicon :global(svg) {
 		width: 20px;
@@ -120,17 +132,19 @@
 	.pm-cgrid p {
 		color: var(--pm-muted);
 		margin: 8px 0 0;
+		text-wrap: pretty;
 	}
 	.pm-cgrid a {
 		display: inline-flex;
 		gap: 6px;
 		align-items: center;
-		margin-top: 14px;
-		min-height: 32px;
+		margin-top: 10px;
+		min-height: 44px;
 	}
 	.pm-cgrid a :global(svg) {
 		width: 16px;
 		height: 16px;
+		transition: transform 0.2s var(--pm-ease);
 	}
 	@media (max-width: 760px) {
 		.pm-contact {

@@ -20,6 +20,7 @@ import {
   postmovoAgents,
   postmovoChannels,
   postmovoFeatures,
+  postmovoFitTitle,
   postmovoNews,
   postmovoPosts,
   postmovoTopics,
@@ -155,6 +156,15 @@ const toolPages = [
   },
 ];
 
+// PostMovo: the day the pages reworked together last changed (home, pricing, features, channels).
+// A page's `lastModified` is the day its content last changed, written out; nothing computes it.
+const postmovoPagesChanged = "2026-12-21";
+const newestDate = (items) =>
+  items
+    .map((item) => item.updated ?? item.date)
+    .toSorted()
+    .at(-1);
+
 const staticMarketingEntries = [
   {
     path: "/guides",
@@ -204,17 +214,18 @@ const staticMarketingEntries = [
     socialTitle: "Every channel, one queue.",
     // The same words as the home page's own texts (apps/marketing .../i18n/messages/en/home.ts,
     // `meta`); a marketing test keeps the two alike.
-    description: `Schedule posts and videos to ${postmovoChannels.length} social networks from one calendar, by hand or through ChatGPT and Claude. Answer comments and see what works. Free for up to 3 channels.`,
+    description: `Schedule posts and videos to ${postmovoChannels.length} social networks from one calendar, by hand or through ChatGPT and Claude. Free for up to 3 channels.`,
     label: "Social media scheduling for creators and small teams",
     kind: "home",
     agentRepresentation: "static",
     agentDiscovery: { membership: "primary" },
     priority: "1.0",
+    lastModified: postmovoPagesChanged,
   },
   {
     path: "/pricing",
     key: "pricing",
-    title: "PostMovo pricing: free for 3 channels, then from $5 per channel",
+    title: "PostMovo pricing: free for 3 channels, from $5 per channel",
     socialTitle: "Pay for the channels you use.",
     description:
       "PostMovo is free for up to 3 channels. Essentials starts at $5 and Team at $10 per channel a month, billed yearly, and each extra channel costs less.",
@@ -223,6 +234,7 @@ const staticMarketingEntries = [
     agentRepresentation: "static",
     agentDiscovery: { membership: "primary" },
     priority: "0.9",
+    lastModified: postmovoPagesChanged,
   },
   {
     path: "/agencies",
@@ -321,12 +333,13 @@ const staticMarketingEntries = [
     title: "Contact PostMovo: support, channel requests and security",
     socialTitle: "Contact PostMovo.",
     description:
-      "Reach PostMovo support for account and billing help, request a new channel, or report a security issue.",
+      "Reach PostMovo support by email for help with your account, plan or billing, request a new channel, or report a security issue privately.",
     label: "Contact PostMovo",
     kind: "document",
     agentRepresentation: "static",
     agentDiscovery: { membership: "primary" },
     priority: "0.6",
+    lastModified: "2026-12-20",
   },
   {
     path: "/changelog",
@@ -346,12 +359,14 @@ const staticMarketingEntries = [
     key: "privacy",
     title: "PostMovo Privacy Policy",
     socialTitle: "PostMovo privacy policy.",
-    description: "Read how PostMovo uses your data and how to request deletion.",
+    description:
+      "How PostMovo uses your account, connected social accounts and content, how it handles YouTube and Google user data, and how to delete your data.",
     label: "Legal",
     kind: "document",
     agentRepresentation: "static",
     agentDiscovery: { membership: "unlisted" },
     priority: "0.4",
+    lastModified: "2026-12-19",
   },
   {
     path: "/terms",
@@ -365,18 +380,21 @@ const staticMarketingEntries = [
     agentRepresentation: "static",
     agentDiscovery: { membership: "unlisted" },
     priority: "0.4",
+    lastModified: "2026-12-20",
   },
   {
     path: "/refunds",
     key: "refunds",
     title: "PostMovo Refund Policy",
     socialTitle: "PostMovo refund policy.",
-    description: "How to cancel a PostMovo plan and when we refund a charge.",
+    description:
+      "How to cancel a PostMovo plan, when we refund a charge (a first payment within 14 days, billing mistakes, service problems) and how to ask for it.",
     label: "Legal",
     kind: "document",
     agentRepresentation: "static",
     agentDiscovery: { membership: "unlisted" },
     priority: "0.4",
+    lastModified: "2026-12-20",
   },
 ];
 
@@ -425,7 +443,11 @@ const postmovoEntry = (entry) => ({
   agentDiscovery: { membership: "primary" },
   priority: "0.7",
   ...entry,
+  // Search results cut a title off past 60 characters, so a long one gives up the brand.
+  title: postmovoFitTitle(entry.title),
 });
+// The agent pages and the MCP page last changed together.
+const postmovoAgentPagesChanged = "2026-12-20";
 const postmovoEntries = [
   postmovoEntry({
     path: "/agents",
@@ -433,9 +455,10 @@ const postmovoEntries = [
     title: "AI agent social media posting - PostMovo",
     socialTitle: "Let your AI agent post for you.",
     description:
-      "Connect ChatGPT, Claude, Claude Code, Codex, Cursor and other AI agents to PostMovo over MCP, then draft, schedule and publish to every channel while you approve.",
+      "Connect ChatGPT, Claude, Codex, Cursor and other AI agents to PostMovo over MCP, then draft, schedule and publish to every channel while you approve.",
     label: "AI agents",
     priority: "0.8",
+    lastModified: postmovoAgentPagesChanged,
   }),
   postmovoEntry({
     path: "/mcp",
@@ -446,6 +469,7 @@ const postmovoEntries = [
       "PostMovo's MCP server lets Claude, ChatGPT, Cursor, Codex and any MCP client schedule and publish posts. Paste one URL and sign in; no API key to copy.",
     label: "MCP server",
     priority: "0.8",
+    lastModified: postmovoAgentPagesChanged,
   }),
   ...postmovoAgents.map((agent) =>
     postmovoEntry({
@@ -453,9 +477,10 @@ const postmovoEntries = [
       key: `pm-agent-${agent.slug}`,
       title: `Post to social media from ${agent.name} - PostMovo`,
       socialTitle: `${agent.name} + PostMovo.`,
-      description: `${agent.tagline} Connect ${agent.name} to PostMovo in a few minutes and schedule posts to YouTube, TikTok, Instagram and more.`,
+      description: `${agent.tagline} Connect ${agent.name} to PostMovo and schedule posts to YouTube, TikTok and more.`,
       label: `${agent.name} guide`,
       subject: agent.name,
+      lastModified: postmovoAgentPagesChanged,
     }),
   ),
   ...postmovoFeatures.map((feature) =>
@@ -467,6 +492,7 @@ const postmovoEntries = [
       description: feature.description,
       label: `${feature.name} feature`,
       priority: "0.8",
+      lastModified: postmovoPagesChanged,
     }),
   ),
   postmovoEntry({
@@ -478,17 +504,21 @@ const postmovoEntries = [
       "Schedule posts and videos to YouTube, TikTok, Instagram, Facebook, LinkedIn, X, Threads, Pinterest and more from one calendar.",
     label: "Channels",
     priority: "0.8",
+    lastModified: postmovoPagesChanged,
   }),
   ...postmovoChannels.map((channel) =>
     postmovoEntry({
       path: `/channels/${channel.slug}`,
       key: `pm-channel-${channel.slug}`,
-      title: `${channel.name} scheduler: schedule ${channel.formats} - PostMovo`,
+      title: `${channel.name} scheduler: ${channel.formats} - PostMovo`,
       socialTitle: `${channel.name} post scheduler.`,
-      description: `Schedule ${channel.name} ${channel.formats.toLowerCase()} from one calendar and let your AI agent draft them${channel.insights ? ", then see what worked in Insights" : ""}. Free for up to 3 channels.`,
+      description: channel.insights
+        ? `Schedule ${channel.name} ${channel.formats.toLowerCase()} from one calendar, let your AI agent draft them and see what worked in Insights. Free for 3 channels.`
+        : `Schedule ${channel.name} ${channel.formats.toLowerCase()} from one calendar and let your AI agent draft them. Free for up to 3 channels.`,
       label: `${channel.name} scheduler`,
       subject: channel.name,
       platform: channel.slug,
+      lastModified: postmovoPagesChanged,
     }),
   ),
   postmovoEntry({
@@ -496,8 +526,10 @@ const postmovoEntries = [
     key: "pm-news",
     title: "PostMovo news: product updates and new channels",
     socialTitle: "What's new in PostMovo.",
-    description: "Product updates from PostMovo: new channels, new features and what changed.",
+    description:
+      "Product updates from PostMovo: new channels, new features and what changed in the calendar, Insights, Community and the MCP server, in plain words.",
     label: "News",
+    lastModified: newestDate(postmovoNews),
   }),
   ...postmovoNews.map((item) =>
     postmovoEntry({
@@ -507,7 +539,7 @@ const postmovoEntries = [
       socialTitle: item.title,
       description: item.summary,
       label: "News",
-      lastModified: item.date,
+      lastModified: item.updated ?? item.date,
       priority: "0.5",
     }),
   ),
@@ -519,6 +551,7 @@ const postmovoEntries = [
     description:
       "Guides on scheduling with AI agents, posting video to every network, and running your social media from one calendar.",
     label: "Blog",
+    lastModified: newestDate(postmovoPosts),
   }),
   ...postmovoPosts.map((post) =>
     postmovoEntry({
@@ -528,7 +561,7 @@ const postmovoEntries = [
       socialTitle: post.title,
       description: post.summary,
       label: "Blog",
-      lastModified: post.date,
+      lastModified: post.updated ?? post.date,
       priority: "0.6",
     }),
   ),
@@ -539,14 +572,23 @@ const postmovoEntries = [
       postmovoEntry({
         path: `/blog/topic/${topic.slug}`,
         key: `pm-topic-${topic.slug}`,
-        title: `${topic.title}: guides and how-tos - PostMovo blog`,
+        title: `${topic.title}: guides - PostMovo blog`,
         socialTitle: `${topic.title}.`,
         description: topic.description,
         label: "Blog topic",
         priority: "0.5",
+        lastModified: newestDate(postmovoPosts.filter((post) => post.topics.includes(topic.slug))),
       }),
     ),
 ];
+
+// What a social card shows, for people who cannot see it. A label that only repeats the title is
+// left out ("Contact PostMovo. Contact PostMovo.").
+function socialImageAlt(entry) {
+  const title = /[.?!]$/u.test(entry.socialTitle) ? entry.socialTitle : `${entry.socialTitle}.`;
+  const repeats = title.slice(0, -1).toLowerCase() === entry.label.toLowerCase();
+  return `${title}${repeats ? "" : ` ${entry.label}.`} PostMovo preview card.`;
+}
 
 export const marketingRouteManifest = Object.freeze(
   [...staticMarketingEntries, ...platformEntries, ...toolEntries, ...postmovoEntries].map(
@@ -555,7 +597,7 @@ export const marketingRouteManifest = Object.freeze(
         ...entry,
         id: `marketing:${entry.key}`,
         canonical: canonicalMarketingUrl(entry.path),
-        imageAlt: `${/[.?!]$/u.test(entry.socialTitle) ? entry.socialTitle : `${entry.socialTitle}.`} ${entry.label}. PostMovo preview card.`,
+        imageAlt: socialImageAlt(entry),
       };
       return { ...resolved, imageUrl: socialImageUrl(resolved) };
     },

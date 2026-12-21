@@ -12,6 +12,7 @@
 	import TeamMock from './TeamMock.svelte';
 	import type { FeatureContent, FeaturePageTexts } from './content/features';
 	import { fill, localize, messages, named } from './i18n';
+	import { play, reveal } from './motion';
 	import { pricingValues } from './pricing';
 	import { channelList, channelName, features, signupUrl, type PostmovoFeature } from './site';
 
@@ -58,17 +59,17 @@
 		<Doodle kind="sparkle" class="pm-fhero-spark pm-fhero-spark--a" color="#d65cfb" />
 		<Doodle kind="sparkle" class="pm-fhero-spark pm-fhero-spark--b" color="#a78bfa" />
 		<div class="pm-wrap pm-fhero-inner">
-			<span class="pm-fhero-eyebrow">{name}</span>
-			<h1>{content.headline}</h1>
-			<p>{content.lead}</p>
-			<div class="pm-fhero-actions">
+			<span class="pm-fhero-eyebrow pm-enter">{name}</span>
+			<h1 class="pm-enter" style="--i: 1">{content.headline}</h1>
+			<p class="pm-enter" style="--i: 2">{content.lead}</p>
+			<div class="pm-fhero-actions pm-enter" style="--i: 3">
 				<a class="pm-btn pm-btn--primary pm-btn--lg" href={signupUrl}
 					>{texts.cta}<ChevronsRight aria-hidden="true" /></a
 				>
 				<a class="pm-btn pm-btn--lg" href={localize('/pricing')}>{texts.pricing}</a>
 			</div>
-			<span class="pm-fhero-note">{fill(texts.note, pricingValues)}</span>
-			<div class="pm-fhero-stage">
+			<span class="pm-fhero-note pm-enter" style="--i: 4">{fill(texts.note, pricingValues)}</span>
+			<div class="pm-fhero-stage pm-enter" style="--i: 5">
 				{#if feature.slug === 'publish'}
 					<CalendarMock />
 				{:else if feature.slug === 'create'}
@@ -91,6 +92,7 @@
 					class="pm-frow"
 					class:pm-frow--flip={index % 2 === 1}
 					data-tone={tones[index % tones.length]}
+					use:reveal
 				>
 					<div class="pm-frow-copy">
 						<h2>{section.title}</h2>
@@ -101,19 +103,19 @@
 							{/each}
 						</ul>
 					</div>
-					<div class="pm-frow-stage" aria-hidden="true">
-						<div class="pm-fcard">
+					<div class="pm-frow-stage" aria-hidden="true" use:reveal={{ delay: 140, kind: 'zoom' }}>
+						<div class="pm-fcard" use:play>
 							<span class="pm-fcard-label">{section.aside.label}</span>
 							{#if section.aside.kind === 'steps'}
 								<ol>
 									{#each section.aside.rows as row, step (row.text)}
-										<li><i>{step + 1}</i><b>{row.text}</b></li>
+										<li style:--step={step}><i>{step + 1}</i><b>{row.text}</b></li>
 									{/each}
 								</ol>
 							{:else}
 								<ul>
-									{#each section.aside.rows as row (row.text)}
-										<li>
+									{#each section.aside.rows as row, step (row.text)}
+										<li style:--step={step}>
 											<b>{row.text}</b>
 											{#if row.note}<span>{row.note}</span>{/if}
 										</li>
@@ -129,7 +131,7 @@
 
 	<section class="pm-section pm-section--tight pm-fworks" aria-labelledby="pm-fworks-title">
 		<div class="pm-wrap">
-			<div class="pm-fhead">
+			<div class="pm-fhead" use:reveal>
 				<h2 id="pm-fworks-title">{fill(texts.worksTitle, { name })}</h2>
 				<p>{texts.worksText}</p>
 			</div>
@@ -137,7 +139,7 @@
 				<h3 class="pm-fworks-label">
 					<span class="pm-chip pm-chip--ok">{texts.availableNow}</span>
 				</h3>
-				<ul class="pm-fchannels">
+				<ul class="pm-fchannels" use:reveal>
 					{#each openChannels as channel (channel.slug)}
 						<li>
 							<a href={localize(`/channels/${channel.slug}`)}
@@ -151,7 +153,7 @@
 				<h3 class="pm-fworks-label">
 					<span class="pm-chip pm-chip--soon">{texts.openingNext}</span>
 				</h3>
-				<ul class="pm-fchannels">
+				<ul class="pm-fchannels" use:reveal>
 					{#each laterChannels as channel (channel.slug)}
 						<li>
 							<a href={localize(`/channels/${channel.slug}`)}
@@ -166,14 +168,14 @@
 
 	<section class="pm-section pm-section--tight" aria-labelledby="pm-fmore-title">
 		<div class="pm-wrap">
-			<div class="pm-fhead">
+			<div class="pm-fhead" use:reveal>
 				<h2 id="pm-fmore-title">{texts.moreTitle}</h2>
 				<p>{texts.moreText}</p>
 			</div>
 			<ul class="pm-fmore">
-				{#each more as item (item.href)}
-					<li>
-						<a href={item.href}>
+				{#each more as item, index (item.href)}
+					<li use:reveal={{ delay: Math.min(index, 5) * 70 }}>
+						<a class="pm-lift" href={item.href}>
 							<h3>{item.name}</h3>
 							<p>{item.text}</p>
 							<span class="pm-fmore-arrow" aria-hidden="true"><ArrowRight /></span>
@@ -229,12 +231,14 @@
 		font-size: clamp(36px, 5.2vw, 66px);
 		line-height: 1.04;
 		max-width: 940px;
+		text-wrap: balance;
 	}
 	.pm-fhero p {
 		max-width: 660px;
 		color: var(--pm-muted);
 		font-size: 18px;
 		line-height: 1.45;
+		text-wrap: pretty;
 	}
 	.pm-fhero-actions {
 		display: flex;
@@ -265,6 +269,7 @@
 		position: absolute;
 		width: 44px;
 		opacity: 0.9;
+		animation: pm-float 7s ease-in-out infinite alternate;
 	}
 	:global(.pm-fhero-spark--a) {
 		top: 70px;
@@ -274,6 +279,8 @@
 		top: 190px;
 		inset-inline-end: 10%;
 		width: 30px;
+		animation-duration: 9s;
+		animation-delay: -3s;
 	}
 
 	/* Alternating rows */
@@ -318,6 +325,7 @@
 		font-size: clamp(25px, 2.5vw, 33px);
 		line-height: 1.12;
 		letter-spacing: -0.015em;
+		text-wrap: balance;
 	}
 	.pm-frow-copy p {
 		font-size: 16.5px;
@@ -395,6 +403,38 @@
 		font-weight: 700;
 	}
 
+	/* The aside plays once when it is on screen (`use:play`): steps light up 1, 2, 3 and list
+	   rows rise in. Its first frame is held only while the script is running. */
+	.pm-fcard:global([data-armed]:not([data-seen])) li {
+		opacity: 0;
+	}
+	.pm-fcard:global([data-armed]:not([data-seen])) ol li {
+		opacity: 0.35;
+	}
+	.pm-fcard:global([data-seen]) ul li {
+		animation: pm-rise 0.55s var(--pm-ease) both;
+		animation-delay: calc(var(--step, 0) * 110ms + 200ms);
+	}
+	.pm-fcard:global([data-seen]) ol li {
+		animation: pm-fstep 0.5s var(--pm-ease) both;
+		animation-delay: calc(var(--step, 0) * 420ms + 300ms);
+	}
+	.pm-fcard:global([data-seen]) ol i {
+		animation: pm-fstep-mark 0.5s var(--pm-spring) both;
+		animation-delay: calc(var(--step, 0) * 420ms + 300ms);
+	}
+	@keyframes pm-fstep {
+		from {
+			opacity: 0.35;
+			transform: translate3d(-6px, 0, 0);
+		}
+	}
+	@keyframes pm-fstep-mark {
+		from {
+			transform: scale(0.6);
+		}
+	}
+
 	/* Section headings */
 	.pm-fhead {
 		display: grid;
@@ -404,6 +444,7 @@
 	}
 	.pm-fhead h2 {
 		font-size: clamp(28px, 3.2vw, 40px);
+		text-wrap: balance;
 	}
 	.pm-fhead p {
 		color: var(--pm-muted);
@@ -442,8 +483,14 @@
 		text-decoration: none;
 		transition: border-color 0.15s;
 	}
+	.pm-fchannels a :global(.pm-tile) {
+		transition: transform 0.3s var(--pm-spring);
+	}
 	.pm-fchannels a:hover {
 		border-color: #4a3a7a;
+	}
+	.pm-fchannels a:hover :global(.pm-tile) {
+		transform: scale(1.12) rotate(-4deg);
 	}
 
 	/* Other features */
@@ -468,13 +515,9 @@
 		border: 1px solid var(--pm-line);
 		color: var(--pm-fg);
 		text-decoration: none;
-		transition:
-			border-color 0.15s,
-			transform 0.15s;
 	}
 	.pm-fmore a:hover {
 		border-color: #4a3a7a;
-		transform: translateY(-2px);
 	}
 	.pm-fmore h3 {
 		font-size: 21px;
@@ -490,6 +533,13 @@
 		top: 26px;
 		inset-inline-end: 22px;
 		color: var(--pm-faint);
+		transition:
+			transform 0.25s var(--pm-ease),
+			color 0.25s;
+	}
+	.pm-fmore a:hover .pm-fmore-arrow {
+		transform: translate3d(4px, 0, 0);
+		color: var(--pm-fg);
 	}
 	.pm-fmore-arrow :global(svg) {
 		width: 20px;

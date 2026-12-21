@@ -19,7 +19,7 @@ Most bad conclusions come from comparing things that are not alike. A few rules 
 
 ## A ten-minute weekly routine
 
-Open Insights in PostMovo once a week, at the same time, and work through this list.
+Open [Insights in PostMovo](/features/insights) once a week, at the same time, and work through this list.
 
 1. Two minutes: look at the totals for the last 7 days next to the week before. Are views, engagement and followers up, flat or down?
 2. Four minutes: sort the per-post table by views, then by engagement. Write down the best post and the weakest post of the same format.
@@ -28,7 +28,7 @@ Open Insights in PostMovo once a week, at the same time, and work through this l
 
 If you want a record, export the week as a PDF or Markdown file and keep it in a folder. If you share progress with your audience, you can turn a summary into a post straight from Insights.
 
-> **Tip:** An AI agent connected to PostMovo can read your Insights for you. Ask it for “the best and worst post of the same format this week, and one thing they differ in”. Treat the answer as a starting point and check it against the table.
+> **Tip:** [An AI agent connected to PostMovo](/agents) can read your Insights for you. Ask it for “the best and worst post of the same format this week, and one thing they differ in”. Treat the answer as a starting point and check it against the table.
 
 ## When to change your schedule
 
@@ -38,4 +38,4 @@ Posting times are one of the few things you can change cheaply, so it is temptin
 - If a channel gets views but little engagement, look at the content before the time: hooks and calls to action usually matter more.
 - If you cannot keep up with the schedule you set, post less often. A steady pace you can hold beats a busy week followed by silence.
 
-Each channel in PostMovo has its own posting times and time zone, so you can test a new time on one channel and leave the others alone. Ten minutes a week, one change at a time, adds up to a schedule that fits your audience.
+Each channel in PostMovo has [its own posting times and time zone](/features/publish), so you can test a new time on one channel and leave the others alone. Ten minutes a week, one change at a time, adds up to a schedule that fits your audience.

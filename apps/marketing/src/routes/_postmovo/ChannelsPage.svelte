@@ -9,6 +9,7 @@
 	import { fill, listNames, localize, messages } from './i18n';
 	import { channelFormats } from './i18n/head';
 	import type { ChannelsMessages } from './i18n/messages/en/channels';
+	import { reveal } from './motion';
 	import { freeChannels, localPricingLine, usd } from './pricing';
 	import { channelList, channelName, signupUrl } from './site';
 
@@ -17,6 +18,12 @@
 	let { texts }: { texts: ChannelsMessages['index'] } = $props();
 
 	const shell = $derived(messages().shell.nav);
+
+	// The first row of cards arrives with the hero on a full page load; the rest come in as they
+	// scroll into view, each a beat after the card beside it.
+	const firstRow = 4;
+	const later = (node: HTMLElement, index: number) =>
+		index < firstRow ? undefined : reveal(node, { delay: (index % firstRow) * 70 });
 	const count = channelList.length;
 	const live = channelList.filter((channel) => channel.live);
 
@@ -52,16 +59,16 @@
 			</div>
 		</div>
 		<div class="pm-wrap pm-chx-inner">
-			<span class="pm-chx-tag"
+			<span class="pm-chx-tag pm-enter"
 				>{fill(texts.tag, { count })}<Doodle
 					kind="underline"
 					class="pm-chx-ud"
 					color="#d65cfb"
 				/></span
 			>
-			<h1>{texts.title}</h1>
-			<p>{fill(texts.lead, { count })}</p>
-			<a class="pm-btn pm-btn--primary" href={signupUrl}
+			<h1 class="pm-enter" style="--i: 1">{texts.title}</h1>
+			<p class="pm-enter" style="--i: 2">{fill(texts.lead, { count })}</p>
+			<a class="pm-btn pm-btn--primary pm-enter" style="--i: 3" href={signupUrl}
 				>{fill(shell.signup, { price: usd(0) })}<ChevronsRight aria-hidden="true" /></a
 			>
 		</div>
@@ -69,10 +76,10 @@
 
 	<section class="pm-section pm-section--tight" aria-label={shell.integrations.channels}>
 		<ul class="pm-wrap pm-chx-grid">
-			{#each channelList as channel (channel.slug)}
-				<li>
+			{#each channelList as channel, index (channel.slug)}
+				<li class:pm-enter={index < firstRow} style:--i={index + 4} use:later={index}>
 					<a
-						class="pm-chx-card"
+						class="pm-chx-card pm-lift"
 						href={localize(`/channels/${channel.slug}`)}
 						style:--accent={channel.color}
 					>
@@ -132,12 +139,35 @@
 	.pm-chx-hero h1 {
 		font-size: clamp(40px, 5.6vw, 70px);
 		line-height: 1.04;
+		text-wrap: balance;
 	}
 	.pm-chx-hero p {
 		color: var(--pm-muted);
 		font-size: 18px;
 		line-height: 1.45;
 		max-width: 660px;
+		text-wrap: pretty;
+	}
+	/* On a full page load the underline is drawn and the side pieces pop in, then drift slowly.
+	   They turn with `rotate`, so the animated `transform` leaves their tilt alone. */
+	:global(html.landing .pm-chx-ud) {
+		animation: pm-chx-draw 0.7s var(--pm-ease) 0.45s both;
+	}
+	@keyframes pm-chx-draw {
+		from {
+			clip-path: inset(0 100% 0 0);
+		}
+		to {
+			clip-path: inset(0 0 0 0);
+		}
+	}
+	.pm-chx-deco > * {
+		animation: pm-float var(--float, 7s) ease-in-out var(--pop, 0s) infinite alternate;
+	}
+	:global(html.landing) .pm-chx-deco > * {
+		animation:
+			pm-pop 0.7s var(--pm-spring) var(--pop, 0s) both,
+			pm-float var(--float, 7s) ease-in-out calc(var(--pop, 0s) + 0.7s) infinite alternate;
 	}
 	.pm-chx-deco {
 		position: absolute;
@@ -162,6 +192,8 @@
 		background: #1c1c1c;
 		border: 1px solid var(--pm-line);
 		rotate: -8deg;
+		--pop: 0.25s;
+		--float: 8s;
 	}
 	.pm-chx-deco--start img {
 		position: absolute;
@@ -172,6 +204,8 @@
 		border-radius: 50%;
 		object-fit: cover;
 		border: 8px solid #1c1c1c;
+		--pop: 0.5s;
+		--float: 6.5s;
 	}
 	.pm-chx-photo {
 		position: absolute;
@@ -183,6 +217,8 @@
 		border-radius: 20px;
 		border: 6px solid #1c1c1c;
 		rotate: 8deg;
+		--pop: 0.35s;
+		--float: 7.5s;
 	}
 	.pm-chx-slots {
 		position: absolute;
@@ -197,6 +233,8 @@
 		border: 1px solid var(--pm-line);
 		rotate: -5deg;
 		text-align: start;
+		--pop: 0.6s;
+		--float: 6s;
 	}
 	.pm-chx-slots b {
 		background: #4f46e5;
@@ -234,13 +272,22 @@
 		border: 1px solid var(--pm-line);
 		color: var(--pm-fg);
 		text-decoration: none;
-		transition:
-			border-color 0.15s,
-			background-color 0.15s;
+	}
+	.pm-chx-card :global(.pm-tile) {
+		transition: transform 0.35s var(--pm-spring);
 	}
 	.pm-chx-card:hover {
 		background: #202020;
 		border-color: color-mix(in oklab, var(--accent) 70%, white 10%);
+	}
+	@media (hover: hover) {
+		.pm-chx-card:hover :global(.pm-tile) {
+			transform: scale(1.08) rotate(-4deg);
+		}
+		.pm-chx-card:hover :global(.pm-chx-arrow) {
+			transform: translate3d(3px, -3px, 0);
+			color: var(--pm-fg);
+		}
 	}
 	.pm-chx-name {
 		font-family: var(--pm-font-display);
@@ -260,6 +307,9 @@
 		width: 20px;
 		height: 20px;
 		color: var(--pm-faint);
+		transition:
+			transform 0.25s var(--pm-ease),
+			color 0.25s;
 	}
 	@media (max-width: 1180px) {
 		.pm-chx-deco {

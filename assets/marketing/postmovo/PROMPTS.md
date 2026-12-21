@@ -1,6 +1,6 @@
 # PostMovo site art
 
-Generated with Codex (gpt-5.6-luna, low) on 2026-12-20. Each agent mascot is a different material and each cover a different illustration style. Mascots were drawn on flat magenta and keyed to alpha. Client logos in clients/ come from apps/docs/public/clients (see clients/LICENSE.txt).
+Generated with Codex (gpt-5.6-luna, low) on 2026-12-20. Each agent mascot is a different material and each cover a different illustration style. Mascots were drawn on flat magenta and keyed to alpha. Client logos in clients/ come from apps/docs/public/clients (see clients/LICENSE.txt). Article covers (`blog-*`, `news-*`) are 1280x720 WebP of about 110 KB or less (the engraving `blog-1` needs 155 KB), each with a 640x360 copy named `<cover>-640.webp` for cards and narrow screens; `clients/hermes.png` is 172x172, twice its largest drawn size.
 
 ## avatar-1
 

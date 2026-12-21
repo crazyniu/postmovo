@@ -1,4 +1,4 @@
-If you build in public, the best material for your posts is already in your repository: the changelog, the commit history, the pull request you merged an hour ago. Claude Code can read all of that. Connect it to PostMovo and it can also turn what it reads into drafts and scheduled posts, without you opening a browser.
+If you build in public, the best material for your posts is already in your repository: the changelog, the commit history, the pull request you merged an hour ago. [Claude Code](/agents/claude-code) can read all of that. Connect it to PostMovo and it can also turn what it reads into drafts and scheduled posts, without you opening a browser.
 
 ## Add PostMovo to Claude Code
 
@@ -29,7 +29,7 @@ version numbers or internal names. Do not invent features that
 are not in the changelog. Leave everything as drafts.
 ```
 
-Claude Code reads the file locally, writes the drafts, and creates them in PostMovo through the MCP connection. Each channel gets its own version, so a short Telegram announcement and a fuller Discord post can say the same thing in different ways.
+Claude Code reads the file locally, writes the drafts, and creates them in PostMovo through [the MCP connection](/mcp). Each channel gets its own version, so a short [Telegram](/channels/telegram) announcement and a fuller [Discord](/channels/discord) post can say the same thing in different ways.
 
 ## From a merged pull request
 
@@ -53,7 +53,7 @@ Even when the source is your own code, read what the agent wrote. Look for these
 - A feature described as available when it is still behind a flag.
 - The right channel. A note for your Discord members may not suit a public channel.
 
-You can review from the terminal by asking Claude Code to list the drafts it created, or open the Publish page and read them in the Drafts tab. Scheduled posts appear on the calendar, where you can drag a post to a different time in 15-minute steps.
+You can review from the terminal by asking Claude Code to list the drafts it created, or open the Publish page and read them in the Drafts tab. Scheduled posts appear on [the calendar](/features/publish), where you can drag a post to a different time in 15-minute steps.
 
 > **Tip:** Keep the agent on drafts until you have reviewed a few rounds and trust its judgment on your codebase. Even then, read every post before it goes live.
 

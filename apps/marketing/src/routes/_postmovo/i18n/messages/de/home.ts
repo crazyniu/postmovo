@@ -6,7 +6,7 @@ const home: typeof en = {
 	meta: {
 		title: 'PostMovo: Social-Media-Planer für Creator und KI-Agenten',
 		description:
-			'Plane Beiträge und Videos für {count} soziale Netzwerke in einem Kalender, selbst oder über ChatGPT und Claude. Beantworte Kommentare und sieh, was funktioniert. Kostenlos für bis zu {free} Kanäle.'
+			'Plane Beiträge und Videos für {count} soziale Netzwerke in einem Kalender, selbst oder über ChatGPT und Claude. Kostenlos für bis zu {free} Kanäle.'
 	},
 	hero: {
 		title: 'Plane und veröffentliche deine Social-Media-Beiträge an einem Ort',
@@ -74,6 +74,25 @@ const home: typeof en = {
 		chatReply:
 			'Erledigt. Ich habe deine drei Videos gefunden, für jedes Netzwerk eine Caption geschrieben und sie für Mo, Mi und Fr um 18:00 Uhr eingeplant.',
 		chatDone: 'In PostMovo geplant'
+	},
+	resources: {
+		eyebrow: 'Ressourcen',
+		title: 'Lernen, entwickeln und Hilfe bekommen',
+		text: 'Anleitungen für bessere Beiträge, Dokumentation für die Entwicklung mit PostMovo und Hilfe, wenn du sie brauchst.'
+	},
+	facts: {
+		eyebrow: 'Keine Überraschungen',
+		title: 'Die Zahlen vorweg',
+		text: 'Was PostMovo abdeckt und was es kostet, bevor du dich registrierst.',
+		button: 'Preise ansehen',
+		networks: 'soziale Netzwerke zum Veröffentlichen',
+		assistants: 'KI-Assistenten und -Agenten zum Verbinden',
+		free: 'Kanäle im kostenlosen Tarif',
+		price: 'pro Kanal und Monat bei jährlicher Abrechnung'
+	},
+	cta: {
+		title: 'Bring deine Social-Media-Beiträge in den Zeitplan',
+		note: 'Keine Karte nötig. Kostenlos für bis zu {free} Kanäle.'
 	},
 	faq: {
 		title: 'Häufige Fragen',

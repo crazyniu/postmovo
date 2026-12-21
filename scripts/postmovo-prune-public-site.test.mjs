@@ -32,7 +32,9 @@ test("keeps PostMovo's pages and removes OpenPost's pages, indexes and the rules
     "about.md": "OpenPost about Markdown",
     "guides/openpost-vs-buffer.html": "guide",
     "changelog/__data.json": "{}",
-    "llms-full.txt": "OpenPost overview",
+    "llms.txt": "# PostMovo\n",
+    "llms-full.txt": "PostMovo overview",
+    "sitemap.md": "PostMovo pages",
     "auth.md": "OpenPost auth",
     ".well-known/ard.json": "{}",
     ".well-known/brand-facts.json": "{}",
@@ -76,6 +78,9 @@ test("keeps PostMovo's pages and removes OpenPost's pages, indexes and the rules
     "og/pricing.png",
     ".well-known/brand-facts.json",
     "docs/about.html",
+    // The agent indexes are written for PostMovo by the generator and pass through.
+    "llms-full.txt",
+    "sitemap.md",
   ]) {
     assert.equal(await published(root, file), true, `${file} stays`);
   }
@@ -87,7 +92,6 @@ test("keeps PostMovo's pages and removes OpenPost's pages, indexes and the rules
     "about.md",
     "guides",
     "changelog",
-    "llms-full.txt",
     "auth.md",
     ".well-known/ard.json",
     "og/about.png",
@@ -112,12 +116,7 @@ test("keeps PostMovo's pages and removes OpenPost's pages, indexes and the rules
     "/features /#features 301\n/workflows /docs/workflows 301\n",
   );
 
-  const index = await readFile(path.join(root, "llms.txt"), "utf8");
-  assert.match(index, /^# PostMovo\n/u);
-  assert.match(index, /\(https:\/\/postmovo\.com\/pricing\.md\)/u);
-  assert.doesNotMatch(index, /about\.md|OpenPost/u);
-  // Translated pages are published but have no Markdown twin to list.
-  assert.doesNotMatch(index, /postmovo\.com\/(?:ja|zh-tw)\b/u);
+  assert.equal(await readFile(path.join(root, "llms.txt"), "utf8"), "# PostMovo\n");
 });
 
 test("rejects a redirect that would replace a published page", async () => {

@@ -6,6 +6,11 @@
 // name), `{free}` (how many channels are free), `{formats}` (what it publishes, as written under `formats.*.title`) and `{formatsText}`
 // (the same, as written under `formats.*.text`). Keep them as they are in every language.
 // Channel and product names (YouTube, X, PostMovo, Insights) stay as they are.
+//
+// Search results cut a title off past 60 characters and a description past 160; a Chinese,
+// Japanese or Korean character counts as two. A filled-in title longer than that is shown without
+// its " - PostMovo" ending (`pageMeta` in `../../head.ts`), so keep that ending exactly as written
+// and keep the words before it short.
 const pages = {
 	// The first step of a breadcrumb trail.
 	home: 'Home',
@@ -44,11 +49,11 @@ const pages = {
 	},
 	// One channel's page. A channel with Insights uses `descriptionWithInsights`.
 	channel: {
-		title: '{name} scheduler: schedule {formats} - PostMovo',
+		title: '{name} scheduler: {formats} - PostMovo',
 		description:
 			'Schedule {name} {formatsText} from one calendar and let your AI agent draft them. Free for up to {free} channels.',
 		descriptionWithInsights:
-			'Schedule {name} {formatsText} from one calendar and let your AI agent draft them, then see what worked in Insights. Free for up to {free} channels.'
+			'Schedule {name} {formatsText} from one calendar, let your AI agent draft them and see what worked in Insights. Free for {free} channels.'
 	},
 	// What each channel publishes. `title` stands alone as a label or ends a heading; `text` sits
 	// inside a sentence ("Schedule YouTube videos & shorts in bulk"). Use the words each network

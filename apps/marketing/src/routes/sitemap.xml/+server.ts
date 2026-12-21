@@ -1,7 +1,7 @@
 import type { RequestHandler } from './$types';
-import { marketingRouteManifest, marketingSiteUrl } from '@openpost/social-images';
-import { alternatesFor } from '../_postmovo/i18n/head';
-import { localePath, siteLocales } from '../_postmovo/i18n/locales';
+import { marketingRouteManifest } from '@openpost/social-images';
+import { alternatesFor, localizedUrl } from '../_postmovo/i18n/head';
+import { siteLocales } from '../_postmovo/i18n/locales';
 import { indexablePaths } from '../_postmovo/site';
 
 export const prerender = true;
@@ -16,7 +16,9 @@ function escapeXml(value: string) {
 }
 
 // A page that exists in several languages is listed once per language, and every one of those
-// entries names all of them, itself included, so search engines can pair them up.
+// entries names all of them, itself included, so search engines can pair them up. Each URL is
+// written as the page's own canonical link writes it, and `lastmod` is the day the route manifest
+// records for the page's content, never the day of the build.
 function urls(route: (typeof marketingRouteManifest)[number]) {
 	const alternates = alternatesFor(route.path)
 		.map(
@@ -27,7 +29,7 @@ function urls(route: (typeof marketingRouteManifest)[number]) {
 	const languages = alternates ? siteLocales : siteLocales.slice(0, 1);
 	return languages.map(
 		(locale) => `  <url>
-    <loc>${escapeXml(`${marketingSiteUrl}${localePath(locale.code, route.path)}`)}</loc>${alternates}${route.lastModified ? `\n    <lastmod>${route.lastModified}</lastmod>` : ''}
+    <loc>${escapeXml(localizedUrl(locale.code, route.path))}</loc>${alternates}${route.lastModified ? `\n    <lastmod>${route.lastModified}</lastmod>` : ''}
     <priority>${route.priority}</priority>
   </url>`
 	);

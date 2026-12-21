@@ -1,9 +1,12 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import ChevronsRight from '@lucide/svelte/icons/chevrons-right';
 	import AgentIcon from './AgentIcon.svelte';
 	import ChannelTile from './ChannelTile.svelte';
 	import { fill, localize, messages } from './i18n';
+	import { splitLocalePath } from './i18n/locales';
 	import LanguageMenu from './LanguageMenu.svelte';
+	import { reveal } from './motion';
 	import { usd } from './pricing';
 	import {
 		agents,
@@ -47,20 +50,28 @@
 		{ href: localize('/refunds'), label: t.links.refunds }
 	]);
 	const year = 2026;
+	// The home page ends with its own call to sign up, so there the band keeps only the wordmark.
+	const onHome = $derived(splitLocalePath(page.url.pathname).path === '/');
 </script>
 
-<section class="pm-site pm-ready" aria-labelledby="pm-ready-title">
-	<div class="pm-ready-copy">
-		<h2 id="pm-ready-title">{t.ready.title}</h2>
-		<p>
-			{#each t.ready.lines as line, index (index)}{#if index > 0}<br />{/if}{line}{/each}
-		</p>
-		<a class="pm-btn pm-btn--primary" href={signupUrl}
-			>{fill(nav.signup, { price: usd(0) })}<ChevronsRight aria-hidden="true" /></a
-		>
+{#if onHome}
+	<div class="pm-site pm-ready pm-ready--bare" aria-hidden="true">
+		<div class="pm-ready-mark">postmovo</div>
 	</div>
-	<div class="pm-ready-mark" aria-hidden="true">postmovo</div>
-</section>
+{:else}
+	<section class="pm-site pm-ready" aria-labelledby="pm-ready-title">
+		<div class="pm-ready-copy" use:reveal>
+			<h2 id="pm-ready-title">{t.ready.title}</h2>
+			<p>
+				{#each t.ready.lines as line, index (index)}{#if index > 0}<br />{/if}{line}{/each}
+			</p>
+			<a class="pm-btn pm-btn--primary" href={signupUrl}
+				>{fill(nav.signup, { price: usd(0) })}<ChevronsRight aria-hidden="true" /></a
+			>
+		</div>
+		<div class="pm-ready-mark" aria-hidden="true">postmovo</div>
+	</section>
+{/if}
 <footer class="pm-site pm-footer">
 	<div class="pm-footer-grid">
 		<div class="pm-footer-brand">
@@ -71,13 +82,13 @@
 			<p>{t.tagline}</p>
 		</div>
 		<nav aria-label={t.columns.features}>
-			<h2>{t.columns.features}</h2>
+			<p class="pm-footer-title">{t.columns.features}</p>
 			{#each featureLinks as link (link.href)}
 				<a href={link.href}>{link.label}</a>
 			{/each}
 		</nav>
 		<nav aria-label={t.columns.channels}>
-			<h2>{t.columns.channels}</h2>
+			<p class="pm-footer-title">{t.columns.channels}</p>
 			{#each channelList as channel (channel.slug)}
 				<a href={localize(`/channels/${channel.slug}`)}
 					><ChannelTile platform={channel.slug} size={16} />{channelName(channel)}</a
@@ -85,7 +96,7 @@
 			{/each}
 		</nav>
 		<nav aria-label={t.columns.agents}>
-			<h2>{t.columns.agents}</h2>
+			<p class="pm-footer-title">{t.columns.agents}</p>
 			{#each agents as agent (agent.slug)}
 				<a href={localize(`/agents/${agent.slug}`)}
 					><AgentIcon icon={agent.icon} size={16} />{agent.name}</a
@@ -93,13 +104,13 @@
 			{/each}
 		</nav>
 		<nav aria-label={t.columns.resources}>
-			<h2>{t.columns.resources}</h2>
+			<p class="pm-footer-title">{t.columns.resources}</p>
 			{#each resources as link (link.href)}
 				<a href={link.href}>{link.label}</a>
 			{/each}
 		</nav>
 		<nav aria-label={t.columns.company}>
-			<h2>{t.columns.company}</h2>
+			<p class="pm-footer-title">{t.columns.company}</p>
 			{#each company as link (link.href)}
 				<a href={link.href}>{link.label}</a>
 			{/each}
@@ -131,6 +142,12 @@
 		color: var(--pm-muted);
 		font-size: 18px;
 		line-height: 1.45;
+	}
+	.pm-ready--bare {
+		padding-top: 56px;
+	}
+	.pm-ready--bare .pm-ready-mark {
+		margin-top: 0;
 	}
 	.pm-ready-mark {
 		margin: 50px auto 0;
@@ -176,7 +193,8 @@
 		max-width: 300px;
 		font-size: 15px;
 	}
-	h2 {
+	/* Column titles are labels, not headings: the page's outline belongs to its content. */
+	.pm-footer-title {
 		font-family: var(--pm-font);
 		font-size: 14px;
 		font-weight: 700;

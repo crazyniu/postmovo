@@ -16,6 +16,7 @@
 	import HeroStage from './HeroStage.svelte';
 	import PlatformList from './PlatformList.svelte';
 	import TerminalMock from './TerminalMock.svelte';
+	import { reveal } from './motion';
 	import { pricingLine } from './pricing';
 	import { agentDocsUrl, agents, channelList, docsLinks, docsUrl, mcpUrl, signupUrl } from './site';
 
@@ -200,14 +201,14 @@
 
 	<section class="pm-sec" aria-labelledby="pm-hub-agents">
 		<div class="pm-wrap">
-			<div class="pm-sec-head">
+			<div class="pm-sec-head" use:reveal>
 				<h2 id="pm-hub-agents">Which AI agents can post to social media with PostMovo?</h2>
 				<p>
 					Each agent has its own guide with the exact setup. Pick yours, or use the MCP server or
 					CLI with any other agent.
 				</p>
 			</div>
-			<div class="pm-box pm-tablebox">
+			<div class="pm-box pm-tablebox" use:reveal={{ delay: 100 }}>
 				<table>
 					<thead>
 						<tr
@@ -232,7 +233,7 @@
 					</tbody>
 				</table>
 			</div>
-			<p class="pm-fine pm-after">
+			<p class="pm-fine pm-after" use:reveal>
 				Using an MCP client that isn’t listed? Any client that supports remote MCP servers with
 				OAuth can use the <a href="/mcp">PostMovo MCP server</a>.
 			</p>
@@ -241,11 +242,11 @@
 
 	<section class="pm-sec" aria-labelledby="pm-hub-surfaces">
 		<div class="pm-wrap">
-			<div class="pm-sec-head">
+			<div class="pm-sec-head" use:reveal>
 				<h2 id="pm-hub-surfaces">Which way should my agent connect?</h2>
 				<p>PostMovo gives agents four ways in. They share the same account, channels and rules.</p>
 			</div>
-			<div class="pm-box pm-tablebox">
+			<div class="pm-box pm-tablebox" use:reveal={{ delay: 100 }}>
 				<table>
 					<thead>
 						<tr
@@ -270,12 +271,12 @@
 
 	<section class="pm-sec" aria-labelledby="pm-hub-connect">
 		<div class="pm-wrap">
-			<div class="pm-sec-head">
+			<div class="pm-sec-head" use:reveal>
 				<h2 id="pm-hub-connect">How do I connect any AI agent to PostMovo?</h2>
 				<p>Three steps, the same for every agent. Most take a few minutes.</p>
 			</div>
 			<ol class="pm-grid3 pm-stepcards">
-				<li class="pm-box">
+				<li class="pm-box" use:reveal>
 					<span class="pm-num">1</span>
 					<h3>Add the PostMovo MCP server</h3>
 					<p>
@@ -285,7 +286,7 @@
 						lines={[`$ claude mcp add --transport http --scope user postmovo ${mcpUrl}`]}
 					/>
 				</li>
-				<li class="pm-box">
+				<li class="pm-box" use:reveal={{ delay: 90 }}>
 					<span class="pm-num">2</span>
 					<h3>Sign in and choose access</h3>
 					<p>Your agent opens a PostMovo sign-in. Choose read-only or full access.</p>
@@ -293,7 +294,7 @@
 						lines={['> Opening PostMovo sign-in in your browser…', '✓ Connected with full access']}
 					/>
 				</li>
-				<li class="pm-box">
+				<li class="pm-box" use:reveal={{ delay: 180 }}>
 					<span class="pm-num">3</span>
 					<h3>Ask it to post</h3>
 					<p>
@@ -312,7 +313,7 @@
 
 	<section class="pm-orbit-band" aria-labelledby="pm-hub-orbit">
 		<div class="pm-wrap">
-			<div class="pm-band-head">
+			<div class="pm-band-head" use:reveal>
 				<h2 id="pm-hub-orbit">One PostMovo account powers every channel your agents post to</h2>
 				<p>
 					Connect your accounts in PostMovo once. Any AI agent can then post to any of them, and
@@ -327,13 +328,13 @@
 
 	<section class="pm-sec" aria-labelledby="pm-hub-can">
 		<div class="pm-wrap">
-			<div class="pm-sec-head">
+			<div class="pm-sec-head" use:reveal>
 				<h2 id="pm-hub-can">What can an AI agent do with PostMovo?</h2>
 				<p>The same things you do in the app, by asking.</p>
 			</div>
 			<div class="pm-grid3">
-				{#each features as feature (feature.title)}
-					<div class="pm-box pm-feature">
+				{#each features as feature, index (feature.title)}
+					<div class="pm-box pm-feature pm-lift" use:reveal={{ delay: (index % 3) * 80 }}>
 						<span class="pm-ico"><feature.icon aria-hidden="true" /></span>
 						<h3>{feature.title}</h3>
 						<p>{feature.text}</p>
@@ -345,14 +346,14 @@
 
 	<section class="pm-sec" aria-labelledby="pm-hub-cli">
 		<div class="pm-wrap">
-			<div class="pm-sec-head">
+			<div class="pm-sec-head" use:reveal>
 				<h2 id="pm-hub-cli">Does PostMovo have a CLI for AI agents?</h2>
 				<p>
 					Yes. The <code>openpost</code> CLI creates, schedules and inspects posts from any agent that
 					runs shell commands. Every command can print JSON, so the agent reads results instead of guessing.
 				</p>
 			</div>
-			<div class="pm-bigterm">
+			<div class="pm-bigterm" use:reveal={{ kind: 'zoom' }}>
 				<TerminalMock
 					title="openpost"
 					lines={[
@@ -368,7 +369,7 @@
 			</div>
 			<ol class="pm-grid3 pm-stepcards">
 				{#each cliSteps as step, index (step.title)}
-					<li class="pm-box">
+					<li class="pm-box" use:reveal={{ delay: index * 90 }}>
 						<span class="pm-num">{index + 1}</span>
 						<h3>{step.title}</h3>
 						<p>{step.text}</p>
@@ -376,7 +377,7 @@
 					</li>
 				{/each}
 			</ol>
-			<p class="pm-fine pm-after">
+			<p class="pm-fine pm-after" use:reveal>
 				Full command reference in the <a href={docsLinks.cli}>CLI docs</a>. Agents that load skills
 				can use the <a href={docsLinks.skills}>PostMovo skills</a>.
 			</p>
@@ -385,7 +386,7 @@
 
 	<section class="pm-sec" aria-labelledby="pm-hub-schedule">
 		<div class="pm-wrap">
-			<div class="pm-sec-head">
+			<div class="pm-sec-head" use:reveal>
 				<h2 id="pm-hub-schedule">Can an AI agent post on a schedule without me?</h2>
 				<p>
 					Yes. Scheduled posts live in PostMovo, not in the chat, so they publish even after the
@@ -393,7 +394,7 @@
 				</p>
 			</div>
 			<div class="pm-two">
-				<div class="pm-box pm-feature">
+				<div class="pm-box pm-feature" use:reveal>
 					<h3>Schedule now, publish later</h3>
 					<p>
 						Ask the agent to schedule a post or add it to a channel’s queue. PostMovo publishes at
@@ -405,7 +406,7 @@
 						<li><Check aria-hidden="true" />Failures shown on the post, ready to retry</li>
 					</ul>
 				</div>
-				<div class="pm-box pm-feature">
+				<div class="pm-box pm-feature" use:reveal={{ delay: 100 }}>
 					<h3>Agents that run on their own</h3>
 					<p>
 						Always-on agents such as OpenClaw and Hermes, and bots with routines such as a Grok Bot,
@@ -423,7 +424,7 @@
 
 	<section class="pm-sec" aria-labelledby="pm-hub-platforms">
 		<div class="pm-wrap">
-			<div class="pm-sec-head">
+			<div class="pm-sec-head" use:reveal>
 				<h2 id="pm-hub-platforms">Which platforms can AI agents post to?</h2>
 				<p>Every network PostMovo supports, {channelList.length} in total.</p>
 			</div>
@@ -434,7 +435,7 @@
 	<section class="pm-sec" aria-labelledby="pm-hub-faq">
 		<div class="pm-wrap">
 			<Faq items={faqs} layout="card" title="Frequently Asked Questions" id="pm-hub-faq" />
-			<p class="pm-fine pm-after">
+			<p class="pm-fine pm-after" use:reveal>
 				Related: <a href="/mcp">PostMovo MCP server</a>,
 				<a href={agentDocsUrl('claude-code')}>Claude Code guide</a>,
 				<a href={docsLinks.cli}>CLI docs</a>, <a href="/pricing">Pricing</a>.
@@ -466,6 +467,7 @@
 	.pm-sec-head h2 {
 		font-size: clamp(28px, 3vw, 38px);
 		line-height: 1.1;
+		text-wrap: balance;
 	}
 	.pm-sec-head p {
 		margin-top: 14px;
@@ -549,6 +551,14 @@
 	tbody tr:last-child > * {
 		border-bottom: 0;
 	}
+	tbody tr > * {
+		transition: background-color 0.15s;
+	}
+	@media (hover: hover) {
+		tbody tr:hover > * {
+			background: rgb(255 255 255 / 0.035);
+		}
+	}
 	tbody th {
 		font-weight: 600;
 	}
@@ -618,7 +628,16 @@
 		gap: 10px;
 		align-content: start;
 	}
+	@media (hover: hover) {
+		.pm-feature.pm-lift:hover {
+			border-color: var(--pm-line-strong);
+		}
+		.pm-feature:hover .pm-ico {
+			transform: translate3d(0, -2px, 0) rotate(-6deg) scale(1.06);
+		}
+	}
 	.pm-ico {
+		transition: transform 0.35s var(--pm-spring);
 		display: grid;
 		place-items: center;
 		width: 32px;
@@ -667,6 +686,7 @@
 	}
 	.pm-band-head h2 {
 		font-size: clamp(30px, 3.6vw, 44px);
+		text-wrap: balance;
 	}
 	.pm-band-head p {
 		margin-top: 16px;

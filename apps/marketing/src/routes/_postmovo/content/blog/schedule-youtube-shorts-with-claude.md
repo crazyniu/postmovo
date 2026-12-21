@@ -1,14 +1,14 @@
-Writing a title and description for every Short is small work that adds up. If you already shot and edited a week of clips, Claude can do the writing and the scheduling while you keep the final say. This guide connects Claude to PostMovo, has it prepare a week of Shorts as drafts, and walks through the review that comes before anything goes live.
+Writing a title and description for every Short is small work that adds up. If you already shot and edited a week of clips, Claude can do the writing and the scheduling while you keep the final say. This guide [connects Claude to PostMovo](/agents/claude), has it prepare a week of Shorts as drafts, and walks through the review that comes before anything goes live.
 
 ## What you need
 
-- A PostMovo account with your YouTube channel connected. The Free plan is enough to follow along.
+- A PostMovo account with your [YouTube channel](/channels/youtube) connected. [The Free plan](/pricing) is enough to follow along.
 - A Claude account on the web, desktop or phone.
 - The Shorts themselves, already edited and exported as vertical video files.
 
 ## Connect Claude once
 
-PostMovo speaks MCP, the protocol Claude uses to work with other apps. You add it as a custom connector one time, and it stays available in every conversation.
+PostMovo [speaks MCP](/mcp), the protocol Claude uses to work with other apps. You add it as a custom connector one time, and it stays available in every conversation.
 
 1. In Claude, open Customize › Connectors and choose Add custom connector.
 2. Name it PostMovo and paste the URL below. Leave the client ID and secret empty.

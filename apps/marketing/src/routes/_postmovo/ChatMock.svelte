@@ -4,6 +4,7 @@
 	import AgentIcon from './AgentIcon.svelte';
 	import ChannelTile from './ChannelTile.svelte';
 	import { media } from './art';
+	import { play } from './motion';
 
 	interface Card {
 		platform: string;
@@ -21,7 +22,8 @@
 		reply,
 		cards = [],
 		done = 'Scheduled in PostMovo',
-		compact = false
+		compact = false,
+		animate = false
 	}: {
 		agent?: string;
 		icon?: string;
@@ -30,10 +32,56 @@
 		cards?: readonly Card[];
 		done?: string;
 		compact?: boolean;
+		// Type the request and let the answer arrive once the chat scrolls into view.
+		animate?: boolean;
 	} = $props();
+
+	// The request, letter by letter. `shown` is how many letters are typed; `step` is how far
+	// the answer has come: 0 typing, 1 tool call, 2 reply, 3 cards, 4 done. Without motion
+	// everything is there from the start.
+	const letters = $derived(Array.from(prompt));
+	let shown = $state(Number.POSITIVE_INFINITY);
+	let step = $state(4);
+	let typing = $state(false);
+
+	function sequence(node: HTMLElement) {
+		if (!animate) return;
+		const timers: ReturnType<typeof setTimeout>[] = [];
+		let ticker: ReturnType<typeof setInterval> | undefined;
+		const later = (wait: number, run: () => void) => timers.push(setTimeout(run, wait));
+		const handle = play(node, () => {
+			typing = true;
+			ticker = setInterval(() => {
+				shown += 1;
+				if (shown < letters.length) return;
+				clearInterval(ticker);
+				typing = false;
+				later(350, () => (step = 1));
+				later(1150, () => (step = 2));
+				later(1650, () => (step = 3));
+				later(2150, () => (step = 4));
+			}, 22);
+		});
+		// `play` does nothing for people who ask for reduced motion: then nothing is held back.
+		if (!handle) return;
+		shown = 0;
+		step = 0;
+		return {
+			destroy() {
+				handle.destroy();
+				clearInterval(ticker);
+				for (const timer of timers) clearTimeout(timer);
+			}
+		};
+	}
 </script>
 
-<div class="pm-chat pm-window" data-compact={compact ? '' : undefined} aria-hidden="true">
+<div
+	class="pm-chat pm-window"
+	data-compact={compact ? '' : undefined}
+	aria-hidden="true"
+	use:sequence
+>
 	{#if !compact}
 		<aside>
 			<div class="pm-chat-brand"><AgentIcon {icon} size={24} />{agent}</div>
@@ -42,12 +90,23 @@
 		</aside>
 	{/if}
 	<div class="pm-chat-main">
-		<div class="pm-chat-user">{prompt}</div>
+		<!-- The untyped rest keeps its room, so the bubble never changes size. -->
+		<div class="pm-chat-user" class:pm-chat-wait={shown === 0 && !typing}>
+			{letters.slice(0, shown).join('')}{#if typing}<i class="pm-chat-caret"></i>{/if}<span
+				class="pm-chat-rest">{letters.slice(shown).join('')}</span
+			>
+		</div>
 		<div class="pm-chat-reply">
-			<p class="pm-chat-tool">Using PostMovo · schedule_post</p>
-			<p>{reply}</p>
+			<p
+				class="pm-chat-tool pm-chat-step"
+				class:pm-chat-off={step < 1}
+				data-busy={step === 1 ? '' : undefined}
+			>
+				Using PostMovo · schedule_post
+			</p>
+			<p class="pm-chat-step" class:pm-chat-off={step < 2}>{reply}</p>
 			{#if cards.length}
-				<div class="pm-chat-cards">
+				<div class="pm-chat-cards pm-chat-step" class:pm-chat-off={step < 3}>
 					{#each cards as card, index (index)}
 						<div class="pm-chat-card">
 							<div class="pm-chat-card-head">
@@ -62,7 +121,11 @@
 					{/each}
 				</div>
 			{/if}
-			<span class="pm-chat-done"><Check />{done}</span>
+			<span
+				class="pm-chat-done pm-chat-step"
+				class:pm-chat-off={step < 4}
+				data-pop={animate ? '' : undefined}><Check />{done}</span
+			>
 		</div>
 		<div class="pm-chat-input">Ask anything<span><ArrowUp /></span></div>
 	</div>
@@ -119,6 +182,44 @@
 		background: #2b2b2b;
 		border-radius: 14px 14px 4px 14px;
 		padding: 10px 14px;
+		transition: opacity 0.3s;
+	}
+	.pm-chat-wait {
+		opacity: 0;
+	}
+	.pm-chat-rest {
+		visibility: hidden;
+	}
+	.pm-chat-caret {
+		display: inline-block;
+		width: 2px;
+		height: 1.05em;
+		margin-inline-start: 1px;
+		vertical-align: text-bottom;
+		background: currentColor;
+		animation: pm-blink 0.9s steps(1) infinite;
+	}
+	.pm-chat-step {
+		transition:
+			opacity 0.45s var(--pm-ease),
+			transform 0.45s var(--pm-ease);
+	}
+	.pm-chat-off {
+		opacity: 0;
+		transform: translate3d(0, 8px, 0);
+	}
+	.pm-chat-tool[data-busy]::after {
+		content: '';
+		display: inline-block;
+		width: 5px;
+		height: 5px;
+		margin-inline-start: 8px;
+		border-radius: 50%;
+		background: currentColor;
+		animation: pm-blink 0.7s infinite;
+	}
+	.pm-chat-done[data-pop]:not(.pm-chat-off) {
+		animation: pm-pop 0.45s var(--pm-spring);
 	}
 	.pm-chat-reply {
 		display: grid;

@@ -194,7 +194,7 @@ describe('sitemap', () => {
 		const urls = xml.split('<url>').slice(1);
 		const block = (loc: string) => urls.find((url) => url.includes(`<loc>${loc}</loc>`));
 		for (const loc of [
-			'https://postmovo.com/',
+			'https://postmovo.com',
 			'https://postmovo.com/pricing',
 			'https://postmovo.com/ja',
 			'https://postmovo.com/zh-cn/pricing',

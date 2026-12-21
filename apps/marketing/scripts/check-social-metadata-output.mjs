@@ -2,8 +2,9 @@ import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { marketingSocialEntries } from '@openpost/social-images';
+import { postmovoTitleWithoutBrand } from '@openpost/social-images/postmovo-site';
 import { alternatesFor, localizedUrl } from '../src/routes/_postmovo/i18n/head.ts';
-import { localizedRoutes } from '../src/routes/_postmovo/i18n/locales.ts';
+import { localizedRoutes, siteLocales } from '../src/routes/_postmovo/i18n/locales.ts';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const dist = path.resolve(scriptDir, '../dist');
@@ -35,7 +36,8 @@ for (const entry of marketingSocialEntries) {
 	// Svelte writes attribute values with ampersands escaped, so compare against that form.
 	const serialized = (value) => value.replaceAll('&', '&amp;');
 	const expected = [
-		['property="og:title"', serialized(entry.socialTitle)],
+		// PostMovo: the card image carries the slogan; the preview's title says what the page is.
+		['property="og:title"', serialized(postmovoTitleWithoutBrand(entry.title))],
 		['property="og:description"', serialized(entry.description)],
 		['property="og:url"', entry.canonical],
 		['property="og:image"', serialized(image)],
@@ -86,6 +88,10 @@ for (const route of localizedRoutes) {
 		`<meta property="og:locale" content="${route.locale.og}"`,
 		`<meta property="og:image" content="${english?.imageUrl.replaceAll('&', '&amp;')}"`,
 		'<meta name="robots" content="index, follow"',
+		'<meta name="robots" content="max-image-preview:large"',
+		...siteLocales
+			.filter((locale) => locale.code !== route.locale.code)
+			.map((locale) => `<meta property="og:locale:alternate" content="${locale.og}"`),
 		...alternatesFor(route.english).map(
 			(alternate) =>
 				`<link rel="alternate" hreflang="${alternate.hreflang}" href="${alternate.href}"`
