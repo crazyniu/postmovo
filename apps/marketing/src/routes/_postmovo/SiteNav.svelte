@@ -55,6 +55,8 @@
 	]);
 	// Every visible text comes from the page's language; site links follow it too.
 	const t = $derived(messages().shell.nav);
+	// The documentation is one click from every page, beside the Resources menu that also lists it.
+	const docsLabel = $derived(messages().shell.footer.links.docs);
 	const signupLabel = $derived(fill(t.signup, { price: usd(0) }));
 	const featureLinks: readonly MenuLink[] = $derived([
 		...features.map((feature) => {
@@ -229,6 +231,7 @@
 					</div>
 				</div>
 			{/each}
+			<a class="pm-nav-docs" href={docsUrl}>{docsLabel}</a>
 			<a href={localize('/pricing')} aria-current={current('/pricing')}>{t.pricing}</a>
 		</nav>
 
@@ -303,6 +306,7 @@
 						</div>
 					{/if}
 				{/each}
+				<a class="pm-mobile-row" href={docsUrl}>{docsLabel}</a>
 				<a class="pm-mobile-row" href={localize('/pricing')}>{t.pricing}</a>
 				<LanguageMenu variant="drawer" />
 				<div class="pm-mobile-actions">
@@ -667,14 +671,58 @@
 		gap: 10px;
 		margin-top: 20px;
 	}
-	@media (max-width: 1120px) {
-		.pm-nav-links > a,
-		.pm-nav-item > button {
-			padding: 0 10px;
+	/* The row has to hold the logo, five links, the language, Log in and the button. Spanish,
+	   Portuguese, French and German labels are long enough to need the tight spacing at every
+	   width; the other languages take it on narrower screens. */
+	:global(html:is(:lang(es), :lang(pt), :lang(fr), :lang(de))) .pm-nav-row {
+		gap: 10px;
+	}
+	:global(html:is(:lang(es), :lang(pt), :lang(fr), :lang(de))) .pm-logo {
+		margin-inline-end: 2px;
+	}
+	:global(html:is(:lang(es), :lang(pt), :lang(fr), :lang(de))) .pm-nav-links {
+		gap: 0;
+	}
+	:global(html:is(:lang(es), :lang(pt), :lang(fr), :lang(de))) .pm-nav-links > a,
+	:global(html:is(:lang(es), :lang(pt), :lang(fr), :lang(de))) .pm-nav-item > button {
+		padding: 0 9px;
+		font-size: 14.5px;
+	}
+	:global(html:is(:lang(es), :lang(pt), :lang(fr), :lang(de))) .pm-nav-login {
+		padding: 0 14px;
+	}
+	:global(html:is(:lang(es), :lang(pt), :lang(fr), :lang(de))) .pm-nav-cta {
+		padding: 0 15px;
+	}
+	@media (max-width: 1400px) {
+		.pm-nav-row {
+			gap: 10px;
 		}
 		.pm-logo {
-			margin-inline-end: 4px;
+			margin-inline-end: 2px;
 		}
+		.pm-nav-links {
+			gap: 0;
+		}
+		.pm-nav-links > a,
+		.pm-nav-item > button {
+			padding: 0 9px;
+			font-size: 14.5px;
+		}
+		.pm-nav-login {
+			padding: 0 14px;
+		}
+		.pm-nav-cta {
+			padding: 0 15px;
+		}
+	}
+	/* Docs is also the third entry of the Resources menu, so the link gives way first. */
+	@media (max-width: 1220px) {
+		.pm-nav-links > .pm-nav-docs {
+			display: none;
+		}
+	}
+	@media (max-width: 1120px) {
 		.pm-mega--integrations {
 			padding: 22px 18px 20px;
 		}
@@ -688,7 +736,7 @@
 			font-size: 14px;
 		}
 	}
-	@media (max-width: 1000px) {
+	@media (max-width: 1100px) {
 		.pm-nav-links,
 		.pm-nav-lang,
 		.pm-nav-login {

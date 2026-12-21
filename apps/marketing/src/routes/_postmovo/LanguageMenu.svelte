@@ -231,13 +231,21 @@
 	}
 
 	/* The header has little room between the menus and the buttons on a small laptop. */
-	@media (max-width: 1180px) {
+	/* In the header the language shows as its code where the row is short of room: on narrower
+	   screens, and at every width in the languages with long labels (see SiteNav). */
+	@media (max-width: 1400px) {
 		.pm-lang--bar .pm-lang-name {
 			display: none;
 		}
 		.pm-lang--bar .pm-lang-code {
 			display: inline;
 		}
+	}
+	:global(html:is(:lang(es), :lang(pt), :lang(fr), :lang(de))) .pm-lang--bar .pm-lang-name {
+		display: none;
+	}
+	:global(html:is(:lang(es), :lang(pt), :lang(fr), :lang(de))) .pm-lang--bar .pm-lang-code {
+		display: inline;
 	}
 
 	/* Footer: quieter, and the panel opens upward because the page ends below it. */

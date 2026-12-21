@@ -9,7 +9,7 @@ const home: typeof en = {
 			'캘린더 하나로 게시물과 동영상을 {count}개 SNS에 예약하세요. 직접 해도 되고 ChatGPT나 Claude에 맡겨도 됩니다. 채널 {free}개까지 무료입니다.'
 	},
 	hero: {
-		title: '소셜 미디어 예약과 게시를 한곳에서',
+		title: '소셜 미디어 예약과 게시를 [한곳에서]',
 		sub: '게시물을 한 번만 작성해 {count}개 SNS에 예약하고, 댓글에 답하고, 성과를 확인하세요. 직접 해도 좋고, ChatGPT나 Claude에 맡겨도 좋습니다.',
 		cta: '무료로 시작하기',
 		note: '채널 {free}개까지 무료',
@@ -59,7 +59,7 @@ const home: typeof en = {
 	},
 	assistant: {
 		eyebrow: 'MCP · API · 에이전트',
-		title: 'AI 어시스턴트에서 계획하고 게시하세요',
+		title: '[AI 어시스턴트]에서 계획하고 게시하세요',
 		text: 'PostMovo를 ChatGPT나 Claude에 연결하고 대화로 게시를 관리하세요. 연결할 때 읽기 전용과 전체 액세스 중에서 선택할 수 있습니다.',
 		askLabel: '질문:',
 		ask: '“이번 달에 성과가 가장 좋았던 게시물은?” 어시스턴트가 PostMovo에서 수치를 읽어 옵니다.',
@@ -91,7 +91,7 @@ const home: typeof en = {
 		price: '채널당 월 요금, 연간 결제 기준'
 	},
 	cta: {
-		title: '소셜 미디어를 일정대로 게시하세요',
+		title: '소셜 미디어를 [일정대로] 게시하세요',
 		note: '카드가 필요 없습니다. 채널 {free}개까지 무료.'
 	},
 	faq: {

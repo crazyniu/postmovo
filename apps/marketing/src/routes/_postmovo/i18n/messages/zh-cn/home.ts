@@ -9,7 +9,7 @@ const home: typeof en = {
 			'在一个日历上把帖子和视频定时发布到 {count} 个社交平台，可以自己动手，也可以交给 ChatGPT 和 Claude。最多 {free} 个渠道免费。'
 	},
 	hero: {
-		title: '一个地方，搞定社交媒体的排期和发布',
+		title: '[一个地方]，搞定社交媒体的排期和发布',
 		sub: '帖子写一次，排进 {count} 个平台的队列，回复评论，看清什么内容有效。可以自己来，也可以交给 ChatGPT 或 Claude。',
 		cta: '免费开始使用',
 		note: '最多 {free} 个渠道免费',
@@ -59,7 +59,7 @@ const home: typeof en = {
 	},
 	assistant: {
 		eyebrow: 'MCP · API · 智能体',
-		title: '在 AI 助手里规划和发帖',
+		title: '在 [AI 助手]里规划和发帖',
 		text: '把 PostMovo 连接到 ChatGPT 或 Claude，在对话里就能管理发帖。连接时由你选择只读还是完全访问权限。',
 		askLabel: '提问：',
 		ask: '“这个月我表现最好的帖子是哪些？”助手会从 PostMovo 读取数据。',
@@ -90,7 +90,7 @@ const home: typeof en = {
 		price: '每个渠道每月，按年付费'
 	},
 	cta: {
-		title: '让社交媒体按时发布',
+		title: '让社交媒体[按时发布]',
 		note: '无需信用卡。最多 {free} 个渠道免费。'
 	},
 	faq: {

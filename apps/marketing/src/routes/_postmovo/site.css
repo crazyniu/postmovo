@@ -27,6 +27,9 @@
 	--pm-shadow: 0 30px 80px -30px rgb(110 40 220 / 0.55);
 	--pm-font: 'DM Sans Variable', 'Geist Variable', system-ui, sans-serif;
 	--pm-font-display: 'Manrope Variable', 'DM Sans Variable', system-ui, sans-serif;
+	/* The accent face: italics for the key words of a heading (`.pm-em`). */
+	--pm-font-accent: 'Playfair Display Variable', 'Iowan Old Style', Georgia, serif;
+	--pm-font-mono: 'Geist Mono Variable', ui-monospace, monospace;
 	color: var(--pm-fg);
 	font-family: var(--pm-font);
 	font-size: 16px;
@@ -68,6 +71,7 @@
 .pm-site:is(:lang(zh), :lang(ja), :lang(ko)) {
 	--pm-font: 'DM Sans Variable', 'Geist Variable', var(--pm-cjk), system-ui, sans-serif;
 	--pm-font-display: 'Manrope Variable', 'DM Sans Variable', var(--pm-cjk), system-ui, sans-serif;
+	--pm-font-mono: 'Geist Mono Variable', var(--pm-cjk), ui-monospace, monospace;
 	line-height: 1.7;
 }
 /* Headings are set tight for Latin capitals. Full-width characters fill their box, so they need
@@ -101,6 +105,27 @@
 	-webkit-background-clip: text;
 	background-clip: text;
 	color: transparent;
+}
+/* The key words of a heading (`Marked.svelte`): accent serif italics in the brand gradient. The
+   padding keeps the slanted last letter inside the painted box. */
+.pm-em {
+	font-family: var(--pm-font-accent);
+	font-style: italic;
+	font-weight: 600;
+	letter-spacing: -0.015em;
+	padding-inline-end: 0.08em;
+	background: linear-gradient(96deg, #c084fc 0%, #e879f9 55%, #fb7185 100%);
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+}
+/* Chinese, Japanese and Korean have no italics: there the gradient alone sets the words apart. */
+:is(:lang(zh), :lang(ja), :lang(ko)) .pm-em {
+	font-family: inherit;
+	font-style: normal;
+	font-weight: inherit;
+	letter-spacing: inherit;
+	padding-inline-end: 0;
 }
 
 /* Buttons: white pill primary like a launch button, outline secondary. */

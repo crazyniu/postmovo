@@ -9,7 +9,7 @@ const home: typeof en = {
 			'Programmez publications et vidéos sur {count} réseaux sociaux depuis un seul calendrier, à la main ou via ChatGPT et Claude. Gratuit jusqu’à {free} canaux.'
 	},
 	hero: {
-		title: 'Programmez et publiez sur vos réseaux sociaux depuis un seul endroit',
+		title: 'Programmez et publiez sur vos réseaux sociaux [depuis un seul endroit]',
 		sub: 'Rédigez une publication une seule fois, mettez-la en file d’attente pour {count} réseaux, répondez aux commentaires et voyez ce qui fonctionne. Faites-le vous-même, ou confiez-le à ChatGPT ou Claude.',
 		cta: 'Commencer gratuitement',
 		note: 'Gratuit jusqu’à {free} canaux',
@@ -59,7 +59,7 @@ const home: typeof en = {
 	},
 	assistant: {
 		eyebrow: 'MCP · API · Agents',
-		title: 'Planifiez et publiez depuis votre assistant IA',
+		title: 'Planifiez et publiez [depuis votre assistant IA]',
 		text: 'Connectez PostMovo à ChatGPT ou Claude et gérez vos publications par simple conversation. Vous choisissez entre lecture seule et accès complet au moment de la connexion.',
 		askLabel: 'Demandez :',
 		ask: '« Quelles ont été mes meilleures publications ce mois-ci ? » Votre assistant lit les chiffres dans PostMovo.',
@@ -91,7 +91,7 @@ const home: typeof en = {
 		price: 'par canal et par mois, en facturation annuelle'
 	},
 	cta: {
-		title: 'Publiez sur vos réseaux sociaux à l’heure prévue',
+		title: 'Publiez sur vos réseaux sociaux [à l’heure prévue]',
 		note: 'Sans carte bancaire. Gratuit jusqu’à {free} canaux.'
 	},
 	faq: {

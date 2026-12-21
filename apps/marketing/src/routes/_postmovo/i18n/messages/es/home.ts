@@ -9,7 +9,7 @@ const home: typeof en = {
 			'Programa publicaciones y videos en {count} redes sociales desde un solo calendario, a mano o con ChatGPT y Claude. Gratis hasta {free} canales.'
 	},
 	hero: {
-		title: 'Programa y publica en tus redes sociales desde un solo lugar',
+		title: 'Programa y publica en tus redes sociales [desde un solo lugar]',
 		sub: 'Escribe una publicación una vez, ponla en cola para {count} redes, responde comentarios y descubre qué funciona. Hazlo tú o deja que ChatGPT o Claude lo hagan por ti.',
 		cta: 'Empieza gratis',
 		note: 'Gratis hasta {free} canales',
@@ -59,7 +59,7 @@ const home: typeof en = {
 	},
 	assistant: {
 		eyebrow: 'MCP · API · Agentes',
-		title: 'Planifica y publica desde tu asistente de IA',
+		title: 'Planifica y publica [desde tu asistente de IA]',
 		text: 'Conecta PostMovo con ChatGPT o Claude y gestiona tus publicaciones desde una conversación. Al conectarlo, eliges entre acceso de solo lectura o acceso completo.',
 		askLabel: 'Pregunta:',
 		ask: '«¿Cuáles fueron mis mejores publicaciones de este mes?» Tu asistente lee las cifras en PostMovo.',
@@ -91,7 +91,7 @@ const home: typeof en = {
 		price: 'al mes por canal, con facturación anual'
 	},
 	cta: {
-		title: 'Pon tus redes sociales en horario',
+		title: 'Pon tus redes sociales [en horario]',
 		note: 'Sin tarjeta. Gratis hasta {free} canales.'
 	},
 	faq: {
