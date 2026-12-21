@@ -28,7 +28,7 @@
 	} = $props();
 </script>
 
-<div class="flex items-center gap-3 rounded-lg border bg-card p-4">
+<div class="flex items-center gap-3 rounded-xl border bg-card p-5">
 	<span class={['grid size-10 shrink-0 place-items-center rounded-md', tone]}>
 		{#if mark}{@render mark()}{:else}<ThemeIcon role={icon} class="size-5" />{/if}
 	</span>
