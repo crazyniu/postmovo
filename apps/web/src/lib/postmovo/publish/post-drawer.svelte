@@ -225,6 +225,10 @@
 												alt={item.alt_text ?? ''}
 												loading="lazy"
 												class="size-full object-cover"
+												onerror={(event) => {
+													// A poster whose file is gone leaves the plain tile, not a broken image.
+													event.currentTarget.setAttribute('hidden', '');
+												}}
 											/>
 										{:else if item.mime_type?.startsWith('image/')}
 											<MediaPreviewImage

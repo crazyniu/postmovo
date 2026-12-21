@@ -50,7 +50,7 @@
 		}
 	}
 
-	const selectClass = 'min-h-9 w-44 max-w-full [@media(pointer:coarse)]:min-h-11';
+	const selectClass = 'min-h-9 w-60 max-w-full [@media(pointer:coarse)]:min-h-11';
 </script>
 
 {#snippet text(id: string, title: string, body: string)}
@@ -60,7 +60,7 @@
 	</div>
 {/snippet}
 
-<div class="mx-auto w-full max-w-2xl divide-y" data-testid="preferences-panel">
+<div class="mx-auto w-full max-w-3xl divide-y" data-testid="preferences-panel">
 	<section class="flex flex-wrap items-start gap-x-6 gap-y-3 py-6 first:pt-0">
 		{@render text('pref-appearance', m.common_appearance(), m.postmovo_prefs_appearance_body())}
 		<AppSelect

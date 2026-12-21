@@ -123,6 +123,9 @@ func TestAPIAccessUsageAppClientsAndBillingEmail(t *testing.T) {
 	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &listed))
 	require.Len(t, listed.Clients, 1)
 	require.Contains(t, listed.Scopes, "publications:read")
+	// Every offered scope can be chosen together: MCP scopes cannot mix with these.
+	require.NotContains(t, listed.Scopes, "mcp:read")
+	require.NotContains(t, listed.Scopes, "mcp:full")
 	rec = send(http.MethodGet, "/app-clients", "other-token", nil)
 	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &listed))
 	require.Empty(t, listed.Clients)

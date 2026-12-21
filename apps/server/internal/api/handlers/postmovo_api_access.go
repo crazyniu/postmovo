@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 
@@ -168,8 +169,16 @@ func (h *APIAccessHandler) listClients(ctx context.Context, _ *struct{}) (*ListA
 	for _, app := range apps {
 		out.Body.Clients = append(out.Body.Clients, appClientResponse(app))
 	}
-	out.Body.Scopes = externalapps.SupportedScopes()
+	out.Body.Scopes = appClientScopes()
 	return out, nil
+}
+
+// appClientScopes are the API scopes an app client can ask for. MCP scopes
+// are a different resource that cannot be mixed with them, and assistants get
+// those by signing in over MCP, so they are not offered here.
+func appClientScopes() []string {
+	scopes := externalapps.SupportedScopes()
+	return slices.DeleteFunc(scopes, func(scope string) bool { return strings.HasPrefix(scope, "mcp:") })
 }
 
 func (h *APIAccessHandler) createClient(ctx context.Context, input *CreateAppClientInput) (*CreateAppClientOutput, error) {

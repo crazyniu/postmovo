@@ -139,7 +139,7 @@
 			<p class="text-sm text-muted-foreground">
 				{m.postmovo_api_clients_body()}
 				{#if limit !== undefined && query.isSuccess}
-					<span data-testid="api-clients-count"
+					<span class="block" data-testid="api-clients-count"
 						>{m.postmovo_api_keys_limit({ used: clients.length, limit })}</span
 					>
 				{/if}
