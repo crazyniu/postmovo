@@ -46,7 +46,7 @@ function resolvePackageImpact(changedPackageDirs, root) {
     const directories = readdirSync(path.join(root, "packages"), { withFileTypes: true })
       .filter((entry) => entry.isDirectory())
       .map((entry) => `packages/${entry.name}`);
-    directories.push("apps/web", "apps/mobile", "apps/marketing", "apps/docs");
+    directories.push("apps/web", "apps/marketing", "apps/docs");
 
     const packages = directories
       .filter((dir) => existsSync(path.join(root, dir, "package.json")))
@@ -276,13 +276,6 @@ export function affectedSelection(args, root) {
       scopes.add("marketing");
       continue;
     }
-    if (file.startsWith("apps/mobile/")) {
-      scopes.add("mobile");
-      if (file === "apps/mobile/app.json" || file === "apps/mobile/package.json") {
-        extraChecks.add("release-version");
-      }
-      continue;
-    }
     if (file.startsWith("packages/")) {
       const pkgDir = file.split("/")[1];
       if (pkgDir === "cli" || pkgDir === "sdk") {
@@ -393,7 +386,6 @@ export function affectedSelection(args, root) {
     for (const app of pkgImpact.appConsumers) {
       if (app === "web") scopes.add("frontend");
       else if (app === "marketing") scopes.add("marketing");
-      else if (app === "mobile") scopes.add("mobile");
       else if (app === "docs") scopes.add("docs");
     }
   }

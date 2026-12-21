@@ -86,9 +86,6 @@
 
   // Excluded from every detector. Unioned with fallow's built-in defaults.
   "ignorePatterns": [
-    // Separate fallow project with its own lockfile and config; run it with
-    // `fallow --root apps/mobile` (wired into `bun run fallow`).
-    "apps/mobile/**",
     // Generated: OpenAPI types and Paraglide messages. Regenerate, never edit.
     "packages/api-contract/src/schema.d.ts",
     "packages/n8n-nodes-openpost/generated/**",
