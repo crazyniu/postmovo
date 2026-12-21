@@ -17,15 +17,8 @@ import { communityPath, createPath, insightsPath } from './shell.ts';
 
 const commandAreas = new Map<string, string>([
 	['nav:studio', 'studio'],
-	['nav:video-editor', 'studio'],
-	['nav:image-editor', 'studio'],
-	['nav:recorder', 'studio'],
-	['nav:templates', 'studio'],
 	['nav:voice-profiles', 'studio'],
 	['nav:prompts', 'studio'],
-	['create:video', 'studio'],
-	['create:quick-trim', 'studio'],
-	['create:image', 'studio'],
 	['nav:links', 'links'],
 	['nav:link-clicks', 'links'],
 	['nav:media', 'media_library'],

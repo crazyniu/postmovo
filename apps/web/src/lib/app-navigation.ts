@@ -32,8 +32,7 @@ export type AppRouteFamily =
 	| 'studio'
 	| 'workflows'
 	| 'accounts'
-	| 'settings'
-	| 'local-editors';
+	| 'settings';
 
 const appRouteFamilies = {
 	root: ['/'],
@@ -48,19 +47,10 @@ const appRouteFamilies = {
 	analytics: ['/analytics', '/insights'],
 	links: ['/analytics/links'],
 	media: ['/media'],
-	studio: [
-		'/studio',
-		'/image-editor',
-		'/video-editor',
-		'/quick-cut',
-		'/record',
-		'/templates',
-		'/prompts',
-		'/voice-profiles'
-	],
+	// PostMovo fork: the Studio editors are removed; the writing aids remain.
+	studio: ['/prompts', '/voice-profiles'],
 	accounts: ['/accounts'],
-	settings: ['/settings'],
-	'local-editors': ['/video-editor', '/quick-cut', '/record']
+	settings: ['/settings']
 } satisfies Record<AppRouteFamily, readonly string[]>;
 
 export const primaryNavigation: PrimaryNavigationItem[] = [
@@ -110,7 +100,7 @@ export const primaryNavigation: PrimaryNavigationItem[] = [
 	{
 		id: 'studio',
 		label: 'Studio',
-		href: '/studio',
+		href: '/prompts',
 		family: 'studio',
 		mobile: false
 	},
@@ -279,18 +269,6 @@ export function isNavigationItemActive(item: PrimaryNavigationItem, pathname: st
 export function isAppRouteInFamily(pathname: string, family: AppRouteFamily): boolean {
 	return appRouteFamilies[family].some((path) =>
 		path === '/' ? pathname === '/' : pathname === path || pathname.startsWith(`${path}/`)
-	);
-}
-
-function isLocalEditorRoute(pathname: string): boolean {
-	return isAppRouteInFamily(pathname, 'local-editors');
-}
-
-export function isEditorRoute(pathname: string): boolean {
-	return (
-		isLocalEditorRoute(pathname) ||
-		pathname === '/image-editor' ||
-		pathname.startsWith('/image-editor/')
 	);
 }
 

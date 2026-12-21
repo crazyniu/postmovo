@@ -1,5 +1,4 @@
 import planCatalog from "@openpost/plan-catalog/catalog.json" with { type: "json" };
-import { creativeComparisons } from "./creative-comparisons.js";
 
 const BYTES_PER_GIGABYTE = 1_000_000_000;
 
@@ -288,5 +287,4 @@ export const comparisonGuides = [
     ],
     next: { label: "Compare OpenPost plans", href: "/pricing" },
   },
-  ...creativeComparisons,
 ];

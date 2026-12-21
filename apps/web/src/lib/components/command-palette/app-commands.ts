@@ -150,35 +150,7 @@ export function createAppCommandProvider(context: AppCommandContext): CommandPro
 				id: 'nav:studio',
 				label: studioLabel,
 				icon: 'editors',
-				run: open('/studio')
-			},
-			{
-				id: 'nav:video-editor',
-				label: m.editor_start_video_title(),
-				icon: 'video',
-				context: studioLabel,
-				run: open('/video-editor')
-			},
-			{
-				id: 'nav:image-editor',
-				label: m.editor_start_image_title(),
-				icon: 'image',
-				context: studioLabel,
-				run: open('/image-editor')
-			},
-			{
-				id: 'nav:recorder',
-				label: m.record_title(),
-				icon: 'camera',
-				context: studioLabel,
-				run: open('/record')
-			},
-			{
-				id: 'nav:templates',
-				label: m.common_templates(),
-				icon: 'media',
-				context: studioLabel,
-				run: open('/templates')
+				run: open('/prompts')
 			},
 			{
 				id: 'nav:voice-profiles',
@@ -244,25 +216,6 @@ export function createAppCommandProvider(context: AppCommandContext): CommandPro
 						label: m.common_new_post(),
 						icon: 'compose',
 						run: newPost
-					},
-					{
-						id: 'create:video',
-						label: m.common_new_video(),
-						icon: 'video',
-						run: open('/video-editor/new')
-					},
-					{
-						id: 'create:quick-trim',
-						label: m.video_editor_quick_trim_title(),
-						icon: 'editors',
-						context: studioLabel,
-						run: open('/video-editor/new?preset=quick-trim')
-					},
-					{
-						id: 'create:image',
-						label: m.command_palette_new_image(),
-						icon: 'image',
-						run: open('/image-editor/new')
 					},
 					{
 						id: 'create:workflow',

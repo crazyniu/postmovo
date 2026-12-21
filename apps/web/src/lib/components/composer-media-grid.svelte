@@ -5,7 +5,6 @@
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getAuthenticatedMediaByID } from '#lib/media-url.ts';
-	import type { ComposerEditorHandoff } from './compose/editor-handoff.svelte';
 	import ComposerMediaTile from './composer-media-tile.svelte';
 	import PasteUploadList from './paste-upload-list.svelte';
 	import {
@@ -15,8 +14,6 @@
 
 	interface Props {
 		mediaIds: string[];
-		postIndex: number;
-		editor: ComposerEditorHandoff;
 		mediaCount: number;
 		altTexts: Map<string, string>;
 		altTextMaxLength?: number;
@@ -33,8 +30,6 @@
 
 	let {
 		mediaIds,
-		postIndex,
-		editor,
 		mediaCount,
 		altTexts,
 		altTextMaxLength,
@@ -80,10 +75,6 @@
 					opener = button;
 					show(mediaId);
 				}}
-				onEdit={editor.canEditImage(mediaId)
-					? () => editor.editImage(postIndex, mediaId)
-					: undefined}
-				editBusy={editor.editingMediaId === mediaId}
 				mediaIndex={mi}
 				{mediaCount}
 				isFirstOfThree={mediaCount === 3 && mi === 0}

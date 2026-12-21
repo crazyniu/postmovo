@@ -192,40 +192,6 @@
 				},
 				{ kind: 'separator', id: 'edit-separator' }
 			);
-			if (isImage(media.mime_type) && library.imageEditorEnabled) {
-				entries.push(
-					{
-						kind: 'item',
-						id: 'image-editor',
-						label: m.media_edit_image_editor(),
-						icon: 'image',
-						run: () => mediaActions.openInImageEditor(media)
-					},
-					{
-						kind: 'item',
-						id: 'crop',
-						label: m.image_editor_crop(),
-						icon: 'edit',
-						run: () => mediaActions.openInImageEditor(media, 'crop')
-					},
-					{
-						kind: 'item',
-						id: 'remove-background',
-						label: m.common_remove_background(),
-						icon: 'sparkles',
-						run: () => mediaActions.openInImageEditor(media, 'remove-background')
-					}
-				);
-			}
-			if (isVideo(media.mime_type)) {
-				entries.push({
-					kind: 'item',
-					id: 'video-editor',
-					label: m.media_edit_video_editor(),
-					icon: 'video',
-					run: () => mediaActions.openInVideoEditor(media)
-				});
-			}
 			entries.push(
 				{
 					kind: 'item',
@@ -337,10 +303,6 @@
 
 	onMount(() => {
 		const requestedView = page.url.searchParams.get('view');
-		if (requestedView === 'brand') {
-			void goto(resolveAppPath('/settings?tab=brand'), { replaceState: true });
-			return;
-		}
 		if (requestedView) {
 			const next = new URL(page.url.href);
 			next.searchParams.delete('view');
@@ -737,7 +699,6 @@
 	workspaceId={library.workspaceID}
 	{deletionBlocked}
 	{canEdit}
-	editorEnabled={library.imageEditorEnabled}
 	{timeZone}
 	{formatDate}
 	tags={library.tags}
@@ -751,8 +712,6 @@
 	onToggleTag={(mediaID, tagID, selected) => mediaActions.setTag([mediaID], tagID, selected)}
 	onCreateTag={(mediaID, name) => mediaActions.createTag(name, [mediaID])}
 	onSaveAlt={(media, altText) => mediaActions.saveAlt(media, altText)}
-	onEditImage={(media, action) => mediaActions.openInImageEditor(media, action)}
-	onEditVideo={(media) => mediaActions.openInVideoEditor(media)}
 	onRename={(media) => {
 		closeDetails();
 		requestRename(media);

@@ -37,7 +37,6 @@
 	import {
 		confinedApproverRedirect,
 		isConfinedApprover,
-		isEditorRoute,
 		isOrganizationOwnershipSettingsRoute
 	} from '#lib/app-navigation.ts';
 	import TelemetryConsent from '@openpost/ui/components/telemetry-consent';
@@ -154,10 +153,6 @@
 
 	let authState = $derived($auth);
 	let currentPath = $derived(page.url.pathname);
-	$effect(() => {
-		if (isEditorRoute(currentPath)) document.documentElement.dataset.density = 'editor';
-		else delete document.documentElement.dataset.density;
-	});
 	// PostMovo fork: hosted connect pages are for an API customer's end users,
 	// who have no account here, so they skip sign-in like the preview page.
 	let isPreviewRoute = $derived(currentPath === '/preview' || currentPath.startsWith('/connect/'));
@@ -218,12 +213,7 @@
 			isThemeStudio ||
 			standaloneRoutes.includes(currentPath) ||
 			isErrorRoute ||
-			isPublicProfileRoute ||
-			currentPath === '/image-editor' ||
-			currentPath.startsWith('/image-editor/') ||
-			['/video-editor', '/quick-cut', '/record'].some(
-				(route) => currentPath === route || currentPath.startsWith(`${route}/`)
-			)
+			isPublicProfileRoute
 	);
 	const finePointer = new MediaQuery('(pointer: fine)', true);
 	let SessionExpiredDialog = $state<
@@ -304,14 +294,6 @@
 			});
 	});
 
-	let isPublicImageEditorRoute = $derived(
-		currentPath === '/image-editor' || currentPath.startsWith('/image-editor/local_design_')
-	);
-	let isPublicLocalEditorRoute = $derived(
-		['/video-editor', '/quick-cut', '/record'].some(
-			(route) => currentPath === route || currentPath.startsWith(`${route}/`)
-		)
-	);
 	let isPublicCheckoutTransactionRoute = $derived(
 		currentPath === '/checkout' &&
 			Boolean(paddleTransactionIDFromSearchParams(page.url.searchParams))
@@ -321,8 +303,6 @@
 			currentPath === '/draft-import' ||
 			isErrorRoute ||
 			isPublicProfileRoute ||
-			isPublicImageEditorRoute ||
-			isPublicLocalEditorRoute ||
 			isPublicCheckoutTransactionRoute ||
 			publicRoutes.some((route) => currentPath.startsWith(route))
 	);
@@ -385,13 +365,6 @@
 			target.searchParams.set('redirect', `${currentPath}${page.url.search}`);
 		}
 
-		if (
-			!redirect &&
-			currentPath.startsWith('/image-editor/local_design_') &&
-			page.url.searchParams.get('import') === '1'
-		) {
-			target.searchParams.set('redirect', `${currentPath}${page.url.search}`);
-		}
 		return `${target.pathname}${target.search}`;
 	}
 
@@ -436,15 +409,6 @@
 			const invitation = safeSameOriginRedirect(page.url, '');
 			if (invitation.startsWith('/invite?') && currentPath !== '/invite') return invitation;
 
-			if (
-				(isPublicImageEditorRoute || isPublicLocalEditorRoute) &&
-				!(
-					currentPath.startsWith('/image-editor/local_design_') &&
-					page.url.searchParams.get('import') === '1'
-				)
-			) {
-				return null;
-			}
 			if (!isOnboardingPage && currentPath !== '/invite' && onboardingCheckedPath === currentPath) {
 				return onboardingTarget();
 			}
@@ -468,7 +432,7 @@
 			!isErrorRoute &&
 			!pendingRedirect &&
 			!isConfinedApprover(workspaceCtx.currentWorkspace) &&
-			(!isStandaloneRoute || isEditorRoute(currentPath) || isWorkflowEditor || isThemeStudio)
+			(!isStandaloneRoute || isWorkflowEditor || isThemeStudio)
 	);
 	let showPublicHome = $derived(
 		currentPath === '/' && isManagedEdition && !authState.isLoading && !authState.isAuthenticated
@@ -776,7 +740,7 @@
 					</InlineNotice>
 				</div>
 			{:else if !authState.isAuthenticated}
-				{#if !isPublicProfileRoute && !(currentPath === '/' && isManagedEdition) && currentPath !== '/image-editor' && !currentPath.startsWith('/image-editor/') && !isPublicLocalEditorRoute}
+				{#if !isPublicProfileRoute && !(currentPath === '/' && isManagedEdition)}
 					<div class="fixed end-4 top-4 z-20">
 						<LanguageSwitcher compact />
 					</div>
@@ -802,7 +766,7 @@
 					{@render children()}
 				{/if}
 			{:else if isStandaloneRoute}
-				{#if !isWorkflowEditor && !isThemeStudio && !isPublicProfileRoute && currentPath !== '/image-editor' && !currentPath.startsWith('/image-editor/') && !isPublicLocalEditorRoute}
+				{#if !isWorkflowEditor && !isThemeStudio && !isPublicProfileRoute}
 					<div class="fixed end-4 top-4 z-20">
 						<LanguageSwitcher compact />
 					</div>

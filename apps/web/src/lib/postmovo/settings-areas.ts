@@ -5,7 +5,6 @@ import { featureVisibilityQueryOptions } from './shell.ts';
 // They leave the Settings rail for people the area is hidden from.
 const settingsTabAreas = new Map<string, string>([
 	['channel-groups', 'social_sets'],
-	['brand', 'brand_kit'],
 	['branding', 'app_branding'],
 	['sso', 'sso'],
 	['audit', 'audit_log'],

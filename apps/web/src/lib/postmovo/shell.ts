@@ -79,7 +79,7 @@ export type OptionalArea = {
 // Areas with a page of their own, in sidebar order. The other admin-only
 // features live inside settings or the composer.
 const adminAreaPages: OptionalArea[] = [
-	{ id: 'studio', href: '/studio', icon: 'editors', label: () => m.nav_studio() },
+	{ id: 'studio', href: '/prompts', icon: 'editors', label: () => m.nav_studio() },
 	{ id: 'automations', href: '/workflows', icon: 'repeat', label: () => m.nav_automations() },
 	{ id: 'messages', href: '/inbox/messages', icon: 'mail', label: () => m.common_messages() },
 	{
@@ -135,19 +135,7 @@ export function suggestedChannelPlatforms(
 
 // Routes of each area OPENPOST_ADMIN_ONLY_FEATURES can hide, matched by prefix.
 const hiddenAreaRoutes = new Map<string, readonly string[]>([
-	[
-		'studio',
-		[
-			'/studio',
-			'/image-editor',
-			'/video-editor',
-			'/quick-cut',
-			'/record',
-			'/templates',
-			'/prompts',
-			'/voice-profiles'
-		]
-	],
+	['studio', ['/prompts', '/voice-profiles']],
 	['automations', ['/workflows', '/automations']],
 	['messages', ['/inbox/messages']],
 	['grow', ['/grow']],
@@ -181,6 +169,19 @@ const replacedRoutes = new Map<string, string>([
 	['/analytics', insightsPath],
 	['/accounts', '/settings?tab=channels']
 ]);
+// Addresses of upstream's Studio editors, which PostMovo removed: old
+// bookmarks land on Publish instead of a missing page.
+const removedRoutes = [
+	'/studio',
+	'/image-editor',
+	'/video-editor',
+	'/quick-cut',
+	'/record',
+	'/templates'
+];
+export function isRemovedRoute(pathname: string): boolean {
+	return removedRoutes.some((route) => pathname === route || pathname.startsWith(`${route}/`));
+}
 export function replacedRoutePath(pathname: string, hidden: readonly string[]): string | null {
 	if (!hidden.length) return null;
 	return replacedRoutes.get(pathname.replace(/\/$/, '') || '/') ?? null;

@@ -6,7 +6,10 @@ import { fileURLToPath } from "node:url";
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-export const immutableFrontendAssetDirectories = ["image-editor-models"];
+// PostMovo fork: the Image Editor's model files were the only immutable
+// assets. With the editor removed the list is empty and these steps copy the
+// frontend as it is.
+export const immutableFrontendAssetDirectories = [];
 
 const linkFallbackCodes = new Set(["EACCES", "EMLINK", "ENOSYS", "ENOTSUP", "EPERM", "EXDEV"]);
 const validatedFileDigests = new Set();
@@ -21,74 +24,8 @@ async function pathExists(pathname) {
   }
 }
 
-function assertRelativeAssetPath(pathname, label) {
-  const normalized = path.posix.normalize(pathname);
-  if (
-    !pathname ||
-    normalized !== pathname ||
-    path.posix.isAbsolute(pathname) ||
-    pathname === ".." ||
-    pathname.startsWith("../")
-  ) {
-    throw new Error(`Invalid ${label} path: ${pathname}`);
-  }
-  return pathname.split("/").join(path.sep);
-}
-
-async function readJson(pathname) {
-  try {
-    return JSON.parse(await readFile(pathname, "utf8"));
-  } catch (error) {
-    throw new Error(`Invalid immutable frontend asset manifest: ${pathname}`, { cause: error });
-  }
-}
-
-async function expectedImmutableFrontendAssets(sourceRoot) {
-  const expected = new Map();
-  const add = (directory, relativePath, size, sha256 = null) => {
-    const pathname = path.join(directory, assertRelativeAssetPath(relativePath, "immutable asset"));
-    if (size !== null && (!Number.isSafeInteger(size) || size <= 0)) {
-      throw new Error(`Invalid immutable frontend asset size for ${pathname}`);
-    }
-    if (sha256 !== null && !/^[0-9a-f]{64}$/u.test(sha256)) {
-      throw new Error(`Invalid immutable frontend asset digest for ${pathname}`);
-    }
-    const contract = JSON.stringify({ size, sha256 });
-    if (expected.has(pathname) && expected.get(pathname) !== contract) {
-      throw new Error(`Conflicting immutable frontend asset sizes for ${pathname}`);
-    }
-    expected.set(pathname, contract);
-  };
-
-  const imageDirectory = "image-editor-models";
-  const imageManifest = await readJson(path.join(sourceRoot, imageDirectory, "resources.json"));
-  const imageBundleManifest = await readJson(
-    path.join(sourceRoot, imageDirectory, "bundle-manifest.json"),
-  );
-  add(imageDirectory, "resources.json", null);
-  add(imageDirectory, "bundle-manifest.json", null);
-  if (
-    !Array.isArray(imageBundleManifest.resources) ||
-    imageBundleManifest.resources.length === 0 ||
-    new Set(imageBundleManifest.resources).size !== imageBundleManifest.resources.length
-  ) {
-    throw new Error("The image editor bundle manifest has no unique resources");
-  }
-  for (const resourceName of imageBundleManifest.resources) {
-    const resource = imageManifest[resourceName];
-    if (!Array.isArray(resource?.chunks) || resource.chunks.length === 0) {
-      throw new Error(`Missing required image editor resource: ${resourceName}`);
-    }
-    for (const chunk of resource.chunks) {
-      const [start, end] = chunk.offsets ?? [];
-      if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || end <= start) {
-        throw new Error(`Invalid image editor resource chunk: ${resourceName}`);
-      }
-      add(imageDirectory, chunk.name, end - start, chunk.hash ?? chunk.name);
-    }
-  }
-
-  return expected;
+async function expectedImmutableFrontendAssets() {
+  return new Map();
 }
 
 async function sha256File(pathname) {
@@ -121,9 +58,7 @@ export async function validateImmutableFrontendAssets(sourceDirectory) {
       throw new Error(`Missing canonical immutable frontend asset directory: ${source}`);
     }
   }
-  for (const [relativePath, serializedContract] of await expectedImmutableFrontendAssets(
-    sourceRoot,
-  )) {
+  for (const [relativePath, serializedContract] of await expectedImmutableFrontendAssets()) {
     const { size: expectedSize, sha256 } = JSON.parse(serializedContract);
     const pathname = path.join(sourceRoot, relativePath);
     let file;

@@ -1,7 +1,7 @@
 // PostMovo fork: the Insights PDF report. Each section is drawn on an A4
 // canvas from the numbers the page already shows, then the pages go through
 // the Image Editor's JPEG-page PDF builder.
-import { buildPdfFromJpegPages, type PdfImagePage } from '#lib/image-editor/pdf-export.ts';
+import { buildPdfFromJpegPages, type PdfImagePage } from '#lib/pdf-export.ts';
 
 export type ReportSection = 'summary' | 'top' | 'performance';
 

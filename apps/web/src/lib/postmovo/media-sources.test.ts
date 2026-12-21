@@ -6,14 +6,11 @@ describe('mediaSources', () => {
 		expect(Object.values(mediaSources(undefined)).some(Boolean)).toBe(false);
 	});
 
-	it('keeps free stock for customers while creative tools and Studio stay hidden', () => {
-		expect(mediaSources(['creative_tools', 'studio'])).toEqual({
+	it('keeps free stock for customers while creative tools stay hidden', () => {
+		expect(mediaSources(['creative_tools'])).toEqual({
 			camera: false,
 			stock: true,
-			meme: false,
-			template: false,
-			design: false,
-			video: false
+			meme: false
 		});
 	});
 

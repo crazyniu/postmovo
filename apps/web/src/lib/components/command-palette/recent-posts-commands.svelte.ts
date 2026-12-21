@@ -7,7 +7,6 @@
  */
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
-import { isEditorRoute } from '#lib/app-navigation.ts';
 import {
 	activityPublicationsQueryOptions,
 	type ActivityPublicationBucket
@@ -74,13 +73,8 @@ export function registerPostCommands(): void {
 		const query = settledQuery;
 		const term = query.trim();
 		const workspaceId = workspaceCtx.currentWorkspace?.id ?? '';
-		// Inside an editor the palette is for that editor's commands; posts would crowd them.
-		const inEditor = isEditorRoute(page.url.pathname);
 		const active =
-			commandPalette.isOpen &&
-			Boolean(workspaceId) &&
-			!inEditor &&
-			(!term || term.length >= searchMinLength);
+			commandPalette.isOpen && Boolean(workspaceId) && (!term || term.length >= searchMinLength);
 		const searching = term.length >= searchMinLength;
 		return { active, query, term, searching, workspaceId };
 	});

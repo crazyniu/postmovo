@@ -92,11 +92,6 @@
 			file: File,
 			metadata?: GeneratedCoverFrame
 		) => void | Promise<void>;
-		onEditCover?: (
-			setting: SettingDefinition,
-			file: File,
-			metadata: GeneratedCoverFrame
-		) => Promise<void>;
 		onRemove?: () => void;
 		/**
 		 * PostMovo fork: render the fields in place, under the composer text,
@@ -137,7 +132,6 @@
 		onOptionLoadMore,
 		onRetry,
 		onFileChange,
-		onEditCover,
 		onRemove,
 		inline = false,
 		fieldOrder
@@ -931,9 +925,6 @@
 											mode="image"
 											label={settingLabel(setting)}
 											onFileChange={(file, metadata) => onFileChange?.(setting, file, metadata)}
-											onEditFrame={onEditCover
-												? (file, metadata) => onEditCover!(setting, file, metadata)
-												: undefined}
 										/>
 									{/key}
 								{/if}

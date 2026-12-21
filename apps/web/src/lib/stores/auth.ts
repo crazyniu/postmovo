@@ -21,7 +21,6 @@ import { queryClient } from '#lib/query/client.ts';
 import { getPasskeyAssertion } from '#lib/auth/webauthn.ts';
 import { notificationInbox } from '#lib/stores/notifications.svelte.ts';
 import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
-import { purgeCloudVideoProjectDeviceData } from '#lib/video-editor/cloud/device-data.ts';
 import { ApiProblem, apiProblem, toUserMessage } from '#lib/errors.ts';
 import { m } from '#lib/paraglide/messages.js';
 
@@ -584,7 +583,6 @@ export function createAuthStore(dependencyOverrides: Partial<AuthStoreDependenci
 			}
 		},
 		clearLocal() {
-			purgeCloudVideoProjectDeviceData();
 			// Loaded on demand so signed-out pages never download draft storage.
 			void import('#lib/composer/unsaved-draft-storage.ts')
 				.then(({ purgeUnsavedDrafts }) => purgeUnsavedDrafts())
@@ -597,12 +595,10 @@ export function createAuthStore(dependencyOverrides: Partial<AuthStoreDependenci
 		},
 		/** The person chose the sign-in page over signing in again in place. */
 		endExpiredSession() {
-			purgeCloudVideoProjectDeviceData();
 			clearAccountState();
 		},
 		setUser(user: User | null) {
 			if (!user) {
-				purgeCloudVideoProjectDeviceData();
 				clearAccountState();
 				return;
 			}

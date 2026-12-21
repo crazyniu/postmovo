@@ -36,7 +36,6 @@
 		"build": {
 			"inputs": [
 				"$TURBO_DEFAULT$",
-				"!static/image-editor-models/**",
 				"$TURBO_ROOT$/assets/**",
 				"!$TURBO_ROOT$/assets/social/**",
 				"$TURBO_ROOT$/scripts/asset-surfaces.mjs",
@@ -48,7 +47,7 @@
 				"$TURBO_ROOT$/scripts/posthog-source-maps.ts"
 			],
 			"passThroughEnv": ["POSTHOG_PERSONAL_API_KEY"],
-			"outputs": ["build/**", "!build/image-editor-models/**"],
+			"outputs": ["build/**"],
 			"env": [
 				"NODE_OPTIONS",
 				"VITE_APP_MODE",

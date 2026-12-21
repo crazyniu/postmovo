@@ -5,6 +5,7 @@ import {
 	optionalAreas,
 	channelAreaOf,
 	channelAreaPath,
+	isRemovedRoute,
 	postmovoNavigationPath,
 	replacedRoutePath,
 	suggestedChannelPlatforms
@@ -13,7 +14,7 @@ import {
 describe('PostMovo sidebar areas', () => {
 	it('keeps limited areas in the admin box and moves released ones to the main list', () => {
 		const { released, adminOnly } = optionalAreas(['studio', 'grow', 'sso']);
-		expect(adminOnly.map((area) => area.href)).toEqual(['/studio', '/grow']);
+		expect(adminOnly.map((area) => area.href)).toEqual(['/prompts', '/grow']);
 		expect(released.map((area) => area.href)).toEqual([
 			'/workflows',
 			'/inbox/messages',
@@ -35,11 +36,20 @@ describe('PostMovo sidebar areas', () => {
 	});
 
 	it('recognises pages of hidden areas only', () => {
-		expect(isHiddenAreaRoute('/video-editor/abc', ['studio'])).toBe(true);
+		expect(isHiddenAreaRoute('/voice-profiles', ['studio'])).toBe(true);
 		expect(isHiddenAreaRoute('/inbox/messages', ['messages'])).toBe(true);
 		expect(isHiddenAreaRoute('/inbox/engagement', ['messages'])).toBe(false);
 		expect(isHiddenAreaRoute('/mediakit', ['media_library'])).toBe(false);
-		expect(isHiddenAreaRoute('/studio', [])).toBe(false);
+		expect(isHiddenAreaRoute('/prompts', [])).toBe(false);
+	});
+
+	it('knows the addresses of the removed Studio editors', () => {
+		expect(isRemovedRoute('/video-editor/abc')).toBe(true);
+		expect(isRemovedRoute('/studio')).toBe(true);
+		expect(isRemovedRoute('/templates')).toBe(true);
+		expect(isRemovedRoute('/record')).toBe(true);
+		expect(isRemovedRoute('/recordings')).toBe(false);
+		expect(isRemovedRoute('/prompts')).toBe(false);
 	});
 });
 
@@ -49,7 +59,7 @@ describe('postmovoNavigationPath', () => {
 		expect(postmovoNavigationPath('communications', '/inbox', '/publications')).toBe('/community');
 		expect(postmovoNavigationPath('analytics', '/analytics', '/publications')).toBe('/insights');
 		expect(postmovoNavigationPath('publications', '/publications', '/calendar')).toBe('/calendar');
-		expect(postmovoNavigationPath('studio', '/studio', '/publications')).toBe('/studio');
+		expect(postmovoNavigationPath('studio', '/prompts', '/publications')).toBe('/prompts');
 	});
 
 	it("moves a customer off upstream's pages and leaves an admin on them", () => {
@@ -62,11 +72,11 @@ describe('postmovoNavigationPath', () => {
 	});
 
 	it("keeps hidden areas out of the phone's More menu", () => {
-		expect(moreMenuEntry('studio', '/studio', ['studio'])).toBeNull();
+		expect(moreMenuEntry('studio', '/prompts', ['studio'])).toBeNull();
 		expect(moreMenuEntry('workflows', '/workflows', ['automations'])).toBeNull();
 		expect(moreMenuEntry('analytics', '/analytics', ['studio'])?.href).toBe('/insights');
 		expect(moreMenuEntry('media', '/media', ['studio'])).toEqual({ href: '/media' });
-		expect(moreMenuEntry('studio', '/studio', [])).toEqual({ href: '/studio' });
+		expect(moreMenuEntry('studio', '/prompts', [])).toEqual({ href: '/prompts' });
 	});
 });
 

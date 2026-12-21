@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { chmod, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
@@ -11,46 +10,6 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { artifactManifest, packageFrontend } from "./package-frontend.mjs";
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
-const imageResources = [
-  "/onnxruntime-web/ort-wasm-simd-threaded.jsep.wasm",
-  "/onnxruntime-web/ort-wasm-simd-threaded.wasm",
-  "/onnxruntime-web/ort-wasm-simd-threaded.jsep.mjs",
-  "/onnxruntime-web/ort-wasm-simd-threaded.mjs",
-  "/models/isnet_quint8",
-];
-const sha256 = (value) => createHash("sha256").update(value).digest("hex");
-
-async function writeImmutableAssetFixture(source, model = "model-weights\n") {
-  await mkdir(path.join(source, "image-editor-models"), { recursive: true });
-  const modelPath = "fixture.onnx";
-  await Promise.all([
-    writeFile(path.join(source, "image-editor-models/chunk.bin"), "chunk\n"),
-    writeFile(
-      path.join(source, "image-editor-models/resources.json"),
-      JSON.stringify(
-        Object.fromEntries([
-          ...imageResources.map((resource) => [
-            resource,
-            { chunks: [{ name: "chunk.bin", hash: sha256("chunk\n"), offsets: [0, 6] }] },
-          ]),
-          [
-            "/models/fixture",
-            {
-              chunks: [
-                { name: modelPath, hash: sha256(model), offsets: [0, Buffer.byteLength(model)] },
-              ],
-            },
-          ],
-        ]),
-      ),
-    ),
-    writeFile(
-      path.join(source, "image-editor-models/bundle-manifest.json"),
-      JSON.stringify({ version: 1, resources: [...imageResources, "/models/fixture"] }),
-    ),
-    writeFile(path.join(source, "image-editor-models", modelPath), model),
-  ]);
-}
 
 async function interruptPackaging({ root, source, destination, phase }) {
   const runner = path.join(root, "interrupt-package-frontend.mjs");
@@ -122,7 +81,6 @@ async function fixture() {
   const source = path.join(root, "frontend-build");
   const destination = path.join(root, "apps/server", "public");
   await mkdir(path.join(source, "assets"), { recursive: true });
-  await writeImmutableAssetFixture(source);
   await Promise.all([
     writeFile(path.join(source, "index.html"), "<!doctype html><h1>OpenPost</h1>\n"),
     writeFile(
@@ -146,15 +104,7 @@ test("atomically mirrors the complete artifact and removes stale files", async (
     destinationDirectory: destination,
   });
 
-  const paths = [
-    "app-routes.json",
-    "assets/app.js",
-    "image-editor-models/bundle-manifest.json",
-    "image-editor-models/chunk.bin",
-    "image-editor-models/fixture.onnx",
-    "image-editor-models/resources.json",
-    "index.html",
-  ];
+  const paths = ["app-routes.json", "assets/app.js", "index.html"];
   const files = (await readdir(destination, { recursive: true, withFileTypes: true }))
     .filter((entry) => entry.isFile())
     .map((entry) => path.relative(destination, path.join(entry.parentPath, entry.name)))
@@ -177,12 +127,6 @@ test("atomically mirrors the complete artifact and removes stale files", async (
   assert.equal((await stat(path.join(destination, "assets/app.js"))).mode & 0o777, 0o755);
   assert.deepEqual(await artifactManifest(destination), await artifactManifest(source));
   await assert.rejects(readFile(path.join(destination, "stale.js")), /ENOENT/);
-  const [sourceModel, packagedModel] = await Promise.all([
-    stat(path.join(source, "image-editor-models", "fixture.onnx")),
-    stat(path.join(destination, "image-editor-models", "fixture.onnx")),
-  ]);
-  assert.equal(packagedModel.dev, sourceModel.dev);
-  assert.equal(packagedModel.ino, sourceModel.ino);
 });
 
 test("a rejected source leaves the previous embed tree intact", async (t) => {
@@ -203,34 +147,6 @@ test("a rejected source leaves the previous embed tree intact", async (t) => {
     /missing app-routes\.json/,
   );
   assert.deepEqual(await artifactManifest(destination), before);
-});
-
-test("materializes immutable assets omitted from a cached frontend build", async (t) => {
-  const { root, source, destination } = await fixture();
-  t.after(() => rm(root, { recursive: true, force: true }));
-  const canonical = path.join(root, "frontend-static");
-  const client = path.join(root, "svelte-client");
-  await writeImmutableAssetFixture(canonical, "cached-model-weights\n");
-  await mkdir(path.join(client, "image-editor-models"), { recursive: true });
-  await writeFile(path.join(client, "image-editor-models/fixture.onnx"), "stale-model-weights\n");
-  await rm(path.join(source, "image-editor-models"), { recursive: true, force: true });
-
-  await packageFrontend({
-    sourceDirectory: source,
-    destinationDirectory: destination,
-    assetSourceDirectory: canonical,
-    clientOutputDirectory: client,
-  });
-
-  const [canonicalModel, clientModel, buildModel, packagedModel] = await Promise.all([
-    stat(path.join(canonical, "image-editor-models", "fixture.onnx")),
-    stat(path.join(client, "image-editor-models", "fixture.onnx")),
-    stat(path.join(source, "image-editor-models", "fixture.onnx")),
-    stat(path.join(destination, "image-editor-models", "fixture.onnx")),
-  ]);
-  assert.equal(clientModel.ino, canonicalModel.ino);
-  assert.equal(buildModel.ino, canonicalModel.ino);
-  assert.equal(packagedModel.ino, canonicalModel.ino);
 });
 
 test("rejects overlapping source and destination paths", async (t) => {

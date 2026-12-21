@@ -62,7 +62,7 @@ requireCondition(
 );
 
 const packageTurboPaths = [
-  ["apps/web/turbo.json", ["build/**", "!build/image-editor-models/**"]],
+  ["apps/web/turbo.json", ["build/**"]],
   ["apps/docs/turbo.json", ["out/**"]],
   ["apps/marketing/turbo.json", ["dist/**"]],
 ];

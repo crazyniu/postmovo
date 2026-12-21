@@ -62,20 +62,8 @@ const navigationRegistry: readonly MarketingNavigationItem[] = [
 		surfaces: ['primary', 'mobile', 'footer']
 	},
 	{
-		label: 'Image editor',
-		href: '/tools/social-media-image-editor',
-		footerGroup: 'Product',
-		surfaces: ['footer']
-	},
-	{
 		label: 'Workflows',
 		href: 'https://postmovo.com/docs/workflows',
-		footerGroup: 'Product',
-		surfaces: ['footer']
-	},
-	{
-		label: 'Video editor',
-		href: '/tools/social-media-video-editor',
 		footerGroup: 'Product',
 		surfaces: ['footer']
 	},
@@ -1289,16 +1277,6 @@ export const tools = [
 	...previewTools,
 	...mediaTools,
 	{
-		slug: 'social-media-video-editor',
-		name: 'Social media video editor',
-		description: 'Trim clips, add captions, and export a finished video without a watermark.'
-	},
-	{
-		slug: 'social-media-image-editor',
-		name: 'Social media image editor',
-		description: 'Make a post, carousel, or thumbnail. Download it without a watermark.'
-	},
-	{
 		slug: 'multi-platform-character-counter',
 		name: 'Social media character counter',
 		description: 'Paste your post and check how it fits on each channel.'
@@ -1342,8 +1320,6 @@ export function getToolCategory(slug: MarketingToolSlug) {
 	if (browserExtensions.some((extension) => extension.slug === slug)) return 'Extensions';
 	if (slug === 'post-preview-generator' || previewTools.some((tool) => tool.slug === slug))
 		return 'Previews';
-	if (slug === 'social-media-video-editor') return 'Video';
-	if (slug === 'social-media-image-editor') return 'Images';
 	return mediaTools.find((tool) => tool.slug === slug)?.category ?? 'Writing & planning';
 }
 
@@ -1386,14 +1362,6 @@ export const faqs = [
 		answer:
 			'Yes. Use AI to explore ideas, draft an opening, or rewrite a post for a different channel. Review the words and facts before you schedule. You can write everything yourself too.',
 		learnMore: { label: 'Explore writing tools', href: '/#features' }
-	},
-	{
-		id: 'video-editor',
-		category: 'creating',
-		question: 'Can I edit images and videos in OpenPost?',
-		answer:
-			'Yes. The Image Editor supports text, layers, color adjustments, and multi-page designs. The Video Editor adds recording, trimming, captions, and timeline editing. Video editing is in beta and works best in desktop Chrome or Edge.',
-		learnMore: { label: 'Explore the editors', href: '/tools' }
 	},
 	{
 		id: 'channels',

@@ -1,7 +1,5 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { resolveAppPath } from '#lib/app-path.ts';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { untrack, type Component } from 'svelte';
 	import { fade } from 'svelte/transition';
@@ -19,7 +17,6 @@
 	import MediaAcquisitionPanel from './media-acquisition-panel.svelte';
 	import MediaThumbnail from './media-thumbnail.svelte';
 	import type { MediaUploadResult } from '#lib/media-upload-client.ts';
-	import type { MediaPickerVideoSelection } from '#lib/media-picker.ts';
 	import { queryLibraryMedia, type LibraryMediaItem } from '#lib/query/media.ts';
 	import { mediaQueryKeys } from '@openpost/query-catalog';
 	import { queryClient } from '#lib/query/client.ts';
@@ -52,7 +49,6 @@
 		multiple = true,
 		title = m.media_picker_add_media(),
 		purpose = 'media_library',
-		showCreate = true,
 		compactNavigation = false,
 		loadMemeEditor,
 		desktopSize = 'default',
@@ -66,9 +62,6 @@
 		videoConstraints = [],
 		onConfirm,
 		onInitialFilesConsumed,
-		onCreate,
-		onCreateTemplate,
-		onCreateVideo,
 		services = {
 			listMedia: queryLibraryMedia,
 			listTags: listMediaTags,
@@ -85,7 +78,6 @@
 		multiple?: boolean;
 		title?: string;
 		purpose?: string;
-		showCreate?: boolean;
 		compactNavigation?: boolean;
 		loadMemeEditor?: () => Promise<{
 			default: Component<
@@ -117,9 +109,6 @@
 			media: LibraryMediaItem[]
 		) => void | boolean | Promise<void | boolean>;
 		onInitialFilesConsumed?: () => void;
-		onCreate?: () => void | Promise<void>;
-		onCreateTemplate?: () => void | Promise<void>;
-		onCreateVideo?: (media?: MediaPickerVideoSelection) => void | Promise<void>;
 		services?: {
 			listMedia: typeof queryLibraryMedia;
 			listTags: typeof listMediaTags;
@@ -174,9 +163,6 @@
 	const canProbeMeme = $derived(
 		sources.meme && Boolean(loadMemeEditor) && mimeTypeAllowed('image')
 	);
-	const canCreateTemplate = $derived(sources.template && showCreate && mimeTypeAllowed('image'));
-	const canCreateDesign = $derived(sources.design && showCreate);
-	const canCreateVideo = $derived(sources.video && Boolean(onCreateVideo));
 	const canUseMeme = $derived(
 		canProbeMeme && (memeAvailability === 'available' || memeAvailability === 'degraded')
 	);
@@ -197,20 +183,6 @@
 				? m.media_empty_filtered_body()
 				: m.media_empty_library_body()
 	);
-	const selectedVideoForEditing = $derived.by(() => {
-		const selectedVideos = selectedIDs
-			.map((id) => {
-				const loaded = media.find((item) => item.id === id);
-				if (loaded) return loaded;
-				const mimeType = currentMediaMimeTypes[id] ?? '';
-				if (!mimeType.startsWith('video/')) return undefined;
-				return { id, mime_type: mimeType } satisfies MediaPickerVideoSelection;
-			})
-			.filter((item): item is MediaPickerVideoSelection =>
-				Boolean(item?.mime_type.startsWith('video/'))
-			);
-		return selectedVideos.length === 1 ? selectedVideos[0] : undefined;
-	});
 
 	function initializePicker(): () => void {
 		untrack(() => {
@@ -485,60 +457,6 @@
 		void Promise.all([loadMedia(), loadTags()]);
 		return true;
 	}
-
-	async function createDesign(): Promise<void> {
-		actionLoading = true;
-		error = '';
-		try {
-			if (!((await memeEditor?.flush()) ?? true)) return;
-			if (onCreate) {
-				await onCreate();
-				open = false;
-				return;
-			}
-			await goto(
-				resolveAppPath(
-					`/image-editor/new?workspace=${encodeURIComponent(workspaceId)}&purpose=${encodeURIComponent(purpose)}`
-				)
-			);
-			open = false;
-		} catch (cause) {
-			error = toUserMessage(cause, m.media_picker_image_editor_failed());
-		} finally {
-			actionLoading = false;
-		}
-	}
-
-	async function createTemplate(): Promise<void> {
-		if (actionLoading) return;
-		actionLoading = true;
-		error = '';
-		try {
-			if (!((await memeEditor?.flush()) ?? true)) return;
-			if (onCreateTemplate) await onCreateTemplate();
-			else await goto(resolveAppPath('/templates'));
-			open = false;
-		} catch (cause) {
-			error = toUserMessage(cause, m.templates_load_failed());
-		} finally {
-			actionLoading = false;
-		}
-	}
-
-	async function createVideo(): Promise<void> {
-		if (!onCreateVideo || actionLoading) return;
-		actionLoading = true;
-		error = '';
-		try {
-			if (!((await memeEditor?.flush()) ?? true)) return;
-			await onCreateVideo(selectedVideoForEditing);
-			open = false;
-		} catch (cause) {
-			error = toUserMessage(cause, m.media_picker_video_editor_failed());
-		} finally {
-			actionLoading = false;
-		}
-	}
 </script>
 
 {#snippet pickerBody()}
@@ -600,40 +518,7 @@
 				{/if}
 			</TabsList>
 		</Tabs>
-		{#if !useCompactNavigation && canCreateTemplate}
-			<Button
-				variant="ghost"
-				size="sm"
-				class="shrink-0"
-				disabled={actionLoading}
-				onclick={createTemplate}><ThemeIcon role="editors" />{m.common_templates()}</Button
-			>
-		{/if}
-		{#if !useCompactNavigation && canCreateDesign}
-			<Button
-				variant="ghost"
-				size="sm"
-				class="min-h-11 shrink-0 rounded-lg px-3 shadow-none sm:min-h-9"
-				disabled={actionLoading}
-				onclick={createDesign}
-			>
-				<ThemeIcon role="appearance" />
-				{m.media_picker_create()}
-			</Button>
-		{/if}
-		{#if !useCompactNavigation && canCreateVideo}
-			<Button
-				variant="ghost"
-				size="sm"
-				class="min-h-11 shrink-0 rounded-lg px-3 shadow-none sm:min-h-9"
-				disabled={actionLoading}
-				onclick={createVideo}
-			>
-				<ThemeIcon role="video" />
-				{selectedVideoForEditing ? m.media_edit_video_editor() : m.media_picker_create_video()}
-			</Button>
-		{/if}
-		{#if useCompactNavigation && (canUseCamera || canUseStock || canUseMeme || canCreateTemplate || canCreateDesign || canCreateVideo)}
+		{#if useCompactNavigation && (canUseCamera || canUseStock || canUseMeme)}
 			<DropdownMenu.Root>
 				<DropdownMenu.Trigger>
 					{#snippet child({ props })}
@@ -674,31 +559,6 @@
 						>
 							<ProtectedIcon icon="editor-emoji" class="size-4" />
 							{m.common_make_a_meme()}
-						</DropdownMenu.Item>
-					{/if}
-					{#if (canUseCamera || canUseStock || canUseMeme) && (canCreateTemplate || canCreateDesign || canCreateVideo)}
-						<DropdownMenu.Separator />
-					{/if}
-					{#if canCreateTemplate}
-						<DropdownMenu.Item disabled={actionLoading} onclick={createTemplate}
-							><ThemeIcon
-								role="editors"
-								class="size-4"
-							/>{m.common_start_from_a_template()}</DropdownMenu.Item
-						>
-					{/if}
-					{#if canCreateDesign}
-						<DropdownMenu.Item disabled={actionLoading} onclick={createDesign}>
-							<ThemeIcon role="appearance" class="size-4" />
-							{m.media_picker_create()}
-						</DropdownMenu.Item>
-					{/if}
-					{#if canCreateVideo}
-						<DropdownMenu.Item disabled={actionLoading} onclick={createVideo}>
-							<ThemeIcon role="video" class="size-4" />
-							{selectedVideoForEditing
-								? m.media_edit_video_editor()
-								: m.media_picker_create_video()}
 						</DropdownMenu.Item>
 					{/if}
 				</DropdownMenu.Content>

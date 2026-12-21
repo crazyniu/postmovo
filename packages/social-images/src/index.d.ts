@@ -150,11 +150,9 @@ export type ImageConversionSlug =
 export type MediaToolSlug =
   | ImageConversionSlug
   | MediaConversionToolSlug
-  | "background-remover"
   | "image-color-picker"
   | "paste-image"
   | "logo-maker"
-  | "quick-cut"
   | "image-converter";
 export interface MediaTool {
   slug: MediaToolSlug;

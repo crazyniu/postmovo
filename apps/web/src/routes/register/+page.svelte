@@ -24,7 +24,6 @@
 		type PurchaseChoiceErrorCode
 	} from '#lib/purchase-choice.ts';
 	import { safeSameOriginRedirect } from '#lib/redirects.ts';
-	import { trackPublicImageEditorEvent } from '#lib/image-editor/public-telemetry.ts';
 	import { captureTelemetryEvent } from '@openpost/telemetry';
 	import { onDestroy, onMount } from 'svelte';
 	import type { AuthConfiguration } from '#lib/api/client.ts';
@@ -286,9 +285,6 @@
 		const requestSequence = ++registrationRequestSequence;
 		const route = `${window.location.pathname}${window.location.search}`;
 		const target = registrationTarget();
-		const editorSignup = safeSameOriginRedirect(page.url, '').startsWith(
-			'/image-editor/local_design_'
-		);
 		const selectedPurchaseChoice = purchaseChoice;
 		const isCurrentRequest = () =>
 			active &&
@@ -307,11 +303,6 @@
 		if (!isCurrentRequest()) return;
 
 		if (result.success) {
-			if (editorSignup) {
-				trackPublicImageEditorEvent('image_editor_signup_completed', {
-					source: 'editor'
-				});
-			}
 			goto(resolveAppPath(target));
 		} else if (result.requiresEmailVerification && result.emailVerificationID) {
 			const query = new URLSearchParams({

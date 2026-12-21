@@ -24,17 +24,14 @@
 		label: string;
 		onTimestampChange?: (timestampMs: number) => void;
 		onFileChange?: (file: File, metadata: GeneratedCoverFrame) => void | Promise<void>;
-		onEditFrame?: (file: File, metadata: GeneratedCoverFrame) => Promise<void>;
 	}
 
-	let { mediaId, value, mode, label, onTimestampChange, onFileChange, onEditFrame }: Props =
-		$props();
+	let { mediaId, value, mode, label, onTimestampChange, onFileChange }: Props = $props();
 
 	let candidateVideo = $state<HTMLVideoElement>();
 	let candidates = $state<Array<{ timestamp: number; url: string }>>([]);
 	let candidateGeneration = 0;
 	let sourceGeneration = 0;
-	let editing = $state(false);
 	let videoElement = $state<HTMLVideoElement>();
 	let durationMs = $state(0);
 	let timestampMs = $state(0);
@@ -79,7 +76,6 @@
 		candidates = [];
 		ready = false;
 		applying = false;
-		editing = false;
 		loadFailed = false;
 		applyFailed = false;
 		appliedTimestampMs = null;
@@ -119,29 +115,8 @@
 		applyFailed = false;
 	}
 
-	async function editFrame() {
-		if (!videoElement || !ready || applying || editing || !onEditFrame) return;
-		const generation = sourceGeneration;
-		const metadata = { sourceMediaId: mediaId, timestampMs };
-		const edit = onEditFrame;
-		editing = true;
-		applyFailed = false;
-		try {
-			const blob = await captureVideoFrame(videoElement, metadata.timestampMs);
-			if (generation !== sourceGeneration) return;
-			await edit(
-				new File([blob], `cover-frame-${metadata.timestampMs}.jpg`, { type: 'image/jpeg' }),
-				metadata
-			);
-		} catch {
-			if (generation === sourceGeneration) applyFailed = true;
-		} finally {
-			if (generation === sourceGeneration) editing = false;
-		}
-	}
-
 	async function applyFrame() {
-		if (!videoElement || !ready || applying || editing) return;
+		if (!videoElement || !ready || applying) return;
 		const generation = sourceGeneration;
 		const metadata = { sourceMediaId: mediaId, timestampMs };
 		const apply = onFileChange;
@@ -220,7 +195,7 @@
 							time: formatCoverFrameTimestamp(candidate.timestamp)
 						})}
 						aria-pressed={timestampMs === candidate.timestamp}
-						disabled={applying || editing}
+						disabled={applying}
 						onclick={() => setTimestamp(candidate.timestamp)}
 					>
 						<img src={candidate.url} alt="" class="aspect-video w-full bg-black object-contain" />
@@ -237,7 +212,7 @@
 				min={0}
 				max={Math.max(durationMs - 1, 0)}
 				step={100}
-				disabled={applying || editing}
+				disabled={applying}
 				ariaLabel={m.compose_cover_frame_time()}
 				onValueChange={setTimestamp}
 			/>
@@ -252,7 +227,7 @@
 			variant="outline"
 			size="sm"
 			class="min-h-11 w-full sm:w-auto"
-			disabled={applying || editing}
+			disabled={applying}
 			onclick={applyFrame}
 		>
 			{#if applying}
@@ -262,22 +237,6 @@
 				{m.compose_cover_frame_use()}
 			{/if}
 		</Button>
-		{#if mode === 'image' && onEditFrame}
-			<Button
-				type="button"
-				variant="outline"
-				size="sm"
-				class="min-h-11 w-full sm:ms-2 sm:w-auto"
-				disabled={applying || editing}
-				onclick={editFrame}
-			>
-				{#if editing}<ProtectedIcon
-						icon="loading"
-						class="size-4 animate-spin motion-reduce:animate-none"
-					/>{/if}
-				{m.compose_cover_frame_edit()}
-			</Button>
-		{/if}
 	{/if}
 
 	{#if applyFailed}

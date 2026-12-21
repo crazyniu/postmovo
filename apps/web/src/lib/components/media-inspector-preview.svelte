@@ -103,19 +103,6 @@
 				<dt class="text-xs text-muted-foreground">{m.media_created()}</dt>
 				<dd class="mt-0.5">{formatDate(media.created_at)}</dd>
 			</div>
-			{#if media.design_document_id}
-				<div>
-					<dt class="text-xs text-muted-foreground">{m.media_design()}</dt>
-					<dd class="mt-0.5">
-						<a
-							href={resolve(`/image-editor/${media.design_document_id}` as '/')}
-							class="font-medium text-primary hover:underline"
-						>
-							{m.media_open_design()}
-						</a>
-					</dd>
-				</div>
-			{/if}
 			{#if media.parent_media_id}
 				<div class="sm:col-span-2">
 					<dt class="text-xs text-muted-foreground">{m.media_original()}</dt>

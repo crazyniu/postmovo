@@ -37,7 +37,6 @@
 		workspaceId: string;
 		deletionBlocked: boolean;
 		canEdit: boolean;
-		editorEnabled: boolean;
 		timeZone: string;
 		formatDate: (dateStr: string) => string;
 		tags: MediaTag[];
@@ -54,8 +53,6 @@
 		) => void | Promise<boolean | void>;
 		onCreateTag: (mediaID: string, name: string) => void | Promise<boolean | void>;
 		onSaveAlt: (media: MediaItem, altText: string) => Promise<boolean>;
-		onEditImage: (media: MediaItem, action?: string) => void;
-		onEditVideo: (media: MediaItem) => void;
 		onRename: (media: MediaItem) => void;
 		onDuplicate: (media: MediaItem) => void;
 		onReplace: (media: MediaItem, file: File) => void | Promise<void>;
@@ -70,7 +67,6 @@
 		workspaceId,
 		deletionBlocked,
 		canEdit,
-		editorEnabled,
 		timeZone,
 		formatDate,
 		tags,
@@ -82,8 +78,6 @@
 		onToggleTag,
 		onCreateTag,
 		onSaveAlt,
-		onEditImage,
-		onEditVideo,
 		onRename,
 		onDuplicate,
 		onReplace,
@@ -215,18 +209,6 @@
 							{m.media_use_in_post()}
 						</Button>
 					{/if}
-					{#if isImage(media.mime_type) && canEdit && editorEnabled}
-						<Button variant="outline" size="sm" onclick={() => onEditImage(media!)}>
-							<ThemeIcon role="appearance" />
-							{m.media_edit_image_editor()}
-						</Button>
-					{/if}
-					{#if isVideo(media.mime_type) && canEdit}
-						<Button variant="outline" size="sm" onclick={() => onEditVideo(media!)}>
-							<ThemeIcon role="video" />
-							{m.media_edit_video_editor()}
-						</Button>
-					{/if}
 					{#if canEdit}
 						<Input
 							bind:ref={replaceInput}
@@ -248,29 +230,6 @@
 							{/snippet}
 						</DropdownMenu.Trigger>
 						<DropdownMenu.Content align="start" class="w-52">
-							{#if (media.source === 'screenshot_template' || media.source === 'meme_generator') && canEdit}
-								<DropdownMenu.Item>
-									{#snippet child({ props })}
-										<a
-											{...props}
-											href={resolveAppPath(`/templates?media=${encodeURIComponent(media!.id)}`)}
-										>
-											<ThemeIcon role="editors" />
-											{m.templates_use_recipe()}
-										</a>
-									{/snippet}
-								</DropdownMenu.Item>
-							{/if}
-							{#if isImage(media.mime_type) && canEdit && editorEnabled}
-								<DropdownMenu.Item onSelect={() => onEditImage(media!, 'crop')}>
-									<ThemeIcon role="edit" />
-									{m.image_editor_crop()}
-								</DropdownMenu.Item>
-								<DropdownMenu.Item onSelect={() => onEditImage(media!, 'remove-background')}>
-									<ThemeIcon role="sparkles" />
-									{m.common_remove_background()}
-								</DropdownMenu.Item>
-							{/if}
 							{#if canEdit}
 								<DropdownMenu.Item onSelect={() => onRename(media!)}>
 									<ThemeIcon role="edit" />
