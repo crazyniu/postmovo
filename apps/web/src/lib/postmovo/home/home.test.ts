@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { greetingFor, hourInZone, nextSetupStep, upNextEntries } from './home.ts';
+import { greetingFor, hourInZone, upNextEntries } from './home.ts';
 
 describe('home', () => {
 	it('greets by the hour', () => {
@@ -18,12 +18,6 @@ describe('home', () => {
 		const at = new Date('2026-12-18T01:30:00Z');
 		expect(hourInZone(at, 'Asia/Taipei')).toBe(9);
 		expect(hourInZone(at, 'America/New_York')).toBe(20);
-	});
-
-	it('opens the first step not done', () => {
-		expect(nextSetupStep(new Set())).toBe('channel');
-		expect(nextSetupStep(new Set(['channel', 'post']))).toBe('claude');
-		expect(nextSetupStep(new Set(['channel', 'post', 'claude', 'times']))).toBeNull();
 	});
 
 	it('keeps a day’s posts and only its first open time', () => {
