@@ -1,0 +1,178 @@
+// PostMovo fork: the Posts page's grid and table views and their toolbar,
+// laid out as Zernio's posts page: one row or card per post, a platform
+// select, a sort select and a filter menu over the Publish tabs.
+import { dayInZone, renditionTime, type PublishTab } from './queue.ts';
+import type { ChannelSelection } from './channel-filter.ts';
+import type { PostNumbers } from './post-numbers.ts';
+
+export type PostLayout = 'grid' | 'table';
+export type PostSort = 'newest' | 'oldest';
+export type PostDateRange = 'today' | 'week' | 'month';
+
+// One channel a post goes to, as the grid and table draw it.
+export type PostChannel = { id: string; name: string; platform: string; avatarUrl?: string };
+
+// One post as the grid and the table list it.
+export type PostRow<P> = {
+	publication: P;
+	channels: PostChannel[];
+	/** The state chip's words and colour. */
+	status: string;
+	tone: 'neutral' | 'info' | 'success' | 'warning' | 'destructive';
+	/** The moment the post is listed under. */
+	at: string;
+	/** Why a destination failed, in the provider's words. */
+	error: string;
+	/** What stands in the post's way, such as a channel to reconnect. */
+	warning: string;
+};
+
+export type PostTone = PostRow<unknown>['tone'];
+
+// The chip colour for a post's or a destination's state.
+export function postTone(status: string): PostTone {
+	switch (status) {
+		case 'published':
+			return 'success';
+		case 'failed':
+			return 'destructive';
+		case 'scheduled':
+		case 'publishing':
+		case 'ready':
+			return 'info';
+		default:
+			return 'neutral';
+	}
+}
+
+type Params = { searchParams: Pick<URLSearchParams, 'get'> };
+
+// The view the URL names, else the one last used in this workspace, else
+// the grid.
+export function postLayout(url: Params, remembered: string | null): PostLayout {
+	const named = url.searchParams.get('view');
+	if (named === 'grid' || named === 'table') return named;
+	return remembered === 'table' ? 'table' : 'grid';
+}
+
+// The queue reads soonest first; drafts and sent posts read newest first.
+export function postSort(url: Params, tab: PublishTab): PostSort {
+	const named = url.searchParams.get('sort');
+	if (named === 'newest' || named === 'oldest') return named;
+	return tab === 'queue' ? 'oldest' : 'newest';
+}
+
+export function postDateRange(url: Params): PostDateRange | '' {
+	// `date` is the calendar's day, so the range has its own parameter.
+	const named = url.searchParams.get('when');
+	return named === 'today' || named === 'week' || named === 'month' ? named : '';
+}
+
+type DatedPost = {
+	status?: string;
+	scheduled_at?: string;
+	actual_run_at?: string;
+	updated_at?: string;
+	renditions?: readonly { status?: string; schedule_override?: string }[] | null;
+};
+
+// The moment a post is listed under: when it went out, when its first
+// destination goes out, or when a draft was last changed.
+export function postDate(publication: DatedPost): string {
+	if (publication.status === 'published' || publication.status === 'failed') {
+		return publication.actual_run_at || publication.scheduled_at || publication.updated_at || '';
+	}
+	if (publication.status === 'draft') {
+		return publication.scheduled_at || publication.updated_at || '';
+	}
+	const times = (publication.renditions ?? [])
+		.map((rendition) => renditionTime(publication, rendition))
+		.filter(Boolean)
+		.sort();
+	return times[0] || publication.scheduled_at || publication.updated_at || '';
+}
+
+export function sortPosts<P extends DatedPost>(posts: readonly P[], sort: PostSort): P[] {
+	const direction = sort === 'oldest' ? 1 : -1;
+	return posts
+		.map((post, index) => ({ post, index, at: postDate(post) }))
+		.sort((a, b) => (a.at < b.at ? -direction : a.at > b.at ? direction : a.index - b.index))
+		.map((entry) => entry.post);
+}
+
+// Whether an instant falls in today, this week or this month of the viewer's
+// zone. Weeks start on `weekStartsOn` (0 is Sunday).
+export function inDateRange(
+	at: string,
+	range: PostDateRange | '',
+	now: Date,
+	timeZone: string,
+	weekStartsOn: number
+): boolean {
+	if (!range) return true;
+	if (!at) return false;
+	const day = dayInZone(at, timeZone);
+	const today = dayInZone(now, timeZone);
+	if (range === 'today') return day === today;
+	if (range === 'month') return day.slice(0, 7) === today.slice(0, 7);
+	// Noon UTC of a calendar day keeps date arithmetic clear of zone shifts.
+	const noon = (value: string) => new Date(`${value}T12:00:00Z`);
+	const offset = (noon(today).getUTCDay() - weekStartsOn + 7) % 7;
+	const start = noon(today).getTime() - offset * 86_400_000;
+	const moment = noon(day).getTime();
+	return moment >= start && moment < start + 7 * 86_400_000;
+}
+
+// The channels a platform choice leaves: the chosen channels that are on
+// that platform. Null still means every channel.
+export function platformChannels(
+	accounts: readonly { id: string; platform: string }[],
+	platform: string,
+	channels: ChannelSelection
+): ChannelSelection {
+	if (!platform) return channels;
+	return accounts
+		.filter((account) => account.platform === platform)
+		.map((account) => account.id)
+		.filter((id) => !channels || channels.includes(id));
+}
+
+// The platforms the workspace has channels on, each once, in channel order.
+export function platformsOf(accounts: readonly { platform: string }[]): string[] {
+	return [...new Set(accounts.map((account) => account.platform).filter(Boolean))];
+}
+
+const summed = [
+	'likes',
+	'comments',
+	'shares',
+	'saves',
+	'clicks',
+	'views',
+	'impressions',
+	'reach',
+	'engagement'
+] as const;
+
+// A post's numbers across its destinations. A number stays undefined until
+// one destination reports it, so the table can show a dash instead of zero.
+export function sumNumbers(
+	renditionIds: readonly string[],
+	byRendition: ReadonlyMap<string, PostNumbers>
+): PostNumbers {
+	const total: PostNumbers = {};
+	for (const id of renditionIds) {
+		const numbers = byRendition.get(id);
+		if (!numbers) continue;
+		for (const key of summed) {
+			const value = numbers[key];
+			if (value !== undefined) total[key] = (total[key] ?? 0) + value;
+		}
+	}
+	return total;
+}
+
+// The start of a post's id, as the copy chip shows it.
+export function shortId(id: string): string {
+	return id.length > 8 ? `${id.slice(0, 7)}…` : id;
+}

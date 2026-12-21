@@ -99,7 +99,8 @@
 	import { Button } from '@openpost/ui/components/button';
 	import { Input } from '@openpost/ui/components/input';
 	import SocialSetControl from '#lib/postmovo/composer/channel-picker.svelte';
-	import ComposerRequiredFields from './composer-required-fields.svelte';
+	// PostMovo fork: required details grouped per channel, raw option values in words.
+	import ComposerRequiredFields from '#lib/postmovo/composer/required-details.svelte';
 	import ComposerPublishActions from '#lib/postmovo/composer/delivery-actions.svelte';
 	import ComposerAIActionButton from './composer-ai-action-button.svelte';
 	import ComposerVoiceChip from '#lib/postmovo/studio-voice-chip.svelte';
