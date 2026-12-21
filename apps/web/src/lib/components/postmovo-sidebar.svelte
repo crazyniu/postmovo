@@ -41,7 +41,7 @@
 	} from '#lib/query/inbox.ts';
 	import Logo from './Logo.svelte';
 	import BrandName from '#lib/postmovo/brand-name.svelte';
-	import NotificationBell from './notification-bell.svelte';
+	import { notificationInbox } from '#lib/stores/notifications.svelte.ts';
 	import SocialAccountAvatar from './social-account-avatar.svelte';
 	import NetworkMark from '#lib/postmovo/network-mark.svelte';
 	import { getPlatformName } from '#lib/utils.ts';
@@ -131,6 +131,9 @@
 	const paused = $derived(new Set((pauses.data ?? []).map((pause) => pause.social_account_id)));
 	// Channels the plan locks: over its count, or X on Free.
 	const plan = createPlanStanding(() => workspaceId);
+	// One mark beside the logo, as Buffer: the streak. Notifications open from
+	// the account menu, and the workspace button carries a dot while any are unread.
+	const unreadNotifications = $derived(notificationInbox.snapshot(workspaceId).unreadCount);
 	// Buffer names the plan under the organization.
 	const footerLabel = $derived(
 		!plan.enabled
@@ -307,7 +310,6 @@
 				{#if !confined}
 					<StreakButton {goalHref} onnavigate={() => sidebar.setOpenMobile(false)} />
 				{/if}
-				<NotificationBell />
 			</div>
 			{#if workspace?.can_edit}
 				<a
@@ -659,17 +661,28 @@
 								size="lg"
 								class="data-[state=open]:bg-sidebar-accent"
 								tooltipContent={workspaceName}
-								aria-label={`${m.sidebar_switch_workspace()}: ${workspaceName}`}
+								aria-label={unreadNotifications > 0
+									? `${m.sidebar_switch_workspace()}: ${workspaceName}. ${m.notifications_bell_label({ count: unreadNotifications })}`
+									: `${m.sidebar_switch_workspace()}: ${workspaceName}`}
 								data-testid="workspace-menu-trigger"
 							>
-								<Avatar.Root class="size-8 rounded-lg">
-									{#if workspaceAvatar}<Avatar.Image src={workspaceAvatar} alt="" />{/if}
-									<Avatar.Fallback
-										class="rounded-lg bg-foreground text-xs font-bold text-background"
-									>
-										{workspaceInitials}
-									</Avatar.Fallback>
-								</Avatar.Root>
+								<span class="relative shrink-0">
+									<Avatar.Root class="size-8 rounded-lg">
+										{#if workspaceAvatar}<Avatar.Image src={workspaceAvatar} alt="" />{/if}
+										<Avatar.Fallback
+											class="rounded-lg bg-foreground text-xs font-bold text-background"
+										>
+											{workspaceInitials}
+										</Avatar.Fallback>
+									</Avatar.Root>
+									{#if unreadNotifications > 0}
+										<span
+											class="absolute -end-1 -top-1 size-2.5 rounded-full bg-primary ring-2 ring-sidebar"
+											aria-hidden="true"
+											data-testid="sidebar-unread-dot"
+										></span>
+									{/if}
+								</span>
 								<div class="grid min-w-0 flex-1 text-start leading-tight">
 									<span class="truncate text-sm font-semibold">{workspaceName}</span>
 									<span

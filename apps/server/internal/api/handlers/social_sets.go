@@ -18,6 +18,7 @@ import (
 	"github.com/openpost/backend/internal/capabilities"
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/platform"
+	"github.com/openpost/backend/internal/services/postmovoplans"
 	"github.com/openpost/backend/internal/textcards"
 	"github.com/uptrace/bun"
 )
@@ -28,6 +29,8 @@ type SocialSetHandler struct {
 	db       *bun.DB
 	auth     middleware.Authenticator
 	resolver *CapabilityResolverHandler
+	// PostMovo fork: the plan decides who makes new channel groups.
+	plans *postmovoplans.Service
 }
 
 func NewSocialSetHandler(db *bun.DB, authenticator middleware.Authenticator) *SocialSetHandler {
@@ -195,6 +198,10 @@ func (h *SocialSetHandler) list(ctx context.Context, input *ListSocialSetsInput)
 func (h *SocialSetHandler) create(ctx context.Context, input *CreateSocialSetInput) (*SocialSetOutput, error) {
 	userID := middleware.GetUserID(ctx)
 	if err := requireSocialSetWorkspaceAccess(ctx, h.db, input.Body.WorkspaceID, userID, true); err != nil {
+		return nil, err
+	}
+	// PostMovo fork: channel groups come with paid plans.
+	if err := h.checkPlanChannelGroups(ctx, input.Body.WorkspaceID); err != nil {
 		return nil, err
 	}
 	name := strings.TrimSpace(input.Body.Name)

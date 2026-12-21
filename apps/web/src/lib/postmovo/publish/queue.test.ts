@@ -4,6 +4,7 @@ import {
 	limitSlots,
 	newPostHref,
 	postVideo,
+	awaitsApproval,
 	publishTabFromURL,
 	queueDays,
 	type Publication,
@@ -141,6 +142,16 @@ describe('Publish queue', () => {
 		expect(tab('?tab=approvals')).toBe('approvals');
 		expect(tab('?tab=failed')).toBe('sent');
 		expect(tab('?status=published')).toBe('sent');
+	});
+
+	it('keeps drafts in Approvals until they are approved', () => {
+		const waits = (review_state?: string) => awaitsApproval({ review_state });
+
+		expect(waits('pending')).toBe(true);
+		expect(waits('needs_review')).toBe(true);
+		expect(waits('changes_requested')).toBe(true);
+		expect(waits('approved')).toBe(false);
+		expect(waits()).toBe(false);
 	});
 
 	it('finds a video on any destination, even without its poster frame', () => {

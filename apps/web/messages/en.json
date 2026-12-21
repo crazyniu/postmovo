@@ -8763,7 +8763,6 @@
 	"postmovo_publish_tomorrow": "Tomorrow, {date}",
 	"postmovo_publish_new_at": "New post at {time} on {channel}",
 	"postmovo_publish_more_times": "More recommended times",
-	"postmovo_publish_change_time_zone": "Change the workspace time zone",
 	"postmovo_publish_share_now": "Share now",
 	"postmovo_publish_share_all_now": "Share now on {count} channels",
 	"postmovo_publish_shared": "Sharing now.",
@@ -9294,5 +9293,9 @@
 	"postmovo_paid_approvals_body": "Teammates send drafts for approval, and nothing goes out until an approver says yes.",
 	"postmovo_publish_approvals": "Approvals",
 	"postmovo_publish_approvals_empty": "Nothing is waiting for approval",
-	"postmovo_publish_approvals_empty_hint": "Drafts sent to an approver stay here until they are approved."
+	"postmovo_publish_approvals_empty_hint": "Drafts sent to an approver stay here until they are approved.",
+	"postmovo_publish_workspace_zone": "Workspace time zone",
+	"postmovo_tpl_made_for": "Made for",
+	"postmovo_tpl_for_founders": "Founders",
+	"postmovo_tpl_for_businesses": "Businesses"
 }

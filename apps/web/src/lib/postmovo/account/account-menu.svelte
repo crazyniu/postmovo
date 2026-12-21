@@ -13,6 +13,7 @@
 	import { canInstallApp, installApp } from '#lib/pwa/install.ts';
 	import { FEEDBACK_SHORTCUT, formatShortcut } from '#lib/shortcuts.ts';
 	import { auth } from '#lib/stores/auth.ts';
+	import { notificationInbox } from '#lib/stores/notifications.svelte.ts';
 	import { ui } from '#lib/stores/ui.svelte.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { showToast } from '#lib/toast.ts';
@@ -39,6 +40,11 @@
 		plan.trialActive ? m.postmovo_plan_trial_label() : planName(plan.plan)
 	);
 	const channels = $derived(plan.usedChannels ?? 0);
+	const unread = $derived(notificationInbox.snapshot(workspace?.id ?? '').unreadCount);
+	function openNotifications() {
+		onNavigate();
+		void goto(resolveAppPath('/inbox/notifications'));
+	}
 
 	const rows = $derived<{ icon: ThemeIconRole; label: string; tab: string; shown: boolean }[]>([
 		{ icon: 'settings', label: m.common_settings(), tab: '', shown: true },
@@ -88,6 +94,21 @@
 	</DropdownMenu.Item>
 {/if}
 <DropdownMenu.Separator />
+<DropdownMenu.Item
+	class={itemClass}
+	onSelect={openNotifications}
+	data-testid="account-menu-notifications"
+>
+	<ThemeIcon role="notification" class="size-4 text-muted-foreground" />{m.common_notifications()}
+	{#if unread > 0}
+		<span
+			class="ms-auto rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground tabular-nums"
+			aria-label={unread === 1
+				? m.notifications_unread_count_one()
+				: m.notifications_unread_count({ count: unread })}>{unread > 99 ? '99+' : unread}</span
+		>
+	{/if}
+</DropdownMenu.Item>
 {#each rows.filter((row) => row.shown) as row (row.tab)}
 	<DropdownMenu.Item class={itemClass} onSelect={() => open(row.tab)}>
 		<ThemeIcon role={row.icon} class="size-4 text-muted-foreground" />{row.label}

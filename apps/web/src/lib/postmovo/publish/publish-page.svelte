@@ -52,6 +52,8 @@
 	import { tagAssignmentsQueryOptions, tagsQueryOptions } from '../tags/api.ts';
 	import PostTagsDialog from '../tags/post-tags-dialog.svelte';
 	import TagFilter from '../tags/tag-filter.svelte';
+	import TimeZoneMenu from './time-zone-menu.svelte';
+	import { viewTimeZone } from './time-zone.ts';
 	import { Zap } from '@lucide/svelte';
 	import PaidFeatureNotice from '../billing/paid-feature-notice.svelte';
 	import { createPlanStanding } from '../billing/plan-standing.svelte.ts';
@@ -85,6 +87,7 @@
 		newPostHref,
 		otherDestinations,
 		postText,
+		awaitsApproval,
 		publishTabFromURL,
 		limitSlots,
 		queueDays,
@@ -105,7 +108,17 @@
 	const workspaceId = $derived(workspace?.id ?? '');
 	const canEdit = $derived(Boolean(workspace?.can_edit));
 	const settingsLoaded = $derived(workspaceCtx.settingsWorkspaceID === workspaceId);
-	const timeZone = $derived(settingsLoaded ? workspaceCtx.settings.timezone || 'UTC' : 'UTC');
+	const workspaceZone = $derived(settingsLoaded ? workspaceCtx.settings.timezone || 'UTC' : 'UTC');
+	// Buffer's time zone menu: view the queue and calendar in another zone on
+	// this device. Schedules stay in the workspace's zone.
+	const zoneKey = $derived(`postmovo.publish.time-zone.${workspaceId}`);
+	let zoneChoice = $derived(localStorage.getItem(zoneKey));
+	const timeZone = $derived(viewTimeZone(zoneChoice, workspaceZone));
+	function chooseZone(zone: string) {
+		if (zone === workspaceZone) localStorage.removeItem(zoneKey);
+		else localStorage.setItem(zoneKey, zone);
+		zoneChoice = zone === workspaceZone ? null : zone;
+	}
 	const tab = $derived(publishTabFromURL(page.url));
 	const channel = $derived(page.url.searchParams.get('channel') ?? '');
 	// The channels the filter keeps; null keeps every channel.
@@ -242,14 +255,7 @@
 	// yet. Approval comes with the Team plan, as Buffer's.
 	const plan = createPlanStanding(() => workspaceId);
 	const approvalsLocked = $derived(plan.enabled && plan.plan !== 'team');
-	const waitingApproval = $derived(
-		drafts.filter(
-			(publication) =>
-				publication.review_state === 'pending' ||
-				publication.review_state === 'needs_review' ||
-				publication.review_state === 'changes_requested'
-		)
-	);
+	const waitingApproval = $derived(drafts.filter(awaitsApproval));
 	const listedDrafts = $derived(tab === 'approvals' ? waitingApproval : drafts);
 	// The calendar's "No date" list: drafts that have no day yet.
 	const undatedDrafts = $derived(
@@ -332,7 +338,6 @@
 	const disconnected = $derived(
 		accounts.filter((account) => channelNeedsReconnect(account) && inChannels(channels, account.id))
 	);
-	const zoneName = $derived(timeZone.split('/').at(-1)?.replaceAll('_', ' ') ?? timeZone);
 
 	const activeQuery = $derived(
 		tab === 'queue' ? scheduledQuery : tab === 'sent' ? publishedQuery : draftQuery
@@ -1326,22 +1331,8 @@
 					class="h-8 w-full sm:w-56"
 					data-testid="publish-search"
 				/>
-				{#if canEdit}
-					<a
-						href={resolveAppPath('/settings?tab=general')}
-						class="inline-flex min-h-9 items-center gap-1 rounded-md px-1 text-xs text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [@media(pointer:coarse)]:min-h-11"
-						title={m.postmovo_publish_change_time_zone()}
-					>
-						<ThemeIcon role="time" class="size-3.5" />{m.postmovo_publish_time_zone({
-							zone: zoneName
-						})}
-					</a>
-				{:else}
-					<span class="inline-flex items-center gap-1 text-xs text-muted-foreground">
-						<ThemeIcon role="time" class="size-3.5" />{m.postmovo_publish_time_zone({
-							zone: zoneName
-						})}
-					</span>
+				{#if settingsLoaded}
+					<TimeZoneMenu value={timeZone} {workspaceZone} onchange={chooseZone} />
 				{/if}
 			</div>
 		</div>

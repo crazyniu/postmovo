@@ -39,6 +39,16 @@ export function publishTabFromURL(url: { searchParams: Pick<URLSearchParams, 'ge
 	return 'queue';
 }
 
+// Buffer's Approvals tab holds drafts sent for approval that are not approved
+// yet: waiting for the approver, changed since, or sent back with feedback.
+export function awaitsApproval(publication: { review_state?: string }): boolean {
+	return (
+		publication.review_state === 'pending' ||
+		publication.review_state === 'needs_review' ||
+		publication.review_state === 'changes_requested'
+	);
+}
+
 // When one destination goes out: its own time, else the post's.
 export function renditionTime(
 	publication: { scheduled_at?: string },

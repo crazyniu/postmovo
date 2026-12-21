@@ -208,6 +208,7 @@ func TestPlansCountLimitsOnIdeasTagsAndAPIKeys(t *testing.T) {
 	ctx := t.Context()
 	plans := postmovoplans.NewService(srv.db)
 	NewTagsHandler(srv.db, authenticator).WithPlans(plans).RegisterRoutes(srv.api)
+	NewSocialSetHandler(srv.db, authenticator).WithPlans(plans).RegisterRoutes(srv.api)
 
 	limited := func(err error) string {
 		t.Helper()
@@ -225,9 +226,14 @@ func TestPlansCountLimitsOnIdeasTagsAndAPIKeys(t *testing.T) {
 		VALUES ('idea-last', 'ws-1', 'idea', '', '', '', '')`).Exec(ctx)
 	require.NoError(t, err)
 	require.Contains(t, limited(plans.CheckIdeas(ctx, "ws-1")), "100 ideas")
+	// Channel groups: not on Free; the trial has them.
+	group := srv.postJSON(t, "/api/v1/social-sets", map[string]any{"workspace_id": "ws-1", "name": "Launch", "accounts": []any{}}, "web-token")
+	require.Equal(t, http.StatusPaymentRequired, group.Code, group.Body.String())
+	require.Contains(t, group.Body.String(), "Channel groups come with paid plans")
 	_, err = plans.ClaimTrial(ctx, "org-1")
 	require.NoError(t, err)
 	require.NoError(t, plans.CheckIdeas(ctx, "ws-1"))
+	require.NoError(t, plans.CheckChannelGroups(ctx, "ws-1"))
 
 	// Tags: 250 on every plan, the trial included.
 	_, err = srv.db.NewRaw(`INSERT INTO content_tags (id, workspace_id, name, normalized_name, color)
