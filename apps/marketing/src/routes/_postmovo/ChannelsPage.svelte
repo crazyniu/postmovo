@@ -6,40 +6,31 @@
 	import Doodle from './Doodle.svelte';
 	import Faq, { type FaqItem } from './Faq.svelte';
 	import { avatars, media } from './art';
-	import { freeChannels, pricingLine } from './pricing';
+	import { fill, listNames, localize, messages } from './i18n';
+	import { channelFormats } from './i18n/head';
+	import type { ChannelsMessages } from './i18n/messages/en/channels';
+	import { freeChannels, localPricingLine, usd } from './pricing';
 	import { channelList, channelName, signupUrl } from './site';
 
-	const live = channelList.filter((channel) => channel.live);
-	const liveNames = live.map((channel) => channelName(channel)).join(', ');
+	// The page that lists every channel. `texts` is its own words in the page's language
+	// (`i18n/messages/*/channels.ts`); the button and the section name are the menu's.
+	let { texts }: { texts: ChannelsMessages['index'] } = $props();
 
-	const faqs: FaqItem[] = [
-		{
-			question: 'Which channels can I connect today?',
-			answer: [
-				`${liveNames} are open now. The others open as each network approves our app; their pages show where they stand.`
-			]
-		},
-		{
-			question: 'Why does a network have to approve PostMovo?',
-			answer: [
-				'Each network reviews apps before they can publish on behalf of their users. We only open a channel once that review is done, so what you connect works the way we describe it.'
-			]
-		},
-		{
-			question: 'Can I post the same content to several channels?',
-			answer: [
-				'Yes. Write one post, pick the channels, and give each one its own text, media and settings before you schedule.'
-			]
-		},
-		{
-			question: 'How much does each channel cost?',
-			answer: [pricingLine]
-		},
-		{
-			question: 'Is a network missing?',
-			answer: ['Request it from the Connect dialog in the app.']
-		}
-	];
+	const shell = $derived(messages().shell.nav);
+	const count = channelList.length;
+	const live = channelList.filter((channel) => channel.live);
+
+	const faqs: FaqItem[] = $derived(
+		texts.faq.map((item) => ({
+			question: item.question,
+			answer: item.answer.map((part) =>
+				fill(part, {
+					names: listNames(live.map((channel) => channelName(channel))),
+					pricing: localPricingLine(messages().pricing)
+				})
+			)
+		}))
+	);
 </script>
 
 <div class="pm-site pm-page">
@@ -62,36 +53,36 @@
 		</div>
 		<div class="pm-wrap pm-chx-inner">
 			<span class="pm-chx-tag"
-				>{channelList.length} CHANNELS<Doodle
+				>{fill(texts.tag, { count })}<Doodle
 					kind="underline"
 					class="pm-chx-ud"
 					color="#d65cfb"
 				/></span
 			>
-			<h1>Every channel, one calendar</h1>
-			<p>
-				Schedule posts and videos to {channelList.length} networks, give each one its own version, and
-				see what worked. Each network has to approve our app before customers can connect it; we open
-				them as approvals arrive.
-			</p>
+			<h1>{texts.title}</h1>
+			<p>{fill(texts.lead, { count })}</p>
 			<a class="pm-btn pm-btn--primary" href={signupUrl}
-				>Start for $0<ChevronsRight aria-hidden="true" /></a
+				>{fill(shell.signup, { price: usd(0) })}<ChevronsRight aria-hidden="true" /></a
 			>
 		</div>
 	</section>
 
-	<section class="pm-section pm-section--tight" aria-label="Channels">
+	<section class="pm-section pm-section--tight" aria-label={shell.integrations.channels}>
 		<ul class="pm-wrap pm-chx-grid">
 			{#each channelList as channel (channel.slug)}
 				<li>
-					<a class="pm-chx-card" href="/channels/{channel.slug}" style:--accent={channel.color}>
+					<a
+						class="pm-chx-card"
+						href={localize(`/channels/${channel.slug}`)}
+						style:--accent={channel.color}
+					>
 						<ChannelTile platform={channel.slug} size={56} />
 						<span class="pm-chx-name">{channelName(channel)}</span>
-						<span class="pm-chx-formats">{channel.formats}</span>
+						<span class="pm-chx-formats">{channelFormats(channel, messages().pages).formats}</span>
 						{#if channel.live}
-							<span class="pm-chip pm-chip--ok">Available now</span>
+							<span class="pm-chip pm-chip--ok">{texts.availableNow}</span>
 						{:else}
-							<span class="pm-chip pm-chip--soon">Opening soon</span>
+							<span class="pm-chip pm-chip--soon">{texts.openingSoon}</span>
 						{/if}
 						<ArrowUpRight class="pm-chx-arrow" aria-hidden="true" />
 					</a>
@@ -100,10 +91,7 @@
 		</ul>
 	</section>
 
-	<CtaBand
-		title="One post, every channel"
-		text="Connect your channels and schedule your first post in minutes. It is free for up to {freeChannels} channels."
-	/>
+	<CtaBand title={texts.band.title} text={fill(texts.band.text, { free: freeChannels })} />
 
 	<section class="pm-section pm-section--tight">
 		<div class="pm-wrap">

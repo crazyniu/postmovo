@@ -16,6 +16,9 @@ import {
 	topics
 } from './site';
 import { freeChannels, planMonthly } from './pricing';
+import { named } from './i18n/fill';
+import { defaultLocale, localePath } from './i18n/locales';
+import english, { type Messages } from './i18n/messages/en/index';
 
 const siteUrl = brand.url;
 const websiteId = `${siteUrl}/#website`;
@@ -76,8 +79,15 @@ export function articleTopics(path: string) {
 	return { section: postCategory(post)?.name, tags: postTopics(post).map((topic) => topic.name) };
 }
 
-// The trail from the home page to a nested page; top-level pages need none.
-function trail(path: string): Crumb[] {
+/** The language a page's own nodes are written in: its code and its texts. */
+export interface PageLanguage {
+	code: string;
+	texts: Messages;
+}
+
+// The trail from the home page to a nested page; top-level pages need none. Blog, news and
+// agent pages exist in English only; channel and feature pages are named in the page's language.
+function trail(path: string, texts: Messages): Crumb[] {
 	const post = postAt(path);
 	if (post) {
 		const category = postCategory(post);
@@ -108,26 +118,34 @@ function trail(path: string): Crumb[] {
 	const channel = channelList.find((candidate) => `/channels/${candidate.slug}` === path);
 	if (channel)
 		return [
-			{ name: 'Channels', path: '/channels' },
+			{ name: texts.shell.nav.integrations.channels, path: '/channels' },
 			{ name: channel.name, path }
 		];
 	const feature = features.find((candidate) => `/features/${candidate.slug}` === path);
-	if (feature) return [{ name: feature.name, path }];
+	if (feature)
+		return [{ name: named(texts.shell.nav.features, feature.slug)?.title ?? feature.name, path }];
 	return [];
 }
 
-function breadcrumb(entry: MarketingRouteEntry) {
-	const crumbs = trail(entry.path);
+function breadcrumb(entry: MarketingRouteEntry, page: PageLanguage) {
+	const crumbs = trail(entry.path, page.texts);
 	if (crumbs.length === 0) return undefined;
+	// Each step links the page in this language where there is one, the English page otherwise.
+	const url = (path: string) => {
+		const local = localePath(page.code, path);
+		return local === '/' ? siteUrl : `${siteUrl}${local}`;
+	};
 	return {
 		'@id': `${entry.canonical}#breadcrumb`,
 		'@type': 'BreadcrumbList',
-		itemListElement: [{ name: 'Home', path: '/' }, ...crumbs].map((crumb, index) => ({
-			'@type': 'ListItem',
-			position: index + 1,
-			name: crumb.name,
-			item: crumb.path === '/' ? siteUrl : `${siteUrl}${crumb.path}`
-		}))
+		itemListElement: [{ name: page.texts.pages.home, path: '/' }, ...crumbs].map(
+			(crumb, index) => ({
+				'@type': 'ListItem',
+				position: index + 1,
+				name: crumb.name,
+				item: url(crumb.path)
+			})
+		)
 	};
 }
 
@@ -169,7 +187,12 @@ function listing(entry: MarketingRouteEntry) {
 
 // `language` is the page's own language: a translated page passes its localized title,
 // description and URL in `entry`, and the nodes about that URL say which language they are in.
-export function structuredDataForPage(entry: MarketingRouteEntry, language = 'en') {
+// `page` gives that language's code and texts, for the breadcrumb's names and links.
+export function structuredDataForPage(
+	entry: MarketingRouteEntry,
+	language = 'en',
+	page: PageLanguage = { code: defaultLocale, texts: english }
+) {
 	const upstream = structuredDataForMarketingPage(entry);
 	const softwareBase = {
 		'@id': softwareId,
@@ -195,7 +218,7 @@ export function structuredDataForPage(entry: MarketingRouteEntry, language = 'en
 		entry.path === '/' || entry.path === '/pricing'
 			? { ...softwareBase, offers: offers() }
 			: softwareBase;
-	const crumbs = breadcrumb(entry);
+	const crumbs = breadcrumb(entry, page);
 	const list = listing(entry);
 	const post = postAt(entry.path);
 	const topicNames = post ? postTopics(post).map((topic) => topic.name) : [];

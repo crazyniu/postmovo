@@ -1,0 +1,183 @@
+import type en from '../en/channels';
+
+// Channels index (`index`) and channel page (`page`) texts. Filled in by the page, keep as they
+// are: `{name}` (a network's name), `{formats}` / `{formatsText}` (from `pages.formats`),
+// `{names}` ("A, B et C"), `{open}` ("A, B ou C"), `{count}`, `{free}`, `{pricing}`.
+// `{name}` must never follow a word that elides or agrees with it: no "de {name}", "d’{name}",
+// "que {name}", "le {name}". Write "sur {name}", "pour {name}", "publications {name}",
+// "quand {name}". The same goes for `{formatsText}`: "vos {formatsText}", never "de {formatsText}".
+const channels: typeof en = {
+	index: {
+		// Small capitals above the headline.
+		tag: '{count} CANAUX',
+		title: 'Tous vos canaux, un seul calendrier',
+		lead: 'Programmez publications et vidéos sur {count} réseaux, donnez à chacun sa propre version et voyez ce qui a marché. Chaque réseau doit approuver notre application avant que nos clients puissent le connecter ; nous les ouvrons à mesure que les approbations arrivent.',
+		// The mark on each channel's card.
+		availableNow: 'Déjà disponible',
+		openingSoon: 'Bientôt disponible',
+		band: {
+			title: 'Une publication, tous vos canaux',
+			text: 'Connectez vos canaux et programmez votre première publication en quelques minutes. C’est gratuit jusqu’à {free} canaux.'
+		},
+		faq: [
+			{
+				question: 'Quels canaux puis-je connecter dès aujourd’hui ?',
+				answer: [
+					'{names} sont ouverts dès maintenant. Les autres ouvriront à mesure que chaque réseau approuvera notre application ; leur page indique où ils en sont.'
+				]
+			},
+			{
+				question: 'Pourquoi un réseau doit-il approuver PostMovo ?',
+				answer: [
+					'Chaque réseau examine les applications avant de les autoriser à publier au nom de ses utilisateurs. Nous n’ouvrons un canal qu’une fois cet examen terminé : ce que vous connectez fonctionne ainsi comme nous le décrivons.'
+				]
+			},
+			{
+				question: 'Puis-je publier le même contenu sur plusieurs canaux ?',
+				answer: [
+					'Oui. Rédigez une publication, choisissez les canaux et donnez à chacun son texte, ses médias et ses paramètres avant de programmer.'
+				]
+			},
+			{
+				question: 'Combien coûte chaque canal ?',
+				answer: ['{pricing}']
+			},
+			{
+				question: 'Il manque un réseau ?',
+				answer: ['Demandez-le depuis la fenêtre de connexion d’un canal, dans l’application.']
+			}
+		]
+	},
+	page: {
+		title: 'Outil de programmation {name} : {formats} sur {name}',
+		lead: 'Programmez en masse vos {formatsText} sur {name}, laissez votre agent IA les rédiger et gérez tous les commentaires depuis un seul tableau de bord. PostMovo associe la rédaction par IA à de vraies statistiques : votre canal {name} publie au bon moment, à chaque fois, sans que vous ayez à le surveiller.',
+		// The mark under the button: the channel is open, or waits for the network's approval.
+		availableNow: 'Déjà disponible',
+		opensWhenApproved: 'Ouvrira quand {name} aura approuvé notre application',
+		// Names the four cards under the headline for screen readers.
+		cardsLabel: 'Fonctionnalités pour {name}',
+		// Four cards are shown: `bulk` and `planner` always, `inbox` where PostMovo reads the
+		// channel's comments and `everyNetwork` where it does not, `analytics` where PostMovo
+		// shows the channel's numbers and `teams` where it does not.
+		cards: {
+			bulk: {
+				title: 'Programmez vos publications {name} en masse',
+				text: 'Mettez en file d’attente vos {formatsText} pour un mois entier, en quelques minutes. Donnez à {name} ses propres créneaux de publication : PostMovo garde le canal actif, sans rappels ni course de dernière minute.'
+			},
+			planner: {
+				title: 'Planificateur de contenu {name} propulsé par l’IA',
+				text: 'Demandez à Claude, ChatGPT ou Codex une semaine de publications {name}. Ils rédigent les légendes avec votre ton et les déposent sur votre calendrier sous forme de brouillons, prêts à être relus.'
+			},
+			inbox: {
+				title: 'Répondez à tous les commentaires {name} dans une seule boîte de réception',
+				text: 'Fini les allers-retours entre les onglets. Lisez les commentaires {name} et répondez-y dans PostMovo, avec des réponses enregistrées et un filtre pour ceux qui demandent votre attention.'
+			},
+			everyNetwork: {
+				title: 'Publiez sur {name} et sur tous les autres réseaux',
+				text: 'Rédigez une seule fois et donnez à {name} et à vos autres canaux leur propre version de la même publication, chacune avec son texte, ses médias et ses paramètres.'
+			},
+			analytics: {
+				title: 'Des statistiques {name} vraiment utiles',
+				text: 'Voyez quelles publications {name} génèrent des vues et de l’engagement, comparez-les équitablement et programmez davantage de ce qui marche déjà.'
+			},
+			teams: {
+				title: 'Pensé pour les équipes',
+				text: 'Invitez vos collègues et décidez qui rédige les publications {name} et qui les valide.'
+			}
+		},
+		// The heading of the five picture rows.
+		rows: {
+			title:
+				'Planifiez, programmez vos publications {name} et développez l’engagement, le tout dans une seule application',
+			text: 'Un outil de programmation {name} doit faire plus que publier à l’heure. PostMovo réunit votre agent IA, un calendrier de contenu partagé, une boîte de réception pour les commentaires et de vrais chiffres : tout votre marketing {name} tient dans une seule fenêtre au lieu de cinq.',
+			allInOne: {
+				title: 'L’outil marketing {name} tout-en-un',
+				text: 'Programmez vos {formatsText} sur un calendrier hebdomadaire ou mensuel, rédigez vos légendes avec l’IA, validez en équipe et gérez les commentaires, le tout depuis une seule fenêtre conçue pour les équipes qui publient pour de bon.'
+			},
+			ai: {
+				title: 'Accélérez la création de contenu {name} grâce à l’IA',
+				text: 'Fini la zone de saisie vide. Connectez Claude, ChatGPT ou Codex via MCP : ils rédigent vos légendes {name} avec votre ton et les ajoutent à votre calendrier de contenu, prêtes à être programmées ou relues.'
+			},
+			// `{names}` lists this channel first, then four others.
+			crossPost: {
+				title: 'Diffusez votre contenu {name} sur tous les réseaux',
+				text: 'Rédigez une publication et publiez-la sur {names} en un seul clic. Chaque réseau reçoit sa propre légende, ses médias et ses paramètres.'
+			},
+			approvals: {
+				title: 'La validation en équipe, sans tableur',
+				text: 'Invitez éditeurs, relecteurs et clients. Décidez qui rédige les publications {name} et qui les valide, et cessez de courir après les validations dans les fils de discussion.'
+			},
+			// The last row: `analytics` where PostMovo shows the channel's numbers, `inbox` where
+			// it does not.
+			analytics: {
+				title: 'Sachez ce qui marche sur {name}',
+				text: 'Consultez les vues et l’engagement de chaque publication, repérez vos meilleurs horaires de publication et programmez davantage de ce qui fait vraiment la différence.'
+			},
+			inbox: {
+				title: 'Tout dans une seule boîte de réception',
+				text: 'Gardez {name} à côté des canaux où votre audience vous répond, et répondez aux commentaires depuis une seule boîte de réception.'
+			}
+		},
+		// The sample chat drawn beside the AI row: what the person asks, what the assistant
+		// answers and the text of the two posts it drafted.
+		chat: {
+			prompt:
+				'Planifie les publications {name} de la semaine prochaine autour de notre carte de printemps et programme-les sur les meilleurs créneaux libres.',
+			reply:
+				'J’ai rédigé cinq publications {name} et je les ai ajoutées à votre file d’attente, du lundi au vendredi.',
+			firstPost: 'Le printemps est là, et notre nouvelle carte aussi 🌸',
+			secondPost: 'En coulisses : notre première séance photo au lever du soleil'
+		},
+		band: {
+			title: '{name}, en toute simplicité',
+			text: 'Rédigez à l’avance un mois de publications {name} et programmez leur mise en ligne au bon moment : il vous reste plus de temps pour ce que vous aimez.'
+		},
+		// The questions, in the order shown. `available` answers with `answerOpen` or
+		// `answerLater`; `analytics` is asked only where PostMovo shows the channel's numbers.
+		faq: {
+			setup: {
+				question: 'Comment programmer des publications automatiques sur {name} avec PostMovo ?',
+				answer:
+					'Connectez votre compte {name} dans Canaux, définissez ses créneaux de publication, puis ajoutez des publications à la file d’attente {name}. Chacune prend le prochain créneau libre, et PostMovo la publie à cette heure-là.'
+			},
+			bulk: {
+				question: 'Comment programmer plusieurs publications {name} en une fois ?',
+				answer:
+					'Ajoutez autant de publications que vous voulez à la file d’attente {name}, ou faites glisser des brouillons sur le calendrier. Vous pouvez aussi demander à votre agent IA de planifier et de programmer toute une semaine en une seule demande.'
+			},
+			formats: {
+				question: 'Que puis-je publier sur {name} ?',
+				answer:
+					'{formats}. L’éditeur de publication affiche les paramètres pris en charge par {name} et vérifie les limites de longueur et de médias avant la programmation.'
+			},
+			available: {
+				question: 'Puis-je connecter {name} dès aujourd’hui ?',
+				answerOpen: 'Oui. Vous pouvez connecter {name} dès aujourd’hui.',
+				answerLater:
+					'{name} ouvrira pour nos clients quand {name} aura approuvé notre application. Commencez gratuitement dès maintenant avec {open}, puis connectez {name} dès l’ouverture.'
+			},
+			free: {
+				question: 'Existe-t-il un outil de programmation {name} gratuit ?',
+				answer: '{pricing}'
+			},
+			analytics: {
+				question: 'Quelles statistiques {name} PostMovo affiche-t-il ?',
+				answer:
+					'Les vues, l’engagement et l’évolution des abonnés pour votre canal {name} et pour chaque publication, avec les meilleurs horaires de publication et un rapport que vous pouvez exporter.'
+			},
+			assistant: {
+				question:
+					'Puis-je programmer des publications {name} depuis Claude ou un autre assistant IA ?',
+				answer:
+					'Oui. Connectez votre assistant au serveur MCP de PostMovo et demandez-lui de rédiger ou de programmer des publications {name}. Tout apparaît sur votre calendrier, où vous pouvez d’abord relire.'
+			},
+			api: {
+				question: 'PostMovo propose-t-il une API publique pour programmer sur {name} ?',
+				answer:
+					'Oui. L’API REST, le SDK et la CLI créent et programment des publications {name} comme le fait l’application, et des webhooks vous préviennent de leur mise en ligne.'
+			}
+		}
+	}
+};
+
+export default channels;

@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
 import { marketingPrerenderEntries } from '@openpost/social-images';
-import { postmovoFeatures } from '@openpost/social-images/postmovo-site';
-import { featureContent } from '../../_postmovo/content/features';
+import { featurePageData } from '../../_postmovo/content/features';
+import texts from '../../_postmovo/i18n/messages/en/features';
 import type { PageLoad } from './$types';
 
 export const prerender = true;
@@ -11,8 +11,7 @@ export function entries() {
 }
 
 export const load: PageLoad = ({ params }) => {
-	const feature = postmovoFeatures.find((candidate) => candidate.slug === params.slug);
-	const content = featureContent(params.slug);
-	if (!feature || !content) error(404, 'Not found');
-	return { feature, content };
+	const data = featurePageData(params.slug, texts);
+	if (!data) error(404, 'Not found');
+	return data;
 };

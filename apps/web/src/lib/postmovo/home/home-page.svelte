@@ -1,7 +1,8 @@
 <script lang="ts">
-	// PostMovo fork: Buffer's Home. A greeting, the setup checklist, the
-	// scorecard, what goes out next, comments waiting for a reply and a few
-	// templates. Everything links into Publish, Community and Create.
+	// PostMovo fork: Home. A guide first, laid out as Zernio's dashboard home:
+	// connect channels, then give an agent or your own app access. Under it
+	// Buffer's Home: the scorecard, what goes out next, comments waiting for a
+	// reply and a few templates.
 	import { onDestroy } from 'svelte';
 	import { Sprout } from '@lucide/svelte';
 	import { createInfiniteQuery, createQuery } from '@tanstack/svelte-query';
@@ -11,7 +12,6 @@
 		engagementQueryOptions,
 		workspaceAccountsQueryOptions
 	} from '@openpost/query-catalog';
-	import { Button } from '@openpost/ui/components/button';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import type { ThemeIconRole } from '@openpost/ui/themes/index';
 	import { resolveAppPath } from '#lib/app-path.ts';
@@ -39,14 +39,8 @@
 	import TemplateCard from '#lib/postmovo/templates/template-card.svelte';
 	import { openComposerWith } from '#lib/postmovo/templates/open-composer.ts';
 	import { catalogTemplates, templateCategories } from '#lib/postmovo/templates/templates.ts';
-	import {
-		greetingFor,
-		hourInZone,
-		nextSetupStep,
-		setupSteps,
-		upNextEntries,
-		type SetupStep
-	} from './home.ts';
+	import HomeGuide from './home-guide.svelte';
+	import { greetingFor, hourInZone, upNextEntries } from './home.ts';
 	import ScoreCard from '#lib/postmovo/scorecard/score-card.svelte';
 	import { scorecardQueryOptions } from '#lib/postmovo/scorecard/scorecard.ts';
 
@@ -73,9 +67,6 @@
 	const accountByID = $derived(new Map(accounts.map((account) => [account.id, account])));
 	const scheduledQuery = createInfiniteQuery(() =>
 		activityPublicationsInfiniteQueryOptions(queryAPI, workspaceId, 'scheduled', { limit: 100 })
-	);
-	const publishedQuery = createInfiniteQuery(() =>
-		activityPublicationsInfiniteQueryOptions(queryAPI, workspaceId, 'published', { limit: 1 })
 	);
 	const slotsQuery = createQuery(() => ({
 		...channelFreeSlotsQueryOptions(workspaceId, slotsFrom, slotsTo),
@@ -132,64 +123,7 @@
 		accounts[0] ? `/publications?channel=${encodeURIComponent(accounts[0].id)}` : '/publications'
 	);
 
-	// Setup: done steps come from the data, so the list stays true after a reload.
-	const done = $derived(
-		new Set<SetupStep>([
-			...(accounts.length > 0 ? (['channel'] as const) : []),
-			...(scheduled.length > 0 || (publishedQuery.data?.pages[0]?.total ?? 0) > 0
-				? (['post'] as const)
-				: []),
-			...(aiConnections(tokensQuery.data ?? []).length > 0 ? (['claude'] as const) : []),
-			...((slotsQuery.data ?? []).length > 0 ? (['times'] as const) : [])
-		])
-	);
-	const setupLoaded = $derived(
-		accountsQuery.isSuccess && scheduledQuery.isSuccess && tokensQuery.isSuccess
-	);
-	const dismissKey = $derived(`postmovo.home.setup-dismissed.${workspaceId}`);
-	// Read per workspace; dismissing overrides it until the workspace changes.
-	let dismissed = $derived(localStorage.getItem(dismissKey) === '1');
-	let chosen = $state<SetupStep | null>(null);
-	const openStep = $derived(chosen && !done.has(chosen) ? chosen : nextSetupStep(done));
-	const showSetup = $derived(setupLoaded && canEdit && !dismissed && openStep !== null);
-	function dismissSetup() {
-		localStorage.setItem(dismissKey, '1');
-		dismissed = true;
-	}
-
-	type StepCopy = { label: string; body: string; action: string; href: string };
-	function stepCopy(step: SetupStep): StepCopy {
-		switch (step) {
-			case 'channel':
-				return {
-					label: m.postmovo_sidebar_connect_channel(),
-					body: m.postmovo_home_step_channel_body(),
-					action: m.postmovo_sidebar_connect_channel(),
-					href: '/accounts'
-				};
-			case 'post':
-				return {
-					label: m.postmovo_home_step_post(),
-					body: m.postmovo_home_step_post_body(),
-					action: m.common_create_post(),
-					href: '/'
-				};
-			case 'claude':
-				return {
-					label: m.postmovo_home_step_claude(),
-					body: m.postmovo_home_step_claude_body(),
-					action: m.postmovo_home_step_claude(),
-					href: '/settings?tab=integrations'
-				};
-			case 'times':
-				return {
-					label: m.postmovo_home_step_times(),
-					body: m.postmovo_home_step_times_body(),
-					action: m.settings_posting_schedule(),
-					href: accounts[0] ? `/channels/${encodeURIComponent(accounts[0].id)}` : '/accounts'
-				};
-		}
-	}
+	const connectedAgents = $derived(aiConnections(tokensQuery.data ?? []).length);
 
 	const greetingKind = $derived(greetingFor(hourInZone(new Date(now), timeZone)));
 	const greeting = $derived.by(() => {
@@ -198,9 +132,6 @@
 		if (greetingKind === 'afternoon') return m.postmovo_home_good_afternoon({ name });
 		return m.postmovo_home_good_evening({ name });
 	});
-	const greetingEmoji = $derived(
-		greetingKind === 'morning' ? '🌅' : greetingKind === 'afternoon' ? '☀️' : '🌙'
-	);
 	const today = $derived(
 		new Date(now).toLocaleDateString(locale, {
 			weekday: 'short',
@@ -254,7 +185,6 @@
 	function startSlotPost(event: MouseEvent) {
 		if (!ui.startNewPost()) event.preventDefault();
 	}
-	const firstLoad = $derived(accountsQuery.isPending);
 </script>
 
 {#snippet sectionHead(icon: ThemeIconRole, title: string, href: string, note = '')}
@@ -304,90 +234,20 @@
 	{/if}
 {/snippet}
 
-<div class="flex w-full flex-col gap-4 px-4 py-6 md:px-8" data-testid="postmovo-home">
-	<header class="flex items-center gap-3">
-		<span
-			class="grid size-10 shrink-0 place-items-center rounded-lg bg-muted text-xl"
-			aria-hidden="true">{greetingEmoji}</span
-		>
-		<div class="min-w-0">
-			<h1 data-app-title class="truncate text-xl font-semibold">{greeting}</h1>
-			<p class="text-sm text-muted-foreground">{today}</p>
-		</div>
+<div
+	class="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-6 md:px-8"
+	data-testid="postmovo-home"
+>
+	<header class="flex flex-col gap-1 pb-2">
+		<p class="text-sm text-muted-foreground" data-testid="home-greeting">{greeting} · {today}</p>
+		<h1 data-app-title class="max-w-3xl text-2xl font-semibold text-balance">
+			{m.postmovo_home_guide_title()}
+		</h1>
 	</header>
 
-	{#if !firstLoad && accounts.length === 0}
-		<section
-			class="flex flex-col items-center gap-3 rounded-lg border bg-card px-6 py-12 text-center"
-		>
-			<span class="grid size-16 place-items-center rounded-full bg-muted">
-				<ThemeIcon role="plugin" class="size-7" />
-			</span>
-			<h2 class="text-lg font-semibold">{m.postmovo_sidebar_connect_channel()}</h2>
-			<p class="max-w-md text-sm text-muted-foreground">{m.postmovo_home_step_channel_body()}</p>
-			{#if workspace?.can_connect}
-				<Button variant="focal" href={resolveAppPath('/accounts')}
-					>{m.postmovo_sidebar_connect_channel()}</Button
-				>
-			{/if}
-		</section>
-	{:else}
-		{#if showSetup && openStep}
-			{@const open = stepCopy(openStep)}
-			<section class="rounded-lg border bg-card" aria-labelledby="home-setup">
-				<div class="flex items-center gap-2 px-4 pt-4">
-					<h2 id="home-setup" class="font-semibold">{m.postmovo_home_setup_title()}</h2>
-					<span class="ms-auto text-sm whitespace-nowrap text-muted-foreground">
-						{m.postmovo_home_setup_progress({ done: done.size, total: setupSteps.length })}
-					</span>
-					<Button
-						variant="ghost"
-						size="icon"
-						onclick={dismissSetup}
-						aria-label={m.common_dismiss()}
-					>
-						<ThemeIcon role="close" class="size-4" />
-					</Button>
-				</div>
-				<div class="flex flex-col gap-4 p-4 md:flex-row">
-					<ul class="flex flex-col gap-1 md:w-72 md:shrink-0">
-						{#each setupSteps as step (step)}
-							{@const isDone = done.has(step)}
-							<li>
-								<button
-									type="button"
-									class={[
-										'flex min-h-10 w-full items-center gap-3 rounded-md px-3 text-start text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-										step === openStep && 'bg-muted font-medium',
-										isDone && 'text-muted-foreground line-through'
-									]}
-									disabled={isDone}
-									aria-current={step === openStep ? 'step' : undefined}
-									onclick={() => (chosen = step)}
-								>
-									{#if isDone}
-										<span
-											class="grid size-5 place-items-center rounded-full bg-success text-success-foreground"
-										>
-											<ThemeIcon role="check" class="size-3" />
-										</span>
-									{:else}
-										<span class="size-5 rounded-full border-2" aria-hidden="true"></span>
-									{/if}
-									{stepCopy(step).label}
-								</button>
-							</li>
-						{/each}
-					</ul>
-					<div class="flex-1 rounded-md bg-muted/50 p-5">
-						<h3 class="font-semibold">{open.label}</h3>
-						<p class="mt-1 mb-4 max-w-xl text-sm text-muted-foreground">{open.body}</p>
-						<Button variant="focal" href={resolveAppPath(open.href)}>{open.action}</Button>
-					</div>
-				</div>
-			</section>
-		{/if}
+	<HomeGuide channels={accounts} canConnect={Boolean(workspace?.can_connect)} {connectedAgents} />
 
+	{#if accounts.length > 0}
 		<div class="grid grid-cols-1 gap-4 sm:grid-cols-3" data-testid="home-scorecard">
 			<ScoreCard
 				icon="repeat"

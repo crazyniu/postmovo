@@ -1,4 +1,4 @@
-// PostMovo fork: the plain rules behind Buffer's Home page.
+// PostMovo fork: the plain rules behind Home's greeting and Up next.
 
 export type Greeting = 'morning' | 'afternoon' | 'evening';
 
@@ -17,14 +17,6 @@ export function hourInZone(at: Date, timeZone: string): number {
 		hourCycle: 'h23'
 	}).format(at);
 	return Number(hour) % 24;
-}
-
-export type SetupStep = 'channel' | 'post' | 'claude' | 'times';
-export const setupSteps: readonly SetupStep[] = ['channel', 'post', 'claude', 'times'];
-
-// The first step not yet done, opened beside the checklist; null when all are done.
-export function nextSetupStep(done: ReadonlySet<SetupStep>): SetupStep | null {
-	return setupSteps.find((step) => !done.has(step)) ?? null;
 }
 
 // Up next on Home: each day's posts, then only its first open time, so a

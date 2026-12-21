@@ -485,7 +485,7 @@ const postmovoEntries = [
       key: `pm-channel-${channel.slug}`,
       title: `${channel.name} scheduler: schedule ${channel.formats} - PostMovo`,
       socialTitle: `${channel.name} post scheduler.`,
-      description: `Schedule ${channel.name} ${channel.formats.toLowerCase()} from one calendar and let your AI agent draft them${channel.insights ? ", then see what worked in Insights" : ""}. 7-day free trial.`,
+      description: `Schedule ${channel.name} ${channel.formats.toLowerCase()} from one calendar and let your AI agent draft them${channel.insights ? ", then see what worked in Insights" : ""}. Free for up to 3 channels.`,
       label: `${channel.name} scheduler`,
       subject: channel.name,
       platform: channel.slug,

@@ -17,113 +17,62 @@
 	import InboxMock from './InboxMock.svelte';
 	import TeamMock from './TeamMock.svelte';
 	import { avatars, media } from './art';
-	import { pricingLine } from './pricing';
+	import { fill, listNames, messages } from './i18n';
+	import { channelFormats } from './i18n/head';
+	import type { ChannelsMessages } from './i18n/messages/en/channels';
+	import { localPricingLine, usd } from './pricing';
 	import { channelList, channelName, signupUrl, type PostmovoChannel } from './site';
 
-	let { channel }: { channel: PostmovoChannel } = $props();
+	// One channel's page. Every channel uses this template: `texts` is its words in the page's
+	// language (`i18n/messages/*/channels.ts`), with the channel filled in.
+	let { channel, texts }: { channel: PostmovoChannel; texts: ChannelsMessages['page'] } = $props();
 	const name = $derived(channelName(channel));
-	const formats = $derived(channel.formats.toLowerCase());
 	const crossTargets = $derived(
 		channelList.filter((other) => other.slug !== channel.slug).slice(0, 4)
 	);
-	const crossNames = $derived(crossTargets.map((target) => channelName(target)).join(', '));
+	// What the sentences may name: the channel, what it publishes and the price.
+	const values = $derived({
+		name,
+		...channelFormats(channel, messages().pages),
+		names: listNames([name, ...crossTargets.map((target) => channelName(target))]),
+		open: listNames(
+			channelList.filter((other) => other.live).map((other) => channelName(other)),
+			'disjunction'
+		),
+		pricing: localPricingLine(messages().pricing)
+	});
+	const say = (text: string) => fill(text, values);
 
 	// Four outline icons in different tints, like a sketchbook rather than app tiles.
-	const cards = $derived([
-		{
-			icon: Lightbulb,
-			tint: '#d65cfb',
-			title: `Schedule ${name} posts in bulk`,
-			text: `Queue a full month of ${formats} in minutes. Give ${name} its own posting slots and PostMovo keeps the channel active without reminders or last-minute scrambles.`
-		},
-		{
-			icon: FileText,
-			tint: '#a78bfa',
-			title: `AI-powered ${name} content planner`,
-			text: `Ask Claude, ChatGPT or Codex for a week of ${name} posts. They write captions in your voice and drop them onto your calendar as drafts, ready to review.`
-		},
-		channel.community
-			? {
-					icon: MessageCircle,
-					tint: '#5b8cff',
-					title: `Reply to every ${name} comment in one inbox`,
-					text: `Stop hopping between tabs. Read and answer ${name} comments inside PostMovo, with saved replies and a filter for the ones that need you.`
-				}
-			: {
-					icon: Share2,
-					tint: '#5b8cff',
-					title: `Post to ${name} and every other network`,
-					text: `Write once and give ${name} and your other channels their own version of the same post, each with its own text, media and settings.`
-				},
-		channel.insights
-			? {
-					icon: Star,
-					tint: '#60a5fa',
-					title: `${name} analytics that actually help`,
-					text: `See which ${name} posts drive views and engagement, compare them fairly and schedule more of what already works.`
-				}
-			: {
-					icon: Users,
-					tint: '#60a5fa',
-					title: 'Built for teams',
-					text: `Invite teammates and decide who writes ${name} posts and who approves them.`
-				}
-	]);
+	const cards = $derived(
+		[
+			{ icon: Lightbulb, tint: '#d65cfb', copy: texts.cards.bulk },
+			{ icon: FileText, tint: '#a78bfa', copy: texts.cards.planner },
+			channel.community
+				? { icon: MessageCircle, tint: '#5b8cff', copy: texts.cards.inbox }
+				: { icon: Share2, tint: '#5b8cff', copy: texts.cards.everyNetwork },
+			channel.insights
+				? { icon: Star, tint: '#60a5fa', copy: texts.cards.analytics }
+				: { icon: Users, tint: '#60a5fa', copy: texts.cards.teams }
+		].map((card) => ({ ...card, title: say(card.copy.title), text: say(card.copy.text) }))
+	);
+	const lastRow = $derived(channel.insights ? texts.rows.analytics : texts.rows.inbox);
 
-	const faqs: FaqItem[] = $derived([
-		{
-			question: `How do I set up automatic posts on ${name} with PostMovo?`,
-			answer: [
-				`Connect your ${name} account under Channels, set its posting slots, then add posts to the ${name} queue. Each one takes the next open slot and PostMovo publishes it at that time.`
-			]
-		},
-		{
-			question: `How do I schedule multiple ${name} posts at once?`,
-			answer: [
-				`Add as many posts as you like to the ${name} queue, or drag drafts onto the calendar. You can also ask your AI agent to plan and schedule a whole week in one request.`
-			]
-		},
-		{
-			question: `What can I publish to ${name}?`,
-			answer: [
-				`${channel.formats}. The composer shows the settings ${name} supports and checks length and media limits before you schedule.`
-			]
-		},
-		{
-			question: `Is ${name} available today?`,
-			answer: channel.live
-				? [`Yes. You can connect ${name} today.`]
-				: [
-						`${name} opens to customers once ${name} approves our app. Start free now with YouTube, Discord or Telegram, and connect ${name} when it opens.`
-					]
-		},
-		{
-			question: `Is there a free ${name} scheduler?`,
-			answer: [pricingLine]
-		},
-		...(channel.insights
-			? [
-					{
-						question: `What ${name} analytics does PostMovo show?`,
-						answer: [
-							`Views, engagement and follower changes for your ${name} channel and for each post, with best posting times and a report you can export.`
-						]
-					}
-				]
-			: []),
-		{
-			question: `Can I schedule ${name} posts from Claude or another AI assistant?`,
-			answer: [
-				`Yes. Connect your assistant to the PostMovo MCP server and ask it to draft or schedule ${name} posts. Everything appears on your calendar, where you can review it first.`
-			]
-		},
-		{
-			question: `Does PostMovo have a public API for ${name} scheduling?`,
-			answer: [
-				`Yes. The REST API, SDK and CLI create and schedule ${name} posts the same way the app does, and webhooks tell you when they publish.`
-			]
-		}
-	]);
+	const faqs: FaqItem[] = $derived(
+		[
+			texts.faq.setup,
+			texts.faq.bulk,
+			texts.faq.formats,
+			{
+				question: texts.faq.available.question,
+				answer: channel.live ? texts.faq.available.answerOpen : texts.faq.available.answerLater
+			},
+			texts.faq.free,
+			...(channel.insights ? [texts.faq.analytics] : []),
+			texts.faq.assistant,
+			texts.faq.api
+		].map((item) => ({ question: say(item.question), answer: [say(item.answer)] }))
+	);
 </script>
 
 <div class="pm-site pm-page" style:--accent={channel.color}>
@@ -169,25 +118,22 @@
 				<ChannelTile platform={channel.slug} size={28} />{name.toUpperCase()}
 				<Doodle kind="underline" class="pm-chero-ud" color="#d65cfb" />
 			</span>
-			<h1>{name} post scheduler to schedule {name} {channel.formats}</h1>
-			<p>
-				Schedule {name}
-				{formats} in bulk, let your AI agent draft them, and manage every comment from one dashboard.
-				PostMovo pairs AI drafting with real analytics, so your {name} channel publishes at the right
-				time, every time, without babysitting.
-			</p>
+			<h1>{say(texts.title)}</h1>
+			<p>{say(texts.lead)}</p>
 			<a class="pm-btn pm-btn--primary" href={signupUrl}
-				>Start for $0<ChevronsRight aria-hidden="true" /></a
+				>{fill(messages().shell.nav.signup, { price: usd(0) })}<ChevronsRight
+					aria-hidden="true"
+				/></a
 			>
 			{#if channel.live}
-				<span class="pm-chip pm-chip--ok">Available now</span>
+				<span class="pm-chip pm-chip--ok">{texts.availableNow}</span>
 			{:else}
-				<span class="pm-chip pm-chip--soon">Opens when {name} approves our app</span>
+				<span class="pm-chip pm-chip--soon">{say(texts.opensWhenApproved)}</span>
 			{/if}
 		</div>
 	</section>
 
-	<section class="pm-wrap pm-ccards" aria-label="{name} features">
+	<section class="pm-wrap pm-ccards" aria-label={say(texts.cardsLabel)}>
 		{#each cards as card (card.title)}
 			<div class="pm-ccard">
 				<card.icon aria-hidden="true" strokeWidth={1.4} color={card.tint} />
@@ -200,24 +146,15 @@
 	<section class="pm-section" aria-labelledby="pm-cone-title">
 		<div class="pm-wrap">
 			<div class="pm-chead">
-				<h2 id="pm-cone-title">
-					Plan, schedule {name} posts, and grow engagement — all in one app
-				</h2>
-				<p>
-					A {name} post scheduler should do more than post on time. PostMovo pairs your AI agent, a shared
-					content calendar, a comment inbox and real numbers, so your whole {name} marketing workflow
-					lives in one window instead of five.
-				</p>
+				<h2 id="pm-cone-title">{say(texts.rows.title)}</h2>
+				<p>{say(texts.rows.text)}</p>
 			</div>
 			<div class="pm-rows">
 				<div class="pm-row" data-tone="magenta">
 					<div class="pm-row-stage"><CalendarMock focus={channel.slug} /></div>
 					<div class="pm-row-copy">
-						<h3>The all-in-one {name} marketing tool</h3>
-						<p>
-							Schedule {formats} on a week or month calendar, draft captions with AI, approve with teammates
-							and handle comments, all from one window built for teams that actually ship.
-						</p>
+						<h3>{say(texts.rows.allInOne.title)}</h3>
+						<p>{say(texts.rows.allInOne.text)}</p>
 					</div>
 				</div>
 				<div class="pm-row pm-row--flip" data-tone="violet">
@@ -226,20 +163,20 @@
 							compact
 							agent="Claude"
 							icon="claude"
-							prompt="Plan next week's {name} posts about our spring menu and schedule them at the best open times."
-							reply="I drafted five {name} posts and added them to your queue for Monday to Friday."
+							prompt={say(texts.chat.prompt)}
+							reply={say(texts.chat.reply)}
 							cards={[
 								{
 									platform: channel.slug,
 									name,
-									text: 'Spring is here and so is our new menu 🌸',
+									text: texts.chat.firstPost,
 									time: 'Mon, 9:00 AM',
 									image: 0
 								},
 								{
 									platform: channel.slug,
 									name,
-									text: 'Behind the scenes: our first sunrise shoot',
+									text: texts.chat.secondPost,
 									time: 'Wed, 6:00 PM',
 									image: 1
 								}
@@ -247,11 +184,8 @@
 						/>
 					</div>
 					<div class="pm-row-copy">
-						<h3>Supercharge {name} content creation with AI</h3>
-						<p>
-							No more empty compose boxes. Connect Claude, ChatGPT or Codex over MCP and they write {name}
-							captions in your tone and load them into your content calendar, ready to schedule or review.
-						</p>
+						<h3>{say(texts.rows.ai.title)}</h3>
+						<p>{say(texts.rows.ai.text)}</p>
 					</div>
 				</div>
 				<div class="pm-row" data-tone="blue">
@@ -281,21 +215,15 @@
 						</div>
 					</div>
 					<div class="pm-row-copy">
-						<h3>Cross-post {name} content to every network</h3>
-						<p>
-							Write one post and publish it to {name} and {crossNames} with a single click. Each network
-							gets its own caption, media and settings.
-						</p>
+						<h3>{say(texts.rows.crossPost.title)}</h3>
+						<p>{say(texts.rows.crossPost.text)}</p>
 					</div>
 				</div>
 				<div class="pm-row pm-row--flip" data-tone="indigo">
 					<div class="pm-row-stage"><TeamMock /></div>
 					<div class="pm-row-copy">
-						<h3>Team approvals without the spreadsheet</h3>
-						<p>
-							Invite editors, reviewers and clients. Decide who writes {name} posts and who approves them,
-							and stop chasing sign-off in chat threads.
-						</p>
+						<h3>{say(texts.rows.approvals.title)}</h3>
+						<p>{say(texts.rows.approvals.text)}</p>
 					</div>
 				</div>
 				<div class="pm-row" data-tone="purple">
@@ -307,29 +235,15 @@
 						{/if}
 					</div>
 					<div class="pm-row-copy">
-						{#if channel.insights}
-							<h3>Know what works on {name}</h3>
-							<p>
-								See views and engagement per post, pinpoint your best posting times, and schedule
-								more of what actually moves the needle.
-							</p>
-						{:else}
-							<h3>Everything in one inbox</h3>
-							<p>
-								Keep {name} next to the channels where your audience talks back, and answer comments from
-								one inbox.
-							</p>
-						{/if}
+						<h3>{say(lastRow.title)}</h3>
+						<p>{say(lastRow.text)}</p>
 					</div>
 				</div>
 			</div>
 		</div>
 	</section>
 
-	<CtaBand
-		title="Take the hassle out of {name}"
-		text="Draft a month of {name} posts in advance and schedule them to go live at the right time, leaving you more time for the things you love."
-	/>
+	<CtaBand title={say(texts.band.title)} text={say(texts.band.text)} />
 
 	<section class="pm-section pm-section--tight">
 		<div class="pm-wrap">

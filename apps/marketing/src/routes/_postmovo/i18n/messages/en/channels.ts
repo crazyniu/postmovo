@@ -1,0 +1,188 @@
+// What the channels page (`/channels`, under `index`) and each channel's page
+// (`/channels/<slug>`, under `page`) say. Claim only what PostMovo does today.
+//
+// One set of sentences serves all 13 channel pages, so the channel is always a placeholder.
+// Words in braces are filled in by the page; keep them as they are in every language:
+//   {name}         the channel's name, never translated (YouTube, X, Google Business)
+//   {formats}      what the channel publishes, as written in `pages.formats.*.title`
+//   {formatsText}  the same, as written in `pages.formats.*.text`
+//   {names}        a list of channel names joined the way the language joins a list ("A, B and C")
+//   {open}         the channels open today, joined with "or" ("A, B or C")
+//   {count}        how many networks PostMovo publishes to
+//   {free}         how many channels are free
+//   {pricing}      the price sentence from `pricing.line`
+// Product and assistant names (PostMovo, Claude, ChatGPT, Codex, MCP, REST API, SDK, CLI) stay
+// as they are. The "Start for $0" buttons and "Channels" label come from `shell`.
+const channels = {
+	index: {
+		// Small capitals above the headline.
+		tag: '{count} CHANNELS',
+		title: 'Every channel, one calendar',
+		lead: 'Schedule posts and videos to {count} networks, give each one its own version, and see what worked. Each network has to approve our app before customers can connect it; we open them as approvals arrive.',
+		// The mark on each channel's card.
+		availableNow: 'Available now',
+		openingSoon: 'Opening soon',
+		band: {
+			title: 'One post, every channel',
+			text: 'Connect your channels and schedule your first post in minutes. It is free for up to {free} channels.'
+		},
+		faq: [
+			{
+				question: 'Which channels can I connect today?',
+				answer: [
+					'{names} are open now. The others open as each network approves our app; their pages show where they stand.'
+				]
+			},
+			{
+				question: 'Why does a network have to approve PostMovo?',
+				answer: [
+					'Each network reviews apps before they can publish on behalf of their users. We only open a channel once that review is done, so what you connect works the way we describe it.'
+				]
+			},
+			{
+				question: 'Can I post the same content to several channels?',
+				answer: [
+					'Yes. Write one post, pick the channels, and give each one its own text, media and settings before you schedule.'
+				]
+			},
+			{
+				question: 'How much does each channel cost?',
+				answer: ['{pricing}']
+			},
+			{
+				question: 'Is a network missing?',
+				answer: ['Request it from the Connect dialog in the app.']
+			}
+		]
+	},
+	page: {
+		title: '{name} post scheduler to schedule {name} {formats}',
+		lead: 'Schedule {name} {formatsText} in bulk, let your AI agent draft them, and manage every comment from one dashboard. PostMovo pairs AI drafting with real analytics, so your {name} channel publishes at the right time, every time, without babysitting.',
+		// The mark under the button: the channel is open, or waits for the network's approval.
+		availableNow: 'Available now',
+		opensWhenApproved: 'Opens when {name} approves our app',
+		// Names the four cards under the headline for screen readers.
+		cardsLabel: '{name} features',
+		// Four cards are shown: `bulk` and `planner` always, `inbox` where PostMovo reads the
+		// channel's comments and `everyNetwork` where it does not, `analytics` where PostMovo
+		// shows the channel's numbers and `teams` where it does not.
+		cards: {
+			bulk: {
+				title: 'Schedule {name} posts in bulk',
+				text: 'Queue a full month of {formatsText} in minutes. Give {name} its own posting slots and PostMovo keeps the channel active without reminders or last-minute scrambles.'
+			},
+			planner: {
+				title: 'AI-powered {name} content planner',
+				text: 'Ask Claude, ChatGPT or Codex for a week of {name} posts. They write captions in your voice and drop them onto your calendar as drafts, ready to review.'
+			},
+			inbox: {
+				title: 'Reply to every {name} comment in one inbox',
+				text: 'Stop hopping between tabs. Read and answer {name} comments inside PostMovo, with saved replies and a filter for the ones that need you.'
+			},
+			everyNetwork: {
+				title: 'Post to {name} and every other network',
+				text: 'Write once and give {name} and your other channels their own version of the same post, each with its own text, media and settings.'
+			},
+			analytics: {
+				title: '{name} analytics that actually help',
+				text: 'See which {name} posts drive views and engagement, compare them fairly and schedule more of what already works.'
+			},
+			teams: {
+				title: 'Built for teams',
+				text: 'Invite teammates and decide who writes {name} posts and who approves them.'
+			}
+		},
+		// The heading of the five picture rows.
+		rows: {
+			title: 'Plan, schedule {name} posts, and grow engagement — all in one app',
+			text: 'A {name} post scheduler should do more than post on time. PostMovo pairs your AI agent, a shared content calendar, a comment inbox and real numbers, so your whole {name} marketing workflow lives in one window instead of five.',
+			allInOne: {
+				title: 'The all-in-one {name} marketing tool',
+				text: 'Schedule {formatsText} on a week or month calendar, draft captions with AI, approve with teammates and handle comments, all from one window built for teams that actually ship.'
+			},
+			ai: {
+				title: 'Supercharge {name} content creation with AI',
+				text: 'No more empty compose boxes. Connect Claude, ChatGPT or Codex over MCP and they write {name} captions in your tone and load them into your content calendar, ready to schedule or review.'
+			},
+			// `{names}` lists this channel first, then four others.
+			crossPost: {
+				title: 'Cross-post {name} content to every network',
+				text: 'Write one post and publish it to {names} with a single click. Each network gets its own caption, media and settings.'
+			},
+			approvals: {
+				title: 'Team approvals without the spreadsheet',
+				text: 'Invite editors, reviewers and clients. Decide who writes {name} posts and who approves them, and stop chasing sign-off in chat threads.'
+			},
+			// The last row: `analytics` where PostMovo shows the channel's numbers, `inbox` where
+			// it does not.
+			analytics: {
+				title: 'Know what works on {name}',
+				text: 'See views and engagement per post, pinpoint your best posting times, and schedule more of what actually moves the needle.'
+			},
+			inbox: {
+				title: 'Everything in one inbox',
+				text: 'Keep {name} next to the channels where your audience talks back, and answer comments from one inbox.'
+			}
+		},
+		// The sample chat drawn beside the AI row: what the person asks, what the assistant
+		// answers and the text of the two posts it drafted.
+		chat: {
+			prompt:
+				"Plan next week's {name} posts about our spring menu and schedule them at the best open times.",
+			reply: 'I drafted five {name} posts and added them to your queue for Monday to Friday.',
+			firstPost: 'Spring is here and so is our new menu 🌸',
+			secondPost: 'Behind the scenes: our first sunrise shoot'
+		},
+		band: {
+			title: 'Take the hassle out of {name}',
+			text: 'Draft a month of {name} posts in advance and schedule them to go live at the right time, leaving you more time for the things you love.'
+		},
+		// The questions, in the order shown. `available` answers with `answerOpen` or
+		// `answerLater`; `analytics` is asked only where PostMovo shows the channel's numbers.
+		faq: {
+			setup: {
+				question: 'How do I set up automatic posts on {name} with PostMovo?',
+				answer:
+					'Connect your {name} account under Channels, set its posting slots, then add posts to the {name} queue. Each one takes the next open slot and PostMovo publishes it at that time.'
+			},
+			bulk: {
+				question: 'How do I schedule multiple {name} posts at once?',
+				answer:
+					'Add as many posts as you like to the {name} queue, or drag drafts onto the calendar. You can also ask your AI agent to plan and schedule a whole week in one request.'
+			},
+			formats: {
+				question: 'What can I publish to {name}?',
+				answer:
+					'{formats}. The composer shows the settings {name} supports and checks length and media limits before you schedule.'
+			},
+			available: {
+				question: 'Is {name} available today?',
+				answerOpen: 'Yes. You can connect {name} today.',
+				answerLater:
+					'{name} opens to customers once {name} approves our app. Start free now with {open}, and connect {name} when it opens.'
+			},
+			free: {
+				question: 'Is there a free {name} scheduler?',
+				answer: '{pricing}'
+			},
+			analytics: {
+				question: 'What {name} analytics does PostMovo show?',
+				answer:
+					'Views, engagement and follower changes for your {name} channel and for each post, with best posting times and a report you can export.'
+			},
+			assistant: {
+				question: 'Can I schedule {name} posts from Claude or another AI assistant?',
+				answer:
+					'Yes. Connect your assistant to the PostMovo MCP server and ask it to draft or schedule {name} posts. Everything appears on your calendar, where you can review it first.'
+			},
+			api: {
+				question: 'Does PostMovo have a public API for {name} scheduling?',
+				answer:
+					'Yes. The REST API, SDK and CLI create and schedule {name} posts the same way the app does, and webhooks tell you when they publish.'
+			}
+		}
+	}
+};
+
+export type ChannelsMessages = typeof channels;
+export default channels;

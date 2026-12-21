@@ -1,0 +1,75 @@
+import type en from '../en/pages';
+
+// Browser-tab and search-result texts of the feature and channel pages, and the words for what
+// each channel publishes. `{count}` (how many networks), `{name}` (a channel's name), `{free}`
+// (how many channels are free), `{formats}` (from `formats.*.title`) and `{formatsText}` (from
+// `formats.*.text`) are filled in by the page; keep them as they are. Channel and product names
+// stay in English.
+const pages: typeof en = {
+	// The first step of a breadcrumb trail.
+	home: '首頁',
+	features: {
+		publish: {
+			title: '社群媒體行事曆與貼文排程工具 - PostMovo',
+			description:
+				'在可拖放的行事曆上規劃一整週的貼文，為每個頻道設定專屬的佇列與發文時段，在同一個地方發佈到所有平台。'
+		},
+		create: {
+			title: '社群媒體內容點子看板 - PostMovo',
+			description:
+				'把貼文點子存到看板上、加上標籤、重複使用範本，準備好了再把最好的點子變成每個頻道各自的版本。'
+		},
+		community: {
+			title: '社群媒體留言收件匣 - PostMovo',
+			description:
+				'在同一個收件匣閱讀並回覆各頻道的留言，每週都會被問到的問題用常用回覆處理，不讓任何提問等上好幾天。'
+		},
+		insights: {
+			title: '社群媒體數據分析與報告 - PostMovo',
+			description:
+				'查看各頻道的觀看次數、互動、追蹤者與觀看時間，排序貼文找出有效的內容，並匯出 PDF 或 Markdown 報告。'
+		},
+		collaborate: {
+			title: '社群媒體團隊協作與審核 - PostMovo',
+			description:
+				'邀請團隊加入，決定誰撰寫、誰審核，在同一個共用工作區裡，每則貼文發佈前都先審核。'
+		}
+	},
+	// The page that lists every channel.
+	channels: {
+		title: '用一個行事曆把貼文排程到 {count} 個社群平台 - PostMovo',
+		description:
+			'用一個行事曆把貼文和影片排程到 YouTube、TikTok、Instagram、Facebook、LinkedIn、X、Threads、Pinterest 等平台。'
+	},
+	// One channel's page. A channel with Insights uses `descriptionWithInsights`.
+	channel: {
+		title: '{name} 排程工具：排程{formats} - PostMovo',
+		description:
+			'用一個行事曆排程 {name} {formatsText}，並讓 AI 代理幫你起草。最多 {free} 個頻道免費。',
+		descriptionWithInsights:
+			'用一個行事曆排程 {name} {formatsText}，讓 AI 代理幫你起草，再到「數據分析」看出什麼有效。最多 {free} 個頻道免費。'
+	},
+	// What each channel publishes, in the words each network uses in Taiwan. `title` stands alone
+	// as a label or ends a heading; `text` sits inside a sentence. In Chinese the two are the same.
+	// Every entry starts with a CJK word, so sentences may put it right after CJK text.
+	formats: {
+		facebook: { title: '貼文、Reels 與限時動態', text: '貼文、Reels 與限時動態' },
+		instagram: {
+			title: '貼文、Reels、輪播與限時動態',
+			text: '貼文、Reels、輪播與限時動態'
+		},
+		threads: { title: '貼文、串文與輪播', text: '貼文、串文與輪播' },
+		linkedin: { title: '貼文、文件與投票', text: '貼文、文件與投票' },
+		bluesky: { title: '貼文、串文與影片', text: '貼文、串文與影片' },
+		x: { title: '貼文、串文與票選活動', text: '貼文、串文與票選活動' },
+		tiktok: { title: '影片與照片輪播', text: '影片與照片輪播' },
+		youtube: { title: '影片與 Shorts', text: '影片與 Shorts' },
+		googlebusiness: { title: '最新動態、優惠與活動', text: '最新動態、優惠與活動' },
+		pinterest: { title: '釘圖與影片釘圖', text: '釘圖與影片釘圖' },
+		mastodon: { title: '貼文與串文', text: '貼文與串文' },
+		discord: { title: '頻道公告', text: '頻道公告' },
+		telegram: { title: '頻道貼文', text: '頻道貼文' }
+	}
+};
+
+export default pages;

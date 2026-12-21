@@ -9,6 +9,7 @@
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Doodle from './Doodle.svelte';
+	import { messages } from './i18n';
 
 	// Each answer is a list of paragraphs; a nested list renders as bullet points.
 	// `split` puts the title on the start side with separate cards; `card` stacks rows in one card.
@@ -16,7 +17,7 @@
 		items,
 		open = 0,
 		layout = 'split',
-		title = 'Frequently asked questions',
+		title: ownTitle,
 		id = 'pm-faq-title'
 	}: {
 		items: readonly FaqItem[];
@@ -25,6 +26,8 @@
 		title?: string;
 		id?: string;
 	} = $props();
+	// Without a title of its own the block is headed in the page's language.
+	const title = $derived(ownTitle ?? messages().home.faq.title);
 
 	// The same questions as structured data, so search engines and assistants can read them.
 	const faqData = $derived(
