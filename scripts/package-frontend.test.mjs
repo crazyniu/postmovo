@@ -104,15 +104,7 @@ test("atomically mirrors the complete artifact and removes stale files", async (
     destinationDirectory: destination,
   });
 
-  const paths = [
-    "app-routes.json",
-    "assets/app.js",
-    "image-editor-models/bundle-manifest.json",
-    "image-editor-models/chunk.bin",
-    "image-editor-models/fixture.onnx",
-    "image-editor-models/resources.json",
-    "index.html",
-  ];
+  const paths = ["app-routes.json", "assets/app.js", "index.html"];
   const files = (await readdir(destination, { recursive: true, withFileTypes: true }))
     .filter((entry) => entry.isFile())
     .map((entry) => path.relative(destination, path.join(entry.parentPath, entry.name)))

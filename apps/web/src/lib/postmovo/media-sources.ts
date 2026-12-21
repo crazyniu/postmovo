@@ -5,30 +5,14 @@ export type MediaSources = {
 	camera: boolean;
 	stock: boolean;
 	meme: boolean;
-	template: boolean;
-	design: boolean;
-	video: boolean;
 };
 
 export function mediaSources(hidden: readonly string[] | null | undefined): MediaSources {
-	if (!hidden) {
-		return {
-			camera: false,
-			stock: false,
-			meme: false,
-			template: false,
-			design: false,
-			video: false
-		};
-	}
+	if (!hidden) return { camera: false, stock: false, meme: false };
 	const creative = !hidden.includes('creative_tools');
-	const studio = !hidden.includes('studio');
 	return {
 		camera: creative,
 		stock: !hidden.includes('stock_media'),
-		meme: creative,
-		template: creative,
-		design: studio,
-		video: studio
+		meme: creative
 	};
 }

@@ -11,9 +11,9 @@
  *
  * ```ts
  * $effect(() =>
- *   registerCommandProvider('video-editor', () => [
- *     { id: 'video-editor', heading: m.editor_start_video_title(), items: [
- *       { id: 'video-editor:split', label: m.split(), shortcut: 's', run: split }
+ *   registerCommandProvider('workflow', () => [
+ *     { id: 'workflow', heading: m.nav_automations(), items: [
+ *       { id: 'workflow:run', label: m.common_save(), shortcut: 's', run: save }
  *     ] }
  *   ], { order: -10 })
  * );
