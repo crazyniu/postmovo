@@ -53,7 +53,7 @@
 	import ChannelUsageCard from '#lib/postmovo/billing/channel-usage-card.svelte';
 	import PlanDialog from '#lib/postmovo/billing/plan-dialog.svelte';
 	import { claimPendingReferral } from '#lib/postmovo/referral/referral.ts';
-	import { createPlanStanding } from '#lib/postmovo/billing/plan-standing.svelte.ts';
+	import { createPlanStanding, planName } from '#lib/postmovo/billing/plan-standing.svelte.ts';
 	import SettingsSidebarNav from '#lib/postmovo/settings-sidebar-nav.svelte';
 	import CreateWorkspaceDialog from './create-workspace-dialog.svelte';
 	import {
@@ -131,6 +131,16 @@
 	const paused = $derived(new Set((pauses.data ?? []).map((pause) => pause.social_account_id)));
 	// Channels the plan locks: over its count, or X on Free.
 	const plan = createPlanStanding(() => workspaceId);
+	// Buffer names the plan under the organization.
+	const footerLabel = $derived(
+		!plan.enabled
+			? isInstanceAdmin
+				? m.settings_instance_user_admin()
+				: m.settings_workspace()
+			: plan.trialActive
+				? m.postmovo_plan_trial_label()
+				: m.postmovo_plan_named({ plan: planName(plan.plan) })
+	);
 	// The streak's "Set a posting goal" opens the goal editor of the first
 	// channel the plan lets this workspace post to.
 	const goalChannel = $derived(channels.find((channel) => !plan.locked.has(channel.id)));
@@ -634,7 +644,6 @@
 		</Sidebar.Content>
 
 		<ChannelUsageCard />
-		<PlanDialog />
 	{/if}
 	<Sidebar.Footer
 		class="flex-row items-center gap-1 p-3 group-data-[collapsible=icon]:flex-col"
@@ -663,10 +672,9 @@
 								</Avatar.Root>
 								<div class="grid min-w-0 flex-1 text-start leading-tight">
 									<span class="truncate text-sm font-semibold">{workspaceName}</span>
-									<span class="truncate text-xs text-muted-foreground"
-										>{isInstanceAdmin
-											? m.settings_instance_user_admin()
-											: m.settings_workspace()}</span
+									<span
+										class="truncate text-xs text-muted-foreground"
+										data-testid="sidebar-plan-label">{footerLabel}</span
 									>
 								</div>
 								<ThemeIcon role="chevron-down" class="ms-auto size-4 text-muted-foreground" />
@@ -707,6 +715,8 @@
 </Sidebar.Root>
 
 <CreateWorkspaceDialog bind:open={createWorkspaceOpen} />
+<!-- Settings pages open the plans too, so the dialog lives outside the navigation. -->
+<PlanDialog />
 {#if ConnectDialog}
 	<ConnectDialog bind:open={connectOpen} onConnected={() => ui.refreshWorkspaceSetup()} />
 {/if}

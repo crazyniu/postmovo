@@ -27,13 +27,14 @@ export type QueueSlot = { kind: 'slot'; key: string; at: string; accountId: stri
 export type QueueEntry<P = Publication, R = Rendition> = QueuePost<P, R> | QueueSlot;
 export type QueueDay<P = Publication, R = Rendition> = { day: string; entries: QueueEntry<P, R>[] };
 
-export type PublishTab = 'queue' | 'drafts' | 'sent';
+export type PublishTab = 'queue' | 'drafts' | 'approvals' | 'sent';
 
 // Old List links (?tab=scheduled, published, failed, ?status=published) land
 // on the matching Buffer tab.
 export function publishTabFromURL(url: { searchParams: Pick<URLSearchParams, 'get'> }): PublishTab {
 	const tab = url.searchParams.get('tab') ?? url.searchParams.get('status') ?? '';
 	if (tab === 'drafts' || tab === 'draft') return 'drafts';
+	if (tab === 'approvals') return 'approvals';
 	if (tab === 'sent' || tab === 'published' || tab === 'failed') return 'sent';
 	return 'queue';
 }

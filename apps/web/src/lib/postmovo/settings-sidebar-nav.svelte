@@ -13,12 +13,27 @@
 		normalizeSettingsTab,
 		settingsDestinationIcons
 	} from '#lib/settings-navigation.ts';
+	import { Zap } from '@lucide/svelte';
+	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
+	import { createPlanStanding } from './billing/plan-standing.svelte.ts';
 	import { createSettingsAccess } from './settings-access.svelte.ts';
 	import { settingsRailGroups } from './settings-groups.ts';
 
 	let { backHref, onNavigate }: { backHref: string; onNavigate?: () => void } = $props();
 
 	const access = createSettingsAccess();
+	const plan = createPlanStanding(() => workspaceCtx.currentWorkspace?.id ?? '');
+	// Buffer marks what the Free plan leaves out, and counts the channels.
+	const paidOnly = $derived(
+		new Set(
+			!plan.enabled
+				? []
+				: [
+						...(plan.plan === 'team' ? [] : ['members']),
+						...(plan.plan === 'free' ? ['channel-groups'] : [])
+					]
+		)
+	);
 	const groups = $derived(settingsRailGroups(getSettingsDestinations(access.current)));
 	const active = $derived(
 		normalizeSettingsTab(
@@ -69,6 +84,20 @@
 								>
 									<ThemeIcon role={settingsDestinationIcons[entry.id]} class="size-4 shrink-0" />
 									<span class="truncate">{entry.label}</span>
+									{#if entry.id === 'channels' && plan.usedChannels !== undefined}
+										<span class="ms-auto text-xs text-muted-foreground tabular-nums"
+											>{plan.usedChannels}</span
+										>
+									{:else if paidOnly.has(entry.id)}
+										<span
+											class="ms-auto grid size-5 shrink-0 place-items-center rounded-md bg-primary/10 text-primary"
+											title={m.postmovo_plan_x_paid()}
+											data-testid="settings-paid-mark"
+										>
+											<Zap class="size-3" aria-hidden="true" />
+											<span class="sr-only">{m.postmovo_plan_x_paid()}</span>
+										</span>
+									{/if}
 								</a>
 							{/snippet}
 						</Sidebar.MenuButton>

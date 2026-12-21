@@ -110,6 +110,9 @@ func (h *IdeaBoardHandler) getIdeaBoard(ctx context.Context, input *GetIdeaBoard
 	if err := h.require(ctx, input.WorkspaceID); err != nil {
 		return nil, err
 	}
+	if err := h.seedIdeaBoard(ctx, input.WorkspaceID); err != nil {
+		return nil, huma.Error500InternalServerError("failed to load the board")
+	}
 	return h.board(ctx, input.WorkspaceID)
 }
 

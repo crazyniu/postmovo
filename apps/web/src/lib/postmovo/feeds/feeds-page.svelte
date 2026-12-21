@@ -13,6 +13,7 @@
 	import DestructiveConfirmDialog from '#lib/components/destructive-confirm-dialog.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import PageContainer from '#lib/components/page-container.svelte';
+	import SaveViewButton from '#lib/postmovo/views/save-view-button.svelte';
 	import type { DestructiveActionOutcome } from '#lib/destructive-action-outcome.ts';
 	import { toUserMessage } from '#lib/errors.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -166,6 +167,9 @@
 	loadingLayout="list"
 	contentLayout="document"
 >
+	{#snippet trailing()}
+		<SaveViewButton />
+	{/snippet}
 	{#snippet actions()}
 		<Button variant="focal" onclick={openAdd}>
 			<ThemeIcon role="add" class="size-4" />{m.postmovo_feeds_add()}

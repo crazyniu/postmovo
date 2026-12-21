@@ -7,6 +7,7 @@
 
 	let {
 		icon,
+		mark,
 		tone,
 		value,
 		label,
@@ -14,6 +15,8 @@
 		badge
 	}: {
 		icon: ThemeIconRole;
+		/** Drawn in place of the icon, for a mark the theme set has no role for. */
+		mark?: Snippet;
 		/** Classes for the icon tile, such as bg-success/15 text-success-foreground. */
 		tone: string;
 		value: string;
@@ -27,7 +30,7 @@
 
 <div class="flex items-center gap-3 rounded-lg border bg-card p-4">
 	<span class={['grid size-10 shrink-0 place-items-center rounded-md', tone]}>
-		<ThemeIcon role={icon} class="size-5" />
+		{#if mark}{@render mark()}{:else}<ThemeIcon role={icon} class="size-5" />{/if}
 	</span>
 	<span class="min-w-0">
 		<span class="flex flex-wrap items-center gap-2">

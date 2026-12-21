@@ -63,6 +63,14 @@ func TestIdeaBoardColumnsAndPlacements(t *testing.T) {
 		return out
 	}
 
+	// A board opens with Buffer's starter columns once; deleted, they stay gone.
+	starters := board(srv.getJSON(t, "/api/v1/idea-board?workspace_id=ws-1", "web-token"))
+	require.Len(t, starters.Groups, 3)
+	require.Equal(t, []string{"To Do", "In Progress", "Done"}, []string{starters.Groups[0].Name, starters.Groups[1].Name, starters.Groups[2].Name})
+	require.Empty(t, starters.Placements)
+	for _, group := range starters.Groups {
+		require.Equal(t, http.StatusNoContent, srv.deleteJSON(t, "/api/v1/idea-board/groups/"+group.ID+"?workspace_id=ws-1", "web-token").Code)
+	}
 	empty := board(srv.getJSON(t, "/api/v1/idea-board?workspace_id=ws-1", "web-token"))
 	require.Empty(t, empty.Groups)
 	require.Empty(t, empty.Placements)

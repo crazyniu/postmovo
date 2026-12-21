@@ -20,11 +20,22 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { queryAPI } from '#lib/query/api.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
+	import PaidFeatureNotice from '../billing/paid-feature-notice.svelte';
+	import { planDialog } from '../billing/plan-dialog-state.svelte.ts';
+	import { createPlanStanding } from '../billing/plan-standing.svelte.ts';
 	import { channelGroupsQueryOptions, deleteChannelGroup, saveChannelGroup } from './api.ts';
 	import { groupAccountIds, type ChannelGroup } from './groups.ts';
 
 	const workspaceId = $derived(workspaceCtx.currentWorkspace?.id ?? '');
 	const canEdit = $derived(workspaceCtx.currentWorkspace?.can_edit === true);
+	// As Buffer: the Free plan keeps the groups it has, and new ones come with
+	// a paid plan or the trial.
+	const plan = createPlanStanding(() => workspaceId);
+	const paidOnly = $derived(plan.enabled && plan.plan === 'free');
+	function newGroup() {
+		if (paidOnly) planDialog.show();
+		else openEditor();
+	}
 	const groups = createQuery(() => channelGroupsQueryOptions(workspaceId));
 	const accountsQuery = createQuery(() => workspaceAccountsQueryOptions(queryAPI, workspaceId));
 	const list = $derived(groups.data ?? []);
@@ -90,10 +101,18 @@
 	}
 </script>
 
+{#if paidOnly}
+	<PaidFeatureNotice
+		title={m.postmovo_paid_groups_title()}
+		body={m.postmovo_paid_groups_body()}
+		trialAvailable={plan.trialAvailable}
+		canManage={plan.canManage}
+	/>
+{/if}
 <div class="mb-6 flex flex-wrap items-start gap-3">
 	<p class="min-w-0 flex-1 text-sm text-muted-foreground">{m.postmovo_groups_intro()}</p>
 	{#if canEdit && list.length && accounts.length}
-		<Button variant="focal" onclick={() => openEditor()}>
+		<Button variant="focal" onclick={newGroup}>
 			<ThemeIcon role="add" class="size-4" />{m.postmovo_ideas_new_group()}
 		</Button>
 	{/if}
@@ -116,7 +135,7 @@
 		<p class="font-medium">{m.postmovo_groups_empty()}</p>
 		<p class="max-w-sm text-sm text-muted-foreground">{m.postmovo_groups_empty_hint()}</p>
 		{#if canEdit && accounts.length}
-			<Button variant="focal" onclick={() => openEditor()}>
+			<Button variant="focal" onclick={newGroup}>
 				<ThemeIcon role="add" class="size-4" />{m.postmovo_ideas_new_group()}
 			</Button>
 		{/if}

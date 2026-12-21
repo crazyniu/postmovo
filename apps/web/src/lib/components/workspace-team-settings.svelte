@@ -50,6 +50,8 @@
 	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { createQuery } from '@tanstack/svelte-query';
 	import TeamStats from '#lib/postmovo/team/team-stats.svelte';
+	import TeamPlanNotice from '#lib/postmovo/team/team-plan-notice.svelte';
+	import { planDialog } from '#lib/postmovo/billing/plan-dialog-state.svelte.ts';
 	import { memberSecurityQueryOptions } from '#lib/postmovo/team/member-security.ts';
 	import { featureVisibilityQueryOptions } from '#lib/postmovo/shell.ts';
 
@@ -92,6 +94,8 @@
 	let inviteRole = $state<WorkspaceRole>('editor');
 	// PostMovo: Buffer's Invite button opens the invitation form in a dialog.
 	let inviteOpen = $state(false);
+	// PostMovo fork: teammates come with the Team plan; Invite opens the plans until then.
+	let teamLocked = $state(false);
 	let search = $state('');
 	let roleFilter = $state<'all' | WorkspaceRole>('all');
 	let statusFilter = $state<TeamStatus>('all');
@@ -811,6 +815,7 @@
 {/snippet}
 
 {#if team}
+	<TeamPlanNotice bind:locked={teamLocked} />
 	<div class="mb-6 flex flex-wrap items-center gap-3">
 		<p class="min-w-0 flex-1 text-sm text-muted-foreground">
 			{team.current_seats === 1
@@ -818,7 +823,14 @@
 				: m.settings_seats_reserved({ count: team.current_seats })}
 		</p>
 		{#if canManage}
-			<Button variant="focal" data-testid="team-invite-open" onclick={() => (inviteOpen = true)}>
+			<Button
+				variant="focal"
+				data-testid="team-invite-open"
+				onclick={() => {
+					if (teamLocked) planDialog.show();
+					else inviteOpen = true;
+				}}
+			>
 				<ThemeIcon role="add" class="size-4" />
 				{m.postmovo_team_invite()}
 			</Button>
