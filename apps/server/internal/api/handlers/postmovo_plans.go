@@ -5,6 +5,8 @@ import (
 	"database/sql"
 	"errors"
 	"net/http"
+	"net/mail"
+	"strings"
 	"time"
 
 	"github.com/danielgtaylor/huma/v2"
@@ -50,6 +52,8 @@ type PlanLimits struct {
 	Users                    *int64 `json:"users,omitempty" doc:"Absent when unlimited"`
 	Ideas                    *int64 `json:"ideas,omitempty" doc:"Ideas the organization keeps. Absent when unlimited."`
 	X                        bool   `json:"x" doc:"Whether the plan connects X channels"`
+	APIKeys                  *int64 `json:"api_keys,omitempty" doc:"API keys a person keeps. Absent when unlimited."`
+	AppClients               *int64 `json:"app_clients,omitempty" doc:"App clients a person keeps. Absent when unlimited."`
 }
 
 type PlanBody struct {
@@ -63,6 +67,8 @@ type PlanBody struct {
 	LockedAccountIDs  []string   `json:"locked_account_ids" doc:"Channels the plan locks: nothing publishes to them until the plan covers them"`
 	CanManage         bool       `json:"can_manage" doc:"Whether the caller may claim the trial"`
 	CheckoutAvailable bool       `json:"checkout_available" doc:"Whether paid plans can be bought here"`
+	Members           int        `json:"members" doc:"People in the organization"`
+	BillingEmail      string     `json:"billing_email,omitempty" doc:"Where invoices go; the organization owner's address until one is set. Only for callers who can manage the plan."`
 }
 
 type PlanOutput struct {
@@ -71,6 +77,13 @@ type PlanOutput struct {
 
 type WorkspacePlanInput struct {
 	ID string `path:"id" doc:"Workspace ID"`
+}
+
+type SetBillingEmailInput struct {
+	ID   string `path:"id" doc:"Workspace ID"`
+	Body struct {
+		Email string `json:"email" maxLength:"254" doc:"Where invoices go. Empty goes back to the organization owner's address."`
+	}
 }
 
 type SetWorkspacePlanInput struct {
@@ -108,6 +121,42 @@ func (h *PlansHandler) RegisterRoutes(api huma.API) {
 		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
 		Errors:      []int{400, 403, 404},
 	}, h.set)
+	huma.Register(api, huma.Operation{
+		OperationID: "set-plan-billing-email", Method: http.MethodPut, Path: "/workspaces/{id}/plan/billing-email",
+		Summary:     "Set where invoices go",
+		Description: "Stores the organization's billing email. Needs workspace admin access.",
+		Tags:        []string{tagWorkspaces},
+		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
+		Errors:      []int{400, 403, 404, 409},
+	}, h.setBillingEmail)
+}
+
+func (h *PlansHandler) setBillingEmail(ctx context.Context, input *SetBillingEmailInput) (*PlanOutput, error) {
+	userID := middleware.GetUserID(ctx)
+	if err := requireWorkspaceLevel(ctx, h.db, input.ID, userID, workspaceaccess.LevelAdminister); err != nil {
+		return nil, err
+	}
+	if h.plans == nil {
+		return nil, huma.Error409Conflict("this instance has no plans")
+	}
+	email := strings.TrimSpace(input.Body.Email)
+	if email != "" {
+		if address, err := mail.ParseAddress(email); err != nil || address.Address != email {
+			return nil, huma.Error400BadRequest("Enter a valid email address.")
+		}
+	}
+	organizationID, err := h.plans.OrganizationOfWorkspace(ctx, input.ID)
+	if err != nil {
+		return nil, planLoadError(err)
+	}
+	if err := h.plans.SetBillingEmail(ctx, organizationID, email); err != nil {
+		return nil, huma.Error500InternalServerError("failed to save the billing email")
+	}
+	standing, err := h.plans.Standing(ctx, organizationID)
+	if err != nil {
+		return nil, planLoadError(err)
+	}
+	return h.output(ctx, input.ID, userID, standing)
 }
 
 func (h *PlansHandler) get(ctx context.Context, input *WorkspacePlanInput) (*PlanOutput, error) {
@@ -195,6 +244,8 @@ func (h *PlansHandler) output(ctx context.Context, workspaceID, userID string, s
 			Users:                    planLimit(standing.Limits.Users),
 			Ideas:                    planLimit(standing.Limits.Ideas),
 			X:                        standing.Limits.X,
+			APIKeys:                  planLimit(standing.Limits.APIKeys),
+			AppClients:               planLimit(standing.Limits.AppClients),
 		},
 		ConnectedChannels: connected, LockedAccountIDs: locked,
 		CanManage: requireWorkspaceLevel(ctx, h.db, workspaceID, userID, workspaceaccess.LevelAdminister) == nil,
@@ -202,6 +253,17 @@ func (h *PlansHandler) output(ctx context.Context, workspaceID, userID string, s
 	if standing.TrialActive {
 		endsAt := standing.TrialEndsAt
 		body.Trial.EndsAt = &endsAt
+	}
+	if body.Members, err = h.plans.Members(ctx, standing.OrganizationID); err != nil {
+		return nil, huma.Error500InternalServerError("failed to load members")
+	}
+	if body.CanManage {
+		body.BillingEmail = standing.BillingEmail
+		if body.BillingEmail == "" {
+			if body.BillingEmail, err = h.plans.OwnerEmail(ctx, standing.OrganizationID); err != nil {
+				return nil, huma.Error500InternalServerError("failed to load the billing email")
+			}
+		}
 	}
 	return &PlanOutput{Body: body}, nil
 }

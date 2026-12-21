@@ -28,6 +28,7 @@
 	} from '#lib/notification-topics.ts';
 	import { featureVisibilityQueryOptions } from '#lib/postmovo/shell.ts';
 	import { visibleNotificationTopics } from '#lib/postmovo/settings-areas.ts';
+	import { notificationTopicDescription } from '#lib/postmovo/notifications/topic-descriptions.ts';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import PageLoading from '#lib/components/page-loading.svelte';
 	import SectionHeader from '#lib/components/section-header.svelte';
@@ -322,7 +323,7 @@
 		{/snippet}
 	</InlineNotice>
 {:else}
-	<div class="space-y-6">
+	<div class="mx-auto max-w-3xl space-y-6">
 		{#if staleError}
 			<InlineNotice tone="error" message={staleError}>
 				{#snippet actions()}
@@ -332,145 +333,124 @@
 				{/snippet}
 			</InlineNotice>
 		{/if}
-		<SectionHeader title={m.notifications_delivery_heading()} />
-
-		<p class="text-sm text-muted-foreground">
-			{emailAvailable
-				? m.notifications_email_recipient({ email: emailAddress })
-				: m.notifications_email_unavailable()}
-		</p>
-
-		<div class="hidden overflow-hidden rounded-lg border md:block">
-			<table class="w-full table-fixed text-sm">
-				<thead class="border-b bg-muted/35 text-start">
-					<tr>
-						<th class="px-4 py-3 text-start font-medium">{m.notifications_event()}</th>
-						<th class="w-28 px-4 py-3 text-center font-medium">
-							{m.notifications_in_app()}
-						</th>
-						<th class="w-44 px-4 py-3 text-center font-medium">
-							{m.notifications_email_frequency()}
-						</th>
-					</tr>
-				</thead>
-				{#each eventGroups as group (group.id)}
-					<tbody class="divide-y border-b last:border-b-0">
-						<tr class="bg-muted/20">
-							<th colspan="3" scope="rowgroup" class="px-4 py-2 text-start text-xs font-semibold">
-								{group.label}
-							</th>
-						</tr>
-						{#each group.topics as definition (definition.id)}
-							{@const eventType = definition.id}
-							{@const preference = preferenceFor(definition)}
-							<tr>
-								<th scope="row" class="px-4 py-3 text-start font-normal">
-									<span class="block font-medium">{notificationTopicLabel(eventType)}</span>
-								</th>
-								<td class="px-4 py-3 text-center">
-									<span class="inline-flex min-h-11 min-w-11 items-center justify-center">
-										{#if definition.in_app_mutable}
-											<Checkbox
-												checked={preference.in_app}
-												aria-label={`${notificationTopicLabel(eventType)} · ${m.notifications_in_app()}`}
-												onCheckedChange={(checked) => updateInApp(eventType, checked)}
-											/>
-										{:else}
-											<Tip label={m.notifications_in_app_required()}>
-												{#snippet trigger(tipProps)}
-													<span
-														{...tipProps}
-														tabindex="-1"
-														class="inline-flex items-center text-muted-foreground"
-													>
-														<ThemeIcon role="lock" class="size-4" aria-hidden="true" />
-														<span class="sr-only">{m.notifications_in_app_required()}</span>
-													</span>
-												{/snippet}
-											</Tip>
-										{/if}
-									</span>
-								</td>
-								<td class="px-4 py-3 text-center">
-									{@render emailFrequencyControl(definition, preference, '')}
-								</td>
-							</tr>
-						{/each}
-					</tbody>
-				{/each}
-			</table>
-		</div>
-
-		<div class="divide-y rounded-lg border md:hidden">
+		<!-- PostMovo fork: Buffer's layout. Chips jump to a group; each group is a card
+			whose rows name the event, say what it is about, and hold its two controls. -->
+		<div class="flex flex-wrap gap-2" role="group" aria-label={m.postmovo_notify_groups()}>
 			{#each eventGroups as group (group.id)}
-				<section aria-labelledby={`notification-group-${group.id}`}>
-					<h2
-						id={`notification-group-${group.id}`}
-						class="border-b bg-muted/20 px-4 py-2 text-xs font-semibold"
-					>
-						{group.label}
-					</h2>
-					<div class="divide-y">
-						{#each group.topics as definition (definition.id)}
-							{@const eventType = definition.id}
-							{@const preference = preferenceFor(definition)}
-							<div class="space-y-3 px-4 py-4">
-								<div>
-									<p class="text-sm font-medium">{notificationTopicLabel(eventType)}</p>
-								</div>
-								<div class="grid grid-cols-2 gap-3">
-									{#if definition.in_app_mutable}
-										<label
-											class="flex min-h-11 items-center gap-3 rounded-md bg-muted/30 px-3 text-sm"
-										>
-											<Checkbox
-												checked={preference.in_app}
-												aria-label={`${notificationTopicLabel(eventType)} · ${m.notifications_in_app()}`}
-												onCheckedChange={(checked) => updateInApp(eventType, checked)}
-											/>
-											{m.notifications_in_app()}
-										</label>
-									{:else}
-										<p
-											class="flex min-h-11 items-center gap-2 rounded-md bg-muted/30 px-3 text-sm text-muted-foreground"
-										>
-											<ThemeIcon role="lock" class="size-4 shrink-0" aria-hidden="true" />
-											{m.notifications_in_app_required()}
-										</p>
-									{/if}
-									{@render emailFrequencyControl(definition, preference, 'min-h-11 w-full')}
-								</div>
-							</div>
-						{/each}
-					</div>
-				</section>
+				<Button
+					variant="outline"
+					size="sm"
+					class="[@media(pointer:coarse)]:min-h-11"
+					onclick={() =>
+						document
+							.getElementById(`notification-group-${group.id}`)
+							?.scrollIntoView({ block: 'start' })}>{group.label}</Button
+				>
 			{/each}
 		</div>
 
+		<SectionHeader title={m.notifications_delivery_heading()} />
+
+		<p class="text-sm text-muted-foreground" data-testid="notification-email-line">
+			{emailAvailable
+				? m.notifications_email_recipient({ email: emailAddress })
+				: m.postmovo_notify_email_off()}
+		</p>
+
+		{#each eventGroups as group (group.id)}
+			<section
+				id={`notification-group-${group.id}`}
+				class="scroll-mt-24 overflow-hidden rounded-xl border"
+				aria-labelledby={`notification-group-${group.id}-title`}
+				data-testid="notification-group"
+			>
+				<header
+					class="grid grid-cols-[1fr_3.5rem] items-center gap-3 border-b bg-muted/40 px-4 py-3 text-sm font-medium sm:grid-cols-[1fr_3.5rem_9.5rem]"
+				>
+					<h2 id={`notification-group-${group.id}-title`}>
+						<span class="sr-only">{m.notifications_event()}:</span>
+						{group.label}
+					</h2>
+					<span class="text-center">{m.notifications_in_app()}</span>
+					<span class="hidden text-center sm:block">{m.common_email()}</span>
+				</header>
+				<div class="divide-y">
+					{#each group.topics as definition (definition.id)}
+						{@const eventType = definition.id}
+						{@const preference = preferenceFor(definition)}
+						{@const description = notificationTopicDescription(eventType)}
+						<div
+							class="grid grid-cols-[1fr_3.5rem] items-center gap-x-3 gap-y-2 px-4 py-3 sm:grid-cols-[1fr_3.5rem_9.5rem]"
+						>
+							<div class="min-w-0">
+								<p class="text-sm font-medium">{notificationTopicLabel(eventType)}</p>
+								{#if description}
+									<p class="mt-0.5 text-xs text-muted-foreground">{description}</p>
+								{/if}
+							</div>
+							<span class="flex min-h-11 items-center justify-center">
+								{#if definition.in_app_mutable}
+									<Checkbox
+										checked={preference.in_app}
+										aria-label={`${notificationTopicLabel(eventType)} · ${m.notifications_in_app()}`}
+										onCheckedChange={(checked) => updateInApp(eventType, checked)}
+									/>
+								{:else}
+									<Tip label={m.notifications_in_app_required()}>
+										{#snippet trigger(tipProps)}
+											<span
+												{...tipProps}
+												tabindex="-1"
+												class="inline-flex items-center text-muted-foreground"
+											>
+												<ThemeIcon role="lock" class="size-4" aria-hidden="true" />
+												<span class="sr-only">{m.notifications_in_app_required()}</span>
+											</span>
+										{/snippet}
+									</Tip>
+								{/if}
+							</span>
+							<div class="col-span-2 sm:col-span-1">
+								{@render emailFrequencyControl(
+									definition,
+									preference,
+									'w-full [@media(pointer:coarse)]:min-h-11'
+								)}
+							</div>
+						</div>
+					{/each}
+				</div>
+			</section>
+		{/each}
+
 		{#if emailAvailable}
-			<div class="grid gap-4 sm:grid-cols-2">
-				<div class="space-y-2">
-					<label class="text-sm font-medium" for="notification-digest-time">
-						{m.notifications_digest_time()}
-					</label>
-					<Input
-						id="notification-digest-time"
-						bind:value={digestTime}
-						type="time"
-						onchange={scheduleSave}
-					/>
+			<section class="rounded-xl border p-4" aria-labelledby="notification-digest">
+				<h2 id="notification-digest" class="text-sm font-medium">{m.postmovo_notify_digest()}</h2>
+				<p class="mt-0.5 text-xs text-muted-foreground">{m.postmovo_notify_digest_body()}</p>
+				<div class="mt-3 grid gap-4 sm:grid-cols-2">
+					<div class="space-y-2">
+						<label class="text-sm font-medium" for="notification-digest-time">
+							{m.notifications_digest_time()}
+						</label>
+						<Input
+							id="notification-digest-time"
+							bind:value={digestTime}
+							type="time"
+							onchange={scheduleSave}
+						/>
+					</div>
+					<div class="space-y-2">
+						<label class="text-sm font-medium" for="notification-digest-timezone">
+							{m.common_timezone()}
+						</label>
+						<TimezoneSelect
+							id="notification-digest-timezone"
+							bind:value={digestTimezone}
+							onchange={scheduleSave}
+						/>
+					</div>
 				</div>
-				<div class="space-y-2">
-					<label class="text-sm font-medium" for="notification-digest-timezone">
-						{m.common_timezone()}
-					</label>
-					<TimezoneSelect
-						id="notification-digest-timezone"
-						bind:value={digestTimezone}
-						onchange={scheduleSave}
-					/>
-				</div>
-			</div>
+			</section>
 		{/if}
 
 		<NotificationMutes {workspaceID} {workspaceName} {notify} queryStatus="parent" />

@@ -266,7 +266,7 @@ func TestPlansCountLimitsOnIdeasTagsAndAPIKeys(t *testing.T) {
 	key("expired", "", time.Time{}, now.Add(-time.Hour))
 	key("app", "op_app_client", time.Time{}, time.Time{})
 	key("assistant", "", time.Time{}, time.Time{})
-	for index := range postmovoplans.MaxAPIKeys - 1 {
+	for index := range postmovoplans.TeamAPIKeys - 1 {
 		key(fmt.Sprintf("key-%d", index), "", time.Time{}, now.Add(time.Hour))
 	}
 	require.NoError(t, plans.CheckAPIKeys(ctx, "user-1"))

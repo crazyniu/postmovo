@@ -1,0 +1,302 @@
+<script lang="ts">
+	// PostMovo fork: Settings › Plans and billing, after Buffer's Billing page:
+	// the plan in a card of rows, where invoices go, and the invoices. Changing
+	// the plan opens the "Change your plan" dialog instead of another page.
+	import { LayoutGrid, Layers, MoreVertical, ShoppingCart, Sparkles, Users } from '@lucide/svelte';
+	import { Button } from '@openpost/ui/components/button';
+	import * as DropdownMenu from '@openpost/ui/components/dropdown-menu';
+	import { Input } from '@openpost/ui/components/input';
+	import { Label } from '@openpost/ui/components/label';
+	import { resolveAppPath } from '#lib/app-path.ts';
+	import InlineNotice from '#lib/components/inline-notice.svelte';
+	import { toUserMessage } from '#lib/errors.ts';
+	import { getLocaleTag } from '#lib/i18n.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
+	import { showToast } from '#lib/toast.ts';
+	import { planDialog } from './plan-dialog-state.svelte.ts';
+	import {
+		claimTrial,
+		createPlanStanding,
+		planName,
+		setBillingEmail
+	} from './plan-standing.svelte.ts';
+	import { FREE_CHANNEL_LIMIT, TRIAL_DAYS, paidPlans, planPrice } from './plans.ts';
+	import { billingEmailChanged, planBillingLine } from './billing.ts';
+
+	const SUPPORT_URL = 'mailto:support@postmovo.com';
+	const PRICING_URL = 'https://postmovo.com/pricing';
+
+	const workspace = $derived(workspaceCtx.currentWorkspace);
+	const plan = createPlanStanding(() => workspace?.id ?? '');
+
+	const trialEnds = $derived(
+		plan.trialEndsAt
+			? new Intl.DateTimeFormat(getLocaleTag(), { dateStyle: 'long' }).format(
+					new Date(plan.trialEndsAt)
+				)
+			: ''
+	);
+	const planLine = $derived.by(() => {
+		if (plan.trialActive) return m.postmovo_billing_trial_ends({ date: trialEnds });
+		const paid = paidPlans.find((candidate) => candidate.id === plan.plan);
+		if (!plan.paid || !paid) return m.postmovo_billing_free_forever();
+		return planBillingLine(
+			plan.paidChannels,
+			plan.cycle,
+			planPrice(paid, plan.paidChannels, plan.cycle)
+		);
+	});
+	const channelsLine = $derived.by(() => {
+		const used = plan.usedChannels ?? 0;
+		if (plan.channelLimit === undefined) {
+			return m.postmovo_billing_channels_unlimited({ count: used });
+		}
+		return m.postmovo_usage_title({ used, limit: plan.channelLimit });
+	});
+	const usersLine = $derived(
+		plan.memberLimit === undefined
+			? m.postmovo_billing_users_unlimited({ used: plan.members })
+			: m.postmovo_billing_users_count({ used: plan.members, limit: plan.memberLimit })
+	);
+
+	let claiming = $state(false);
+	let failure = $state('');
+	async function startTrial() {
+		if (!workspace || claiming) return;
+		claiming = true;
+		failure = '';
+		try {
+			await claimTrial(workspace.id);
+		} catch (cause) {
+			failure = toUserMessage(cause, m.postmovo_plan_trial_failed());
+		} finally {
+			claiming = false;
+		}
+	}
+
+	// The field follows the stored address until the person types.
+	let emailDraft = $state<string | undefined>(undefined);
+	const email = $derived(emailDraft ?? plan.billingEmail);
+	const emailDirty = $derived(billingEmailChanged(email, plan.billingEmail));
+	let savingEmail = $state(false);
+	let emailFailure = $state('');
+	async function saveEmail(event: SubmitEvent) {
+		event.preventDefault();
+		if (!workspace || savingEmail || !emailDirty) return;
+		savingEmail = true;
+		emailFailure = '';
+		try {
+			await setBillingEmail(workspace.id, email.trim());
+			emailDraft = undefined;
+			showToast(m.postmovo_billing_email_saved());
+		} catch (cause) {
+			emailFailure = toUserMessage(cause, m.postmovo_billing_email_failed());
+		} finally {
+			savingEmail = false;
+		}
+	}
+</script>
+
+{#snippet mark(Icon: typeof Layers)}
+	<span
+		class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground"
+		aria-hidden="true"><Icon class="size-5" /></span
+	>
+{/snippet}
+
+<div class="mx-auto flex w-full max-w-3xl flex-col gap-8" data-testid="billing-panel">
+	{#if plan.loaded && !plan.enabled}
+		<InlineNotice tone="info" message={m.postmovo_plan_no_limits()} />
+	{:else}
+		<section aria-labelledby="billing-plan">
+			<div class="mb-3 flex items-center gap-2">
+				<h2 id="billing-plan" class="min-w-0 flex-1 text-base font-semibold">
+					{m.purchase_choice_heading()}
+				</h2>
+				<Button
+					variant="outline"
+					class="[@media(pointer:coarse)]:min-h-11"
+					onclick={() => planDialog.show()}
+					data-testid="billing-change-plan">{m.settings_instance_change_plan()}</Button
+				>
+				<DropdownMenu.Root>
+					<DropdownMenu.Trigger>
+						{#snippet child({ props })}
+							<Button
+								{...props}
+								variant="outline"
+								size="icon"
+								class="[@media(pointer:coarse)]:size-11"
+								aria-label={m.postmovo_billing_more()}
+								data-testid="billing-more"><MoreVertical class="size-4" /></Button
+							>
+						{/snippet}
+					</DropdownMenu.Trigger>
+					<DropdownMenu.Content align="end">
+						<DropdownMenu.Item>
+							{#snippet child({ props })}
+								<a {...props} href={PRICING_URL} target="_blank" rel="noreferrer"
+									>{m.postmovo_plan_compare()}</a
+								>
+							{/snippet}
+						</DropdownMenu.Item>
+						<DropdownMenu.Item>
+							{#snippet child({ props })}
+								<a {...props} href={SUPPORT_URL}>{m.app_error_support()}</a>
+							{/snippet}
+						</DropdownMenu.Item>
+					</DropdownMenu.Content>
+				</DropdownMenu.Root>
+			</div>
+
+			<div class="divide-y rounded-xl border" data-testid="billing-plan-card">
+				<div class="flex items-center gap-4 p-4">
+					{@render mark(Layers)}
+					<div class="min-w-0 flex-1">
+						<h3 class="font-medium">{m.purchase_choice_heading()}</h3>
+						<p
+							class="mt-0.5 flex flex-wrap items-center gap-2 text-sm text-muted-foreground"
+							data-testid="billing-plan-line"
+						>
+							<span
+								class="rounded-md bg-success/15 px-2 py-0.5 text-xs font-semibold text-success-foreground"
+								>{planName(plan.plan)}</span
+							>
+							{#if plan.trialActive}
+								<span class="rounded-md bg-muted px-2 py-0.5 text-xs font-semibold text-foreground"
+									>{m.settings_billing_status_trialing()}</span
+								>
+							{/if}
+							{planLine}
+						</p>
+					</div>
+				</div>
+				{#if plan.trialActive}
+					<div class="flex items-center gap-4 p-4">
+						{@render mark(ShoppingCart)}
+						<div class="min-w-0 flex-1">
+							<h3 class="font-medium">{m.postmovo_billing_first_bill()}</h3>
+							<p class="mt-0.5 text-sm text-muted-foreground">
+								{m.postmovo_billing_first_bill_body()}
+							</p>
+						</div>
+					</div>
+				{:else if plan.trialAvailable}
+					<div class="flex flex-wrap items-center gap-4 p-4" data-testid="billing-trial-offer">
+						{@render mark(Sparkles)}
+						<div class="min-w-0 flex-1 basis-56">
+							<h3 class="font-medium">{m.postmovo_plan_trial_offer_title({ days: TRIAL_DAYS })}</h3>
+							<p class="mt-0.5 text-sm text-muted-foreground">
+								{plan.canManage
+									? m.postmovo_plan_trial_offer_body()
+									: m.postmovo_plan_trial_ask_admin()}
+							</p>
+						</div>
+						{#if plan.canManage}
+							<Button
+								variant="focal"
+								class="[@media(pointer:coarse)]:min-h-11"
+								disabled={claiming}
+								onclick={startTrial}
+								data-testid="billing-trial-start">{m.postmovo_plan_trial_start()}</Button
+							>
+						{/if}
+					</div>
+				{/if}
+				<div class="flex flex-wrap items-center gap-4 p-4">
+					{@render mark(LayoutGrid)}
+					<div class="min-w-0 flex-1 basis-40">
+						<h3 class="font-medium">{m.postmovo_sidebar_channels()}</h3>
+						<p class="mt-0.5 text-sm text-muted-foreground" data-testid="billing-channels">
+							{channelsLine}
+						</p>
+					</div>
+					<Button
+						variant="outline"
+						size="sm"
+						class="[@media(pointer:coarse)]:min-h-11"
+						href={resolveAppPath('/settings?tab=channels')}
+						>{m.postmovo_billing_manage_channels()}</Button
+					>
+				</div>
+				<div class="flex flex-wrap items-center gap-4 p-4">
+					{@render mark(Users)}
+					<div class="min-w-0 flex-1 basis-40">
+						<h3 class="font-medium">{m.settings_instance_users()}</h3>
+						<p class="mt-0.5 text-sm text-muted-foreground" data-testid="billing-users">
+							{usersLine}
+						</p>
+					</div>
+					<Button
+						variant="outline"
+						size="sm"
+						class="[@media(pointer:coarse)]:min-h-11"
+						href={resolveAppPath('/settings?tab=members')}
+						>{m.postmovo_billing_manage_team()}</Button
+					>
+				</div>
+			</div>
+			{#if failure}
+				<InlineNotice tone="error" message={failure} class="mt-3" />
+			{/if}
+			{#if plan.trialActive}
+				<p class="mt-3 text-sm text-muted-foreground">
+					{m.postmovo_plan_trial_after({ count: FREE_CHANNEL_LIMIT })}
+				</p>
+			{/if}
+			<p class="mt-4 text-sm text-muted-foreground">
+				{m.postmovo_billing_need_help()}
+				<a
+					class="font-medium text-primary underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+					href={SUPPORT_URL}>{m.postmovo_billing_talk_support()}</a
+				>
+			</p>
+		</section>
+
+		{#if plan.canManage}
+			<section class="border-t pt-8" aria-labelledby="billing-email">
+				<h2 id="billing-email" class="text-base font-semibold">
+					{m.postmovo_billing_email_title()}
+				</h2>
+				<form class="mt-3 rounded-xl border p-4" onsubmit={saveEmail}>
+					<p class="text-sm text-muted-foreground">{m.postmovo_billing_email_body()}</p>
+					<Label class="sr-only" for="billing-email-input">{m.postmovo_billing_email_label()}</Label
+					>
+					<div class="mt-3 flex flex-wrap gap-2">
+						<Input
+							id="billing-email-input"
+							type="email"
+							autocomplete="email"
+							class="min-w-0 flex-1 basis-60 [@media(pointer:coarse)]:min-h-11"
+							placeholder="billing@company.com"
+							value={email}
+							oninput={(event) => (emailDraft = event.currentTarget.value)}
+							data-testid="billing-email-input"
+						/>
+						<Button
+							type="submit"
+							variant="focal"
+							class="[@media(pointer:coarse)]:min-h-11"
+							disabled={!emailDirty || savingEmail}
+							data-testid="billing-email-save">{m.common_save()}</Button
+						>
+					</div>
+					{#if emailFailure}
+						<InlineNotice tone="error" message={emailFailure} class="mt-3" />
+					{/if}
+				</form>
+			</section>
+		{/if}
+
+		<section class="border-t pt-8" aria-labelledby="billing-invoices">
+			<h2 id="billing-invoices" class="text-base font-semibold">{m.postmovo_billing_invoices()}</h2>
+			<p
+				class="mt-3 rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground"
+				data-testid="billing-invoices-empty"
+			>
+				{m.postmovo_billing_invoices_empty()}
+			</p>
+		</section>
+	{/if}
+</div>

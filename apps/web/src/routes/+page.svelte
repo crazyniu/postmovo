@@ -10,6 +10,11 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { sidebarPreferences } from '#lib/stores/sidebar-preferences.svelte.ts';
 	import { appEntryPath } from '#lib/app-navigation.ts';
+	import { personalPreferences } from '#lib/postmovo/preferences/personal.svelte.ts';
+
+	function entryPath(entry: ReturnType<typeof appEntryPath>) {
+		return entry === '/home' ? personalPreferences.landingPath : entry;
+	}
 
 	const openComposer = sidebarPreferences.shouldOpenComposer(page.url.search !== '');
 	if (openComposer) sidebarPreferences.requestComposer();
@@ -23,7 +28,8 @@
 	$effect(() => {
 		const workspace = workspaceCtx.currentWorkspace;
 		if (!openComposer || (workspace && !workspace.can_edit))
-			void goto(resolveAppPath(appEntryPath(workspace)), { replaceState: true });
+			// PostMovo fork: Home gives way to the person's landing page.
+			void goto(resolveAppPath(entryPath(appEntryPath(workspace))), { replaceState: true });
 	});
 </script>
 

@@ -43,6 +43,8 @@ type APITokenResponse struct {
 	RevokedAt          *string `json:"revoked_at,omitempty" doc:"Revocation time"`
 	CreatedAt          string  `json:"created_at" doc:"Creation time"`
 	Status             string  `json:"status" enum:"active,expired,revoked" doc:"Current token status"`
+	// PostMovo fork: tells an app's or AI assistant's connection from a key the person made.
+	ClientID string `json:"client_id,omitempty" doc:"Client the token was issued to; empty for a key the person created"`
 }
 
 type ListAPITokensOutput struct {
@@ -277,6 +279,7 @@ func apiTokenResponse(token models.APIToken) APITokenResponse {
 		RevokedAt:          optionalTime(token.RevokedAt),
 		CreatedAt:          token.CreatedAt.UTC().Format(time.RFC3339),
 		Status:             status,
+		ClientID:           token.ClientID,
 	}
 }
 
