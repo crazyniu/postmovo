@@ -37,7 +37,13 @@ const uncompiledRuneCall =
   /\$(?:state|derived|effect|props|bindable|inspect|host)(?:\.[A-Za-z]+)?\s*\(/;
 
 export async function validateCompiledWorkerRunes(workerDirectory) {
-  const entries = await readdir(workerDirectory, { recursive: true, withFileTypes: true });
+  // PostMovo fork: the app builds no workers since the Studio editors left.
+  const entries = await readdir(workerDirectory, { recursive: true, withFileTypes: true }).catch(
+    (error) => {
+      if (error?.code === "ENOENT") return [];
+      throw error;
+    },
+  );
   const invalidFiles = [];
   for (const entry of entries) {
     if (!entry.isFile() || !entry.name.endsWith(".js")) continue;
@@ -92,9 +98,10 @@ export async function runFrontendViteBuild() {
   await validateCompiledWorkerRunes(
     path.join(repositoryRoot, "apps/web/build/_app/immutable/workers"),
   );
-  await uploadPostHogWorkerSourceMaps(
-    path.join(repositoryRoot, "apps/web/build/_app/immutable/workers"),
-  );
+  const workerDirectory = path.join(repositoryRoot, "apps/web/build/_app/immutable/workers");
+  if ((await readdir(workerDirectory).catch(() => [])).length > 0) {
+    await uploadPostHogWorkerSourceMaps(workerDirectory);
+  }
 }
 
 const isEntrypoint =
