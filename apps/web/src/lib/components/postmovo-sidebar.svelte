@@ -47,7 +47,6 @@
 	import { getPlatformName } from '#lib/utils.ts';
 	import ReorderList from './reorder-list.svelte';
 	import SidebarViews from '#lib/postmovo/views/sidebar-views.svelte';
-	import StreakButton from '#lib/postmovo/scorecard/streak-button.svelte';
 	import { saveChannelOrder } from '#lib/postmovo/channels/channel-order.ts';
 	import AccountMenu from '#lib/postmovo/account/account-menu.svelte';
 	import ChannelUsageCard from '#lib/postmovo/billing/channel-usage-card.svelte';
@@ -131,8 +130,8 @@
 	const paused = $derived(new Set((pauses.data ?? []).map((pause) => pause.social_account_id)));
 	// Channels the plan locks: over its count, or X on Free.
 	const plan = createPlanStanding(() => workspaceId);
-	// One mark beside the logo, as Buffer: the streak. Notifications open from
-	// the account menu, and the workspace button carries a dot while any are unread.
+	// Notifications open from the account menu, and the workspace button
+	// carries a dot while any are unread.
 	const unreadNotifications = $derived(notificationInbox.snapshot(workspaceId).unreadCount);
 	// Buffer names the plan under the organization.
 	const footerLabel = $derived(
@@ -143,14 +142,6 @@
 			: plan.trialActive
 				? m.postmovo_plan_trial_label()
 				: m.postmovo_plan_named({ plan: planName(plan.plan) })
-	);
-	// The streak's "Set a posting goal" opens the goal editor of the first
-	// channel the plan lets this workspace post to.
-	const goalChannel = $derived(channels.find((channel) => !plan.locked.has(channel.id)));
-	const goalHref = $derived(
-		goalChannel
-			? `/publications?channel=${encodeURIComponent(goalChannel.id)}&goal=set`
-			: '/settings?tab=channels'
 	);
 	const queuedTotal = $derived(
 		channels.reduce((total, channel) => total + (queued.get(channel.id) ?? 0), 0)
@@ -296,21 +287,17 @@
 			/>
 		</Sidebar.Content>
 	{:else}
-		<Sidebar.Header class="gap-3 p-3" data-testid="app-sidebar">
-			<div class="flex items-center gap-0.5 group-data-[collapsible=icon]:flex-col">
-				<a
-					href={resolve('/home')}
-					class="flex min-h-9 min-w-0 flex-1 items-center gap-1.5 rounded-md px-1 text-base font-bold tracking-tight focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none"
-					aria-label={m.app_branding_home({ name: appBranding.profile.display_name })}
-					data-testid="sidebar-home-brand"
-				>
-					<Logo width={24} height={24} decorative />
-					<BrandName class="group-data-[collapsible=icon]:hidden" />
-				</a>
-				{#if !confined}
-					<StreakButton {goalHref} onnavigate={() => sidebar.setOpenMobile(false)} />
-				{/if}
-			</div>
+		<Sidebar.Header class="gap-4 px-3 pt-4 pb-3" data-testid="app-sidebar">
+			<!-- The logo alone, its mark on the column of the menu's icons. -->
+			<a
+				href={resolve('/home')}
+				class="flex min-h-9 min-w-0 items-center gap-2 self-start rounded-md px-2 text-lg font-bold tracking-tight group-data-[collapsible=icon]:self-center group-data-[collapsible=icon]:px-0 focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none"
+				aria-label={m.app_branding_home({ name: appBranding.profile.display_name })}
+				data-testid="sidebar-home-brand"
+			>
+				<Logo width={26} height={26} decorative />
+				<BrandName class="group-data-[collapsible=icon]:hidden" />
+			</a>
 			{#if workspace?.can_edit}
 				<a
 					href={resolve('/')}

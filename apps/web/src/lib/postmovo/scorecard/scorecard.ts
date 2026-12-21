@@ -39,27 +39,6 @@ export function scorecardQueryOptions(workspaceId: string, timeZone: string, wee
 	};
 }
 
-// The streak shows once something was ever sent in the weeks the server reads.
-export function hasStreakHistory(streak: Scorecard['streak'] | undefined) {
-	if (!streak) return false;
-	return streak.weeks > 0 || (streak.history ?? []).some((week) => week.sent > 0);
-}
-
-// What keeps the streak going, for the sidebar popover.
-export type StreakState = 'on-track' | 'at-risk' | 'start';
-export function streakState(streak: Scorecard['streak']): StreakState {
-	if (streak.on_track) return 'on-track';
-	return streak.weeks > 0 ? 'at-risk' : 'start';
-}
-
-// The weekday a week ends on, for "send a post by Sunday": the day before the
-// next week starts. weekStart is a YYYY-MM-DD date.
-export function weekEndDay(weekStart: string, locale: string): string {
-	const date = new Date(`${weekStart}T12:00:00Z`);
-	date.setUTCDate(date.getUTCDate() + 6);
-	return date.toLocaleDateString(locale, { weekday: 'long', timeZone: 'UTC' });
-}
-
 // The comment score's parts, each 0 to 1, as the server weighs them: answered
 // share, speed (full within a day, none after two) and days with a reply.
 export type ScoreParts = { rate: number; speed: number; consistency: number };

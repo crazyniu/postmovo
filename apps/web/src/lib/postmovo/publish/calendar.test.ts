@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+	byHour,
 	calendarDays,
 	calendarEntries,
+	calendarGroups,
+	monthWeeks,
+	type CalendarPost,
 	hourInZone,
 	quarterFromOffset,
 	renditionTitle,
@@ -194,5 +198,63 @@ describe('Publish calendar', () => {
 			'Second'
 		);
 		expect(renditionTitle({ segments: null })).toBe('');
+	});
+
+	it('shows a post once with every channel that shares its minute and state', () => {
+		type Fixture = CalendarPost<{ id: string }, { id: string }>;
+		const post = (id: string, rendition: string, at: string, status: Fixture['status']) =>
+			({
+				kind: 'post',
+				key: `${id}:${rendition}`,
+				at,
+				status,
+				publication: { id },
+				rendition: { id: rendition }
+			}) satisfies Fixture;
+		const groups = calendarGroups([
+			post('p1', 'ig', '2026-12-18T09:00:00Z', 'queued'),
+			post('p1', 'fb', '2026-12-18T09:00:20Z', 'queued'),
+			// Its own time: a second entry for the same post.
+			post('p1', 'yt', '2026-12-18T11:00:00Z', 'queued'),
+			post('p2', 'ig', '2026-12-18T09:00:00Z', 'published'),
+			// Failed beside a channel that went out: its own entry.
+			post('p2', 'fb', '2026-12-18T09:00:00Z', 'failed')
+		]);
+
+		expect(groups).toHaveLength(4);
+		expect(groups.map((group) => group.renditions.map((rendition) => rendition.id))).toEqual([
+			['ig', 'fb'],
+			['yt'],
+			['ig'],
+			['fb']
+		]);
+		expect(new Set(groups.map((group) => group.key)).size).toBe(4);
+		expect(groups[0].rendition.id).toBe('ig');
+	});
+
+	it('leaves out a last week that lies wholly in the next month', () => {
+		// February 2026 starts on a Sunday: four weeks hold it all.
+		const february = calendarDays('2026-02-10', 'month', 0);
+		expect(february).toHaveLength(42);
+		expect(monthWeeks(february, '2026-02-10')).toHaveLength(28);
+		// December 2026 from Sunday: five weeks, the sixth is January.
+		const december = monthWeeks(calendarDays('2026-12-21', 'month', 0), '2026-12-21');
+		expect(december).toHaveLength(35);
+		expect(december.at(-1)).toBe('2027-01-02');
+	});
+
+	it('lists a day by hour in the workspace time zone', () => {
+		const hours = byHour(
+			[
+				{ at: '2026-12-18T01:30:00Z' },
+				{ at: '2026-12-18T00:05:00Z' },
+				{ at: '2026-12-18T01:45:00Z' }
+			],
+			'Asia/Taipei'
+		);
+		expect(hours.map((group) => [group.hour, group.items.length])).toEqual([
+			[8, 1],
+			[9, 2]
+		]);
 	});
 });
