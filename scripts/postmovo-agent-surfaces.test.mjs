@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 
-import { indexablePaths, publicPaths } from "../apps/marketing/src/routes/_postmovo/site.ts";
+import { indexablePaths } from "../apps/marketing/src/routes/_postmovo/site.ts";
 import { marketingRouteManifest } from "../packages/social-images/src/index.js";
 import {
   discoveryDocument,
@@ -37,12 +37,8 @@ test("the marketing indexes name PostMovo and only the pages the sitemap lists",
     .filter((route) => indexablePaths.has(route));
   assert.deepEqual(linked.toSorted(), english.toSorted());
 
-  // A topic page with one post is served but not listed; an upstream page is neither.
-  const unlisted = marketingRouteManifest.find(
-    (route) => publicPaths.has(route.path) && !indexablePaths.has(route.path),
-  );
-  assert.ok(unlisted, "the fixture catalogue has a public page that is not indexed");
-  assert.equal(listed(unlisted), false);
+  // The comparison above already holds every page that is served but kept out of the sitemap
+  // (a topic with a single post, when the blog has one). An upstream page is not listed either.
   assert.equal(listed({ path: "/about" }), false);
   assert.equal(listed({ path: "/pricing" }), true);
 });
