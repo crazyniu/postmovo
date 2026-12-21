@@ -644,7 +644,6 @@
 		</Sidebar.Content>
 
 		<ChannelUsageCard />
-		<PlanDialog />
 	{/if}
 	<Sidebar.Footer
 		class="flex-row items-center gap-1 p-3 group-data-[collapsible=icon]:flex-col"
@@ -716,6 +715,8 @@
 </Sidebar.Root>
 
 <CreateWorkspaceDialog bind:open={createWorkspaceOpen} />
+<!-- Settings pages open the plans too, so the dialog lives outside the navigation. -->
+<PlanDialog />
 {#if ConnectDialog}
 	<ConnectDialog bind:open={connectOpen} onConnected={() => ui.refreshWorkspaceSetup()} />
 {/if}
