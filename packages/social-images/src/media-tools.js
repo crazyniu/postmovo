@@ -152,14 +152,6 @@ export function mediaToolThumbnailTone(slug) {
 
 export const mediaTools = [
   {
-    slug: "background-remover",
-    name: "Background remover",
-    title: "Free background remover, full-resolution PNG - OpenPost",
-    description:
-      "Remove an image background in your browser. Download or copy a full-resolution transparent PNG, free and without a watermark.",
-    category: "Images",
-  },
-  {
     slug: "image-color-picker",
     name: "Image color picker",
     title: "Free image color picker and palette extractor - OpenPost",
@@ -182,14 +174,6 @@ export const mediaTools = [
     description:
       "Choose an icon, set its colors and background, and download your logo as PNG or SVG. Free, with no account or watermark.",
     category: "Images",
-  },
-  {
-    slug: "quick-cut",
-    name: "Quick Cut",
-    title: "Free video trimmer and cutter - OpenPost Quick Cut",
-    description:
-      "Trim and join compatible video segments locally with Quick Cut. A separate, focused tool for cuts without re-encoding.",
-    category: "Video",
   },
   {
     slug: "image-converter",

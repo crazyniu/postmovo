@@ -24,31 +24,6 @@ interface ToolGuides {
 	[slug: string]: ToolGuide;
 }
 const guides: ToolGuides = {
-	'background-remover': {
-		steps: [
-			'Choose an image, drop it here, or paste one from your clipboard.',
-			'Wait for the background-removal model to load and process the image.',
-			'Review the cutout, then download a transparent PNG or copy it where supported.'
-		],
-		sections: [
-			{
-				title: 'A transparent image at the original dimensions',
-				paragraphs: [
-					'Use a cutout for a product photo, profile picture, thumbnail, or social post. The download keeps your image dimensions. The model estimates the edge on a processing copy, then applies the mask to the original image. It does not invent missing detail.',
-					'Fine hair, glass, and low-contrast edges can need further editing. Review the result on both a light and dark background before using it. Large images need more device memory.'
-				]
-			}
-		],
-		privacy:
-			'Your image stays on your device. The browser downloads the background-removal model on first use; this can take time and data. Processing runs locally, not on an upload server.',
-		questions: [
-			{
-				question: 'Why does the first image take longer?',
-				answer:
-					'The browser needs to download the model before it can remove a background. Later runs can reuse cached model files. Keep the tab open while processing.'
-			}
-		]
-	},
 	'image-color-picker': {
 		steps: [
 			'Open or paste an image.',
@@ -100,24 +75,6 @@ const guides: ToolGuides = {
 				paragraphs: [
 					'Make an icon-based logo for a project, avatar, or social account. Set the icon color, size, rotation, and outline, then choose a background and corner shape.',
 					'PNG is ready to use in posts. SVG stays sharp when resized. Library icons are shared artwork, not exclusive trademarks. Check that your finished mark is suitable for your business before adopting it.'
-				]
-			}
-		]
-	},
-	'quick-cut': {
-		steps: [
-			'Open Quick trim and choose one or more local videos.',
-			'Mark the parts to remove and extract them; cuts snap to keyframes.',
-			'Export your cut without re-encoding or adding a watermark.'
-		],
-		privacy:
-			'Quick trim runs in the OpenPost Video Editor without requiring an account. Local projects and source files stay in a folder you choose. The export explains whether it can skip re-encoding and why not.',
-		sections: [
-			{
-				title: 'Quick trim or a full edit?',
-				paragraphs: [
-					'Quick trim is the Video Editor set up for trimming: your recordings back to back, cuts snapping to keyframes, and an export that copies the original video instead of recompressing it.',
-					'Use the full Video Editor for captions, overlays, effects, and composed timelines. Stream-copy cuts depend on keyframes and format compatibility, so a lossless boundary may differ from the exact frame you selected. Review the exported result.'
 				]
 			}
 		]

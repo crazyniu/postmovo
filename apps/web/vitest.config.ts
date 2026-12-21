@@ -38,7 +38,6 @@ export default defineConfig({
 					// Prebundle browser test dependencies so fresh CI runners do not trigger
 					// mid-test Vite optimizer reloads.
 					include: [
-						'gifenc',
 						'modern-screenshot',
 						'bits-ui',
 						'@tanstack/svelte-query',

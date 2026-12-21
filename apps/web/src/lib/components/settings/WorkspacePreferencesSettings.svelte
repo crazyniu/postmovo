@@ -16,12 +16,9 @@
 	import { workspaceDeletionPreviewQueryOptions } from '@openpost/query-catalog';
 	import { toUserMessage } from '#lib/errors.ts';
 	import { getAuthenticatedMediaURL } from '#lib/media-url.ts';
-	import { queryImageEditorBrandKit } from '#lib/query/image-editor.ts';
-	import { queryClient } from '#lib/query/client.ts';
 	import { featureVisibilityQueryOptions } from '#lib/postmovo/shell.ts';
 	import { settingsSectionShown } from '#lib/postmovo/settings-areas.ts';
 	import { workspaceSettingsQueryAPI } from '#lib/query/workspace-settings.ts';
-	import type { ImageEditorBrandKit } from '#lib/image-editor/types.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { getOptionalUnsavedChanges } from '#lib/unsaved-changes.svelte.ts';
 	import { showToast } from '#lib/toast.ts';
@@ -36,9 +33,6 @@
 		onDelete: () => void;
 	} = $props();
 	let imagePickerOpen = $state(false);
-	let brandColors = $state.raw<ImageEditorBrandKit['colors']>([]);
-	let loadedWorkspaceID = '';
-	let requestSequence = 0;
 	let saving = $state(false);
 	let nameTouched = $state(false);
 	const unsavedChanges = getOptionalUnsavedChanges();
@@ -66,20 +60,6 @@
 	const nameError = $derived(
 		workspaceCtx.settings.name.trim() ? '' : m.settings_workspace_name_required()
 	);
-
-	async function loadBrandColors(workspaceID: string) {
-		const sequence = ++requestSequence;
-		loadedWorkspaceID = workspaceID;
-		// PostMovo fork: the brand kit is hidden from customers, so skip its request.
-		const visibility = await queryClient
-			.fetchQuery(featureVisibilityQueryOptions())
-			.catch(() => null);
-		const kit = visibility?.hidden?.includes('brand_kit')
-			? null
-			: await queryImageEditorBrandKit(workspaceID).catch(() => null);
-		if (sequence !== requestSequence) return;
-		brandColors = kit?.colors ?? [];
-	}
 
 	async function saveSettings() {
 		nameTouched = true;
@@ -128,11 +108,6 @@
 	}
 
 	$effect(() => {
-		const workspaceID = workspaceCtx.currentWorkspace?.id ?? '';
-		if (workspaceID && workspaceID !== loadedWorkspaceID) void loadBrandColors(workspaceID);
-	});
-
-	$effect(() => {
 		unsavedChanges?.set(
 			'workspace-settings',
 			workspaceCtx.settingsDirty,
@@ -151,7 +126,6 @@
 		maxSelection={1}
 		multiple={false}
 		purpose="media_library"
-		showCreate={false}
 		initialMode="upload"
 		autoConfirmUploads={true}
 		title={m.settings_workspace_image_url()}
@@ -235,7 +209,6 @@
 							id="workspace-color"
 							label={m.settings_workspace_color()}
 							value={workspaceCtx.settings.color}
-							{brandColors}
 							onChange={(color) => (workspaceCtx.settings.color = color)}
 						/>
 					</div>

@@ -8,12 +8,9 @@
 	import LinkedInFormatter from '../../_components/tools/LinkedInFormatter.svelte';
 	import PostingPlanner from '../../_components/tools/PostingPlanner.svelte';
 	import PreviewGenerator from '../../_components/tools/PreviewGenerator.svelte';
-	import ImageEditorLauncher from '../../_components/tools/ImageEditorLauncher.svelte';
 	import ThreadSplitter from '../../_components/tools/ThreadSplitter.svelte';
 	import ToolPageShell from '../../_components/tools/ToolPageShell.svelte';
 	import UtmLinkBuilder from '../../_components/tools/UtmLinkBuilder.svelte';
-	import VideoEditorLauncher from '../../_components/tools/VideoEditorLauncher.svelte';
-	import QuickCutLauncher from '../../_components/tools/QuickCutLauncher.svelte';
 	import {
 		browserExtensions,
 		imageConversions,
@@ -54,11 +51,7 @@
 		</p>
 	{/if}
 	<ToolPageShell {slug}>
-		{#if slug === 'social-media-video-editor'}
-			<VideoEditorLauncher />
-		{:else if slug === 'social-media-image-editor'}
-			<ImageEditorLauncher />
-		{:else if slug === 'multi-platform-character-counter'}
+		{#if slug === 'multi-platform-character-counter'}
 			<CharacterCounter />
 		{:else if slug === 'post-preview-generator' || previewTool}
 			{#key slug}<PreviewGenerator initialPlatform={previewTool?.platform} />{/key}
@@ -72,17 +65,12 @@
 			<PostingPlanner />
 		{:else if slug === 'utm-link-builder'}
 			<UtmLinkBuilder />
-		{:else if slug === 'quick-cut'}
-			<QuickCutLauncher />
 		{:else if mediaTool}
 			{#await import('../../_components/tools/MediaConverter.svelte')}{@render loadingTool()}{:then module}{#key slug}<module.default
 						tool={mediaTool}
 					/>{/key}{:catch}{@render failedTool()}{/await}
 		{:else if slug === 'logo-maker'}
 			{#await import('../../_components/tools/LogoMaker.svelte')}{@render loadingTool()}{:then module}<module.default
-				/>{:catch}{@render failedTool()}{/await}
-		{:else if slug === 'background-remover'}
-			{#await import('../../_components/tools/BackgroundRemover.svelte')}{@render loadingTool()}{:then module}<module.default
 				/>{:catch}{@render failedTool()}{/await}
 		{:else if slug === 'image-color-picker'}
 			{#await import('../../_components/tools/ImageColorPicker.svelte')}{@render loadingTool()}{:then module}<module.default

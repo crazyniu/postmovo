@@ -55,7 +55,6 @@
 		{accept}
 		multiple={false}
 		maxSelection={1}
-		showCreate={false}
 		title={label}
 		currentSelection={mediaId ? [mediaId] : []}
 		onConfirm={(ids) => {

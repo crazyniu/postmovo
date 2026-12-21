@@ -20,11 +20,9 @@
 	let category = $state<Category>('All tools');
 	let query = $state('');
 	const summaries = new Map([
-		['background-remover', 'Erase the background and download a transparent PNG.'],
 		['image-color-picker', 'Pick a color, copy its code, or extract a palette.'],
 		['paste-image', 'Paste an image from your clipboard and download it as a file.'],
 		['logo-maker', 'Choose an icon and colors. Download your logo as PNG or SVG.'],
-		['quick-cut', 'Trim and join compatible video segments without re-encoding.'],
 		['video-converter', 'Change video containers and codecs on your device.'],
 		['mp4-to-mkv', 'Move compatible MP4 tracks into a Matroska container.'],
 		['mkv-to-mp4', 'Save the primary MKV tracks in an MP4 container.'],
@@ -45,11 +43,7 @@
 		['extract-audio-from-video', 'Save a video soundtrack as an audio file.'],
 		['media-info', 'Check codecs, dimensions, duration and audio channels.']
 	]);
-	const featured = [
-		'social-media-image-editor',
-		'social-media-video-editor',
-		'post-preview-generator'
-	];
+	const featured = ['post-preview-generator'];
 	const imageConversionSummary = 'Convert PNG, JPEG, and WebP images at their original size.';
 	const directoryTools = tools
 		.map((tool) => {

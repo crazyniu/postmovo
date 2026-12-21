@@ -54,7 +54,6 @@ describe('settings destinations by role', () => {
 			...personal,
 			'general',
 			'appearance',
-			'brand',
 			'schedule',
 			'members',
 			'channels',
@@ -82,7 +81,6 @@ describe('settings destinations by role', () => {
 	it('shows an Organization member only the Workspace destinations their role can use', () => {
 		expect(visible(access(member('editor', 'member')))).toEqual([
 			...personal,
-			'brand',
 			'members',
 			'channels',
 			'channel-groups',
@@ -100,7 +98,6 @@ describe('settings destinations by role', () => {
 			...personal,
 			'general',
 			'appearance',
-			'brand',
 			'schedule',
 			'members',
 			'channels',
@@ -149,7 +146,7 @@ describe('normalizeSettingsTab', () => {
 		expect(normalizeSettingsTab(null, access(member('admin', 'owner')))).toBe('general');
 		expect(normalizeSettingsTab('ownership', access(member('admin', 'admin')))).toBe('people');
 		expect(normalizeSettingsTab(null, access(member('viewer', 'member')))).toBe('members');
-		expect(normalizeSettingsTab('schedule', access(member('editor', 'member')))).toBe('brand');
+		expect(normalizeSettingsTab('schedule', access(member('editor', 'member')))).toBe('members');
 		expect(normalizeSettingsTab('general', access(member('viewer', 'member')))).toBe('members');
 		expect(normalizeSettingsTab('audit', access(member('editor', 'member')))).toBe('members');
 		expect(normalizeSettingsTab('nonsense', access(member('viewer', 'member')))).toBe('members');

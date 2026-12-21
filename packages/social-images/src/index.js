@@ -98,20 +98,6 @@ const toolPages = [
   ...previewTools,
   ...mediaTools,
   {
-    slug: "social-media-video-editor",
-    name: "Social media video editor",
-    title: "Free social media video editor - OpenPost Video Editor",
-    description:
-      "Record or import footage, edit it for four social formats, and export your video without a watermark. Free in your browser, with no account.",
-  },
-  {
-    slug: "social-media-image-editor",
-    name: "Social media image editor",
-    title: "Free social media image editor - OpenPost Image Editor",
-    description:
-      "Create social posts, carousel pages, Story slides, and thumbnails in your browser. Free to use, with no account and no watermark.",
-  },
-  {
     slug: "multi-platform-character-counter",
     name: "Multi-platform character counter",
     title: "Free social media character counter - OpenPost",

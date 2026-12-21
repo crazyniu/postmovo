@@ -7,14 +7,11 @@
 		LetterText,
 		Link,
 		MessageSquareText,
-		Scissors,
 		Split,
-		Type,
-		WandSparkles
+		Type
 	} from '@lucide/svelte';
 	import { browserExtensions, previewTools, mediaToolThumbnailTone } from '@openpost/social-images';
 	import { PlatformGlyph } from '@openpost/social-preview';
-	import ThemeImage from '../_components/ThemeImage.svelte';
 	import MediaToolThumbnail from './MediaToolThumbnail.svelte';
 	import type { MarketingToolSlug } from '../_marketing';
 
@@ -22,15 +19,7 @@
 	const extension = $derived(browserExtensions.find((item) => item.slug === slug));
 	const platform = $derived(previewTools.find((tool) => tool.slug === slug)?.platform);
 	const tone = $derived(mediaToolThumbnailTone(slug));
-	const editor = $derived(
-		slug === 'social-media-image-editor'
-			? 'image-editor'
-			: slug === 'social-media-video-editor'
-				? 'video-editor'
-				: undefined
-	);
 	const icons = new Map([
-		['background-remover', WandSparkles],
 		['paste-image', ClipboardPaste],
 		['multi-platform-character-counter', LetterText],
 		['thread-splitter', Split],
@@ -44,11 +33,10 @@
 
 <div
 	class="thumbnail"
-	class:screenshot={editor || extension}
-	class:checkerboard={slug === 'background-remover'}
+	class:screenshot={extension}
 	class:mint={slug === 'image-color-picker' || slug === 'logo-maker' || tone === 'mint'}
 	class:extension
-	class:blue={extension?.tone === 'blue' || slug === 'quick-cut' || tone === 'blue'}
+	class:blue={extension?.tone === 'blue' || tone === 'blue'}
 	class:lilac={extension?.tone === 'lilac' || tone === 'lilac'}
 	aria-hidden="true"
 >
@@ -60,14 +48,6 @@
 			height={800}
 			loading="lazy"
 			decoding="async"
-		/>
-	{:else if editor}
-		<ThemeImage
-			lightSrc={`/assets/screenshots/${editor}-light.webp`}
-			darkSrc={`/assets/screenshots/${editor}-dark.webp`}
-			alt=""
-			width={2880}
-			height={1920}
 		/>
 	{:else if platform}
 		<PlatformGlyph {platform} />
@@ -87,11 +67,6 @@
 		</div>
 	{:else if slug === 'logo-maker'}
 		<div class="logo-example"><Flower2 /><span>Bloom</span></div>
-	{:else if slug === 'quick-cut'}
-		<div class="cut-example">
-			<Scissors />
-			<div><span></span><span></span><span></span></div>
-		</div>
 	{:else if slug === 'post-preview-generator'}
 		<div class="networks">
 			<PlatformGlyph platform="x" /><PlatformGlyph platform="instagram" /><PlatformGlyph
@@ -140,16 +115,6 @@
 		object-fit: contain;
 		object-position: center;
 		border-radius: 0;
-	}
-	.checkerboard {
-		background-color: var(--background);
-		background-image: conic-gradient(
-			var(--marketing-section) 25%,
-			transparent 0 50%,
-			var(--marketing-section) 0 75%,
-			transparent 0
-		);
-		background-size: 24px 24px;
 	}
 	.mint {
 		background: var(--marketing-mint);
@@ -205,34 +170,6 @@
 		height: 40px;
 		stroke-width: 1.5;
 	}
-	.cut-example {
-		width: 65%;
-		max-width: 240px;
-		display: grid;
-		gap: 16px;
-		justify-items: center;
-	}
-	.cut-example > :global(svg) {
-		width: 28px;
-		height: 28px;
-	}
-	.cut-example > div {
-		display: flex;
-		gap: 8px;
-		width: 100%;
-		height: 32px;
-	}
-	.cut-example span {
-		width: 40%;
-		border: 1px solid currentColor;
-		border-radius: 4px;
-		background: color-mix(in oklch, currentColor 12%, transparent);
-	}
-	.cut-example span:nth-child(2) {
-		width: 20%;
-		border-style: dashed;
-		background: transparent;
-	}
 	.networks {
 		display: flex;
 		gap: 8px;
@@ -263,13 +200,6 @@
 		.logo-example :global(svg) {
 			width: 28px;
 			height: 28px;
-		}
-		.cut-example {
-			gap: 8px;
-		}
-		.cut-example > div {
-			height: 16px;
-			gap: 3px;
 		}
 		.networks {
 			flex-wrap: wrap;

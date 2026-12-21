@@ -43,7 +43,6 @@
 		refer: () => import('#lib/postmovo/referral/referral-panel.svelte'),
 		apps: () => import('#lib/postmovo/apps/apps-panel.svelte'),
 		general: () => import('#lib/components/settings/WorkspacePreferencesSettings.svelte'),
-		brand: () => import('#lib/components/settings/BrandSettingsTab.svelte'),
 		appearance: () => import('#lib/components/themes/theme-appearance-settings.svelte'),
 		accounts: () => import('#lib/components/account-management.svelte'),
 		reposts: () => import('#lib/components/repost-automation-settings.svelte'),
@@ -337,11 +336,6 @@
 							{#if panels['general']}
 								{@const WorkspacePreferencesSettings = panels['general'].default}
 								<WorkspacePreferencesSettings onDelete={() => (destructiveDialogOpen = true)} />
-							{/if}
-						{:else if activeSettingsTab === 'brand'}
-							{#if panels['brand']}
-								{@const BrandSettingsTab = panels['brand'].default}
-								<BrandSettingsTab workspaceID={workspaceCtx.currentWorkspace?.id ?? ''} active />
 							{/if}
 						{:else if activeSettingsTab === 'appearance'}
 							{#if panels['appearance']}

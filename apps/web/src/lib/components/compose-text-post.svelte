@@ -2833,7 +2833,6 @@
 				const pending = ui.takePendingComposerWorkspaceNotice(selectedWorkspaceId);
 				if (pending) workspaceChangeNotice = pending;
 			}
-			await editorHandoff.restoreImageEditorReturn();
 			await ai.restoreActivePublicationBuild();
 		})();
 		return () => {
@@ -5256,10 +5255,6 @@
 			{@render display()}
 			<ComposerMediaActions
 				overlay
-				onEdit={sourceIndexes.length === 1 && editorHandoff.canEditImage(media.id)
-					? () => editorHandoff.editImage(sourceIndexes[0], media.id)
-					: undefined}
-				editBusy={editorHandoff.editingMediaId === media.id}
 				mediaId={media.id}
 				altTexts={editorMediaAltTexts}
 				altTextMaxLength={activeAltTextMaxLength}
@@ -6139,8 +6134,6 @@
 												onfocusin={() => setActivePost(index)}
 											>
 												<ComposerMediaGrid
-													editor={editorHandoff}
-													postIndex={index}
 													mediaIds={getEditorMediaIdsForPost(source)}
 													mediaCount={getEditorMediaIdsForPost(source).length +
 														composerMedia.visiblePasteMediaUploads(source).length}
@@ -6317,8 +6310,6 @@
 											{/if}
 
 											<ComposerMediaGrid
-												editor={editorHandoff}
-												postIndex={i}
 												mediaIds={editorMediaIds}
 												mediaCount={editorMediaCount}
 												altTexts={editorMediaAltTexts}
@@ -6623,10 +6614,6 @@
 									settingsAccountId = account.id;
 									return uploadDestinationSettingFile(setting, file, metadata);
 								}}
-								onEditCover={(setting, file, metadata) => {
-									settingsAccountId = account.id;
-									return editorHandoff.editDestinationCover(setting, file, metadata);
-								}}
 							/>
 						{/await}
 					</section>
@@ -6775,7 +6762,6 @@
 	maxSelection={composerMediaLimit}
 	multiple={composerMediaLimit > 1}
 	purpose={isThread ? 'thread_segment' : 'post_media'}
-	loadMemeEditor={() => import('./meme-generator.svelte')}
 	compactNavigation
 	autoConfirmUploads
 	initialMode={mediaPickerInitialMode}
@@ -6819,9 +6805,6 @@
 			postContext
 		);
 	}}
-	onCreate={editorHandoff.openImageEditorFromComposer}
-	onCreateTemplate={editorHandoff.openTemplateEditorFromComposer}
-	onCreateVideo={editorHandoff.openVideoEditorFromComposer}
 />
 
 {#if settingsDialogOpen}
@@ -6928,7 +6911,6 @@
 				}
 			}}
 			onFileChange={uploadDestinationSettingFile}
-			onEditCover={editorHandoff.editDestinationCover}
 		/>
 	{/await}
 {/if}

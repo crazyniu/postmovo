@@ -52,9 +52,9 @@ describe('normalizeBrowserFailure', () => {
 			'private-account-name',
 			'private content',
 			'Error at https://example.com/private-media.js:10:3',
-			'/video-editor/[id]'
+			'/publications/[id]'
 		);
-		expect(failure).toMatchObject({ location: '/video-editor/:param' });
+		expect(failure).toMatchObject({ location: '/publications/:param' });
 		expect(JSON.stringify(failure)).not.toMatch(/private|example\.com/);
 	});
 
@@ -64,7 +64,7 @@ describe('normalizeBrowserFailure', () => {
 			'Error',
 			'private content',
 			'Error: upload /_app/immutable/private-client-filename.js\n    at f (https://external.example/_app/immutable/private-name.js:10:3)\nsave@https://app.example/_app/immutable/nodes/9.Abc.js:120:8',
-			'/(app)/video-editor/[id]',
+			'/(app)/publications/[id]',
 			'https://app.example'
 		);
 		expect(failure?.frames).toEqual([
@@ -121,9 +121,9 @@ describe('normalizeBrowserFailure', () => {
 			'Error',
 			'boom',
 			undefined,
-			'/video-editor/[id]'
+			'/publications/[id]'
 		);
-		expect(templated?.location).toBe('/video-editor/:param');
+		expect(templated?.location).toBe('/publications/:param');
 	});
 });
 

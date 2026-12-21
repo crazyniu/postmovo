@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { formatShortcut as formatIsolated, shortcutBinding } from './shortcuts';
-import { IMAGE_EDITOR_COMMANDS, imageEditorShortcutLabel } from './image-editor/commands';
 
 const strip = (value: string) => value.replace(/[\u2066\u2069]/g, '');
 const formatShortcut = (binding: string, platform: string) =>
@@ -32,21 +31,6 @@ it('isolates shortcuts from the surrounding text direction', () => {
 	expect(formatIsolated('mod+k', 'MacIntel')).toBe('\u2066⌘K\u2069');
 });
 
-describe('Image Editor shortcut labels', () => {
-	const command = (id: string) => {
-		const found = IMAGE_EDITOR_COMMANDS.find((candidate) => candidate.id === id);
-		if (!found) throw new Error(`missing command ${id}`);
-		return found;
-	};
-
-	it('share the app format and show only the first binding', () => {
-		expect(strip(imageEditorShortcutLabel(command('save'), 'MacIntel'))).toBe('⌘S');
-		expect(strip(imageEditorShortcutLabel(command('save'), 'Win32'))).toBe('Ctrl+S');
-		expect(strip(imageEditorShortcutLabel(command('delete'), 'MacIntel'))).toBe('⌫');
-		expect(strip(imageEditorShortcutLabel(command('tool_pencil'), 'Win32'))).toBe('B');
-	});
-
-	it('builds bindings from structured shortcuts', () => {
-		expect(shortcutBinding({ key: 'g', primary: true, shift: true })).toBe('mod+shift+g');
-	});
+it('builds bindings from structured shortcuts', () => {
+	expect(shortcutBinding({ key: 'g', primary: true, shift: true })).toBe('mod+shift+g');
 });

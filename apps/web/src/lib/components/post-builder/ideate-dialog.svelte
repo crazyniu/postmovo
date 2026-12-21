@@ -1137,7 +1137,6 @@
 	)}
 	accept={['image/*', 'video/*', 'audio/*', 'application/pdf']}
 	maxSelection={10}
-	showCreate={false}
 	compactNavigation
 	purpose="ideate_context"
 	onConfirm={(ids, media) => {

@@ -15,7 +15,6 @@ import {
 	type UserConfig
 } from 'vite';
 import { postHogSourceMaps } from '../../scripts/posthog-source-maps.ts';
-import { phonemizerRuntimePlugin } from './src/lib/build/phonemizer-runtime.ts';
 import { devProxy } from './dev-proxy.ts';
 
 // Options live in project.inlang/paraglide.config.js, shared with `generate:i18n`.
@@ -50,7 +49,6 @@ const svelteKitPlugins = (
 					assets: 'build',
 					fallback: 'index.html',
 					// Text assets are selectively precompressed after the Vite build.
-					// Adapter-wide compression would also duplicate the large image-editor model files.
 					precompress: false,
 					strict: true
 				})
@@ -82,7 +80,7 @@ const svelteKitPlugins = (
 								sameOrigin &&
 								request.mode === 'navigate' &&
 								!url.search &&
-								/^\/(?:$|media\/?$|(?:image-editor|video-editor|quick-cut|record|publications|calendar|settings|analytics|communications|growth|editors)(?:\/|$))/.test(
+								/^\/(?:$|media\/?$|(?:publications|calendar|settings|analytics|communications|growth)(?:\/|$))/.test(
 									url.pathname
 								),
 							handler: 'NetworkFirst',
@@ -106,19 +104,6 @@ const svelteKitPlugins = (
 								expiration: {
 									maxEntries: 400,
 									maxAgeSeconds: 30 * 24 * 60 * 60
-								},
-								cacheableResponse: { statuses: [200] }
-							}
-						},
-						{
-							urlPattern: ({ url, sameOrigin }) =>
-								sameOrigin && /^\/image-editor-models\/[a-f0-9]{64}$/.test(url.pathname),
-							handler: 'CacheFirst',
-							options: {
-								cacheName: 'openpost-image-editor-models-1.7.0',
-								expiration: {
-									maxEntries: 32,
-									maxAgeSeconds: 365 * 24 * 60 * 60
 								},
 								cacheableResponse: { statuses: [200] }
 							}
@@ -171,7 +156,6 @@ export default defineConfig(({ command, isSsrBuild }) => {
 		},
 		plugins: [
 			pdfPreviewAssets(),
-			phonemizerRuntimePlugin(),
 			...(isVitest ? [testMediaStubPlugin, testProjectWatcherPlugin] : []),
 			tailwindcss(),
 			...appFrameworkPlugins,
@@ -183,9 +167,8 @@ export default defineConfig(({ command, isSsrBuild }) => {
 		},
 		optimizeDeps: {
 			// The scanner must share the app's Svelte runtime when mounted from client init.
-			exclude: ['ai-music-js', 'kokoro-js', 'phonemizer', 'svelte-render-scan'],
+			exclude: ['svelte-render-scan'],
 			include: [
-				'@ricky0123/vad-web/dist/models/silero',
 				'@lucide/svelte/icons/maximize',
 				'@lucide/svelte/icons/minimize',
 				'@lucide/svelte/icons/scan',
@@ -195,10 +178,6 @@ export default defineConfig(({ command, isSsrBuild }) => {
 				'@lucide/svelte/icons/zoom-in',
 				'@lucide/svelte/icons/zoom-out',
 
-				'@huggingface/transformers',
-				// Imported lazily by the video editor; discovering it mid-run reloads the
-				// browser tests and hangs their batch.
-				'onnxruntime-web',
 				'@lucide/svelte/icons/align-left',
 				'@lucide/svelte/icons/alert-circle',
 				'@lucide/svelte/icons/arrow-right',

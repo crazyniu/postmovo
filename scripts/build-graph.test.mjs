@@ -123,11 +123,3 @@ test(
     assert.equal(await readFile(runCountPath, "utf8"), "run\nrun\n");
   },
 );
-
-test("the frontend cache stores compiled output without immutable editor assets", async () => {
-  const turboJSON = JSON.parse(await readFile(path.join(root, "apps/web", "turbo.json"), "utf8"));
-  for (const directory of ["image-editor-models"]) {
-    assert.ok(turboJSON.tasks.build.outputs.includes(`!build/${directory}/**`));
-    assert.ok(turboJSON.tasks.build.inputs.includes(`!static/${directory}/**`));
-  }
-});

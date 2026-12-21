@@ -8,7 +8,6 @@ export const SETTINGS_INITIAL_LOAD_PARTICIPANT = {
 	authSessions: 'security.sessions',
 	apiTokens: 'developer.tokens',
 	mcpActivity: 'developer.mcp-activity',
-	brand: 'workspace.brand',
 	accounts: 'workspace.accounts',
 	accountProviders: 'workspace.account-providers',
 	reposts: 'workspace.reposts',
@@ -77,8 +76,6 @@ export function getSettingsInitialLoadPlan(
 				SETTINGS_INITIAL_LOAD_PARTICIPANT.apiTokens,
 				SETTINGS_INITIAL_LOAD_PARTICIPANT.mcpActivity
 			]);
-		case 'brand':
-			return scopedPlan(tab, scope.workspaceID, [SETTINGS_INITIAL_LOAD_PARTICIPANT.brand]);
 		case 'accounts':
 			return scopedPlan(tab, scope.workspaceID, [
 				SETTINGS_INITIAL_LOAD_PARTICIPANT.accounts,

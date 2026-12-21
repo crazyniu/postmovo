@@ -442,26 +442,6 @@ export class MediaActions {
 		void goto(resolveAppPath(`/?${query}`));
 	}
 
-	openInImageEditor(media: MediaItem, action = ''): void {
-		const query = new URLSearchParams({
-			workspace: this.#library.workspaceID,
-			source_media: media.id,
-			source_name: media.original_filename,
-			width: String(media.width || 1080),
-			height: String(media.height || 1080)
-		});
-		if (action) query.set('action', action);
-		void goto(resolveAppPath(`/image-editor/new?${query}`));
-	}
-
-	openInVideoEditor(media: MediaItem): void {
-		const query = new URLSearchParams({
-			source: `media:${media.id}`,
-			name: media.original_filename
-		});
-		void goto(resolveAppPath(`/video-editor/new?${query}`));
-	}
-
 	/** New uploads join the one tag being viewed, so they stay visible. */
 	#uploadTagID(): string | undefined {
 		const { tagIDs, untagged } = this.#library.discovery;

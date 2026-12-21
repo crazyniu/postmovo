@@ -15,8 +15,6 @@
 		failedCaptionIds: Set<string>;
 		editing: boolean;
 		onPreview: (button: HTMLButtonElement) => void;
-		onEdit?: () => void;
-		editBusy: boolean;
 		isVideoMedia: (mediaId: string) => boolean;
 		onRemoveMedia: (mediaIndex: number) => void;
 		onAltText: (mediaId: string, alt: string) => void;
@@ -36,8 +34,6 @@
 		failedCaptionIds,
 		editing,
 		onPreview,
-		onEdit,
-		editBusy,
 		isVideoMedia,
 		onRemoveMedia,
 		onAltText,
@@ -120,8 +116,6 @@
 		{captioningIds}
 		{failedCaptionIds}
 		{editing}
-		{editBusy}
-		onEdit={missing ? undefined : onEdit}
 		{onAltText}
 		{onToggleAlt}
 		{onRetryCaption}

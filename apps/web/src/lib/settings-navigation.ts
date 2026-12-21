@@ -147,13 +147,6 @@ const settingsDestinationDefinitions = [
 		access: 'workspace-theme'
 	},
 	{
-		id: 'brand',
-		group: 'workspace',
-		label: m.image_editor_brand,
-		loadingVariant: 'form',
-		access: 'workspace-editor'
-	},
-	{
 		id: 'schedule',
 		group: 'workspace',
 		label: m.settings_posting_schedule,
@@ -479,7 +472,6 @@ export const settingsDestinationIcons = {
 	refer: 'share',
 	apps: 'plugin',
 	general: 'settings',
-	brand: 'image',
 	schedule: 'time',
 	members: 'users',
 	channels: 'plugin',
