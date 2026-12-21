@@ -32,6 +32,7 @@ test("page components map to canonical route patterns", () => {
 test("a page under a language segment translates the English page of the same path", () => {
   assert.equal(translatedPagePattern("/[lang=locale]"), "/");
   assert.equal(translatedPagePattern("/[lang=locale]/pricing"), "/pricing");
+  assert.equal(translatedPagePattern("/[lang=locale]/channels/[slug]"), "/channels/[slug]");
   assert.equal(translatedPagePattern("/tools/[slug]"), undefined);
   assert.equal(translatedPagePattern("/pricing"), undefined);
 });
@@ -43,6 +44,17 @@ test("a translated page needs its English page in the manifest", async () => {
   assert.ok(
     problems.includes(
       "/[lang=locale]/pricing translates /pricing, which is not a canonical English page",
+    ),
+  );
+});
+
+test("a translated page with a slug needs English pages of that pattern in the manifest", async () => {
+  const problems = await validateMarketingRouteManifest({
+    manifest: marketingRouteManifest.filter((entry) => !entry.path.startsWith("/features/")),
+  });
+  assert.ok(
+    problems.includes(
+      "/[lang=locale]/features/[slug] translates /features/[slug], which is not a canonical English page",
     ),
   );
 });

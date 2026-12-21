@@ -5,5 +5,5 @@
 </script>
 
 {#key data.feature.slug}
-	<FeaturePage feature={data.feature} content={data.content} />
+	<FeaturePage feature={data.feature} content={data.content} texts={data.texts} />
 {/key}

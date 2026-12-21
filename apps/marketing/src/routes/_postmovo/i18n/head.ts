@@ -4,8 +4,8 @@ import {
 	type MarketingRouteEntry
 } from '@openpost/social-images';
 import { pricingValues } from '../pricing';
-import { channelList } from '../site';
-import { fill } from './fill';
+import { channelList, features, type PostmovoChannel } from '../site';
+import { fill, named } from './fill';
 import {
 	defaultLocale,
 	localePath,
@@ -52,11 +52,42 @@ export function alternatesFor(path: string): readonly PageAlternate[] {
 	];
 }
 
+/** What a channel publishes, in a language's words: `formats` as a label, `formatsText` in a sentence. */
+export function channelFormats(channel: PostmovoChannel, texts: Messages['pages']) {
+	const words = named(texts.formats, channel.slug);
+	return {
+		formats: words?.title ?? channel.formats,
+		formatsText: words?.text ?? channel.formats.toLowerCase()
+	};
+}
+
+// The title and description a path has in the texts, with the placeholders still in them.
+function metaTexts(path: string, texts: Messages) {
+	if (path === '/') return { meta: texts.home.meta, values: {} };
+	if (path === '/pricing') return { meta: texts.pricing.meta, values: {} };
+	if (path === '/channels') return { meta: texts.pages.channels, values: {} };
+	const feature = features.find((candidate) => `/features/${candidate.slug}` === path);
+	const featureMeta = feature && named(texts.pages.features, feature.slug);
+	if (featureMeta) return { meta: featureMeta, values: {} };
+	const channel = channelList.find((candidate) => `/channels/${candidate.slug}` === path);
+	if (!channel) return undefined;
+	const { title, description, descriptionWithInsights } = texts.pages.channel;
+	return {
+		meta: { title, description: channel.insights ? descriptionWithInsights : description },
+		// The head names a channel in full ("Google Business Profile"), as the route manifest does.
+		values: { name: channel.name, ...channelFormats(channel, texts.pages) }
+	};
+}
+
 /** The title and description a language gives a translated path, with the numbers filled in. */
 export function pageMeta(path: string, texts: Messages) {
-	const meta = path === '/pricing' ? texts.pricing.meta : texts.home.meta;
-	const values = { ...pricingValues, count: channelList.length };
-	return { title: fill(meta.title, values), description: fill(meta.description, values) };
+	const found = metaTexts(path, texts);
+	if (!found) throw new Error(`No texts for the translated page ${path}`);
+	const values = { ...pricingValues, count: channelList.length, ...found.values };
+	return {
+		title: fill(found.meta.title, values),
+		description: fill(found.meta.description, values)
+	};
 }
 
 /** What the document head says about a URL: the English route's facts, in the page's language. */

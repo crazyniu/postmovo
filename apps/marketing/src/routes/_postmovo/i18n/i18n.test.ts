@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { marketingRouteManifest } from '@openpost/social-images';
 import { GET } from '../../sitemap.xml/+server';
-import { indexablePaths, publicPaths } from '../site';
+import { channelList, features, indexablePaths, publicPaths } from '../site';
 import { structuredDataForPage } from '../structured-data';
 import { alternatesFor, pageHead, pageMeta } from './head';
 import {
@@ -13,6 +13,8 @@ import {
 	splitLocalePath,
 	translatedLocales
 } from './locales';
+import enChannels from './messages/en/channels';
+import enFeatures from './messages/en/features';
 import en from './messages/en/index';
 
 // Messages are text, lists of text and named groups of them.
@@ -24,6 +26,13 @@ type PlaceholderTree =
 	| { readonly [key: string]: PlaceholderTree };
 
 const languages = import.meta.glob<{ default: Texts }>('./messages/*/index.ts', { eager: true });
+// The feature and channel pages keep their texts in files of their own, loaded only by them.
+const featureTexts = import.meta.glob<{ default: Texts }>('./messages/*/features.ts', {
+	eager: true
+});
+const channelTexts = import.meta.glob<{ default: Texts }>('./messages/*/channels.ts', {
+	eager: true
+});
 
 const entry = (path: string) => {
 	const found = marketingRouteManifest.find((route) => route.path === path);
@@ -37,6 +46,12 @@ describe('language paths', () => {
 		expect(localePath('ja', '/')).toBe('/ja');
 		expect(localePath('zh-tw', '/pricing')).toBe('/zh-tw/pricing');
 		expect(localePath('ja', '/blog')).toBe('/blog');
+		expect(localePath('de', '/channels')).toBe('/de/channels');
+		expect(localePath('de', '/channels/youtube')).toBe('/de/channels/youtube');
+		expect(localePath('ko', '/features/publish')).toBe('/ko/features/publish');
+		// A slug that is no channel or feature is not a translated page.
+		expect(localePath('ko', '/features/unknown')).toBe('/features/unknown');
+		expect(localePath('ko', '/agents/claude')).toBe('/agents/claude');
 	});
 
 	test('a URL splits into its language and the English path it translates', () => {
@@ -47,6 +62,10 @@ describe('language paths', () => {
 		expect(splitLocalePath('/pt-br/pricing')).toMatchObject({
 			locale: { code: 'pt-br', lang: 'pt-BR' },
 			path: '/pricing'
+		});
+		expect(splitLocalePath('/zh-tw/channels/x')).toMatchObject({
+			locale: { code: 'zh-tw' },
+			path: '/channels/x'
 		});
 		// English is never a prefix, and an unknown first segment is an ordinary page.
 		expect(splitLocalePath('/en/pricing').path).toBe('/en/pricing');
@@ -107,6 +126,51 @@ describe('document head', () => {
 		}
 	});
 
+	// The catalogue also feeds the menus' fallbacks, the social cards and llms.txt.
+	test("the English feature names and channel formats are the catalogue's", () => {
+		expect(Object.keys(en.pages.features)).toEqual(features.map((feature) => feature.slug));
+		for (const feature of features) {
+			expect(en.shell.nav.features).toMatchObject({
+				[feature.slug]: { title: feature.name, text: feature.menu }
+			});
+		}
+		expect(Object.keys(en.pages.formats)).toEqual(channelList.map((channel) => channel.slug));
+		for (const channel of channelList) {
+			expect(en.pages.formats).toMatchObject({
+				[channel.slug]: { title: channel.formats, text: channel.formats.toLowerCase() }
+			});
+		}
+		expect(Object.keys(enFeatures).filter((key) => key !== 'page')).toEqual(
+			features.map((feature) => feature.slug)
+		);
+	});
+
+	test('a translated channel page links its breadcrumb in its own language', () => {
+		const head = pageHead('/ja/channels/youtube', en);
+		expect(head.social.canonical).toBe('https://postmovo.com/ja/channels/youtube');
+		const graph = structuredDataForPage(head.social, head.locale.lang, {
+			code: head.locale.code,
+			texts: en
+		})['@graph'];
+		const crumbs = graph.find((node) => node['@id'] === `${head.social.canonical}#breadcrumb`);
+		expect(crumbs).toMatchObject({
+			itemListElement: [
+				{ name: 'Home', item: 'https://postmovo.com/ja' },
+				{ name: 'Channels', item: 'https://postmovo.com/ja/channels' },
+				{ name: 'YouTube', item: 'https://postmovo.com/ja/channels/youtube' }
+			]
+		});
+		const english = structuredDataForPage(entry('/features/publish'))['@graph'];
+		expect(
+			english.find((node) => node['@id'] === 'https://postmovo.com/features/publish#breadcrumb')
+		).toMatchObject({
+			itemListElement: [
+				{ name: 'Home', item: 'https://postmovo.com' },
+				{ name: 'Publish', item: 'https://postmovo.com/features/publish' }
+			]
+		});
+	});
+
 	test('structured data of a translated page says its language and URL', () => {
 		const head = pageHead('/ja/pricing', en);
 		const graph = structuredDataForPage(head.social, head.locale.lang)['@graph'];
@@ -133,7 +197,10 @@ describe('sitemap', () => {
 			'https://postmovo.com/',
 			'https://postmovo.com/pricing',
 			'https://postmovo.com/ja',
-			'https://postmovo.com/zh-cn/pricing'
+			'https://postmovo.com/zh-cn/pricing',
+			'https://postmovo.com/channels/youtube',
+			'https://postmovo.com/fr/channels',
+			'https://postmovo.com/ko/features/insights'
 		]) {
 			expect(block(loc), loc).toBeDefined();
 			expect(block(loc)?.match(/<xhtml:link /gu)).toHaveLength(siteLocales.length + 1);
@@ -165,7 +232,9 @@ describe('translations', () => {
 	};
 
 	test('messages are plain data, never code: they survive being written as JSON', () => {
-		expect(JSON.parse(JSON.stringify(en))).toEqual(en);
+		for (const texts of [en, enFeatures, enChannels]) {
+			expect(JSON.parse(JSON.stringify(texts))).toEqual(texts);
+		}
 	});
 
 	test('every language has the keys and placeholders of English', () => {
@@ -175,6 +244,20 @@ describe('translations', () => {
 			const code = file.split('/')[2] ?? '';
 			expect(code === 'en' || isLocaleCode(code), `${code} is a language of the site`).toBe(true);
 			expect(placeholderTree(module.default), code).toEqual(placeholderTree(en));
+		}
+	});
+
+	// A language without these files would show its feature and channel pages in English.
+	test('every language has the feature and channel pages, with the keys of English', () => {
+		const codes = Object.keys(languages).map((file) => file.split('/')[2]);
+		for (const [files, english] of [
+			[featureTexts, enFeatures],
+			[channelTexts, enChannels]
+		] as const) {
+			expect(Object.keys(files).map((file) => file.split('/')[2])).toEqual(codes);
+			for (const [file, module] of Object.entries(files)) {
+				expect(placeholderTree(module.default), file).toEqual(placeholderTree(english));
+			}
 		}
 	});
 });

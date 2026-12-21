@@ -76,7 +76,7 @@
 			<ul class="pm-home-float" aria-label={t.hero.channelsLabel}>
 				{#each tiles as tile (tile.channel.slug)}
 					<li style:inset-inline-start="{tile.x}%" style:top="{tile.y}%">
-						<a href="/channels/{tile.channel.slug}" title={channelName(tile.channel)}
+						<a href={localize(`/channels/${tile.channel.slug}`)} title={channelName(tile.channel)}
 							><ChannelTile platform={tile.channel.slug} size={30} /><span class="sr-only"
 								>{channelName(tile.channel)}</span
 							></a
@@ -103,7 +103,7 @@
 						<span class="pm-home-label">{t.core.publish.label}</span>
 						<h3>{t.core.publish.title}</h3>
 						<p>{t.core.publish.text}</p>
-						{@render more('/features/publish')}
+						{@render more(localize('/features/publish'))}
 					</div>
 				</article>
 				<article class="pm-home-card">
@@ -112,7 +112,7 @@
 						<span class="pm-home-label">{t.core.create.label}</span>
 						<h3>{t.core.create.title}</h3>
 						<p>{t.core.create.text}</p>
-						{@render more('/features/create')}
+						{@render more(localize('/features/create'))}
 					</div>
 				</article>
 				<article class="pm-home-card">
@@ -121,7 +121,7 @@
 						<span class="pm-home-label">{t.core.community.label}</span>
 						<h3>{t.core.community.title}</h3>
 						<p>{t.core.community.text}</p>
-						{@render more('/features/community')}
+						{@render more(localize('/features/community'))}
 					</div>
 				</article>
 				<article class="pm-home-card">
@@ -130,7 +130,7 @@
 						<span class="pm-home-label">{t.core.insights.label}</span>
 						<h3>{t.core.insights.title}</h3>
 						<p>{t.core.insights.text}</p>
-						{@render more('/features/insights')}
+						{@render more(localize('/features/insights'))}
 					</div>
 				</article>
 			</div>
@@ -146,7 +146,7 @@
 					<div class="pm-home-copy">
 						<h3>{t.more.collaborate.title}</h3>
 						<p>{t.more.collaborate.text}</p>
-						{@render more('/features/collaborate')}
+						{@render more(localize('/features/collaborate'))}
 					</div>
 				</article>
 				<article class="pm-home-card">
@@ -193,7 +193,7 @@
 				<ul>
 					{#each channelList as channel (channel.slug)}
 						<li>
-							<a href="/channels/{channel.slug}" title={channelName(channel)}
+							<a href={localize(`/channels/${channel.slug}`)} title={channelName(channel)}
 								><ChannelTile platform={channel.slug} size={46} /><span class="sr-only"
 									>{channelName(channel)}</span
 								></a

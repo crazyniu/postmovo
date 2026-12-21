@@ -1,5 +1,7 @@
 <script lang="ts">
 	import ChannelsPage from '../_postmovo/ChannelsPage.svelte';
+
+	let { data } = $props();
 </script>
 
-<ChannelsPage />
+<ChannelsPage texts={data.texts} />

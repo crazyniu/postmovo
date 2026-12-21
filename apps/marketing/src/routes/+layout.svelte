@@ -33,7 +33,12 @@
 	const topicsMeta = $derived(articleTopics(social.path));
 	// Only English pages have a Markdown twin.
 	const agentMarkdown = $derived(head.translated ? undefined : marketingAgentMarkdownUrl(social));
-	const structuredData = $derived(structuredDataForPage(social, head.locale.lang));
+	const structuredData = $derived(
+		structuredDataForPage(social, head.locale.lang, {
+			code: head.locale.code,
+			texts: messages()
+		})
+	);
 	// Analytics count a translated page as its English page; unknown paths stay unknown.
 	const telemetryPath = (pathname: string) =>
 		marketingTelemetryPath(splitLocalePath(pathname).path);

@@ -1,0 +1,183 @@
+import type en from '../en/channels';
+
+// Channels index (`index`) and channel page (`page`) texts. Filled in by the page: `{name}` (the
+// channel's name), `{formats}` / `{formatsText}` (what it publishes, from `pages.formats`),
+// `{names}` (channel names joined with "und"), `{open}` (open channels joined with "oder"),
+// `{count}` (how many networks), `{free}` (how many channels are free) and `{pricing}` (the price
+// sentence). `{name}` always follows a preposition ("für {name}", "auf {name}", "bei {name}") or
+// stands alone, never in a hyphenated compound, so every channel name fits.
+const channels: typeof en = {
+	index: {
+		// Small capitals above the headline.
+		tag: '{count} KANÄLE',
+		title: 'Alle Kanäle, ein Kalender',
+		lead: 'Plane Beiträge und Videos für {count} Netzwerke, gib jedem eine eigene Version und sieh, was funktioniert hat. Jedes Netzwerk muss unsere App freigeben, bevor Kunden es verbinden können; wir öffnen sie, sobald die Freigaben da sind.',
+		// The mark on each channel's card.
+		availableNow: 'Jetzt verfügbar',
+		openingSoon: 'Folgt bald',
+		band: {
+			title: 'Ein Beitrag, alle Kanäle',
+			text: 'Verbinde deine Kanäle und plane deinen ersten Beitrag in wenigen Minuten. Für bis zu {free} Kanäle ist das kostenlos.'
+		},
+		faq: [
+			{
+				question: 'Welche Kanäle kann ich heute verbinden?',
+				answer: [
+					'Schon heute offen: {names}. Die anderen folgen, sobald das jeweilige Netzwerk unsere App freigibt; auf ihren Seiten siehst du den aktuellen Stand.'
+				]
+			},
+			{
+				question: 'Warum muss ein Netzwerk PostMovo freigeben?',
+				answer: [
+					'Jedes Netzwerk prüft Apps, bevor sie im Namen seiner Nutzer veröffentlichen dürfen. Wir öffnen einen Kanal erst, wenn diese Prüfung abgeschlossen ist. So funktioniert das, was du verbindest, genau wie beschrieben.'
+				]
+			},
+			{
+				question: 'Kann ich denselben Inhalt auf mehreren Kanälen posten?',
+				answer: [
+					'Ja. Schreib einen Beitrag, wähl die Kanäle aus und gib jedem eigenen Text, eigene Medien und eigene Einstellungen, bevor du planst.'
+				]
+			},
+			{
+				question: 'Was kostet ein Kanal?',
+				answer: ['{pricing}']
+			},
+			{
+				question: 'Fehlt ein Netzwerk?',
+				answer: ['Schlag es uns in der App vor, im Dialog zum Verbinden eines Kanals.']
+			}
+		]
+	},
+	page: {
+		title: 'Planungstool für {name}: Plane {formats} für {name}',
+		lead: 'Plane {formatsText} für {name} gebündelt ein, lass deinen KI-Agenten die Entwürfe schreiben und verwalte alle Kommentare in einem Dashboard. PostMovo verbindet KI-Entwürfe mit echten Analysen, damit dein Kanal auf {name} jedes Mal zur richtigen Zeit veröffentlicht, ohne dass du danebensitzen musst.',
+		// The mark under the button: the channel is open, or waits for the network's approval.
+		availableNow: 'Jetzt verfügbar',
+		opensWhenApproved: 'Verfügbar, sobald {name} unsere App freigibt',
+		// Names the four cards under the headline for screen readers.
+		cardsLabel: 'Funktionen für {name}',
+		// Four cards are shown: `bulk` and `planner` always, `inbox` where PostMovo reads the
+		// channel's comments and `everyNetwork` where it does not, `analytics` where PostMovo
+		// shows the channel's numbers and `teams` where it does not.
+		cards: {
+			bulk: {
+				title: 'Viele Beiträge für {name} auf einmal planen',
+				text: 'Stell in wenigen Minuten {formatsText} für einen ganzen Monat in die Warteschlange. Gib {name} eigene Posting-Zeiten, und PostMovo hält den Kanal aktiv, ohne Erinnerungen und ohne Hektik in letzter Minute.'
+			},
+			planner: {
+				title: 'Content-Planer für {name} mit KI',
+				text: 'Lass Claude, ChatGPT oder Codex die Beiträge einer Woche für {name} entwerfen. Sie schreiben Captions in deinem Ton und legen sie als Entwürfe in deinen Kalender, bereit zum Prüfen.'
+			},
+			inbox: {
+				title: 'Jeden Kommentar auf {name} in einem Posteingang beantworten',
+				text: 'Schluss mit dem Springen zwischen Tabs. Lies und beantworte Kommentare auf {name} direkt in PostMovo, mit gespeicherten Antworten und einem Filter für die, die dich brauchen.'
+			},
+			everyNetwork: {
+				title: 'Auf {name} und in jedem anderen Netzwerk posten',
+				text: 'Schreib einmal und gib {name} und deinen anderen Kanälen eine eigene Version desselben Beitrags, jeweils mit eigenem Text, eigenen Medien und eigenen Einstellungen.'
+			},
+			analytics: {
+				title: 'Analysen für {name}, die wirklich helfen',
+				text: 'Sieh, welche Beiträge auf {name} Aufrufe und Interaktionen bringen, vergleiche sie fair und plane mehr von dem, was schon funktioniert.'
+			},
+			teams: {
+				title: 'Für Teams gemacht',
+				text: 'Lade Teammitglieder ein und lege fest, wer Beiträge für {name} schreibt und wer sie freigibt.'
+			}
+		},
+		// The heading of the five picture rows.
+		rows: {
+			title:
+				'Beiträge für {name} vorbereiten, einplanen und die Interaktionen steigern: alles in einer App',
+			text: 'Ein Planungstool für {name} sollte mehr können, als pünktlich zu posten. PostMovo vereint deinen KI-Agenten, einen gemeinsamen Content-Kalender, einen Posteingang für Kommentare und echte Zahlen. So läuft dein gesamter Marketing-Workflow für {name} in einem Fenster statt in fünf.',
+			allInOne: {
+				title: 'Das All-in-one-Marketing-Tool für {name}',
+				text: 'Plane {formatsText} im Wochen- oder Monatskalender, entwirf Captions mit KI, gib Beiträge im Team frei und kümmere dich um Kommentare. Alles in einem Fenster, gemacht für Teams, die wirklich liefern.'
+			},
+			ai: {
+				title: 'Content für {name} mit KI viel schneller erstellen',
+				text: 'Nie mehr leere Eingabefelder. Verbinde Claude, ChatGPT oder Codex über MCP, und sie schreiben Captions für {name} in deinem Ton und legen sie in deinen Content-Kalender, bereit zum Planen oder Prüfen.'
+			},
+			// `{names}` lists this channel first, then four others.
+			crossPost: {
+				title: 'Inhalte für {name} auch in jedem anderen Netzwerk posten',
+				text: 'Schreib einen Beitrag und veröffentliche ihn mit einem einzigen Klick auf {names}. Jedes Netzwerk bekommt eine eigene Caption, eigene Medien und eigene Einstellungen.'
+			},
+			approvals: {
+				title: 'Freigaben im Team, ganz ohne Tabelle',
+				text: 'Lade Editoren, Freigeber und Kunden ein. Lege fest, wer Beiträge für {name} schreibt und wer sie freigibt, und lauf Freigaben nicht länger in Chatverläufen hinterher.'
+			},
+			// The last row: `analytics` where PostMovo shows the channel's numbers, `inbox` where
+			// it does not.
+			analytics: {
+				title: 'Sieh, was auf {name} funktioniert',
+				text: 'Sieh Aufrufe und Interaktionen pro Beitrag, finde deine besten Posting-Zeiten und plane mehr von dem, was wirklich etwas bewegt.'
+			},
+			inbox: {
+				title: 'Alles in einem Posteingang',
+				text: 'Verwalte {name} neben den Kanälen, auf denen dein Publikum antwortet, und beantworte Kommentare in einem Posteingang.'
+			}
+		},
+		// The sample chat drawn beside the AI row: what the person asks, what the assistant
+		// answers and the text of the two posts it drafted.
+		chat: {
+			prompt:
+				'Plane für nächste Woche Beiträge für {name} zu unserer Frühlingskarte und leg sie auf die besten freien Zeiten.',
+			reply:
+				'Ich habe fünf Beiträge für {name} entworfen und sie von Montag bis Freitag in deine Warteschlange gelegt.',
+			firstPost: 'Der Frühling ist da, und unsere neue Speisekarte auch 🌸',
+			secondPost: 'Hinter den Kulissen: unser erstes Shooting bei Sonnenaufgang'
+		},
+		band: {
+			title: '{name} ohne Stress',
+			text: 'Entwirf die Beiträge für {name} einen Monat im Voraus und plane sie so ein, dass sie zur richtigen Zeit live gehen. So bleibt dir mehr Zeit für das, was du liebst.'
+		},
+		// The questions, in the order shown. `available` answers with `answerOpen` or
+		// `answerLater`; `analytics` is asked only where PostMovo shows the channel's numbers.
+		faq: {
+			setup: {
+				question: 'Wie richte ich mit PostMovo automatische Beiträge auf {name} ein?',
+				answer:
+					'Verbinde dein Konto bei {name} unter „Kanäle“, lege die Posting-Zeiten fest und füge dann Beiträge zur Warteschlange für {name} hinzu. Jeder Beitrag bekommt die nächste freie Zeit, und PostMovo veröffentlicht ihn zu dieser Zeit.'
+			},
+			bulk: {
+				question: 'Wie plane ich mehrere Beiträge für {name} auf einmal?',
+				answer:
+					'Füge beliebig viele Beiträge zur Warteschlange für {name} hinzu oder zieh Entwürfe in den Kalender. Du kannst auch deinen KI-Agenten bitten, eine ganze Woche in einer einzigen Anfrage zu entwerfen und einzuplanen.'
+			},
+			formats: {
+				question: 'Was kann ich auf {name} veröffentlichen?',
+				answer:
+					'{formats}. Der Beitragseditor zeigt die Einstellungen, die {name} unterstützt, und prüft Länge und Medienlimits, bevor du planst.'
+			},
+			available: {
+				question: 'Ist {name} schon verfügbar?',
+				answerOpen: 'Ja. Du kannst {name} schon heute verbinden.',
+				answerLater:
+					'{name} wird für Kunden geöffnet, sobald {name} unsere App freigibt. Starte jetzt kostenlos mit {open} und verbinde {name}, sobald es so weit ist.'
+			},
+			free: {
+				question: 'Gibt es ein kostenloses Planungstool für {name}?',
+				answer: '{pricing}'
+			},
+			analytics: {
+				question: 'Welche Analysen zeigt PostMovo für {name}?',
+				answer:
+					'Aufrufe, Interaktionen und Follower-Entwicklung für deinen Kanal auf {name} und für jeden Beitrag, dazu die besten Posting-Zeiten und einen Bericht zum Exportieren.'
+			},
+			assistant: {
+				question:
+					'Kann ich Beiträge für {name} mit Claude oder einem anderen KI-Assistenten planen?',
+				answer:
+					'Ja. Verbinde deinen Assistenten mit dem MCP-Server von PostMovo und lass ihn Beiträge für {name} entwerfen oder einplanen. Alles erscheint in deinem Kalender, wo du es vorher prüfen kannst.'
+			},
+			api: {
+				question: 'Hat PostMovo eine öffentliche API zum Planen von Beiträgen für {name}?',
+				answer:
+					'Ja. REST-API, SDK und CLI erstellen und planen Beiträge für {name} genauso wie die App, und Webhooks melden dir, wenn sie veröffentlicht sind.'
+			}
+		}
+	}
+};
+
+export default channels;
