@@ -29,3 +29,39 @@ export function upNextEntries<T extends { kind: string }>(
 	const slot = entries.find((entry) => entry.kind === 'slot');
 	return slot ? [...posts, slot] : posts;
 }
+
+export const startStepIDs = ['channels', 'post', 'agent'] as const;
+export type StartStepID = (typeof startStepIDs)[number];
+export type StartStep = { id: StartStepID; done: boolean; next: boolean };
+
+// Get started on Home: three steps in a fixed order. The first one still open
+// is the next thing to do. While the facts are loading nothing is marked next,
+// so no button flashes as the main action.
+export function startSteps(facts: {
+	ready: boolean;
+	channels: number;
+	posts: number;
+	agents: number;
+}): StartStep[] {
+	const done = {
+		channels: facts.channels > 0,
+		post: facts.posts > 0,
+		agent: facts.agents > 0
+	} satisfies Record<StartStepID, boolean>;
+	const next = facts.ready ? startStepIDs.find((id) => !done[id]) : undefined;
+	return startStepIDs.map((id) => ({ id, done: done[id], next: id === next }));
+}
+
+export function startProgress(steps: readonly Pick<StartStep, 'done'>[]) {
+	const done = steps.filter((step) => step.done).length;
+	return {
+		done,
+		total: steps.length,
+		percent: steps.length ? Math.round((done / steps.length) * 100) : 0,
+		complete: steps.length > 0 && done === steps.length
+	};
+}
+
+export function startHiddenKey(workspaceId: string): string {
+	return `postmovo.home.start.hidden.${workspaceId}`;
+}

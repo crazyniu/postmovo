@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { greetingFor, hourInZone, upNextEntries } from './home.ts';
+import {
+	greetingFor,
+	hourInZone,
+	startHiddenKey,
+	startProgress,
+	startSteps,
+	upNextEntries
+} from './home.ts';
 
 describe('home', () => {
 	it('greets by the hour', () => {
@@ -30,5 +37,38 @@ describe('home', () => {
 		];
 		expect(upNextEntries(entries, 2).map((entry) => entry.at)).toEqual(['10:00', '12:00', '09:00']);
 		expect(upNextEntries([{ kind: 'post', at: '10:00' }], 3)).toHaveLength(1);
+	});
+
+	it('names the first open step as the next one', () => {
+		const steps = startSteps({ ready: true, channels: 2, posts: 0, agents: 0 });
+		expect(steps).toEqual([
+			{ id: 'channels', done: true, next: false },
+			{ id: 'post', done: false, next: true },
+			{ id: 'agent', done: false, next: false }
+		]);
+		expect(startProgress(steps)).toEqual({ done: 1, total: 3, percent: 33, complete: false });
+	});
+
+	it('keeps the order when a later step is done first', () => {
+		const steps = startSteps({ ready: true, channels: 0, posts: 0, agents: 1 });
+		expect(steps.map((step) => [step.id, step.done, step.next])).toEqual([
+			['channels', false, true],
+			['post', false, false],
+			['agent', true, false]
+		]);
+	});
+
+	it('names no next step while the counts are loading or when all are done', () => {
+		expect(
+			startSteps({ ready: false, channels: 0, posts: 0, agents: 0 }).some((step) => step.next)
+		).toBe(false);
+		const done = startSteps({ ready: true, channels: 1, posts: 3, agents: 1 });
+		expect(done.some((step) => step.next)).toBe(false);
+		expect(startProgress(done)).toEqual({ done: 3, total: 3, percent: 100, complete: true });
+	});
+
+	it('remembers a hidden guide per workspace', () => {
+		expect(startHiddenKey('w1')).toBe('postmovo.home.start.hidden.w1');
+		expect(startHiddenKey('w2')).not.toBe(startHiddenKey('w1'));
 	});
 });
