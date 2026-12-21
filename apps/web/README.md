@@ -1,6 +1,6 @@
 # OpenPost Frontend
 
-The OpenPost web app is a Svelte 5 and SvelteKit application embedded in the Go server. The standalone Expo app in `apps/mobile/` owns native Android delivery.
+The OpenPost web app is a Svelte 5 and SvelteKit application embedded in the Go server.
 
 Use the repository-owned commands from the project root:
 

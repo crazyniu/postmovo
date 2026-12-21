@@ -5,15 +5,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { parse } from "svelte/compiler";
 import ts from "typescript";
 
-import {
-  isQueryAdapter,
-  lineAt,
-  mobileQueryAdapters,
-  sourceExtensions,
-  sourceFiles,
-} from "./check-query-shared.mjs";
+import { isQueryAdapter, lineAt, sourceExtensions, sourceFiles } from "./check-query-shared.mjs";
 
-const sourceRoots = ["apps/web/src", "apps/mobile/src"];
+const sourceRoots = ["apps/web/src"];
 const rawFetchMutationMethods = new Set(["DELETE", "PATCH", "POST", "PUT"]);
 
 const imperativeReadAllowlist = [
@@ -79,13 +73,6 @@ const imperativeReadAllowlist = [
     reason: "bounded planning-run poll with caller-owned cancellation",
   },
   {
-    file: "apps/mobile/src/components/native-telemetry-runtime.tsx",
-    endpoint: "/telemetry/config",
-    count: 1,
-    reason:
-      "bounded one-shot SDK privacy/runtime bootstrap, not render-path server state, matching the web telemetry boundary",
-  },
-  {
     file: "apps/web/src/lib/telemetry.ts",
     endpoint: "/telemetry/config",
     count: 1,
@@ -96,18 +83,6 @@ const imperativeReadAllowlist = [
     endpoint: "/diagnostics/public-config",
     count: 1,
     reason: "one-shot privacy gate for uncaught-error reporting, not render-path server state",
-  },
-  {
-    file: "apps/mobile/src/lib/composer/use-composer-delivery.ts",
-    endpoint: "/posting-schedules/next-slot",
-    count: 1,
-    reason: "user-triggered current-slot lookup consumed immediately by the editor mutation",
-  },
-  {
-    file: "apps/mobile/src/lib/server.ts",
-    endpoint: "/ready",
-    count: 1,
-    reason: "one-shot probe of a candidate server before it becomes application state",
   },
   {
     file: "apps/web/src/lib/components/organization-audit-settings.svelte",
