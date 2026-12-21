@@ -153,7 +153,8 @@ const hiddenAreaRoutes = new Map<string, readonly string[]>([
 	['grow', ['/grow']],
 	['links', ['/analytics/links']],
 	['media_library', ['/media']],
-	['themes', ['/themes']]
+	['themes', ['/themes']],
+	['public_profiles', ['/u']]
 ]);
 
 // Whether a page belongs to an area hidden from the current user.
@@ -171,6 +172,41 @@ export function isHiddenAreaRoute(pathname: string, hidden: readonly string[]): 
 export const createPath = '/create';
 export const communityPath = '/community';
 export const insightsPath = '/insights';
+// Upstream's own pages for the same work send a customer to Buffer's page;
+// an admin, who has no hidden area, keeps them.
+const replacedRoutes = new Map<string, string>([
+	['/ideate', createPath],
+	['/inbox', communityPath],
+	['/inbox/engagement', communityPath],
+	['/analytics', insightsPath],
+	['/accounts', '/settings?tab=channels']
+]);
+export function replacedRoutePath(pathname: string, hidden: readonly string[]): string | null {
+	if (!hidden.length) return null;
+	return replacedRoutes.get(pathname.replace(/\/$/, '') || '/') ?? null;
+}
+// The phone's More menu, as the sidebar: no entry of a hidden area, and for a
+// customer Buffer's pages in place of upstream's.
+const moreMenuAreas = new Map<string, string>([
+	['studio', 'studio'],
+	['workflows', 'automations'],
+	['links', 'links'],
+	['media', 'media_library']
+]);
+const moreMenuReplaced = new Map<string, { href: string; label: () => string }>([
+	['analytics', { href: insightsPath, label: m.postmovo_nav_insights }],
+	['ideate', { href: createPath, label: m.common_create }],
+	['accounts', { href: '/settings?tab=channels', label: m.postmovo_sidebar_channels }]
+]);
+export function moreMenuEntry(
+	id: string,
+	href: string,
+	hidden: readonly string[]
+): { href: string; label?: () => string } | null {
+	if (hidden.includes(moreMenuAreas.get(id) ?? '')) return null;
+	if (!hidden.length) return { href };
+	return moreMenuReplaced.get(id) ?? { href };
+}
 // A channel's own pages in the sidebar tree: Publish, Community and Insights
 // filtered to it, as Buffer's channel menu.
 export type ChannelArea = 'publish' | 'community' | 'insights';

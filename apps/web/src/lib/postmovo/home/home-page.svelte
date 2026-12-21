@@ -42,6 +42,7 @@
 	import { catalogTemplates, templateCategories } from '#lib/postmovo/templates/templates.ts';
 	import HomeGuide from './home-guide.svelte';
 	import HomeStart from './home-start.svelte';
+	import { createPlanStanding } from '../billing/plan-standing.svelte.ts';
 	import { greetingFor, hourInZone, upNextEntries } from './home.ts';
 	import ScoreCard from '#lib/postmovo/scorecard/score-card.svelte';
 	import { scorecardQueryOptions } from '#lib/postmovo/scorecard/scorecard.ts';
@@ -66,6 +67,7 @@
 
 	const accountsQuery = createQuery(() => workspaceAccountsQueryOptions(queryAPI, workspaceId));
 	const accounts = $derived(accountsQuery.data ?? []);
+	const plan = createPlanStanding(() => workspaceId);
 	const accountByID = $derived(new Map(accounts.map((account) => [account.id, account])));
 	const scheduledQuery = createInfiniteQuery(() =>
 		activityPublicationsInfiniteQueryOptions(queryAPI, workspaceId, 'scheduled', { limit: 100 })
@@ -109,7 +111,10 @@
 	const days = $derived(
 		queueDays<Rendition, Publication>({
 			publications: scheduled,
-			slots: canEdit ? (slotsQuery.data ?? []) : [],
+			// A channel the plan locks cannot be posted to, so it offers no time.
+			slots: canEdit
+				? (slotsQuery.data ?? []).filter((slot) => !plan.locked.has(slot.social_account_id))
+				: [],
 			timeZone
 		})
 	);
@@ -138,8 +143,9 @@
 				}
 			: undefined
 	);
+	const goalChannel = $derived(accounts.find((account) => !plan.locked.has(account.id)));
 	const goalHref = $derived(
-		accounts[0] ? `/publications?channel=${encodeURIComponent(accounts[0].id)}` : '/publications'
+		goalChannel ? `/publications?channel=${encodeURIComponent(goalChannel.id)}` : '/publications'
 	);
 
 	const connectedAgents = $derived(aiConnections(tokensQuery.data ?? []).length);

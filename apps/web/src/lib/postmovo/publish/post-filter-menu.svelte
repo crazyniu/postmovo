@@ -2,6 +2,8 @@
 	// PostMovo fork: the Posts page's filter menu, as Zernio's: one button
 	// that opens a menu of filters, each a submenu. Channels and tags are
 	// Buffer's filters; where a post was made and when it falls are ours.
+	// Each submenu is portalled: inside the parent menu it is positioned against
+	// that menu's box and cut off by its scroll area.
 	import { Button } from '@openpost/ui/components/button';
 	import * as DropdownMenu from '@openpost/ui/components/dropdown-menu';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
@@ -90,31 +92,37 @@
 							>{checked.length}</span
 						>{/if}
 				</DropdownMenu.SubTrigger>
-				<DropdownMenu.SubContent class="max-h-96 w-64 overflow-y-auto">
-					<DropdownMenu.CheckboxItem
-						closeOnSelect={false}
-						checked={everyChannel}
-						onCheckedChange={(on) => onchannels(on ? allIds : [])}
-						>{m.common_select_all()}</DropdownMenu.CheckboxItem
+				<DropdownMenu.Portal>
+					<DropdownMenu.SubContent
+						align="start"
+						alignOffset={-4}
+						class="max-h-96 w-64 overflow-y-auto"
 					>
-					<DropdownMenu.Separator />
-					{#each accounts as account (account.id)}
 						<DropdownMenu.CheckboxItem
 							closeOnSelect={false}
-							checked={checked.includes(account.id)}
-							onCheckedChange={(on) => toggleChannel(account.id, on)}
+							checked={everyChannel}
+							onCheckedChange={(on) => onchannels(on ? allIds : [])}
+							>{m.common_select_all()}</DropdownMenu.CheckboxItem
 						>
-							<SocialAccountAvatar
-								name={channelName(account)}
-								platform={account.platform}
-								avatarUrl={account.account_avatar_url}
-								size="sm"
-								class="size-5 shrink-0"
-							/>
-							<span class="truncate">{channelName(account)}</span>
-						</DropdownMenu.CheckboxItem>
-					{/each}
-				</DropdownMenu.SubContent>
+						<DropdownMenu.Separator />
+						{#each accounts as account (account.id)}
+							<DropdownMenu.CheckboxItem
+								closeOnSelect={false}
+								checked={checked.includes(account.id)}
+								onCheckedChange={(on) => toggleChannel(account.id, on)}
+							>
+								<SocialAccountAvatar
+									name={channelName(account)}
+									platform={account.platform}
+									avatarUrl={account.account_avatar_url}
+									size="sm"
+									class="size-5 shrink-0"
+								/>
+								<span class="truncate">{channelName(account)}</span>
+							</DropdownMenu.CheckboxItem>
+						{/each}
+					</DropdownMenu.SubContent>
+				</DropdownMenu.Portal>
 			</DropdownMenu.Sub>
 		{/if}
 		{#if tags.length}
@@ -125,18 +133,24 @@
 							>{tagIds.length}</span
 						>{/if}
 				</DropdownMenu.SubTrigger>
-				<DropdownMenu.SubContent class="max-h-80 w-56 overflow-y-auto">
-					{#each tags as tag (tag.id)}
-						<DropdownMenu.CheckboxItem
-							closeOnSelect={false}
-							checked={tagIds.includes(tag.id)}
-							onCheckedChange={(on) => toggleTag(tag.id, on)}
-						>
-							<i class="size-2 shrink-0 rounded-full" style:background={tagHex(tag.color)}></i>
-							<span class="truncate">{tag.name}</span>
-						</DropdownMenu.CheckboxItem>
-					{/each}
-				</DropdownMenu.SubContent>
+				<DropdownMenu.Portal>
+					<DropdownMenu.SubContent
+						align="start"
+						alignOffset={-4}
+						class="max-h-80 w-56 overflow-y-auto"
+					>
+						{#each tags as tag (tag.id)}
+							<DropdownMenu.CheckboxItem
+								closeOnSelect={false}
+								checked={tagIds.includes(tag.id)}
+								onCheckedChange={(on) => toggleTag(tag.id, on)}
+							>
+								<i class="size-2 shrink-0 rounded-full" style:background={tagHex(tag.color)}></i>
+								<span class="truncate">{tag.name}</span>
+							</DropdownMenu.CheckboxItem>
+						{/each}
+					</DropdownMenu.SubContent>
+				</DropdownMenu.Portal>
 			</DropdownMenu.Sub>
 		{/if}
 		{#if sources.length > 1 || source}
@@ -144,14 +158,16 @@
 				<DropdownMenu.SubTrigger data-testid="publish-filter-source">
 					<span class="flex-1">{m.media_source()}</span>
 				</DropdownMenu.SubTrigger>
-				<DropdownMenu.SubContent class="w-48">
-					<DropdownMenu.RadioGroup value={source} onValueChange={onsource}>
-						<DropdownMenu.RadioItem value="">{m.common_all()}</DropdownMenu.RadioItem>
-						{#each sources as option (option.id)}
-							<DropdownMenu.RadioItem value={option.id}>{option.label}</DropdownMenu.RadioItem>
-						{/each}
-					</DropdownMenu.RadioGroup>
-				</DropdownMenu.SubContent>
+				<DropdownMenu.Portal>
+					<DropdownMenu.SubContent align="start" alignOffset={-4} class="w-48">
+						<DropdownMenu.RadioGroup value={source} onValueChange={onsource}>
+							<DropdownMenu.RadioItem value="">{m.common_all()}</DropdownMenu.RadioItem>
+							{#each sources as option (option.id)}
+								<DropdownMenu.RadioItem value={option.id}>{option.label}</DropdownMenu.RadioItem>
+							{/each}
+						</DropdownMenu.RadioGroup>
+					</DropdownMenu.SubContent>
+				</DropdownMenu.Portal>
 			</DropdownMenu.Sub>
 		{/if}
 		{#if dated}
@@ -159,14 +175,17 @@
 				<DropdownMenu.SubTrigger data-testid="publish-filter-date">
 					<span class="flex-1">{m.workflows_date_only()}</span>
 				</DropdownMenu.SubTrigger>
-				<DropdownMenu.SubContent class="w-48">
-					<DropdownMenu.RadioGroup value={range} onValueChange={onrange}>
-						<DropdownMenu.RadioItem value="">{m.postmovo_posts_any_time()}</DropdownMenu.RadioItem>
-						{#each ranges as option (option.id)}
-							<DropdownMenu.RadioItem value={option.id}>{option.label()}</DropdownMenu.RadioItem>
-						{/each}
-					</DropdownMenu.RadioGroup>
-				</DropdownMenu.SubContent>
+				<DropdownMenu.Portal>
+					<DropdownMenu.SubContent align="start" alignOffset={-4} class="w-48">
+						<DropdownMenu.RadioGroup value={range} onValueChange={onrange}>
+							<DropdownMenu.RadioItem value="">{m.postmovo_posts_any_time()}</DropdownMenu.RadioItem
+							>
+							{#each ranges as option (option.id)}
+								<DropdownMenu.RadioItem value={option.id}>{option.label()}</DropdownMenu.RadioItem>
+							{/each}
+						</DropdownMenu.RadioGroup>
+					</DropdownMenu.SubContent>
+				</DropdownMenu.Portal>
 			</DropdownMenu.Sub>
 		{/if}
 		{#if active}

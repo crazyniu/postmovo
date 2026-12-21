@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
 	isHiddenAreaRoute,
+	moreMenuEntry,
 	optionalAreas,
 	channelAreaOf,
 	channelAreaPath,
 	postmovoNavigationPath,
+	replacedRoutePath,
 	suggestedChannelPlatforms
 } from './shell.ts';
 
@@ -48,6 +50,23 @@ describe('postmovoNavigationPath', () => {
 		expect(postmovoNavigationPath('analytics', '/analytics', '/publications')).toBe('/insights');
 		expect(postmovoNavigationPath('publications', '/publications', '/calendar')).toBe('/calendar');
 		expect(postmovoNavigationPath('studio', '/studio', '/publications')).toBe('/studio');
+	});
+
+	it("moves a customer off upstream's pages and leaves an admin on them", () => {
+		expect(replacedRoutePath('/analytics', ['studio'])).toBe('/insights');
+		expect(replacedRoutePath('/inbox/engagement', ['studio'])).toBe('/community');
+		expect(replacedRoutePath('/ideate/', ['studio'])).toBe('/create');
+		expect(replacedRoutePath('/analytics/links', ['studio'])).toBeNull();
+		expect(replacedRoutePath('/inbox/notifications', ['studio'])).toBeNull();
+		expect(replacedRoutePath('/analytics', [])).toBeNull();
+	});
+
+	it("keeps hidden areas out of the phone's More menu", () => {
+		expect(moreMenuEntry('studio', '/studio', ['studio'])).toBeNull();
+		expect(moreMenuEntry('workflows', '/workflows', ['automations'])).toBeNull();
+		expect(moreMenuEntry('analytics', '/analytics', ['studio'])?.href).toBe('/insights');
+		expect(moreMenuEntry('media', '/media', ['studio'])).toEqual({ href: '/media' });
+		expect(moreMenuEntry('studio', '/studio', [])).toEqual({ href: '/studio' });
 	});
 });
 

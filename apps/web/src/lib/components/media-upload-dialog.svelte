@@ -11,6 +11,8 @@
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import type { VideoConstraint } from '#lib/video/types.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	// PostMovo fork: stock media is an admin-only area until a provider is set up.
+	import { featureVisibilityQueryOptions } from '#lib/postmovo/shell.ts';
 
 	type SourceMode = 'device' | 'camera' | 'stock';
 
@@ -57,13 +59,18 @@
 				item.startsWith('video/')
 		)
 	);
+	const visibility = createQuery(() => featureVisibilityQueryOptions());
+	const stockOpen = $derived(
+		visibility.isSuccess && !(visibility.data.hidden ?? []).includes('stock_media')
+	);
 	const stockProviders = createQuery(() => ({
 		...stockProvidersQueryOptions(mediaQueryAPI),
-		enabled: open && acceptsStockKind
+		enabled: open && acceptsStockKind && stockOpen
 	}));
 	// Offer stock search only when a provider is configured; an error keeps the tab so it can explain.
 	const canUseStock = $derived(
-		acceptsStockKind &&
+		stockOpen &&
+			acceptsStockKind &&
 			(stockProviders.isError || (stockProviders.data?.providers?.length ?? 0) > 0)
 	);
 

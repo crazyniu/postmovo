@@ -75,14 +75,22 @@ func loadAdminOnlyFeatures() []string {
 // stockMediaFeature is the media picker's stock photo and video source.
 const stockMediaFeature = "stock_media"
 
+// linksFeature is the tracked links page and the link tracking controls.
+const linksFeature = "links"
+
 // EffectiveAdminOnlyFeatures is the admin-only list plus what this instance
 // cannot serve. Stock media needs a provider key; without one its source in
-// the media picker only shows an error, so customers do not get it.
+// the media picker only shows an error, so customers do not get it. Tracked
+// links need a host to serve them from: a shared one, or the CNAME target
+// customers point their own domain at.
 func (c *Config) EffectiveAdminOnlyFeatures() []string {
 	features := slices.Clone(c.AdminOnlyFeatures)
 	configured := c.PexelsAPIKey != "" || c.UnsplashAccessKey != "" || c.PixabayAPIKey != ""
 	if !configured && !slices.Contains(features, stockMediaFeature) {
 		features = append(features, stockMediaFeature)
+	}
+	if c.LinkSharedHost == "" && c.LinkCNAME == "" && !slices.Contains(features, linksFeature) {
+		features = append(features, linksFeature)
 	}
 	return features
 }

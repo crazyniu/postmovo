@@ -275,7 +275,8 @@
 	// An empty future hour opens the composer there, for the channel in view.
 	const isPast = (day: string, hour: number) => day < today || (day === today && hour < nowHour);
 	function newPostHrefAt(day: string, hour: number | null) {
-		let time = hour === null ? '' : `${String(hour).padStart(2, '0')}:00`;
+		// A day without an hour starts at nine, not at the composer's own default.
+		let time = hour === null ? '09:00' : `${String(hour).padStart(2, '0')}:00`;
 		if (day === today && (hour === null || hour === nowHour)) {
 			const next = Math.min(23 * 60 + 45, nowHour * 60 + Math.ceil((nowMinute + 1) / 15) * 15);
 			time = `${String(Math.floor(next / 60)).padStart(2, '0')}:${String(next % 60).padStart(2, '0')}`;
@@ -847,7 +848,14 @@
 						</div>
 					{/each}
 				</div>
-				<ol class="grid grid-cols-7">
+				<!-- The weeks share the height the window leaves, and grow past it only
+					 with the posts of a full day. -->
+				<ol
+					class="grid grid-cols-7"
+					style:grid-auto-rows={narrow.current
+						? undefined
+						: `minmax(calc((100dvh - 17rem) / ${days.length / 7}), auto)`}
+				>
 					{#each days as day (day)}
 						{@const items = posts(day)}
 						{@const past = day < today}
