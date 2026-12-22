@@ -159,7 +159,7 @@
 				<Input id="saved-view-name" bind:value={name} maxlength={60} required />
 			</div>
 			<Dialog.Footer class="gap-2">
-				<Button type="button" variant="ghost" onclick={() => (renaming = null)}
+				<Button type="button" variant="outline" onclick={() => (renaming = null)}
 					>{m.common_cancel()}</Button
 				>
 				<Button type="submit" disabled={!trimmed || busy}>{m.common_save()}</Button>

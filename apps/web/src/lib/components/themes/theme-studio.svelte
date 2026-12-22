@@ -504,7 +504,7 @@
 							class="flex flex-wrap items-center gap-3 px-4 py-3"
 							data-theme-studio-workspace={workspace.id}
 						>
-							<Avatar.Root class="size-9 rounded-md">
+							<Avatar.Root class="size-9 rounded-md after:rounded-md">
 								{#if imageURL}<Avatar.Image src={imageURL} alt="" />{/if}
 								<Avatar.Fallback class="rounded-md bg-muted text-xs"
 									>{initials(workspace.name)}</Avatar.Fallback

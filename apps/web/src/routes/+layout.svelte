@@ -672,7 +672,7 @@
 		{/if}
 		<ModeWatcher disableHeadScriptInjection themeColors={{ light: '#f2f4f6', dark: '#0a0e12' }} />
 		<!-- Touch dismisses toasts with a swipe, so the close button is for fine pointers. -->
-		<Toaster position="bottom-center" richColors closeButton={finePointer.current} />
+		<Toaster position="bottom-center" closeButton={finePointer.current} />
 		<TelemetryConsent
 			title={m.telemetry_consent_title()}
 			description={m.telemetry_consent_description()}

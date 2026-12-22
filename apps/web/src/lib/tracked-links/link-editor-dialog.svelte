@@ -345,6 +345,7 @@
 
 				{#if !link?.locked}
 					<Disclosure
+						class="-mt-1"
 						summary={m.links_utm()}
 						open={Object.values(link ? readUTM(link.destination) : {}).some(Boolean)}
 					>
@@ -366,6 +367,7 @@
 				{/if}
 
 				<Disclosure
+					class="-mt-4"
 					summary={m.common_more_options()}
 					open={Boolean(link?.expires_at || link?.switch_at || link?.targets) ||
 						(submitted && Boolean(switchError || splitError))}

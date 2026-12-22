@@ -1,10 +1,11 @@
 <script lang="ts">
+	// PostMovo fork: the result of a post that goes out now, in place of the editor:
+	// what happened, one row per channel, and the two ways on.
 	import type { components } from '#lib/api/types.js';
 	import { Button } from '@openpost/ui/components/button';
+	import { ProtectedIcon } from '@openpost/ui/themes/icons/index';
 	import { m } from '#lib/paraglide/messages.js';
-	import { resolveAppPath } from '#lib/app-path.ts';
 	import { deliveryOutcomeSummary } from '#lib/delivery-outcome.ts';
-	import InlineNotice from './inline-notice.svelte';
 	import DestinationNoticeList from './destination-notice-list.svelte';
 	import type { DestinationNotice } from './compose/setting-rules';
 	import PublicationDeliveryCard from './publication-delivery-card.svelte';
@@ -12,7 +13,6 @@
 	type Rendition = components['schemas']['RenditionActionOutcome'];
 
 	let {
-		publicationID,
 		renditions,
 		notices = [],
 		accountLabels = {},
@@ -21,9 +21,9 @@
 		retryingRenditionID = '',
 		onRetry,
 		onManualResolution,
-		onCreateAnother
+		onCreateAnother,
+		onDone
 	}: {
-		publicationID: string;
 		renditions: Rendition[];
 		/** Provider notices for the destinations that were just published. */
 		notices?: DestinationNotice[];
@@ -34,54 +34,64 @@
 		onRetry: (renditionID: string) => void | Promise<void>;
 		onManualResolution: (renditionID: string) => void | Promise<void>;
 		onCreateAnother: () => void | Promise<void>;
+		onDone: () => void | Promise<void>;
 	} = $props();
 
 	const summary = $derived(deliveryOutcomeSummary(renditions));
+	const problems = $derived(summary.failed + summary.manual);
+	const heading = $derived(
+		problems
+			? m.postmovo_result_problems({ count: problems, total: renditions.length })
+			: summary.pending
+				? m.theme_editor_publishing()
+				: m.activity_status_published()
+	);
 </script>
 
 <section
-	class="mx-auto w-full max-w-2xl px-3 py-4 md:px-6 md:py-6"
+	class="mx-auto w-full max-w-lg px-4 py-10 md:py-16"
 	aria-labelledby="composer-delivery-outcomes-heading"
 	data-testid="composer-delivery-feedback"
 >
-	<div class="space-y-4">
-		{#if workspaceActivated}
-			<InlineNotice tone="success" message={m.workspace_activation_heading()}>
-				<p class="mt-0.5">{m.workspace_activation_description()}</p>
-			</InlineNotice>
+	<div class="flex flex-col items-center text-center" role="status" aria-live="polite">
+		{#if problems}
+			<ProtectedIcon icon="warning" class="size-9 text-destructive" />
+		{:else if summary.pending}
+			<ProtectedIcon
+				icon="loading"
+				class="size-9 animate-spin text-muted-foreground motion-reduce:animate-none"
+			/>
+		{:else}
+			<ProtectedIcon icon="success" class="size-9 text-success-foreground" />
 		{/if}
-		<div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-			<div>
-				<h2 id="composer-delivery-outcomes-heading" class="font-semibold">
-					{m.composer_delivery_outcomes()}
-				</h2>
-				<p class="mt-1 text-sm text-muted-foreground" role="status" aria-live="polite">
-					{m.composer_delivery_summary(summary)}
-				</p>
-				<DestinationNoticeList {notices} {accountLabels} class="mt-1" />
-			</div>
-			<div class="flex flex-wrap gap-2">
-				<Button
-					variant="outline"
-					href={resolveAppPath(`/publications/${encodeURIComponent(publicationID)}`)}
-				>
-					{m.workspace_activation_view_publication()}
-				</Button>
-				<Button onclick={onCreateAnother}>{m.workspace_activation_create_another()}</Button>
-			</div>
-		</div>
+		<h2 id="composer-delivery-outcomes-heading" class="mt-4 text-lg font-semibold">{heading}</h2>
+		{#if workspaceActivated}
+			<p class="mt-1 text-sm text-muted-foreground">{m.workspace_activation_description()}</p>
+		{/if}
+	</div>
 
-		<div class="grid gap-3 sm:grid-cols-2">
-			{#each renditions as rendition (rendition.id)}
-				<PublicationDeliveryCard
-					{rendition}
-					destinationLabel={accountLabels[rendition.social_account_id]}
-					accountAvatarUrl={accountAvatars[rendition.social_account_id] ?? ''}
-					retrying={retryingRenditionID === rendition.id}
-					{onRetry}
-					{onManualResolution}
-				/>
-			{/each}
-		</div>
+	<div class="mt-6 divide-y rounded-xl border bg-card px-4">
+		{#each renditions as rendition (rendition.id)}
+			<!-- Until the worker picks it up, a post shared now still counts as scheduled. -->
+			<PublicationDeliveryCard
+				rendition={rendition.status === 'scheduled' && !rendition.delivery
+					? { ...rendition, status: 'publishing' }
+					: rendition}
+				variant="compact"
+				destinationLabel={accountLabels[rendition.social_account_id]}
+				accountAvatarUrl={accountAvatars[rendition.social_account_id] ?? ''}
+				retrying={retryingRenditionID === rendition.id}
+				{onRetry}
+				{onManualResolution}
+			/>
+		{/each}
+	</div>
+	<DestinationNoticeList {notices} {accountLabels} class="mt-3" />
+
+	<div class="mt-6 flex flex-col-reverse justify-center gap-2 sm:flex-row">
+		<Button variant="outline" onclick={onCreateAnother}>
+			{m.workspace_activation_create_another()}
+		</Button>
+		<Button onclick={onDone}>{m.common_done()}</Button>
 	</div>
 </section>

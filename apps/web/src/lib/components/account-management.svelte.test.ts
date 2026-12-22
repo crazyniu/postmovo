@@ -127,10 +127,9 @@ it('starts Google Business OAuth in the selected workspace', async () => {
 		.getByTestId('provider-card-googlebusiness')
 		.getByRole('button', { name: 'Connect', exact: true })
 		.click();
-	const dialog = page.getByRole('dialog', { name: 'Connect Google Business' });
-	await expect.element(dialog).toBeVisible();
-	await dialog.getByRole('button', { name: 'Continue to Google Business' }).click();
-
+	// No step in between: the tile leads straight to the network's sign-in.
+	await expect.poll(() => onContinue.mock.calls.length).toBe(1);
+	await expect.element(page.getByRole('dialog')).not.toBeInTheDocument();
 	expect(get).toHaveBeenCalledWith(
 		'/accounts/{platform}/auth-url',
 		expect.objectContaining({

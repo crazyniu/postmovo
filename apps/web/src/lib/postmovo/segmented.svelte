@@ -54,7 +54,9 @@
 			icon && optionLabels === 'never'
 				? 'w-8 [@media(pointer:coarse)]:w-11'
 				: 'px-2.5 [@media(pointer:coarse)]:px-3',
-			chosen ? 'bg-muted text-foreground' : 'text-muted-foreground hover:text-foreground'
+			chosen
+				? 'bg-navigation-active text-navigation-active-foreground'
+				: 'text-muted-foreground hover:text-foreground'
 		];
 	}
 </script>

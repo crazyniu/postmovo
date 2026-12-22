@@ -63,7 +63,7 @@
 				{...props}
 				variant="ghost"
 				size="sm"
-				class="max-w-48 [@media(pointer:coarse)]:min-h-11"
+				class="max-w-48 shrink-0 [@media(pointer:coarse)]:min-h-11"
 				data-testid="composer-channel-groups"
 			>
 				<ThemeIcon role="layout" class="size-4" />

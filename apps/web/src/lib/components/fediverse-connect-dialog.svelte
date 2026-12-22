@@ -58,7 +58,13 @@
 				? m.accounts_provider_lemmy()
 				: m.accounts_provider_piefed()
 	);
-	const serverLabel = $derived(m.common_instance_url());
+	const serverExample = $derived(
+		isPeertube
+			? 'https://tube.example'
+			: provider === 'lemmy'
+				? 'https://lemmy.world'
+				: 'https://piefed.social'
+	);
 </script>
 
 <Dialog.Root bind:open>
@@ -106,12 +112,12 @@
 				}}
 			>
 				<div class="space-y-2">
-					<Label for="fediverse-instance">{serverLabel}</Label>
+					<Label for="fediverse-instance">{m.accounts_mastodon_server_address()}</Label>
 					<Input
 						type="text"
 						id="fediverse-instance"
 						bind:value={instance}
-						placeholder="https://tube.example"
+						placeholder={serverExample}
 						autocomplete="url"
 						autocapitalize="none"
 						spellcheck="false"
@@ -142,7 +148,10 @@
 				</div>
 				{#if isPeertube}
 					<div class="space-y-2">
-						<Label for="fediverse-channel">{m.accounts_fediverse_channel()}</Label>
+						<Label for="fediverse-channel">
+							{m.accounts_fediverse_channel()}
+							<span class="font-normal text-muted-foreground">{m.common_optional()}</span>
+						</Label>
 						<Input
 							type="text"
 							id="fediverse-channel"

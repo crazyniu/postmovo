@@ -10,7 +10,6 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import {
-		formatSize,
 		formatVideoDuration,
 		isAudio,
 		isImage,
@@ -25,7 +24,6 @@
 		canEdit: boolean;
 		altText?: string;
 		altSaving: boolean;
-		formatDate: (dateStr: string) => string;
 		onToggleTag: (
 			mediaID: string,
 			tagID: string,
@@ -42,7 +40,6 @@
 		canEdit,
 		altText = $bindable(''),
 		altSaving,
-		formatDate,
 		onToggleTag,
 		onCreateTag,
 		onSaveAlt,
@@ -85,8 +82,7 @@
 			</div>
 		{/if}
 		<figcaption class="border-t px-3 py-2 text-xs text-muted-foreground">
-			<bdi dir="ltr">{media.width || '-'} × {media.height || '-'}</bdi> ·
-			<bdi>{formatSize(media.size)}</bdi>
+			<bdi dir="ltr">{media.width || '-'} × {media.height || '-'}</bdi>
 		</figcaption>
 	</figure>
 	<div class="min-w-0 space-y-5">
@@ -98,10 +94,6 @@
 			<div>
 				<dt class="text-xs text-muted-foreground">{m.media_source()}</dt>
 				<dd class="mt-0.5">{mediaSourceLabel(media.source)}</dd>
-			</div>
-			<div>
-				<dt class="text-xs text-muted-foreground">{m.media_created()}</dt>
-				<dd class="mt-0.5">{formatDate(media.created_at)}</dd>
 			</div>
 			{#if media.parent_media_id}
 				<div class="sm:col-span-2">

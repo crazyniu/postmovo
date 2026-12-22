@@ -167,44 +167,41 @@ test.describe("workspace settings", () => {
     const auth = await registerUser(request, `workspace-review-${Date.now()}@example.com`);
     const workspace = await createWorkspace(request, auth.token, "Canadian workspace");
     await authenticatePage(page, auth.token);
-    await page.goto(`/settings?tab=general&workspace=${workspace.id}`);
-
-    const timezone = page.getByRole("button", { name: "Timezone", exact: true });
-    const review = page.getByRole("checkbox", { name: "Require client review for every post" });
-    const save = page.getByRole("button", { name: "Save changes", exact: true });
     const settingsPath = `/api/v1/workspaces/${workspace.id}/settings`;
-    async function saveAndReload() {
+    // Every choice saves itself.
+    async function savedBy(change: () => Promise<unknown>) {
       const saved = page.waitForResponse(
         (response) =>
           response.request().method() === "PATCH" && response.url().includes(settingsPath),
       );
-      await save.click();
+      await change();
       expect((await saved).ok()).toBeTruthy();
-      await page.reload();
     }
 
+    await page.goto(`/settings?tab=preferences&workspace=${workspace.id}`);
+    const timezone = page.getByRole("button", { name: "Timezone", exact: true });
     for (const zone of [
       { id: "America/Halifax", label: /Halifax \(Atlantic Time\)/ },
       { id: "America/St_Johns", label: /St Johns \(Newfoundland Time\)/ },
     ]) {
       await timezone.click();
-      await page.getByRole("option", { name: zone.label }).click();
-      await review.setChecked(true);
-      await saveAndReload();
+      await savedBy(() => page.getByRole("option", { name: zone.label }).click());
+      await page.reload();
       await expect(timezone).toHaveText(zone.label);
-      await expect(review).toBeChecked();
       const settings = await request.get(settingsPath, {
         headers: { Authorization: `Bearer ${auth.token}` },
       });
       expect(settings.ok()).toBeTruthy();
-      expect(await settings.json()).toMatchObject({
-        timezone: zone.id,
-        require_client_review: true,
-      });
+      expect(await settings.json()).toMatchObject({ timezone: zone.id });
     }
 
-    await review.uncheck();
-    await saveAndReload();
+    await page.goto(`/settings?tab=general&workspace=${workspace.id}`);
+    const review = page.getByRole("switch", { name: "Require client review for every post" });
+    await savedBy(() => review.click());
+    await page.reload();
+    await expect(review).toBeChecked();
+    await savedBy(() => review.click());
+    await page.reload();
     await expect(review).not.toBeChecked();
   });
 });
@@ -445,10 +442,8 @@ test("queue email reminders stay off when delivery is unavailable", async ({ pag
     page.getByRole("heading", { name: "No notifications match this filter" }),
   ).toBeVisible();
   await page.goto("/settings?tab=notifications");
-  await expect(
-    page.getByRole("checkbox", { name: "Email me when the queue is running low" }),
-  ).toBeDisabled();
-  await expect(
-    page.getByRole("checkbox", { name: "Email me when the queue is empty" }),
-  ).toBeDisabled();
+  // Without a mail server the page offers no email choices at all.
+  await expect(page.getByRole("switch", { name: /Post published/ }).first()).toBeVisible();
+  await expect(page.getByText("Email me when the queue is running low")).toHaveCount(0);
+  await expect(page.getByText("Email me when the queue is empty")).toHaveCount(0);
 });

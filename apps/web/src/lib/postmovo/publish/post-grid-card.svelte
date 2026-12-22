@@ -1,7 +1,7 @@
 <script lang="ts">
 	// PostMovo fork: one post in the Posts grid, as Zernio's card: the channels
-	// it goes to, its state, a thumbnail beside three lines of text and when it
-	// goes out. A click anywhere opens the post's details.
+	// it goes to, a thumbnail beside three lines of text, when it goes out and
+	// its state. A click anywhere opens the post's details.
 	import type { Snippet } from 'svelte';
 	import { Badge, type BadgeTone } from '@openpost/ui/components/badge';
 	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
@@ -83,10 +83,8 @@
 		{#if channels.length > 1}
 			<span class="sr-only">{channels.map((channel) => channel.name).join(', ')}</span>
 		{/if}
-		<span class="relative z-10 ms-auto flex shrink-0 items-center gap-1">
-			<Badge {tone}>{status}</Badge>
-			{#if menu}{@render menu()}{/if}
-		</span>
+		{#if menu}<span class="relative z-10 ms-auto flex shrink-0 items-center">{@render menu()}</span
+			>{/if}
 	</div>
 	<button
 		type="button"
@@ -111,9 +109,13 @@
 		{/if}
 		<span dir="auto" class="line-clamp-3 min-w-0 flex-1 text-sm leading-5 break-words">{text}</span>
 	</button>
-	<p class="mt-auto truncate text-xs text-muted-foreground">
-		{when}{#if note}{` · ${note}`}{/if}
-	</p>
+	<!-- The state sits beside the time, so a long one never squeezes the channel's name. -->
+	<div class="mt-auto flex min-w-0 items-center justify-between gap-2">
+		<p class="min-w-0 truncate text-xs text-muted-foreground">
+			{when}{#if note}{` · ${note}`}{/if}
+		</p>
+		<Badge {tone} class="shrink-0">{status}</Badge>
+	</div>
 	{#if error}
 		<p class="line-clamp-2 text-xs text-destructive">{error}</p>
 	{:else if warning}

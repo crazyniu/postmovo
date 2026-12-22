@@ -26,6 +26,7 @@
 	import { createPlanStanding } from '../billing/plan-standing.svelte.ts';
 	import { channelGroupsQueryOptions, deleteChannelGroup, saveChannelGroup } from './api.ts';
 	import { groupAccountIds, type ChannelGroup } from './groups.ts';
+	import SettingsHeading from '../settings/settings-heading.svelte';
 
 	const workspaceId = $derived(workspaceCtx.currentWorkspace?.id ?? '');
 	const canEdit = $derived(workspaceCtx.currentWorkspace?.can_edit === true);
@@ -110,14 +111,15 @@
 		canManage={plan.canManage}
 	/>
 {/if}
-<div class="mb-6 flex flex-wrap items-start gap-3">
-	<p class="min-w-0 flex-1 text-sm text-muted-foreground">{m.postmovo_groups_intro()}</p>
-	{#if canEdit && list.length && accounts.length}
-		<Button variant="focal" onclick={newGroup}>
-			<ThemeIcon role="add" class="size-4" />{m.postmovo_ideas_new_group()}
-		</Button>
-	{/if}
-</div>
+<SettingsHeading intro={m.postmovo_groups_intro()}>
+	{#snippet actions()}
+		{#if canEdit && list.length && accounts.length}
+			<Button variant="focal" onclick={newGroup}>
+				<ThemeIcon role="add" class="size-4" />{m.postmovo_ideas_new_group()}
+			</Button>
+		{/if}
+	{/snippet}
+</SettingsHeading>
 
 {#if groups.isPending || accountsQuery.isPending}
 	<div class="grid gap-2">
@@ -225,7 +227,7 @@
 			</fieldset>
 			{#if failure}<InlineNotice tone="error" message={failure} />{/if}
 			<Dialog.Footer class="gap-2">
-				<Button type="button" variant="ghost" onclick={() => (editorOpen = false)}
+				<Button type="button" variant="outline" onclick={() => (editorOpen = false)}
 					>{m.common_cancel()}</Button
 				>
 				<Button type="submit" variant="focal" disabled={busy || !name.trim() || !chosen.length}

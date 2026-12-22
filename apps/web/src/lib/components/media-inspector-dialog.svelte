@@ -156,7 +156,7 @@
 					</Dialog.Description>
 				</div>
 				{#if position && position.total > 1}
-					<div class="flex shrink-0 items-center gap-1">
+					<div class="-mt-2 flex shrink-0 items-center gap-1 sm:-mt-4">
 						<span class="me-1 text-xs text-muted-foreground tabular-nums">
 							{m.media_position({ index: position.index, total: position.total })}
 						</span>
@@ -194,7 +194,6 @@
 					{canEdit}
 					bind:altText
 					{altSaving}
-					{formatDate}
 					{onToggleTag}
 					{onCreateTag}
 					onSaveAlt={saveAlt}

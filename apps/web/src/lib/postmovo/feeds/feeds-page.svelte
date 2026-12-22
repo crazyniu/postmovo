@@ -164,6 +164,7 @@
 <PageContainer
 	title={m.common_create()}
 	themeIconRole="idea"
+	headerActionLayout="inline"
 	loading={Boolean(workspaceId) && feedsQuery.isPending}
 	loadingLayout="list"
 	contentLayout="document"
@@ -364,7 +365,7 @@
 			</div>
 			{#if addFailure}<InlineNotice tone="error" message={addFailure} />{/if}
 			<Dialog.Footer class="gap-2">
-				<Button type="button" variant="ghost" onclick={() => (addOpen = false)}
+				<Button type="button" variant="outline" onclick={() => (addOpen = false)}
 					>{m.common_cancel()}</Button
 				>
 				<Button type="submit" variant="focal" disabled={adding || !address.trim()}

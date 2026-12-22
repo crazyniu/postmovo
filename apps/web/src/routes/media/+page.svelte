@@ -347,7 +347,7 @@
 
 <PageContainer
 	title={m.postmovo_admin_media_library()}
-	themeIconRole="image"
+	themeIconRole="media"
 	loading={workspaceLoading || library.initialLoading}
 	loadingMessage={m.common_loading()}
 	loadingLayout="gallery"
@@ -419,29 +419,34 @@
 
 	{#if library.selecting}
 		<div
-			class="fixed start-3 end-3 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-40 rounded-2xl bg-popover p-2 text-popover-foreground shadow-lg ring-1 ring-border md:sticky md:start-auto md:end-auto md:top-2 md:bottom-auto md:mb-3"
+			class="fixed start-3 end-3 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-40 rounded-2xl bg-popover p-2 text-popover-foreground shadow-lg ring-1 ring-border md:sticky md:start-auto md:end-auto md:top-2 md:bottom-auto md:mb-3 md:flex md:items-center md:gap-1 md:py-1.5"
 			role="toolbar"
 			aria-label={m.media_selection_actions()}
 		>
-			<div class="flex flex-wrap items-center gap-1">
-				<span class="min-w-0 flex-1 truncate px-2 text-sm font-semibold" role="status">
+			<!-- Two rows on a phone; one row, with these keys at its ends, from there up. -->
+			<div class="flex flex-wrap items-center gap-1 md:contents">
+				<span
+					class="min-w-0 flex-1 truncate px-2 text-sm font-semibold md:order-1 md:flex-none"
+					role="status"
+				>
 					{library.selection.size === 1
 						? m.media_selected_one()
 						: m.common_selected({ count: library.selection.size })}
 				</span>
-				<Button variant="ghost" size="sm" onclick={() => library.toggleAll()}>
+				<Button variant="ghost" size="sm" class="md:order-3" onclick={() => library.toggleAll()}>
 					{library.allSelected ? m.media_deselect_all() : m.common_select_all()}
 				</Button>
 				<Button
 					variant="ghost"
 					size="icon-sm"
+					class="md:order-4"
 					onclick={() => library.stopSelecting()}
 					aria-label={m.media_exit_selection()}
 				>
 					<ThemeIcon role="close" />
 				</Button>
 			</div>
-			<div class="no-scrollbar flex gap-1 overflow-x-auto">
+			<div class="no-scrollbar flex gap-1 overflow-x-auto md:order-2 md:min-w-0 md:flex-1">
 				<Tip
 					label={selectedItems.length === 0
 						? m.tip_select_media_first()

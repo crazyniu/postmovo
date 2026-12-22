@@ -56,9 +56,11 @@ export function breakdownLabel(
 	links: TrackedLink[]
 ): string {
 	if (!label || label.toLowerCase() === 'unknown') return m.links_unknown();
+	if (label.toLowerCase() === 'direct / unknown') return m.links_direct();
 	if (label.toLowerCase() === 'other') return m.video_editor_media_filter_other();
 	if (dimension === 'hour') return hourLabel(label);
-	if (dimension === 'target') return destinationLabel(label);
+	if (dimension === 'target')
+		return / · Original$/.test(label) ? m.links_destination_original() : destinationLabel(label);
 	if (dimension === 'link') {
 		const link = links.find((item) => item.id === label);
 		return link ? shortLabel(link) : label.replace(/^https?:\/\//, '');

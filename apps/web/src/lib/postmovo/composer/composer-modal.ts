@@ -11,7 +11,11 @@ type Place = {
 	readonly params: Readonly<Record<string, string | undefined>>;
 };
 
-export type ComposerModal = Place & { close(): void };
+export type ComposerModal = Place & {
+	close(): void;
+	/** Replaces the finished post with an empty one in the same dialog. */
+	startOver(): void;
+};
 
 export type ComposerModalTarget = { kind: 'new' } | { kind: 'edit'; id: string };
 

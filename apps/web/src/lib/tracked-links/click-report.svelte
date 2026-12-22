@@ -33,9 +33,11 @@
 
 	const uid = $props.id();
 	const dimensions = $derived(
-		BREAKDOWN_DIMENSIONS.filter((dimension) =>
-			report?.breakdowns.some((item) => item.dimension === dimension)
-		)
+		BREAKDOWN_DIMENSIONS.filter((dimension) => {
+			const rows = report?.breakdowns.filter((item) => item.dimension === dimension).length ?? 0;
+			// One destination says nothing; it only counts once a link had several.
+			return dimension === 'target' ? rows > 1 : rows > 0;
+		})
 	);
 	const best = $derived(
 		report?.daily.reduce<(typeof report.daily)[number] | undefined>(

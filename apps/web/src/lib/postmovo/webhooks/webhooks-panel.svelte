@@ -32,6 +32,7 @@
 		type WebhookDelivery
 	} from './api.ts';
 	import { eventDescription } from './events.ts';
+	import SettingsHeading from '../settings/settings-heading.svelte';
 
 	const workspaceId = $derived(workspaceCtx.currentWorkspace?.id ?? '');
 	const canEdit = $derived(workspaceCtx.currentWorkspace?.can_edit === true);
@@ -163,14 +164,15 @@
 	}
 </script>
 
-<div class="mb-6 flex flex-wrap items-start gap-3">
-	<p class="min-w-0 flex-1 text-sm text-muted-foreground">{m.postmovo_webhooks_intro()}</p>
-	{#if canEdit && list.length}
-		<Button variant="focal" onclick={() => openEditor()} data-testid="webhooks-add">
-			<ThemeIcon role="add" class="size-4" />{m.postmovo_webhooks_add()}
-		</Button>
-	{/if}
-</div>
+<SettingsHeading intro={m.postmovo_webhooks_intro()}>
+	{#snippet actions()}
+		{#if canEdit && list.length}
+			<Button variant="focal" onclick={() => openEditor()} data-testid="webhooks-add">
+				<ThemeIcon role="add" class="size-4" />{m.postmovo_webhooks_add()}
+			</Button>
+		{/if}
+	{/snippet}
+</SettingsHeading>
 
 {#if webhooks.isPending}
 	<div class="grid gap-2">
@@ -183,7 +185,7 @@
 	/>
 {:else if !list.length}
 	<EmptyState
-		themeIconRole="link"
+		themeIconRole="swap"
 		title={m.postmovo_webhooks_empty_title()}
 		description={m.postmovo_webhooks_empty()}
 		actionLabel={canEdit ? m.postmovo_webhooks_add() : undefined}
@@ -321,7 +323,7 @@
 			</fieldset>
 			{#if failure}<InlineNotice tone="error" message={failure} />{/if}
 			<Dialog.Footer class="gap-2">
-				<Button type="button" variant="ghost" onclick={() => (editorOpen = false)}
+				<Button type="button" variant="outline" onclick={() => (editorOpen = false)}
 					>{m.common_cancel()}</Button
 				>
 				<Button type="submit" variant="focal" disabled={busy || !url.trim() || !chosen.length}

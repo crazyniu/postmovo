@@ -27,18 +27,18 @@
 		type NotificationTopicDefinition
 	} from '#lib/notification-topics.ts';
 	import { featureVisibilityQueryOptions } from '#lib/postmovo/shell.ts';
+	import SettingsHeading from '#lib/postmovo/settings/settings-heading.svelte';
 	import { visibleNotificationTopics } from '#lib/postmovo/settings-areas.ts';
 	import { notificationTopicDescription } from '#lib/postmovo/notifications/topic-descriptions.ts';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import PageLoading from '#lib/components/page-loading.svelte';
-	import SectionHeader from '#lib/components/section-header.svelte';
 	import { toUserMessage } from '#lib/errors.ts';
 	import { getSettingsAutosave } from '#lib/settings-autosave.svelte.ts';
 	import NotificationMutes from '#lib/components/notification-mutes.svelte';
 	import QueueReminderSettings from '#lib/components/queue-reminder-settings.svelte';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { Button } from '@openpost/ui/components/button';
-	import { Checkbox } from '@openpost/ui/components/checkbox';
+	import { Switch } from '@openpost/ui/components/switch';
 	import { Input } from '@openpost/ui/components/input';
 	import TimezoneSelect from '#lib/components/timezone-select.svelte';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
@@ -295,7 +295,7 @@
 	<Select.Root
 		type="single"
 		value={preference.email_frequency}
-		disabled={!emailAvailable || !definition.email_mutable}
+		disabled={!definition.email_mutable}
 		onValueChange={(value) => updateEmailFrequency(definition.id, value)}
 	>
 		<Select.Trigger
@@ -333,29 +333,11 @@
 				{/snippet}
 			</InlineNotice>
 		{/if}
-		<!-- PostMovo fork: Buffer's layout. Chips jump to a group; each group is a card
-			whose rows name the event, say what it is about, and hold its two controls. -->
-		<div class="flex flex-wrap gap-2" role="group" aria-label={m.postmovo_notify_groups()}>
-			{#each eventGroups as group (group.id)}
-				<Button
-					variant="outline"
-					size="sm"
-					class="[@media(pointer:coarse)]:min-h-11"
-					onclick={() =>
-						document
-							.getElementById(`notification-group-${group.id}`)
-							?.scrollIntoView({ block: 'start' })}>{group.label}</Button
-				>
-			{/each}
-		</div>
-
-		<SectionHeader title={m.notifications_delivery_heading()} />
-
-		<p class="text-sm text-muted-foreground" data-testid="notification-email-line">
-			{emailAvailable
-				? m.notifications_email_recipient({ email: emailAddress })
-				: m.postmovo_notify_email_off()}
-		</p>
+		<!-- PostMovo fork: each group is a card whose rows name the event, say what it is
+			about, and hold its controls. Email appears once the server can send it. -->
+		{#if emailAvailable}
+			<SettingsHeading intro={m.notifications_email_recipient({ email: emailAddress })} />
+		{/if}
 
 		{#each eventGroups as group (group.id)}
 			<section
@@ -365,14 +347,19 @@
 				data-testid="notification-group"
 			>
 				<header
-					class="grid grid-cols-[1fr_3.5rem] items-center gap-3 border-b bg-muted/40 px-4 py-3 text-sm font-medium sm:grid-cols-[1fr_3.5rem_9.5rem]"
+					class={[
+						'grid grid-cols-[1fr_3.5rem] items-center gap-3 border-b bg-muted/40 px-4 py-3 text-sm font-medium',
+						emailAvailable && 'sm:grid-cols-[1fr_3.5rem_9.5rem]'
+					]}
 				>
 					<h2 id={`notification-group-${group.id}-title`}>
 						<span class="sr-only">{m.notifications_event()}:</span>
 						{group.label}
 					</h2>
 					<span class="text-center">{m.notifications_in_app()}</span>
-					<span class="hidden text-center sm:block">{m.common_email()}</span>
+					{#if emailAvailable}
+						<span class="hidden text-center sm:block">{m.common_email()}</span>
+					{/if}
 				</header>
 				<div class="divide-y">
 					{#each group.topics as definition (definition.id)}
@@ -380,7 +367,10 @@
 						{@const preference = preferenceFor(definition)}
 						{@const description = notificationTopicDescription(eventType)}
 						<div
-							class="grid grid-cols-[1fr_3.5rem] items-center gap-x-3 gap-y-2 px-4 py-3 sm:grid-cols-[1fr_3.5rem_9.5rem]"
+							class={[
+								'grid grid-cols-[1fr_3.5rem] items-center gap-x-3 gap-y-2 px-4 py-3',
+								emailAvailable && 'sm:grid-cols-[1fr_3.5rem_9.5rem]'
+							]}
 						>
 							<div class="min-w-0">
 								<p class="text-sm font-medium">{notificationTopicLabel(eventType)}</p>
@@ -390,7 +380,7 @@
 							</div>
 							<span class="flex min-h-11 items-center justify-center">
 								{#if definition.in_app_mutable}
-									<Checkbox
+									<Switch
 										checked={preference.in_app}
 										aria-label={`${notificationTopicLabel(eventType)} · ${m.notifications_in_app()}`}
 										onCheckedChange={(checked) => updateInApp(eventType, checked)}
@@ -410,13 +400,15 @@
 									</Tip>
 								{/if}
 							</span>
-							<div class="col-span-2 sm:col-span-1">
-								{@render emailFrequencyControl(
-									definition,
-									preference,
-									'w-full [@media(pointer:coarse)]:min-h-11'
-								)}
-							</div>
+							{#if emailAvailable}
+								<div class="col-span-2 sm:col-span-1">
+									{@render emailFrequencyControl(
+										definition,
+										preference,
+										'w-full [@media(pointer:coarse)]:min-h-11'
+									)}
+								</div>
+							{/if}
 						</div>
 					{/each}
 				</div>
@@ -458,8 +450,8 @@
 {/if}
 
 <!-- Queue reminders load on their own, so a preferences failure never hides them or holds the
-	settings page skeleton open. -->
-{#if workspaceID && workspaceCtx.currentWorkspace?.can_edit}
+	settings page skeleton open. They are sent by email only. -->
+{#if workspaceID && workspaceCtx.currentWorkspace?.can_edit && preferencesQuery.data?.email_available !== false}
 	<div class="mt-6" hidden={loading}>
 		<QueueReminderSettings
 			{workspaceID}

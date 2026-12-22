@@ -73,8 +73,20 @@ type DatedPost = {
 	scheduled_at?: string;
 	actual_run_at?: string;
 	updated_at?: string;
-	renditions?: readonly { status?: string; schedule_override?: string }[] | null;
+	renditions?:
+		| readonly { status?: string; schedule_override?: string; delivery?: { state?: string } }[]
+		| null;
 };
+
+type HandedOver = { status?: string; delivery?: { state?: string } };
+
+// The network has the post and its owner finishes it in the network's own app.
+export function awaitsUser(post: { renditions?: readonly HandedOver[] | null }): boolean {
+	return Boolean(post.renditions?.some(handedOver));
+}
+export function handedOver(rendition: HandedOver): boolean {
+	return rendition.status === 'publishing' && rendition.delivery?.state === 'awaiting_user';
+}
 
 // The moment a post is listed under: when it went out, when its first
 // destination goes out, or when a draft was last changed.
@@ -84,6 +96,10 @@ export function postDate(publication: DatedPost): string {
 	}
 	if (publication.status === 'draft') {
 		return publication.scheduled_at || publication.updated_at || '';
+	}
+	// Checking on a post that waits in TikTok's inbox updates it every few minutes.
+	if (awaitsUser(publication)) {
+		return publication.scheduled_at || publication.actual_run_at || publication.updated_at || '';
 	}
 	const times = (publication.renditions ?? [])
 		.map((rendition) => renditionTime(publication, rendition))

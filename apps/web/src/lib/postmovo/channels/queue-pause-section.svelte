@@ -40,7 +40,7 @@
 </script>
 
 <section
-	class="flex flex-wrap items-center justify-between gap-3 border-b pb-6"
+	class="flex flex-wrap items-center justify-between gap-3"
 	aria-labelledby="channel-queue-pause"
 	data-testid="channel-queue-pause"
 >

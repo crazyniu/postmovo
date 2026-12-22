@@ -10,7 +10,7 @@
 		subscribeTelemetryPreference,
 		type TelemetryPreferenceStatus
 	} from '@openpost/telemetry';
-	import { Checkbox } from '@openpost/ui/components/checkbox';
+	import { Switch } from '@openpost/ui/components/switch';
 	import AppSelect from '#lib/components/app-select.svelte';
 	import TimezoneSelect from '#lib/components/timezone-select.svelte';
 	import { toUserMessage } from '#lib/errors.ts';
@@ -186,7 +186,7 @@
 			m.postmovo_prefs_compact_tabs_body()
 		)}
 		<span class="flex min-h-9 items-center [@media(pointer:coarse)]:min-h-11">
-			<Checkbox
+			<Switch
 				aria-labelledby="pref-compact-tabs"
 				checked={composerPreferences.compactDestinationTabs}
 				onCheckedChange={(checked) => {
@@ -200,7 +200,7 @@
 	<section class="flex flex-wrap items-start gap-x-6 gap-y-3 py-6">
 		{@render text('pref-sounds', m.common_interface_sounds(), m.postmovo_prefs_sounds_body())}
 		<span class="flex min-h-9 items-center [@media(pointer:coarse)]:min-h-11">
-			<Checkbox
+			<Switch
 				aria-labelledby="pref-sounds"
 				data-cuelume-toggle={undefined}
 				checked={soundPreferences.enabled}

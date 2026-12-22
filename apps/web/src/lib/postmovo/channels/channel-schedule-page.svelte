@@ -128,9 +128,15 @@
 	{loading}
 	loadingLayout="list"
 >
-	{#snippet actions()}
-		<Button variant="ghost" size="sm" href={resolveAppPath('/accounts')}>
-			<ThemeIcon role="chevron-left" class="size-4" />{m.postmovo_sidebar_channels()}
+	{#snippet leading()}
+		<Button
+			variant="ghost"
+			size="icon-sm"
+			class="-ms-2 -me-1"
+			aria-label={m.postmovo_sidebar_channels()}
+			href={resolveAppPath('/accounts')}
+		>
+			<ThemeIcon role="arrow-left" class="size-5" />
 		</Button>
 	{/snippet}
 
@@ -144,10 +150,7 @@
 					platform={account.platform}
 					avatarUrl={account.account_avatar_url}
 				/>
-				<div class="min-w-0">
-					<p class="truncate font-medium">{destinationAccountLabel(account)}</p>
-					<p class="text-sm text-muted-foreground">{m.postmovo_sidebar_channel_settings()}</p>
-				</div>
+				<p class="min-w-0 truncate font-medium">{destinationAccountLabel(account)}</p>
 			</div>
 
 			<QueuePauseSection
@@ -186,7 +189,6 @@
 					{#if canManage}
 						<AsyncActionButton
 							variant="outline"
-							size="sm"
 							state={busy ? 'pending' : 'idle'}
 							label={m.postmovo_channel_suggest_times()}
 							icon="sparkles"

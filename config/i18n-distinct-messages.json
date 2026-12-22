@@ -3,7 +3,6 @@
   "Active days": ["public_profile_active_days", "settings_active_days"],
   "All": ["common_all", "compose_all", "compose_all_channels"],
   "Body": ["compose_body", "theme_token_type_body"],
-  "Code": ["accounts_code", "theme_token_type_code"],
   "Color": ["image_editor_color", "theme_editor_panel_color", "video_editor_marker_color"],
   "Content": ["settings_instance_content", "workflows_utm_content"],
   "Created": ["media_created", "settings_invitation_status_created"],

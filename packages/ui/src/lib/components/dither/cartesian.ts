@@ -81,7 +81,12 @@ export const niceScale = (
   const span = high - low || Math.abs(high) || 1;
   const raw = span / count;
   const magnitude = 10 ** Math.floor(Math.log10(raw));
-  const step = (NICE_STEPS.find((candidate) => candidate * magnitude >= raw) ?? 10) * magnitude;
+  const steps = NICE_STEPS.map((candidate) => candidate * magnitude);
+  // Counts have no halves: whole values get whole ticks, however small they are.
+  const whole = finite.length > 0 && finite.every((value) => Number.isInteger(value));
+  const step =
+    steps.find((candidate) => candidate >= raw && (!whole || Number.isInteger(candidate))) ??
+    (whole ? Math.max(1, 10 * magnitude) : 10 * magnitude);
   const min = Math.floor(low / step) * step;
   const max = Math.ceil(high / step) * step;
   const ticks: number[] = [];

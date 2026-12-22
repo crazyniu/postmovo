@@ -221,7 +221,7 @@
 <div
 	class="workflow-token-editor {multiline
 		? ''
-		: 'workflow-token-single'} overflow-hidden rounded-md border bg-background focus-within:ring-2 focus-within:ring-ring {invalid
+		: 'workflow-token-single'} overflow-hidden rounded-md border bg-background focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 {invalid
 		? 'border-destructive'
 		: 'border-input'}"
 >

@@ -296,7 +296,7 @@
 				data-testid="sidebar-home-brand"
 			>
 				{#if currentWorkspaceAvatarURL}
-					<Avatar.Root class="size-7 rounded-md">
+					<Avatar.Root class="size-7 rounded-md after:rounded-md">
 						<Avatar.Image src={currentWorkspaceAvatarURL} alt="" class="object-cover" />
 						<Avatar.Fallback class="rounded-md bg-transparent">
 							<Logo width={24} height={24} showText={false} decorative />
@@ -326,7 +326,7 @@
 										<!-- The home mark already shows the workspace image. -->
 										<ThemeIcon role="chevron-down" class="size-4 text-sidebar-foreground/60" />
 									{:else if sidebar.state === 'collapsed'}
-										<Avatar.Root class="size-7 rounded-md">
+										<Avatar.Root class="size-7 rounded-md after:rounded-md">
 											<Avatar.Fallback
 												class="rounded-md bg-sidebar-accent text-xs font-semibold text-sidebar-foreground"
 											>
@@ -420,7 +420,7 @@
 								tooltipContent={m.sidebar_profile_appearance()}
 								data-testid="profile-menu-trigger"
 							>
-								<Avatar.Root class="size-8 rounded-md">
+								<Avatar.Root class="size-8 rounded-md after:rounded-md">
 									{#if userAvatarURL}<Avatar.Image src={userAvatarURL} alt={userDisplayName} />{/if}
 									<Avatar.Fallback
 										class="rounded-md bg-sidebar-accent text-xs font-semibold text-sidebar-foreground"

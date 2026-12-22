@@ -392,7 +392,7 @@
 													<button
 														type="button"
 														class={[
-															'min-w-0 flex-1 rounded-sm text-start text-sm break-words hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+															'min-h-0! min-w-0 flex-1 rounded-sm text-start text-sm break-words hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
 															unread ? 'font-semibold' : 'font-medium'
 														]}
 														disabled={readPending === notification.id}

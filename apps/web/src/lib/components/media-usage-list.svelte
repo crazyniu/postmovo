@@ -51,7 +51,7 @@
 			{@render usageErrorNotice()}
 		{/if}
 		{#if usages.length === 0}
-			<p class="py-8 text-center text-sm text-muted-foreground">
+			<p class="text-sm text-muted-foreground">
 				{m.media_usage_empty()}
 			</p>
 		{:else}

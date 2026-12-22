@@ -44,7 +44,7 @@
 	import { videoFormat } from './post-details.ts';
 	import PostIdChip from './post-id-chip.svelte';
 	import { numbersByRendition, type PostNumbers } from './post-numbers.ts';
-	import { postTone, sumNumbers, type PostRow } from './post-views.ts';
+	import { handedOver, postTone, sumNumbers, type PostRow } from './post-views.ts';
 	import {
 		dayInZone,
 		postText,
@@ -318,10 +318,21 @@
 											)}{#if when(rendition)}{` · ${when(rendition)}`}{/if}
 										</p>
 									</div>
-									<Badge tone={postTone(rendition.status)}
-										>{publicationStatusLabel(rendition.status)}</Badge
+									<Badge tone={handedOver(rendition) ? 'warning' : postTone(rendition.status)}
+										>{handedOver(rendition)
+											? m.postmovo_publish_finish_in({
+													platform: getPlatformName(rendition.platform)
+												})
+											: publicationStatusLabel(rendition.status)}</Badge
 									>
 								</div>
+								{#if handedOver(rendition)}
+									<p class="mt-2 text-xs text-muted-foreground">
+										{m.postmovo_publish_finish_help({
+											platform: getPlatformName(rendition.platform)
+										})}
+									</p>
+								{/if}
 								{#if rendition.status === 'failed' && rendition.error_message}
 									<p class="mt-2 text-xs text-destructive">{rendition.error_message}</p>
 								{/if}

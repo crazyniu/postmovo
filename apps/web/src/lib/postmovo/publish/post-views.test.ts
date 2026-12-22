@@ -3,6 +3,7 @@ import {
 	inDateRange,
 	platformChannels,
 	platformsOf,
+	awaitsUser,
 	postDate,
 	postDateRange,
 	postLayout,
@@ -52,6 +53,20 @@ describe('post views', () => {
 		expect(postDate({ status: 'draft', updated_at: '2026-12-19T07:00:00Z' })).toBe(
 			'2026-12-19T07:00:00Z'
 		);
+	});
+
+	it('keeps the sending time of a post that waits in the TikTok inbox', () => {
+		const post = {
+			status: 'publishing',
+			actual_run_at: '2026-12-19T15:29:32Z',
+			updated_at: '2026-12-22T18:34:55Z',
+			renditions: [{ status: 'publishing', delivery: { state: 'awaiting_user' } }]
+		};
+		expect(awaitsUser(post)).toBe(true);
+		expect(postDate(post)).toBe('2026-12-19T15:29:32Z');
+		const sending = { ...post, renditions: [{ status: 'publishing' }] };
+		expect(awaitsUser(sending)).toBe(false);
+		expect(postDate(sending)).toBe('2026-12-22T18:34:55Z');
 	});
 
 	it('sorts posts both ways and keeps undated order steady', () => {

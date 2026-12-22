@@ -18,6 +18,7 @@
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { showToast } from '#lib/toast.ts';
 	import { referralLink } from './referral.ts';
+	import SettingsHeading from '../settings/settings-heading.svelte';
 
 	const workspaceId = $derived(workspaceCtx.currentWorkspace?.id ?? '');
 	const canEdit = $derived(workspaceCtx.currentWorkspace?.can_edit === true);
@@ -86,7 +87,7 @@
 	}
 </script>
 
-<p class="mb-6 text-sm text-muted-foreground">{m.postmovo_refer_intro()}</p>
+<SettingsHeading intro={m.postmovo_refer_intro()} />
 
 <div class="flex flex-col gap-6" data-testid="referral-panel">
 	<section class="rounded-xl border p-4 sm:p-5" aria-labelledby="referral-link">

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { m } from '#lib/paraglide/messages.js';
+	import { themeColorLabel } from '#lib/postmovo/theme-styles.ts';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import type { BuiltInColor, ThemeColorId, ThemeScheme } from '@openpost/ui/themes/index';
 	import type { ThemeReference } from './theme-library-model';
@@ -76,7 +77,7 @@
 							<ThemeIcon role="check" class="size-3.5" />
 						{/if}
 					</span>
-					{color.name}
+					{themeColorLabel(color)}
 				</button>
 			{/each}
 		</div>

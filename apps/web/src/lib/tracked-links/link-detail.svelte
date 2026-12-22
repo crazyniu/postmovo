@@ -134,19 +134,21 @@
 			</OverflowMenu>
 		{/if}
 	{/snippet}
+	{#snippet leading()}
+		<Button
+			variant="ghost"
+			size="icon-sm"
+			class="-ms-2 -me-1"
+			aria-label={fromPost ? m.common_post() : m.compose_ai_context_links()}
+			href={resolveAppPath(
+				fromPost ? `/publications/${encodeURIComponent(fromPost)}` : '/analytics/links'
+			)}
+		>
+			<ThemeIcon role="arrow-left" class="size-5" />
+		</Button>
+	{/snippet}
 	{#snippet navigation()}
 		<div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-			<Button
-				variant="ghost"
-				size="sm"
-				class="-ms-2 gap-1.5"
-				href={resolveAppPath(
-					fromPost ? `/publications/${encodeURIComponent(fromPost)}` : '/analytics/links'
-				)}
-			>
-				<ThemeIcon role="arrow-left" class="size-4" />
-				{fromPost ? m.common_post() : m.compose_ai_context_links()}
-			</Button>
 			{#if link}
 				<div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm">
 					{#if link.title}
@@ -157,7 +159,7 @@
 					{/if}
 					<div class="flex min-w-0 flex-1 basis-48 items-center gap-2">
 						<a
-							class="min-w-0 truncate text-muted-foreground underline-offset-4 hover:underline"
+							class="min-h-0! min-w-0 truncate text-muted-foreground underline-offset-4 hover:underline"
 							title={link.destination}
 							href={link.destination}
 							target="_blank"
