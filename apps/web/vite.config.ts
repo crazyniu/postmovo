@@ -163,7 +163,10 @@ export default defineConfig(({ command, isSsrBuild }) => {
 			...sourceMaps.plugins
 		],
 		build: {
-			sourcemap: sourceMaps.enabled && !isSsrBuild ? 'hidden' : false
+			sourcemap: sourceMaps.enabled && !isSsrBuild ? 'hidden' : false,
+			...(process.env.TRY_GROUPS && !isSsrBuild
+				? { rolldownOptions: { output: { codeSplitting: JSON.parse(process.env.TRY_GROUPS) } } }
+				: {})
 		},
 		optimizeDeps: {
 			// The scanner must share the app's Svelte runtime when mounted from client init.

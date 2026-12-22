@@ -311,6 +311,9 @@ func (h spaRequestHandler) serve(c echo.Context) error {
 		relPath = ""
 	}
 	if relPath == "" {
+		if !h.managedEdition && signedOutAtRoot(c) {
+			return redirectToSignIn(c)
+		}
 		indexData, _ := fs.ReadFile(h.webFS, "index.html")
 		return writeHTMLStatusResponse(c, indexData, h.managedEdition, http.StatusOK, h.managedEdition)
 	}

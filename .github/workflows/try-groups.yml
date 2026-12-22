@@ -1,0 +1,36 @@
+name: Try chunk groups
+on:
+  push:
+    branches: [perf/app-first-load]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { id: none, groups: "" }
+          - { id: aware20, groups: '{"groups":[{"name":"shared","minShareCount":2,"entriesAware":true,"entriesAwareMergeThreshold":20480}]}' }
+          - { id: aware60, groups: '{"groups":[{"name":"shared","minShareCount":2,"entriesAware":true,"entriesAwareMergeThreshold":61440}]}' }
+          - { id: aware20-nodeps, groups: '{"includeDependenciesRecursively":false,"groups":[{"name":"shared","minShareCount":2,"entriesAware":true,"entriesAwareMergeThreshold":20480}]}' }
+          - { id: small-modules, groups: '{"groups":[{"name":"shared","minShareCount":2,"maxModuleSize":4096,"entriesAware":true,"entriesAwareMergeThreshold":30720}]}' }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+        with:
+          node: "true"
+      - env:
+          TRY_GROUPS: ${{ matrix.groups }}
+        run: bun run build -- frontend
+      - run: |
+          echo "RESULT ${{ matrix.id }}"
+          node scripts/postmovo-first-load.mjs apps/web/build login register index calendar home create media insights settings
+          du -sh apps/web/build/_app; ls apps/web/build/_app/immutable/chunks | wc -l
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build-${{ matrix.id }}
+          path: apps/web/build
+          retention-days: 1
