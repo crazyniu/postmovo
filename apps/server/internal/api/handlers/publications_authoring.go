@@ -388,7 +388,7 @@ func (h *PublicationHandler) insertPublicationSegments(
 	if err := insertRows(ctx, tx, &media); err != nil {
 		return nil, err
 	}
-	if err := medialifecycle.TouchWithDB(ctx, tx, allPublicationMediaIDs(nil, inputs, nil), now); err != nil {
+	if err := medialifecycle.AttachWithDB(ctx, tx, allPublicationMediaIDs(nil, inputs, nil), now); err != nil {
 		return nil, err
 	}
 	return segments, nil
@@ -509,8 +509,10 @@ func (h *PublicationHandler) replacePublicationSegments(
 	if err := refreshPublicationText(ctx, tx, publication.ID, existing); err != nil {
 		return err
 	}
-	previousMediaIDs = append(previousMediaIDs, allPublicationMediaIDs(nil, inputs, nil)...)
-	return medialifecycle.TouchWithDB(ctx, tx, previousMediaIDs, now)
+	if err := medialifecycle.TouchWithDB(ctx, tx, previousMediaIDs, now); err != nil {
+		return err
+	}
+	return medialifecycle.AttachWithDB(ctx, tx, allPublicationMediaIDs(nil, inputs, nil), now)
 }
 
 func appendPublicationSegmentMedia(rows []models.PublicationSegmentMedia, segmentID string, inputs []PublicationMediaInput) []models.PublicationSegmentMedia {
@@ -736,7 +738,7 @@ func (h *PublicationHandler) insertRenditions(
 			return err
 		}
 	}
-	return medialifecycle.TouchWithDB(
+	return medialifecycle.AttachWithDB(
 		ctx,
 		tx,
 		allPublicationMediaIDs(defaultMedia, canonicalInputs, inputs),

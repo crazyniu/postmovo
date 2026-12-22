@@ -701,13 +701,20 @@ func (h *MediaHandler) findDuplicateMedia(ctx context.Context, workspaceID, file
 		Where("(source = ? OR source = '' OR source IS NULL)", "upload").
 		Where("(asset_kind = ? OR asset_kind = '' OR asset_kind IS NULL)", "library").
 		Scan(ctx)
-	if err == nil {
-		return existing, true, nil
-	}
 	if errors.Is(err, sql.ErrNoRows) {
 		return existing, false, nil
 	}
-	return existing, false, huma.Error500InternalServerError("failed to check duplicate media")
+	if err != nil {
+		return existing, false, huma.Error500InternalServerError("failed to check duplicate media")
+	}
+	if !existing.TrashedAt.IsZero() {
+		// Uploading a file again takes the stored copy out of Trash.
+		if err := medialifecycle.AttachWithDB(ctx, h.db, []string{existing.ID}, time.Now()); err != nil {
+			return existing, false, huma.Error500InternalServerError("failed to restore duplicate media")
+		}
+		existing.TrashedAt, existing.PurgeAfter, existing.TrashReason = time.Time{}, time.Time{}, ""
+	}
+	return existing, true, nil
 }
 
 // directUploadImageMetadata measures an uploaded image. A ready image with

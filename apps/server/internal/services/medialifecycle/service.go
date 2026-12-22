@@ -105,6 +105,24 @@ func TouchWithDB(ctx context.Context, db bun.IDB, mediaIDs []string, at time.Tim
 	return err
 }
 
+// AttachWithDB records that a draft uses these media items. A published post
+// moves its temporary media to Trash, and networks cannot fetch it from there,
+// so an item used again has to leave Trash.
+func AttachWithDB(ctx context.Context, db bun.IDB, mediaIDs []string, at time.Time) error {
+	mediaIDs = uniqueIDs(mediaIDs)
+	if len(mediaIDs) == 0 {
+		return nil
+	}
+	_, err := db.NewUpdate().Model((*models.MediaAttachment)(nil)).
+		Set("trashed_at = NULL").
+		Set("purge_after = NULL").
+		Set("trash_reason = ''").
+		Set("last_used_at = ?", at.UTC()).
+		Where("id IN (?)", bun.List(mediaIDs)).
+		Exec(ctx)
+	return err
+}
+
 func uniqueIDs(ids []string) []string {
 	seen := make(map[string]struct{}, len(ids))
 	result := make([]string, 0, len(ids))
