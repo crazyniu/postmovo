@@ -84,6 +84,7 @@ type Config struct {
 	NativeCallbackURL     string
 	Environment           EnvironmentProviderConfig
 	FirstParty            []EnvironmentProviderConfig
+	Supabase              SupabaseConfig
 	RegistrationsDisabled bool
 	// RegistrationsClosedByDefault keeps first sign-in accounts from
 	// configured single sign-on providers allowed when registration is closed
@@ -177,6 +178,8 @@ func NewService(db *bun.DB, encryptor *servicecrypto.TokenEncryptor, cfg Config)
 	for index := range cfg.FirstParty {
 		cfg.FirstParty[index] = normalizeManagedProvider(cfg.FirstParty[index], "", "first_party", "Sign in")
 	}
+	cfg.Supabase.URL = strings.TrimRight(strings.TrimSpace(cfg.Supabase.URL), "/")
+	cfg.Supabase.PublishableKey = strings.TrimSpace(cfg.Supabase.PublishableKey)
 	if cfg.DefaultAssuranceAge <= 0 {
 		cfg.DefaultAssuranceAge = defaultAssuranceAge
 	}
@@ -327,16 +330,27 @@ func (s *Service) Begin(ctx context.Context, input BeginInput) (*BeginResult, er
 		return nil, ErrInvalidAuthRequest
 	}
 
-	runtime, err := s.runtime(ctx, *provider)
-	if err != nil {
-		_ = s.recordProviderHealth(ctx, provider.ID, "unavailable", safeOperationalError(err))
-		return nil, err
+	supabase := s.usesSupabase(*provider)
+	var runtime *ProviderRuntime
+	if !supabase {
+		runtime, err = s.runtime(ctx, *provider)
+		if err != nil {
+			_ = s.recordProviderHealth(ctx, provider.ID, "unavailable", safeOperationalError(err))
+			return nil, err
+		}
+		_ = s.recordProviderHealth(ctx, provider.ID, "healthy", "")
 	}
-	_ = s.recordProviderHealth(ctx, provider.ID, "healthy", "")
 
 	request, state, nonce, verifier, binding, err := s.newAuthRequest(provider.ID, input, intent)
 	if err != nil {
 		return nil, err
+	}
+	authorizationURL := ""
+	if supabase {
+		authorizationURL, err = s.supabaseAuthorizationURL(provider.ID, state, verifier, intent)
+		if err != nil {
+			return nil, err
+		}
 	}
 	if _, err := s.db.NewInsert().Model(request).Exec(ctx); err != nil {
 		return nil, err
@@ -345,6 +359,10 @@ func (s *Service) Begin(ctx context.Context, input BeginInput) (*BeginResult, er
 		Model((*models.OIDCAuthRequest)(nil)).
 		Where("expires_at < ?", request.CreatedAt).
 		Exec(ctx)
+
+	if supabase {
+		return &BeginResult{AuthorizationURL: authorizationURL, BrowserBinding: binding, ExpiresAt: request.ExpiresAt}, nil
+	}
 
 	options := []oauth2.AuthCodeOption{
 		oidc.Nonce(nonce),
@@ -439,12 +457,7 @@ func (s *Service) Complete(ctx context.Context, providerID, state, code, browser
 	if err != nil {
 		return nil, err
 	}
-	runtime, err := s.runtime(ctx, *provider)
-	if err != nil {
-		_ = s.recordProviderHealth(ctx, provider.ID, "unavailable", safeOperationalError(err))
-		return nil, err
-	}
-	verified, err := s.verifyAuthorizationCode(ctx, *provider, runtime, request, code)
+	verified, err := s.verifyCallbackCode(ctx, *provider, request, code)
 	if err != nil {
 		return nil, err
 	}
@@ -474,6 +487,23 @@ func (s *Service) Complete(ctx context.Context, providerID, state, code, browser
 		}
 	}
 	return completion, nil
+}
+
+func (s *Service) verifyCallbackCode(
+	ctx context.Context,
+	provider models.IdentityProvider,
+	request *models.OIDCAuthRequest,
+	code string,
+) (VerifiedIdentity, error) {
+	if s.usesSupabase(provider) {
+		return s.verifySupabaseCode(ctx, provider, request, code)
+	}
+	runtime, err := s.runtime(ctx, provider)
+	if err != nil {
+		_ = s.recordProviderHealth(ctx, provider.ID, "unavailable", safeOperationalError(err))
+		return VerifiedIdentity{}, err
+	}
+	return s.verifyAuthorizationCode(ctx, provider, runtime, request, code)
 }
 
 func (s *Service) verifyAuthorizationCode(

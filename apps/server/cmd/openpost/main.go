@@ -328,14 +328,19 @@ func main() {
 		}))
 	}
 	googleIssuer := ""
-	if cfg.GoogleAuthClientID != "" {
+	googleClientID := cfg.GoogleAuthClientID
+	if cfg.SupabaseAuthURL != "" {
+		// Supabase holds the Google client; the stored row still needs an ID.
+		googleClientID = "supabase"
+	}
+	if googleClientID != "" {
 		googleIssuer = "https://accounts.google.com"
 	}
 	firstPartyIdentityProviders := []identity.EnvironmentProviderConfig{{
 		ID:           identity.GoogleProviderID,
 		Source:       "first_party",
 		Issuer:       googleIssuer,
-		ClientID:     cfg.GoogleAuthClientID,
+		ClientID:     googleClientID,
 		ClientSecret: cfg.GoogleAuthClientSecret,
 		Name:         "Google",
 		Scopes:       []string{"openid", "profile", "email"},
@@ -358,6 +363,10 @@ func main() {
 			BootstrapSubjects: cfg.OIDCBootstrapAllowlist,
 		},
 		FirstParty: firstPartyIdentityProviders,
+		Supabase: identity.SupabaseConfig{
+			URL:            cfg.SupabaseAuthURL,
+			PublishableKey: cfg.SupabaseAuthPublishableKey,
+		},
 	})
 	if err := identityService.SyncEnvironmentProvider(context.Background()); err != nil {
 		log.Printf("OIDC provider configuration is unavailable: %v", err)
