@@ -1,0 +1,71 @@
+---
+title: Get posts page by page
+description: "Read every post in a PostMovo workspace in pages: follow the X-Next-Cursor response header until X-Has-More reports no more pages."
+icon: Layers
+---
+
+`GET /publications` returns a list and puts its paging state in response headers: `X-Has-More` is `true` while more posts exist, and `X-Next-Cursor` is the value to send as `cursor` for the next page.
+
+<Tabs group="language">
+  <Tab title="curl">
+
+```sh
+CURSOR=""
+while :; do
+  curl -sS -D headers.txt -o page.json \
+    "https://app.postmovo.com/api/v1/publications?workspace_id=ws_...&limit=50${CURSOR:+&cursor=$CURSOR}" \
+    -H "Authorization: Bearer $OPENPOST_TOKEN"
+  jq -r '.[] | [.id, .status, .title] | @tsv' page.json
+  grep -qi '^x-has-more: true' headers.txt || break
+  CURSOR="$(grep -i '^x-next-cursor:' headers.txt | cut -d' ' -f2 | tr -d '\r')"
+done
+```
+
+  </Tab>
+  <Tab title="JavaScript">
+
+```js
+const headers = { Authorization: `Bearer ${process.env.OPENPOST_TOKEN}` };
+let cursor = "";
+do {
+  const url = new URL("https://app.postmovo.com/api/v1/publications");
+  url.searchParams.set("workspace_id", "ws_...");
+  url.searchParams.set("limit", "50");
+  if (cursor) url.searchParams.set("cursor", cursor);
+  const response = await fetch(url, { headers });
+  for (const post of await response.json()) console.log(post.id, post.status, post.title);
+  cursor =
+    response.headers.get("X-Has-More") === "true" ? response.headers.get("X-Next-Cursor") : "";
+} while (cursor);
+```
+
+  </Tab>
+  <Tab title="Python">
+
+```python
+import os
+import requests
+
+headers = {"Authorization": f"Bearer {os.environ['OPENPOST_TOKEN']}"}
+params = {"workspace_id": "ws_...", "limit": 50}
+while True:
+    response = requests.get("https://app.postmovo.com/api/v1/publications", headers=headers, params=params, timeout=30)
+    response.raise_for_status()
+    for post in response.json():
+        print(post["id"], post["status"], post["title"])
+    if response.headers.get("X-Has-More") != "true":
+        break
+    params["cursor"] = response.headers["X-Next-Cursor"]
+```
+
+  </Tab>
+</Tabs>
+
+Other lists page differently. [Pagination](/automate/pagination) lists which operation uses which style.
+
+See [List publications](/api-reference/posts/list-publications) in the API reference.
+
+## Related
+
+- [Pagination](/automate/pagination)
+- [Get scheduled posts](/examples/get-scheduled-posts)

@@ -1,0 +1,80 @@
+---
+title: Get channels
+description: "List the channels connected to a PostMovo workspace, with the IDs, networks and reconnect flags you need before you create a post."
+icon: Radio
+---
+
+Channels are connected in the app. Through the API you read them: each one has the `id` you put in `social_account_ids`, its `platform`, and `needs_reconnect` when its sign-in has expired.
+
+<Tabs group="language">
+  <Tab title="curl">
+
+```sh
+curl "https://app.postmovo.com/api/v1/accounts?workspace_id=ws_..." \
+  -H "Authorization: Bearer $OPENPOST_TOKEN"
+```
+
+  </Tab>
+  <Tab title="JavaScript">
+
+```js
+const response = await fetch("https://app.postmovo.com/api/v1/accounts?workspace_id=ws_...", {
+  headers: {
+    Authorization: `Bearer ${process.env.OPENPOST_TOKEN}`,
+  },
+});
+const channels = await response.json();
+```
+
+  </Tab>
+  <Tab title="Python">
+
+```python
+import os
+import requests
+
+response = requests.get(
+    "https://app.postmovo.com/api/v1/accounts",
+    headers={"Authorization": f"Bearer {os.environ['OPENPOST_TOKEN']}"},
+    params={
+        "workspace_id": "ws_..."
+    },
+    timeout=30,
+)
+response.raise_for_status()
+channels = response.json()
+```
+
+  </Tab>
+  <Tab title="CLI">
+
+```sh
+openpost account list
+```
+
+  </Tab>
+</Tabs>
+
+Response (trimmed):
+
+```json
+[
+  {
+    "id": "acc_...",
+    "platform": "youtube",
+    "account_username": "acme",
+    "slug": "youtube-acme",
+    "is_active": true,
+    "needs_reconnect": false
+  }
+]
+```
+
+A channel with `needs_reconnect: true` cannot publish until someone reconnects it in **Channels** in the app.
+
+See [List connected social accounts for a workspace](/api-reference/channels/list-accounts) in the API reference.
+
+## Related
+
+- [Get workspaces](/examples/get-workspaces)
+- [Create a draft post](/examples/create-draft-post)

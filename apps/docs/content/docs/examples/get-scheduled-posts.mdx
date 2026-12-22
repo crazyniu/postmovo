@@ -1,0 +1,90 @@
+---
+title: Get scheduled posts
+description: "List the PostMovo posts that are waiting to publish in a workspace, newest first, with their times and the status of each channel."
+icon: CalendarRange
+---
+
+Filter the post list by `activity_bucket`: `scheduled`, `published`, `failed` or `draft`. `calendar_from` and `calendar_before` narrow it to a date range.
+
+<Tabs group="language">
+  <Tab title="curl">
+
+```sh
+curl "https://app.postmovo.com/api/v1/publications?workspace_id=ws_...&activity_bucket=scheduled&limit=20" \
+  -H "Authorization: Bearer $OPENPOST_TOKEN"
+```
+
+  </Tab>
+  <Tab title="JavaScript">
+
+```js
+const response = await fetch(
+  "https://app.postmovo.com/api/v1/publications?workspace_id=ws_...&activity_bucket=scheduled&limit=20",
+  {
+    headers: {
+      Authorization: `Bearer ${process.env.OPENPOST_TOKEN}`,
+    },
+  },
+);
+const posts = await response.json();
+```
+
+  </Tab>
+  <Tab title="Python">
+
+```python
+import os
+import requests
+
+response = requests.get(
+    "https://app.postmovo.com/api/v1/publications",
+    headers={"Authorization": f"Bearer {os.environ['OPENPOST_TOKEN']}"},
+    params={
+        "workspace_id": "ws_...",
+        "activity_bucket": "scheduled",
+        "limit": 20
+    },
+    timeout=30,
+)
+response.raise_for_status()
+posts = response.json()
+```
+
+  </Tab>
+  <Tab title="CLI">
+
+```sh
+openpost post list --status scheduled --limit 20
+```
+
+  </Tab>
+</Tabs>
+
+Response (trimmed):
+
+```json
+[
+  {
+    "id": "pub_...",
+    "title": "Version 2.4",
+    "status": "scheduled",
+    "scheduled_at": "2026-12-28T13:00:00Z",
+    "renditions": [
+      {
+        "social_account_id": "acc_discord",
+        "platform": "discord",
+        "status": "scheduled"
+      }
+    ]
+  }
+]
+```
+
+The answer is a list. Response headers say whether more pages exist; see [Get posts page by page](/examples/get-paginated-posts).
+
+See [List publications](/api-reference/posts/list-publications) in the API reference.
+
+## Related
+
+- [Get posts page by page](/examples/get-paginated-posts)
+- [Cancel a scheduled post](/examples/cancel-scheduled-post)

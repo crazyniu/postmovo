@@ -1,0 +1,88 @@
+---
+title: Tag a post
+description: "Set the tags a PostMovo post carries in one request. List every tag it should keep: any tag you leave out comes off the post."
+icon: Tags
+---
+
+This request needs a key with **CLI and automation** access. See [access levels](/automate/authentication#choose-an-access-level).
+
+<Tabs group="language">
+  <Tab title="curl">
+
+```sh
+curl https://app.postmovo.com/api/v1/tags/publications/pub_... \
+  -X PUT \
+  -H "Authorization: Bearer $OPENPOST_TOKEN" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "workspace_id": "ws_...",
+    "tag_ids": [
+      "tag_..."
+    ]
+  }'
+```
+
+  </Tab>
+  <Tab title="JavaScript">
+
+```js
+const response = await fetch("https://app.postmovo.com/api/v1/tags/publications/pub_...", {
+  method: "PUT",
+  headers: {
+    Authorization: `Bearer ${process.env.OPENPOST_TOKEN}`,
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    workspace_id: "ws_...",
+    tag_ids: ["tag_..."],
+  }),
+});
+const assignments = await response.json();
+```
+
+  </Tab>
+  <Tab title="Python">
+
+```python
+import os
+import requests
+
+response = requests.put(
+    "https://app.postmovo.com/api/v1/tags/publications/pub_...",
+    headers={"Authorization": f"Bearer {os.environ['OPENPOST_TOKEN']}"},
+    json={
+        "workspace_id": "ws_...",
+        "tag_ids": [
+            "tag_..."
+        ]
+    },
+    timeout=30,
+)
+response.raise_for_status()
+assignments = response.json()
+```
+
+  </Tab>
+</Tabs>
+
+Response (trimmed):
+
+```json
+{
+  "publications": [
+    {
+      "publication_id": "pub_...",
+      "tag_ids": ["tag_..."]
+    }
+  ]
+}
+```
+
+Send an empty `tag_ids` list to remove every tag. Ideas take tags the same way at `PUT /tags/ideas/{id}`.
+
+See [Set the tags a post carries](/api-reference/tags/set-publication-tags) in the API reference.
+
+## Related
+
+- [Create a tag](/examples/create-tag)
+- [Tags](/automate/tags)

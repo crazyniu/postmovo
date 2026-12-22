@@ -1,0 +1,112 @@
+---
+title: Pause a channel's queue
+description: "Stop a PostMovo channel's queue from publishing during an outage or a quiet period, then resume it, keeping the queued posts in order."
+icon: CirclePause
+---
+
+This request needs a key with **CLI and automation** access. See [access levels](/automate/authentication#choose-an-access-level).
+
+<Tabs group="language">
+  <Tab title="curl">
+
+```sh
+curl https://app.postmovo.com/api/v1/accounts/acc_.../queue/pause \
+  -X POST \
+  -H "Authorization: Bearer $OPENPOST_TOKEN"
+```
+
+  </Tab>
+  <Tab title="JavaScript">
+
+```js
+const response = await fetch("https://app.postmovo.com/api/v1/accounts/acc_.../queue/pause", {
+  method: "POST",
+  headers: {
+    Authorization: `Bearer ${process.env.OPENPOST_TOKEN}`,
+  },
+});
+const queue = await response.json();
+```
+
+  </Tab>
+  <Tab title="Python">
+
+```python
+import os
+import requests
+
+response = requests.post(
+    "https://app.postmovo.com/api/v1/accounts/acc_.../queue/pause",
+    headers={"Authorization": f"Bearer {os.environ['OPENPOST_TOKEN']}"},
+    timeout=30,
+)
+response.raise_for_status()
+queue = response.json()
+```
+
+  </Tab>
+</Tabs>
+
+Response (trimmed):
+
+```json
+{
+  "social_account_id": "acc_...",
+  "paused": true,
+  "paused_at": "2026-12-22T08:15:00Z",
+  "moved": 0,
+  "not_moved": 0
+}
+```
+
+Resume it the same way with `/queue/resume`:
+
+<Tabs group="language">
+  <Tab title="curl">
+
+```sh
+curl https://app.postmovo.com/api/v1/accounts/acc_.../queue/resume \
+  -X POST \
+  -H "Authorization: Bearer $OPENPOST_TOKEN"
+```
+
+  </Tab>
+  <Tab title="JavaScript">
+
+```js
+const response = await fetch("https://app.postmovo.com/api/v1/accounts/acc_.../queue/resume", {
+  method: "POST",
+  headers: {
+    Authorization: `Bearer ${process.env.OPENPOST_TOKEN}`,
+  },
+});
+const queue = await response.json();
+```
+
+  </Tab>
+  <Tab title="Python">
+
+```python
+import os
+import requests
+
+response = requests.post(
+    "https://app.postmovo.com/api/v1/accounts/acc_.../queue/resume",
+    headers={"Authorization": f"Bearer {os.environ['OPENPOST_TOKEN']}"},
+    timeout=30,
+)
+response.raise_for_status()
+queue = response.json()
+```
+
+  </Tab>
+</Tabs>
+
+`GET /posting-schedules/queue-pauses` lists every paused queue in a workspace.
+
+See [Pause a channel's queue](/api-reference/channels/pause-channel-queue) and [Resume a channel's queue](/api-reference/channels/resume-channel-queue) in the API reference.
+
+## Related
+
+- [Queues and posting times](/automate/queue)
+- [Get the next posting time](/examples/get-next-posting-time)

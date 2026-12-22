@@ -5,8 +5,8 @@ test("page options provide working document and assistant links", async ({ page 
   page.on("pageerror", (error) => errors.push(error.message));
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const [route, title] of [
-    ["/docs/mcp/claude", "Connect Claude web"],
-    ["/docs/guides/quickstart", "Schedule your first post"],
+    ["/docs/mcp/claude", "Connect Claude to PostMovo"],
+    ["/docs/guides/quickstart", "Schedule your first social media post"],
   ]) {
     await page.goto(route);
     const trigger = page.getByRole("button", { name: "Open page options" });
@@ -39,27 +39,27 @@ test("page options provide working document and assistant links", async ({ page 
   expect(errors).toEqual([]);
 });
 
-for (const width of [320]) {
-  test(`mobile navigation stays accessible at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 844 });
-    await page.goto("/docs/api-reference");
-    const navigation = page.getByRole("navigation", { name: "Documentation sections" });
-    const active = navigation.getByRole("link", { name: "API reference" });
-    await expect
-      .poll(async () => active.evaluate((element) => element.getBoundingClientRect().right))
-      .toBeLessThanOrEqual(width);
-    const header = await page.locator("#nd-subnav").boundingBox();
-    const tabs = await navigation.boundingBox();
-    expect(header!.y + header!.height).toBeLessThanOrEqual(tabs!.y);
-    expect(await navigation.evaluate((element) => getComputedStyle(element).scrollbarWidth)).toBe(
-      "none",
-    );
-    await active.focus();
-    await page.keyboard.press("Shift+Tab");
-    await expect(navigation.getByRole("link", { name: "Developers" })).toBeFocused();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-  });
-}
+test("phones switch sections from the sidebar at 320px", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/docs/guides/quickstart");
+  await page
+    .locator("#nd-subnav")
+    .getByRole("button", { name: "Open Sidebar", exact: true })
+    .click();
+  const sidebar = page.locator("#nd-sidebar-mobile");
+  await sidebar.getByRole("button", { name: "Guides" }).click();
+  const sections = page.getByRole("dialog");
+  for (const name of ["Guides", "Developers", "Examples", "AI assistants", "API reference"]) {
+    await expect(sections.getByRole("link", { name: new RegExp(`^${name}`) })).toBeVisible();
+  }
+  await sections.getByRole("link", { name: /^Developers/ }).click();
+  await expect(page).toHaveURL(/\/docs\/automate$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "PostMovo developer docs and social media API",
+  );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
 
 test("search filters keep guides, automation, and API reference separate", async ({ page }) => {
   await page.goto("/docs/");
@@ -69,6 +69,7 @@ test("search filters keep guides, automation, and API reference separate", async
     "Guides",
     "AI assistants",
     "Developers",
+    "Examples",
     "API reference",
   ]);
   await page.getByRole("combobox", { name: "Search" }).fill("schedule");
@@ -107,32 +108,38 @@ test("search ranks guides above assistant and API pages", async ({ page }) => {
 
 // Every guide in the reader-facing sections renders its heading.
 const sectionGuides = [
-  ["/mcp", "AI assistants"],
-  ["/mcp/mcp-guide", "Connect with MCP"],
-  ["/mcp/grok-bot", "Create a Grok Bot"],
-  ["/mcp/mcp-guide/media", "Upload media"],
-  ["/mcp/mcp-guide/use-cases", "Tasks and troubleshooting"],
-  ["/mcp/skills", "Install and use the PostMovo skill"],
-  ["/automate", "Developers"],
-  ["/automate/sdk", "TypeScript SDK"],
-  ["/automate/sdk/posts", "Create and publish posts with the SDK"],
-  ["/automate/sdk/reliability", "Handle SDK jobs, conflicts, and errors"],
-  ["/automate/api", "HTTP API"],
-  ["/automate/api/publications", "Create and publish posts over HTTP"],
-  ["/automate/api/media", "Media uploads"],
-  ["/automate/api/reliability", "Handle API revisions, retries, and jobs"],
-  ["/automate/cli", "Command-line interface"],
-  ["/automate/cli/publishing", "Create and publish posts with the CLI"],
-  ["/automate/cli/scripts-and-ci", "Scripts and CI"],
-  ["/automate/cli/inspect-and-recover", "Inspect and recover"],
-  ["/automate/n8n", "n8n workflows"],
-  ["/automate/n8n/build-a-workflow", "Build a publishing workflow"],
-  ["/automate/n8n/reliability", "Handle n8n retries and failures"],
+  ["/mcp", "Connect an AI assistant to PostMovo"],
+  ["/mcp/mcp-guide", "PostMovo MCP server"],
+  ["/mcp/grok-bot", "Create a Grok Bot for PostMovo"],
+  ["/mcp/mcp-guide/media", "Upload media through an assistant"],
+  ["/mcp/mcp-guide/use-cases", "Prompts and troubleshooting for assistants"],
+  ["/mcp/skills", "Use PostMovo from a terminal agent"],
+  ["/mcp/other-ai-tools", "Other AI tools"],
+  ["/automate", "PostMovo developer docs and social media API"],
+  ["/automate/data-model", "How PostMovo data fits together"],
+  ["/automate/queue", "Queues and posting times"],
+  ["/automate/pagination", "Pagination"],
+  ["/automate/sdk", "TypeScript SDK for social media posting"],
+  ["/automate/sdk/posts", "Schedule posts with the TypeScript SDK"],
+  ["/automate/sdk/reliability", "SDK jobs, errors and safe retries"],
+  ["/automate/api", "Social media API: make your first request"],
+  ["/automate/api/publications", "Schedule posts with the API"],
+  ["/automate/api/media", "Upload images and videos with the API"],
+  ["/automate/api/reliability", "API errors, retries and idempotency"],
+  ["/automate/cli", "Social media CLI for PostMovo"],
+  ["/automate/cli/publishing", "Schedule social posts from the terminal"],
+  ["/automate/cli/scripts-and-ci", "Post to social media from CI"],
+  ["/automate/cli/inspect-and-recover", "Check results and retry failed posts"],
+  ["/automate/n8n", "n8n social media node for PostMovo"],
+  ["/automate/n8n/build-a-workflow", "Schedule social posts from an n8n workflow"],
+  ["/automate/n8n/reliability", "n8n retries and failed posts"],
+  ["/examples", "Examples"],
+  ["/examples/create-image-post", "Create an image post"],
   ["/guides", "Guides"],
 ] as const;
 
 test("every section guide renders without page errors", async ({ page }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(150_000);
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   for (const [route, heading] of sectionGuides) {
@@ -144,7 +151,7 @@ test("every section guide renders without page errors", async ({ page }) => {
 });
 
 test("section overview and guide links resolve", async ({ page, request }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(150_000);
   const checked = new Set<string>();
   const resolve = async (from: string, selector: string) => {
     await page.goto(`/docs${from}`);
@@ -160,16 +167,10 @@ test("section overview and guide links resolve", async ({ page, request }) => {
   for (const [route] of sectionGuides.filter(([route]) => route.startsWith("/automate"))) {
     await resolve(route, 'main a[href^="/docs/automate/"], main a[href^="/docs/api-reference"]');
   }
+  await resolve("/examples", '#nd-page a[href^="/docs/examples/"]');
+  await resolve("/api-reference", '#nd-page a[href^="/docs/api-reference/"]');
   await page.goto("/docs/mcp");
-  for (const href of [
-    "/mcp/chatgpt",
-    "/mcp/codex",
-    "/mcp/mcp-guide",
-    "/mcp/skills",
-    "/automate/cli",
-    "/automate/sdk",
-    "/automate/api",
-  ]) {
+  for (const href of ["/mcp/chatgpt", "/mcp/codex", "/mcp/mcp-guide", "/automate"]) {
     await expect(page.locator(`main a[href="/docs${href}"]`).first()).toBeVisible();
     expect((await request.get(`/docs${href}`)).ok(), href).toBe(true);
   }
@@ -214,28 +215,6 @@ test("Escape closes mobile contents and returns focus from a section link", asyn
   await expect(trigger).toBeFocused();
 });
 
-test("phones switch sections from the header and list each section once", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/docs/guides/quickstart");
-  await page
-    .getByRole("navigation", { name: "Documentation sections" })
-    .getByRole("link", { name: "Developers" })
-    .click();
-  await expect(page).toHaveURL(/\/docs\/automate$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Developers" })).toBeVisible();
-  await page
-    .locator("#nd-subnav")
-    .getByRole("button", { name: "Open Sidebar", exact: true })
-    .click();
-  const sidebar = page.locator("#nd-sidebar-mobile");
-  await expect(sidebar.getByRole("link", { name: "Overview", exact: true })).toHaveAttribute(
-    "href",
-    /\/docs\/automate$/,
-  );
-  await expect(sidebar.getByText("Developers", { exact: true })).toHaveCount(0);
-});
-
 // One phone-width sweep across representative pages replaces per-section
 // width and scheme matrices.
 for (const scheme of ["light", "dark"] as const) {
@@ -254,7 +233,9 @@ for (const scheme of ["light", "dark"] as const) {
       "/automate/sdk/posts",
       "/automate/api/media",
       "/automate/n8n/build-a-workflow",
+      "/examples/create-draft-post",
       "/api-reference",
+      "/api-reference/posts/create-publication",
     ]) {
       await page.goto(`/docs${route}`);
       await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();

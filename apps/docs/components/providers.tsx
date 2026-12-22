@@ -9,7 +9,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <RootProvider
       search={{ SearchDialog: Search, preload: false }}
-      theme={{ defaultTheme: "system" }}
+      // PostMovo: the docs share the website's dark look.
+      theme={{ forcedTheme: "dark", defaultTheme: "dark", enableSystem: false }}
     >
       <Telemetry />
       {children}

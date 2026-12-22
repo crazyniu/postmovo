@@ -1,0 +1,24 @@
+---
+title: Character limits
+description: The text and media limits PostMovo checks for YouTube, Discord and Telegram, how each network counts characters, and how to check a post before scheduling.
+icon: Ruler
+---
+
+PostMovo checks every channel version against its network's limits before it schedules or publishes. These are the networks you can connect today.
+
+| Network  | Text limit                                   | Counted as  | Media                             |
+| -------- | -------------------------------------------- | ----------- | --------------------------------- |
+| YouTube  | 5,000 for the video description              | UTF-8 bytes | Exactly one video                 |
+| Discord  | 2,000 per message                            | Characters  | Up to 10 files, 10 MiB each       |
+| Telegram | 4,096 per message; 1,024 for a media caption | Characters  | Up to 10 media items in one group |
+
+## How text is counted
+
+- **YouTube** counts bytes, not characters. Most Latin letters take one byte; accented letters take two; Chinese, Japanese and Korean characters take three; most emoji take four. A description of 2,000 Chinese characters is 6,000 bytes and too long. Titles and descriptions cannot contain `<` or `>`.
+- **Discord** and **Telegram** count Unicode characters. An emoji made of several characters, such as a family or a flag, counts as more than one.
+
+## Check before you schedule
+
+`POST /publications/{id}/validate` checks the saved post for every channel and lists what to fix, such as text that is too long or media a channel cannot take. Scheduling and publishing run the same checks and refuse a post that fails them.
+
+Video and file limits are on the [media limits](/guides/media-limits) page.

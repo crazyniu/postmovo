@@ -1,0 +1,53 @@
+---
+title: Comments
+description: Read the comments and mentions PostMovo collected on your posts, mark them read or archived, and queue replies or moderation through the API.
+icon: MessageSquare
+---
+
+PostMovo collects comments, mentions and reviews from channels that allow it and keeps them in the workspace's inbox. In the API they are `engagement` items. Reading them never calls a network.
+
+## List comments
+
+```sh
+curl "https://app.postmovo.com/api/v1/engagement?workspace_id=ws_...&kind=comment&unread_only=true" \
+  -H "Authorization: Bearer $OPENPOST_TOKEN"
+```
+
+| Parameter                | What it does                                                              |
+| ------------------------ | ------------------------------------------------------------------------- |
+| `kind`                   | `comment`, `mention` or `review`.                                         |
+| `unread_only`            | Only items nobody has read.                                               |
+| `publication_id`         | Only comments on this post.                                               |
+| `account_id`, `platform` | Only this channel or network.                                             |
+| `search`                 | Text or author.                                                           |
+| `archived`               | Archived items instead of the inbox.                                      |
+| `limit`, `cursor`        | Pages of up to 100. Send `next_cursor` from the answer until it is empty. |
+
+Each item has the `body`, the author, the post it belongs to, and `can_*` flags that say what you can do with it.
+
+## Reply or moderate
+
+`POST /engagement/{item_id}/actions` queues an action and returns a `job_id`:
+
+| `action`         | Needs                       |
+| ---------------- | --------------------------- |
+| `reply`          | `can_reply` and a `message` |
+| `delete_reply`   | `can_delete_reply`          |
+| `hide`           | `can_hide`                  |
+| `delete`         | `can_delete`                |
+| `like`, `unlike` | `can_like`, `can_unlike`    |
+
+Send a `client_operation_id` that names this exact action, and reuse it when you retry. PostMovo then sends the reply once.
+
+## Mark read or archived
+
+- `POST /engagement/state` sets `read`, `archived` or `follow_up` on the items in `ids`.
+- `POST /engagement/read` marks every item that matches a filter as read, across all pages.
+
+Discord channels connected through a webhook can post but cannot read messages, so they have no comments in PostMovo.
+
+<Cards>
+  <Card href="/examples/reply-to-comment" title="Reply to a comment" />
+  <Card href="/guides/inbox" title="The inbox in the app" />
+  <Card href="/api-reference/comments/list-engagement" title="Comments API reference" />
+</Cards>

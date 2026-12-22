@@ -14,6 +14,10 @@
     "./postmovo-docs": {
       "types": "./src/postmovo-docs.d.ts",
       "default": "./src/postmovo-docs.js"
+    },
+    "./postmovo-openapi": {
+      "types": "./src/postmovo-openapi.d.ts",
+      "default": "./src/postmovo-openapi.js"
     }
   },
   "dependencies": {

@@ -1,7 +1,6 @@
 {
   "title": "AI assistants",
   "icon": "Bot",
-  "root": true,
   "pages": [
     "index",
     "mcp-guide",
@@ -24,6 +23,9 @@
     "opencode",
     "openclaw",
     "hermes",
+    "---More---",
+    "other-ai-tools",
     "...skills"
-  ]
+  ],
+  "root": true
 }

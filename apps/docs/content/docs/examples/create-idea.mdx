@@ -1,0 +1,90 @@
+---
+title: Create an idea
+description: "Save a PostMovo idea with a private note, draft text and a planned date, without creating or scheduling a post, so you can come back to it."
+icon: Lightbulb
+---
+
+This request needs a key with **CLI and automation** access. See [access levels](/automate/authentication#choose-an-access-level).
+
+An idea belongs to the workspace, not to a channel. `text` is a note only your team sees. `draft_text` is what becomes the post when you turn the idea into a draft. `planned_date` is a tentative day; it schedules nothing.
+
+<Tabs group="language">
+  <Tab title="curl">
+
+```sh
+curl https://app.postmovo.com/api/v1/scratchpad \
+  -X POST \
+  -H "Authorization: Bearer $OPENPOST_TOKEN" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "workspace_id": "ws_...",
+    "text": "Show the new import checks with a before and after.",
+    "draft_text": "Imports now check every row before saving. Here is what that catches.",
+    "planned_date": "2027-01-05"
+  }'
+```
+
+  </Tab>
+  <Tab title="JavaScript">
+
+```js
+const response = await fetch("https://app.postmovo.com/api/v1/scratchpad", {
+  method: "POST",
+  headers: {
+    Authorization: `Bearer ${process.env.OPENPOST_TOKEN}`,
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    workspace_id: "ws_...",
+    text: "Show the new import checks with a before and after.",
+    draft_text: "Imports now check every row before saving. Here is what that catches.",
+    planned_date: "2027-01-05",
+  }),
+});
+const idea = await response.json();
+```
+
+  </Tab>
+  <Tab title="Python">
+
+```python
+import os
+import requests
+
+response = requests.post(
+    "https://app.postmovo.com/api/v1/scratchpad",
+    headers={"Authorization": f"Bearer {os.environ['OPENPOST_TOKEN']}"},
+    json={
+        "workspace_id": "ws_...",
+        "text": "Show the new import checks with a before and after.",
+        "draft_text": "Imports now check every row before saving. Here is what that catches.",
+        "planned_date": "2027-01-05"
+    },
+    timeout=30,
+)
+response.raise_for_status()
+idea = response.json()
+```
+
+  </Tab>
+</Tabs>
+
+Response (trimmed):
+
+```json
+{
+  "id": "idea_...",
+  "revision": 1,
+  "text": "Show the new import checks with a before and after.",
+  "draft_text": "Imports now check every row before saving. Here is what that catches.",
+  "planned_date": "2027-01-05",
+  "publication_id": ""
+}
+```
+
+See [Save working material without creating a post](/api-reference/ideas/create-scratchpad-item) in the API reference.
+
+## Related
+
+- [Turn an idea into a draft](/examples/turn-idea-into-draft)
+- [Ideas](/automate/ideas)

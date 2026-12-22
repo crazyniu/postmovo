@@ -1,0 +1,83 @@
+---
+title: Turn an idea into a draft
+description: "Create a PostMovo draft post from an idea's draft text. Sending the same request again returns the draft it already made instead of a copy."
+icon: FileInput
+---
+
+This request needs a key with **CLI and automation** access. See [access levels](/automate/authentication#choose-an-access-level).
+
+Only `draft_text` goes into the post. The idea keeps a link to the draft in `publication_id`.
+
+<Tabs group="language">
+  <Tab title="curl">
+
+```sh
+curl https://app.postmovo.com/api/v1/scratchpad/idea_.../draft \
+  -X POST \
+  -H "Authorization: Bearer $OPENPOST_TOKEN" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "workspace_id": "ws_...",
+    "expected_revision": 1
+  }'
+```
+
+  </Tab>
+  <Tab title="JavaScript">
+
+```js
+const response = await fetch("https://app.postmovo.com/api/v1/scratchpad/idea_.../draft", {
+  method: "POST",
+  headers: {
+    Authorization: `Bearer ${process.env.OPENPOST_TOKEN}`,
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    workspace_id: "ws_...",
+    expected_revision: 1,
+  }),
+});
+const idea = await response.json();
+```
+
+  </Tab>
+  <Tab title="Python">
+
+```python
+import os
+import requests
+
+response = requests.post(
+    "https://app.postmovo.com/api/v1/scratchpad/idea_.../draft",
+    headers={"Authorization": f"Bearer {os.environ['OPENPOST_TOKEN']}"},
+    json={
+        "workspace_id": "ws_...",
+        "expected_revision": 1
+    },
+    timeout=30,
+)
+response.raise_for_status()
+idea = response.json()
+```
+
+  </Tab>
+</Tabs>
+
+Response (trimmed):
+
+```json
+{
+  "id": "idea_...",
+  "revision": 2,
+  "publication_id": "pub_..."
+}
+```
+
+Open the draft with `GET /publications/{publication_id}`, choose its channels, and schedule it.
+
+See [Create one post draft from draft text only, or return the existing link](/api-reference/ideas/create-scratchpad-draft) in the API reference.
+
+## Related
+
+- [Create an idea](/examples/create-idea)
+- [Create a scheduled post](/examples/create-scheduled-post)

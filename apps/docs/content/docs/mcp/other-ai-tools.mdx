@@ -1,0 +1,56 @@
+---
+title: Other AI tools
+description: Connect any AI assistant or agent that supports remote MCP servers to PostMovo, with OAuth sign-in or, when only headers are possible, an API key.
+icon: Plug
+---
+
+An assistant without its own page here can still use PostMovo if it supports remote MCP servers over HTTP. Look for **MCP**, **Connectors**, **Tools** or **Integrations** in its settings.
+
+## With sign-in
+
+Add this URL as a remote (HTTP) MCP server:
+
+```text
+https://app.postmovo.com/mcp
+```
+
+The assistant opens a PostMovo page in your browser. Choose a workspace and **Allow access**. If the assistant has a limit on the number of tools, use `https://app.postmovo.com/mcp/code` instead.
+
+Many tools take a JSON configuration like this:
+
+```json
+{
+  "mcpServers": {
+    "postmovo": {
+      "url": "https://app.postmovo.com/mcp"
+    }
+  }
+}
+```
+
+The key names vary between tools; check the tool's own documentation for where the URL goes.
+
+## With an API key
+
+If the tool cannot open a sign-in page but can send a header, create a key in **Settings → API** with **CLI and automation** access and send it with every request:
+
+```json
+{
+  "mcpServers": {
+    "postmovo": {
+      "url": "https://app.postmovo.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${OPENPOST_TOKEN}"
+      }
+    }
+  }
+}
+```
+
+The key can do everything you can, so keep it in an environment variable or the tool's secret settings, never in a chat or a shared file.
+
+## Without MCP
+
+An agent that can run commands or make HTTP requests can use the [REST API](/automate/api) or the [command-line tool](/automate/cli) instead. Point it at `https://postmovo.com/docs/llms.txt` for an index of these docs.
+
+See [PostMovo MCP server](/mcp/mcp-guide) for scopes, access levels and how to remove a connection.

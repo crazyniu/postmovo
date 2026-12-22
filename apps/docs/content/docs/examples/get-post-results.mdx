@@ -1,0 +1,148 @@
+---
+title: Get post results
+description: "Read what happened to a PostMovo post on each channel: the published link, or the error and whether a retry can fix it, plus its events."
+icon: ListChecks
+---
+
+Publishing runs in the background. Read the post after its time has passed. Each rendition has a `status`, the `external_url` of the published post, and `error_message` with `error_retryable` when it failed.
+
+<Tabs group="language">
+  <Tab title="curl">
+
+```sh
+curl https://app.postmovo.com/api/v1/publications/pub_... \
+  -H "Authorization: Bearer $OPENPOST_TOKEN"
+```
+
+  </Tab>
+  <Tab title="JavaScript">
+
+```js
+const response = await fetch("https://app.postmovo.com/api/v1/publications/pub_...", {
+  headers: {
+    Authorization: `Bearer ${process.env.OPENPOST_TOKEN}`,
+  },
+});
+const post = await response.json();
+```
+
+  </Tab>
+  <Tab title="Python">
+
+```python
+import os
+import requests
+
+response = requests.get(
+    "https://app.postmovo.com/api/v1/publications/pub_...",
+    headers={"Authorization": f"Bearer {os.environ['OPENPOST_TOKEN']}"},
+    timeout=30,
+)
+response.raise_for_status()
+post = response.json()
+```
+
+  </Tab>
+  <Tab title="CLI">
+
+```sh
+openpost post view pub_...
+```
+
+  </Tab>
+</Tabs>
+
+Response (trimmed):
+
+```json
+{
+  "id": "pub_...",
+  "status": "published",
+  "renditions": [
+    {
+      "social_account_id": "acc_youtube",
+      "platform": "youtube",
+      "status": "published",
+      "external_url": "https://www.youtube.com/watch?v=..."
+    },
+    {
+      "social_account_id": "acc_discord",
+      "platform": "discord",
+      "status": "failed",
+      "error_message": "The channel was deleted.",
+      "error_retryable": false
+    }
+  ]
+}
+```
+
+For the history in order, read its events:
+
+<Tabs group="language">
+  <Tab title="curl">
+
+```sh
+curl https://app.postmovo.com/api/v1/publications/pub_.../events \
+  -H "Authorization: Bearer $OPENPOST_TOKEN"
+```
+
+  </Tab>
+  <Tab title="JavaScript">
+
+```js
+const response = await fetch("https://app.postmovo.com/api/v1/publications/pub_.../events", {
+  headers: {
+    Authorization: `Bearer ${process.env.OPENPOST_TOKEN}`,
+  },
+});
+const events = await response.json();
+```
+
+  </Tab>
+  <Tab title="Python">
+
+```python
+import os
+import requests
+
+response = requests.get(
+    "https://app.postmovo.com/api/v1/publications/pub_.../events",
+    headers={"Authorization": f"Bearer {os.environ['OPENPOST_TOKEN']}"},
+    timeout=30,
+)
+response.raise_for_status()
+events = response.json()
+```
+
+  </Tab>
+  <Tab title="CLI">
+
+```sh
+openpost post events pub_...
+```
+
+  </Tab>
+</Tabs>
+
+Response (trimmed):
+
+```json
+[
+  {
+    "type": "published",
+    "platform": "youtube",
+    "status": "published",
+    "summary": "Published on YouTube",
+    "created_at": "2026-12-28T13:00:04Z"
+  }
+]
+```
+
+To be told instead of asking, [create a webhook](/examples/create-webhook).
+
+See [Get a publication](/api-reference/posts/get-publication) and [List publication lifecycle events](/api-reference/posts/list-publication-events) in the API reference.
+
+## Related
+
+- [Retry a failed post](/examples/retry-failed-post)
+- [Webhooks](/automate/webhooks)
