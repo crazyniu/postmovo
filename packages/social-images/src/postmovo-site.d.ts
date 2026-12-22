@@ -85,6 +85,7 @@ export function postmovoTitleWithoutBrand(title: string): string;
 export function postmovoFitTitle(title: string): string;
 export const postmovoAgents: readonly PostmovoAgent[];
 export const postmovoChannels: readonly PostmovoChannel[];
+export const postmovoMoreNetworks: readonly { slug: string; name: string; color: string }[];
 export const postmovoAuthors: readonly PostmovoAuthor[];
 export function postmovoAuthorFor(item: { slug: string; author?: string }): PostmovoAuthor;
 export const postmovoFeatures: readonly PostmovoFeature[];

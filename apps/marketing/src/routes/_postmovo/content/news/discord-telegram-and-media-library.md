@@ -1,9 +1,6 @@
-We opened two more channels to every customer: Discord and Telegram. Connect them from the same place as your other channels, and they show up in the composer, the queue and the calendar like any other channel.
+We opened another channel to every customer: [Discord](/channels/discord). Connect it from the same place as your other channels, send announcements to a channel in your server, and it shows up in the composer, the queue and the calendar like any other channel. [Telegram](/channels/telegram) comes next.
 
-- [Discord](/channels/discord): send announcements to a channel in your server.
-- [Telegram](/channels/telegram): post to your Telegram channel.
-
-Both pair well with [YouTube](/channels/youtube). Publish a video, then let your community know in the same post, with a version written for each place.
+Discord pairs well with [YouTube](/channels/youtube). Publish a video, then let your community know in the same post, with a version written for each place.
 
 We also released the media library. Every image and video you upload is kept in one place, so you can reuse a file in a later post instead of uploading it again. Open it from the media picker in the composer.
 

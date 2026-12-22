@@ -15,6 +15,7 @@ const channels: typeof en = {
 		// The mark on each channel's card.
 		availableNow: 'Déjà disponible',
 		openingSoon: 'Bientôt disponible',
+		moreNetworks: 'Également disponibles',
 		band: {
 			title: 'Une publication, tous vos canaux',
 			text: 'Connectez vos canaux et programmez votre première publication en quelques minutes. C’est gratuit jusqu’à {free} canaux.'

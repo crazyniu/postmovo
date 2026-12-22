@@ -22,6 +22,7 @@ const channels: typeof en = {
 		// The mark on each channel's card.
 		availableNow: '現已開放',
 		openingSoon: '即將開放',
+		moreNetworks: '還可以連結',
 		band: {
 			title: '一則貼文，所有頻道',
 			text: '連結你的頻道，幾分鐘內就能排好第一則貼文。最多 {free} 個頻道免費。'

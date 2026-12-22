@@ -18,7 +18,7 @@ Some jobs should stay with a person: answering comments, anything about an outag
 - A PostMovo account with at least one connected channel.
 - A PostMovo API key. The API is part of every plan, including Free.
 
-> **Tip:** YouTube, Discord and Telegram can be connected in PostMovo today. The other networks open as each one approves the PostMovo app. A workflow built now keeps working when you connect more channels later.
+> **Tip:** YouTube, Discord, Bluesky and Mastodon can be connected in PostMovo today. The other networks open as each one approves the PostMovo app. A workflow built now keeps working when you connect more channels later.
 
 ## Install the node and add your key
 

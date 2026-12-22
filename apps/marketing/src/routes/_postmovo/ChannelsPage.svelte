@@ -11,7 +11,7 @@
 	import type { ChannelsMessages } from './i18n/messages/en/channels';
 	import { reveal } from './motion';
 	import { freeChannels, localPricingLine, usd } from './pricing';
-	import { channelList, channelName, signupUrl } from './site';
+	import { channelList, channelName, moreNetworks, signupUrl } from './site';
 
 	// The page that lists every channel. `texts` is its own words in the page's language
 	// (`i18n/messages/*/channels.ts`); the button and the section name are the menu's.
@@ -96,6 +96,14 @@
 				</li>
 			{/each}
 		</ul>
+		<div class="pm-wrap pm-chx-more" use:reveal>
+			<h2>{texts.moreNetworks}</h2>
+			<ul>
+				{#each moreNetworks as network (network.slug)}
+					<li><ChannelTile platform={network.slug} size={30} />{network.name}</li>
+				{/each}
+			</ul>
+		</div>
 	</section>
 
 	<CtaBand title={texts.band.title} text={fill(texts.band.text, { free: freeChannels })} />
@@ -310,6 +318,36 @@
 		transition:
 			transform 0.25s var(--pm-ease),
 			color 0.25s;
+	}
+	.pm-chx-more {
+		margin-top: 44px;
+		display: grid;
+		justify-items: center;
+		gap: 18px;
+		text-align: center;
+	}
+	.pm-chx-more h2 {
+		font-size: 22px;
+	}
+	.pm-chx-more ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		max-width: 700px;
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 10px;
+	}
+	.pm-chx-more li {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		padding: 8px 16px 8px 8px;
+		border-radius: 14px;
+		background: var(--pm-card);
+		border: 1px solid var(--pm-line);
+		font-size: 15px;
 	}
 	@media (max-width: 1180px) {
 		.pm-chx-deco {

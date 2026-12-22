@@ -432,6 +432,7 @@ export const postmovoChannels = [
     formats: "Posts, Threads & Videos",
     community: true,
     insights: true,
+    live: true,
   },
   {
     slug: "x",
@@ -482,6 +483,7 @@ export const postmovoChannels = [
     formats: "Posts & Threads",
     community: true,
     insights: true,
+    live: true,
   },
   {
     slug: "discord",
@@ -499,8 +501,21 @@ export const postmovoChannels = [
     formats: "Channel Posts",
     community: false,
     insights: false,
-    live: true,
   },
+];
+
+/** Networks customers can connect that have no page of their own yet. */
+export const postmovoMoreNetworks = [
+  { slug: "wordpress", name: "WordPress", color: "#21759B" },
+  { slug: "devto", name: "DEV", color: "#0A0A0A" },
+  { slug: "hashnode", name: "Hashnode", color: "#2962FF" },
+  { slug: "nostr", name: "Nostr", color: "#8E30EB" },
+  { slug: "listmonk", name: "listmonk", color: "#0055D4" },
+  { slug: "whop", name: "Whop", color: "#FA4616" },
+  { slug: "pixelfed", name: "Pixelfed", color: "#5B3FD6" },
+  { slug: "peertube", name: "PeerTube", color: "#F1680D" },
+  { slug: "lemmy", name: "Lemmy", color: "#00A846" },
+  { slug: "piefed", name: "PieFed", color: "#2E7D6B" },
 ];
 
 /**
@@ -558,11 +573,11 @@ export const postmovoNews = [
   {
     slug: "discord-telegram-and-media-library",
     cover: "news-1",
-    title: "Discord, Telegram and a shared media library",
+    title: "Discord and a shared media library",
     date: "2026-12-20",
-    updated: "2026-12-21",
+    updated: "2026-12-23",
     summary:
-      "Post to Discord and Telegram channels, keep every image and video in one library, and shorten links before you post them.",
+      "Post announcements to Discord channels, keep every image and video in one library, and shorten links before you post them.",
   },
   {
     slug: "delete-from-network-and-reconnect",
@@ -790,6 +805,7 @@ export const postmovoPosts = [
     slug: "what-is-mcp-for-social-media",
     title: "What is an MCP server? MCP for social media, explained",
     date: "2026-12-21",
+    updated: "2026-12-23",
     cover: "blog-15",
     topics: ["ai-agents", "mcp"],
     summary:
@@ -799,6 +815,7 @@ export const postmovoPosts = [
     slug: "social-media-content-calendar",
     title: "How to build a social media content calendar",
     date: "2026-12-21",
+    updated: "2026-12-23",
     cover: "blog-14",
     topics: ["social-media-marketing", "scheduling"],
     summary:
@@ -808,6 +825,7 @@ export const postmovoPosts = [
     slug: "schedule-social-media-posts-with-chatgpt",
     title: "How to schedule social media posts with ChatGPT",
     date: "2026-12-21",
+    updated: "2026-12-23",
     cover: "blog-16",
     topics: ["ai-agents", "mcp", "social-media-marketing"],
     summary:
@@ -826,6 +844,7 @@ export const postmovoPosts = [
     slug: "find-your-best-time-to-post",
     title: "How to find your best time to post on social media",
     date: "2026-12-21",
+    updated: "2026-12-23",
     cover: "blog-19",
     topics: ["analytics", "social-media-marketing"],
     summary:
@@ -835,6 +854,7 @@ export const postmovoPosts = [
     slug: "how-to-schedule-telegram-channel-posts",
     title: "How to schedule Telegram channel posts",
     date: "2026-12-21",
+    updated: "2026-12-23",
     cover: "blog-9",
     topics: ["social-media-marketing", "community-channels", "scheduling"],
     summary:
@@ -844,6 +864,7 @@ export const postmovoPosts = [
     slug: "social-media-api-schedule-posts-with-one-request",
     title: "Social media API: schedule posts from your own code",
     date: "2026-12-21",
+    updated: "2026-12-23",
     cover: "blog-17",
     topics: ["developers", "automation"],
     summary:
@@ -853,6 +874,7 @@ export const postmovoPosts = [
     slug: "batch-a-month-of-social-media-content",
     title: "How to batch a month of social media content",
     date: "2026-12-21",
+    updated: "2026-12-23",
     cover: "blog-21",
     topics: ["social-media-marketing"],
     summary:
@@ -862,6 +884,7 @@ export const postmovoPosts = [
     slug: "how-to-schedule-instagram-posts-and-reels",
     title: "How to schedule Instagram posts and Reels",
     date: "2026-12-21",
+    updated: "2026-12-23",
     cover: "blog-11",
     topics: ["social-media-marketing", "instagram", "video", "scheduling"],
     summary:
@@ -871,6 +894,7 @@ export const postmovoPosts = [
     slug: "automate-social-media-with-n8n",
     title: "n8n social media automation: schedule posts from a workflow",
     date: "2026-12-21",
+    updated: "2026-12-23",
     cover: "blog-18",
     topics: ["developers", "automation"],
     summary:
@@ -880,6 +904,7 @@ export const postmovoPosts = [
     slug: "how-to-schedule-tiktok-videos",
     title: "How to schedule TikTok videos, step by step",
     date: "2026-12-21",
+    updated: "2026-12-23",
     cover: "blog-10",
     topics: ["video", "tiktok", "scheduling"],
     summary:
@@ -889,6 +914,7 @@ export const postmovoPosts = [
     slug: "social-media-approval-workflow-for-small-teams",
     title: "A social media approval workflow for small teams",
     date: "2026-12-21",
+    updated: "2026-12-23",
     cover: "blog-20",
     topics: ["social-media-marketing"],
     summary:
@@ -898,6 +924,7 @@ export const postmovoPosts = [
     slug: "how-to-schedule-linkedin-posts",
     title: "How to schedule LinkedIn posts for a profile or a page",
     date: "2026-12-21",
+    updated: "2026-12-23",
     cover: "blog-12",
     topics: ["social-media-marketing", "linkedin", "scheduling"],
     summary:
@@ -916,6 +943,7 @@ export const postmovoPosts = [
     slug: "how-to-schedule-a-thread-on-x-threads-and-bluesky",
     title: "How to schedule a thread on X, Threads and Bluesky",
     date: "2026-12-21",
+    updated: "2026-12-23",
     cover: "blog-13",
     topics: ["social-media-marketing", "x", "scheduling"],
     summary:
@@ -955,7 +983,7 @@ export const postmovoPosts = [
     slug: "cross-post-without-sounding-like-a-robot",
     title: "Cross-post to every network without sounding like a robot",
     date: "2026-12-14",
-    updated: "2026-12-21",
+    updated: "2026-12-23",
     cover: "blog-4",
     topics: ["social-media-marketing", "youtube", "tiktok", "instagram", "linkedin", "x"],
     summary:
@@ -975,7 +1003,7 @@ export const postmovoPosts = [
     slug: "one-long-video-many-short-ones",
     title: "Turn one long video into a week of Shorts, Reels and TikToks",
     date: "2026-12-10",
-    updated: "2026-12-21",
+    updated: "2026-12-23",
     cover: "blog-6",
     topics: ["video", "youtube", "tiktok", "instagram"],
     summary:

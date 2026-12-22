@@ -107,7 +107,7 @@ const home: typeof en = {
 				question: 'PostMovoはどのSNSに対応していますか？',
 				answer: [
 					'PostMovoは{channels}に投稿できます。',
-					'お客様が接続できるようになるには、各SNSによる当社アプリの承認が必要です。現在はYouTube、Discord、Telegramが利用でき、ほかのSNSも承認され次第、順次利用できるようになります。'
+					'お客様が接続できるようになるには、各SNSによる当社アプリの承認が必要です。現在はYouTube、Discord、Bluesky、Mastodonが利用でき、ほかのSNSも承認され次第、順次利用できるようになります。'
 				]
 			},
 			{

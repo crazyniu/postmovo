@@ -17,6 +17,7 @@ const channels: typeof en = {
 		// The mark on each channel's card.
 		availableNow: '지금 이용 가능',
 		openingSoon: '오픈 예정',
+		moreNetworks: '이 채널도 연결할 수 있어요',
 		band: {
 			title: '게시물 하나로 모든 채널에',
 			text: '채널을 연결하고 몇 분 만에 첫 게시물을 예약하세요. 채널 {free}개까지 무료입니다.'

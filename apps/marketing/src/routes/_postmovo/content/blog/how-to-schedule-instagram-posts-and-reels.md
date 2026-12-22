@@ -42,7 +42,7 @@ Instagram changes these from time to time. If a scheduled post is refused, check
 
 PostMovo treats Instagram as one channel with its own queue, posting times and time zone. Feed posts, carousels, Reels and Stories are all written in the same composer and sit on the same calendar as your other networks.
 
-> **Tip:** Today, YouTube, Discord and Telegram are open to connect in PostMovo. [Instagram](/channels/instagram) opens when Meta approves our app. The steps below describe how the channel works once it is open.
+> **Tip:** Today, YouTube, Discord, Bluesky and Mastodon are open to connect in PostMovo. [Instagram](/channels/instagram) opens when Meta approves our app. The steps below describe how the channel works once it is open.
 
 1. Connect your Instagram account under Channels.
 2. Set posting times for the channel. If you post three times a week, three slots are enough.
@@ -114,4 +114,4 @@ A scheduled post is published the same way as one you post by hand. Results depe
 
 ### Can PostMovo schedule Instagram posts today?
 
-Not yet. Instagram is one of the networks PostMovo is built for, and it opens to customers when Meta approves our app. YouTube, Discord and Telegram are open now.
+Not yet. Instagram is one of the networks PostMovo is built for, and it opens to customers when Meta approves our app. YouTube, Discord, Bluesky and Mastodon are open now.

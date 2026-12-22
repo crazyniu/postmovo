@@ -49,4 +49,4 @@ Some things should be the same everywhere, or the posts stop feeling like they c
 
 If you use [an AI agent with PostMovo](/agents), step three is a good job to hand over. Give it the strong version and ask for a draft per channel that keeps the claim and changes the delivery. Then read each one before you schedule it.
 
-> **Tip:** Today, YouTube, Discord and Telegram are open to connect in PostMovo. [The other networks](/channels) open as each one approves our app, and the per-channel composer works the same way for all of them.
+> **Tip:** Today, YouTube, Discord, Bluesky and Mastodon are open to connect in PostMovo. [The other networks](/channels) open as each one approves our app, and the per-channel composer works the same way for all of them.

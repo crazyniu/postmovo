@@ -107,7 +107,7 @@ const home = {
 				question: 'Which social networks does PostMovo support?',
 				answer: [
 					'PostMovo publishes to {channels}.',
-					'Each network has to approve our app before customers can connect it. YouTube, Discord and Telegram are open today; the others open as their approvals arrive.'
+					'Each network has to approve our app before customers can connect it. YouTube, Discord, Bluesky and Mastodon are open today; the others open as their approvals arrive.'
 				]
 			},
 			{
