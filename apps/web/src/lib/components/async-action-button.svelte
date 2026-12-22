@@ -18,6 +18,8 @@
 			errorLabel?: string;
 			icon?: ThemeIconRole;
 			announce?: boolean;
+			/** Show only the icon on phones; the accessible name stays. */
+			compact?: boolean;
 		};
 	let {
 		state: actionState = 'idle',
@@ -27,6 +29,7 @@
 		errorLabel = label,
 		icon,
 		announce = true,
+		compact = false,
 		onclick,
 		disabled,
 		...buttonProps
@@ -76,7 +79,7 @@
 	aria-disabled={displayedState === 'pending' || disabled || undefined}
 	data-state={displayedState}
 >
-	<ActionLabel {faces} active={displayedState} />
+	<ActionLabel {faces} active={displayedState} {compact} />
 </Button>
 {#if announce}
 	<span role="status" aria-live="polite" aria-atomic="true" class="sr-only">

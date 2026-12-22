@@ -16,6 +16,8 @@
 		fallbackLabel?: string;
 		label?: string;
 		successLabel?: string;
+		/** Show only the icon on phones. */
+		compact?: boolean;
 	};
 	let {
 		value,
@@ -24,6 +26,7 @@
 		fallbackLabel,
 		label = m.common_copy(),
 		successLabel = m.common_copied(),
+		compact = false,
 		...buttonProps
 	}: Props = $props();
 	let copyState = $state<AsyncActionState>('idle');
@@ -77,6 +80,7 @@
 			icon="copy"
 			onclick={copy}
 			announce={copyState !== 'error'}
+			{compact}
 		/>
 	{/key}
 	{#if copyState === 'error'}

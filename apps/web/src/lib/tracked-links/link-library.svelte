@@ -289,8 +289,10 @@
 							<span class="min-w-0 flex-1">
 								<span class="flex min-w-0 items-center gap-2">
 									<span
-										class={['truncate text-sm font-medium', stateLabel && 'text-muted-foreground']}
-										><bdi>{link.title || shortLabel(link)}</bdi></span
+										class={[
+											'text-sm font-medium max-sm:break-all sm:truncate',
+											stateLabel && 'text-muted-foreground'
+										]}><bdi>{link.title || shortLabel(link)}</bdi></span
 									>
 									{#if stateLabel}<Badge class="shrink-0">{stateLabel}</Badge>{/if}
 									{#if view === 'all' && link.origin === 'post'}<Badge class="shrink-0"
@@ -298,6 +300,11 @@
 										>{/if}
 								</span>
 								<span class="mt-0.5 block truncate text-xs text-muted-foreground">
+									<span class="sm:hidden"
+										>{link.clicks === 1
+											? m.links_one_click()
+											: m.links_click_total({ count: formatClicks(link.clicks) })} ·
+									</span>
 									<bdi>{link.title ? shortLabel(link) : destinationLabel(link.destination)}</bdi>
 									{#if link.campaign}· <bdi>{link.campaign}</bdi>{/if}
 									{#if link.tags.length}
@@ -305,7 +312,7 @@
 									{/if}
 								</span>
 							</span>
-							<span class="shrink-0 pe-1 text-end">
+							<span class="shrink-0 pe-1 text-end max-sm:hidden">
 								<span class="block text-sm font-medium tabular-nums"
 									>{formatClicks(link.clicks)}</span
 								>
@@ -321,6 +328,7 @@
 							errorMessage={m.interaction_copy_failed()}
 							variant="outline"
 							size="sm"
+							compact
 						/>
 						<OverflowMenu label={m.common_actions_for({ name: shortLabel(link) })}>
 							{#snippet items()}

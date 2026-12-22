@@ -2,7 +2,8 @@
 	// PostMovo fork: Settings › Plans and billing, after Buffer's Billing page:
 	// the plan in a card of rows, where invoices go, and the invoices. Changing
 	// the plan opens the "Change your plan" dialog instead of another page.
-	import { LayoutGrid, Layers, MoreVertical, ShoppingCart, Sparkles, Users } from '@lucide/svelte';
+	import { LayoutGrid, Layers, ShoppingCart, Sparkles, Users } from '@lucide/svelte';
+	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { Button } from '@openpost/ui/components/button';
 	import * as DropdownMenu from '@openpost/ui/components/dropdown-menu';
 	import { Input } from '@openpost/ui/components/input';
@@ -135,7 +136,8 @@
 								size="icon"
 								class="[@media(pointer:coarse)]:size-11"
 								aria-label={m.postmovo_billing_more()}
-								data-testid="billing-more"><MoreVertical class="size-4" /></Button
+								data-testid="billing-more"
+								><ThemeIcon role="more-horizontal" class="size-4" /></Button
 							>
 						{/snippet}
 					</DropdownMenu.Trigger>
