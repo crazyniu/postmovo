@@ -24,7 +24,12 @@ const accountKinds = new Map<string, () => string>([
 	['devto', () => m.postmovo_connect_kind_articles()],
 	['hashnode', () => m.postmovo_connect_kind_articles()],
 	['nostr', () => m.common_profile()],
-	['listmonk', () => m.postmovo_connect_kind_listmonk()]
+	['listmonk', () => m.postmovo_connect_kind_listmonk()],
+	['whop', () => m.postmovo_connect_kind_whop()],
+	['tumblr', () => m.postmovo_connect_kind_tumblr()],
+	['twitch', () => m.postmovo_connect_kind_chat()],
+	['kick', () => m.postmovo_connect_kind_chat()],
+	['dribbble', () => m.postmovo_connect_kind_dribbble()]
 ]);
 
 export function networkAccountKinds(platform: string): string {

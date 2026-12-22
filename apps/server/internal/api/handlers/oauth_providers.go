@@ -277,6 +277,9 @@ func providerAvailability(providers map[string]platform.Adapter, dynamicMastodon
 		item = providerInfoWithStatus(providers, item)
 		infos = append(infos, item)
 	}
+	for _, item := range oauthNetworkCatalog {
+		infos = append(infos, providerInfoWithStatus(providers, item))
+	}
 	return append(infos, credentialNetworkInfos(providers)...)
 }
 

@@ -171,12 +171,16 @@ async function validatePlatformTextConformance(root = repositoryRoot) {
   const limitFiles = (await readdir(limitsDir)).filter(
     (f) => f.endsWith(".go") && !f.endsWith("_test.go"),
   );
-  const [tsSource, capabilities, textLength, ...providerLimitsSources] = await Promise.all([
-    readFile(path.join(root, "packages/platform-text/src/index.ts"), "utf8"),
-    readFile(path.join(root, "apps/server/internal/capabilities/capabilities.go"), "utf8"),
-    readFile(path.join(limitsDir, "text.go"), "utf8"),
-    ...limitFiles.map((file) => readFile(path.join(limitsDir, file), "utf8")),
-  ]);
+  const capabilitiesDir = path.join(root, "apps/server/internal/capabilities");
+  const [tsSource, upstreamCapabilities, forkCapabilities, textLength, ...providerLimitsSources] =
+    await Promise.all([
+      readFile(path.join(root, "packages/platform-text/src/index.ts"), "utf8"),
+      readFile(path.join(capabilitiesDir, "capabilities.go"), "utf8"),
+      readFile(path.join(capabilitiesDir, "postmovo_oauth_networks.go"), "utf8"),
+      readFile(path.join(limitsDir, "text.go"), "utf8"),
+      ...limitFiles.map((file) => readFile(path.join(limitsDir, file), "utf8")),
+    ]);
+  const capabilities = `${upstreamCapabilities}\n${forkCapabilities}`;
   return platformTextConformanceProblems(
     parseTypeScriptTextFacts(tsSource),
     parseGoTextFacts({ capabilities, textLength, providerLimitsSources }),

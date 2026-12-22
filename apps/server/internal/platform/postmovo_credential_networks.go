@@ -110,10 +110,10 @@ func articleTitle(req *PublishRequest) string {
 	return strings.TrimSpace(strings.TrimLeft(first, "# "))
 }
 
-// settingList reads a tags setting, stored as a list or as separated text.
-func settingList(settings map[string]interface{}, key string) []string {
+// tagList reads the tags setting, stored as a list or as separated text.
+func tagList(settings map[string]interface{}) []string {
 	var raw []string
-	switch value := settings[key].(type) {
+	switch value := settings["tags"].(type) {
 	case []string:
 		raw = value
 	case []interface{}:

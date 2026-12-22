@@ -83,6 +83,31 @@ var appBuilders = map[string]appBuilder{
 	providerDevTo:    func(AppConfig, RegistryOptions) (Adapter, error) { return NewDevToAdapter(), nil },
 	providerHashnode: func(AppConfig, RegistryOptions) (Adapter, error) { return NewHashnodeAdapter(), nil },
 	providerNostr:    func(AppConfig, RegistryOptions) (Adapter, error) { return NewNostrAdapter(), nil },
+	providerWhop:     func(AppConfig, RegistryOptions) (Adapter, error) { return NewWhopAdapter(), nil },
+	providerTumblr: func(app AppConfig, _ RegistryOptions) (Adapter, error) {
+		if err := requireOAuthApp(app); err != nil {
+			return nil, err
+		}
+		return NewTumblrAdapter(app.ClientID, app.ClientSecret, app.RedirectURI), nil
+	},
+	providerTwitch: func(app AppConfig, _ RegistryOptions) (Adapter, error) {
+		if err := requireOAuthApp(app); err != nil {
+			return nil, err
+		}
+		return NewTwitchAdapter(app.ClientID, app.ClientSecret, app.RedirectURI), nil
+	},
+	providerKick: func(app AppConfig, _ RegistryOptions) (Adapter, error) {
+		if err := requireOAuthApp(app); err != nil {
+			return nil, err
+		}
+		return NewKickAdapter(app.ClientID, app.ClientSecret, app.RedirectURI), nil
+	},
+	providerDribbble: func(app AppConfig, _ RegistryOptions) (Adapter, error) {
+		if err := requireOAuthApp(app); err != nil {
+			return nil, err
+		}
+		return NewDribbbleAdapter(app.ClientID, app.ClientSecret, app.RedirectURI), nil
+	},
 	providerPeerTube: func(app AppConfig, _ RegistryOptions) (Adapter, error) {
 		return NewPeerTubeAdapter(app.InstanceURL), nil
 	},

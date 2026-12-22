@@ -226,6 +226,9 @@ func (h *OAuthHandler) generateProviderAuthURL(
 	if input.Platform == "x" {
 		return h.generateXAuthURL(ctx, input, userID, adapter, intent)
 	}
+	if pkce, ok := adapter.(platform.PKCEAuthorizer); ok { // PostMovo: Kick
+		return h.generatePKCEAuthURL(ctx, input, userID, pkce.PKCEAuthorizationURL, intent)
+	}
 	state, err := h.oauthStates.Create(ctx, oauthstate.Payload{
 		UserID: userID, WorkspaceID: input.WorkspaceID, Platform: input.Platform,
 		ServerName: textutil.FirstNonEmpty(serverNameForState, input.ServerName), ExecutionIntent: string(intent),
@@ -255,7 +258,7 @@ func (h *OAuthHandler) generateXAuthURL(
 		return nil, huma.Error500InternalServerError("x adapter type mismatch")
 	}
 	if xAdapter.OAuth2Enabled() {
-		return h.generateXOAuth2AuthURL(ctx, input, userID, xAdapter, intent)
+		return h.generatePKCEAuthURL(ctx, input, userID, xAdapter.OAuth2AuthorizationURL, intent)
 	}
 	authURL, err := xAdapter.GenerateAuthURLWithIntent(userID, input.WorkspaceID, string(intent))
 	if err != nil {
@@ -267,13 +270,13 @@ func (h *OAuthHandler) generateXAuthURL(
 	return resp, nil
 }
 
-// generateXOAuth2AuthURL starts OAuth 2.0 PKCE. The verifier is stored
-// encrypted in the single-use OAuth state.
-func (h *OAuthHandler) generateXOAuth2AuthURL(
+// generatePKCEAuthURL starts OAuth 2.0 PKCE. The verifier is stored encrypted
+// in the single-use OAuth state.
+func (h *OAuthHandler) generatePKCEAuthURL(
 	ctx context.Context,
 	input *GetAuthURLInput,
 	userID string,
-	xAdapter *platform.XAdapter,
+	authorizationURL func(state, codeVerifier string) string,
 	intent providerreadiness.ExecutionIntent,
 ) (*GetAuthURLOutput, error) {
 	verifier, err := platform.NewXOAuth2CodeVerifier()
@@ -293,7 +296,7 @@ func (h *OAuthHandler) generateXOAuth2AuthURL(
 		return nil, huma.Error500InternalServerError("failed to create oauth state")
 	}
 	resp := &GetAuthURLOutput{}
-	resp.Body.URL = xAdapter.OAuth2AuthorizationURL(state, verifier)
+	resp.Body.URL = authorizationURL(state, verifier)
 	return resp, nil
 }
 
@@ -484,7 +487,7 @@ func (h *OAuthHandler) stateCallbackSession(ctx context.Context, input *OAuthCal
 		workspaceID: statePayload.WorkspaceID, userID: statePayload.UserID, executionIntent: statePayload.ExecutionIntent,
 		extra: map[string]string{},
 	}
-	if input.Platform == "x" {
+	if input.Platform == "x" || len(statePayload.CodeVerifierEncrypted) > 0 {
 		verifier, err := h.crypto.Decrypt(statePayload.CodeVerifierEncrypted)
 		if err != nil || verifier == "" {
 			return nil, &oauthCallbackFailure{reason: "invalid_state", workspaceID: session.workspaceID}

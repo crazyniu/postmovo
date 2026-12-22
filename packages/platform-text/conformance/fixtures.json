@@ -29,7 +29,12 @@
     "devto": 100000,
     "hashnode": 90000,
     "nostr": 15000,
-    "listmonk": 100000
+    "listmonk": 100000,
+    "whop": 20000,
+    "tumblr": 50000,
+    "twitch": 500,
+    "kick": 500,
+    "dribbble": 10000
   },
   "counts": [
     {

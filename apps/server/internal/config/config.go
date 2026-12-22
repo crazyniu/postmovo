@@ -584,7 +584,7 @@ func resolveMediaURL(mediaURL, publicURL string) string {
 
 func providerAppsFromLegacyConfig(cfg *Config) []platform.AppConfig {
 	apps := []platform.AppConfig{{Provider: "bluesky"}, {Provider: "devnull"}, {Provider: "discord"}, {Provider: "peertube"}, {Provider: "lemmy"}, {Provider: "piefed"}, {Provider: "slack"},
-		{Provider: "wordpress"}, {Provider: "devto"}, {Provider: "hashnode"}, {Provider: "nostr"}, {Provider: "listmonk"}}
+		{Provider: "wordpress"}, {Provider: "devto"}, {Provider: "hashnode"}, {Provider: "nostr"}, {Provider: "listmonk"}, {Provider: "whop"}}
 	if cfg.TwitterClientID != "" || cfg.XOAuth2ClientID != "" {
 		apps = append(apps, platform.AppConfig{
 			Provider:           "x",
@@ -660,6 +660,10 @@ func providerRedirectURI(cfg *Config, provider string) string {
 		"threads":        cfg.ThreadsRedirectURI,
 		"tiktok":         oauthRedirectFromFrontend("", "", cfg.FrontendURL, "/api/v1/accounts/tiktok/callback"),
 		"youtube":        oauthRedirectFromFrontend("", "", cfg.FrontendURL, "/api/v1/accounts/youtube/callback"),
+		"tumblr":         oauthRedirectFromFrontend("", "", cfg.FrontendURL, "/api/v1/accounts/tumblr/callback"),
+		"twitch":         oauthRedirectFromFrontend("", "", cfg.FrontendURL, "/api/v1/accounts/twitch/callback"),
+		"kick":           oauthRedirectFromFrontend("", "", cfg.FrontendURL, "/api/v1/accounts/kick/callback"),
+		"dribbble":       oauthRedirectFromFrontend("", "", cfg.FrontendURL, "/api/v1/accounts/dribbble/callback"),
 	}
 	return redirects[provider]
 }

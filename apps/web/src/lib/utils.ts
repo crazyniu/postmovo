@@ -57,6 +57,16 @@ export function getPlatformName(platform: string): string {
 			return 'Nostr';
 		case 'listmonk':
 			return 'listmonk';
+		case 'whop':
+			return 'Whop';
+		case 'tumblr':
+			return 'Tumblr';
+		case 'twitch':
+			return 'Twitch';
+		case 'kick':
+			return 'Kick';
+		case 'dribbble':
+			return 'Dribbble';
 		case 'gotosocial':
 			return 'GoToSocial';
 		case 'akkoma':
@@ -179,6 +189,11 @@ export const PLATFORM_COLORS = {
 	hashnode: 'bg-blue-600',
 	nostr: 'bg-purple-600',
 	listmonk: 'bg-blue-700',
+	whop: 'bg-orange-600',
+	tumblr: 'bg-slate-800',
+	twitch: 'bg-purple-600',
+	kick: 'bg-green-600',
+	dribbble: 'bg-pink-600',
 	threads: 'bg-orange-500',
 	devnull: 'bg-lime-600',
 	bluesky: 'bg-sky-500',

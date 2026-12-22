@@ -216,7 +216,7 @@ func (w *WordPressAdapter) Publish(ctx context.Context, token, _ string, req *Pu
 	if err := req.BeginWrite(prepared); err != nil {
 		return PublishResult{}, err
 	}
-	if names := settingList(req.Settings, "tags"); len(names) > 0 {
+	if names := tagList(req.Settings); len(names) > 0 {
 		tags, err := w.tagIDs(ctx, token, names)
 		if err != nil {
 			return prepared, err

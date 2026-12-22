@@ -10,6 +10,11 @@
 	import hashnode from '../../../../../assets/logos/hashnode.svg?raw';
 	import nostr from '../../../../../assets/logos/nostr.svg?raw';
 	import listmonk from '../../../../../assets/logos/listmonk.svg?raw';
+	import whop from '../../../../../assets/logos/whop.svg?raw';
+	import tumblr from '../../../../../assets/logos/tumblr.svg?raw';
+	import twitch from '../../../../../assets/logos/twitch.svg?raw';
+	import kick from '../../../../../assets/logos/kick.svg?raw';
+	import dribbble from '../../../../../assets/logos/dribbble.svg?raw';
 	import threads from '../../../../../assets/logos/threads.svg?raw';
 	import devnull from '../../../../../assets/logos/devnull.svg?raw';
 	import bluesky from '../../../../../assets/logos/bluesky.svg?raw';
@@ -45,6 +50,11 @@
 		['hashnode', hashnode],
 		['nostr', nostr],
 		['listmonk', listmonk],
+		['whop', whop],
+		['tumblr', tumblr],
+		['twitch', twitch],
+		['kick', kick],
+		['dribbble', dribbble],
 		['threads', threads],
 		['devnull', devnull],
 		['bluesky', bluesky],

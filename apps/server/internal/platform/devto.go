@@ -88,7 +88,7 @@ func (d *DevToAdapter) RefreshAccountMetadata(ctx context.Context, key string, _
 func devtoArticle(title string, req *PublishRequest) (map[string]any, error) {
 	article := map[string]any{"title": title, "body_markdown": req.Content, "published": settingString(req.Settings, "status") != "draft"}
 	tags := make([]string, 0, providerlimits.DevToMaxTags)
-	for _, tag := range settingList(req.Settings, "tags") {
+	for _, tag := range tagList(req.Settings) {
 		// DEV tags hold only letters and digits.
 		if tag = strings.ToLower(devtoTag.ReplaceAllString(tag, "")); tag != "" {
 			tags = append(tags, tag)
