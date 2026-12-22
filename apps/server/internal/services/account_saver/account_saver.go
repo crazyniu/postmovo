@@ -262,6 +262,9 @@ func assembleSaveAccountRecords(inputs []SaveAccountInput, existingAccounts []*m
 		account.CapabilityCheckedAt = capabilityCheckedAt
 		account.IsActive = true
 		account.ErrorMessage = ""
+		// PostMovo fork: new credentials end the stored failure, as a successful
+		// token refresh does; the next check records it again if it persists.
+		account.PreflightFailure = ""
 
 		accounts = append(accounts, account)
 		isExisting = append(isExisting, existing != nil)
@@ -352,6 +355,7 @@ func persistSaveAccountRows(txCtx context.Context, tx bun.Tx, first SaveAccountI
 				"account_avatar_url", "profile_fetched_at", "instance_url", "oauth_grant_id", "access_token_encrypted",
 				"refresh_token_encrypted", "token_expires_at", "granted_scopes",
 				"capability_state_json", "capability_checked_at", "is_active", "error_message",
+				"preflight_failure",
 			).
 			WherePK().
 			Exec(txCtx); err != nil {
