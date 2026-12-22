@@ -26,7 +26,6 @@ func TestPinterestOAuthRefreshRotationAndRevocationFixtures(t *testing.T) {
 	defer func() { httpClient = originalClient }()
 
 	var grants []url.Values
-	var revokedToken string
 	httpClient = &http.Client{Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
 		require.Equal(t, http.MethodPost, req.Method)
 		require.Equal(t, "Basic cGluLWNsaWVudDpwdG4tc2VjcmV0", req.Header.Get(headerAuthorization))
@@ -34,11 +33,6 @@ func TestPinterestOAuthRefreshRotationAndRevocationFixtures(t *testing.T) {
 		require.NoError(t, err)
 		values, err := url.ParseQuery(string(body))
 		require.NoError(t, err)
-		if req.URL.String() == "https://api.pinterest.com/v5/oauth/token/revoke" {
-			revokedToken = values.Get("token")
-			require.Equal(t, "access_token", values.Get("token_type_hint"))
-			return &http.Response{StatusCode: http.StatusOK, Header: http.Header{}, Body: io.NopCloser(strings.NewReader("")), Request: req}, nil
-		}
 		require.Equal(t, "https://api.pinterest.com/v5/oauth/token", req.URL.String())
 		grants = append(grants, values)
 		if values.Get(grantType) == oauthGrantRefresh {
@@ -77,8 +71,9 @@ func TestPinterestOAuthRefreshRotationAndRevocationFixtures(t *testing.T) {
 	require.Equal(t, "pin-refresh-1", grants[1].Get(string(RefreshCredentialRefreshToken)))
 	require.Equal(t, "reconnect-code", grants[2].Get(oauthParamCode))
 
-	require.NoError(t, adapter.RevokeAuthorization(context.Background(), refreshed.AccessToken))
-	require.Equal(t, "pin-access-2", revokedToken)
+	// Pinterest revokes only system-user tokens, so asking would block every disconnect.
+	_, revokes := any(adapter).(AuthorizationRevoker)
+	require.False(t, revokes)
 }
 
 // An app with trial access may only create Pins in the API Sandbox, whose

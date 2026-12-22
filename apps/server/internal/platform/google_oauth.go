@@ -89,6 +89,11 @@ func revokeGoogleOAuthToken(ctx context.Context, accessToken, label string) erro
 		return fmt.Errorf("%s revocation requires an access token", label)
 	}
 	if _, err := DoFormURLEncoded(ctx, http.MethodPost, googleOAuthRevokeURL, map[string]string{"token": accessToken}, nil); err != nil {
+		// The person removed the access at Google, or it ran out: nothing is left to revoke.
+		var providerErr *HTTPError
+		if errors.As(err, &providerErr) && providerErr.Code == "invalid_token" {
+			return nil
+		}
 		return fmt.Errorf("%s token revocation: %w", label, err)
 	}
 	return nil

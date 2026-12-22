@@ -43,6 +43,11 @@ func (t *TwitchAdapter) RevokeAuthorization(ctx context.Context, accessToken str
 	_, err := DoFormURLEncoded(ctx, http.MethodPost, "https://id.twitch.tv/oauth2/revoke", map[string]string{
 		oauthParamClientID: t.clientID, "token": accessToken,
 	}, nil)
+	// Twitch answers 400 when the token is already invalid: nothing is left to revoke.
+	var providerErr *HTTPError
+	if errors.As(err, &providerErr) && providerErr.StatusCode == http.StatusBadRequest {
+		return nil
+	}
 	return err
 }
 

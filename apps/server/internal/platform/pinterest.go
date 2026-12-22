@@ -149,23 +149,6 @@ func (p *PinterestAdapter) exchangeToken(ctx context.Context, values map[string]
 	}, nil
 }
 
-// RevokeAuthorization invalidates the current provider credential before the
-// local grant is cleared.
-func (p *PinterestAdapter) RevokeAuthorization(ctx context.Context, accessToken string) error {
-	if strings.TrimSpace(accessToken) == "" {
-		return fmt.Errorf("pinterest revocation requires an access token")
-	}
-	if _, err := DoFormURLEncoded(ctx, http.MethodPost, p.apiURL()+"/oauth/token/revoke", map[string]string{
-		"token":           accessToken,
-		"token_type_hint": "access_token",
-	}, map[string]string{
-		headerAuthorization: "Basic " + base64.StdEncoding.EncodeToString([]byte(p.clientID+":"+p.clientSecret)),
-	}); err != nil {
-		return fmt.Errorf("pinterest token revocation: %w", err)
-	}
-	return nil
-}
-
 func (p *PinterestAdapter) GetProfile(ctx context.Context, accessToken string) (*UserProfile, error) {
 	body, err := DoRequest(ctx, http.MethodGet, p.apiURL()+"/user_account", nil, bearerHeaders(accessToken))
 	if err != nil {

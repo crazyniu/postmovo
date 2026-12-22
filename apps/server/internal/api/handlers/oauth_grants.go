@@ -289,7 +289,8 @@ func (h *OAuthHandler) revokeProviderAuthorization(ctx context.Context, account 
 		encrypted = grant.AccessTokenEnc
 	}
 	if len(encrypted) == 0 {
-		return errors.New("provider authorization credential is unavailable")
+		// The credential is already gone, so only the local connection is left to end.
+		return nil
 	}
 	accessToken, err := h.crypto.Decrypt(encrypted)
 	if err != nil {
