@@ -238,7 +238,7 @@
 	{#if canEdit}
 		<a
 			href={resolveAppPath(goalHref)}
-			class="rounded-sm text-sm font-medium text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+			class="inline-flex items-center rounded-sm text-sm font-medium text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
 		>
 			{m.postmovo_goal_set()}
 		</a>
