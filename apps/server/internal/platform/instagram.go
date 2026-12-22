@@ -1694,12 +1694,12 @@ func instagramScopes() []string {
 		// PostMovo fork: deleting published media.
 		"instagram_manage_contents",
 		"instagram_manage_comments",
-		"instagram_manage_messages",
 		"instagram_manage_insights",
 		"pages_show_list",
 		"pages_read_engagement",
 		"pages_read_user_content",
-		"pages_manage_metadata",
+		// PostMovo fork: no instagram_manage_messages or pages_manage_metadata;
+		// direct messages are outside its scope, as on Facebook.
 	}
 }
 

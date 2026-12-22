@@ -22,13 +22,12 @@ https://your-domain.com/api/v1/accounts/instagram/callback
   - `business_management`
   - `instagram_basic`
   - `instagram_content_publish`
+  - `instagram_manage_contents`
   - `instagram_manage_comments`
-  - `instagram_manage_messages`
   - `instagram_manage_insights`
   - `pages_show_list`
   - `pages_read_engagement`
   - `pages_read_user_content`
-  - `pages_manage_metadata`
 - Public `OPENPOST_MEDIA_URL` or S3/R2 public media URL for image and Reel video posts
 
 Direct Instagram Login uses `instagram_business_basic`, `instagram_business_content_publish`, `instagram_business_manage_comments`, `instagram_business_manage_messages`, and `instagram_business_manage_insights`. Configure its independent Instagram credentials with `connection_mode: "instagram_login"`. See the [Instagram setup guide](https://postmovo.com/docs/self-hosting/integrations/instagram) for both methods.

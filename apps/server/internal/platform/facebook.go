@@ -987,9 +987,10 @@ func facebookScopes() []string {
 		"pages_read_engagement",
 		"pages_read_user_content",
 		"pages_manage_engagement",
-		"pages_manage_metadata",
 		"pages_manage_posts",
-		// PostMovo does not request pages_messaging: Messenger is outside its scope.
+		// PostMovo does not request pages_messaging or pages_manage_metadata:
+		// Messenger is outside its scope, and Meta's review refuses permissions
+		// the product does not show.
 	}
 }
 
