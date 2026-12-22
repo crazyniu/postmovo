@@ -1012,13 +1012,13 @@
 		<span class="font-medium text-foreground tabular-nums">{formatSlot(time.at)}</span>
 		{#if !channel}
 			<span class="flex items-center gap-0.5">
-				{#each free.slice(0, 3) as account (account?.id)}
+				{#each free.slice(0, 2) as account (account?.id)}
 					{#if account}
 						<PlatformTile platform={account.platform} glyph={10} class="size-4 rounded-[4px]" />
 					{/if}
 				{/each}
 			</span>
-			{#if free.length > 3}<span class="text-xs tabular-nums">+{free.length - 3}</span>{/if}
+			{#if free.length > 2}<span class="text-xs tabular-nums">+{free.length - 2}</span>{/if}
 		{/if}
 	</a>
 {/snippet}
