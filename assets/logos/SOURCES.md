@@ -33,17 +33,7 @@ The app keeps `youtube.svg`.
 | `slack.svg`         | [Slack mark from SVG Logos](https://github.com/gilbarbara/logos/blob/main/logos/slack-icon.svg)                                                                          |
 | `whatsapp.svg`      | [WhatsApp mark from SVG Logos](https://github.com/gilbarbara/logos/blob/main/logos/whatsapp-icon.svg)                                                                    |
 | `snapchat.svg`      | [Snapchat from Simple Icons](https://simpleicons.org/?q=snapchat), using currentColor. The README uses the same mark on a yellow tile in `snapchat-badge.svg`            |
-| `casaos.svg`        | [CasaOS UI favicon](https://github.com/IceWhaleTech/CasaOS-UI/blob/main/public/favicon.svg)                                                                              |
-| `coolify.svg`       | [Simple Icons: Coolify](https://simpleicons.org/?q=coolify)                                                                                                              |
 | `docker.svg`        | [Simple Icons: Docker](https://simpleicons.org/?q=docker)                                                                                                                |
-| `dockge.svg`        | [Dockge icon](https://github.com/louislam/dockge/blob/master/frontend/public/icon.svg)                                                                                   |
-| `dokploy.svg`       | [Dokploy logo](https://github.com/Dokploy/dokploy/blob/canary/apps/dokploy/public/logo.svg)                                                                              |
-| `dokploy-white.svg` | `dokploy.svg` with its fill changed to `#f2f2f2` for dark backgrounds                                                                                                    |
-| `nixos.svg`         | [Simple Icons: NixOS](https://simpleicons.org/?q=nixos)                                                                                                                  |
-| `portainer.svg`     | [Simple Icons: Portainer](https://simpleicons.org/?q=portainer)                                                                                                          |
-| `ubuntu.svg`        | [Simple Icons: Ubuntu](https://simpleicons.org/?q=ubuntu) (brand fill `#E95420` added)                                                                                   |
-| `umbrelos.png`      | [Umbrel official website icon](https://umbrel.com/icons/icon-512.png), downloaded unchanged from the website's icon assets                                               |
-| `zimaos.png`        | [ZimaOS logo](https://github.com/IceWhaleTech/ZimaOS/blob/main/assets/zima.png)                                                                                          |
 | `youtube-glyph.svg` | [Simple Icons: YouTube](https://simpleicons.org/?q=youtube) (fill normalized to `currentColor`)                                                                          |
 | `pixelfed.svg`      | [Simple Icons: Pixelfed](https://simpleicons.org/?q=pixelfed) (fill normalized to `currentColor`)                                                                        |
 | `peertube.svg`      | [Simple Icons: PeerTube](https://simpleicons.org/?q=peertube) (fill normalized to `currentColor`)                                                                        |

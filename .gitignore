@@ -49,11 +49,6 @@ apps/web/package-lock.json
 apps/web/yarn.lock
 apps/web/bun.lock
 apps/docs/public/assets/*
-!apps/docs/public/assets/screenshots/
-apps/docs/public/assets/screenshots/*
-!apps/docs/public/assets/screenshots/.gitkeep
-!apps/docs/public/assets/screenshots/*.png
-apps/docs/public/assets/screenshots/mobile-gallery-*.png
 apps/docs/public/openapi.json
 apps/docs/public/og/
 apps/docs/.generated/openapi.json
@@ -83,9 +78,6 @@ openpost-release.jks
 
 # Data directories
 data/
-!deploy/umbrel/data/
-deploy/umbrel/data/*
-!deploy/umbrel/data/.gitkeep
 /media/
 apps/server/media/
 

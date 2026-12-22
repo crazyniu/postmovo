@@ -5,13 +5,7 @@ import { join } from "node:path";
 import test from "node:test";
 
 import { docsSocialEntries } from "../../packages/social-images/src/index.js";
-import {
-  appEditorSocialEntries,
-  generateAppEditorImages,
-  generateSocialImages,
-  readDocsSocialEntries,
-  renderAppEditorCard,
-} from "./render.mjs";
+import { generateSocialImages, readDocsSocialEntries } from "./render.mjs";
 
 function dimensions(png) {
   assert.equal(png.subarray(1, 4).toString(), "PNG");
@@ -73,35 +67,4 @@ test("selected generation cannot delete a build output", async () => {
     generateSocialImages({ surface: "marketing", keys: ["home"] }),
     /requires an explicit output directory/u,
   );
-});
-
-test("renders distinct 1200 x 630 cards for app editor start pages", async () => {
-  assert.deepEqual(
-    appEditorSocialEntries.map((entry) => entry.key),
-    ["app-quick-cut", "app-video-editor", "app-image-editor"],
-  );
-  const cards = await Promise.all(appEditorSocialEntries.map(renderAppEditorCard));
-  for (const card of cards) {
-    assert.deepEqual(dimensions(card), {
-      width: 1200,
-      height: 630,
-    });
-  }
-  assert.equal(new Set(cards.map((card) => card.toString("base64"))).size, cards.length);
-  await assert.rejects(renderAppEditorCard({ key: "app-unknown" }), /Unknown app editor/u);
-
-  const directory = await mkdtemp(join(tmpdir(), "openpost-app-editor-images-"));
-  try {
-    const result = await generateAppEditorImages({
-      outputDirectory: directory,
-      keys: ["app-quick-cut"],
-    });
-    assert.equal(result.entries.length, 1);
-    assert.deepEqual(dimensions(await readFile(join(directory, "app-quick-cut.png"))), {
-      width: 1200,
-      height: 630,
-    });
-  } finally {
-    await rm(directory, { recursive: true, force: true });
-  }
 });

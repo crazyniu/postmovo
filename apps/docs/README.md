@@ -110,24 +110,10 @@ A light and dark pair with a caption and click-to-zoom. Dimensions are read from
 
 ```mdx
 <Screenshot
-  src="/docs/assets/screenshots/calendar-detail-light.webp"
-  darkSrc="/docs/assets/screenshots/calendar-detail-dark.webp"
+  src="/docs/assets/screenshots/<name>-light.webp"
+  darkSrc="/docs/assets/screenshots/<name>-dark.webp"
   alt="A week of scheduled posts in Calendar."
   caption="Calendar shows every scheduled post."
-/>
-```
-
-### Demo (or Video)
-
-A muted demo from `assets/demos/`. It loads when scrolled into view, plays while visible, and stays on its `poster` when the reader prefers reduced motion. Readers can always pause it.
-
-```mdx
-<Demo
-  src="/docs/assets/demos/video-editor.mp4"
-  captions="/docs/assets/demos/video-editor.vtt"
-  poster="/docs/assets/screenshots/video-editor-light.webp"
-  alt="What happens in the demo."
-  caption="What the reader should notice."
 />
 ```
 
@@ -148,8 +134,8 @@ Read https://postmovo.com/docs/automate/sdk/index.md first and follow it exactly
 ### SectionHero, BeforeYouStart, Kbd
 
 ```mdx
-<SectionHero href="https://app.postmovo.com/video-editor" action="Open Video Editor">
-  <Demo ... />
+<SectionHero href="https://app.postmovo.com/calendar" action="Open Calendar">
+  <Screenshot ... />
 </SectionHero>
 
 <BeforeYouStart>
@@ -163,7 +149,7 @@ Press <Kbd>⌘ K</Kbd> to search.
 
 ## Images and assets
 
-Docs copy only the assets they reference. After adding a `/docs/assets/...` path, add it to the `docs` list in `scripts/asset-surfaces.ts`, then run `bun scripts/sync-assets.mjs --surface docs`. `bun scripts/asset-surfaces.mjs` fails on an undeclared or unused asset. Product screenshots come from `bun run capture:product-screenshots`; don't edit them by hand.
+Docs copy only the assets they reference. After adding a `/docs/assets/...` path, add it to the `docs` list in `scripts/asset-surfaces.ts`, then run `bun scripts/sync-assets.mjs --surface docs`. `bun scripts/asset-surfaces.mjs` fails on an undeclared or unused asset.
 
 Keep an image only when it helps the reader find a control, understand a relationship or check a result. Images lazy-load; nothing below the header is preloaded.
 

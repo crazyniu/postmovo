@@ -43,17 +43,9 @@ export const assetSurfaceManifest = {
     "brand/features/inbox.svg",
     "brand/features/accounts.svg",
     "brand/features/workspaces.svg",
-    "screenshots/integrations/POSTIZ-LICENSE.txt",
-    "screenshots/integrations/SOURCES.txt",
 
-    // Docs components: feature marks, demos and screenshots.
     "brand/features/calendar.svg",
     "brand/features/ideas.svg",
-    "demos/video-editor.mp4",
-    "demos/video-editor.vtt",
-    "screenshots/calendar-detail-dark.webp",
-    "screenshots/calendar-detail-light.webp",
-    "screenshots/video-editor-light.webp",
   ],
   marketing: [
     "marketing/postmovo/agents/antigravity.webp",

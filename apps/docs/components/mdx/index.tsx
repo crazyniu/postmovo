@@ -12,7 +12,6 @@ import {
   TaskCards,
   WhatsNext,
 } from "./cards";
-import { Demo } from "./demo";
 import { Screenshot } from "./screenshot";
 import { Step, Steps } from "./steps";
 import { Tab, Tabs } from "./tabs";
@@ -28,7 +27,6 @@ export const docsComponents = {
   Callout,
   Card,
   Cards,
-  Demo,
   FeatureTile,
   FeatureTiles,
   Journey,
@@ -42,6 +40,5 @@ export const docsComponents = {
   Tabs,
   TaskCard,
   TaskCards,
-  Video: Demo,
   WhatsNext,
 };

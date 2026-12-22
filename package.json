@@ -11,9 +11,6 @@
   "scripts": {
     "browser:install": "playwright install chromium",
     "build": "bun scripts/tasks.mjs build",
-    "capture:stills": "OPENPOST_TEST_POSTGRES_URL=${OPENPOST_TEST_POSTGRES_URL:-$(bun scripts/test-postgres.mjs url)} OPENPOST_UPDATE_PRODUCT_SCREENSHOTS=1 OPENPOST_APP_E2E_PORT=${OPENPOST_APP_E2E_PORT:-19181} playwright test --config tests/capture/playwright.config.ts tests/capture/product-screenshots.spec.ts --workers=1",
-    "capture:thread": "bun run capture:stills -g 'two-post thread' && bun scripts/optimize-readme-images.mjs --thread && bun scripts/sync-assets.mjs",
-    "capture:product-screenshots": "bun run capture:stills && bun scripts/optimize-readme-images.mjs && bun scripts/sync-assets.mjs",
     "check": "bun scripts/tasks.mjs check",
     "check:affected": "bun scripts/tasks.mjs check:affected",
     "check:changed": "bash scripts/changed-files-check.sh",

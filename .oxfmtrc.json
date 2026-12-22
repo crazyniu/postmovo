@@ -9,7 +9,6 @@
     "apps/server/internal/memes/catalog/",
     "packages/api-contract/src/schema.d.ts",
     "config/provider-certification/",
-    "docs/references/",
-    "assets/social/"
+    "docs/references/"
   ]
 }

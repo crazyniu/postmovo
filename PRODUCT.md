@@ -47,7 +47,7 @@ Built-in themes are a style (Dithered, Flat, Soft, Sharp, or Editorial) worn in 
 - Product capabilities, provider maturity, deployment options, current limits, and public links are maintained in `README.md` and `apps/docs/`.
 - The public product narrative, pricing, comparisons, and current feature claims are maintained in `apps/marketing/src/routes/_marketing.ts`.
 - The implemented application surfaces and shared UI primitives live in `apps/web/src/routes/` and `apps/web/src/lib/components/`.
-- Brand assets live in `assets/brand/`; representative product screenshots live in `assets/screenshots/`.
+- Brand assets live in `assets/brand/`.
 - A public product demonstration is linked from the README, marketing site, app, and docs.
 - No testimonials, customer logos, benchmarks, or market-leadership claims are approved for invention.
 
