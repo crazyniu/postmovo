@@ -3812,7 +3812,6 @@
 	"accounts_instagram_direct_description": "Melde dich direkt an. Keine Facebook-Seite erforderlich.",
 	"accounts_instagram_facebook": "Mit Facebook fortfahren",
 	"accounts_instagram_facebook_description": "Melde dich mit Facebook an und wähle ein Instagram-Konto, das mit einer von dir verwalteten Seite verknüpft ist.",
-	"accounts_instagram_method_unavailable": "Diese Methode ist auf diesem Server nicht eingerichtet.",
 	"accounts_instagram_direct_app": "Instagram (direkte Anmeldung)",
 	"inbox_updates_reconnecting": "Die Inbox-Updates werden neu verbunden. Deine gespeicherten Nachrichten bleiben verfügbar.",
 	"messages_new_messages": "Neue Nachrichten",

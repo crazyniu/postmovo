@@ -3812,7 +3812,6 @@
 	"accounts_instagram_direct_description": "Connectez-vous directement. Aucune Page Facebook nécessaire.",
 	"accounts_instagram_facebook": "Continuer avec Facebook",
 	"accounts_instagram_facebook_description": "Connectez-vous avec Facebook pour choisir un compte Instagram lié à une Page que vous gérez.",
-	"accounts_instagram_method_unavailable": "Cette méthode n’est pas configurée sur ce serveur.",
 	"accounts_instagram_direct_app": "Instagram (connexion directe)",
 	"inbox_updates_reconnecting": "Les mises à jour de la boîte de réception se reconnectent. Vos messages enregistrés restent disponibles.",
 	"messages_new_messages": "Nouveaux messages",

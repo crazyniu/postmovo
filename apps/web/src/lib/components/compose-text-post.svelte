@@ -265,6 +265,7 @@
 	import * as Sheet from '@openpost/ui/components/sheet';
 	import WorkspaceSwitchDialog from './compose/workspace-switch-dialog.svelte';
 	import { ComposerDestinationAction } from './compose/destination-action.svelte';
+	import { followDelivery } from './compose/delivery-follow';
 	import DestinationActionDialog from './compose/destination-action-dialog.svelte';
 	import { ComposerAIBuilder } from './compose/ai-builder.svelte';
 	import AIStrategySummary from './compose/ai-strategy-summary.svelte';
@@ -559,6 +560,7 @@
 	let isSubmitting = $state(false);
 	let deliveryPublicationID = $state('');
 	let deliveryFeedback = $state.raw<DeliveryOutcome[]>([]);
+	let deliveryWatch: AbortController | null = null;
 	// Provider notices for destinations that were just published, kept with the
 	// delivery feedback so later edits cannot change them.
 	let publishedNotices = $state.raw<DestinationNotice[]>([]);
@@ -2854,6 +2856,7 @@
 	}
 
 	onDestroy(() => {
+		deliveryWatch?.abort();
 		composerDestroyed = true;
 		void composerSession?.decideWorkspaceSwitch('stay');
 		invalidatePendingComposerRequests();
@@ -3917,6 +3920,7 @@
 		clearAutoSaveTimer();
 		error = submissionError();
 		success = '';
+		deliveryWatch?.abort();
 		deliveryFeedback = [];
 		publishedNotices = [];
 		deliveryPublicationID = '';
@@ -4019,6 +4023,7 @@
 			}
 			deliveryPublicationID = action?.publication_id || targetPublicationID;
 			deliveryFeedback = action?.renditions ?? [];
+			if (publishNow) watchDelivery();
 			publishedNotices = publishNow
 				? destinationNotices(
 						selectedAccountIds,
@@ -4074,6 +4079,22 @@
 		}
 	}
 
+	// PostMovo fork: the result follows the post until every channel has finished.
+	function watchDelivery() {
+		deliveryWatch?.abort();
+		const watch = new AbortController();
+		deliveryWatch = watch;
+		const workspaceID = selectedWorkspaceId;
+		const publicationID = deliveryPublicationID;
+		void followDelivery({
+			outcomes: deliveryFeedback,
+			signal: watch.signal,
+			read: async (signal) =>
+				(await queryAPI.getPublication(workspaceID, publicationID, signal))?.renditions ?? [],
+			onChange: (outcomes) => (deliveryFeedback = outcomes)
+		});
+	}
+
 	async function retryDeliveryRendition(renditionID: string) {
 		const rendition = deliveryFeedback.find((item) => item.id === renditionID);
 		if (!deliveryPublicationID || !rendition) return;
@@ -4084,6 +4105,7 @@
 				await sessionFor(selectedWorkspaceId, deliveryPublicationID)
 			).retry(rendition.social_account_id, rendition.target_key);
 			deliveryFeedback = action.renditions ?? [];
+			watchDelivery();
 			success = m.publication_delivery_retry_queued();
 		} catch (cause: unknown) {
 			error = toUserMessage(cause, m.publication_delivery_retry_failed());
@@ -4093,6 +4115,7 @@
 	}
 
 	function resetAfterDeliveryFeedback() {
+		deliveryWatch?.abort();
 		deliveryFeedback = [];
 		publishedNotices = [];
 		deliveryPublicationID = '';

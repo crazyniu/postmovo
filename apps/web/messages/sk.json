@@ -2235,7 +2235,6 @@
 	"accounts_instagram_direct_description": "Prihláste sa priamo. Stránku Facebooku nepotrebujete.",
 	"accounts_instagram_facebook": "Pokračovať cez Facebook",
 	"accounts_instagram_facebook_description": "Prihláste sa cez Facebook a vyberte účet Instagram prepojený so stránkou, ktorú spravujete.",
-	"accounts_instagram_method_unavailable": "Tento spôsob nie je na serveri nastavený.",
 	"accounts_instagram_direct_app": "Instagram (priame prihlásenie)",
 	"compose_copy_mentions_incompatible": "Tieto zmienky patria do inej siete alebo na iný server. Vyberte zodpovedajúce ciele.",
 	"engagement_review_approved": "Schválené",

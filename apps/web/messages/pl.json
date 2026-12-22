@@ -3831,7 +3831,6 @@
 	"accounts_instagram_direct_description": "Zaloguj się bezpośrednio. Strona na Facebooku nie jest potrzebna.",
 	"accounts_instagram_facebook": "Kontynuuj przez Facebook",
 	"accounts_instagram_facebook_description": "Zaloguj się przez Facebook, aby wybrać konto Instagram powiązane ze stroną, którą zarządzasz.",
-	"accounts_instagram_method_unavailable": "Ta metoda nie jest skonfigurowana na tym serwerze.",
 	"accounts_instagram_direct_app": "Instagram (bezpośrednie logowanie)",
 	"inbox_updates_reconnecting": "Trwa ponowne łączenie aktualizacji skrzynki odbiorczej. Zapisane wiadomości pozostają dostępne.",
 	"messages_new_messages": "Nowe wiadomości",

@@ -3812,7 +3812,6 @@
 	"accounts_instagram_direct_description": "直接ログインします。Facebookページは不要です。",
 	"accounts_instagram_facebook": "Facebookで続行",
 	"accounts_instagram_facebook_description": "Facebookにログインし、管理するページにリンクされたInstagramアカウントを選択します。",
-	"accounts_instagram_method_unavailable": "この方法はこのサーバーで設定されていません。",
 	"accounts_instagram_direct_app": "Instagram（直接ログイン）",
 	"inbox_updates_reconnecting": "受信箱の更新を再接続しています。保存済みのメッセージは引き続き利用できます。",
 	"messages_new_messages": "新着メッセージ",

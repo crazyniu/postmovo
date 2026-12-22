@@ -3798,7 +3798,6 @@
 	"accounts_instagram_direct_description": "Войдите напрямую. Страница Facebook не нужна.",
 	"accounts_instagram_facebook": "Продолжить через Facebook",
 	"accounts_instagram_facebook_description": "Войдите через Facebook, чтобы выбрать аккаунт Instagram, связанный со страницей, которой вы управляете.",
-	"accounts_instagram_method_unavailable": "Этот способ не настроен на данном сервере.",
 	"accounts_instagram_direct_app": "Instagram (прямой вход)",
 	"analytics_export_all_if_empty": "Оставьте пустым, чтобы включить всё.",
 	"analytics_export_description": "Скачайте данные этой страницы за последние {days} дн. Выберите формат, часовой пояс и способ группировки строк.",
