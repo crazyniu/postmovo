@@ -26,6 +26,7 @@
 	} from './video-cover-frame-picker.svelte';
 	import type { ComposerSettingValue } from '#lib/components/compose/modes.ts';
 	import { requiredFieldIsMissing } from './compose/required-destination-fields';
+	import { choiceLabel } from '#lib/postmovo/composer/option-labels.ts';
 	import { settingLabel, staticAudienceLabel } from '#lib/setting-label.ts';
 	import { showToast } from '#lib/toast.ts';
 	import DiscordEmbedEditor from './discord-embed-editor.svelte';
@@ -397,11 +398,7 @@
 		if (setting.key === 'license' && option === 'creativeCommon') {
 			return m.compose_setting_license_creative_commons();
 		}
-		const words = option
-			.replace(/([a-z])([A-Z])/g, '$1 $2')
-			.replaceAll('_', ' ')
-			.toLowerCase();
-		return words.charAt(0).toUpperCase() + words.slice(1);
+		return choiceLabel(setting.key, option);
 	}
 
 	function selectedChoices(key: string, scopedValues = values): string[] {

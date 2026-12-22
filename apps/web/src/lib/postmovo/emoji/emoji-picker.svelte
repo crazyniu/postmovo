@@ -1,6 +1,7 @@
 <script lang="ts">
 	// PostMovo fork: the composer's emoji picker. Search, recently used,
 	// categories and skin tone; picking keeps it open so several can go in.
+	import { Smile } from '@lucide/svelte';
 	import { Input } from '@openpost/ui/components/input';
 	import * as Popover from '@openpost/ui/components/popover';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
@@ -161,10 +162,10 @@
 			<button
 				{...props}
 				type="button"
-				class="flex size-11 items-center justify-center rounded-md text-base leading-none text-muted-foreground grayscale transition-colors hover:bg-muted hover:text-foreground hover:grayscale-0 disabled:pointer-events-none disabled:opacity-50 md:size-7 md:text-sm"
+				class="flex size-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-50 md:size-7"
 				aria-label={m.postmovo_emoji_insert()}
 				title={m.postmovo_emoji_insert()}
-				data-testid="composer-emoji">🙂</button
+				data-testid="composer-emoji"><Smile class="size-4" aria-hidden="true" /></button
 			>
 		{/snippet}
 	</Popover.Trigger>

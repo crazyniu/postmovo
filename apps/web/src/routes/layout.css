@@ -81,6 +81,22 @@
 	--dither-chart-label-size: 0.8125rem;
 }
 
+/* The signed-in shell scrolls inside its own frame from tablet width up, so the
+   page keeps no empty scrollbar strip beside it. */
+@media (min-width: 48rem) {
+	html:has([data-document-scroll]) {
+		scrollbar-gutter: auto;
+	}
+}
+
+/* One title size for every dialog and sheet. */
+[data-slot='dialog-title']:not(.sr-only),
+[data-slot='sheet-title']:not(.sr-only) {
+	font-size: 1rem;
+	line-height: 1.5rem;
+	font-weight: 600;
+}
+
 /* The phone workspace shell scrolls the document, so give back pull to refresh. Editors and
    desktop keep the base rule that stops the page from rubber-banding behind fixed frames. */
 @media (max-width: 47.999rem) {
@@ -107,8 +123,16 @@
 		max-width: none;
 	}
 
-	/* Settings read as a centred column, as Buffer's do. */
+	/* Settings read as one centred column, as Buffer's do: every section has the
+	   same width and starts under the page title. */
 	[data-slot='page-container'][data-theme-content]:has([data-postmovo-reading-width]) {
-		max-width: 64rem;
+		max-width: 58rem;
+	}
+
+	/* The section picker shows on phones only; its empty row must not add a gap. */
+	@media (min-width: 48rem) {
+		[data-slot='page-navigation']:has(> [data-testid='settings-navigation']) {
+			display: none;
+		}
 	}
 }

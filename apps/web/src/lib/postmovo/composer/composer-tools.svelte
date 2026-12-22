@@ -149,7 +149,7 @@
 					class="flex items-center gap-3 rounded-xl border bg-card p-3 hover:border-primary/40 hover:bg-navigation-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
 					data-testid="composer-tools-connect"
 				>
-					{@render tile('assistant', 'bg-warning/15 text-warning-foreground')}
+					{@render tile('assistant', 'bg-warning text-warning-foreground')}
 					{@render row(m.postmovo_tools_connect_ai(), m.postmovo_tools_connect_ai_body())}
 				</a>
 			</li>
@@ -160,7 +160,7 @@
 					onclick={() => (view = 'templates')}
 					data-testid="composer-tools-templates"
 				>
-					{@render tile('file', 'bg-info/15 text-info-foreground')}
+					{@render tile('file', 'bg-info text-info-foreground')}
 					{@render row(m.postmovo_tools_template(), m.postmovo_tools_template_body())}
 				</button>
 			</li>
@@ -171,7 +171,7 @@
 					onclick={() => (view = 'snippets')}
 					data-testid="composer-tools-snippets"
 				>
-					{@render tile('copy', 'bg-success/15 text-success-foreground')}
+					{@render tile('copy', 'bg-success text-success-foreground')}
 					{@render row(m.postmovo_snippets_title(), m.postmovo_tools_snippets_body())}
 				</button>
 			</li>

@@ -18,7 +18,9 @@ const catalogDirectory = fileURLToPath(
 // Paraglide shortens the name of the first parameter in messages that use it.
 const signature = /\(\((\w+)(?: = \{\})?, options = \{\}\) => \{$/mu;
 const localeChoice = 'const locale = experimentalStaticLocale ?? options.locale ?? getLocale()\n';
-const localeBranch = /^\tif \(locale === "([\w-]+)"\) return .*\n/gmu;
+// A translation with line breaks spans several lines, up to the next branch or the last return.
+const localeBranch =
+	/^\tif \(locale === "([\w-]+)"\) return [\s\S]*?\n(?=\tif \(locale === "|\treturn )/gmu;
 const emptyCatalogs = 'const catalogs: Catalogs = {};';
 const untranslated = /^export \{ \w+ \} from "\.\/[\w-]+\.js"$/gmu;
 

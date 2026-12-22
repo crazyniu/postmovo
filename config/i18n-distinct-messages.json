@@ -40,12 +40,12 @@
     "settings_instance_impersonation_title"
   ],
   "Input": ["theme_token_input", "workflows_input"],
-  "Library": ["media_picker_library", "studio_group_library"],
   "Live": ["publication_delivery_live", "workflows_live"],
   "Medium": ["stock_filter_medium", "workflows_utm_medium"],
   "Month": ["analytics_export_group_month", "calendar_month_view"],
   "More": ["chart_more", "sidebar_more"],
   "Name": ["media_sort_name", "settings_sso_dns_name"],
+  "New mention": ["postmovo_notification_mention_title", "saved_mentions_new"],
   "None": ["chart_none", "common_none", "theme_value_none"],
   "Off": [
     "notifications_email_frequency_off",

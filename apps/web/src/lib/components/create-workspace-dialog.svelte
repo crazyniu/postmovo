@@ -7,6 +7,7 @@
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import { ProtectedIcon } from '@openpost/ui/themes/icons/index';
 	import { client } from '#lib/api/client.ts';
+	import { browserTimezone } from '#lib/browser-timezone.ts';
 	import type { components } from '#lib/api/types.js';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { auth } from '#lib/stores/auth.ts';
@@ -75,6 +76,14 @@
 			if (responseError || !data?.id) {
 				throw new Error(responseError?.detail || m.onboarding_create_failed());
 			}
+			if (!isSameActor()) return;
+			// PostMovo fork: start in the browser's time zone; it stays editable in Settings.
+			await client
+				.PATCH('/workspaces/{id}/settings', {
+					params: { path: { id: data.id } },
+					body: { timezone: browserTimezone() }
+				})
+				.catch(() => undefined);
 			if (!isSameActor()) return;
 			await executeQueryCachePlan(queryClient, workspaceCreationCachePlan());
 			const projection = auth.captureUserProjection(actorID);

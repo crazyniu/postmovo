@@ -12,6 +12,7 @@
 	import { Textarea } from '@openpost/ui/components/textarea';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import DestructiveConfirmDialog from '#lib/components/destructive-confirm-dialog.svelte';
+	import EmptyState from '#lib/components/empty-state.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import type { DestructiveActionOutcome } from '#lib/destructive-action-outcome.ts';
 	import { toUserMessage } from '#lib/errors.ts';
@@ -93,18 +94,14 @@
 		message={toUserMessage(snippets.error, m.postmovo_snippets_load_failed())}
 	/>
 {:else if !list.length}
-	<div
-		class="grid justify-items-center gap-3 rounded-xl border border-dashed px-6 py-12 text-center"
-	>
-		<ThemeIcon role="file" class="size-8 text-muted-foreground" />
-		<p class="font-medium">{m.postmovo_snippets_empty()}</p>
-		<p class="max-w-sm text-sm text-muted-foreground">{m.postmovo_snippets_empty_hint()}</p>
-		{#if canEdit}
-			<Button variant="focal" onclick={() => openEditor()}>
-				<ThemeIcon role="add" class="size-4" />{m.postmovo_snippets_new()}
-			</Button>
-		{/if}
-	</div>
+	<EmptyState
+		themeIconRole="file"
+		title={m.postmovo_snippets_empty()}
+		description={m.postmovo_snippets_empty_hint()}
+		actionLabel={canEdit ? m.postmovo_snippets_new() : undefined}
+		onAction={() => openEditor()}
+		primary
+	/>
 {:else}
 	<ul class="divide-y rounded-xl border" data-testid="snippets-list">
 		{#each list as snippet (snippet.id)}

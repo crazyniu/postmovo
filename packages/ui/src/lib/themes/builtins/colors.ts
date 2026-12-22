@@ -20,6 +20,12 @@ export const THEME_COLOR_OVERLAY_KEYS = [
   "actionFocalInk",
   "actionFocalHover",
   "actionFocalActive",
+  // PostMovo fork: primary and focal buttons share the accent, so a page never
+  // mixes charcoal and coloured main buttons.
+  "actionPrimary",
+  "actionPrimaryInk",
+  "actionPrimaryHover",
+  "actionPrimaryActive",
   "navigationActive",
   "navigationActiveInk",
   "sidebarActive",
@@ -81,6 +87,8 @@ function overlay(spec: ColorSpec, appearance: ThemeScheme): ThemeColorOverlay {
       ? ok(Math.max(l, 0.78) + 0.06, c * 0.7, hue)
       : ok(0.4, c, hue);
   const selection = dark ? ok(0.3, tint * 1.4, hue) : ok(0.93, tint * 1.2, hue);
+  const focalHover = dark ? ok(l + 0.05, c * 0.92, hue) : ok(l - 0.04, c, hue);
+  const focalActive = dark ? ok(l + 0.09, c * 0.82, hue) : ok(l - 0.08, c * 0.94, hue);
   const active = dark ? ok(0.28, tint * 1.3, hue) : ok(0.935, tint, hue);
   const activeInk = dark ? ok(0.95, tint * 0.4, hue) : ok(0.25, tint * 2, hue);
   const chart = (index: number) => {
@@ -102,8 +110,12 @@ function overlay(spec: ColorSpec, appearance: ThemeScheme): ThemeColorOverlay {
     brandInk: focalInk,
     actionFocal: focal,
     actionFocalInk: focalInk,
-    actionFocalHover: dark ? ok(l + 0.05, c * 0.92, hue) : ok(l - 0.04, c, hue),
-    actionFocalActive: dark ? ok(l + 0.09, c * 0.82, hue) : ok(l - 0.08, c * 0.94, hue),
+    actionFocalHover: focalHover,
+    actionFocalActive: focalActive,
+    actionPrimary: focal,
+    actionPrimaryInk: focalInk,
+    actionPrimaryHover: focalHover,
+    actionPrimaryActive: focalActive,
     navigationActive: active,
     navigationActiveInk: activeInk,
     sidebarActive: active,

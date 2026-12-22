@@ -297,9 +297,13 @@
 		/>
 	{:else if inbox.items.length > 0}
 		<section bind:this={notificationList} tabindex="-1" aria-label={m.common_notifications()}>
-			<div class="mb-5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-				<Tabs.Root value={readFilter} onValueChange={(next) => (readFilter = next as ReadFilter)}>
-					<Tabs.List aria-label={m.notifications_filter_label()}>
+			<div class="mb-5 flex items-center gap-x-3">
+				<Tabs.Root
+					class="min-w-0 flex-1"
+					value={readFilter}
+					onValueChange={(next) => (readFilter = next as ReadFilter)}
+				>
+					<Tabs.List class="w-full" aria-label={m.notifications_filter_label()}>
 						<Tabs.Trigger value="unread">
 							{m.notifications_filter_unread()}
 							{#if inbox.unreadCount > 0}<span

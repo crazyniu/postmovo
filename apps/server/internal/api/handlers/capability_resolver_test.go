@@ -154,6 +154,30 @@ func TestCoordinateCapabilityRefreshReportsUnavailableIndependently(t *testing.T
 	require.Equal(t, "queued", result.Messaging.Status)
 }
 
+func TestDiscordWithoutChannelAsksForItOnce(t *testing.T) {
+	t.Parallel()
+	segments := []capabilities.ResolveSegment{{ID: "segment-1", Body: "First"}, {ID: "segment-2", Body: "Second"}}
+	account := models.SocialAccount{
+		ID: "discord-account", Platform: capabilities.ProviderDiscord,
+		CapabilityState: `{"connection_type":"bot"}`,
+	}
+	resolved := capabilities.Resolve(account.Platform, capabilities.ResolveInput{
+		CreationPreset: capabilities.IntentPost, Segments: segments,
+	})
+	handler := NewCapabilityResolverHandler(nil, nil, map[string]platform.Adapter{
+		"discord:bot": xCapabilityResolverAdapter{result: platform.AccountCapabilityResult{
+			Options: map[string][]platform.DestinationOption{
+				"discord_channels": {{Value: "channel-1", Label: "#updates"}},
+			},
+		}},
+	}, capabilityResolverTokenSource{})
+	handler.mergeAccountCapability(t.Context(), account, "en-US", "US", nil, segments, &resolved)
+
+	require.False(t, resolved.Compatible)
+	require.Equal(t, []string{"setting_required"}, capabilityIssueCodes(resolved.Issues))
+	require.Equal(t, "Choose a Discord channel for this destination.", resolved.Issues[0].Message)
+}
+
 func TestPublicationValidationFlagsUnavailableDiscordMentionPolicy(t *testing.T) {
 	t.Parallel()
 	rendition := models.Rendition{ID: "rendition-1", Platform: capabilities.ProviderDiscord}

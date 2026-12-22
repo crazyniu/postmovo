@@ -17,7 +17,7 @@
 		icon: ThemeIconRole;
 		/** Drawn in place of the icon, for a mark the theme set has no role for. */
 		mark?: Snippet;
-		/** Classes for the icon tile, such as bg-success/15 text-success-foreground. */
+		/** Classes for the icon tile, such as bg-success text-success-foreground. */
 		tone: string;
 		value: string;
 		label: string;
@@ -28,16 +28,16 @@
 	} = $props();
 </script>
 
-<!-- On a phone the name and its number share one line. -->
-<div class="flex items-center gap-3 rounded-xl border bg-card p-5 max-sm:p-3">
+<!-- On narrow screens the name and its number share one line. -->
+<div class="flex items-center gap-3 rounded-xl border bg-card p-5 max-lg:p-3">
 	<span class={['grid size-10 shrink-0 place-items-center rounded-md', tone]}>
 		{#if mark}{@render mark()}{:else}<ThemeIcon role={icon} class="size-5" />{/if}
 	</span>
 	<span
-		class="min-w-0 max-sm:flex max-sm:flex-1 max-sm:flex-row-reverse max-sm:items-center max-sm:justify-between max-sm:gap-2"
+		class="min-w-0 max-lg:flex max-lg:flex-1 max-lg:flex-row-reverse max-lg:items-center max-lg:justify-between max-lg:gap-2"
 	>
-		<span class="flex flex-wrap items-center gap-2 max-sm:justify-end">
-			<span class="text-xl font-semibold tabular-nums">{value}</span>
+		<span class="flex min-h-7 flex-wrap items-center gap-2 max-lg:justify-end">
+			{#if value}<span class="text-xl font-semibold tabular-nums">{value}</span>{/if}
 			{@render badge?.()}
 		</span>
 		<span class="flex items-center gap-1 text-sm text-muted-foreground">

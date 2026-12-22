@@ -22,7 +22,7 @@
 	<DropdownMenu.Root>
 		<DropdownMenu.Trigger>
 			{#snippet child({ props })}
-				<Button {...props} variant={selected.length ? 'secondary' : 'outline'} size="sm">
+				<Button {...props} variant={selected.length ? 'secondary' : 'outline'}>
 					<ThemeIcon role="tag" class="size-4" />{m.common_tags()}
 					{#if selected.length}<span class="tabular-nums">· {selected.length}</span>{/if}
 				</Button>

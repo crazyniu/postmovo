@@ -10,7 +10,7 @@
 	label={m.compose_ai_context_links()}
 	testId="links-navigation"
 	tabs={[
-		{ id: 'links', href: '/analytics/links', label: m.studio_group_library() },
+		{ id: 'links', href: '/analytics/links', label: m.compose_ai_context_links() },
 		{ id: 'clicks', href: '/analytics/links/clicks', label: m.common_clicks() }
 	]}
 />

@@ -204,7 +204,7 @@
 				</FormField>
 				<div class="space-y-2">
 					<Label for="workspace-color">{m.settings_workspace_color()}</Label>
-					<div class="[&>button]:min-h-11 [&>button]:w-full">
+					<div class="[&>button]:w-full">
 						<ColorPicker
 							id="workspace-color"
 							label={m.settings_workspace_color()}

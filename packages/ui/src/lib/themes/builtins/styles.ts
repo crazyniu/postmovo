@@ -276,11 +276,13 @@ export const BUILT_IN_STYLES: readonly BuiltInStyle[] = [
     }),
     "warm",
   ),
+  // PostMovo fork: Flat is the default, so it carries the approved page structure
+  // (white pages in a soft frame, hairline cards, underlined page tabs) in cool grey.
   style(
     "flat",
     "Flat",
-    "Solid fills on soft grey, with no borders, shadows, or texture.",
-    { hue: 255, chroma: 0.004, canvas: 0.965, border: { light: [0.92, 0.85], dark: [0.26, 0.34] } },
+    "White pages in a cool grey frame, solid buttons, and no shadows or texture.",
+    { hue: 255, chroma: 0.004, canvas: 1, border: { light: [0.92, 0.85], dark: [0.26, 0.34] } },
     () => ({
       typography: familyTypography("inter", { titleTracking: "-0.02em" }),
       spacing: { sectionGap: "1.5rem", componentGap: "0.75rem" },
@@ -295,11 +297,9 @@ export const BUILT_IN_STYLES: readonly BuiltInStyle[] = [
       shell: { contentMaxWidth: "70rem", sidebarWidth: "15rem" },
       components: {
         button: "solid",
-        card: "flat",
+        card: "outlined",
         navigation: "tonal",
-        tabs: "segmented",
-        input: "filled",
-        select: "filled",
+        tabs: "underline",
         badge: "tonal",
         chip: "tonal",
         dialog: "flat",

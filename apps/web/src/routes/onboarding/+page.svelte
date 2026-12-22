@@ -26,6 +26,7 @@
 	import * as RadioGroup from '@openpost/ui/components/radio-group';
 	import { Label } from '@openpost/ui/components/label';
 	import TimezoneSelect from '#lib/components/timezone-select.svelte';
+	import { browserTimezone } from '#lib/browser-timezone.ts';
 	import WorkStyleChoice from '#lib/components/work-style-choice.svelte';
 	import StandaloneShell from '#lib/components/standalone-shell.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
@@ -337,14 +338,6 @@
 			}
 		} finally {
 			if (isCurrentSubmission()) isSubmitting = false;
-		}
-	}
-
-	function browserTimezone() {
-		try {
-			return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-		} catch {
-			return 'UTC';
 		}
 	}
 </script>

@@ -20,7 +20,7 @@
 
 <button
 	type="button"
-	class="inline-flex items-center gap-1 rounded-md border bg-background px-1.5 py-0.5 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [@media(pointer:coarse)]:min-h-9"
+	class="relative inline-flex min-h-0! items-center gap-1 rounded-md border bg-background px-1.5 py-0.5 font-mono text-xs text-muted-foreground transition-colors after:absolute after:-inset-x-1 after:-inset-y-2.5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
 	onclick={() => void copy()}
 	aria-label={m.postmovo_posts_copy_id()}
 	title={m.postmovo_posts_copy_id()}

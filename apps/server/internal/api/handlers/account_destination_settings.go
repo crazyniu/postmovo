@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/openpost/backend/internal/capabilities"
@@ -66,4 +67,16 @@ func applyAccountDestinationSettings(account models.SocialAccount, settings map[
 		resolved.Issues = append(resolved.Issues, *issue)
 		resolved.Compatible = false
 	}
+}
+
+// dropRepeatedRequiredSettings keeps the destination's own message for a
+// missing setting. Validating each segment again reports the same setting once
+// more in general words.
+func dropRepeatedRequiredSettings(issues []capabilities.ValidationIssue) []capabilities.ValidationIssue {
+	return slices.DeleteFunc(slices.Clone(issues), func(issue capabilities.ValidationIssue) bool {
+		return issue.Code == "setting_required" && issue.Scope == capabilities.SettingScopeSegment &&
+			slices.ContainsFunc(issues, func(other capabilities.ValidationIssue) bool {
+				return other.Code == issue.Code && other.Field == issue.Field && other.Scope == capabilities.SettingScopeDestination
+			})
+	})
 }

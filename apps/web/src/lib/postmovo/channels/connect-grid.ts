@@ -36,6 +36,16 @@ export function networkAccountKinds(platform: string): string {
 	return accountKinds.get(platform)?.() ?? '';
 }
 
+const reportedKinds = new Map<string, () => string>([
+	['person', () => m.common_profile()],
+	['organization', () => m.postmovo_connect_kind_page()],
+	['page', () => m.postmovo_connect_kind_page()],
+	['business', () => m.postmovo_channel_kind_professional()],
+	['creator', () => m.postmovo_channel_kind_professional()],
+	['professional', () => m.postmovo_channel_kind_professional()],
+	['bot', () => m.postmovo_channel_kind_bot()]
+]);
+
 // Networks that connect only one kind of account, so a connected channel can
 // say what it is even when the network reports nothing more.
 const onlyKind = new Map<string, () => string>([
@@ -43,6 +53,9 @@ const onlyKind = new Map<string, () => string>([
 	['youtube', () => m.accounts_fediverse_channel()]
 ]);
 
-export function connectedAccountKind(platform: string): string {
-	return onlyKind.get(platform)?.() ?? '';
+/** What a connected channel is, in the reader's language; empty when unknown. */
+export function connectedAccountKind(channel: { platform: string; account_kind?: string }): string {
+	return (
+		reportedKinds.get(channel.account_kind ?? '')?.() ?? onlyKind.get(channel.platform)?.() ?? ''
+	);
 }

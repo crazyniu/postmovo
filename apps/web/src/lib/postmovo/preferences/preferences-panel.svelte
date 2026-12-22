@@ -60,7 +60,7 @@
 	</div>
 {/snippet}
 
-<div class="mx-auto w-full max-w-3xl divide-y" data-testid="preferences-panel">
+<div class="divide-y" data-testid="preferences-panel">
 	<section class="flex flex-wrap items-start gap-x-6 gap-y-3 py-6 first:pt-0">
 		{@render text('pref-appearance', m.common_appearance(), m.postmovo_prefs_appearance_body())}
 		<AppSelect

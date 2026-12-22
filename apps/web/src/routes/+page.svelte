@@ -6,7 +6,6 @@
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import ComposeShell from '#lib/components/compose-shell.svelte';
 	import ComposerFrame from '#lib/postmovo/composer/composer-frame.svelte';
-	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { sidebarPreferences } from '#lib/stores/sidebar-preferences.svelte.ts';
 	import { appEntryPath } from '#lib/app-navigation.ts';
@@ -24,7 +23,6 @@
 		if (to?.url.pathname !== '/') sidebarPreferences.leaveComposer();
 	});
 
-	let handoffSelected = $state(false);
 	$effect(() => {
 		const workspace = workspaceCtx.currentWorkspace;
 		if (!openComposer || (workspace && !workspace.can_edit))
@@ -38,18 +36,9 @@
 </svelte:head>
 
 <div class="flex flex-1 flex-col overflow-hidden">
-	{#if handoffSelected}
-		<div class="mx-auto w-full max-w-6xl px-4 pt-5 sm:px-6 lg:px-8">
-			<InlineNotice
-				tone="success"
-				message={m.accounts_callback_composer_selection_success()}
-				class="mb-4"
-			/>
-		</div>
-	{/if}
 	{#if openComposer && workspaceCtx.currentWorkspace?.can_edit}
 		<ComposerFrame title={m.common_create_post()}>
-			<ComposeShell onHandoffSelected={() => (handoffSelected = true)} />
+			<ComposeShell />
 		</ComposerFrame>
 	{/if}
 </div>

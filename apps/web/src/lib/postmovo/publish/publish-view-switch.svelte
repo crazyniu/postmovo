@@ -3,12 +3,12 @@
 	// of post cards, a table with each post's numbers, and the calendar. The
 	// choice carries the page's filters and is remembered for the workspace.
 	import { page } from '$app/state';
-	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import type { ThemeIconRole } from '@openpost/ui/themes/index';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { writeLocalStorage } from '#lib/safe-storage.ts';
 	import { publicationView } from '#lib/stores/publication-view.svelte.ts';
+	import Segmented from '../segmented.svelte';
 
 	type View = 'grid' | 'table' | 'calendar';
 
@@ -38,33 +38,31 @@
 		return resolveAppPath(`${path}?${params.toString()}`.replace(/\?$/, ''));
 	}
 
-	const options: { id: View; icon: ThemeIconRole; label: () => string }[] = [
-		{ id: 'grid', icon: 'layout', label: m.publication_view_grid },
-		{ id: 'table', icon: 'menu', label: m.workflows_table },
-		{ id: 'calendar', icon: 'calendar', label: m.common_calendar }
-	];
+	const icons = {
+		grid: 'layout',
+		table: 'menu',
+		calendar: 'calendar'
+	} satisfies Record<View, ThemeIconRole>;
+	const labels = {
+		grid: m.publication_view_grid,
+		table: m.workflows_table,
+		calendar: m.common_calendar
+	} satisfies Record<View, () => string>;
+	const options = $derived(
+		(['grid', 'table', 'calendar'] as const).map((id) => ({
+			value: id,
+			label: labels[id](),
+			icon: icons[id],
+			href: href(id)
+		}))
+	);
 </script>
 
-<nav
-	aria-label={m.publication_view_label()}
-	class="inline-flex gap-0.5 rounded-lg border p-0.5"
-	data-testid="publish-view-switch"
->
-	{#each options as option (option.id)}
-		<a
-			href={href(option.id)}
-			aria-current={view === option.id ? 'page' : undefined}
-			aria-label={option.label()}
-			title={option.label()}
-			class={[
-				'inline-flex size-8 items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [@media(pointer:coarse)]:size-11',
-				view === option.id
-					? 'bg-muted text-foreground'
-					: 'text-muted-foreground hover:text-foreground'
-			]}
-			data-testid={`publish-view-${option.id}`}
-		>
-			<ThemeIcon role={option.icon} class="size-4" />
-		</a>
-	{/each}
-</nav>
+<Segmented
+	value={view}
+	{options}
+	label={m.publication_view_label()}
+	optionLabels="never"
+	testid="publish-view-switch"
+	optionTestid="publish-view"
+/>

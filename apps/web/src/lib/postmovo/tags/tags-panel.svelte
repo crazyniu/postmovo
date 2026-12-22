@@ -10,6 +10,7 @@
 	import { Skeleton } from '@openpost/ui/components/skeleton';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import DestructiveConfirmDialog from '#lib/components/destructive-confirm-dialog.svelte';
+	import EmptyState from '#lib/components/empty-state.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import type { DestructiveActionOutcome } from '#lib/destructive-action-outcome.ts';
 	import { toUserMessage } from '#lib/errors.ts';
@@ -89,18 +90,14 @@
 {:else if tags.error}
 	<InlineNotice tone="error" message={toUserMessage(tags.error, m.postmovo_tags_load_failed())} />
 {:else if !list.length}
-	<div
-		class="grid justify-items-center gap-3 rounded-xl border border-dashed px-6 py-12 text-center"
-	>
-		<ThemeIcon role="tag" class="size-8 text-muted-foreground" />
-		<p class="font-medium">{m.media_no_tags()}</p>
-		<p class="max-w-sm text-sm text-muted-foreground">{m.postmovo_tags_empty()}</p>
-		{#if canEdit}
-			<Button variant="focal" onclick={() => openEditor()}>
-				<ThemeIcon role="add" class="size-4" />{m.media_new_tag()}
-			</Button>
-		{/if}
-	</div>
+	<EmptyState
+		themeIconRole="tag"
+		title={m.media_no_tags()}
+		description={m.postmovo_tags_empty()}
+		actionLabel={canEdit ? m.media_new_tag() : undefined}
+		onAction={() => openEditor()}
+		primary
+	/>
 {:else}
 	<ul class="divide-y rounded-xl border">
 		{#each list as tag (tag.id)}

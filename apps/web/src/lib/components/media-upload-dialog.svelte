@@ -125,13 +125,13 @@
 			<Dialog.Title>{m.media_upload_title()}</Dialog.Title>
 		</Dialog.Header>
 
-		<div class="flex shrink-0 items-center gap-2 border-b px-4 py-2">
+		<div class="flex shrink-0 items-center gap-2 px-5 pt-2">
 			<Tabs.Root
 				value={source}
 				onValueChange={(next) => (source = next as SourceMode)}
 				class="min-w-0 flex-1 overflow-x-auto"
 			>
-				<Tabs.List class="max-w-full" aria-label={m.media_source()}>
+				<Tabs.List class="w-full" aria-label={m.media_source()}>
 					<Tabs.Trigger value="device">
 						<ThemeIcon role="upload" />
 						{m.media_upload_device()}

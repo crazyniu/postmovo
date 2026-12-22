@@ -69,6 +69,15 @@ const rewrites = new Map<string, Rewrite>([
 		}
 	],
 	[
+		'New mention',
+		{
+			title: m.postmovo_notification_mention_title,
+			body: m.postmovo_notification_mention_body,
+			action: m.postmovo_notification_open_community,
+			href: () => '/community?tab=mentions'
+		}
+	],
+	[
 		'Reply failed',
 		{
 			title: m.postmovo_notification_reply_failed_title,

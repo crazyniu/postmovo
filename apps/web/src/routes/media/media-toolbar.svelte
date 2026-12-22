@@ -105,7 +105,7 @@
 		return chips;
 	});
 	const showChipRow = $derived(
-		d.lifecycleView !== 'trash' && (library.tags.length > 0 || activeChips.length > 0 || canEdit)
+		d.lifecycleView !== 'trash' && (library.tags.length > 0 || activeChips.length > 0)
 	);
 </script>
 
@@ -115,8 +115,19 @@
 		label={m.media_search_filename_alt()}
 		onclear={() => library.clearSearch()}
 		clearLabel={m.posts_clear_search()}
-		class="min-w-0 flex-1 [&_input]:h-11 sm:[&_input]:h-9"
+		class="min-w-0 flex-1 sm:me-auto sm:max-w-sm [&_input]:h-11 sm:[&_input]:h-9"
 	/>
+	{#if canEdit && d.lifecycleView !== 'trash'}
+		<Button
+			variant="outline"
+			class="h-11 shrink-0 gap-1.5 sm:h-9"
+			aria-label={m.media_manage_tags()}
+			onclick={onManageTags}
+		>
+			<ThemeIcon role="tag" />
+			<span class="hidden sm:inline">{m.media_manage_tags()}</span>
+		</Button>
+	{/if}
 	<DropdownMenu.Root>
 		<DropdownMenu.Trigger>
 			{#snippet child({ props })}
@@ -244,17 +255,6 @@
 			>
 				{m.media_untagged()}
 			</button>
-		{/if}
-		{#if canEdit}
-			<Button
-				variant="ghost"
-				size="sm"
-				class="h-8 shrink-0 px-3 text-muted-foreground hover:text-foreground"
-				onclick={onManageTags}
-			>
-				<ThemeIcon role={library.tags.length > 0 ? 'settings' : 'add'} class="size-3.5" />
-				{m.media_manage_tags()}
-			</Button>
 		{/if}
 		{#if library.activeFilterCount > 1}
 			<Button

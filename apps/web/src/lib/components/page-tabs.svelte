@@ -1,6 +1,7 @@
 <script lang="ts" generics="T extends string">
 	import { goto } from '$app/navigation';
 	import { resolveAppPath } from '#lib/app-path.ts';
+	import { Zap } from '@lucide/svelte';
 	import { formatUnreadBadge } from '#lib/query/inbox.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
@@ -10,6 +11,11 @@
 		label: string;
 		/** Unread or pending items, shown as a badge when above zero. */
 		count?: number;
+		/** How many items the tab holds, shown quietly even at zero. */
+		total?: number;
+		/** Why the tab's content needs a bigger plan; marks the tab. */
+		locked?: string;
+		testId?: string;
 	}
 
 	interface Props {
@@ -36,6 +42,7 @@
 			href={resolveAppPath(tab.href)}
 			data-slot="tabs-trigger"
 			data-state={active === tab.id ? 'active' : 'inactive'}
+			data-testid={tab.testId}
 			data-cuelume-toggle="toggle"
 			onclick={(event) => navigate(event, tab.href)}
 			class="relative inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center text-muted-foreground transition-colors hover:text-foreground max-sm:px-1.5!"
@@ -49,6 +56,19 @@
 				<span
 					class="ms-1.5 min-w-5 rounded-full bg-primary px-1.5 py-0.5 text-center text-[10px] leading-none font-semibold text-primary-foreground tabular-nums"
 					aria-hidden="true">{formatUnreadBadge(tab.count)}</span
+				>
+			{/if}
+			{#if tab.locked}
+				<span
+					class="ms-1.5 grid size-5 place-items-center rounded-md bg-primary/10 text-primary"
+					title={tab.locked}
+				>
+					<Zap class="size-3" aria-hidden="true" />
+				</span>
+			{:else if tab.total !== undefined}
+				<span
+					class="ms-1.5 rounded-full bg-muted px-1.5 text-xs font-medium text-muted-foreground tabular-nums max-sm:ms-1"
+					>{tab.total}</span
 				>
 			{/if}
 		</a>

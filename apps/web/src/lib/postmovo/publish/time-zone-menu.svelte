@@ -32,7 +32,7 @@
 
 <Select.Root type="single" {value} onValueChange={onchange}>
 	<Select.Trigger
-		class="h-8 w-auto gap-1.5 border-0 bg-transparent px-1.5 text-sm font-medium shadow-none hover:bg-muted [@media(pointer:coarse)]:h-11"
+		class="w-auto gap-1.5 border-0 bg-transparent px-2 font-medium shadow-none hover:bg-muted"
 		aria-label={m.postmovo_publish_time_zone({ zone: zoneCity(value) })}
 		title={m.postmovo_publish_time_zone({ zone: getTimezoneLabel(value, locale) })}
 		data-testid="publish-time-zone"

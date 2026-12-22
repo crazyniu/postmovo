@@ -73,7 +73,7 @@
 					><ThemeIcon role="folder" class="size-3.5" />{group}</span
 				>{/if}
 			{#if item.publication_id}<span class="inline-flex items-center gap-1"
-					><ThemeIcon role="publications" class="size-3.5" />{m.workflows_post_created()}</span
+					><ThemeIcon role="publications" class="size-3.5" />{m.postmovo_ideas_made_post()}</span
 				>{/if}
 		</span>
 	{/if}

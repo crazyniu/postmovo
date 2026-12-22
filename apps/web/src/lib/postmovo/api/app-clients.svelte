@@ -13,6 +13,7 @@
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import DestructiveConfirmDialog from '#lib/components/destructive-confirm-dialog.svelte';
 	import type { DestructiveActionOutcome } from '#lib/destructive-action-outcome.ts';
+	import EmptyState from '#lib/components/empty-state.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import PageLoading from '#lib/components/page-loading.svelte';
 	import { toUserMessage } from '#lib/errors.ts';
@@ -42,6 +43,16 @@
 		query.error ? toUserMessage(query.error, m.postmovo_api_clients_failed()) : ''
 	);
 	const room = $derived(hasRoom(clients.length, limit));
+	function clientSummary(client: (typeof clients)[number]) {
+		const type =
+			client.client_type === 'public'
+				? m.preview_public()
+				: m.postmovo_api_client_type_confidential();
+		const count = client.allowed_scopes?.length ?? 0;
+		return count === 1
+			? m.postmovo_api_client_summary_one({ type })
+			: m.postmovo_api_client_summary({ type, count });
+	}
 	const dateFormat = $derived(new Intl.DateTimeFormat(getLocaleTag(), { dateStyle: 'medium' }));
 
 	const types = [
@@ -187,23 +198,17 @@
 			</div>
 		{/if}
 		{#if clients.length === 0}
-			<div
-				class="flex flex-col items-center gap-3 rounded-xl border border-dashed px-6 py-10 text-center"
-				data-testid="api-clients-empty"
-			>
-				<span
-					class="flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary"
-					aria-hidden="true"><ThemeIcon role="plugin" class="size-5" /></span
-				>
-				<h3 class="font-semibold">{m.postmovo_api_clients_empty_title()}</h3>
-				<Button
-					variant="focal"
-					class="[@media(pointer:coarse)]:min-h-11"
-					disabled={!room}
-					onclick={openDialog}
-					data-testid="api-new-client">{m.postmovo_api_new_client()}</Button
-				>
-			</div>
+			<EmptyState
+				themeIconRole="plugin"
+				title={m.postmovo_api_clients_empty_title()}
+				headingLevel={3}
+				actionLabel={m.postmovo_api_new_client()}
+				onAction={openDialog}
+				actionDisabled={!room}
+				primary
+				testid="api-clients-empty"
+				actionTestid="api-new-client"
+			/>
 		{:else}
 			<ul class="flex flex-col gap-2">
 				{#each clients as client (client.id)}
@@ -212,13 +217,7 @@
 							<div class="min-w-0 flex-1 basis-64">
 								<p class="font-medium">{client.name}</p>
 								<p class="mt-0.5 text-sm text-muted-foreground">
-									{m.postmovo_api_client_summary({
-										type:
-											client.client_type === 'public'
-												? m.preview_public()
-												: m.postmovo_api_client_type_confidential(),
-										count: client.allowed_scopes?.length ?? 0
-									})} ·
+									{clientSummary(client)} ·
 									{m.settings_token_created({
 										date: dateFormat.format(new Date(client.created_at))
 									})}

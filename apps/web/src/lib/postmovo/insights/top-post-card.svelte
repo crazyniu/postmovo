@@ -41,7 +41,7 @@
 	} = $props();
 </script>
 
-<li class="flex min-w-0 flex-col overflow-hidden rounded-lg border bg-card" data-testid="top-post">
+<li class="flex min-w-0 flex-col overflow-hidden rounded-xl border bg-card" data-testid="top-post">
 	<div class="flex items-baseline gap-2 border-b bg-muted/40 px-3 py-2">
 		<span class="font-semibold tabular-nums">#{rank}</span>
 		<span class="ms-auto truncate text-sm text-muted-foreground">

@@ -12,12 +12,14 @@
 		engagementQueryOptions,
 		workspaceAccountsQueryOptions
 	} from '@openpost/query-catalog';
+	import { Skeleton } from '@openpost/ui/components/skeleton';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import type { ThemeIconRole } from '@openpost/ui/themes/index';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import NetworkMark from '#lib/postmovo/network-mark.svelte';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
 	import { getLocaleTag } from '#lib/i18n.ts';
+	import { formatSocialAccountName } from '#lib/utils.ts';
 	import { timeLocale } from '#lib/postmovo/preferences/personal.svelte.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { queryAPI } from '#lib/query/api.ts';
@@ -80,7 +82,6 @@
 	const unreadQuery = createQuery(() => inboxUnreadQueryOptions(workspaceId));
 	const commentsQuery = createInfiniteQuery(() =>
 		engagementQueryOptions(inboxQueryAPI, workspaceId, {
-			kind: 'comment',
 			unreadOnly: true,
 			limit: 3
 		})
@@ -132,16 +133,6 @@
 				return template ? [template] : [];
 			})
 			.slice(0, 3)
-	);
-	// Template cards show the starter as a post from the first channel.
-	const templateAuthor = $derived(
-		accounts[0]
-			? {
-					name: destinationAccountLabel(accounts[0]),
-					platform: accounts[0].platform,
-					avatarUrl: accounts[0].account_avatar_url
-				}
-			: undefined
 	);
 	const goalChannel = $derived(accounts.find((account) => !plan.locked.has(account.id)));
 	const goalHref = $derived(
@@ -227,9 +218,7 @@
 {/snippet}
 
 {#snippet onTrack()}
-	<span
-		class="rounded-full bg-success/15 px-2 py-0.5 text-xs font-semibold text-success-foreground"
-	>
+	<span class="rounded-full bg-success px-2 py-0.5 text-xs font-semibold text-success-foreground">
 		{m.postmovo_scorecard_on_track()}
 	</span>
 {/snippet}
@@ -251,7 +240,7 @@
 		<span
 			class={[
 				'rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums',
-				delta > 0 ? 'bg-success/15 text-success-foreground' : 'bg-muted text-muted-foreground'
+				delta > 0 ? 'bg-success text-success-foreground' : 'bg-muted text-muted-foreground'
 			]}
 		>
 			{delta > 0 ? `+${delta}` : `−${-delta}`}
@@ -259,17 +248,14 @@
 	{/if}
 {/snippet}
 
-<div
-	class="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 md:px-8"
-	data-testid="postmovo-home"
->
+<!-- The same frame as every other page, so titles start at one edge. -->
+<div data-slot="page-container" data-theme-content style="gap: 1.5rem" data-testid="postmovo-home">
 	<header class="flex flex-col gap-1">
 		<h1 data-app-title class="text-2xl font-semibold" data-testid="home-greeting">{greeting}</h1>
 		<p class="text-sm text-muted-foreground">{today}</p>
 	</header>
 
 	<HomeStart
-		{workspaceId}
 		ready={startReady}
 		channels={accounts}
 		canConnect={Boolean(workspace?.can_connect)}
@@ -279,11 +265,15 @@
 		{connectedAgents}
 	/>
 
-	{#if accounts.length > 0}
+	{#if accountsQuery.isPending}
+		<div class="grid grid-cols-1 gap-2 sm:gap-4 lg:grid-cols-3" aria-hidden="true">
+			{#each { length: 3 } as _, index (index)}<Skeleton class="h-16 rounded-xl lg:h-22" />{/each}
+		</div>
+	{:else if accounts.length > 0}
 		<div class="grid grid-cols-1 gap-2 sm:gap-4 lg:grid-cols-3" data-testid="home-scorecard">
 			<ScoreCard
 				icon="repeat"
-				tone="bg-success/15 text-success-foreground"
+				tone="bg-success text-success-foreground"
 				value={scorecard ? String(scorecard.streak.weeks) : '–'}
 				label={m.postmovo_scorecard_streak()}
 				hint={m.postmovo_scorecard_streak_hint()}
@@ -293,8 +283,12 @@
 			</ScoreCard>
 			<ScoreCard
 				icon="calendar"
-				tone="bg-warning/15 text-warning-foreground"
-				value={scorecard?.posting_goal ? `${scorecard.posting_goal.percent}%` : '–'}
+				tone="bg-warning text-warning-foreground"
+				value={scorecard?.posting_goal
+					? `${scorecard.posting_goal.percent}%`
+					: scorecard && canEdit
+						? ''
+						: '–'}
 				label={m.postmovo_scorecard_goal()}
 				hint={m.postmovo_scorecard_goal_hint()}
 				badge={scorecard && !scorecard.posting_goal ? setGoal : undefined}
@@ -335,7 +329,7 @@
 										size="sm"
 									/>
 									<span class="min-w-0 flex-1">
-										<span class="block text-xs text-muted-foreground">
+										<span class="block truncate text-xs text-muted-foreground">
 											{timeLabel(entry.at)} · {accountName(entry.rendition.social_account_id)}
 										</span>
 										<span class="block truncate text-sm">
@@ -359,7 +353,9 @@
 										/>
 									{/if}
 									<span class="min-w-0 flex-1 truncate">
-										{timeLabel(entry.at)}{#if account}{` · ${accountName(entry.accountId)}`}{/if}
+										{timeLabel(
+											entry.at
+										)}{#if account}{` · ${formatSocialAccountName(account.account_username, account.platform, account.alias) || accountName(entry.accountId)}`}{/if}
 									</span>
 									<span class="flex shrink-0 items-center gap-1 font-medium">
 										<ThemeIcon role="add" class="size-4" />{m.common_create_post()}
@@ -377,12 +373,12 @@
 
 			<section
 				class="flex flex-col rounded-xl border bg-card p-5"
-				aria-label={m.common_comments()}
+				aria-label={m.postmovo_nav_community()}
 				data-testid="home-comments"
 			>
 				{@render sectionHead(
 					'communications',
-					m.common_comments(),
+					m.postmovo_nav_community(),
 					'/community',
 					toAnswer > 0 ? m.postmovo_home_unanswered({ count: toAnswer }) : ''
 				)}
@@ -390,7 +386,9 @@
 					{#each comments as comment (comment.id)}
 						{@const account = accountByID.get(comment.social_account_id)}
 						<a
-							href={resolveAppPath('/community')}
+							href={resolveAppPath(
+								comment.kind === 'mention' ? '/community?tab=mentions' : '/community'
+							)}
 							class="rounded-md border p-3 hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
 						>
 							<span class="flex items-center gap-2 text-xs text-muted-foreground">
@@ -398,7 +396,9 @@
 									<NetworkMark platform={account.platform} class="size-4 shrink-0" />
 								{/if}
 								<span class="truncate">
-									{comment.author_handle ? `@${comment.author_handle}` : comment.author_name}
+									{comment.author_handle
+										? `@${comment.author_handle.replace(/^@/, '')}`
+										: comment.author_name}
 								</span>
 								· {ago(comment.remote_created_at || comment.created_at)}
 							</span>
@@ -425,7 +425,6 @@
 						icon={template.icon}
 						title={template.title()}
 						text={template.text()}
-						author={templateAuthor}
 						onopen={() => void openComposerWith(template.text())}
 					/>
 				{/each}

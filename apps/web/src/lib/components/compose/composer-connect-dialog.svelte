@@ -60,9 +60,8 @@
 		data-testid="composer-connect-dialog"
 		onOpenAutoFocus={() => (focused = true)}
 	>
-		<!-- PostMovo fork: Buffer's centred "Connect a new channel" title. -->
-		<Dialog.Header class="sm:text-center">
-			<Dialog.Title class="text-xl">{m.postmovo_connect_new_channel()}</Dialog.Title>
+		<Dialog.Header>
+			<Dialog.Title>{m.postmovo_connect_new_channel()}</Dialog.Title>
 		</Dialog.Header>
 		<AccountManagement
 			connectOnly

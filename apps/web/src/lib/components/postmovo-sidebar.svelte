@@ -20,6 +20,7 @@
 		primaryNavigation,
 		type PrimaryNavigationItem
 	} from '#lib/app-navigation.ts';
+	import { PanelLeft } from '@lucide/svelte';
 	import * as Sidebar from '@openpost/ui/components/sidebar';
 	import * as DropdownMenu from '@openpost/ui/components/dropdown-menu';
 	import * as Avatar from '@openpost/ui/components/avatar';
@@ -289,19 +290,34 @@
 	{:else}
 		<Sidebar.Header class="gap-4 px-3 pt-4 pb-3" data-testid="app-sidebar">
 			<!-- The logo alone, its mark on the column of the menu's icons. -->
-			<a
-				href={resolve('/home')}
-				class="flex min-h-9 min-w-0 items-center gap-2 self-start rounded-md px-2 text-lg font-bold tracking-tight group-data-[collapsible=icon]:self-center group-data-[collapsible=icon]:px-0 focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none"
-				aria-label={m.app_branding_home({ name: appBranding.profile.display_name })}
-				data-testid="sidebar-home-brand"
-			>
-				<Logo width={26} height={26} decorative />
-				<BrandName class="group-data-[collapsible=icon]:hidden" />
-			</a>
+			<div class="flex items-center justify-between gap-2 group-data-[collapsible=icon]:flex-col">
+				<a
+					href={resolve('/home')}
+					class="flex min-h-9 min-w-0 items-center gap-2 rounded-md px-2 text-lg font-bold tracking-tight group-data-[collapsible=icon]:px-0 focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none"
+					aria-label={m.app_branding_home({ name: appBranding.profile.display_name })}
+					data-testid="sidebar-home-brand"
+				>
+					<Logo width={26} height={26} decorative />
+					<BrandName class="group-data-[collapsible=icon]:hidden" />
+				</a>
+				{#if !sidebar.isMobile}
+					<button
+						type="button"
+						class="grid size-8 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none"
+						aria-label={m.common_toggle_sidebar()}
+						aria-expanded={sidebar.open}
+						title={m.common_toggle_sidebar()}
+						data-testid="sidebar-collapse"
+						onclick={() => sidebar.toggle()}
+					>
+						<PanelLeft class="size-4 rtl:-scale-x-100" aria-hidden="true" />
+					</button>
+				{/if}
+			</div>
 			{#if workspace?.can_edit}
 				<a
 					href={resolve('/')}
-					class="flex h-10 items-center justify-center gap-1.5 rounded-full bg-primary font-semibold text-primary-foreground transition-colors group-data-[collapsible=icon]:size-9 group-data-[collapsible=icon]:self-center hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar focus-visible:outline-none [@media(pointer:coarse)]:h-11"
+					class="flex h-10 items-center justify-center gap-1.5 rounded-md bg-primary font-semibold text-primary-foreground transition-colors group-data-[collapsible=icon]:size-9 group-data-[collapsible=icon]:self-center hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar focus-visible:outline-none [@media(pointer:coarse)]:h-11"
 					aria-label={m.common_new_post()}
 					data-testid="sidebar-new-post"
 					onclick={startNewPost}
@@ -333,10 +349,7 @@
 					</Sidebar.MenuItem>
 				{/if}
 				{#each navigation as { id, label, icon, item } (id)}
-					{@const active =
-						isNavigationItemActive(item, pathname) &&
-						!activeChannel &&
-						!(id === 'communications' && pathname.startsWith('/inbox/notifications'))}
+					{@const active = isNavigationItemActive(item, pathname) && !activeChannel}
 					{@const badge = id === 'communications' ? communityUnread : 0}
 					<Sidebar.MenuItem>
 						<Sidebar.MenuButton
@@ -358,12 +371,13 @@
 							{/snippet}
 						</Sidebar.MenuButton>
 						{#if id === 'publications' && countsLoaded}
-							<Sidebar.MenuBadge class="font-normal text-muted-foreground" aria-hidden="true"
-								>{queuedTotal}</Sidebar.MenuBadge
+							<Sidebar.MenuBadge
+								class="end-2 top-1/2! min-w-0 -translate-y-1/2 px-0 font-normal text-muted-foreground"
+								aria-hidden="true">{queuedTotal}</Sidebar.MenuBadge
 							>
 						{:else if badge > 0}
 							<Sidebar.MenuBadge
-								class="rounded-full bg-success/15 text-[11px] font-semibold text-success-foreground"
+								class="top-1/2! -translate-y-1/2 rounded-full bg-success text-[11px] font-semibold text-success-foreground"
 								aria-hidden="true">{formatUnreadBadge(badge)}</Sidebar.MenuBadge
 							>
 						{/if}
@@ -697,19 +711,6 @@
 				</DropdownMenu.Root>
 			</Sidebar.MenuItem>
 		</Sidebar.Menu>
-		{#if !sidebar.isMobile}
-			<button
-				type="button"
-				class="grid size-8 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none"
-				aria-label={m.common_toggle_sidebar()}
-				aria-expanded={sidebar.open}
-				title={m.common_toggle_sidebar()}
-				data-testid="sidebar-collapse"
-				onclick={() => sidebar.toggle()}
-			>
-				<ThemeIcon role="layout" class="size-4" />
-			</button>
-		{/if}
 	</Sidebar.Footer>
 	<Sidebar.Rail />
 </Sidebar.Root>

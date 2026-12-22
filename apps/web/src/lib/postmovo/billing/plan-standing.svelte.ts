@@ -83,6 +83,9 @@ export function createPlanStanding(workspaceId: () => string) {
 		get loaded(): boolean {
 			return data !== undefined;
 		},
+		get failed(): boolean {
+			return query.isError && data === undefined;
+		},
 		/** False on an installation without plans: nothing is limited or sold. */
 		get enabled(): boolean {
 			return data?.enabled ?? false;

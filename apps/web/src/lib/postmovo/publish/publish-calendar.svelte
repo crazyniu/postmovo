@@ -16,6 +16,7 @@
 	import { Button } from '@openpost/ui/components/button';
 	import * as DropdownMenu from '@openpost/ui/components/dropdown-menu';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
+	import { CircleDashed } from '@lucide/svelte';
 	import { CalendarDate } from '@internationalized/date';
 	import type { SocialAccount } from '#lib/api/client.ts';
 	import { workspaceScheduleMoveToDate } from '#lib/components/compose/schedule-timezone.ts';
@@ -28,7 +29,6 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { schedulingQueryAPI } from '#lib/query/scheduling.ts';
 	import { showToast } from '#lib/toast.ts';
-	import { readLocalStorage, writeLocalStorage } from '#lib/safe-storage.ts';
 	import Segmented from '../segmented.svelte';
 	import { refreshPublishViews, rescheduleVariant, unplanDraft } from './api.ts';
 	import type { ChannelSelection } from './channel-filter.ts';
@@ -125,24 +125,11 @@
 	);
 	const requestedDay = $derived(page.url.searchParams.get('date') ?? '');
 	const anchor = $derived(/^\d{4}-\d{2}-\d{2}$/.test(requestedDay) ? requestedDay : today);
-	// The first day of the week is the workspace's until someone picks another
-	// here; the pick stays in this browser.
-	const weekStartKey = $derived(`postmovo.calendar.week-start.${workspaceId}`);
-	let weekStartPick = $state.raw<{ key: string; day: number }>();
-	const weekStart = $derived.by(() => {
-		if (weekStartPick?.key === weekStartKey) return weekStartPick.day;
-		const stored = readLocalStorage(weekStartKey);
-		return stored === '0' || stored === '1' ? Number(stored) : weekStartsOn;
-	});
-	function pickWeekStart(day: number) {
-		weekStartPick = { key: weekStartKey, day };
-		writeLocalStorage(weekStartKey, String(day));
-	}
-	const allDays = $derived(calendarDays(anchor, mode, weekStart));
+	const allDays = $derived(calendarDays(anchor, mode, weekStartsOn));
 	const days = $derived(mode === 'month' ? monthWeeks(allDays, anchor) : allDays);
 	// Phones show one day of the week at a time, picked from a strip of days.
 	const narrow = new MediaQuery('(max-width: 639px)');
-	const strip = $derived(calendarDays(anchor, 'week', weekStart));
+	const strip = $derived(calendarDays(anchor, 'week', weekStartsOn));
 	const single = $derived(narrow.current || mode === 'day');
 	const columns = $derived(single ? [anchor] : days);
 	const gridColumns = $derived(
@@ -244,14 +231,6 @@
 		{ value: 'week', label: m.calendar_week_view() },
 		{ value: 'day', label: m.analytics_export_group_day() }
 	] satisfies { value: CalendarMode; label: string }[]);
-	const weekStartOptions = $derived(
-		// The workspace's own first day stays on offer when it is neither.
-		[...new Set([0, 1, weekStart])].map((day) => ({
-			value: day,
-			// 2026-02-01 is a Sunday.
-			label: weekday(`2026-02-0${day + 1}`)
-		}))
-	);
 	const stepLabels = {
 		day: [m.postmovo_calendar_previous_day, m.postmovo_calendar_next_day],
 		week: [m.calendar_previous_week, m.calendar_next_week],
@@ -580,23 +559,19 @@
 		<div class="flex items-center gap-1">
 			<Button
 				variant="outline"
-				size="sm"
-				class="[@media(pointer:coarse)]:h-10"
 				onclick={() => setView({ date: today })}
 				data-testid="calendar-today">{m.common_today()}</Button
 			>
 			<Button
 				variant="ghost"
-				size="icon-sm"
-				class="[@media(pointer:coarse)]:size-10"
+				size="icon"
 				aria-label={stepLabels[mode][0]()}
 				onclick={() => setView({ date: shiftAnchor(anchor, mode, -1) })}
 				><ThemeIcon role="chevron-left" class="size-4" /></Button
 			>
 			<Button
 				variant="ghost"
-				size="icon-sm"
-				class="[@media(pointer:coarse)]:size-10"
+				size="icon"
 				aria-label={stepLabels[mode][1]()}
 				onclick={() => setView({ date: shiftAnchor(anchor, mode, 1) })}
 				><ThemeIcon role="chevron-right" class="size-4" /></Button
@@ -608,10 +583,9 @@
 		<div
 			class="ms-auto flex flex-wrap items-center gap-x-3 gap-y-2 max-sm:w-full max-sm:justify-between max-sm:gap-x-2"
 		>
-			<div class="flex items-center gap-1">
+			<div class="flex items-center gap-2">
 				<Button
-					variant={undatedOpen ? 'secondary' : 'ghost'}
-					size="sm"
+					variant={undatedOpen ? 'secondary' : 'outline'}
 					aria-pressed={undatedOpen}
 					onclick={() => showUndated(!undatedOpen)}
 					data-testid="calendar-undated-toggle"
@@ -626,8 +600,8 @@
 				<DropdownMenu.Root>
 					<DropdownMenu.Trigger>
 						{#snippet child({ props })}
-							<Button {...props} variant="ghost" size="sm" data-testid="calendar-status"
-								><ThemeIcon role="filter" class="size-4" /><span
+							<Button {...props} variant="outline" data-testid="calendar-status"
+								><CircleDashed class="size-4" aria-hidden="true" /><span
 									class={status === 'all' ? 'max-sm:sr-only' : undefined}>{statusLabel}</span
 								><ThemeIcon role="chevron-down" class="size-4 max-sm:hidden" /></Button
 							>
@@ -650,15 +624,6 @@
 				onchange={(range) => setView({ range })}
 				testid="calendar-range"
 			/>
-			<div class="max-sm:hidden">
-				<Segmented
-					label={m.postmovo_calendar_week_starts()}
-					value={weekStart}
-					options={weekStartOptions}
-					onchange={pickWeekStart}
-					testid="calendar-week-start"
-				/>
-			</div>
 			{@render toolbarEnd?.()}
 		</div>
 	</div>

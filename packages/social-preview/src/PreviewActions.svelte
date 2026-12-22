@@ -274,14 +274,18 @@
     }
   }
   @container (max-width: 22rem) {
-    .with-labels .action {
+    .with-labels:not(.platform-youtube) .action {
       flex-direction: column;
       gap: 0;
       padding: 0;
       font-size: 0.63rem;
     }
-    .with-labels .icon {
+    .with-labels:not(.platform-youtube) .icon {
       height: 1.65rem;
+    }
+    /* YouTube keeps its pills; the ones without room are left out. */
+    .platform-youtube.with-labels .action:nth-child(n + 4) {
+      display: none;
     }
   }
   .platform-reddit {

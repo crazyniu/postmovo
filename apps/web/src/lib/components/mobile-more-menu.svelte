@@ -25,16 +25,9 @@
 	const destinations = $derived(
 		primaryNavigation.filter(
 			(item) =>
-				[
-					'analytics',
-					'links',
-					'ideate',
-					'studio',
-					'media',
-					'workflows',
-					'accounts',
-					'settings'
-				].includes(item.id) && isNavigationItemAvailable(item, workspaceCtx.currentWorkspace)
+				['links', 'ideate', 'studio', 'media', 'workflows', 'accounts', 'settings'].includes(
+					item.id
+				) && isNavigationItemAvailable(item, workspaceCtx.currentWorkspace)
 		)
 	);
 	const confined = $derived(isConfinedApprover(workspaceCtx.currentWorkspace));
@@ -42,12 +35,10 @@
 
 	function itemIcon(id: PrimaryNavigationItem['id']): ThemeIconRole {
 		switch (id) {
-			case 'analytics':
-				return 'analytics';
 			case 'links':
 				return 'link';
 			case 'ideate':
-				return 'sparkles';
+				return 'idea';
 			case 'studio':
 				return 'editors';
 			case 'media':
@@ -55,7 +46,7 @@
 			case 'workflows':
 				return 'repeat';
 			case 'accounts':
-				return 'organization';
+				return 'plugin';
 			default:
 				return 'settings';
 		}
@@ -63,8 +54,6 @@
 
 	function itemLabel(id: PrimaryNavigationItem['id']) {
 		switch (id) {
-			case 'analytics':
-				return m.common_analytics();
 			case 'links':
 				return m.compose_ai_context_links();
 			case 'ideate':

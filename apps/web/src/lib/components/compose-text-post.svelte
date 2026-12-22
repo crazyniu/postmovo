@@ -288,7 +288,6 @@
 		initialWorkspaceId?: string | null;
 		initialAccountIds?: string[];
 		initialMediaIds?: string[];
-		onHandoffSelected?: () => void;
 		onSuccess?: () => void;
 		onDeleted?: () => void | Promise<void>;
 		onDraftCreated?: (id: string) => void;
@@ -307,7 +306,6 @@
 		initialWorkspaceId = null,
 		initialAccountIds = [],
 		initialMediaIds = [],
-		onHandoffSelected,
 		onSuccess,
 		onDeleted,
 		onDraftCreated,
@@ -762,7 +760,7 @@
 	async function handleAccountsConnected(accountIDs: string[]) {
 		if (!selectedWorkspaceId) return;
 		const selection = [...new Set([...selectedAccountIds, ...accountIDs])];
-		await loadAccounts(selectedWorkspaceId, selection, true, false);
+		await loadAccounts(selectedWorkspaceId, selection, true);
 		scheduleAutoSave();
 		capabilityResolver.scheduleCapabilityResolve();
 		composerContentElement
@@ -3062,9 +3060,7 @@
 	async function loadAccounts(
 		workspaceId: string,
 		preferredAccountIds: string[] | undefined = undefined,
-		force = false,
-		// A forced reload with a selection is an OAuth handoff unless the caller says otherwise.
-		announceSelection = force
+		force = false
 	) {
 		const requestSequence = ++accountRequestSequence;
 		if (!workspaceId) {
@@ -3113,9 +3109,6 @@
 			if (selectionToPreserve && selectionToPreserve.length > 0) {
 				const validIds = accounts.map((account) => account.id);
 				selectedAccountIds = selectionToPreserve.filter((id) => validIds.includes(id));
-				if (announceSelection && selectedAccountIds.length === selectionToPreserve.length) {
-					onHandoffSelected?.();
-				}
 			} else {
 				// PostMovo fork: a new post leaves out channels the plan locks.
 				const locked = planLockedChannels(selectedWorkspaceId);
@@ -6018,22 +6011,6 @@
 						{/snippet}
 					</InlineNotice>
 				{/if}
-				{#if !activeVariantAccountId && selectedAccounts.length > 0}
-					<ComposerRequiredFields
-						accounts={selectedAccounts}
-						resolvedByAccount={capabilityResolver.resolvedCapabilities}
-						valuesByAccount={requiredValuesByAccount}
-						{linkedAccountIds}
-						optionGroupsByAccount={capabilityResolver.destinationOptionsByAccount}
-						optionErrorsByAccount={capabilityResolver.destinationOptionsErrors}
-						optionsLoadingAccountIds={capabilityResolver.destinationOptionsLoadingAccountIds}
-						onChange={updateAccountSetting}
-						onFormatChange={selectDestinationFormat}
-						onAddMedia={() => openMediaPicker(activePostIndex)}
-						mediaActionDisabled={hasPendingPasteMediaUploads}
-					/>
-				{/if}
-
 				{#if ai.visibleAIStrategies.length > 0}
 					<AIStrategySummary strategies={ai.visibleAIStrategies} />
 				{/if}
@@ -6577,6 +6554,22 @@
 							{/snippet}
 						</ReorderList>
 					</div>
+				{/if}
+				<!-- PostMovo fork: what a channel still needs comes after the text. -->
+				{#if !activeVariantAccountId && selectedAccounts.length > 0}
+					<ComposerRequiredFields
+						accounts={selectedAccounts}
+						resolvedByAccount={capabilityResolver.resolvedCapabilities}
+						valuesByAccount={requiredValuesByAccount}
+						{linkedAccountIds}
+						optionGroupsByAccount={capabilityResolver.destinationOptionsByAccount}
+						optionErrorsByAccount={capabilityResolver.destinationOptionsErrors}
+						optionsLoadingAccountIds={capabilityResolver.destinationOptionsLoadingAccountIds}
+						onChange={updateAccountSetting}
+						onFormatChange={selectDestinationFormat}
+						onAddMedia={() => openMediaPicker(activePostIndex)}
+						mediaActionDisabled={hasPendingPasteMediaUploads}
+					/>
 				{/if}
 				{#if inlineSettingsAccount && inlineSettingsReady && !(settingsDialogOpen && settingsAccountId === inlineSettingsAccount.id)}
 					{@const account = inlineSettingsAccount}

@@ -25,7 +25,9 @@
 	import { readLocalStorage } from '#lib/safe-storage.ts';
 	import ObjectActionsMenu from '#lib/components/object-actions-menu.svelte';
 	import PageContainer from '#lib/components/page-container.svelte';
+	import PageTabs from '#lib/components/page-tabs.svelte';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
+	import PlatformTile from '#lib/postmovo/platform-tile.svelte';
 	import PlanDraftDialog from '#lib/calendar/plan-draft-dialog.svelte';
 	import type { PlannableDraft } from '#lib/calendar/draft-plan.ts';
 	import { createComposerPublicationClient } from '#lib/composer/publication-client.ts';
@@ -54,7 +56,6 @@
 	import PostTagsDialog from '../tags/post-tags-dialog.svelte';
 	import TimeZoneMenu from './time-zone-menu.svelte';
 	import { viewTimeZone } from './time-zone.ts';
-	import { Zap } from '@lucide/svelte';
 	import PaidFeatureNotice from '../billing/paid-feature-notice.svelte';
 	import { createPlanStanding } from '../billing/plan-standing.svelte.ts';
 	import { matchesTags, tagIndex, tagsFor } from '../tags/tags.ts';
@@ -105,13 +106,13 @@
 		postText,
 		awaitsApproval,
 		publishTabFromURL,
-		limitSlots,
+		freeTimesOf,
 		queueDays,
 		type QueueEntry,
 		renditionTime,
 		type Publication,
 		type PublishTab,
-		type QueueSlot,
+		type FreeTime,
 		type Rendition
 	} from './queue.ts';
 
@@ -149,7 +150,7 @@
 	// Free slots are read for the next week; the queue suggests the next
 	// `slotStep` open times, more per "More recommended times", reading further
 	// weeks once those run out.
-	const slotStep = 6;
+	const slotStep = 4;
 	let slotDays = $state(slotWindowStep);
 	let slotLimit = $state(slotStep);
 	let now = $state(Date.now());
@@ -246,6 +247,8 @@
 	// The calendar uses these; the grid and table also keep to a date range.
 	const narrowed = $derived(Boolean(tagFilter.length || words.length || source));
 	const filtering = $derived(Boolean(channels || narrowed || range));
+	// A channel's own page is not a filter; what the person added on top of it is.
+	const filtered = $derived(Boolean((channels && !channelAccount) || narrowed || range));
 	const matchesPost = (publication: Publication) =>
 		matchesTags(postTags.get(publication.id), tagFilter) &&
 		postMatchesSearch(publication, words) &&
@@ -275,12 +278,12 @@
 			channels
 		})
 	);
-	const queue = $derived(limitSlots(days, slotLimit));
-	const isSlot = (entry: QueueEntry): entry is QueueSlot => entry.kind === 'slot';
-	const freeTimes = $derived(queue.days.flatMap((day) => day.entries.filter(isSlot)));
+	const openTimes = $derived(freeTimesOf(days));
+	const freeTimes = $derived(openTimes.slice(0, slotLimit));
 	function moreTimes() {
 		slotLimit += slotStep;
-		if (queue.hidden < slotStep) slotDays = Math.min(slotWindowMax, slotDays + slotWindowStep);
+		if (openTimes.length - slotLimit < slotStep)
+			slotDays = Math.min(slotWindowMax, slotDays + slotWindowStep);
 	}
 	const queued = $derived(
 		items(scheduledQuery).filter(
@@ -460,7 +463,7 @@
 		if (id) void goto(resolveAppPath(`/publications/${encodeURIComponent(id)}`), { replace: true });
 	});
 	// Tabs always lead to the list, keeping the workspace and channel.
-	function tabHref(target: PublishTab) {
+	function tabPath(target: PublishTab) {
 		const params = new URLSearchParams();
 		for (const key of [
 			'workspace_id',
@@ -478,7 +481,7 @@
 		if (target !== 'queue') params.set('tab', target);
 		if (page.url.searchParams.get('view')) params.set('view', layout);
 		const query = params.toString();
-		return resolveAppPath(query ? `/publications?${query}` : '/publications');
+		return query ? `/publications?${query}` : '/publications';
 	}
 	function setFilterParams(changes: Record<string, string>) {
 		const url = new URL(page.url.href);
@@ -513,7 +516,7 @@
 	function clearFilters() {
 		search = '';
 		setFilterParams({
-			channel: '',
+			channel,
 			channels: '',
 			tags: '',
 			q: '',
@@ -568,17 +571,12 @@
 			day: 'numeric',
 			hour: 'numeric',
 			minute: '2-digit',
-			timeZone,
-			timeZoneName: 'short'
+			timeZone
 		});
 	}
 	function formatSlot(at: string) {
-		return new Date(at).toLocaleString(timeLocale(), {
-			weekday: 'short',
-			hour: 'numeric',
-			minute: '2-digit',
-			timeZone
-		});
+		const date = new Date(at);
+		return `${date.toLocaleDateString(timeLocale(), { weekday: 'short', timeZone })} ${formatTime(at)}`;
 	}
 	// What made a post, when it was not written here: the AI app, or the API.
 	function madeWith(publication: Publication) {
@@ -664,8 +662,20 @@
 		refreshPublishViews(workspaceId);
 		selectedIds = [];
 		if (failures > 0)
-			return { ok: false, message: m.postmovo_posts_delete_some_failed({ count: failures }) };
-		return { ok: true, successMessage: m.postmovo_posts_deleted({ count: deleted }) };
+			return {
+				ok: false,
+				message:
+					failures === 1
+						? m.postmovo_posts_delete_failed_one()
+						: m.postmovo_posts_delete_some_failed({ count: failures })
+			};
+		return {
+			ok: true,
+			successMessage:
+				deleted === 1
+					? m.postmovo_posts_deleted_one()
+					: m.postmovo_posts_deleted({ count: deleted })
+		};
 	}
 
 	async function shareNow(publication: Publication) {
@@ -984,28 +994,32 @@
 	{@render loadMore(draftQuery)}
 {/snippet}
 
-{#snippet freeTime(slot: QueueSlot)}
-	{@const account = accountByID.get(slot.accountId)}
-	{@const name = channelName(account)}
+<!-- One open time, for every channel that is free then. -->
+{#snippet freeTime(time: FreeTime)}
+	{@const free = time.accountIds.map((id) => accountByID.get(id))}
+	{@const names = free.map((account) => channelName(account)).join(', ')}
 	<a
-		href={resolveAppPath(newPostHref(slot, timeZone))}
+		href={resolveAppPath(
+			newPostHref({ at: time.at, accountId: time.accountIds.join(',') }, timeZone)
+		)}
 		onclick={startSlotPost}
-		class="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-dashed px-2.5 text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:bg-primary/5 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [@media(pointer:coarse)]:min-h-11"
-		aria-label={m.postmovo_publish_new_at({ time: formatSlot(slot.at), channel: name })}
-		title={name}
+		class="inline-flex min-h-9 items-center gap-2 rounded-lg border border-dashed px-2.5 text-sm text-muted-foreground transition-colors hover:border-primary/50 hover:bg-primary/5 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [@media(pointer:coarse)]:min-h-11"
+		aria-label={m.postmovo_publish_new_at({ time: formatSlot(time.at), channel: names })}
+		title={names}
 		data-testid="publish-free-slot"
 	>
-		{#if account && !channel}
-			<SocialAccountAvatar
-				{name}
-				platform={account.platform}
-				avatarUrl={account.account_avatar_url}
-				size="sm"
-				class="size-5 shrink-0"
-			/>
-		{/if}
-		<span class="font-medium text-foreground tabular-nums">{formatSlot(slot.at)}</span>
 		<ThemeIcon role="add" class="size-3.5" />
+		<span class="font-medium text-foreground tabular-nums">{formatSlot(time.at)}</span>
+		{#if !channel}
+			<span class="flex items-center gap-0.5">
+				{#each free.slice(0, 3) as account (account?.id)}
+					{#if account}
+						<PlatformTile platform={account.platform} glyph={10} class="size-4 rounded-[4px]" />
+					{/if}
+				{/each}
+			</span>
+			{#if free.length > 3}<span class="text-xs tabular-nums">+{free.length - 3}</span>{/if}
+		{/if}
 	</a>
 {/snippet}
 
@@ -1161,31 +1175,30 @@
 {/snippet}
 
 {#snippet emptyPosts()}
-	{#if filtering}
+	{#if filtered}
 		<EmptyState
 			themeIconRole="search"
 			title={m.postmovo_posts_none_match()}
 			actionLabel={m.common_clear_filters()}
 			onAction={clearFilters}
-			variant="muted"
 		/>
 	{:else if tab === 'queue'}
 		<EmptyState
 			themeIconRole="calendar"
 			title={m.activity_empty_scheduled_title()}
-			description={canEdit && freeTimes.length > 0
-				? m.postmovo_publish_queue_empty_slots()
-				: undefined}
+			description={!canEdit || slotsQuery.isPending
+				? undefined
+				: freeTimes.length > 0
+					? m.postmovo_publish_queue_empty_hint()
+					: m.postmovo_publish_queue_empty_slots()}
 			actionLabel={canEdit ? m.common_new_post() : undefined}
 			onAction={canEdit ? newPost : undefined}
-			variant="muted"
 		/>
 	{:else if tab === 'approvals'}
 		<EmptyState
 			themeIconRole="check"
 			title={m.postmovo_publish_approvals_empty()}
 			description={m.postmovo_publish_approvals_empty_hint()}
-			variant="muted"
 		/>
 	{:else if tab === 'drafts'}
 		<EmptyState
@@ -1193,10 +1206,9 @@
 			title={m.activity_empty_drafts_title()}
 			actionLabel={canEdit ? m.common_new_post() : undefined}
 			onAction={canEdit ? newPost : undefined}
-			variant="muted"
 		/>
 	{:else}
-		<EmptyState themeIconRole="file" title={m.activity_empty_published_title()} variant="muted" />
+		<EmptyState themeIconRole="file" title={m.activity_empty_published_title()} />
 	{/if}
 {/snippet}
 
@@ -1229,13 +1241,13 @@
 			class="mb-4 flex flex-wrap items-center gap-2 max-sm:-mx-4 max-sm:no-scrollbar max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:px-4 max-sm:[&>*]:shrink-0"
 			data-testid="publish-free-times"
 		>
-			<h2 id="publish-free-times" class="me-1 text-xs font-medium text-muted-foreground">
+			<h2 id="publish-free-times" class="me-1 text-sm text-muted-foreground">
 				{m.postmovo_posts_free_times()}
 			</h2>
-			{#each freeTimes as slot (slot.key)}
-				{@render freeTime(slot)}
+			{#each freeTimes as time (time.at)}
+				{@render freeTime(time)}
 			{/each}
-			{#if queue.hidden > 0 || slotDays < slotWindowMax}
+			{#if openTimes.length > freeTimes.length || slotDays < slotWindowMax}
 				<Button
 					variant="ghost"
 					size="sm"
@@ -1326,43 +1338,23 @@
 	{#snippet navigation()}
 		<div class="flex flex-col gap-3">
 			<div hidden={view === 'calendar'}>
-				<nav
-					aria-label={m.postmovo_nav_publish()}
-					class="flex items-center gap-1 border-b max-sm:gap-0"
-				>
-					{#each tabs as item (item.id)}
-						<a
-							href={tabHref(item.id)}
-							aria-current={view === 'list' && tab === item.id ? 'page' : undefined}
-							class={[
-								'-mb-px inline-flex min-h-11 min-w-0 items-center gap-1.5 border-b-2 px-3 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none max-sm:gap-1 max-sm:px-1.5',
-								view === 'list' && tab === item.id
-									? 'border-primary text-foreground'
-									: 'border-transparent text-muted-foreground hover:text-foreground'
-							]}
-							data-testid={`publish-tab-${item.id}`}
-						>
-							{item.label()}
-							{#if item.id === 'approvals' && approvalsLocked}
-								<span
-									class="grid size-5 place-items-center rounded-md bg-primary/10 text-primary"
-									title={m.postmovo_plan_x_paid()}
-								>
-									<Zap class="size-3" aria-hidden="true" />
-								</span>
-							{:else}
-								<span
-									class="rounded-full bg-muted px-1.5 text-xs text-muted-foreground tabular-nums"
-									>{tabCounts[item.id]}</span
-								>
-							{/if}
-						</a>
-					{/each}
-				</nav>
+				<PageTabs
+					active={tab}
+					label={m.postmovo_nav_publish()}
+					tabs={tabs.map((item) => ({
+						id: item.id,
+						href: tabPath(item.id),
+						label: item.label(),
+						testId: `publish-tab-${item.id}`,
+						locked:
+							item.id === 'approvals' && approvalsLocked ? m.postmovo_plan_x_paid() : undefined,
+						total: tabCounts[item.id]
+					}))}
+				/>
 			</div>
 			<div class="flex flex-wrap items-center gap-2" data-testid="publish-toolbar">
 				<PostFilterMenu
-					{accounts}
+					accounts={channelAccount ? [] : accounts}
 					channels={pickedChannels}
 					channelName={(account) => channelName(account)}
 					onchannels={selectChannels}
@@ -1377,14 +1369,14 @@
 					dated={view === 'list'}
 					onclear={clearFilters}
 				/>
-				{#if platforms.length > 1}
+				{#if platforms.length > 1 && !channelAccount}
 					<Select.Root
 						type="single"
 						value={platform || 'all'}
 						onValueChange={(value) => setFilterParams({ platform: value === 'all' ? '' : value })}
 					>
 						<Select.Trigger
-							class="h-8 w-auto gap-1.5 text-sm [@media(pointer:coarse)]:h-11"
+							class="w-auto"
 							aria-label={m.calendar_platform_filter()}
 							data-testid="publish-platform"
 						>
@@ -1398,23 +1390,19 @@
 						</Select.Content>
 					</Select.Root>
 				{/if}
-				<!-- The calendar is always in time order; the select stays so the
-					 toolbar keeps its shape across the three views. -->
-				<span
-					class={['max-sm:order-1', view === 'calendar' && 'max-sm:hidden']}
-					title={view === 'calendar' ? m.postmovo_calendar_sort_note() : undefined}
-				>
+				<PublishViewSwitch view={view === 'calendar' ? 'calendar' : layout} {layoutKey} />
+				<!-- The calendar is always in time order. -->
+				{#if view === 'list'}
 					<Select.Root
 						type="single"
 						value={sort}
-						disabled={view === 'calendar'}
 						onValueChange={(value) =>
 							setFilterParams({
 								sort: value === (tab === 'queue' ? 'oldest' : 'newest') ? '' : value
 							})}
 					>
 						<Select.Trigger
-							class="h-8 w-auto gap-1.5 text-sm [@media(pointer:coarse)]:h-11"
+							class="w-auto max-sm:order-1"
 							aria-label={m.common_sort_by()}
 							data-testid="publish-sort"
 						>
@@ -1431,8 +1419,7 @@
 							{/each}
 						</Select.Content>
 					</Select.Root>
-				</span>
-				<PublishViewSwitch view={view === 'calendar' ? 'calendar' : layout} {layoutKey} />
+				{/if}
 				<ListSearch
 					label={m.common_search_posts()}
 					bind:value={search}
@@ -1522,7 +1509,9 @@
 
 <DestructiveConfirmDialog
 	bind:open={bulkDeleteOpen}
-	title={m.postmovo_posts_delete_selected({ count: selectedPosts.length })}
+	title={selectedPosts.length === 1
+		? m.day_posts_delete_confirm()
+		: m.postmovo_posts_delete_selected({ count: selectedPosts.length })}
 	description={m.postmovo_posts_delete_selected_body()}
 	onConfirm={deleteSelected}
 />

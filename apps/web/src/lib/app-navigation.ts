@@ -262,6 +262,8 @@ export function appEntryPath(workspace: { role: string } | null | undefined): '/
 export function isNavigationItemActive(item: PrimaryNavigationItem, pathname: string): boolean {
 	// Links owns its nested routes even though older bookmarks live under Analytics.
 	if (item.family === 'analytics' && isAppRouteInFamily(pathname, 'links')) return false;
+	// PostMovo fork: Notifications has its own bell, so it does not light Community.
+	if (item.family === 'communications' && pathname.startsWith('/inbox/notifications')) return false;
 	return isAppRouteInFamily(pathname, item.family);
 }
 

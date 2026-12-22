@@ -13,6 +13,7 @@
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { destinationAccountLabel } from '#lib/components/account-presentation.ts';
 	import DestructiveConfirmDialog from '#lib/components/destructive-confirm-dialog.svelte';
+	import EmptyState from '#lib/components/empty-state.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
 	import type { DestructiveActionOutcome } from '#lib/destructive-action-outcome.ts';
@@ -128,18 +129,14 @@
 		message={toUserMessage(groups.error, m.postmovo_groups_load_failed())}
 	/>
 {:else if !list.length}
-	<div
-		class="grid justify-items-center gap-3 rounded-xl border border-dashed px-6 py-12 text-center"
-	>
-		<ThemeIcon role="layout" class="size-8 text-muted-foreground" />
-		<p class="font-medium">{m.postmovo_groups_empty()}</p>
-		<p class="max-w-sm text-sm text-muted-foreground">{m.postmovo_groups_empty_hint()}</p>
-		{#if canEdit && accounts.length}
-			<Button variant="focal" onclick={newGroup}>
-				<ThemeIcon role="add" class="size-4" />{m.postmovo_ideas_new_group()}
-			</Button>
-		{/if}
-	</div>
+	<EmptyState
+		themeIconRole="layout"
+		title={m.postmovo_groups_empty()}
+		description={m.postmovo_groups_empty_hint()}
+		actionLabel={canEdit && accounts.length ? m.postmovo_ideas_new_group() : undefined}
+		onAction={newGroup}
+		primary
+	/>
 {:else}
 	<ul class="divide-y rounded-xl border" data-testid="channel-groups">
 		{#each list as group (group.id)}

@@ -132,9 +132,9 @@
 						platform={group.platform}
 						avatarUrl={account?.account_avatar_url}
 					/>
-					{#if group.unanswered > 0}
+					{#if folded && group.unanswered > 0}
 						<span
-							class="absolute -end-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-success px-1 text-xs font-semibold text-success-foreground tabular-nums ring-2 ring-card"
+							class="absolute -end-1.5 -top-1.5 z-10 grid h-5 min-w-5 place-items-center rounded-full bg-success px-1 text-xs font-semibold text-success-foreground tabular-nums ring-2 ring-card max-md:hidden"
 							aria-hidden="true">{group.unanswered}</span
 						>
 					{/if}

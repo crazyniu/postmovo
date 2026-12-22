@@ -89,13 +89,13 @@
 	<DropdownMenu.Separator />
 {/if}
 {#if onCreate}
-	<DropdownMenu.Item class={touchSize ? 'min-h-11' : ''} onSelect={createWorkspace}>
+	<DropdownMenu.Item class={itemClass} onSelect={createWorkspace}>
 		<ThemeIcon role="add" class="size-4 text-muted-foreground" />
 		{m.common_create_workspace()}
 	</DropdownMenu.Item>
 {/if}
 {#if showSettings}
-	<DropdownMenu.Item class={touchSize ? 'min-h-11' : ''} onSelect={openWorkspaceSettings}>
+	<DropdownMenu.Item class={itemClass} onSelect={openWorkspaceSettings}>
 		<ThemeIcon role="settings" class="size-4 text-muted-foreground" />
 		{m.common_workspace_settings()}
 	</DropdownMenu.Item>

@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { m } from '#lib/paraglide/messages.js';
 import { getLocaleTag } from '#lib/i18n.ts';
 import { formatBytes } from '#lib/byte-size.ts';
+import { catalogWords } from '#lib/postmovo/composer/catalog-words.svelte.ts';
 import type { components } from '#lib/api/types.js';
 
 export type ValidationIssue = components['schemas']['ValidationIssue'];
@@ -76,9 +77,10 @@ const imageSizeParameters = z.object({
 });
 
 function issueMessage(issue: ValidationIssue): string {
-	if (issue.code !== 'media_size') return issue.message;
+	const message = catalogWords(issue.message);
+	if (issue.code !== 'media_size') return message;
 	const parameters = imageSizeParameters.safeParse(issue.parameters);
-	if (!parameters.success) return issue.message;
+	if (!parameters.success) return message;
 	const options = {
 		base: 'si',
 		locale: getLocaleTag(),
@@ -86,7 +88,7 @@ function issueMessage(issue: ValidationIssue): string {
 	} satisfies Parameters<typeof formatBytes>[1];
 	const size = formatBytes(parameters.data.size_bytes, options);
 	const limit = formatBytes(parameters.data.max_size_bytes, options);
-	return size && limit ? m.compose_image_size_limit({ size, limit }) : issue.message;
+	return size && limit ? m.compose_image_size_limit({ size, limit }) : message;
 }
 
 export function composerIssues(

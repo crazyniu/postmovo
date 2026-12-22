@@ -319,7 +319,7 @@
 </script>
 
 <svelte:head>
-	<title>{m.media_library_title()} - {appBranding.profile.display_name}</title>
+	<title>{m.postmovo_admin_media_library()} - {appBranding.profile.display_name}</title>
 </svelte:head>
 
 <svelte:window
@@ -346,7 +346,7 @@
 {/if}
 
 <PageContainer
-	title={m.common_media()}
+	title={m.postmovo_admin_media_library()}
 	themeIconRole="image"
 	loading={workspaceLoading || library.initialLoading}
 	loadingMessage={m.common_loading()}

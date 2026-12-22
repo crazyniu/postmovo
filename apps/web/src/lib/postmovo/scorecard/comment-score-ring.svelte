@@ -99,7 +99,11 @@
 				)}
 			</div>
 			{#if unanswered > 0}
-				<p class="mt-4 text-sm font-normal">{m.postmovo_score_raise({ count: unanswered })}</p>
+				<p class="mt-4 text-sm font-normal">
+					{unanswered === 1
+						? m.postmovo_score_raise_one()
+						: m.postmovo_score_raise({ count: unanswered })}
+				</p>
 			{/if}
 		</Popover.Content>
 	</Popover.Root>

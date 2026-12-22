@@ -5,8 +5,11 @@
 	// so the list stays where it was. Numbers are the stored ones Insights
 	// already holds; opening the drawer asks no network for anything.
 	import type { Snippet } from 'svelte';
-	import { createInfiniteQuery } from '@tanstack/svelte-query';
-	import { analyticsOverviewQueryOptions } from '@openpost/query-catalog';
+	import { createInfiniteQuery, createQuery } from '@tanstack/svelte-query';
+	import {
+		analyticsOverviewQueryOptions,
+		capabilityCatalogQueryOptions
+	} from '@openpost/query-catalog';
 	import {
 		Bookmark,
 		Eye,
@@ -28,8 +31,11 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { publicationStatusLabel } from '#lib/publication-status.ts';
 	import { analyticsQueryAPI } from '#lib/query/analytics.ts';
+	import { queryAPI } from '#lib/query/api.ts';
+	import { settingLabel } from '#lib/setting-label.ts';
 	import { getPlatformName } from '#lib/utils.ts';
-	import { plainWords, settingText } from '../composer/option-labels.ts';
+	import { catalogWords, loadCatalogWords } from '../composer/catalog-words.svelte.ts';
+	import { choiceLabel, plainWords, settingText } from '../composer/option-labels.ts';
 	import PlatformTile from '../platform-tile.svelte';
 	import TagChip from '../tags/tag-chip.svelte';
 	import type { Tag } from '../tags/tags.ts';
@@ -117,6 +123,12 @@
 		if (offNetwork(rendition)) return '';
 		return rendition.external_url || rendition.delivery?.external_url || '';
 	}
+	const capabilities = createQuery(() => ({
+		...capabilityCatalogQueryOptions(queryAPI),
+		enabled: open
+	}));
+	void loadCatalogWords();
+
 	// Each destination's own settings, in words. Settings with nothing to
 	// show (empty, or nested provider data) are left out.
 	function settingRows(rendition: Rendition) {
@@ -130,10 +142,23 @@
 				value: format === 'short' ? m.postmovo_format_short() : m.common_video()
 			});
 		}
+		const definitions =
+			capabilities.data?.capabilities?.find(
+				(item) =>
+					item.provider === rendition.platform && item.output_profile === rendition.output_profile
+			)?.settings ?? [];
 		for (const [key, value] of Object.entries(rendition.settings ?? {})) {
 			if (key === 'title' && title) continue;
+			const setting = definitions.find((item) => item.key === key);
+			// A board or category chosen from the network's list is stored as its id.
+			if (setting?.options_source && setting.options_source !== 'tiktok_privacy_levels') continue;
 			const text = settingText(key).safeParse(value);
-			if (text.success && text.data) rows.push({ label: plainWords(key), value: text.data });
+			if (!text.success || !text.data) continue;
+			const choice = setting?.options?.find((option) => option === value);
+			rows.push({
+				label: setting ? catalogWords(settingLabel(setting)) : plainWords(key),
+				value: choice ? choiceLabel(key, choice) : text.data
+			});
 		}
 		return rows;
 	}
@@ -185,9 +210,10 @@
 		class="gap-0 text-sm data-[side=right]:w-full data-[side=right]:sm:max-w-xl"
 		data-testid="post-drawer"
 	>
-		<Sheet.Header class="flex-row items-center gap-3 border-b px-4 py-3 pe-16 sm:px-5 sm:pe-16">
+		<Sheet.Header
+			class="min-h-16 flex-row items-center gap-3 border-b px-4 py-3 pe-16 sm:px-5 sm:pe-16 [@media(pointer:coarse)]:min-h-19"
+		>
 			<Sheet.Title class="text-base font-semibold">{m.publication_detail_title()}</Sheet.Title>
-			{#if publication}<span class="ms-auto"><PostIdChip id={publication.id} /></span>{/if}
 		</Sheet.Header>
 		{#if publication && row}
 			<div class="min-h-0 flex-1 space-y-6 overflow-y-auto px-4 py-4 sm:px-5">
@@ -195,6 +221,7 @@
 					<Badge tone={row.tone}>{row.status}</Badge>
 					{#if row.at}<span>{formatDateTime(row.at)}</span>{/if}
 					{#each tags as tag (tag.id)}<TagChip name={tag.name} color={tag.color} />{/each}
+					<span class="ms-auto"><PostIdChip id={publication.id} /></span>
 				</div>
 
 				<section aria-labelledby="post-drawer-content" data-testid="post-drawer-content">
