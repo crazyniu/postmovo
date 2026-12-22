@@ -243,13 +243,6 @@ test.describe("app branding", () => {
     await page.reload();
     await expect(brand).toHaveAccessibleName("Studio Social home");
 
-    await page.goto("/draft-import");
-    await expect(page.locator('head link[rel="icon"]')).toHaveAttribute(
-      "href",
-      /\/assets\/brand\/icon\.svg$/,
-    );
-    await expect(page).not.toHaveTitle(/Studio Social/);
-
     await page.goto("/settings?tab=branding");
     await page
       .getByLabel("Use organization branding instead of OpenPost", { exact: true })

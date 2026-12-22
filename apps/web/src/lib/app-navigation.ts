@@ -218,7 +218,6 @@ const confinedApproverBlockedRoutes = [
 	'/home',
 	'/community',
 	'/create',
-	'/draft-import',
 	'/inbox/engagement',
 	'/inbox/messages'
 ];

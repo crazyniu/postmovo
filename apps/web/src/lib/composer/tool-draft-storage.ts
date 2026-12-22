@@ -1,6 +1,6 @@
 import { createStore, del, get, keys, set } from 'idb-keyval';
 import { z } from 'zod';
-import { draftTransferSchema, type ToolDraft } from '@openpost/draft-transfer';
+import { toolDraftSchema, type ToolDraft } from '#lib/composer/tool-draft.ts';
 import { uploadMediaFile } from '#lib/media-upload-client.ts';
 
 const retentionMS = 24 * 60 * 60 * 1000;
@@ -11,7 +11,7 @@ const mediaReceiptSchema = z.object({
 	alt_text: z.string()
 });
 const recordSchema = z.object({
-	draft: draftTransferSchema,
+	draft: toolDraftSchema,
 	expires: z.number(),
 	actor: z.string().optional(),
 	workspace: z.string().optional(),
@@ -29,7 +29,7 @@ function draftStore() {
 	return (store ??= createStore('openpost-tool-drafts', 'drafts'));
 }
 
-export async function readToolDraft(token: string): Promise<ToolDraft | null> {
+async function readToolDraft(token: string): Promise<ToolDraft | null> {
 	if (!z.uuid().safeParse(token).success) return null;
 	const record = recordSchema.safeParse(await get(token, draftStore()));
 	if (!record.success || record.data.expires < Date.now()) {
