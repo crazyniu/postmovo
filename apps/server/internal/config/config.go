@@ -137,6 +137,8 @@ type Config struct {
 	OIDCNativeCallbackURL        string
 	GoogleAuthClientID           string
 	GoogleAuthClientSecret       string
+	SupabaseAuthURL              string
+	SupabaseAuthPublishableKey   string
 
 	EmailVerificationRequired  bool
 	EmailProvider              string
@@ -353,21 +355,23 @@ func Load() *Config {
 		PostHogBrowserHost: strings.TrimRight(strings.TrimSpace(
 			getEnvDefault("OPENPOST_POSTHOG_BROWSER_HOST", postHogBrowserHost),
 		), "/"),
-		PostHogUIHost:          strings.TrimRight(strings.TrimSpace(getEnvDefault("OPENPOST_POSTHOG_UI_HOST", postHogUIHost)), "/"),
-		TelemetryEnvironment:   strings.TrimSpace(getEnvDefault("OPENPOST_TELEMETRY_ENVIRONMENT", telemetryEnvironment)),
-		UpdateCheckEnabled:     getEnvBoolWithAliases(true, "OPENPOST_UPDATE_CHECK_ENABLED"),
-		ConnectorsFile:         strings.TrimSpace(os.Getenv("OPENPOST_CONNECTORS_FILE")),
-		OIDCIssuer:             strings.TrimSpace(getEnvDefault("OPENPOST_OIDC_ISSUER", "")),
-		OIDCClientID:           strings.TrimSpace(getEnvDefault("OPENPOST_OIDC_CLIENT_ID", "")),
-		OIDCClientSecret:       getEnvDefault("OPENPOST_OIDC_CLIENT_SECRET", ""),
-		OIDCName:               strings.TrimSpace(getEnvDefault("OPENPOST_OIDC_NAME", "Single sign-on")),
-		OIDCScopes:             parseStringList(getEnvDefault("OPENPOST_OIDC_SCOPES", "openid profile email")),
-		OIDCJITEnabled:         getEnvBoolWithAliases(false, "OPENPOST_OIDC_JIT_ENABLED"),
-		OIDCBootstrapAllowlist: parseStringList(getEnvDefault("OPENPOST_OIDC_BOOTSTRAP_ALLOWLIST", "")),
-		OIDCBreakGlassEmails:   parseStringList(getEnvDefault("OPENPOST_SSO_BREAK_GLASS_EMAILS", "")),
-		OIDCNativeCallbackURL:  strings.TrimSpace(getEnvDefault("OPENPOST_OIDC_NATIVE_CALLBACK_URL", "openpost://oidc/callback")),
-		GoogleAuthClientID:     strings.TrimSpace(getEnvDefault("OPENPOST_AUTH_GOOGLE_CLIENT_ID", "")),
-		GoogleAuthClientSecret: getEnvDefault("OPENPOST_AUTH_GOOGLE_CLIENT_SECRET", ""),
+		PostHogUIHost:              strings.TrimRight(strings.TrimSpace(getEnvDefault("OPENPOST_POSTHOG_UI_HOST", postHogUIHost)), "/"),
+		TelemetryEnvironment:       strings.TrimSpace(getEnvDefault("OPENPOST_TELEMETRY_ENVIRONMENT", telemetryEnvironment)),
+		UpdateCheckEnabled:         getEnvBoolWithAliases(true, "OPENPOST_UPDATE_CHECK_ENABLED"),
+		ConnectorsFile:             strings.TrimSpace(os.Getenv("OPENPOST_CONNECTORS_FILE")),
+		OIDCIssuer:                 strings.TrimSpace(getEnvDefault("OPENPOST_OIDC_ISSUER", "")),
+		OIDCClientID:               strings.TrimSpace(getEnvDefault("OPENPOST_OIDC_CLIENT_ID", "")),
+		OIDCClientSecret:           getEnvDefault("OPENPOST_OIDC_CLIENT_SECRET", ""),
+		OIDCName:                   strings.TrimSpace(getEnvDefault("OPENPOST_OIDC_NAME", "Single sign-on")),
+		OIDCScopes:                 parseStringList(getEnvDefault("OPENPOST_OIDC_SCOPES", "openid profile email")),
+		OIDCJITEnabled:             getEnvBoolWithAliases(false, "OPENPOST_OIDC_JIT_ENABLED"),
+		OIDCBootstrapAllowlist:     parseStringList(getEnvDefault("OPENPOST_OIDC_BOOTSTRAP_ALLOWLIST", "")),
+		OIDCBreakGlassEmails:       parseStringList(getEnvDefault("OPENPOST_SSO_BREAK_GLASS_EMAILS", "")),
+		OIDCNativeCallbackURL:      strings.TrimSpace(getEnvDefault("OPENPOST_OIDC_NATIVE_CALLBACK_URL", "openpost://oidc/callback")),
+		GoogleAuthClientID:         strings.TrimSpace(getEnvDefault("OPENPOST_AUTH_GOOGLE_CLIENT_ID", "")),
+		GoogleAuthClientSecret:     getEnvDefault("OPENPOST_AUTH_GOOGLE_CLIENT_SECRET", ""),
+		SupabaseAuthURL:            strings.TrimRight(strings.TrimSpace(getEnvDefault("OPENPOST_AUTH_SUPABASE_URL", "")), "/"),
+		SupabaseAuthPublishableKey: strings.TrimSpace(getEnvDefault("OPENPOST_AUTH_SUPABASE_PUBLISHABLE_KEY", "")),
 
 		EmailVerificationRequired:  getEnvBoolWithAliases(edition == EditionCloud, "OPENPOST_EMAIL_VERIFICATION_REQUIRED"),
 		EmailProvider:              getEnvEnum("OPENPOST_EMAIL_PROVIDER", "", "smtp", "resend", "cloudflare"),
@@ -1113,6 +1117,12 @@ func (c *Config) invalidGoogleAuthenticationConfig() []string {
 	googleSecret := strings.TrimSpace(c.GoogleAuthClientSecret)
 	if (googleID == "") != (googleSecret == "") {
 		return []string{"OPENPOST_AUTH_GOOGLE_CLIENT_ID and OPENPOST_AUTH_GOOGLE_CLIENT_SECRET must be configured together"}
+	}
+	if (c.SupabaseAuthURL == "") != (c.SupabaseAuthPublishableKey == "") {
+		return []string{"OPENPOST_AUTH_SUPABASE_URL and OPENPOST_AUTH_SUPABASE_PUBLISHABLE_KEY must be configured together"}
+	}
+	if c.SupabaseAuthURL != "" && !strings.HasPrefix(c.SupabaseAuthURL, "https://") {
+		return []string{"OPENPOST_AUTH_SUPABASE_URL must use https"}
 	}
 	return nil
 }
