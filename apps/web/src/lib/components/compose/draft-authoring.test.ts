@@ -50,6 +50,32 @@ describe('publication composer payloads', () => {
 			settings: { mentions: { version: 1, spans: [] } }
 		});
 	});
+	it.each(['youtube', 'instagram'])('keeps a %s first comment on its video', (platform) => {
+		const video = { id: 'video', mimeType: 'video/mp4', altText: '' };
+		const payload = buildPublicationPayload({
+			mode: 'post',
+			workspaceId: 'ws',
+			accounts: [{ id: 'channel', platform }],
+			fields: { postText: 'A new video' },
+			media: [],
+			segments: [
+				{
+					id: 'source',
+					content: 'A new video',
+					media: [video],
+					settingsByAccount: {
+						channel: { first_comment: 'What should we make next?' }
+					}
+				}
+			]
+		});
+		const segments = payload.renditions[0].segments;
+		expect(segments).toHaveLength(1);
+		expect(segments[0]).toMatchObject({
+			media: [{ media_id: 'video' }],
+			settings: { first_comment: 'What should we make next?' }
+		});
+	});
 	it('preserves selected mentions and exact text in a single canonical post', () => {
 		const body = ' 🚀 Hi @alice\n\n';
 		const mentions = {
