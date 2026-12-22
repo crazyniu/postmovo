@@ -100,7 +100,7 @@ export function reveal(node: HTMLElement, options: RevealOptions = {}) {
  * Marks a sample screen `data-armed` now and `data-seen` once it is on screen. Its CSS holds the
  * first frame under `[data-armed]:not([data-seen])` and animates under `[data-seen]`.
  */
-export function play(node: HTMLElement, onSeen?: () => void) {
+export function play(node: HTMLElement | SVGElement, onSeen?: () => void) {
 	if (reducedMotion()) return;
 	node.dataset.armed = '';
 	const stop = whenSeen(node, () => {
