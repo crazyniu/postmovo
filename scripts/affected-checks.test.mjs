@@ -7,8 +7,6 @@ import test from "node:test";
 
 import { affectedSelection } from "./affected-checks.mjs";
 
-// A miniature repository whose maintained paths are all owned by the release
-// surface manifest, so a real release range can be routed deterministically.
 function fixtureRepository() {
   const root = mkdtempSync(path.join(tmpdir(), "openpost-affected-checks-"));
   const git = (...args) =>
@@ -26,23 +24,6 @@ function fixtureRepository() {
     mkdirSync(path.join(root, path.dirname(file)), { recursive: true });
     writeFileSync(path.join(root, file), contents);
   };
-  write(
-    "config/release-surfaces.json",
-    JSON.stringify({
-      schema_version: 1,
-      surfaces: {
-        application: { description: "Server application", prefixes: ["apps/server/"] },
-        browser: { description: "Application browser suite", prefixes: ["tests/app/"] },
-        tooling: { description: "Repository scripts", prefixes: ["scripts/"] },
-        sdk: { description: "Published SDK", prefixes: ["packages/sdk/"] },
-        "release-notes": { description: "Changelog fragments", prefixes: ["changes/"] },
-        ownership: {
-          description: "Release ownership and the dependency lock",
-          paths: ["config/release-surfaces.json", "bun.lock"],
-        },
-      },
-    }),
-  );
   write("apps/server/main.go", "package main\n");
   write("packages/sdk/package.json", '{\n  "name": "@fixture/sdk"\n}\n');
   write("packages/sdk/src/index.ts", "export {};\n");

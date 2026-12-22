@@ -164,10 +164,37 @@ jobs:
       - name: Files a page needs before it starts
         run: node scripts/postmovo-first-load.mjs apps/web/build login=90 register calendar home
 
+  # Runs for documents too: their links, redirects and generated pages are
+  # checked here.
+  repository:
+    name: Repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+        with:
+          go: "true"
+          node: "true"
+      - name: Install the secret scanner
+        run: bash scripts/ci-setup-tools.sh gitleaks
+      - name: Repository checks
+        env:
+          OPENPOST_SECRET_SCAN_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: bun run check -- policy
+      - name: Script tests
+        if: success() || failure()
+        run: bun test ./scripts ./tests/build/generate-agent-surfaces.test.mjs
+      - name: Go reachability
+        if: success() || failure()
+        run: bun run check -- go-reachability
+
   result:
     name: CI result
     if: always()
-    needs: [changes, backend, web]
+    needs: [changes, backend, web, repository]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

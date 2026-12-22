@@ -163,7 +163,7 @@ Press <Kbd>⌘ K</Kbd> to search.
 
 ## Images and assets
 
-Docs copy only the assets they reference. After adding a `/docs/assets/...` path, add it to the `docs` list in `scripts/asset-surfaces.ts`, then run `bun scripts/sync-assets.mjs --surface docs`. `bun scripts/asset-surfaces.mjs` fails on an undeclared or unused asset. Product screenshots and demos come from `bun run capture:product-screenshots` and `bun run capture:product-demos`; don't edit them by hand.
+Docs copy only the assets they reference. After adding a `/docs/assets/...` path, add it to the `docs` list in `scripts/asset-surfaces.ts`, then run `bun scripts/sync-assets.mjs --surface docs`. `bun scripts/asset-surfaces.mjs` fails on an undeclared or unused asset. Product screenshots come from `bun run capture:product-screenshots`; don't edit them by hand.
 
 Keep an image only when it helps the reader find a control, understand a relationship or check a result. Images lazy-load; nothing below the header is preloaded.
 

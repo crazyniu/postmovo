@@ -15,12 +15,12 @@ regexes = [
 ]
 
 [[allowlists]]
-description = "Video EQ field-map keys are identifiers, not credentials"
-targetRules = ["generic-api-key"]
+description = "The API page shows a cURL example with a placeholder key"
+targetRules = ["curl-auth-header"]
 condition = "AND"
 regexTarget = "line"
-paths = ['''(?:^|/)(?:frontend|apps/web)/src/lib/video-editor/components/audio-eq-panel\.svelte$''']
-regexes = ['''(?:frequencyKey|slopeKey):\s*'band[0-9]+(?:FrequencyHz|SlopeDbPerOct)'\s*,''']
+paths = ['''(?:^|/)apps/web/src/lib/postmovo/api/api-panel\.svelte$''']
+regexes = ['''Authorization: Bearer YOUR_API_KEY"''']
 
 [[allowlists]]
 description = "Discord guild credential prefix and the following safe error-code constant are identifiers"

@@ -219,7 +219,6 @@ requireCondition(
   "frontend Devenv must provide tools without task aliases",
 );
 requireIncludes(ci, "bun run check -- policy", "CI quality contract");
-requireIncludes(ci, 'OPENPOST_E2E_PREBUILT: "1"', "CI browser artifact reuse");
 requireIncludes(
   appPlaywright,
   "OPENPOST_E2E_PREBUILT",

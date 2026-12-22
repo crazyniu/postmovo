@@ -94,7 +94,6 @@ bun run check
 bun run test
 bun run build
 bun run verify
-bun run release -- plan
 ```
 
 The `format`, `format:check`, `lint`, `check`, `test`, and `build` commands
@@ -104,8 +103,6 @@ or `docs`. For example, use
 complete repository gate. Use `bun run test -- e2e` or `e2e-app`
 for browser suites. Focused repository policies use
 `bun run check -- <policy>`, such as `bun run check -- contracts`.
-The release subcommands are `plan`, `preflight`, `check`, `check-full`, `status`,
-`prepare`, `promote`, and `prod`; see [Releases and Versioning](releases.md).
 
 Turbo keeps its task cache in `.turbo/cache` inside each checkout. Finite root
 tasks delete entries untouched for 14 days.

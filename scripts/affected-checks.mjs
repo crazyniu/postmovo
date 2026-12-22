@@ -2,14 +2,8 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 
-import { openApiPath, sharedVideoFixture } from "./ci-plan.mjs";
-import {
-  changedReleasePaths,
-  classifyReleasePath,
-  maintainedReleasePaths,
-  readReleaseSurfaceManifest,
-  validateReleaseSurfaceManifest,
-} from "./release-surfaces.mjs";
+const sharedVideoFixture = "tests/app/fixtures/product-screenshots/study-sos-demo.mp4";
+const openApiPath = "apps/web/openapi.json";
 
 // Only true repository-wide build, dependency, or CI pipeline files require
 // falling back to the full repository preflight.
@@ -25,7 +19,6 @@ const fullFallbackExactPaths = new Set([
   "go.work.sum",
   ".oxfmtrc.json",
   "config/knip.jsonc",
-  "config/release-surfaces.json",
   ".github/workflows/ci.yml",
 ]);
 
@@ -114,6 +107,16 @@ function siblingScriptTests(file, root) {
   return matches;
 }
 
+function changedPaths(git, base) {
+  const paths = [
+    ["diff", "--name-only", "--no-renames", "-z", `${base}...HEAD`],
+    ["diff", "--name-only", "--no-renames", "-z"],
+    ["diff", "--cached", "--name-only", "--no-renames", "-z"],
+    ["ls-files", "--others", "--exclude-standard", "-z"],
+  ].flatMap((args) => git(...args).split("\0"));
+  return [...new Set(paths.filter(Boolean))].sort();
+}
+
 export function affectedSelection(args, root) {
   let base;
   const seen = new Set();
@@ -174,9 +177,9 @@ export function affectedSelection(args, root) {
     [mergeBase] = bases;
   }
 
-  // The maintained helper unions NUL-delimited committed, working, staged and
+  // This unions NUL-delimited committed, working, staged and
   // untracked paths; --no-renames keeps both sides, including deletions.
-  const files = changedReleasePaths(mergeBase ?? head, root);
+  const files = changedPaths(git, mergeBase ?? head);
   const reasons = [];
   const scopes = new Set();
   const extraChecks = new Set();
@@ -187,24 +190,9 @@ export function affectedSelection(args, root) {
   let needsContracts = false;
   let needsFallow = false;
 
-  let manifest;
-  try {
-    manifest = readReleaseSurfaceManifest(root);
-    const problems = validateReleaseSurfaceManifest(manifest, maintainedReleasePaths(root), root);
-    if (problems.length) reasons.push(`release ownership: ${problems[0]}`);
-  } catch (error) {
-    reasons.push(`release ownership unavailable: ${error.message}`);
-  }
-
   for (const file of files) {
     if (fullFallbackExactPaths.has(file) || file.startsWith("patches/")) {
       reasons.push(`full preflight required for ${JSON.stringify(file)}`);
-      continue;
-    }
-
-    const classification = manifest ? classifyReleasePath(file, manifest) : { surfaces: [] };
-    if (classification.surfaces.length === 0) {
-      reasons.push(`unclassified path ${JSON.stringify(file)}`);
       continue;
     }
 
@@ -279,11 +267,6 @@ export function affectedSelection(args, root) {
       const pkgDir = file.split("/")[1];
       if (pkgDir === "cli" || pkgDir === "sdk") {
         extraChecks.add("npm-packages");
-        if (pkgDir === "cli") {
-          for (const testFile of siblingScriptTests("scripts/release-identities.mjs", root)) {
-            scriptTests.add(testFile);
-          }
-        }
       } else if (pkgDir === "n8n-nodes-openpost") {
         extraChecks.add("n8n-package");
       } else if (pkgDir === "plan-catalog") {
@@ -303,14 +286,6 @@ export function affectedSelection(args, root) {
     }
     if (file.startsWith("scripts/")) {
       for (const testFile of siblingScriptTests(file, root)) scriptTests.add(testFile);
-      if (
-        /^scripts\/(?:release|mobile-release|next-release-version|published-release-tag|check-release-workflows)/.test(
-          file,
-        )
-      ) {
-        extraChecks.add("release-version");
-        extraChecks.add("workflows");
-      }
       if (
         /^scripts\/(?:tasks|affected-checks|check-build-graph|frontend-vite-build|package-frontend|sync-assets)/.test(
           file,
@@ -352,10 +327,6 @@ export function affectedSelection(args, root) {
       extraChecks.add("provider-facts");
       continue;
     }
-    if (file.startsWith("config/mcp/")) {
-      extraChecks.add("mcp-registry");
-      continue;
-    }
     if (file === "config/compatibility-surfaces.json") {
       extraChecks.add("compatibility");
       continue;
@@ -376,6 +347,7 @@ export function affectedSelection(args, root) {
       extraChecks.add("workflows");
       continue;
     }
+    reasons.push(`unclassified path ${JSON.stringify(file)}`);
   }
 
   const pkgImpact = resolvePackageImpact(changedPackages, root);

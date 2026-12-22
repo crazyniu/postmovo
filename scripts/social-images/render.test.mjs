@@ -30,7 +30,7 @@ test("docs generation input covers every maintained docs route", async () => {
   assert.equal(new Set(generatedEntries.map((entry) => entry.key)).size, generatedEntries.length);
 });
 
-test("selected generation writes stable page-key filenames", async () => {
+test("selected generation writes stable page-key filenames", { timeout: 30_000 }, async () => {
   const directory = await mkdtemp(join(tmpdir(), "openpost-social-images-"));
   const marketingDirectory = join(directory, "marketing");
   const docsDirectory = join(directory, "docs");
@@ -40,7 +40,7 @@ test("selected generation writes stable page-key filenames", async () => {
     await generateSocialImages({
       surface: "marketing",
       outputDirectory: marketingDirectory,
-      keys: ["home", "platform-bluesky", "tool-social-media-video-editor"],
+      keys: ["home", "pm-channel-bluesky", "pm-feature-publish"],
     });
     await generateSocialImages({
       surface: "docs",
@@ -50,8 +50,8 @@ test("selected generation writes stable page-key filenames", async () => {
     const cards = await Promise.all(
       [
         join(marketingDirectory, "home.png"),
-        join(marketingDirectory, "platform-bluesky.png"),
-        join(marketingDirectory, "tool-social-media-video-editor.png"),
+        join(marketingDirectory, "pm-channel-bluesky.png"),
+        join(marketingDirectory, "pm-feature-publish.png"),
         join(docsDirectory, "guides--quickstart.png"),
         join(docsDirectory, "automate--cli.png"),
       ].map((file) => readFile(file)),

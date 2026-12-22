@@ -91,9 +91,8 @@
       "customer_or_provider": "Dependency and infrastructure providers publish fixes for the components they maintain; customers report suspected vulnerabilities privately.",
       "evidence": [
         "scripts/security-check.sh",
-        "scripts/release.mjs",
         ".github/workflows/ci.yml",
-        ".github/workflows/release.yml",
+        ".github/workflows/deploy-app.yml",
         ".github/SECURITY.md"
       ]
     },
