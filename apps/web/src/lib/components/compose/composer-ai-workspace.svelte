@@ -34,7 +34,7 @@
 	generationMessage={ai.aiGenerationMessage}
 	destinationSummary={accounts.length === 1
 		? m.compose_ai_destination_summary_one({ count: accounts.length })
-		: m.compose_ai_destination_summary_many({ count: accounts.length })}
+		: m.theme_preview_channels({ count: accounts.length })}
 	voiceSummary={m.compose_ai_writing_as({ voice: ai.aiVoiceName })}
 	loadingOpportunities={ai.aiOpportunityLoading}
 	opportunityLoadingMessage={ai.aiOpportunitySlow

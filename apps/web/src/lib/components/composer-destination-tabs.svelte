@@ -113,7 +113,7 @@
 			class="destination-tabs-scrollbar w-full min-w-0 justify-start gap-1 overflow-x-auto"
 			style={fadeMask ? `mask-image:${fadeMask};-webkit-mask-image:${fadeMask}` : undefined}
 			onscroll={measureOverflow}
-			aria-label={m.common_destinations()}
+			aria-label={m.postmovo_sidebar_channels()}
 		>
 			<TabsTrigger id="composer-destination-all" value="all" class="max-w-full flex-none px-3">
 				{m.compose_all_channels()}

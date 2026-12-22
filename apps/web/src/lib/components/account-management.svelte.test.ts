@@ -589,10 +589,10 @@ it('keeps individual Zernio disconnect separate from key removal and native sett
 	);
 	await drawer.getByRole('button', { name: 'Cancel' }).click();
 	await actions.click();
-	await page.getByRole('menuitem', { name: 'Disconnect this destination' }).click();
+	await page.getByRole('menuitem', { name: 'Disconnect this channel' }).click();
 	const confirmation = page.getByRole('dialog', { name: /Disconnect/ });
 	await expect.element(confirmation).toHaveTextContent(/keeps its Zernio key/);
-	await confirmation.getByRole('button', { name: 'Disconnect this destination' }).click();
+	await confirmation.getByRole('button', { name: 'Disconnect this channel' }).click();
 	expect(remove).toHaveBeenCalledWith('/accounts/{account_id}', {
 		params: { path: { account_id: 'local' } }
 	});

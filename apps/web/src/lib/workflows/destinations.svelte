@@ -61,7 +61,8 @@
 
 <fieldset class="min-w-0 space-y-3" aria-describedby={issue ? `${uid}-error` : undefined}>
 	<legend class="mb-2 text-sm font-medium"
-		>{m.common_destinations()} <span aria-hidden="true" class="text-destructive">*</span></legend
+		>{m.postmovo_sidebar_channels()}
+		<span aria-hidden="true" class="text-destructive">*</span></legend
 	>
 	{#if issue}<p
 			id={`${uid}-error`}

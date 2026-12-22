@@ -70,7 +70,7 @@
 <div class="space-y-4">
 	{#if publication.renditions?.length}
 		<h4 class="text-xs font-medium text-muted-foreground">
-			{m.common_destinations()}
+			{m.postmovo_sidebar_channels()}
 		</h4>
 		{#each publication.renditions as rendition (rendition.id)}
 			{@const account = accounts.find((account) => account.id === rendition.social_account_id)}

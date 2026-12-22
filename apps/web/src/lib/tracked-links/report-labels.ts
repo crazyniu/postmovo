@@ -34,7 +34,7 @@ export function dimensionLabel(dimension: BreakdownDimension): string {
 		case 'os':
 			return m.links_by_os();
 		case 'target':
-			return m.common_destinations();
+			return m.postmovo_sidebar_channels();
 		case 'hour':
 			return m.links_by_hour();
 	}

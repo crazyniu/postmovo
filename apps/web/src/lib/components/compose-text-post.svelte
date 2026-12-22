@@ -5927,7 +5927,7 @@
 					{/if}
 				{/each}
 				{#if selectedAccounts.length > 0}
-					<section class="mb-3" aria-label={m.common_destinations()}>
+					<section class="mb-3" aria-label={m.postmovo_sidebar_channels()}>
 						<div class="flex items-center border-b">
 							<ComposerDestinationTabs
 								accounts={selectedAccounts}
