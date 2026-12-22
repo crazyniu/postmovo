@@ -2,11 +2,12 @@
 	import { page } from '$app/state';
 	import ChevronsRight from '@lucide/svelte/icons/chevrons-right';
 	import AgentIcon from './AgentIcon.svelte';
+	import BlockWordmark from './BlockWordmark.svelte';
 	import ChannelTile from './ChannelTile.svelte';
 	import { fill, localize, messages } from './i18n';
 	import { splitLocalePath } from './i18n/locales';
 	import LanguageMenu from './LanguageMenu.svelte';
-	import { play, reveal } from './motion';
+	import { reveal } from './motion';
 	import { usd } from './pricing';
 	import {
 		agents,
@@ -50,25 +51,11 @@
 		{ href: localize('/refunds'), label: t.links.refunds }
 	]);
 	const year = 2026;
-	// The home page ends with its own call to sign up, so there the band keeps only the wordmark.
+	// The home page ends with its own call to sign up.
 	const onHome = $derived(splitLocalePath(page.url.pathname).path === '/');
-	const letters = [...'postmovo'];
 </script>
 
-<!-- The big wordmark that closes every page. Its letters rise one after another when the band
-     scrolls into view, and each lifts under the pointer. It is decoration: the name is already
-     in the footer below. -->
-{#snippet wordmark()}
-	<div class="pm-ready-mark" aria-hidden="true" use:play>
-		{#each letters as letter, index (index)}<span style:--i={index}>{letter}</span>{/each}
-	</div>
-{/snippet}
-
-{#if onHome}
-	<div class="pm-site pm-ready pm-ready--bare">
-		{@render wordmark()}
-	</div>
-{:else}
+{#if !onHome}
 	<section class="pm-site pm-ready" aria-labelledby="pm-ready-title">
 		<div class="pm-ready-copy" use:reveal>
 			<h2 id="pm-ready-title">{t.ready.title}</h2>
@@ -79,10 +66,10 @@
 				>{fill(nav.signup, { price: usd(0) })}<ChevronsRight aria-hidden="true" /></a
 			>
 		</div>
-		{@render wordmark()}
 	</section>
 {/if}
 <footer class="pm-site pm-footer">
+	<div class="pm-footer-mark"><BlockWordmark /></div>
 	<div class="pm-footer-grid">
 		<div class="pm-footer-brand">
 			<a class="pm-footer-logo" href={localize('/')} aria-label={nav.home}>
@@ -141,7 +128,7 @@
 		overflow: hidden;
 		background: #1c1c1c;
 		border-radius: 40px 40px 0 0;
-		padding: 110px 24px 0;
+		padding: 110px 24px;
 		text-align: center;
 	}
 	.pm-ready h2 {
@@ -153,54 +140,26 @@
 		font-size: 18px;
 		line-height: 1.45;
 	}
-	.pm-ready--bare {
-		padding-top: 56px;
-	}
-	.pm-ready--bare .pm-ready-mark {
-		margin-top: 0;
-	}
-	/* The whole word shows, descender included; the band ends a little below it. */
-	.pm-ready-mark {
-		display: flex;
-		justify-content: center;
-		margin: 18px auto 0;
-		padding-bottom: 0.1em;
-		font-family: var(--pm-font-display);
-		font-weight: 800;
-		font-size: min(19.5vw, 290px);
-		line-height: 1.12;
-		letter-spacing: -0.06em;
-		color: #d65cfb;
-		user-select: none;
-		/* The letters come up from below this box, so it cuts them off until they arrive. */
-		overflow: hidden;
-	}
-	.pm-ready-mark span {
-		display: block;
-		transition:
-			translate 0.45s var(--pm-spring),
-			color 0.3s;
-	}
-	.pm-ready-mark:global([data-armed]:not([data-seen])) span {
-		translate: 0 105%;
-	}
-	.pm-ready-mark:global([data-seen]) span {
-		animation: pm-mark-rise 0.95s var(--pm-spring) calc(var(--i) * 70ms) backwards;
-	}
-	@keyframes pm-mark-rise {
-		from {
-			translate: 0 105%;
-		}
-	}
-	@media (hover: hover) {
-		.pm-ready-mark span:hover {
-			translate: 0 -0.05em;
-			color: #e48bff;
-		}
-	}
 	.pm-footer {
+		position: relative;
 		background: var(--pm-bg);
 		padding: 72px 0 32px;
+	}
+	/* The name in blocks lies behind the link columns, just above the bottom row, and fades out
+	   upwards. */
+	.pm-footer-mark {
+		position: absolute;
+		inset: auto 0 108px;
+		max-width: 1280px;
+		margin-inline: auto;
+		padding-inline: 32px;
+		opacity: 0.34;
+		mask-image: linear-gradient(to top, #000 30%, rgb(0 0 0 / 0.35));
+		pointer-events: none;
+	}
+	.pm-footer-grid,
+	.pm-footer-bottom {
+		position: relative;
 	}
 	.pm-footer-grid {
 		max-width: 1280px;
@@ -297,8 +256,16 @@
 	}
 	@media (max-width: 560px) {
 		.pm-ready {
-			padding-top: 72px;
+			padding-block: 72px;
 			border-radius: 28px 28px 0 0;
+		}
+		/* A phone's columns fill the whole width, so the name closes the page below them. */
+		.pm-footer {
+			padding-bottom: calc(32px + 22vw);
+		}
+		.pm-footer-mark {
+			bottom: 20px;
+			padding-inline: 20px;
 		}
 		.pm-footer-grid {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
