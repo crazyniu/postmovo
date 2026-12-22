@@ -786,7 +786,6 @@
 						{workspaceId}
 						{accept}
 						maxFiles={Math.max(1, maxSelection - selectedIDs.length)}
-						retentionClass={purpose === 'media_library' ? 'library' : 'temporary'}
 						tagId={uploadTagID()}
 						{videoConstraints}
 						{initialFiles}
