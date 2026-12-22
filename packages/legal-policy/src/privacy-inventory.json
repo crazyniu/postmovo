@@ -394,18 +394,6 @@
   ],
   "browser_storage": [
     {
-      "id": "local-video-project-outbox",
-      "technology": "IndexedDB",
-      "owner": "OpenPost Video Editor cloud sync",
-      "identifier_kind": "exact",
-      "identifier": "openpost-video-project-sync",
-      "purpose": "Keeps authored project mutations until the managed service accepts them, including while the browser is offline.",
-      "scope": "Application origin and browser profile; the mutation-outbox-v1 record includes Workspace and project identifiers.",
-      "duration": "Each entry is removed after the server accepts it, or when site data is cleared.",
-      "necessity": "strictly_necessary",
-      "source_refs": ["apps/web/src/lib/video-editor/cloud/project-repository.ts"]
-    },
-    {
       "id": "composer-unsaved-drafts",
       "technology": "IndexedDB",
       "owner": "OpenPost composer",
@@ -416,54 +404,6 @@
       "duration": "Each record is removed once the server confirms the save, after 7 days, on sign-out, or when site data is cleared.",
       "necessity": "strictly_necessary",
       "source_refs": ["apps/web/src/lib/composer/unsaved-draft-storage.ts"]
-    },
-    {
-      "id": "local-video-project-device-id",
-      "technology": "localStorage",
-      "owner": "OpenPost Video Editor cloud sync",
-      "identifier_kind": "exact",
-      "identifier": "openpost:video-project-device-id:v1",
-      "purpose": "Labels revision authorship and conflict branches with a stable browser installation identifier.",
-      "scope": "Application origin and browser profile.",
-      "duration": "Until site data is cleared.",
-      "necessity": "functional",
-      "source_refs": ["apps/web/src/lib/video-editor/cloud/project-repository.ts"]
-    },
-    {
-      "id": "local-video-project-import-ids",
-      "technology": "localStorage",
-      "owner": "OpenPost Video Editor cloud import",
-      "identifier_kind": "exact",
-      "identifier": "openpost:video-project-local-imports:v1",
-      "purpose": "Keeps one generated cloud project ID for each Workspace and Local-only project pair so a resumed import updates the same Cloud Video Project instead of creating a duplicate.",
-      "scope": "Application origin and current browser profile; keys contain Workspace and Local-only project IDs, and values are generated cloud project IDs.",
-      "duration": "Until site data is cleared.",
-      "necessity": "functional",
-      "source_refs": ["apps/web/src/lib/video-editor/cloud/import-local-project.ts"]
-    },
-    {
-      "id": "local-video-project-offline-cache",
-      "technology": "Cache Storage",
-      "owner": "OpenPost Video Editor cloud sync",
-      "identifier_kind": "exact",
-      "identifier": "openpost-cloud-video-projects-v1",
-      "purpose": "Keeps a validated Cloud Video Project document and its required source media available when the user chooses offline access.",
-      "scope": "Application origin and current browser profile; entries are separated by Workspace, project, and media ID.",
-      "duration": "Until the user removes the offline copy, signs out, or clears site data.",
-      "necessity": "functional",
-      "source_refs": ["apps/web/src/lib/video-editor/cloud/offline-project-cache.ts"]
-    },
-    {
-      "id": "local-video-project-outbox-store",
-      "technology": "IndexedDB",
-      "owner": "OpenPost Video Editor cloud sync",
-      "identifier_kind": "exact",
-      "identifier": "state",
-      "purpose": "Stores the mutation-outbox-v1 record inside the openpost-video-project-sync database while authored Cloud Video Project changes are waiting for the managed service.",
-      "scope": "Application origin and current browser profile; the record includes Workspace and project identifiers.",
-      "duration": "Accepted mutations are removed from the record. The database is removed on sign-out or when site data is cleared.",
-      "necessity": "strictly_necessary",
-      "source_refs": ["apps/web/src/lib/video-editor/cloud/project-repository.ts"]
     },
     {
       "id": "cookie-session",
@@ -522,8 +462,8 @@
       "duration": "Seven days after the last sidebar change or until site data is cleared.",
       "necessity": "functional",
       "source_refs": [
-        "apps/web/src/lib/components/ui/sidebar/constants.ts",
-        "apps/web/src/lib/components/ui/sidebar/sidebar-provider.svelte"
+        "packages/ui/src/lib/components/sidebar/constants.ts",
+        "packages/ui/src/lib/components/sidebar/sidebar-provider.svelte"
       ]
     },
     {
@@ -565,6 +505,18 @@
         "apps/marketing/src/routes/+layout.svelte",
         "apps/marketing/src/app.html"
       ]
+    },
+    {
+      "id": "local-hidden-areas",
+      "technology": "localStorage",
+      "owner": "PostMovo application shell",
+      "identifier_kind": "exact",
+      "identifier": "postmovo.hidden-areas",
+      "purpose": "Remembers which areas this instance hides, so they do not appear for a moment while the application loads.",
+      "scope": "Application origin and browser profile.",
+      "duration": "Until site data is cleared.",
+      "necessity": "functional",
+      "source_refs": ["apps/web/src/lib/postmovo/hidden-area-guard.svelte"]
     },
     {
       "id": "local-sidebar-calendar",
@@ -760,249 +712,6 @@
       "source_refs": ["apps/web/src/routes/accounts/callback/+page.svelte"]
     },
     {
-      "id": "local-image-tools",
-      "technology": "localStorage",
-      "owner": "OpenPost Image Editor",
-      "identifier_kind": "exact",
-      "identifier": "openpost-image-editor-tools-v1",
-      "purpose": "Keeps Image Editor tool sizes, tolerances, smoothing, pressure, sampling, and related preferences.",
-      "scope": "Application origin and public Image Editor on that origin.",
-      "duration": "Until preferences are replaced or site data is cleared.",
-      "necessity": "functional",
-      "source_refs": ["apps/web/src/lib/image-editor/components/image-editor-shell.svelte"]
-    },
-    {
-      "id": "local-image-first-edit",
-      "technology": "localStorage",
-      "owner": "OpenPost Image Editor",
-      "identifier_kind": "exact",
-      "identifier": "openpost-image-editor-first-edit-v1",
-      "purpose": "Records that first-edit guidance was dismissed.",
-      "scope": "Application origin and public Image Editor on that origin.",
-      "duration": "Until site data is cleared.",
-      "necessity": "functional",
-      "source_refs": ["apps/web/src/lib/image-editor/components/image-editor-shell.svelte"]
-    },
-    {
-      "id": "local-image-colors",
-      "technology": "localStorage",
-      "owner": "OpenPost Image Editor",
-      "identifier_kind": "exact",
-      "identifier": "openpost-image-editor-recent-colors-v1",
-      "purpose": "Keeps up to eight recent Image Editor color choices.",
-      "scope": "Application origin and public Image Editor on that origin.",
-      "duration": "Until colors are replaced or site data is cleared.",
-      "necessity": "functional",
-      "source_refs": [
-        "apps/web/src/lib/image-editor/editor.svelte.ts",
-        "apps/web/src/lib/image-editor/components/image-editor-shell.svelte"
-      ]
-    },
-    {
-      "id": "local-image-layout",
-      "technology": "localStorage",
-      "owner": "OpenPost Image Editor",
-      "identifier_kind": "exact",
-      "identifier": "openpost-image-editor-layout-v1",
-      "purpose": "Keeps Image Editor asset, inspector, and layer panel sizes.",
-      "scope": "Application origin and public Image Editor on that origin.",
-      "duration": "Until layout values are replaced or site data is cleared.",
-      "necessity": "functional",
-      "source_refs": ["apps/web/src/lib/image-editor/components/image-editor-shell.svelte"]
-    },
-    {
-      "id": "local-image-edit-layers-user-sized",
-      "technology": "localStorage",
-      "owner": "OpenPost Image Editor",
-      "identifier_kind": "exact",
-      "identifier": "openpost-image-editor-edit-layers-user-sized-v2",
-      "purpose": "Records whether the Image Editor Edit workspace layer pane has a user-chosen height.",
-      "scope": "Application origin and public Image Editor on that origin.",
-      "duration": "Until the Edit workspace layout is reset or site data is cleared.",
-      "necessity": "functional",
-      "source_refs": ["apps/web/src/lib/image-editor/components/image-editor-shell.svelte"]
-    },
-    {
-      "id": "local-image-color-layers-height",
-      "technology": "localStorage",
-      "owner": "OpenPost Image Editor",
-      "identifier_kind": "exact",
-      "identifier": "openpost-image-editor-color-layers-height-v1",
-      "purpose": "Keeps the user-chosen Image Editor Color workspace layer pane height.",
-      "scope": "Application origin and public Image Editor on that origin.",
-      "duration": "Until the Color workspace layout is reset or site data is cleared.",
-      "necessity": "functional",
-      "source_refs": ["apps/web/src/lib/image-editor/components/image-editor-shell.svelte"]
-    },
-    {
-      "id": "local-image-view",
-      "technology": "localStorage",
-      "owner": "OpenPost Image Editor",
-      "identifier_kind": "exact",
-      "identifier": "openpost-image-editor-view-v1",
-      "purpose": "Keeps Image Editor snapping, rulers, guides, and grid preferences.",
-      "scope": "Application origin and public Image Editor on that origin.",
-      "duration": "Until view values are replaced or site data is cleared.",
-      "necessity": "functional",
-      "source_refs": ["apps/web/src/lib/image-editor/components/image-editor-shell.svelte"]
-    },
-    {
-      "id": "local-video-editor-sections",
-      "technology": "localStorage",
-      "owner": "OpenPost Video Editor",
-      "identifier_kind": "exact",
-      "identifier": "openpost.editor-sections.v1",
-      "purpose": "Remembers which editor panel sections are open or collapsed.",
-      "scope": "Application origin.",
-      "duration": "Until preferences are replaced or site data is cleared.",
-      "necessity": "functional",
-      "source_refs": ["apps/web/src/lib/components/editor-density/section-state.ts"]
-    },
-    {
-      "id": "local-video-editor-new-video-storage",
-      "technology": "localStorage",
-      "owner": "OpenPost Video Editor",
-      "identifier_kind": "exact",
-      "identifier": "openpost:video-editor:new-video-storage",
-      "purpose": "Remembers whether new videos are saved to OpenPost or to this device.",
-      "scope": "Application origin.",
-      "duration": "Until preferences are replaced or site data is cleared.",
-      "necessity": "functional",
-      "source_refs": ["apps/web/src/lib/video-editor/project/project-operations.ts"]
-    },
-    {
-      "id": "local-video-editor-export-speed",
-      "technology": "localStorage",
-      "owner": "OpenPost Video Editor",
-      "identifier_kind": "exact",
-      "identifier": "openpost:video-editor:export-speed",
-      "purpose": "Remembers how fast exports ran on this device so the export time estimate matches it.",
-      "scope": "Application origin.",
-      "duration": "Until site data is cleared.",
-      "necessity": "functional",
-      "source_refs": ["apps/web/src/lib/video-editor/export/export-speed.ts"]
-    },
-    {
-      "id": "cache-video-editor-cloud-posters",
-      "technology": "Cache Storage",
-      "owner": "OpenPost Video Editor",
-      "identifier_kind": "exact",
-      "identifier": "openpost-cloud-video-project-posters-v1",
-      "purpose": "Keeps poster frames of Cloud Video Projects for the project list on this device.",
-      "scope": "Application origin and the signed-in Workspace.",
-      "duration": "Until the project is deleted, the poster is replaced, or site data is cleared.",
-      "necessity": "functional",
-      "source_refs": ["apps/web/src/lib/video-editor/cloud/project-poster-cache.ts"]
-    },
-    {
-      "id": "local-video-editor-poster-signatures",
-      "technology": "localStorage",
-      "owner": "OpenPost Video Editor",
-      "identifier_kind": "prefix",
-      "identifier": "openpost:video-editor:poster:",
-      "purpose": "Records which project version each poster frame was made from, so posters are only regenerated after edits.",
-      "scope": "Application origin.",
-      "duration": "Until the project changes or site data is cleared.",
-      "necessity": "functional",
-      "source_refs": ["apps/web/src/lib/video-editor/project/project-poster-runtime.ts"]
-    },
-    {
-      "id": "local-video-playback",
-      "technology": "localStorage",
-      "owner": "OpenPost Video Editor",
-      "identifier_kind": "exact",
-      "identifier": "openpost-video-editor-playback",
-      "purpose": "Keeps the Video Editor preview zoom, monitor volume, mute and safe-area overlay settings.",
-      "scope": "Application origin and current browser profile.",
-      "duration": "Until the settings are replaced or site data is cleared.",
-      "necessity": "functional",
-      "source_refs": ["apps/web/src/lib/video-editor/preview/playback-settings.svelte.ts"]
-    },
-    {
-      "id": "local-video-color-scope-view",
-      "technology": "localStorage",
-      "owner": "OpenPost Video Editor",
-      "identifier_kind": "exact",
-      "identifier": "timeline:scopes:stackLayout",
-      "purpose": "Keeps the user's selected Color scope, such as RGB Parade, waveform, vectorscope, or histogram.",
-      "scope": "Application origin and current browser profile.",
-      "duration": "Until the scope is replaced or site data is cleared.",
-      "necessity": "functional",
-      "source_refs": ["apps/web/src/lib/video-editor/components/color-scopes.svelte"]
-    },
-    {
-      "id": "local-video-color-scope-layout",
-      "technology": "localStorage",
-      "owner": "OpenPost Video Editor",
-      "identifier_kind": "exact",
-      "identifier": "timeline:scopes:layout",
-      "purpose": "Keeps the Color scopes in the single-scope or grid layout the user last selected.",
-      "scope": "Application origin and current browser profile.",
-      "duration": "Until the layout is replaced or site data is cleared.",
-      "necessity": "functional",
-      "source_refs": ["apps/web/src/lib/video-editor/components/color-scopes.svelte"]
-    },
-    {
-      "id": "local-video-grade-presets",
-      "technology": "localStorage",
-      "owner": "OpenPost Video Editor",
-      "identifier_kind": "exact",
-      "identifier": "openpost-video-editor-grade-presets",
-      "purpose": "Keeps the user's named color-grade presets for reuse across browser-local Video Editor projects.",
-      "scope": "Application origin and current browser profile; at most 64 presets.",
-      "duration": "Until a preset is removed or replaced, or site data is cleared.",
-      "necessity": "functional",
-      "source_refs": ["apps/web/src/lib/video-editor/effects/color-grade-presets.ts"]
-    },
-    {
-      "id": "local-video-effect-presets",
-      "technology": "localStorage",
-      "owner": "OpenPost Video Editor",
-      "identifier_kind": "exact",
-      "identifier": "openpost-video-editor-effect-presets",
-      "purpose": "Keeps the user's named visual-effect presets for reuse across browser-local Video Editor projects.",
-      "scope": "Application origin and current browser profile; the stored catalogue and each preset are size-bounded.",
-      "duration": "Until a preset is removed or replaced, or site data is cleared.",
-      "necessity": "functional",
-      "source_refs": ["apps/web/src/lib/video-editor/effects/effect-presets.ts"]
-    },
-    {
-      "id": "local-video-diagnostics",
-      "technology": "localStorage",
-      "owner": "OpenPost Video Editor",
-      "identifier_kind": "exact",
-      "identifier": "openpost-video-editor-diagnostics",
-      "purpose": "Keeps the user's performance-overlay and clip-timing-overlay choices. It does not store project names, media identifiers, clip labels, or file paths.",
-      "scope": "Application origin and current browser profile.",
-      "duration": "Until the choices are replaced or site data is cleared.",
-      "necessity": "functional",
-      "source_refs": ["apps/web/src/lib/video-editor/preview/diagnostics.svelte.ts"]
-    },
-    {
-      "id": "local-video-voiceover",
-      "technology": "localStorage",
-      "owner": "OpenPost Video Editor voiceover recorder",
-      "identifier_kind": "exact",
-      "identifier": "openpost-video-editor-voiceover-v1",
-      "purpose": "Keeps voiceover input, noise suppression, automatic gain, timeline mute, and sync-offset preferences. It does not store recorded audio.",
-      "scope": "Application origin and current browser profile.",
-      "duration": "Until the preferences are replaced or site data is cleared.",
-      "necessity": "functional",
-      "source_refs": ["apps/web/src/lib/video-editor/recorder/voiceover-recorder.svelte.ts"]
-    },
-    {
-      "id": "local-video-easing-presets",
-      "technology": "localStorage",
-      "owner": "OpenPost Video Editor",
-      "identifier_kind": "exact",
-      "identifier": "openpost-video-editor-easing-presets",
-      "purpose": "Keeps the user's named cubic-Bezier and spring easing presets for reuse across browser-local Video Editor projects.",
-      "scope": "Application origin and current browser profile.",
-      "duration": "Until a preset is removed or replaced, or site data is cleared.",
-      "necessity": "functional",
-      "source_refs": ["apps/web/src/lib/video-editor/timeline/custom-easing-presets.ts"]
-    },
-    {
       "id": "local-posthog-analytics",
       "technology": "localStorage",
       "owner": "PostHog browser analytics SDK",
@@ -1075,114 +784,6 @@
       "source_refs": ["apps/web/src/lib/editor-handoff.ts"]
     },
     {
-      "id": "session-image-export-resume",
-      "technology": "sessionStorage",
-      "owner": "OpenPost Image Editor",
-      "identifier_kind": "prefix",
-      "identifier": "openpost-image-editor-export-v1:",
-      "purpose": "Resumes a multi-page Image Editor save or attachment without re-uploading successful pages.",
-      "scope": "Application origin and current tab; suffix contains design ID, export mode, and format.",
-      "duration": "Removed after the export is cleared or when the tab session ends or site data is cleared.",
-      "necessity": "strictly_necessary",
-      "source_refs": ["apps/web/src/lib/image-editor/components/image-editor-shell.svelte"]
-    },
-    {
-      "id": "idb-image-editor",
-      "technology": "IndexedDB",
-      "owner": "OpenPost Image Editor",
-      "identifier_kind": "exact",
-      "identifier": "openpost-studio",
-      "purpose": "Stores unsynced authenticated recovery documents and public Image Editor designs and media in the documents, guest-designs, and guest-media object stores.",
-      "scope": "Application origin; browser profile. The original database name is retained for compatibility.",
-      "duration": "Authenticated recovery becomes unusable after seven days and is removed on a later load; a newer recovery or explicit clear can remove it sooner. Guest designs remain until the user deletes them, the browser evicts data, or site data is cleared.",
-      "necessity": "functional",
-      "source_refs": ["apps/web/src/lib/image-editor/local-persistence.ts"]
-    },
-    {
-      "id": "idb-image-documents-store",
-      "technology": "IndexedDB",
-      "owner": "OpenPost Image Editor",
-      "identifier_kind": "exact",
-      "identifier": "documents",
-      "purpose": "Stores authenticated unsynced Image Editor recovery documents inside the openpost-studio database.",
-      "scope": "Application origin; openpost-studio database.",
-      "duration": "A recovery becomes unusable after seven days and is removed on a later load. A newer recovery, explicit clear, browser eviction, or site-data clearing can remove it sooner.",
-      "necessity": "functional",
-      "source_refs": ["apps/web/src/lib/image-editor/local-persistence.ts"]
-    },
-    {
-      "id": "idb-image-guest-designs-store",
-      "technology": "IndexedDB",
-      "owner": "OpenPost Image Editor",
-      "identifier_kind": "exact",
-      "identifier": "guest-designs",
-      "purpose": "Stores public Image Editor design documents inside the openpost-studio database.",
-      "scope": "Application origin; openpost-studio database.",
-      "duration": "Until the user deletes the design, the browser evicts data, or site data is cleared.",
-      "necessity": "functional",
-      "source_refs": ["apps/web/src/lib/image-editor/local-persistence.ts"]
-    },
-    {
-      "id": "idb-image-guest-media-store",
-      "technology": "IndexedDB",
-      "owner": "OpenPost Image Editor",
-      "identifier_kind": "exact",
-      "identifier": "guest-media",
-      "purpose": "Indexes public Image Editor media and its IndexedDB or OPFS storage location inside the openpost-studio database.",
-      "scope": "Application origin; openpost-studio database.",
-      "duration": "Until the linked guest design or media is deleted, the browser evicts data, or site data is cleared.",
-      "necessity": "functional",
-      "source_refs": ["apps/web/src/lib/image-editor/local-persistence.ts"]
-    },
-    {
-      "id": "idb-video-library",
-      "technology": "IndexedDB",
-      "owner": "OpenPost Video Editor",
-      "identifier_kind": "exact",
-      "identifier": "openpost-video-library",
-      "purpose": "Stores saved elements, reusable blocks, copied source files, favorites, collections, and recent use on this device.",
-      "scope": "Application origin and browser profile; records are separated by Workspace or local-only use.",
-      "duration": "Until the user removes a library item, the browser evicts the database, or site data is cleared.",
-      "necessity": "functional",
-      "source_refs": ["apps/web/src/lib/video-editor/library/repository.ts"]
-    },
-    {
-      "id": "idb-video-library-entries",
-      "technology": "IndexedDB",
-      "owner": "OpenPost Video Editor",
-      "identifier_kind": "exact",
-      "identifier": "entries",
-      "purpose": "Stores reusable library records and their copied source files inside the openpost-video-library database.",
-      "scope": "Application origin; openpost-video-library database, separated by Workspace or local-only use.",
-      "duration": "Until the user removes the library item, the browser evicts the database, or site data is cleared.",
-      "necessity": "functional",
-      "source_refs": ["apps/web/src/lib/video-editor/library/repository.ts"]
-    },
-    {
-      "id": "idb-video-editor-handles",
-      "technology": "IndexedDB",
-      "owner": "OpenPost Video Editor",
-      "identifier_kind": "exact",
-      "identifier": "openpost-video-handles-db",
-      "purpose": "Stores browser permission handles and metadata for local Video Editor workspaces, media, and project folders so the editor can reopen user-selected files.",
-      "scope": "Application origin and browser profile; access remains subject to browser file-permission checks.",
-      "duration": "Until the user removes the related workspace, media, or project, the browser evicts the database, or site data is cleared.",
-      "necessity": "functional",
-      "source_refs": ["apps/web/src/lib/video-editor/workspace-fs/handles-db.ts"]
-    },
-    {
-      "id": "idb-video-editor-handles-store",
-      "technology": "IndexedDB",
-      "owner": "OpenPost Video Editor",
-      "identifier_kind": "exact",
-      "identifier": "handles",
-      "purpose": "Stores local workspace, media, and project-folder handle records inside the openpost-video-handles-db database.",
-      "scope": "Application origin; openpost-video-handles-db database and the browser profile that granted file access.",
-      "duration": "Until the related record is removed, the browser evicts the database, or site data is cleared.",
-      "necessity": "functional",
-      "source_refs": ["apps/web/src/lib/video-editor/workspace-fs/handles-db.ts"]
-    },
-    {
       "id": "idb-workbox-expiration",
       "technology": "IndexedDB",
       "owner": "Workbox service-worker runtime",
@@ -1207,66 +808,6 @@
       "source_refs": ["apps/web/vite.config.ts"]
     },
     {
-      "id": "opfs-image-media",
-      "technology": "OPFS",
-      "owner": "OpenPost Image Editor",
-      "identifier_kind": "exact",
-      "identifier": "openpost-image-editor-media",
-      "purpose": "Stores browser-local media blobs for public Image Editor designs when OPFS is available.",
-      "scope": "Application origin and browser profile.",
-      "duration": "A media file is removed with its guest design; otherwise it remains until browser eviction or site-data clearing.",
-      "necessity": "functional",
-      "source_refs": ["apps/web/src/lib/image-editor/local-persistence.ts"]
-    },
-    {
-      "id": "opfs-image-media-files",
-      "technology": "OPFS",
-      "owner": "OpenPost Image Editor",
-      "identifier_kind": "prefix",
-      "identifier": "openpost-image-editor-media/",
-      "purpose": "Describes the browser-generated media files stored beneath the Image Editor OPFS root.",
-      "scope": "Application origin and browser profile; one generated filename per guest-media record.",
-      "duration": "A file is removed with its guest design or media; otherwise it remains until browser eviction or site-data clearing.",
-      "necessity": "functional",
-      "source_refs": ["apps/web/src/lib/image-editor/local-persistence.ts"]
-    },
-    {
-      "id": "opfs-cloud-video-exports",
-      "technology": "OPFS",
-      "owner": "OpenPost Video Editor export history",
-      "identifier_kind": "exact",
-      "identifier": "openpost-video-exports",
-      "purpose": "Keeps completed Cloud Video Project exports available to download from this browser.",
-      "scope": "Application origin and browser profile; exports are grouped by Workspace and project.",
-      "duration": "Until the export is deleted, the browser evicts it, or site data is cleared.",
-      "necessity": "functional",
-      "source_refs": ["apps/web/src/lib/video-editor/workspace-fs/export-storage.ts"]
-    },
-    {
-      "id": "opfs-source-transcripts",
-      "technology": "OPFS",
-      "owner": "OpenPost Video Editor and Quick Cut",
-      "identifier_kind": "exact",
-      "identifier": "openpost-source-transcripts",
-      "purpose": "Stores source words, timing, transcription settings, and media identity so Cloud projects can reuse speech analysis in this browser.",
-      "scope": "Application origin and browser profile, separated by user and Workspace.",
-      "duration": "Until the transcript is deleted, the browser evicts it, or site data is cleared.",
-      "necessity": "functional",
-      "source_refs": ["apps/web/src/lib/video-editor/workspace-fs/source-transcripts.ts"]
-    },
-    {
-      "id": "opfs-capability-probe",
-      "technology": "OPFS",
-      "owner": "OpenPost Video Editor capability gate",
-      "identifier_kind": "exact",
-      "identifier": "openpost-capability-probe",
-      "purpose": "Probes OPFS subdirectory create-and-delete support before the video editor loads; removed immediately after the round-trip succeeds.",
-      "scope": "Application origin and browser profile.",
-      "duration": "Removed right after the capability check; a leftover probe from an interrupted check is removed on the next check, and site-data clearing also removes it.",
-      "necessity": "functional",
-      "source_refs": ["apps/web/src/lib/video-editor/gate/browser-capabilities.ts"]
-    },
-    {
       "id": "opfs-video-streams",
       "technology": "OPFS",
       "owner": "OpenPost Video Editor export pipeline",
@@ -1277,70 +818,6 @@
       "duration": "Removed when the export is discarded; files older than 24 hours are removed opportunistically when another streamed output starts; site-data clearing also removes them.",
       "necessity": "strictly_necessary",
       "source_refs": ["apps/web/src/lib/video/stream-target.ts"]
-    },
-    {
-      "id": "opfs-video-editor-cache",
-      "technology": "OPFS",
-      "owner": "OpenPost Video Editor",
-      "identifier_kind": "exact",
-      "identifier": "openpost-video-cache-v1",
-      "purpose": "Caches derived waveform samples and filmstrip frames so local Video Editor projects reopen and scrub without repeating media analysis.",
-      "scope": "Application origin and browser profile; entries are grouped by derived-media kind and local media identifier.",
-      "duration": "Until the browser evicts the cache, site data is cleared, or a later cache version replaces it. The source media remains in the user-selected workspace and does not enter this cache.",
-      "necessity": "functional",
-      "source_refs": ["apps/web/src/lib/video-editor/media/opfs-cache.ts"]
-    },
-    {
-      "id": "opfs-video-interpolation-scratch",
-      "technology": "OPFS",
-      "owner": "OpenPost Video Editor frame interpolation",
-      "identifier_kind": "exact",
-      "identifier": "interpolation-tmp",
-      "purpose": "Temporarily holds generated frame-interpolation output while the editor imports it into the current project.",
-      "scope": "Application origin and current browser profile; one generated file per active interpolation job.",
-      "duration": "The job removes its file after import, cancellation, or failure when possible. Browser eviction or site-data clearing also removes it.",
-      "necessity": "strictly_necessary",
-      "source_refs": [
-        "apps/web/src/lib/video-editor/media/processing/interpolation/frame-interpolation-service.svelte.ts"
-      ]
-    },
-    {
-      "id": "opfs-video-upscale-scratch",
-      "technology": "OPFS",
-      "owner": "OpenPost Video Editor upscaling",
-      "identifier_kind": "exact",
-      "identifier": "upscale-tmp",
-      "purpose": "Temporarily holds generated video-upscale output while the editor imports it into the current project.",
-      "scope": "Application origin and current browser profile; one generated file per active upscale job.",
-      "duration": "The job removes its file after import, cancellation, or failure when possible. Browser eviction or site-data clearing also removes it.",
-      "necessity": "strictly_necessary",
-      "source_refs": [
-        "apps/web/src/lib/video-editor/media/processing/upscale/upscale-service.svelte.ts"
-      ]
-    },
-    {
-      "id": "opfs-video-export-scratch",
-      "technology": "OPFS",
-      "owner": "OpenPost Video Editor export pipeline",
-      "identifier_kind": "exact",
-      "identifier": "openpost-export-scratch",
-      "purpose": "Holds a completed or partial local export when the browser cannot keep the encoded result in memory.",
-      "scope": "Application origin and current browser profile; one randomly named file per OPFS-backed export.",
-      "duration": "Aborted outputs are removed when possible. Completed files older than 24 hours are pruned when another export starts; browser eviction or site-data clearing can remove them sooner.",
-      "necessity": "strictly_necessary",
-      "source_refs": ["apps/web/src/lib/video-editor/media/render-export.ts"]
-    },
-    {
-      "id": "opfs-video-recorder-scratch",
-      "technology": "OPFS",
-      "owner": "OpenPost Video Editor recorder",
-      "identifier_kind": "exact",
-      "identifier": "recorder-scratch",
-      "purpose": "Holds bounded screen, camera, and microphone recording chunks plus recovery manifests until the editor imports or discards the capture.",
-      "scope": "Application origin and current browser profile; generated names are tied to a recorder session when recovery is enabled.",
-      "duration": "Imported, discarded, and rejected captures are removed when possible. Recoverable sessions remain until the user recovers or discards them, the browser evicts them, or site data is cleared.",
-      "necessity": "strictly_necessary",
-      "source_refs": ["apps/web/src/lib/video-editor/recorder/recorder-scratch.ts"]
     },
     {
       "id": "opfs-video-stream-files",
@@ -1401,36 +878,6 @@
       "duration": "Up to 365 days, subject to versioned-cache replacement, entry-count eviction, browser pressure, or site-data clearing.",
       "necessity": "functional",
       "source_refs": ["apps/web/vite.config.ts"]
-    },
-    {
-      "id": "cache-video-transformers-models",
-      "technology": "Cache Storage",
-      "owner": "OpenPost Video Editor local AI tools",
-      "identifier_kind": "exact",
-      "identifier": "transformers-cache",
-      "purpose": "Stores model, tokenizer, and configuration files downloaded for local transcription, captions, semantic and visual search, voice generation, and the on-device editing assistant.",
-      "scope": "Application origin and current browser profile; cache entries are separated by model URL.",
-      "duration": "A model remains until the user clears that local model, the browser evicts it, its version changes, or site data is cleared.",
-      "necessity": "functional",
-      "source_refs": [
-        "apps/web/src/lib/video-editor/agent/storage.ts",
-        "apps/web/src/lib/video-editor/local-ai/model-cache.ts"
-      ]
-    },
-    {
-      "id": "cache-video-onnx-models",
-      "technology": "Cache Storage",
-      "owner": "OpenPost Video Editor local AI tools",
-      "identifier_kind": "exact",
-      "identifier": "openpost-onnx-models-v1",
-      "purpose": "Stores ONNX model files downloaded for local transcription, frame interpolation, and voice generation.",
-      "scope": "Application origin and current browser profile; cache entries are separated by model URL.",
-      "duration": "A model remains until the user clears that local model, the browser evicts it, the cache version changes, or site data is cleared.",
-      "necessity": "functional",
-      "source_refs": [
-        "apps/web/src/lib/video-editor/local-ai/model-cache.ts",
-        "apps/web/src/lib/video-editor/local-ai/model-files.ts"
-      ]
     },
     {
       "id": "cache-workbox-precache",

@@ -307,23 +307,9 @@ removed and rejected. REST paths and bodies, OpenAPI, CLI nouns, database
 columns, and internal identifiers keep the publication/rendition terms; only the
 MCP assistant-facing surface uses post/variant names.
 
-## Registry listing version and compatibility
-
-The `version` in the repository's `config/mcp/server.json` belongs to the immutable **Official MCP Registry listing**. It is not the OpenPost application version and it is not the date-based MCP protocol version negotiated during `initialize`. The application reports its release through `/api/v1/version`; each MCP session reports and validates its negotiated protocol version separately.
-
-OpenPost changes the registry version only when it publishes a new registry entry for the Hosted service `https://app.postmovo.com/mcp` endpoint. Registry versions use stable semantic versioning:
-
-- Major: an intentionally incompatible transport, authentication, tool-name, required-input, or result-contract change.
-- Minor: a backward-compatible tool, prompt, resource, optional input, or result addition.
-- Patch: metadata, description, example, or other behavior-preserving correction.
-
-Every published registry version is immutable. During a coordinated endpoint migration, `config/mcp/server.json` and `docs/launch-kit/listings.md` may identify the same prepared version before publication. The listing must state that it is prepared, name the publication blocker, and preserve the currently published version. After publication, replace that preparation note with the live registry evidence. The repository check rejects ranges, prereleases, a changed Hosted service endpoint, or unexplained version drift.
+## Hosted endpoint
 
 The Hosted MCP endpoint is `https://app.postmovo.com/mcp`. Clients configured with another origin must reconnect so the OAuth issuer and resource audience match the canonical endpoint.
-
-The registry identity remains `io.github.rodrgds/openpost` after the source repository moved to `getopenpost/openpost`. Registry names identify immutable published records; the `repository.url` field points clients to the current organization-owned source.
-
-This policy follows the [Official MCP Registry versioning guidance](https://modelcontextprotocol.io/registry/versioning), reviewed 2026-08-09. Clients should use MCP capability negotiation—not registry SemVer alone—to decide whether a specific operation is available.
 
 ## Current prompts
 

@@ -6,7 +6,7 @@ Start with the [development setup](setup.md), then run the smallest relevant roo
 
 ## Project rules
 
-- Use [Conventional Commits](https://www.conventionalcommits.org/). Release versions follow the commit impact described in [Releases and Versioning](releases.md).
+- Use [Conventional Commits](https://www.conventionalcommits.org/).
 - Keep provider API behavior in `apps/server/internal/platform/` and preserve the shared adapter contract.
 - Regenerate OpenAPI, TypeScript, CLI, and translation artifacts from their sources instead of editing generated files.
 - Preserve the static SvelteKit build embedded in the Go binary.

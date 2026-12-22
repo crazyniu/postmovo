@@ -14,6 +14,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { openComposerDialog } from '#lib/postmovo/composer/composer-modal.ts';
 	import { refreshPublishViews } from '#lib/postmovo/publish/api.ts';
+	import { queryTransportRequest } from '#lib/query/transport.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { showToast } from '#lib/toast.ts';
 	import { referralLink } from './referral.ts';
@@ -24,8 +25,10 @@
 	const referralQuery = createQuery(() => ({
 		queryKey: ['postmovo', 'referral'],
 		staleTime: 30_000,
-		queryFn: async () => {
-			const result = await client.GET('/referrals');
+		queryFn: async ({ signal }) => {
+			const result = await queryTransportRequest(signal, (requestSignal) =>
+				client.GET('/referrals', { signal: requestSignal })
+			);
 			if (result.error !== undefined) throw apiProblem(result);
 			return result.data;
 		}

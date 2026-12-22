@@ -8,6 +8,9 @@ import ts from "typescript";
 import { isQueryAdapter, lineAt, sourceExtensions, sourceFiles } from "./check-query-shared.mjs";
 
 const sourceRoots = ["apps/web/src"];
+// PostMovo's own areas keep their query options beside the feature instead of
+// in the shared catalog; their reads must still cross the central transport.
+const featureQueryRoot = "apps/web/src/lib/postmovo/";
 const rawFetchMutationMethods = new Set(["DELETE", "PATCH", "POST", "PUT"]);
 
 const imperativeReadAllowlist = [
@@ -139,12 +142,6 @@ const imperativeReadAllowlist = [
     reason: "checkout return handling for the Paddle return flow, outside workspace state",
   },
   {
-    file: "apps/web/src/routes/login/+page.svelte",
-    endpoint: "/auth/oidc/discover",
-    count: 1,
-    reason: "OIDC discovery on login submit, before any session exists",
-  },
-  {
     file: "apps/web/src/routes/ownership-transfer/+page.svelte",
     endpoint: "/organization-ownership-transfers/resolve",
     count: 1,
@@ -156,6 +153,30 @@ const imperativeReadAllowlist = [
     count: 1,
     reason:
       "invitation-token preview for the invite, login and register pages, before any session or workspace state exists",
+  },
+  {
+    file: "apps/web/src/lib/postmovo/connect-link/api.ts",
+    endpoint: "/connect/{path}",
+    count: 1,
+    reason: "public hosted connect page, polled by its token without a session",
+  },
+  {
+    file: "apps/web/src/lib/postmovo/insights/post-table.svelte",
+    endpoint: "/publications/{id}",
+    count: 1,
+    reason: "user-triggered read of the post being duplicated",
+  },
+  {
+    file: "apps/web/src/lib/postmovo/publish/network-deletion.ts",
+    endpoint: "/publications/{id}",
+    count: 1,
+    reason: "bounded poll of one deletion the user just asked for",
+  },
+  {
+    file: "apps/web/src/routes/oauth/authorize/oauth-authorize-page.svelte",
+    endpoint: "/mcp/oauth/client",
+    count: 1,
+    reason: "one-shot client name for the consent page, outside workspace state",
   },
   {
     file: "apps/web/src/routes/prompts/+page.svelte",
@@ -179,7 +200,7 @@ function allowlistKey(file, endpoint) {
 }
 
 function directCentralBoundaryNames(sourceFile) {
-  const names = new Set(["mobileQueryTransportRequest", "queryGET", "queryTransportRequest"]);
+  const names = new Set(["queryGET", "queryTransportRequest"]);
 
   function containsCentralBoundary(node, root) {
     let found = false;
@@ -561,8 +582,11 @@ export function findImperativeQueryViolations(
       }
       for (const segment of segments) {
         const segmentCalls = callsInSegment(file, repoPath, source, segment, fileAliases);
-        if (isQueryAdapter(repoPath)) adapterCalls.push(...segmentCalls);
-        else calls.push(...segmentCalls);
+        const inFeature = repoPath.startsWith(featureQueryRoot);
+        for (const call of segmentCalls) {
+          const adapter = isQueryAdapter(repoPath) || (inFeature && call.centralized);
+          (adapter ? adapterCalls : calls).push(call);
+        }
       }
     }
   }

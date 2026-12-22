@@ -56,24 +56,21 @@ const checks = {
     bunTest("tests/build/n8n-package-build.test.mjs"),
     bun("scripts/check-n8n-package-build.mjs"),
   ]),
-  "build-graph": stage("build graph", [bun("scripts/check-build-graph.mjs")]),
+  "build-graph": stage("build graph", [
+    bun("scripts/check-build-graph.mjs"),
+    bunTest("tests/build/posthog-source-maps.test.ts"),
+  ]),
   assets: stage("asset surfaces", [bun("scripts/asset-surfaces.mjs")]),
   workflows: stage("GitHub Actions workflows", [
     bun("scripts/check-automation-paths.mjs"),
-    bun("scripts/check-release-workflows.mjs"),
     go("run", "github.com/rhysd/actionlint/cmd/actionlint@v1.7.12"),
   ]),
-  "mcp-registry": stage("MCP registry", [bun("scripts/check-mcp-registry.mjs")]),
   docs: stage("documentation policy", [
     prepareDocsWorkspace,
     bunRun("--filter", "@openpost/docs", "check"),
     bunTest("apps/docs/lib/api-document.test.ts", "apps/docs/lib/search-ranking.test.ts"),
     bun("scripts/check-doc-links.mjs"),
     bun("scripts/check-doc-redirects.mjs"),
-  ]),
-  "release-version": stage("release version", [
-    bunTest("tests/build/posthog-source-maps.test.ts"),
-    bun("scripts/release-surfaces.mjs"),
   ]),
   "app-routes": stage("application routes", [
     bun("scripts/generate-app-route-manifest.mjs", "--check"),
@@ -142,8 +139,6 @@ const checks = {
 const policyIndependent = [
   "build-graph",
   "workflows",
-  "mcp-registry",
-  "release-version",
   "secret-scan",
   "app-routes",
   "legal-policy",

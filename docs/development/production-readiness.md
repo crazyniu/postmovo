@@ -107,7 +107,7 @@ The documentation build also publishes `llms-full.txt`, an OpenPost convenience 
 
 The production-artifact contract enumerates every manifest and catalogue route. It requires one canonical HTML file, one explicit Markdown file, useful prerendered content, identity and discovery metadata, absolute links, bounded output, no stale aliases, and no exposed framework state. It also proves canonical plan values, provider facts, legal text, HTML-only sitemaps, curated indexes, corpus policy, and repeatable generation. Shared generator and catalogue changes plan both public builds. Ordinary documentation prose plans only documentation, and each public build cache includes the shared generator, catalogue dependency, and complete output directory.
 
-Run `bun run check -- public-routes` for the production-artifact contract and `bun run check -- release-version` for selective CI planning. Then use `bun run build -- marketing` and `bun run build -- docs` to inspect the exact production artifacts.
+Run `bun run check -- public-routes` for the production-artifact contract. Then use `bun run build -- marketing` and `bun run build -- docs` to inspect the exact production artifacts.
 
 This content covers public product and operating information only. Do not add authenticated application state, Workspace data, OpenAPI conversions, or MCP protocol conversions to these outputs.
 
@@ -118,4 +118,4 @@ This content covers public product and operating information only. Do not add au
 3. Run scoped root checks while editing, then `bun run verify`.
 4. For visible changes, run the related app, docs, or marketing browser suite at desktop and phone widths.
 5. Before a public campaign, complete the [Launch Verification Matrix](https://postmovo.com/docs/self-hosting/maintenance) for each account and format.
-6. For a production release, follow [Releases and Versioning](releases.md) and verify the workflow, release, deployed revision, and public readiness.
+6. A merge into `dev/postmovo-brand` deploys; the deploy workflows wait until the live app and site answer with the merged revision.

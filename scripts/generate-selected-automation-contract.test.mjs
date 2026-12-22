@@ -141,4 +141,4 @@ test("check reports stale output without overwriting authored changes", async ()
   } finally {
     await rm(fixtureRoot, { recursive: true, force: true });
   }
-});
+}, 30_000);

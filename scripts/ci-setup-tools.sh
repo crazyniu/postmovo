@@ -13,9 +13,9 @@ case "$mode" in
       exit 2
     fi
     ;;
-  ccache)
+  gitleaks)
     if [[ $# != 1 ]]; then
-      echo 'Usage: bash scripts/ci-setup-tools.sh ccache' >&2
+      echo 'Usage: bash scripts/ci-setup-tools.sh gitleaks' >&2
       exit 2
     fi
     ;;
@@ -27,7 +27,7 @@ case "$mode" in
     chromium_mode="$2"
     ;;
   *)
-    echo 'Usage: bash scripts/ci-setup-tools.sh <media|ccache|chromium <full|shell>>' >&2
+    echo 'Usage: bash scripts/ci-setup-tools.sh <media|gitleaks|chromium <full|shell>>' >&2
     exit 2
     ;;
 esac
@@ -63,26 +63,21 @@ fi
 fixture_dir="$(mktemp -d)"
 trap 'rm -rf "$fixture_dir"' EXIT
 
-if [[ "$mode" == ccache ]]; then
-  ccache_version=4.14.3
-  ccache_sha256=d553fac006ed93a37342cee9228cf4e13dd66690fa1a8075c54c7bace9b72ae6
-  ccache_name="ccache-$ccache_version-linux-x86_64-musl-static"
-  if [[ "$(uname -m)" != x86_64 ]]; then
-    echo "No pinned ccache build for $(uname -m)." >&2
-    exit 1
-  fi
+if [[ "$mode" == gitleaks ]]; then
+  # Keep the version aligned with scripts/scan-secrets.sh.
+  gitleaks_version=8.30.1
+  gitleaks_sha256=551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
   curl --fail --location --silent --show-error \
     --retry 5 --retry-all-errors --connect-timeout 20 --max-time 120 \
-    --output "$fixture_dir/ccache.tar.xz" \
-    "https://github.com/ccache/ccache/releases/download/v$ccache_version/$ccache_name.tar.xz"
-  echo "$ccache_sha256  $fixture_dir/ccache.tar.xz" | sha256sum --check --quiet -
-  tar -xJf "$fixture_dir/ccache.tar.xz" -C "$fixture_dir"
-  ccache_dir="${RUNNER_TEMP:-$HOME/.cache}/openpost-ccache-bin"
-  mkdir -p "$ccache_dir"
-  install -m 0755 "$fixture_dir/$ccache_name/ccache" "$ccache_dir/ccache"
-  "$ccache_dir/ccache" --version | head -1
+    --output "$fixture_dir/gitleaks.tar.gz" \
+    "https://github.com/gitleaks/gitleaks/releases/download/v$gitleaks_version/gitleaks_${gitleaks_version}_linux_x64.tar.gz"
+  echo "$gitleaks_sha256  $fixture_dir/gitleaks.tar.gz" | sha256sum --check --quiet -
+  tar -xzf "$fixture_dir/gitleaks.tar.gz" -C "$fixture_dir" gitleaks
+  gitleaks_dir="${RUNNER_TEMP:-$HOME/.cache}/openpost-gitleaks-bin"
+  mkdir -p "$gitleaks_dir"
+  install -m 0755 "$fixture_dir/gitleaks" "$gitleaks_dir/gitleaks"
   if [[ -n "${GITHUB_PATH:-}" ]]; then
-    echo "$ccache_dir" >> "$GITHUB_PATH"
+    echo "$gitleaks_dir" >> "$GITHUB_PATH"
   fi
   exit 0
 fi

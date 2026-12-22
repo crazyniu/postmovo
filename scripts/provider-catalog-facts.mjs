@@ -112,7 +112,6 @@ async function maintainedCopyFiles(root) {
     ".github/copilot-instructions.md",
     "README.md",
     "docs/reference/providers",
-    "docs/launch-kit",
     "apps/marketing/src",
     "packages/social-images/src/index.js",
   ];
