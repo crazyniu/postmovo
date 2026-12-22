@@ -1,7 +1,8 @@
 name: Deploy app
 
 # Builds the PostMovo server image and deploys it to Cloudflare Containers.
-# A pull request that touches the deployment builds and starts the image only.
+# A pull request that touches the deployment or how the web app is bundled builds the image and
+# opens the app in a browser only.
 # CI calls this after it passes on the trunk; a manual run on the trunk deploys too.
 on:
   workflow_call:
@@ -14,6 +15,9 @@ on:
       - deploy/cloudflare/app/**
       - deploy/docker/**
       - .github/workflows/deploy-app.yml
+      - apps/web/message-chunks.ts
+      - apps/web/vite.config.ts
+      - tests/image/**
 
 permissions:
   contents: read

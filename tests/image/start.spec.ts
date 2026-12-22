@@ -25,13 +25,19 @@ test("the main pages open after signing in", async ({ baseURL, page, request }) 
     .addCookies([
       { name: "openpost_session", value: token, url: baseURL, httpOnly: true, sameSite: "Lax" },
     ]);
+  let files = 0;
+  page.on("response", (response) => {
+    if (response.url().includes("/_app/immutable/")) files += 1;
+  });
   const sidebar = page.getByTestId("sidebar-workspace-navigation");
   // Settings puts its own sections in the sidebar.
   const settings = page.getByRole("navigation", { name: "Settings sections" });
   for (const path of ["/", "/calendar", "/media", "/settings"]) {
+    files = 0;
     await page.goto(path);
     await expect(sidebar.or(settings), path).toBeVisible({ timeout: 30_000 });
     await expect(page.getByRole("heading").first(), path).toBeVisible({ timeout: 30_000 });
+    console.log(`${path}: ${files} files`);
   }
   expect(errors).toEqual([]);
 });

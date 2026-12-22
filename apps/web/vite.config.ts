@@ -16,6 +16,7 @@ import {
 } from 'vite';
 import { postHogSourceMaps } from '../../scripts/posthog-source-maps.ts';
 import { devProxy } from './dev-proxy.ts';
+import { messageChunks } from './message-chunks.ts';
 
 // Options live in project.inlang/paraglide.config.js, shared with `generate:i18n`.
 // Dev, checks and browser tests use locale modules: unbundled, one module per
@@ -142,6 +143,7 @@ const testMediaStubPlugin: Plugin = {
 };
 
 export default defineConfig(({ command, isSsrBuild }) => {
+	const messages = messageChunks();
 	const config: UserConfig = {
 		// Editor extensions must share one state/view instance across transitive dependencies.
 		resolve: { dedupe: ['@codemirror/state', '@codemirror/view'] },
@@ -160,10 +162,14 @@ export default defineConfig(({ command, isSsrBuild }) => {
 			tailwindcss(),
 			...appFrameworkPlugins,
 			paraglidePlugin(command),
+			messages.plugin,
 			...sourceMaps.plugins
 		],
 		build: {
-			sourcemap: sourceMaps.enabled && !isSsrBuild ? 'hidden' : false
+			sourcemap: sourceMaps.enabled && !isSsrBuild ? 'hidden' : false,
+			rolldownOptions: isSsrBuild
+				? undefined
+				: { output: { codeSplitting: { groups: messages.groups } } }
 		},
 		optimizeDeps: {
 			// The scanner must share the app's Svelte runtime when mounted from client init.
