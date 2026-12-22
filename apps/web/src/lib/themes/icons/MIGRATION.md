@@ -3,7 +3,7 @@
 Every direct `@lucide/svelte` icon use under `apps/web/src` mapped by MEANING to a registry role.
 `theme` = `<ThemeIcon role="...">` (pack-rendered). `protected` = `<ProtectedIcon icon="...">` (stable glyph).
 New roles added in phase 1: 12 theme roles, 44 protected roles. All five packs regenerated via `bun scripts/generate-theme-icon-packs.mjs`.
-Excluded (documented public exceptions, keep direct imports): `routes/_components/PublicHome.svelte`, `routes/u/[username]/+page.svelte`.
+Excluded (documented public exceptions, keep direct imports): `routes/u/[username]/+page.svelte`.
 Excluded (test files, owned by test workers): any `*.test.*` under `apps/web/src` (e.g. `ui-consistency.svelte.test.ts` uses the image icon).
 
 ## Non-component usage

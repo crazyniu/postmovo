@@ -12,7 +12,6 @@
 	import { afterNavigate, beforeNavigate, goto } from '$app/navigation';
 	import { markHealthyNavigation } from '../hooks.client';
 	import { captureClientException, captureTelemetryPageView } from '@openpost/telemetry';
-	import { resolve } from '$app/paths';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import { page } from '$app/state';
 	import LanguageSwitcher from '#lib/components/language-switcher.svelte';
@@ -20,7 +19,6 @@
 	import AppLoading from '#lib/components/app-loading.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import { Button } from '@openpost/ui/components/button';
-	import StandaloneShell from '#lib/components/standalone-shell.svelte';
 	import HiddenAreaGuard from '#lib/postmovo/hidden-area-guard.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { provideUiMessages } from '@openpost/ui/messages';
@@ -177,7 +175,6 @@
 		});
 	});
 	let isErrorRoute = $derived(page.status >= 400);
-	let isManagedEdition = $state(false);
 	const publicRoutes = [
 		'/login',
 		'/register',
@@ -285,29 +282,12 @@
 				captureClientException(error, { error_boundary: 'command_palette' });
 			});
 	});
-	let PublicHome = $state<typeof import('./_components/PublicHome.svelte').default | null>(null);
-	let publicHomeFailed = $state(false);
-	let publicHomeRequested = false;
-	$effect(() => {
-		if (!showPublicHome || publicHomeRequested) return;
-		publicHomeRequested = true;
-		void import('./_components/PublicHome.svelte')
-			.then((module) => {
-				PublicHome = module.default;
-			})
-			.catch((error) => {
-				publicHomeFailed = true;
-				captureClientException(error, { error_boundary: 'public_home' });
-			});
-	});
-
 	let isPublicCheckoutTransactionRoute = $derived(
 		currentPath === '/checkout' &&
 			Boolean(paddleTransactionIDFromSearchParams(page.url.searchParams))
 	);
 	let isPublicRoute = $derived(
-		currentPath === '/' ||
-			currentPath === '/draft-import' ||
+		currentPath === '/draft-import' ||
 			isErrorRoute ||
 			isPublicProfileRoute ||
 			isPublicCheckoutTransactionRoute ||
@@ -388,6 +368,7 @@
 		const isOnboardingPage = currentPath === '/onboarding';
 		if (!authState.isAuthenticated && !isPublicRoute && !isOnboardingPage) {
 			const destination = `${currentPath}${page.url.search}${page.url.hash}`;
+			if (destination === '/') return '/login';
 			return `/login?redirect=${encodeURIComponent(destination)}`;
 		}
 
@@ -441,14 +422,8 @@
 			!isConfinedApprover(workspaceCtx.currentWorkspace) &&
 			(!isStandaloneRoute || isWorkflowEditor || isThemeStudio)
 	);
-	let showPublicHome = $derived(
-		currentPath === '/' && isManagedEdition && !authState.isLoading && !authState.isAuthenticated
-	);
-
 	onMount(() => {
 		if (isPreviewRoute) return;
-		isManagedEdition =
-			document.querySelector<HTMLMetaElement>('meta[name="openpost-edition"]')?.content === 'cloud';
 		captureWebReauthGrant();
 		feedbackDiagnostics.initialize();
 		soundPreferences.initialize();
@@ -747,32 +722,13 @@
 					</InlineNotice>
 				</div>
 			{:else if !authState.isAuthenticated}
-				{#if !isPublicProfileRoute && !(currentPath === '/' && isManagedEdition)}
+				{#if !isPublicProfileRoute}
 					<!-- PostMovo: the sign-in pages are always dark, so their switcher is too. -->
 					<div class="fixed end-4 top-4 z-20" class:dark={postmovoAuthRoutes.includes(currentPath)}>
 						<LanguageSwitcher compact />
 					</div>
 				{/if}
-				{#if currentPath === '/' && isManagedEdition && !publicHomeFailed}
-					{#if PublicHome}<PublicHome />{:else}<AppLoading label={m.common_loading()} />{/if}
-				{:else if currentPath === '/'}
-					<!-- The self-hosted root is the auth card: logo, product name and both ways in. -->
-					<StandaloneShell
-						title={appBranding.profile.display_name}
-						description={m.landing_tagline()}
-						logoHref="/"
-					>
-						<div class="grid gap-2 sm:grid-cols-2">
-							<Button href={resolve('login')} class="min-h-11 w-full">{m.common_sign_in()}</Button>
-
-							<Button href={resolve('register')} variant="outline" class="min-h-11 w-full"
-								>{m.common_create_account()}</Button
-							>
-						</div>
-					</StandaloneShell>
-				{:else}
-					{@render children()}
-				{/if}
+				{@render children()}
 			{:else if isStandaloneRoute}
 				{#if !isWorkflowEditor && !isThemeStudio && !isPublicProfileRoute}
 					<div class="fixed end-4 top-4 z-20">

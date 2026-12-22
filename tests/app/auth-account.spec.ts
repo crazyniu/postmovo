@@ -236,6 +236,12 @@ test.describe("auth onboarding", () => {
 });
 
 test.describe("sign-in methods", () => {
+  test("the root sends a signed-out visitor to sign in", async ({ page }) => {
+    await page.goto("/");
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  });
+
   test("sign-in and sign-up offer Google and email only", async ({ page }) => {
     await page.route("**/api/v1/auth/config", (route) =>
       route.fulfill({

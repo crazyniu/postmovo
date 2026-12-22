@@ -34,7 +34,6 @@ const accountHandle = /\b(AuthorName|Username|Handle|account_username):\s*["']Op
 
 // Copy that describes upstream's operator rather than the product.
 const messageOverrides = {
-  public_home_footer: "PostMovo is open-source software based on OpenPost.",
 };
 
 // Server copy that refers to upstream OpenPost releases, not to PostMovo. The
