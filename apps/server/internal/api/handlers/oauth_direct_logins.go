@@ -43,7 +43,7 @@ func (h *OAuthHandler) BlueskyLogin(api huma.API) {
 		if err != nil {
 			return nil, err
 		}
-		if err := h.ensureCanStartAccountConnection(ctx, input.Body.WorkspaceID, userID); err != nil {
+		if err := h.ensureCanStartAccountConnection(ctx, input.Body.WorkspaceID, userID, "bluesky"); err != nil {
 			return nil, err
 		}
 
@@ -161,7 +161,7 @@ func (h *OAuthHandler) DevNullLogin(api huma.API) {
 		if err != nil {
 			return nil, err
 		}
-		if err := h.ensureCanStartAccountConnection(ctx, input.Body.WorkspaceID, userID); err != nil {
+		if err := h.ensureCanStartAccountConnection(ctx, input.Body.WorkspaceID, userID, "devnull"); err != nil {
 			return nil, err
 		}
 		if err := h.requireProviderConnection(ctx, "devnull", "", intent); err != nil {
@@ -249,7 +249,7 @@ func (h *OAuthHandler) fediverseLogin(ctx context.Context, provider string, body
 	if err != nil {
 		return nil, err
 	}
-	if err := h.ensureCanStartAccountConnection(ctx, body.Body.WorkspaceID, userID); err != nil {
+	if err := h.ensureCanStartAccountConnection(ctx, body.Body.WorkspaceID, userID, provider); err != nil {
 		return nil, err
 	}
 	instanceURL, err := normalizeFediverseInstanceURL(body.Body.InstanceURL)
@@ -459,7 +459,7 @@ func (h *OAuthHandler) DiscordWebhookLogin(api huma.API) {
 		if err != nil {
 			return nil, err
 		}
-		if err := h.ensureCanStartAccountConnection(ctx, input.Body.WorkspaceID, userID); err != nil {
+		if err := h.ensureCanStartAccountConnection(ctx, input.Body.WorkspaceID, userID, "discord"); err != nil {
 			return nil, err
 		}
 		webhookAdapter, _ := h.provider("discord:" + platform.ConnectionModeWebhook)

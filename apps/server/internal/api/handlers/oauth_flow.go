@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
 	"log/slog"
@@ -18,16 +19,36 @@ import (
 	"github.com/openpost/backend/internal/services/providerreadiness"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
 	"github.com/openpost/backend/internal/textutil"
+	"github.com/uptrace/bun"
 )
 
-func (h *OAuthHandler) ensureCanStartAccountConnection(ctx context.Context, workspaceID, userID string) error {
+// ensureCanStartAccountConnection checks access and the plan's channel limit.
+// With a platform, a full plan still lets the workspace sign in again to a
+// channel it already has there: saving the connection counts only new channels.
+func (h *OAuthHandler) ensureCanStartAccountConnection(ctx context.Context, workspaceID, userID string, platforms ...string) error {
 	if err := requireWorkspaceLevel(ctx, h.db, workspaceID, userID, workspaceaccess.LevelConnect); err != nil {
 		return err
 	}
-	if err := h.accountSaver.CheckSocialAccountQuota(ctx, middleware.GetUserID(ctx), workspaceID); err != nil {
-		return huma.Error403Forbidden(accountConnectionErrorMessage(err))
+	quotaErr := h.accountSaver.CheckSocialAccountQuota(ctx, middleware.GetUserID(ctx), workspaceID)
+	if quotaErr == nil {
+		return nil
 	}
-	return nil
+	var limit account_saver.SocialAccountLimitError
+	if errors.As(quotaErr, &limit) && len(platforms) > 0 {
+		connected, err := h.db.NewSelect().
+			Model((*models.SocialAccount)(nil)).
+			Where("workspace_id = ?", workspaceID).
+			Where("platform IN (?)", bun.List(platforms)).
+			Where("is_active = ?", true).
+			Exists(ctx)
+		if err != nil {
+			return huma.Error500InternalServerError("failed to load connected channels")
+		}
+		if connected {
+			return nil
+		}
+	}
+	return huma.Error403Forbidden(accountConnectionErrorMessage(quotaErr))
 }
 
 func (h *OAuthHandler) connectionIntent(ctx context.Context, raw string) (providerreadiness.ExecutionIntent, error) {
@@ -134,7 +155,7 @@ func (h *OAuthHandler) GetAuthURL(api huma.API) {
 		if err != nil {
 			return nil, err
 		}
-		if err := h.ensureCanStartAccountConnection(ctx, input.WorkspaceID, userID); err != nil {
+		if err := h.ensureCanStartAccountConnection(ctx, input.WorkspaceID, userID, input.Platform); err != nil {
 			return nil, err
 		}
 
@@ -657,7 +678,7 @@ func (h *OAuthHandler) exchangeCompatCode(ctx context.Context, provider string, 
 	if err != nil {
 		return nil, err
 	}
-	if err := h.ensureCanStartAccountConnection(ctx, input.Body.WorkspaceID, userID); err != nil {
+	if err := h.ensureCanStartAccountConnection(ctx, input.Body.WorkspaceID, userID, provider); err != nil {
 		return nil, err
 	}
 	serverName := strings.TrimRight(strings.TrimSpace(input.Body.ServerName), "/")
