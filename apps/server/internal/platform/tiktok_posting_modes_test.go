@@ -46,6 +46,7 @@ func TestTikTokPostingModesSelectOAuthScopesIndependently(t *testing.T) {
 			require.Equal(t, tc.want, strings.Join(adapter.RequestedScopes(), ","))
 			authURL, _ := adapter.GenerateAuthURL("state-123")
 			require.Equal(t, tc.want, mustParseQuery(t, authURL).Get("scope"))
+			require.Equal(t, "1", mustParseQuery(t, authURL).Get("disable_auto_auth"), "TikTok must show its consent page every time")
 		})
 	}
 }
