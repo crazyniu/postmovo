@@ -1,0 +1,76 @@
+name: Deploy app
+
+# Builds the PostMovo server image and deploys it to Cloudflare Containers.
+# A pull request that touches the deployment builds and starts the image only.
+# Deploying is always a manual run on the trunk.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - deploy/cloudflare/app/**
+      - deploy/docker/**
+      - .github/workflows/deploy-app.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-app-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  app:
+    name: App image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      IMAGE: postmovo-app:${{ github.sha }}
+    steps:
+      - if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/dev/postmovo-brand'
+        run: |
+          echo "::error::Deploy only from dev/postmovo-brand."
+          exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          node: "true"
+      - name: Build the web app
+        run: bun run build -- frontend
+      - name: Build the image
+        run: |
+          docker buildx build --load --platform linux/amd64 \
+            --build-context frontend_artifact=apps/server/cmd/openpost/public \
+            --build-arg VERSION=9.16.0-postmovo --build-arg "COMMIT=${GITHUB_SHA::7}" \
+            -f deploy/docker/Dockerfile -t "$IMAGE" .
+          docker image inspect "$IMAGE" --format 'Image size: {{.Size}} bytes'
+      - name: Start the image
+        run: |
+          docker run -d --name app --memory 1g --cpus 0.25 -p 8080:8080 \
+            -e OPENPOST_APP_URL=http://localhost:8080 -e OPENPOST_TELEMETRY_ENABLED=false "$IMAGE"
+          for _ in $(seq 1 60); do
+            if curl -fsS http://localhost:8080/api/v1/ready; then
+              echo; docker stats --no-stream app; exit 0
+            fi
+            sleep 3
+          done
+          docker logs app | tail -50
+          exit 1
+      - name: Check the Worker
+        working-directory: deploy/cloudflare/app
+        run: |
+          bun install --frozen-lockfile --ignore-scripts
+          bun test
+          bunx esbuild worker.js --bundle --format=esm --external:cloudflare:workers --outfile=/dev/null
+      - name: Deploy
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: deploy/cloudflare/app
+        env:
+          CLOUDFLARE_ACCOUNT_ID: 5eb48a9a09afb3e8b98952ab80de0888
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}
+        run: |
+          bunx wrangler containers push "$IMAGE"
+          sed -i "s/postmovo-app:unset/$IMAGE/" wrangler.jsonc
+          grep -q "$IMAGE" wrangler.jsonc
+          bunx wrangler deploy

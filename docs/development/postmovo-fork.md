@@ -15,7 +15,7 @@ PostMovo is a fork of [OpenPost](https://github.com/getopenpost/openpost), licen
 ## Development environment
 
 - Develop and test on the Linux development host, where this checkout lives. There is no separate test server.
-- When something needs a public URL, such as provider OAuth callbacks or webhooks, expose the local app through a Cloudflare Tunnel on a `postmovo.com` hostname. Changing that DNS needs the owner's confirmation.
+- Do not run PostMovo as a service on the development host or expose it through a tunnel (owner, 2026-12-22). Every deployment goes to Cloudflare: see [Cloudflare deployment](cloudflare-deployment.md).
 
 ## Language
 

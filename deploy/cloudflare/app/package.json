@@ -1,0 +1,11 @@
+{
+  "name": "postmovo-cloudflare-app",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@cloudflare/containers": "0.3.7"
+  },
+  "devDependencies": {
+    "wrangler": "4.176.2"
+  }
+}

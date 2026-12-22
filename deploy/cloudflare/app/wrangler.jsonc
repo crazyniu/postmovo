@@ -1,0 +1,48 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "postmovo-app",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "app.postmovo.com/*", "zone_name": "postmovo.com" },
+    { "pattern": "go.postmovo.com/*", "zone_name": "postmovo.com" }
+  ],
+  "triggers": { "crons": ["* * * * *"] },
+  "observability": { "enabled": true },
+  "durable_objects": { "bindings": [{ "name": "APP", "class_name": "PostmovoApp" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PostmovoApp"] }],
+  "containers": [
+    {
+      "class_name": "PostmovoApp",
+      // The deploy workflow replaces this with the image it pushed.
+      "image": "registry.cloudflare.com/5eb48a9a09afb3e8b98952ab80de0888/postmovo-app:unset",
+      "instance_type": "basic",
+      // The second slot lets a rollout start the new container before the old one is gone.
+      "max_instances": 2,
+      // Next to the database (Supabase us-east-1) and the R2 bucket.
+      "constraints": { "regions": ["ENAM"] }
+    }
+  ],
+  // Secrets are set with `wrangler secret bulk`; see docs/development/cloudflare-deployment.md.
+  "vars": {
+    "OPENPOST_EDITION": "selfhost",
+    "OPENPOST_PORT": "8080",
+    "OPENPOST_APP_URL": "https://app.postmovo.com",
+    "OPENPOST_PUBLIC_URL": "https://app.postmovo.com",
+    "OPENPOST_DISABLE_REGISTRATIONS": "false",
+    "OPENPOST_LINK_SHARED_HOST": "go.postmovo.com",
+    "OPENPOST_CLIENT_REVIEWS_ENABLED": "true",
+    "OPENPOST_TELEMETRY_ENABLED": "false",
+    "OPENPOST_DIAGNOSTICS_ENABLED": "false",
+    // Only this Worker can reach the container, and it sets the client address itself.
+    "OPENPOST_TRUSTED_PROXY_CIDRS": "0.0.0.0/0,::/0",
+    "OPENPOST_STORAGE_DRIVER": "s3",
+    "OPENPOST_S3_ENDPOINT": "https://5eb48a9a09afb3e8b98952ab80de0888.r2.cloudflarestorage.com",
+    "OPENPOST_S3_REGION": "auto",
+    "OPENPOST_S3_BUCKET": "postmovo-media",
+    "OPENPOST_S3_FORCE_PATH_STYLE": "true",
+    "POSTMOVO_PLANS": "on"
+  }
+}
