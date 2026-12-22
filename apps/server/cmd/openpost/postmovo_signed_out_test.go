@@ -27,7 +27,7 @@ func TestRootSendsSignedOutVisitorsToSignIn(t *testing.T) {
 		"return with a query": {target: "/?reauth=1", status: http.StatusOK},
 	} {
 		t.Run(name, func(t *testing.T) {
-			request := httptest.NewRequest(http.MethodGet, test.target, nil)
+			request := httptest.NewRequestWithContext(t.Context(), http.MethodGet, test.target, nil)
 			if test.cookie != "" {
 				request.Header.Set("Cookie", test.cookie)
 			}
