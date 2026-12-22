@@ -1610,6 +1610,7 @@ func (i *InstagramAdapter) publishMediaContainer(ctx context.Context, accessToke
 		"creation_id":         containerID,
 		oauthParamAccessToken: accessToken,
 	}
+	startedAt := time.Now()
 	respBody, err := DoFormURLEncoded(ctx, http.MethodPost, i.graphURL(instagramUserID+"/media_publish"), values, nil)
 	if err == nil {
 		_, err = instagramIDFromResponse("instagram media publish", respBody)
@@ -1617,6 +1618,11 @@ func (i *InstagramAdapter) publishMediaContainer(ctx context.Context, accessToke
 	if err != nil {
 		err = normalizeMetaPublishError(err)
 		i.logRequestFailure("media_publish", containerID, err)
+		if !instagramIsStoryCheckpoint(retryCheckpoint) { // PostMovo fork: Meta answers "blocked" for posts that went live
+			if mediaID := i.publishedDespiteBlock(ctx, accessToken, instagramUserID, req, startedAt, err); mediaID != "" {
+				return mediaID, nil
+			}
+		}
 		if isMetaUnavailableTarget(err) {
 			pending := pendingInstagramPublishResult(containerID)
 			checkpoint, parseErr := parseInstagramPublishCheckpoint(retryCheckpoint.ProviderReference)

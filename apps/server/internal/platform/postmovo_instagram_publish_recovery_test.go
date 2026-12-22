@@ -97,3 +97,59 @@ func TestInstagramContainerErrorBeforePublishDoesNotLookForAPost(t *testing.T) {
 	require.Equal(t, PublishSubmissionRejected, result.SubmissionState)
 	require.Equal(t, "GET /v25.0/container-1", strings.Join(requests, ","))
 }
+
+// Recorded on 2026-12-22: media_publish answered "blocked" for a post that was
+// live within a minute.
+func TestInstagramBlockedAnswerFindsTheLivePost(t *testing.T) {
+	for _, tc := range []struct {
+		name        string
+		publishedAt time.Duration
+		wantLive    bool
+	}{
+		{"the post went live", time.Second, true},
+		{"the matching post is an older one", -time.Hour, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv("META_GRAPH_API_VERSION", "v25.0")
+			originalClient, originalWait := httpClient, instagramBlockedPublishWait
+			t.Cleanup(func() { httpClient, instagramBlockedPublishWait = originalClient, originalWait })
+			instagramBlockedPublishWait = time.Millisecond
+			publishes, lookups := 0, 0
+			httpClient = &http.Client{Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
+				switch req.Method + " " + req.URL.Path {
+				case "GET /v25.0/container-1":
+					return jsonResponse(req, `{"id":"container-1","status_code":"FINISHED"}`), nil
+				case "POST /v25.0/ig-1/media_publish":
+					publishes++
+					return jsonResponseWithStatus(req, http.StatusForbidden, `{"error":{"code":4,"error_subcode":2207051,"message":"Application request limit reached"}}`), nil
+				case "GET /v25.0/ig-1/media":
+					lookups++
+					if lookups == 1 { // the post shows up a moment later
+						return jsonResponse(req, `{"data":[]}`), nil
+					}
+					return jsonResponse(req, instagramRecentMediaWithMatch), nil
+				case "GET /v25.0/17965398633254342":
+					return jsonResponse(req, `{"id":"17965398633254342","timestamp":"`+time.Now().Add(tc.publishedAt).UTC().Format(instagramTimestampLayout)+`"}`), nil
+				default:
+					t.Fatalf("unexpected request %s %s", req.Method, req.URL.Path)
+					return nil, nil
+				}
+			})}
+
+			result, err := NewInstagramAdapter("", "", "").ResumePublish(t.Context(), "page-token", "ig-1", instagramRecoveryRequest(), "ig1:f:container-1")
+
+			require.Equal(t, 1, publishes, "a blocked answer never sends the post again")
+			if tc.wantLive {
+				require.NoError(t, err)
+				require.Equal(t, PublishSubmissionAccepted, result.SubmissionState)
+				require.Equal(t, "17965398633254342", result.ExternalID)
+				require.Equal(t, 2, lookups)
+				return
+			}
+			require.Error(t, err)
+			require.Equal(t, PublishSubmissionPending, result.SubmissionState)
+			require.Empty(t, result.ExternalID)
+			require.Equal(t, instagramBlockedPublishChecks, lookups)
+		})
+	}
+}
