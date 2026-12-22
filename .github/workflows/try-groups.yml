@@ -23,7 +23,7 @@ jobs:
         with:
           node: "true"
       - env:
-          TRY_GROUPS: ${{ matrix.groups }}
+          VITE_TRY_GROUPS: ${{ matrix.groups }}
         run: bun run build -- frontend
       - run: |
           echo "RESULT ${{ matrix.id }}"

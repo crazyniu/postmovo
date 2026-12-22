@@ -164,8 +164,8 @@ export default defineConfig(({ command, isSsrBuild }) => {
 		],
 		build: {
 			sourcemap: sourceMaps.enabled && !isSsrBuild ? 'hidden' : false,
-			...(process.env.TRY_GROUPS && !isSsrBuild
-				? { rolldownOptions: { output: { codeSplitting: JSON.parse(process.env.TRY_GROUPS) } } }
+			...(process.env.VITE_TRY_GROUPS && !isSsrBuild
+				? { rolldownOptions: { output: { codeSplitting: JSON.parse(process.env.VITE_TRY_GROUPS) } } }
 				: {})
 		},
 		optimizeDeps: {
