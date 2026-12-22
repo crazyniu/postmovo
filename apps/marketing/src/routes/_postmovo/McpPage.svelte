@@ -230,7 +230,9 @@
 					adds the tools that change posts or reach a network.
 				</p>
 			</div>
-			<div class="pm-box pm-tablebox" use:reveal={{ delay: 100 }}>
+			<!-- A wide table scrolls sideways, so the keyboard has to reach the box. -->
+			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+			<div class="pm-box pm-tablebox" tabindex="0" use:reveal={{ delay: 100 }}>
 				<table>
 					<thead>
 						<tr>
@@ -334,7 +336,9 @@
 					doesn’t connect.
 				</p>
 			</div>
-			<div class="pm-box pm-tablebox" use:reveal={{ delay: 100 }}>
+			<!-- A wide table scrolls sideways, so the keyboard has to reach the box. -->
+			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+			<div class="pm-box pm-tablebox" tabindex="0" use:reveal={{ delay: 100 }}>
 				<table>
 					<thead>
 						<tr

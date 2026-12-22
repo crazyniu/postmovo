@@ -37,8 +37,7 @@
     "test:backend:pkg": "go test -tags dev",
     "test:file": "bun test",
     "verify": "bun scripts/tasks.mjs verify",
-    "preflight": "bun scripts/tasks.mjs preflight",
-    "_test:public-build": "bun test ./tests/build/generate-agent-surfaces.test.mjs"
+    "preflight": "bun scripts/tasks.mjs preflight"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.13.0",

@@ -206,7 +206,9 @@
 					CLI with any other agent.
 				</p>
 			</div>
-			<div class="pm-box pm-tablebox" use:reveal={{ delay: 100 }}>
+			<!-- A wide table scrolls sideways, so the keyboard has to reach the box. -->
+			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+			<div class="pm-box pm-tablebox" tabindex="0" use:reveal={{ delay: 100 }}>
 				<table>
 					<thead>
 						<tr
@@ -244,7 +246,9 @@
 				<h2 id="pm-hub-surfaces">Which way should my agent connect?</h2>
 				<p>PostMovo gives agents four ways in. They share the same account, channels and rules.</p>
 			</div>
-			<div class="pm-box pm-tablebox" use:reveal={{ delay: 100 }}>
+			<!-- A wide table scrolls sideways, so the keyboard has to reach the box. -->
+			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+			<div class="pm-box pm-tablebox" tabindex="0" use:reveal={{ delay: 100 }}>
 				<table>
 					<thead>
 						<tr

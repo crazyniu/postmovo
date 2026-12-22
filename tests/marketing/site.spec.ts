@@ -56,20 +56,23 @@ test("visitors reach sign-in, sign-up and the documentation from the header", as
   const header = page.locator("header").first();
   await expect(header.locator('a[href^="https://app.postmovo.com/login"]')).toHaveCount(1);
   await expect(header.locator('a[href^="https://app.postmovo.com/register"]')).toHaveCount(1);
-  await expect(header.locator('a[href="https://postmovo.com/docs"]').first()).toBeVisible();
+  await expect(header.locator('a.pm-nav-docs[href="https://postmovo.com/docs"]')).toBeVisible();
   await page.goto("/docs");
   await expect(page.getByRole("heading", { name: "PostMovo docs" })).toBeVisible();
 });
 
 test("a page file lost to a new deployment reloads the page once", async ({ page }) => {
-  let failedImports = 0;
   let documents = 0;
+  let failedImports = 0;
   page.on("request", (request) => {
     if (request.isNavigationRequest() && request.frame() === page.mainFrame()) documents++;
   });
   await page.route("**/_app/immutable/nodes/*.js", async (route) => {
-    // The root layout and error page load eagerly; only the page's own file expires.
-    if (!/\/(0|1)\.[^/]+\.js$/u.test(route.request().url()) && failedImports === 0) {
+    // The root layout and error page load eagerly; only the page's own file is missing, and only
+    // until the reload. The recovery's own look at the file (a fetch) finds it.
+    const request = route.request();
+    const pageNode = !/\/(0|1)\.[^/]+\.js$/u.test(request.url());
+    if (pageNode && documents === 1 && request.resourceType() === "script") {
       failedImports++;
       await route.fulfill({ status: 404, body: "Not found" });
       return;
@@ -77,7 +80,7 @@ test("a page file lost to a new deployment reloads the page once", async ({ page
     await route.continue();
   });
   await page.goto("/pricing");
-  await expect.poll(() => failedImports).toBe(1);
+  await expect.poll(() => failedImports).toBeGreaterThan(0);
   await expect.poll(() => documents).toBe(2);
   const monthly = page
     .getByRole("group", { name: "Billing frequency" })
@@ -87,9 +90,9 @@ test("a page file lost to a new deployment reloads the page once", async ({ page
 });
 
 test("old documentation addresses lead to their pages under /docs", async ({ request }) => {
-  const response = await request.get("/mcp/claude", { maxRedirects: 0 });
+  const response = await request.get("/guides/quickstart", { maxRedirects: 0 });
   expect(response.status()).toBe(301);
   expect(new URL(response.headers().location ?? "", response.url()).pathname).toBe(
-    "/docs/mcp/claude",
+    "/docs/guides/quickstart",
   );
 });

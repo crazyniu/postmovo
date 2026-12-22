@@ -303,9 +303,10 @@ export function structuredDataForPage(
 		about: { '@id': softwareId },
 		publisher: { '@id': organizationId },
 		primaryImageOfPage: { '@type': 'ImageObject', url: entry.imageUrl },
-		...(entry.lastModified ? { dateModified: dateTime(entry.lastModified) } : {}),
-		...(list ? { mainEntity: { '@id': list['@id'] } } : {}),
-		...(crumbs ? { breadcrumb: { '@id': crumbs['@id'] } } : {})
+		// JSON leaves out what is undefined.
+		dateModified: entry.lastModified ? dateTime(entry.lastModified) : undefined,
+		mainEntity: list ? { '@id': list['@id'] } : undefined,
+		breadcrumb: crumbs ? { '@id': crumbs['@id'] } : undefined
 	};
 	const article = articleNode(entry);
 	const data = {

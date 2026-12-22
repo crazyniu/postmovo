@@ -1019,15 +1019,12 @@
       "technology": "sessionStorage",
       "owner": "OpenPost application shell",
       "identifier_kind": "exact",
-      "identifier": "openpost:chunk-reload",
+      "identifier": "openpost:chunk-recovery:v1",
       "purpose": "Retries transient Vite chunk load failures with exponential back-off and a session retry budget so a stale deployment or first-load dev race recovers without an infinite reload loop.",
       "scope": "Application and marketing origins separately, within the current browser tab session.",
       "duration": "Entries older than 15 seconds are treated as expired; the budget allows three retries and ends after a successful application load, when the tab session ends, or when site data is cleared.",
       "necessity": "functional",
-      "source_refs": [
-        "apps/web/src/hooks.client.ts",
-        "apps/marketing/src/lib/stale-module-recovery.ts"
-      ]
+      "source_refs": ["packages/telemetry/src/chunk-recovery.ts"]
     },
     {
       "id": "session-feedback-diagnostics",
@@ -1088,18 +1085,6 @@
       "duration": "Removed after the export is cleared or when the tab session ends or site data is cleared.",
       "necessity": "strictly_necessary",
       "source_refs": ["apps/web/src/lib/image-editor/components/image-editor-shell.svelte"]
-    },
-    {
-      "id": "session-marketing-motion",
-      "technology": "sessionStorage",
-      "owner": "OpenPost marketing site",
-      "identifier_kind": "exact",
-      "identifier": "openpost:marketing-motion",
-      "purpose": "Keeps the visitor's pause or play choice for marketing-page motion during the current tab session.",
-      "scope": "Marketing origin and current browser tab session.",
-      "duration": "Until the tab session ends or site data is cleared.",
-      "necessity": "functional",
-      "source_refs": ["apps/marketing/src/routes/_components/HeroResultsCarousel.svelte"]
     },
     {
       "id": "idb-image-editor",

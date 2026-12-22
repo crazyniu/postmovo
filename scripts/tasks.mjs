@@ -79,15 +79,7 @@ const checks = {
     bun("scripts/generate-app-route-manifest.mjs", "--check"),
   ]),
   "public-routes": stage("public routes", [
-    bunX("turbo", "run", "_test:public-build", {
-      env:
-        !process.env.CI && process.env.OPENPOST_PUBLIC_ARTIFACTS_REBUILD_PROOF !== "1"
-          ? {
-              OPENPOST_PUBLIC_ARTIFACTS_PREBUILT: "1",
-              OPENPOST_PUBLIC_ARTIFACTS_REBUILD_PROOF: "0",
-            }
-          : {},
-    }),
+    bunTest("tests/build/generate-agent-surfaces.test.mjs"),
     bun("scripts/check-marketing-route-manifest.mjs"),
   ]),
   "legal-policy": stage("legal policy", [
