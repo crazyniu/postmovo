@@ -43,66 +43,34 @@ export const postmovoAgents = [
     ],
   },
   {
+    // One entry for the web, desktop and phone apps and Claude Code: they share an account and a logo.
     slug: "claude",
     name: "Claude",
     icon: "claude",
     accent: "#D97757",
-    kind: "Chat assistant",
-    surface: "Custom connector in Claude",
+    kind: "Chat assistant and terminal agent",
+    surface: "Custom connector, or one command in Claude Code",
     docs: "claude",
-    tagline: "Plan and schedule posts by asking Claude on the web, desktop or phone.",
-    snippet: { label: "Custom connector URL", lang: "text", code: postmovoMcpUrl },
-    steps: [
-      "Open Customize › Connectors in Claude and choose Add custom connector.",
-      "Name it PostMovo and paste the MCP URL. Leave the client ID and secret empty.",
-      "Sign in to PostMovo and choose read-only or full access.",
-    ],
-  },
-  {
-    slug: "claude-desktop",
-    name: "Claude Desktop",
-    icon: "claude",
-    accent: "#C4673F",
-    kind: "Desktop app",
-    surface: "Connector or local bridge",
-    docs: "claude-desktop",
-    tagline: "Use your Claude connector in the desktop app, or run the local bridge.",
+    tagline:
+      "Plan and schedule posts from Claude on the web, desktop or phone, or from Claude Code.",
     snippet: {
-      label: "claude_desktop_config.json (local bridge)",
-      lang: "json",
-      code: `{
-  "mcpServers": {
-    "postmovo": {
-      "command": "openpost-mcp",
-      "args": ["--profile", "local"]
-    }
-  }
-}`,
+      label: "Custom connector URL",
+      lang: "text",
+      code: postmovoMcpUrl,
     },
-    steps: [
-      "Add the PostMovo custom connector in your Claude account settings; it appears in Claude Desktop too.",
-      "Or install the local bridge and merge the entry above into Claude Desktop's config file.",
-      "Restart Claude Desktop and ask it to list your PostMovo workspaces.",
-    ],
-  },
-  {
-    slug: "claude-code",
-    name: "Claude Code",
-    icon: "claude",
-    accent: "#E0875F",
-    kind: "Terminal agent",
-    surface: "One terminal command",
-    docs: "claude-code",
-    tagline: "Schedule a week of posts without leaving your terminal.",
-    snippet: {
-      label: "Terminal",
+    alternative: {
+      label: "Terminal (Claude Code)",
       lang: "sh",
       code: `claude mcp add --transport http --scope user postmovo ${postmovoMcpUrl}`,
     },
+    moreDocs: [
+      { name: "Claude Desktop", docs: "claude-desktop" },
+      { name: "Claude Code", docs: "claude-code" },
+    ],
     steps: [
-      "Run the command above. User scope makes PostMovo available in every project.",
-      "Run /mcp in Claude Code and sign in to PostMovo in the browser tab that opens.",
-      "Ask Claude Code to list your channels, then to draft or schedule.",
+      "In Claude, open Customize › Connectors, choose Add custom connector and paste the MCP URL. It then works on the web, desktop and phone.",
+      "In Claude Code, run the terminal command instead, then run /mcp.",
+      "Sign in to PostMovo and choose read-only or full access.",
     ],
   },
   {
@@ -360,7 +328,11 @@ openclaw mcp login postmovo`,
     surface: "Remote connector",
     docs: "perplexity",
     tagline: "Research a topic in Perplexity and schedule the posts in the same thread.",
-    snippet: { label: "Remote connector URL", lang: "text", code: postmovoMcpUrl },
+    snippet: {
+      label: "Remote connector URL",
+      lang: "text",
+      code: postmovoMcpUrl,
+    },
     steps: [
       "Open Account Settings › Connectors and add a custom remote connector.",
       "Name it PostMovo, paste the MCP URL and choose OAuth.",

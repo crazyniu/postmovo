@@ -438,7 +438,7 @@ const postmovoEntry = (entry) => ({
   title: postmovoFitTitle(entry.title),
 });
 // The agent pages and the MCP page last changed together.
-const postmovoAgentPagesChanged = "2026-12-20";
+const postmovoAgentPagesChanged = "2026-12-22";
 const postmovoEntries = [
   postmovoEntry({
     path: "/agents",

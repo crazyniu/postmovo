@@ -1,4 +1,4 @@
-If you build in public, the best material for your posts is already in your repository: the changelog, the commit history, the pull request you merged an hour ago. [Claude Code](/agents/claude-code) can read all of that. Connect it to PostMovo and it can also turn what it reads into drafts and scheduled posts, without you opening a browser.
+If you build in public, the best material for your posts is already in your repository: the changelog, the commit history, the pull request you merged an hour ago. [Claude Code](/agents/claude) can read all of that. Connect it to PostMovo and it can also turn what it reads into drafts and scheduled posts, without you opening a browser.
 
 ## Add PostMovo to Claude Code
 
