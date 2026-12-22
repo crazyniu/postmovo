@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+	channelNumbers,
 	engagementRate,
 	formatWatchTime,
 	previousPeriod,
@@ -71,5 +72,41 @@ describe('watch time', () => {
 			'1h',
 			'41h 20m'
 		]);
+	});
+});
+
+describe('Whole channel numbers', () => {
+	const period = { period_start: '2026-11-22T08:00:00Z', period_end: '2026-12-22T08:00:00Z' };
+	it('keeps the period numbers of the network and leaves lifetime ones out', () => {
+		expect(
+			channelNumbers({
+				metrics: { views: 37994, estimated_watch_time: 189960000, report_views: 34808 },
+				metric_metadata: {
+					views: { unit: 'count', aggregation: 'lifetime_total' },
+					estimated_watch_time: {
+						unit: 'milliseconds',
+						aggregation: 'reporting_period_total',
+						...period
+					},
+					report_views: { unit: 'count', aggregation: 'reporting_period_total', ...period }
+				}
+			})
+		).toEqual({
+			numbers: [
+				{ key: 'report_views', value: 34808, unit: 'count' },
+				{ key: 'estimated_watch_time', value: 189960000, unit: 'milliseconds' }
+			],
+			start: period.period_start,
+			end: period.period_end
+		});
+	});
+	it('is empty for a channel without period numbers', () => {
+		expect(channelNumbers(undefined)).toBeNull();
+		expect(
+			channelNumbers({
+				metrics: { views: 5 },
+				metric_metadata: { views: { unit: 'count', aggregation: 'lifetime_total' } }
+			})
+		).toBeNull();
 	});
 });

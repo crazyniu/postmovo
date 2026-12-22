@@ -17,6 +17,7 @@
 	import { client } from '#lib/api/client.ts';
 	import type { components } from '#lib/api/types.js';
 	import { resolveAppPath } from '#lib/app-path.ts';
+	import { analyticsMetricLabel } from '#lib/analytics-metric-label.ts';
 	import AnalyticsExportDialog from '#lib/components/analytics-export-dialog.svelte';
 	import AnalyticsPerformanceChart from '#lib/components/analytics-performance-chart.svelte';
 	import AppSelect from '#lib/components/app-select.svelte';
@@ -42,6 +43,7 @@
 	import ShareSummary from './share-summary.svelte';
 	import TopPostCard from './top-post-card.svelte';
 	import {
+		channelNumbers,
 		engagementRate,
 		formatWatchTime,
 		previousPeriod,
@@ -355,6 +357,9 @@
 	);
 
 	const selectedAccount = $derived(channel ? accountByID.get(channel) : undefined);
+	const wholeChannel = $derived(
+		channelNumbers(selectedAccount ?? (accounts.length === 1 ? accounts[0] : undefined))
+	);
 
 	// The PDF and Markdown reports print the view on screen.
 	let reportOpen = $state(false);
@@ -720,6 +725,41 @@
 					</div>
 				</div>
 			</section>
+
+			{#if wholeChannel}
+				<section
+					class="rounded-lg border bg-card p-4"
+					aria-labelledby="insights-channel"
+					data-testid="insights-channel-numbers"
+				>
+					<div id="insights-channel">
+						{@render sectionTitle(
+							m.postmovo_insights_whole_channel(),
+							wholeChannel.start && wholeChannel.end
+								? m.analytics_range_dates({
+										from: workspaceDay(wholeChannel.start),
+										to: workspaceDay(wholeChannel.end)
+									})
+								: ''
+						)}
+					</div>
+					<div class="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
+						{#each wholeChannel.numbers as number (number.key)}
+							{@render kpiTile({
+								key: number.key,
+								label: analyticsMetricLabel(number.key),
+								value:
+									number.unit === 'milliseconds'
+										? formatWatchTime(number.value)
+										: formatNumber(number.value)
+							})}
+						{/each}
+					</div>
+					<p class="mt-3 text-sm text-muted-foreground">
+						{m.postmovo_insights_whole_channel_hint()}
+					</p>
+				</section>
+			{/if}
 
 			{#if channel}
 				<PostTable
