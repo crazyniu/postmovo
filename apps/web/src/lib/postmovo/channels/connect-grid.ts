@@ -15,7 +15,16 @@ const accountKinds = new Map<string, () => string>([
 	['mastodon', () => m.postmovo_connect_kind_mastodon()],
 	['googlebusiness', () => m.postmovo_connect_kind_google_business()],
 	['discord', () => m.postmovo_connect_kind_discord()],
-	['telegram', () => m.postmovo_connect_kind_telegram()]
+	['telegram', () => m.postmovo_connect_kind_telegram()],
+	['pixelfed', () => m.postmovo_connect_kind_pixelfed()],
+	['peertube', () => m.postmovo_connect_kind_peertube()],
+	['lemmy', () => m.postmovo_connect_kind_communities()],
+	['piefed', () => m.postmovo_connect_kind_communities()],
+	['wordpress', () => m.postmovo_connect_kind_wordpress()],
+	['devto', () => m.postmovo_connect_kind_articles()],
+	['hashnode', () => m.postmovo_connect_kind_articles()],
+	['nostr', () => m.common_profile()],
+	['listmonk', () => m.postmovo_connect_kind_listmonk()]
 ]);
 
 export function networkAccountKinds(platform: string): string {

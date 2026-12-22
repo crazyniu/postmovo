@@ -74,6 +74,15 @@ var appBuilders = map[string]appBuilder{
 	providerPieFed: func(app AppConfig, _ RegistryOptions) (Adapter, error) {
 		return NewPieFedAdapter(app.InstanceURL), nil
 	},
+	providerWordPress: func(app AppConfig, _ RegistryOptions) (Adapter, error) {
+		return NewWordPressAdapter(app.InstanceURL), nil
+	},
+	providerListmonk: func(app AppConfig, _ RegistryOptions) (Adapter, error) {
+		return NewListmonkAdapter(app.InstanceURL), nil
+	},
+	providerDevTo:    func(AppConfig, RegistryOptions) (Adapter, error) { return NewDevToAdapter(), nil },
+	providerHashnode: func(AppConfig, RegistryOptions) (Adapter, error) { return NewHashnodeAdapter(), nil },
+	providerNostr:    func(AppConfig, RegistryOptions) (Adapter, error) { return NewNostrAdapter(), nil },
 	providerPeerTube: func(app AppConfig, _ RegistryOptions) (Adapter, error) {
 		return NewPeerTubeAdapter(app.InstanceURL), nil
 	},
@@ -182,6 +191,10 @@ func NewInstanceAdapter(provider, instanceURL string) (Adapter, bool) {
 		return NewLemmyAdapter(instanceURL), true
 	case providerPieFed:
 		return NewPieFedAdapter(instanceURL), true
+	case providerWordPress:
+		return NewWordPressAdapter(instanceURL), true
+	case providerListmonk:
+		return NewListmonkAdapter(instanceURL), true
 	default:
 		return nil, false
 	}
@@ -277,7 +290,8 @@ func AccountProviderKey(provider, instanceURL, capabilityStateJSON string) strin
 	if provider == providerMastodon || provider == providerPixelfed {
 		return provider + ":" + strings.TrimRight(strings.TrimSpace(instanceURL), "/")
 	}
-	if provider == providerPeerTube || provider == providerLemmy || provider == providerPieFed {
+	switch provider {
+	case providerPeerTube, providerLemmy, providerPieFed, providerWordPress, providerListmonk:
 		if instance := strings.TrimRight(strings.TrimSpace(instanceURL), "/"); instance != "" {
 			return provider + ":" + instance
 		}

@@ -33,6 +33,20 @@ describe('media-capabilities', () => {
 		);
 	});
 
+	it('keeps files away from text-only networks and videos and extra pictures from Nostr', () => {
+		const image = { id: 'image-1', mimeType: 'image/png' };
+		expect(providerMediaWarningMessages('devto', [image])).toEqual([
+			'DEV takes text only. Remove the media here.'
+		]);
+		expect(validateProviderMedia('nostr', Array(4).fill(image))).toEqual([]);
+		expect(providerMediaWarningMessages('nostr', Array(5).fill(image))).toEqual([
+			'Nostr supports up to 4 images per post.'
+		]);
+		expect(
+			providerMediaWarningMessages('nostr', [{ id: 'video-1', mimeType: 'video/mp4' }])
+		).toEqual(['Nostr takes images only.']);
+	});
+
 	it('allows a single Bluesky GIF and rejects mixed or oversized GIFs', () => {
 		expect(
 			validateProviderMedia('bluesky', [{ id: 'gif-1', mimeType: 'image/gif', size: 150_000_000 }])

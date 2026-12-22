@@ -48,7 +48,7 @@ func (h *OAuthHandler) ensureCanStartAccountConnection(ctx context.Context, work
 			return nil
 		}
 	}
-	return huma.Error403Forbidden(accountConnectionErrorMessage(quotaErr))
+	return accountConnectionError(quotaErr)
 }
 
 func (h *OAuthHandler) connectionIntent(ctx context.Context, raw string) (providerreadiness.ExecutionIntent, error) {
@@ -637,17 +637,21 @@ func (h *OAuthHandler) normalizedAccountConnectionResponse(workspaceID string, a
 	}
 }
 
-func accountConnectionErrorMessage(err error) string {
+// accountConnectionError reports why a channel was not saved. PostMovo's plans
+// word their own limits as full sentences that name the limit and the way past
+// it; those answer 402, whose words the apps show as they are.
+func accountConnectionError(err error) error {
 	msg := strings.TrimSpace(err.Error())
+	var limit account_saver.SocialAccountLimitError
 	switch {
 	case strings.EqualFold(msg, "active subscription required"):
-		return "Active subscription required to connect social accounts. Choose a plan in Billing, then try connecting again."
+		return huma.Error403Forbidden("Active subscription required to connect social accounts. Choose a plan in Billing, then try connecting again.")
 	case strings.Contains(msg, "social_accounts limit exceeded"), strings.Contains(msg, "social account limit exceeded"):
-		return "Social account limit reached for this workspace. Upgrade your plan or disconnect an account, then try again."
-	case msg != "":
-		return "Failed to save account"
+		return huma.Error403Forbidden("Social account limit reached for this workspace. Upgrade your plan or disconnect an account, then try again.")
+	case errors.As(err, &limit) && strings.HasSuffix(string(limit), "."):
+		return huma.NewError(http.StatusPaymentRequired, string(limit))
 	default:
-		return "Failed to save account"
+		return huma.Error403Forbidden("Failed to save account")
 	}
 }
 
@@ -741,7 +745,7 @@ func (h *OAuthHandler) exchangeCompatCode(ctx context.Context, provider string, 
 	})
 	if err != nil {
 		log.Printf("[ExchangeCode] Failed to save account: %v", err)
-		return nil, huma.Error403Forbidden(accountConnectionErrorMessage(err))
+		return nil, accountConnectionError(err)
 	}
 	firstConnection := account.ClaimedFirst
 

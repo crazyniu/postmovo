@@ -6,12 +6,15 @@ const providers = [
 	{ platform: 'pixelfed' },
 	{ platform: 'discord' },
 	{ platform: 'telegram' },
-	{ platform: 'mastodon' }
+	{ platform: 'mastodon' },
+	{ platform: 'nostr' },
+	{ platform: 'slack' },
+	{ platform: 'devnull' }
 ];
 
 describe('offeredNetworks', () => {
 	test('limits customers to the networks Buffer offers, Discord and Telegram', () => {
-		expect(offeredNetworks(providers, ['extra_networks']).map((p) => p.platform)).toEqual([
+		expect(offeredNetworks(providers, ['extra_networks'], false).map((p) => p.platform)).toEqual([
 			'youtube',
 			'discord',
 			'telegram',
@@ -19,8 +22,9 @@ describe('offeredNetworks', () => {
 		]);
 	});
 
-	test('keeps every network when the area is shown', () => {
-		expect(offeredNetworks(providers, [])).toHaveLength(5);
-		expect(offeredNetworks(providers, undefined)).toHaveLength(5);
+	test('opens the other networks, but Slack and dev/null only to instance admins', () => {
+		const customer = offeredNetworks(providers, [], false).map((p) => p.platform);
+		expect(customer).toEqual(['youtube', 'pixelfed', 'discord', 'telegram', 'mastodon', 'nostr']);
+		expect(offeredNetworks(providers, undefined, true)).toEqual(providers);
 	});
 });

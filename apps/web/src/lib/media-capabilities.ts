@@ -1,4 +1,4 @@
-import { getPlatformKey } from '#lib/utils.ts';
+import { getPlatformKey, getPlatformName } from '#lib/utils.ts';
 
 export type MediaCapabilitySeverity = 'error' | 'warning';
 
@@ -90,6 +90,14 @@ export function validateProviderMedia(
 			return validateYouTubeMedia(media);
 		case 'discord':
 			return validateDiscordMedia(media);
+		case 'wordpress':
+			return validateImagesOnly(provider, media, 10);
+		case 'nostr':
+			return validateImagesOnly(provider, media, 4);
+		case 'devto':
+		case 'hashnode':
+		case 'listmonk':
+			return validateImagesOnly(provider, media, 0);
 		default:
 			return [];
 	}
@@ -164,6 +172,22 @@ function validatePeerTubeMedia(media: MediaCapabilityItem[]): MediaCapabilityIss
 	if (!isVideoMime(media[0].mimeType)) {
 		return [issue('peertube', 'error', 'PeerTube only publishes video.', media[0].id)];
 	}
+	return [];
+}
+
+function validateImagesOnly(
+	provider: string,
+	media: MediaCapabilityItem[],
+	most: number
+): MediaCapabilityIssue[] {
+	if (media.length === 0) return [];
+	const key = getPlatformKey(provider);
+	const name = getPlatformName(provider);
+	if (most === 0) return [issue(key, 'error', `${name} takes text only. Remove the media here.`)];
+	const other = media.find((item) => !isImageMime(item.mimeType));
+	if (other) return [issue(key, 'error', `${name} takes images only.`, other.id)];
+	if (media.length > most)
+		return [issue(key, 'error', `${name} supports up to ${most} images per post.`)];
 	return [];
 }
 

@@ -40,3 +40,8 @@ The app keeps `youtube.svg`.
 | `lemmy.svg`         | [Simple Icons: Lemmy](https://simpleicons.org/?q=lemmy) (fill normalized to `currentColor`)                                                                              |
 | `piefed.svg`        | [PieFed icon](https://codeberg.org/rimu/pyfedi/src/branch/main/app/static/images/piefed_logo_icon_t_256x256.svg) (fills normalized to `currentColor`, metadata stripped) |
 | `devnull.svg`       | [dev/null favicon](https://dev-null.sh/favicon.svg) (fills normalized to `currentColor`, style block and metadata stripped)                                              |
+| `wordpress.svg`     | [Simple Icons: WordPress](https://simpleicons.org/?q=wordpress) (fill normalized to `currentColor`)                                                                      |
+| `devto.svg`         | [Simple Icons: dev.to](https://simpleicons.org/?q=dev.to) (fill normalized to `currentColor`)                                                                            |
+| `hashnode.svg`      | [Simple Icons: Hashnode](https://simpleicons.org/?q=hashnode) (fill normalized to `currentColor`)                                                                        |
+| `listmonk.svg`      | [Simple Icons: listmonk](https://simpleicons.org/?q=listmonk) (fill normalized to `currentColor`)                                                                        |
+| `nostr.svg`         | [Nostr community icon](https://github.com/mbarulli/nostr-logo) by Andrea Nicolini, CC0 (fill normalized to `currentColor`)                                               |

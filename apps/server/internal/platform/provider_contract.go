@@ -44,6 +44,11 @@ var providerAppContracts = map[string]ProviderAppContract{
 	providerPeerTube + ":" + ConnectionModeAppPassword:     {Provider: providerPeerTube, ConnectionMode: ConnectionModeAppPassword, AdapterBacked: true, BuiltIn: true},
 	providerLemmy + ":" + ConnectionModeAppPassword:        {Provider: providerLemmy, ConnectionMode: ConnectionModeAppPassword, AdapterBacked: true, BuiltIn: true},
 	providerPieFed + ":" + ConnectionModeAppPassword:       {Provider: providerPieFed, ConnectionMode: ConnectionModeAppPassword, AdapterBacked: true, BuiltIn: true},
+	providerWordPress + ":" + ConnectionModeAppPassword:    {Provider: providerWordPress, ConnectionMode: ConnectionModeAppPassword, AdapterBacked: true, BuiltIn: true},
+	providerDevTo + ":" + ConnectionModeAppPassword:        {Provider: providerDevTo, ConnectionMode: ConnectionModeAppPassword, AdapterBacked: true, BuiltIn: true},
+	providerHashnode + ":" + ConnectionModeAppPassword:     {Provider: providerHashnode, ConnectionMode: ConnectionModeAppPassword, AdapterBacked: true, BuiltIn: true},
+	providerNostr + ":" + ConnectionModeAppPassword:        {Provider: providerNostr, ConnectionMode: ConnectionModeAppPassword, AdapterBacked: true, BuiltIn: true},
+	providerListmonk + ":" + ConnectionModeAppPassword:     {Provider: providerListmonk, ConnectionMode: ConnectionModeAppPassword, AdapterBacked: true, BuiltIn: true},
 	providerFacebook + ":" + ConnectionModeOAuth:           {Provider: providerFacebook, ConnectionMode: ConnectionModeOAuth, RequiredFields: []string{"client_id"}, AdapterBacked: true},
 	providerGoogleBusiness + ":" + ConnectionModeOAuth:     {Provider: providerGoogleBusiness, ConnectionMode: ConnectionModeOAuth, RequiredFields: []string{"client_id"}, AdapterBacked: true},
 	providerInstagram + ":" + ConnectionModeOAuth:          {Provider: providerInstagram, ConnectionMode: ConnectionModeOAuth, RequiredFields: []string{"client_id"}, AdapterBacked: true},
@@ -125,7 +130,8 @@ func normalizeConnectionMode(provider, connectionMode string, app AppConfig) str
 		return ConnectionModeBot
 	case providerMastodon, providerPixelfed:
 		return ConnectionModeOAuthOOB
-	case providerPeerTube, providerLemmy, providerPieFed:
+	case providerPeerTube, providerLemmy, providerPieFed,
+		providerWordPress, providerDevTo, providerHashnode, providerNostr, providerListmonk:
 		return ConnectionModeAppPassword
 	default:
 		return ConnectionModeOAuth

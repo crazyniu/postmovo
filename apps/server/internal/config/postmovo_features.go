@@ -48,7 +48,8 @@ var AdminOnlyFeatureCatalog = []AdminOnlyFeature{
 
 // DefaultAdminOnlyFeatures is the PostMovo product scope: everything Buffer
 // does not offer, less what customers of Buffer and its peers expect anyway
-// (the media library, short links and channel groups, released 2026-12-20).
+// (the media library, short links and channel groups, released 2026-12-20, and
+// the networks beyond Buffer's, released 2026-12-23).
 var DefaultAdminOnlyFeatures = []string{
 	"studio",
 	"automations",
@@ -61,7 +62,6 @@ var DefaultAdminOnlyFeatures = []string{
 	"sso",
 	"audit_log",
 	"public_profiles",
-	"extra_networks",
 	"organization_settings",
 }
 

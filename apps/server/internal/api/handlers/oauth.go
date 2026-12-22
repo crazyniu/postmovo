@@ -284,6 +284,7 @@ type ProviderInfo struct {
 	Capabilities              []string                              `json:"capabilities,omitempty" doc:"High-level PostMovo capabilities available or planned for this provider"`
 	Name                      string                                `json:"name,omitempty" doc:"Provider app or server display name"`
 	InstanceURL               string                                `json:"instance_url,omitempty" doc:"Federated server URL, when applicable"`
+	CredentialFields          []platform.CredentialField            `json:"credential_fields,omitempty" doc:"Values to ask for when auth_mode is credentials"`
 	Readiness                 providerreadiness.Decision            `json:"readiness"`
 }
 

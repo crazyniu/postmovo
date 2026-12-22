@@ -70,7 +70,7 @@ func (h *OAuthHandler) connectSlack(ctx context.Context, input *SlackChannelInpu
 		Grant: authorizationGrantInput(slack, channel.ID),
 	})
 	if err != nil {
-		return nil, huma.Error403Forbidden(accountConnectionErrorMessage(err))
+		return nil, accountConnectionError(err)
 	}
 	return &SlackChannelOutput{Body: h.normalizedAccountConnectionResponse(workspace, []*models.SocialAccount{saved}, saved.ClaimedFirst)}, nil
 }

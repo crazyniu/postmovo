@@ -333,7 +333,7 @@ func (h *OAuthHandler) persistAccountSelection(ctx context.Context, userID strin
 	accounts, err := saver.SaveAccountsFromInputs(ctx, saveInputs)
 	if err != nil {
 		log.Printf("[OAuth Selection] Failed to save selected accounts: %v", err)
-		return nil, huma.Error403Forbidden(accountConnectionErrorMessage(err))
+		return nil, accountConnectionError(err)
 	}
 	accountIDs := make([]string, len(accounts))
 	for index, account := range accounts {

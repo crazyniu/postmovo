@@ -277,7 +277,7 @@ func providerAvailability(providers map[string]platform.Adapter, dynamicMastodon
 		item = providerInfoWithStatus(providers, item)
 		infos = append(infos, item)
 	}
-	return infos
+	return append(infos, credentialNetworkInfos(providers)...)
 }
 
 func providerInfoWithStatus(providers map[string]platform.Adapter, item ProviderInfo) ProviderInfo {
