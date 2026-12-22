@@ -46,10 +46,13 @@ test("the main pages open after signing in", async ({ baseURL, page, request }) 
   expect(errors).toEqual([]);
 });
 
-test("a visitor with another language gets that language and no other", async ({
+// English is part of the app's files and every other language is one file, so both ways are opened.
+test("the main pages open in another language and load no third one", async ({
   baseURL,
   page,
+  request,
 }) => {
+  test.setTimeout(120_000);
   const errors = collectErrors(page);
   const scripts: string[] = [];
   page.on("response", async (response) => {
@@ -59,10 +62,20 @@ test("a visitor with another language gets that language and no other", async ({
     .context()
     .addCookies([{ name: "PARAGLIDE_LOCALE", value: "zh", url: baseURL, sameSite: "Lax" }]);
   await page.goto("/login");
-  await expect(page.locator("html")).toHaveAttribute("lang", "zh");
   await expect(page.getByLabel(chinese.common_email).first()).toBeVisible({ timeout: 30_000 });
   await expect(page).toHaveTitle(chinese.auth_login_title);
-  await page.waitForLoadState("networkidle");
+
+  const { token } = await registerUser(request, "image-chinese@example.com");
+  await createWorkspace(request, token, "Image Chinese");
+  await signIn(page, token, baseURL);
+  for (const path of ["/", "/calendar", "/community", "/insights", "/media"]) {
+    await page.goto(path);
+    await expect(page.locator("html"), path).toHaveAttribute("lang", "zh");
+    await expect(page.getByTestId("sidebar-workspace-navigation"), path).toBeVisible({
+      timeout: 30_000,
+    });
+    await expect(page.getByRole("heading").first(), path).toBeVisible({ timeout: 30_000 });
+  }
   expect(errors).toEqual([]);
 
   const all = scripts.join("\n");

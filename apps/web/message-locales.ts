@@ -15,6 +15,8 @@ const catalogDirectory = fileURLToPath(
 	new URL('node_modules/.cache/postmovo-locales', import.meta.url)
 );
 
+// Paraglide shortens the name of the first parameter in messages that use it.
+const signature = /\(\((\w+)(?: = \{\})?, options = \{\}\) => \{$/mu;
 const localeChoice = 'const locale = experimentalStaticLocale ?? options.locale ?? getLocale()\n';
 const localeBranch = /^\tif \(locale === "([\w-]+)"\) return .*\n/gmu;
 const emptyCatalogs = 'const catalogs: Catalogs = {};';
@@ -25,13 +27,20 @@ export function englishOnly(code: string, languages: number): string {
 	const names = [...code.matchAll(/^export const (\w+) =/gmu)].map(([, name]) => name);
 	const branches = code.match(localeBranch)?.length ?? 0;
 	const [name] = names;
-	if (!name || names.length !== 1 || !code.includes(localeChoice) || branches !== languages) {
+	const inputs = signature.exec(code)?.[1];
+	if (
+		!name ||
+		names.length !== 1 ||
+		!inputs ||
+		!code.includes(localeChoice) ||
+		branches !== languages
+	) {
 		throw new Error('Paraglide changed its message modules; update apps/web/message-locales.ts.');
 	}
 	return `import { translation } from '../../postmovo/translations.ts';\n${code
 		.replace(
 			localeChoice,
-			`const translated = translation(options.locale ?? getLocale(), "${name}")\n\tif (translated) return translated(inputs)\n`
+			`const translated = translation(options.locale ?? getLocale(), "${name}")\n\tif (translated) return translated(${inputs})\n`
 		)
 		.replace(localeBranch, '')}`;
 }
