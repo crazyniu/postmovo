@@ -164,7 +164,7 @@ export class ComposerMedia {
 				workspaceId: target.workspaceId,
 				file,
 				source: 'upload',
-				retentionClass: 'temporary',
+				retentionClass: 'library',
 				signal,
 				onProgress: (progress) => onProgress(progress.fraction)
 			});
