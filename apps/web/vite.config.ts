@@ -17,6 +17,7 @@ import {
 import { postHogSourceMaps } from '../../scripts/posthog-source-maps.ts';
 import { devProxy } from './dev-proxy.ts';
 import { messageChunks } from './message-chunks.ts';
+import { messageLocales } from './message-locales.ts';
 
 // Options live in project.inlang/paraglide.config.js, shared with `generate:i18n`.
 // Dev, checks and browser tests use locale modules: unbundled, one module per
@@ -162,6 +163,7 @@ export default defineConfig(({ command, isSsrBuild }) => {
 			tailwindcss(),
 			...appFrameworkPlugins,
 			paraglidePlugin(command),
+			messageLocales(),
 			messages.plugin,
 			...sourceMaps.plugins
 		],

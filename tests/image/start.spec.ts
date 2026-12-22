@@ -1,4 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
+import german from "../../apps/web/messages/de.json" with { type: "json" };
+import chinese from "../../apps/web/messages/zh.json" with { type: "json" };
 import { assignBuiltInTheme, createWorkspace, registerUser } from "../app/helpers.ts";
 
 function collectErrors(page: Page) {
@@ -42,6 +44,30 @@ test("the main pages open after signing in", async ({ baseURL, page, request }) 
     console.log(`${path}: ${files} files`);
   }
   expect(errors).toEqual([]);
+});
+
+test("a visitor with another language gets that language and no other", async ({
+  baseURL,
+  page,
+}) => {
+  const errors = collectErrors(page);
+  const scripts: string[] = [];
+  page.on("response", async (response) => {
+    if (response.url().endsWith(".js")) scripts.push(await response.text().catch(() => ""));
+  });
+  await page
+    .context()
+    .addCookies([{ name: "PARAGLIDE_LOCALE", value: "zh", url: baseURL, sameSite: "Lax" }]);
+  await page.goto("/login");
+  await expect(page.locator("html")).toHaveAttribute("lang", "zh");
+  await expect(page.getByLabel(chinese.common_email).first()).toBeVisible({ timeout: 30_000 });
+  await expect(page).toHaveTitle(chinese.auth_login_title);
+  await page.waitForLoadState("networkidle");
+  expect(errors).toEqual([]);
+
+  const all = scripts.join("\n");
+  expect(all).toContain(chinese.common_retry);
+  expect(all).not.toContain(german.app_error_title);
 });
 
 test("a reload starts in the workspace's own colors", async ({ baseURL, page, request }) => {
