@@ -302,7 +302,7 @@ func TestLoadSupportsHostedAndSelfHostedProviderBotContracts(t *testing.T) {
 	t.Setenv("OPENPOST_EDITION", EditionSelfHost)
 	cfg := Load()
 
-	require.Len(t, cfg.ProviderApps, 15)
+	require.Len(t, cfg.ProviderApps, 16)
 	require.Equal(t, "devnull", cfg.ProviderApps[1].Provider)
 	require.Equal(t, "ssh_signature", cfg.ProviderApps[1].ConnectionMode)
 	require.Equal(t, "webhook", cfg.ProviderApps[2].ConnectionMode)
@@ -310,17 +310,17 @@ func TestLoadSupportsHostedAndSelfHostedProviderBotContracts(t *testing.T) {
 	require.Equal(t, "lemmy", cfg.ProviderApps[4].Provider)
 	require.Equal(t, "piefed", cfg.ProviderApps[5].Provider)
 	require.Equal(t, "slack", cfg.ProviderApps[6].Provider)
-	for offset, provider := range []string{"wordpress", "devto", "hashnode", "nostr", "listmonk"} {
+	for offset, provider := range []string{"wordpress", "devto", "hashnode", "nostr", "listmonk", "whop"} {
 		require.Equal(t, provider, cfg.ProviderApps[7+offset].Provider)
 	}
-	require.Equal(t, "pinterest", cfg.ProviderApps[12].Provider)
-	require.Equal(t, "https://app.postmovo.com/api/v1/accounts/pinterest/callback", cfg.ProviderApps[12].RedirectURI)
-	require.Equal(t, "telegram", cfg.ProviderApps[13].Provider)
-	require.Equal(t, "openpost_bot", cfg.ProviderApps[13].BotUsername)
-	require.Empty(t, cfg.ProviderApps[13].RedirectURI)
-	require.Equal(t, "discord", cfg.ProviderApps[14].Provider)
-	require.Equal(t, "bot", cfg.ProviderApps[14].ConnectionMode)
-	require.Equal(t, "https://app.postmovo.com/api/v1/accounts/discord/callback", cfg.ProviderApps[14].RedirectURI)
+	require.Equal(t, "pinterest", cfg.ProviderApps[13].Provider)
+	require.Equal(t, "https://app.postmovo.com/api/v1/accounts/pinterest/callback", cfg.ProviderApps[13].RedirectURI)
+	require.Equal(t, "telegram", cfg.ProviderApps[14].Provider)
+	require.Equal(t, "openpost_bot", cfg.ProviderApps[14].BotUsername)
+	require.Empty(t, cfg.ProviderApps[14].RedirectURI)
+	require.Equal(t, "discord", cfg.ProviderApps[15].Provider)
+	require.Equal(t, "bot", cfg.ProviderApps[15].ConnectionMode)
+	require.Equal(t, "https://app.postmovo.com/api/v1/accounts/discord/callback", cfg.ProviderApps[15].RedirectURI)
 }
 
 func TestLoadReadsBillingDiscordWebhookFromFile(t *testing.T) {

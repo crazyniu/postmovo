@@ -140,6 +140,16 @@ export function providerDescription(provider: ProviderEntry): string {
 			return m.postmovo_connect_nostr();
 		case 'listmonk':
 			return m.postmovo_connect_listmonk();
+		case 'whop':
+			return m.postmovo_connect_whop();
+		case 'tumblr':
+			return m.postmovo_connect_tumblr();
+		case 'twitch':
+			return m.postmovo_connect_twitch();
+		case 'kick':
+			return m.postmovo_connect_kick();
+		case 'dribbble':
+			return m.postmovo_connect_dribbble();
 		case 'devnull':
 			return m.accounts_provider_devnull();
 		case 'tiktok':

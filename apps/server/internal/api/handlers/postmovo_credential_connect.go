@@ -23,6 +23,8 @@ const authModeCredentials = "credentials"
 // stay far below it.
 const maxCredentialValueLength = 4096
 
+var chatNetworkCapabilities = []string{"Chat messages", "Scheduling", "MCP workflows"}
+
 var credentialNetworkCapabilities = []string{"Articles", "Scheduling", "Platform variants", "MCP workflows"}
 
 // credentialNetworkCatalog lists these networks for the connect page.
@@ -32,6 +34,15 @@ var credentialNetworkCatalog = []ProviderInfo{
 	{Platform: "hashnode", DisplayName: "Hashnode", Description: "Publish articles to a Hashnode blog on its Pro plan.", Capabilities: credentialNetworkCapabilities},
 	{Platform: "nostr", DisplayName: "Nostr", Description: "Post notes to public Nostr relays.", Capabilities: []string{"Text posts", "Image posts", "Scheduling", "MCP workflows"}},
 	{Platform: "listmonk", DisplayName: "listmonk", Description: "Send emails to a list on your own listmonk server.", Capabilities: []string{"Email campaigns", "Scheduling", "MCP workflows"}},
+	{Platform: "whop", DisplayName: "Whop", Description: "Post to the forums of your Whop business.", Capabilities: []string{"Forum posts", "Image posts", "Scheduling", "MCP workflows"}},
+}
+
+// oauthNetworkCatalog lists the fork's networks that sign in with a redirect.
+var oauthNetworkCatalog = []ProviderInfo{
+	{Platform: "tumblr", DisplayName: "Tumblr", AuthMode: "oauth", Description: "Post text, photos and videos to your Tumblr blogs.", Capabilities: []string{"Text posts", "Image posts", "Videos", "Scheduling", "MCP workflows"}},
+	{Platform: "twitch", DisplayName: "Twitch", AuthMode: "oauth", Description: "Send messages and announcements to your Twitch chat.", Capabilities: chatNetworkCapabilities},
+	{Platform: "kick", DisplayName: "Kick", AuthMode: "oauth", Description: "Send messages to your Kick chat.", Capabilities: chatNetworkCapabilities},
+	{Platform: "dribbble", DisplayName: "Dribbble", AuthMode: "oauth", Description: "Publish shots to your Dribbble profile.", Capabilities: []string{"Shots", "Scheduling", "MCP workflows"}},
 }
 
 func credentialNetworkInfos(providers map[string]platform.Adapter) []ProviderInfo {

@@ -49,6 +49,11 @@ var providerAppContracts = map[string]ProviderAppContract{
 	providerHashnode + ":" + ConnectionModeAppPassword:     {Provider: providerHashnode, ConnectionMode: ConnectionModeAppPassword, AdapterBacked: true, BuiltIn: true},
 	providerNostr + ":" + ConnectionModeAppPassword:        {Provider: providerNostr, ConnectionMode: ConnectionModeAppPassword, AdapterBacked: true, BuiltIn: true},
 	providerListmonk + ":" + ConnectionModeAppPassword:     {Provider: providerListmonk, ConnectionMode: ConnectionModeAppPassword, AdapterBacked: true, BuiltIn: true},
+	providerWhop + ":" + ConnectionModeAppPassword:         {Provider: providerWhop, ConnectionMode: ConnectionModeAppPassword, AdapterBacked: true, BuiltIn: true},
+	providerTumblr + ":" + ConnectionModeOAuth:             {Provider: providerTumblr, ConnectionMode: ConnectionModeOAuth, RequiredFields: []string{"client_id", "client_secret", "redirect_uri"}, AdapterBacked: true},
+	providerTwitch + ":" + ConnectionModeOAuth:             {Provider: providerTwitch, ConnectionMode: ConnectionModeOAuth, RequiredFields: []string{"client_id", "client_secret", "redirect_uri"}, AdapterBacked: true},
+	providerKick + ":" + ConnectionModeOAuth:               {Provider: providerKick, ConnectionMode: ConnectionModeOAuth, RequiredFields: []string{"client_id", "client_secret", "redirect_uri"}, AdapterBacked: true},
+	providerDribbble + ":" + ConnectionModeOAuth:           {Provider: providerDribbble, ConnectionMode: ConnectionModeOAuth, RequiredFields: []string{"client_id", "client_secret", "redirect_uri"}, AdapterBacked: true},
 	providerFacebook + ":" + ConnectionModeOAuth:           {Provider: providerFacebook, ConnectionMode: ConnectionModeOAuth, RequiredFields: []string{"client_id"}, AdapterBacked: true},
 	providerGoogleBusiness + ":" + ConnectionModeOAuth:     {Provider: providerGoogleBusiness, ConnectionMode: ConnectionModeOAuth, RequiredFields: []string{"client_id"}, AdapterBacked: true},
 	providerInstagram + ":" + ConnectionModeOAuth:          {Provider: providerInstagram, ConnectionMode: ConnectionModeOAuth, RequiredFields: []string{"client_id"}, AdapterBacked: true},
@@ -131,7 +136,7 @@ func normalizeConnectionMode(provider, connectionMode string, app AppConfig) str
 	case providerMastodon, providerPixelfed:
 		return ConnectionModeOAuthOOB
 	case providerPeerTube, providerLemmy, providerPieFed,
-		providerWordPress, providerDevTo, providerHashnode, providerNostr, providerListmonk:
+		providerWordPress, providerDevTo, providerHashnode, providerNostr, providerListmonk, providerWhop:
 		return ConnectionModeAppPassword
 	default:
 		return ConnectionModeOAuth

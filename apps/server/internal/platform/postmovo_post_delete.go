@@ -49,6 +49,10 @@ var postDeleteScopes = map[string][]string{
 	// Connected with a typed credential, which has no scopes.
 	providerWordPress: nil,
 	providerNostr:     nil,
+	providerTumblr:    {"write"},
+	providerTwitch:    {twitchScopeDelete},
+	providerKick:      {"moderation:chat_message:manage"},
+	providerDribbble:  {"upload"},
 }
 
 // PostDeleteSupportFor resolves delete support from stored account state.

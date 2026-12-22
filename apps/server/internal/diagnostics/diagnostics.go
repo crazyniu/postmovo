@@ -96,6 +96,7 @@ var allowedProviders = map[string]struct{}{
 	"piefed": {}, "pinterest": {}, "pixelfed": {}, "telegram": {},
 	"threads": {}, "tiktok": {}, "x": {}, "youtube": {},
 	"wordpress": {}, "devto": {}, "hashnode": {}, "nostr": {}, "listmonk": {},
+	"whop": {}, "tumblr": {}, "twitch": {}, "kick": {}, "dribbble": {},
 }
 
 // allowedDBDrivers and allowedStorageDrivers keep driver identification

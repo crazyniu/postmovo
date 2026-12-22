@@ -32,7 +32,9 @@ const SHADED = new Map<string, DitherColorName>([
 	['peertube', 'purple'],
 	['piefed', 'pink'],
 	['wordpress', 'purple'],
-	['nostr', 'orange']
+	['nostr', 'orange'],
+	['twitch', 'purple'],
+	['dribbble', 'pink']
 ]);
 
 const FALLBACK_SLOTS: readonly DitherColorName[] = [

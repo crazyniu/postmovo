@@ -4603,7 +4603,10 @@
 				'wordpress',
 				'devto',
 				'hashnode',
-				'listmonk'
+				'listmonk',
+				'whop',
+				'tumblr',
+				'dribbble'
 			].includes(provider)
 		)
 			return undefined;

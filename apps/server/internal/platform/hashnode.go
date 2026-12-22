@@ -155,7 +155,7 @@ func (h *HashnodeAdapter) Publish(ctx context.Context, token, _ string, req *Pub
 	}
 	input := map[string]any{"publicationId": blog, "title": title, "contentMarkdown": req.Content}
 	tags := []map[string]string{}
-	for _, name := range settingList(req.Settings, "tags") {
+	for _, name := range tagList(req.Settings) {
 		if slug := strings.Trim(hashnodeSlug.ReplaceAllString(strings.ToLower(name), "-"), "-"); slug != "" {
 			tags = append(tags, map[string]string{"slug": slug, "name": name})
 		}

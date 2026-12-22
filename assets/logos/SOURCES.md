@@ -44,4 +44,9 @@ The app keeps `youtube.svg`.
 | `devto.svg`         | [Simple Icons: dev.to](https://simpleicons.org/?q=dev.to) (fill normalized to `currentColor`)                                                                            |
 | `hashnode.svg`      | [Simple Icons: Hashnode](https://simpleicons.org/?q=hashnode) (fill normalized to `currentColor`)                                                                        |
 | `listmonk.svg`      | [Simple Icons: listmonk](https://simpleicons.org/?q=listmonk) (fill normalized to `currentColor`)                                                                        |
+| `tumblr.svg`        | [Simple Icons: Tumblr](https://simpleicons.org/?q=tumblr) (fill normalized to `currentColor`)                                                                            |
+| `twitch.svg`        | [Simple Icons: Twitch](https://simpleicons.org/?q=twitch) (fill normalized to `currentColor`)                                                                            |
+| `kick.svg`          | [Simple Icons: Kick](https://simpleicons.org/?q=kick) (fill normalized to `currentColor`)                                                                                |
+| `dribbble.svg`      | [Simple Icons: Dribbble](https://simpleicons.org/?q=dribbble) (fill normalized to `currentColor`)                                                                        |
+| `whop.svg`          | [Whop developer documentation](https://whop.com/static/docs/api-icons/v1/whop-avatar-orange.svg) (margin cropped, fill normalized to `currentColor`)                     |
 | `nostr.svg`         | [Nostr community icon](https://github.com/mbarulli/nostr-logo) by Andrea Nicolini, CC0 (fill normalized to `currentColor`)                                               |

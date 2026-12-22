@@ -44,6 +44,11 @@ const (
 	ProviderHashnode       = "hashnode"
 	ProviderNostr          = "nostr"
 	ProviderListmonk       = "listmonk"
+	ProviderWhop           = "whop"
+	ProviderTumblr         = "tumblr"
+	ProviderTwitch         = "twitch"
+	ProviderKick           = "kick"
+	ProviderDribbble       = "dribbble"
 	ProviderPinterest      = "pinterest"
 	ProviderTelegram       = "telegram"
 	ProviderThreads        = "threads"
@@ -478,7 +483,7 @@ func buildCatalog() []Capability {
 		return c
 	}
 
-	return []Capability{
+	return append([]Capability{
 		defaultQueued(Capability{Provider: ProviderX, Profile: models.ContentProfileShortText, Label: "X post", TextLimit: providerlimits.XPremiumTextLimit, Media: text, Settings: xSettings(), Caveats: []string{"Text limits are reduced unless the connected account reports an active X subscription."}}),
 		defaultQueued(Capability{Provider: ProviderX, Profile: models.ContentProfileThread, Label: "X thread", TextLimit: providerlimits.XPremiumTextLimit, Media: xThreadMedia, Settings: optionalLinkSettings(xSettings()), Caveats: []string{"Text and video limits are reduced unless the connected account reports an active X subscription."}}),
 		defaultQueued(Capability{Provider: ProviderX, Profile: models.ContentProfileLinkShare, Label: "X link", TextLimit: providerlimits.XPremiumTextLimit, Media: text, Settings: append(linkSettings(), xSettings()...), Caveats: []string{"Text limits are reduced unless the connected account reports an active X subscription."}}),
@@ -581,7 +586,7 @@ func buildCatalog() []Capability {
 		defaultQueued(Capability{Provider: ProviderDiscord, Profile: models.ContentProfileImagePost, Label: "Discord attachment", TextLimit: providerlimits.DiscordMessageMaxRunes, Media: MediaConstraint{MinCount: 1, MaxCount: providerlimits.DiscordAttachmentMaxCount, AllowedMIMEs: []string{"image/jpeg", "image/png", "image/webp", "image/gif"}, MaxSizeBytes: providerlimits.DiscordAttachmentMaxBytes}, Settings: discordSettings()}),
 		defaultQueued(Capability{Provider: ProviderDiscord, Profile: models.ContentProfileShortVideo, Label: "Discord video", TextLimit: providerlimits.DiscordMessageMaxRunes, Media: discordVideo, Settings: discordSettings()}),
 		defaultQueued(Capability{Provider: ProviderDiscord, Profile: models.ContentProfileLongVideo, Label: "Discord video", TextLimit: providerlimits.DiscordMessageMaxRunes, Media: discordVideo, Settings: discordSettings()}),
-	}
+	}, postmovoNetworkCapabilities(text, defaultQueued)...)
 }
 
 //nolint:gocyclo
@@ -758,7 +763,7 @@ func altTextMediaShapes(capability Capability) []string {
 	switch capability.Provider {
 	case ProviderX, ProviderMastodon, ProviderBluesky, ProviderPixelfed:
 		return filterMediaShapes(capability.MediaShapes, MediaShapeSingleImage, MediaShapeMultipleImage, MediaShapeMixedMedia, MediaShapeVideo)
-	case ProviderWordPress, ProviderNostr:
+	case ProviderWordPress, ProviderNostr, ProviderTumblr:
 		return filterMediaShapes(capability.MediaShapes, MediaShapeSingleImage, MediaShapeMultipleImage)
 	case ProviderLemmy:
 		return filterMediaShapes(capability.MediaShapes, MediaShapeSingleImage)
@@ -1045,6 +1050,11 @@ var providerDisplayNames = map[string]string{
 	ProviderHashnode:       "Hashnode",
 	ProviderNostr:          "Nostr",
 	ProviderListmonk:       "listmonk",
+	ProviderWhop:           "Whop",
+	ProviderTumblr:         "Tumblr",
+	ProviderTwitch:         "Twitch",
+	ProviderKick:           "Kick",
+	ProviderDribbble:       "Dribbble",
 	ProviderPinterest:      "Pinterest",
 	ProviderTelegram:       "Telegram",
 	ProviderBluesky:        "Bluesky",

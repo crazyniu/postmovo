@@ -97,7 +97,15 @@ export function validateProviderMedia(
 		case 'devto':
 		case 'hashnode':
 		case 'listmonk':
+		case 'twitch':
+		case 'kick':
 			return validateImagesOnly(provider, media, 0);
+		case 'whop':
+			return validateImagesOnly(provider, media, 10);
+		case 'dribbble':
+			return validateImagesOnly(provider, media, 1);
+		case 'tumblr':
+			return validateTumblrMedia(media);
 		default:
 			return [];
 	}
@@ -187,8 +195,15 @@ function validateImagesOnly(
 	const other = media.find((item) => !isImageMime(item.mimeType));
 	if (other) return [issue(key, 'error', `${name} takes images only.`, other.id)];
 	if (media.length > most)
-		return [issue(key, 'error', `${name} supports up to ${most} images per post.`)];
+		return [issue(key, 'error', most === 1 ? `${name} takes one image per post.` : `${name} supports up to ${most} images per post.`)];
 	return [];
+}
+
+function validateTumblrMedia(media: MediaCapabilityItem[]): MediaCapabilityIssue[] {
+	if (!media.some((item) => isVideoMime(item.mimeType)))
+		return validateImagesOnly('tumblr', media, 30);
+	if (media.length === 1) return [];
+	return [issue('tumblr', 'error', 'Tumblr takes one video per post, without other media.')];
 }
 
 function validateCommunityMedia(
