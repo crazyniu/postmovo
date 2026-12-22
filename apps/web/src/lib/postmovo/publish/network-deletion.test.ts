@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { ObjectMenuEntry } from '#lib/components/object-menu-entries.svelte';
-import { networkDeleteMenuEntry, offNetwork, withNetworkDeleteEntry } from './network-deletion.ts';
+import {
+	networkDeleteMenuEntry,
+	offNetwork,
+	offNetworkStatus,
+	withNetworkDeleteEntry
+} from './network-deletion.ts';
 
 const run = () => {};
 const remove: ObjectMenuEntry = {
@@ -64,5 +69,30 @@ describe('network deletion menu', () => {
 			expect(offNetwork(rendition)).toBe(state !== 'deleting');
 		}
 		expect(withNetworkDeleteEntry(menu, null)).toBe(menu);
+	});
+});
+
+describe('the state chip of a post taken off its network', () => {
+	const on = (platform: string, state?: 'deleting' | 'deleted' | 'gone') => ({
+		platform,
+		network_deletion: { supported: true, reconnect_required: false, state }
+	});
+
+	it('says where the post was deleted, once nothing of it is left', () => {
+		expect(offNetworkStatus([on('youtube', 'deleted')])).toBe('Deleted from YouTube');
+		expect(offNetworkStatus([on('facebook', 'gone')])).toBe('No longer on Facebook');
+		expect(offNetworkStatus([on('facebook', 'deleted'), on('facebook', 'gone')])).toBe(
+			'No longer on Facebook'
+		);
+		expect(offNetworkStatus([on('facebook', 'deleted'), on('youtube', 'deleted')])).toBe(
+			'No longer on any network'
+		);
+	});
+
+	it('leaves a post alone while one destination still has it', () => {
+		expect(offNetworkStatus([])).toBe('');
+		expect(offNetworkStatus([on('youtube')])).toBe('');
+		expect(offNetworkStatus([on('youtube', 'deleting')])).toBe('');
+		expect(offNetworkStatus([on('facebook', 'deleted'), on('youtube')])).toBe('');
 	});
 });
