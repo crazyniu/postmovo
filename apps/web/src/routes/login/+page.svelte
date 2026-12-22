@@ -447,12 +447,7 @@
 				autocomplete="current-password"
 			/>
 
-			<Button
-				type="submit"
-				variant="focal"
-				disabled={isLoading}
-				class="mt-4 h-13 w-full gap-2 rounded-lg text-base"
-			>
+			<Button type="submit" variant="focal" disabled={isLoading} class="mt-4 w-full gap-2">
 				{#if isLoading}
 					<ProtectedIcon icon="loading" class="h-4 w-4 animate-spin motion-reduce:animate-none" />
 					{m.auth_login_loading()}
@@ -467,7 +462,7 @@
 				{m.auth_login_no_account()}
 				<a
 					href={resolveAppPath(registrationTarget())}
-					class="inline-flex min-h-11 items-center px-1 font-medium underline underline-offset-4 hover:text-primary"
+					class="inline-flex min-h-11 items-center px-1 font-medium underline underline-offset-4 hover:no-underline"
 				>
 					{authConfiguration?.waitlist_enabled ? m.waitlist_submit() : m.auth_login_create_one()}
 				</a>
@@ -475,7 +470,7 @@
 			{#if authConfiguration?.password_reset_enabled}
 				<a
 					href={resolveAppPath('/forgot-password')}
-					class="inline-flex min-h-11 items-center px-1 underline underline-offset-4 hover:text-primary"
+					class="inline-flex min-h-11 items-center px-1 underline underline-offset-4 hover:no-underline"
 					>{m.auth_login_forgot_password()}</a
 				>
 			{/if}

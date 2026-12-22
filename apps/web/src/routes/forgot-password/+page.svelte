@@ -56,7 +56,7 @@
 	>
 		<a
 			href={resolve('login')}
-			class="inline-flex min-h-11 w-full items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+			class="inline-flex h-13 w-full items-center justify-center rounded-[10px] bg-primary px-4 text-base font-medium text-primary-foreground hover:bg-primary/90"
 		>
 			{m.common_sign_in()}
 		</a>
@@ -130,7 +130,7 @@
 		<p class="mt-6 text-center text-sm">
 			<a
 				href={resolve('login')}
-				class="inline-flex min-h-11 items-center font-medium text-primary hover:underline"
+				class="inline-flex min-h-11 items-center font-medium underline underline-offset-4 hover:no-underline"
 				>{m.common_sign_in()}</a
 			>
 		</p>
