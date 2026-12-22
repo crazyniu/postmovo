@@ -56,5 +56,9 @@ export async function invalidateAccountMutationDependencies(
 	cache: Pick<QueryClient, 'invalidateQueries' | 'removeQueries'>,
 	workspaceID: string
 ) {
-	await executeQueryCachePlan(cache, accountMutationCachePlan(workspaceID));
+	await Promise.all([
+		executeQueryCachePlan(cache, accountMutationCachePlan(workspaceID)),
+		// PostMovo fork: the plan counts connected channels.
+		cache.invalidateQueries({ queryKey: ['postmovo', 'plan', workspaceID] })
+	]);
 }
