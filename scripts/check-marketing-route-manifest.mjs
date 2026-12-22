@@ -3,19 +3,9 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import {
-  marketingRouteManifest,
-  browserExtensions,
-  mediaTools,
-  previewTools,
-} from "../packages/social-images/src/index.js";
+import { marketingRouteManifest } from "../packages/social-images/src/index.js";
 
 export const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-
-const routeCatalogBoundaries = Object.freeze({
-  platforms: ["const platformImplementations = [", "export const platforms ="],
-  tools: ["export const tools = [", "export const faqs = ["],
-});
 
 async function listPageComponents(directory) {
   if (!existsSync(directory)) return [];
@@ -62,42 +52,6 @@ export function translatedPagePattern(pattern) {
   return pattern.replace(language, "") || "/";
 }
 
-function catalogSlugs(source, catalog) {
-  const boundaries = routeCatalogBoundaries[catalog];
-  if (!boundaries) throw new Error(`Unknown route catalog: ${catalog}`);
-  const start = source.indexOf(boundaries[0]);
-  const end = source.indexOf(boundaries[1], start + boundaries[0].length);
-  if (start === -1 || end === -1) {
-    throw new Error(`Could not find ${catalog} catalog boundaries`);
-  }
-  const section = source.slice(start, end);
-  const literals = [...section.matchAll(/\bslug:\s*["']([^"']+)["']/gu)].map((match) => match[1]);
-  if (catalog !== "tools") return literals;
-  return [
-    ...(section.includes("...previewTools") ? previewTools.map((tool) => tool.slug) : []),
-    ...(section.includes("...mediaTools") ? mediaTools.map((tool) => tool.slug) : []),
-    ...(section.includes("...browserExtensions") ? browserExtensions.map((tool) => tool.slug) : []),
-    ...literals,
-  ];
-}
-
-function sorted(values) {
-  return [...values].sort((left, right) => left.localeCompare(right));
-}
-
-function compareSlugSets(problems, section, manifestSlugs, catalogEntries) {
-  const expected = sorted(catalogEntries);
-  const actual = sorted(manifestSlugs);
-  if (new Set(expected).size !== expected.length) {
-    problems.push(`${section} content catalog contains duplicate slugs`);
-  }
-  if (JSON.stringify(actual) !== JSON.stringify(expected)) {
-    problems.push(
-      `${section} manifest slugs ${JSON.stringify(actual)} do not match content catalog ${JSON.stringify(expected)}`,
-    );
-  }
-}
-
 export async function validateMarketingRouteManifest({
   root = repositoryRoot,
   manifest = marketingRouteManifest,
@@ -138,34 +92,6 @@ export async function validateMarketingRouteManifest({
     const owners = patterns.filter((pattern) => routePatternRegex(pattern).test(route));
     if (owners.length !== 1) {
       problems.push(`${route} must resolve to exactly one page pattern; found ${owners.length}`);
-    }
-  }
-
-  const marketingSource = await readFile(path.join(routesDirectory, "_marketing.ts"), "utf8");
-  for (const [section, catalog] of [
-    ["platforms", "platforms"],
-    ["tools", "tools"],
-  ]) {
-    const prefix = `/${section}/`;
-    compareSlugSets(
-      problems,
-      section,
-      manifestPaths
-        .filter((route) => route.startsWith(prefix))
-        .map((route) => route.slice(prefix.length)),
-      catalogSlugs(marketingSource, catalog),
-    );
-
-    const entryModule = await readFile(
-      path.join(routesDirectory, section, "[slug]/+page.ts"),
-      "utf8",
-    );
-    if (
-      !new RegExp(`marketingPrerenderEntries\\(\\s*["']/${section}["']\\s*\\)`, "u").test(
-        entryModule,
-      )
-    ) {
-      problems.push(`/${section}/[slug] prerender entries must derive from marketingRouteManifest`);
     }
   }
 

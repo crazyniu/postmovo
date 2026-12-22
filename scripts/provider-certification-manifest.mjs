@@ -113,28 +113,6 @@ export function renderPublicClaimProjection(manifest, options = {}) {
 }
 
 export function validatePublicClaimSurfaceSources(manifest, sources) {
-  validateMarketingClaimDerivation(sources.marketingCatalog ?? "");
-  if (/\bstatus:\s*["'](?:Available|Supported)["']/u.test(sources.marketingCatalog ?? "")) {
-    throw new Error(
-      "marketing provider catalogue cannot infer availability from Available/Supported status labels",
-    );
-  }
-
-  const marketingIndex = sources.marketingIndex ?? "";
-  const marketingDetail = sources.marketingDetail ?? "";
-  if (
-    /platform\.status/u.test(marketingIndex) ||
-    /platform\.status/u.test(marketingDetail) ||
-    /supported by OpenPost/iu.test(marketingIndex)
-  ) {
-    throw new Error(
-      "marketing provider pages must use implementation and exact certification facts",
-    );
-  }
-  if (/aria-label=["']Supported social platforms["']/u.test(sources.marketingLanding ?? "")) {
-    throw new Error("marketing landing provider marks must be labelled as implementations");
-  }
-
   const expectedProjection = renderPublicClaimProjection(manifest);
   for (const [label, source] of [
     ["provider index documentation", sources.providerIndex ?? ""],
@@ -160,30 +138,9 @@ export function validatePublicClaimSurfaceSources(manifest, sources) {
   }
 }
 
-export function validateMarketingClaimDerivation(marketingCatalog) {
-  // The guarantee is structural: the catalogue must read the certified claim
-  // projection, not infer availability from status labels. Import spelling,
-  // variable names, and component syntax are free to evolve.
-  if (!/public-claims\.json/u.test(marketingCatalog)) {
-    throw new Error(
-      "marketing provider catalogue must derive managed certification from public-claims.json",
-    );
-  }
-  if (!/\.claims\b/u.test(marketingCatalog)) {
-    throw new Error("marketing provider catalogue must read the certified claim list");
-  }
-  if (!/managedCertificationState|certificationState|certifiedClaim/u.test(marketingCatalog)) {
-    throw new Error("marketing provider catalogue must render managed certification state");
-  }
-}
-
 export async function assertPublicClaimSurfaces(manifest, repositoryRoot = root) {
   const read = (relativePath) => readFile(path.join(repositoryRoot, relativePath), "utf8");
   validatePublicClaimSurfaceSources(manifest, {
-    marketingCatalog: await read("apps/marketing/src/routes/_marketing.ts"),
-    marketingIndex: await read("apps/marketing/src/routes/platforms/+page.svelte"),
-    marketingDetail: await read("apps/marketing/src/routes/platforms/[slug]/+page.svelte"),
-    marketingLanding: await read("apps/marketing/src/routes/+page.svelte"),
     providerIndex: await read("docs/reference/providers/index.md"),
     launchMatrix: await read("docs/reference/operations/provider-launch-matrix.md"),
     certificationReadme: await read("config/provider-certification/README.md"),

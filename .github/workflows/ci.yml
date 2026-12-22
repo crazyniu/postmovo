@@ -158,7 +158,7 @@ jobs:
       - name: Unit tests
         run: |
           (cd apps/web && bunx vitest run --project server)
-          bunx turbo run test --filter @openpost/query-catalog --filter @openpost/telemetry --filter @openpost/social-preview
+          bunx turbo run test --filter @openpost/query-catalog --filter @openpost/telemetry --filter @openpost/social-preview --filter @openpost/site
       - name: Production build
         run: bun run build -- frontend
 

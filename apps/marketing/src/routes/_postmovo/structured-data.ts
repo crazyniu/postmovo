@@ -1,6 +1,5 @@
 import brand from '../../../../../config/public-brand.json';
 import type { MarketingRouteEntry } from '@openpost/social-images';
-import { structuredDataForMarketingPage } from '../_structured-data';
 import { coverSrc } from './art';
 import {
 	agents,
@@ -24,16 +23,6 @@ const siteUrl = brand.url;
 const websiteId = `${siteUrl}/#website`;
 const softwareId = `${siteUrl}/#software`;
 const organizationId = `${siteUrl}/#organization`;
-
-// The upstream graph describes OpenPost: its name, plans, source repository and operator. PostMovo
-// keeps the page, breadcrumb and article nodes, which come from the route, and states its own facts.
-const upstreamProductIds = new Set([
-	websiteId,
-	softwareId,
-	organizationId,
-	`${siteUrl}/#source`,
-	`${siteUrl}/#operator`
-]);
 
 // One offer per plan. A paid plan's price is its lowest rate: one channel, billed yearly.
 function offers() {
@@ -237,6 +226,31 @@ function listing(entry: MarketingRouteEntry, page: PageLanguage) {
 	);
 }
 
+// A blog post or a news item; every other page, topic pages included, is not an article.
+function articleNode(entry: MarketingRouteEntry) {
+	const dates = articleDates(entry.path);
+	if (!dates) return undefined;
+	const post = postAt(entry.path);
+	const topicNames = post ? postTopics(post).map((topic) => topic.name) : [];
+	return {
+		'@id': `${entry.canonical}#article`,
+		'@type': post ? 'BlogPosting' : 'NewsArticle',
+		headline: entry.socialTitle,
+		description: entry.description,
+		url: entry.canonical,
+		image: post ? [`${siteUrl}${coverSrc(post.cover)}`, entry.imageUrl] : entry.imageUrl,
+		inLanguage: 'en',
+		author: { '@id': organizationId },
+		publisher: { '@id': organizationId },
+		mainEntityOfPage: { '@id': `${entry.canonical}#webpage` },
+		about: { '@id': softwareId },
+		datePublished: dates.published,
+		dateModified: dates.modified,
+		articleSection: topicNames[0],
+		keywords: post ? topicNames.join(', ') : undefined
+	};
+}
+
 // The home page's canonical URL has no path, so `<url>#name` would differ from the site's own
 // nodes (`https://postmovo.com/#website`). Every node of the home page takes that one form.
 // The graph is plain JSON, so the ids are rewritten in its written form: every string value that
@@ -253,7 +267,6 @@ export function structuredDataForPage(
 	language = 'en',
 	page: PageLanguage = { code: defaultLocale, texts: english }
 ) {
-	const upstream = structuredDataForMarketingPage(entry);
 	const softwareBase = {
 		'@id': softwareId,
 		'@type': ['SoftwareApplication', 'WebApplication'],
@@ -280,40 +293,25 @@ export function structuredDataForPage(
 			: softwareBase;
 	const crumbs = breadcrumb(entry, page);
 	const list = listing(entry, page);
-	const post = postAt(entry.path);
-	const dates = articleDates(entry.path);
-	const topicNames = post ? postTopics(post).map((topic) => topic.name) : [];
-	// Upstream calls every page under /blog/ an article; a topic page is a list, not a post.
-	const isTopic = Boolean(topicAt(entry.path));
-	const pageNodes = upstream['@graph']
-		.filter((node) => !upstreamProductIds.has(node['@id']))
-		.filter((node) => !(isTopic && node['@id'] === `${entry.canonical}#article`))
-		.map((node) => {
-			if (node['@id'] === `${entry.canonical}#webpage`) {
-				const webpage = { ...node, inLanguage: language };
-				const dated = entry.lastModified
-					? { ...webpage, dateModified: dateTime(entry.lastModified) }
-					: webpage;
-				const listed = list ? { ...dated, mainEntity: { '@id': list['@id'] } } : dated;
-				return crumbs ? { ...listed, breadcrumb: { '@id': crumbs['@id'] } } : listed;
-			}
-			if (node['@id'] === `${entry.canonical}#article`) {
-				// Upstream dates an article by its route's one day; the catalogue knows both days.
-				const article = dates
-					? { ...node, datePublished: dates.published, dateModified: dates.modified }
-					: node;
-				if (!post) return article;
-				return {
-					...article,
-					image: [`${siteUrl}${coverSrc(post.cover)}`, entry.imageUrl],
-					articleSection: topicNames[0],
-					keywords: topicNames.join(', ')
-				};
-			}
-			return node;
-		});
+	const webpage = {
+		'@id': `${entry.canonical}#webpage`,
+		'@type': entry.path === '/contact' ? 'ContactPage' : 'WebPage',
+		url: entry.canonical,
+		name: entry.title,
+		description: entry.description,
+		inLanguage: language,
+		isPartOf: { '@id': websiteId },
+		about: { '@id': softwareId },
+		publisher: { '@id': organizationId },
+		primaryImageOfPage: { '@type': 'ImageObject', url: entry.imageUrl },
+		// JSON leaves out what is undefined.
+		dateModified: entry.lastModified ? dateTime(entry.lastModified) : undefined,
+		mainEntity: list ? { '@id': list['@id'] } : undefined,
+		breadcrumb: crumbs ? { '@id': crumbs['@id'] } : undefined
+	};
+	const article = articleNode(entry);
 	const data = {
-		'@context': upstream['@context'],
+		'@context': 'https://schema.org',
 		'@graph': [
 			{
 				'@id': websiteId,
@@ -342,7 +340,8 @@ export function structuredDataForPage(
 					availableLanguage: ['English']
 				}
 			},
-			...pageNodes,
+			webpage,
+			...(article ? [article] : []),
 			...(crumbs ? [crumbs] : []),
 			...(list ? [list] : [])
 		]

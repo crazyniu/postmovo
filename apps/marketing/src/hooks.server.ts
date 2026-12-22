@@ -3,10 +3,10 @@ import { defaultLocale, localizedPaths, splitLocalePath } from './routes/_postmo
 
 const modulePreload = /<link href="[^"]+" rel="modulepreload">/g;
 
-// Every page sets its text in Geist. Preloading the Latin file lets the first paint use it
+// Every page sets its text in DM Sans. Preloading the Latin file lets the first paint use it
 // instead of swapping from the fallback once the stylesheet has been parsed.
 const preload = ({ type, path }: { type: string; path: string }) =>
-	type === 'js' || type === 'css' || (type === 'font' && path.includes('geist-latin-wght-normal'));
+	type === 'js' || type === 'css' || (type === 'font' && path.includes('dm-sans-latin-wght-normal'));
 
 // app.html says English; a translated page says its own language.
 const htmlLang = '<html lang="en"';

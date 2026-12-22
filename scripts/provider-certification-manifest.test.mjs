@@ -19,21 +19,7 @@ test("public provider claims are derived from the manifest on every claim surfac
   const projection = renderPublicClaimProjection(manifest);
   const sources = validPublicClaimSurfaces(projection);
   assert.doesNotThrow(() => validatePublicClaimSurfaceSources(manifest, sources));
-  assert.doesNotThrow(() =>
-    validatePublicClaimSurfaceSources(manifest, {
-      ...sources,
-      marketingCatalog: sources.marketingCatalog.replaceAll('"', "'"),
-    }),
-  );
 
-  assert.throws(
-    () =>
-      validatePublicClaimSurfaceSources(manifest, {
-        ...sources,
-        marketingCatalog: `${sources.marketingCatalog}\nstatus: "Available"`,
-      }),
-    /cannot infer availability/u,
-  );
   assert.throws(
     () =>
       validatePublicClaimSurfaceSources(manifest, {
@@ -297,37 +283,8 @@ function validManifest() {
   };
 }
 
-test("claim derivation survives import and variable renames", () => {
-  const manifest = { schema_version: 1, claims: [] };
-  const sources = {
-    ...validPublicClaimSurfaces(renderPublicClaimProjection(manifest)),
-    marketingCatalog: [
-      'import claims from "@/config/public-claims.json";',
-      "const certified = claims.claims.filter(Boolean);",
-      "render(certificationState(certified));",
-    ].join("\n"),
-  };
-  assert.doesNotThrow(() => validatePublicClaimSurfaceSources(manifest, sources));
-  assert.throws(
-    () =>
-      validatePublicClaimSurfaceSources(manifest, {
-        ...sources,
-        marketingCatalog: "const managedCertificationState = load();",
-      }),
-    /public-claims\.json/,
-  );
-});
-
 function validPublicClaimSurfaces(projection) {
   return {
-    marketingCatalog: [
-      'import publicClaimManifest from "../../../../config/provider-certification/public-claims.json";',
-      "const publicProviderClaims = publicClaimManifest.claims",
-      "managedCertificationState",
-    ].join("\n"),
-    marketingIndex: "implementation and exact certification facts",
-    marketingDetail: "implementation and exact certification facts",
-    marketingLanding: '<div aria-label="Implemented social platform adapters">',
     providerIndex: projection,
     launchMatrix: projection,
     certificationReadme: projection,

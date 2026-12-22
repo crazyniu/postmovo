@@ -1,0 +1,11 @@
+{
+  // Serves the composed site with Cloudflare's own redirect, header and 404 rules.
+  // `wrangler pages dev` would load the app's configuration and ask for a login.
+  "name": "postmovo-site-test",
+  "compatibility_date": "2026-08-06",
+  "assets": {
+    "directory": "../../dist/public-site",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+  },
+}

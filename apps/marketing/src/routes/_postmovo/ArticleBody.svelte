@@ -36,7 +36,9 @@
 				{#each block.ol as item, itemIndex (itemIndex)}<li>{@render rich(item)}</li>{/each}
 			</ol>
 		{:else if 'code' in block}
-			<pre><code>{block.code}</code></pre>
+			<!-- Long lines scroll sideways, so the keyboard has to reach the box. -->
+			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+			<pre tabindex="0"><code>{block.code}</code></pre>
 		{:else if 'quote' in block}
 			<blockquote>{@render rich(block.quote)}</blockquote>
 		{:else if 'tip' in block}

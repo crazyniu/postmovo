@@ -215,7 +215,6 @@ export function affectedSelection(args, root) {
       file.startsWith("docs/reference/providers/") ||
       file === "apps/server/internal/capabilities/capabilities.go" ||
       file === "apps/server/internal/api/handlers/oauth.go" ||
-      file === "apps/marketing/src/routes/_marketing.ts" ||
       file === "apps/marketing/scripts/sync-provider-reference-limits.mjs" ||
       file === "scripts/provider-catalog-facts.mjs" ||
       file === "scripts/check-platform-text-conformance.mjs"

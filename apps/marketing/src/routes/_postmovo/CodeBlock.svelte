@@ -29,7 +29,9 @@
 			{#if copied}<Check aria-hidden="true" />Copied{:else}<Copy aria-hidden="true" />Copy{/if}
 		</button>
 	</div>
-	<pre><code>{code}</code></pre>
+	<!-- Long lines scroll sideways, so the keyboard has to reach the box. -->
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+	<pre tabindex="0"><code>{code}</code></pre>
 </div>
 
 <style>

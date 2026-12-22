@@ -353,7 +353,9 @@
 				</div>
 				<div class="pm-term" aria-label="Some of the PostMovo tools">
 					<div class="pm-term-bar"><i></i><i></i><i></i>PostMovo {usesApi ? 'API' : 'MCP'}</div>
-					<pre>{usesApi
+					<!-- Long lines scroll sideways, so the keyboard has to reach the box. -->
+					<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+					<pre tabindex="0">{usesApi
 							? `REST API (developer token):\n  https://app.postmovo.com/api/v1\n  # api:read  - review the schedule\n  # api:write - prepare drafts`
 							: `MCP server (OAuth sign-in):\n  ${mcpUrl}\n${tools.map((tool) => `  # - ${tool}`).join('\n')}`}</pre>
 				</div>

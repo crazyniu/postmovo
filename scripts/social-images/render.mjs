@@ -9,10 +9,6 @@ import yaml from "js-yaml";
 import {
   docsSocialImageKey,
   marketingSocialEntries,
-  mediaConversionTools,
-  mediaToolThumbnailTone,
-  imageConversions,
-  previewTools,
 } from "../../packages/social-images/src/index.js";
 import {
   isHiddenDocsRoute,
@@ -53,10 +49,6 @@ const providerColors = {
   youtube: "#ff0033",
 };
 const imageCache = new Map();
-const extensionArtwork = new Map([
-  ["/tools/feed-limiter", "feed-limiter.png"],
-  ["/tools/youtube-localizer", "youtube-localizer.png"],
-]);
 let fontsLoaded = false;
 
 function loadFonts() {
@@ -98,9 +90,7 @@ function setFont(context, size, weight = 600, family = "Geist") {
 }
 
 function providerSlug(entry) {
-  const preview = previewTools.find((tool) => entry.path === `/tools/${tool.slug}`);
-  if (preview) return preview.platform;
-  return entry.path.match(/^\/(?:platforms|self-hosting\/integrations)\/([^/]+)$/)?.[1];
+  return entry.path.match(/^\/self-hosting\/integrations\/([^/]+)$/)?.[1];
 }
 
 function logoPath(entry) {
@@ -155,17 +145,13 @@ const topicRules = [
   [/self-hosting/, "server", "blue"],
   [/publishing|compose/, "send", "mint"],
   [/pricing|refund/, "wallet", "mint"],
-  [/platforms/, "share-2", "blue"],
-  [/tools/, "pencil-ruler", "lilac"],
   [/faq|troubleshooting/, "circle-question-mark", "mint"],
 ];
 
 function topicForEntry(entry) {
   const [, icon = "book-open", tone = "lilac"] =
     topicRules.find(([pattern]) => pattern.test(entry.path)) ?? [];
-  const slug = entry.path.split("/")[2];
-  const catalogueTone = entry.kind === "tool" ? mediaToolThumbnailTone(slug) : undefined;
-  return { icon, palette: palettes[catalogueTone || tone] };
+  return { icon, palette: palettes[tone] };
 }
 
 function wrapText(context, text, maxWidth) {
@@ -224,18 +210,7 @@ async function drawSubject(context, entry, icon, ink) {
     );
     return;
   }
-  const slug = entry.path.split("/")[2];
-  const conversion = [...imageConversions, ...mediaConversionTools].find(
-    (tool) => tool.slug === slug && tool.input,
-  );
-  if (!conversion) return drawIcon(context, icon, ink, 832, 179, 304);
-  context.fillStyle = ink;
-  context.textAlign = "center";
-  setFont(context, 60);
-  context.fillText(conversion.input.toUpperCase(), 984, 250);
-  await drawIcon(context, "arrow-down", ink, 938, 282, 92);
-  context.fillText(conversion.output.toUpperCase(), 984, 454);
-  context.textAlign = "left";
+  await drawIcon(context, icon, ink, 832, 179, 304);
 }
 
 async function drawBrand(context, { docs = false, y = 56 } = {}) {
@@ -251,13 +226,6 @@ async function renderSocialCard(entry) {
   loadFonts();
   const canvas = createCanvas(SOCIAL_IMAGE_WIDTH, SOCIAL_IMAGE_HEIGHT);
   const context = canvas.getContext("2d");
-  const artwork = extensionArtwork.get(entry.path);
-  if (entry.kind === "tool" && artwork) {
-    const art = await cachedImage(join(root, "assets/brand/social", artwork));
-    context.drawImage(art, 0, 0, SOCIAL_IMAGE_WIDTH, SOCIAL_IMAGE_HEIGHT);
-    await drawBrand(context);
-    return canvas.toBuffer("image/png");
-  }
   if (entry.kind === "home") {
     const art = await cachedImage(join(root, "assets/brand/social/home.png"));
     context.drawImage(art, 0, 0, SOCIAL_IMAGE_WIDTH, SOCIAL_IMAGE_HEIGHT);
@@ -285,13 +253,7 @@ async function renderSocialCard(entry) {
 
   setFont(context, 26, 400);
   context.fillStyle = docs ? "#c6bbb3" : "#655b55";
-  const label = docs
-    ? `Docs / ${entry.sectionLabel || "Documentation"}`
-    : entry.kind === "tool" || entry.kind === "tools-index"
-      ? "Free tools"
-      : entry.kind === "platform"
-        ? "Social channels"
-        : entry.label || "openpo.st";
+  const label = docs ? `Docs / ${entry.sectionLabel || "Documentation"}` : entry.label;
   context.fillText(label === "Docs / Documentation" ? "Documentation" : label, 64, 566);
   await drawSubject(context, entry, icon, subjectInk);
   return canvas.toBuffer("image/png");

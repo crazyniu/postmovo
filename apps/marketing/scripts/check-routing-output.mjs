@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -27,7 +26,6 @@ assert.match(
 
 const headers = await readFile(path.join(outputRoot, '_headers'), 'utf8');
 assert.match(headers, /<\/\.well-known\/api-catalog>; rel="api-catalog"/);
-assert.match(headers, /<\/auth\.md>; rel="describedby"; type="text\/markdown"/);
 assert.doesNotMatch(headers, /rel="sitemap"/);
 const headerLines = headers.split('\n');
 const apiCatalogRuleIndex = headerLines.indexOf('/.well-known/api-catalog');
@@ -35,13 +33,7 @@ assert.equal(
 	headerLines[apiCatalogRuleIndex + 1]?.trim(),
 	'Content-Type: application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"'
 );
-for (const pathname of [
-	'/.well-known/integrations.json',
-	'/.well-known/ard.json',
-	'/.well-known/agent-skills/index.json',
-	'/.well-known/mcp/server-card.json',
-	'/openapi.json'
-]) {
+for (const pathname of ['/.well-known/mcp/server-card.json', '/openapi.json']) {
 	const ruleIndex = headerLines.indexOf(pathname);
 	assert.equal(headerLines[ruleIndex + 1]?.trim(), 'Content-Type: application/json; charset=utf-8');
 }
@@ -94,30 +86,6 @@ assert.deepEqual(apiCatalog, {
 	]
 });
 
-const integrations = JSON.parse(
-	await readFile(path.join(outputRoot, '.well-known', 'integrations.json'), 'utf8')
-);
-assert.equal(integrations.version, 3);
-assert.deepEqual(
-	integrations.surfaces.map(({ type, slug }) => ({ type, slug })),
-	[
-		{ type: 'http', slug: 'api' },
-		{ type: 'mcp', slug: 'mcp' },
-		{ type: 'cli', slug: 'cli' }
-	]
-);
-assert.deepEqual(Object.keys(integrations.credentials).toSorted(), [
-	'openpost_api_token',
-	'openpost_mcp_oauth'
-]);
-assert.ok(
-	integrations.surfaces.every(
-		(surface) =>
-			surface.basis.via === 'declared' &&
-			surface.basis.source === 'https://postmovo.com/.well-known/integrations.json'
-	)
-);
-
 const mcpServerCard = JSON.parse(
 	await readFile(path.join(outputRoot, '.well-known', 'mcp', 'server-card.json'), 'utf8')
 );
@@ -134,34 +102,6 @@ assert.deepEqual(mcpServerCard.remotes, [
 	}
 ]);
 
-const agentSkills = JSON.parse(
-	await readFile(path.join(outputRoot, '.well-known', 'agent-skills', 'index.json'), 'utf8')
-);
-assert.equal(agentSkills.$schema, 'https://schemas.agentskills.io/discovery/0.2.0/schema.json');
-assert.equal(agentSkills.skills.length, 1);
-const [openpostSkill] = agentSkills.skills;
-assert.equal(openpostSkill.name, 'openpost-cli');
-assert.equal(openpostSkill.type, 'archive');
-const skillArchive = await readFile(
-	path.join(outputRoot, '.well-known', 'agent-skills', 'openpost-cli.tar.gz')
-);
-assert.equal(
-	openpostSkill.digest,
-	`sha256:${createHash('sha256').update(skillArchive).digest('hex')}`
-);
-
-const ardManifest = JSON.parse(
-	await readFile(path.join(outputRoot, '.well-known', 'ard.json'), 'utf8')
-);
-assert.deepEqual(
-	ardManifest.entries.map(({ identifier }) => identifier),
-	[
-		'urn:air:openpo.st:api:openpost',
-		'urn:air:openpo.st:mcp:openpost',
-		'urn:air:openpo.st:skill:openpost-cli'
-	]
-);
-
 for (const unsupportedPath of [
 	['.well-known', 'agent-card.json'],
 	['.well-known', 'oauth-protected-resource']
@@ -171,13 +111,6 @@ for (const unsupportedPath of [
 		(error) => error instanceof Error && 'code' in error && error.code === 'ENOENT'
 	);
 }
-
-const authDiscovery = await readFile(path.join(outputRoot, 'auth.md'), 'utf8');
-assert.match(authDiscovery, /^# OpenPost Auth\.md$/m);
-assert.match(authDiscovery, /\.well-known\/oauth-protected-resource/);
-assert.match(authDiscovery, /\.well-known\/oauth-authorization-server/);
-assert.match(authDiscovery, /Authorization: Bearer <token>/);
-assert.doesNotMatch(authDiscovery, /agent_auth:/);
 
 const homepage = await readFile(path.join(outputRoot, 'index.html'), 'utf8');
 assert.match(homepage, /<link rel="icon" href="\/favicon\.ico"/);

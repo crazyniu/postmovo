@@ -1,21 +1,3 @@
-import { browserExtensions } from "./extensions.js";
-export { browserExtensions } from "./extensions.js";
-import { counterPlatforms } from "./counter-platforms.js";
-export { counterPlatforms } from "./counter-platforms.js";
-import { previewTools } from "./preview-tools.js";
-export { previewTools } from "./preview-tools.js";
-import { marketingGuides } from "./guides.js";
-import { mediaTools } from "./media-tools.js";
-export {
-  mediaTools,
-  imageConversions,
-  imageFormats,
-  mediaConversionTools,
-  mediaToolThumbnailTone,
-  videoFormats,
-  audioFormats,
-} from "./media-tools.js";
-export { marketingGuides } from "./guides.js";
 import {
   postmovoAgents,
   postmovoChannels,
@@ -72,81 +54,6 @@ function socialImageUrl(entry) {
   return `${origin}/og/${entry.key}.png`;
 }
 
-const platformNames = [
-  ["x", "X"],
-  ["mastodon", "Mastodon"],
-  ["pixelfed", "Pixelfed"],
-  ["peertube", "PeerTube"],
-  ["lemmy", "Lemmy"],
-  ["piefed", "PieFed"],
-  ["bluesky", "Bluesky"],
-  ["linkedin", "LinkedIn"],
-  ["threads", "Threads"],
-  ["facebook", "Facebook Pages"],
-  ["instagram", "Instagram"],
-  ["tiktok", "TikTok"],
-  ["youtube", "YouTube"],
-  ["pinterest", "Pinterest"],
-  ["googlebusiness", "Google Business"],
-  ["telegram", "Telegram"],
-  ["discord", "Discord"],
-  ["devnull", "dev/null"],
-];
-
-const toolPages = [
-  ...browserExtensions,
-  ...previewTools,
-  ...mediaTools,
-  {
-    slug: "multi-platform-character-counter",
-    name: "Multi-platform character counter",
-    title: "Free social media character counter - OpenPost",
-    description: `Paste one draft and check it against the character limits and counting rules for ${counterPlatforms.length} social networks at once. Free, with no account.`,
-  },
-  {
-    slug: "post-preview-generator",
-    name: "Post preview generator",
-    title: "Free social post preview generator - OpenPost",
-    description:
-      "Preview your social post's text, links, media, and supported formats before you publish. A free post preview generator with no account needed.",
-  },
-  {
-    slug: "thread-splitter",
-    name: "Thread splitter",
-    title: "Free thread splitter for X, Bluesky & Threads - OpenPost",
-    description:
-      "Split a long post into numbered parts within each network's character limit. Review, copy, or continue your thread in OpenPost.",
-  },
-  {
-    slug: "fediverse-handle-checker",
-    name: "Fediverse handle checker",
-    title: "Fediverse and Bluesky handle checker - OpenPost",
-    description:
-      "Check that a Fediverse or Bluesky handle is written correctly, then choose whether to run a live check. Free in your browser, with no account.",
-  },
-  {
-    slug: "linkedin-text-formatter",
-    name: "LinkedIn text formatter",
-    title: "LinkedIn text formatter without fake Unicode - OpenPost",
-    description:
-      "Clean up spacing, shorten paragraphs, and check the length of a LinkedIn post without fake Unicode styles that screen readers struggle with.",
-  },
-  {
-    slug: "best-time-to-post-calculator",
-    name: "Timezone posting planner",
-    title: "Free timezone posting planner for social media - OpenPost",
-    description:
-      "Turn your audience's active hours and timezone into a weekly social media posting plan you can reuse. Free in your browser, with no account.",
-  },
-  {
-    slug: "utm-link-builder",
-    name: "UTM link builder",
-    title: "Free UTM link builder - OpenPost",
-    description:
-      "Add UTM campaign tags to a link, then copy a clean, trackable URL for your social post. Free in your browser, with no account needed.",
-  },
-];
-
 // PostMovo: the day the pages reworked together last changed (home, pricing, features, channels).
 // A page's `lastModified` is the day its content last changed, written out; nothing computes it.
 const postmovoPagesChanged = "2026-12-21";
@@ -157,47 +64,6 @@ const newestDate = (items) =>
     .at(-1);
 
 const staticMarketingEntries = [
-  {
-    path: "/guides",
-    key: "guides",
-    title: "Social media guides and tool comparisons - OpenPost",
-    socialTitle: "Make more of your work. Find a better way.",
-    description:
-      "Practical guides for solo founders: choose social media tools, turn product updates into posts, and schedule content across platforms.",
-    label: "Guides & comparisons",
-    kind: "document",
-    agentRepresentation: "static",
-    agentDiscovery: { membership: "primary" },
-    priority: "0.8",
-  },
-  {
-    path: "/comparisons",
-    key: "comparisons",
-    title: "Compare publishing, image and video tools - OpenPost",
-    socialTitle: "Compare your tools. Choose for the job.",
-    description:
-      "Compare OpenPost with Buffer, Postiz, Metricool, Hootsuite, Photoshop, DaVinci Resolve and Premiere Pro. Sourced costs, limits, and reasons to choose each tool.",
-    label: "Comparisons",
-    kind: "document",
-    agentRepresentation: "static",
-    agentDiscovery: { membership: "primary" },
-    priority: "0.8",
-  },
-  ...marketingGuides.map((guide) => ({
-    path: `/guides/${guide.slug}`,
-    key: `guide-${guide.slug}`,
-    title:
-      guide.pageTitle ??
-      (guide.question.startsWith("OpenPost") ? guide.question : `${guide.question} - OpenPost`),
-    socialTitle: guide.question,
-    description: guide.socialDescription,
-    label: guide.comparison ? "Tool comparison" : "Content guide",
-    kind: "document",
-    agentRepresentation: "static",
-    agentDiscovery: { membership: "primary" },
-    priority: "0.7",
-    lastModified: guide.reviewedAt,
-  })),
   {
     path: "/",
     key: "home",
@@ -228,97 +94,6 @@ const staticMarketingEntries = [
     lastModified: postmovoPagesChanged,
   },
   {
-    path: "/agencies",
-    key: "agencies",
-    title: "Social media scheduling for agencies - OpenPost",
-    socialTitle: "One workspace per client.",
-    description:
-      "Give each client a separate OpenPost workspace, let clients approve posts before they are scheduled, and compare what each Hosted plan covers for client work.",
-    label: "OpenPost for agencies",
-    kind: "workflow",
-    agentRepresentation: "static",
-    agentDiscovery: { membership: "primary" },
-    priority: "0.8",
-  },
-  {
-    path: "/platforms",
-    key: "platforms",
-    title: "Social platform integrations in OpenPost",
-    socialTitle: "Your business. Your channels.",
-    description:
-      "Find ideas and tools for your next Instagram, LinkedIn, Facebook, TikTok, or YouTube post. Check which channels work with your account.",
-    label: `Explore your social channels`,
-    kind: "platforms",
-    agentRepresentation: "static",
-    agentDiscovery: { membership: "primary" },
-    priority: "0.9",
-  },
-  {
-    path: "/tools",
-    key: "tools",
-    title: "Free social media tools, no account needed - OpenPost",
-    socialTitle: "Useful social tools. No account required.",
-    description:
-      "Preview social posts, split threads, format LinkedIn text, edit images and videos, or convert files. Use OpenPost's free browser tools without an account.",
-    label: "OpenPost free tools",
-    kind: "tools-index",
-    agentRepresentation: "static",
-    agentDiscovery: { membership: "optional" },
-    priority: "0.8",
-  },
-  {
-    path: "/faq",
-    key: "faq",
-    title: "FAQ: scheduling, free trial and billing - OpenPost",
-    socialTitle: "A few answers before you start.",
-    description:
-      "Get quick answers about making content and scheduling posts in OpenPost, plus how your free trial, billing, and account security work.",
-    label: "Frequently asked questions",
-    kind: "document",
-    agentRepresentation: "static",
-    agentDiscovery: { membership: "primary" },
-    priority: "0.7",
-  },
-  {
-    path: "/security",
-    key: "security",
-    title: "Security controls and responsibilities - OpenPost",
-    socialTitle: "Your accounts. Your control.",
-    description:
-      "See how OpenPost encrypts account keys, limits tool access, and protects sign-in sessions, and which security tasks stay with you.",
-    label: "Security",
-    kind: "security",
-    agentRepresentation: "static",
-    agentDiscovery: { membership: "primary" },
-    priority: "0.7",
-  },
-  {
-    path: "/trust",
-    key: "trust",
-    title: "Where OpenPost stores your data and who can access it",
-    socialTitle: "Where your data goes.",
-    description:
-      "See where OpenPost Cloud stores your data, which services help run it, who can access it, and how to export or delete your data.",
-    label: "Your data in OpenPost",
-    kind: "security",
-    agentRepresentation: "static",
-    agentDiscovery: { membership: "primary" },
-    priority: "0.6",
-  },
-  {
-    path: "/about",
-    key: "about",
-    title: "About OpenPost: who builds it and why",
-    socialTitle: "Why OpenPost exists and who runs it.",
-    description:
-      "Meet the maker behind OpenPost and the idea behind a simpler way to create and schedule content for your business.",
-    label: "About OpenPost",
-    kind: "document",
-    agentRepresentation: "static",
-    agentDiscovery: { membership: "primary" },
-    priority: "0.7",
-  },
-  {
     path: "/contact",
     key: "contact",
     title: "Contact PostMovo: support, channel requests and security",
@@ -331,19 +106,6 @@ const staticMarketingEntries = [
     agentDiscovery: { membership: "primary" },
     priority: "0.6",
     lastModified: "2026-12-20",
-  },
-  {
-    path: "/changelog",
-    key: "changelog",
-    title: "OpenPost changelog: new features, improvements and fixes",
-    socialTitle: "What changed in OpenPost, in plain language.",
-    description:
-      "Read what changed in OpenPost in plain language: new tools, improvements, and fixes, with a feed you can follow for future updates.",
-    label: "Changelog",
-    kind: "document",
-    agentRepresentation: "static",
-    agentDiscovery: { membership: "unlisted" },
-    priority: "0.6",
   },
   {
     path: "/privacy",
@@ -388,44 +150,6 @@ const staticMarketingEntries = [
     lastModified: "2026-12-20",
   },
 ];
-
-const platformEntries = platformNames.map(([slug, name]) => ({
-  path: `/platforms/${slug}`,
-  key: `platform-${slug}`,
-  title: `${name} content and scheduling - OpenPost`,
-  socialTitle: name,
-  description: `Explore post ideas, editing tools, and posting options for your business on ${name}, and check what OpenPost supports for ${name} accounts.`,
-  label: "Channel guide",
-  kind: "platform",
-  agentRepresentation: "platform",
-  agentDiscovery: { membership: "optional", section: "platforms" },
-  subject: name,
-  platform: slug,
-  priority: "0.7",
-}));
-
-const previewToolSlugs = new Set(previewTools.map((tool) => tool.slug));
-
-// Preview tool copy is short card text; its search description names the free tool too.
-function toolDescription(tool) {
-  if (!previewToolSlugs.has(tool.slug)) return tool.description;
-  const detail = tool.description[0].toLowerCase() + tool.description.slice(1);
-  return `Free ${tool.name}: ${detail} No account needed.`;
-}
-
-const toolEntries = toolPages.map((tool) => ({
-  path: `/tools/${tool.slug}`,
-  key: `tool-${tool.slug}`,
-  title: tool.title,
-  socialTitle: tool.name,
-  description: toolDescription(tool),
-  label: "Free browser tool",
-  kind: "tool",
-  agentRepresentation: "tool",
-  agentDiscovery: { membership: "optional", section: "tools" },
-  subject: tool.name,
-  priority: "0.6",
-}));
 
 // PostMovo fork: pages built from the public site catalogue (postmovo-site.js).
 const postmovoEntry = (entry) => ({
@@ -582,31 +306,20 @@ function socialImageAlt(entry) {
 }
 
 export const marketingRouteManifest = Object.freeze(
-  [...staticMarketingEntries, ...platformEntries, ...toolEntries, ...postmovoEntries].map(
-    (entry) => {
-      const resolved = {
-        ...entry,
-        id: `marketing:${entry.key}`,
-        canonical: canonicalMarketingUrl(entry.path),
-        imageAlt: socialImageAlt(entry),
-      };
-      return { ...resolved, imageUrl: socialImageUrl(resolved) };
-    },
-  ),
+  [...staticMarketingEntries, ...postmovoEntries].map((entry) => {
+    const resolved = {
+      ...entry,
+      id: `marketing:${entry.key}`,
+      canonical: canonicalMarketingUrl(entry.path),
+      imageAlt: socialImageAlt(entry),
+    };
+    return { ...resolved, imageUrl: socialImageUrl(resolved) };
+  }),
 );
 
 export { marketingRouteManifest as marketingSocialEntries };
 
-const prerenderSections = new Set([
-  "/platforms",
-  "/tools",
-  "/guides",
-  "/agents",
-  "/features",
-  "/channels",
-  "/news",
-  "/blog",
-]);
+const prerenderSections = new Set(["/agents", "/features", "/channels", "/news", "/blog"]);
 
 export function marketingPrerenderEntries(section) {
   const normalizedSection = normalizeMarketingPath(section);

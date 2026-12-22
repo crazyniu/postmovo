@@ -7,7 +7,7 @@
 	--pm-line-strong: rgb(255 255 255 / 0.18);
 	--pm-fg: #ffffff;
 	--pm-muted: #b3b3b3;
-	--pm-faint: #7a7a7a;
+	--pm-faint: #969696;
 	--pm-brand: #612bd3;
 	--pm-violet: #a855f7;
 	--pm-pink: #d65cfb;
@@ -19,7 +19,7 @@
 	--pm-grad-deep: linear-gradient(160deg, #24095e 0%, #3f0c86 100%);
 	--pm-grad-text: linear-gradient(92deg, #c084fc 0%, #e879f9 100%);
 	--pm-radius: 22px;
-	--pm-font: 'DM Sans Variable', 'Geist Variable', system-ui, sans-serif;
+	--pm-font: 'DM Sans Variable', system-ui, sans-serif;
 	--pm-font-display: 'Manrope Variable', 'DM Sans Variable', system-ui, sans-serif;
 	/* The accent face: italics for the key words of a heading (`.pm-em`). */
 	--pm-font-accent: 'Playfair Display Variable', 'Iowan Old Style', Georgia, serif;
@@ -63,7 +63,7 @@
 	--pm-cjk: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Noto Sans CJK KR';
 }
 .pm-site:is(:lang(zh), :lang(ja), :lang(ko)) {
-	--pm-font: 'DM Sans Variable', 'Geist Variable', var(--pm-cjk), system-ui, sans-serif;
+	--pm-font: 'DM Sans Variable', var(--pm-cjk), system-ui, sans-serif;
 	--pm-font-display: 'Manrope Variable', 'DM Sans Variable', var(--pm-cjk), system-ui, sans-serif;
 	--pm-font-mono: 'Geist Mono Variable', var(--pm-cjk), ui-monospace, monospace;
 	line-height: 1.7;
