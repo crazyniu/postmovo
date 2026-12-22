@@ -86,6 +86,7 @@ var eventPropertyValues = map[string]map[string]struct{}{
 		"bluesky", "devnull", "discord", "facebook", "instagram", "lemmy", "linkedin",
 		"mastodon", "peertube", "piefed", "pinterest", "pixelfed", "telegram",
 		"threads", "tiktok", "x", "youtube",
+		"wordpress", "devto", "hashnode", "nostr", "listmonk",
 	),
 }
 

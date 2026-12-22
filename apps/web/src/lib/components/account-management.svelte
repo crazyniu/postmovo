@@ -25,6 +25,7 @@
 	import CredentialConnectDialog from '#lib/components/credential-connect-dialog.svelte';
 	import OAuthConfirmDialog from '#lib/components/oauth-confirm-dialog.svelte';
 	import AccountSlackDialog from './account-slack-dialog.svelte';
+	import CredentialNetworkDialog from '#lib/postmovo/credential-network-dialog.svelte';
 	import FediverseConnectDialog from '#lib/components/fediverse-connect-dialog.svelte';
 	import TelegramConnectionDialog from '#lib/components/telegram-connection-dialog.svelte';
 	import AppToast from '#lib/components/app-toast.svelte';
@@ -256,6 +257,10 @@
 	let oauthConfirmOpen = $state(false);
 	let oauthConfirmProvider = $state.raw<ProviderEntry | null>(null);
 	let slackRequest = $state.raw<ConnectionRequest | null>(null);
+	let credentialRequest = $state.raw<{
+		request: ConnectionRequest;
+		provider: ProviderEntry;
+	} | null>(null);
 	const zernioAdminProvider = $derived(providerEntries.find((provider) => provider.zernio_manage));
 
 	let editAccountDialogOpen = $state(false);
@@ -393,11 +398,15 @@
 		if (result.isSuccess && selectedWorkspaceId === workspaceID) clearConnectionFailure();
 	}
 
-	// PostMovo fork: customers see only the networks Buffer offers, and never
-	// the ones waiting for the operator's setup.
+	// PostMovo fork: customers never see the networks waiting for the operator's
+	// setup or meant for instance admins.
 	const postmovoVisibility = createQuery(() => featureVisibilityQueryOptions());
 	const offeredProviderEntries = $derived(
-		offeredNetworks(connectionProviderEntries, postmovoVisibility.data?.hidden)
+		offeredNetworks(
+			connectionProviderEntries,
+			postmovoVisibility.data?.hidden,
+			$auth.user?.is_admin === true
+		)
 	);
 	let directProviders = $derived(
 		offeredProviderEntries.filter((provider) => !providerNeedsAdminSetup(provider))
@@ -883,6 +892,7 @@
 			accountRemovalAction = null;
 			oauthConfirmOpen = false;
 			slackRequest = null;
+			credentialRequest = null;
 			blueskyModalOpen = false;
 			blueskyLoading = false;
 			blueskyError = '';
@@ -1536,6 +1546,11 @@
 			void connectConnector(provider);
 			return;
 		}
+		if (provider.auth_mode === 'credentials') {
+			const request = beginConnectionRequest();
+			credentialRequest = request ? { request, provider } : null;
+			return;
+		}
 		switch (provider.platform) {
 			case 'x':
 				connectTwitter();
@@ -2136,6 +2151,17 @@
 		isCurrent={() => isCurrentConnectionRequest(request)}
 		onClose={() => (slackRequest = null)}
 		onConnected={(connection) => finishConnection(request, connection, () => (slackRequest = null))}
+	/>
+{/if}
+{#if credentialRequest && canConnectWorkspace && $auth.user?.id === credentialRequest.request.identity.userID}
+	{@const { request, provider } = credentialRequest}
+	<CredentialNetworkDialog
+		workspaceID={request.workspaceID}
+		{provider}
+		isCurrent={() => isCurrentConnectionRequest(request)}
+		onClose={() => (credentialRequest = null)}
+		onConnected={(connection) =>
+			finishConnection(request, connection, () => (credentialRequest = null))}
 	/>
 {/if}
 <CredentialConnectDialog

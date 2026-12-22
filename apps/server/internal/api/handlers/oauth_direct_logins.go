@@ -122,7 +122,7 @@ func (h *OAuthHandler) BlueskyLogin(api huma.API) {
 		})
 		if err != nil {
 			log.Printf("[BlueskyLogin] Failed to save account: %v", err)
-			return nil, huma.Error403Forbidden(accountConnectionErrorMessage(err))
+			return nil, accountConnectionError(err)
 		}
 
 		resp := h.normalizedAccountConnectionResponse(input.Body.WorkspaceID, []*models.SocialAccount{account}, account.ClaimedFirst)
@@ -202,7 +202,7 @@ func (h *OAuthHandler) DevNullLogin(api huma.API) {
 		})
 		if err != nil {
 			log.Printf("[DevNullLogin] Failed to save account: %v", err)
-			return nil, huma.Error403Forbidden(accountConnectionErrorMessage(err))
+			return nil, accountConnectionError(err)
 		}
 		resp := h.normalizedAccountConnectionResponse(input.Body.WorkspaceID, []*models.SocialAccount{account}, account.ClaimedFirst)
 		return &DevNullLoginOutput{Body: resp}, nil
@@ -294,7 +294,7 @@ func (h *OAuthHandler) fediverseLogin(ctx context.Context, provider string, body
 	})
 	if err != nil {
 		log.Printf("[FediverseLogin] Failed to save account: %v", err)
-		return nil, huma.Error403Forbidden(accountConnectionErrorMessage(err))
+		return nil, accountConnectionError(err)
 	}
 	resp := h.normalizedAccountConnectionResponse(body.Body.WorkspaceID, []*models.SocialAccount{account}, account.ClaimedFirst)
 	return &FediverseLoginOutput{Body: FediverseLoginResponse{AccountConnectionResponse: resp}}, nil
@@ -384,7 +384,7 @@ func (h *OAuthHandler) saveSelectedPeerTubeChannel(
 	})
 	if err != nil {
 		log.Printf("[FediverseLogin] Failed to save account: %v", err)
-		return nil, huma.Error403Forbidden(accountConnectionErrorMessage(err))
+		return nil, accountConnectionError(err)
 	}
 	resp := h.normalizedAccountConnectionResponse(workspaceID, []*models.SocialAccount{account}, account.ClaimedFirst)
 	return &FediverseLoginOutput{Body: FediverseLoginResponse{AccountConnectionResponse: resp}}, nil
@@ -502,7 +502,7 @@ func (h *OAuthHandler) DiscordWebhookLogin(api huma.API) {
 		})
 		if err != nil {
 			logAccountConnectionError("discord", "account_save_failed", err)
-			return nil, huma.Error403Forbidden(accountConnectionErrorMessage(err))
+			return nil, accountConnectionError(err)
 		}
 		resp := h.normalizedAccountConnectionResponse(input.Body.WorkspaceID, []*models.SocialAccount{account}, account.ClaimedFirst)
 		return &DiscordWebhookLoginOutput{Body: resp}, nil

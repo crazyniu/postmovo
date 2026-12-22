@@ -73,6 +73,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/accounts/credentials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Connect a channel with a key, token or application password */
+        post: operations["connect-account-with-credentials"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/accounts/devnull/login": {
         parameters: {
             query?: never;
@@ -9458,6 +9475,27 @@ export interface components {
             /** @description Workspace receiving the connected destinations */
             workspace_id: string;
         };
+        ConnectCredentialsInputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/ConnectCredentialsInputBody.json
+             */
+            readonly $schema?: string;
+            /**
+             * @description Typed execution intent; certification_test requires an unscoped instance administrator
+             * @enum {string}
+             */
+            intent?: "production" | "certification_test";
+            /** @description Provider key from the provider list */
+            platform: string;
+            /** @description One value for each of the provider's credential_fields */
+            values: {
+                [key: string]: string;
+            };
+            /** @description Workspace that gets the channel */
+            workspace_id: string;
+        };
         ConnectLink: {
             /**
              * Format: uri
@@ -10386,6 +10424,15 @@ export interface components {
             secret: string;
             url: string;
             workspace_id: string;
+        };
+        CredentialField: {
+            /** @description Name of the value in the connect request */
+            key: string;
+            /**
+             * @description How the form treats the value; password values are never shown
+             * @enum {string}
+             */
+            kind: "text" | "url" | "password";
         };
         DailyBreakdownItem: {
             account_id?: string;
@@ -14500,6 +14547,8 @@ export interface components {
             connection_readiness?: {
                 [key: string]: components["schemas"]["Decision"];
             };
+            /** @description Values to ask for when auth_mode is credentials */
+            credential_fields?: components["schemas"]["CredentialField"][] | null;
             /** @description Short connection or launch note for this provider */
             description?: string;
             /** @description Human-readable provider name */
@@ -20293,6 +20342,75 @@ export interface operations {
             };
             /** @description Service Unavailable */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "connect-account-with-credentials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectCredentialsInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountConnectionResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };

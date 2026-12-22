@@ -39,6 +39,11 @@ const (
 	ProviderPeerTube       = "peertube"
 	ProviderLemmy          = "lemmy"
 	ProviderPieFed         = "piefed"
+	ProviderWordPress      = "wordpress"
+	ProviderDevTo          = "devto"
+	ProviderHashnode       = "hashnode"
+	ProviderNostr          = "nostr"
+	ProviderListmonk       = "listmonk"
 	ProviderPinterest      = "pinterest"
 	ProviderTelegram       = "telegram"
 	ProviderThreads        = "threads"
@@ -515,6 +520,14 @@ func buildCatalog() []Capability {
 		defaultQueued(Capability{Provider: ProviderPieFed, Profile: models.ContentProfileLinkShare, Label: "PieFed link", TextLimit: 50000, TitleRequired: true, Media: text, Settings: piefedSettings()}),
 		defaultQueued(Capability{Provider: ProviderPieFed, Profile: models.ContentProfileImagePost, Label: "PieFed image", TextLimit: 50000, TitleRequired: true, Media: MediaConstraint{MinCount: 1, MaxCount: 1, AllowedMIMEs: []string{"image/jpeg", "image/png", "image/webp", "image/gif"}}, Settings: piefedSettings()}),
 
+		defaultQueued(Capability{Provider: ProviderWordPress, Profile: models.ContentProfileShortText, Label: "WordPress post", TextLimit: providerlimits.ArticleTextLimit, TitleRequired: true, Media: text, MediaShapes: []string{MediaShapeText, MediaShapeLink}, Settings: wordpressSettings()}),
+		defaultQueued(Capability{Provider: ProviderWordPress, Profile: models.ContentProfileImagePost, Label: "WordPress post with pictures", TextLimit: providerlimits.ArticleTextLimit, TitleRequired: true, Media: MediaConstraint{MinCount: 1, MaxCount: 10, AllowedMIMEs: []string{"image/jpeg", "image/png", "image/webp", "image/gif"}}, Settings: wordpressSettings()}),
+		defaultQueued(Capability{Provider: ProviderDevTo, Profile: models.ContentProfileShortText, Label: "DEV article", TextLimit: providerlimits.ArticleTextLimit, TitleRequired: true, Media: text, MediaShapes: []string{MediaShapeText, MediaShapeLink}, Settings: devtoSettings()}),
+		defaultQueued(Capability{Provider: ProviderHashnode, Profile: models.ContentProfileShortText, Label: "Hashnode article", TextLimit: providerlimits.HashnodeTextLimit, TitleRequired: true, Media: text, MediaShapes: []string{MediaShapeText, MediaShapeLink}, Settings: hashnodeSettings()}),
+		defaultQueued(Capability{Provider: ProviderNostr, Profile: models.ContentProfileShortText, Label: "Nostr note", TextLimit: providerlimits.NostrTextLimit, Media: text, MediaShapes: []string{MediaShapeText, MediaShapeLink}}),
+		defaultQueued(Capability{Provider: ProviderNostr, Profile: models.ContentProfileImagePost, Label: "Nostr note with pictures", TextLimit: providerlimits.NostrTextLimit, Media: MediaConstraint{MinCount: 1, MaxCount: 4, AllowedMIMEs: []string{"image/jpeg", "image/png", "image/webp", "image/gif"}}}),
+		defaultQueued(Capability{Provider: ProviderListmonk, Profile: models.ContentProfileShortText, Label: "listmonk email", TextLimit: providerlimits.ArticleTextLimit, TitleRequired: true, Media: text, MediaShapes: []string{MediaShapeText, MediaShapeLink}, Settings: listmonkSettings()}),
+
 		defaultQueued(Capability{Provider: ProviderThreads, Profile: models.ContentProfileShortText, Label: "Threads post", TextLimit: 500, Media: text, Settings: threadsSettings()}),
 		defaultQueued(Capability{Provider: ProviderThreads, Profile: models.ContentProfileThread, Label: "Threads thread", TextLimit: 500, Media: threadsThreadMedia, RequiresPublicMedia: true, Settings: optionalLinkSettings(threadsSettings())}),
 		defaultQueued(Capability{Provider: ProviderThreads, Profile: models.ContentProfileLinkShare, Label: "Threads link", TextLimit: 500, Media: text, Settings: append(linkSettings(), threadsSettings()...)}),
@@ -745,6 +758,8 @@ func altTextMediaShapes(capability Capability) []string {
 	switch capability.Provider {
 	case ProviderX, ProviderMastodon, ProviderBluesky, ProviderPixelfed:
 		return filterMediaShapes(capability.MediaShapes, MediaShapeSingleImage, MediaShapeMultipleImage, MediaShapeMixedMedia, MediaShapeVideo)
+	case ProviderWordPress, ProviderNostr:
+		return filterMediaShapes(capability.MediaShapes, MediaShapeSingleImage, MediaShapeMultipleImage)
 	case ProviderLemmy:
 		return filterMediaShapes(capability.MediaShapes, MediaShapeSingleImage)
 	case ProviderLinkedIn, ProviderInstagram, ProviderThreads:
@@ -1025,6 +1040,11 @@ var providerDisplayNames = map[string]string{
 	ProviderPeerTube:       "PeerTube",
 	ProviderLemmy:          "Lemmy",
 	ProviderPieFed:         "PieFed",
+	ProviderWordPress:      "WordPress",
+	ProviderDevTo:          "DEV",
+	ProviderHashnode:       "Hashnode",
+	ProviderNostr:          "Nostr",
+	ProviderListmonk:       "listmonk",
 	ProviderPinterest:      "Pinterest",
 	ProviderTelegram:       "Telegram",
 	ProviderBluesky:        "Bluesky",

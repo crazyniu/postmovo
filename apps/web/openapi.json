@@ -4405,6 +4405,44 @@
 				"required": ["workspace_id"],
 				"type": "object"
 			},
+			"ConnectCredentialsInputBody": {
+				"additionalProperties": false,
+				"properties": {
+					"$schema": {
+						"description": "A URL to the JSON Schema for this object.",
+						"examples": ["https://example.com/api/v1/schemas/ConnectCredentialsInputBody.json"],
+						"format": "uri",
+						"readOnly": true,
+						"type": "string"
+					},
+					"intent": {
+						"description": "Typed execution intent; certification_test requires an unscoped instance administrator",
+						"enum": ["production", "certification_test"],
+						"type": "string"
+					},
+					"platform": {
+						"description": "Provider key from the provider list",
+						"maxLength": 32,
+						"minLength": 1,
+						"type": "string"
+					},
+					"values": {
+						"additionalProperties": {
+							"type": "string"
+						},
+						"description": "One value for each of the provider's credential_fields",
+						"type": "object",
+						"writeOnly": true
+					},
+					"workspace_id": {
+						"description": "Workspace that gets the channel",
+						"minLength": 1,
+						"type": "string"
+					}
+				},
+				"required": ["workspace_id", "platform", "values"],
+				"type": "object"
+			},
 			"ConnectLink": {
 				"additionalProperties": false,
 				"properties": {
@@ -6368,6 +6406,22 @@
 					"consecutive_failures",
 					"created_at"
 				],
+				"type": "object"
+			},
+			"CredentialField": {
+				"additionalProperties": false,
+				"properties": {
+					"key": {
+						"description": "Name of the value in the connect request",
+						"type": "string"
+					},
+					"kind": {
+						"description": "How the form treats the value; password values are never shown",
+						"enum": ["text", "url", "password"],
+						"type": "string"
+					}
+				},
+				"required": ["key", "kind"],
 				"type": "object"
 			},
 			"DailyBreakdownItem": {
@@ -15658,6 +15712,13 @@
 						},
 						"description": "Mode-specific readiness for providers with distinct connection methods",
 						"type": "object"
+					},
+					"credential_fields": {
+						"description": "Values to ask for when auth_mode is credentials",
+						"items": {
+							"$ref": "#/components/schemas/CredentialField"
+						},
+						"type": ["array", "null"]
 					},
 					"description": {
 						"description": "Short connection or launch note for this provider",
@@ -29320,6 +29381,85 @@
 					}
 				},
 				"summary": "Connect destinations from an operator-installed connector",
+				"tags": ["Accounts"]
+			}
+		},
+		"/accounts/credentials": {
+			"post": {
+				"operationId": "connect-account-with-credentials",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/ConnectCredentialsInputBody"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/AccountConnectionResponse"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Bad Request"
+					},
+					"403": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Forbidden"
+					},
+					"409": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Conflict"
+					},
+					"422": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Unprocessable Entity"
+					},
+					"500": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Internal Server Error"
+					}
+				},
+				"summary": "Connect a channel with a key, token or application password",
 				"tags": ["Accounts"]
 			}
 		},

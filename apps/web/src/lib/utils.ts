@@ -47,6 +47,16 @@ export function getPlatformName(platform: string): string {
 			return 'Lemmy';
 		case 'piefed':
 			return 'PieFed';
+		case 'wordpress':
+			return 'WordPress';
+		case 'devto':
+			return 'DEV';
+		case 'hashnode':
+			return 'Hashnode';
+		case 'nostr':
+			return 'Nostr';
+		case 'listmonk':
+			return 'listmonk';
 		case 'gotosocial':
 			return 'GoToSocial';
 		case 'akkoma':
@@ -164,6 +174,11 @@ export const PLATFORM_COLORS = {
 	peertube: 'bg-orange-500',
 	lemmy: 'bg-emerald-600',
 	piefed: 'bg-blue-500',
+	wordpress: 'bg-sky-700',
+	devto: 'bg-black',
+	hashnode: 'bg-blue-600',
+	nostr: 'bg-purple-600',
+	listmonk: 'bg-blue-700',
 	threads: 'bg-orange-500',
 	devnull: 'bg-lime-600',
 	bluesky: 'bg-sky-500',

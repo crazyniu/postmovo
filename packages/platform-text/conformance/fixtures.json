@@ -24,7 +24,12 @@
     "pinterest": 800,
     "telegram": 4096,
     "discord": 2000,
-    "devnull": 4000
+    "devnull": 4000,
+    "wordpress": 100000,
+    "devto": 100000,
+    "hashnode": 90000,
+    "nostr": 15000,
+    "listmonk": 100000
   },
   "counts": [
     {

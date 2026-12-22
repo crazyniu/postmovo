@@ -134,6 +134,7 @@ A platform can offer a feature while OpenPost still marks its implementation mis
 - **Google Business:** Use provider key `googlebusiness`. OpenPost connects a selected location and supports STANDARD, EVENT, and OFFER local posts with durable reconciliation. The adapter remains publicly unavailable until Google API access and current live certification exist. See the [Google Business boundary](googlebusiness.md).
 - **Telegram:** Bot mode remains publicly unavailable until current live certification exists for each operation. See the [Telegram bot boundary](telegram.md).
 - **Discord:** Connect an incoming webhook URL or an instance-configured OAuth bot. OpenPost streams attachments and uses a safe 10 MiB file limit because Discord's actual limit can vary by server and account.
+- **WordPress, DEV, Hashnode, Nostr and listmonk:** No operator setup. Customers paste their own credential: a WordPress application password, a DEV API key, a Hashnode access token (writing needs a blog on Hashnode Pro), a Nostr private key or a listmonk API token. DEV, Hashnode and listmonk take text only, because PostMovo's media links expire.
 - **dev/null:** Connect with a username and a dedicated SSH private key whose public half is on your GitHub account. New accounts need approval before commits are public, and dev/null allows 10 commits a minute. See the [dev/null boundary](devnull.md).
 
 Social network API rules, access, request limits, and app review can change. Check that network's docs if a feature stops working.

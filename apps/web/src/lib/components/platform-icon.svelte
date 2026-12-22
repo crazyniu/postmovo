@@ -5,6 +5,11 @@
 	import peertube from '../../../../../assets/logos/peertube.svg?raw';
 	import lemmy from '../../../../../assets/logos/lemmy.svg?raw';
 	import piefed from '../../../../../assets/logos/piefed.svg?raw';
+	import wordpress from '../../../../../assets/logos/wordpress.svg?raw';
+	import devto from '../../../../../assets/logos/devto.svg?raw';
+	import hashnode from '../../../../../assets/logos/hashnode.svg?raw';
+	import nostr from '../../../../../assets/logos/nostr.svg?raw';
+	import listmonk from '../../../../../assets/logos/listmonk.svg?raw';
 	import threads from '../../../../../assets/logos/threads.svg?raw';
 	import devnull from '../../../../../assets/logos/devnull.svg?raw';
 	import bluesky from '../../../../../assets/logos/bluesky.svg?raw';
@@ -35,6 +40,11 @@
 		['peertube', peertube],
 		['lemmy', lemmy],
 		['piefed', piefed],
+		['wordpress', wordpress],
+		['devto', devto],
+		['hashnode', hashnode],
+		['nostr', nostr],
+		['listmonk', listmonk],
 		['threads', threads],
 		['devnull', devnull],
 		['bluesky', bluesky],

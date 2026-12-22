@@ -130,6 +130,16 @@ export function providerDescription(provider: ProviderEntry): string {
 			return m.accounts_provider_lemmy();
 		case 'piefed':
 			return m.accounts_provider_piefed();
+		case 'wordpress':
+			return m.postmovo_connect_wordpress();
+		case 'devto':
+			return m.postmovo_connect_devto();
+		case 'hashnode':
+			return m.postmovo_connect_hashnode();
+		case 'nostr':
+			return m.postmovo_connect_nostr();
+		case 'listmonk':
+			return m.postmovo_connect_listmonk();
 		case 'devnull':
 			return m.accounts_provider_devnull();
 		case 'tiktok':

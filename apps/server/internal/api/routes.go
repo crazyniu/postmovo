@@ -494,6 +494,7 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	oauthHandler.PeerTubeLogin(api)
 	oauthHandler.LemmyLogin(api)
 	oauthHandler.PieFedLogin(api)
+	oauthHandler.RegisterCredentialConnect(api)
 	oauthHandler.DiscordWebhookLogin(api)
 	oauthHandler.GetAccountSelection(api)
 	oauthHandler.CompleteAccountSelection(api)

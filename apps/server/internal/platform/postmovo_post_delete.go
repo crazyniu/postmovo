@@ -46,6 +46,9 @@ var postDeleteScopes = map[string][]string{
 	providerFacebook:  {"pages_manage_posts"},
 	providerInstagram: {"instagram_manage_contents"},
 	providerYouTube:   {"https://www.googleapis.com/auth/youtube", "https://www.googleapis.com/auth/youtube.force-ssl"},
+	// Connected with a typed credential, which has no scopes.
+	providerWordPress: nil,
+	providerNostr:     nil,
 }
 
 // PostDeleteSupportFor resolves delete support from stored account state.
@@ -92,6 +95,10 @@ func providerDisplayName(provider string) string {
 		return "YouTube"
 	case providerTikTok:
 		return "TikTok"
+	case providerWordPress:
+		return "WordPress"
+	case providerDevTo:
+		return "DEV"
 	}
 	if provider == "" {
 		return "network's"

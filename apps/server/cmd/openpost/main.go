@@ -1747,9 +1747,11 @@ func fediverseInstanceRegistryEntries(ctx context.Context, db *bun.DB, providers
 	// instance URL, so distinct connected instances re-register here at
 	// startup exactly like Bluesky PDS entries.
 	constructors := map[string]func(string) platform.Adapter{
-		capabilities.ProviderPeerTube: func(instanceURL string) platform.Adapter { return platform.NewPeerTubeAdapter(instanceURL) },
-		capabilities.ProviderLemmy:    func(instanceURL string) platform.Adapter { return platform.NewLemmyAdapter(instanceURL) },
-		capabilities.ProviderPieFed:   func(instanceURL string) platform.Adapter { return platform.NewPieFedAdapter(instanceURL) },
+		capabilities.ProviderPeerTube:  func(instanceURL string) platform.Adapter { return platform.NewPeerTubeAdapter(instanceURL) },
+		capabilities.ProviderLemmy:     func(instanceURL string) platform.Adapter { return platform.NewLemmyAdapter(instanceURL) },
+		capabilities.ProviderPieFed:    func(instanceURL string) platform.Adapter { return platform.NewPieFedAdapter(instanceURL) },
+		capabilities.ProviderWordPress: func(instanceURL string) platform.Adapter { return platform.NewWordPressAdapter(instanceURL) },
+		capabilities.ProviderListmonk:  func(instanceURL string) platform.Adapter { return platform.NewListmonkAdapter(instanceURL) },
 	}
 	entries := make([]platform.RegistryEntry, 0)
 	seen := map[string]struct{}{}

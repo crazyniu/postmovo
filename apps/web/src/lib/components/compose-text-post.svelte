@@ -4592,7 +4592,20 @@
 
 	function nativePreviewTitle(account: SocialAccount): string | undefined {
 		const provider = getPlatformKey(account.platform);
-		if (!['youtube', 'peertube', 'pinterest', 'lemmy', 'piefed', 'reddit'].includes(provider))
+		if (
+			![
+				'youtube',
+				'peertube',
+				'pinterest',
+				'lemmy',
+				'piefed',
+				'reddit',
+				'wordpress',
+				'devto',
+				'hashnode',
+				'listmonk'
+			].includes(provider)
+		)
 			return undefined;
 		const values = settingsForAccount(account);
 		return String(
