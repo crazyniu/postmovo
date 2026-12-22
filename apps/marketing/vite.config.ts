@@ -1,5 +1,4 @@
 import adapter from '@sveltejs/adapter-static';
-import { pdfPreviewAssets } from '../../packages/social-preview/pdf-assets.ts';
 import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
@@ -13,7 +12,6 @@ const sourceMaps = postHogSourceMaps('marketing');
 
 export default defineConfig(({ isSsrBuild }) => ({
 	plugins: [
-		pdfPreviewAssets(),
 		tailwindcss(),
 		sveltekit({
 			dynamicCompileOptions: ({ filename }) =>

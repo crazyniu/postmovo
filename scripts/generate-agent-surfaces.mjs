@@ -1102,14 +1102,14 @@ export const productionProjections = {
     originHeadersRequired: true,
     outputDirectory: path.join(repositoryRoot, "apps/marketing/dist"),
     pages: marketingRouteManifest.map((route) => ({
-        sourcePath: path.join(
-          repositoryRoot,
-          "apps/marketing/dist",
-          marketingHTMLArtifact(route.path),
-        ),
-        outputPath: marketingMarkdownArtifact(route.path),
-        route,
-      })),
+      sourcePath: path.join(
+        repositoryRoot,
+        "apps/marketing/dist",
+        marketingHTMLArtifact(route.path),
+      ),
+      outputPath: marketingMarkdownArtifact(route.path),
+      route,
+    })),
     knownCanonicalURLs: [
       ...marketingRouteManifest.map((entry) => entry.canonical),
       ...docsSocialEntries.map((entry) => entry.canonical),

@@ -80,12 +80,7 @@ export function canonicalMarketingUrl(pathname: string): string;
 export function marketingAgentMarkdownUrl(entry: MarketingRouteEntry): string | undefined;
 export function resolveMarketingSocial(pathname: string): MarketingRouteEntry;
 export function marketingPrerenderEntries(
-  section:
-    | "/agents"
-    | "/features"
-    | "/channels"
-    | "/news"
-    | "/blog",
+  section: "/agents" | "/features" | "/channels" | "/news" | "/blog",
 ): { slug: string }[];
 export function docsRouteFromPage(page: string): string;
 export function docsDescriptionForPage(page: string): string;

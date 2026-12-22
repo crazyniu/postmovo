@@ -306,28 +306,20 @@ function socialImageAlt(entry) {
 }
 
 export const marketingRouteManifest = Object.freeze(
-  [...staticMarketingEntries, ...postmovoEntries].map(
-    (entry) => {
-      const resolved = {
-        ...entry,
-        id: `marketing:${entry.key}`,
-        canonical: canonicalMarketingUrl(entry.path),
-        imageAlt: socialImageAlt(entry),
-      };
-      return { ...resolved, imageUrl: socialImageUrl(resolved) };
-    },
-  ),
+  [...staticMarketingEntries, ...postmovoEntries].map((entry) => {
+    const resolved = {
+      ...entry,
+      id: `marketing:${entry.key}`,
+      canonical: canonicalMarketingUrl(entry.path),
+      imageAlt: socialImageAlt(entry),
+    };
+    return { ...resolved, imageUrl: socialImageUrl(resolved) };
+  }),
 );
 
 export { marketingRouteManifest as marketingSocialEntries };
 
-const prerenderSections = new Set([
-  "/agents",
-  "/features",
-  "/channels",
-  "/news",
-  "/blog",
-]);
+const prerenderSections = new Set(["/agents", "/features", "/channels", "/news", "/blog"]);
 
 export function marketingPrerenderEntries(section) {
   const normalizedSection = normalizeMarketingPath(section);

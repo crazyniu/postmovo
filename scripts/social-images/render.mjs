@@ -253,9 +253,7 @@ async function renderSocialCard(entry) {
 
   setFont(context, 26, 400);
   context.fillStyle = docs ? "#c6bbb3" : "#655b55";
-  const label = docs
-    ? `Docs / ${entry.sectionLabel || "Documentation"}`
-    : entry.label;
+  const label = docs ? `Docs / ${entry.sectionLabel || "Documentation"}` : entry.label;
   context.fillText(label === "Docs / Documentation" ? "Documentation" : label, 64, 566);
   await drawSubject(context, entry, icon, subjectInk);
   return canvas.toBuffer("image/png");
