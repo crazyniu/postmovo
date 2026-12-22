@@ -370,6 +370,29 @@ func TestYouTubeRevokeAuthorizationCallsGoogleRevokeEndpoint(t *testing.T) {
 	require.Equal(t, "yt-access-token", revokedToken)
 }
 
+func TestRevokeAuthorizationAcceptsATokenThatIsAlreadyDead(t *testing.T) {
+	originalClient := httpClient
+	defer func() { httpClient = originalClient }()
+
+	for name, test := range map[string]struct {
+		revoker AuthorizationRevoker
+		status  int
+		body    string
+		fails   bool
+	}{
+		"google removed":     {NewYouTubeAdapter("client", "secret", "https://app.example/cb"), http.StatusBadRequest, `{"error":"invalid_token","error_description":"Token expired or revoked"}`, false},
+		"google unavailable": {NewYouTubeAdapter("client", "secret", "https://app.example/cb"), http.StatusServiceUnavailable, `{}`, true},
+		"twitch removed":     {&TwitchAdapter{}, http.StatusBadRequest, `{"status":400,"message":"Invalid token"}`, false},
+		"twitch unavailable": {&TwitchAdapter{}, http.StatusServiceUnavailable, `{}`, true},
+	} {
+		httpClient = &http.Client{Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
+			return &http.Response{StatusCode: test.status, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(test.body)), Request: req}, nil
+		})}
+		err := test.revoker.RevokeAuthorization(t.Context(), "dead-token")
+		require.Equal(t, test.fails, err != nil, "%s: %v", name, err)
+	}
+}
+
 func TestLinkedInFirstCommentRetriesTransient404Propagation(t *testing.T) {
 	originalClient := httpClient
 	originalDelay := linkedInFirstCommentRetryDelay

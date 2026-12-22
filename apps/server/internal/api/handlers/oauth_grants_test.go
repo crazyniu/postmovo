@@ -75,6 +75,14 @@ func TestProviderRevocationFailureKeepsTheLocalGrantRetryable(t *testing.T) {
 	var account models.SocialAccount
 	require.NoError(t, db.NewSelect().Model(&account).Where("id = ?", "account-1").Scan(ctx))
 	require.True(t, account.IsActive)
+
+	// Without a stored credential there is nothing to revoke, so the channel can still go.
+	_, err = db.NewUpdate().Model(&grant).Set("access_token_encrypted = ?", []byte{}).Where("id = ?", grant.ID).Exec(ctx)
+	require.NoError(t, err)
+	response = oauthSelectionRequest(t, e, http.MethodDelete, "/api/v1/accounts/account-1/grant", nil, true)
+	require.Equal(t, http.StatusNoContent, response.Code, response.Body.String())
+	require.NoError(t, db.NewSelect().Model(&account).Where("id = ?", "account-1").Scan(ctx))
+	require.False(t, account.IsActive)
 }
 
 func TestDisconnectDestinationAndRevokeSharedGrantHaveDistinctImpact(t *testing.T) {
