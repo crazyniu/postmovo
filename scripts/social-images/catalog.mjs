@@ -131,7 +131,8 @@ function corpusSection(page) {
   }
   if (page.startsWith("api-reference/")) return "api";
   const topLevel = page.split("/", 1)[0];
-  if (topLevel === "reference") return "api";
+  // The examples are API calls.
+  if (topLevel === "reference" || topLevel === "examples") return "api";
   if (
     ["video-editor", "image-editor", "workflows", "automate", "self-hosting", "mcp"].includes(
       topLevel,

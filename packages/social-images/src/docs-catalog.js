@@ -4,7 +4,7 @@ export const docsPageCatalog = Object.freeze([
   {
     "page": "api-reference/index.mdx",
     "title": "API reference",
-    "description": "Authenticate and call the OpenPost HTTP API.",
+    "description": "Every PostMovo REST API operation you can call with an API key, grouped by workspaces, channels, posts, queue, ideas, tags, media, results and webhooks.",
     "route": "/api-reference",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -16,6 +16,22 @@ export const docsPageCatalog = Object.freeze([
     "agentCorpus": {
       "membership": "included",
       "section": "api"
+    }
+  },
+  {
+    "page": "automate/analytics.mdx",
+    "title": "Post metrics",
+    "description": "Read stored PostMovo results through the API, with totals, changes and per-post numbers for a period, and export them as CSV, Excel or JSON.",
+    "route": "/automate/analytics",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "automate"
     }
   },
   {
@@ -115,6 +131,22 @@ export const docsPageCatalog = Object.freeze([
     }
   },
   {
+    "page": "automate/character-limits.mdx",
+    "title": "Character limits",
+    "description": "The text and media limits PostMovo checks for YouTube, Discord and Telegram, how each network counts characters, and how to check a post before scheduling.",
+    "route": "/automate/character-limits",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "automate"
+    }
+  },
+  {
     "page": "automate/cli/index.mdx",
     "title": "Social media CLI for PostMovo",
     "description": "Install the openpost command-line tool, sign in to PostMovo and choose a workspace, so you can draft, schedule and check social posts from a terminal.",
@@ -195,6 +227,54 @@ export const docsPageCatalog = Object.freeze([
     }
   },
   {
+    "page": "automate/comments.mdx",
+    "title": "Comments",
+    "description": "Read the comments and mentions PostMovo collected on your posts, mark them read or archived, and queue replies or moderation through the API.",
+    "route": "/automate/comments",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "automate"
+    }
+  },
+  {
+    "page": "automate/data-model.mdx",
+    "title": "How PostMovo data fits together",
+    "description": "Learn the objects behind the PostMovo API, from workspaces and channels to posts, per-channel versions, media, ideas, tags and background jobs.",
+    "route": "/automate/data-model",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "automate"
+    }
+  },
+  {
+    "page": "automate/ideas.mdx",
+    "title": "Ideas",
+    "description": "Save post ideas through the PostMovo API, arrange them in Ideas board columns, search them by planned date and turn one into a draft post.",
+    "route": "/automate/ideas",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "automate"
+    }
+  },
+  {
     "page": "automate/index.mdx",
     "title": "PostMovo developer docs and social media API",
     "description": "Schedule and publish social media posts from your own code with the PostMovo REST API, TypeScript SDK, command-line tool, webhooks and n8n node.",
@@ -248,6 +328,38 @@ export const docsPageCatalog = Object.freeze([
     "title": "n8n retries and failed posts",
     "description": "Make an n8n workflow for PostMovo safe to run again: idempotency keys, automatic retries, rate limits, and how to trace a failed item and retry it.",
     "route": "/automate/n8n/reliability",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "automate"
+    }
+  },
+  {
+    "page": "automate/pagination.mdx",
+    "title": "Pagination",
+    "description": "How each PostMovo API list returns pages, through response headers, nextcursor fields or offsets, with page sizes and a loop for each style.",
+    "route": "/automate/pagination",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "automate"
+    }
+  },
+  {
+    "page": "automate/queue.mdx",
+    "title": "Queues and posting times",
+    "description": "Read and change the weekly posting times that fill each channel's queue, add posts to the queue, find free slots and pause a queue through the API.",
+    "route": "/automate/queue",
     "agentRepresentation": {
       "membership": "ordinary"
     },
@@ -340,6 +452,22 @@ export const docsPageCatalog = Object.freeze([
     }
   },
   {
+    "page": "automate/tags.mdx",
+    "title": "Tags",
+    "description": "Create, rename and recolour PostMovo tags through the API, put them on posts and ideas, and use them to filter post results by campaign.",
+    "route": "/automate/tags",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "automate"
+    }
+  },
+  {
     "page": "automate/webhooks.mdx",
     "title": "Webhooks for post and channel events",
     "description": "Receive a signed HTTPS request from PostMovo when a post is scheduled, published or fails, when a channel disconnects or when a comment arrives.",
@@ -353,6 +481,390 @@ export const docsPageCatalog = Object.freeze([
     "agentCorpus": {
       "membership": "included",
       "section": "automate"
+    }
+  },
+  {
+    "page": "examples/add-post-to-queue.mdx",
+    "title": "Add a post to the queue",
+    "description": "Give a PostMovo draft the next free posting time of each of its channels, the way Add to Queue works in the app, in one API request.",
+    "route": "/examples/add-post-to-queue",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "api"
+    }
+  },
+  {
+    "page": "examples/cancel-scheduled-post.mdx",
+    "title": "Cancel a scheduled post",
+    "description": "Stop a scheduled PostMovo post before it goes out.",
+    "route": "/examples/cancel-scheduled-post",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "api"
+    }
+  },
+  {
+    "page": "examples/create-draft-post.mdx",
+    "title": "Create a draft post",
+    "description": "Save a PostMovo post as a draft for one or more channels with a single API request.",
+    "route": "/examples/create-draft-post",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "api"
+    }
+  },
+  {
+    "page": "examples/create-idea.mdx",
+    "title": "Create an idea",
+    "description": "Save a PostMovo idea with a private note, draft text and a planned date, without creating or scheduling a post, so you can come back to it.",
+    "route": "/examples/create-idea",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "api"
+    }
+  },
+  {
+    "page": "examples/create-image-post.mdx",
+    "title": "Create an image post",
+    "description": "Upload an image to PostMovo in three requests, then attach its media ID to a new post with alt text, ready to schedule or publish.",
+    "route": "/examples/create-image-post",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "api"
+    }
+  },
+  {
+    "page": "examples/create-scheduled-post.mdx",
+    "title": "Create a scheduled post",
+    "description": "Create a PostMovo post with an exact date and time, then confirm the schedule, so every channel publishes it at that moment.",
+    "route": "/examples/create-scheduled-post",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "api"
+    }
+  },
+  {
+    "page": "examples/create-tag.mdx",
+    "title": "Create a tag",
+    "description": "Create a named, coloured tag in a PostMovo workspace that you can then put on posts and ideas to group and filter your content.",
+    "route": "/examples/create-tag",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "api"
+    }
+  },
+  {
+    "page": "examples/create-webhook.mdx",
+    "title": "Create a webhook",
+    "description": "Register an HTTPS endpoint that PostMovo calls with a signed request when a post is scheduled, published or fails, instead of polling.",
+    "route": "/examples/create-webhook",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "api"
+    }
+  },
+  {
+    "page": "examples/create-youtube-video-post.mdx",
+    "title": "Create a YouTube video post",
+    "description": "Upload a video, then create a PostMovo post for a YouTube channel with its own video title, description and privacy setting.",
+    "route": "/examples/create-youtube-video-post",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "api"
+    }
+  },
+  {
+    "page": "examples/get-channels.mdx",
+    "title": "Get channels",
+    "description": "List the channels connected to a PostMovo workspace, with the IDs, networks and reconnect flags you need before you create a post.",
+    "route": "/examples/get-channels",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "api"
+    }
+  },
+  {
+    "page": "examples/get-next-posting-time.mdx",
+    "title": "Get the next posting time",
+    "description": "Find the next free time in a channel's PostMovo posting schedule, the slot a queued post would take, before you add a post to the queue.",
+    "route": "/examples/get-next-posting-time",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "api"
+    }
+  },
+  {
+    "page": "examples/get-paginated-posts.mdx",
+    "title": "Get posts page by page",
+    "description": "Read every post in a PostMovo workspace in pages: follow the X-Next-Cursor response header until X-Has-More reports no more pages.",
+    "route": "/examples/get-paginated-posts",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "api"
+    }
+  },
+  {
+    "page": "examples/get-post-metrics.mdx",
+    "title": "Get post metrics",
+    "description": "Read a PostMovo workspace's stored results for a period: totals with their change, and each published post's views and engagement.",
+    "route": "/examples/get-post-metrics",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "api"
+    }
+  },
+  {
+    "page": "examples/get-post-results.mdx",
+    "title": "Get post results",
+    "description": "Read what happened to a PostMovo post on each channel: the published link, or the error and whether a retry can fix it, plus its events.",
+    "route": "/examples/get-post-results",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "api"
+    }
+  },
+  {
+    "page": "examples/get-scheduled-posts.mdx",
+    "title": "Get scheduled posts",
+    "description": "List the PostMovo posts that are waiting to publish in a workspace, newest first, with their times and the status of each channel.",
+    "route": "/examples/get-scheduled-posts",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "api"
+    }
+  },
+  {
+    "page": "examples/get-workspaces.mdx",
+    "title": "Get workspaces",
+    "description": "List the workspaces your PostMovo API key can reach, with each one's ID, name and your role, so later requests know where to work.",
+    "route": "/examples/get-workspaces",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "api"
+    }
+  },
+  {
+    "page": "examples/index.mdx",
+    "title": "Examples",
+    "description": "Copy-ready PostMovo API requests in curl, JavaScript, Python and the CLI for posts, media, queues, ideas, tags, results and webhooks.",
+    "route": "/examples",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "api"
+    }
+  },
+  {
+    "page": "examples/pause-channel-queue.mdx",
+    "title": "Pause a channel's queue",
+    "description": "Stop a PostMovo channel's queue from publishing during an outage or a quiet period, then resume it, keeping the queued posts in order.",
+    "route": "/examples/pause-channel-queue",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "api"
+    }
+  },
+  {
+    "page": "examples/per-channel-text.mdx",
+    "title": "Write different text per channel",
+    "description": "Give each channel of a PostMovo post its own text, such as Discord Markdown and a plain Telegram message, by replacing its renditions.",
+    "route": "/examples/per-channel-text",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "api"
+    }
+  },
+  {
+    "page": "examples/publish-post-now.mdx",
+    "title": "Publish a post now",
+    "description": "Send a saved PostMovo post to all of its channels right away instead of waiting for a posting time, and keep the retry safe.",
+    "route": "/examples/publish-post-now",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "api"
+    }
+  },
+  {
+    "page": "examples/reply-to-comment.mdx",
+    "title": "Reply to a comment",
+    "description": "Find unread comments on your published PostMovo posts and queue a reply to one of them, with an operation ID that keeps retries safe.",
+    "route": "/examples/reply-to-comment",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "api"
+    }
+  },
+  {
+    "page": "examples/retry-failed-post.mdx",
+    "title": "Retry a failed post",
+    "description": "Send a PostMovo post again to the channels where it failed with a retryable error, and leave the channels that published alone.",
+    "route": "/examples/retry-failed-post",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "api"
+    }
+  },
+  {
+    "page": "examples/tag-a-post.mdx",
+    "title": "Tag a post",
+    "description": "Set the tags a PostMovo post carries in one request.",
+    "route": "/examples/tag-a-post",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "api"
+    }
+  },
+  {
+    "page": "examples/turn-idea-into-draft.mdx",
+    "title": "Turn an idea into a draft",
+    "description": "Create a PostMovo draft post from an idea's draft text.",
+    "route": "/examples/turn-idea-into-draft",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "api"
     }
   },
   {
@@ -696,8 +1208,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "index.mdx",
-    "title": "Learn, automate and build with PostMovo",
-    "description": "Learn to schedule posts in PostMovo, connect ChatGPT or Claude over MCP, and build on the REST API, TypeScript SDK, CLI, webhooks and n8n node.",
+    "title": "PostMovo docs",
+    "description": "Schedule posts in PostMovo, connect your AI assistant over MCP, and build on the REST API, CLI, TypeScript SDK, webhooks and n8n node.",
     "route": "/",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -1021,6 +1533,22 @@ export const docsPageCatalog = Object.freeze([
     "title": "Connect OpenCode to PostMovo",
     "description": "Add PostMovo's MCP server to OpenCode as a remote server with OAuth, then review your queue and draft or schedule social media posts from a session.",
     "route": "/mcp/opencode",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "mcp"
+    }
+  },
+  {
+    "page": "mcp/other-ai-tools.mdx",
+    "title": "Other AI tools",
+    "description": "Connect any AI assistant or agent that supports remote MCP servers to PostMovo, with OAuth sign-in or, when only headers are possible, an API key.",
+    "route": "/mcp/other-ai-tools",
     "agentRepresentation": {
       "membership": "ordinary"
     },

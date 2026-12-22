@@ -1,7 +1,7 @@
 name: Deploy site
 
 # Builds the public site (marketing and docs) and deploys it to Cloudflare Pages.
-# A pull request that touches this workflow builds the site only.
+# A pull request that touches the site or this workflow builds it only.
 # CI calls this after it passes on the trunk; a manual run on the trunk deploys too.
 on:
   workflow_call:
@@ -11,6 +11,11 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
+      - apps/docs/**
+      - apps/marketing/**
+      - packages/social-images/**
+      - scripts/social-images/**
+      - scripts/*public-site*
       - .github/workflows/deploy-site.yml
 
 permissions:
