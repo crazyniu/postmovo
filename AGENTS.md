@@ -15,7 +15,7 @@ This repository is PostMovo, a fork of OpenPost, private until launch. Read [the
 - Write everything in this repository in English. Internal documents live in a private repository, checked out at the Git-ignored `docs/postmovo/`; never commit them here.
 - Change upstream code as little as possible: configure, flag, or add new files, and keep internal `openpost` identifiers.
 - Product scope follows Buffer and the internal PRD where they differ from `PRODUCT.md`. Hide features outside that scope from customers with `OPENPOST_ADMIN_ONLY_FEATURES`; delete upstream code only where the fork conventions record the owner's decision to remove it.
-- Develop and test on this Linux host; expose it through a Cloudflare Tunnel when a public URL is needed.
+- Develop on this Linux host, but never run PostMovo there as a service. Every deployment goes to Cloudflare; see [the deployment guide](docs/development/cloudflare-deployment.md).
 
 ## Product bar
 
