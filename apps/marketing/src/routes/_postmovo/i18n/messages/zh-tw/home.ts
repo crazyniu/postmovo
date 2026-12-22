@@ -107,7 +107,7 @@ const home: typeof en = {
 				question: 'PostMovo 支援哪些社群平台？',
 				answer: [
 					'PostMovo 可以發佈到 {channels}。',
-					'每個平台都必須先核准我們的應用程式，客戶才能連結。YouTube、Discord 和 Telegram 目前已開放；其他平台會在核准後陸續開放。'
+					'每個平台都必須先核准我們的應用程式，客戶才能連結。YouTube、Discord、Bluesky 和 Mastodon 目前已開放；其他平台會在核准後陸續開放。'
 				]
 			},
 			{

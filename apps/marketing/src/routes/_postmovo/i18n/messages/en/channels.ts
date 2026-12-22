@@ -22,6 +22,8 @@ const channels = {
 		// The mark on each channel's card.
 		availableNow: 'Available now',
 		openingSoon: 'Opening soon',
+		// Heads the row of networks without a page of their own.
+		moreNetworks: 'Also ready to connect',
 		band: {
 			title: 'One post, every channel',
 			text: 'Connect your channels and schedule your first post in minutes. It is free for up to {free} channels.'

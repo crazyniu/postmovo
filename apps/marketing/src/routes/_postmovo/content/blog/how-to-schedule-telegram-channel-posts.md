@@ -34,7 +34,7 @@ These limits have been stable for years, but Telegram can change them. If a post
 
 ## How to schedule Telegram channel posts with PostMovo
 
-Telegram is one of the networks open in PostMovo today, and it works on [the Free plan](/pricing).
+Telegram is one of the networks PostMovo is built for. It is not open to connect yet; the steps below describe how the channel works once it is. It will work on [the Free plan](/pricing).
 
 1. In PostMovo, choose Connect a channel and pick [Telegram](/channels/telegram). The dialog shows the PostMovo bot and a connection command.
 2. In Telegram, open your channel’s settings, go to Administrators and add the bot as an administrator with permission to post messages.
@@ -108,4 +108,4 @@ Yes. In Telegram, open the scheduled list from the calendar icon and select the 
 
 ### Is it free to schedule Telegram posts with PostMovo?
 
-The Free plan covers up to three channels with 10 scheduled posts per channel, and Telegram is open to connect today. Paid plans start at $5 per channel a month billed yearly.
+The Free plan covers up to three channels with 10 scheduled posts per channel, and Telegram will count as one of them once it opens. Paid plans start at $5 per channel a month billed yearly.

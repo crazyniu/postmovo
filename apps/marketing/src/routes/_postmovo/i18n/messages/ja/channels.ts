@@ -15,6 +15,7 @@ const channels: typeof en = {
 		// The mark on each channel's card.
 		availableNow: '利用可能',
 		openingSoon: '近日対応',
+		moreNetworks: 'こちらも接続できます',
 		band: {
 			title: '1つの投稿を、すべてのチャンネルへ',
 			text: 'チャンネルを接続すれば、数分で最初の投稿を予約できます。{free}チャンネルまで無料です。'

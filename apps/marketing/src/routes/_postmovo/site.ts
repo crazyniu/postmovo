@@ -3,6 +3,7 @@
 import {
 	postmovoAgents,
 	postmovoChannels,
+	postmovoMoreNetworks,
 	postmovoFeatures,
 	postmovoNews,
 	postmovoPosts,
@@ -39,6 +40,7 @@ export const agentDocsUrl = (docs: string) => `${docsUrl}/mcp/${docs}`;
 
 export const agents = postmovoAgents;
 export const channelList = postmovoChannels;
+export const moreNetworks = postmovoMoreNetworks;
 export const features = postmovoFeatures;
 export const news = postmovoNews;
 export const posts = postmovoPosts;
@@ -52,7 +54,8 @@ export type {
 
 export const channelName = (channel: PostmovoChannel) => channel.short ?? channel.name;
 export const channelColor = (slug: string) =>
-	postmovoChannels.find((channel) => channel.slug === slug)?.color ?? '#1B2140';
+	[...postmovoChannels, ...postmovoMoreNetworks].find((channel) => channel.slug === slug)?.color ??
+	'#1B2140';
 
 export const formatDate = (iso: string) =>
 	new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', {

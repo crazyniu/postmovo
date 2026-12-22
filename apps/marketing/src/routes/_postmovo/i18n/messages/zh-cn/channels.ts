@@ -21,6 +21,7 @@ const channels: typeof en = {
 		// The mark on each channel's card.
 		availableNow: '现已开放',
 		openingSoon: '即将开放',
+		moreNetworks: '还可以连接',
 		band: {
 			title: '一条帖子，所有渠道',
 			text: '几分钟就能连接渠道、排好第一条帖子。最多 {free} 个渠道免费。'

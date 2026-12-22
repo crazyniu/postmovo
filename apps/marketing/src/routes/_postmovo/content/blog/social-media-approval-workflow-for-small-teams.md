@@ -74,7 +74,7 @@ Approvals are part of the Team plan, which also brings unlimited team members, a
 
 The details of roles and review are on [the collaboration page](/features/collaborate).
 
-> **Tip:** YouTube, Discord and Telegram can be connected in PostMovo today. The other networks open as each one approves the PostMovo app. Roles and approvals work the same for every channel you connect.
+> **Tip:** YouTube, Discord, Bluesky and Mastodon can be connected in PostMovo today. The other networks open as each one approves the PostMovo app. Roles and approvals work the same for every channel you connect.
 
 ## Working with clients
 
