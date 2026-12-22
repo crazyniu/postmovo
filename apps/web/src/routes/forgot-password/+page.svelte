@@ -7,7 +7,7 @@
 	import { Input } from '@openpost/ui/components/input';
 	import { Label } from '@openpost/ui/components/label';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
-	import StandaloneShell from '#lib/components/standalone-shell.svelte';
+	import AuthShell from '#lib/postmovo/auth/auth-shell.svelte';
 	import { client } from '#lib/api/client.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { createQuery } from '@tanstack/svelte-query';
@@ -49,7 +49,7 @@
 	{#snippet successIcon()}
 		<ProtectedIcon icon="success" class="size-6 text-emerald-600 dark:text-emerald-400" />
 	{/snippet}
-	<StandaloneShell
+	<AuthShell
 		title={m.auth_forgot_success_title()}
 		description={m.auth_forgot_success_description()}
 		icon={successIcon}
@@ -60,13 +60,9 @@
 		>
 			{m.common_sign_in()}
 		</a>
-	</StandaloneShell>
+	</AuthShell>
 {:else}
-	<StandaloneShell
-		title={m.auth_forgot_heading()}
-		description={m.auth_forgot_description()}
-		logoHref="/"
-	>
+	<AuthShell title={m.auth_forgot_heading()} description={m.auth_forgot_description()} logoHref="/">
 		{#if error}
 			<InlineNotice tone="error" message={error} class="mb-4" />
 		{/if}
@@ -138,5 +134,5 @@
 				>{m.common_sign_in()}</a
 			>
 		</p>
-	</StandaloneShell>
+	</AuthShell>
 {/if}
