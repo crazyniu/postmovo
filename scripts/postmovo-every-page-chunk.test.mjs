@@ -33,7 +33,6 @@ test("the shared file takes what the layout imports and only the messages it nam
       "/web/src/lib/auth.ts",
       "/web/src/lib/http.ts",
       `${messages}.js`,
-      `${messages}/_index.js`,
       `${messages}/a1.js`,
       `${messages}/b2.js`,
       "/web/src/routes/+layout.svelte",
