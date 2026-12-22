@@ -26,6 +26,8 @@ type AppConfig struct {
 	// same X app whose OAuth 1.0a consumer key is ClientID. X only.
 	OAuth2ClientID     string `json:"oauth2_client_id,omitempty"`
 	OAuth2ClientSecret string `json:"oauth2_client_secret,omitempty"`
+	// Sandbox sends calls to the network's sandbox. Pinterest only.
+	Sandbox bool `json:"sandbox,omitempty"`
 }
 
 type RegistryOptions struct {
@@ -134,7 +136,9 @@ var appBuilders = map[string]appBuilder{
 		if strings.TrimSpace(app.ClientID) == "" || strings.TrimSpace(app.ClientSecret) == "" || strings.TrimSpace(app.RedirectURI) == "" {
 			return nil, fmt.Errorf("pinterest provider app requires client_id, client_secret, and redirect_uri")
 		}
-		return NewPinterestAdapter(app.ClientID, app.ClientSecret, app.RedirectURI), nil
+		adapter := NewPinterestAdapter(app.ClientID, app.ClientSecret, app.RedirectURI)
+		adapter.sandbox = app.Sandbox
+		return adapter, nil
 	},
 	providerFacebook: func(app AppConfig, _ RegistryOptions) (Adapter, error) {
 		if strings.TrimSpace(app.ClientID) == "" {
