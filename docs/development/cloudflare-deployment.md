@@ -6,13 +6,18 @@ PostMovo runs only on Cloudflare and Supabase. Do not run it as a service on the
 - **Database:** Supabase PostgreSQL 17 through the **session** pooler (port 5432). The transaction pooler (6543) breaks `LISTEN/NOTIFY` and session locks. The session pool size must stay above the server's 20 connections; it is set to 35. The Data API is off and `anon` and `authenticated` have no table privileges: keep both that way.
 - **Media:** the private R2 bucket `postmovo-media`. Its CORS rule allows uploads from `https://app.postmovo.com`.
 - **Google sign-in:** Supabase Auth.
-- **Public site:** the Cloudflare Pages project `postmovo`, deployed separately.
+- **Public site:** the Cloudflare Pages project `postmovo` serves marketing and docs at `postmovo.com`.
 
 ## Deploy
 
-Run the `Deploy app` workflow on `dev/postmovo-brand`. It needs the repository secret `CLOUDFLARE_DEPLOY_TOKEN`. The new container applies pending schema files when it starts.
+Merging into `dev/postmovo-brand` deploys. When CI passes on the trunk, it compares the live revisions with the new commit and runs `Deploy app`, `Deploy site`, both or neither. Changes to Markdown, `docs/`, `changes/`, `tests/` or `.github/` alone deploy nothing. Never deploy from a development machine.
 
-To roll back, run `wrangler rollback` in `deploy/cloudflare/app/`. Schema files are not rolled back.
+- The live revisions are at `https://app.postmovo.com/api/v1/version` and `https://postmovo.com/revision.txt`. Each deploy waits until its new revision answers and fails otherwise.
+- To deploy by hand, run either workflow on `dev/postmovo-brand` in GitHub Actions.
+- The new container applies pending schema files to the Supabase database when it starts, so a merged schema file is live within minutes.
+- The workflows need the repository secrets `CLOUDFLARE_DEPLOY_TOKEN` (app) and `CLOUDFLARE_PAGES_TOKEN` (site, Pages write only).
+
+To roll back the app, run `wrangler rollback` in `deploy/cloudflare/app/`; for the site, choose an earlier deployment in Cloudflare Pages. Schema files are not rolled back. Revert the change on the trunk as well, or the next merge deploys it again.
 
 ## Secrets
 
