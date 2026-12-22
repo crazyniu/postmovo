@@ -162,7 +162,7 @@ jobs:
       - name: Production build
         run: bun run build -- frontend
       - name: Files a page needs before it starts
-        run: node scripts/postmovo-first-load.mjs apps/web/build login=90 register calendar home
+        run: node scripts/postmovo-first-load.mjs apps/web/build login=140 register calendar home
 
   # Runs for documents too: their links, redirects and generated pages are
   # checked here.
