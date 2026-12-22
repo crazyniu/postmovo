@@ -16,6 +16,8 @@ on:
       - deploy/docker/**
       - .github/workflows/deploy-app.yml
       - apps/web/message-chunks.ts
+      - apps/web/message-locales.ts
+      - apps/web/src/lib/postmovo/translations.ts
       - apps/web/vite.config.ts
       - tests/image/**
 

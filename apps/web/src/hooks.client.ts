@@ -7,6 +7,7 @@ import { installCryptoRandomUUID } from '#lib/crypto-random-uuid.ts';
 import { configureProfiling } from '#lib/performance/profiling.ts';
 import { getLocale, getTextDirection } from '#lib/paraglide/runtime.js';
 import { m } from '#lib/paraglide/messages.js';
+import { loadTranslations } from '#lib/postmovo/translations.ts';
 import {
 	captureClientException,
 	chunkFailureDiagnostics,
@@ -144,6 +145,8 @@ async function init() {
 	if (import.meta.env.DEV && new URLSearchParams(location.search).get('renderScan') === '1') {
 		void import('#lib/performance/render-scan.ts');
 	}
+	// SvelteKit renders after this. Without the language file the app is in English.
+	await loadTranslations(locale).catch((error) => chunkRecovery.recover(error));
 }
 
 export { init };
