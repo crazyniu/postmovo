@@ -86,13 +86,7 @@ func (t *TikTokAdapter) AuthorizationGrantDescriptor() AuthorizationGrantDescrip
 }
 
 func (t *TikTokAdapter) GenerateAuthURL(state string) (string, map[string]string) {
-	params := url.Values{}
-	params.Set("client_key", t.clientKey)
-	params.Set(oauthParamRedirectURI, t.redirectURI)
-	params.Set("response_type", oauthResponseType)
-	params.Set("scope", strings.Join(t.RequestedScopes(), ","))
-	params.Set("state", state)
-	return tiktokAuthURL + "?" + params.Encode(), nil
+	return t.GenerateAuthURLWithCapabilities(state, t.capabilities)
 }
 
 // GenerateAuthURLWithCapabilities builds the OAuth authorization URL from a
@@ -105,6 +99,9 @@ func (t *TikTokAdapter) GenerateAuthURLWithCapabilities(state string, capabiliti
 	params.Set("response_type", oauthResponseType)
 	params.Set("scope", strings.Join(capabilities.Scopes(), ","))
 	params.Set("state", state)
+	// Without this TikTok skips its consent page for a browser that approved
+	// the app before, so nobody could see the access or pick another account.
+	params.Set("disable_auto_auth", "1")
 	return tiktokAuthURL + "?" + params.Encode(), nil
 }
 
