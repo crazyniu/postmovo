@@ -28,12 +28,15 @@
 	} = $props();
 </script>
 
-<div class="flex items-center gap-3 rounded-xl border bg-card p-5">
+<!-- On a phone the name and its number share one line. -->
+<div class="flex items-center gap-3 rounded-xl border bg-card p-5 max-sm:p-3">
 	<span class={['grid size-10 shrink-0 place-items-center rounded-md', tone]}>
 		{#if mark}{@render mark()}{:else}<ThemeIcon role={icon} class="size-5" />{/if}
 	</span>
-	<span class="min-w-0">
-		<span class="flex flex-wrap items-center gap-2">
+	<span
+		class="min-w-0 max-sm:flex max-sm:flex-1 max-sm:flex-row-reverse max-sm:items-center max-sm:justify-between max-sm:gap-2"
+	>
+		<span class="flex flex-wrap items-center gap-2 max-sm:justify-end">
 			<span class="text-xl font-semibold tabular-nums">{value}</span>
 			{@render badge?.()}
 		</span>

@@ -7,6 +7,7 @@
 	import { auth } from '#lib/stores/auth.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { createThemeQueryAPI } from '#lib/query/themes.ts';
+	import { recallTheme, rememberTheme } from '#lib/postmovo/last-theme.ts';
 	import { toWebResolvedTheme } from '#lib/themes/web-resolved.ts';
 	import type { ThemeManifest, ThemeScheme, WebResolvedTheme } from '@openpost/ui/themes/index';
 
@@ -87,10 +88,19 @@
 	// The boundary keeps the retained theme applied until fresh data arrives.
 	let retainedTheme = $state<WebResolvedTheme | null>(null);
 	$effect(() => {
-		if (resolved.data) retainedTheme = toWebResolvedTheme(resolved.data);
+		if (!resolved.data) return;
+		retainedTheme = toWebResolvedTheme(resolved.data);
+		if (!resolved.isPlaceholderData) rememberTheme(workspaceID, effectiveScheme, resolved.data);
+	});
+	// PostMovo fork: a reload starts with the theme shown last on this device.
+	const lastTheme = $derived.by(() => {
+		if (retainedTheme || !workspaceID) return null;
+		const last = recallTheme(workspaceID, effectiveScheme);
+		return last && toWebResolvedTheme(last);
 	});
 	let theme = $derived.by<WebResolvedTheme | null>(() => {
-		if (authState.isAuthenticated && workspaceID && retainedTheme) return retainedTheme;
+		const ownTheme = retainedTheme ?? lastTheme;
+		if (authState.isAuthenticated && workspaceID && ownTheme) return ownTheme;
 		if (!publicDefault || !publicManifest) return null;
 		return {
 			id: publicManifest.id,
