@@ -40,8 +40,10 @@ export function staticClosure(roots: Iterable<string>, graph: Graph): Set<string
 	return reached;
 }
 
+// SvelteKit starts from these two files and looks for each in a file of its own.
+const kitEntry = /[\\/]runtime[\\/]client[\\/](?:client-)?entry\.js$/u;
 const everyPage = [
-	/[\\/]kit[\\/]src[\\/]runtime[\\/]client[\\/](?:client-)?entry\.js$/u,
+	kitEntry,
 	/[\\/]src[\\/]hooks\.client\.ts$/u,
 	/[\\/]src[\\/]routes[\\/]\+layout\.svelte$/u
 ];
@@ -75,7 +77,7 @@ export function commonChunks(variant: string): {
 		}
 	};
 	const groups: Rolldown.CodeSplittingGroup[] = [
-		{ name: 'core', priority: 3, maxSize: 400_000, test: (id) => core.has(id) }
+		{ name: 'core', priority: 3, maxSize: 400_000, test: (id) => core.has(id) && !kitEntry.test(id) }
 	];
 	if (variant !== 'core') {
 		groups.push({ name: 'shell', priority: 2, maxSize: 400_000, test: (id) => shell.has(id) });
