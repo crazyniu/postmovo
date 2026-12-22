@@ -1187,7 +1187,6 @@
 	"publication_copy_as_draft": "下書きとしてコピー",
 	"publication_copying": "コピー中…",
 	"publication_copy_failed": "この投稿をコピーできませんでした。もう一度お試しください。",
-	"publication_delivery_target": "対象{target}",
 	"common_queued": "待機中",
 	"publication_delivery_submitted": "送信済み",
 	"publication_delivery_awaiting_user": "TikTokで公開を完了してください",

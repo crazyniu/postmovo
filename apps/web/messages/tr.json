@@ -1187,7 +1187,6 @@
 	"publication_copy_as_draft": "Taslak olarak kopyala",
 	"publication_copying": "Kopyalanıyor",
 	"publication_copy_failed": "Bu gönderi kopyalanamadı. Tekrar dene.",
-	"publication_delivery_target": "Hedef {target}",
 	"common_queued": "Sıraya alındı",
 	"publication_delivery_submitted": "Gönderildi",
 	"publication_delivery_awaiting_user": "TikTok’ta yayınlamayı tamamlayın",

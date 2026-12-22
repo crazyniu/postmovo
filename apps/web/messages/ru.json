@@ -1202,7 +1202,6 @@
 	"publication_copy_as_draft": "Скопировать как черновик",
 	"publication_copying": "Копирование",
 	"publication_copy_failed": "Не удалось скопировать этот пост. Попробуйте ещё раз.",
-	"publication_delivery_target": "Цель {target}",
 	"common_queued": "В очереди",
 	"publication_delivery_submitted": "Отправлено",
 	"publication_delivery_awaiting_user": "Завершите публикацию в TikTok",

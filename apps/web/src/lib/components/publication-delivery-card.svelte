@@ -6,13 +6,14 @@
 	import { getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getPlatformName } from '#lib/utils.ts';
+	import { publishTimeZone } from '#lib/postmovo/publish/view-zone.svelte.ts';
 	import { deliveryRecoveryAction, deliveryStateLabel } from '#lib/delivery-presentation.ts';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 
 	type ApiRendition = components['schemas']['RenditionResponse'];
 	type Rendition = Pick<
 		ApiRendition,
-		'id' | 'platform' | 'target_key' | 'status' | 'external_url' | 'delivery' | 'account'
+		'id' | 'platform' | 'status' | 'external_url' | 'delivery' | 'account'
 	> &
 		Partial<Pick<ApiRendition, 'error_message' | 'error_action'>>;
 
@@ -79,7 +80,8 @@
 	function formatAttempt(value: string) {
 		return new Intl.DateTimeFormat(getLocaleTag(), {
 			dateStyle: 'medium',
-			timeStyle: 'short'
+			timeStyle: 'short',
+			timeZone: publishTimeZone()
 		}).format(new Date(value));
 	}
 </script>
@@ -105,11 +107,6 @@
 		</div>
 		{#if reason}
 			<p class="mt-1.5 text-sm text-destructive">{reason}</p>
-		{/if}
-		{#if rendition.target_key && rendition.target_key !== rendition.platform}
-			<p class="mt-1 font-mono text-xs break-all text-muted-foreground">
-				{m.publication_delivery_target({ target: rendition.target_key })}
-			</p>
 		{/if}
 		{#if delivery?.last_reconciled_at}
 			<p class="mt-1 text-xs text-muted-foreground">
