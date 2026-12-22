@@ -380,14 +380,13 @@ type CreateMediaUploadSessionInput struct {
 		Size             int64                 `json:"size" doc:"Expected upload size in bytes"`
 		AltText          string                `json:"alt_text,omitempty" doc:"Alt text for accessibility"`
 		Source           string                `json:"source,omitempty" enum:"upload,media_copy,image_optimization,image_fit,camera,image_editor_export,image_editor_edit,background_removal,video_editor_source,video_editor_export,stock_import,meme_generator,screenshot_template,image_generation" doc:"Media provenance"`
-		AssetKind        string                `json:"asset_kind,omitempty" enum:"library,brand_asset,brand_font,design_preview,template_preview,project_asset" doc:"Media library role"`
+		AssetKind        string                `json:"asset_kind,omitempty" enum:"library,brand_asset,brand_font,design_preview,template_preview" doc:"Media library role"`
 		RetentionClass   string                `json:"retention_class,omitempty" enum:"library,temporary" doc:"Keep in the library or manage as temporary post media"`
 		TagID            string                `json:"tag_id,omitempty" doc:"Optional tag to assign to this upload"`
 		ParentMediaID    string                `json:"parent_media_id,omitempty" doc:"Source media ID for a derivative"`
 		DesignDocumentID string                `json:"design_document_id,omitempty" doc:"Producing PostMovo Image Editor design ID"`
 		DesignPageID     string                `json:"design_page_id,omitempty" doc:"Producing PostMovo Image Editor page ID"`
 		ClientSHA256     string                `json:"client_sha256,omitempty" pattern:"^[a-fA-F0-9]{64}$" doc:"Optional SHA-256 used to reuse an identical ready asset in this workspace"`
-		ProjectAssetID   string                `json:"project_asset_id,omitempty" doc:"Reserved Project Asset receiving this upload"`
 		StockProvenance  *StockMediaProvenance `json:"stock_provenance,omitempty" doc:"License and creator provenance for a selected stock asset"`
 		AcceptMultipart  bool                  `json:"accept_multipart,omitempty" doc:"The client can upload parts when the session returns upload.mode multipart"`
 	}
@@ -446,11 +445,10 @@ type CreateMediaUploadSessionOutput struct {
 }
 
 type CreateMediaUploadSessionResponse struct {
-	MediaID        string                  `json:"media_id" doc:"Pending media ID"`
-	Upload         DirectMediaUploadTarget `json:"upload" doc:"Streaming upload request details"`
-	CompleteURL    string                  `json:"complete_url" doc:"API path to call after the upload succeeds"`
-	Deduped        bool                    `json:"deduped" doc:"Whether an identical ready workspace asset was reused"`
-	ProjectAssetID string                  `json:"project_asset_id,omitempty" doc:"Project Asset linked to the media"`
+	MediaID     string                  `json:"media_id" doc:"Pending media ID"`
+	Upload      DirectMediaUploadTarget `json:"upload" doc:"Streaming upload request details"`
+	CompleteURL string                  `json:"complete_url" doc:"API path to call after the upload succeeds"`
+	Deduped     bool                    `json:"deduped" doc:"Whether an identical ready workspace asset was reused"`
 }
 
 type CompleteMediaUploadSessionInput struct {

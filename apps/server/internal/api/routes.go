@@ -5,7 +5,6 @@ import (
 	"net/http"
 
 	"github.com/danielgtaylor/huma/v2"
-	"github.com/openpost/backend/internal/ai"
 	"github.com/openpost/backend/internal/api/handlers"
 	"github.com/openpost/backend/internal/api/middleware"
 	"github.com/openpost/backend/internal/config"
@@ -33,7 +32,6 @@ import (
 	growthservice "github.com/openpost/backend/internal/services/growth"
 	"github.com/openpost/backend/internal/services/identity"
 	"github.com/openpost/backend/internal/services/imagecaption"
-	"github.com/openpost/backend/internal/services/imagegeneration"
 	"github.com/openpost/backend/internal/services/instancesettings"
 	"github.com/openpost/backend/internal/services/mastodonapps"
 	"github.com/openpost/backend/internal/services/mcpoauth"
@@ -58,7 +56,6 @@ import (
 	"github.com/openpost/backend/internal/services/publishingconnections"
 	"github.com/openpost/backend/internal/services/ratelimit"
 	repostservice "github.com/openpost/backend/internal/services/reposts"
-	"github.com/openpost/backend/internal/services/repurpose"
 	"github.com/openpost/backend/internal/services/sessions"
 	telegramservice "github.com/openpost/backend/internal/services/telegram"
 	"github.com/openpost/backend/internal/services/trackedlinks"
@@ -73,7 +70,6 @@ type RouteDeps struct {
 	PublicationPreflight         *publicationpreflight.Service
 	PublicationHandlers          *PublicationHandlers
 	AccountFeatures              *accountfeatures.Service
-	ImageGeneration              *imagegeneration.Service
 	WorkflowService              *workflows.Service
 	DB                           *bun.DB
 	Readiness                    *Readiness
@@ -94,12 +90,9 @@ type RouteDeps struct {
 	MemeProvider                 memes.Provider
 	MemeSuggester                memegeneration.Suggester
 	PostBuilder                  postgeneration.Builder
-	EditorAgentGenerator         ai.Generator
-	EditorAgentModel             string
 	ContentBuilderEnabled        bool
 	ContentDiscoveryEnabled      bool
 	PublicationBuilder           *publicationbuilder.Application
-	RepurposeSuggestions         *repurpose.Service
 	PlanningRuns                 *planningruns.Service
 	PublicationDiscovery         publicationdiscovery.Discoverer
 	PublicMediaVerifier          *publicurl.MediaVerifier
@@ -126,8 +119,6 @@ type RouteDeps struct {
 	PublicURL                    string
 	DisableRegistrations         bool
 	DisableLinkedInThreadReplies bool
-	ImageEditorEnabled           bool
-	ImageEditorModelBaseURL      string
 	StockMediaEnabled            bool
 	PexelsAPIKey                 string
 	UnsplashAccessKey            string
@@ -201,12 +192,7 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	templateRenderer.SetMemes(memeHandler)
 	handlers.NewScreenshotTemplateHandler(deps.DB, deps.Authenticator, templateRenderer).RegisterRoutes(api)
 	memeHandler.RegisterRoutes(api)
-	handlers.NewImageEditorHandler(
-		deps.DB,
-		deps.Authenticator,
-		deps.ImageEditorEnabled,
-		deps.ImageEditorModelBaseURL,
-	).RegisterRoutes(api)
+	handlers.NewMediaTagHandler(deps.DB, deps.Authenticator).RegisterRoutes(api)
 	stockMediaHandler := handlers.NewStockMediaHandler(
 		deps.DB,
 		deps.StockMediaEnabled,
@@ -343,8 +329,6 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	publications.publication.RegisterNetworkDeletionRoutes(api)
 	publications.publication.RegisterShareCardRoutes(api)
 	publications.build.RegisterRoutes(api)
-	handlers.NewRepurposeHandler(deps.RepurposeSuggestions, deps.Authenticator).RegisterRoutes(api)
-	handlers.NewImageGenerationHandler(deps.ImageGeneration, deps.Authenticator).RegisterRoutes(api)
 	registerWorkflowRoutes(api, deps, publications)
 	discoveryHandler := handlers.NewPublicationDiscoveryHandler(deps.DB, deps.Authenticator, deps.PublicationDiscovery)
 	discoveryHandler.SetPlanningRuns(deps.PlanningRuns)
@@ -356,10 +340,6 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	socialSetHandler := handlers.NewSocialSetHandler(deps.DB, deps.Authenticator).WithPlans(deps.Entitlement)
 	socialSetHandler.SetCapabilityResolver(capabilityResolverHandler)
 	socialSetHandler.RegisterRoutes(api)
-	handlers.NewVideoProjectHandler(deps.DB, deps.Authenticator, deps.MediaStorage).RegisterRoutes(api)
-	handlers.NewEditorAgentHandler(deps.DB, deps.Authenticator).RegisterRoutes(api)
-	handlers.NewEditorPreferencesHandler(deps.DB, deps.Authenticator).RegisterRoutes(api)
-	handlers.NewEditorAgentAssistantHandler(deps.DB, deps.Authenticator, deps.Entitlement, deps.EditorAgentGenerator, deps.EditorAgentModel, deps.Edition).RegisterRoutes(api)
 	handlers.NewRepostHandler(deps.DB, deps.RepostService, deps.Authenticator).RegisterRoutes(api)
 	commentHandler := handlers.NewCommentHandler(deps.DB, deps.Authenticator, deps.Providers, deps.TokenEncryptor)
 	providerRegistrars = append(providerRegistrars, commentHandler.SetProvider)

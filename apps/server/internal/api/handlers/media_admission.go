@@ -488,15 +488,12 @@ func normalizeMediaProvenance(source, assetKind string) (string, string, error) 
 	}
 	assetKind = defaultMediaAssetKind(assetKind)
 	switch assetKind {
-	case "library", "brand_asset", "brand_font", "design_preview", "template_preview", "project_asset":
+	case "library", "brand_asset", "brand_font", "design_preview", "template_preview":
 	default:
 		return "", "", errors.New("invalid media asset kind")
 	}
 	if assetKind == "design_preview" && source != "image_editor_export" && source != "image_editor_edit" {
 		return "", "", errors.New("design previews must be produced by PostMovo Image Editor")
-	}
-	if assetKind == "project_asset" && source != "upload" && source != "camera" && source != "video_editor_source" {
-		return "", "", errors.New("project Assets must come from an upload, camera, or Video Editor source")
 	}
 	return source, assetKind, nil
 }
@@ -568,7 +565,7 @@ func (h *MediaHandler) reusableMediaForClientHash(
 	clientSHA256 string,
 	size int64,
 	mimeType string,
-	assetKind string,
+	_ string,
 ) (*models.MediaAttachment, error) {
 	hash := strings.ToLower(strings.TrimSpace(clientSHA256))
 	if hash == "" {
@@ -583,11 +580,7 @@ func (h *MediaHandler) reusableMediaForClientHash(
 	var media models.MediaAttachment
 	query := h.db.NewSelect().Model(&media).
 		Where("workspace_id = ? AND file_hash = ? AND size = ? AND mime_type = ? AND processing_status = ?", workspaceID, hash, size, mimeType, mediaReadyStatus)
-	if assetKind == "project_asset" {
-		query = query.Where("asset_kind NOT IN (?, ?)", "design_preview", "template_preview")
-	} else {
-		query = query.Where("asset_kind = ?", "library")
-	}
+	query = query.Where("asset_kind = ?", "library")
 	err := query.
 		OrderExpr("created_at ASC").
 		Limit(1).

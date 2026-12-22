@@ -52,21 +52,19 @@ describe('media-upload-client', () => {
 		await uploadMediaFile({
 			workspaceId: 'workspace-1',
 			file: new File(['video'], 'launch.mp4', { type: 'video/mp4' }),
-			source: 'video_editor_source',
-			assetKind: 'project_asset',
+			source: 'upload',
+			assetKind: 'library',
 			retentionClass: 'temporary',
-			projectAssetId: 'project-asset-1',
 			clientSHA256: 'a'.repeat(64),
 			prepareVideo: false
 		});
 
 		expect(capturedRequest).toBeDefined();
 		expect(JSON.parse(String(capturedRequest?.body))).toMatchObject({
-			asset_kind: 'project_asset',
+			asset_kind: 'library',
 			client_sha256: 'a'.repeat(64),
-			project_asset_id: 'project-asset-1',
 			retention_class: 'temporary',
-			source: 'video_editor_source'
+			source: 'upload'
 		});
 	});
 

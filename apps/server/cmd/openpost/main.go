@@ -71,7 +71,6 @@ import (
 	growthservice "github.com/openpost/backend/internal/services/growth"
 	"github.com/openpost/backend/internal/services/identity"
 	"github.com/openpost/backend/internal/services/imagecaption"
-	"github.com/openpost/backend/internal/services/imagegeneration"
 	"github.com/openpost/backend/internal/services/instancebackup"
 	"github.com/openpost/backend/internal/services/instancesettings"
 	"github.com/openpost/backend/internal/services/mastodonapps"
@@ -104,7 +103,6 @@ import (
 	"github.com/openpost/backend/internal/services/publishingconnections"
 	"github.com/openpost/backend/internal/services/ratelimit"
 	repostservice "github.com/openpost/backend/internal/services/reposts"
-	"github.com/openpost/backend/internal/services/repurpose"
 	"github.com/openpost/backend/internal/services/sessions"
 	"github.com/openpost/backend/internal/services/sourcecontext"
 	telegramservice "github.com/openpost/backend/internal/services/telegram"
@@ -796,12 +794,6 @@ func main() {
 		)
 	}
 
-	repurposeSuggestions := repurpose.New(db, contentGenerator, cfg.TextGenerationModel)
-	var imageProvider ai.ImageProvider
-	if cfg.FalAPIKey != "" {
-		imageProvider = ai.NewFalImages(cfg.FalAPIKey)
-	}
-	imageGeneration := imagegeneration.New(db, imageProvider, storage, mediaHandler)
 	var publicSourceLoader sourcecontext.Loader
 	var publicationBuilderApplication *publicationbuilder.Application
 	var publicationBuilderService *publicationbuilder.Service
@@ -953,8 +945,8 @@ func main() {
 			BotIngress: botIngressService, Engagement: engagementService, Messaging: messagingService,
 			Notifications: notificationService, OrganizationOwnership: organizationOwnershipService,
 			Reposts: repostService, Video: videoProcessingService, Growth: growthService,
-			PublicationBuilder: publicationBuilderApplication, RepurposeSuggestions: repurposeSuggestions,
-			PlanningRuns: planningRuns, ImageGeneration: imageGeneration, PostImports: postImportService,
+			PublicationBuilder: publicationBuilderApplication,
+			PlanningRuns:       planningRuns, PostImports: postImportService,
 			AccountPreflight: accountPreflightService, ExternalWebhooks: externalWebhookService,
 			WorkspaceWebhooks: workspacewebhooks.New(db, tokenEncryptor).WithNotifications(notificationService),
 			PostDeletes:       postDeleteService,
@@ -1127,13 +1119,9 @@ func main() {
 			MemeProvider:              memeProvider,
 			MemeSuggester:             memeSuggester,
 			PostBuilder:               postBuilder,
-			EditorAgentGenerator:      contentGenerator,
-			EditorAgentModel:          cfg.EditorAgentModel,
 			ContentBuilderEnabled:     publicationBuilderApplication != nil,
 			ContentDiscoveryEnabled:   publicationDiscoveryService != nil,
 			PublicationBuilder:        publicationBuilderApplication,
-			RepurposeSuggestions:      repurposeSuggestions,
-			ImageGeneration:           imageGeneration,
 			PlanningRuns:              planningRuns,
 			PublicationDiscovery:      publicationDiscoveryService,
 			Entitlement:               entitlementService,
@@ -1169,8 +1157,6 @@ func main() {
 			PublicURL:                    cfg.PublicURL,
 			DisableRegistrations:         cfg.DisableRegistrations,
 			DisableLinkedInThreadReplies: cfg.DisableLinkedInThreadReplies,
-			ImageEditorEnabled:           cfg.ImageEditorEnabled,
-			ImageEditorModelBaseURL:      cfg.ImageEditorModelBaseURL,
 			StockMediaEnabled:            cfg.StockMediaEnabled,
 			PexelsAPIKey:                 cfg.PexelsAPIKey,
 			UnsplashAccessKey:            cfg.UnsplashAccessKey,

@@ -97,42 +97,6 @@ func TestMediaLibrarySearchMatchesFilenamesAltTextAndTags(t *testing.T) {
 	require.Empty(t, search("o%e"), "LIKE wildcards match literally")
 }
 
-func TestImageEditorDesignSearchFoldsAccentsAndMatchesWordPrefixes(t *testing.T) {
-	t.Parallel()
-	handler, ctx := newImageEditorHandlerTest(t)
-	_, err := handler.db.NewInsert().Model(&models.Workspace{ID: "workspace-2", Name: "Other"}).Exec(ctx)
-	require.NoError(t, err)
-	_, err = handler.db.NewInsert().Model(&models.WorkspaceMember{WorkspaceID: "workspace-2", UserID: "user-1", Role: models.WorkspaceRoleAdmin}).Exec(ctx)
-	require.NoError(t, err)
-	for _, design := range []struct{ workspace, title string }{
-		{"workspace-1", "Été launch banner"},
-		{"workspace-1", "Quarterly report"},
-		{"workspace-2", "Ete launch banner"},
-	} {
-		create := &CreateImageEditorDesignInput{}
-		create.Body.WorkspaceID, create.Body.Title, create.Body.PresetKey = design.workspace, design.title, "linkedin-square"
-		_, err := handler.createDesign(ctx, create)
-		require.NoError(t, err)
-	}
-	search := func(term string) []string {
-		t.Helper()
-		listed, err := handler.listDesigns(ctx, &ListImageEditorDesignsInput{WorkspaceID: "workspace-1", Search: term})
-		require.NoError(t, err)
-		titles := make([]string, 0, len(listed.Body.Designs))
-		for _, design := range listed.Body.Designs {
-			titles = append(titles, design.Title)
-		}
-		require.Equal(t, len(titles), listed.Body.Total)
-		return titles
-	}
-
-	require.Equal(t, []string{"Été launch banner"}, search("ETE"))
-	require.Equal(t, []string{"Été launch banner"}, search("laun ban"))
-	require.Equal(t, []string{"Été launch banner"}, search(`"launch banner"`))
-	require.Empty(t, search(`"banner launch"`))
-	require.Equal(t, []string{"Quarterly report"}, search("-launch"))
-}
-
 func TestInstanceUserSearchMatchesEmailAndDisplayNameSubstrings(t *testing.T) {
 	t.Parallel()
 	db := testdb.New(t)

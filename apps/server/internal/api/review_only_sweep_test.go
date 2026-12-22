@@ -408,7 +408,6 @@ var reviewOnlySweepReachable = map[string]string{
 	"confirm-batch-schedule":              "answers 200 with a per-post access failure; nothing is scheduled",
 	"delete-profile-avatar":               "the caller's own account, sessions or credentials; no workspace content",
 	"discover-oidc-provider":              "instance configuration or a public catalogue; the same for every signed-in user",
-	"editor-agent-assistant-status":       "reports only whether the assistant is available to the caller; a client gets no_edit_access",
 	"get-account-deletion-impact":         "the caller's own account, sessions or credentials; no workspace content",
 	"get-app-branding":                    "the look of the workspace the client is working in: its theme and branding, no content",
 	"get-referral":                        "the caller's own referral code and how many accounts joined through it; no workspace content",
@@ -436,20 +435,17 @@ var reviewOnlySweepReachable = map[string]string{
 	"get-telemetry-config":                "instance configuration or a public catalogue; the same for every signed-in user",
 	"get-workspace-settings":              "workspace name, colour, timezone, posting hours and the review settings",
 	"health-check":                        "instance configuration or a public catalogue; the same for every signed-in user",
-	"image-generation-config":             "instance configuration or a public catalogue; the same for every signed-in user",
 	"list-api-tokens":                     "the caller's own account, sessions or credentials; no workspace content",
 	"list-assigned-publication-reviews":   "reviews assigned to the caller",
 	"list-auth-sessions":                  "the caller's own account, sessions or credentials; no workspace content",
 	"list-built-in-themes":                "instance configuration or a public catalogue; the same for every signed-in user",
 	"list-capabilities":                   "instance configuration or a public catalogue; the same for every signed-in user",
 	"list-external-app-installations":     "the caller's own account, sessions or credentials; no workspace content",
-	"list-image-editor-presets":           "instance configuration or a public catalogue; the same for every signed-in user",
 	"list-linked-oidc-identities":         "the caller's own account, sessions or credentials; no workspace content",
 	"list-mastodon-servers":               "instance configuration or a public catalogue; the same for every signed-in user",
 	"list-notifications":                  "the caller's own notifications; producers skip out-of-scope topics for a review-only approver",
 	"list-organizations":                  "the caller's own organization memberships; a client has none here",
 	"list-pixelfed-servers":               "instance configuration or a public catalogue; the same for every signed-in user",
-	"list-public-image-editor-templates":  "instance configuration or a public catalogue; the same for every signed-in user",
 	"list-publications":                   "post list confined by publicationauth.ScopeToReviewer; the private draft is absent",
 	"list-stock-media-providers":          "instance configuration or a public catalogue; the same for every signed-in user",
 	"list-workspaces":                     "the caller's own memberships, with review_only_access set",
@@ -471,36 +467,30 @@ var reviewOnlySweepReachable = map[string]string{
 const reviewOnlySweepNotExercised = `
 accept-account-policy accept-workspace-invitation accept-workspace-invitation-by-id
 activate-regenerated-totp-recovery-codes append-provider-approval-review
-append-provider-certification append-provider-runtime-control apply-video-project-mutation
-authorize-external-application authorize-x-messaging begin-email-change begin-login-passkey
-begin-passkey-reauthentication begin-passkey-registration begin-totp-recovery-code-regeneration
-begin-totp-setup cancel-publication-angle-plan cancel-publication-build cancel-publication-discovery-run
-cancel-repurpose-suggestions change-password
-commit-publication-build commit-publication-option complete-account-selection complete-x-messaging
-confirm-email-change confirm-email-verification confirm-first-workspace-purchase confirm-totp-setup
-consume-billing-checkout-return consume-user-impersonation-link create-billing-checkout
-create-billing-portal-session create-image-editor-template create-image-generation
+append-provider-certification append-provider-runtime-control authorize-external-application
+authorize-x-messaging begin-email-change begin-login-passkey begin-passkey-reauthentication
+begin-passkey-registration begin-totp-recovery-code-regeneration begin-totp-setup
+cancel-publication-angle-plan cancel-publication-build cancel-publication-discovery-run
+change-password commit-publication-build commit-publication-option complete-account-selection
+complete-x-messaging confirm-email-change confirm-email-verification
+confirm-first-workspace-purchase confirm-totp-setup consume-billing-checkout-return
+consume-user-impersonation-link create-billing-checkout create-billing-portal-session
 create-mcp-oauth-authorization create-notification-mute create-organization-billing-checkout
 create-organization-billing-portal-session create-publication-build create-purchase-choice
-create-repurpose-suggestions delete-account delete-comment delete-image-editor-effect-preset
-delete-notifications disable-totp discover-publication-opportunities
+delete-account delete-comment delete-notifications disable-totp discover-publication-opportunities
 enable-totp-after-recovery-code-acknowledgement exchange-native-oidc-handoff export-account-data
 finish-login-passkey finish-passkey-reauthentication finish-passkey-registration
 generate-series-post get-billing-checkout-config get-billing-status
-get-external-authorization-request get-image-generation get-link-preview
-get-organization-billing-status get-publication-angle-plan get-publication-discovery-run
-get-repurpose-suggestions get-theme-asset-content
-get-theme-revision get-totp-recovery-code-status get-x-messaging-readiness hide-comment
-ingest-diagnostics issue-telegram-connection-code list-image-generations
-list-linkable-oidc-providers list-login-oidc-providers login logout-oidc-session
-mark-notifications-read plan-publication-angles queue-engagement-action
+get-external-authorization-request get-link-preview get-organization-billing-status
+get-publication-angle-plan get-publication-discovery-run get-theme-asset-content get-theme-revision
+get-totp-recovery-code-status get-x-messaging-readiness hide-comment ingest-diagnostics
+issue-telegram-connection-code list-linkable-oidc-providers list-login-oidc-providers login
+logout-oidc-session mark-notifications-read plan-publication-angles queue-engagement-action
 reauthenticate-with-password register remove-passkey reply-to-comment request-password-reset
 resend-email-change resend-email-verification reset-password resume-billing-checkout
-retry-publication-build retry-repurpose-suggestions rollback-theme save-image-editor-effect-preset
-save-publication-option search-stock-media select-stock-media set-conversation-state
-set-engagement-state start-oidc-identity-link start-oidc-reauthentication
+retry-publication-build rollback-theme save-publication-option search-stock-media select-stock-media
+set-conversation-state set-engagement-state start-oidc-identity-link start-oidc-reauthentication
 stop-x-messaging-subscription submit-diagnostics submit-feedback subscribe-x-messaging
-unlink-oidc-identity update-image-editor-design update-image-editor-template
-update-notification-preferences update-series-concept update-theme-draft upload-theme-asset
-verify-login-recovery-code verify-login-totp
+unlink-oidc-identity update-notification-preferences update-series-concept update-theme-draft
+upload-theme-asset verify-login-recovery-code verify-login-totp
 `

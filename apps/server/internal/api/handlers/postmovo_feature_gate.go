@@ -34,16 +34,9 @@ type adminOnlyRoute struct {
 }
 
 var adminOnlyRoutes = []adminOnlyRoute{
-	{feature: "studio", path: "/image-editor"},
-	{feature: "studio", path: "/video-projects"},
-	{feature: "studio", path: "/video-project-summaries"},
-	{feature: "studio", path: "/editor-agent"},
 	{feature: "studio", path: "/prompts"},
 	{feature: "studio", path: "/voice-profiles"},
 	{feature: "studio", path: "/voice-profile-assignments"},
-	{feature: "studio", path: "/repurpose-suggestions"},
-	{feature: "brand_kit", path: "/image-editor/brand-kit"},
-	{feature: "brand_kit", path: "/image-editor/effect-presets"},
 	{feature: "automations", path: "/workflows"},
 	{feature: "automations", path: "/workflow-connections"},
 	{feature: "automations", path: "/workflow-runs"},
@@ -58,7 +51,6 @@ var adminOnlyRoutes = []adminOnlyRoute{
 	{feature: "links", path: "/workspaces/{}/links"},
 	{feature: "creative_tools", path: "/memes"},
 	{feature: "stock_media", path: "/stock-media"},
-	{feature: "creative_tools", path: "/image-generations"},
 	{feature: "creative_tools", path: "/screenshot-templates"},
 	// Customers pick a built-in theme for their workspace (Settings ›
 	// Appearance), so the theme reads and workspace assignment stay open;
@@ -82,23 +74,6 @@ var adminOnlyRoutes = []adminOnlyRoute{
 // adminOnlyMCPTools maps MCP operation names to their feature area.
 var adminOnlyMCPTools = sync.OnceValue(func() map[string]string {
 	tools := map[string]string{}
-	for _, name := range []string{
-		"editor_sessions", "editor_reference", "editor_context", "editor_reveal",
-		"timeline_inspect", "item_inspect", "transcript_inspect",
-		"project_list", "project_create", "project_open", "image_inspect",
-		"media_library", "media_analyze", "media_analysis_status", "media_analysis_cancel",
-		"media_search", "media_inspect", "media_frame", "media_storyboard",
-		"scene_analyze", "scene_analysis_status", "scene_analysis_cancel", "scene_search", "scene_inspect",
-		"preview_render", "preview_audio", "video_edit", "image_edit",
-		"export_preflight", "export_start", "export_status", "export_cancel",
-		"editor_work_status", "editor_work_cancel",
-		"editor_history_inspect", "editor_history_undo", "editor_history_redo",
-		"library_search", "library_inspect", "library_apply", "library_save",
-		"style_capture", "style_preview", "style_list", "style_inspect", "style_save", "style_archive",
-		"preferences_get", "preferences_set", "preferences_remove",
-	} {
-		tools[name] = "studio"
-	}
 	for _, operation := range mcpTrackedLinkTools() {
 		if name, ok := operation.Descriptor["name"].(string); ok {
 			tools[name] = "links"

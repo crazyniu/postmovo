@@ -25,7 +25,6 @@ import (
 	"github.com/openpost/backend/internal/services/externalwebhooks"
 	"github.com/openpost/backend/internal/services/feedback"
 	growthservice "github.com/openpost/backend/internal/services/growth"
-	"github.com/openpost/backend/internal/services/imagegeneration"
 	"github.com/openpost/backend/internal/services/medialifecycle"
 	"github.com/openpost/backend/internal/services/mediastore"
 	"github.com/openpost/backend/internal/services/mediauploadverify"
@@ -41,7 +40,6 @@ import (
 	"github.com/openpost/backend/internal/services/publisher"
 	"github.com/openpost/backend/internal/services/publishrecovery"
 	repostservice "github.com/openpost/backend/internal/services/reposts"
-	"github.com/openpost/backend/internal/services/repurpose"
 	"github.com/openpost/backend/internal/services/tokenmanager"
 	"github.com/openpost/backend/internal/services/trackedlinks"
 	"github.com/openpost/backend/internal/services/videoprocessing"
@@ -140,9 +138,7 @@ type Services struct {
 	Video                 *videoprocessing.Service
 	Growth                *growthservice.Service
 	PublicationBuilder    *publicationbuilder.Application
-	RepurposeSuggestions  *repurpose.Service
 	PlanningRuns          *planningruns.Service
-	ImageGeneration       *imagegeneration.Service
 	PostImports           *postimportservice.Service
 	AccountPreflight      *accountpreflightservice.Service
 	ExternalWebhooks      *externalwebhooks.Service
@@ -216,7 +212,6 @@ func (w *BackgroundWorker) registerExecutors() {
 	add(jobregistry.ExecuteRepost, s.Reposts != nil, byType(s.Reposts))
 	add(jobregistry.ExecuteVideo, s.Video != nil, byType(s.Video))
 	add(jobregistry.ExecuteGrowth, s.Growth != nil, byType(s.Growth))
-	add(jobregistry.ExecuteImageGeneration, s.ImageGeneration != nil, byPayload(s.ImageGeneration))
 	add(jobregistry.ExecutePlanningRun, s.PlanningRuns != nil, byPayload(s.PlanningRuns))
 	add(jobregistry.ExecutePostImport, s.PostImports != nil, byType(s.PostImports))
 	add(jobregistry.ExecuteScheduledAccountCheck, s.AccountPreflight != nil, func(ctx context.Context, job *models.Job) error {
@@ -232,12 +227,6 @@ func (w *BackgroundWorker) registerExecutors() {
 			return publicationbuilder.ErrRuntimeUnavailable
 		}
 		return s.PublicationBuilder.HandleJob(ctx, job.Type, job.Payload)
-	})
-	add(jobregistry.ExecuteRepurposeSuggestions, true, func(ctx context.Context, job *models.Job) error {
-		if s.RepurposeSuggestions == nil {
-			return repurpose.ErrUnavailable
-		}
-		return s.RepurposeSuggestions.HandleJob(ctx, job.Payload)
 	})
 }
 
@@ -946,17 +935,9 @@ func (w *BackgroundWorker) finishFailedJob(ctx context.Context, job *models.Job,
 		projectFailure = func(txCtx context.Context, tx bun.IDB) error {
 			return w.services.PublicationBuilder.MarkTerminalJobFailure(txCtx, tx, job.Payload)
 		}
-	case job.Status == jobStatusFailed && job.Type == jobregistry.TypeRepurposeSuggestions && w.services.RepurposeSuggestions != nil:
-		projectFailure = func(txCtx context.Context, tx bun.IDB) error {
-			return w.services.RepurposeSuggestions.MarkTerminalJobFailure(txCtx, tx, job.Payload)
-		}
 	case job.Status == jobStatusFailed && job.Type == jobregistry.TypePlanningRun && w.services.PlanningRuns != nil:
 		projectFailure = func(txCtx context.Context, tx bun.IDB) error {
 			return w.services.PlanningRuns.MarkTerminalJobFailure(txCtx, tx, job.Payload)
-		}
-	case job.Status == jobStatusFailed && job.Type == jobregistry.TypeImageGeneration && w.services.ImageGeneration != nil:
-		projectFailure = func(txCtx context.Context, tx bun.IDB) error {
-			return w.services.ImageGeneration.MarkTerminalJobFailure(txCtx, tx, job.Payload)
 		}
 	case job.Status == jobStatusFailed && job.Type == jobregistry.TypePublishPublication && w.terminalPublishMarker != nil:
 		projectFailure = func(txCtx context.Context, tx bun.IDB) error {
@@ -1135,10 +1116,6 @@ type classifiedJobFailure struct {
 }
 
 func (w *BackgroundWorker) classifyJobFailure(ctx context.Context, job *models.Job, processErr error) classifiedJobFailure {
-	if job.Type == jobregistry.TypeRepurposeSuggestions {
-		return classifyRepurposeFailure(processErr)
-	}
-
 	if continuation, ok := classifyJobContinuation(processErr); ok {
 		return continuation
 	}
@@ -1192,22 +1169,9 @@ func classifyPublicationBuildFailure(processErr error) classifiedJobFailure {
 	return classifiedJobFailure{retryable: true, message: "Publication Builder could not complete this build. PostMovo will retry when possible."}
 }
 
-func classifyRepurposeFailure(err error) classifiedJobFailure {
-	if errors.Is(err, repurpose.ErrLeaseActive) || errors.Is(err, repurpose.ErrUnavailable) {
-		return classifiedJobFailure{retryable: true, retryAfter: time.Minute, message: "Clip analysis is waiting for an available worker.", preserveAttempts: true}
-	}
-	return classifiedJobFailure{retryable: !jobregistry.IsInvalidPayload(err), message: "Clip analysis was interrupted. PostMovo will retry when possible."}
-}
-
 func classifyJobContinuation(processErr error) (classifiedJobFailure, bool) {
 	if retryAfter, pending := providerwrite.IsPending(processErr); pending {
 		return classifiedJobFailure{retryable: true, retryAfter: retryAfter, message: "The provider write is awaiting reconciliation. PostMovo will check its outcome before sending again.", preserveAttempts: true}, true
-	}
-	if errors.Is(processErr, imagegeneration.ErrBillingPending) || errors.Is(processErr, imagegeneration.ErrUnavailable) {
-		return classifiedJobFailure{retryable: true, retryAfter: 5 * time.Minute, message: "Image generation is waiting for configuration or billing.", preserveAttempts: true}, true
-	}
-	if errors.Is(processErr, imagegeneration.ErrPending) {
-		return classifiedJobFailure{retryable: true, retryAfter: 15 * time.Second, message: "Image generation is waiting for the provider.", preserveAttempts: true}, true
 	}
 	var directed *publisher.RetryableError
 	if errors.As(processErr, &directed) && (directed.Failure.Code == "provider_submission_pending" || directed.Failure.Code == "tiktok_inbox_delivered") {
