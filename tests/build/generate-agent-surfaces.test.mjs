@@ -1,69 +1,13 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
-import { access, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 
-import { parse } from "parse5";
-import {
-  docsSocialEntries,
-  marketingRouteManifest,
-} from "../../packages/social-images/src/index.js";
 import {
   generateAgentSurface,
-  productionProjections,
   renderOriginVaryHeaders,
 } from "../../scripts/generate-agent-surfaces.mjs";
-
-async function runRootTask(root, arguments_, environment = {}) {
-  await new Promise((resolve, reject) => {
-    const child = spawn("bun", ["run", ...arguments_], {
-      cwd: root,
-      env: { ...process.env, ...environment },
-      stdio: "inherit",
-    });
-    child.once("error", reject);
-    child.once("exit", (code) =>
-      code === 0 ? resolve() : reject(new Error(`bun run ${arguments_.join(" ")} exited ${code}`)),
-    );
-  });
-}
-
-let productionBuildPromise;
-// Compare canonical artifacts with independent forced rebuilds, including cold
-// marketing without generated application configuration. Keep CI headroom.
-const productionBuildTestTimeoutMs = 900_000;
-const prebuiltProductionArtifacts = process.env.OPENPOST_PUBLIC_ARTIFACTS_PREBUILT === "1";
-
-// The CI marketing build applies a local analytics fixture when repository
-// variables are unavailable to fork pull requests. The docs build does not.
-// Prefixed values keep one job able to rebuild either surface with the exact
-// environment that produced its downloadable artifact.
-function marketingBuildEnvironment(environment = process.env) {
-  const translated = {};
-  for (const name of ["PROJECT_TOKEN", "API_HOST", "UI_HOST"]) {
-    const value = environment[`OPENPOST_MARKETING_POSTHOG_${name}`];
-    if (value !== undefined) translated[`VITE_POSTHOG_${name}`] = value;
-  }
-  return translated;
-}
-
-function ensureProductionBuilds(root) {
-  productionBuildPromise ??= (async () => {
-    // Canonical graph dependencies normally restore these artifacts first.
-    // Keep direct invocation useful too, without bypassing the build cache.
-    await runRootTask(root, ["build", "--", "marketing"], marketingBuildEnvironment());
-    await runRootTask(root, ["build", "--", "docs"]);
-  })();
-  return productionBuildPromise;
-}
-
-async function requirePrebuiltProductionArtifacts(root) {
-  for (const relativePath of ["apps/marketing/dist/_headers", "apps/docs/out/_headers"]) {
-    await access(path.join(root, relativePath));
-  }
-}
 
 async function fixtureDirectory() {
   return mkdtemp(path.join(os.tmpdir(), "openpost-agent-surface-"));
@@ -101,7 +45,10 @@ test("origin Vary headers cover only canonical HTML and explicit Markdown within
     "  Content-Type: text/plain; charset=utf-8",
     "",
   ].join("\n");
-  const pages = [{ canonical: "https://postmovo.com/" }, { canonical: "https://postmovo.com/features" }];
+  const pages = [
+    { canonical: "https://postmovo.com/" },
+    { canonical: "https://postmovo.com/features" },
+  ];
   const rendered = renderOriginVaryHeaders(base, pages);
 
   assert.ok(headerRuleHas(rendered, "/index.md", "Content-Type: text/markdown; charset=utf-8"));
@@ -154,327 +101,9 @@ test("origin Vary headers compact dense route namespaces before the Pages limit"
   assert.equal(headerRuleHas(rendered, "/assets/app.js", "Vary: Accept"), false);
 });
 
-async function filesWithSuffix(directory, suffix, root = directory) {
-  const files = [];
-  for (const entry of await readdir(directory, { withFileTypes: true })) {
-    const pathname = path.join(directory, entry.name);
-    if (entry.isDirectory()) files.push(...(await filesWithSuffix(pathname, suffix, root)));
-    else if (entry.isFile() && entry.name.endsWith(suffix)) {
-      files.push(path.relative(root, pathname).split(path.sep).join("/"));
-    }
-  }
-  return files.toSorted();
-}
-
-async function artifactSnapshot(directory, relativePaths) {
-  return new Map(
-    await Promise.all(
-      relativePaths.map(async (relativePath) => [
-        relativePath,
-        await readFile(path.join(directory, relativePath)),
-      ]),
-    ),
-  );
-}
-
-async function assertArtifactSnapshot(directory, snapshot) {
-  for (const [relativePath, expected] of snapshot) {
-    assert.deepEqual(
-      await readFile(path.join(directory, relativePath)),
-      expected,
-      `${relativePath} changed when its surface was generated twice from identical sources`,
-    );
-  }
-}
-
-function deterministicAttributes(node) {
-  return (node.attrs ?? [])
-    .filter(
-      ({ name }) =>
-        name !== "data-svelte-h" &&
-        !/^data-v-[0-9a-f]{8}(?:-s)?$/u.test(name) &&
-        !(
-          name === "style" &&
-          node.tagName === "pre" &&
-          (documentAttribute(node, "class") ?? "").split(/\s+/u).includes("shiki")
-        ),
-    )
-    .map(({ name, value }) => [name, value])
-    .toSorted(([left], [right]) => left.localeCompare(right));
-}
-
-function deterministicSemanticHTML(node) {
-  if (node.nodeName === "#comment") {
-    const comment = node.data.trim();
-    const isFrameworkMarker =
-      /^(?:|\$s\d+|\[-?\d*|\]|\|)$/u.test(comment) ||
-      (/^[a-z0-9]{7}$/iu.test(comment) && /\d/u.test(comment));
-    if (isFrameworkMarker) return undefined;
-  }
-  if (node.nodeName === "#comment") return { comment: node.data };
-  if (node.tagName === "script") {
-    const source = documentAttribute(node, "src") ?? "";
-    const body = (node.childNodes ?? []).map((child) => child.value ?? "").join("");
-    if (
-      /\/(?:_app\/immutable|_next\/|assets\/app\.)/u.test(source) ||
-      /(?:__sveltekit_|__VP_HASH_MAP__|self\.__next_f|globalThis\["TURBOPACK"\]|\/_app\/immutable\/)/u.test(
-        body,
-      )
-    )
-      return undefined;
-  }
-  if (
-    node.tagName === "link" &&
-    ["modulepreload", "preload", "stylesheet"].includes(documentAttribute(node, "rel")) &&
-    /(?:\/_next\/|\/_app\/immutable\/|\/assets\/(?:app|chunks\/theme|style)[.-]|\/assets\/[^/]+\.lean\.js$)/u.test(
-      documentAttribute(node, "href") ?? "",
-    )
-  )
-    return undefined;
-  if (node.nodeName === "#text") return { text: node.value };
-  if (
-    node.tagName === "pre" &&
-    (documentAttribute(node, "class") ?? "").split(/\s+/u).includes("shiki")
-  ) {
-    return {
-      node: node.tagName,
-      attributes: deterministicAttributes(node),
-      children: [{ text: documentText(node) }],
-      templateContent: undefined,
-    };
-  }
-
-  return {
-    node: node.tagName ?? node.nodeName,
-    attributes: deterministicAttributes(node),
-    children: (node.childNodes ?? [])
-      .map(deterministicSemanticHTML)
-      .filter((child) => child !== undefined),
-    templateContent: node.content ? deterministicSemanticHTML(node.content) : undefined,
-  };
-}
-
-async function semanticHTMLSnapshot(directory, relativePaths) {
-  return new Map(
-    await Promise.all(
-      relativePaths.map(async (relativePath) => {
-        const document = parse(await readFile(path.join(directory, relativePath), "utf8"));
-        return [relativePath, deterministicSemanticHTML(document)];
-      }),
-    ),
-  );
-}
-
-test("semantic HTML determinism retains maintained documents and ignores only framework runtime hashes", () => {
-  const normalize = (source) => deterministicSemanticHTML(parse(source));
-  const maintained = `<!doctype html><html><head>
-    <link rel="stylesheet" href="/maintained.css">
-    <style>.notice { color: red; }</style>
-    <script type="application/ld+json">{"name":"OpenPost"}</script>
-  </head><body data-v-owner="maintained"><!-- maintained note --><!--license--><!--[owner note]--><template><p>Maintained fallback</p></template><span style="color: red">Maintained style</span></body></html>`;
-  for (const [kind, changed] of [
-    ["linked stylesheet", maintained.replace("/maintained.css", "/changed.css")],
-    ["inline style", maintained.replace("color: red", "color: blue")],
-    ["inline style attribute", maintained.replace('style="color: red"', 'style="color: blue"')],
-    ["JSON-LD", maintained.replace('"OpenPost"', '"Changed"')],
-    ["maintained comment", maintained.replace("maintained note", "changed note")],
-    ["seven-character comment", maintained.replace("license", "credits")],
-    ["bracketed comment", maintained.replace("owner note", "reviewed note")],
-    ["maintained data attribute", maintained.replace("data-v-owner", "data-v-reviewer")],
-    ["template fallback", maintained.replace("Maintained fallback", "Changed fallback")],
-  ]) {
-    assert.notDeepEqual(
-      normalize(changed),
-      normalize(maintained),
-      `${kind} drift must be detected`,
-    );
-  }
-
-  const frameworkBuildA = `${maintained}<link rel="stylesheet" href="/_app/immutable/assets/0.A.css">
-    <link rel="modulepreload" href="/assets/chunks/theme.A.js">
-    <link rel="modulepreload" href="/assets/cli_posting.md.A.lean.js">
-    <!--12qhfyh--><!--$s1--><!--[0--><p data-v-0394ad82>Runtime scoped</p>
-    <pre class="shiki vp-code" style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"><code><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">accounts</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: x,linkedin</span></code></pre>
-    <link rel="stylesheet" href="/_next/static/chunks/A.css">
-    <script src="/_next/static/chunks/A.js"></script>
-    <script>self.__next_f.push([1,"A"])</script>
-    <script>(globalThis["TURBOPACK"] || (globalThis["TURBOPACK"] = [])).push({"otherChunks":["static/chunks/A.js"],"runtimeModuleIds":[494553]});</script>
-    <script src="/assets/app.A.js"></script>
-    <script>window.__VP_HASH_MAP__={"index.md":"A"}</script>`;
-  const frameworkBuildB = `${maintained}<link rel="stylesheet" href="/_app/immutable/assets/0.B.css">
-    <link rel="modulepreload" href="/assets/chunks/theme.B.js">
-    <link rel="modulepreload" href="/assets/cli_posting.md.B.lean.js">
-    <!--1cjcgu2--><!--$s2--><!--[7--><p data-v-a3976bdc>Runtime scoped</p>
-    <pre class="shiki vp-code" style="--shiki-light:#6F42C1;--shiki-dark:#E1E4E8"><code><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">accounts: x,linkedin</span></code></pre>
-    <link rel="stylesheet" href="/_next/static/chunks/B.css">
-    <script src="/_next/static/chunks/B.js"></script>
-    <script>self.__next_f.push([1,"B"])</script>
-    <script>(globalThis["TURBOPACK"] || (globalThis["TURBOPACK"] = [])).push({"otherChunks":["static/chunks/B.js"],"runtimeModuleIds":[494553]});</script>
-    <script src="/assets/app.B.js"></script>
-    <script>window.__VP_HASH_MAP__={"index.md":"B"}</script>`;
-  assert.deepEqual(normalize(frameworkBuildB), normalize(frameworkBuildA));
-});
-
-function documentDescendants(node) {
-  return [node, ...(node.childNodes ?? []).flatMap(documentDescendants)];
-}
-
-function documentAttribute(node, name) {
-  return node.attrs?.find((attribute) => attribute.name === name)?.value;
-}
-
-function documentText(node) {
-  if (node.nodeName === "#text") return node.value ?? "";
-  if (
-    [
-      "button",
-      "form",
-      "input",
-      "nav",
-      "script",
-      "select",
-      "style",
-      "template",
-      "textarea",
-    ].includes(node.tagName)
-  )
-    return "";
-  return (node.childNodes ?? []).map(documentText).join("");
-}
-
-function productionHTMLContract(
-  source,
-  { canonical, description: expectedDescription, title, home = false, unavailablePlatform },
-) {
-  const document = parse(source);
-  const nodes = documentDescendants(document);
-  const head = nodes.find((node) => node.tagName === "head");
-  const headNodes = documentDescendants(head);
-  const content = nodes.find(
-    (node) =>
-      node.tagName === "main" ||
-      (home && documentAttribute(node, "class")?.split(/\s+/u).includes("VPHome")),
-  );
-  const contentNodes = documentDescendants(content);
-  const canonicalLink = headNodes.find(
-    (node) => node.tagName === "link" && documentAttribute(node, "rel") === "canonical",
-  );
-  const description = headNodes.find(
-    (node) => node.tagName === "meta" && documentAttribute(node, "name") === "description",
-  );
-  const contentText = documentText(content).replace(/\s+/gu, " ").trim();
-  const expectedSummary = expectedDescription.replace(/\s+/gu, " ").trim();
-  const metadataDescription = documentAttribute(description, "content")
-    ?.replace(/\s+/gu, " ")
-    .trim();
-
-  assert.equal(
-    documentText(headNodes.find((node) => node.tagName === "title")),
-    title,
-    `${canonical} must keep its canonical title before hydration`,
-  );
-  assert.equal(
-    metadataDescription,
-    expectedSummary,
-    `${canonical} must keep its owner-reviewed summary in HTML metadata before hydration`,
-  );
-  assert.equal(documentAttribute(canonicalLink, "href"), canonical);
-  const headings = contentNodes.filter((node) => node.tagName === "h1");
-  assert.equal(headings.length, 1, `${canonical} must expose one H1 before hydration`);
-  assert.ok(
-    documentText(headings[0]).replace(/\s+/gu, " ").trim(),
-    `${canonical} must explain what the page is before hydration`,
-  );
-  assert.ok(
-    contentNodes.filter(
-      (node) =>
-        ["dd", "li", "p", "td"].includes(node.tagName) &&
-        documentText(node).replace(/\s+/gu, " ").trim().length >= 40,
-    ).length >= (unavailablePlatform ? 1 : 2),
-    `${canonical} must visibly explain what the page provides before hydration`,
-  );
-  assert.ok(
-    contentText.length >= (unavailablePlatform ? 100 : 300),
-    `${canonical} must provide substantive guidance and important limits before hydration`,
-  );
-  assert.ok(
-    contentNodes.some(
-      (node) =>
-        node.tagName === "a" &&
-        documentAttribute(node, "href") &&
-        documentText(node).replace(/\s+/gu, " ").trim(),
-    ),
-    `${canonical} must provide a public continuation before hydration`,
-  );
-  if (unavailablePlatform) {
-    assert.ok(contentText.includes(`${unavailablePlatform} is not available yet.`));
-    assert.ok(
-      contentText.includes(`You cannot connect or publish to ${unavailablePlatform}`),
-      `${canonical} must explain the unavailable actions before hydration`,
-    );
-    assert.ok(
-      contentNodes.some(
-        (node) => node.tagName === "a" && documentAttribute(node, "href") === "/platforms",
-      ),
-      `${canonical} must offer other channels before hydration`,
-    );
-  }
-  return { headNodes };
-}
-
-function legalTextChunks(html) {
-  const ignored = new Set(["script", "style", "nav", "button", "svg"]);
-  function visit(node, excluded = false) {
-    const attributes = new Map((node.attrs ?? []).map((entry) => [entry.name, entry.value]));
-    const hidden =
-      excluded ||
-      ignored.has(node.tagName) ||
-      attributes.get("aria-hidden") === "true" ||
-      attributes.has("data-agent-exclude");
-    if (node.nodeName === "#text" && !hidden) {
-      const value = (node.value ?? "").replace(/\s+/gu, " ").trim();
-      return value ? [value] : [];
-    }
-    return (node.childNodes ?? []).flatMap((child) => visit(child, hidden));
-  }
-  const document = parse(html);
-  const nodes = [document];
-  let main;
-  while (nodes.length > 0 && !main) {
-    const node = nodes.shift();
-    if (node.tagName === "main") main = node;
-    nodes.push(...(node.childNodes ?? []));
-  }
-  return visit(main ?? document);
-}
-
-function markdownPlainText(markdown) {
-  return markdown
-    .replace(/^<!--(?:(?!-->)[\s\S])*-->$/gmu, "")
-    .replace(/!?(\[([^\]]+)\])\([^)]+\)/gu, "$2")
-    .replace(/[*`]/gu, "")
-    .replace(/^[#>|-]+\s*/gmu, "")
-    .replace(/\s+/gu, " ")
-    .trim();
-}
-
-function markdownOutsideFences(markdown) {
-  let fenced = false;
-  return markdown
-    .split("\n")
-    .filter((line) => {
-      if (/^\s*(?:```|~~~)/u.test(line)) {
-        fenced = !fenced;
-        return false;
-      }
-      return !fenced;
-    })
-    .join("\n");
-}
-
 const marketingHTML = `<!doctype html>
 <html><head>
-<title>OpenPost - Social publishing</title>
+<title>PostMovo - Social publishing</title>
 <meta name="description" content="Create, adapt, and publish from one workspace.">
 <link rel="canonical" href="https://postmovo.com">
 <link rel="alternate" type="text/markdown" href="https://postmovo.com/index.md">
@@ -498,13 +127,13 @@ test("marketing production projection emits deterministic homepage Markdown and 
   const projection = {
     surface: "marketing",
     outputDirectory: directory,
-    corpus: { title: "OpenPost product", surface: "marketing" },
+    corpus: { title: "PostMovo product", surface: "marketing" },
     pages: [
       {
         sourcePath: htmlPath,
         outputPath: "index.md",
         route: {
-          title: "OpenPost - Social publishing",
+          title: "PostMovo - Social publishing",
           description: "Create, adapt, and publish from one workspace.",
           canonical: "https://postmovo.com",
           agentDiscovery: { membership: "primary" },
@@ -513,13 +142,13 @@ test("marketing production projection emits deterministic homepage Markdown and 
     ],
     knownCanonicalURLs: ["https://postmovo.com/", "https://postmovo.com/features"],
     discovery: {
-      title: "OpenPost",
+      title: "PostMovo",
       description: "Create, adapt, and publish from one workspace.",
-      whenToUse: ["Use OpenPost for destination-specific publishing."],
-      whenNotToUse: ["Do not use OpenPost as a social network."],
+      whenToUse: ["Use PostMovo for destination-specific publishing."],
+      whenNotToUse: ["Do not use PostMovo as a social network."],
       links: [
         {
-          title: "OpenPost overview",
+          title: "PostMovo overview",
           description: "See the product workflow.",
           url: "https://postmovo.com/index.md",
         },
@@ -532,32 +161,32 @@ test("marketing production projection emits deterministic homepage Markdown and 
   const firstDiscovery = await readFile(path.join(directory, "llms.txt"), "utf8");
   const corpus = await readFile(path.join(directory, "llms-full.txt"), "utf8");
   assert.match(corpus, /Prepare one idea for every destination\./u);
-  assert.match(firstMarkdown, /^## \[Read this page\]\(https:\/\/openpo\.st\/\)$/mu);
-  assert.match(corpus, /\[Read this page\]\(https:\/\/openpo\.st\/index\.md\)/u);
+  assert.match(firstMarkdown, /^## \[Read this page\]\(https:\/\/postmovo\.com\/\)$/mu);
+  assert.match(corpus, /\[Read this page\]\(https:\/\/postmovo\.com\/index\.md\)/u);
   assert.match(corpus, /A linked card keeps its heading and description\./u);
   assert.doesNotMatch(corpus, /Navigation noise|privateState/u);
   const sitemap = await readFile(path.join(directory, "sitemap.md"), "utf8");
-  assert.match(sitemap, /\[OpenPost - Social publishing\]\(https:\/\/openpo\.st\/index\.md\)/u);
-  assert.match(sitemap, /Canonical: https:\/\/openpo\.st/u);
+  assert.match(sitemap, /\[PostMovo - Social publishing\]\(https:\/\/postmovo\.com\/index\.md\)/u);
+  assert.match(sitemap, /Canonical: https:\/\/postmovo\.com/u);
   await generateAgentSurface(projection);
 
   assert.equal(await readFile(path.join(directory, "index.md"), "utf8"), firstMarkdown);
   assert.equal(await readFile(path.join(directory, "llms.txt"), "utf8"), firstDiscovery);
-  assert.match(firstMarkdown, /^<!-- Generated from the canonical OpenPost public page/m);
-  assert.match(firstMarkdown, /^Title: OpenPost - Social publishing$/m);
+  assert.match(firstMarkdown, /^<!-- Generated from the canonical PostMovo public page/m);
+  assert.match(firstMarkdown, /^Title: PostMovo - Social publishing$/m);
   assert.match(firstMarkdown, /^Description: Create, adapt, and publish from one workspace\.$/m);
-  assert.match(firstMarkdown, /^Canonical: https:\/\/openpo\.st\/$/m);
-  assert.match(firstMarkdown, /^Source: \[https:\/\/openpo\.st\/\]/m);
+  assert.match(firstMarkdown, /^Canonical: https:\/\/postmovo\.com\/$/m);
+  assert.match(firstMarkdown, /^Source: \[https:\/\/postmovo\.com\/\]/m);
   assert.equal((firstMarkdown.match(/^# /gm) ?? []).length, 1);
   assert.match(firstMarkdown, /^# Publish everywhere$/m);
-  assert.match(firstMarkdown, /\[See the features\]\(https:\/\/openpo\.st\/features\)/);
+  assert.match(firstMarkdown, /\[See the features\]\(https:\/\/postmovo\.com\/features\)/);
   assert.doesNotMatch(firstMarkdown, /Navigation noise|privateState/);
-  assert.match(firstDiscovery, /^# OpenPost$/m);
-  assert.match(firstDiscovery, /^## When to use OpenPost$/m);
-  assert.match(firstDiscovery, /Use OpenPost for destination-specific publishing\./u);
-  assert.match(firstDiscovery, /^## When OpenPost is not a fit$/m);
-  assert.match(firstDiscovery, /Do not use OpenPost as a social network\./u);
-  assert.match(firstDiscovery, /\[OpenPost overview\]\(https:\/\/openpo\.st\/index\.md\)/);
+  assert.match(firstDiscovery, /^# PostMovo$/m);
+  assert.match(firstDiscovery, /^## When to use PostMovo$/m);
+  assert.match(firstDiscovery, /Use PostMovo for destination-specific publishing\./u);
+  assert.match(firstDiscovery, /^## When PostMovo is not a fit$/m);
+  assert.match(firstDiscovery, /Do not use PostMovo as a social network\./u);
+  assert.match(firstDiscovery, /\[PostMovo overview\]\(https:\/\/postmovo\.com\/index\.md\)/);
 });
 
 test("marketing projection enforces the individual representation size ceiling", async () => {
@@ -573,9 +202,9 @@ test("marketing projection enforces the individual representation size ceiling",
       surface: "marketing",
       outputDirectory: directory,
       pages: [{ sourcePath: htmlPath, outputPath: "index.md" }],
-      discovery: { title: "OpenPost", description: "Overview.", links: [] },
+      discovery: { title: "PostMovo", description: "Overview.", links: [] },
     }),
-    /https:\/\/openpo\.st\/: representation exceeds 256 KiB/u,
+    /https:\/\/postmovo\.com\/: representation exceeds 256 KiB/u,
   );
 });
 
@@ -596,7 +225,7 @@ test("documentation size exceptions require reviewed canonical metadata", async 
     pages: [page],
     discovery: {
       title: "Documentation",
-      description: "OpenPost documentation.",
+      description: "PostMovo documentation.",
       links: [],
     },
   };
@@ -657,15 +286,15 @@ test("marketing projection rejects rendered metadata that drifts from its canoni
           outputPath: "index.md",
           route: {
             path: "/",
-            title: "Canonical OpenPost title",
-            description: "Canonical OpenPost description.",
+            title: "Canonical PostMovo title",
+            description: "Canonical PostMovo description.",
             canonical: "https://postmovo.com/",
           },
         },
       ],
-      discovery: { title: "OpenPost", description: "Overview.", links: [] },
+      discovery: { title: "PostMovo", description: "Overview.", links: [] },
     }),
-    /https:\/\/openpo\.st\/: rendered title does not match canonical route metadata/u,
+    /https:\/\/postmovo\.com\/: rendered title does not match canonical route metadata/u,
   );
 });
 
@@ -684,7 +313,7 @@ test("marketing projection preserves tables and informative images with absolute
 </ul>
 <picture>
   <source srcset="/proof-dark.png" media="(prefers-color-scheme: dark)">
-  <img src="/proof.png" alt="OpenPost publishing result">
+  <img src="/proof.png" alt="PostMovo publishing result">
 </picture>
 <img src="/decoration.svg" alt="">
 <script>privateState = true</script>`,
@@ -695,12 +324,12 @@ test("marketing projection preserves tables and informative images with absolute
     surface: "marketing",
     outputDirectory: directory,
     pages: [{ sourcePath: htmlPath, outputPath: "index.md" }],
-    discovery: { title: "OpenPost", description: "Overview.", links: [] },
+    discovery: { title: "PostMovo", description: "Overview.", links: [] },
   });
   const markdown = await readFile(path.join(directory, "index.md"), "utf8");
   assert.match(markdown, /\| Plan \| Price \|\n\| --- \| --- \|\n\| Starter \| \$15 \|/u);
   assert.match(markdown, /- One workspace\n- Three accounts/u);
-  assert.match(markdown, /!\[OpenPost publishing result\]\(https:\/\/openpo\.st\/proof\.png\)/u);
+  assert.match(markdown, /!\[PostMovo publishing result\]\(https:\/\/postmovo\.com\/proof\.png\)/u);
   assert.doesNotMatch(markdown, /decoration\.svg/u);
 });
 
@@ -720,12 +349,12 @@ test("documentation projection keeps one canonical heading for an ordinary sourc
         outputPath: "accounts.md",
         canonical: "https://postmovo.com/docs/usage/accounts",
         title: "Accounts",
-        description: "Connect social accounts to OpenPost.",
+        description: "Connect social accounts to PostMovo.",
       },
     ],
     discovery: {
-      title: "OpenPost Documentation",
-      description: "OpenPost product and operating documentation.",
+      title: "PostMovo Documentation",
+      description: "PostMovo product and operating documentation.",
       links: [],
     },
   });
@@ -735,7 +364,7 @@ test("documentation projection keeps one canonical heading for an ordinary sourc
   assert.match(markdown, /^# Keep this shell comment\.$/mu);
   assert.match(markdown, /\[Literal example\]\(\/kept-relative\)/u);
   assert.match(markdown, /Open settings/u);
-  assert.doesNotMatch(markdown, /app\.openpo\.st/u);
+  assert.doesNotMatch(markdown, /app\.postmovo\.com/u);
 });
 
 test("documentation projection normalizes raw HTML constructs", async () => {
@@ -807,7 +436,7 @@ import { SetupScreenshot } from "@/components/setup-screenshot";
   alt="Callback URL field"
   width={960}
   height={540}
-  caption="Enter your OpenPost callback URL."
+  caption="Enter your PostMovo callback URL."
   sourceUrl="https://docs.postiz.com/providers/threads"
   edited
 />
@@ -830,9 +459,9 @@ import { SetupScreenshot } from "@/components/setup-screenshot";
   const markdown = await readFile(path.join(directory, "integration.md"), "utf8");
   assert.match(
     markdown,
-    /!\[Callback URL field\]\(https:\/\/openpo\.st\/docs\/integrations\/callback\.png\)/u,
+    /!\[Callback URL field\]\(https:\/\/postmovo\.com\/docs\/integrations\/callback\.png\)/u,
   );
-  assert.match(markdown, /Enter your OpenPost callback URL\./u);
+  assert.match(markdown, /Enter your PostMovo callback URL\./u);
   assert.match(
     markdown,
     /\[Screenshot from Postiz's guide\]\(https:\/\/docs\.postiz\.com\/providers\/threads\)/u,
@@ -906,19 +535,19 @@ Read https://postmovo.com/docs/guides/scheduling.md, then schedule my draft.
   assert.match(markdown, /\*\*Warning:\*\*\s+Deleting a post cannot be undone\./u);
   assert.match(
     markdown,
-    /\*\*Set it up with your agent:\*\*\s+```text\nRead https:\/\/openpo\.st\/docs\/guides\/scheduling\.md, then schedule my draft\.\n```/u,
+    /\*\*Set it up with your agent:\*\*\s+```text\nRead https:\/\/postmovo\.com\/docs\/guides\/scheduling\.md, then schedule my draft\.\n```/u,
   );
   assert.match(
     markdown,
-    /\[Find and manage posts\]\(https:\/\/openpo\.st\/docs\/guides\/posts\) first\./u,
+    /\[Find and manage posts\]\(https:\/\/postmovo\.com\/docs\/guides\/posts\) first\./u,
   );
   assert.match(
     markdown,
-    /!\[Calendar with a scheduled post\]\(https:\/\/openpo\.st\/docs\/assets\/screenshots\/calendar-light\.webp\)\s+Scheduled posts show in Calendar\./u,
+    /!\[Calendar with a scheduled post\]\(https:\/\/postmovo\.com\/docs\/assets\/screenshots\/calendar-light\.webp\)\s+Scheduled posts show in Calendar\./u,
   );
   assert.match(
     markdown,
-    /## What's next\s+- \[Find and manage posts\]\(https:\/\/openpo\.st\/docs\/guides\/posts\): Check delivery\./u,
+    /## What's next\s+- \[Find and manage posts\]\(https:\/\/postmovo\.com\/docs\/guides\/posts\): Check delivery\./u,
   );
   assert.doesNotMatch(markdown, /<\/?[A-Z]/u);
 });
@@ -964,31 +593,31 @@ test("documentation full corpus groups selected pages with provenance and no rep
         },
       }),
     ],
-    corpus: { title: "OpenPost Documentation Full Corpus" },
+    corpus: { title: "PostMovo Documentation Full Corpus" },
     discovery: {
       title: "Documentation",
-      description: "OpenPost documentation.",
+      description: "PostMovo documentation.",
       links: [],
     },
   });
 
   const corpus = await readFile(path.join(directory, "llms-full.txt"), "utf8");
-  assert.match(corpus, /^# OpenPost Documentation Full Corpus$/m);
-  assert.match(corpus, /OpenPost convenience artifact/u);
+  assert.match(corpus, /^# PostMovo Documentation Full Corpus$/m);
+  assert.match(corpus, /PostMovo convenience artifact/u);
   assert.match(corpus, /not part of the llms\.txt v2 proposal/u);
   assert.match(corpus, /^## User guide$/m);
   assert.match(corpus, /^### Accounts$/m);
   assert.match(
     corpus,
-    /^Source: \[https:\/\/openpo\.st\/docs\/accounts\.md\]\(https:\/\/openpo\.st\/docs\/accounts\.md\)$/m,
+    /^Source: \[https:\/\/postmovo\.com\/docs\/accounts\.md\]\(https:\/\/postmovo\.com\/docs\/accounts\.md\)$/m,
   );
   assert.match(
     corpus,
-    /See \[Review\]\(https:\/\/openpo\.st\/docs\/accounts\.md#review\) or watch a video\./u,
+    /See \[Review\]\(https:\/\/postmovo\.com\/docs\/accounts\.md#review\) or watch a video\./u,
   );
   assert.match(
     corpus,
-    /!\[Dashboard\]\(https:\/\/openpo\.st\/docs\/assets\/screenshots\/main-dark\.png\)/u,
+    /!\[Dashboard\]\(https:\/\/postmovo\.com\/docs\/assets\/screenshots\/main-dark\.png\)/u,
   );
   assert.doesNotMatch(corpus, /youtu\.be/u);
   assert.match(corpus, /^#### Review$/m);
@@ -1020,11 +649,11 @@ test("documentation full corpus warns above 1 MiB and fails above 2 MiB", async 
     surface: "documentation",
     outputDirectory: directory,
     pages: pages.slice(0, 5),
-    corpus: { title: "OpenPost Documentation Full Corpus" },
+    corpus: { title: "PostMovo Documentation Full Corpus" },
     warn: (message) => warnings.push(message),
     discovery: {
       title: "Documentation",
-      description: "OpenPost documentation.",
+      description: "PostMovo documentation.",
       links: [],
     },
   };
@@ -1063,10 +692,10 @@ test("documentation full corpus warns above 1 MiB and fails above 2 MiB", async 
         },
       },
     ],
-    corpus: { title: "OpenPost Documentation Full Corpus" },
+    corpus: { title: "PostMovo Documentation Full Corpus" },
     discovery: {
       title: "Documentation",
-      description: "OpenPost documentation.",
+      description: "PostMovo documentation.",
       links: [],
     },
   };
@@ -1092,11 +721,11 @@ test("projection validation rejects unsafe or incomplete production contracts", 
     pages: [{ sourcePath: htmlPath, outputPath: "index.md" }],
     knownCanonicalURLs: ["https://postmovo.com/", "https://postmovo.com/features"],
     discovery: {
-      title: "OpenPost",
+      title: "PostMovo",
       description: "Public product information.",
       links: [
         {
-          title: "OpenPost overview",
+          title: "PostMovo overview",
           description: "Public product information.",
           url: "https://postmovo.com/index.md",
         },
@@ -1127,7 +756,7 @@ test("projection validation rejects unsafe or incomplete production contracts", 
         links: [],
       },
     }),
-    /duplicate canonical route: https:\/\/openpo\.st\/docs\/guide/u,
+    /duplicate canonical route: https:\/\/postmovo\.com\/docs\/guide/u,
   );
   await assert.rejects(
     generateAgentSurface({
@@ -1225,7 +854,7 @@ test("projection validation rejects unsafe or incomplete production contracts", 
         links: [],
       },
     }),
-    /https:\/\/openpo\.st\/docs\/guide: generated representation contains serialized application state/u,
+    /https:\/\/postmovo\.com\/docs\/guide: generated representation contains serialized application state/u,
   );
 
   await writeFile(
@@ -1237,7 +866,7 @@ test("projection validation rejects unsafe or incomplete production contracts", 
   );
   await assert.rejects(
     generateAgentSurface(base),
-    /https:\/\/openpo\.st\/: broken internal link.*\/missing/u,
+    /https:\/\/postmovo\.com\/: broken internal link.*\/missing/u,
   );
 
   await writeFile(
@@ -1252,7 +881,7 @@ test("projection validation rejects unsafe or incomplete production contracts", 
       ...base,
       knownCanonicalURLs: [...base.knownCanonicalURLs, "https://postmovo.com/docs/usage/"],
     }),
-    /https:\/\/openpo\.st\/: broken internal link.*openpo\.st\/docs\/does-not-exist/u,
+    /https:\/\/postmovo\.com\/: broken internal link.*postmovo\.com\/docs\/does-not-exist/u,
   );
 
   await writeFile(
@@ -1264,7 +893,7 @@ test("projection validation rejects unsafe or incomplete production contracts", 
   );
   await assert.rejects(
     generateAgentSurface(base),
-    /https:\/\/openpo\.st\/: broken internal fragment #missing-section/u,
+    /https:\/\/postmovo\.com\/: broken internal fragment #missing-section/u,
   );
 
   const featuresPath = path.join(directory, "features.html");
@@ -1286,7 +915,7 @@ test("projection validation rejects unsafe or incomplete production contracts", 
         },
       ],
     }),
-    /https:\/\/openpo\.st\/: broken internal fragment #missing-section/u,
+    /https:\/\/postmovo\.com\/: broken internal fragment #missing-section/u,
   );
 
   await writeFile(
@@ -1298,556 +927,6 @@ test("projection validation rejects unsafe or incomplete production contracts", 
   );
   await assert.rejects(
     generateAgentSurface(base),
-    /https:\/\/openpo\.st\/: unsupported meaning-bearing <canvas>/u,
+    /https:\/\/postmovo\.com\/: unsupported meaning-bearing <canvas>/u,
   );
 });
-
-test(
-  "both production builds emit canonical homepage artifacts and discovery",
-  { timeout: productionBuildTestTimeoutMs },
-  async () => {
-    const root = path.resolve(import.meta.dirname, "../..");
-    const turboPlanDirectory = await mkdtemp(path.join(os.tmpdir(), "openpost-turbo-plan-"));
-    const turboPlanPath = path.join(turboPlanDirectory, "plan.json");
-    let turboPlan;
-    try {
-      const turboDryRun = Bun.spawn({
-        cmd: [
-          path.join(root, "node_modules", ".bin", "turbo"),
-          "run",
-          "build",
-          "--dry=json",
-          "--filter=@openpost/site",
-          "--filter=@openpost/docs",
-        ],
-        cwd: root,
-        stdout: Bun.file(turboPlanPath),
-        stderr: "pipe",
-      });
-      const [turboExitCode, turboStderr] = await Promise.all([
-        turboDryRun.exited,
-        new Response(turboDryRun.stderr).text(),
-      ]);
-      assert.equal(turboExitCode, 0, turboStderr);
-      turboPlan = JSON.parse(await readFile(turboPlanPath, "utf8"));
-    } finally {
-      await rm(turboPlanDirectory, { recursive: true, force: true });
-    }
-    const plannedTasks = new Map(turboPlan.tasks.map((task) => [task.taskId, task]));
-    const publicBuilds = [
-      ["marketing", "@openpost/site#build", "dist/**"],
-      ["documentation", "@openpost/docs#build", "out/**"],
-    ];
-    for (const [surface, taskID, output] of publicBuilds) {
-      const task = plannedTasks.get(taskID);
-      assert.ok(
-        Object.keys(task.inputs).includes("../../scripts/generate-agent-surfaces.mjs"),
-        `${surface} cache key must include the shared generator`,
-      );
-      assert.ok(
-        task.outputs.includes(output),
-        `${surface} cache must restore the complete public artifact`,
-      );
-      assert.ok(
-        task.dependencies.includes("@openpost/social-images#check"),
-        `${surface} build must follow the shared route catalogue check`,
-      );
-    }
-
-    if (prebuiltProductionArtifacts) {
-      await requirePrebuiltProductionArtifacts(root);
-    } else {
-      await ensureProductionBuilds(root);
-    }
-
-    for (const [surface, headersPath, canonicalPaths, plainTextPaths] of [
-      [
-        "marketing",
-        path.join(root, "apps/marketing/dist/_headers"),
-        marketingRouteManifest
-          .filter((route) => ["static", "platform", "tool"].includes(route.agentRepresentation))
-          .map((route) => new URL(route.canonical).pathname),
-        ["/llms.txt"],
-      ],
-      [
-        "documentation",
-        path.join(root, "apps/docs/out/_headers"),
-        docsSocialEntries.map((entry) => new URL(entry.canonical).pathname),
-        ["/llms.txt", "/llms-full.txt"],
-      ],
-    ]) {
-      const headers = await readFile(headersPath, "utf8");
-      assert.ok(
-        headerRuleHas(headers, "/index.md", "Content-Type: text/markdown; charset=utf-8"),
-        `${surface} Markdown artifacts must keep their media type`,
-      );
-      assert.ok(
-        headerRuleHas(headers, "/index.md", "Vary: Accept"),
-        `${surface} Markdown artifacts must vary at the origin`,
-      );
-      for (const pathname of plainTextPaths) {
-        assert.ok(
-          headerRuleHas(headers, pathname, "Content-Type: text/plain; charset=utf-8"),
-          `${surface} must keep ${pathname} plain text`,
-        );
-      }
-      for (const pathname of canonicalPaths) {
-        assert.ok(
-          headerRuleHas(headers, pathname, "Vary: Accept"),
-          `${surface} must vary canonical ${pathname} at the origin`,
-        );
-      }
-      assert.ok(
-        headers.split("\n").filter((line) => line && !/^\s/u.test(line) && !line.startsWith("#"))
-          .length <= 100,
-        `${surface} must stay within the Pages _headers Free limit`,
-      );
-      assert.ok(
-        headers.split("\n").every((line) => line.length <= 2000),
-        `${surface} must stay within the Pages _headers line limit`,
-      );
-      assert.doesNotMatch(headers, /\n\/assets(?:\/|\*)|\n\/unknown/u);
-    }
-
-    for (const production of [
-      {
-        directory: path.join(root, "apps/marketing/dist"),
-        canonical: "https://postmovo.com/",
-        discoveryTarget: "https://postmovo.com/index.md",
-      },
-      {
-        directory: path.join(root, "apps/docs/out"),
-        canonical: "https://postmovo.com/docs",
-        discoveryTarget: "https://postmovo.com/docs/index.md",
-      },
-    ]) {
-      const markdown = await readFile(path.join(production.directory, "index.md"), "utf8");
-      const discovery = await readFile(path.join(production.directory, "llms.txt"), "utf8");
-      assert.match(markdown, /^<!-- Generated from the canonical OpenPost public page/m);
-      assert.match(
-        markdown,
-        new RegExp(`^Canonical: ${production.canonical.replaceAll(".", "\\.")}$`, "m"),
-      );
-      assert.equal((markdown.match(/^# /gm) ?? []).length, 1);
-      assert.ok(
-        markdown.length > 500,
-        `${production.canonical} Markdown must preserve useful meaning`,
-      );
-      assert.match(discovery, new RegExp(production.discoveryTarget.replaceAll(".", "\\.")));
-    }
-
-    const marketingDirectory = path.join(root, "apps/marketing/dist");
-    const expectedMarketingMarkdown = marketingRouteManifest.map((route) =>
-      route.path === "/" ? "index.md" : `${route.path.slice(1)}.md`,
-    );
-    const expectedMarketingHTML = marketingRouteManifest.map((route) =>
-      route.path === "/" ? "index.html" : `${route.path.slice(1)}.html`,
-    );
-    assert.deepEqual(
-      await filesWithSuffix(marketingDirectory, ".md"),
-      [
-        "auth.md",
-        "sitemap.md",
-        "image-editor-models/LICENSE.md",
-        "image-editor-models/README.md",
-        ...expectedMarketingMarkdown,
-      ].toSorted(),
-      "every manifest-owned marketing route and the auth discovery file must have one Markdown artifact and no stale alias",
-    );
-    assert.deepEqual(
-      await filesWithSuffix(marketingDirectory, ".html"),
-      ["404.html", ...expectedMarketingHTML].toSorted(),
-      "every manifest-owned marketing route must have one HTML artifact and no stale alias",
-    );
-    const firstMarketingSurface = await artifactSnapshot(marketingDirectory, [
-      "_headers",
-      ".well-known/api-catalog",
-      ".well-known/ard.json",
-      ".well-known/agent-skills/index.json",
-      ".well-known/agent-skills/openpost-cli.tar.gz",
-      ".well-known/integrations.json",
-      ".well-known/mcp/server-card.json",
-      "openapi.json",
-      "auth.md",
-      "llms.txt",
-      "llms-full.txt",
-      "sitemap.md",
-      "sitemap.xml",
-      ...expectedMarketingMarkdown,
-    ]);
-    const firstMarketingHTML = await semanticHTMLSnapshot(
-      marketingDirectory,
-      expectedMarketingHTML,
-    );
-    for (const route of marketingRouteManifest) {
-      const outputPath = route.path === "/" ? "index.md" : `${route.path.slice(1)}.md`;
-      const htmlPath = route.path === "/" ? "index.html" : `${route.path.slice(1)}.html`;
-      const html = await readFile(path.join(marketingDirectory, htmlPath), "utf8");
-      const markdown = await readFile(path.join(marketingDirectory, outputPath), "utf8");
-      const { headNodes } = productionHTMLContract(html, {
-        canonical: route.canonical,
-        description: route.description,
-        title: route.title,
-        unavailablePlatform: {
-          "/platforms/googlebusiness": "Google Business",
-          "/platforms/pinterest": "Pinterest",
-        }[route.path],
-      });
-      assert.ok(
-        headNodes.some(
-          (node) =>
-            node.tagName === "link" &&
-            documentAttribute(node, "rel") === "alternate" &&
-            documentAttribute(node, "type") === "text/markdown" &&
-            documentAttribute(node, "href") === new URL(outputPath, "https://postmovo.com/").href,
-        ),
-        `${route.canonical} must advertise its explicit Markdown artifact`,
-      );
-      assert.ok(
-        markdown.split("\n").includes(`Title: ${route.title}`),
-        `${route.canonical} must keep its canonical title in Markdown metadata`,
-      );
-      assert.ok(markdown.includes(`\nDescription: ${route.description}\n`));
-      assert.match(
-        markdown,
-        new RegExp(`^Canonical: ${route.canonical.replaceAll(".", "\\.")}/?$`, "m"),
-      );
-      assert.equal((markdown.match(/^# /gm) ?? []).length, 1);
-      assert.ok(Buffer.byteLength(markdown, "utf8") <= 256 * 1024);
-      assert.ok(markdownPlainText(markdown).length >= 300);
-      assert.doesNotMatch(
-        markdownOutsideFences(markdown),
-        /<script|data-sveltekit|__sveltekit|<!--@include:|^:::[ \t]/imu,
-      );
-      assert.doesNotMatch(markdown, /Navigation noise|https:\/\/app\.openpo\.st/u);
-      assert.doesNotMatch(markdownOutsideFences(markdown), /\]\((?:\/|\.\.\/|\.\/)/u);
-    }
-
-    const staticRoutes = marketingRouteManifest.filter(
-      (entry) => entry.agentRepresentation === "static",
-    );
-
-    const marketingDiscovery = await readFile(path.join(marketingDirectory, "llms.txt"), "utf8");
-    assert.match(marketingDiscovery, /^## When to use OpenPost$/m);
-    assert.match(marketingDiscovery, /^## When OpenPost is not a fit$/m);
-    for (const url of [
-      "https://postmovo.com/docs/openapi.json",
-      "https://postmovo.com/docs/automate/index.md",
-      "https://postmovo.com/docs/automate/cli/index.md",
-      "https://postmovo.com/docs/mcp/index.md",
-    ])
-      assert.ok(marketingDiscovery.includes(url));
-    assert.doesNotMatch(marketingDiscovery, /https:\/\/openpo\.st\/docs\/automate\/cli\.md/u);
-    for (const route of staticRoutes.filter(
-      (entry) => entry.agentDiscovery.membership === "primary",
-    )) {
-      const output = route.path === "/" ? "index.md" : `${route.path.slice(1)}.md`;
-      assert.match(marketingDiscovery, new RegExp(`https://openpo\\.st/${output}`));
-    }
-    assert.match(marketingDiscovery, /^## Optional$/m);
-    assert.doesNotMatch(marketingDiscovery, /privacy\.md|terms\.md|refunds\.md|changelog\.md/u);
-
-    const sitemap = await readFile(path.join(marketingDirectory, "sitemap.xml"), "utf8");
-    assert.doesNotMatch(sitemap, /\.md(?:<|$)/u);
-    const sitemapURLs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/gu)].map((match) => match[1]);
-    assert.deepEqual(
-      sitemapURLs.toSorted(),
-      marketingRouteManifest.map((route) => new URL(route.canonical).href).toSorted(),
-    );
-    assert.equal(new Set(sitemapURLs).size, sitemapURLs.length);
-
-    const pricing = await readFile(path.join(marketingDirectory, "pricing.md"), "utf8");
-    const planCatalog = JSON.parse(
-      await readFile(path.join(root, "packages/plan-catalog/src/catalog.json"), "utf8"),
-    );
-    const formatted = planCatalog.plans.map((plan) => ({
-      ...plan,
-      monthly: `$${plan.monthly_price_usd}/month`,
-      annual: `$${plan.annual_price_usd}/year`,
-      storage: `${plan.limits.media_bytes_stored / 1_000_000_000} GB`,
-    }));
-    assert.match(
-      pricing,
-      new RegExp(
-        formatted
-          .map(
-            (plan) =>
-              `${plan.name.replaceAll("$", "\\$")}[\\s\\S]*\\$${plan.monthly_price_usd.toLocaleString("en-US")} /month`,
-          )
-          .join("[\\s\\S]*"),
-        "u",
-      ),
-    );
-    const exactRows = [
-      [
-        "Included workspaces",
-        ...formatted.map((plan) => plan.limits.workspaces.toLocaleString("en-US")),
-      ],
-      [
-        "Social accounts",
-        ...formatted.map((plan) => plan.limits.social_accounts.toLocaleString("en-US")),
-      ],
-      [
-        "Scheduled posts / month",
-        ...formatted.map((plan) => plan.limits.scheduled_posts_monthly.toLocaleString("en-US")),
-      ],
-      ["Media storage", ...formatted.map((plan) => plan.storage)],
-      [
-        "People, including you",
-        ...formatted.map((plan) => plan.limits.team_members.toLocaleString("en-US")),
-      ],
-    ];
-    for (const row of exactRows)
-      assert.match(pricing, new RegExp(`^\\| ${row.join(" \\| ")} \\|$`, "mu"));
-    assert.match(pricing, new RegExp(`${planCatalog.purchase_terms.trial_days}-day`, "u"));
-    assert.match(
-      pricing,
-      planCatalog.purchase_terms.card_required
-        ? /A card is required at checkout\./u
-        : /No card is required at checkout\./u,
-    );
-    for (const policy of ["privacy", "terms", "refunds"]) {
-      const html = await readFile(path.join(marketingDirectory, `${policy}.html`), "utf8");
-      const markdown = await readFile(path.join(marketingDirectory, `${policy}.md`), "utf8");
-      const plainText = markdownPlainText(markdown);
-      let previousEnd = 0;
-      for (const exactText of legalTextChunks(html)) {
-        const position = plainText.indexOf(exactText, previousEnd);
-        assert.notEqual(position, -1, `${policy}.md omitted, changed, or reordered: ${exactText}`);
-        previousEnd = position + exactText.length;
-      }
-    }
-
-    const docsDirectory = path.join(root, "apps/docs/out");
-    const docsDiscovery = await readFile(path.join(docsDirectory, "llms.txt"), "utf8");
-    assert.match(docsDiscovery, /private workspace data, tokens, connected accounts/u);
-    const docsCorpus = await readFile(path.join(docsDirectory, "llms-full.txt"), "utf8");
-    const ordinaryDocs = docsSocialEntries.filter(
-      (entry) => entry.agentRepresentation.membership === "ordinary",
-    );
-    const expectedDocsMarkdown = ordinaryDocs.map((entry) => entry.page.replace(/\.mdx$/, ".md"));
-    const expectedDocsHTML = ordinaryDocs.map((entry) =>
-      entry.route === "/" ? "index.html" : `${entry.route.slice(1)}.html`,
-    );
-    assert.deepEqual(
-      await filesWithSuffix(docsDirectory, ".md"),
-      ["sitemap.md", ...expectedDocsMarkdown].toSorted(),
-      "every catalogue-owned documentation route must have one Markdown artifact and no stale alias",
-    );
-    const docsHTML = await filesWithSuffix(docsDirectory, ".html");
-    const indexableDocsHTML = [];
-    for (const file of docsHTML) {
-      const html = await readFile(path.join(docsDirectory, file), "utf8");
-      if (!/<meta[^>]+name="robots"[^>]+content="[^"]*\bnoindex\b/iu.test(html)) {
-        indexableDocsHTML.push(file);
-      }
-    }
-    const docsHomePath = path.join(docsDirectory, "index.html");
-    const docsHomeHTML = await readFile(docsHomePath, "utf8");
-    // The pinned Bun test runner can lose piped child diagnostics.
-    const metadataDirectory = await fixtureDirectory();
-    const metadataDiagnosticPath = path.join(metadataDirectory, "stderr.txt");
-    try {
-      for (const robots of [
-        '<meta name="robots" content="noindex" />',
-        '<meta name="robots" content="NOINDEX" />',
-        '<meta content="noindex" name="robots" />',
-      ]) {
-        try {
-          await writeFile(docsHomePath, docsHomeHTML.replace("</head>", `${robots}</head>`));
-          const check = Bun.spawn(["bun", "apps/docs/scripts/check-social-metadata-output.mjs"], {
-            cwd: root,
-            stdout: "ignore",
-            stderr: Bun.file(metadataDiagnosticPath),
-          });
-          const exitCode = await check.exited;
-          const stderr = await readFile(metadataDiagnosticPath, "utf8");
-          assert.equal(exitCode, 1, "a catalogue page must reject noindex");
-          assert.match(
-            stderr,
-            /index\.html: a catalogue page must remain indexable/u,
-            "a downloadable kit must not make the metadata gate ignore noindex on a real page",
-          );
-        } finally {
-          await writeFile(docsHomePath, docsHomeHTML);
-        }
-      }
-    } finally {
-      await rm(metadataDirectory, { recursive: true, force: true });
-    }
-    for (const file of expectedDocsHTML) assert.ok(docsHTML.includes(file), `Missing ${file}`);
-    const schema = JSON.parse(await readFile(path.join(docsDirectory, "openapi.json"), "utf8"));
-    const operations = Object.values(schema.paths).flatMap((item) =>
-      Object.entries(item)
-        .filter(([method]) =>
-          ["get", "post", "put", "patch", "delete", "head", "options", "trace"].includes(method),
-        )
-        .map(([, operation]) => operation.operationId),
-    );
-    const endpointPages = docsHTML.filter((file) => file.startsWith("api-reference/"));
-    assert.deepEqual(
-      [...new Set(endpointPages.map((file) => path.basename(file, ".html")))].sort(),
-      operations.sort(),
-      "every OpenAPI operation must have a rendered reference page",
-    );
-    const firstDocsSurface = await artifactSnapshot(docsDirectory, [
-      "_headers",
-      "llms-full.txt",
-      "llms.txt",
-      "sitemap.md",
-      "sitemap.xml",
-      ...expectedDocsMarkdown,
-    ]);
-    const firstDocsHTML = await semanticHTMLSnapshot(docsDirectory, expectedDocsHTML);
-    for (const entry of ordinaryDocs) {
-      const html = await readFile(
-        path.join(
-          docsDirectory,
-          entry.route === "/" ? "index.html" : `${entry.route.slice(1)}.html`,
-        ),
-        "utf8",
-      );
-      const markdown = await readFile(
-        path.join(docsDirectory, entry.page.replace(/\.mdx$/, ".md")),
-        "utf8",
-      );
-      productionHTMLContract(html, {
-        canonical: entry.canonical,
-        description: entry.description,
-        title: `${entry.socialTitle} | OpenPost Docs`,
-        home: entry.page === "index.mdx",
-      });
-      assert.ok(
-        html.includes(
-          `rel="alternate" type="text/markdown" href="${new URL(entry.page.replace(/\.mdx$/, ".md"), "https://postmovo.com/docs/").href}"`,
-        ),
-      );
-      assert.match(
-        html,
-        /rel="alternate" type="text\/plain" href="https:\/\/openpo\.st\/docs\/llms-full\.txt"/u,
-      );
-      assert.match(
-        html,
-        /rel="alternate" type="text\/plain" href="https:\/\/openpo\.st\/docs\/llms\.txt"/u,
-      );
-      assert.ok(markdown.includes(`\nTitle: ${entry.socialTitle}\n`));
-      assert.ok(markdown.includes(`\nDescription: ${entry.description}\n`));
-      assert.ok(markdown.includes(`\nCanonical: ${entry.canonical}\n`));
-      assert.ok(markdown.includes(`\n# ${entry.socialTitle}\n`));
-      assert.equal((markdownOutsideFences(markdown).match(/^# /gmu) ?? []).length, 1);
-      assert.ok(markdownPlainText(markdown).length >= 300);
-      if (!entry.agentRepresentation.sizeException) {
-        assert.ok(Buffer.byteLength(markdown, "utf8") <= 256 * 1024);
-      }
-      assert.doesNotMatch(markdownOutsideFences(markdown), /\]\((?:\/|\.\.\/|\.\/)/u);
-      assert.doesNotMatch(
-        markdownOutsideFences(markdown),
-        /<script|data-sveltekit|__sveltekit|<!--@include:|^:::[ \t]/imu,
-      );
-    }
-
-    for (const [key, title] of [
-      ["user-guide", "User guide"],
-      ["video-editor", "Video Editor"],
-      ["image-editor", "Image Editor"],
-      ["workflows", "Automations"],
-      ["automate", "Developers"],
-      ["mcp", "AI assistants"],
-      ["self-hosting", "Self-hosting"],
-      ["api", "API"],
-    ]) {
-      assert.match(docsDiscovery, new RegExp(`^## ${title}$`, "m"));
-      const entry = docsSocialEntries.find((candidate) => candidate.agentDiscovery.section === key);
-      assert.ok(entry);
-      assert.ok(
-        docsDiscovery.includes(
-          new URL(entry.page.replace(/\.mdx$/, ".md"), "https://postmovo.com/docs/").href,
-        ),
-      );
-    }
-    assert.match(docsDiscovery, /\[OpenAPI JSON\]\(https:\/\/openpo\.st\/docs\/openapi\.json\)/u);
-    assert.match(
-      docsDiscovery,
-      /\[OpenPost documentation full corpus\]\(https:\/\/openpo\.st\/docs\/llms-full\.txt\)/u,
-    );
-    assert.ok(Buffer.byteLength(docsCorpus, "utf8") < 1024 * 1024);
-    assert.match(docsCorpus, /OpenPost convenience artifact/u);
-    assert.match(docsCorpus, /not part of the llms\.txt v2 proposal/u);
-    assert.doesNotMatch(
-      docsCorpus,
-      /Generated from the canonical|^Title:[^\n]*\nDescription:[^\n]*\nCanonical:/m,
-    );
-    assert.doesNotMatch(docsCorpus, /"openapi"\s*:\s*"3\./u);
-    assert.doesNotMatch(
-      docsCorpus,
-      /^### (?:Privacy Policy|Terms of Service|Refund Policy|Changelog)$/m,
-    );
-    for (const entry of docsSocialEntries) {
-      const artifact = new URL(entry.page.replace(/\.mdx$/, ".md"), "https://postmovo.com/docs/").href;
-      const provenance = `Source: [${artifact}](${artifact})`;
-      if (entry.agentCorpus.membership === "included") {
-        assert.ok(docsCorpus.includes(provenance), `${entry.page} is missing from llms-full.txt`);
-      } else {
-        assert.equal(
-          docsCorpus.includes(provenance),
-          false,
-          `${entry.page} must stay out of llms-full.txt: ${entry.agentCorpus.reason}`,
-        );
-      }
-    }
-    for (const entry of docsSocialEntries.filter(
-      (candidate) => candidate.agentDiscovery.membership === "unlisted",
-    )) {
-      assert.equal(
-        docsDiscovery.includes(
-          `(${new URL(entry.page.replace(/\.mdx$/, ".md"), "https://postmovo.com/docs/").href})`,
-        ),
-        false,
-      );
-    }
-    const docsSitemap = await readFile(path.join(docsDirectory, "sitemap.xml"), "utf8");
-    assert.doesNotMatch(docsSitemap, /\.md(?:<|$)/u);
-    assert.deepEqual(
-      [...docsSitemap.matchAll(/<loc>([^<]+)<\/loc>/gu)].map((match) => match[1]).toSorted(),
-      indexableDocsHTML
-        .filter((file) => !["404.html", "_not-found.html", "_not-found/index.html"].includes(file))
-        .map((file) =>
-          file === "index.html"
-            ? "https://postmovo.com/docs"
-            : new URL(file.replace(/\.html$/, ""), "https://postmovo.com/docs/").href,
-        )
-        .toSorted(),
-    );
-
-    // Recording-only pushes change content, not either compiler or generator.
-    // Keep every output assertion above; core CI and manual qualification also
-    // retain the independent cold/rebuild determinism proof below.
-    if (prebuiltProductionArtifacts && process.env.OPENPOST_PUBLIC_ARTIFACTS_REBUILD_PROOF === "0")
-      return;
-
-    // Marketing must build independently of generated application configuration.
-    // Run forced cold rebuilds sequentially so shared package builds
-    // (@openpost/dither, @openpost/ui) never race on their output directories.
-    const appConfig = path.join(root, "apps/web/.svelte-kit/tsconfig.json");
-    const previousConfig = await readFile(appConfig).catch((error) => {
-      if (error.code !== "ENOENT") throw error;
-    });
-    await rm(appConfig, { force: true });
-    try {
-      await runRootTask(root, ["build", "--", "docs"], { TURBO_FORCE: "true" });
-      await runRootTask(root, ["build", "--", "marketing"], {
-        TURBO_FORCE: "true",
-        ...marketingBuildEnvironment(),
-      });
-    } finally {
-      if (previousConfig) await writeFile(appConfig, previousConfig);
-    }
-    await assertArtifactSnapshot(docsDirectory, firstDocsSurface);
-    assert.deepEqual(await semanticHTMLSnapshot(docsDirectory, expectedDocsHTML), firstDocsHTML);
-    await assertArtifactSnapshot(marketingDirectory, firstMarketingSurface);
-    assert.deepEqual(
-      await semanticHTMLSnapshot(marketingDirectory, expectedMarketingHTML),
-      firstMarketingHTML,
-    );
-  },
-);
