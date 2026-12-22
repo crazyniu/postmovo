@@ -1,0 +1,176 @@
+---
+title: Create a YouTube video post
+description: "Upload a video, then create a PostMovo post for a YouTube channel with its own video title, description and privacy setting."
+icon: Youtube
+---
+
+Upload the video as in [Create an image post](/examples/create-image-post), with `mime_type` set to `video/mp4`. Then create the post with a YouTube rendition that carries the video settings. `privacy` is `private`, `unlisted` or `public`. Use the `short_video` profile for a Short.
+
+<Tabs group="language">
+  <Tab title="curl">
+
+```sh
+curl https://app.postmovo.com/api/v1/publications \
+  -X POST \
+  -H "Authorization: Bearer $OPENPOST_TOKEN" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: walkthrough-video-draft" \
+  --data '{
+    "workspace_id": "ws_...",
+    "title": "Import walkthrough",
+    "content_profile": "long_video",
+    "source_text": "A complete walkthrough of the new import flow.",
+    "social_account_ids": [
+      "acc_youtube"
+    ],
+    "media": [
+      {
+        "media_id": "med_...",
+        "role": "attachment"
+      }
+    ],
+    "renditions": [
+      {
+        "social_account_id": "acc_youtube",
+        "profile": "long_video",
+        "title": "Import walkthrough",
+        "body": "A complete walkthrough of the new import flow.",
+        "description": "A complete walkthrough of the new import flow.",
+        "media": [
+          {
+            "media_id": "med_...",
+            "role": "attachment"
+          }
+        ],
+        "settings": {
+          "title": "Import walkthrough",
+          "description": "A complete walkthrough of the new import flow.",
+          "privacy": "private"
+        }
+      }
+    ]
+  }'
+```
+
+  </Tab>
+  <Tab title="JavaScript">
+
+```js
+const response = await fetch("https://app.postmovo.com/api/v1/publications", {
+  method: "POST",
+  headers: {
+    Authorization: `Bearer ${process.env.OPENPOST_TOKEN}`,
+    "Content-Type": "application/json",
+    "Idempotency-Key": "walkthrough-video-draft",
+  },
+  body: JSON.stringify({
+    workspace_id: "ws_...",
+    title: "Import walkthrough",
+    content_profile: "long_video",
+    source_text: "A complete walkthrough of the new import flow.",
+    social_account_ids: ["acc_youtube"],
+    media: [
+      {
+        media_id: "med_...",
+        role: "attachment",
+      },
+    ],
+    renditions: [
+      {
+        social_account_id: "acc_youtube",
+        profile: "long_video",
+        title: "Import walkthrough",
+        body: "A complete walkthrough of the new import flow.",
+        description: "A complete walkthrough of the new import flow.",
+        media: [
+          {
+            media_id: "med_...",
+            role: "attachment",
+          },
+        ],
+        settings: {
+          title: "Import walkthrough",
+          description: "A complete walkthrough of the new import flow.",
+          privacy: "private",
+        },
+      },
+    ],
+  }),
+});
+const post = await response.json();
+```
+
+  </Tab>
+  <Tab title="Python">
+
+```python
+import os
+import requests
+
+response = requests.post(
+    "https://app.postmovo.com/api/v1/publications",
+    headers={"Authorization": f"Bearer {os.environ['OPENPOST_TOKEN']}", "Idempotency-Key": "walkthrough-video-draft"},
+    json={
+        "workspace_id": "ws_...",
+        "title": "Import walkthrough",
+        "content_profile": "long_video",
+        "source_text": "A complete walkthrough of the new import flow.",
+        "social_account_ids": [
+            "acc_youtube"
+        ],
+        "media": [
+            {
+                "media_id": "med_...",
+                "role": "attachment"
+            }
+        ],
+        "renditions": [
+            {
+                "social_account_id": "acc_youtube",
+                "profile": "long_video",
+                "title": "Import walkthrough",
+                "body": "A complete walkthrough of the new import flow.",
+                "description": "A complete walkthrough of the new import flow.",
+                "media": [
+                    {
+                        "media_id": "med_...",
+                        "role": "attachment"
+                    }
+                ],
+                "settings": {
+                    "title": "Import walkthrough",
+                    "description": "A complete walkthrough of the new import flow.",
+                    "privacy": "private"
+                }
+            }
+        ]
+    },
+    timeout=30,
+)
+response.raise_for_status()
+post = response.json()
+```
+
+  </Tab>
+  <Tab title="CLI">
+
+```sh
+openpost post create --accounts youtube-acme --content-profile long_video \\
+  --content "A complete walkthrough of the new import flow." \\
+  --media ./walkthrough.mp4 \\
+  --video-title "Import walkthrough" \\
+  --video-description "A complete walkthrough of the new import flow." \\
+  --privacy private --schedule draft
+```
+
+  </Tab>
+</Tabs>
+
+Then validate, and schedule or publish it as in [Create a scheduled post](/examples/create-scheduled-post). YouTube keeps processing a large video for a while after PostMovo sends it.
+
+See [Create a publication](/api-reference/posts/create-publication) in the API reference.
+
+## Related
+
+- [Posts and scheduling](/automate/api/publications)
+- [Media limits](/guides/media-limits)

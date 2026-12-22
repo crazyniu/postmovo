@@ -1,39 +1,32 @@
 ---
-title: Learn, automate and build with PostMovo
-description: Learn to schedule posts in PostMovo, connect ChatGPT or Claude over MCP, and build on the REST API, TypeScript SDK, CLI, webhooks and n8n node.
+title: PostMovo docs
+description: Schedule posts in PostMovo, connect your AI assistant over MCP, and build on the REST API, CLI, TypeScript SDK, webhooks and n8n node.
 icon: House
 full: true
 ---
 
-PostMovo is a hosted social media scheduler. Write a post once, choose its channels, and each channel's queue publishes it at the next posting time. These docs cover the app, the AI assistants that can work in it, and the API behind it.
+## Quick start
 
-<TaskCards>
-  <TaskCard
-    href="/guides/quickstart"
-    mark="/docs/assets/brand/features/compose.svg"
-    title="Quickstart"
-    description="Connect a channel and schedule your first post."
-    meta="5 min"
+<Cards>
+  <Card
+    href="/automate/authentication#create-an-api-key"
+    icon="KeyRound"
+    title="Get an API key"
+    description="Your access to the PostMovo API."
   />
-  <TaskCard
-    href="/guides"
-    mark="/docs/assets/brand/features/calendar.svg"
-    title="Guides"
-    description="Queues, posting times, the calendar, comments and results."
-  />
-  <TaskCard
+  <Card
     href="/mcp"
-    mark="/docs/assets/brand/features/automation.svg"
-    title="AI assistants"
-    description="Connect ChatGPT, Claude, Cursor or another MCP client with one URL."
+    icon="Bot"
+    title="Connect an AI assistant"
+    description="ChatGPT, Claude, Cursor, Codex or any MCP client, with one URL."
   />
-  <TaskCard
-    href="/automate"
-    mark="/docs/assets/brand/features/ideas.svg"
-    title="Developers"
-    description="API keys, the HTTP API, SDK, CLI, webhooks and n8n."
+  <Card
+    href="/api-reference"
+    icon="Braces"
+    title="Explore the API"
+    description="Every operation with its request, response and code samples."
   />
-</TaskCards>
+</Cards>
 
 <Callout type="note" title="Networks you can connect today">
   YouTube, Discord and Telegram are open now. Facebook, Instagram, Threads, LinkedIn, Bluesky, X,
@@ -41,122 +34,53 @@ PostMovo is a hosted social media scheduler. Write a post once, choose its chann
   app.
 </Callout>
 
-## Use the app
+## Start building with your AI agent
 
-<Cards>
-  <Card
-    href="/guides/quickstart"
-    icon="Rocket"
-    title="Schedule your first post"
-    description="From sign-up to a post in the queue."
-  />
-  <Card
-    href="/guides/accounts"
-    icon="Link"
-    title="Connect a channel"
-    description="Add the accounts PostMovo publishes to."
-  />
-  <Card
-    href="/guides/troubleshooting"
-    icon="LifeBuoy"
-    title="Troubleshooting"
-    description="Fix a post that did not publish."
-  />
-</Cards>
-
-## Work with an AI assistant
-
-Your own assistant drafts, schedules and reports through PostMovo's MCP server at `https://app.postmovo.com/mcp`. You sign in once and approve what it may do.
-
-<Cards>
-  <Card
-    href="/mcp/chatgpt"
-    mark="/docs/clients/chatgpt.svg"
-    monochrome
-    title="ChatGPT"
-    description="Add PostMovo as a connection."
-  />
-  <Card
-    href="/mcp/claude"
-    mark="/docs/clients/claude.svg"
-    title="Claude"
-    description="Add a custom connector."
-  />
-  <Card
-    href="/mcp/mcp-guide"
-    icon="Plug"
-    title="MCP server guide"
-    description="The URL, sign-in, access levels and tools."
-  />
-</Cards>
-
-## Build on PostMovo
-
-<Cards>
-  <Card
-    href="/automate/api"
-    icon="Globe"
-    title="HTTP API"
-    description="Create a key and send your first request."
-  />
-  <Card
-    href="/automate/sdk"
-    icon="Package"
-    title="TypeScript SDK"
-    description="Typed calls from Node.js, Bun or Workers."
-  />
-  <Card
-    href="/automate/cli"
-    icon="Terminal"
-    title="CLI"
-    description="Post from a shell, a script or CI."
-  />
-  <Card
-    href="/automate/n8n"
-    icon="Boxes"
-    title="n8n node"
-    description="Create and schedule posts from a workflow."
-  />
-  <Card
-    href="/automate/webhooks"
-    icon="Webhook"
-    title="Webhooks"
-    description="Get a signed request when a post publishes or fails."
-  />
-  <Card
-    href="/api-reference"
-    icon="FileCode"
-    title="API reference"
-    description="Every operation, with its request and response."
-  />
-</Cards>
-
-## Popular tasks
-
-<LinkGrid>
-
-- [Create an API key](/automate/authentication#create-an-api-key)
-- [Make your first API request](/automate/api#make-your-first-request)
-- [Schedule a post with the API](/automate/api/publications#schedule-or-publish)
-- [Upload a video to YouTube with the API](/automate/api/publications#post-a-video-to-youtube)
-- [Verify a webhook signature](/automate/webhooks#verify-the-signature)
-- [Check your rate limits](/automate/rate-limits)
-- [Connect Claude Code](/mcp/claude-code)
-- [Connect Cursor](/mcp/cursor)
-- [Prompts to try with an assistant](/mcp/mcp-guide/use-cases)
-
-</LinkGrid>
-
-## Hand these docs to a coding agent
-
-Every page has a Markdown copy, and the index lists them all.
+Paste this into Claude Code, Cursor, Codex or another coding assistant. It reads these docs and walks you through your first request.
 
 <AgentPrompt title="Paste into your coding agent">
 
 ```text
-Read https://postmovo.com/docs/llms.txt, then the pages it lists that match my task.
-PostMovo's API base URL is https://app.postmovo.com/api/v1 and its MCP server is https://app.postmovo.com/mcp.
-Never print an API key. Create drafts only, and stop before scheduling or publishing until I confirm.
+Help me build tools and automations with the PostMovo API.
+Start by reading https://postmovo.com/docs/llms.txt, then the Quick start and API reference pages it lists.
+
+Then:
+1. List what I can do with the PostMovo API.
+2. Walk me through sending a request with my API key as a Bearer token in my local environment.
+
+The API base URL is https://app.postmovo.com/api/v1 and the MCP server is https://app.postmovo.com/mcp.
+Never print my API key. Create drafts only, and stop before scheduling or publishing until I confirm.
 ```
 
 </AgentPrompt>
+
+## What can you do?
+
+<Cards>
+  <Card
+    href="/mcp"
+    icon="Bot"
+    title="Connect agents"
+    description="Ask your own AI assistant to draft, schedule and report on posts."
+  />
+  <Card
+    href="/automate/api/publications"
+    icon="CalendarClock"
+    title="Automate posts"
+    description="Queue, schedule and publish from your scripts, CI or n8n."
+  />
+  <Card
+    href="/automate"
+    icon="Hammer"
+    title="Build integrations"
+    description="One API for every channel you connect, with webhooks for results."
+  />
+</Cards>
+
+## More resources
+
+<Cards>
+  <Card href="/examples" icon="SquareCode" title="Examples" />
+  <Card href="/api-reference" icon="FileCode" title="API reference" />
+  <Card href="/guides" icon="LifeBuoy" title="App guides" />
+</Cards>

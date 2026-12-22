@@ -1,16 +1,15 @@
 import { OpenAPIPage } from "@/components/api-page";
 import type { OpenAPIPageProps } from "fumadocs-openapi/ui";
 import {
-  docsPath,
   docsSiteUrl,
   docsSocialEntries,
   docsSocialImageUrlForRoute,
 } from "@openpost/social-images";
-import { source, documentationIcon } from "@/lib/source";
+import { source } from "@/lib/source";
 import { openapi } from "@/lib/openapi";
 import { operationDocument } from "@/lib/api-document";
-import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/page";
-import { TOC, TOCProvider } from "fumadocs-ui/layouts/docs/page/slots/toc";
+import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/layouts/notebook/page";
+import { TOC, TOCProvider } from "fumadocs-ui/layouts/notebook/page/slots/toc";
 import { ContentsPopover } from "@/components/contents-popover";
 import {
   DocumentationMarkdownCopyButton as MarkdownCopyButton,
@@ -21,23 +20,11 @@ import { PageOptions } from "@/components/page-options";
 import { PageFeedback } from "@/components/page-feedback";
 import { HomeHero } from "@/components/home-hero";
 import { docsComponents } from "@/components/mdx";
+import { postmovoPageGroup } from "@/lib/postmovo-sidebar";
 import { documentationHelp } from "@/lib/sections";
 import defaultMdxComponents from "fumadocs-ui/mdx";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-
-const featureMarks: Record<string, string> = {
-  "guides/quickstart.mdx": docsPath("/assets/brand/features/compose.svg"),
-  "guides/publishing.mdx": docsPath("/assets/brand/features/compose.svg"),
-  "guides/analytics.mdx": docsPath("/assets/brand/features/analytics.svg"),
-  "guides/media-library.mdx": docsPath("/assets/brand/features/media.svg"),
-  "guides/inbox.mdx": docsPath("/assets/brand/features/inbox.svg"),
-  "guides/accounts.mdx": docsPath("/assets/brand/features/accounts.svg"),
-  "guides/workspaces.mdx": docsPath("/assets/brand/features/workspaces.svg"),
-  "automate/index.mdx": docsPath("/assets/brand/features/automation.svg"),
-  "guides/scheduling.mdx": docsPath("/assets/brand/features/calendar.svg"),
-  "guides/ideas.mdx": docsPath("/assets/brand/features/ideas.svg"),
-};
 
 type Props = { params: Promise<{ slug?: string[] }> };
 export default async function Page({ params }: Props) {
@@ -48,6 +35,7 @@ export default async function Page({ params }: Props) {
 
   const isHome = page.url === "/";
   const help = documentationHelp(page.url);
+  const group = isHome ? undefined : postmovoPageGroup(source.getPageTree(), page.url);
   const markdownUrl = `/${page.path.replace(/\.mdx?$/, ".md")}`;
 
   return (
@@ -55,6 +43,7 @@ export default async function Page({ params }: Props) {
       toc={page.data.toc}
       full={isHome || page.data.full}
       footer={{ enabled: !isHome }}
+      breadcrumb={{ enabled: false }}
       tableOfContentPopover={{ enabled: !isHome }}
       slots={{ toc: { provider: TOCProvider, main: TOC, popover: ContentsPopover } }}
       tabIndex={-1}
@@ -63,23 +52,8 @@ export default async function Page({ params }: Props) {
         <HomeHero title={page.data.title} description={page.data.description} />
       ) : (
         <header className="docs-page-heading">
-          <DocsTitle>
-            {featureMarks[page.path] ? (
-              <img
-                src={featureMarks[page.path]}
-                alt=""
-                aria-hidden="true"
-                width={36}
-                height={36}
-                className="docs-feature-mark"
-              />
-            ) : (
-              <span className="docs-title-icon" aria-hidden="true">
-                {documentationIcon(page.data.icon)}
-              </span>
-            )}
-            <span>{page.data.title}</span>
-          </DocsTitle>
+          {group ? <div className="docs-page-group">{group}</div> : null}
+          <DocsTitle>{page.data.title}</DocsTitle>
           <DocsDescription>{page.data.description}</DocsDescription>
           {!page.data._openapi && (
             <div className="page-actions">

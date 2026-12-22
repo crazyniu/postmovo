@@ -1,0 +1,268 @@
+---
+title: Create an image post
+description: "Upload an image to PostMovo in three requests, then attach its media ID to a new post with alt text, ready to schedule or publish."
+icon: ImagePlus
+---
+
+An upload takes three requests: create a session, send the bytes where the session says, complete the session. [Upload media](/automate/api/media) covers every case, including large files.
+
+### 1. Create an upload session
+
+<Tabs group="language">
+  <Tab title="curl">
+
+```sh
+curl https://app.postmovo.com/api/v1/media/upload-session \
+  -X POST \
+  -H "Authorization: Bearer $OPENPOST_TOKEN" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: cover-2026-12-28" \
+  --data '{
+    "workspace_id": "ws_...",
+    "filename": "cover.png",
+    "mime_type": "image/png",
+    "size": 48231,
+    "alt_text": "The import screen with the completed file list"
+  }'
+```
+
+  </Tab>
+  <Tab title="JavaScript">
+
+```js
+const response = await fetch("https://app.postmovo.com/api/v1/media/upload-session", {
+  method: "POST",
+  headers: {
+    Authorization: `Bearer ${process.env.OPENPOST_TOKEN}`,
+    "Content-Type": "application/json",
+    "Idempotency-Key": "cover-2026-12-28",
+  },
+  body: JSON.stringify({
+    workspace_id: "ws_...",
+    filename: "cover.png",
+    mime_type: "image/png",
+    size: 48231,
+    alt_text: "The import screen with the completed file list",
+  }),
+});
+const session = await response.json();
+```
+
+  </Tab>
+  <Tab title="Python">
+
+```python
+import os
+import requests
+
+response = requests.post(
+    "https://app.postmovo.com/api/v1/media/upload-session",
+    headers={"Authorization": f"Bearer {os.environ['OPENPOST_TOKEN']}", "Idempotency-Key": "cover-2026-12-28"},
+    json={
+        "workspace_id": "ws_...",
+        "filename": "cover.png",
+        "mime_type": "image/png",
+        "size": 48231,
+        "alt_text": "The import screen with the completed file list"
+    },
+    timeout=30,
+)
+response.raise_for_status()
+session = response.json()
+```
+
+  </Tab>
+</Tabs>
+
+Response (trimmed):
+
+```json
+{
+  "media_id": "med_...",
+  "deduped": false,
+  "complete_url": "/api/v1/media/upload-session/med_.../complete",
+  "upload": {
+    "method": "PUT",
+    "url": "https://...",
+    "headers": {
+      "Content-Type": "image/png"
+    }
+  }
+}
+```
+
+If `deduped` is `true`, the workspace already has this file: skip to step 4 with `media_id`.
+
+### 2. Send the bytes
+
+Use the `method`, `url` and `headers` from `upload`. Send your API key only when `url` is a relative PostMovo address, never to file storage.
+
+```sh
+curl "$UPLOAD_URL" -X PUT -H "Content-Type: image/png" --data-binary @cover.png
+```
+
+### 3. Complete the session
+
+<Tabs group="language">
+  <Tab title="curl">
+
+```sh
+curl https://app.postmovo.com/api/v1/media/upload-session/med_.../complete \
+  -X POST \
+  -H "Authorization: Bearer $OPENPOST_TOKEN" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "workspace_id": "ws_..."
+  }'
+```
+
+  </Tab>
+  <Tab title="JavaScript">
+
+```js
+const response = await fetch(
+  "https://app.postmovo.com/api/v1/media/upload-session/med_.../complete",
+  {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.OPENPOST_TOKEN}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      workspace_id: "ws_...",
+    }),
+  },
+);
+const media = await response.json();
+```
+
+  </Tab>
+  <Tab title="Python">
+
+```python
+import os
+import requests
+
+response = requests.post(
+    "https://app.postmovo.com/api/v1/media/upload-session/med_.../complete",
+    headers={"Authorization": f"Bearer {os.environ['OPENPOST_TOKEN']}"},
+    json={
+        "workspace_id": "ws_..."
+    },
+    timeout=30,
+)
+response.raise_for_status()
+media = response.json()
+```
+
+  </Tab>
+</Tabs>
+
+### 4. Create the post
+
+<Tabs group="language">
+  <Tab title="curl">
+
+```sh
+curl https://app.postmovo.com/api/v1/publications \
+  -X POST \
+  -H "Authorization: Bearer $OPENPOST_TOKEN" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: import-screen-post" \
+  --data '{
+    "workspace_id": "ws_...",
+    "title": "Import screen",
+    "content_profile": "image_post",
+    "source_text": "The new import screen.",
+    "social_account_ids": [
+      "acc_telegram"
+    ],
+    "media": [
+      {
+        "media_id": "med_...",
+        "alt_text": "The import screen with the completed file list"
+      }
+    ]
+  }'
+```
+
+  </Tab>
+  <Tab title="JavaScript">
+
+```js
+const response = await fetch("https://app.postmovo.com/api/v1/publications", {
+  method: "POST",
+  headers: {
+    Authorization: `Bearer ${process.env.OPENPOST_TOKEN}`,
+    "Content-Type": "application/json",
+    "Idempotency-Key": "import-screen-post",
+  },
+  body: JSON.stringify({
+    workspace_id: "ws_...",
+    title: "Import screen",
+    content_profile: "image_post",
+    source_text: "The new import screen.",
+    social_account_ids: ["acc_telegram"],
+    media: [
+      {
+        media_id: "med_...",
+        alt_text: "The import screen with the completed file list",
+      },
+    ],
+  }),
+});
+const post = await response.json();
+```
+
+  </Tab>
+  <Tab title="Python">
+
+```python
+import os
+import requests
+
+response = requests.post(
+    "https://app.postmovo.com/api/v1/publications",
+    headers={"Authorization": f"Bearer {os.environ['OPENPOST_TOKEN']}", "Idempotency-Key": "import-screen-post"},
+    json={
+        "workspace_id": "ws_...",
+        "title": "Import screen",
+        "content_profile": "image_post",
+        "source_text": "The new import screen.",
+        "social_account_ids": [
+            "acc_telegram"
+        ],
+        "media": [
+            {
+                "media_id": "med_...",
+                "alt_text": "The import screen with the completed file list"
+            }
+        ]
+    },
+    timeout=30,
+)
+response.raise_for_status()
+post = response.json()
+```
+
+  </Tab>
+  <Tab title="CLI">
+
+```sh
+openpost post create --accounts telegram-acme --content-profile image_post \\
+  --content "The new import screen." \\
+  --media ./cover.png --media-alt "The import screen with the completed file list" \\
+  --schedule draft
+```
+
+  </Tab>
+</Tabs>
+
+The command-line tool uploads the file and creates the post in one command.
+
+See [Create a streaming media upload session](/api-reference/media/create-media-upload-session) and [Create a publication](/api-reference/posts/create-publication) in the API reference.
+
+## Related
+
+- [Upload media](/automate/api/media)
+- [Create a YouTube video post](/examples/create-youtube-video-post)

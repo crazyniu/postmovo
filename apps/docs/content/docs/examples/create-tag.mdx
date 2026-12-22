@@ -1,0 +1,84 @@
+---
+title: Create a tag
+description: "Create a named, coloured tag in a PostMovo workspace that you can then put on posts and ideas to group and filter your content."
+icon: Tag
+---
+
+This request needs a key with **CLI and automation** access. See [access levels](/automate/authentication#choose-an-access-level).
+
+`color` is one of `blue`, `green`, `pink`, `amber`, `violet`, `teal`, `red` or `gray`.
+
+<Tabs group="language">
+  <Tab title="curl">
+
+```sh
+curl https://app.postmovo.com/api/v1/tags \
+  -X POST \
+  -H "Authorization: Bearer $OPENPOST_TOKEN" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "workspace_id": "ws_...",
+    "name": "Release notes",
+    "color": "violet"
+  }'
+```
+
+  </Tab>
+  <Tab title="JavaScript">
+
+```js
+const response = await fetch("https://app.postmovo.com/api/v1/tags", {
+  method: "POST",
+  headers: {
+    Authorization: `Bearer ${process.env.OPENPOST_TOKEN}`,
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    workspace_id: "ws_...",
+    name: "Release notes",
+    color: "violet",
+  }),
+});
+const tag = await response.json();
+```
+
+  </Tab>
+  <Tab title="Python">
+
+```python
+import os
+import requests
+
+response = requests.post(
+    "https://app.postmovo.com/api/v1/tags",
+    headers={"Authorization": f"Bearer {os.environ['OPENPOST_TOKEN']}"},
+    json={
+        "workspace_id": "ws_...",
+        "name": "Release notes",
+        "color": "violet"
+    },
+    timeout=30,
+)
+response.raise_for_status()
+tag = response.json()
+```
+
+  </Tab>
+</Tabs>
+
+Response (trimmed):
+
+```json
+{
+  "id": "tag_...",
+  "name": "Release notes",
+  "color": "violet"
+}
+```
+
+See [Create a tag](/api-reference/tags/create-tag) in the API reference.
+
+## Related
+
+- [Tag a post](/examples/tag-a-post)
+- [Tags](/automate/tags)

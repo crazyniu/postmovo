@@ -1,0 +1,395 @@
+/*
+ * PostMovo docs theme: Postiz's documentation layout (full-height sidebar, section tabs above
+ * the page, contents on the right) in the website's colours and type. Loaded after global.css.
+ */
+
+:root,
+.dark {
+  --pm-bg: #0e0e0e;
+  --pm-raised: #141414;
+  --pm-line: #222222;
+  --pm-line-strong: #333333;
+  --pm-fg: #ffffff;
+  --pm-muted: #a1a1a1;
+  --pm-accent: #c084fc;
+  --pm-accent-soft: rgb(192 132 252 / 0.12);
+  --pm-link: #c4a1ff;
+
+  --background: var(--pm-bg);
+  --foreground: var(--pm-fg);
+  --card: var(--pm-bg);
+  --card-foreground: var(--pm-fg);
+  --popover: #161616;
+  --popover-foreground: var(--pm-fg);
+  --muted: var(--pm-raised);
+  --muted-foreground: var(--pm-muted);
+  --secondary: #1a1a1a;
+  --secondary-foreground: var(--pm-fg);
+  --border: var(--pm-line);
+  --ring: var(--pm-accent);
+  --action-focal: var(--pm-accent);
+  --action-focal-foreground: #14051f;
+  --selection: #1c1c1c;
+  --selection-foreground: var(--pm-fg);
+  color-scheme: dark;
+}
+
+body {
+  background: var(--pm-bg);
+  color: var(--pm-fg);
+  font-family: "DM Sans Variable", "Geist Variable", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+#nd-page :is(h1, h2, h3, h4),
+.docs-page-heading h1 {
+  font-family: "Manrope Variable", "DM Sans Variable", system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+:is(code, kbd, pre) {
+  font-family: "Geist Mono Variable", ui-monospace, monospace;
+}
+
+/* Sidebar ------------------------------------------------------------------------------- */
+
+#nd-sidebar {
+  background: var(--pm-bg);
+  border-inline-end: 1px solid var(--pm-line);
+}
+
+#nd-sidebar > div:first-child {
+  padding: 1.25rem 1.25rem 0.5rem;
+  gap: 1rem;
+}
+
+.docs-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: "Manrope Variable", system-ui, sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--pm-fg);
+}
+
+.docs-brand-label {
+  margin-inline-start: 0.1rem;
+  padding-inline-start: 0.7rem;
+  border-inline-start: 1px solid var(--pm-line-strong);
+  color: var(--pm-muted);
+  font-family: "Geist Mono Variable", ui-monospace, monospace;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.docs-sidebar-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.docs-search {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  height: 2.4rem;
+  padding-inline: 0.8rem;
+  border: 1px solid var(--pm-line-strong);
+  border-radius: 0.7rem;
+  background: var(--pm-raised);
+  color: var(--pm-muted);
+  font-size: 0.875rem;
+  text-align: start;
+  transition: border-color 0.15s;
+}
+
+.docs-search:hover {
+  border-color: #4a4a4a;
+}
+
+.docs-search kbd {
+  margin-inline-start: auto;
+  color: var(--pm-muted);
+  font-size: 0.72rem;
+}
+
+.docs-quick-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.docs-quick-links a {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.4rem 0.25rem;
+  border-radius: 0.5rem;
+  color: var(--pm-muted);
+  font-size: 0.9rem;
+  transition: color 0.15s;
+}
+
+.docs-quick-links a:hover {
+  color: var(--pm-fg);
+}
+
+/* The page tree: group headings, then items on a thin rail that turns purple when active. */
+#nd-sidebar [data-radix-scroll-area-viewport] > div,
+#nd-sidebar-mobile [data-radix-scroll-area-viewport] > div {
+  padding-inline: 0.75rem 1.25rem;
+}
+
+:is(#nd-sidebar, #nd-sidebar-mobile) p {
+  margin-top: 1.6rem;
+  margin-bottom: 0.4rem;
+  padding-inline-start: 0 !important;
+  color: var(--pm-fg);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+:is(#nd-sidebar, #nd-sidebar-mobile) a[data-active],
+:is(#nd-sidebar, #nd-sidebar-mobile) button[data-active] {
+  border-radius: 0;
+  margin-inline-start: 0.1rem;
+  padding-block: 0.4rem;
+  padding-inline-start: 1rem !important;
+  border-inline-start: 1px solid var(--pm-line-strong);
+  color: var(--pm-muted);
+  font-size: 0.9rem;
+}
+
+:is(#nd-sidebar, #nd-sidebar-mobile) a[data-active]::before {
+  display: none;
+}
+
+:is(#nd-sidebar, #nd-sidebar-mobile) a[data-active]:hover {
+  background: transparent;
+  color: var(--pm-fg);
+}
+
+:is(#nd-sidebar, #nd-sidebar-mobile) a[data-active="true"] {
+  border-inline-start-color: var(--pm-accent);
+  background: transparent;
+  color: var(--pm-accent);
+  font-weight: 500;
+}
+
+:is(#nd-sidebar, #nd-sidebar-mobile) a[data-active] svg {
+  opacity: 0.85;
+}
+
+/* The notebook layout hides a custom footer on wide screens; PostMovo's carries real links. */
+#nd-sidebar > div:has(> .docs-sidebar-footer) {
+  display: flex;
+  padding: 0;
+  border-top: 1px solid var(--pm-line);
+}
+
+.docs-sidebar-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: 100%;
+  padding: 0.75rem 1.25rem 1rem;
+}
+
+.docs-sidebar-footer a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.35rem 0;
+  color: var(--pm-fg);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.docs-sidebar-footer a:hover {
+  color: var(--pm-accent);
+}
+
+.docs-sidebar-footer .analytics-choices {
+  padding: 0.35rem 0;
+  color: var(--pm-muted);
+  font-size: 0.8rem;
+}
+
+/* Section tabs ---------------------------------------------------------------------------- */
+
+#nd-subnav {
+  background: color-mix(in srgb, var(--pm-bg) 88%, transparent);
+}
+
+#nd-subnav [data-header-tabs] {
+  height: 3rem;
+  align-items: stretch;
+  gap: 1.75rem;
+  padding-inline: 3rem;
+  border-color: var(--pm-line);
+}
+
+#nd-subnav [data-header-tabs] a {
+  padding-bottom: 0;
+  border-bottom-width: 2px;
+  color: var(--pm-muted);
+  font-size: 0.9rem;
+}
+
+#nd-subnav [data-header-tabs] a:hover {
+  color: var(--pm-fg);
+}
+
+#nd-subnav [data-header-tabs] a.text-fd-primary {
+  border-color: var(--pm-accent);
+  color: var(--pm-fg);
+}
+
+@media (min-width: 1024px) {
+  /* Search and links live in the sidebar, so wide screens show only the tabs. */
+  #nd-subnav [data-header-body] {
+    display: none;
+  }
+}
+
+/* Page ------------------------------------------------------------------------------------ */
+
+#nd-page .prose {
+  color: #d4d4d4;
+}
+
+#nd-page .prose :is(h2, h3, h4, strong) {
+  color: var(--pm-fg);
+}
+
+#nd-page .prose a:not(:where(.not-prose, .not-prose *, :is(h1, h2, h3, h4, h5, h6) *)) {
+  color: var(--pm-link);
+  text-decoration-color: rgb(196 161 255 / 0.4);
+}
+
+#nd-page .prose a:not(:where(.not-prose, .not-prose *, :is(h1, h2, h3, h4, h5, h6) *)):hover {
+  text-decoration-color: var(--pm-link);
+}
+
+#nd-page .prose :where(code):not(:where(pre *)) {
+  border: 1px solid var(--pm-line);
+  background: var(--pm-raised);
+  color: var(--pm-fg);
+}
+
+#nd-page :is(figure, pre):has(code),
+#nd-page [data-rehype-pretty-code-figure] {
+  border-color: var(--pm-line);
+  background: var(--pm-raised);
+}
+
+#nd-page .prose table {
+  border: 0;
+}
+
+#nd-page .prose :is(th, td) {
+  border-inline: 0;
+  border-color: var(--pm-line);
+}
+
+#nd-page .prose th {
+  background: transparent;
+  color: var(--pm-fg);
+}
+
+.docs-page-heading {
+  border-bottom: 0;
+  padding-bottom: 0.5rem;
+}
+
+.docs-page-heading h1 {
+  font-size: clamp(1.85rem, 2.6vw, 2.2rem);
+  line-height: 1.15;
+  font-weight: 700;
+}
+
+.docs-page-heading > p {
+  color: var(--pm-muted);
+}
+
+.page-actions {
+  border-color: var(--pm-line-strong);
+  border-radius: 0.7rem;
+  background: transparent;
+}
+
+.page-actions > button:hover {
+  background: var(--pm-raised);
+}
+
+/* Cards, steps and callouts share the website's quiet raised surface. */
+#nd-page :is([data-card], .docs-card, a.not-prose[href]):is([class*="rounded"]) {
+  border-color: var(--pm-line);
+  background: var(--pm-raised);
+}
+
+#nd-page :is([data-card], a.not-prose[href]):is([class*="rounded"]):hover {
+  border-color: rgb(192 132 252 / 0.45);
+}
+
+/* Contents ---------------------------------------------------------------------------------- */
+
+#nd-toc a {
+  color: var(--pm-muted);
+}
+
+#nd-toc a[data-active="true"] {
+  color: var(--pm-accent);
+}
+
+#nd-toc [role="none"],
+#nd-toc .bg-fd-primary {
+  background: var(--pm-accent);
+}
+
+.docs-page-group {
+  grid-area: group;
+  margin-bottom: 0.6rem;
+  color: var(--pm-accent);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+/* Callouts: a quiet tinted box with a hairline border, as on Postiz's docs. */
+.op-callout {
+  --callout-surface: rgb(192 132 252 / 0.07);
+  --callout-line: rgb(192 132 252 / 0.28);
+  --callout-ink: var(--pm-accent);
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--callout-line);
+  border-radius: 0.8rem;
+  background: var(--callout-surface);
+  color: #d4d4d4;
+}
+
+.op-callout::before {
+  display: none;
+}
+
+.op-callout[data-tone="tip"] {
+  --callout-surface: rgb(74 222 128 / 0.06);
+  --callout-line: rgb(74 222 128 / 0.25);
+  --callout-ink: #4ade80;
+}
+
+.op-callout[data-tone="warning"] {
+  --callout-surface: rgb(251 191 36 / 0.06);
+  --callout-line: rgb(251 191 36 / 0.28);
+  --callout-ink: #fbbf24;
+}
+
+.op-callout[data-tone="todo"] {
+  --callout-surface: var(--pm-raised);
+  --callout-line: var(--pm-line-strong);
+  --callout-ink: var(--pm-muted);
+}

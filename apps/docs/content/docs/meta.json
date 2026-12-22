@@ -1,4 +1,4 @@
 {
-  "pages": ["index", "guides", "mcp", "automate", "api-reference"],
+  "pages": ["index", "guides", "automate", "examples", "mcp", "api-reference"],
   "defaultOpen": true
 }

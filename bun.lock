@@ -37,7 +37,9 @@
     "apps/docs": {
       "name": "@openpost/docs",
       "dependencies": {
+        "@fontsource-variable/dm-sans": "^5.3.0",
         "@fontsource-variable/geist": "^5.3.0",
+        "@fontsource-variable/geist-mono": "^5.2.8",
         "@fontsource-variable/manrope": "^5.2.8",
         "@openpost/dither": "workspace:*",
         "@openpost/social-images": "workspace:*",

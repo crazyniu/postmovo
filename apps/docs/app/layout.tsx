@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import { Providers } from "@/components/providers";
+import "@fontsource-variable/dm-sans";
 import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
 import "@fontsource-variable/manrope";
 import "./global.css";
+import "./postmovo-theme.css";
 import { docsPath, docsSiteUrl, docsSocialImageUrlForRoute } from "@openpost/social-images";
 import { docsDitherTextures } from "@/lib/dither-textures";
 import type { CSSProperties } from "react";

@@ -10,6 +10,7 @@ const upstreamSections = [
   { id: "workflows", label: "Automations", href: "/workflows" },
   { id: "mcp", label: "AI assistants", href: "/mcp" },
   { id: "automate", label: "Developers", href: "/automate" },
+  { id: "examples", label: "Examples", href: "/examples" },
   { id: "api-reference", label: "API reference", href: "/api-reference" },
   { id: "self-hosting", label: "Self-hosting", href: "/self-hosting" },
 ] as const;
@@ -23,10 +24,6 @@ export const documentationSections: readonly DocumentationSection[] = upstreamSe
 
 function localPathname(pathname: string) {
   return pathname.startsWith(docsBasePath) ? pathname.slice(docsBasePath.length) || "/" : pathname;
-}
-
-export function isDocumentationHome(pathname: string) {
-  return localPathname(pathname).replace(/\/$/u, "") === "";
 }
 
 /** The section that owns a route. The home page and guides share search filtering. */
@@ -50,6 +47,7 @@ const sectionHelp: Record<DocumentationSection["id"], { href: string; label: str
   workflows: { href: "/workflows/runs", label: "Inspect and stop runs" },
   mcp: { href: "/mcp/mcp-guide/use-cases", label: "Assistant troubleshooting" },
   automate: { href: "/automate/api/reliability", label: "Retries and errors" },
+  examples: { href: "/automate/api/reliability", label: "Retries and errors" },
   "api-reference": { href: "/automate/api/reliability", label: "Retries and errors" },
   "self-hosting": {
     href: "/self-hosting/integrations/troubleshooting",

@@ -1,0 +1,74 @@
+---
+title: Get workspaces
+description: "List the workspaces your PostMovo API key can reach, with each one's ID, name and your role, so later requests know where to work."
+icon: Building2
+---
+
+Most requests name a workspace. List the workspaces your key can reach and keep the `id` of the one you want. A key limited to one workspace returns only that one.
+
+<Tabs group="language">
+  <Tab title="curl">
+
+```sh
+curl https://app.postmovo.com/api/v1/workspaces \
+  -H "Authorization: Bearer $OPENPOST_TOKEN"
+```
+
+  </Tab>
+  <Tab title="JavaScript">
+
+```js
+const response = await fetch("https://app.postmovo.com/api/v1/workspaces", {
+  headers: {
+    Authorization: `Bearer ${process.env.OPENPOST_TOKEN}`,
+  },
+});
+const workspaces = await response.json();
+```
+
+  </Tab>
+  <Tab title="Python">
+
+```python
+import os
+import requests
+
+response = requests.get(
+    "https://app.postmovo.com/api/v1/workspaces",
+    headers={"Authorization": f"Bearer {os.environ['OPENPOST_TOKEN']}"},
+    timeout=30,
+)
+response.raise_for_status()
+workspaces = response.json()
+```
+
+  </Tab>
+  <Tab title="CLI">
+
+```sh
+openpost workspace list
+```
+
+  </Tab>
+</Tabs>
+
+Response (trimmed):
+
+```json
+[
+  {
+    "id": "ws_...",
+    "name": "Acme",
+    "role": "admin",
+    "organization_name": "Acme",
+    "can_edit": true
+  }
+]
+```
+
+See [List workspaces for the current user](/api-reference/workspaces/list-workspaces) in the API reference.
+
+## Related
+
+- [Get channels](/examples/get-channels)
+- [API keys and authentication](/automate/authentication)

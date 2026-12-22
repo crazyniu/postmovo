@@ -1,0 +1,47 @@
+---
+title: How PostMovo data fits together
+description: Learn the objects behind the PostMovo API, from workspaces and channels to posts, per-channel versions, media, ideas, tags and background jobs.
+icon: Network
+---
+
+Every API object belongs to a workspace. The words in the app and the names in the API differ in a few places, so this page maps one to the other.
+
+| In the app      | In the API         | What it is                                                                                        |
+| --------------- | ------------------ | ------------------------------------------------------------------------------------------------- |
+| Workspace       | `workspace`        | A separate set of channels, posts, media and members. Most requests name one with `workspace_id`. |
+| Channel         | `account`          | One connected profile, page, server channel or chat. Its `id` goes in `social_account_ids`.       |
+| Post            | `publication`      | What you write once and send to one or more channels.                                             |
+| Channel version | `rendition`        | The text, media and settings for one channel of a post.                                           |
+| Posting time    | `posting-schedule` | A weekly time slot that the queue fills.                                                          |
+| Idea            | `scratchpad` item  | A note and draft text that is not a post yet.                                                     |
+| Tag             | `tag`              | A coloured label on posts and ideas.                                                              |
+| Media           | `media`            | An uploaded image or video in the workspace's library.                                            |
+| Comment         | `engagement` item  | A comment, mention or review that PostMovo collected from a network.                              |
+| Background job  | `job`              | Work that runs after the request returns, such as publishing.                                     |
+
+## Posts and channel versions
+
+A post holds what you wrote: a `title` only your team sees, the `source_text`, its `media` and its `scheduled_at` time. Each channel you add gets a rendition with its own `body`, media and settings. A new rendition copies the post; change one when a channel needs different text. [Write different text per channel](/examples/per-channel-text) shows how.
+
+The post's `status` sums up its channels:
+
+| Status       | Meaning                                                           |
+| ------------ | ----------------------------------------------------------------- |
+| `draft`      | Saved. Nothing will be sent.                                      |
+| `ready`      | Ready, but not scheduled. Nothing will be sent yet.               |
+| `scheduled`  | Waiting for its time on at least one channel.                     |
+| `publishing` | Being sent now.                                                   |
+| `published`  | Sent to every channel.                                            |
+| `failed`     | At least one channel failed. Each rendition says what went wrong. |
+
+## Revisions
+
+Every post and idea has a `revision` number that goes up with each change. Requests that change them send the revision you last read as `expected_revision`. If someone changed it in the meantime, the request answers `409 Conflict` and changes nothing. Read it again, then decide. See [Errors and retries](/automate/api/reliability#protect-writes-with-revisions).
+
+## Background work
+
+Publishing, retries and comment replies run as jobs. The request returns a `job_id` at once; the result appears on the post, or through a [webhook](/automate/webhooks).
+
+## IDs
+
+IDs are opaque strings. Store them as you receive them and never build one yourself. The `slug` of a channel, such as `youtube-acme`, is a readable name the command-line tool accepts, but the API wants the `id`.

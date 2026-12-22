@@ -51,3 +51,14 @@ test("title matches rise within the same audience", () => {
     "/guides/publishing",
   ]);
 });
+
+test("a guide far down the engine's order still outranks developer title matches", () => {
+  const results = [
+    ...Array.from({ length: 12 }, (_, index) =>
+      page(`/automate/page-${index}`, `Schedule posts from code ${index}`),
+    ),
+    page("/examples/create-scheduled-post", "Create a scheduled post"),
+    page("/guides/quickstart", "Schedule your first social media post"),
+  ];
+  expect(rankSearchResults(results, "schedule")[0]?.id).toBe("/guides/quickstart");
+});

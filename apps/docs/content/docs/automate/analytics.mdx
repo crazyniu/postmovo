@@ -1,0 +1,53 @@
+---
+title: Post metrics
+description: Read stored PostMovo results through the API, with totals, changes and per-post numbers for a period, and export them as CSV, Excel or JSON.
+icon: ChartColumn
+---
+
+PostMovo collects results from each network in the background. The analytics requests read what is already stored, so they are fast and never call a network. `last_synced_at` says when the numbers were last collected.
+
+## Read a period
+
+```sh
+curl "https://app.postmovo.com/api/v1/analytics?workspace_id=ws_...&days=30" \
+  -H "Authorization: Bearer $OPENPOST_TOKEN"
+```
+
+| Parameter                   | What it does                                                                             |
+| --------------------------- | ---------------------------------------------------------------------------------------- |
+| `days`                      | `7`, `30`, `90`, `365`, or `0` for all time.                                             |
+| `from`, `to`                | Exact dates, `YYYY-MM-DD`, in the workspace's time zone, instead of `days`.              |
+| `account_id`, `account_ids` | Only these channels.                                                                     |
+| `tag_ids`                   | Only posts with any of these tags.                                                       |
+| `sort`                      | `engagement`, `views`, `visibility`, `newest`, `likes`, `comments` or `engagement_rate`. |
+| `limit`, `cursor`           | Pages of posts, up to 100 a page.                                                        |
+
+## Read the answer
+
+`summary` holds the totals for the period. Each one is an object:
+
+```json
+{ "value": 4820, "delta": 610, "measured": true }
+```
+
+`delta` is the change from the period before. `measured: false` means no connected network reported this number for the period: show it as unknown, not as zero. `summary.published` is the number of posts published in the period.
+
+`publications` lists the posts with their `metrics`, `engagement` and `visibility`. When `publication_next_cursor` is not empty, send it as `cursor` for the next page.
+
+What each network reports differs. YouTube reports views and watch time; a Discord or Telegram post may report few or no numbers.
+
+## Export
+
+`GET /analytics/export` takes the same filters and returns a file:
+
+| Parameter  | Values                                                            |
+| ---------- | ----------------------------------------------------------------- |
+| `format`   | `csv`, `xlsx` or `json`. Excel files hold every table and charts. |
+| `dataset`  | `report`, `posts`, `daily` or `accounts`, for CSV and JSON.       |
+| `group_by` | `post`, `day`, `week`, `month`, `platform` or `account`.          |
+
+<Cards>
+  <Card href="/examples/get-post-metrics" title="Get post metrics" />
+  <Card href="/guides/analytics" title="Analytics in the app" />
+  <Card href="/api-reference/analytics/get-analytics-overview" title="Analytics API reference" />
+</Cards>
