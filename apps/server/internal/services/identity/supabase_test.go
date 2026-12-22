@@ -108,13 +108,13 @@ func TestSupabaseGoogleLoginRejectsUnsafeResults(t *testing.T) {
 	service, _, fake := newSupabaseTestService(t)
 	ctx := context.Background()
 
-	result, state := beginSupabase(t, service, fake)
+	_, state := beginSupabase(t, service, fake)
 	_, err := service.Complete(ctx, GoogleProviderID, state, "supabase-code", "another-browser")
 	require.ErrorIs(t, err, ErrBrowserBinding)
 	require.Zero(t, fake.exchanges)
 
 	fake.identities = `{"provider":"google","identity_data":{"sub":"google-account-2","email":"a@example.com","email_verified":false}}`
-	result, state = beginSupabase(t, service, fake)
+	result, state := beginSupabase(t, service, fake)
 	_, err = service.Complete(ctx, GoogleProviderID, state, "supabase-code", result.BrowserBinding)
 	require.ErrorIs(t, err, ErrVerifiedEmailRequired)
 
