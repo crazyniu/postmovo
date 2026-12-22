@@ -338,7 +338,7 @@ export function affectedSelection(args, root) {
     if (
       file.startsWith("tests/app/") ||
       file.startsWith("tests/helpers/") ||
-      file.startsWith("tests/capture/")
+      file.startsWith("tests/image/")
     ) {
       // E2E spec edits are verified by Playwright, not full backend/docs preflight.
       continue;

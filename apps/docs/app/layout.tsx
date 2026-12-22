@@ -42,12 +42,6 @@ export const metadata: Metadata = {
       },
     ],
   },
-  other: {
-    "integration-screenshot-sources": docsPath("/assets/screenshots/integrations/SOURCES.txt"),
-    "integration-screenshot-license": docsPath(
-      "/assets/screenshots/integrations/POSTIZ-LICENSE.txt",
-    ),
-  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

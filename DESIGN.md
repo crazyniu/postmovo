@@ -112,9 +112,7 @@ The authenticated app stays focused and predictable. Marketing keeps its spaciou
 
 The Converge symbol is the canonical OpenPost mark. Four equal rounded modules face one centered opening, expressing one workspace publishing outward. Preserve the exact supplied geometry: four-fold symmetry, even axis gaps, and a square footprint that remains legible at 16px. Do not redraw it as a pen, star, flower, window, or generic app grid.
 
-Use the standalone mark when “OpenPost” is already written beside it or space is compact. Use the supplied outlined Manrope Semibold lockup for README, brand references, and static compositions that need the complete name. Transparent public marks use burnt orange `#B45309` on light backgrounds and peach-orange `#FD975D` on dark backgrounds. Public components use `ThemeImage` to follow the visitor's appearance choice; the authenticated app mark follows the active theme's `--action-focal` role. On Workshop Orange, use the reversed white lockup. “Your socials, on steroids.” is the approved brand headline; it is optional, never mandatory UI chrome.
-
-README lockups keep the exact outlined wordmark and three solid Converge modules, while the bottom-left module dissolves outward and down-left through sparse square transparent gaps. The light and dark assets use the paired public mark colors; reversed and background-backed artwork keeps its existing treatment.
+Use the standalone mark when “OpenPost” is already written beside it or space is compact. Transparent public marks use burnt orange `#B45309` on light backgrounds and peach-orange `#FD975D` on dark backgrounds. Public components use `ThemeImage` to follow the visitor's appearance choice; the authenticated app mark follows the active theme's `--action-focal` role. “Your socials, on steroids.” is the approved brand headline; it is optional, never mandatory UI chrome.
 
 ## Colors
 

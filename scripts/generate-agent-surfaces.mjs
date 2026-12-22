@@ -537,13 +537,6 @@ function renderDocsComponents(source, sourcePath, state) {
         if (!src || !alt) throw new Error(`${sourcePath}: Screenshot requires src and alt`);
         return `![${alt}](${src})${caption ? `\n\n${caption}` : ""}`;
       })
-      .replace(/<(?:Demo|Video)\b[^>]*\/>/gu, (tag) => {
-        const { src, poster, alt, caption } = componentAttributes(tag);
-        if (!src || !poster || !alt) {
-          throw new Error(`${sourcePath}: Demo requires src, poster, and alt`);
-        }
-        return `![${alt}](${poster})\n\n[Watch the demo](${src})${caption ? `: ${caption}` : "."}`;
-      })
       .replace(/<Kbd>([^<]*)<\/Kbd>/gu, "`$1`")
       .replace(/<Callout\b[^>]*>/gu, (tag) => {
         const { type = "note", title } = componentAttributes(tag);
