@@ -55,7 +55,7 @@
 	import { tagAssignmentsQueryOptions, tagsQueryOptions } from '../tags/api.ts';
 	import PostTagsDialog from '../tags/post-tags-dialog.svelte';
 	import TimeZoneMenu from './time-zone-menu.svelte';
-	import { viewTimeZone } from './time-zone.ts';
+	import { viewTimeZone, viewZoneKey } from './time-zone.ts';
 	import PaidFeatureNotice from '../billing/paid-feature-notice.svelte';
 	import { createPlanStanding } from '../billing/plan-standing.svelte.ts';
 	import { matchesTags, tagIndex, tagsFor } from '../tags/tags.ts';
@@ -130,7 +130,7 @@
 	const workspaceZone = $derived(settingsLoaded ? workspaceCtx.settings.timezone || 'UTC' : 'UTC');
 	// Buffer's time zone menu: view the queue and calendar in another zone on
 	// this device. Schedules stay in the workspace's zone.
-	const zoneKey = $derived(`postmovo.publish.time-zone.${workspaceId}`);
+	const zoneKey = $derived(viewZoneKey(workspaceId));
 	let zoneChoice = $derived(localStorage.getItem(zoneKey));
 	const timeZone = $derived(viewTimeZone(zoneChoice, workspaceZone));
 	function chooseZone(zone: string) {

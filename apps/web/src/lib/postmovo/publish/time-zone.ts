@@ -16,6 +16,11 @@ function known(zone: string): boolean {
 	}
 }
 
+/** Where this device keeps the zone a person chose for a workspace. */
+export function viewZoneKey(workspaceId: string): string {
+	return `postmovo.publish.time-zone.${workspaceId}`;
+}
+
 /** The zone to show: the stored choice while it is a real zone, else the workspace's. */
 export function viewTimeZone(stored: string | null, workspaceZone: string): string {
 	return stored && known(stored) ? stored : workspaceZone;

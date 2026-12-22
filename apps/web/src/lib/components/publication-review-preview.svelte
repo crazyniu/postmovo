@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { components } from '#lib/api/types.js';
 	import type { SocialAccount } from '#lib/api/client.ts';
-	import { buildComposerPreview } from '#lib/compose-preview.ts';
+	import { buildComposerPreview, destinationTitle } from '#lib/compose-preview.ts';
 	import type { ComposerSettings, ComposerSettingValue } from './compose/modes';
 	import ComposerPreview from './composer-preview.svelte';
 	import { getPlatformName } from '#lib/utils.ts';
@@ -12,6 +12,7 @@
 	import { capabilityCatalogQueryOptions } from '@openpost/query-catalog';
 	import { queryAPI } from '#lib/query/api.ts';
 	import { settingLabel } from '#lib/setting-label.ts';
+	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	let {
 		publication,
 		accounts,
@@ -100,7 +101,8 @@
 	function time(value: string) {
 		return new Intl.DateTimeFormat(getLocaleTag(), {
 			dateStyle: 'medium',
-			timeStyle: 'long'
+			timeStyle: 'long',
+			timeZone: workspaceCtx.settings.timezone || undefined
 		}).format(new Date(value));
 	}
 </script>
@@ -129,9 +131,12 @@
 						account,
 						mode: (rendition.segments?.length ?? 0) > 1 ? 'thread' : 'post',
 						outputProfile: rendition.output_profile,
-						title: rendition.segments?.[0]?.title?.trim()
-							? rendition.segments[0].title
-							: rendition.title || publication.title,
+						// A network's own title goes out first, as the composer shows it.
+						title:
+							destinationTitle(settings(rendition.settings)) ||
+							(rendition.segments?.[0]?.title?.trim()
+								? rendition.segments[0].title
+								: rendition.title || publication.title),
 						subtitle: rendition.segments?.[0]?.description?.trim()
 							? rendition.segments[0].description
 							: rendition.description,

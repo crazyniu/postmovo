@@ -245,13 +245,7 @@ export function buildComposerPreview(input: ComposerPreviewInput): PreviewModel 
 	const media = (normalizedSegments[0]?.media ?? input.media ?? []).map((item) =>
 		previewMedia(item, { ...mediaContext, settings: mergedSettings })
 	);
-	const title =
-		input.title ||
-		parseSettingText(mergedSettings, 'title') ||
-		parseSettingText(mergedSettings, 'video_title') ||
-		parseSettingText(mergedSettings, 'document_title') ||
-		parseSettingText(mergedSettings, 'pin_title') ||
-		parseSettingText(mergedSettings, 'event_title');
+	const title = input.title || destinationTitle(mergedSettings);
 	const subtitle =
 		input.subtitle ||
 		(platform === 'facebook' && parseSettingText(mergedSettings, 'video_description')) ||
@@ -505,6 +499,15 @@ function previewBusinessPost(settings: ComposerSettings): PreviewBusinessPost {
 		couponCode: parseSettingText(settings, 'offer_coupon_code') || undefined,
 		terms: parseSettingText(settings, 'offer_terms') || undefined
 	};
+}
+
+/** The title written for one network, whichever name its settings give it. */
+export function destinationTitle(settings: ComposerSettings): string {
+	return (
+		['title', 'video_title', 'document_title', 'pin_title', 'event_title']
+			.map((key) => parseSettingText(settings, key))
+			.find(Boolean) ?? ''
+	);
 }
 
 function parseSettingText(settings: ComposerSettings, key: string): string {

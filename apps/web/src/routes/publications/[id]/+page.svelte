@@ -41,7 +41,8 @@
 	import * as Sheet from '@openpost/ui/components/sheet';
 	import { ui } from '#lib/stores/ui.svelte.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { getLocaleTag } from '#lib/i18n.ts';
+	import { timeLocale } from '#lib/postmovo/preferences/personal.svelte.ts';
+	import { viewTimeZone, viewZoneKey } from '#lib/postmovo/publish/time-zone.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { isConfinedApprover } from '#lib/app-navigation.ts';
 	import { auth, type AuthIdentityToken } from '#lib/stores/auth.ts';
@@ -235,10 +236,20 @@
 		return true;
 	}
 
+	// The same zone as the queue and calendar this post was opened from.
+	const timeZone = $derived(
+		workspaceCtx.settingsWorkspaceID === publicationWorkspaceId
+			? viewTimeZone(
+					localStorage.getItem(viewZoneKey(publicationWorkspaceId)),
+					workspaceCtx.settings.timezone || 'UTC'
+				)
+			: undefined
+	);
 	function formatDateTime(value: string) {
-		return new Intl.DateTimeFormat(getLocaleTag(), {
+		return new Intl.DateTimeFormat(timeLocale(), {
 			dateStyle: 'medium',
-			timeStyle: 'short'
+			timeStyle: 'short',
+			timeZone
 		}).format(new Date(value));
 	}
 
