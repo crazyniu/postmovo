@@ -6,6 +6,8 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"net/url"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -35,6 +37,24 @@ func TestYouTubeGetProfileUsesGrantedYouTubeReadScope(t *testing.T) {
 	}
 	if requests != 1 {
 		t.Fatalf("GetProfile made %d requests, want exactly one authorized channel lookup", requests)
+	}
+}
+
+// Google approves these scopes one by one; a new one needs a new review.
+func TestYouTubeConnectAsksOnlyForReviewedScopes(t *testing.T) {
+	address, _ := NewYouTubeAdapter("client", "secret", "https://app.example/callback").GenerateAuthURL("state")
+	parsed, err := url.Parse(address)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{
+		"https://www.googleapis.com/auth/youtube.readonly",
+		"https://www.googleapis.com/auth/yt-analytics.readonly",
+		"https://www.googleapis.com/auth/youtube.upload",
+		"https://www.googleapis.com/auth/youtube.force-ssl",
+	}
+	if got := strings.Fields(parsed.Query().Get("scope")); !slices.Equal(got, want) {
+		t.Fatalf("connect asks for %v, want %v", got, want)
 	}
 }
 

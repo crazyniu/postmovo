@@ -17,7 +17,6 @@ https://your-domain.com/api/v1/accounts/youtube/callback
   - `https://www.googleapis.com/auth/youtube.readonly`
   - `https://www.googleapis.com/auth/yt-analytics.readonly`
   - `https://www.googleapis.com/auth/youtube.upload`
-  - `https://www.googleapis.com/auth/youtube`
   - `https://www.googleapis.com/auth/youtube.force-ssl`
 - One video attachment on the OpenPost post or YouTube-specific variant
 
