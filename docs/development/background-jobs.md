@@ -18,7 +18,7 @@ If a feature must continue after the request completes, put it in the jobs table
 
 Create every job with `jobregistry.Enqueue` from the service that owns the work, inside the transaction that records the work's own state. The registry owns each kind's retry policy, lane, deadline and dedupe identity:
 
-- Kinds with a registered identity (`publish_publication`, `publication_build`, `repurpose_suggestions`, `bot_ingress`, `media_cleanup`) derive it from the payload. A delivery job is keyed by its authorization batch and destination, so one authorization never has two active delivery jobs.
+- Kinds with a registered identity (`publish_publication`, `publication_build`, `bot_ingress`, `media_cleanup`) derive it from the payload. A delivery job is keyed by its authorization batch and destination, so one authorization never has two active delivery jobs.
 - Other kinds pass `Spec.Identity` when they need one. `Spec.Coalesce` turns a conflict with an active job into a no-op that reports `created=false`.
 - `Spec.ID` fixes the job ID when a receipt, delivery row or response must name the job first.
 

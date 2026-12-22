@@ -129,14 +129,11 @@ func TestMCPHidesAdminOnlyToolsFromCustomers(t *testing.T) {
 	srv := newMCPTestServer(t)
 	resp := srv.request(t, "web-token", map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
 	everything := listedMCPTools(t, resp)
-	require.Contains(t, everything, "video_edit")
 	require.Contains(t, everything, "list_tracked_links")
 
 	srv.handler.SetAdminOnlyFeatures([]string{"studio", "links", "creative_tools"})
 	resp = srv.request(t, "web-token", map[string]any{"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
 	visible := listedMCPTools(t, resp)
-	require.NotContains(t, visible, "video_edit")
-	require.NotContains(t, visible, "editor_sessions")
 	require.NotContains(t, visible, "list_tracked_links")
 	require.Contains(t, visible, "create_post")
 	// Instagram text posts publish as text cards, so their preview is not a creative tool.
@@ -167,6 +164,5 @@ func TestMCPShowsAdminOnlyToolsToTheInstanceAdmin(t *testing.T) {
 
 	resp := srv.request(t, "web-token", map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
 	visible := listedMCPTools(t, resp)
-	require.Contains(t, visible, "video_edit")
 	require.Contains(t, visible, "list_tracked_links")
 }

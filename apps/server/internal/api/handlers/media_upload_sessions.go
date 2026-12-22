@@ -25,7 +25,6 @@ import (
 	"github.com/openpost/backend/internal/services/medialifecycle"
 	"github.com/openpost/backend/internal/services/mediastore"
 	"github.com/openpost/backend/internal/services/mediauploadverify"
-	"github.com/openpost/backend/internal/services/videoprojects"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
 	"github.com/uptrace/bun"
 )
@@ -85,14 +84,13 @@ type createMediaUploadParams struct {
 	filename           string
 	source             string
 	assetKind          string
-	projectAssetID     string
 	tagID              string
 	retentionClass     string
 	mimeType           string
 	idempotencyRequest *idempotency.Request
 }
 
-func (h *MediaHandler) resolveCreateMediaUploadParams(ctx context.Context, actor workspaceaccess.ActorFacts, workspaceID string, input *CreateMediaUploadSessionInput) (*createMediaUploadParams, error) {
+func (h *MediaHandler) resolveCreateMediaUploadParams(ctx context.Context, _ workspaceaccess.ActorFacts, workspaceID string, input *CreateMediaUploadSessionInput) (*createMediaUploadParams, error) {
 	filename := cleanUploadFilename(input.Body.Filename)
 	if filename == "" {
 		return nil, huma.Error400BadRequest("The upload has no file name. Choose the file again.")
@@ -103,13 +101,6 @@ func (h *MediaHandler) resolveCreateMediaUploadParams(ctx context.Context, actor
 	source, assetKind, err := normalizeMediaProvenance(input.Body.Source, input.Body.AssetKind)
 	if err != nil {
 		return nil, huma.Error400BadRequest(err.Error())
-	}
-	projectAssetID := strings.TrimSpace(input.Body.ProjectAssetID)
-	if assetKind == "project_asset" && projectAssetID == "" {
-		return nil, huma.Error400BadRequest("project_asset_id is required for Project Asset uploads")
-	}
-	if assetKind != "project_asset" && projectAssetID != "" {
-		return nil, huma.Error400BadRequest("project_asset_id is allowed only for Project Asset uploads")
 	}
 	tagID, retentionClass, err := h.resolveMediaUploadStoragePolicy(ctx, workspaceID, input, source, assetKind)
 	if err != nil {
@@ -128,7 +119,7 @@ func (h *MediaHandler) resolveCreateMediaUploadParams(ctx context.Context, actor
 	}
 	if !isInternalMediaAssetKind(assetKind) {
 		if err := h.checkUploadQuota(ctx, workspaceID, input.Body.Size); err != nil {
-			return nil, h.markMediaUploadQuotaExceeded(ctx, actor, workspaceID, projectAssetID, err)
+			return nil, huma.Error400BadRequest(err.Error())
 		}
 	}
 	if err := h.validateMediaProvenanceReferences(
@@ -141,7 +132,7 @@ func (h *MediaHandler) resolveCreateMediaUploadParams(ctx context.Context, actor
 		return nil, err
 	}
 
-	return &createMediaUploadParams{workspaceID: workspaceID, filename: filename, source: source, assetKind: assetKind, projectAssetID: projectAssetID, tagID: tagID, retentionClass: retentionClass, mimeType: mimeType}, nil
+	return &createMediaUploadParams{workspaceID: workspaceID, filename: filename, source: source, assetKind: assetKind, tagID: tagID, retentionClass: retentionClass, mimeType: mimeType}, nil
 }
 
 func (h *MediaHandler) resolveMediaUploadStoragePolicy(ctx context.Context, workspaceID string, input *CreateMediaUploadSessionInput, source, assetKind string) (string, string, error) {
@@ -159,25 +150,11 @@ func (h *MediaHandler) resolveMediaUploadStoragePolicy(ctx context.Context, work
 	return tagID, retentionClass, nil
 }
 
-func (h *MediaHandler) markMediaUploadQuotaExceeded(ctx context.Context, actor workspaceaccess.ActorFacts, workspaceID, projectAssetID string, quotaErr error) error {
-	if projectAssetID != "" {
-		if markErr := videoprojects.MarkAssetNeedsStorage(ctx, h.db, actor, workspaceID, projectAssetID, quotaErr.Error()); markErr != nil {
-			return videoProjectError(markErr, "mark asset storage state for")
-		}
-	}
-	return huma.Error400BadRequest(quotaErr.Error())
-}
-
-func (h *MediaHandler) createMediaUploadSessionFromReuse(ctx context.Context, actor workspaceaccess.ActorFacts, params *createMediaUploadParams, reusable *models.MediaAttachment, input *CreateMediaUploadSessionInput) (*CreateMediaUploadSessionOutput, error) {
-	response := CreateMediaUploadSessionResponse{MediaID: reusable.ID, Deduped: true, ProjectAssetID: params.projectAssetID}
+func (h *MediaHandler) createMediaUploadSessionFromReuse(ctx context.Context, _ workspaceaccess.ActorFacts, params *createMediaUploadParams, reusable *models.MediaAttachment, input *CreateMediaUploadSessionInput) (*CreateMediaUploadSessionOutput, error) {
+	response := CreateMediaUploadSessionResponse{MediaID: reusable.ID, Deduped: true}
 	if params.idempotencyRequest != nil {
 		params.idempotencyRequest.ResourceID = reusable.ID
 		result, executeErr := idempotency.Execute(ctx, h.db, *params.idempotencyRequest, func(txCtx context.Context, tx bun.Tx) (CreateMediaUploadSessionResponse, error) {
-			if params.projectAssetID != "" {
-				if err := videoprojects.BindAssetMediaWithDB(txCtx, tx, actor, params.workspaceID, params.projectAssetID, reusable.ID, models.ProjectAssetStatusReady, input.Body.ClientSHA256); err != nil {
-					return CreateMediaUploadSessionResponse{}, videoProjectError(err, "reuse media for")
-				}
-			}
 			if err := h.persistStockMediaProvenanceWithDB(txCtx, tx, reusable.ID, input.Body.StockProvenance); err != nil {
 				return CreateMediaUploadSessionResponse{}, huma.Error500InternalServerError("failed to save stock media provenance")
 			}
@@ -197,17 +174,10 @@ func (h *MediaHandler) createMediaUploadSessionFromReuse(ctx context.Context, ac
 	if err := h.addMediaTag(ctx, params.tagID, reusable.ID); err != nil {
 		return nil, err
 	}
-	if params.projectAssetID != "" {
-		if err := h.db.RunInTx(ctx, &sql.TxOptions{}, func(txCtx context.Context, tx bun.Tx) error {
-			return videoprojects.BindAssetMediaWithDB(txCtx, tx, actor, params.workspaceID, params.projectAssetID, reusable.ID, models.ProjectAssetStatusReady, input.Body.ClientSHA256)
-		}); err != nil {
-			return nil, videoProjectError(err, "reuse media for")
-		}
-	}
 	return &CreateMediaUploadSessionOutput{Body: response}, nil
 }
 
-func (h *MediaHandler) reserveNewMediaUploadSession(ctx context.Context, actor workspaceaccess.ActorFacts, params *createMediaUploadParams, input *CreateMediaUploadSessionInput) (*CreateMediaUploadSessionOutput, error) {
+func (h *MediaHandler) reserveNewMediaUploadSession(ctx context.Context, _ workspaceaccess.ActorFacts, params *createMediaUploadParams, input *CreateMediaUploadSessionInput) (*CreateMediaUploadSessionOutput, error) {
 	mediaID := uuid.New().String()
 	objectKey := mediaID + filepath.Ext(params.filename)
 	sessionTTL := mediaUploadSessionTTL(input.Body.Size)
@@ -240,7 +210,7 @@ func (h *MediaHandler) reserveNewMediaUploadSession(ctx context.Context, actor w
 		CreatedAt:          now,
 	}
 	response := CreateMediaUploadSessionResponse{
-		MediaID: mediaID, ProjectAssetID: params.projectAssetID,
+		MediaID: mediaID,
 		Upload: DirectMediaUploadTarget{
 			Mode:      uploadModeSingle,
 			Multipart: multipartPlan,
@@ -259,11 +229,6 @@ func (h *MediaHandler) reserveNewMediaUploadSession(ctx context.Context, actor w
 		}
 		if _, err := db.NewInsert().Model(media).Exec(persistCtx); err != nil {
 			return huma.Error500InternalServerError("failed to reserve media upload")
-		}
-		if params.projectAssetID != "" {
-			if err := videoprojects.BindAssetMediaWithDB(persistCtx, db, actor, params.workspaceID, params.projectAssetID, media.ID, models.ProjectAssetStatusUploading, input.Body.ClientSHA256); err != nil {
-				return videoProjectError(err, "bind media to")
-			}
 		}
 		if err := h.addMediaTagWithDB(persistCtx, db, params.tagID, media.ID); err != nil {
 			return err
@@ -380,9 +345,6 @@ func (h *MediaHandler) completeDirectMediaUpload(ctx context.Context, userID, wo
 		return result, err
 	}
 	if directMediaUploadFinalized(media) {
-		if err := h.completeProjectAssetForMedia(ctx, workspaceID, media.ID, media.FileHash); err != nil {
-			return result, err
-		}
 		return mediaUploadResultFromAttachment(media, false), nil
 	}
 
@@ -426,7 +388,7 @@ func (h *MediaHandler) completeDirectMediaUpload(ctx context.Context, userID, wo
 	if err != nil {
 		return h.recoverDirectUploadFinalization(ctx, workspaceID, fileHash, media, inspection.Content, err)
 	}
-	return h.completeProjectAssetUpload(ctx, workspaceID, media, fileHash)
+	return mediaUploadResultFromAttachment(media, false), nil
 }
 
 // DeferredUploadVerificationBytes is the stored size above which a completion
@@ -538,9 +500,6 @@ func (h *MediaHandler) checkDirectUploadQuota(ctx context.Context, workspaceID s
 		return nil
 	}
 	if err := h.checkUploadQuotaExcludingMedia(ctx, workspaceID, size, media.ID); err != nil {
-		if media.AssetKind == "project_asset" {
-			_ = videoprojects.MarkAssetNeedsStorageForMedia(ctx, h.db, workspaceID, media.ID, err.Error())
-		}
 		return huma.Error400BadRequest(err.Error())
 	}
 	return nil
@@ -564,22 +523,6 @@ func (h *MediaHandler) deduplicateDirectMediaUpload(ctx context.Context, workspa
 		return MediaUploadResult{}, false, huma.Error500InternalServerError("failed to deduplicate media upload")
 	}
 	return mediaUploadResultFromAttachment(existing, true), true, nil
-}
-
-func (h *MediaHandler) completeProjectAssetUpload(ctx context.Context, workspaceID string, media models.MediaAttachment, fileHash string) (MediaUploadResult, error) {
-	var result MediaUploadResult
-	if err := h.completeProjectAssetForMedia(ctx, workspaceID, media.ID, fileHash); err != nil {
-		return result, err
-	}
-
-	return mediaUploadResultFromAttachment(media, false), nil
-}
-
-func (h *MediaHandler) completeProjectAssetForMedia(ctx context.Context, workspaceID, mediaID, fileHash string) error {
-	if err := videoprojects.CompleteAssetForMedia(ctx, h.db, workspaceID, mediaID, fileHash); err != nil {
-		return huma.Error500InternalServerError("failed to complete Project Asset")
-	}
-	return nil
 }
 
 func (h *MediaHandler) resolveDirectUploadDeduplication(

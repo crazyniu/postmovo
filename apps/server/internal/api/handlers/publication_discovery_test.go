@@ -68,7 +68,7 @@ func TestPublicationDiscoveryHandlerKeepsScheduledPostsInRecentContext(t *testin
 	t.Parallel()
 	now := time.Now().UTC()
 	generated := false
-	generator := editorUsageGenerator(func(_ context.Context, request ai.GenerateRequest) (ai.GenerateResult, error) {
+	generator := discoveryUsageGenerator(func(_ context.Context, request ai.GenerateRequest) (ai.GenerateResult, error) {
 		generated = true
 		require.Contains(t, request.UserPrompt, "An upcoming launch already planned.")
 		return ai.GenerateResult{}, errors.New("test provider reached")
@@ -278,4 +278,10 @@ func publicationDiscoveryHandlerResult() publicationdiscovery.Result {
 			},
 		}},
 	}
+}
+
+type discoveryUsageGenerator func(context.Context, ai.GenerateRequest) (ai.GenerateResult, error)
+
+func (g discoveryUsageGenerator) Generate(ctx context.Context, r ai.GenerateRequest) (ai.GenerateResult, error) {
+	return g(ctx, r)
 }

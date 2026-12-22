@@ -42,23 +42,6 @@ var groups = []group{
 	{"Tracked links", "Create short links, connect a domain, download QR codes and read click reports for a workspace or post.", []string{
 		"list_tracked_links", "create_tracked_links", "update_tracked_link", "get_tracked_link_qr", "get_link_report", "manage_link_domain",
 	}},
-	{"Editor sessions and projects", "Work with an Image Editor or Video Editor that is open in the person's browser.", []string{
-		"editor_sessions", "editor_context", "editor_reference", "editor_reveal", "project_list", "project_create", "project_open",
-		"editor_work_status", "editor_work_cancel", "editor_history_inspect", "editor_history_undo", "editor_history_redo",
-	}},
-	{"Video editing", "Read the timeline and transcript, change the edit, preview it, and export.", []string{
-		"timeline_inspect", "item_inspect", "transcript_inspect", "video_edit", "preview_render", "preview_audio",
-		"export_preflight", "export_start", "export_status", "export_cancel",
-	}},
-	{"Source media analysis", "Transcribe and analyze source footage so an agent can find the right moment.", []string{
-		"media_library", "media_inspect", "media_search", "media_analyze", "media_analysis_status", "media_analysis_cancel",
-		"media_frame", "media_storyboard", "scene_analyze", "scene_analysis_status", "scene_analysis_cancel", "scene_search", "scene_inspect",
-	}},
-	{"Image editing", "Read and change an open Image Editor design.", []string{"image_inspect", "image_edit"}},
-	{"Library, styles and preferences", "Reuse saved items and styles, and remember how the person likes to edit.", []string{
-		"library_search", "library_inspect", "library_apply", "library_save", "style_capture", "style_preview",
-		"style_list", "style_inspect", "style_save", "style_archive", "preferences_get", "preferences_set", "preferences_remove",
-	}},
 	{"Help and links", "Point the person at the right page in the app or the docs.", []string{"get_dashboard_link", "search_docs"}},
 	{"Compact endpoint and widgets", "The `/mcp/code` endpoint lists only these routing tools, and ChatGPT uses the widgets. `search_operations` finds any tool above, `query_operation` runs the read-only ones and `execute_operation` runs the rest.", []string{
 		"search_operations", "query_operation", "execute_operation", "render_scheduler_widget", "render_local_media_upload", "create_local_media_upload_ticket",

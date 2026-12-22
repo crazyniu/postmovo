@@ -30,7 +30,7 @@ Publishing and other durable work flows through a database-backed jobs table.
 
 Media uses the `BlobStorage` abstraction with local filesystem storage by default and S3-compatible storage for cloud deployments. The Media service owns physical assets, quota accounting, thumbnails, signing, and safe deletion.
 
-PostMovo removed the browser Image Editor, Video Editor, Quick Cut and Recorder (2026-12-22). Their server handlers and services (`imageeditor`, `videoprojects`, `editoragent`, `repurpose`) remain in the binary behind the admin-only `studio` area until a later change removes them; no page calls them.
+PostMovo removed the Image Editor, Video Editor, Quick Cut and Recorder (2026-12-22), in the browser and on the server (`videoprojects`, `editoragent`, `editorpreferences`, `repurpose`, `imagegeneration` and the Image Editor handlers). Their tables stay in the schema; the media lifecycle still reads them to decide what may be deleted.
 
 ## Deployment
 

@@ -39,10 +39,8 @@ const (
 	TypeGrowthDiscovery         = "growth_discovery"
 	TypeGrowthFollow            = "growth_follow"
 	TypePublicationBuild        = "publication_build"
-	TypeRepurposeSuggestions    = "repurpose_suggestions"
 	TypePlanningRun             = "planning_run"
 	TypeMediaUploadVerify       = "media_upload_verify"
-	TypeImageGeneration         = "image_generation"
 	TypeBotIngress              = "bot_ingress"
 	TypeScheduledAccountCheck   = "scheduled_account_preflight"
 	TypeExternalWebhookDelivery = "external_webhook_delivery"
@@ -83,10 +81,8 @@ const (
 	ExecuteVideo                 ExecutionKind = "video"
 	ExecuteGrowth                ExecutionKind = "growth"
 	ExecutePublicationBuild      ExecutionKind = "publication_build"
-	ExecuteRepurposeSuggestions  ExecutionKind = "repurpose_suggestions"
 	ExecutePlanningRun           ExecutionKind = "planning_run"
 	ExecuteMediaUploadVerify     ExecutionKind = "media_upload_verify"
-	ExecuteImageGeneration       ExecutionKind = "image_generation"
 	ExecuteBotIngress            ExecutionKind = "bot_ingress"
 	ExecuteScheduledAccountCheck ExecutionKind = "scheduled_account_preflight"
 	ExecuteExternalWebhook       ExecutionKind = "external_webhook"
@@ -234,10 +230,6 @@ var definitions = withRuntimePolicy(map[string]Definition{
 		"Growth discovery failed. PostMovo will retry when the failure is temporary.", ""),
 	TypeGrowthFollow: providerWriteDefinition(TypeGrowthFollow, ExecuteGrowth,
 		"The provider follow failed. PostMovo did not retry because the provider result may be ambiguous."),
-	TypeImageGeneration: definition(TypeImageGeneration, 10, ExecuteImageGeneration, FailureDefault, RecoveryRequeue),
-	TypeRepurposeSuggestions: {
-		Type: TypeRepurposeSuggestions, DefaultMaxAttempts: 3, Execution: ExecuteRepurposeSuggestions, Failure: FailureDefault, Recovery: RecoveryRequeue, identity: repurposeIdentity,
-	},
 	TypePlanningRun: {
 		Type: TypePlanningRun, DefaultMaxAttempts: 2, Execution: ExecutePlanningRun, Failure: FailureDefault, Recovery: RecoveryRequeue, identity: planningRunIdentity,
 	},
@@ -279,8 +271,6 @@ var (
 	timeouts = map[string]time.Duration{
 		TypePublishPublication:      30 * time.Minute, // large video uploads and provider processing polls
 		TypePublicationBuild:        10 * time.Minute,
-		TypeImageGeneration:         5 * time.Minute,
-		TypeRepurposeSuggestions:    5 * time.Minute,
 		TypePlanningRun:             10 * time.Minute, // source loading plus an 8-minute direction budget
 		TypeMediaAnalyze:            10 * time.Minute,
 		TypeMediaUploadVerify:       30 * time.Minute, // hashes up to 16 GiB from cold object storage

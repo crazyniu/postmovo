@@ -38,9 +38,8 @@ func (roleSettingsAuthenticator) AuthenticateBearer(_ context.Context, token str
 // TestWorkspaceSettingsEndpointsFollowTheRoleMatrix drives every settings-type
 // endpoint through the real router as each workspace role. The expectations
 // come from docs/development/roles-and-permissions.md, not from the handlers:
-// only an admin changes how the workspace is set up and who is in it, an
-// editor additionally keeps the brand kit and account disconnects because
-// they serve content work, and an approver or viewer changes none of it.
+// only an admin changes how the workspace is set up and who is in it; an
+// editor, approver or viewer changes none of it.
 func TestWorkspaceSettingsEndpointsFollowTheRoleMatrix(t *testing.T) {
 	db := testdb.New(t)
 	ctx := t.Context()
@@ -110,9 +109,6 @@ func TestWorkspaceSettingsEndpointsFollowTheRoleMatrix(t *testing.T) {
 	type endpoint struct {
 		name, method, path string
 		body               any
-		// editorAllowed marks the settings an editor keeps because they serve
-		// content work: the brand kit and disconnecting an account.
-		editorAllowed bool
 	}
 	endpoints := func(workspaceID, scheduleID string) []endpoint {
 		return []endpoint{
@@ -121,7 +117,6 @@ func TestWorkspaceSettingsEndpointsFollowTheRoleMatrix(t *testing.T) {
 			{name: "create posting slot", method: http.MethodPost, path: "/posting-schedules", body: map[string]any{"workspace_id": workspaceID, "day_of_week": 2, "utc_hour": 10, "utc_minute": 0}},
 			{name: "update posting slot", method: http.MethodPatch, path: "/posting-schedules/" + scheduleID, body: map[string]any{"day_of_week": 3, "utc_hour": 11}},
 			{name: "delete posting slots", method: http.MethodPost, path: "/posting-schedules/batch-delete", body: map[string]any{"workspace_id": workspaceID, "ids": []string{scheduleID}}},
-			{name: "brand kit", method: http.MethodPut, path: "/image-editor/brand-kit", body: map[string]any{"workspace_id": workspaceID, "name": "Brand", "colors": []any{}, "text_styles": []any{}, "backgrounds": []any{}, "fonts": []any{}}, editorAllowed: true},
 			{name: "theme assignment", method: http.MethodPut, path: "/theme-assignments/" + workspaceID, body: map[string]any{}},
 			{name: "organization branding", method: http.MethodPut, path: "/app-branding/" + workspaceID, body: brandingBody(0)},
 			{name: "invite member", method: http.MethodPost, path: "/workspaces/" + workspaceID + "/invitations", body: map[string]any{"email": "new@example.test", "role": "approver"}},
@@ -134,15 +129,11 @@ func TestWorkspaceSettingsEndpointsFollowTheRoleMatrix(t *testing.T) {
 	for _, role := range []string{"editor-1", "approver-1", "viewer-1"} {
 		for _, ep := range endpoints("ws-1", "schedule-1") {
 			status := call(role, ep.method, ep.path, ep.body)
-			if role == "editor-1" && ep.editorAllowed {
-				require.Less(t, status, 300, "%s should reach %s, got %d", role, ep.name, status)
-				continue
-			}
 			require.True(t, refused(status), "%s must be refused %s, got %d", role, ep.name, status)
 		}
 	}
 	// An approver confined to review is refused everything an approver is, in its
-	// own workspace, even the brand kit an editor keeps.
+	// own workspace.
 	for _, ep := range endpoints("ws-2", "schedule-2") {
 		status := call("confined-1", ep.method, ep.path, ep.body)
 		require.True(t, refused(status), "a review-only approver must be refused %s, got %d", ep.name, status)

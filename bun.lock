@@ -396,13 +396,6 @@
         "svelte": "^5.51.0",
       },
     },
-    "packages/video-project": {
-      "name": "@openpost/video-project",
-      "devDependencies": {
-        "typescript": "5.9.3",
-        "vitest": "4.1.11",
-      },
-    },
   },
   "trustedDependencies": [
     "sharp",
@@ -1126,8 +1119,6 @@
     "@openpost/telemetry": ["@openpost/telemetry@workspace:packages/telemetry"],
 
     "@openpost/ui": ["@openpost/ui@workspace:packages/ui"],
-
-    "@openpost/video-project": ["@openpost/video-project@workspace:packages/video-project"],
 
     "@openpost/web": ["@openpost/web@workspace:apps/web"],
 

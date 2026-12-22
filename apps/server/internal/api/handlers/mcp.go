@@ -706,7 +706,7 @@ func (h *MCPHandler) mcpActiveToolMode() mcpToolMode {
 }
 
 func (h *MCPHandler) mcpInstructions(scope string, mode mcpToolMode) string {
-	const shared = " Use get_content_week for tentative dates, drafts and delivery status, then list_scratchpad to find notes and inspiration. Resolve the author’s voice and examples with get_writing_context. Scratchpad dates are tentative. Connected Image and Video Editors expose editor_sessions, editor_context, structure and media inspection, and guarded live edits. Call editor_sessions first, then inspect stable IDs and the authored revision. A local project is available only while its browser editor remains connected. Each edit needs an explicit project ID, expected revision, and retry key. All delegated operations retain the same authorization, workspace scoping, schema validation, quota, and audit controls."
+	const shared = " Use get_content_week for tentative dates, drafts and delivery status, then list_scratchpad to find notes and inspiration. Resolve the author’s voice and examples with get_writing_context. Scratchpad dates are tentative. All delegated operations retain the same authorization, workspace scoping, schema validation, quota, and audit controls."
 	var base string
 	switch mode {
 	case mcpToolModeSearch:
@@ -893,56 +893,6 @@ func mcpOperationCatalog() []mcpOperationDefinition {
 		mcpGetMediaTool(),
 		mcpUpdateMediaTool(),
 		mcpDeleteMediaTool(),
-		mcpEditorSessionsTool(),
-		mcpEditorReferenceTool(),
-		mcpEditorContextTool(),
-		mcpEditorLibraryTool("library_search"),
-		mcpEditorLibraryTool("library_inspect"),
-		mcpEditorLibraryTool("library_apply"),
-		mcpEditorLibraryTool("library_save"),
-		mcpEditorLibraryTool("style_capture"),
-		mcpEditorLibraryTool("style_preview"),
-		mcpEditorPersonalizationTool("style_list"),
-		mcpEditorPersonalizationTool("style_inspect"),
-		mcpEditorPersonalizationTool("style_save"),
-		mcpEditorPersonalizationTool("style_archive"),
-		mcpEditorPersonalizationTool("preferences_get"),
-		mcpEditorPersonalizationTool("preferences_set"),
-		mcpEditorPersonalizationTool("preferences_remove"),
-		mcpTimelineInspectTool(),
-		mcpItemInspectTool(),
-		mcpTranscriptInspectTool(),
-		mcpProjectListTool(),
-		mcpProjectCreateTool(),
-		mcpProjectOpenTool(),
-		mcpImageInspectTool(),
-		mcpMediaSearchEditorTool(),
-		mcpMediaInspectEditorTool(),
-		mcpMediaLibraryTool(),
-		mcpMediaAnalyzeTool(),
-		mcpMediaAnalysisStatusTool(),
-		mcpMediaAnalysisCancelTool(),
-		mcpMediaFrameTool(),
-		mcpMediaStoryboardTool(),
-		mcpSceneAnalyzeTool(),
-		mcpSceneAnalysisStatusTool(),
-		mcpSceneAnalysisCancelTool(),
-		mcpSceneSearchTool(),
-		mcpSceneInspectTool(),
-		mcpEditorPreviewTool(),
-		mcpEditorAudioPreviewTool(),
-		mcpEditorExportPreflightTool(),
-		mcpEditorExportStartTool(),
-		mcpEditorExportStatusTool(),
-		mcpEditorExportCancelTool(),
-		mcpEditorRevealTool(),
-		mcpVideoEditTool(),
-		mcpImageEditTool(),
-		mcpEditorWorkStatusTool(),
-		mcpEditorWorkCancelTool(),
-		mcpEditorHistoryInspectTool(),
-		mcpEditorHistoryUndoTool(),
-		mcpEditorHistoryRedoTool(),
 	}...)
 }
 

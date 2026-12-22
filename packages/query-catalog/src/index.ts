@@ -17,7 +17,6 @@ export * from "./external-applications";
 export * from "./feedback";
 export * from "./features";
 export * from "./growth";
-export * from "./image-editor";
 export * from "./inbox";
 export * from "./invitations";
 export * from "./keys";
@@ -36,18 +35,12 @@ export * from "./scratchpad";
 export * from "./themes";
 export * from "./workspace-settings";
 export * from "./voice-profiles";
-export * from "./video-projects";
 export * from "./screenshot-templates";
 export * from "./workflows";
 
-export * from "./editor-agent";
-
-export * from "./repurpose";
 export * from "./publication-builds";
 
 export * from "./analytics-overview";
-
-export * from "./image-generation";
 
 export * from "./publication-reviews";
 

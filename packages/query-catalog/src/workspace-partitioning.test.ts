@@ -1,14 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   analyticsQueryKeys,
-  imageEditorQueryKeys,
   inboxQueryKeys,
   mediaQueryKeys,
   notificationQueryKeys,
   openPostQueryKeys,
   promptQueryKeys,
   schedulingQueryKeys,
-  videoProjectQueryKeys,
   voiceProfileQueryKeys,
 } from "./index";
 
@@ -28,11 +26,6 @@ describe("workspace key partitioning", () => {
         name: "media metadata",
         a: mediaQueryKeys.metadata("workspace-a", ["media-1"]),
         b: mediaQueryKeys.metadata("workspace-b", ["media-1"]),
-      },
-      {
-        name: "image-editor",
-        a: imageEditorQueryKeys.designs("workspace-a"),
-        b: imageEditorQueryKeys.designs("workspace-b"),
       },
       {
         name: "inbox engagement",
@@ -77,11 +70,6 @@ describe("workspace key partitioning", () => {
         name: "prompts",
         a: promptQueryKeys.lists("workspace-a"),
         b: promptQueryKeys.lists("workspace-b"),
-      },
-      {
-        name: "video projects",
-        a: videoProjectQueryKeys.list("workspace-a", false),
-        b: videoProjectQueryKeys.list("workspace-b", false),
       },
     ];
     for (const family of families) {
