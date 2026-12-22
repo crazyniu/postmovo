@@ -28,6 +28,22 @@ export function offNetwork(rendition: Pick<Rendition, 'network_deletion'>): bool
 }
 
 /**
+ * The state chip's words once a sent post is off every network it went to,
+ * or an empty string while it is still on one of them.
+ */
+export function offNetworkStatus(
+	renditions: readonly Pick<Rendition, 'platform' | 'network_deletion'>[]
+): string {
+	if (renditions.length === 0 || !renditions.every(offNetwork)) return '';
+	const platforms = new Set(renditions.map((rendition) => rendition.platform));
+	if (platforms.size > 1) return m.postmovo_off_every_network();
+	const network = getPlatformName(renditions[0].platform);
+	return renditions.every((rendition) => networkPresence(rendition) === 'deleted')
+		? m.postmovo_deleted_from_network({ network })
+		: m.postmovo_off_network({ network });
+}
+
+/**
  * The ⋯ menu item that deletes a sent destination from its network. A network
  * that can't delete keeps the item, disabled, with the server's reason, so
  * people know where to go instead. Nothing once the post is off the network

@@ -5461,6 +5461,8 @@
 	"postmovo_deleted_from_network_at": "Deleted from {network} · {time}",
 	"postmovo_deleting_from_network": "Deleting from {network}…",
 	"postmovo_gone_from_network": "No longer on {network} · noticed {date}",
+	"postmovo_off_network": "No longer on {network}",
+	"postmovo_off_every_network": "No longer on any network",
 	"postmovo_connect_kind_instagram": "Business, Creator, or Personal",
 	"postmovo_connect_kind_page": "Page",
 	"postmovo_connect_kind_tiktok": "Business or Personal",

@@ -84,6 +84,7 @@
 		networkDeleteMenuEntry,
 		networkPresence,
 		offNetwork,
+		offNetworkStatus,
 		withNetworkDeleteEntry
 	} from './network-deletion.ts';
 	import { numbersByRendition } from './post-numbers.ts';
@@ -374,11 +375,13 @@
 		const state = failedOne ? 'failed' : publication.status;
 		const waiting = publication.status === 'draft' && awaitsApproval(publication);
 		const queuedHere = publication.status === 'scheduled';
+		// Deleted from its network (#108): the post stays in Sent, marked so.
+		const off = state === 'published' ? offNetworkStatus(renditions) : '';
 		return {
 			publication,
 			channels: rowChannels,
-			status: waiting ? m.workflows_awaiting_approval() : publicationStatusLabel(state),
-			tone: waiting ? 'warning' : postTone(state),
+			status: waiting ? m.workflows_awaiting_approval() : off || publicationStatusLabel(state),
+			tone: waiting ? 'warning' : off ? 'neutral' : postTone(state),
 			at: postDate(publication),
 			error: failedOne?.error_message ?? '',
 			warning: !queuedHere
