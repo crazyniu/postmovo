@@ -65,7 +65,12 @@ jobs:
       - name: Open the app in a browser
         env:
           PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH: /usr/bin/google-chrome
-        run: bunx playwright test --config tests/image/playwright.config.ts
+        run: |
+          if ! bunx playwright test --config tests/image/playwright.config.ts; then
+            cat test-results/*/error-context.md | head -200
+            docker logs app | tail -30
+            exit 1
+          fi
       - name: Put the web app's static files beside the Worker
         run: |
           static=deploy/cloudflare/app/static

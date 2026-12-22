@@ -15,15 +15,21 @@ test("a signed-out visitor gets the sign-in page", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("the main pages open after signing in", async ({ page }) => {
+test("the main pages open after signing in", async ({ baseURL, page, request }) => {
   test.setTimeout(120_000);
   const errors = collectErrors(page);
-  // The page's own request context keeps the session cookie.
-  const { token } = await registerUser(page.request, "image-check@example.com");
-  await createWorkspace(page.request, token, "Image check");
+  const { token } = await registerUser(request, "image-check@example.com");
+  await createWorkspace(request, token, "Image check");
+  await page
+    .context()
+    .addCookies([
+      { name: "openpost_session", value: token, url: baseURL, httpOnly: true, sameSite: "Lax" },
+    ]);
   for (const path of ["/", "/calendar", "/media", "/settings"]) {
     await page.goto(path);
-    await expect(page.getByRole("navigation").first(), path).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId("sidebar-workspace-navigation"), path).toBeVisible({
+      timeout: 30_000,
+    });
     await expect(page.getByRole("heading").first(), path).toBeVisible({ timeout: 30_000 });
   }
   expect(errors).toEqual([]);
