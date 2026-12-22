@@ -406,7 +406,7 @@ test.describe("editable previews", () => {
     await skyText.fill("A Bluesky-only update https://account.example/new");
     await expect(page.getByText("Custom text", { exact: true })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Use shared", exact: true })).toHaveCount(0);
-    const navigation = page.getByRole("region", { name: "Destinations", exact: true });
+    const navigation = page.getByRole("region", { name: "Channels", exact: true });
     // Destination tabs keep their own row; the active variant's actions share one row beneath it.
     const tabBounds = await composerDestinations(page)
       .getByRole("tab", { name: /@previewsky, Bluesky/ })

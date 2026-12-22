@@ -161,7 +161,7 @@ export async function authenticatePage(page: Page, token: string) {
 }
 
 export function composerDestinations(page: Page) {
-  return page.getByRole("region", { name: "Destinations", exact: true });
+  return page.getByRole("region", { name: "Channels", exact: true });
 }
 
 export async function clickComposerDeliveryAction(page: Page, name: string) {

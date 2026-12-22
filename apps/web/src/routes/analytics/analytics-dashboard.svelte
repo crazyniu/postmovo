@@ -1558,7 +1558,7 @@ FORM: Server-owned insights and content rows preserve source, period, sample, an
 							aria-hidden="true"
 						>
 							<span class="analytics-post">{m.common_post()}</span>
-							<span class="analytics-destination">{m.common_destinations()}</span>
+							<span class="analytics-destination">{m.postmovo_sidebar_channels()}</span>
 							<span class="analytics-engagement text-end">{m.analytics_summary_engagement()}</span>
 							<span class="analytics-views text-end">{m.analytics_visibility()}</span>
 							<span class="analytics-published hidden">{m.analytics_table_published()}</span>
