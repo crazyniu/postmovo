@@ -32,7 +32,7 @@
 
 	// Agents from the same maker share a guide family; others are matched by kind.
 	const families = [
-		['claude', 'claude-desktop', 'claude-code'],
+		['claude', 'claude-code'],
 		['chatgpt', 'codex'],
 		['grok', 'grok-bot'],
 		['vs-code', 'github-copilot'],
@@ -231,6 +231,11 @@
 							? 'The Bot reads your schedule with an api:read token; add api:write only when it should create drafts.'
 							: 'No API key needed. Sign in to PostMovo when the client asks and choose read-only or full access.'}
 						Details in the <a href={docs}>{agent.name} guide</a>.
+						{#if agent.moreDocs}
+							Also: {#each agent.moreDocs as more, index (more.docs)}{index ? ', ' : ''}<a
+									href={agentDocsUrl(more.docs)}>{more.name} guide</a
+								>{/each}.
+						{/if}
 					</p>
 				</div>
 				<div class="pm-box pm-step" use:reveal={{ delay: 100 }}>

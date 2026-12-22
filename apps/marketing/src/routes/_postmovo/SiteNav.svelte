@@ -79,8 +79,10 @@
 		{ href: docsLinks.mcp, ...t.resources.mcpSetup, icon: Plug },
 		{ href: localize('/contact'), ...t.resources.support, icon: LifeBuoy }
 	]);
-	// The menu shows the most-used agents; the rest are one click away on /agents.
-	const menuAgents = agents.slice(0, 8);
+	// The menu shows the most-used agents, one per logo; the rest are one click away on /agents.
+	const menuAgents = agents
+		.filter((agent, index) => agents.findIndex((other) => other.icon === agent.icon) === index)
+		.slice(0, 8);
 	const developerLinks = [
 		{ href: docsLinks.api, label: 'API' },
 		{ href: docsLinks.cli, label: 'CLI' },
