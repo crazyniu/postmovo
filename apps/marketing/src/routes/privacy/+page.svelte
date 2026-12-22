@@ -15,7 +15,7 @@
 
 <section class="section-pad">
 	<article class="reading-shell prose dark:prose-invert">
-		<p><strong>Effective date:</strong> December 16, 2026</p>
+		<p><strong>Effective date:</strong> December 22, 2026</p>
 		<h2>Who operates PostMovo</h2>
 		<p>
 			PostMovo is the operator and data controller for
@@ -51,11 +51,32 @@
 		</ul>
 		<h2>YouTube and Google user data</h2>
 		<p>
-			PostMovo uses YouTube API Services where the integration is available. We use authorized
-			channel IDs, display information, and authorization credentials to connect your selected
-			channel. We send the video, title, description and visibility you select to YouTube to perform
-			your requested upload. Supported features may retrieve video metadata, publication status, and
-			authorized analytics.
+			PostMovo uses YouTube API Services. When you connect a channel, Google asks you to allow each
+			use below. We read and change only the channel you connect, and only for the features you use:
+		</p>
+		<ul>
+			<li>
+				<strong>See your channel and videos:</strong> channel ID, name, picture and subscriber count,
+				your playlists, and the details and status of your videos.
+			</li>
+			<li>
+				<strong>Publish videos:</strong> we send YouTube the video, title, description, cover and visibility
+				you choose.
+			</li>
+			<li>
+				<strong>Manage videos and comments:</strong> we add captions, a playlist or a first comment when
+				you set them, show the comments on your videos, send, hide or delete a comment when you ask, and
+				delete a video from YouTube when you confirm it.
+			</li>
+			<li>
+				<strong>Read YouTube Analytics:</strong> views, watch time and similar numbers for the reports
+				you see.
+			</li>
+		</ul>
+		<p>
+			Members of your workspace see this data according to their role, and so do the apps and AI
+			assistants you connect to PostMovo. We store the access Google gives us encrypted, and share
+			YouTube data only with the providers that host PostMovo.
 		</p>
 		<p>
 			Use and transfer of information received from Google APIs is subject to the
@@ -73,9 +94,10 @@
 		<h2>Sharing, retention and your choices</h2>
 		<p>
 			We send data necessary for requested actions to the social networks you select. Cloudflare
-			helps deliver and protect the service. Social networks handle data under their own policies.
-			Providers and networks may process data in different countries. We may disclose data where
-			required by law or as permitted to address a security incident.
+			runs, delivers and protects the service, and Supabase hosts the database. Social networks
+			handle data under their own policies. Providers and networks may process data in different
+			countries. We may disclose data where required by law or as permitted to address a security
+			incident.
 		</p>
 		<p>
 			We retain information as needed to provide the service, resolve support and publishing issues,

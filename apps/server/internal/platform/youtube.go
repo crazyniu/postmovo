@@ -1453,12 +1453,14 @@ func youtubeSubscriberDescription(count string) string {
 	return count + " subscribers"
 }
 
+// PostMovo: Google reviews every scope and wants the fewest. The account-wide
+// "auth/youtube" adds nothing here, because youtubeCommentScope covers the same
+// calls. Channels connected earlier keep it in their stored grant.
 func youtubeScopes() []string {
 	return []string{
 		"https://www.googleapis.com/auth/youtube.readonly",
 		youtubeAnalyticsReadScope,
 		"https://www.googleapis.com/auth/youtube.upload",
-		"https://www.googleapis.com/auth/youtube",
 		youtubeCommentScope,
 	}
 }
