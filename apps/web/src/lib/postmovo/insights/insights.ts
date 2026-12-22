@@ -64,3 +64,40 @@ export function formatWatchTime(milliseconds: number): string {
 	if (minutes > 0) return rest > 0 ? `${minutes}m ${rest}s` : `${minutes}m`;
 	return `${rest}s`;
 }
+
+type PeriodAccount = {
+	metrics: Record<string, number>;
+	metric_metadata?: Record<
+		string,
+		{ unit?: string; aggregation?: string; period_start?: string; period_end?: string }
+	>;
+};
+export type ChannelNumber = { key: string; value: number; unit: string };
+
+const channelNumberOrder = [
+	'report_views',
+	'estimated_watch_time',
+	'average_view_duration',
+	'report_likes',
+	'report_comments',
+	'report_shares',
+	'subscribers_gained',
+	'subscribers_lost'
+];
+
+// What a network reports for the whole channel over its own period. Posts made
+// outside PostMovo count too, so these never mix with the summary's numbers.
+export function channelNumbers(
+	account: PeriodAccount | undefined
+): { numbers: ChannelNumber[]; start: string; end: string } | null {
+	const metadata = account?.metric_metadata ?? {};
+	const numbers = channelNumberOrder.flatMap((key) => {
+		const value = account?.metrics[key];
+		return value === undefined || !metadata[key]?.aggregation?.startsWith('reporting_period')
+			? []
+			: [{ key, value, unit: metadata[key].unit ?? 'count' }];
+	});
+	if (numbers.length === 0) return null;
+	const period = metadata[numbers[0].key];
+	return { numbers, start: period.period_start ?? '', end: period.period_end ?? '' };
+}
