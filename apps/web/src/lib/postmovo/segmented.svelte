@@ -27,7 +27,7 @@
 				class={[
 					'inline-flex h-7 items-center rounded-md px-2.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [@media(pointer:coarse)]:h-10 [@media(pointer:coarse)]:px-3',
 					value === option.value
-						? 'bg-foreground text-background'
+						? 'bg-muted text-foreground'
 						: 'text-muted-foreground hover:text-foreground'
 				]}
 				data-value={option.value}

@@ -605,7 +605,9 @@
 				{rangeLabel}
 			</h2>
 		</div>
-		<div class="ms-auto flex flex-wrap items-center gap-x-3 gap-y-2">
+		<div
+			class="ms-auto flex flex-wrap items-center gap-x-3 gap-y-2 max-sm:w-full max-sm:justify-between max-sm:gap-x-2"
+		>
 			<div class="flex items-center gap-1">
 				<Button
 					variant={undatedOpen ? 'secondary' : 'ghost'}
@@ -615,7 +617,7 @@
 					data-testid="calendar-undated-toggle"
 					><ThemeIcon
 						role="file"
-						class="size-4"
+						class="size-4 max-sm:hidden"
 					/>{m.postmovo_calendar_no_date()}{#if undated.length}<span
 							class="rounded-full bg-primary/10 px-1.5 text-xs font-semibold text-primary tabular-nums"
 							>{undated.length}</span
@@ -625,10 +627,9 @@
 					<DropdownMenu.Trigger>
 						{#snippet child({ props })}
 							<Button {...props} variant="ghost" size="sm" data-testid="calendar-status"
-								><ThemeIcon role="filter" class="size-4" />{statusLabel}<ThemeIcon
-									role="chevron-down"
-									class="size-4"
-								/></Button
+								><ThemeIcon role="filter" class="size-4" /><span
+									class={status === 'all' ? 'max-sm:sr-only' : undefined}>{statusLabel}</span
+								><ThemeIcon role="chevron-down" class="size-4 max-sm:hidden" /></Button
 							>
 						{/snippet}
 					</DropdownMenu.Trigger>

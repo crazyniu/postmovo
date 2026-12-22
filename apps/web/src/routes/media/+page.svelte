@@ -355,7 +355,7 @@
 >
 	{#snippet actions()}
 		{#if canUpload}
-			<Button class="gap-2" onclick={() => openUpload()}>
+			<Button variant="focal" class="gap-2" onclick={() => openUpload()}>
 				<ThemeIcon role="add" class="size-4" />
 				{m.media_picker_add_media()}
 			</Button>

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
 	greetingFor,
 	hourInZone,
-	startHiddenKey,
+	startFinishedKey,
 	startProgress,
 	startSteps,
 	upNextEntries
@@ -68,7 +68,7 @@ describe('home', () => {
 	});
 
 	it('remembers a hidden guide per workspace', () => {
-		expect(startHiddenKey('w1')).toBe('postmovo.home.start.hidden.w1');
-		expect(startHiddenKey('w2')).not.toBe(startHiddenKey('w1'));
+		expect(startFinishedKey('w1')).toBe('postmovo.home.start.hidden.w1');
+		expect(startFinishedKey('w2')).not.toBe(startFinishedKey('w1'));
 	});
 });

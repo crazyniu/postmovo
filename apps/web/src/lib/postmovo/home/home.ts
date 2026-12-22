@@ -62,6 +62,6 @@ export function startProgress(steps: readonly Pick<StartStep, 'done'>[]) {
 	};
 }
 
-export function startHiddenKey(workspaceId: string): string {
+export function startFinishedKey(workspaceId: string): string {
 	return `postmovo.home.start.hidden.${workspaceId}`;
 }

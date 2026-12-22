@@ -363,14 +363,14 @@
 					value={channel}
 					options={channelOptions}
 					ariaLabel={m.postmovo_sidebar_channels()}
-					class="w-full sm:w-56"
+					class="min-w-0 flex-1 basis-36 sm:w-56 sm:flex-none sm:basis-auto"
 					onValueChange={(value) => setParam('channel', value)}
 				/>
 				<AppSelect
 					value={show}
 					options={showOptions}
 					ariaLabel={m.postmovo_community_show()}
-					class="w-full sm:w-44"
+					class="min-w-0 flex-1 basis-36 sm:w-44 sm:flex-none sm:basis-auto"
 					onValueChange={(value) => setParam('show', value)}
 				/>
 				{#if canEdit && unansweredIds.length > 0}

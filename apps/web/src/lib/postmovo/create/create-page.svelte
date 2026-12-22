@@ -214,6 +214,7 @@
 <PageContainer
 	title={m.common_create()}
 	themeIconRole="idea"
+	headerActionLayout="inline"
 	{loading}
 	loadingLayout="list"
 	contentLayout={view === 'board' ? 'fill' : 'document'}

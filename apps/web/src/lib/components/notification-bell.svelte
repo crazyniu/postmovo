@@ -120,7 +120,7 @@
 		<ThemeIcon role="notification" class="size-4" />
 		{#if unreadCount > 0}
 			<span
-				class="absolute -end-1 top-0 min-w-4 rounded-full bg-primary px-1 text-center text-[10px] leading-4 font-semibold text-primary-foreground ring-2 ring-background md:-end-1.5 md:-top-1"
+				class="absolute end-1 top-1 min-w-4 rounded-full bg-primary px-1 text-center text-[10px] leading-4 font-semibold text-primary-foreground ring-2 ring-background md:-end-1.5 md:-top-1 [@media(pointer:coarse)]:end-1 [@media(pointer:coarse)]:top-1"
 				aria-hidden="true">{unreadCount > 99 ? '99+' : unreadCount}</span
 			>
 		{/if}

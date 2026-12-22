@@ -219,7 +219,7 @@
 				{#snippet items()}<ObjectMenuEntries kind="dropdown" entries={pageEntries} />{/snippet}
 			</OverflowMenu>
 			{#if canEdit && hasDomain}
-				<Button intent="primary" onclick={() => edit()}>
+				<Button variant="focal" onclick={() => edit()}>
 					<ThemeIcon role="add" class="size-4" />
 					{m.links_new()}
 				</Button>

@@ -15,7 +15,7 @@
 	import { ui } from '#lib/stores/ui.svelte.ts';
 	import { showToast } from '#lib/toast.ts';
 	import { agentsGuideURL, mcpServerURL } from './guide.ts';
-	import { startHiddenKey, startProgress, startSteps, type StartStep } from './home.ts';
+	import { startFinishedKey, startProgress, startSteps, type StartStep } from './home.ts';
 
 	type Channel = Pick<
 		SocialAccount,
@@ -58,22 +58,25 @@
 	);
 	const progress = $derived(startProgress(steps));
 
-	function storedHidden(id: string) {
+	function storedFinished(id: string) {
 		try {
-			return Boolean(id) && localStorage.getItem(startHiddenKey(id)) === '1';
+			return Boolean(id) && localStorage.getItem(startFinishedKey(id)) === '1';
 		} catch {
 			return false;
 		}
 	}
-	let hidden = $derived(storedHidden(workspaceId));
-	function hide() {
-		hidden = true;
+	// A finished guide leaves Home. The note keeps it from flashing on the next
+	// visit while the steps load; a step that opens again brings it back.
+	const finished = $derived(ready ? progress.complete : storedFinished(workspaceId));
+	$effect(() => {
+		if (!ready || !workspaceId) return;
 		try {
-			localStorage.setItem(startHiddenKey(workspaceId), '1');
+			if (progress.complete) localStorage.setItem(startFinishedKey(workspaceId), '1');
+			else localStorage.removeItem(startFinishedKey(workspaceId));
 		} catch {
-			// Private windows may refuse storage; the section then returns on reload.
+			// Private windows may refuse storage; the guide then shows while loading.
 		}
-	}
+	});
 
 	function stepTitle(step: StartStep) {
 		if (step.id === 'channels') return m.postmovo_home_channels_title();
@@ -114,7 +117,7 @@
 	}
 </script>
 
-{#if !(hidden && progress.complete)}
+{#if !finished}
 	<section aria-labelledby="home-start-title" data-testid="home-start">
 		<div class="flex min-h-9 flex-wrap items-center gap-x-3 gap-y-1">
 			<h2 id="home-start-title" class="font-semibold">{m.postmovo_home_start_title()}</h2>
@@ -135,17 +138,6 @@
 						style:width={`${progress.percent}%`}
 					></span>
 				</span>
-			{/if}
-			{#if ready && progress.complete}
-				<Button
-					variant="ghost"
-					size="sm"
-					class="ms-auto min-h-11 text-muted-foreground md:min-h-8"
-					data-testid="home-start-hide"
-					onclick={hide}
-				>
-					{m.common_hide()}
-				</Button>
 			{/if}
 		</div>
 
