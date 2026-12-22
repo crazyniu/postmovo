@@ -391,7 +391,7 @@ func (h *ConnectLinksHandler) start(ctx context.Context, input *StartConnectInpu
 	if !slices.Contains(strings.Fields(link.Platforms), name) || !h.platformAvailable(ctx, name) {
 		return nil, huma.Error400BadRequest("This network isn't available here.")
 	}
-	if err := h.oauth.ensureCanStartAccountConnection(ctx, link.WorkspaceID, link.CreatedByID); err != nil {
+	if err := h.oauth.ensureCanStartAccountConnection(ctx, link.WorkspaceID, link.CreatedByID, name); err != nil {
 		return nil, err
 	}
 	adapter, err := h.oauth.getProvider(name, "")
