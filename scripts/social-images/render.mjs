@@ -93,13 +93,7 @@ function providerSlug(entry) {
 }
 
 function logoPath(entry) {
-  const provider = providerSlug(entry);
-  const service = entry.path
-    .match(
-      /^\/self-hosting\/(casaos|coolify|docker-run|dockge|dokploy|nixos|portainer|zimaos)$/,
-    )?.[1]
-    ?.replace("docker-run", "docker");
-  const slug = provider || service;
+  const slug = providerSlug(entry);
   if (!slug) return undefined;
   for (const extension of ["svg", "png"]) {
     const path = join(root, `assets/logos/${slug}.${extension}`);

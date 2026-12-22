@@ -70,7 +70,7 @@ From the Synology community guide and support load:
 ## Distribution and docs
 
 - Image: add PostgreSQL 17 server binaries for the bundled mode.
-- Compose templates (Umbrel, CasaOS, ZimaOS, Coolify, Dokploy, Portainer, Dockge, docker-compose.yml): bundled PostgreSQL by default, external PostgreSQL documented.
+- The Compose file (`docker-compose.yml`): bundled PostgreSQL by default, external PostgreSQL documented.
 - Docs: install, upgrade from v7, backups, external PostgreSQL, settings reference, troubleshooting. Marketing and README stop promising a single binary with a single file database.
 
 ## Production

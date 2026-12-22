@@ -61,8 +61,6 @@ Recovery pages share `packages/ui/src/lib/recovery.css`. Bundle-free HTML and MC
 
 Keep deployable projects in `apps/`, shared runtime code in `packages/`, browser suites in `tests/`, deployment files in `deploy/`, and repository manifests in `config/`. Public Go module names and root task scopes do not change when source folders move. Keep community policies in `.github/`, and browser configurations with their test suites. Keep `PRODUCT.md` and `DESIGN.md` at the root for design-tool discovery. Local review reports and screenshots are ignored; commit maintained acceptance inputs with their owning tests or design sources.
 
-Keep third-party deployment packaging under `deploy/<platform>/`. If a platform requires its manifest at the repository root, use a dedicated wrapper repository instead of adding another root file here.
-
 Public marketing speaks to Cloud customers creating content and running a business. Automation and self-hosting setup belong in the documentation, not duplicate marketing pages. The site is PostMovo's own: its pages live in `apps/marketing/src/routes/_postmovo/`, and `publicPaths` in its `site.ts` lists every page. The build fails when it holds another page, so an upstream page brought back by a sync has to be deleted. Keep removed public routes out of the route manifest and maintain their deliberate redirects in `apps/marketing/static/_redirects`.
 
 Install marketing module-download recovery in the client `init` hook, before hydration imports run. A layout mount callback cannot recover failures that precede its own mount.
