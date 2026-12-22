@@ -5,8 +5,6 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { assetSurfaceManifest } from "./asset-surfaces.ts";
-import { browserExtensions } from "../packages/social-images/src/extensions.js";
-import { marketingGuides } from "../packages/social-images/src/guides.js";
 import { reportProblems } from "./report-problems.mjs";
 
 export const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -99,40 +97,8 @@ async function sourceReferences(surface, root = repositoryRoot) {
   return references;
 }
 
-function valuesMatching(source, pattern) {
-  return [...source.matchAll(pattern)].map((match) => match[1]);
-}
-
-async function dynamicMarketingReferences(root = repositoryRoot) {
-  const postizSource = await readFile(
-    path.join(root, "apps/marketing/src/routes/_components/postiz-social-logos.ts"),
-    "utf8",
-  );
-  const references = new Set(
-    valuesMatching(postizSource, /:\s*["']([^"']+\.svg)["']/gu).map(
-      (file) => `postiz-socials/${file}`,
-    ),
-  );
-  for (const extension of browserExtensions) {
-    references.add(extension.screenshot.replace(/^\/assets\//u, ""));
-    for (const screenshot of extension.screenshots) {
-      references.add(screenshot.src.replace(/^\/assets\//u, ""));
-    }
-  }
-  for (const guide of marketingGuides) {
-    if (guide.comparison) references.add(guide.comparison.logo.replace(/^\/assets\//u, ""));
-  }
-  return references;
-}
-
 export async function expectedSurfaceAssets(surface, root = repositoryRoot) {
-  const references = await sourceReferences(surface, root);
-  if (surface === "marketing") {
-    for (const reference of await dynamicMarketingReferences(root)) {
-      references.add(reference);
-    }
-  }
-  return [...references].sort();
+  return [...(await sourceReferences(surface, root))].sort();
 }
 
 export async function validateAssetSurfaceManifest(

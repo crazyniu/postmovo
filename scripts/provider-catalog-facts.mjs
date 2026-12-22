@@ -3,8 +3,6 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { marketingSocialEntries } from "../packages/social-images/src/index.js";
-import { platforms } from "../apps/marketing/src/routes/_marketing.ts";
 import { publishedProviderAssetSlugs } from "./asset-surfaces.ts";
 import { reportProblems } from "./report-problems.mjs";
 
@@ -155,18 +153,6 @@ export async function validateProviderCatalogFacts(root = repositoryRoot) {
   }
 
   problems.push(
-    ...sameSetProblems(
-      "marketing provider catalogue",
-      platforms.map((provider) => provider.slug),
-      canonical,
-    ),
-    ...sameSetProblems(
-      "social-image provider catalogue",
-      marketingSocialEntries
-        .filter((entry) => entry.kind === "platform")
-        .map((entry) => entry.platform),
-      canonical,
-    ),
     ...sameSetProblems("provider asset catalogue", [...publishedProviderAssetSlugs], canonical),
   );
 

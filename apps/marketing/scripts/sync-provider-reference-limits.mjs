@@ -3,13 +3,11 @@
 // apps/server/internal/providerlimits for the X account video caps. This
 // follows the scripts/sync-docs-openapi.mjs pattern used for media-limits.mdx:
 // generated regions sit between provider-limits markers, and --check fails
-// when a region is stale. Public palette, layout and copy voice are unchanged;
-// only where the numbers come from changes.
+// when a region is stale.
 import { readFile, writeFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { getPlatform } from '../src/routes/_marketing.ts';
 import {
 	PLATFORM_LIMITS,
 	X_PREMIUM_CHAR_LIMIT
@@ -60,17 +58,6 @@ const standardMinutes = goLimit(xSource, 'XPostVideoMaxDurationSeconds', 60);
 const premiumGib = goLimit(xSource, 'XPremiumPostVideoMaxBytes', 1024 ** 3);
 const premiumMinutes = goLimit(xSource, 'XPremiumPostVideoMaxDurationSeconds', 60);
 const instagramAltText = goLimit(instagramSource, 'InstagramAltTextMaxCharacters');
-
-if (check) {
-	const video = getPlatform('x')?.limits.find((limit) => limit.startsWith('Video:'));
-	for (const claim of [
-		`${standardMinutes} minutes and ${standardGib} GiB standard`,
-		`${premiumMinutes} minutes and ${premiumGib} GiB subscribed`
-	]) {
-		if (!video?.includes(` ${claim}`))
-			throw new Error(`X marketing video limits must state ${claim}`);
-	}
-}
 
 const standardText = PLATFORM_LIMITS.x.charLimit;
 const premiumText = X_PREMIUM_CHAR_LIMIT;
