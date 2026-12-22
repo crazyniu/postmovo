@@ -281,6 +281,17 @@ export interface PostVariantAccountIdentity {
   avatar_url?: string;
 }
 
+/** Whether a published post can be deleted from its network, and any deletion asked for. */
+export interface NetworkDeletion {
+  at?: string;
+  error_code?: string;
+  error_message?: string;
+  reconnect_required: boolean;
+  state?: string;
+  supported: boolean;
+  unsupported_reason?: string;
+}
+
 /**
  * A post's variant for one account, with its status, provider result (`external_id`, `external_url`), and error fields. The API calls it a rendition.
  */
@@ -312,6 +323,7 @@ export interface PostVariant {
   error_http_status?: number;
   error_retry_at?: string;
   error_retryable?: boolean;
+  network_deletion?: NetworkDeletion;
 }
 
 /**
@@ -423,6 +435,7 @@ export interface SocialAccount {
   alias?: string;
   instance_url?: string;
   is_active?: boolean;
+  needs_reconnect?: boolean;
   limit_profile?: string;
   messaging_supported?: boolean;
   messages_enabled?: boolean;

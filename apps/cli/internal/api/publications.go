@@ -265,6 +265,18 @@ type RenditionAccountIdentity struct {
 	AvatarURL   string `json:"avatar_url,omitempty"`
 }
 
+// NetworkDeletion tells whether a published post can be deleted from its
+// network, and any deletion asked for.
+type NetworkDeletion struct {
+	At                string `json:"at,omitempty"`
+	ErrorCode         string `json:"error_code,omitempty"`
+	ErrorMessage      string `json:"error_message,omitempty"`
+	ReconnectRequired bool   `json:"reconnect_required"`
+	State             string `json:"state,omitempty"`
+	Supported         bool   `json:"supported"`
+	UnsupportedReason string `json:"unsupported_reason,omitempty"`
+}
+
 type Rendition struct {
 	Account          *RenditionAccountIdentity `json:"account,omitempty"`
 	ID               string                    `json:"id"`
@@ -293,6 +305,7 @@ type Rendition struct {
 	ErrorRetryable   bool                      `json:"error_retryable"`
 	ErrorRetryAt     string                    `json:"error_retry_at,omitempty"`
 	ErrorAction      string                    `json:"error_action,omitempty"`
+	NetworkDeletion  *NetworkDeletion          `json:"network_deletion,omitempty"`
 }
 
 type ListPublicationsInput struct {

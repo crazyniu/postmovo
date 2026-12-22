@@ -21,6 +21,7 @@ type SocialAccount struct {
 	AccountAvatarURL       string `json:"account_avatar_url"`
 	InstanceURL            string `json:"instance_url"`
 	IsActive               bool   `json:"is_active"`
+	NeedsReconnect         bool   `json:"needs_reconnect,omitempty"`
 	ThreadRepliesSupported bool   `json:"thread_replies_supported"`
 	// messaging_supported and messages_enabled are deprecated
 	// compatibility shims (use GET /account-features), but the server

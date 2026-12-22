@@ -120,7 +120,7 @@ export type {
   PostVariantStatus,
   UpdatePostInput,
 } from "./types.js";
-export type { MediaSummary, ProviderDelivery, RepostOverride } from "./types.js";
+export type { MediaSummary, NetworkDeletion, ProviderDelivery, RepostOverride } from "./types.js";
 export { SDK_VERSION } from "./version.js";
 export type {
   ContentProfile,
