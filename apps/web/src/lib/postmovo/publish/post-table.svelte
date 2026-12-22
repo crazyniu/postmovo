@@ -120,7 +120,7 @@
 							}}
 						>
 							<span class="relative shrink-0">
-								<PostThumbnail {publication} class="block size-9">
+								<PostThumbnail {publication} class="size-9">
 									{#snippet fallback()}
 										{#if video}<span class="block size-9 rounded-lg border bg-foreground/70"
 											></span>{/if}

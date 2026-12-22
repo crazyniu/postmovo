@@ -18,7 +18,7 @@
 </script>
 
 {#if media && !mediaMissing}
-	<span class="shrink-0 overflow-hidden rounded-lg border bg-muted {className}">
+	<span class="block shrink-0 overflow-hidden rounded-lg border bg-muted {className}">
 		{#if media.poster_thumbnail_url}
 			<img
 				src={getAuthenticatedMediaURL(media.poster_thumbnail_url)}

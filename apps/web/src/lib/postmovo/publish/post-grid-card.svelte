@@ -85,7 +85,7 @@
 	>
 		{#if thumb}
 			<span class="relative shrink-0">
-				<PostThumbnail {publication} class="block size-14">
+				<PostThumbnail {publication} class="size-14">
 					{#snippet fallback()}
 						{#if video}<span class="block size-14 rounded-lg border bg-foreground/70"></span>{/if}
 					{/snippet}
