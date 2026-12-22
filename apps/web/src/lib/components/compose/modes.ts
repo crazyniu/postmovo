@@ -10,9 +10,16 @@ export const COMPOSER_MODE_KEYS = ['post', 'thread'] as const;
 
 const VIDEO_METADATA_PLATFORMS = new Set(['youtube', 'peertube']);
 
-// Every post on these networks needs a picture or a video, so a comment sent as
-// a second segment is refused. The server posts the setting once the post is live.
-const COMMENT_SETTING_PLATFORMS = new Set(['instagram', 'youtube']);
+// The server posts the comment setting on these networks once the post is live.
+// Sent as a second segment, the comment is checked as a post of its own and is
+// refused whenever the format needs a picture or a video.
+const COMMENT_SETTING_PLATFORMS = new Set([
+	'devnull',
+	'facebook',
+	'instagram',
+	'linkedin',
+	'youtube'
+]);
 
 // The composer fills these from the shared post link, and the settings dialog
 // hides them while that link exists, so a format that rejects them must not

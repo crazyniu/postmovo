@@ -32,7 +32,12 @@
 	let instagram = $derived(provider?.platform === 'instagram');
 	const zernio = $derived(provider?.zernio_available);
 	const native = $derived(provider && providerHasNativeConnection(provider));
-	let instagramModes = $derived(provider?.configured_connection_modes ?? ['oauth']);
+	// Only the ways this server can use: a method that cannot work is no choice.
+	const instagramModes = $derived(
+		(['instagram_login', 'oauth'] as const).filter((mode) =>
+			(provider?.configured_connection_modes ?? ['oauth']).includes(mode)
+		)
+	);
 </script>
 
 <Dialog.Root bind:open>
@@ -60,14 +65,12 @@
 		{#if instagram || zernio}
 			<div class="grid min-w-0 gap-2">
 				{#if native && instagram}
-					{#each ['instagram_login', 'oauth'] as const as mode (mode)}
+					{#each instagramModes as mode, index (mode)}
 						{@const direct = mode === 'instagram_login'}
-						{@const available = instagramModes.includes(mode)}
 						<Button
 							multiline
-							variant={direct ? 'default' : 'outline'}
+							variant={index === 0 ? 'default' : 'outline'}
 							class="min-h-11 w-full items-start gap-3 px-3 py-2.5 text-start"
-							disabled={!available}
 							onclick={() => onConfirm(mode)}
 						>
 							<PlatformIcon platform={direct ? 'instagram' : 'facebook'} class="mt-0.5 size-4" />
@@ -80,9 +83,6 @@
 										? m.accounts_instagram_direct_description()
 										: m.accounts_instagram_facebook_description()}
 								</span>
-								{#if !available}
-									<span class="block text-xs">{m.accounts_instagram_method_unavailable()}</span>
-								{/if}
 							</span>
 						</Button>
 					{/each}

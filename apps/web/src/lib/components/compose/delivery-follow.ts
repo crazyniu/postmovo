@@ -1,0 +1,53 @@
+import { deliveryOutcomeBucket } from '#lib/delivery-outcome.ts';
+import type { DeliveryOutcome } from './composer-host';
+
+const FIRST_WAIT_MS = 2_000;
+const LONGEST_WAIT_MS = 15_000;
+const STOP_AFTER_MS = 10 * 60_000;
+
+function pause(ms: number, signal: AbortSignal): Promise<void> {
+	return new Promise((resolve) => {
+		const done = () => {
+			clearTimeout(timer);
+			signal.removeEventListener('abort', done);
+			resolve();
+		};
+		const timer = setTimeout(done, ms);
+		signal.addEventListener('abort', done, { once: true });
+	});
+}
+
+/**
+ * Reads the stored result of a publish until every destination has finished.
+ * Publishing runs in the background, so the first answer always says "pending".
+ */
+export async function followDelivery(input: {
+	outcomes: DeliveryOutcome[];
+	read: (signal: AbortSignal) => Promise<DeliveryOutcome[]>;
+	onChange: (outcomes: DeliveryOutcome[]) => void;
+	signal: AbortSignal;
+}): Promise<void> {
+	let outcomes = input.outcomes;
+	let wait = FIRST_WAIT_MS;
+	let waited = 0;
+	while (
+		waited < STOP_AFTER_MS &&
+		outcomes.some((outcome) => deliveryOutcomeBucket(outcome) === 'pending')
+	) {
+		await pause(wait, input.signal);
+		if (input.signal.aborted) return;
+		waited += wait;
+		wait = Math.min(wait * 1.5, LONGEST_WAIT_MS);
+		let stored: DeliveryOutcome[];
+		try {
+			stored = await input.read(input.signal);
+		} catch {
+			// A missed read is not a failed post: keep what is shown and read again.
+			continue;
+		}
+		if (input.signal.aborted) return;
+		const byID = new Map(stored.map((outcome) => [outcome.id, outcome]));
+		outcomes = outcomes.map((outcome) => byID.get(outcome.id) ?? outcome);
+		input.onChange(outcomes);
+	}
+}

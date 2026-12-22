@@ -50,32 +50,35 @@ describe('publication composer payloads', () => {
 			settings: { mentions: { version: 1, spans: [] } }
 		});
 	});
-	it.each(['youtube', 'instagram'])('keeps a %s first comment on its video', (platform) => {
-		const video = { id: 'video', mimeType: 'video/mp4', altText: '' };
-		const payload = buildPublicationPayload({
-			mode: 'post',
-			workspaceId: 'ws',
-			accounts: [{ id: 'channel', platform }],
-			fields: { postText: 'A new video' },
-			media: [],
-			segments: [
-				{
-					id: 'source',
-					content: 'A new video',
-					media: [video],
-					settingsByAccount: {
-						channel: { first_comment: 'What should we make next?' }
+	it.each(['youtube', 'instagram', 'facebook', 'linkedin'])(
+		'keeps a %s first comment on its video',
+		(platform) => {
+			const video = { id: 'video', mimeType: 'video/mp4', altText: '' };
+			const payload = buildPublicationPayload({
+				mode: 'post',
+				workspaceId: 'ws',
+				accounts: [{ id: 'channel', platform }],
+				fields: { postText: 'A new video' },
+				media: [],
+				segments: [
+					{
+						id: 'source',
+						content: 'A new video',
+						media: [video],
+						settingsByAccount: {
+							channel: { first_comment: 'What should we make next?' }
+						}
 					}
-				}
-			]
-		});
-		const segments = payload.renditions[0].segments;
-		expect(segments).toHaveLength(1);
-		expect(segments[0]).toMatchObject({
-			media: [{ media_id: 'video' }],
-			settings: { first_comment: 'What should we make next?' }
-		});
-	});
+				]
+			});
+			const segments = payload.renditions[0].segments;
+			expect(segments).toHaveLength(1);
+			expect(segments[0]).toMatchObject({
+				media: [{ media_id: 'video' }],
+				settings: { first_comment: 'What should we make next?' }
+			});
+		}
+	);
 	it('preserves selected mentions and exact text in a single canonical post', () => {
 		const body = ' 🚀 Hi @alice\n\n';
 		const mentions = {
@@ -393,18 +396,15 @@ describe('publication composer payloads', () => {
 				}
 			});
 
-			expect(payload.renditions[0].segments).toHaveLength(2);
+			expect(payload.renditions[0].segments).toHaveLength(1);
+			expect(payload.renditions[0].segments[0].settings).toMatchObject({
+				first_comment: 'Read the full changelog.'
+			});
 			expect(payload.renditions[0].segments[0].media[0]).toMatchObject({
 				media_id: 'image-1',
 				settings: { tagged_user_ids: 'person-1, person-2' }
 			});
 			expect(payload.renditions[0].segments[0].media[0].alt_text).toBe(altText || undefined);
-			expect(payload.renditions[0].segments[1]).toMatchObject({
-				publication_segment_id: 'segment-1',
-				body: 'Read the full changelog.',
-				settings: {},
-				media: []
-			});
 		}
 	);
 
@@ -459,15 +459,13 @@ describe('publication composer payloads', () => {
 		});
 
 		expect(payload.segments).toHaveLength(2);
-		expect(payload.renditions[0].segments).toHaveLength(2);
+		expect(payload.renditions[0].segments).toHaveLength(1);
 		expect(payload.renditions[0].segments[0].body).toBe('First\n\nHi @guest');
 		expect(payload.renditions[0].segments[0].source_overrides).toEqual([
 			{ publication_segment_id: 'segment-1', media_inherited: true },
 			{ publication_segment_id: 'segment-2', media_inherited: true }
 		]);
-		expect(payload.renditions[0].segments[1].settings).toEqual({
-			mentions: { version: 1, spans: [] }
-		});
+		expect(payload.renditions[0].segments[0].settings).toMatchObject({ first_comment: 'Thanks!' });
 	});
 });
 

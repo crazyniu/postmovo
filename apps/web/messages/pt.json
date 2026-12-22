@@ -3812,7 +3812,6 @@
 	"accounts_instagram_direct_description": "Inicia sessão diretamente. Não precisas de uma Página do Facebook.",
 	"accounts_instagram_facebook": "Continuar com o Facebook",
 	"accounts_instagram_facebook_description": "Inicia sessão com o Facebook para escolher uma conta do Instagram ligada a uma Página que geres.",
-	"accounts_instagram_method_unavailable": "Este método não está configurado neste servidor.",
 	"accounts_instagram_direct_app": "Instagram (acesso direto)",
 	"inbox_updates_reconnecting": "As atualizações da caixa de entrada estão a voltar a ligar-se. As suas mensagens guardadas continuam disponíveis.",
 	"messages_new_messages": "Novas mensagens",

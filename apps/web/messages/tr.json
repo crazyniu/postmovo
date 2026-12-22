@@ -3812,7 +3812,6 @@
 	"accounts_instagram_direct_description": "Doğrudan giriş yapın. Facebook Sayfası gerekmez.",
 	"accounts_instagram_facebook": "Facebook ile devam et",
 	"accounts_instagram_facebook_description": "Yönettiğiniz bir Sayfaya bağlı Instagram hesabını seçmek için Facebook ile giriş yapın.",
-	"accounts_instagram_method_unavailable": "Bu yöntem bu sunucuda ayarlanmamış.",
 	"accounts_instagram_direct_app": "Instagram (doğrudan giriş)",
 	"inbox_updates_reconnecting": "Gelen kutusu güncellemeleri yeniden bağlanıyor. Kayıtlı mesajlarınız kullanılabilir durumda.",
 	"messages_new_messages": "Yeni mesajlar",

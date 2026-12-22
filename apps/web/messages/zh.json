@@ -3812,7 +3812,6 @@
 	"accounts_instagram_direct_description": "直接登录，无需 Facebook 公共主页。",
 	"accounts_instagram_facebook": "使用 Facebook 继续",
 	"accounts_instagram_facebook_description": "登录 Facebook，选择与您管理的公共主页关联的 Instagram 账号。",
-	"accounts_instagram_method_unavailable": "此服务器尚未配置此方式。",
 	"accounts_instagram_direct_app": "Instagram（直接登录）",
 	"inbox_updates_reconnecting": "正在重新连接收件箱更新。已保存的消息仍然可用。",
 	"messages_new_messages": "新消息",
