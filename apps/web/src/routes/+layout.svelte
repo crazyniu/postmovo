@@ -193,7 +193,6 @@
 	];
 
 	const standaloneRoutes = [
-		'/draft-import',
 		'/onboarding',
 		'/checkout',
 		'/verify-email',
@@ -287,8 +286,7 @@
 			Boolean(paddleTransactionIDFromSearchParams(page.url.searchParams))
 	);
 	let isPublicRoute = $derived(
-		currentPath === '/draft-import' ||
-			isErrorRoute ||
+		isErrorRoute ||
 			isPublicProfileRoute ||
 			isPublicCheckoutTransactionRoute ||
 			publicRoutes.some((route) => currentPath.startsWith(route))
@@ -313,7 +311,6 @@
 	let routeSkipsWorkspaceBootstrap = $derived(
 		currentPath === '/onboarding' ||
 			currentPath === '/invite' ||
-			currentPath === '/draft-import' ||
 			currentPath === '/checkout' ||
 			currentPath === '/ownership-transfer' ||
 			isOrganizationOwnershipRoute ||
@@ -361,7 +358,6 @@
 	}
 
 	let pendingRedirect = $derived.by(() => {
-		if (currentPath === '/draft-import') return null;
 		if (authState.isLoading) return null;
 		if (authState.initializationError) return null;
 
@@ -664,13 +660,9 @@
 			enabled={!isPreviewRoute &&
 				!isPublicProfileRoute &&
 				!publicRoutes.some((route) => currentPath.startsWith(route)) &&
-				![
-					'/onboarding',
-					'/checkout',
-					'/ownership-transfer',
-					'/draft-import',
-					'/legal-acceptance'
-				].includes(currentPath)}
+				!['/onboarding', '/checkout', '/ownership-transfer', '/legal-acceptance'].includes(
+					currentPath
+				)}
 		/>
 		<NavigationProgress />
 		<!-- PostMovo fork: keep customers out of hidden areas. -->

@@ -86,8 +86,6 @@ Each social network has one self-hosting integration guide. Keep shared credenti
 
 When public copy links to Zernio itself (its homepage, sign-up or a general mention), use the affiliate link `https://zernio.link/rodrigo-dias` and label it as an affiliate link in the text. Keep direct URLs for Zernio's API, documentation, dashboard pages and brand sources, and never route product sign-in through the affiliate link.
 
-Free-tool draft transfer uses `@openpost/draft-transfer`. Keep content and files out of URLs and telemetry. The browser receiver verifies origin, opener and token; uploads resume through the media adapter with an actor and Workspace receipt. Import into a fresh composer, retain the transfer until the draft saves, and keep publishing explicit.
-
 ## Engineering invariants
 
 - SvelteKit builds the interface; Go embeds it into one binary. Echo serves HTTP, Huma owns OpenAPI, and Bun ORM owns database access. PostgreSQL is the only database; the container image bundles one for self-hosting, and `internal/sqliteimport` alone reads v7 SQLite files.

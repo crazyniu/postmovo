@@ -54,16 +54,8 @@ const chromiumUse = {
   },
 };
 
-// The handoff suite also needs the marketing artifact, so CI runs it apart.
-// Shard the core suite with Playwright's native `--shard`.
-const suite = process.env.OPENPOST_APP_E2E_SUITE;
-if (suite && suite !== "core" && suite !== "handoff")
-  throw new Error("Unknown application browser suite");
-
 export default defineConfig({
   testDir: ".",
-  ...(suite === "handoff" ? { testMatch: "tool-draft-handoff.spec.ts" } : {}),
-  ...(suite === "core" ? { testIgnore: "tool-draft-handoff.spec.ts" } : {}),
   outputDir: `${repositoryRoot}/test-results`,
   fullyParallel: true,
   workers,

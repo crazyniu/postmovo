@@ -126,7 +126,6 @@
         "@noble/hashes": "1.8.0",
         "@openpost/api-contract": "workspace:*",
         "@openpost/dither": "workspace:*",
-        "@openpost/draft-transfer": "workspace:*",
         "@openpost/editor-shared": "workspace:*",
         "@openpost/plan-catalog": "workspace:*",
         "@openpost/platform-text": "workspace:*",
@@ -226,12 +225,6 @@
       "version": "0.1.0",
       "devDependencies": {
         "typescript": "^5.9.3",
-      },
-    },
-    "packages/draft-transfer": {
-      "name": "@openpost/draft-transfer",
-      "dependencies": {
-        "zod": "^4.6.7",
       },
     },
     "packages/editor-shared": {
@@ -1078,8 +1071,6 @@
     "@openpost/dither": ["@openpost/dither@workspace:packages/dither"],
 
     "@openpost/docs": ["@openpost/docs@workspace:apps/docs"],
-
-    "@openpost/draft-transfer": ["@openpost/draft-transfer@workspace:packages/draft-transfer"],
 
     "@openpost/editor-shared": ["@openpost/editor-shared@workspace:packages/editor-shared"],
 

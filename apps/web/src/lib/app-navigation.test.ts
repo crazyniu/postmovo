@@ -116,7 +116,6 @@ describe('review-only approver access', () => {
 			['/workflows', null],
 			['/workflows/reposts', null],
 			['/accounts', null],
-			['/draft-import', null],
 			['/settings', null],
 			['/settings', 'general'],
 			['/settings', 'members'],
