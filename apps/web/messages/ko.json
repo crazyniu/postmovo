@@ -1187,7 +1187,6 @@
 	"publication_copy_as_draft": "임시저장으로 복사",
 	"publication_copying": "복사 중",
 	"publication_copy_failed": "이 게시물을 복사하지 못했습니다. 다시 시도하세요.",
-	"publication_delivery_target": "대상 {target}",
 	"common_queued": "대기 중",
 	"publication_delivery_submitted": "제출됨",
 	"publication_delivery_awaiting_user": "TikTok에서 게시를 완료하세요",

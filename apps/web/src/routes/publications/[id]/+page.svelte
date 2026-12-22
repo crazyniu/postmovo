@@ -42,7 +42,7 @@
 	import { ui } from '#lib/stores/ui.svelte.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { timeLocale } from '#lib/postmovo/preferences/personal.svelte.ts';
-	import { viewTimeZone, viewZoneKey } from '#lib/postmovo/publish/time-zone.ts';
+	import { publishTimeZone } from '#lib/postmovo/publish/view-zone.svelte.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { isConfinedApprover } from '#lib/app-navigation.ts';
 	import { auth, type AuthIdentityToken } from '#lib/stores/auth.ts';
@@ -236,20 +236,11 @@
 		return true;
 	}
 
-	// The same zone as the queue and calendar this post was opened from.
-	const timeZone = $derived(
-		workspaceCtx.settingsWorkspaceID === publicationWorkspaceId
-			? viewTimeZone(
-					localStorage.getItem(viewZoneKey(publicationWorkspaceId)),
-					workspaceCtx.settings.timezone || 'UTC'
-				)
-			: undefined
-	);
 	function formatDateTime(value: string) {
 		return new Intl.DateTimeFormat(timeLocale(), {
 			dateStyle: 'medium',
 			timeStyle: 'short',
-			timeZone
+			timeZone: publishTimeZone()
 		}).format(new Date(value));
 	}
 
@@ -572,11 +563,10 @@
 					{/if}
 				{/snippet}
 				{#snippet channel(rendition)}
-					<!-- The target key and reconcile time are operator detail. -->
+					<!-- The reconcile time is operator detail. -->
 					<PublicationDeliveryCard
 						rendition={{
 							...rendition,
-							target_key: '',
 							delivery: rendition.delivery && {
 								...rendition.delivery,
 								last_reconciled_at: undefined

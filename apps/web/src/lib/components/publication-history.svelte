@@ -13,8 +13,8 @@
 	import { toUserMessage } from '#lib/errors.ts';
 	import { getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { getPlatformName } from '#lib/utils.ts';
+	import { publishTimeZone } from '#lib/postmovo/publish/view-zone.svelte.ts';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
 
@@ -121,7 +121,7 @@
 		return new Intl.DateTimeFormat(getLocaleTag(), {
 			dateStyle: 'full',
 			timeStyle: 'long',
-			timeZone: workspaceCtx.settings.timezone || 'UTC'
+			timeZone: publishTimeZone()
 		}).format(new Date(value));
 	}
 
@@ -214,7 +214,6 @@
 							rendition={{
 								id: event.destination.rendition_id,
 								platform: event.destination.platform,
-								target_key: event.destination.target_key,
 								status: event.destination.status,
 								delivery: event.delivery
 							}}
@@ -260,11 +259,6 @@
 								</span>
 							{/if}
 						</div>
-						{#if event.destination?.target_key}
-							<p class="mt-1 font-mono text-xs break-all text-muted-foreground">
-								{m.publication_delivery_target({ target: event.destination.target_key })}
-							</p>
-						{/if}
 						<p class="mt-1 text-xs text-muted-foreground">
 							<span>{actorLabel(event.actor)}</span>
 							<span aria-hidden="true"> · </span>

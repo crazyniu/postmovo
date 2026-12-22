@@ -1360,7 +1360,6 @@
 	"publication_copy_as_draft": "Copy as draft",
 	"publication_copying": "Copying",
 	"publication_copy_failed": "Could not copy this post. Try again.",
-	"publication_delivery_target": "Target {target}",
 	"common_queued": "Queued",
 	"publication_delivery_submitted": "Submitted",
 	"publication_delivery_awaiting_user": "Finish publishing in TikTok",

@@ -12,7 +12,7 @@
 	import { capabilityCatalogQueryOptions } from '@openpost/query-catalog';
 	import { queryAPI } from '#lib/query/api.ts';
 	import { settingLabel } from '#lib/setting-label.ts';
-	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
+	import { publishTimeZone } from '#lib/postmovo/publish/view-zone.svelte.ts';
 	let {
 		publication,
 		accounts,
@@ -102,7 +102,7 @@
 		return new Intl.DateTimeFormat(getLocaleTag(), {
 			dateStyle: 'medium',
 			timeStyle: 'long',
-			timeZone: workspaceCtx.settings.timezone || undefined
+			timeZone: publishTimeZone()
 		}).format(new Date(value));
 	}
 </script>
