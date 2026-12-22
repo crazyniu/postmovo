@@ -9,6 +9,9 @@
     { "pattern": "app.postmovo.com/*", "zone_name": "postmovo.com" },
     { "pattern": "go.postmovo.com/*", "zone_name": "postmovo.com" }
   ],
+  // Cloudflare answers for the web app's own files near the visitor. Everything else, including a
+  // file of the previous version during a rollout, goes to the Worker and the container.
+  "assets": { "directory": "./static" },
   "triggers": { "crons": ["* * * * *"] },
   "observability": { "enabled": true },
   "durable_objects": { "bindings": [{ "name": "APP", "class_name": "PostmovoApp" }] },

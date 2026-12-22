@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 // Counts the JavaScript a page needs before it can start, from the built web app.
 //
-//   node scripts/postmovo-first-load.mjs [build directory] [page...]
+//   node scripts/postmovo-first-load.mjs [build directory] [page or page=most files...]
 //
 // A page's files are the ones its HTML names plus everything they import statically.
+// `login=90` fails when the sign-in page needs more than 90 files.
 
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { brotliCompressSync, constants } from "node:zlib";
 
@@ -30,15 +31,19 @@ function filesOf(page) {
 }
 
 const compressed = (file) =>
-  brotliCompressSync(readFileSync(file), { params: { [constants.BROTLI_PARAM_QUALITY]: 5 } }).length;
+  brotliCompressSync(readFileSync(file), { params: { [constants.BROTLI_PARAM_QUALITY]: 5 } })
+    .length;
 
-for (const page of pages) {
-  if (!existsSync(path.join(directory, `${page}.html`))) {
-    console.log(`${page}: no page`);
-    continue;
-  }
+for (const entry of pages) {
+  const [page, most] = entry.split("=");
   const sizes = [...filesOf(page)].map(compressed);
   const total = sizes.reduce((sum, size) => sum + size, 0);
   const small = sizes.filter((size) => size < 1024).length;
-  console.log(`${page}: ${sizes.length} files, ${Math.round(total / 1024)} KB, ${small} under 1 KB`);
+  console.log(
+    `${page}: ${sizes.length} files, ${Math.round(total / 1024)} KB, ${small} under 1 KB`,
+  );
+  if (most !== undefined && sizes.length > Number(most)) {
+    console.error(`${page} needs ${sizes.length} files before it starts; the limit is ${most}.`);
+    process.exitCode = 1;
+  }
 }

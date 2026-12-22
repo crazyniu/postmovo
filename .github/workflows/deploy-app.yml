@@ -61,6 +61,16 @@ jobs:
           done
           docker logs app | tail -50
           exit 1
+      - name: Put the web app's static files beside the Worker
+        run: |
+          static=deploy/cloudflare/app/static
+          mkdir -p "$static/_app"
+          cp -r apps/server/cmd/openpost/public/_app/immutable "$static/_app/"
+          cp -r apps/server/cmd/openpost/public/assets "$static/"
+          # Cloudflare compresses the files itself.
+          find "$static" -type f \( -name '*.br' -o -name '*.gz' \) -delete
+          test -n "$(ls "$static/_app/immutable/entry")"
+          echo "$(find "$static" -type f | wc -l) files, $(du -sh "$static" | cut -f1)"
       - name: Check the Worker
         working-directory: deploy/cloudflare/app
         run: |
