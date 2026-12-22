@@ -1,0 +1,47 @@
+---
+title: Ideas
+description: Save post ideas through the PostMovo API, arrange them in Ideas board columns, search them by planned date and turn one into a draft post.
+icon: Lightbulb
+---
+
+Ideas are notes your workspace keeps before they become posts. In the API they are `scratchpad` items. Every request on this page needs a key with **CLI and automation** access. See [access levels](/automate/authentication#choose-an-access-level).
+
+## What an idea holds
+
+| Field            | What it is                                                                    |
+| ---------------- | ----------------------------------------------------------------------------- |
+| `text`           | A note for your team. It never goes into a post.                              |
+| `draft_text`     | The text that becomes the post.                                               |
+| `planned_date`   | A tentative day, `YYYY-MM-DD`. It schedules nothing.                          |
+| `source_url`     | Where the idea came from, with optional `source_author` and `source_excerpt`. |
+| `media_ids`      | Media from the workspace library.                                             |
+| `publication_id` | The draft made from this idea, once there is one.                             |
+
+## Save, read and change ideas
+
+| Task                       | Request                                                            |
+| -------------------------- | ------------------------------------------------------------------ |
+| Save an idea               | `POST /scratchpad`                                                 |
+| Search ideas               | `GET /scratchpad?workspace_id=...&search=...`                      |
+| Ideas planned for a period | `GET /scratchpad?workspace_id=...&planned_from=...&planned_to=...` |
+| Replace an idea            | `PUT /scratchpad/{id}` with `expected_revision`                    |
+| Delete an idea             | `DELETE /scratchpad/{id}`; its draft post stays                    |
+
+`GET /scratchpad` returns `items` and `total` and pages with `limit` (up to 200) and `offset`.
+
+## Turn an idea into a draft
+
+`POST /scratchpad/{id}/draft` creates one draft from `draft_text` and links it in `publication_id`. Sending it again returns the same draft instead of a second one. The draft has no channels yet: add them, then schedule it like any post.
+
+## Arrange the Ideas board
+
+The board's columns are groups. `GET /idea-board` returns the columns and which ideas each holds, in order.
+
+- `POST /idea-board/groups` adds a column at the end; `PATCH` renames it; `DELETE` removes it and moves its ideas to **Unassigned**.
+- `POST /idea-board/place` sets a column's ideas in order. Send `group_id` (empty for Unassigned) and the full ordered `item_ids`. Ideas you list move there; ideas no longer listed go to Unassigned.
+
+<Cards>
+  <Card href="/examples/create-idea" title="Create an idea" />
+  <Card href="/examples/turn-idea-into-draft" title="Turn an idea into a draft" />
+  <Card href="/api-reference/ideas/list-scratchpad" title="Ideas API reference" />
+</Cards>

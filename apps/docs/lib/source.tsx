@@ -5,6 +5,7 @@ import { icons } from "lucide-react";
 import { createElement } from "react";
 import { docsPath } from "@openpost/social-images";
 import { postmovoDocsSource } from "./postmovo-docs";
+import { postmovoSidebarLabel } from "./postmovo-sidebar";
 
 const clientIcons = new Set([
   "antigravity",
@@ -35,11 +36,22 @@ const docs = defineDocs({ dir: "content/docs" });
 export const source = loader({
   baseUrl: "/",
   source: postmovoDocsSource(docs.toFumadocsSource()),
-  plugins: [openapiPlugin()],
+  plugins: [
+    openapiPlugin(),
+    {
+      transformPageTree: {
+        file(node) {
+          return typeof node.name === "string"
+            ? { ...node, name: postmovoSidebarLabel(node.url, node.name) }
+            : node;
+        },
+      },
+    },
+  ],
   icon: documentationIcon,
 });
 
-export function documentationIcon(name: string | undefined) {
+function documentationIcon(name: string | undefined) {
   if (name && clientIcons.has(name))
     return (
       <img

@@ -10,9 +10,12 @@ export type SearchResult = {
 
 // Reference and agent pages repeat every product word; readers searching all
 // docs usually want the guide first. A section filter turns this off.
-const demotedSections = new Set<DocumentationSection["id"]>(["api-reference", "mcp", "automate"]);
-const DEMOTION = 6;
-const TITLE_MATCH = 4;
+const demotedSections = new Set<DocumentationSection["id"]>([
+  "api-reference",
+  "mcp",
+  "automate",
+  "examples",
+]);
 
 function words(value: string) {
   return value.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
@@ -36,16 +39,19 @@ export function rankSearchResults<T extends SearchResult>(
     }
   }
   const terms = words(query);
+  // Section outranks a title match, which outranks the search engine's order.
+  const titleMatch = groups.length;
+  const demotion = titleMatch * 2;
   for (const group of groups) {
     if (!tag && demotedSections.has(documentationSection(group.page.url).id)) {
-      group.score += DEMOTION;
+      group.score += demotion;
     }
     const title = new Set(words(group.page.content));
     if (
       terms.length > 0 &&
       terms.every((term) => title.has(term) || [...title].some((word) => word.startsWith(term)))
     ) {
-      group.score -= TITLE_MATCH;
+      group.score -= titleMatch;
     }
   }
   return groups

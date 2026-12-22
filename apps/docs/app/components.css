@@ -6,100 +6,22 @@
 
 /* ---------- Home hub ---------- */
 .docs-home-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  align-items: center;
-  gap: clamp(1.5rem, 4vw, 3.5rem);
-  padding-block: 0.5rem 2.5rem;
-}
-.docs-home-eyebrow {
-  margin: 0;
-  color: var(--action-link);
-  font-family: var(--theme-font-mono);
-  font-size: 0.8rem;
-  letter-spacing: 0.02em;
+  padding-block: 0.5rem 1.5rem;
 }
 #nd-page .docs-home-hero h1 {
-  margin: 0.6rem 0 0;
-  font-size: clamp(2.6rem, 5.2vw, 3.9rem);
+  margin: 0;
+  font-size: clamp(2.2rem, 4vw, 2.8rem);
   font-weight: 700;
-  line-height: 1.02;
-  letter-spacing: -0.045em;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
 }
 .docs-home-lead {
-  margin: 1rem 0 0;
-  max-width: 34ch;
+  margin: 0.9rem 0 0;
+  max-width: 60ch;
   color: var(--color-fd-muted-foreground);
-  font-size: 1.25rem;
-  line-height: 1.5;
+  font-size: 1.125rem;
+  line-height: 1.55;
   text-wrap: pretty;
-}
-.docs-home-search {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  width: min(100%, 28rem);
-  min-height: 52px;
-  margin-top: 1.75rem;
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--color-fd-border);
-  border-radius: var(--theme-radius-lg);
-  background: var(--color-fd-card);
-  color: var(--color-fd-muted-foreground);
-  font-size: 1rem;
-  text-align: start;
-  cursor: text;
-  transition: border-color var(--theme-duration-fast) ease;
-}
-.docs-home-search:hover {
-  border-color: color-mix(in oklch, var(--action-focal) 55%, var(--color-fd-border));
-}
-.docs-home-search kbd {
-  margin-inline-start: auto;
-  font-family: var(--theme-font-mono);
-  font-size: 0.75rem;
-}
-.docs-home-art {
-  position: relative;
-  margin: 0;
-  isolation: isolate;
-}
-.docs-home-art::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 22% 2% 4% 8%;
-  border-radius: var(--theme-radius-media);
-  background: var(--action-focal);
-  opacity: 0.16;
-  mask-image: var(--docs-dither-field);
-  mask-size: 8px 100%;
-  mask-repeat: repeat-x;
-}
-.dark .docs-home-art::before {
-  opacity: 0.24;
-}
-.docs-home-art img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-@media (max-width: 767px) {
-  .docs-home-hero {
-    grid-template-columns: minmax(0, 1fr);
-    padding-bottom: 1.5rem;
-  }
-  .docs-home-art {
-    order: -1;
-    width: min(70%, 16rem);
-    justify-self: center;
-  }
-  .docs-home-lead {
-    font-size: 1.1rem;
-  }
-  .docs-home-search kbd {
-    display: none;
-  }
 }
 
 /* The sidebar footer holds only the theme switch; size its frame to it. */

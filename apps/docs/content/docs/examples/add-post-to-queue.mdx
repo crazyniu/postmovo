@@ -1,0 +1,93 @@
+---
+title: Add a post to the queue
+description: "Give a PostMovo draft the next free posting time of each of its channels, the way Add to Queue works in the app, in one API request."
+icon: ListPlus
+---
+
+This request needs a key with **CLI and automation** access. See [access levels](/automate/authentication#choose-an-access-level).
+
+Queue a draft you created, such as the one in [Create a draft post](/examples/create-draft-post). Each channel gets its own next free time from its posting schedule. Send the `revision` you last read as `expected_revision`.
+
+<Tabs group="language">
+  <Tab title="curl">
+
+```sh
+curl https://app.postmovo.com/api/v1/publications/pub_.../queue \
+  -X POST \
+  -H "Authorization: Bearer $OPENPOST_TOKEN" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "expected_revision": 1
+  }'
+```
+
+  </Tab>
+  <Tab title="JavaScript">
+
+```js
+const response = await fetch("https://app.postmovo.com/api/v1/publications/pub_.../queue", {
+  method: "POST",
+  headers: {
+    Authorization: `Bearer ${process.env.OPENPOST_TOKEN}`,
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    expected_revision: 1,
+  }),
+});
+const queued = await response.json();
+```
+
+  </Tab>
+  <Tab title="Python">
+
+```python
+import os
+import requests
+
+response = requests.post(
+    "https://app.postmovo.com/api/v1/publications/pub_.../queue",
+    headers={"Authorization": f"Bearer {os.environ['OPENPOST_TOKEN']}"},
+    json={
+        "expected_revision": 1
+    },
+    timeout=30,
+)
+response.raise_for_status()
+queued = response.json()
+```
+
+  </Tab>
+</Tabs>
+
+Response (trimmed):
+
+```json
+{
+  "job_id": "job_...",
+  "destinations": [
+    {
+      "social_account_id": "acc_discord",
+      "scheduled_at": "2026-12-28T09:00:00Z"
+    },
+    {
+      "social_account_id": "acc_telegram",
+      "scheduled_at": "2026-12-28T12:30:00Z"
+    }
+  ],
+  "post": {
+    "id": "pub_...",
+    "revision": 2,
+    "status": "scheduled"
+  }
+}
+```
+
+A stale `expected_revision` answers `409` and changes nothing: read the post again and retry with its new revision.
+
+See [Add a draft to the queue](/api-reference/posts/queue-publication) in the API reference.
+
+## Related
+
+- [Get the next posting time](/examples/get-next-posting-time)
+- [Queues and posting times](/automate/queue)

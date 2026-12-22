@@ -34,10 +34,14 @@ const popularResults: SearchResult[] = popularPages.map(({ url, title }) => ({
   content: title,
 }));
 
+const shownResults = 60;
+
 export default function Search(props: SharedProps) {
   const [tag, setTag] = useState<string>();
   const { search, setSearch, query } = useDocsSearch({
-    client: staticClient({ tag, from: docsPath("/api/search") }),
+    // Fetch more than are shown: developer and API pages match most product words, and
+    // ranking needs the guides in the set before it can lift them to the top.
+    client: staticClient({ tag, from: docsPath("/api/search"), search: { limit: 240 } }),
   });
   const lastMeasured = useRef<string | null>(null);
   useEffect(() => {
@@ -52,7 +56,7 @@ export default function Search(props: SharedProps) {
   const results = useMemo(
     () =>
       Array.isArray(query.data)
-        ? rankSearchResults(query.data as SearchResult[], search, tag)
+        ? rankSearchResults(query.data as SearchResult[], search, tag).slice(0, shownResults)
         : query.data,
     [query.data, search, tag],
   );

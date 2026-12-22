@@ -1,114 +1,59 @@
 "use client";
-import { ditherSurface } from "@openpost/dither";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useSearchContext } from "fumadocs-ui/contexts/search";
-import { useEffect, useRef } from "react";
-import { documentationSection, documentationSections, isDocumentationHome } from "@/lib/sections";
-import {
-  BookOpen,
-  Server,
-  Search,
-  ArrowUpRight,
-  Bot,
-  Clapperboard,
-  Image as ImageIcon,
-  Workflow,
-  Braces,
-  FileCode,
-} from "lucide-react";
-import { BrandMark } from "@/components/brand-mark";
-import { PostmovoName } from "@/components/postmovo-name";
+import { useEffect, useState } from "react";
+import { ArrowUpRight, KeyRound, LayoutDashboard, Search, Sparkles } from "lucide-react";
+import { AnalyticsChoices } from "@/components/telemetry";
 
-export function SectionNav() {
-  const pathname = usePathname();
+const quickLinks = [
+  { href: "https://app.postmovo.com", label: "Open PostMovo", icon: LayoutDashboard },
+  {
+    href: "https://app.postmovo.com/settings?tab=developer",
+    label: "Get an API key",
+    icon: KeyRound,
+  },
+  { href: "https://postmovo.com", label: "postmovo.com", icon: Sparkles },
+];
+
+/** The top of the sidebar: search, then the links readers want from any page. */
+export function SidebarBanner() {
   const { setOpenSearch } = useSearchContext();
-  const section = isDocumentationHome(pathname) ? undefined : documentationSection(pathname);
-  const openApp = useRef<HTMLAnchorElement>(null);
+  const [shortcut, setShortcut] = useState("⌘K");
   useEffect(() => {
-    if (!openApp.current) return;
-    const surface = ditherSurface(openApp.current, {
-      kind: "button",
-      interactive: true,
-    });
-    return () => surface.destroy();
-  }, []);
-  const navigation = useRef<HTMLElement>(null);
-  const sectionIcons = {
-    guides: BookOpen,
-    "video-editor": Clapperboard,
-    "image-editor": ImageIcon,
-    workflows: Workflow,
-    automate: Braces,
-    mcp: Bot,
-    "self-hosting": Server,
-    "api-reference": FileCode,
-  };
-  useEffect(() => {
-    const nav = navigation.current;
-    const active = nav?.querySelector<HTMLElement>("[aria-current]");
-    if (!nav || !active || nav.scrollWidth <= nav.clientWidth) return;
-    nav.scrollTo({
-      left: active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2,
-    });
-  }, [section?.id]);
-  // Fade the edge that hides more sections, so a cut-off label reads as scrollable.
-  useEffect(() => {
-    const nav = navigation.current;
-    if (!nav) return;
-    const update = () => {
-      const end = nav.scrollWidth - nav.clientWidth;
-      nav.dataset.overflowStart = String(nav.scrollLeft > 4);
-      nav.dataset.overflowEnd = String(end - nav.scrollLeft > 4);
-    };
-    update();
-    nav.addEventListener("scroll", update, { passive: true });
-    const observer = new ResizeObserver(update);
-    observer.observe(nav);
-    return () => {
-      nav.removeEventListener("scroll", update);
-      observer.disconnect();
-    };
+    if (!/Mac|iPhone|iPad/u.test(navigator.platform)) setShortcut("Ctrl K");
   }, []);
   return (
-    <header className="docs-header">
-      <a className="docs-skip-link" href="#nd-page">
-        Skip to content
-      </a>
-      <div className="docs-topbar">
-        <Link href="/" className="docs-brand">
-          <BrandMark />
-          <PostmovoName />
-          <span className="docs-brand-label">Docs</span>
-        </Link>
-        <button type="button" className="docs-search" onClick={() => setOpenSearch(true)}>
-          <Search size={17} />
-          <span>Search documentation...</span>
-          <kbd>⌘ K</kbd>
-        </button>
-        <div className="docs-header-actions">
-          <a
-            ref={openApp}
-            data-dither-button="always"
-            href="https://app.postmovo.com"
-            className="docs-open-app"
-          >
-            Open PostMovo
-            <ArrowUpRight size={16} />
+    <div className="docs-sidebar-banner">
+      <button
+        type="button"
+        className="docs-search"
+        aria-label="Search documentation"
+        onClick={() => setOpenSearch(true)}
+      >
+        <Search size={16} aria-hidden="true" />
+        <span>Search...</span>
+        <kbd aria-hidden="true">{shortcut}</kbd>
+      </button>
+      <nav className="docs-quick-links" aria-label="PostMovo links">
+        {quickLinks.map(({ href, label, icon: Icon }) => (
+          <a key={href} href={href}>
+            <Icon size={16} aria-hidden="true" />
+            {label}
           </a>
-        </div>
-      </div>
-      <nav ref={navigation} className="docs-sections" aria-label="Documentation sections">
-        {documentationSections.map(({ id, href, label }) => {
-          const Icon = sectionIcons[id];
-          return (
-            <Link key={id} href={href} aria-current={section?.id === id ? "page" : undefined}>
-              <Icon size={17} aria-hidden="true" />
-              {label}
-            </Link>
-          );
-        })}
+        ))}
       </nav>
-    </header>
+    </div>
+  );
+}
+
+/** The bottom of the sidebar: start an account, and the cookie choices. */
+export function SidebarFooter() {
+  return (
+    <div className="docs-sidebar-footer">
+      <a href="https://app.postmovo.com/register">
+        Start for $0
+        <ArrowUpRight size={15} aria-hidden="true" />
+      </a>
+      <AnalyticsChoices />
+    </div>
   );
 }

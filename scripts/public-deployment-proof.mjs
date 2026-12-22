@@ -199,10 +199,10 @@ const nativeBoundaries = Object.freeze([
   {
     label: "documentation asset",
     name: "documentation WebP asset",
-    canonicalURL: "https://postmovo.com/docs/assets/marketing/paper-plane.webp",
+    canonicalURL: "https://postmovo.com/docs/assets/marketing/missing-page.webp",
     contentType: "image/webp",
     deployment: "documentation",
-    localPath: "assets/marketing/paper-plane.webp",
+    localPath: "assets/marketing/missing-page.webp",
     binary: true,
   },
 ]);

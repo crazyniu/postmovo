@@ -1,0 +1,32 @@
+---
+title: Tags
+description: Create, rename and recolour PostMovo tags through the API, put them on posts and ideas, and use them to filter post results by campaign.
+icon: Tag
+---
+
+Tags are coloured labels shared by a workspace's posts and ideas. Every request on this page needs a key with **CLI and automation** access. See [access levels](/automate/authentication#choose-an-access-level).
+
+## Manage tags
+
+| Task                               | Request                              |
+| ---------------------------------- | ------------------------------------ |
+| List tags with their use counts    | `GET /tags?workspace_id=...`         |
+| Create a tag                       | `POST /tags` with `name` and `color` |
+| Rename or recolour a tag           | `PATCH /tags/{id}`                   |
+| Delete a tag everywhere it is used | `DELETE /tags/{id}`                  |
+
+`color` is one of `blue`, `green`, `pink`, `amber`, `violet`, `teal`, `red` or `gray`.
+
+## Tag posts and ideas
+
+`PUT /tags/publications/{id}` and `PUT /tags/ideas/{id}` set the full list of tags with `tag_ids`. They replace what was there: a tag you leave out comes off, and an empty list removes them all. `GET /tags/assignments` lists which posts and ideas carry which tags.
+
+## Filter results by tag
+
+`GET /analytics` takes `tag_ids`, a comma-separated list, and keeps only posts that carry any of them. Use one tag per campaign to compare campaigns. See [Post metrics](/automate/analytics).
+
+<Cards>
+  <Card href="/examples/create-tag" title="Create a tag" />
+  <Card href="/examples/tag-a-post" title="Tag a post" />
+  <Card href="/api-reference/tags/list-tags" title="Tags API reference" />
+</Cards>

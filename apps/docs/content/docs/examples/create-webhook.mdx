@@ -1,0 +1,92 @@
+---
+title: Create a webhook
+description: "Register an HTTPS endpoint that PostMovo calls with a signed request when a post is scheduled, published or fails, instead of polling."
+icon: Webhook
+---
+
+This request needs a key with **CLI and automation** access. See [access levels](/automate/authentication#choose-an-access-level).
+
+<Tabs group="language">
+  <Tab title="curl">
+
+```sh
+curl https://app.postmovo.com/api/v1/webhooks \
+  -X POST \
+  -H "Authorization: Bearer $OPENPOST_TOKEN" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "workspace_id": "ws_...",
+    "url": "https://example.com/postmovo/webhook",
+    "events": [
+      "post.published",
+      "post.failed"
+    ]
+  }'
+```
+
+  </Tab>
+  <Tab title="JavaScript">
+
+```js
+const response = await fetch("https://app.postmovo.com/api/v1/webhooks", {
+  method: "POST",
+  headers: {
+    Authorization: `Bearer ${process.env.OPENPOST_TOKEN}`,
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    workspace_id: "ws_...",
+    url: "https://example.com/postmovo/webhook",
+    events: ["post.published", "post.failed"],
+  }),
+});
+const webhook = await response.json();
+```
+
+  </Tab>
+  <Tab title="Python">
+
+```python
+import os
+import requests
+
+response = requests.post(
+    "https://app.postmovo.com/api/v1/webhooks",
+    headers={"Authorization": f"Bearer {os.environ['OPENPOST_TOKEN']}"},
+    json={
+        "workspace_id": "ws_...",
+        "url": "https://example.com/postmovo/webhook",
+        "events": [
+            "post.published",
+            "post.failed"
+        ]
+    },
+    timeout=30,
+)
+response.raise_for_status()
+webhook = response.json()
+```
+
+  </Tab>
+</Tabs>
+
+Response (trimmed):
+
+```json
+{
+  "id": "wh_...",
+  "url": "https://example.com/postmovo/webhook",
+  "events": ["post.published", "post.failed"],
+  "enabled": true,
+  "secret": "whsec_..."
+}
+```
+
+The `secret` is returned once. Store it and [verify the signature](/automate/webhooks#verify-the-signature) of every request your endpoint receives.
+
+See [Add a webhook](/api-reference/webhooks/create-webhook) in the API reference.
+
+## Related
+
+- [Webhooks](/automate/webhooks)
+- [Get post results](/examples/get-post-results)

@@ -1,0 +1,42 @@
+---
+title: Pagination
+description: How each PostMovo API list returns pages, through response headers, next_cursor fields or offsets, with page sizes and a loop for each style.
+icon: Layers
+---
+
+Lists return one page at a time. Most follow one of three styles. Keep the other filters the same while you follow a cursor.
+
+## Cursor in headers
+
+`GET /publications`, `GET /jobs` and `GET /publications/{id}/events` return a plain list and put the paging state in response headers:
+
+| Header          | Meaning                                     |
+| --------------- | ------------------------------------------- |
+| `X-Has-More`    | `true` while more items exist.              |
+| `X-Next-Cursor` | Send it as `cursor` to get the next page.   |
+| `X-Total-Count` | The number of items that match, when known. |
+
+[Get posts page by page](/examples/get-paginated-posts) has the loop in curl, JavaScript and Python.
+
+## Cursor in the body
+
+`GET /engagement` returns `next_cursor` and `total` beside `items`. `GET /analytics` returns `publication_next_cursor` for its posts. Send the value as `cursor` until it is empty.
+
+## Offset
+
+`GET /scratchpad` and `GET /media` return items with a `total` and take `limit` and `offset`. Add `limit` to `offset` for each page until you reach `total`.
+
+## Page sizes
+
+| List                            | Default | Largest |
+| ------------------------------- | ------- | ------- |
+| `GET /publications`             | 50      | —       |
+| `GET /publications/{id}/events` | 100     | —       |
+| `GET /jobs`                     | 50      | 200     |
+| `GET /scratchpad`               | —       | 200     |
+| `GET /media`                    | 50      | 200     |
+| `GET /engagement`               | —       | 100     |
+| `GET /analytics` posts          | —       | 100     |
+| `GET /webhooks/{id}/deliveries` | 20      | 100     |
+
+Every page counts as one request against your [rate limit](/automate/rate-limits). Ask for the largest page you need and filter on the server instead of reading everything.

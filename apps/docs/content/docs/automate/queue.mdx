@@ -1,0 +1,59 @@
+---
+title: Queues and posting times
+description: Read and change the weekly posting times that fill each channel's queue, add posts to the queue, find free slots and pause a queue through the API.
+icon: ListOrdered
+---
+
+Each channel has a queue: weekly posting times, such as Monday at 10:00, that posts fill in order. **Add to queue** in the app and `POST /publications/{id}/queue` both give a post each channel's next free time.
+
+Queue, posting-time and pause requests need a key with **CLI and automation** access. See [access levels](/automate/authentication#choose-an-access-level).
+
+## Read the posting times
+
+```sh
+curl "https://app.postmovo.com/api/v1/posting-schedules?workspace_id=ws_..." \
+  -H "Authorization: Bearer $OPENPOST_TOKEN"
+```
+
+Each slot has `local_day_of_week` (0 is Sunday), `local_hour` and `local_minute` in the workspace's time zone, or in the channel's own time zone when it has one. A slot with a `social_account_id` belongs to that channel; a slot without one is a workspace default for channels that have no times of their own.
+
+## Add a posting time
+
+```sh
+curl https://app.postmovo.com/api/v1/posting-schedules \
+  -X POST \
+  -H "Authorization: Bearer $OPENPOST_TOKEN" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "workspace_id": "ws_...",
+    "social_account_id": "acc_...",
+    "day_of_week": 1,
+    "utc_hour": 10,
+    "utc_minute": 0
+  }'
+```
+
+`day_of_week`, `utc_hour` and `utc_minute` are required. Despite their names, they are in the workspace's local time, like the `local_*` fields you read back. Change a slot with `PATCH /posting-schedules/{id}` and remove it with `DELETE`.
+
+To give a channel its own time zone, send an IANA name such as `America/New_York` to `PATCH /posting-schedules/channel-settings`. An empty `timezone` follows the workspace again.
+
+## Fill the queue
+
+| Task                               | Request                                                     |
+| ---------------------------------- | ----------------------------------------------------------- |
+| Add a saved post to the queue      | `POST /publications/{id}/queue` with `expected_revision`    |
+| See the next time a post would get | `GET /posting-schedules/next-slot?social_account_id=...`    |
+| See free times in a range          | `GET /posting-schedules/channel-free-slots?from=...&to=...` |
+| Count queued posts per channel     | `GET /posting-schedules/channel-queue-counts`               |
+
+`channel-free-slots` covers at most six weeks. Past times are never free.
+
+## Pause a queue
+
+`POST /accounts/{id}/queue/pause` stops a channel from publishing. Queued posts keep their order and wait. `POST /accounts/{id}/queue/resume` starts it again, and `GET /posting-schedules/queue-pauses` lists every paused queue in the workspace.
+
+<Cards>
+  <Card href="/examples/add-post-to-queue" title="Add a post to the queue" />
+  <Card href="/examples/pause-channel-queue" title="Pause a channel's queue" />
+  <Card href="/api-reference/queue/list-posting-schedules" title="Queue API reference" />
+</Cards>
