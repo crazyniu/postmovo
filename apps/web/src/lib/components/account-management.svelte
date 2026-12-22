@@ -1482,12 +1482,11 @@
 	function connectProvider(provider: ProviderEntry) {
 		if (!providerCanConnect(provider)) return;
 		clearConnectionFailure();
+		// Only a real choice gets a step of its own; every other network goes
+		// straight to its sign-in, as on Buffer.
 		if (
 			!isConnectorProvider(provider) &&
-			(usesRedirectOAuth(provider) ||
-				provider.zernio_available ||
-				provider.platform === 'mastodon' ||
-				provider.platform === 'pixelfed')
+			(provider.platform === 'instagram' || provider.zernio_available)
 		) {
 			oauthConfirmProvider = provider;
 			oauthConfirmOpen = true;
@@ -2132,9 +2131,6 @@
 	title={oauthConfirmProvider
 		? providerTitle(oauthConfirmProvider)
 		: m.accounts_callback_social_account()}
-	description={oauthConfirmProvider && isConnectorProvider(oauthConfirmProvider)
-		? providerDescription(oauthConfirmProvider)
-		: null}
 	onConfirm={confirmOAuthConnection}
 	onZernio={connectZernio}
 	onRetry={() => {
@@ -2192,7 +2188,14 @@
 	onErrorDismiss={() => (compatError = '')}
 >
 	{#snippet actions()}
-		<Button variant="outline" type="button" onclick={openCompatCode}>{m.accounts_code()}</Button>
+		<Button
+			variant="ghost"
+			type="button"
+			class="sm:order-first sm:me-auto"
+			onclick={openCompatCode}
+		>
+			{m.accounts_use_code()}
+		</Button>
 	{/snippet}
 </CredentialConnectDialog>
 
@@ -2297,8 +2300,11 @@
 <CredentialConnectDialog
 	bind:open={discordModalOpen}
 	wide
-	title={m.accounts_connect_discord()}
-	description={m.accounts_discord_description()}
+	title={m.accounts_oauth_confirm_title({ platform: 'Discord' })}
+	description={discordBotConfigured
+		? m.accounts_discord_bot_description()
+		: m.accounts_discord_description()}
+	submitVariant={discordBotConfigured ? 'outline' : 'default'}
 	fields={[
 		{
 			id: 'discord-webhook-url',
@@ -2322,13 +2328,12 @@
 >
 	{#snippet intro()}
 		{#if discordBotConfigured}
-			<div class="space-y-3">
-				<p class="text-sm text-muted-foreground">{m.accounts_discord_bot_description()}</p>
-				<Button class="w-full" type="button" onclick={connectDiscordBot}>
-					{m.accounts_connect_discord_bot()}
-				</Button>
-			</div>
-			<p class="text-sm font-medium text-muted-foreground">
+			<Button class="w-full" type="button" onclick={connectDiscordBot}>
+				{m.accounts_connect_discord_bot()}
+			</Button>
+			<p
+				class="flex items-center gap-3 text-xs text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border"
+			>
 				{m.accounts_discord_webhook_alternative()}
 			</p>
 		{/if}

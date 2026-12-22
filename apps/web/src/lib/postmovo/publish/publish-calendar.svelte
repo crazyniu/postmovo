@@ -401,11 +401,7 @@
 				(single && renditionTitle(single)) ||
 				postText(item.publication, single) ||
 				m.common_untitled_post();
-			const date = new Date(at).toLocaleString(timeLocale(), {
-				dateStyle: 'medium',
-				timeStyle: 'short',
-				timeZone
-			});
+			const date = formatMoment(at);
 			showToast(
 				m.calendar_rescheduled({
 					title: shortTitle(title),
@@ -445,11 +441,7 @@
 			);
 			if (!saved) return;
 			refreshPublishViews(draft.workspace_id);
-			const date = new Date(at).toLocaleString(timeLocale(), {
-				dateStyle: 'medium',
-				timeStyle: 'short',
-				timeZone
-			});
+			const date = formatMoment(at);
 			showToast(m.calendar_draft_planned({ title: shortTitle(title), date }), 'success', {
 				actionLabel: m.common_undo(),
 				onAction: () => void unplan(saved, true)
@@ -459,6 +451,15 @@
 		} finally {
 			moving = '';
 		}
+	}
+	function formatMoment(at: string) {
+		return new Date(at).toLocaleString(timeLocale(), {
+			month: 'short',
+			day: 'numeric',
+			hour: 'numeric',
+			minute: '2-digit',
+			timeZone
+		});
 	}
 	// A dated draft dropped on the list goes back to having no day.
 	async function unplan(draft: Publication, undo = false) {

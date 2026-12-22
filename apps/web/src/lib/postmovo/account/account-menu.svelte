@@ -157,7 +157,10 @@
 	<ThemeIcon role="code" class="size-4 text-muted-foreground" />{m.postmovo_settings_api()}
 </DropdownMenu.Item>
 <DropdownMenu.Item class={itemClass} onSelect={() => open('integrations')}>
-	<ThemeIcon role="sparkles" class="size-4 text-muted-foreground" />{m.postmovo_apps_integrations()}
+	<ThemeIcon
+		role="sparkles"
+		class="size-4 text-muted-foreground"
+	/>{m.postmovo_settings_integrations()}
 </DropdownMenu.Item>
 <DropdownMenu.Separator />
 <WorkspaceMenuItems onCreate={onCreateWorkspace} onSelect={onNavigate} showSettings={false} />

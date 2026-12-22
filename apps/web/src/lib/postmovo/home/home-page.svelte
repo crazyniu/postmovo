@@ -119,6 +119,7 @@
 			timeZone
 		})
 	);
+	const queuePending = $derived(scheduledQuery.isPending || (canEdit && slotsQuery.isPending));
 	const toAnswer = $derived(inboxUnreadTotal(unreadQuery.data));
 	const comments = $derived(
 		(commentsQuery.data?.pages ?? [])
@@ -170,11 +171,9 @@
 		if (day === dayInZone(new Date(now + dayMs), timeZone)) {
 			return m.postmovo_publish_tomorrow({ date: short });
 		}
-		return date.toLocaleDateString(locale, {
-			weekday: 'long',
-			month: 'short',
-			day: 'numeric',
-			timeZone: 'UTC'
+		return m.postmovo_publish_day({
+			weekday: date.toLocaleDateString(locale, { weekday: 'long', timeZone: 'UTC' }),
+			date: short
 		});
 	}
 	function timeLabel(at: string) {
@@ -202,6 +201,12 @@
 		if (!ui.startNewPost()) event.preventDefault();
 	}
 </script>
+
+{#snippet rowsPending(height: string)}
+	<div class="mt-2 flex flex-col gap-3" aria-hidden="true">
+		{#each { length: 3 } as _, index (index)}<Skeleton class={[height, 'rounded-md']} />{/each}
+	</div>
+{/snippet}
 
 {#snippet sectionHead(icon: ThemeIconRole, title: string, href: string, note = '')}
 	<div class="flex min-h-9 items-center gap-2">
@@ -364,9 +369,13 @@
 							{/if}
 						{/each}
 					{:else}
-						<p class="m-auto py-6 text-center text-sm text-muted-foreground">
-							{m.postmovo_home_up_next_empty()}
-						</p>
+						{#if queuePending}
+							{@render rowsPending('h-11')}
+						{:else}
+							<p class="m-auto py-6 text-center text-sm text-muted-foreground">
+								{m.postmovo_home_up_next_empty()}
+							</p>
+						{/if}
 					{/each}
 				</div>
 			</section>
@@ -405,9 +414,13 @@
 							<span class="mt-1 line-clamp-2 block text-sm">{comment.body}</span>
 						</a>
 					{:else}
-						<p class="m-auto py-6 text-center text-sm text-muted-foreground">
-							{m.postmovo_home_comments_empty()}
-						</p>
+						{#if commentsQuery.isPending}
+							{@render rowsPending('h-20')}
+						{:else}
+							<p class="m-auto py-6 text-center text-sm text-muted-foreground">
+								{m.postmovo_home_comments_empty()}
+							</p>
+						{/if}
 					{/each}
 				</div>
 			</section>

@@ -73,6 +73,7 @@
 		postDateRange,
 		postLayout,
 		postSort,
+		handedOver,
 		postTone,
 		sortPosts,
 		sumNumbers,
@@ -380,11 +381,16 @@
 		const queuedHere = publication.status === 'scheduled';
 		// Deleted from its network (#108): the post stays in Sent, marked so.
 		const off = state === 'published' ? offNetworkStatus(renditions) : '';
+		const handed = failedOne ? undefined : renditions.find(handedOver);
 		return {
 			publication,
 			channels: rowChannels,
-			status: waiting ? m.workflows_awaiting_approval() : off || publicationStatusLabel(state),
-			tone: waiting ? 'warning' : off ? 'neutral' : postTone(state),
+			status: waiting
+				? m.workflows_awaiting_approval()
+				: handed
+					? m.postmovo_publish_finish_in({ platform: getPlatformName(handed.platform) })
+					: off || publicationStatusLabel(state),
+			tone: waiting || handed ? 'warning' : off ? 'neutral' : postTone(state),
 			at: postDate(publication),
 			error: failedOne?.error_message ?? '',
 			warning: !queuedHere
@@ -938,6 +944,12 @@
 			]
 		});
 	}
+	// The details drawer shows these as buttons, or is what they open.
+	function drawerShows(publication: Publication, entryId: string) {
+		if (entryId === 'duplicate')
+			return publication.status !== 'scheduled' && publication.status !== 'draft';
+		return ['open', 'details', 'share-now', 'add-to-queue'].includes(entryId);
+	}
 	function menuLabel(publication: Publication) {
 		const title = postText(publication) || m.common_untitled_post();
 		return m.publication_menu_actions_for({
@@ -946,10 +958,10 @@
 	}
 </script>
 
-{#snippet postMenu(publication: Publication)}
+{#snippet postMenu(publication: Publication, entries = menuEntries(publication))}
 	<ObjectActionsMenu
 		label={menuLabel(publication)}
-		entries={menuEntries(publication)}
+		{entries}
 		class="shrink-0 [@media(pointer:coarse)]:size-11"
 	/>
 {/snippet}
@@ -1114,7 +1126,10 @@
 		{/if}
 	{/if}
 	<span class="ms-auto"></span>
-	{@render postMenu(publication)}
+	{@render postMenu(
+		publication,
+		menuEntries(publication).filter((entry) => !drawerShows(publication, entry.id))
+	)}
 {/snippet}
 
 {#snippet channelAvatar()}

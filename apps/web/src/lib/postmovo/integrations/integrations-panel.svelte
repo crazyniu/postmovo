@@ -21,6 +21,7 @@
 	import { developerQueryAPI } from '#lib/query/developer.ts';
 	import { showToast } from '#lib/toast.ts';
 	import { aiConnections, claudeCodeCommand, isClaudeConnection } from './connections.ts';
+	import SettingsHeading from '../settings/settings-heading.svelte';
 
 	const docsBase = 'https://postmovo.com/docs/mcp';
 	const serverURL = `${globalThis.location?.origin ?? 'https://app.postmovo.com'}/mcp`;
@@ -67,7 +68,7 @@
 	}
 </script>
 
-<p class="mb-6 text-sm text-muted-foreground">{m.postmovo_integrations_intro()}</p>
+<SettingsHeading intro={m.postmovo_integrations_intro()} />
 
 <div class="flex flex-col gap-6">
 	<section class="rounded-xl border p-4 sm:p-5" aria-labelledby="integration-claude">

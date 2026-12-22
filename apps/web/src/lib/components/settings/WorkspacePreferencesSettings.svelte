@@ -1,10 +1,9 @@
 <script lang="ts">
 	import * as Avatar from '@openpost/ui/components/avatar';
-	import * as Select from '@openpost/ui/components/select';
 	import { Button } from '@openpost/ui/components/button';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import { Label } from '@openpost/ui/components/label';
-	import { Checkbox } from '@openpost/ui/components/checkbox';
+	import { Switch } from '@openpost/ui/components/switch';
 	import { Input } from '@openpost/ui/components/input';
 	import FormField from '#lib/components/form-field.svelte';
 	import ColorPicker from '@openpost/ui/components/color-picker';
@@ -17,6 +16,7 @@
 	import { toUserMessage } from '#lib/errors.ts';
 	import { getAuthenticatedMediaURL } from '#lib/media-url.ts';
 	import { featureVisibilityQueryOptions } from '#lib/postmovo/shell.ts';
+	import { workspaceInitials } from '#lib/postmovo/account/workspace-initials.ts';
 	import { settingsSectionShown } from '#lib/postmovo/settings-areas.ts';
 	import { workspaceSettingsQueryAPI } from '#lib/query/workspace-settings.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
@@ -25,7 +25,6 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import CommentTriageSettings from './CommentTriageSettings.svelte';
-	import TimezoneSelect from '#lib/components/timezone-select.svelte';
 
 	let {
 		onDelete
@@ -69,9 +68,7 @@
 			const settings: Partial<typeof workspaceCtx.settings> = {
 				name: workspaceCtx.settings.name.trim(),
 				avatar_url: workspaceCtx.settings.avatar_url,
-				color: workspaceCtx.settings.color,
-				timezone: workspaceCtx.settings.timezone,
-				week_start: workspaceCtx.settings.week_start
+				color: workspaceCtx.settings.color
 			};
 			if (
 				workspaceCtx.settings.require_client_review !==
@@ -148,7 +145,7 @@
 	<fieldset disabled={!isAdmin} class="m-0 min-w-0 space-y-10 border-0 p-0">
 		<section id="workspace" class="scroll-mt-24 space-y-6">
 			<div class="flex flex-wrap items-center gap-4">
-				<Avatar.Root class="size-16 rounded-lg">
+				<Avatar.Root class="size-16 rounded-xl after:rounded-xl">
 					{#if workspaceCtx.settings.avatar_url}
 						<Avatar.Image
 							src={getAuthenticatedMediaURL(workspaceCtx.settings.avatar_url)}
@@ -156,8 +153,8 @@
 							class="object-cover"
 						/>
 					{/if}
-					<Avatar.Fallback class="rounded-lg bg-muted text-lg font-semibold text-muted-foreground">
-						{(workspaceCtx.settings.name.trim()[0] ?? 'W').toUpperCase()}
+					<Avatar.Fallback class="rounded-xl bg-foreground text-lg font-bold text-background">
+						{workspaceInitials(workspaceCtx.settings.name)}
 					</Avatar.Fallback>
 				</Avatar.Root>
 				<div class="flex flex-col gap-2">
@@ -216,36 +213,6 @@
 			</div>
 		</section>
 
-		<section id="date-time" class="scroll-mt-24 space-y-4">
-			<SectionHeader title={m.common_date_and_time()} />
-			<div class="grid gap-x-4 gap-y-5 sm:grid-cols-2">
-				<div class="space-y-2">
-					<Label for="timezone-select">{m.common_timezone()}</Label>
-					<TimezoneSelect
-						id="timezone-select"
-						bind:value={workspaceCtx.settings.timezone}
-						disabled={!isAdmin}
-					/>
-				</div>
-				<div class="space-y-2">
-					<Label for="week-start-select">{m.settings_week_starts()}</Label>
-					<Select.Root
-						type="single"
-						value={String(workspaceCtx.settings.week_start)}
-						onValueChange={(value) => (workspaceCtx.settings.week_start = Number(value))}
-					>
-						<Select.Trigger id="week-start-select" class="w-full">
-							{workspaceCtx.settings.week_start === 0 ? m.settings_sunday() : m.settings_monday()}
-						</Select.Trigger>
-						<Select.Content>
-							<Select.Item value="0">{m.settings_sunday()}</Select.Item>
-							<Select.Item value="1">{m.settings_monday()}</Select.Item>
-						</Select.Content>
-					</Select.Root>
-				</div>
-			</div>
-		</section>
-
 		<!-- PostMovo fork: link domains and comment labels belong to admin-only areas. -->
 		{#if settingsSectionShown('links', featureVisibility.data?.hidden ?? undefined)}
 			<section id="link-domains" class="flex scroll-mt-24 items-center justify-between gap-3">
@@ -259,12 +226,7 @@
 		{#if isAdmin && (workspaceCtx.currentWorkspace?.client_reviews_enabled || workspaceCtx.savedSettings.require_client_review || workspaceCtx.savedSettings.approver_review_only)}
 			<section id="client-review" class="scroll-mt-24 space-y-4">
 				<SectionHeader title={m.common_client_review()} />
-				<div class="flex items-start gap-3">
-					<Checkbox
-						id="require-client-review"
-						bind:checked={workspaceCtx.settings.require_client_review}
-						aria-describedby="require-client-review-description"
-					/>
+				<div class="flex items-start justify-between gap-6">
 					<div class="min-w-0 flex-1">
 						<Label for="require-client-review" class="font-medium"
 							>{m.settings_require_client_review()}</Label
@@ -273,13 +235,13 @@
 							{m.settings_require_client_review_description()}
 						</p>
 					</div>
-				</div>
-				<div class="flex items-start gap-3">
-					<Checkbox
-						id="approver-review-only"
-						bind:checked={workspaceCtx.settings.approver_review_only}
-						aria-describedby="approver-review-only-description"
+					<Switch
+						id="require-client-review"
+						bind:checked={workspaceCtx.settings.require_client_review}
+						aria-describedby="require-client-review-description"
 					/>
+				</div>
+				<div class="flex items-start justify-between gap-6">
 					<div class="min-w-0 flex-1">
 						<Label for="approver-review-only" class="font-medium"
 							>{m.settings_approver_review_only()}</Label
@@ -288,6 +250,11 @@
 							{m.settings_approver_review_only_description()}
 						</p>
 					</div>
+					<Switch
+						id="approver-review-only"
+						bind:checked={workspaceCtx.settings.approver_review_only}
+						aria-describedby="approver-review-only-description"
+					/>
 				</div>
 			</section>
 		{/if}

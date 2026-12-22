@@ -14,7 +14,7 @@
 		type ThemeStyleId,
 		type ThemeToneId
 	} from '@openpost/ui/themes/index';
-	import { PICKABLE_STYLES } from '#lib/postmovo/theme-styles.ts';
+	import { PICKABLE_STYLES, themeStyleLabel } from '#lib/postmovo/theme-styles.ts';
 	import { parseThemeExternalErrorMessage } from './theme-editor-presenter';
 	import ThemeLibraryBuiltins from './theme-library-builtins.svelte';
 	import ThemeLibraryColors from './theme-library-colors.svelte';
@@ -90,7 +90,8 @@
 			const tone = current && activeTone !== style.tone ? activeTone : undefined;
 			const item = builtInItem(style.id, activeColor, tone);
 			const toneName = BUILT_IN_TONES.find((option) => option.id === tone)?.name;
-			const label = toneName ? `${style.name} · ${toneName}` : style.name;
+			const name = themeStyleLabel(style);
+			const label = toneName ? `${name} · ${toneName}` : name;
 			return item ? [{ item, label, current }] : [];
 		})
 	);

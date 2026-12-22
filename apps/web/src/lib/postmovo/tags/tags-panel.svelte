@@ -19,6 +19,7 @@
 	import { createTag, deleteTag, tagsQueryOptions, updateTag } from './api.ts';
 	import TagChip from './tag-chip.svelte';
 	import { nextTagColor, tagColorLabel, tagColors, type Tag, type TagColor } from './tags.ts';
+	import SettingsHeading from '../settings/settings-heading.svelte';
 
 	const workspaceId = $derived(workspaceCtx.currentWorkspace?.id ?? '');
 	const canEdit = $derived(workspaceCtx.currentWorkspace?.can_edit === true);
@@ -74,14 +75,15 @@
 	}
 </script>
 
-<div class="mb-6 flex flex-wrap items-start gap-3">
-	<p class="min-w-0 flex-1 text-sm text-muted-foreground">{m.postmovo_tags_intro()}</p>
-	{#if canEdit && list.length}
-		<Button variant="focal" onclick={() => openEditor()}>
-			<ThemeIcon role="add" class="size-4" />{m.media_new_tag()}
-		</Button>
-	{/if}
-</div>
+<SettingsHeading intro={m.postmovo_tags_intro()}>
+	{#snippet actions()}
+		{#if canEdit && list.length}
+			<Button variant="focal" onclick={() => openEditor()}>
+				<ThemeIcon role="add" class="size-4" />{m.media_new_tag()}
+			</Button>
+		{/if}
+	{/snippet}
+</SettingsHeading>
 
 {#if tags.isPending}
 	<div class="grid gap-2">
@@ -178,7 +180,7 @@
 			</div>
 			{#if failure}<InlineNotice tone="error" message={failure} />{/if}
 			<Dialog.Footer class="gap-2">
-				<Button type="button" variant="ghost" onclick={() => (editorOpen = false)}
+				<Button type="button" variant="outline" onclick={() => (editorOpen = false)}
 					>{m.common_cancel()}</Button
 				>
 				<Button type="submit" variant="focal" disabled={busy || !name.trim()}

@@ -101,6 +101,19 @@
 				)}
 				onkeydown={openMenuFromKeyboard}
 			>
+				<!-- The whole card answers a click, its name included; the controls sit above. -->
+				<button
+					type="button"
+					class="absolute inset-0 z-[1] rounded-xl outline-none"
+					title={name}
+					onclick={activate}
+					aria-label={selecting
+						? selected
+							? m.media_deselect_item({ name })
+							: m.media_select_item({ name })
+						: m.media_open_details({ name })}
+					aria-pressed={selecting ? selected : undefined}
+				></button>
 				<div class="relative aspect-square overflow-hidden rounded-t-xl bg-muted/30">
 					{#if isVideo(media.mime_type) || isImage(media.mime_type)}
 						<MediaThumbnail
@@ -148,18 +161,6 @@
 							<ThemeIcon role="image" class="size-10 text-muted-foreground/40" />
 						</div>
 					{/if}
-
-					<button
-						type="button"
-						class="absolute inset-0 z-[1] outline-none"
-						onclick={activate}
-						aria-label={selecting
-							? selected
-								? m.media_deselect_item({ name })
-								: m.media_select_item({ name })
-							: m.media_open_details({ name })}
-						aria-pressed={selecting ? selected : undefined}
-					></button>
 
 					{#if processing}
 						<div
@@ -244,7 +245,8 @@
 							variant="ghost"
 							size="icon-sm"
 							class={cn(
-								'absolute end-2 top-2 z-10 rounded-full bg-background/85 hover:bg-background',
+								// The whole corner is the touch area; the disc stays small over the picture.
+								'absolute end-2 top-2 z-10 min-h-0! min-w-0! rounded-full bg-background/85 before:absolute before:-inset-2 hover:bg-background [@media(pointer:coarse)]:size-8',
 								media.is_favorite
 									? 'opacity-100'
 									: 'opacity-0 group-hover/tile:opacity-100 focus-visible:opacity-100 [@media(pointer:coarse)]:opacity-100'
@@ -282,7 +284,7 @@
 										{#if onFilterTag && !selecting}
 											<button
 												type="button"
-												class="block max-w-full truncate rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+												class="relative z-10 block max-w-full truncate rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
 												title={m.media_filter_by_tag()}
 												onclick={() => onFilterTag(tag.id)}
 											>
@@ -306,7 +308,7 @@
 						{/if}
 						{#if trash && canEdit}
 							<Button
-								class="mt-2 w-full"
+								class="relative z-10 mt-2 w-full"
 								variant="outline"
 								size="sm"
 								onclick={() => onRestore(media)}
@@ -321,7 +323,7 @@
 							label={m.common_actions_for({ name })}
 							{entries}
 							bind:open={menuOpen}
-							class="-mt-1 shrink-0 opacity-0 group-hover/tile:opacity-100 group-has-focus-visible/tile:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 [@media(pointer:coarse)]:opacity-100"
+							class="relative z-10 -mt-1 shrink-0 opacity-0 group-hover/tile:opacity-100 group-has-focus-visible/tile:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 [@media(pointer:coarse)]:opacity-100"
 						/>
 					{/if}
 				</div>

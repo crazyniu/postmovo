@@ -274,10 +274,11 @@
 					</p>
 				{/if}
 			</div>
-			<p class="flex justify-end py-2 text-xs text-muted-foreground" aria-hidden="true">
-				{m.links_clicks_window()}
-			</p>
-			<ul class="divide-y border-y" aria-busy={query.isPlaceholderData} data-testid="link-library">
+			<ul
+				class="mt-3 divide-y border-y"
+				aria-busy={query.isPlaceholderData}
+				data-testid="link-library"
+			>
 				{#each library.links as link (link.id)}
 					{@const stateLabel = linkStateLabel(link)}
 					<li class="flex items-center gap-2 py-2.5 sm:gap-3" aria-busy={changing === link.id}>
@@ -291,8 +292,9 @@
 										class={['truncate text-sm font-medium', stateLabel && 'text-muted-foreground']}
 										><bdi>{link.title || shortLabel(link)}</bdi></span
 									>
-									{#if stateLabel}<Badge>{stateLabel}</Badge>{/if}
-									{#if view === 'all' && link.origin === 'post'}<Badge>{m.common_post()}</Badge
+									{#if stateLabel}<Badge class="shrink-0">{stateLabel}</Badge>{/if}
+									{#if view === 'all' && link.origin === 'post'}<Badge class="shrink-0"
+											>{m.common_post()}</Badge
 										>{/if}
 								</span>
 								<span class="mt-0.5 block truncate text-xs text-muted-foreground">
@@ -303,11 +305,14 @@
 									{/if}
 								</span>
 							</span>
-							<span
-								class="min-w-[4ch] shrink-0 text-end text-sm font-medium tabular-nums"
-								aria-label={m.links_clicks_in_window({ count: formatClicks(link.clicks) })}
-								>{formatClicks(link.clicks)}</span
-							>
+							<span class="shrink-0 pe-1 text-end">
+								<span class="block text-sm font-medium tabular-nums"
+									>{formatClicks(link.clicks)}</span
+								>
+								<span class="mt-0.5 block text-xs text-muted-foreground"
+									>{m.links_clicks_window()}</span
+								>
+							</span>
 						</a>
 						<CopyButton
 							class="shrink-0"

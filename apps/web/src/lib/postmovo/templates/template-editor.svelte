@@ -68,7 +68,7 @@
 			</div>
 			{#if failure}<InlineNotice tone="error" message={failure} />{/if}
 			<Dialog.Footer class="gap-2">
-				<Button type="button" variant="ghost" onclick={() => (open = false)}
+				<Button type="button" variant="outline" onclick={() => (open = false)}
 					>{m.common_cancel()}</Button
 				>
 				<Button type="submit" variant="focal" disabled={busy || !title.trim() || !body.trim()}

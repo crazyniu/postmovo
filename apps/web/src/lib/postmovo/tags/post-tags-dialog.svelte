@@ -60,7 +60,7 @@
 		<TagChecklist {workspaceId} {tags} selected={chosen} onchange={(ids) => (chosen = ids)} />
 		{#if failure}<InlineNotice tone="error" message={failure} />{/if}
 		<Dialog.Footer class="gap-2">
-			<Button variant="ghost" onclick={() => (open = false)}>{m.common_cancel()}</Button>
+			<Button variant="outline" onclick={() => (open = false)}>{m.common_cancel()}</Button>
 			<Button variant="focal" disabled={busy} onclick={save}>{m.common_save()}</Button>
 		</Dialog.Footer>
 	</Dialog.Content>

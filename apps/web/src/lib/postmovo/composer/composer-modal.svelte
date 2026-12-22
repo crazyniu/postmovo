@@ -11,6 +11,7 @@
 	import { ProtectedIcon } from '@openpost/ui/themes/icons/index';
 	import { m } from '#lib/paraglide/messages.js';
 	import { sidebarPreferences } from '#lib/stores/sidebar-preferences.svelte.ts';
+	import { resolveAppPath } from '#lib/app-path.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { refreshPublishViews } from '#lib/postmovo/publish/api.ts';
 	import { composerHeader } from './composer-header.svelte.ts';
@@ -52,11 +53,18 @@
 		get params() {
 			return page.shallow?.params ?? {};
 		},
-		close
+		close,
+		startOver
 	});
 
-	function open(url: URL, replace: boolean) {
-		void goto(url.href, { shallow: true, replace });
+	function startOver() {
+		// The next target names the kind: an edited post gives way to a new one.
+		mode = { kind: 'new' };
+		open(resolveAppPath('/'), true);
+	}
+
+	function open(href: string, replace: boolean) {
+		void goto(href, { shallow: true, replace });
 	}
 
 	beforeNavigate((navigation) => {
@@ -67,7 +75,7 @@
 		if (!mode && !sidebarPreferences.shouldOpenComposer(to.url.search !== '')) return;
 		navigation.cancel();
 		// New post from inside the dialog starts over in place.
-		open(to.url, mode !== null);
+		open(to.url.href, mode !== null);
 	});
 
 	function openEditLink(event: MouseEvent) {
@@ -77,7 +85,7 @@
 		const link = event.target.closest('a[data-composer-modal]');
 		if (!(link instanceof HTMLAnchorElement) || link.target === '_blank') return;
 		event.preventDefault();
-		open(new URL(link.href), mode !== null);
+		open(link.href, mode !== null);
 	}
 </script>
 

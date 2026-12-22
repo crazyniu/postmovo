@@ -49,6 +49,7 @@
 	} from '#lib/settings/settings-data.ts';
 	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { createQuery } from '@tanstack/svelte-query';
+	import SettingsHeading from '#lib/postmovo/settings/settings-heading.svelte';
 	import TeamStats from '#lib/postmovo/team/team-stats.svelte';
 	import TeamPlanNotice from '#lib/postmovo/team/team-plan-notice.svelte';
 	import { planDialog } from '#lib/postmovo/billing/plan-dialog-state.svelte.ts';
@@ -181,7 +182,9 @@
 		if (!team || statusFilter === 'active' || statusFilter === 'inactive') return [];
 		return team.invitations.filter((invitation) => {
 			if (roleFilter !== 'all' && invitation.role !== roleFilter) return false;
-			if (statusFilter === 'pending' && !invitationCanRecover(invitation.status)) return false;
+			// PostMovo fork: an accepted invitation is a member and a revoked one is gone.
+			if (!invitationCanRecover(invitation.status) && invitation.status !== statusFilter)
+				return false;
 			if (
 				statusFilter !== 'all' &&
 				statusFilter !== 'pending' &&
@@ -816,28 +819,25 @@
 
 {#if team}
 	<TeamPlanNotice bind:locked={teamLocked} />
-	<div class="mb-6 flex flex-wrap items-center gap-3">
-		<p class="min-w-0 flex-1 text-sm text-muted-foreground">
-			{team.current_seats === 1
-				? m.settings_seat_reserved()
-				: m.settings_seats_reserved({ count: team.current_seats })}
-		</p>
-		{#if canManage}
-			<Button
-				variant="focal"
-				data-testid="team-invite-open"
-				onclick={() => {
-					if (teamLocked) planDialog.show();
-					else inviteOpen = true;
-				}}
-			>
-				<ThemeIcon role="add" class="size-4" />
-				{m.postmovo_team_invite()}
-			</Button>
-		{/if}
-	</div>
-	<!-- PostMovo fork: Buffer's role summary. -->
-	<TeamStats members={team.members} />
+	<SettingsHeading>
+		{#snippet actions()}
+			{#if canManage}
+				<Button
+					variant="focal"
+					data-testid="team-invite-open"
+					onclick={() => {
+						if (teamLocked) planDialog.show();
+						else inviteOpen = true;
+					}}
+				>
+					<ThemeIcon role="add" class="size-4" />
+					{m.postmovo_team_invite()}
+				</Button>
+			{/if}
+		{/snippet}
+	</SettingsHeading>
+	<!-- PostMovo fork: Buffer's role summary, once there is a team to sum up. -->
+	{#if team.members.length > 1}<TeamStats members={team.members} />{/if}
 {/if}
 
 {#if loadError}
@@ -914,7 +914,7 @@
 						{roleDescription(inviteRole)}
 					</p>
 					<Dialog.Footer class="gap-2">
-						<Button type="button" variant="ghost" onclick={() => (inviteOpen = false)}>
+						<Button type="button" variant="outline" onclick={() => (inviteOpen = false)}>
 							{m.common_cancel()}
 						</Button>
 						<Button
@@ -1018,12 +1018,12 @@
 											>{m.settings_member_status_inactive()}</span
 										>
 									{/if}
-									{#if canManage}
+									{#if canManage && !lastAdmin}
 										<AppSelect
 											value={member.role}
 											options={editableRoleOptions}
 											ariaLabel={m.settings_member_role_for({ email: member.email })}
-											disabled={Boolean(busyKey) || lastAdmin}
+											disabled={Boolean(busyKey)}
 											class="w-36"
 											onValueChange={(role) => {
 												if (
@@ -1062,7 +1062,6 @@
 											<DropdownMenu.Content align="end" class="w-56">
 												{#if member.status === 'active'}
 													<DropdownMenu.Item
-														disabled={lastAdmin}
 														onSelect={() =>
 															requestDestructiveAction({ kind: 'deactivate', member })}
 													>
@@ -1077,7 +1076,6 @@
 												{/if}
 												<DropdownMenu.Item
 													variant="destructive"
-													disabled={lastAdmin}
 													onSelect={() => requestDestructiveAction({ kind: 'remove', member })}
 												>
 													{m.common_remove()}
@@ -1085,98 +1083,93 @@
 											</DropdownMenu.Content>
 										</DropdownMenu.Root>
 									{:else}
-										<span class="text-sm text-muted-foreground">{roleLabel(member.role)}</span>
+										<!-- PostMovo fork: the last admin has nothing to change here, only a reason. -->
+										<span
+											class="text-sm text-muted-foreground"
+											title={canManage ? m.settings_member_last_admin() : undefined}
+											>{roleLabel(member.role)}</span
+										>
 									{/if}
 								</div>
 							</li>
 						{/each}
 					</ul>
-					{#if canManage && filteredMembers.some(isLastActiveAdmin)}
-						<p class="mt-2 text-xs text-muted-foreground">{m.settings_member_last_admin()}</p>
-					{/if}
 				</section>
 			{/if}
 
-			{#if statusFilter !== 'active' && statusFilter !== 'inactive'}
+			{#if filteredInvitations.length > 0}
 				<section aria-labelledby="team-invitations-heading" class="min-w-0">
 					<h2 id="team-invitations-heading" class="mb-2 text-sm font-semibold">
 						{m.settings_pending_invitations()}
 					</h2>
-					{#if filteredInvitations.length === 0}
-						<p class="border-y py-4 text-sm text-muted-foreground">
-							{m.settings_no_pending_invitations()}
-						</p>
-					{:else}
-						<ul data-testid="team-invitations-list" class="divide-y border-y">
-							{#each filteredInvitations as invitation (invitation.id)}
-								{@const delivery = invitationDelivery(invitation.email_delivery_status)}
-								<li class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 py-3">
-									<div class="min-w-0 flex-[1_1_14rem]">
-										<p class="truncate text-sm font-medium">{invitation.email}</p>
-										<p class="text-xs text-muted-foreground">
-											{m.settings_invitation_details({
-												role: roleLabel(invitation.role),
-												date: formatDate(invitation.expires_at)
-											})}
+					<ul data-testid="team-invitations-list" class="divide-y border-y">
+						{#each filteredInvitations as invitation (invitation.id)}
+							{@const delivery = invitationDelivery(invitation.email_delivery_status)}
+							<li class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 py-3">
+								<div class="min-w-0 flex-[1_1_14rem]">
+									<p class="truncate text-sm font-medium">{invitation.email}</p>
+									<p class="text-xs text-muted-foreground">
+										{m.settings_invitation_details({
+											role: roleLabel(invitation.role),
+											date: formatDate(invitation.expires_at)
+										})}
+									</p>
+									<!-- PostMovo: an accepted or revoked invitation needs no email. -->
+									{#if invitationCanRecover(invitation.status)}
+										<p
+											data-testid={`invitation-email-delivery-${invitation.id}`}
+											class={[
+												'text-xs',
+												delivery.needsAction ? 'text-warning-foreground' : 'text-muted-foreground'
+											]}
+										>
+											{delivery.label}{#if delivery.needsAction}. {m.settings_invitation_delivery_action()}{/if}
 										</p>
-										<!-- PostMovo: an accepted or revoked invitation needs no email. -->
-										{#if invitationCanRecover(invitation.status)}
-											<p
-												data-testid={`invitation-email-delivery-${invitation.id}`}
-												class={[
-													'text-xs',
-													delivery.needsAction ? 'text-warning-foreground' : 'text-muted-foreground'
-												]}
-											>
-												{delivery.label}{#if delivery.needsAction}. {m.settings_invitation_delivery_action()}{/if}
-											</p>
-										{/if}
-									</div>
-									<div class="flex items-center gap-2 sm:ms-auto">
-										<span class="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">
-											{invitationStatusLabel(invitation.status)}
-										</span>
-										{#if canManage && invitationCanRecover(invitation.status)}
-											<DropdownMenu.Root>
-												<DropdownMenu.Trigger>
-													{#snippet child({ props })}
-														<Button
-															{...props}
-															variant="ghost"
-															size="icon"
-															disabled={Boolean(busyKey)}
-															aria-label={m.common_actions_for({ name: invitation.email })}
-														>
-															{#if busyKey === `invitation:${invitation.id}`}
-																<ProtectedIcon
-																	icon="loading"
-																	class="size-4 animate-spin motion-reduce:animate-none"
-																/>
-															{:else}
-																<ThemeIcon role="more-horizontal" class="size-4" />
-															{/if}
-														</Button>
-													{/snippet}
-												</DropdownMenu.Trigger>
-												<DropdownMenu.Content align="end">
-													<DropdownMenu.Item onSelect={() => void resendInvitation(invitation)}>
-														{m.settings_invitation_resend()}
-													</DropdownMenu.Item>
-													<DropdownMenu.Item
-														variant="destructive"
-														onSelect={() =>
-															requestDestructiveAction({ kind: 'revoke', invitation })}
+									{/if}
+								</div>
+								<div class="flex items-center gap-2 sm:ms-auto">
+									<span class="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">
+										{invitationStatusLabel(invitation.status)}
+									</span>
+									{#if canManage && invitationCanRecover(invitation.status)}
+										<DropdownMenu.Root>
+											<DropdownMenu.Trigger>
+												{#snippet child({ props })}
+													<Button
+														{...props}
+														variant="ghost"
+														size="icon"
+														disabled={Boolean(busyKey)}
+														aria-label={m.common_actions_for({ name: invitation.email })}
 													>
-														{m.settings_revoke()}
-													</DropdownMenu.Item>
-												</DropdownMenu.Content>
-											</DropdownMenu.Root>
-										{/if}
-									</div>
-								</li>
-							{/each}
-						</ul>
-					{/if}
+														{#if busyKey === `invitation:${invitation.id}`}
+															<ProtectedIcon
+																icon="loading"
+																class="size-4 animate-spin motion-reduce:animate-none"
+															/>
+														{:else}
+															<ThemeIcon role="more-horizontal" class="size-4" />
+														{/if}
+													</Button>
+												{/snippet}
+											</DropdownMenu.Trigger>
+											<DropdownMenu.Content align="end">
+												<DropdownMenu.Item onSelect={() => void resendInvitation(invitation)}>
+													{m.settings_invitation_resend()}
+												</DropdownMenu.Item>
+												<DropdownMenu.Item
+													variant="destructive"
+													onSelect={() => requestDestructiveAction({ kind: 'revoke', invitation })}
+												>
+													{m.settings_revoke()}
+												</DropdownMenu.Item>
+											</DropdownMenu.Content>
+										</DropdownMenu.Root>
+									{/if}
+								</div>
+							</li>
+						{/each}
+					</ul>
 				</section>
 			{/if}
 		</div>

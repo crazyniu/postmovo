@@ -133,7 +133,12 @@
 	}
 </script>
 
-<PageContainer title={m.common_create()} themeIconRole="idea" contentLayout="document">
+<PageContainer
+	title={m.common_create()}
+	themeIconRole="idea"
+	headerActionLayout="inline"
+	contentLayout="document"
+>
 	{#snippet trailing()}
 		<SaveViewButton />
 	{/snippet}

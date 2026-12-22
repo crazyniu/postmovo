@@ -37,6 +37,8 @@
 		error: string;
 		loadingLabel?: string;
 		wide?: boolean;
+		/** Quieter when `intro` offers the main way to connect. */
+		submitVariant?: 'default' | 'outline';
 		/** Content above the fields, such as an alternative way to connect. */
 		intro?: Snippet;
 		/** Extra footer actions between Cancel and Connect. */
@@ -54,6 +56,7 @@
 		error,
 		loadingLabel = m.common_connecting(),
 		wide = false,
+		submitVariant = 'default',
 		intro,
 		actions,
 		onSubmit,
@@ -139,7 +142,7 @@
 					{/snippet}
 				</Dialog.Close>
 				{@render actions?.()}
-				<Button type="submit" disabled={loading}>
+				<Button type="submit" variant={submitVariant} disabled={loading}>
 					{loading ? loadingLabel : m.common_connect()}
 				</Button>
 			</Dialog.Footer>

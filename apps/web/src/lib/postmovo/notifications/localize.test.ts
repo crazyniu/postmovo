@@ -63,6 +63,35 @@ describe('localizeNotification', () => {
 		]);
 	});
 
+	it('names the channel, the person and the destinations the server recorded', () => {
+		const body = (patch: Partial<Notification>) => localizeNotification(notification(patch)).body;
+		expect(
+			body({ payload_json: JSON.stringify({ failed_destinations: ['Instagram @a', 'X @b'] }) })
+		).toBe('It could not be published to Instagram @a and X @b.');
+		expect(
+			body({
+				type: 'account_needs_attention',
+				title: 'Connected account needs attention',
+				payload_json: JSON.stringify({ provider: 'youtube', account_label: '@a' })
+			})
+		).toBe('YouTube @a stops publishing until you reconnect it.');
+		expect(
+			body({
+				type: 'new_engagement',
+				title: 'New mention',
+				payload_json: JSON.stringify({ provider: 'threads', author_name: '@c' })
+			})
+		).toBe('@c mentioned you on Threads.');
+	});
+
+	it('keeps the general sentence when the facts are missing or unreadable', () => {
+		for (const payload_json of ['{}', 'null', '', JSON.stringify({ failed_destinations: null })]) {
+			expect(localizeNotification(notification({ payload_json })).body).toBe(
+				'One or more channels could not publish it.'
+			);
+		}
+	});
+
 	it('leaves a notification it has no words for untouched', () => {
 		const invite = notification({ type: 'workspace_invite', title: 'Publication needs attention' });
 		expect(localizeNotification(invite)).toBe(invite);

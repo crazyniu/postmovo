@@ -21,6 +21,7 @@
 	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import PageLoading from '#lib/components/page-loading.svelte';
+	import { toSchedulePhrase } from '#lib/postmovo/composer/schedule-phrases.ts';
 	import { parseNaturalScheduleInput } from './compose/schedule-language';
 	import {
 		workspaceClock,
@@ -74,11 +75,14 @@
 		onClear
 	}: Props = $props();
 
+	const readScheduleInput = (input: string) =>
+		parseNaturalScheduleInput(toSchedulePhrase(input, getLocaleTag()), new Date(), timezone);
+
 	let scheduleInput = $state('');
 	let inputError = $state('');
 	const parsedPreview = $derived.by(() => {
 		if (!scheduleInput.trim()) return '';
-		const requested = parseNaturalScheduleInput(scheduleInput, new Date(), timezone);
+		const requested = readScheduleInput(scheduleInput);
 		if (!requested) return '';
 		const at = workspaceScheduleToISO(requested.date, requested.time, timezone);
 		return at
@@ -191,7 +195,7 @@
 			inputError = '';
 			return true;
 		}
-		const parsed = parseNaturalScheduleInput(trimmed, new Date(), timezone);
+		const parsed = readScheduleInput(trimmed);
 		if (!parsed) {
 			inputError = m.compose_parse_time_failed();
 			return false;

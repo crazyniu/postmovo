@@ -100,6 +100,22 @@ function parsedInstant(instant: Date, timeZone: string): ParsedScheduleInput {
 	};
 }
 
+// Every word the rules below understand. Any other word means the phrase was not understood.
+const KNOWN_WORDS =
+	/^(?:in|at|on|the|t|next|this|week|today|tomorrow|tonight|morning|afternoon|evening|noon|midnight|am|pm|oclock)$/;
+
+function understands(input: string): boolean {
+	return (input.match(/\p{L}+/gu) ?? []).every(
+		(word) => KNOWN_WORDS.test(word) || WEEKDAY_INDEXES.has(word) || MONTH_INDEXES.has(word)
+	);
+}
+
+/** The hour meant by "friday evening" when no clock time follows. */
+function defaultHour(input: string): number {
+	if (/\b(?:tonight|evening)\b/.test(input)) return 20;
+	return /\bafternoon\b/.test(input) ? 15 : 9;
+}
+
 function parseTime(input: string): { hour: number; minute: number } | null {
 	if (/\bnoon\b/.test(input)) return { hour: 12, minute: 0 };
 	if (/\bmidnight\b/.test(input)) return { hour: 0, minute: 0 };
@@ -114,7 +130,8 @@ function parseTime(input: string): { hour: number; minute: number } | null {
 
 	let hour = Number.parseInt(match[2], 10);
 	const minute = match[3] ? Number.parseInt(match[3], 10) : 0;
-	const meridiem = match[4];
+	const laterHalf = /\b(?:afternoon|evening|tonight)\b/.test(input) && hour > 0 && hour < 12;
+	const meridiem = match[4] ?? (laterHalf ? 'pm' : undefined);
 
 	if (!Number.isFinite(hour) || !Number.isFinite(minute) || minute < 0 || minute > 59) {
 		return null;
@@ -149,16 +166,30 @@ function nextWeekday(
 	useUTC = false
 ): Date {
 	const time = parseTime(timeInput);
+	const fallbackHour = defaultHour(timeInput);
 	let daysUntil = (targetDay - (useUTC ? base.getUTCDay() : base.getDay()) + 7) % 7;
 	if (forceNext || daysUntil === 0) {
-		const candidate = applyTime(base, time, 9, useUTC);
+		const candidate = applyTime(base, time, fallbackHour, useUTC);
 		if (forceNext || candidate.getTime() <= base.getTime())
 			daysUntil = daysUntil === 0 ? 7 : daysUntil;
 	}
 	const next = new Date(base);
 	if (useUTC) next.setUTCDate(base.getUTCDate() + daysUntil);
 	else next.setDate(base.getDate() + daysUntil);
-	return applyTime(next, time, 9, useUTC);
+	return applyTime(next, time, fallbackHour, useUTC);
+}
+
+/** "next week friday": that day of the coming Monday-to-Sunday week. */
+function weekdayOfNextWeek(
+	base: Date,
+	targetDay: number,
+	timeInput: string,
+	useUTC: boolean
+): Date {
+	const next = new Date(base);
+	const today = useUTC ? base.getUTCDay() : base.getDay();
+	addCalendarDays(next, 7 - ((today + 6) % 7) + ((targetDay + 6) % 7), useUTC);
+	return applyTime(next, parseTime(timeInput), defaultHour(timeInput), useUTC);
 }
 
 function yearOf(date: Date, useUTC: boolean) {
@@ -192,7 +223,17 @@ export function parseNaturalScheduleInput(
 	now = new Date(),
 	timeZone?: string
 ): ParsedScheduleInput | null {
-	const normalized = input.trim().toLowerCase().replace(/[,]+/g, ' ').replace(/\s+/g, ' ');
+	const normalized = input
+		.trim()
+		.toLowerCase()
+		.replace(/[,]+/g, ' ')
+		.replace(/\s+/g, ' ')
+		.replace(/o['’]clock/g, 'oclock')
+		.replace(/\b(?:the )?day after tomorrow\b/, 'in 2 days')
+		.replace(/\b(\d{1,2})(?:st|nd|rd|th)\b/g, '$1')
+		.replace(/\b(\d{1,2}) (?:of )?([a-z]+)\b/g, (phrase, day, word) =>
+			MONTH_INDEXES.has(word) ? `${word} ${day}` : phrase
+		);
 	if (!normalized) return null;
 	const useUTC = Boolean(timeZone);
 	const referenceNow = timeZone ? workspaceWallClock(now, timeZone) : now;
@@ -232,6 +273,8 @@ export function parseNaturalScheduleInput(
 
 	// Do not silently drop an invalid relative date and schedule by clock alone.
 	if (/^in\s/.test(normalized)) return null;
+	// A word nobody reads could be the day, the month or "evening": ask again instead of guessing.
+	if (!understands(normalized)) return null;
 
 	const tomorrowMatch = /\btomorrow\b/.test(normalized);
 	const todayMatch = /\btoday\b/.test(normalized);
@@ -240,28 +283,32 @@ export function parseNaturalScheduleInput(
 		const next = new Date(referenceNow);
 		if (tomorrowMatch) addCalendarDays(next, 1, useUTC);
 		const time = parseTime(normalized);
-		const fallbackHour = tonightMatch ? 20 : 9;
-		const candidate = applyTime(next, time, fallbackHour, useUTC);
+		if (!time && /\d/.test(normalized)) return null;
+		const candidate = applyTime(next, time, defaultHour(normalized), useUTC);
 		if (!tomorrowMatch && candidate.getTime() <= referenceNow.getTime()) {
 			addCalendarDays(candidate, 1, useUTC);
 		}
 		return parsed(candidate, useUTC);
 	}
 
-	const weekdayMatch = normalized.match(
-		/\b(next\s+)?(sun(?:day)?|mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:rs|rsday)?|fri(?:day)?|sat(?:urday)?)\b/
+	const monthMatch = normalized.match(
+		/\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+(\d{1,2})(?:\s+(\d{4}))?\b/
 	);
+	// "friday 1 jan" is that date, not the coming friday.
+	const weekdayMatch = monthMatch
+		? null
+		: normalized.match(
+				/\b(next\s+(week\s+(?:on\s+)?)?)?(sun(?:day)?|mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:rs|rsday)?|fri(?:day)?|sat(?:urday)?)\b/
+			);
 	if (weekdayMatch) {
-		const weekday = WEEKDAY_INDEXES.get(weekdayMatch[2]);
+		const weekday = WEEKDAY_INDEXES.get(weekdayMatch[3]);
 		if (weekday !== undefined) {
+			const rest = normalized.replace(weekdayMatch[0], '');
+			if (/\d/.test(rest) && !parseTime(rest)) return null;
 			return parsed(
-				nextWeekday(
-					referenceNow,
-					weekday,
-					!!weekdayMatch[1],
-					normalized.replace(weekdayMatch[0], ''),
-					useUTC
-				),
+				weekdayMatch[2]
+					? weekdayOfNextWeek(referenceNow, weekday, rest, useUTC)
+					: nextWeekday(referenceNow, weekday, !!weekdayMatch[1], rest, useUTC),
 				useUTC
 			);
 		}
@@ -293,9 +340,6 @@ export function parseNaturalScheduleInput(
 		return parsed(applyTime(candidateDate, { hour, minute }, 9, useUTC), useUTC);
 	}
 
-	const monthMatch = normalized.match(
-		/\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+(\d{1,2})(?:\s+(\d{4}))?\b/
-	);
 	if (monthMatch) {
 		const month = MONTH_INDEXES.get(monthMatch[1]);
 		const day = Number.parseInt(monthMatch[2], 10);
@@ -343,7 +387,10 @@ export function parseNaturalScheduleInput(
 		}
 	}
 
-	const time = parseTime(normalized);
+	// Only a clock time on its own means "the next time it is that late".
+	const clockAlone =
+		/^(?:at )?(?:noon|midnight|\d{1,2}(?::\d{2})?\s*(?:am|pm|oclock)?)(?: in the (?:morning|afternoon|evening))?$/;
+	const time = clockAlone.test(normalized) ? parseTime(normalized) : null;
 	if (time) {
 		const candidate = applyTime(referenceNow, time, 9, useUTC);
 		if (candidate.getTime() <= referenceNow.getTime()) {

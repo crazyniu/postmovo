@@ -26,6 +26,7 @@
 	import ComposerFrame from '#lib/postmovo/composer/composer-frame.svelte';
 	import PostRecord from '#lib/postmovo/publish/post-record.svelte';
 	import { composerModal, composerPlace } from '#lib/postmovo/composer/composer-modal.ts';
+	import { composerPrefs } from '#lib/postmovo/composer/composer-prefs.svelte.ts';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import PublicationReviewControl from '#lib/components/publication-review-control.svelte';
 	import PublicationReviewPreview from '#lib/components/publication-review-preview.svelte';
@@ -273,10 +274,14 @@
 		}
 	}
 
-	async function handleSuccess() {
+	// PostMovo fork: back to Publish, or to the page under the dialog, unless the
+	// author wants to write the next post.
+	async function handleSuccess(createAnother = false) {
 		ui.triggerRefresh();
-		if (modal) modal.close();
-		else await goto(resolve('/'));
+		if (createAnother && modal) modal.startOver();
+		else if (createAnother) await goto(resolve('/'));
+		else if (modal) modal.close();
+		else await goto(resolve('publications'));
 	}
 
 	async function retryRendition(renditionID: string) {
@@ -600,8 +605,11 @@
 				initialPublication={publication}
 				{initialWorkspaceId}
 				{initialMediaIds}
-				onSuccess={handleSuccess}
-				onDeleted={handleSuccess}
+				onSuccess={(createAnother) =>
+					void handleSuccess(
+						createAnother ?? (publication?.status === 'draft' && composerPrefs.createAnother)
+					)}
+				onDeleted={() => void handleSuccess()}
 				onOpenVersionHistory={() => (historyOpen = true)}
 				onCopyAsDraft={publication.status === 'scheduled' ? copyAsDraft : undefined}
 				copyingDraft={copying}

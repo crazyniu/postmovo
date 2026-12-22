@@ -1257,20 +1257,22 @@
 
 		const browser = sessionBrowserName(trimmed);
 		const device = sessionDeviceName(trimmed);
+		if (!browser) return device ?? m.settings_unknown_browser();
+		if (!device) return browser;
 		return m.settings_browser_on_device({ browser, device });
 	}
 
-	function sessionBrowserName(userAgent: string): string {
+	function sessionBrowserName(userAgent: string): string | undefined {
 		if (/Edg\//.test(userAgent)) return 'Edge';
 		if (/OPR\//.test(userAgent) || /Opera\//.test(userAgent)) return 'Opera';
 		if (/Firefox\//.test(userAgent)) return 'Firefox';
 		if (/CriOS\//.test(userAgent)) return 'Chrome';
 		if (/Chrome\//.test(userAgent) || /Chromium\//.test(userAgent)) return 'Chrome';
 		if (/Safari\//.test(userAgent)) return 'Safari';
-		return m.settings_browser();
+		return undefined;
 	}
 
-	function sessionDeviceName(userAgent: string): string {
+	function sessionDeviceName(userAgent: string): string | undefined {
 		if (/iPad/.test(userAgent)) return 'iPad';
 		if (/iPhone/.test(userAgent)) return 'iPhone';
 		if (/Android/.test(userAgent))
@@ -1278,7 +1280,7 @@
 		if (/Macintosh|Mac OS X/.test(userAgent)) return 'MacBook';
 		if (/Windows NT/.test(userAgent)) return 'Windows';
 		if (/Linux/.test(userAgent)) return 'Linux';
-		return m.settings_device();
+		return undefined;
 	}
 
 	function formatSessionTime(value: string): string {

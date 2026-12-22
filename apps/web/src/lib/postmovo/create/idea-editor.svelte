@@ -1,7 +1,6 @@
 <script lang="ts">
 	// PostMovo fork: Buffer's idea editor. The title is the idea's note; only
 	// the body (draft text) and media go into the post.
-	import { goto } from '$app/navigation';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { mediaMetadataQueryOptions, type ScratchpadItem } from '@openpost/query-catalog';
 	import { Button } from '@openpost/ui/components/button';
@@ -11,6 +10,7 @@
 	import { Textarea } from '@openpost/ui/components/textarea';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { resolveAppPath } from '#lib/app-path.ts';
+	import { openComposerDialog } from '#lib/postmovo/composer/composer-modal.ts';
 	import AppSelect from '#lib/components/app-select.svelte';
 	import DestructiveConfirmDialog from '#lib/components/destructive-confirm-dialog.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
@@ -130,13 +130,15 @@
 			const params = new URLSearchParams();
 			if (saved.publication_id) {
 				open = false;
-				await goto(resolveAppPath(`/publications/${encodeURIComponent(saved.publication_id)}`));
+				await openComposerDialog(
+					resolveAppPath(`/publications/${encodeURIComponent(saved.publication_id)}`)
+				);
 				return;
 			}
 			for (const id of saved.media_ids ?? []) params.append('media_id', id);
 			if (!saved.draft_text.trim()) {
 				open = false;
-				await goto(resolveAppPath(`/?${params.toString()}`));
+				await openComposerDialog(resolveAppPath(`/?${params.toString()}`));
 				return;
 			}
 			const drafted = await postDraft(saved);
@@ -145,7 +147,7 @@
 			if (chosenTags.length) await setTags(workspaceId, 'post', drafted.publication_id, chosenTags);
 			open = false;
 			const query = params.size ? `?${params.toString()}` : '';
-			await goto(
+			await openComposerDialog(
 				resolveAppPath(`/publications/${encodeURIComponent(drafted.publication_id)}${query}`)
 			);
 		});

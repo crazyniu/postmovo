@@ -86,9 +86,9 @@
 	// PostMovo fork: like Buffer, a scheduled or shared post returns to
 	// Publish, or to the page under the dialog, unless the author ticked
 	// "Create another".
-	function handleComposerSuccess() {
+	function handleComposerSuccess(createAnother = composerPrefs.createAnother) {
 		handleComposerReset();
-		if (composerPrefs.createAnother) return;
+		if (createAnother) return;
 		if (modal) modal.close();
 		else void goto(resolveAppPath('/publications'));
 	}

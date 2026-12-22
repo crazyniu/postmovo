@@ -66,7 +66,7 @@
 <div
 	role="group"
 	aria-label={m.postmovo_sidebar_channels()}
-	class="flex flex-wrap items-center gap-2"
+	class="flex items-center gap-2 max-md:-my-1 max-md:no-scrollbar max-md:overflow-x-auto max-md:py-1 md:flex-wrap"
 	data-testid="composer-channel-picker"
 >
 	{#each chosen as account (account.id)}
@@ -80,7 +80,7 @@
 			title={[name, ...issues, note, m.postmovo_composer_channel_remove()]
 				.filter(Boolean)
 				.join(' · ')}
-			class="group/chosen relative rounded-full transition focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed [@media(pointer:coarse)]:p-1"
+			class="group/chosen relative shrink-0 rounded-full transition focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed [@media(pointer:coarse)]:p-1"
 			onclick={() => props.onToggle?.(account)}
 			data-testid="composer-channel"
 		>
@@ -111,7 +111,7 @@
 					type="button"
 					disabled={props.disabled}
 					class={[
-						'flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border bg-background text-sm text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed data-[state=open]:border-primary/60 data-[state=open]:text-foreground [@media(pointer:coarse)]:h-11',
+						'flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border bg-background text-sm text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed data-[state=open]:border-primary/60 data-[state=open]:text-foreground max-md:order-first [@media(pointer:coarse)]:h-11',
 						chosen.length > 0 ? 'w-9 [@media(pointer:coarse)]:w-11' : 'px-3'
 					]}
 					aria-label={m.postmovo_composer_channels_choose()}

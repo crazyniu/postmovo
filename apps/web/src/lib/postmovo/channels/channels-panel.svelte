@@ -29,6 +29,7 @@
 	import { connectedAccountKind } from './connect-grid.ts';
 	import QueuePauseConfirm from './queue-pause-confirm.svelte';
 	import { resumeQueue } from './queue-pause.ts';
+	import SettingsHeading from '../settings/settings-heading.svelte';
 
 	const workspace = $derived(workspaceCtx.currentWorkspace);
 	const workspaceId = $derived(workspace?.id ?? '');
@@ -117,11 +118,11 @@
 	</section>
 {/if}
 
-<div class="mb-6 flex flex-wrap items-center gap-3">
-	<div class="flex min-w-0 flex-1 items-center gap-3 text-sm text-muted-foreground">
+<SettingsHeading>
+	{#snippet meta()}
 		{#if accounts.isSuccess}
 			{#if channelLimit !== undefined}
-				<p class="font-medium text-foreground" data-testid="channels-usage">
+				<p data-testid="channels-usage">
 					{m.postmovo_usage_title({ used: usedChannels, limit: channelLimit })}
 				</p>
 				{#if channelLimit <= 12}
@@ -144,13 +145,15 @@
 				</p>
 			{/if}
 		{/if}
-	</div>
-	{#if canConnect && channels.length}
-		<Button variant="focal" onclick={() => openConnect()}>
-			<ThemeIcon role="add" class="size-4" />{m.postmovo_sidebar_connect_channel()}
-		</Button>
-	{/if}
-</div>
+	{/snippet}
+	{#snippet actions()}
+		{#if canConnect && channels.length}
+			<Button variant="focal" onclick={() => openConnect()}>
+				<ThemeIcon role="add" class="size-4" />{m.postmovo_sidebar_connect_channel()}
+			</Button>
+		{/if}
+	{/snippet}
+</SettingsHeading>
 
 {#if accounts.isPending}
 	<div class="grid gap-2">

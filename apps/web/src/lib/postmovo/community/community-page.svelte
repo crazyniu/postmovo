@@ -273,7 +273,7 @@
 
 {#snippet replyForm(item: EngagementItem)}
 	<form
-		class="mt-3 rounded-lg border bg-background focus-within:ring-2 focus-within:ring-ring"
+		class="mt-3 rounded-lg border border-field-border bg-background transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20"
 		onsubmit={(event) => {
 			event.preventDefault();
 			void sendReply(item);

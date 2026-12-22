@@ -17,6 +17,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { deleteReply, saveReply, savedRepliesQueryOptions, type SavedReply } from './api.ts';
+	import SettingsHeading from '../settings/settings-heading.svelte';
 
 	const workspaceId = $derived(workspaceCtx.currentWorkspace?.id ?? '');
 	const canEdit = $derived(workspaceCtx.currentWorkspace?.can_edit === true);
@@ -67,14 +68,15 @@
 	}
 </script>
 
-<div class="mb-6 flex flex-wrap items-start gap-3">
-	<p class="min-w-0 flex-1 text-sm text-muted-foreground">{m.postmovo_replies_intro()}</p>
-	{#if canEdit && list.length}
-		<Button variant="focal" onclick={() => openEditor()}>
-			<ThemeIcon role="add" class="size-4" />{m.postmovo_replies_new()}
-		</Button>
-	{/if}
-</div>
+<SettingsHeading intro={m.postmovo_replies_intro()}>
+	{#snippet actions()}
+		{#if canEdit && list.length}
+			<Button variant="focal" onclick={() => openEditor()}>
+				<ThemeIcon role="add" class="size-4" />{m.postmovo_replies_new()}
+			</Button>
+		{/if}
+	{/snippet}
+</SettingsHeading>
 
 {#if replies.isPending}
 	<div class="grid gap-2">
@@ -161,7 +163,7 @@
 			</div>
 			{#if failure}<InlineNotice tone="error" message={failure} />{/if}
 			<Dialog.Footer class="gap-2">
-				<Button type="button" variant="ghost" onclick={() => (editorOpen = false)}
+				<Button type="button" variant="outline" onclick={() => (editorOpen = false)}
 					>{m.common_cancel()}</Button
 				>
 				<Button type="submit" variant="focal" disabled={busy || !title.trim() || !body.trim()}

@@ -41,6 +41,7 @@
 		inboxUnreadTotal
 	} from '#lib/query/inbox.ts';
 	import Logo from './Logo.svelte';
+	import { workspaceInitials } from '#lib/postmovo/account/workspace-initials.ts';
 	import BrandName from '#lib/postmovo/brand-name.svelte';
 	import { notificationInbox } from '#lib/stores/notifications.svelte.ts';
 	import SocialAccountAvatar from './social-account-avatar.svelte';
@@ -217,15 +218,7 @@
 
 	const workspaceName = $derived(workspace?.name ?? m.common_select_workspace());
 	const workspaceAvatar = $derived(getAuthenticatedMediaURL(workspace?.avatar_url.trim() ?? ''));
-	const workspaceInitials = $derived(
-		(workspace?.name ?? 'W')
-			.split(/\s+/)
-			.filter(Boolean)
-			.slice(0, 2)
-			.map((word) => word[0])
-			.join('')
-			.toUpperCase()
-	);
+	const initials = $derived(workspaceInitials(workspace?.name));
 
 	function channelName(channel: (typeof channels)[number]) {
 		return channel.alias || channel.account_username || channel.platform;
@@ -377,7 +370,7 @@
 							>
 						{:else if badge > 0}
 							<Sidebar.MenuBadge
-								class="top-1/2! -translate-y-1/2 rounded-full bg-success text-[11px] font-semibold text-success-foreground"
+								class="top-1/2! -translate-y-1/2 rounded-full bg-primary text-[11px] font-semibold text-primary-foreground!"
 								aria-hidden="true">{formatUnreadBadge(badge)}</Sidebar.MenuBadge
 							>
 						{/if}
@@ -668,12 +661,12 @@
 								data-testid="workspace-menu-trigger"
 							>
 								<span class="relative shrink-0">
-									<Avatar.Root class="size-8 rounded-lg">
+									<Avatar.Root class="size-8 rounded-lg after:rounded-lg">
 										{#if workspaceAvatar}<Avatar.Image src={workspaceAvatar} alt="" />{/if}
 										<Avatar.Fallback
 											class="rounded-lg bg-foreground text-xs font-bold text-background"
 										>
-											{workspaceInitials}
+											{initials}
 										</Avatar.Fallback>
 									</Avatar.Root>
 									{#if unreadNotifications > 0}

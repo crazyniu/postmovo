@@ -282,7 +282,7 @@
 				</div>
 				{#if failure}<InlineNotice tone="error" message={failure} />{/if}
 				<Dialog.Footer class="gap-2">
-					<Button type="button" variant="ghost" onclick={() => (dialogOpen = false)}
+					<Button type="button" variant="outline" onclick={() => (dialogOpen = false)}
 						>{m.common_cancel()}</Button
 					>
 					<Button type="submit" variant="focal" disabled={busy} data-testid="api-key-generate"

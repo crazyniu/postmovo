@@ -62,7 +62,7 @@
 {#if showLabel}<DropdownMenu.Label>{m.sidebar_switch_workspace()}</DropdownMenu.Label>{/if}
 {#each workspaceCtx.workspaces as workspace (workspace.id)}
 	<DropdownMenu.Item class={itemClass} onSelect={() => switchWorkspace(workspace)}>
-		<Avatar.Root class="size-8 rounded-md">
+		<Avatar.Root class="size-8 rounded-md after:rounded-md">
 			{@const imageURL = avatarURL(workspace)}
 			{#if imageURL}<Avatar.Image src={imageURL} alt={workspace.name} />{/if}
 			<Avatar.Fallback class="rounded-md bg-muted text-xs">

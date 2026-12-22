@@ -50,11 +50,12 @@
 </script>
 
 <DropdownMenuPortal {...portalProps}>
-	<!-- The portal stays mounted while the menu is closed, so the scrim shows only beside open content. -->
+	<!-- The portal stays mounted while the menu is closed, so the scrim shows only beside this menu's
+	     open content: any dialog can be the next element in the portal. -->
 	<div
 		aria-hidden="true"
 		data-slot="dropdown-menu-sheet-scrim"
-		class="fixed inset-0 z-50 hidden bg-black/40 animate-in fade-in-0 [&:has(+[data-state=open])]:block"
+		class="fixed inset-0 z-50 hidden bg-black/40 animate-in fade-in-0 [&:has(+[data-slot=dropdown-menu-content][data-state=open])]:block"
 	></div>
 	<DropdownMenuPrimitive.ContentStatic
 		bind:ref

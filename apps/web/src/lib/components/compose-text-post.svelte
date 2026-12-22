@@ -62,6 +62,7 @@
 	import { captureTelemetryEvent } from '@openpost/telemetry';
 	import { composerPlace } from '#lib/postmovo/composer/composer-modal.ts';
 	import { beforeNavigate, goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import { MediaQuery, SvelteMap, SvelteSet } from 'svelte/reactivity';
@@ -114,6 +115,10 @@
 	import EmojiPicker from '#lib/postmovo/emoji/emoji-picker.svelte';
 	import FormatMenu from '#lib/postmovo/format/format-menu.svelte';
 	import { composerHeader } from '#lib/postmovo/composer/composer-header.svelte.ts';
+	import { isComposerRoute, openComposerDialog } from '#lib/postmovo/composer/composer-modal.ts';
+	import { refreshPublishViews } from '#lib/postmovo/publish/api.ts';
+	import { deliveryOutcomeBucket } from '#lib/delivery-outcome.ts';
+	import { showToast } from '#lib/toast.ts';
 	import { planLockedChannels } from '#lib/postmovo/billing/plan-standing.svelte.ts';
 	import ComposerTags from '#lib/postmovo/composer/composer-tags.svelte';
 	import ComposerTools from '#lib/postmovo/composer/composer-tools.svelte';
@@ -143,7 +148,6 @@
 		type TextCardResult
 	} from '#lib/text-cards.ts';
 	import WorkspaceSetupGuide from './workspace-setup-guide.svelte';
-	import WorkspaceActivationCompletion from './workspace-activation-completion.svelte';
 	import { formatSocialAccountName, getPlatformKey } from '#lib/utils.ts';
 	import { CalendarDate, isEqualDay } from '@internationalized/date';
 	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
@@ -288,7 +292,8 @@
 		initialWorkspaceId?: string | null;
 		initialAccountIds?: string[];
 		initialMediaIds?: string[];
-		onSuccess?: () => void;
+		/** `createAnother` overrides the author's saved choice for this one post. */
+		onSuccess?: (createAnother?: boolean) => void;
 		onDeleted?: () => void | Promise<void>;
 		onDraftCreated?: (id: string) => void;
 		onThreadStateChange?: (isThread: boolean) => void;
@@ -892,6 +897,8 @@
 	const deliveryAccountLabels = $derived.by(() =>
 		Object.fromEntries(accounts.map((account) => [account.id, accountLabel(account)]))
 	);
+	// PostMovo fork: the result of a finished post replaces the editor instead of sitting above it.
+	const resultShown = $derived(Boolean(deliveryPublicationID) && deliveryFeedback.length > 0);
 	// Keep drafts permissive so one attachment can transition into a provider's
 	// multi-image profile. Destination-specific limits are resolved and block
 	// validation/publishing without discarding the user's media selection.
@@ -4037,7 +4044,8 @@
 					is_thread: isThread
 				});
 			}
-			success = publishNow ? m.compose_publishing_now() : m.compose_scheduled_success();
+			// PostMovo fork: the time as the author chose it, read before the composer clears.
+			const scheduledFor = publishNow ? '' : formatScheduledDisplay();
 			soundPreferences.play('success');
 			void celebrateSchedule();
 			ui.invalidatePublications(
@@ -4050,16 +4058,26 @@
 				{ immediate: true }
 			);
 			ui.refreshWorkspaceSetup();
+			refreshPublishViews(selectedWorkspaceId);
 
-			if (activationPublicationID || deliveryFeedback.length > 0) {
-				// Keep the completion actions available until the author chooses where to go next.
-			} else if (isEditMode && onSuccess) {
-				scheduleUiTimeout(() => onSuccess(), 800);
-			} else {
-				resetAfterSuccessfulPublication();
-				onSuccess?.();
-				scheduleUiTimeout(() => (success = ''), 3000);
-			}
+			// PostMovo fork: like Buffer, a scheduled post closes the composer and a toast
+			// leads back to it. Only a post going out now, or one a channel refused, keeps
+			// its result on screen.
+			const refused = deliveryFeedback.some((outcome) =>
+				['failed', 'manual'].includes(deliveryOutcomeBucket(outcome))
+			);
+			if (deliveryFeedback.length > 0 && (publishNow || refused)) return;
+			const postHref = resolveAppPath(`/publications/${encodeURIComponent(deliveryPublicationID)}`);
+			showToast(
+				publishNow ? m.compose_publishing_now() : m.compose_scheduled_success(),
+				'success',
+				{
+					description: scheduledFor || undefined,
+					actionLabel: m.workspace_activation_view_publication(),
+					onAction: () => void openPost(postHref)
+				}
+			);
+			leaveDeliveryFeedback();
 		} catch (cause) {
 			error = toUserMessage(cause, m.compose_publish_failed());
 			soundPreferences.play('error');
@@ -4085,6 +4103,8 @@
 			read: async (signal) =>
 				(await queryAPI.getPublication(workspaceID, publicationID, signal))?.renditions ?? [],
 			onChange: (outcomes) => (deliveryFeedback = outcomes)
+		}).then(() => {
+			if (!watch.signal.aborted) refreshPublishViews(workspaceID);
 		});
 	}
 
@@ -4107,17 +4127,18 @@
 		}
 	}
 
-	function resetAfterDeliveryFeedback() {
+	function openPost(href: string) {
+		return isComposerRoute(page.route.id) ? goto(href) : openComposerDialog(href);
+	}
+
+	function leaveDeliveryFeedback(createAnother?: boolean) {
 		deliveryWatch?.abort();
 		deliveryFeedback = [];
 		publishedNotices = [];
 		deliveryPublicationID = '';
 		activationPublicationID = '';
-		if (isEditMode) {
-			onSuccess?.();
-			return;
-		}
-		resetAfterSuccessfulPublication();
+		if (!isEditMode) resetAfterSuccessfulPublication();
+		onSuccess?.(createAnother);
 	}
 
 	function addPost() {
@@ -4976,7 +4997,9 @@
 		posts = posts.map((entry, at) => (at === index ? { ...entry, content } : entry));
 	}
 	$effect(() =>
-		composerHeader.fill({ leading: composerHeaderLeading, actions: composerHeaderActions })
+		resultShown
+			? undefined
+			: composerHeader.fill({ leading: composerHeaderLeading, actions: composerHeaderActions })
 	);
 	const mentionMinimumQueryLength = $derived(
 		activeVariantAccount
@@ -5457,7 +5480,7 @@
 		onclick={toggleTools}
 		data-testid="composer-tools-toggle"
 	>
-		<ThemeIcon role="plugin" class="size-4" />
+		<ThemeIcon role="sparkles" class="size-4" />
 		<span class="max-sm:sr-only">{m.common_tools()}</span>
 	</Button>
 	{#if desktopComposerControls.current && (wideLayout.current || sidePreviewAccount)}
@@ -5620,7 +5643,7 @@
 	{/if}
 	{#if !desktopComposerControls.current}
 		<div
-			class="sticky top-0 z-20 border-b bg-background/94 px-3 py-1.5 backdrop-blur-md"
+			class={['sticky top-0 z-20 border-b bg-background px-3 py-1.5', resultShown && 'hidden']}
 			data-testid="mobile-composer-controls"
 			data-keyboard-collapse
 		>
@@ -5681,7 +5704,10 @@
 		</div>
 	{:else}
 		<div
-			class="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3"
+			class={[
+				'flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3',
+				resultShown && 'hidden'
+			]}
 			data-testid="desktop-composer-controls"
 		>
 			<div class="flex flex-wrap items-center gap-2">
@@ -5817,18 +5843,14 @@
 	<div class="flex min-h-0 flex-1 overflow-hidden">
 		<!-- Compose Column -->
 		<div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
-			{#if activationPublicationID && deliveryFeedback.length === 0}
-				<WorkspaceActivationCompletion
-					publicationID={activationPublicationID}
-					onCreateAnother={resetAfterDeliveryFeedback}
-				/>
-			{/if}
-			{#if deliveryPublicationID && deliveryFeedback.length > 0}
+			{#if resultShown}
 				<ComposerDeliveryFeedback
-					publicationID={deliveryPublicationID}
 					renditions={deliveryFeedback}
 					notices={publishedNotices}
 					accountLabels={deliveryAccountLabels}
+					accountAvatars={Object.fromEntries(
+						accounts.map((account) => [account.id, account.account_avatar_url])
+					)}
 					workspaceActivated={Boolean(activationPublicationID)}
 					retryingRenditionID={retryingDeliveryRenditionID}
 					onRetry={retryDeliveryRendition}
@@ -5838,14 +5860,16 @@
 						)?.social_account_id;
 						return goto(resolveAppPath(accountRecoveryHref(accountID)));
 					}}
-					onCreateAnother={resetAfterDeliveryFeedback}
+					onCreateAnother={() => leaveDeliveryFeedback(true)}
+					onDone={() => leaveDeliveryFeedback(false)}
 				/>
 			{/if}
 			<!-- PostMovo fork: the writing column grows with the expanded dialog. -->
 			<div
 				class={[
 					'mx-auto w-full px-3 py-4 md:px-6 md:py-6',
-					composerHeader.expanded ? 'max-w-4xl' : 'max-w-2xl'
+					composerHeader.expanded ? 'max-w-4xl' : 'max-w-2xl',
+					resultShown && 'hidden'
 				]}
 			>
 				{#if error}
@@ -6652,7 +6676,9 @@
 				{/if}
 			</div>
 		</div>
-		{#if wideLayout.current && toolsOpen}
+		{#if resultShown}
+			<!-- The result stands alone. -->
+		{:else if wideLayout.current && toolsOpen}
 			<aside
 				class="flex w-[22rem] shrink-0 flex-col border-s bg-muted/20"
 				aria-label={m.common_tools()}
@@ -6689,7 +6715,7 @@
 		{/if}
 	</div>
 	<div
-		class="shrink-0 border-t bg-background/95 px-3 py-2 backdrop-blur-md md:px-4 md:py-3"
+		class={['shrink-0 border-t bg-background px-3 py-2 md:px-4 md:py-3', resultShown && 'hidden']}
 		data-testid="mobile-composer-action-bar"
 	>
 		<DestinationNoticeList

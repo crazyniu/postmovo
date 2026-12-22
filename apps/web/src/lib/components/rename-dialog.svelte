@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import * as Dialog from '@openpost/ui/components/dialog';
 	import { Button } from '@openpost/ui/components/button';
 	import { Input } from '@openpost/ui/components/input';
@@ -31,14 +32,16 @@
 	let error = $state('');
 	let attempted = $state(false);
 
-	function handleOpenChange(nextOpen: boolean): void {
-		open = nextOpen;
-		if (nextOpen) {
+	// The page opens this dialog through `open`, which never reports a change, so the
+	// field starts from the current name whenever it becomes open.
+	$effect.pre(() => {
+		if (!open) return;
+		untrack(() => {
 			value = initialValue;
 			error = '';
 			attempted = false;
-		}
-	}
+		});
+	});
 
 	async function submit(): Promise<void> {
 		const nextValue = value.trim();
@@ -57,7 +60,7 @@
 	}
 </script>
 
-<Dialog.Root {open} onOpenChange={handleOpenChange}>
+<Dialog.Root bind:open>
 	<Dialog.Content aria-busy={pending} showCloseButton={false} class="sm:max-w-md">
 		<form
 			class="space-y-4"
@@ -89,7 +92,7 @@
 					variant="outline"
 					class="w-full sm:w-auto"
 					disabled={pending}
-					onclick={() => handleOpenChange(false)}
+					onclick={() => (open = false)}
 				>
 					{m.common_cancel()}
 				</Button>

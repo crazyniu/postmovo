@@ -26,6 +26,7 @@
 	import AppClients from './app-clients.svelte';
 	import CopyField from './copy-field.svelte';
 	import KeysSection from './keys-section.svelte';
+	import SettingsHeading from '../settings/settings-heading.svelte';
 	import UsageCard from './usage-card.svelte';
 
 	const DOCS_URL = 'https://postmovo.com/docs/automate/api';
@@ -70,34 +71,33 @@
 	}
 </script>
 
-<div class="flex flex-col gap-6" data-testid="api-panel">
-	<div class="flex flex-wrap items-center gap-x-4 gap-y-3">
-		<p class="min-w-0 flex-1 basis-64 text-sm text-muted-foreground">{m.postmovo_api_intro()}</p>
-		<div class="flex flex-wrap gap-2">
-			<Button
-				variant="outline"
-				class="[@media(pointer:coarse)]:min-h-11"
-				href={DOCS_URL}
-				target="_blank"
-				rel="noreferrer"
-				data-testid="api-docs"
-			>
-				<ThemeIcon role="code" class="size-4" aria-hidden="true" />
-				{m.postmovo_api_docs()}
-			</Button>
-			<Button
-				variant="outline"
-				class="[@media(pointer:coarse)]:min-h-11"
-				href={HELP_URL}
-				target="_blank"
-				rel="noreferrer"
-			>
-				<ThemeIcon role="help" class="size-4" aria-hidden="true" />
-				{m.postmovo_help_center()}
-			</Button>
-		</div>
-	</div>
+<SettingsHeading intro={m.postmovo_api_intro()}>
+	{#snippet actions()}
+		<Button
+			variant="outline"
+			class="[@media(pointer:coarse)]:min-h-11"
+			href={DOCS_URL}
+			target="_blank"
+			rel="noreferrer"
+			data-testid="api-docs"
+		>
+			<ThemeIcon role="code" class="size-4" aria-hidden="true" />
+			{m.postmovo_api_docs()}
+		</Button>
+		<Button
+			variant="outline"
+			class="[@media(pointer:coarse)]:min-h-11"
+			href={HELP_URL}
+			target="_blank"
+			rel="noreferrer"
+		>
+			<ThemeIcon role="help" class="size-4" aria-hidden="true" />
+			{m.postmovo_help_center()}
+		</Button>
+	{/snippet}
+</SettingsHeading>
 
+<div class="flex flex-col gap-6" data-testid="api-panel">
 	<Tabs.Root value={tab} onValueChange={(next) => (tab = next)}>
 		<Tabs.List>
 			<Tabs.Trigger value="personal" data-testid="api-tab-personal"

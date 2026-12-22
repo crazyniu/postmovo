@@ -47,7 +47,7 @@
 			</Dialog.Description>
 		</Dialog.Header>
 		<Dialog.Footer class="gap-2">
-			<Button variant="ghost" onclick={() => (open = false)}>{m.common_cancel()}</Button>
+			<Button variant="outline" onclick={() => (open = false)}>{m.common_cancel()}</Button>
 			<Button
 				variant="focal"
 				disabled={busy}

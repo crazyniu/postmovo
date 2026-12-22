@@ -75,14 +75,15 @@
 {/snippet}
 
 <article class="group rounded-xl border bg-card p-4" data-testid="community-comment">
-	<div class="flex items-start gap-3">
+	<!-- The text runs under the keys, so they never narrow it on a phone. -->
+	<div class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3">
 		<SocialAccountAvatar
 			name={item.author_name || item.author_handle || ''}
 			platform={item.platform}
 			avatarUrl={item.author_avatar_url}
 			size="sm"
 		/>
-		<div class="min-w-0 flex-1">
+		<div class="min-w-0">
 			<div class="flex flex-wrap items-center gap-x-2 text-sm">
 				<span class="font-semibold">{item.author_name || item.author_handle}</span>
 				<span class="text-muted-foreground">{formatActivityTime(itemTime(item))}</span>
@@ -92,7 +93,6 @@
 					{m.postmovo_community_on_post({ post: onPost })}
 				</p>
 			{/if}
-			<p class="mt-1 text-sm break-words whitespace-pre-line">{item.body}</p>
 		</div>
 		<div class="flex shrink-0 items-center gap-0.5">
 			<div
@@ -142,6 +142,7 @@
 				</button>
 			{/if}
 		</div>
+		<p class="col-span-2 col-start-2 text-sm break-words whitespace-pre-line">{item.body}</p>
 	</div>
 	{#if replies.length > 0 || sent}
 		<ul class="ms-4 mt-3 flex flex-col gap-2 border-s-2 ps-4">
