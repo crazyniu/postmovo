@@ -15,6 +15,8 @@ export interface PostmovoAgent {
   docs: string;
   tagline: string;
   snippet: PostmovoSnippet;
+  /** Setup guides of its other apps. */
+  moreDocs?: readonly { name: string; docs: string }[];
   steps: string[];
 }
 export interface PostmovoChannel {

@@ -22,7 +22,7 @@
 
 	const makers = [
 		{ name: 'OpenAI', slugs: ['chatgpt', 'codex'] },
-		{ name: 'Anthropic', slugs: ['claude', 'claude-desktop', 'claude-code'] },
+		{ name: 'Anthropic', slugs: ['claude', 'claude-code'] },
 		{ name: 'Anysphere', slugs: ['cursor'] },
 		{ name: 'Google', slugs: ['gemini-cli', 'antigravity'] },
 		{ name: 'GitHub', slugs: ['github-copilot'] },
@@ -39,9 +39,7 @@
 			? 'Developer token'
 			: slug === 'antigravity'
 				? 'Local bridge'
-				: slug === 'claude-desktop'
-					? 'OAuth or local bridge'
-					: 'OAuth sign-in';
+				: 'OAuth sign-in';
 
 	const surfaces = [
 		{
