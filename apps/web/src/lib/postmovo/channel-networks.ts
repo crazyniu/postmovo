@@ -19,6 +19,9 @@ const bufferNetworks = new Set([
 	'telegram'
 ]);
 
+/** How many networks PostMovo offers, for copy that names the number. */
+export const offeredNetworkCount = bufferNetworks.size;
+
 export function offeredNetworks<P extends { platform: string }>(
 	providers: readonly P[],
 	hiddenAreas: readonly string[] | null | undefined

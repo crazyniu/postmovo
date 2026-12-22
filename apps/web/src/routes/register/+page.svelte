@@ -453,7 +453,7 @@
 							{...externalHref(authConfiguration.terms_url, 'https://postmovo.com/terms')}
 							target="_blank"
 							rel="noreferrer"
-							class="font-medium text-primary underline-offset-4 hover:underline"
+							class="font-medium underline underline-offset-4 hover:no-underline"
 							>{m.public_home_terms()}</a
 						>
 						{m.auth_register_legal_join()}
@@ -461,7 +461,7 @@
 							{...externalHref(authConfiguration.privacy_url, 'https://postmovo.com/privacy')}
 							target="_blank"
 							rel="noreferrer"
-							class="font-medium text-primary underline-offset-4 hover:underline"
+							class="font-medium underline underline-offset-4 hover:no-underline"
 							>{m.public_home_privacy()}</a
 						>.
 					</Label>
@@ -478,7 +478,7 @@
 					(purchaseChoiceNeeded && !purchaseChoice) ||
 					(Boolean(authConfiguration?.legal_acceptance_required) && !acceptedLegal)}
 				variant="focal"
-				class="mt-2 h-13 w-full gap-2 rounded-lg text-base"
+				class="mt-2 w-full gap-2"
 			>
 				{#if isLoading}
 					<ProtectedIcon icon="loading" class="h-4 w-4 animate-spin motion-reduce:animate-none" />
@@ -493,7 +493,7 @@
 			{m.auth_register_have_account()}
 			<a
 				href={resolveAppPath(loginTarget())}
-				class="inline-flex min-h-11 items-center px-1 font-medium underline underline-offset-4 hover:text-primary"
+				class="inline-flex min-h-11 items-center px-1 font-medium underline underline-offset-4 hover:no-underline"
 				>{m.common_sign_in()}</a
 			>
 		</p>
