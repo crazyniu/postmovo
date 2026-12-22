@@ -160,3 +160,7 @@ apps/server/hosted-data-plane.json
 # PostMovo internal documents (PRD, assessments) live in the private
 # postmovo-internal repository; clone it here, never commit it.
 /docs/postmovo/
+
+# The deploy workflow fills this folder with the web app's static files.
+/deploy/cloudflare/app/static/*
+!/deploy/cloudflare/app/static/_headers

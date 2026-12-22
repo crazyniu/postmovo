@@ -15,6 +15,7 @@ import {
 	type UserConfig
 } from 'vite';
 import { postHogSourceMaps } from '../../scripts/posthog-source-maps.ts';
+import { everyPageChunk } from './every-page-chunk.ts';
 import { devProxy } from './dev-proxy.ts';
 
 // Options live in project.inlang/paraglide.config.js, shared with `generate:i18n`.
@@ -142,6 +143,7 @@ const testMediaStubPlugin: Plugin = {
 };
 
 export default defineConfig(({ command, isSsrBuild }) => {
+	const everyPage = everyPageChunk();
 	const config: UserConfig = {
 		// Editor extensions must share one state/view instance across transitive dependencies.
 		resolve: { dedupe: ['@codemirror/state', '@codemirror/view'] },
@@ -160,10 +162,14 @@ export default defineConfig(({ command, isSsrBuild }) => {
 			tailwindcss(),
 			...appFrameworkPlugins,
 			paraglidePlugin(command),
+			everyPage.plugin,
 			...sourceMaps.plugins
 		],
 		build: {
-			sourcemap: sourceMaps.enabled && !isSsrBuild ? 'hidden' : false
+			sourcemap: sourceMaps.enabled && !isSsrBuild ? 'hidden' : false,
+			rolldownOptions: isSsrBuild
+				? undefined
+				: { output: { codeSplitting: { groups: [everyPage.group] } } }
 		},
 		optimizeDeps: {
 			// The scanner must share the app's Svelte runtime when mounted from client init.
