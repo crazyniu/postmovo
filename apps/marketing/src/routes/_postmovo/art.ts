@@ -4,6 +4,7 @@
 const agentMascots = {
 	chatgpt: '/assets/marketing/postmovo/agents/chatgpt.webp',
 	claude: '/assets/marketing/postmovo/agents/claude.webp',
+	'claude-code': '/assets/marketing/postmovo/agents/claude-code.webp',
 	codex: '/assets/marketing/postmovo/agents/codex.webp',
 	cursor: '/assets/marketing/postmovo/agents/cursor.webp',
 	'gemini-cli': '/assets/marketing/postmovo/agents/gemini-cli.webp',

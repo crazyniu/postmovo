@@ -15,8 +15,6 @@ export interface PostmovoAgent {
   docs: string;
   tagline: string;
   snippet: PostmovoSnippet;
-  /** A second way to connect, for an agent with more than one app. */
-  alternative?: PostmovoSnippet;
   /** Setup guides of its other apps. */
   moreDocs?: readonly { name: string; docs: string }[];
   steps: string[];

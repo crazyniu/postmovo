@@ -32,6 +32,7 @@
 
 	// Agents from the same maker share a guide family; others are matched by kind.
 	const families = [
+		['claude', 'claude-code'],
 		['chatgpt', 'codex'],
 		['grok', 'grok-bot'],
 		['vs-code', 'github-copilot'],
@@ -225,9 +226,6 @@
 					<h3>Add PostMovo to {agent.name}</h3>
 					<p class="pm-muted">{agent.steps[0]}</p>
 					<CodeBlock label={agent.snippet.label} code={agent.snippet.code} />
-					{#if agent.alternative}
-						<CodeBlock label={agent.alternative.label} code={agent.alternative.code} />
-					{/if}
 					<p class="pm-fine">
 						{usesApi
 							? 'The Bot reads your schedule with an api:read token; add api:write only when it should create drafts.'

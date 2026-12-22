@@ -59,6 +59,7 @@ export const assetSurfaceManifest = {
     "marketing/postmovo/agents/antigravity.webp",
     "marketing/postmovo/agents/chatgpt.webp",
     "marketing/postmovo/agents/claude.webp",
+    "marketing/postmovo/agents/claude-code.webp",
     "marketing/postmovo/agents/codex.webp",
     "marketing/postmovo/agents/cursor.webp",
     "marketing/postmovo/agents/devin.webp",

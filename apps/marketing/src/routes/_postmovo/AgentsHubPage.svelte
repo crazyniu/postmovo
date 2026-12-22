@@ -22,7 +22,7 @@
 
 	const makers = [
 		{ name: 'OpenAI', slugs: ['chatgpt', 'codex'] },
-		{ name: 'Anthropic', slugs: ['claude'] },
+		{ name: 'Anthropic', slugs: ['claude', 'claude-code'] },
 		{ name: 'Anysphere', slugs: ['cursor'] },
 		{ name: 'Google', slugs: ['gemini-cli', 'antigravity'] },
 		{ name: 'GitHub', slugs: ['github-copilot'] },
