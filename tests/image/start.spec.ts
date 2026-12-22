@@ -1,10 +1,16 @@
 import { expect, type Page, test } from "@playwright/test";
-import { createWorkspace, registerUser } from "../app/helpers.ts";
+import { assignBuiltInTheme, createWorkspace, registerUser } from "../app/helpers.ts";
 
 function collectErrors(page: Page) {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.stack ?? String(error)));
   return errors;
+}
+
+async function signIn(page: Page, token: string, url: string | undefined) {
+  await page
+    .context()
+    .addCookies([{ name: "openpost_session", value: token, url, httpOnly: true, sameSite: "Lax" }]);
 }
 
 test("a signed-out visitor gets the sign-in page", async ({ page }) => {
@@ -20,11 +26,7 @@ test("the main pages open after signing in", async ({ baseURL, page, request }) 
   const errors = collectErrors(page);
   const { token } = await registerUser(request, "image-check@example.com");
   await createWorkspace(request, token, "Image check");
-  await page
-    .context()
-    .addCookies([
-      { name: "openpost_session", value: token, url: baseURL, httpOnly: true, sameSite: "Lax" },
-    ]);
+  await signIn(page, token, baseURL);
   let files = 0;
   page.on("response", (response) => {
     if (response.url().includes("/_app/immutable/")) files += 1;
@@ -40,4 +42,42 @@ test("the main pages open after signing in", async ({ baseURL, page, request }) 
     console.log(`${path}: ${files} files`);
   }
   expect(errors).toEqual([]);
+});
+
+test("a reload starts in the workspace's own colors", async ({ baseURL, page, request }) => {
+  const { token } = await registerUser(request, "image-colors@example.com");
+  const workspace = await createWorkspace(request, token, "Image colors");
+  await assignBuiltInTheme(request, token, workspace.id, "flat-rose");
+  await signIn(page, token, baseURL);
+
+  // Every main color the page had while the sidebar was there.
+  await page.addInitScript(() => {
+    const seen: string[] = [];
+    Object.assign(window, { seenColors: seen });
+    const look = () => {
+      if (document.querySelector('[data-testid="sidebar-workspace-navigation"]')) {
+        const color = getComputedStyle(document.documentElement).getPropertyValue("--primary");
+        if (seen.at(-1) !== color) seen.push(color);
+      }
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  const root = page.locator("html");
+  await page.goto("/");
+  await expect(root).toHaveAttribute("data-theme-id", "flat-rose", { timeout: 30_000 });
+  const own = await root.evaluate((element) =>
+    getComputedStyle(element).getPropertyValue("--primary"),
+  );
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem("postmovo.last-theme")))
+    .not.toBeNull();
+
+  const answered = page.waitForResponse((response) => response.url().includes("/themes/resolved"));
+  await page.reload();
+  await expect(page.getByTestId("sidebar-workspace-navigation")).toBeVisible({ timeout: 30_000 });
+  await answered;
+  await expect(root).toHaveAttribute("data-theme-source", "builtin");
+  await page.waitForLoadState("networkidle");
+  expect(await page.evaluate(() => Reflect.get(window, "seenColors"))).toEqual([own]);
 });

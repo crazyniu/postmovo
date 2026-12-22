@@ -7,7 +7,7 @@
 	import { auth } from '#lib/stores/auth.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { createThemeQueryAPI } from '#lib/query/themes.ts';
-	import { recallTheme, rememberTheme } from '#lib/postmovo/last-theme.ts';
+	import { recallTheme, rememberTheme, showLook } from '#lib/postmovo/last-theme.ts';
 	import { toWebResolvedTheme } from '#lib/themes/web-resolved.ts';
 	import type { ThemeManifest, ThemeScheme, WebResolvedTheme } from '@openpost/ui/themes/index';
 
@@ -88,18 +88,31 @@
 	// The boundary keeps the retained theme applied until fresh data arrives.
 	let retainedTheme = $state<WebResolvedTheme | null>(null);
 	$effect(() => {
-		if (!resolved.data) return;
-		retainedTheme = toWebResolvedTheme(resolved.data);
-		if (!resolved.isPlaceholderData) rememberTheme(workspaceID, effectiveScheme, resolved.data);
+		if (resolved.data) retainedTheme = toWebResolvedTheme(resolved.data);
 	});
-	// PostMovo fork: a reload starts with the theme shown last on this device.
-	const lastTheme = $derived.by(() => {
-		if (retainedTheme || !workspaceID) return null;
-		const last = recallTheme(workspaceID, effectiveScheme);
-		return last && toWebResolvedTheme(last);
+	// PostMovo fork: a reload starts with the look this device showed last. Without it the default
+	// colors show until the theme, its checks, fonts and icons have loaded.
+	const lastTheme = $derived(
+		retainedTheme || !authState.isAuthenticated || !workspaceID
+			? null
+			: recallTheme(workspaceID, effectiveScheme)
+	);
+	$effect.pre(() => {
+		if (lastTheme) showLook(lastTheme, document.documentElement);
+	});
+	$effect(() => {
+		const shown = resolved.data;
+		if (!shown || resolved.isPlaceholderData) return;
+		const root = document.documentElement;
+		const id = workspaceID;
+		const scheme = effectiveScheme;
+		const remember = () => rememberTheme(id, scheme, shown, root);
+		remember();
+		root.addEventListener('openpost:themechange', remember);
+		return () => root.removeEventListener('openpost:themechange', remember);
 	});
 	let theme = $derived.by<WebResolvedTheme | null>(() => {
-		const ownTheme = retainedTheme ?? lastTheme;
+		const ownTheme = retainedTheme ?? (lastTheme && toWebResolvedTheme(lastTheme.theme));
 		if (authState.isAuthenticated && workspaceID && ownTheme) return ownTheme;
 		if (!publicDefault || !publicManifest) return null;
 		return {
