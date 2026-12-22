@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { SocialAccount } from '#lib/api/client.ts';
 import {
+	destinationTitle,
 	buildComposerPreview,
 	previewCardURLs,
 	utf8MentionsToPreviewRanges,
@@ -105,6 +106,14 @@ describe('composer preview mapping', () => {
 		});
 		expect(model.segments?.[0].poll?.options).toEqual(['Yes, sometimes', 'Never']);
 		expect(model.segments?.[1].poll?.options).toEqual(['Red, green', 'Blue']);
+	});
+});
+
+describe('destination title', () => {
+	it('reads the title under the name each network gives it', () => {
+		expect(destinationTitle({ pin_title: ' Cozy puzzle ', board_id: '1' })).toBe('Cozy puzzle');
+		expect(destinationTitle({ title: '', video_title: 'Trailer' })).toBe('Trailer');
+		expect(destinationTitle({ board_id: '1' })).toBe('');
 	});
 });
 
