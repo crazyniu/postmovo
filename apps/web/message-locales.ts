@@ -2,7 +2,6 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compile } from '@inlang/paraglide-js';
 import type { Plugin } from 'vite';
-import paraglideOptions from './project.inlang/paraglide.config.js';
 import project from './project.inlang/settings.json' with { type: 'json' };
 
 // Paraglide puts every language of a message into the message, so a page downloaded its texts in
@@ -67,7 +66,6 @@ export function messageLocales(): Plugin {
 		applyToEnvironment: (environment) => environment.name === 'client',
 		async buildStart() {
 			await compile({
-				...paraglideOptions,
 				project: './project.inlang',
 				outdir: catalogDirectory,
 				outputStructure: 'locale-modules',
