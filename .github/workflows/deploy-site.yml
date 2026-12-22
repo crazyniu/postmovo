@@ -1,0 +1,66 @@
+name: Deploy site
+
+# Builds the public site (marketing and docs) and deploys it to Cloudflare Pages.
+# A pull request that touches this workflow builds the site only.
+# CI calls this after it passes on the trunk; a manual run on the trunk deploys too.
+on:
+  workflow_call:
+    secrets:
+      CLOUDFLARE_PAGES_TOKEN:
+        required: true
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/deploy-site.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-site-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  site:
+    name: Public site
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - if: github.event_name != 'pull_request' && github.ref != 'refs/heads/dev/postmovo-brand'
+        run: |
+          echo "::error::Deploy only from dev/postmovo-brand."
+          exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Page dates come from the Git history.
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+        with:
+          node: "true"
+          go: "true"
+      - name: Build the site
+        run: bun run build -- public-site
+      - name: Record the revision
+        run: |
+          test -s dist/public-site/index.html
+          echo "$GITHUB_SHA" > dist/public-site/revision.txt
+      - name: Deploy
+        if: github.event_name != 'pull_request'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: 5eb48a9a09afb3e8b98952ab80de0888
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PAGES_TOKEN }}
+        run: |
+          (cd deploy/cloudflare/app && bun install --frozen-lockfile --ignore-scripts)
+          deploy/cloudflare/app/node_modules/.bin/wrangler pages deploy dist/public-site \
+            --project-name postmovo --branch main --commit-hash "$GITHUB_SHA"
+      - name: Wait until the new version answers
+        if: github.event_name != 'pull_request'
+        run: |
+          for _ in $(seq 1 30); do
+            live=$(curl -fsS -m 10 "https://postmovo.com/revision.txt" || true)
+            if [ "$live" = "$GITHUB_SHA" ]; then echo "Live: $live"; exit 0; fi
+            sleep 10
+          done
+          echo "::error::postmovo.com still answers with ${live:-nothing} instead of $GITHUB_SHA."
+          exit 1

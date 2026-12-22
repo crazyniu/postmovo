@@ -9,6 +9,9 @@ name: CI
 # Every run ends with the `CI result` job, the check the branch ruleset requires.
 # Changes that touch only Markdown, docs/ or changes/ skip the backend and web
 # jobs, and `CI result` still passes.
+#
+# On the trunk, a passing run then deploys what changed since the live versions:
+# the app (deploy-app.yml) and the public site (deploy-site.yml).
 
 on:
   pull_request:
@@ -30,14 +33,39 @@ jobs:
     timeout-minutes: 5
     outputs:
       code: ${{ steps.filter.outputs.code }}
+      app: ${{ steps.live.outputs.app }}
+      site: ${{ steps.live.outputs.site }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+      # Compare with what is live, not with the previous push: a waiting run is
+      # dropped when a newer one arrives, and a failed run deploys nothing.
+      - id: live
+        if: github.event_name == 'push' && github.ref == 'refs/heads/dev/postmovo-brand'
+        run: |
+          needs_deploy() {
+            local name=$1 live=$2 ignored=$3 result=true
+            if [[ "$live" =~ ^[0-9a-f]{7,40}$ ]] && git cat-file -e "$live^{commit}" 2>/dev/null; then
+              if git merge-base --is-ancestor HEAD "$live"; then
+                result=false
+              elif ! git diff --name-only "$live" HEAD | grep -qvE "$ignored"; then
+                result=false
+              fi
+            fi
+            echo "$name=$result" >> "$GITHUB_OUTPUT"
+            echo "$name: live ${live:-unknown}, deploy $result"
+          }
+          app=$(curl -fsS -m 20 --retry 3 https://app.postmovo.com/api/v1/version | jq -r .revision || true)
+          site=$(curl -fsS -m 20 --retry 3 https://postmovo.com/revision.txt || true)
+          docs='\.md$|^docs/|^changes/|^tests/|^\.github/'
+          needs_deploy app "$app" "($docs|^apps/(marketing|docs)/)"
+          needs_deploy site "$site" "($docs|^deploy/)"
       - id: filter
         env:
           EVENT: ${{ github.event_name }}
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          DEPLOYS: ${{ steps.live.outputs.app }} ${{ steps.live.outputs.site }}
         run: |
           code=true
           if [ "$EVENT" != workflow_dispatch ] && [ -n "$BASE" ] && git cat-file -e "$BASE^{commit}" 2>/dev/null; then
@@ -45,6 +73,8 @@ jobs:
               code=false
             fi
           fi
+          # Never deploy a revision whose checks were skipped.
+          case "$DEPLOYS" in *true*) code=true ;; esac
           echo "code=$code" >> "$GITHUB_OUTPUT"
           echo "Code changed: $code"
 
@@ -148,3 +178,19 @@ jobs:
               *) echo "A CI job ended with: $result"; exit 1 ;;
             esac
           done
+
+  deploy-app:
+    name: Deploy app
+    if: ${{ !cancelled() && needs.result.result == 'success' && needs.changes.outputs.app == 'true' }}
+    needs: [changes, result]
+    uses: ./.github/workflows/deploy-app.yml
+    secrets:
+      CLOUDFLARE_DEPLOY_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}
+
+  deploy-site:
+    name: Deploy site
+    if: ${{ !cancelled() && needs.result.result == 'success' && needs.changes.outputs.site == 'true' }}
+    needs: [changes, result]
+    uses: ./.github/workflows/deploy-site.yml
+    secrets:
+      CLOUDFLARE_PAGES_TOKEN: ${{ secrets.CLOUDFLARE_PAGES_TOKEN }}
