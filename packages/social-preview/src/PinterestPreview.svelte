@@ -20,7 +20,12 @@
 
 <article class={["pinterest-preview", compact && "compact"]}>
   <div class="pin-image">
-    <PreviewMedia {media} layout="single" emptyLabel={t().pinImagePreview} />
+    <PreviewMedia
+      {media}
+      layout="single"
+      emptyLabel={t().pinImagePreview}
+      emptyKind="image"
+    />
   </div>
   <div class="pin-details">
     <div class="pin-toolbar" aria-label={t().pinActions}>

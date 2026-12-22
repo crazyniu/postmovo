@@ -6,6 +6,7 @@
   import PreviewVideo from "./PreviewVideo.svelte";
   import MediaNavigation from "./MediaNavigation.svelte";
   import FileText from "@lucide/svelte/icons/file-text";
+  import ImageIcon from "@lucide/svelte/icons/image";
   import Play from "@lucide/svelte/icons/play";
   import type { PreviewMedia, PreviewSegment } from "./model";
   const t = previewLabels();
@@ -25,6 +26,7 @@
     layout?: Layout;
     class?: string;
     emptyLabel?: string;
+    emptyKind?: "video" | "image";
   }
 
   let {
@@ -33,6 +35,7 @@
     layout = "grid",
     class: className = "",
     emptyLabel = "",
+    emptyKind = "video",
   }: Props = $props();
   const editing = previewEditing();
   const MAX_VISIBLE_POSITION_DOTS = 5;
@@ -114,8 +117,16 @@
 
 {#if media.length === 0}
   {#if emptyLabel}
-    <div class={["empty-media", className]} role="img" aria-label={emptyLabel}>
-      <Play aria-hidden="true" />
+    <div
+      class={["empty-media", emptyKind === "image" && "empty-image", className]}
+      role="img"
+      aria-label={emptyLabel}
+    >
+      {#if emptyKind === "image"}
+        <ImageIcon aria-hidden="true" />
+      {:else}
+        <Play aria-hidden="true" />
+      {/if}
       <span>{emptyLabel}</span>
     </div>
   {/if}
@@ -415,6 +426,11 @@
     background: #0f0f0f;
     color: #fff;
     text-align: center;
+  }
+
+  .empty-image {
+    background: light-dark(#f2f2f2, #2e2e2e);
+    color: light-dark(#5f5f5f, #b5b5b5);
   }
 
   .empty-media :global(svg) {
