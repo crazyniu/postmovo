@@ -4,7 +4,7 @@
 	// The name built from square blocks, "post" in violet and "movo" in the logo's coral. It is
 	// decoration behind the footer: dim enough to read text over, and hidden from assistive tech.
 	// Rows run from the top of the "t" down to the foot of the "p"; # is a block.
-	const glyphs: Record<string, string[]> = {
+	const glyphs = {
 		p: ['', '', '####.', '#...#', '#...#', '#...#', '####.', '#....', '#....'],
 		o: ['', '', '.###.', '#...#', '#...#', '#...#', '.###.'],
 		s: ['', '', '.####', '#....', '.###.', '....#', '####.'],
@@ -12,13 +12,14 @@
 		m: ['', '', '######.', '#..#..#', '#..#..#', '#..#..#', '#..#..#'],
 		v: ['', '', '#...#', '#...#', '#...#', '.#.#.', '..#..']
 	};
+	const word = ['p', 'o', 's', 't', 'm', 'o', 'v', 'o'] as const;
 	const rows = 9;
 	// Blocks fill most of their cell, so the gaps between them stay visible.
 	const block = 0.88;
 
 	let columns = 0;
-	const letters = [...'postmovo'].map((letter, index) => {
-		const glyph = glyphs[letter];
+	const letters = word.map((letter, index) => {
+		const glyph: string[] = glyphs[letter];
 		const x = columns;
 		columns += Math.max(...glyph.map((row) => row.length)) + 1;
 		return {
