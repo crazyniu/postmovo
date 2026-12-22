@@ -96,7 +96,7 @@
 	import { channelSelection, channelSelectionParams } from './channel-filter.ts';
 	import { inChannels } from './calendar.ts';
 	import { postMatchesSearch, searchWords } from './post-search.ts';
-	import { Input } from '@openpost/ui/components/input';
+	import ListSearch from '#lib/components/list-search.svelte';
 	import {
 		createdWith,
 		dayInZone,
@@ -1223,7 +1223,7 @@
 	{#if tab === 'queue' && canEdit && freeTimes.length > 0}
 		<section
 			aria-labelledby="publish-free-times"
-			class="mb-4 flex flex-wrap items-center gap-2"
+			class="mb-4 flex flex-wrap items-center gap-2 max-sm:-mx-4 max-sm:no-scrollbar max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:px-4 max-sm:[&>*]:shrink-0"
 			data-testid="publish-free-times"
 		>
 			<h2 id="publish-free-times" class="me-1 text-xs font-medium text-muted-foreground">
@@ -1398,7 +1398,7 @@
 				<!-- The calendar is always in time order; the select stays so the
 					 toolbar keeps its shape across the three views. -->
 				<span
-					class={view === 'calendar' ? 'max-sm:hidden' : undefined}
+					class={['max-sm:order-1', view === 'calendar' && 'max-sm:hidden']}
 					title={view === 'calendar' ? m.postmovo_calendar_sort_note() : undefined}
 				>
 					<Select.Root
@@ -1415,9 +1415,12 @@
 							aria-label={m.common_sort_by()}
 							data-testid="publish-sort"
 						>
-							{m.postmovo_posts_sort({
-								order: sortOptions.find((option) => option.id === sort)?.label() ?? ''
-							})}
+							<ThemeIcon role="sort" class="size-4 sm:hidden" />
+							<span class="max-sm:sr-only">
+								{m.postmovo_posts_sort({
+									order: sortOptions.find((option) => option.id === sort)?.label() ?? ''
+								})}
+							</span>
 						</Select.Trigger>
 						<Select.Content align="start">
 							{#each sortOptions as option (option.id)}
@@ -1427,16 +1430,15 @@
 					</Select.Root>
 				</span>
 				<PublishViewSwitch view={view === 'calendar' ? 'calendar' : layout} {layoutKey} />
-				<Input
-					type="search"
+				<ListSearch
+					label={m.common_search_posts()}
 					bind:value={search}
-					placeholder={m.common_search_posts()}
-					aria-label={m.common_search_posts()}
-					class="h-8 min-w-0 flex-1 basis-40 sm:ms-auto sm:w-56 sm:flex-none sm:basis-auto"
-					data-testid="publish-search"
+					class="flex-1 basis-32 max-sm:order-1 sm:ms-auto sm:w-56 sm:flex-none sm:basis-auto"
 				/>
 				{#if settingsLoaded}
-					<TimeZoneMenu value={timeZone} {workspaceZone} onchange={chooseZone} />
+					<div class="max-sm:order-1">
+						<TimeZoneMenu value={timeZone} {workspaceZone} onchange={chooseZone} />
+					</div>
 				{/if}
 			</div>
 		</div>

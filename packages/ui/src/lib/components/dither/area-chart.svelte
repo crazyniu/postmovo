@@ -220,7 +220,7 @@
 					{/each}
 				{:else}
 					<defs><FillPattern id="{shape.id}-fill" {fill} color={shape.color} cell={context.cell} /></defs>
-					<path d={shape.area} fill="url(#{shape.id}-fill)" opacity={context.reveal} shape-rendering="crispEdges" />
+					<path d={shape.area} fill="url(#{shape.id}-fill)" opacity={context.reveal * (fill === 'solid' && stack === 'none' ? 0.2 : 1)} shape-rendering="crispEdges" />
 				{/if}
 			</g>
 		</g>
