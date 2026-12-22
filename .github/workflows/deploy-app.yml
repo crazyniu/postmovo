@@ -52,7 +52,7 @@ jobs:
         run: |
           docker buildx build --load --platform linux/amd64 \
             --build-context frontend_artifact=apps/server/cmd/openpost/public \
-            --build-arg VERSION=9.16.0-postmovo --build-arg "COMMIT=${GITHUB_SHA::7}" \
+            --build-arg VERSION=9.16.0-postmovo --build-arg "COMMIT=$GITHUB_SHA" \
             -f deploy/docker/Dockerfile -t "$IMAGE" .
           docker image inspect "$IMAGE" --format 'Image size: {{.Size}} bytes'
       - name: Start the image
@@ -109,8 +109,8 @@ jobs:
         run: |
           for _ in $(seq 1 60); do
             live=$(curl -fsS -m 10 https://app.postmovo.com/api/v1/version | jq -r .revision || true)
-            if [ "$live" = "${GITHUB_SHA::7}" ]; then echo "Live: $live"; exit 0; fi
+            if [ "$live" = "$GITHUB_SHA" ]; then echo "Live: $live"; exit 0; fi
             sleep 10
           done
-          echo "::error::app.postmovo.com still answers with ${live:-nothing} instead of ${GITHUB_SHA::7}."
+          echo "::error::app.postmovo.com still answers with ${live:-nothing} instead of $GITHUB_SHA."
           exit 1
