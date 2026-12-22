@@ -1,0 +1,40 @@
+import { describe, expect, it } from "bun:test";
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+
+// The composer shows the server's setting texts through these word lists, keyed
+// by the English text. A reworded setting must get its new words too.
+const root = join(import.meta.dir, "..");
+const directory = join(root, "apps/server/internal/capabilities");
+const source = readdirSync(directory)
+  .filter((name) => name.endsWith(".go") && !name.endsWith("_test.go"))
+  .map((name) => readFileSync(join(directory, name), "utf8"))
+  .join("\n");
+const text = String.raw`"((?:[^"\\]|\\.)*)"`;
+
+function serverTexts(field) {
+  const found = source.matchAll(new RegExp(String.raw`\b${field}:\s*${text}`, "g"));
+  return [...new Set([...found].map((match) => JSON.parse(`"${match[1]}"`)))];
+}
+
+const lists = join(root, "apps/web/src/lib/postmovo/composer/catalog-words");
+
+describe.each(readdirSync(lists))("%s", (file) => {
+  const words = JSON.parse(readFileSync(join(lists, file), "utf8"));
+
+  it.each(["Label", "Help", "UnavailableReason", "Message"])("has every %s", (field) => {
+    const texts = serverTexts(field);
+    expect(texts.length).toBeGreaterThan(5);
+    // "dev/null" is a network for tests only.
+    const missing = texts.filter((value) => !(value in words) && !value.startsWith("dev/null"));
+    expect(missing).toEqual([]);
+  });
+
+  it("uses only the values its text has", () => {
+    for (const [key, value] of Object.entries(words)) {
+      const holes = key.match(/%(?:\.\d+)?[dsfv]/g)?.length ?? 0;
+      const used = [...value.matchAll(/\$(\d)/g)].map((match) => Number(match[1]));
+      expect([key, Math.max(0, ...used)]).toEqual([key, holes]);
+    }
+  });
+});

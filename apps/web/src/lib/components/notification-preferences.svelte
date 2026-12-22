@@ -323,7 +323,7 @@
 		{/snippet}
 	</InlineNotice>
 {:else}
-	<div class="mx-auto max-w-3xl space-y-6">
+	<div class="space-y-6">
 		{#if staleError}
 			<InlineNotice tone="error" message={staleError}>
 				{#snippet actions()}

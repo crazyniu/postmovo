@@ -10,7 +10,7 @@
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import CopyButton from '#lib/components/copy-button.svelte';
 	import EmptyState from '#lib/components/empty-state.svelte';
-	import { filterChip } from '#lib/components/filter-chip.ts';
+	import Segmented from '#lib/postmovo/segmented.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import ListSearch from '#lib/components/list-search.svelte';
 	import ObjectMenuEntries, {
@@ -249,23 +249,14 @@
 	{#if library}
 		{#if hasLinks}
 			<div class="mb-2 flex flex-wrap items-center gap-x-4 gap-y-2">
-				<div
-					class="flex min-w-0 flex-wrap items-center gap-1.5"
-					role="group"
-					aria-label={m.links_library_view()}
-				>
-					{#each VIEWS as option (option.value)}
-						<button
-							type="button"
-							class={['min-h-11 sm:min-h-8', filterChip(view === option.value)]}
-							aria-pressed={view === option.value}
-							onclick={() => view !== option.value && show(applied, 0, option.value)}
-							>{option.label()}</button
-						>
-					{/each}
-				</div>
+				<Segmented
+					value={view}
+					options={VIEWS.map((option) => ({ value: option.value, label: option.label() }))}
+					label={m.links_library_view()}
+					onchange={(next) => view !== next && show(applied, 0, next)}
+				/>
 				<ListSearch
-					class="min-w-0 flex-1 basis-64"
+					class="min-w-0 flex-1 basis-64 sm:ms-auto sm:max-w-72"
 					label={m.links_search()}
 					bind:value={search}
 					onclear={() => {

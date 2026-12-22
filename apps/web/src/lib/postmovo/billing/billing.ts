@@ -2,6 +2,11 @@
 import { m } from '#lib/paraglide/messages.js';
 import type { BillingCycle } from './plans.ts';
 
+/** "1 channel", "3 channels". */
+export function channelCount(count: number): string {
+	return count === 1 ? m.postmovo_plan_channel_one() : m.theme_preview_channels({ count });
+}
+
 /** "3 channels · billed monthly", or the yearly total when billed yearly. */
 export function planBillingLine(channels: number, cycle: BillingCycle, total: number): string {
 	if (cycle === 'yearly') {

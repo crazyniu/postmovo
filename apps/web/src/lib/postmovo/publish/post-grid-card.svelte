@@ -1,7 +1,7 @@
 <script lang="ts">
 	// PostMovo fork: one post in the Posts grid, as Zernio's card: the channels
-	// it goes to, its state, a thumbnail beside three lines of text, when it
-	// goes out, and its id to copy. A click anywhere opens the post's details.
+	// it goes to, its state, a thumbnail beside three lines of text and when it
+	// goes out. A click anywhere opens the post's details.
 	import type { Snippet } from 'svelte';
 	import { Badge, type BadgeTone } from '@openpost/ui/components/badge';
 	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
@@ -10,7 +10,6 @@
 	import { publicationPreviewMedia } from '#lib/publication-preview.ts';
 	import TagChip from '../tags/tag-chip.svelte';
 	import type { Tag } from '../tags/tags.ts';
-	import PostIdChip from './post-id-chip.svelte';
 	import PostThumbnail from './post-thumbnail.svelte';
 	import type { PostChannel } from './post-views.ts';
 	import { postText, postVideo, type Publication } from './queue.ts';
@@ -52,31 +51,43 @@
 
 <article
 	class={[
-		'group relative flex min-w-0 flex-col gap-2.5 rounded-xl border bg-card p-3 text-card-foreground transition-shadow focus-within:ring-2 focus-within:ring-ring hover:shadow-sm',
+		'group relative flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-4 text-card-foreground transition-shadow focus-within:ring-2 focus-within:ring-ring hover:shadow-sm',
 		error && 'border-destructive/50'
 	]}
 	data-testid="post-grid-card"
 	data-status={publication.status}
 >
 	<div class="flex min-h-8 items-center gap-2">
-		<div class="flex min-w-0 items-center -space-x-1.5">
-			{#each channels.slice(0, shown) as channel (channel.id)}
-				<SocialAccountAvatar
-					name={channel.name}
-					platform={channel.platform}
-					avatarUrl={channel.avatarUrl}
-					size="sm"
-					class="ring-2 ring-card"
-				/>
-			{/each}
-		</div>
+		{#if channels.length}
+			<div class="flex shrink-0 items-center -space-x-1.5">
+				{#each channels.slice(0, shown) as channel (channel.id)}
+					<SocialAccountAvatar
+						name={channel.name}
+						platform={channel.platform}
+						avatarUrl={channel.avatarUrl}
+						size="sm"
+						class="ring-2 ring-card"
+					/>
+				{/each}
+			</div>
+		{/if}
 		{#if channels.length > shown}
 			<span class="text-xs text-muted-foreground tabular-nums">+{channels.length - shown}</span>
+		{:else if channels.length === 1}
+			<span class="min-w-0 truncate text-sm font-medium">{channels[0]?.name}</span>
+		{:else if channels.length === 0}
+			<span class="min-w-0 truncate text-sm text-muted-foreground"
+				>{m.postmovo_posts_no_channel()}</span
+			>
 		{/if}
-		<span class="sr-only">{channels.map((channel) => channel.name).join(', ')}</span>
-		{#if menu}<span class="relative z-10 ms-auto">{@render menu()}</span>{/if}
+		{#if channels.length > 1}
+			<span class="sr-only">{channels.map((channel) => channel.name).join(', ')}</span>
+		{/if}
+		<span class="relative z-10 ms-auto flex shrink-0 items-center gap-1">
+			<Badge {tone}>{status}</Badge>
+			{#if menu}{@render menu()}{/if}
+		</span>
 	</div>
-	<div><Badge {tone}>{status}</Badge></div>
 	<button
 		type="button"
 		class="flex min-w-0 items-start gap-3 text-start after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none"
@@ -110,8 +121,9 @@
 			<ThemeIcon role="unlink" class="size-3.5 shrink-0" />{warning}
 		</p>
 	{/if}
-	<div class="relative z-10 flex min-w-0 flex-wrap items-center gap-1.5">
-		<PostIdChip id={publication.id} />
-		{#each tags.slice(0, 2) as tag (tag.id)}<TagChip name={tag.name} color={tag.color} />{/each}
-	</div>
+	{#if tags.length}
+		<div class="relative z-10 flex min-w-0 flex-wrap items-center gap-1.5">
+			{#each tags.slice(0, 2) as tag (tag.id)}<TagChip name={tag.name} color={tag.color} />{/each}
+		</div>
+	{/if}
 </article>

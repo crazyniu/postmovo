@@ -74,7 +74,7 @@
 	</Button>
 {/snippet}
 
-<article class="group rounded-lg border bg-card p-4" data-testid="community-comment">
+<article class="group rounded-xl border bg-card p-4" data-testid="community-comment">
 	<div class="flex items-start gap-3">
 		<SocialAccountAvatar
 			name={item.author_name || item.author_handle || ''}

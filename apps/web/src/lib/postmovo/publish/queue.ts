@@ -148,7 +148,7 @@ export function createdWith(
 }
 
 // The composer link for a free slot: that channel, that day and time.
-export function newPostHref(slot: QueueSlot, timeZone: string): string {
+export function newPostHref(slot: Pick<QueueSlot, 'at' | 'accountId'>, timeZone: string): string {
 	const params = new URLSearchParams({
 		date: dayInZone(slot.at, timeZone),
 		time: timeInZone(slot.at, timeZone),
@@ -182,28 +182,22 @@ export function postVideo(publication: Publication) {
 	].find((item) => item.mime_type?.startsWith('video/'));
 }
 
-export type LimitedQueue<P, R> = { days: QueueDay<P, R>[]; hidden: number };
+export interface FreeTime {
+	at: string;
+	/** Every channel free at that time, in the queue's order. */
+	accountIds: string[];
+}
 
-// Buffer suggests only the next few open times: posts all stay, open times
-// beyond the first `limit` across the list drop, and days left empty go.
-export function limitSlots<P, R>(
-	days: readonly QueueDay<P, R>[],
-	limit: number
-): LimitedQueue<P, R> {
-	let shown = 0;
-	let hidden = 0;
-	const kept: QueueDay<P, R>[] = [];
+/** The open times across the days, one entry per time with all its free channels. */
+export function freeTimesOf<P, R>(days: readonly QueueDay<P, R>[]): FreeTime[] {
+	const times = new Map<string, FreeTime>();
 	for (const day of days) {
-		const entries = day.entries.filter((entry) => {
-			if (entry.kind !== 'slot') return true;
-			if (shown < limit) {
-				shown += 1;
-				return true;
-			}
-			hidden += 1;
-			return false;
-		});
-		if (entries.length > 0) kept.push({ day: day.day, entries });
+		for (const entry of day.entries) {
+			if (entry.kind !== 'slot') continue;
+			const time = times.get(entry.at);
+			if (time) time.accountIds.push(entry.accountId);
+			else times.set(entry.at, { at: entry.at, accountIds: [entry.accountId] });
+		}
 	}
-	return { days: kept, hidden };
+	return [...times.values()];
 }

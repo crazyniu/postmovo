@@ -17,10 +17,7 @@
 	import { composerPrefs } from '#lib/postmovo/composer/composer-prefs.svelte.ts';
 	import { composerModal, composerPlace } from '#lib/postmovo/composer/composer-modal.ts';
 
-	let {
-		onHandoffSelected,
-		hideSetupGuideOnDesktop = false
-	}: { onHandoffSelected?: () => void; hideSetupGuideOnDesktop?: boolean } = $props();
+	let { hideSetupGuideOnDesktop = false }: { hideSetupGuideOnDesktop?: boolean } = $props();
 
 	// PostMovo fork: the URL is the composer dialog's when it is open over a page.
 	const place = composerPlace();
@@ -129,7 +126,6 @@
 					{initialWorkspaceId}
 					{initialAccountIds}
 					{initialMediaIds}
-					{onHandoffSelected}
 					{hideSetupGuideOnDesktop}
 					onSuccess={handleComposerSuccess}
 					onDeleted={handleComposerReset}

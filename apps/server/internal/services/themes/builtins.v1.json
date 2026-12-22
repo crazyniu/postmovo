@@ -112,7 +112,12 @@
           "typography": {
             "display": {
               "family": "Geist Variable",
-              "fallbacks": ["Geist", "system-ui", "-apple-system", "sans-serif"],
+              "fallbacks": [
+                "Geist",
+                "system-ui",
+                "-apple-system",
+                "sans-serif"
+              ],
               "weight": 600,
               "size": "clamp(2rem, 4vw, 3.5rem)",
               "lineHeight": "1.05",
@@ -120,7 +125,12 @@
             },
             "title": {
               "family": "Geist Variable",
-              "fallbacks": ["Geist", "system-ui", "-apple-system", "sans-serif"],
+              "fallbacks": [
+                "Geist",
+                "system-ui",
+                "-apple-system",
+                "sans-serif"
+              ],
               "weight": 600,
               "size": "clamp(1.5rem, 2.5vw, 2rem)",
               "lineHeight": "1.15",
@@ -128,7 +138,12 @@
             },
             "body": {
               "family": "Geist Variable",
-              "fallbacks": ["Geist", "system-ui", "-apple-system", "sans-serif"],
+              "fallbacks": [
+                "Geist",
+                "system-ui",
+                "-apple-system",
+                "sans-serif"
+              ],
               "weight": 400,
               "size": "0.875rem",
               "lineHeight": "1.5",
@@ -136,7 +151,12 @@
             },
             "label": {
               "family": "Geist Variable",
-              "fallbacks": ["Geist", "system-ui", "-apple-system", "sans-serif"],
+              "fallbacks": [
+                "Geist",
+                "system-ui",
+                "-apple-system",
+                "sans-serif"
+              ],
               "weight": 600,
               "size": "0.8125rem",
               "lineHeight": "1.25",
@@ -144,7 +164,12 @@
             },
             "metadata": {
               "family": "Geist Variable",
-              "fallbacks": ["Geist", "system-ui", "-apple-system", "sans-serif"],
+              "fallbacks": [
+                "Geist",
+                "system-ui",
+                "-apple-system",
+                "sans-serif"
+              ],
               "weight": 500,
               "size": "0.75rem",
               "lineHeight": "1.35",
@@ -152,7 +177,12 @@
             },
             "code": {
               "family": "Geist Mono Variable",
-              "fallbacks": ["Geist Mono", "ui-monospace", "SFMono-Regular", "monospace"],
+              "fallbacks": [
+                "Geist Mono",
+                "ui-monospace",
+                "SFMono-Regular",
+                "monospace"
+              ],
               "weight": 400,
               "size": "0.8125rem",
               "lineHeight": "1.45",
@@ -369,7 +399,12 @@
           "typography": {
             "display": {
               "family": "Geist Variable",
-              "fallbacks": ["Geist", "system-ui", "-apple-system", "sans-serif"],
+              "fallbacks": [
+                "Geist",
+                "system-ui",
+                "-apple-system",
+                "sans-serif"
+              ],
               "weight": 600,
               "size": "clamp(2rem, 4vw, 3.5rem)",
               "lineHeight": "1.05",
@@ -377,7 +412,12 @@
             },
             "title": {
               "family": "Geist Variable",
-              "fallbacks": ["Geist", "system-ui", "-apple-system", "sans-serif"],
+              "fallbacks": [
+                "Geist",
+                "system-ui",
+                "-apple-system",
+                "sans-serif"
+              ],
               "weight": 600,
               "size": "clamp(1.5rem, 2.5vw, 2rem)",
               "lineHeight": "1.15",
@@ -385,7 +425,12 @@
             },
             "body": {
               "family": "Geist Variable",
-              "fallbacks": ["Geist", "system-ui", "-apple-system", "sans-serif"],
+              "fallbacks": [
+                "Geist",
+                "system-ui",
+                "-apple-system",
+                "sans-serif"
+              ],
               "weight": 400,
               "size": "0.875rem",
               "lineHeight": "1.5",
@@ -393,7 +438,12 @@
             },
             "label": {
               "family": "Geist Variable",
-              "fallbacks": ["Geist", "system-ui", "-apple-system", "sans-serif"],
+              "fallbacks": [
+                "Geist",
+                "system-ui",
+                "-apple-system",
+                "sans-serif"
+              ],
               "weight": 600,
               "size": "0.8125rem",
               "lineHeight": "1.25",
@@ -401,7 +451,12 @@
             },
             "metadata": {
               "family": "Geist Variable",
-              "fallbacks": ["Geist", "system-ui", "-apple-system", "sans-serif"],
+              "fallbacks": [
+                "Geist",
+                "system-ui",
+                "-apple-system",
+                "sans-serif"
+              ],
               "weight": 500,
               "size": "0.75rem",
               "lineHeight": "1.35",
@@ -409,7 +464,12 @@
             },
             "code": {
               "family": "Geist Mono Variable",
-              "fallbacks": ["Geist Mono", "ui-monospace", "SFMono-Regular", "monospace"],
+              "fallbacks": [
+                "Geist Mono",
+                "ui-monospace",
+                "SFMono-Regular",
+                "monospace"
+              ],
               "weight": 400,
               "size": "0.8125rem",
               "lineHeight": "1.45",
@@ -702,16 +762,16 @@
     {
       "id": "flat",
       "name": "Flat",
-      "description": "Solid fills on soft grey, with no borders, shadows, or texture.",
+      "description": "White pages in a cool grey frame, solid buttons, and no shadows or texture.",
       "tone": "slate",
       "schemes": {
         "light": {
           "colors": {
-            "canvas": "oklch(0.965 0.004 255)",
+            "canvas": "oklch(1 0.004 255)",
             "ink": "oklch(0.2 0.016 255)",
             "surface": "oklch(1 0 0)",
             "surfaceRaised": "oklch(1 0 0)",
-            "surfaceSunken": "oklch(0.935 0.006 255)",
+            "surfaceSunken": "oklch(0.97 0.006 255)",
             "mutedInk": "oklch(0.5 0.02 255)",
             "border": "oklch(0.92 0.008 255)",
             "input": "oklch(0.85 0.01 255)",
@@ -745,39 +805,39 @@
             "actionOrdinary": "oklch(1 0 0)",
             "actionOrdinaryInk": "oklch(0.2 0.016 255)",
             "actionOrdinaryBorder": "oklch(0.85 0.01 255)",
-            "actionOrdinaryHover": "oklch(0.935 0.006 255)",
-            "actionOrdinaryActive": "oklch(0.9 0.008 255)",
+            "actionOrdinaryHover": "oklch(0.97 0.006 255)",
+            "actionOrdinaryActive": "oklch(0.935 0.008 255)",
             "actionQuiet": "transparent",
             "actionQuietInk": "oklch(0.2 0.016 255)",
-            "actionQuietHover": "oklch(0.935 0.006 255)",
-            "actionQuietActive": "color-mix(in oklch, oklch(0.935 0.006 255) 86%, oklch(0.2 0.016 255))",
+            "actionQuietHover": "oklch(0.97 0.006 255)",
+            "actionQuietActive": "color-mix(in oklch, oklch(0.97 0.006 255) 86%, oklch(0.2 0.016 255))",
             "actionDestructive": "color-mix(in oklch, oklch(0.53 0.19 25) 12%, transparent)",
             "actionDestructiveInk": "oklch(0.43 0.18 25)",
             "actionDestructiveHover": "color-mix(in oklch, oklch(0.53 0.19 25) 20%, transparent)",
             "actionDestructiveActive": "color-mix(in oklch, oklch(0.53 0.19 25) 28%, transparent)",
             "actionLink": "oklch(0.48 0.23 264)",
             "actionLinkHover": "oklch(0.4 0.23 264)",
-            "disabled": "oklch(0.935 0.006 255)",
+            "disabled": "oklch(0.97 0.006 255)",
             "disabledInk": "oklch(0.5 0.02 255)",
             "field": "oklch(1 0 0)",
             "fieldInk": "oklch(0.2 0.016 255)",
             "fieldBorder": "oklch(0.85 0.01 255)",
-            "fieldHover": "oklch(0.935 0.006 255)",
+            "fieldHover": "oklch(0.97 0.006 255)",
             "fieldFocus": "oklch(1 0 0)",
-            "fieldDisabled": "oklch(0.935 0.006 255)",
+            "fieldDisabled": "oklch(0.97 0.006 255)",
             "fieldDisabledInk": "oklch(0.5 0.02 255)",
-            "cardHover": "color-mix(in oklch, oklch(1 0 0) 94%, oklch(0.935 0.006 255))",
-            "navigationHover": "oklch(0.93 0.008 255)",
+            "cardHover": "color-mix(in oklch, oklch(1 0 0) 94%, oklch(0.97 0.006 255))",
+            "navigationHover": "oklch(0.94 0.008 255)",
             "navigationActive": "oklch(0.935 0.045 264)",
             "navigationActiveInk": "oklch(0.25 0.09 264)",
-            "sidebar": "oklch(0.965 0.006 255)",
+            "sidebar": "oklch(0.975 0.006 255)",
             "sidebarInk": "oklch(0.2 0.016 255)",
             "sidebarActive": "oklch(0.935 0.045 264)",
             "sidebarActiveInk": "oklch(0.25 0.09 264)",
             "sidebarBorder": "oklch(0.92 0.008 255)",
             "chrome": "oklch(1 0 0)",
             "chromeInk": "oklch(0.2 0.016 255)",
-            "browserSurface": "oklch(0.965 0.004 255)",
+            "browserSurface": "oklch(1 0.004 255)",
             "browserChrome": "oklch(1 0 0)",
             "chart1": "oklch(0.54 0.16 264)",
             "chart2": "oklch(0.54 0.16 45)",
@@ -810,7 +870,11 @@
           "typography": {
             "display": {
               "family": "Inter Variable",
-              "fallbacks": ["Inter", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Inter",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 600,
               "size": "clamp(2rem, 4vw, 3.5rem)",
               "lineHeight": "1.05",
@@ -818,7 +882,11 @@
             },
             "title": {
               "family": "Inter Variable",
-              "fallbacks": ["Inter", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Inter",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 600,
               "size": "clamp(1.5rem, 2.5vw, 2rem)",
               "lineHeight": "1.15",
@@ -826,7 +894,11 @@
             },
             "body": {
               "family": "Inter Variable",
-              "fallbacks": ["Inter", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Inter",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 400,
               "size": "0.875rem",
               "lineHeight": "1.5",
@@ -834,7 +906,11 @@
             },
             "label": {
               "family": "Inter Variable",
-              "fallbacks": ["Inter", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Inter",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 600,
               "size": "0.8125rem",
               "lineHeight": "1.25",
@@ -842,7 +918,11 @@
             },
             "metadata": {
               "family": "Inter Variable",
-              "fallbacks": ["Inter", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Inter",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 500,
               "size": "0.75rem",
               "lineHeight": "1.35",
@@ -850,7 +930,12 @@
             },
             "code": {
               "family": "Geist Mono Variable",
-              "fallbacks": ["Geist Mono", "ui-monospace", "SFMono-Regular", "monospace"],
+              "fallbacks": [
+                "Geist Mono",
+                "ui-monospace",
+                "SFMono-Regular",
+                "monospace"
+              ],
               "weight": 400,
               "size": "0.8125rem",
               "lineHeight": "1.45",
@@ -938,11 +1023,11 @@
           "components": {
             "button": "solid",
             "link": "plain",
-            "tabs": "segmented",
+            "tabs": "underline",
             "navigation": "tonal",
-            "input": "filled",
-            "select": "filled",
-            "card": "flat",
+            "input": "outlined",
+            "select": "outlined",
+            "card": "outlined",
             "container": "flat",
             "table": "ruled",
             "list": "divided",
@@ -1067,7 +1152,11 @@
           "typography": {
             "display": {
               "family": "Inter Variable",
-              "fallbacks": ["Inter", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Inter",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 600,
               "size": "clamp(2rem, 4vw, 3.5rem)",
               "lineHeight": "1.05",
@@ -1075,7 +1164,11 @@
             },
             "title": {
               "family": "Inter Variable",
-              "fallbacks": ["Inter", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Inter",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 600,
               "size": "clamp(1.5rem, 2.5vw, 2rem)",
               "lineHeight": "1.15",
@@ -1083,7 +1176,11 @@
             },
             "body": {
               "family": "Inter Variable",
-              "fallbacks": ["Inter", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Inter",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 400,
               "size": "0.875rem",
               "lineHeight": "1.5",
@@ -1091,7 +1188,11 @@
             },
             "label": {
               "family": "Inter Variable",
-              "fallbacks": ["Inter", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Inter",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 600,
               "size": "0.8125rem",
               "lineHeight": "1.25",
@@ -1099,7 +1200,11 @@
             },
             "metadata": {
               "family": "Inter Variable",
-              "fallbacks": ["Inter", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Inter",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 500,
               "size": "0.75rem",
               "lineHeight": "1.35",
@@ -1107,7 +1212,12 @@
             },
             "code": {
               "family": "Geist Mono Variable",
-              "fallbacks": ["Geist Mono", "ui-monospace", "SFMono-Regular", "monospace"],
+              "fallbacks": [
+                "Geist Mono",
+                "ui-monospace",
+                "SFMono-Regular",
+                "monospace"
+              ],
               "weight": 400,
               "size": "0.8125rem",
               "lineHeight": "1.45",
@@ -1195,11 +1305,11 @@
           "components": {
             "button": "solid",
             "link": "plain",
-            "tabs": "segmented",
+            "tabs": "underline",
             "navigation": "tonal",
-            "input": "filled",
-            "select": "filled",
-            "card": "flat",
+            "input": "outlined",
+            "select": "outlined",
+            "card": "outlined",
             "container": "flat",
             "table": "ruled",
             "list": "divided",
@@ -1226,9 +1336,9 @@
           "name": "Warm",
           "schemes": {
             "light": {
-              "canvas": "oklch(0.965 0.006 70)",
+              "canvas": "oklch(1 0.006 70)",
               "ink": "oklch(0.2 0.024 70)",
-              "surfaceSunken": "oklch(0.935 0.009 70)",
+              "surfaceSunken": "oklch(0.97 0.009 70)",
               "mutedInk": "oklch(0.5 0.03 70)",
               "border": "oklch(0.92 0.012 70)",
               "input": "oklch(0.85 0.015 70)",
@@ -1242,25 +1352,25 @@
               "actionPrimaryActive": "oklch(0.16 0.024 70)",
               "actionOrdinaryInk": "oklch(0.2 0.024 70)",
               "actionOrdinaryBorder": "oklch(0.85 0.015 70)",
-              "actionOrdinaryHover": "oklch(0.935 0.009 70)",
-              "actionOrdinaryActive": "oklch(0.9 0.012 70)",
+              "actionOrdinaryHover": "oklch(0.97 0.009 70)",
+              "actionOrdinaryActive": "oklch(0.935 0.012 70)",
               "actionQuietInk": "oklch(0.2 0.024 70)",
-              "actionQuietHover": "oklch(0.935 0.009 70)",
-              "actionQuietActive": "color-mix(in oklch, oklch(0.935 0.009 70) 86%, oklch(0.2 0.024 70))",
-              "disabled": "oklch(0.935 0.009 70)",
+              "actionQuietHover": "oklch(0.97 0.009 70)",
+              "actionQuietActive": "color-mix(in oklch, oklch(0.97 0.009 70) 86%, oklch(0.2 0.024 70))",
+              "disabled": "oklch(0.97 0.009 70)",
               "disabledInk": "oklch(0.5 0.03 70)",
               "fieldInk": "oklch(0.2 0.024 70)",
               "fieldBorder": "oklch(0.85 0.015 70)",
-              "fieldHover": "oklch(0.935 0.009 70)",
-              "fieldDisabled": "oklch(0.935 0.009 70)",
+              "fieldHover": "oklch(0.97 0.009 70)",
+              "fieldDisabled": "oklch(0.97 0.009 70)",
               "fieldDisabledInk": "oklch(0.5 0.03 70)",
-              "cardHover": "color-mix(in oklch, oklch(1 0 0) 94%, oklch(0.935 0.009 70))",
-              "navigationHover": "oklch(0.93 0.012 70)",
-              "sidebar": "oklch(0.965 0.009 70)",
+              "cardHover": "color-mix(in oklch, oklch(1 0 0) 94%, oklch(0.97 0.009 70))",
+              "navigationHover": "oklch(0.94 0.012 70)",
+              "sidebar": "oklch(0.975 0.009 70)",
               "sidebarInk": "oklch(0.2 0.024 70)",
               "sidebarBorder": "oklch(0.92 0.012 70)",
               "chromeInk": "oklch(0.2 0.024 70)",
-              "browserSurface": "oklch(0.965 0.006 70)"
+              "browserSurface": "oklch(1 0.006 70)"
             },
             "dark": {
               "canvas": "oklch(0.16 0.01 70)",
@@ -1313,9 +1423,9 @@
           "name": "Gray",
           "schemes": {
             "light": {
-              "canvas": "oklch(0.965 0 0)",
+              "canvas": "oklch(1 0 0)",
               "ink": "oklch(0.2 0 0)",
-              "surfaceSunken": "oklch(0.935 0 0)",
+              "surfaceSunken": "oklch(0.97 0 0)",
               "mutedInk": "oklch(0.5 0 0)",
               "border": "oklch(0.92 0 0)",
               "input": "oklch(0.85 0 0)",
@@ -1329,25 +1439,25 @@
               "actionPrimaryActive": "oklch(0.16 0 0)",
               "actionOrdinaryInk": "oklch(0.2 0 0)",
               "actionOrdinaryBorder": "oklch(0.85 0 0)",
-              "actionOrdinaryHover": "oklch(0.935 0 0)",
-              "actionOrdinaryActive": "oklch(0.9 0 0)",
+              "actionOrdinaryHover": "oklch(0.97 0 0)",
+              "actionOrdinaryActive": "oklch(0.935 0 0)",
               "actionQuietInk": "oklch(0.2 0 0)",
-              "actionQuietHover": "oklch(0.935 0 0)",
-              "actionQuietActive": "color-mix(in oklch, oklch(0.935 0 0) 86%, oklch(0.2 0 0))",
-              "disabled": "oklch(0.935 0 0)",
+              "actionQuietHover": "oklch(0.97 0 0)",
+              "actionQuietActive": "color-mix(in oklch, oklch(0.97 0 0) 86%, oklch(0.2 0 0))",
+              "disabled": "oklch(0.97 0 0)",
               "disabledInk": "oklch(0.5 0 0)",
               "fieldInk": "oklch(0.2 0 0)",
               "fieldBorder": "oklch(0.85 0 0)",
-              "fieldHover": "oklch(0.935 0 0)",
-              "fieldDisabled": "oklch(0.935 0 0)",
+              "fieldHover": "oklch(0.97 0 0)",
+              "fieldDisabled": "oklch(0.97 0 0)",
               "fieldDisabledInk": "oklch(0.5 0 0)",
-              "cardHover": "color-mix(in oklch, oklch(1 0 0) 94%, oklch(0.935 0 0))",
-              "navigationHover": "oklch(0.93 0 0)",
-              "sidebar": "oklch(0.965 0 0)",
+              "cardHover": "color-mix(in oklch, oklch(1 0 0) 94%, oklch(0.97 0 0))",
+              "navigationHover": "oklch(0.94 0 0)",
+              "sidebar": "oklch(0.975 0 0)",
               "sidebarInk": "oklch(0.2 0 0)",
               "sidebarBorder": "oklch(0.92 0 0)",
               "chromeInk": "oklch(0.2 0 0)",
-              "browserSurface": "oklch(0.965 0 0)"
+              "browserSurface": "oklch(1 0 0)"
             },
             "dark": {
               "canvas": "oklch(0.16 0 0)",
@@ -1508,7 +1618,11 @@
           "typography": {
             "display": {
               "family": "Manrope Variable",
-              "fallbacks": ["Manrope", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Manrope",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 600,
               "size": "clamp(2rem, 4vw, 3.5rem)",
               "lineHeight": "1.05",
@@ -1516,7 +1630,11 @@
             },
             "title": {
               "family": "Manrope Variable",
-              "fallbacks": ["Manrope", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Manrope",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 700,
               "size": "clamp(1.5rem, 2.5vw, 2rem)",
               "lineHeight": "1.15",
@@ -1524,7 +1642,11 @@
             },
             "body": {
               "family": "Manrope Variable",
-              "fallbacks": ["Manrope", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Manrope",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 400,
               "size": "0.875rem",
               "lineHeight": "1.5",
@@ -1532,7 +1654,11 @@
             },
             "label": {
               "family": "Manrope Variable",
-              "fallbacks": ["Manrope", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Manrope",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 600,
               "size": "0.8125rem",
               "lineHeight": "1.25",
@@ -1540,7 +1666,11 @@
             },
             "metadata": {
               "family": "Manrope Variable",
-              "fallbacks": ["Manrope", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Manrope",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 500,
               "size": "0.75rem",
               "lineHeight": "1.35",
@@ -1548,7 +1678,12 @@
             },
             "code": {
               "family": "Geist Mono Variable",
-              "fallbacks": ["Geist Mono", "ui-monospace", "SFMono-Regular", "monospace"],
+              "fallbacks": [
+                "Geist Mono",
+                "ui-monospace",
+                "SFMono-Regular",
+                "monospace"
+              ],
               "weight": 400,
               "size": "0.8125rem",
               "lineHeight": "1.45",
@@ -1765,7 +1900,11 @@
           "typography": {
             "display": {
               "family": "Manrope Variable",
-              "fallbacks": ["Manrope", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Manrope",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 600,
               "size": "clamp(2rem, 4vw, 3.5rem)",
               "lineHeight": "1.05",
@@ -1773,7 +1912,11 @@
             },
             "title": {
               "family": "Manrope Variable",
-              "fallbacks": ["Manrope", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Manrope",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 700,
               "size": "clamp(1.5rem, 2.5vw, 2rem)",
               "lineHeight": "1.15",
@@ -1781,7 +1924,11 @@
             },
             "body": {
               "family": "Manrope Variable",
-              "fallbacks": ["Manrope", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Manrope",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 400,
               "size": "0.875rem",
               "lineHeight": "1.5",
@@ -1789,7 +1936,11 @@
             },
             "label": {
               "family": "Manrope Variable",
-              "fallbacks": ["Manrope", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Manrope",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 600,
               "size": "0.8125rem",
               "lineHeight": "1.25",
@@ -1797,7 +1948,11 @@
             },
             "metadata": {
               "family": "Manrope Variable",
-              "fallbacks": ["Manrope", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Manrope",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 500,
               "size": "0.75rem",
               "lineHeight": "1.35",
@@ -1805,7 +1960,12 @@
             },
             "code": {
               "family": "Geist Mono Variable",
-              "fallbacks": ["Geist Mono", "ui-monospace", "SFMono-Regular", "monospace"],
+              "fallbacks": [
+                "Geist Mono",
+                "ui-monospace",
+                "SFMono-Regular",
+                "monospace"
+              ],
               "weight": 400,
               "size": "0.8125rem",
               "lineHeight": "1.45",
@@ -2205,7 +2365,11 @@
           "typography": {
             "display": {
               "family": "Inter Tight Variable",
-              "fallbacks": ["Inter Tight", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Inter Tight",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 600,
               "size": "clamp(2rem, 4vw, 3.5rem)",
               "lineHeight": "1.05",
@@ -2213,7 +2377,11 @@
             },
             "title": {
               "family": "Inter Tight Variable",
-              "fallbacks": ["Inter Tight", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Inter Tight",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 600,
               "size": "clamp(1.5rem, 2.5vw, 2rem)",
               "lineHeight": "1.15",
@@ -2221,7 +2389,11 @@
             },
             "body": {
               "family": "Inter Tight Variable",
-              "fallbacks": ["Inter Tight", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Inter Tight",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 400,
               "size": "0.875rem",
               "lineHeight": "1.5",
@@ -2229,7 +2401,11 @@
             },
             "label": {
               "family": "Inter Tight Variable",
-              "fallbacks": ["Inter Tight", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Inter Tight",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 600,
               "size": "0.8125rem",
               "lineHeight": "1.25",
@@ -2237,7 +2413,12 @@
             },
             "metadata": {
               "family": "Geist Mono Variable",
-              "fallbacks": ["Geist Mono", "ui-monospace", "SFMono-Regular", "monospace"],
+              "fallbacks": [
+                "Geist Mono",
+                "ui-monospace",
+                "SFMono-Regular",
+                "monospace"
+              ],
               "weight": 500,
               "size": "0.6875rem",
               "lineHeight": "1.35",
@@ -2245,7 +2426,12 @@
             },
             "code": {
               "family": "Geist Mono Variable",
-              "fallbacks": ["Geist Mono", "ui-monospace", "SFMono-Regular", "monospace"],
+              "fallbacks": [
+                "Geist Mono",
+                "ui-monospace",
+                "SFMono-Regular",
+                "monospace"
+              ],
               "weight": 400,
               "size": "0.8125rem",
               "lineHeight": "1.45",
@@ -2462,7 +2648,11 @@
           "typography": {
             "display": {
               "family": "Inter Tight Variable",
-              "fallbacks": ["Inter Tight", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Inter Tight",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 600,
               "size": "clamp(2rem, 4vw, 3.5rem)",
               "lineHeight": "1.05",
@@ -2470,7 +2660,11 @@
             },
             "title": {
               "family": "Inter Tight Variable",
-              "fallbacks": ["Inter Tight", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Inter Tight",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 600,
               "size": "clamp(1.5rem, 2.5vw, 2rem)",
               "lineHeight": "1.15",
@@ -2478,7 +2672,11 @@
             },
             "body": {
               "family": "Inter Tight Variable",
-              "fallbacks": ["Inter Tight", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Inter Tight",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 400,
               "size": "0.875rem",
               "lineHeight": "1.5",
@@ -2486,7 +2684,11 @@
             },
             "label": {
               "family": "Inter Tight Variable",
-              "fallbacks": ["Inter Tight", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Inter Tight",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 600,
               "size": "0.8125rem",
               "lineHeight": "1.25",
@@ -2494,7 +2696,12 @@
             },
             "metadata": {
               "family": "Geist Mono Variable",
-              "fallbacks": ["Geist Mono", "ui-monospace", "SFMono-Regular", "monospace"],
+              "fallbacks": [
+                "Geist Mono",
+                "ui-monospace",
+                "SFMono-Regular",
+                "monospace"
+              ],
               "weight": 500,
               "size": "0.6875rem",
               "lineHeight": "1.35",
@@ -2502,7 +2709,12 @@
             },
             "code": {
               "family": "Geist Mono Variable",
-              "fallbacks": ["Geist Mono", "ui-monospace", "SFMono-Regular", "monospace"],
+              "fallbacks": [
+                "Geist Mono",
+                "ui-monospace",
+                "SFMono-Regular",
+                "monospace"
+              ],
               "weight": 400,
               "size": "0.8125rem",
               "lineHeight": "1.45",
@@ -2728,7 +2940,11 @@
           "typography": {
             "display": {
               "family": "Source Serif 4 Variable",
-              "fallbacks": ["Source Serif 4", "Georgia", "serif"],
+              "fallbacks": [
+                "Source Serif 4",
+                "Georgia",
+                "serif"
+              ],
               "weight": 600,
               "size": "clamp(2rem, 4vw, 3.5rem)",
               "lineHeight": "1.05",
@@ -2736,7 +2952,11 @@
             },
             "title": {
               "family": "Source Serif 4 Variable",
-              "fallbacks": ["Source Serif 4", "Georgia", "serif"],
+              "fallbacks": [
+                "Source Serif 4",
+                "Georgia",
+                "serif"
+              ],
               "weight": 600,
               "size": "clamp(1.5rem, 2.5vw, 2rem)",
               "lineHeight": "1.15",
@@ -2744,7 +2964,11 @@
             },
             "body": {
               "family": "Inter Variable",
-              "fallbacks": ["Inter", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Inter",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 400,
               "size": "0.875rem",
               "lineHeight": "1.5",
@@ -2752,7 +2976,11 @@
             },
             "label": {
               "family": "Inter Variable",
-              "fallbacks": ["Inter", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Inter",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 600,
               "size": "0.8125rem",
               "lineHeight": "1.25",
@@ -2760,7 +2988,11 @@
             },
             "metadata": {
               "family": "Inter Variable",
-              "fallbacks": ["Inter", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Inter",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 500,
               "size": "0.75rem",
               "lineHeight": "1.35",
@@ -2768,7 +3000,12 @@
             },
             "code": {
               "family": "Geist Mono Variable",
-              "fallbacks": ["Geist Mono", "ui-monospace", "SFMono-Regular", "monospace"],
+              "fallbacks": [
+                "Geist Mono",
+                "ui-monospace",
+                "SFMono-Regular",
+                "monospace"
+              ],
               "weight": 400,
               "size": "0.8125rem",
               "lineHeight": "1.45",
@@ -2985,7 +3222,11 @@
           "typography": {
             "display": {
               "family": "Source Serif 4 Variable",
-              "fallbacks": ["Source Serif 4", "Georgia", "serif"],
+              "fallbacks": [
+                "Source Serif 4",
+                "Georgia",
+                "serif"
+              ],
               "weight": 600,
               "size": "clamp(2rem, 4vw, 3.5rem)",
               "lineHeight": "1.05",
@@ -2993,7 +3234,11 @@
             },
             "title": {
               "family": "Source Serif 4 Variable",
-              "fallbacks": ["Source Serif 4", "Georgia", "serif"],
+              "fallbacks": [
+                "Source Serif 4",
+                "Georgia",
+                "serif"
+              ],
               "weight": 600,
               "size": "clamp(1.5rem, 2.5vw, 2rem)",
               "lineHeight": "1.15",
@@ -3001,7 +3246,11 @@
             },
             "body": {
               "family": "Inter Variable",
-              "fallbacks": ["Inter", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Inter",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 400,
               "size": "0.875rem",
               "lineHeight": "1.5",
@@ -3009,7 +3258,11 @@
             },
             "label": {
               "family": "Inter Variable",
-              "fallbacks": ["Inter", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Inter",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 600,
               "size": "0.8125rem",
               "lineHeight": "1.25",
@@ -3017,7 +3270,11 @@
             },
             "metadata": {
               "family": "Inter Variable",
-              "fallbacks": ["Inter", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Inter",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 500,
               "size": "0.75rem",
               "lineHeight": "1.35",
@@ -3025,7 +3282,12 @@
             },
             "code": {
               "family": "Geist Mono Variable",
-              "fallbacks": ["Geist Mono", "ui-monospace", "SFMono-Regular", "monospace"],
+              "fallbacks": [
+                "Geist Mono",
+                "ui-monospace",
+                "SFMono-Regular",
+                "monospace"
+              ],
               "weight": 400,
               "size": "0.8125rem",
               "lineHeight": "1.45",
@@ -3439,7 +3701,11 @@
           "typography": {
             "display": {
               "family": "Inter Variable",
-              "fallbacks": ["Inter", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Inter",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 600,
               "size": "clamp(2rem, 4vw, 3.5rem)",
               "lineHeight": "1.05",
@@ -3447,7 +3713,11 @@
             },
             "title": {
               "family": "Inter Variable",
-              "fallbacks": ["Inter", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Inter",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 600,
               "size": "clamp(1.5rem, 2.5vw, 2rem)",
               "lineHeight": "1.15",
@@ -3455,7 +3725,11 @@
             },
             "body": {
               "family": "Inter Variable",
-              "fallbacks": ["Inter", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Inter",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 400,
               "size": "0.875rem",
               "lineHeight": "1.5",
@@ -3463,7 +3737,11 @@
             },
             "label": {
               "family": "Inter Variable",
-              "fallbacks": ["Inter", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Inter",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 600,
               "size": "0.8125rem",
               "lineHeight": "1.25",
@@ -3471,7 +3749,11 @@
             },
             "metadata": {
               "family": "Inter Variable",
-              "fallbacks": ["Inter", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Inter",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 500,
               "size": "0.75rem",
               "lineHeight": "1.35",
@@ -3479,7 +3761,12 @@
             },
             "code": {
               "family": "Geist Mono Variable",
-              "fallbacks": ["Geist Mono", "ui-monospace", "SFMono-Regular", "monospace"],
+              "fallbacks": [
+                "Geist Mono",
+                "ui-monospace",
+                "SFMono-Regular",
+                "monospace"
+              ],
               "weight": 400,
               "size": "0.8125rem",
               "lineHeight": "1.45",
@@ -3696,7 +3983,11 @@
           "typography": {
             "display": {
               "family": "Inter Variable",
-              "fallbacks": ["Inter", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Inter",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 600,
               "size": "clamp(2rem, 4vw, 3.5rem)",
               "lineHeight": "1.05",
@@ -3704,7 +3995,11 @@
             },
             "title": {
               "family": "Inter Variable",
-              "fallbacks": ["Inter", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Inter",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 600,
               "size": "clamp(1.5rem, 2.5vw, 2rem)",
               "lineHeight": "1.15",
@@ -3712,7 +4007,11 @@
             },
             "body": {
               "family": "Inter Variable",
-              "fallbacks": ["Inter", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Inter",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 400,
               "size": "0.875rem",
               "lineHeight": "1.5",
@@ -3720,7 +4019,11 @@
             },
             "label": {
               "family": "Inter Variable",
-              "fallbacks": ["Inter", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Inter",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 600,
               "size": "0.8125rem",
               "lineHeight": "1.25",
@@ -3728,7 +4031,11 @@
             },
             "metadata": {
               "family": "Inter Variable",
-              "fallbacks": ["Inter", "system-ui", "sans-serif"],
+              "fallbacks": [
+                "Inter",
+                "system-ui",
+                "sans-serif"
+              ],
               "weight": 500,
               "size": "0.75rem",
               "lineHeight": "1.35",
@@ -3736,7 +4043,12 @@
             },
             "code": {
               "family": "Geist Mono Variable",
-              "fallbacks": ["Geist Mono", "ui-monospace", "SFMono-Regular", "monospace"],
+              "fallbacks": [
+                "Geist Mono",
+                "ui-monospace",
+                "SFMono-Regular",
+                "monospace"
+              ],
               "weight": 400,
               "size": "0.8125rem",
               "lineHeight": "1.45",
@@ -3870,6 +4182,10 @@
           "actionFocalInk": "oklch(0.99 0 0)",
           "actionFocalHover": "oklch(0.46 0.165 45)",
           "actionFocalActive": "oklch(0.42 0.155 45)",
+          "actionPrimary": "oklch(0.5 0.165 45)",
+          "actionPrimaryInk": "oklch(0.99 0 0)",
+          "actionPrimaryHover": "oklch(0.46 0.165 45)",
+          "actionPrimaryActive": "oklch(0.42 0.155 45)",
           "navigationActive": "oklch(0.935 0.035 45)",
           "navigationActiveInk": "oklch(0.25 0.07 45)",
           "sidebarActive": "oklch(0.935 0.035 45)",
@@ -3893,6 +4209,10 @@
           "actionFocalInk": "oklch(0.15 0 0)",
           "actionFocalHover": "oklch(0.77 0.143 45)",
           "actionFocalActive": "oklch(0.81 0.127 45)",
+          "actionPrimary": "oklch(0.72 0.155 45)",
+          "actionPrimaryInk": "oklch(0.15 0 0)",
+          "actionPrimaryHover": "oklch(0.77 0.143 45)",
+          "actionPrimaryActive": "oklch(0.81 0.127 45)",
           "navigationActive": "oklch(0.28 0.046 45)",
           "navigationActiveInk": "oklch(0.95 0.014 45)",
           "sidebarActive": "oklch(0.28 0.046 45)",
@@ -3922,6 +4242,10 @@
           "actionFocalInk": "oklch(0.99 0 0)",
           "actionFocalHover": "oklch(0.42 0.115 155)",
           "actionFocalActive": "oklch(0.38 0.108 155)",
+          "actionPrimary": "oklch(0.46 0.115 155)",
+          "actionPrimaryInk": "oklch(0.99 0 0)",
+          "actionPrimaryHover": "oklch(0.42 0.115 155)",
+          "actionPrimaryActive": "oklch(0.38 0.108 155)",
           "navigationActive": "oklch(0.935 0.035 155)",
           "navigationActiveInk": "oklch(0.25 0.07 155)",
           "sidebarActive": "oklch(0.935 0.035 155)",
@@ -3945,6 +4269,10 @@
           "actionFocalInk": "oklch(0.15 0 0)",
           "actionFocalHover": "oklch(0.81 0.129 155)",
           "actionFocalActive": "oklch(0.85 0.115 155)",
+          "actionPrimary": "oklch(0.76 0.14 155)",
+          "actionPrimaryInk": "oklch(0.15 0 0)",
+          "actionPrimaryHover": "oklch(0.81 0.129 155)",
+          "actionPrimaryActive": "oklch(0.85 0.115 155)",
           "navigationActive": "oklch(0.28 0.046 155)",
           "navigationActiveInk": "oklch(0.95 0.014 155)",
           "sidebarActive": "oklch(0.28 0.046 155)",
@@ -3974,6 +4302,10 @@
           "actionFocalInk": "oklch(0.99 0 0)",
           "actionFocalHover": "oklch(0.44 0.19 260)",
           "actionFocalActive": "oklch(0.4 0.179 260)",
+          "actionPrimary": "oklch(0.48 0.19 260)",
+          "actionPrimaryInk": "oklch(0.99 0 0)",
+          "actionPrimaryHover": "oklch(0.44 0.19 260)",
+          "actionPrimaryActive": "oklch(0.4 0.179 260)",
           "navigationActive": "oklch(0.935 0.04 260)",
           "navigationActiveInk": "oklch(0.25 0.08 260)",
           "sidebarActive": "oklch(0.935 0.04 260)",
@@ -3997,6 +4329,10 @@
           "actionFocalInk": "oklch(0.15 0 0)",
           "actionFocalHover": "oklch(0.79 0.129 260)",
           "actionFocalActive": "oklch(0.83 0.115 260)",
+          "actionPrimary": "oklch(0.74 0.14 260)",
+          "actionPrimaryInk": "oklch(0.15 0 0)",
+          "actionPrimaryHover": "oklch(0.79 0.129 260)",
+          "actionPrimaryActive": "oklch(0.83 0.115 260)",
           "navigationActive": "oklch(0.28 0.052 260)",
           "navigationActiveInk": "oklch(0.95 0.016 260)",
           "sidebarActive": "oklch(0.28 0.052 260)",
@@ -4026,6 +4362,10 @@
           "actionFocalInk": "oklch(0.99 0 0)",
           "actionFocalHover": "oklch(0.46 0.19 295)",
           "actionFocalActive": "oklch(0.42 0.179 295)",
+          "actionPrimary": "oklch(0.5 0.19 295)",
+          "actionPrimaryInk": "oklch(0.99 0 0)",
+          "actionPrimaryHover": "oklch(0.46 0.19 295)",
+          "actionPrimaryActive": "oklch(0.42 0.179 295)",
           "navigationActive": "oklch(0.935 0.04 295)",
           "navigationActiveInk": "oklch(0.25 0.08 295)",
           "sidebarActive": "oklch(0.935 0.04 295)",
@@ -4049,6 +4389,10 @@
           "actionFocalInk": "oklch(0.15 0 0)",
           "actionFocalHover": "oklch(0.81 0.12 295)",
           "actionFocalActive": "oklch(0.85 0.107 295)",
+          "actionPrimary": "oklch(0.76 0.13 295)",
+          "actionPrimaryInk": "oklch(0.15 0 0)",
+          "actionPrimaryHover": "oklch(0.81 0.12 295)",
+          "actionPrimaryActive": "oklch(0.85 0.107 295)",
           "navigationActive": "oklch(0.28 0.052 295)",
           "navigationActiveInk": "oklch(0.95 0.016 295)",
           "sidebarActive": "oklch(0.28 0.052 295)",
@@ -4078,6 +4422,10 @@
           "actionFocalInk": "oklch(0.99 0 0)",
           "actionFocalHover": "oklch(0.48 0.19 355)",
           "actionFocalActive": "oklch(0.44 0.179 355)",
+          "actionPrimary": "oklch(0.52 0.19 355)",
+          "actionPrimaryInk": "oklch(0.99 0 0)",
+          "actionPrimaryHover": "oklch(0.48 0.19 355)",
+          "actionPrimaryActive": "oklch(0.44 0.179 355)",
           "navigationActive": "oklch(0.935 0.035 355)",
           "navigationActiveInk": "oklch(0.25 0.07 355)",
           "sidebarActive": "oklch(0.935 0.035 355)",
@@ -4101,6 +4449,10 @@
           "actionFocalInk": "oklch(0.15 0 0)",
           "actionFocalHover": "oklch(0.8 0.129 355)",
           "actionFocalActive": "oklch(0.84 0.115 355)",
+          "actionPrimary": "oklch(0.75 0.14 355)",
+          "actionPrimaryInk": "oklch(0.15 0 0)",
+          "actionPrimaryHover": "oklch(0.8 0.129 355)",
+          "actionPrimaryActive": "oklch(0.84 0.115 355)",
           "navigationActive": "oklch(0.28 0.046 355)",
           "navigationActiveInk": "oklch(0.95 0.014 355)",
           "sidebarActive": "oklch(0.28 0.046 355)",
@@ -4130,6 +4482,10 @@
           "actionFocalInk": "oklch(0.99 0 0)",
           "actionFocalHover": "oklch(0.22 0.012 260)",
           "actionFocalActive": "oklch(0.18 0.011 260)",
+          "actionPrimary": "oklch(0.26 0.012 260)",
+          "actionPrimaryInk": "oklch(0.99 0 0)",
+          "actionPrimaryHover": "oklch(0.22 0.012 260)",
+          "actionPrimaryActive": "oklch(0.18 0.011 260)",
           "navigationActive": "oklch(0.935 0.008 260)",
           "navigationActiveInk": "oklch(0.25 0.016 260)",
           "sidebarActive": "oklch(0.935 0.008 260)",
@@ -4154,6 +4510,10 @@
           "actionFocalInk": "oklch(0.15 0 0)",
           "actionFocalHover": "oklch(0.95 0.007 260)",
           "actionFocalActive": "oklch(0.99 0.007 260)",
+          "actionPrimary": "oklch(0.9 0.008 260)",
+          "actionPrimaryInk": "oklch(0.15 0 0)",
+          "actionPrimaryHover": "oklch(0.95 0.007 260)",
+          "actionPrimaryActive": "oklch(0.99 0.007 260)",
           "navigationActive": "oklch(0.28 0.01 260)",
           "navigationActiveInk": "oklch(0.95 0.003 260)",
           "sidebarActive": "oklch(0.28 0.01 260)",
@@ -4184,6 +4544,10 @@
           "actionFocalInk": "oklch(0.99 0 0)",
           "actionFocalHover": "oklch(0.45 0.23 264)",
           "actionFocalActive": "oklch(0.41 0.216 264)",
+          "actionPrimary": "oklch(0.49 0.23 264)",
+          "actionPrimaryInk": "oklch(0.99 0 0)",
+          "actionPrimaryHover": "oklch(0.45 0.23 264)",
+          "actionPrimaryActive": "oklch(0.41 0.216 264)",
           "navigationActive": "oklch(0.935 0.045 264)",
           "navigationActiveInk": "oklch(0.25 0.09 264)",
           "sidebarActive": "oklch(0.935 0.045 264)",
@@ -4207,6 +4571,10 @@
           "actionFocalInk": "oklch(0.15 0 0)",
           "actionFocalHover": "oklch(0.79 0.129 264)",
           "actionFocalActive": "oklch(0.83 0.115 264)",
+          "actionPrimary": "oklch(0.74 0.14 264)",
+          "actionPrimaryInk": "oklch(0.15 0 0)",
+          "actionPrimaryHover": "oklch(0.79 0.129 264)",
+          "actionPrimaryActive": "oklch(0.83 0.115 264)",
           "navigationActive": "oklch(0.28 0.058 264)",
           "navigationActiveInk": "oklch(0.95 0.018 264)",
           "sidebarActive": "oklch(0.28 0.058 264)",

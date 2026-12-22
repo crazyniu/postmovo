@@ -71,12 +71,7 @@
 <DropdownMenu.Root>
 	<DropdownMenu.Trigger>
 		{#snippet child({ props })}
-			<Button
-				{...props}
-				variant={active ? 'secondary' : 'outline'}
-				size="sm"
-				data-testid="publish-filter"
-			>
+			<Button {...props} variant={active ? 'secondary' : 'outline'} data-testid="publish-filter">
 				<ThemeIcon role="controls" class="size-4" />
 				<span class="max-sm:sr-only">{m.common_filters()}</span>
 				{#if active}<span class="tabular-nums">{active}</span>{/if}

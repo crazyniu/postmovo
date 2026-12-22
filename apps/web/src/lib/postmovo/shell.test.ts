@@ -74,8 +74,8 @@ describe('postmovoNavigationPath', () => {
 	it("keeps hidden areas out of the phone's More menu", () => {
 		expect(moreMenuEntry('studio', '/prompts', ['studio'])).toBeNull();
 		expect(moreMenuEntry('workflows', '/workflows', ['automations'])).toBeNull();
-		expect(moreMenuEntry('analytics', '/analytics', ['studio'])?.href).toBe('/insights');
-		expect(moreMenuEntry('media', '/media', ['studio'])).toEqual({ href: '/media' });
+		expect(moreMenuEntry('ideate', '/ideate', ['studio'])?.href).toBe('/create');
+		expect(moreMenuEntry('media', '/media', ['studio'])?.label?.()).toBe('Media library');
 		expect(moreMenuEntry('studio', '/prompts', [])).toEqual({ href: '/prompts' });
 	});
 });

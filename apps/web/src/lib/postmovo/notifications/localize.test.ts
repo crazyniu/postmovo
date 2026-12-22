@@ -47,6 +47,22 @@ describe('localizeNotification', () => {
 		]);
 	});
 
+	it('opens a mention on the Mentions tab', () => {
+		const href = '/inbox/engagement?item=e1';
+		const result = localizeNotification(
+			notification({
+				type: 'new_engagement',
+				title: 'New mention',
+				href,
+				actions: [{ label: 'Open item', href, kind: 'primary' }]
+			})
+		);
+		expect(result.href).toBe('/community?tab=mentions');
+		expect(result.actions).toEqual([
+			{ label: 'Open Community', href: '/community?tab=mentions', kind: 'primary' }
+		]);
+	});
+
 	it('leaves a notification it has no words for untouched', () => {
 		const invite = notification({ type: 'workspace_invite', title: 'Publication needs attention' });
 		expect(localizeNotification(invite)).toBe(invite);

@@ -23,6 +23,7 @@
 	import AppSelect from '#lib/components/app-select.svelte';
 	import EmptyState from '#lib/components/empty-state.svelte';
 	import PageContainer from '#lib/components/page-container.svelte';
+	import Segmented from '../segmented.svelte';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
 	import { toUserMessage } from '#lib/errors.ts';
 	import { getLocaleTag } from '#lib/i18n.ts';
@@ -451,7 +452,7 @@
 </script>
 
 {#snippet kpiTile(kpi: Kpi)}
-	<div class="rounded-lg border bg-card p-3" data-testid="insights-kpi-{kpi.key}">
+	<div class="rounded-xl border bg-card p-4" data-testid="insights-kpi-{kpi.key}">
 		<p class="text-sm text-muted-foreground">{kpi.label}</p>
 		{#if kpi.value}
 			<p class="mt-2 text-xl font-semibold tabular-nums">
@@ -468,7 +469,9 @@
 				{/if}
 			</p>
 		{:else}
-			<p class="mt-2 text-sm text-muted-foreground">{m.common_not_available()}</p>
+			<p class="mt-2 text-xl font-semibold text-muted-foreground" title={m.common_not_available()}>
+				<span aria-hidden="true">–</span><span class="sr-only">{m.common_not_available()}</span>
+			</p>
 		{/if}
 	</div>
 {/snippet}
@@ -477,29 +480,6 @@
 	<div class="min-w-0">
 		<h2 class="font-semibold">{title}</h2>
 		{#if subtitle}<p class="text-sm text-muted-foreground">{subtitle}</p>{/if}
-	</div>
-{/snippet}
-
-{#snippet segment(
-	options: { id: string; label: string; active: boolean; href?: string; onclick?: () => void }[],
-	label: string
-)}
-	<div role="group" aria-label={label} class="inline-flex gap-0.5 rounded-lg border p-0.5">
-		{#each options as option (option.id)}
-			{@const classes = [
-				'inline-flex min-h-9 items-center rounded-md px-2.5 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [@media(pointer:coarse)]:min-h-11',
-				option.active ? 'bg-muted text-foreground' : 'text-muted-foreground hover:text-foreground'
-			]}
-			{#if option.href}
-				<a href={option.href} aria-current={option.active ? 'true' : undefined} class={classes}
-					>{option.label}</a
-				>
-			{:else}
-				<button type="button" aria-pressed={option.active} class={classes} onclick={option.onclick}
-					>{option.label}</button
-				>
-			{/if}
-		{/each}
 	</div>
 {/snippet}
 
@@ -516,7 +496,6 @@
 	{#snippet actions()}
 		<Button
 			variant="outline"
-			size="sm"
 			disabled={refreshing || accounts.length === 0}
 			onclick={() => void refresh()}
 		>
@@ -526,7 +505,7 @@
 		<DropdownMenu.Root>
 			<DropdownMenu.Trigger disabled={!overview || accounts.length === 0}>
 				{#snippet child({ props })}
-					<Button {...props} variant="outline" size="sm" data-testid="insights-export">
+					<Button {...props} variant="outline" data-testid="insights-export">
 						<ThemeIcon role="download" class="size-4" />
 						<span class="max-sm:sr-only">{m.common_export()}</span>
 						<ThemeIcon role="chevron-down" class="size-3.5 max-sm:hidden" />
@@ -536,14 +515,14 @@
 			<DropdownMenu.Content align="end" class="w-72">
 				<DropdownMenu.Item onSelect={() => (reportOpen = true)}>
 					<ThemeIcon role="file" class="size-4" />
-					<span class="grid">
+					<span class="grid min-w-0 flex-1">
 						<span>{m.postmovo_report_pdf()}</span>
 						<span class="text-xs text-muted-foreground">{m.postmovo_report_pdf_hint()}</span>
 					</span>
 				</DropdownMenu.Item>
 				<DropdownMenu.Item onSelect={() => (exportOpen = true)}>
 					<ThemeIcon role="analytics" class="size-4" />
-					<span class="grid">
+					<span class="grid min-w-0 flex-1">
 						<span>{m.postmovo_report_spreadsheet()}</span>
 						<span class="text-xs text-muted-foreground">{m.postmovo_report_spreadsheet_hint()}</span
 						>
@@ -551,7 +530,7 @@
 				</DropdownMenu.Item>
 				<DropdownMenu.Item onSelect={downloadMarkdown}>
 					<ThemeIcon role="code" class="size-4" />
-					<span class="grid">
+					<span class="grid min-w-0 flex-1">
 						<span>{m.postmovo_report_markdown()}</span>
 						<span class="text-xs text-muted-foreground">{m.postmovo_report_markdown_hint()}</span>
 					</span>
@@ -562,22 +541,21 @@
 	{#snippet navigation()}
 		<div class="flex flex-wrap items-center gap-2">
 			<div class="flex max-w-full flex-wrap items-center gap-2">
-				{@render segment(
-					ranges.map((range) => ({
-						id: range.id,
+				<Segmented
+					value={selection.range}
+					options={ranges.map((range) => ({
+						value: range.id,
 						label: range.label(),
-						active: selection.range === range.id,
 						href: rangeHref(range.id)
-					})),
-					m.analytics_range_label()
-				)}
+					}))}
+					label={m.analytics_range_label()}
+				/>
 				<Popover.Root open={customOpen} onOpenChange={openCustom}>
 					<Popover.Trigger>
 						{#snippet child({ props })}
 							<Button
 								{...props}
 								variant={selection.range === 'custom' ? 'secondary' : 'ghost'}
-								size="sm"
 								class="whitespace-nowrap"
 							>
 								<ThemeIcon role="calendar" class="size-4" />
@@ -624,7 +602,7 @@
 		</div>
 	{/snippet}
 
-	<div class="flex flex-col gap-4" data-testid="postmovo-insights">
+	<div class="flex flex-col gap-8" data-testid="postmovo-insights">
 		{#if loadError}
 			<EmptyState
 				themeIconRole="analytics"
@@ -643,16 +621,13 @@
 		{:else if overview}
 			{#if takeaways.length > 0}
 				<section aria-labelledby="insights-takeaways">
-					<h2
-						id="insights-takeaways"
-						class="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase"
-					>
+					<h2 id="insights-takeaways" class="mb-3 font-semibold">
 						{m.postmovo_insights_takeaways()}
 					</h2>
-					<div class="grid grid-cols-1 gap-3 md:grid-cols-3">
+					<div class="grid grid-cols-[repeat(auto-fill,minmax(min(18rem,100%),1fr))] gap-3">
 						{#each takeaways as takeaway (takeaway.key)}
-							<div class="flex flex-col gap-2 rounded-lg border bg-card p-4">
-								<p class="flex items-center gap-2 font-semibold">
+							<div class="flex flex-col gap-2 rounded-xl border bg-card p-4">
+								<p class="flex items-center gap-2 font-medium">
 									<ThemeIcon role={takeaway.icon} class="size-4 text-primary" />{takeaway.title}
 								</p>
 								<p class="line-clamp-2 flex-1 text-sm text-muted-foreground">{takeaway.body}</p>
@@ -671,7 +646,7 @@
 				</section>
 			{/if}
 
-			<section class="rounded-lg border bg-card p-4" aria-labelledby="insights-summary">
+			<section aria-labelledby="insights-summary">
 				<div class="flex items-start gap-3">
 					<div id="insights-summary" class="min-w-0 flex-1">
 						{@render sectionTitle(
@@ -692,14 +667,14 @@
 						canEdit={Boolean(workspace?.can_edit)}
 					/>
 				</div>
-				<div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+				<div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
 					{#each kpis as kpi (kpi.key)}
 						{@render kpiTile(kpi)}
 					{/each}
 				</div>
-				<div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
-					<div class="min-w-0 rounded-lg border p-3">
-						<p class="mb-2 text-sm text-muted-foreground">{m.analytics_views()}</p>
+				<div class="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-2">
+					<div class="min-w-0 rounded-xl border bg-card p-4">
+						<p class="mb-3 text-sm text-muted-foreground">{m.analytics_views()}</p>
 						<AnalyticsPerformanceChart
 							points={overview.trends?.views ?? []}
 							metric="views"
@@ -710,8 +685,8 @@
 							formatDate={shortDate}
 						/>
 					</div>
-					<div class="min-w-0 rounded-lg border p-3">
-						<p class="mb-2 text-sm text-muted-foreground">{m.analytics_summary_followers()}</p>
+					<div class="min-w-0 rounded-xl border bg-card p-4">
+						<p class="mb-3 text-sm text-muted-foreground">{m.analytics_summary_followers()}</p>
 						<AnalyticsPerformanceChart
 							points={overview.trends?.followers ?? []}
 							followerSeries={overview.follower_series ?? []}
@@ -727,11 +702,7 @@
 			</section>
 
 			{#if wholeChannel}
-				<section
-					class="rounded-lg border bg-card p-4"
-					aria-labelledby="insights-channel"
-					data-testid="insights-channel-numbers"
-				>
+				<section aria-labelledby="insights-channel" data-testid="insights-channel-numbers">
 					<div id="insights-channel">
 						{@render sectionTitle(
 							m.postmovo_insights_whole_channel(),
@@ -743,7 +714,7 @@
 								: ''
 						)}
 					</div>
-					<div class="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
+					<div class="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
 						{#each wholeChannel.numbers as number (number.key)}
 							{@render kpiTile({
 								key: number.key,
@@ -773,7 +744,7 @@
 					avatarUrl={selectedAccount?.avatar_url}
 				/>
 			{:else}
-				<section class="rounded-lg border bg-card p-4" aria-labelledby="insights-top">
+				<section aria-labelledby="insights-top">
 					<div class="flex flex-wrap items-start gap-3">
 						<div id="insights-top" class="flex-1">
 							{@render sectionTitle(
@@ -781,28 +752,20 @@
 								rangeLabel
 							)}
 						</div>
-						{@render segment(
-							[
-								{
-									id: 'engagement',
-									label: m.analytics_summary_engagement(),
-									active: topSort === 'engagement',
-									onclick: () => (topSort = 'engagement')
-								},
-								{
-									id: 'views',
-									label: m.analytics_views(),
-									active: topSort === 'views',
-									onclick: () => (topSort = 'views')
-								}
-							],
-							m.common_sort_by()
-						)}
+						<Segmented
+							value={topSort}
+							options={[
+								{ value: 'engagement', label: m.analytics_summary_engagement() },
+								{ value: 'views', label: m.analytics_views() }
+							]}
+							label={m.common_sort_by()}
+							onchange={(value) => (topSort = value)}
+						/>
 					</div>
 					{#if content.length === 0}
 						<p class="mt-4 text-sm text-muted-foreground">{m.analytics_waiting_description()}</p>
 					{:else}
-						<ol class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+						<ol class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
 							{#each content as item, index (`${item.account_id}:${item.rendition_id ?? item.title}:${index}`)}
 								{@const account = accountByID.get(item.account_id)}
 								<TopPostCard
@@ -839,11 +802,11 @@
 			{/if}
 
 			{#if !channel && performance.length > 0}
-				<section class="rounded-lg border bg-card p-4" aria-labelledby="insights-performance">
+				<section aria-labelledby="insights-performance">
 					<div id="insights-performance">
 						{@render sectionTitle(m.theme_preview_tables_eyebrow(), comparedLabel)}
 					</div>
-					<div class="mt-3 overflow-x-auto">
+					<div class="mt-3 overflow-x-auto rounded-xl border bg-card px-4 py-1">
 						<table class="w-full min-w-[36rem] text-sm">
 							<thead>
 								<tr class="border-b text-start text-xs text-muted-foreground">

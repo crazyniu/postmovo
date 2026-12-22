@@ -8,9 +8,9 @@
 	import { Skeleton } from '@openpost/ui/components/skeleton';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { client, type SocialAccount } from '#lib/api/client.ts';
-	import { accountKindLabel } from '#lib/components/account-presentation.ts';
 	import ConnectDialog from '#lib/components/compose/composer-connect-dialog.svelte';
 	import DestructiveConfirmDialog from '#lib/components/destructive-confirm-dialog.svelte';
+	import EmptyState from '#lib/components/empty-state.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import type { DestructiveActionOutcome } from '#lib/destructive-action-outcome.ts';
 	import { apiProblem, toUserMessage } from '#lib/errors.ts';
@@ -67,12 +67,7 @@
 	const channelName = (channel: SocialAccount) =>
 		channel.alias || channel.account_username || getPlatformName(channel.platform);
 	const channelKind = (channel: SocialAccount) =>
-		[
-			getPlatformName(channel.platform),
-			accountKindLabel(channel) || connectedAccountKind(channel.platform)
-		]
-			.filter(Boolean)
-			.join(' · ');
+		[getPlatformName(channel.platform), connectedAccountKind(channel)].filter(Boolean).join(' · ');
 	// A sign-in shared with other channels stays; otherwise disconnecting removes it.
 	const sharesSignIn = (channel: SocialAccount) => (channel.grant_destination_count ?? 0) > 1;
 
@@ -167,17 +162,13 @@
 		message={toUserMessage(accounts.error, m.postmovo_channels_load_failed())}
 	/>
 {:else if !channels.length}
-	<div
-		class="grid justify-items-center gap-3 rounded-xl border border-dashed px-6 py-12 text-center"
-	>
-		<ThemeIcon role="users" class="size-8 text-muted-foreground" />
-		<p class="font-medium">{m.postmovo_channels_empty()}</p>
-		{#if canConnect}
-			<Button variant="focal" onclick={() => openConnect()}>
-				<ThemeIcon role="add" class="size-4" />{m.postmovo_sidebar_connect_channel()}
-			</Button>
-		{/if}
-	</div>
+	<EmptyState
+		themeIconRole="users"
+		title={m.postmovo_channels_empty()}
+		actionLabel={canConnect ? m.postmovo_sidebar_connect_channel() : undefined}
+		onAction={() => openConnect()}
+		primary
+	/>
 {:else}
 	<ul class="divide-y rounded-xl border" data-testid="settings-channels">
 		{#each channels as channel (channel.id)}

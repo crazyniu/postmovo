@@ -91,7 +91,7 @@ describe('built-in themes', () => {
 		const flatBlue = resolveBuiltInTheme('flat-blue', 'light');
 		expect(flatBlue.source).toBe('builtin');
 		expect(flatBlue.name).toBe('Flat · Blue');
-		expect(flatBlue.manifest.components.card).toBe('flat');
+		expect(flatBlue.manifest.components.card).toBe('outlined');
 		expect(flatBlue.manifest.colors.actionFocal).toBe(
 			BUILT_IN_COLORS.find((color) => color.id === 'blue')!.schemes.light.actionFocal
 		);

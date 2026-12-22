@@ -1,12 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-	greetingFor,
-	hourInZone,
-	startFinishedKey,
-	startProgress,
-	startSteps,
-	upNextEntries
-} from './home.ts';
+import { greetingFor, hourInZone, startProgress, startSteps, upNextEntries } from './home.ts';
 
 describe('home', () => {
 	it('greets by the hour', () => {
@@ -65,10 +58,5 @@ describe('home', () => {
 		const done = startSteps({ ready: true, channels: 1, posts: 3, agents: 1 });
 		expect(done.some((step) => step.next)).toBe(false);
 		expect(startProgress(done)).toEqual({ done: 3, total: 3, percent: 100, complete: true });
-	});
-
-	it('remembers a hidden guide per workspace', () => {
-		expect(startFinishedKey('w1')).toBe('postmovo.home.start.hidden.w1');
-		expect(startFinishedKey('w2')).not.toBe(startFinishedKey('w1'));
 	});
 });

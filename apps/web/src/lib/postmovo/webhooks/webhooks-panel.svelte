@@ -13,6 +13,7 @@
 	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import CopyButton from '#lib/components/copy-button.svelte';
 	import DestructiveConfirmDialog from '#lib/components/destructive-confirm-dialog.svelte';
+	import EmptyState from '#lib/components/empty-state.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import type { DestructiveActionOutcome } from '#lib/destructive-action-outcome.ts';
 	import { toUserMessage } from '#lib/errors.ts';
@@ -126,7 +127,9 @@
 
 	function deliverySummary(webhook: Webhook) {
 		if (webhook.failing) {
-			return m.postmovo_webhooks_failures({ count: webhook.consecutive_failures });
+			return webhook.consecutive_failures === 1
+				? m.postmovo_webhooks_failures_one()
+				: m.postmovo_webhooks_failures({ count: webhook.consecutive_failures });
 		}
 		if (webhook.last_delivery_at) {
 			return m.postmovo_webhooks_last_delivery({
@@ -179,19 +182,16 @@
 		message={toUserMessage(webhooks.error, m.postmovo_webhooks_load_failed())}
 	/>
 {:else if !list.length}
-	<div
-		class="grid justify-items-center gap-3 rounded-xl border border-dashed px-6 py-12 text-center"
-		data-testid="webhooks-empty"
-	>
-		<ThemeIcon role="link" class="size-8 text-muted-foreground" />
-		<p class="font-medium">{m.postmovo_webhooks_empty_title()}</p>
-		<p class="max-w-sm text-sm text-muted-foreground">{m.postmovo_webhooks_empty()}</p>
-		{#if canEdit}
-			<Button variant="focal" onclick={() => openEditor()} data-testid="webhooks-add">
-				<ThemeIcon role="add" class="size-4" />{m.postmovo_webhooks_add()}
-			</Button>
-		{/if}
-	</div>
+	<EmptyState
+		themeIconRole="link"
+		title={m.postmovo_webhooks_empty_title()}
+		description={m.postmovo_webhooks_empty()}
+		actionLabel={canEdit ? m.postmovo_webhooks_add() : undefined}
+		onAction={() => openEditor()}
+		primary
+		testid="webhooks-empty"
+		actionTestid="webhooks-add"
+	/>
 {:else}
 	<ul class="divide-y rounded-xl border" data-testid="webhooks-list">
 		{#each list as webhook (webhook.id)}

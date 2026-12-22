@@ -31,7 +31,7 @@ func TestChannelQueueCountsCountOnlyScheduledPosts(t *testing.T) {
 	variants := []models.Rendition{
 		{ID: "r-1", PublicationID: "pub-1", SocialAccountID: "channel-1", TargetKey: "a", Platform: "x", Profile: "post", Status: models.RenditionStatusScheduled},
 		{ID: "r-2", PublicationID: "pub-1", SocialAccountID: "channel-2", TargetKey: "b", Platform: "x", Profile: "post", Status: models.RenditionStatusScheduled},
-		{ID: "r-3", PublicationID: "pub-2", SocialAccountID: "channel-1", TargetKey: "a", Platform: "x", Profile: "post", Status: models.RenditionStatusScheduled},
+		{ID: "r-3", PublicationID: "pub-2", SocialAccountID: "channel-1", TargetKey: "a", Platform: "x", Profile: "post", Status: models.RenditionStatusPublishing},
 		{ID: "r-4", PublicationID: "pub-3", SocialAccountID: "channel-2", TargetKey: "b", Platform: "x", Profile: "post", Status: models.RenditionStatusPublished},
 	}
 	_, err = srv.db.NewInsert().Model(&variants).Exec(t.Context())

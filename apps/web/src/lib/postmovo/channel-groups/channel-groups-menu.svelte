@@ -67,7 +67,7 @@
 				data-testid="composer-channel-groups"
 			>
 				<ThemeIcon role="layout" class="size-4" />
-				<span class="truncate">{current?.name ?? m.preview_groups()}</span>
+				<span class="truncate">{current?.name ?? m.postmovo_groups_title()}</span>
 				<ThemeIcon role="chevron-down" class="size-4" />
 			</Button>
 		{/snippet}

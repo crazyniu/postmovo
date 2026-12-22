@@ -605,7 +605,6 @@
 	"accounts_callback_saving": "Výber sa ukladá…",
 	"accounts_callback_connect_selected": "Pripojiť vybraný účet",
 	"accounts_callback_back": "Späť na účty",
-	"accounts_callback_composer_selection_success": "Editor príspevku je pripravený. Požadovaný cieľ je vybraný.",
 	"accounts_oauth_cancelled": "Pripojenie bolo zrušené. Vyberte cieľ a skúste to znova.",
 	"accounts_oauth_failed": "PostMovo nedokázal pripojiť tento cieľ. Skontrolujte nastavenie poskytovateľa a skúste to znova.",
 	"accounts_oauth_token_exchange_failed": "PostMovo nedokázal vymeniť autorizačný kód. Skontrolujte prihlasovacie údaje aplikácie u poskytovateľa a adresu URL na presmerovanie. Potom sa pripojte znova.",

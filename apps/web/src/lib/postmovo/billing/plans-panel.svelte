@@ -6,10 +6,11 @@
 	import { Button } from '@openpost/ui/components/button';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
+	import Segmented from '../segmented.svelte';
 	import { toUserMessage } from '#lib/errors.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
-	import { planBillingLine } from './billing.ts';
+	import { channelCount, planBillingLine } from './billing.ts';
 	import { claimTrial, createPlanStanding, planName } from './plan-standing.svelte.ts';
 	import {
 		FREE_CHANNEL_LIMIT,
@@ -76,7 +77,7 @@
 		if (plan.paid) {
 			return m.postmovo_plan_current_paid({
 				plan: planName(plan.plan),
-				count: plan.channelLimit ?? plan.paidChannels
+				channels: channelCount(plan.channelLimit ?? plan.paidChannels)
 			});
 		}
 		return m.postmovo_plan_current_free({ count: FREE_CHANNEL_LIMIT });
@@ -104,13 +105,11 @@
 <div class="grid gap-6" data-testid="plans-panel">
 	<div class="flex flex-wrap items-start gap-4">
 		<div class="min-w-0 flex-1">
-			<p class="text-sm text-muted-foreground" data-testid="plan-status">
-				{status}
-				{m.postmovo_plan_customize()}
-			</p>
+			<p class="text-sm font-medium" data-testid="plan-status">{status}</p>
+			<p class="text-sm text-muted-foreground">{m.postmovo_plan_customize()}</p>
 		</div>
 		<div
-			class="flex h-10 items-center gap-1 rounded-lg border px-1"
+			class="flex h-9 items-center gap-1 rounded-lg border px-0.5 [@media(pointer:coarse)]:h-auto"
 			role="group"
 			aria-label={m.postmovo_sidebar_channels()}
 		>
@@ -123,7 +122,7 @@
 				onclick={() => setChannels(channels - 1)}><ThemeIcon role="remove" class="size-4" /></Button
 			>
 			<span class="min-w-24 text-center text-sm tabular-nums" aria-live="polite"
-				>{m.theme_preview_channels({ count: channels })}</span
+				>{channelCount(channels)}</span
 			>
 			<Button
 				size="icon-sm"
@@ -134,26 +133,19 @@
 				onclick={() => setChannels(channels + 1)}><ThemeIcon role="add" class="size-4" /></Button
 			>
 		</div>
-		<div class="flex h-10 rounded-lg border p-0.5" role="group">
-			{#each [['monthly', m.postmovo_plan_pay_monthly], ['yearly', m.postmovo_plan_pay_yearly]] as const as [value, label] (value)}
-				<button
-					type="button"
-					aria-pressed={cycle === value}
-					class={[
-						'flex items-center gap-1.5 rounded-md px-3 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-						cycle === value
-							? 'bg-primary/10 font-medium text-primary'
-							: 'text-muted-foreground hover:text-foreground'
-					]}
-					onclick={() => (cycle = value)}
-				>
-					{label()}
-					{#if value === 'yearly'}<span class="text-xs text-success-foreground"
-							>{m.postmovo_plan_save_months()}</span
-						>{/if}
-				</button>
-			{/each}
-		</div>
+		<Segmented
+			value={cycle}
+			options={[
+				{ value: 'monthly', label: m.postmovo_plan_pay_monthly() },
+				{
+					value: 'yearly',
+					label: m.postmovo_plan_pay_yearly(),
+					note: m.postmovo_plan_save_months()
+				}
+			]}
+			label={m.checkout_billing_period()}
+			onchange={(value) => (cycle = value)}
+		/>
 	</div>
 
 	{#if plan.loaded && !plan.enabled}

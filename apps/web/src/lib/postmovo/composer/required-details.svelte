@@ -22,7 +22,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { settingLabel, staticAudienceLabel } from '#lib/setting-label.ts';
 	import { formatSocialAccountName, getPlatformName } from '#lib/utils.ts';
-	import { optionLabel } from './option-labels.ts';
+	import { choiceLabel } from './option-labels.ts';
 
 	type ResolvedAccountCapability = components['schemas']['ResolvedAccountCapability'];
 	type DestinationOption = components['schemas']['DestinationOption'];
@@ -128,7 +128,7 @@
 		}
 		return (setting.options ?? []).map((option) => ({
 			value: option,
-			label: staticAudienceLabel(setting, option) ?? optionLabel(setting.key, option)
+			label: staticAudienceLabel(setting, option) ?? choiceLabel(setting.key, option)
 		}));
 	}
 
@@ -143,7 +143,7 @@
 
 {#if groups.length > 0}
 	<section
-		class="mb-5 overflow-hidden rounded-xl border border-border/70 bg-card"
+		class="mt-4 overflow-hidden rounded-xl border border-border/70 bg-card"
 		aria-labelledby="required-destination-fields-title"
 		data-testid="required-details"
 	>

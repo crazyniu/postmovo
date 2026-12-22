@@ -185,7 +185,7 @@
 		<Dialog.Header>
 			<Dialog.Title>{item ? m.postmovo_ideas_edit() : m.postmovo_ideas_new()}</Dialog.Title>
 		</Dialog.Header>
-		<div class="grid min-h-0 gap-4 overflow-y-auto px-1 pb-1">
+		<div class="-mx-1 grid min-h-0 gap-4 overflow-y-auto px-1 pb-1">
 			<div class="grid gap-1.5">
 				<Label for="idea-title">{m.workflows_sample_title()}</Label>
 				<Input
@@ -199,8 +199,8 @@
 				<Label for="idea-body">{m.common_post_text()}</Label>
 				<Textarea
 					id="idea-body"
+					class="min-h-32"
 					bind:value={body}
-					rows={6}
 					maxlength={50000}
 					placeholder={m.postmovo_ideas_body_placeholder()}
 				/>

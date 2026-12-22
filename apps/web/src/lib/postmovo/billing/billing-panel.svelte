@@ -7,6 +7,7 @@
 	import * as DropdownMenu from '@openpost/ui/components/dropdown-menu';
 	import { Input } from '@openpost/ui/components/input';
 	import { Label } from '@openpost/ui/components/label';
+	import { Skeleton } from '@openpost/ui/components/skeleton';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import { toUserMessage } from '#lib/errors.ts';
@@ -22,7 +23,7 @@
 		setBillingEmail
 	} from './plan-standing.svelte.ts';
 	import { FREE_CHANNEL_LIMIT, TRIAL_DAYS, paidPlans, planPrice } from './plans.ts';
-	import { billingEmailChanged, planBillingLine } from './billing.ts';
+	import { billingEmailChanged, channelCount, planBillingLine } from './billing.ts';
 
 	const SUPPORT_URL = 'mailto:support@postmovo.com';
 	const PRICING_URL = 'https://postmovo.com/pricing';
@@ -50,7 +51,7 @@
 	const channelsLine = $derived.by(() => {
 		const used = plan.usedChannels ?? 0;
 		if (plan.channelLimit === undefined) {
-			return m.postmovo_billing_channels_unlimited({ count: used });
+			return m.postmovo_billing_channels_unlimited({ channels: channelCount(used) });
 		}
 		return m.postmovo_usage_title({ used, limit: plan.channelLimit });
 	});
@@ -105,9 +106,14 @@
 	>
 {/snippet}
 
-<div class="mx-auto flex w-full max-w-3xl flex-col gap-8" data-testid="billing-panel">
+<div class="flex flex-col gap-8" data-testid="billing-panel">
 	{#if plan.loaded && !plan.enabled}
 		<InlineNotice tone="info" message={m.postmovo_plan_no_limits()} />
+	{:else if plan.failed}
+		<InlineNotice tone="error" message={m.postmovo_plan_load_failed()} />
+	{:else if !plan.loaded}
+		<!-- Until the plan arrives, say nothing: a paid workspace must not read "Free". -->
+		<Skeleton class="h-64 rounded-xl" />
 	{:else}
 		<section aria-labelledby="billing-plan">
 			<div class="mb-3 flex items-center gap-2">
@@ -154,20 +160,15 @@
 				<div class="flex items-center gap-4 p-4">
 					{@render mark(Layers)}
 					<div class="min-w-0 flex-1">
-						<h3 class="font-medium">{m.purchase_choice_heading()}</h3>
-						<p
-							class="mt-0.5 flex flex-wrap items-center gap-2 text-sm text-muted-foreground"
-							data-testid="billing-plan-line"
-						>
-							<span
-								class="rounded-md bg-success/15 px-2 py-0.5 text-xs font-semibold text-success-foreground"
-								>{planName(plan.plan)}</span
-							>
+						<h3 class="flex flex-wrap items-center gap-2 font-medium">
+							{planName(plan.plan)}
 							{#if plan.trialActive}
-								<span class="rounded-md bg-muted px-2 py-0.5 text-xs font-semibold text-foreground"
+								<span class="rounded-md bg-muted px-2 py-0.5 text-xs font-semibold"
 									>{m.settings_billing_status_trialing()}</span
 								>
 							{/if}
+						</h3>
+						<p class="mt-0.5 text-sm text-muted-foreground" data-testid="billing-plan-line">
 							{planLine}
 						</p>
 					</div>

@@ -2,10 +2,15 @@
 // settings, so a select or a details row never reads "DIRECT_POST".
 import { z } from 'zod';
 import { m } from '#lib/paraglide/messages.js';
+import { catalogWords } from './catalog-words.svelte.ts';
 
 const known = new Map<string, () => string>([
 	['content_posting_method:DIRECT_POST', m.postmovo_option_post_directly],
 	['content_posting_method:UPLOAD', m.postmovo_option_send_to_inbox],
+	['privacy_level:PUBLIC_TO_EVERYONE', m.accounts_zernio_audience_everyone],
+	['privacy_level:MUTUAL_FOLLOW_FRIENDS', m.accounts_zernio_audience_friends],
+	['privacy_level:FOLLOWER_OF_CREATOR', m.analytics_summary_followers],
+	['privacy_level:SELF_ONLY', m.accounts_zernio_audience_self],
 	['privacy:public', m.preview_public],
 	['privacy:unlisted', m.postmovo_privacy_unlisted],
 	['privacy:private', m.postmovo_privacy_private]
@@ -22,7 +27,15 @@ export function plainWords(token: string): string {
 export function optionLabel(key: string, option: string): string {
 	const label = known.get(`${key}:${option}`)?.();
 	if (label) return label;
-	return /^[A-Z][A-Z0-9_]*$/.test(option) ? plainWords(option) : option;
+	return /^[A-Z][A-Z0-9_]*$/.test(option) ? catalogWords(plainWords(option)) : option;
+}
+
+// The label for one of a setting's own choices, which are always tokens.
+export function choiceLabel(key: string, option: string): string {
+	return (
+		known.get(`${key}:${option}`)?.() ??
+		catalogWords(plainWords(option.replaceAll(/([a-z])([A-Z])/g, '$1 $2')))
+	);
 }
 
 // Parses a stored setting's value into words. Empty text parses to '';

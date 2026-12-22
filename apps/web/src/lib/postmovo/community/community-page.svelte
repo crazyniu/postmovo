@@ -20,6 +20,8 @@
 	import EmptyState from '#lib/components/empty-state.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import PageContainer from '#lib/components/page-container.svelte';
+	import PageTabs from '#lib/components/page-tabs.svelte';
+	import Segmented from '../segmented.svelte';
 
 	import type { DestructiveActionOutcome } from '#lib/destructive-action-outcome.ts';
 	import { toUserMessage } from '#lib/errors.ts';
@@ -72,6 +74,22 @@
 			limit: 100
 		})
 	);
+	// Each tab shows what still waits for an answer, whatever the filters say.
+	const waitingQuery = (waiting: 'comment' | 'mention') =>
+		createInfiniteQuery(() =>
+			engagementQueryOptions(inboxQueryAPI, workspaceId, {
+				kind: waiting,
+				accountId: '',
+				unreadOnly: true,
+				limit: 100
+			})
+		);
+	const commentsWaiting = waitingQuery('comment');
+	const mentionsWaiting = waitingQuery('mention');
+	const waiting = $derived({
+		comments: pageItems(commentsWaiting.data?.pages).filter(isUnanswered).length,
+		mentions: pageItems(mentionsWaiting.data?.pages).filter(isUnanswered).length
+	});
 	function pageItems(pages: { items?: (EngagementItem | null)[] | null }[] | undefined) {
 		return (pages ?? []).flatMap((result) =>
 			(result.items ?? []).flatMap((item) => (item ? [item] : []))
@@ -104,9 +122,22 @@
 	});
 
 	const tabs = $derived([
-		{ id: 'comments', label: m.common_comments(), active: kind === 'comment' },
-		{ id: 'mentions', label: m.common_mentions(), active: kind === 'mention' }
+		{
+			id: 'comments',
+			label: m.common_comments(),
+			href: pathWith('tab', ''),
+			count: waiting.comments
+		},
+		{
+			id: 'mentions',
+			label: m.common_mentions(),
+			href: pathWith('tab', 'mentions'),
+			count: waiting.mentions
+		}
 	]);
+	// An empty tab points at the other one when something waits there.
+	const elsewhere = $derived(tabs.find((tab) => tab.id !== activeTab && tab.count > 0));
+	const activeTab = $derived(kind === 'mention' ? 'mentions' : 'comments');
 	const channelOptions = $derived([
 		{ value: '', label: m.postmovo_publish_all_channels() },
 		...accounts.map((account) => ({ value: account.id, label: destinationAccountLabel(account) }))
@@ -122,11 +153,14 @@
 		{ id: 'list', icon: 'publications', label: m.common_list }
 	];
 
-	function hrefWith(key: string, value: string) {
+	function pathWith(key: string, value: string) {
 		const url = new URL(page.url.href);
 		if (value) url.searchParams.set(key, value);
 		else url.searchParams.delete(key);
-		return resolveAppPath(`/community${url.search}`);
+		return `/community${url.search}`;
+	}
+	function hrefWith(key: string, value: string) {
+		return resolveAppPath(pathWith(key, value));
 	}
 	function setParam(key: string, value: string) {
 		void goto(hrefWith(key, value), { replace: true, reset: false });
@@ -319,50 +353,21 @@
 		{/if}
 	{/snippet}
 	{#snippet actions()}
-		<nav
-			aria-label={m.postmovo_community_view()}
-			class="inline-flex gap-0.5 rounded-lg border p-0.5"
-		>
-			{#each viewOptions as option (option.id)}
-				<a
-					href={hrefWith('view', option.id === 'list' ? 'list' : '')}
-					aria-current={view === option.id ? 'page' : undefined}
-					class={[
-						'inline-flex min-h-9 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [@media(pointer:coarse)]:min-h-11',
-						view === option.id
-							? 'bg-muted text-foreground'
-							: 'text-muted-foreground hover:text-foreground'
-					]}
-				>
-					<ThemeIcon role={option.icon} class="size-4" />
-					<span class="max-sm:sr-only">{option.label()}</span>
-				</a>
-			{/each}
-		</nav>
+		<Segmented
+			value={view}
+			options={viewOptions.map((option) => ({
+				value: option.id,
+				label: option.label(),
+				icon: option.icon,
+				href: hrefWith('view', option.id === 'list' ? 'list' : '')
+			}))}
+			label={m.postmovo_community_view()}
+			optionLabels="wide"
+		/>
 	{/snippet}
 	{#snippet navigation()}
 		<div class="flex flex-col gap-3">
-			<nav aria-label={m.postmovo_nav_community()} class="flex items-center gap-1 border-b">
-				{#each tabs as tab (tab.id)}
-					<a
-						href={hrefWith('tab', tab.id === 'mentions' ? 'mentions' : '')}
-						aria-current={tab.active ? 'page' : undefined}
-						class={[
-							'-mb-px inline-flex min-h-11 items-center gap-1.5 border-b-2 px-3 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-							tab.active
-								? 'border-primary text-foreground'
-								: 'border-transparent text-muted-foreground hover:text-foreground'
-						]}
-					>
-						{tab.label}
-						{#if tab.active && !showAll && totalUnanswered > 0}
-							<span class="rounded-full bg-muted px-1.5 text-xs text-muted-foreground tabular-nums"
-								>{totalUnanswered}</span
-							>
-						{/if}
-					</a>
-				{/each}
-			</nav>
+			<PageTabs active={activeTab} label={m.postmovo_nav_community()} {tabs} />
 			<div class="flex flex-wrap items-center gap-2">
 				<AppSelect
 					value={channel}
@@ -426,6 +431,10 @@
 				themeIconRole="communications"
 				title={showAll ? m.engagement_comments_empty_title() : m.common_you_re_all_caught_up()}
 				description={m.postmovo_community_empty_body()}
+				actionLabel={elsewhere
+					? m.postmovo_community_open_tab({ tab: elsewhere.label, count: elsewhere.count })
+					: undefined}
+				actionHref={elsewhere ? resolveAppPath(elsewhere.href) : undefined}
 			/>
 		{:else if view === 'list'}
 			<div class="flex flex-col gap-3">
@@ -454,7 +463,7 @@
 						0
 					)}
 					<section class="flex min-w-0 flex-1 flex-col gap-3" aria-label={selectedFull.title}>
-						<div class="flex items-start gap-3 rounded-lg border bg-card p-4">
+						<div class="flex flex-wrap items-start gap-3 rounded-xl border bg-card p-4">
 							<CommunityPostThumb
 								{workspaceId}
 								publicationId={selectedFull.publicationId}
@@ -477,36 +486,36 @@
 									{/if}
 								</p>
 							</div>
+							{#if selectedFull.url || selectedFull.publicationId}
+								<div class="flex flex-wrap gap-2 max-sm:w-full">
+									{#if selectedFull.url}
+										<Button
+											variant="outline"
+											size="sm"
+											href={selectedFull.url}
+											target="_blank"
+											rel="noopener noreferrer"
+										>
+											<ThemeIcon role="external-link" class="size-4" />
+											{m.publication_view_on_platform({
+												platform: getPlatformName(selectedFull.platform)
+											})}
+										</Button>
+									{/if}
+									{#if selectedFull.publicationId}
+										<Button
+											variant="outline"
+											size="sm"
+											href={resolveAppPath(
+												`/publications/${encodeURIComponent(selectedFull.publicationId)}`
+											)}
+										>
+											{m.publication_detail_title()}
+										</Button>
+									{/if}
+								</div>
+							{/if}
 						</div>
-						{#if selectedFull.url || selectedFull.publicationId}
-							<div class="flex flex-wrap gap-2">
-								{#if selectedFull.url}
-									<Button
-										variant="outline"
-										size="sm"
-										href={selectedFull.url}
-										target="_blank"
-										rel="noopener noreferrer"
-									>
-										<ThemeIcon role="external-link" class="size-4" />
-										{m.publication_view_on_platform({
-											platform: getPlatformName(selectedFull.platform)
-										})}
-									</Button>
-								{/if}
-								{#if selectedFull.publicationId}
-									<Button
-										variant="outline"
-										size="sm"
-										href={resolveAppPath(
-											`/publications/${encodeURIComponent(selectedFull.publicationId)}`
-										)}
-									>
-										{m.publication_detail_title()}
-									</Button>
-								{/if}
-							</div>
-						{/if}
 						{#each selectedFull.threads as thread (thread.comment.id)}
 							{@render card(thread.comment, thread.replies)}
 						{/each}

@@ -216,6 +216,8 @@ function accentTokens(
       ? ok(warm ? 0.8 : 0.74, 0.15, chartHue)
       : ok(warm ? 0.62 : 0.54, warm ? 0.14 : 0.16, chartHue);
   });
+  const focalHover = ok(focalLightness + direction * 0.06, c * 0.96, h);
+  const focalActive = ok(focalLightness + direction * 0.12, c * 0.92, h);
   const tokens: Pick<ThemeColorTokens, (typeof ACCENT_KEYS)[number]> = {
     caret: neutral ? link : focal,
     link,
@@ -227,8 +229,12 @@ function accentTokens(
     brandInk: ink,
     actionFocal: focal,
     actionFocalInk: ink,
-    actionFocalHover: ok(focalLightness + direction * 0.06, c * 0.96, h),
-    actionFocalActive: ok(focalLightness + direction * 0.12, c * 0.92, h),
+    actionFocalHover: focalHover,
+    actionFocalActive: focalActive,
+    actionPrimary: focal,
+    actionPrimaryInk: ink,
+    actionPrimaryHover: focalHover,
+    actionPrimaryActive: focalActive,
     navigationActive: active,
     navigationActiveInk: activeInk,
     sidebarActive: active,

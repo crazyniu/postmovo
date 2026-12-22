@@ -93,7 +93,7 @@
 			<AreaChart
 				data={followerRows}
 				x="label"
-				series={[{ label, value: 'value', color: 'green' }]}
+				series={[{ label, value: 'value', color: '--primary' }]}
 				height={280}
 				format={formatValue}
 				locale={getLocaleTag()}

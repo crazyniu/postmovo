@@ -4713,7 +4713,7 @@ export interface paths {
         };
         /**
          * Count each channel's queued posts
-         * @description Returns how many scheduled posts wait to go out on each channel of the workspace.
+         * @description Returns how many posts are scheduled or going out on each channel of the workspace, as the Queue lists them.
          */
         get: operations["list-channel-queue-counts"];
         put?: never;

@@ -61,7 +61,3 @@ export function startProgress(steps: readonly Pick<StartStep, 'done'>[]) {
 		complete: steps.length > 0 && done === steps.length
 	};
 }
-
-export function startFinishedKey(workspaceId: string): string {
-	return `postmovo.home.start.hidden.${workspaceId}`;
-}

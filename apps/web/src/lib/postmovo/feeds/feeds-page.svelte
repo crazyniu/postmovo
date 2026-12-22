@@ -11,6 +11,7 @@
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import AppSelect from '#lib/components/app-select.svelte';
 	import DestructiveConfirmDialog from '#lib/components/destructive-confirm-dialog.svelte';
+	import EmptyState from '#lib/components/empty-state.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import PageContainer from '#lib/components/page-container.svelte';
 	import SaveViewButton from '#lib/postmovo/views/save-view-button.svelte';
@@ -171,9 +172,11 @@
 		<SaveViewButton />
 	{/snippet}
 	{#snippet actions()}
-		<Button variant="focal" onclick={openAdd}>
-			<ThemeIcon role="add" class="size-4" />{m.postmovo_feeds_add()}
-		</Button>
+		{#if feeds.length}
+			<Button variant="focal" onclick={openAdd}>
+				<ThemeIcon role="add" class="size-4" />{m.postmovo_feeds_add()}
+			</Button>
+		{/if}
 	{/snippet}
 	{#snippet navigation()}
 		<CreateTabs active="feeds" />
@@ -185,17 +188,15 @@
 			message={toUserMessage(feedsQuery.error, m.postmovo_feeds_load_failed())}
 		/>
 	{:else if !feeds.length}
-		<div
-			class="grid justify-items-center gap-3 rounded-xl border border-dashed px-6 py-12 text-center"
-		>
-			<ThemeIcon role="publications" class="size-8 text-muted-foreground" />
-			<p class="font-medium">{m.postmovo_feeds_empty()}</p>
-			<p class="max-w-sm text-sm text-muted-foreground">{m.postmovo_feeds_empty_hint()}</p>
-			<Button variant="focal" onclick={openAdd}>
-				<ThemeIcon role="add" class="size-4" />{m.postmovo_feeds_add()}
-			</Button>
-		</div>
-		<div class="mt-8 max-w-2xl">
+		<EmptyState
+			themeIconRole="publications"
+			title={m.postmovo_feeds_empty()}
+			description={m.postmovo_feeds_empty_hint()}
+			actionLabel={m.postmovo_feeds_add()}
+			onAction={openAdd}
+			primary
+		/>
+		<div class="mt-8">
 			<CuratedFeeds {followed} adding={addingCurated} onadd={(url) => void addCurated(url)} />
 		</div>
 	{:else}

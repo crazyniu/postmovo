@@ -848,6 +848,7 @@ func (h *CapabilityResolverHandler) applyAccountCapability(settings map[string]a
 		resolved.ActiveConstraints[key] = value
 	}
 	applyDynamicCapabilityConstraints(resolved, result.Constraints, segments, settings)
+	resolved.Issues = dropRepeatedRequiredSettings(resolved.Issues)
 	applyResolvedAccountSettings(resolved, result)
 	if result.UnavailableReason != "" {
 		resolved.UnavailableReason = result.UnavailableReason

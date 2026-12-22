@@ -3,6 +3,7 @@
 	import { Button } from '@openpost/ui/components/button';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { m } from '#lib/paraglide/messages.js';
+	import Segmented from '../segmented.svelte';
 	import { curatedFeeds, feedKey, type CuratedTopic } from './curated.ts';
 
 	let {
@@ -31,26 +32,22 @@
 </script>
 
 <section class="grid gap-3" aria-labelledby="curated-feeds-title" data-testid="curated-feeds">
-	<h2 id="curated-feeds-title" class="text-sm font-semibold">{m.postmovo_feeds_suggested()}</h2>
-	<div class="flex flex-wrap gap-1.5" role="group" aria-label={m.postmovo_feeds_suggested()}>
-		{#each topics as option (option)}
-			<button
-				type="button"
-				aria-pressed={topic === option}
-				class={[
-					'min-h-8 rounded-full border px-3 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [@media(pointer:coarse)]:min-h-11',
-					topic === option
-						? 'border-primary bg-primary/10 font-medium text-primary'
-						: 'text-muted-foreground hover:text-foreground'
-				]}
-				onclick={() => (topic = option)}>{topicLabels.get(option)?.()}</button
-			>
-		{/each}
+	<h2 id="curated-feeds-title" class="font-semibold">{m.postmovo_feeds_suggested()}</h2>
+	<div class="-mx-1 no-scrollbar overflow-x-auto px-1">
+		<Segmented
+			value={topic}
+			options={topics.map((option) => ({
+				value: option,
+				label: topicLabels.get(option)?.() ?? ''
+			}))}
+			label={m.postmovo_feeds_suggested()}
+			onchange={(next) => (topic = next)}
+		/>
 	</div>
-	<ul class="divide-y rounded-lg border">
+	<ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
 		{#each feeds as feed (feed.url)}
 			{@const isFollowed = followed.has(feedKey(feed.url))}
-			<li class="flex min-h-14 items-center gap-3 px-3 py-2">
+			<li class="flex min-h-14 items-center gap-3 rounded-xl border bg-card px-4 py-3">
 				<span class="min-w-0 flex-1">
 					<span class="block truncate text-sm font-medium">{feed.name}</span>
 					<span class="block truncate text-xs text-muted-foreground" dir="ltr"

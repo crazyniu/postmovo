@@ -23,7 +23,7 @@
 <Popover.Root>
 	<Popover.Trigger>
 		{#snippet child({ props })}
-			<Button {...props} variant="ghost" size="sm">
+			<Button {...props} variant="outline" size="sm">
 				<ThemeIcon role="tag" class="size-4" />{m.compose_add_media_tag()}
 			</Button>
 		{/snippet}

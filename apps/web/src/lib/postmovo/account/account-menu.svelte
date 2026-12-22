@@ -10,6 +10,7 @@
 	import WorkspaceMenuItems from '#lib/components/workspace-menu-items.svelte';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import { channelCount } from '../billing/billing.ts';
 	import { canInstallApp, installApp } from '#lib/pwa/install.ts';
 	import { FEEDBACK_SHORTCUT, formatShortcut } from '#lib/shortcuts.ts';
 	import { auth } from '#lib/stores/auth.ts';
@@ -86,7 +87,7 @@
 	<span class="truncate text-xs text-muted-foreground">{$auth.user?.email}</span>
 	<span class="mt-2 truncate text-sm font-semibold">{workspace?.organization_name}</span>
 	<span class="truncate text-xs text-muted-foreground"
-		>{m.postmovo_plan_summary({ plan: planLabel, count: channels })}</span
+		>{m.postmovo_plan_summary({ plan: planLabel, channels: channelCount(channels) })}</span
 	>
 </div>
 {#if managesBilling && !plan.paid}

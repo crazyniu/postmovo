@@ -15,6 +15,11 @@ import { loadableDestinationOptionSources, mergeDestinationOptions } from './des
 import { publishingOptionsQueryOptions } from '@openpost/query-catalog';
 import { schedulingQueryAPI } from '#lib/query/scheduling.ts';
 import { queryClient } from '#lib/query/client.ts';
+import {
+	loadCatalogWords,
+	localizeCapability,
+	localizeOptions
+} from '#lib/postmovo/composer/catalog-words.svelte.ts';
 import type { ComposerHost } from './composer-host';
 
 type CapabilityResolverHost = Pick<
@@ -241,6 +246,7 @@ export class ComposerCapabilityResolver {
 			if (resolveError) {
 				throw new Error(resolveError.detail || m.compose_load_capabilities_failed());
 			}
+			await loadCatalogWords();
 			if (
 				!capabilityResponseApplies({
 					requestSequence,
@@ -251,7 +257,8 @@ export class ComposerCapabilityResolver {
 			)
 				return;
 			this.capabilityResolveError = '';
-			const resolvedAccounts = data?.accounts ?? [];
+			// PostMovo fork: the server's setting texts in the reader's language.
+			const resolvedAccounts = (data?.accounts ?? []).map(localizeCapability);
 			this.resolvedCapabilities = Object.fromEntries(
 				resolvedAccounts.map((capability) => [capability.account_id, capability])
 			);
@@ -265,10 +272,13 @@ export class ComposerCapabilityResolver {
 						...Object.fromEntries(
 							Object.entries(dynamic).map(([source, options]) => [
 								source,
-								(options ?? []).map((option) => ({
-									value: option.value,
-									label: option.label
-								}))
+								localizeOptions(
+									source,
+									(options ?? []).map((option) => ({
+										value: option.value,
+										label: option.label
+									}))
+								)
 							])
 						)
 					}
@@ -415,7 +425,11 @@ export class ComposerCapabilityResolver {
 						});
 					}
 					const data = await queryClient.query(options);
-					return [source, data?.options ?? [], data?.next_cursor ?? ''] as const;
+					return [
+						source,
+						localizeOptions(source, data?.options ?? []),
+						data?.next_cursor ?? ''
+					] as const;
 				})
 			);
 			const applied = results.filter(

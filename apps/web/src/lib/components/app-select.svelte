@@ -44,6 +44,8 @@
 		onValueChange
 	}: Props = $props();
 
+	// An option may stand for "all" with an empty value; it is a choice, not a placeholder.
+	const chosen = $derived(options.some((option) => option.value === value));
 	const selectedLabel = $derived(
 		options.find((option) => option.value === value)?.label ?? placeholder
 	);
@@ -102,7 +104,7 @@
 >
 	<Select.Trigger
 		{id}
-		class={className}
+		class={[className, chosen && 'data-placeholder:text-field-foreground']}
 		aria-label={ariaLabel}
 		aria-describedby={ariaDescribedBy}
 		aria-invalid={ariaInvalid}

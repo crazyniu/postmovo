@@ -1,7 +1,7 @@
 <script lang="ts">
 	// PostMovo fork: Get started on Home. Three steps in order (channels, a
 	// first post, an AI agent), each with one action; the first open step holds
-	// the main button. Once all three are done the person can hide the section.
+	// the main button. Once all three are done the section is gone.
 	import type { Component } from 'svelte';
 	import { Check } from '@lucide/svelte';
 	import { Badge } from '@openpost/ui/components/badge';
@@ -15,7 +15,7 @@
 	import { ui } from '#lib/stores/ui.svelte.ts';
 	import { showToast } from '#lib/toast.ts';
 	import { agentsGuideURL, mcpServerURL } from './guide.ts';
-	import { startFinishedKey, startProgress, startSteps, type StartStep } from './home.ts';
+	import { startProgress, startSteps, type StartStep } from './home.ts';
 
 	type Channel = Pick<
 		SocialAccount,
@@ -29,7 +29,6 @@
 	>;
 
 	let {
-		workspaceId,
 		ready,
 		channels,
 		canConnect,
@@ -38,7 +37,6 @@
 		posts,
 		connectedAgents
 	}: {
-		workspaceId: string;
 		/** The counts below are loaded, so the next step can be named. */
 		ready: boolean;
 		channels: readonly Channel[];
@@ -58,25 +56,8 @@
 	);
 	const progress = $derived(startProgress(steps));
 
-	function storedFinished(id: string) {
-		try {
-			return Boolean(id) && localStorage.getItem(startFinishedKey(id)) === '1';
-		} catch {
-			return false;
-		}
-	}
-	// A finished guide leaves Home. The note keeps it from flashing on the next
-	// visit while the steps load; a step that opens again brings it back.
-	const finished = $derived(ready ? progress.complete : storedFinished(workspaceId));
-	$effect(() => {
-		if (!ready || !workspaceId) return;
-		try {
-			if (progress.complete) localStorage.setItem(startFinishedKey(workspaceId), '1');
-			else localStorage.removeItem(startFinishedKey(workspaceId));
-		} catch {
-			// Private windows may refuse storage; the guide then shows while loading.
-		}
-	});
+	// The steps show once they are known, so nobody with channels is told to connect one.
+	const open = $derived(ready && !progress.complete);
 
 	function stepTitle(step: StartStep) {
 		if (step.id === 'channels') return m.postmovo_home_channels_title();
@@ -117,28 +98,26 @@
 	}
 </script>
 
-{#if !finished}
+{#if open}
 	<section aria-labelledby="home-start-title" data-testid="home-start">
 		<div class="flex min-h-9 flex-wrap items-center gap-x-3 gap-y-1">
 			<h2 id="home-start-title" class="font-semibold">{m.postmovo_home_start_title()}</h2>
-			{#if ready}
-				<span class="text-sm text-muted-foreground tabular-nums" data-testid="home-start-progress">
-					{m.postmovo_home_start_progress({ done: progress.done, total: progress.total })}
-				</span>
+			<span class="text-sm text-muted-foreground tabular-nums" data-testid="home-start-progress">
+				{m.postmovo_home_start_progress({ done: progress.done, total: progress.total })}
+			</span>
+			<span
+				class="h-1.5 w-24 overflow-hidden rounded-full bg-muted"
+				role="progressbar"
+				aria-labelledby="home-start-title"
+				aria-valuemin={0}
+				aria-valuemax={progress.total}
+				aria-valuenow={progress.done}
+			>
 				<span
-					class="h-1.5 w-24 overflow-hidden rounded-full bg-muted"
-					role="progressbar"
-					aria-labelledby="home-start-title"
-					aria-valuemin={0}
-					aria-valuemax={progress.total}
-					aria-valuenow={progress.done}
-				>
-					<span
-						class="block h-full rounded-full bg-success-foreground transition-[width] motion-reduce:transition-none"
-						style:width={`${progress.percent}%`}
-					></span>
-				</span>
-			{/if}
+					class="block h-full rounded-full bg-success-foreground transition-[width] motion-reduce:transition-none"
+					style:width={`${progress.percent}%`}
+				></span>
+			</span>
 		</div>
 
 		<ol class="mt-3 grid grid-cols-1 gap-4 lg:grid-cols-3">

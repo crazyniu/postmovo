@@ -1,7 +1,6 @@
 <script lang="ts">
 	import type { IconComponent } from '#lib/component-types.ts';
 	import { Button } from '@openpost/ui/components/button';
-	import DitherField from '#lib/components/dither/dither-field.svelte';
 	import type { ThemeIconRole } from '@openpost/ui/themes/index';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 
@@ -28,8 +27,13 @@
 		onAction?: () => void;
 		/** Optional href for the action button (instead of onAction) */
 		actionHref?: string;
-		/** Variant for the container style */
+		/** "muted" has no frame, for panels and dialogs that already have one. */
 		variant?: 'default' | 'dashed' | 'muted';
+		/** The action makes the first item: a filled button with a plus. */
+		primary?: boolean;
+		actionDisabled?: boolean;
+		testid?: string;
+		actionTestid?: string;
 		/** Additional padding size */
 		size?: 'sm' | 'md' | 'lg';
 		/** Heading level within the surrounding page hierarchy */
@@ -45,77 +49,54 @@
 		onAction,
 		actionHref,
 		variant = 'default',
+		primary = false,
+		actionDisabled = false,
+		testid,
+		actionTestid,
 		size = 'md',
 		headingLevel = 2
 	}: Props = $props();
 
-	const variantClasses = {
-		default: 'border bg-card',
-		dashed: 'border border-dashed',
-		muted: 'border border-dashed bg-muted/30'
-	};
-
 	const sizeClasses = {
 		sm: 'py-6',
-		md: 'py-8',
-		lg: 'py-10'
+		md: 'py-10',
+		lg: 'py-14'
 	};
 </script>
 
 <div
 	data-slot="empty-state"
-	class="empty-state flex flex-col items-start gap-4 rounded-lg px-4 text-start {variantClasses[
-		variant
-	]} {sizeClasses[size]}"
+	data-testid={testid}
+	class={[
+		'flex flex-col items-center gap-3 px-6 text-center',
+		variant !== 'muted' && 'rounded-xl border border-dashed',
+		sizeClasses[size]
+	]}
 >
-	<div
-		data-slot="empty-state-symbol"
-		class="relative flex h-[var(--theme-empty-symbol-height,2.5rem)] w-[var(--theme-empty-symbol-width,2.5rem)] shrink-0 items-center justify-center rounded-md bg-[var(--theme-empty-symbol-background,var(--muted))]"
-	>
-		<DitherField />
-		<span class="relative flex size-10 items-center justify-center rounded-md bg-muted">
-			{#if themeIconRole}
-				<ThemeIcon role={themeIconRole} class="size-5 text-muted-foreground" />
-			{:else if Icon}
-				<Icon class="size-5 text-muted-foreground" />
-			{/if}
-		</span>
-	</div>
-	<div class="min-w-0 flex-1">
-		{#if headingLevel === 3}
-			<h3 class="text-sm font-semibold">{title}</h3>
-		{:else if headingLevel === 4}
-			<h4 class="text-sm font-semibold">{title}</h4>
-		{:else}
-			<h2 class="text-sm font-semibold">{title}</h2>
-		{/if}
-		{#if description}
-			<p class="mt-1 max-w-2xl text-sm leading-5 text-muted-foreground">
-				{description}
-			</p>
-		{/if}
-	</div>
-	{#if actionLabel}
-		<div class="empty-state-action w-full shrink-0">
-			{#if actionHref}
-				<Button href={actionHref} size="sm" variant="outline" class="w-full">{actionLabel}</Button>
-			{:else if onAction}
-				<Button onclick={onAction} size="sm" variant="outline" class="w-full">{actionLabel}</Button>
-			{/if}
-		</div>
+	{#if themeIconRole}
+		<ThemeIcon role={themeIconRole} class="size-8 text-muted-foreground" />
+	{:else if Icon}
+		<Icon class="size-8 text-muted-foreground" />
+	{/if}
+	{#if headingLevel === 3}
+		<h3 class="text-base font-medium">{title}</h3>
+	{:else if headingLevel === 4}
+		<h4 class="text-base font-medium">{title}</h4>
+	{:else}
+		<h2 class="text-base font-medium">{title}</h2>
+	{/if}
+	{#if description}
+		<p class="max-w-md text-sm text-muted-foreground">{description}</p>
+	{/if}
+	{#if actionLabel && (actionHref || onAction)}
+		<Button
+			href={actionHref}
+			onclick={onAction}
+			variant={primary ? 'focal' : 'outline'}
+			disabled={actionDisabled}
+			data-testid={actionTestid}
+		>
+			{#if primary}<ThemeIcon role="add" class="size-4" />{/if}{actionLabel}
+		</Button>
 	{/if}
 </div>
-
-<style>
-	@container (min-width: 36rem) {
-		.empty-state {
-			flex-direction: row;
-			align-items: center;
-		}
-
-		.empty-state-action,
-		.empty-state-action :global([data-slot='button']) {
-			width: auto;
-		}
-	}
-</style>

@@ -21,6 +21,7 @@
 	} from '#lib/components/object-menu-entries.svelte';
 	import CommunityPostThumb from '#lib/postmovo/community/community-post-thumb.svelte';
 	import AppSelect from '#lib/components/app-select.svelte';
+	import Segmented from '../segmented.svelte';
 	import { duplicatePublicationAsDraft } from '#lib/publications/post-actions.ts';
 	import { openComposerDialog } from '#lib/postmovo/composer/composer-modal.ts';
 	import { previousPeriod, type RangeFilters } from './insights.ts';
@@ -234,7 +235,7 @@
 {/snippet}
 
 <section
-	class="rounded-lg border bg-card p-4"
+	class="rounded-xl border bg-card p-4"
 	aria-labelledby="post-table-title"
 	data-testid="post-table"
 >
@@ -244,23 +245,16 @@
 			{#if periodLabel}<p class="text-sm text-muted-foreground">{periodLabel}</p>{/if}
 		</div>
 		{#if previous}
-			<div
-				class="inline-flex w-full rounded-md border bg-muted/40 p-0.5 sm:w-auto"
-				role="group"
-				aria-label={m.postmovo_insights_post_table()}
-			>
-				{#each [{ id: 'current', label: m.postmovo_insights_this_period() }, { id: 'previous', label: m.postmovo_insights_previous_period() }] as option (option.id)}
-					<button
-						type="button"
-						class="flex-1 rounded px-3 py-1 text-sm sm:flex-none {period === option.id
-							? 'bg-background font-medium shadow-xs'
-							: 'text-muted-foreground hover:text-foreground'}"
-						aria-pressed={period === option.id}
-						onclick={() => (period = option.id === 'previous' ? 'previous' : 'current')}
-						>{option.label}</button
-					>
-				{/each}
-			</div>
+			<Segmented
+				fill
+				value={period}
+				options={[
+					{ value: 'current', label: m.postmovo_insights_this_period() },
+					{ value: 'previous', label: m.postmovo_insights_previous_period() }
+				]}
+				label={m.postmovo_insights_post_table()}
+				onchange={(value) => (period = value)}
+			/>
 		{/if}
 	</div>
 

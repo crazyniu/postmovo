@@ -37,7 +37,7 @@ func (h *PostingScheduleHandler) RegisterChannelQueueCounts(api huma.API) {
 		Method:      http.MethodGet,
 		Path:        "/posting-schedules/channel-queue-counts",
 		Summary:     "Count each channel's queued posts",
-		Description: "Returns how many scheduled posts wait to go out on each channel of the workspace.",
+		Description: "Returns how many posts are scheduled or going out on each channel of the workspace, as the Queue lists them.",
 		Tags:        []string{tagPostingSchedules},
 		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
 		Errors:      []int{400, 403},
@@ -54,7 +54,7 @@ func (h *PostingScheduleHandler) RegisterChannelQueueCounts(api huma.API) {
 			ColumnExpr("r.social_account_id").
 			ColumnExpr("count(*) AS queued").
 			Where("p.workspace_id = ?", input.WorkspaceID).
-			Where("r.status = ?", models.RenditionStatusScheduled).
+			Where("r.status IN (?, ?)", models.RenditionStatusScheduled, models.RenditionStatusPublishing).
 			Group("r.social_account_id").
 			Order("r.social_account_id").
 			Scan(ctx, &out.Body.Items)

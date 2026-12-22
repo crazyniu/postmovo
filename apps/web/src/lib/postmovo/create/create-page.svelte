@@ -13,6 +13,7 @@
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import type { ThemeIconRole } from '@openpost/ui/themes/index';
 	import DestructiveConfirmDialog from '#lib/components/destructive-confirm-dialog.svelte';
+	import EmptyState from '#lib/components/empty-state.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import PageContainer from '#lib/components/page-container.svelte';
 	import type { DestructiveActionOutcome } from '#lib/destructive-action-outcome.ts';
@@ -34,6 +35,7 @@
 	import { tagAssignmentsQueryOptions, tagsQueryOptions } from '../tags/api.ts';
 	import TagFilter from '../tags/tag-filter.svelte';
 	import { matchesTags, tagIndex, tagsFor } from '../tags/tags.ts';
+	import Segmented from '../segmented.svelte';
 	import CreateTabs from './create-tabs.svelte';
 	import GenerateIdeas from './generate-ideas.svelte';
 	import IdeaCard from './idea-card.svelte';
@@ -68,11 +70,20 @@
 		void goto(`${url.pathname}${url.search}`, { replace: true, reset: false });
 	}
 
+	// The starter columns are stored in English; they read in the reader's language until renamed.
+	const starterNames = new Map<string, () => string>([
+		['To Do', m.postmovo_ideas_column_todo],
+		['In Progress', m.postmovo_ideas_column_doing],
+		['Done', m.common_done]
+	]);
 	// Moves and the editor work on whole groups; a tag filter only hides cards.
 	const allColumns = $derived(
 		boardColumns(
 			notes.data ?? [],
-			board.data?.groups ?? [],
+			(board.data?.groups ?? []).map((group) => ({
+				...group,
+				name: starterNames.get(group.name)?.() ?? group.name
+			})),
 			board.data?.placements ?? [],
 			m.video_editor_shortcuts_unassigned()
 		)
@@ -223,6 +234,18 @@
 		<SaveViewButton />
 	{/snippet}
 	{#snippet actions()}
+		<TagFilter tags={tagList} selected={tagFilter} onchange={setTagFilter} />
+		<Segmented
+			value={view}
+			options={viewOptions.map((option) => ({
+				value: option.id,
+				label: option.label(),
+				icon: option.icon,
+				href: viewHref(option.id)
+			}))}
+			label={m.postmovo_ideas_view()}
+			optionLabels="never"
+		/>
 		{#if canGenerate}
 			<Button variant="outline" onclick={() => (generateOpen = true)}>
 				<ThemeIcon role="sparkles" class="size-4" />{m.meme_generator_generate()}
@@ -234,26 +257,6 @@
 	{/snippet}
 	{#snippet navigation()}
 		<CreateTabs active="ideas" />
-		<div class="mt-3 flex items-center justify-end gap-3">
-			<TagFilter tags={tagList} selected={tagFilter} onchange={setTagFilter} />
-			<nav aria-label={m.postmovo_ideas_view()} class="inline-flex gap-0.5 rounded-lg border p-0.5">
-				{#each viewOptions as option (option.id)}
-					<a
-						href={viewHref(option.id)}
-						aria-current={view === option.id ? 'page' : undefined}
-						class={[
-							'inline-flex min-h-9 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [@media(pointer:coarse)]:min-h-11',
-							view === option.id
-								? 'bg-muted text-foreground'
-								: 'text-muted-foreground hover:text-foreground'
-						]}
-					>
-						<ThemeIcon role={option.icon} class="size-4" />
-						<span class="max-sm:sr-only">{option.label()}</span>
-					</a>
-				{/each}
-			</nav>
-		</div>
 	{/snippet}
 
 	{#if loadError}
@@ -282,11 +285,11 @@
 				{/each}
 			</div>
 		{:else}
-			<div class="grid justify-items-center gap-3 py-16 text-center">
-				<ThemeIcon role="idea" class="size-8 text-muted-foreground" />
-				<p class="font-medium">{m.postmovo_ideas_empty()}</p>
-				<p class="max-w-sm text-sm text-muted-foreground">{m.postmovo_ideas_empty_hint()}</p>
-			</div>
+			<EmptyState
+				themeIconRole="idea"
+				title={m.postmovo_ideas_empty()}
+				description={m.postmovo_ideas_empty_hint()}
+			/>
 		{/if}
 	{:else}
 		<div class="flex min-h-0 flex-1 items-start gap-3 overflow-x-auto pb-4">

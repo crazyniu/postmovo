@@ -195,8 +195,8 @@ const moreMenuAreas = new Map<string, string>([
 	['media', 'media_library']
 ]);
 const moreMenuReplaced = new Map<string, { href: string; label: () => string }>([
-	['analytics', { href: insightsPath, label: m.postmovo_nav_insights }],
 	['ideate', { href: createPath, label: m.common_create }],
+	['media', { href: '/media', label: m.postmovo_admin_media_library }],
 	['accounts', { href: '/settings?tab=channels', label: m.postmovo_sidebar_channels }]
 ]);
 export function moreMenuEntry(

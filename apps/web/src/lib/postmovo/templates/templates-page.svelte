@@ -5,13 +5,13 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { createQuery } from '@tanstack/svelte-query';
-	import { workspaceAccountsQueryOptions } from '@openpost/query-catalog';
 	import { Button } from '@openpost/ui/components/button';
 	import { Input } from '@openpost/ui/components/input';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import type { ThemeIconRole } from '@openpost/ui/themes/index';
 	import AppSelect from '#lib/components/app-select.svelte';
 	import DestructiveConfirmDialog from '#lib/components/destructive-confirm-dialog.svelte';
+	import EmptyState from '#lib/components/empty-state.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import PageContainer from '#lib/components/page-container.svelte';
 	import SaveViewButton from '#lib/postmovo/views/save-view-button.svelte';
@@ -19,9 +19,8 @@
 	import type { DestructiveActionOutcome } from '#lib/destructive-action-outcome.ts';
 	import { toUserMessage } from '#lib/errors.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { queryAPI } from '#lib/query/api.ts';
-	import { destinationAccountLabel } from '#lib/components/account-presentation.ts';
 	import { getPlatformName } from '#lib/utils.ts';
+	import Segmented from '../segmented.svelte';
 	import CreateTabs from '../create/create-tabs.svelte';
 	import { deleteTemplate, postTemplatesQueryOptions, type PostTemplate } from './api.ts';
 	import TemplateCard from './template-card.svelte';
@@ -86,22 +85,9 @@
 	]);
 
 	const madeForOptions = $derived([
-		{ value: '', label: m.postmovo_tpl_made_for() },
+		{ value: '', label: m.postmovo_tpl_any_audience() },
 		...templateAudiences.map((id) => ({ value: id, label: audienceLabel(id) }))
 	]);
-	// A card shows the template as a post from the workspace's first channel.
-	const accountsQuery = createQuery(() => workspaceAccountsQueryOptions(queryAPI, workspaceId));
-	const author = $derived.by(() => {
-		const channel = accountsQuery.data?.[0];
-		return channel
-			? {
-					name: destinationAccountLabel(channel),
-					platform: channel.platform,
-					avatarUrl: channel.account_avatar_url
-				}
-			: undefined;
-	});
-
 	const ownQuery = createQuery(() => postTemplatesQueryOptions(workspaceId));
 	const own = $derived(
 		(ownQuery.data ?? []).filter((template) => matchesSearch(search, template.title, template.body))
@@ -175,25 +161,16 @@
 				aria-label={m.common_search_templates()}
 			/>
 		</div>
-		<nav
-			aria-label={m.common_templates()}
-			class="inline-flex gap-0.5 rounded-lg border bg-background p-0.5"
-		>
-			{#each sourceOptions as option (option.id)}
-				<a
-					href={hrefWith([['source', option.id]])}
-					aria-current={(option.id === 'mine') === mine ? 'page' : undefined}
-					class={[
-						'inline-flex min-h-9 items-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [@media(pointer:coarse)]:min-h-11',
-						(option.id === 'mine') === mine
-							? 'bg-muted text-foreground'
-							: 'text-muted-foreground hover:text-foreground'
-					]}
-				>
-					<ThemeIcon role={option.icon} class="size-4" />{option.label()}
-				</a>
-			{/each}
-		</nav>
+		<Segmented
+			value={mine ? 'mine' : ''}
+			options={sourceOptions.map((option) => ({
+				value: option.id,
+				label: option.label(),
+				icon: option.icon,
+				href: hrefWith([['source', option.id]])
+			}))}
+			label={m.common_templates()}
+		/>
 	</section>
 
 	{#if !mine}
@@ -244,7 +221,6 @@
 							icon={template.icon}
 							title={template.title()}
 							text={template.text()}
-							{author}
 							onopen={() => openCatalog(template)}
 						/>
 					{/each}
@@ -267,15 +243,15 @@
 			/>
 		</div>
 	{:else if !(ownQuery.data ?? []).length}
-		<div
-			class="mt-6 grid justify-items-center gap-3 rounded-xl border border-dashed px-6 py-12 text-center"
-		>
-			<ThemeIcon role="folder" class="size-8 text-muted-foreground" />
-			<p class="font-medium">{m.postmovo_tpl_mine_empty()}</p>
-			<p class="max-w-sm text-sm text-muted-foreground">{m.postmovo_tpl_mine_hint()}</p>
-			<Button variant="focal" onclick={() => openEditor()}>
-				<ThemeIcon role="add" class="size-4" />{m.postmovo_tpl_new()}
-			</Button>
+		<div class="mt-6">
+			<EmptyState
+				themeIconRole="folder"
+				title={m.postmovo_tpl_mine_empty()}
+				description={m.postmovo_tpl_mine_hint()}
+				actionLabel={m.postmovo_tpl_new()}
+				onAction={() => openEditor()}
+				primary
+			/>
 		</div>
 	{:else if own.length}
 		<div class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -284,7 +260,6 @@
 					icon="folder"
 					title={template.title}
 					text={template.body}
-					{author}
 					onopen={() => openOwn(template)}
 				/>
 			{/each}

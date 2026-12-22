@@ -110,12 +110,12 @@ function renderFields(linked: boolean) {
 // A link in the post text is the link post's URL.
 it('does not ask again for a URL the post link already supplies', async () => {
 	const screen = renderFields(true);
-	expect(screen.getByText('Required destination details').elements()).toHaveLength(0);
+	expect(screen.getByText('Required details').elements()).toHaveLength(0);
 });
 
 it('still shows a URL typed into an older publication', async () => {
 	const screen = renderFields(false);
-	await expect.element(screen.getByText('Required destination details')).toBeVisible();
+	await expect.element(screen.getByText('Required details')).toBeVisible();
 });
 
 const tiktok: SocialAccount = {
