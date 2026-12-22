@@ -22,7 +22,26 @@ func TestFacebookAuthURLRequestsPagePermissionsWithoutMessenger(t *testing.T) {
 		"pages_read_engagement",
 		"pages_read_user_content",
 		"pages_manage_engagement",
-		"pages_manage_metadata",
 		"pages_manage_posts",
 	}, scopes)
+}
+
+// The review submission lists exactly these permissions, so a scope added here
+// without a new review breaks the connection for every customer.
+func TestInstagramAuthURLRequestsNoMessagePermissions(t *testing.T) {
+	raw, _ := NewInstagramAdapter("app-id", "secret", "https://app.example.com/api/v1/accounts/instagram/callback").GenerateAuthURL("state-1")
+	parsed, err := url.Parse(raw)
+	require.NoError(t, err)
+
+	require.ElementsMatch(t, []string{
+		"business_management",
+		"instagram_basic",
+		"instagram_content_publish",
+		"instagram_manage_contents",
+		"instagram_manage_comments",
+		"instagram_manage_insights",
+		"pages_show_list",
+		"pages_read_engagement",
+		"pages_read_user_content",
+	}, strings.Split(parsed.Query().Get("scope"), ","))
 }

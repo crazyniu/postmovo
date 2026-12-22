@@ -88,17 +88,17 @@ OpenPost saves the error type, status, safe error code, next retry time, and the
 - Facebook connects Pages, not personal profile timelines.
 - `facebook account has no manageable pages` usually means the user has no eligible Pages, lacks full control of the Page, or the app lacks `business_management` or `pages_show_list`. Business Portfolio Pages require `business_management` for discovery.
 - Page publishing requires `pages_show_list`, `pages_read_engagement`, and `pages_manage_posts`, often with Meta app review.
-- `Invalid Scopes: pages_read_user_content` (or `pages_manage_metadata`) during Facebook connect means the Meta app has not enabled that permission. OpenPost requests both: `pages_read_user_content` supports comment access, and Meta's Conversations API requires `pages_manage_metadata` to read Messenger conversations. Add both permissions to the app's use case, keep them in `Ready for testing` while in development mode, then reconnect the Facebook account.
+- `Invalid Scopes: pages_read_user_content` during Facebook connect means the Meta app has not enabled that permission, which supports comment access. Add it to the app's use case, keep it in `Ready for testing` while in development mode, then reconnect the Facebook account. Messenger is not available: PostMovo does not request `pages_messaging` or `pages_manage_metadata`.
 - Single-media posts and Stories support one JPEG, PNG, WebP, MP4, or MOV file. Multi-photo posts support 2–10 JPEG, PNG, or WebP images. Every media URL must use public HTTPS.
 
 ## Instagram
 
 - Instagram requires a Business or Creator account. Direct Instagram Login does not need a Facebook Page; Facebook Login requires a linked Page.
-- For Facebook Login, reading Instagram conversations requires a Meta app owned by a verified business, along with `instagram_basic`, `instagram_manage_messages`, and `pages_manage_metadata`. Direct Instagram Login uses `instagram_business_basic` and `instagram_business_manage_messages`. Enable Direct messages for the connected account; the person must message it first.
+- Reading Instagram conversations requires a direct Instagram Login connection with `instagram_business_basic` and `instagram_business_manage_messages`. PostMovo does not request message permissions through Facebook Login. Enable Direct messages for the connected account; the person must message it first.
 - `facebook account has no connected instagram business accounts` means the authenticated Meta user has no eligible Page-backed Instagram account, lacks full control of the Page, or the app lacks required scopes. Business Portfolio Pages require `business_management` for discovery.
 - Facebook Login publishing requires `instagram_basic`, `instagram_content_publish`, and Page scopes. Direct Instagram Login uses `instagram_business_basic` and `instagram_business_content_publish`. Both methods need Meta approval for the intended users.
 - `100/33` means Meta cannot access the requested object or operation, which can involve permissions or object availability. Check Instagram before retrying a failed delivery. If the post is already live, do not publish it again.
-- `Invalid Scopes: pages_read_user_content` during Instagram connect is the same Meta dependency error as Facebook: `instagram_basic` depends on `pages_read_user_content`. Meta's Conversations API also requires `pages_manage_metadata` to read Instagram messages. Enable both on the Meta app alongside the Instagram and Page scopes above, then reconnect.
+- `Invalid Scopes: pages_read_user_content` during Instagram connect is the same Meta dependency error as Facebook: `instagram_basic` depends on `pages_read_user_content`. Enable it on the Meta app alongside the Instagram and Page scopes above, then reconnect.
 - Instagram does not publish text-only posts. Feed posts use one image, carousels use 2–10 JPEG, PNG, WebP, MP4, or MOV items, and Stories use one image or video. Reels use one video.
 
 ## TikTok
