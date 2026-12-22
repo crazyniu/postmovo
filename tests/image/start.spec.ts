@@ -25,11 +25,12 @@ test("the main pages open after signing in", async ({ baseURL, page, request }) 
     .addCookies([
       { name: "openpost_session", value: token, url: baseURL, httpOnly: true, sameSite: "Lax" },
     ]);
+  const sidebar = page.getByTestId("sidebar-workspace-navigation");
+  // Settings puts its own sections in the sidebar.
+  const settings = page.getByRole("navigation", { name: "Settings sections" });
   for (const path of ["/", "/calendar", "/media", "/settings"]) {
     await page.goto(path);
-    await expect(page.getByTestId("sidebar-workspace-navigation"), path).toBeVisible({
-      timeout: 30_000,
-    });
+    await expect(sidebar.or(settings), path).toBeVisible({ timeout: 30_000 });
     await expect(page.getByRole("heading").first(), path).toBeVisible({ timeout: 30_000 });
   }
   expect(errors).toEqual([]);
