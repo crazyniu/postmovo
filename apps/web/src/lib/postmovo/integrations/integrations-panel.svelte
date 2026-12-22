@@ -206,9 +206,15 @@
 
 {#snippet copyField(value: string)}
 	<div class="mt-2 flex items-center gap-2 rounded-lg border bg-muted/40 py-1 ps-3 pe-1">
-		<code class="min-w-0 flex-1 py-1 font-mono text-sm break-all">{value}</code>
-		<Button variant="outline" size="sm" class="shrink-0" onclick={() => void copy(value)}>
-			<ThemeIcon role="copy" class="size-4" />{m.common_copy()}
+		<code class="min-w-0 flex-1 py-1 font-mono text-sm break-all max-sm:text-xs">{value}</code>
+		<Button
+			variant="outline"
+			size="sm"
+			class="shrink-0"
+			aria-label={m.common_copy()}
+			onclick={() => void copy(value)}
+		>
+			<ThemeIcon role="copy" class="size-4" /><span class="max-sm:hidden">{m.common_copy()}</span>
 		</Button>
 	</div>
 {/snippet}

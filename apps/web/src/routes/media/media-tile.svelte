@@ -274,7 +274,9 @@
 									date: formatDate(media.purge_after || media.trashed_at || media.created_at)
 								})}
 							{:else}
-								<bdi>{formatSize(media.size)}</bdi> · <bdi>{formatDate(media.created_at)}</bdi>
+								<span class="max-sm:hidden"><bdi>{formatSize(media.size)}</bdi> · </span><bdi
+									>{formatDate(media.created_at)}</bdi
+								>
 							{/if}
 						</p>
 						{#if tileTags.length > 0 && !trash}
