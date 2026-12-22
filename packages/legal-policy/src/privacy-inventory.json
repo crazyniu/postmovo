@@ -519,6 +519,18 @@
       "source_refs": ["apps/web/src/lib/postmovo/hidden-area-guard.svelte"]
     },
     {
+      "id": "local-last-theme",
+      "technology": "localStorage",
+      "owner": "PostMovo application shell",
+      "identifier_kind": "exact",
+      "identifier": "postmovo.last-theme",
+      "purpose": "Keeps the workspace appearance shown last, so a reload does not start with the default colors.",
+      "scope": "Application origin and browser profile.",
+      "duration": "Until another workspace or appearance replaces it, or site data is cleared.",
+      "necessity": "functional",
+      "source_refs": ["apps/web/src/lib/postmovo/last-theme.ts"]
+    },
+    {
       "id": "local-sidebar-calendar",
       "technology": "localStorage",
       "owner": "OpenPost sidebar preferences",

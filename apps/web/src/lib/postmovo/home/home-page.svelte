@@ -280,7 +280,7 @@
 	/>
 
 	{#if accounts.length > 0}
-		<div class="grid grid-cols-1 gap-4 lg:grid-cols-3" data-testid="home-scorecard">
+		<div class="grid grid-cols-1 gap-2 sm:gap-4 lg:grid-cols-3" data-testid="home-scorecard">
 			<ScoreCard
 				icon="repeat"
 				tone="bg-success/15 text-success-foreground"
