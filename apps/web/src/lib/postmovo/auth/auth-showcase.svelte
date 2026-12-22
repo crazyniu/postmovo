@@ -1,16 +1,17 @@
 <script lang="ts">
 	// PostMovo fork: the wide-screen side of the sign-in pages, drawn to Postiz's
-	// measurements. Postiz fills the cards with customer quotes. PostMovo has no
-	// customer quotes yet, so each card is a channel and what it does there: claim
-	// only what the product does, and never add invented people, quotes or counts.
+	// measurements: customer reviews in two scrolling columns. Reviews come from
+	// `auth-reviews.ts` and must be real; until there are enough, cards that say
+	// what PostMovo does on each channel fill the rest.
 	import { m } from '#lib/paraglide/messages.js';
 	import { offeredNetworkCount } from '#lib/postmovo/channel-networks.ts';
+	import { authReviews, fillColumns } from './auth-reviews.ts';
 	import PlatformTile from '#lib/postmovo/platform-tile.svelte';
 	import { getPlatformName } from '#lib/utils.ts';
 
 	type Card = { platform: string; formats: string; body: string };
 
-	const columns: Card[][] = [
+	const channelColumns: Card[][] = [
 		[
 			{
 				platform: 'instagram',
@@ -67,10 +68,19 @@
 		]
 	];
 
+	const columns = fillColumns(authReviews, channelColumns);
+
 	// Square brackets in the headline mark the words drawn large in the accent colour.
 	const title = m.postmovo_auth_showcase_title({ count: offeredNetworkCount });
 	const headline = title.split(/\[|\]/).map((text, index) => ({ text, accent: index % 2 === 1 }));
 </script>
+
+{#snippet byline(name: string, detail: string)}
+	<div class="-mt-1 flex min-w-0 flex-col">
+		<span class="truncate text-base font-bold">{name}</span>
+		<span class="showcase-role text-[11px]/[16px]">{detail}</span>
+	</div>
+{/snippet}
 
 <aside
 	class="hidden min-w-0 flex-1 flex-col items-center pt-[88px] lg:flex"
@@ -94,7 +104,31 @@
 						<!-- The list repeats once so the scroll can loop; only the first copy is read out. -->
 						{#each [0, 1] as copy (copy)}
 							<ul class="flex flex-col" aria-hidden={copy === 1 ? 'true' : undefined}>
-								{#each column as card (card.platform)}
+								{#each column.reviews as review (review.name + review.quote)}
+									<li class="pb-3">
+										<figure class="flex flex-col gap-4 rounded-2xl border bg-card p-5">
+											<figcaption class="flex min-w-0 gap-3">
+												{#if review.picture}
+													<img
+														src={review.picture}
+														alt=""
+														class="size-9 shrink-0 rounded-full object-cover"
+													/>
+												{:else}
+													<span
+														class="flex size-9 shrink-0 items-center justify-center rounded-full bg-foreground/10 text-sm font-bold uppercase"
+														aria-hidden="true">{review.name.slice(0, 1)}</span
+													>
+												{/if}
+												{@render byline(review.name, review.role)}
+											</figcaption>
+											<blockquote class="text-xs/[18px] whitespace-pre-line">
+												{review.quote}
+											</blockquote>
+										</figure>
+									</li>
+								{/each}
+								{#each column.channels as card (card.platform)}
 									<li class="pb-3">
 										<div class="flex flex-col gap-4 rounded-2xl border bg-card p-5">
 											<div class="flex min-w-0 gap-3">
@@ -103,12 +137,7 @@
 													glyph={20}
 													class="size-9 rounded-full ring-1 ring-foreground/15"
 												/>
-												<div class="-mt-1 flex min-w-0 flex-col">
-													<span class="truncate text-base font-bold"
-														>{getPlatformName(card.platform)}</span
-													>
-													<span class="showcase-role text-[11px]/[16px]">{card.formats}</span>
-												</div>
+												{@render byline(getPlatformName(card.platform), card.formats)}
 											</div>
 											<p class="text-xs/[18px] whitespace-pre-line">{card.body}</p>
 										</div>
