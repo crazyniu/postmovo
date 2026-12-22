@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	// PostMovo fork: Buffer's Community. Comments sit under the post they are
 	// on (or in one list), and each can be answered, hidden or marked answered
 	// without leaving the page. Upstream's Inbox stays for admins.
@@ -142,6 +143,7 @@
 	// Replying: one open reply box, and replies sent here shown until the next sync.
 	let replyTo = $state('');
 	let draft = $state('');
+	let replyField = $state<HTMLTextAreaElement | null>(null);
 	const savedReplies = createQuery(() => savedRepliesQueryOptions(canEdit ? workspaceId : ''));
 	// A saved reply fills an empty box, or follows what is already written.
 	function insertSaved(text: string) {
@@ -154,9 +156,11 @@
 			?.comment.id ?? ''
 	);
 	const openReply = $derived(replyTo || (view === 'post' ? firstUnanswered : ''));
-	function startReply(item: EngagementItem) {
+	async function startReply(item: EngagementItem) {
 		if (replyTo !== item.id) draft = '';
 		replyTo = item.id;
+		await tick();
+		replyField?.focus();
 	}
 
 	async function sendReply(item: EngagementItem) {
@@ -242,6 +246,7 @@
 		}}
 	>
 		<Textarea
+			bind:ref={replyField}
 			bind:value={draft}
 			rows={2}
 			placeholder={m.engagement_reply_placeholder()}
@@ -290,7 +295,7 @@
 		busy={Boolean(busy)}
 		answering={busy === `${item.id}:read`}
 		replyOpen={openReply === item.id}
-		onreply={() => startReply(item)}
+		onreply={() => void startReply(item)}
 		onhide={() => askHide(item)}
 		ontoggleanswered={() => void toggleAnswered(item)}
 	>

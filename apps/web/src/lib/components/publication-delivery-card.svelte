@@ -106,7 +106,7 @@
 		{#if reason}
 			<p class="mt-1.5 text-sm text-destructive">{reason}</p>
 		{/if}
-		{#if rendition.target_key}
+		{#if rendition.target_key && rendition.target_key !== rendition.platform}
 			<p class="mt-1 font-mono text-xs break-all text-muted-foreground">
 				{m.publication_delivery_target({ target: rendition.target_key })}
 			</p>
