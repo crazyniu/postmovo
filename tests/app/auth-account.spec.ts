@@ -235,6 +235,56 @@ test.describe("auth onboarding", () => {
   });
 });
 
+test.describe("sign-in methods", () => {
+  test("sign-in and sign-up offer Google and email only", async ({ page }) => {
+    await page.route("**/api/v1/auth/config", (route) =>
+      route.fulfill({
+        json: {
+          registration_enabled: true,
+          password_reset_enabled: true,
+          email_verification_required: false,
+          legal_acceptance_required: false,
+          purchase_choice_required: false,
+          work_account_sign_in: true,
+        },
+      }),
+    );
+    await page.route("**/api/v1/auth/oidc/providers", (route) =>
+      route.fulfill({
+        json: [
+          {
+            id: "google",
+            kind: "oauth",
+            name: "Google",
+            start_url: "/api/v1/auth/oidc/google/start",
+          },
+          {
+            id: "github",
+            kind: "oauth",
+            name: "GitHub",
+            start_url: "/api/v1/auth/oidc/github/start",
+          },
+          {
+            id: "instance",
+            kind: "sso",
+            name: "Company SSO",
+            start_url: "/api/v1/auth/oidc/instance/start",
+          },
+        ],
+      }),
+    );
+
+    for (const path of ["/login", "/register"]) {
+      await page.goto(path);
+      await expect(page.getByLabel("Email", { exact: true }), path).toBeVisible();
+      const providers = page.getByRole("button", { name: /^Continue with / });
+      await expect(providers, path).toHaveCount(1);
+      await expect(providers, path).toHaveAccessibleName("Continue with Google");
+      await expect(page.getByRole("button", { name: /work/i }), path).toHaveCount(0);
+    }
+  });
+});
+
 test.describe("mfa recovery", () => {
   const base32Alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 

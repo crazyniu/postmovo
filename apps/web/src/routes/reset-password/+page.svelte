@@ -13,7 +13,7 @@
 		passwordCharacterCount
 	} from '#lib/password-policy.ts';
 	import FieldFeedback from '#lib/components/field-feedback.svelte';
-	import StandaloneShell from '#lib/components/standalone-shell.svelte';
+	import AuthShell from '#lib/postmovo/auth/auth-shell.svelte';
 	import { client } from '#lib/api/client.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
@@ -92,24 +92,20 @@
 	{#snippet successIcon()}
 		<ProtectedIcon icon="success" class="size-6 text-emerald-600 dark:text-emerald-400" />
 	{/snippet}
-	<StandaloneShell
+	<AuthShell
 		title={m.auth_reset_success_title()}
 		description={m.auth_reset_success_description()}
 		icon={successIcon}
 	>
 		<a
 			href={resolve('login')}
-			class="inline-flex min-h-11 w-full items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+			class="inline-flex h-13 w-full items-center justify-center rounded-[10px] bg-primary px-4 text-base font-medium text-primary-foreground hover:bg-primary/90"
 		>
 			{m.auth_reset_sign_in()}
 		</a>
-	</StandaloneShell>
+	</AuthShell>
 {:else}
-	<StandaloneShell
-		title={m.auth_reset_heading()}
-		description={m.auth_reset_description()}
-		logoHref="/"
-	>
+	<AuthShell title={m.auth_reset_heading()} description={m.auth_reset_description()} logoHref="/">
 		{#if error}
 			<InlineNotice tone="error" message={error} class="mb-4" />
 		{/if}
@@ -168,10 +164,10 @@
 			<p class="mt-6 text-center text-sm">
 				<a
 					href={resolve('forgot-password')}
-					class="inline-flex min-h-11 items-center font-medium text-primary hover:underline"
+					class="inline-flex min-h-11 items-center font-medium underline underline-offset-4 hover:no-underline"
 					>{m.auth_reset_request_new()}</a
 				>
 			</p>
 		{/if}
-	</StandaloneShell>
+	</AuthShell>
 {/if}

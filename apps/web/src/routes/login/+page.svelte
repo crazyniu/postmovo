@@ -9,14 +9,12 @@
 	import { Input } from '@openpost/ui/components/input';
 	import { Label } from '@openpost/ui/components/label';
 	import PasswordField from '#lib/components/password-field.svelte';
-	import Disclosure from '#lib/components/disclosure.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
-	import StandaloneShell from '#lib/components/standalone-shell.svelte';
+	import AuthShell from '#lib/postmovo/auth/auth-shell.svelte';
+	import AuthDivider from '#lib/postmovo/auth/auth-divider.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { safeSameOriginRedirect } from '#lib/redirects.ts';
 	import { onDestroy, onMount } from 'svelte';
-	import { client } from '#lib/api/client.ts';
-	import type { OIDCProvider } from '#lib/api/client.ts';
 	import AuthProviderButtons from '#lib/components/auth-provider-buttons.svelte';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import { createQuery } from '@tanstack/svelte-query';
@@ -40,10 +38,7 @@
 	let isLoading = $state(false);
 	let mfaToken = $state('');
 	let mfaMethods = $state<string[]>([]);
-	let discoveryEmail = $state('');
-	let ssoLoading = $state('');
 	let authenticationRequestSequence = 0;
-	let discoveryRequestSequence = 0;
 	let active = true;
 	const authConfigurationQuery = createQuery(() => authConfigurationQueryOptions(authQueryAPI));
 	const oidcProvidersQuery = createQuery(() => oidcProvidersQueryOptions(authQueryAPI));
@@ -54,12 +49,10 @@
 			readQueryErrorMessage(oidcProvidersQuery.error) ??
 			''
 	);
-	const hostedEdition =
-		typeof document !== 'undefined' &&
-		document.querySelector('meta[name="openpost-edition"]')?.getAttribute('content') === 'cloud';
 
 	const needsMfa = $derived(mfaToken.length > 0);
-	const visibleProviders = $derived(oidcProviders);
+	// PostMovo: sign-in offers Google and email only.
+	const visibleProviders = $derived(oidcProviders.filter((provider) => provider.id === 'google'));
 
 	let invitation = $state.raw<InvitationPreview | null>(null);
 
@@ -81,7 +74,6 @@
 	onDestroy(() => {
 		active = false;
 		authenticationRequestSequence += 1;
-		discoveryRequestSequence += 1;
 	});
 
 	function loginTarget() {
@@ -251,58 +243,21 @@
 		mfaMode = mode;
 		error = '';
 	}
-
-	function oidcStartURL(provider: OIDCProvider) {
-		const query = new URLSearchParams({ return_path: loginTarget() });
-		return `/api/v1/auth/oidc/${encodeURIComponent(provider.id)}/start?${query}`;
-	}
-
-	async function startOIDC(provider: OIDCProvider) {
-		error = '';
-		ssoLoading = provider.id;
-		const url = oidcStartURL(provider);
-		window.location.assign(url);
-	}
-
-	async function discoverSSO(event: SubmitEvent) {
-		event.preventDefault();
-		const requestSequence = ++discoveryRequestSequence;
-		const route = `${window.location.pathname}${window.location.search}`;
-		const isCurrentRequest = () =>
-			active &&
-			requestSequence === discoveryRequestSequence &&
-			`${window.location.pathname}${window.location.search}` === route;
-		error = '';
-		ssoLoading = 'discover';
-		const { data, error: discoveryError } = await client.GET('/auth/oidc/discover', {
-			params: { query: { email: discoveryEmail.trim() } }
-		});
-		if (!isCurrentRequest()) return;
-		if (discoveryError || !data?.found || !data.provider) {
-			error = discoveryError?.detail ?? m.auth_sso_not_found();
-			ssoLoading = '';
-			return;
-		}
-		if (!isCurrentRequest()) return;
-		await startOIDC(data.provider);
-	}
 </script>
 
 <svelte:head>
 	<title>{appBranding.title(m.auth_login_title())}</title>
 </svelte:head>
 
-<StandaloneShell
+<AuthShell
 	title={needsMfa
 		? m.auth_login_mfa_heading()
 		: invitation
 			? m.invite_landing_heading({ workspace: invitation.workspace_name })
-			: m.postmovo_login_heading({ app: appBranding.profile.display_name })}
-	description={needsMfa
-		? undefined
-		: invitation
-			? m.invite_login_description({ inviter: invitation.inviter_name })
-			: m.postmovo_login_welcome()}
+			: m.common_sign_in()}
+	description={!needsMfa && invitation
+		? m.invite_login_description({ inviter: invitation.inviter_name })
+		: undefined}
 	logoHref="/"
 >
 	{#snippet lead()}
@@ -464,15 +419,11 @@
 			<AuthProviderButtons
 				providers={visibleProviders}
 				returnPath={loginTarget()}
-				disabled={Boolean(ssoLoading)}
+				disabled={isLoading}
 				onerror={(message) => (error = message)}
 			/>
 
-			<div class="my-5 flex items-center gap-3" aria-hidden="true">
-				<div class="h-px flex-1 bg-border"></div>
-				<span class="text-xs font-medium text-muted-foreground">{m.common_or()}</span>
-				<div class="h-px flex-1 bg-border"></div>
-			</div>
+			<AuthDivider />
 		{/if}
 
 		<form onsubmit={handleSubmit} class="space-y-4">
@@ -496,17 +447,7 @@
 				autocomplete="current-password"
 			/>
 
-			{#if authConfiguration?.password_reset_enabled}
-				<div class="-mt-2 text-end">
-					<a
-						href={resolveAppPath('/forgot-password')}
-						class="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline"
-						>{m.auth_login_forgot_password()}</a
-					>
-				</div>
-			{/if}
-
-			<Button type="submit" variant="focal" disabled={isLoading} class="h-11 w-full gap-2">
+			<Button type="submit" variant="focal" disabled={isLoading} class="mt-4 w-full gap-2">
 				{#if isLoading}
 					<ProtectedIcon icon="loading" class="h-4 w-4 animate-spin motion-reduce:animate-none" />
 					{m.auth_login_loading()}
@@ -516,83 +457,23 @@
 			</Button>
 		</form>
 
-		{#if authConfiguration?.work_account_sign_in}
-			<Disclosure summary={m.auth_sso_work_account()} boxed class="mt-5 border-border/70">
-				<form onsubmit={discoverSSO} class="mt-3 space-y-3 px-4 pb-4">
-					<div class="space-y-2">
-						<Label for="sso-email">{m.auth_sso_work_email()}</Label>
-						<Input
-							id="sso-email"
-							type="email"
-							bind:value={discoveryEmail}
-							autocomplete="email"
-							placeholder={m.auth_email_placeholder()}
-							required
-						/>
-					</div>
-					<Button
-						type="submit"
-						variant="outline"
-						class="w-full gap-2"
-						disabled={Boolean(ssoLoading)}
-					>
-						{#if ssoLoading === 'discover'}
-							<ProtectedIcon
-								icon="loading"
-								class="size-4 animate-spin motion-reduce:animate-none"
-							/>
-						{:else}
-							<ThemeIcon role="organization" class="size-4" />
-						{/if}
-						{m.auth_sso_find_provider()}
-					</Button>
-				</form>
-			</Disclosure>
-		{/if}
-
-		<p class="mt-6 text-center text-sm text-muted-foreground">
-			{m.auth_login_no_account()}
-			<a
-				href={resolveAppPath(registrationTarget())}
-				class="inline-flex min-h-11 items-center px-1 font-medium text-primary hover:underline"
-			>
-				{authConfiguration?.waitlist_enabled ? m.waitlist_submit() : m.auth_login_create_one()}
-			</a>
-		</p>
-
-		{#if hostedEdition}
-			<div class="mt-5 border-t pt-4 text-center text-sm/6 text-muted-foreground">
-				<p>{m.public_home_meta_description()}</p>
-				<nav
-					aria-label={m.public_home_legal_label()}
-					class="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1"
+		<div class="mt-4 flex flex-col items-center text-sm">
+			<p>
+				{m.auth_login_no_account()}
+				<a
+					href={resolveAppPath(registrationTarget())}
+					class="inline-flex min-h-11 items-center px-1 font-medium underline underline-offset-4 hover:no-underline"
 				>
-					<a
-						class="inline-flex min-h-11 items-center rounded-sm px-1 font-medium text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-						href="https://postmovo.com/pricing"
-					>
-						{m.public_home_full_pricing()}
-					</a>
-					<a
-						class="inline-flex min-h-11 items-center rounded-sm px-1 font-medium text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-						href="https://postmovo.com/terms"
-					>
-						{m.public_home_terms()}
-					</a>
-					<a
-						class="inline-flex min-h-11 items-center rounded-sm px-1 font-medium text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-						href="https://postmovo.com/privacy"
-					>
-						{m.public_home_privacy()}
-					</a>
-					<a
-						class="inline-flex min-h-11 items-center rounded-sm px-1 font-medium text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-						href="https://postmovo.com/refunds"
-					>
-						{m.public_home_refunds()}
-					</a>
-				</nav>
-			</div>
-		{/if}
+					{authConfiguration?.waitlist_enabled ? m.waitlist_submit() : m.auth_login_create_one()}
+				</a>
+			</p>
+			{#if authConfiguration?.password_reset_enabled}
+				<a
+					href={resolveAppPath('/forgot-password')}
+					class="inline-flex min-h-11 items-center px-1 underline underline-offset-4 hover:no-underline"
+					>{m.auth_login_forgot_password()}</a
+				>
+			{/if}
+		</div>
 	{/if}
-</StandaloneShell>
+</AuthShell>

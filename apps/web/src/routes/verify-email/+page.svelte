@@ -6,7 +6,7 @@
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import { page } from '$app/state';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
-	import StandaloneShell from '#lib/components/standalone-shell.svelte';
+	import AuthShell from '#lib/postmovo/auth/auth-shell.svelte';
 	import { Button } from '@openpost/ui/components/button';
 	import { Input } from '@openpost/ui/components/input';
 	import { Label } from '@openpost/ui/components/label';
@@ -222,7 +222,7 @@
 	<ThemeIcon role="mail" class="size-6" />
 {/snippet}
 
-<StandaloneShell title={m.auth_forgot_success_title()} {description} {icon} logoHref="/">
+<AuthShell title={m.auth_forgot_success_title()} {description} {icon} logoHref="/">
 	{#if !challengeID}
 		<InlineNotice tone="error" message={m.auth_verify_email_invalid()} />
 
@@ -319,4 +319,4 @@
 			{/if}
 		</Button>
 	{/if}
-</StandaloneShell>
+</AuthShell>
