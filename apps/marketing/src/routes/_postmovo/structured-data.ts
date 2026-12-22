@@ -246,7 +246,8 @@ function articleNode(entry: MarketingRouteEntry) {
 		about: { '@id': softwareId },
 		datePublished: dates.published,
 		dateModified: dates.modified,
-		...(post ? { articleSection: topicNames[0], keywords: topicNames.join(', ') } : {})
+		articleSection: topicNames[0],
+		keywords: post ? topicNames.join(', ') : undefined
 	};
 }
 
