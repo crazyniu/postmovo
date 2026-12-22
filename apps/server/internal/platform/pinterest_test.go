@@ -34,12 +34,12 @@ func TestPinterestOAuthRefreshRotationAndRevocationFixtures(t *testing.T) {
 		require.NoError(t, err)
 		values, err := url.ParseQuery(string(body))
 		require.NoError(t, err)
-		if req.URL.String() == pinterestTokenURL+"/revoke" {
+		if req.URL.String() == "https://api.pinterest.com/v5/oauth/token/revoke" {
 			revokedToken = values.Get("token")
 			require.Equal(t, "access_token", values.Get("token_type_hint"))
 			return &http.Response{StatusCode: http.StatusOK, Header: http.Header{}, Body: io.NopCloser(strings.NewReader("")), Request: req}, nil
 		}
-		require.Equal(t, pinterestTokenURL, req.URL.String())
+		require.Equal(t, "https://api.pinterest.com/v5/oauth/token", req.URL.String())
 		grants = append(grants, values)
 		if values.Get(grantType) == oauthGrantRefresh {
 			return jsonResponse(req, pinterestFixture(t, "oauth_refresh_rotated.json")), nil
@@ -79,6 +79,38 @@ func TestPinterestOAuthRefreshRotationAndRevocationFixtures(t *testing.T) {
 
 	require.NoError(t, adapter.RevokeAuthorization(context.Background(), refreshed.AccessToken))
 	require.Equal(t, "pin-access-2", revokedToken)
+}
+
+// An app with trial access may only create Pins in the API Sandbox, whose
+// tokens come from the sandbox's own token endpoint.
+//
+//nolint:paralleltest // Swaps the package HTTP client.
+func TestPinterestSandboxAppCallsOnlyTheSandbox(t *testing.T) {
+	originalClient := httpClient
+	defer func() { httpClient = originalClient }()
+
+	var paths []string
+	httpClient = &http.Client{Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
+		require.Equal(t, "api-sandbox.pinterest.com", req.URL.Host)
+		paths = append(paths, req.URL.Path)
+		if req.URL.Path == "/v5/oauth/token" {
+			return jsonResponse(req, pinterestFixture(t, "oauth_exchange.json")), nil
+		}
+		return jsonResponse(req, `{"username":"openpost","business_name":"PostMovo","account_type":"BUSINESS"}`), nil
+	})}
+
+	adapter, err := appBuilders[providerPinterest](AppConfig{
+		Provider: providerPinterest, ClientID: "pin-client", ClientSecret: "ptn-secret",
+		RedirectURI: "https://app.test/api/v1/accounts/pinterest/callback", Sandbox: true,
+	}, RegistryOptions{})
+	require.NoError(t, err)
+	authURL, _ := adapter.GenerateAuthURL("state")
+	require.Contains(t, authURL, "https://www.pinterest.com/oauth/")
+	token, err := adapter.ExchangeCode(context.Background(), "auth-code", nil)
+	require.NoError(t, err)
+	_, err = adapter.GetProfile(context.Background(), token.AccessToken)
+	require.NoError(t, err)
+	require.Equal(t, []string{"/v5/oauth/token", "/v5/user_account"}, paths)
 }
 
 func TestPinterestAmbiguousCreateIsFencedAcrossWorkerRestart(t *testing.T) {

@@ -14,6 +14,8 @@ Do not advertise or enable public Pinterest connection, publishing, discovery, o
 
 Production use requires Pinterest Standard API access. Trial access is limited to development and certification work and must not be treated as production approval.
 
+With trial access, Pinterest creates Pins only in its API Sandbox, where only their creator sees them. Add `"sandbox": true` to the Pinterest entry of `OPENPOST_PROVIDER_APPS` to send every call there, and remove it once Standard access is granted. Tokens of one environment do not work in the other, so reconnect accounts after changing it.
+
 Each intended operation must remain fail-closed until its own evidence is current:
 
 - OAuth connection and refresh;

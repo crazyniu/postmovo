@@ -25,7 +25,7 @@ func (p *PinterestAdapter) ListNativePosts(ctx context.Context, token string, in
 			ParentPinID string `json:"parent_pin_id"`
 		} `json:"items"`
 		Bookmark string `json:"bookmark"`
-	}](ctx, http.MethodGet, pinterestAPIBaseURL+"/pins?"+query.Encode(), token, nil, "native pins")
+	}](ctx, http.MethodGet, p.apiURL()+"/pins?"+query.Encode(), token, nil, "native pins")
 	if err != nil {
 		return NativePostPage{}, classifyNativePostError(err)
 	}

@@ -212,9 +212,10 @@ func AppFingerprint(config platform.AppConfig) (string, error) {
 			ClientID       string `json:"client_id"`
 			BotUsername    string `json:"bot_username"`
 			RedirectURI    string `json:"redirect_uri"`
+			Sandbox        bool   `json:"sandbox,omitempty"`
 		}{
 			Provider: config.Provider, ConnectionMode: config.ConnectionMode, ClientID: config.ClientID,
-			BotUsername: config.BotUsername, RedirectURI: config.RedirectURI,
+			BotUsername: config.BotUsername, RedirectURI: config.RedirectURI, Sandbox: config.Sandbox,
 		})
 	}
 	// The X OAuth 2.0 client changes the authorization protocol, so it is

@@ -22,7 +22,7 @@ import (
 const (
 	pinterestAuthorizationURL            = "https://www.pinterest.com/oauth/"
 	pinterestAPIBaseURL                  = "https://api.pinterest.com/v5"
-	pinterestTokenURL                    = pinterestAPIBaseURL + "/oauth/token"
+	pinterestSandboxAPIBaseURL           = "https://api-sandbox.pinterest.com/v5"
 	pinterestPageSize                    = 100
 	pinterestVideoMaxSize          int64 = 2 * 1024 * 1024 * 1024
 	pinterestUploadSessionLifetime       = 15 * time.Minute
@@ -49,6 +49,9 @@ type PinterestAdapter struct {
 	clientID     string
 	clientSecret string
 	redirectURI  string
+	// sandbox talks to the API Sandbox, the only place an app with trial
+	// access may create Pins.
+	sandbox bool
 
 	mediaPollAttempts int
 	mediaPollDelay    time.Duration
@@ -62,6 +65,13 @@ func NewPinterestAdapter(clientID, clientSecret, redirectURI string) *PinterestA
 		mediaPollDelay:    pinterestMediaPollInitialDelay,
 		sleep:             pinterestSleep,
 	}
+}
+
+func (p *PinterestAdapter) apiURL() string {
+	if p.sandbox {
+		return pinterestSandboxAPIBaseURL
+	}
+	return pinterestAPIBaseURL
 }
 
 func (p *PinterestAdapter) AuthorizationGrantDescriptor() AuthorizationGrantDescriptor {
@@ -109,7 +119,7 @@ func (p *PinterestAdapter) RefreshToken(ctx context.Context, input RefreshTokenI
 }
 
 func (p *PinterestAdapter) exchangeToken(ctx context.Context, values map[string]string, label string) (*TokenResult, error) {
-	body, err := DoFormURLEncoded(ctx, http.MethodPost, pinterestTokenURL, values, map[string]string{
+	body, err := DoFormURLEncoded(ctx, http.MethodPost, p.apiURL()+"/oauth/token", values, map[string]string{
 		headerAuthorization: "Basic " + base64.StdEncoding.EncodeToString([]byte(p.clientID+":"+p.clientSecret)),
 	})
 	if err != nil {
@@ -145,7 +155,7 @@ func (p *PinterestAdapter) RevokeAuthorization(ctx context.Context, accessToken 
 	if strings.TrimSpace(accessToken) == "" {
 		return fmt.Errorf("pinterest revocation requires an access token")
 	}
-	if _, err := DoFormURLEncoded(ctx, http.MethodPost, pinterestTokenURL+"/revoke", map[string]string{
+	if _, err := DoFormURLEncoded(ctx, http.MethodPost, p.apiURL()+"/oauth/token/revoke", map[string]string{
 		"token":           accessToken,
 		"token_type_hint": "access_token",
 	}, map[string]string{
@@ -157,7 +167,7 @@ func (p *PinterestAdapter) RevokeAuthorization(ctx context.Context, accessToken 
 }
 
 func (p *PinterestAdapter) GetProfile(ctx context.Context, accessToken string) (*UserProfile, error) {
-	body, err := DoRequest(ctx, http.MethodGet, pinterestAPIBaseURL+"/user_account", nil, bearerHeaders(accessToken))
+	body, err := DoRequest(ctx, http.MethodGet, p.apiURL()+"/user_account", nil, bearerHeaders(accessToken))
 	if err != nil {
 		return nil, fmt.Errorf("pinterest user account: %w", err)
 	}
@@ -211,7 +221,7 @@ func (p *PinterestAdapter) FetchContentAnalytics(ctx context.Context, accessToke
 }
 
 func (p *PinterestAdapter) FetchAccountAnalyticsMeasurements(ctx context.Context, accessToken string, input AccountAnalyticsRequest) (AnalyticsMeasurements, error) {
-	return p.fetchPinterestAnalytics(ctx, accessToken, pinterestAPIBaseURL+"/user_account/analytics", input.ReportingPeriodStart, input.ReportingPeriodEnd)
+	return p.fetchPinterestAnalytics(ctx, accessToken, p.apiURL()+"/user_account/analytics", input.ReportingPeriodStart, input.ReportingPeriodEnd)
 }
 
 func (p *PinterestAdapter) FetchContentAnalyticsMeasurements(ctx context.Context, accessToken string, input ContentAnalyticsRequest) (AnalyticsMeasurements, error) {
@@ -226,7 +236,7 @@ func (p *PinterestAdapter) FetchContentAnalyticsMeasurements(ctx context.Context
 			continue
 		}
 		measurements, err := p.fetchPinterestAnalytics(
-			ctx, accessToken, pinterestAPIBaseURL+"/pins/"+url.PathEscape(id)+"/analytics", input.ReportingPeriodStart, input.ReportingPeriodEnd,
+			ctx, accessToken, p.apiURL()+"/pins/"+url.PathEscape(id)+"/analytics", input.ReportingPeriodStart, input.ReportingPeriodEnd,
 		)
 		if err != nil {
 			return nil, err
@@ -677,7 +687,7 @@ func validatePinterestVideoUpload(req UploadMediaRequest) error {
 }
 
 func (p *PinterestAdapter) registerPinterestVideo(ctx context.Context, accessToken string) (pinterestMediaRegistration, error) {
-	body, err := DoJSON(ctx, http.MethodPost, pinterestAPIBaseURL+"/media", map[string]string{"media_type": "video"}, bearerHeaders(accessToken))
+	body, err := DoJSON(ctx, http.MethodPost, p.apiURL()+"/media", map[string]string{"media_type": "video"}, bearerHeaders(accessToken))
 	if err != nil {
 		return pinterestMediaRegistration{}, fmt.Errorf("pinterest media registration: %w", err)
 	}
@@ -773,7 +783,7 @@ func (p *PinterestAdapter) pinterestMediaStatus(ctx context.Context, accessToken
 	if !pinterestProviderID.MatchString(mediaID) {
 		return "", fmt.Errorf("pinterest media status requires a valid media id")
 	}
-	body, err := DoRequest(ctx, http.MethodGet, pinterestAPIBaseURL+"/media/"+url.PathEscape(mediaID), nil, bearerHeaders(accessToken))
+	body, err := DoRequest(ctx, http.MethodGet, p.apiURL()+"/media/"+url.PathEscape(mediaID), nil, bearerHeaders(accessToken))
 	if err != nil {
 		return "", fmt.Errorf("pinterest media status: %w", err)
 	}
@@ -923,7 +933,7 @@ func (p *PinterestAdapter) publishPinterestImages(ctx context.Context, accessTok
 	if err := req.BeginWrite(prepared); err != nil {
 		return PublishResult{}, err
 	}
-	body, err := DoJSON(ctx, http.MethodPost, pinterestAPIBaseURL+"/pins", payload, bearerHeaders(accessToken))
+	body, err := DoJSON(ctx, http.MethodPost, p.apiURL()+"/pins", payload, bearerHeaders(accessToken))
 	if err != nil {
 		return prepared, fmt.Errorf("creating pinterest Pin: %w", normalizePinterestPinCreateError(err))
 	}
@@ -964,7 +974,7 @@ func (p *PinterestAdapter) publishPinterestVideo(ctx context.Context, accessToke
 	if err := req.BeginWrite(prepared); err != nil {
 		return PublishResult{}, err
 	}
-	body, err := DoJSON(ctx, http.MethodPost, pinterestAPIBaseURL+"/pins", payload, bearerHeaders(accessToken))
+	body, err := DoJSON(ctx, http.MethodPost, p.apiURL()+"/pins", payload, bearerHeaders(accessToken))
 	if err != nil {
 		return prepared, fmt.Errorf("pinterest create video Pin: %w", normalizePinterestPinCreateError(err))
 	}
@@ -1246,7 +1256,7 @@ func (p *PinterestAdapter) ReconcilePublish(ctx context.Context, accessToken, _ 
 	if err != nil {
 		return PublishResult{SubmissionState: PublishSubmissionRejected, RetrySafety: PublishRetryNever}, err
 	}
-	body, err := DoRequest(ctx, http.MethodGet, pinterestAPIBaseURL+"/pins/"+url.PathEscape(pinID), nil, bearerHeaders(accessToken))
+	body, err := DoRequest(ctx, http.MethodGet, p.apiURL()+"/pins/"+url.PathEscape(pinID), nil, bearerHeaders(accessToken))
 	if err != nil {
 		var providerErr *HTTPError
 		if errors.As(err, &providerErr) {
@@ -1306,7 +1316,7 @@ func (p *PinterestAdapter) listBoardsPage(ctx context.Context, accessToken, book
 	if bookmark != "" {
 		query.Set("bookmark", bookmark)
 	}
-	return pinterestGetPage[pinterestBoard](ctx, accessToken, pinterestAPIBaseURL+"/boards?"+query.Encode(), "boards")
+	return pinterestGetPage[pinterestBoard](ctx, accessToken, p.apiURL()+"/boards?"+query.Encode(), "boards")
 }
 
 func (p *PinterestAdapter) listAllBoards(ctx context.Context, accessToken string) ([]pinterestBoard, error) {
@@ -1341,7 +1351,7 @@ func (p *PinterestAdapter) listAllBoards(ctx context.Context, accessToken string
 }
 
 func (p *PinterestAdapter) getBoard(ctx context.Context, accessToken, boardID string) (pinterestBoard, error) {
-	body, err := DoRequest(ctx, http.MethodGet, pinterestAPIBaseURL+"/boards/"+url.PathEscape(boardID), nil, bearerHeaders(accessToken))
+	body, err := DoRequest(ctx, http.MethodGet, p.apiURL()+"/boards/"+url.PathEscape(boardID), nil, bearerHeaders(accessToken))
 	if err != nil {
 		return pinterestBoard{}, err
 	}
@@ -1361,7 +1371,7 @@ func (p *PinterestAdapter) listSectionsPage(ctx context.Context, accessToken, bo
 	if bookmark != "" {
 		query.Set("bookmark", bookmark)
 	}
-	endpoint := pinterestAPIBaseURL + "/boards/" + url.PathEscape(boardID) + "/sections?" + query.Encode()
+	endpoint := p.apiURL() + "/boards/" + url.PathEscape(boardID) + "/sections?" + query.Encode()
 	return pinterestGetPage[pinterestSection](ctx, accessToken, endpoint, "board sections")
 }
 
