@@ -526,6 +526,8 @@ func TestDeduplicatedUploadSessionLeavesOnlyTheExistingMediaInTheLibrary(t *test
 		ID: "existing", WorkspaceID: "ws-1", FilePath: "existing.png", FileHash: hex.EncodeToString(hash[:]),
 		Size: int64(len(content)), AssetKind: "library", MimeType: "image/png", ProcessingStatus: mediaReadyStatus,
 		Width: 23, Height: 17, CreatedAt: time.Now().UTC(),
+		// A published post left the picture in Trash.
+		TrashReason: "published", TrashedAt: time.Now().UTC(), PurgeAfter: time.Now().Add(24 * time.Hour).UTC(),
 	}).Exec(t.Context())
 	require.NoError(t, err)
 
@@ -548,4 +550,10 @@ func TestDeduplicatedUploadSessionLeavesOnlyTheExistingMediaInTheLibrary(t *test
 		ids = append(ids, item.ID)
 	}
 	require.Equal(t, []string{"existing"}, ids, "the retired reservation must not show as a broken library tile")
+
+	var stored models.MediaAttachment
+	require.NoError(t, srv.db.NewSelect().Model(&stored).Where("id = ?", "existing").Scan(t.Context()))
+	require.Zero(t, stored.TrashedAt, "networks cannot fetch a picture that is still in Trash")
+	require.Zero(t, stored.PurgeAfter)
+	require.Empty(t, stored.TrashReason)
 }
