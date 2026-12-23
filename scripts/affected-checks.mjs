@@ -307,11 +307,6 @@ export function affectedSelection(args, root) {
       extraChecks.add("assets");
       continue;
     }
-    if (file.startsWith("config/provider-certification/")) {
-      extraChecks.add("provider-certification");
-      extraChecks.add("provider-facts");
-      continue;
-    }
     if (file.startsWith("tests/build/")) {
       if (existsSync(path.join(root, file))) buildTests.add(file);
       continue;

@@ -2,7 +2,6 @@
 	import { Button } from '@openpost/ui/components/button';
 	import type { OIDCProvider } from '#lib/api/client.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { telemetryDistinctID } from '@openpost/telemetry';
 	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
 
 	let {
@@ -25,10 +24,7 @@
 
 	function startURL(provider: OIDCProvider) {
 		const query = new URLSearchParams({ return_path: returnPath });
-		if (signup) {
-			query.set('signup', 'true');
-			query.set('telemetry_id', telemetryDistinctID());
-		}
+		if (signup) query.set('signup', 'true');
 		return `/api/v1/auth/oidc/${encodeURIComponent(provider.id)}/start?${query}`;
 	}
 

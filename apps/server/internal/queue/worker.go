@@ -13,7 +13,6 @@ import (
 	"time"
 
 	"github.com/openpost/backend/internal/deliveryfailure"
-	"github.com/openpost/backend/internal/diagnostics"
 	"github.com/openpost/backend/internal/jobregistry"
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/pgnotify"
@@ -22,7 +21,6 @@ import (
 	botingressservice "github.com/openpost/backend/internal/services/botingress"
 	engagementservice "github.com/openpost/backend/internal/services/engagement"
 	"github.com/openpost/backend/internal/services/externalwebhooks"
-	"github.com/openpost/backend/internal/services/feedback"
 	"github.com/openpost/backend/internal/services/medialifecycle"
 	"github.com/openpost/backend/internal/services/mediastore"
 	"github.com/openpost/backend/internal/services/mediauploadverify"
@@ -42,7 +40,6 @@ import (
 	"github.com/openpost/backend/internal/services/videoprocessing"
 	"github.com/openpost/backend/internal/services/workspacewebhooks"
 	"github.com/openpost/backend/internal/services/youtubeprofile"
-	"github.com/openpost/backend/internal/telemetry"
 	"github.com/uptrace/bun"
 )
 
@@ -112,13 +109,12 @@ type BackgroundWorker struct {
 type jobExecutor func(context.Context, *models.Job) error
 
 // Services supplies the same executors to every lane. The registry restricts
-// which kinds each lane can claim. Telemetry and Diagnostics are optional.
+// which kinds each lane can claim.
 type Services struct {
 	TrackedLinks          trackedlinks.Config
 	Publisher             *publisher.Service
 	Tokens                *tokenmanager.TokenManager
 	Storage               mediastore.BlobStorage
-	Feedback              *feedback.Service
 	Analytics             *analyticsservice.Service
 	YouTubeProfile        *youtubeprofile.Service
 	BotIngress            *botingressservice.Service
@@ -134,8 +130,6 @@ type Services struct {
 	ExternalWebhooks      *externalwebhooks.Service
 	WorkspaceWebhooks     *workspacewebhooks.Service
 	PostDeletes           *postmovopostdelete.Service
-	Telemetry             telemetry.Recorder
-	Diagnostics           *diagnostics.Reporter
 }
 
 type jobTypeHandler interface {
@@ -182,9 +176,6 @@ func (w *BackgroundWorker) registerExecutors() {
 		return trackedlinks.NewService(w.db, s.TrackedLinks).Sweep(ctx)
 	})
 	add(jobregistry.ExecutePostmovoFeeds, true, byPayload(postmovofeeds.New(w.db, postmovofeeds.NewHTTPReader())))
-	add(jobregistry.ExecuteFeedback, s.Feedback != nil, func(ctx context.Context, job *models.Job) error {
-		return s.Feedback.HandleDeliveryJob(ctx, job.Payload)
-	})
 	add(jobregistry.ExecuteAnalytics, s.Analytics != nil, byType(s.Analytics))
 	add(jobregistry.ExecuteYouTubeProfile, s.YouTubeProfile != nil, byType(s.YouTubeProfile))
 	add(jobregistry.ExecuteBotIngress, s.BotIngress != nil, byType(s.BotIngress))
@@ -213,127 +204,14 @@ func (w *BackgroundWorker) registerExecutors() {
 
 // executeJobGuarded runs one job, converting panics into durable failures.
 // Without this boundary a panicking job would take down the worker before
-// any failure — or diagnostic — could be recorded.
+// any failure could be recorded.
 func (w *BackgroundWorker) executeJobGuarded(ctx context.Context, job *models.Job) (err error) {
 	defer func() {
 		if recovered := recover(); recovered != nil {
-			err = &diagnostics.PanicError{Recovered: recovered, Frames: diagnostics.CaptureFrames(2)}
+			err = deliveryfailure.RecoveredPanic(recovered)
 		}
 	}()
 	return w.executeJob(ctx, job)
-}
-
-// reportWorkerDiagnostic reports an unexpected worker failure independently
-// of whether the job's final state persisted. Expected conditions (expired
-// credentials, rate limits, temporary provider outages) use structured
-// codes and aggregate as counts; validation errors, 404s, and intentional
-// cancellations are ignored.
-func (w *BackgroundWorker) reportWorkerDiagnostic(job *models.Job, processErr error) {
-	if w.services.Diagnostics == nil || processErr == nil {
-		return
-	}
-	if errors.Is(processErr, context.Canceled) {
-		return
-	}
-	code, expected := classifyWorkerDiagnostic(processErr, job.Type)
-	if code == "" {
-		return
-	}
-	provider := ""
-	if directed := (*publisher.RetryableError)(nil); errors.As(processErr, &directed) {
-		provider = directed.Provider
-	}
-	report := diagnostics.Report{
-		Surface:      diagnostics.SurfaceWorker,
-		Operation:    normalizeWorkerOperation(job.Type),
-		ErrorCode:    code,
-		ErrorKind:    diagnostics.ErrorKind(processErr),
-		Provider:     provider,
-		AttemptCount: job.Attempts,
-		FirstSeen:    time.Now().UTC(),
-		LastSeen:     time.Now().UTC(),
-	}
-	if panicErr := (*diagnostics.PanicError)(nil); errors.As(processErr, &panicErr) {
-		report.Frames = panicErr.Frames
-	} else if !expected {
-		report.Frames = diagnostics.CaptureFrames(2)
-	}
-	w.services.Diagnostics.Report(report)
-}
-
-// classifyWorkerDiagnostic maps a job failure to a normalized diagnostics
-// code. The second return reports whether the failure is an expected
-// condition (counted, not alerted). Empty code means "do not report".
-func classifyWorkerDiagnostic(processErr error, jobType string) (string, bool) {
-	if panicErr := (*diagnostics.PanicError)(nil); errors.As(processErr, &panicErr) {
-		return diagnostics.CodeWorkerPanic, false
-	}
-	if directed := (*publisher.RetryableError)(nil); errors.As(processErr, &directed) {
-		if code, expected, handled := diagnosticForFailure(directed.Failure); handled {
-			return code, expected
-		}
-	}
-	if code, expected, handled := diagnosticForFailure(deliveryfailure.Classify(processErr)); handled {
-		return code, expected
-	}
-	lower := strings.ToLower(processErr.Error())
-	if strings.Contains(lower, "not found") || strings.Contains(lower, "404") ||
-		strings.Contains(lower, "validation") || strings.Contains(lower, "invalid") ||
-		strings.Contains(lower, "cancel") {
-		return "", false
-	}
-	return workerCodeForJobType(jobType), false
-}
-
-func diagnosticForFailure(failure deliveryfailure.Failure) (string, bool, bool) {
-	switch failure.Kind {
-	case deliveryfailure.KindAuthExpired, deliveryfailure.KindReconnectRequired:
-		return diagnostics.CodeProviderAuthExpired, true, true
-	case deliveryfailure.KindRateLimited:
-		return diagnostics.CodeProviderRateLimited, true, true
-	case deliveryfailure.KindNetwork, deliveryfailure.KindProviderServer:
-		return diagnostics.CodeProviderOutage, true, true
-	case deliveryfailure.KindValidation, deliveryfailure.KindPermission,
-		deliveryfailure.KindBillingRequired, deliveryfailure.KindDuplicateContent:
-		return "", false, true
-	case deliveryfailure.KindProviderProcessing:
-		if failure.Retryable {
-			return "", false, true
-		}
-		return diagnostics.CodePublishFailed, false, true
-	default:
-		return "", false, false
-	}
-}
-
-// workerCodeForJobType selects the unexpected-failure code by job family.
-func workerCodeForJobType(jobType string) string {
-	lower := strings.ToLower(jobType)
-	switch {
-	case strings.Contains(lower, "publish") || strings.Contains(lower, "deliver") ||
-		strings.Contains(lower, "webhook"):
-		return diagnostics.CodePublishFailed
-	case strings.Contains(lower, "media") || strings.Contains(lower, "image") ||
-		strings.Contains(lower, "video") || strings.Contains(lower, "transcri"):
-		return diagnostics.CodeMediaFailed
-	case strings.Contains(lower, "export"):
-		return diagnostics.CodeExportFailed
-	default:
-		return diagnostics.CodeWorkerFailed
-	}
-}
-
-// normalizeWorkerOperation keeps the job type as the operation when it is a
-// known identifier, so report aggregation cannot be polluted by payloads.
-func normalizeWorkerOperation(jobType string) string {
-	jobType = strings.TrimSpace(jobType)
-	if jobType == "" {
-		return "worker_job"
-	}
-	if len(jobType) > 160 {
-		jobType = jobType[:160]
-	}
-	return jobType
 }
 
 // NewWorker returns a worker that claims every job kind with the executors
@@ -853,10 +731,6 @@ func workerFinalizationContext(ctx context.Context) (context.Context, context.Ca
 //nolint:gocyclo // Durable retry, fencing, and terminal persistence share this transaction-aware path.
 func (w *BackgroundWorker) finishFailedJob(ctx context.Context, job *models.Job, processErr error) {
 	log.Printf("[Worker %s] job %s failed\n", w.workerID, job.ID)
-	// Report unexpected failures at the operation boundary, independently
-	// of whether the terminal state below persists. Database failures must
-	// not silence their own diagnosis.
-	w.reportWorkerDiagnostic(job, processErr)
 	failure := w.classifyJobFailure(ctx, job, processErr)
 	if !failure.preserveAttempts {
 		job.Attempts++
@@ -942,142 +816,8 @@ func (w *BackgroundWorker) finishFailedJob(ctx context.Context, job *models.Job,
 		return
 	}
 	if job.Status == jobStatusFailed {
-		w.recordTerminalFailure(ctx, job, processErr, failure)
+		log.Printf("[Worker %s] job %s failed: %s\n", w.workerID, job.ID, failure.message)
 	}
-	w.observeCommittedJobFailure(ctx, job)
-}
-
-func (w *BackgroundWorker) observeCommittedJobFailure(ctx context.Context, job *models.Job) {
-	if job.Status == jobStatusFailed && job.Type == jobregistry.TypePublicationBuild && w.services.PublicationBuilder != nil {
-		w.services.PublicationBuilder.ObserveTerminalJobFailure(ctx, job.Payload)
-	}
-}
-
-func (w *BackgroundWorker) recordTerminalFailure(ctx context.Context, job *models.Job, processErr error, failure classifiedJobFailure) {
-	log.Printf("[Worker %s] job %s failed: %s\n", w.workerID, job.ID, failure.message)
-	if w.services.Telemetry == nil {
-		return
-	}
-	properties := map[string]any{
-		"job_id": job.ID, "job_type": job.Type, "attempts": job.Attempts, "max_attempts": job.MaxAttempts,
-		"error_type": telemetry.ErrorType(processErr), "error_boundary": "background_job", "retryable": failure.retryable,
-	}
-	providerFailure := deliveryfailure.Classify(processErr)
-	var directed *publisher.RetryableError
-	if errors.As(processErr, &directed) {
-		providerFailure = directed.Failure
-		properties["platform"] = directed.Provider
-		properties["rendition_id"] = directed.RenditionID
-	}
-	properties["error_kind"] = providerFailure.Kind
-	properties["error_code"] = providerFailure.Code
-	var coded interface{ FailureCode() string }
-	if errors.As(processErr, &coded) {
-		properties["error_code"] = coded.FailureCode()
-	}
-	properties["error_subcode"] = providerFailure.Subcode
-	properties["provider_trace_id"] = providerFailure.TraceID
-	properties["http_status"] = providerFailure.HTTPStatus
-	captureErr := w.services.Telemetry.CaptureException(ctx, telemetry.Exception{
-		DistinctID:  "job:" + job.ID,
-		WorkspaceID: w.jobErrorWorkspaceID(ctx, job),
-		Title:       "PostMovo " + job.Type + " job failed",
-		Description: "Durable background processing reached a terminal failure",
-		Properties:  properties,
-	})
-	if captureErr != nil {
-		log.Printf("[Worker %s] failed to enqueue terminal job telemetry: %v\n", w.workerID, captureErr)
-	}
-}
-
-// jobErrorWorkspaceID resolves the affected workspace for a terminal job
-// failure from trusted database state. Publish jobs carry the publication in
-// scope_id (with a payload fallback for old rows); refresh, cleanup, and
-// build jobs resolve through their owning records. Unresolvable jobs return
-// "" so dashboards report unknown impact instead of inventing it.
-// The existing error_kind/error_code properties remain the cause vocabulary;
-// no competing taxonomy is introduced here.
-func (w *BackgroundWorker) jobErrorWorkspaceID(ctx context.Context, job *models.Job) string {
-	switch job.Type {
-	case jobTypePublishPublication, jobregistry.TypePublishPost:
-		return w.publishJobWorkspaceID(ctx, job)
-	case jobTypeRefreshToken:
-		return w.refreshJobWorkspaceID(ctx, job.Payload)
-	case jobTypeMediaCleanup:
-		return mediaCleanupJobWorkspaceID(job.Payload)
-	case jobregistry.TypePublicationBuild:
-		return w.publicationBuildWorkspaceID(ctx, job)
-	default:
-		return ""
-	}
-}
-
-func (w *BackgroundWorker) publishJobWorkspaceID(ctx context.Context, job *models.Job) string {
-	publicationID := strings.TrimSpace(job.ScopeID)
-	if publicationID == "" {
-		var subject struct {
-			PublicationID string `json:"publication_id"`
-		}
-		if err := json.Unmarshal([]byte(job.Payload), &subject); err != nil {
-			return ""
-		}
-		publicationID = strings.TrimSpace(subject.PublicationID)
-	}
-	if publicationID == "" {
-		return ""
-	}
-	var workspaceID string
-	if err := w.db.NewSelect().Model((*models.Publication)(nil)).Column("workspace_id").Where("id = ?", publicationID).Scan(ctx, &workspaceID); err != nil {
-		return ""
-	}
-	return strings.TrimSpace(workspaceID)
-}
-
-func (w *BackgroundWorker) refreshJobWorkspaceID(ctx context.Context, payload string) string {
-	target, err := tokenmanager.ParseRefreshJobPayload(payload)
-	if err != nil {
-		return ""
-	}
-	var workspaceID string
-	switch {
-	case target.GrantID != "":
-		err = w.db.NewSelect().Model((*models.OAuthGrant)(nil)).Column("workspace_id").Where("id = ?", target.GrantID).Scan(ctx, &workspaceID)
-	case target.AccountID != "":
-		err = w.db.NewSelect().Model((*models.SocialAccount)(nil)).Column("workspace_id").Where("id = ?", target.AccountID).Scan(ctx, &workspaceID)
-	default:
-		return ""
-	}
-	if err != nil {
-		return ""
-	}
-	return strings.TrimSpace(workspaceID)
-}
-
-func mediaCleanupJobWorkspaceID(payload string) string {
-	decoded, err := jobregistry.DecodeMediaCleanupPayload(payload)
-	if err != nil {
-		return ""
-	}
-	return decoded.WorkspaceID
-}
-
-func (w *BackgroundWorker) publicationBuildWorkspaceID(ctx context.Context, job *models.Job) string {
-	buildID := strings.TrimSpace(job.ScopeID)
-	if buildID == "" {
-		decoded, err := jobregistry.DecodePublicationBuildPayload(job.Payload)
-		if err != nil {
-			return ""
-		}
-		buildID = decoded.BuildID
-	}
-	if buildID == "" {
-		return ""
-	}
-	var workspaceID string
-	if err := w.db.NewSelect().Model((*publicationbuilder.BuildRecord)(nil)).Column("workspace_id").Where("id = ?", buildID).Scan(ctx, &workspaceID); err != nil {
-		return ""
-	}
-	return strings.TrimSpace(workspaceID)
 }
 
 type classifiedJobFailure struct {

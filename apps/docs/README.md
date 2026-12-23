@@ -1,6 +1,6 @@
 # OpenPost documentation
 
-The public docs at `openpo.st/docs`: Next.js with Fumadocs, authored MDX in `content/docs/`, a static export in `out/`.
+The public docs at `postmovo.com/docs`: Next.js with Fumadocs, authored MDX in `content/docs/`, a static export in `out/`.
 
 ```sh
 bun run dev          # prepare, then serve on port 4174

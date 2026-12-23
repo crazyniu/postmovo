@@ -24,7 +24,6 @@ import (
 	"github.com/openpost/backend/internal/services/mastodonapps"
 	"github.com/openpost/backend/internal/services/oauthstate"
 	"github.com/openpost/backend/internal/services/providerreadiness"
-	"github.com/openpost/backend/internal/telemetry"
 	"github.com/uptrace/bun"
 )
 
@@ -100,7 +99,6 @@ type OAuthHandler struct {
 	// (e.g. "https://openpost.example.com"). OAuth callback redirects go
 	// here so they work behind reverse proxies and subpath mounts.
 	frontendURL string
-	telemetry   telemetry.Recorder
 }
 
 func mastodonInstanceURL(adapter platform.Adapter) string {
@@ -242,10 +240,6 @@ func (h *OAuthHandler) SetConnectorRegistry(registry *connectors.Registry, store
 
 func (h *OAuthHandler) SetProviderRegistrars(registrars ...func(string, platform.Adapter)) {
 	h.providerRegistrars = registrars
-}
-
-func (h *OAuthHandler) SetTelemetry(recorder telemetry.Recorder) {
-	h.telemetry = recorder
 }
 
 func (h *OAuthHandler) SetTokenSource(source AccessTokenSource) {

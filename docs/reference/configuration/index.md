@@ -1,5 +1,5 @@
 ---
-description: Configure the database, media storage, public URLs, provider applications, feedback, and telemetry.
+description: Configure the database, media storage, public URLs, provider applications and measurement.
 ---
 
 # Configuration

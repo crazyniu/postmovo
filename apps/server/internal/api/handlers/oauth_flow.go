@@ -601,7 +601,6 @@ func (h *OAuthHandler) saveAccountAndRedirect(
 		return h.redirectWithOAuthFailure(platformName, "account_save_failed", err, workspaceID)
 	}
 	firstConnection := account.ClaimedFirst
-	h.captureDestinationConnected(ctx, userID, workspaceID, platformName, 1, firstConnection)
 	recordConnectedAccount(ctx, account.ID) // PostMovo: hosted connect links
 
 	log.Printf("[Callback] Account saved successfully: ID=%s", account.ID)

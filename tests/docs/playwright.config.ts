@@ -48,10 +48,6 @@ export default defineConfig({
   webServer: {
     cwd: root,
     command: usePrebuiltArtifact ? pagesPreview : `bun run build -- public-site && ${pagesPreview}`,
-    env: {
-      VITE_OPENPOST_ENVIRONMENT: "ci",
-      POSTHOG_SOURCEMAPS_ENABLED: "0",
-    },
     url: baseURL,
     timeout: 300_000,
   },

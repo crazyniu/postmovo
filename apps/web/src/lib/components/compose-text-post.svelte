@@ -59,7 +59,6 @@
 		removeUnsavedDraft,
 		writeUnsavedDraft
 	} from '#lib/composer/unsaved-draft-storage.ts';
-	import { captureTelemetryEvent } from '@openpost/telemetry';
 	import { composerPlace } from '#lib/postmovo/composer/composer-modal.ts';
 	import { beforeNavigate, goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -4026,17 +4025,6 @@
 					)
 				: [];
 
-			if (publishNow) {
-				captureTelemetryEvent('publication publish requested', {
-					account_count: selectedAccountIds.length,
-					is_thread: isThread
-				});
-			} else {
-				captureTelemetryEvent('publication schedule requested', {
-					account_count: selectedAccountIds.length,
-					is_thread: isThread
-				});
-			}
 			// PostMovo fork: the time as the author chose it, read before the composer clears.
 			const scheduledFor = publishNow ? '' : formatScheduledDisplay();
 			soundPreferences.play('success');

@@ -186,7 +186,7 @@ func TestSchedulingRechecksQuotaInsideQueueTransaction(t *testing.T) {
 		_, err := handler.usage.IncrementMonthly(ctx, "ws-1", entitlements.LimitScheduledPostsMonthly, 1, scheduledAt)
 		return err
 	}
-	result, _, err := handler.publicationApplication().ScheduleIdempotent(t.Context(), "user-1", publication.ID, 1, providerreadiness.ExecutionIntentProduction, idempotency.Request{PrincipalID: "token:quota", WorkspaceID: "ws-1", OperationID: "schedule-publication", Key: "last-slot", ExpiresAt: time.Now().Add(time.Hour)})
+	result, err := handler.publicationApplication().ScheduleIdempotent(t.Context(), "user-1", publication.ID, 1, providerreadiness.ExecutionIntentProduction, idempotency.Request{PrincipalID: "token:quota", WorkspaceID: "ws-1", OperationID: "schedule-publication", Key: "last-slot", ExpiresAt: time.Now().Add(time.Hour)})
 	require.Error(t, err)
 	require.Empty(t, result.JobID)
 	count, err := srv.db.NewSelect().Model((*models.Job)(nil)).Where("scope_id = ?", publication.ID).Count(t.Context())

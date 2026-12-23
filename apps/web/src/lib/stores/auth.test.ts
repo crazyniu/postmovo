@@ -23,9 +23,7 @@ const apiMocks = {
 const auth = createAuthStore({
 	client: { GET: client.GET, POST: apiMocks.post },
 	getPasskeyAssertion: vi.fn(),
-	notificationInbox: { clear: vi.fn() },
-	identifyTelemetryUser: vi.fn(),
-	resetTelemetryIdentity: vi.fn()
+	notificationInbox: { clear: vi.fn() }
 });
 
 function deferred<T>() {
@@ -145,8 +143,6 @@ describe('auth recovery-code verification', () => {
 			isBrowser: true,
 			getPasskeyAssertion: vi.fn(),
 			notificationInbox: { clear: vi.fn() },
-			identifyTelemetryUser: vi.fn(),
-			resetTelemetryIdentity: vi.fn(),
 			queryClient: {
 				getQueriesData: vi.fn().mockReturnValue([]),
 				getQueryState: vi.fn(),
@@ -225,8 +221,6 @@ describe('auth recovery-code verification', () => {
 			isBrowser: true,
 			getPasskeyAssertion: vi.fn(),
 			notificationInbox: { clear: vi.fn() },
-			identifyTelemetryUser: vi.fn(),
-			resetTelemetryIdentity: vi.fn(),
 			queryClient: cache,
 			resetWorkspaceState: vi.fn()
 		});
@@ -324,8 +318,6 @@ describe('auth recovery-code verification', () => {
 			isBrowser: true,
 			getPasskeyAssertion: vi.fn(),
 			notificationInbox: { clear: vi.fn() },
-			identifyTelemetryUser: vi.fn(),
-			resetTelemetryIdentity: vi.fn(),
 			queryClient: {
 				getQueriesData: vi.fn().mockReturnValue([]),
 				getQueryState: vi.fn(),
@@ -390,8 +382,6 @@ describe('auth recovery-code verification', () => {
 			client: { GET: client.GET, POST: post },
 			getPasskeyAssertion: vi.fn(),
 			notificationInbox: { clear: vi.fn() },
-			identifyTelemetryUser: vi.fn(),
-			resetTelemetryIdentity: vi.fn(),
 			queryClient: {
 				getQueriesData: cache.getQueriesData.bind(cache),
 				getQueryState: cache.getQueryState.bind(cache),
@@ -454,8 +444,6 @@ describe('auth recovery-code verification', () => {
 			client: { GET: client.GET, POST: post },
 			getPasskeyAssertion: vi.fn(),
 			notificationInbox: { clear: vi.fn() },
-			identifyTelemetryUser: vi.fn(),
-			resetTelemetryIdentity: vi.fn(),
 			queryClient: {
 				getQueriesData: vi.fn().mockReturnValue([]),
 				getQueryState: vi.fn(),
@@ -583,8 +571,6 @@ describe('auth recovery-code verification', () => {
 			},
 			getPasskeyAssertion: vi.fn(),
 			notificationInbox: { clear: vi.fn() },
-			identifyTelemetryUser: vi.fn(),
-			resetTelemetryIdentity: vi.fn(),
 			queryClient: {
 				getQueriesData: vi.fn().mockReturnValue([]),
 				getQueryState: vi.fn(),
@@ -637,8 +623,6 @@ describe('auth recovery-code verification', () => {
 			client: { GET: client.GET, POST: post },
 			getPasskeyAssertion: vi.fn(),
 			notificationInbox: { clear: vi.fn() },
-			identifyTelemetryUser: vi.fn(),
-			resetTelemetryIdentity: vi.fn(),
 			queryClient: {
 				getQueriesData: vi.fn().mockReturnValue([]),
 				getQueryState: vi.fn(),
@@ -695,8 +679,6 @@ describe('auth recovery-code verification', () => {
 			client: { GET: client.GET, POST: post },
 			getPasskeyAssertion: vi.fn(),
 			notificationInbox: { clear: vi.fn() },
-			identifyTelemetryUser: vi.fn(),
-			resetTelemetryIdentity: vi.fn(),
 			queryClient: {
 				getQueriesData: vi.fn().mockReturnValue([]),
 				getQueryState: vi.fn(),
@@ -759,8 +741,6 @@ describe('auth recovery-code verification', () => {
 			client: { GET: client.GET, POST: post },
 			getPasskeyAssertion: vi.fn(),
 			notificationInbox: { clear: vi.fn() },
-			identifyTelemetryUser: vi.fn(),
-			resetTelemetryIdentity: vi.fn(),
 			queryClient: {
 				getQueriesData: vi.fn().mockReturnValue([]),
 				getQueryState: vi.fn(),
@@ -806,8 +786,6 @@ describe('auth recovery-code verification', () => {
 			isBrowser: true,
 			getPasskeyAssertion: vi.fn(),
 			notificationInbox: { clear: vi.fn() },
-			identifyTelemetryUser: vi.fn(),
-			resetTelemetryIdentity: vi.fn(),
 			queryClient: {
 				getQueriesData: vi.fn().mockReturnValue([]),
 				getQueryState: vi.fn(),
@@ -862,8 +840,6 @@ describe('auth recovery-code verification', () => {
 			isBrowser: true,
 			getPasskeyAssertion: vi.fn(),
 			notificationInbox: { clear: vi.fn() },
-			identifyTelemetryUser: vi.fn(),
-			resetTelemetryIdentity: vi.fn(),
 			queryClient: cache,
 			appBootstrapQueryAPI: {
 				getAppBootstrap: vi.fn(() => bootstrapPromise)

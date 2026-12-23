@@ -3,35 +3,19 @@
 	"extends": ["//"],
 	"tasks": {
 		"check": {
-			"inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/scripts/posthog-source-maps.ts"]
+			"inputs": ["$TURBO_DEFAULT$"]
 		},
 		"test": {
-			"inputs": [
-				"$TURBO_DEFAULT$",
-				"$TURBO_ROOT$/scripts/posthog-source-maps.ts",
-				"$TURBO_ROOT$/tests/fixtures/study-sos-demo.mp4"
-			]
+			"inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/tests/fixtures/study-sos-demo.mp4"]
 		},
 		"test:server": {
-			"inputs": [
-				"$TURBO_DEFAULT$",
-				"$TURBO_ROOT$/scripts/posthog-source-maps.ts",
-				"$TURBO_ROOT$/tests/fixtures/study-sos-demo.mp4"
-			]
+			"inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/tests/fixtures/study-sos-demo.mp4"]
 		},
 		"test:browser": {
-			"inputs": [
-				"$TURBO_DEFAULT$",
-				"$TURBO_ROOT$/scripts/posthog-source-maps.ts",
-				"$TURBO_ROOT$/tests/fixtures/study-sos-demo.mp4"
-			]
+			"inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/tests/fixtures/study-sos-demo.mp4"]
 		},
 		"test:production": {
-			"inputs": [
-				"$TURBO_DEFAULT$",
-				"$TURBO_ROOT$/scripts/posthog-source-maps.ts",
-				"$TURBO_ROOT$/tests/fixtures/study-sos-demo.mp4"
-			]
+			"inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/tests/fixtures/study-sos-demo.mp4"]
 		},
 		"build": {
 			"inputs": [
@@ -42,20 +26,10 @@
 				"$TURBO_ROOT$/scripts/sync-assets.mjs",
 				"$TURBO_ROOT$/scripts/frontend-vite-build.mjs",
 				"$TURBO_ROOT$/scripts/generate-app-route-manifest.mjs",
-				"$TURBO_ROOT$/scripts/precompress-static.mjs",
-				"$TURBO_ROOT$/scripts/posthog-source-maps.ts"
+				"$TURBO_ROOT$/scripts/precompress-static.mjs"
 			],
-			"passThroughEnv": ["POSTHOG_PERSONAL_API_KEY"],
 			"outputs": ["build/**"],
-			"env": [
-				"NODE_OPTIONS",
-				"VITE_APP_MODE",
-				"POSTHOG_SOURCEMAPS_ENABLED",
-				"POSTHOG_PROJECT_ID",
-				"POSTHOG_UI_HOST",
-				"OPENPOST_RELEASE_VERSION",
-				"GITHUB_SHA"
-			]
+			"env": ["NODE_OPTIONS"]
 		}
 	}
 }

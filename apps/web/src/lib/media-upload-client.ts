@@ -1,4 +1,3 @@
-import { applyAPIRequestHeaders } from '#lib/api/client.ts';
 import type { components } from '#lib/api/types.js';
 import type { VideoConstraint, VideoPreparationProgress } from '#lib/video/types.ts';
 import type { StockMediaProvenance } from '#lib/stock-media.ts';
@@ -784,7 +783,7 @@ function apiURL(path: string): string {
 }
 
 function apiHeaders(json: boolean): Headers {
-	const headers = applyAPIRequestHeaders(new Headers());
+	const headers = new Headers();
 	if (json) {
 		headers.set('Content-Type', 'application/json');
 	}

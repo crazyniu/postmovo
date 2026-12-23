@@ -361,6 +361,25 @@
 			</Button>
 		</form>
 
+		{#if !authConfiguration?.legal_acceptance_required}
+			<p class="mt-3 text-center text-xs text-muted-foreground">
+				{m.auth_register_legal_notice()}
+				<a
+					{...externalHref(authConfiguration?.terms_url, 'https://postmovo.com/terms')}
+					target="_blank"
+					rel="noreferrer"
+					class="underline underline-offset-4 hover:no-underline">{m.public_home_terms()}</a
+				>
+				·
+				<a
+					{...externalHref(authConfiguration?.privacy_url, 'https://postmovo.com/privacy')}
+					target="_blank"
+					rel="noreferrer"
+					class="underline underline-offset-4 hover:no-underline">{m.public_home_privacy()}</a
+				>
+			</p>
+		{/if}
+
 		<p class="mt-4 text-center text-sm">
 			{m.auth_register_have_account()}
 			<a

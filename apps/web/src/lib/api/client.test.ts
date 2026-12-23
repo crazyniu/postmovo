@@ -1,15 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createSettlingApiClient } from './client';
 import { registerQueryAuthorizationBoundary } from '#lib/query/authorization-boundary.ts';
 
-beforeEach(() => {
-	// feedbackDiagnostics.recordResponse resolves request URLs against window.location.
-	vi.stubGlobal('window', { location: { origin: 'https://openpost.test' } });
-});
-
 afterEach(() => {
 	registerQueryAuthorizationBoundary(undefined);
-	vi.unstubAllGlobals();
 });
 
 const sessionRejected = { 'WWW-Authenticate': 'Bearer error="invalid_token"' };

@@ -29,8 +29,8 @@
 	import CancelSubscriptionDialog from './cancel-subscription-dialog.svelte';
 	import { keepPlan, openLink, paymentMethodURL } from './checkout.ts';
 	import InvoiceList from './invoice-list.svelte';
+	import { SUPPORT_URL } from '../support.ts';
 
-	const SUPPORT_URL = 'mailto:support@postmovo.com';
 	const PRICING_URL = 'https://postmovo.com/pricing';
 
 	const workspace = $derived(workspaceCtx.currentWorkspace);

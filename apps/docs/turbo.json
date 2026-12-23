@@ -17,29 +17,14 @@
         "$TURBO_ROOT$/scripts/generate-social-images.mjs",
         "$TURBO_ROOT$/scripts/social-images/render.mjs",
         "$TURBO_ROOT$/scripts/sync-assets.mjs",
-        "$TURBO_ROOT$/scripts/posthog-source-maps.ts",
         "$TURBO_ROOT$/scripts/cli-option.mjs",
         "$TURBO_ROOT$/scripts/report-problems.mjs",
         "$TURBO_ROOT$/scripts/public-agent-discovery.mjs",
         "$TURBO_ROOT$/config/public-brand.json",
         "$TURBO_ROOT$/apps/server/internal/api/handlers/mcp_server_card_base.json"
       ],
-      "passThroughEnv": ["POSTHOG_PERSONAL_API_KEY"],
       "outputs": ["out/**"],
-      "env": [
-        "VITE_OPENPOST_ENVIRONMENT",
-        "VITE_OPENPOST_VERSION",
-        "VITE_OPENPOST_REVISION",
-        "POSTHOG_SOURCEMAPS_ENABLED",
-        "POSTHOG_PROJECT_ID",
-        "POSTHOG_UI_HOST",
-        "OPENPOST_RELEASE_VERSION",
-        "POSTMOVO_SITE_DAY",
-        "GITHUB_SHA",
-        "GITHUB_RUN_ID",
-        "CF_PAGES_COMMIT_SHA",
-        "GITHUB_REF_NAME"
-      ]
+      "env": ["POSTMOVO_SITE_DAY"]
     }
   }
 }

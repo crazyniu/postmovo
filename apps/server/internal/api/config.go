@@ -49,12 +49,6 @@ var optionalAuthOperationIDs = map[string]struct{}{
 	"get-auth-session-state": {},
 }
 
-var sessionOnlyOperationIDs = map[string]struct{}{
-	"append-provider-approval-review": {},
-	"append-provider-runtime-control": {},
-	"append-provider-certification":   {},
-}
-
 func configureAutomationContract(config *huma.Config) {
 	if config.Components.SecuritySchemes == nil {
 		config.Components.SecuritySchemes = make(map[string]*huma.SecurityScheme)
@@ -83,9 +77,6 @@ func configureOperationContract(_ *huma.OpenAPI, operation *huma.Operation) {
 			{bearerSecurityScheme: {}},
 			{sessionCookieSecurityScheme: {}},
 		}
-	}
-	if _, sessionOnly := sessionOnlyOperationIDs[operation.OperationID]; sessionOnly {
-		operation.Security = []map[string][]string{{sessionCookieSecurityScheme: {}}}
 	}
 	if _, public := publicOperationIDs[operation.OperationID]; public {
 		operation.Security = []map[string][]string{}

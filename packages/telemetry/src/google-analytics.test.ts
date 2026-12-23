@@ -10,25 +10,23 @@ import {
 
 const id = "G-TEST123456";
 
-function analytics(surface: "marketing" | "app", persistence = "localStorage+cookie") {
+function analytics(surface: "marketing" | "app", cookies = true) {
   const host = {
     location: { origin: "https://postmovo.com" },
     document: { title: "A page" },
-  } as unknown as Parameters<typeof createGoogleAnalytics>[0] & Record<string, unknown>;
+  } as unknown as NonNullable<Parameters<typeof createGoogleAnalytics>[2]>;
   const loadScript = vi.fn();
-  const sdk = createGoogleAnalytics(host, loadScript);
-  sdk.init(id, { persistence });
-  sdk.register({ surface });
-  const calls = () => ((host!.dataLayer ?? []) as ArrayLike<unknown>[]).map((c) => Array.from(c));
+  const measured = createGoogleAnalytics(id, { surface, cookies }, host, loadScript);
+  const calls = () => ((host.dataLayer ?? []) as ArrayLike<unknown>[]).map((c) => Array.from(c));
   const events = () => calls().filter(([kind]) => kind === "event");
-  return { sdk, host: host!, loadScript, calls, events };
+  return { measured, host, loadScript, calls, events };
 }
 
 describe("Google Analytics adapter", () => {
   it("measures a page without its query string and without advertising", () => {
-    const { sdk, loadScript, calls, events } = analytics("marketing");
-    sdk.capture("$pageview", { path: "/pricing" });
-    sdk.capture("$pageview", { path: "/contact" });
+    const { measured, loadScript, calls, events } = analytics("marketing");
+    measured.pageView("/pricing");
+    measured.pageView("/contact");
 
     expect(loadScript).toHaveBeenCalledExactlyOnceWith(
       `https://www.googletagmanager.com/gtag/js?id=${id}`,
@@ -59,42 +57,42 @@ describe("Google Analytics adapter", () => {
   });
 
   it("keeps cookies off for cookie-free analytics", () => {
-    const { sdk, calls } = analytics("marketing", "memory");
-    sdk.capture("$pageview", { path: "/" });
+    const { measured, calls } = analytics("marketing", false);
+    measured.pageView("/");
     expect(calls()[0]![2]).toMatchObject({ analytics_storage: "denied" });
   });
 
   it("never loads or measures inside the workspace", () => {
-    const { sdk, host, loadScript, events } = analytics("app");
-    sdk.capture("$pageview", { path: "/calendar" });
-    sdk.capture("publication publish requested", { account_count: 2 });
+    const { measured, host, loadScript, events } = analytics("app");
+    measured.pageView("/calendar");
+    measured.event("signup started", {});
     expect(loadScript).not.toHaveBeenCalled();
     expect(events()).toEqual([]);
 
-    sdk.capture("$pageview", { path: "/onboarding" });
-    sdk.capture("welcome opened");
+    measured.pageView("/onboarding");
+    measured.event("welcome opened", {});
     expect(events().map(([, name]) => name)).toEqual(["page_view", "sign_up"]);
 
-    sdk.capture("$pageview", { path: "/calendar" });
-    sdk.capture("publication publish requested", { account_count: 2 });
+    measured.pageView("/calendar");
+    measured.event("signup started", {});
     expect(events()).toHaveLength(2);
     expect(host[`ga-disable-${id}`]).toBe(true);
   });
 
   it("delivers a sign-up that happened before its page view", () => {
-    const { sdk, events } = analytics("app");
-    sdk.capture("publication publish requested", { account_count: 2 });
-    sdk.capture("welcome opened");
+    const { measured, events } = analytics("app");
+    measured.event("signup started", {});
+    measured.event("welcome opened", {});
     expect(events()).toEqual([]);
-    sdk.capture("$pageview", { path: "/onboarding" });
-    expect(events().map(([, name]) => name)).toEqual(["page_view", "sign_up"]);
+    measured.pageView("/onboarding");
+    expect(events().map(([, name]) => name)).toEqual(["page_view", "sign_up_start", "sign_up"]);
   });
 
   it("stops at once when the visitor declines", () => {
-    const { sdk, host, events } = analytics("marketing");
-    sdk.capture("$pageview", { path: "/" });
-    sdk.opt_out_capturing();
-    sdk.capture("marketing cta clicked", { action: "signup" });
+    const { measured, host, events } = analytics("marketing");
+    measured.pageView("/");
+    measured.stop();
+    measured.event("marketing cta clicked", { action: "signup" });
     expect(host[`ga-disable-${id}`]).toBe(true);
     expect(events()).toHaveLength(1);
   });
@@ -115,7 +113,7 @@ describe("Google Analytics adapter", () => {
     expect(googleEventName("docs page rated", {})).toBe("docs_page_rated");
   });
 
-  it("tells its IDs from PostHog tokens", () => {
+  it("tells its IDs from other tokens", () => {
     expect(isGoogleAnalyticsID(id)).toBe(true);
     expect(isGoogleAnalyticsID("phc_test")).toBe(false);
     expect(isGoogleAnalyticsID(undefined)).toBe(false);

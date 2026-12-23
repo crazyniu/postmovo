@@ -112,7 +112,7 @@ Set `required` to `true` only when the instance must not start without that conn
 
 The Directus reference connector creates one collection item for each text Rendition. OpenPost talks to the connector, and the connector talks to Directus. OpenPost never receives the Directus token.
 
-The source lives in [`docs/examples/connectors/directus`](https://github.com/getopenpost/openpost/tree/main/docs/examples/connectors/directus).
+The source lives in [`docs/examples/connectors/directus`](../../examples/connectors/directus).
 
 ### Create the collection
 
@@ -164,7 +164,7 @@ Use HTTPS for Directus in production. `DIRECTUS_ALLOW_HTTP=true` permits HTTP on
 
 ### Register and connect it
 
-Use the registry example above or copy [`openpost-connectors.example.json`](https://github.com/getopenpost/openpost/blob/main/docs/examples/connectors/directus/openpost-connectors.example.json). The sample expects a container named `directus-connector` at `http://directus-connector:8787`.
+Use the registry example above or copy [`openpost-connectors.example.json`](../../examples/connectors/directus/openpost-connectors.example.json). The sample expects a container named `directus-connector` at `http://directus-connector:8787`.
 
 Inspect the container network used by OpenPost and the connector. Add only that range to `allowed_cidrs`; do not copy the sample range without checking it. Set `OPENPOST_CONNECTORS_FILE`, restart OpenPost, then connect the **Directus** card in **Social accounts**.
 

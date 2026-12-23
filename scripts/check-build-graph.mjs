@@ -78,12 +78,6 @@ for (const [relativePath, expectedOutputs] of packageTurboPaths) {
 }
 
 const frontendTurbo = await readJSON("apps/web/turbo.json");
-for (const task of ["check", "test"]) {
-  requireCondition(
-    frontendTurbo.tasks[task].inputs.includes("$TURBO_ROOT$/scripts/posthog-source-maps.ts"),
-    `frontend ${task} hash is missing the shared Vite configuration input`,
-  );
-}
 requireCondition(
   frontendTurbo.tasks.build.env.includes("NODE_OPTIONS"),
   "frontend build must pass and hash user NODE_OPTIONS",
@@ -122,8 +116,8 @@ for (const [label, turboConfig] of [
     );
   }
   requireCondition(
-    turboConfig.tasks.build.env?.includes("CF_PAGES_COMMIT_SHA"),
-    `${label} build must pass CF_PAGES_COMMIT_SHA to the build`,
+    turboConfig.tasks.build.env?.includes("POSTMOVO_SITE_DAY"),
+    `${label} build must pass POSTMOVO_SITE_DAY to the build`,
   );
 }
 
@@ -143,7 +137,6 @@ for (const transitionalInput of [
   "$TURBO_ROOT$/apps/web/messages/**",
   "$TURBO_ROOT$/apps/web/project.inlang/settings.json",
   "$TURBO_ROOT$/apps/web/src/lib/**",
-  "$TURBO_ROOT$/config/provider-certification/public-claims.json",
 ]) {
   requireCondition(
     marketingTurbo.tasks.build.inputs.includes(transitionalInput),
@@ -154,7 +147,6 @@ for (const checkInput of [
   "$TURBO_ROOT$/apps/web/messages/**",
   "$TURBO_ROOT$/apps/web/project.inlang/settings.json",
   "$TURBO_ROOT$/apps/web/src/lib/**",
-  "$TURBO_ROOT$/config/provider-certification/public-claims.json",
 ]) {
   requireCondition(
     marketingTurbo.tasks.check.inputs.includes(checkInput),

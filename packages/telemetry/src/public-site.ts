@@ -1,4 +1,3 @@
-import { googleTagHost } from "./google-analytics";
 import {
   configureTelemetry,
   telemetryPreferenceCookie,
@@ -19,11 +18,7 @@ export async function configurePublicSiteTelemetry(
   const enabled = window.location.hostname === "postmovo.com";
   const undecided = !document.cookie.includes(`${telemetryPreferenceCookie}=`);
   configureTelemetry({
-    enabled,
-    projectToken: publicSiteMeasurementID,
-    apiHost: googleTagHost,
-    environment: "production",
-    edition: "public",
+    measurementID: enabled ? publicSiteMeasurementID : undefined,
     surface,
     defaultPreference:
       enabled && undecided && !(await visitorNeedsConsent()) ? "persistent" : undefined,

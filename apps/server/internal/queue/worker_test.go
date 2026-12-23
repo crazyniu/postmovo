@@ -3,12 +3,10 @@ package queue
 import (
 	"context"
 	"errors"
-	"fmt"
 	"io"
 	"testing"
 	"time"
 
-	"github.com/openpost/backend/internal/deliveryfailure"
 	"github.com/openpost/backend/internal/jobregistry"
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/platform"
@@ -19,7 +17,6 @@ import (
 	"github.com/openpost/backend/internal/services/publicationbuilder"
 	"github.com/openpost/backend/internal/services/publisher"
 	"github.com/openpost/backend/internal/services/tokenmanager"
-	"github.com/openpost/backend/internal/telemetry"
 	"github.com/openpost/backend/internal/testdb"
 	"github.com/stretchr/testify/require"
 	"github.com/uptrace/bun"
@@ -64,7 +61,7 @@ func createTestDB(t *testing.T) *bun.DB {
 }
 
 // createLegacyJobTestDB disables triggers because legacy-job tests need an active publication job
-// with no scope_id (a poison payload, or a publish_post carrying only publication_id), which the scope trigger rejects and production cannot create.
+// with no scope_id (a poison payload), which the scope trigger rejects and production cannot create.
 func createLegacyJobTestDB(t *testing.T) *bun.DB {
 	t.Helper()
 	return seedTestDB(t, testdb.NewNoFK(t))
@@ -97,7 +94,7 @@ func seedTestDB(t *testing.T, db *bun.DB) *bun.DB {
 	return db
 }
 
-func TestWorkerCompletesObsoleteRefreshJobWithoutTerminalTelemetry(t *testing.T) {
+func TestWorkerCompletesObsoleteRefreshJob(t *testing.T) {
 	db := createTestDB(t)
 	now := time.Now().UTC()
 	grant := models.OAuthGrant{
@@ -127,14 +124,12 @@ func TestWorkerCompletesObsoleteRefreshJobWithoutTerminalTelemetry(t *testing.T)
 	require.NoError(t, err)
 
 	tokens := tokenmanager.NewTokenManager(db, crypto.NewTokenEncryptor("test-key"))
-	recorder := &telemetry.MemoryRecorder{}
-	worker := NewWorker(db, "worker-refresh", time.Hour, Services{Telemetry: recorder, Tokens: tokens, Storage: stubStorage{}})
+	worker := NewWorker(db, "worker-refresh", time.Hour, Services{Tokens: tokens, Storage: stubStorage{}})
 
 	require.True(t, worker.processNextJobIfAvailable(t.Context()))
 	require.NoError(t, db.NewSelect().Model(&job).WherePK().Scan(t.Context()))
 	require.Equal(t, jobStatusCompleted, job.Status)
 	require.Empty(t, job.LastError)
-	require.Empty(t, recorder.Exceptions)
 }
 
 func TestWorkerFailsRefreshJobWithoutTokenManager(t *testing.T) {
@@ -148,15 +143,12 @@ func TestWorkerFailsRefreshJobWithoutTokenManager(t *testing.T) {
 	_, err := db.NewInsert().Model(&job).Exec(t.Context())
 	require.NoError(t, err)
 
-	recorder := &telemetry.MemoryRecorder{}
-	worker := NewWorker(db, "worker-refresh-unconfigured", time.Hour, Services{Telemetry: recorder, Storage: stubStorage{}})
+	worker := NewWorker(db, "worker-refresh-unconfigured", time.Hour, Services{Storage: stubStorage{}})
 
 	require.True(t, worker.processNextJobIfAvailable(t.Context()))
 	require.NoError(t, db.NewSelect().Model(&job).WherePK().Scan(t.Context()))
 	require.Equal(t, jobStatusFailed, job.Status)
 	require.Equal(t, "Token refresh failed. PostMovo will retry when the failure is temporary.", job.LastError)
-	require.Len(t, recorder.Exceptions, 1)
-	require.Equal(t, jobregistry.TypeRefreshToken, recorder.Exceptions[0].Properties["job_type"])
 }
 
 func TestWorkerFailsUnknownJobTypes(t *testing.T) {
@@ -174,17 +166,34 @@ func TestWorkerFailsUnknownJobTypes(t *testing.T) {
 	_, err := db.NewInsert().Model(job).Exec(t.Context())
 	require.NoError(t, err)
 
-	recorder := &telemetry.MemoryRecorder{}
-	worker := NewWorker(db, "worker-test", time.Second, Services{Telemetry: recorder, Storage: stubStorage{}})
+	worker := NewWorker(db, "worker-test", time.Second, Services{Storage: stubStorage{}})
 	require.True(t, worker.processNextJobIfAvailable(t.Context()))
 
 	stored := new(models.Job)
 	require.NoError(t, db.NewSelect().Model(stored).Where("id = ?", job.ID).Scan(t.Context()))
 	require.Equal(t, jobStatusFailed, stored.Status)
 	require.Contains(t, stored.LastError, "unsupported job type")
-	require.Len(t, recorder.Exceptions, 1)
-	require.Equal(t, "unknown_job", recorder.Exceptions[0].Properties["job_type"])
-	require.NotContains(t, recorder.Exceptions[0].Properties, "payload")
+}
+
+func TestWorkerStoresAPanicAsAFailedJob(t *testing.T) {
+	db := createTestDB(t)
+	job := models.Job{
+		ID: "job-panic", Type: jobregistry.TypeRefreshToken, Payload: `{}`,
+		Status: jobStatusPending, RunAt: time.Now().UTC().Add(-time.Minute), MaxAttempts: 1,
+	}
+	_, err := db.NewInsert().Model(&job).Exec(t.Context())
+	require.NoError(t, err)
+
+	worker := NewWorker(db, "worker-panic", time.Hour, Services{Storage: stubStorage{}})
+	worker.executors[jobregistry.ExecuteRefreshToken] = func(context.Context, *models.Job) error {
+		panic("simulated executor panic")
+	}
+
+	require.True(t, worker.processNextJobIfAvailable(t.Context()))
+	require.NoError(t, db.NewSelect().Model(&job).WherePK().Scan(t.Context()))
+	require.Equal(t, jobStatusFailed, job.Status)
+	require.Contains(t, job.LastError, "Token refresh failed")
+	require.NotContains(t, job.LastError, "simulated")
 }
 
 func TestWorkerQuiesceFinishesCurrentJobWithoutClaimingAnother(t *testing.T) {
@@ -312,29 +321,6 @@ func TestStorageDeletionAbortsIncompleteMultipartUploads(t *testing.T) {
 	require.ErrorContains(t, err, "invalid multipart upload")
 }
 
-func TestProviderFailureTelemetryWaitsForTerminalAttempt(t *testing.T) {
-	db := createTestDB(t)
-	defer db.Close()
-	recorder := &telemetry.MemoryRecorder{}
-	worker := NewWorker(db, "diagnostics-worker", time.Second, Services{Telemetry: recorder, Storage: stubStorage{}})
-	job := &models.Job{ID: "diagnostic-job", Type: jobregistry.TypePublishPublication, ScopeID: "publication-diagnostic", Payload: `{"private":"customer prose"}`, Status: jobStatusProcessing, LockedBy: "diagnostics-worker", MaxAttempts: 2, RunAt: time.Now().UTC()}
-	_, err := db.NewInsert().Model(job).Exec(t.Context())
-	require.NoError(t, err)
-	providerErr := platform.NewHTTPError(503, nil, []byte(`{"error":{"code":24,"error_subcode":4279009,"message":"Hello from Acme","fbtrace_id":"trace123"}}`))
-	worker.finishFailedJob(t.Context(), job, providerErr)
-	require.Empty(t, recorder.Exceptions)
-	_, err = db.NewUpdate().Model((*models.Job)(nil)).Set("status = ?", jobStatusProcessing).Set("locked_by = ?", worker.workerID).Where("id = ?", job.ID).Exec(t.Context())
-	require.NoError(t, err)
-	worker.finishFailedJob(t.Context(), job, &publisher.RetryableError{Failure: deliveryfailure.Classify(providerErr)})
-	require.Len(t, recorder.Exceptions, 1)
-	props := recorder.Exceptions[0].Properties
-	require.Equal(t, "4279009", props["error_subcode"])
-	require.Equal(t, "24", props["error_code"])
-	require.Equal(t, 503, props["http_status"])
-	require.NotContains(t, fmt.Sprint(props), "Hello from Acme")
-	require.NotContains(t, fmt.Sprint(props), "customer prose")
-}
-
 func seedTerminalJobPublication(t *testing.T, db *bun.DB) {
 	t.Helper()
 	now := time.Now().UTC()
@@ -355,105 +341,6 @@ func finishTerminalJob(t *testing.T, db *bun.DB, worker *BackgroundWorker, job *
 	_, err := db.NewInsert().Model(job).Exec(t.Context())
 	require.NoError(t, err)
 	worker.finishFailedJob(t.Context(), job, processErr)
-}
-
-func TestTerminalFailureCarriesPublishWorkspaceID(t *testing.T) {
-	db := createLegacyJobTestDB(t)
-	defer db.Close()
-	seedTerminalJobPublication(t, db)
-	recorder := &telemetry.MemoryRecorder{}
-	worker := NewWorker(db, "workspace-worker", time.Second, Services{Telemetry: recorder, Storage: stubStorage{}})
-	// Current rows resolve through scope_id; legacy rows through the payload.
-	finishTerminalJob(t, db, worker, &models.Job{
-		ID: "terminal-scope", Type: jobregistry.TypePublishPublication, ScopeID: "publication-terminal",
-		Payload: `{"publication_id":"publication-terminal"}`, RunAt: time.Now().UTC(),
-	}, errors.New("provider exploded"))
-	finishTerminalJob(t, db, worker, &models.Job{
-		ID: "terminal-payload", Type: jobregistry.TypePublishPost,
-		Payload: `{"publication_id":"publication-terminal"}`, RunAt: time.Now().UTC(),
-	}, errors.New("provider exploded"))
-	// Unknown publications report unknown impact instead of inventing it.
-	finishTerminalJob(t, db, worker, &models.Job{
-		ID: "terminal-unknown", Type: jobregistry.TypePublishPublication, ScopeID: "publication-missing",
-		Payload: `{"publication_id":"publication-missing"}`, RunAt: time.Now().UTC(),
-	}, errors.New("provider exploded"))
-
-	require.Len(t, recorder.Exceptions, 3)
-	require.Equal(t, "workspace-10", recorder.Exceptions[0].WorkspaceID)
-	require.Equal(t, "workspace-10", recorder.Exceptions[1].WorkspaceID)
-	require.Empty(t, recorder.Exceptions[2].WorkspaceID)
-}
-
-func TestTerminalFailureCarriesRefreshAndCleanupWorkspaceIDs(t *testing.T) {
-	db := createTestDB(t)
-	defer db.Close()
-	now := time.Now().UTC()
-	_, err := db.NewInsert().Model(&models.SocialAccount{
-		ID: "account-terminal", WorkspaceID: "workspace-10", Platform: "threads", AccountID: "threads-user",
-		AccessTokenEnc: []byte{}, CreatedAt: now,
-	}).Exec(t.Context())
-	require.NoError(t, err)
-	_, err = db.NewInsert().Model(&models.OAuthGrant{
-		ID: "grant-terminal", WorkspaceID: "workspace-1", Provider: "threads",
-		AccessTokenEnc: []byte("encrypted-access"), TokenVersion: 1,
-		ExecutionMode: "oauth2", AuthorizationEvidence: `{}`, ValidationStatus: "legacy_unverified",
-		CreatedAt: now, UpdatedAt: now,
-	}).Exec(t.Context())
-	require.NoError(t, err)
-	recorder := &telemetry.MemoryRecorder{}
-	worker := NewWorker(db, "workspace-worker", time.Second, Services{Telemetry: recorder, Storage: stubStorage{}})
-	finishTerminalJob(t, db, worker, &models.Job{
-		ID: "terminal-refresh-account", Type: jobregistry.TypeRefreshToken,
-		Payload: `{"account_id":"account-terminal"}`, RunAt: time.Now().UTC(),
-	}, errors.New("refresh exploded"))
-	finishTerminalJob(t, db, worker, &models.Job{
-		ID: "terminal-refresh-grant", Type: jobregistry.TypeRefreshToken,
-		Payload: `{"grant_id":"grant-terminal"}`, RunAt: time.Now().UTC(),
-	}, errors.New("refresh exploded"))
-
-	// A retryable media_cleanup failure requeues through its recurrence
-	// instead of terminally failing, so it emits no exception. The payload
-	// decoder itself still resolves the known workspace for direct use.
-	require.Equal(t, "workspace-1", mediaCleanupJobWorkspaceID(`{"workspace_id":"workspace-1"}`))
-	require.Empty(t, mediaCleanupJobWorkspaceID(`not json`))
-
-	require.Len(t, recorder.Exceptions, 2)
-	require.Equal(t, "workspace-10", recorder.Exceptions[0].WorkspaceID)
-	require.Equal(t, "workspace-1", recorder.Exceptions[1].WorkspaceID)
-}
-
-func TestTerminalFailureCarriesPublicationBuildWorkspaceID(t *testing.T) {
-	db := createTestDB(t)
-	defer db.Close()
-	now := time.Now().UTC()
-	_, err := db.NewInsert().Model(&publicationbuilder.BuildRecord{
-		ID: "build-terminal", WorkspaceID: "workspace-10", CreatedByID: "user-1",
-		State: publicationbuilder.BuildStateQueued, Phase: publicationbuilder.BuildPhaseQueued, Revision: 1,
-		IdempotencyKey: "terminal-build", RequestFingerprint: "fingerprint",
-		AuthorityJSON: "{}", RequestJSON: "{}", VoiceSnapshotJSON: "{}",
-		ResultJSON: "{}", UsageJSON: "{}", CreatedAt: now, UpdatedAt: now,
-	}).Exec(t.Context())
-	require.NoError(t, err)
-	recorder := &telemetry.MemoryRecorder{}
-	worker := NewWorker(db, "workspace-worker", time.Second, Services{Telemetry: recorder, Storage: stubStorage{}})
-	// Build jobs resolve through scope_id, with a payload fallback.
-	finishTerminalJob(t, db, worker, &models.Job{
-		ID: "terminal-build-scope", Type: jobregistry.TypePublicationBuild, ScopeID: "build-terminal",
-		Payload: `{"build_id":"build-terminal"}`, RunAt: time.Now().UTC(),
-	}, errors.New("builder exploded hard"))
-	finishTerminalJob(t, db, worker, &models.Job{
-		ID: "terminal-build-payload", Type: jobregistry.TypePublicationBuild,
-		Payload: `{"build_id":"build-terminal"}`, RunAt: time.Now().UTC(),
-	}, errors.New("builder exploded hard"))
-	finishTerminalJob(t, db, worker, &models.Job{
-		ID: "terminal-build-unknown", Type: jobregistry.TypePublicationBuild, ScopeID: "build-missing",
-		Payload: `{"build_id":"build-missing"}`, RunAt: time.Now().UTC(),
-	}, errors.New("builder exploded hard"))
-
-	require.Len(t, recorder.Exceptions, 3)
-	require.Equal(t, "workspace-10", recorder.Exceptions[0].WorkspaceID)
-	require.Equal(t, "workspace-10", recorder.Exceptions[1].WorkspaceID)
-	require.Empty(t, recorder.Exceptions[2].WorkspaceID)
 }
 
 func TestWorkerPendingPublicationDoesNotExhaustRetries(t *testing.T) {
@@ -484,8 +371,7 @@ func TestExhaustedBuildJobReportsCommittedDomainFailure(t *testing.T) {
 		Revision: 1, IdempotencyKey: "exhausted", RequestFingerprint: "fingerprint", AuthorityJSON: "{}", RequestJSON: "{}", VoiceSnapshotJSON: "{}", ResultJSON: "{}", UsageJSON: "{}", CreatedAt: now, UpdatedAt: now,
 	}).Exec(t.Context())
 	require.NoError(t, err)
-	recorder := &telemetry.MemoryRecorder{}
-	builder, err := publicationbuilder.NewApplication(db, terminalBuildStub{}, publicationbuilder.ApplicationConfig{Telemetry: recorder})
+	builder, err := publicationbuilder.NewApplication(db, terminalBuildStub{}, publicationbuilder.ApplicationConfig{})
 	require.NoError(t, err)
 	worker := NewWorker(db, "worker", time.Second, Services{PublicationBuilder: builder, Storage: stubStorage{}})
 	job := &models.Job{ID: "exhausted", Type: jobregistry.TypePublicationBuild, Payload: `{"build_id":"build-exhausted"}`, RunAt: now}
@@ -494,9 +380,6 @@ func TestExhaustedBuildJobReportsCommittedDomainFailure(t *testing.T) {
 	var stored publicationbuilder.BuildRecord
 	require.NoError(t, db.NewSelect().Model(&stored).Where("id = ?", "build-exhausted").Scan(t.Context()))
 	require.Equal(t, publicationbuilder.BuildStateFailed, stored.State)
-	require.Len(t, recorder.Events, 1)
-	require.Equal(t, telemetry.EventPublicationBuildFailed, recorder.Events[0].Name)
-	require.Equal(t, "job_failed", recorder.Events[0].Properties["error_code"])
 }
 
 func TestPendingProviderWriteContinuesBeyondOrdinaryAttemptLimit(t *testing.T) {

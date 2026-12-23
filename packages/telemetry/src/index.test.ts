@@ -1,832 +1,115 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  BrowserTelemetry,
-  configureTelemetry,
-  installConsoleErrorBridge,
-  installGlobalErrorCapture,
-  type BrowserTelemetryConfig,
-  type TelemetryPreference,
-} from "./index";
+import { describe, expect, it, vi } from "vitest";
+import { BrowserTelemetry, type TelemetryPreference } from "./index";
 
-type Properties = Record<string, unknown>;
-type SDKEvent = { event: string; properties: Properties };
+const measurementID = "G-TEST123456";
 
-function fakeSDK() {
-  return {
-    init: vi.fn<(token: string, options: Properties) => void>(),
-    capture: vi.fn<(event: string, properties?: Properties) => void>(),
-    captureException: vi.fn<(error: Error, properties?: Properties) => void>(),
-    identify: vi.fn<(id: string, properties?: Properties) => void>(),
-    register: vi.fn<(properties: Properties) => void>(),
-    reset: vi.fn(),
-    opt_out_capturing: vi.fn(),
-    get_distinct_id: vi.fn(() => "browser-user-1"),
-    get_session_id: vi.fn(() => "session-1"),
-  };
-}
-
-const globalSDK = fakeSDK();
-vi.mock("posthog-js", () => ({ default: globalSDK }));
-
-function settings(sdk: ReturnType<typeof fakeSDK>) {
-  return sdk.init.mock.calls[0]![1] as Properties & {
-    before_send: (event: SDKEvent) => SDKEvent | null;
-  };
-}
-
-function preferenceStore(preference: TelemetryPreference | null = "persistent") {
+function telemetry(stored: TelemetryPreference | null = null, privacySignal = false) {
+  const sent: string[] = [];
   const store = {
-    preference,
-    privacySignal: false,
-    read() {
-      return this.preference;
-    },
+    preference: stored,
+    read: () => store.preference,
     write: vi.fn((value: TelemetryPreference) => {
       store.preference = value;
     }),
-    privacySignalEnabled() {
-      return this.privacySignal;
-    },
-    clearSDKState: vi.fn(),
+    privacySignalEnabled: () => privacySignal,
+    clearCookies: vi.fn(),
     reload: vi.fn(),
   };
-  return store;
+  const create = vi.fn((_id: string, _options: { surface: string; cookies: boolean }) => ({
+    pageView: (path: string) => void sent.push(path),
+    event: (name: string, properties: Record<string, unknown>) =>
+      void sent.push(`${name} ${JSON.stringify(properties)}`),
+    stop: () => void sent.push("stopped"),
+  }));
+  const subject = new BrowserTelemetry(create, store);
+  const configure = (defaultPreference?: TelemetryPreference) =>
+    subject.configure({ measurementID, surface: "marketing", defaultPreference });
+  return { subject, store, create, sent, configure };
 }
-
-function telemetry(preference: TelemetryPreference | null = "persistent") {
-  const sdk = fakeSDK();
-  const store = preferenceStore(preference);
-  const subject = new BrowserTelemetry(sdk, () => true, store);
-  return { sdk, store, subject };
-}
-
-function configuredTelemetry(preference: TelemetryPreference | null = "persistent") {
-  const fixture = telemetry(preference);
-  fixture.subject.configure(configuredApp);
-  return fixture;
-}
-
-function loadingTelemetry(preference: TelemetryPreference | null = "persistent") {
-  const sdk = fakeSDK();
-  const store = preferenceStore(preference);
-  let resolve!: (value: typeof sdk) => void;
-  const pending = new Promise<typeof sdk>((done) => {
-    resolve = done;
-  });
-  const load = vi.fn(() => pending);
-  const subject = new BrowserTelemetry(load, () => true, store);
-  function finish() {
-    resolve(sdk);
-    return pending;
-  }
-  return { sdk, store, subject, load, finish };
-}
-
-afterEach(() => {
-  vi.useRealTimers();
-  vi.unstubAllGlobals();
-});
-
-const configuredApp: BrowserTelemetryConfig = {
-  enabled: true,
-  projectToken: "phc_test",
-  apiHost: "https://e.example.com/",
-  uiHost: "https://eu.posthog.com/",
-  environment: "test",
-  edition: "selfhost",
-  version: "1.2.3",
-  revision: "abc123",
-  surface: "app",
-};
 
 describe("BrowserTelemetry", () => {
-  it("SDK failures cannot interrupt identity changes, requests, or declining consent", () => {
-    for (const method of [
-      "identify",
-      "reset",
-      "get_distinct_id",
-      "get_session_id",
-      "opt_out_capturing",
-    ] as const) {
-      const { sdk, store, subject } = configuredTelemetry();
-      subject.identify("actor-a");
-      sdk[method].mockImplementation(() => {
-        throw new Error("SDK unavailable");
-      });
-      expect(() => subject.identify("actor-b")).not.toThrow();
-      expect(() => subject.resetIdentity()).not.toThrow();
-      expect(() => subject.requestHeaders()).not.toThrow();
-      expect(() => subject.setPreference("off")).not.toThrow();
-      expect(subject.requestHeaders()).toEqual({});
-      expect(store.preference).toBe("off");
-      expect(settings(sdk).before_send({ event: "signup started", properties: {} })).toBeNull();
-    }
-  });
-
-  it("delayed browser SDK loading cannot attribute an earlier actor's events to a new actor", async () => {
-    const { sdk, subject, finish } = loadingTelemetry();
-    subject.configure(configuredApp);
-    subject.identify("actor-a");
-    subject.capture("publication publish requested", {
-      account_count: 1,
-      is_thread: false,
+  it("delivers what happened before the configuration arrived", () => {
+    const { subject, sent, create, configure } = telemetry("persistent");
+    subject.capturePageView("/pricing?token=abc#plans");
+    subject.capture("signup started", {});
+    configure();
+    expect(create).toHaveBeenCalledExactlyOnceWith(measurementID, {
+      surface: "marketing",
+      cookies: true,
     });
-    subject.captureException(new Error("actor-a failure"));
-    subject.resetIdentity();
-    subject.identify("actor-b");
-    await finish();
-    expect(sdk.identify.mock.calls.map(([id]) => id)).toEqual(["actor-b"]);
-    expect(sdk.capture).not.toHaveBeenCalled();
-    expect(sdk.captureException).not.toHaveBeenCalled();
+    expect(sent).toEqual(["/pricing", "signup started {}"]);
   });
 
-  it("reconfiguration respects a later stored decline or privacy signal", () => {
-    for (const privacy of [false, true]) {
-      const { sdk, store, subject } = configuredTelemetry();
-      if (privacy) store.privacySignal = true;
-      else store.preference = "off";
-      subject.configure(configuredApp);
-      subject.capture("signup started");
-      expect(subject.preferenceStatus()).toBe("off");
-      expect(sdk.capture).not.toHaveBeenCalled();
-      expect(subject.requestHeaders()).toEqual({});
-      expect(sdk.opt_out_capturing).toHaveBeenCalledOnce();
-    }
-  });
-
-  it("acceptance records the current safe route after navigation without consent", () => {
-    vi.stubGlobal("window", {
-      location: { origin: "https://example.test", pathname: "/pricing" },
-    });
-    const { sdk, subject } = configuredTelemetry(null);
+  it("sends nothing while the visitor has not chosen, and starts from the current page after", () => {
+    const { subject, sent, create, configure } = telemetry();
     subject.capturePageView("/");
+    configure();
+    subject.capture("signup started", {});
     subject.capturePageView("/pricing");
-    expect(sdk.capture).not.toHaveBeenCalled();
-    subject.setPreference("persistent");
-    expect(sdk.capture.mock.calls.map(([, properties]) => properties?.path)).toEqual(["/pricing"]);
-  });
-
-  it.each(["new", "stored"])(
-    "retries a failed download and delivers events once with %s consent",
-    async (consent) => {
-      vi.useFakeTimers();
-      const sdk = fakeSDK();
-      const load = vi.fn(async () => sdk).mockRejectedValueOnce(new Error("offline"));
-      const subject = new BrowserTelemetry(
-        load,
-        () => true,
-        preferenceStore(consent === "new" ? null : "persistent"),
-      );
-      subject.configure(configuredApp);
-      if (consent === "new") subject.setPreference("persistent");
-      subject.capture("signup started");
-      await vi.advanceTimersByTimeAsync(5000);
-      expect(load).toHaveBeenCalledTimes(2);
-      expect(sdk.init).toHaveBeenCalledOnce();
-      expect(sdk.capture.mock.calls).toEqual([["signup started", {}]]);
-    },
-  );
-
-  it("downloads only after consent and preserves capture while loading", async () => {
-    const { sdk, subject, load, finish } = loadingTelemetry(null);
-    subject.configure({ ...configuredApp, enabled: false });
-    subject.configure(configuredApp);
-    expect(load).not.toHaveBeenCalled();
-    subject.setPreference("persistent");
-    subject.configure(configuredApp);
-    expect(load).toHaveBeenCalledOnce();
-    subject.identify("user-late");
-    subject.capture("signup started");
-    subject.captureException(new Error("loading failure"));
-    expect(sdk.capture).not.toHaveBeenCalled();
-    await finish();
-    expect(sdk.init).toHaveBeenCalledOnce();
-    expect(sdk.identify.mock.calls.map(([id]) => id)).toEqual(["user-late"]);
-    expect(sdk.capture.mock.calls).toEqual([["signup started", {}]]);
-    expect(sdk.captureException.mock.calls.map(([error]) => error.message)).toEqual([
-      "loading failure",
-    ]);
-  });
-
-  it.each(["off", "disabled", "privacy"])(
-    "respects %s changes during SDK loading",
-    async (change) => {
-      const { sdk, store, subject, finish } = loadingTelemetry();
-      subject.configure(configuredApp);
-      subject.capture("signup started");
-      if (change === "off") subject.setPreference("off");
-      if (change === "disabled") subject.configure({ ...configuredApp, enabled: false });
-      if (change === "privacy") store.privacySignal = true;
-      await finish();
-      expect(sdk.init).not.toHaveBeenCalled();
-      expect(sdk.capture).not.toHaveBeenCalled();
-    },
-  );
-
-  it.each(["retained", "declined"])("bounds SDK retries with %s consent", async (consent) => {
-    vi.useFakeTimers();
-    const load = vi.fn(async () => {
-      throw new Error("offline");
-    });
-    const subject = new BrowserTelemetry(load, () => true, preferenceStore());
-    subject.configure(configuredApp);
-    await vi.advanceTimersByTimeAsync(0);
-    expect(load).toHaveBeenCalledOnce();
-    if (consent === "declined") subject.setPreference("off");
-    await vi.advanceTimersByTimeAsync(60000);
-    const stoppedAt = load.mock.calls.length;
-    if (consent === "declined") expect(stoppedAt).toBe(1);
-    else {
-      expect(stoppedAt).toBeGreaterThan(1);
-      expect(stoppedAt).toBeLessThanOrEqual(4);
-    }
-    await vi.advanceTimersByTimeAsync(60000);
-    expect(load).toHaveBeenCalledTimes(stoppedAt);
-  });
-
-  it("uses private browser defaults and flushes queued identity and events", () => {
-    const { sdk, subject } = telemetry();
-    subject.identify("user-1");
-    subject.capture("signup started");
-    subject.configure(configuredApp);
-
-    // Private defaults only: every key below has a privacy consequence, so a
-    // PostHog option change that weakens them must break this test on purpose.
-    expect(settings(sdk)).toMatchObject({
-      autocapture: false,
-      capture_pageview: false,
-      capture_performance: {
-        network_timing: false,
-        web_vitals_attribution: false,
-      },
-      persistence: "localStorage+cookie",
-      person_profiles: "identified_only",
-      disable_session_recording: true,
-      disable_capture_url_hashes: true,
-      opt_out_useragent_filter: false,
-    });
-    expect(sdk.register.mock.calls[0]?.[0]).toMatchObject({ analytics_mode: "persistent" });
-    expect(sdk.identify.mock.calls.map(([id]) => id)).toEqual(["user-1"]);
-    expect(sdk.capture.mock.calls[0]?.[0]).toBe("signup started");
-  });
-
-  it("sends nothing while the visitor has not chosen an analytics mode", () => {
-    const { sdk, subject } = telemetry(null);
-    subject.identify("user-1");
-    subject.capture("signup started");
-
-    subject.configure(configuredApp);
-    subject.capture("signup started");
-    subject.captureException(new Error("not sent"));
-
     expect(subject.preferenceStatus()).toBe("undecided");
-    expect(sdk.init).not.toHaveBeenCalled();
-    expect(sdk.capture).not.toHaveBeenCalled();
-    expect(sdk.captureException).not.toHaveBeenCalled();
-    expect(subject.requestHeaders()).toEqual({});
-  });
-
-  it("starts at once where no consent is needed, and still follows a stored or browser refusal", () => {
-    const open = { ...configuredApp, defaultPreference: "persistent" as const };
-    const fresh = telemetry(null);
-    fresh.subject.configure(open);
-    expect(fresh.subject.preferenceStatus()).toBe("persistent");
-    expect(fresh.sdk.init).toHaveBeenCalledOnce();
-
-    const declined = telemetry("off");
-    declined.subject.configure(open);
-    expect(declined.subject.preferenceStatus()).toBe("off");
-
-    const signalled = telemetry(null);
-    signalled.store.privacySignal = true;
-    signalled.subject.configure(open);
-    expect(signalled.subject.preferenceStatus()).toBe("off");
-    expect(signalled.sdk.init).not.toHaveBeenCalled();
-  });
-
-  it("starts persistent analytics at consent without replaying pre-consent events", () => {
-    const { sdk, store, subject } = telemetry(null);
-    subject.capture("signup started");
-    subject.configure(configuredApp);
+    expect(create).not.toHaveBeenCalled();
 
     subject.setPreference("persistent");
-
-    expect(store.write.mock.calls).toEqual([["persistent"]]);
-    expect(sdk.init).toHaveBeenCalledOnce();
-    expect(sdk.capture).not.toHaveBeenCalled();
-    subject.capture("signup started");
-    expect(sdk.capture.mock.calls).toEqual([["signup started", {}]]);
+    expect(sent).toEqual(["/pricing"]);
   });
 
-  it("keeps cookieless analytics personless and omits correlation headers", () => {
-    const { sdk, store, subject } = telemetry("cookieless");
-    subject.identify("user-1");
-    subject.configure(configuredApp);
-
-    expect(settings(sdk)).toMatchObject({
-      persistence: "memory",
-      cookieless_mode: "always",
-      cross_subdomain_cookie: false,
-      person_profiles: "never",
-    });
-    expect(sdk.register.mock.calls[0]?.[0]).toMatchObject({ analytics_mode: "cookieless" });
-    expect(sdk.identify).not.toHaveBeenCalled();
-    expect(subject.requestHeaders()).toEqual({});
-    expect(store.clearSDKState.mock.calls).toEqual([["phc_test"]]);
+  it("starts at once where no consent is needed, and still follows a refusal", () => {
+    const free = telemetry();
+    free.configure("persistent");
+    expect(free.subject.preferenceStatus()).toBe("persistent");
+    for (const refused of [telemetry("off"), telemetry(null, true)]) {
+      refused.configure("persistent");
+      expect(refused.subject.preferenceStatus()).toBe("off");
+      expect(refused.create).not.toHaveBeenCalled();
+      expect(refused.store.clearCookies).toHaveBeenCalledWith(measurementID);
+    }
   });
 
-  it("honors browser privacy signals as a complete analytics opt-out", () => {
-    const { sdk, store, subject } = telemetry();
-    store.privacySignal = true;
-
-    subject.configure(configuredApp);
-    subject.setPreference("persistent");
-
-    expect(subject.preferenceStatus()).toBe("off");
-    expect(sdk.init).not.toHaveBeenCalled();
-    expect(store.write.mock.calls).toEqual([["off"]]);
-    expect(store.clearSDKState.mock.calls).toEqual([["phc_test"]]);
+  it("counts without cookies when asked to", () => {
+    const { create, store, configure } = telemetry("cookieless");
+    configure();
+    expect(create.mock.calls[0]![1]).toMatchObject({ cookies: false });
+    expect(store.clearCookies).toHaveBeenCalledWith(measurementID);
   });
 
-  it("clears SDK state and reloads when an initialized mode changes", () => {
-    const { sdk, store, subject } = configuredTelemetry();
-
+  it("stops, clears the cookies and reloads when the visitor withdraws", () => {
+    const { subject, sent, store, configure } = telemetry("persistent");
+    configure();
     subject.setPreference("off");
-
-    // Revocation must discard buffered SDK requests, not just reset identity.
-    expect(sdk.opt_out_capturing).toHaveBeenCalledOnce();
-    expect(sdk.reset).toHaveBeenCalledOnce();
-    expect(store.clearSDKState.mock.calls).toEqual([["phc_test"]]);
+    subject.capturePageView("/contact");
+    expect(sent).toEqual(["stopped"]);
+    expect(store.preference).toBe("off");
+    expect(store.clearCookies).toHaveBeenCalledWith(measurementID);
     expect(store.reload).toHaveBeenCalledOnce();
   });
 
-  it("uses the originating route template for SDK-owned lifecycle and Web Vitals URLs", () => {
-    const location = {
-      origin: "https://app.postmovo.com",
-      pathname: "/publications/private-publication-id",
-    };
-    vi.stubGlobal("window", { location });
-    vi.stubGlobal("document", { title: "Publications" });
-    const { sdk, subject } = configuredTelemetry();
-    subject.capturePageView("/publications/[id]");
-
-    location.pathname = "/settings";
-    subject.capturePageView("/settings");
-
-    const event = settings(sdk).before_send({
-      event: "$web_vitals",
-      properties: {
-        $current_url:
-          "https://app.postmovo.com/publications/private-publication-id?token=secret#private",
-        $pathname: "/publications/private-publication-id",
-        $initial_pathname: "/publications/private-publication-id",
-        $session_entry_pathname: "/publications/private-publication-id",
-        $session_entry_url:
-          "https://app.postmovo.com/publications/private-publication-id?token=secret#private",
-        $referrer: "https://search.example/private/path?query=secret",
-        $session_entry_referrer: "https://search.example/private/path?query=secret",
-        title: "Private launch artwork",
-        $title: "Private launch artwork",
-        $web_vitals_LCP_event: {
-          name: "LCP",
-          value: 123,
-          $current_url: "https://app.postmovo.com/publications/private-publication-id?token=secret",
-          navigationURL:
-            "https://app.postmovo.com/publications/private-publication-id?token=secret",
-          entries: [
-            {
-              name: "https://cdn.example/private-project-name.png?token=secret",
-              url: "https://cdn.example/private-project-name.png?token=secret",
-            },
-          ],
-        },
-      },
-    });
-
-    expect(event?.properties).toMatchObject({
-      $current_url: "https://app.postmovo.com/publications/[id]",
-      $pathname: "/publications/[id]",
-      $initial_pathname: "/publications/[id]",
-      $session_entry_pathname: "/publications/[id]",
-      $session_entry_url: "https://app.postmovo.com/publications/[id]",
-      $referrer: "https://search.example",
-      $session_entry_referrer: "https://search.example",
-      $web_vitals_LCP_event: {
-        $current_url: "https://app.postmovo.com/publications/[id]",
-        navigationURL: "https://app.postmovo.com/publications/[id]",
-      },
-    });
-    expect(event?.properties).not.toHaveProperty("title");
-    expect(event?.properties).not.toHaveProperty("$title");
-    expect(event?.properties?.$web_vitals_LCP_event).not.toHaveProperty("entries");
-    expect(JSON.stringify(event)).not.toContain("private-project-name");
+  it("keeps a browser privacy signal above the visitor's click", () => {
+    const { subject, store, configure } = telemetry(null, true);
+    configure();
+    subject.setPreference("persistent");
+    expect(store.write).toHaveBeenCalledWith("off");
+    expect(subject.preferenceStatus()).toBe("off");
   });
 
-  it("rejects direct identity values instead of identifying them", () => {
-    const { sdk, subject } = configuredTelemetry();
-
-    subject.identify("person@example.com");
-    subject.identify("https://provider.example/users/raw-id");
-
-    expect(sdk.identify).not.toHaveBeenCalled();
+  it("neither asks nor measures without a Google Analytics stream", () => {
+    const { subject, create } = telemetry("persistent");
+    const seen: string[] = [];
+    subject.subscribePreference((value) => seen.push(value));
+    subject.configure({ measurementID: "phc_test", surface: "app" });
+    subject.setPreference("persistent");
+    subject.capturePageView("/login");
+    expect(new Set(seen)).toEqual(new Set(["unavailable"]));
+    expect(create).not.toHaveBeenCalled();
   });
 
-  it("does not expose credentials or capture events when disabled", () => {
-    const { sdk, subject } = telemetry();
-    subject.configure({ ...configuredApp, enabled: false });
-    subject.capture("signup started");
-
-    expect(sdk.init).not.toHaveBeenCalled();
-    expect(sdk.capture).not.toHaveBeenCalled();
-  });
-
-  it.each([
-    ["first composition started", { signal: "text" }], // Only the server records this milestone.
-    ["unknown event", {}],
-    ["signup started", { content: "private draft" }],
-    ["signup started", { email: "person@example.com" }],
-    ["signup started", { access_token: "provider-token" }],
-    ["signup started", { return_url: "https://example.test/callback?code=secret" }],
-    ["signup started", { provider_account_id: "provider-user-123" }],
-  ] as const)("rejects disallowed browser events and properties: %s %j", (name, properties) => {
-    const { sdk, subject } = configuredTelemetry();
-    // Exercise the runtime boundary without relying on the TypeScript catalogue.
-    const capture = subject.capture.bind(subject) as (name: string, properties: Properties) => void;
-    capture(name, properties);
-    expect(sdk.capture).not.toHaveBeenCalled();
-  });
-
-  const failure = { editor: "video", format: "mp4", error_kind: "encode" } as const;
-
-  it("rejects sensitive values even when the property name is allowed", () => {
-    const { sdk, subject } = configuredTelemetry();
-    for (const format of [
-      "https://bsky.app/profile/jane",
-      "person@example.com",
-      "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjMifQ.signature",
-      "token=private-token",
-    ]) {
-      subject.capture("video export failed", { ...failure, format });
-    }
-    subject.capture("billing checkout opened", {
-      billing_period: "monthly",
-      plan_id: "private draft",
-    });
-    expect(sdk.capture).not.toHaveBeenCalled();
-    subject.capture("video export failed", { ...failure });
-    expect(sdk.capture.mock.calls).toEqual([["video export failed", failure]]);
-  });
-
-  it("scrubs common secrets and captures the same error object once", () => {
-    const { sdk, subject } = configuredTelemetry();
-    const error = new Error("Failed https://example.com/callback?code=secret user@example.com");
-    subject.captureException(error);
-    subject.captureException(error);
-
-    expect(sdk.captureException).toHaveBeenCalledOnce();
-    expect(sdk.captureException.mock.calls[0]?.[0].message).not.toContain("secret");
-    expect(sdk.captureException.mock.calls[0]?.[0].message).not.toContain("user@example.com");
-    expect(sdk.captureException.mock.calls[0]?.[0].message).not.toContain("https://example.com");
-  });
-
-  it("retains public Svelte error codes without collecting URL parameters", () => {
-    const { sdk, subject } = configuredTelemetry();
-    subject.captureException(new Error("https://svelte.dev/e/each_key_duplicate?token=secret"));
-    expect(sdk.captureException.mock.calls[0]?.[0].message).toBe(
-      "Svelte error: each_key_duplicate",
-    );
-  });
-
-  it("preserves safe messages from non-Error rejection reasons", () => {
-    const { sdk, subject } = configuredTelemetry();
-    subject.captureException({
-      name: "AbortError",
-      message: "Storage failed at https://example.com/?token=secret",
-    });
-    expect(sdk.captureException.mock.calls[0]?.[0].name).toBe("AbortError");
-    expect(sdk.captureException.mock.calls[0]?.[0].message).toContain("Storage failed");
-    expect(sdk.captureException.mock.calls[0]?.[0].message).not.toContain("secret");
-  });
-
-  it("retains source-map asset locations through the SDK before_send boundary", () => {
-    vi.stubGlobal("window", {
-      location: { origin: "https://app.postmovo.com", pathname: "/" },
-    });
-    const { sdk } = configuredTelemetry();
-    const event = settings(sdk).before_send({
-      event: "$exception",
-      properties: {
-        $exception_list: [
-          {
-            stacktrace: {
-              frames: [
-                {
-                  filename:
-                    "https://app.postmovo.com/_app/immutable/chunks/editor.ABC123.js?token=secret",
-                  lineno: 12,
-                  colno: 3,
-                },
-                {
-                  filename: "https://private.example/assets/customer-file.js?token=secret",
-                  lineno: 4,
-                },
-              ],
-            },
-          },
-        ],
-      },
-    });
-    expect(event?.properties.$exception_list).toEqual([
-      {
-        stacktrace: {
-          frames: [
-            {
-              filename: "https://app.postmovo.com/_app/immutable/chunks/editor.ABC123.js",
-              lineno: 12,
-              colno: 3,
-            },
-            { filename: "[redacted-url]", lineno: 4 },
-          ],
-        },
-      },
-    ]);
-    expect(JSON.stringify(event)).not.toContain("secret");
-    expect(JSON.stringify(event)).not.toContain("customer-file");
-  });
-
-  it("redacts foreign stack URLs while retaining source-map asset URLs", () => {
-    vi.stubGlobal("window", {
-      location: { origin: "https://app.postmovo.com", pathname: "/" },
-    });
-    const { sdk, subject } = configuredTelemetry();
-    const error = new Error("Navigation failed");
-    error.stack = [
-      "Error: Navigation failed",
-      "    at load (https://app.postmovo.com/_app/immutable/chunks/app.ABC123.js:12:3?token=secret)",
-      "    at reset (https://example.com/reset/path-secret:4:2)",
-    ].join("\n");
-
-    subject.captureException(error);
-
-    const stack = sdk.captureException.mock.calls[0]?.[0].stack ?? "";
-    expect(stack).toContain("https://app.postmovo.com/_app/immutable/chunks/app.ABC123.js:12:3");
-    expect(stack).toContain("[redacted-url]");
-    expect(stack).not.toContain("path-secret");
-    expect(stack).not.toContain("token=secret");
-  });
-
-  it("retains same-origin public Next chunks while redacting other same-origin paths", () => {
-    vi.stubGlobal("window", {
-      location: { origin: "https://postmovo.com", pathname: "/docs" },
-    });
-    const { sdk, subject } = configuredTelemetry();
-    const error = new Error("Docs navigation failed");
-    error.stack = [
-      "Error: Docs navigation failed",
-      "    at load (https://postmovo.com/_next/static/chunks/webpack.ABC123.js:1:100?token=secret)",
-      "    at render (https://postmovo.com/docs/_next/static/chunks/main.ABC123.js:2:200#secret)",
-      "    at open (https://postmovo.com/docs/guide?token=secret:3:4)",
-      "    at remote (https://cdn.example/assets/widget.js:5:6)",
-    ].join("\n");
-
-    subject.captureException(error);
-
-    const stack = sdk.captureException.mock.calls[0]?.[0].stack ?? "";
-    expect(stack).toContain("https://postmovo.com/_next/static/chunks/webpack.ABC123.js:1:100");
-    expect(stack).toContain("https://postmovo.com/docs/_next/static/chunks/main.ABC123.js:2:200");
-    expect(stack).not.toContain("token=secret");
-    expect(stack).not.toContain("#secret");
-    expect(stack).not.toContain("openpo.st/docs/guide");
-    expect(stack).not.toContain("cdn.example/assets/widget.js");
-  });
-
-  const clickIDs = [
-    "fbclid",
-    "gclid",
-    "gclsrc",
-    "dclid",
-    "gbraid",
-    "wbraid",
-    "msclkid",
-    "ttclid",
-    "twclid",
-    "li_fat_id",
-    "igshid",
-    "mc_cid",
-    "rdt_cid",
-    "epik",
-    "qclid",
-    "sccid",
-    "irclid",
-    "_kx",
-    "$initial_fbclid",
-    "$initial_msclkid",
-    "$initial_kx",
-  ];
-
-  it("strips advertising click identifiers from the outgoing SDK payload", () => {
-    vi.stubGlobal("window", {
-      location: { origin: "https://app.postmovo.com", pathname: "/settings" },
-    });
-    const { sdk } = configuredTelemetry();
-    const event = settings(sdk).before_send({
-      event: "$pageview",
-      properties: {
-        $current_url: "https://app.postmovo.com/settings",
-        ...Object.fromEntries(clickIDs.map((key) => [key, "ad-click-id"])),
-        $set: { fbclid: "ad-click-id", gclid: "ad-click-id" },
-        $set_once: {
-          $initial_fbclid: "ad-click-id",
-          $initial_gclid: "ad-click-id",
-          $initial_kx: "ad-click-id",
-        },
-        $exception_list: [{ fbclid: "ad-click-id", lineno: 12 }],
-        distinct_id: "browser-user-1",
-        $session_id: "session-1",
-        surface: "app",
-      },
-    });
-    const properties = event?.properties;
-    for (const key of clickIDs) expect(properties).not.toHaveProperty(key);
-    expect(JSON.stringify(properties)).not.toContain("ad-click-id");
-    // Protocol and application identifiers keep their own policies.
-    expect(properties).toMatchObject({
-      distinct_id: "browser-user-1",
-      $session_id: "session-1",
-      surface: "app",
-    });
-  });
-
-  it("passes click identifiers to the SDK property denylist", () => {
-    const { sdk } = configuredTelemetry();
-    expect(settings(sdk).property_denylist).toEqual(expect.arrayContaining(clickIDs));
-  });
-});
-
-describe("installGlobalErrorCapture", () => {
-  let removeCapture: () => void;
-  afterEach(() => removeCapture());
-
-  async function listen(runtime: EventTarget) {
-    vi.stubGlobal("window", runtime);
-    vi.stubGlobal("document", { cookie: "openpost_analytics=v1:persistent" });
-    vi.stubGlobal("navigator", {});
-    globalSDK.captureException.mockClear();
-    globalSDK.init.mockClear();
-    configureTelemetry(configuredApp);
-    await vi.waitFor(() => expect(globalSDK.init).toHaveBeenCalledOnce());
-    removeCapture = installGlobalErrorCapture();
-    return (message: string, error: Error | null = new Error(message)) => {
-      const event = Object.assign(new Event("error", { cancelable: true }), { message, error });
-      runtime.dispatchEvent(event);
-      return event;
-    };
-  }
-
-  it("drops browser warnings and contentless script errors but keeps real errors", async () => {
-    const runtime = Object.assign(new EventTarget(), {
-      location: { origin: "https://app.postmovo.com", pathname: "/image-editor/[id]" },
-    });
-    const dispatch = await listen(runtime);
-    dispatch("ResizeObserver loop completed with undelivered notifications.", null);
-    dispatch("ResizeObserver loop limit exceeded", null);
-    dispatch("Script error.", null);
-    expect(globalSDK.captureException).not.toHaveBeenCalled();
-
-    dispatch("Script error.");
-    expect(globalSDK.captureException).toHaveBeenCalledOnce();
-    dispatch("Canvas failed");
-    expect(globalSDK.captureException.mock.calls.map(([error]) => error.message)).toEqual([
-      "Script error.",
-      "Canvas failed",
-    ]);
-  });
-
-  it("does not report an error already handled by an earlier listener", async () => {
-    const runtime = new EventTarget();
-    runtime.addEventListener("error", (event) => event.preventDefault(), { once: true });
-    const dispatch = await listen(runtime);
-    expect(dispatch("Importing a module script failed.").defaultPrevented).toBe(true);
-    expect(globalSDK.captureException).not.toHaveBeenCalled();
-    dispatch("Unhandled canvas failure");
-    expect(globalSDK.captureException).toHaveBeenCalledOnce();
-    expect(globalSDK.captureException.mock.calls[0]?.[0].message).toBe("Unhandled canvas failure");
-  });
-});
-
-describe("deployment context", () => {
-  it("restores deployment super-properties after identity resets", () => {
-    const { sdk, subject } = configuredTelemetry();
-    const initialRegisters = sdk.register.mock.calls.length;
-
-    subject.identify("user-1");
-    subject.identify("user-2");
-    subject.resetIdentity();
-
-    expect(sdk.reset).toHaveBeenCalledTimes(2);
-    // One restore per identify plus one per explicit reset.
-    expect(sdk.identify.mock.calls.map(([id]) => id)).toEqual(["user-1", "user-2"]);
-    expect(sdk.register.mock.calls.length).toBe(initialRegisters + 3);
-    expect(sdk.register.mock.calls.at(-1)?.[0]).toMatchObject({
-      surface: "app",
-      environment: "test",
-      revision: "abc123",
-    });
-    // The previous user identity is never restored, only safe deployment context.
-    expect(JSON.stringify(sdk.register.mock.calls.at(-1)?.[0])).not.toContain("user-");
-  });
-
-  it("attaches deployment context to immediate and buffered exceptions", async () => {
-    const { sdk: immediateSDK, subject: immediate } = configuredTelemetry();
-    immediate.captureException(new Error("immediate failure"), {
-      error_boundary: "window_error",
-    });
-    expect(immediateSDK.captureException.mock.calls[0]?.[1]).toMatchObject({
-      error_boundary: "window_error",
-      surface: "app",
-      environment: "test",
-      revision: "abc123",
-    });
-
-    const { sdk, subject, finish } = loadingTelemetry();
-    subject.configure(configuredApp);
-    subject.captureException(new Error("loading failure"));
-    await finish();
-    expect(sdk.captureException).toHaveBeenCalledOnce();
-    expect(sdk.captureException.mock.calls[0]?.[1]).toMatchObject({
-      surface: "app",
-      revision: "abc123",
-    });
-  });
-});
-
-describe("installConsoleErrorBridge", () => {
-  it("forwards logged failures while preserving console output", () => {
-    const capture = vi.fn();
-    const original = vi.fn();
-    const target = { error: original };
-    const uninstall = installConsoleErrorBridge(capture, target);
-
-    const failure = new Error("Failed to load workspaces");
-    target.error(failure);
-    target.error("Failed to save draft:", { draft: 1 });
-
-    expect(original).toHaveBeenCalledTimes(2);
-    expect(original).toHaveBeenNthCalledWith(1, failure);
-    expect(capture).toHaveBeenCalledTimes(2);
-    expect(capture).toHaveBeenNthCalledWith(1, failure, {
-      error_boundary: "console_error",
-    });
-    const synthetic = capture.mock.calls[1]?.[0] as Error;
-    expect(synthetic).toBeInstanceOf(Error);
-    expect(synthetic.message).toBe('Failed to save draft: {"draft":1}');
-    expect(capture.mock.calls[1]?.[1]).toEqual({
-      error_boundary: "console_error",
-    });
-
-    uninstall();
-    expect(target.error).toBe(original);
-  });
-
-  it("preserves the source exception when a logger adds context", () => {
-    const capture = vi.fn();
-    const target = { error: vi.fn() };
-    installConsoleErrorBridge(capture, target);
-    const failure = new DOMException("The cached file changed", "InvalidStateError");
-    target.error("[video-editor:WorkspaceFS]", "createProject failed", failure);
-    expect(capture).toHaveBeenCalledWith(failure, {
-      error_boundary: "console_error",
-    });
-  });
-
-  it("drops benign browser delivery noise but keeps real failures", () => {
-    const capture = vi.fn();
-    const original = vi.fn();
-    const target = { error: original };
-    installConsoleErrorBridge(capture, target);
-
-    target.error("ResizeObserver loop completed with undelivered notifications.");
-    target.error("Script error.");
-    target.error(new Error("ResizeObserver loop completed with undelivered notifications."));
-    expect(capture).not.toHaveBeenCalled();
-    // Console output is always preserved.
-    expect(original).toHaveBeenCalledTimes(3);
-
-    const failure = new Error("Canvas failed");
-    target.error(failure);
-    expect(capture).toHaveBeenCalledOnce();
-    expect(capture).toHaveBeenCalledWith(failure, {
-      error_boundary: "console_error",
-    });
-  });
-
-  it("never loops when telemetry logging itself fails", () => {
-    const original = vi.fn();
-    const target = { error: original };
-    installConsoleErrorBridge((error) => {
-      target.error("telemetry failed", error);
-    }, target);
-    target.error("original failure");
-    expect(original).toHaveBeenCalledTimes(2);
+  it("drops events that carry an unknown property, an address or a token", () => {
+    const { subject, sent, configure } = telemetry("persistent");
+    configure();
+    const page = (value: string) => ({ helpful: true, page: value });
+    subject.capture("docs page rated", { ...page("/docs"), email: "a" } as never);
+    for (const value of ["https://example.com/a", "someone@example.com", "token=abc"])
+      subject.capture("docs page rated", page(value));
+    subject.capture("docs page rated", page("/docs/start"));
+    expect(sent).toEqual(['docs page rated {"helpful":true,"page":"/docs/start"}']);
   });
 });

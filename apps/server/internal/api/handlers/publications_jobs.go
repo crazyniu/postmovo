@@ -18,7 +18,6 @@ import (
 	"github.com/openpost/backend/internal/services/providerreadiness"
 	"github.com/openpost/backend/internal/services/providerwrite"
 	"github.com/openpost/backend/internal/services/publicationauth"
-	"github.com/openpost/backend/internal/telemetry"
 	"github.com/uptrace/bun"
 )
 
@@ -220,17 +219,7 @@ func (h *PublicationHandler) queuePublicationWithRunAtTx(
 			return publicationEnqueueResult{}, err
 		}
 	}
-	result.ActivationID = activation.ID
 	result.ActivationPublicationID = activation.PublicationID
-	if result.NewlyActivated {
-		event := &models.ProductAnalyticsEvent{
-			ID: activation.ID, WorkspaceID: publication.WorkspaceID,
-			Name: telemetry.EventWorkspaceActivated, CreatedAt: now,
-		}
-		if _, err := tx.NewInsert().Model(event).Exec(ctx); err != nil {
-			return publicationEnqueueResult{}, err
-		}
-	}
 	eventType := lifecycle.EventPublishQueued
 	eventMessage := "Publication queued for publishing"
 	if policyMode == publicationauth.PolicyScheduled {

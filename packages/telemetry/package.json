@@ -10,18 +10,11 @@
     "./public-site": {
       "types": "./src/public-site.ts",
       "default": "./src/public-site.ts"
-    },
-    "./events": {
-      "types": "./src/events.ts",
-      "default": "./src/events.ts"
     }
   },
   "scripts": {
     "check": "tsc --noEmit",
     "test": "vitest run"
-  },
-  "dependencies": {
-    "posthog-js": "^1.445.4"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

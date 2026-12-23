@@ -85,12 +85,11 @@ test("scoped setup prepares fresh JS workspaces without server tools or browser 
   assert.match(missing.stderr, /Missing Node.js/);
 });
 
-test("doctor checks the Node.js version required by each site's toolchain", (t) => {
+test("doctor checks the Node.js version the toolchain requires", (t) => {
   const { env, tool } = taskTools(t);
   for (const [scope, version, expected] of [
     ["docs", "18.20.0", "WARN"],
-    ["docs", "20.20.0", "OK"],
-    ["docs", "22.21.0", "WARN"],
+    ["docs", "22.17.0", "OK"],
     ["frontend", "22.16.0", "WARN"],
     ["marketing", "22.17.0", "OK"],
     ["frontend", "24.0.0", "OK"],

@@ -24,13 +24,6 @@ type MastodonServerConfig struct {
 	InstanceURL  string `json:"instance_url"`
 }
 
-// defaultDiagnosticsReceiverURL is the official OpenPost diagnostics
-// receiver. Instances report here unless the operator overrides
-// OPENPOST_DIAGNOSTICS_RECEIVER_URL or disables reporting with
-// OPENPOST_DIAGNOSTICS_ENABLED=false. It is a public endpoint address,
-// not a secret.
-const defaultDiagnosticsReceiverURL = "https://app.postmovo.com/api/v1/diagnostics/ingest"
-
 type Config struct {
 	Zernio ZernioKey `json:"-"`
 	Port   string
@@ -73,7 +66,6 @@ type Config struct {
 	SupportEmail                             string
 	AIAPIKey                                 string
 	AIBaseURL                                string
-	FalAPIKey                                string
 	ContentAIProvider                        string
 	ContentAIRequireZDR                      bool
 	DecisionAIEnabled                        bool
@@ -85,50 +77,27 @@ type Config struct {
 	ImageCaptionProvider                     string
 	ImageCaptionRequireZDR                   bool
 	TextGenerationModel                      string
-	EditorAgentModel                         string
 	WorkflowDecisionModel                    string
 	MemeGeneratorEnabled                     bool
 	MemeGenerationModel                      string
-	ImageEditorEnabled                       bool
-	ImageEditorModelBaseURL                  string
 	StockMediaEnabled                        bool
 	PexelsAPIKey                             string
 	UnsplashAccessKey                        string
 	PixabayAPIKey                            string
-	FeedbackEnabled                          bool
-	FeedbackDestinationURL                   string
-	FeedbackRecipient                        string
-	FeedbackSupportURL                       string
 	DiscordPresenceStreamURL                 string
-	DiagnosticsEnabled                       bool
-	DiagnosticsEnvSet                        bool
-	DiagnosticsReceiverURL                   string
-	// DiagnosticsIngestEnabled gates the public cross-instance ingest
-	// endpoint. It stays off unless the operator runs the official
-	// receiver (Hosted sets it alongside DiagnosticsDiscordWebhookURL).
-	// The webhook URL is a secret: it lives only in the environment and
-	// is never logged, exposed, or committed.
-	DiagnosticsIngestEnabled     bool
-	DiagnosticsDiscordWebhookURL string
-	TelemetryEnabled             bool
-	GoogleAnalyticsID            string
-	PostHogProjectToken          string
-	PostHogAPIHost               string
-	PostHogBrowserHost           string
-	PostHogUIHost                string
-	TelemetryEnvironment         string
-	OIDCIssuer                   string
-	OIDCClientID                 string
-	OIDCClientSecret             string
-	OIDCName                     string
-	OIDCScopes                   []string
-	OIDCJITEnabled               bool
-	OIDCBootstrapAllowlist       []string
-	OIDCBreakGlassEmails         []string
-	GoogleAuthClientID           string
-	GoogleAuthClientSecret       string
-	SupabaseAuthURL              string
-	SupabaseAuthPublishableKey   string
+	GoogleAnalyticsID                        string
+	OIDCIssuer                               string
+	OIDCClientID                             string
+	OIDCClientSecret                         string
+	OIDCName                                 string
+	OIDCScopes                               []string
+	OIDCJITEnabled                           bool
+	OIDCBootstrapAllowlist                   []string
+	OIDCBreakGlassEmails                     []string
+	GoogleAuthClientID                       string
+	GoogleAuthClientSecret                   string
+	SupabaseAuthURL                          string
+	SupabaseAuthPublishableKey               string
 
 	EmailVerificationRequired  bool
 	EmailProvider              string
@@ -231,7 +200,6 @@ func Load() *Config {
 	// (Vite's dev port) regardless of where the binary was actually
 	// deployed.
 	frontendURL := strings.TrimRight(getEnvWithFallbacks("OPENPOST_APP_URL", "http://localhost:8080", "OPENPOST_FRONTEND_URL"), "/")
-	postHogAPIHost := strings.TrimRight(strings.TrimSpace(getEnvDefault("OPENPOST_POSTHOG_API_HOST", "")), "/")
 	encryptionKeyID, encryptionKeyIDErr := getEncryptionKeyringEnvDefault("OPENPOST_ENCRYPTION_KEY_ID", "")
 
 	cfg := &Config{
@@ -243,76 +211,44 @@ func Load() *Config {
 		ProxyAuthSecret:        getEnvDefault("OPENPOST_PROXY_AUTH_SECRET", ""),
 		ProxyAuthWorkspaceName: strings.TrimSpace(getEnvDefault("OPENPOST_PROXY_AUTH_WORKSPACE_NAME", "My Workspace")),
 		// Registration closes after the first account unless the operator sets false.
-		DisableRegistrations:    getEnvBoolWithAliases(true, "OPENPOST_DISABLE_REGISTRATIONS"),
-		OAuthDCR:                getEnvBoolWithAliases(false, "OPENPOST_OAUTH_DYNAMIC_REGISTRATION_ENABLED"),
-		MCPMode:                 getEnvEnum("OPENPOST_MCP_MODE", MCPModeDirect, MCPModeDirect, MCPModeSearch, MCPModeBoth),
-		FrontendURL:             frontendURL,
-		LinkStopIssuance:        getEnvBoolWithAliases(false, "OPENPOST_LINK_STOP_SHARED_ISSUANCE"),
-		LinkSharedHost:          strings.ToLower(strings.TrimSpace(getEnvDefault("OPENPOST_LINK_SHARED_HOST", ""))),
-		LinkCNAME:               strings.ToLower(strings.TrimSpace(getEnvDefault("OPENPOST_LINK_CNAME", ""))),
-		LinkCountryDB:           strings.TrimSpace(getEnvDefault("OPENPOST_LINK_COUNTRY_DB", "")),
-		PublicURL:               strings.TrimRight(strings.TrimSpace(getEnvDefault("OPENPOST_PUBLIC_URL", "")), "/"),
-		UploadURL:               strings.TrimRight(strings.TrimSpace(getEnvDefault("OPENPOST_UPLOAD_URL", "")), "/"),
-		LegalAcceptanceRequired: getEnvBoolWithAliases(false, "OPENPOST_LEGAL_ACCEPTANCE_REQUIRED"),
-		TermsURL:                strings.TrimRight(getEnvDefault("OPENPOST_TERMS_URL", ""), "/"),
-		PrivacyURL:              strings.TrimRight(getEnvDefault("OPENPOST_PRIVACY_URL", ""), "/"),
-		TermsVersion:            getEnvDefault("OPENPOST_TERMS_VERSION", ""),
-		PrivacyVersion:          getEnvDefault("OPENPOST_PRIVACY_VERSION", ""),
-		SupportEmail:            getEnvDefault("OPENPOST_SUPPORT_EMAIL", ""),
-		AIAPIKey:                strings.TrimSpace(getEnvWithFallbacks("OPENPOST_AI_API_KEY", "", "OPENROUTER_API_KEY")),
-		AIBaseURL:               strings.TrimSpace(getEnvDefault("OPENPOST_AI_BASE_URL", "")),
-		FalAPIKey:               strings.TrimSpace(getEnvDefault("FAL_KEY", "")),
-		ContentAIProvider:       strings.TrimSpace(getEnvWithFallbacks("OPENPOST_CONTENT_AI_PROVIDER", "", "OPENPOST_IMAGE_CAPTION_PROVIDER")),
-		ContentAIRequireZDR:     getEnvBoolWithAliases(false, "OPENPOST_CONTENT_AI_REQUIRE_ZDR", "OPENPOST_IMAGE_CAPTION_REQUIRE_ZDR"),
-		DecisionAIEnabled:       getEnvBoolWithAliases(true, "OPENPOST_DECISION_AI_ENABLED"),
-		DecisionModel:           strings.TrimSpace(getEnvWithFallbacks("OPENPOST_DECISION_MODEL", "typesafe/jev-1.13", "OPENPOST_WORKFLOW_DECISION_MODEL")),
-		DecisionAIProvider:      strings.TrimSpace(getEnvDefault("OPENPOST_DECISION_AI_PROVIDER", "")),
-		DecisionAIRequireZDR:    getEnvBoolWithAliases(false, "OPENPOST_DECISION_AI_REQUIRE_ZDR", "OPENPOST_CONTENT_AI_REQUIRE_ZDR", "OPENPOST_IMAGE_CAPTION_REQUIRE_ZDR"),
-		decisionAIRequireZDRSet: isEnvSet("OPENPOST_DECISION_AI_REQUIRE_ZDR"),
-		ImageCaptionModel:       strings.TrimSpace(getEnvDefault("OPENPOST_IMAGE_CAPTION_MODEL", "openai/gpt-6-luna")),
-		ImageCaptionProvider:    strings.TrimSpace(getEnvDefault("OPENPOST_IMAGE_CAPTION_PROVIDER", "")),
-		ImageCaptionRequireZDR:  getEnvBoolWithAliases(false, "OPENPOST_IMAGE_CAPTION_REQUIRE_ZDR"),
-		WorkflowDecisionModel:   strings.TrimSpace(getEnvWithFallbacks("OPENPOST_DECISION_MODEL", "typesafe/jev-1.13", "OPENPOST_WORKFLOW_DECISION_MODEL")),
-		TextGenerationModel:     strings.TrimSpace(getEnvDefault("OPENPOST_TEXT_GENERATION_MODEL", "openai/gpt-6-luna")),
-		EditorAgentModel:        strings.TrimSpace(getEnvDefault("OPENPOST_EDITOR_AGENT_MODEL", "google/gemini-3.8-flash")),
-		MemeGeneratorEnabled:    getEnvBoolWithAliases(true, "OPENPOST_MEME_GENERATOR_ENABLED"),
-		MemeGenerationModel:     strings.TrimSpace(getEnvDefault("OPENPOST_MEME_GENERATION_MODEL", "openai/gpt-6-luna")),
-		ImageEditorEnabled: getEnvBoolWithAliases(
-			true,
-			"OPENPOST_IMAGE_EDITOR_ENABLED",
-			"OPENPOST_STUDIO_ENABLED",
-		),
-		ImageEditorModelBaseURL: strings.TrimRight(
-			getEnvWithFallbacks(
-				"OPENPOST_IMAGE_EDITOR_MODEL_BASE_URL",
-				"/image-editor-models",
-				"OPENPOST_STUDIO_MODEL_BASE_URL",
-			),
-			"/",
-		),
-		StockMediaEnabled:            getEnvBoolWithAliases(false, "OPENPOST_STOCK_MEDIA_ENABLED"),
-		PexelsAPIKey:                 strings.TrimSpace(getEnvDefault("OPENPOST_PEXELS_API_KEY", "")),
-		UnsplashAccessKey:            strings.TrimSpace(getEnvDefault("OPENPOST_UNSPLASH_ACCESS_KEY", "")),
-		PixabayAPIKey:                strings.TrimSpace(getEnvDefault("OPENPOST_PIXABAY_API_KEY", "")),
-		FeedbackEnabled:              getEnvBoolWithAliases(false, "OPENPOST_FEEDBACK_ENABLED"),
-		FeedbackDestinationURL:       getEnvDefault("OPENPOST_FEEDBACK_DESTINATION_URL", ""),
-		FeedbackRecipient:            getEnvDefault("OPENPOST_FEEDBACK_RECIPIENT", ""),
-		FeedbackSupportURL:           getEnvDefault("OPENPOST_FEEDBACK_SUPPORT_URL", ""),
-		DiscordPresenceStreamURL:     strings.TrimSpace(getEnvDefault("OPENPOST_DISCORD_PRESENCE_STREAM_URL", "")),
-		DiagnosticsEnabled:           getEnvBoolWithAliases(true, "OPENPOST_DIAGNOSTICS_ENABLED"),
-		DiagnosticsEnvSet:            isEnvSet("OPENPOST_DIAGNOSTICS_ENABLED"),
-		DiagnosticsReceiverURL:       strings.TrimRight(strings.TrimSpace(getEnvDefault("OPENPOST_DIAGNOSTICS_RECEIVER_URL", defaultDiagnosticsReceiverURL)), "/"),
-		DiagnosticsIngestEnabled:     getEnvBoolWithAliases(false, "OPENPOST_DIAGNOSTICS_INGEST_ENABLED"),
-		DiagnosticsDiscordWebhookURL: strings.TrimSpace(getEnvDefault("OPENPOST_DIAGNOSTICS_DISCORD_WEBHOOK_URL", "")),
-		TelemetryEnabled:             getEnvBoolWithAliases(false, "OPENPOST_TELEMETRY_ENABLED"),
-		GoogleAnalyticsID:            strings.TrimSpace(getEnvDefault("OPENPOST_GOOGLE_ANALYTICS_ID", "")),
-		PostHogProjectToken:          strings.TrimSpace(getEnvDefault("OPENPOST_POSTHOG_PROJECT_TOKEN", "")),
-		PostHogAPIHost:               postHogAPIHost,
-		PostHogBrowserHost: strings.TrimRight(strings.TrimSpace(
-			getEnvDefault("OPENPOST_POSTHOG_BROWSER_HOST", postHogAPIHost),
-		), "/"),
-		PostHogUIHost:              strings.TrimRight(strings.TrimSpace(getEnvDefault("OPENPOST_POSTHOG_UI_HOST", "")), "/"),
-		TelemetryEnvironment:       strings.TrimSpace(getEnvDefault("OPENPOST_TELEMETRY_ENVIRONMENT", Edition)),
+		DisableRegistrations:       getEnvBoolWithAliases(true, "OPENPOST_DISABLE_REGISTRATIONS"),
+		OAuthDCR:                   getEnvBoolWithAliases(false, "OPENPOST_OAUTH_DYNAMIC_REGISTRATION_ENABLED"),
+		MCPMode:                    getEnvEnum("OPENPOST_MCP_MODE", MCPModeDirect, MCPModeDirect, MCPModeSearch, MCPModeBoth),
+		FrontendURL:                frontendURL,
+		LinkStopIssuance:           getEnvBoolWithAliases(false, "OPENPOST_LINK_STOP_SHARED_ISSUANCE"),
+		LinkSharedHost:             strings.ToLower(strings.TrimSpace(getEnvDefault("OPENPOST_LINK_SHARED_HOST", ""))),
+		LinkCNAME:                  strings.ToLower(strings.TrimSpace(getEnvDefault("OPENPOST_LINK_CNAME", ""))),
+		LinkCountryDB:              strings.TrimSpace(getEnvDefault("OPENPOST_LINK_COUNTRY_DB", "")),
+		PublicURL:                  strings.TrimRight(strings.TrimSpace(getEnvDefault("OPENPOST_PUBLIC_URL", "")), "/"),
+		UploadURL:                  strings.TrimRight(strings.TrimSpace(getEnvDefault("OPENPOST_UPLOAD_URL", "")), "/"),
+		LegalAcceptanceRequired:    getEnvBoolWithAliases(false, "OPENPOST_LEGAL_ACCEPTANCE_REQUIRED"),
+		TermsURL:                   strings.TrimRight(getEnvDefault("OPENPOST_TERMS_URL", ""), "/"),
+		PrivacyURL:                 strings.TrimRight(getEnvDefault("OPENPOST_PRIVACY_URL", ""), "/"),
+		TermsVersion:               getEnvDefault("OPENPOST_TERMS_VERSION", ""),
+		PrivacyVersion:             getEnvDefault("OPENPOST_PRIVACY_VERSION", ""),
+		SupportEmail:               getEnvDefault("OPENPOST_SUPPORT_EMAIL", ""),
+		AIAPIKey:                   strings.TrimSpace(getEnvWithFallbacks("OPENPOST_AI_API_KEY", "", "OPENROUTER_API_KEY")),
+		AIBaseURL:                  strings.TrimSpace(getEnvDefault("OPENPOST_AI_BASE_URL", "")),
+		ContentAIProvider:          strings.TrimSpace(getEnvWithFallbacks("OPENPOST_CONTENT_AI_PROVIDER", "", "OPENPOST_IMAGE_CAPTION_PROVIDER")),
+		ContentAIRequireZDR:        getEnvBoolWithAliases(false, "OPENPOST_CONTENT_AI_REQUIRE_ZDR", "OPENPOST_IMAGE_CAPTION_REQUIRE_ZDR"),
+		DecisionAIEnabled:          getEnvBoolWithAliases(true, "OPENPOST_DECISION_AI_ENABLED"),
+		DecisionModel:              strings.TrimSpace(getEnvWithFallbacks("OPENPOST_DECISION_MODEL", "typesafe/jev-1.13", "OPENPOST_WORKFLOW_DECISION_MODEL")),
+		DecisionAIProvider:         strings.TrimSpace(getEnvDefault("OPENPOST_DECISION_AI_PROVIDER", "")),
+		DecisionAIRequireZDR:       getEnvBoolWithAliases(false, "OPENPOST_DECISION_AI_REQUIRE_ZDR", "OPENPOST_CONTENT_AI_REQUIRE_ZDR", "OPENPOST_IMAGE_CAPTION_REQUIRE_ZDR"),
+		decisionAIRequireZDRSet:    isEnvSet("OPENPOST_DECISION_AI_REQUIRE_ZDR"),
+		ImageCaptionModel:          strings.TrimSpace(getEnvDefault("OPENPOST_IMAGE_CAPTION_MODEL", "openai/gpt-6-luna")),
+		ImageCaptionProvider:       strings.TrimSpace(getEnvDefault("OPENPOST_IMAGE_CAPTION_PROVIDER", "")),
+		ImageCaptionRequireZDR:     getEnvBoolWithAliases(false, "OPENPOST_IMAGE_CAPTION_REQUIRE_ZDR"),
+		WorkflowDecisionModel:      strings.TrimSpace(getEnvWithFallbacks("OPENPOST_DECISION_MODEL", "typesafe/jev-1.13", "OPENPOST_WORKFLOW_DECISION_MODEL")),
+		TextGenerationModel:        strings.TrimSpace(getEnvDefault("OPENPOST_TEXT_GENERATION_MODEL", "openai/gpt-6-luna")),
+		MemeGeneratorEnabled:       getEnvBoolWithAliases(true, "OPENPOST_MEME_GENERATOR_ENABLED"),
+		MemeGenerationModel:        strings.TrimSpace(getEnvDefault("OPENPOST_MEME_GENERATION_MODEL", "openai/gpt-6-luna")),
+		StockMediaEnabled:          getEnvBoolWithAliases(false, "OPENPOST_STOCK_MEDIA_ENABLED"),
+		PexelsAPIKey:               strings.TrimSpace(getEnvDefault("OPENPOST_PEXELS_API_KEY", "")),
+		UnsplashAccessKey:          strings.TrimSpace(getEnvDefault("OPENPOST_UNSPLASH_ACCESS_KEY", "")),
+		PixabayAPIKey:              strings.TrimSpace(getEnvDefault("OPENPOST_PIXABAY_API_KEY", "")),
+		DiscordPresenceStreamURL:   strings.TrimSpace(getEnvDefault("OPENPOST_DISCORD_PRESENCE_STREAM_URL", "")),
+		GoogleAnalyticsID:          strings.TrimSpace(getEnvDefault("OPENPOST_GOOGLE_ANALYTICS_ID", "")),
 		ConnectorsFile:             strings.TrimSpace(os.Getenv("OPENPOST_CONNECTORS_FILE")),
 		OIDCIssuer:                 strings.TrimSpace(getEnvDefault("OPENPOST_OIDC_ISSUER", "")),
 		OIDCClientID:               strings.TrimSpace(getEnvDefault("OPENPOST_OIDC_CLIENT_ID", "")),
@@ -960,9 +896,7 @@ func warnOnPlaceholderURL(cfg *Config) {
 }
 
 // isEnvSet reports whether an explicit environment choice exists for key,
-// either directly or through its _FILE companion. Diagnostics uses it so an
-// explicit OPENPOST_DIAGNOSTICS_ENABLED=false always wins over stored
-// settings, even though the default is also disabled.
+// either directly or through its _FILE companion.
 func isEnvSet(key string) bool {
 	if _, _, ok := getEnvValue(key); ok {
 		return true

@@ -1,10 +1,9 @@
 <script lang="ts">
-	import { captureClientException } from '@openpost/telemetry';
 	import { isApplePlatform } from '#lib/shortcuts.ts';
 	import { commandPalette } from './palette-store.svelte';
 
 	interface Props {
-		/** The signed-in shell is mounted, so Preferences and Feedback can open. */
+		/** The signed-in shell is mounted, so Preferences can open. */
 		shellDialogs: boolean;
 	}
 
@@ -21,7 +20,7 @@
 			.catch((error) => {
 				loadRequested = false;
 				commandPalette.close();
-				captureClientException(error, { error_boundary: 'command_palette' });
+				console.error(error);
 			});
 	});
 

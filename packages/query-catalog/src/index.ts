@@ -11,7 +11,6 @@ export * from "./caller-abort";
 export * from "./developer";
 export * from "./errors";
 export * from "./external-applications";
-export * from "./feedback";
 export * from "./inbox";
 export * from "./invitations";
 export * from "./keys";

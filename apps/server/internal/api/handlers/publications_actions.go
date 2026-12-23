@@ -4,7 +4,6 @@ import (
 	"context"
 	"database/sql"
 	"errors"
-	"log"
 	"net/http"
 	"reflect"
 	"strings"
@@ -23,7 +22,6 @@ import (
 	publicationservice "github.com/openpost/backend/internal/services/publications"
 	"github.com/openpost/backend/internal/services/usage"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
-	"github.com/openpost/backend/internal/telemetry"
 	"github.com/uptrace/bun"
 )
 
@@ -126,13 +124,12 @@ func (h *PublicationHandler) schedulePublication(api huma.API) {
 			return nil, err
 		}
 		var result publicationEnqueueResult
-		replayed := false
 		if strings.TrimSpace(input.IdempotencyKey) != "" {
 			request, requestErr := mutationIdempotencyRequest(ctx, "", "schedule-publication", input.IdempotencyKey)
 			if requestErr != nil {
 				return nil, requestErr
 			}
-			result, replayed, err = h.publicationApplication().ScheduleIdempotent(
+			result, err = h.publicationApplication().ScheduleIdempotent(
 				ctx, userID, input.PathID, input.Body.ExpectedRevision, intent, request,
 			)
 		} else {
@@ -142,9 +139,6 @@ func (h *PublicationHandler) schedulePublication(api huma.API) {
 		}
 		if err != nil {
 			return nil, publicationMutationHTTPError(err, "failed to enqueue publication")
-		}
-		if !replayed {
-			h.capturePublicationEvent(ctx, telemetry.EventPublicationScheduled, userID, input.PathID, result.JobID)
 		}
 		return enqueueActionMessage("publication scheduled", input.PathID, result), nil
 	})
@@ -284,13 +278,12 @@ func (h *PublicationHandler) publishNow(api huma.API) {
 			return nil, err
 		}
 		var result publicationEnqueueResult
-		replayed := false
 		if strings.TrimSpace(input.IdempotencyKey) != "" {
 			request, requestErr := mutationIdempotencyRequest(ctx, "", "publish-publication-now", input.IdempotencyKey)
 			if requestErr != nil {
 				return nil, requestErr
 			}
-			result, replayed, err = h.publicationApplication().PublishNowIdempotent(
+			result, err = h.publicationApplication().PublishNowIdempotent(
 				ctx, userID, input.PathID, input.Body.ExpectedRevision, intent, request,
 			)
 		} else {
@@ -301,67 +294,8 @@ func (h *PublicationHandler) publishNow(api huma.API) {
 		if err != nil {
 			return nil, publicationMutationHTTPError(err, "failed to enqueue publication")
 		}
-		if !replayed {
-			h.capturePublicationEvent(ctx, telemetry.EventPublicationQueued, userID, input.PathID, result.JobID)
-		}
 		return enqueueActionMessage("publication queued", input.PathID, result), nil
 	})
-}
-
-func (h *PublicationHandler) captureActivationEvent(ctx context.Context, userID, workspaceID string, result publicationEnqueueResult) {
-	if !result.NewlyActivated || h.telemetry == nil {
-		return
-	}
-	if err := h.telemetry.Capture(ctx, telemetry.Event{
-		Name:        telemetry.EventWorkspaceActivated,
-		DistinctID:  userID,
-		WorkspaceID: workspaceID,
-		UUID:        result.ActivationID,
-	}); err != nil {
-		log.Printf("Failed to enqueue Workspace Activation telemetry: %v", err)
-	}
-}
-
-func (h *PublicationHandler) capturePublicationEvent(
-	ctx context.Context,
-	eventName string,
-	userID string,
-	publicationID string,
-	jobID string,
-) {
-	if h.telemetry == nil {
-		return
-	}
-	publication := new(models.Publication)
-	if err := h.db.NewSelect().Model(publication).
-		Column("workspace_id", "intent", "content_profile").
-		Where("id = ?", publicationID).
-		Scan(ctx); err != nil {
-		log.Printf("Failed to load publication telemetry context: %v", err)
-		return
-	}
-	destinationCount, err := h.db.NewSelect().Model((*models.Rendition)(nil)).
-		Where("publication_id = ?", publicationID).
-		Count(ctx)
-	if err != nil {
-		log.Printf("Failed to count publication telemetry destinations: %v", err)
-		return
-	}
-	if err := h.telemetry.Capture(ctx, telemetry.Event{
-		Name:        eventName,
-		DistinctID:  userID,
-		WorkspaceID: publication.WorkspaceID,
-		UUID:        jobID,
-		Properties: map[string]any{
-			"publication_id":    publicationID,
-			"job_id":            jobID,
-			"intent":            publication.Intent,
-			"content_profile":   publication.ContentProfile,
-			"destination_count": destinationCount,
-		},
-	}); err != nil {
-		log.Printf("Failed to enqueue publication telemetry: %v", err)
-	}
 }
 
 func (h *PublicationHandler) retryRendition(api huma.API) {

@@ -1,20 +1,12 @@
 import type { HandleClientError } from '@sveltejs/kit/hooks';
 
-import { installMaintainerDiagnosticsCapture } from '#lib/diagnostics-report.ts';
 import { installCryptoRandomUUID } from '#lib/crypto-random-uuid.ts';
 import { configureProfiling } from '#lib/performance/profiling.ts';
 import { applyDocumentLocale } from '#lib/i18n.ts';
 import { getLocale } from '#lib/paraglide/runtime.js';
 import { m } from '#lib/paraglide/messages.js';
 import { loadTranslations } from '#lib/postmovo/translations.ts';
-import {
-	captureClientException,
-	chunkFailureDiagnostics,
-	createChunkRecovery,
-	installGlobalErrorCapture
-} from '@openpost/telemetry';
-
-type ErrorCaptureInstaller = () => () => void;
+import { createChunkRecovery } from '@openpost/telemetry';
 
 function createAppChunkRecovery() {
 	return createChunkRecovery({
@@ -47,7 +39,6 @@ function createAppChunkRecovery() {
 
 let chunkRecovery = createAppChunkRecovery();
 let uninstallChunkRecovery: (() => void) | null = null;
-let uninstallErrorCapture: (() => void) | null = null;
 let uninstallStartupFallback: (() => void) | null = null;
 let appStarted = false;
 
@@ -89,16 +80,14 @@ function installStartupFallback(): () => void {
 	return () => window.removeEventListener('unhandledrejection', onRejection);
 }
 
-export function initializeClientErrors(installErrorCapture: ErrorCaptureInstaller) {
+export function initializeClientErrors() {
 	uninstallChunkRecovery?.();
-	uninstallErrorCapture?.();
 	uninstallStartupFallback?.();
 	// A fresh controller per initialization keeps single-flight state scoped
 	// to its listeners; the persisted attempt budget still carries over.
 	chunkRecovery = createAppChunkRecovery();
 	uninstallChunkRecovery = chunkRecovery.install();
 	uninstallStartupFallback = installStartupFallback();
-	uninstallErrorCapture = installErrorCapture();
 }
 
 export function markHealthyNavigation() {
@@ -133,12 +122,7 @@ async function init() {
 	applyDocumentLocale(locale);
 	configureProfiling({ enabled: new URLSearchParams(location.search).get('profile') === '1' });
 	installCryptoRandomUUID();
-	initializeClientErrors(installGlobalErrorCapture);
-	// Maintainer diagnostics ride a separate channel to the viewer's own
-	// instance: uncaught failures arrive as normalized codes and locations,
-	// never message text, and only when the instance switch is on and no
-	// browser privacy signal refuses.
-	installMaintainerDiagnosticsCapture();
+	initializeClientErrors();
 	if (import.meta.env.DEV && new URLSearchParams(location.search).get('renderScan') === '1') {
 		void import('#lib/performance/render-scan.ts');
 	}
@@ -150,16 +134,11 @@ export { init };
 
 export const handleError: HandleClientError = ({ kind, error }) => {
 	// SvelteKit 3 also reports expected `error(...)` results here. Only
-	// unexpected failures are captured, and a missing route is not one.
+	// unexpected failures count, and a missing route is not one.
 	if (kind === 'app') return;
-	const status = kind === 'framework' ? error.status : 500;
-	if (status === 404) return;
+	if (kind === 'framework' && error.status === 404) return;
+	console.error(error);
 	// Route boundary-only failures (for example a rejected route import that
 	// never reaches a global listener) through the same bounded recovery.
 	void chunkRecovery.recover(error);
-	captureClientException(error, {
-		error_boundary: 'sveltekit',
-		status,
-		...chunkFailureDiagnostics(error)
-	});
 };

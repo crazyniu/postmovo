@@ -19,18 +19,16 @@ import (
 	"github.com/openpost/backend/internal/services/apitokens"
 	"github.com/openpost/backend/internal/services/entitlements"
 	"github.com/openpost/backend/internal/services/postmovoplans"
-	"github.com/openpost/backend/internal/telemetry"
 	"github.com/openpost/backend/internal/testdb"
 	"github.com/stretchr/testify/require"
 	"github.com/uptrace/bun"
 )
 
 type workspaceTestServer struct {
-	echo     *echo.Echo
-	db       *bun.DB
-	api      huma.API
-	handler  *WorkspaceHandler
-	recorder *telemetry.MemoryRecorder
+	echo    *echo.Echo
+	db      *bun.DB
+	api     huma.API
+	handler *WorkspaceHandler
 }
 
 func TestWorkspaceSettingsRejectInvertedComposerRangeWithoutSaving(t *testing.T) {
@@ -69,8 +67,6 @@ func newWorkspaceTestServerWithAuthenticator(t *testing.T, entitlement entitleme
 	api := humaecho.NewV4WithGroup(e, e.Group("/api/v1"), huma.DefaultConfig("Test", "1.0.0"))
 	handler := NewWorkspaceHandler(db, authenticator, entitlement)
 	handler.SetFrontendURL("https://app.openpost.test")
-	recorder := &telemetry.MemoryRecorder{}
-	handler.SetTelemetry(recorder)
 	handler.CreateWorkspace(api)
 	handler.ListWorkspaceTeam(api)
 	handler.CreateWorkspaceInvitation(api)
@@ -86,7 +82,7 @@ func newWorkspaceTestServerWithAuthenticator(t *testing.T, entitlement entitleme
 	handler.GetWorkspaceSetup(api)
 	handler.StartWorkspaceComposition(api)
 
-	return &workspaceTestServer{echo: e, db: db, api: api, handler: handler, recorder: recorder}
+	return &workspaceTestServer{echo: e, db: db, api: api, handler: handler}
 }
 
 // browserSessionTestAuthenticator signs "web-token" in as user-1 from a
@@ -99,7 +95,7 @@ func browserSessionTestAuthenticator() middleware.Authenticator {
 	}
 }
 
-func TestWorkspaceCompositionTelemetryStaysWorkspaceScoped(t *testing.T) {
+func TestWorkspaceCompositionClaimStaysWorkspaceScoped(t *testing.T) {
 	t.Parallel()
 
 	srv := newWorkspaceTestServer(t, entitlements.NewSelfHostedService())
@@ -114,15 +110,14 @@ func TestWorkspaceCompositionTelemetryStaysWorkspaceScoped(t *testing.T) {
 	require.Equal(t, http.StatusOK, first.Code, first.Body.String())
 	second := srv.postJSON(t, "/api/v1/workspaces/ws-2/setup/composition", map[string]any{"signal": "media", "origin_key": "origin-signal-0002"}, "web-token")
 	require.Equal(t, http.StatusOK, second.Code, second.Body.String())
-	require.Len(t, srv.recorder.Events, 2)
-	require.Equal(t, "ws-1", srv.recorder.Events[0].WorkspaceID)
-	require.Equal(t, "composition:ws-1", srv.recorder.Events[0].UUID)
-	require.Equal(t, "ws-2", srv.recorder.Events[1].WorkspaceID)
-	require.Equal(t, "composition:ws-2", srv.recorder.Events[1].UUID)
+	var claims []models.WorkspaceFirstComposition
+	require.NoError(t, srv.db.NewSelect().Model(&claims).Order("workspace_id").Scan(ctx))
+	require.Len(t, claims, 2)
+	require.Equal(t, "origin-signal-0001", claims[0].OriginKey)
+	require.Equal(t, "origin-signal-0002", claims[1].OriginKey)
 
 	denied := srv.postJSON(t, "/api/v1/workspaces/ws-1/setup/composition", map[string]any{"signal": "text", "origin_key": "origin-signal-0001"}, "other-workspace-token")
 	require.Equal(t, http.StatusForbidden, denied.Code, denied.Body.String())
-	require.Len(t, srv.recorder.Events, 2)
 }
 
 func TestWorkspaceSetupHidesActionsFromViewersAndRejectsScopedTokens(t *testing.T) {

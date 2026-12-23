@@ -12,7 +12,7 @@ import {
 	mediaStorageQueryOptions,
 	runWithCallerAbort
 } from '@openpost/query-catalog';
-import { applyAPIRequestHeaders, client } from '#lib/api/client.ts';
+import { client } from '#lib/api/client.ts';
 import type { components } from '#lib/api/types.js';
 import type { StockMediaProvenance } from '#lib/stock-media.ts';
 import { m } from '#lib/paraglide/messages.js';
@@ -62,7 +62,6 @@ export function createMediaQueryAPI(
 				request: async (requestSignal) => {
 					const response = await rawFetch(`/api/v1/media/metadata?${params.toString()}`, {
 						credentials: 'include',
-						headers: applyAPIRequestHeaders(new Headers()),
 						signal: requestSignal
 					});
 					if (!response.ok) {

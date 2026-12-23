@@ -1,5 +1,5 @@
 ---
-description: Compare provider setup, implemented formats, account requirements, limits, and live-verification needs.
+description: Compare provider setup, implemented formats, account requirements, limits, and common problems.
 ---
 
 # Providers
@@ -8,7 +8,7 @@ OAuth and social app setup cause many connection errors. Use this guide as you t
 
 ## Current social network connections
 
-The table below is an implementation and setup inventory. It is not a Hosted service readiness claim. The Accounts page reads `GET /api/v1/accounts/providers`, which now uses the same evidence-based projection as scheduling and the publisher instead of treating adapter registration as availability.
+What each network needs before people can connect it.
 
 | Network         | Sign-in method                | Server setup                                    | Status       | Notes                                                                                  |
 | --------------- | ----------------------------- | ----------------------------------------------- | ------------ | -------------------------------------------------------------------------------------- |
@@ -21,23 +21,16 @@ The table below is an implementation and setup inventory. It is not a Hosted ser
 | Instagram       | Meta OAuth                    | Provider app registry                           | Configurable | Business or Creator account; public media URL required.                                |
 | TikTok          | OAuth 2.0                     | Provider app registry                           | Configurable | Video and photo paths; provider approval and public media required.                    |
 | YouTube         | Google OAuth                  | Provider app registry                           | Configurable | One-video upload with configurable privacy; live verification recommended.             |
-| Pinterest       | OAuth 2.0                     | Standard-access provider app                    | Unavailable  | Development and certification paths only; no public Hosted claim.                      |
-| Google Business | Google OAuth                  | Google-approved provider app                    | Unavailable  | Development and certification paths only; no public Hosted claim.                      |
-| Telegram        | Instance-owned bot            | Bot token, username, and webhook secret         | Unavailable  | Bot mode stays gated until current live certification.                                 |
+| Pinterest       | OAuth 2.0                     | Standard-access provider app                    | Configurable | See [Pinterest](pinterest.md).                                                         |
+| Google Business | Google OAuth                  | Google-approved provider app                    | Configurable | See [Google Business](googlebusiness.md).                                              |
+| Telegram        | Instance-owned bot            | Bot token, username, and webhook secret         | Configurable | See [Telegram](telegram.md).                                                           |
 | Discord         | OAuth bot or incoming webhook | Bot application for OAuth bot mode              | Built-in     | Users can connect a bot guild or webhook; text and streamed attachments are supported. |
 | Slack           | Bot token and channel ID      | None                                            | Built-in     | Direct setup requires both instance and workspace admin access.                        |
 | dev/null        | SSH private key               | None                                            | Built-in     | Users connect with username + private key; commits are signed on their GitHub account. |
 
-Start with one network. Check that its callback works before you add another. A configured app may still need approval, a valid account grant, current local and live proof, an allowed policy mode, and an enabled runtime control.
+Start with one network. Check that its callback works before you add another. A configured app may still need the network's approval and a valid account grant.
 
-Working code and app keys do not prove that a real account can publish each post type. Use the [Provider Readiness and Launch Gate](../operations/provider-launch-matrix.md) to inspect the mechanically enforced evidence model.
-
-<!-- provider-certification:begin -->
-
-No posting option has passed our final live check on OpenPost Hosted yet.
-
-A social app can appear in OpenPost before it is ready for real accounts.
-<!-- provider-certification:end -->
+Working code and app keys do not prove that a real account can publish each post type. Publish a test post of each type before you rely on it.
 
 Social app keys come from the deployment: older environment variables, or `OPENPOST_PROVIDER_APPS` JSON and its `_FILE` form.
 
@@ -49,22 +42,22 @@ If connection or publishing fails, use [Provider Troubleshooting](troubleshootin
 
 ## Publishing through Zernio
 
-You need a [Zernio account](https://zernio.link/rodrigo-dias) (affiliate link) to create a key.
+You need a [Zernio account](https://zernio.com) to create a key.
 
 The tables on this page describe direct connections. On Hosted and self-hosted instances, an instance admin can configure [one Zernio key](../configuration/environment-variables.md#zernio-publishing), a profile and allowed networks for a workspace they administer. Members with connection rights choose **Continue with Zernio** and authorize the destination in their browser. The OpenPost server verifies the sign-in with Zernio. The account keeps its network name and reports `publishing_backend: "zernio"`. Each destination uses the matching connection for delivery. OpenPost records success after Zernio confirms that destination.
 
 - Facebook Pages, Threads, LinkedIn, X, Google Business and Discord support text or a single JPEG or PNG. Existing Bluesky and Telegram connections have the same limits. Use direct connections for new Bluesky and Telegram accounts.
 - Instagram and Pinterest require one image. Pinterest also requires a board ID.
 - YouTube and TikTok require one MP4 and an explicit audience or visibility choice.
-- Slack supports channel text through Zernio or a [direct bot connection](https://postmovo.com/docs/self-hosting/integrations/slack).
+- Slack supports channel text through Zernio or a direct bot connection.
 - Existing Snapchat connections support Saved Story photos and Spotlight videos on eligible Public Profiles. Snap currently blocks new Zernio connections.
 - WhatsApp Business supports message replies only, within the 24-hour service window.
 
-OpenPost uploads files directly. Analytics, comments, reviews and messages are opt-in per account. Post imports require a supported direct connection and include only posts published after you enable imports. See [Zernio setup and format limits](https://postmovo.com/docs/self-hosting/integrations/zernio).
+OpenPost uploads files directly. Analytics, comments, reviews and messages are opt-in per account. Post imports require a supported direct connection and include only posts published after you enable imports.
 
 ## Support matrix
 
-This matrix reflects implemented OpenPost code paths, not the full theoretical capability of each provider API and not current Hosted service certification.
+What the code can publish. The network's own review and the account type may allow less.
 
 | Platform        | Text posts | Image posts | Threads / replies           | Scheduled posts | Video posts                                                     | Account versions | Analytics                                            |
 | --------------- | ---------- | ----------- | --------------------------- | --------------- | --------------------------------------------------------------- | ---------------- | ---------------------------------------------------- |
@@ -89,7 +82,7 @@ Comments and replies are available for X, Mastodon, Bluesky, LinkedIn, Threads, 
 
 ## Implementation limits
 
-Use this table when checking implemented formats and safe provider limits. An implementation is not a Hosted service certification claim. App review, the right account type, public media links, runtime controls, and current local and live tests remain separate gates. Limits were reviewed against official provider documentation on 2026-08-03. Connected-account or instance limits override these safe defaults where OpenPost can resolve them.
+Use this table when checking implemented formats and safe provider limits. Limits were reviewed against official provider documentation on 2026-08-03. Connected-account or instance limits override these safe defaults where OpenPost can resolve them.
 
 | Provider         | Text implementation                                   | Image implementation                              | Video implementation                                                                                                 | Threading implementation                                 | Scheduling  | Variants    |
 | ---------------- | ----------------------------------------------------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ----------- | ----------- |
@@ -102,9 +95,9 @@ Use this table when checking implemented formats and safe provider limits. An im
 | Instagram        | No text-only path                                     | Single image and carousel paths                   | Reels for Business and Creator accounts; live-account verification is still recommended                              | Comment replies and Story paths for implemented settings | Implemented | Implemented |
 | TikTok           | No text-only path                                     | 1-35 JPEG/WebP photos, up to 20 MB each           | One MP4 or MOV up to 10 minutes and 4 GB through Direct Post or inbox/upload; app review still applies               | No threading path                                        | Implemented | Implemented |
 | YouTube          | No text-only path                                     | Thumbnail only                                    | Short and Video uploads with privacy, category, title, description, and resumable upload                             | Comment replies and moderation                           | Implemented | Implemented |
-| Pinterest        | Certification-only code path                          | One to five images                                | One resumable MP4 video; Standard access and current live certification are required                                 | No threading path                                        | Gated       | Gated       |
-| Google Business  | Certification-only code path; 1500 characters         | One JPEG/PNG photo by public URL                  | No video path; photo only                                                                                            | No threading path                                        | Gated       | Gated       |
-| Telegram bot     | Certification-only code path                          | Photos, documents, and media groups               | Video and media groups through the instance bot; every operation remains publicly gated                              | Visible ordered caption-overflow follow-up               | Gated       | Gated       |
+| Pinterest        | Implemented                                           | One to five images                                | One resumable MP4 video                                                                                              | No threading path                                        | Implemented | Implemented |
+| Google Business  | 1500 characters                                       | One JPEG/PNG photo by public URL                  | No video path; photo only                                                                                            | No threading path                                        | Implemented | Implemented |
+| Telegram bot     | Implemented                                           | Photos, documents, and media groups               | Video and media groups                                                                                               | Visible ordered caption-overflow follow-up               | Implemented | Implemented |
 | Discord Webhooks | Implemented                                           | Up to 10 file attachments                         | MP4, MOV, or WebM; OpenPost uses Discord's safe 10 MiB default because the actual limit can vary                     | Reply references between segments                        | Implemented | Implemented |
 | dev/null         | 3-4,000 characters                                    | Up to 3 JPEG/PNG/WebP images, 10 MB each          | No video path                                                                                                        | Replies                                                  | Implemented | Implemented |
 
@@ -130,9 +123,9 @@ A platform can offer a feature while OpenPost still marks its implementation mis
 - **Instagram:** Use provider key `instagram`. Direct login connects a Business or Creator account through Instagram or a linked Facebook Page. It supports one image, carousels, Stories, Reels, and comment replies. Account access and live tests still apply.
 - **TikTok:** Use provider key `tiktok`. OpenPost supports direct and inbox video uploads plus photo posts through public HTTPS media links. App review and live tests still apply.
 - **YouTube:** Use provider key `youtube`. OpenPost connects a selected channel, uploads one video with privacy, title, description, thumbnail, and playlist settings, and supports comment replies and moderation. Test a live channel before you rely on it.
-- **Pinterest:** The adapter remains publicly unavailable until Standard access and current live certification exist. See the [Pinterest boundary](pinterest.md).
-- **Google Business:** Use provider key `googlebusiness`. OpenPost connects a selected location and supports STANDARD, EVENT, and OFFER local posts with durable reconciliation. The adapter remains publicly unavailable until Google API access and current live certification exist. See the [Google Business boundary](googlebusiness.md).
-- **Telegram:** Bot mode remains publicly unavailable until current live certification exists for each operation. See the [Telegram bot boundary](telegram.md).
+- **Pinterest:** Needs Standard access for real Pins. See [Pinterest](pinterest.md).
+- **Google Business:** Use provider key `googlebusiness`. OpenPost connects a selected location and supports STANDARD, EVENT, and OFFER local posts with durable reconciliation. It needs Google's approval of the APIs. See [Google Business](googlebusiness.md).
+- **Telegram:** One bot for the whole instance. See [Telegram](telegram.md).
 - **Discord:** Connect an incoming webhook URL or an instance-configured OAuth bot. OpenPost streams attachments and uses a safe 10 MiB file limit because Discord's actual limit can vary by server and account.
 - **WordPress, DEV, Hashnode, Nostr and listmonk:** No operator setup. Customers paste their own credential: a WordPress application password, a DEV API key, a Hashnode access token (writing needs a blog on Hashnode Pro), a Nostr private key or a listmonk API token. DEV, Hashnode and listmonk take text only, because PostMovo's media links expire.
 - **Tumblr, Twitch, Kick and Dribbble:** Register an OAuth application with the network and use provider keys `tumblr`, `twitch`, `kick` and `dribbble` with redirect URI `/api/v1/accounts/<provider>/callback`. Twitch and Kick send messages to the connected account's own chat. Dribbble needs an account that may upload shots. Live tests still apply.

@@ -13,9 +13,7 @@ go test -tags dev -count=1 -json \
   ./internal/database \
   ./internal/queue \
   ./internal/services/apitokens \
-  ./internal/services/billing \
   ./internal/services/credentialguard \
-  ./internal/services/feedback \
   ./internal/services/medialifecycle \
   ./internal/services/mediastore \
   ./internal/services/providerwrite \

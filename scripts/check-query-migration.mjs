@@ -76,12 +76,6 @@ const imperativeReadAllowlist = [
     reason: "one-shot runtime initialization applied to the telemetry module",
   },
   {
-    file: "apps/web/src/lib/diagnostics-report.ts",
-    endpoint: "/diagnostics/public-config",
-    count: 1,
-    reason: "one-shot privacy gate for uncaught-error reporting, not render-path server state",
-  },
-  {
     file: "apps/web/src/lib/components/organization-audit-settings.svelte",
     endpoint: "/organizations/{id}/audit-events/export.json",
     count: 1,

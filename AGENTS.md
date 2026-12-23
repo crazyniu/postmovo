@@ -117,7 +117,6 @@ Go paths in this file are under `apps/server/internal/` when they start with `se
 - Format shortcuts with `formatShortcut` from `#lib/shortcuts.ts`.
 - `app.html` sets the colour scheme before anything loads. Keep its storage key equal to ModeWatcher's.
 - The service worker caches public app files only, never API answers, signed-in pages or media. Test it on the production build.
-- Diagnostics send listed error kinds and app stack locations, never messages or addresses.
 
 ## Public site and docs
 
@@ -126,7 +125,6 @@ Go paths in this file are under `apps/server/internal/` when they start with `se
 - Cloudflare allows 100 redirect rules after the first one with a wildcard: put fixed redirects first.
 - The marketing styles list each web component they use as an `@source` line in `apps/marketing/src/routes/layout.css`; a test fails without it.
 - API pages come from `apps/web/openapi.json` on every docs build.
-- Link to Zernio itself only through `https://zernio.link/rodrigo-dias`, labelled as an affiliate link.
 
 ## Tests
 

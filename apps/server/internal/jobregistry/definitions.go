@@ -12,7 +12,6 @@ const (
 	TypeRefreshToken            = "refresh_token"
 	TypeMediaCleanup            = "media_cleanup"
 	TypeStorageDelete           = "storage_delete"
-	TypeFeedbackDelivery        = "deliver_feedback"
 	TypeYouTubeProfileSweep     = "youtube_profile_sweep"
 	TypeYouTubeProfileAccount   = "youtube_profile_account"
 	TypeAnalyticsSweep          = "analytics_sweep"
@@ -55,7 +54,6 @@ const (
 	ExecuteRefreshToken          ExecutionKind = "refresh_token"
 	ExecuteMediaCleanup          ExecutionKind = "media_cleanup"
 	ExecuteStorageDelete         ExecutionKind = "storage_delete"
-	ExecuteFeedback              ExecutionKind = "feedback"
 	ExecuteYouTubeProfile        ExecutionKind = "youtube_profile"
 	ExecuteAnalytics             ExecutionKind = "analytics"
 	ExecuteEngagement            ExecutionKind = "engagement"
@@ -159,8 +157,7 @@ var definitions = withRuntimePolicy(map[string]Definition{
 		Execution: ExecuteMediaCleanup, Failure: FailureMediaCleanup, Recovery: RecoveryRequeue,
 		identity: mediaCleanupIdentity,
 	},
-	TypeStorageDelete:    definition(TypeStorageDelete, 10, ExecuteStorageDelete, FailureDefault, RecoveryRequeue),
-	TypeFeedbackDelivery: definition(TypeFeedbackDelivery, 3, ExecuteFeedback, FailureDefault, RecoveryRequeue),
+	TypeStorageDelete: definition(TypeStorageDelete, 10, ExecuteStorageDelete, FailureDefault, RecoveryRequeue),
 	TypeAnalyticsSweep: providerReadDefinition(TypeAnalyticsSweep, 3, ExecuteAnalytics, RecoverySupersedeSweep,
 		"Analytics collection failed. PostMovo will retry when the failure is temporary.",
 		"A later analytics sweep remains queued; this sweep will not retry."),

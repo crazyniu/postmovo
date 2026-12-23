@@ -10,7 +10,7 @@ Connector Protocol 1.0 lets a self-hosted OpenPost instance publish text through
 
 Do not use a connector to load code into OpenPost or to expose an arbitrary user-supplied URL. The connector runs as its own process and keeps all destination credentials.
 
-The reference types live in [`apps/server/internal/connectors`](https://github.com/getopenpost/openpost/tree/main/apps/server/internal/connectors). The [Directus connector](https://github.com/getopenpost/openpost/tree/main/docs/examples/connectors/directus) shows a complete server.
+The reference types live in [`apps/server/internal/connectors`](../../apps/server/internal/connectors). The [Directus connector](../examples/connectors/directus) shows a complete server.
 
 ## Required behavior
 
@@ -306,4 +306,4 @@ Before shipping a connector, prove that it:
 - redacts tokens, post bodies, and destination responses from logs
 - keeps every response at or below 1 MiB
 
-For operator setup and endpoint policy, see [Self-hosting configuration](https://postmovo.com/docs/self-hosting/configuration).
+For operator setup and endpoint policy, see [Custom connectors](../reference/configuration/custom-connectors.md).

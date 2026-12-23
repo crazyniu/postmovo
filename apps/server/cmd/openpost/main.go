@@ -13,7 +13,6 @@ import (
 	"path/filepath"
 	"runtime/debug"
 	"slices"
-	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -34,7 +33,6 @@ import (
 	"github.com/openpost/backend/internal/config"
 	"github.com/openpost/backend/internal/connectors"
 	"github.com/openpost/backend/internal/database"
-	"github.com/openpost/backend/internal/diagnostics"
 	"github.com/openpost/backend/internal/imageprepare"
 	"github.com/openpost/backend/internal/jobregistry"
 	"github.com/openpost/backend/internal/memes"
@@ -63,7 +61,6 @@ import (
 	"github.com/openpost/backend/internal/services/entitlements"
 	"github.com/openpost/backend/internal/services/externalapps"
 	"github.com/openpost/backend/internal/services/externalwebhooks"
-	"github.com/openpost/backend/internal/services/feedback"
 	"github.com/openpost/backend/internal/services/identity"
 	"github.com/openpost/backend/internal/services/imagecaption"
 	"github.com/openpost/backend/internal/services/mastodonapps"
@@ -103,7 +100,6 @@ import (
 	"github.com/openpost/backend/internal/services/workspaceteam"
 	"github.com/openpost/backend/internal/services/workspacewebhooks"
 	"github.com/openpost/backend/internal/services/youtubeprofile"
-	"github.com/openpost/backend/internal/telemetry"
 )
 
 var version = "dev"
@@ -114,7 +110,7 @@ const (
 	workerCancellationReserve = 3 * time.Second
 	encryptionRotationTimeout = 15 * time.Minute
 
-	// databaseDriver is reported to diagnostics and status output.
+	// databaseDriver is reported in status output.
 	databaseDriver = "postgres"
 )
 
@@ -150,90 +146,59 @@ func main() {
 
 	cfg := config.Load()
 	cfg.BundledPostgres = strings.TrimSpace(cfg.DatabaseURL) == "" && bundledpg.Available()
-	// The diagnostics reporter resolves its decision from environment
-	// configuration only, so startup failures (database initialization,
-	// migrations) can report without the application database. Reporting
-	// defaults to enabled; the operator's environment kill-switch wins.
-	diagnosticsReporter := diagnostics.NewReporter(diagnostics.Config{
-		Enabled:            cfg.DiagnosticsEnabled,
-		EnvDisabled:        cfg.DiagnosticsEnvSet && !cfg.DiagnosticsEnabled,
-		ReceiverURL:        cfg.DiagnosticsReceiverURL,
-		InstallationIDFile: diagnostics.DefaultInstallationIDFile(),
-		Version:            version,
-		Revision:           runningBuildRevision(),
-		DBDriver:           databaseDriver,
-		StorageDriver:      cfg.StorageDriver,
-	})
-	defer closeDiagnostics(diagnosticsReporter)
 	if command.checkConfig {
-		runCheckConfigCommand(cfg, diagnosticsReporter)
+		runCheckConfigCommand(cfg)
 		return
 	}
 
 	if err := cfg.ValidateEncryptionKeyring(); err != nil {
-		fatalWithDiagnostics(diagnosticsReporter, err)
+		fatal(err)
 	}
 	if command.rotateEncryptionKey && cfg.EncryptionKeyID == "" {
-		fatalWithDiagnostics(diagnosticsReporter, "rotate-encryption-key requires an explicit OPENPOST_ENCRYPTION_KEY_ID")
+		fatal("rotate-encryption-key requires an explicit OPENPOST_ENCRYPTION_KEY_ID")
 	}
 	if command.role == processRoleMigrate || command.role == processRoleMaintenance {
 		if err := cfg.ValidateRuntime(); err != nil {
-			fatalWithDiagnostics(diagnosticsReporter, err)
+			fatal(err)
 		}
 	}
 
-	db, closeDatabase := openApplicationDatabase(cfg, command, diagnosticsReporter)
+	db, closeDatabase := openApplicationDatabase(cfg, command)
 
 	if command.role == processRoleMigrate {
-		reportMigrationStatus(diagnosticsReporter)
+		reportMigrationStatus()
 		closeDatabase()
 		return
 	}
 
 	if command.grantAdminEmail != "" {
-		runGrantAdminCommand(db, command.grantAdminEmail, closeDatabase, diagnosticsReporter)
+		runGrantAdminCommand(db, command.grantAdminEmail, closeDatabase)
 		closeDatabase()
 		return
 	}
 
 	if command.createAccount != nil {
-		runCreateAccountCommand(db, cfg.JWTSecret, command.createAccount, closeDatabase, diagnosticsReporter)
+		runCreateAccountCommand(db, cfg.JWTSecret, command.createAccount, closeDatabase)
 		closeDatabase()
 		return
 	}
 
-	tokenEncryptor := buildTokenEncryptor(cfg, closeDatabase, diagnosticsReporter)
+	tokenEncryptor := buildTokenEncryptor(cfg, closeDatabase)
 
 	if command.rotateEncryptionKey {
-		runKeyRotationCommand(db, tokenEncryptor, closeDatabase, diagnosticsReporter)
+		runKeyRotationCommand(db, tokenEncryptor, closeDatabase)
 		closeDatabase()
 		return
 	}
 
 	if err := cfg.ValidateRuntime(); err != nil {
-		fatalWithDiagnostics(diagnosticsReporter, err)
+		fatal(err)
 	}
 	allowedPrivateNetworks, err := cfg.AllowedPrivateNetworks()
 	if err != nil {
-		fatalWithDiagnostics(diagnosticsReporter, err)
+		fatal(err)
 	}
 	netguard.AllowPrivateNetworks(allowedPrivateNetworks)
-	telemetryRecorder, err := telemetry.New(telemetry.Config{
-		Enabled:         cfg.TelemetryEnabled,
-		ProjectToken:    cfg.PostHogProjectToken,
-		Endpoint:        cfg.PostHogAPIHost,
-		BrowserEndpoint: cfg.PostHogBrowserHost,
-		UIHost:          cfg.PostHogUIHost,
-		Environment:     cfg.TelemetryEnvironment,
-		Edition:         config.Edition,
-		Version:         version,
-		Revision:        runningBuildRevision(),
-
-		GoogleAnalyticsID: cfg.GoogleAnalyticsID,
-	})
-	if err != nil {
-		fatalWithDiagnostics(diagnosticsReporter, err)
-	}
 	readiness := apiroutes.NewReadiness()
 	e := echo.New()
 	apimiddleware.UseTrustedProxies(e, cfg.TrustedProxyCIDRs)
@@ -241,14 +206,13 @@ func main() {
 	if command.role.runsWeb() {
 		closeLinks, linkErr := trackedlinks.RegisterRedirects(e, db, linkConfig, cfg.LinkCountryDB, cfg.PublicURL, cfg.FrontendURL, cfg.UploadURL, cfg.MediaURL, cfg.PostmovoMCPURL)
 		if linkErr != nil {
-			fatalWithDiagnostics(diagnosticsReporter, linkErr)
+			fatal(linkErr)
 		}
 		defer closeLinks()
 		e.Pre(handlers.MCPHost(cfg.PostmovoMCPURL))
 	}
 	e.Server.ReadHeaderTimeout = 15 * time.Second
 	e.Server.IdleTimeout = 60 * time.Second
-	e.Use(echo.WrapMiddleware(telemetryRecorder.WrapHTTP))
 	e.Use(middleware.RequestID())
 	e.Use(middleware.RequestLoggerWithConfig(middleware.RequestLoggerConfig{
 		LogLatency:      true,
@@ -281,18 +245,15 @@ func main() {
 		},
 	}))
 	e.Use(middleware.Recover())
-	e.Use(capturePanics(telemetryRecorder, diagnosticsReporter))
-	e.Use(observeHTTPFailures(telemetryRecorder, diagnosticsReporter))
 	e.Use(middleware.Secure())
 	e.Use(apimiddleware.PrivateResponsesByDefault())
 	e.Use(middleware.CORSWithConfig(middleware.CORSConfig{
 		AllowOrigins:     cfg.CORSOrigins,
 		AllowMethods:     []string{http.MethodGet, http.MethodPost, http.MethodPut, http.MethodPatch, http.MethodDelete, http.MethodOptions},
-		AllowHeaders:     []string{echo.HeaderOrigin, echo.HeaderContentType, echo.HeaderAuthorization, "MCP-Protocol-Version", "Mcp-Session-Id", "Last-Event-ID", "X-PostHog-Distinct-ID", "X-PostHog-Session-ID", "X-OpenPost-Client"},
+		AllowHeaders:     []string{echo.HeaderOrigin, echo.HeaderContentType, echo.HeaderAuthorization, "MCP-Protocol-Version", "Mcp-Session-Id", "Last-Event-ID", "X-OpenPost-Client"},
 		AllowCredentials: true,
 	}))
 	e.HTTPErrorHandler = handlers.ProblemHTTPErrorHandler(e.DefaultHTTPErrorHandler)
-	installTelemetryErrorHandler(e, telemetryRecorder, diagnosticsReporter)
 
 	authService := auth.NewService(cfg.JWTSecret)
 	if cfg.ProxyAuthSecret != "" {
@@ -369,7 +330,7 @@ func main() {
 		Origins: []string{cfg.PublicURL},
 	})
 	if err != nil {
-		fatalWithDiagnostics(diagnosticsReporter, err)
+		fatal(err)
 	}
 	var authMailSender passwordmail.Sender
 	switch cfg.EmailProvider {
@@ -398,7 +359,7 @@ func main() {
 		})
 	}
 	if err != nil {
-		fatalfWithDiagnostics(diagnosticsReporter, "authentication email configuration is invalid: %v", err)
+		fatalf("authentication email configuration is invalid: %v", err)
 	}
 	emailVerificationService := emailverification.NewService(db, emailverification.Config{
 		Secret:                cfg.JWTSecret,
@@ -426,7 +387,7 @@ func main() {
 
 	dynamicMastodonApps, err := mastodonAppService.ListActiveAppConfigs(context.Background())
 	if err != nil {
-		fatalfWithDiagnostics(diagnosticsReporter, "failed to load dynamic mastodon app registry from database: %v", err)
+		fatalf("failed to load dynamic mastodon app registry from database: %v", err)
 	}
 	if len(dynamicMastodonApps) > 0 {
 		log.Printf("Loaded %d dynamic mastodon app config(s) from database", len(dynamicMastodonApps))
@@ -448,7 +409,7 @@ func main() {
 			app.WebhookSecret,
 		)
 		if err := botIngressService.RegisterProcessor("telegram", telegramConnectionService); err != nil {
-			fatalWithDiagnostics(diagnosticsReporter, "failed to register Telegram ingress processor")
+			fatal("failed to register Telegram ingress processor")
 		}
 		// The same credential-safe boundary owns Telegram publishing. The
 		// instance bot token never enters a Workspace SocialAccount or job.
@@ -461,7 +422,7 @@ func main() {
 		providerreadiness.OperatorRuntimeApps(cfg.ProviderApps, providerEnvironment),
 	)
 	if err != nil {
-		fatalfWithDiagnostics(diagnosticsReporter, "failed to build provider readiness configuration: %v", err)
+		fatalf("failed to build provider readiness configuration: %v", err)
 	}
 	providerReadinessService := providerreadiness.NewService(
 		providerreadiness.NewRepository(db),
@@ -484,7 +445,7 @@ func main() {
 			if errors.Is(err, telegramservice.ErrProviderUnavailable) {
 				log.Printf("Telegram webhook registration skipped: provider readiness is unavailable")
 			} else {
-				fatalWithDiagnostics(diagnosticsReporter, "failed to configure Telegram webhook")
+				fatal("failed to configure Telegram webhook")
 			}
 		} else {
 			cancelConfigure()
@@ -503,11 +464,11 @@ func main() {
 		TikTokReviewWorkspaces:        cfg.PostmovoNetworkReview.Workspaces,
 	})
 	if err != nil {
-		fatalfWithDiagnostics(diagnosticsReporter, "failed to build provider app registry: %v", err)
+		fatalf("failed to build provider app registry: %v", err)
 	}
 	blueskyPDSEntries, err := blueskyPDSRegistryEntries(context.Background(), db, providers)
 	if err != nil {
-		fatalfWithDiagnostics(diagnosticsReporter, "failed to load bluesky PDS registry from database: %v", err)
+		fatalf("failed to load bluesky PDS registry from database: %v", err)
 	}
 	for _, entry := range blueskyPDSEntries {
 		providers[entry.Key] = entry.Adapter
@@ -515,7 +476,7 @@ func main() {
 	providerEntries = append(providerEntries, blueskyPDSEntries...)
 	fediverseInstanceEntries, err := fediverseInstanceRegistryEntries(context.Background(), db, providers)
 	if err != nil {
-		fatalfWithDiagnostics(diagnosticsReporter, "failed to load fediverse instance registry from database: %v", err)
+		fatalf("failed to load fediverse instance registry from database: %v", err)
 	}
 	for _, entry := range fediverseInstanceEntries {
 		providers[entry.Key] = entry.Adapter
@@ -523,15 +484,15 @@ func main() {
 	providerEntries = append(providerEntries, fediverseInstanceEntries...)
 	connectorConfig, err := connectors.LoadConfig(cfg.ConnectorsFile)
 	if err != nil {
-		fatalfWithDiagnostics(diagnosticsReporter, "failed to load connector configuration: %v", err)
+		fatalf("failed to load connector configuration: %v", err)
 	}
 	connectorRegistry, err := connectors.NewRegistry(context.Background(), connectorConfig, connectors.RegistryOptions{})
 	if err != nil {
-		fatalfWithDiagnostics(diagnosticsReporter, "failed to initialize connector registry: %v", err)
+		fatalf("failed to initialize connector registry: %v", err)
 	}
 	connectorStore := connectors.NewStore(db)
 	if err := connectorStore.SyncRegistry(context.Background(), connectorRegistry); err != nil {
-		fatalfWithDiagnostics(diagnosticsReporter, "failed to synchronize connector registry: %v", err)
+		fatalf("failed to synchronize connector registry: %v", err)
 	}
 	for _, entry := range connectorRegistry.All() {
 		log.Printf("Loaded connector installation %s: %s", entry.InstallationID, entry.Status)
@@ -544,11 +505,11 @@ func main() {
 				cfg.XPostCreateCostMicrousd,
 				cfg.XPostCreateWithURLCostMicrousd,
 			)); err != nil {
-				fatalfWithDiagnostics(diagnosticsReporter, "X provider cost configuration is invalid: %v", err)
+				fatalf("X provider cost configuration is invalid: %v", err)
 			}
 			now := time.Now().UTC()
 			if err := usageService.ReconcileProviderCosts(context.Background(), now); err != nil {
-				fatalfWithDiagnostics(diagnosticsReporter, "failed to reconcile current provider cost counters: %v", err)
+				fatalf("failed to reconcile current provider cost counters: %v", err)
 			}
 			if cfg.ProviderUsageRetentionDays > 0 {
 				cutoff := now.AddDate(0, 0, -cfg.ProviderUsageRetentionDays)
@@ -568,7 +529,6 @@ func main() {
 		log.Printf("Registered provider adapter: %s", entry.Key)
 	}
 	publishSvc.SetProviderReadiness(providerReadinessService)
-	publishSvc.SetTelemetry(telemetryRecorder)
 
 	youtubeProfileService := youtubeprofile.NewService(db, tokenManager, nil)
 	analyticsService := analyticsservice.NewService(db, tokenManager)
@@ -625,7 +585,7 @@ func main() {
 		},
 	})
 	if err != nil {
-		fatalfWithDiagnostics(diagnosticsReporter, "failed to initialize media storage: %v", err)
+		fatalf("failed to initialize media storage: %v", err)
 	}
 	publishSvc.SetStorage(storage)
 	youtubeProfileService.SetAvatarCache(accountavatar.New(storage))
@@ -647,16 +607,16 @@ func main() {
 		imageConfig, contentConfig := openRouterConfigs(cfg)
 		imageGenerator, err = ai.NewOpenRouter(imageConfig)
 		if err != nil {
-			fatalfWithDiagnostics(diagnosticsReporter, "failed to initialize OpenRouter image generator: %v", err)
+			fatalf("failed to initialize OpenRouter image generator: %v", err)
 		}
 		contentGenerator, err = ai.NewOpenRouter(contentConfig)
 		if err != nil {
-			fatalfWithDiagnostics(diagnosticsReporter, "failed to initialize OpenRouter text generator: %v", err)
+			fatalf("failed to initialize OpenRouter text generator: %v", err)
 		}
 		if decisionConfig, enabled := openRouterDecisionConfig(cfg); enabled {
 			decisions, err := ai.NewOpenRouter(decisionConfig)
 			if err != nil {
-				fatalfWithDiagnostics(diagnosticsReporter, "failed to initialize AI decisions: %v", err)
+				fatalf("failed to initialize AI decisions: %v", err)
 			}
 			decisionGenerator = decisions
 			engagementService.SetCommentTriage(decisions, cfg.EffectiveDecisionModel())
@@ -678,7 +638,7 @@ func main() {
 	if imageGenerator != nil {
 		imageCaptioner, err = imagecaption.New(imageGenerator, cfg.ImageCaptionModel)
 		if err != nil {
-			fatalfWithDiagnostics(diagnosticsReporter, "failed to initialize automatic image captioning: %v", err)
+			fatalf("failed to initialize automatic image captioning: %v", err)
 		}
 		log.Printf(
 			"Automatic image captioning enabled with model %s provider %s zero_data_retention=%t",
@@ -690,7 +650,7 @@ func main() {
 	if contentGenerator != nil {
 		posts, err := postgeneration.New(contentGenerator, cfg.TextGenerationModel)
 		if err != nil {
-			fatalfWithDiagnostics(diagnosticsReporter, "failed to initialize AI post builder: %v", err)
+			fatalf("failed to initialize AI post builder: %v", err)
 		}
 		postBuilder = posts
 		log.Printf(
@@ -708,31 +668,30 @@ func main() {
 	if contentGenerator != nil {
 		publicSourceLoader, err = sourcecontext.New(sourcecontext.Config{})
 		if err != nil {
-			fatalfWithDiagnostics(diagnosticsReporter, "failed to initialize public source loader: %v", err)
+			fatalf("failed to initialize public source loader: %v", err)
 		}
 		publicationBuilderService, err = publicationbuilder.New(contentGenerator, publicationbuilder.Config{Model: cfg.TextGenerationModel, Timeout: publicationBuilderTimeout, Decisions: contentChecks})
 		if err != nil {
-			fatalfWithDiagnostics(diagnosticsReporter, "failed to initialize publication builder: %v", err)
+			fatalf("failed to initialize publication builder: %v", err)
 		}
 		publicationBuilderApplication, err = publicationbuilder.NewApplication(
 			db,
 			publicationBuilderService,
 			publicationbuilder.ApplicationConfig{
-				Telemetry:    telemetryRecorder,
 				Model:        cfg.TextGenerationModel,
 				SourceLoader: publicSourceLoader,
 				AssetLoader:  publicationbuilder.NewMediaAssetLoader(db, storage),
 			},
 		)
 		if err != nil {
-			fatalfWithDiagnostics(diagnosticsReporter, "failed to initialize durable publication builder: %v", err)
+			fatalf("failed to initialize durable publication builder: %v", err)
 		}
 		publicationDiscoveryService, err = publicationdiscovery.New(contentGenerator, publicationdiscovery.Config{
 			Model:        cfg.TextGenerationModel,
 			SourceLoader: publicSourceLoader,
 		})
 		if err != nil {
-			fatalfWithDiagnostics(diagnosticsReporter, "failed to initialize publication discovery: %v", err)
+			fatalf("failed to initialize publication discovery: %v", err)
 		}
 	}
 
@@ -749,12 +708,12 @@ func main() {
 	if cfg.MemeGeneratorEnabled {
 		memeProvider, err = memes.NewBuiltinProvider()
 		if err != nil {
-			fatalfWithDiagnostics(diagnosticsReporter, "failed to initialize built-in meme catalog: %v", err)
+			fatalf("failed to initialize built-in meme catalog: %v", err)
 		}
 		if contentGenerator != nil {
 			memeService, err := memegeneration.New(contentGenerator, cfg.MemeGenerationModel)
 			if err != nil {
-				fatalfWithDiagnostics(diagnosticsReporter, "failed to initialize AI meme suggestions: %v", err)
+				fatalf("failed to initialize AI meme suggestions: %v", err)
 			}
 			memeService.SetTemplateProvider(memeProvider)
 			memeService.SetContentReview(contentChecks)
@@ -772,23 +731,6 @@ func main() {
 	if publicationBuilderApplication != nil {
 		publicationBuilderApplication.SetVisualRenderer(templateRenderer)
 	}
-
-	var feedbackDestination feedback.Destination
-	if cfg.FeedbackEnabled {
-		if strings.TrimSpace(cfg.FeedbackRecipient) == "" {
-			fatalWithDiagnostics(diagnosticsReporter, "OPENPOST_FEEDBACK_RECIPIENT is required when feedback is enabled")
-		}
-		feedbackDestination, err = feedback.NewDiscordDestination(cfg.FeedbackDestinationURL)
-		if err != nil {
-			fatalfWithDiagnostics(diagnosticsReporter, "feedback destination configuration is invalid: %v", err)
-		}
-	}
-	feedbackService := feedback.NewService(db, feedback.Config{
-		Enabled:    cfg.FeedbackEnabled,
-		Recipient:  cfg.FeedbackRecipient,
-		SupportURL: cfg.FeedbackSupportURL,
-		AppVersion: version,
-	}, feedbackDestination)
 
 	organizationOwnershipService := organizationownership.NewService(db, notificationService, identityService)
 	features := accountfeatures.NewService(db, providers, &accountfeatures.EntitlementPlanPolicy{Entitlements: entitlementService})
@@ -816,14 +758,14 @@ func main() {
 				StreamURL: cfg.DiscordPresenceStreamURL,
 			})
 			if err != nil {
-				fatalfWithDiagnostics(diagnosticsReporter, "Discord presence configuration is invalid: %v", err)
+				fatalf("Discord presence configuration is invalid: %v", err)
 			}
 			break
 		}
 		workerServices := queue.Services{
 			TrackedLinks: linkConfig,
 			Publisher:    publishSvc, Tokens: tokenManager, Storage: storage,
-			Feedback: feedbackService, Analytics: analyticsService,
+			Analytics:      analyticsService,
 			YouTubeProfile: youtubeProfileService,
 			BotIngress:     botIngressService, Engagement: engagementService, ProviderInbox: inboxIngress,
 			Notifications: notificationService, OrganizationOwnership: organizationOwnershipService,
@@ -833,16 +775,11 @@ func main() {
 			AccountPreflight: accountPreflightService, ExternalWebhooks: externalWebhookService,
 			WorkspaceWebhooks: workspacewebhooks.New(db, tokenEncryptor).WithNotifications(notificationService),
 			PostDeletes:       postDeleteService,
-			Telemetry:         telemetryRecorder, Diagnostics: diagnosticsReporter,
 		}
 		// Each lane claims its registered job kinds one at a time, so scheduled
 		// posts and inbox replies never wait behind builds, probes or sweeps.
 		newLaneWorker := func(lane jobregistry.Lane) *queue.BackgroundWorker {
-			services := workerServices
-			if lane == jobregistry.LaneInboxCollection || lane == jobregistry.LaneInboxSend {
-				services.Telemetry, services.Diagnostics = nil, nil
-			}
-			laneWorker := queue.NewWorker(db, newWorkerID(), queue.IdleSafetyPoll, services)
+			laneWorker := queue.NewWorker(db, newWorkerID(), queue.IdleSafetyPoll, workerServices)
 			laneWorker.SetLane(lane)
 			return laneWorker
 		}
@@ -857,26 +794,26 @@ func main() {
 		}
 		for _, laneWorker := range append(inboxWorkers{worker}, laneWorkers...) {
 			if err := laneWorker.ValidateExecutors(); err != nil {
-				fatalWithDiagnostics(diagnosticsReporter, err)
+				fatal(err)
 			}
 		}
 		if err := trackedlinks.Schedule(context.Background(), db); err != nil {
-			fatalfWithDiagnostics(diagnosticsReporter, "failed to schedule link analytics: %v", err)
+			fatalf("failed to schedule link analytics: %v", err)
 		}
 		if err := videoProcessingService.EnqueuePendingAnalysis(context.Background()); err != nil {
-			fatalfWithDiagnostics(diagnosticsReporter, "failed to schedule pending video analysis: %v", err)
+			fatalf("failed to schedule pending video analysis: %v", err)
 		}
 		if err := youtubeProfileService.ScheduleSweep(context.Background(), time.Now().UTC()); err != nil {
-			fatalfWithDiagnostics(diagnosticsReporter, "failed to schedule YouTube profile refresh: %v", err)
+			fatalf("failed to schedule YouTube profile refresh: %v", err)
 		}
 		if err := analyticsService.ScheduleSweep(context.Background(), time.Now().UTC()); err != nil {
-			fatalfWithDiagnostics(diagnosticsReporter, "failed to schedule analytics collection: %v", err)
+			fatalf("failed to schedule analytics collection: %v", err)
 		}
 		if err := engagementService.ScheduleSweep(context.Background(), time.Now().UTC()); err != nil {
-			fatalfWithDiagnostics(diagnosticsReporter, "failed to schedule engagement collection: %v", err)
+			fatalf("failed to schedule engagement collection: %v", err)
 		}
 		if err := accountPreflightService.Schedule(context.Background(), time.Now().UTC()); err != nil {
-			fatalfWithDiagnostics(diagnosticsReporter, "failed to schedule upcoming account checks: %v", err)
+			fatalf("failed to schedule upcoming account checks: %v", err)
 		}
 	}
 
@@ -1006,7 +943,6 @@ func main() {
 			PexelsAPIKey:                 cfg.PexelsAPIKey,
 			UnsplashAccessKey:            cfg.UnsplashAccessKey,
 			PixabayAPIKey:                cfg.PixabayAPIKey,
-			FeedbackService:              feedbackService,
 			IdentityService:              identityService,
 			AnalyticsService:             analyticsService,
 			PostImportService:            postImportService,
@@ -1018,9 +954,7 @@ func main() {
 			Edition:                      config.Edition,
 			Zernio:                       cfg.Zernio,
 			NetworkReview:                cfg.PostmovoNetworkReview,
-			Telemetry:                    telemetryRecorder,
-			DiagnosticsReporter:          diagnosticsReporter,
-			DiagnosticsIngester:          newDiagnosticsIngester(cfg),
+			GoogleAnalyticsID:            cfg.GoogleAnalyticsID,
 			MediaHandler:                 mediaHandler,
 			TemplateRenderer:             templateRenderer,
 			PublicMediaVerifier:          publicMediaVerifier,
@@ -1095,7 +1029,6 @@ func main() {
 		log.Printf("Process drain error: %v", err)
 	}
 	cancelWorker()
-	closeTelemetry(telemetryRecorder)
 	if runtimeErr != nil {
 		log.Printf("Server error: %v", runtimeErr)
 		return
@@ -1103,12 +1036,12 @@ func main() {
 	log.Printf("PostMovo %s process stopped", command.role)
 }
 
-func runCheckConfigCommand(cfg *config.Config, diagnosticsReporter *diagnostics.Reporter) {
+func runCheckConfigCommand(cfg *config.Config) {
 	if err := cfg.ValidateRuntime(); err != nil {
-		fatalWithDiagnostics(diagnosticsReporter, err)
+		fatal(err)
 	}
 	if err := cfg.ValidateConfiguredSecrets(); err != nil {
-		fatalWithDiagnostics(diagnosticsReporter, err)
+		fatal(err)
 	}
 	if err := json.NewEncoder(os.Stdout).Encode(map[string]string{
 		"status":          "ok",
@@ -1116,7 +1049,7 @@ func runCheckConfigCommand(cfg *config.Config, diagnosticsReporter *diagnostics.
 		"database_driver": databaseDriver,
 		"storage_driver":  cfg.StorageDriver,
 	}); err != nil {
-		fatalWithDiagnostics(diagnosticsReporter, err)
+		fatal(err)
 	}
 }
 
@@ -1126,22 +1059,20 @@ func instanceDataDir(mediaPath string) string {
 	return filepath.Dir(bundledpg.DataDir(mediaPath))
 }
 
-func openApplicationDatabase(cfg *config.Config, command processCommand, diagnosticsReporter *diagnostics.Reporter) (*bun.DB, func()) {
+func openApplicationDatabase(cfg *config.Config, command processCommand) (*bun.DB, func()) {
 	if cfg.BundledPostgres {
 		server, err := bundledpg.Start(context.Background(), bundledpg.DataDir(cfg.MediaPath), log.Printf)
 		if err != nil {
-			diagnosticsReporter.ReportStartupFailureSync("db_init", diagnostics.CodeStartupFailed)
-			fatalWithDiagnostics(diagnosticsReporter, err)
+			fatal(err)
 		}
 		bundledPostgres = server
 		cfg.DatabaseURL = server.URL()
 	} else if strings.TrimSpace(cfg.DatabaseURL) == "" {
-		fatalWithDiagnostics(diagnosticsReporter, "OPENPOST_DATABASE_URL is not set and no PostgreSQL server programs are installed: set OPENPOST_DATABASE_URL to a PostgreSQL 17 database, or run the official container image, which bundles PostgreSQL")
+		fatal("OPENPOST_DATABASE_URL is not set and no PostgreSQL server programs are installed: set OPENPOST_DATABASE_URL to a PostgreSQL 17 database, or run the official container image, which bundles PostgreSQL")
 	}
 	db, err := database.Open(cfg.DatabaseURL, string(command.role))
 	if err != nil {
-		diagnosticsReporter.ReportStartupFailureSync("db_init", diagnostics.CodeStartupFailed)
-		fatalWithDiagnostics(diagnosticsReporter, err)
+		fatal(err)
 	}
 	closeDatabase := func() {
 		if closeErr := db.Close(); closeErr != nil {
@@ -1151,24 +1082,10 @@ func openApplicationDatabase(cfg *config.Config, command processCommand, diagnos
 	}
 	if err := prepareApplicationDatabase(context.Background(), db, cfg, command.role); err != nil {
 		closeDatabase()
-		var stageErr startupStageError
-		if errors.As(err, &stageErr) {
-			diagnosticsReporter.ReportStartupFailureSync(stageErr.stage, diagnostics.CodeStartupFailed)
-		}
-		fatalWithDiagnostics(diagnosticsReporter, err)
+		fatal(err)
 	}
 	return db, closeDatabase
 }
-
-// startupStageError marks a start-up failure that diagnostics report under
-// stage.
-type startupStageError struct {
-	stage string
-	err   error
-}
-
-func (e startupStageError) Error() string { return e.err.Error() }
-func (e startupStageError) Unwrap() error { return e.err }
 
 // prepareApplicationDatabase brings the database to the state role needs:
 // secrets resolved and migrations run, or the schema verified for roles that
@@ -1199,7 +1116,7 @@ func migrateApplicationDatabase(ctx context.Context, db *bun.DB, role processRol
 		return database.RequireCurrentSchema(ctx, db)
 	}
 	if err := database.Migrate(ctx, db); err != nil {
-		return startupStageError{"db_migrate", fmt.Errorf("database schema initialization failed: %w", err)}
+		return fmt.Errorf("database schema initialization failed: %w", err)
 	}
 	if err := medialifecycle.AdvanceEditorRevisionMediaBackfill(ctx, db); err != nil {
 		return fmt.Errorf("design revision media index failed: %w", err)
@@ -1207,46 +1124,46 @@ func migrateApplicationDatabase(ctx context.Context, db *bun.DB, role processRol
 	return nil
 }
 
-func reportMigrationStatus(diagnosticsReporter *diagnostics.Reporter) {
+func reportMigrationStatus() {
 	if err := json.NewEncoder(os.Stdout).Encode(map[string]string{
 		"status":          "migrated",
 		"database_driver": databaseDriver,
 	}); err != nil {
-		fatalWithDiagnostics(diagnosticsReporter, err)
+		fatal(err)
 	}
 }
 
-func runGrantAdminCommand(db *bun.DB, email string, closeDatabase func(), diagnosticsReporter *diagnostics.Reporter) {
+func runGrantAdminCommand(db *bun.DB, email string, closeDatabase func()) {
 	result, grantErr := grantInstanceAdmin(context.Background(), db, email)
 	if grantErr != nil {
 		closeDatabase()
-		fatalWithDiagnostics(diagnosticsReporter, grantErr)
+		fatal(grantErr)
 	}
 	if err := json.NewEncoder(os.Stdout).Encode(struct {
 		Status string `json:"status"`
 		grantAdminResult
 	}{Status: "granted", grantAdminResult: result}); err != nil {
 		closeDatabase()
-		fatalWithDiagnostics(diagnosticsReporter, err)
+		fatal(err)
 	}
 }
 
-func runCreateAccountCommand(db *bun.DB, jwtSecret string, command *createAccountCommand, closeDatabase func(), diagnosticsReporter *diagnostics.Reporter) {
+func runCreateAccountCommand(db *bun.DB, jwtSecret string, command *createAccountCommand, closeDatabase func()) {
 	result, err := createAccount(context.Background(), db, auth.NewService(jwtSecret), command)
 	if err != nil {
 		closeDatabase()
-		fatalWithDiagnostics(diagnosticsReporter, err)
+		fatal(err)
 	}
 	if err := json.NewEncoder(os.Stdout).Encode(struct {
 		Status string `json:"status"`
 		accountprovisioning.Result
 	}{Status: "created", Result: result}); err != nil {
 		closeDatabase()
-		fatalWithDiagnostics(diagnosticsReporter, err)
+		fatal(err)
 	}
 }
 
-func buildTokenEncryptor(cfg *config.Config, closeDatabase func(), diagnosticsReporter *diagnostics.Reporter) *crypto.TokenEncryptor {
+func buildTokenEncryptor(cfg *config.Config, closeDatabase func()) *crypto.TokenEncryptor {
 	if cfg.EncryptionKeyID == "" {
 		return crypto.NewTokenEncryptor(cfg.EncryptionKey)
 	}
@@ -1257,107 +1174,35 @@ func buildTokenEncryptor(cfg *config.Config, closeDatabase func(), diagnosticsRe
 	)
 	if err != nil {
 		closeDatabase()
-		fatalfWithDiagnostics(diagnosticsReporter, "invalid encryption keyring configuration: %v", err)
+		fatalf("invalid encryption keyring configuration: %v", err)
 	}
 	return tokenEncryptor
 }
 
-func runKeyRotationCommand(db *bun.DB, tokenEncryptor *crypto.TokenEncryptor, closeDatabase func(), diagnosticsReporter *diagnostics.Reporter) {
+func runKeyRotationCommand(db *bun.DB, tokenEncryptor *crypto.TokenEncryptor, closeDatabase func()) {
 	rotationCtx, cancelRotation := context.WithTimeout(context.Background(), encryptionRotationTimeout)
 	result, rotationErr := encryptionrotation.Rotate(rotationCtx, db, tokenEncryptor)
 	cancelRotation()
 	if rotationErr != nil {
 		closeDatabase()
-		fatalfWithDiagnostics(diagnosticsReporter, "encryption key rotation failed: %v", rotationErr)
+		fatalf("encryption key rotation failed: %v", rotationErr)
 	}
 	if err := json.NewEncoder(os.Stdout).Encode(struct {
 		Status string `json:"status"`
 		encryptionrotation.Result
 	}{Status: "rotated", Result: result}); err != nil {
 		closeDatabase()
-		fatalWithDiagnostics(diagnosticsReporter, err)
+		fatal(err)
 	}
 }
 
-func closeTelemetry(recorder telemetry.Recorder) {
-	if closeErr := recorder.Close(); closeErr != nil {
-		log.Printf("PostHog shutdown failed: %v", closeErr)
-	}
-}
-
-const telemetryPanicCapturedKey = "openpost.telemetry.panic-captured"
-const telemetryHTTPErrorHandledKey = "openpost.telemetry.http-error-handled"
-
-// diagnosticsCapturedKey marks requests already reported through the
-// diagnostics channel (panic capture or error handler) so the final-status
-// observer does not double-report. Deduplication in the reporter is the
-// backstop; this flag keeps the common path to one observation.
-const diagnosticsCapturedKey = "openpost.diagnostics.captured"
-
-// observeHTTPFailures covers adapters which write 5xx responses and return nil.
-// The returned-error and panic boundaries mark requests before this observer runs,
-// so both error channels receive one report regardless of the adapter's error path.
-func observeHTTPFailures(recorder telemetry.Recorder, reporter *diagnostics.Reporter) echo.MiddlewareFunc {
-	return func(next echo.HandlerFunc) echo.HandlerFunc {
-		return func(c echo.Context) error {
-			err := next(c)
-			captureAPIMutation(recorder, c)
-			status := c.Response().Status
-			if !c.Response().Committed || status < http.StatusInternalServerError {
-				return err
-			}
-			if recorder != nil && recorder.Enabled() {
-				handled, _ := c.Get(telemetryHTTPErrorHandledKey).(bool)
-				panicked, _ := c.Get(telemetryPanicCapturedKey).(bool)
-				if !handled && !panicked {
-					c.Set(telemetryHTTPErrorHandledKey, true)
-					captureErr := recorder.CaptureException(c.Request().Context(), telemetry.Exception{
-						Title:       "PostMovo HTTP " + strconv.Itoa(status),
-						Description: "An HTTP request failed",
-						Properties: map[string]any{
-							"method": c.Request().Method, "route": normalizedRequestRoute(c.Path()),
-							"status": status, "request_id": c.Response().Header().Get(echo.HeaderXRequestID),
-							"error_boundary": "http_response", "response_committed": true,
-						},
-					})
-					if captureErr != nil {
-						log.Printf("Failed to enqueue HTTP response telemetry: %v", captureErr)
-					}
-				}
-			}
-			captured, _ := c.Get(diagnosticsCapturedKey).(bool)
-			if reporter != nil && reporter.Enabled() && !captured {
-				c.Set(diagnosticsCapturedKey, true)
-				now := time.Now().UTC()
-				reporter.Report(diagnostics.Report{
-					Surface: diagnostics.SurfaceBackend, Operation: normalizedRequestRoute(c.Path()),
-					ErrorCode: diagnostics.CodeAPI5xx, HTTPStatus: status, HTTPMethod: c.Request().Method,
-					ErrorKind: diagnostics.ErrorKind(err), FirstSeen: now, LastSeen: now,
-				})
-			}
-			return err
-		}
-	}
-}
-
-func closeDiagnostics(reporter *diagnostics.Reporter) {
-	if reporter == nil {
-		return
-	}
-	if err := reporter.Close(); err != nil {
-		log.Printf("diagnostics shutdown failed: %v", err)
-	}
-}
-
-func fatalWithDiagnostics(reporter *diagnostics.Reporter, values ...any) {
-	closeDiagnostics(reporter)
+func fatal(values ...any) {
 	log.Print(values...)
 	stopBundledPostgres()
 	os.Exit(1)
 }
 
-func fatalfWithDiagnostics(reporter *diagnostics.Reporter, format string, values ...any) {
-	closeDiagnostics(reporter)
+func fatalf(format string, values ...any) {
 	log.Printf(format, values...)
 	stopBundledPostgres()
 	os.Exit(1)
@@ -1370,134 +1215,6 @@ var bundledPostgres *bundledpg.Server
 func stopBundledPostgres() {
 	if bundledPostgres != nil {
 		bundledPostgres.Stop()
-	}
-}
-
-// newDiagnosticsIngester builds the public cross-instance receiver. It is
-// enabled only when the operator runs the official receiver and configures
-// the maintainer Discord webhook. The webhook URL is a secret: it is passed
-// by value and never logged here or anywhere downstream.
-func newDiagnosticsIngester(cfg *config.Config) *diagnostics.Ingester {
-	if cfg == nil {
-		return diagnostics.NewIngester(diagnostics.IngestConfig{})
-	}
-	return diagnostics.NewIngester(diagnostics.IngestConfig{
-		Enabled:           cfg.DiagnosticsIngestEnabled,
-		DiscordWebhookURL: cfg.DiagnosticsDiscordWebhookURL,
-	})
-}
-
-func capturePanics(recorder telemetry.Recorder, diagnosticsReporter *diagnostics.Reporter) echo.MiddlewareFunc {
-	return func(next echo.HandlerFunc) echo.HandlerFunc {
-		return func(c echo.Context) (err error) {
-			defer func() {
-				if recovered := recover(); recovered != nil {
-					if abort, ok := recovered.(error); ok && errors.Is(abort, http.ErrAbortHandler) {
-						panic(recovered)
-					}
-					c.Set(telemetryPanicCapturedKey, true)
-					c.Set(diagnosticsCapturedKey, true)
-					if diagnosticsReporter != nil {
-						diagnosticsReporter.Report(diagnostics.Report{
-							Surface:    diagnostics.SurfaceBackend,
-							Operation:  normalizedRequestRoute(c.Path()),
-							ErrorCode:  diagnostics.CodeHTTPPanic,
-							HTTPMethod: c.Request().Method,
-							Frames:     diagnostics.CaptureFrames(3),
-							FirstSeen:  time.Now().UTC(),
-							LastSeen:   time.Now().UTC(),
-						})
-					}
-					captureErr := recorder.CaptureException(c.Request().Context(), telemetry.Exception{
-						Title:       "PostMovo request panic",
-						Description: "An HTTP request panicked",
-						Properties: map[string]any{
-							"method":         c.Request().Method,
-							"route":          normalizedRequestRoute(c.Path()),
-							"request_id":     c.Response().Header().Get(echo.HeaderXRequestID),
-							"panic_type":     fmt.Sprintf("%T", recovered),
-							"error_boundary": "http_panic",
-						},
-					})
-					if captureErr != nil {
-						log.Printf("Failed to enqueue request panic telemetry: %v", captureErr)
-					}
-					panic(recovered)
-				}
-			}()
-			return next(c)
-		}
-	}
-}
-
-func installTelemetryErrorHandler(e *echo.Echo, recorder telemetry.Recorder, diagnosticsReporter *diagnostics.Reporter) {
-	defaultHandler := e.HTTPErrorHandler
-	e.HTTPErrorHandler = func(err error, c echo.Context) {
-		defer defaultHandler(err, c)
-		// The request logger and Echo can both route the same failure here.
-		if handled, _ := c.Get(telemetryHTTPErrorHandledKey).(bool); handled {
-			return
-		}
-		c.Set(telemetryHTTPErrorHandledKey, true)
-		if panicCaptured, _ := c.Get(telemetryPanicCapturedKey).(bool); panicCaptured {
-			return
-		}
-		if requestErr := c.Request().Context().Err(); requestErr != nil && errors.Is(err, requestErr) {
-			return
-		}
-
-		status := http.StatusInternalServerError
-		if c.Response().Committed {
-			status = c.Response().Status
-		} else {
-			var httpError *echo.HTTPError
-			if errors.As(err, &httpError) {
-				status = httpError.Code
-			}
-		}
-		if status < http.StatusInternalServerError && !c.Response().Committed {
-			return
-		}
-		title := "PostMovo HTTP " + strconv.Itoa(status)
-		description := "An HTTP request failed"
-		boundary := "http_error"
-		code := diagnostics.CodeAPI5xx
-		if status < http.StatusInternalServerError {
-			title = "PostMovo HTTP response stream failed"
-			description = "An HTTP response failed after headers were sent"
-			boundary = "http_stream_error"
-			code = diagnostics.CodeHTTPStreamFailed
-		}
-		c.Set(diagnosticsCapturedKey, true)
-		if diagnosticsReporter != nil {
-			diagnosticsReporter.Report(diagnostics.Report{
-				Surface:    diagnostics.SurfaceBackend,
-				Operation:  normalizedRequestRoute(c.Path()),
-				ErrorCode:  code,
-				HTTPStatus: status,
-				HTTPMethod: c.Request().Method,
-				ErrorKind:  diagnostics.ErrorKind(err),
-				FirstSeen:  time.Now().UTC(),
-				LastSeen:   time.Now().UTC(),
-			})
-		}
-		captureErr := recorder.CaptureException(c.Request().Context(), telemetry.Exception{
-			Title:       title,
-			Description: description,
-			Properties: map[string]any{
-				"method":               c.Request().Method,
-				"route":                normalizedRequestRoute(c.Path()),
-				"status":               status,
-				"request_id":           c.Response().Header().Get(echo.HeaderXRequestID),
-				"error_type":           telemetry.ErrorType(err),
-				"error_boundary":       boundary,
-				"response_committed":   c.Response().Committed,
-				"request_context_done": c.Request().Context().Err() != nil,
-			},
-		})
-		if captureErr != nil {
-			log.Printf("Failed to enqueue HTTP error telemetry: %v", captureErr)
-		}
 	}
 }
 

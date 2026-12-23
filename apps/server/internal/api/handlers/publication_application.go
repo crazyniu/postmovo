@@ -724,9 +724,6 @@ func (commands publicationApplication) Schedule(
 		result, queueErr = commands.handler.queueScheduledPublicationTx(txCtx, tx, publication.ID, expectedRevision, intent)
 		return queueErr
 	})
-	if err == nil {
-		commands.handler.captureActivationEvent(ctx, userID, publication.WorkspaceID, result)
-	}
 	return result, err
 }
 
@@ -737,25 +734,25 @@ func (commands publicationApplication) ScheduleIdempotent(
 	expectedRevision int,
 	intent providerreadiness.ExecutionIntent,
 	request idempotency.Request,
-) (enqueueResult publicationEnqueueResult, replayed bool, err error) {
+) (enqueueResult publicationEnqueueResult, err error) {
 	defer categorizePublicationError(&err)
 	publication, request, err := commands.prepareEnqueueIdempotency(
 		ctx, userID, publicationID, expectedRevision, intent, request,
 	)
 	if err != nil {
-		return publicationEnqueueResult{}, false, err
+		return publicationEnqueueResult{}, err
 	}
 	if replay, found, replayErr := idempotency.Replay[publicationEnqueueResult](ctx, commands.handler.db, request); found || replayErr != nil {
-		return replay.Value, found && replayErr == nil, replayErr
+		return replay.Value, replayErr
 	}
 	if err := commands.validateForEnqueue(ctx, userID, publication.ID); err != nil {
-		return publicationEnqueueResult{}, false, err
+		return publicationEnqueueResult{}, err
 	}
 	if err := commands.checkScheduleAdmission(ctx, publication); err != nil {
-		return publicationEnqueueResult{}, false, err
+		return publicationEnqueueResult{}, err
 	}
 	if err := commands.beforeQueueTransaction(ctx); err != nil {
-		return publicationEnqueueResult{}, false, err
+		return publicationEnqueueResult{}, err
 	}
 	result, err := idempotency.ExecuteWithIdentity(
 		ctx,
@@ -767,12 +764,9 @@ func (commands publicationApplication) ScheduleIdempotent(
 		func(value publicationEnqueueResult) (string, string) { return publication.ID, value.JobID },
 	)
 	if err != nil {
-		return publicationEnqueueResult{}, false, err
+		return publicationEnqueueResult{}, err
 	}
-	if !result.Replayed {
-		commands.handler.captureActivationEvent(ctx, userID, publication.WorkspaceID, result.Value)
-	}
-	return result.Value, result.Replayed, nil
+	return result.Value, nil
 }
 
 func (commands publicationApplication) PublishNow(
@@ -791,9 +785,6 @@ func (commands publicationApplication) PublishNow(
 		return publicationEnqueueResult{}, err
 	}
 	result, err = commands.handler.queuePublicationNowExpected(ctx, publication.ID, expectedRevision, intent)
-	if err == nil {
-		commands.handler.captureActivationEvent(ctx, userID, publication.WorkspaceID, result)
-	}
 	return result, err
 }
 
@@ -804,22 +795,22 @@ func (commands publicationApplication) PublishNowIdempotent(
 	expectedRevision int,
 	intent providerreadiness.ExecutionIntent,
 	request idempotency.Request,
-) (enqueueResult publicationEnqueueResult, replayed bool, err error) {
+) (enqueueResult publicationEnqueueResult, err error) {
 	defer categorizePublicationError(&err)
 	publication, request, err := commands.prepareEnqueueIdempotency(
 		ctx, userID, publicationID, expectedRevision, intent, request,
 	)
 	if err != nil {
-		return publicationEnqueueResult{}, false, err
+		return publicationEnqueueResult{}, err
 	}
 	if replay, found, replayErr := idempotency.Replay[publicationEnqueueResult](ctx, commands.handler.db, request); found || replayErr != nil {
-		return replay.Value, found && replayErr == nil, replayErr
+		return replay.Value, replayErr
 	}
 	if err := commands.validateForEnqueue(ctx, userID, publication.ID); err != nil {
-		return publicationEnqueueResult{}, false, err
+		return publicationEnqueueResult{}, err
 	}
 	if err := commands.beforeQueueTransaction(ctx); err != nil {
-		return publicationEnqueueResult{}, false, err
+		return publicationEnqueueResult{}, err
 	}
 	result, err := idempotency.ExecuteWithIdentity(
 		ctx,
@@ -839,12 +830,9 @@ func (commands publicationApplication) PublishNowIdempotent(
 		func(value publicationEnqueueResult) (string, string) { return publication.ID, value.JobID },
 	)
 	if err != nil {
-		return publicationEnqueueResult{}, false, err
+		return publicationEnqueueResult{}, err
 	}
-	if !result.Replayed {
-		commands.handler.captureActivationEvent(ctx, userID, publication.WorkspaceID, result.Value)
-	}
-	return result.Value, result.Replayed, nil
+	return result.Value, nil
 }
 
 // checkScheduleAdmission rejects an unscheduled Publication before reading

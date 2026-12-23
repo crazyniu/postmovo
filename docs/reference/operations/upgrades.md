@@ -1,6 +1,6 @@
 # Upgrades
 
-OpenPost uses SemVer. Read the [release notes](https://github.com/getopenpost/openpost/releases/latest) before every upgrade. A major version can require changes to your setup. Minor and patch releases stay compatible.
+Every image is tagged with the commit it was built from; `latest` is the newest one. Read the [commits](https://github.com/crazyniu/postmovo/commits/dev/postmovo-brand) since your version before an upgrade.
 
 Before changing the image tag or binary, record the current release and [back up the database, media and secrets](backups.md#what-to-back-up). Make sure you can recover the original `OPENPOST_ENCRYPTION_KEY`.
 

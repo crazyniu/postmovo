@@ -7,6 +7,7 @@
 	import { onDestroy, onMount, type Snippet } from 'svelte';
 	import { mode } from 'mode-watcher';
 	import type { Paddle, PaddleEventData } from '@paddle/paddle-js';
+	import { captureTelemetryEvent } from '@openpost/telemetry';
 	import { Button } from '@openpost/ui/components/button';
 	import { Skeleton } from '@openpost/ui/components/skeleton';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
@@ -145,6 +146,13 @@
 			paddle.Checkout.close();
 			const checkout = await startCheckout(workspaceId, current);
 			if (mine !== started) return;
+			// Another cycle or another try is still the same purchase.
+			if (!transactionId) {
+				captureTelemetryEvent('checkout opened', {
+					plan_id: current.plan,
+					billing_period: current.cycle
+				});
+			}
 			transactionId = checkout.transaction_id;
 			openPaddle(paddle, { frame: FRAME, dark, transactionId, email: checkout.email });
 		} catch (cause) {

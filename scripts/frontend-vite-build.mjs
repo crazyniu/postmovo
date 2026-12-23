@@ -9,7 +9,6 @@ import {
   copyFrontendWithoutImmutableAssets,
   validateImmutableFrontendAssets,
 } from "./immutable-frontend-assets.mjs";
-import { uploadPostHogWorkerSourceMaps } from "./posthog-source-maps.ts";
 
 export const frontendBuildHeapMiB = 8192;
 
@@ -98,10 +97,6 @@ export async function runFrontendViteBuild() {
   await validateCompiledWorkerRunes(
     path.join(repositoryRoot, "apps/web/build/_app/immutable/workers"),
   );
-  const workerDirectory = path.join(repositoryRoot, "apps/web/build/_app/immutable/workers");
-  if ((await readdir(workerDirectory).catch(() => [])).length > 0) {
-    await uploadPostHogWorkerSourceMaps(workerDirectory);
-  }
 }
 
 const isEntrypoint =

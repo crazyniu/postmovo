@@ -355,7 +355,6 @@ type ListPage struct {
 type EnqueueResult struct {
 	JobID                   string
 	Renditions              []RenditionActionOutcome
-	ActivationID            string
 	ActivationPublicationID string
 	NewlyActivated          bool
 }
