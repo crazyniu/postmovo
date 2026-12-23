@@ -211,7 +211,7 @@
 			</div>
 			<div class="pm-grid3">
 				{#each features as feature, index (feature.title)}
-					<div class="pm-box pm-feature pm-lift" use:reveal={{ delay: (index % 3) * 80 }}>
+					<div class="pm-box pm-feature pm-card" use:reveal={{ delay: (index % 3) * 80 }}>
 						<span class="pm-ico"><feature.icon aria-hidden="true" /></span>
 						<h3>{feature.title}</h3>
 						<p>{feature.text}</p>
@@ -306,7 +306,7 @@
 			<div class="pm-grid3 pm-clients">
 				{#each featured as agent, index (agent.slug)}
 					<div
-						class="pm-box pm-client pm-lift"
+						class="pm-box pm-client pm-card"
 						style:--client={agent.accent}
 						use:reveal={{ delay: (index % 3) * 80 }}
 					>
@@ -416,7 +416,7 @@
 			</div>
 			<div class="pm-two">
 				{#each security as item, index (item.title)}
-					<div class="pm-box pm-feature pm-lift" use:reveal={{ delay: (index % 2) * 100 }}>
+					<div class="pm-box pm-feature pm-card" use:reveal={{ delay: (index % 2) * 100 }}>
 						<span class="pm-ico"><item.icon aria-hidden="true" /></span>
 						<h3>{item.title}</h3>
 						<p>{item.text}</p>
@@ -475,7 +475,7 @@
 			<ul class="pm-guides">
 				{#each agents as agent, index (agent.slug)}
 					<li use:reveal={{ delay: (index % 3) * 60 }}>
-						<a class="pm-box pm-lift" href="/agents/{agent.slug}">
+						<a class="pm-box pm-card" href="/agents/{agent.slug}">
 							<AgentIcon icon={agent.icon} size={30} />
 							<span><b>{agent.name}</b><small>{agent.surface}</small></span>
 						</a>
@@ -591,7 +591,7 @@
 		line-height: 1.55;
 	}
 	@media (hover: hover) {
-		.pm-feature.pm-lift:hover {
+		.pm-feature.pm-card:hover {
 			border-color: var(--pm-line-strong);
 		}
 		.pm-feature:hover .pm-ico {

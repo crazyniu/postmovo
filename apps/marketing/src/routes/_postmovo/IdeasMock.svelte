@@ -4,23 +4,28 @@
 
 	// The Ideas board with sample ideas. `before` is a column's count until the `moved` card,
 	// which the sample drags over from Ideas, lands in In progress.
+	// While the card around the sample is pointed at (`use:demo`), the `next` idea follows it, and
+	// `after` is the count from then on.
 	interface Column {
 		name: string;
 		before?: number;
-		cards: { text: string; tag: string; image?: number; moved?: boolean }[];
+		after?: number;
+		cards: { text: string; tag: string; image?: number; moved?: boolean; next?: boolean }[];
 	}
 	const columns: Column[] = [
 		{
 			name: 'Ideas',
 			before: 3,
+			after: 1,
 			cards: [
 				{ text: 'Behind the scenes of the new set', tag: 'Video' },
-				{ text: '5 mistakes I made in year one', tag: 'Thread' }
+				{ text: '5 mistakes I made in year one', tag: 'Thread', next: true }
 			]
 		},
 		{
 			name: 'In progress',
 			before: 0,
+			after: 2,
 			cards: [{ text: 'Sunrise hike vlog', tag: 'Short', image: 1, moved: true }]
 		},
 		{
@@ -31,19 +36,43 @@
 			]
 		}
 	];
+
+	// The way from the `next` idea to the free place under the last card of the second column. The
+	// text wraps differently at every width, so it is measured.
+	function route(node: HTMLElement) {
+		const next = node.querySelector<HTMLElement>('[data-next]');
+		const last = node.querySelector<HTMLElement>('[data-moved]');
+		if (!next || !last) return;
+		const measure = () => {
+			node.style.setProperty('--dx', `${last.offsetLeft - next.offsetLeft}px`);
+			node.style.setProperty(
+				'--dy',
+				`${last.offsetTop + last.offsetHeight + 8 - next.offsetTop}px`
+			);
+		};
+		const resized = new ResizeObserver(measure);
+		resized.observe(node);
+		return { destroy: () => resized.disconnect() };
+	}
 </script>
 
-<div class="pm-ideas pm-window" aria-hidden="true" use:play>
+<div class="pm-ideas pm-window" aria-hidden="true" use:play use:route>
 	{#each columns as column, columnIndex (column.name)}
 		<div class="pm-ideas-col" style:--c={columnIndex}>
 			<b
 				>{column.name}
 				<span
-					>{column.cards.length}{#if column.before !== undefined}<i>{column.before}</i>{/if}</span
+					>{column.cards.length}{#if column.before !== undefined}<i>{column.before}</i
+						>{/if}{#if column.after !== undefined}<u>{column.after}</u>{/if}</span
 				></b
 			>
 			{#each column.cards as card, index (card.text)}
-				<div class="pm-ideas-card" data-moved={card.moved ? '' : undefined} style:--i={index}>
+				<div
+					class="pm-ideas-card"
+					data-moved={card.moved ? '' : undefined}
+					data-next={card.next ? '' : undefined}
+					style:--i={index}
+				>
 					{#if card.image !== undefined}<img
 							src={media[card.image]}
 							alt=""
@@ -64,7 +93,8 @@
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);
 		gap: 10px;
-		padding: 14px;
+		/* Room for the idea that is carried over while the card is pointed at. */
+		padding: 14px 14px 34px;
 		background: #111;
 		text-align: start;
 	}
@@ -122,6 +152,42 @@
 		background: #2b194f;
 		font-style: normal;
 		text-align: center;
+	}
+	.pm-ideas-col > b u {
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		padding: inherit;
+		background: #4a2a8f;
+		color: #fff;
+		text-align: center;
+		text-decoration: none;
+		opacity: 0;
+		transition: opacity 0.2s;
+	}
+	:global([data-on]) .pm-ideas-col > b u {
+		opacity: 1;
+		transition-delay: 0.55s;
+	}
+	.pm-ideas-card[data-next] {
+		transition:
+			translate 0.75s var(--pm-ease),
+			box-shadow 0.4s;
+	}
+	:global([data-on]) .pm-ideas-card[data-next] {
+		position: relative;
+		z-index: 2;
+		translate: var(--dx, 0) var(--dy, 0);
+		box-shadow: 0 16px 30px -10px rgb(0 0 0 / 0.7);
+		transition-delay: 0.1s;
+		animation: pm-ideas-lift 0.9s var(--pm-ease);
+	}
+	@keyframes pm-ideas-lift {
+		25%,
+		60% {
+			scale: 1.05;
+			rotate: 2.5deg;
+		}
 	}
 	.pm-ideas:global([data-armed]) .pm-ideas-col > b i {
 		display: block;

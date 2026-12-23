@@ -35,11 +35,16 @@ const pages: typeof en = {
 				'チームを招待して、誰が書き、誰が承認するかを設定。すべての投稿を公開前にレビューできる、共有のワークスペースです。'
 		}
 	},
+	featuresIndex: {
+		title: 'SNS管理ツールの機能一覧 - PostMovo',
+		description:
+			'PostMovoの全機能：投稿カレンダー、アイデアボード、コメントの受信箱、分析とレポート、承認フロー、AIエージェント、API。'
+	},
 	// The page that lists every channel.
 	channels: {
-		title: '{count}のSNSに1つのカレンダーから予約投稿 - PostMovo',
+		title: 'SNS一括投稿ツール：{count}のSNSに対応 - PostMovo',
 		description:
-			'YouTube、TikTok、Instagram、Facebook、LinkedIn、X、Threads、Pinterestなどへの投稿や動画を、1つのカレンダーから予約できます。'
+			'投稿は一度書くだけ。SNSごとに調整して、YouTube、TikTok、Bluesky、Mastodon、Discord、Telegramなどへまとめて予約投稿できます。'
 	},
 	// One channel's page. A channel with Insights uses `descriptionWithInsights`.
 	channel: {

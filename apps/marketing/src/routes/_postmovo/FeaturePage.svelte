@@ -175,7 +175,7 @@
 			<ul class="pm-fmore">
 				{#each more as item, index (item.href)}
 					<li use:reveal={{ delay: Math.min(index, 5) * 70 }}>
-						<a class="pm-lift" href={item.href}>
+						<a class="pm-card" href={item.href}>
 							<h3>{item.name}</h3>
 							<p>{item.text}</p>
 							<span class="pm-fmore-arrow" aria-hidden="true"><ArrowRight /></span>

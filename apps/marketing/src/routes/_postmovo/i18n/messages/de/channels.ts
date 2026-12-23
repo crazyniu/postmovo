@@ -49,10 +49,10 @@ const channels: typeof en = {
 		]
 	},
 	page: {
-		title: 'Planungstool für {name}: Plane {formats} für {name}',
-		lead: 'Plane {formatsText} für {name} gebündelt ein, lass deinen KI-Agenten die Entwürfe schreiben und verwalte alle Kommentare in einem Dashboard. PostMovo verbindet KI-Entwürfe mit echten Analysen, damit dein Kanal auf {name} jedes Mal zur richtigen Zeit veröffentlicht, ohne dass du danebensitzen musst.',
+		title: 'Planungstool für {name}: {formatsText}',
+		lead: 'Plane {formatsText} für {name} gebündelt ein, lass deinen KI-Agenten die Entwürfe schreiben und verwalte alle Kommentare in einem Dashboard. PostMovo verbindet KI-Entwürfe mit echten Analysen, damit dein Kanal auf {name} weiterläuft, ohne dass du danebensitzen musst.',
 		leadPublish:
-			'Plane {formatsText} für {name} gebündelt ein, lass deinen KI-Agenten die Entwürfe schreiben und sieh sie in einem Kalender neben deinen anderen Kanälen. So veröffentlicht dein Kanal auf {name} jedes Mal zur richtigen Zeit, ohne dass du danebensitzen musst.',
+			'Plane {formatsText} für {name} gebündelt ein, lass deinen KI-Agenten die Entwürfe schreiben und sieh sie in einem Kalender neben deinen anderen Kanälen. So läuft dein Kanal auf {name} weiter, ohne dass du danebensitzen musst.',
 		// The mark under the button: the channel is open, or waits for the network's approval.
 		availableNow: 'Jetzt verfügbar',
 		opensWhenApproved: 'Verfügbar, sobald {name} unsere App freigibt',
@@ -115,7 +115,7 @@ const channels: typeof en = {
 			// it does not.
 			analytics: {
 				title: 'Sieh, was auf {name} funktioniert',
-				text: 'Sieh Aufrufe und Interaktionen pro Beitrag, finde deine besten Posting-Zeiten und plane mehr von dem, was wirklich etwas bewegt.'
+				text: 'Sieh Aufrufe und Interaktionen pro Beitrag, sortiere nach den erfolgreichsten und plane mehr davon.'
 			},
 			inbox: {
 				title: 'Alles in einem Posteingang',
@@ -126,11 +126,26 @@ const channels: typeof en = {
 		// answers and the text of the two posts it drafted.
 		chat: {
 			prompt:
-				'Plane für nächste Woche Beiträge für {name} zu unserer Frühlingskarte und leg sie auf die besten freien Zeiten.',
+				'Plane für nächste Woche Beiträge für {name} zu unserer Frühlingskarte und leg sie auf die nächsten freien Zeiten.',
 			reply:
 				'Ich habe fünf Beiträge für {name} entworfen und sie von Montag bis Freitag in deine Warteschlange gelegt.',
 			firstPost: 'Der Frühling ist da, und unsere neue Speisekarte auch 🌸',
 			secondPost: 'Hinter den Kulissen: unser erstes Shooting bei Sonnenaufgang'
+		},
+		limits: {
+			title: '{name}: Zeichenlimit und Mediengrenzen',
+			text: 'Das passt in einen Beitrag auf {name}. PostMovo prüft jeden Beitrag gegen diese Grenzen, bevor du ihn planst.',
+			rows: {
+				text: 'Zeichen',
+				images: 'Bilder pro Beitrag',
+				video: 'Video',
+				comments: 'Kommentare in PostMovo',
+				insights: 'Zahlen unter „Analysen“',
+				deletes: 'Gesendeten Beitrag löschen'
+			},
+			yes: 'Ja',
+			no: 'Nein',
+			all: 'Alle Mediengrenzen'
 		},
 		band: {
 			title: '{name} ohne Stress',
@@ -169,7 +184,7 @@ const channels: typeof en = {
 			analytics: {
 				question: 'Welche Analysen zeigt PostMovo für {name}?',
 				answer:
-					'Aufrufe, Interaktionen und Follower-Entwicklung für deinen Kanal auf {name} und für jeden Beitrag, dazu die besten Posting-Zeiten und einen Bericht zum Exportieren.'
+					'Aufrufe, Interaktionen und Follower-Entwicklung für deinen Kanal auf {name} und für jeden Beitrag, dazu einen Bericht zum Exportieren.'
 			},
 			assistant: {
 				question:

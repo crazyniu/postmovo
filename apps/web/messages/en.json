@@ -728,7 +728,7 @@
 	"cli_authorize_unknown_version": "unknown version",
 	"cli_authorize_unknown_os": "unknown os",
 	"auth_register_title": "Build your content team - PostMovo",
-	"auth_register_description": "Review your 14-day trial before adding a card.",
+	"auth_register_description": "Free for up to {count} channels. No card needed.",
 	"auth_register_selfhost_title": "Create your PostMovo account - PostMovo",
 	"auth_register_loading": "Creating account…",
 	"auth_register_have_account": "Already have an account?",

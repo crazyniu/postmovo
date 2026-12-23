@@ -26,26 +26,32 @@ const pages = {
 				'Save post ideas on a board, tag them, reuse templates and turn the best ideas into a version for each channel when you are ready.'
 		},
 		community: {
-			title: 'Social media inbox for comments - PostMovo',
+			title: 'Unified social media inbox for comments - PostMovo',
 			description:
 				'Read and answer comments from your channels in one inbox, with saved replies for the questions you get every week, so no question waits for days.'
 		},
 		insights: {
-			title: 'Social media analytics and reports - PostMovo',
+			title: 'Social media analytics tool and reports - PostMovo',
 			description:
 				'See views, engagement, followers and watch time for your channels, sort posts to find what worked, and export a PDF or Markdown report.'
 		},
 		collaborate: {
-			title: 'Social media collaboration and approvals - PostMovo',
+			title: 'Social media approval tool for teams - PostMovo',
 			description:
-				'Invite your team, choose who writes and who approves, and review every post before it goes out, in one shared workspace.'
+				'Set up an approval workflow for social media posts: invite your team, choose who writes and who approves, and review every post before it goes out.'
 		}
+	},
+	// The page that lists every feature.
+	featuresIndex: {
+		title: 'Social media management tool for small teams - PostMovo',
+		description:
+			'Everything PostMovo does: a content calendar, an ideas board, one comment inbox, analytics and reports, approvals, AI agents and an API.'
 	},
 	// The page that lists every channel.
 	channels: {
-		title: 'Schedule posts to {count} social networks from one calendar - PostMovo',
+		title: 'Post to all social media at once: {count} networks - PostMovo',
 		description:
-			'Schedule posts and videos to YouTube, TikTok, Instagram, Facebook, LinkedIn, X, Threads, Pinterest and more from one calendar.'
+			'Write one post, adjust it for each network and schedule it everywhere at once: YouTube, TikTok, Bluesky, Mastodon, Discord, Telegram and more.'
 	},
 	// One channel's page. A channel with Insights uses `descriptionWithInsights`.
 	channel: {

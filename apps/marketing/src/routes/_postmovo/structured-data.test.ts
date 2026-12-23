@@ -3,7 +3,16 @@ import { marketingRouteManifest } from '@openpost/social-images';
 import { pageHead } from './i18n/head';
 import en from './i18n/messages/en/index';
 import { freeChannels, planMonthly, volumeBands } from './pricing';
-import { agents, channelList, indexablePaths, listedTopics, news, posts, topics } from './site';
+import {
+	agents,
+	channelList,
+	features,
+	indexablePaths,
+	listedTopics,
+	news,
+	posts,
+	topics
+} from './site';
 import { articleDates, structuredDataForPage } from './structured-data';
 
 function graph(path: string) {
@@ -26,9 +35,10 @@ describe('structured data', () => {
 		expect(types('/blog/topic/ai-agents')).not.toContain('BlogPosting');
 	});
 
-	test('the channel, agent and news indexes list their pages in order', () => {
+	test('the feature, channel, agent and news indexes list their pages in order', () => {
 		const list = (path: string) => graph(path).find((node) => node['@type'] === 'ItemList');
 		for (const [path, pages] of [
+			['/features', features.map((feature) => `/features/${feature.slug}`)],
 			['/channels', channelList.map((channel) => `/channels/${channel.slug}`)],
 			['/agents', agents.map((agent) => `/agents/${agent.slug}`)],
 			['/news', news.map((item) => `/news/${item.slug}`)]

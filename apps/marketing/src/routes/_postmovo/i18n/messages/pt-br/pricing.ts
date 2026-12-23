@@ -47,11 +47,11 @@ const pricing: typeof en = {
 				'Agendamento por calendário e fila',
 				'{posts} posts agendados por canal',
 				'1 thread agendada',
-				'Quadro de ideias, tags e modelos',
+				'{ideas} ideias, além de tags e modelos',
 				'Caixa de entrada da Comunidade',
 				'Análises',
 				'Agentes de IA via MCP',
-				'API REST, CLI e SDK',
+				'API REST, CLI e SDK com 1 chave de API',
 				'1 usuário'
 			],
 			cta: 'Comece grátis'
@@ -63,7 +63,8 @@ const pricing: typeof en = {
 			features: [
 				'Todos os canais que você contratar',
 				'Canais do X',
-				'Posts e threads agendados sem limite',
+				'Posts agendados, threads e ideias sem limite',
+				'Grupos de canais',
 				'1 usuário'
 			],
 			cta: 'Começar'
@@ -157,6 +158,7 @@ const pricing: typeof en = {
 				rows: {
 					mcp: 'Servidor MCP para Claude, ChatGPT, Cursor e outros',
 					api: 'API REST e SDK para TypeScript',
+					apiKeys: 'Chaves de API por pessoa',
 					cli: 'CLI e node do n8n',
 					webhooks: 'Webhooks'
 				}
@@ -211,7 +213,7 @@ const pricing: typeof en = {
 			{
 				question: 'Posso adicionar ou remover canais depois?',
 				answer: [
-					'Sim. Conecte ou desconecte canais quando quiser, e sua fatura acompanha o número de canais conectados.'
+					'Sim. Adicione ou remova canais do seu plano quando quiser, e o preço acompanha a quantidade.'
 				]
 			},
 			{

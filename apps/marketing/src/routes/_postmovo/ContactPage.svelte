@@ -49,7 +49,7 @@
 			<p class="pm-contact-lead pm-enter" style="--i: 1">Pick the quickest way to reach us.</p>
 			<ul class="pm-cgrid">
 				{#each cards as card, index (card.title)}
-					<li class="pm-lift pm-enter" style:--i={index + 2}>
+					<li class="pm-card pm-enter" style:--i={index + 2}>
 						<span class="pm-cicon"><card.icon aria-hidden="true" /></span>
 						<small>{card.need}</small>
 						<h2>{card.title}</h2>

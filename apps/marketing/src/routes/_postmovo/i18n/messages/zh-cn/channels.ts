@@ -53,10 +53,10 @@ const channels: typeof en = {
 		]
 	},
 	page: {
-		title: '{name} 排期工具：定时发布 {name} {formats}',
-		lead: '批量排期 {name} {formatsText}，让 AI 智能体帮你起草，在一个面板里管理所有评论。PostMovo 把 AI 起草和真实数据结合在一起，你的 {name} 渠道每次都在合适的时间发布，不用你一直盯着。',
+		title: '{name} 定时发布工具：{formatsText}',
+		lead: '批量排期 {name} {formatsText}，让 AI 智能体帮你起草，在一个面板里管理所有评论。PostMovo 把 AI 起草和真实数据结合在一起，你的 {name} 渠道会持续更新，不用你一直盯着。',
 		leadPublish:
-			'批量排期 {name} {formatsText}，让 AI 智能体帮你起草，和其他渠道放在同一个日历上查看。你的 {name} 渠道每次都在合适的时间发布，不用你一直盯着。',
+			'批量排期 {name} {formatsText}，让 AI 智能体帮你起草，和其他渠道放在同一个日历上查看。你的 {name} 渠道会持续更新，不用你一直盯着。',
 		// The mark under the button: the channel is open, or waits for the network's approval.
 		availableNow: '现已开放',
 		opensWhenApproved: '{name} 审核通过我们的应用后开放',
@@ -118,7 +118,7 @@ const channels: typeof en = {
 			// it does not.
 			analytics: {
 				title: '看清 {name} 上什么内容有效',
-				text: '查看每条帖子的浏览量和互动量，找准最佳发布时间，把真正带来增长的内容多排一些。'
+				text: '查看每条帖子的浏览量和互动量，排序找出效果好的帖子，把类似的内容多排一些。'
 			},
 			inbox: {
 				title: '一个收件箱，全都在',
@@ -128,10 +128,25 @@ const channels: typeof en = {
 		// The sample chat drawn beside the AI row: what the person asks, what the assistant
 		// answers and the text of the two posts it drafted.
 		chat: {
-			prompt: '围绕我们的春季菜单规划下周的 {name} 帖子，并排到最合适的空闲时间。',
+			prompt: '围绕我们的春季菜单规划下周的 {name} 帖子，并排进接下来的空闲时段。',
 			reply: '我起草了五条 {name} 帖子，已排进你周一到周五的队列。',
 			firstPost: '春天来了，我们的新菜单也来了 🌸',
 			secondPost: '幕后花絮：我们的第一次日出拍摄'
+		},
+		limits: {
+			title: '{name} 字数与媒体限制',
+			text: '一条 {name} 帖子能放多少内容。定时之前，PostMovo 会按这些限制检查每条帖子。',
+			rows: {
+				text: '字数上限',
+				images: '每条帖子图片数',
+				video: '视频',
+				comments: '在 PostMovo 管理评论',
+				insights: '“洞察”中的数据',
+				deletes: '删除已发送的帖子'
+			},
+			yes: '支持',
+			no: '不支持',
+			all: '所有媒体限制'
 		},
 		band: {
 			title: '让 {name} 运营省心省力',
@@ -168,8 +183,7 @@ const channels: typeof en = {
 			},
 			analytics: {
 				question: 'PostMovo 提供哪些 {name} 数据分析？',
-				answer:
-					'你的 {name} 渠道和每条帖子的浏览量、互动量和粉丝变化，还有最佳发布时间和一份可以导出的报告。'
+				answer: '你的 {name} 渠道和每条帖子的浏览量、互动量和粉丝变化，还有一份可以导出的报告。'
 			},
 			assistant: {
 				question: '可以用 Claude 或其他 AI 助手排期 {name} 帖子吗？',

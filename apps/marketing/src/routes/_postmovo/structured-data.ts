@@ -124,7 +124,10 @@ function trail(path: string, texts: Messages): Crumb[] {
 		];
 	const feature = features.find((candidate) => `/features/${candidate.slug}` === path);
 	if (feature)
-		return [{ name: named(texts.shell.nav.features, feature.slug)?.title ?? feature.name, path }];
+		return [
+			{ name: texts.shell.nav.menus.features, path: '/features' },
+			{ name: named(texts.shell.nav.features, feature.slug)?.title ?? feature.name, path }
+		];
 	return [];
 }
 
@@ -178,8 +181,8 @@ function itemList(entry: MarketingRouteEntry, name: string, pages: readonly List
 	};
 }
 
-// The blog home lists its posts as a Blog. The channel, agent, news and topic indexes list their
-// pages as an ItemList; the channel index links each channel's page in its own language.
+// The blog home lists its posts as a Blog. The feature, channel, agent, news and topic indexes list their
+// pages as an ItemList; the feature and channel indexes link their pages in their own language.
 function listing(entry: MarketingRouteEntry, page: PageLanguage) {
 	if (entry.path === '/blog') {
 		return {
@@ -192,6 +195,16 @@ function listing(entry: MarketingRouteEntry, page: PageLanguage) {
 			publisher: { '@id': organizationId },
 			blogPost: posts.map(postSummary)
 		};
+	}
+	if (entry.path === '/features') {
+		return itemList(
+			entry,
+			page.texts.shell.nav.menus.features,
+			features.map((feature) => ({
+				name: named(page.texts.shell.nav.features, feature.slug)?.title ?? feature.name,
+				path: localePath(page.code, `/features/${feature.slug}`)
+			}))
+		);
 	}
 	if (entry.path === '/channels') {
 		return itemList(

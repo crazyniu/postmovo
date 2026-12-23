@@ -4,7 +4,7 @@ import type en from '../en/home';
 // the page; keep them as they are.
 const home: typeof en = {
 	meta: {
-		title: 'PostMovo：給創作者與 AI 代理用的社群媒體排程工具',
+		title: '免費社群排程工具：貼文排程與社群行事曆 - PostMovo',
 		description:
 			'用一個行事曆把貼文和影片排程到 {count} 個社群平台，可以自己動手，也可以透過 ChatGPT 和 Claude。最多 {free} 個頻道免費。'
 	},

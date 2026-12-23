@@ -34,6 +34,7 @@ export const translatedLocales = siteLocales.filter((locale) => locale.code !== 
 export const localizedPaths: ReadonlySet<string> = new Set([
 	'/',
 	'/pricing',
+	'/features',
 	'/channels',
 	...postmovoChannels.map((channel) => `/channels/${channel.slug}`),
 	...postmovoFeatures.map((feature) => `/features/${feature.slug}`)

@@ -20,6 +20,7 @@
 	import { siteLocales, splitLocalePath } from './_postmovo/i18n/locales';
 	import SiteFooter from './_postmovo/SiteFooter.svelte';
 	import SiteNav from './_postmovo/SiteNav.svelte';
+	import { cardLight } from './_postmovo/motion';
 	import { indexablePaths } from './_postmovo/site';
 	import { articleDates, articleTopics, structuredDataForPage } from './_postmovo/structured-data';
 	import TelemetryConsent from '@openpost/ui/components/telemetry-consent';
@@ -96,6 +97,7 @@
 			surface: 'marketing'
 		});
 		const removeErrorCapture = installGlobalErrorCapture();
+		const stopCardLight = cardLight();
 		function measureCTA(event: MouseEvent) {
 			if (!(event.target instanceof Element)) return;
 			const anchor = event.target.closest('a');
@@ -136,6 +138,7 @@
 		document.addEventListener('click', measureCTA);
 		return () => {
 			removeErrorCapture();
+			stopCardLight();
 			document.removeEventListener('click', measureCTA);
 		};
 	});

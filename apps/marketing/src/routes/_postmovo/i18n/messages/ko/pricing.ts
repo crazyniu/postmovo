@@ -48,11 +48,11 @@ const pricing: typeof en = {
 				'캘린더와 대기열로 예약',
 				'채널당 예약 게시물 {posts}개',
 				'예약 스레드 1개',
-				'아이디어 보드, 태그, 템플릿',
+				'아이디어 {ideas}개, 태그와 템플릿',
 				'커뮤니티 수신함',
 				'인사이트',
 				'MCP로 연결하는 AI 에이전트',
-				'REST API, CLI, SDK',
+				'REST API, CLI, SDK(API 키 1개)',
 				'사용자 1명'
 			],
 			cta: '무료로 시작하기'
@@ -61,7 +61,13 @@ const pricing: typeof en = {
 			name: 'Essentials',
 			tagline: '더 많은 채널에 게시하는 크리에이터와 비즈니스를 위한 플랜입니다.',
 			listLabel: '무료 플랜의 모든 기능에 더해:',
-			features: ['결제한 수만큼 채널 연결', 'X 채널', '예약 게시물과 스레드 무제한', '사용자 1명'],
+			features: [
+				'결제한 수만큼 채널 연결',
+				'X 채널',
+				'예약 게시물, 스레드, 아이디어 무제한',
+				'채널 그룹',
+				'사용자 1명'
+			],
 			cta: '시작하기'
 		},
 		team: {
@@ -147,6 +153,7 @@ const pricing: typeof en = {
 				rows: {
 					mcp: 'Claude, ChatGPT, Cursor 등을 위한 MCP 서버',
 					api: 'REST API와 TypeScript SDK',
+					apiKeys: '1인당 API 키',
 					cli: 'CLI와 n8n 노드',
 					webhooks: '웹훅'
 				}
@@ -201,7 +208,7 @@ const pricing: typeof en = {
 			{
 				question: '나중에 채널을 추가하거나 뺄 수 있나요?',
 				answer: [
-					'네. 채널은 언제든지 연결하거나 해제할 수 있고, 요금은 연결된 채널 수에 따라 달라집니다.'
+					'네. 플랜의 채널 수는 언제든지 늘리거나 줄일 수 있고, 요금은 그 수에 따라 달라집니다.'
 				]
 			},
 			{

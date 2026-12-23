@@ -50,6 +50,7 @@ const shell: typeof en = {
 				text: '一個 URL，連結任何 MCP 用戶端'
 			}
 		},
+		allFeatures: '查看所有功能',
 		integrations: {
 			channels: '頻道',
 			allChannels: '查看所有頻道',

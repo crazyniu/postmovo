@@ -8,8 +8,17 @@
 //   use:play                   sets `data-armed` at once and `data-seen` when on screen, so a
 //                              component's own CSS can hold its first frame and then animate
 //   use:countUp                counts a number up to the one already written in the element
+//   use:demo                   sets `data-on` while a card is pointed at or focused (on a touch
+//                              screen: while it stands in the middle), so the sample screen
+//                              inside can act its feature out
+//   cardLight()                once, in the layout: tells each `.pm-card` where the pointer is,
+//                              so the light on its edge follows it
 //
-// The CSS for `reveal` is in `site.css` (`.pm-reveal`).
+// The CSS for `reveal` and the cards is in `site.css` (`.pm-reveal`, `.pm-card`).
+//
+// One rule for every hover here: the box that is pointed at never moves. A card that rises under
+// the pointer slips off it at its lower edge, drops back, is hit again, and shakes. Only what is
+// inside the box may move.
 
 interface RevealOptions {
 	/** Milliseconds to wait after the element comes into view. */
@@ -40,7 +49,7 @@ function tell(node: Element) {
 // the screen is told as well.
 function sweep() {
 	sweepTimer = undefined;
-	for (const node of [...waiting.keys()]) {
+	for (const node of waiting.keys()) {
 		if (node.getBoundingClientRect().bottom < 0) tell(node);
 	}
 }
@@ -86,7 +95,7 @@ export function reveal(node: HTMLElement, options: RevealOptions = {}) {
 	const stop = whenSeen(node, () => {
 		node.style.setProperty('--pm-reveal-delay', `${delay}ms`);
 		node.classList.add('pm-reveal-in');
-		timer = setTimeout(settle, delay + 900);
+		timer = setTimeout(settle, delay + 1000);
 	});
 	return {
 		destroy() {
@@ -147,5 +156,100 @@ export function countUp(node: HTMLElement, options: { duration?: number } = {}) 
 			cancelAnimationFrame(frame);
 			node.textContent = final;
 		}
+	};
+}
+
+/** Marks a card `data-on` while it is pointed at, has focus, or on touch screens is centred. */
+export function demo(node: HTMLElement) {
+	if (reducedMotion()) return;
+	const on = () => {
+		node.dataset.on = '';
+	};
+	const off = () => {
+		delete node.dataset.on;
+	};
+	if (!matchMedia('(hover: hover)').matches) {
+		// The middle fifth of the screen, so one card acts at a time.
+		const centred = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) (entry.isIntersecting ? on : off)();
+			},
+			{ rootMargin: '-40% 0px -40% 0px' }
+		);
+		centred.observe(node);
+		return { destroy: () => centred.disconnect() };
+	}
+	node.addEventListener('pointerenter', on);
+	node.addEventListener('pointerleave', off);
+	node.addEventListener('focusin', on);
+	node.addEventListener('focusout', off);
+	return {
+		destroy() {
+			node.removeEventListener('pointerenter', on);
+			node.removeEventListener('pointerleave', off);
+			node.removeEventListener('focusin', on);
+			node.removeEventListener('focusout', off);
+		}
+	};
+}
+
+/** The nearest parent that holds this card and at least one more; a lone card is its own group. */
+function groupOf(card: HTMLElement): HTMLElement {
+	let group = card.parentElement;
+	for (let up = 0; group && up < 3; up++) {
+		if (group.querySelectorAll('.pm-card').length > 1) return group;
+		group = group.parentElement;
+	}
+	return card;
+}
+
+/**
+ * The light on the cards' edges: one listener for the whole page. It writes the pointer's place
+ * inside each `.pm-card` of the group under the pointer as `--gx` / `--gy`, once per frame, so
+ * the cards beside the pointed one catch the light too. Returns the function that stops it.
+ */
+export function cardLight(): () => void {
+	if (!matchMedia('(hover: hover)').matches) return () => {};
+	let group: HTMLElement | undefined;
+	let cards: HTMLElement[] = [];
+	let frame = 0;
+	let pointer = { x: 0, y: 0 };
+	const light = (next: HTMLElement | undefined) => {
+		if (next === group) return;
+		if (group) delete group.dataset.glow;
+		group = next;
+		if (!group) return;
+		cards = [...group.querySelectorAll<HTMLElement>('.pm-card')];
+		if (cards.length === 0) cards = [group];
+		group.dataset.glow = '';
+	};
+	const draw = () => {
+		frame = 0;
+		// Read every box first, then write, so the page is laid out once.
+		const boxes = cards.map((card) => card.getBoundingClientRect());
+		for (const [index, card] of cards.entries()) {
+			const box = boxes[index];
+			if (!box) continue;
+			card.style.setProperty('--gx', `${(pointer.x - box.left).toFixed(0)}px`);
+			card.style.setProperty('--gy', `${(pointer.y - box.top).toFixed(0)}px`);
+		}
+	};
+	const move = (event: PointerEvent) => {
+		const target = event.target instanceof Element ? event.target : null;
+		const card = target?.closest<HTMLElement>('.pm-card');
+		// Between two cards of a group the light stays on.
+		if (!group?.contains(target)) light(card ? groupOf(card) : undefined);
+		if (!group) return;
+		pointer = { x: event.clientX, y: event.clientY };
+		frame ||= requestAnimationFrame(draw);
+	};
+	const leave = () => light(undefined);
+	document.addEventListener('pointermove', move, { passive: true });
+	document.documentElement.addEventListener('pointerleave', leave);
+	return () => {
+		cancelAnimationFrame(frame);
+		light(undefined);
+		document.removeEventListener('pointermove', move);
+		document.documentElement.removeEventListener('pointerleave', leave);
 	};
 }

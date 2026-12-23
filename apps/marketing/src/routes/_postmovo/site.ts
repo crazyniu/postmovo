@@ -33,7 +33,8 @@ export const docsLinks = {
 	sdk: `${docsUrl}/automate/sdk`,
 	mcp: `${docsUrl}/mcp`,
 	skills: `${docsUrl}/mcp/skills`,
-	reference: `${docsUrl}/api-reference`
+	reference: `${docsUrl}/api-reference`,
+	mediaLimits: `${docsUrl}/guides/media-limits`
 } as const;
 export const agentDocsUrl = (docs: string) => `${docsUrl}/mcp/${docs}`;
 
@@ -102,6 +103,7 @@ export const publicPaths: ReadonlySet<string> = new Set([
 	'/refunds',
 	'/agents',
 	'/mcp',
+	'/features',
 	'/channels',
 	'/news',
 	'/blog',

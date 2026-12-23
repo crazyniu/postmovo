@@ -663,7 +663,7 @@ export const postmovoFeatures = [
     slug: "community",
     name: "Community",
     menu: "Answer comments from your channels in one inbox",
-    title: "Social media inbox for comments",
+    title: "Unified social media inbox for comments",
     description:
       "Read and answer comments from your channels in one inbox, with saved replies for the questions you get every week, so no question waits for days.",
   },
@@ -671,7 +671,7 @@ export const postmovoFeatures = [
     slug: "insights",
     name: "Insights",
     menu: "See which posts and channels work best",
-    title: "Social media analytics and reports",
+    title: "Social media analytics tool and reports",
     description:
       "See views, engagement, followers and watch time for your channels, sort posts to find what worked, and export a PDF or Markdown report.",
   },
@@ -679,9 +679,9 @@ export const postmovoFeatures = [
     slug: "collaborate",
     name: "Collaborate",
     menu: "Invite your team and approve posts before they go out",
-    title: "Social media collaboration and approvals",
+    title: "Social media approval tool for teams",
     description:
-      "Invite your team, choose who writes and who approves, and review every post before it goes out, in one shared workspace.",
+      "Set up an approval workflow for social media posts: invite your team, choose who writes and who approves, and review every post before it goes out.",
   },
 ];
 

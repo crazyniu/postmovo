@@ -49,10 +49,10 @@ const channels: typeof en = {
 		]
 	},
 	page: {
-		title: 'Outil de programmation {name} : {formats} sur {name}',
-		lead: 'Programmez en masse vos {formatsText} sur {name}, laissez votre agent IA les rédiger et gérez tous les commentaires depuis un seul tableau de bord. PostMovo associe la rédaction par IA à de vraies statistiques : votre canal {name} publie au bon moment, à chaque fois, sans que vous ayez à le surveiller.',
+		title: 'Outil de programmation {name} : {formatsText}',
+		lead: 'Programmez en masse vos {formatsText} sur {name}, laissez votre agent IA les rédiger et gérez tous les commentaires depuis un seul tableau de bord. PostMovo associe la rédaction par IA à de vraies statistiques : votre canal {name} reste actif sans que vous ayez à le surveiller.',
 		leadPublish:
-			'Programmez en masse vos {formatsText} sur {name}, laissez votre agent IA les rédiger et retrouvez-les dans un seul calendrier avec vos autres canaux. Votre canal {name} publie au bon moment, à chaque fois, sans que vous ayez à le surveiller.',
+			'Programmez en masse vos {formatsText} sur {name}, laissez votre agent IA les rédiger et retrouvez-les dans un seul calendrier avec vos autres canaux. Votre canal {name} reste actif sans que vous ayez à le surveiller.',
 		// The mark under the button: the channel is open, or waits for the network's approval.
 		availableNow: 'Déjà disponible',
 		opensWhenApproved: 'Ouvrira quand {name} aura approuvé notre application',
@@ -115,7 +115,7 @@ const channels: typeof en = {
 			// it does not.
 			analytics: {
 				title: 'Sachez ce qui marche sur {name}',
-				text: 'Consultez les vues et l’engagement de chaque publication, repérez vos meilleurs horaires de publication et programmez davantage de ce qui fait vraiment la différence.'
+				text: 'Consultez les vues et l’engagement de chaque publication, triez-les pour repérer celles qui ont marché et programmez-en d’autres du même genre.'
 			},
 			inbox: {
 				title: 'Tout dans une seule boîte de réception',
@@ -126,11 +126,26 @@ const channels: typeof en = {
 		// answers and the text of the two posts it drafted.
 		chat: {
 			prompt:
-				'Planifie les publications {name} de la semaine prochaine autour de notre carte de printemps et programme-les sur les meilleurs créneaux libres.',
+				'Planifie les publications {name} de la semaine prochaine autour de notre carte de printemps et programme-les sur les prochains créneaux libres.',
 			reply:
 				'J’ai rédigé cinq publications {name} et je les ai ajoutées à votre file d’attente, du lundi au vendredi.',
 			firstPost: 'Le printemps est là, et notre nouvelle carte aussi 🌸',
 			secondPost: 'En coulisses : notre première séance photo au lever du soleil'
+		},
+		limits: {
+			title: '{name} : limites de caractères et de médias',
+			text: 'Ce que peut contenir une publication {name}. PostMovo vérifie chaque publication selon ces limites avant sa programmation.',
+			rows: {
+				text: 'Caractères',
+				images: 'Images par publication',
+				video: 'Vidéo',
+				comments: 'Commentaires dans PostMovo',
+				insights: 'Chiffres dans Statistiques',
+				deletes: 'Supprimer une publication envoyée'
+			},
+			yes: 'Oui',
+			no: 'Non',
+			all: 'Toutes les limites de médias'
 		},
 		band: {
 			title: '{name}, en toute simplicité',
@@ -169,7 +184,7 @@ const channels: typeof en = {
 			analytics: {
 				question: 'Quelles statistiques {name} PostMovo affiche-t-il ?',
 				answer:
-					'Les vues, l’engagement et l’évolution des abonnés pour votre canal {name} et pour chaque publication, avec les meilleurs horaires de publication et un rapport que vous pouvez exporter.'
+					'Les vues, l’engagement et l’évolution des abonnés pour votre canal {name} et pour chaque publication, avec un rapport que vous pouvez exporter.'
 			},
 			assistant: {
 				question:

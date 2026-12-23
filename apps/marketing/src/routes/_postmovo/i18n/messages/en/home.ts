@@ -2,7 +2,7 @@
 // the page; keep them as they are in every language.
 const home = {
 	meta: {
-		title: 'PostMovo: Social media scheduler for creators and AI agents',
+		title: 'Free social media scheduler and planner - PostMovo',
 		description:
 			'Schedule posts and videos to {count} social networks from one calendar, by hand or through ChatGPT and Claude. Free for up to {free} channels.'
 	},

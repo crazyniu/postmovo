@@ -49,11 +49,11 @@ const pricing: typeof en = {
 				'行事曆與佇列排程',
 				'每個頻道 {posts} 則排程貼文',
 				'1 則排程串文',
-				'點子看板、標籤與範本',
+				'{ideas} 個點子，以及標籤與範本',
 				'社群收件匣',
 				'數據分析',
 				'透過 MCP 使用 AI 代理',
-				'REST API、CLI 與 SDK',
+				'REST API、CLI 與 SDK，含 1 組 API 金鑰',
 				'1 位使用者'
 			],
 			cta: '免費開始使用'
@@ -62,7 +62,13 @@ const pricing: typeof en = {
 			name: 'Essentials',
 			tagline: '適合要發佈到更多頻道的創作者與企業。',
 			listLabel: '免費方案的所有功能，再加上：',
-			features: ['付費幾個頻道，就能連結幾個', 'X 頻道', '排程貼文與串文無上限', '1 位使用者'],
+			features: [
+				'付費幾個頻道，就能連結幾個',
+				'X 頻道',
+				'排程貼文、串文與點子無上限',
+				'頻道群組',
+				'1 位使用者'
+			],
 			cta: '開始使用'
 		},
 		team: {
@@ -148,6 +154,7 @@ const pricing: typeof en = {
 				rows: {
 					mcp: '支援 Claude、ChatGPT、Cursor 等的 MCP 伺服器',
 					api: 'REST API 與 TypeScript SDK',
+					apiKeys: '每人的 API 金鑰數',
 					cli: 'CLI 與 n8n 節點',
 					webhooks: 'Webhook'
 				}
@@ -199,7 +206,7 @@ const pricing: typeof en = {
 			},
 			{
 				question: '之後可以增加或移除頻道嗎？',
-				answer: ['可以。你隨時都能連結或中斷連結頻道，帳單會依你已連結的頻道數計算。']
+				answer: ['可以。你隨時都能增減方案的頻道數，價格會跟著調整。']
 			},
 			{
 				question: '包含 AI 代理嗎？',

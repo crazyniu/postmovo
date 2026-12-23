@@ -116,11 +116,7 @@
 		{
 			title: 'Sign in',
 			text: 'Sign in once in the browser. Scripts and CI use a profile with a developer token.',
-			lines: [
-				'$ postmovo auth login',
-				'✓ Signed in',
-				'$ postmovo auth status --json'
-			]
+			lines: ['$ postmovo auth login', '✓ Signed in', '$ postmovo auth status --json']
 		},
 		{
 			title: 'Find your channels',
@@ -336,7 +332,7 @@
 			</div>
 			<div class="pm-grid3">
 				{#each features as feature, index (feature.title)}
-					<div class="pm-box pm-feature pm-lift" use:reveal={{ delay: (index % 3) * 80 }}>
+					<div class="pm-box pm-feature pm-card" use:reveal={{ delay: (index % 3) * 80 }}>
 						<span class="pm-ico"><feature.icon aria-hidden="true" /></span>
 						<h3>{feature.title}</h3>
 						<p>{feature.text}</p>
@@ -631,7 +627,7 @@
 		align-content: start;
 	}
 	@media (hover: hover) {
-		.pm-feature.pm-lift:hover {
+		.pm-feature.pm-card:hover {
 			border-color: var(--pm-line-strong);
 		}
 		.pm-feature:hover .pm-ico {
