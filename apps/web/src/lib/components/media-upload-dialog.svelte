@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { untrack } from 'svelte';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { stockProvidersQueryOptions } from '@openpost/query-catalog';
 	import { mediaQueryAPI } from '#lib/query/media.ts';
@@ -9,7 +8,6 @@
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import type { MediaUploadResult } from '#lib/media-upload-client.ts';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
-	import type { VideoConstraint } from '#lib/video/types.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	// PostMovo fork: stock media is an admin-only area until a provider is set up.
 	import { featureVisibilityQueryOptions } from '#lib/postmovo/shell.ts';
@@ -19,29 +17,17 @@
 	let {
 		open = $bindable(false),
 		workspaceId,
-		accept = ['image/*', 'video/*', 'audio/*'],
 		maxFiles = 10,
-		retentionClass = 'library',
 		tagId,
-		videoConstraints = [],
-		initialSource = 'upload',
 		initialFiles = [],
-		showLibrary = false,
-		onOpenLibrary,
 		onInitialFilesConsumed,
 		onUploaded
 	}: {
 		open?: boolean;
 		workspaceId: string;
-		accept?: string[];
 		maxFiles?: number;
-		retentionClass?: 'library' | 'temporary';
 		tagId?: string;
-		videoConstraints?: VideoConstraint[];
-		initialSource?: 'upload' | 'camera' | 'stock';
 		initialFiles?: File[];
-		showLibrary?: boolean;
-		onOpenLibrary?: () => void;
 		onInitialFilesConsumed?: () => void;
 		onUploaded: (results: MediaUploadResult[]) => void | Promise<void>;
 	} = $props();
@@ -50,35 +36,21 @@
 	let panel = $state<{ pendingCount: () => number } | undefined>();
 	/** Files that closing would discard; set while the discard question shows. */
 	let discardCount = $state(0);
-	const acceptsStockKind = $derived(
-		accept.some(
-			(item) =>
-				item === 'image/*' ||
-				item.startsWith('image/') ||
-				item === 'video/*' ||
-				item.startsWith('video/')
-		)
-	);
 	const visibility = createQuery(() => featureVisibilityQueryOptions());
 	const stockOpen = $derived(
 		visibility.isSuccess && !(visibility.data.hidden ?? []).includes('stock_media')
 	);
 	const stockProviders = createQuery(() => ({
 		...stockProvidersQueryOptions(mediaQueryAPI),
-		enabled: open && acceptsStockKind && stockOpen
+		enabled: open && stockOpen
 	}));
 	// Offer stock search only when a provider is configured; an error keeps the tab so it can explain.
 	const canUseStock = $derived(
-		stockOpen &&
-			acceptsStockKind &&
-			(stockProviders.isError || (stockProviders.data?.providers?.length ?? 0) > 0)
+		stockOpen && (stockProviders.isError || (stockProviders.data?.providers?.length ?? 0) > 0)
 	);
 
 	function initialize(): void {
-		untrack(() => {
-			source =
-				initialFiles.length > 0 ? 'device' : initialSource === 'upload' ? 'device' : initialSource;
-		});
+		source = 'device';
 	}
 
 	/** Closing never silently drops queued or running uploads: it asks first. */
@@ -108,11 +80,6 @@
 		await onUploaded(results);
 		if (outcome.allSucceeded) close();
 	}
-
-	function openLibrary(): void {
-		requestOpen(false);
-		if (!open) onOpenLibrary?.();
-	}
 </script>
 
 <Dialog.Root bind:open={() => open, requestOpen}>
@@ -136,12 +103,10 @@
 						<ThemeIcon role="upload" />
 						{m.media_upload_device()}
 					</Tabs.Trigger>
-					{#if accept.some((item) => item === 'image/*' || item.startsWith('image/'))}
-						<Tabs.Trigger value="camera">
-							<ThemeIcon role="camera" />
-							{m.common_camera()}
-						</Tabs.Trigger>
-					{/if}
+					<Tabs.Trigger value="camera">
+						<ThemeIcon role="camera" />
+						{m.common_camera()}
+					</Tabs.Trigger>
 					{#if canUseStock}
 						<Tabs.Trigger value="stock">
 							<ThemeIcon role="image" />
@@ -150,17 +115,6 @@
 					{/if}
 				</Tabs.List>
 			</Tabs.Root>
-			{#if showLibrary}
-				<Button
-					variant="ghost"
-					size="sm"
-					class="min-h-11 shrink-0 sm:min-h-9"
-					onclick={openLibrary}
-				>
-					<ThemeIcon role="media" />
-					{m.media_picker_library()}
-				</Button>
-			{/if}
 		</div>
 
 		{#if discardCount > 0}
@@ -192,11 +146,8 @@
 						bind:this={panel}
 						mode={source}
 						{workspaceId}
-						{accept}
 						{maxFiles}
-						{retentionClass}
 						{tagId}
-						{videoConstraints}
 						{initialFiles}
 						{onInitialFilesConsumed}
 						onUploaded={completeUpload}

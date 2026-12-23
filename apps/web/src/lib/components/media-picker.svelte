@@ -27,7 +27,6 @@
 	import { mediaQueryAPI } from '#lib/query/media.ts';
 	import { featureVisibilityQueryOptions } from '#lib/postmovo/shell.ts';
 	import { settingsSectionShown } from '#lib/postmovo/settings-areas.ts';
-	import type { VideoConstraint } from '#lib/video/types.ts';
 
 	let {
 		open = $bindable(false),
@@ -41,7 +40,6 @@
 		initialMode = 'library',
 		initialFiles = [],
 		autoConfirmUploads = false,
-		videoConstraints = [],
 		onConfirm,
 		onInitialFilesConsumed,
 		services = {
@@ -60,7 +58,6 @@
 		initialMode?: 'library' | 'upload';
 		initialFiles?: File[];
 		autoConfirmUploads?: boolean;
-		videoConstraints?: VideoConstraint[];
 		onConfirm: (
 			mediaIDs: string[],
 			media: LibraryMediaItem[]
@@ -561,7 +558,6 @@
 							{accept}
 							maxFiles={Math.max(1, maxSelection - selectedIDs.length)}
 							tagId={uploadTagID()}
-							{videoConstraints}
 							{initialFiles}
 							{onInitialFilesConsumed}
 							onUploaded={handleUploaded}

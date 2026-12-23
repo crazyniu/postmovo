@@ -420,10 +420,13 @@ func TestZernioFeatureOptInAndRotation(t *testing.T) {
 	original := resolve.For(account)
 	require.True(t, original.EngagementSupport().CanReply)
 	require.True(t, original.AnalyticsSupport().Content)
-	_, err = features.BatchSave(ctx, "one", actor, []accountfeatures.ChoiceInput{
-		{AccountID: id, Feature: "engagement", Enabled: true, Source: "settings"},
-	})
-	require.NoError(t, err)
+	choose := func(feature string, enabled bool) {
+		t.Helper()
+		_, err := s.DB.NewInsert().Model(&models.AccountFeature{SocialAccountID: id, WorkspaceID: "one", Feature: feature, Enabled: enabled}).
+			On("CONFLICT (social_account_id, feature) DO UPDATE").Set("enabled = EXCLUDED.enabled").Exec(ctx)
+		require.NoError(t, err)
+	}
+	choose("engagement", true)
 	check := func(feature string, want bool) {
 		t.Helper()
 		require.NoError(t, s.DB.RunInTx(ctx, nil, func(ctx context.Context, tx bun.Tx) error {
@@ -435,18 +438,10 @@ func TestZernioFeatureOptInAndRotation(t *testing.T) {
 	}
 	// PostMovo fork: analytics is on until someone turns it off, and that choice wins.
 	check("analytics", true)
-	_, err = features.BatchSave(ctx, "one", actor, []accountfeatures.ChoiceInput{
-		{AccountID: id, Feature: "analytics", Enabled: false, Source: "settings"},
-	})
-	require.NoError(t, err)
+	choose("analytics", false)
 	check("analytics", false)
-	_, err = features.BatchSave(ctx, "one", actor, []accountfeatures.ChoiceInput{
-		{AccountID: id, Feature: "analytics", Enabled: true, Source: "settings"},
-	})
-	require.NoError(t, err)
+	choose("analytics", true)
 	check("engagement", true)
-	_, err = features.Read(ctx, "two", actor, []string{id})
-	require.Error(t, err)
 	remote.accounts[0].Features = zernio.FeatureAccess{Comments: "read"}
 	_, err = s.Profiles(ctx, actor, "one", "candidate")
 	require.NoError(t, err)

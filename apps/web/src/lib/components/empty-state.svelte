@@ -1,22 +1,11 @@
 <script lang="ts">
-	import type { IconComponent } from '#lib/component-types.ts';
 	import { Button } from '@openpost/ui/components/button';
 	import type { ThemeIconRole } from '@openpost/ui/themes/index';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 
-	type IconProps =
-		| {
-				/** Custom or protected icon component to display */
-				icon: IconComponent;
-				themeIconRole?: never;
-		  }
-		| {
-				icon?: never;
-				/** Semantic icon role */
-				themeIconRole: ThemeIconRole;
-		  };
-
-	type Props = IconProps & {
+	type Props = {
+		/** Semantic icon role */
+		themeIconRole: ThemeIconRole;
 		/** Main title text */
 		title: string;
 		/** Description text */
@@ -41,7 +30,6 @@
 	};
 
 	let {
-		icon: Icon,
 		themeIconRole,
 		title,
 		description,
@@ -73,11 +61,7 @@
 		sizeClasses[size]
 	]}
 >
-	{#if themeIconRole}
-		<ThemeIcon role={themeIconRole} class="size-8 text-muted-foreground" />
-	{:else if Icon}
-		<Icon class="size-8 text-muted-foreground" />
-	{/if}
+	<ThemeIcon role={themeIconRole} class="size-8 text-muted-foreground" />
 	{#if headingLevel === 3}
 		<h3 class="text-base font-medium">{title}</h3>
 	{:else if headingLevel === 4}

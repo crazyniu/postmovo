@@ -8,7 +8,6 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import * as DropdownMenu from '@openpost/ui/components/dropdown-menu';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
-	import { ui } from '#lib/stores/ui.svelte.ts';
 	import { SUPPORT_URL } from '#lib/postmovo/support.ts';
 	let { onNavigate }: { onNavigate?: () => void } = $props();
 
@@ -43,7 +42,7 @@
 	class="min-h-9 gap-3 [@media(pointer:coarse)]:min-h-11"
 	onclick={() => {
 		onNavigate?.();
-		ui.isPreferencesOpen = true;
+		goto(resolveAppPath('/settings?tab=preferences'));
 	}}
 >
 	<ThemeIcon role="controls" class="size-4 text-muted-foreground" />{m.common_preferences()}

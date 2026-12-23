@@ -9,33 +9,18 @@ import {
 
 export type LandingPreference = 'posts' | 'compose';
 
-const draftsStorageKey = 'openpost-sidebar-drafts';
 const landingStorageKey = 'openpost-landing';
 const composerSessionKey = 'openpost-composer-open';
 
 class SidebarPreferences {
-	#draftChoice = $state(browser ? readLocalStorage(draftsStorageKey) : null);
-	draftsVisible = $derived(this.#draftChoice === 'true');
-	draftsOnCalendar = $derived(this.#draftChoice !== 'false');
 	landing = $state<LandingPreference>(
 		browser && readLocalStorage(landingStorageKey) === 'compose' ? 'compose' : 'posts'
 	);
 	#composerRequested = false;
 
-	setDraftsVisible(visible: boolean) {
-		this.#draftChoice = String(visible);
-		writeLocalStorage(draftsStorageKey, String(visible));
-	}
-
 	setLanding(landing: LandingPreference) {
 		this.landing = landing;
 		writeLocalStorage(landingStorageKey, landing);
-	}
-
-	/** A creator's choice during onboarding sets both defaults at once. */
-	applyWritingFirstDefaults() {
-		this.setDraftsVisible(true);
-		this.setLanding('compose');
 	}
 
 	requestComposer() {

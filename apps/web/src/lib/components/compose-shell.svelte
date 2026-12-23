@@ -17,8 +17,6 @@
 	import { composerPrefs } from '#lib/postmovo/composer/composer-prefs.svelte.ts';
 	import { composerModal, composerPlace } from '#lib/postmovo/composer/composer-modal.ts';
 
-	let { hideSetupGuideOnDesktop = false }: { hideSetupGuideOnDesktop?: boolean } = $props();
-
 	// PostMovo fork: the URL is the composer dialog's when it is open over a page.
 	const place = composerPlace();
 	const modal = composerModal();
@@ -79,7 +77,6 @@
 	function handleComposerReset() {
 		toolDraftConsumed = true;
 		toolDraft = null;
-		ui.clearActiveComposerDraft();
 		goto(resolve('/'), { shallow: true, replace: true });
 	}
 
@@ -97,7 +94,6 @@
 		toolDraftConsumed = true;
 		if (loadedToolDraftToken) void removeToolDraft(loadedToolDraftToken);
 		toolDraft = null;
-		ui.setActiveComposerDraft(id);
 		goto(resolveAppPath(`/publications/${encodeURIComponent(id)}`), {
 			shallow: true,
 			replace: true
@@ -126,7 +122,6 @@
 					{initialWorkspaceId}
 					{initialAccountIds}
 					{initialMediaIds}
-					{hideSetupGuideOnDesktop}
 					onSuccess={handleComposerSuccess}
 					onDeleted={handleComposerReset}
 					onDraftCreated={handlePublicationDraftCreated}

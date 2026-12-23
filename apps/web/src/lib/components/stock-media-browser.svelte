@@ -22,18 +22,7 @@
 
 	interface Props {
 		accept?: 'photo' | 'video' | 'both';
-		actionLabel?: string;
-		compact?: boolean;
 		onSelect: (file: File, asset: StockAsset) => void | Promise<void>;
-		onSelectStart?: () => void;
-		onDragStart?: (event: DragEvent, asset: StockAsset) => void;
-		onDragEnd?: () => void;
-		services?: StockMediaServices;
-	}
-	interface StockMediaServices {
-		listProviders: typeof listStockProviders;
-		search: typeof searchStockMedia;
-		resolve: typeof resolveStockAsset;
 	}
 	type StockOrientation = NonNullable<StockMediaSearchInput['orientation']>;
 	type StockSize = NonNullable<StockMediaSearchInput['size']>;
@@ -41,20 +30,7 @@
 	type StockContentFilter = NonNullable<StockMediaSearchInput['contentFilter']>;
 	type StockMediaSubtype = NonNullable<StockMediaSearchInput['mediaSubtype']>;
 
-	let {
-		accept = 'both',
-		actionLabel = m.stock_media_use(),
-		compact = false,
-		onSelect,
-		onSelectStart,
-		onDragStart,
-		onDragEnd,
-		services = {
-			listProviders: listStockProviders,
-			search: searchStockMedia,
-			resolve: resolveStockAsset
-		}
-	}: Props = $props();
+	let { accept = 'both', onSelect }: Props = $props();
 	let providers = $state.raw<StockProvider[]>([]);
 	let provider = $state('');
 	let kind = $state<'photo' | 'video'>('photo');
@@ -166,7 +142,7 @@
 		error = '';
 		try {
 			if (accept === 'video') kind = 'video';
-			providers = await services.listProviders();
+			providers = await listStockProviders();
 			provider = providers.find((item) => supportsKind(item, kind))?.key ?? '';
 		} catch (cause) {
 			error = cause instanceof Error ? cause.message : m.stock_media_unavailable();
@@ -220,7 +196,7 @@
 		searched = true;
 		const requestedPage = reset ? 1 : page + 1;
 		try {
-			const response = await services.search({
+			const response = await searchStockMedia({
 				provider,
 				query: query.trim(),
 				kind,
@@ -278,8 +254,7 @@
 		selecting = asset.external_id;
 		error = '';
 		try {
-			onSelectStart?.();
-			const resolved = await services.resolve(asset.provider, asset.external_id);
+			const resolved = await resolveStockAsset(asset.provider, asset.external_id);
 			const file = await downloadStockAsset(asset, resolved);
 			await onSelect(file, asset);
 		} catch (cause) {
@@ -311,14 +286,8 @@
 	}
 </script>
 
-<div class={compact ? 'space-y-3' : 'space-y-4'}>
-	{#if !compact}
-		<div>
-			<h2 class="text-base font-semibold">
-				{m.common_search_stock_media()}
-			</h2>
-		</div>
-	{/if}
+<div class="space-y-4">
+	<h2 class="text-base font-semibold">{m.common_search_stock_media()}</h2>
 
 	{#if error}
 		<InlineNotice tone="error" message={error}>
@@ -364,9 +333,7 @@
 				void search();
 			}}
 		>
-			<div
-				class={compact ? 'grid gap-2' : 'grid gap-2 sm:grid-cols-[minmax(0,1fr)_13rem_9rem_auto]'}
-			>
+			<div class="grid gap-2 sm:grid-cols-[minmax(0,1fr)_13rem_9rem_auto]">
 				<div class="relative">
 					<ThemeIcon
 						role="search"
@@ -627,18 +594,9 @@
 						: m.stock_results_shown({ count: results.length })}
 				</p>
 			</div>
-			<div
-				class={compact
-					? 'grid grid-cols-2 gap-2'
-					: 'grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4'}
-			>
+			<div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
 				{#each results as asset (`${asset.provider}:${asset.external_id}`)}
-					<article
-						class="group min-w-0 cursor-grab overflow-hidden rounded-xl border bg-card active:cursor-grabbing"
-						draggable={onDragStart !== undefined && !selecting}
-						ondragstart={onDragStart ? (event) => onDragStart(event, asset) : undefined}
-						ondragend={onDragEnd}
-					>
+					<article class="group min-w-0 overflow-hidden rounded-xl border bg-card">
 						<div class="relative aspect-[4/3] overflow-hidden bg-muted">
 							{#if previewing === `${asset.provider}:${asset.external_id}` && asset.preview_url}
 								<video
@@ -680,7 +638,7 @@
 								</span>
 							{/if}
 						</div>
-						<div class={compact ? 'space-y-1.5 p-2' : 'space-y-2 p-3'}>
+						<div class="space-y-2 p-3">
 							<p class="truncate text-sm font-medium">
 								{asset.title || asset.kind}
 							</p>
@@ -741,7 +699,7 @@
 									? m.stock_media_downloading({
 											title: asset.title || asset.kind
 										})
-									: actionLabel}
+									: m.stock_media_use()}
 							</Button>
 						</div>
 					</article>

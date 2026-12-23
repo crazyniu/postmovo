@@ -11,31 +11,18 @@
 		label: string;
 		/** Menu entries rendered inside `DropdownMenu.Content`. Contents and actions stay with the caller. */
 		items: Snippet;
-		/** Menu placement. Every adopter aligns to the row end. */
-		align?: 'start' | 'center' | 'end';
-		/** Extra classes for the menu content, e.g. a fixed width. */
-		contentClass?: string;
-		/** Return focus to the trigger when the menu closes without handing focus elsewhere. */
-		returnFocus?: boolean;
 		/** Disable the trigger. */
 		disabled?: boolean;
 	};
 
-	let {
-		label,
-		items,
-		align = 'end',
-		contentClass = '',
-		returnFocus = true,
-		disabled = false
-	}: Props = $props();
+	let { label, items, disabled = false }: Props = $props();
 
 	let open = $state(false);
 	let trigger: HTMLElement | null = $state(null);
 
 	function handleOpenChange(next: boolean) {
 		open = next;
-		if (!next && returnFocus) {
+		if (!next) {
 			// bits-ui moves focus back to the trigger on close. Keep that contract when
 			// the menu closes without a focused target (Escape, outside pointer), but
 			// never steal focus an action already placed, e.g. a confirmation dialog.
@@ -61,7 +48,7 @@
 			</Button>
 		{/snippet}
 	</DropdownMenu.Trigger>
-	<DropdownMenu.Content {align} class={contentClass}>
+	<DropdownMenu.Content align="end">
 		{@render items()}
 	</DropdownMenu.Content>
 </DropdownMenu.Root>

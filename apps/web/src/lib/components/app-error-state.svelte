@@ -12,18 +12,10 @@
 		online: boolean;
 		onBack: () => void | Promise<void>;
 		onRetry: () => void | Promise<void>;
-		supportURL?: string;
 		homeURL?: string;
 	}
 
-	let {
-		status,
-		online,
-		onBack,
-		onRetry,
-		supportURL = SUPPORT_URL,
-		homeURL = '/'
-	}: Props = $props();
+	let { status, online, onBack, onRetry, homeURL = '/' }: Props = $props();
 
 	let root: HTMLDivElement;
 	let retrying = $state(false);
@@ -104,7 +96,7 @@
 		</div>
 		{#if recovery.showSupport}
 			<div class="mt-3 flex justify-center">
-				<Button href={supportURL} variant="link" class="min-h-11">{m.app_error_support()}</Button>
+				<Button href={SUPPORT_URL} variant="link" class="min-h-11">{m.app_error_support()}</Button>
 			</div>
 		{/if}
 	</StandaloneShell>

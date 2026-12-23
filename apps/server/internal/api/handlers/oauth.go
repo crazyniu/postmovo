@@ -276,10 +276,6 @@ type ListProvidersInput struct {
 	WorkspaceID string `query:"workspace_id" required:"false" doc:"Workspace ID used to add the publishing connections of that workspace"`
 }
 
-type ListMastodonServersOutput struct {
-	Body []MastodonServerInfo
-}
-
 type GetAuthURLInput struct {
 	ConnectionMode string `query:"connection_mode" enum:"oauth,instagram_login" doc:"Instagram login method. Omitted or oauth uses Facebook Login; instagram_login signs in directly with Instagram."`
 	Platform       string `path:"platform" doc:"Social platform (x, mastodon, bluesky, linkedin, threads, instagram, facebook, tiktok, youtube, pinterest)"`

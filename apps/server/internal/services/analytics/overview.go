@@ -12,7 +12,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/openpost/backend/internal/services/contentfreshness"
 	"github.com/openpost/backend/internal/textutil"
 
 	"github.com/openpost/backend/internal/models"
@@ -100,15 +99,7 @@ type ContentReference struct {
 	RenditionID   string `json:"rendition_id,omitempty"`
 }
 
-type ContentMeasurement struct {
-	Value        int64                            `json:"value"`
-	Availability string                           `json:"availability" enum:"available"`
-	CollectedAt  time.Time                        `json:"collected_at"`
-	Metadata     platform.AnalyticsMetricMetadata `json:"metadata"`
-}
-
 type ContentOverview struct {
-	Freshness          *contentfreshness.ContentFreshness          `json:"freshness,omitempty"`
 	Visibility         *ContentVisibility                          `json:"visibility,omitempty"`
 	Reference          ContentReference                            `json:"reference"`
 	PublicationID      string                                      `json:"publication_id,omitempty"`
@@ -128,7 +119,6 @@ type ContentOverview struct {
 	ErrorMessage       string                                      `json:"error_message,omitempty"`
 	Metrics            platform.AnalyticsValues                    `json:"metrics"`
 	MetricMetadata     map[string]platform.AnalyticsMetricMetadata `json:"metric_metadata"`
-	Measurements       map[string]ContentMeasurement               `json:"measurements"`
 	Engagement         int64                                       `json:"engagement"`
 	LastSyncedAt       time.Time                                   `json:"last_synced_at,omitempty"`
 	NextSyncAt         time.Time                                   `json:"next_sync_at,omitempty"`
@@ -150,25 +140,22 @@ type PublicationOverview struct {
 }
 
 type Overview struct {
-	VisibilityBreakdown []VisibilityBreakdown `json:"visibility_breakdown"`
-	Performance         []AccountPerformance  `json:"performance"`
-	Highlights          []ContentOverview     `json:"highlights"`
-	Takeaways           []Takeaway            `json:"takeaways"`
-	GeneratedAt         time.Time             `json:"generated_at"`
-	LastSyncedAt        time.Time             `json:"last_synced_at,omitempty"`
-	RangeDays           int                   `json:"range_days"`
-	RangeStart          time.Time             `json:"range_start,omitempty"`
-	RangeEnd            time.Time             `json:"range_end,omitempty"`
-	Summary             Summary               `json:"summary"`
-	Accounts            []AccountOverview     `json:"accounts"`
-	FollowerSeries      []SeriesPoint         `json:"follower_series"`
-	Trends              TrendSeries           `json:"trends"`
-	Publications        []PublicationOverview `json:"publications"`
-	Content             []ContentOverview     `json:"content"`
+	Performance    []AccountPerformance  `json:"performance"`
+	Highlights     []ContentOverview     `json:"highlights"`
+	GeneratedAt    time.Time             `json:"generated_at"`
+	LastSyncedAt   time.Time             `json:"last_synced_at,omitempty"`
+	RangeDays      int                   `json:"range_days"`
+	RangeStart     time.Time             `json:"range_start,omitempty"`
+	RangeEnd       time.Time             `json:"range_end,omitempty"`
+	Summary        Summary               `json:"summary"`
+	Accounts       []AccountOverview     `json:"accounts"`
+	FollowerSeries []SeriesPoint         `json:"follower_series"`
+	Trends         TrendSeries           `json:"trends"`
+	Publications   []PublicationOverview `json:"publications"`
+	Content        []ContentOverview     `json:"content"`
 	// ContentMetricKeys covers the complete filtered population, independent of pagination.
-	ContentMetricKeys  []string  `json:"content_metric_keys,omitempty"`
-	Insights           []Insight `json:"insights"`
-	AccountGrowthScope string    `json:"account_growth_scope" enum:"account_wide"`
+	ContentMetricKeys  []string `json:"content_metric_keys,omitempty"`
+	AccountGrowthScope string   `json:"account_growth_scope" enum:"account_wide"`
 	// PublicationTotal is the distinct-post count behind Content: the number
 	// of publications with at least one published rendition in range. It is
 	// the field to compare against the Posts "Published" tab (after aligning
@@ -238,7 +225,6 @@ func (s *Service) OverviewWithOptions(ctx context.Context, workspaceID string, d
 		},
 		Publications: []PublicationOverview{},
 		Content:      []ContentOverview{},
-		Insights:     []Insight{},
 	}
 
 	activeAccounts, accountByID, err := s.loadOverviewAccounts(ctx, workspaceID)
@@ -268,15 +254,8 @@ func (s *Service) OverviewWithOptions(ctx context.Context, workspaceID string, d
 	if err != nil {
 		return Overview{}, err
 	}
-	insightContent, err := s.loadStoredInsightContent(ctx, workspaceID, allContent)
-	if err != nil {
-		return Overview{}, err
-	}
-	result.Insights = buildOverviewInsights(insightContent, selectedAccounts, start, end)
 	projectContentVisibility(allContent)
-	result.VisibilityBreakdown = buildVisibilityBreakdown(allContent)
 	result.Performance = buildAccountPerformance(allContent, selectedAccounts)
-	result.Takeaways = buildTakeaways(insightContent, selectedAccounts)
 	orderContentOverviews(allContent, options.Sort)
 	result.Highlights = buildHighlights(allContent, options.Sort)
 	result.ContentMetricKeys = measuredContentMetrics(allContent)
@@ -299,34 +278,12 @@ func (s *Service) OverviewWithOptions(ctx context.Context, workspaceID string, d
 	}
 	endIndex := min(offset+options.Limit, len(allContent))
 	result.Content = allContent[offset:endIndex]
-	if err := s.addFreshness(ctx, workspaceID, &result, now); err != nil {
-		return Overview{}, err
-	}
 	result.Publications = buildPublicationOverviews(result.Content)
 	applyPublicationVisibility(result.Publications, allContent)
 	nextCursor := s.encodeOverviewNextCursor(workspaceID, offset, len(result.Content), len(allContent), options, days, populationRevision, now)
 	result.ContentNextCursor = nextCursor
 	result.PublicationNextCursor = nextCursor
 	return result, nil
-}
-
-func (s *Service) addFreshness(ctx context.Context, workspaceID string, result *Overview, now time.Time) error {
-	ids := make([]string, 0, len(result.Highlights)+len(result.Content))
-	for _, items := range [][]ContentOverview{result.Highlights, result.Content} {
-		for _, item := range items {
-			ids = append(ids, item.RenditionID)
-		}
-	}
-	stored, err := contentfreshness.Stored(ctx, s.db, workspaceID, ids, now)
-	if err != nil {
-		return err
-	}
-	for _, items := range [][]ContentOverview{result.Highlights, result.Content} {
-		for i := range items {
-			items[i].Freshness = stored[items[i].RenditionID]
-		}
-	}
-	return nil
 }
 
 func normalizeOverviewOptions(options OverviewOptions) OverviewOptions {
@@ -621,7 +578,6 @@ func buildContentOverview(
 		MetricAvailability: "pending",
 		Metrics:            platform.AnalyticsValues{},
 		MetricMetadata:     map[string]platform.AnalyticsMetricMetadata{},
-		Measurements:       map[string]ContentMeasurement{},
 	}
 	if state.ID != "" {
 		item.Status = state.Status
@@ -637,8 +593,7 @@ func buildContentOverview(
 			platform.AnalyticsMetricSubjectContent,
 			state.Platform,
 		)
-		item.Measurements = contentMeasurements(item.Metrics, item.MetricMetadata, item.CollectedAt)
-		item.MetricAvailability = metricAvailability(item.Status, len(item.Measurements))
+		item.MetricAvailability = metricAvailability(item.Status, item.Metrics, item.MetricMetadata)
 	}
 	return item
 }
@@ -914,27 +869,15 @@ func contentIdentity(item ContentOverview) string {
 	return "openpost:" + item.Reference.RenditionID
 }
 
-func contentMeasurements(
+func metricAvailability(
+	status string,
 	values platform.AnalyticsValues,
 	metadata map[string]platform.AnalyticsMetricMetadata,
-	collectedAt time.Time,
-) map[string]ContentMeasurement {
-	measurements := make(map[string]ContentMeasurement, len(values))
-	for metric, value := range values {
-		meta, ok := metadata[metric]
-		if !ok {
-			continue
+) string {
+	for metric := range values {
+		if _, described := metadata[metric]; described {
+			return "available"
 		}
-		measurements[metric] = ContentMeasurement{
-			Value: value, Availability: "available", CollectedAt: collectedAt, Metadata: meta,
-		}
-	}
-	return measurements
-}
-
-func metricAvailability(status string, measured int) string {
-	if measured > 0 {
-		return "available"
 	}
 	if status == "" || status == string(platform.AnalyticsStatusPending) {
 		return "pending"

@@ -48,7 +48,6 @@ import (
 	"github.com/openpost/backend/internal/services/auth"
 	"github.com/openpost/backend/internal/services/botingress"
 	cliauth "github.com/openpost/backend/internal/services/cli_auth"
-	"github.com/openpost/backend/internal/services/contentfreshness"
 	"github.com/openpost/backend/internal/services/contentreview"
 	"github.com/openpost/backend/internal/services/crypto"
 	"github.com/openpost/backend/internal/services/discordpresence"
@@ -601,8 +600,6 @@ func main() {
 
 	evaluator, _ := decisionGenerator.(ai.Evaluator)
 	contentChecks := contentreview.Checker{Evaluator: evaluator, Model: cfg.DecisionModel, Usage: aiusage.NewService(db)}
-	freshness := contentfreshness.NewService(db, evaluator, cfg.DecisionModel)
-	analyticsService.SetFreshness(freshness)
 	var imageCaptioner imagecaption.Captioner
 	var postBuilder postgeneration.Builder
 	if imageGenerator != nil {

@@ -266,7 +266,15 @@ func orderedDailyBreakdown(byDate map[string][]DailyBreakdownItem) []DailyBreakd
 }
 
 func visibilityMeasurementCompatible(current, previous platform.AnalyticsMetricMetadata) bool {
-	return current.Source == previous.Source && engagementKey(current) == engagementKey(previous)
+	return current.Source == previous.Source && current.Aggregation == previous.Aggregation &&
+		sameMoment(current.PeriodStart, previous.PeriodStart) && sameMoment(current.PeriodEnd, previous.PeriodEnd)
+}
+
+func sameMoment(left, right *time.Time) bool {
+	if left == nil || right == nil {
+		return left == right
+	}
+	return left.Equal(*right)
 }
 
 func visibilitySnapshotDelta(provider string, current, previous *decodedAnalyticsSnapshot) (int64, bool) {

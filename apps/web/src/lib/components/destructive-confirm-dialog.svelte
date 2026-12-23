@@ -16,7 +16,6 @@
 		confirmLabel?: string;
 		cancelLabel?: string;
 		onConfirm: () => DestructiveActionOutcome | Promise<DestructiveActionOutcome>;
-		returnFocus?: HTMLElement | null;
 	}
 
 	let {
@@ -25,8 +24,7 @@
 		description,
 		confirmLabel = m.common_delete(),
 		cancelLabel = m.common_cancel(),
-		onConfirm,
-		returnFocus = null
+		onConfirm
 	}: Props = $props();
 
 	let pending = $state(false);
@@ -47,7 +45,7 @@
 				return;
 			}
 			open = false;
-			await completeDestructiveAction(outcome, returnFocus);
+			await completeDestructiveAction(outcome);
 		} catch (error) {
 			failure =
 				error instanceof Error && error.message ? error.message : m.app_destructive_action_failed();

@@ -343,7 +343,6 @@
 
 	{#if profileError}<InlineNotice tone="error" message={profileError} />{/if}
 	<SettingsSaveBar
-		type="submit"
 		dirty={profileDirty}
 		saving={profileBusy}
 		invalidReason={usernameError}

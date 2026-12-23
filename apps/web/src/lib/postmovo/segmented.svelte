@@ -23,7 +23,6 @@
 		options,
 		label,
 		onchange,
-		showLabel = false,
 		optionLabels = 'always',
 		fill = false,
 		testid,
@@ -31,10 +30,9 @@
 	}: {
 		value: T;
 		options: readonly SegmentedOption<T>[];
-		/** What the choice is about; read out, and shown before it with `showLabel`. */
+		/** What the choice is about; read out. */
 		label: string;
 		onchange?: (value: T) => void;
-		showLabel?: boolean;
 		/** "wide" hides the texts beside the icons on phones, "never" everywhere. */
 		optionLabels?: 'always' | 'wide' | 'never';
 		/** Take the whole width on phones. */
@@ -68,9 +66,6 @@
 {/snippet}
 
 <div class={['flex items-center gap-2', fill && 'max-sm:w-full']} data-testid={testid}>
-	{#if showLabel}
-		<span class="text-sm text-muted-foreground max-md:sr-only" aria-hidden="true">{label}</span>
-	{/if}
 	<div
 		role="group"
 		aria-label={label}

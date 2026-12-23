@@ -1,5 +1,5 @@
 import type { components } from '#lib/api/types.js';
-import type { VideoConstraint, VideoPreparationProgress } from '#lib/video/types.ts';
+import type { VideoPreparationProgress } from '#lib/video/types.ts';
 import type { StockMediaProvenance } from '#lib/stock-media.ts';
 import { isSVGFile, rasterizeSVGToPNG } from '#lib/media/svg-rasterize.ts';
 import { m } from '#lib/paraglide/messages.js';
@@ -19,7 +19,6 @@ export interface UploadMediaFileOptions {
 	clientSHA256?: string;
 	stockProvenance?: StockMediaProvenance;
 	prepareVideo?: boolean;
-	videoConstraints?: VideoConstraint[];
 	onProgress?: (progress: VideoPreparationProgress) => void;
 	signal?: AbortSignal;
 }
@@ -98,7 +97,6 @@ export async function uploadMediaFile({
 	clientSHA256 = '',
 	stockProvenance,
 	prepareVideo = true,
-	videoConstraints = [],
 	onProgress,
 	signal
 }: UploadMediaFileOptions): Promise<MediaUploadResult> {
@@ -112,7 +110,7 @@ export async function uploadMediaFile({
 	}
 	if (prepareVideo && (file.type.startsWith('video/') || looksLikeVideo(file.name))) {
 		const { prepareVideoForUpload } = await import('#lib/video/prepare.ts');
-		const prepared = await prepareVideoForUpload(file, videoConstraints, onProgress, signal);
+		const prepared = await prepareVideoForUpload(file, onProgress, signal);
 		uploadFile = prepared.file;
 	}
 	const metadata = {

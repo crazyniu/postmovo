@@ -80,14 +80,6 @@ func TestHumaConfigDescribesCanonicalBaseAuthenticationAndAutomation(t *testing.
 	require.True(t, document.Components.Schemas.SchemaFromRef(bootstrapSchema.Properties["user"].Ref).Nullable)
 	require.True(t, document.Components.Schemas.SchemaFromRef(bootstrapSchema.Properties["selected_workspace_settings"].Ref).Nullable)
 	require.Contains(t, bootstrap.Responses, "503")
-
-	sessionState := operationByID(t, document, "get-auth-session-state")
-	require.Equal(t, []map[string][]string{
-		{},
-		{"bearerAuth": {}},
-		{"sessionCookie": {}},
-	}, sessionState.Security, "session state supports anonymous, bearer, and session-cookie responses")
-	require.Contains(t, sessionState.Responses, "503")
 }
 
 func TestAPIReferenceLoadsItsSchemaFromTheServingInstance(t *testing.T) {

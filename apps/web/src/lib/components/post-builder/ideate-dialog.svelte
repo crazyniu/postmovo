@@ -31,7 +31,8 @@
 	import { Textarea } from '@openpost/ui/components/textarea';
 	import { Checkbox } from '@openpost/ui/components/checkbox';
 	import { Input } from '@openpost/ui/components/input';
-	import SocialSetControl from '#lib/components/social-set-control.svelte';
+	import ChannelPicker from '#lib/postmovo/composer/channel-picker.svelte';
+	import { planLockedChannels } from '#lib/postmovo/billing/plan-standing.svelte.ts';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import EmptyState from '#lib/components/empty-state.svelte';
 	import { toUserMessage } from '#lib/errors.ts';
@@ -847,7 +848,7 @@
 							{/if}
 							<div class="grid min-w-0 gap-2">
 								<p class="text-sm font-medium">{m.common_accounts()}</p>
-								<SocialSetControl
+								<ChannelPicker
 									{workspaceId}
 									accounts={accounts.data ?? []}
 									selectedAccountIds={accountIds}
@@ -864,7 +865,10 @@
 									}}
 									onSelectAll={() => {
 										setId = '';
-										accountIds = (accounts.data ?? []).map((account) => account.id);
+										const locked = planLockedChannels(workspaceId);
+										accountIds = (accounts.data ?? [])
+											.map((account) => account.id)
+											.filter((id) => !locked.has(id));
 									}}
 									onClearAll={() => {
 										setId = '';

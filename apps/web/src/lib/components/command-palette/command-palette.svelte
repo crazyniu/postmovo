@@ -14,17 +14,8 @@
 		type CommandPaletteItem
 	} from './palette-store.svelte';
 
-	interface Props {
-		shellDialogs: boolean;
-	}
-
-	let { shellDialogs }: Props = $props();
-
 	const unsavedChanges = getOptionalUnsavedChanges();
 	const appCommands = createAppCommandProvider({
-		shellDialogs: () => shellDialogs,
-		// The edition does not change while the app runs.
-		// svelte-ignore state_referenced_locally
 		unsavedChanges
 	});
 	$effect(() => registerCommandProvider('app', appCommands));

@@ -14,17 +14,10 @@
 		touchSize?: boolean;
 		onSelect?: () => void;
 		onCreate?: () => void;
-		showLabel?: boolean;
 		showSettings?: boolean;
 	}
 
-	let {
-		touchSize = false,
-		onSelect,
-		onCreate,
-		showLabel = true,
-		showSettings = true
-	}: Props = $props();
+	let { touchSize = false, onSelect, onCreate, showSettings = true }: Props = $props();
 	// PostMovo fork: the same row as the rest of the account menu, so the names
 	// line up with the labels above and below.
 	const itemClass = $derived(
@@ -60,7 +53,7 @@
 	}
 </script>
 
-{#if showLabel}<DropdownMenu.Label>{m.sidebar_switch_workspace()}</DropdownMenu.Label>{/if}
+<DropdownMenu.Label>{m.sidebar_switch_workspace()}</DropdownMenu.Label>
 {#each workspaceCtx.workspaces as workspace (workspace.id)}
 	{@const current = workspace.id === workspaceCtx.currentWorkspace?.id}
 	<DropdownMenu.Item

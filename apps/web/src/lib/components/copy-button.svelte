@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { Textarea } from '@openpost/ui/components/textarea';
 	import { onDestroy } from 'svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { writeClipboardText } from '#lib/clipboard.ts';
@@ -13,9 +12,7 @@
 		value: string;
 		scopeKey: string;
 		errorMessage: string;
-		fallbackLabel?: string;
 		label?: string;
-		successLabel?: string;
 		/** Show only the icon on phones. */
 		compact?: boolean;
 	};
@@ -23,9 +20,7 @@
 		value,
 		scopeKey,
 		errorMessage,
-		fallbackLabel,
 		label = m.common_copy(),
-		successLabel = m.common_copied(),
 		compact = false,
 		...buttonProps
 	}: Props = $props();
@@ -75,7 +70,7 @@
 			state={copyState}
 			{label}
 			pendingLabel={label}
-			{successLabel}
+			successLabel={m.common_copied()}
 			errorLabel={m.common_retry()}
 			icon="copy"
 			onclick={copy}
@@ -85,12 +80,5 @@
 	{/key}
 	{#if copyState === 'error'}
 		<p class="max-w-64 text-xs text-destructive" role="alert">{errorMessage}</p>
-		{#if fallbackLabel}<Textarea
-				readonly
-				{value}
-				aria-label={fallbackLabel}
-				rows={4}
-				class="w-64 max-w-full text-xs"
-			/>{/if}
 	{/if}
 </div>

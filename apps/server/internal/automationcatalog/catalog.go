@@ -17,7 +17,6 @@ type Exposure string
 const (
 	ExposureDisabled Exposure = "disabled"
 	ExposureAlpha    Exposure = "alpha"
-	ExposureStable   Exposure = "stable"
 )
 
 type Effect string
@@ -42,7 +41,6 @@ type IdempotencyPolicy string
 const (
 	IdempotencyNone     IdempotencyPolicy = "none"
 	IdempotencyNatural  IdempotencyPolicy = "natural"
-	IdempotencyOptional IdempotencyPolicy = "optional"
 	IdempotencyRequired IdempotencyPolicy = "required"
 )
 
@@ -169,7 +167,6 @@ var operations = []Operation{
 	writeDisabled("mark-engagement-read", EffectLocalMutation),
 	readDisabled("inbox-summary"),
 	readDisabled("get-engagement-item"),
-	withSelectors(read("read-account-features", ExposureAlpha), workspaceSelector()),
 	readDisabled("list-posting-schedules"),
 	withSelectors(read("get-next-available-slot", ExposureAlpha), workspaceSelector()),
 	readResult("get-job", ExposureAlpha, ResultExtraction{IDPath: "$.id"}),

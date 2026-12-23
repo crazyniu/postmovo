@@ -96,13 +96,7 @@ type PublicationSegmentInput struct {
 type PublicationCreationSource string
 
 const (
-	PublicationCreationSourceWeb      PublicationCreationSource = "web"
-	PublicationCreationSourceAPI      PublicationCreationSource = "api"
-	PublicationCreationSourceSDK      PublicationCreationSource = "sdk"
-	PublicationCreationSourceMCP      PublicationCreationSource = "mcp"
-	PublicationCreationSourceCLI      PublicationCreationSource = "cli"
-	PublicationCreationSourceAutopost PublicationCreationSource = "autopost"
-	PublicationCreationSourceUnknown  PublicationCreationSource = "unknown"
+	PublicationCreationSourceSDK PublicationCreationSource = "sdk"
 )
 
 // Publication mirrors the served PublicationResponse shape. The human

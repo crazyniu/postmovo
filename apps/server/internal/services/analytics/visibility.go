@@ -6,6 +6,26 @@ import (
 	"github.com/openpost/backend/internal/platform"
 )
 
+type ContentVisibility struct {
+	Value  int64  `json:"value"`
+	Metric string `json:"metric" enum:"views,impressions"`
+	Basis  string `json:"basis" enum:"post_displays,content_views,video_views"`
+}
+
+type AccountPerformance struct {
+	AccountID        string        `json:"account_id"`
+	Platform         string        `json:"platform"`
+	Username         string        `json:"username"`
+	AvatarURL        string        `json:"avatar_url,omitempty"`
+	Published        int           `json:"published"`
+	PublicationCount int           `json:"publication_count"`
+	Visibility       MetricSummary `json:"visibility"`
+	Engagement       MetricSummary `json:"engagement"`
+	Followers        *int64        `json:"followers,omitempty"`
+	FollowerDelta    *int64        `json:"follower_delta,omitempty"`
+	Status           string        `json:"status"`
+}
+
 func projectedVisibility(item ContentOverview) *ContentVisibility {
 	metrics := []string{platform.MetricImpressions, platform.MetricViews}
 	if item.Platform == "youtube" {
@@ -30,32 +50,6 @@ func addVisibility(summary *MetricSummary, visibility *ContentVisibility) {
 		summary.Value += visibility.Value
 		summary.Measured++
 	}
-}
-
-func buildVisibilityBreakdown(content []ContentOverview) []VisibilityBreakdown {
-	groups := map[string]*VisibilityBreakdown{}
-	for _, item := range content {
-		if item.Visibility == nil {
-			continue
-		}
-		v := item.Visibility
-		key := item.Platform + ":" + v.Metric + ":" + v.Basis
-		if groups[key] == nil {
-			groups[key] = &VisibilityBreakdown{Platform: item.Platform, Metric: v.Metric, Basis: v.Basis}
-		}
-		groups[key].Value += v.Value
-		groups[key].Measured++
-	}
-	keys := make([]string, 0, len(groups))
-	for key := range groups {
-		keys = append(keys, key)
-	}
-	sort.Strings(keys)
-	result := make([]VisibilityBreakdown, 0, len(keys))
-	for _, key := range keys {
-		result = append(result, *groups[key])
-	}
-	return result
 }
 
 func buildAccountPerformance(content []ContentOverview, accounts []AccountOverview) []AccountPerformance {

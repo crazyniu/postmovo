@@ -9,12 +9,9 @@ import (
 // PostgreSQL SQLSTATE codes the application classifies.
 const (
 	CodeUniqueViolation      = "23505"
-	CodeForeignKeyViolation  = "23503"
-	CodeCheckViolation       = "23514"
 	CodeSerializationFailure = "40001"
 	CodeDeadlockDetected     = "40P01"
 	CodeLockNotAvailable     = "55P03"
-	CodeQueryCanceled        = "57014"
 )
 
 // ErrorCode returns the PostgreSQL SQLSTATE carried by err, or "" when err

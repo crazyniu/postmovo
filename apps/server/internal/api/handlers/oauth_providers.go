@@ -373,10 +373,6 @@ func dynamicCompatInfo(provider string) ProviderInfo {
 	}
 }
 
-func (h *OAuthHandler) configuredMastodonServers() []MastodonServerInfo {
-	return configuredCompatServers(h.providerSnapshot(), mastodonProvider)
-}
-
 func configuredCompatServers(providers map[string]platform.Adapter, provider string) []MastodonServerInfo {
 	var servers []MastodonServerInfo
 	seen := make(map[string]struct{})
@@ -402,36 +398,6 @@ func configuredCompatServers(providers map[string]platform.Adapter, provider str
 		})
 	}
 	return servers
-}
-
-func (h *OAuthHandler) ListMastodonServers(api huma.API) {
-	huma.Register(api, huma.Operation{
-		OperationID: "list-mastodon-servers",
-		Method:      http.MethodGet,
-		Path:        "/accounts/mastodon/servers",
-		Summary:     "List configured Mastodon servers",
-		Tags:        []string{tagAccounts},
-		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
-	}, func(_ context.Context, _ *struct{}) (*ListMastodonServersOutput, error) {
-		return &ListMastodonServersOutput{Body: h.configuredMastodonServers()}, nil
-	})
-}
-
-func (h *OAuthHandler) ListPixelfedServers(api huma.API) {
-	huma.Register(api, huma.Operation{
-		OperationID: "list-pixelfed-servers",
-		Method:      http.MethodGet,
-		Path:        "/accounts/pixelfed/servers",
-		Summary:     "List configured Pixelfed servers",
-		Tags:        []string{tagAccounts},
-		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
-	}, func(_ context.Context, _ *struct{}) (*ListPixelfedServersOutput, error) {
-		return &ListPixelfedServersOutput{Body: configuredCompatServers(h.providerSnapshot(), pixelfedProvider)}, nil
-	})
-}
-
-type ListPixelfedServersOutput struct {
-	Body []MastodonServerInfo
 }
 
 func (h *OAuthHandler) withPublishingConnections(ctx context.Context, workspace string, infos []ProviderInfo) ([]ProviderInfo, error) {

@@ -4,23 +4,17 @@
 	let {
 		mediaId,
 		alt,
-		thumbnailSize = 'md',
 		class: className = '',
 		onMissing
 	}: {
 		mediaId: string;
 		alt: string;
-		thumbnailSize?: 'sm' | 'md' | 'original';
 		class?: string;
 		onMissing?: () => void;
 	} = $props();
 	let originalAttemptedFor = $state('');
 
-	const imageURL = $derived(
-		thumbnailSize === 'original'
-			? getAuthenticatedMediaURL(`/media/${mediaId}`)
-			: getAuthenticatedMediaURL(`/media/${mediaId}/thumb/${thumbnailSize}`)
-	);
+	const imageURL = $derived(getAuthenticatedMediaURL(`/media/${mediaId}/thumb/md`));
 	const originalURL = $derived(getAuthenticatedMediaURL(`/media/${mediaId}`));
 
 	function useOriginal(event: Event) {

@@ -2,13 +2,6 @@
 	import { isApplePlatform } from '#lib/shortcuts.ts';
 	import { commandPalette } from './palette-store.svelte';
 
-	interface Props {
-		/** The signed-in shell is mounted, so Preferences can open. */
-		shellDialogs: boolean;
-	}
-
-	let { shellDialogs }: Props = $props();
-
 	let Palette = $state<typeof import('./command-palette.svelte').default | null>(null);
 	let loadRequested = false;
 
@@ -39,5 +32,5 @@
 <svelte:window onkeydown={onKeydown} />
 
 {#if Palette}
-	<Palette {shellDialogs} />
+	<Palette />
 {/if}

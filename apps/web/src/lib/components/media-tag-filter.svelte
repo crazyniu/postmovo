@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { filterChip } from '#lib/components/filter-chip.ts';
-	import { Button } from '@openpost/ui/components/button';
 	import type { MediaTag } from '#lib/media-tags.ts';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { m } from '#lib/paraglide/messages.js';
@@ -9,16 +8,12 @@
 		tags,
 		selectedIds = [],
 		untagged = false,
-		canEdit = false,
-		onChange,
-		onManage
+		onChange
 	}: {
 		tags: MediaTag[];
 		selectedIds?: string[];
 		untagged?: boolean;
-		canEdit?: boolean;
 		onChange: (selectedIds: string[], untagged: boolean) => void;
-		onManage?: () => void;
 	} = $props();
 
 	function toggle(tagId: string): void {
@@ -64,11 +59,4 @@
 			<span class="text-xs text-muted-foreground tabular-nums">{tag.item_count}</span>
 		</button>
 	{/each}
-	{#if canEdit && onManage}
-		<span class="mx-1 hidden h-5 w-px bg-border sm:block" aria-hidden="true"></span>
-		<Button variant="ghost" size="sm" class="min-h-11 sm:min-h-8" onclick={onManage}>
-			<ThemeIcon role="settings" />
-			{m.media_manage_tags()}
-		</Button>
-	{/if}
 </div>

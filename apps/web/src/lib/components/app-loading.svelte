@@ -3,17 +3,16 @@
 
 	interface Props {
 		label?: string;
-		minHeight?: string;
 	}
 
-	let { label = 'Loading PostMovo', minHeight = '100dvh' }: Props = $props();
+	let { label = 'Loading PostMovo' }: Props = $props();
 </script>
 
 <div
 	data-slot="app-loading"
 	data-testid="app-loading"
 	class="flex flex-1 flex-col items-center justify-center gap-4 px-4"
-	style:min-height={minHeight}
+	style:min-height="100dvh"
 	role="status"
 	aria-live="polite"
 	aria-busy="true"

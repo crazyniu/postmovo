@@ -10,8 +10,6 @@
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import NotificationBell from './notification-bell.svelte';
 	import MobileWorkspaceSwitcher from './mobile-workspace-switcher.svelte';
-	import DayPostsModal from './day-posts-modal.svelte';
-	import PersonalPreferencesDialog from './personal-preferences-dialog.svelte';
 	import IdeateHost from './post-builder/ideate-host.svelte';
 	import ComposerModal from '#lib/postmovo/composer/composer-modal.svelte';
 	import { notificationInbox } from '#lib/stores/notifications.svelte.ts';
@@ -82,8 +80,6 @@
 			{@render children()}
 		</div>
 		{#if confined}<MobileBottomNav />{:else}<PostMovoMobileNav />{/if}
-		<DayPostsModal />
-		<PersonalPreferencesDialog />
 		{#if !confined}<IdeateHost />{/if}
 		{#if workspaceCtx.currentWorkspace?.can_edit}<ComposerModal />{/if}
 	</Sidebar.Inset>

@@ -4,14 +4,12 @@
 		fraction,
 		label,
 		phase,
-		class: className,
-		fillClass
+		class: className
 	}: {
 		fraction: number | null;
 		label: string;
 		phase?: string;
 		class?: string;
-		fillClass?: string;
 	} = $props();
 	const value = $derived(
 		fraction !== null && Number.isFinite(fraction) ? Math.max(0, Math.min(1, fraction)) : null
@@ -33,7 +31,7 @@
 	{#key phase}
 		<div
 			data-slot="progress-fill"
-			class={cn('progress-fill h-full rounded-[inherit] bg-primary', fillClass)}
+			class="progress-fill h-full rounded-[inherit] bg-primary"
 			class:indeterminate={value === null}
 			style:width={value === null ? '35%' : `${value * 100}%`}
 		></div>

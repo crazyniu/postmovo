@@ -28,7 +28,6 @@ const (
 	WebhookPath               = "/api/v1/webhooks/telegram"
 	WebhookSecretHeader       = "X-Telegram-Bot-Api-Secret-Token"
 	CoverageSinceInstallation = "since_installation"
-	CoverageDescription       = "Channel posts are observed since bot installation; Telegram does not provide history backfill."
 )
 
 var slugUnsafe = regexp.MustCompile(`[^a-z0-9]+`)

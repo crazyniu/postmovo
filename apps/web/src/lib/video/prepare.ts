@@ -7,15 +7,10 @@ import {
 	Output,
 	type ConversionVideoOptions
 } from 'mediabunny';
-import { effectiveVideoConstraints, formatBytes, isCanonicalPlatformVideo } from './constraints';
+import { formatBytes, isCanonicalPlatformVideo, MAX_VIDEO_UPLOAD_BYTES } from './constraints';
 import { firstPlatformVideoCodec } from './support';
 import { createStreamingOutputTarget } from './stream-target';
-import type {
-	PreparedVideo,
-	VideoConstraint,
-	VideoMetadata,
-	VideoPreparationProgress
-} from './types';
+import type { PreparedVideo, VideoMetadata, VideoPreparationProgress } from './types';
 import { VideoPreparationError } from './types';
 
 const AUDIO_BITRATE = 128_000;
@@ -33,14 +28,12 @@ interface FittedVideoDimensions {
 
 export async function prepareVideoForUpload(
 	file: File,
-	constraints: VideoConstraint[],
 	onProgress: (progress: VideoPreparationProgress) => void = () => {},
 	signal?: AbortSignal
 ): Promise<PreparedVideo> {
 	assertNotAborted(signal);
 	onProgress({ stage: 'inspecting', fraction: 0, message: 'Checking video', indeterminate: true });
 	const metadata = await probeVideo(file, signal);
-	const effective = effectiveVideoConstraints(constraints);
 
 	if (!metadata.hasVideoTrack) {
 		throw new VideoPreparationError('no-video-track', 'That file does not contain a video track.');
@@ -51,14 +44,7 @@ export async function prepareVideoForUpload(
 			'This browser cannot read that video. Try an MP4 file encoded with H.264.'
 		);
 	}
-	if (metadata.durationSeconds > effective.maxDurationSeconds) {
-		throw new VideoPreparationError(
-			'too-long',
-			`This video is ${formatDuration(metadata.durationSeconds)}. The selected accounts allow ${formatDuration(effective.maxDurationSeconds)}. Trim it before uploading.`
-		);
-	}
-
-	if (isCanonicalPlatformVideo(metadata) && file.size <= effective.maxBytes) {
+	if (isCanonicalPlatformVideo(metadata) && file.size <= MAX_VIDEO_UPLOAD_BYTES) {
 		onProgress({ stage: 'inspecting', fraction: 1, message: 'Video is ready' });
 		return { file, metadata, changed: false, operation: 'original' };
 	}
@@ -66,7 +52,7 @@ export async function prepareVideoForUpload(
 	if (
 		metadata.videoCodec === 'avc' &&
 		(metadata.audioCodec === null || metadata.audioCodec === 'aac') &&
-		file.size <= effective.maxBytes
+		file.size <= MAX_VIDEO_UPLOAD_BYTES
 	) {
 		const remuxed = await remuxToMP4(
 			file,
@@ -96,23 +82,23 @@ export async function prepareVideoForUpload(
 	const encoded = await compressVideo(
 		file,
 		metadata,
-		effective.maxBytes,
+		MAX_VIDEO_UPLOAD_BYTES,
 		(fraction) => {
 			onProgress({
 				stage: 'compressing',
 				fraction,
-				message: file.size > effective.maxBytes ? 'Compressing video' : 'Converting video'
+				message: file.size > MAX_VIDEO_UPLOAD_BYTES ? 'Compressing video' : 'Converting video'
 			});
 		},
 		signal
 	);
 	if (!encoded) {
 		const message =
-			file.size > effective.maxBytes
-				? `This browser could not reduce the video below ${formatBytes(effective.maxBytes) ?? 'the platform limit'}.`
+			file.size > MAX_VIDEO_UPLOAD_BYTES
+				? `This browser could not reduce the video below ${formatBytes(MAX_VIDEO_UPLOAD_BYTES) ?? 'the platform limit'}.`
 				: 'This browser cannot create the H.264 MP4 required by the selected accounts.';
 		throw new VideoPreparationError(
-			file.size > effective.maxBytes ? 'cannot-fit' : 'encoder-unavailable',
+			file.size > MAX_VIDEO_UPLOAD_BYTES ? 'cannot-fit' : 'encoder-unavailable',
 			`${message} Try Chrome or Edge, or convert the file to H.264 MP4 first.`
 		);
 	}
@@ -215,6 +201,10 @@ async function remuxToMP4(
 		} finally {
 			if (!completed) await stream.discard();
 		}
+	} catch (cause) {
+		// Mediabunny reports a cancelled conversion with its own error.
+		assertNotAborted(signal);
+		throw cause;
 	} finally {
 		if (!input.disposed) input.dispose();
 	}
@@ -321,6 +311,10 @@ async function encodeOnce(
 		} finally {
 			if (!completed) await stream.discard();
 		}
+	} catch (cause) {
+		// Mediabunny reports a cancelled conversion with its own error.
+		assertNotAborted(signal);
+		throw cause;
 	} finally {
 		if (!input.disposed) input.dispose();
 	}
@@ -358,14 +352,6 @@ function toMP4File(blob: Blob, originalName: string): File {
 function normalizedVideoMIME(file: File): string {
 	if (/\.mp4$/i.test(file.name)) return 'video/mp4';
 	return file.type || 'application/octet-stream';
-}
-
-function formatDuration(seconds: number): string {
-	if (!Number.isFinite(seconds)) return 'the platform limit';
-	const total = Math.ceil(seconds);
-	const minutes = Math.floor(total / 60);
-	const remainder = total % 60;
-	return minutes > 0 ? `${minutes}m ${remainder}s` : `${remainder}s`;
 }
 
 function assertNotAborted(signal?: AbortSignal): void {

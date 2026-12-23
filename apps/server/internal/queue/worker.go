@@ -48,7 +48,6 @@ const (
 	jobTypePublishPublication = jobregistry.TypePublishPublication
 	jobTypeMediaCleanup       = jobregistry.TypeMediaCleanup
 	jobTypeStorageDelete      = jobregistry.TypeStorageDelete
-	jobTypeRefreshToken       = jobregistry.TypeRefreshToken
 	jobStatusPending          = jobregistry.StatusPending
 	jobStatusProcessing       = jobregistry.StatusProcessing
 	jobStatusFailed           = jobregistry.StatusFailed

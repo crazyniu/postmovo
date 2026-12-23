@@ -19,7 +19,6 @@ import (
 	"github.com/openpost/backend/internal/jobregistry"
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/platform"
-	"github.com/openpost/backend/internal/services/contentfreshness"
 	"github.com/openpost/backend/internal/services/dataretention"
 	"github.com/openpost/backend/internal/services/organizationguard"
 	"github.com/openpost/backend/internal/services/providerreadiness"
@@ -49,7 +48,6 @@ type FeatureGate interface {
 }
 
 type Service struct {
-	freshness          *contentfreshness.Service
 	ConnectionFeatures platform.FeatureResolver
 	db                 *bun.DB
 	tokenSource        TokenSource
@@ -78,8 +76,6 @@ func NewService(db *bun.DB, tokenSource TokenSource) *Service {
 		cursorSigningKey: cursorSigningKey,
 	}
 }
-
-func (s *Service) SetFreshness(service *contentfreshness.Service) { s.freshness = service }
 
 func (s *Service) SetUsage(service *usage.Service) { s.usage = service }
 

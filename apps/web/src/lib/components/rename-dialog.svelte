@@ -13,7 +13,6 @@
 		description: string;
 		label: string;
 		initialValue: string;
-		maxLength?: number;
 		onConfirm: (value: string) => void | Promise<void>;
 	}
 
@@ -23,7 +22,6 @@
 		description,
 		label,
 		initialValue,
-		maxLength = 255,
 		onConfirm
 	}: Props = $props();
 
@@ -80,7 +78,7 @@
 						aria-describedby={describedBy}
 						aria-invalid={invalid}
 						bind:value
-						maxlength={maxLength}
+						maxlength={255}
 						autocomplete="off"
 						required
 					/>

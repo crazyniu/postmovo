@@ -25,23 +25,6 @@ export interface StreamingWritableLifecycle {
 	readonly bytesWritten: number;
 }
 
-export async function createFileSystemAccessOutputTarget(
-	handle: FileSystemFileHandle,
-	signal?: AbortSignal
-): Promise<StreamingOutputTarget> {
-	const fileWritable = await handle.createWritable();
-	return createWritableOutputTarget(
-		fileWritable,
-		async () => await handle.getFile(),
-		async () => {
-			// A user-selected file cannot be removed through File System Access. Aborting
-			// leaves the previous file contents intact and discards staged changes.
-		},
-		signal,
-		null
-	);
-}
-
 export async function createStreamingOutputTarget(
 	signal?: AbortSignal
 ): Promise<StreamingOutputTarget> {
@@ -72,7 +55,7 @@ export async function createStreamingOutputTarget(
 	);
 }
 
-export function createWritableOutputTarget(
+function createWritableOutputTarget(
 	fileWritable: StreamingFileWritable,
 	readFile: () => Promise<File>,
 	removeFile: () => Promise<void>,
@@ -236,6 +219,6 @@ async function cleanStaleStreamingOutputs(
 			if (file.lastModified < cutoff) await directory.removeEntry(name);
 		}
 	} catch {
-		// Cleanup is opportunistic and must never interrupt an edit.
+		// Cleanup is opportunistic and must never interrupt an upload.
 	}
 }

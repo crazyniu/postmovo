@@ -17,9 +17,6 @@
 		/** Why the form cannot be saved yet. Disables Save and replaces the status line. */
 		invalidReason?: string;
 		label?: string;
-		savingLabel?: string;
-		type?: 'button' | 'submit';
-		onSave?: (event: MouseEvent) => void | Promise<void>;
 		onDiscard?: () => void;
 	}
 
@@ -28,9 +25,6 @@
 		saving = false,
 		invalidReason = '',
 		label = m.common_save_changes(),
-		savingLabel = m.common_saving(),
-		type = 'button',
-		onSave,
 		onDiscard
 	}: Props = $props();
 
@@ -63,13 +57,12 @@
 					</Button>
 				{/if}
 				<AsyncActionButton
-					{type}
+					type="submit"
 					{label}
-					pendingLabel={savingLabel}
+					pendingLabel={m.common_saving()}
 					icon="save"
 					state={saving ? 'pending' : 'idle'}
 					disabled={saving || Boolean(invalidReason)}
-					onclick={onSave}
 				/>
 			</div>
 		</div>

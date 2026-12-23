@@ -16,7 +16,6 @@
 
 	let {
 		request,
-		visible = true,
 		showImages = true,
 		savedPreview,
 		identity = null,
@@ -24,7 +23,6 @@
 		onResult
 	}: {
 		request: TextCardRequest | null;
-		visible?: boolean;
 		showImages?: boolean;
 		savedPreview?: TextCardResult;
 		identity?: TextCardIdentity | null;
@@ -76,7 +74,7 @@
 	});
 </script>
 
-{#if visible && request}
+{#if request}
 	<div class="space-y-2" aria-busy={result.loading}>
 		{#if result.error}
 			<InlineNotice tone="error" message={result.error}>

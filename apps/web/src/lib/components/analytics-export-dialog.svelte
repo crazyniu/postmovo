@@ -21,7 +21,6 @@
 	type Dataset = 'report' | 'posts' | 'daily' | 'accounts';
 
 	type ExportQuery = NonNullable<paths['/analytics/export']['get']['parameters']['query']>;
-	type ExportResult = { data?: unknown; error?: unknown; response: Response };
 
 	interface Props {
 		open?: boolean;
@@ -30,19 +29,11 @@
 		from?: string;
 		to?: string;
 		rangeLabel?: string;
-		accountId?: string;
 		accountIds?: string[];
 		/** Connected account identities, including multiple accounts per platform. */
 		accounts: { id: string; username: string; platform: string; avatar_url?: string | null }[];
 		/** Metric keys measured across the full filtered population. */
 		metrics: string[];
-		onExported?: () => void;
-		/** Fetches the file. Defaults to the API client; tests inject a fake. */
-		requestExport?: (query: ExportQuery) => Promise<ExportResult>;
-	}
-
-	function fetchExport(query: ExportQuery): Promise<ExportResult> {
-		return client.GET('/analytics/export', { params: { query }, parseAs: 'blob' });
 	}
 
 	let {
@@ -52,13 +43,14 @@
 		from = '',
 		to = '',
 		rangeLabel,
-		accountId = '',
 		accountIds = [],
 		accounts,
-		metrics,
-		onExported,
-		requestExport = fetchExport
+		metrics
 	}: Props = $props();
+
+	function fetchExport(query: ExportQuery) {
+		return client.GET('/analytics/export', { params: { query }, parseAs: 'blob' });
+	}
 
 	const browserTimezone = (() => {
 		try {
@@ -89,7 +81,7 @@
 
 	$effect(() => {
 		if (open) {
-			selectedAccounts = [...new Set([...accountIds, ...(accountId ? [accountId] : [])])];
+			selectedAccounts = [...accountIds];
 			error = '';
 			selectedMetrics = [];
 		}
@@ -155,7 +147,7 @@
 		exporting = true;
 		error = '';
 		try {
-			const result = await requestExport({
+			const result = await fetchExport({
 				workspace_id: workspaceId,
 				days,
 				from: from || undefined,
@@ -174,7 +166,6 @@
 				throw new Error('analytics export failed');
 			downloadBlob(result.data, filenameFrom(result.response));
 			open = false;
-			onExported?.();
 		} catch {
 			error = m.analytics_export_failed();
 		} finally {

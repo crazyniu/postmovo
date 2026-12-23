@@ -14,15 +14,11 @@
 	let {
 		text,
 		as = 'span',
-		class: className = '',
-		side = 'top',
-		dir = 'auto'
+		class: className = ''
 	}: {
 		text: string;
 		as?: 'span' | 'p' | 'div' | 'h2' | 'h3';
 		class?: string;
-		side?: 'top' | 'bottom' | 'left' | 'right';
-		dir?: 'auto' | 'ltr' | 'rtl';
 	} = $props();
 
 	let element = $state<HTMLElement | null>(null);
@@ -55,10 +51,10 @@
 				this={as}
 				{...textProps(props)}
 				bind:this={element}
-				{dir}
+				dir="auto"
 				class={cn('block min-w-0 truncate', className)}>{text}</svelte:element
 			>
 		{/snippet}
 	</Tooltip.Trigger>
-	<Tooltip.Content {side} class="max-w-80 break-words">{text}</Tooltip.Content>
+	<Tooltip.Content class="max-w-80 break-words">{text}</Tooltip.Content>
 </Tooltip.Root>
