@@ -106,7 +106,9 @@
 <style>
 	.pm-share ul {
 		display: grid;
-		gap: 6px;
+		grid-auto-flow: column;
+		grid-auto-columns: minmax(0, 1fr);
+		max-width: 400px;
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -118,8 +120,8 @@
 	.pm-share button {
 		display: grid;
 		place-items: center;
-		width: 44px;
-		height: 44px;
+		width: 100%;
+		height: 38px;
 		padding: 0;
 		border: 0;
 		border-radius: 10px;
@@ -141,34 +143,33 @@
 		outline-offset: 2px;
 	}
 	.pm-share :global(svg) {
-		width: 22px;
-		height: 22px;
+		width: 20px;
+		height: 20px;
 	}
 	.pm-share :global(.pm-share-glyph) {
 		fill: currentColor;
 	}
 	.pm-share-mark {
-		width: 22px;
-		height: 22px;
+		width: 20px;
+		height: 20px;
 		background: currentColor;
 		mask: var(--pm-mark) center / contain no-repeat;
 	}
 	.pm-share-status {
 		position: absolute;
-		inset-inline-start: 52px;
-		top: 11px;
+		inset-inline-start: 8px;
+		top: 40px;
 		font-size: 13px;
 		color: var(--pm-ok);
 		white-space: nowrap;
 		pointer-events: none;
 	}
 	@media (max-width: 1000px) {
-		.pm-share ul {
-			display: flex;
-			flex-wrap: wrap;
+		.pm-share a,
+		.pm-share button {
+			height: 44px;
 		}
 		.pm-share-status {
-			inset-inline-start: 0;
 			top: 46px;
 		}
 	}

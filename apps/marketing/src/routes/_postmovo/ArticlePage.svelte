@@ -50,6 +50,33 @@
 			'h2' in block ? [{ id: headingId(block.h2), text: richText(block.h2) }] : []
 		)
 	);
+
+	// The part being read is marked in the list beside the article: the last heading that has
+	// passed the upper third of the screen.
+	let reading = $state<string>();
+	let contents = $state<HTMLElement>();
+	$effect(() => {
+		// A long list scrolls by itself, so the marked part stays in sight.
+		const link = reading && contents?.querySelector<HTMLElement>(`[href="#${reading}"]`);
+		if (contents && link) contents.scrollTop = link.offsetTop - contents.clientHeight / 2;
+	});
+	$effect(() => {
+		const headings = sections.flatMap(({ id }) => document.getElementById(id) ?? []);
+		let frame = 0;
+		const look = () => {
+			frame = 0;
+			reading = headings.findLast(
+				(heading) => heading.getBoundingClientRect().top < innerHeight / 3
+			)?.id;
+		};
+		const onScroll = () => (frame ||= requestAnimationFrame(look));
+		look();
+		addEventListener('scroll', onScroll, { passive: true });
+		return () => {
+			removeEventListener('scroll', onScroll);
+			cancelAnimationFrame(frame);
+		};
+	});
 </script>
 
 <div class="pm-site pm-page">
@@ -107,18 +134,30 @@
 		</header>
 
 		<div class="pm-wrap pm-art">
-			<div class="pm-art-rail"><ShareRail {url} {title} /></div>
-			<div class="pm-art-main">
+			<div class="pm-art-side">
 				{#if sections.length > 2}
-					<nav class="pm-art-toc" aria-labelledby="pm-art-toc-title">
+					<nav class="pm-art-toc" aria-labelledby="pm-art-toc-title" bind:this={contents}>
 						<h2 id="pm-art-toc-title">In this article</h2>
 						<ol>
 							{#each sections as item (item.id)}
-								<li><a href="#{item.id}">{item.text}</a></li>
+								<li>
+									<a href="#{item.id}" aria-current={reading === item.id ? 'true' : undefined}
+										>{item.text}</a
+									>
+								</li>
 							{/each}
 						</ol>
 					</nav>
 				{/if}
+				<div class="pm-art-start" data-agent-exclude>
+					<p>Free for up to {freeChannels} channels</p>
+					<a class="pm-btn pm-btn--primary" href={signupUrl}
+						>Get started for free<ChevronsRight aria-hidden="true" /></a
+					>
+				</div>
+				<ShareRail {url} {title} />
+			</div>
+			<div class="pm-art-main">
 				<div class="pm-art-body">
 					<ArticleBody {blocks} />
 				</div>
@@ -247,47 +286,85 @@
 		border-radius: 20px;
 	}
 
+	/* The text begins under the title and the column beside it ends under the picture, so the page
+	   keeps one width from the menu to the last line. */
 	.pm-art {
 		display: grid;
-		grid-template-columns: 44px minmax(0, 760px) 44px;
-		justify-content: center;
-		gap: 72px;
+		grid-template-columns: minmax(0, 1fr) 320px;
+		gap: 80px;
 		padding-block: 56px 40px;
 	}
-	.pm-art-rail {
+	/* First in the page, so a phone shows the list of parts before the text. */
+	.pm-art-side {
+		grid-column: 2;
+		grid-row: 1;
 		position: sticky;
-		top: 108px;
+		top: 96px;
 		align-self: start;
+		display: flex;
+		flex-direction: column;
+		gap: 20px;
+		max-height: calc(100vh - 120px);
 	}
 	.pm-art-main {
+		grid-column: 1;
+		grid-row: 1;
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		min-width: 0;
 	}
 	.pm-art-toc {
-		margin-bottom: 36px;
-		padding: 22px 26px;
-		border: 1px solid var(--pm-line);
-		border-radius: 16px;
-		background: #151515;
+		position: relative;
+		min-height: 160px;
+		overflow-y: auto;
+		scrollbar-width: thin;
+		scrollbar-color: #3a3a3a transparent;
 	}
 	.pm-art-toc h2 {
 		font-size: 17px;
 		letter-spacing: 0;
-		margin-bottom: 10px;
+		margin-bottom: 12px;
 	}
 	.pm-art-toc ol {
-		display: grid;
-		gap: 2px;
 		margin: 0;
-		padding-inline-start: 22px;
-		color: var(--pm-faint);
+		padding: 0;
+		list-style: none;
 	}
 	.pm-art-toc a {
-		display: inline-block;
-		padding-block: 5px;
-		color: #c4a1ff;
-		text-underline-offset: 3px;
+		display: block;
+		padding: 7px 0 7px 16px;
+		border-inline-start: 2px solid var(--pm-line);
+		color: var(--pm-muted);
+		font-size: 15px;
+		line-height: 1.4;
+		text-decoration: none;
+		transition:
+			color 0.15s,
+			border-color 0.15s;
+	}
+	.pm-art-toc a:hover {
+		color: var(--pm-fg);
+	}
+	.pm-art-toc a[aria-current] {
+		border-color: var(--pm-brand);
+		color: var(--pm-fg);
+	}
+	.pm-art-start {
+		display: grid;
+		gap: 14px;
+		padding: 20px;
+		border: 1px solid #2a2a2a;
+		border-radius: 16px;
+		background: #1a1a1a;
+		text-align: center;
+	}
+	.pm-art-start p {
+		font-weight: 600;
+	}
+	@media (min-width: 1001px) {
+		.pm-art-body :global(.pm-prose) {
+			font-size: 19px;
+		}
 	}
 	.pm-art-body :global(.pm-prose > :first-child) {
 		margin-top: 0;
@@ -342,6 +419,12 @@
 		margin-top: 8px;
 	}
 
+	@media (max-width: 1200px) {
+		.pm-art {
+			grid-template-columns: minmax(0, 1fr) 280px;
+			gap: 48px;
+		}
+	}
 	@media (max-width: 1000px) {
 		.pm-art-hero {
 			padding-block: 36px 44px;
@@ -351,12 +434,32 @@
 			gap: 32px;
 		}
 		.pm-art {
-			grid-template-columns: minmax(0, 760px);
-			gap: 20px;
+			display: flex;
+			flex-direction: column;
+			gap: 36px;
 			padding-top: 28px;
 		}
-		.pm-art-rail {
+		.pm-art-side {
 			position: static;
+			align-self: stretch;
+			max-height: none;
+		}
+		.pm-art-toc {
+			padding: 20px 22px;
+			border: 1px solid var(--pm-line);
+			border-radius: 16px;
+			background: #151515;
+		}
+		.pm-art-toc a {
+			padding-block: 9px;
+		}
+		.pm-art-toc a[aria-current] {
+			border-color: var(--pm-line);
+			color: var(--pm-muted);
+		}
+		/* The same invitation stands under the article. */
+		.pm-art-start {
+			display: none;
 		}
 	}
 	@media (max-width: 640px) {
