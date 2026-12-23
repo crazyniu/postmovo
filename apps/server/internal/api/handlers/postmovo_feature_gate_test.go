@@ -81,7 +81,7 @@ func TestAdminOnlyFeatureRoutesKeepAuthenticationFirst(t *testing.T) {
 }
 
 func TestAdminOnlyOperationMatchesPathTemplates(t *testing.T) {
-	all := []string{"app_branding", "links", "messages", "creative_tools", "stock_media", "sso", "organization_settings"}
+	all := []string{"app_branding", "links", "creative_tools", "stock_media", "sso", "organization_settings"}
 	for _, tc := range []struct {
 		method, path string
 		hidden       bool
@@ -89,7 +89,6 @@ func TestAdminOnlyOperationMatchesPathTemplates(t *testing.T) {
 		{http.MethodGet, "/workspaces/{workspace_id}/links", true},
 		{http.MethodPatch, "/workspaces/{workspace_id}/links/{id}", true},
 		{http.MethodGet, "/workspaces/{id}", false},
-		{http.MethodGet, "/accounts/{account_id}/messaging/x", true},
 		{http.MethodGet, "/accounts/{id}", false},
 		{http.MethodGet, "/memes/templates", true},
 		{http.MethodGet, "/stock-media/search", true},

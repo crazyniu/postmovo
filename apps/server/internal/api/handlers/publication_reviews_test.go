@@ -70,7 +70,6 @@ func TestWorkspaceClientReviewRequirementBlocksUnsubmittedPosts(t *testing.T) {
 	at := time.Now().UTC().Add(2 * time.Hour)
 	post, err := h.publicationApplication().Create(ctx, "user-1", CreatePublicationBody{WorkspaceID: "ws-1", SourceText: "An automation's draft", SocialAccountIDs: []string{"account-1"}, ScheduledAt: &at})
 	require.NoError(t, err)
-	require.NoError(t, publicationauth.RequireUnreviewedRepost(ctx, srv.db, post.ID), "per-post review stays opt-in by default")
 
 	_, err = srv.db.NewUpdate().Model((*models.Workspace)(nil)).Set("require_client_review = ?", true).Where("id = ?", "ws-1").Exec(ctx)
 	require.NoError(t, err)
@@ -83,7 +82,6 @@ func TestWorkspaceClientReviewRequirementBlocksUnsubmittedPosts(t *testing.T) {
 	require.NoError(t, err)
 	require.Zero(t, count, "an unsubmitted post must not queue delivery")
 	require.ErrorIs(t, publicationauth.RequireReview(ctx, srv.db, post.ID), publicationauth.ErrReviewRequired, "the provider-write gate also refuses it")
-	require.Error(t, publicationauth.RequireUnreviewedRepost(ctx, srv.db, post.ID), "reposts are placements outside any approval")
 
 	seedHandlerUsers(t, srv.db, "client-1")
 	_, err = srv.db.NewInsert().Model(&models.WorkspaceMember{WorkspaceID: "ws-1", UserID: "client-1", Role: models.WorkspaceRoleApprover, Status: models.WorkspaceMemberStatusActive}).Exec(ctx)

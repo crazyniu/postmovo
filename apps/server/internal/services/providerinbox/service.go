@@ -1,5 +1,5 @@
-// Package providerinbox owns authenticated durable provider intake and leased
-// live transports. The messaging service owns canonical application of events.
+// Package providerinbox owns authenticated durable intake of provider comment
+// callbacks. The engagement service owns canonical application of events.
 package providerinbox
 
 import (
@@ -7,10 +7,12 @@ import (
 	"crypto/sha256"
 	"database/sql"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/openpost/backend/internal/jobregistry"
 	"github.com/openpost/backend/internal/models"
 	servicecrypto "github.com/openpost/backend/internal/services/crypto"
 	"github.com/uptrace/bun"
@@ -18,21 +20,39 @@ import (
 
 const MaxBodyBytes = 1 << 20
 
+// drainBatch bounds how many receipts one drain job applies.
+const drainBatch = 100
+
+// CommentRefresher collects the comments one provider change announces. It
+// must be idempotent: a process can stop after it returns and before the
+// receipt is acknowledged. Never log the change.
+type CommentRefresher func(ctx context.Context, accountID string, change json.RawMessage) error
+
 type Service struct {
-	db               *bun.DB
-	encryptor        *servicecrypto.TokenEncryptor
-	now              func() time.Time
-	scheduleReceipts func(context.Context) error
+	db        *bun.DB
+	encryptor *servicecrypto.TokenEncryptor
+	refresh   CommentRefresher
+	now       func() time.Time
 }
 
-func NewService(db *bun.DB, encryptor *servicecrypto.TokenEncryptor) *Service {
-	return &Service{db: db, encryptor: encryptor, now: func() time.Time { return time.Now().UTC() }}
+func NewService(db *bun.DB, encryptor *servicecrypto.TokenEncryptor, refresh CommentRefresher) *Service {
+	return &Service{db: db, encryptor: encryptor, refresh: refresh, now: func() time.Time { return time.Now().UTC() }}
 }
 
-// SetReceiptScheduler installs the durable drain-job producer before serving
-// callbacks. It runs after every committed receipt batch, including replays.
-func (s *Service) SetReceiptScheduler(schedule func(context.Context) error) {
-	s.scheduleReceipts = schedule
+// ScheduleDrain queues the job that applies stored receipts. Callers share one
+// pending job.
+func (s *Service) ScheduleDrain(ctx context.Context) error {
+	_, _, err := jobregistry.Enqueue(ctx, s.db, jobregistry.Spec{
+		Type: jobregistry.TypeProviderInboxDrain, Payload: "{}", RunAt: s.now(),
+		Identity: jobregistry.Identity{ScopeID: "provider-inbox", DedupeKey: "drain"}, Coalesce: true,
+	})
+	return err
+}
+
+// HandleJob applies the receipts that are due.
+func (s *Service) HandleJob(ctx context.Context, _ string) error {
+	_, err := s.processPending(ctx)
+	return err
 }
 
 type receipt struct {
@@ -52,29 +72,21 @@ type receipt struct {
 	LeaseUntil       time.Time `bun:",nullzero"`
 }
 
-// Event is decrypted only for the processing callback. Never log Payload.
-// A callback must be idempotent: a process can stop after apply and before ack.
-type Event struct {
-	AccountID, OAuthGrantID, ProviderAppID, Kind string
-	Payload                                      []byte
-}
-type Processor func(context.Context, Event) error
+// receiptKindComment is the stored kind of a comment change.
+const receiptKindComment = "engagement"
 
 func eventKey(body []byte) string { hash := sha256.Sum256(body); return hex.EncodeToString(hash[:]) }
 
-// ProcessPending claims at most limit receipts and retains failures for retry.
-// Run from the existing durable scheduler, in worker/all roles. No local queue
-// is required for correctness and a web process never processes before ack.
-func (s *Service) ProcessPending(ctx context.Context, limit int, process Processor) (int, error) {
-	if process == nil || s.encryptor == nil {
+// processPending claims one batch of receipts and retains failures for retry.
+// It runs from the durable job, in worker/all roles, so a web process never
+// processes before ack.
+func (s *Service) processPending(ctx context.Context) (int, error) {
+	if s.refresh == nil || s.encryptor == nil {
 		return 0, errors.New("provider inbox processor unavailable")
-	}
-	if limit <= 0 || limit > 100 {
-		limit = 100
 	}
 	now := s.now()
 	var candidates []receipt
-	if err := s.db.NewSelect().Model(&candidates).Where("processed_at IS NULL AND next_attempt_at <= ? AND (lease_until IS NULL OR lease_until <= ?)", now, now).Order("created_at ASC").Limit(int64(limit)).Scan(ctx); err != nil {
+	if err := s.db.NewSelect().Model(&candidates).Where("processed_at IS NULL AND next_attempt_at <= ? AND (lease_until IS NULL OR lease_until <= ?)", now, now).Order("created_at ASC").Limit(drainBatch).Scan(ctx); err != nil {
 		return 0, err
 	}
 	count := 0
@@ -92,7 +104,7 @@ func (s *Service) ProcessPending(ctx context.Context, limit int, process Process
 		if rows == 0 {
 			continue
 		}
-		applyErr := s.processReceipt(ctx, candidate, process)
+		applyErr := s.processReceipt(ctx, candidate)
 		update := s.db.NewUpdate().Model((*receipt)(nil)).Set("lease_owner = ''").Set("lease_until = NULL").Where("id = ? AND lease_owner = ?", candidate.ID, owner)
 		if applyErr == nil {
 			update = update.Set("processed_at = ?", s.now()).Set("payload_encrypted = ?", []byte{})
@@ -112,7 +124,11 @@ func (s *Service) ProcessPending(ctx context.Context, limit int, process Process
 }
 
 // Recheck authorization before decrypting a receipt from a prior process.
-func (s *Service) processReceipt(ctx context.Context, candidate receipt, process Processor) error {
+func (s *Service) processReceipt(ctx context.Context, candidate receipt) error {
+	// Receipts of other kinds are leftovers nothing applies any more.
+	if candidate.Kind != receiptKindComment {
+		return nil
+	}
 	valid, err := s.bindingStillValid(ctx, candidate)
 	if err != nil {
 		return err
@@ -124,9 +140,13 @@ func (s *Service) processReceipt(ctx context.Context, candidate receipt, process
 	if err != nil {
 		return errors.New("provider receipt decryption failed")
 	}
+	var event metaEvent
+	if err := json.Unmarshal([]byte(payload), &event); err != nil {
+		return err
+	}
 	applyCtx, cancel := context.WithTimeout(ctx, 45*time.Second)
 	defer cancel()
-	return process(applyCtx, Event{AccountID: candidate.AccountID, OAuthGrantID: candidate.OAuthGrantID, ProviderAppID: candidate.ProviderAppID, Kind: candidate.Kind, Payload: []byte(payload)})
+	return s.refresh(applyCtx, candidate.AccountID, event.Change)
 }
 
 func (s *Service) bindingStillValid(ctx context.Context, row receipt) (bool, error) {

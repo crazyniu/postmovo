@@ -13,16 +13,14 @@ import (
 	"github.com/openpost/backend/internal/services/lifecycle"
 	"github.com/openpost/backend/internal/services/publicationbuilder"
 	publicationservice "github.com/openpost/backend/internal/services/publications"
-	repostservice "github.com/openpost/backend/internal/services/reposts"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
 	"github.com/uptrace/bun"
 )
 
 type preparedPublicationCreate struct {
-	input              CreatePublicationBody
-	accounts           map[string]models.SocialAccount
-	repostOverrideJSON string
-	now                time.Time
+	input    CreatePublicationBody
+	accounts map[string]models.SocialAccount
+	now      time.Time
 }
 
 func (command publicationApplication) prepareCreate(
@@ -72,23 +70,11 @@ func (command publicationApplication) prepareCreate(
 	); err != nil {
 		return preparedPublicationCreate{}, err
 	}
-	repostOverride := repostservice.Override{Mode: repostservice.ModeInherit}
-	if input.RepostOverride != nil {
-		repostOverride, err = command.handler.validateRepostOverride(ctx, input.WorkspaceID, userID, *input.RepostOverride)
-		if err != nil {
-			return preparedPublicationCreate{}, publicationservice.NewError(publicationservice.ErrorInvalidInput, err)
-		}
-	}
-	repostOverrideJSON, err := repostservice.EncodeOverride(repostOverride)
-	if err != nil {
-		return preparedPublicationCreate{}, publicationservice.NewError(publicationservice.ErrorInvalidInput, err)
-	}
 
 	return preparedPublicationCreate{
-		input:              input,
-		accounts:           accountMap,
-		repostOverrideJSON: repostOverrideJSON,
-		now:                now,
+		input:    input,
+		accounts: accountMap,
+		now:      now,
 	}, nil
 }
 
@@ -261,7 +247,7 @@ func normalizePublicationCreateBody(input *CreatePublicationBody) {
 	}
 }
 
-func publicationModelFromCreate(input CreatePublicationBody, userID, creationSource, repostOverrideJSON string, now time.Time) *models.Publication {
+func publicationModelFromCreate(input CreatePublicationBody, userID, creationSource string, now time.Time) *models.Publication {
 	publication := &models.Publication{
 		ID:              uuid.NewString(),
 		WorkspaceID:     input.WorkspaceID,
@@ -280,7 +266,6 @@ func publicationModelFromCreate(input CreatePublicationBody, userID, creationSou
 		Status:          models.PublicationStatusDraft,
 		MetadataJSON:    mustJSON(input.Metadata),
 		ReleasePlanJSON: mustJSON(input.Metadata),
-		RepostOverride:  repostOverrideJSON,
 		CreatedAt:       now,
 		UpdatedAt:       now,
 	}

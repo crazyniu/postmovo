@@ -24,27 +24,24 @@ import (
 	engagementservice "github.com/openpost/backend/internal/services/engagement"
 	"github.com/openpost/backend/internal/services/externalwebhooks"
 	"github.com/openpost/backend/internal/services/feedback"
-	growthservice "github.com/openpost/backend/internal/services/growth"
 	"github.com/openpost/backend/internal/services/medialifecycle"
 	"github.com/openpost/backend/internal/services/mediastore"
 	"github.com/openpost/backend/internal/services/mediauploadverify"
-	messagingservice "github.com/openpost/backend/internal/services/messaging"
 	"github.com/openpost/backend/internal/services/notifications"
 	"github.com/openpost/backend/internal/services/organizationownership"
 	"github.com/openpost/backend/internal/services/planningruns"
 	postimportservice "github.com/openpost/backend/internal/services/postimport"
 	"github.com/openpost/backend/internal/services/postmovofeeds"
 	"github.com/openpost/backend/internal/services/postmovopostdelete"
+	"github.com/openpost/backend/internal/services/providerinbox"
 	"github.com/openpost/backend/internal/services/providerwrite"
 	"github.com/openpost/backend/internal/services/publicationbuilder"
 	"github.com/openpost/backend/internal/services/publisher"
 	"github.com/openpost/backend/internal/services/publishrecovery"
-	repostservice "github.com/openpost/backend/internal/services/reposts"
 	"github.com/openpost/backend/internal/services/tokenmanager"
 	"github.com/openpost/backend/internal/services/trackedlinks"
 	"github.com/openpost/backend/internal/services/videoprocessing"
 	"github.com/openpost/backend/internal/services/waitlist"
-	"github.com/openpost/backend/internal/services/workflows"
 	"github.com/openpost/backend/internal/services/workspacewebhooks"
 	"github.com/openpost/backend/internal/services/youtubeprofile"
 	"github.com/openpost/backend/internal/telemetry"
@@ -123,20 +120,17 @@ type Services struct {
 	Publisher             *publisher.Service
 	Tokens                *tokenmanager.TokenManager
 	Storage               mediastore.BlobStorage
-	Workflows             *workflows.Service
 	Feedback              *feedback.Service
 	Analytics             *analyticsservice.Service
 	YouTubeProfile        *youtubeprofile.Service
 	Billing               *billingservice.Service
 	Waitlist              *waitlist.Service
 	BotIngress            *botingressservice.Service
+	ProviderInbox         *providerinbox.Service
 	Engagement            *engagementservice.Service
-	Messaging             *messagingservice.Service
 	Notifications         *notifications.Service
 	OrganizationOwnership *organizationownership.Service
-	Reposts               *repostservice.Service
 	Video                 *videoprocessing.Service
-	Growth                *growthservice.Service
 	PublicationBuilder    *publicationbuilder.Application
 	PlanningRuns          *planningruns.Service
 	PostImports           *postimportservice.Service
@@ -191,10 +185,7 @@ func (w *BackgroundWorker) registerExecutors() {
 	add(jobregistry.ExecuteTrackedLinkSweep, true, func(ctx context.Context, _ *models.Job) error {
 		return trackedlinks.NewService(w.db, s.TrackedLinks).Sweep(ctx)
 	})
-	add(jobregistry.ExecuteWorkflow, s.Workflows != nil, byType(s.Workflows))
-	add(jobregistry.ExecutePostmovoFeeds, s.Workflows != nil, func(ctx context.Context, job *models.Job) error {
-		return postmovofeeds.New(w.db, s.Workflows).HandleJob(ctx, job.Payload)
-	})
+	add(jobregistry.ExecutePostmovoFeeds, true, byPayload(postmovofeeds.New(w.db, postmovofeeds.NewHTTPReader())))
 	add(jobregistry.ExecuteFeedback, s.Feedback != nil, func(ctx context.Context, job *models.Job) error {
 		return s.Feedback.HandleDeliveryJob(ctx, job.Payload)
 	})
@@ -205,13 +196,11 @@ func (w *BackgroundWorker) registerExecutors() {
 		return s.Waitlist.HandleNotification(ctx, job.Payload)
 	})
 	add(jobregistry.ExecuteBotIngress, s.BotIngress != nil, byType(s.BotIngress))
+	add(jobregistry.ExecuteProviderInbox, s.ProviderInbox != nil, byPayload(s.ProviderInbox))
 	add(jobregistry.ExecuteEngagement, s.Engagement != nil, byType(s.Engagement))
-	add(jobregistry.ExecuteMessaging, s.Messaging != nil, byType(s.Messaging))
 	add(jobregistry.ExecuteNotification, s.Notifications != nil, byType(s.Notifications))
 	add(jobregistry.ExecuteOrganizationOwnership, s.OrganizationOwnership != nil, byType(s.OrganizationOwnership))
-	add(jobregistry.ExecuteRepost, s.Reposts != nil, byType(s.Reposts))
 	add(jobregistry.ExecuteVideo, s.Video != nil, byType(s.Video))
-	add(jobregistry.ExecuteGrowth, s.Growth != nil, byType(s.Growth))
 	add(jobregistry.ExecutePlanningRun, s.PlanningRuns != nil, byPayload(s.PlanningRuns))
 	add(jobregistry.ExecutePostImport, s.PostImports != nil, byType(s.PostImports))
 	add(jobregistry.ExecuteScheduledAccountCheck, s.AccountPreflight != nil, func(ctx context.Context, job *models.Job) error {
@@ -330,8 +319,7 @@ func workerCodeForJobType(jobType string) string {
 	lower := strings.ToLower(jobType)
 	switch {
 	case strings.Contains(lower, "publish") || strings.Contains(lower, "deliver") ||
-		strings.Contains(lower, "webhook") || strings.Contains(lower, "repost") ||
-		strings.Contains(lower, "message"):
+		strings.Contains(lower, "webhook"):
 		return diagnostics.CodePublishFailed
 	case strings.Contains(lower, "media") || strings.Contains(lower, "image") ||
 		strings.Contains(lower, "video") || strings.Contains(lower, "transcri"):
@@ -714,7 +702,7 @@ func (w *BackgroundWorker) failAmbiguousStaleJobs(ctx context.Context, cutoff ti
 			return err
 		}
 		for _, job := range jobs {
-			result, err := w.db.NewUpdate().Model((*models.Job)(nil)).
+			if _, err := w.db.NewUpdate().Model((*models.Job)(nil)).
 				Set("status = ?", jobStatusFailed).
 				Set("last_error = ?", definition.RecoveryMessage).
 				Set("locked_at = NULL").
@@ -722,16 +710,8 @@ func (w *BackgroundWorker) failAmbiguousStaleJobs(ctx context.Context, cutoff ti
 				Where("id = ? AND status = ? AND locked_by = ?", job.ID, jobStatusProcessing, job.LockedBy).
 				Where("lease_generation=?", job.LeaseGeneration).
 				Where("locked_at IS NOT NULL AND locked_at <= ?", cutoff).
-				Exec(ctx)
-			if err != nil {
+				Exec(ctx); err != nil {
 				return err
-			}
-			affected, err := result.RowsAffected()
-			if err != nil {
-				return err
-			}
-			if affected > 0 && definition.Execution == jobregistry.ExecuteRepost && w.services.Reposts != nil {
-				w.services.Reposts.MarkAmbiguousWrite(ctx, job.Payload)
 			}
 		}
 	}
@@ -1176,13 +1156,6 @@ func classifyJobContinuation(processErr error) (classifiedJobFailure, bool) {
 	var directed *publisher.RetryableError
 	if errors.As(processErr, &directed) && (directed.Failure.Code == "provider_submission_pending" || directed.Failure.Code == "tiktok_inbox_delivered") {
 		return classifiedJobFailure{retryable: true, retryAfter: directed.Failure.RetryAfter, message: directed.Failure.Message, preserveAttempts: true}, true
-	}
-	if retryAfter, continuation := repostservice.IsExecutionContinuation(processErr); continuation {
-		return classifiedJobFailure{
-			retryable: true, retryAfter: retryAfter,
-			message:          "Repost removal will retry from its persisted stage.",
-			preserveAttempts: true,
-		}, true
 	}
 	return classifiedJobFailure{}, false
 }

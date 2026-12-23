@@ -749,54 +749,6 @@ func (b *BlueskyAdapter) publish(ctx context.Context, accessToken, accountID str
 	return string(externalID), nil
 }
 
-func (b *BlueskyAdapter) Repost(ctx context.Context, accessToken, targetAccountID string, req RepostRequest) (RepostResult, error) {
-	var source struct {
-		URI string `json:"uri"`
-		CID string `json:"cid"`
-	}
-	if err := json.Unmarshal([]byte(req.ExternalID), &source); err != nil || source.URI == "" || source.CID == "" {
-		return RepostResult{}, fmt.Errorf("bluesky repost requires the source uri and cid")
-	}
-	payload := map[string]interface{}{
-		"repo":       targetAccountID,
-		"collection": "app.bsky.feed.repost",
-		"record": map[string]interface{}{
-			bskyRecordTypeField: "app.bsky.feed.repost",
-			"subject": map[string]string{
-				"uri": source.URI,
-				"cid": source.CID,
-			},
-			"createdAt": time.Now().UTC().Format(time.RFC3339Nano),
-		},
-	}
-	respBody, err := b.doJSON(ctx, http.MethodPost, b.pdsURL+"/xrpc/com.atproto.repo.createRecord", payload, map[string]string{
-		headerAuthorization: bearerPrefix + accessToken,
-	})
-	if err != nil {
-		return RepostResult{}, fmt.Errorf("reposting on bluesky: %w", err)
-	}
-	var result struct {
-		URI string `json:"uri"`
-		CID string `json:"cid"`
-	}
-	if err := json.Unmarshal(respBody, &result); err != nil {
-		return RepostResult{}, fmt.Errorf("decoding bluesky repost: %w", err)
-	}
-	externalID, _ := json.Marshal(map[string]string{"uri": result.URI, "cid": result.CID})
-	return RepostResult{ExternalID: string(externalID), ExternalURL: req.ExternalURL}, nil
-}
-
-func (b *BlueskyAdapter) Unrepost(ctx context.Context, accessToken, targetAccountID string, req UnrepostRequest) error {
-	rkey := extractBlueskyRecordKey(req.RepostExternalID)
-	if strings.TrimSpace(targetAccountID) == "" || rkey == "" {
-		return fmt.Errorf("bluesky unrepost requires a target account and repost id")
-	}
-	if err := b.deleteRecord(ctx, accessToken, targetAccountID, "app.bsky.feed.repost", rkey); err != nil {
-		return fmt.Errorf("unreposting on bluesky: %w", err)
-	}
-	return nil
-}
-
 // deleteRecord removes one of the account's records. One already gone counts
 // as removed.
 func (b *BlueskyAdapter) deleteRecord(ctx context.Context, accessToken, accountID, collection, rkey string) error {

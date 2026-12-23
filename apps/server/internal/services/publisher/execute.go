@@ -162,7 +162,6 @@ func (s *Service) finishRendition(ctx context.Context, plan *deliveryPlan, rootE
 		properties = map[string]any{"segment_count": len(plan.segments)}
 	}
 	s.captureRenditionEvent(ctx, telemetry.EventRenditionPublished, publication, rendition, properties, rendition.ID, publishedAt)
-	s.scheduleReposts(ctx, rendition.ID)
 	s.publishFirstCommentBestEffort(ctx, plan.deliveryTarget, rootExternalID, firstCommentSettingsForSegments(plan.baseSettings, plan.segments))
 	return nil
 }

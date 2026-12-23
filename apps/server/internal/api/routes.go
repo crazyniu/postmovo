@@ -28,7 +28,6 @@ import (
 	"github.com/openpost/backend/internal/services/externalwebhooks"
 	"github.com/openpost/backend/internal/services/feedback"
 	"github.com/openpost/backend/internal/services/githubstars"
-	growthservice "github.com/openpost/backend/internal/services/growth"
 	"github.com/openpost/backend/internal/services/identity"
 	"github.com/openpost/backend/internal/services/imagecaption"
 	"github.com/openpost/backend/internal/services/mastodonapps"
@@ -36,15 +35,14 @@ import (
 	"github.com/openpost/backend/internal/services/mediasigner"
 	"github.com/openpost/backend/internal/services/mediastore"
 	"github.com/openpost/backend/internal/services/memegeneration"
-	messagingservice "github.com/openpost/backend/internal/services/messaging"
 	"github.com/openpost/backend/internal/services/mfa"
 	"github.com/openpost/backend/internal/services/notifications"
-	"github.com/openpost/backend/internal/services/oauth2messaging"
 	"github.com/openpost/backend/internal/services/organizationownership"
 	"github.com/openpost/backend/internal/services/passwordmail"
 	"github.com/openpost/backend/internal/services/planningruns"
 	"github.com/openpost/backend/internal/services/postgeneration"
 	"github.com/openpost/backend/internal/services/postimport"
+	"github.com/openpost/backend/internal/services/postmovofeeds"
 	"github.com/openpost/backend/internal/services/providerreadiness"
 	"github.com/openpost/backend/internal/services/publicationbuilder"
 	"github.com/openpost/backend/internal/services/publicationdiscovery"
@@ -52,21 +50,17 @@ import (
 	"github.com/openpost/backend/internal/services/publicurl"
 	"github.com/openpost/backend/internal/services/publishingconnections"
 	"github.com/openpost/backend/internal/services/ratelimit"
-	repostservice "github.com/openpost/backend/internal/services/reposts"
 	"github.com/openpost/backend/internal/services/sessions"
 	telegramservice "github.com/openpost/backend/internal/services/telegram"
 	"github.com/openpost/backend/internal/services/trackedlinks"
 	"github.com/openpost/backend/internal/services/waitlist"
-	"github.com/openpost/backend/internal/services/workflows"
 	"github.com/openpost/backend/internal/telemetry"
 	"github.com/uptrace/bun"
 )
 
 type RouteDeps struct {
 	PublicationPreflight *publicationpreflight.Service
-	PublicationHandlers  *PublicationHandlers
 	AccountFeatures      *accountfeatures.Service
-	WorkflowService      *workflows.Service
 	DB                   *bun.DB
 	Readiness            *Readiness
 	AuthService          *auth.Service
@@ -127,17 +121,13 @@ type RouteDeps struct {
 	IdentityService              *identity.Service
 	AnalyticsService             *analyticsservice.Service
 	PostImportService            *postimport.Service
-	MessagingService             *messagingservice.Service
-	XMessagingService            *oauth2messaging.Service
 	EngagementService            *engagementservice.Service
-	RepostService                *repostservice.Service
 	NotificationService          *notifications.Service
 	OrganizationOwnershipService *organizationownership.Service
 	GitHubStarsService           *githubstars.Service
 	ProviderReadinessService     *providerreadiness.Service
 	ConnectorRegistry            *connectors.Registry
 	ConnectorStore               *connectors.Store
-	GrowthService                *growthservice.Service
 	AppVersion                   string
 	AppRevision                  string
 	Edition                      string
@@ -294,10 +284,7 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	handlers.NewTelegramConnectionHandler(deps.DB, deps.Authenticator, deps.BotIngressService, deps.TelegramService, deps.Entitlement).RegisterRoutes(api)
 	handlers.RegisterCapabilityRoutes(api)
 	handlers.NewLinkPreviewHandler(deps.Authenticator).RegisterRoutes(api)
-	publications := deps.PublicationHandlers
-	if publications == nil {
-		publications = NewPublicationHandlers(deps)
-	}
+	publications := newPublicationHandlers(deps)
 	capabilityResolverHandler := publications.resolver
 	mediaHandler.SetCapabilityResolver(capabilityResolverHandler)
 	providerRegistrars = append(providerRegistrars, capabilityResolverHandler.SetProvider, publications.publication.SetProvider)
@@ -317,7 +304,6 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	publications.publication.RegisterNetworkDeletionRoutes(api)
 	publications.publication.RegisterShareCardRoutes(api)
 	publications.build.RegisterRoutes(api)
-	registerWorkflowRoutes(api, deps, publications)
 	discoveryHandler := handlers.NewPublicationDiscoveryHandler(deps.DB, deps.Authenticator, deps.PublicationDiscovery)
 	discoveryHandler.SetPlanningRuns(deps.PlanningRuns)
 	discoveryHandler.RegisterRoutes(api)
@@ -327,19 +313,15 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	socialSetHandler := handlers.NewSocialSetHandler(deps.DB, deps.Authenticator).WithPlans(deps.Entitlement)
 	socialSetHandler.SetCapabilityResolver(capabilityResolverHandler)
 	socialSetHandler.RegisterRoutes(api)
-	handlers.NewRepostHandler(deps.DB, deps.RepostService, deps.Authenticator).RegisterRoutes(api)
 	commentHandler := handlers.NewCommentHandler(deps.DB, deps.Authenticator, deps.Providers, deps.TokenEncryptor)
 	providerRegistrars = append(providerRegistrars, commentHandler.SetProvider)
 	commentHandler.SetTokenSource(deps.TokenSource)
 	commentHandler.RegisterRoutes(api)
 	analyticsHandler := handlers.NewAnalyticsHandler(deps.DB, deps.Authenticator, deps.AnalyticsService)
 	analyticsHandler.RegisterRoutes(api)
-	engagementMessagingHandler := handlers.NewEngagementMessagingHandler(deps.Authenticator, deps.MessagingService, deps.EngagementService)
-	engagementMessagingHandler.RegisterRoutes(api)
-	handlers.NewXMessagingHandler(deps.Authenticator, deps.XMessagingService).RegisterRoutes(api)
+	engagementHandler := handlers.NewEngagementHandler(deps.Authenticator, deps.EngagementService)
+	engagementHandler.RegisterRoutes(api)
 	handlers.NewNotificationHandler(deps.DB, deps.Authenticator, deps.NotificationService).RegisterRoutes(api)
-	growthHandler := handlers.NewGrowthHandler(deps.GrowthService, deps.Authenticator)
-	growthHandler.RegisterRoutes(api)
 	handlers.NewGitHubStarsHandler(deps.GitHubStarsService).RegisterRoutes(api)
 
 	mcpOAuthHandler := deps.MCPOAuthHandler
@@ -417,11 +399,7 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	// PostMovo fork: which members use two-step sign-in, for the team list.
 	handlers.NewMemberSecurityHandler(deps.DB, deps.Authenticator).RegisterRoutes(api)
 	handlers.NewPostTemplatesHandler(deps.DB, deps.Authenticator).RegisterRoutes(api)
-	feedReader := deps.WorkflowService
-	if feedReader == nil {
-		feedReader = workflows.NewService(deps.DB, nil, deps.TokenEncryptor)
-	}
-	handlers.NewFeedsHandler(deps.DB, deps.Authenticator, feedReader).RegisterRoutes(api)
+	handlers.NewFeedsHandler(deps.DB, deps.Authenticator, postmovofeeds.NewHTTPReader()).RegisterRoutes(api)
 	handlers.NewWebhooksHandler(deps.DB, deps.Authenticator, deps.TokenEncryptor).RegisterRoutes(api)
 
 	promptHandler := handlers.NewPromptHandler(deps.DB, deps.Authenticator)
@@ -497,13 +475,11 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	afhHandler := handlers.NewAccountFeaturesHandler(afhService, deps.Authenticator)
 	afhHandler.ReadFeatures(api)
 	afhHandler.SaveFeatures(api)
-	oauthHandler.SetAccountFeaturesService(afhService)
 	oauthHandler.SetProviderRegistrars(append(providerRegistrars, afhService.SetProvider)...)
 
 	commentHandler.SetFeatureGate(afhService)
 	analyticsHandler.SetFeatureGate(afhService)
-	engagementMessagingHandler.SetFeatureGate(afhService)
-	growthHandler.SetFeatureGate(afhService)
+	engagementHandler.SetFeatureGate(afhService)
 
 	RegisterHealth(api, deps.DB, deps.Readiness, deps.MediaStorage)
 	RegisterVersion(api, BuildInfo{
@@ -658,14 +634,14 @@ func RegisterHealth(api huma.API, db *bun.DB, readiness *Readiness, storage medi
 	})
 }
 
-// PublicationHandlers owns the adapters shared by API routes and native workflow actions.
-type PublicationHandlers struct {
+// publicationHandlers groups the handlers that share one capability resolver.
+type publicationHandlers struct {
 	resolver    *handlers.CapabilityResolverHandler
 	publication *handlers.PublicationHandler
 	build       *handlers.PublicationBuildHandler
 }
 
-func NewPublicationHandlers(deps RouteDeps) *PublicationHandlers {
+func newPublicationHandlers(deps RouteDeps) *publicationHandlers {
 	capabilityResolverHandler := handlers.NewCapabilityResolverHandler(deps.DB, deps.Authenticator, deps.Providers, deps.TokenSource)
 	capabilityResolverHandler.SetPublicMediaVerifier(deps.PublicMediaVerifier)
 	capabilityResolverHandler.SetProviderReadiness(deps.ProviderReadinessService)
@@ -678,7 +654,6 @@ func NewPublicationHandlers(deps RouteDeps) *PublicationHandlers {
 	publicationHandler.SetCapabilityDependencies(deps.Providers, deps.TokenSource)
 	publicationHandler.SetConnectorRegistry(deps.ConnectorRegistry)
 	publicationHandler.SetPublicMediaVerifier(deps.PublicMediaVerifier)
-	publicationHandler.SetRepostService(deps.RepostService)
 	publicationHandler.SetProviderReadiness(deps.ProviderReadinessService)
 	publicationHandler.SetPreflight(deps.PublicationPreflight)
 	publicationHandler.SetTelemetry(deps.Telemetry)
@@ -687,27 +662,7 @@ func NewPublicationHandlers(deps RouteDeps) *PublicationHandlers {
 	publicationBuildHandler.SetPublicationApplication(publicationHandler.BuilderApplication())
 	publicationBuildHandler.SetCapabilityResolver(capabilityResolverHandler)
 	publicationBuildHandler.SetPlanningRuns(deps.PlanningRuns)
-	return &PublicationHandlers{resolver: capabilityResolverHandler, publication: publicationHandler, build: publicationBuildHandler}
-}
-
-func (p *PublicationHandlers) WireWorkflowActions(deps RouteDeps) {
-	workflowService := deps.WorkflowService
-	workflowService.SetActions(handlers.NewWorkflowActionsWithEngagement(p.publication, p.build, deps.AnalyticsService, deps.EngagementService, deps.TrackedLinks))
-	workflowService.SetNotificationService(deps.NotificationService)
-	if deps.EngagementService != nil {
-		deps.EngagementService.SetAutomationRunStopper(workflowService.CancelCommentReplyRuns)
-	}
-}
-
-func registerWorkflowRoutes(api huma.API, deps RouteDeps, publications *PublicationHandlers) {
-	workflowService := deps.WorkflowService
-	if workflowService == nil {
-		workflowService = workflows.NewService(deps.DB, nil, deps.TokenEncryptor)
-		fallbackDeps := deps
-		fallbackDeps.WorkflowService = workflowService
-		publications.WireWorkflowActions(fallbackDeps)
-	}
-	handlers.NewWorkflowHandler(workflowService, deps.Authenticator).RegisterRoutes(api)
+	return &publicationHandlers{resolver: capabilityResolverHandler, publication: publicationHandler, build: publicationBuildHandler}
 }
 
 // templateRendererFor shares the publication builder's renderer when one is

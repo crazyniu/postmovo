@@ -66,7 +66,6 @@ import (
 	"github.com/openpost/backend/internal/services/externalwebhooks"
 	"github.com/openpost/backend/internal/services/feedback"
 	"github.com/openpost/backend/internal/services/githubstars"
-	growthservice "github.com/openpost/backend/internal/services/growth"
 	"github.com/openpost/backend/internal/services/identity"
 	"github.com/openpost/backend/internal/services/imagecaption"
 	"github.com/openpost/backend/internal/services/mastodonapps"
@@ -76,10 +75,8 @@ import (
 	"github.com/openpost/backend/internal/services/mediasigner"
 	"github.com/openpost/backend/internal/services/mediastore"
 	"github.com/openpost/backend/internal/services/memegeneration"
-	messagingservice "github.com/openpost/backend/internal/services/messaging"
 	"github.com/openpost/backend/internal/services/mfa"
 	"github.com/openpost/backend/internal/services/notifications"
-	"github.com/openpost/backend/internal/services/oauth2messaging"
 	"github.com/openpost/backend/internal/services/organizationownership"
 	"github.com/openpost/backend/internal/services/passwordmail"
 	"github.com/openpost/backend/internal/services/planningruns"
@@ -98,7 +95,6 @@ import (
 	"github.com/openpost/backend/internal/services/publisher"
 	"github.com/openpost/backend/internal/services/publishingconnections"
 	"github.com/openpost/backend/internal/services/ratelimit"
-	repostservice "github.com/openpost/backend/internal/services/reposts"
 	"github.com/openpost/backend/internal/services/sessions"
 	"github.com/openpost/backend/internal/services/sourcecontext"
 	telegramservice "github.com/openpost/backend/internal/services/telegram"
@@ -107,7 +103,6 @@ import (
 	"github.com/openpost/backend/internal/services/usage"
 	"github.com/openpost/backend/internal/services/videoprocessing"
 	"github.com/openpost/backend/internal/services/waitlist"
-	"github.com/openpost/backend/internal/services/workflows"
 	"github.com/openpost/backend/internal/services/workspaceteam"
 	"github.com/openpost/backend/internal/services/workspacewebhooks"
 	"github.com/openpost/backend/internal/services/youtubeprofile"
@@ -439,7 +434,6 @@ func main() {
 	emailChangeService := emailchange.NewService(db, emailchange.Config{Secret: cfg.JWTSecret})
 	tokenManager := tokenmanager.NewTokenManager(db, tokenEncryptor)
 	usageService := usage.NewService(db)
-	xMessagingConfig := config.LoadXMessaging()
 	publishSvc := publisher.NewService(db, tokenManager)
 	publishSvc.SetMediaStateEncryptor(tokenEncryptor)
 	publishSvc.SetConnectionPublisher(publishingconnections.NewPublisherResolver(db, tokenEncryptor, cfg.Zernio))
@@ -582,11 +576,11 @@ func main() {
 	publishSvc.SetConnectorRegistry(connectorRegistry, connectorStore)
 	if cfg.Edition == config.EditionCloud {
 		if _, xEnabled := providers[usage.ProviderX]; xEnabled {
-			if err := usageService.SetProviderCostPolicy(oauth2messaging.AddPricing(usage.NewXProviderCostPolicy(
+			if err := usageService.SetProviderCostPolicy(usage.NewXProviderCostPolicy(
 				cfg.XMonthlyBudgetMicrousd,
 				cfg.XPostCreateCostMicrousd,
 				cfg.XPostCreateWithURLCostMicrousd,
-			), xMessagingConfig.MonthlyBudgetMicrousd)); err != nil {
+			)); err != nil {
 				fatalfWithDiagnostics(diagnosticsReporter, "hosted X provider cost configuration is invalid: %v", err)
 			}
 			now := time.Now().UTC()
@@ -621,10 +615,6 @@ func main() {
 	if telegramConnectionService != nil {
 		analyticsService.SetExternalSource(capabilities.ProviderTelegram, telegramConnectionService)
 	}
-	repostService := repostservice.NewService(db, tokenManager)
-	repostService.SetUsage(usageService)
-	repostService.SetEntitlement(entitlementService)
-	growthService := growthservice.NewService(db, tokenManager, telemetryRecorder)
 	postImportService := postimportservice.NewService(db, tokenManager)
 	notificationService := notifications.NewService(db, notifications.Options{
 		EmailDelivery: authMailSender, Encryptor: tokenEncryptor, PublicURL: cfg.PublicURL,
@@ -632,37 +622,11 @@ func main() {
 	tokenManager.SetNotifications(notificationService)
 	accountPreflightService := accountpreflightservice.NewService(db, tokenManager, notificationService)
 	publishSvc.SetNotificationService(notificationService)
-	publishSvc.SetRepostScheduler(repostService)
 	engagementService := engagementservice.NewService(db, tokenManager, notificationService)
 	postDeleteService := postmovopostdelete.New(db, tokenManager)
 	engagementService.SetXDailyReadBudget(cfg.XEngagementDailyReadBudget)
-	messagingService := messagingservice.NewService(db, tokenManager, notificationService)
-	if cfg.Edition != config.EditionCloud && xMessagingConfig.MonthlyBudgetMicrousd > 0 {
-		if err := usageService.SetProviderCostPolicy(oauth2messaging.AddPricing(usage.ProviderCostPolicy{}, xMessagingConfig.MonthlyBudgetMicrousd)); err != nil {
-			fatalfWithDiagnostics(diagnosticsReporter, "X messaging cost policy is invalid: %v", err)
-		}
-	}
-	xMessagingService := oauth2messaging.NewService(db, tokenEncryptor, oauth2messaging.Config{ClientID: xMessagingConfig.ClientID, ClientSecret: xMessagingConfig.ClientSecret, RedirectURI: xMessagingConfig.RedirectURI, WebhookID: xMessagingConfig.WebhookID, MonthlyBudgetMicrousd: xMessagingConfig.MonthlyBudgetMicrousd, ProviderSpendingLimitConfirmed: xMessagingConfig.ProviderSpendingLimitConfirmed}, usageService)
-	messagingService.SetMessagingTokenSource(xMessagingService, oauth2messaging.ErrNotConnected)
-	inboxIngress := providerinbox.NewService(db, tokenEncryptor)
-	inboxIngress.SetReceiptScheduler(messagingService.ScheduleReceiptDrain)
-	xMessagingService.SetReceiptScheduler(messagingService.ScheduleReceiptDrain)
-	drainInbox := func(ctx context.Context) error {
-		if _, err := inboxIngress.ProcessPending(ctx, 100, func(applyCtx context.Context, event providerinbox.Event) error {
-			return messagingService.ProcessMetaReceipt(applyCtx, event, engagementService.RefreshFromWebhook)
-		}); err != nil {
-			return err
-		}
-		_, err := xMessagingService.Drain(ctx, func(applyCtx context.Context, accountID string, batch platform.FetchMessagesResult) error {
-			return messagingService.ApplyProviderEvents(applyCtx, accountID, platform.FetchMessageEventsResult{Conversations: batch.Conversations})
-		}, 100)
-		return err
-	}
-	messagingService.SetReceiptDrainer(drainInbox)
+	inboxIngress := providerinbox.NewService(db, tokenEncryptor, engagementService.RefreshFromWebhook)
 	registerRuntimeProvider := func(name string, adapter platform.Adapter) {
-		if x, ok := adapter.(*platform.XAdapter); ok {
-			x.SetMessagingQuotaGate(xMessagingService)
-		}
 		tokenManager.SetProvider(name, adapter)
 		publishSvc.SetProvider(name, adapter)
 		youtubeProfileService.SetProvider(name, adapter)
@@ -674,12 +638,7 @@ func main() {
 		if activityAdapter, ok := adapter.(platform.AccountActivityAdapter); ok {
 			engagementService.SetActivityProvider(name, activityAdapter)
 		}
-		if messagingAdapter, ok := adapter.(platform.MessagingAdapter); ok {
-			messagingService.SetProvider(name, messagingAdapter)
-		}
-		repostService.SetProvider(name, adapter)
 		postDeleteService.SetProvider(name, adapter)
-		growthService.SetProvider(name, adapter)
 		accountPreflightService.SetProvider(name, adapter)
 	}
 	for name, adapter := range providers {
@@ -751,7 +710,6 @@ func main() {
 	contentChecks := contentreview.Checker{Evaluator: evaluator, Model: cfg.EffectiveDecisionModel(), Usage: aiusage.NewService(db)}
 	freshness := contentfreshness.NewService(db, evaluator, cfg.EffectiveDecisionModel())
 	analyticsService.SetFreshness(freshness)
-	repostService.SetFreshness(freshness)
 	var imageCaptioner imagecaption.Captioner
 	var postBuilder postgeneration.Builder
 	if imageGenerator != nil {
@@ -871,11 +829,6 @@ func main() {
 	}, feedbackDestination)
 
 	organizationOwnershipService := organizationownership.NewService(db, notificationService, identityService)
-	workflowService := workflows.NewService(db, nil, tokenEncryptor)
-	workflowService.SetTelemetry(telemetryRecorder)
-	workflowService.SetAI(contentGenerator, cfg.TextGenerationModel)
-	workflowService.SetAILimits(cfg.WorkflowsAIEnabled, cfg.WorkflowsAIMonthlyCalls)
-	workflowService.SetDecisionAI(decisionGenerator, cfg.EffectiveDecisionModel())
 	features := accountfeatures.NewService(db, providers, &accountfeatures.EntitlementPlanPolicy{Entitlements: entitlementService})
 	if telegramConnectionService != nil {
 		features.SetAnalyticsSource(capabilities.ProviderTelegram, telegramConnectionService)
@@ -884,29 +837,11 @@ func main() {
 	features.ConnectionFeatures = connectionFeatures
 	analyticsService.ConnectionFeatures = connectionFeatures
 	engagementService.ConnectionFeatures = connectionFeatures
-	messagingService.ConnectionFeatures = connectionFeatures
 	analyticsService.SetFeatureGate(features)
-	messagingService.SetFeatureGate(features)
 	engagementService.SetFeatureGate(features)
-	growthService.SetFeatureGate(features)
 
 	linkConfig.Plans = entitlementService
 	linkConfig.StopSharedIssuance = cfg.LinkStopIssuance
-	publicationDeps := apiroutes.RouteDeps{
-		PublicationPreflight: publicationpreflight.New(db, decisionGenerator, cfg.EffectiveDecisionModel()),
-		TokenEncryptor:       tokenEncryptor, Zernio: cfg.Zernio,
-		TrackedLinks: linkConfig,
-		DB:           db, Authenticator: authenticator, Entitlement: entitlementService,
-		MediaStorage: storage, Providers: providers, TokenSource: tokenManager,
-		PublicMediaVerifier: publicMediaVerifier, ConnectorRegistry: connectorRegistry, ConnectorStore: connectorStore,
-		RepostService: repostService, ProviderReadinessService: providerReadinessService,
-		Telemetry: telemetryRecorder, NotificationService: notificationService,
-		PublicationBuilder: publicationBuilderApplication, PlanningRuns: planningRuns,
-		WorkflowService: workflowService, AnalyticsService: analyticsService, EngagementService: engagementService,
-	}
-	publicationHandlers := apiroutes.NewPublicationHandlers(publicationDeps)
-	publicationHandlers.WireWorkflowActions(publicationDeps)
-
 	var worker *queue.BackgroundWorker
 	var laneWorkers inboxWorkers
 	var discordPresenceService *discordpresence.Service
@@ -927,11 +862,11 @@ func main() {
 		workerServices := queue.Services{
 			TrackedLinks: linkConfig,
 			Publisher:    publishSvc, Tokens: tokenManager, Storage: storage,
-			Workflows: workflowService, Feedback: feedbackService, Analytics: analyticsService,
+			Feedback: feedbackService, Analytics: analyticsService,
 			YouTubeProfile: youtubeProfileService, Billing: billingService, Waitlist: waitlistService,
-			BotIngress: botIngressService, Engagement: engagementService, Messaging: messagingService,
+			BotIngress: botIngressService, Engagement: engagementService, ProviderInbox: inboxIngress,
 			Notifications: notificationService, OrganizationOwnership: organizationOwnershipService,
-			Reposts: repostService, Video: videoProcessingService, Growth: growthService,
+			Video:              videoProcessingService,
 			PublicationBuilder: publicationBuilderApplication,
 			PlanningRuns:       planningRuns, PostImports: postImportService,
 			AccountPreflight: accountPreflightService, ExternalWebhooks: externalWebhookService,
@@ -967,9 +902,6 @@ func main() {
 		if err := trackedlinks.Schedule(context.Background(), db); err != nil {
 			fatalfWithDiagnostics(diagnosticsReporter, "failed to schedule link analytics: %v", err)
 		}
-		if err := workflowService.ScheduleSweep(context.Background(), time.Now().UTC()); err != nil {
-			fatalfWithDiagnostics(diagnosticsReporter, "failed to schedule workflows: %v", err)
-		}
 		if err := videoProcessingService.EnqueuePendingAnalysis(context.Background()); err != nil {
 			fatalfWithDiagnostics(diagnosticsReporter, "failed to schedule pending video analysis: %v", err)
 		}
@@ -981,12 +913,6 @@ func main() {
 		}
 		if err := engagementService.ScheduleSweep(context.Background(), time.Now().UTC()); err != nil {
 			fatalfWithDiagnostics(diagnosticsReporter, "failed to schedule engagement collection: %v", err)
-		}
-		if err := messagingService.ScheduleSweep(context.Background(), time.Now().UTC()); err != nil {
-			fatalfWithDiagnostics(diagnosticsReporter, "failed to schedule messaging collection: %v", err)
-		}
-		if err := repostService.ScheduleSweep(context.Background(), time.Now().UTC()); err != nil {
-			fatalfWithDiagnostics(diagnosticsReporter, "failed to schedule repost automation: %v", err)
 		}
 		if err := accountPreflightService.Schedule(context.Background(), time.Now().UTC()); err != nil {
 			fatalfWithDiagnostics(diagnosticsReporter, "failed to schedule upcoming account checks: %v", err)
@@ -1001,7 +927,6 @@ func main() {
 		humaConfig := apiroutes.OpenAPIConfig("1.0.0")
 		api := humaecho.NewV4WithGroup(e, apiGroup, humaConfig)
 		registerMetaInbox(e, inboxIngress, providerAppConfigs)
-		handlers.NewXMessagingHandler(authenticator, xMessagingService).RegisterWebhook(e)
 		if telegramConnectionService != nil {
 			telegramConnectionService.RegisterWebhook(e, botIngressService)
 		}
@@ -1068,11 +993,10 @@ func main() {
 			registrationWaitlist = waitlistService
 		}
 		apiroutes.RegisterHumaRoutes(api, apiroutes.RouteDeps{
-			PublicationHandlers:       publicationHandlers,
+			PublicationPreflight:      publicationpreflight.New(db, decisionGenerator, cfg.EffectiveDecisionModel()),
 			AccountFeatures:           features,
 			WaitlistService:           registrationWaitlist,
 			DB:                        db,
-			WorkflowService:           workflowService,
 			Readiness:                 readiness,
 			AuthService:               authService,
 			Authenticator:             authenticator,
@@ -1138,11 +1062,7 @@ func main() {
 			IdentityService:              identityService,
 			AnalyticsService:             analyticsService,
 			PostImportService:            postImportService,
-			MessagingService:             messagingService,
-			XMessagingService:            xMessagingService,
 			EngagementService:            engagementService,
-			RepostService:                repostService,
-			GrowthService:                growthService,
 			NotificationService:          notificationService,
 			OrganizationOwnershipService: organizationOwnershipService,
 			GitHubStarsService:           githubStarsService,
@@ -1175,8 +1095,8 @@ func main() {
 		for _, laneWorker := range laneWorkers {
 			go laneWorker.Start(workerCtx)
 		}
-		inboxBackground = startInboxProcess(workerCtx, append(inboxWorkers{worker}, laneWorkers...), messagingService.RunCollector, func(ctx context.Context) { messagingService.RunTransports(ctx, inboxIngress) }, func(ctx context.Context) {
-			runInboxMaintenance(ctx, db, inboxIngress, messagingService.ScheduleReceiptDrain)
+		inboxBackground = startInboxProcess(workerCtx, append(inboxWorkers{worker}, laneWorkers...), func(ctx context.Context) {
+			runInboxMaintenance(ctx, db, inboxIngress)
 		})
 		if discordPresenceService != nil {
 			discordPresenceService.Start(workerCtx)

@@ -24,22 +24,15 @@ import (
 // the Facebook app ID/secret. Load secrets from the existing credential owner.
 type MetaApp struct{ ID, ClientID, Platform, ConnectionMode, AppSecret, VerifyToken string }
 
-type MetaEvent struct {
-	Object    string          `json:"object"`
-	EntryID   string          `json:"entry_id"`
-	Messaging json.RawMessage `json:"messaging,omitempty"`
-	Change    json.RawMessage `json:"change,omitempty"`
+type metaEvent struct {
+	Object  string          `json:"object"`
+	EntryID string          `json:"entry_id"`
+	Change  json.RawMessage `json:"change,omitempty"`
 }
 
 type metaEntry struct {
-	ID        string            `json:"id"`
-	Messaging []json.RawMessage `json:"messaging"`
-	Changes   []json.RawMessage `json:"changes"`
-}
-
-type metaReceiptPayload struct {
-	kind  string
-	event MetaEvent
+	ID      string            `json:"id"`
+	Changes []json.RawMessage `json:"changes"`
 }
 
 // MetaHandler serves GET verification and signed POST intake at an app-specific
@@ -136,39 +129,37 @@ func (s *Service) acceptMeta(ctx context.Context, app MetaApp, body []byte) erro
 	if len(rows) == 0 {
 		return nil
 	}
-	if s.scheduleReceipts == nil {
-		return errors.New("provider receipt scheduler unavailable")
-	}
-	return s.scheduleReceipts(ctx)
+	return s.ScheduleDrain(ctx)
 }
 
-func metaEntryPayloads(object string, entry metaEntry) ([]metaReceiptPayload, error) {
-	if entry.ID == "" || len(entry.Messaging)+len(entry.Changes) > 1000 {
+// metaCommentEvents keeps the comment changes of an entry and drops the rest.
+func metaCommentEvents(object string, entry metaEntry) ([]metaEvent, error) {
+	if entry.ID == "" || len(entry.Changes) > 1000 {
 		return nil, errInvalidEnvelope
 	}
-	payloads := make([]metaReceiptPayload, 0, len(entry.Messaging)+len(entry.Changes))
-	for _, event := range entry.Messaging {
-		payloads = append(payloads, metaReceiptPayload{kind: "message", event: MetaEvent{Object: object, EntryID: entry.ID, Messaging: event}})
-	}
-	for _, event := range entry.Changes {
+	events := make([]metaEvent, 0, len(entry.Changes))
+	for _, change := range entry.Changes {
 		var field struct {
 			Field string `json:"field"`
 		}
-		if json.Unmarshal(event, &field) != nil {
+		if json.Unmarshal(change, &field) != nil {
 			return nil, errInvalidEnvelope
 		}
 		switch field.Field {
 		case "comments", "feed", "live_comments":
-			payloads = append(payloads, metaReceiptPayload{kind: "engagement", event: MetaEvent{Object: object, EntryID: entry.ID, Change: event}})
+			events = append(events, metaEvent{Object: object, EntryID: entry.ID, Change: change})
 		}
 	}
-	return payloads, nil
+	return events, nil
 }
 
 func (s *Service) metaEntryReceipts(ctx context.Context, app MetaApp, object string, entry metaEntry) ([]receipt, error) {
-	payloads, err := metaEntryPayloads(object, entry)
+	events, err := metaCommentEvents(object, entry)
 	if err != nil {
 		return nil, err
+	}
+	if len(events) == 0 {
+		return nil, nil
 	}
 	accounts, err := s.metaAccounts(ctx, app, entry.ID)
 	if err != nil {
@@ -176,11 +167,8 @@ func (s *Service) metaEntryReceipts(ctx context.Context, app MetaApp, object str
 	}
 	var rows []receipt
 	for _, account := range accounts {
-		for _, payload := range payloads {
-			if payload.kind == "message" && len(platform.MissingAnalyticsScopes(account.GrantedScopes, app.messagingScopes())) > 0 {
-				continue
-			}
-			encoded, err := json.Marshal(payload.event)
+		for _, event := range events {
+			encoded, err := json.Marshal(event)
 			if err != nil {
 				return nil, err
 			}
@@ -188,20 +176,10 @@ func (s *Service) metaEntryReceipts(ctx context.Context, app MetaApp, object str
 			if err != nil {
 				return nil, err
 			}
-			rows = append(rows, receipt{ID: uuid.NewString(), ProviderAppID: app.ID, AccountID: account.ID, OAuthGrantID: account.OAuthGrantID, Kind: payload.kind, EventKey: eventKey(encoded), PayloadEncrypted: encrypted, CreatedAt: s.now(), NextAttemptAt: s.now()})
+			rows = append(rows, receipt{ID: uuid.NewString(), ProviderAppID: app.ID, AccountID: account.ID, OAuthGrantID: account.OAuthGrantID, Kind: receiptKindComment, EventKey: eventKey(encoded), PayloadEncrypted: encrypted, CreatedAt: s.now(), NextAttemptAt: s.now()})
 		}
 	}
 	return rows, nil
-}
-
-func (app MetaApp) messagingScopes() []string {
-	if app.Platform == "facebook" {
-		return []string{"pages_messaging", "pages_manage_metadata"}
-	}
-	if app.ConnectionMode == "instagram_login" {
-		return []string{"instagram_business_basic", "instagram_business_manage_messages"}
-	}
-	return []string{"instagram_basic", "instagram_manage_messages", "pages_manage_metadata"}
 }
 
 func (s *Service) metaAccounts(ctx context.Context, app MetaApp, remoteID string) ([]models.SocialAccount, error) {
@@ -228,7 +206,6 @@ func (s *Service) metaAccounts(ctx context.Context, app MetaApp, remoteID string
 		if grant.ValidationStatus != "valid" {
 			continue
 		}
-		account.GrantedScopes = grant.GrantedScopes
 		selected = append(selected, account)
 	}
 	return selected, nil

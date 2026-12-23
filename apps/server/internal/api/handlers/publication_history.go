@@ -393,8 +393,6 @@ func lifecycleSummary(eventType, policyMode string) string {
 		return "Comment action completed"
 	case lifecycle.EventModerationActionFailed:
 		return "Comment action failed"
-	case "repost":
-		return "Repost activity"
 	case "archived":
 		return "Publication archived"
 	case "deleted":

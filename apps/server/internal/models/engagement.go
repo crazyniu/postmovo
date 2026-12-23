@@ -27,12 +27,9 @@ type CommentTriage struct {
 // EngagementItem is a normalized reply or comment collected from a provider.
 // Provider payloads are deliberately not retained.
 type EngagementItem struct {
-	Triage              *CommentTriage `bun:"-" json:"triage,omitempty"`
-	AutomationState     string         `bun:"-" json:"automation_state,omitempty"`
-	AutomationRunID     string         `bun:"-" json:"automation_run_id,omitempty"`
-	AutomationStoppedAt time.Time      `bun:"automation_stopped_at,nullzero" json:"automation_stopped_at,omitempty,omitzero"`
-	RepliedAt           time.Time      `bun:"replied_at,nullzero" json:"replied_at,omitempty,omitzero"`
-	bun.BaseModel       `bun:"table:engagement_items"`
+	Triage        *CommentTriage `bun:"-" json:"triage,omitempty"`
+	RepliedAt     time.Time      `bun:"replied_at,nullzero" json:"replied_at,omitempty,omitzero"`
+	bun.BaseModel `bun:"table:engagement_items"`
 
 	ID                   string                 `bun:",pk" json:"id"`
 	WorkspaceID          string                 `bun:"workspace_id,notnull" json:"workspace_id"`
@@ -82,54 +79,6 @@ type EngagementItem struct {
 	Attachments          []EngagementAttachment `bun:"-" json:"attachments"`
 }
 
-// Conversation is a provider DM thread. It stores only the normalized
-// counterpart and latest-message summary needed by the inbox.
-type Conversation struct {
-	bun.BaseModel `bun:"table:conversations"`
-
-	ID                       string    `bun:",pk" json:"id"`
-	WorkspaceID              string    `bun:"workspace_id,notnull" json:"workspace_id"`
-	SocialAccountID          string    `bun:"social_account_id,notnull" json:"social_account_id"`
-	Platform                 string    `bun:",notnull" json:"platform"`
-	RemoteConversationID     string    `bun:"remote_conversation_id,notnull" json:"remote_conversation_id"`
-	CounterpartRemoteID      string    `bun:"counterpart_remote_id,notnull,default:''" json:"counterpart_remote_id"`
-	CounterpartName          string    `bun:"counterpart_name,notnull,default:''" json:"counterpart_name"`
-	CounterpartHandle        string    `bun:"counterpart_handle,notnull,default:''" json:"counterpart_handle"`
-	CounterpartAvatarURL     string    `bun:"counterpart_avatar_url,notnull,default:''" json:"counterpart_avatar_url"`
-	LastMessageAt            time.Time `bun:"last_message_at,nullzero" json:"last_message_at"`
-	LastMessagePreview       string    `bun:"last_message_preview,notnull,default:''" json:"last_message_preview"`
-	LastRemoteMessageID      string    `bun:"last_remote_message_id,notnull,default:''" json:"last_remote_message_id"`
-	UnreadCount              int       `bun:"unread_count,notnull,default:0" json:"unread_count"`
-	ReadAt                   time.Time `bun:"read_at,nullzero" json:"read_at,omitempty,omitzero"`
-	ArchivedAt               time.Time `bun:"archived_at,nullzero" json:"archived_at,omitempty,omitzero"`
-	MessagingWindowExpiresAt time.Time `bun:"messaging_window_expires_at,nullzero" json:"messaging_window_expires_at,omitempty,omitzero"`
-	CreatedAt                time.Time `bun:",nullzero,notnull,default:current_timestamp" json:"created_at"`
-	UpdatedAt                time.Time `bun:",nullzero,notnull,default:current_timestamp" json:"updated_at"`
-}
-
-// DirectMessage is a normalized inbound or outbound message in a Conversation.
-type DirectMessage struct {
-	bun.BaseModel `bun:"table:direct_messages"`
-
-	ID                string    `bun:",pk" json:"id"`
-	WorkspaceID       string    `bun:"workspace_id,notnull" json:"workspace_id"`
-	ConversationID    string    `bun:"conversation_id,notnull" json:"conversation_id"`
-	RemoteMessageID   string    `bun:"remote_message_id,notnull,default:''" json:"remote_message_id"`
-	ReplyToRemoteID   string    `bun:"reply_to_remote_id,notnull,default:''" json:"-"`
-	ClientOperationID string    `bun:"client_operation_id,notnull,default:''" json:"client_operation_id,omitempty"`
-	DeletedAt         time.Time `bun:"deleted_at,nullzero" json:"deleted_at,omitempty,omitzero"`
-	ProviderReadAt    time.Time `bun:"provider_read_at,nullzero" json:"provider_read_at,omitempty,omitzero"`
-	Direction         string    `bun:",notnull" json:"direction"`
-	AuthorRemoteID    string    `bun:"author_remote_id,notnull,default:''" json:"author_remote_id"`
-	Body              string    `bun:",notnull,default:''" json:"body"`
-	AttachmentsJSON   string    `bun:"attachments_json,notnull,default:'[]'" json:"attachments_json"`
-	SendStatus        string    `bun:"send_status,notnull,default:'received'" json:"send_status"`
-	ErrorMessage      string    `bun:"error_message,notnull,default:''" json:"error_message"`
-	RemoteCreatedAt   time.Time `bun:"remote_created_at,nullzero" json:"remote_created_at"`
-	CreatedAt         time.Time `bun:",nullzero,notnull,default:current_timestamp" json:"created_at"`
-	UpdatedAt         time.Time `bun:",nullzero,notnull,default:current_timestamp" json:"updated_at"`
-}
-
 // EngagementSyncState is the latest safe cursor and collection state for one rendition.
 type EngagementSyncState struct {
 	bun.BaseModel `bun:"table:engagement_sync_states"`
@@ -166,27 +115,6 @@ type XEngagementReadBudget struct {
 	BlockCode       string    `bun:"block_code,notnull,default:''" json:"block_code"`
 	CreatedAt       time.Time `bun:",nullzero,notnull,default:current_timestamp" json:"created_at"`
 	UpdatedAt       time.Time `bun:",nullzero,notnull,default:current_timestamp" json:"updated_at"`
-}
-
-// MessagingSyncState is the latest safe cursor and collection state for one account inbox.
-type MessagingSyncState struct {
-	bun.BaseModel `bun:"table:messaging_sync_states"`
-
-	ID               string    `bun:",pk" json:"id"`
-	WorkspaceID      string    `bun:"workspace_id,notnull" json:"workspace_id"`
-	SocialAccountID  string    `bun:"social_account_id,notnull" json:"social_account_id"`
-	Platform         string    `bun:",notnull" json:"platform"`
-	Status           string    `bun:",notnull,default:'pending'" json:"status"`
-	ErrorCode        string    `bun:"error_code,notnull,default:''" json:"error_code"`
-	ErrorMessage     string    `bun:"error_message,notnull,default:''" json:"error_message"`
-	Cursor           string    `bun:",notnull,default:''" json:"cursor"`
-	BackfillComplete bool      `bun:"backfill_complete,notnull,default:false" json:"backfill_complete"`
-	LastAttemptedAt  time.Time `bun:"last_attempted_at,nullzero" json:"last_attempted_at"`
-	LastSuccessAt    time.Time `bun:"last_success_at,nullzero" json:"last_success_at"`
-	NextSyncAt       time.Time `bun:"next_sync_at,nullzero" json:"next_sync_at"`
-	EmptyStreak      int       `bun:"empty_streak,notnull,default:0" json:"empty_streak"`
-	CreatedAt        time.Time `bun:",nullzero,notnull,default:current_timestamp" json:"created_at"`
-	UpdatedAt        time.Time `bun:",nullzero,notnull,default:current_timestamp" json:"updated_at"`
 }
 
 // UserNotification is an in-app notification addressed to one user.

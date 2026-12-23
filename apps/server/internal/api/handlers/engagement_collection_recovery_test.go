@@ -14,11 +14,25 @@ import (
 	engagementservice "github.com/openpost/backend/internal/services/engagement"
 	"github.com/openpost/backend/internal/testdb"
 	"github.com/stretchr/testify/require"
+	"github.com/uptrace/bun"
 )
+
+func seedEngagementWorkspace(t *testing.T, db *bun.DB) {
+	t.Helper()
+	ctx := t.Context()
+	_, err := db.NewInsert().Model(&models.User{ID: "user-1", Email: "user@example.com", CreatedAt: time.Now().UTC()}).Exec(ctx)
+	require.NoError(t, err)
+	_, err = db.NewInsert().Model(&models.Organization{ID: "org-1", Name: "Org"}).Exec(ctx)
+	require.NoError(t, err)
+	_, err = db.NewInsert().Model(&models.Workspace{ID: "ws-1", OrganizationID: "org-1", Name: "WS"}).Exec(ctx)
+	require.NoError(t, err)
+	_, err = db.NewInsert().Model(&models.WorkspaceMember{WorkspaceID: "ws-1", UserID: "user-1", Role: models.WorkspaceRoleEditor, Status: models.WorkspaceMemberStatusActive, CreatedAt: time.Now().UTC()}).Exec(ctx)
+	require.NoError(t, err)
+}
 
 func TestThreadsEngagementRefreshRequiresReplyReadGrant(t *testing.T) {
 	db := testdb.New(t)
-	seedFeatureUserWorkspace(t, db)
+	seedEngagementWorkspace(t, db)
 	svc := engagementservice.NewService(db, commentsTokenSource{}, nil)
 	svc.SetFeatureGate(alwaysEnabledCommentsGate{})
 	svc.SetProvider("threads", platform.NewThreadsAdapter("client", "secret", "https://app.example/callback"))
@@ -34,7 +48,7 @@ func TestThreadsEngagementRefreshRequiresReplyReadGrant(t *testing.T) {
 	require.NoError(t, err)
 	e := echo.New()
 	api := humaecho.NewV4WithGroup(e, e.Group("/api/v1"), huma.DefaultConfig("Test", "1.0.0"))
-	NewEngagementMessagingHandler(testAuthenticator{}, nil, svc).RegisterRoutes(api)
+	NewEngagementHandler(testAuthenticator{}, svc).RegisterRoutes(api)
 	srv := &commentsTestServer{echo: e, db: db}
 	refresh := srv.request(t, http.MethodPost, "/api/v1/engagement/refresh", map[string]string{"workspace_id": "ws-1"})
 	require.Equal(t, http.StatusOK, refresh.Code, refresh.Body.String())
@@ -76,7 +90,7 @@ func TestEngagementCollectionPreservesProviderTimestamps(t *testing.T) {
 			db := testdb.New(t)
 			_, err := db.ExecContext(t.Context(), "CREATE UNIQUE INDEX engagement_items_remote ON engagement_items (social_account_id, remote_id)")
 			require.NoError(t, err)
-			seedFeatureUserWorkspace(t, db)
+			seedEngagementWorkspace(t, db)
 			svc := engagementservice.NewService(db, commentsTokenSource{}, nil)
 			svc.SetFeatureGate(alwaysEnabledCommentsGate{})
 			svc.SetProvider("threads", fakeCommentAdapter{comments: []platform.Comment{{ID: "remote-reply", Text: "A reply", CreatedAt: tc.created, UpdatedAt: tc.updated}}})
@@ -97,7 +111,7 @@ func TestEngagementCollectionPreservesProviderTimestamps(t *testing.T) {
 			}
 			e := echo.New()
 			api := humaecho.NewV4WithGroup(e, e.Group("/api/v1"), huma.DefaultConfig("Test", "1.0.0"))
-			NewEngagementMessagingHandler(testAuthenticator{}, nil, svc).RegisterRoutes(api)
+			NewEngagementHandler(testAuthenticator{}, svc).RegisterRoutes(api)
 			srv := &commentsTestServer{echo: e, db: db}
 			for range 2 {
 				require.NoError(t, svc.HandleJob(t.Context(), engagementservice.JobTypeEngagementSync, `{"id":"variant-threads"}`))

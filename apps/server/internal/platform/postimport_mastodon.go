@@ -125,7 +125,7 @@ func nativePostMastodonPage(statuses []mastodonNativeStatus, input NativePostReq
 func mastodonStatusText(content string) string {
 	doc, err := html.Parse(strings.NewReader(content))
 	if err != nil {
-		return strings.TrimSpace(stripHTMLTags(content))
+		return mastodonPlainText(content)
 	}
 	var sb strings.Builder
 	var walk func(*html.Node)

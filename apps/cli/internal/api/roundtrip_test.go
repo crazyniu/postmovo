@@ -156,7 +156,6 @@ const fullPublicationFixture = `{
 	"review_state": "pending",
 	"review_id": "rev_1",
 	"review_epoch": 2,
-	"repost_override": {"mode": "custom", "rule": {"cadence": "weekly"}, "target_account_ids": ["acc_1"]},
 	"failure_dismissed_at": "2026-07-05T10:00:00Z",
 	"scheduled_at": "2026-07-06T10:00:00Z",
 	"actual_run_at": "2026-07-06T10:01:00Z",
@@ -321,14 +320,12 @@ func TestPublicationJSONProjectionMatchesOpenAPI(t *testing.T) {
 	out := assertFaithfulProjection(t, "PublicationResponse", fullPublicationFixture, &pub)
 
 	// Nested projections must be faithful too: publication segments and
-	// their media, the repost override, and every rendition subtree.
+	// their media, and every rendition subtree.
 	assertKeysPresent(t, "PublicationSegmentResponse",
 		nestedArrayItem(t, out, "segments"), "publication.segments[0]")
 	assertKeysPresent(t, "MediaSummary",
 		nestedArrayItem(t, nestedArrayItem(t, out, "segments"), "media"),
 		"publication.segments[0].media[0]")
-	assertKeysPresent(t, "Override",
-		nestedObject(t, out, "repost_override"), "publication.repost_override")
 
 	rendition := nestedArrayItem(t, out, "renditions")
 	assertKeysPresent(t, "RenditionResponse", rendition, "publication.renditions[0]")
@@ -389,8 +386,6 @@ func TestSocialAccountJSONProjectionMatchesOpenAPI(t *testing.T) {
 		"is_active": true,
 		"needs_reconnect": true,
 		"thread_replies_supported": false,
-		"messaging_supported": false,
-		"messages_enabled": false,
 		"limit_profile": "standard",
 		"capability_checked_at": "2026-07-04T21:00:00Z",
 		"fediverse_software": "mastodon",

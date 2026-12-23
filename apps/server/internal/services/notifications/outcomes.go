@@ -206,23 +206,6 @@ func NewEngagementReceivedOutcome(facts EngagementReceivedFacts) (Outcome, error
 	})
 }
 
-type MessageReceivedFacts struct {
-	RecipientUserID string
-	WorkspaceID     string
-	ConversationID  string
-	MessageID       string
-	Provider        string
-	SenderName      string
-}
-
-func NewMessageReceivedOutcome(facts MessageReceivedFacts) (Outcome, error) {
-	return newOutcome(semanticOutcome{
-		recipientID: facts.RecipientUserID, workspaceID: facts.WorkspaceID,
-		topic: TypeNewMessage, eventID: facts.MessageID,
-		payload: map[string]any{"conversation_id": facts.ConversationID, "message_id": facts.MessageID, "provider": facts.Provider, "sender_name": facts.SenderName},
-	})
-}
-
 type ReplyFailedFacts struct {
 	RecipientUserID string
 	WorkspaceID     string
@@ -238,24 +221,6 @@ func NewReplyFailedOutcome(facts ReplyFailedFacts) (Outcome, error) {
 		recipientID: facts.RecipientUserID, workspaceID: facts.WorkspaceID,
 		topic: TypeReplyFailed, eventID: facts.AttemptID,
 		payload: map[string]any{"engagement_id": facts.EngagementID, "attempt_id": facts.AttemptID, "provider": facts.Provider, "action": facts.Action},
-	})
-}
-
-type MessageSendFailedFacts struct {
-	RecipientUserID string
-	WorkspaceID     string
-	ConversationID  string
-	MessageID       string
-	Provider        string
-}
-
-func NewMessageSendFailedOutcome(facts MessageSendFailedFacts) (Outcome, error) {
-	return newOutcome(semanticOutcome{
-		recipientID: facts.RecipientUserID, workspaceID: facts.WorkspaceID,
-		topic: TypeReplyFailed, eventID: facts.MessageID,
-		payload: map[string]any{
-			"conversation_id": facts.ConversationID, "message_id": facts.MessageID, "provider": facts.Provider,
-		},
 	})
 }
 
@@ -428,25 +393,8 @@ func materializeEngagementOutcome(value semanticOutcome) (createInput, error) {
 	return input, nil
 }
 
-func materializeMessageOutcome(value semanticOutcome) (createInput, error) {
-	input := baseOutcomeInput(value)
-	conversationID, _ := value.payload["conversation_id"].(string)
-	input.Title = "New message"
-	input.Body = "A connected inbox received a new message."
-	input.Href = "/inbox/messages?conversation=" + url.QueryEscape(conversationID)
-	input.Actions = []models.NotificationAction{{Label: "Open conversation", Href: input.Href, Kind: "primary"}}
-	return input, nil
-}
-
 func materializeReplyFailedOutcome(value semanticOutcome) (createInput, error) {
 	input := baseOutcomeInput(value)
-	if conversationID, ok := value.payload["conversation_id"].(string); ok {
-		input.Title = "Message failed"
-		input.Body = "PostMovo could not send a direct message."
-		input.Href = "/inbox/messages?conversation=" + url.QueryEscape(conversationID)
-		input.Actions = []models.NotificationAction{{Label: "Review message", Href: input.Href, Kind: "primary"}}
-		return input, nil
-	}
 	engagementID, _ := value.payload["engagement_id"].(string)
 	input.Title = "Reply failed"
 	input.Body = "PostMovo could not send your reply."

@@ -14,7 +14,6 @@ import (
 	"github.com/labstack/echo/v4"
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/platform"
-	"github.com/openpost/backend/internal/services/accountfeatures"
 	"github.com/openpost/backend/internal/services/crypto"
 	"github.com/openpost/backend/internal/services/providerreadiness"
 	"github.com/openpost/backend/internal/testdb"
@@ -36,8 +35,6 @@ func newNormServer(t *testing.T, providers map[string]platform.Adapter) (*echo.E
 	api := humaecho.NewV4WithGroup(e, e.Group("/api/v1"), huma.DefaultConfig("Test", "1.0.0"))
 	enc := crypto.NewTokenEncryptor("0123456789abcdef0123456789abcdef")
 	handler := NewOAuthHandler(db, enc, providers, testAuthenticator{}, false, "https://app.openpost.test")
-	af := accountfeatures.NewService(db, providers, nil)
-	handler.SetAccountFeaturesService(af)
 	apps := make([]platform.AppConfig, 0, len(providers))
 	for p := range providers {
 		key := p
@@ -77,42 +74,33 @@ func doNormCallback(t *testing.T, e *echo.Echo) *http.Response {
 	return cb.Result()
 }
 
-type normMessagingAdapter struct {
-	support platform.MessagingSupport
-}
+type normAdapter struct{}
 
-func (m *normMessagingAdapter) EngagementSupport() platform.EngagementSupport {
+func (m *normAdapter) EngagementSupport() platform.EngagementSupport {
 	return platform.EngagementSupport{}
 }
-func (m *normMessagingAdapter) AnalyticsSupport() platform.AnalyticsSupport {
+func (m *normAdapter) AnalyticsSupport() platform.AnalyticsSupport {
 	return platform.AnalyticsSupport{}
 }
-func (m *normMessagingAdapter) MessagingSupport() platform.MessagingSupport { return m.support }
-func (m *normMessagingAdapter) FetchMessages(_ context.Context, _ string, _ platform.FetchMessagesRequest) (platform.FetchMessagesResult, error) {
-	return platform.FetchMessagesResult{}, nil
-}
-func (m *normMessagingAdapter) SendMessage(_ context.Context, _ string, _ platform.SendMessageRequest) (platform.SendMessageResult, error) {
-	return platform.SendMessageResult{}, nil
-}
-func (m *normMessagingAdapter) GenerateAuthURL(state string) (string, map[string]string) {
+func (m *normAdapter) GenerateAuthURL(state string) (string, map[string]string) {
 	return "https://provider.example/oauth?state=" + url.QueryEscape(state), nil
 }
-func (m *normMessagingAdapter) ExchangeCode(_ context.Context, _ string, _ map[string]string) (*platform.TokenResult, error) {
+func (m *normAdapter) ExchangeCode(_ context.Context, _ string, _ map[string]string) (*platform.TokenResult, error) {
 	return &platform.TokenResult{AccessToken: "access-token", TokenType: "Bearer"}, nil
 }
-func (m *normMessagingAdapter) RefreshCapability() platform.RefreshCapability {
+func (m *normAdapter) RefreshCapability() platform.RefreshCapability {
 	return platform.RefreshCapability{}
 }
-func (m *normMessagingAdapter) RefreshToken(_ context.Context, _ platform.RefreshTokenInput) (*platform.TokenResult, error) {
+func (m *normAdapter) RefreshToken(_ context.Context, _ platform.RefreshTokenInput) (*platform.TokenResult, error) {
 	return nil, nil
 }
-func (m *normMessagingAdapter) GetProfile(_ context.Context, _ string) (*platform.UserProfile, error) {
+func (m *normAdapter) GetProfile(_ context.Context, _ string) (*platform.UserProfile, error) {
 	return &platform.UserProfile{ID: "provider-user", Username: "openpost"}, nil
 }
-func (m *normMessagingAdapter) UploadMedia(_ context.Context, _, _, _ string, _ io.Reader) (string, error) {
+func (m *normAdapter) UploadMedia(_ context.Context, _, _, _ string, _ io.Reader) (string, error) {
 	return "", nil
 }
-func (m *normMessagingAdapter) Publish(_ context.Context, _, _ string, _ *platform.PublishRequest) (platform.PublishResult, error) {
+func (m *normAdapter) Publish(_ context.Context, _, _ string, _ *platform.PublishRequest) (platform.PublishResult, error) {
 	return platform.PublishResult{}, nil
 }
 
@@ -150,7 +138,7 @@ func TestBlueskyLoginUsesSessionIdentityWhenActorProfileIsUnavailable(t *testing
 func TestNormComposerRedirectContainsOnlyContinuationData(t *testing.T) {
 	t.Parallel()
 	providers := map[string]platform.Adapter{
-		"threads": &normMessagingAdapter{support: platform.MessagingSupport{Enabled: true}},
+		"threads": &normAdapter{},
 	}
 	e, _ := newNormServer(t, providers)
 	resp := doNormCallback(t, e)

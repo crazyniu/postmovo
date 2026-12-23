@@ -23,9 +23,7 @@ import (
 	cliauth "github.com/openpost/backend/internal/services/cli_auth"
 	engagementservice "github.com/openpost/backend/internal/services/engagement"
 	"github.com/openpost/backend/internal/services/externalapps"
-	growthservice "github.com/openpost/backend/internal/services/growth"
 	"github.com/openpost/backend/internal/services/mcpoauth"
-	messagingservice "github.com/openpost/backend/internal/services/messaging"
 	"github.com/openpost/backend/internal/services/notifications"
 	"github.com/openpost/backend/internal/services/scratchpad"
 	"github.com/openpost/backend/internal/services/sessions"
@@ -242,9 +240,7 @@ func runReviewOnlySweep(t *testing.T) map[string]sweepResult {
 		ExternalApps:          externalapps.NewService(db, tokens, "https://app.example.test"),
 		NotificationService:   notificationService,
 		AnalyticsService:      analyticsservice.NewService(db, nil),
-		MessagingService:      messagingservice.NewService(db, nil, notificationService),
 		EngagementService:     engagementservice.NewService(db, nil, notificationService),
-		GrowthService:         growthservice.NewService(db, nil, nil),
 	})
 
 	raw, err := json.Marshal(humaAPI.OpenAPI())
@@ -451,8 +447,6 @@ var reviewOnlySweepReachable = map[string]string{
 	"logout":                              "the caller's own account, sessions or credentials; no workspace content",
 	"readiness-check":                     "instance configuration or a public catalogue; the same for every signed-in user",
 	"refresh-engagement":                  "answers 200 with error_code access_denied; nothing is queued",
-	"refresh-engagement-and-messaging":    "answers 200 with error_code access_denied for both; nothing is queued",
-	"refresh-messaging":                   "answers 200 with error_code access_denied; nothing is queued",
 	"start-cli-auth":                      "instance configuration or a public catalogue; the same for every signed-in user",
 	"update-profile":                      "the caller's own account, sessions or credentials; no workspace content",
 }
@@ -460,18 +454,18 @@ var reviewOnlySweepReachable = map[string]string{
 // reviewOnlySweepNotExercised lists operations this sweep reaches but cannot
 // judge: the generated request fails validation or needs a fresh password or
 // second factor, the handler needs a service this test does not wire (billing,
-// AI builders, image generation, X messaging, OIDC), or the answer is a
+// AI builders, image generation, OIDC), or the answer is a
 // conflict unrelated to access. They are NOT proven safe here. The workspace
 // ones rely on workspaceaccess refusing every level but review and approve.
 const reviewOnlySweepNotExercised = `
 accept-account-policy accept-workspace-invitation accept-workspace-invitation-by-id
 activate-regenerated-totp-recovery-codes
 authorize-external-application
-authorize-x-messaging begin-email-change begin-login-passkey begin-passkey-reauthentication
+begin-email-change begin-login-passkey begin-passkey-reauthentication
 begin-passkey-registration begin-totp-recovery-code-regeneration begin-totp-setup
 cancel-publication-angle-plan cancel-publication-build cancel-publication-discovery-run
 change-password commit-publication-build commit-publication-option complete-account-selection
-complete-x-messaging confirm-email-change confirm-email-verification
+confirm-email-change confirm-email-verification
 confirm-first-workspace-purchase confirm-totp-setup consume-billing-checkout-return
 create-billing-checkout create-billing-portal-session
 create-mcp-oauth-authorization create-notification-mute create-organization-billing-checkout
@@ -482,14 +476,14 @@ finish-login-passkey finish-passkey-reauthentication finish-passkey-registration
 generate-series-post get-billing-checkout-config get-billing-status
 get-external-authorization-request get-link-preview get-organization-billing-status
 get-publication-angle-plan get-publication-discovery-run get-telegram-connection-progress
-get-totp-recovery-code-status get-x-messaging-readiness hide-comment ingest-diagnostics
+get-totp-recovery-code-status hide-comment ingest-diagnostics
 issue-telegram-connection-code list-linkable-oidc-providers list-login-oidc-providers login
 logout-oidc-session mark-notifications-read plan-publication-angles queue-engagement-action
 reauthenticate-with-password register remove-passkey reply-to-comment request-password-reset
 resend-email-change resend-email-verification reset-password resume-billing-checkout
 retry-publication-build save-publication-option search-stock-media select-stock-media
-set-conversation-state set-engagement-state start-oidc-identity-link start-oidc-reauthentication
-stop-x-messaging-subscription submit-diagnostics submit-feedback subscribe-x-messaging
+set-engagement-state start-oidc-identity-link start-oidc-reauthentication
+submit-diagnostics submit-feedback
 unlink-oidc-identity update-notification-preferences update-series-concept
 verify-login-recovery-code verify-login-totp
 `

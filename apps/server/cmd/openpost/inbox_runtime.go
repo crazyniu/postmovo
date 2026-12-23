@@ -70,7 +70,7 @@ const inboxMaintenanceSafetyPoll = 15 * time.Second
 // runInboxMaintenance schedules the receipt drain when a stored receipt is due
 // and prunes acknowledged receipts daily. It sleeps until the earliest retry,
 // capped by inboxMaintenanceSafetyPoll, instead of probing every second.
-func runInboxMaintenance(ctx context.Context, db *bun.DB, ingress *providerinbox.Service, schedule func(context.Context) error) {
+func runInboxMaintenance(ctx context.Context, db *bun.DB, ingress *providerinbox.Service) {
 	lastPrune := time.Time{}
 	lastMaintenance := time.Time{}
 	for {
@@ -83,7 +83,7 @@ func runInboxMaintenance(ctx context.Context, db *bun.DB, ingress *providerinbox
 		// The minute cadence also repairs a lost schedule. The drain job is
 		// coalesced, so a receipt that stays due while it runs adds nothing.
 		if due || time.Since(lastMaintenance) >= time.Minute {
-			if err := schedule(ctx); err != nil && ctx.Err() == nil {
+			if err := ingress.ScheduleDrain(ctx); err != nil && ctx.Err() == nil {
 				log.Printf("schedule durable inbox receipt drain: %v", err)
 			} else {
 				lastMaintenance = time.Now()
@@ -114,11 +114,7 @@ func runInboxMaintenance(ctx context.Context, db *bun.DB, ingress *providerinbox
 // retries after the safety poll.
 func nextInboxReceiptAttempt(ctx context.Context, db *bun.DB) sql.NullTime {
 	var next sql.NullTime
-	err := db.NewRaw(`SELECT min(due) FROM (
-		SELECT min(next_attempt_at) AS due FROM provider_inbox_receipts WHERE processed_at IS NULL
-		UNION ALL
-		SELECT min(COALESCE(next_attempt_at, created_at)) FROM x_messaging_receipts WHERE processed = false
-	) AS pending`).Scan(ctx, &next)
+	err := db.NewRaw(`SELECT min(next_attempt_at) FROM provider_inbox_receipts WHERE processed_at IS NULL`).Scan(ctx, &next)
 	if err != nil && ctx.Err() == nil {
 		log.Printf("inspect provider inbox work: %v", err)
 	}

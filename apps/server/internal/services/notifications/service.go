@@ -26,7 +26,6 @@ const (
 	TypePublishFailed                = "publish_failed"
 	TypeAccountNeedsAttention        = "account_needs_attention"
 	TypeNewEngagement                = "new_engagement"
-	TypeNewMessage                   = "new_message"
 	TypeReplyFailed                  = "reply_failed"
 	TypeWorkspaceInvite              = "workspace_invite"
 	TypeOwnershipTransfer            = "ownership_transfer"

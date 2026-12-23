@@ -84,14 +84,6 @@ func (p *PixelfedAdapter) Publish(ctx context.Context, accessToken, _ string, re
 	return result, nil
 }
 
-func (p *PixelfedAdapter) Repost(ctx context.Context, accessToken, _ string, req RepostRequest) (RepostResult, error) {
-	return compatRepost(ctx, p.compat.instanceURL, accessToken, req, "pixelfed")
-}
-
-func (p *PixelfedAdapter) Unrepost(ctx context.Context, accessToken, _ string, req UnrepostRequest) error {
-	return compatUnrepost(ctx, p.compat.instanceURL, accessToken, req, "pixelfed")
-}
-
 func (p *PixelfedAdapter) EngagementSupport() EngagementSupport {
 	return EngagementSupport{Enabled: true, CanReply: true, CanDelete: true, CanLike: true}
 }

@@ -16,27 +16,26 @@ import (
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/services/entitlements"
 	"github.com/openpost/backend/internal/services/postmovofeeds"
-	"github.com/openpost/backend/internal/services/workflows"
 )
 
 // fakeFeeds serves fixed feed documents by address; unknown addresses fail
 // the way the workflow source reader words it.
 type fakeFeeds struct {
 	mu    sync.Mutex
-	feeds map[string]workflows.FeedDocument
+	feeds map[string]postmovofeeds.FeedDocument
 }
 
-func (f *fakeFeeds) ReadFeed(_ context.Context, address string) (workflows.FeedDocument, error) {
+func (f *fakeFeeds) ReadFeed(_ context.Context, address string) (postmovofeeds.FeedDocument, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	document, ok := f.feeds[address]
 	if !ok {
-		return workflows.FeedDocument{}, errors.New("this address did not return a readable RSS or Atom feed")
+		return postmovofeeds.FeedDocument{}, errors.New("this address did not return a readable RSS or Atom feed")
 	}
 	return document, nil
 }
 
-func (f *fakeFeeds) set(address string, document workflows.FeedDocument) {
+func (f *fakeFeeds) set(address string, document postmovofeeds.FeedDocument) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.feeds[address] = document
@@ -62,8 +61,8 @@ func TestFeeds(t *testing.T) {
 
 	older := time.Date(2026, 12, 1, 9, 0, 0, 0, time.UTC)
 	newer := older.Add(24 * time.Hour)
-	reader := &fakeFeeds{feeds: map[string]workflows.FeedDocument{
-		"https://devs.example/feed": {Title: "Dev news", SiteURL: "https://devs.example", Items: []workflows.FeedEntry{
+	reader := &fakeFeeds{feeds: map[string]postmovofeeds.FeedDocument{
+		"https://devs.example/feed": {Title: "Dev news", SiteURL: "https://devs.example", Items: []postmovofeeds.FeedEntry{
 			{GUID: "b", Title: "Newer story", Excerpt: "Second", URL: "https://devs.example/b", PublishedAt: &newer},
 			{GUID: "a", Title: "Older story", Excerpt: "First", URL: "https://devs.example/a", PublishedAt: &older},
 		}},
@@ -113,7 +112,7 @@ func TestFeeds(t *testing.T) {
 
 	// A refresh stores new items and edits, and queues no second chain.
 	third := newer.Add(time.Hour)
-	reader.set("https://devs.example/feed", workflows.FeedDocument{Title: "Dev news", Items: []workflows.FeedEntry{
+	reader.set("https://devs.example/feed", postmovofeeds.FeedDocument{Title: "Dev news", Items: []postmovofeeds.FeedEntry{
 		{GUID: "c", Title: "Newest story", URL: "https://devs.example/c", PublishedAt: &third},
 		{GUID: "b", Title: "Newer story, edited", URL: "https://devs.example/b", PublishedAt: &newer},
 	}})
