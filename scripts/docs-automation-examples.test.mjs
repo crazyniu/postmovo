@@ -52,7 +52,7 @@ curl() {
       ;;
   esac
 }
-OPENPOST_TOKEN=test-token
+POSTMOVO_TOKEN=test-token
 `;
 
 function runExample(kind) {
