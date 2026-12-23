@@ -43,7 +43,7 @@ describe('api client authorization settlement', () => {
 			mockserved(401, { detail: 'invalid or expired token' }, sessionRejected)
 		);
 		const { response } = await testClient.POST('/tags', {
-			body: { workspace_id: 'workspace-1', name: 'Launch', color: '#f97316' }
+			body: { workspace_id: 'workspace-1', name: 'Launch', color: 'amber' }
 		});
 
 		expect(response.status).toBe(401);

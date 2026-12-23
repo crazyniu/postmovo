@@ -436,7 +436,6 @@ function user(id: string): User {
 		id,
 		email: `${id}@example.com`,
 		username: id,
-		public_profile_enabled: false,
 		is_admin: false,
 		is_managed: false,
 		has_password: true,
