@@ -144,9 +144,6 @@
 				queryClient.invalidateQueries({
 					queryKey: organizationQueryKeys.auditRoot(targetOrganizationID)
 				}),
-				queryClient.invalidateQueries({
-					queryKey: organizationQueryKeys.instanceAuditRoot()
-				}),
 				...workspaceIDs.map((workspaceID) =>
 					queryClient.invalidateQueries({
 						queryKey: workspaceSettingsQueryKeys.setup(workspaceID),

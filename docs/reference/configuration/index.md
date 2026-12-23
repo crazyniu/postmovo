@@ -1,5 +1,5 @@
 ---
-description: Configure the database, media storage, public URLs, provider applications, updates, feedback, and telemetry.
+description: Configure the database, media storage, public URLs, provider applications, feedback, and telemetry.
 ---
 
 # Configuration
@@ -16,7 +16,7 @@ OpenPost settings fall into these groups:
 - Media: local filesystem path by default, or S3-compatible storage for cloud deployments
 - Social networks: [provider application](provider-applications.md) ownership, client keys, callback addresses, and server-specific settings
 - Custom destinations: [connector](custom-connectors.md) services installed by a self-hosted operator
-- Operations: self-hosted update checks and cloud-only limits on social network costs
+- Operations: cloud-only limits on social network costs
 - Platform-specific behavior: options such as LinkedIn thread reply disabling
 
 For the full list, start with [Environment Variables](environment-variables.md).

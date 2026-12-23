@@ -46,10 +46,6 @@ func (l *oauthReadinessLedger) LatestApprovalReview(_ context.Context, subject p
 	}, nil
 }
 
-func (*oauthReadinessLedger) ApprovalReviewByID(context.Context, string) (*providerreadiness.ApprovalReview, error) {
-	return nil, providerreadiness.ErrLedgerFactNotFound
-}
-
 func (*oauthReadinessLedger) LatestCertification(context.Context, providerreadiness.Subject, providerreadiness.EvidenceKind, string) (*providerreadiness.CertificationEvidence, error) {
 	return nil, providerreadiness.ErrLedgerFactNotFound
 }
@@ -58,18 +54,6 @@ func (l *oauthReadinessLedger) EffectiveRuntimeControl(context.Context, provider
 	l.mu.RLock()
 	defer l.mu.RUnlock()
 	return providerreadiness.RuntimeControl{State: l.control, ReasonCode: "oauth_test_control"}, nil
-}
-
-func (*oauthReadinessLedger) AppendApprovalReview(context.Context, providerreadiness.ApprovalReview) error {
-	return nil
-}
-
-func (*oauthReadinessLedger) AppendCertification(context.Context, string, providerreadiness.CertificationEvidence) error {
-	return nil
-}
-
-func (*oauthReadinessLedger) AppendRuntimeControl(context.Context, providerreadiness.RuntimeControlEvent) error {
-	return nil
 }
 
 func (*oauthReadinessLedger) AuthorizationForAccount(

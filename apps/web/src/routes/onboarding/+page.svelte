@@ -108,11 +108,7 @@
 		const organizationID =
 			workspaceCtx.workspaces.find((workspace) => workspace.id === workspaceID)?.organization_id ??
 			'';
-		const invalidations = [
-			queryClient.invalidateQueries({
-				queryKey: organizationQueryKeys.instanceAuditRoot()
-			})
-		];
+		const invalidations = [];
 		if (organizationID) {
 			invalidations.push(
 				queryClient.invalidateQueries({

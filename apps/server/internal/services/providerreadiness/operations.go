@@ -25,19 +25,6 @@ var accountOperationRules = []accountOperationRule{
 	{provider: capabilities.ProviderDiscord, connectionMode: platform.ConnectionModeBot, operation: OperationAnalytics},
 }
 
-// RequiresMandatoryCertification reports whether provider requires recorded
-// certification evidence across operations regardless of global enforcement.
-// That evidence belongs to one connected account, so a network on this list is
-// closed to customers. PostMovo fork: Telegram left it after its live tests.
-func RequiresMandatoryCertification(provider string) bool {
-	switch strings.ToLower(strings.TrimSpace(provider)) {
-	case capabilities.ProviderPinterest, capabilities.ProviderGoogleBusiness:
-		return true
-	default:
-		return false
-	}
-}
-
 // AccountOperationSupported reports whether operation is a readiness-governed
 // non-publishing operation for (provider, connectionMode). For provider-level
 // discovery, an empty connectionMode matches any mode-scoped rule for the provider.

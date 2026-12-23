@@ -15,7 +15,6 @@
 	import PageLoading from '#lib/components/page-loading.svelte';
 	import { client } from '#lib/api/client.ts';
 	import {
-		adminQueryKeys,
 		developerQueryKeys,
 		openPostWorkspaceKey,
 		OpenPostQueryError,
@@ -585,7 +584,6 @@
 		if (!actorID || get(auth).user?.id !== actorID) return;
 		queryClient.removeQueries({ queryKey: publicProfileQueryKeys.all() });
 		const invalidations = [
-			queryClient.invalidateQueries({ queryKey: adminQueryKeys.usersRoot() }),
 			queryClient.invalidateQueries({
 				queryKey: developerQueryKeys.mcpActivityRoot()
 			}),
@@ -607,11 +605,6 @@
 				})
 			);
 		}
-		invalidations.push(
-			queryClient.invalidateQueries({
-				queryKey: organizationQueryKeys.instanceAuditRoot()
-			})
-		);
 		await Promise.all(invalidations);
 	}
 

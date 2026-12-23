@@ -71,16 +71,6 @@ func ApplicationContract(provider, connectionMode string) (ProviderAppContract, 
 	return contract, ok
 }
 
-// IsManagedProviderApp reports whether (provider, connectionMode) may be stored
-// as an instance-owned provider app row.
-func IsManagedProviderApp(provider, connectionMode string) bool {
-	contract, ok := ApplicationContract(provider, connectionMode)
-	if !ok {
-		return false
-	}
-	return !contract.BuiltIn || IsInstanceScopedProvider(contract.Provider)
-}
-
 func ValidateAppConfig(app AppConfig) error {
 	app = NormalizeAppConfig(app)
 	contract, ok := ApplicationContract(app.Provider, app.ConnectionMode)

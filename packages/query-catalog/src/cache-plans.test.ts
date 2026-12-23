@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import {
   accountMutationCachePlan,
   accountCatalogQueryKeys,
-  adminQueryKeys,
   authQueryKeys,
   billingMutationCachePlan,
   billingQueryKeys,
@@ -42,21 +41,13 @@ describe("mutation cache plans", () => {
     const client = new QueryClient();
     const bootstrap = openPostBootstrapQueryKeys.app("workspace-1");
     const workspaces = openPostBootstrapQueryKeys.workspaces();
-    const overview = adminQueryKeys.overview();
-    const users = adminQueryKeys.users({
-      page: 1,
-      perPage: 20,
-      search: "",
-      sort: "created_at",
-      direction: "desc",
-    });
     const organizations = organizationQueryKeys.all();
     const unrelated = billingQueryKeys.status("workspace-1");
-    seed(client, bootstrap, workspaces, overview, users, organizations, unrelated);
+    seed(client, bootstrap, workspaces, organizations, unrelated);
 
     await applyPlan(client, workspaceCreationCachePlan());
 
-    for (const queryKey of [bootstrap, workspaces, overview, users, organizations]) {
+    for (const queryKey of [bootstrap, workspaces, organizations]) {
       expectInvalidated(client, queryKey);
     }
     expect(client.getQueryState(unrelated)?.isInvalidated).toBe(false);
@@ -70,24 +61,13 @@ describe("mutation cache plans", () => {
     const readiness = accountCatalogQueryKeys.publishingReadiness("workspace-1");
     const socialSets = openPostQueryKeys.socialSets("workspace-1");
     const features = featureQueryKeys.accountStates("workspace-1", ["account-1"]);
-    const adminUsers = adminQueryKeys.usersRoot();
     const setup = workspaceSettingsQueryKeys.setup("workspace-1");
-    seed(
-      client,
-      profile,
-      accounts,
-      otherAccounts,
-      readiness,
-      socialSets,
-      features,
-      adminUsers,
-      setup,
-    );
+    seed(client, profile, accounts, otherAccounts, readiness, socialSets, features, setup);
 
     await applyPlan(client, accountMutationCachePlan("workspace-1"));
 
     expect(client.getQueryData(profile)).toBeUndefined();
-    for (const queryKey of [accounts, readiness, socialSets, features, adminUsers, setup]) {
+    for (const queryKey of [accounts, readiness, socialSets, features, setup]) {
       expectInvalidated(client, queryKey);
     }
     expect(client.getQueryState(otherAccounts)?.isInvalidated).toBe(false);
@@ -100,8 +80,6 @@ describe("mutation cache plans", () => {
     });
     expect(emailPlan.invalidate.map((filters) => filters.queryKey)).toEqual([
       authQueryKeys.sessions(),
-      adminQueryKeys.usersRoot(),
-      adminQueryKeys.aiPrompts(),
       workspaceSettingsQueryKeys.team("workspace-1"),
       workspaceSettingsQueryKeys.team("workspace-2"),
       organizationQueryKeys.team("organization-1"),
@@ -124,7 +102,6 @@ describe("mutation cache plans", () => {
     const setup = workspaceSettingsQueryKeys.setup("workspace-3");
     const organizationAudit = organizationQueryKeys.audit("organization-1", { limit: 20 });
     const otherOrganizationAudit = organizationQueryKeys.audit("organization-2", { limit: 20 });
-    const instanceAudit = organizationQueryKeys.instanceAudit({ limit: 20 });
     seed(
       client,
       profile,
@@ -134,20 +111,12 @@ describe("mutation cache plans", () => {
       setup,
       organizationAudit,
       otherOrganizationAudit,
-      instanceAudit,
     );
 
     await applyPlan(client, billingMutationCachePlan("organization-1"));
 
     expect(client.getQueryData(profile)).toBeUndefined();
-    for (const queryKey of [
-      billingOne,
-      billingTwo,
-      features,
-      setup,
-      organizationAudit,
-      instanceAudit,
-    ]) {
+    for (const queryKey of [billingOne, billingTwo, features, setup, organizationAudit]) {
       expectInvalidated(client, queryKey);
     }
     expect(client.getQueryState(otherOrganizationAudit)?.isInvalidated).toBe(false);
@@ -157,7 +126,6 @@ describe("mutation cache plans", () => {
     const client = new QueryClient();
     const organizationTeam = organizationQueryKeys.team("organization-1");
     const otherOrganizationTeam = organizationQueryKeys.team("organization-2");
-    const instanceAudit = organizationQueryKeys.instanceAudit({ limit: 20 });
     const linkableProviders = authQueryKeys.linkableOIDCProviders();
     const identities = authQueryKeys.oidcIdentities();
     const sessions = authQueryKeys.sessions();
@@ -168,7 +136,6 @@ describe("mutation cache plans", () => {
       client,
       organizationTeam,
       otherOrganizationTeam,
-      instanceAudit,
       linkableProviders,
       identities,
       sessions,
@@ -181,7 +148,6 @@ describe("mutation cache plans", () => {
 
     for (const queryKey of [
       organizationTeam,
-      instanceAudit,
       linkableProviders,
       identities,
       sessions,
@@ -210,7 +176,6 @@ describe("Workspace invitation cache plans", () => {
     expect(plan.invalidate.map((filters) => filters.queryKey ?? "predicate")).toEqual([
       openPostBootstrapQueryKeys.appRoot(),
       openPostBootstrapQueryKeys.workspaces(),
-      adminQueryKeys.usersRoot(),
       developerQueryKeys.mcpActivityRoot(),
       organizationQueryKeys.all(),
       authQueryKeys.linkableOIDCProviders(),
@@ -218,7 +183,6 @@ describe("Workspace invitation cache plans", () => {
       workspaceSettingsQueryKeys.team("workspace-1"),
       workspaceSettingsQueryKeys.setup("workspace-1"),
       ["openpost", "v1", "workspace", "workspace-1", "access-audit"],
-      organizationQueryKeys.instanceAuditRoot(),
       "predicate",
     ]);
 
@@ -240,7 +204,6 @@ describe("Workspace invitation cache plans", () => {
 
     const plan = workspaceInvitationRefreshCachePlan("workspace-1", "organization-1");
     expect(plan.invalidate.map((filters) => filters.queryKey)).toEqual([
-      adminQueryKeys.usersRoot(),
       developerQueryKeys.mcpActivityRoot(),
       organizationQueryKeys.all(),
       authQueryKeys.linkableOIDCProviders(),
@@ -248,7 +211,6 @@ describe("Workspace invitation cache plans", () => {
       workspaceSettingsQueryKeys.team("workspace-1"),
       workspaceSettingsQueryKeys.setup("workspace-1"),
       ["openpost", "v1", "workspace", "workspace-1", "access-audit"],
-      organizationQueryKeys.instanceAuditRoot(),
       organizationQueryKeys.team("organization-1"),
       organizationQueryKeys.auditRoot("organization-1"),
     ]);

@@ -392,7 +392,7 @@ test("a draft publishing warning leads directly to the correct account repair", 
   await expect(page.getByRole("dialog").getByLabel("Handle")).toHaveValue("studio.bsky.social");
 });
 
-test("platform grid separates sign-in from instance administration", async ({ page, request }) => {
+test("platform grid fits every width without instance setup", async ({ page, request }) => {
   const email = `platforms-${randomUUID()}@example.com`;
   const { token } = await registerUser(request, email);
   execute(`UPDATE users SET is_admin = TRUE WHERE email = '${email}'`);
@@ -416,15 +416,6 @@ test("platform grid separates sign-in from instance administration", async ({ pa
         animations: "disabled",
       });
   }
-  await page.setViewportSize({ width: 1280, height: 840 });
-  await page.goto("/settings?tab=configuration");
-  await page.getByRole("tab", { name: "Provider apps" }).click();
-  const setup = page.getByRole("button", { name: "Set up Zernio" });
-  await expect(setup).toBeVisible();
-  if (process.env.OPENPOST_CAPTURE_LINKS)
-    await page.screenshot({ path: "tmp/ux-review/provider-apps.png", animations: "disabled" });
-  await setup.click();
-  await expect(page.getByRole("dialog").getByLabel("Zernio API key")).toBeVisible();
 });
 
 test("queue email reminders stay off when delivery is unavailable", async ({ page, request }) => {

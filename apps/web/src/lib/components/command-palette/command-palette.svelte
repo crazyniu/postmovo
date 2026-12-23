@@ -16,16 +16,14 @@
 
 	interface Props {
 		shellDialogs: boolean;
-		isInstanceAdmin: boolean;
 		showHostedBilling: boolean;
 	}
 
-	let { shellDialogs, isInstanceAdmin, showHostedBilling }: Props = $props();
+	let { shellDialogs, showHostedBilling }: Props = $props();
 
 	const unsavedChanges = getOptionalUnsavedChanges();
 	const appCommands = createAppCommandProvider({
 		shellDialogs: () => shellDialogs,
-		isInstanceAdmin: () => isInstanceAdmin,
 		// The edition does not change while the app runs.
 		// svelte-ignore state_referenced_locally
 		showHostedBilling,

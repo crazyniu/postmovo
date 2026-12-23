@@ -81,13 +81,21 @@ func newWorkspaceTestServerWithAuthenticator(t *testing.T, entitlement entitleme
 	handler.ListOrganizationTeam(api)
 	handler.ListOrganizationAudit(api)
 	handler.ExportOrganizationAudit(api)
-	handler.ListInstanceAudit(api)
-	handler.ExportInstanceAudit(api)
 	handler.AcceptWorkspaceInvitation(api)
 	handler.GetWorkspaceSetup(api)
 	handler.StartWorkspaceComposition(api)
 
 	return &workspaceTestServer{echo: e, db: db, api: api, handler: handler, recorder: recorder}
+}
+
+// browserSessionTestAuthenticator signs "web-token" in as user-1 from a
+// browser, for areas that refuse API credentials.
+func browserSessionTestAuthenticator() middleware.Authenticator {
+	return workspaceTestAuthenticator{
+		"web-token": {
+			UserID: "user-1", Email: "user@example.com", SessionID: "browser-session",
+		},
+	}
 }
 
 func TestWorkspaceCompositionTelemetryStaysWorkspaceScoped(t *testing.T) {

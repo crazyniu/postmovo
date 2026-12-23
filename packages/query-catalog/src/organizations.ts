@@ -10,12 +10,8 @@ export type OrganizationSSOPolicy = components["schemas"]["Policy"];
 export type OrganizationSSODomain = components["schemas"]["IdentityProviderDomain"];
 export type OrganizationIdentityAuditEvent = components["schemas"]["IdentityAuditEvent"];
 export type OrganizationAuditPage = components["schemas"]["OrganizationAuditPage"];
-export type InstanceAuditPage = components["schemas"]["AuditPage"];
 export type OrganizationAuditQuery = NonNullable<
   operations["list-organization-audit-events"]["parameters"]["query"]
->;
-export type InstanceAuditQuery = NonNullable<
-  operations["list-instance-audit-events"]["parameters"]["query"]
 >;
 
 export interface OrganizationQueryAPI {
@@ -41,10 +37,6 @@ export interface OrganizationQueryAPI {
     query: OrganizationAuditQuery,
     signal: AbortSignal,
   ): Promise<OrganizationAuditPage>;
-  listInstanceAuditEvents(
-    query: InstanceAuditQuery,
-    signal: AbortSignal,
-  ): Promise<InstanceAuditPage>;
 }
 
 export const organizationQueryKeys = {
@@ -67,9 +59,6 @@ export const organizationQueryKeys = {
     [...organizationQueryKeys.detailRoot(organizationId), "audit"] as const,
   audit: (organizationId: string, query: OrganizationAuditQuery) =>
     [...organizationQueryKeys.auditRoot(organizationId), query] as const,
-  instanceAuditRoot: () => ["openpost", "v1", "admin", "audit"] as const,
-  instanceAudit: (query: InstanceAuditQuery) =>
-    [...organizationQueryKeys.instanceAuditRoot(), query] as const,
 };
 
 export function isOrganizationAuditQueryKey(queryKey: readonly unknown[]): boolean {
@@ -193,18 +182,5 @@ export function organizationAuditQueryOptions(
     enabled: Boolean(organizationId),
     queryFn: ({ signal }: QueryFunctionContext<typeof queryKey>) =>
       api.listOrganizationAuditEvents(organizationId, query, signal),
-  };
-}
-
-export function instanceAuditQueryOptions(
-  api: Pick<OrganizationQueryAPI, "listInstanceAuditEvents">,
-  query: InstanceAuditQuery,
-) {
-  const queryKey = organizationQueryKeys.instanceAudit(query);
-  return {
-    ...openPostQueryPolicy(queryStaleTime),
-    queryKey,
-    queryFn: ({ signal }: QueryFunctionContext<typeof queryKey>) =>
-      api.listInstanceAuditEvents(query, signal),
   };
 }

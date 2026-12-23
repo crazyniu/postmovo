@@ -106,18 +106,6 @@ export function createOrganizationQueryAPI(transport: QueryTransport): Organizat
 					})
 			});
 			return data;
-		},
-		async listInstanceAuditEvents(query, signal) {
-			const { data } = await queryGET({
-				signal,
-				fallback: m.load_failed_audit(),
-				request: (requestSignal) =>
-					transport.GET('/admin/audit-events', {
-						params: { query },
-						signal: requestSignal
-					})
-			});
-			return data;
 		}
 	};
 }

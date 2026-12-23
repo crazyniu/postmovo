@@ -299,30 +299,6 @@ type ApprovalReview struct {
 	CreatedAt           time.Time
 }
 
-// RuntimeControlSelector supports provider-wide and increasingly specific
-// control events. Empty fields are wildcards except Provider, which is always
-// required.
-type RuntimeControlSelector struct {
-	Provider              string                `json:"provider"`
-	AppFingerprint        string                `json:"app_fingerprint,omitempty"`
-	DeploymentEnvironment DeploymentEnvironment `json:"deployment_environment,omitempty"`
-	ProviderEnvironment   ProviderEnvironment   `json:"provider_environment,omitempty"`
-	InstanceFingerprint   string                `json:"instance_fingerprint,omitempty"`
-	AccountKind           string                `json:"account_kind,omitempty"`
-	OutputProfile         string                `json:"output_profile,omitempty"`
-	Operation             Operation             `json:"operation,omitempty"`
-	PolicyMode            string                `json:"policy_mode,omitempty"`
-}
-
-type RuntimeControlEvent struct {
-	ID          string
-	Selector    RuntimeControlSelector
-	Control     RuntimeControl
-	StartsAt    time.Time
-	OperatorRef string
-	CreatedAt   time.Time
-}
-
 // DecisionRequest contains current runtime facts. Approval, certification, and
 // control facts are deliberately absent because Service resolves them from the
 // append-only ledger.

@@ -143,17 +143,6 @@ func (s *Service) List(ctx context.Context, input Query) (Page, error) {
 	if strings.TrimSpace(input.OrganizationID) == "" {
 		return Page{}, errors.New("organization audit scope is required")
 	}
-	return s.list(ctx, input)
-}
-
-// ListInstance projects the same safe audit vocabulary across the whole
-// instance. Authorization belongs at the HTTP boundary; this read model never
-// grants access by itself.
-func (s *Service) ListInstance(ctx context.Context, input Query) (Page, error) {
-	return s.list(ctx, input)
-}
-
-func (s *Service) list(ctx context.Context, input Query) (Page, error) {
 	limit := input.Limit
 	if limit <= 0 || limit > 200 {
 		limit = 50

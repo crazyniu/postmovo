@@ -18,15 +18,6 @@ export function createExternalApplicationQueryAPI(
 			});
 			return data;
 		},
-		async listAdminApplications(signal) {
-			const { data } = await queryGET({
-				signal,
-				fallback: m.load_failed_external_apps(),
-				request: (requestSignal) =>
-					transport.GET('/admin/external-applications', { signal: requestSignal })
-			});
-			return data;
-		},
 		async getAuthorizationRequest(clientId, redirectUri, signal) {
 			const { data } = await queryGET({
 				signal,

@@ -2,14 +2,12 @@ import type { components } from "@openpost/api-contract";
 import type { QueryFunctionContext } from "@tanstack/query-core";
 import { openPostQueryPolicy, queryStaleTime } from "./policies";
 
-export type ExternalApplication = components["schemas"]["ExternalApplicationResponse"];
 export type ExternalInstallation = components["schemas"]["ExternalInstallationResponse"];
 export type ExternalAuthorizationRequest =
   components["schemas"]["ExternalAuthorizationRequestOutputBody"];
 
 export interface ExternalApplicationQueryAPI {
   listInstallations(signal: AbortSignal): Promise<ExternalInstallation[]>;
-  listAdminApplications(signal: AbortSignal): Promise<ExternalApplication[]>;
   getAuthorizationRequest(
     clientId: string,
     redirectUri: string,
@@ -22,7 +20,6 @@ const externalApplicationRoot = ["openpost", "v1", "external-applications"] as c
 export const externalApplicationQueryKeys = {
   all: externalApplicationRoot,
   installations: () => [...externalApplicationRoot, "installations"] as const,
-  adminApplications: () => [...externalApplicationRoot, "admin"] as const,
   authorizationRequest: (clientId: string, redirectUri: string) =>
     [
       ...externalApplicationRoot,
@@ -39,18 +36,6 @@ export function externalInstallationsQueryOptions(
     ...openPostQueryPolicy(queryStaleTime),
     queryKey,
     queryFn: ({ signal }: QueryFunctionContext<typeof queryKey>) => api.listInstallations(signal),
-  };
-}
-
-export function externalAdminApplicationsQueryOptions(
-  api: Pick<ExternalApplicationQueryAPI, "listAdminApplications">,
-) {
-  const queryKey = externalApplicationQueryKeys.adminApplications();
-  return {
-    ...openPostQueryPolicy(queryStaleTime),
-    queryKey,
-    queryFn: ({ signal }: QueryFunctionContext<typeof queryKey>) =>
-      api.listAdminApplications(signal),
   };
 }
 

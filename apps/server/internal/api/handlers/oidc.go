@@ -730,7 +730,7 @@ func (h *OIDCHandler) completeLoginCallback(
 		completion.Request.ReturnPath = returnPath
 		h.auth.captureSignupCompleted(ctx, completion.User.ID, telemetryID)
 	}
-	issued, err := h.auth.issueAuthSession(ctx, completion.User, false)
+	issued, err := h.auth.issueAuthSession(ctx, completion.User)
 	if errors.Is(err, errAccountDisabled) {
 		return h.loginErrorRedirect(err)
 	}

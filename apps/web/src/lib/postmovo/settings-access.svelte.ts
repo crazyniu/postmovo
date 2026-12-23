@@ -17,7 +17,6 @@ export function createSettingsAccess() {
 	const visibility = createQuery(() => featureVisibilityQueryOptions());
 	const current = $derived<SettingsAccess>({
 		hiddenAreas: visibility.data?.hidden ?? undefined,
-		instanceAdmin: Boolean(user.current.user?.is_admin),
 		hostedBilling,
 		workspace: workspaceCtx.currentWorkspace,
 		workspaceLoading: workspaceCtx.loading,

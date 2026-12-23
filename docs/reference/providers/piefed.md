@@ -4,7 +4,7 @@ PieFed connections use instance credentials and publish through the connected in
 
 ## Configuration
 
-Configure an instance-scoped PieFed provider app through `OPENPOST_PROVIDER_APPS` or the instance-admin provider app API. OpenPost exchanges the supplied credentials for a JWT and does not retain the password.
+Configure an instance-scoped PieFed provider app through `OPENPOST_PROVIDER_APPS`. OpenPost exchanges the supplied credentials for a JWT and does not retain the password.
 
 ## Publishing behavior
 

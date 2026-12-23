@@ -64,7 +64,6 @@ type Config struct {
 	// PostMovo fork: sell plans and enforce their limits.
 	PostmovoPlans                            bool
 	PostmovoNetworkReview                    PostmovoNetworkReview
-	PostmovoAdminConsoleOrigin               string
 	LinkSharedHost, LinkCNAME, LinkCountryDB string
 	LinkStopIssuance                         bool
 	FrontendURL                              string
@@ -128,7 +127,6 @@ type Config struct {
 	PostHogBrowserHost           string
 	PostHogUIHost                string
 	TelemetryEnvironment         string
-	UpdateCheckEnabled           bool
 	OIDCIssuer                   string
 	OIDCClientID                 string
 	OIDCClientSecret             string
@@ -360,7 +358,6 @@ func Load() *Config {
 		), "/"),
 		PostHogUIHost:              strings.TrimRight(strings.TrimSpace(getEnvDefault("OPENPOST_POSTHOG_UI_HOST", postHogUIHost)), "/"),
 		TelemetryEnvironment:       strings.TrimSpace(getEnvDefault("OPENPOST_TELEMETRY_ENVIRONMENT", telemetryEnvironment)),
-		UpdateCheckEnabled:         getEnvBoolWithAliases(true, "OPENPOST_UPDATE_CHECK_ENABLED"),
 		ConnectorsFile:             strings.TrimSpace(os.Getenv("OPENPOST_CONNECTORS_FILE")),
 		OIDCIssuer:                 strings.TrimSpace(getEnvDefault("OPENPOST_OIDC_ISSUER", "")),
 		OIDCClientID:               strings.TrimSpace(getEnvDefault("OPENPOST_OIDC_CLIENT_ID", "")),
@@ -504,7 +501,6 @@ func finalizeLoadedConfig(cfg *Config, encryptionKeyIDErr error) {
 	cfg.AdminOnlyFeatures = loadAdminOnlyFeatures()
 	cfg.PostmovoPlans = loadPostmovoPlans()
 	cfg.PostmovoNetworkReview = loadPostmovoNetworkReview()
-	cfg.PostmovoAdminConsoleOrigin = loadPostmovoAdminConsoleOrigin()
 	cfg.TrustedProxyCIDRs = nil
 	for _, cidr := range strings.Split(getEnvDefault("OPENPOST_TRUSTED_PROXY_CIDRS", ""), ",") {
 		if cidr = strings.TrimSpace(cidr); cidr != "" {
@@ -809,21 +805,6 @@ func (c *Config) ValidateRuntime() error {
 	missing = append(missing, c.invalidCloudCORSConfig()...)
 	if len(missing) > 0 {
 		return fmt.Errorf("OPENPOST_EDITION=cloud requires: %s", strings.Join(missing, ", "))
-	}
-	return nil
-}
-
-// ValidateManagedRuntimeSettings checks both edition-neutral managed rules and
-// cloud-edition constraints governed by managed settings so saving overrides
-// cannot persist a configuration that startup ValidateRuntime would reject.
-func (c *Config) ValidateManagedRuntimeSettings() error {
-	if err := c.ValidateManagedSettings(); err != nil {
-		return err
-	}
-	if c.Edition == EditionCloud {
-		if missing := c.missingCloudManagedConfig(); len(missing) > 0 {
-			return fmt.Errorf("OPENPOST_EDITION=cloud requires: %s", strings.Join(missing, ", "))
-		}
 	}
 	return nil
 }

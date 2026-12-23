@@ -4,7 +4,7 @@ Pixelfed connections use the Mastodon-compatible client API while preserving Pix
 
 ## Configuration
 
-Operators may allow per-instance dynamic app registration or preconfigure instance credentials with `PIXELFED_SERVERS`, `OPENPOST_PROVIDER_APPS`, or the instance-admin provider app API. The default authorization redirect is `urn:ietf:wg:oauth:2.0:oob`.
+Operators may allow per-instance dynamic app registration or preconfigure instance credentials with `PIXELFED_SERVERS` or `OPENPOST_PROVIDER_APPS`. The default authorization redirect is `urn:ietf:wg:oauth:2.0:oob`.
 
 ## Publishing behavior
 

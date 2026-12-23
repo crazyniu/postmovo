@@ -20,19 +20,7 @@ OPENPOST_DATABASE_URL_FILE=/run/secrets/openpost-database-url
 
 Leave the direct variable unset when you want the file value to win.
 
-## Admin-managed optional settings
-
-Instance administrators can manage account policy, Paddle billing, authentication, email, OpenPost Image Editor, stock media, feedback, provider behavior, and provider-app settings in **Settings → Instance → Configuration**. OpenPost encrypts every database-backed value with `OPENPOST_ENCRYPTION_KEY`; secret values are write-only and the API only reports whether one exists.
-
-For these administrator-managed values, except provider apps, configuration precedence is:
-
-1. an encrypted administrator override in the database;
-2. a direct environment variable or its `_FILE` variant;
-3. the documented application default.
-
-When an environment value already exists, the screen names its variable and clearly labels both a pending override and an active override. The environment value stays configured as the fallback but is not returned separately by the API. Database changes are validated and saved together, then take effect after the next server restart. Removing an administrator override returns the setting to its environment value or default after restart.
-
-Bootstrap and data-plane settings stay deployment-only because OpenPost needs them before it can read the database: edition, port, database driver and DSN, public application origins and CORS, `OPENPOST_JWT_SECRET`, `OPENPOST_ENCRYPTION_KEY`, and storage. Paddle billing values can come from either the deployment environment or the encrypted instance-admin registry; configure the complete required set before restarting a cloud instance. Provider apps keep their separate environment-first precedence, as described below. Adapter-only variables such as `META_GRAPH_API_VERSION` also remain deployment-only.
+Every setting comes from the environment or its `_FILE` variant and is read at startup. Without one, the documented default applies.
 
 ## Core settings
 
@@ -134,7 +122,6 @@ Bootstrap and data-plane settings stay deployment-only because OpenPost needs th
 | `OPENPOST_DIAGNOSTICS_RECEIVER_URL` | No | official OpenPost receiver | Diagnostics receiver endpoint. |
 | `OPENPOST_DIAGNOSTICS_INGEST_ENABLED` | No | `false` | Serves the public cross-instance ingest endpoint. Enable only on the official receiver. |
 | `OPENPOST_DIAGNOSTICS_DISCORD_WEBHOOK_URL` | Required when ingest is enabled | empty | Server-only maintainer Discord webhook for accepted reports. Use `OPENPOST_DIAGNOSTICS_DISCORD_WEBHOOK_URL_FILE` for a managed secret. Never commit this value. |
-| `OPENPOST_UPDATE_CHECK_ENABLED` | No | `true` | Enables the read-only stable release check for self-hosted instance admins. Cloud mode never checks. |
 | `OPENPOST_PADDLE_API_KEY` | Required in cloud mode | empty | Server-only Paddle API key used to reconcile customers and subscriptions and create portal sessions. Backend-only; set `OPENPOST_PADDLE_*` in the backend process environment. Bare `PADDLE_*` is ignored and triggers a startup warning with the ignored names (no values). |
 | `OPENPOST_PADDLE_ENVIRONMENT` | Required in cloud mode | empty | Explicit Paddle environment: `sandbox` or `production`. API-key and client-token prefixes must match. Backend-only; bare `PADDLE_*` is ignored. |
 | `OPENPOST_PADDLE_CLIENT_TOKEN` | Required in cloud mode | empty | Browser-safe Paddle.js client token used for localized price previews and checkout. Backend-only. |
@@ -170,41 +157,29 @@ Manual browsing, caption editing, preview, and rendering need no outside service
 
 The catalog comes from a pinned [Memegen source snapshot](https://github.com/jacebrowning/memegen). Its source links record provenance, not a license for every depicted work or character. Confirm that you can publish the template you choose. AI suggestions use the same OpenRouter privacy boundary as other configured AI features; keep the key empty if drafts must stay fully inside the instance.
 
-## Update status
-
-When enabled in `selfhost` mode, the Instance settings page lets an instance admin compare the running version and build revision with the latest stable OpenPost release. The server checks the fixed public GitHub release endpoint only when an admin requests this page. It sends no hostname, account data, content, or credentials.
-
-Successful responses are cached for 24 hours. Failed checks retry after 15 minutes, use a three-second timeout, and keep the last successful result as stale. Responses are limited to 64 KiB and release links must point back to the official OpenPost GitHub repository. The feature never downloads or installs an update. See [Update Status](update-status.md) for the full boundary.
-
 ## Custom connectors
 
 Self-hosted operators can load the custom connector registry from an absolute path with `OPENPOST_CONNECTORS_FILE`. The registry is read at startup. See [Custom Connectors](custom-connectors.md) for the file schema and security boundary.
 
 ## Provider app registry
 
-OpenPost builds provider adapters at startup from active encrypted `provider_apps` database rows, legacy provider env vars, and optional `OPENPOST_PROVIDER_APPS` JSON. Environment-defined apps are authoritative over matching database rows.
+OpenPost builds provider adapters at startup from legacy provider env vars, optional `OPENPOST_PROVIDER_APPS` JSON, and Mastodon apps it registered itself. Environment-defined apps win. Matching is by provider, except Mastodon uses provider plus `instance_url`.
 
-`OPENPOST_DISABLED_PROVIDERS` is an emergency comma-, space-, or newline-separated deny-list of provider keys. It has priority over database runtime-control events and fails closed across connection, capability and schedule decisions, and queued worker writes after restart. Use append-only runtime-control events for normal operator changes and the environment list when the database control plane must not be trusted.
+`OPENPOST_DISABLED_PROVIDERS` is an emergency comma-, space-, or newline-separated deny-list of provider keys. It fails closed across connection, capability and schedule decisions, and queued worker writes after restart.
 
 `OPENPOST_PROVIDER_CERTIFICATION_ENFORCED` is a cloud-only strict evidence gate and defaults to `false`. Enable it only after every enabled production subject has current runtime-control, approval, local-test, live-test, and OAuth-scope evidence. Production identity and public certification claims remain production-scoped when this flag is off; the flag only controls whether missing certification evidence blocks connection and publishing.
 
-Database rows are intended for administrator-managed installs. They store `client_secret_encrypted` with the same `OPENPOST_ENCRYPTION_KEY` used for account tokens and act as fallbacks when no matching environment app exists. They require a server restart after changes. Matching is by provider, except Mastodon uses provider plus `instance_url`.
-
-Instance admins can manage encrypted database rows through `GET /api/v1/admin/provider-apps`, `POST /api/v1/admin/provider-apps`, and `DELETE /api/v1/admin/provider-apps/{id}`. API responses never return client secrets; send `client_secret` only when creating a row or rotating the existing secret.
-
-The backend exposes this registry through the instance-admin API and **Settings → Instance → Configuration → Provider apps**. Environment-defined apps appear as read-only. A matching database fallback stays visible and can be deleted while the environment app remains active. Admin-added client secrets are encrypted and never returned. Saves and deletes take effect after the next OpenPost server restart.
-
 ## X
 
-| Variable                                   |      Required | Default                         | Description                                                                                                        |
-| ------------------------------------------ | ------------: | ------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `OPENPOST_PROVIDER_APPS`                   |            No | empty                           | Structured JSON provider app registry. Entries override matching legacy env providers and encrypted database rows. |
-| `OPENPOST_PROVIDER_CERTIFICATION_ENFORCED` |            No | `false`                         | In cloud mode, require complete certification evidence before connection or publishing.                            |
-| `X_OAUTH2_CLIENT_ID`                       | For OAuth 2.0 | empty                           | X OAuth 2.0 Client ID. Required for X apps created on or after 2026-12-01, and to move OAuth 1.0a accounts over.   |
-| `X_OAUTH2_CLIENT_SECRET`                   | For OAuth 2.0 | empty                           | X OAuth 2.0 Client Secret. Set with `X_OAUTH2_CLIENT_ID`.                                                          |
-| `X_CLIENT_ID`                              |            No | empty                           | Legacy X OAuth 1.0a API Key. With OAuth 2.0 also set, connected accounts move to OAuth 2.0. Retires 2027-01-31.    |
-| `X_CLIENT_SECRET`                          |            No | empty                           | Legacy X OAuth 1.0a API Key Secret.                                                                                |
-| `X_REDIRECT_URI`                           |            No | derived from `OPENPOST_APP_URL` | X OAuth callback URL override.                                                                                     |
+| Variable                                   |      Required | Default                         | Description                                                                                                      |
+| ------------------------------------------ | ------------: | ------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `OPENPOST_PROVIDER_APPS`                   |            No | empty                           | Structured JSON provider app registry. Entries override matching legacy env providers.                           |
+| `OPENPOST_PROVIDER_CERTIFICATION_ENFORCED` |            No | `false`                         | In cloud mode, require complete certification evidence before connection or publishing.                          |
+| `X_OAUTH2_CLIENT_ID`                       | For OAuth 2.0 | empty                           | X OAuth 2.0 Client ID. Required for X apps created on or after 2026-12-01, and to move OAuth 1.0a accounts over. |
+| `X_OAUTH2_CLIENT_SECRET`                   | For OAuth 2.0 | empty                           | X OAuth 2.0 Client Secret. Set with `X_OAUTH2_CLIENT_ID`.                                                        |
+| `X_CLIENT_ID`                              |            No | empty                           | Legacy X OAuth 1.0a API Key. With OAuth 2.0 also set, connected accounts move to OAuth 2.0. Retires 2027-01-31.  |
+| `X_CLIENT_SECRET`                          |            No | empty                           | Legacy X OAuth 1.0a API Key Secret.                                                                              |
+| `X_REDIRECT_URI`                           |            No | derived from `OPENPOST_APP_URL` | X OAuth callback URL override.                                                                                   |
 
 ## Mastodon
 
@@ -250,7 +225,7 @@ Every other network's app takes one variable per value, each with a `_FILE` form
 | Discord bot                           | `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_BOT_TOKEN`        |
 | Telegram bot (needs an https app URL) | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET` |
 
-Facebook Pages publishing is configured through the provider app registry instead of legacy provider-specific env vars. Use `OPENPOST_PROVIDER_APPS` for bootstrap/self-hosting or the instance-admin provider app API for hosted/operator-managed credentials.
+Facebook Pages publishing is configured through the provider app registry instead of legacy provider-specific env vars. Use `OPENPOST_PROVIDER_APPS`.
 
 Example:
 
@@ -268,7 +243,7 @@ If `redirect_uri` is omitted, OpenPost derives `https://your-domain.com/api/v1/a
 
 ## Instagram
 
-Direct Instagram publishing through Meta uses the provider app registry. Use `OPENPOST_PROVIDER_APPS` for bootstrap/self-hosting or the instance-admin provider app API for hosted/operator-managed credentials.
+Direct Instagram publishing through Meta uses the provider app registry. Use `OPENPOST_PROVIDER_APPS`.
 
 Example:
 
@@ -290,13 +265,13 @@ Create the key in your [Zernio account](https://zernio.link/rodrigo-dias) (affil
 
 On Hosted or self-hosted instances, set `OPENPOST_ZERNIO_WORKSPACE_ID` to one OpenPost workspace ID. Supply `OPENPOST_ZERNIO_API_KEY` or mount a secret and set `OPENPOST_ZERNIO_API_KEY_FILE` on both web and worker processes. Recreate the containers after changes.
 
-Sign in through a browser as an instance admin who also administers that workspace. On first setup, open **Accounts → Manage Zernio** and choose an existing profile or let OpenPost create one with an unscoped key. Check each allowed network and choose **Save**. Removing a key keeps the profile reserved. Only workspaces with earlier imports from several profiles can switch sign-in between those profiles. OpenPost stores the verified server key's fingerprint in place of any encrypted key for that workspace. After rotating the server key, save the settings again to verify access before delivery resumes.
+Sign in through a browser as an instance admin who also administers that workspace. Set the profile and the allowed networks with `PUT /api/v1/accounts/zernio`; without a profile, OpenPost creates one with an unscoped key. Removing a key keeps the profile reserved. Only workspaces with earlier imports from several profiles can switch sign-in between those profiles. OpenPost stores the verified server key's fingerprint in place of any encrypted key for that workspace. After rotating the server key, save the settings again to verify access before delivery resumes.
 
-Alternatively, leave these variables unset and enter the key in **Accounts → Set up Zernio**. OpenPost encrypts it when you save. Members with permission to connect accounts sign in to each enabled network from OpenPost. See the [Zernio setup guide](https://postmovo.com/docs/self-hosting/integrations/zernio).
+Alternatively, leave these variables unset and send the key with the same request. OpenPost encrypts it. Members with permission to connect accounts sign in to each enabled network from OpenPost. See the [Zernio setup guide](https://postmovo.com/docs/self-hosting/integrations/zernio).
 
 ## TikTok
 
-TikTok is configured through the provider app registry instead of legacy provider-specific env vars. Use `OPENPOST_PROVIDER_APPS` for bootstrap/self-hosting or the instance-admin provider app API for hosted/operator-managed credentials.
+TikTok is configured through the provider app registry instead of legacy provider-specific env vars. Use `OPENPOST_PROVIDER_APPS`.
 
 Example:
 
@@ -321,7 +296,7 @@ TikTok direct video publishing requires `OPENPOST_MEDIA_URL` or `OPENPOST_S3_PUB
 
 ## YouTube
 
-YouTube video uploads are configured through the provider app registry instead of legacy provider-specific env vars. Use `OPENPOST_PROVIDER_APPS` for bootstrap/self-hosting or the instance-admin provider app API for hosted/operator-managed credentials.
+YouTube video uploads are configured through the provider app registry instead of legacy provider-specific env vars. Use `OPENPOST_PROVIDER_APPS`.
 
 Example:
 
