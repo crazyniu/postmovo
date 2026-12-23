@@ -410,6 +410,7 @@ var reviewOnlySweepReachable = map[string]string{
 	"discover-oidc-provider":              "instance configuration or a public catalogue; the same for every signed-in user",
 	"get-account-deletion-impact":         "the caller's own account, sessions or credentials; no workspace content",
 	"get-app-branding":                    "the look of the workspace the client is working in: its theme and branding, no content",
+	"get-plan-checkout-config":            "Paddle's public browser token and environment; public, no workspace content",
 	"get-referral":                        "the caller's own referral code and how many accounts joined through it; no workspace content",
 	"get-api-usage":                       "the caller's own API request counts and plan limits; no workspace content",
 	"list-app-clients":                    "the app clients the caller registered; no workspace content",

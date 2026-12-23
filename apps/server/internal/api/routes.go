@@ -67,21 +67,23 @@ import (
 )
 
 type RouteDeps struct {
-	PublicationPreflight         *publicationpreflight.Service
-	PublicationHandlers          *PublicationHandlers
-	AccountFeatures              *accountfeatures.Service
-	WorkflowService              *workflows.Service
-	DB                           *bun.DB
-	Readiness                    *Readiness
-	AuthService                  *auth.Service
-	Authenticator                middleware.Authenticator
-	SessionService               *sessions.Service
-	APITokenService              *apitokens.Service
-	CLIAuthService               *cliauth.Service
-	MCPOAuthService              *mcpoauth.Service
-	ExternalApps                 *externalapps.Service
-	ExternalWebhooks             *externalwebhooks.Service
-	BillingService               *billing.Service
+	PublicationPreflight *publicationpreflight.Service
+	PublicationHandlers  *PublicationHandlers
+	AccountFeatures      *accountfeatures.Service
+	WorkflowService      *workflows.Service
+	DB                   *bun.DB
+	Readiness            *Readiness
+	AuthService          *auth.Service
+	Authenticator        middleware.Authenticator
+	SessionService       *sessions.Service
+	APITokenService      *apitokens.Service
+	CLIAuthService       *cliauth.Service
+	MCPOAuthService      *mcpoauth.Service
+	ExternalApps         *externalapps.Service
+	ExternalWebhooks     *externalwebhooks.Service
+	BillingService       *billing.Service
+	// PostMovo fork: sells the plans; nothing until Paddle is set up.
+	PlansHandler                 *handlers.PlansHandler
 	BotIngressService            *botingress.Service
 	TelegramService              *telegramservice.Service
 	MediaStorage                 mediastore.BlobStorage
@@ -430,7 +432,11 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	handlers.NewSavedRepliesHandler(deps.DB, deps.Authenticator).RegisterRoutes(api)
 	handlers.NewSnippetsHandler(deps.DB, deps.Authenticator).RegisterRoutes(api)
 	handlers.NewWorkspaceExternalIDsHandler(deps.DB, deps.Authenticator).RegisterRoutes(api)
-	handlers.NewPlansHandler(deps.DB, deps.Authenticator, deps.Entitlement).RegisterRoutes(api)
+	plansHandler := deps.PlansHandler
+	if plansHandler == nil {
+		plansHandler = handlers.NewPlansHandler(deps.DB, deps.Authenticator, deps.Entitlement)
+	}
+	plansHandler.RegisterRoutes(api)
 	handlers.NewAPIAccessHandler(deps.DB, deps.Authenticator, deps.ExternalApps, deps.Entitlement).RegisterRoutes(api)
 	handlers.NewReferralsHandler(deps.DB, deps.Authenticator).RegisterRoutes(api)
 	// PostMovo fork: a person's saved views (Buffer's bookmark).

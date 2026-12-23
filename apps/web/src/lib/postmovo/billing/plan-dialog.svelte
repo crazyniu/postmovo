@@ -14,6 +14,6 @@
 		<Dialog.Header>
 			<Dialog.Title class="text-xl">{m.postmovo_plan_dialog_title()}</Dialog.Title>
 		</Dialog.Header>
-		<PlansPanel />
+		<PlansPanel onNavigate={() => (planDialog.open = false)} />
 	</Dialog.Content>
 </Dialog.Root>

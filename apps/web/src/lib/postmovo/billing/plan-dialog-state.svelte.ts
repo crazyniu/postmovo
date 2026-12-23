@@ -3,13 +3,13 @@
 let open = $state(false);
 
 export const planDialog = {
-	get open() {
-		return open;
-	},
-	set open(value: boolean) {
-		open = value;
-	},
-	show() {
-		open = true;
-	}
+  get open() {
+    return open;
+  },
+  set open(value: boolean) {
+    open = value;
+  },
+  show() {
+    open = true;
+  },
 };

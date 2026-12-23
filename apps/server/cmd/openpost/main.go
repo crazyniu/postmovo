@@ -89,6 +89,7 @@ import (
 	"github.com/openpost/backend/internal/services/planningruns"
 	"github.com/openpost/backend/internal/services/postgeneration"
 	postimportservice "github.com/openpost/backend/internal/services/postimport"
+	"github.com/openpost/backend/internal/services/postmovobilling"
 	"github.com/openpost/backend/internal/services/postmovoplans"
 	"github.com/openpost/backend/internal/services/postmovopostdelete"
 	"github.com/openpost/backend/internal/services/providerapps"
@@ -1047,6 +1048,18 @@ func main() {
 		billingHandler.SetUsage(usageService)
 		billingHandler.SetTelemetry(telemetryRecorder)
 		billingHandler.RegisterRoutes(e)
+		// PostMovo fork: customers buy the plans through Paddle once its keys
+		// are set. The entitlement service is the plan service only then.
+		sellablePlans, _ := entitlementService.(*postmovoplans.Service)
+		planBilling, err := postmovobilling.NewService(sellablePlans, postmovobilling.Config{
+			APIKey: cfg.PaddleAPIKey, APIBaseURL: cfg.PaddleAPIBaseURL, Environment: cfg.PaddleEnvironment,
+			ClientToken: cfg.PaddleClientToken, WebhookSecret: cfg.PaddleWebhookSecret,
+		})
+		if err != nil {
+			log.Printf("Paid plans are not on sale: %v", err)
+		}
+		plansHandler := handlers.NewPlansHandler(db, authenticator, entitlementService).WithBilling(planBilling)
+		plansHandler.RegisterWebhook(e)
 		invitationDeliveryService := workspaceteam.NewService(db, entitlementService, notificationService)
 		handlers.NewEmailDeliveryWebhookHandler(invitationDeliveryService, cfg.EmailDeliveryWebhookSecret).RegisterRoutes(e)
 		if err := registerE2EDeliveryProjection(e, db, authenticator, cfg.AppE2EDeliveryProjection); err != nil {
@@ -1120,6 +1133,7 @@ func main() {
 			ExternalApps:              externalApplicationService,
 			ExternalWebhooks:          externalWebhookService,
 			BillingService:            billingService,
+			PlansHandler:              plansHandler,
 			BotIngressService:         botIngressService,
 			TelegramService:           telegramConnectionService,
 			MediaStorage:              storage,
