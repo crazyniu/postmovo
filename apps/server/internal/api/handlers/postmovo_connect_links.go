@@ -120,7 +120,8 @@ type ConnectPageAccount struct {
 }
 
 type ConnectPageInput struct {
-	Token string `path:"token"`
+	Token         string `path:"token"`
+	ConnectCookie string `cookie:"postmovo_connect" required:"false"`
 }
 
 type ConnectPageOutput struct {
@@ -142,8 +143,9 @@ type StartConnectOutput struct {
 }
 
 type SelectConnectInput struct {
-	Token string `path:"token"`
-	Body  struct {
+	Token         string `path:"token"`
+	ConnectCookie string `cookie:"postmovo_connect" required:"false"`
+	Body          struct {
 		SelectionIDs []string `json:"selection_ids" minItems:"1"`
 	}
 }
@@ -316,6 +318,12 @@ func (h *ConnectLinksHandler) openLink(ctx context.Context, token string) (model
 	return link, nil
 }
 
+// startedIn reports whether the browser holding the cookie made the link's
+// latest start.
+func startedIn(link models.ConnectLink, cookie string) bool {
+	return link.BrowserHash != "" && hashSecret(cookie) == link.BrowserHash
+}
+
 func (h *ConnectLinksHandler) page(ctx context.Context, input *ConnectPageInput) (*ConnectPageOutput, error) {
 	link, err := h.loadByToken(ctx, input.Token)
 	if err != nil {
@@ -326,6 +334,10 @@ func (h *ConnectLinksHandler) page(ctx context.Context, input *ConnectPageInput)
 		return nil, huma.Error500InternalServerError("failed to load connect link")
 	}
 	status := connectLinkStatus(link, h.now())
+	if status == connectLinkSelecting && !startedIn(link, input.ConnectCookie) {
+		// Only the browser that signed in sees its pages; another one can start over.
+		status = connectLinkOpen
+	}
 	out := ConnectPage{
 		WorkspaceName: workspace.Name, Status: status, Platform: link.Platform, Error: link.ErrorReason,
 		ReturnURL: connectReturnURL(link), ExpiresAt: link.ExpiresAt, Platforms: []string{},
@@ -389,6 +401,11 @@ func (h *ConnectLinksHandler) start(ctx context.Context, input *StartConnectInpu
 	if err != nil {
 		return nil, err
 	}
+	browser, err := randomSecret()
+	if err != nil {
+		return nil, huma.Error500InternalServerError("failed to start connecting")
+	}
+	link.BrowserHash = hashSecret(browser)
 	name := strings.ToLower(strings.TrimSpace(input.Body.Platform))
 	ctx = connectLinkContext(ctx, link)
 	if !slices.Contains(strings.Fields(link.Platforms), name) || !h.platformAvailable(ctx, link.WorkspaceID, name) {
@@ -406,15 +423,15 @@ func (h *ConnectLinksHandler) start(ctx context.Context, input *StartConnectInpu
 	if err != nil {
 		return nil, err
 	}
-	browser, err := randomSecret()
+	result, err := h.db.NewUpdate().Model((*models.ConnectLink)(nil)).
+		Set("platform = ?", name).Set("browser_hash = ?", link.BrowserHash).Set("status = ?", connectLinkOpen).
+		Set("selection_id = ''").Set("error_reason = ''").Set("updated_at = ?", h.now()).
+		Where("id = ? AND status <> ? AND expires_at > ?", link.ID, connectLinkConnected, h.now()).Exec(ctx)
 	if err != nil {
 		return nil, huma.Error500InternalServerError("failed to start connecting")
 	}
-	if _, err := h.db.NewUpdate().Model((*models.ConnectLink)(nil)).
-		Set("platform = ?", name).Set("browser_hash = ?", hashSecret(browser)).Set("status = ?", connectLinkOpen).
-		Set("selection_id = ''").Set("error_reason = ''").Set("updated_at = ?", h.now()).
-		Where("id = ?", link.ID).Exec(ctx); err != nil {
-		return nil, huma.Error500InternalServerError("failed to start connecting")
+	if rows, err := result.RowsAffected(); err != nil || rows != 1 {
+		return nil, huma.Error409Conflict("This link has expired or has already been used.")
 	}
 	out := &StartConnectOutput{SetCookie: http.Cookie{
 		Name: connectLinkCookie, Value: browser, Path: "/", MaxAge: int(connectLinkTTL.Seconds()),
@@ -432,6 +449,9 @@ func (h *ConnectLinksHandler) selectAccounts(ctx context.Context, input *SelectC
 	if link.Status != connectLinkSelecting {
 		return nil, huma.Error409Conflict("There's nothing to choose yet.")
 	}
+	if !startedIn(link, input.ConnectCookie) {
+		return nil, huma.Error403Forbidden("Choose in the browser you signed in with.")
+	}
 	linkCtx := connectLinkContext(ctx, link)
 	selection := &CompleteAccountSelectionInput{ConnectionID: link.SelectionID}
 	selection.Body.SelectionIDs = input.Body.SelectionIDs
@@ -442,7 +462,7 @@ func (h *ConnectLinksHandler) selectAccounts(ctx context.Context, input *SelectC
 	if err := h.oauth.completeConnectLink(ctx, link, completed.Body.AccountIDs); err != nil {
 		return nil, huma.Error500InternalServerError("failed to finish connecting")
 	}
-	return h.page(ctx, &ConnectPageInput{Token: input.Token})
+	return h.page(ctx, &ConnectPageInput{Token: input.Token, ConnectCookie: input.ConnectCookie})
 }
 
 // connectReturnURL is the customer's return URL with the result added.
@@ -468,7 +488,7 @@ func connectReturnURL(link models.ConnectLink) string {
 func connectLinkContext(ctx context.Context, link models.ConnectLink) context.Context {
 	ctx = context.WithValue(ctx, middleware.UserIDKey, link.CreatedByID)
 	ctx = context.WithValue(ctx, middleware.WorkspaceIDKey, link.WorkspaceID)
-	return context.WithValue(ctx, connectLinkKey{}, &connectLinkRun{id: link.ID})
+	return context.WithValue(ctx, connectLinkKey{}, &connectLinkRun{id: link.ID, attempt: link.BrowserHash})
 }
 
 type connectLinkKey struct{}
@@ -476,16 +496,19 @@ type connectLinkKey struct{}
 // connectLinkRun carries a link through an OAuth start or callback and
 // collects the accounts the callback saves.
 type connectLinkRun struct {
-	id       string
+	id string
+	// attempt is the browser hash of the start this run belongs to: each start
+	// makes a new one, so it also tells an older sign-in from the current one.
+	attempt  string
 	mu       sync.Mutex
 	accounts []string
 }
 
-func connectLinkIDFromContext(ctx context.Context) string {
+func connectAttemptFromContext(ctx context.Context) (linkID, attempt string) {
 	if run, ok := ctx.Value(connectLinkKey{}).(*connectLinkRun); ok {
-		return run.id
+		return run.id, run.attempt
 	}
-	return ""
+	return "", ""
 }
 
 // recordConnectedAccount notes an account a connect link's callback saved.
@@ -501,27 +524,27 @@ func (h *OAuthHandler) connectPageURL(token string) string {
 	return h.frontendURL + "/connect/" + url.PathEscape(token)
 }
 
-// connectLinkForCallback returns the link an OAuth callback belongs to, if
-// its state came from a hosted link and the browser is the one that started.
-func (h *OAuthHandler) connectLinkForCallback(ctx context.Context, input *OAuthCallbackInput) *models.ConnectLink {
+// connectLinkForCallback returns the link an OAuth callback belongs to and the
+// start it came from, if its state came from a hosted link.
+func (h *OAuthHandler) connectLinkForCallback(ctx context.Context, input *OAuthCallbackInput) (*models.ConnectLink, string) {
 	if input.State == "" || h.oauthStates == nil {
-		return nil
+		return nil, ""
 	}
 	payload, err := h.oauthStates.Peek(ctx, input.State)
 	if err != nil || payload.ConnectLinkID == "" {
-		return nil
+		return nil, ""
 	}
 	var link models.ConnectLink
 	if err := h.db.NewSelect().Model(&link).Where("id = ?", payload.ConnectLinkID).Scan(ctx); err != nil {
-		return nil
+		return nil, ""
 	}
-	return &link
+	return &link, payload.ConnectAttempt
 }
 
 // finishConnectLinkCallback runs the ordinary callback as the link's creator
 // and sends the end user back to the hosted page instead of the app.
 func (h *OAuthHandler) finishConnectLinkCallback(
-	ctx context.Context, link *models.ConnectLink, input *OAuthCallbackInput,
+	ctx context.Context, link *models.ConnectLink, attempt string, input *OAuthCallbackInput,
 	callback func(context.Context, *OAuthCallbackInput) (*huma.StreamResponse, error),
 ) (*huma.StreamResponse, error) {
 	token, tokenErr := h.crypto.Decrypt(link.TokenEncrypted)
@@ -529,7 +552,10 @@ func (h *OAuthHandler) finishConnectLinkCallback(
 		return nil, huma.Error500InternalServerError("failed to finish connecting")
 	}
 	page := redirectResponse(h.connectPageURL(token))
-	if link.BrowserHash == "" || hashSecret(input.ConnectCookie) != link.BrowserHash {
+	if attempt != link.BrowserHash {
+		return page, nil // a newer start replaced this one
+	}
+	if !startedIn(*link, input.ConnectCookie) {
 		_ = h.failConnectLink(ctx, *link, "browser_mismatch")
 		return page, nil
 	}
@@ -597,26 +623,33 @@ func (c *locationCapture) SetHeader(name, value string) {
 
 func (c *locationCapture) SetStatus(int) {}
 
-func (h *OAuthHandler) updateConnectLink(ctx context.Context, id, status, selectionID, reason string) error {
+// updateConnectLink records how a sign-in went. It leaves the link alone when
+// that sign-in is no longer the one it waits for: a newer start replaced it,
+// or the link is choosing, connected or expired by now.
+func (h *OAuthHandler) updateConnectLink(ctx context.Context, link models.ConnectLink, status, selectionID, reason string) error {
+	now := time.Now().UTC()
 	_, err := h.db.NewUpdate().Model((*models.ConnectLink)(nil)).
 		Set("status = ?", status).Set("selection_id = ?", selectionID).Set("error_reason = ?", reason).
-		Set("updated_at = ?", time.Now().UTC()).
-		Where("id = ? AND status <> ?", id, connectLinkConnected).Exec(ctx)
+		Set("updated_at = ?", now).
+		Where("id = ? AND browser_hash = ?", link.ID, link.BrowserHash).
+		Where("status IN (?, ?) AND expires_at > ?", connectLinkOpen, connectLinkFailed, now).Exec(ctx)
 	return err
 }
 
 func (h *OAuthHandler) failConnectLink(ctx context.Context, link models.ConnectLink, reason string) error {
-	return h.updateConnectLink(ctx, link.ID, connectLinkFailed, "", reason)
+	return h.updateConnectLink(ctx, link, connectLinkFailed, "", reason)
 }
 
 func (h *OAuthHandler) selectingConnectLink(ctx context.Context, link models.ConnectLink, selectionID string) error {
 	if selectionID == "" {
 		return h.failConnectLink(ctx, link, "account_selection_failed")
 	}
-	return h.updateConnectLink(ctx, link.ID, connectLinkSelecting, selectionID, "")
+	return h.updateConnectLink(ctx, link, connectLinkSelecting, selectionID, "")
 }
 
 // completeConnectLink marks a link used and tells the workspace's webhooks.
+// The accounts are saved by now, so it asks only that nothing completed the
+// link before: a start or an expiry in the meantime must not hide them.
 func (h *OAuthHandler) completeConnectLink(ctx context.Context, link models.ConnectLink, accountIDs []string) error {
 	now := time.Now().UTC()
 	return h.db.RunInTx(ctx, nil, func(ctx context.Context, tx bun.Tx) error {

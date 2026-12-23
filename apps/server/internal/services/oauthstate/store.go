@@ -34,6 +34,8 @@ type Payload struct {
 	// ConnectLinkID is the PostMovo hosted connect link this authorization
 	// started from, if any.
 	ConnectLinkID string `json:"connect_link_id,omitempty"`
+	// ConnectAttempt names the link's start this authorization belongs to.
+	ConnectAttempt string `json:"connect_attempt,omitempty"`
 }
 
 func NewStore(db *bun.DB) *Store {

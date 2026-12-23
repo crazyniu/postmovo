@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -97,7 +98,13 @@ func (c *connectLinkTest) createLink(platforms ...string) (ConnectLink, string) 
 
 func (c *connectLinkTest) page(token string) ConnectPage {
 	c.t.Helper()
-	rec := c.request(http.MethodGet, "/api/v1/connect/"+token, nil, false, "")
+	return c.pageIn(token, "")
+}
+
+// pageIn reads the page in the browser that holds the cookie.
+func (c *connectLinkTest) pageIn(token, cookie string) ConnectPage {
+	c.t.Helper()
+	rec := c.request(http.MethodGet, "/api/v1/connect/"+token, nil, false, cookie)
 	require.Equal(c.t, http.StatusOK, rec.Code, rec.Body.String())
 	var page ConnectPage
 	require.NoError(c.t, json.Unmarshal(rec.Body.Bytes(), &page))
@@ -206,11 +213,20 @@ func TestConnectLinkChoosesPagesOnTheHostedPage(t *testing.T) {
 
 	state, cookie := c.start(token, "facebook")
 	require.Equal(t, "https://app.openpost.test/connect/"+token, c.callback("facebook", state, cookie))
-	page := c.page(token)
+	page := c.pageIn(token, cookie)
 	require.Equal(t, "selecting", page.Status, page.Error)
 	require.Len(t, page.Options, 2)
 
-	rec := c.request(http.MethodPost, "/api/v1/connect/"+token+"/selection", map[string]any{"selection_ids": []string{"page-2"}}, false, "")
+	// Another browser neither sees the pages nor chooses among them; it may start over.
+	choice := map[string]any{"selection_ids": []string{"page-2"}}
+	for _, other := range []string{"", "someone-else"} {
+		page = c.pageIn(token, other)
+		require.Equal(t, "open", page.Status)
+		require.Empty(t, page.Options)
+		require.Equal(t, http.StatusForbidden, c.request(http.MethodPost, "/api/v1/connect/"+token+"/selection", choice, false, other).Code)
+	}
+
+	rec := c.request(http.MethodPost, "/api/v1/connect/"+token+"/selection", choice, false, cookie)
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &page))
 	require.Equal(t, "connected", page.Status)
@@ -227,4 +243,77 @@ func TestConnectLinkExpires(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, "expired", c.page(token).Status)
 	require.Equal(t, http.StatusConflict, c.request(http.MethodPost, "/api/v1/connect/"+token+"/start", map[string]any{"platform": "threads"}, false, "").Code)
+}
+
+// interruptedAdapter runs something else in the middle of a sign-in.
+type interruptedAdapter struct {
+	*selectionTestAdapter
+	onStart, onExchange func()
+}
+
+func (a *interruptedAdapter) GenerateAuthURL(state string) (string, map[string]string) {
+	if a.onStart != nil {
+		a.onStart()
+	}
+	return a.selectionTestAdapter.GenerateAuthURL(state)
+}
+
+func (a *interruptedAdapter) ExchangeCode(ctx context.Context, code string, extra map[string]string) (*platform.TokenResult, error) {
+	if run := a.onExchange; run != nil {
+		a.onExchange = nil
+		run()
+	}
+	return a.selectionTestAdapter.ExchangeCode(ctx, code, extra)
+}
+
+func TestConnectLinkKeepsItsEndWhenAStartArrivesLate(t *testing.T) {
+	t.Parallel()
+	for status, end := range map[string]string{
+		"connected": "status = 'connected', account_ids = 'account-1', completed_at = now()",
+		"expired":   "expires_at = now() - interval '1 minute'",
+	} {
+		t.Run(status, func(t *testing.T) {
+			t.Parallel()
+			adapter := &interruptedAdapter{selectionTestAdapter: &selectionTestAdapter{}}
+			c := newConnectLinkTest(t, "facebook", adapter)
+			link, token := c.createLink()
+			adapter.onStart = func() {
+				_, err := c.db.ExecContext(t.Context(), "UPDATE connect_links SET "+end+" WHERE id = ?", link.ID)
+				require.NoError(t, err)
+			}
+			rec := c.request(http.MethodPost, "/api/v1/connect/"+token+"/start", map[string]any{"platform": "facebook"}, false, "")
+			require.Equal(t, http.StatusConflict, rec.Code, rec.Body.String())
+			require.Empty(t, rec.Header().Get("Set-Cookie"))
+			require.Equal(t, status, c.page(token).Status)
+		})
+	}
+}
+
+func TestConnectLinkIgnoresAnAttemptAnotherStartReplaced(t *testing.T) {
+	t.Parallel()
+	c := newConnectLinkTest(t, "facebook", &selectionTestAdapter{})
+	_, token := c.createLink()
+
+	// The first browser comes back after a second one signed in and is choosing.
+	firstState, firstCookie := c.start(token, "facebook")
+	state, cookie := c.start(token, "facebook")
+	c.callback("facebook", state, cookie)
+	require.Equal(t, "selecting", c.pageIn(token, cookie).Status)
+	c.callback("facebook", firstState, firstCookie)
+	page := c.pageIn(token, cookie)
+	require.Equal(t, "selecting", page.Status, page.Error)
+	require.Len(t, page.Options, 2)
+}
+
+func TestConnectLinkIgnoresASignInReplacedWhileItFinishes(t *testing.T) {
+	t.Parallel()
+	adapter := &interruptedAdapter{selectionTestAdapter: &selectionTestAdapter{}}
+	c := newConnectLinkTest(t, "facebook", adapter)
+	_, token := c.createLink()
+	state, cookie := c.start(token, "facebook")
+	var newCookie string
+	adapter.onExchange = func() { _, newCookie = c.start(token, "facebook") }
+	c.callback("facebook", state, cookie)
+	require.NotEmpty(t, newCookie)
+	require.Equal(t, "open", c.pageIn(token, newCookie).Status)
 }

@@ -11,6 +11,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"testing"
 	"time"
 
@@ -18,13 +19,18 @@ import (
 	"github.com/danielgtaylor/huma/v2/adapters/humaecho"
 	"github.com/go-webauthn/webauthn/protocol/webauthncbor"
 	"github.com/labstack/echo/v4"
+	"github.com/pquerna/otp/totp"
 	"github.com/stretchr/testify/require"
 	"github.com/uptrace/bun"
 
+	"github.com/openpost/backend/internal/api/middleware"
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/services/auth"
 	"github.com/openpost/backend/internal/services/crypto"
+	"github.com/openpost/backend/internal/services/identity"
 	"github.com/openpost/backend/internal/services/mfa"
+	"github.com/openpost/backend/internal/services/mfarecovery"
+	"github.com/openpost/backend/internal/services/sessions"
 	"github.com/openpost/backend/internal/testdb"
 )
 
@@ -129,8 +135,10 @@ func (p *softwarePasskey) answer(t *testing.T, ceremony passkeyCeremony) map[str
 }
 
 type consoleTestServer struct {
-	db   *bun.DB
-	echo *echo.Echo
+	db    *bun.DB
+	echo  *echo.Echo
+	auth  *auth.Service
+	token string // the session requests are sent with
 }
 
 func newConsoleTestServer(t *testing.T) consoleTestServer {
@@ -150,14 +158,102 @@ func newConsoleTestServer(t *testing.T) consoleTestServer {
 	e := echo.New()
 	e.Use(AdminConsole(testConsoleOrigin))
 	api := humaecho.NewV4WithGroup(e, e.Group("/api/v1"), huma.DefaultConfig("test", "1"))
-	handler := NewAuthHandler(db, authService, browserSessionTestAuthenticator(), crypto.NewTokenEncryptor("test-key"), passkeys, false)
+	sessionService := sessions.NewService(db)
+	authenticator := middleware.NewJWTAuthenticatorWithSessions(authService, sessionService)
+	handler := NewAuthHandler(db, authService, authenticator, crypto.NewTokenEncryptor("test-key"), passkeys, false)
+	handler.SetSessionService(sessionService)
+	handler.SecurityStatus(api)
 	handler.BeginPasskeyRegistration(api)
 	handler.FinishPasskeyRegistration(api)
 	handler.BeginPasskeySignIn(api)
 	handler.FinishPasskeySignIn(api)
 	handler.Login(api)
-	NewInstanceAdminHandler(db, browserSessionTestAuthenticator(), authService, nil, testConsoleOrigin).RegisterRoutes(api)
-	return consoleTestServer{db: db, echo: e}
+	handler.VerifyTOTPLogin(api)
+	handler.VerifyRecoveryCodeLogin(api)
+	handler.BeginPasskeyLogin(api)
+	handler.FinishPasskeyLogin(api)
+	NewOIDCHandler(newGoogleTestIdentity(t, db), handler, authenticator).registerPublicRoutes(api)
+	NewInstanceAdminHandler(db, authenticator, authService, nil, testConsoleOrigin).RegisterRoutes(api)
+	NewInstanceBackupHandler(db, authenticator, InstanceBackupConfig{StorageDriver: "s3"}).RegisterRoutes(e)
+
+	server := consoleTestServer{db: db, echo: e, auth: authService}
+	server.token = server.signIn(t, "/auth/login", map[string]any{"email": "user@example.com", "password": testPassword})
+	return server
+}
+
+// newGoogleTestIdentity signs user-1 in through a Google that agrees to everything.
+func newGoogleTestIdentity(t *testing.T, db *bun.DB) *identity.Service {
+	t.Helper()
+	google := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"user":{"id":"google-user","identities":[{"provider":"google","identity_data":{"sub":"google-1","email":"user@example.com","email_verified":true}}]}}`))
+	}))
+	t.Cleanup(google.Close)
+	service := identity.NewService(db, crypto.NewTokenEncryptor("test-key"), identity.Config{
+		PublicURL: testAppOrigin,
+		Supabase:  identity.SupabaseConfig{URL: google.URL, PublishableKey: "test"},
+		FirstParty: []identity.EnvironmentProviderConfig{{
+			ID: identity.GoogleProviderID, Source: "first_party", Issuer: "https://accounts.google.com",
+			ClientID: "supabase", Name: "Google",
+		}},
+	})
+	require.NoError(t, service.SyncEnvironmentProvider(t.Context()))
+	_, err := db.NewInsert().Model(&models.UserIdentity{
+		ID: "identity-1", UserID: "user-1", ProviderID: identity.GoogleProviderID, Subject: "google-1",
+		LinkedEmail: "user@example.com", CreatedAt: time.Now().UTC(),
+	}).Exec(t.Context())
+	require.NoError(t, err)
+	return service
+}
+
+// signIn sends the last request of a sign-in and returns the session's token.
+func (s consoleTestServer) signIn(t *testing.T, path string, body any) string {
+	t.Helper()
+	rec := s.send(t, http.MethodPost, path, body, true)
+	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	return sessionToken(t, rec)
+}
+
+func sessionToken(t *testing.T, rec *httptest.ResponseRecorder) string {
+	t.Helper()
+	for _, cookie := range rec.Result().Cookies() {
+		if cookie.Name == "openpost_session" {
+			return cookie.Value
+		}
+	}
+	require.Fail(t, "no session was created", rec.Body.String())
+	return ""
+}
+
+// passwordStep gives the right password and returns what the second step needs.
+func (s consoleTestServer) passwordStep(t *testing.T) string {
+	t.Helper()
+	rec := s.send(t, http.MethodPost, "/auth/login", map[string]any{"email": "user@example.com", "password": testPassword}, true)
+	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	var body struct {
+		MFAToken string `json:"mfa_token"`
+	}
+	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &body))
+	require.NotEmpty(t, body.MFAToken)
+	return body.MFAToken
+}
+
+func (s consoleTestServer) signInWithGoogle(t *testing.T) string {
+	t.Helper()
+	rec := s.send(t, http.MethodGet, "/auth/oidc/google/start", nil, false)
+	authorize, err := url.Parse(rec.Header().Get("Location"))
+	require.NoError(t, err)
+	callback, err := url.Parse(authorize.Query().Get("redirect_to"))
+	require.NoError(t, err)
+	query := callback.Query()
+	query.Set("code", "google-code")
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, callback.Path+"?"+query.Encode(), nil)
+	for _, cookie := range rec.Result().Cookies() {
+		req.AddCookie(cookie)
+	}
+	rec = httptest.NewRecorder()
+	s.echo.ServeHTTP(rec, req)
+	return sessionToken(t, rec)
 }
 
 func (s consoleTestServer) send(t *testing.T, method, path string, body any, console bool) *httptest.ResponseRecorder {
@@ -166,7 +262,7 @@ func (s consoleTestServer) send(t *testing.T, method, path string, body any, con
 	require.NoError(t, err)
 	req := httptest.NewRequestWithContext(t.Context(), method, "/api/v1"+path, bytes.NewReader(raw))
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("Authorization", "Bearer web-token")
+	req.Header.Set("Authorization", "Bearer "+s.token)
 	if console {
 		req.Header.Set(consoleOriginHeader, testConsoleOrigin)
 	}
@@ -276,15 +372,80 @@ func TestAConsolePasskeyMakesThePasswordNotEnough(t *testing.T) {
 	require.Contains(t, rec.Body.String(), `"mfa_methods":["passkey"]`)
 }
 
-func TestAdminAPIAsksForTwoStepVerification(t *testing.T) {
+func TestAdminAPIAsksEverySessionForItsSecondStep(t *testing.T) {
 	t.Parallel()
 	server := newConsoleTestServer(t)
-
-	rec := server.send(t, http.MethodGet, "/admin/overview", nil, true)
+	open := func(t *testing.T, token, path string) *httptest.ResponseRecorder {
+		t.Helper()
+		server.token = token
+		return server.send(t, http.MethodGet, path, nil, true)
+	}
+	passwordOnly := server.token
+	rec := open(t, passwordOnly, "/admin/overview")
 	require.Equal(t, http.StatusForbidden, rec.Code, rec.Body.String())
 	require.Contains(t, rec.Body.String(), "Turn on two-step verification")
 
-	server.addConsolePasskey(t)
-	rec = server.send(t, http.MethodGet, "/admin/overview", nil, true)
-	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	// The account gets a passkey, an authenticator app and recovery codes.
+	passkey := server.addConsolePasskey(t)
+	key, err := totp.Generate(totp.GenerateOpts{Issuer: "PostMovo", AccountName: "user@example.com"})
+	require.NoError(t, err)
+	secret, err := crypto.NewTokenEncryptor("test-key").Encrypt(key.Secret())
+	require.NoError(t, err)
+	_, err = server.db.NewUpdate().Model((*models.User)(nil)).
+		Set("totp_secret_encrypted = ?", secret).Set("totp_enabled_at = ?", time.Now().UTC()).
+		Where("id = 'user-1'").Exec(t.Context())
+	require.NoError(t, err)
+	recovery := mfarecovery.NewService(server.db)
+	codes, err := recovery.Generate()
+	require.NoError(t, err)
+	require.NoError(t, recovery.ReplaceWithDB(t.Context(), server.db, "user-1", codes, time.Now().UTC()))
+
+	stored, err := sessions.NewService(server.db).CreateSession(t.Context(), sessions.CreateInput{
+		UserID: "user-1", ExpiresAt: time.Now().UTC().Add(time.Hour),
+	})
+	require.NoError(t, err)
+	unmarked, err := server.auth.GenerateTokenWithSession("user-1", "user@example.com", stored.ID, stored.ExpiresAt)
+	require.NoError(t, err)
+	for name, token := range map[string]string{
+		"password, before the second step existed": passwordOnly,
+		"Google":          server.signInWithGoogle(t),
+		"earlier sign-in": unmarked,
+	} {
+		t.Run(name, func(t *testing.T) {
+			for _, path := range []string{"/admin/overview", "/admin/backup"} {
+				rec := open(t, token, path)
+				require.Equal(t, http.StatusForbidden, rec.Code, "%s: %s", path, rec.Body.String())
+				require.Contains(t, rec.Body.String(), "Sign in again")
+			}
+			// Everything but the admin API stays open to it.
+			rec := open(t, token, "/auth/security")
+			require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+		})
+	}
+
+	code, err := totp.GenerateCode(key.Secret(), time.Now().UTC())
+	require.NoError(t, err)
+	alone := server.begin(t, "/auth/passkey/options", map[string]any{}, true)
+	second := server.begin(t, "/auth/login/passkey/options", map[string]any{"mfa_token": server.passwordStep(t)}, true)
+	for name, token := range map[string]string{
+		"passkey": server.signIn(t, "/auth/passkey/verify", map[string]any{
+			"challenge_id": alone.ChallengeID, "credential": passkey.answer(t, alone),
+		}),
+		"password and passkey": server.signIn(t, "/auth/login/passkey/verify", map[string]any{
+			"challenge_id": second.ChallengeID, "credential": passkey.answer(t, second),
+		}),
+		"password and authenticator app": server.signIn(t, "/auth/login/totp", map[string]any{
+			"mfa_token": server.passwordStep(t), "code": code,
+		}),
+		"password and recovery code": server.signIn(t, "/auth/login/recovery-code", map[string]any{
+			"mfa_token": server.passwordStep(t), "code": codes.Codes[0],
+		}),
+	} {
+		t.Run(name, func(t *testing.T) {
+			for _, path := range []string{"/admin/overview", "/admin/backup"} {
+				rec := open(t, token, path)
+				require.Equal(t, http.StatusOK, rec.Code, "%s: %s", path, rec.Body.String())
+			}
+		})
+	}
 }

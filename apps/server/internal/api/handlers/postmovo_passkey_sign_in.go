@@ -140,7 +140,7 @@ func (h *AuthHandler) finishPasskeySignIn(ctx context.Context, input *FinishPass
 	if err := h.markPasskeyUsed(ctx, user.ID, credential.ID); err != nil {
 		return nil, huma.Error500InternalServerError("failed to update passkey state")
 	}
-	return h.issueAuthResponse(ctx, user)
+	return h.issueSecondStepResponse(ctx, user)
 }
 
 func (h *AuthHandler) openPasskeySignIn(challengeID string) (passkeySignInRequest, error) {

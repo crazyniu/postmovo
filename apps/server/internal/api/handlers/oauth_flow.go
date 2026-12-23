@@ -235,10 +235,11 @@ func (h *OAuthHandler) generateProviderAuthURL(
 	if pkce, ok := adapter.(platform.PKCEAuthorizer); ok { // PostMovo: Kick
 		return h.generatePKCEAuthURL(ctx, input, userID, pkce.PKCEAuthorizationURL, intent)
 	}
+	connectLinkID, connectAttempt := connectAttemptFromContext(ctx) // PostMovo: hosted connect links
 	state, err := h.oauthStates.Create(ctx, oauthstate.Payload{
 		UserID: userID, WorkspaceID: input.WorkspaceID, Platform: input.Platform,
 		ServerName: textutil.FirstNonEmpty(serverNameForState, input.ServerName), ExecutionIntent: string(intent),
-		ConnectLinkID: connectLinkIDFromContext(ctx), // PostMovo: hosted connect links
+		ConnectLinkID: connectLinkID, ConnectAttempt: connectAttempt,
 	})
 	if err != nil {
 		return nil, huma.Error500InternalServerError("failed to create oauth state")
@@ -293,10 +294,11 @@ func (h *OAuthHandler) generatePKCEAuthURL(
 	if err != nil {
 		return nil, huma.Error500InternalServerError("failed to create oauth state")
 	}
+	connectLinkID, connectAttempt := connectAttemptFromContext(ctx) // PostMovo: hosted connect links
 	state, err := h.oauthStates.Create(ctx, oauthstate.Payload{
 		UserID: userID, WorkspaceID: input.WorkspaceID, Platform: input.Platform,
 		ExecutionIntent: string(intent), CodeVerifierEncrypted: encryptedVerifier,
-		ConnectLinkID: connectLinkIDFromContext(ctx), // PostMovo: hosted connect links
+		ConnectLinkID: connectLinkID, ConnectAttempt: connectAttempt,
 	})
 	if err != nil {
 		return nil, huma.Error500InternalServerError("failed to create oauth state")
@@ -325,8 +327,8 @@ func (h *OAuthHandler) Callback(api huma.API) {
 		Hidden:      true,
 	}, func(ctx context.Context, input *OAuthCallbackInput) (*huma.StreamResponse, error) {
 		// PostMovo: a hosted connect link's callback returns to its own page.
-		if link := h.connectLinkForCallback(ctx, input); link != nil {
-			return h.finishConnectLinkCallback(ctx, link, input, h.handleOAuthCallback)
+		if link, attempt := h.connectLinkForCallback(ctx, input); link != nil {
+			return h.finishConnectLinkCallback(ctx, link, attempt, input, h.handleOAuthCallback)
 		}
 		return h.handleOAuthCallback(ctx, input)
 	})
