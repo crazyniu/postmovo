@@ -572,7 +572,6 @@
 	"cli_authorize_load_failed": "접근 요청을 불러오지 못했습니다",
 	"cli_authorize_decision_failed": "접근 요청을 업데이트하지 못했습니다",
 	"cli_authorize_missing_code": "이 인증 링크는 불완전합니다. 접근을 요청한 앱이나 CLI에서 로그인을 다시 시작하여 새 링크를 받으세요.",
-	"cli_authorize_default_scope": "cli:full",
 	"cli_authorize_token_name": "접근 이름",
 	"cli_authorize_current_workspace_description": "이 앱을 선택한 워크스페이스로 제한합니다. cli:full 접근은 계정 수준 작업에는 사용할 수 있지만 조직 수준 리소스에는 사용할 수 없습니다.",
 	"cli_authorize_all_workspaces_description": "이 앱이 접근할 수 있는 모든 워크스페이스를 지금과 나중 모두 사용하도록 허용합니다. 조직 SSO와 토큰 정책에 따라 일부 워크스페이스는 제외될 수 있습니다. cli:full 접근은 계정 및 조직 수준 작업에도 사용할 수 있습니다. 인스턴스 관리자는 명시적인 제공업체 인증 테스트 작업을 유지합니다.",

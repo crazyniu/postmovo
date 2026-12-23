@@ -604,7 +604,6 @@
 	"cli_authorize_load_failed": "Impossibile caricare la richiesta di accesso",
 	"cli_authorize_decision_failed": "Impossibile aggiornare la richiesta di accesso",
 	"cli_authorize_missing_code": "Questo collegamento di autorizzazione è incompleto. Avvia nuovamente l'accesso nell'app o nella CLI che ha richiesto l'accesso per ottenere un nuovo collegamento.",
-	"cli_authorize_default_scope": "cli:full",
 	"cli_authorize_token_name": "Nome di accesso",
 	"cli_authorize_current_workspace_description": "Limita questa app all'area di lavoro selezionata. Il suo accesso cli:full può comunque utilizzare azioni a livello di account, ma non risorse a livello di organizzazione.",
 	"cli_authorize_all_workspaces_description": "Consenti a questa app di utilizzare ogni area di lavoro a cui può accedere, adesso o in seguito. L'SSO dell'organizzazione e le policy dei token possono comunque escludere alcune aree di lavoro. Il suo accesso cli:full può anche utilizzare azioni a livello di account e organizzazione. Gli amministratori dell'istanza mantengono le azioni esplicite di test della certificazione del provider.",

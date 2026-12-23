@@ -95,14 +95,16 @@
 	onDelete={deleteAccount}
 >
 	{#snippet preview()}
-		<p class="rounded-md border bg-muted/30 p-3 text-sm leading-6">
-			{m.settings_delete_impact({
-				workspaces: impact.workspaces,
-				accounts: impact.social_accounts,
-				publications: impact.publications,
-				media: impact.media
-			})}
-		</p>
+		{#if impact.workspaces > 0}
+			<p class="rounded-md border bg-muted/30 p-3 text-sm leading-6">
+				{m.settings_delete_impact({
+					workspaces: impact.workspaces,
+					accounts: impact.social_accounts,
+					publications: impact.publications,
+					media: impact.media
+				})}
+			</p>
+		{/if}
 	{/snippet}
 	{#snippet afterBlockers()}
 		{#if ownershipTransfers.length > 0}

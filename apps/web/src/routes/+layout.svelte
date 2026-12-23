@@ -312,6 +312,8 @@
 	// remount it the moment the new workspace appears.
 	let routeSkipsWorkspaceBootstrap = $derived(
 		currentPath === '/onboarding' ||
+			// PostMovo fork: a deleted account without a workspace went back to onboarding.
+			currentPath === '/account-deleted' ||
 			currentPath === '/invite' ||
 			currentPath === '/checkout' ||
 			currentPath === '/ownership-transfer' ||

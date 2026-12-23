@@ -377,6 +377,10 @@ func pendingProviderWriteCount(ctx context.Context, db deletionDB, workspaceIDs 
 		Count(ctx)
 }
 
+// supersededPostMargin separates a post that is safely in the future from one
+// a worker may be about to publish.
+const supersededPostMargin = 2 * time.Minute
+
 // jobReferencePredicate matches a job that names one of the references in ?0
 // by id, by scope, or as any string value anywhere in its payload.
 const jobReferencePredicate = `(id = ANY(?0) OR scope_id = ANY(?0) OR EXISTS (
@@ -385,23 +389,28 @@ const jobReferencePredicate = `(id = ANY(?0) OR scope_id = ANY(?0) OR EXISTS (
 
 // inspectReferencedJobs counts unfinished jobs that reference the deleted
 // records: cleanup jobs that are due or running, and every other job except
-// future media cleanup, which the deletion supersedes.
+// future media cleanup and posts scheduled for later, which the deletion
+// supersedes. A post due within supersededPostMargin counts, because a worker
+// can start it before the deletion commits.
 func inspectReferencedJobs(ctx context.Context, db deletionDB, references []string) (int, int, error) {
 	references = nonEmptyReferences(references)
 	if len(references) == 0 {
 		return 0, 0, nil
 	}
+	now := time.Now().UTC()
 	var counts struct {
 		Pending int `bun:"pending"`
 		Cleanup int `bun:"cleanup"`
 	}
 	err := db.NewRaw(`SELECT
-			count(*) FILTER (WHERE type NOT IN (?1, ?2)) AS pending,
+			count(*) FILTER (WHERE type NOT IN (?1, ?2) AND NOT (type = ANY(?6) AND status = ?5 AND run_at > ?7)) AS pending,
 			count(*) FILTER (WHERE type = ?1 OR (type = ?2 AND (status = ?3 OR run_at <= ?4))) AS cleanup
 		FROM jobs
 		WHERE status IN (?5, ?3) AND `+jobReferencePredicate,
 		pgdialect.Array(references), jobregistry.TypeStorageDelete, jobregistry.TypeMediaCleanup,
-		jobregistry.StatusProcessing, time.Now().UTC(), jobregistry.StatusPending,
+		jobregistry.StatusProcessing, now, jobregistry.StatusPending,
+		pgdialect.Array([]string{jobregistry.TypePublishPublication, jobregistry.TypePublishPost, jobregistry.TypeScheduledAccountCheck}),
+		now.Add(supersededPostMargin),
 	).Scan(ctx, &counts)
 	return counts.Pending, counts.Cleanup, err
 }

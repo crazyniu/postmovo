@@ -572,7 +572,6 @@
 	"cli_authorize_load_failed": "Zugriffs­anfrage konnte nicht geladen werden",
 	"cli_authorize_decision_failed": "Zugriffs­anfrage konnte nicht aktualisiert werden",
 	"cli_authorize_missing_code": "Dieser Autorisierungslink ist unvollständig. Starte die Anmeldung in der App oder CLI, die Zugriff angefordert hat, erneut, um einen neuen Link zu erhalten.",
-	"cli_authorize_default_scope": "cli:full",
 	"cli_authorize_token_name": "Zugriffs­name",
 	"cli_authorize_current_workspace_description": "Beschränke diese App auf den gewählten Workspace. Ihr cli:full-Zugriff kann weiterhin Aktionen auf Konto­ebene nutzen, aber keine Ressourcen auf Organisations­ebene.",
 	"cli_authorize_all_workspaces_description": "Erlaube dieser App, jeden Workspace zu nutzen, auf den sie zugreifen kann, jetzt oder später. Organisations-SSO und Token­richtlinien können einzelne Workspaces weiter ausschließen. Ihr cli:full-Zugriff kann auch Aktionen auf Konto- und Organisations­ebene nutzen. Instanz­administratoren behalten die expliziten Anbieter­zertifizierungs­tests.",

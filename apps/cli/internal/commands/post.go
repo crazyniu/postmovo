@@ -627,7 +627,7 @@ func authoredRenditionInput(rendition api.Rendition, canonical []api.Publication
 
 func scheduleLabel(s string) string {
 	if strings.TrimSpace(s) == "" || strings.HasPrefix(s, "0001-01-01") {
-		return "draft"
+		return "-"
 	}
 	return s
 }

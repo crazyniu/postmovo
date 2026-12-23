@@ -317,9 +317,9 @@
 				<Label>{m.common_requested_access()}</Label>
 				<div class="flex flex-wrap gap-2">
 					{#each scopes as scope (scope)}
-						<Badge>{scope}</Badge>
+						<Badge>{scope === 'cli:full' ? m.settings_token_scope_cli() : scope}</Badge>
 					{:else}
-						<Badge>{m.cli_authorize_default_scope()}</Badge>
+						<Badge>{m.settings_token_scope_cli()}</Badge>
 					{/each}
 				</div>
 			</div>
@@ -358,7 +358,7 @@
 
 			<div class="flex flex-col gap-2 sm:flex-row">
 				<Button
-					class="w-full gap-2"
+					class="w-full gap-2 sm:flex-1"
 					onclick={approve}
 					disabled={submitting || selectedWorkspaceID === null}
 				>
@@ -369,7 +369,12 @@
 					{/if}
 					{m.cli_authorize_approve()}
 				</Button>
-				<Button variant="outline" class="w-full gap-2" onclick={deny} disabled={submitting}>
+				<Button
+					variant="outline"
+					class="w-full gap-2 sm:flex-1"
+					onclick={deny}
+					disabled={submitting}
+				>
 					{#if pendingDecision === 'denied'}
 						<ProtectedIcon icon="loading" class="size-4 animate-spin motion-reduce:animate-none" />
 					{:else}

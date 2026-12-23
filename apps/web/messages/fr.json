@@ -572,7 +572,6 @@
 	"cli_authorize_load_failed": "La demande d’accès n’a pas pu être chargée",
 	"cli_authorize_decision_failed": "La demande d’accès n’a pas pu être mise à jour",
 	"cli_authorize_missing_code": "Ce lien d’autorisation est incomplet. Relancez la connexion dans l’application ou la CLI qui a demandé l’accès pour obtenir un nouveau lien.",
-	"cli_authorize_default_scope": "cli:full",
 	"cli_authorize_token_name": "Nom de l’accès",
 	"cli_authorize_current_workspace_description": "Limitez cette application à l’espace de travail sélectionné. Son accès cli:full peut toujours utiliser des actions de compte, mais pas les ressources d’Organisation.",
 	"cli_authorize_all_workspaces_description": "Permettez à cette application d’utiliser chaque espace de travail accessible, actuel ou futur. Les politiques SSO de l’Organisation et des jetons peuvent encore exclure certains espaces. Son accès cli:full peut aussi utiliser des actions de compte et d’Organisation. Les administrateurs de l’instance conservent les actions explicites de test de certification des fournisseurs.",

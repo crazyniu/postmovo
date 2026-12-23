@@ -609,7 +609,6 @@
 	"cli_authorize_load_failed": "Nie udało się wczytać tego żądania dostępu. Uruchom polecenie w terminalu ponownie, aby otrzymać nowy link.",
 	"cli_authorize_decision_failed": "Nie udało się zaktualizować tego żądania dostępu. Spróbuj ponownie lub rozpocznij nowe żądanie w terminalu.",
 	"cli_authorize_missing_code": "Ten link autoryzacyjny jest niekompletny. Rozpocznij logowanie ponownie w aplikacji lub CLI, które zażądały dostępu, aby otrzymać nowy link.",
-	"cli_authorize_default_scope": "cli:full",
 	"cli_authorize_token_name": "Nazwa dostępu",
 	"cli_authorize_current_workspace_description": "Ogranicz tę aplikację do wybranej przestrzeni roboczej. Dostęp cli:full nadal pozwala na działania na poziomie konta, ale nie na zasoby na poziomie organizacji.",
 	"cli_authorize_all_workspaces_description": "Zezwól tej aplikacji na korzystanie z każdej przestrzeni roboczej, do której ma dostęp teraz lub w przyszłości. Zasady SSO i tokenów organizacji mogą nadal wykluczać niektóre przestrzenie robocze. Dostęp cli:full pozwala też wykonywać działania na poziomie konta i organizacji. Administratorzy instancji zachowują jawne akcje testowe certyfikacji platform.",
