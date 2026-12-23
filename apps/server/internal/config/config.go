@@ -13,7 +13,6 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/openpost/backend/internal/legalpolicy"
 	"github.com/openpost/backend/internal/netguard"
 	"github.com/openpost/backend/internal/platform"
 )
@@ -34,9 +33,6 @@ const defaultDiagnosticsReceiverURL = "https://app.postmovo.com/api/v1/diagnosti
 
 type Config struct {
 	Zernio                   ZernioKey `json:"-"`
-	Edition                  string
-	AppE2EHostedSignup       bool
-	AppE2EDeliveryProjection bool
 	Port                     string
 	// DatabaseURL is the PostgreSQL database, from OPENPOST_DATABASE_URL or
 	// DATABASE_URL. Without it, self-hosted processes run the bundled
@@ -53,7 +49,6 @@ type Config struct {
 	ProxyAuthSecret        string
 	ProxyAuthWorkspaceName string
 	DisableRegistrations   bool
-	HostedWaitlistEnabled  bool
 	OAuthDCR               bool
 	MCPMode                string
 	PublicProfilesEnabled  bool
@@ -207,14 +202,6 @@ type Config struct {
 	PaddleEnvironment           string
 	PaddleClientToken           string
 	PaddleWebhookSecret         string
-	BillingDiscordWebhookURL    string
-	PaddleCheckoutReturnURL     string
-	PaddleFounderMonthlyPriceID string
-	PaddleFounderAnnualPriceID  string
-	PaddleTeamMonthlyPriceID    string
-	PaddleTeamAnnualPriceID     string
-	PaddleAgencyMonthlyPriceID  string
-	PaddleAgencyAnnualPriceID   string
 
 	encryptionKeyringLoadErr error
 
@@ -225,12 +212,11 @@ type Config struct {
 
 const (
 	minSecretLength         = 32
-	managedPostHogUIHostURL = "https://eu.posthog.com"
 )
 
 const (
-	EditionSelfHost = "selfhost"
-	EditionCloud    = "cloud"
+	// Edition is what the version endpoint and telemetry report.
+	Edition = "selfhost"
 
 	StorageDriverLocal = "local"
 	StorageDriverS3    = "s3"
@@ -249,27 +235,10 @@ func Load() *Config {
 	// (Vite's dev port) regardless of where the binary was actually
 	// deployed.
 	frontendURL := strings.TrimRight(getEnvWithFallbacks("OPENPOST_APP_URL", "http://localhost:8080", "OPENPOST_FRONTEND_URL"), "/")
-	edition := getEnvEnum("OPENPOST_EDITION", EditionSelfHost, EditionSelfHost, EditionCloud)
-	telemetryEnabledByDefault, telemetryEnvironment := telemetryDefaults(edition)
 	postHogAPIHost := strings.TrimRight(strings.TrimSpace(getEnvDefault("OPENPOST_POSTHOG_API_HOST", "")), "/")
-	postHogBrowserHost, postHogUIHost := postHogBrowserDefaults(edition, postHogAPIHost)
-	legalRequired := edition == EditionCloud
-	defaultTermsURL := ""
-	defaultPrivacyURL := ""
-	defaultTermsVersion := ""
-	defaultPrivacyVersion := ""
-	defaultSupportEmail := ""
 	encryptionKeyID, encryptionKeyIDErr := getEncryptionKeyringEnvDefault("OPENPOST_ENCRYPTION_KEY_ID", "")
-	if legalRequired {
-		defaultTermsURL = legalpolicy.TermsURL
-		defaultPrivacyURL = legalpolicy.PrivacyURL
-		defaultTermsVersion = legalpolicy.TermsVersion
-		defaultPrivacyVersion = legalpolicy.PrivacyVersion
-		defaultSupportEmail = "support@postmovo.com"
-	}
 
 	cfg := &Config{
-		Edition:                edition,
 		Port:                   getEnvWithFallbacks("OPENPOST_PORT", "8080"),
 		DatabaseURL:            getEnvWithFallbacks("OPENPOST_DATABASE_URL", "", "DATABASE_URL"),
 		JWTSecret:              getEnvWithFallbacks("OPENPOST_JWT_SECRET", "", "JWT_SECRET"),
@@ -277,10 +246,8 @@ func Load() *Config {
 		EncryptionKeyID:        strings.TrimSpace(encryptionKeyID),
 		ProxyAuthSecret:        getEnvDefault("OPENPOST_PROXY_AUTH_SECRET", ""),
 		ProxyAuthWorkspaceName: strings.TrimSpace(getEnvDefault("OPENPOST_PROXY_AUTH_WORKSPACE_NAME", "My Workspace")),
-		// Self-hosted registration closes after the first account unless the
-		// operator sets false; Hosted admission is governed by the waitlist.
-		DisableRegistrations:    getEnvBoolWithAliases(edition != EditionCloud, "OPENPOST_DISABLE_REGISTRATIONS"),
-		HostedWaitlistEnabled:   edition == EditionCloud && getEnvBoolWithAliases(true, "OPENPOST_HOSTED_WAITLIST_ENABLED"),
+		// Registration closes after the first account unless the operator sets false.
+		DisableRegistrations:    getEnvBoolWithAliases(true, "OPENPOST_DISABLE_REGISTRATIONS"),
 		OAuthDCR:                getEnvBoolWithAliases(false, "OPENPOST_OAUTH_DYNAMIC_REGISTRATION_ENABLED"),
 		MCPMode:                 getEnvEnum("OPENPOST_MCP_MODE", MCPModeDirect, MCPModeDirect, MCPModeSearch, MCPModeBoth),
 		PublicProfilesEnabled:   getEnvBoolWithAliases(true, "OPENPOST_PUBLIC_PROFILES_ENABLED"),
@@ -291,12 +258,12 @@ func Load() *Config {
 		LinkCountryDB:           strings.TrimSpace(getEnvDefault("OPENPOST_LINK_COUNTRY_DB", "")),
 		PublicURL:               strings.TrimRight(strings.TrimSpace(getEnvDefault("OPENPOST_PUBLIC_URL", "")), "/"),
 		UploadURL:               strings.TrimRight(strings.TrimSpace(getEnvDefault("OPENPOST_UPLOAD_URL", "")), "/"),
-		LegalAcceptanceRequired: getEnvBoolWithAliases(legalRequired, "OPENPOST_LEGAL_ACCEPTANCE_REQUIRED"),
-		TermsURL:                strings.TrimRight(getEnvDefault("OPENPOST_TERMS_URL", defaultTermsURL), "/"),
-		PrivacyURL:              strings.TrimRight(getEnvDefault("OPENPOST_PRIVACY_URL", defaultPrivacyURL), "/"),
-		TermsVersion:            getEnvDefault("OPENPOST_TERMS_VERSION", defaultTermsVersion),
-		PrivacyVersion:          getEnvDefault("OPENPOST_PRIVACY_VERSION", defaultPrivacyVersion),
-		SupportEmail:            getEnvDefault("OPENPOST_SUPPORT_EMAIL", defaultSupportEmail),
+		LegalAcceptanceRequired: getEnvBoolWithAliases(false, "OPENPOST_LEGAL_ACCEPTANCE_REQUIRED"),
+		TermsURL:                strings.TrimRight(getEnvDefault("OPENPOST_TERMS_URL", ""), "/"),
+		PrivacyURL:              strings.TrimRight(getEnvDefault("OPENPOST_PRIVACY_URL", ""), "/"),
+		TermsVersion:            getEnvDefault("OPENPOST_TERMS_VERSION", ""),
+		PrivacyVersion:          getEnvDefault("OPENPOST_PRIVACY_VERSION", ""),
+		SupportEmail:            getEnvDefault("OPENPOST_SUPPORT_EMAIL", ""),
 		AIAPIKey:                strings.TrimSpace(getEnvWithFallbacks("OPENPOST_AI_API_KEY", "", "OPENROUTER_API_KEY")),
 		AIBaseURL:               strings.TrimSpace(getEnvDefault("OPENPOST_AI_BASE_URL", "")),
 		FalAPIKey:               strings.TrimSpace(getEnvDefault("FAL_KEY", "")),
@@ -342,15 +309,15 @@ func Load() *Config {
 		DiagnosticsReceiverURL:       strings.TrimRight(strings.TrimSpace(getEnvDefault("OPENPOST_DIAGNOSTICS_RECEIVER_URL", defaultDiagnosticsReceiverURL)), "/"),
 		DiagnosticsIngestEnabled:     getEnvBoolWithAliases(false, "OPENPOST_DIAGNOSTICS_INGEST_ENABLED"),
 		DiagnosticsDiscordWebhookURL: strings.TrimSpace(getEnvDefault("OPENPOST_DIAGNOSTICS_DISCORD_WEBHOOK_URL", "")),
-		TelemetryEnabled:             getEnvBoolWithAliases(telemetryEnabledByDefault, "OPENPOST_TELEMETRY_ENABLED"),
+		TelemetryEnabled:             getEnvBoolWithAliases(false, "OPENPOST_TELEMETRY_ENABLED"),
 		GoogleAnalyticsID:            strings.TrimSpace(getEnvDefault("OPENPOST_GOOGLE_ANALYTICS_ID", "")),
 		PostHogProjectToken:          strings.TrimSpace(getEnvDefault("OPENPOST_POSTHOG_PROJECT_TOKEN", "")),
 		PostHogAPIHost:               postHogAPIHost,
 		PostHogBrowserHost: strings.TrimRight(strings.TrimSpace(
-			getEnvDefault("OPENPOST_POSTHOG_BROWSER_HOST", postHogBrowserHost),
+			getEnvDefault("OPENPOST_POSTHOG_BROWSER_HOST", postHogAPIHost),
 		), "/"),
-		PostHogUIHost:              strings.TrimRight(strings.TrimSpace(getEnvDefault("OPENPOST_POSTHOG_UI_HOST", postHogUIHost)), "/"),
-		TelemetryEnvironment:       strings.TrimSpace(getEnvDefault("OPENPOST_TELEMETRY_ENVIRONMENT", telemetryEnvironment)),
+		PostHogUIHost:              strings.TrimRight(strings.TrimSpace(getEnvDefault("OPENPOST_POSTHOG_UI_HOST", "")), "/"),
+		TelemetryEnvironment:       strings.TrimSpace(getEnvDefault("OPENPOST_TELEMETRY_ENVIRONMENT", Edition)),
 		ConnectorsFile:             strings.TrimSpace(os.Getenv("OPENPOST_CONNECTORS_FILE")),
 		OIDCIssuer:                 strings.TrimSpace(getEnvDefault("OPENPOST_OIDC_ISSUER", "")),
 		OIDCClientID:               strings.TrimSpace(getEnvDefault("OPENPOST_OIDC_CLIENT_ID", "")),
@@ -366,7 +333,7 @@ func Load() *Config {
 		SupabaseAuthURL:            strings.TrimRight(strings.TrimSpace(getEnvDefault("OPENPOST_AUTH_SUPABASE_URL", "")), "/"),
 		SupabaseAuthPublishableKey: strings.TrimSpace(getEnvDefault("OPENPOST_AUTH_SUPABASE_PUBLISHABLE_KEY", "")),
 
-		EmailVerificationRequired:  getEnvBoolWithAliases(edition == EditionCloud, "OPENPOST_EMAIL_VERIFICATION_REQUIRED"),
+		EmailVerificationRequired:  getEnvBoolWithAliases(false, "OPENPOST_EMAIL_VERIFICATION_REQUIRED"),
 		EmailProvider:              getEnvEnum("OPENPOST_EMAIL_PROVIDER", "", "smtp", "resend", "cloudflare"),
 		EmailFrom:                  strings.TrimSpace(getEnvDefault("OPENPOST_EMAIL_FROM", "")),
 		ResendAPIKey:               getEnvDefault("OPENPOST_RESEND_API_KEY", ""),
@@ -427,27 +394,17 @@ func Load() *Config {
 		S3PublicBaseURL:   strings.TrimRight(getEnvDefault("OPENPOST_S3_PUBLIC_BASE_URL", ""), "/"),
 		S3ForcePathStyle:  getEnvBoolWithAliases(false, "OPENPOST_S3_FORCE_PATH_STYLE"),
 
-		AppE2EHostedSignup:          getEnvBoolWithAliases(false, "OPENPOST_APP_E2E_HOSTED_SIGNUP"),
-		AppE2EDeliveryProjection:    getEnvBoolWithAliases(false, "OPENPOST_APP_E2E_DELIVERY_PROJECTION"),
 		PaddleAPIKey:                getEnvDefault("OPENPOST_PADDLE_API_KEY", ""),
 		PaddleAPIBaseURL:            strings.TrimRight(strings.TrimSpace(getEnvDefault("OPENPOST_PADDLE_API_BASE_URL", "")), "/"),
 		PaddleEnvironment:           strings.ToLower(strings.TrimSpace(getEnvDefault("OPENPOST_PADDLE_ENVIRONMENT", ""))),
 		PaddleClientToken:           getEnvDefault("OPENPOST_PADDLE_CLIENT_TOKEN", ""),
 		PaddleWebhookSecret:         getEnvDefault("OPENPOST_PADDLE_WEBHOOK_SECRET", ""),
-		BillingDiscordWebhookURL:    strings.TrimSpace(getEnvDefault("OPENPOST_BILLING_DISCORD_WEBHOOK_URL", "")),
-		PaddleCheckoutReturnURL:     strings.TrimSpace(getEnvDefault("OPENPOST_PADDLE_CHECKOUT_RETURN_URL", "")),
-		PaddleFounderMonthlyPriceID: getEnvDefault("OPENPOST_PADDLE_FOUNDER_MONTHLY_PRICE_ID", ""),
-		PaddleFounderAnnualPriceID:  getEnvDefault("OPENPOST_PADDLE_FOUNDER_ANNUAL_PRICE_ID", ""),
-		PaddleTeamMonthlyPriceID:    getEnvDefault("OPENPOST_PADDLE_TEAM_MONTHLY_PRICE_ID", ""),
-		PaddleTeamAnnualPriceID:     getEnvDefault("OPENPOST_PADDLE_TEAM_ANNUAL_PRICE_ID", ""),
-		PaddleAgencyMonthlyPriceID:  getEnvDefault("OPENPOST_PADDLE_AGENCY_MONTHLY_PRICE_ID", ""),
-		PaddleAgencyAnnualPriceID:   getEnvDefault("OPENPOST_PADDLE_AGENCY_ANNUAL_PRICE_ID", ""),
 	}
 	cfg.Zernio = ZernioKey{
 		WorkspaceID: strings.TrimSpace(getEnvDefault("OPENPOST_ZERNIO_WORKSPACE_ID", "")),
 		APIKey:      strings.TrimSpace(getEnvDefault("OPENPOST_ZERNIO_API_KEY", "")),
 	}
-	cfg.registrationsClosedByDefault = edition != EditionCloud && !envValueSet("OPENPOST_DISABLE_REGISTRATIONS")
+	cfg.registrationsClosedByDefault = !envValueSet("OPENPOST_DISABLE_REGISTRATIONS")
 	finalizeLoadedConfig(cfg, encryptionKeyIDErr)
 	return cfg
 }
@@ -509,7 +466,6 @@ func finalizeLoadedConfig(cfg *Config, encryptionKeyIDErr error) {
 	cfg.WorkflowsAIEnabled = getEnvBoolWithAliases(true, "OPENPOST_WORKFLOWS_AI_ENABLED")
 	cfg.WorkflowsAIMonthlyCalls = getEnvInt64("OPENPOST_WORKFLOWS_AI_MONTHLY_CALL_LIMIT", 1000)
 	cfg.CORSOrigins = buildCORSOrigins(
-		cfg.Edition,
 		cfg.FrontendURL,
 		getEnvWithFallbacks("OPENPOST_EXTRA_CORS_ORIGINS", "", "OPENPOST_CORS_EXTRA_ORIGINS"),
 	)
@@ -545,20 +501,6 @@ func loadLegacyMastodonServers(envName string, destination *[]MastodonServerConf
 		return
 	}
 	*destination = servers
-}
-
-func postHogBrowserDefaults(edition, apiHost string) (string, string) {
-	if edition == EditionCloud {
-		return apiHost, managedPostHogUIHostURL
-	}
-	return apiHost, ""
-}
-
-func telemetryDefaults(edition string) (bool, string) {
-	if edition == EditionCloud {
-		return true, "production"
-	}
-	return false, "selfhost"
 }
 
 func resolveMediaURL(mediaURL, publicURL string) string {
@@ -663,7 +605,7 @@ func providerRedirectURI(cfg *Config, provider string) string {
 	return redirects[provider]
 }
 
-func buildCORSOrigins(edition, frontendURL, extraRaw string) []string {
+func buildCORSOrigins(frontendURL, extraRaw string) []string {
 	origins := make([]string, 0, 6)
 	addOrigin := func(origin string) {
 		origin = strings.TrimRight(strings.TrimSpace(origin), "/")
@@ -679,19 +621,18 @@ func buildCORSOrigins(edition, frontendURL, extraRaw string) []string {
 	}
 
 	addOrigin(frontendURL)
-	if edition == EditionCloud && frontendURL == "https://app.postmovo.com" {
-		// The hosted marketing site reads the cached public GitHub count from the app API.
-		addOrigin("https://postmovo.com")
-	}
-	if edition != EditionCloud {
+	// `bun dev` serves the web app beside the API it calls.
+	if parsed, err := url.Parse(frontendURL); err == nil && isLocalHost(parsed.Hostname()) {
 		addOrigin("http://localhost:5173")
-		addOrigin("http://localhost")
-		addOrigin("https://localhost")
 	}
 	for _, origin := range strings.Split(extraRaw, ",") {
 		addOrigin(origin)
 	}
 	return origins
+}
+
+func isLocalHost(host string) bool {
+	return host == "localhost" || strings.HasSuffix(host, ".localhost") || host == "127.0.0.1" || host == "::1"
 }
 
 func parseStringList(raw string) []string {
@@ -776,9 +717,6 @@ func (c *Config) ValidateRuntime() error {
 	if err := c.validateProxyAuthentication(); err != nil {
 		return err
 	}
-	if err := validateBillingDiscordWebhookURL(c.BillingDiscordWebhookURL); err != nil {
-		return err
-	}
 	if _, err := platform.NormalizeDiscordPresenceStreamURL(c.DiscordPresenceStreamURL); err != nil {
 		return fmt.Errorf("OPENPOST_DISCORD_PRESENCE_STREAM_URL: %w", err)
 	}
@@ -786,68 +724,8 @@ func (c *Config) ValidateRuntime() error {
 		return err
 	}
 
-	if c.Edition != EditionCloud {
-		if strings.TrimSpace(c.DatabaseURL) == "" && !c.BundledPostgres {
-			return errors.New("OPENPOST_DATABASE_URL is required: set it to a PostgreSQL 17 database URL, or run the official container image, which bundles PostgreSQL")
-		}
-		return nil
-	}
-
-	missing := append(c.missingCloudDataPlaneConfig(), c.missingCloudManagedConfig()...)
-	missing = append(missing, c.invalidCloudImageCaptionConfig()...)
-	missing = append(missing, c.invalidCloudCORSConfig()...)
-	if len(missing) > 0 {
-		return fmt.Errorf("OPENPOST_EDITION=cloud requires: %s", strings.Join(missing, ", "))
-	}
-	return nil
-}
-
-func (c *Config) missingCloudManagedConfig() []string {
-	missing := append([]string{}, c.missingCloudBillingConfig()...)
-	missing = append(missing, c.missingCloudAccountConfig()...)
-	missing = append(missing, c.invalidCloudContentAIConfig()...)
-	missing = append(missing, c.invalidCloudDecisionAIConfig()...)
-	missing = append(missing, c.missingCloudTelemetryConfig()...)
-	missing = append(missing, c.invalidCloudUsageBudgetConfig()...)
-	return missing
-}
-
-// invalidCloudUsageBudgetConfig lists the provider budget and retention
-// settings that must not be negative.
-func (c *Config) invalidCloudUsageBudgetConfig() []string {
-	var invalid []string
-	for _, setting := range []struct {
-		name  string
-		value int64
-	}{
-		{"OPENPOST_X_MONTHLY_BUDGET_MICROUSD", c.XMonthlyBudgetMicrousd},
-		{"OPENPOST_X_POST_CREATE_COST_MICROUSD", c.XPostCreateCostMicrousd},
-		{"OPENPOST_X_POST_CREATE_WITH_URL_COST_MICROUSD", c.XPostCreateWithURLCostMicrousd},
-		{"OPENPOST_X_ENGAGEMENT_DAILY_READ_BUDGET", int64(c.XEngagementDailyReadBudget)},
-		{"OPENPOST_PROVIDER_USAGE_RETENTION_DAYS", int64(c.ProviderUsageRetentionDays)},
-	} {
-		if setting.value < 0 {
-			invalid = append(invalid, setting.name+" >= 0")
-		}
-	}
-	return invalid
-}
-
-func validateBillingDiscordWebhookURL(rawURL string) error {
-	rawURL = strings.TrimSpace(rawURL)
-	if rawURL == "" {
-		return nil
-	}
-	parsed, err := url.Parse(rawURL)
-	if err != nil || parsed.Scheme != "https" || parsed.User != nil || parsed.Hostname() == "" {
-		return fmt.Errorf("OPENPOST_BILLING_DISCORD_WEBHOOK_URL must be an HTTPS Discord webhook URL")
-	}
-	host := strings.ToLower(parsed.Hostname())
-	if host != "discord.com" && host != "discordapp.com" {
-		return fmt.Errorf("OPENPOST_BILLING_DISCORD_WEBHOOK_URL must use discord.com or discordapp.com")
-	}
-	if !strings.HasPrefix(parsed.EscapedPath(), "/api/webhooks/") {
-		return fmt.Errorf("OPENPOST_BILLING_DISCORD_WEBHOOK_URL must point to a Discord webhook")
+	if strings.TrimSpace(c.DatabaseURL) == "" && !c.BundledPostgres {
+		return errors.New("OPENPOST_DATABASE_URL is required: set it to a PostgreSQL 17 database URL, or run the official container image, which bundles PostgreSQL")
 	}
 	return nil
 }
@@ -858,9 +736,6 @@ func (c *Config) validateProxyAuthentication() error {
 	}
 	if err := secretError("OPENPOST_PROXY_AUTH_SECRET", c.ProxyAuthSecret); err != nil {
 		return err
-	}
-	if c.Edition == EditionCloud {
-		return errors.New("OPENPOST_PROXY_AUTH_SECRET is only supported with OPENPOST_EDITION=selfhost")
 	}
 	return nil
 }
@@ -924,56 +799,6 @@ func validateEncryptionKeyID(keyID string) error {
 	return nil
 }
 
-func (c *Config) missingCloudTelemetryConfig() []string {
-	missing := make([]string, 0, 5)
-	if !c.TelemetryEnabled {
-		missing = append(missing, "OPENPOST_TELEMETRY_ENABLED=true")
-	}
-	for key, value := range map[string]string{
-		"OPENPOST_POSTHOG_PROJECT_TOKEN": c.PostHogProjectToken,
-		"OPENPOST_POSTHOG_API_HOST":      c.PostHogAPIHost,
-		"OPENPOST_POSTHOG_BROWSER_HOST":  c.PostHogBrowserHost,
-		"OPENPOST_POSTHOG_UI_HOST":       c.PostHogUIHost,
-	} {
-		if strings.TrimSpace(value) == "" {
-			missing = append(missing, key)
-		}
-	}
-	sort.Strings(missing)
-	return missing
-}
-
-func (c *Config) invalidCloudImageCaptionConfig() []string {
-	if strings.TrimSpace(c.AIAPIKey) == "" {
-		return nil
-	}
-	var invalid []string
-	if c.ImageCaptionProvider != "azure/eu" {
-		invalid = append(invalid, "OPENPOST_IMAGE_CAPTION_PROVIDER=azure/eu")
-	}
-	if !c.ImageCaptionRequireZDR {
-		invalid = append(invalid, "OPENPOST_IMAGE_CAPTION_REQUIRE_ZDR=true")
-	}
-	return invalid
-}
-
-func (c *Config) invalidCloudContentAIConfig() []string {
-	if strings.TrimSpace(c.AIBaseURL) != "" {
-		return []string{"OPENPOST_AI_BASE_URL must be empty for Hosted OpenRouter routing"}
-	}
-	if strings.TrimSpace(c.AIAPIKey) == "" {
-		return nil
-	}
-	var invalid []string
-	if c.ContentAIProvider != "azure/eu" {
-		invalid = append(invalid, "OPENPOST_CONTENT_AI_PROVIDER=azure/eu")
-	}
-	if !c.ContentAIRequireZDR {
-		invalid = append(invalid, "OPENPOST_CONTENT_AI_REQUIRE_ZDR=true")
-	}
-	return invalid
-}
-
 // EffectiveDecisionModel returns the canonical decision model, falling back to
 // the legacy workflow decision field if only the legacy field was populated.
 func (c *Config) EffectiveDecisionModel() string {
@@ -999,11 +824,6 @@ func (c *Config) EffectiveDecisionProvider() string {
 	return ""
 }
 
-func isMovingDecisionModelAlias(model string) bool {
-	lower := strings.ToLower(strings.TrimSpace(model))
-	return lower == "latest" || strings.HasSuffix(lower, ":latest") || strings.HasSuffix(lower, "-latest") || strings.HasSuffix(lower, "/latest")
-}
-
 // EffectiveDecisionRequireZDR returns the explicit decision ZDR setting when
 // configured, otherwise inheriting ContentAIRequireZDR (including runtime
 // managed-setting overrides).
@@ -1014,33 +834,7 @@ func (c *Config) EffectiveDecisionRequireZDR() bool {
 	return c.DecisionAIRequireZDR || c.ContentAIRequireZDR
 }
 
-func (c *Config) invalidCloudDecisionAIConfig() []string {
-	if strings.TrimSpace(c.AIAPIKey) == "" || !c.DecisionAIEnabled {
-		return nil
-	}
-	var invalid []string
-	model := c.EffectiveDecisionModel()
-	if model == "" {
-		invalid = append(invalid, "OPENPOST_DECISION_MODEL")
-	} else if isMovingDecisionModelAlias(model) {
-		invalid = append(invalid, "OPENPOST_DECISION_MODEL must pin a tested model version instead of a moving latest alias")
-	}
-	if c.EffectiveDecisionProvider() == "" {
-		invalid = append(invalid, "OPENPOST_DECISION_AI_PROVIDER")
-	}
-	if !c.EffectiveDecisionRequireZDR() {
-		invalid = append(invalid, "OPENPOST_DECISION_AI_REQUIRE_ZDR=true")
-	}
-	return invalid
-}
-
 func (c *Config) ValidateManagedSettings() error {
-	if c.Edition == EditionCloud && strings.TrimSpace(c.ConnectorsFile) != "" {
-		return fmt.Errorf("operator-installed connectors are limited to self-hosted deployments")
-	}
-	if c.Edition == EditionCloud && len(c.AllowedPrivateCIDRs) > 0 {
-		return fmt.Errorf("allowed private networks are limited to self-hosted deployments")
-	}
 	if invalid := c.invalidAuthenticationConfig(); len(invalid) > 0 {
 		return fmt.Errorf("invalid authentication configuration: %s", strings.Join(invalid, ", "))
 	}
@@ -1048,45 +842,6 @@ func (c *Config) ValidateManagedSettings() error {
 		return fmt.Errorf("OPENPOST_DISABLE_TIKTOK_DIRECT_POST and OPENPOST_DISABLE_TIKTOK_INBOX_UPLOAD cannot both be true; TikTok needs at least one posting mode")
 	}
 	return validateAdminOnlyFeatures(c.AdminOnlyFeatures)
-}
-
-func (c *Config) missingCloudAccountConfig() []string {
-	missing := make([]string, 0, 12)
-	if !c.LegalAcceptanceRequired {
-		missing = append(missing, "OPENPOST_LEGAL_ACCEPTANCE_REQUIRED=true")
-	}
-	if !c.EmailVerificationRequired {
-		missing = append(missing, "OPENPOST_EMAIL_VERIFICATION_REQUIRED=true")
-	}
-	for key, value := range map[string]string{
-		"OPENPOST_TERMS_URL":       c.TermsURL,
-		"OPENPOST_PRIVACY_URL":     c.PrivacyURL,
-		"OPENPOST_TERMS_VERSION":   c.TermsVersion,
-		"OPENPOST_PRIVACY_VERSION": c.PrivacyVersion,
-		"OPENPOST_SUPPORT_EMAIL":   c.SupportEmail,
-	} {
-		if strings.TrimSpace(value) == "" {
-			missing = append(missing, key)
-		}
-	}
-	officialPolicy := map[string]struct {
-		configured string
-		expected   string
-	}{
-		"OPENPOST_TERMS_URL":       {configured: c.TermsURL, expected: legalpolicy.TermsURL},
-		"OPENPOST_PRIVACY_URL":     {configured: c.PrivacyURL, expected: legalpolicy.PrivacyURL},
-		"OPENPOST_TERMS_VERSION":   {configured: c.TermsVersion, expected: legalpolicy.TermsVersion},
-		"OPENPOST_PRIVACY_VERSION": {configured: c.PrivacyVersion, expected: legalpolicy.PrivacyVersion},
-	}
-	for key, policy := range officialPolicy {
-		configured := strings.TrimSpace(policy.configured)
-		expected := policy.expected
-		if configured != "" && configured != expected {
-			missing = append(missing, key+"="+expected)
-		}
-	}
-	sort.Strings(missing)
-	return missing
 }
 
 func (c *Config) invalidAuthenticationConfig() []string {
@@ -1143,90 +898,6 @@ func (c *Config) invalidEmailProviderConfig() []string {
 	return invalid
 }
 
-func (c *Config) missingCloudDataPlaneConfig() []string {
-	missing := make([]string, 0, 8)
-	if strings.TrimSpace(c.DatabaseURL) == "" {
-		missing = append(missing, "OPENPOST_DATABASE_URL")
-	}
-	if c.StorageDriver != StorageDriverS3 {
-		missing = append(missing, "OPENPOST_STORAGE_DRIVER=s3")
-	}
-	if strings.TrimSpace(c.S3Region) == "" {
-		missing = append(missing, "OPENPOST_S3_REGION")
-	}
-	if strings.TrimSpace(c.S3Bucket) == "" {
-		missing = append(missing, "OPENPOST_S3_BUCKET")
-	}
-	if strings.TrimSpace(c.S3AccessKeyID) == "" {
-		missing = append(missing, "OPENPOST_S3_ACCESS_KEY_ID")
-	}
-	if strings.TrimSpace(c.S3SecretAccessKey) == "" {
-		missing = append(missing, "OPENPOST_S3_SECRET_ACCESS_KEY")
-	}
-	if strings.TrimSpace(c.S3PublicBaseURL) == "" {
-		missing = append(missing, "OPENPOST_S3_PUBLIC_BASE_URL")
-	}
-	return missing
-}
-
-func (c *Config) missingCloudBillingConfig() []string {
-	missing := make([]string, 0, 16)
-	for _, required := range []struct {
-		value string
-		name  string
-	}{
-		{c.PaddleAPIKey, "OPENPOST_PADDLE_API_KEY"},
-		{c.PaddleEnvironment, "OPENPOST_PADDLE_ENVIRONMENT"},
-		{c.PaddleClientToken, "OPENPOST_PADDLE_CLIENT_TOKEN"},
-		{c.PaddleWebhookSecret, "OPENPOST_PADDLE_WEBHOOK_SECRET"},
-		{c.PaddleFounderMonthlyPriceID, "OPENPOST_PADDLE_FOUNDER_MONTHLY_PRICE_ID"},
-		{c.PaddleFounderAnnualPriceID, "OPENPOST_PADDLE_FOUNDER_ANNUAL_PRICE_ID"},
-		{c.PaddleTeamMonthlyPriceID, "OPENPOST_PADDLE_TEAM_MONTHLY_PRICE_ID"},
-		{c.PaddleTeamAnnualPriceID, "OPENPOST_PADDLE_TEAM_ANNUAL_PRICE_ID"},
-		{c.PaddleAgencyMonthlyPriceID, "OPENPOST_PADDLE_AGENCY_MONTHLY_PRICE_ID"},
-		{c.PaddleAgencyAnnualPriceID, "OPENPOST_PADDLE_AGENCY_ANNUAL_PRICE_ID"},
-	} {
-		if strings.TrimSpace(required.value) == "" {
-			missing = append(missing, required.name)
-		}
-	}
-	return append(missing, paddleCredentialIssues(c.PaddleEnvironment, c.PaddleAPIKey, c.PaddleClientToken)...)
-}
-
-func paddleCredentialIssues(environment, apiKey, clientToken string) []string {
-	var issues []string
-	switch environment {
-	case "":
-		return issues
-	case "sandbox":
-		if apiKey != "" && !strings.HasPrefix(apiKey, "pdl_sdbx_") {
-			issues = append(issues, "OPENPOST_PADDLE_API_KEY with pdl_sdbx_ prefix")
-		}
-		if clientToken != "" && !strings.HasPrefix(clientToken, "test_") {
-			issues = append(issues, "OPENPOST_PADDLE_CLIENT_TOKEN with test_ prefix")
-		}
-	case "production":
-		if apiKey != "" && !strings.HasPrefix(apiKey, "pdl_live_") {
-			issues = append(issues, "OPENPOST_PADDLE_API_KEY with pdl_live_ prefix")
-		}
-		if clientToken != "" && !strings.HasPrefix(clientToken, "live_") {
-			issues = append(issues, "OPENPOST_PADDLE_CLIENT_TOKEN with live_ prefix")
-		}
-	default:
-		issues = append(issues, "OPENPOST_PADDLE_ENVIRONMENT=sandbox|production")
-	}
-	return issues
-}
-
-func (c *Config) invalidCloudCORSConfig() []string {
-	for _, origin := range c.CORSOrigins {
-		if strings.TrimSpace(origin) == "*" {
-			return []string{"OPENPOST_EXTRA_CORS_ORIGINS without wildcard origins"}
-		}
-	}
-	return nil
-}
-
 // warnOnIgnoredPaddleVars detects bare PADDLE_* variables that look
 // configured but are never read by the backend. The backend only consumes
 // OPENPOST_PADDLE_* from the backend process environment. A root-level
@@ -1257,9 +928,6 @@ func ignoredBarePaddleVars() []string {
 			continue
 		}
 		if strings.HasPrefix(key, "OPENPOST_PADDLE_") {
-			continue
-		}
-		if strings.HasPrefix(key, "OPENPOST_APP_E2E_PADDLE_") {
 			continue
 		}
 		if strings.HasPrefix(key, "PADDLE_") {
@@ -1444,9 +1112,6 @@ func oauthRedirectFromFrontend(primary, alias, frontend, path string) string {
 // ResolveInstanceSecrets runs. Self-hosted instances may leave them unset
 // because they are generated on first start.
 func (c *Config) ValidateConfiguredSecrets() error {
-	if c.Edition == EditionCloud {
-		return validateBootstrapSecrets(c.JWTSecret, c.EncryptionKey)
-	}
 	return validateSecrets(c.JWTSecret, c.EncryptionKey, true)
 }
 
