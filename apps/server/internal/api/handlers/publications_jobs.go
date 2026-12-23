@@ -161,6 +161,11 @@ func (h *PublicationHandler) queuePublicationWithRunAtTx(
 	if err != nil {
 		return publicationEnqueueResult{}, err
 	}
+	if policyMode == publicationauth.PolicyScheduled {
+		if err := h.checkPlanSchedulingWithDB(ctx, tx, publicationID, runAt); err != nil {
+			return publicationEnqueueResult{}, err
+		}
+	}
 	previousRandomDelayMinutes := publication.RandomDelayMinutes
 	if policyMode == publicationauth.PolicyScheduled && !publication.ScheduledAt.IsZero() && runAt.Equal(publication.ScheduledAt) {
 		var randomDelayMinutes int

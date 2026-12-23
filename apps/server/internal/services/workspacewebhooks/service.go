@@ -256,22 +256,51 @@ func (s *Service) Deliveries(ctx context.Context, workspaceID, webhookID string,
 // Resend queues a delivery again.
 func (s *Service) Resend(ctx context.Context, workspaceID, deliveryID string) (models.WorkspaceWebhookDelivery, error) {
 	var delivery models.WorkspaceWebhookDelivery
-	err := s.db.NewSelect().Model(&delivery).
-		Where("id = ?", deliveryID).
-		Where("webhook_id IN (SELECT id FROM workspace_webhooks WHERE workspace_id = ?)", workspaceID).
-		Scan(ctx)
-	if errors.Is(err, sql.ErrNoRows) {
-		return delivery, ErrNotFound
-	}
-	if err != nil {
-		return delivery, err
-	}
-	err = s.db.RunInTx(ctx, nil, func(ctx context.Context, tx bun.Tx) error {
-		delivery.Status, delivery.UpdatedAt = StatusPending, s.now()
-		if _, err := tx.NewUpdate().Model(&delivery).Column("status", "updated_at").WherePK().Exec(ctx); err != nil {
+	err := s.db.RunInTx(ctx, nil, func(ctx context.Context, tx bun.Tx) error {
+		err := tx.NewSelect().Model(&delivery).
+			Where("id = ?", deliveryID).
+			Where("webhook_id IN (SELECT id FROM workspace_webhooks WHERE workspace_id = ?)", workspaceID).
+			For("UPDATE").Scan(ctx)
+		if errors.Is(err, sql.ErrNoRows) {
+			return ErrNotFound
+		}
+		if err != nil {
 			return err
 		}
-		return enqueueDelivery(ctx, tx, delivery.ID, s.now(), uuid.NewString())
+		var active []models.Job
+		if err := tx.NewSelect().Model(&active).Column("id", "status").
+			Where("type = ? AND scope_id = ? AND status IN (?, ?)", jobregistry.TypePostmovoWebhookDelivery,
+				deliveryID, jobregistry.StatusPending, jobregistry.StatusProcessing).
+			Order("id ASC").For("UPDATE").Scan(ctx); err != nil {
+			return err
+		}
+		waiting, sending := "", false
+		for _, job := range active {
+			if job.Status == jobregistry.StatusProcessing {
+				sending = true
+			} else {
+				waiting = job.ID
+			}
+		}
+		now := s.now()
+		// An attempt on its way keeps its record. The job queued after it finds
+		// the message delivered and stops, or sends it again.
+		if !sending {
+			delivery.Status, delivery.UpdatedAt = StatusPending, now
+			delivery.ResponseStatus, delivery.LastError, delivery.DeliveredAt = 0, "", time.Time{}
+			if _, err := tx.NewUpdate().Model(&delivery).
+				Column("status", "updated_at", "response_status", "last_error", "delivered_at").WherePK().Exec(ctx); err != nil {
+				return err
+			}
+		}
+		// A waiting job goes now, with all its attempts, instead of a second one.
+		if waiting != "" {
+			_, err := tx.NewUpdate().Model((*models.Job)(nil)).
+				Set("run_at = LEAST(run_at, ?)", now).Set("attempts = 0").
+				Where("id = ? AND status = ?", waiting, jobregistry.StatusPending).Exec(ctx)
+			return err
+		}
+		return enqueueDelivery(ctx, tx, delivery.ID, now, uuid.NewString())
 	})
 	return delivery, err
 }
@@ -405,7 +434,7 @@ func (s *Service) HandleJob(ctx context.Context, payload string) error {
 		return err
 	}
 	if !webhook.Enabled {
-		return s.finish(ctx, delivery.ID, StatusCancelled, 0, "the webhook is turned off")
+		return s.recordOutcome(ctx, webhook.ID, delivery, StatusCancelled, 0, "the webhook is turned off")
 	}
 	secret, err := s.encryptor.Decrypt(webhook.SecretEncrypted)
 	if err != nil {
@@ -413,19 +442,12 @@ func (s *Service) HandleJob(ctx context.Context, payload string) error {
 	}
 	status, sendErr := s.send(ctx, webhook.URL, secret, delivery)
 	if sendErr != nil {
-		s.recordFailure(ctx, webhook.ID, delivery.ID, status, sendErr.Error())
+		if err := s.recordOutcome(ctx, webhook.ID, delivery, StatusFailed, status, sendErr.Error()); err != nil {
+			return err
+		}
 		return sendErr
 	}
-	now := s.now()
-	if _, err := s.db.NewUpdate().Model((*models.WorkspaceWebhook)(nil)).
-		Set("consecutive_failures = 0").Set("last_delivery_at = ?", now).Where("id = ?", webhook.ID).Exec(ctx); err != nil {
-		return err
-	}
-	_, err = s.db.NewUpdate().Model((*models.WorkspaceWebhookDelivery)(nil)).
-		Set("status = ?", StatusDelivered).Set("attempt_count = attempt_count + 1").Set("response_status = ?", status).
-		Set("last_error = ''").Set("delivered_at = ?", now).Set("updated_at = ?", now).
-		Where("id = ?", delivery.ID).Exec(ctx)
-	return err
+	return s.recordOutcome(ctx, webhook.ID, delivery, StatusDelivered, status, "")
 }
 
 func (s *Service) send(ctx context.Context, endpoint, secret string, delivery models.WorkspaceWebhookDelivery) (int, error) {
@@ -452,18 +474,49 @@ func (s *Service) send(ctx context.Context, endpoint, secret string, delivery mo
 	return response.StatusCode, nil
 }
 
-func (s *Service) recordFailure(ctx context.Context, webhookID, deliveryID string, status int, message string) {
-	_ = s.finish(ctx, deliveryID, StatusFailed, status, message)
+// recordOutcome writes the delivery and the endpoint's counters together. A
+// failure counts only while the delivery is as it was loaded before the
+// network call; a message that arrived counts whatever else happened.
+func (s *Service) recordOutcome(ctx context.Context, webhookID string, delivery models.WorkspaceWebhookDelivery, status string, responseStatus int, message string) error {
 	var webhook models.WorkspaceWebhook
-	if err := s.db.NewUpdate().Model(&webhook).
-		Set("consecutive_failures = consecutive_failures + 1").Where("id = ?", webhookID).
-		Returning("*").Scan(ctx); err != nil {
-		return
+	err := s.db.RunInTx(ctx, nil, func(ctx context.Context, tx bun.Tx) error {
+		now := s.now()
+		query := tx.NewUpdate().Model((*models.WorkspaceWebhookDelivery)(nil)).
+			Set("status = ?", status).Set("response_status = ?", responseStatus).
+			Set("last_error = ?", message).Set("updated_at = ?", now).
+			Where("id = ?", delivery.ID)
+		if status == StatusDelivered {
+			query = query.Set("delivered_at = ?", now).Where("status <> ?", StatusDelivered)
+		} else {
+			query = query.Where("attempt_count = ? AND updated_at = ? AND status = ?", delivery.AttemptCount, delivery.UpdatedAt, delivery.Status)
+		}
+		if status == StatusFailed || status == StatusDelivered {
+			query = query.Set("attempt_count = attempt_count + 1")
+		}
+		result, err := query.Exec(ctx)
+		if err != nil {
+			return err
+		}
+		rows, err := result.RowsAffected()
+		if err != nil || rows == 0 {
+			return err
+		}
+		switch status {
+		case StatusFailed:
+			return tx.NewUpdate().Model(&webhook).Set("consecutive_failures = consecutive_failures + 1").
+				Where("id = ?", webhookID).Returning("*").Scan(ctx)
+		case StatusDelivered:
+			_, err := tx.NewUpdate().Model((*models.WorkspaceWebhook)(nil)).
+				Set("consecutive_failures = 0").Set("last_delivery_at = ?", now).Where("id = ?", webhookID).Exec(ctx)
+			return err
+		default:
+			return nil
+		}
+	})
+	if err == nil && webhook.ConsecutiveFailures == FailingAfter {
+		s.alertFailing(ctx, webhook, delivery.ID)
 	}
-	// Alert once per streak: exactly when it crosses the threshold.
-	if webhook.ConsecutiveFailures == FailingAfter {
-		s.alertFailing(ctx, webhook, deliveryID)
-	}
+	return err
 }
 
 func (s *Service) alertFailing(ctx context.Context, webhook models.WorkspaceWebhook, deliveryID string) {
@@ -487,17 +540,6 @@ func (s *Service) alertFailing(ctx context.Context, webhook models.WorkspaceWebh
 			log.Printf("[Webhooks] Failed to alert about failing webhook %s: %v", webhook.ID, err)
 		}
 	}
-}
-
-func (s *Service) finish(ctx context.Context, deliveryID, status string, responseStatus int, message string) error {
-	query := s.db.NewUpdate().Model((*models.WorkspaceWebhookDelivery)(nil)).
-		Set("status = ?", status).Set("response_status = ?", responseStatus).
-		Set("last_error = ?", message).Set("updated_at = ?", s.now()).Where("id = ?", deliveryID)
-	if status == StatusFailed {
-		query = query.Set("attempt_count = attempt_count + 1")
-	}
-	_, err := query.Exec(ctx)
-	return err
 }
 
 func newSecret() (string, error) {

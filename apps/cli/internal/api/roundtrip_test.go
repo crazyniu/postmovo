@@ -217,6 +217,7 @@ const fullPublicationFixture = `{
 			"settings": {"thread": false},
 			"status": "draft",
 			"schedule_override": "2026-07-06T11:00:00Z",
+			"published_at": "2026-07-06T11:00:05Z",
 			"delivery": {
 				"target_key": "x:handle",
 				"state": "pending",

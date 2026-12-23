@@ -173,6 +173,7 @@ type RenditionResponse struct {
 	OutputProfile    string                     `json:"output_profile"`
 	FormatLocked     bool                       `json:"format_locked"`
 	ScheduleOverride string                     `json:"schedule_override,omitempty"`
+	PublishedAt      string                     `json:"published_at,omitempty" doc:"When this destination went out"`
 	Body             string                     `json:"body"`
 	Title            string                     `json:"title"`
 	Description      string                     `json:"description"`

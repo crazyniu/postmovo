@@ -18497,6 +18497,10 @@
 					"publication_id": {
 						"type": "string"
 					},
+					"published_at": {
+						"description": "When this destination went out",
+						"type": "string"
+					},
 					"schedule_override": {
 						"type": "string"
 					},

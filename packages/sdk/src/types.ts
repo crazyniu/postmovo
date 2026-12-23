@@ -311,6 +311,8 @@ export interface PostVariant {
   output_profile?: string;
   format_locked?: boolean;
   schedule_override?: string;
+  /** When this account's version went out. */
+  published_at?: string;
   segments?: PostVariantSegment[];
   media?: MediaSummary[];
   delivery?: ProviderDelivery;

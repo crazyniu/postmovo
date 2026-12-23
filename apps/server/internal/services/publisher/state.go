@@ -140,6 +140,7 @@ func (s *Service) completeRendition(ctx context.Context, publication *models.Pub
 			Set("status = ?", models.RenditionStatusPublished).
 			Set("external_id = ?", externalID).
 			Set("external_url = ?", externalURL)).
+			Set("published_at = COALESCE(published_at, ?)", publishedAt).
 			Set("updated_at = ?", publishedAt).
 			Where("id = ?", rendition.ID).
 			Exec(ctx); err != nil {

@@ -18,6 +18,16 @@ const publicationCalendarOccurrenceSQL = `CASE
 	ELSE publication.scheduled_at
 END`
 
+// A post can have destinations on different days: a sent one sits where it
+// went out, any other at its own time or else the post's.
+const renditionCalendarOccurrenceSQL = `COALESCE(calendar_rendition.published_at, calendar_rendition.schedule_override, CASE
+	WHEN calendar_rendition.status IN ('published', 'failed') THEN COALESCE(publication.actual_run_at, publication.scheduled_at, publication.updated_at, publication.created_at)
+	ELSE publication.scheduled_at
+END)`
+
+// When a sent destination went out, for counts over renditions r and publications p.
+const renditionSentAtSQL = "COALESCE(r.published_at, r.schedule_override, p.actual_run_at, p.scheduled_at, r.updated_at)"
+
 type publicationListRange struct {
 	createdFrom    time.Time
 	createdBefore  time.Time
@@ -220,9 +230,23 @@ func publicationListQuery(
 				models.PublicationStatusFailed,
 			})).
 			Where("(publication.status <> ? OR publication.scheduled_at IS NOT NULL)", models.PublicationStatusDraft).
-			Where("(publication.status <> ? OR publication.failure_dismissed_at IS NULL)", models.PublicationStatusFailed).
-			Where(publicationCalendarOccurrenceSQL+" >= ?", ranges.calendarFrom).
-			Where(publicationCalendarOccurrenceSQL+" < ?", ranges.calendarBefore)
+			Where("(publication.status <> ? OR publication.failure_dismissed_at IS NULL)", models.PublicationStatusFailed)
+		// Match a destination in the window, not just the aggregate's earliest
+		// schedule. Keep the legacy fallback for posts without destinations.
+		occurrenceFilter := "EXISTS (SELECT 1 FROM renditions AS calendar_rendition WHERE calendar_rendition.publication_id = publication.id AND " +
+			renditionCalendarOccurrenceSQL + " >= ? AND " + renditionCalendarOccurrenceSQL + " < ?"
+		args := []any{ranges.calendarFrom, ranges.calendarBefore}
+		if platform := strings.TrimSpace(input.Platform); platform != "" {
+			occurrenceFilter += " AND calendar_rendition.platform = ?"
+			args = append(args, platform)
+		}
+		occurrenceFilter += ")"
+		if strings.TrimSpace(input.Platform) == "" {
+			occurrenceFilter += " OR (NOT EXISTS (SELECT 1 FROM renditions AS no_destination WHERE no_destination.publication_id = publication.id) AND " +
+				publicationCalendarOccurrenceSQL + " >= ? AND " + publicationCalendarOccurrenceSQL + " < ?)"
+			args = append(args, ranges.calendarFrom, ranges.calendarBefore)
+		}
+		query = query.Where("("+occurrenceFilter+")", args...)
 	}
 	return query
 }

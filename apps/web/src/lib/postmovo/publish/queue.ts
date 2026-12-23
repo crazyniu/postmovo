@@ -57,6 +57,21 @@ export function renditionTime(
 	return rendition.schedule_override || publication.scheduled_at || '';
 }
 
+// When one destination went out. A post's destinations can go out on different
+// days, so the post's own time only stands in where the destination has none.
+export function renditionSentTime(
+	publication: { scheduled_at?: string; actual_run_at?: string },
+	rendition: { schedule_override?: string; published_at?: string }
+): string {
+	return (
+		rendition.published_at ||
+		rendition.schedule_override ||
+		publication.actual_run_at ||
+		publication.scheduled_at ||
+		''
+	);
+}
+
 const dayFormatters = new Map<string, Intl.DateTimeFormat>();
 
 // The calendar day of an instant in a time zone, as YYYY-MM-DD.

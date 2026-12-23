@@ -197,6 +197,7 @@ type Rendition struct {
 	OutputProfile    string    `bun:"output_profile,notnull,default:''" json:"output_profile"`
 	FormatLocked     bool      `bun:"format_locked,notnull,default:false" json:"format_locked"`
 	ScheduleOverride time.Time `bun:"schedule_override,nullzero" json:"schedule_override,omitempty"`
+	PublishedAt      time.Time `bun:"published_at,nullzero" json:"published_at,omitempty"`
 	Body             string    `bun:",notnull,default:''" json:"body"`
 	Title            string    `bun:",notnull,default:''" json:"title"`
 	Description      string    `bun:",notnull,default:''" json:"description"`

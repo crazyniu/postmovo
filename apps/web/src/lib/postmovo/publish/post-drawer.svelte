@@ -49,6 +49,7 @@
 		dayInZone,
 		postText,
 		postVideo,
+		renditionSentTime,
 		renditionTime,
 		type Publication,
 		type Rendition
@@ -115,7 +116,7 @@
 		if (!publication) return '';
 		const at =
 			rendition.status === 'published' || rendition.status === 'failed'
-				? publication.actual_run_at || renditionTime(publication, rendition)
+				? renditionSentTime(publication, rendition)
 				: renditionTime(publication, rendition);
 		return formatDateTime(at);
 	}

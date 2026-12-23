@@ -19,6 +19,7 @@ type FixtureRendition = {
 	status: string;
 	social_account_id: string;
 	schedule_override?: string;
+	published_at?: string;
 };
 
 describe('Publish calendar', () => {
@@ -95,6 +96,34 @@ describe('Publish calendar', () => {
 			['slot', '2026-12-18T10:00:00Z']
 		]);
 		expect(days.get('2026-12-19')?.[0]).toMatchObject({ kind: 'post', status: 'queued' });
+	});
+
+	it('keeps a sent channel on the day it went out while another one still waits', () => {
+		const renditions: FixtureRendition[] = [
+			{
+				id: 'sent',
+				status: 'published',
+				social_account_id: 'ig',
+				published_at: '2026-12-15T09:00:30Z'
+			},
+			{ id: 'waiting', status: 'scheduled', social_account_id: 'yt' }
+		];
+		const days = calendarEntries({
+			timeZone: 'UTC',
+			publications: [
+				{
+					id: 'p1',
+					status: 'scheduled',
+					scheduled_at: '2026-12-17T09:00:00Z',
+					actual_run_at: '2026-12-17T09:00:00Z',
+					renditions
+				}
+			],
+			slots: []
+		});
+
+		expect(days.get('2026-12-15')?.[0]).toMatchObject({ status: 'published' });
+		expect(days.get('2026-12-17')?.[0]).toMatchObject({ status: 'queued' });
 	});
 
 	it('turns a day, hour and quarter into the instant in the workspace time zone', () => {

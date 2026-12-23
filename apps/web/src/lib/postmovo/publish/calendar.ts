@@ -3,6 +3,7 @@
 // networks it goes to.
 import {
 	dayInZone,
+	renditionSentTime,
 	renditionTime,
 	type FreeSlot,
 	type Publication,
@@ -15,7 +16,7 @@ export type CalendarStatus = 'queued' | 'draft' | 'published' | 'failed';
 export type CalendarFilter = 'all' | CalendarStatus;
 type CalendarRendition = Pick<
 	Rendition,
-	'id' | 'status' | 'social_account_id' | 'schedule_override'
+	'id' | 'status' | 'social_account_id' | 'schedule_override' | 'published_at'
 >;
 type CalendarPublication<R extends CalendarRendition> = {
 	id: string;
@@ -170,7 +171,7 @@ export function calendarEntries<
 			const at =
 				status === 'queued' || status === 'draft'
 					? renditionTime(publication, rendition)
-					: publication.actual_run_at || renditionTime(publication, rendition);
+					: renditionSentTime(publication, rendition);
 			if (!at) continue;
 			add({
 				kind: 'post',

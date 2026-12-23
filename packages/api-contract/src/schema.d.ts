@@ -15727,6 +15727,8 @@ export interface components {
             platform: string;
             profile: string;
             publication_id: string;
+            /** @description When this destination went out */
+            published_at?: string;
             schedule_override?: string;
             segments: components["schemas"]["RenditionSegmentResponse"][] | null;
             settings: {

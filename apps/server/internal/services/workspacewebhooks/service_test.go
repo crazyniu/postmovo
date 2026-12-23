@@ -209,3 +209,79 @@ func TestChannelDisconnectedReachesSubscribersOncePerBreak(t *testing.T) {
 	require.Contains(t, first.body, `"reason":"auth_expired"`)
 	require.Contains(t, (*got)[1].body, `"reason":"disconnected"`)
 }
+
+func TestResendKeepsOneWaitingJobAndLateAnswersKeepTheResult(t *testing.T) {
+	t.Parallel()
+	ctx := t.Context()
+	service, db, server, got := newTestService(t, http.StatusNoContent)
+	webhook, _, err := service.Create(ctx, "ws-1", "user-1", server.URL, []string{"post.published"})
+	require.NoError(t, err)
+	require.NoError(t, EnqueueEvent(ctx, db, models.PublicationLifecycleEvent{
+		ID: "event-1", WorkspaceID: "ws-1", Type: "published", CreatedAt: time.Now().UTC(),
+	}))
+	load := func() models.WorkspaceWebhookDelivery {
+		deliveries, err := service.Deliveries(ctx, "ws-1", webhook.ID, 0)
+		require.NoError(t, err)
+		require.Len(t, deliveries, 1)
+		return deliveries[0]
+	}
+	jobs := func() []models.Job {
+		var rows []models.Job
+		require.NoError(t, db.NewSelect().Model(&rows).
+			Where("type = ? AND scope_id = ?", "postmovo_webhook_delivery", load().ID).Order("status ASC").Scan(ctx))
+		return rows
+	}
+	deliveryID := load().ID
+
+	// A retry that waits its turn after some failures.
+	later := time.Now().UTC().Add(time.Hour)
+	_, err = db.NewUpdate().Model((*models.Job)(nil)).Set("attempts = 7").Set("run_at = ?", later).
+		Where("scope_id = ?", deliveryID).Exec(ctx)
+	require.NoError(t, err)
+	const requests = 10
+	start := make(chan struct{})
+	errs := make(chan error, requests)
+	for range requests {
+		go func() {
+			<-start
+			_, err := service.Resend(ctx, "ws-1", deliveryID)
+			errs <- err
+		}()
+	}
+	close(start)
+	for range requests {
+		require.NoError(t, <-errs)
+	}
+	waiting := jobs()
+	require.Len(t, waiting, 1, "resending at once keeps one job")
+	require.True(t, waiting[0].RunAt.Before(later))
+	require.Zero(t, waiting[0].Attempts)
+
+	// While that attempt is on its way, resending queues exactly one more.
+	sending := load()
+	_, err = db.NewUpdate().Model(&waiting[0]).Set("status = 'processing'").WherePK().Exec(ctx)
+	require.NoError(t, err)
+	for range 2 {
+		_, err = service.Resend(ctx, "ws-1", deliveryID)
+		require.NoError(t, err)
+	}
+	require.Len(t, jobs(), 2)
+	require.Equal(t, sending.UpdatedAt, load().UpdatedAt, "the attempt on its way keeps its record")
+
+	// It arrives although another attempt failed meanwhile; the queued job then
+	// has nothing left to send.
+	require.NoError(t, service.recordOutcome(ctx, webhook.ID, sending, StatusFailed, http.StatusBadGateway, "first answer"))
+	require.NoError(t, service.recordOutcome(ctx, webhook.ID, sending, StatusDelivered, http.StatusNoContent, ""))
+	require.NoError(t, service.HandleJob(ctx, waiting[0].Payload))
+	require.Empty(t, *got)
+
+	// A late failure changes neither the delivery nor the endpoint's streak.
+	require.NoError(t, service.recordOutcome(ctx, webhook.ID, sending, StatusFailed, http.StatusInternalServerError, "late failure"))
+	delivered := load()
+	require.Equal(t, StatusDelivered, delivered.Status)
+	require.Equal(t, http.StatusNoContent, delivered.ResponseStatus)
+	require.EqualValues(t, 2, delivered.AttemptCount)
+	stored, err := service.Get(ctx, "ws-1", webhook.ID)
+	require.NoError(t, err)
+	require.Zero(t, stored.ConsecutiveFailures)
+}
