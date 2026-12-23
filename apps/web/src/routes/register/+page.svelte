@@ -11,20 +11,10 @@
 	import { Label } from '@openpost/ui/components/label';
 	import PasswordField from '#lib/components/password-field.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
-	import PurchaseChoiceError from '#lib/components/purchase-choice-error.svelte';
 	import AuthShell from '#lib/postmovo/auth/auth-shell.svelte';
 	import AuthDivider from '#lib/postmovo/auth/auth-divider.svelte';
-	import HostedWaitlist from '#lib/components/hosted-waitlist.svelte';
 	import { m } from '#lib/paraglide/messages.js';
-	import { onboardingPathForPlan } from '#lib/billing.ts';
 	import { FREE_CHANNEL_LIMIT } from '#lib/postmovo/billing/plans.ts';
-	import PurchaseChoiceSummary from '#lib/components/purchase-choice-summary.svelte';
-	import {
-		applyPurchaseChoice,
-		resolvePurchaseChoice,
-		type PurchaseChoice,
-		type PurchaseChoiceErrorCode
-	} from '#lib/purchase-choice.ts';
 	import { safeSameOriginRedirect } from '#lib/redirects.ts';
 	import { captureTelemetryEvent } from '@openpost/telemetry';
 	import { onDestroy, onMount } from 'svelte';
@@ -57,11 +47,7 @@
 	// PostMovo fork: a Refer a Friend link's code waits here until the account exists.
 	captureReferral(page.url);
 	const passwordRegistrationAllowed = (configuration: AuthConfiguration | null) =>
-		Boolean(
-			configuration?.registration_enabled ||
-			(invitation && configuration) ||
-			(invitationToken && configuration && !configuration.waitlist_enabled)
-		);
+		Boolean(configuration && (configuration.registration_enabled || invitationToken));
 	let password = $state('');
 	let confirmPassword = $state('');
 	let error = $state('');
@@ -71,29 +57,15 @@
 	let authConfiguration = $state<AuthConfiguration | null>(null);
 	let configurationLoading = $state(true);
 	let invitationLoading = $state(Boolean(invitationToken));
-	let invitationLoad: Promise<void> = Promise.resolve();
 	let providerLoadError = $state(false);
 	let configurationLoadError = $state(false);
 	let oidcProviders = $state.raw<OIDCProvider[]>([]);
-	let purchaseChoice = $state.raw<PurchaseChoice | null>(null);
-	let purchaseChoiceLoading = $state(false);
-	let purchaseChoiceError = $state<PurchaseChoiceErrorCode | ''>('');
-	let purchaseChoiceRequestSequence = 0;
 	let registrationRequestSequence = 0;
 	let active = true;
 	// PostMovo: sign-up offers Google and email only.
 	const signupProviders = $derived(
 		oidcProviders.filter((provider) => provider.kind === 'oauth' && provider.id === 'google')
 	);
-	// An invitee joins an existing workspace, so no plan is chosen and the waitlist does not apply.
-	const purchaseChoiceNeeded = $derived(
-		Boolean(authConfiguration?.purchase_choice_required) && !invitation
-	);
-	// Hosted OIDC sign-up still needs a plan, so invitees use the password form.
-	const purchaseChoiceNeededForOidc = $derived(
-		Boolean(invitation) && Boolean(authConfiguration?.purchase_choice_required)
-	);
-	const hostedSignup = $derived(authConfiguration?.purchase_choice_required !== false);
 	const passwordLength = $derived(passwordCharacterCount(password));
 	const passwordHasMinimum = $derived(passwordLength >= PASSWORD_MIN_CHARACTERS);
 	const passwordsMatch = $derived(confirmPassword.length > 0 && confirmPassword === password);
@@ -111,14 +83,6 @@
 		error = '';
 		providerLoadError = false;
 		configurationLoadError = false;
-		if (
-			cachedConfiguration?.registration_enabled &&
-			cachedConfiguration.purchase_choice_required &&
-			!invitationToken &&
-			!purchaseChoiceLoading
-		) {
-			void loadPurchaseChoice();
-		}
 		try {
 			const results = await Promise.allSettled([
 				queryClient.fetchQuery(configurationOptions),
@@ -131,26 +95,14 @@
 				error = m.auth_config_load_failed();
 			} else if (configurationResult) {
 				authConfiguration = configurationResult;
-				if (
-					!passwordRegistrationAllowed(configurationResult) &&
-					!configurationResult.waitlist_enabled
-				) {
+				if (!passwordRegistrationAllowed(configurationResult)) {
 					error = m.auth_registration_disabled();
-				}
-				if (
-					configurationResult.registration_enabled &&
-					configurationResult.purchase_choice_required
-				) {
-					await invitationLoad;
-					if (!invitation && !purchaseChoiceLoading && !purchaseChoice && !purchaseChoiceError) {
-						await loadPurchaseChoice();
-					}
 				}
 			}
 
 			if (providerResult) oidcProviders = providerResult;
 			configurationLoadError = results[0].status === 'rejected';
-			providerLoadError = !authConfiguration?.waitlist_enabled && results[1].status === 'rejected';
+			providerLoadError = results[1].status === 'rejected';
 
 			if ((results[0].status === 'rejected' || providerLoadError) && !error) {
 				error = m.auth_config_load_failed();
@@ -162,47 +114,8 @@
 		}
 	}
 
-	async function loadPurchaseChoice() {
-		const requestSequence = ++purchaseChoiceRequestSequence;
-		const sourceURL = new URL(page.url.href);
-		const route = `${sourceURL.pathname}${sourceURL.search}`;
-		const isCurrentRequest = () =>
-			active &&
-			requestSequence === purchaseChoiceRequestSequence &&
-			`${window.location.pathname}${window.location.search}` === route;
-		purchaseChoiceLoading = true;
-		purchaseChoiceError = '';
-		try {
-			const result = await resolvePurchaseChoice(sourceURL.searchParams);
-			if (!isCurrentRequest()) return;
-			if (!result.choice) {
-				purchaseChoice = null;
-				purchaseChoiceError = result.errorCode ?? 'unavailable';
-				return;
-			}
-			purchaseChoice = result.choice;
-			const sourceHref = sourceURL.href;
-			const target = applyPurchaseChoice(sourceURL, result.choice);
-			if (target.href !== sourceHref) {
-				if (!isCurrentRequest()) return;
-				await goto(resolveAppPath(`${target.pathname}${target.search}`), {
-					replace: true,
-					reset: false
-				});
-			}
-		} catch {
-			if (!isCurrentRequest()) return;
-			purchaseChoice = null;
-			purchaseChoiceError = 'unavailable';
-		} finally {
-			if (active && requestSequence === purchaseChoiceRequestSequence) {
-				purchaseChoiceLoading = false;
-			}
-		}
-	}
-
 	onMount(() => {
-		invitationLoad = loadInvitation();
+		void loadInvitation();
 		void loadConfiguration();
 	});
 
@@ -218,23 +131,13 @@
 
 	onDestroy(() => {
 		active = false;
-		purchaseChoiceRequestSequence += 1;
 		registrationRequestSequence += 1;
 	});
 
 	function registrationTarget() {
 		const redirect = safeSameOriginRedirect(page.url, '');
 		if (redirect.startsWith('/invite?')) return redirect;
-		const planID = purchaseChoice?.plan_id ?? page.url.searchParams.get('plan');
-		const billingPeriod =
-			purchaseChoice?.billing_period ?? page.url.searchParams.get('billing_period');
-		const onboardingPath = onboardingPathForPlan(planID, billingPeriod);
-		const onboardingURL = new URL(onboardingPath || '/onboarding', page.url.href);
-		if (purchaseChoice) applyPurchaseChoice(onboardingURL, purchaseChoice);
-		const onboarding = `${onboardingURL.pathname}${onboardingURL.search}`;
-		if (!redirect) return onboarding;
-		const separator = onboarding.includes('?') ? '&' : '?';
-		return `${onboarding}${separator}redirect=${encodeURIComponent(redirect)}`;
+		return redirect ? `/onboarding?redirect=${encodeURIComponent(redirect)}` : '/onboarding';
 	}
 
 	function oidcReturnTarget() {
@@ -263,10 +166,6 @@
 			error = m.auth_registration_disabled();
 			return;
 		}
-		if (purchaseChoiceNeeded && !purchaseChoice) {
-			purchaseChoiceError ||= 'missing';
-			return;
-		}
 
 		if (password !== confirmPassword) {
 			error = m.auth_register_password_mismatch();
@@ -291,7 +190,6 @@
 		const requestSequence = ++registrationRequestSequence;
 		const route = `${window.location.pathname}${window.location.search}`;
 		const target = registrationTarget();
-		const selectedPurchaseChoice = purchaseChoice;
 		const isCurrentRequest = () =>
 			active &&
 			requestSequence === registrationRequestSequence &&
@@ -304,7 +202,6 @@
 			email,
 			password,
 			acceptedLegal,
-			purchaseChoiceToken: selectedPurchaseChoice?.token,
 			invitationToken: invitationToken || undefined
 		});
 		if (!isCurrentRequest()) return;
@@ -318,11 +215,6 @@
 				redirect: target,
 				delivery: result.emailDeliveryStatus ?? 'sent'
 			});
-			if (selectedPurchaseChoice) {
-				query.set('plan', selectedPurchaseChoice.plan_id);
-				query.set('billing_period', selectedPurchaseChoice.billing_period);
-				query.set('purchase_choice', selectedPurchaseChoice.token);
-			}
 			goto(resolveAppPath(`/verify-email?${query}`));
 		} else {
 			error = result.error || m.auth_register_failed();
@@ -333,19 +225,11 @@
 </script>
 
 <svelte:head>
-	<title
-		>{authConfiguration?.waitlist_enabled
-			? m.waitlist_title()
-			: hostedSignup
-				? m.auth_register_title()
-				: m.auth_register_selfhost_title()}</title
-	>
+	<title>{m.auth_register_title()}</title>
 </svelte:head>
 
 {#if (configurationLoading && !authConfiguration) || invitationLoading}
 	<AuthShell title={m.preview_sign_up()} logoHref="/" loading loadingLabel={m.common_loading()} />
-{:else if authConfiguration?.waitlist_enabled && !invitation}
-	<HostedWaitlist privacyURL={authConfiguration.privacy_url} loginHref={loginTarget()} />
 {:else}
 	<AuthShell
 		title={invitation
@@ -353,28 +237,11 @@
 			: m.preview_sign_up()}
 		description={invitation
 			? m.invite_register_description({ inviter: invitation.inviter_name })
-			: hostedSignup
+			: authConfiguration?.plans_enabled
 				? m.auth_register_description({ count: FREE_CHANNEL_LIMIT })
 				: undefined}
 		logoHref="/"
 	>
-		{#if invitation}
-			<!-- The inviter's workspace plan applies; the invitee picks none. -->
-		{:else if purchaseChoiceLoading}
-			<div
-				class="mb-4 flex items-center justify-center gap-2 rounded-lg border p-4 text-sm text-muted-foreground"
-				role="status"
-			>
-				<ProtectedIcon icon="loading" class="size-4 animate-spin motion-reduce:animate-none" />
-				{m.purchase_choice_loading()}
-			</div>
-		{:else if purchaseChoice}
-			<div class="mb-4">
-				<PurchaseChoiceSummary choice={purchaseChoice} />
-			</div>
-		{:else if authConfiguration?.purchase_choice_required && purchaseChoiceError}
-			<PurchaseChoiceError code={purchaseChoiceError} className="mb-4" />
-		{/if}
 		{#if error}
 			<InlineNotice tone={authConfiguration ? 'warning' : 'error'} message={error} class="mb-4">
 				{#snippet actions()}
@@ -391,13 +258,12 @@
 			</InlineNotice>
 		{/if}
 
-		{#if authConfiguration?.registration_enabled && signupProviders.length && !purchaseChoiceNeededForOidc}
+		{#if authConfiguration?.registration_enabled && signupProviders.length}
 			<AuthProviderButtons
 				providers={signupProviders}
 				returnPath={oidcReturnTarget()}
-				disabled={isLoading || purchaseChoiceLoading || (purchaseChoiceNeeded && !purchaseChoice)}
+				disabled={isLoading}
 				signup={true}
-				{purchaseChoice}
 				onstart={() => captureTelemetryEvent('signup started')}
 				onerror={(message) => (error = message)}
 			/>
@@ -482,8 +348,6 @@
 					configurationLoading ||
 					!authConfiguration ||
 					!passwordRegistrationAllowed(authConfiguration) ||
-					purchaseChoiceLoading ||
-					(purchaseChoiceNeeded && !purchaseChoice) ||
 					(Boolean(authConfiguration?.legal_acceptance_required) && !acceptedLegal)}
 				variant="focal"
 				class="mt-2 w-full gap-2"

@@ -24,7 +24,6 @@ function member(
 
 function access(workspace: Workspace, extra: Partial<SettingsAccess> = {}): SettingsAccess {
 	return {
-		hostedBilling: true,
 		workspace,
 		workspaceLoading: false,
 		ownsAnyOrganization: workspace.organization_role === 'owner',
@@ -116,14 +115,12 @@ describe('settings destinations by role', () => {
 		]);
 	});
 
-	it('offers Plans and billing on every edition', () => {
-		const owner = member('admin', 'owner');
-		// PostMovo fork: the hosted subscription page opens from Plans and billing.
-		expect(visible(access(owner, { hostedBilling: false }))).toContain('plans');
-		expect(visible(access(owner))).not.toContain('plan');
-		expect(normalizeSettingsTab('billing', access(owner))).toBe('plans');
-		expect(normalizeSettingsTab('plan', access(owner))).toBe('plan');
-		expect(normalizeSettingsTab('billing', access(owner, { hostedBilling: false }))).toBe('plans');
+	it('opens Plans and billing under its old names too', () => {
+		const owner = access(member('admin', 'owner'));
+		expect(visible(owner)).toContain('plans');
+		for (const name of ['plans', 'billing', 'plan', 'organization']) {
+			expect(normalizeSettingsTab(name, owner)).toBe('plans');
+		}
 	});
 });
 
@@ -153,7 +150,6 @@ describe('normalizeSettingsTab', () => {
 
 	it('hides workspace and Organization destinations when there is no workspace', () => {
 		const none: SettingsAccess = {
-			hostedBilling: true,
 			workspace: null,
 			workspaceLoading: false,
 			ownsAnyOrganization: false
@@ -164,7 +160,6 @@ describe('normalizeSettingsTab', () => {
 
 	it('keeps the requested destination while the workspace loads', () => {
 		const loading: SettingsAccess = {
-			hostedBilling: true,
 			workspace: null,
 			workspaceLoading: true,
 			ownsAnyOrganization: false

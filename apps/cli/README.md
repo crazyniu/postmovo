@@ -163,17 +163,7 @@ postmovo post hide-comment '<opaque-comment-id>'
 postmovo post delete-comment '<opaque-comment-id>' --confirm
 ```
 
-## Billing
-
-Inspect or start hosted billing flows for the active workspace:
-
-```sh
-postmovo billing status
-postmovo billing checkout founder
-postmovo billing portal
-```
-
-Useful diagnostics:
+## Diagnostics
 
 ```sh
 postmovo auth status

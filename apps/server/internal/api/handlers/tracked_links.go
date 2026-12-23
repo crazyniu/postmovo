@@ -88,8 +88,6 @@ func trackedLinkError(err error, fallback string) error {
 		return huma.Error404NotFound(err.Error())
 	case errors.Is(err, trackedlinks.ErrConflict):
 		return huma.Error409Conflict(err.Error())
-	case errors.Is(err, trackedlinks.ErrQuota):
-		return huma.NewError(http.StatusPaymentRequired, err.Error())
 	default:
 		return huma.Error500InternalServerError(fallback)
 	}

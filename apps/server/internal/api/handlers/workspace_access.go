@@ -202,22 +202,3 @@ func requireOrganizationAdminAccess(ctx context.Context, db bun.IDB, organizatio
 	}
 	return nil
 }
-
-func canAdministerOrganization(ctx context.Context, db bun.IDB, organizationID, userID string) (bool, error) {
-	allowed, err := organizationSSOAllowed(ctx, db, organizationID, userID)
-	if err != nil || !allowed {
-		return false, err
-	}
-	var member models.OrganizationMember
-	err = db.NewSelect().Model(&member).
-		Column("role").
-		Where("organization_id = ? AND user_id = ?", organizationID, userID).
-		Scan(ctx)
-	if errors.Is(err, sql.ErrNoRows) {
-		return false, nil
-	}
-	if err != nil {
-		return false, huma.Error500InternalServerError("failed to validate organization access")
-	}
-	return isOrganizationAdminRole(member.Role), nil
-}

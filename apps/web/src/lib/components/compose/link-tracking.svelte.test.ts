@@ -31,9 +31,6 @@ function harness(options: { hold?: boolean; domain?: string } = {}): Harness {
 				default_domain: options.domain ?? 'go.studio.example',
 				can_administer: true,
 				total: 0,
-				used: 0,
-				limit: 0,
-				domain_limit: 10,
 				cname: ''
 			}),
 			createLinks: async (_workspace, links, requestId) => {
@@ -181,9 +178,6 @@ it('stays quiet without a domain and explains the missing setup in Links', async
 		default_domain: '',
 		can_administer: false,
 		total: 0,
-		used: 0,
-		limit: 0,
-		domain_limit: 10,
 		cname: ''
 	});
 	show(state);

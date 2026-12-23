@@ -222,4 +222,4 @@ If the hostname changes, update your reverse proxy, provider callback URLs, and 
 - Test restores, not just backups.
 - Keep database and media snapshots reasonably aligned in time.
 - Protect backup copies of `.env`: encrypted provider tokens still depend on `OPENPOST_ENCRYPTION_KEY`.
-- In cloud mode, do not treat a database dump without matching media objects and secrets as a complete backup.
+- A database dump without the matching media objects and secrets is not a complete backup.

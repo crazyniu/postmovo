@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/openpost/backend/internal/models"
-	"github.com/openpost/backend/internal/services/entitlements"
 	"github.com/openpost/backend/internal/testdb"
 	"github.com/stretchr/testify/require"
 	"github.com/uptrace/bun"
@@ -71,7 +70,7 @@ func newTestService(t testing.TB, cfg Config) (*Service, *bun.DB, *fakeVerifier)
 }
 
 func sharedConfig() Config {
-	return Config{SharedHost: "opn.example.net", CNAME: "links.example.net", Hosted: true}
+	return Config{SharedHost: "opn.example.net", CNAME: "links.example.net"}
 }
 
 func activate(t *testing.T, service *Service, verifier *fakeVerifier, workspaceID, hostname string) {
@@ -134,8 +133,6 @@ func TestCreateIsAtomicIdempotentAndOrdered(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, library.Links, 1)
 	require.Equal(t, 1, library.Total)
-	require.Equal(t, 2, library.Used)
-	require.Equal(t, 5000, library.Limit)
 	require.Equal(t, "opn.example.net", library.DefaultDomain)
 	wildcard, err := service.Library(ctx, "ws-1", ListOptions{Query: "%"}, false)
 	require.NoError(t, err)
@@ -143,36 +140,6 @@ func TestCreateIsAtomicIdempotentAndOrdered(t *testing.T) {
 	other, err := service.Library(ctx, "ws-2", ListOptions{}, false)
 	require.NoError(t, err)
 	require.Empty(t, other.Links)
-}
-
-func TestHostedAllowanceIsMonthlyAndRejectsTheWholeBatch(t *testing.T) {
-	t.Parallel()
-	service, db, _ := newTestService(t, sharedConfig())
-	ctx := t.Context()
-	for _, statement := range []string{
-		`INSERT INTO tracked_link_addresses (domain, slug) SELECT 'opn.example.net', 'seed' || n FROM generate_series(1, 5000) AS n`,
-		`INSERT INTO tracked_links (id, workspace_id, domain, slug, destination, created_by, created_at)
-		 SELECT 'seed' || n, 'ws-1', 'opn.example.net', 'seed' || n, 'https://studio.example.com', 'user-1',
-		        CASE WHEN n = 1 THEN timestamptz '2026-11-30 23:59:59+00' ELSE timestamptz '2026-12-01 00:00:00+00' END
-		 FROM generate_series(1, 5000) AS n`,
-	} {
-		_, err := db.ExecContext(ctx, statement)
-		require.NoError(t, err)
-	}
-	one := TrackedLinkInput{Destination: "https://studio.example.com"}
-	_, err := service.Create(ctx, "ws-1", "user-1", "two", []TrackedLinkInput{one, one})
-	require.ErrorIs(t, err, ErrQuota)
-	_, err = service.Create(ctx, "ws-1", "user-1", "one", []TrackedLinkInput{one})
-	require.NoError(t, err)
-	_, err = service.Create(ctx, "ws-1", "user-1", "one", []TrackedLinkInput{one})
-	require.NoError(t, err, "a retry costs nothing")
-	_, err = service.Create(ctx, "ws-1", "user-1", "three", []TrackedLinkInput{one})
-	require.ErrorIs(t, err, ErrQuota)
-	_, err = service.Create(ctx, "ws-2", "user-1", "one", []TrackedLinkInput{one})
-	require.NoError(t, err, "each Workspace has its own allowance")
-	service.cfg.Hosted = false
-	_, err = service.Create(ctx, "ws-1", "user-1", "four", []TrackedLinkInput{one})
-	require.NoError(t, err)
 }
 
 func TestUpdateFencesRevisionAndLockedRouting(t *testing.T) {
@@ -272,36 +239,10 @@ func TestDomainActivationNeedsTXTCNAMEAndHTTPS(t *testing.T) {
 
 	library, err := service.Library(ctx, "ws-1", ListOptions{}, false)
 	require.NoError(t, err)
-	require.Equal(t, 10, library.DomainLimit)
 	require.Len(t, library.Domains, 2)
 	for _, domain := range library.Domains {
 		require.Empty(t, domain.Challenge, "only admins see the claim value")
 	}
-}
-
-func TestBrandedDomainAllowance(t *testing.T) {
-	t.Parallel()
-	cfg := sharedConfig()
-	service, db, verifier := newTestService(t, cfg)
-	ctx := t.Context()
-	manage := func(action, host string) error {
-		_, err := service.ManageDomain(ctx, "ws-1", "user-1", action, host)
-		return err
-	}
-	activate(t, service, verifier, "ws-1", "go.studio.example")
-	for i := 2; i <= 10; i++ {
-		require.NoError(t, manage("add", fmt.Sprintf("brand%d.studio.example", i)))
-	}
-	require.NoError(t, manage("add", "brand9.studio.example"), "retrying an existing claim at capacity")
-	require.ErrorIs(t, manage("add", "another.studio.example"), ErrConflict)
-	require.NoError(t, manage("disable", "brand5.studio.example"))
-	require.NoError(t, manage("add", "another.studio.example"))
-	require.ErrorIs(t, manage("add", "brand5.studio.example"), ErrConflict)
-	_, err := service.ManageDomain(ctx, "ws-2", "user-1", "add", "test.studio.example")
-	require.NoError(t, err)
-	cfg.Hosted = false
-	service = NewService(db, cfg)
-	require.NoError(t, manage("add", "brand5.studio.example"))
 }
 
 func TestDefaultDomainNeverFallsBackSilentlyAndSlugsAreNotReissued(t *testing.T) {
@@ -342,23 +283,14 @@ func TestDefaultDomainNeverFallsBackSilentlyAndSlugsAreNotReissued(t *testing.T)
 	require.ErrorIs(t, err, ErrConflict, "a new owner cannot take over a distributed URL")
 }
 
-func TestIssuanceGatesKeepExistingAddressesReadable(t *testing.T) {
+func TestStoppedIssuanceKeepsExistingAddressesReadable(t *testing.T) {
 	t.Parallel()
 	svc, db, _ := newTestService(t, sharedConfig())
 	input := []TrackedLinkInput{{Destination: "https://studio.example.com"}}
 	ctx := t.Context()
-	issued, err := svc.Create(ctx, "ws-1", "user-1", "first", input)
+	_, err := svc.Create(ctx, "ws-1", "user-1", "first", input)
 	require.NoError(t, err)
 	cfg := sharedConfig()
-	cfg.Plans = entitlements.NewCloudBootstrapService()
-	gated := NewService(db, cfg)
-	_, err = gated.Create(ctx, "ws-1", "user-1", "second", input)
-	require.ErrorIs(t, err, ErrQuota)
-	_, err = gated.ManageDomain(ctx, "ws-1", "user-1", "add", "go.studio.example")
-	require.ErrorIs(t, err, ErrQuota)
-	_, err = gated.Get(ctx, "ws-1", issued[0].ID)
-	require.NoError(t, err)
-	cfg.Plans = nil
 	cfg.StopSharedIssuance = true
 	stop := NewService(db, cfg)
 	_, err = stop.Create(ctx, "ws-1", "user-1", "third", input)

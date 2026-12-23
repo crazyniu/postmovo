@@ -93,7 +93,7 @@ const configuredApp: BrowserTelemetryConfig = {
   apiHost: "https://e.example.com/",
   uiHost: "https://eu.posthog.com/",
   environment: "test",
-  edition: "cloud",
+  edition: "selfhost",
   version: "1.2.3",
   revision: "abc123",
   surface: "app",

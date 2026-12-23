@@ -36,12 +36,6 @@
 		reauthGrant?: string;
 	}
 
-	export interface ReauthDeleteDialogActions {
-		reloadPreview: () => Promise<void>;
-		busy: boolean;
-		reportError: (message: string) => void;
-	}
-
 	type Security = components['schemas']['SecurityStatusOutputBody'];
 	type Identity = components['schemas']['OIDCIdentitySummary'];
 
@@ -72,10 +66,8 @@
 		fallbackPreviewError: string;
 		fallbackDeleteError: string;
 		contentClass?: string;
-		externalBusy?: boolean;
 		onDelete: (payload: ReauthDeletePayload) => void | boolean | Promise<void | boolean>;
 		preview?: Snippet;
-		extraBlockerActions?: Snippet<[ReauthDeleteDialogActions]>;
 		afterBlockers?: Snippet;
 	}
 
@@ -103,10 +95,8 @@
 		fallbackPreviewError,
 		fallbackDeleteError,
 		contentClass = 'sm:max-w-lg',
-		externalBusy = false,
 		onDelete,
 		preview,
-		extraBlockerActions,
 		afterBlockers
 	}: Props = $props();
 
@@ -138,10 +128,9 @@
 				? confirmText.trim().toLowerCase() === expected.trim().toLowerCase()
 				: confirmText === expected)
 	);
-	const busy = $derived(pending || externalBusy);
 	const canDelete = $derived(
 		!loading &&
-			!busy &&
+			!pending &&
 			(!usePreviewLoader || (previewReady && loadedEntityID === entityID)) &&
 			blockers.length === 0 &&
 			confirmMatches &&
@@ -250,7 +239,7 @@
 	}
 
 	function close() {
-		if (busy) return;
+		if (pending) return;
 		requestSequence += 1;
 		open = false;
 		loading = false;
@@ -332,9 +321,9 @@
 
 <Dialog.Root bind:open>
 	<Dialog.Content
-		aria-busy={loading || busy}
-		escapeKeydownBehavior={busy ? 'ignore' : 'close'}
-		interactOutsideBehavior={busy ? 'ignore' : 'close'}
+		aria-busy={loading || pending}
+		escapeKeydownBehavior={pending ? 'ignore' : 'close'}
+		interactOutsideBehavior={pending ? 'ignore' : 'close'}
 		showCloseButton={false}
 		class={contentClass}
 	>
@@ -357,15 +346,6 @@
 									{blocker.message}
 								</li>{/each}
 						</ul>
-						{#if extraBlockerActions}
-							{@render extraBlockerActions({
-								reloadPreview,
-								busy,
-								reportError: (message: string) => {
-									error = message;
-								}
-							})}
-						{/if}
 					</InlineNotice>
 				{/if}
 
@@ -401,7 +381,7 @@
 						bind:value={confirmText}
 						autocomplete="off"
 						placeholder={confirmPlaceholder || undefined}
-						disabled={busy || blockers.length > 0}
+						disabled={pending || blockers.length > 0}
 					/>
 				</div>
 
@@ -413,7 +393,7 @@
 							type="password"
 							bind:value={currentPassword}
 							autocomplete="current-password"
-							disabled={busy || blockers.length > 0}
+							disabled={pending || blockers.length > 0}
 						/>
 					</div>
 				{:else}
@@ -423,7 +403,7 @@
 		{/if}
 
 		<Dialog.Footer>
-			<Button variant="outline" class="w-full sm:w-auto" disabled={busy} onclick={close}>
+			<Button variant="outline" class="w-full sm:w-auto" disabled={pending} onclick={close}>
 				{m.common_cancel()}
 			</Button>
 			<Button
@@ -432,11 +412,11 @@
 				disabled={!canDelete}
 				onclick={deleteEntity}
 			>
-				{#if busy}<ProtectedIcon
+				{#if pending}<ProtectedIcon
 						icon="loading"
 						class="size-4 animate-spin motion-reduce:animate-none"
 					/>{/if}
-				{busy && pendingButtonLabel ? pendingButtonLabel : confirmButtonLabel}
+				{pending && pendingButtonLabel ? pendingButtonLabel : confirmButtonLabel}
 			</Button>
 		</Dialog.Footer>
 	</Dialog.Content>

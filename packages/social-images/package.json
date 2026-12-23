@@ -20,8 +20,5 @@
       "types": "./src/postmovo-openapi.d.ts",
       "default": "./src/postmovo-openapi.js"
     }
-  },
-  "dependencies": {
-    "@openpost/plan-catalog": "workspace:*"
   }
 }

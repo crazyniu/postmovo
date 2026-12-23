@@ -13,23 +13,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { safeSameOriginRedirect } from '#lib/redirects.ts';
 	import { auth } from '#lib/stores/auth.ts';
-	import PurchaseChoiceSummary from '#lib/components/purchase-choice-summary.svelte';
-	import PurchaseChoiceError from '#lib/components/purchase-choice-error.svelte';
-	import {
-		copyPurchaseChoice,
-		resolvePurchaseChoice,
-		type PurchaseChoice,
-		type PurchaseChoiceErrorCode
-	} from '#lib/purchase-choice.ts';
 	import { onMount } from 'svelte';
-	import type { AuthConfiguration } from '#lib/api/client.ts';
-	import {
-		authConfigurationQueryOptions,
-		authQueryKeys,
-		OpenPostQueryError
-	} from '@openpost/query-catalog';
-	import { authQueryAPI } from '#lib/query/auth.ts';
-	import { queryClient } from '#lib/query/client.ts';
 
 	let challengeID = $state(page.url.searchParams.get('challenge') ?? '');
 	let email = $state(page.url.searchParams.get('email') ?? '');
@@ -40,28 +24,16 @@
 	let isVerifying = $state(false);
 	let isResending = $state(false);
 	let resendSeconds = $state(page.url.searchParams.get('delivery') === 'sent' ? 60 : 0);
-	let purchaseChoice = $state.raw<PurchaseChoice | null>(null);
-	let purchaseChoiceRequired = $state(false);
-	let purchaseContextLoading = $state(true);
-	let purchaseChoiceError = $state<PurchaseChoiceErrorCode | ''>('');
-	let configurationBackgroundError = $state('');
 	let verificationRequestSequence = 0;
 	let resendRequestSequence = 0;
-	let purchaseContextRequestSequence = 0;
 	let active = true;
-	const canVerify = $derived(
-		challengeID.length > 0 &&
-			/^\d{6}$/.test(code) &&
-			!purchaseContextLoading &&
-			(!purchaseChoiceRequired || Boolean(purchaseChoice))
-	);
+	const canVerify = $derived(challengeID.length > 0 && /^\d{6}$/.test(code));
 
 	const description = $derived(
 		challengeID && email ? m.auth_verify_email_description({ email }) : undefined
 	);
 
 	onMount(() => {
-		void loadPurchaseContext();
 		const timer = window.setInterval(() => {
 			if (resendSeconds > 0) resendSeconds -= 1;
 		}, 1000);
@@ -70,75 +42,8 @@
 			window.clearInterval(timer);
 			verificationRequestSequence += 1;
 			resendRequestSequence += 1;
-			purchaseContextRequestSequence += 1;
 		};
 	});
-
-	async function loadPurchaseContext() {
-		const requestSequence = ++purchaseContextRequestSequence;
-		const route = `${window.location.pathname}${window.location.search}`;
-		const isCurrentRequest = () =>
-			active &&
-			requestSequence === purchaseContextRequestSequence &&
-			`${window.location.pathname}${window.location.search}` === route;
-		const configurationOptions = authConfigurationQueryOptions(authQueryAPI);
-		const cachedConfiguration = queryClient.getQueryData<AuthConfiguration>(
-			authQueryKeys.configuration()
-		);
-		purchaseContextLoading = cachedConfiguration === undefined;
-		error = '';
-		configurationBackgroundError = '';
-		purchaseChoiceError = '';
-		try {
-			if (cachedConfiguration) {
-				await applyPurchaseConfiguration(cachedConfiguration, isCurrentRequest);
-				if (!isCurrentRequest()) return;
-				purchaseContextLoading = false;
-			}
-			const configuration = await queryClient.fetchQuery(configurationOptions);
-			if (!isCurrentRequest()) return;
-			await applyPurchaseConfiguration(configuration, isCurrentRequest);
-		} catch (cause) {
-			if (!isCurrentRequest()) return;
-			if (cause instanceof OpenPostQueryError && (cause.status === 401 || cause.status === 403)) {
-				queryClient.removeQueries({
-					queryKey: configurationOptions.queryKey,
-					exact: true
-				});
-				error = m.auth_config_load_failed();
-			} else if (cachedConfiguration) {
-				configurationBackgroundError = m.auth_config_load_failed();
-			} else {
-				error = m.auth_config_load_failed();
-			}
-		} finally {
-			if (isCurrentRequest()) purchaseContextLoading = false;
-		}
-	}
-
-	async function applyPurchaseConfiguration(
-		configuration: AuthConfiguration,
-		isCurrentRequest: () => boolean
-	) {
-		if (!isCurrentRequest()) return;
-		// Accepting an invitation joins an existing workspace, so no plan is chosen.
-		const invitedSignup = safeSameOriginRedirect(page.url, '').startsWith('/invite?');
-		purchaseChoiceRequired = (configuration.purchase_choice_required ?? false) && !invitedSignup;
-		const hasPurchaseParams = ['plan', 'billing_period', 'purchase_choice'].some((key) =>
-			page.url.searchParams.has(key)
-		);
-		if (!purchaseChoiceRequired && !hasPurchaseParams) return;
-		try {
-			const result = await resolvePurchaseChoice(page.url.searchParams);
-			if (!isCurrentRequest()) return;
-			purchaseChoice = result.choice ?? null;
-			purchaseChoiceError = result.choice ? '' : (result.errorCode ?? 'unavailable');
-		} catch {
-			if (!isCurrentRequest()) return;
-			purchaseChoice = null;
-			purchaseChoiceError = 'unavailable';
-		}
-	}
 
 	async function verify(event: SubmitEvent) {
 		event.preventDefault();
@@ -205,7 +110,6 @@
 			delivery: deliveryStatus,
 			redirect: safeSameOriginRedirect(sourceURL)
 		});
-		copyPurchaseChoice(sourceURL.searchParams, query);
 		if (!isCurrentRequest()) return;
 		await goto(resolveAppPath(`/verify-email?${query}`), {
 			replace: true,
@@ -230,43 +134,11 @@
 			>{m.auth_verify_email_back_to_login()}</Button
 		>
 	{:else}
-		{#if purchaseContextLoading}
-			<div
-				class="mb-4 flex items-center justify-center gap-2 rounded-lg border p-4 text-sm text-muted-foreground"
-				role="status"
-			>
-				<ProtectedIcon icon="loading" class="size-4 animate-spin motion-reduce:animate-none" />
-				{m.purchase_choice_loading()}
-			</div>
-		{:else if purchaseChoice}
-			<div class="mb-4">
-				<PurchaseChoiceSummary choice={purchaseChoice} />
-			</div>
-		{:else if purchaseChoiceRequired && purchaseChoiceError}
-			<PurchaseChoiceError code={purchaseChoiceError} className="mb-4" />
-		{/if}
 		{#if deliveryStatus === 'failed'}
 			<InlineNotice tone="warning" message={m.auth_verify_email_delivery_failed()} class="mb-4" />
 		{/if}
-		{#if configurationBackgroundError}
-			<InlineNotice tone="warning" message={configurationBackgroundError} class="mb-4">
-				{#snippet actions()}
-					<Button variant="outline" size="sm" onclick={() => void loadPurchaseContext()}>
-						{m.common_retry()}
-					</Button>
-				{/snippet}
-			</InlineNotice>
-		{/if}
 		{#if error}
-			<InlineNotice tone="error" message={error} class="mb-4">
-				{#snippet actions()}
-					{#if error === m.auth_config_load_failed()}
-						<Button variant="outline" size="sm" onclick={() => void loadPurchaseContext()}>
-							{m.common_retry()}
-						</Button>
-					{/if}
-				{/snippet}
-			</InlineNotice>
+			<InlineNotice tone="error" message={error} class="mb-4" />
 		{:else if notice}
 			<InlineNotice tone="success" message={notice} class="mb-4" />
 		{/if}

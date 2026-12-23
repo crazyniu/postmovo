@@ -788,21 +788,15 @@ export interface LinkDomain {
   /** Run by the PostMovo installation for every workspace. */
   shared: boolean;
 }
-/** A page of tracked links with domains and the monthly allowance. */
+/** A page of tracked links with domains. */
 export interface TrackedLinkLibrary {
   links: TrackedLink[];
   domains: LinkDomain[];
   /** Hostname for new links. Empty when none is ready. */
   default_domain: string;
-  /** Active and pending branded domains per workspace. 0 means unlimited. */
-  domain_limit: number;
   can_administer: boolean;
   /** Links matching the search. */
   total: number;
-  /** Links created this UTC month. */
-  used: number;
-  /** Links allowed per UTC month. 0 means unlimited. */
-  limit: number;
   /** CNAME target for a branded domain. Empty when there is none. */
   cname: string;
 }

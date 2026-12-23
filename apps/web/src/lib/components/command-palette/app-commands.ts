@@ -25,7 +25,6 @@ import { postmovoCommands } from '#lib/postmovo/commands.ts';
 export interface AppCommandContext {
 	/** The signed-in shell renders Preferences and Feedback; editor routes do not. */
 	shellDialogs: () => boolean;
-	showHostedBilling: boolean;
 	unsavedChanges: UnsavedChangesContext | null;
 }
 
@@ -167,7 +166,6 @@ export function createAppCommandProvider(context: AppCommandContext): CommandPro
 			},
 			...getSettingsDestinations({
 				hiddenAreas: cachedHiddenAreas(),
-				hostedBilling: context.showHostedBilling,
 				workspace,
 				workspaceLoading: workspaceCtx.loading,
 				ownsAnyOrganization: ownsAnyOrganization(workspaceCtx.workspaces)

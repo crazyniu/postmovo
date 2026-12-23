@@ -29,7 +29,6 @@ It is for operators; how to use the product is in the [guides](https://postmovo.
 
 ## Self-Hosted Storage
 
-- [ ] Keep `OPENPOST_EDITION=selfhost` or leave it unset.
 - [ ] Use the bundled PostgreSQL and local storage, or set `OPENPOST_DATABASE_URL` to your own PostgreSQL 17.
 - [ ] Persist `/data`, which holds the bundled PostgreSQL in `/data/postgres`.
 - [ ] Persist the local media directory, usually `/data/media`.
@@ -37,31 +36,12 @@ It is for operators; how to use the product is in the [guides](https://postmovo.
 - [ ] Back up the database, media files, and secrets together. Stop the container before copying `/data/postgres`.
 - [ ] Run at least one test restore before relying on the backup.
 
-## Hosted Service Operators
+## Selling plans
 
-- [ ] Set `OPENPOST_EDITION=cloud`.
-- [ ] Set `OPENPOST_DATABASE_URL` to the production Postgres URL.
-- [ ] Set `OPENPOST_STORAGE_DRIVER=s3`.
-- [ ] Set `OPENPOST_S3_REGION`, `OPENPOST_S3_BUCKET`, `OPENPOST_S3_ACCESS_KEY_ID`, and `OPENPOST_S3_SECRET_ACCESS_KEY`.
-- [ ] Set `OPENPOST_S3_PUBLIC_BASE_URL` to a stable public media origin.
-- [ ] Verify the S3 bucket lifecycle policy and object access model before launch.
-- [ ] Set `OPENPOST_PADDLE_API_KEY`, `OPENPOST_PADDLE_ENVIRONMENT=production`, `OPENPOST_PADDLE_CLIENT_TOKEN`, `OPENPOST_PADDLE_WEBHOOK_SECRET`, and `OPENPOST_PADDLE_CHECKOUT_RETURN_URL`.
-- [ ] Set `OPENPOST_BILLING_DISCORD_WEBHOOK_URL_FILE` to the encrypted Discord webhook when maintainer billing notifications are enabled.
-- [ ] Set the monthly and annual `OPENPOST_PADDLE_<PLAN>_<PERIOD>_PRICE_ID` values for Solo (`FOUNDER`), Team, and Agency.
-- [ ] Confirm the production API key and client token have live prefixes; never deploy sandbox credentials to the Hosted service.
-- [ ] Configure Paddle to send customer, subscription, and transaction lifecycle events to `/api/v1/billing/paddle/webhook`; send a signed test event and confirm it is stored once, reconciled through the billing job, and produces one Discord embed when billing notifications are enabled.
-- [ ] Set the minimum and maximum quantity to `1` for every Paddle plan price so buyers cannot add duplicate copies of a workspace subscription.
-- [ ] Before upgrading from Whop billing, migrate every active customer to Paddle and confirm the Paddle subscription is reconciled locally. Historical Whop rows do not grant entitlements after the upgrade.
-- [ ] Complete an embedded checkout smoke: plan and period selection, $0 trial start, return to OpenPost, local `trialing` status, and billing management URL.
-- [ ] Confirm a new hosted user can create the bootstrap workspace and is blocked from extra workspaces before checkout.
-- [ ] Confirm team invitations are blocked once active members plus pending invites reach the plan limit.
-- [ ] Configure one EU PostHog production project for the app, backend, marketing site, and documentation; use separate staging and development projects.
-- [ ] Enable stateful cookieless server hashing; keep raw-IP discard on after approved persistent-event country and bot enrichment; remove city, region, coordinates, postal code, and accuracy-radius properties; set event retention to no more than 12 months.
-- [ ] Keep broad autocapture, session replay, heatmaps, surveys, dead clicks, console capture, network timing and bodies, and automatic browser exception capture disabled; enable only CLS, FCP, INP, and LCP Web Vitals.
-- [ ] Set the PostHog project token and server, browser, and UI hosts; keep the personal API key only in CI source-map upload secrets.
-- [ ] Verify `GET /api/v1/telemetry/config` exposes only the browser-safe project token and ingestion configuration.
-- [ ] Verify undecided and fully off browsers send no optional events; persistent events keep cross-subdomain identity and country without raw IP; cookieless events stay personless with no geography or browser correlation headers.
-- [ ] Verify a browser intent event, a server outcome event, and one sanitized test exception arrive without content, credentials, email, names, query strings, raw URLs, or precise location properties.
+- [ ] Set `POSTMOVO_PLANS=on`.
+- [ ] Set `OPENPOST_PADDLE_API_KEY`, `OPENPOST_PADDLE_ENVIRONMENT=production`, `OPENPOST_PADDLE_CLIENT_TOKEN` and `OPENPOST_PADDLE_WEBHOOK_SECRET`. Never use sandbox credentials in production.
+- [ ] Send Paddle's subscription and transaction events to `/api/v1/plans/paddle/webhook`, and set `/subscribe` as the default payment link.
+- [ ] Buy a plan, change its channel count, cancel it and open an invoice.
 
 ## Providers
 

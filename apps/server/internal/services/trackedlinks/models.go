@@ -12,7 +12,6 @@ var (
 	ErrInvalid  = errors.New("invalid tracked link request")
 	ErrConflict = errors.New("tracked link conflict")
 	ErrNotFound = errors.New("tracked link not found")
-	ErrQuota    = errors.New("tracked link allowance reached")
 )
 
 // requestError carries a message that is safe to show beside its kind.
@@ -85,11 +84,8 @@ type TrackedLinkLibrary struct {
 	Links         []TrackedLink `json:"links" nullable:"false"`
 	Domains       []LinkDomain  `json:"domains" nullable:"false"`
 	DefaultDomain string        `json:"default_domain" doc:"Hostname for new links. Empty when none is ready"`
-	DomainLimit   int           `json:"domain_limit" doc:"Active and pending branded domains per Workspace. 0 means unlimited"`
 	CanAdminister bool          `json:"can_administer"`
 	Total         int           `json:"total" doc:"Links matching the search"`
-	Used          int           `json:"used" doc:"Links created this UTC month"`
-	Limit         int           `json:"limit" doc:"Links this Workspace can create per UTC month. 0 means unlimited"`
 	CNAME         string        `json:"cname" doc:"CNAME target for a branded domain. Empty when the installation has none"`
 }
 

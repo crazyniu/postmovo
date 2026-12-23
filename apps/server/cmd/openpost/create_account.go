@@ -18,7 +18,6 @@ import (
 type createAccountCommand struct {
 	email        string
 	passwordFile string
-	plan         string
 	workspace    string
 	timezone     string
 	displayName  string
@@ -30,8 +29,7 @@ func parseCreateAccountCommand(args []string) (*createAccountCommand, error) {
 	command := &createAccountCommand{}
 	flags.StringVar(&command.email, "email", "", "account email address")
 	flags.StringVar(&command.passwordFile, "password-file", "", "file holding the initial password")
-	flags.StringVar(&command.plan, "plan", "", "plan override: founder, team, or agency")
-	flags.StringVar(&command.workspace, "workspace", "", "workspace name")
+	flags.StringVar(&command.workspace, "workspace", "", "workspace to create for the account; none without it")
 	flags.StringVar(&command.timezone, "timezone", "", "workspace timezone")
 	flags.StringVar(&command.displayName, "name", "", "display name")
 	if err := flags.Parse(args); err != nil {
@@ -57,7 +55,6 @@ func createAccount(ctx context.Context, db *bun.DB, hasher *auth.Service, comman
 		Email:         command.email,
 		Password:      strings.TrimRight(string(raw), "\r\n"),
 		DisplayName:   command.displayName,
-		PlanID:        command.plan,
 		WorkspaceName: command.workspace,
 		Timezone:      command.timezone,
 	}, time.Now())

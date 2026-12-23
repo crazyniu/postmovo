@@ -5,9 +5,7 @@
 package discordwebhook
 
 import (
-	"bytes"
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -30,19 +28,8 @@ func NewClient() *http.Client {
 	return &http.Client{Timeout: DefaultTimeout}
 }
 
-// Send marshals payload as JSON and POSTs it to webhookURL with client's
-// timeout. Success is any 2xx status.
-func Send(ctx context.Context, client *http.Client, webhookURL string, payload any) error {
-	body, err := json.Marshal(payload)
-	if err != nil {
-		return fmt.Errorf("encoding discord webhook payload: %w", err)
-	}
-	return SendBody(ctx, client, webhookURL, bytes.NewReader(body), "application/json")
-}
-
-// SendBody POSTs body to webhookURL for callers whose payload is already
-// encoded (multipart uploads, pre-rendered JSON). It performs the same
-// bounded drain and status check as Send.
+// SendBody POSTs an encoded body (JSON or multipart) to webhookURL with the
+// client's timeout. Success is any 2xx status.
 func SendBody(ctx context.Context, client *http.Client, webhookURL string, body io.Reader, contentType string) error {
 	request, err := http.NewRequestWithContext(ctx, http.MethodPost, webhookURL, body)
 	if err != nil {

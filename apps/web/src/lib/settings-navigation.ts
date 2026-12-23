@@ -27,8 +27,6 @@ export type SettingsDestinationAccess =
 
 /** The signed-in person's standing, as Settings needs it to pick destinations. */
 export interface SettingsAccess {
-	/** Hosted (Paddle) billing only exists on the cloud edition. */
-	hostedBilling: boolean;
 	/** True while the workspace list is still loading. */
 	workspaceLoading: boolean;
 	/** Whether the person owns any Organization, in any workspace they belong to. */
@@ -55,8 +53,6 @@ interface SettingsDestinationDefinition {
 	loadingVariant: SettingsLoadingVariant;
 	access: SettingsDestinationAccess;
 	aliases?: readonly string[];
-	/** Only the hosted edition offers this destination. */
-	hostedOnly?: boolean;
 	/**
 	 * The destination lives elsewhere now. It never renders inside Settings;
 	 * `settingsTabRedirect` sends visitors to its current home.
@@ -214,24 +210,14 @@ const settingsDestinationDefinitions = [
 		access: 'organization-admin',
 		aliases: ['app-branding']
 	},
-	// PostMovo fork: Buffer's Plans and billing with per-channel pricing. It
-	// links to upstream's plan page for the subscription itself.
+	// PostMovo fork: Buffer's Plans and billing with per-channel pricing.
 	{
 		id: 'plans',
 		group: 'organization',
 		label: m.postmovo_settings_billing,
 		loadingVariant: 'cards',
 		access: 'organization-admin',
-		aliases: ['billing']
-	},
-	{
-		id: 'plan',
-		group: 'organization',
-		label: m.settings_plan,
-		loadingVariant: 'cards',
-		access: 'organization-admin',
-		aliases: ['organization'],
-		hostedOnly: true
+		aliases: ['billing', 'plan', 'organization']
 	},
 	{
 		id: 'sso',
@@ -301,7 +287,6 @@ function meetsAccess(access: SettingsDestinationAccess, context: SettingsAccess)
 function isVisible(destination: DeclaredSettingsDestination, context: SettingsAccess): boolean {
 	if ('moved' in destination && destination.moved) return false;
 	if (settingsTabHidden(destination.id, context.hiddenAreas)) return false;
-	if ('hostedOnly' in destination && destination.hostedOnly && !context.hostedBilling) return false;
 	if (destination.group === 'workspace' && !context.workspace && !context.workspaceLoading)
 		return false;
 	return (
@@ -312,13 +297,9 @@ function isVisible(destination: DeclaredSettingsDestination, context: SettingsAc
 
 /** The destinations this person can use, in rail order. */
 export function getSettingsDestinations(context: SettingsAccess): SettingsDestination[] {
-	return (
-		settingsDestinationDefinitions
-			.filter((destination) => isVisible(destination, context))
-			// PostMovo fork: the subscription page opens from Plans and billing.
-			.filter((destination) => destination.id !== 'plan')
-			.map((destination) => resolveSettingsDestination(destination))
-	);
+	return settingsDestinationDefinitions
+		.filter((destination) => isVisible(destination, context))
+		.map((destination) => resolveSettingsDestination(destination));
 }
 
 export function getSettingsDestination(id: SettingsDestinationID): SettingsDestination {
@@ -424,7 +405,6 @@ export const settingsDestinationIcons = {
 	snippets: 'file',
 	webhooks: 'swap',
 	plans: 'billing',
-	plan: 'billing',
 	sso: 'key',
 	audit: 'history',
 	ownership: 'organization',

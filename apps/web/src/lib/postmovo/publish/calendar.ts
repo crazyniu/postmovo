@@ -1,8 +1,9 @@
 // PostMovo fork: the Publish calendar. Month, week and day grids in the
-// workspace time zone, laid out as Zernio's: one entry per post with the
-// networks it goes to.
+// workspace time zone: one entry per post with the networks it goes to.
+import { offNetwork } from './network-deletion.ts';
 import {
 	dayInZone,
+	postText,
 	renditionSentTime,
 	renditionTime,
 	type FreeSlot,
@@ -253,6 +254,18 @@ export function renditionTitle(rendition: TitledRendition): string {
 		rendition.segments?.find((segment) => segment.title?.trim())?.title?.trim() ||
 		''
 	);
+}
+
+// The words an entry stands for: one channel's own title or text, or what
+// several channels share.
+export function calendarGroupText(item: CalendarGroup): string {
+	const single = item.renditions.length === 1 ? item.renditions[0] : undefined;
+	return (single && renditionTitle(single)) || postText(item.publication, single);
+}
+
+// True once every channel of a sent entry has lost it on its network (#108).
+export function calendarGroupGone(item: CalendarGroup): boolean {
+	return item.status === 'published' && item.renditions.every((rendition) => offNetwork(rendition));
 }
 
 // A drop on an hour cell lands on a quarter hour, from where in the cell it falls.

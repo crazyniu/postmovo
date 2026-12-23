@@ -15,7 +15,7 @@
 		type LinkImport,
 		type LinkImportProblem
 	} from './csv.ts';
-	import { formatClicks, linksRemaining } from './format.ts';
+	import { formatClicks } from './format.ts';
 	import { destinationLabel } from './utm.ts';
 
 	interface Props {
@@ -34,9 +34,7 @@
 	let busy = $state(false);
 	let error = $state('');
 
-	const remaining = $derived(linksRemaining(library));
 	const pending = $derived((parsed?.links.length ?? 0) - created);
-	const overLimit = $derived(remaining !== undefined && pending > remaining);
 	const reasons = {
 		destination: m.links_destination_invalid,
 		expiry: m.links_import_expiry,
@@ -124,12 +122,6 @@
 				<p class="text-sm font-medium" aria-live="polite">
 					{m.links_import_ready({ count: formatClicks(parsed.links.length) })}
 				</p>
-				{#if overLimit}
-					<InlineNotice
-						tone="warning"
-						message={m.links_import_over_limit({ count: formatClicks(remaining ?? 0) })}
-					/>
-				{/if}
 				{#if parsed.links.length}
 					<ul class="divide-y border-y text-sm">
 						{#each parsed.links.slice(0, 5) as link, index (index)}
@@ -168,7 +160,7 @@
 			<AsyncActionButton
 				intent="primary"
 				state={busy ? 'pending' : 'idle'}
-				disabled={pending <= 0 || overLimit}
+				disabled={pending <= 0}
 				label={m.links_import_action()}
 				onclick={() => void importLinks()}
 			/>

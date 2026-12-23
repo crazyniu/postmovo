@@ -21,23 +21,19 @@ func (s *Service) admitProviderUsage(ctx context.Context, workspaceID string, sc
 	if s.quota == nil || s.usage == nil || workspaceID == "" {
 		return nil
 	}
-	// Stored subscriptions always admit inside the locked transaction below, so
-	// only the self-hosted shortcut evaluates the policies up front.
-	if !entitlements.RequiresTransactionalAdmission(s.quota) {
-		calls, err := s.providerUsagePolicy(ctx, s.db, workspaceID, entitlements.LimitProviderWriteCallsMonthly)
-		if err != nil {
+	calls, err := s.providerUsagePolicy(ctx, s.db, workspaceID, entitlements.LimitProviderWriteCallsMonthly)
+	if err != nil {
+		return err
+	}
+	posts := entitlements.Decision{Allowed: true, Unlimited: true}
+	if scope.operation == "publish" {
+		if posts, err = s.providerUsagePolicy(ctx, s.db, workspaceID, entitlements.LimitPublishedPostsMonthly); err != nil {
 			return err
 		}
-		posts := entitlements.Decision{Allowed: true, Unlimited: true}
-		if scope.operation == "publish" {
-			if posts, err = s.providerUsagePolicy(ctx, s.db, workspaceID, entitlements.LimitPublishedPostsMonthly); err != nil {
-				return err
-			}
-		}
-		if calls.Unlimited && posts.Unlimited {
-			s.recordUsage(ctx, workspaceID, entitlements.LimitProviderWriteCallsMonthly)
-			return nil
-		}
+	}
+	if calls.Unlimited && posts.Unlimited {
+		s.recordUsage(ctx, workspaceID, entitlements.LimitProviderWriteCallsMonthly)
+		return nil
 	}
 	return s.db.RunInTx(ctx, nil, func(ctx context.Context, tx bun.Tx) error {
 		if err := organizationguard.LockWorkspace(ctx, tx, workspaceID); err != nil {
@@ -56,6 +52,7 @@ func (s *Service) admitProviderUsage(ctx context.Context, workspaceID string, sc
 		return err
 	})
 }
+
 func (s *Service) reservePublishedQuota(ctx context.Context, db bun.IDB, workspaceID string, scope providerWriteScope, now time.Time) error {
 	if scope.operation != "publish" {
 		return nil
@@ -77,14 +74,12 @@ func (s *Service) settleProviderUsage(ctx context.Context, workspaceID string, s
 	if s.quota == nil || s.usage == nil || scope.operation != "publish" {
 		return nil
 	}
-	if !entitlements.RequiresTransactionalAdmission(s.quota) {
-		policy, err := s.providerUsagePolicy(ctx, s.db, workspaceID, entitlements.LimitPublishedPostsMonthly)
-		if err != nil {
-			return err
-		}
-		if policy.Unlimited {
-			return nil
-		}
+	policy, err := s.providerUsagePolicy(ctx, s.db, workspaceID, entitlements.LimitPublishedPostsMonthly)
+	if err != nil {
+		return err
+	}
+	if policy.Unlimited {
+		return nil
 	}
 	return s.db.RunInTx(ctx, nil, func(ctx context.Context, tx bun.Tx) error {
 		if err := organizationguard.LockWorkspace(ctx, tx, workspaceID); err != nil {

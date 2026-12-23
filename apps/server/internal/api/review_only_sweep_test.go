@@ -453,37 +453,31 @@ var reviewOnlySweepReachable = map[string]string{
 
 // reviewOnlySweepNotExercised lists operations this sweep reaches but cannot
 // judge: the generated request fails validation or needs a fresh password or
-// second factor, the handler needs a service this test does not wire (billing,
-// AI builders, image generation, OIDC), or the answer is a
+// second factor, the handler needs a service this test does not wire (AI
+// builders, image generation, OIDC), or the answer is a
 // conflict unrelated to access. They are NOT proven safe here. The workspace
 // ones rely on workspaceaccess refusing every level but review and approve.
 const reviewOnlySweepNotExercised = `
 accept-account-policy accept-workspace-invitation accept-workspace-invitation-by-id
-activate-regenerated-totp-recovery-codes
-authorize-external-application
+activate-regenerated-totp-recovery-codes authorize-external-application
 begin-email-change begin-login-passkey begin-passkey-reauthentication
 begin-passkey-registration begin-totp-recovery-code-regeneration begin-totp-setup
 cancel-publication-angle-plan cancel-publication-build cancel-publication-discovery-run
 change-password commit-publication-build commit-publication-option complete-account-selection
-confirm-email-change confirm-email-verification
-confirm-first-workspace-purchase confirm-totp-setup consume-billing-checkout-return
-create-billing-checkout create-billing-portal-session
-create-mcp-oauth-authorization create-notification-mute create-organization-billing-checkout
-create-organization-billing-portal-session create-publication-build create-purchase-choice
-delete-account delete-comment delete-notifications disable-totp discover-publication-opportunities
-enable-totp-after-recovery-code-acknowledgement exchange-native-oidc-handoff export-account-data
-finish-login-passkey finish-passkey-reauthentication finish-passkey-registration
-generate-series-post get-billing-checkout-config get-billing-status
-get-external-authorization-request get-link-preview get-organization-billing-status
-get-publication-angle-plan get-publication-discovery-run get-telegram-connection-progress
-get-totp-recovery-code-status hide-comment ingest-diagnostics
+confirm-email-change confirm-email-verification confirm-totp-setup
+create-mcp-oauth-authorization create-notification-mute create-publication-build delete-account
+delete-comment delete-notifications disable-totp discover-publication-opportunities
+enable-totp-after-recovery-code-acknowledgement exchange-native-oidc-handoff
+export-account-data finish-login-passkey finish-passkey-reauthentication
+finish-passkey-registration generate-series-post get-external-authorization-request
+get-link-preview get-publication-angle-plan get-publication-discovery-run
+get-telegram-connection-progress get-totp-recovery-code-status hide-comment ingest-diagnostics
 issue-telegram-connection-code list-linkable-oidc-providers list-login-oidc-providers login
 logout-oidc-session mark-notifications-read plan-publication-angles queue-engagement-action
 reauthenticate-with-password register remove-passkey reply-to-comment request-password-reset
-resend-email-change resend-email-verification reset-password resume-billing-checkout
-retry-publication-build save-publication-option search-stock-media select-stock-media
-set-engagement-state start-oidc-identity-link start-oidc-reauthentication
-submit-diagnostics submit-feedback
+resend-email-change resend-email-verification reset-password retry-publication-build
+save-publication-option search-stock-media select-stock-media set-engagement-state
+start-oidc-identity-link start-oidc-reauthentication submit-diagnostics submit-feedback
 unlink-oidc-identity update-notification-preferences update-series-concept
 verify-login-recovery-code verify-login-totp
 `

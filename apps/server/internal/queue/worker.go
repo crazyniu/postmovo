@@ -19,7 +19,6 @@ import (
 	"github.com/openpost/backend/internal/pgnotify"
 	accountpreflightservice "github.com/openpost/backend/internal/services/accountpreflight"
 	analyticsservice "github.com/openpost/backend/internal/services/analytics"
-	billingservice "github.com/openpost/backend/internal/services/billing"
 	botingressservice "github.com/openpost/backend/internal/services/botingress"
 	engagementservice "github.com/openpost/backend/internal/services/engagement"
 	"github.com/openpost/backend/internal/services/externalwebhooks"
@@ -41,7 +40,6 @@ import (
 	"github.com/openpost/backend/internal/services/tokenmanager"
 	"github.com/openpost/backend/internal/services/trackedlinks"
 	"github.com/openpost/backend/internal/services/videoprocessing"
-	"github.com/openpost/backend/internal/services/waitlist"
 	"github.com/openpost/backend/internal/services/workspacewebhooks"
 	"github.com/openpost/backend/internal/services/youtubeprofile"
 	"github.com/openpost/backend/internal/telemetry"
@@ -123,8 +121,6 @@ type Services struct {
 	Feedback              *feedback.Service
 	Analytics             *analyticsservice.Service
 	YouTubeProfile        *youtubeprofile.Service
-	Billing               *billingservice.Service
-	Waitlist              *waitlist.Service
 	BotIngress            *botingressservice.Service
 	ProviderInbox         *providerinbox.Service
 	Engagement            *engagementservice.Service
@@ -191,10 +187,6 @@ func (w *BackgroundWorker) registerExecutors() {
 	})
 	add(jobregistry.ExecuteAnalytics, s.Analytics != nil, byType(s.Analytics))
 	add(jobregistry.ExecuteYouTubeProfile, s.YouTubeProfile != nil, byType(s.YouTubeProfile))
-	add(jobregistry.ExecuteBilling, s.Billing != nil, byType(s.Billing))
-	add(jobregistry.ExecuteWaitlist, s.Waitlist != nil, func(ctx context.Context, job *models.Job) error {
-		return s.Waitlist.HandleNotification(ctx, job.Payload)
-	})
 	add(jobregistry.ExecuteBotIngress, s.BotIngress != nil, byType(s.BotIngress))
 	add(jobregistry.ExecuteProviderInbox, s.ProviderInbox != nil, byPayload(s.ProviderInbox))
 	add(jobregistry.ExecuteEngagement, s.Engagement != nil, byType(s.Engagement))

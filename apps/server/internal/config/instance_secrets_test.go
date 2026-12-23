@@ -140,25 +140,6 @@ func TestWeakSelfHostedSecretsAreReplacedButCheckConfigStillReportsThem(t *testi
 	require.NoError(t, Load().ValidateConfiguredSecrets(), "self-hosted instances generate unset secrets")
 }
 
-func TestHostedNeverGeneratesSecrets(t *testing.T) {
-	dataDir := t.TempDir()
-	t.Setenv("OPENPOST_EDITION", EditionCloud)
-	_, err := Load().ResolveInstanceSecrets(dataDir, nil)
-	require.ErrorContains(t, err, "is not set")
-	_, statErr := os.Stat(InstanceSecretsPath(dataDir))
-	require.ErrorIs(t, statErr, os.ErrNotExist)
-}
-
-func TestHostedRefusesWeakSecrets(t *testing.T) {
-	t.Setenv("OPENPOST_EDITION", EditionCloud)
-	t.Setenv("OPENPOST_JWT_SECRET", "3daf47b368ac4e64b2791a807b32fc05")
-	for _, weak := range []string{"too-short", "change-this-encryption-key-32chars", "Zq3+HHO6+8hYt4mFhvO7TYgq1UIaGASgqoj0pouz268="} {
-		t.Setenv("OPENPOST_ENCRYPTION_KEY", weak)
-		_, err := Load().ResolveInstanceSecrets(t.TempDir(), nil)
-		require.ErrorContains(t, err, "FATAL: OPENPOST_ENCRYPTION_KEY", "%q", weak)
-	}
-}
-
 func TestProxyAuthSecretRejectsPublishedExamples(t *testing.T) {
 	t.Setenv("OPENPOST_PROXY_AUTH_SECRET", "change-this-proxy-secret-at-least-32-chars")
 	require.ErrorContains(t, Load().validateProxyAuthentication(), "OPENPOST_PROXY_AUTH_SECRET is a published example value")
@@ -179,10 +160,6 @@ func TestRegistrationClosesAfterTheFirstAccountUnlessExplicitlyOpen(t *testing.T
 	cfg = Load()
 	require.True(t, cfg.DisableRegistrations)
 	require.False(t, cfg.RegistrationsClosedByDefault())
-
-	t.Setenv("OPENPOST_DISABLE_REGISTRATIONS", "")
-	t.Setenv("OPENPOST_EDITION", EditionCloud)
-	require.False(t, Load().DisableRegistrations, "Hosted admission is governed by the waitlist")
 }
 
 func TestPublicAndMediaURLsDeriveFromTheAppURL(t *testing.T) {

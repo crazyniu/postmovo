@@ -24,7 +24,6 @@ import (
 	"github.com/labstack/echo/v4"
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/publicprofiles"
-	"github.com/openpost/backend/internal/services/billing"
 	"github.com/openpost/backend/internal/usernames"
 	"github.com/uptrace/bun"
 )
@@ -34,7 +33,6 @@ func registerSpaRoutesFromFS(
 	webFS fs.FS,
 	db *bun.DB,
 	publicURL string,
-	managedEdition bool,
 	publicProfilesEnabled bool,
 ) {
 	// Keep package tests independent of generated frontend output while still
@@ -49,7 +47,7 @@ func registerSpaRoutesFromFS(
 		panic("openpost: frontend application route manifest is missing or invalid. " +
 			"Run the frontend build first: `bun run build -- frontend`: " + err.Error())
 	}
-	registerSpaRoutesWithProfileMetadataAndMatcher(e, webFS, db, publicURL, managedEdition, publicProfilesEnabled, routes)
+	registerSpaRoutesWithProfileMetadataAndMatcher(e, webFS, db, publicURL, publicProfilesEnabled, routes)
 }
 
 const spaRouteManifestPath = "app-routes.json"
@@ -192,14 +190,11 @@ type publicProfilePageMetadata struct {
 	AvatarURL   string
 }
 
-func writeHTMLResponse(c echo.Context, data []byte, managedEdition bool) error {
-	return writeHTMLStatusResponse(c, data, managedEdition, http.StatusOK, false)
+func writeHTMLResponse(c echo.Context, data []byte) error {
+	return writeHTMLStatusResponse(c, data, http.StatusOK, false)
 }
 
-func writeHTMLStatusResponse(c echo.Context, data []byte, managedEdition bool, status int, indexable bool) error {
-	if managedEdition {
-		data = renderManagedEditionMetadata(data, normalizedRequestPath(c.Request().URL))
-	}
+func writeHTMLStatusResponse(c echo.Context, data []byte, status int, indexable bool) error {
 	data, contentEncoding, err := compressHTML(data, c.Request().Header.Get("Accept-Encoding"))
 	if err != nil {
 		return echo.NewHTTPError(http.StatusInternalServerError, "failed to compress application HTML")
@@ -260,44 +255,37 @@ func registerSpaRoutesWithProfileMetadataAndMatcher(
 	webFS fs.FS,
 	db *bun.DB,
 	publicURL string,
-	managedEdition bool,
 	publicProfilesEnabled bool,
 	routes spaRouteMatcher,
 ) {
-	writeHTML := func(c echo.Context, data []byte, status int, indexable bool) error {
-		return writeHTMLStatusResponse(c, data, managedEdition, status, indexable)
-	}
-
 	publicProfileHandler := func(c echo.Context) error {
 		indexData, _ := fs.ReadFile(webFS, "index.html")
 		if !publicProfilesEnabled {
-			return writeHTML(c, renderPublicProfileHTML(indexData, nil, publicURL), http.StatusNotFound, false)
+			return writeHTMLStatusResponse(c, renderPublicProfileHTML(indexData, nil, publicURL), http.StatusNotFound, false)
 		}
 		metadata, found, err := loadPublicProfilePageMetadata(c.Request().Context(), db, c.Param("username"))
 		if err != nil {
-			return writeHTML(c, renderPublicProfileHTML(indexData, nil, publicURL), http.StatusServiceUnavailable, false)
+			return writeHTMLStatusResponse(c, renderPublicProfileHTML(indexData, nil, publicURL), http.StatusServiceUnavailable, false)
 		}
 		if !found {
-			return writeHTML(c, renderPublicProfileHTML(indexData, nil, publicURL), http.StatusNotFound, false)
+			return writeHTMLStatusResponse(c, renderPublicProfileHTML(indexData, nil, publicURL), http.StatusNotFound, false)
 		}
-		return writeHTML(c, renderPublicProfileHTML(indexData, &metadata, publicURL), http.StatusOK, true)
+		return writeHTMLStatusResponse(c, renderPublicProfileHTML(indexData, &metadata, publicURL), http.StatusOK, true)
 	}
 	e.Match([]string{http.MethodGet, http.MethodHead}, "/u/:username", publicProfileHandler)
 
 	handler := spaRequestHandler{
-		webFS:          webFS,
-		publicURL:      publicURL,
-		managedEdition: managedEdition,
-		routes:         routes,
+		webFS:     webFS,
+		publicURL: publicURL,
+		routes:    routes,
 	}
 	e.Match([]string{http.MethodGet, http.MethodHead}, "/*", handler.serve)
 }
 
 type spaRequestHandler struct {
-	webFS          fs.FS
-	publicURL      string
-	managedEdition bool
-	routes         spaRouteMatcher
+	webFS     fs.FS
+	publicURL string
+	routes    spaRouteMatcher
 }
 
 func (h spaRequestHandler) serve(c echo.Context) error {
@@ -311,15 +299,15 @@ func (h spaRequestHandler) serve(c echo.Context) error {
 		relPath = ""
 	}
 	if relPath == "" {
-		if !h.managedEdition && signedOutAtRoot(c) {
+		if signedOutAtRoot(c) {
 			return redirectToSignIn(c)
 		}
 		indexData, _ := fs.ReadFile(h.webFS, "index.html")
-		return writeHTMLStatusResponse(c, indexData, h.managedEdition, http.StatusOK, h.managedEdition)
+		return writeHTMLStatusResponse(c, indexData, http.StatusOK, false)
 	}
 	if path.Ext(relPath) == ".html" {
 		if data, err := fs.ReadFile(h.webFS, relPath); err == nil {
-			return h.writeHTML(c, data)
+			return h.writeHTMLStatusResponse(c, data)
 		}
 	}
 	return h.servePath(c, reqPath, relPath)
@@ -329,7 +317,7 @@ func (h spaRequestHandler) servePath(c echo.Context, reqPath, relPath string) er
 	htmlFile := relPath + ".html"
 	if _, err := fs.Stat(h.webFS, htmlFile); err == nil {
 		data, _ := fs.ReadFile(h.webFS, htmlFile)
-		return h.writeHTML(c, data)
+		return h.writeHTMLStatusResponse(c, data)
 	}
 
 	info, err := fs.Stat(h.webFS, relPath)
@@ -354,13 +342,13 @@ func (h spaRequestHandler) serveExistingPath(
 	indexPath := relPath + "/index.html"
 	if _, err := fs.Stat(h.webFS, indexPath); err == nil {
 		indexData, _ := fs.ReadFile(h.webFS, indexPath)
-		return h.writeHTML(c, indexData)
+		return h.writeHTMLStatusResponse(c, indexData)
 	}
 	return h.writeFallback(c, reqPath)
 }
 
-func (h spaRequestHandler) writeHTML(c echo.Context, data []byte) error {
-	return writeHTMLResponse(c, data, h.managedEdition)
+func (h spaRequestHandler) writeHTMLStatusResponse(c echo.Context, data []byte) error {
+	return writeHTMLResponse(c, data)
 }
 
 func (h spaRequestHandler) writeFallback(c echo.Context, requestPath string) error {
@@ -369,7 +357,7 @@ func (h spaRequestHandler) writeFallback(c echo.Context, requestPath string) err
 	if h.routes.matches(requestPath) {
 		status = http.StatusOK
 	}
-	return writeHTMLStatusResponse(c, indexData, h.managedEdition, status, false)
+	return writeHTMLStatusResponse(c, indexData, status, false)
 }
 
 func normalizedRequestPath(requestURL *url.URL) string {
@@ -377,114 +365,6 @@ func normalizedRequestPath(requestURL *url.URL) string {
 		return "/"
 	}
 	return requestURL.Path
-}
-
-const managedEditionReviewMetadata = `<title data-openpost-review-fallback>PostMovo - content publishing workspace</title>
-		<meta data-openpost-review-fallback name="description" content="Create, adapt, schedule, publish, and review social content from one PostMovo workspace.">
-		<link data-openpost-review-fallback rel="canonical" href="https://app.postmovo.com/">`
-
-// managedEditionReviewPlanIDs mirrors the catalogue display order
-// (canonicalPlanOrder in the generated billing catalogue, hostedPlanIDs in
-// @openpost/plan-catalog). Plan names, prices, the trial CTA link, and the
-// purchase-terms sentence are read from the generated catalogue at render
-// time, so changing packages/plan-catalog/src/catalog.json and regenerating
-// updates this fallback with no manual edit.
-var managedEditionReviewPlanIDs = []string{"founder", "team", "agency"}
-
-const managedEditionReviewFallbackHead = `<main data-openpost-review-fallback style="box-sizing:border-box;max-width:42rem;margin:0 auto;padding:4rem 1.5rem;font:16px/1.6 system-ui,sans-serif;color:CanvasText;background:Canvas">
-		<h1 style="font-size:2rem;line-height:1.2">Your content operation, together in one workspace.</h1>
-		<p>Create one source, adapt it for each social platform, schedule every destination, and review publishing results from one PostMovo workspace.</p>`
-
-const managedEditionReviewFallbackTail = `		<nav aria-label="PostMovo product and policies">
-			<a href="https://postmovo.com/pricing">Compare plans</a>
-			<span aria-hidden="true"> · </span>
-			<a href="https://postmovo.com/terms">Terms of service</a>
-			<span aria-hidden="true"> · </span>
-			<a href="https://postmovo.com/privacy">Privacy policy</a>
-			<span aria-hidden="true"> · </span>
-			<a href="https://postmovo.com/refunds">Refund policy</a>
-		</nav>
-	</main>
-	<script data-openpost-review-fallback>
-		document.querySelectorAll('[data-openpost-review-fallback]').forEach((element) => element.remove());
-	</script>`
-
-func managedEditionReviewFallback() string {
-	var fallback strings.Builder
-	fallback.WriteString(managedEditionReviewFallbackHead)
-	writeManagedEditionReviewTrialCTA(&fallback)
-	writeManagedEditionReviewPlans(&fallback)
-	writeManagedEditionReviewPurchaseTerms(&fallback)
-	fallback.WriteString("\n")
-	fallback.WriteString(managedEditionReviewFallbackTail)
-	return fallback.String()
-}
-
-func writeManagedEditionReviewTrialCTA(fallback *strings.Builder) {
-	for _, planID := range managedEditionReviewPlanIDs {
-		if _, ok := billing.GetPlanConfig(planID); !ok {
-			continue
-		}
-		fallback.WriteString("\n\t\t<p><a href=\"/register?plan=")
-		fallback.WriteString(url.QueryEscape(planID))
-		fallback.WriteString("&amp;billing_period=monthly\">Start ")
-		fallback.WriteString(strconv.Itoa(billing.PlanCatalogTrialDays))
-		fallback.WriteString("-day trial</a> · <a href=\"/login\">Sign in</a></p>")
-		return
-	}
-	fallback.WriteString("\n\t\t<p><a href=\"/login\">Sign in</a></p>")
-}
-
-func writeManagedEditionReviewPlans(fallback *strings.Builder) {
-	fallback.WriteString("\n\t\t<h2>Hosted plans</h2>\n\t\t<ul>")
-	for _, planID := range managedEditionReviewPlanIDs {
-		plan, ok := billing.GetPlanConfig(planID)
-		if !ok {
-			continue
-		}
-		fallback.WriteString("\n\t\t\t<li>")
-		fallback.WriteString(html.EscapeString(plan.Name))
-		fallback.WriteString(": $")
-		fallback.WriteString(strconv.Itoa(plan.MonthlyPriceUSD))
-		fallback.WriteString("/month</li>")
-	}
-	fallback.WriteString("\n\t\t</ul>")
-}
-
-func writeManagedEditionReviewPurchaseTerms(fallback *strings.Builder) {
-	fallback.WriteString("\n\t\t<p>Every plan starts with a ")
-	fallback.WriteString(strconv.Itoa(billing.PlanCatalogTrialDays))
-	fallback.WriteString("-day free trial. ")
-	if billing.PlanCatalogCardRequired {
-		fallback.WriteString("A card is required.")
-	} else {
-		fallback.WriteString("No card is required.")
-	}
-	fallback.WriteString(" Cancel before the first charge.</p>")
-}
-
-func renderManagedEditionMetadata(indexData []byte, requestPath string) []byte {
-	htmlDocument := string(indexData)
-	if !strings.Contains(htmlDocument, "<head>") || strings.Contains(htmlDocument, `name="openpost-edition"`) {
-		return indexData
-	}
-	htmlDocument = strings.Replace(
-		htmlDocument,
-		"<head>",
-		`<head>
-		<meta name="openpost-edition" content="cloud">`,
-		1,
-	)
-	if requestPath != "/" && requestPath != "/login" && requestPath != "/checkout" {
-		return []byte(htmlDocument)
-	}
-	if requestPath == "/" {
-		htmlDocument = strings.Replace(htmlDocument, "</head>", managedEditionReviewMetadata+"\n\t</head>", 1)
-	}
-	if !strings.Contains(htmlDocument, "</body>") {
-		return []byte(htmlDocument)
-	}
-	return []byte(strings.Replace(htmlDocument, "</body>", managedEditionReviewFallback()+"\n</body>", 1))
 }
 
 func loadPublicProfilePageMetadata(ctx context.Context, db *bun.DB, requestedUsername string) (publicProfilePageMetadata, bool, error) {

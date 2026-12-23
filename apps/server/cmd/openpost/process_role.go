@@ -17,7 +17,7 @@ const (
 	processRoleMaintenance processRole = "maintenance"
 )
 
-const processUsage = "usage: openpost [all|web|worker|migrate|check-config|grant-admin --email <address>|create-account --email <address> --password-file <path> [--plan founder|team|agency] [--workspace <name>] [--timezone <tz>] [--name <display name>]|rotate-encryption-key]"
+const processUsage = "usage: openpost [all|web|worker|migrate|check-config|grant-admin --email <address>|create-account --email <address> --password-file <path> [--workspace <name>] [--timezone <tz>] [--name <display name>]|rotate-encryption-key]"
 
 type processCommand struct {
 	role                processRole

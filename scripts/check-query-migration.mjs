@@ -112,18 +112,6 @@ const imperativeReadAllowlist = [
     reason: "OAuth callback one-shot load of the pending selection before app state exists",
   },
   {
-    file: "apps/web/src/routes/checkout/+page.svelte",
-    endpoint: "/billing/checkout/{attempt_id}",
-    count: 1,
-    reason: "checkout attempt lookup for the Paddle return flow, outside workspace state",
-  },
-  {
-    file: "apps/web/src/routes/checkout/+page.svelte",
-    endpoint: "/billing/checkout/{attempt_id}/return",
-    count: 1,
-    reason: "checkout return handling for the Paddle return flow, outside workspace state",
-  },
-  {
     file: "apps/web/src/routes/ownership-transfer/+page.svelte",
     endpoint: "/organization-ownership-transfers/resolve",
     count: 1,
