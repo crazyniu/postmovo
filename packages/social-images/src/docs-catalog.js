@@ -951,7 +951,7 @@ export const docsPageCatalog = Object.freeze([
   {
     "page": "guides/calendar.mdx",
     "title": "Plan a social media content calendar",
-    "description": "See every channel's queued, sent and draft posts by day, week or month in PostMovo's calendar, fill free posting times and drag a post to move it.",
+    "description": "See every channel's queued, sent and draft posts with their covers by day, week or month in PostMovo's calendar, and drag a post to another time.",
     "route": "/guides/calendar",
     "agentRepresentation": {
       "membership": "ordinary"

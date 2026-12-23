@@ -23,7 +23,7 @@ Over a year, the difference in this example is $9,564. That is a photographer, a
 
 | A normal week | How PostMovo does it                                                                                                     |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Planning      | One [calendar](/features/publish) for all channels, with drafts, tags and free slots                                     |
+| Planning      | One [calendar](/features/publish) for all channels, with covers, drafts and tags                                         |
 | Writing       | One draft, a version for each network, checked against its limits                                                        |
 | Approving     | [A request to the approver](/features/collaborate), a preview for each channel, feedback, and a history of every version |
 | Publishing    | A queue with fixed times for each channel. X, LinkedIn, Instagram and TikTok next to Discord, Telegram and WordPress     |
