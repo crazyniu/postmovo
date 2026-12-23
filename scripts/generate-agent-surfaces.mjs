@@ -751,14 +751,24 @@ function corpusDocument(corpus, generatedPages) {
     generatedPages.map((page) => [normalizedPublicURL(page.canonical), corpusArtifactURL(page)]),
   );
   if (corpus.surface === "marketing") {
-    const included = generatedPages.filter(
+    const selected = generatedPages.filter(
       (page) => page.route?.agentDiscovery?.membership === "primary",
     );
+    // PostMovo: the blog grows without end, so its pages are named here and read at their own link.
+    const isSummarized = (page) => corpus.summarized?.matches(page.route) ?? false;
+    const summarized = selected.filter(isSummarized);
+    const included = selected.filter((page) => !isSummarized(page));
+    const summary =
+      summarized.length === 0
+        ? ""
+        : `\n\n## ${corpus.summarized.title}\n\n${corpus.summarized.note}\n\n${summarized
+            .map((page) => `- [${page.title}](${artifactURL(page)}): ${page.route.description}`)
+            .join("\n")}`;
     return cleanMarkdown(`# ${corpus.title}
 
 > Selected public product pages. Use llms.txt or sitemap.md to discover the complete catalogue, and cite canonical HTML URLs.
 
-${included.map((page) => `## ${page.title}\n\nCanonical: ${page.canonical}\nSource: [${page.title}](${artifactURL(page)})\n\n${corpusPageBody(page, artifactsByCanonical)}`).join("\n\n")}`);
+${included.map((page) => `## ${page.title}\n\nCanonical: ${page.canonical}\nSource: [${page.title}](${artifactURL(page)})\n\n${corpusPageBody(page, artifactsByCanonical)}`).join("\n\n")}${summary}`);
   }
   const includedBySection = new Map();
   for (const page of generatedPages) {
@@ -1091,7 +1101,15 @@ function postmovoDiscoveryLink(route) {
 export const productionProjections = {
   marketing: {
     surface: "marketing",
-    corpus: { title: "PostMovo Product Overview", surface: "marketing" },
+    corpus: {
+      title: "PostMovo Product Overview",
+      surface: "marketing",
+      summarized: {
+        title: "Blog",
+        note: "Each link leads to the full text of the page as Markdown.",
+        matches: (route) => /^\/blog(?:\/|$)/u.test(route.path),
+      },
+    },
     originHeadersRequired: true,
     outputDirectory: path.join(repositoryRoot, "apps/marketing/dist"),
     pages: marketingRouteManifest.map((route) => ({
