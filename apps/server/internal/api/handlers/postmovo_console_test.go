@@ -105,14 +105,14 @@ func (p *softwarePasskey) create(t *testing.T, ceremony passkeyCeremony, origin 
 	}
 }
 
-func (p *softwarePasskey) answer(t *testing.T, ceremony passkeyCeremony, rpID, origin string) map[string]any {
+func (p *softwarePasskey) answer(t *testing.T, ceremony passkeyCeremony) map[string]any {
 	t.Helper()
-	client := clientData(t, "webauthn.get", ceremony.Options.PublicKey.Challenge, origin)
+	client := clientData(t, "webauthn.get", ceremony.Options.PublicKey.Challenge, testConsoleOrigin)
 	flags := byte(0x05)
 	if p.skipsUserCheck {
 		flags = 0x01
 	}
-	authenticator := authenticatorData(rpID, flags, nil)
+	authenticator := authenticatorData("admin.example.net", flags, nil)
 	clientHash := sha256.Sum256(client)
 	digest := sha256.Sum256(append(bytes.Clone(authenticator), clientHash[:]...))
 	signature, err := ecdsa.SignASN1(rand.Reader, p.key, digest[:])
@@ -208,7 +208,7 @@ func TestConsolePasskeySignsInWithoutAPassword(t *testing.T) {
 	require.Equal(t, "required", ceremony.Options.PublicKey.UserVerification)
 	answer := map[string]any{
 		"challenge_id": ceremony.ChallengeID,
-		"credential":   passkey.answer(t, ceremony, "admin.example.net", testConsoleOrigin),
+		"credential":   passkey.answer(t, ceremony),
 	}
 	rec := server.send(t, http.MethodPost, "/auth/passkey/verify", answer, true)
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
@@ -230,13 +230,13 @@ func TestPasskeySignInRefusesAnotherSitesPasskey(t *testing.T) {
 	require.Equal(t, "app.example.com", ceremony.Options.PublicKey.RPID)
 	rec := server.send(t, http.MethodPost, "/auth/passkey/verify", map[string]any{
 		"challenge_id": ceremony.ChallengeID,
-		"credential":   passkey.answer(t, ceremony, "admin.example.net", testConsoleOrigin),
+		"credential":   passkey.answer(t, ceremony),
 	}, true)
 	require.Equal(t, http.StatusUnauthorized, rec.Code, rec.Body.String())
 
 	// An invented challenge is no request of ours.
 	rec = server.send(t, http.MethodPost, "/auth/passkey/verify", map[string]any{
-		"challenge_id": "bm90LW91cnM", "credential": passkey.answer(t, ceremony, "admin.example.net", testConsoleOrigin),
+		"challenge_id": "bm90LW91cnM", "credential": passkey.answer(t, ceremony),
 	}, true)
 	require.Equal(t, http.StatusUnauthorized, rec.Code, rec.Body.String())
 }
@@ -249,7 +249,7 @@ func TestPasskeySignInNeedsTheDeviceToConfirmThePerson(t *testing.T) {
 		ceremony := server.begin(t, "/auth/passkey/options", map[string]any{}, true)
 		return server.send(t, http.MethodPost, "/auth/passkey/verify", map[string]any{
 			"challenge_id": ceremony.ChallengeID,
-			"credential":   passkey.answer(t, ceremony, "admin.example.net", testConsoleOrigin),
+			"credential":   passkey.answer(t, ceremony),
 		}, true).Code
 	}
 
