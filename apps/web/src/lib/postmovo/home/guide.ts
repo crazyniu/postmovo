@@ -10,8 +10,9 @@ export const agentsGuideURL = `${agentsSite}.md`;
 export const docsIndexURL = 'https://postmovo.com/docs/llms.txt';
 export const apiReferenceURL = 'https://postmovo.com/docs/api-reference';
 
-export function mcpServerURL(origin: string): string {
-	return `${origin}/mcp`;
+// The endpoint's own host where the instance has one (`mcp_url` of the feature visibility read).
+export function mcpServerURL(ownHost: string | undefined, origin: string): string {
+	return ownHost || `${origin}/mcp`;
 }
 
 export function apiBaseURL(origin: string): string {

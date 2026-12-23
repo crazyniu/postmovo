@@ -21,7 +21,7 @@ Claude does not watch your clips. It works from the file name and from what you 
 4. Choose **Connect**, sign in, pick the workspace and choose **Allow access**. Then turn PostMovo on in the chat's connector controls.
 
 ```text
-https://app.postmovo.com/mcp
+https://mcp.postmovo.com
 ```
 
 If a step looks different in your version, [the longer walkthrough for Claude](/blog/schedule-social-media-posts-with-claude) has the details.

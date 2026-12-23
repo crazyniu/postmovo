@@ -229,6 +229,7 @@ func TestTokenTargetBindsMCPScopesToTheMCPResource(t *testing.T) {
 	service := NewService(nil, nil, "https://app.openpost.test")
 	api := "https://app.openpost.test/api/v1"
 	mcp := "https://app.openpost.test/mcp"
+	ownHost := "https://mcp.openpost.test"
 	for _, tc := range []struct {
 		name, scopes, resource, wantAudience, wantScope string
 		wantErr                                         error
@@ -236,6 +237,8 @@ func TestTokenTargetBindsMCPScopesToTheMCPResource(t *testing.T) {
 		{"full defaults to mcp", "mcp:full", "", mcp, apitokens.ScopeMCP, nil},
 		{"full wins over read", "mcp:full mcp:read", mcp + "/", mcp, apitokens.ScopeMCP, nil},
 		{"read stays read", "mcp:read", mcp, mcp, apitokens.ScopeMCPRead, nil},
+		{"the endpoint's own host", "mcp:full", ownHost + "/", ownHost, apitokens.ScopeMCP, nil},
+		{"mcp scope on a foreign host", "mcp:full", "https://mcp.example.com", "", "", ErrInvalidTarget},
 		{"mcp scope on api resource", "mcp:full", api, "", "", ErrInvalidTarget},
 		{"granular defaults to api", "workspace:read", "", api, apitokens.ScopeExternalApp, nil},
 		{"granular on mcp resource", "workspace:read", mcp, "", "", ErrInvalidTarget},
@@ -243,7 +246,7 @@ func TestTokenTargetBindsMCPScopesToTheMCPResource(t *testing.T) {
 		{"granular on a foreign resource", "workspace:read", "https://other.example/api", "", "", ErrInvalidTarget},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			audience, scope, err := service.tokenTarget(models.ExternalAppInstallation{Scopes: tc.scopes}, api, tc.resource, "")
+			audience, scope, err := service.tokenTarget(models.ExternalAppInstallation{Scopes: tc.scopes}, api, tc.resource, []string{mcp, ownHost})
 			require.ErrorIs(t, err, tc.wantErr)
 			require.Equal(t, tc.wantAudience, audience)
 			require.Equal(t, tc.wantScope, scope)

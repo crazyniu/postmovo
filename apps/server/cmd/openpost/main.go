@@ -247,11 +247,12 @@ func main() {
 	apimiddleware.UseTrustedProxies(e, cfg.TrustedProxyCIDRs)
 	linkConfig := trackedlinks.Config{SharedHost: cfg.LinkSharedHost, CNAME: cfg.LinkCNAME, Hosted: cfg.Edition == config.EditionCloud}
 	if command.role.runsWeb() {
-		closeLinks, linkErr := trackedlinks.RegisterRedirects(e, db, linkConfig, cfg.LinkCountryDB, cfg.PublicURL, cfg.FrontendURL, cfg.UploadURL, cfg.MediaURL)
+		closeLinks, linkErr := trackedlinks.RegisterRedirects(e, db, linkConfig, cfg.LinkCountryDB, cfg.PublicURL, cfg.FrontendURL, cfg.UploadURL, cfg.MediaURL, cfg.PostmovoMCPURL)
 		if linkErr != nil {
 			fatalWithDiagnostics(diagnosticsReporter, linkErr)
 		}
 		defer closeLinks()
+		e.Pre(handlers.MCPHost(cfg.PostmovoMCPURL))
 	}
 	e.Server.ReadHeaderTimeout = 15 * time.Second
 	e.Server.IdleTimeout = 60 * time.Second
@@ -1035,7 +1036,7 @@ func main() {
 			return c.Blob(http.StatusOK, "application/json", data)
 		})
 
-		handlers.NewPublicDiscoveryHandler(cfg.PublicURL, version).RegisterRoutes(e)
+		handlers.NewPublicDiscoveryHandler(cfg.PublicURL, cfg.PostmovoMCPURL, version).RegisterRoutes(e)
 
 		mcpHandler := handlers.NewMCPHandler(db, authenticator, entitlementService)
 		mcpHandler.SetRateLimiter(ratelimit.NewShared(db), 0, 0)
@@ -1046,6 +1047,7 @@ func main() {
 		mcpHandler.SetMediaHandler(mediaHandler)
 		mcpHandler.SetPublicMediaVerifier(publicMediaVerifier)
 		mcpHandler.SetPublicURL(cfg.PublicURL)
+		mcpHandler.SetMCPURL(cfg.PostmovoMCPURL)
 		mcpHandler.SetUploadURL(cfg.UploadURL)
 		mcpHandler.SetAllowedOrigins(cfg.CORSOrigins)
 		mcpHandler.SetProviderCatalog(providers, mastodonAppService != nil)
@@ -1056,6 +1058,7 @@ func main() {
 		mcpHandler.SetFeatureGate(features)
 		mcpHandler.RegisterRoutes(e)
 		mcpOAuthHandler := handlers.NewMCPOAuthHandler(mcpOAuthService, authenticator, cfg.PublicURL)
+		mcpOAuthHandler.SetMCPURL(cfg.PostmovoMCPURL)
 		mcpOAuthHandler.SetIdentityService(identityService)
 		mcpOAuthHandler.SetExternalApplicationService(externalApplicationService)
 		mcpOAuthHandler.RegisterEchoRoutes(e)
@@ -1124,6 +1127,7 @@ func main() {
 			TrackedLinks:                 linkConfig,
 			FrontendURL:                  cfg.FrontendURL,
 			PublicURL:                    cfg.PublicURL,
+			MCPURL:                       cfg.PostmovoMCPURL,
 			DisableRegistrations:         cfg.DisableRegistrations,
 			DisableLinkedInThreadReplies: cfg.DisableLinkedInThreadReplies,
 			StockMediaEnabled:            cfg.StockMediaEnabled,

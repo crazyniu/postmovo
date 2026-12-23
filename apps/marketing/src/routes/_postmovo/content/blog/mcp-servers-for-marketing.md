@@ -37,7 +37,7 @@ A scheduler is a good first server: the result is a draft you can read, and noth
 5. Then ask for a first draft and open it in **Publish › Drafts**.
 
 ```text
-https://app.postmovo.com/mcp
+https://mcp.postmovo.com
 ```
 
 ```text

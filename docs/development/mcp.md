@@ -9,6 +9,10 @@ POST /mcp       # full, directly advertised tool catalog (default)
 POST /mcp/code  # compact search/query/execute catalog
 ```
 
+`POSTMOVO_MCP_URL` gives the same endpoint a host of its own. On PostMovo it is
+`https://mcp.postmovo.com`, where the direct catalog is `/` and the compact one
+`/code`. See [The endpoint's own host](#the-endpoints-own-host).
+
 The endpoint is JSON-RPC over HTTP and requires a bearer token:
 
 ```http
@@ -58,9 +62,9 @@ GET /.well-known/oauth-authorization-server
 
 The `/mcp` protected-resource identifier deterministically maps to the metadata
 path ending in `/mcp` under RFC 9728. The root protected-resource path remains
-available because MCP authentication challenges name it explicitly. Both paths
-describe the same `https://app.postmovo.com/mcp` resource on Hosted. The compact
-endpoint shares that OAuth resource and audience. Authorization-server metadata
+available because MCP authentication challenges name it explicitly. On the app's
+address both paths describe the same `https://app.postmovo.com/mcp` resource, and
+the compact endpoint shares that OAuth resource and audience. Authorization-server metadata
 advertises RFC 9207 issuer identification, and approval and denial redirects
 include the exact discovery issuer as `iss`.
 
@@ -309,7 +313,16 @@ MCP assistant-facing surface uses post/variant names.
 
 ## Hosted endpoint
 
-The Hosted MCP endpoint is `https://app.postmovo.com/mcp`. Clients configured with another origin must reconnect so the OAuth issuer and resource audience match the canonical endpoint.
+The MCP endpoint is `https://mcp.postmovo.com` (since 2026-12-24). Assistants connected earlier use `https://app.postmovo.com/mcp`, which keeps answering.
+
+### The endpoint's own host
+
+`handlers/postmovo_mcp_host.go` runs before routing. On the host in `POSTMOVO_MCP_URL` it maps `/` and `/mcp` to the app's `/mcp`, and `/code` and `/mcp/code` to `/mcp/code`. It also serves the OAuth metadata, the server card and `robots.txt`. A person who opens the address in a browser is sent to the setup guide; everything else answers 404, so the app itself never shows there.
+
+- **Metadata names the address the client used.** Clients such as VS Code refuse protected-resource metadata whose `resource` differs from the configured URL.
+- **One authorization server.** Sign-in, consent, tokens and the `iss` in redirects stay on the app's address.
+- **Both addresses are one resource.** A client may request a token for either, and a token issued for one is accepted on the other. Other audiences are refused.
+- **The app, the server card and the API catalogue show `POSTMOVO_MCP_URL`** when it is set (`mcp_url` in `GET /api/v1/feature-visibility`), and the app's `/mcp` otherwise.
 
 ## Current prompts
 

@@ -17,15 +17,17 @@ import (
 type FeatureVisibilityHandler struct {
 	auth              middleware.Authenticator
 	adminOnlyFeatures []string
+	mcpURL            string
 }
 
-func NewFeatureVisibilityHandler(auth middleware.Authenticator, adminOnlyFeatures []string) *FeatureVisibilityHandler {
-	return &FeatureVisibilityHandler{auth: auth, adminOnlyFeatures: slices.Clone(adminOnlyFeatures)}
+func NewFeatureVisibilityHandler(auth middleware.Authenticator, adminOnlyFeatures []string, mcpURL string) *FeatureVisibilityHandler {
+	return &FeatureVisibilityHandler{auth: auth, adminOnlyFeatures: slices.Clone(adminOnlyFeatures), mcpURL: mcpURL}
 }
 
 type FeatureVisibilityResponse struct {
 	AdminOnly []string `json:"admin_only" doc:"Feature areas whose API only the instance admin can use"`
 	Hidden    []string `json:"hidden" doc:"Feature areas the app hides"`
+	MCPURL    string   `json:"mcp_url,omitempty" doc:"Address of the MCP endpoint when it has a host of its own. Otherwise it is /mcp on the app's address"`
 }
 
 type FeatureVisibilityOutput struct {
@@ -53,5 +55,6 @@ func (h *FeatureVisibilityHandler) get(ctx context.Context, _ *struct{}) (*Featu
 	return &FeatureVisibilityOutput{Body: FeatureVisibilityResponse{
 		AdminOnly: hidden,
 		Hidden:    slices.Clone(hidden),
+		MCPURL:    h.mcpURL,
 	}}, nil
 }

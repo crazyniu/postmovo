@@ -20,7 +20,7 @@ The last row deserves a warning. If a server asks for your Instagram **password*
 5. Start a chat, turn PostMovo on and ask: "Show me what is planned for Instagram this week."
 
 ```text
-https://app.postmovo.com/mcp
+https://mcp.postmovo.com
 ```
 
 {{status:instagram}}
@@ -30,7 +30,7 @@ https://app.postmovo.com/mcp
 In **Claude Code** it is one line:
 
 ```text
-claude mcp add --transport http --scope user postmovo https://app.postmovo.com/mcp
+claude mcp add --transport http --scope user postmovo https://mcp.postmovo.com
 ```
 
 ChatGPT, Cursor, Gemini CLI and others take the same address. [The clicks for each assistant](/agents).
