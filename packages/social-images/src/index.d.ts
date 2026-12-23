@@ -74,6 +74,8 @@ export const docsSocialEntries: readonly DocumentationPageEntry[];
 export const docsUnpublishedCanonicals: readonly string[];
 
 export function normalizeMarketingPath(pathname: string): string;
+/** The list a `<list>/page/<n>` path continues and its page number; page 1 for every other path. */
+export function splitMarketingListPage(pathname: string): { path: string; page: number };
 export function marketingTelemetryPath(pathname: string): string;
 export function documentationTelemetryPath(pathname: string): string;
 export function canonicalMarketingUrl(pathname: string): string;

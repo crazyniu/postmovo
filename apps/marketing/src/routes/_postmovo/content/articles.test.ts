@@ -99,10 +99,16 @@ describe('article Markdown files', () => {
 		const related = relatedBlogCards(post);
 		expect(related).toHaveLength(3);
 		expect(related.map((card) => card.href)).not.toContain(`/blog/${post.slug}`);
-		// The length limits guide shares all four of its topics; the cross-posting guide shares three.
-		expect(related.slice(0, 2).map((card) => card.href)).toEqual([
-			'/blog/social-media-video-length-limits',
-			'/blog/cross-post-without-sounding-like-a-robot'
-		]);
+		const shared = (href: string) =>
+			postmovoPosts
+				.find((item) => `/blog/${item.slug}` === href)
+				?.topics.filter((topic) => post.topics.includes(topic)).length ?? 0;
+		const chosen = related.map((card) => shared(card.href));
+		const every = postmovoPosts
+			.filter((item) => item !== post)
+			.map((item) => shared(`/blog/${item.slug}`))
+			.toSorted((a, b) => b - a);
+		expect(chosen).toEqual(every.slice(0, 3));
+		expect(every[0]).toBeGreaterThan(every.at(-1) ?? 0);
 	});
 });

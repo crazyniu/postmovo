@@ -117,6 +117,8 @@ At this size they are close. The difference shows at ten accounts or more, where
 5. Save the old statistics as a file. They do not move with you.
 6. Cancel the old plan and remove its access in the settings of each network.
 
+Still choosing between two names? We put [Buffer against Hootsuite](/blog/buffer-vs-hootsuite) and [Buffer against Later](/blog/buffer-vs-later) side by side.
+
 ## Frequently asked questions
 
 ### What is the best free alternative to Buffer?

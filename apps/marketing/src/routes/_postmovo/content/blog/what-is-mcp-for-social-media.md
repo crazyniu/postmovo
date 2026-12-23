@@ -109,6 +109,8 @@ It is worth setting up if one of these sounds like you:
 
 If none of them fits, come back to it later. The connection takes a few minutes whenever you decide to try.
 
+Other tools have such a server too. Our list of [official MCP servers for marketing](/blog/mcp-servers-for-marketing) says what each one may do.
+
 ## Frequently asked questions
 
 ### Is MCP only for developers?

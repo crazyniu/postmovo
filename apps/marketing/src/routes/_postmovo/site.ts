@@ -11,6 +11,7 @@ import {
 	type PostmovoPost,
 	type PostmovoTopic
 } from '@openpost/social-images/postmovo-site';
+import { splitMarketingListPage } from '@openpost/social-images';
 // Only the language list: this file is also read by build scripts, which have no page state.
 import { localizedRoutes } from './i18n/locales';
 
@@ -125,3 +126,5 @@ const unlistedTopicPaths = new Set(
 export const indexablePaths: ReadonlySet<string> = new Set(
 	[...publicPaths].filter((path) => !unlistedTopicPaths.has(path))
 );
+// The further pages of a list are indexed when its first page is.
+export const isIndexable = (path: string) => indexablePaths.has(splitMarketingListPage(path).path);

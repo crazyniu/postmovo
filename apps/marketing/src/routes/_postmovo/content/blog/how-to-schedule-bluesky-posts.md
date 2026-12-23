@@ -85,6 +85,8 @@ Write the Bluesky version first, since it is the shortest. Then give the others 
 
 PostMovo checks these limits before it accepts a schedule and shows the reason when a post fails, so you can fix it and try again.
 
+A schedule keeps the account alive. For followers, read [how to grow on Bluesky](/blog/how-to-grow-on-bluesky). If you post on Mastodon as well, [its scheduling works differently](/blog/how-to-schedule-mastodon-posts).
+
 ## Frequently asked questions
 
 ### Does Bluesky have a post scheduler?

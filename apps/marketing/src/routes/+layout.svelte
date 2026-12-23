@@ -21,7 +21,7 @@
 	import SiteFooter from './_postmovo/SiteFooter.svelte';
 	import SiteNav from './_postmovo/SiteNav.svelte';
 	import { cardLight } from './_postmovo/motion';
-	import { indexablePaths } from './_postmovo/site';
+	import { isIndexable } from './_postmovo/site';
 	import { articleDates, articleTopics, structuredDataForPage } from './_postmovo/structured-data';
 	import TelemetryConsent from '@openpost/ui/components/telemetry-consent';
 
@@ -33,7 +33,7 @@
 	const isArticle = $derived(/^\/(?:blog|news)\/[^/]+$/u.test(social.path));
 	const dates = $derived(articleDates(social.path));
 	const topicsMeta = $derived(articleTopics(social.path));
-	const indexable = $derived(indexablePaths.has(social.path));
+	const indexable = $derived(isIndexable(social.path));
 	// A page that exists in every language names the other ones to link previews.
 	const otherLocales = $derived(
 		head.alternates.length > 0

@@ -108,6 +108,8 @@ Then compare what the tool counts. Some charge per channel, some per user and so
 
 Postiz, Mixpost and others can run on your own server without a licence fee. You pay with a server, updates and, most of all, the approval of your own developer app at each network. [This comparison](/blog/open-source-social-media-schedulers) shows what to expect.
 
+When a free plan gets too small, it helps to know the neighbors: [Metricool alternatives](/blog/metricool-alternatives) and [Publer alternatives](/blog/publer-alternatives) list real prices.
+
 ## Frequently asked questions
 
 ### What is the best free social media scheduler?

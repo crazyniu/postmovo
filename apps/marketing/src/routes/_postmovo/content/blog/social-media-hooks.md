@@ -147,6 +147,8 @@ Readers have learned to skip these. If one slips into a draft, delete it and see
 - **Hiding the subject.** Mystery without a subject does not make people curious. It makes them scroll.
 - **Using the same hook every day.** The third “I was wrong about” in a week sounds like a formula, because it is.
 
+The hook is the first line. For the rest of the text, see [how to write captions](/blog/how-to-write-social-media-captions), with ten before and after examples.
+
 ## Frequently asked questions
 
 ### What is a hook in social media?

@@ -124,6 +124,8 @@ A scheduler that passes steps 3 to 5 is one you can rely on.
 
 All five projects use the AGPL-3.0. In short: you may use, change and host the software, also for your business. If you change it and let other people use your version over a network, you have to offer them your source code. For using it inside your company without changes, there is nothing to do. For anything beyond that, ask someone who knows the law.
 
+If you already run Postiz and want something else, read [Postiz alternatives](/blog/postiz-alternatives), with hosted tools included.
+
 ## Frequently asked questions
 
 ### What is the best open source social media scheduler?

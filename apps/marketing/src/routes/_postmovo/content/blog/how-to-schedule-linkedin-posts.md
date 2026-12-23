@@ -20,9 +20,17 @@ The steps are the same for a profile and a page. For a page, start from the page
 
 The LinkedIn phone app has the same clock icon in the post editor.
 
-To see or change what you have scheduled, start a new post, select the clock icon again and choose View all scheduled posts. From that list you can change the time or delete a post. On many accounts the text of a scheduled post cannot be edited there, so if you spot a typo, delete the post and schedule it again. LinkedIn also limits how far ahead you can schedule, and the date picker shows the last day it accepts.
+To see or change what you have scheduled, start a new post, select the clock icon again and choose View all scheduled posts. Open the menu with the three dots on a post to change the time, edit the post or delete it.
 
-Not every format can be scheduled natively at all times. If the clock icon is missing or greyed out for a post, for example one with a poll or an event, that post has to go out by hand or through a tool.
+The limits are different for the two places:
+
+|                     | Profile                                                                       | Company page                                                               |
+| ------------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Earliest            | [10 minutes from now](https://www.linkedin.com/help/linkedin/answer/a1347212) | [One hour from now](https://www.linkedin.com/help/linkedin/answer/a548192) |
+| Latest              | Three months ahead                                                            | Three months ahead                                                         |
+| Cannot be scheduled | Events and jobs                                                               | Events, jobs, polls, reshares, service posts and posts with several photos |
+
+If the clock icon is missing or greyed out, look at the last row first. Those posts have to go out by hand. For several pictures on a page, a [document post](/blog/linkedin-carousel-posts) is a good replacement.
 
 ## When a scheduling tool is the better choice
 
@@ -31,7 +39,7 @@ LinkedIn’s scheduler is fine for one person and one profile. A tool helps when
 - You post the same news to LinkedIn and to other networks, and want every version on one calendar.
 - You want a queue. You set posting times once, and each new post takes the next free time.
 - More than one person is involved, and posts should be approved before they go out.
-- You want to edit a scheduled post freely until the minute it is sent.
+- You want to plan more than three months ahead.
 - You want an assistant or a script to prepare drafts for you.
 
 ## Limits to write within
@@ -95,6 +103,8 @@ After a few weeks, look at which posts did well. [Insights](/features/insights) 
 - **Tagging people who have nothing to do with the post.** It looks like a grab for attention, and they can remove the tag.
 - **Leaving old plans in the queue.** If the launch date moves, move the post that announces it.
 
+Out of subjects? Here are [27 ideas for LinkedIn](/blog/what-to-post-on-linkedin). What the feed looks for is in [the LinkedIn algorithm](/blog/linkedin-algorithm).
+
 ## Frequently asked questions
 
 ### Can you schedule LinkedIn posts for free?
@@ -107,7 +117,11 @@ Yes, if you are an admin of the page. Start the post from the page’s admin vie
 
 ### Can I edit a scheduled LinkedIn post?
 
-In LinkedIn’s scheduler you can change the time or delete the post, and on many accounts the text itself cannot be changed. In a scheduling tool you can edit the text and the media until the post is sent.
+Yes. Open your scheduled posts, select the menu with the three dots and choose Edit post for the content or Modify schedule for the time. If the edit option is missing on your account, delete the post and schedule it again.
+
+### How far ahead can I schedule on LinkedIn?
+
+Up to three months, for profiles and for pages. The earliest time is 10 minutes from now on a profile and one hour from now on a page.
 
 ### Do scheduled LinkedIn posts get less reach?
 

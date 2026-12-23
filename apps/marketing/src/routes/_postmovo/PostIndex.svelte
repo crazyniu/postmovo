@@ -1,14 +1,15 @@
 <script lang="ts">
-	import { afterNavigate } from '$app/navigation';
 	import BlogNav from './BlogNav.svelte';
-	import { blogSearch } from './blog-search.svelte';
+	import { blogSearch, loadBlogSearch } from './blog-search.svelte';
 	import Doodle from './Doodle.svelte';
+	import Pager from './Pager.svelte';
 	import PostCard from './PostCard.svelte';
 	import TopicCloud from './TopicCloud.svelte';
 	import TopicPill from './TopicPill.svelte';
 	import { coverSources } from './cover-sources';
 	import type { PostCardData } from './content/cards';
 	import { reveal } from './motion';
+	import type { ListPages } from './pages';
 	import { formatShortDate } from './site';
 
 	// The blog, news and blog-topic indexes: a hero, optionally the newest post as a wide card,
@@ -21,6 +22,7 @@
 		titleEnd = '',
 		subtitle,
 		cards,
+		pages,
 		featured = true,
 		search = false,
 		allLabel
@@ -32,21 +34,17 @@
 		titleEnd?: string;
 		subtitle: string;
 		cards: readonly PostCardData[];
+		// Where this page stands in a list that has several.
+		pages?: ListPages;
 		featured?: boolean;
-		// Filter the list by what the reader types in the blog bar's search box.
+		// Search every post for what the reader types in the blog bar's search box.
 		search?: boolean;
-		allLabel: string;
+		allLabel?: string;
 	} = $props();
 
 	// Punctuation right after the marked words stays on their line.
 	const markTail = $derived(/^[,.:;!?]/.exec(titleEnd)?.[0] ?? '');
 
-	// How many cards one step of "Show more" adds: three rows of three.
-	const step = 9;
-	let shown = $state(step);
-	afterNavigate(() => {
-		shown = step;
-	});
 	const query = $derived(search ? blogSearch.query.trim() : '');
 
 	const words = $derived(query.toLowerCase().split(/\s+/).filter(Boolean));
@@ -58,7 +56,18 @@
 	const searching = $derived(words.length > 0);
 	const latest = $derived(featured && !searching ? cards[0] : undefined);
 	const latestCover = $derived(latest ? coverSources(latest.cover) : undefined);
-	const rest = $derived(searching ? cards.filter(matches) : featured ? cards.slice(1) : cards);
+	const rest = $derived(
+		searching ? (blogSearch.cards ?? []).filter(matches) : featured ? cards.slice(1) : cards
+	);
+	// On a later page the heading over the list says which one it is.
+	const listLabel = $derived.by(() => {
+		if (!pages || pages.current === 1) return allLabel;
+		const place = `${pages.current} of ${pages.total}`;
+		return allLabel ? `${allLabel}, page ${place}` : `Page ${place}`;
+	});
+	$effect(() => {
+		if (searching) loadBlogSearch();
+	});
 
 	// Cards below the fold come in as the reader scrolls, each a beat after the one beside it.
 	// Once the reader has searched, results simply appear: filtering must feel instant.
@@ -123,9 +132,23 @@
 			{/if}
 			{#if searching}
 				<h2 class="pm-pi-all" data-first aria-live="polite">
-					{rest.length === 1 ? '1 post' : `${rest.length} posts`} for “{query}”
+					{#if blogSearch.cards}
+						{rest.length === 1 ? '1 post' : `${rest.length} posts`} for “{query}”
+					{:else if blogSearch.failed}
+						The search did not load
+					{:else}
+						Searching for “{query}”
+					{/if}
 				</h2>
-				{#if rest.length === 0}
+				{#if blogSearch.failed}
+					<p class="pm-pi-none">
+						Check your connection, then <button
+							type="button"
+							class="pm-link"
+							onclick={loadBlogSearch}>try again</button
+						>.
+					</p>
+				{:else if blogSearch.cards && rest.length === 0}
 					<p class="pm-pi-none">
 						Nothing matches yet. Try another word, or <a class="pm-link" href="/blog"
 							>see all posts</a
@@ -133,22 +156,19 @@
 					</p>
 				{/if}
 			{:else if rest.length}
-				<h2 class="pm-pi-all" data-first={latest ? undefined : ''} use:reveal>{allLabel}</h2>
+				<h2 class="pm-pi-all" data-first={latest ? undefined : ''} use:reveal>
+					{listLabel}
+				</h2>
 			{/if}
 			{#if rest.length}
-				<!-- Every card is in the page for crawlers; the ones past `shown` are only hidden. -->
 				<ul class="pm-pi-grid">
 					{#each rest as card, index (card.href)}
-						<li hidden={index >= shown} use:arrive={index}><PostCard {card} /></li>
+						<li use:arrive={index}><PostCard {card} /></li>
 					{/each}
 				</ul>
-				{#if rest.length > shown}
-					<p class="pm-pi-more">
-						<button type="button" class="pm-btn" onclick={() => (shown += step)}
-							>Show more posts</button
-						>
-					</p>
-				{/if}
+			{/if}
+			{#if pages && pages.total > 1 && !searching}
+				<Pager {pages} label="{allLabel ?? titleStart} by page" />
 			{/if}
 		</div>
 	</section>
@@ -323,9 +343,13 @@
 		color: var(--pm-muted);
 		font-size: 17px;
 	}
-	.pm-pi-more {
-		margin-block-start: 36px;
-		text-align: center;
+	.pm-pi-none button {
+		padding: 0;
+		border: 0;
+		background: none;
+		font: inherit;
+		font-weight: 600;
+		cursor: pointer;
 	}
 	.pm-pi-grid {
 		list-style: none;

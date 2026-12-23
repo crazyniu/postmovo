@@ -1,5 +1,5 @@
 import brand from '../../../../../config/public-brand.json';
-import type { MarketingRouteEntry } from '@openpost/social-images';
+import { splitMarketingListPage, type MarketingRouteEntry } from '@openpost/social-images';
 import { coverSrc } from './art';
 import {
 	agents,
@@ -15,6 +15,7 @@ import {
 	topics
 } from './site';
 import { film } from './film';
+import { listPage } from './pages';
 import { freeChannels, planMonthly } from './pricing';
 import { fill, named } from './i18n/fill';
 import { defaultLocale, localePath } from './i18n/locales';
@@ -90,6 +91,12 @@ export interface PageLanguage {
 // The trail from the home page to a nested page; top-level pages need none. Blog, news and
 // agent pages exist in English only; channel and feature pages are named in the page's language.
 function trail(path: string, texts: Messages): Crumb[] {
+	const list = splitMarketingListPage(path);
+	if (list.page > 1) {
+		const above =
+			list.path === '/blog' ? [{ name: 'Blog', path: '/blog' }] : trail(list.path, texts);
+		return [...above, { name: `Page ${list.page}`, path }];
+	}
 	const post = postAt(path);
 	if (post) {
 		const category = postCategory(post);
@@ -167,7 +174,13 @@ interface ListedPage {
 }
 
 // An index page names the pages it lists, in the order it shows them.
-function itemList(entry: MarketingRouteEntry, name: string, pages: readonly ListedPage[]) {
+// A later page of a long list goes on counting where the page before it stopped.
+function itemList(
+	entry: MarketingRouteEntry,
+	name: string,
+	pages: readonly ListedPage[],
+	start = 0
+) {
 	return {
 		'@id': `${entry.canonical}#list`,
 		'@type': 'ItemList',
@@ -175,26 +188,27 @@ function itemList(entry: MarketingRouteEntry, name: string, pages: readonly List
 		numberOfItems: pages.length,
 		itemListElement: pages.map((page, index) => ({
 			'@type': 'ListItem',
-			position: index + 1,
+			position: start + index + 1,
 			url: `${siteUrl}${page.path}`,
 			name: page.name
 		}))
 	};
 }
 
-// The blog home lists its posts as a Blog. The feature, channel, agent, news and topic indexes list their
-// pages as an ItemList; the feature and channel indexes link their pages in their own language.
+// The blog lists the posts on the page as a Blog. The feature, channel, agent, news and topic indexes list
+// their pages as an ItemList; the feature and channel indexes link their pages in their own language.
 function listing(entry: MarketingRouteEntry, page: PageLanguage) {
-	if (entry.path === '/blog') {
+	const list = splitMarketingListPage(entry.path);
+	if (list.path === '/blog') {
 		return {
-			'@id': `${entry.canonical}#blog`,
+			'@id': `${siteUrl}/blog#blog`,
 			'@type': 'Blog',
 			name: `${brand.name} blog`,
 			description: entry.description,
-			url: entry.canonical,
+			url: `${siteUrl}/blog`,
 			inLanguage: 'en',
 			publisher: { '@id': organizationId },
-			blogPost: posts.map(postSummary)
+			blogPost: listPage('/blog', posts, list.page).items.map(postSummary)
 		};
 	}
 	if (entry.path === '/features') {
@@ -231,12 +245,14 @@ function listing(entry: MarketingRouteEntry, page: PageLanguage) {
 			news.map((item) => ({ name: item.title, path: `/news/${item.slug}` }))
 		);
 	}
-	const topic = topicAt(entry.path);
+	const topic = topicAt(list.path);
 	if (!topic) return undefined;
+	const { items, start } = listPage(list.path, postsInTopic(topic.slug), list.page);
 	return itemList(
 		entry,
 		topic.title,
-		postsInTopic(topic.slug).map((post) => ({ name: post.title, path: `/blog/${post.slug}` }))
+		items.map((post) => ({ name: post.title, path: `/blog/${post.slug}` })),
+		start
 	);
 }
 

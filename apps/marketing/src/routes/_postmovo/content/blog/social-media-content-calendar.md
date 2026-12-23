@@ -102,6 +102,8 @@ An AI assistant can take over some of the routine. [Connected over MCP](/mcp), C
 - **Planning without looking back.** If you never check results, the calendar only measures effort.
 - **Keeping it where nobody looks.** The calendar has to be the place where the work happens, not a document you update afterwards.
 
+To fill the calendar, take the dates from [social media holidays 2027](/blog/social-media-holidays-2027) and the subjects from [50 content ideas](/blog/social-media-content-ideas). For a release, use the [six-week launch plan](/blog/product-launch-on-social-media).
+
 ## Frequently asked questions
 
 ### How far ahead should I plan a content calendar?
