@@ -24,11 +24,12 @@
 	} = $props();
 
 	const pollEvery = 2000;
-	const failures: Record<string, () => string> = {
-		bot_not_admin: m.accounts_telegram_failed_permission,
-		bot_cannot_post: m.accounts_telegram_failed_permission,
-		connected_elsewhere: m.accounts_telegram_failed_elsewhere
-	};
+	function failureMessage(reason: string | undefined) {
+		if (reason === 'bot_not_admin' || reason === 'bot_cannot_post')
+			return m.accounts_telegram_failed_permission();
+		if (reason === 'connected_elsewhere') return m.accounts_telegram_failed_elsewhere();
+		return m.accounts_connect_failed();
+	}
 
 	let command = $state<components['schemas']['IssueTelegramConnectionCodeResponse'] | null>(null);
 	let error = $state('');
@@ -82,7 +83,7 @@
 			return;
 		}
 		if (data?.state === 'failed') {
-			error = (failures[data.reason ?? ''] ?? m.accounts_connect_failed)();
+			error = failureMessage(data.reason);
 			return;
 		}
 		if (new Date(issued.expires_at).getTime() <= Date.now()) return void issue();
