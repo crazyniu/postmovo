@@ -125,7 +125,7 @@
 		try {
 			await setBillingEmail(workspace.id, email.trim());
 			emailDraft = undefined;
-			showToast(m.postmovo_billing_email_saved());
+			showToast(m.postmovo_billing_email_saved(), 'success');
 		} catch (cause) {
 			emailFailure = toUserMessage(cause, m.postmovo_billing_email_failed());
 		} finally {

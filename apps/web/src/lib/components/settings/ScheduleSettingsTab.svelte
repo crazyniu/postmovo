@@ -349,7 +349,7 @@
 				await loadSchedules(workspaceID, true);
 				savedScheduleDraft = scheduleDraftSnapshot();
 				if (added) notify(m.settings_time_added());
-				else showToast(m.settings_time_already_exists());
+				else showToast(m.settings_time_already_exists(), 'warning');
 			}
 		} catch (e) {
 			notify(toUserMessage(e, m.settings_schedule_update_failed()), 'error');

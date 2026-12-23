@@ -59,6 +59,51 @@ export function forwardedRequest(request) {
   return new Request(request, { headers });
 }
 
+// What the container library answers itself while no server is running yet.
+const NOT_RUNNING =
+  /^(Failed to start container|There is no Container instance|Container suddenly disconnected|Error proxying request to container)/;
+const RESTART_WAIT = 25_000;
+
+/** True when the answer comes from the container library and not from the server. */
+export async function serverIsRestarting(response) {
+  if (response.status !== 500 && response.status !== 503) return false;
+  if (!(response.headers.get("Content-Type") ?? "text/plain").startsWith("text/plain"))
+    return false;
+  return NOT_RUNNING.test(await response.clone().text());
+}
+
+/** Says that a new version is starting: a page that tries again by itself, or JSON for the app. */
+export function restartingResponse(request) {
+  const headers = { "Retry-After": "5", "Cache-Control": "no-store" };
+  if (request.headers.get("Accept")?.includes("text/html")) {
+    const page = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="refresh" content="5"><title>PostMovo</title><body style="margin:0;min-height:100vh;display:grid;place-items:center;font:16px system-ui,sans-serif;text-align:center;color-scheme:light dark"><p>PostMovo is updating. This page opens by itself in a moment.</p>`;
+    return new Response(page, {
+      status: 503,
+      headers: { ...headers, "Content-Type": "text/html; charset=utf-8" },
+    });
+  }
+  const detail = "PostMovo is updating. Try again in a moment.";
+  return Response.json(
+    { title: "Service Unavailable", status: 503, detail },
+    { status: 503, headers },
+  );
+}
+
+/**
+ * Asks the server. A read waits while a new version starts; a write is sent only once, because the
+ * old server may have carried it out before it stopped.
+ */
+export async function askServer(request, send, { wait = RESTART_WAIT, pause = 1000 } = {}) {
+  const repeatable = request.method === "GET" || request.method === "HEAD";
+  const until = Date.now() + (repeatable ? wait : 0);
+  for (;;) {
+    const response = await send(repeatable ? request.clone() : request);
+    if (!(await serverIsRestarting(response))) return response;
+    if (Date.now() + pause > until) return restartingResponse(request);
+    await new Promise((resolve) => setTimeout(resolve, pause));
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -66,7 +111,7 @@ export default {
       url.protocol = "https:";
       return Response.redirect(url.toString(), 308);
     }
-    return getContainer(env.APP).fetch(forwardedRequest(request));
+    return askServer(forwardedRequest(request), (sent) => getContainer(env.APP).fetch(sent));
   },
 
   // Starts the container again within a minute when it stopped or its settings changed.

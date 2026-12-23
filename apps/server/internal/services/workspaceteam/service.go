@@ -1078,6 +1078,10 @@ func (s *Service) RemoveMember(ctx context.Context, workspaceID, subjectUserID, 
 		if affected == 0 {
 			return lifecycleError(ErrorNotFound, "workspace member not found")
 		}
+		// PostMovo fork: someone in none of its workspaces is no user of the organization.
+		if err := leaveOrganization(txCtx, tx, workspaceID, subjectUserID); err != nil {
+			return err
+		}
 		return insertAudit(txCtx, tx, models.WorkspaceAccessAuditEvent{
 			WorkspaceID: workspaceID, ActorUserID: actorUserID, SubjectUserID: subjectUserID,
 			SubjectEmail: user.Email, Action: ActionMemberRemoved,

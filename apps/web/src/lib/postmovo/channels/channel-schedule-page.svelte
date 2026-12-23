@@ -81,7 +81,7 @@
 		busy = true;
 		try {
 			await action();
-			if (success) showToast(success);
+			if (success) showToast(success, 'success');
 		} catch (cause) {
 			showToast(toUserMessage(cause, failure), 'error');
 		} finally {
@@ -95,7 +95,7 @@
 			return;
 		const missing = daysMissingTime(slots, daysFor(dayChoice), hour, minute);
 		if (missing.length === 0) {
-			showToast(m.postmovo_channel_time_exists());
+			showToast(m.postmovo_channel_time_exists(), 'warning');
 			return;
 		}
 		await run(

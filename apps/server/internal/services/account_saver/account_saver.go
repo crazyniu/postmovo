@@ -20,6 +20,7 @@ import (
 	"github.com/openpost/backend/internal/services/crypto"
 	"github.com/openpost/backend/internal/services/dataretention"
 	"github.com/openpost/backend/internal/services/entitlements"
+	"github.com/openpost/backend/internal/services/notifications"
 	"github.com/openpost/backend/internal/services/organizationguard"
 	"github.com/openpost/backend/internal/services/tokenmanager"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
@@ -359,6 +360,10 @@ func persistSaveAccountRows(txCtx context.Context, tx bun.Tx, first SaveAccountI
 			).
 			WherePK().
 			Exec(txCtx); err != nil {
+			return err
+		}
+		// PostMovo fork: a channel that works again needs no reminder.
+		if err := notifications.MarkAccountRestored(txCtx, tx, account.WorkspaceID, account.ID); err != nil {
 			return err
 		}
 	}

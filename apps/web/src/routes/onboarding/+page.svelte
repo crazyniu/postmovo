@@ -27,6 +27,7 @@
 	import { Label } from '@openpost/ui/components/label';
 	import TimezoneSelect from '#lib/components/timezone-select.svelte';
 	import { browserTimezone } from '#lib/browser-timezone.ts';
+	import NoWorkspaceAccount from '#lib/postmovo/account/no-workspace-account.svelte';
 	import WorkStyleChoice from '#lib/components/work-style-choice.svelte';
 	import StandaloneShell from '#lib/components/standalone-shell.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
@@ -349,7 +350,7 @@
 <StandaloneShell
 	title={managedAccount
 		? m.common_workspace_access()
-		: purchaseChoiceRequired
+		: purchaseChoiceRequired && !pageLoading
 			? m.onboarding_heading()
 			: m.onboarding_selfhost_heading()}
 	loading={pageLoading}
@@ -489,5 +490,6 @@
 				</Button>
 			</form>
 		{/if}
+		<NoWorkspaceAccount />
 	</div>
 </StandaloneShell>

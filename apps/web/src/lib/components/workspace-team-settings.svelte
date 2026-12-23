@@ -435,7 +435,7 @@
 				inviteOpen = false;
 				createdInviteURL = result.data.accept_url || '';
 				createdInviteDeliveryStatus = result.data.email_delivery_status;
-				showToast(m.settings_invite_created());
+				showToast(m.settings_invite_created(), 'success');
 			}
 		);
 	}
@@ -466,16 +466,16 @@
 					await invalidateMutationQueries(targetWorkspaceID, targetOrganizationID, actorID);
 					await reconcileSelfMembershipChange(targetWorkspaceID, actorID, true);
 					if (!isCurrent()) return false;
-					showToast(m.settings_member_deactivated());
+					showToast(m.settings_member_deactivated(), 'success');
 					await onMembershipChanged();
 					return isCurrent();
 				}
 				await reloadAfterMutation(targetWorkspaceID, targetOrganizationID, actorID, isCurrent);
 				if (selfMutation) await reconcileSelfMembershipChange(targetWorkspaceID, actorID, false);
 				if (!isCurrent()) return false;
-				if (update.role) showToast(m.settings_member_role_updated());
-				if (update.status === 'inactive') showToast(m.settings_member_deactivated());
-				if (update.status === 'active') showToast(m.settings_member_reactivated());
+				if (update.role) showToast(m.settings_member_role_updated(), 'success');
+				if (update.status === 'inactive') showToast(m.settings_member_deactivated(), 'success');
+				if (update.status === 'active') showToast(m.settings_member_reactivated(), 'success');
 				if (selfMutation) {
 					await onMembershipChanged();
 					return isCurrent();
@@ -510,13 +510,13 @@
 					await invalidateMutationQueries(targetWorkspaceID, targetOrganizationID, actorID);
 					await reconcileSelfMembershipChange(targetWorkspaceID, actorID, true);
 					if (!isCurrent()) return false;
-					showToast(m.settings_member_removed());
+					showToast(m.settings_member_removed(), 'success');
 					await onMembershipChanged();
 					return isCurrent();
 				}
 				await reloadAfterMutation(targetWorkspaceID, targetOrganizationID, actorID, isCurrent);
 				if (!isCurrent()) return false;
-				showToast(m.settings_member_removed());
+				showToast(m.settings_member_removed(), 'success');
 				return true;
 			}
 		);
@@ -544,7 +544,7 @@
 				if (!isCurrent()) return;
 				createdInviteURL = result.data.accept_url || '';
 				createdInviteDeliveryStatus = result.data.email_delivery_status;
-				showToast(m.settings_invitation_resent());
+				showToast(m.settings_invitation_resent(), 'success');
 			}
 		);
 	}
@@ -570,7 +570,7 @@
 				);
 				await reloadAfterMutation(targetWorkspaceID, targetOrganizationID, actorID, isCurrent);
 				if (!isCurrent()) return false;
-				showToast(m.settings_invitation_revoked());
+				showToast(m.settings_invitation_revoked(), 'success');
 				return true;
 			}
 		);
@@ -1227,5 +1227,6 @@
 		: destructiveAction?.kind === 'remove'
 			? m.common_remove()
 			: m.postmovo_invitation_cancel()}
+	cancelLabel={destructiveAction?.kind === 'revoke' ? m.postmovo_invitation_keep() : undefined}
 	onConfirm={confirmDestructiveAction}
 />

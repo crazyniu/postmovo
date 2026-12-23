@@ -77,11 +77,21 @@ jobs:
             docker logs app | tail -30
             exit 1
           fi
+      # A page opened before this deployment still loads its own files, during the switch and after.
+      - name: Fetch the files of the version that is live now
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: live-files
+          key: app-files-${{ github.sha }}
+          restore-keys: app-files-
       - name: Put the web app's static files beside the Worker
         run: |
           static=deploy/cloudflare/app/static
-          mkdir -p "$static/_app"
-          cp -r apps/server/cmd/openpost/public/_app/immutable "$static/_app/"
+          mkdir -p "$static/_app/immutable"
+          if [ -d live-files ]; then cp -r live-files/. "$static/_app/immutable/"; rm -rf live-files; fi
+          cp -r apps/server/cmd/openpost/public/_app/immutable live-files
+          find live-files -type f \( -name '*.br' -o -name '*.gz' \) -delete
+          cp -r live-files/. "$static/_app/immutable/"
           cp -r apps/server/cmd/openpost/public/assets "$static/"
           # Cloudflare compresses the files itself.
           find "$static" -type f \( -name '*.br' -o -name '*.gz' \) -delete
@@ -104,6 +114,12 @@ jobs:
           sed -i "s/postmovo-app:unset/$IMAGE/" wrangler.jsonc
           grep -q "$IMAGE" wrangler.jsonc
           bunx wrangler deploy
+      - name: Keep this version's files for the next deployment
+        if: github.event_name != 'pull_request'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: live-files
+          key: app-files-${{ github.sha }}
       - name: Wait until the new version answers
         if: github.event_name != 'pull_request'
         run: |

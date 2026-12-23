@@ -45,7 +45,7 @@
 					invalidate: affected
 				})
 			)
-				showToast(m.settings_saved());
+				showToast(m.settings_saved(), 'success');
 		} catch (cause) {
 			if (queryMutationSessionIsCurrent(session))
 				showToast(toUserMessage(cause, m.workspace_settings_save_failed()), 'error');

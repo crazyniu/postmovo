@@ -83,6 +83,7 @@ const pages: typeof en = {
 		devto: { title: 'Articles', text: 'articles' },
 		hashnode: { title: 'Articles', text: 'articles' },
 		nostr: { title: 'Notes et photos', text: 'notes et photos' },
+		twitch: { title: 'Messages de chat', text: 'messages de chat' },
 		kick: { title: 'Messages de chat', text: 'messages de chat' },
 		dribbble: { title: 'Shots', text: 'Shots' },
 		whop: { title: 'Publications de forum', text: 'publications de forum' },

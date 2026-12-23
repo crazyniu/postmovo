@@ -87,9 +87,11 @@
 
 	let replaceInput = $state<HTMLInputElement | null>(null);
 	let altSaving = $state(false);
+	// The ID alone: a refreshed copy of the same item must not discard what is being typed.
+	const mediaId = $derived(media?.id);
 	/** The alt text being edited; starts from the saved text whenever another item opens. */
 	let altText = $derived.by(() => {
-		void media?.id;
+		void mediaId;
 		return untrack(() => media?.alt_text ?? '');
 	});
 
@@ -113,6 +115,12 @@
 		}
 	}
 
+	/** Leaving the item keeps an alt text that was typed but not saved yet. */
+	function leave(action: (() => void) | undefined): void {
+		if (media && canEdit && altText.trim() !== (media.alt_text ?? '').trim()) void saveAlt();
+		action?.();
+	}
+
 	function replaceChosen(): void {
 		const file = replaceInput?.files?.[0];
 		if (replaceInput) replaceInput.value = '';
@@ -134,11 +142,14 @@
 		const step = forward ? onNext : onPrevious;
 		if (!step) return;
 		event.preventDefault();
-		step();
+		leave(step);
 	}
 </script>
 
-<Dialog.Root {open} {onOpenChange}>
+<Dialog.Root
+	{open}
+	onOpenChange={(next) => (next ? onOpenChange(true) : leave(() => onOpenChange(false)))}
+>
 	<Dialog.Content
 		class="max-h-[min(860px,calc(100dvh-2rem))] overflow-y-auto sm:max-w-3xl sm:p-6"
 		onkeydown={stepWithKeys}
@@ -165,7 +176,7 @@
 							size="icon-sm"
 							aria-label={m.media_previous_item()}
 							disabled={!onPrevious}
-							onclick={() => onPrevious?.()}
+							onclick={() => leave(onPrevious)}
 						>
 							<ThemeIcon role="chevron-left" />
 						</Button>
@@ -174,7 +185,7 @@
 							size="icon-sm"
 							aria-label={m.media_next_item()}
 							disabled={!onNext}
-							onclick={() => onNext?.()}
+							onclick={() => leave(onNext)}
 						>
 							<ThemeIcon role="chevron-right" />
 						</Button>

@@ -6,6 +6,7 @@ import (
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/platform"
 	"github.com/openpost/backend/internal/services/crypto"
+	"github.com/openpost/backend/internal/services/notifications"
 	"github.com/stretchr/testify/require"
 )
 
@@ -28,6 +29,12 @@ func TestReconnectClearsTheStoredCredentialFailure(t *testing.T) {
 		Set("preflight_failure = 'auth_expired'").Set("credential_failure_generation = 1").
 		Where("workspace_id = 'ws'").Exec(ctx)
 	require.NoError(t, err)
+	reminders := []models.UserNotification{
+		{ID: "broken", UserID: "user", WorkspaceID: "ws", Type: notifications.TypeAccountNeedsAttention, Title: "t", DedupKey: "1", PayloadJSON: `{"account_id":"` + broken.ID + `"}`},
+		{ID: "other", UserID: "user", WorkspaceID: "ws", Type: notifications.TypeAccountNeedsAttention, Title: "t", DedupKey: "2", PayloadJSON: `{"account_id":"` + untouched.ID + `"}`},
+	}
+	_, err = db.NewInsert().Model(&reminders).Exec(ctx)
+	require.NoError(t, err)
 
 	input.AccountID = "channel"
 	input.Token = &platform.TokenResult{AccessToken: "new"}
@@ -42,4 +49,8 @@ func TestReconnectClearsTheStoredCredentialFailure(t *testing.T) {
 	var other models.SocialAccount
 	require.NoError(t, db.NewSelect().Model(&other).Where("id = ?", untouched.ID).Scan(ctx))
 	require.Equal(t, "auth_expired", other.PreflightFailure, "only the refreshed channel heals")
+
+	var unread []string
+	require.NoError(t, db.NewSelect().Model((*models.UserNotification)(nil)).Column("id").Where("read_at IS NULL").Scan(ctx, &unread))
+	require.Equal(t, []string{"other"}, unread, "only the refreshed channel's reminder is read")
 }

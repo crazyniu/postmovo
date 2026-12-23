@@ -17,7 +17,7 @@
 	async function copy() {
 		try {
 			await writeClipboardText(value);
-			showToast(m.common_copied());
+			showToast(m.common_copied(), 'success');
 		} catch {
 			showToast(m.postmovo_integrations_copy_failed(), 'error');
 		}
