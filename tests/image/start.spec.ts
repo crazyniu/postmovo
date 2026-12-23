@@ -70,7 +70,7 @@ test("the main pages open in another language and load no third one", async ({
   await signIn(page, token, baseURL);
   for (const path of ["/", "/calendar", "/community", "/insights", "/media"]) {
     await page.goto(path);
-    await expect(page.locator("html"), path).toHaveAttribute("lang", "zh");
+    await expect(page.locator("html"), path).toHaveAttribute("lang", "zh-CN");
     await expect(page.getByTestId("sidebar-workspace-navigation"), path).toBeVisible({
       timeout: 30_000,
     });
