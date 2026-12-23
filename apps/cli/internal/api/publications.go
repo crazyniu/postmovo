@@ -293,6 +293,7 @@ type Rendition struct {
 	Settings         map[string]interface{}    `json:"settings"`
 	Status           string                    `json:"status"`
 	ScheduleOverride string                    `json:"schedule_override,omitempty"`
+	PublishedAt      string                    `json:"published_at,omitempty"`
 	Delivery         *ProviderDelivery         `json:"delivery,omitempty"`
 	Segments         []RenditionSegment        `json:"segments"`
 	Media            []MediaSummary            `json:"media"`
