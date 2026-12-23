@@ -32,6 +32,7 @@
 	import { Textarea } from '@openpost/ui/components/textarea';
 	import { getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import { showToast } from '#lib/toast.ts';
 	import { approveReviews } from './review-inbox.ts';
 
 	// A notification link names its Workspace; select it through the context owner first.
@@ -140,7 +141,13 @@
 				body: { expected_epoch: review.epoch, decision, feedback: text }
 			});
 			if (result.error) throw new Error(result.error.detail || m.review_failed());
-			if (current()) removed = new Set([...removed, review.id]);
+			if (current()) {
+				removed = new Set([...removed, review.id]);
+				showToast(
+					decision === 'approved' ? m.review_approved() : m.review_changes_requested(),
+					'success'
+				);
+			}
 		} catch (cause) {
 			if (current()) error = cause instanceof Error ? cause.message : m.review_failed();
 		} finally {
