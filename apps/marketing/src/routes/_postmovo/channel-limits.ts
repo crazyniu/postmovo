@@ -13,7 +13,7 @@ export interface ChannelLimits {
 	deletes?: boolean;
 }
 
-export const channelLimits: Readonly<Record<string, ChannelLimits>> = {
+const limits = {
 	facebook: {
 		text: 63206,
 		images: 10,
@@ -46,7 +46,10 @@ export const channelLimits: Readonly<Record<string, ChannelLimits>> = {
 	peertube: { text: 5000, video: {} },
 	lemmy: { text: 50000, images: 1 },
 	piefed: { text: 50000, images: 1 }
-};
+} satisfies Record<string, ChannelLimits>;
+
+/** Each channel's limits by its slug. */
+export const channelLimits: ReadonlyMap<string, ChannelLimits> = new Map(Object.entries(limits));
 
 /** A video limit in a language's own units: "10 min, 300 MB"; empty when nothing is fixed. */
 export function videoLimit(video: NonNullable<ChannelLimits['video']>, lang: string): string {

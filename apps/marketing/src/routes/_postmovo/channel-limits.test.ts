@@ -29,22 +29,27 @@ const formats = repo('apps/docs/content/docs/guides/media-limits.mdx')
 	}));
 
 // How the guide names a channel where it differs from the site.
-const guideNames: Record<string, string> = { googlebusiness: 'Google Business', devto: 'DEV' };
+const guideNames = new Map([
+	['googlebusiness', 'Google Business'],
+	['devto', 'DEV']
+]);
 
 describe('channel limits', () => {
 	test('every channel has its limits, with the text length PostMovo counts against', () => {
-		expect(Object.keys(channelLimits).sort()).toEqual(channelList.map(({ slug }) => slug).sort());
-		const texts: Record<string, { charLimit: number }> = PLATFORM_LIMITS;
-		for (const [slug, limits] of Object.entries(channelLimits)) {
-			expect(limits.text, slug).toBe(texts[slug]?.charLimit);
+		expect([...channelLimits.keys()].sort()).toEqual(channelList.map(({ slug }) => slug).sort());
+		const texts = new Map(Object.values(PLATFORM_LIMITS).map((own) => [String(own.key), own]));
+		for (const [slug, limits] of channelLimits) {
+			expect(limits.text, slug).toBe(texts.get(slug)?.charLimit);
 		}
 	});
 
 	test('images and video follow the media guide', () => {
 		expect(formats.length).toBeGreaterThan(40);
 		for (const { slug, name } of channelList) {
-			const rows = formats.filter((row) => row.format.startsWith(`${guideNames[slug] ?? name} `));
-			const limits = channelLimits[slug];
+			const rows = formats.filter((row) =>
+				row.format.startsWith(`${guideNames.get(slug) ?? name} `)
+			);
+			const limits = channelLimits.get(slug);
 			const most = Math.max(0, ...rows.filter((row) => row.images).map((row) => row.most));
 			expect(limits?.images ?? 0, `${slug} images`).toBe(most);
 
@@ -66,9 +71,7 @@ describe('channel limits', () => {
 			(match[1] ?? '').toLowerCase()
 		);
 		expect(server.length).toBeGreaterThan(5);
-		const site = Object.entries(channelLimits).flatMap(([slug, { deletes }]) =>
-			deletes ? [slug] : []
-		);
+		const site = [...channelLimits].flatMap(([slug, { deletes }]) => (deletes ? [slug] : []));
 		expect(site.sort()).toEqual(server.sort());
 	});
 

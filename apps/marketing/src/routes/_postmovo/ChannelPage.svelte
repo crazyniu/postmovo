@@ -78,7 +78,7 @@
 	// What one post may carry here, then what PostMovo does with it once it is out.
 	const limits = $derived.by(() => {
 		const { rows, yes, no } = texts.limits;
-		const own = channelLimits[channel.slug];
+		const own = channelLimits.get(channel.slug);
 		const lang = siteLocale(currentLocale()).lang;
 		const amount = (value: number) => new Intl.NumberFormat(lang).format(value);
 		const has = (value: boolean | undefined) => (value ? yes : no);
