@@ -92,7 +92,8 @@ skills-lock.json
 .impeccable/
 TODO.md
 
-apps/cli/openpost
+apps/cli/postmovo
+apps/cli/postmovo-mcp
 
 # Marketing site build output
 apps/marketing/dist/

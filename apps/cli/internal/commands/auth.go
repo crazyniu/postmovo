@@ -21,7 +21,7 @@ import (
 func newAuthCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "auth",
-		Short: "Authenticate with an OpenPost instance",
+		Short: "Sign in, sign out and manage API keys",
 	}
 	cmd.AddCommand(newAuthLoginCmd())
 	cmd.AddCommand(newAuthStatusCmd())
@@ -37,16 +37,20 @@ func newAuthLoginCmd() *cobra.Command {
 	var insecureStorage bool
 
 	cmd := &cobra.Command{
-		Use:   "login <instance>",
-		Short: "Log in to an OpenPost instance",
-		Args:  cobra.ExactArgs(1),
+		Use:   "login [instance]",
+		Short: "Log in to PostMovo",
+		Long:  "Log in to PostMovo and store the key for the active profile. Without an address the profile's own address is used, which is " + config.DefaultInstance + " unless you changed it.",
+		Args:  cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			cfg, err := runtimeFrom(cmd)
 			if err != nil {
 				return err
 			}
 			p := printerFrom(cfg)
-			instance := normalizeInstanceURL(args[0])
+			instance := cfg.Instance
+			if len(args) == 1 {
+				instance = normalizeInstanceURL(args[0])
+			}
 			if instance == "" {
 				return fmt.Errorf("instance URL is required")
 			}
@@ -214,7 +218,7 @@ func readTokenFromStdin() (string, error) {
 func runDeviceLogin(ctx context.Context, instance string, open bool, p interface{ Printf(string, ...any) }) (string, time.Time, error) {
 	client := api.New(instance, "")
 	start, err := client.StartCLIAuth(ctx, api.CLIAuthStartInput{
-		ClientName:      "openpost CLI",
+		ClientName:      "PostMovo CLI",
 		ClientVersion:   api.Version(),
 		ClientOS:        config.Platform(),
 		RequestedScopes: "cli:full",

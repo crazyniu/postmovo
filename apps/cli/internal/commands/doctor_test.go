@@ -7,7 +7,7 @@ import (
 )
 
 func TestDoctorReportsReadyConfigWithoutNetwork(t *testing.T) {
-	t.Setenv("OPENPOST_TOKEN", "secret-token-value")
+	t.Setenv("POSTMOVO_TOKEN", "secret-token-value")
 
 	out, err := executeRootCaptureStdout(t,
 		"--instance", "https://openpost.example",
@@ -33,7 +33,7 @@ func TestDoctorReportsReadyConfigWithoutNetwork(t *testing.T) {
 }
 
 func TestDoctorTableOutputHidesTokenMaterial(t *testing.T) {
-	t.Setenv("OPENPOST_TOKEN", "secret-token-value")
+	t.Setenv("POSTMOVO_TOKEN", "secret-token-value")
 
 	out, err := executeRootCaptureStdout(t,
 		"--instance", "https://openpost.example",

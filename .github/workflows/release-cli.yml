@@ -1,0 +1,72 @@
+name: Release CLI
+
+# Publishes the downloads of the PostMovo command-line tool. The version in
+# packages/cli/package.json decides: when the trunk names a release that does
+# not exist yet, this builds and publishes it. To release, raise the version
+# there, in packages/cli/src/version.ts and in apps/marketing/static/install.*.
+on:
+  push:
+    branches: [dev/postmovo-brand]
+    paths:
+      - packages/cli/package.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-cli
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release CLI
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - if: github.ref != 'refs/heads/dev/postmovo-brand'
+        run: |
+          echo "::error::Release only from dev/postmovo-brand."
+          exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Look for the release
+        id: pin
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(jq -r .version packages/cli/package.json)
+          tag=$(jq -r .postmovo.releaseTag packages/cli/package.json)
+          test "$tag" = "cli-v$version"
+          exists=false
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" >/dev/null 2>&1; then exists=true; fi
+          {
+            echo "version=$version"
+            echo "tag=$tag"
+            echo "exists=$exists"
+          } >> "$GITHUB_OUTPUT"
+      - if: steps.pin.outputs.exists == 'false'
+        uses: ./.github/actions/setup
+        with:
+          go: "true"
+          install: "false"
+      - if: steps.pin.outputs.exists == 'false'
+        name: Build
+        env:
+          VERSION: ${{ steps.pin.outputs.version }}
+        run: |
+          scripts/build-cli-release.sh "$VERSION" "$RUNNER_TEMP/cli"
+          test "$("$RUNNER_TEMP/cli/postmovo-linux-amd64" --version)" = "postmovo $VERSION"
+      - if: steps.pin.outputs.exists == 'false'
+        name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.pin.outputs.tag }}
+          VERSION: ${{ steps.pin.outputs.version }}
+        run: |
+          gh release create "$TAG" "$RUNNER_TEMP"/cli/* \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "PostMovo CLI $VERSION" \
+            --notes "Install: https://postmovo.com/docs/automate/cli"

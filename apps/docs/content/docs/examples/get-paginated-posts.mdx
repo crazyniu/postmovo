@@ -14,7 +14,7 @@ CURSOR=""
 while :; do
   curl -sS -D headers.txt -o page.json \
     "https://app.postmovo.com/api/v1/publications?workspace_id=ws_...&limit=50${CURSOR:+&cursor=$CURSOR}" \
-    -H "Authorization: Bearer $OPENPOST_TOKEN"
+    -H "Authorization: Bearer $POSTMOVO_TOKEN"
   jq -r '.[] | [.id, .status, .title] | @tsv' page.json
   grep -qi '^x-has-more: true' headers.txt || break
   CURSOR="$(grep -i '^x-next-cursor:' headers.txt | cut -d' ' -f2 | tr -d '\r')"
@@ -25,7 +25,7 @@ done
   <Tab title="JavaScript">
 
 ```js
-const headers = { Authorization: `Bearer ${process.env.OPENPOST_TOKEN}` };
+const headers = { Authorization: `Bearer ${process.env.POSTMOVO_TOKEN}` };
 let cursor = "";
 do {
   const url = new URL("https://app.postmovo.com/api/v1/publications");
@@ -46,7 +46,7 @@ do {
 import os
 import requests
 
-headers = {"Authorization": f"Bearer {os.environ['OPENPOST_TOKEN']}"}
+headers = {"Authorization": f"Bearer {os.environ['POSTMOVO_TOKEN']}"}
 params = {"workspace_id": "ws_...", "limit": 50}
 while True:
     response = requests.get("https://app.postmovo.com/api/v1/publications", headers=headers, params=params, timeout=30)

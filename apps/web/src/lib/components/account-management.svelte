@@ -2504,7 +2504,7 @@
 							<p class="space-y-1 text-xs leading-5 text-muted-foreground">
 								<span class="block">{m.accounts_shortcut_example()}</span>
 								<code class="block rounded bg-muted px-1 py-0.5 break-all"
-									>openpost post create --accounts {editAccountSlug || 'main-x'}</code
+									>postmovo post create --accounts {editAccountSlug || 'main-x'}</code
 								>
 							</p>
 							<div class="space-y-2">

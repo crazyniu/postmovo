@@ -12,7 +12,7 @@ This request needs a key with **CLI and automation** access. See [access levels]
 ```sh
 curl https://app.postmovo.com/api/v1/tags/publications/pub_... \
   -X PUT \
-  -H "Authorization: Bearer $OPENPOST_TOKEN" \
+  -H "Authorization: Bearer $POSTMOVO_TOKEN" \
   -H "Content-Type: application/json" \
   --data '{
     "workspace_id": "ws_...",
@@ -29,7 +29,7 @@ curl https://app.postmovo.com/api/v1/tags/publications/pub_... \
 const response = await fetch("https://app.postmovo.com/api/v1/tags/publications/pub_...", {
   method: "PUT",
   headers: {
-    Authorization: `Bearer ${process.env.OPENPOST_TOKEN}`,
+    Authorization: `Bearer ${process.env.POSTMOVO_TOKEN}`,
     "Content-Type": "application/json",
   },
   body: JSON.stringify({
@@ -49,7 +49,7 @@ import requests
 
 response = requests.put(
     "https://app.postmovo.com/api/v1/tags/publications/pub_...",
-    headers={"Authorization": f"Bearer {os.environ['OPENPOST_TOKEN']}"},
+    headers={"Authorization": f"Bearer {os.environ['POSTMOVO_TOKEN']}"},
     json={
         "workspace_id": "ws_...",
         "tag_ids": [

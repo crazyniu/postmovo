@@ -128,7 +128,7 @@ jobs:
           go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
       - if: matrix.shard == '1/2'
-        run: bun run lint -- backend
+        run: bun run lint -- backend && bun run lint -- cli
       - env:
           OPENPOST_GO_TEST_SHARD: ${{ matrix.shard }}
         run: bun run test -- backend
@@ -187,6 +187,11 @@ jobs:
       - name: Script tests
         if: success() || failure()
         run: bun test ./scripts ./tests/build/generate-agent-surfaces.test.mjs
+      - name: Command-line tool
+        if: success() || failure()
+        run: |
+          (cd apps/cli && go test -count=1 ./...)
+          bun run check -- npm-packages
       - name: Go reachability
         if: success() || failure()
         run: bun run check -- go-reachability

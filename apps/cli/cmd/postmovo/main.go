@@ -1,13 +1,13 @@
-// Package main is the entrypoint for the OpenPost CLI.
+// Package main is the entrypoint for the PostMovo CLI.
 //
-// The CLI is an HTTP client for a running OpenPost instance. It does
+// The CLI is an HTTP client for a running PostMovo instance. It does
 // not embed or run the server, does not open SQLite, and does not
 // touch the filesystem beyond the user's config dir and optional
 // keyring entry.
 //
 // Authentication uses a long-lived opaque token (op_cli_*) that the
 // user mints in the web UI (or via the device-code flow in
-// `openpost auth login`). The token secret lives in the OS keychain
+// `postmovo auth login`). The token secret lives in the OS keychain
 // when available, with a documented --insecure-storage fallback.
 package main
 

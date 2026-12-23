@@ -14,7 +14,7 @@ An idea belongs to the workspace, not to a channel. `text` is a note only your t
 ```sh
 curl https://app.postmovo.com/api/v1/scratchpad \
   -X POST \
-  -H "Authorization: Bearer $OPENPOST_TOKEN" \
+  -H "Authorization: Bearer $POSTMOVO_TOKEN" \
   -H "Content-Type: application/json" \
   --data '{
     "workspace_id": "ws_...",
@@ -31,7 +31,7 @@ curl https://app.postmovo.com/api/v1/scratchpad \
 const response = await fetch("https://app.postmovo.com/api/v1/scratchpad", {
   method: "POST",
   headers: {
-    Authorization: `Bearer ${process.env.OPENPOST_TOKEN}`,
+    Authorization: `Bearer ${process.env.POSTMOVO_TOKEN}`,
     "Content-Type": "application/json",
   },
   body: JSON.stringify({
@@ -53,7 +53,7 @@ import requests
 
 response = requests.post(
     "https://app.postmovo.com/api/v1/scratchpad",
-    headers={"Authorization": f"Bearer {os.environ['OPENPOST_TOKEN']}"},
+    headers={"Authorization": f"Bearer {os.environ['POSTMOVO_TOKEN']}"},
     json={
         "workspace_id": "ws_...",
         "text": "Show the new import checks with a before and after.",

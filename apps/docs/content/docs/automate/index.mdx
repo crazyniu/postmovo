@@ -9,7 +9,7 @@ One API key lets your code do what you do in the PostMovo app: save drafts, add 
 
 ```sh
 curl https://app.postmovo.com/api/v1/workspaces \
-  -H "Authorization: Bearer $OPENPOST_TOKEN"
+  -H "Authorization: Bearer $POSTMOVO_TOKEN"
 ```
 
 ## Start here
@@ -99,9 +99,9 @@ All four use the same API, the same workspace permissions and the same [request 
 | `workspace`     | The space that holds channels, posts and members             |
 
 <Callout type="note" title="Names you will see in code">
-  The packages, commands and environment variables keep the names `openpost` and `OPENPOST_`. They
-  are the clients PostMovo's API works with. Always point them at `https://app.postmovo.com`, as
-  each page shows.
+  The TypeScript SDK and the n8n node keep the names `openpost` and `OPENPOST_`, after OpenPost, the
+  open-source project PostMovo is built on. Always point them at `https://app.postmovo.com`, as each
+  page shows.
 </Callout>
 
 ## Reference

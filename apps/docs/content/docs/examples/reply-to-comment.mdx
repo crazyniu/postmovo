@@ -11,7 +11,7 @@ icon: MessageSquareReply
 
 ```sh
 curl "https://app.postmovo.com/api/v1/engagement?workspace_id=ws_...&kind=comment&unread_only=True" \
-  -H "Authorization: Bearer $OPENPOST_TOKEN"
+  -H "Authorization: Bearer $POSTMOVO_TOKEN"
 ```
 
   </Tab>
@@ -22,7 +22,7 @@ const response = await fetch(
   "https://app.postmovo.com/api/v1/engagement?workspace_id=ws_...&kind=comment&unread_only=True",
   {
     headers: {
-      Authorization: `Bearer ${process.env.OPENPOST_TOKEN}`,
+      Authorization: `Bearer ${process.env.POSTMOVO_TOKEN}`,
     },
   },
 );
@@ -38,7 +38,7 @@ import requests
 
 response = requests.get(
     "https://app.postmovo.com/api/v1/engagement",
-    headers={"Authorization": f"Bearer {os.environ['OPENPOST_TOKEN']}"},
+    headers={"Authorization": f"Bearer {os.environ['POSTMOVO_TOKEN']}"},
     params={
         "workspace_id": "ws_...",
         "kind": "comment",
@@ -54,7 +54,7 @@ inbox = response.json()
   <Tab title="CLI">
 
 ```sh
-openpost inbox list --kind comment --unread
+postmovo inbox list --kind comment --unread
 ```
 
   </Tab>
@@ -89,7 +89,7 @@ Reply only to items with `can_reply: true`. `client_operation_id` names this exa
 ```sh
 curl https://app.postmovo.com/api/v1/engagement/eng_.../actions \
   -X POST \
-  -H "Authorization: Bearer $OPENPOST_TOKEN" \
+  -H "Authorization: Bearer $POSTMOVO_TOKEN" \
   -H "Content-Type: application/json" \
   --data '{
     "workspace_id": "ws_...",
@@ -106,7 +106,7 @@ curl https://app.postmovo.com/api/v1/engagement/eng_.../actions \
 const response = await fetch("https://app.postmovo.com/api/v1/engagement/eng_.../actions", {
   method: "POST",
   headers: {
-    Authorization: `Bearer ${process.env.OPENPOST_TOKEN}`,
+    Authorization: `Bearer ${process.env.POSTMOVO_TOKEN}`,
     "Content-Type": "application/json",
   },
   body: JSON.stringify({
@@ -128,7 +128,7 @@ import requests
 
 response = requests.post(
     "https://app.postmovo.com/api/v1/engagement/eng_.../actions",
-    headers={"Authorization": f"Bearer {os.environ['OPENPOST_TOKEN']}"},
+    headers={"Authorization": f"Bearer {os.environ['POSTMOVO_TOKEN']}"},
     json={
         "workspace_id": "ws_...",
         "action": "reply",
@@ -145,7 +145,7 @@ queued = response.json()
   <Tab title="CLI">
 
 ```sh
-openpost inbox act eng_... --action reply \\
+postmovo inbox act eng_... --action reply \\
   --message "Yes, CSV and Excel files both work." --operation-id reply-eng-1
 ```
 

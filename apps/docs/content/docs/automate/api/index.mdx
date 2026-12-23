@@ -31,10 +31,10 @@ https://app.postmovo.com/api/v1
   <Tab title="curl">
 
 ```sh
-export OPENPOST_TOKEN="op_cli_..."
+export POSTMOVO_TOKEN="op_cli_..."
 
 curl https://app.postmovo.com/api/v1/workspaces \
-  -H "Authorization: Bearer $OPENPOST_TOKEN"
+  -H "Authorization: Bearer $POSTMOVO_TOKEN"
 ```
 
   </Tab>
@@ -42,7 +42,7 @@ curl https://app.postmovo.com/api/v1/workspaces \
 
 ```js
 const base = "https://app.postmovo.com/api/v1";
-const headers = { Authorization: `Bearer ${process.env.OPENPOST_TOKEN}` };
+const headers = { Authorization: `Bearer ${process.env.POSTMOVO_TOKEN}` };
 
 const workspaces = await fetch(`${base}/workspaces`, { headers }).then((r) => r.json());
 console.log(workspaces.map((w) => [w.id, w.name]));
@@ -56,7 +56,7 @@ import os
 import requests
 
 base = "https://app.postmovo.com/api/v1"
-headers = {"Authorization": f"Bearer {os.environ['OPENPOST_TOKEN']}"}
+headers = {"Authorization": f"Bearer {os.environ['POSTMOVO_TOKEN']}"}
 
 workspaces = requests.get(f"{base}/workspaces", headers=headers, timeout=30).json()
 print([(w["id"], w["name"]) for w in workspaces])
@@ -72,7 +72,7 @@ The answer is a list. Copy the `id` of the workspace you want to use.
 
 ```sh
 curl "https://app.postmovo.com/api/v1/accounts?workspace_id=$WORKSPACE_ID" \
-  -H "Authorization: Bearer $OPENPOST_TOKEN"
+  -H "Authorization: Bearer $POSTMOVO_TOKEN"
 ```
 
 Each entry is a connected channel with an `id`, a `platform` such as `youtube`, `discord` or `mastodon`, and an `account_username`. Channels are connected in the app, not through the API.
@@ -83,7 +83,7 @@ Each entry is a connected channel with an `id`, a `platform` such as `youtube`, 
 ```sh
 curl https://app.postmovo.com/api/v1/publications \
   -X POST \
-  -H "Authorization: Bearer $OPENPOST_TOKEN" \
+  -H "Authorization: Bearer $POSTMOVO_TOKEN" \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: first-draft-1" \
   --data "{

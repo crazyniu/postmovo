@@ -12,7 +12,7 @@ Retry only after fixing the cause, such as reconnecting a channel. Channels whos
 ```sh
 curl https://app.postmovo.com/api/v1/publications/pub_.../retry-failed \
   -X POST \
-  -H "Authorization: Bearer $OPENPOST_TOKEN" \
+  -H "Authorization: Bearer $POSTMOVO_TOKEN" \
   -H "Idempotency-Key: release-2-4-retry-1"
 ```
 
@@ -23,7 +23,7 @@ curl https://app.postmovo.com/api/v1/publications/pub_.../retry-failed \
 const response = await fetch("https://app.postmovo.com/api/v1/publications/pub_.../retry-failed", {
   method: "POST",
   headers: {
-    Authorization: `Bearer ${process.env.OPENPOST_TOKEN}`,
+    Authorization: `Bearer ${process.env.POSTMOVO_TOKEN}`,
     "Idempotency-Key": "release-2-4-retry-1",
   },
 });
@@ -39,7 +39,7 @@ import requests
 
 response = requests.post(
     "https://app.postmovo.com/api/v1/publications/pub_.../retry-failed",
-    headers={"Authorization": f"Bearer {os.environ['OPENPOST_TOKEN']}", "Idempotency-Key": "release-2-4-retry-1"},
+    headers={"Authorization": f"Bearer {os.environ['POSTMOVO_TOKEN']}", "Idempotency-Key": "release-2-4-retry-1"},
     timeout=30,
 )
 response.raise_for_status()
@@ -50,7 +50,7 @@ retry = response.json()
   <Tab title="CLI">
 
 ```sh
-openpost post retry pub_... acc_...
+postmovo post retry pub_... acc_...
 ```
 
   </Tab>

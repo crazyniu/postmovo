@@ -53,7 +53,7 @@ Send an `Idempotency-Key` header on requests that create or change something. Th
 ```sh
 curl https://app.postmovo.com/api/v1/publications/pub_.../publish-now \
   -X POST \
-  -H "Authorization: Bearer $OPENPOST_TOKEN" \
+  -H "Authorization: Bearer $POSTMOVO_TOKEN" \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: release-2-4-publish" \
   --data '{"expected_revision": 3}'
@@ -72,7 +72,7 @@ Scheduling and publishing answer with a `job_id`. The job does the work in the b
 
 ```sh
 curl https://app.postmovo.com/api/v1/jobs/job_... \
-  -H "Authorization: Bearer $OPENPOST_TOKEN"
+  -H "Authorization: Bearer $POSTMOVO_TOKEN"
 ```
 
 Poll until `status` is `completed` or `failed`, a few seconds apart. Then read the post for the result on each channel. A job for a scheduled post stays pending until its time, so do not wait for it inside a short request. [Webhooks](/automate/webhooks) report the same results without polling.

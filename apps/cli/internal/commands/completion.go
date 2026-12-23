@@ -11,13 +11,13 @@ func newCompletionCmd() *cobra.Command {
 To load completions:
 
 Bash:
-  $ source <(openpost completion bash)
+  $ source <(postmovo completion bash)
 
   # To load completions for each session, execute once:
   # Linux:
-  $ openpost completion bash > /etc/bash_completion.d/openpost
+  $ postmovo completion bash > /etc/bash_completion.d/postmovo
   # macOS:
-  $ openpost completion bash > $(brew --prefix)/etc/bash_completion.d/openpost
+  $ postmovo completion bash > $(brew --prefix)/etc/bash_completion.d/postmovo
 
 Zsh:
   # If shell completion is not already enabled in your environment,
@@ -25,21 +25,21 @@ Zsh:
   $ echo "autoload -U compinit; compinit" >> ~/.zshrc
 
   # To load completions for each session, execute once:
-  $ openpost completion zsh > "${fpath[1]}/_openpost"
+  $ postmovo completion zsh > "${fpath[1]}/_postmovo"
 
   # You will need to start a new shell for this setup to take effect.
 
 Fish:
-  $ openpost completion fish | source
+  $ postmovo completion fish | source
 
   # To load completions for each session, execute once:
-  $ openpost completion fish > ~/.config/fish/completions/openpost.fish
+  $ postmovo completion fish > ~/.config/fish/completions/postmovo.fish
 
 PowerShell:
-  PS> openpost completion powershell | Out-String | Invoke-Expression
+  PS> postmovo completion powershell | Out-String | Invoke-Expression
 
   # To load completions for every new session, run:
-  PS> openpost completion powershell > openpost.ps1
+  PS> postmovo completion powershell > postmovo.ps1
   # and source this file from your PowerShell profile.
 `,
 		DisableFlagsInUseLine: true,

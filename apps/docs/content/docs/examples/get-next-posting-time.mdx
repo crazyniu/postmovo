@@ -9,7 +9,7 @@ icon: Clock
 
 ```sh
 curl "https://app.postmovo.com/api/v1/posting-schedules/next-slot?workspace_id=ws_...&social_account_id=acc_..." \
-  -H "Authorization: Bearer $OPENPOST_TOKEN"
+  -H "Authorization: Bearer $POSTMOVO_TOKEN"
 ```
 
   </Tab>
@@ -20,7 +20,7 @@ const response = await fetch(
   "https://app.postmovo.com/api/v1/posting-schedules/next-slot?workspace_id=ws_...&social_account_id=acc_...",
   {
     headers: {
-      Authorization: `Bearer ${process.env.OPENPOST_TOKEN}`,
+      Authorization: `Bearer ${process.env.POSTMOVO_TOKEN}`,
     },
   },
 );
@@ -36,7 +36,7 @@ import requests
 
 response = requests.get(
     "https://app.postmovo.com/api/v1/posting-schedules/next-slot",
-    headers={"Authorization": f"Bearer {os.environ['OPENPOST_TOKEN']}"},
+    headers={"Authorization": f"Bearer {os.environ['POSTMOVO_TOKEN']}"},
     params={
         "workspace_id": "ws_...",
         "social_account_id": "acc_..."
@@ -51,7 +51,7 @@ next = response.json()
   <Tab title="CLI">
 
 ```sh
-openpost schedule next
+postmovo schedule next
 ```
 
   </Tab>

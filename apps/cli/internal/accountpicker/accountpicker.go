@@ -3,7 +3,7 @@
 //
 // Supported forms:
 //   - <id>                  raw account id
-//   - <slug>                account slug shown by `openpost account list`
+//   - <slug>                account slug shown by `postmovo account list`
 //   - x                     first/only x account in the workspace
 //   - x:@username           x account whose AccountUsername is "username"
 //   - linkedin              first/only linkedin account

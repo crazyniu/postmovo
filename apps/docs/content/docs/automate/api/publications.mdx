@@ -21,7 +21,7 @@ The API calls a post a `publication` and its version for one channel a `renditio
 ```sh
 curl https://app.postmovo.com/api/v1/publications \
   -X POST \
-  -H "Authorization: Bearer $OPENPOST_TOKEN" \
+  -H "Authorization: Bearer $POSTMOVO_TOKEN" \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: release-2-4-draft" \
   --data '{
@@ -58,7 +58,7 @@ The answer is the saved post with its `id`, its `revision` and one rendition per
 ```sh
 curl https://app.postmovo.com/api/v1/publications/pub_.../validate \
   -X POST \
-  -H "Authorization: Bearer $OPENPOST_TOKEN"
+  -H "Authorization: Bearer $POSTMOVO_TOKEN"
 ```
 
 The answer has `valid` and a list of `issues`, such as text that is too long for a channel or a channel that must be reconnected.
@@ -75,13 +75,13 @@ Set `scheduled_at` when you create or update the post, then confirm with `/sched
 ```sh
 curl https://app.postmovo.com/api/v1/publications/pub_... \
   -X PUT \
-  -H "Authorization: Bearer $OPENPOST_TOKEN" \
+  -H "Authorization: Bearer $POSTMOVO_TOKEN" \
   -H "Content-Type: application/json" \
   --data '{"expected_revision": 1, "scheduled_at": "2026-12-28T14:00:00+01:00"}'
 
 curl https://app.postmovo.com/api/v1/publications/pub_.../schedule \
   -X POST \
-  -H "Authorization: Bearer $OPENPOST_TOKEN" \
+  -H "Authorization: Bearer $POSTMOVO_TOKEN" \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: release-2-4-schedule" \
   --data '{"expected_revision": 2}'
@@ -95,7 +95,7 @@ Give every channel of the draft its next free posting time. This request needs a
 ```sh
 curl https://app.postmovo.com/api/v1/publications/pub_.../queue \
   -X POST \
-  -H "Authorization: Bearer $OPENPOST_TOKEN" \
+  -H "Authorization: Bearer $POSTMOVO_TOKEN" \
   -H "Content-Type: application/json" \
   --data '{"expected_revision": 1}'
 ```
@@ -108,7 +108,7 @@ The answer lists the time each channel received in `destinations`.
 ```sh
 curl https://app.postmovo.com/api/v1/publications/pub_.../publish-now \
   -X POST \
-  -H "Authorization: Bearer $OPENPOST_TOKEN" \
+  -H "Authorization: Bearer $POSTMOVO_TOKEN" \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: release-2-4-publish" \
   --data '{"expected_revision": 1}'
@@ -133,7 +133,7 @@ On the Free plan a channel holds 10 scheduled posts. One more answers `402`.
 ```sh
 curl https://app.postmovo.com/api/v1/publications/pub_.../renditions \
   -X PUT \
-  -H "Authorization: Bearer $OPENPOST_TOKEN" \
+  -H "Authorization: Bearer $POSTMOVO_TOKEN" \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: release-2-4-variants" \
   --data '{
@@ -159,7 +159,7 @@ curl https://app.postmovo.com/api/v1/publications/pub_.../renditions \
 ```sh
 curl https://app.postmovo.com/api/v1/publications \
   -X POST \
-  -H "Authorization: Bearer $OPENPOST_TOKEN" \
+  -H "Authorization: Bearer $POSTMOVO_TOKEN" \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: walkthrough-video-draft" \
   --data '{
@@ -201,7 +201,7 @@ Publishing runs in the background. Read the post after its time has passed:
 
 ```sh
 curl https://app.postmovo.com/api/v1/publications/pub_... \
-  -H "Authorization: Bearer $OPENPOST_TOKEN"
+  -H "Authorization: Bearer $POSTMOVO_TOKEN"
 ```
 
 Each rendition has a `status`, the `external_url` of the published post, and `error_message` with `error_retryable` when it failed. `GET /publications/{id}/events` lists what happened in order. To be told instead of asking, [add a webhook](/automate/webhooks).
@@ -212,7 +212,7 @@ Each rendition has a `status`, the `external_url` of the published post, and `er
 
 ```sh
 curl "https://app.postmovo.com/api/v1/publications?workspace_id=ws_...&status=scheduled&limit=20" \
-  -H "Authorization: Bearer $OPENPOST_TOKEN"
+  -H "Authorization: Bearer $POSTMOVO_TOKEN"
 ```
 
 `platform`, `search`, `calendar_from` and `calendar_before` narrow the list. See [list publications](/api-reference/posts/list-publications).
@@ -223,7 +223,7 @@ Look up who a channel can mention. On Discord, a request without `query` lists r
 
 ```sh
 curl https://app.postmovo.com/api/v1/accounts/acc_discord/mentions \
-  -H "Authorization: Bearer $OPENPOST_TOKEN"
+  -H "Authorization: Bearer $POSTMOVO_TOKEN"
 ```
 
 Put a returned `target` with its visible text into a segment's `settings.mentions`:

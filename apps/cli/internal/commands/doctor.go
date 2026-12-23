@@ -80,16 +80,12 @@ func checkDoctorConfig(version string, cfg *config.Runtime) doctorReport {
 		CredentialPath:      cfg.CredentialPath,
 		Issues:              []string{},
 	}
-	if !report.InstanceConfigured {
-		report.Issues = append(report.Issues,
-			"no instance is configured: run `openpost instance add <name> <url>` or pass --instance")
-	}
 	_, source, hasToken := diagnosticsToken(cfg)
 	report.TokenConfigured = hasToken
 	report.TokenSource = source
 	if !hasToken {
 		report.Issues = append(report.Issues,
-			"no API token is available: run `openpost auth login` or set $OPENPOST_TOKEN")
+			"no API token is available: run `postmovo auth login` or set $POSTMOVO_TOKEN")
 	}
 	report.Ready = len(report.Issues) == 0
 	return report

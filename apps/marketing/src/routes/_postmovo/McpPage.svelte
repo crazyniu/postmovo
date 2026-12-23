@@ -382,10 +382,10 @@
 				</div>
 				<TerminalMock
 					lines={[
-						'$ openpost auth login https://app.postmovo.com',
+						'$ postmovo auth login',
 						'✓ Signed in',
-						'$ openpost post create --content "We shipped dark mode." \\',
-						'    --accounts x,linkedin --schedule next-slot',
+						'$ postmovo post create --content "We shipped dark mode." \\',
+						'    --accounts bluesky,mastodon --schedule next-slot',
 						'✓ Scheduled for the next open slot'
 					]}
 				/>

@@ -85,7 +85,7 @@ func TestInstanceHealthFailsWhenReadinessIsNotReady(t *testing.T) {
 }
 
 func TestInstanceDiagnosticsWithoutTokenUsesPublicProbes(t *testing.T) {
-	t.Setenv("OPENPOST_TOKEN", "")
+	t.Setenv("POSTMOVO_TOKEN", "")
 	var paths []string
 	var pathsMu sync.Mutex
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -148,7 +148,7 @@ func TestInstanceDiagnosticsIncludesRedactedContextAndLogTail(t *testing.T) {
 	}
 	logs.WriteString(`Authorization: Bearer supersecret OPENPOST_JWT_SECRET=abc access_token=tok op_cli_sensitive --token flag-secret`)
 
-	logPath := t.TempDir() + "/openpost.log"
+	logPath := t.TempDir() + "/postmovo.log"
 	if err := os.WriteFile(logPath, []byte(logs.String()), 0o600); err != nil {
 		t.Fatalf("write log fixture: %v", err)
 	}
@@ -230,7 +230,7 @@ func TestInstanceDiagnosticsResolvesTwitterToCatalogX(t *testing.T) {
 func executeRootCaptureStdout(t *testing.T, args ...string) (string, error) {
 	t.Helper()
 
-	t.Setenv("OPENPOST_CONFIG_DIR", t.TempDir())
+	t.Setenv("POSTMOVO_CONFIG_DIR", t.TempDir())
 	keyring.MockInit()
 	var stdout bytes.Buffer
 	root := NewRoot("test")

@@ -307,7 +307,8 @@ const fullPublicationFixture = `{
 			"error_http_status": 502,
 			"error_retryable": true,
 			"error_retry_at": "2026-07-04T21:10:00Z",
-			"error_action": "retry"
+			"error_action": "retry",
+			"network_deletion": {"supported": true, "reconnect_required": false, "state": "deleted", "at": "2026-07-04T21:20:00Z"}
 		}
 	],
 	"media": []
@@ -385,6 +386,7 @@ func TestSocialAccountJSONProjectionMatchesOpenAPI(t *testing.T) {
 		"alias": "Main",
 		"instance_url": "",
 		"is_active": true,
+		"needs_reconnect": true,
 		"thread_replies_supported": false,
 		"messaging_supported": false,
 		"messages_enabled": false,

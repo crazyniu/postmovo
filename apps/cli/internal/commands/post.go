@@ -118,7 +118,7 @@ func newPostCreateCmd() *cobra.Command {
 					if formatFirst {
 						return err
 					}
-					return fmt.Errorf("draft created (post %s), but scheduling failed: %w\nRetry scheduling the existing post: openpost post schedule %s --at %s\nDo not rerun post create; it creates another draft", publication.ID, err, publication.ID, scheduledAt.Format(time.RFC3339Nano))
+					return fmt.Errorf("draft created (post %s), but scheduling failed: %w\nRetry scheduling the existing post: postmovo post schedule %s --at %s\nDo not rerun post create; it creates another draft", publication.ID, err, publication.ID, scheduledAt.Format(time.RFC3339Nano))
 				}
 				publicationID := publication.ID
 				publication, err = client.GetPublication(cmd.Context(), publicationID)
@@ -126,7 +126,7 @@ func newPostCreateCmd() *cobra.Command {
 					if formatFirst {
 						return err
 					}
-					return fmt.Errorf("post %s created and scheduling accepted, but fetching its status failed: %w\nCheck it with: openpost post view %s", publicationID, err, publicationID)
+					return fmt.Errorf("post %s created and scheduling accepted, but fetching its status failed: %w\nCheck it with: postmovo post view %s", publicationID, err, publicationID)
 				}
 			}
 			if formatFirst {

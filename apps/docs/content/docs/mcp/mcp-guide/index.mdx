@@ -104,22 +104,37 @@ Requests from assistants count toward your plan's [API rate limits](/automate/ra
 
 ## Use the local bridge
 
-Some desktop clients only start local commands. The `openpost-mcp` bridge is one: it runs on your computer and forwards to `https://app.postmovo.com/mcp` with a sign-in you saved.
+Some desktop clients only start local commands. The `postmovo-mcp` bridge is one: it runs on your computer and forwards to `https://app.postmovo.com/mcp` with a sign-in you saved.
 
 <Steps>
   <Step title="Install the command-line tools.">
 
+<Tabs group="install">
+  <Tab title="Linux and macOS">
+
 ```sh
-npm install -g @getopenpost/cli
+curl -fsSL https://postmovo.com/install.sh | sh
 ```
 
-The package installs `openpost` and `openpost-mcp`. It needs Node.js 20 or newer.
+  </Tab>
+  <Tab title="Windows">
+
+Run this in PowerShell.
+
+```powershell
+irm https://postmovo.com/install.ps1 | iex
+```
+
+  </Tab>
+</Tabs>
+
+This installs `postmovo` and `postmovo-mcp`.
 
   </Step>
   <Step title="Sign in with a named profile.">
 
 ```sh
-openpost --profile postmovo auth login https://app.postmovo.com
+postmovo --profile postmovo auth login
 ```
 
   </Step>
@@ -129,7 +144,7 @@ openpost --profile postmovo auth login https://app.postmovo.com
 {
   "mcpServers": {
     "postmovo": {
-      "command": "openpost-mcp",
+      "command": "postmovo-mcp",
       "args": ["--profile", "postmovo"]
     }
   }
@@ -139,7 +154,7 @@ openpost --profile postmovo auth login https://app.postmovo.com
   </Step>
 </Steps>
 
-If the client cannot find the command, use the full path from `command -v openpost-mcp`. Do not add the remote endpoint and the bridge under the same server name.
+If the client cannot find the command, use the full path from `command -v postmovo-mcp`. Do not add the remote endpoint and the bridge under the same server name.
 
 ## Verify the connection
 

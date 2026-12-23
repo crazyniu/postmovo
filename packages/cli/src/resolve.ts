@@ -5,7 +5,7 @@ import { homedir } from "node:os";
 import path from "node:path";
 import { assetName, assetTarget, checksumName } from "./platform.js";
 
-export type CliBinary = "openpost-cli" | "openpost-mcp";
+export type CliBinary = "postmovo" | "postmovo-mcp";
 
 export interface ResolveOptions {
   binary?: CliBinary;
@@ -18,7 +18,7 @@ export interface ResolveOptions {
 // wrong asset or hostile; refuse it before buffering the whole body.
 const MAX_DOWNLOAD_BYTES = 256 * 1024 * 1024;
 
-const RELEASE_TAG_PATTERN = /^v\d+\.\d+\.\d+$/;
+const RELEASE_TAG_PATTERN = /^cli-v\d+\.\d+\.\d+$/;
 
 function env(name: string): string | undefined {
   const value = process.env[name];
@@ -26,30 +26,30 @@ function env(name: string): string | undefined {
 }
 
 export function releaseTag(options: ResolveOptions = {}): string {
-  const tag = options.releaseTag ?? env("OPENPOST_CLI_TAG") ?? defaultReleaseTag();
+  const tag = options.releaseTag ?? env("POSTMOVO_CLI_TAG") ?? defaultReleaseTag();
   if (!RELEASE_TAG_PATTERN.test(tag)) {
     throw new Error(
-      `Refusing to resolve OpenPost CLI release ${JSON.stringify(tag)}: ` +
-        `expected a release tag like v4.35.0.`,
+      `Refusing to resolve PostMovo CLI release ${JSON.stringify(tag)}: ` +
+        `expected a release tag like cli-v1.0.0.`,
     );
   }
   return tag;
 }
 
 export function defaultReleaseTag(): string {
-  // Pinned in package.json under the "openpost" key and bumped whenever the
+  // Pinned in package.json under the "postmovo" key and bumped whenever the
   // wrapper picks up a newer CLI. Tests assert the pin looks like a release.
   const manifest = readManifest();
-  const tag = manifest?.openpost?.releaseTag;
+  const tag = manifest?.postmovo?.releaseTag;
   if (typeof tag !== "string" || !RELEASE_TAG_PATTERN.test(tag)) {
     throw new Error(
-      `packages/cli/package.json must pin openpost.releaseTag to a release tag (got ${JSON.stringify(tag)}).`,
+      `packages/cli/package.json must pin postmovo.releaseTag to a release tag (got ${JSON.stringify(tag)}).`,
     );
   }
   return tag;
 }
 
-function readManifest(): { openpost?: { releaseTag?: unknown } } | undefined {
+function readManifest(): { postmovo?: { releaseTag?: unknown } } | undefined {
   try {
     // eslint-disable-next-line no-sync
     return JSON.parse(readFileSyncManifest());
@@ -65,40 +65,40 @@ function readFileSyncManifest(): string {
 }
 
 export function cacheDir(tag: string, options: ResolveOptions = {}): string {
-  const root = options.cacheDir ?? env("OPENPOST_CLI_DIR") ?? defaultCacheRoot();
+  const root = options.cacheDir ?? env("POSTMOVO_CLI_DIR") ?? defaultCacheRoot();
   // The tag segment always applies, including under an explicit directory, so
   // two releases never share one cached filename.
   return path.join(root, tag);
 }
 
 function defaultCacheRoot(): string {
-  return path.join(homedir(), ".cache", "openpost", "cli");
+  return path.join(homedir(), ".cache", "postmovo", "cli");
 }
 
 export function downloadUrl(tag: string, asset: string): string {
-  return `https://github.com/getopenpost/openpost/releases/download/${tag}/${asset}`;
+  return `https://github.com/crazyniu/postmovo/releases/download/${tag}/${asset}`;
 }
 
-// explicitBinaryPath honors operator overrides: OPENPOST_CLI_BIN for the CLI
-// and OPENPOST_MCP_BIN for the MCP proxy. An explicit path skips download and
+// explicitBinaryPath honors operator overrides: POSTMOVO_CLI_BIN for the CLI
+// and POSTMOVO_MCP_BIN for the MCP proxy. An explicit path skips download and
 // checksum verification because the operator owns that file.
 export function explicitBinaryPath(binary: CliBinary): string | undefined {
-  return binary === "openpost-cli" ? env("OPENPOST_CLI_BIN") : env("OPENPOST_MCP_BIN");
+  return binary === "postmovo" ? env("POSTMOVO_CLI_BIN") : env("POSTMOVO_MCP_BIN");
 }
 
 export function allowUnverified(): boolean {
-  return env("OPENPOST_CLI_ALLOW_UNVERIFIED") === "1";
+  return env("POSTMOVO_CLI_ALLOW_UNVERIFIED") === "1";
 }
 
 function warnUnverified(assetUrl: string): void {
   console.error(
     `warning: installing ${assetUrl} without checksum verification ` +
-      `(OPENPOST_CLI_ALLOW_UNVERIFIED=1). Only use this on a network path you trust.`,
+      `(POSTMOVO_CLI_ALLOW_UNVERIFIED=1). Only use this on a network path you trust.`,
   );
 }
 
 export async function resolveBinaryPath(options: ResolveOptions = {}): Promise<string> {
-  const binary = options.binary ?? "openpost-cli";
+  const binary = options.binary ?? "postmovo";
   const explicit = explicitBinaryPath(binary);
   if (explicit) return explicit;
 
@@ -145,7 +145,7 @@ async function verifiedCacheHit(destination: string): Promise<boolean> {
 
 // downloadVerified fetches the binary and its detached .sha256 checksum from
 // the GitHub release, then verifies before installing atomically. Releases
-// that predate checksum assets fail closed unless OPENPOST_CLI_ALLOW_UNVERIFIED=1
+// that predate checksum assets fail closed unless POSTMOVO_CLI_ALLOW_UNVERIFIED=1
 // explicitly opts into the legacy behavior.
 async function downloadVerified(
   fetchImpl: typeof fetch,
@@ -158,8 +158,8 @@ async function downloadVerified(
   if (!assetResponse.ok) {
     throw new Error(
       `Download failed with HTTP ${assetResponse.status} for ${assetUrl}. ` +
-        `Set OPENPOST_CLI_TAG to a release that ships this asset, ` +
-        `or point OPENPOST_CLI_BIN at a local binary.`,
+        `Set POSTMOVO_CLI_TAG to a release that ships this asset, ` +
+        `or point POSTMOVO_CLI_BIN at a local binary.`,
     );
   }
   const bytes = await readBounded(assetResponse, assetUrl);
@@ -173,7 +173,7 @@ async function downloadVerified(
     }
     throw new Error(
       `Release asset ${checksumUrl} is missing (HTTP ${checksumResponse.status}). ` +
-        `Checksum verification is required; set OPENPOST_CLI_ALLOW_UNVERIFIED=1 only ` +
+        `Checksum verification is required; set POSTMOVO_CLI_ALLOW_UNVERIFIED=1 only ` +
         `when you trust this network path, or use a newer release.`,
     );
   }

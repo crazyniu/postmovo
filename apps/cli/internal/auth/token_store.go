@@ -18,11 +18,11 @@ import (
 
 // keyringService is the constant used as the "service" parameter in
 // libsecret / macOS keychain / Windows credential manager.
-const keyringService = "openpost-cli"
+const keyringService = "postmovo-cli"
 
 // Store is the credential store interface. Implementations:
 //   - KeyringStore: OS keyring via zalando/go-keyring (default).
-//   - InsecureStore: 0600 file at $XDG_CONFIG_HOME/openpost/credentials.json.
+//   - InsecureStore: 0600 file at $XDG_CONFIG_HOME/postmovo/credentials.json.
 type Store interface {
 	Get(profileName string) (string, error)
 	Set(profileName, token string) error
@@ -32,14 +32,14 @@ type Store interface {
 // NewStore uses the keyring unless the user selected file storage or the
 // profile already has a nonempty credential in the file store.
 func NewStore(cfg *config.Runtime) Store {
-	if os.Getenv("OPENPOST_INSECURE_STORAGE") == "1" || hasFileToken(cfg.CredentialPath, cfg.ProfileName) {
+	if os.Getenv("POSTMOVO_INSECURE_STORAGE") == "1" || hasFileToken(cfg.CredentialPath, cfg.ProfileName) {
 		return NewInsecureStore(cfg.CredentialPath)
 	}
 	return NewKeyringStore()
 }
 
 // HasToken reports whether the active profile has a stored token in
-// ANY store. Used by `openpost auth status` to show a single source of
+// ANY store. Used by `postmovo auth status` to show a single source of
 // truth.
 func HasToken(cfg *config.Runtime) (storeName string, ok bool) {
 	if _, err := keyring.Get(keyringService, profileKey(cfg.ProfileName)); err == nil {

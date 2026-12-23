@@ -374,7 +374,7 @@ openclaw mcp login postmovo`,
       code: `{
   "mcpServers": {
     "postmovo": {
-      "command": "openpost-mcp",
+      "command": "postmovo-mcp",
       "args": ["--profile", "local"]
     }
   }

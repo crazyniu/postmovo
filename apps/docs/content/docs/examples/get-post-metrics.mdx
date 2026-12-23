@@ -11,7 +11,7 @@ Results are read from what PostMovo has already collected from each network, so 
 
 ```sh
 curl "https://app.postmovo.com/api/v1/analytics?workspace_id=ws_...&days=30" \
-  -H "Authorization: Bearer $OPENPOST_TOKEN"
+  -H "Authorization: Bearer $POSTMOVO_TOKEN"
 ```
 
   </Tab>
@@ -22,7 +22,7 @@ const response = await fetch(
   "https://app.postmovo.com/api/v1/analytics?workspace_id=ws_...&days=30",
   {
     headers: {
-      Authorization: `Bearer ${process.env.OPENPOST_TOKEN}`,
+      Authorization: `Bearer ${process.env.POSTMOVO_TOKEN}`,
     },
   },
 );
@@ -38,7 +38,7 @@ import requests
 
 response = requests.get(
     "https://app.postmovo.com/api/v1/analytics",
-    headers={"Authorization": f"Bearer {os.environ['OPENPOST_TOKEN']}"},
+    headers={"Authorization": f"Bearer {os.environ['POSTMOVO_TOKEN']}"},
     params={
         "workspace_id": "ws_...",
         "days": 30

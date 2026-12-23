@@ -21,10 +21,10 @@ func main() {
 		showVersion  bool
 		showEndpoint bool
 	)
-	flags := flag.NewFlagSet("openpost-mcp", flag.ContinueOnError)
+	flags := flag.NewFlagSet("postmovo-mcp", flag.ContinueOnError)
 	flags.SetOutput(os.Stderr)
-	flags.StringVar(&profile, "profile", "", "OpenPost CLI profile to use")
-	flags.StringVar(&instance, "instance", "", "OpenPost instance URL override")
+	flags.StringVar(&profile, "profile", "", "PostMovo CLI profile to use")
+	flags.StringVar(&instance, "instance", "", "PostMovo address override")
 	flags.StringVar(&token, "token", "", "API token override")
 	flags.BoolVar(&showVersion, "version", false, "print version and exit")
 	flags.BoolVar(&showEndpoint, "print-endpoint", false, "print resolved remote MCP endpoint to stderr before serving")
@@ -32,7 +32,7 @@ func main() {
 		os.Exit(2)
 	}
 	if showVersion {
-		fmt.Fprintf(os.Stderr, "openpost-mcp %s\n", version)
+		fmt.Fprintf(os.Stderr, "postmovo-mcp %s\n", version)
 		return
 	}
 
@@ -44,14 +44,11 @@ func main() {
 	if err != nil {
 		exitErr(err)
 	}
-	if cfg.Instance == "" {
-		exitErr(fmt.Errorf("instance is required: run `openpost instance add <name> <url>` or pass --instance"))
-	}
 	resolvedToken := cfg.Token
 	if resolvedToken == "" {
 		resolvedToken, err = auth.NewStore(cfg).Get(cfg.ProfileName)
 		if err != nil {
-			exitErr(fmt.Errorf("token is required: run `openpost auth login %s` or pass --token", cfg.Instance))
+			exitErr(fmt.Errorf("token is required: run `postmovo auth login %s` or pass --token", cfg.Instance))
 		}
 	}
 

@@ -149,7 +149,7 @@ export const docsPageCatalog = Object.freeze([
   {
     "page": "automate/cli/index.mdx",
     "title": "Social media CLI for PostMovo",
-    "description": "Install the openpost command-line tool, sign in to PostMovo and choose a workspace, so you can draft, schedule and check social posts from a terminal.",
+    "description": "Install the postmovo command-line tool, sign in to PostMovo and choose a workspace, so you can draft, schedule and check social posts from a terminal.",
     "route": "/automate/cli",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -165,7 +165,7 @@ export const docsPageCatalog = Object.freeze([
   {
     "page": "automate/cli/inspect-and-recover.mdx",
     "title": "Check results and retry failed posts",
-    "description": "Read what happened to a post on each channel with the openpost command, retry only the channel that failed, and read or answer comments.",
+    "description": "Read what happened to a post on each channel with the postmovo command, retry only the channel that failed, and read or answer comments.",
     "route": "/automate/cli/inspect-and-recover",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -181,7 +181,7 @@ export const docsPageCatalog = Object.freeze([
   {
     "page": "automate/cli/publishing.mdx",
     "title": "Schedule social posts from the terminal",
-    "description": "Create a draft with the openpost command, attach an image or a video, check it and schedule it for an exact time on YouTube, Discord or Mastodon.",
+    "description": "Create a draft with the postmovo command, attach an image or a video, check it and schedule it for an exact time on YouTube, Discord or Mastodon.",
     "route": "/automate/cli/publishing",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -197,7 +197,7 @@ export const docsPageCatalog = Object.freeze([
   {
     "page": "automate/cli/reference.mdx",
     "title": "CLI command reference",
-    "description": "Every openpost command and flag, generated from the CLI source.",
+    "description": "Every postmovo command and flag, generated from the CLI source.",
     "route": "/automate/cli/reference",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -213,7 +213,7 @@ export const docsPageCatalog = Object.freeze([
   {
     "page": "automate/cli/scripts-and-ci.mdx",
     "title": "Post to social media from CI",
-    "description": "Run the openpost command unattended in GitHub Actions or any CI job, with JSON output, a PostMovo API key from a secret store and no duplicate posts.",
+    "description": "Run the postmovo command unattended in GitHub Actions or any CI job, with JSON output, a PostMovo API key from a secret store and no duplicate posts.",
     "route": "/automate/cli/scripts-and-ci",
     "agentRepresentation": {
       "membership": "ordinary"
