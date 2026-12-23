@@ -48,7 +48,7 @@ type PlanCheckoutOutput struct {
 type ConfirmPlanCheckoutInput struct {
 	ID   string `path:"id" doc:"Workspace ID"`
 	Body struct {
-		TransactionID string `json:"transaction_id" maxLength:"64" pattern:"^txn_[a-z0-9]+$"`
+		TransactionID string `json:"transaction_id" maxLength:"64"`
 	}
 }
 
@@ -83,7 +83,7 @@ type PlanInvoicesOutput struct {
 
 type PlanInvoiceInput struct {
 	ID            string `path:"id" doc:"Workspace ID"`
-	TransactionID string `path:"transaction_id" maxLength:"64" pattern:"^txn_[a-z0-9]+$" doc:"Paddle transaction ID"`
+	TransactionID string `path:"transaction_id" maxLength:"64" doc:"Paddle transaction ID"`
 }
 
 type PlanCheckoutConfigOutput struct {

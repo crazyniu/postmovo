@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -137,6 +138,10 @@ func (o Order) validate() error {
 	return nil
 }
 
+// transactionIDPattern is what a Paddle transaction ID looks like. Checked here, after
+// access, so a refusal does not depend on the value.
+var transactionIDPattern = regexp.MustCompile(`^txn_[a-z0-9]+$`)
+
 type line struct {
 	priceID  string
 	quantity int
@@ -240,6 +245,9 @@ func (s *Service) ConfirmCheckout(ctx context.Context, organizationID, transacti
 }
 
 func (s *Service) transaction(ctx context.Context, id string) (*paddle.Transaction, error) {
+	if !transactionIDPattern.MatchString(id) {
+		return nil, refuse(http.StatusNotFound, "Payment not found.")
+	}
 	transaction, err := s.paddle.GetTransaction(ctx, &paddle.GetTransactionRequest{TransactionID: id})
 	if err != nil {
 		return nil, paddleError("loading Paddle transaction", err)
