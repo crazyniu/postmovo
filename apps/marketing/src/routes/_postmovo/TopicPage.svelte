@@ -1,10 +1,15 @@
 <script lang="ts">
 	import PostIndex from './PostIndex.svelte';
 	import type { PostCardData } from './content/cards';
+	import type { ListPages } from './pages';
 	import type { PostmovoTopic } from './site';
 
-	// Every blog post in one topic. The heading over the list names the topic, not a count.
-	let { topic, cards }: { topic: PostmovoTopic; cards: readonly PostCardData[] } = $props();
+	// One page of the blog posts in one topic. The heading over the list names the topic, not a count.
+	let {
+		topic,
+		cards,
+		pages
+	}: { topic: PostmovoTopic; cards: readonly PostCardData[]; pages: ListPages } = $props();
 </script>
 
 <PostIndex
@@ -14,5 +19,6 @@
 	titleStart={topic.title}
 	subtitle={topic.description}
 	{cards}
+	{pages}
 	allLabel="{topic.name} articles"
 />

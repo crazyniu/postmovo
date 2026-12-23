@@ -87,6 +87,8 @@ No posting time works for every channel. Start from two questions: when are your
 5. The date, time and time zone are right.
 6. You know where you will be when it goes live, in case something needs a fix.
 
+For the text around the video, use our template for [YouTube titles and descriptions](/blog/youtube-titles-and-descriptions). To get more out of short videos, read [how to get more views on Shorts](/blog/how-to-get-more-views-on-youtube-shorts).
+
 ## Frequently asked questions
 
 ### Can you schedule YouTube Shorts?

@@ -91,6 +91,8 @@ Replies on these networks arrive in the Community inbox in PostMovo, so you can 
 - **No ending.** The last post should tell the reader what to do next: reply, follow, read the full piece.
 - **Scheduling it for the middle of your night.** Nobody is there to answer the replies.
 
+For single posts on Threads there is a built-in way, shown in [how to schedule Threads posts](/blog/how-to-schedule-threads-posts).
+
 ## Frequently asked questions
 
 ### Can you schedule a thread on X?

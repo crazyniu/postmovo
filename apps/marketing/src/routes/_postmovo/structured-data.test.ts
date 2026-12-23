@@ -5,6 +5,7 @@ import { film } from './film';
 import { pageHead } from './i18n/head';
 import en from './i18n/messages/en/index';
 import { freeChannels, planMonthly, volumeBands } from './pricing';
+import { listPage } from './pages';
 import {
 	agents,
 	channelList,
@@ -102,7 +103,9 @@ describe('structured data', () => {
 		expect(articleDates('/pricing')).toBeUndefined();
 		const blog = graph('/blog').find((node) => node['@type'] === 'Blog');
 		expect(blog).toMatchObject({
-			blogPost: posts.map((entry) => ({ datePublished: `${entry.date}T00:00:00+00:00` }))
+			blogPost: listPage('/blog', posts, 1).items.map((entry) => ({
+				datePublished: `${entry.date}T00:00:00+00:00`
+			}))
 		});
 	});
 

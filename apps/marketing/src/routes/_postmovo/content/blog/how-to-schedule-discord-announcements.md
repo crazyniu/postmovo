@@ -81,6 +81,8 @@ If your team already posts news to other networks, add the Discord channel to th
 - **Scheduling into a channel you later archive or rename.** Deleting the channel or its webhook breaks the connection. Reconnect after any server clean-up.
 - **Scheduling far ahead and forgetting.** A message about an event that was moved will still go out. Look at the queue whenever plans change.
 
+For the server around the announcements, see [Discord marketing for small brands](/blog/discord-marketing). Streamers find templates in [how to announce a Twitch stream on Discord](/blog/announce-twitch-stream-on-discord).
+
 ## Frequently asked questions
 
 ### Does Discord have a built-in way to schedule messages?

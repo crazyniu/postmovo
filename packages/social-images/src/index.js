@@ -5,6 +5,7 @@ import {
   postmovoFitTitle,
   postmovoNews,
   postmovoPosts,
+  postmovoTitleWithoutBrand,
   postmovoTopics,
 } from "./postmovo-site.js";
 import { docsPageCatalog } from "./docs-catalog.js";
@@ -351,10 +352,21 @@ export function normalizeMarketingPath(pathname) {
   return `/${trimRoute(pathname ?? "")}`;
 }
 
+// PostMovo: a long list goes on at `<list>/page/<n>` (the blog and its topics). Those pages are not
+// in the manifest: they take their list's facts, and the sitemap names the posts themselves.
+const listPagePath = /^(.+)\/page\/([2-9]|[1-9]\d+)$/u;
+export function splitMarketingListPage(pathname) {
+  const path = normalizeMarketingPath(pathname);
+  const match = listPagePath.exec(path);
+  return match && marketingByPath.has(match[1])
+    ? { path: match[1], page: Number(match[2]) }
+    : { path, page: 1 };
+}
+
 // Only catalogue-owned public paths are safe analytics dimensions. Unknown
 // paths can contain user data and must never be forwarded to analytics.
 export function marketingTelemetryPath(pathname) {
-  const path = normalizeMarketingPath(pathname);
+  const { path } = splitMarketingListPage(pathname);
   return marketingByPath.has(path) ? path : "/unknown";
 }
 
@@ -372,6 +384,20 @@ export function resolveMarketingSocial(pathname) {
   const path = normalizeMarketingPath(pathname);
   const exact = marketingByPath.get(path);
   if (exact) return exact;
+
+  const list = splitMarketingListPage(path);
+  if (list.page > 1) {
+    const { agentDiscovery: _firstPageOnly, ...entry } = marketingByPath.get(list.path);
+    return {
+      ...entry,
+      path,
+      canonical: canonicalMarketingUrl(path),
+      title: postmovoFitTitle(
+        `${postmovoTitleWithoutBrand(entry.title)}, page ${list.page} - PostMovo blog`,
+      ),
+      description: `Page ${list.page}. ${entry.description}`,
+    };
+  }
 
   const fallback = marketingByPath.get("/");
   const resolved = {

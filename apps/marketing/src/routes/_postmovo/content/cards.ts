@@ -6,7 +6,8 @@ import {
 	type PostmovoNewsItem,
 	type PostmovoPost
 } from '@openpost/social-images/postmovo-site';
-import { postCategory } from '../site';
+import { listPage } from '../pages';
+import { postCategory, postsInTopic, topicPath } from '../site';
 import { blogBody, newsBody, readMinutes } from './articles';
 
 export interface PostCardData {
@@ -49,6 +50,16 @@ export function newsCard(item: PostmovoNewsItem): PostCardData {
 }
 
 export const blogCards = () => postmovoPosts.map(blogCard);
+
+// One page of the blog's list or of a topic's.
+export function blogList(page: number) {
+	const { items, pages } = listPage('/blog', postmovoPosts, page);
+	return { cards: items.map(blogCard), pages };
+}
+export function topicList(slug: string, page: number) {
+	const { items, pages } = listPage(topicPath(slug), postsInTopic(slug), page);
+	return { cards: items.map(blogCard), pages };
+}
 export const newsCards = () => postmovoNews.map(newsCard);
 
 // Posts that share the most topics with this one come first; newer posts break ties.

@@ -88,6 +88,8 @@ Whatever tool you use, check that it connects through Pinterest's own sign-in pa
 - **Broken links.** A Pin lives long. If you move a page, set up a redirect.
 - **Filling the queue and never looking back.** After three months, check which Pins still bring visitors, and make more of that kind.
 
+What to pin, on which boards and how early for each season is in our plan for [Pinterest marketing](/blog/pinterest-marketing).
+
 ## Frequently asked questions
 
 ### Can you schedule Pins on Pinterest for free?

@@ -3,7 +3,8 @@
 	import { Input } from '@openpost/ui/components/input';
 	import { afterNavigate, replaceState } from '$app/navigation';
 	import { page } from '$app/state';
-	import { blogSearch } from './blog-search.svelte';
+	import { splitMarketingListPage } from '@openpost/social-images';
+	import { blogSearch, loadBlogSearch } from './blog-search.svelte';
 	import { topicPath, topics } from './site';
 
 	// The bar under the header on blog pages: the blog home, its main categories and a search
@@ -15,6 +16,9 @@
 			.filter((topic) => topic.nav)
 			.map((topic) => ({ href: topicPath(topic.slug), label: topic.name }))
 	];
+
+	// A later page of a list still belongs to that list's category.
+	const current = $derived(splitMarketingListPage(page.url.pathname).path);
 
 	// A prerendered page has no query string on the server, so read it after each navigation.
 	afterNavigate(() => {
@@ -38,7 +42,7 @@
 		<ul>
 			{#each links as link (link.href)}
 				<li>
-					<a href={link.href} aria-current={page.url.pathname === link.href ? 'page' : undefined}
+					<a href={link.href} aria-current={current === link.href ? 'page' : undefined}
 						>{link.label}</a
 					>
 				</li>
@@ -50,6 +54,7 @@
 				type="search"
 				name="q"
 				bind:value={blogSearch.query}
+				onfocus={loadBlogSearch}
 				oninput={onInput}
 				placeholder="Search the blog"
 				aria-label="Search the blog"

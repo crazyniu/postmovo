@@ -1,10 +1,10 @@
 Instagram rewards showing up regularly, and regular is hard when every post means stopping what you are doing, opening the app and writing a caption on a phone keyboard. Scheduling lets you do that work once a week at a desk. This guide covers how to schedule Instagram posts, carousels and Reels in Instagram itself, in Meta Business Suite and from a scheduling tool, with the limits and the mistakes that matter.
 
-## What you need first: a professional account
+## What you need first: a public account
 
-Instagram’s own scheduling works for professional accounts, which means a Business or a Creator account. Switching is free and takes a minute: open Settings in the app, find the account type options and choose Switch to professional account. Your posts and followers stay as they are.
+The Instagram app lets [anyone with a public account](https://help.instagram.com/439971288310029) schedule photos, carousels and Reels. This used to be reserved for professional accounts, and many guides still say so. A private account has to be made public first.
 
-A professional account is also what scheduling tools connect to most reliably, and it gives you Instagram’s own statistics. If you plan to schedule at all, switch first.
+A professional account, which means Business or Creator, is still the better choice for a business. Meta Business Suite and scheduling tools connect to it, and it gives you Instagram’s own statistics. Switching is free and takes a minute: open Settings in the app, find the account type options and choose Switch to professional account. Your posts and followers stay as they are.
 
 ## How to schedule a post or Reel in the Instagram app
 
@@ -14,7 +14,9 @@ A professional account is also what scheduling tools connect to most reliably, a
 4. Turn on Schedule this post and choose the date and time.
 5. Go back and tap Schedule.
 
-Scheduled posts and Reels are listed under Scheduled content in the menu on your profile. From there you can reschedule one, post it now or delete it. Instagram limits how far ahead you can go, and the date picker shows the latest day it accepts.
+Scheduled posts and Reels are listed under Scheduled content in the menu on your profile. From there you can reschedule one, post it now or delete it.
+
+Instagram accepts [up to 25 scheduled posts a day, up to 30 days ahead](https://help.instagram.com/439971288310029). Posts with product tags, collab posts, paid partnerships and fundraisers cannot be scheduled in the app. For a [collab post](/blog/instagram-collab-posts), publish first and send the invite afterwards.
 
 ## How to schedule from a computer with Meta Business Suite
 
@@ -34,7 +36,7 @@ The planner in Business Suite shows everything scheduled for Facebook and Instag
 - **Reels:** vertical 9:16 video. Choose the cover on purpose, since the cover is what appears on your profile grid.
 - **Collaborators:** a tool that publishes for you can invite up to three accounts as collaborators on a post.
 - **Alt text:** images can carry a description for people who use screen readers, up to 1,000 characters. Reels and Stories do not have it.
-- **Stories:** they can be scheduled from Meta Business Suite and from tools, but most interactive stickers, such as polls, are added in the app.
+- **Stories:** they can be scheduled from Meta Business Suite and from tools, but most interactive stickers, such as polls, are added in the app. The steps are in [how to schedule Instagram Stories](/blog/how-to-schedule-instagram-stories).
 
 Instagram changes these from time to time. If a scheduled post is refused, check the current limit in the app.
 
@@ -78,7 +80,7 @@ If you use an AI assistant, this is a good job to share. [Connect it to PostMovo
 
 ## Mistakes to avoid
 
-- **Scheduling on a personal account.** The in-app option will not appear. Switch to a professional account first.
+- **Trying to schedule from a private account.** The option in the app is for public accounts, and Business Suite needs a professional one.
 - **Cross-posting a clip with another app’s watermark.** Export a clean file and upload that.
 - **Ignoring the first line.** If the opening is a greeting, the part people see says nothing.
 - **Scheduling a Reel that depends on a trending audio.** A Reel scheduled from a computer or a tool usually plays the audio in its file. If the trend is the point, build that Reel in the app.
@@ -87,18 +89,20 @@ If you use an AI assistant, this is a good job to share. [Connect it to PostMovo
 
 ## A quick checklist
 
-1. The account is professional and connected.
+1. The account is public, and professional if you use Business Suite or a tool.
 2. The media has the right shape: vertical for Reels, consistent for the feed.
 3. The first line of the caption carries the point.
 4. Tags, collaborators and cover are set.
 5. The time is one when you can answer comments.
 6. The post has been read once more by you, or by a teammate.
 
+For the content itself, there are [30 Reels ideas with a shot list](/blog/instagram-reels-ideas-for-business) and a guide to [how the Instagram algorithm works](/blog/instagram-algorithm).
+
 ## Frequently asked questions
 
 ### Can you schedule Instagram posts without a third-party app?
 
-Yes. Professional accounts can schedule posts and Reels inside the Instagram app, and Meta Business Suite schedules posts, Reels and Stories from a computer. Both are free.
+Yes. Any public account can schedule posts and Reels inside the Instagram app, and Meta Business Suite schedules posts, Reels and Stories for professional accounts from a computer. Both are free.
 
 ### Can I schedule Instagram Reels?
 
@@ -106,7 +110,7 @@ Yes. Reels are scheduled the same way as feed posts, in the app, in Meta Busines
 
 ### Why can’t I see the schedule option in the Instagram app?
 
-The usual reason is a personal account, since scheduling is offered to Business and Creator accounts. If your account is professional and the option is still missing, update the app or schedule from Meta Business Suite.
+The usual reasons are a private account or an old version of the app. The option can also be missing for one post, because collab posts, product tags, paid partnerships and fundraisers cannot be scheduled. If none of this applies, schedule from Meta Business Suite.
 
 ### Does scheduling hurt reach on Instagram?
 

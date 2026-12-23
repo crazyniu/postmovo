@@ -88,6 +88,8 @@ Most subscribers meet your post as a notification first: the channel name and th
 5. Loud or silent is chosen on purpose.
 6. The bot is still an admin of the channel.
 
+Setting up a channel from zero, and finding the first subscribers, is covered in [Telegram channel for business](/blog/telegram-channel-for-business).
+
 ## Frequently asked questions
 
 ### Can you schedule posts in a Telegram channel without a bot?
@@ -108,4 +110,4 @@ Yes. In Telegram, open the scheduled list from the calendar icon and select the 
 
 ### Is it free to schedule Telegram posts with PostMovo?
 
-The Free plan covers up to three channels with 10 scheduled posts per channel, and Telegram will count as one of them once it opens. Paid plans start at $5 per channel a month billed yearly.
+The Free plan covers up to three channels with 10 scheduled posts per channel, and a Telegram channel is one of them. Paid plans start at $5 per channel a month billed yearly.

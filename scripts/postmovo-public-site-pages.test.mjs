@@ -48,6 +48,31 @@ test("accepts PostMovo's pages in every language and names every other page", as
   });
 });
 
+test("accepts the further pages of the blog's lists and of nothing else", async (t) => {
+  const pages = {
+    "blog.html": "the blog",
+    "blog/page/2.html": "its second page",
+    "blog/page/2/__data.json": "{}",
+    "blog/topic/instagram/page/12.html": "a topic's twelfth page",
+  };
+  await assertPublicPages(await site(t, pages));
+
+  const others = [
+    "blog/page/1.html",
+    "blog/page/two.html",
+    "blog/topic/not-a-topic/page/2.html",
+    "pricing/page/2.html",
+  ];
+  const extra = Object.fromEntries(others.map((file) => [file, "not published"]));
+  await assert.rejects(assertPublicPages(await site(t, { ...pages, ...extra })), (error) => {
+    assert.deepEqual(
+      error.message.match(/^- .+$/gmu)?.toSorted(),
+      others.map((file) => `- ${file}`),
+    );
+    return true;
+  });
+});
+
 test("drops redirects to pages the site leaves out", async (t) => {
   const root = await site(t, {
     ...publicFiles,

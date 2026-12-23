@@ -79,6 +79,8 @@ Keep the time once you find one that works. A steady rhythm helps you more than 
 - **Forgetting the disclosure.** Label paid promotion before the video goes out, not after someone asks.
 - **Scheduling weeks ahead and never looking again.** News changes. Check the queue every few days and move anything that no longer fits.
 
+Scheduling settles when a video goes out. What happens after that is in [how the TikTok algorithm works](/blog/tiktok-algorithm), and if nothing happens at all, in [0 views on TikTok](/blog/tiktok-zero-views).
+
 ## Frequently asked questions
 
 ### Can I schedule TikTok videos from my phone?

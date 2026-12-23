@@ -5,5 +5,5 @@
 </script>
 
 {#key data.topic.slug}
-	<TopicPage topic={data.topic} cards={data.cards} />
+	<TopicPage {...data} />
 {/key}

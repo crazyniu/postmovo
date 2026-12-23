@@ -22,7 +22,7 @@ We build a scheduler that has to get these numbers right for every post, so they
 | Telegram                | 4,096       | A message. Captions of pictures and videos take 1,024       |
 | Twitch                  | 500         | A chat message                                              |
 | Kick                    | 500         | A chat message                                              |
-| Tumblr                  | 50,000      | A post                                                      |
+| Tumblr                  | 4,096       | One paragraph. A post can have many                         |
 | Dribbble                | 10,000      | A description. Titles take 64                               |
 | Lemmy                   | 50,000      | A post                                                      |
 | Whop                    | 20,000      | A forum post                                                |
