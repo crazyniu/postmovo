@@ -5,14 +5,14 @@
 	import { page } from '$app/state';
 	import { splitMarketingListPage } from '@openpost/social-images';
 	import { blogSearch, loadBlogSearch } from './blog-search.svelte';
-	import { topicPath, topics } from './site';
+	import { listedTopics, topicPath } from './site';
 
 	// The bar under the header on blog pages: the blog home, its main categories and a search
 	// box. On the index the list follows the typing; from any other page, Enter opens the index
 	// with the search in the address (/blog?q=…).
 	const links = [
 		{ href: '/blog', label: 'All posts' },
-		...topics
+		...listedTopics
 			.filter((topic) => topic.nav)
 			.map((topic) => ({ href: topicPath(topic.slug), label: topic.name }))
 	];

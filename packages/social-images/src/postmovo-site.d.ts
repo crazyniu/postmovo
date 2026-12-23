@@ -1,8 +1,3 @@
-export interface PostmovoSnippet {
-  label: string;
-  lang: string;
-  code: string;
-}
 export interface PostmovoAgent {
   slug: string;
   name: string;
@@ -14,10 +9,6 @@ export interface PostmovoAgent {
   surface: string;
   docs: string;
   tagline: string;
-  snippet: PostmovoSnippet;
-  /** Setup guides of its other apps. */
-  moreDocs?: readonly { name: string; docs: string }[];
-  steps: string[];
 }
 export interface PostmovoChannel {
   slug: string;

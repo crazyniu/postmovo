@@ -61,6 +61,24 @@ test("visitors reach sign-in, sign-up and the documentation from the header", as
   await expect(page.getByRole("heading", { name: "PostMovo docs" })).toBeVisible();
 });
 
+test("endless animations pause while they are off the screen", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/agents/claude");
+  const running = () =>
+    page
+      .locator(".pm-hstage-art")
+      .evaluate(
+        (art) =>
+          art.getAnimations({ subtree: true }).filter(({ playState }) => playState === "running")
+            .length,
+      );
+  await expect.poll(running).toBeGreaterThan(0);
+  await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+  await expect.poll(running).toBe(0);
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  await expect.poll(running).toBeGreaterThan(0);
+});
+
 test("a page file lost to a new deployment reloads the page once", async ({ page }) => {
   let documents = 0;
   let failedImports = 0;

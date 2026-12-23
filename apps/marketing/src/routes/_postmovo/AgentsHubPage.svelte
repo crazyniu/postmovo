@@ -45,7 +45,7 @@
 		{
 			name: 'MCP server',
 			best: 'Chat assistants, code editors and terminal agents',
-			auth: 'Browser sign-in, read-only or full access',
+			auth: 'Browser sign-in, for one workspace or all of them',
 			href: '/mcp',
 			link: 'MCP server'
 		},
@@ -108,7 +108,7 @@
 		{
 			icon: ShieldCheck,
 			title: 'Stay inside your rules',
-			text: 'Read-only or full access, one workspace per token, and every draft on your calendar.'
+			text: 'You allow one workspace or all of them, see every draft on your calendar and can revoke access at any time.'
 		}
 	];
 
@@ -150,13 +150,13 @@
 		{
 			question: 'Do I need an API key?',
 			answer: [
-				'Not for MCP or the CLI: you sign in in the browser and choose read-only or full access. Bots, scripts and the API use an expiring developer token limited to one workspace.'
+				'Not for MCP or the CLI: you sign in and approve access in the browser. Bots, scripts and the API use an expiring developer token limited to one workspace.'
 			]
 		},
 		{
 			question: 'Can an AI agent publish without my approval?',
 			answer: [
-				'Only with full access, and only to channels you connected. Start with read-only access or ask for drafts; drafts wait on your calendar until you schedule them. Please keep a human in the loop.'
+				'Only if you allowed it to publish, and only to channels you connected. The sign-in page shows what the agent will be able to do. Ask for drafts first; they wait on your calendar until you schedule them. Please keep a human in the loop.'
 			]
 		},
 		{
@@ -286,10 +286,10 @@
 				</li>
 				<li class="pm-box" use:reveal={{ delay: 90 }}>
 					<span class="pm-num">2</span>
-					<h3>Sign in and choose access</h3>
-					<p>Your agent opens a PostMovo sign-in. Choose read-only or full access.</p>
+					<h3>Sign in and allow access</h3>
+					<p>Your agent opens a PostMovo sign-in. Pick the workspace and choose Allow access.</p>
 					<TerminalMock
-						lines={['> Opening PostMovo sign-in in your browser…', '✓ Connected with full access']}
+						lines={['> Opening PostMovo sign-in in your browser…', '✓ Connected to PostMovo']}
 					/>
 				</li>
 				<li class="pm-box" use:reveal={{ delay: 180 }}>

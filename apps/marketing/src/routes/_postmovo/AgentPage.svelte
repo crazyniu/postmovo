@@ -17,6 +17,7 @@
 	import PlatformList from './PlatformList.svelte';
 	import RelatedPosts from './RelatedPosts.svelte';
 	import { agentArt } from './art';
+	import type { AgentSetup } from './content/agent-setup';
 	import type { PostCardData } from './content/cards';
 	import { play, reveal } from './motion';
 	import { pricingLine } from './pricing';
@@ -31,8 +32,12 @@
 		type PostmovoAgent
 	} from './site';
 
-	let { agent, guides: posts }: { agent: PostmovoAgent; guides: readonly PostCardData[] } =
-		$props();
+	// `setup` is this agent's own steps, requests and fixes; the server hands over only its entry.
+	let {
+		agent,
+		setup,
+		guides: posts
+	}: { agent: PostmovoAgent; setup: AgentSetup; guides: readonly PostCardData[] } = $props();
 
 	// Agents from the same maker share a guide family; others are matched by kind.
 	const families = [
@@ -76,7 +81,7 @@
 			title: usesApi ? 'One scoped token' : 'Connect once, no API key',
 			text: usesApi
 				? 'The Bot uses an expiring developer token you create, limited to one workspace and the scopes you pick.'
-				: `${agent.name} signs in to your PostMovo account in the browser. You choose read-only or full access.`
+				: `${agent.name} signs in to your PostMovo account in the browser. You allow one workspace or all of them.`
 		},
 		{
 			icon: CalendarClock,
@@ -108,39 +113,12 @@
 		'get_post_metrics'
 	];
 
-	const prompts = [
-		{
-			label: 'Announcement',
-			channels: ['x', 'linkedin'],
-			title: 'Ship a launch post',
-			text: 'Schedule a post to X and LinkedIn for tomorrow at 9am announcing our new feature. Keep it short and upbeat.'
-		},
-		{
-			label: 'Content calendar',
-			channels: ['x', 'linkedin', 'instagram'],
-			title: 'Plan a whole week',
-			text: 'Plan a week of posts about our launch and space them out across my channels in the next open slots.'
-		},
-		{
-			label: 'Video',
-			channels: ['youtube', 'tiktok'],
-			title: 'Queue this week’s videos',
-			text: 'Add these three videos to my YouTube and TikTok queues, one per day, with a title and caption for each.'
-		},
-		{
-			label: 'Drafts first',
-			channels: ['threads', 'bluesky'],
-			title: 'Review before it goes out',
-			text: 'Save everything as drafts. Show me the list and wait for my OK before you schedule anything.'
-		}
-	];
-
 	const faqs: FaqItem[] = $derived([
 		{
 			question: `How do I connect PostMovo to ${agent.name}?`,
 			answer: [
-				agent.steps.join(' '),
-				`The full guide, with troubleshooting, is on the ${agent.name} page of our developer docs.`
+				`${setup.needs} Then: ${setup.steps.map((step) => step.title).join('. ')}.`,
+				`This page has what to paste for each step. The full guide is on the ${agent.name} page of our developer docs.`
 			]
 		},
 		{
@@ -156,7 +134,7 @@
 						'Yes. A Grok Bot uses the HTTP API, so you create an expiring developer token in PostMovo and store it as a secure credential, never in the chat.'
 					]
 				: [
-						'No. You sign in to PostMovo in the browser when the client asks, and choose read-only or full access. The client stores a token for your account; there is no key to copy.'
+						'No. You sign in to PostMovo in the browser and choose Allow access. The client stores a token for your account; there is no key to copy.'
 					]
 		},
 		{
@@ -172,7 +150,7 @@
 		{
 			question: `Is it safe to let ${agent.name} post to my social accounts?`,
 			answer: [
-				`${agent.name} only reaches the channels you already connected in PostMovo, with the access you approved. Start with read-only access or ask for drafts; every draft lands on your PostMovo calendar for review. Please keep a human in the loop.`
+				`${agent.name} only reaches the channels you already connected in PostMovo, with the access you approved. Ask for drafts first; every draft lands on your PostMovo calendar for review. Please keep a human in the loop.`
 			]
 		},
 		{
@@ -217,26 +195,24 @@
 	<section class="pm-sec" aria-labelledby="pm-steps-title">
 		<div class="pm-wrap">
 			<div class="pm-sec-head" use:reveal>
-				<h2 id="pm-steps-title">How to post to social media from {agent.name} in 3 steps</h2>
-				<p>
-					Connect, approve, ask. {agent.tagline} The setup takes a few minutes and needs {usesApi
-						? 'one developer token'
-						: 'no installs or API keys'}.
-				</p>
+				<h2 id="pm-steps-title">
+					How to post to social media from {agent.name} in {setup.steps.length} steps
+				</h2>
+				<p>{agent.tagline} The setup takes a few minutes.</p>
 			</div>
 			<div class="pm-two">
 				<div class="pm-box pm-step" use:reveal>
-					<div class="pm-step-top"><span>1</span>Connect<small>a few minutes</small></div>
+					<div class="pm-step-top">Connect<small>a few minutes</small></div>
 					<h3>Add PostMovo to {agent.name}</h3>
-					<p class="pm-muted">{agent.steps[0]}</p>
-					<CodeBlock label={agent.snippet.label} code={agent.snippet.code} />
+					<p class="pm-muted">{setup.needs}</p>
+					<CodeBlock label={setup.snippet.label} code={setup.snippet.code} />
 					<p class="pm-fine">
 						{usesApi
 							? 'The Bot reads your schedule with an api:read token; add api:write only when it should create drafts.'
-							: 'No API key needed. Sign in to PostMovo when the client asks and choose read-only or full access.'}
+							: 'No API key needed: you sign in to PostMovo in the browser.'}
 						Details in the <a href={docs}>{agent.name} guide</a>.
-						{#if agent.moreDocs}
-							Also: {#each agent.moreDocs as more, index (more.docs)}{index ? ', ' : ''}<a
+						{#if setup.moreDocs}
+							Also: {#each setup.moreDocs as more, index (more.docs)}{index ? ', ' : ''}<a
 									href={agentDocsUrl(more.docs)}>{more.name} guide</a
 								>{/each}.
 						{/if}
@@ -244,7 +220,7 @@
 				</div>
 				<div class="pm-box pm-step" use:reveal={{ delay: 100 }}>
 					<div class="pm-step-top">
-						<span>2</span>Ask<small class="pm-step-live">live in PostMovo</small>
+						Ask<small class="pm-step-live">live in PostMovo</small>
 					</div>
 					<h3>Ask {agent.name} to post for you</h3>
 					<p class="pm-muted">
@@ -252,20 +228,16 @@
 						after you close the chat.
 					</p>
 					<div class="pm-chatbox" aria-hidden="true" use:play>
-						<p class="pm-bubble pm-bubble--me">
-							Schedule a post to X and LinkedIn for tomorrow at 9am announcing our new feature. Keep
-							it short and upbeat.
-						</p>
+						<p class="pm-bubble pm-bubble--me">{setup.chat.ask}</p>
 						<div class="pm-reply">
 							<AgentIcon icon={agent.icon} size={22} />
 							<p class="pm-bubble">
-								Done! I found your X and LinkedIn accounts and scheduled both posts for 9:00 AM
-								tomorrow. Want me to add an image too?
+								{setup.chat.reply}
 								<small
-									>via PostMovo <ChannelTile platform="x" size={14} /><ChannelTile
-										platform="linkedin"
-										size={14}
-									/></small
+									>via PostMovo {#each setup.chat.channels as channel (channel)}<ChannelTile
+											platform={channel}
+											size={14}
+										/>{/each}</small
 								>
 							</p>
 						</div>
@@ -279,8 +251,13 @@
 				</div>
 			</div>
 			<ol class="pm-steps-row">
-				{#each agent.steps as step, index (index)}
-					<li use:reveal={{ delay: index * 90 }}><span>{index + 1}</span>{step}</li>
+				{#each setup.steps as step, index (step.title)}
+					<li use:reveal={{ delay: index * 90 }}>
+						<span>{index + 1}</span>
+						<h3>{step.title}</h3>
+						<p>{step.text}</p>
+						{#if step.code}<CodeBlock label={step.code.label} code={step.code.code} />{/if}
+					</li>
 				{/each}
 			</ol>
 		</div>
@@ -380,9 +357,9 @@
 					channels, the timing and the tone, and {agent.name} handles the rest through PostMovo.
 				</p>
 			</div>
-			<div class="pm-grid4">
-				{#each prompts as prompt, index (prompt.title)}
-					<div class="pm-box pm-prompt" use:reveal={{ delay: (index % 4) * 70 }}>
+			<div class="pm-grid3">
+				{#each setup.prompts as prompt, index (prompt.title)}
+					<div class="pm-box pm-prompt" use:reveal={{ delay: (index % 3) * 70 }}>
 						<div class="pm-prompt-top">
 							<small>{prompt.label}</small>
 							<span
@@ -467,7 +444,7 @@
 					<p>
 						{usesApi
 							? 'The Bot uses a developer token you create in PostMovo, limited to one workspace, the scopes you pick and an expiry date. Revoke it at any time in your PostMovo settings.'
-							: `${agent.name} signs in to your PostMovo account in the browser and you approve read-only or full access. No API key or password is stored in the chat, and ${agent.name} only reaches the channels already connected in PostMovo. Revoke access at any time.`}
+							: `${agent.name} signs in to your PostMovo account in the browser and you allow one workspace or all of them. No API key or password is stored in the chat, and ${agent.name} only reaches the channels already connected in PostMovo. Revoke access at any time.`}
 					</p>
 				</div>
 				<div class="pm-box pm-trust" use:reveal={{ delay: 160 }}>
@@ -477,14 +454,9 @@
 							<Check aria-hidden="true" />{agent.name} can’t see any channels: connect your social accounts
 							in PostMovo first, then ask it to list your connected channels.
 						</li>
-						<li>
-							<Check aria-hidden="true" />{agent.name} asks you to sign in again: approve access once
-							more; the session is renewed.
-						</li>
-						<li>
-							<Check aria-hidden="true" />A network rejected a post: PostMovo shows the reason on
-							the post, so you or {agent.name} can fix it and retry.
-						</li>
+						{#each setup.fixes as { problem, fix } (problem)}
+							<li><Check aria-hidden="true" />{problem}: {fix}</li>
+						{/each}
 					</ul>
 				</div>
 			</div>
@@ -583,15 +555,6 @@
 		font-weight: 700;
 		font-size: 15px;
 	}
-	.pm-step-top span {
-		display: grid;
-		place-items: center;
-		width: 26px;
-		height: 26px;
-		border-radius: 50%;
-		border: 1px solid var(--pm-line-strong);
-		font-size: 12.5px;
-	}
 	.pm-step-top small {
 		margin-inline-start: auto;
 		color: var(--pm-muted);
@@ -669,7 +632,7 @@
 		margin: 28px 0 0;
 		padding: 0;
 		display: grid;
-		grid-template-columns: repeat(3, 1fr);
+		grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 		gap: 24px;
 		color: var(--pm-muted);
 		font-size: 14px;
@@ -677,8 +640,13 @@
 	}
 	.pm-steps-row li {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: 10px;
-		justify-items: start;
+		align-content: start;
+	}
+	.pm-steps-row h3 {
+		color: var(--pm-fg);
+		font-size: 16px;
 	}
 	.pm-steps-row span {
 		display: grid;
@@ -724,11 +692,6 @@
 	.pm-grid3 {
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);
-		gap: 12px;
-	}
-	.pm-grid4 {
-		display: grid;
-		grid-template-columns: repeat(4, 1fr);
 		gap: 12px;
 	}
 	.pm-feature {
@@ -924,8 +887,7 @@
 		.pm-how {
 			grid-template-columns: 1fr;
 		}
-		.pm-grid3,
-		.pm-grid4 {
+		.pm-grid3 {
 			grid-template-columns: 1fr 1fr;
 		}
 	}
@@ -937,7 +899,6 @@
 			padding-top: 40px;
 		}
 		.pm-grid3,
-		.pm-grid4,
 		.pm-steps-row {
 			grid-template-columns: 1fr;
 		}

@@ -477,31 +477,33 @@ export function resolveDocsSocial({ page, title, description }) {
 }
 
 // PostMovo: the published docs carry its name, and a page under a route it never publishes
-// stays out even if an upstream sync brings its file back (`postmovo-docs.js`).
-const publishedDocsCatalog = docsPageCatalog
-  .filter((entry) => !isHiddenDocsPage(entry.page))
-  .map(postmovoDocsEntry);
-
-export const docsSocialEntries = Object.freeze(
-  publishedDocsCatalog.map((entry) => ({
-    ...resolveDocsSocial(entry),
-    page: entry.page,
-    route: entry.route,
-    agentRepresentation: entry.agentRepresentation,
-    agentDiscovery: entry.agentDiscovery,
-    agentCorpus: entry.agentCorpus,
-  })),
-);
+// stays out even if an upstream sync brings its file back (`postmovo-docs.js`). The values built
+// from the docs catalogue are marked pure, so the marketing pages, which use none of them, do not
+// send the catalogue to every visitor.
+export const docsSocialEntries = /* @__PURE__ */ (() =>
+  Object.freeze(
+    docsPageCatalog
+      .filter((entry) => !isHiddenDocsPage(entry.page))
+      .map(postmovoDocsEntry)
+      .map((entry) => ({
+        ...resolveDocsSocial(entry),
+        page: entry.page,
+        route: entry.route,
+        agentRepresentation: entry.agentRepresentation,
+        agentDiscovery: entry.agentDiscovery,
+        agentCorpus: entry.agentCorpus,
+      })),
+  ))();
 
 /**
  * Canonical URLs of the docs routes PostMovo never publishes (`postmovoHiddenDocsRoutes`). Each
  * one, and every page below it, redirects to the docs home.
  */
-export const docsUnpublishedCanonicals = Object.freeze(
-  postmovoHiddenDocsRoutes.map((route) => `${docsSiteUrl}${route}`),
-);
+export const docsUnpublishedCanonicals = /* @__PURE__ */ (() =>
+  Object.freeze(postmovoHiddenDocsRoutes.map((route) => `${docsSiteUrl}${route}`)))();
 
-const documentationRoutes = new Set(docsSocialEntries.map((entry) => entry.route));
+const documentationRoutes = /* @__PURE__ */ (() =>
+  new Set(docsSocialEntries.map((entry) => entry.route)))();
 
 export function documentationTelemetryPath(pathname) {
   const path = normalizeMarketingPath(pathname);

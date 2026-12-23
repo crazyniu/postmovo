@@ -35,12 +35,6 @@ export const postmovoAgents = [
     surface: "Custom connector in ChatGPT",
     docs: "chatgpt",
     tagline: "Draft, schedule and publish from a ChatGPT conversation.",
-    snippet: { label: "MCP server URL", lang: "text", code: postmovoMcpUrl },
-    steps: [
-      "Turn on Developer mode under Settings › Security and login, then create a connection in ChatGPT Plugins.",
-      "Paste the PostMovo MCP URL. If ChatGPT asks for an OAuth client ID, enter ChatGPT and leave the secret empty.",
-      "Sign in to PostMovo, pick a workspace and choose read-only or full access.",
-    ],
   },
   {
     // The web, desktop and phone apps share one account and connector, so they are one entry.
@@ -52,13 +46,6 @@ export const postmovoAgents = [
     surface: "Custom connector for web, desktop and phone",
     docs: "claude",
     tagline: "Plan and schedule posts by asking Claude on the web, desktop or phone.",
-    snippet: { label: "Custom connector URL", lang: "text", code: postmovoMcpUrl },
-    moreDocs: [{ name: "Claude Desktop", docs: "claude-desktop" }],
-    steps: [
-      "Open Customize › Connectors in Claude and choose Add custom connector.",
-      "Name it PostMovo and paste the MCP URL. Leave the client ID and secret empty.",
-      "Sign in to PostMovo and choose read-only or full access. The connector then works in the desktop and phone apps too.",
-    ],
   },
   {
     slug: "codex",
@@ -69,17 +56,6 @@ export const postmovoAgents = [
     surface: "Remote MCP in config.toml",
     docs: "codex",
     tagline: "Let Codex turn release notes into scheduled posts.",
-    snippet: {
-      label: "~/.codex/config.toml",
-      lang: "toml",
-      code: `[mcp_servers.postmovo]
-url = "${postmovoMcpUrl}"`,
-    },
-    steps: [
-      "Add the server block above to your Codex configuration.",
-      "Run codex mcp login postmovo and approve access in the browser.",
-      "Start a session and ask Codex to list your PostMovo channels.",
-    ],
   },
   {
     slug: "claude-code",
@@ -90,16 +66,6 @@ url = "${postmovoMcpUrl}"`,
     surface: "One terminal command",
     docs: "claude-code",
     tagline: "Schedule a week of posts without leaving your terminal.",
-    snippet: {
-      label: "Terminal",
-      lang: "sh",
-      code: `claude mcp add --transport http --scope user postmovo ${postmovoMcpUrl}`,
-    },
-    steps: [
-      "Run the command above. User scope makes PostMovo available in every project.",
-      "Run /mcp in Claude Code and sign in to PostMovo in the browser tab that opens.",
-      "Ask Claude Code to list your channels, then to draft or schedule.",
-    ],
   },
   {
     slug: "cursor",
@@ -111,23 +77,6 @@ url = "${postmovoMcpUrl}"`,
     surface: "mcp.json in Cursor",
     docs: "cursor",
     tagline: "Announce what you just shipped from the editor you shipped it in.",
-    snippet: {
-      label: "~/.cursor/mcp.json",
-      lang: "json",
-      code: `{
-  "mcpServers": {
-    "postmovo": {
-      "url": "${postmovoMcpUrl}",
-      "auth": { "CLIENT_ID": "Cursor" }
-    }
-  }
-}`,
-    },
-    steps: [
-      "Add the entry above to ~/.cursor/mcp.json, or .cursor/mcp.json for one project.",
-      "Connect the server in Cursor's MCP settings and sign in to PostMovo.",
-      "Ask the agent to list your channels, then to draft a post.",
-    ],
   },
   {
     slug: "gemini-cli",
@@ -138,22 +87,6 @@ url = "${postmovoMcpUrl}"`,
     surface: "settings.json in Gemini CLI",
     docs: "gemini-cli",
     tagline: "Review and prepare posts from Gemini in your terminal.",
-    snippet: {
-      label: "~/.gemini/settings.json",
-      lang: "json",
-      code: `{
-  "mcpServers": {
-    "postmovo": {
-      "httpUrl": "${postmovoMcpUrl}"
-    }
-  }
-}`,
-    },
-    steps: [
-      "Merge the entry above into your Gemini CLI settings. Use httpUrl, not url.",
-      "Run /mcp auth postmovo and approve access in the browser.",
-      "Ask Gemini to list your PostMovo workspaces.",
-    ],
   },
   {
     slug: "github-copilot",
@@ -165,23 +98,6 @@ url = "${postmovoMcpUrl}"`,
     surface: "MCP server in VS Code",
     docs: "github-copilot",
     tagline: "Ask Copilot agent chat to write and queue the launch post.",
-    snippet: {
-      label: ".vscode/mcp.json",
-      lang: "json",
-      code: `{
-  "servers": {
-    "postmovo": {
-      "type": "http",
-      "url": "${postmovoMcpUrl}"
-    }
-  }
-}`,
-    },
-    steps: [
-      "Sign in to Copilot in VS Code and add PostMovo as an HTTP MCP server.",
-      "Start the server and sign in to PostMovo.",
-      "Enable the PostMovo tools in agent chat and ask for your channels.",
-    ],
   },
   {
     slug: "vs-code",
@@ -192,23 +108,6 @@ url = "${postmovoMcpUrl}"`,
     surface: "MCP: Add Server",
     docs: "vs-code",
     tagline: "Use PostMovo tools in VS Code agent chat.",
-    snippet: {
-      label: ".vscode/mcp.json",
-      lang: "json",
-      code: `{
-  "servers": {
-    "postmovo": {
-      "type": "http",
-      "url": "${postmovoMcpUrl}"
-    }
-  }
-}`,
-    },
-    steps: [
-      "Run MCP: Add Server, choose HTTP and paste the PostMovo MCP URL.",
-      "Start the server from its configuration and sign in to PostMovo.",
-      "Enable the PostMovo tools in agent chat and ask for your channels.",
-    ],
   },
   {
     slug: "grok",
@@ -220,16 +119,6 @@ url = "${postmovoMcpUrl}"`,
     surface: "Custom connector or Grok Build CLI",
     docs: "grok",
     tagline: "Add PostMovo to Grok on the web or in Grok Build.",
-    snippet: {
-      label: "Grok Build CLI",
-      lang: "sh",
-      code: `grok mcp add --transport http postmovo ${postmovoMcpUrl}`,
-    },
-    steps: [
-      "On the web, open Grok Connectors and create a custom connector with the PostMovo MCP URL.",
-      "In Grok Build, run the command above instead.",
-      "Sign in to PostMovo and ask Grok to list your workspaces.",
-    ],
   },
   {
     slug: "grok-bot",
@@ -241,16 +130,6 @@ url = "${postmovoMcpUrl}"`,
     surface: "HTTP API skill",
     docs: "grok-bot",
     tagline: "A Grok Bot that reviews your schedule every week and prepares drafts.",
-    snippet: {
-      label: "First message to the Bot",
-      lang: "text",
-      code: "List my PostMovo workspaces using the configured secure credential. Do not create or change anything.",
-    },
-    steps: [
-      "Create a Bot and save the PostMovo API skill from the setup guide.",
-      "Create an expiring developer token in PostMovo and enter it as a secure credential, never in chat.",
-      "Ask the Bot to review your schedule; add a weekly routine if you like.",
-    ],
   },
   {
     slug: "openclaw",
@@ -261,18 +140,6 @@ url = "${postmovoMcpUrl}"`,
     surface: "openclaw mcp",
     docs: "openclaw",
     tagline: "Message your OpenClaw agent and let it schedule across every channel.",
-    snippet: {
-      label: "Terminal",
-      lang: "sh",
-      code: `openclaw mcp set postmovo \\
-  '{"url":"${postmovoMcpUrl}","transport":"streamable-http","auth":"oauth"}'
-openclaw mcp login postmovo`,
-    },
-    steps: [
-      "Register PostMovo with openclaw mcp set, as above.",
-      "Run openclaw mcp login postmovo and approve access in the browser.",
-      "Check it with openclaw mcp doctor --probe, then message your agent.",
-    ],
   },
   {
     slug: "hermes",
@@ -284,19 +151,6 @@ openclaw mcp login postmovo`,
     surface: "OAuth MCP server",
     docs: "hermes",
     tagline: "Send Hermes a message from Telegram and it plans and schedules the posts.",
-    snippet: {
-      label: "Hermes config",
-      lang: "yaml",
-      code: `mcp_servers:
-  postmovo:
-    url: "${postmovoMcpUrl}"
-    auth: oauth`,
-    },
-    steps: [
-      "Merge the server entry above into your Hermes configuration.",
-      "Run hermes mcp login postmovo, then hermes mcp test postmovo.",
-      "Message Hermes and ask it to list your PostMovo channels.",
-    ],
   },
   {
     slug: "opencode",
@@ -308,23 +162,6 @@ openclaw mcp login postmovo`,
     surface: "opencode.json",
     docs: "opencode",
     tagline: "Schedule posts from OpenCode sessions in your terminal.",
-    snippet: {
-      label: "opencode.json",
-      lang: "json",
-      code: `{
-  "mcp": {
-    "postmovo": {
-      "type": "remote",
-      "url": "${postmovoMcpUrl}"
-    }
-  }
-}`,
-    },
-    steps: [
-      "Merge the entry above into your OpenCode configuration.",
-      "Run opencode mcp auth postmovo and approve access.",
-      "Start a session and ask OpenCode to list your workspaces.",
-    ],
   },
   {
     slug: "perplexity",
@@ -335,12 +172,6 @@ openclaw mcp login postmovo`,
     surface: "Remote connector",
     docs: "perplexity",
     tagline: "Research a topic in Perplexity and schedule the posts in the same thread.",
-    snippet: { label: "Remote connector URL", lang: "text", code: postmovoMcpUrl },
-    steps: [
-      "Open Account Settings › Connectors and add a custom remote connector.",
-      "Name it PostMovo, paste the MCP URL and choose OAuth.",
-      "Enable the connector in a conversation and ask for your schedule.",
-    ],
   },
   {
     slug: "devin",
@@ -352,12 +183,6 @@ openclaw mcp login postmovo`,
     surface: "MCP Marketplace",
     docs: "devin",
     tagline: "Have Devin write the release post when it finishes the release.",
-    snippet: { label: "HTTP MCP server", lang: "text", code: postmovoMcpUrl },
-    steps: [
-      "Open Settings › MCP Marketplace › Add Your Own.",
-      "Name it PostMovo, choose HTTP transport and paste the MCP URL.",
-      "Choose OAuth, save, and sign in when the session starts.",
-    ],
   },
   {
     slug: "antigravity",
@@ -368,23 +193,6 @@ openclaw mcp login postmovo`,
     surface: "Local bridge",
     docs: "antigravity",
     tagline: "Use PostMovo from Antigravity through the local bridge.",
-    snippet: {
-      label: "MCP config",
-      lang: "json",
-      code: `{
-  "mcpServers": {
-    "postmovo": {
-      "command": "postmovo-mcp",
-      "args": ["--profile", "local"]
-    }
-  }
-}`,
-    },
-    steps: [
-      "Install the local bridge and sign in with the local profile.",
-      "Open Settings › Customizations › Open MCP Config and merge the entry above.",
-      "Refresh the MCP servers and ask for your PostMovo workspaces.",
-    ],
   },
 ];
 

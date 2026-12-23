@@ -13,7 +13,6 @@
 		installGlobalErrorCapture
 	} from '@openpost/telemetry';
 	import { configurePublicSiteTelemetry } from '@openpost/telemetry/public-site';
-	import { soundPreferences } from '#lib/stores/sound-preferences.svelte.ts';
 	import { consentCopy } from './_postmovo/consent';
 	import { messages } from './_postmovo/i18n';
 	import { pageHead } from './_postmovo/i18n/head';
@@ -82,7 +81,6 @@
 	});
 
 	onMount(() => {
-		soundPreferences.initialize();
 		void configurePublicSiteTelemetry('marketing');
 		const removeErrorCapture = installGlobalErrorCapture();
 		const stopCardLight = cardLight();

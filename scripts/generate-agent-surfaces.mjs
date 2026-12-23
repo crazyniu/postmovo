@@ -579,7 +579,7 @@ function normalizeRawHtml(source, canonical, sourcePath) {
       inlineCode.push(code);
       return `${markerPrefix}${inlineCode.length - 1}\u{e001}`;
     });
-    normalized = normalized.replace(/<!--[\s\S]*?-->/gu, "");
+    normalized = normalized.replace(/<!--[\s\S]*?-->|\{\/\*[\s\S]*?\*\/\}/gu, "");
     normalized = renderDocsComponents(normalized, sourcePath, componentState);
     normalized = normalized.replace(
       /^import \{ SetupScreenshot \} from ["']@\/components\/setup-screenshot["'];?\s*$/gmu,
