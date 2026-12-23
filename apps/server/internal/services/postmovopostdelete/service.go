@@ -304,14 +304,14 @@ func (s *Service) deleteOnNetwork(ctx context.Context, deletion Deletion, target
 // threadPosts lists everything a destination published, the last reply first
 // and its root last, so a failure part way leaves a thread that still reads.
 func (s *Service) threadPosts(ctx context.Context, renditionID, rootID string) ([]string, error) {
-	var replies []string
+	posts := []string{}
 	err := s.db.NewSelect().Model((*models.RenditionSegment)(nil)).Column("external_id").
 		Where("rendition_id = ? AND external_id NOT IN ('', ?)", renditionID, rootID).
-		OrderExpr("position DESC").Scan(ctx, &replies)
+		OrderExpr("position DESC").Scan(ctx, &posts)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return nil, fmt.Errorf("load thread posts: %w", err)
 	}
-	return append(replies, rootID), nil
+	return append(posts, rootID), nil
 }
 
 func (s *Service) finish(ctx context.Context, deletion Deletion, target *destination, state, code, message string) error {

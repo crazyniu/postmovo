@@ -12,9 +12,10 @@ import (
 func TestDribbbleShotNeedsFourByThreeAndAShortTitle(t *testing.T) {
 	t.Parallel()
 	problems := func(width, height int, title string) []string {
-		var out []string
 		media := []MediaItem{{ID: "m1", MimeType: "image/png", Width: width, Height: height}}
-		for _, issue := range Validate(ProviderDribbble, models.ContentProfileImagePost, "Notes", "", "", media, map[string]any{"title": title}) {
+		issues := Validate(ProviderDribbble, models.ContentProfileImagePost, "Notes", "", "", media, map[string]any{"title": title})
+		out := make([]string, 0, len(issues))
+		for _, issue := range issues {
 			out = append(out, issue.Severity+": "+issue.Message)
 		}
 		return out

@@ -76,16 +76,9 @@ func (*DribbbleAdapter) Publish(context.Context, string, string, *PublishRequest
 }
 
 func (d *DribbbleAdapter) PublishWithMedia(ctx context.Context, token, _ string, req *PublishRequest, media []UploadMediaRequest) (PublishResult, error) {
-	title := articleTitle(req)
-	if title == "" {
-		return PublishResult{}, errors.New("a Dribbble shot needs a title")
-	}
-	if utf8.RuneCountInString(title) > providerlimits.DribbbleMaxTitle {
-		if title == settingString(req.Settings, CommunitySettingTitle) {
-			return PublishResult{}, fmt.Errorf("a Dribbble title takes at most %d characters", providerlimits.DribbbleMaxTitle)
-		}
-		// Nobody wrote this title for Dribbble, so shorten it.
-		title = strings.TrimSpace(string([]rune(title)[:providerlimits.DribbbleMaxTitle-1])) + "…"
+	title, err := dribbbleTitle(req)
+	if err != nil {
+		return PublishResult{}, err
 	}
 	if len(media) != 1 {
 		return PublishResult{}, errors.New("a Dribbble shot needs exactly one picture")
@@ -137,6 +130,21 @@ func (d *DribbbleAdapter) PublishWithMedia(ctx context.Context, token, _ string,
 		result.ExternalURL = "https://dribbble.com/shots/" + shot
 	}
 	return result, err
+}
+
+func dribbbleTitle(req *PublishRequest) (string, error) {
+	title := articleTitle(req)
+	if title == "" {
+		return "", errors.New("a Dribbble shot needs a title")
+	}
+	if utf8.RuneCountInString(title) <= providerlimits.DribbbleMaxTitle {
+		return title, nil
+	}
+	if title == settingString(req.Settings, CommunitySettingTitle) {
+		return "", fmt.Errorf("a Dribbble title takes at most %d characters", providerlimits.DribbbleMaxTitle)
+	}
+	// Nobody wrote this title for Dribbble, so shorten it.
+	return strings.TrimSpace(string([]rune(title)[:providerlimits.DribbbleMaxTitle-1])) + "…", nil
 }
 
 // dribbblePicture fits a (nearly) 4:3 picture to one of the two sizes Dribbble takes.
