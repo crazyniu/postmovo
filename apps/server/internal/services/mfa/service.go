@@ -20,6 +20,8 @@ import (
 type Service struct {
 	issuer   string
 	webAuthn *wa.WebAuthn
+	// PostMovo fork: the separate admin console's host, if there is one.
+	console *wa.WebAuthn
 }
 
 type RelyingPartyConfig struct {
@@ -74,14 +76,8 @@ func (s *Service) ValidateTOTP(secret, code string) bool {
 	return totp.Validate(strings.TrimSpace(code), strings.TrimSpace(secret))
 }
 
-func (s *Service) BeginPasskeyRegistration(user wa.User) (*protocol.CredentialCreation, *wa.SessionData, error) {
-	return s.webAuthn.BeginRegistration(
-		user,
-		wa.WithAuthenticatorSelection(protocol.AuthenticatorSelection{
-			ResidentKey:      protocol.ResidentKeyRequirementPreferred,
-			UserVerification: protocol.VerificationPreferred,
-		}),
-	)
+func (s *Service) BeginPasskeyRegistration(ctx context.Context, user wa.User) (*protocol.CredentialCreation, *wa.SessionData, error) {
+	return s.relyingParty(ctx).BeginRegistration(user, s.registrationOptions(ctx))
 }
 
 func (s *Service) FinishPasskeyRegistration(user wa.User, session wa.SessionData, rawCredential json.RawMessage) (*wa.Credential, error) {
@@ -89,11 +85,11 @@ func (s *Service) FinishPasskeyRegistration(user wa.User, session wa.SessionData
 	if err != nil {
 		return nil, err
 	}
-	return s.webAuthn.FinishRegistration(user, session, request)
+	return s.startedBy(session).FinishRegistration(user, session, request)
 }
 
-func (s *Service) BeginPasskeyLogin(user wa.User) (*protocol.CredentialAssertion, *wa.SessionData, error) {
-	return s.webAuthn.BeginLogin(
+func (s *Service) BeginPasskeyLogin(ctx context.Context, user wa.User) (*protocol.CredentialAssertion, *wa.SessionData, error) {
+	return s.relyingParty(ctx).BeginLogin(
 		user,
 		wa.WithUserVerification(protocol.VerificationPreferred),
 	)
@@ -104,7 +100,7 @@ func (s *Service) FinishPasskeyLogin(user wa.User, session wa.SessionData, rawAs
 	if err != nil {
 		return nil, err
 	}
-	return s.webAuthn.FinishLogin(user, session, request)
+	return s.startedBy(session).FinishLogin(user, session, request)
 }
 
 func jsonRequest(body json.RawMessage) (*http.Request, error) {

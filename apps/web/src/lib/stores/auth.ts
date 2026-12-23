@@ -566,6 +566,38 @@ export function createAuthStore(dependencyOverrides: Partial<AuthStoreDependenci
 				releaseAction();
 			}
 		},
+		// PostMovo fork: a passkey instead of a password, used by the admin console.
+		async signInWithPasskey(): Promise<AuthActionResult> {
+			const actionGeneration = beginAuthAction();
+			const releaseAction = await acquireAuthActionTurn(actionGeneration);
+			if (!releaseAction) return { success: false };
+			try {
+				const begin = await client.POST('/auth/passkey/options');
+				if (!authActionIsCurrent(actionGeneration)) return { success: false };
+				if (begin.error || !begin.data) throw apiProblem(begin);
+
+				const credential = await getPasskeyAssertion(begin.data.options);
+				if (!authActionIsCurrent(actionGeneration)) return { success: false };
+				const { data, error, response } = await client.POST('/auth/passkey/verify', {
+					body: { challenge_id: begin.data.challenge_id, credential }
+				});
+				if (await discardSupersededSession(actionGeneration, data?.user)) {
+					return { success: false };
+				}
+				if (error || !data) throw apiProblem({ error, response });
+				if (data.requires_email_verification) return emailVerificationResult(data);
+				setAuthenticatedUser(data.user ?? null);
+				return { success: true };
+			} catch (e) {
+				if (!authActionIsCurrent(actionGeneration)) return { success: false };
+				return {
+					success: false,
+					error: authFailureMessage(e, m.auth_login_passkey_failed(), m.auth_login_passkey_failed())
+				};
+			} finally {
+				releaseAction();
+			}
+		},
 		async logout(): Promise<boolean> {
 			const actionGeneration = beginAuthAction();
 			const releaseAction = await acquireAuthActionTurn(actionGeneration);
