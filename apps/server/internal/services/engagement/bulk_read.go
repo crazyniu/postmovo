@@ -5,7 +5,6 @@ import (
 	"database/sql"
 
 	"github.com/openpost/backend/internal/models"
-	"github.com/openpost/backend/internal/services/inboxchanges"
 	"github.com/openpost/backend/internal/services/notifications"
 	"github.com/openpost/backend/internal/services/organizationguard"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
@@ -13,13 +12,13 @@ import (
 )
 
 // MarkAllRead marks every matching inbound item, including unloaded pages.
-// The same filters own listing and mutation. Read state and journal events commit
-// together, so other Workspace clients observe the entire action.
+// The same filters own listing and mutation. Read state and the notifications
+// about it commit together.
 func (s *Service) MarkAllRead(ctx context.Context, actor Actor, input Query) (int, error) {
 	if err := s.authorize(ctx, input.WorkspaceID, actor, workspaceaccess.LevelEdit); err != nil {
 		return 0, err
 	}
-	var changed []models.EngagementItem
+	var changed []string
 	err := s.db.RunInTx(ctx, &sql.TxOptions{}, func(ctx context.Context, tx bun.Tx) error {
 		if err := organizationguard.LockWorkspace(ctx, tx, input.WorkspaceID); err != nil {
 			return err
@@ -36,26 +35,10 @@ func (s *Service) MarkAllRead(ctx context.Context, actor Actor, input Query) (in
 		matching = engagementFilters(matching, input)
 		if err := tx.NewUpdate().Model((*models.EngagementItem)(nil)).
 			Set("read_at = ?", s.now()).Where("workspace_id = ? AND read_at IS NULL", input.WorkspaceID).
-			Where("id IN (?)", matching).Returning("id, deleted_at").Scan(ctx, &changed); err != nil {
+			Where("id IN (?)", matching).Returning("id").Scan(ctx, &changed); err != nil {
 			return err
 		}
-		return recordEngagementStateChanges(ctx, tx, actor, input.WorkspaceID, changed, true)
+		return notifications.MarkEngagementRead(ctx, tx, actor.UserID, input.WorkspaceID, changed)
 	})
 	return len(changed), err
-}
-
-func recordEngagementStateChanges(ctx context.Context, tx bun.Tx, actor Actor, workspaceID string, items []models.EngagementItem, markRead bool) error {
-	events := make([]inboxchanges.Change, len(items))
-	ids := make([]string, len(items))
-	for i, item := range items {
-		events[i] = inboxchanges.Change{EngagementID: item.ID, Deleted: !item.DeletedAt.IsZero()}
-		ids[i] = item.ID
-	}
-	if err := inboxchanges.Append(ctx, tx, workspaceID, events...); err != nil {
-		return err
-	}
-	if markRead {
-		return notifications.MarkEngagementRead(ctx, tx, actor.UserID, workspaceID, ids)
-	}
-	return nil
 }

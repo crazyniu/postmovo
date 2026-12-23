@@ -159,9 +159,8 @@
 			sources={ai.aiPendingResult?.sources ?? []}
 			options={ai.aiPostOptions}
 			{accounts}
-			{workspaceId}
 			busy={ai.buildingPost}
-			onUse={(option) => void ai.useAIPostOption(option)}
+			onUse={ai.useAIPostOption}
 			onChange={(option) =>
 				(ai.aiPostOptions = ai.aiPostOptions.map((item) =>
 					item.id === option.id ? option : item

@@ -10,8 +10,6 @@ export const SETTINGS_INITIAL_LOAD_PARTICIPANT = {
 	mcpActivity: 'developer.mcp-activity',
 	schedule: 'workspace.schedule',
 	members: 'workspace.members',
-	sso: 'organization.sso',
-	audit: 'organization.audit',
 	ownership: 'organization.ownership'
 } as const;
 
@@ -26,7 +24,6 @@ export interface SettingsInitialLoadPlan {
 interface SettingsInitialLoadScope {
 	userID: string;
 	workspaceID: string;
-	organizationID: string;
 	preferredOrganizationID?: string;
 	canEditQueue?: boolean;
 }
@@ -69,15 +66,6 @@ export function getSettingsInitialLoadPlan(
 			return scopedPlan(tab, scope.workspaceID, [SETTINGS_INITIAL_LOAD_PARTICIPANT.schedule]);
 		case 'members':
 			return scopedPlan(tab, scope.workspaceID, [SETTINGS_INITIAL_LOAD_PARTICIPANT.members]);
-		case 'sso':
-			return scopedPlan(tab, scope.organizationID, [SETTINGS_INITIAL_LOAD_PARTICIPANT.sso]);
-		case 'audit':
-			return scopedPlan(
-				tab,
-				`${scope.userID}:${scope.organizationID}`,
-				[SETTINGS_INITIAL_LOAD_PARTICIPANT.audit],
-				Boolean(scope.userID)
-			);
 		case 'ownership':
 			return scopedPlan(
 				tab,

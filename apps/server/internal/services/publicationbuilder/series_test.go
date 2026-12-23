@@ -57,7 +57,7 @@ func TestSeriesOnlyGeneratesSelectedConceptAndKeepsSourceSnapshot(t *testing.T) 
 	require.NoError(t, err)
 	require.Len(t, child.Result.Options, 1)
 	publications := &publicationApplicationStub{}
-	_, err = app.CommitOption(t.Context(), "user-1", child.ID, "post", child.Revision, nil, nil, publications)
+	_, err = app.CommitOption(t.Context(), "user-1", child.ID, "post", child.Revision, nil, publications)
 	require.NoError(t, err)
 	require.Equal(t, &SeriesOrigin{BuildID: parent.ID, ItemID: "post-1", ItemRevision: 2}, publications.command.Metadata["series"])
 	require.Equal(t, 1, publications.createCalls)

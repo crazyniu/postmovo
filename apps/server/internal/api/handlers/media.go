@@ -126,13 +126,6 @@ func (h *MediaHandler) SetVideoProcessor(service *videoprocessing.Service) {
 	}
 }
 
-func (h *MediaHandler) SetPublicURLVerifier(verifier publicurl.Verifier) {
-	if h.publicMedia == nil {
-		h.publicMedia = publicurl.NewMediaVerifier("", h.storage, h.signer)
-	}
-	h.publicMedia.SetVerifier(verifier)
-}
-
 func (h *MediaHandler) SetPublicMediaVerifier(verifier *publicurl.MediaVerifier) {
 	if verifier != nil {
 		h.publicMedia = verifier

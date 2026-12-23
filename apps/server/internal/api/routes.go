@@ -8,7 +8,6 @@ import (
 	"github.com/openpost/backend/internal/api/handlers"
 	"github.com/openpost/backend/internal/api/middleware"
 	"github.com/openpost/backend/internal/config"
-	"github.com/openpost/backend/internal/memes"
 	"github.com/openpost/backend/internal/platform"
 	"github.com/openpost/backend/internal/services/accountfeatures"
 	analyticsservice "github.com/openpost/backend/internal/services/analytics"
@@ -29,7 +28,6 @@ import (
 	"github.com/openpost/backend/internal/services/mcpoauth"
 	"github.com/openpost/backend/internal/services/mediasigner"
 	"github.com/openpost/backend/internal/services/mediastore"
-	"github.com/openpost/backend/internal/services/memegeneration"
 	"github.com/openpost/backend/internal/services/mfa"
 	"github.com/openpost/backend/internal/services/notifications"
 	"github.com/openpost/backend/internal/services/organizationownership"
@@ -70,8 +68,6 @@ type RouteDeps struct {
 	MediaStorage                 mediastore.BlobStorage
 	MediaSigner                  *mediasigner.Signer
 	ImageCaptioner               imagecaption.Captioner
-	MemeProvider                 memes.Provider
-	MemeSuggester                memegeneration.Suggester
 	PostBuilder                  postgeneration.Builder
 	ContentBuilderEnabled        bool
 	ContentDiscoveryEnabled      bool
@@ -118,13 +114,10 @@ type RouteDeps struct {
 	// GoogleAnalyticsID is empty when nothing is measured in the browser.
 	GoogleAnalyticsID string
 
-	MediaHandler *handlers.MediaHandler
-	// TemplateRenderer is shared with the publication builder so headless
-	// commits render visuals with the same renderer as the editor.
-	TemplateRenderer *handlers.ScreenshotTemplateRenderer
-	MCPOAuthHandler  *handlers.MCPOAuthHandler
-	MCPHandler       *handlers.MCPHandler
-	ProfileHandler   *handlers.ProfileHandler
+	MediaHandler    *handlers.MediaHandler
+	MCPOAuthHandler *handlers.MCPOAuthHandler
+	MCPHandler      *handlers.MCPHandler
+	ProfileHandler  *handlers.ProfileHandler
 }
 
 func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
@@ -144,18 +137,6 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	mediaHandler.SetPublicMediaVerifier(deps.PublicMediaVerifier)
 	mediaHandler.RegisterRoutes(api)
 	mediaHandler.RegisterImageCaptionRoutes(api, deps.ImageCaptioner)
-	memeHandler := handlers.NewMemeHandler(
-		deps.DB,
-		deps.Authenticator,
-		mediaHandler,
-		deps.PublicMediaVerifier,
-		deps.MemeProvider,
-		deps.MemeSuggester,
-	)
-	templateRenderer := templateRendererFor(deps, mediaHandler)
-	templateRenderer.SetMemes(memeHandler)
-	handlers.NewScreenshotTemplateHandler(deps.DB, deps.Authenticator, templateRenderer).RegisterRoutes(api)
-	memeHandler.RegisterRoutes(api)
 	handlers.NewMediaTagHandler(deps.DB, deps.Authenticator).RegisterRoutes(api)
 	stockMediaHandler := handlers.NewStockMediaHandler(
 		deps.DB,
@@ -273,7 +254,6 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	discoveryHandler := handlers.NewPublicationDiscoveryHandler(deps.DB, deps.Authenticator, deps.PublicationDiscovery)
 	discoveryHandler.SetPlanningRuns(deps.PlanningRuns)
 	discoveryHandler.RegisterRoutes(api)
-	handlers.NewAppBrandingHandler(deps.DB, deps.Authenticator, deps.MediaStorage).RegisterRoutes(api)
 	handlers.NewPostBuilderHandler(deps.DB, deps.Authenticator, deps.PostBuilder).RegisterRoutes(api)
 	socialSetHandler := handlers.NewSocialSetHandler(deps.DB, deps.Authenticator).WithPlans(deps.Entitlement)
 	socialSetHandler.SetCapabilityResolver(capabilityResolverHandler)
@@ -311,15 +291,12 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	workspaceHandler.DeleteOrganization(api)
 	workspaceHandler.ListOrganizations(api)
 	workspaceHandler.ListOrganizationTeam(api)
-	workspaceHandler.ListOrganizationAudit(api)
-	workspaceHandler.ExportOrganizationAudit(api)
 	workspaceHandler.ListWorkspaceTeam(api)
 	workspaceHandler.CreateWorkspaceInvitation(api)
 	workspaceHandler.ResendWorkspaceInvitation(api)
 	workspaceHandler.RevokeWorkspaceInvitation(api)
 	workspaceHandler.UpdateWorkspaceMember(api)
 	workspaceHandler.RemoveWorkspaceMember(api)
-	workspaceHandler.ListWorkspaceAccessAudit(api)
 	workspaceHandler.AcceptWorkspaceInvitation(api)
 	workspaceHandler.GetWorkspaceSetup(api)
 	workspaceHandler.StartWorkspaceComposition(api)
@@ -586,13 +563,4 @@ func newPublicationHandlers(deps RouteDeps) *publicationHandlers {
 	publicationBuildHandler.SetCapabilityResolver(capabilityResolverHandler)
 	publicationBuildHandler.SetPlanningRuns(deps.PlanningRuns)
 	return &publicationHandlers{resolver: capabilityResolverHandler, publication: publicationHandler, build: publicationBuildHandler}
-}
-
-// templateRendererFor shares the publication builder's renderer when one is
-// configured, so editor and headless builds use the same instance.
-func templateRendererFor(deps RouteDeps, mediaHandler *handlers.MediaHandler) *handlers.ScreenshotTemplateRenderer {
-	if deps.TemplateRenderer != nil {
-		return deps.TemplateRenderer
-	}
-	return handlers.NewScreenshotTemplateRenderer(deps.DB, deps.MediaStorage, mediaHandler)
 }

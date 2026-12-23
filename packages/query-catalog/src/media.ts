@@ -8,7 +8,6 @@ export type MediaListItem = NonNullable<MediaListResult["media"]>[number];
 export type MediaStorage = components["schemas"]["GetMediaStorageOutputBody"];
 export type MediaTagList = components["schemas"]["ListMediaTagsOutputBody"];
 export type MediaUsage = components["schemas"]["GetMediaUsageOutputBody"];
-export type MemeTemplateList = components["schemas"]["ListMemeTemplatesOutputBody"];
 export type StockProviderList = components["schemas"]["ListStockProvidersOutputBody"];
 export type StockSearchPage = components["schemas"]["SearchPage"];
 
@@ -69,11 +68,6 @@ export interface MediaListItemMutation {
   readonly canReconcile?: () => boolean;
 }
 
-export interface MemeTemplateFilters {
-  readonly query?: string;
-  readonly limit?: number;
-}
-
 export type StockProviderId = "pexels" | "unsplash" | "pixabay";
 
 export interface StockMediaSearch {
@@ -110,11 +104,6 @@ export interface MediaQueryAPI {
   getMediaStorage(workspaceId: string, signal: AbortSignal): Promise<MediaStorage>;
   listMediaTags(workspaceId: string, signal: AbortSignal): Promise<MediaTagList>;
   getMediaUsage(workspaceId: string, mediaId: string, signal: AbortSignal): Promise<MediaUsage>;
-  listMemeTemplates(
-    workspaceId: string,
-    filters: NormalizedMemeTemplateFilters,
-    signal: AbortSignal,
-  ): Promise<MemeTemplateList>;
   listStockProviders(signal: AbortSignal): Promise<StockProviderList>;
   searchStockMedia(
     filters: NormalizedStockMediaSearch,
@@ -133,13 +122,6 @@ export const mediaQueryKeys = {
   tags: (workspaceId: string) => openPostWorkspaceKey(workspaceId, "media", "tags"),
   usage: (workspaceId: string, mediaId: string) =>
     openPostWorkspaceKey(workspaceId, "media", "usage", mediaId),
-  memeTemplates: (workspaceId: string, filters: MemeTemplateFilters) =>
-    openPostWorkspaceKey(
-      workspaceId,
-      "media",
-      "meme-templates",
-      normalizeMemeTemplateFilters(filters),
-    ),
   stockProviders: () => ["openpost", "v1", "stock-media", "providers"] as const,
   stockSearch: (filters: StockMediaSearch) =>
     ["openpost", "v1", "stock-media", "search", normalizeStockMediaSearch(filters)] as const,
@@ -241,22 +223,6 @@ export function mediaUsageQueryOptions(
   };
 }
 
-export function memeTemplatesQueryOptions(
-  api: Pick<MediaQueryAPI, "listMemeTemplates">,
-  workspaceId: string,
-  filters: MemeTemplateFilters,
-) {
-  const normalized = normalizeMemeTemplateFilters(filters);
-  const queryKey = mediaQueryKeys.memeTemplates(workspaceId, normalized);
-  return {
-    ...openPostQueryPolicy(capabilityStaleTime),
-    queryKey,
-    enabled: Boolean(workspaceId),
-    queryFn: ({ signal }: QueryFunctionContext<typeof queryKey>) =>
-      api.listMemeTemplates(workspaceId, normalized, signal),
-  };
-}
-
 export function stockProvidersQueryOptions(api: Pick<MediaQueryAPI, "listStockProviders">) {
   const queryKey = mediaQueryKeys.stockProviders();
   return {
@@ -282,7 +248,6 @@ export function stockSearchQueryOptions(
 }
 
 export type NormalizedMediaListFilters = ReturnType<typeof normalizeMediaListFilters>;
-export type NormalizedMemeTemplateFilters = ReturnType<typeof normalizeMemeTemplateFilters>;
 export type NormalizedStockMediaSearch = ReturnType<typeof normalizeStockMediaSearch>;
 
 export function normalizeMediaMetadataIDs(mediaIds: readonly string[]) {
@@ -312,13 +277,6 @@ export function normalizeMediaListFilters(filters: MediaListFilters) {
     dateTo: filters.dateTo?.trim() ?? "",
     limit: filters.limit ?? 50,
     offset: filters.offset ?? 0,
-  } as const;
-}
-
-export function normalizeMemeTemplateFilters(filters: MemeTemplateFilters) {
-  return {
-    query: filters.query?.trim() ?? "",
-    limit: filters.limit ?? 40,
   } as const;
 }
 

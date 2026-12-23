@@ -2,6 +2,7 @@ package textcards
 
 import (
 	"bytes"
+	"embed"
 	"fmt"
 	"math"
 	"sort"
@@ -10,17 +11,19 @@ import (
 
 	textfont "github.com/go-text/typesetting/font"
 	"github.com/go-text/typesetting/shaping"
-	fontassets "github.com/openpost/backend/internal/memes/catalog/fonts"
 	"github.com/openpost/backend/internal/textshaping"
 	"golang.org/x/image/math/fixed"
 )
 
 const textWidth = 808
 
+//go:embed fonts/*.ttf fonts/*.ttc
+var fontFiles embed.FS
+
 var loadFonts = sync.OnceValues(func() ([]*textfont.Font, error) {
 	var fonts []*textfont.Font
 	for _, name := range []string{"TitilliumWeb-SemiBold.ttf", "NotoSans-Bold.ttf", "NotoSansArabic.ttf", "NotoSansHebrew-Bold.ttf", "HG-Mincho-B.ttc", "NotoColorEmoji.ttf"} {
-		data, err := fontassets.Files.ReadFile(name)
+		data, err := fontFiles.ReadFile("fonts/" + name)
 		if err != nil {
 			return nil, err
 		}

@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { appBranding } from '#lib/app-branding.svelte.ts';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -41,7 +40,7 @@
 </script>
 
 <svelte:head>
-	<title>{appBranding.title(title)}</title>
+	<title>{title}</title>
 </svelte:head>
 
 {#if moved}

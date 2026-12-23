@@ -8,7 +8,6 @@ import (
 	"github.com/openpost/backend/internal/inboxactivity"
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/platform"
-	"github.com/openpost/backend/internal/services/inboxchanges"
 	"github.com/openpost/backend/internal/services/organizationguard"
 	"github.com/uptrace/bun"
 )
@@ -59,11 +58,6 @@ func (s *Service) RefreshFromWebhook(ctx context.Context, accountID string, chan
 		}
 	}
 	return nil
-}
-
-// appendEngagementChange is called inside the same mutation transaction.
-func appendEngagementChange(ctx context.Context, tx bun.IDB, item models.EngagementItem) error {
-	return inboxchanges.Append(ctx, tx, item.WorkspaceID, inboxchanges.Change{EngagementID: item.ID, Deleted: !item.DeletedAt.IsZero()})
 }
 
 func externalInstagramComment(account models.SocialAccount, field, postID, commentID string) bool {

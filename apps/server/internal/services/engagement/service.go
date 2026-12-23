@@ -60,7 +60,6 @@ type FeatureGate interface {
 }
 
 type Service struct {
-	triage             commentTriage
 	ConnectionFeatures platform.FeatureResolver
 	db                 *bun.DB
 	tokenSource        TokenSource
@@ -135,8 +134,6 @@ func (s *Service) ScheduleSweep(ctx context.Context, runAt time.Time) error {
 
 func (s *Service) HandleJob(ctx context.Context, jobType, payload string) error {
 	switch jobType {
-	case jobregistry.TypeEngagementCommentTriage:
-		return s.assessComment(ctx, payload)
 	case JobTypeSweep:
 		return s.handleSweep(ctx)
 	case JobTypeEngagementSync:
@@ -703,20 +700,10 @@ func reconcileOwnEngagementComment(
 		}
 	}
 	nativeID := inboxactivity.NativeIdentity(account.Platform, comment.ID)
-	var deleted []models.EngagementItem
-	if err := tx.NewDelete().Model((*models.EngagementItem)(nil)).
+	_, err := tx.NewDelete().Model((*models.EngagementItem)(nil)).
 		Where("social_account_id = ? AND (remote_id = ? OR (native_remote_id <> '' AND native_remote_id = ?))", account.ID, comment.ID, nativeID).
-		Returning("id, workspace_id").
-		Scan(ctx, &deleted); err != nil {
-		return err
-	}
-	for _, removed := range deleted {
-		removed.DeletedAt = now
-		if err := appendEngagementChange(ctx, tx, removed); err != nil {
-			return err
-		}
-	}
-	return nil
+		Exec(ctx)
+	return err
 }
 
 func (s *Service) persistEngagementComment(
@@ -1392,7 +1379,6 @@ type Cursor struct {
 }
 
 type Query struct {
-	TriageFilter  string
 	Kind          string
 	WorkspaceID   string
 	Platform      string
@@ -1410,10 +1396,9 @@ type Query struct {
 }
 
 type Page struct {
-	TriageEnabled bool
-	Items         []models.EngagementItem
-	Total         int
-	NextCursor    *Cursor
+	Items      []models.EngagementItem
+	Total      int
+	NextCursor *Cursor
 }
 
 const engagementOccurredAtSQL = "COALESCE(remote_created_at, created_at)"
@@ -1462,11 +1447,7 @@ func (s *Service) listEngagement(ctx context.Context, input Query) (Page, error)
 	if err := s.hydrateEngagementProviderURLs(ctx, items); err != nil {
 		return Page{}, err
 	}
-	enabled, err := s.triageEnabled(ctx, input.WorkspaceID)
-	if err != nil {
-		return Page{}, err
-	}
-	page := Page{Items: items, Total: int(count), TriageEnabled: enabled}
+	page := Page{Items: items, Total: int(count)}
 	if hasMore && len(items) > 0 {
 		last := items[len(items)-1]
 		occurredAt := last.RemoteCreatedAt
@@ -1481,9 +1462,6 @@ func (s *Service) listEngagement(ctx context.Context, input Query) (Page, error)
 func (s *Service) hydrateEngagementProviderURLs(ctx context.Context, items []models.EngagementItem) error {
 	if len(items) == 0 {
 		return nil
-	}
-	if err := s.hydrateTriage(ctx, items); err != nil {
-		return err
 	}
 	hydration, err := s.loadEngagementHydrationContext(ctx, items)
 	if err != nil {
@@ -1628,9 +1606,6 @@ func (s *Service) resolveRenditionAccount(ctx context.Context, accountID string)
 
 func engagementFilters(query *bun.SelectQuery, input Query) *bun.SelectQuery {
 	query = query.Where("is_ours = ?", false)
-	if input.TriageFilter != "" {
-		query = filterTriage(query, input.TriageFilter)
-	}
 	if input.Kind != "" {
 		query = query.Where("kind = ?", input.Kind)
 	}
@@ -1736,11 +1711,14 @@ func (s *Service) SetEngagementState(ctx context.Context, actor Actor, workspace
 				query = query.Set("follow_up_at = NULL")
 			}
 		}
-		var items []models.EngagementItem
-		if err = query.Returning("id, deleted_at").Scan(txCtx, &items); err != nil {
+		var changed []string
+		if err = query.Returning("id").Scan(txCtx, &changed); err != nil {
 			return err
 		}
-		return recordEngagementStateChanges(txCtx, tx, actor, workspaceID, items, read != nil && *read)
+		if read == nil || !*read {
+			return nil
+		}
+		return notifications.MarkEngagementRead(txCtx, tx, actor.UserID, workspaceID, changed)
 	})
 }
 
@@ -2170,20 +2148,6 @@ func (s *Service) saveEngagementItem(ctx context.Context, tx bun.Tx, item models
 		Set("last_seen_at = EXCLUDED.last_seen_at").
 		Set("updated_at = EXCLUDED.updated_at").
 		Returning("id, created_at").Exec(ctx)
-	if err == nil {
-		// Isolate optional triage enqueue inside a savepoint so a triage-only
-		// failure never rolls back Inbox comment persistence or notifications.
-		if _, spErr := tx.ExecContext(ctx, "SAVEPOINT comment_triage"); spErr == nil {
-			if triageErr := s.enqueueCommentTriage(ctx, tx, item); triageErr != nil {
-				log.Printf("engagement: skip comment triage enqueue for %s: %v", item.ID, triageErr)
-				_, _ = tx.ExecContext(ctx, "ROLLBACK TO SAVEPOINT comment_triage")
-			}
-			_, _ = tx.ExecContext(ctx, "RELEASE SAVEPOINT comment_triage")
-		}
-	}
-	if err == nil {
-		err = appendEngagementChange(ctx, tx, item)
-	}
 	return err
 }
 

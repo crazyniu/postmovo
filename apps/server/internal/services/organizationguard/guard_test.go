@@ -75,7 +75,7 @@ func TestLockDoesNotWriteTheOrganizationRow(t *testing.T) {
 	var before, after string
 	require.NoError(t, db.NewRaw("SELECT xmin::text FROM organizations WHERE id = 'org-1'").Scan(ctx, &before))
 	require.NoError(t, WithWorkspace(ctx, db, "workspace-1", func(context.Context, bun.IDB) error { return nil }))
-	require.NoError(t, WithOrganization(ctx, db, "org-1", func(context.Context, bun.IDB) error { return nil }))
+	require.NoError(t, LockOrganization(ctx, db, "org-1"))
 	require.NoError(t, db.NewRaw("SELECT xmin::text FROM organizations WHERE id = 'org-1'").Scan(ctx, &after))
 	require.Equal(t, before, after, "a guarded write must not create a new organizations row version")
 }
@@ -84,5 +84,5 @@ func TestLockReportsMissingScopes(t *testing.T) {
 	db := seedGuardedWorkspace(t)
 	ctx := t.Context()
 	require.ErrorIs(t, WithWorkspace(ctx, db, "missing", func(context.Context, bun.IDB) error { return nil }), sql.ErrNoRows)
-	require.ErrorIs(t, WithOrganization(ctx, db, "missing", func(context.Context, bun.IDB) error { return nil }), sql.ErrNoRows)
+	require.ErrorIs(t, LockOrganization(ctx, db, "missing"), sql.ErrNoRows)
 }

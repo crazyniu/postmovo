@@ -3,7 +3,6 @@ import type {
 	MediaMetadataItem,
 	MediaMetadataResult,
 	NormalizedMediaListFilters,
-	NormalizedMemeTemplateFilters,
 	NormalizedStockMediaSearch
 } from '@openpost/query-catalog';
 import {
@@ -106,24 +105,6 @@ export function createMediaQueryAPI(
 				request: (requestSignal) =>
 					transport.GET('/media/{id}/usage', {
 						params: { path: { id: mediaId } },
-						signal: requestSignal
-					})
-			});
-			return data;
-		},
-		async listMemeTemplates(workspaceId, filters, signal) {
-			const { data } = await queryGET({
-				signal,
-				fallback: m.meme_generator_templates_failed(),
-				request: (requestSignal) =>
-					transport.GET('/memes/templates', {
-						params: {
-							query: {
-								workspace_id: workspaceId,
-								q: optional(filters.query),
-								limit: filters.limit
-							}
-						},
 						signal: requestSignal
 					})
 			});

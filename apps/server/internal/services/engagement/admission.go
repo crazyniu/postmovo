@@ -153,9 +153,6 @@ func (s *Service) persistEngagementActionReceipt(ctx context.Context, tx bun.Tx,
 	}
 	if err == nil && item.Kind == "review" {
 		_, err = tx.NewInsert().Model(&models.EngagementReviewOperation{ItemID: item.ID, JobID: jobID, State: "active", UpdatedAt: s.now()}).On("CONFLICT (item_id) DO UPDATE").Set("job_id=EXCLUDED.job_id").Set("state=EXCLUDED.state").Set("updated_at=EXCLUDED.updated_at").Exec(ctx)
-		if err == nil {
-			err = appendEngagementChange(ctx, tx, item)
-		}
 	}
 	return err
 }

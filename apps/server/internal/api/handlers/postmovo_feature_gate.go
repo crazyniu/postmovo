@@ -27,27 +27,11 @@ import (
 type adminOnlyRoute struct {
 	feature string
 	path    string
-	// writes limits the rule to state-changing methods.
-	writes bool
 }
 
 var adminOnlyRoutes = []adminOnlyRoute{
 	{feature: "links", path: "/workspaces/{}/links"},
-	{feature: "creative_tools", path: "/memes"},
 	{feature: "stock_media", path: "/stock-media"},
-	{feature: "creative_tools", path: "/screenshot-templates"},
-	// The shell reads the workspace's branding; only changing it closes.
-	{feature: "app_branding", path: "/app-branding", writes: true},
-	{feature: "sso", path: "/organizations/{}/identity-providers"},
-	{feature: "sso", path: "/organizations/{}/sso-domains"},
-	{feature: "sso", path: "/organizations/{}/sso-policy"},
-	{feature: "audit_log", path: "/organizations/{}/audit-events"},
-	{feature: "audit_log", path: "/organizations/{}/identity-audit-events"},
-	{feature: "audit_log", path: "/workspaces/{}/access-audit"},
-	// Only the AI comment labels close here. The posting schedule shares its
-	// operations with each channel's own times, and an organization's owner
-	// keeps the ownership and member role operations.
-	{feature: "organization_settings", path: "/engagement/triage", writes: true},
 }
 
 // adminOnlyMCPTools maps MCP operation names to their feature area.
@@ -87,7 +71,7 @@ func InstallAdminOnlyFeatureGate(api huma.API, db *bun.DB, adminOnlyFeatures []s
 	features := slices.Clone(adminOnlyFeatures)
 	oapi := api.OpenAPI()
 	oapi.OnAddOperation = append(oapi.OnAddOperation, func(_ *huma.OpenAPI, op *huma.Operation) {
-		if !adminOnlyOperation(features, op.Method, op.Path) {
+		if !adminOnlyOperation(features, op.Path) {
 			return
 		}
 		op.Middlewares = append(op.Middlewares, func(ctx huma.Context, next func(huma.Context)) {
@@ -105,13 +89,10 @@ func InstallAdminOnlyFeatureGate(api huma.API, db *bun.DB, adminOnlyFeatures []s
 	})
 }
 
-func adminOnlyOperation(features []string, method, path string) bool {
+func adminOnlyOperation(features []string, path string) bool {
 	segments := templateSegments(path)
 	for _, route := range adminOnlyRoutes {
 		if !slices.Contains(features, route.feature) {
-			continue
-		}
-		if route.writes && method == http.MethodGet {
 			continue
 		}
 		prefix := templateSegments(route.path)

@@ -12,10 +12,8 @@
 		authQueryKeys,
 		authSessionsQueryOptions,
 		emailChangeStatusQueryOptions,
-		isOrganizationAuditQueryKey,
 		linkableOIDCProvidersQueryOptions,
 		OpenPostQueryError,
-		organizationQueryKeys,
 		oidcIdentitiesQueryOptions,
 		securityStatusQueryOptions
 	} from '@openpost/query-catalog';
@@ -167,15 +165,6 @@
 
 	function securityActorIsCurrent(context: SecurityMutationContext) {
 		return auth.isIdentityCurrent(context.identity);
-	}
-
-	async function invalidateSecurityAuditCaches(context: SecurityMutationContext) {
-		if (!securityActorIsCurrent(context)) return;
-		await Promise.all([
-			queryClient.invalidateQueries({
-				predicate: (query) => isOrganizationAuditQueryKey(query.queryKey)
-			})
-		]);
 	}
 
 	async function refreshIdentityBootstrap(context: SecurityMutationContext) {
@@ -439,7 +428,6 @@
 			queryClient.setQueryData(authQueryKeys.emailChange(), {
 				pending: result.data
 			});
-			await invalidateSecurityAuditCaches(context);
 			if (!securityMutationIsCurrent(context)) return;
 			emailChangePending = result.data;
 			emailChangeNewEmail = '';
@@ -468,7 +456,6 @@
 			if (error || !data) throw new Error(m.settings_email_change_failed(), { cause: error });
 			if (!securityActorIsCurrent(context)) return;
 			queryClient.setQueryData(authQueryKeys.emailChange(), { pending: data });
-			await invalidateSecurityAuditCaches(context);
 			if (!securityMutationIsCurrent(context)) return;
 			emailChangePending = data;
 			notify(m.settings_email_change_sent());
@@ -507,13 +494,10 @@
 			);
 			const workspaceIDs = workspaceCtx.workspaces.map((workspace) => workspace.id);
 			const organizationIDs = workspaceCtx.workspaces.map((workspace) => workspace.organization_id);
-			await Promise.all([
-				invalidateEmailChangeDependencies(queryClient, {
-					workspaceIDs,
-					organizationIDs
-				}),
-				invalidateSecurityAuditCaches(context)
-			]);
+			await invalidateEmailChangeDependencies(queryClient, {
+				workspaceIDs,
+				organizationIDs
+			});
 			if (!securityMutationIsCurrent(context)) return;
 			emailChangePending = null;
 			emailChangeCode = '';
@@ -557,7 +541,6 @@
 			queryClient.setQueryData(authQueryKeys.emailChange(), {
 				pending: undefined
 			});
-			await invalidateSecurityAuditCaches(context);
 			if (!securityMutationIsCurrent(context)) return;
 			emailChangePending = null;
 			emailChangeCode = '';
@@ -629,8 +612,7 @@
 				}),
 				queryClient.invalidateQueries({
 					queryKey: authQueryKeys.linkableOIDCProviders()
-				}),
-				invalidateSecurityAuditCaches(context)
+				})
 			]);
 			const bootstrapError = await refreshIdentityBootstrap(context);
 			if (!securityMutationIsCurrent(context)) return false;
@@ -700,8 +682,6 @@
 			});
 			if (err) throw new Error(m.settings_action_failed(), { cause: err });
 			if (!securityActorIsCurrent(context)) return false;
-			await invalidateSecurityAuditCaches(context);
-			if (!securityActorIsCurrent(context)) return false;
 			if (data?.revoked_current || session.current) {
 				const shouldNavigate = securityMutationIsCurrent(context);
 				const route = shouldNavigate ? `${window.location.pathname}${window.location.search}` : '';
@@ -760,8 +740,6 @@
 				}
 			});
 			if (err || !data) throw new Error(m.settings_action_failed(), { cause: err });
-			if (!securityActorIsCurrent(context)) return;
-			await invalidateSecurityAuditCaches(context);
 			if (!securityMutationIsCurrent(context)) return;
 			clearRecoveryCodeStage();
 			totpSetupChallengeId = data.challenge_id;
@@ -798,8 +776,6 @@
 			if (err || !data?.recovery_codes?.length) {
 				throw new Error(m.settings_action_failed(), { cause: err });
 			}
-			if (!securityActorIsCurrent(context)) return;
-			await invalidateSecurityAuditCaches(context);
 			if (!securityMutationIsCurrent(context)) return;
 			recoveryCodeFlow = 'setup';
 			recoveryCodeChallengeId = data.challenge_id;
@@ -932,7 +908,6 @@
 			}
 			if (!securityActorIsCurrent(context)) return;
 			queryClient.setQueryData(authQueryKeys.security(), result.data);
-			await invalidateSecurityAuditCaches(context);
 			if (!securityMutationIsCurrent(context)) return;
 			securityStatus = result.data;
 			clearRecoveryCodeStage();
@@ -978,8 +953,6 @@
 				}
 			});
 			if (err || !data) throw new Error(m.settings_action_failed(), { cause: err });
-			if (!securityActorIsCurrent(context)) return;
-			await invalidateSecurityAuditCaches(context);
 			if (!securityMutationIsCurrent(context)) return;
 			recoveryCodesRemaining = data.remaining;
 			totpCurrentPassword = '';
@@ -1023,8 +996,6 @@
 			if (err || !data?.recovery_codes?.length) {
 				throw new Error(m.settings_action_failed(), { cause: err });
 			}
-			if (!securityActorIsCurrent(context)) return;
-			await invalidateSecurityAuditCaches(context);
 			if (!securityMutationIsCurrent(context)) return;
 			recoveryCodeFlow = 'regenerate';
 			recoveryCodeChallengeId = data.challenge_id;
@@ -1069,7 +1040,6 @@
 			if (err || !data) throw new Error(m.settings_action_failed(), { cause: err });
 			if (!securityActorIsCurrent(context)) return false;
 			queryClient.setQueryData(authQueryKeys.security(), data);
-			await invalidateSecurityAuditCaches(context);
 			if (!securityMutationIsCurrent(context)) return false;
 			securityStatus = data;
 			totpCurrentPassword = '';
@@ -1134,7 +1104,6 @@
 			if (err || !data) throw new Error(m.settings_action_failed(), { cause: err });
 			if (!securityActorIsCurrent(context)) return;
 			queryClient.setQueryData(authQueryKeys.security(), data);
-			await invalidateSecurityAuditCaches(context);
 			if (!securityMutationIsCurrent(context)) return;
 			securityStatus = data;
 			passkeyCurrentPassword = '';
@@ -1181,7 +1150,6 @@
 			if (err || !data) throw new Error(m.settings_action_failed(), { cause: err });
 			if (!securityActorIsCurrent(context)) return;
 			queryClient.setQueryData(authQueryKeys.security(), data);
-			await invalidateSecurityAuditCaches(context);
 			if (!securityMutationIsCurrent(context)) return;
 			securityStatus = data;
 			passkeyCurrentPassword = '';

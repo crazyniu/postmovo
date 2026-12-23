@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { appBranding } from '#lib/app-branding.svelte.ts';
 	import { goto } from '$app/navigation';
 	import { ThemeIcon, ProtectedIcon } from '@openpost/ui/themes/icons/index';
 	import { resolve } from '$app/paths';
@@ -386,11 +385,7 @@
 </script>
 
 <svelte:head>
-	<title
-		>{isExternalApplication
-			? m.oauth_authorize_app_title()
-			: appBranding.title(m.oauth_authorize_title())}</title
-	>
+	<title>{isExternalApplication ? m.oauth_authorize_app_title() : m.oauth_authorize_title()}</title>
 </svelte:head>
 
 {#snippet canRow(text: string)}
@@ -438,14 +433,14 @@
 		logoHref="/"
 	>
 		<Button href={resolve('/')} variant="outline" class="h-11 w-full">
-			{m.postmovo_go_home({ app: appBranding.profile.display_name })}
+			{m.postmovo_go_home({ app: 'PostMovo' })}
 		</Button>
 	</StandaloneShell>
 {:else if !isExternalApplication}
 	<StandaloneShell
 		title={m.postmovo_consent_heading({
 			client: clientLabel,
-			app: appBranding.profile.display_name
+			app: 'PostMovo'
 		})}
 		lead={appTiles}
 	>
@@ -486,9 +481,7 @@
 				<p class="font-semibold">{m.postmovo_consent_cannot({ client: clientLabel })}</p>
 				<ul class="mt-1">
 					{#if requestedReadOnlyAccess}
-						{@render cannotRow(
-							m.postmovo_consent_no_changes({ app: appBranding.profile.display_name })
-						)}
+						{@render cannotRow(m.postmovo_consent_no_changes({ app: 'PostMovo' }))}
 					{/if}
 					{@render cannotRow(m.postmovo_consent_no_keys())}
 					{@render cannotRow(m.postmovo_consent_no_channels())}

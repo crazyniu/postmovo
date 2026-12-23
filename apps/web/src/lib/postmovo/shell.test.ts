@@ -11,7 +11,10 @@ import {
 
 describe('PostMovo sidebar areas', () => {
 	it('lists only the released areas', () => {
-		expect(releasedAreas(['sso']).map((area) => area.href)).toEqual(['/analytics/links', '/media']);
+		expect(releasedAreas(['organization_settings']).map((area) => area.href)).toEqual([
+			'/analytics/links',
+			'/media'
+		]);
 	});
 
 	it('suggests networks the workspace has not connected', () => {

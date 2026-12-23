@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { appBranding } from '#lib/app-branding.svelte.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { goto, onNavigate } from '$app/navigation';
 	import { page } from '$app/state';
@@ -32,7 +31,7 @@
 </script>
 
 <svelte:head>
-	<title>{appBranding.profile.display_name}</title>
+	<title>PostMovo</title>
 </svelte:head>
 
 <div class="flex flex-1 flex-col overflow-hidden">

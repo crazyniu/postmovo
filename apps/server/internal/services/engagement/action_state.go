@@ -26,8 +26,7 @@ func (s *Service) commitEngagementActionReceipt(ctx context.Context, item *model
 			if _, err := tx.NewUpdate().Model(item).Set("replied_at = ?", now).WherePK().Exec(txCtx); err != nil {
 				return err
 			}
-			// The receipt is inspectable through its job; also wake stored thread reads.
-			return appendEngagementChange(txCtx, tx, *item)
+			return nil
 		case "hide":
 			query = query.Set("hidden=?", true)
 		case "like", "unlike":
@@ -42,9 +41,7 @@ func (s *Service) commitEngagementActionReceipt(ctx context.Context, item *model
 		default:
 			return fmt.Errorf("unsupported engagement action %q", action)
 		}
-		if _, err := query.Exec(txCtx); err != nil {
-			return err
-		}
-		return appendEngagementChange(txCtx, tx, *item)
+		_, err := query.Exec(txCtx)
+		return err
 	})
 }

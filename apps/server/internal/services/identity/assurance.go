@@ -192,22 +192,6 @@ func (s *Service) ConsumeReauthGrant(ctx context.Context, raw, userID, sessionID
 	return nil
 }
 
-func (s *Service) RevokeProviderSessions(ctx context.Context, providerID string) (int64, error) {
-	result, err := s.db.NewUpdate().
-		Model((*models.UserSession)(nil)).
-		Set("revoked_at = ?", s.now()).
-		Where("revoked_at IS NULL").
-		Where("id IN (?)", s.db.NewSelect().
-			Model((*models.SessionIdentityAssurance)(nil)).
-			Column("session_id").
-			Where("provider_id = ?", providerID)).
-		Exec(ctx)
-	if err != nil {
-		return 0, err
-	}
-	return result.RowsAffected()
-}
-
 func (s *Service) RPLogoutURL(ctx context.Context, providerID, returnPath string) (string, error) {
 	provider, err := s.GetProvider(ctx, providerID)
 	if err != nil {

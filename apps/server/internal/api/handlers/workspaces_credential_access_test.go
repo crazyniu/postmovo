@@ -63,7 +63,6 @@ func TestWorkspaceTeamHandlersRequireCredentialAccessibleWorkspace(t *testing.T)
 			"role": models.WorkspaceRoleViewer,
 		}},
 		{method: http.MethodDelete, path: "/api/v1/workspaces/" + workspaceCredentialTestID + "/members/" + workspaceCredentialMemberUserID},
-		{method: http.MethodGet, path: "/api/v1/workspaces/" + workspaceCredentialTestID + "/access-audit"},
 	}
 	for _, request := range denied {
 		response := request.send(t, server, "unbound-token")
@@ -83,8 +82,6 @@ func TestWorkspaceTeamHandlersRequireCredentialAccessibleWorkspace(t *testing.T)
 
 	team := server.getJSON(t, "/api/v1/workspaces/"+workspaceCredentialTestID+"/team", "bound-token")
 	require.Equal(t, http.StatusOK, team.Code, team.Body.String())
-	audit := server.getJSON(t, "/api/v1/workspaces/"+workspaceCredentialTestID+"/access-audit", "bound-token")
-	require.Equal(t, http.StatusOK, audit.Code, audit.Body.String())
 	created := server.postJSON(t, "/api/v1/workspaces/"+workspaceCredentialTestID+"/invitations", map[string]string{
 		"email": "allowed@example.com", "role": models.WorkspaceRoleViewer,
 	}, "bound-token")
@@ -374,7 +371,6 @@ func newWorkspaceCredentialAccessTestServer(
 	handler.RevokeWorkspaceInvitation(api)
 	handler.UpdateWorkspaceMember(api)
 	handler.RemoveWorkspaceMember(api)
-	handler.ListWorkspaceAccessAudit(api)
 	handler.AcceptWorkspaceInvitation(api)
 	return &workspaceTestServer{echo: e, db: db}
 }

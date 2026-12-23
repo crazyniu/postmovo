@@ -4,9 +4,6 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	"image"
-	"image/color"
-	"image/png"
 	"net/http/httptest"
 	"testing"
 	"time"
@@ -82,13 +79,4 @@ func (roleTestAuthenticator) AuthenticateBearer(_ context.Context, token string)
 	default:
 		return nil, apitokens.ErrInvalidToken
 	}
-}
-
-func handlerPNG(t *testing.T, width, height int) []byte {
-	t.Helper()
-	canvas := image.NewRGBA(image.Rect(0, 0, width, height))
-	canvas.Set(0, 0, color.RGBA{R: 242, G: 112, B: 42, A: 255})
-	var encoded bytes.Buffer
-	require.NoError(t, png.Encode(&encoded, canvas))
-	return encoded.Bytes()
 }

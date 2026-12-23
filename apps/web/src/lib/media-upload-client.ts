@@ -11,25 +11,11 @@ export interface UploadMediaFileOptions {
 	workspaceId: string;
 	file: File;
 	altText?: string;
-	source?:
-		| 'upload'
-		| 'media_copy'
-		| 'image_optimization'
-		| 'image_fit'
-		| 'camera'
-		| 'image_editor_export'
-		| 'image_editor_edit'
-		| 'background_removal'
-		| 'stock_import'
-		| 'meme_generator'
-		| 'screenshot_template'
-		| 'video_editor_source';
+	source?: 'upload' | 'media_copy' | 'camera' | 'stock_import';
 	assetKind?: 'library' | 'brand_asset' | 'brand_font' | 'design_preview' | 'template_preview';
 	retentionClass?: 'library' | 'temporary';
 	tagId?: string;
 	parentMediaId?: string;
-	designDocumentId?: string;
-	designPageId?: string;
 	clientSHA256?: string;
 	stockProvenance?: StockMediaProvenance;
 	prepareVideo?: boolean;
@@ -50,8 +36,6 @@ type UploadMetadata = {
 	retentionClass: NonNullable<UploadMediaFileOptions['retentionClass']>;
 	tagId: string;
 	parentMediaId: string;
-	designDocumentId: string;
-	designPageId: string;
 	clientSHA256: string;
 	stockProvenance?: StockMediaProvenance;
 };
@@ -111,8 +95,6 @@ export async function uploadMediaFile({
 	retentionClass = 'library',
 	tagId = '',
 	parentMediaId = '',
-	designDocumentId = '',
-	designPageId = '',
 	clientSHA256 = '',
 	stockProvenance,
 	prepareVideo = true,
@@ -139,8 +121,6 @@ export async function uploadMediaFile({
 		retentionClass,
 		tagId,
 		parentMediaId,
-		designDocumentId,
-		designPageId,
 		clientSHA256,
 		stockProvenance
 	};
@@ -576,8 +556,6 @@ async function uploadViaFormPost(
 	formData.append('retention_class', metadata.retentionClass);
 	if (metadata.tagId) formData.append('tag_id', metadata.tagId);
 	if (metadata.parentMediaId) formData.append('parent_media_id', metadata.parentMediaId);
-	if (metadata.designDocumentId) formData.append('design_document_id', metadata.designDocumentId);
-	if (metadata.designPageId) formData.append('design_page_id', metadata.designPageId);
 	if (metadata.clientSHA256) formData.append('client_sha256', metadata.clientSHA256);
 	if (metadata.stockProvenance) {
 		formData.append('stock_provenance', JSON.stringify(metadata.stockProvenance));
@@ -616,8 +594,6 @@ function createUploadSessionBody(
 	if (altText) body.alt_text = altText;
 	if (metadata.tagId) body.tag_id = metadata.tagId;
 	if (metadata.parentMediaId) body.parent_media_id = metadata.parentMediaId;
-	if (metadata.designDocumentId) body.design_document_id = metadata.designDocumentId;
-	if (metadata.designPageId) body.design_page_id = metadata.designPageId;
 	if (metadata.clientSHA256) body.client_sha256 = metadata.clientSHA256;
 	if (metadata.stockProvenance) body.stock_provenance = metadata.stockProvenance;
 	return body;

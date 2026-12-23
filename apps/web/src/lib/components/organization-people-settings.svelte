@@ -158,14 +158,9 @@
 				throw new Error(result.error?.detail || m.settings_org_people_change_failed());
 			}
 			if (!actorIsCurrent(identity)) return;
-			await Promise.all([
-				queryClient.invalidateQueries({
-					queryKey: organizationQueryKeys.team(targetOrganizationID)
-				}),
-				queryClient.invalidateQueries({
-					queryKey: organizationQueryKeys.auditRoot(targetOrganizationID)
-				})
-			]);
+			await queryClient.invalidateQueries({
+				queryKey: organizationQueryKeys.team(targetOrganizationID)
+			});
 			if (!mutationIsCurrent()) return;
 			const updatedRole = result.data.role;
 			members = members.map((member) =>

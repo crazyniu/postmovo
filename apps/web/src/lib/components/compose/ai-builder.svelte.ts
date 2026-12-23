@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { type PostItem, type VariantPost, normalizeVariantRecord } from './draft-utils';
+import type { PostItem, VariantPost } from './draft-utils';
 import {
 	type AIWorkspaceEntry,
 	type AIWorkspaceStep,
@@ -23,27 +23,14 @@ import {
 	retryPublicationBuild
 } from '#lib/post-builder/client.ts';
 import { m } from '#lib/paraglide/messages.js';
-import {
-	type AIMemeRecommendationCandidate,
-	type AIMemeRecommendationCopy
-} from '#lib/components/post-builder/ai-meme-recommendation.ts';
-import { type MemeSuggestionCandidate } from '#lib/meme-generator/types.ts';
 import { type RepurposeHandoff } from '#lib/stores/ui.svelte.ts';
 import { composerBuildFingerprint } from '#lib/post-builder/composer-state.ts';
 import { getPlatformKey, getPlatformName } from '#lib/utils.ts';
 import { ideate } from '#lib/post-builder/ideate.svelte.ts';
 import { soundPreferences } from '#lib/stores/sound-preferences.svelte.ts';
-import { savePostVisual } from '#lib/post-builder/visuals.ts';
 import { SvelteMap } from 'svelte/reactivity';
-import { applyPublicationBuildResult } from '#lib/post-builder/apply.ts';
+import { applyPublicationBuildResult, optionSourceMedia } from '#lib/post-builder/apply.ts';
 import { firstComposerURL } from './composer-links';
-import {
-	previewMeme,
-	memePreviewDataURL,
-	suggestMemes,
-	renderMeme
-} from '#lib/meme-generator/api.ts';
-import { getLocaleTag } from '#lib/i18n.ts';
 import { joinPostText } from '@openpost/platform-text/mentions';
 import type { ComposerHost } from './composer-host';
 import {
@@ -99,7 +86,6 @@ type AIBuilderHost = Pick<
 	| 'selectedWorkspaceId'
 	| 'publicationId'
 	| 'error'
-	| 'accounts'
 	| 'selectedAccountIds'
 	| 'selectedAccounts'
 	| 'selectedSocialSetId'
@@ -111,17 +97,7 @@ type AIBuilderHost = Pick<
 	| 'variants'
 	| 'activeVariantAccountId'
 	| 'linkUrl'
-	| 'composerMediaLimit'
 	| 'hasPendingPasteMediaUploads'
-	| 'imagePreparationContext'
-	| 'mediaPickerOpen'
-	| 'mediaPickerPostIndex'
-	| 'mediaPickerInitialFiles'
-	| 'mediaPickerInitialMode'
-	| 'accountContextLabel'
-	| 'prepareNewImageIds'
-	| 'hydrateMediaMetadata'
-	| 'generateMissingMediaAltText'
 	| 'saveDraft'
 	| 'scheduleAutoSave'
 	| 'resolveCapabilities'
@@ -129,8 +105,8 @@ type AIBuilderHost = Pick<
 >;
 
 /**
- * The composer's AI post builder: ideation, angle planning, durable build polling, option and
- * meme application, and the checkpoints that let the author undo a generated result.
+ * The composer's AI post builder: ideation, angle planning, durable build polling, applying a
+ * chosen option, and the checkpoints that let the author undo a generated result.
  */
 export class ComposerAIBuilder {
 	private readonly host: AIBuilderHost;
@@ -213,31 +189,9 @@ export class ComposerAIBuilder {
 
 	private aiRequestController: AbortController | null = null;
 
-	aiMemeCandidates = $state.raw<AIMemeRecommendationCandidate[]>([]);
-
-	aiMemeSelectedID = $state('');
-
-	aiMemeError = $state('');
-
-	private aiMemeTargetAccountIDs = $state.raw<string[]>([]);
-
-	private aiMemeWorkspaceID = '';
-
-	private aiMemeRequestGeneration = 0;
-
-	private mediaPickerMemeTargetAccountIDs: string[] = [];
-
-	private mediaPickerMemeRequestGeneration = 0;
-
 	generationUndo = $state.raw<AIComposerCheckpoint | null>(null);
 
 	latestGenerationUndo = $state.raw<AIComposerCheckpoint | null>(null);
-
-	mediaPickerMemeIdea = $state('');
-
-	mediaPickerMemeCandidate = $state.raw<MemeSuggestionCandidate | undefined>(undefined);
-
-	mediaPickerMemePreview = $state('');
 
 	readonly aiWorkspaceCopy: AIWorkspaceDialogCopy = {
 		ideateTitle: m.compose_ai_ideate_title(),
@@ -296,26 +250,6 @@ export class ComposerAIBuilder {
 			heading: m.compose_ai_repurpose_review_heading(),
 			description: m.compose_ai_repurpose_review_hint()
 		}
-	};
-
-	readonly aiMemeCopy: AIMemeRecommendationCopy = {
-		title: m.compose_ai_meme_title(),
-		description: m.compose_ai_meme_description(),
-		recommendedLabel: m.compose_ai_meme_best_fit(),
-		alternativesLabel: m.compose_ai_meme_alternatives(),
-		useLabel: m.compose_ai_meme_use(),
-		usingLabel: m.compose_ai_meme_adding(),
-		editLabel: m.common_edit(),
-		editingLabel: m.compose_ai_meme_opening(),
-		retryLabel: m.common_retry_preview(),
-		retryingLabel: m.compose_ai_meme_rendering_preview(),
-		previewLoading: m.meme_generator_candidate_preview_loading(),
-		previewUnavailable: m.compose_ai_meme_preview_unavailable(),
-		emptyTitle: m.compose_ai_meme_empty_title(),
-		emptyDescription: m.compose_ai_meme_empty_description(),
-		actionFailed: m.compose_ai_meme_action_failed(),
-		selectAlternative: (templateName, position) =>
-			m.compose_ai_meme_select_alternative({ templateName, position })
 	};
 
 	readonly aiWorkspaceOpportunities = $derived<AIOpportunity[]>(
@@ -750,58 +684,17 @@ export class ComposerAIBuilder {
 		}
 	};
 
-	useAIPostOption = async (option: PublicationPostOption): Promise<void> => {
+	useAIPostOption = (option: PublicationPostOption): void => {
 		if (this.buildingPost) return;
-		const workspaceID = this.host.selectedWorkspaceId;
-		const expectedPublicationID = this.host.publicationId;
-		this.buildingPost = true;
 		this.postBuilderError = '';
-		const mediaByAccount: Record<string, string[]> = {};
-		try {
-			const saved = new Map<string, string>();
-			for (const destination of option.destinations) {
-				mediaByAccount[destination.account_id] = [];
-				if (
-					destination.media.treatment === 'use_source' &&
-					destination.media.source_ref?.startsWith('media:')
-				)
-					mediaByAccount[destination.account_id] = [destination.media.source_ref.slice(6)];
-				const recipe = destination.media.document;
-				if (!recipe) continue;
-				const key = JSON.stringify(recipe);
-				let id = saved.get(key);
-				if (!id) {
-					id = (
-						await savePostVisual(
-							workspaceID,
-							{ document: recipe },
-							destination.media.alt_text ?? ''
-						)
-					).id;
-					saved.set(key, id);
-				}
-				if (
-					workspaceID !== this.host.selectedWorkspaceId ||
-					expectedPublicationID !== this.host.publicationId
-				)
-					return;
-				mediaByAccount[destination.account_id] = [id];
-			}
-			this.aiOptionMedia = mediaByAccount;
-			this.aiPendingResult = option;
-			if (this.aiGenerationBaseline && this.composerAISnapshot() !== this.aiGenerationBaseline) {
-				this.aiApplyPending = true;
-				this.aiWorkspaceStep = 'generating';
-				return;
-			}
-			this.applyReadyPublicationBuild();
-		} catch (cause) {
-			if (workspaceID === this.host.selectedWorkspaceId)
-				this.postBuilderError =
-					cause instanceof Error ? cause.message : m.compose_ai_build_failed();
-		} finally {
-			if (workspaceID === this.host.selectedWorkspaceId) this.buildingPost = false;
+		this.aiOptionMedia = optionSourceMedia(option);
+		this.aiPendingResult = option;
+		if (this.aiGenerationBaseline && this.composerAISnapshot() !== this.aiGenerationBaseline) {
+			this.aiApplyPending = true;
+			this.aiWorkspaceStep = 'generating';
+			return;
 		}
+		this.applyReadyPublicationBuild();
 	};
 
 	private captureAIComposerCheckpoint = (): AIComposerCheckpoint => {
@@ -834,8 +727,6 @@ export class ComposerAIBuilder {
 		this.aiAppliedStrategies = structuredClone(checkpoint.strategies);
 		this.aiAttachmentRequirements = structuredClone(checkpoint.attachmentRequirements);
 		this.aiAppliedResult = null;
-		this.aiMemeCandidates = [];
-		this.aiMemeError = '';
 		this.postBuilderError = '';
 		this.host.activePostIndex = 0;
 		this.host.activeVariantAccountId = null;
@@ -902,247 +793,12 @@ export class ComposerAIBuilder {
 		this.postBuilderError = (result.skipped ?? [])
 			.map((destination) => `${getPlatformName(destination.platform)}: ${destination.reason}`)
 			.join(' ');
-		if (!this.aiOptionMedia) void this.loadAIMemeRecommendations(result);
 		this.aiPostOptions = [];
 		this.aiOptionMedia = undefined;
 		void this.host.startFirstComposition('text');
 		void this.host.resolveCapabilities();
 		soundPreferences.play('success');
 		this.host.scheduleAutoSave();
-	};
-
-	private aiMemeRecipe = (candidate: AIMemeRecommendationCandidate) => {
-		return {
-			workspaceId: this.host.selectedWorkspaceId,
-			templateId: candidate.suggestion.template_id,
-			captions: candidate.suggestion.caption_lines,
-			overlayMediaIds: [],
-			format: 'png' as const,
-			altText: candidate.suggestion.alt_text
-		};
-	};
-
-	previewAIMemeCandidate = async (
-		candidate: AIMemeRecommendationCandidate,
-		generation = this.aiMemeRequestGeneration,
-		workspaceID = this.aiMemeWorkspaceID
-	): Promise<void> => {
-		if (
-			generation !== this.aiMemeRequestGeneration ||
-			workspaceID !== this.host.selectedWorkspaceId
-		)
-			return;
-		this.aiMemeCandidates = this.aiMemeCandidates.map((current) =>
-			current.id === candidate.id ? { ...current, previewState: 'loading' } : current
-		);
-		try {
-			const preview = await previewMeme(this.aiMemeRecipe(candidate));
-			if (
-				generation !== this.aiMemeRequestGeneration ||
-				workspaceID !== this.host.selectedWorkspaceId
-			)
-				return;
-			this.aiMemeCandidates = this.aiMemeCandidates.map((current) =>
-				current.id === candidate.id
-					? { ...current, previewUrl: memePreviewDataURL(preview), previewState: 'ready' }
-					: current
-			);
-		} catch {
-			if (
-				generation !== this.aiMemeRequestGeneration ||
-				workspaceID !== this.host.selectedWorkspaceId
-			)
-				return;
-			this.aiMemeCandidates = this.aiMemeCandidates.map((current) =>
-				current.id === candidate.id ? { ...current, previewState: 'failed' } : current
-			);
-		}
-	};
-
-	private loadAIMemeRecommendations = async (result: PublicationBuildResult): Promise<void> => {
-		const generation = ++this.aiMemeRequestGeneration;
-		const workspaceID = this.host.selectedWorkspaceId;
-		const memeDestinations = result.destinations.filter(
-			(destination) => destination.media.treatment === 'meme'
-		);
-		this.aiMemeCandidates = [];
-		this.aiMemeTargetAccountIDs = [];
-		this.aiMemeWorkspaceID = '';
-		this.aiMemeError = '';
-		if (memeDestinations.length === 0) {
-			return;
-		}
-		const targetAccountIDs = memeDestinations.map((destination) => destination.account_id);
-		this.aiMemeTargetAccountIDs = targetAccountIDs;
-		this.aiMemeWorkspaceID = workspaceID;
-		try {
-			const suggestions = await suggestMemes({
-				workspaceId: workspaceID,
-				idea: [result.direction.angle, memeDestinations[0]?.media.brief]
-					.filter(Boolean)
-					.join('\n\n'),
-				tone: 'balanced',
-				language: getLocaleTag(),
-				count: 3
-			});
-			if (
-				generation !== this.aiMemeRequestGeneration ||
-				workspaceID !== this.host.selectedWorkspaceId
-			)
-				return;
-			this.aiMemeCandidates = suggestions.candidates.slice(0, 3).map((suggestion, index) => ({
-				id: `${suggestion.template_id}:${index}`,
-				suggestion,
-				previewState: 'loading'
-			}));
-			this.aiMemeSelectedID = this.aiMemeCandidates[0]?.id ?? '';
-			for (let index = 0; index < this.aiMemeCandidates.length; index += 2) {
-				await Promise.all(
-					this.aiMemeCandidates
-						.slice(index, index + 2)
-						.map((candidate) => this.previewAIMemeCandidate(candidate, generation, workspaceID))
-				);
-			}
-		} catch (cause) {
-			if (
-				generation !== this.aiMemeRequestGeneration ||
-				workspaceID !== this.host.selectedWorkspaceId
-			)
-				return;
-			this.aiMemeError = cause instanceof Error ? cause.message : m.compose_ai_meme_unavailable();
-		}
-	};
-
-	private canAttachAIMemeToTargets = (
-		targetAccountIDs = this.aiMemeTargetAccountIDs,
-		workspaceID = this.aiMemeWorkspaceID,
-		mediaID = ''
-	): boolean => {
-		this.aiMemeError = '';
-		const post = this.host.posts[0];
-		if (
-			!post ||
-			targetAccountIDs.length === 0 ||
-			workspaceID !== this.host.selectedWorkspaceId ||
-			targetAccountIDs.some((accountID) => !this.host.selectedAccountIds.includes(accountID))
-		) {
-			this.aiMemeError = this.aiMemeCopy.actionFailed;
-			return false;
-		}
-		for (const accountID of targetAccountIDs) {
-			const record = normalizeVariantRecord(this.host.variants.get(accountID), this.host.posts);
-			const current = record[post.key];
-			const currentMediaIDs = current?.mediaInherited === false ? current.mediaIds : post.mediaIds;
-			if (
-				!currentMediaIDs.includes(mediaID) &&
-				currentMediaIDs.length >= this.host.composerMediaLimit
-			) {
-				const account = this.host.accounts.find((candidate) => candidate.id === accountID);
-				this.aiMemeError = m.compose_ai_meme_remove_media({
-					account: account
-						? this.host.accountContextLabel(account)
-						: m.compose_ai_this_destination()
-				});
-				return false;
-			}
-		}
-		return true;
-	};
-
-	private attachAIMemeToTargets = async (
-		mediaID: string,
-		targetAccountIDs = this.aiMemeTargetAccountIDs,
-		workspaceID = this.aiMemeWorkspaceID
-	): Promise<boolean> => {
-		if (!mediaID || !this.canAttachAIMemeToTargets(targetAccountIDs, workspaceID, mediaID))
-			return false;
-		const post = this.host.posts[0];
-		if (!post) return false;
-		const context = this.host.imagePreparationContext;
-		const prepared = await this.host.prepareNewImageIds([mediaID], workspaceID);
-		if (
-			!prepared ||
-			context !== this.host.imagePreparationContext ||
-			!this.canAttachAIMemeToTargets(targetAccountIDs, workspaceID, prepared[0])
-		)
-			return false;
-		mediaID = prepared[0];
-		const nextVariants = new SvelteMap(this.host.variants);
-		for (const accountID of targetAccountIDs) {
-			const record = normalizeVariantRecord(nextVariants.get(accountID), this.host.posts);
-			const current = record[post.key];
-			const currentMediaIDs = current?.mediaInherited === false ? current.mediaIds : post.mediaIds;
-			record[post.key] = {
-				...current,
-				mediaIds: [...new Set([...currentMediaIDs, mediaID])],
-				mediaInherited: false
-			};
-			nextVariants.set(accountID, record);
-		}
-		this.host.variants = nextVariants;
-		await this.host.hydrateMediaMetadata(this.host.selectedWorkspaceId, [mediaID], true);
-		void this.host.generateMissingMediaAltText([mediaID], post.content);
-		this.host.scheduleAutoSave();
-		return true;
-	};
-
-	useAIMeme = async (candidate: AIMemeRecommendationCandidate): Promise<void> => {
-		const generation = this.aiMemeRequestGeneration;
-		const workspaceID = this.aiMemeWorkspaceID;
-		const targetAccountIDs = [...this.aiMemeTargetAccountIDs];
-		if (!this.canAttachAIMemeToTargets(targetAccountIDs, workspaceID)) return;
-		const rendered = await renderMeme(this.aiMemeRecipe(candidate));
-		if (
-			generation !== this.aiMemeRequestGeneration ||
-			workspaceID !== this.host.selectedWorkspaceId
-		)
-			return;
-		if (!(await this.attachAIMemeToTargets(rendered.media.id, targetAccountIDs, workspaceID)))
-			return;
-		this.aiMemeCandidates = [];
-		soundPreferences.play('success');
-	};
-
-	editAIMeme = (candidate: AIMemeRecommendationCandidate): void => {
-		if (!this.canAttachAIMemeToTargets(this.aiMemeTargetAccountIDs, this.aiMemeWorkspaceID)) return;
-		this.host.mediaPickerPostIndex = 0;
-		this.host.mediaPickerInitialFiles = [];
-		this.host.mediaPickerInitialMode = 'meme';
-		this.mediaPickerMemeIdea = this.aiGenerationIdea;
-		this.mediaPickerMemeCandidate = candidate.suggestion;
-		this.mediaPickerMemePreview = candidate.previewUrl ?? '';
-		this.mediaPickerMemeTargetAccountIDs = [...this.aiMemeTargetAccountIDs];
-		this.mediaPickerMemeRequestGeneration = this.aiMemeRequestGeneration;
-		this.host.mediaPickerOpen = true;
-	};
-
-	/** Attaches a meme confirmed in the media picker to the destinations it was recommended for. */
-	confirmPickerMeme = async (ids: string[]): Promise<boolean> => {
-		let attached = false;
-		if (this.mediaPickerMemeRequestGeneration === this.aiMemeRequestGeneration) {
-			for (const mediaID of ids) {
-				attached =
-					(await this.attachAIMemeToTargets(
-						mediaID,
-						this.mediaPickerMemeTargetAccountIDs,
-						this.host.selectedWorkspaceId
-					)) || attached;
-			}
-		}
-		if (!attached) return false;
-		this.mediaPickerMemeIdea = '';
-		this.mediaPickerMemeCandidate = undefined;
-		this.mediaPickerMemePreview = '';
-		this.mediaPickerMemeTargetAccountIDs = [];
-		this.aiMemeCandidates = [];
-		return true;
-	};
-
-	/** Returns the media picker to plain uploads before it opens for another purpose. */
-	clearPickerMeme = () => {
-		this.mediaPickerMemeIdea = '';
-		this.mediaPickerMemeCandidate = undefined;
-		this.mediaPickerMemePreview = '';
 	};
 
 	/** Saves the reviewed text for a destination and drops its AI media requirement. */
@@ -1343,7 +999,6 @@ export class ComposerAIBuilder {
 		if (this.aiOpportunitySlowTimer) clearTimeout(this.aiOpportunitySlowTimer);
 		this.aiOpportunitySlowTimer = null;
 		this.aiOpportunitySlow = false;
-		this.aiMemeRequestGeneration += 1;
 		this.buildingPost = false;
 		this.aiOpportunityLoading = false;
 		this.aiFindingMore = false;
@@ -1356,10 +1011,6 @@ export class ComposerAIBuilder {
 		this.aiApplyPending = false;
 		this.aiBuildCreateRejected = false;
 		this.aiBuildPublicationID = '';
-		this.aiMemeCandidates = [];
-		this.aiMemeTargetAccountIDs = [];
-		this.aiMemeWorkspaceID = '';
-		this.aiMemeError = '';
 		this.generationUndo = null;
 		this.latestGenerationUndo = null;
 		this.postBuilderError = '';

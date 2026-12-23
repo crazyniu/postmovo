@@ -6,7 +6,6 @@
 	import { Badge } from '@openpost/ui/components/badge';
 	import { Button } from '@openpost/ui/components/button';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
-	import { appBranding } from '#lib/app-branding.svelte.ts';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import CopyButton from '#lib/components/copy-button.svelte';
 	import EmptyState from '#lib/components/empty-state.svelte';
@@ -203,7 +202,7 @@
 </script>
 
 <svelte:head>
-	<title>{m.compose_ai_context_links()} · {appBranding.profile.display_name}</title>
+	<title>{m.compose_ai_context_links()} · PostMovo</title>
 </svelte:head>
 
 <PageContainer

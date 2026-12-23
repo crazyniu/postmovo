@@ -88,7 +88,6 @@
 		type QueryMutationSession
 	} from '#lib/query/authorization-boundary.ts';
 	import type { components } from '#lib/api/types.js';
-	import AIMemeRecommendation from '#lib/components/post-builder/ai-meme-recommendation.svelte';
 	import {
 		MAX_COMPOSER_DRAFT_MEDIA,
 		mediaCapabilityItemsFromIds,
@@ -217,15 +216,9 @@
 	import type { DestructiveActionOutcome } from '#lib/destructive-action-outcome.ts';
 	import DraftConflictDialog from './draft-conflict-dialog.svelte';
 	import MediaPicker from './media-picker.svelte';
-	import { clearEditorHandoff, type ComposerRecoverySnapshot } from '#lib/editor-handoff.ts';
-	import {
-		parseComposerHandoffPayload,
-		type ComposerHandoffPayload
-	} from '#lib/composer/handoff-payload.ts';
 	import type { DraftConflictProblem } from '#lib/draft-conflict.ts';
 	import {
 		ComposerSession,
-		ComposerSessionError,
 		type ComposerWorkspaceSwitchState,
 		type PublicationDraft
 	} from '#lib/composer/session.ts';
@@ -359,12 +352,6 @@
 		get pageURL() {
 			return place.url;
 		},
-		get activePost() {
-			return activePost;
-		},
-		get settingsAccount() {
-			return settingsAccount;
-		},
 		get settingsAccountId() {
 			return settingsAccountId;
 		},
@@ -412,9 +399,6 @@
 		},
 		set error(value) {
 			error = value;
-		},
-		get accounts() {
-			return accounts;
 		},
 		get selectedAccountIds() {
 			return selectedAccountIds;
@@ -482,9 +466,6 @@
 		get hasPendingPasteMediaUploads() {
 			return hasPendingPasteMediaUploads;
 		},
-		get imagePreparationContext() {
-			return composerMedia.imagePreparationContext;
-		},
 		get mediaPickerOpen() {
 			return mediaPickerOpen;
 		},
@@ -503,16 +484,9 @@
 		set mediaPickerInitialFiles(value) {
 			mediaPickerInitialFiles = value;
 		},
-		get mediaPickerInitialMode() {
-			return mediaPickerInitialMode;
-		},
-		set mediaPickerInitialMode(value) {
-			mediaPickerInitialMode = value;
-		},
 		get resolvedCapabilities() {
 			return capabilityResolver.resolvedCapabilities;
 		},
-		clearPickerMeme: () => ai.clearPickerMeme(),
 		getVariantContent,
 		getVariantPost,
 		getVariantMediaIds,
@@ -526,22 +500,11 @@
 		joinedDescriptionKey,
 		pasteMediaUploadBlocker: () => composerMedia.pasteMediaUploadBlocker(),
 		saveMutationViewIsCurrent,
-		sessionFor,
-		canonicalPublicationForHandoff,
-		composerHandoffPayload,
-		restoreComposerHandoff,
 		handleVariantChange,
 		setPostContent,
 		composerIssuePostIndex,
-		accountContextLabel,
-		prepareNewImageIds: (ids, workspaceId) => composerMedia.prepareNewImageIds(ids, workspaceId),
-		hydrateMediaMetadata: (workspaceId, mediaIds, force) =>
-			composerMedia.hydrateMediaMetadata(workspaceId, mediaIds, force),
-		generateMissingMediaAltText: (mediaIds, postContext) =>
-			composerMedia.generateMissingMediaAltText(mediaIds, postContext),
 		saveDraft,
 		scheduleAutoSave,
-		flushPendingDraft: flushPendingTextDraft,
 		resolveCapabilities: () => capabilityResolver.resolveCapabilities(),
 		scheduleCapabilityResolve: () => capabilityResolver.scheduleCapabilityResolve(),
 		destinationSettingsForAccount,
@@ -710,7 +673,6 @@
 	let mediaPickerOpen = $state(false);
 	let mediaPickerPostIndex = $state(0);
 	let mediaPickerInitialFiles = $state.raw<File[]>([]);
-	let mediaPickerInitialMode = $state<'upload' | 'meme'>('upload');
 	let validationIssues = $state<ValidationIssue[]>([]);
 	let settingsDialogOpen = $state(false);
 	let initialSetting = $state('');
@@ -2464,109 +2426,8 @@
 		const target = post ? composerMedia.pasteMediaTargetForPost(post) : null;
 		if (target && composerMedia.pasteMediaUploadsForTarget(target).length > 0) return;
 		mediaPickerInitialFiles = [];
-		mediaPickerInitialMode = 'upload';
-		ai.clearPickerMeme();
 		mediaPickerPostIndex = postIndex;
 		mediaPickerOpen = true;
-	}
-
-	function composerHandoffPayload(): ComposerHandoffPayload {
-		const payload: ComposerHandoffPayload = {
-			posts: $state.snapshot(posts),
-			variants: Array.from(variants.entries()),
-			active_post_index: mediaPickerPostIndex,
-			selected_account_ids: [...selectedAccountIds],
-			selected_social_set_id: selectedSocialSetId,
-			requested_output_profiles: $state.snapshot(requestedOutputProfiles),
-			format_locked_by_account: $state.snapshot(formatLockedByAccount),
-			schedule_overrides_by_account: $state.snapshot(scheduleOverridesByAccount),
-			active_variant_account_id: activeVariantAccountId,
-			publication_id: publicationId,
-			link_url: linkUrl,
-			settings_by_account: $state.snapshot(settingsByAccount),
-			segment_settings_by_post: $state.snapshot(segmentSettingsByPost),
-			media_settings_by_account: $state.snapshot(mediaSettingsByAccount),
-			media_alt_texts: Array.from(composerMedia.mediaAltTexts.entries()),
-			media_mime_types: Array.from(composerMedia.mediaMimeTypes.entries()),
-			media_sizes: Array.from(composerMedia.mediaSizes.entries()),
-			selected_date: selectedDate?.toString(),
-			selected_time: selectedTime,
-			random_delay_override: randomDelayOverride,
-			revision
-		};
-		return payload;
-	}
-
-	async function restoreComposerHandoff(
-		snapshot: ComposerRecoverySnapshot,
-		returnToken: string
-	): Promise<ComposerHandoffPayload> {
-		const payload = parseComposerHandoffPayload(snapshot.payload);
-		if (!payload) throw new ComposerSessionError('session_content_missing');
-		const boundPublicationID = snapshot.publication_id || payload.publication_id;
-		const boundRevision = snapshot.publication_revision ?? payload.revision;
-		if (snapshot.return_token && snapshot.return_token !== returnToken) {
-			throw new ComposerSessionError('editor_return_token_mismatch');
-		}
-		if (snapshot.workspace_id !== selectedWorkspaceId) {
-			throw new ComposerSessionError('editor_return_workspace_mismatch');
-		}
-		if (!boundPublicationID || boundPublicationID !== publicationId) {
-			throw new ComposerSessionError('editor_return_publication_mismatch');
-		}
-		const session = await sessionFor(selectedWorkspaceId, boundPublicationID);
-		session.acceptEditorHandoff({
-			workspaceId: snapshot.workspace_id,
-			publicationId: boundPublicationID,
-			revision: boundRevision,
-			returnToken
-		});
-		clearEditorHandoff(returnToken);
-		posts = structuredClone(payload.posts);
-		variants = new SvelteMap(payload.variants ?? []);
-		activePostIndex = Math.max(
-			0,
-			Math.min(payload.active_post_index, Math.max(0, posts.length - 1))
-		);
-		mediaPickerPostIndex = activePostIndex;
-		selectedAccountIds = [...(payload.selected_account_ids ?? [])];
-		selectedSocialSetId = payload.selected_social_set_id ?? '';
-		requestedOutputProfiles = structuredClone(payload.requested_output_profiles ?? {});
-		formatLockedByAccount = structuredClone(payload.format_locked_by_account ?? {});
-		scheduleOverridesByAccount = structuredClone(payload.schedule_overrides_by_account ?? {});
-		activeVariantAccountId = payload.active_variant_account_id ?? null;
-		publicationId = boundPublicationID;
-		revision = boundRevision;
-		linkUrl = firstComposerURL(payload.posts[0]?.content ?? '') || payload.link_url;
-		settingsByAccount = structuredClone(payload.settings_by_account);
-		segmentSettingsByPost = structuredClone(payload.segment_settings_by_post);
-		mediaSettingsByAccount = structuredClone(payload.media_settings_by_account);
-		composerMedia.mediaAltTexts = new SvelteMap(payload.media_alt_texts ?? []);
-		composerMedia.mediaMimeTypes = new SvelteMap(payload.media_mime_types ?? []);
-		composerMedia.mediaPreviewMetadata.clear();
-		composerMedia.mediaSizes = new SvelteMap(payload.media_sizes ?? []);
-		selectedDate = undefined;
-		if (payload.selected_date) {
-			const [year, month, day] = payload.selected_date.split('-').map(Number);
-			selectedDate = new CalendarDate(year, month, day);
-		}
-		selectedTime = payload.selected_time ?? null;
-		randomDelayOverride = payload.random_delay_override ?? 'default';
-		await loadAccounts(selectedWorkspaceId, selectedAccountIds);
-		await capabilityResolver.resolveCapabilities();
-		lastSavedSnapshot = getSaveSnapshot();
-		return payload;
-	}
-
-	async function canonicalPublicationForHandoff(): Promise<Publication | null> {
-		if (!publicationId) return null;
-		const { data, error: publicationError } = await client.GET('/publications/{id}', {
-			params: { path: { id: publicationId } }
-		});
-		if (publicationError || !data) {
-			throw new UserFacingError(toUserMessage(publicationError, m.compose_load_composer_failed()));
-		}
-		return data;
 	}
 
 	function normalizeVariantsMap(
@@ -6517,19 +6378,6 @@
 														</Button>
 													</div>
 												</div>
-												{#if ai.aiMemeCandidates.length > 0 || ai.aiMemeError}
-													<div class="border-t py-4">
-														<AIMemeRecommendation
-															candidates={ai.aiMemeCandidates}
-															copy={ai.aiMemeCopy}
-															bind:selectedCandidateId={ai.aiMemeSelectedID}
-															error={ai.aiMemeError}
-															onUse={ai.useAIMeme}
-															onEdit={ai.editAIMeme}
-															onRetry={ai.previewAIMemeCandidate}
-														/>
-													</div>
-												{/if}
 											{/if}
 											{#if isThread}
 												<button
@@ -6778,21 +6626,14 @@
 <MediaPicker
 	bind:open={mediaPickerOpen}
 	workspaceId={selectedWorkspaceId}
-	currentSelection={mediaPickerInitialMode === 'meme'
-		? []
-		: posts[mediaPickerPostIndex]
-			? getEditorMediaIdsForPost(posts[mediaPickerPostIndex])
-			: []}
-	currentMediaMimeTypes={Object.fromEntries(composerMedia.mediaMimeTypes)}
+	currentSelection={posts[mediaPickerPostIndex]
+		? getEditorMediaIdsForPost(posts[mediaPickerPostIndex])
+		: []}
 	maxSelection={composerMediaLimit}
 	multiple={composerMediaLimit > 1}
-	purpose={isThread ? 'thread_segment' : 'post_media'}
 	compactNavigation
 	autoConfirmUploads
-	initialMode={mediaPickerInitialMode}
-	memeInitialIdea={ai.mediaPickerMemeIdea}
-	memeInitialCandidate={ai.mediaPickerMemeCandidate}
-	memeInitialPreview={ai.mediaPickerMemePreview}
+	initialMode="upload"
 	initialFiles={mediaPickerInitialFiles}
 	onInitialFilesConsumed={() => (mediaPickerInitialFiles = [])}
 	onConfirm={async (ids) => {
@@ -6802,11 +6643,6 @@
 		const previousIds = posts[mediaPickerPostIndex]
 			? getEditorMediaIdsForPost(posts[mediaPickerPostIndex])
 			: [];
-		if (mediaPickerInitialMode === 'meme' && ai.mediaPickerMemeCandidate) {
-			if (!(await ai.confirmPickerMeme(ids))) return false;
-			mediaPickerInitialMode = 'upload';
-			return true;
-		}
 		const addedIds = ids.filter((id) => !previousIds.includes(id));
 		const post = posts[mediaPickerPostIndex];
 		if (!post) return false;

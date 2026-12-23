@@ -51,7 +51,6 @@ function engagementQuery(
 		kind: filters.kind,
 		search: filters.search || undefined,
 		unread_only: filters.unreadOnly,
-		triage_filter: filters.triageFilter,
 		follow_up_only: filters.followUpOnly || undefined,
 		archived: filters.archived,
 		limit: filters.limit,

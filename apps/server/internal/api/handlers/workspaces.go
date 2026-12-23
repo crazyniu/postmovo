@@ -13,7 +13,6 @@ import (
 	"github.com/openpost/backend/internal/api/middleware"
 	"github.com/openpost/backend/internal/config"
 	"github.com/openpost/backend/internal/models"
-	"github.com/openpost/backend/internal/services/auditprojection"
 	authservice "github.com/openpost/backend/internal/services/auth"
 	"github.com/openpost/backend/internal/services/entitlements"
 	"github.com/openpost/backend/internal/services/identity"
@@ -37,7 +36,6 @@ type WorkspaceHandler struct {
 	notifications        *notifications.Service
 	team                 *workspaceteam.Service
 	setup                *setupprojection.Service
-	audit                *auditprojection.Service
 	deletion             *workspacedeletion.Service
 	organizationDeletion *organizationdeletion.Service
 	frontendURL          string
@@ -57,7 +55,6 @@ func NewWorkspaceHandler(db *bun.DB, authenticator middleware.Authenticator, ent
 		db: db, auth: authenticator, entitlement: entitlementService,
 		team:          workspaceteam.NewService(db, entitlementService, nil),
 		setup:         setupprojection.NewService(db),
-		audit:         auditprojection.NewService(db),
 		inviteLimiter: ratelimit.New(),
 	}
 }
@@ -363,30 +360,6 @@ type RemoveWorkspaceMemberOutput struct {
 	Body struct {
 		Removed bool `json:"removed"`
 	}
-}
-
-type WorkspaceAccessAuditInput struct {
-	PathID string `path:"id" doc:"Workspace ID"`
-	Limit  int    `query:"limit" minimum:"1" maximum:"200" default:"50" doc:"Maximum events to return"`
-}
-
-type WorkspaceAccessAuditResponse struct {
-	ID             string `json:"id"`
-	WorkspaceID    string `json:"workspace_id"`
-	ActorUserID    string `json:"actor_user_id,omitempty"`
-	SubjectUserID  string `json:"subject_user_id,omitempty"`
-	InvitationID   string `json:"invitation_id,omitempty"`
-	SubjectEmail   string `json:"subject_email,omitempty"`
-	Action         string `json:"action"`
-	PreviousRole   string `json:"previous_role,omitempty"`
-	Role           string `json:"role,omitempty"`
-	PreviousStatus string `json:"previous_status,omitempty"`
-	Status         string `json:"status,omitempty"`
-	CreatedAt      string `json:"created_at"`
-}
-
-type WorkspaceAccessAuditOutput struct {
-	Body []WorkspaceAccessAuditResponse
 }
 
 type AcceptWorkspaceInvitationInput struct {
@@ -852,39 +825,6 @@ func (h *WorkspaceHandler) RemoveWorkspaceMember(api huma.API) {
 	})
 }
 
-func (h *WorkspaceHandler) ListWorkspaceAccessAudit(api huma.API) {
-	huma.Register(api, huma.Operation{
-		OperationID: "list-workspace-access-audit",
-		Method:      http.MethodGet,
-		Path:        "/workspaces/{id}/access-audit",
-		Summary:     "List workspace access changes",
-		Description: "Returns the newest role, member-state, invitation, and removal events. Requires an active workspace administrator.",
-		Tags:        []string{tagWorkspaces},
-		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
-		Errors:      []int{403, 404},
-	}, func(ctx context.Context, input *WorkspaceAccessAuditInput) (*WorkspaceAccessAuditOutput, error) {
-		if err := requireWorkspaceLevel(ctx, h.db, input.PathID, middleware.GetUserID(ctx), workspaceaccess.LevelAdminister); err != nil {
-			return nil, err
-		}
-		events, err := h.team.ListAudit(ctx, input.PathID, middleware.GetUserID(ctx), input.Limit)
-		if err != nil {
-			return nil, workspaceTeamHTTPError(err, "failed to fetch workspace access history")
-		}
-		out := make([]WorkspaceAccessAuditResponse, 0, len(events))
-		for _, event := range events {
-			out = append(out, WorkspaceAccessAuditResponse{
-				ID: event.ID, WorkspaceID: event.WorkspaceID, ActorUserID: event.ActorUserID,
-				SubjectUserID: event.SubjectUserID, InvitationID: event.InvitationID,
-				SubjectEmail: event.SubjectEmail, Action: event.Action,
-				PreviousRole: event.PreviousRole, Role: event.Role,
-				PreviousStatus: event.PreviousStatus, Status: event.Status,
-				CreatedAt: event.CreatedAt.UTC().Format(time.RFC3339),
-			})
-		}
-		return &WorkspaceAccessAuditOutput{Body: out}, nil
-	})
-}
-
 func (h *WorkspaceHandler) AcceptWorkspaceInvitation(api huma.API) {
 	huma.Register(api, huma.Operation{
 		OperationID: "preview-workspace-invitation",
@@ -1061,10 +1001,6 @@ func requireUnscopedOrganizationCredential(ctx context.Context) error {
 
 func (h *WorkspaceHandler) requireOrganizationAdmin(ctx context.Context, organizationID, userID string) error {
 	return requireOrganizationAdminAccess(ctx, h.db, organizationID, userID)
-}
-
-func (h *WorkspaceHandler) requireOrganizationMember(ctx context.Context, organizationID, userID string) (*models.OrganizationMember, error) {
-	return organizationMemberRecord(ctx, h.db, organizationID, userID)
 }
 
 func (h *WorkspaceHandler) listOrganizationMembers(ctx context.Context, organizationID string) ([]OrganizationMemberResponse, error) {

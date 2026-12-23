@@ -167,7 +167,6 @@ var operations = []Operation{
 	withSelectors(read("list-notifications", ExposureAlpha), workspaceSelector()),
 	withSelectors(read("list-engagement", ExposureAlpha), workspaceSelector(), accountSelector()),
 	writeDisabled("mark-engagement-read", EffectLocalMutation),
-	readDisabled("inbox-changes"),
 	readDisabled("inbox-summary"),
 	readDisabled("get-engagement-item"),
 	withSelectors(read("read-account-features", ExposureAlpha), workspaceSelector()),

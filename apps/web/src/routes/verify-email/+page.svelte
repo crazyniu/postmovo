@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { appBranding } from '#lib/app-branding.svelte.ts';
 	import { goto } from '$app/navigation';
 	import { ThemeIcon, ProtectedIcon } from '@openpost/ui/themes/icons/index';
 	import { resolve } from '$app/paths';
@@ -119,7 +118,7 @@
 </script>
 
 <svelte:head>
-	<title>{appBranding.title(m.auth_verify_email_title())}</title>
+	<title>{m.auth_verify_email_title()}</title>
 </svelte:head>
 
 {#snippet icon()}

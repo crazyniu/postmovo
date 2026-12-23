@@ -2,7 +2,6 @@
 	// PostMovo fork: Buffer's Create page.
 	import { goto } from '$app/navigation';
 	import { untrack } from 'svelte';
-	import { appBranding } from '#lib/app-branding.svelte.ts';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { page } from '$app/state';
@@ -21,7 +20,7 @@
 </script>
 
 <svelte:head>
-	<title>{m.common_create()} - {appBranding.profile.display_name}</title>
+	<title>{m.common_create()} - PostMovo</title>
 </svelte:head>
 
 {#if workspace?.can_edit}

@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"slices"
 	"strings"
 	"time"
@@ -605,33 +604,6 @@ func passwordCredentialAllowed(ctx context.Context, db bun.IDB, userID string) (
 
 func (s *Service) PasswordCredentialAllowed(ctx context.Context, userID string) (bool, error) {
 	return PasswordCredentialAllowed(ctx, s.db, userID)
-}
-
-func ValidatePolicy(input Policy) error {
-	if !slices.Contains([]string{
-		models.OrganizationSSOModeDisabled,
-		models.OrganizationSSOModeOptional,
-		models.OrganizationSSOModeRequired,
-	}, input.Mode) {
-		return fmt.Errorf("invalid sso mode")
-	}
-	if !slices.Contains([]string{
-		models.OrganizationSSOTokensScoped,
-		models.OrganizationSSOTokensDeny,
-	}, input.APITokenMode) {
-		return fmt.Errorf("invalid api token mode")
-	}
-	if input.AssuranceMaxAgeSeconds < 300 || input.AssuranceMaxAgeSeconds > int((30*24*time.Hour).Seconds()) {
-		return fmt.Errorf("assurance max age must be between 5 minutes and 30 days")
-	}
-	if input.MaxTokenLifetimeSeconds < 300 ||
-		input.MaxTokenLifetimeSeconds > int((365*24*time.Hour).Seconds()) {
-		return fmt.Errorf("token lifetime must be between 5 minutes and 365 days")
-	}
-	if input.Mode == models.OrganizationSSOModeRequired && len(input.ProviderIDs) == 0 {
-		return fmt.Errorf("required sso needs at least one identity provider")
-	}
-	return nil
 }
 
 func slicesContains(values []string, value string) bool {

@@ -251,7 +251,7 @@ func TestValidateBrandFontContent(t *testing.T) {
 
 	validWOFF2, err := os.ReadFile("../../fontfile/testdata/roboto-latin-400-normal.woff2")
 	require.NoError(t, err)
-	validTTF, err := os.ReadFile("../../memes/catalog/fonts/NotoSans-Bold.ttf")
+	validTTF, err := os.ReadFile("../../textcards/fonts/NotoSans-Bold.ttf")
 	require.NoError(t, err)
 	require.NoError(t, validateMediaAssetContent("brand_font", "brand.woff2", "font/woff2", validWOFF2))
 	require.NoError(t, validateMediaAssetContent("brand_font", "brand.ttf", "font/ttf", validTTF))

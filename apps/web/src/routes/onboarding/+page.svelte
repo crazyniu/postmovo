@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { appBranding } from '#lib/app-branding.svelte.ts';
 	import { onDestroy, onMount } from 'svelte';
 	import { ThemeIcon, ProtectedIcon } from '@openpost/ui/themes/icons/index';
 	import { get } from 'svelte/store';
@@ -148,7 +147,7 @@
 </script>
 
 <svelte:head>
-	<title>{appBranding.title(m.onboarding_title())}</title>
+	<title>{m.onboarding_title()}</title>
 </svelte:head>
 
 <StandaloneShell

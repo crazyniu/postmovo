@@ -65,25 +65,6 @@ type MediaAttachment struct {
 	UploadVerificationError string `bun:"upload_verification_error,notnull,default:''" json:"-"`
 }
 
-// MediaGenerationRecipe keeps the structured inputs used to create a media
-// attachment. Generated media stays immutable: editing a recipe creates a new
-// attachment and recipe, while ParentMediaID links it to the prior result.
-type MediaGenerationRecipe struct {
-	bun.BaseModel `bun:"table:media_generation_recipes"`
-
-	MediaID           string    `bun:"media_id,pk" json:"media_id"`
-	WorkspaceID       string    `bun:"workspace_id,notnull" json:"workspace_id"`
-	CreatedByID       string    `bun:"created_by_id,nullzero" json:"created_by_id,omitempty"`
-	Kind              string    `bun:",notnull" json:"kind"`
-	RendererKey       string    `bun:"renderer_key,notnull" json:"renderer_key"`
-	TemplateID        string    `bun:"template_id,notnull" json:"template_id"`
-	TemplateName      string    `bun:"template_name,notnull,default:''" json:"template_name"`
-	TemplateSourceURL string    `bun:"template_source_url,notnull,default:''" json:"template_source_url,omitempty"`
-	CatalogRevision   string    `bun:"catalog_revision,notnull,default:''" json:"catalog_revision,omitempty"`
-	RecipeJSON        string    `bun:"recipe_json,notnull,default:'{}'" json:"recipe_json"`
-	CreatedAt         time.Time `bun:",nullzero,notnull,default:current_timestamp" json:"created_at"`
-}
-
 // DesignDocument is the persisted Image Editor document head. Its pages are stored
 // separately so saving or loading a large multi-page design remains bounded.
 type DesignDocument struct {
@@ -239,35 +220,6 @@ type DesignTemplateMediaReference struct {
 	DesignTemplateID string    `bun:"design_template_id,pk" json:"design_template_id"`
 	MediaID          string    `bun:"media_id,pk" json:"media_id"`
 	CreatedAt        time.Time `bun:",nullzero,notnull,default:current_timestamp" json:"created_at"`
-}
-
-type BrandKit struct {
-	bun.BaseModel `bun:"table:brand_kits"`
-
-	ID              string    `bun:",pk" json:"id"`
-	WorkspaceID     string    `bun:",unique,notnull" json:"workspace_id"`
-	Name            string    `bun:",notnull,default:'Workspace brand'" json:"name"`
-	Revision        int       `bun:",notnull,default:1" json:"revision"`
-	ColorsJSON      string    `bun:"colors_json,notnull,default:'[]'" json:"colors_json"`
-	TextStylesJSON  string    `bun:"text_styles_json,notnull,default:'{}'" json:"text_styles_json"`
-	BackgroundsJSON string    `bun:"backgrounds_json,notnull,default:'[]'" json:"backgrounds_json"`
-	LogosJSON       string    `bun:"logos_json,notnull,default:'[]'" json:"logos_json"`
-	CreatedAt       time.Time `bun:",nullzero,notnull,default:current_timestamp" json:"created_at"`
-	UpdatedAt       time.Time `bun:",nullzero,notnull,default:current_timestamp" json:"updated_at"`
-}
-
-type BrandFont struct {
-	bun.BaseModel `bun:"table:brand_fonts"`
-
-	ID                    string    `bun:",pk" json:"id"`
-	BrandKitID            string    `bun:"brand_kit_id,notnull" json:"brand_kit_id"`
-	MediaID               string    `bun:"media_id,notnull" json:"media_id"`
-	Family                string    `bun:",notnull" json:"family"`
-	Weight                int       `bun:",notnull,default:400" json:"weight"`
-	Style                 string    `bun:",notnull,default:'normal'" json:"style"`
-	LicenseAcknowledgedBy string    `bun:"license_acknowledged_by,notnull" json:"license_acknowledged_by"`
-	LicenseAcknowledgedAt time.Time `bun:"license_acknowledged_at,notnull" json:"license_acknowledged_at"`
-	CreatedAt             time.Time `bun:",nullzero,notnull,default:current_timestamp" json:"created_at"`
 }
 
 type MediaCollection struct {

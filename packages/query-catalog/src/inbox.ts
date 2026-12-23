@@ -8,14 +8,7 @@ export type InboxSummary = components["schemas"]["InboxSummary"];
 
 export type EngagementKind = "comment" | "mention" | "review";
 
-export type CommentTriageFilter =
-  | "needs_reply"
-  | "leads"
-  | "questions"
-  | "support"
-  | "suspected_spam";
 export interface EngagementFilters {
-  readonly triageFilter?: CommentTriageFilter | undefined;
   readonly kind?: EngagementKind | undefined;
   readonly platform?: string;
   readonly accountId?: string;
@@ -67,7 +60,6 @@ export type NormalizedEngagementFilters = ReturnType<typeof normalizeEngagementF
 export function normalizeEngagementFilters(filters: EngagementFilters) {
   return {
     kind: filters.kind,
-    triageFilter: filters.triageFilter,
     platform: filters.platform?.trim() ?? "",
     accountId: filters.accountId?.trim() ?? "",
     publicationId: filters.publicationId?.trim() ?? "",

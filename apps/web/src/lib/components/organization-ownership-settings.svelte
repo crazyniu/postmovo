@@ -174,14 +174,6 @@
 		return auth.isIdentityCurrent(identity);
 	}
 
-	async function invalidateAuditCaches(targetOrganizationID: string, identity: AuthIdentityToken) {
-		if (!actorIsCurrent(identity)) return;
-		await Promise.all([
-			queryClient.invalidateQueries({
-				queryKey: organizationQueryKeys.auditRoot(targetOrganizationID)
-			})
-		]);
-	}
 	async function retryLoad() {
 		const organizationsLoadedSuccessfully = await loadOrganizations();
 		if (organizationsLoadedSuccessfully && organizationID) {
@@ -326,7 +318,6 @@
 				pending: true,
 				transfer: result.data
 			});
-			await invalidateAuditCaches(targetOrganizationID, identity);
 			if (!mutationIsCurrent()) return;
 			transfer = result.data;
 			nomineeUserID = '';
@@ -364,7 +355,6 @@
 			queryClient.setQueryData(organizationQueryKeys.ownershipTransfer(targetOrganizationID), {
 				pending: false
 			});
-			await invalidateAuditCaches(targetOrganizationID, identity);
 			if (mutationIsCurrent()) {
 				transfer = null;
 				showToast(m.settings_ownership_revoked(), 'success');

@@ -2,11 +2,7 @@ import { m } from '#lib/paraglide/messages.js';
 import { browser } from '$app/env';
 import { client } from '#lib/api/client.ts';
 import { getPasskeyAssertion } from '#lib/auth/webauthn.ts';
-import {
-	authQueryKeys,
-	isOrganizationAuditQueryKey,
-	organizationQueryKeys
-} from '@openpost/query-catalog';
+import { authQueryKeys } from '@openpost/query-catalog';
 import { queryClient } from '#lib/query/client.ts';
 import { auth } from '#lib/stores/auth.ts';
 
@@ -168,36 +164,6 @@ async function startOIDCReauth(
 	await openAuthorizationURL(data.authorization_url);
 }
 
-async function invalidateReauthAuditCaches() {
-	await Promise.all([
-		queryClient.invalidateQueries({
-			predicate: (query) => isOrganizationAuditQueryKey(query.queryKey),
-			refetchType: 'none'
-		})
-	]);
-}
-
-async function auditedGrant(
-	grant: string,
-	identity: ReturnType<typeof auth.captureIdentity>,
-	refreshSecurity = false
-) {
-	if (auth.isIdentityCurrent(identity)) {
-		await Promise.all([
-			invalidateReauthAuditCaches(),
-			...(refreshSecurity
-				? [
-						queryClient.invalidateQueries({
-							queryKey: authQueryKeys.security(),
-							exact: true
-						})
-					]
-				: [])
-		]);
-	}
-	return grant;
-}
-
 export async function startOIDCIdentityLink(
 	providerID: string,
 	reauthGrant: string,
@@ -238,17 +204,17 @@ export async function acquireReauthGrant(
 	if (!identity) return null;
 	const returned = takeReauthGrant(action);
 	if (returned) {
-		await auditedGrant(returned, identity);
 		return callerIsCurrent() && auth.isIdentityCurrent(identity) ? returned : null;
 	}
 	if (options.password) {
 		const grant = await passwordGrant(action, options.password);
-		await auditedGrant(grant, identity);
 		return callerIsCurrent() && auth.isIdentityCurrent(identity) ? grant : null;
 	}
 	if (options.hasPasskey) {
 		const grant = await passkeyGrant(action);
-		await auditedGrant(grant, identity, true);
+		if (auth.isIdentityCurrent(identity)) {
+			await queryClient.invalidateQueries({ queryKey: authQueryKeys.security(), exact: true });
+		}
 		return callerIsCurrent() && auth.isIdentityCurrent(identity) ? grant : null;
 	}
 	if (options.providerID) {

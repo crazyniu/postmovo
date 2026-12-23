@@ -108,7 +108,6 @@ type Application struct {
 	assetLoader     AssetLoader
 	authorizeStored StoredAuthorityFunc
 	leaseDuration   time.Duration
-	visuals         VisualRenderer
 }
 
 type CreateBuildRequest struct {
@@ -1019,8 +1018,8 @@ func decodeBuild(record BuildRecord) (Build, error) {
 	}
 	var result *BuildResult
 	if record.ResultJSON != "" && record.ResultJSON != "{}" {
-		var decoded BuildResult
-		if err := decodeStoredJSON(record.ResultJSON, &decoded); err != nil {
+		decoded, err := decodeStoredResult(record.ResultJSON)
+		if err != nil {
 			return Build{}, fmt.Errorf("decode publication build result: %w", err)
 		}
 		result = &decoded
@@ -1077,6 +1076,38 @@ func encodeVoiceSnapshots(destinations []Destination) (string, error) {
 		return "", fmt.Errorf("encode publication build voice snapshots: %w", err)
 	}
 	return string(encoded), nil
+}
+
+// decodeStoredResult reads a saved result. Results saved while the builder
+// still drew memes and templates carry extra fields and those two treatments:
+// they now ask the author for an image.
+func decodeStoredResult(encoded string) (BuildResult, error) {
+	var result BuildResult
+	if err := json.Unmarshal([]byte(encoded), &result); err != nil {
+		return BuildResult{}, err
+	}
+	askForImage(&result.Direction, result.Destinations)
+	for index := range result.Options {
+		askForImage(&result.Options[index].Direction, result.Options[index].Destinations)
+	}
+	return result, nil
+}
+
+func askForImage(direction *DirectorPlan, destinations []DestinationPlan) {
+	plans := []*MediaPlan{&direction.Media}
+	for index := range direction.Destinations {
+		if media := direction.Destinations[index].Media; media != nil {
+			plans = append(plans, media)
+		}
+	}
+	for index := range destinations {
+		plans = append(plans, &destinations[index].Media)
+	}
+	for _, plan := range plans {
+		if plan.Treatment == "meme" || plan.Treatment == "template" {
+			plan.Treatment = "attach_image"
+		}
+	}
 }
 
 func decodeStoredJSON(encoded string, target any) error {

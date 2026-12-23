@@ -59,8 +59,6 @@ type MediaHost = Pick<
 	| 'mediaPickerOpen'
 	| 'mediaPickerPostIndex'
 	| 'mediaPickerInitialFiles'
-	| 'mediaPickerInitialMode'
-	| 'clearPickerMeme'
 	| 'settingsForAccount'
 	| 'getVariantContent'
 	| 'getVariantMediaIds'
@@ -941,8 +939,6 @@ export class ComposerMedia {
 		const pasteTarget = this.pasteMediaTargetForPost(targetPost);
 		if (pasteTarget && this.pasteMediaUploadsForTarget(pasteTarget).length > 0) return;
 		this.host.mediaPickerPostIndex = targetPostIndex;
-		this.host.mediaPickerInitialMode = 'upload';
-		this.host.clearPickerMeme();
 		this.host.mediaPickerInitialFiles = Array.from(files).slice(
 			0,
 			Math.max(

@@ -10,7 +10,6 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/openpost/backend/internal/models"
-	"github.com/openpost/backend/internal/services/appbranding"
 	"github.com/openpost/backend/internal/services/auth"
 	"github.com/openpost/backend/internal/services/identity"
 	"github.com/openpost/backend/internal/services/organizationguard"
@@ -207,7 +206,7 @@ func PrepareBoundaryDeletion(ctx context.Context, tx bun.Tx, organizationID stri
 	if err != nil {
 		return nil, nil, err
 	}
-	brandingKeys, err := appbranding.StoredObjectKeys(ctx, tx, organizationID)
+	brandingKeys, err := storedBrandingKeys(ctx, tx, organizationID)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -234,6 +233,26 @@ func PrepareBoundaryDeletion(ctx context.Context, tx bun.Tx, organizationID stri
 		return nil, nil, err
 	}
 	return keys, jobIDs, nil
+}
+
+// storedBrandingKeys names the logo files an organization uploaded while it
+// could set its own app branding.
+func storedBrandingKeys(ctx context.Context, tx bun.Tx, organizationID string) ([]string, error) {
+	var logoIDs []string
+	if err := tx.NewSelect().Table("app_branding_profiles").
+		ColumnExpr("profile_json -> 'logo' ->> 'id'").
+		Where("organization_id = ?", organizationID).
+		Where("profile_json -> 'logo' ->> 'id' IS NOT NULL").
+		Scan(ctx, &logoIDs); err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return nil, err
+	}
+	keys := make([]string, 0, len(logoIDs))
+	for _, id := range logoIDs {
+		if _, err := uuid.Parse(id); err == nil {
+			keys = append(keys, path.Join("app-branding", organizationID, id+".png"))
+		}
+	}
+	return keys, nil
 }
 
 func validThemeCleanupObjectKey(organizationID, objectKey string) bool {

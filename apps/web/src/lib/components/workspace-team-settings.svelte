@@ -16,10 +16,7 @@
 	import { client } from '#lib/api/client.ts';
 	import {
 		developerQueryKeys,
-		openPostWorkspaceKey,
 		OpenPostQueryError,
-		workspaceAccessAuditQueryOptions,
-		organizationQueryKeys,
 		workspaceSettingsQueryKeys,
 		workspaceTeamQueryOptions
 	} from '@openpost/query-catalog';
@@ -41,7 +38,6 @@
 	} from '#lib/settings-initial-load.svelte.ts';
 	import type {
 		TeamMember,
-		WorkspaceAccessAuditEvent,
 		WorkspaceInvitation,
 		WorkspaceTeam
 	} from '#lib/settings/settings-data.ts';
@@ -52,7 +48,6 @@
 	import TeamPlanNotice from '#lib/postmovo/team/team-plan-notice.svelte';
 	import { planDialog } from '#lib/postmovo/billing/plan-dialog-state.svelte.ts';
 	import { memberSecurityQueryOptions } from '#lib/postmovo/team/member-security.ts';
-	import { featureVisibilityQueryOptions } from '#lib/postmovo/shell.ts';
 
 	type WorkspaceRole = 'admin' | 'editor' | 'approver' | 'viewer';
 	type InvitationStatus = WorkspaceInvitation['status'];
@@ -65,7 +60,6 @@
 
 	interface Props {
 		workspaceID: string;
-		organizationID: string;
 		currentUserID: string;
 		active?: boolean;
 		onMembershipChanged?: () => void | Promise<void>;
@@ -73,7 +67,6 @@
 
 	let {
 		workspaceID,
-		organizationID,
 		currentUserID,
 		active = false,
 		onMembershipChanged = () => undefined
@@ -84,10 +77,6 @@
 	let loadError = $state('');
 	let actionError = $state('');
 	let team = $state.raw<WorkspaceTeam | null>(null);
-	let auditEvents = $state.raw<WorkspaceAccessAuditEvent[]>([]);
-	let auditReady = $state(false);
-	let auditLoading = $state(false);
-	let auditError = $state('');
 	let inviteEmail = $state('');
 	let inviteEmailTouched = $state(false);
 	let inviteRole = $state<WorkspaceRole>('editor');
@@ -109,22 +98,15 @@
 	let mutationScope = '';
 
 	const canManage = $derived(team?.can_manage ?? false);
-	// PostMovo fork: access history is the admin-only audit log; people it is
-	// hidden from never ask for it.
-	const featureVisibility = createQuery(() => featureVisibilityQueryOptions());
 	// PostMovo fork: Buffer's 2FA column, as a mark beside each member for admins.
 	const memberSecurity = createQuery(() => memberSecurityQueryOptions(workspaceID, canManage));
-	const auditHidden = $derived((featureVisibility.data?.hidden ?? []).includes('audit_log'));
 	const reportInitialLoad = registerSettingsInitialLoad(SETTINGS_INITIAL_LOAD_PARTICIPANT.members);
 	$effect(() => {
 		// Load-state reads stay unconditional so the effect keeps tracking them even
 		// when an earlier term short-circuits; otherwise the boundary never settles.
 		const scopeStale = loadedWorkspaceID !== workspaceID && !loadError;
 		const waitingForTeam = loading && !team;
-		const waitingForAudit = Boolean(team?.can_manage) && !auditHidden && !auditReady && !auditError;
-		reportInitialLoad(
-			Boolean(active && workspaceID && (scopeStale || waitingForTeam || waitingForAudit))
-		);
+		reportInitialLoad(Boolean(active && workspaceID && (scopeStale || waitingForTeam)));
 	});
 	const inviteEmailError = $derived(
 		!inviteEmail.trim()
@@ -262,18 +244,8 @@
 	}
 
 	function clearTeamAfterAuthorizationLoss(targetWorkspaceID: string) {
-		queryClient.removeQueries({
-			predicate: (query) =>
-				query.queryKey[0] === 'openpost' &&
-				query.queryKey[1] === 'v1' &&
-				query.queryKey[2] === 'workspace' &&
-				query.queryKey[3] === targetWorkspaceID &&
-				(query.queryKey[4] === 'team' || query.queryKey[4] === 'access-audit')
-		});
+		queryClient.removeQueries({ queryKey: workspaceSettingsQueryKeys.team(targetWorkspaceID) });
 		team = null;
-		auditEvents = [];
-		auditReady = false;
-		auditError = '';
 		createdInviteURL = '';
 		createdInviteDeliveryStatus = '';
 	}
@@ -312,9 +284,6 @@
 		actionError = '';
 		if (workspaceChanged) {
 			team = null;
-			auditEvents = [];
-			auditReady = false;
-			auditError = '';
 			createdInviteURL = '';
 			createdInviteDeliveryStatus = '';
 		}
@@ -327,18 +296,10 @@
 			team = null;
 		}
 		loading = !team;
-		if (team?.can_manage) void loadAudit(targetWorkspaceID, sequence);
 		try {
 			const data = await queryClient.fetchQuery(options);
 			if (sequence !== requestSequence || workspaceID !== targetWorkspaceID) return;
-			const nextTeam = presentTeam(data);
-			team = nextTeam;
-			if (nextTeam.can_manage) void loadAudit(targetWorkspaceID, sequence);
-			else {
-				auditEvents = [];
-				auditReady = false;
-				auditError = '';
-			}
+			team = presentTeam(data);
 		} catch (error) {
 			if (sequence !== requestSequence || workspaceID !== targetWorkspaceID) return;
 			if (error instanceof OpenPostQueryError && (error.status === 401 || error.status === 403)) {
@@ -347,41 +308,6 @@
 			loadError = toUserMessage(error, m.settings_team_load_failed());
 		} finally {
 			if (sequence === requestSequence) loading = false;
-		}
-	}
-
-	async function loadAudit(targetWorkspaceID: string, sequence = requestSequence) {
-		if (auditHidden) return;
-		const options = workspaceAccessAuditQueryOptions(
-			workspaceSettingsQueryAPI,
-			targetWorkspaceID,
-			20
-		);
-		const cachedAudit = queryClient.getQueryData<WorkspaceAccessAuditEvent[]>(options.queryKey);
-		if (cachedAudit !== undefined) {
-			auditEvents = cachedAudit;
-			auditReady = true;
-		} else {
-			auditEvents = [];
-			auditReady = false;
-		}
-		auditLoading = cachedAudit === undefined;
-		auditError = '';
-		try {
-			const data = await queryClient.fetchQuery(options);
-			if (sequence === requestSequence && workspaceID === targetWorkspaceID) {
-				auditEvents = data ?? [];
-				auditReady = true;
-			}
-		} catch (error) {
-			if (sequence === requestSequence && workspaceID === targetWorkspaceID) {
-				if (error instanceof OpenPostQueryError && (error.status === 401 || error.status === 403)) {
-					clearTeamAfterAuthorizationLoss(targetWorkspaceID);
-				}
-				auditError = toUserMessage(error, m.settings_access_history_load_failed());
-			}
-		} finally {
-			if (sequence === requestSequence) auditLoading = false;
 		}
 	}
 
@@ -409,7 +335,6 @@
 		inviteEmailTouched = true;
 		if (!canManage || inviteEmailError || busyKey) return;
 		const targetWorkspaceID = workspaceID;
-		const targetOrganizationID = organizationID;
 		const actorID = get(auth).user?.id ?? '';
 		if (!actorID) return;
 		createdInviteURL = '';
@@ -425,7 +350,7 @@
 				});
 				throwIfProblem(result, m.settings_invite_failed());
 				if (!result.data) throw new Error(m.settings_invite_failed());
-				await reloadAfterMutation(targetWorkspaceID, targetOrganizationID, actorID, isCurrent);
+				await reloadAfterMutation(targetWorkspaceID, actorID, isCurrent);
 				if (!isCurrent()) return;
 				inviteEmail = '';
 				inviteRole = 'editor';
@@ -441,8 +366,7 @@
 	async function updateMember(
 		member: TeamMember,
 		update: { role?: WorkspaceRole; status?: 'active' | 'inactive' },
-		targetWorkspaceID = workspaceID,
-		targetOrganizationID = organizationID
+		targetWorkspaceID = workspaceID
 	) {
 		if (!targetWorkspaceID || targetWorkspaceID !== workspaceID) return false;
 		const actorID = get(auth).user?.id ?? '';
@@ -461,14 +385,14 @@
 					m.settings_member_update_failed()
 				);
 				if (selfMutation && update.status === 'inactive') {
-					await invalidateMutationQueries(targetWorkspaceID, targetOrganizationID, actorID);
+					await invalidateMutationQueries(targetWorkspaceID, actorID);
 					await reconcileSelfMembershipChange(targetWorkspaceID, actorID, true);
 					if (!isCurrent()) return false;
 					showToast(m.settings_member_deactivated(), 'success');
 					await onMembershipChanged();
 					return isCurrent();
 				}
-				await reloadAfterMutation(targetWorkspaceID, targetOrganizationID, actorID, isCurrent);
+				await reloadAfterMutation(targetWorkspaceID, actorID, isCurrent);
 				if (selfMutation) await reconcileSelfMembershipChange(targetWorkspaceID, actorID, false);
 				if (!isCurrent()) return false;
 				if (update.role) showToast(m.settings_member_role_updated(), 'success');
@@ -484,11 +408,7 @@
 		return result.ok && result.value;
 	}
 
-	async function removeMember(
-		member: TeamMember,
-		targetWorkspaceID = workspaceID,
-		targetOrganizationID = organizationID
-	) {
+	async function removeMember(member: TeamMember, targetWorkspaceID = workspaceID) {
 		if (!targetWorkspaceID || targetWorkspaceID !== workspaceID) return false;
 		const actorID = get(auth).user?.id ?? '';
 		if (!actorID) return false;
@@ -505,14 +425,14 @@
 					m.settings_member_remove_failed()
 				);
 				if (selfMutation) {
-					await invalidateMutationQueries(targetWorkspaceID, targetOrganizationID, actorID);
+					await invalidateMutationQueries(targetWorkspaceID, actorID);
 					await reconcileSelfMembershipChange(targetWorkspaceID, actorID, true);
 					if (!isCurrent()) return false;
 					showToast(m.settings_member_removed(), 'success');
 					await onMembershipChanged();
 					return isCurrent();
 				}
-				await reloadAfterMutation(targetWorkspaceID, targetOrganizationID, actorID, isCurrent);
+				await reloadAfterMutation(targetWorkspaceID, actorID, isCurrent);
 				if (!isCurrent()) return false;
 				showToast(m.settings_member_removed(), 'success');
 				return true;
@@ -523,7 +443,6 @@
 
 	async function resendInvitation(invitation: WorkspaceInvitation) {
 		const targetWorkspaceID = workspaceID;
-		const targetOrganizationID = organizationID;
 		const actorID = get(auth).user?.id ?? '';
 		if (!actorID) return;
 		createdInviteURL = '';
@@ -538,7 +457,7 @@
 				});
 				throwIfProblem(result, m.settings_invite_failed());
 				if (!result.data) throw new Error(m.settings_invite_failed());
-				await reloadAfterMutation(targetWorkspaceID, targetOrganizationID, actorID, isCurrent);
+				await reloadAfterMutation(targetWorkspaceID, actorID, isCurrent);
 				if (!isCurrent()) return;
 				createdInviteURL = result.data.accept_url || '';
 				createdInviteDeliveryStatus = result.data.email_delivery_status;
@@ -549,8 +468,7 @@
 
 	async function revokeInvitation(
 		invitation: WorkspaceInvitation,
-		targetWorkspaceID = workspaceID,
-		targetOrganizationID = organizationID
+		targetWorkspaceID = workspaceID
 	) {
 		if (!targetWorkspaceID || targetWorkspaceID !== workspaceID) return false;
 		const actorID = get(auth).user?.id ?? '';
@@ -566,7 +484,7 @@
 					}),
 					m.settings_invitation_revoke_failed()
 				);
-				await reloadAfterMutation(targetWorkspaceID, targetOrganizationID, actorID, isCurrent);
+				await reloadAfterMutation(targetWorkspaceID, actorID, isCurrent);
 				if (!isCurrent()) return false;
 				showToast(m.settings_invitation_revoked(), 'success');
 				return true;
@@ -575,13 +493,9 @@
 		return result.ok && result.value;
 	}
 
-	async function invalidateMutationQueries(
-		targetWorkspaceID: string,
-		targetOrganizationID: string,
-		actorID: string
-	) {
+	async function invalidateMutationQueries(targetWorkspaceID: string, actorID: string) {
 		if (!actorID || get(auth).user?.id !== actorID) return;
-		const invalidations = [
+		await Promise.all([
 			queryClient.invalidateQueries({
 				queryKey: developerQueryKeys.mcpActivityRoot()
 			}),
@@ -589,30 +503,18 @@
 				queryKey: workspaceSettingsQueryKeys.team(targetWorkspaceID)
 			}),
 			queryClient.invalidateQueries({
-				queryKey: openPostWorkspaceKey(targetWorkspaceID, 'access-audit')
-			}),
-			queryClient.invalidateQueries({
 				queryKey: workspaceSettingsQueryKeys.setup(targetWorkspaceID),
 				exact: true
 			})
-		];
-		if (targetOrganizationID) {
-			invalidations.push(
-				queryClient.invalidateQueries({
-					queryKey: organizationQueryKeys.auditRoot(targetOrganizationID)
-				})
-			);
-		}
-		await Promise.all(invalidations);
+		]);
 	}
 
 	async function reloadAfterMutation(
 		targetWorkspaceID: string,
-		targetOrganizationID: string,
 		actorID: string,
 		isCurrent: () => boolean
 	) {
-		await invalidateMutationQueries(targetWorkspaceID, targetOrganizationID, actorID);
+		await invalidateMutationQueries(targetWorkspaceID, actorID);
 		if (get(auth).user?.id !== actorID || !isCurrent()) return;
 		loadedWorkspaceID = '';
 		await loadTeam({ targetWorkspaceID, preserveCurrent: true });
@@ -747,30 +649,6 @@
 	function formatDate(value: string) {
 		if (!value) return '';
 		return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date(value));
-	}
-
-	function auditDescription(event: WorkspaceAccessAuditEvent) {
-		const email = event.subject_email || m.settings_team_member_unknown();
-		if (event.action === 'invitation.created')
-			return m.settings_access_invitation_created({ email });
-		if (event.action === 'invitation.resent') return m.settings_access_invitation_resent({ email });
-		if (event.action === 'invitation.revoked')
-			return m.settings_access_invitation_revoked({ email });
-		if (event.action === 'invitation.accepted')
-			return m.settings_access_invitation_accepted({ email });
-		if (event.action === 'member.role_changed') {
-			return m.settings_access_role_changed({
-				email,
-				from: roleLabel(event.previous_role || ''),
-				to: roleLabel(event.role || '')
-			});
-		}
-		if (event.action === 'member.deactivated')
-			return m.settings_access_member_deactivated({ email });
-		if (event.action === 'member.reactivated')
-			return m.settings_access_member_reactivated({ email });
-		if (event.action === 'member.removed') return m.settings_access_member_removed({ email });
-		return event.action;
 	}
 </script>
 
@@ -1164,48 +1042,6 @@
 				</section>
 			{/if}
 		</div>
-	{/if}
-
-	{#if canManage && !auditHidden}
-		<section class="mt-10 space-y-3" aria-labelledby="team-access-history-heading">
-			<div>
-				<h2 id="team-access-history-heading" class="text-base font-semibold">
-					{m.settings_access_history()}
-				</h2>
-			</div>
-			{#if auditError}
-				<InlineNotice tone={auditReady ? 'warning' : 'error'} message={auditError}>
-					{#snippet actions()}
-						<Button
-							variant="outline"
-							size="sm"
-							onclick={() => void loadAudit(workspaceID)}
-							disabled={auditLoading}
-						>
-							{m.common_retry()}
-						</Button>
-					{/snippet}
-				</InlineNotice>
-			{/if}
-			{#if auditLoading && !auditReady}
-				<PageLoading layout="list" label={m.common_loading()} items={3} />
-			{:else if auditReady && auditEvents.length === 0}
-				<p class="text-sm text-muted-foreground">{m.settings_access_history_empty()}</p>
-			{:else if auditReady}
-				<ol class="divide-y border-y">
-					{#each auditEvents as event (event.id)}
-						<li
-							class="flex min-w-0 flex-col gap-1 py-2.5 text-sm sm:flex-row sm:items-center sm:justify-between"
-						>
-							<span class="min-w-0 break-words">{auditDescription(event)}</span><time
-								class="shrink-0 text-xs text-muted-foreground"
-								datetime={event.created_at}>{formatDate(event.created_at)}</time
-							>
-						</li>
-					{/each}
-				</ol>
-			{/if}
-		</section>
 	{/if}
 {/if}
 

@@ -75,8 +75,6 @@ type Config struct {
 	ImageCaptionProvider                     string
 	ImageCaptionRequireZDR                   bool
 	TextGenerationModel                      string
-	MemeGeneratorEnabled                     bool
-	MemeGenerationModel                      string
 	StockMediaEnabled                        bool
 	PexelsAPIKey                             string
 	UnsplashAccessKey                        string
@@ -233,8 +231,6 @@ func Load() *Config {
 		ImageCaptionProvider:       strings.TrimSpace(getEnvDefault("OPENPOST_IMAGE_CAPTION_PROVIDER", "")),
 		ImageCaptionRequireZDR:     getEnvBoolWithAliases(false, "OPENPOST_IMAGE_CAPTION_REQUIRE_ZDR"),
 		TextGenerationModel:        strings.TrimSpace(getEnvDefault("OPENPOST_TEXT_GENERATION_MODEL", "openai/gpt-6-luna")),
-		MemeGeneratorEnabled:       getEnvBoolWithAliases(true, "OPENPOST_MEME_GENERATOR_ENABLED"),
-		MemeGenerationModel:        strings.TrimSpace(getEnvDefault("OPENPOST_MEME_GENERATION_MODEL", "openai/gpt-6-luna")),
 		StockMediaEnabled:          getEnvBoolWithAliases(false, "OPENPOST_STOCK_MEDIA_ENABLED"),
 		PexelsAPIKey:               strings.TrimSpace(getEnvDefault("OPENPOST_PEXELS_API_KEY", "")),
 		UnsplashAccessKey:          strings.TrimSpace(getEnvDefault("OPENPOST_UNSPLASH_ACCESS_KEY", "")),

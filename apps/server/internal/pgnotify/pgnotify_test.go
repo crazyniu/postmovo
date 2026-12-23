@@ -26,13 +26,13 @@ func TestNotificationFromAnotherProcessWakesMatchingWaiter(t *testing.T) {
 	url := testdb.NewURL(t)
 	listener := pgnotifytest.Start(t, url)
 	writer := testdb.Open(t, url) // a separate pool, as another process would have
-	workspace := listener.Subscribe(pgnotify.ChannelInbox, func(payload string) bool { return payload == "w1:3" })
+	workspace := listener.Subscribe(pgnotify.ChannelGrants, func(payload string) bool { return payload == "w1:3" })
 	defer workspace.Close()
-	other := listener.Subscribe(pgnotify.ChannelInbox, func(payload string) bool { return payload == "w2:1" })
+	other := listener.Subscribe(pgnotify.ChannelGrants, func(payload string) bool { return payload == "w2:1" })
 	defer other.Close()
 
 	start := time.Now()
-	require.NoError(t, pgnotify.Notify(t.Context(), writer, pgnotify.ChannelInbox, "w1:3"))
+	require.NoError(t, pgnotify.Notify(t.Context(), writer, pgnotify.ChannelGrants, "w1:3"))
 	require.True(t, fired(workspace, 2*time.Second))
 	require.Less(t, time.Since(start), 500*time.Millisecond)
 	require.False(t, fired(other, 100*time.Millisecond), "a waiter of another key must not wake")
@@ -64,7 +64,7 @@ func TestReconnectWakesWaitersThatMissedNotifications(t *testing.T) {
 	url := testdb.NewURL(t)
 	listener := pgnotifytest.Start(t, url)
 	writer := testdb.Open(t, url)
-	sub := listener.Subscribe(pgnotify.ChannelInbox, func(payload string) bool { return payload == "w1:1" })
+	sub := listener.Subscribe(pgnotify.ChannelGrants, func(payload string) bool { return payload == "w1:1" })
 	defer sub.Close()
 
 	_, err := writer.NewRaw(`SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = current_database() AND query LIKE 'LISTEN %'`).Exec(t.Context())
@@ -78,7 +78,7 @@ func TestReconnectWakesWaitersThatMissedNotifications(t *testing.T) {
 		}
 	}, 5*time.Second, 5*time.Millisecond, "listener should notice the disconnect")
 	// Sent while nobody listens: PostgreSQL drops it.
-	require.NoError(t, pgnotify.Notify(t.Context(), writer, pgnotify.ChannelInbox, "w1:1"))
+	require.NoError(t, pgnotify.Notify(t.Context(), writer, pgnotify.ChannelGrants, "w1:1"))
 	select {
 	case <-listener.Ready():
 	case <-time.After(10 * time.Second):
@@ -89,12 +89,12 @@ func TestReconnectWakesWaitersThatMissedNotifications(t *testing.T) {
 
 func TestPayloadLimit(t *testing.T) {
 	db := testdb.New(t)
-	require.Error(t, pgnotify.Notify(t.Context(), db, pgnotify.ChannelInbox, string(make([]byte, 8000))))
+	require.Error(t, pgnotify.Notify(t.Context(), db, pgnotify.ChannelGrants, string(make([]byte, 8000))))
 }
 
 func TestNilListenerSubscriptionNeverFires(t *testing.T) {
 	var listener *pgnotify.Listener
-	sub := listener.Subscribe(pgnotify.ChannelInbox, nil)
+	sub := listener.Subscribe(pgnotify.ChannelGrants, nil)
 	sub.Close()
 	require.False(t, fired(sub, 10*time.Millisecond))
 }

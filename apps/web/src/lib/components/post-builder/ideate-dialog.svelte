@@ -43,7 +43,7 @@
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { m } from '#lib/paraglide/messages.js';
 	import { uploadMediaFile } from '#lib/media-upload-client.ts';
-	import { renderOptionMedia } from '#lib/post-builder/visuals.ts';
+	import { optionSourceMedia } from '#lib/post-builder/apply.ts';
 	import {
 		discoverPublicationOpportunities,
 		type PublicationOpportunity,
@@ -102,7 +102,6 @@
 	let saveTimer: ReturnType<typeof setTimeout> | undefined;
 	let savePromise: Promise<void> | undefined;
 	const pendingEdits = new Map<string, PublicationPostOption>();
-	const savedVisuals = new Map<string, string>();
 	let creationKey = '';
 	let lockedDirection = $state<PublicationBuildRequest['direction']>({});
 	let contextMayPublish = $state(false);
@@ -271,7 +270,6 @@
 		editingIdea = true;
 		focusResults = true;
 		pendingEdits.clear();
-		savedVisuals.clear();
 		const request: PublicationBuildRequest = {
 			workspace_id: workspaceId,
 			idea: idea.trim(),
@@ -339,7 +337,6 @@
 		using = true;
 		error = '';
 		handoffAccountRecovery = false;
-		controller = new AbortController();
 		try {
 			if (recovery.length) await recoverEdits();
 			if (recovery.length) return;
@@ -347,27 +344,12 @@
 			if (!current()) return;
 			if (!build || build.id !== buildId) return;
 			const revision = build.revision;
-			const rendered = await renderOptionMedia(workspace, option, savedVisuals, controller.signal);
-			if (!current()) return;
 			if (!separateDraft && ideate.entry?.apply) {
-				const media = Object.fromEntries(
-					option.destinations.map((destination) => {
-						const renderedID = rendered.find(
-							(item) => item.account_id === destination.account_id
-						)?.media_id;
-						const sourceID =
-							destination.media.treatment === 'use_source' &&
-							destination.media.source_ref?.startsWith('media:')
-								? destination.media.source_ref.slice(6)
-								: undefined;
-						return [destination.account_id, renderedID ? [renderedID] : sourceID ? [sourceID] : []];
-					})
-				);
-				await ideate.entry.apply(option, media);
+				await ideate.entry.apply(option, optionSourceMedia(option));
 				if (current()) ideate.open = false;
 			} else {
 				const origin = ideate.entry?.scratchpad;
-				const draft = await commitPublicationOption(buildId, option.id, rendered, option, revision);
+				const draft = await commitPublicationOption(buildId, option.id, option, revision);
 				if (origin && current()) {
 					try {
 						await linkDraft(workspace, draft.publication_id, '', origin);
@@ -484,7 +466,6 @@
 			stopPolling();
 			if (saveTimer) clearTimeout(saveTimer);
 			pendingEdits.clear();
-			savedVisuals.clear();
 			busy = using = uploading = discovering = saving = seriesWorking = false;
 			mediaPickerOpen = false;
 			recovery = [];
@@ -577,8 +558,7 @@
 				expected_revision: revision,
 				edits: option.destinations.map((destination) => ({
 					account_id: destination.account_id,
-					segments: destination.segments,
-					document: destination.media.document ?? undefined
+					segments: destination.segments
 				}))
 			})
 		};
@@ -1053,7 +1033,6 @@
 							bind:resultsElement
 							{options}
 							accounts={selectedAccounts}
-							{workspaceId}
 							sources={build?.result?.sources ?? []}
 							busy={using || saving || active || recovery.length > 0}
 							onUse={(option) => void useOption(option)}
@@ -1074,13 +1053,9 @@
 	bind:open={mediaPickerOpen}
 	{workspaceId}
 	currentSelection={assets.map((asset) => asset.id)}
-	currentMediaMimeTypes={Object.fromEntries(
-		(assetMetadata.data?.media ?? []).map((item) => [item.id, item.mime_type ?? ''])
-	)}
 	accept={['image/*', 'video/*', 'audio/*', 'application/pdf']}
 	maxSelection={10}
 	compactNavigation
-	purpose="ideate_context"
 	onConfirm={(ids, media) => {
 		if (!mediaPickerCurrent?.()) return false;
 		setAssets(

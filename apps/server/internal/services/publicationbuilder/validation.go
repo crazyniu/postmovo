@@ -35,7 +35,7 @@ const (
 
 var (
 	allowedClaimStatuses   = []string{"supported", "user_asserted", "opinion", "parody", "needs_verification"}
-	allowedMediaTreatments = []string{"none", "use_source", "annotate_source", "meme", "statement_card", "carousel", "concept_image", "short_video_script", "edit_existing_video", "template", "attach_image", "attach_video"}
+	allowedMediaTreatments = []string{"none", "use_source", "annotate_source", "statement_card", "carousel", "concept_image", "short_video_script", "edit_existing_video", "attach_image", "attach_video"}
 	allowedDirectorRoutes  = []string{"artifact_led", "thesis_led"}
 	allowedSourceKinds     = []string{"text", "url", "image", "audio", "video", "document"}
 	publishableSourceKinds = []string{"text", "image", "audio", "video", "document"}
@@ -250,7 +250,7 @@ func validateDestinationPlan(plan DestinationPlan, destination Destination, poli
 		return fmt.Errorf("adapter returned %d segments, allowed 1 to %d", len(plan.Segments), maxSegments)
 	}
 	for index, segment := range plan.Segments {
-		allowsEmptyCaption := index == 0 && profile.MediaMaxCount > 0 && (plan.Media.Document != nil || plan.Media.Treatment == "use_source" || plan.Media.Treatment == "attach_image" || plan.Media.Treatment == "attach_video")
+		allowsEmptyCaption := index == 0 && profile.MediaMaxCount > 0 && (plan.Media.Treatment == "use_source" || plan.Media.Treatment == "attach_image" || plan.Media.Treatment == "attach_video")
 		if strings.TrimSpace(segment.Body) == "" && !allowsEmptyCaption {
 			return fmt.Errorf("adapter segment %d has no body", index+1)
 		}

@@ -17,7 +17,6 @@
 	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import type { SocialAccount } from '#lib/api/client.ts';
 	import { client } from '#lib/api/client.ts';
-	import { appBranding } from '#lib/app-branding.svelte.ts';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import DestructiveConfirmDialog from '#lib/components/destructive-confirm-dialog.svelte';
 	import EmptyState from '#lib/components/empty-state.svelte';
@@ -1425,7 +1424,7 @@
 {/snippet}
 
 <svelte:head>
-	<title>{pageTitle} - {appBranding.profile.display_name}</title>
+	<title>{pageTitle} - PostMovo</title>
 </svelte:head>
 
 <PageContainer

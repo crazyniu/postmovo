@@ -4,9 +4,11 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"sync"
 	"testing"
 
 	"github.com/danielgtaylor/huma/v2"
@@ -24,6 +26,44 @@ type captionerFunc func(context.Context, imagecaption.Input) (imagecaption.Resul
 
 func (f captionerFunc) Caption(ctx context.Context, input imagecaption.Input) (imagecaption.Result, error) {
 	return f(ctx, input)
+}
+
+type mediaMemoryStorage struct {
+	mu      sync.Mutex
+	objects map[string][]byte
+}
+
+func (s *mediaMemoryStorage) Driver() string { return "local" }
+func (s *mediaMemoryStorage) Save(_ context.Context, id string, reader io.Reader) (string, error) {
+	data, err := io.ReadAll(reader)
+	if err != nil {
+		return "", err
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.objects == nil {
+		s.objects = make(map[string][]byte)
+	}
+	s.objects[id] = data
+	return id, nil
+}
+func (s *mediaMemoryStorage) Delete(_ context.Context, id string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	delete(s.objects, id)
+	return nil
+}
+func (s *mediaMemoryStorage) GetURL(id string) string {
+	return "https://cdn.openpost.test/media/" + id
+}
+func (s *mediaMemoryStorage) Open(_ context.Context, id string) (io.ReadCloser, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	data, ok := s.objects[id]
+	if !ok {
+		return nil, errors.New("object not found")
+	}
+	return io.NopCloser(bytes.NewReader(data)), nil
 }
 
 type recordingCaptionStorage struct {

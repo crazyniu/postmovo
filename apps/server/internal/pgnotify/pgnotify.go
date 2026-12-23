@@ -23,8 +23,6 @@ import (
 
 // Channels. Payloads are short ids; PostgreSQL caps them at 8000 bytes.
 const (
-	// ChannelInbox carries "<workspace id>:<revision>" for inbox journal heads.
-	ChannelInbox = "op_inbox"
 	// ChannelJobs carries a job type when a job becomes pending (trigger on jobs).
 	ChannelJobs = "op_jobs"
 	// ChannelEditorAgent carries "s:<session id>" or "r:<request id>".
@@ -38,7 +36,7 @@ const (
 	ChannelPlanning = "op_planning"
 )
 
-var channels = []string{ChannelInbox, ChannelJobs, ChannelEditorAgent, ChannelGrants, ChannelInboxCollect, ChannelPlanning}
+var channels = []string{ChannelJobs, ChannelEditorAgent, ChannelGrants, ChannelInboxCollect, ChannelPlanning}
 
 const maxPayloadBytes = 7999
 

@@ -60,18 +60,14 @@ describe('settings destinations by role', () => {
 			'snippets',
 			'webhooks',
 			'people',
-			'branding',
 			'plans',
-			'sso',
-			'audit',
 			'ownership'
 		]);
 	});
 
-	it('keeps Audit log and Ownership for the Organization owner', () => {
+	it('keeps Ownership for the Organization owner', () => {
 		const ids = visible(access(member('admin', 'admin')));
-		expect(ids).toEqual(expect.arrayContaining(['people', 'branding', 'plans', 'sso']));
-		expect(ids).not.toContain('audit');
+		expect(ids).toEqual(expect.arrayContaining(['people', 'plans']));
 		expect(ids).not.toContain('ownership');
 	});
 
@@ -125,9 +121,8 @@ describe('settings destinations by role', () => {
 });
 
 describe('normalizeSettingsTab', () => {
-	it('resolves aliases, including the old app-branding tab', () => {
+	it('resolves aliases', () => {
 		const owner = access(member('admin', 'owner'));
-		expect(normalizeSettingsTab('app-branding', owner)).toBe('branding');
 		expect(normalizeSettingsTab('team', owner)).toBe('members');
 		expect(normalizeSettingsTab('accounts', owner)).toBe('channels');
 	});
@@ -138,13 +133,13 @@ describe('normalizeSettingsTab', () => {
 		expect(normalizeSettingsTab(null, access(member('viewer', 'member')))).toBe('members');
 		expect(normalizeSettingsTab('schedule', access(member('editor', 'member')))).toBe('members');
 		expect(normalizeSettingsTab('general', access(member('viewer', 'member')))).toBe('members');
-		expect(normalizeSettingsTab('audit', access(member('editor', 'member')))).toBe('members');
+		expect(normalizeSettingsTab('ownership', access(member('editor', 'member')))).toBe('members');
 		expect(normalizeSettingsTab('nonsense', access(member('viewer', 'member')))).toBe('members');
 	});
 
-	it('keeps Audit log and Ownership for owners of another Organization', () => {
+	it('keeps Ownership for owners of another Organization', () => {
 		const ids = visible(access(member('editor', 'member'), { ownsAnyOrganization: true }));
-		expect(ids).toEqual(expect.arrayContaining(['audit', 'ownership']));
+		expect(ids).toContain('ownership');
 		expect(ids).not.toContain('people');
 	});
 

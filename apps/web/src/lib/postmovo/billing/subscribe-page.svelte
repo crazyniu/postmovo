@@ -7,7 +7,7 @@
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import Logo from '#lib/components/Logo.svelte';
 	import { m } from '#lib/paraglide/messages.js';
-	import BrandName from '#lib/postmovo/brand-name.svelte';
+	import PostmovoWordmark from '@openpost/ui/components/postmovo-wordmark.svelte';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { orderFromSearch } from './checkout.ts';
 	import { planDialog } from './plan-dialog-state.svelte.ts';
@@ -49,7 +49,7 @@
 			{#snippet brand()}
 				<div class="mb-6 flex items-center gap-2 lg:mb-10">
 					<Logo width={28} height={28} decorative class="rounded-lg ring-1 ring-white/30" />
-					<BrandName
+					<PostmovoWordmark
 						class="text-[1.0625rem] font-bold tracking-tight [&_.postmovo-wordmark-accent]:fill-white!"
 					/>
 				</div>

@@ -81,11 +81,7 @@
 						{ value: 'all', label: m.common_all() },
 						{ value: 'upload', label: m.media_uploads() },
 						{ value: 'media_copy', label: m.media_copies() },
-						{ value: 'camera', label: m.common_camera() },
-						{ value: 'screenshot_template', label: m.common_templates() },
-						{ value: 'image_editor_export', label: m.media_image_editor_exports() },
-						{ value: 'image_editor_edit', label: m.media_image_editor_edits() },
-						{ value: 'background_removal', label: m.media_background_removal() }
+						{ value: 'camera', label: m.common_camera() }
 					]}
 					class="h-11 w-full"
 				/>

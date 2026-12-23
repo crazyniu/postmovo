@@ -68,17 +68,6 @@ type OIDCCallbackInput struct {
 	Cookie           string `header:"Cookie"`
 }
 
-type OIDCDiscoverInput struct {
-	Email string `query:"email" format:"email"`
-}
-
-type OIDCDiscoverOutput struct {
-	Body struct {
-		Found    bool                 `json:"found"`
-		Provider *OIDCProviderSummary `json:"provider,omitempty"`
-	}
-}
-
 type OIDCAuthenticatedStartInput struct {
 	ProviderID string `path:"provider_id"`
 	Cookie     string `header:"Cookie"`
@@ -160,7 +149,6 @@ type OIDCBackchannelLogoutOutput struct {
 func (h *OIDCHandler) RegisterRoutes(api huma.API) {
 	h.registerPublicRoutes(api)
 	h.registerAuthenticatedRoutes(api)
-	h.registerAdministrationRoutes(api)
 }
 
 func (h *OIDCHandler) registerPublicRoutes(api huma.API) {
@@ -179,28 +167,6 @@ func (h *OIDCHandler) registerPublicRoutes(api huma.API) {
 		for _, provider := range providers {
 			out.Body = append(out.Body, h.providerSummary(provider, ""))
 		}
-		return out, nil
-	})
-
-	huma.Register(api, huma.Operation{
-		OperationID: "discover-oidc-provider",
-		Method:      http.MethodGet,
-		Path:        "/auth/oidc/discover",
-		Summary:     "Discover a verified organization identity provider by email",
-		Tags:        []string{tagAuth},
-		Errors:      []int{400},
-	}, func(ctx context.Context, input *OIDCDiscoverInput) (*OIDCDiscoverOutput, error) {
-		out := &OIDCDiscoverOutput{}
-		provider, err := h.identity.DiscoverProvider(ctx, input.Email)
-		if errors.Is(err, identity.ErrProviderNotFound) {
-			return out, nil
-		}
-		if err != nil {
-			return nil, huma.Error500InternalServerError("failed to discover identity provider")
-		}
-		out.Body.Found = true
-		summary := h.providerSummary(*provider, "")
-		out.Body.Provider = &summary
 		return out, nil
 	})
 

@@ -73,7 +73,6 @@ const (
 // Organization SSO modes stored in organization_sso_policies.mode.
 const (
 	OrganizationSSOModeDisabled = "disabled"
-	OrganizationSSOModeOptional = "optional"
 	OrganizationSSOModeRequired = "required"
 )
 
