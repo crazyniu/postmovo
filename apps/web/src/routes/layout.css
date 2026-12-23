@@ -77,6 +77,13 @@
 	}
 }
 
+/* No paragraph ends in a line of one word, or of one character in Chinese and Japanese. */
+@layer base {
+	p {
+		text-wrap: pretty;
+	}
+}
+
 /* One title size for every dialog and sheet. */
 [data-slot='dialog-title']:not(.sr-only),
 [data-slot='sheet-title']:not(.sr-only) {

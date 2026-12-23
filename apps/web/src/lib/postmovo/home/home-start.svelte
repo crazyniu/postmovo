@@ -157,7 +157,7 @@
 								<li>
 									<a
 										href={resolveAppPath(`/publications?channel=${encodeURIComponent(channel.id)}`)}
-										class="block rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+										class="flex items-center rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
 										title={destinationAccountLabel(channel)}
 									>
 										<SocialAccountAvatar
