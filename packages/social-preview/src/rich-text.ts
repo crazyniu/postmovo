@@ -65,6 +65,16 @@ const rules: Record<PreviewPlatformKey, RichTextRules> = {
   pinterest: {},
   reddit: { url: "full", markdownLink: true, mention: "reddit" },
   googlebusiness: {},
+  tumblr: { url: "full" },
+  nostr: { url: "full", hashtag: "all" },
+  whop: { url: "full", markdownLink: true },
+  twitch: { url: "full", mention: "x" },
+  kick: { url: "full", mention: "x" },
+  wordpress: { url: "full" },
+  devto: { url: "full", markdownLink: true },
+  hashnode: { url: "full", markdownLink: true },
+  listmonk: { url: "full", markdownLink: true },
+  dribbble: { url: "full" },
   unsupported: { url: "full" },
 };
 
