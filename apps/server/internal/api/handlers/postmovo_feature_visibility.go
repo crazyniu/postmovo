@@ -6,27 +6,26 @@ import (
 	"slices"
 
 	"github.com/danielgtaylor/huma/v2"
-	"github.com/uptrace/bun"
 
 	"github.com/openpost/backend/internal/api/middleware"
 )
 
-// FeatureVisibilityHandler tells clients which PostMovo feature areas the
-// current user may see. Features in the admin-only list are hidden from
-// everyone except the instance admin.
+// FeatureVisibilityHandler tells clients which PostMovo feature areas the app
+// offers. Features in the admin-only list are hidden from everyone, the
+// instance admin included: operators use the separate admin console, and in the
+// app they see what a customer sees.
 type FeatureVisibilityHandler struct {
-	db                *bun.DB
 	auth              middleware.Authenticator
 	adminOnlyFeatures []string
 }
 
-func NewFeatureVisibilityHandler(db *bun.DB, auth middleware.Authenticator, adminOnlyFeatures []string) *FeatureVisibilityHandler {
-	return &FeatureVisibilityHandler{db: db, auth: auth, adminOnlyFeatures: slices.Clone(adminOnlyFeatures)}
+func NewFeatureVisibilityHandler(auth middleware.Authenticator, adminOnlyFeatures []string) *FeatureVisibilityHandler {
+	return &FeatureVisibilityHandler{auth: auth, adminOnlyFeatures: slices.Clone(adminOnlyFeatures)}
 }
 
 type FeatureVisibilityResponse struct {
-	AdminOnly []string `json:"admin_only" doc:"Feature areas limited to the instance admin"`
-	Hidden    []string `json:"hidden" doc:"Feature areas hidden from the current user"`
+	AdminOnly []string `json:"admin_only" doc:"Feature areas whose API only the instance admin can use"`
+	Hidden    []string `json:"hidden" doc:"Feature areas the app hides"`
 }
 
 type FeatureVisibilityOutput struct {
@@ -38,8 +37,8 @@ func (h *FeatureVisibilityHandler) RegisterRoutes(api huma.API) {
 		OperationID: "get-feature-visibility",
 		Method:      http.MethodGet,
 		Path:        "/feature-visibility",
-		Summary:     "Get feature visibility for the current user",
-		Description: "Lists the feature areas limited to the instance admin and the ones hidden from the current user.",
+		Summary:     "Get feature visibility",
+		Description: "Lists the feature areas the app hides. Only the instance admin can use their API.",
 		Tags:        []string{tagAccounts},
 		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
 		Errors:      []int{401},
@@ -47,26 +46,12 @@ func (h *FeatureVisibilityHandler) RegisterRoutes(api huma.API) {
 }
 
 func (h *FeatureVisibilityHandler) get(ctx context.Context, _ *struct{}) (*FeatureVisibilityOutput, error) {
-	userID := middleware.GetUserID(ctx)
-	if userID == "" {
+	if middleware.GetUserID(ctx) == "" {
 		return nil, huma.Error401Unauthorized("unauthorized")
 	}
-	out := &FeatureVisibilityOutput{Body: FeatureVisibilityResponse{
-		AdminOnly: slices.Clone(h.adminOnlyFeatures),
-		Hidden:    []string{},
-	}}
-	if out.Body.AdminOnly == nil {
-		out.Body.AdminOnly = []string{}
-	}
-	if len(h.adminOnlyFeatures) == 0 {
-		return out, nil
-	}
-	isAdmin, err := isInstanceAdmin(ctx, h.db, userID)
-	if err != nil {
-		return nil, huma.Error500InternalServerError("failed to load user")
-	}
-	if !isAdmin {
-		out.Body.Hidden = slices.Clone(h.adminOnlyFeatures)
-	}
-	return out, nil
+	hidden := append([]string{}, h.adminOnlyFeatures...)
+	return &FeatureVisibilityOutput{Body: FeatureVisibilityResponse{
+		AdminOnly: hidden,
+		Hidden:    slices.Clone(hidden),
+	}}, nil
 }

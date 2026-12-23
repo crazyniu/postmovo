@@ -3024,8 +3024,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get feature visibility for the current user
-         * @description Lists the feature areas limited to the instance admin and the ones hidden from the current user.
+         * Get feature visibility
+         * @description Lists the feature areas the app hides. Only the instance admin can use their API.
          */
         get: operations["get-feature-visibility"];
         put?: never;
@@ -11526,9 +11526,9 @@ export interface components {
              * @example https://example.com/api/v1/schemas/FeatureVisibilityResponse.json
              */
             readonly $schema?: string;
-            /** @description Feature areas limited to the instance admin */
+            /** @description Feature areas whose API only the instance admin can use */
             admin_only: string[] | null;
-            /** @description Feature areas hidden from the current user */
+            /** @description Feature areas the app hides */
             hidden: string[] | null;
         };
         FediverseLoginInputBody: {

@@ -78,7 +78,7 @@ export type OptionalArea = {
 
 // Areas with a page of their own, in sidebar order. The other admin-only
 // features live inside settings or the composer.
-const adminAreaPages: OptionalArea[] = [
+const optionalAreaPages: OptionalArea[] = [
 	{ id: 'studio', href: '/prompts', icon: 'editors', label: () => m.nav_studio() },
 	{ id: 'automations', href: '/workflows', icon: 'repeat', label: () => m.nav_automations() },
 	{ id: 'messages', href: '/inbox/messages', icon: 'mail', label: () => m.common_messages() },
@@ -98,14 +98,11 @@ const adminAreaPages: OptionalArea[] = [
 	{ id: 'themes', href: '/themes', icon: 'appearance', label: () => m.theme_library_heading() }
 ];
 
-// Split the optional areas: released ones join the main navigation, the
-// rest stay in the instance admin's box.
-export function optionalAreas(adminOnly: readonly string[]) {
+// The optional areas this instance offers join the main navigation. The rest
+// appear for nobody in the app: operators work in the separate admin console.
+export function releasedAreas(adminOnly: readonly string[]): OptionalArea[] {
 	const limited = new Set(adminOnly);
-	return {
-		released: adminAreaPages.filter((area) => !limited.has(area.id)),
-		adminOnly: adminAreaPages.filter((area) => limited.has(area.id))
-	};
+	return optionalAreaPages.filter((area) => !limited.has(area.id));
 }
 
 const suggestedPlatforms = [

@@ -2,7 +2,7 @@ import { queryClient } from '#lib/query/client.ts';
 import { featureVisibilityQueryOptions } from './shell.ts';
 
 // PostMovo fork: Settings tabs that belong to an admin-only feature area.
-// They leave the Settings rail for people the area is hidden from.
+// They leave the Settings rail where the area is hidden.
 const settingsTabAreas = new Map<string, string>([
 	['channel-groups', 'social_sets'],
 	['branding', 'app_branding'],
@@ -10,7 +10,12 @@ const settingsTabAreas = new Map<string, string>([
 	['audit', 'audit_log'],
 	['schedule', 'organization_settings'],
 	['people', 'organization_settings'],
-	['ownership', 'organization_settings']
+	['ownership', 'organization_settings'],
+	['instance', 'instance_settings'],
+	['configuration', 'instance_settings'],
+	['ai-prompts', 'instance_settings'],
+	['users', 'instance_settings'],
+	['instance-audit', 'instance_settings']
 ]);
 
 export function settingsTabHidden(tab: string, hiddenAreas: readonly string[] | undefined) {

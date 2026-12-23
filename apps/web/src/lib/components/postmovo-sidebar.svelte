@@ -66,7 +66,7 @@
 		featureVisibilityQueryOptions,
 		channelAreaOf,
 		channelAreaPath,
-		optionalAreas,
+		releasedAreas,
 		postmovoNavigationPath,
 		type ChannelArea,
 		suggestedChannelPlatforms,
@@ -218,12 +218,7 @@
 		...featureVisibilityQueryOptions(),
 		enabled: !confined
 	}));
-	const areas = $derived(
-		visibility.data
-			? optionalAreas(visibility.data.admin_only ?? [])
-			: { released: [], adminOnly: [] }
-	);
-	const adminAreas = $derived(isInstanceAdmin ? areas.adminOnly : []);
+	const areas = $derived(visibility.data ? releasedAreas(visibility.data.admin_only ?? []) : []);
 
 	const workspaceName = $derived(workspace?.name ?? m.common_select_workspace());
 	const workspaceAvatar = $derived(getAuthenticatedMediaURL(workspace?.avatar_url.trim() ?? ''));
@@ -386,7 +381,7 @@
 						{/if}
 					</Sidebar.MenuItem>
 				{/each}
-				{#each areas.released as area (area.id)}
+				{#each areas as area (area.id)}
 					{@render areaLink(area, 'h-9 text-sm')}
 				{/each}
 			</Sidebar.Menu>
@@ -616,36 +611,6 @@
 						</div>
 					{/if}
 				</Sidebar.Group>
-			{/if}
-
-			{#if adminAreas.length > 0}
-				<div
-					class="mt-4 rounded-lg border border-dashed px-1 py-1.5 group-data-[collapsible=icon]:hidden"
-					data-testid="sidebar-admin-only"
-				>
-					<div class="px-2 pt-1 pb-1.5">
-						<p class="text-xs font-semibold">{m.postmovo_admin_only()}</p>
-						<p class="text-[11px] text-muted-foreground">{m.postmovo_admin_hidden()}</p>
-					</div>
-					<Sidebar.Menu class="gap-0.5">
-						{#each adminAreas as area (area.id)}
-							{@render areaLink(area, 'h-8 text-[13px]')}
-						{/each}
-						<Sidebar.MenuItem>
-							<Sidebar.MenuButton
-								class="h-8 text-[13px] [@media(pointer:coarse)]:h-11"
-								onclick={closeOnPhone}
-							>
-								{#snippet child({ props })}
-									<a {...props} href={resolveAppPath('/settings?tab=instance')}>
-										<ThemeIcon role="security" class="size-4" />
-										<span>{m.postmovo_admin_instance_settings()}</span>
-									</a>
-								{/snippet}
-							</Sidebar.MenuButton>
-						</Sidebar.MenuItem>
-					</Sidebar.Menu>
-				</div>
 			{/if}
 		</Sidebar.Content>
 
