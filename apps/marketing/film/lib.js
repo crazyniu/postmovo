@@ -43,7 +43,8 @@ export function put(
 ) {
 	// Near nothing, Chromium drops small shapes inside for good and the frames start to flicker.
 	const hidden = o <= 0.002 || (Math.abs(sx) < 0.03 && Math.abs(sy) < 0.03);
-	node.style.visibility = hidden ? 'hidden' : 'visible';
+	// Not `visible`: that would show a part inside a hidden box.
+	node.style.visibility = hidden ? 'hidden' : 'inherit';
 	if (hidden) return;
 	node.style.transform = `translate3d(${x}px,${y}px,${z}px) rotateX(${rx}deg) rotateY(${ry}deg) rotate(${r}deg) scale(${sx},${sy})`;
 	node.style.opacity = o;
