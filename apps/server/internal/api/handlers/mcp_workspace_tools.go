@@ -391,7 +391,7 @@ var mcpDocRegistry = []mcpDocEntry{
 	{Title: "Media library", Path: "/docs/guides/media-library", Snippet: "Upload, organize, reuse, and clean up workspace media.", Keywords: "media upload image video library attach organize"},
 	{Title: "Media limits", Path: "/docs/guides/media-limits", Snippet: "File types, sizes, durations and attachment counts per network.", Keywords: "media limits size duration format attachment count bytes"},
 	{Title: "Workspaces guide", Path: "/docs/guides/workspaces", Snippet: "Members, invites, client review and workspace separation.", Keywords: "workspaces teams roles members invites client review"},
-	{Title: "Settings", Path: "/docs/guides/settings", Snippet: "Profile, security, developer tokens, workspace, plan and appearance settings.", Keywords: "settings profile security passkeys 2fa developer tokens appearance theme plan"},
+	{Title: "Settings", Path: "/docs/guides/settings", Snippet: "Profile, security, developer tokens, workspace, plan and appearance settings.", Keywords: "settings profile security passkeys 2fa developer tokens appearance light dark plan"},
 	{Title: "Troubleshooting", Path: "/docs/guides/troubleshooting", Snippet: "Fix failed posts, disconnected accounts, and validation errors.", Keywords: "troubleshooting failed error fix retry validation disconnect"},
 	{Title: "Developers overview", Path: "/docs/automate", Snippet: "Choose the SDK, HTTP API, CLI, or n8n to automate PostMovo.", Keywords: "automate automation developers api cli sdk n8n program code"},
 	{Title: "HTTP API", Path: "/docs/automate/api", Snippet: "Create an API token and make your first request.", Keywords: "api rest http openapi tokens authentication"},

@@ -81,7 +81,7 @@ func TestAdminOnlyFeatureRoutesKeepAuthenticationFirst(t *testing.T) {
 }
 
 func TestAdminOnlyOperationMatchesPathTemplates(t *testing.T) {
-	all := []string{"themes", "app_branding", "links", "messages", "creative_tools", "stock_media"}
+	all := []string{"app_branding", "links", "messages", "creative_tools", "stock_media"}
 	for _, tc := range []struct {
 		method, path string
 		hidden       bool
@@ -97,17 +97,8 @@ func TestAdminOnlyOperationMatchesPathTemplates(t *testing.T) {
 		{http.MethodPost, "/publications/preview-text-card", false},
 		// Insights renders its share image through its own route.
 		{http.MethodPost, "/insights/share-card", false},
-		// The app still resolves its own theme and branding.
-		{http.MethodGet, "/themes/available", false},
-		{http.MethodGet, "/themes/resolved", false},
-		{http.MethodGet, "/theme-settings", false},
+		// The app still reads its own branding.
 		{http.MethodGet, "/app-branding/{workspace_id}", false},
-		{http.MethodGet, "/themes", true},
-		{http.MethodGet, "/themes/{id}/revisions", true},
-		{http.MethodPost, "/themes", true},
-		// Customers pick their workspace's theme; Theme Studio and the organization default stay closed.
-		{http.MethodPut, "/theme-assignments/{workspace_id}", false},
-		{http.MethodPut, "/theme-settings/organization", true},
 		{http.MethodPut, "/app-branding/{workspace_id}", true},
 	} {
 		require.Equal(t, tc.hidden, adminOnlyOperation(all, tc.method, tc.path), "%s %s", tc.method, tc.path)

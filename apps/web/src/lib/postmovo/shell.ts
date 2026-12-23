@@ -94,8 +94,7 @@ const optionalAreaPages: OptionalArea[] = [
 		href: '/media',
 		icon: 'media',
 		label: () => m.postmovo_admin_media_library()
-	},
-	{ id: 'themes', href: '/themes', icon: 'appearance', label: () => m.theme_library_heading() }
+	}
 ];
 
 // The optional areas this instance offers join the main navigation. The rest
@@ -142,7 +141,6 @@ const hiddenAreaRoutes = new Map<string, readonly string[]>([
 	['grow', ['/grow']],
 	['links', ['/analytics/links']],
 	['media_library', ['/media']],
-	['themes', ['/themes']],
 	['public_profiles', ['/u']]
 ]);
 
@@ -170,18 +168,23 @@ const replacedRoutes = new Map<string, string>([
 	['/analytics', insightsPath],
 	['/accounts', '/settings?tab=channels']
 ]);
-// Addresses of upstream's Studio editors, which PostMovo removed: old
-// bookmarks land on Publish instead of a missing page.
-const removedRoutes = [
-	'/studio',
-	'/image-editor',
-	'/video-editor',
-	'/quick-cut',
-	'/record',
-	'/templates'
-];
-export function isRemovedRoute(pathname: string): boolean {
-	return removedRoutes.some((route) => pathname === route || pathname.startsWith(`${route}/`));
+// Addresses of upstream pages that PostMovo removed, and where an old bookmark
+// lands instead of a missing page: Studio's editors on Publish, themes on the
+// light and dark switch.
+const removedRoutes = new Map<string, string>([
+	['/studio', '/publications'],
+	['/image-editor', '/publications'],
+	['/video-editor', '/publications'],
+	['/quick-cut', '/publications'],
+	['/record', '/publications'],
+	['/templates', '/publications'],
+	['/themes', '/settings?tab=preferences']
+]);
+export function removedRoutePath(pathname: string): string | null {
+	for (const [route, target] of removedRoutes) {
+		if (pathname === route || pathname.startsWith(`${route}/`)) return target;
+	}
+	return null;
 }
 export function replacedRoutePath(pathname: string, hidden: readonly string[]): string | null {
 	if (!hidden.length) return null;

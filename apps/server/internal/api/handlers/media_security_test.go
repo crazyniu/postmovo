@@ -158,7 +158,7 @@ func TestMediaUploadRequiresDecodedImagePixels(t *testing.T) {
 	var bmpData, tiffData bytes.Buffer
 	require.NoError(t, bmp.Encode(&bmpData, image.NewRGBA(image.Rect(0, 0, 2, 2))))
 	require.NoError(t, tiff.Encode(&tiffData, image.NewRGBA(image.Rect(0, 0, 2, 2)), nil))
-	avifData, err := os.ReadFile("../../services/themes/testdata/valid-rotated.avif")
+	avifData, err := os.ReadFile("testdata/valid-rotated.avif")
 	require.NoError(t, err)
 	avifConfig, _, err := image.DecodeConfig(bytes.NewReader(avifData))
 	require.NoError(t, err)

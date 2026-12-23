@@ -1,7 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import german from "../../apps/web/messages/de.json" with { type: "json" };
 import chinese from "../../apps/web/messages/zh.json" with { type: "json" };
-import { assignBuiltInTheme, createWorkspace, registerUser } from "../app/helpers.ts";
+import { createWorkspace, registerUser } from "../app/helpers.ts";
 
 function collectErrors(page: Page) {
   const errors: string[] = [];
@@ -81,42 +81,4 @@ test("the main pages open in another language and load no third one", async ({
   const all = scripts.join("\n");
   expect(all).toContain(chinese.common_retry);
   expect(all).not.toContain(german.app_error_title);
-});
-
-test("a reload starts in the workspace's own colors", async ({ baseURL, page, request }) => {
-  const { token } = await registerUser(request, "image-colors@example.com");
-  const workspace = await createWorkspace(request, token, "Image colors");
-  await assignBuiltInTheme(request, token, workspace.id, "flat-rose");
-  await signIn(page, token, baseURL);
-
-  // Every main color the page had while the sidebar was there.
-  await page.addInitScript(() => {
-    const seen: string[] = [];
-    Object.assign(window, { seenColors: seen });
-    const look = () => {
-      if (document.querySelector('[data-testid="sidebar-workspace-navigation"]')) {
-        const color = getComputedStyle(document.documentElement).getPropertyValue("--primary");
-        if (seen.at(-1) !== color) seen.push(color);
-      }
-      requestAnimationFrame(look);
-    };
-    look();
-  });
-  const root = page.locator("html");
-  await page.goto("/");
-  await expect(root).toHaveAttribute("data-theme-id", "flat-rose", { timeout: 30_000 });
-  const own = await root.evaluate((element) =>
-    getComputedStyle(element).getPropertyValue("--primary"),
-  );
-  await expect
-    .poll(() => page.evaluate(() => localStorage.getItem("postmovo.last-theme")))
-    .not.toBeNull();
-
-  const answered = page.waitForResponse((response) => response.url().includes("/themes/resolved"));
-  await page.reload();
-  await expect(page.getByTestId("sidebar-workspace-navigation")).toBeVisible({ timeout: 30_000 });
-  await answered;
-  await expect(root).toHaveAttribute("data-theme-source", "builtin");
-  await page.waitForLoadState("networkidle");
-  expect(await page.evaluate(() => Reflect.get(window, "seenColors"))).toEqual([own]);
 });

@@ -258,8 +258,6 @@ var reviewOnlyReachable = map[string]string{
 	"internal/api/handlers/workspace_access.go":        "defines requireReviewScope",
 	"internal/services/appbranding/images.go":          "the workspace's branding images, shown in the app shell",
 	"internal/services/appbranding/service.go":         "the workspace's effective branding, shown in the app shell",
-	"internal/services/themes/assets.go":               "fonts and images of the theme the workspace currently shows",
-	"internal/services/themes/assignments.go":          "the workspace's resolved theme",
 	"internal/services/workspaceaccess/access.go":      "defines LevelReview",
 }
 

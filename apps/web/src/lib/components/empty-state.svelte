@@ -12,7 +12,7 @@
 		  }
 		| {
 				icon?: never;
-				/** Semantic icon role resolved from the active organization theme */
+				/** Semantic icon role */
 				themeIconRole: ThemeIconRole;
 		  };
 

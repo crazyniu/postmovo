@@ -17,12 +17,12 @@ async function downloadedScriptBytes(page: Page): Promise<number> {
   );
 }
 
-test("Appearance does not download every settings panel", async ({ page, request }) => {
+test("Preferences does not download every settings panel", async ({ page, request }) => {
   const { token } = await registerUser(request, `settings-budget-${randomUUID()}@example.com`);
   await createWorkspace(request, token, "Settings performance");
   await authenticatePage(page, token);
-  await page.goto("/settings?tab=appearance");
-  await expect(page.locator("[data-theme-library-card]").first()).toBeVisible();
+  await page.goto("/settings?tab=preferences");
+  await expect(page.getByText("Appearance", { exact: true }).first()).toBeVisible();
   await page.waitForLoadState("networkidle");
   const scriptBytes = await downloadedScriptBytes(page);
   expect(scriptBytes).toBeGreaterThan(0);
@@ -37,8 +37,6 @@ test("login stays within its JavaScript budget with analytics disabled", async (
   // Decoded bytes make the budget independent of server compression settings.
   // Production message modules carry every locale's text, so finishing a
   // translation pass grows this page even though only one locale renders.
-  // The theme color validator loads only for custom themes; pulling it back
-  // into startup adds about 190 KB and fails this budget.
   expect(scriptBytes).toBeGreaterThan(0);
   expect(scriptBytes).toBeLessThan(1_150_000);
 });

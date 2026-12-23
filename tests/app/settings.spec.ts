@@ -14,7 +14,6 @@ import {
   createWorkspace,
   openComposerPlatformSettings,
   registerUser,
-  assignBuiltInTheme,
 } from "./helpers";
 import { readFile } from "node:fs/promises";
 
@@ -215,7 +214,7 @@ test.describe("app branding", () => {
   }) => {
     test.setTimeout(120_000);
     const { token } = await registerUser(request, `branding-${randomUUID()}@example.com`);
-    const workspace = await createWorkspace(request, token, "Branding studio");
+    await createWorkspace(request, token, "Branding studio");
     await authenticatePage(page, token);
     await page.goto("/settings?tab=branding");
     const name = page.getByLabel("Name shown in the app", { exact: true });
@@ -236,7 +235,6 @@ test.describe("app branding", () => {
     const logo = brand.locator("img");
     await expect(logo).toBeVisible();
     await expect(logo).toHaveAttribute("src", /\/app-branding\//);
-    await assignBuiltInTheme(request, token, workspace.id, "dither-orange");
     await page.reload();
     await expect(brand).toHaveAccessibleName("Studio Social home");
 

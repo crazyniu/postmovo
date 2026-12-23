@@ -20,8 +20,7 @@ and [DitherKit](https://ditherkit.com/). Canvas UI's `DitheredObject` and
 `RetroDither` Svelte wrappers and renderers were inspected. Its MIT + Commons
 Clause license restricts redistribution of components and ports; no Canvas UI
 code is included here. DitherKit's browser demo informed the pixel treatment;
-no application code or artwork was copied. `dither-field.svelte` is OpenPost's
-own geometric wave field, using the attributed Bayer thresholds above.
+no application code or artwork was copied.
 
 MIT License
 

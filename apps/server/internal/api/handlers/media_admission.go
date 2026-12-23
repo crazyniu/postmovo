@@ -23,11 +23,11 @@ import (
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/disintegration/imaging"
 	"github.com/gen2brain/avif"
+	"github.com/openpost/backend/internal/fontfile"
 	"github.com/openpost/backend/internal/mediacodec/ico"
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/services/medialifecycle"
 	"github.com/openpost/backend/internal/services/publicurl"
-	"github.com/openpost/backend/internal/services/themes"
 	"github.com/uptrace/bun"
 )
 
@@ -297,7 +297,7 @@ func validateBrandFontAsset(filename, declaredMimeType string, content []byte) e
 		}) {
 		return fmt.Errorf("brand font MIME type does not match the %s file", formatName)
 	}
-	if err := themes.ValidateFontContent(content, strings.TrimPrefix(extension, ".")); err != nil {
+	if err := fontfile.Validate(content, strings.TrimPrefix(extension, ".")); err != nil {
 		return fmt.Errorf("brand font content is not a valid %s file: %w", formatName, err)
 	}
 

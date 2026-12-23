@@ -448,7 +448,7 @@ test.describe("workflow approval links", () => {
     await expect(page).toHaveURL(second.href);
     await page.setViewportSize({ width: 1280, height: 844 });
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await expect(page.locator("html")).toHaveAttribute("data-theme-scheme", "light");
+    await expect(page.locator("html")).not.toHaveClass(/dark/);
     expect(requests.some((url) => url.includes(first.run.id))).toBe(true);
     expect(requests.some((url) => url.includes(second.run.id))).toBe(true);
     for (const fixture of fixtures) {

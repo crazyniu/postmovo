@@ -35,7 +35,6 @@ var AdminOnlyFeatureCatalog = []AdminOnlyFeature{
 	{ID: "media_library", Label: "Media library page"},
 	{ID: "creative_tools", Label: "Composer creative tools: memes, screenshot templates, camera and AI images"},
 	{ID: "stock_media", Label: "Free stock photos and videos in the media picker"},
-	{ID: "themes", Label: "Theme Studio: custom themes and the organization default theme (the built-in theme picker stays open)"},
 	{ID: "brand_kit", Label: "Workspace brand kit"},
 	{ID: "app_branding", Label: "Organization app branding"},
 	{ID: "sso", Label: "Organization single sign-on"},
@@ -57,7 +56,6 @@ var DefaultAdminOnlyFeatures = []string{
 	"messages",
 	"grow",
 	"creative_tools",
-	"themes",
 	"brand_kit",
 	"app_branding",
 	"sso",
@@ -66,6 +64,10 @@ var DefaultAdminOnlyFeatures = []string{
 	"organization_settings",
 	"instance_settings",
 }
+
+// retiredAdminOnlyFeatures were areas once and no longer exist. A saved list
+// that still names one stays valid; the name is dropped.
+var retiredAdminOnlyFeatures = []string{"themes"}
 
 func loadAdminOnlyFeatures() []string {
 	if !isEnvSet(AdminOnlyFeaturesEnv) {
@@ -102,7 +104,9 @@ func parseAdminOnlyFeatures(raw string) []string {
 	if len(features) == 1 && strings.EqualFold(features[0], adminOnlyFeaturesNone) {
 		return []string{}
 	}
-	return features
+	return slices.DeleteFunc(features, func(feature string) bool {
+		return slices.Contains(retiredAdminOnlyFeatures, feature)
+	})
 }
 
 func adminOnlyFeaturesBinding() managedSettingBinding {

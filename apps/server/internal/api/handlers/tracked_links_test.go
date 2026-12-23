@@ -12,15 +12,15 @@ import (
 
 func TestTrackedLinksHTTPScopesAndLifecycle(t *testing.T) {
 	t.Parallel()
-	e, db, api := newThemeTestServer(t)
-	RegisterTrackedLinkRoutes(api, db, themeTestAuthenticator{}, trackedlinks.Config{SharedHost: "opn.example.net", CNAME: "links.example.net", Hosted: true})
-	RegisterLinkReportRoutes(api, db, themeTestAuthenticator{})
+	e, db, api := newRoleTestServer(t)
+	RegisterTrackedLinkRoutes(api, db, roleTestAuthenticator{}, trackedlinks.Config{SharedHost: "opn.example.net", CNAME: "links.example.net", Hosted: true})
+	RegisterLinkReportRoutes(api, db, roleTestAuthenticator{})
 	root := "/api/v1/workspaces/workspace-1/links"
 	body := map[string]any{"request_id": "r1", "links": []map[string]any{{"destination": "https://studio.example.com/launch"}}}
 
-	require.Equal(t, http.StatusForbidden, themeRequestAs(t, e, "viewer-token", http.MethodPost, root, body).Code)
-	require.Equal(t, http.StatusForbidden, themeRequest(t, e, http.MethodPost, "/api/v1/workspaces/other/links", body).Code)
-	response := themeRequest(t, e, http.MethodPost, root, body)
+	require.Equal(t, http.StatusForbidden, roleRequestAs(t, e, "viewer-token", http.MethodPost, root, body).Code)
+	require.Equal(t, http.StatusForbidden, roleRequest(t, e, http.MethodPost, "/api/v1/workspaces/other/links", body).Code)
+	response := roleRequest(t, e, http.MethodPost, root, body)
 	require.Equal(t, http.StatusOK, response.Code, response.Body.String())
 	var created struct {
 		Links []trackedlinks.TrackedLink `json:"links"`
@@ -30,13 +30,13 @@ func TestTrackedLinksHTTPScopesAndLifecycle(t *testing.T) {
 	link := created.Links[0]
 
 	update := map[string]any{"destination": link.Destination, "title": "Launch", "revision": 1, "status": "paused"}
-	require.Equal(t, http.StatusForbidden, themeRequestAs(t, e, "viewer-token", http.MethodPatch, root+"/"+link.ID, update).Code)
-	response = themeRequest(t, e, http.MethodPatch, root+"/"+link.ID, update)
+	require.Equal(t, http.StatusForbidden, roleRequestAs(t, e, "viewer-token", http.MethodPatch, root+"/"+link.ID, update).Code)
+	response = roleRequest(t, e, http.MethodPatch, root+"/"+link.ID, update)
 	require.Equal(t, http.StatusOK, response.Code, response.Body.String())
-	require.Equal(t, http.StatusConflict, themeRequest(t, e, http.MethodPatch, root+"/"+link.ID, update).Code)
-	require.Equal(t, http.StatusNotFound, themeRequest(t, e, http.MethodPatch, root+"/missing", update).Code)
+	require.Equal(t, http.StatusConflict, roleRequest(t, e, http.MethodPatch, root+"/"+link.ID, update).Code)
+	require.Equal(t, http.StatusNotFound, roleRequest(t, e, http.MethodPatch, root+"/missing", update).Code)
 
-	response = themeRequestAs(t, e, "viewer-token", http.MethodGet, root+"/report?link_id="+link.ID, nil)
+	response = roleRequestAs(t, e, "viewer-token", http.MethodGet, root+"/report?link_id="+link.ID, nil)
 	require.Equal(t, http.StatusOK, response.Code, response.Body.String())
 	var report trackedlinks.TrackedLinkReport
 	require.NoError(t, json.Unmarshal(response.Body.Bytes(), &report))
@@ -44,31 +44,31 @@ func TestTrackedLinksHTTPScopesAndLifecycle(t *testing.T) {
 	require.Len(t, report.Versions, 2)
 	require.Equal(t, "paused", report.Versions[0].Status)
 	require.Equal(t, "active", report.Versions[1].Status)
-	require.Equal(t, http.StatusNotFound, themeRequest(t, e, http.MethodGet, root+"/report?link_id=missing", nil).Code)
-	require.Equal(t, http.StatusForbidden, themeRequest(t, e, http.MethodGet, "/api/v1/workspaces/other/links/report", nil).Code)
-	require.Equal(t, http.StatusBadRequest, themeRequest(t, e, http.MethodGet, root+"/report?days=3", nil).Code)
+	require.Equal(t, http.StatusNotFound, roleRequest(t, e, http.MethodGet, root+"/report?link_id=missing", nil).Code)
+	require.Equal(t, http.StatusForbidden, roleRequest(t, e, http.MethodGet, "/api/v1/workspaces/other/links/report", nil).Code)
+	require.Equal(t, http.StatusBadRequest, roleRequest(t, e, http.MethodGet, root+"/report?days=3", nil).Code)
 
 	claim := map[string]any{"action": "add", "hostname": "go.studio.example"}
-	require.Equal(t, http.StatusForbidden, themeRequestAs(t, e, "viewer-token", http.MethodPost, root+"/domains", claim).Code)
-	response = themeRequestAs(t, e, "workspace-admin-token", http.MethodPost, root+"/domains", claim)
+	require.Equal(t, http.StatusForbidden, roleRequestAs(t, e, "viewer-token", http.MethodPost, root+"/domains", claim).Code)
+	response = roleRequestAs(t, e, "workspace-admin-token", http.MethodPost, root+"/domains", claim)
 	require.Equal(t, http.StatusOK, response.Code, response.Body.String())
 
 	var library trackedlinks.TrackedLinkLibrary
-	response = themeRequestAs(t, e, "viewer-token", http.MethodGet, root+"?q=launch&limit=10", nil)
+	response = roleRequestAs(t, e, "viewer-token", http.MethodGet, root+"?q=launch&limit=10", nil)
 	require.Equal(t, http.StatusOK, response.Code, response.Body.String())
 	require.NoError(t, json.Unmarshal(response.Body.Bytes(), &library))
 	require.False(t, library.CanAdminister)
 	require.Len(t, library.Links, 1)
 	require.Equal(t, "paused", library.Links[0].Status)
 	require.NotContains(t, response.Body.String(), "openpost-verify=")
-	response = themeRequest(t, e, http.MethodGet, root, nil)
+	response = roleRequest(t, e, http.MethodGet, root, nil)
 	require.Contains(t, response.Body.String(), "openpost-verify=")
 
 	for format, prefix := range map[string]string{"png": "data:image/png;base64,", "svg": "data:image/svg+xml;base64,"} {
 		var code struct {
 			DataURL string `json:"data_url"`
 		}
-		response = themeRequestAs(t, e, "viewer-token", http.MethodGet, root+"/"+link.ID+"/qr?format="+format, nil)
+		response = roleRequestAs(t, e, "viewer-token", http.MethodGet, root+"/"+link.ID+"/qr?format="+format, nil)
 		require.Equal(t, http.StatusOK, response.Code, response.Body.String())
 		require.NoError(t, json.Unmarshal(response.Body.Bytes(), &code))
 		require.True(t, strings.HasPrefix(code.DataURL, prefix))

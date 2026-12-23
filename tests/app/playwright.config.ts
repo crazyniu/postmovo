@@ -71,7 +71,7 @@ export default defineConfig({
     : "list",
   use: {
     baseURL,
-    // Snapshot injection triggers script errors in sandboxed theme previews.
+    // Snapshots inject scripts into every frame and cause errors in sandboxed ones.
     trace: { mode: "retain-on-failure", snapshots: false, screenshots: true },
     screenshot: "only-on-failure",
   },

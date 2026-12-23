@@ -588,7 +588,7 @@ test.describe("cover handoff", () => {
     const cdp = await page.context().newCDPSession(page);
     {
       await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
-      await expect(page.locator("html")).toHaveAttribute("data-theme-scheme", "light");
+      await expect(page.locator("html")).not.toHaveClass(/dark/);
       {
         await page.setViewportSize({ width: 1440, height: 900 });
         await cdp.send("Emulation.setTouchEmulationEnabled", {
@@ -663,7 +663,7 @@ test.describe("cover handoff", () => {
     expect(result.segments[0].media.map((item: any) => item.id)).toEqual([setup.video.id]);
     {
       await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
-      await expect(page.locator("html")).toHaveAttribute("data-theme-scheme", "light");
+      await expect(page.locator("html")).not.toHaveClass(/dark/);
       {
         await page.setViewportSize({ width: 1440, height: 900 });
         await dialog

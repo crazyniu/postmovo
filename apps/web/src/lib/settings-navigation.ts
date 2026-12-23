@@ -13,7 +13,6 @@ export type SettingsLoadingVariant = 'profile' | 'cards' | 'list' | 'form';
  * - everyone: any signed-in member.
  * - workspace-editor: Workspace admins and editors (`can_edit`).
  * - workspace-admin: Workspace admins.
- * - workspace-theme: Workspace admins and Organization owners and admins.
  * - organization-admin: Organization owners and admins.
  * - organization-owner: owners of any Organization. Audit and Ownership list
  *   every Organization the person owns, so the current workspace's
@@ -24,7 +23,6 @@ export type SettingsDestinationAccess =
 	| 'everyone'
 	| 'workspace-editor'
 	| 'workspace-admin'
-	| 'workspace-theme'
 	| 'organization-admin'
 	| 'organization-owner'
 	| 'instance-admin';
@@ -83,7 +81,9 @@ const settingsDestinationDefinitions = [
 		group: 'you',
 		label: m.common_preferences,
 		loadingVariant: 'form',
-		access: 'everyone'
+		access: 'everyone',
+		// PostMovo fork: light and dark are the only appearance choice.
+		aliases: ['appearance']
 	},
 	{
 		id: 'notifications',
@@ -138,13 +138,6 @@ const settingsDestinationDefinitions = [
 		loadingVariant: 'form',
 		access: 'workspace-admin',
 		aliases: ['workspace', 'media']
-	},
-	{
-		id: 'appearance',
-		group: 'workspace',
-		label: m.common_appearance,
-		loadingVariant: 'cards',
-		access: 'workspace-theme'
 	},
 	{
 		id: 'schedule',
@@ -347,8 +340,6 @@ function meetsAccess(access: SettingsDestinationAccess, context: SettingsAccess)
 			return workspace.can_edit;
 		case 'workspace-admin':
 			return workspace.role === 'admin';
-		case 'workspace-theme':
-			return workspace.role === 'admin' || organizationAdmin;
 		case 'organization-admin':
 			return organizationAdmin;
 	}
@@ -482,7 +473,6 @@ export const settingsDestinationIcons = {
 	webhooks: 'swap',
 	plans: 'billing',
 	plan: 'billing',
-	appearance: 'appearance',
 	sso: 'key',
 	audit: 'history',
 	ownership: 'organization',

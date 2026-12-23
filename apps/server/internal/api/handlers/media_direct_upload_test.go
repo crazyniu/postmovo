@@ -249,7 +249,7 @@ func TestAPIWriteScopeRejectsUncataloguedLegacyMediaRoutes(t *testing.T) {
 func TestValidateBrandFontContent(t *testing.T) {
 	t.Parallel()
 
-	validWOFF2, err := os.ReadFile("../../services/themes/testdata/roboto-latin-400-normal.woff2")
+	validWOFF2, err := os.ReadFile("../../fontfile/testdata/roboto-latin-400-normal.woff2")
 	require.NoError(t, err)
 	validTTF, err := os.ReadFile("../../memes/catalog/fonts/NotoSans-Bold.ttf")
 	require.NoError(t, err)

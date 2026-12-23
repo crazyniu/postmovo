@@ -15,9 +15,9 @@ func TestCallerDependentResponsesArePrivateUnlessTheHandlerChooses(t *testing.T)
 	e.Use(PrivateResponsesByDefault())
 	ok := func(c echo.Context) error { return c.String(http.StatusOK, "audit,row") }
 	e.GET("/api/v1/organizations/:id/audit/export", ok)
-	e.GET("/api/v1/themes/resolved", func(c echo.Context) error {
+	e.GET("/api/v1/publications/preview", func(c echo.Context) error {
 		c.Response().Header().Set(echo.HeaderCacheControl, "private, max-age=60")
-		return c.String(http.StatusOK, "theme")
+		return c.String(http.StatusOK, "preview")
 	})
 	e.POST("/mcp", ok)
 	e.GET("/oauth/authorize", ok)
@@ -37,7 +37,7 @@ func TestCallerDependentResponsesArePrivateUnlessTheHandlerChooses(t *testing.T)
 	require.Equal(t, "private, no-cache", cacheControl(http.MethodGet, "/api/v1/organizations/o1/audit/export"))
 	require.Equal(t, "private, no-cache", cacheControl(http.MethodPost, "/mcp"))
 	require.Equal(t, "private, no-cache", cacheControl(http.MethodGet, "/oauth/authorize"))
-	require.Equal(t, "private, max-age=60", cacheControl(http.MethodGet, "/api/v1/themes/resolved"), "a handler's own policy wins")
+	require.Equal(t, "private, max-age=60", cacheControl(http.MethodGet, "/api/v1/publications/preview"), "a handler's own policy wins")
 	require.Equal(t, "public, max-age=31536000, immutable", cacheControl(http.MethodGet, "/_app/immutable/app.js"))
 	require.Empty(t, cacheControl(http.MethodGet, "/login"), "pages keep the web handler's policy")
 }

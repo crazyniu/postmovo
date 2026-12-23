@@ -409,13 +409,12 @@ var reviewOnlySweepReachable = map[string]string{
 	"delete-profile-avatar":               "the caller's own account, sessions or credentials; no workspace content",
 	"discover-oidc-provider":              "instance configuration or a public catalogue; the same for every signed-in user",
 	"get-account-deletion-impact":         "the caller's own account, sessions or credentials; no workspace content",
-	"get-app-branding":                    "the look of the workspace the client is working in: its theme and branding, no content",
+	"get-app-branding":                    "the name and logo of the workspace the client is working in, no content",
 	"get-plan-checkout-config":            "Paddle's public browser token and environment; public, no workspace content",
 	"get-referral":                        "the caller's own referral code and how many accounts joined through it; no workspace content",
 	"get-api-usage":                       "the caller's own API request counts and plan limits; no workspace content",
 	"list-app-clients":                    "the app clients the caller registered; no workspace content",
 	"create-app-client":                   "registers an OAuth client owned by the caller; it reaches a workspace only through a grant the caller could make anyway",
-	"resolve-theme":                       "the look of the workspace the client is working in: its theme and branding, no content",
 	"get-app-bootstrap":                   "app shell: the caller, their workspaces and the non-sensitive workspace settings",
 	"get-auth-configuration":              "instance configuration or a public catalogue; the same for every signed-in user",
 	"get-auth-session-state":              "the caller's own account, sessions or credentials; no workspace content",
@@ -439,7 +438,6 @@ var reviewOnlySweepReachable = map[string]string{
 	"list-api-tokens":                     "the caller's own account, sessions or credentials; no workspace content",
 	"list-assigned-publication-reviews":   "reviews assigned to the caller",
 	"list-auth-sessions":                  "the caller's own account, sessions or credentials; no workspace content",
-	"list-built-in-themes":                "instance configuration or a public catalogue; the same for every signed-in user",
 	"list-capabilities":                   "instance configuration or a public catalogue; the same for every signed-in user",
 	"list-external-app-installations":     "the caller's own account, sessions or credentials; no workspace content",
 	"list-linked-oidc-identities":         "the caller's own account, sessions or credentials; no workspace content",
@@ -484,14 +482,14 @@ finish-login-passkey finish-passkey-reauthentication finish-passkey-registration
 generate-series-post get-billing-checkout-config get-billing-status
 get-external-authorization-request get-link-preview get-organization-billing-status
 get-publication-angle-plan get-publication-discovery-run get-telegram-connection-progress
-get-theme-asset-content get-theme-revision get-totp-recovery-code-status get-x-messaging-readiness hide-comment ingest-diagnostics
+get-totp-recovery-code-status get-x-messaging-readiness hide-comment ingest-diagnostics
 issue-telegram-connection-code list-linkable-oidc-providers list-login-oidc-providers login
 logout-oidc-session mark-notifications-read plan-publication-angles queue-engagement-action
 reauthenticate-with-password register remove-passkey reply-to-comment request-password-reset
 resend-email-change resend-email-verification reset-password resume-billing-checkout
-retry-publication-build rollback-theme save-publication-option search-stock-media select-stock-media
+retry-publication-build save-publication-option search-stock-media select-stock-media
 set-conversation-state set-engagement-state start-oidc-identity-link start-oidc-reauthentication
 stop-x-messaging-subscription submit-diagnostics submit-feedback subscribe-x-messaging
-unlink-oidc-identity update-notification-preferences update-series-concept update-theme-draft
-upload-theme-asset verify-login-recovery-code verify-login-totp
+unlink-oidc-identity update-notification-preferences update-series-concept
+verify-login-recovery-code verify-login-totp
 `
