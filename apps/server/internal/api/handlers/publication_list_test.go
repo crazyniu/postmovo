@@ -3,6 +3,7 @@ package handlers
 import (
 	"context"
 	"fmt"
+	"strings"
 	"testing"
 	"time"
 
@@ -103,9 +104,15 @@ func TestActivityBucketsFollowEachDestination(t *testing.T) {
 		"half-failed":   {models.PublicationStatusFailed, models.RenditionStatusFailed, models.RenditionStatusScheduled},
 		"sent":          {models.PublicationStatusPublished, models.RenditionStatusPublished, models.RenditionStatusPublished},
 		"failed":        {models.PublicationStatusFailed, models.RenditionStatusFailed, models.RenditionStatusPublished},
+		"dismissed":     {models.PublicationStatusFailed, models.RenditionStatusFailed, models.RenditionStatusPublished},
+		"all-dismissed": {models.PublicationStatusFailed, models.RenditionStatusFailed, models.RenditionStatusFailed},
 		"draft-as-ever": {models.PublicationStatusDraft, models.RenditionStatusDraft, models.RenditionStatusDraft},
 	} {
-		_, err := db.NewInsert().Model(&models.Publication{ID: id, WorkspaceID: "studio", CreatedByID: "author", ContentProfile: models.ContentProfileShortText, Status: statuses[0], ScheduledAt: day, CreatedAt: day, UpdatedAt: day}).Exec(t.Context())
+		var dismissed time.Time
+		if strings.HasSuffix(id, "dismissed") {
+			dismissed = day
+		}
+		_, err := db.NewInsert().Model(&models.Publication{ID: id, WorkspaceID: "studio", CreatedByID: "author", ContentProfile: models.ContentProfileShortText, Status: statuses[0], ScheduledAt: day, FailureDismissedAt: dismissed, CreatedAt: day, UpdatedAt: day}).Exec(t.Context())
 		require.NoError(t, err)
 		for index, account := range []string{"a", "b"} {
 			_, err := db.NewInsert().Model(&models.Rendition{ID: id + account, PublicationID: id, SocialAccountID: account, TargetKey: account, Platform: "bluesky", Profile: "post", Status: statuses[index+1]}).Exec(t.Context())
@@ -115,7 +122,7 @@ func TestActivityBucketsFollowEachDestination(t *testing.T) {
 	h := &PublicationHandler{db: db}
 	for bucket, want := range map[string][]string{
 		"scheduled": {"waiting", "half-sent", "half-failed"},
-		"published": {"half-sent", "sent"},
+		"published": {"half-sent", "sent", "failed", "dismissed"},
 		"failed":    {"half-failed", "failed"},
 		"draft":     {"draft-as-ever"},
 	} {
@@ -128,6 +135,14 @@ func TestActivityBucketsFollowEachDestination(t *testing.T) {
 		require.ElementsMatch(t, want, ids, bucket)
 		require.Equal(t, len(want), list.TotalCount, bucket)
 	}
+	// Dismissing a failure takes only a post with nothing else to show off the calendar.
+	calendar, err := h.listPublicationsPage(t.Context(), &ListPublicationsInput{WorkspaceID: "studio", CalendarFrom: day.Format(time.RFC3339), CalendarBefore: day.AddDate(0, 0, 1).Format(time.RFC3339)}, "")
+	require.NoError(t, err)
+	shown := make([]string, 0, len(calendar.Body))
+	for _, post := range calendar.Body {
+		shown = append(shown, post.ID)
+	}
+	require.ElementsMatch(t, []string{"waiting", "half-sent", "half-failed", "sent", "failed", "dismissed", "draft-as-ever"}, shown)
 }
 
 func TestCalendarListsEachDestinationWindow(t *testing.T) {

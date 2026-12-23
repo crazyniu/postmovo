@@ -109,7 +109,7 @@
 		'flex w-full min-w-0 border bg-card text-start text-card-foreground transition-[border-color,box-shadow] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
 		look === 'cover'
 			? 'flex-col gap-1.5 rounded-xl p-1.5'
-			: 'flex-col gap-1.5 rounded-[10px] p-1 @min-[7.5rem]:flex-row @min-[7.5rem]:items-center @min-[7.5rem]:gap-2',
+			: 'flex-col gap-1.5 rounded-[10px] p-1 @min-[7.5rem]:flex-row @min-[7.5rem]:items-center @min-[9rem]:gap-2',
 		item.status === 'failed'
 			? 'border-destructive/70 hover:border-destructive'
 			: item.status === 'draft'
@@ -151,25 +151,30 @@
 			{/if}
 		</span>
 	{:else}
-		<PostCover
-			publication={item.publication}
-			renditions={item.renditions}
-			{words}
-			size="small"
-			faded={gone || item.status === 'draft'}
-			class={[
-				'h-9 w-full rounded-md @min-[7.5rem]:w-13 @min-[15rem]:h-14 @min-[15rem]:w-24',
-				gone && 'grayscale'
-			]
-				.filter(Boolean)
-				.join(' ')}
-		/>
+		<span class="relative block shrink-0">
+			<PostCover
+				publication={item.publication}
+				renditions={item.renditions}
+				{words}
+				size="small"
+				faded={gone || item.status === 'draft'}
+				class={[
+					'h-9 w-full rounded-md @min-[7.5rem]:w-11 @min-[9rem]:w-13 @min-[15rem]:h-14 @min-[15rem]:w-24',
+					gone && 'grayscale'
+				]
+					.filter(Boolean)
+					.join(' ')}
+			/>
+			{#if settled}
+				<span
+					class="absolute end-0.5 top-0.5 grid size-4 place-items-center rounded-full bg-card shadow-sm"
+					aria-hidden="true">{@render state()}</span
+				>
+			{/if}
+		</span>
 		<span class="flex min-w-0 flex-1 flex-col gap-1">
-			<span class="flex min-w-0 items-center justify-between gap-1">
-				{@render clock('text-xs leading-4')}
-				{@render state()}
-			</span>
-			<span class="flex min-w-0 items-center gap-1">
+			{@render clock('text-xs leading-4')}
+			<span class="flex min-w-0 items-center gap-1 overflow-hidden">
 				{@render networks('size-4 rounded-[4px]', 10)}
 				{@render tagDots(2)}
 			</span>

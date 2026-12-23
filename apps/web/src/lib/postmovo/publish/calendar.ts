@@ -24,6 +24,7 @@ type CalendarPublication<R extends CalendarRendition> = {
 	status?: string;
 	scheduled_at?: string;
 	actual_run_at?: string;
+	failure_dismissed_at?: string;
 	renditions?: R[] | null;
 };
 export type CalendarPost<P = Publication, R = Rendition> = {
@@ -123,7 +124,7 @@ export function shiftAnchor(anchor: string, mode: CalendarMode, step: number): s
 }
 
 function renditionStatus(
-	publication: { status?: string },
+	publication: { status?: string; failure_dismissed_at?: string },
 	rendition: CalendarRendition
 ): CalendarStatus | null {
 	// A draft with a date sits on the calendar until it is scheduled.
@@ -135,7 +136,8 @@ function renditionStatus(
 		case 'published':
 			return 'published';
 		case 'failed':
-			return 'failed';
+			// A dismissed failure leaves the calendar; the post's other channels stay.
+			return publication.failure_dismissed_at ? null : 'failed';
 		default:
 			return null;
 	}

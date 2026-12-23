@@ -204,7 +204,7 @@
 		);
 	}
 	const scheduledQuery = bucketQuery('scheduled', 100);
-	const draftQuery = bucketQuery('draft', 40);
+	const draftQuery = bucketQuery('draft', 100);
 	const publishedQuery = bucketQuery('published', 40);
 	const failedQuery = bucketQuery('failed', 40);
 	const slotsQuery = createQuery(() => ({
@@ -215,6 +215,8 @@
 	// The server lists posts by when they were made; the queue reads by when they
 	// go out, so it needs them all before the soonest is sure to be first.
 	$effect(() => loadWholeQueue(scheduledQuery));
+	// Approvals, the calendar's "No date" list and the filters look through all drafts.
+	$effect(() => loadWholeQueue(draftQuery));
 	function items(query: BucketQuery): Publication[] {
 		const seen = new Set<string>();
 		const list: Publication[] = [];
@@ -276,14 +278,14 @@
 	const tagged = (publication: Publication, list: PublishTab) =>
 		matchesPost(publication) &&
 		inDateRange(
-			tabDate(publication, list),
+			tabDate(publication, list, inChannel),
 			range,
 			new Date(now),
 			timeZone,
 			workspaceCtx.weekStartsOn
 		);
 	const inPickedChannels = (publication: Publication, list: PublishTab) =>
-		!channels || tabDestinations(publication.renditions ?? [], list).some(inChannel);
+		!channels || tabDestinations(publication, list).some(inChannel);
 	function selectTags(ids: string[]) {
 		setFilterParams({ tags: ids.join(',') });
 	}
@@ -358,11 +360,33 @@
 				)
 		);
 	});
+	// Filters look through the posts read so far. Sent reads on until they fill
+	// the page or nothing is left; "Load more" asks for as many again.
+	const sentStep = 20;
+	let sentWanted = $state(sentStep);
+	$effect(() => {
+		void [workspaceId, page.url.search, search];
+		sentWanted = sentStep;
+	});
+	const sentReading = $derived(
+		filtering &&
+			view === 'list' &&
+			tab === 'sent' &&
+			publishedQuery.hasNextPage &&
+			!publishedQuery.isFetchNextPageError &&
+			sent.length < sentWanted
+	);
+	$effect(() => {
+		if (sentReading && !publishedQuery.isFetching) void publishedQuery.fetchNextPage();
+	});
+	$effect(() => {
+		if (filtering && tab === 'sent') loadWholeQueue(failedQuery);
+	});
 	// Sent posts show their numbers from Insights, read from the oldest one on
 	// the page to today.
 	const sentFrom = $derived(
 		sent
-			.map((publication) => tabDate(publication, 'sent'))
+			.map((publication) => tabDate(publication, 'sent', inChannel))
 			.filter(Boolean)
 			.map((at) => dayInZone(at, timeZone))
 			.sort()[0] ?? ''
@@ -376,8 +400,10 @@
 			sort: 'newest',
 			limit: 100
 		}),
-		enabled: openWorkspaceId !== '' && view === 'list' && tab === 'sent' && sentFrom !== ''
+		enabled:
+			openWorkspaceId !== '' && view === 'list' && tab === 'sent' && sentFrom !== '' && !sentReading
 	}));
+	$effect(() => loadWholeQueue(numbersQuery));
 	const sentNumbers = $derived(numbersByRendition(numbersQuery.data?.pages ?? []));
 	function numbersOf(publication: Publication) {
 		return sumNumbers(
@@ -387,10 +413,15 @@
 	}
 
 	// One row or card per post, with what its chip and warning lines say. A tab
-	// speaks only of the channels it lists; elsewhere the row covers them all.
-	function toRow(publication: Publication, list?: PublishTab): PostRow<Publication> {
+	// speaks only of the channels it lists and the page shows, a calendar entry of
+	// its own; elsewhere the row covers them all.
+	function toRow(
+		publication: Publication,
+		list?: PublishTab,
+		entry?: Rendition[]
+	): PostRow<Publication> {
 		const all = publication.renditions ?? [];
-		const own = list ? tabDestinations(all, list) : all;
+		const own = entry ?? (list ? tabDestinations(publication, list).filter(inChannel) : all);
 		const renditions = own.length > 0 ? own : all;
 		const split = renditions.length < all.length;
 		const seen = new Set<string>();
@@ -409,8 +440,14 @@
 		const failedOne = renditions.find((rendition) => rendition.status === 'failed');
 		let state = publication.status;
 		if (failedOne) state = 'failed';
-		else if (split && list === 'sent') state = 'published';
-		else if (split && state === 'failed') state = 'scheduled';
+		else if (split) {
+			const shared = renditions[0]?.status;
+			if (
+				(shared === 'published' || shared === 'scheduled') &&
+				renditions.every((rendition) => rendition.status === shared)
+			)
+				state = shared;
+		}
 		const waiting = publication.status === 'draft' && awaitsApproval(publication);
 		const queuedHere = state === 'scheduled';
 		// Deleted from its network (#108): the post stays in Sent, marked so.
@@ -429,7 +466,7 @@
 					? m.postmovo_publish_finish_in({ platform: getPlatformName(handed.platform) })
 					: off || publicationStatusLabel(state),
 			tone: waiting || handed ? 'warning' : off ? 'neutral' : postTone(state),
-			at: list ? tabDate(publication, list) : postDate(publication),
+			at: list ? tabDate(publication, list, inChannel) : postDate(publication),
 			error: failedOne?.error_message ?? '',
 			warning: !queuedHere
 				? ''
@@ -442,20 +479,21 @@
 	}
 	const tabPosts = $derived(
 		tab === 'queue'
-			? sortPosts(queued, sort, (publication) => tabDate(publication, 'queue'))
+			? sortPosts(queued, sort, (publication) => tabDate(publication, 'queue', inChannel))
 			: tab === 'sent'
 				? [failed, sent].flatMap((posts) =>
-						sortPosts(posts, sort, (publication) => tabDate(publication, 'sent'))
+						sortPosts(posts, sort, (publication) => tabDate(publication, 'sent', inChannel))
 					)
 				: sortPosts(listedDrafts, sort)
 	);
 	const rows = $derived(tabPosts.map((publication) => toRow(publication, tab)));
 
-	const tabCounts = $derived<Record<PublishTab, number>>({
+	// A filtered Sent is counted once all of it is read.
+	const tabCounts = $derived<Record<PublishTab, number | undefined>>({
 		queue: filtering ? queued.length : total(scheduledQuery),
 		drafts: filtering ? drafts.length : total(draftQuery),
 		approvals: waitingApproval.length,
-		sent: filtering ? sent.length : total(publishedQuery)
+		sent: !filtering ? total(publishedQuery) : publishedQuery.hasNextPage ? undefined : sent.length
 	});
 	const tabs: { id: PublishTab; label: () => string }[] = [
 		{ id: 'queue', label: m.postmovo_publish_queue },
@@ -1040,7 +1078,10 @@
 				variant="outline"
 				size="sm"
 				disabled={query.isFetchingNextPage}
-				onclick={() => void query.fetchNextPage()}>{m.common_load_more()}</Button
+				onclick={() => {
+					if (query === publishedQuery) sentWanted = sent.length + sentStep;
+					void query.fetchNextPage();
+				}}>{m.common_load_more()}</Button
 			>
 		</div>
 	{/if}
@@ -1163,7 +1204,7 @@
 			onclick={() => void duplicate(publication)}
 			><ThemeIcon role="copy" class="size-4" />{m.common_duplicate()}</Button
 		>
-		{#if (publication.renditions ?? []).some((rendition) => rendition.status === 'failed')}
+		{#if publication.status === 'failed' && !publication.failure_dismissed_at}
 			<Button variant="ghost" size="sm" onclick={() => void dismissFailure(publication)}
 				>{m.common_dismiss()}</Button
 			>
@@ -1218,7 +1259,7 @@
 
 <!-- One post in the calendar's day drawer: the Posts grid's card. -->
 {#snippet calendarDayCard(item: CalendarGroup, open: () => void)}
-	{@const row = toRow(item.publication)}
+	{@const row = toRow(item.publication, undefined, item.renditions)}
 	<PostGridCard
 		publication={row.publication}
 		channels={row.channels}
@@ -1236,7 +1277,11 @@
 {/snippet}
 
 {#snippet emptyPosts()}
-	{#if filtered}
+	{#if sentReading}
+		<p class="py-10 text-center text-sm text-muted-foreground" role="status">
+			{m.common_loading()}
+		</p>
+	{:else if filtered}
 		<EmptyState
 			themeIconRole="search"
 			title={m.postmovo_posts_none_match()}

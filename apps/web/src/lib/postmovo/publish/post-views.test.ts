@@ -66,9 +66,12 @@ describe('post views', () => {
 			scheduled_at: '2026-12-20T09:00:00Z',
 			renditions: [sent, waits]
 		};
-		expect(tabDestinations([sent, waits, broke], 'queue')).toEqual([waits]);
-		expect(tabDestinations([sent, waits, broke], 'sent')).toEqual([sent, broke]);
-		expect(tabDestinations([sent, waits, broke], 'drafts')).toHaveLength(3);
+		const mixed = { renditions: [sent, waits, broke] };
+		expect(tabDestinations(mixed, 'queue')).toEqual([waits]);
+		expect(tabDestinations(mixed, 'sent')).toEqual([sent, broke]);
+		expect(tabDestinations(mixed, 'drafts')).toHaveLength(3);
+		const dismissed = { ...mixed, failure_dismissed_at: '2026-12-20T10:00:00Z' };
+		expect(tabDestinations(dismissed, 'sent')).toEqual([sent]);
 		expect(tabDate(post, 'queue')).toBe('2026-12-22T15:00:00Z');
 		expect(tabDate(post, 'sent')).toBe('2026-12-20T09:01:00Z');
 		expect(tabDate({ ...post, status: 'failed', renditions: [broke, waits] }, 'queue')).toBe(
@@ -83,6 +86,19 @@ describe('post views', () => {
 			later,
 			post
 		]);
+	});
+
+	it("dates a post on a channel's own page by that channel", () => {
+		const post = {
+			status: 'scheduled',
+			scheduled_at: '2026-12-20T09:00:00Z',
+			renditions: [
+				{ id: 'x', status: 'scheduled' },
+				{ id: 'ig', status: 'scheduled', schedule_override: '2026-12-22T15:00:00Z' }
+			]
+		};
+		expect(tabDate(post, 'queue')).toBe('2026-12-20T09:00:00Z');
+		expect(tabDate(post, 'queue', (channel) => channel.id === 'ig')).toBe('2026-12-22T15:00:00Z');
 	});
 
 	it('keeps the sending time of a post that waits in the TikTok inbox', () => {

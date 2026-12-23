@@ -73,6 +73,7 @@ type DatedPost = {
 	scheduled_at?: string;
 	actual_run_at?: string;
 	updated_at?: string;
+	failure_dismissed_at?: string;
 	renditions?:
 		| readonly {
 				status?: string;
@@ -115,13 +116,19 @@ export function postDate(publication: DatedPost): string {
 
 // Each channel of a post goes out at its own time, so one that was sent is
 // listed under Sent while the others still wait in the queue. A tab lists only
-// the channels that belong to it.
+// the channels that belong to it, and leaves out a failure someone dismissed.
 export function tabDestinations<R extends { status?: string }>(
-	destinations: readonly R[],
+	publication: { failure_dismissed_at?: string; renditions?: readonly R[] | null },
 	tab: PublishTab
 ): R[] {
+	const destinations = publication.renditions ?? [];
 	if (tab === 'queue') return destinations.filter(stillWaits);
-	if (tab === 'sent') return destinations.filter((destination) => !stillWaits(destination));
+	if (tab === 'sent')
+		return destinations.filter((destination) =>
+			destination.status === 'failed'
+				? !publication.failure_dismissed_at
+				: destination.status === 'published'
+		);
 	return [...destinations];
 }
 function stillWaits(destination: { status?: string }): boolean {
@@ -129,10 +136,15 @@ function stillWaits(destination: { status?: string }): boolean {
 }
 
 // The moment a tab lists a post under: in the queue when its next channel goes
-// out, under Sent when its last one so far did.
-export function tabDate(publication: DatedPost, tab: PublishTab): string {
+// out, under Sent when its last one so far did. `shown` keeps the channels the
+// page is narrowed to, so a channel's own page dates a post by that channel.
+export function tabDate<P extends DatedPost>(
+	publication: P,
+	tab: PublishTab,
+	shown: (destination: NonNullable<P['renditions']>[number]) => boolean = () => true
+): string {
 	const destinations = publication.renditions ?? [];
-	const own = tabDestinations(destinations, tab);
+	const own = tabDestinations(publication, tab).filter(shown);
 	if (own.length === 0 || own.length === destinations.length) return postDate(publication);
 	if (tab === 'queue') {
 		const times = own.map((destination) => renditionTime(publication, destination)).filter(Boolean);
