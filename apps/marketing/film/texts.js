@@ -22,6 +22,8 @@ export const texts = {
 		days: ['Mon 14', 'Tue 15', 'Wed 16', 'Thu 17', 'Fri 18'],
 		ask: 'Or just| ask your| assistant.',
 		assistants: '16 AI assistants, over MCP',
+		chat: 'New chat',
+		connected: 'PostMovo connected',
 		prompt: 'Schedule this week’s three Shorts, one a day at 6pm.',
 		reply: 'Done. All three are in your queue.',
 		planDays: ['Mon, 6:00 PM', 'Wed, 6:00 PM', 'Fri, 6:00 PM'],

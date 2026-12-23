@@ -72,8 +72,9 @@ if (cues) {
 	const file = path.join(out, `postmovo-${lang}.mp4`);
 	const run = (args) =>
 		new Promise((resolve, reject) => {
-			spawn(option('ffmpeg', 'ffmpeg'), args, { stdio: ['ignore', 'inherit', 'inherit'] }).on('exit', (code) =>
-				code === 0 ? resolve() : reject(new Error(`ffmpeg ended with ${code}`))
+			spawn(option('ffmpeg', 'ffmpeg'), args, { stdio: ['ignore', 'inherit', 'inherit'] }).on(
+				'exit',
+				(code) => (code === 0 ? resolve() : reject(new Error(`ffmpeg ended with ${code}`)))
 			);
 		});
 	await run([
@@ -81,7 +82,16 @@ if (cues) {
 		...(sound ? ['-i', sound] : []),
 		// The site's players expect BT.709, and the index at the front lets it start at once.
 		...['-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p'],
-		...['-c:v', 'libx264', '-preset', option('preset', 'slow'), '-crf', option('crf', '20'), '-profile:v', 'high'],
+		...[
+			'-c:v',
+			'libx264',
+			'-preset',
+			option('preset', 'slow'),
+			'-crf',
+			option('crf', '20'),
+			'-profile:v',
+			'high'
+		],
 		...['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709'],
 		...(sound ? ['-c:a', 'aac', '-b:a', '160k', '-shortest'] : []),
 		...['-movflags', '+faststart', file]

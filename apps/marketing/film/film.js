@@ -93,9 +93,7 @@ scene(0, 4.02, 'radial-gradient(1300px 800px at 50% 46%, #24114d 0%, #0e0e0e 72%
 		root
 	);
 	const lines = [...wires.children];
-	const tiles = spots.map((s) =>
-		el(`<div class="abs c">${tile(s.slug, s.size)}</div>`, root)
-	);
+	const tiles = spots.map((s) => el(`<div class="abs c">${tile(s.slug, s.size)}</div>`, root));
 	for (const [i, s] of spots.entries()) cue(s.at, 'pop', 0.35 + (i / spots.length) * 0.5);
 
 	const line = el(
@@ -114,20 +112,32 @@ scene(0, 4.02, 'radial-gradient(1300px 800px at 50% 46%, #24114d 0%, #0e0e0e 72%
 	return (t) => {
 		typed(text, T.post, t, typeAt, perSecond, { hold: 0.3 });
 		const toCard = seg(t, 1.8, 0.45, inOutExpo);
-		put(line, { x: W / 2, y: mix(H / 2, MID, toCard), s: mix(1 + t * 0.02, 0.34, toCard), o: 1 - seg(t, 1.98, 0.12, linear) });
+		put(line, {
+			x: W / 2,
+			y: mix(H / 2, MID, toCard),
+			s: mix(1 + t * 0.02, 0.34, toCard),
+			o: 1 - seg(t, 1.98, 0.12, linear)
+		});
 		const gone = seg(t, 3.62, 0.38, inExpo);
 		put(card, {
 			x: W / 2,
 			y: MID,
-			s: mix(1.7, 1, toCard) * mix(1, 0.05, gone) * (1 + Math.sin(t * 34) * 0.006 * seg(t, 2.6, 0.8, linear)),
+			s:
+				mix(1.7, 1, toCard) *
+				mix(1, 0.05, gone) *
+				(1 + Math.sin(t * 34) * 0.006 * seg(t, 2.6, 0.8, linear)),
 			o: seg(t, 1.94, 0.14, linear)
 		});
 		for (const [i, s] of spots.entries()) {
 			const inn = spring(t, s.at, 2.4, 8);
 			const shake = seg(t, 2.6, 1, linear) * 5;
 			put(tiles[i], {
-				x: mix(mix(W / 2, s.x, outExpo(clamp((t - s.at) / 0.5))), W / 2, gone) + Math.sin(t * 31 + i * 2) * shake,
-				y: mix(mix(MID, s.y, outExpo(clamp((t - s.at) / 0.5))), MID, gone) + Math.cos(t * 27 + i * 3) * shake,
+				x:
+					mix(mix(W / 2, s.x, outExpo(clamp((t - s.at) / 0.5))), W / 2, gone) +
+					Math.sin(t * 31 + i * 2) * shake,
+				y:
+					mix(mix(MID, s.y, outExpo(clamp((t - s.at) / 0.5))), MID, gone) +
+					Math.cos(t * 27 + i * 3) * shake,
 				s: inn * mix(1, 0.12, gone),
 				r: s.turn * inn + gone * 160,
 				o: t >= s.at ? 1 : 0
@@ -162,7 +172,13 @@ scene(4, 8, 'radial-gradient(1200px 760px at 50% 44%, #2b1263 0%, #0e0e0e 74%)',
 		root
 	);
 	const nameMark = name.firstElementChild;
-	const tag = headline(root, T.tagline, { size: 62, color: '#d9ccff', x: W / 2, y: 760, align: 'center' });
+	const tag = headline(root, T.tagline, {
+		size: 62,
+		color: '#d9ccff',
+		x: W / 2,
+		y: 760,
+		align: 'center'
+	});
 	const flood = el(
 		`<div class="abs c" style="width:300px;height:300px;border-radius:68px;background:#612bd3"></div>`,
 		root
@@ -199,7 +215,12 @@ scene(4, 8, 'radial-gradient(1200px 760px at 50% 44%, #2b1263 0%, #0e0e0e 74%)',
 		put(name, { x: 655, y: 392, o: aside > 0.4 ? 1 : 0 });
 		nameMark.style.transform = `translateX(${mix(-104, 0, seg(t, 5.25, 0.8))}%)`;
 		tag(t, 5.75);
-		put(flood, { x: mix(x, W / 2, flood01), y: mix(y, H / 2, flood01), s: mix(0.86, 9.5, flood01), o: t >= 7.3 ? 1 : 0 });
+		put(flood, {
+			x: mix(x, W / 2, flood01),
+			y: mix(y, H / 2, flood01),
+			s: mix(0.86, 9.5, flood01),
+			o: t >= 7.3 ? 1 : 0
+		});
 	};
 });
 
@@ -231,9 +252,36 @@ scene(8, 14.02, '#612bd3', (root) => {
 	const body = win.querySelector('.t');
 	const shot = win.querySelector('.shot');
 	const versions = [
-		{ slug: 'youtube', x: 890, y: 600, w: 500, ratio: 16 / 9, r: -5, note: T.noteYoutube, text: T.textYoutube },
-		{ slug: 'bluesky', x: 1288, y: 530, w: 400, ratio: 1, r: 2, note: T.noteBluesky, text: T.textBluesky },
-		{ slug: 'tiktok', x: 1672, y: 560, w: 370, ratio: 9 / 13, r: 6, note: T.noteTiktok, text: T.textTiktok }
+		{
+			slug: 'youtube',
+			x: 890,
+			y: 600,
+			w: 500,
+			ratio: 16 / 9,
+			r: -5,
+			note: T.noteYoutube,
+			text: T.textYoutube
+		},
+		{
+			slug: 'bluesky',
+			x: 1288,
+			y: 530,
+			w: 400,
+			ratio: 1,
+			r: 2,
+			note: T.noteBluesky,
+			text: T.textBluesky
+		},
+		{
+			slug: 'tiktok',
+			x: 1672,
+			y: 560,
+			w: 370,
+			ratio: 9 / 13,
+			r: 6,
+			note: T.noteTiktok,
+			text: T.textTiktok
+		}
 	];
 	const cards = versions.map((v) =>
 		el(
@@ -389,7 +437,10 @@ scene(14, 20.52, 'radial-gradient(1500px 900px at 50% 0%, #2b1263 0%, #0e0e0e 70
 		const leave = seg(t, 19.1, 0.7, inOut);
 		put(hand, {
 			x: mix(mix(1500, from.x + 170, come), to.x + 170, drag) + leave * 160,
-			y: mix(mix(900, from.y + 92, come), to.y + 92, drag) - Math.sin(drag * Math.PI) * 40 + leave * 260,
+			y:
+				mix(mix(900, from.y + 92, come), to.y + 92, drag) -
+				Math.sin(drag * Math.PI) * 40 +
+				leave * 260,
 			z: 90,
 			s: 1.1 - held * 0.14,
 			o: come * (1 - leave)
@@ -412,14 +463,18 @@ scene(20.5, 28.02, '#efe7ff', (root) => {
 	);
 	const more = headline(root, T.assistants, { size: 40, color: '#5a4690', x: 136, y: 916 });
 	const win = el(
-		`<div class="abs c win" style="width:930px;height:850px;padding:44px 46px;border-radius:36px">
-			<div style="display:flex;justify-content:flex-end"><div class="ask" style="max-width:640px;background:#612bd3;color:#fff;border-radius:30px 30px 8px 30px;padding:26px 32px;font-size:32px;line-height:1.32;letter-spacing:-.01em;min-height:94px"></div></div>
-			<div class="tool abs" style="left:46px;top:236px"><span class="pill" style="background:#f3edff;color:#4b1fb0;font-size:24px;padding:14px 24px 14px 16px"><svg class="spin" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#612bd3" stroke-width="3.2" stroke-linecap="round"><path d="M12 3a9 9 0 1 1-9 9"/></svg><span class="done" style="position:absolute;left:18px;width:28px;height:28px;border-radius:50%;background:#612bd3;display:grid;place-items:center">${tick(18)}</span>PostMovo · create_post ×3</span></div>
-			<p class="reply abs" style="left:48px;top:322px;font-size:32px;letter-spacing:-.01em"></p>
-			<div class="list"></div>
+		`<div class="abs c win" style="width:930px;height:870px;border-radius:36px">
+			<div class="abs" style="left:46px;width:838px;top:36px;display:flex;align-items:center;justify-content:space-between"><b style="font:700 30px Manrope;letter-spacing:-.02em">${T.chat}</b><span class="pill" style="background:#e9f8ef;color:#12703a;font-size:22px;padding:9px 18px 9px 15px"><span style="width:14px;height:14px;border-radius:50%;background:#16a34a"></span>${T.connected}</span></div>
+			<div class="write abs" style="left:46px;top:330px;width:838px;height:190px;border-radius:32px;border:2.5px solid #cbb6f7;background:#fbf9ff;box-shadow:0 24px 50px -30px rgb(60 20 140/.6)"><div class="typing" style="padding:30px 34px;font-size:34px;line-height:1.3;letter-spacing:-.01em"></div><span class="send abs" style="left:744px;top:96px;width:68px;height:68px;border-radius:50%;background:#612bd3;display:grid;place-items:center"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></span></div>
+			<div class="abs" style="left:46px;top:112px;width:838px;display:flex;justify-content:flex-end"><div class="ask" style="max-width:640px;transform-origin:100% 0;background:#612bd3;color:#fff;border-radius:30px 30px 8px 30px;padding:26px 32px;font-size:32px;line-height:1.32;letter-spacing:-.01em">${T.prompt}</div></div>
+			<div class="tool abs" style="left:46px;top:284px"><span class="pill" style="background:#f3edff;color:#4b1fb0;font-size:24px;padding:14px 24px 14px 16px"><svg class="spin" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#612bd3" stroke-width="3.2" stroke-linecap="round"><path d="M12 3a9 9 0 1 1-9 9"/></svg><span class="done" style="position:absolute;left:18px;width:28px;height:28px;border-radius:50%;background:#612bd3;display:grid;place-items:center">${tick(18)}</span>PostMovo · create_post ×3</span></div>
+			<p class="reply abs" style="left:48px;top:364px;font-size:32px;letter-spacing:-.01em"></p>
 		</div>`,
 		root
 	);
+	const write = win.querySelector('.write');
+	const typing = win.querySelector('.typing');
+	const sendKey = win.querySelector('.send');
 	const ask = win.querySelector('.ask');
 	const tool = win.querySelector('.tool');
 	const spin = win.querySelector('.spin');
@@ -431,7 +486,7 @@ scene(20.5, 28.02, '#efe7ff', (root) => {
 		{ slug: 'bluesky', img: pic(3), day: T.planDays[2] }
 	].map((item, i) =>
 		el(
-			`<div class="abs chip" style="left:46px;top:${398 + i * 134}px;width:838px;height:116px;padding:16px 20px;gap:22px;border-radius:24px"><img class="pic" src="${item.img}" style="width:84px;height:84px;border-radius:16px"><div style="flex:1"><b style="font-size:27px">${T.shorts[i]}</b><small style="font-size:22px;margin-top:4px">${item.day}</small></div>${tile(item.slug, 54, 'box-shadow:none;')}</div>`,
+			`<div class="abs chip" style="left:46px;top:${434 + i * 130}px;width:838px;height:114px;padding:16px 20px;gap:22px;border-radius:24px"><img class="pic" src="${item.img}" style="width:84px;height:84px;border-radius:16px"><div style="flex:1"><b style="font-size:27px">${T.shorts[i]}</b><small style="font-size:22px;margin-top:4px">${item.day}</small></div>${tile(item.slug, 54, 'box-shadow:none;')}</div>`,
 			win
 		)
 	);
@@ -454,8 +509,13 @@ scene(20.5, 28.02, '#efe7ff', (root) => {
 			rx: 2,
 			r: mix(5, 0, inn) - away * 5
 		});
-		typed(ask, T.prompt, t, 21.2, per, { hold: 0.05 });
-		put(tool, { y: mix(26, 0, seg(t, 23.05, 0.4)), o: seg(t, 23.05, 0.25, linear) });
+		// The request is typed in the box, then goes up as a message.
+		typed(typing, T.prompt, t, 21.2, per);
+		const sent = seg(t, 23, 0.4);
+		put(write, { y: mix(0, -190, sent), s: mix(1, 0.8, sent), o: 1 - seg(t, 23, 0.18, linear) });
+		put(sendKey, { s: 1 - 0.16 * Math.max(0, 1 - Math.abs(t - 22.97) / 0.09) });
+		put(ask, { y: mix(150, 0, sent), s: mix(0.86, 1, sent), o: seg(t, 23.03, 0.16, linear) });
+		put(tool, { y: mix(26, 0, seg(t, 23.3, 0.4)), o: seg(t, 23.3, 0.25, linear) });
 		spin.style.transform = `rotate(${(t - 23) * 420}deg)`;
 		spin.style.opacity = t < 24 ? 1 : 0;
 		put(done, { s: spring(t, 24, 2.6, 9) });
@@ -478,109 +538,128 @@ scene(20.5, 28.02, '#efe7ff', (root) => {
 });
 
 /* 6. Six o'clock: everything goes out (28 – 33) ----------------------------------------------------- */
-scene(28, 33.02, 'radial-gradient(1500px 900px at 50% 60%, #4a1aa8 0%, #1a0a3a 60%, #0e0e0e 100%)', (root) => {
-	const stars = Array.from({ length: 60 }, (_, i) =>
-		el(
-			`<div class="abs c" style="width:${3 + rand(i) * 5}px;height:${3 + rand(i) * 5}px;border-radius:50%;background:#cdb8ff"></div>`,
+scene(
+	28,
+	33.02,
+	'radial-gradient(1500px 900px at 50% 60%, #4a1aa8 0%, #1a0a3a 60%, #0e0e0e 100%)',
+	(root) => {
+		const stars = Array.from({ length: 60 }, (_, i) =>
+			el(
+				`<div class="abs c" style="width:${3 + rand(i) * 5}px;height:${3 + rand(i) * 5}px;border-radius:50%;background:#cdb8ff"></div>`,
+				root
+			)
+		);
+		const one = headline(root, T.onTime, { size: 120, x: W / 2, y: 118, align: 'center' });
+		const clock = el(
+			`<div class="abs c big" style="font-size:300px;font-variant-numeric:tabular-nums;display:flex;color:#fff"><span class="h" style="display:inline-block;overflow:hidden;height:330px;width:200px;text-align:center;position:relative"></span><span style="padding:0 6px">:</span><span class="m" style="display:inline-block;overflow:hidden;height:330px;width:380px;position:relative"></span></div>`,
 			root
-		)
-	);
-	const one = headline(root, T.onTime, { size: 120, x: W / 2, y: 118, align: 'center' });
-	const clock = el(
-		`<div class="abs c big" style="font-size:300px;font-variant-numeric:tabular-nums;display:flex;color:#fff"><span class="h" style="display:inline-block;overflow:hidden;height:330px;width:200px;text-align:center;position:relative"></span><span style="padding:0 6px">:</span><span class="m" style="display:inline-block;overflow:hidden;height:330px;width:380px;position:relative"></span></div>`,
-		root
-	);
-	const flip = (box, before, after) => {
-		const a = el(`<span style="position:absolute;inset:0;text-align:center">${before}</span>`, box);
-		const b = el(`<span style="position:absolute;inset:0;text-align:center">${after}</span>`, box);
-		return (p) => {
-			a.style.transform = `translateY(${-p * 110}%)`;
-			b.style.transform = `translateY(${(1 - p) * 110}%)`;
-		};
-	};
-	const hour = flip(clock.querySelector('.h'), '5', '6');
-	const minute = flip(clock.querySelector('.m'), '59', '00');
-	// The plane's way across the screen, and the networks it passes.
-	const path = (p) => ({
-		x: mix(-160, 2100, p),
-		y: 622 - Math.sin(p * Math.PI * 1.55 + 0.35) * 146
-	});
-	const wire = Array.from({ length: 121 }, (_, i) => path(i / 120));
-	const trailSvg = el(
-		`<svg class="fill" width="${W}" height="${H}"><path fill="none" stroke="#f0abfc" stroke-width="9" stroke-linecap="round" stroke-dasharray="4 24" d="M${wire.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('L')}"/></svg>`,
-		root
-	);
-	const stops = ['youtube', 'tiktok', 'bluesky', 'mastodon', 'discord', 'telegram', 'tumblr'].map(
-		(slug, i) => {
-			const p = 0.13 + i * 0.122;
-			const spot = path(p);
-			const y = spot.y + (i % 2 ? 128 : -128);
-			return {
-				p,
-				x: spot.x,
-				y,
-				node: el(`<div class="abs c">${tile(slug, 124)}</div>`, root),
-				sent: el(
-					`<div class="abs c"><span class="pill" style="background:#fff;color:#1d0f45;font-size:25px;padding:11px 22px 11px 13px;box-shadow:0 16px 30px -14px rgb(0 0 0/.6)"><span style="width:32px;height:32px;border-radius:50%;background:#16a34a;display:grid;place-items:center">${tick(20)}</span>${T.published}</span></div>`,
-					root
-				)
+		);
+		const flip = (box, before, after) => {
+			const a = el(
+				`<span style="position:absolute;inset:0;text-align:center">${before}</span>`,
+				box
+			);
+			const b = el(
+				`<span style="position:absolute;inset:0;text-align:center">${after}</span>`,
+				box
+			);
+			return (p) => {
+				a.style.transform = `translateY(${-p * 110}%)`;
+				b.style.transform = `translateY(${(1 - p) * 110}%)`;
 			};
+		};
+		const hour = flip(clock.querySelector('.h'), '5', '6');
+		const minute = flip(clock.querySelector('.m'), '59', '00');
+		// The plane's way across the screen, and the networks it passes.
+		const path = (p) => ({
+			x: mix(-160, 2100, p),
+			y: 622 - Math.sin(p * Math.PI * 1.55 + 0.35) * 146
+		});
+		const wire = Array.from({ length: 121 }, (_, i) => path(i / 120));
+		const trailSvg = el(
+			`<svg class="fill" width="${W}" height="${H}"><path fill="none" stroke="#f0abfc" stroke-width="9" stroke-linecap="round" stroke-dasharray="4 24" d="M${wire.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('L')}"/></svg>`,
+			root
+		);
+		const stops = ['youtube', 'tiktok', 'bluesky', 'mastodon', 'discord', 'telegram', 'tumblr'].map(
+			(slug, i) => {
+				const p = 0.13 + i * 0.122;
+				const spot = path(p);
+				const y = spot.y + (i % 2 ? 128 : -128);
+				return {
+					p,
+					x: spot.x,
+					y,
+					node: el(`<div class="abs c">${tile(slug, 124)}</div>`, root),
+					sent: el(
+						`<div class="abs c"><span class="pill" style="background:#fff;color:#1d0f45;font-size:25px;padding:11px 22px 11px 13px;box-shadow:0 16px 30px -14px rgb(0 0 0/.6)"><span style="width:32px;height:32px;border-radius:50%;background:#16a34a;display:grid;place-items:center">${tick(20)}</span>${T.published}</span></div>`,
+						root
+					)
+				};
+			}
+		);
+		const jet = el(`<div class="abs c">${plane(230)}</div>`, root);
+		const flight = (t) => inOut(clamp((t - 29.4) / 3)) * 0.55 + clamp((t - 29.4) / 3) * 0.45;
+		// The moment the plane passes a stop, found on the flight's own curve.
+		for (const stop of stops) {
+			let s = 29.4;
+			while (flight(s) < stop.p && s < 33) s += 1 / 120;
+			stop.at = s;
+			cue(s, 'ding', 0.45);
+			cue(s, 'pop', 0.6);
 		}
-	);
-	const jet = el(`<div class="abs c">${plane(230)}</div>`, root);
-	const flight = (t) => inOut(clamp((t - 29.4) / 3)) * 0.55 + clamp((t - 29.4) / 3) * 0.45;
-	// The moment the plane passes a stop, found on the flight's own curve.
-	for (const stop of stops) {
-		let s = 29.4;
-		while (flight(s) < stop.p && s < 33) s += 1 / 120;
-		stop.at = s;
-		cue(s, 'ding', 0.45);
-		cue(s, 'pop', 0.6);
+		[28, 28.25, 28.5, 28.75].forEach((s) => cue(s, 'tick', 0.9));
+		cue(29, 'thump', 1);
+		cue(29.3, 'fly', 1);
+		return (t) => {
+			stars.forEach((star, i) => {
+				const drift = (((rand(i) * W - (t - 28) * (30 + rand(i + 5) * 60)) % W) + W) % W;
+				put(star, { x: drift, y: rand(i + 77) * H, o: 0.25 + rand(i + 3) * 0.5 });
+			});
+			const turn = seg(t, 28.92, 0.42, inOutExpo);
+			hour(turn);
+			minute(turn);
+			const small = seg(t, 29.25, 0.7, inOutExpo);
+			put(clock, {
+				x: W / 2,
+				y: mix(520, 990, small),
+				s:
+					mix(mix(0.92, 1, seg(t, 28, 0.8)), 0.3, small) *
+					(1 + 0.05 * (1 - seg(t, 29, 0.35)) * (t > 29 ? 1 : 0)),
+				o: seg(t, 28, 0.2, linear)
+			});
+			one(t, 29.35);
+			const p = flight(t);
+			const here = path(p);
+			const next = path(p + 0.01);
+			const angle = (Math.atan2(next.y - here.y, next.x - here.x) * 180) / Math.PI;
+			put(jet, {
+				x: here.x,
+				y: here.y,
+				r: angle - 8 + Math.sin(t * 9) * 2,
+				s: 1.06,
+				o: t > 29.35 ? 1 : 0
+			});
+			trailSvg.style.clipPath = `inset(0 ${clamp(1 - (here.x - 40) / W) * 100}% 0 0)`;
+			for (const [i, stop] of stops.entries()) {
+				const near = seg(t, 29.2 + i * 0.05, 0.5);
+				const lit = spring(t, stop.at, 2.4, 7);
+				put(stop.node, {
+					x: stop.x,
+					y: stop.y + (1 - near) * 60,
+					s: near * mix(0.78, 1, lit),
+					o: near * mix(0.35, 1, clamp(lit))
+				});
+				put(stop.sent, {
+					x: stop.x,
+					y: stop.y + (i % 2 ? 104 : -104),
+					s: lit,
+					o: t >= stop.at ? 1 : 0
+				});
+			}
+			root.style.opacity = 1;
+		};
 	}
-	[28, 28.25, 28.5, 28.75].forEach((s) => cue(s, 'tick', 0.9));
-	cue(29, 'thump', 1);
-	cue(29.3, 'fly', 1);
-	return (t) => {
-		stars.forEach((star, i) => {
-			const drift = ((rand(i) * W - (t - 28) * (30 + rand(i + 5) * 60)) % W + W) % W;
-			put(star, { x: drift, y: rand(i + 77) * H, o: 0.25 + rand(i + 3) * 0.5 });
-		});
-		const turn = seg(t, 28.92, 0.42, inOutExpo);
-		hour(turn);
-		minute(turn);
-		const small = seg(t, 29.25, 0.7, inOutExpo);
-		put(clock, {
-			x: W / 2,
-			y: mix(520, 990, small),
-			s: mix(mix(0.92, 1, seg(t, 28, 0.8)), 0.3, small) * (1 + 0.05 * (1 - seg(t, 29, 0.35)) * (t > 29 ? 1 : 0)),
-			o: seg(t, 28, 0.2, linear)
-		});
-		one(t, 29.35);
-		const p = flight(t);
-		const here = path(p);
-		const next = path(p + 0.01);
-		const angle = (Math.atan2(next.y - here.y, next.x - here.x) * 180) / Math.PI;
-		put(jet, { x: here.x, y: here.y, r: angle - 8 + Math.sin(t * 9) * 2, s: 1.06, o: t > 29.35 ? 1 : 0 });
-		trailSvg.style.clipPath = `inset(0 ${clamp(1 - (here.x - 40) / W) * 100}% 0 0)`;
-		for (const [i, stop] of stops.entries()) {
-			const near = seg(t, 29.2 + i * 0.05, 0.5);
-			const lit = spring(t, stop.at, 2.4, 7);
-			put(stop.node, {
-				x: stop.x,
-				y: stop.y + (1 - near) * 60,
-				s: near * mix(0.78, 1, lit),
-				o: near * mix(0.35, 1, clamp(lit))
-			});
-			put(stop.sent, {
-				x: stop.x,
-				y: stop.y + (i % 2 ? 104 : -104),
-				s: lit,
-				o: t >= stop.at ? 1 : 0
-			});
-		}
-		root.style.opacity = 1;
-	};
-});
+);
 
 /* 7. Comments answered, numbers read (33 – 40) ------------------------------------------------------- */
 scene(33, 40.02, '#0e0e0e', (root) => {
@@ -654,7 +733,12 @@ scene(33, 40.02, '#0e0e0e', (root) => {
 		put(pink, {});
 		one(t, 33.1, 36.3);
 		const inn = seg(t, 33, 0.8);
-		put(inbox, { x: mix(2350, 1365, inn), y: 540 + Math.sin(t * 1.4) * 5, ry: mix(-36, -8, inn) + (t - 33) * 1.1, rx: 3 });
+		put(inbox, {
+			x: mix(2350, 1365, inn),
+			y: 540 + Math.sin(t * 1.4) * 5,
+			ry: mix(-36, -8, inn) + (t - 33) * 1.1,
+			rx: 3
+		});
 		people.forEach((node, i) => {
 			const p = spring(t, 33.5 + i * 0.25, 2, 8);
 			put(node, { x: (1 - p) * 160, o: seg(t, 33.5 + i * 0.25, 0.15, linear), s: mix(0.92, 1, p) });
@@ -672,9 +756,17 @@ scene(33, 40.02, '#0e0e0e', (root) => {
 		two(t, 36.85, 39.5);
 		const come = seg(t, 36.6, 0.9);
 		const away = seg(t, 39.5, 0.5, inExpo);
-		put(graph, { x: mix(2500, 1330, come), y: 540 + Math.sin(t * 1.4) * 5 + away * 1300, ry: mix(-36, -8, come) + (t - 36.6) * 1.1, rx: 3, o: come > 0 ? 1 : 0 });
+		put(graph, {
+			x: mix(2500, 1330, come),
+			y: 540 + Math.sin(t * 1.4) * 5 + away * 1300,
+			ry: mix(-36, -8, come) + (t - 36.6) * 1.1,
+			rx: 3,
+			o: come > 0 ? 1 : 0
+		});
 		numbers.forEach((node, i) => {
-			node.textContent = Math.round(goals[i] * seg(t, 37.1 + i * 0.1, 1.3)).toLocaleString(T.locale);
+			node.textContent = Math.round(goals[i] * seg(t, 37.1 + i * 0.1, 1.3)).toLocaleString(
+				T.locale
+			);
 		});
 		const drawn = seg(t, 37.1, 1.4, inOut);
 		open.setAttribute('width', drawn * 900 + 0.01);
@@ -685,83 +777,113 @@ scene(33, 40.02, '#0e0e0e', (root) => {
 		dot.setAttribute('cy', mix(points[i][1], points[i + 1][1], f * f * (3 - 2 * f)));
 		dot.style.opacity = drawn > 0.04 ? 1 : 0;
 		const top = spring(t, 38.5, 2.2, 8);
-		put(best, { x: 1560, y: mix(560, 500, top) + Math.sin(t * 1.4) * 5 + away * 1300, s: top, r: mix(8, -3, top), o: t >= 38.5 ? 1 : 0 });
+		put(best, {
+			x: 1560,
+			y: mix(560, 500, top) + Math.sin(t * 1.4) * 5 + away * 1300,
+			s: top,
+			r: mix(8, -3, top),
+			o: t >= 38.5 ? 1 : 0
+		});
 	};
 });
 
 /* 8. Every channel around the mark (40 – 46) ----------------------------------------------------------- */
-scene(40, LENGTH + 1, 'radial-gradient(1300px 900px at 50% 45%, #3a1487 0%, #160a30 55%, #0e0e0e 100%)', (root) => {
-	// The channels run round the edge of the picture on a rounded track, evenly spaced, so the
-	// middle stays free for the words.
-	const [halfW, halfH, bend] = [862, 446, 150];
-	const straight = [2 * (halfW - bend), 2 * (halfH - bend)];
-	const arc = (Math.PI / 2) * bend;
-	const whole = 2 * (straight[0] + straight[1]) + 4 * arc;
-	const track = (share) => {
-		let d = (((share % 1) + 1) % 1) * whole;
-		for (const [side, length] of [straight[0], straight[1], straight[0], straight[1]].entries()) {
-			// Each side in turn: along its straight part, then round the corner after it.
-			const [dx, dy] = [[1, 0], [0, 1], [-1, 0], [0, -1]][side];
-			const [cx, cy] = [[1, -1], [1, 1], [-1, 1], [-1, -1]][side].map((v, k) => v * ((k ? halfH : halfW) - bend));
-			if (d < length) return { x: cx - dx * (length - d) + dy * bend, y: cy - dy * (length - d) - dx * bend };
-			d -= length;
-			if (d < arc) {
-				const turn = -Math.PI / 2 + side * (Math.PI / 2) + d / bend;
-				return { x: cx + Math.cos(turn) * bend, y: cy + Math.sin(turn) * bend };
+scene(
+	40,
+	LENGTH + 1,
+	'radial-gradient(1300px 900px at 50% 45%, #3a1487 0%, #160a30 55%, #0e0e0e 100%)',
+	(root) => {
+		// The channels run round the edge of the picture on a rounded track, evenly spaced, so the
+		// middle stays free for the words.
+		const [halfW, halfH, bend] = [862, 446, 150];
+		const straight = [2 * (halfW - bend), 2 * (halfH - bend)];
+		const arc = (Math.PI / 2) * bend;
+		const whole = 2 * (straight[0] + straight[1]) + 4 * arc;
+		const track = (share) => {
+			let d = (((share % 1) + 1) % 1) * whole;
+			for (const [side, length] of [straight[0], straight[1], straight[0], straight[1]].entries()) {
+				// Each side in turn: along its straight part, then round the corner after it.
+				const [dx, dy] = [
+					[1, 0],
+					[0, 1],
+					[-1, 0],
+					[0, -1]
+				][side];
+				const [cx, cy] = [
+					[1, -1],
+					[1, 1],
+					[-1, 1],
+					[-1, -1]
+				][side].map((v, k) => v * ((k ? halfH : halfW) - bend));
+				if (d < length)
+					return { x: cx - dx * (length - d) + dy * bend, y: cy - dy * (length - d) - dx * bend };
+				d -= length;
+				if (d < arc) {
+					const turn = -Math.PI / 2 + side * (Math.PI / 2) + d / bend;
+					return { x: cx + Math.cos(turn) * bend, y: cy + Math.sin(turn) * bend };
+				}
+				d -= arc;
 			}
-			d -= arc;
-		}
-		return { x: 0, y: 0 };
-	};
-	const around = channels.map((channel, i) => ({
-		share: i / channels.length,
-		at: 40 + i * 0.03,
-		node: el(`<div class="abs c">${tile(channel.slug, 104)}</div>`, root)
-	}));
-	const shade = el(
-		`<div class="abs c" style="width:1500px;height:700px;background:radial-gradient(closest-side,rgb(20 8 48/.96) 40%,rgb(20 8 48/0))"></div>`,
-		root
-	);
-	const lockup = el(
-		`<div class="abs c" style="display:flex;align-items:center;gap:44px">${logo(170)}<svg viewBox="${wordmark.viewBox}" style="width:640px;overflow:visible"><path fill="#fff" d="${wordmark.post}"/><path fill="#a57bff" d="${wordmark.movo}"/></svg></div>`,
-		root
-	);
-	const line = headline(root, T.end, { size: 78, x: W / 2, y: 556, align: 'center' });
-	const button = el(
-		`<div class="abs c"><span class="pill" style="background:#fff;color:#1d0f45;font:750 44px Manrope;letter-spacing:-.03em;padding:26px 54px">postmovo.com</span></div>`,
-		root
-	);
-	const free = el(
-		`<div class="abs c" style="font-size:31px;color:#d9ccff;white-space:nowrap">${T.free}</div>`,
-		root
-	);
-	const small = el(
-		`<div class="abs c" style="font-size:21px;color:#a597cc;white-space:nowrap">${T.fine}</div>`,
-		root
-	);
-	cue(40, 'impact', 1);
-	cue(41, 'whoosh', 0.4);
-	cue(42, 'pop', 0.8);
-	return (t) => {
-		for (const [i, spot] of around.entries()) {
-			const p = seg(t, spot.at, 1.2, (v) => outBack(v, 1.1));
-			const spotNow = track(spot.share + (t - 40) * 0.012 - (1 - clamp(p)) * 0.16);
-			put(spot.node, {
-				x: W / 2 + spotNow.x * p,
-				y: H / 2 + spotNow.y * p,
-				s: mix(0.2, 1, clamp(p)),
-				o: seg(t, spot.at, 0.2, linear),
-				r: Math.sin(t * 1.2 + i) * 4
+			return { x: 0, y: 0 };
+		};
+		const around = channels.map((channel, i) => ({
+			share: i / channels.length,
+			at: 40 + i * 0.03,
+			node: el(`<div class="abs c">${tile(channel.slug, 104)}</div>`, root)
+		}));
+		const shade = el(
+			`<div class="abs c" style="width:1500px;height:700px;background:radial-gradient(closest-side,rgb(20 8 48/.96) 40%,rgb(20 8 48/0))"></div>`,
+			root
+		);
+		const lockup = el(
+			`<div class="abs c" style="display:flex;align-items:center;gap:44px">${logo(170)}<svg viewBox="${wordmark.viewBox}" style="width:640px;overflow:visible"><path fill="#fff" d="${wordmark.post}"/><path fill="#a57bff" d="${wordmark.movo}"/></svg></div>`,
+			root
+		);
+		const line = headline(root, T.end, { size: 78, x: W / 2, y: 556, align: 'center' });
+		const button = el(
+			`<div class="abs c"><span class="pill" style="background:#fff;color:#1d0f45;font:750 44px Manrope;letter-spacing:-.03em;padding:26px 54px">postmovo.com</span></div>`,
+			root
+		);
+		const free = el(
+			`<div class="abs c" style="font-size:31px;color:#d9ccff;white-space:nowrap">${T.free}</div>`,
+			root
+		);
+		const small = el(
+			`<div class="abs c" style="font-size:26px;color:#b9abdf;white-space:nowrap">${T.fine}</div>`,
+			root
+		);
+		cue(40, 'impact', 1);
+		cue(41, 'whoosh', 0.4);
+		cue(42, 'pop', 0.8);
+		return (t) => {
+			for (const [i, spot] of around.entries()) {
+				const p = seg(t, spot.at, 1.2, (v) => outBack(v, 1.1));
+				const spotNow = track(spot.share + (t - 40) * 0.012 - (1 - clamp(p)) * 0.16);
+				put(spot.node, {
+					x: W / 2 + spotNow.x * p,
+					y: H / 2 + spotNow.y * p,
+					s: mix(0.2, 1, clamp(p)),
+					o: seg(t, spot.at, 0.2, linear),
+					r: Math.sin(t * 1.2 + i) * 4
+				});
+			}
+			put(shade, { x: W / 2, y: H / 2 + 10, o: seg(t, 40.3, 0.6, linear) });
+			put(lockup, {
+				x: W / 2,
+				y: mix(520, 372, seg(t, 40.8, 0.8, inOutExpo)),
+				s: spring(t, 40.05, 1.7, 7)
 			});
-		}
-		put(shade, { x: W / 2, y: H / 2 + 10, o: seg(t, 40.3, 0.6, linear) });
-		put(lockup, { x: W / 2, y: mix(520, 372, seg(t, 40.8, 0.8, inOutExpo)), s: spring(t, 40.05, 1.7, 7) });
-		line(t, 41.05);
-		put(button, { x: W / 2, y: 694, s: spring(t, 42, 2, 8) * (1 + Math.sin((t - 42) * Math.PI * 2) * 0.012) });
-		put(free, { x: W / 2, y: mix(822, 802, seg(t, 42.4, 0.6)), o: seg(t, 42.4, 0.5, linear) });
-		put(small, { x: W / 2, y: 862, o: seg(t, 42.6, 0.6, linear) });
-	};
-});
+			line(t, 41.05);
+			put(button, {
+				x: W / 2,
+				y: 694,
+				s: spring(t, 42, 2, 8) * (1 + Math.sin((t - 42) * Math.PI * 2) * 0.012)
+			});
+			put(free, { x: W / 2, y: mix(822, 802, seg(t, 42.4, 0.6)), o: seg(t, 42.4, 0.5, linear) });
+			put(small, { x: W / 2, y: 866, o: seg(t, 42.6, 0.6, linear) });
+		};
+	}
+);
 
 window.film = { length: LENGTH, cues: cues.sort((a, b) => a.at - b.at) };
 window.draw = (t) => {
