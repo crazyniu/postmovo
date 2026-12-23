@@ -21,7 +21,7 @@ You need a public account. Instagram lets [anyone with a public account](https:/
 4. Turn on **Schedule this post** and choose the date and time.
 5. Go back and tap **Schedule**.
 
-Waiting posts are under **Scheduled content** in the menu on your profile. There you can move one, post it now or delete it.
+Waiting posts are under **Scheduled content** in the menu on your profile. There you can move one, post it now or delete it. If one did not go out, look at [the usual causes](/blog/instagram-scheduled-post-not-posting).
 
 Instagram accepts [up to 25 scheduled posts a day, up to 30 days ahead](https://help.instagram.com/439971288310029). Posts with product tags, collab posts, paid partnerships and fundraisers cannot be scheduled in the app. A [collab post](/blog/instagram-collab-posts) can wait in PostMovo instead, with the invite already filled in.
 

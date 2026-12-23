@@ -66,7 +66,7 @@ If you use another free tool now, schedule each post in only one of the two.
 
 ## Free schedulers built into the networks
 
-These cost nothing, get new formats first, and nothing can disconnect.
+These cost nothing, get new formats first, and nothing can disconnect. For Meta's own tool there are [alternatives with more networks](/blog/meta-business-suite-alternatives).
 
 | Network       | Built-in scheduler             | Note                                                                          |
 | ------------- | ------------------------------ | ----------------------------------------------------------------------------- |

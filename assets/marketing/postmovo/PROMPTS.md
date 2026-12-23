@@ -394,6 +394,34 @@ Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand 
 
 Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: simple bold screen print like a public transport sign, orange, black, white and light grey, matte, NO gloss, NO white highlight band, NO shine spots. Scene: a small newspaper kiosk from which one pipe comes out at the top and divides into six curved pipes, at each end a differently coloured letter box, small paper sheets travel inside the open pipes. No words, no letters, no numbers.
 
+## blog-93
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: 1950s railway poster, flat gouache colours, slate blue, brick red, cream and mustard, matte, NO gloss, NO white highlight band, NO shine spots. Scene: a lost property office at a station: behind the wooden counter tall shelves hold umbrellas, hats, a trumpet and many sealed blank envelopes, a clerk with a cap lifts one envelope out of the shelf and a traveller with a suitcase points at it, a round station clock on the wall. Over the counter on an enamel sign in capitals: LOST AND FOUND
+
+## blog-94
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: fine marquetry picture made of differently coloured wood veneers, walnut, maple, cherry, dyed green and dyed blue, visible wood grain, matte, NO gloss, NO white highlight band, NO shine spots. Scene: one hand, seen from the back of the hand, pulls a single big lever at the left, and from it one path runs to the right and lights nine small round windows of different shapes in a row of nine little houses at the same time. No words, no letters, no numbers.
+
+## blog-95
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: stop-motion puppet film still, plasticine and cardboard set, visible finger marks, teal wall, warm orange lamp, matte, NO gloss, NO white highlight band, NO shine spots. Scene: a big cuckoo clock hangs open on the wall, the wooden cuckoo is stuck half way out of its little door with a small blank letter in its beak, a mechanic puppet on a ladder looks into the clockwork with a torch and holds a screwdriver, a few gears lie on the floor. No words, no letters, no numbers.
+
+## blog-96
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: embroidered cloth map, thick coloured threads on natural linen, visible stitches, leaf green, sky blue, tomato red, yellow, matte, NO gloss, NO white highlight band, NO shine spots. Scene: a small town map with streets, a river and trees, in the middle a corner bakery stands up in raised embroidery with a striped awning and a small board in front of the door, a large red stitched map pin stands beside it, small stitched people walk towards it from four streets. No words, no letters, no numbers.
+
+## blog-97
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: architect's blueprint drawing, white and pale yellow lines on deep blue paper, hand-drawn dimension lines without numbers, matte, NO gloss, NO white highlight band, NO shine spots. Scene: a friendly small robot sits at a drawing table and connects one thick cable from its chest to an old folding camera on a tripod, beside it a blank calendar sheet with a few ticked boxes and a coffee cup, a person leans over and holds up one finger to say wait. No words, no letters, no numbers.
+
+## blog-98
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: Bauhaus poster of the 1920s, circles, bars and triangles, warm red, black, ochre, dusty blue on cream paper, matte, NO gloss, NO white highlight band, NO shine spots. Scene: two geometric cyclists made of circles and triangles ride side by side on two separate diagonal tracks, one bicycle is small with one basket, the other is long with five baskets in a row, a third cyclist in dusty blue passes both on a wider track with many small flags. No words, no letters, no numbers.
+
+## blog-99
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: clear-line European comic panel, even black outlines, flat colours, pale turquoise, salmon, lemon and grey, matte, NO gloss, NO white highlight band, NO shine spots. Scene: a person with a small suitcase walks out of a big hotel that has only two lit windows and steps onto a wide sunny street where a long row of small different shops, a kiosk, a tea house, a cinema and a post office all have open doors. In neat comic capitals on a street sign at the right: THIS WAY
+
 ## media-1
 
 Photograph for a social media post preview, square 1024x1024, natural light, matte, crisp, editorial look, no text, no logos, no watermark. Subject: a ceramic coffee cup with latte art on a light wooden cafe table next to a small notebook, top-down view.

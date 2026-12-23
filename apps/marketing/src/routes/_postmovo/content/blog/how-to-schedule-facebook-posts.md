@@ -69,7 +69,7 @@ Business Suite refuses a date after 29 days. In PostMovo you choose **Custom tim
 
 Open the **Planner** in Meta Business Suite. It shows a calendar with everything that waits on Facebook and Instagram. Click a post and open the options to edit, duplicate, reschedule, move it to drafts or delete it.
 
-Posts you queued in PostMovo wait there, under **Publish**, and not in the Planner. Pick one of the two for your Page, so that nobody plans the same offer twice.
+[Other networks keep scheduled posts elsewhere](/blog/where-to-find-scheduled-posts). Posts you queued in PostMovo wait there, under **Publish**, and not in the Planner. Pick one of the two for your Page, so that nobody plans the same offer twice.
 
 Look at the plan once a week. Posts scheduled a month ago tend to be forgotten, together with the offer they mention.
 

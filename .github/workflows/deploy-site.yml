@@ -3,7 +3,8 @@ name: Deploy site
 # Builds the public site (marketing and docs) and deploys it to Cloudflare Pages.
 # A pull request that touches the site or this workflow builds and tests it only.
 # CI calls this after it passes on the trunk; a manual run on the trunk deploys too.
-# Once a day it looks for articles whose publishing day has come and deploys only when there is one
+# Twice a day it looks for articles whose publishing day has come and deploys only when there is one;
+# the second time catches a run that GitHub left out
 # (docs/development/postmovo-articles.md).
 on:
   workflow_call:
@@ -13,6 +14,7 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "17 6 * * *"
+    - cron: "17 18 * * *"
   pull_request:
     paths:
       - apps/docs/**

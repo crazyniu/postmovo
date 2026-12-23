@@ -69,7 +69,7 @@ Monthly billing where nothing else is said.
 | Vista Social | No                             | $99 for 15 profiles          | X costs $29 a month per profile         |
 | Agorapulse   | No, 30-day trial               | $79 per user, yearly billing | Approvals from $119 per user            |
 
-- **[Buffer](https://buffer.com/pricing)** costs the same as PostMovo per channel. [What differs](/blog/buffer-alternatives) is the choice of networks and full-length YouTube videos.
+- **[Buffer](https://buffer.com/pricing)** costs the same as PostMovo per channel. [What differs](/blog/buffer-alternatives) is the choice of networks and full-length YouTube videos. Here are [Buffer and Metricool side by side](/blog/buffer-vs-metricool).
 - **[Publer](https://publer.com/plans)** sells statistics, the API and AI access with its Business plan. [Details](/blog/publer-alternatives).
 - **[SocialPilot](https://www.socialpilot.co/pricing)** sells fixed packages. For three accounts you pay for ten.
 - **[Zoho Social](https://www.zoho.com/social/pricing.html)** has approvals from Premium, at $40 a month with yearly billing.

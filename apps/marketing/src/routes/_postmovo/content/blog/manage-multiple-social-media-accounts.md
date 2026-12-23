@@ -31,7 +31,7 @@ Check the list of networks before you move everything. PostMovo connects [27 of 
 
 ## One brand on many networks
 
-Say one thing in several places without sounding like a copy.
+Say one thing in several places without sounding like a copy. For a single post, here is [how to send it everywhere at once](/blog/post-to-all-social-media-at-once).
 
 - **Plan ideas, not posts.** Write the idea once, for example "why we changed our prices". The [Ideas board](/features/create) keeps up to 100 of them on the Free plan.
 - **Choose where it goes.** Two or three networks per idea is normal. Not every idea belongs everywhere.
