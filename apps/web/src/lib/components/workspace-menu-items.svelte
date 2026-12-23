@@ -71,6 +71,7 @@
 		{@const imageURL = avatarURL(workspace)}
 		<!-- Two pixels wider than an icon on each side, so it stays readable without moving the text. -->
 		<span
+			data-menu-leading
 			class="-mx-0.5 flex size-5 shrink-0 items-center justify-center overflow-hidden rounded bg-foreground text-[11px] leading-none font-semibold text-background"
 			aria-hidden="true"
 		>

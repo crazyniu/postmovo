@@ -421,6 +421,13 @@ func main() {
 	if err != nil {
 		fatalWithDiagnostics(diagnosticsReporter, err)
 	}
+	// PostMovo fork: the separate admin console has passkeys of its own.
+	if cfg.PostmovoAdminConsoleOrigin != "" {
+		if err := mfaService.AddConsole(cfg.PostmovoAdminConsoleOrigin); err != nil {
+			fatalWithDiagnostics(diagnosticsReporter, err)
+		}
+		e.Use(handlers.AdminConsole(cfg.PostmovoAdminConsoleOrigin))
+	}
 	var authMailSender passwordmail.Sender
 	switch cfg.EmailProvider {
 	case "smtp":

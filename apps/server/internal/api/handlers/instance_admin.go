@@ -807,7 +807,10 @@ func requireBrowserSessionInstanceAdmin(ctx context.Context, db *bun.DB) error {
 	if strings.TrimSpace(middleware.GetSessionID(ctx)) == "" {
 		return huma.Error403Forbidden("instance admin API requires a browser session")
 	}
-	return requireUnscopedInstanceAdmin(ctx, db)
+	if err := requireUnscopedInstanceAdmin(ctx, db); err != nil {
+		return err
+	}
+	return requireAdminTwoStep(ctx, db, middleware.GetUserID(ctx))
 }
 
 func instanceDailyMetrics(start time.Time, values []time.Time) []InstanceDailyMetric {
