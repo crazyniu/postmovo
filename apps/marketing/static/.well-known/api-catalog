@@ -7,7 +7,7 @@
           "href": "https://app.postmovo.com/api/v1"
         },
         {
-          "href": "https://app.postmovo.com/mcp"
+          "href": "https://mcp.postmovo.com"
         }
       ]
     },
@@ -33,7 +33,7 @@
       ]
     },
     {
-      "anchor": "https://app.postmovo.com/mcp",
+      "anchor": "https://mcp.postmovo.com",
       "service-desc": [
         {
           "href": "https://postmovo.com/.well-known/mcp/server-card.json",

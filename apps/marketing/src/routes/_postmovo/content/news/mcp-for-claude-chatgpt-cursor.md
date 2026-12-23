@@ -1,7 +1,7 @@
 You can now connect your AI assistant to PostMovo [over MCP](/mcp). There is one URL to add, and you sign in with your browser. No API keys to copy around.
 
 ```text
-https://app.postmovo.com/mcp
+https://mcp.postmovo.com
 ```
 
 When you sign in, you choose how much the assistant may do. Read-only access lets it look at your channels, schedule and numbers. Full access also lets it create drafts, schedule posts and publish when you tell it to.

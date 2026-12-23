@@ -33,7 +33,7 @@ test("the site publishes its MCP server card and the API contract", async (t) =>
     remotes: [
       {
         type: "streamable-http",
-        url: "https://app.postmovo.com/mcp",
+        url: "https://mcp.postmovo.com",
         supportedProtocolVersions: ["2025-06-18", "2025-03-26"],
       },
     ],

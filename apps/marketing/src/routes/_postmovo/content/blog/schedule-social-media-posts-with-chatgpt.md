@@ -23,7 +23,7 @@ You need a ChatGPT account or workspace that allows Developer mode and custom co
 6. Start a new chat and add PostMovo from the tools menu.
 
 ```text
-https://app.postmovo.com/mcp
+https://mcp.postmovo.com
 ```
 
 Check the connection with two requests that change nothing:
@@ -41,13 +41,13 @@ ChatGPT can show a schedule as an interactive view in the chat, so you see the w
 
 ### If it does not connect
 
-| What you see                        | What to do                                                                    |
-| ----------------------------------- | ----------------------------------------------------------------------------- |
-| ChatGPT asks for an OAuth client ID | In the advanced OAuth settings enter `ChatGPT` and leave the secret empty     |
-| Tools are missing or old            | Refresh the connection's metadata and start a new chat                        |
-| ChatGPT limits the number of tools  | Use `https://app.postmovo.com/mcp/code`, a short list with the same functions |
-| The connection lost access          | Open it in ChatGPT Plugins and sign in again                                  |
-| No Developer mode                   | Your plan or your administrator does not allow it                             |
+| What you see                        | What to do                                                                |
+| ----------------------------------- | ------------------------------------------------------------------------- |
+| ChatGPT asks for an OAuth client ID | In the advanced OAuth settings enter `ChatGPT` and leave the secret empty |
+| Tools are missing or old            | Refresh the connection's metadata and start a new chat                    |
+| ChatGPT limits the number of tools  | Use `https://mcp.postmovo.com/code`, a short list with the same functions |
+| The connection lost access          | Open it in ChatGPT Plugins and sign in again                              |
+| No Developer mode                   | Your plan or your administrator does not allow it                         |
 
 ChatGPT moves its menus from time to time. [The setup guide in our docs](https://postmovo.com/docs/mcp/chatgpt) has the current names.
 

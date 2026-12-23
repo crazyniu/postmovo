@@ -11,10 +11,10 @@ An assistant without its own page here can still use PostMovo if it supports rem
 Add this URL as a remote (HTTP) MCP server:
 
 ```text
-https://app.postmovo.com/mcp
+https://mcp.postmovo.com
 ```
 
-The assistant opens a PostMovo page in your browser. Choose a workspace and **Allow access**. If the assistant has a limit on the number of tools, use `https://app.postmovo.com/mcp/code` instead.
+The assistant opens a PostMovo page in your browser. Choose a workspace and **Allow access**. If the assistant has a limit on the number of tools, use `https://mcp.postmovo.com/code` instead.
 
 Many tools take a JSON configuration like this:
 
@@ -22,7 +22,7 @@ Many tools take a JSON configuration like this:
 {
   "mcpServers": {
     "postmovo": {
-      "url": "https://app.postmovo.com/mcp"
+      "url": "https://mcp.postmovo.com"
     }
   }
 }
@@ -38,7 +38,7 @@ If the tool cannot open a sign-in page but can send a header, create a key in **
 {
   "mcpServers": {
     "postmovo": {
-      "url": "https://app.postmovo.com/mcp",
+      "url": "https://mcp.postmovo.com",
       "headers": {
         "Authorization": "Bearer ${POSTMOVO_TOKEN}"
       }

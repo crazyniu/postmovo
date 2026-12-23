@@ -57,7 +57,7 @@ func TestCreateAndExchangeCodeWithClientMetadata(t *testing.T) {
 		CodeChallenge:       pkceChallenge(verifier),
 		CodeChallengeMethod: CodeChallengeMethodS256,
 		Resource:            "https://app.openpost.test/mcp",
-		ExpectedResource:    "https://app.openpost.test/mcp",
+		AcceptedResources:   []string{"https://app.openpost.test/mcp"},
 	})
 	require.NoError(t, err)
 	require.NotEmpty(t, created.Code)
@@ -128,7 +128,7 @@ func TestCreateAuthorizationCodeRejectsRedirectOutsideClientMetadata(t *testing.
 		RedirectURI:         "https://evil.example/callback",
 		CodeChallenge:       pkceChallenge(strings.Repeat("b", 43)),
 		CodeChallengeMethod: CodeChallengeMethodS256,
-		ExpectedResource:    "https://app.openpost.test/mcp",
+		AcceptedResources:   []string{"https://app.openpost.test/mcp"},
 	})
 	require.ErrorIs(t, err, ErrInvalidClient)
 }
@@ -148,7 +148,7 @@ func TestExchangeCodeRejectsWrongVerifierAndResource(t *testing.T) {
 		RedirectURI:         "https://chatgpt.com/connector/oauth/callback/openpost",
 		CodeChallenge:       pkceChallenge(verifier),
 		CodeChallengeMethod: CodeChallengeMethodS256,
-		ExpectedResource:    "https://app.openpost.test/mcp",
+		AcceptedResources:   []string{"https://app.openpost.test/mcp"},
 	})
 	require.NoError(t, err)
 

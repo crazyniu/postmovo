@@ -9,6 +9,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -195,6 +196,7 @@ type MCPHandler struct {
 	mediaHandler     *MediaHandler
 	publicMedia      *publicurl.MediaVerifier
 	publicURL        string
+	mcpURL           string
 	uploadURL        string
 	allowedOrigins   map[string]bool
 	providers        map[string]platform.Adapter
@@ -364,17 +366,15 @@ func (h *MCPHandler) publicationHandler() *PublicationHandler {
 }
 
 func (h *MCPHandler) RegisterRoutes(e *echo.Echo) {
-	e.POST("/mcp", h.handle)
-	e.GET("/mcp", h.handleStreamGetUnsupported)
-	e.POST("/mcp/code", h.handleCodeMode)
-	e.GET("/mcp/code", h.handleStreamGetUnsupported)
+	e.POST(mcpRoute, h.handle)
+	e.GET(mcpRoute, h.handleStreamGetUnsupported)
+	e.POST(mcpCodeRoute, h.handleCodeMode)
+	e.GET(mcpCodeRoute, h.handleStreamGetUnsupported)
 	e.PUT("/mcp/media-upload", h.handleLocalMediaUpload)
-	e.GET("/.well-known/oauth-protected-resource", h.protectedResourceMetadata)
-	e.HEAD("/.well-known/oauth-protected-resource", h.protectedResourceMetadata)
-	e.GET("/.well-known/oauth-protected-resource/mcp", h.protectedResourceMetadata)
-	e.HEAD("/.well-known/oauth-protected-resource/mcp", h.protectedResourceMetadata)
-	e.GET("/.well-known/oauth-protected-resource/mcp/code", h.protectedResourceMetadata)
-	e.HEAD("/.well-known/oauth-protected-resource/mcp/code", h.protectedResourceMetadata)
+	for _, path := range []string{"", mcpRoute, mcpCodeRoute} {
+		e.GET(mcpResourceMetadataRoute+path, h.protectedResourceMetadata)
+		e.HEAD(mcpResourceMetadataRoute+path, h.protectedResourceMetadata)
+	}
 }
 
 type mcpRequest struct {
@@ -594,15 +594,14 @@ func mcpProtocolVersionSupported(version string) bool {
 }
 
 func (h *MCPHandler) protectedResourceMetadata(c echo.Context) error {
-	baseURL := h.externalBaseURL(c.Request())
-	resource := baseURL + "/mcp"
+	resource, _ := h.mcpAddress(c.Request())
 	if c.Request().Method == http.MethodHead {
 		c.Response().Header().Set(echo.HeaderContentType, echo.MIMEApplicationJSON)
 		return c.NoContent(http.StatusOK)
 	}
 	return c.JSON(http.StatusOK, map[string]any{
 		"resource":                 resource,
-		"authorization_servers":    []string{baseURL},
+		"authorization_servers":    []string{h.externalBaseURL(c.Request())},
 		"scopes_supported":         []string{mcpScopeRead, mcpScopeFull},
 		"bearer_methods_supported": []string{"header"},
 		"resource_name":            "PostMovo MCP",
@@ -632,8 +631,8 @@ func requestBaseURL(r *http.Request, publicURL string) string {
 }
 
 func (h *MCPHandler) mcpWWWAuthenticate(r *http.Request) string {
-	baseURL := requestBaseURL(r, h.publicURL)
-	return fmt.Sprintf(`Bearer realm="PostMovo MCP", resource_metadata="%s/.well-known/oauth-protected-resource", scope="%s"`, baseURL, mcpScopeFull)
+	_, metadata := h.mcpAddress(r)
+	return fmt.Sprintf(`Bearer realm="PostMovo MCP", resource_metadata="%s", scope="%s"`, metadata, mcpScopeFull)
 }
 
 func (h *MCPHandler) authenticate(r *http.Request) (*middleware.Principal, error) {
@@ -651,7 +650,7 @@ func (h *MCPHandler) authenticate(r *http.Request) (*middleware.Principal, error
 		return nil, fmt.Errorf("cross-site session request rejected")
 	}
 
-	if principal.Audience != "" && strings.TrimRight(principal.Audience, "/") != h.externalBaseURL(r)+"/mcp" {
+	if principal.Audience != "" && !slices.Contains(mcpResources(h.externalBaseURL(r), h.mcpURL), strings.TrimRight(principal.Audience, "/")) {
 		return nil, fmt.Errorf("api token audience %q cannot access this mcp resource", principal.Audience)
 	}
 	if !mcpScopeAllowed(principal.Scope) {

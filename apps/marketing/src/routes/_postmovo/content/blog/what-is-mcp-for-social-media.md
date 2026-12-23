@@ -6,12 +6,12 @@ MCP stands for Model Context Protocol. It is an open standard, introduced by Ant
 
 Four words come up in every explanation:
 
-| Word   | What it is                                          | Example                        |
-| ------ | --------------------------------------------------- | ------------------------------ |
-| Client | The assistant you talk to                           | ChatGPT, Claude, Cursor        |
-| Server | The service of the product the assistant should use | `https://app.postmovo.com/mcp` |
-| Tool   | One action the server offers                        | `list_posts`, `create_post`    |
-| Scope  | How much the client may do                          | Read-only or full access       |
+| Word   | What it is                                          | Example                     |
+| ------ | --------------------------------------------------- | --------------------------- |
+| Client | The assistant you talk to                           | ChatGPT, Claude, Cursor     |
+| Server | The service of the product the assistant should use | `https://mcp.postmovo.com`  |
+| Tool   | One action the server offers                        | `list_posts`, `create_post` |
+| Scope  | How much the client may do                          | Read-only or full access    |
 
 A remote server is an address on the internet: you paste it and sign in. A local server is a small program on your own computer, mostly for developers. For social media work the remote kind is the easy path.
 
@@ -43,7 +43,7 @@ Then it answers in a sentence, for example: Tuesday at 9:00 on Bluesky, 17:00 on
 5. Ask for something that changes nothing: "Show me everything scheduled this week."
 
 ```text
-https://app.postmovo.com/mcp
+https://mcp.postmovo.com
 ```
 
 Where the address goes depends on the assistant:
