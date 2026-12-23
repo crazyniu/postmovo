@@ -257,8 +257,8 @@ describe('connection readiness', () => {
 			expect(items.map((item) => [item.node, item.fix.href])).toEqual([
 				['decide', AI_SETUP_URL],
 				['build', AI_SETUP_URL],
-				['build', '/accounts'],
-				['draft', '/accounts']
+				['build', '/settings?tab=channels'],
+				['draft', '/settings?tab=channels']
 			]);
 		});
 
