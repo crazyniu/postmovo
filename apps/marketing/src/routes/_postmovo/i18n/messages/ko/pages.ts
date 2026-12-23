@@ -73,6 +73,7 @@ const pages: typeof en = {
 		devto: { title: '아티클', text: '아티클' },
 		hashnode: { title: '아티클', text: '아티클' },
 		nostr: { title: '노트와 사진', text: '노트와 사진' },
+		twitch: { title: '채팅 메시지', text: '채팅 메시지' },
 		kick: { title: '채팅 메시지', text: '채팅 메시지' },
 		dribbble: { title: '샷', text: '샷' },
 		whop: { title: '포럼 게시물', text: '포럼 게시물' },

@@ -80,6 +80,7 @@ const pages = {
 		devto: { title: 'Articles', text: 'articles' },
 		hashnode: { title: 'Articles', text: 'articles' },
 		nostr: { title: 'Notes & Photos', text: 'notes & photos' },
+		twitch: { title: 'Chat Messages', text: 'chat messages' },
 		kick: { title: 'Chat Messages', text: 'chat messages' },
 		dribbble: { title: 'Shots', text: 'shots' },
 		whop: { title: 'Forum Posts', text: 'forum posts' },

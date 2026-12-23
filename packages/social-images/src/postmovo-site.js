@@ -550,6 +550,15 @@ export const postmovoChannels = [
     live: true,
   },
   {
+    slug: "twitch",
+    name: "Twitch",
+    color: "#9146FF",
+    formats: "Chat Messages",
+    community: false,
+    insights: false,
+    live: true,
+  },
+  {
     slug: "kick",
     name: "Kick",
     color: "#1F9E0A",
@@ -678,10 +687,10 @@ export const postmovoNews = [
   {
     slug: "thirteen-more-networks",
     cover: "news-6",
-    title: "13 more networks: Tumblr, WordPress, Dribbble and others",
+    title: "14 more networks: Tumblr, WordPress, Twitch and others",
     date: "2026-12-23",
     summary:
-      "Connect Tumblr, WordPress, DEV, Hashnode, Nostr, Kick, Dribbble, Whop, listmonk, Pixelfed, PeerTube, Lemmy and PieFed, and plan them on one calendar.",
+      "Connect Tumblr, WordPress, DEV, Hashnode, Nostr, Twitch, Kick, Dribbble, Whop, listmonk, Pixelfed, PeerTube, Lemmy and PieFed, and plan them on one calendar.",
   },
   {
     slug: "discord-telegram-and-media-library",

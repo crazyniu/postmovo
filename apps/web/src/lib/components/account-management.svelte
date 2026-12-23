@@ -920,7 +920,7 @@
 	async function connectTwitter() {
 		const request = beginConnectionRequest();
 		if (!request) {
-			showToast(m.accounts_create_workspace_first());
+			showToast(m.accounts_create_workspace_first(), 'warning');
 			return;
 		}
 		try {
@@ -1006,7 +1006,7 @@
 
 	function openFediverseModal(provider: 'peertube' | 'lemmy' | 'piefed') {
 		if (!selectedWorkspaceId) {
-			showToast(m.accounts_create_workspace_first());
+			showToast(m.accounts_create_workspace_first(), 'warning');
 			return;
 		}
 		clearToast();
@@ -1114,7 +1114,7 @@
 
 	function connectBluesky(handle = '') {
 		if (!selectedWorkspaceId) {
-			showToast(m.accounts_create_workspace_first());
+			showToast(m.accounts_create_workspace_first(), 'warning');
 			return;
 		}
 		clearToast();
@@ -1126,7 +1126,7 @@
 
 	function connectDevNull() {
 		if (!selectedWorkspaceId) {
-			showToast(m.accounts_create_workspace_first());
+			showToast(m.accounts_create_workspace_first(), 'warning');
 			return;
 		}
 		clearToast();
@@ -1205,7 +1205,7 @@
 
 	function connectDiscord() {
 		if (!selectedWorkspaceId) {
-			showToast(m.accounts_create_workspace_first());
+			showToast(m.accounts_create_workspace_first(), 'warning');
 			return;
 		}
 		clearToast();
@@ -1260,7 +1260,7 @@
 	) {
 		const request = beginConnectionRequest();
 		if (!request) {
-			showToast(m.accounts_create_workspace_first());
+			showToast(m.accounts_create_workspace_first(), 'warning');
 			return;
 		}
 		try {
@@ -1423,7 +1423,7 @@
 
 	function openCompatModal(provider: 'mastodon' | 'pixelfed') {
 		if (!selectedWorkspaceId) {
-			showToast(m.accounts_create_workspace_first());
+			showToast(m.accounts_create_workspace_first(), 'warning');
 			return;
 		}
 		clearToast();
@@ -1597,7 +1597,7 @@
 
 	async function connectConnector(provider: ProviderEntry) {
 		if (!selectedWorkspaceId || !provider.installation_id) {
-			showToast(m.accounts_connect_failed());
+			showToast(m.accounts_connect_failed(), 'error');
 			return;
 		}
 		const request = beginConnectionRequest();

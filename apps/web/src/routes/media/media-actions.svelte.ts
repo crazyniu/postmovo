@@ -32,7 +32,7 @@ import { reconcileQueryMutation } from '#lib/query/mutation-reconciliation.ts';
 import { mediaQueryKeys, reconcileMediaListItemMutation } from '@openpost/query-catalog';
 import { soundPreferences } from '#lib/stores/sound-preferences.svelte.ts';
 import { ui } from '#lib/stores/ui.svelte.ts';
-import { showToast } from '#lib/toast.ts';
+import { dismissToast, showToast } from '#lib/toast.ts';
 import type { MediaLibrary } from './media-library.svelte';
 
 interface MutationContext {
@@ -344,7 +344,7 @@ export class MediaActions {
 				analysis_status: 'pending',
 				analysis_error: ''
 			}));
-			if (this.#current(context)) showToast(m.media_video_retry_started());
+			if (this.#current(context)) showToast(m.media_video_retry_started(), 'info');
 		} catch (cause) {
 			this.#fail(context, cause, m.media_video_retry_failed());
 		}
@@ -362,6 +362,8 @@ export class MediaActions {
 
 	async duplicate(media: MediaItem): Promise<void> {
 		const context = this.#capture();
+		// The copy is downloaded and uploaded again, which takes some seconds.
+		const progress = showToast(m.media_duplicating(), 'neutral', { duration: Infinity });
 		try {
 			const response = await fetch(getAuthenticatedMediaURL(media.url), { credentials: 'include' });
 			if (!response.ok) throw response;
@@ -380,6 +382,8 @@ export class MediaActions {
 			showToast(m.media_duplicated(), 'success');
 		} catch (cause) {
 			this.#fail(context, cause, m.media_duplicate_failed());
+		} finally {
+			dismissToast(progress);
 		}
 	}
 

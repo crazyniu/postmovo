@@ -182,7 +182,7 @@
 			get(auth).user?.id === actorID;
 		const projected = await workspaceCtx.deleteWorkspace(workspaceID, confirmation);
 		if (!projected) return false;
-		showToast(m.workspace_delete_success());
+		showToast(m.workspace_delete_success(), 'success');
 		// Deleting the current workspace shrinks the workspace list, which flips the
 		// layout's workspace access key and remounts this page through its onboarding
 		// loading gate before this continuation resumes. The remount clears `active`,

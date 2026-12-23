@@ -335,7 +335,7 @@
 			nomineeUserID = '';
 			confirmation = '';
 			password = '';
-			showToast(m.settings_ownership_initiated());
+			showToast(m.settings_ownership_initiated(), 'success');
 		} catch (cause) {
 			if (mutationIsCurrent()) {
 				error = toUserMessage(cause, m.settings_ownership_initiate_failed());
@@ -370,7 +370,7 @@
 			await invalidateAuditCaches(targetOrganizationID, identity);
 			if (mutationIsCurrent()) {
 				transfer = null;
-				showToast(m.settings_ownership_revoked());
+				showToast(m.settings_ownership_revoked(), 'success');
 			}
 		} catch (cause) {
 			if (mutationIsCurrent()) {
@@ -428,7 +428,7 @@
 			identities = [];
 		}
 		if (!isOperationCurrent()) return false;
-		showToast(m.organization_delete_success());
+		showToast(m.organization_delete_success(), 'success');
 		await onDeleted?.();
 		return true;
 	}

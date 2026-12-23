@@ -265,7 +265,7 @@
 					{/if}
 				</div>
 
-				<div class="flex min-w-0 flex-1 items-start gap-1 p-2.5 pe-1.5">
+				<div class={cn('flex min-w-0 flex-1 items-start gap-1 p-2.5', !trash && 'pe-1.5')}>
 					<div class="min-w-0 flex-1">
 						<TruncatedText as="p" text={name} class="text-sm font-medium" />
 						<p class="mt-0.5 truncate text-xs text-muted-foreground">

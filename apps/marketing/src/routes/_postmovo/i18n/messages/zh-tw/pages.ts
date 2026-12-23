@@ -74,6 +74,7 @@ const pages: typeof en = {
 		devto: { title: '文章', text: '文章' },
 		hashnode: { title: '文章', text: '文章' },
 		nostr: { title: '筆記與照片', text: '筆記與照片' },
+		twitch: { title: '聊天訊息', text: '聊天訊息' },
 		kick: { title: '聊天訊息', text: '聊天訊息' },
 		dribbble: { title: '作品', text: '作品' },
 		whop: { title: '論壇貼文', text: '論壇貼文' },
