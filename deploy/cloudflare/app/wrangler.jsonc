@@ -30,7 +30,6 @@
   ],
   // Secrets are set with `wrangler secret bulk`; see docs/development/cloudflare-deployment.md.
   "vars": {
-    "OPENPOST_EDITION": "selfhost",
     "OPENPOST_PORT": "8080",
     "OPENPOST_APP_URL": "https://app.postmovo.com",
     "OPENPOST_PUBLIC_URL": "https://app.postmovo.com",

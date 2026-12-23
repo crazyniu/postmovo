@@ -17,13 +17,11 @@ func TestGetUsageReportsUsedLimitAndRemaining(t *testing.T) {
 	empty := mcpRequireToolSuccess(t, srv, "usage-none", "get_usage", map[string]any{"workspace_id": "ws-1"})
 	require.Empty(t, empty["structuredContent"].(map[string]any)["metrics"])
 
-	now := time.Now().UTC()
-	_, err := srv.db.NewInsert().Model(&models.BillingSubscription{
-		OrganizationID: "organization-1", WorkspaceID: "ws-1", Provider: "paddle",
-		ProviderCustomerID: "cus-usage", ProviderSubscriptionID: "sub-usage", Status: "active", PlanID: "essentials",
-		EntitlementSnapshot: `{"limits":{"published_posts_monthly":10,"social_accounts":3}}`,
-	}).Exec(t.Context())
+	plans := postmovoplans.NewService(srv.db)
+	srv.handler.entitlement = plans
+	_, err := plans.SetPlan(t.Context(), "organization-1", postmovoplans.Essentials, 5, "monthly")
 	require.NoError(t, err)
+	now := time.Now().UTC()
 	month := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.UTC)
 	counters := []models.UsageCounter{
 		{WorkspaceID: "ws-1", Metric: "published_posts_monthly", PeriodStart: month, Value: 4},
@@ -38,14 +36,15 @@ func TestGetUsageReportsUsedLimitAndRemaining(t *testing.T) {
 	usage := result["structuredContent"].(map[string]any)
 	require.Equal(t, "essentials", usage["plan_id"])
 	metrics := usage["metrics"].([]any)
-	require.Len(t, metrics, 3)
+	require.Len(t, metrics, 4)
 	// The organization's workspaces share one plan, so ws-2's posts count too.
-	require.Equal(t, map[string]any{"metric": "published_posts_monthly", "used": float64(12), "limit": float64(10), "remaining": float64(0)}, metrics[0])
-	require.Equal(t, map[string]any{"metric": "social_accounts", "used": float64(0), "limit": float64(3), "remaining": float64(3)}, metrics[1])
-	require.Equal(t, map[string]any{"metric": "tracked_links_monthly", "used": float64(2)}, metrics[2])
+	require.Equal(t, map[string]any{"metric": "published_posts_monthly", "used": float64(12)}, metrics[0])
+	require.Equal(t, map[string]any{"metric": "social_accounts", "used": float64(2), "limit": float64(5), "remaining": float64(3)}, metrics[1])
+	require.Equal(t, "team_members", metrics[2].(map[string]any)["metric"])
+	require.Equal(t, map[string]any{"metric": "tracked_links_monthly", "used": float64(2)}, metrics[3])
 }
 
-func TestGetUsageReadsPostMovoPlanInsteadOfLegacySubscription(t *testing.T) {
+func TestGetUsageFollowsThePlan(t *testing.T) {
 	t.Parallel()
 	srv := newMCPTestServer(t)
 	plans := postmovoplans.NewService(srv.db)

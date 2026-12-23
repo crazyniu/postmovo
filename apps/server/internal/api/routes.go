@@ -204,6 +204,7 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	authHandler.SetPasswordResetSender(deps.PasswordResetSender, deps.PublicURL)
 	authHandler.SetEmailVerification(deps.EmailVerificationService, deps.EmailVerificationSender, deps.EmailVerificationRequired)
 	authHandler.SetPublicProfilesEnabled(deps.PublicProfilesEnabled)
+	authHandler.SetEntitlement(deps.Entitlement)
 	authHandler.SetAccountPolicy(deps.AccountPolicy)
 	authHandler.SetIdentityService(deps.IdentityService)
 	authHandler.SetTelemetry(deps.Telemetry)

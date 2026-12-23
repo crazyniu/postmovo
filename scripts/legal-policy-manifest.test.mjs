@@ -1,10 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import {
-  renderLegalPolicyEnv,
-  validateLegalPolicyManifest,
-} from "./legal-policy-manifest.mjs";
+import { renderLegalPolicyEnv, validateLegalPolicyManifest } from "./legal-policy-manifest.mjs";
 
 const manifest = {
   schema_version: 1,

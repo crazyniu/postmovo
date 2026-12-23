@@ -26,7 +26,6 @@
 	import HiddenAreaGuard from '#lib/postmovo/hidden-area-guard.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { provideUiMessages } from '@openpost/ui/messages';
-	import { onboardingPathForPlan, paddleTransactionIDFromSearchParams } from '#lib/billing.ts';
 	import { safeSameOriginRedirect } from '#lib/redirects.ts';
 	import { soundPreferences } from '#lib/stores/sound-preferences.svelte.ts';
 	import { feedbackDiagnostics } from '#lib/feedback-diagnostics.ts';
@@ -340,19 +339,11 @@
 	}
 
 	function onboardingTarget() {
-		const billingPeriod = page.url.searchParams.get('billing_period');
-		const onboardingPath = onboardingPathForPlan(page.url.searchParams.get('plan'), billingPeriod);
-		const target = new URL(onboardingPath || '/onboarding', page.url.href);
-		const purchaseChoice = page.url.searchParams.get('purchase_choice');
-		if (purchaseChoice) target.searchParams.set('purchase_choice', purchaseChoice);
-
-		const redirect = safeSameOriginRedirect(page.url, '');
-		if (redirect) target.searchParams.set('redirect', redirect);
+		let redirect = safeSameOriginRedirect(page.url, '');
 		if (!redirect && currentPath === '/' && page.url.searchParams.has('tool_draft')) {
-			target.searchParams.set('redirect', `${currentPath}${page.url.search}`);
+			redirect = `${currentPath}${page.url.search}`;
 		}
-
-		return `${target.pathname}${target.search}`;
+		return redirect ? `/onboarding?redirect=${encodeURIComponent(redirect)}` : '/onboarding';
 	}
 
 	function legalAcceptanceTarget() {

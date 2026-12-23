@@ -75,24 +75,24 @@ func TestOrganizationOwnerCanPageFilterAndExportSafeAuditEvidence(t *testing.T) 
 	require.Contains(t, ownership.Body.String(), `"type":"organization_ownership_transfer"`)
 	require.NotContains(t, ownership.Body.String(), "identity-1")
 
-	for _, row := range []models.BillingCheckoutAttempt{
-		{CheckoutAttemptID: "billing-new", UserID: "user-1", OrganizationID: "org-1", WorkspaceID: "ws-1", ProviderPriceID: "price", PlanID: "pro", BillingPeriod: "monthly", Status: "completed", CreatedAt: now.Add(time.Minute), UpdatedAt: now.Add(time.Minute)},
-		{CheckoutAttemptID: "billing-old", UserID: "user-1", OrganizationID: "org-1", WorkspaceID: "ws-1", ProviderPriceID: "price", PlanID: "pro", BillingPeriod: "monthly", Status: "completed", CreatedAt: now, UpdatedAt: now},
-	} {
-		_, err := srv.db.NewInsert().Model(&row).Exec(t.Context())
-		require.NoError(t, err)
-	}
-	billingFirst := srv.getJSON(t, "/api/v1/organizations/org-1/audit-events?resource_type=billing&limit=1", "web-token")
-	require.Equal(t, http.StatusOK, billingFirst.Code, billingFirst.Body.String())
-	var billingFirstPage OrganizationAuditPage
-	require.NoError(t, json.Unmarshal(billingFirst.Body.Bytes(), &billingFirstPage))
-	require.Equal(t, []string{"billing-new"}, []string{billingFirstPage.Items[0].ID})
-	require.NotEmpty(t, billingFirstPage.NextCursor)
-	billingSecond := srv.getJSON(t, "/api/v1/organizations/org-1/audit-events?resource_type=billing&limit=1&cursor="+billingFirstPage.NextCursor, "web-token")
-	require.Equal(t, http.StatusOK, billingSecond.Code, billingSecond.Body.String())
-	var billingSecondPage OrganizationAuditPage
-	require.NoError(t, json.Unmarshal(billingSecond.Body.Bytes(), &billingSecondPage))
-	require.Equal(t, []string{"billing-old"}, []string{billingSecondPage.Items[0].ID})
+	_, err = srv.db.NewInsert().Model(&models.OrganizationOwnershipAuditEvent{
+		ID: "ownership-0", OrganizationID: "org-1", TransferID: "transfer-0",
+		ActorUserID: "user-1", NomineeUserID: "user-1", Action: "ownership_transfer.initiated",
+		Result: "succeeded", CreatedAt: now,
+	}).Exec(t.Context())
+	require.NoError(t, err)
+	const transfers = "/api/v1/organizations/org-1/audit-events?resource_type=organization_ownership_transfer&limit=1"
+	newest := srv.getJSON(t, transfers, "web-token")
+	require.Equal(t, http.StatusOK, newest.Code, newest.Body.String())
+	var newestPage OrganizationAuditPage
+	require.NoError(t, json.Unmarshal(newest.Body.Bytes(), &newestPage))
+	require.Equal(t, []string{"ownership-1"}, []string{newestPage.Items[0].ID})
+	require.NotEmpty(t, newestPage.NextCursor)
+	older := srv.getJSON(t, transfers+"&cursor="+newestPage.NextCursor, "web-token")
+	require.Equal(t, http.StatusOK, older.Code, older.Body.String())
+	var olderPage OrganizationAuditPage
+	require.NoError(t, json.Unmarshal(older.Body.Bytes(), &olderPage))
+	require.Equal(t, []string{"ownership-0"}, []string{olderPage.Items[0].ID})
 }
 
 func TestOrganizationAuditRequiresOwnerAndUnscopedCredential(t *testing.T) {

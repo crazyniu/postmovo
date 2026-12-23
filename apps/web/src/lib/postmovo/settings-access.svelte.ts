@@ -9,15 +9,9 @@ import { featureVisibilityQueryOptions } from './shell.ts';
 
 export function createSettingsAccess() {
 	const user = fromStore(auth);
-	// Hosted (Paddle) billing exists only on the cloud edition, which the
-	// server marks in the page. Default to visible during SSR.
-	const hostedBilling =
-		typeof document === 'undefined' ||
-		document.querySelector('meta[name="openpost-edition"]')?.getAttribute('content') === 'cloud';
 	const visibility = createQuery(() => featureVisibilityQueryOptions());
 	const current = $derived<SettingsAccess>({
 		hiddenAreas: visibility.data?.hidden ?? undefined,
-		hostedBilling,
 		workspace: workspaceCtx.currentWorkspace,
 		workspaceLoading: workspaceCtx.loading,
 		ownsAnyOrganization: ownsAnyOrganization(workspaceCtx.workspaces)

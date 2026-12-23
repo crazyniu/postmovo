@@ -12,7 +12,6 @@ const root = path.resolve(import.meta.dirname, "..");
 
 test("bun dev isolates local data and credentials while a split API honors operator settings", () => {
   const ambient = {
-    OPENPOST_EDITION: "cloud",
     DATABASE_URL: "external",
     OPENPOST_JWT_SECRET_FILE: "/other/token",
     ENCRYPTION_KEY: "external",
@@ -28,11 +27,8 @@ test("bun dev isolates local data and credentials while a split API honors opera
     return { ...ambient, ...api.env };
   }
   const isolated = apiEnvironment();
-  assert.equal(isolated.OPENPOST_EDITION, "selfhost");
   assert.ok(isolated.OPENPOST_MEDIA_PATH.startsWith(path.join(root, ".devenv/state/app/")));
-  for (const key of Object.keys(ambient).filter((key) => key !== "OPENPOST_EDITION")) {
-    assert.equal(isolated[key], "", key);
-  }
+  for (const key of Object.keys(ambient)) assert.equal(isolated[key], "", key);
   const split = apiEnvironment("backend");
   for (const [key, value] of Object.entries(ambient)) assert.equal(split[key], value, key);
 });

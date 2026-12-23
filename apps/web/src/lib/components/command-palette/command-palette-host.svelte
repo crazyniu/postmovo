@@ -12,9 +12,6 @@
 
 	let Palette = $state<typeof import('./command-palette.svelte').default | null>(null);
 	let loadRequested = false;
-	const showHostedBilling =
-		typeof document !== 'undefined' &&
-		document.querySelector('meta[name="openpost-edition"]')?.getAttribute('content') === 'cloud';
 
 	$effect(() => {
 		if (!commandPalette.isOpen || loadRequested) return;
@@ -43,5 +40,5 @@
 <svelte:window onkeydown={onKeydown} />
 
 {#if Palette}
-	<Palette {shellDialogs} {showHostedBilling} />
+	<Palette {shellDialogs} />
 {/if}

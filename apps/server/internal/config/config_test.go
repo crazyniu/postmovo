@@ -26,7 +26,6 @@ var configTestEnvKeys = []string{
 	"OPENPOST_PROXY_AUTH_WORKSPACE_NAME",
 	"OPENPOST_OAUTH_DYNAMIC_REGISTRATION_ENABLED",
 	"OPENPOST_MCP_MODE",
-	"OPENPOST_EDITION",
 	"OPENPOST_DATABASE_URL",
 	"DATABASE_URL",
 	"OPENPOST_JWT_SECRET",
@@ -278,7 +277,7 @@ func TestEncryptionKeyringFilesFailClosedWhenUnreadableOrEmpty(t *testing.T) {
 	}
 }
 
-func TestLoadSupportsHostedAndSelfHostedProviderBotContracts(t *testing.T) {
+func TestLoadSupportsProviderBotContracts(t *testing.T) {
 	t.Setenv("OPENPOST_APP_URL", "https://app.postmovo.com")
 	t.Setenv("OPENPOST_PROVIDER_APPS", `[
 		{"provider":"pinterest","client_id":"pin-client","client_secret":"pin-secret"},
@@ -309,14 +308,13 @@ func TestLoadSupportsHostedAndSelfHostedProviderBotContracts(t *testing.T) {
 	require.Equal(t, "https://app.postmovo.com/api/v1/accounts/discord/callback", cfg.ProviderApps[15].RedirectURI)
 }
 
-func TestLoadEnablesTelemetryByDefault(t *testing.T) {
+func TestLoadDerivesTelemetryHosts(t *testing.T) {
+	t.Setenv("OPENPOST_TELEMETRY_ENABLED", "true")
 	t.Setenv("OPENPOST_POSTHOG_API_HOST", "https://eu.i.posthog.com/")
 	cfg := Load()
 	require.True(t, cfg.TelemetryEnabled)
 	require.Equal(t, "https://eu.i.posthog.com", cfg.PostHogAPIHost)
 	require.Equal(t, cfg.PostHogAPIHost, cfg.PostHogBrowserHost)
-	require.Equal(t, "https://eu.posthog.com", cfg.PostHogUIHost)
-	require.Equal(t, "production", cfg.TelemetryEnvironment)
 }
 
 func TestOauthRedirectFromFrontendPreferesExplicitEnv(t *testing.T) {
@@ -356,12 +354,6 @@ func writeEnvFile(t *testing.T, name, value string) string {
 	path := filepath.Join(t.TempDir(), name)
 	require.NoError(t, os.WriteFile(path, []byte(value), 0o600))
 	return path
-}
-
-func TestValidateRuntimeRejectsCustomAIEndpointForHosted(t *testing.T) {
-	cfg := validCloudRuntimeConfig()
-	cfg.AIBaseURL = "https://gateway.example.test/v1"
-	require.ErrorContains(t, cfg.ValidateRuntime(), "OPENPOST_AI_BASE_URL must be empty")
 }
 
 func TestLoadReadsThePostgreSQLURL(t *testing.T) {
@@ -437,7 +429,7 @@ func TestRegistersNativeSlack(t *testing.T) {
 	require.IsType(t, &platform.SlackAdapter{}, providers["slack"])
 }
 
-func TestDecisionAIConfigPrecedenceAndHostedPrivacyGate(t *testing.T) {
+func TestDecisionAIConfigPrecedence(t *testing.T) {
 	// Default resolves pinned typesafe/jev-1.13 with implicit typesafe provider.
 	cfg := Load()
 	require.True(t, cfg.DecisionAIEnabled)
@@ -466,45 +458,4 @@ func TestDecisionAIConfigPrecedenceAndHostedPrivacyGate(t *testing.T) {
 	// Custom gateway clears OpenRouter provider pin.
 	t.Setenv("OPENPOST_AI_BASE_URL", "https://gateway.example.test/v1")
 	require.Empty(t, Load().EffectiveDecisionProvider())
-
-	// Hosted validation rejects unpinned provider, missing ZDR, and moving latest aliases when AI is active.
-	cloud := validCloudRuntimeConfig()
-	cloud.AIAPIKey = "or-key"
-	cloud.ImageCaptionProvider = "azure/eu"
-	cloud.ImageCaptionRequireZDR = true
-	cloud.ContentAIProvider = "azure/eu"
-	cloud.ContentAIRequireZDR = true
-	cloud.DecisionAIEnabled = true
-	cloud.DecisionModel = "typesafe/jev-latest"
-	cloud.DecisionAIRequireZDR, cloud.decisionAIRequireZDRSet = false, true
-	err := cloud.ValidateRuntime()
-	require.ErrorContains(t, err, "moving latest alias")
-	require.ErrorContains(t, err, "OPENPOST_DECISION_AI_REQUIRE_ZDR=true")
-
-	// When not explicitly overridden, stored ContentAIRequireZDR is inherited by native decisions.
-	inherited := validCloudRuntimeConfig()
-	inherited.AIAPIKey = "or-key"
-	inherited.ImageCaptionProvider = "azure/eu"
-	inherited.ImageCaptionRequireZDR = true
-	inherited.ContentAIProvider = "azure/eu"
-	inherited.DecisionAIEnabled = true
-	inherited.DecisionModel = "typesafe/jev-1.13"
-	inherited.ContentAIRequireZDR = true
-	require.True(t, inherited.EffectiveDecisionRequireZDR())
-	require.NoError(t, inherited.ValidateRuntime())
-
-	cloud.DecisionModel = "openai/gpt-6-luna-decisions"
-	cloud.DecisionAIProvider = ""
-	cloud.DecisionAIRequireZDR = true
-	err = cloud.ValidateRuntime()
-	require.ErrorContains(t, err, "OPENPOST_DECISION_AI_PROVIDER")
-
-	cloud.DecisionAIProvider = "azure/eu"
-	require.NoError(t, cloud.ValidateRuntime())
-
-	// Disabling DecisionAIEnabled allows Hosted to run content AI without decision AI.
-	cloud.DecisionAIEnabled = false
-	cloud.DecisionAIProvider = ""
-	cloud.DecisionAIRequireZDR = false
-	require.NoError(t, cloud.ValidateRuntime())
 }

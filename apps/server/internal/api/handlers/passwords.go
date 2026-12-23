@@ -49,6 +49,7 @@ type AuthConfigurationOutput struct {
 		PasswordResetEnabled      bool   `json:"password_reset_enabled"`
 		EmailVerificationRequired bool   `json:"email_verification_required"`
 		PublicProfilesEnabled     bool   `json:"public_profiles_enabled"`
+		PlansEnabled              bool   `json:"plans_enabled" doc:"Whether new accounts start on the Free plan of an instance that sells plans"`
 		LegalAcceptanceRequired   bool   `json:"legal_acceptance_required"`
 		WorkAccountSignIn         bool   `json:"work_account_sign_in" doc:"Whether an organization identity provider with a verified domain exists, so sign-in can find a work account by email"`
 		TermsURL                  string `json:"terms_url,omitempty"`
@@ -138,6 +139,7 @@ func (h *AuthHandler) Configuration(api huma.API) {
 		out.Body.PasswordResetEnabled = h.passwordResetSender != nil
 		out.Body.EmailVerificationRequired = h.emailVerificationRequired
 		out.Body.PublicProfilesEnabled = h.publicProfilesEnabled
+		out.Body.PlansEnabled = h.plansEnabled
 		out.Body.LegalAcceptanceRequired = h.accountPolicy.Required
 		out.Body.TermsURL = h.accountPolicy.TermsURL
 		out.Body.PrivacyURL = h.accountPolicy.PrivacyURL

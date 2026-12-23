@@ -12,10 +12,8 @@ The public URL users visit in the browser. This is also part of the default CORS
 
 Extra origins to allow, as a comma-separated list. Use this if you have alternate domains, admin origins, or a separate dev frontend.
 
-Self-hosted mode also allows local browser development origins by default.
-Cloud mode is stricter: it allows `OPENPOST_APP_URL` and explicit extra origins
-only, and rejects wildcard `*` origins at startup. The native Expo app calls the
-HTTP API directly and does not need a browser CORS origin.
+Local development origins are allowed only while `OPENPOST_APP_URL` itself is a
+local address. A wildcard `*` origin is rejected at startup.
 
 ## `OPENPOST_MEDIA_URL`
 
@@ -32,7 +30,6 @@ These are configured in the provider developer portals and should point back to 
 ## Common mistakes
 
 - `OPENPOST_APP_URL` still points at localhost in production
-- Hosted/cloud mode relies on implicit localhost CORS origins instead of explicit `OPENPOST_EXTRA_CORS_ORIGINS`
 - `OPENPOST_EXTRA_CORS_ORIGINS` contains `*` while credentials are enabled
 - `OPENPOST_MEDIA_URL` points at an internal hostname that a social network cannot open
 - Provider callback URLs still use the local development domain

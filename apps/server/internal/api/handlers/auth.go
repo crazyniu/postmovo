@@ -25,10 +25,12 @@ import (
 	"github.com/openpost/backend/internal/services/crypto"
 	"github.com/openpost/backend/internal/services/disabledaccounts"
 	"github.com/openpost/backend/internal/services/emailverification"
+	"github.com/openpost/backend/internal/services/entitlements"
 	"github.com/openpost/backend/internal/services/identity"
 	"github.com/openpost/backend/internal/services/mfa"
 	"github.com/openpost/backend/internal/services/mfarecovery"
 	"github.com/openpost/backend/internal/services/passwordmail"
+	"github.com/openpost/backend/internal/services/postmovoplans"
 	"github.com/openpost/backend/internal/services/ratelimit"
 	"github.com/openpost/backend/internal/services/sessions"
 	"github.com/openpost/backend/internal/services/workspaceteam"
@@ -67,6 +69,7 @@ type AuthHandler struct {
 	mfaRecovery               *mfarecovery.Service
 	registrationsDisabled     bool
 	publicProfilesEnabled     bool
+	plansEnabled              bool
 	limiter                   *ratelimit.Limiter
 	passwordResetSender       passwordmail.PasswordResetSender
 	emailVerification         *emailverification.Service
@@ -104,6 +107,11 @@ func NewAuthHandler(
 
 func (h *AuthHandler) SetPublicProfilesEnabled(enabled bool) {
 	h.publicProfilesEnabled = enabled
+}
+
+// SetEntitlement tells sign-up whether this instance sells plans.
+func (h *AuthHandler) SetEntitlement(service entitlements.Service) {
+	_, h.plansEnabled = service.(*postmovoplans.Service)
 }
 
 func (h *AuthHandler) SetSessionService(sessionService *sessions.Service) {

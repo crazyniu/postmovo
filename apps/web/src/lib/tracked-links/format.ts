@@ -62,14 +62,6 @@ export function domainChoices(
 	);
 }
 
-/** Links left this month, or undefined when the plan does not limit them. */
-export function linksRemaining(
-	library: Pick<TrackedLinkLibrary, 'used' | 'limit'> | undefined
-): number | undefined {
-	if (!library || library.limit <= 0) return undefined;
-	return Math.max(0, library.limit - library.used);
-}
-
 /** An ISO time as a `datetime-local` value in the viewer's time zone, and back. */
 export function toLocalInput(value: string | undefined): string {
 	if (!value) return '';

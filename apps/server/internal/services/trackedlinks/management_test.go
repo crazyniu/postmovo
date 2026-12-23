@@ -133,8 +133,6 @@ func TestCreateIsAtomicIdempotentAndOrdered(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, library.Links, 1)
 	require.Equal(t, 1, library.Total)
-	require.Equal(t, 2, library.Used)
-	require.Equal(t, 5000, library.Limit)
 	require.Equal(t, "opn.example.net", library.DefaultDomain)
 	wildcard, err := service.Library(ctx, "ws-1", ListOptions{Query: "%"}, false)
 	require.NoError(t, err)
@@ -285,12 +283,12 @@ func TestDefaultDomainNeverFallsBackSilentlyAndSlugsAreNotReissued(t *testing.T)
 	require.ErrorIs(t, err, ErrConflict, "a new owner cannot take over a distributed URL")
 }
 
-func TestIssuanceGatesKeepExistingAddressesReadable(t *testing.T) {
+func TestStoppedIssuanceKeepsExistingAddressesReadable(t *testing.T) {
 	t.Parallel()
 	svc, db, _ := newTestService(t, sharedConfig())
 	input := []TrackedLinkInput{{Destination: "https://studio.example.com"}}
 	ctx := t.Context()
-	issued, err := svc.Create(ctx, "ws-1", "user-1", "first", input)
+	_, err := svc.Create(ctx, "ws-1", "user-1", "first", input)
 	require.NoError(t, err)
 	cfg := sharedConfig()
 	cfg.StopSharedIssuance = true
