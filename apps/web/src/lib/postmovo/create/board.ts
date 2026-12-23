@@ -59,6 +59,20 @@ export function moveIdea(
 	return { groupId: toColumn, itemIds: ids };
 }
 
+// Where a drop between the cards a filter shows lands in the whole column:
+// before the same card, or right after the last one shown.
+export function wholeColumnIndex(
+	shown: readonly ScratchpadItem[],
+	all: readonly ScratchpadItem[],
+	index: number
+): number {
+	const place = (idea: ScratchpadItem) => all.findIndex((other) => other.id === idea.id);
+	const next = shown[index];
+	if (next) return place(next);
+	const last = shown.at(-1);
+	return last ? place(last) + 1 : all.length;
+}
+
 // The title is the idea's note; the body is the text that becomes the post.
 // Notes saved elsewhere in one block show their first line as the title.
 export function ideaSummary(item: ScratchpadItem): IdeaSummary {

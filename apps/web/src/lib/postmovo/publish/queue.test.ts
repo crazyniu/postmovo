@@ -117,6 +117,15 @@ describe('Publish queue', () => {
 		});
 	});
 
+	it('leaves the channel out of the composer link when none is chosen', () => {
+		const url = new URL(
+			newPostHref({ at: '2026-12-18T16:30:00Z', accountId: '' }, 'UTC'),
+			'https://app.test'
+		);
+
+		expect(Object.fromEntries(url.searchParams)).toEqual({ date: '2026-12-18', time: '16:30' });
+	});
+
 	it('names the AI app only for posts created through MCP', () => {
 		const metadata = { postmovo_created_with: 'Claude' };
 

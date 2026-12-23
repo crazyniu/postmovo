@@ -162,13 +162,18 @@ export function createdWith(
 	return value.success ? value.data.trim() : '';
 }
 
-// The composer link for a free slot: that channel, that day and time.
-export function newPostHref(slot: Pick<QueueSlot, 'at' | 'accountId'>, timeZone: string): string {
+// The composer link for a moment and, when one is chosen, its channel. The
+// composer reads the day and time in the workspace's time zone, whatever zone
+// the page shows.
+export function newPostHref(
+	slot: Pick<QueueSlot, 'at' | 'accountId'>,
+	workspaceZone: string
+): string {
 	const params = new URLSearchParams({
-		date: dayInZone(slot.at, timeZone),
-		time: timeInZone(slot.at, timeZone),
-		account_ids: slot.accountId
+		date: dayInZone(slot.at, workspaceZone),
+		time: timeInZone(slot.at, workspaceZone)
 	});
+	if (slot.accountId) params.set('account_ids', slot.accountId);
 	return `/?${params.toString()}`;
 }
 

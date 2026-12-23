@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ScratchpadItem } from '@openpost/query-catalog';
-import { boardColumns, ideaColumn, ideaSummary, moveIdea } from './board.ts';
+import { boardColumns, ideaColumn, ideaSummary, moveIdea, wholeColumnIndex } from './board.ts';
 
 function idea(id: string, created: string, fields: Partial<ScratchpadItem> = {}): ScratchpadItem {
 	return {
@@ -92,6 +92,23 @@ describe('moveIdea', () => {
 		expect(moveIdea(columns, 'c', '', 0)).toEqual({ groupId: '', itemIds: ['c'] });
 		expect(moveIdea(columns, 'd', '', 0)).toBeUndefined();
 		expect(moveIdea(columns, 'd', 'missing', 0)).toBeUndefined();
+	});
+});
+
+describe('wholeColumnIndex', () => {
+	const all = ['a', 'b', 'c', 'd', 'e'].map((id) => idea(id, '2026-12-01T00:00:00Z'));
+	const shown = [all[1], all[3]];
+
+	it('keeps a drop next to the card it was dropped on when a filter hides others', () => {
+		expect(wholeColumnIndex(shown, all, 0)).toBe(1);
+		expect(wholeColumnIndex(shown, all, 1)).toBe(3);
+		// After the last card shown, not at the end of the hidden ones.
+		expect(wholeColumnIndex(shown, all, 2)).toBe(4);
+	});
+
+	it('uses the end of a column whose cards are all hidden', () => {
+		expect(wholeColumnIndex([], all, 0)).toBe(5);
+		expect(wholeColumnIndex(all, all, 2)).toBe(2);
 	});
 });
 
