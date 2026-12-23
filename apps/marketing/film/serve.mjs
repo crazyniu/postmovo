@@ -6,7 +6,11 @@ import path from 'node:path';
 const here = import.meta.dirname;
 const require = createRequire(path.join(here, '../package.json'));
 const font = (name, file) =>
-	path.join(path.dirname(require.resolve(`@fontsource-variable/${name}/package.json`)), 'files', file);
+	path.join(
+		path.dirname(require.resolve(`@fontsource-variable/${name}/package.json`)),
+		'files',
+		file
+	);
 const fonts = {
 	'/fonts/manrope.woff2': font('manrope', 'manrope-latin-wght-normal.woff2'),
 	'/fonts/dm-sans.woff2': font('dm-sans', 'dm-sans-latin-wght-normal.woff2')

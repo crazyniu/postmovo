@@ -551,7 +551,7 @@ scene(
 		);
 		const one = headline(root, T.onTime, { size: 120, x: W / 2, y: 118, align: 'center' });
 		const clock = el(
-			`<div class="abs c big" style="font-size:300px;font-variant-numeric:tabular-nums;display:flex;color:#fff"><span class="h" style="display:inline-block;overflow:hidden;height:330px;width:200px;text-align:center;position:relative"></span><span style="padding:0 6px">:</span><span class="m" style="display:inline-block;overflow:hidden;height:330px;width:380px;position:relative"></span></div>`,
+			`<div class="abs c big" data-middle style="font-size:300px;font-variant-numeric:tabular-nums;display:flex;color:#fff"><span class="h" style="display:inline-block;overflow:hidden;height:330px;width:200px;text-align:center;position:relative"></span><span style="padding:0 6px">:</span><span class="m" style="display:inline-block;overflow:hidden;height:330px;width:380px;position:relative"></span></div>`,
 			root
 		);
 		const flip = (box, before, after) => {
@@ -589,9 +589,12 @@ scene(
 					p,
 					x: spot.x,
 					y,
-					node: el(`<div class="abs c">${tile(slug, 124)}</div>`, root),
+					node: el(
+						`<div class="abs c" ${i === 3 ? 'data-middle' : ''}>${tile(slug, 124)}</div>`,
+						root
+					),
 					sent: el(
-						`<div class="abs c"><span class="pill" style="background:#fff;color:#1d0f45;font-size:25px;padding:11px 22px 11px 13px;box-shadow:0 16px 30px -14px rgb(0 0 0/.6)"><span style="width:32px;height:32px;border-radius:50%;background:#16a34a;display:grid;place-items:center">${tick(20)}</span>${T.published}</span></div>`,
+						`<div class="abs c" ${i === 3 ? 'data-middle' : ''}><span class="pill" style="background:#fff;color:#1d0f45;font-size:25px;padding:11px 22px 11px 13px;box-shadow:0 16px 30px -14px rgb(0 0 0/.6)"><span style="width:32px;height:32px;border-radius:50%;background:#16a34a;display:grid;place-items:center">${tick(20)}</span>${T.published}</span></div>`,
 						root
 					)
 				};

@@ -2,14 +2,14 @@
 
 46 seconds, 1920×1080, 60 frames a second, shown on the home page (`FilmPlayer.svelte`). Nothing in it is recorded: every scene is HTML drawn at a given time, and the sound is computed.
 
-| File | What it holds |
-| --- | --- |
-| `film.js` | The eight scenes, their timing and the sound cues. `window.draw(t)` draws the moment `t` |
-| `lib.js` | Easing, springs, headlines and typing |
-| `texts.js` | Every word on screen, by language |
-| `marks.js` | Channel tiles, assistant icons and the wordmark |
-| `sound.py` | Music at 120 beats a minute and the effects, from sine waves and noise. Nobody else holds rights in it |
-| `render.mjs` | Draws the frames in Chromium and joins them |
+| File         | What it holds                                                                                          |
+| ------------ | ------------------------------------------------------------------------------------------------------ |
+| `film.js`    | The eight scenes, their timing and the sound cues. `window.draw(t)` draws the moment `t`               |
+| `lib.js`     | Easing, springs, headlines and typing                                                                  |
+| `texts.js`   | Every word on screen, by language                                                                      |
+| `marks.js`   | Channel tiles, assistant icons and the wordmark                                                        |
+| `sound.py`   | Music at 120 beats a minute and the effects, from sine waves and noise. Nobody else holds rights in it |
+| `render.mjs` | Draws the frames in Chromium and joins them                                                            |
 
 ## Look at it
 
@@ -19,6 +19,7 @@
 
 ```sh
 bun render.mjs --cues cues.json          # the times of the 198 sounds
+bun render.mjs --poster poster.png      # the still picture before it plays
 python3 sound.py cues.json film.wav      # needs numpy
 bun render.mjs --out out --sound film.wav --workers 8
 ```

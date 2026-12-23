@@ -15,6 +15,12 @@ const home: typeof en = {
 		note: '最多 {free} 個頻道免費',
 		channelsLabel: '支援的頻道'
 	},
+	film: {
+		watch: '觀看影片',
+		title: '{seconds} 秒看懂 PostMovo',
+		description:
+			'一支沒有旁白的短片：貼文寫一次，為每個平台調整，在日曆上排好一週，也可以交給 AI 助理，再回覆留言、看出什麼有效。'
+	},
 	core: {
 		heading: '核心功能',
 		learnMore: '了解更多',

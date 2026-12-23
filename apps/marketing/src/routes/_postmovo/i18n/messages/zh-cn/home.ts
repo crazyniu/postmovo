@@ -15,6 +15,12 @@ const home: typeof en = {
 		note: '最多 {free} 个渠道免费',
 		channelsLabel: '支持的渠道'
 	},
+	film: {
+		watch: '观看视频',
+		title: '{seconds} 秒看懂 PostMovo',
+		description:
+			'一支没有旁白的短片：帖子写一次，为每个平台调整，在日历上排好一周，也可以交给 AI 助手，再回复评论、看清什么有效。'
+	},
 	core: {
 		heading: '核心功能',
 		learnMore: '了解更多',

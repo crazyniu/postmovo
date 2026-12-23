@@ -15,6 +15,12 @@ const home: typeof en = {
 		note: 'Gratuit jusqu’à {free} canaux',
 		channelsLabel: 'Canaux pris en charge'
 	},
+	film: {
+		watch: 'Voir la vidéo',
+		title: 'PostMovo en {seconds} secondes',
+		description:
+			'Une courte vidéo sans voix : rédigez une publication une seule fois, adaptez-la à chaque réseau, planifiez la semaine sur un calendrier, demandez à un assistant IA, répondez aux commentaires et voyez ce qui a fonctionné.'
+	},
 	core: {
 		heading: 'Fonctionnalités clés',
 		learnMore: 'En savoir plus',
