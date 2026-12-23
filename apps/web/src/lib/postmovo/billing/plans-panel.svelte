@@ -179,7 +179,7 @@
 {#snippet plans()}
 	<div class="grid gap-6" data-testid="plans-panel">
 		<div class="flex flex-wrap items-start gap-4">
-			<div class="min-w-0 flex-1">
+			<div class="min-w-0 flex-1 basis-full sm:basis-0">
 				<p class="text-sm font-medium" data-testid="plan-status">{status}</p>
 				<p class="text-sm text-muted-foreground">{m.postmovo_plan_customize()}</p>
 			</div>
@@ -286,10 +286,11 @@
 						>{m.postmovo_plan_forever()}</span
 					>
 				</p>
-				<p class="mt-1 min-h-10 text-sm text-muted-foreground">
+				<p class="mt-1 text-sm text-muted-foreground lg:min-h-10">
 					{m.postmovo_plan_free_line({ count: FREE_CHANNEL_LIMIT })}
 				</p>
-				<div class="mt-4 flex min-h-9 items-center [@media(pointer:coarse)]:min-h-11">
+				<!-- Beside the paid plans an empty row keeps the three lists level. -->
+				<div class="mt-4 flex items-center lg:min-h-9 lg:[@media(pointer:coarse)]:min-h-11">
 					{#if plan.enabled && plan.plan === 'free'}
 						<Button variant="outline" class="w-full [@media(pointer:coarse)]:min-h-11" disabled
 							>{m.settings_current_plan()}</Button

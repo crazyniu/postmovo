@@ -1087,6 +1087,7 @@ func (s *Service) notifyReplyFailed(ctx context.Context, userID string, item mod
 	outcome, err := notifications.NewReplyFailedOutcome(notifications.ReplyFailedFacts{
 		RecipientUserID: userID, WorkspaceID: item.WorkspaceID, EngagementID: item.ID,
 		AttemptID: textutil.FirstNonEmpty(input.JobID, item.ID+":"+input.Action), Provider: account.Platform,
+		Action: input.Action,
 	})
 	if err != nil {
 		return err
@@ -1288,6 +1289,7 @@ func (s *Service) finishProviderCommentAction(
 			outcome, outcomeErr := notifications.NewReplyFailedOutcome(notifications.ReplyFailedFacts{
 				RecipientUserID: input.UserID, WorkspaceID: input.WorkspaceID,
 				EngagementID: input.ProviderCommentID, AttemptID: input.JobID, Provider: provider,
+				Action: input.Action,
 			})
 			if outcomeErr == nil {
 				_ = s.notifications.Record(ctx, outcome)

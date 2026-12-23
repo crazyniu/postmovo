@@ -229,13 +229,15 @@ type ReplyFailedFacts struct {
 	EngagementID    string
 	AttemptID       string
 	Provider        string
+	// Action is what the person asked for: a reply, or a change to a comment.
+	Action string
 }
 
 func NewReplyFailedOutcome(facts ReplyFailedFacts) (Outcome, error) {
 	return newOutcome(semanticOutcome{
 		recipientID: facts.RecipientUserID, workspaceID: facts.WorkspaceID,
 		topic: TypeReplyFailed, eventID: facts.AttemptID,
-		payload: map[string]any{"engagement_id": facts.EngagementID, "attempt_id": facts.AttemptID, "provider": facts.Provider},
+		payload: map[string]any{"engagement_id": facts.EngagementID, "attempt_id": facts.AttemptID, "provider": facts.Provider, "action": facts.Action},
 	})
 }
 
@@ -447,9 +449,17 @@ func materializeReplyFailedOutcome(value semanticOutcome) (createInput, error) {
 	}
 	engagementID, _ := value.payload["engagement_id"].(string)
 	input.Title = "Reply failed"
-	input.Body = "PostMovo could not send a reply or engagement action."
+	input.Body = "PostMovo could not send your reply."
+	label := "Review reply"
+	switch action, _ := value.payload["action"].(string); action {
+	case "", "reply":
+	case "delete":
+		input.Title, input.Body, label = "Comment not deleted", "PostMovo could not delete this comment on the network.", "Review comment"
+	default:
+		input.Title, input.Body, label = "Comment not updated", "PostMovo could not change this comment on the network.", "Review comment"
+	}
 	input.Href = "/inbox/engagement?item=" + url.QueryEscape(engagementID)
-	input.Actions = []models.NotificationAction{{Label: "Review reply", Href: input.Href, Kind: "primary"}}
+	input.Actions = []models.NotificationAction{{Label: label, Href: input.Href, Kind: "primary"}}
 	return input, nil
 }
 

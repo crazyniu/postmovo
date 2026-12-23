@@ -180,7 +180,7 @@
 			>
 		</section>
 	{:else}
-		{#if !paymentLink}
+		{#if !paymentLink && step !== 'confirming'}
 			<a
 				href={resolveAppPath('/settings?tab=plans')}
 				class="mt-2 inline-flex min-h-11 w-fit items-center gap-1.5 rounded-md text-sm text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
@@ -206,18 +206,20 @@
 							<h2 class="font-semibold">{m.postmovo_plan_named({ plan: name })}</h2>
 							<p class="text-sm text-muted-foreground">{channelCount(order.channels)}</p>
 						</div>
-						<Button
-							variant="ghost"
-							size="sm"
-							class="[@media(pointer:coarse)]:min-h-11"
-							onclick={changeOrder}>{m.purchase_choice_change()}</Button
-						>
+						{#if step !== 'confirming'}
+							<Button
+								variant="ghost"
+								size="sm"
+								class="[@media(pointer:coarse)]:min-h-11"
+								onclick={changeOrder}>{m.purchase_choice_change()}</Button
+							>
+						{/if}
 					</div>
 					<dl class="mt-4 grid gap-2 border-t pt-4 text-sm">
 						{#each rateLines(plan, order.channels, order.cycle) as line (line.price)}
 							<div class="flex justify-between gap-4 text-muted-foreground">
 								<dt class="tabular-nums">{line.channels} × ${line.price}</dt>
-								<dd class="tabular-nums">${line.channels * line.price}</dd>
+								<dd class="tabular-nums">{money(line.channels * line.price)}</dd>
 							</div>
 						{/each}
 						{#if totals}

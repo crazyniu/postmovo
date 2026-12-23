@@ -1,7 +1,7 @@
 import { expect, mock, test } from "bun:test";
 
 mock.module("@cloudflare/containers", () => ({ Container: class {}, getContainer: () => {} }));
-const { forwardedRequest, PostmovoApp, serverEnvironment, settingsMark } =
+const { askServer, forwardedRequest, PostmovoApp, serverEnvironment, settingsMark } =
   await import("./worker.js");
 
 test("a visitor cannot choose the client address or protocol the server trusts", () => {
@@ -66,4 +66,33 @@ test("the order of the settings does not matter, and their values are not readab
   const mark = await settingsMark({ OPENPOST_A: "one", OPENPOST_B: "two" });
   expect(await settingsMark({ OPENPOST_B: "two", OPENPOST_A: "one" })).toBe(mark);
   expect(mark).toMatch(/^[0-9a-f]{64}$/);
+});
+
+const page = (init) => new Request("https://app.postmovo.com/login", init);
+const down = () => new Response("Failed to start container: not listening", { status: 500 });
+
+test("a page waits for the server that is starting", async () => {
+  const answers = [down(), down(), new Response("ready")];
+  const response = await askServer(page(), async () => answers.shift(), { pause: 1 });
+  expect(await response.text()).toBe("ready");
+});
+
+test("a change is sent once, and the visitor learns that an update is running", async () => {
+  let sent = 0;
+  const send = async () => (sent++, down());
+  const response = await askServer(page({ method: "POST", body: "{}" }), send, { pause: 1 });
+  expect([sent, response.status, response.headers.get("Retry-After")]).toEqual([1, 503, "5"]);
+  expect((await response.json()).detail).toContain("updating");
+});
+
+test("a page that waited too long tries again by itself", async () => {
+  const request = page({ headers: { Accept: "text/html,*/*" } });
+  const response = await askServer(request, async () => down(), { wait: 5, pause: 2 });
+  expect(await response.text()).toContain('http-equiv="refresh"');
+});
+
+test("the server's own errors reach the visitor", async () => {
+  const own = () => Response.json({ detail: "broken" }, { status: 500 });
+  const response = await askServer(page(), async () => own(), { pause: 1 });
+  expect(await response.json()).toEqual({ detail: "broken" });
 });
