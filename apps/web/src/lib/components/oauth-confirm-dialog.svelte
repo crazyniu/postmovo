@@ -15,18 +15,9 @@
 		onConfirm: (connectionMode?: 'oauth' | 'instagram_login') => void;
 		onZernio: (method?: 'facebook_login') => void;
 		onRetry: () => void;
-		canConfigure: boolean;
 	}
 
-	let {
-		open = $bindable(false),
-		provider,
-		title,
-		onConfirm,
-		onZernio,
-		onRetry,
-		canConfigure
-	}: Props = $props();
+	let { open = $bindable(false), provider, title, onConfirm, onZernio, onRetry }: Props = $props();
 	let instagram = $derived(provider?.platform === 'instagram');
 	const zernio = $derived(provider?.zernio_available);
 	const native = $derived(provider && providerHasNativeConnection(provider));
@@ -121,10 +112,6 @@
 			{/if}
 			{#if !native && zernio && provider && provider.auth_mode !== 'zernio' && providerReadiness(provider).action === 'retry'}
 				<Button variant="outline" onclick={onRetry}>{m.accounts_provider_retry_readiness()}</Button>
-			{:else if !native && instagram && zernio && canConfigure}
-				<Button variant="outline" href={resolveAppPath('/settings?tab=configuration')}>
-					{m.accounts_instagram_native_setup()}
-				</Button>
 			{/if}
 		</div>
 		<Dialog.Footer>

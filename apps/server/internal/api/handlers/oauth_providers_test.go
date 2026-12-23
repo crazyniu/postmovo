@@ -52,7 +52,8 @@ func (a providerAvailabilityAdapter) InstanceURL() string {
 	return a.instanceURL
 }
 
-// Pinterest stays closed until its review is on record; Telegram needs none.
+// A configured network can be connected without an operator's record, unless it
+// is switched off.
 func TestConnectionAvailabilityFollowsReadiness(t *testing.T) {
 	t.Parallel()
 	telegram := platform.AppConfig{Provider: "telegram", ConnectionMode: "bot", BotToken: "test-token", BotUsername: "test_bot", WebhookSecret: "test-secret"}
@@ -60,19 +61,19 @@ func TestConnectionAvailabilityFollowsReadiness(t *testing.T) {
 	for _, test := range []struct {
 		name      string
 		app       platform.AppConfig
-		approved  bool
+		control   providerreadiness.RuntimeControlState
 		available bool
 	}{
-		{"pinterest without a review", pinterest, false, false},
-		{"pinterest with a current review", pinterest, true, true},
-		{"telegram without a review", telegram, false, true},
+		{"pinterest", pinterest, providerreadiness.RuntimeControlStateEnabled, true},
+		{"telegram", telegram, providerreadiness.RuntimeControlStateEnabled, true},
+		{"pinterest switched off", pinterest, providerreadiness.RuntimeControlStateDisabled, false},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			e := echo.New()
 			api := humaecho.NewV4WithGroup(e, e.Group("/api/v1"), huma.DefaultConfig("Test", "1.0.0"))
 			handler := &OAuthHandler{auth: testAuthenticator{}}
 			handler.readiness = oauthConnectionReadiness(t,
-				&oauthReadinessLedger{control: providerreadiness.RuntimeControlStateEnabled, approved: test.approved}, test.app,
+				&oauthReadinessLedger{control: test.control}, test.app,
 			)
 			handler.ListProviders(api)
 			req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/api/v1/accounts/providers", nil)

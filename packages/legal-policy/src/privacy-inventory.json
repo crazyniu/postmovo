@@ -76,32 +76,28 @@
       "id": "identity-administration-audit",
       "category": "Organization identity administration and audit",
       "owner": "Managed OpenPost service",
-      "purpose": "Configure organization sign-in policy, verify identity-provider domains, authorize tightly scoped administrator actions, and explain identity-policy changes.",
-      "includes": "OIDC provider and organization policy settings, encrypted provider client secrets, verified domains, actor and subject identifiers, safe audit details, and hashed time-limited impersonation grants with creation and use metadata.",
-      "duration": "Identity-provider and policy settings remain until removed or their organization is deleted. Identity audit events and used or expired impersonation grants have no general age-based purge.",
-      "deletion_trigger": "Provider, domain, policy, organization, or account deletion removes related records according to their stored relationship. Expiry prevents an unused impersonation grant from being accepted even if its row remains.",
+      "purpose": "Configure organization sign-in policy, verify identity-provider domains, and explain identity-policy changes.",
+      "includes": "OIDC provider and organization policy settings, encrypted provider client secrets, verified domains, actor and subject identifiers, and safe audit details.",
+      "duration": "Identity-provider and policy settings remain until removed or their organization is deleted. Identity audit events have no general age-based purge.",
+      "deletion_trigger": "Provider, domain, policy, organization, or account deletion removes related records according to their stored relationship.",
       "exceptions": "When an actor or subject account is deleted, an organization identity audit event can remain with that user reference cleared. These application records are not a complete host command log.",
       "evidence": [
         "apps/server/internal/models/models.go",
         "apps/server/internal/services/identity/admin.go",
-        "apps/server/internal/api/handlers/instance_admin.go",
-        "apps/server/internal/database/migrations/051_oidc_sso.sql",
-        "apps/server/internal/database/migrations/052_user_impersonation_grants.sql"
+        "apps/server/internal/database/migrations/051_oidc_sso.sql"
       ]
     },
     {
       "id": "operator-provider-configuration",
-      "category": "Instance settings, provider applications, and provider-safety evidence",
+      "category": "Mastodon registrations and provider-safety evidence",
       "owner": "Managed OpenPost service operator",
-      "purpose": "Configure the hosted instance and provider applications, register supported Mastodon instances, and fail closed when a provider approval, certification result, or runtime safety control is missing or stale.",
-      "includes": "Encrypted instance-setting values and provider client secrets, provider application metadata, dynamic Mastodon registrations, one-way app and instance fingerprints, approval reviews, normalized certification checks, and append-only runtime control events.",
-      "duration": "Current settings and application registrations remain until replaced, removed, deactivated, or the instance is retired. Approval reviews, certification runs and checks, and runtime control events have no general age-based purge. Their stored time and state fields control whether they still satisfy readiness or restrict an operation.",
-      "deletion_trigger": "An administrator can delete a database-backed provider application or replace and clear supported instance settings. Dynamic Mastodon registrations and expired provider-safety evidence remain until verified operator maintenance or database retirement.",
+      "purpose": "Register supported Mastodon instances and fail closed when a provider approval, certification result, or runtime safety control is missing or stale.",
+      "includes": "Dynamic Mastodon registrations with their encrypted client secrets, one-way app and instance fingerprints, approval reviews, normalized certification checks, and append-only runtime control events.",
+      "duration": "Registrations remain until replaced, removed, deactivated, or the instance is retired. Approval reviews, certification runs and checks, and runtime control events have no general age-based purge. Their stored time and state fields control whether they still satisfy readiness or restrict an operation.",
+      "deletion_trigger": "Dynamic Mastodon registrations and expired provider-safety evidence remain until verified operator maintenance or database retirement.",
       "exceptions": "Environment-managed configuration is controlled outside the application database. Provider-safety evidence stores app and instance fingerprints, an approval-source URL, normalized scope sets and results, and external-reference hashes rather than plaintext client secrets, instance URLs, granted tokens, or provider response bodies.",
       "evidence": [
         "apps/server/internal/models/models.go",
-        "apps/server/internal/services/providerapps/service.go",
-        "apps/server/internal/services/instancesettings/service.go",
         "apps/server/internal/services/mastodonapps/service.go",
         "apps/server/internal/services/providerreadiness/repository.go",
         "apps/server/internal/database/migrations/077_provider_readiness_certification.sql"

@@ -16,14 +16,7 @@ export const SETTINGS_INITIAL_LOAD_PARTICIPANT = {
 	billing: 'organization.billing',
 	sso: 'organization.sso',
 	audit: 'organization.audit',
-	ownership: 'organization.ownership',
-	instanceOverview: 'instance.overview',
-	instanceStatus: 'instance.status',
-	instanceBackup: 'instance.backup',
-	instanceConfiguration: 'instance.configuration',
-	instancePrompts: 'instance.prompts',
-	instanceUsers: 'instance.users',
-	instanceAudit: 'instance.audit'
+	ownership: 'organization.ownership'
 } as const;
 
 export type SettingsInitialLoadParticipantID =
@@ -105,22 +98,6 @@ export function getSettingsInitialLoadPlan(
 				[SETTINGS_INITIAL_LOAD_PARTICIPANT.ownership],
 				Boolean(scope.userID)
 			);
-		case 'instance':
-			return scopedPlan(tab, scope.userID, [
-				SETTINGS_INITIAL_LOAD_PARTICIPANT.instanceOverview,
-				SETTINGS_INITIAL_LOAD_PARTICIPANT.instanceStatus,
-				SETTINGS_INITIAL_LOAD_PARTICIPANT.instanceBackup
-			]);
-		case 'configuration':
-			return scopedPlan(tab, scope.userID, [
-				SETTINGS_INITIAL_LOAD_PARTICIPANT.instanceConfiguration
-			]);
-		case 'ai-prompts':
-			return scopedPlan(tab, scope.userID, [SETTINGS_INITIAL_LOAD_PARTICIPANT.instancePrompts]);
-		case 'users':
-			return scopedPlan(tab, scope.userID, [SETTINGS_INITIAL_LOAD_PARTICIPANT.instanceUsers]);
-		case 'instance-audit':
-			return scopedPlan(tab, scope.userID, [SETTINGS_INITIAL_LOAD_PARTICIPANT.instanceAudit]);
 		default:
 			return { key: `${tab}:`, participants: NO_PARTICIPANTS };
 	}

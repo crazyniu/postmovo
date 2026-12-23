@@ -120,11 +120,9 @@ How to fix: replace internal URLs with the real public HTTPS domain.
 
 ## No instance administrator
 
-Symptoms: nobody can open instance settings, configure provider applications, or manage users. Settings > Instance is hidden for every account.
+Symptoms: account deletion or an operator-only API call reports that no instance administrator exists.
 
 Likely cause: the first account was created before OpenPost promoted the first registrant to instance administrator automatically, or the database was restored from a volume where a non-admin account came first.
-
-How to check: sign in and confirm that no account shows the instance administration views under Settings.
 
 How to fix: promote an existing account from the host that runs OpenPost:
 
@@ -148,4 +146,4 @@ To give someone an account when registration is disabled or the waitlist is on, 
 openpost create-account --email person@example.test --password-file ./password.txt --plan agency --workspace "Acme" --name "Ada Lovelace"
 ```
 
-The account is verified and the person accepts the Terms when they first sign in. `--plan` (`founder`, `team`, or `agency`), `--workspace`, `--timezone`, and `--name` are optional; without a plan only the user is created. Instance administrators can do the same from Settings > Instance > Users.
+The account is verified and the person accepts the Terms when they first sign in. `--plan` (`founder`, `team`, or `agency`), `--workspace`, `--timezone`, and `--name` are optional; without a plan only the user is created.

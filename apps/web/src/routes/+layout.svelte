@@ -187,7 +187,6 @@
 		'/account-deleted',
 		'/preview',
 		'/invite',
-		'/impersonate',
 		'/cli/authorize',
 		'/oauth/authorize',
 		'/oauth/x-messaging',
@@ -205,7 +204,6 @@
 		'/account-deleted',
 		'/invite',
 		'/ownership-transfer',
-		'/impersonate',
 		'/cli/authorize',
 		'/oauth/authorize',
 		'/oauth/x-messaging',
@@ -753,10 +751,7 @@
 		{#if authState.sessionExpired && SessionExpiredDialog}<SessionExpiredDialog />{/if}
 		{#if UnsavedChangesDialog}<UnsavedChangesDialog changes={unsavedChanges} />{/if}
 		{#if commandPaletteAvailable && CommandPaletteHost}
-			<CommandPaletteHost
-				shellDialogs={!isStandaloneRoute && WorkspaceShell !== null}
-				isInstanceAdmin={Boolean(authState.user?.is_admin)}
-			/>
+			<CommandPaletteHost shellDialogs={!isStandaloneRoute && WorkspaceShell !== null} />
 		{/if}
 	</Tooltip.Provider>
 </QueryClientProvider>

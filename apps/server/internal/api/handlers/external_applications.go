@@ -35,24 +35,6 @@ type ExternalApplicationResponse struct {
 	RevokedAt     string `json:"revoked_at,omitempty"`
 }
 
-type CreateExternalApplicationInput struct {
-	Body struct {
-		Name          string   `json:"name" minLength:"1" maxLength:"120"`
-		ClientType    string   `json:"client_type" enum:"public,confidential"`
-		RedirectURIs  []string `json:"redirect_uris" minItems:"1" uniqueItems:"true"`
-		AllowedScopes []string `json:"allowed_scopes" minItems:"1" uniqueItems:"true"`
-	}
-}
-
-type CreateExternalApplicationOutput struct {
-	Body struct {
-		Application  ExternalApplicationResponse `json:"application"`
-		ClientSecret string                      `json:"client_secret,omitempty" doc:"Confidential client secret. Returned once."`
-	}
-}
-
-type ListExternalApplicationsOutput struct{ Body []ExternalApplicationResponse }
-
 type ExternalAuthorizationRequestInput struct {
 	ClientID    string `query:"client_id"`
 	RedirectURI string `query:"redirect_uri"`
@@ -109,55 +91,13 @@ type ExternalRevocationOutput struct {
 	}
 }
 
-type RotateExternalApplicationSecretOutput struct {
-	Body struct {
-		ClientSecret string `json:"client_secret" doc:"Replacement confidential client secret. Returned once."`
-	}
-}
-
 func (h *ExternalApplicationHandler) RegisterRoutes(api huma.API) {
 	auth := huma.Middlewares{middleware.AuthMiddleware(api, h.auth)}
-	huma.Register(api, huma.Operation{OperationID: "list-external-applications", Method: http.MethodGet, Path: "/admin/external-applications", Summary: "List registered external applications", Tags: []string{"Admin"}, Middlewares: auth}, h.listApplications)
-	huma.Register(api, huma.Operation{OperationID: "create-external-application", Method: http.MethodPost, Path: "/admin/external-applications", Summary: "Register an external application", Tags: []string{"Admin"}, Middlewares: auth, DefaultStatus: http.StatusCreated, Errors: []int{400, 403}}, h.createApplication)
-	huma.Register(api, huma.Operation{OperationID: "revoke-external-application", Method: http.MethodDelete, Path: "/admin/external-applications/{id}", Summary: "Revoke an external application", Tags: []string{"Admin"}, Middlewares: auth, Errors: []int{403, 404}}, h.revokeApplication)
-	huma.Register(api, huma.Operation{OperationID: "rotate-external-application-secret", Method: http.MethodPost, Path: "/admin/external-applications/{id}/rotate-secret", Summary: "Rotate a confidential application secret", Tags: []string{"Admin"}, Middlewares: auth, Errors: []int{400, 403, 404}}, h.rotateApplicationSecret)
 	huma.Register(api, huma.Operation{OperationID: "get-external-authorization-request", Method: http.MethodGet, Path: "/external-applications/oauth/request", Summary: "Inspect an external application authorization request", Tags: []string{tagAuth}, Middlewares: auth, Errors: []int{400}}, h.authorizationRequest)
 	huma.Register(api, huma.Operation{OperationID: "authorize-external-application", Method: http.MethodPost, Path: "/external-applications/oauth/authorize", Summary: "Approve an external application connection", Tags: []string{tagAuth}, Middlewares: auth, Errors: []int{400, 403}}, h.authorize)
 	huma.Register(api, huma.Operation{OperationID: "list-external-app-installations", Method: http.MethodGet, Path: "/external-applications/installations", Summary: "List connected external applications", Tags: []string{tagAuth}, Middlewares: auth}, h.listInstallations)
 	huma.Register(api, huma.Operation{OperationID: "revoke-external-app-installation", Method: http.MethodDelete, Path: "/external-applications/installations/{id}", Summary: "Disconnect an external application", Tags: []string{tagAuth}, Middlewares: auth, Errors: []int{404}}, h.revokeInstallation)
 	huma.Register(api, huma.Operation{OperationID: "revoke-external-app-workspace-grant", Method: http.MethodDelete, Path: "/external-applications/installations/{id}/workspaces/{workspace_id}", Summary: "Remove one workspace from an external application", Tags: []string{tagAuth}, Middlewares: auth, Errors: []int{404}}, h.revokeWorkspaceGrant)
-}
-
-func (h *ExternalApplicationHandler) revokeApplication(ctx context.Context, input *ExternalInstallationPathInput) (*ExternalRevocationOutput, error) {
-	if err := requireBrowserSessionInstanceAdmin(ctx, h.db); err != nil {
-		return nil, err
-	}
-	if err := h.service.RevokeApplication(ctx, input.ID); err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			return nil, huma.Error404NotFound("external application not found")
-		}
-		return nil, huma.Error500InternalServerError("failed to revoke external application")
-	}
-	return revokedExternalOutput(), nil
-}
-
-func (h *ExternalApplicationHandler) rotateApplicationSecret(ctx context.Context, input *ExternalInstallationPathInput) (*RotateExternalApplicationSecretOutput, error) {
-	if err := requireBrowserSessionInstanceAdmin(ctx, h.db); err != nil {
-		return nil, err
-	}
-	secret, err := h.service.RotateClientSecret(ctx, input.ID)
-	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			return nil, huma.Error404NotFound("external application not found")
-		}
-		if errors.Is(err, externalapps.ErrInvalidClient) {
-			return nil, huma.Error400BadRequest("public applications do not have client secrets")
-		}
-		return nil, huma.Error500InternalServerError("failed to rotate client secret")
-	}
-	out := &RotateExternalApplicationSecretOutput{}
-	out.Body.ClientSecret = secret
-	return out, nil
 }
 
 func (h *ExternalApplicationHandler) authorizationRequest(ctx context.Context, input *ExternalAuthorizationRequestInput) (*ExternalAuthorizationRequestOutput, error) {
@@ -171,38 +111,6 @@ func (h *ExternalApplicationHandler) authorizationRequest(ctx context.Context, i
 	out := &ExternalAuthorizationRequestOutput{}
 	out.Body.Application = externalApplicationResponse(*app)
 	return out, nil
-}
-
-func (h *ExternalApplicationHandler) createApplication(ctx context.Context, input *CreateExternalApplicationInput) (*CreateExternalApplicationOutput, error) {
-	if err := requireBrowserSessionInstanceAdmin(ctx, h.db); err != nil {
-		return nil, err
-	}
-	result, err := h.service.RegisterApplication(ctx, externalapps.RegisterApplicationInput{
-		Name: input.Body.Name, ClientType: input.Body.ClientType, RedirectURIs: input.Body.RedirectURIs,
-		AllowedScopes: input.Body.AllowedScopes, CreatedByUserID: middleware.GetUserID(ctx),
-	})
-	if err != nil {
-		return nil, externalApplicationError(err)
-	}
-	out := &CreateExternalApplicationOutput{}
-	out.Body.Application = externalApplicationResponse(result.Application)
-	out.Body.ClientSecret = result.ClientSecret
-	return out, nil
-}
-
-func (h *ExternalApplicationHandler) listApplications(ctx context.Context, _ *struct{}) (*ListExternalApplicationsOutput, error) {
-	if err := requireBrowserSessionInstanceAdmin(ctx, h.db); err != nil {
-		return nil, err
-	}
-	apps, err := h.service.ListApplications(ctx)
-	if err != nil {
-		return nil, huma.Error500InternalServerError("failed to list external applications")
-	}
-	out := make([]ExternalApplicationResponse, 0, len(apps))
-	for _, app := range apps {
-		out = append(out, externalApplicationResponse(app))
-	}
-	return &ListExternalApplicationsOutput{Body: out}, nil
 }
 
 func (h *ExternalApplicationHandler) authorize(ctx context.Context, input *AuthorizeExternalApplicationInput) (*AuthorizeExternalApplicationOutput, error) {

@@ -532,17 +532,7 @@ async function renderZernioAccount(
 	return { get, remove, actions, card };
 }
 
-it('offers a connection repair only to the instance admin after a Zernio rejection', async () => {
-	const { card } = await renderZernioAccount(true, 'instagram', false);
-	await expect
-		.element(card.getByRole('link', { name: 'Reconnect account' }))
-		.toHaveAttribute('href', '/settings?tab=configuration&section=provider-apps');
-	await expect
-		.element(page.getByRole('button', { name: /Set up Zernio|Manage Zernio/ }))
-		.not.toBeInTheDocument();
-});
-
-it('tells workspace admins who can restore a rejected connection without exposing key actions', async () => {
+it('says who can restore a rejected connection without exposing key actions', async () => {
 	const { card } = await renderZernioAccount(false, 'instagram', false);
 	await expect.element(card).toHaveTextContent(/Ask an instance admin to reconnect/);
 	await expect

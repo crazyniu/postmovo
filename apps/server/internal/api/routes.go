@@ -13,7 +13,6 @@ import (
 	"github.com/openpost/backend/internal/memes"
 	"github.com/openpost/backend/internal/platform"
 	"github.com/openpost/backend/internal/services/accountfeatures"
-	"github.com/openpost/backend/internal/services/aiprompts"
 	analyticsservice "github.com/openpost/backend/internal/services/analytics"
 	"github.com/openpost/backend/internal/services/apitokens"
 	"github.com/openpost/backend/internal/services/auth"
@@ -32,7 +31,6 @@ import (
 	growthservice "github.com/openpost/backend/internal/services/growth"
 	"github.com/openpost/backend/internal/services/identity"
 	"github.com/openpost/backend/internal/services/imagecaption"
-	"github.com/openpost/backend/internal/services/instancesettings"
 	"github.com/openpost/backend/internal/services/mastodonapps"
 	"github.com/openpost/backend/internal/services/mcpoauth"
 	"github.com/openpost/backend/internal/services/mediasigner"
@@ -47,7 +45,6 @@ import (
 	"github.com/openpost/backend/internal/services/planningruns"
 	"github.com/openpost/backend/internal/services/postgeneration"
 	"github.com/openpost/backend/internal/services/postimport"
-	"github.com/openpost/backend/internal/services/providerapps"
 	"github.com/openpost/backend/internal/services/providerreadiness"
 	"github.com/openpost/backend/internal/services/publicationbuilder"
 	"github.com/openpost/backend/internal/services/publicationdiscovery"
@@ -59,7 +56,6 @@ import (
 	"github.com/openpost/backend/internal/services/sessions"
 	telegramservice "github.com/openpost/backend/internal/services/telegram"
 	"github.com/openpost/backend/internal/services/trackedlinks"
-	"github.com/openpost/backend/internal/services/updatestatus"
 	"github.com/openpost/backend/internal/services/waitlist"
 	"github.com/openpost/backend/internal/services/workflows"
 	"github.com/openpost/backend/internal/telemetry"
@@ -114,7 +110,6 @@ type RouteDeps struct {
 	AdminOnlyFeatures            []string
 	AccountPolicy                handlers.AccountPolicy
 	Providers                    map[string]platform.Adapter
-	ProviderApps                 []platform.AppConfig
 	ProviderRegistrars           []func(string, platform.Adapter)
 	MastodonAppService           *mastodonapps.Service
 	TrackedLinks                 trackedlinks.Config
@@ -129,8 +124,6 @@ type RouteDeps struct {
 	FeedbackService              *feedback.Service
 	WaitlistService              *waitlist.Service
 	IdentityService              *identity.Service
-	InstanceSettingsService      *instancesettings.Service
-	AIPromptService              *aiprompts.Service
 	AnalyticsService             *analyticsservice.Service
 	PostImportService            *postimport.Service
 	MessagingService             *messagingservice.Service
@@ -139,7 +132,6 @@ type RouteDeps struct {
 	RepostService                *repostservice.Service
 	NotificationService          *notifications.Service
 	OrganizationOwnershipService *organizationownership.Service
-	UpdateStatusService          *updatestatus.Service
 	GitHubStarsService           *githubstars.Service
 	ProviderReadinessService     *providerreadiness.Service
 	ConnectorRegistry            *connectors.Registry
@@ -245,8 +237,6 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	authHandler.VerifyRecoveryCodeLogin(api)
 	authHandler.BeginPasskeyLogin(api)
 	authHandler.FinishPasskeyLogin(api)
-	authHandler.BeginPasskeySignIn(api)
-	authHandler.FinishPasskeySignIn(api)
 	authHandler.BeginPasskeyReauthentication(api)
 	authHandler.FinishPasskeyReauthentication(api)
 	authHandler.SessionState(api)
@@ -300,13 +290,6 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	cliAuthHandler.SetIdentityService(deps.IdentityService)
 	cliAuthHandler.RegisterRoutes(api)
 	handlers.NewMCPActivityHandler(deps.DB, deps.Authenticator).RegisterRoutes(api)
-	handlers.NewProviderAppHandler(
-		providerapps.NewService(deps.DB, deps.TokenEncryptor),
-		deps.DB,
-		deps.Authenticator,
-		handlers.WithEnvironmentProviderApps(deps.ProviderApps),
-		handlers.WithProviderAppFrontendURL(deps.FrontendURL),
-	).RegisterRoutes(api)
 	handlers.NewTelegramConnectionHandler(deps.DB, deps.Authenticator, deps.BotIngressService, deps.TelegramService, deps.Entitlement).RegisterRoutes(api)
 	handlers.RegisterCapabilityRoutes(api)
 	handlers.NewLinkPreviewHandler(deps.Authenticator).RegisterRoutes(api)
@@ -319,7 +302,6 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	providerRegistrars = append(providerRegistrars, capabilityResolverHandler.SetProvider, publications.publication.SetProvider)
 	capabilityResolverHandler.RegisterRoutes(api)
 	handlers.NewProviderReadinessHandler(deps.DB, deps.Authenticator, deps.ProviderReadinessService, deps.Providers).RegisterRoutes(api)
-	handlers.NewProviderReadinessAdminHandler(deps.DB, deps.Authenticator, deps.ProviderReadinessService).RegisterRoutes(api)
 	destinationOptionsHandler := handlers.NewDestinationOptionsHandler(deps.DB, deps.Authenticator, deps.Providers, deps.TokenSource)
 	providerRegistrars = append(providerRegistrars, destinationOptionsHandler.SetProvider)
 	if deps.TelegramService != nil {
@@ -357,16 +339,6 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	handlers.NewNotificationHandler(deps.DB, deps.Authenticator, deps.NotificationService).RegisterRoutes(api)
 	growthHandler := handlers.NewGrowthHandler(deps.GrowthService, deps.Authenticator)
 	growthHandler.RegisterRoutes(api)
-	handlers.NewInstanceAdminHandler(
-		deps.DB,
-		deps.Authenticator,
-		deps.AuthService,
-		deps.SessionService,
-		deps.FrontendURL,
-	).RegisterRoutes(api)
-	handlers.NewInstanceSettingsHandler(deps.InstanceSettingsService, deps.DB, deps.Authenticator).RegisterRoutes(api)
-	handlers.NewAIPromptHandler(deps.AIPromptService, deps.DB, deps.Authenticator).RegisterRoutes(api)
-	handlers.NewUpdateStatusHandler(deps.DB, deps.Authenticator, deps.UpdateStatusService, deps.InstanceSettingsService).RegisterRoutes(api)
 	handlers.NewGitHubStarsHandler(deps.GitHubStarsService).RegisterRoutes(api)
 
 	mcpOAuthHandler := deps.MCPOAuthHandler
@@ -395,8 +367,6 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	workspaceHandler.ListOrganizationTeam(api)
 	workspaceHandler.ListOrganizationAudit(api)
 	workspaceHandler.ExportOrganizationAudit(api)
-	workspaceHandler.ListInstanceAudit(api)
-	workspaceHandler.ExportInstanceAudit(api)
 	workspaceHandler.ListWorkspaceTeam(api)
 	workspaceHandler.CreateWorkspaceInvitation(api)
 	workspaceHandler.ResendWorkspaceInvitation(api)

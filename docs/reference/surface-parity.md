@@ -19,7 +19,7 @@ OpenPost exposes one backend through several purpose-built clients. “Supported
 | Review account and post analytics                 | Full                        | Not exposed                                  | Not exposed                    | Full                     |
 | Reply to and moderate provider comments           | Full                        | Supported providers                          | Supported providers            | Full                     |
 | Manage billing                                    | Full on hosted instances    | Status, checkout, and portal                 | Not exposed                    | Full on hosted instances |
-| Configure provider applications                   | Operator configuration only | Not exposed                                  | Readiness only                 | Instance-admin API       |
+| Configure provider applications                   | Operator configuration only | Not exposed                                  | Readiness only                 | Not exposed              |
 
 The CLI command reference is generated from Cobra, and the HTTP reference is generated from Huma/OpenAPI. CI regenerates both and fails when committed contracts drift.
 

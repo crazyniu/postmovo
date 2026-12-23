@@ -8,11 +8,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"slices"
 	"strings"
 	"time"
 
-	"github.com/google/uuid"
 	"github.com/openpost/backend/internal/capabilities"
 	"github.com/openpost/backend/internal/models"
 	"github.com/uptrace/bun"
@@ -22,12 +20,8 @@ var ErrLedgerFactNotFound = errors.New("provider readiness ledger fact not found
 
 type Ledger interface {
 	LatestApprovalReview(context.Context, Subject) (*ApprovalReview, error)
-	ApprovalReviewByID(context.Context, string) (*ApprovalReview, error)
 	LatestCertification(context.Context, Subject, EvidenceKind, string) (*CertificationEvidence, error)
 	EffectiveRuntimeControl(context.Context, Subject, time.Time) (RuntimeControl, error)
-	AppendApprovalReview(context.Context, ApprovalReview) error
-	AppendCertification(context.Context, string, CertificationEvidence) error
-	AppendRuntimeControl(context.Context, RuntimeControlEvent) error
 }
 
 // AuthorizationSource resolves the canonical grant or bot installation for an
@@ -122,24 +116,6 @@ func (r *Repository) LatestApprovalReview(ctx context.Context, subject Subject) 
 	}
 	if err != nil {
 		return nil, fmt.Errorf("load provider approval review: %w", err)
-	}
-	return approvalReviewFromModel(row), nil
-}
-
-func (r *Repository) ApprovalReviewByID(ctx context.Context, id string) (*ApprovalReview, error) {
-	if r == nil || r.db == nil {
-		return nil, errors.New("provider readiness repository is unavailable")
-	}
-	if !safeIDPattern.MatchString(strings.TrimSpace(id)) {
-		return nil, errors.New("provider approval review ID is invalid")
-	}
-	var row models.ProviderApprovalReview
-	err := r.db.NewSelect().Model(&row).Where("id = ?", strings.TrimSpace(id)).Scan(ctx)
-	if errors.Is(err, sql.ErrNoRows) {
-		return nil, ErrLedgerFactNotFound
-	}
-	if err != nil {
-		return nil, fmt.Errorf("load provider approval review by ID: %w", err)
 	}
 	return approvalReviewFromModel(row), nil
 }
@@ -243,127 +219,6 @@ func (r *Repository) EffectiveRuntimeControl(ctx context.Context, subject Subjec
 	return effective, nil
 }
 
-func (r *Repository) AppendApprovalReview(ctx context.Context, review ApprovalReview) error {
-	if r == nil || r.db == nil {
-		return errors.New("provider readiness repository is unavailable")
-	}
-	if err := validateApprovalReview(review); err != nil {
-		return err
-	}
-	_, err := r.db.NewInsert().Model(&models.ProviderApprovalReview{
-		ID:                  review.ID,
-		Provider:            review.Provider,
-		AppFingerprint:      review.AppFingerprint,
-		ProviderEnvironment: string(review.ProviderEnvironment),
-		InstanceFingerprint: review.InstanceFingerprint,
-		ApprovalState:       string(review.Evidence.State),
-		ApprovalTier:        review.Evidence.Tier,
-		SourceURL:           review.Evidence.SourceURL,
-		ReviewedAt:          review.Evidence.ReviewedAt,
-		ExpiresAt:           review.Evidence.ExpiresAt,
-		OperatorRef:         review.OperatorRef,
-		CreatedAt:           review.CreatedAt,
-	}).Exec(ctx)
-	if err != nil {
-		return fmt.Errorf("append provider approval review: %w", err)
-	}
-	return nil
-}
-
-func (r *Repository) AppendCertification(ctx context.Context, approvalReviewID string, evidence CertificationEvidence) error {
-	if r == nil || r.db == nil {
-		return errors.New("provider readiness repository is unavailable")
-	}
-	if !safeIDPattern.MatchString(approvalReviewID) {
-		return errors.New("certification approval review ID is invalid")
-	}
-	if err := validateCertificationEvidenceRecord(evidence); err != nil {
-		return err
-	}
-
-	requiredScopes, err := canonicalStringSetJSON(evidence.RequiredScopes)
-	if err != nil {
-		return err
-	}
-	grantedScopes, err := canonicalStringSetJSON(evidence.GrantedScopes)
-	if err != nil {
-		return err
-	}
-	row := certificationModel(approvalReviewID, evidence, requiredScopes, grantedScopes)
-	return r.db.RunInTx(ctx, &sql.TxOptions{}, func(txCtx context.Context, tx bun.Tx) error {
-		var review models.ProviderApprovalReview
-		if err := tx.NewSelect().Model(&review).Where("id = ?", approvalReviewID).Scan(txCtx); err != nil {
-			if errors.Is(err, sql.ErrNoRows) {
-				return ErrLedgerFactNotFound
-			}
-			return fmt.Errorf("load provider certification approval review: %w", err)
-		}
-		if err := validateCertificationApprovalReview(review, evidence); err != nil {
-			return err
-		}
-		if _, err := tx.NewInsert().Model(&row).Exec(txCtx); err != nil {
-			return fmt.Errorf("append provider certification run: %w", err)
-		}
-		checks := certificationCheckModels(evidence)
-		for index := range checks {
-			if _, err := tx.NewInsert().Model(&checks[index]).Exec(txCtx); err != nil {
-				return fmt.Errorf("append provider certification check %s: %w", checks[index].Kind, err)
-			}
-		}
-		return nil
-	})
-}
-
-func validateCertificationApprovalReview(
-	review models.ProviderApprovalReview,
-	evidence CertificationEvidence,
-) error {
-	if review.Provider != evidence.Subject.Provider ||
-		review.AppFingerprint != evidence.Subject.AppFingerprint ||
-		review.ProviderEnvironment != string(evidence.Subject.ProviderEnvironment) ||
-		review.InstanceFingerprint != evidence.Subject.InstanceFingerprint ||
-		review.ApprovalState != string(evidence.ApprovalStateAtTest) ||
-		review.ApprovalTier != evidence.ApprovalTierAtTest {
-		return errors.New("provider certification approval review does not match the evidence subject")
-	}
-	if evidence.TestedAt.Before(review.ReviewedAt) || !evidence.TestedAt.Before(review.ExpiresAt) ||
-		evidence.ExpiresAt.After(review.ExpiresAt) {
-		return errors.New("provider certification evidence is outside the approval review window")
-	}
-	return nil
-}
-
-func (r *Repository) AppendRuntimeControl(ctx context.Context, event RuntimeControlEvent) error {
-	if r == nil || r.db == nil {
-		return errors.New("provider readiness repository is unavailable")
-	}
-	if err := validateRuntimeControlEvent(event); err != nil {
-		return err
-	}
-	_, err := r.db.NewInsert().Model(&models.ProviderRuntimeControlEvent{
-		ID:                    event.ID,
-		Provider:              event.Selector.Provider,
-		AppFingerprint:        event.Selector.AppFingerprint,
-		DeploymentEnvironment: string(event.Selector.DeploymentEnvironment),
-		ProviderEnvironment:   string(event.Selector.ProviderEnvironment),
-		InstanceFingerprint:   event.Selector.InstanceFingerprint,
-		AccountKind:           event.Selector.AccountKind,
-		OutputProfile:         event.Selector.OutputProfile,
-		Operation:             string(event.Selector.Operation),
-		PolicyMode:            event.Selector.PolicyMode,
-		State:                 string(event.Control.State),
-		ReasonCode:            event.Control.ReasonCode,
-		StartsAt:              event.StartsAt,
-		ExpiresAt:             event.Control.ExpiresAt,
-		OperatorRef:           event.OperatorRef,
-		CreatedAt:             event.CreatedAt,
-	}).Exec(ctx)
-	if err != nil {
-		return fmt.Errorf("append provider runtime control: %w", err)
-	}
-	return nil
-}
-
 func SubjectDigest(subject Subject) (string, error) {
 	if !validSubject(subject) {
 		return "", errors.New("provider readiness subject is invalid")
@@ -460,152 +315,6 @@ func certificationSubject(row models.ProviderCertificationRun) Subject {
 		Operation:             Operation(row.Operation),
 		PolicyMode:            row.PolicyMode,
 	}
-}
-
-func certificationModel(approvalReviewID string, evidence CertificationEvidence, requiredScopes, grantedScopes string) models.ProviderCertificationRun {
-	digest, _ := SubjectDigest(evidence.Subject)
-	return models.ProviderCertificationRun{
-		ID:                    evidence.ID,
-		ApprovalReviewID:      approvalReviewID,
-		EvidenceKind:          string(evidence.Kind),
-		SubjectDigest:         digest,
-		Provider:              evidence.Subject.Provider,
-		AppFingerprint:        evidence.Subject.AppFingerprint,
-		DeploymentEnvironment: string(evidence.Subject.DeploymentEnvironment),
-		ProviderEnvironment:   string(evidence.Subject.ProviderEnvironment),
-		InstanceFingerprint:   evidence.Subject.InstanceFingerprint,
-		AccountKind:           evidence.Subject.AccountKind,
-		AccountReferenceHash:  evidence.AccountReferenceHash,
-		OutputProfile:         evidence.Subject.OutputProfile,
-		Operation:             string(evidence.Subject.Operation),
-		PolicyMode:            evidence.Subject.PolicyMode,
-		TestedRevision:        evidence.TestedRevision,
-		ContractDigest:        evidence.ContractDigest,
-		ApprovalStateAtTest:   string(evidence.ApprovalStateAtTest),
-		ApprovalTierAtTest:    evidence.ApprovalTierAtTest,
-		RequiredScopesJSON:    requiredScopes,
-		GrantedScopesJSON:     grantedScopes,
-		OperatorRef:           evidence.OperatorRef,
-		TestedAt:              evidence.TestedAt,
-		ExpiresAt:             evidence.ExpiresAt,
-		CreatedAt:             time.Now().UTC(),
-	}
-}
-
-func certificationCheckModels(evidence CertificationEvidence) []models.ProviderCertificationCheck {
-	rows := make([]models.ProviderCertificationCheck, 0, len(evidence.Checks))
-	for _, check := range evidence.Checks {
-		rows = append(rows, models.ProviderCertificationCheck{
-			ID:                    uuid.NewString(),
-			CertificationRunID:    evidence.ID,
-			Kind:                  string(check.Kind),
-			Outcome:               string(check.Outcome),
-			ErrorClass:            check.ErrorClass,
-			NotApplicableReason:   check.NotApplicableReason,
-			ExternalReferenceHash: check.ExternalRefHash,
-			CompletedAt:           check.CompletedAt,
-			CreatedAt:             time.Now().UTC(),
-		})
-	}
-	return rows
-}
-
-func validateApprovalReview(review ApprovalReview) error {
-	if !safeIDPattern.MatchString(review.ID) || !safeIDPattern.MatchString(review.OperatorRef) {
-		return errors.New("provider approval review identifier is invalid")
-	}
-	if !providerPattern.MatchString(review.Provider) || !digestPattern.MatchString(review.AppFingerprint) ||
-		!validProviderEnvironment(review.ProviderEnvironment) ||
-		(review.InstanceFingerprint != "" && !digestPattern.MatchString(review.InstanceFingerprint)) {
-		return errors.New("provider approval review subject is invalid")
-	}
-	if review.CreatedAt.IsZero() || review.CreatedAt.Before(review.Evidence.ReviewedAt) ||
-		!validApprovalEvidence(review.Evidence, review.CreatedAt) || review.Evidence.SourceURL == "" || review.Evidence.Tier == "" {
-		return errors.New("provider approval review evidence is invalid")
-	}
-	return nil
-}
-
-func validateCertificationEvidenceRecord(evidence CertificationEvidence) error {
-	if !validCertificationEvidenceEnvelope(evidence) || !validCertificationEvidenceWindowAndScopes(evidence) {
-		return errors.New("provider certification evidence is invalid")
-	}
-	seen := make(map[CheckKind]struct{}, len(evidence.Checks))
-	for _, check := range evidence.Checks {
-		if !validCheckResult(check) || check.CompletedAt.Before(evidence.TestedAt) || check.CompletedAt.After(evidence.ExpiresAt) {
-			return errors.New("provider certification check is invalid")
-		}
-		if _, duplicate := seen[check.Kind]; duplicate {
-			return errors.New("provider certification contains a duplicate check")
-		}
-		seen[check.Kind] = struct{}{}
-	}
-	return nil
-}
-
-func validCertificationEvidenceEnvelope(evidence CertificationEvidence) bool {
-	validAccountReference := evidence.AccountReferenceHash == "" || digestPattern.MatchString(evidence.AccountReferenceHash)
-	if evidence.Kind == EvidenceKindLive {
-		validAccountReference = digestPattern.MatchString(evidence.AccountReferenceHash)
-	}
-	return validAccountReference && safeIDPattern.MatchString(evidence.ID) &&
-		safeIDPattern.MatchString(evidence.OperatorRef) &&
-		(evidence.Kind == EvidenceKindLocal || evidence.Kind == EvidenceKindLive) &&
-		validSubject(evidence.Subject) &&
-		gitRevisionPattern.MatchString(evidence.TestedRevision) &&
-		digestPattern.MatchString(evidence.ContractDigest) &&
-		validApprovalState(evidence.ApprovalStateAtTest) &&
-		evidence.ApprovalTierAtTest != "" &&
-		validOptionalSafeCode(evidence.ApprovalTierAtTest)
-}
-
-func validCertificationEvidenceWindowAndScopes(evidence CertificationEvidence) bool {
-	return !evidence.TestedAt.IsZero() &&
-		!evidence.ExpiresAt.IsZero() &&
-		evidence.ExpiresAt.After(evidence.TestedAt) &&
-		validUniqueScopes(evidence.RequiredScopes) &&
-		validUniqueScopes(evidence.GrantedScopes) &&
-		containsAll(evidence.GrantedScopes, evidence.RequiredScopes)
-}
-
-func validateRuntimeControlEvent(event RuntimeControlEvent) error {
-	if !validRuntimeControlSelector(event.Selector) || !validRuntimeControlEnvelope(event) {
-		return errors.New("provider runtime control event is invalid")
-	}
-	return nil
-}
-
-func validRuntimeControlSelector(selector RuntimeControlSelector) bool {
-	return providerPattern.MatchString(selector.Provider) &&
-		(selector.AppFingerprint == "" || digestPattern.MatchString(selector.AppFingerprint)) &&
-		(selector.InstanceFingerprint == "" || digestPattern.MatchString(selector.InstanceFingerprint)) &&
-		(selector.DeploymentEnvironment == "" || validDeploymentEnvironment(selector.DeploymentEnvironment)) &&
-		(selector.ProviderEnvironment == "" || validProviderEnvironment(selector.ProviderEnvironment)) &&
-		(selector.Operation == "" || validOperation(selector.Operation)) &&
-		validOptionalSafeCode(selector.AccountKind) &&
-		validOptionalSafeCode(selector.OutputProfile) &&
-		validOptionalSafeCode(selector.PolicyMode)
-}
-
-func validRuntimeControlEnvelope(event RuntimeControlEvent) bool {
-	return safeIDPattern.MatchString(event.ID) &&
-		safeIDPattern.MatchString(event.OperatorRef) &&
-		validRuntimeControlState(event.Control.State) &&
-		event.Control.State != RuntimeControlStateUnknown &&
-		providerPattern.MatchString(event.Control.ReasonCode) &&
-		!event.StartsAt.IsZero() &&
-		!event.CreatedAt.IsZero() &&
-		(event.Control.ExpiresAt.IsZero() || event.Control.ExpiresAt.After(event.StartsAt))
-}
-
-func canonicalStringSetJSON(values []string) (string, error) {
-	copyValues := append([]string{}, values...)
-	slices.Sort(copyValues)
-	encoded, err := json.Marshal(copyValues)
-	if err != nil {
-		return "", fmt.Errorf("encode provider certification scopes: %w", err)
-	}
-	return string(encoded), nil
 }
 
 func runtimeControlScopeKey(row models.ProviderRuntimeControlEvent) string {

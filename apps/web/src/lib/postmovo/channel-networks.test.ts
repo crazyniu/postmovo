@@ -14,7 +14,7 @@ const providers = [
 
 describe('offeredNetworks', () => {
 	test('limits customers to the networks Buffer offers, Discord and Telegram', () => {
-		expect(offeredNetworks(providers, ['extra_networks'], false).map((p) => p.platform)).toEqual([
+		expect(offeredNetworks(providers, ['extra_networks']).map((p) => p.platform)).toEqual([
 			'youtube',
 			'discord',
 			'telegram',
@@ -22,9 +22,9 @@ describe('offeredNetworks', () => {
 		]);
 	});
 
-	test('opens the other networks, but Slack and dev/null only to instance admins', () => {
-		const customer = offeredNetworks(providers, [], false).map((p) => p.platform);
-		expect(customer).toEqual(['youtube', 'pixelfed', 'discord', 'telegram', 'mastodon', 'nostr']);
-		expect(offeredNetworks(providers, undefined, true)).toEqual(providers);
+	test('opens the other networks, but never Slack and dev/null', () => {
+		const offered = ['youtube', 'pixelfed', 'discord', 'telegram', 'mastodon', 'nostr'];
+		for (const hidden of [[], undefined])
+			expect(offeredNetworks(providers, hidden).map((p) => p.platform)).toEqual(offered);
 	});
 });

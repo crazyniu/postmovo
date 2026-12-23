@@ -38,7 +38,6 @@ const (
 	SecureKey          contextKey = "secure_request"
 	InstallationIDKey  contextKey = "external_app_installation_id"
 	DelegatedScopesKey contextKey = "external_app_delegated_scopes"
-	secondStepKey      contextKey = "second_step"
 	errorKey           contextKey = "error"
 
 	// bearerPrefix is the canonical HTTP Authorization scheme this
@@ -70,8 +69,6 @@ type Principal struct {
 	TokenID         string
 	InstallationID  string
 	DelegatedScopes string
-	// SecondStep says the session's sign-in included a second step or a passkey.
-	SecondStep bool
 }
 
 type Authenticator interface {
@@ -261,9 +258,7 @@ func (a *JWTAuthenticator) AuthenticateBearer(ctx context.Context, token string)
 			return nil, authenticationUnavailableError(err)
 		}
 	}
-	return &Principal{
-		UserID: claims.UserID, Email: claims.Email, SessionID: claims.SessionID, SecondStep: claims.SecondStep,
-	}, nil
+	return &Principal{UserID: claims.UserID, Email: claims.Email, SessionID: claims.SessionID}, nil
 }
 
 type CompositeService struct {
@@ -437,7 +432,7 @@ func withHumaPrincipal(ctx huma.Context, principal *Principal) huma.Context {
 			ctx = huma.WithValue(ctx, value.key, value.value)
 		}
 	}
-	return huma.WithValue(ctx, secondStepKey, principal.SecondStep)
+	return ctx
 }
 
 func contextOperationID(ctx huma.Context) string {
@@ -466,13 +461,6 @@ func GetSessionID(ctx context.Context) string {
 		return v
 	}
 	return ""
-}
-
-// HasSecondStep reports whether the request's own session signed in with a
-// second step or a passkey, whatever the account has set up.
-func HasSecondStep(ctx context.Context) bool {
-	secondStep, _ := ctx.Value(secondStepKey).(bool)
-	return secondStep
 }
 
 func GetTokenID(ctx context.Context) string {
@@ -628,7 +616,6 @@ func AttachPrincipal(c echo.Context, principal *Principal) {
 	c.Set(string(EmailKey), principal.Email)
 	requestCtx := context.WithValue(c.Request().Context(), UserIDKey, principal.UserID)
 	requestCtx = context.WithValue(requestCtx, EmailKey, principal.Email)
-	requestCtx = context.WithValue(requestCtx, secondStepKey, principal.SecondStep)
 	if principal.WorkspaceID != "" {
 		c.Set(string(WorkspaceIDKey), principal.WorkspaceID)
 		requestCtx = context.WithValue(requestCtx, WorkspaceIDKey, principal.WorkspaceID)

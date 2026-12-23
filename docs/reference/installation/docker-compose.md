@@ -122,7 +122,7 @@ docker compose logs -f openpost
 
 - Put OpenPost behind HTTPS before enabling OAuth in production.
 - Set `OPENPOST_APP_URL` to the public URL. OpenPost derives the public and media URLs from it.
-- Back up the database and media directory together. Stop the container before copying `/data/postgres`, or use the instance backup.
+- Back up the database and media directory together. Stop the container before copying `/data/postgres`.
 
 ## Next steps
 

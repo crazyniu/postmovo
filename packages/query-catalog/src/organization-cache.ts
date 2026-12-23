@@ -8,7 +8,6 @@ export function organizationIdentityMutationCachePlan(organizationId: string): Q
   return {
     invalidate: [
       { queryKey: organizationQueryKeys.detailRoot(organizationId) },
-      { queryKey: organizationQueryKeys.instanceAuditRoot() },
       { queryKey: authQueryKeys.linkableOIDCProviders(), exact: true },
       { queryKey: authQueryKeys.oidcIdentities(), exact: true },
       { queryKey: authQueryKeys.sessions(), exact: true },

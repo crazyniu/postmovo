@@ -39,7 +39,7 @@ No posting option has passed our final live check on OpenPost Hosted yet.
 A social app can appear in OpenPost before it is ready for real accounts.
 <!-- provider-certification:end -->
 
-Social app keys can come from older environment variables, `OPENPOST_PROVIDER_APPS` JSON, or encrypted rows managed in **Settings → Instance → Configuration → Provider apps**. Environment-defined apps are read-only in the interface and win over matching database rows. Matching database fallbacks remain visible and can be deleted while the environment app stays active.
+Social app keys come from the deployment: older environment variables, or `OPENPOST_PROVIDER_APPS` JSON and its `_FILE` form.
 
 Mastodon often needs this setup because each server can need its own app. People can still connect a public Mastodon server from Accounts when that server allows automatic app setup. For other OAuth networks, use these settings when you want to supply your own app keys.
 
@@ -122,7 +122,7 @@ A platform can offer a feature while OpenPost still marks its implementation mis
 ## Notes for each network
 
 - **X:** Requires an X developer app with OAuth 1.0a user auth enabled and matching callback URLs.
-- **Mastodon:** Setup is per instance. Custom public instances can be entered from Accounts; operator-pinned instances can use `MASTODON_SERVERS`, `OPENPOST_PROVIDER_APPS`, or the instance-admin provider app API.
+- **Mastodon:** Setup is per instance. Custom public instances can be entered from Accounts; operator-pinned instances can use `MASTODON_SERVERS` or `OPENPOST_PROVIDER_APPS`.
 - **Bluesky:** Uses handle plus app password. No server-side OAuth app is required.
 - **LinkedIn:** Permissions and app review can block some posts or replies even when OpenPost supports them.
 - **Threads:** Media must be reachable at a public `OPENPOST_MEDIA_URL`, and Meta fetches those files server-side.

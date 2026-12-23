@@ -96,27 +96,3 @@ func TestMediaLibrarySearchMatchesFilenamesAltTextAndTags(t *testing.T) {
 	require.Equal(t, []string{"tagged"}, search("evene"), "tag names match substrings without accents")
 	require.Empty(t, search("o%e"), "LIKE wildcards match literally")
 }
-
-func TestInstanceUserSearchMatchesEmailAndDisplayNameSubstrings(t *testing.T) {
-	t.Parallel()
-	db := testdb.New(t)
-	_, err := db.NewInsert().Model(&[]models.User{
-		{ID: "email", Email: "jose.munoz@example.com", DisplayName: "Pepe"},
-		{ID: "name", Email: "ana@example.com", DisplayName: "Zoë Brontë"},
-		{ID: "wildcard", Email: "100_percent@example.com", DisplayName: "Percent"},
-		{ID: "unrelated", Email: "bo@example.org", DisplayName: "Bo"},
-	}).Exec(t.Context())
-	require.NoError(t, err)
-	search := func(term string) []string {
-		t.Helper()
-		var ids []string
-		query := applyInstanceUserSearch(db.NewSelect().TableExpr("users AS instance_user").Column("instance_user.id"), term)
-		require.NoError(t, query.Order("instance_user.id").Scan(t.Context(), &ids))
-		return ids
-	}
-
-	require.Equal(t, []string{"email"}, search("MUÑOZ@"))
-	require.Equal(t, []string{"name"}, search("zoe bro"))
-	require.Equal(t, []string{"wildcard"}, search("0_p"))
-	require.Equal(t, []string{"email", "name", "wildcard"}, search("example.com"))
-}

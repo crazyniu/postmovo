@@ -1,4 +1,3 @@
-import { adminQueryKeys } from "./admin";
 import { authQueryKeys } from "./auth";
 import type { QueryCachePlan } from "./cache-plan";
 import { organizationQueryKeys } from "./organizations";
@@ -24,8 +23,6 @@ export function emailChangeCachePlan(scope: EmailChangeCacheScope): QueryCachePl
   return {
     invalidate: [
       { queryKey: authQueryKeys.sessions(), exact: true },
-      { queryKey: adminQueryKeys.usersRoot() },
-      { queryKey: adminQueryKeys.aiPrompts(), exact: true },
       ...workspaceIds.map((workspaceId) => ({
         queryKey: workspaceSettingsQueryKeys.team(workspaceId),
         exact: true as const,

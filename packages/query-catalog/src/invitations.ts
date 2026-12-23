@@ -1,4 +1,3 @@
-import { adminQueryKeys } from "./admin";
 import { authQueryKeys } from "./auth";
 import { openPostBootstrapQueryKeys } from "./bootstrap";
 import type { QueryCachePlan } from "./cache-plan";
@@ -12,7 +11,6 @@ function acceptedWorkspaceCachePlan(workspaceId: string): QueryCachePlan {
   return {
     remove: [{ queryKey: publicProfileQueryKeys.all() }],
     invalidate: [
-      { queryKey: adminQueryKeys.usersRoot() },
       { queryKey: developerQueryKeys.mcpActivityRoot() },
       { queryKey: organizationQueryKeys.all(), exact: true },
       { queryKey: authQueryKeys.linkableOIDCProviders(), exact: true },
@@ -20,7 +18,6 @@ function acceptedWorkspaceCachePlan(workspaceId: string): QueryCachePlan {
       { queryKey: workspaceSettingsQueryKeys.team(workspaceId), exact: true },
       { queryKey: workspaceSettingsQueryKeys.setup(workspaceId), exact: true },
       { queryKey: openPostWorkspaceKey(workspaceId, "access-audit") },
-      { queryKey: organizationQueryKeys.instanceAuditRoot() },
     ],
   };
 }

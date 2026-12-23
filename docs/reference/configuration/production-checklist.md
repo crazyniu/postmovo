@@ -35,7 +35,7 @@ changes live in [Developer Docs](../../development/index.md).
 - [ ] Persist `/data`, which holds the bundled PostgreSQL in `/data/postgres`.
 - [ ] Persist the local media directory, usually `/data/media`.
 - [ ] Set `OPENPOST_MEDIA_URL` to the public media base URL.
-- [ ] Back up the database, media files, and secrets together. Stop the container before copying `/data/postgres`, or use the instance backup.
+- [ ] Back up the database, media files, and secrets together. Stop the container before copying `/data/postgres`.
 - [ ] Run at least one test restore before relying on the backup.
 
 ## Hosted Service Operators
@@ -68,11 +68,11 @@ changes live in [Developer Docs](../../development/index.md).
 
 - [ ] Start with Bluesky or Mastodon for the first end-to-end publish smoke.
 - [ ] Update callback URLs for X, LinkedIn, Threads, Facebook, Instagram, TikTok, and YouTube to the production HTTPS app origin.
-- [ ] Add Facebook through `OPENPOST_PROVIDER_APPS` or the instance-admin provider app API if Facebook Pages publishing is enabled, and confirm `OPENPOST_MEDIA_URL` serves public HTTPS media for media posts.
-- [ ] Add Instagram through `OPENPOST_PROVIDER_APPS` or the instance-admin provider app API if direct Instagram publishing through Meta is enabled, and confirm `OPENPOST_MEDIA_URL` serves public HTTPS media.
-- [ ] For [Zernio publishing](environment-variables.md#zernio-publishing), verify the workspace ID for a server key or store the key in OpenPost. As an instance admin with workspace admin access, save the profile and allowed networks. Check that a member with permission to connect accounts can sign in to an enabled network in **Accounts**.
-- [ ] Add TikTok through `OPENPOST_PROVIDER_APPS` or the instance-admin provider app API if short-form video publishing is enabled, and confirm `OPENPOST_MEDIA_URL` serves public HTTPS media.
-- [ ] Add YouTube through `OPENPOST_PROVIDER_APPS` or the instance-admin provider app API if video uploads are enabled, and confirm the Google Cloud project has YouTube Data API v3 enabled.
+- [ ] Add Facebook through `OPENPOST_PROVIDER_APPS` if Facebook Pages publishing is enabled, and confirm `OPENPOST_MEDIA_URL` serves public HTTPS media for media posts.
+- [ ] Add Instagram through `OPENPOST_PROVIDER_APPS` if direct Instagram publishing through Meta is enabled, and confirm `OPENPOST_MEDIA_URL` serves public HTTPS media.
+- [ ] For [Zernio publishing](environment-variables.md#zernio-publishing), verify the workspace ID for the server key. As an instance admin with workspace admin access, save the profile and allowed networks through the API. Check that a member with permission to connect accounts can sign in to an enabled network in **Accounts**.
+- [ ] Add TikTok through `OPENPOST_PROVIDER_APPS` if short-form video publishing is enabled, and confirm `OPENPOST_MEDIA_URL` serves public HTTPS media.
+- [ ] Add YouTube through `OPENPOST_PROVIDER_APPS` if video uploads are enabled, and confirm the Google Cloud project has YouTube Data API v3 enabled.
 - [ ] Configure Mastodon servers in `MASTODON_SERVERS` if you need fixed self-hosted Mastodon apps.
 - [ ] Confirm custom Mastodon instance registration works if you rely on dynamic Mastodon connections.
 - [ ] Limit each new social network until OAuth, media, publishing, token refresh, retries, and API limits pass a live account test.

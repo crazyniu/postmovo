@@ -59,14 +59,6 @@
 		| { kind: 'identity'; identity: OIDCIdentitySummary }
 		| { kind: 'totp' };
 
-	interface Props {
-		// PostMovo fork: the admin console shows how its operator signs in, without
-		// linked sign-in providers and without the account's data and deletion.
-		signInOnly?: boolean;
-	}
-
-	let { signInOnly = false }: Props = $props();
-
 	const authState = $derived($auth);
 	const profileEmail = $derived(authState.user?.email ?? '');
 	const unsavedChanges = getOptionalUnsavedChanges();
@@ -180,9 +172,6 @@
 	async function invalidateSecurityAuditCaches(context: SecurityMutationContext) {
 		if (!securityActorIsCurrent(context)) return;
 		await Promise.all([
-			queryClient.invalidateQueries({
-				queryKey: organizationQueryKeys.instanceAuditRoot()
-			}),
 			queryClient.invalidateQueries({
 				predicate: (query) => isOrganizationAuditQueryKey(query.queryKey)
 			})
@@ -1474,7 +1463,7 @@
 			<h3 id="security-sign-in-title" class="text-base font-semibold">
 				{m.settings_security_sign_in()}
 			</h3>
-			<div class={signInOnly ? '' : 'divide-y'}>
+			<div class="divide-y">
 				<div class="pb-5" data-testid="email-change-card">
 					<div class="flex items-start justify-between gap-4">
 						<div class="min-w-0">
@@ -1607,7 +1596,7 @@
 					{/if}
 				</div>
 
-				<div class="pt-5" hidden={signInOnly}>
+				<div class="pt-5">
 					<div class="flex items-start justify-between gap-4">
 						<div class="min-w-0">
 							<p id="security-identities-title" class="text-sm font-medium">
@@ -2156,7 +2145,6 @@
 			hasPassword={passwordReauthUsable}
 			{reauthProviderID}
 			hasPasskey={passkeyCount > 0}
-			passwordOnly={signInOnly}
 			onPasswordChanged={refreshPasswordState}
 		/>
 	</div>

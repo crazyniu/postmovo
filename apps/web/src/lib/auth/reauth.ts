@@ -171,10 +171,6 @@ async function startOIDCReauth(
 async function invalidateReauthAuditCaches() {
 	await Promise.all([
 		queryClient.invalidateQueries({
-			queryKey: organizationQueryKeys.instanceAuditRoot(),
-			refetchType: 'none'
-		}),
-		queryClient.invalidateQueries({
 			predicate: (query) => isOrganizationAuditQueryKey(query.queryKey),
 			refetchType: 'none'
 		})

@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"slices"
 	"strings"
 	"time"
 
@@ -35,7 +34,6 @@ type Service struct {
 	dynamicRegistration  map[string]struct{}
 	defaultControl       RuntimeControlState
 	configurations       *ConfigurationCatalog
-	managedProduction    bool
 	enforceCertification bool
 	currentRevision      string
 	deployment           DeploymentEnvironment
@@ -84,7 +82,6 @@ func NewService(ledger Ledger, options ServiceOptions) *Service {
 		dynamicRegistration:  dynamicRegistration,
 		defaultControl:       defaultControl,
 		configurations:       options.Configurations,
-		managedProduction:    options.ManagedProduction,
 		enforceCertification: options.EnforceCertification,
 		currentRevision:      strings.TrimSpace(options.CurrentRevision),
 		deployment:           deployment,
@@ -121,102 +118,9 @@ type PublicationDecisionInput struct {
 	Authorization               AuthorizationEvidence
 }
 
-type CertificationContext struct {
-	Subject              Subject
-	AccountReferenceHash string
-	Contract             CertificationContract
-	Authorization        AuthorizationEvidence
-}
-
-// ResolveCertificationContext derives the immutable certification subject
-// from the exact stored account and current runtime. Callers cannot supply
-// app identity, account kind, account reference, scopes, or contract digests.
-//
-//nolint:gocyclo // Certification context centralizes read and publish subject derivation without parallel evidence paths.
-func (s *Service) ResolveCertificationContext(
-	ctx context.Context,
-	account models.SocialAccount,
-	outputProfile string,
-	operation Operation,
-	settings map[string]any,
-	claimedPolicyMode string,
-) (CertificationContext, error) {
-	if s == nil || s.authorizations == nil {
-		return CertificationContext{}, errors.New("provider readiness authorization source is unavailable")
-	}
-	if !operation.IsPublish() && !operation.IsAccountRead() {
-		return CertificationContext{}, errors.New("provider certification operation is invalid")
-	}
-	var capability capabilities.Capability
-	if operation.IsPublish() {
-		var found bool
-		capability, found = capabilities.FindOutput(account.Platform, strings.TrimSpace(outputProfile))
-		if !found || !s.isPublicationImplemented(account.Platform, capability.OutputProfile) {
-			return CertificationContext{}, errors.New("provider certification output profile is not implemented")
-		}
-	} else if strings.TrimSpace(outputProfile) != "" {
-		return CertificationContext{}, errors.New("account read certification does not use an output profile")
-	}
-	configuration := s.resolveConfiguration(account.Platform, accountConfigurationRef(account))
-	if configuration.Evidence.State != ConfigurationStateConfigured {
-		return CertificationContext{}, errors.New("provider certification account is not exactly configured")
-	}
-	policyMode := account.Platform + "." + string(operation)
-	accountKind := AccountKind(account)
-	if operation.IsPublish() {
-		policyMode = PublicationPolicyMode(account, capability, settings)
-	}
-	contract, err := s.certificationContract(account.Platform, capability, operation, accountKind, policyMode)
-	if claimedPolicyMode = strings.TrimSpace(claimedPolicyMode); claimedPolicyMode != "" && claimedPolicyMode != policyMode {
-		return CertificationContext{}, errors.New("provider certification policy mode does not match the account settings")
-	}
-	if err != nil {
-		return CertificationContext{}, err
-	}
-	authorization, err := s.authorizationForAccount(ctx, account, s.decisionTime())
-	if err != nil {
-		return CertificationContext{}, err
-	}
-	if contract.Requirements.RequireAuthorization && authorization.State != AuthorizationStateValid {
-		return CertificationContext{}, errors.New("provider certification account authorization is not valid")
-	}
-	if !contract.Requirements.RequireAuthorization {
-		authorization = AuthorizationEvidence{State: AuthorizationStateNotApplicable}
-	}
-	for _, requiredScope := range contract.Requirements.RequiredScopes {
-		if !slices.Contains(authorization.GrantedScopes, requiredScope) {
-			return CertificationContext{}, fmt.Errorf("provider certification account is missing required scope %s", requiredScope)
-		}
-	}
-	accountReferenceHash, err := AccountReferenceHash(account)
-	if err != nil {
-		return CertificationContext{}, err
-	}
-	return CertificationContext{
-		Subject:              s.subject(configuration, accountKind, capability.OutputProfile, operation, policyMode),
-		AccountReferenceHash: accountReferenceHash,
-		Contract:             contract, Authorization: authorization,
-	}, nil
-}
-
-func (s *Service) ApprovalReviewByID(ctx context.Context, id string) (*ApprovalReview, error) {
-	if s == nil || s.ledger == nil {
-		return nil, errors.New("provider readiness ledger is unavailable")
-	}
-	return s.ledger.ApprovalReviewByID(ctx, id)
-}
-
-func (s *Service) CurrentRevision() string {
-	return s.revision()
-}
-
 func (s *Service) DecideConnection(ctx context.Context, provider, instanceURL string, intent ExecutionIntent) Decision {
 	configuration := s.resolveConnectionConfiguration(provider, instanceURL)
-	mandatoryCertification := RequiresMandatoryCertification(provider)
-	contract, _ := ConnectionContract(provider, (s != nil && s.enforceCertification) || mandatoryCertification)
-	if mandatoryCertification && (s == nil || !s.managedProduction) {
-		allowNonProductionCertification(&contract)
-	}
+	contract, _ := ConnectionContract(provider, s != nil && s.enforceCertification)
 	return s.Decide(ctx, DecisionRequest{
 		Implemented:     s.isImplemented(provider),
 		Subject:         s.subject(configuration, "", "", OperationConnect, "default"),
@@ -438,33 +342,12 @@ func (s *Service) certificationContract(
 	accountKind string,
 	policyMode string,
 ) (CertificationContract, error) {
-	mandatoryCertification := RequiresMandatoryCertification(provider)
-	// Production publishing keeps the explicit evidence gate. Account-read
-	// operations only require recorded proof when their provider policy marks
-	// them mandatory, so normal Discord bot analytics is not certification-gated.
-	enforceCertification := (operation.IsPublish() && s != nil && s.enforceCertification) || mandatoryCertification
-	var contract CertificationContract
-	var err error
+	// Only publishing keeps the explicit evidence gate; account reads, such as
+	// Discord bot analytics, never need recorded proof.
 	if operation.IsPublish() {
-		contract, err = PublicationContract(capability, operation, enforceCertification, accountKind, policyMode)
-	} else {
-		contract, err = OperationContract(provider, operation, enforceCertification, accountKind)
+		return PublicationContract(capability, operation, s != nil && s.enforceCertification, accountKind, policyMode)
 	}
-	if err != nil {
-		return CertificationContract{}, err
-	}
-	if mandatoryCertification && (s == nil || !s.managedProduction) {
-		allowNonProductionCertification(&contract)
-	}
-	return contract, nil
-}
-
-func allowNonProductionCertification(contract *CertificationContract) {
-	if contract == nil {
-		return
-	}
-	contract.Requirements.RequireProductionDeployment = false
-	contract.Requirements.RequireProductionProviderApp = false
+	return OperationContract(provider, operation, false, accountKind)
 }
 
 func (s *Service) isImplemented(provider string) bool {
@@ -577,92 +460,6 @@ func (s *Service) Require(ctx context.Context, request DecisionRequest) (Decisio
 		return decision, nil
 	}
 	return decision, &NotReadyError{Decision: decision}
-}
-
-func (s *Service) AppendApprovalReview(ctx context.Context, review ApprovalReview) error {
-	if s == nil || s.ledger == nil {
-		return errors.New("provider readiness ledger is unavailable")
-	}
-	return s.ledger.AppendApprovalReview(ctx, review)
-}
-
-func (s *Service) AppendCertification(ctx context.Context, approvalReviewID string, evidence CertificationEvidence) error {
-	if s == nil || s.ledger == nil {
-		return errors.New("provider readiness ledger is unavailable")
-	}
-	if err := s.validateCertificationContract(evidence); err != nil {
-		return err
-	}
-	return s.ledger.AppendCertification(ctx, approvalReviewID, evidence)
-}
-
-//nolint:gocyclo // Validation keeps read and publish evidence bound to their independently derived contracts.
-func (s *Service) validateCertificationContract(evidence CertificationEvidence) error {
-	if evidence.Subject.DeploymentEnvironment != s.deployment ||
-		s.configurations == nil || !s.configurations.ContainsSubject(evidence.Subject) {
-		return errors.New("provider certification subject is not configured in this runtime")
-	}
-	if !evidence.Subject.Operation.IsPublish() && !evidence.Subject.Operation.IsAccountRead() {
-		return errors.New("provider certification operation is not supported")
-	}
-	var capability capabilities.Capability
-	if evidence.Subject.Operation.IsPublish() {
-		var ok bool
-		capability, ok = capabilities.FindOutput(evidence.Subject.Provider, evidence.Subject.OutputProfile)
-		if !ok {
-			return errors.New("provider certification output profile is not implemented")
-		}
-	} else if evidence.Subject.OutputProfile != "" || !s.isImplemented(evidence.Subject.Provider) {
-		return errors.New("provider certification account read operation is not implemented")
-	}
-	contract, err := s.certificationContract(
-		evidence.Subject.Provider, capability, evidence.Subject.Operation,
-		evidence.Subject.AccountKind, evidence.Subject.PolicyMode,
-	)
-	if err != nil {
-		return errors.New("provider certification contract is invalid")
-	}
-	digest, err := contract.Digest()
-	if err != nil || digest != evidence.ContractDigest ||
-		!sameStringSet(contract.Requirements.RequiredScopes, evidence.RequiredScopes) {
-		return errors.New("provider certification contract does not match the current runtime")
-	}
-	requiredChecks := contract.Requirements.RequiredLocalChecks
-	if evidence.Kind == EvidenceKindLive {
-		requiredChecks = contract.Requirements.RequiredLiveChecks
-	}
-	if !certificationChecksMatchContract(evidence.Checks, requiredChecks, evidence.TestedAt, s.currentTime()) {
-		return errors.New("provider certification checks do not match the current contract")
-	}
-	return nil
-}
-
-func certificationChecksMatchContract(
-	checks []CheckResult,
-	required []CheckRequirement,
-	testedAt, now time.Time,
-) bool {
-	if len(checks) != len(required) || !validEvidenceChecks(checks, required, testedAt, now) {
-		return false
-	}
-	requirements := make(map[CheckKind]CheckRequirement, len(required))
-	for _, requirement := range required {
-		requirements[requirement.Kind] = requirement
-	}
-	for _, check := range checks {
-		requirement, ok := requirements[check.Kind]
-		if !ok || (check.Outcome == CheckOutcomeNotApplicable && !requirement.AllowNotApplicable) {
-			return false
-		}
-	}
-	return true
-}
-
-func (s *Service) AppendRuntimeControl(ctx context.Context, event RuntimeControlEvent) error {
-	if s == nil || s.ledger == nil {
-		return errors.New("provider readiness ledger is unavailable")
-	}
-	return s.ledger.AppendRuntimeControl(ctx, event)
 }
 
 type NotReadyError struct {

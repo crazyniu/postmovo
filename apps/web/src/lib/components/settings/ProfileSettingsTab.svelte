@@ -22,11 +22,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { createQuery } from '@tanstack/svelte-query';
-	import {
-		adminQueryKeys,
-		authConfigurationQueryOptions,
-		publicProfileQueryKeys
-	} from '@openpost/query-catalog';
+	import { authConfigurationQueryOptions, publicProfileQueryKeys } from '@openpost/query-catalog';
 	import { authQueryAPI } from '#lib/query/auth.ts';
 	import { queryClient } from '#lib/query/client.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
@@ -228,10 +224,6 @@
 					public_profile_visible_fields: data.public_profile_visible_fields
 				});
 				evictPublicProfiles(previousUsername, data.username);
-				await Promise.all([
-					queryClient.invalidateQueries({ queryKey: adminQueryKeys.usersRoot() }),
-					queryClient.invalidateQueries({ queryKey: adminQueryKeys.aiPrompts(), exact: true })
-				]);
 				return data;
 			},
 			onSuccess: (data) => {
@@ -264,9 +256,6 @@
 		if (!user) return;
 		evictPublicProfiles(user.username);
 		auth.setUser({ ...user, avatar_url: avatarURL });
-		void queryClient.invalidateQueries({
-			queryKey: adminQueryKeys.usersRoot()
-		});
 		if (!avatarUploadIsCurrent()) return;
 		notify(m.settings_picture_updated());
 	}
@@ -278,9 +267,6 @@
 		const user = get(auth).user;
 		if (!actorID || user?.id !== actorID) return;
 		evictPublicProfiles(user.username);
-		void queryClient.invalidateQueries({
-			queryKey: adminQueryKeys.usersRoot()
-		});
 		const projection = auth.captureUserProjection(actorID);
 		if (!projection) return;
 		try {
@@ -313,7 +299,6 @@
 				if (!auth.isIdentityCurrent(identity) || currentUser?.id !== identity.userID) return;
 				evictPublicProfiles(currentUser.username);
 				auth.setUser({ ...currentUser, avatar_url: '' });
-				await queryClient.invalidateQueries({ queryKey: adminQueryKeys.usersRoot() });
 			},
 			onSuccess: () => notify(m.settings_picture_removed())
 		});

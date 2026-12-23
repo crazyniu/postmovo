@@ -62,12 +62,7 @@
 		plan: () => import('#lib/components/settings/BillingSettingsTab.svelte'),
 		sso: () => import('#lib/components/organization-sso-settings.svelte'),
 		audit: () => import('#lib/components/organization-audit-settings.svelte'),
-		ownership: () => import('#lib/components/organization-ownership-settings.svelte'),
-		instance: () => import('#lib/components/settings/InstanceSettingsTab.svelte'),
-		configuration: () => import('#lib/components/instance-configuration.svelte'),
-		'ai-prompts': () => import('#lib/components/instance-ai-prompts.svelte'),
-		users: () => import('#lib/components/instance-admin-users.svelte'),
-		'instance-audit': () => import('#lib/components/organization-audit-settings.svelte')
+		ownership: () => import('#lib/components/organization-ownership-settings.svelte')
 	} satisfies Record<SettingsTabID, () => Promise<object>>;
 
 	type SettingsPanels = {
@@ -427,31 +422,6 @@
 										active
 										onDeleted={() => goto(resolve('/'))}
 									/>
-								{/if}
-							{:else if authState.user?.is_admin && activeSettingsTab === 'instance'}
-								{#if panels['instance']}
-									{@const InstanceSettingsTab = panels['instance'].default}
-									<InstanceSettingsTab userID={authState.user?.id ?? ''} active />
-								{/if}
-							{:else if authState.user?.is_admin && activeSettingsTab === 'configuration'}
-								{#if panels['configuration']}
-									{@const InstanceConfiguration = panels['configuration'].default}
-									<InstanceConfiguration active />
-								{/if}
-							{:else if authState.user?.is_admin && activeSettingsTab === 'ai-prompts'}
-								{#if panels['ai-prompts']}
-									{@const InstanceAIPrompts = panels['ai-prompts'].default}
-									<InstanceAIPrompts active />
-								{/if}
-							{:else if authState.user?.is_admin && activeSettingsTab === 'users'}
-								{#if panels['users']}
-									{@const InstanceAdminUsers = panels['users'].default}
-									<InstanceAdminUsers />
-								{/if}
-							{:else if authState.user?.is_admin && activeSettingsTab === 'instance-audit'}
-								{#if panels['instance-audit']}
-									{@const OrganizationAuditSettings = panels['instance-audit'].default}
-									<OrganizationAuditSettings organizationID="" active instanceWide />
 								{/if}
 							{/if}
 						</div>

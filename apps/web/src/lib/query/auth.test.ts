@@ -1,7 +1,6 @@
 import { QueryClient } from '@tanstack/query-core';
 import { describe, expect, it } from 'vitest';
 import {
-	adminQueryKeys,
 	authQueryKeys,
 	organizationQueryKeys,
 	workspaceSettingsQueryKeys
@@ -29,8 +28,6 @@ describe('auth query API', () => {
 	it('refreshes every email projection after a confirmed email change', async () => {
 		const client = new QueryClient();
 		const sessionsKey = authQueryKeys.sessions();
-		const adminUsersKey = adminQueryKeys.usersRoot();
-		const aiPromptsKey = adminQueryKeys.aiPrompts();
 		const teamOneKey = workspaceSettingsQueryKeys.team('workspace-1');
 		const teamTwoKey = workspaceSettingsQueryKeys.team('workspace-2');
 		const orgTeamKey = organizationQueryKeys.team('organization-1');
@@ -39,8 +36,6 @@ describe('auth query API', () => {
 		const untouchedTeamKey = workspaceSettingsQueryKeys.team('workspace-9');
 		for (const queryKey of [
 			sessionsKey,
-			adminUsersKey,
-			aiPromptsKey,
 			teamOneKey,
 			teamTwoKey,
 			orgTeamKey,
@@ -55,15 +50,7 @@ describe('auth query API', () => {
 			organizationIDs: ['organization-1', 'organization-1']
 		});
 
-		for (const queryKey of [
-			sessionsKey,
-			adminUsersKey,
-			aiPromptsKey,
-			teamOneKey,
-			teamTwoKey,
-			orgTeamKey,
-			ownershipKey
-		]) {
+		for (const queryKey of [sessionsKey, teamOneKey, teamTwoKey, orgTeamKey, ownershipKey]) {
 			expect(client.getQueryState(queryKey)?.isInvalidated).toBe(true);
 		}
 		expect(client.getQueryState(untouchedTeamKey)?.isInvalidated).not.toBe(true);

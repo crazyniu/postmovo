@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { compile } from "@inlang/paraglide-js";
 import { englishOnly, ownMessages, withCatalogs } from "../apps/web/message-locales.ts";
+import english from "../apps/web/messages/en.json";
 import settings from "../apps/web/project.inlang/settings.json";
 
 const web = fileURLToPath(new URL("../apps/web/", import.meta.url));
@@ -61,7 +62,7 @@ describe("the browser build's messages", () => {
     const runtime = await load("after/paraglide/runtime.js");
     const { loadTranslations } = await load("after/postmovo/translations.ts");
     const names = Object.keys(before);
-    expect(names.length).toBeGreaterThan(5000);
+    expect(names).toHaveLength(Object.keys(english).filter((key) => key !== "$schema").length);
 
     for (const locale of settings.locales) {
       await loadTranslations(locale);

@@ -8,10 +8,10 @@ import (
 
 // PostMovo keeps every OpenPost feature in the code but sells a Buffer-sized
 // product. Features outside that scope appear for nobody in the app, and only
-// the instance admin can call their API, which the separate admin console uses.
-// They can be released later by editing one setting instead of restoring code.
+// the instance admin can call their API. They can be released later by editing
+// one setting instead of restoring code.
 
-// AdminOnlyFeaturesEnv names the managed setting that lists the features the
+// AdminOnlyFeaturesEnv names the variable that lists the features the
 // app does not offer. Set it to "none" to show every feature; an empty
 // value means unset, which keeps the default list.
 const AdminOnlyFeaturesEnv = "OPENPOST_ADMIN_ONLY_FEATURES"
@@ -43,7 +43,6 @@ var AdminOnlyFeatureCatalog = []AdminOnlyFeature{
 	{ID: "social_sets", Label: "Channel groups: Settings › Channel groups and the composer's groups menu"},
 	{ID: "extra_networks", Label: "Networks beyond Buffer's, Discord and Telegram, such as Slack, Pixelfed, PeerTube, Lemmy and PieFed"},
 	{ID: "organization_settings", Label: "Settings Buffer does not offer: the workspace posting schedule (channels keep their own), organization People and Ownership, AI labels for new comments"},
-	{ID: "instance_settings", Label: "Settings › Instance: overview, configuration, AI prompts, users and the instance audit log, which the admin console shows"},
 }
 
 // DefaultAdminOnlyFeatures is the PostMovo product scope: everything Buffer
@@ -62,12 +61,11 @@ var DefaultAdminOnlyFeatures = []string{
 	"audit_log",
 	"public_profiles",
 	"organization_settings",
-	"instance_settings",
 }
 
 // retiredAdminOnlyFeatures were areas once and no longer exist. A saved list
 // that still names one stays valid; the name is dropped.
-var retiredAdminOnlyFeatures = []string{"themes"}
+var retiredAdminOnlyFeatures = []string{"themes", "instance_settings"}
 
 func loadAdminOnlyFeatures() []string {
 	if !isEnvSet(AdminOnlyFeaturesEnv) {
@@ -109,18 +107,6 @@ func parseAdminOnlyFeatures(raw string) []string {
 	})
 }
 
-func adminOnlyFeaturesBinding() managedSettingBinding {
-	return managedSettingBinding{
-		get: func(c *Config) string {
-			if len(c.AdminOnlyFeatures) == 0 {
-				return adminOnlyFeaturesNone
-			}
-			return strings.Join(c.AdminOnlyFeatures, ", ")
-		},
-		set: func(c *Config, value string) { c.AdminOnlyFeatures = parseAdminOnlyFeatures(value) },
-	}
-}
-
 func validateAdminOnlyFeatures(features []string) error {
 	unknown := make([]string, 0)
 	for _, feature := range features {
@@ -132,12 +118,4 @@ func validateAdminOnlyFeatures(features []string) error {
 		return fmt.Errorf("%s contains unknown features: %s", AdminOnlyFeaturesEnv, strings.Join(unknown, ", "))
 	}
 	return nil
-}
-
-func adminOnlyFeaturesDescription() string {
-	ids := make([]string, 0, len(AdminOnlyFeatureCatalog))
-	for _, feature := range AdminOnlyFeatureCatalog {
-		ids = append(ids, feature.ID)
-	}
-	return "Features the app does not offer. Nobody sees their navigation or their pages, and only the instance admin can use their API. Enter none to show every feature. Accepted: " + strings.Join(ids, ", ") + "."
 }
