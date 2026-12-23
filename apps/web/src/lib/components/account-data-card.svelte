@@ -24,6 +24,8 @@
 		hasPassword: boolean;
 		reauthProviderID?: string;
 		hasPasskey?: boolean;
+		// PostMovo fork: the admin console changes the password and nothing else.
+		passwordOnly?: boolean;
 		onPasswordChanged?: () => void | Promise<void>;
 	}
 
@@ -32,6 +34,7 @@
 		hasPassword,
 		reauthProviderID = '',
 		hasPasskey = false,
+		passwordOnly = false,
 		onPasswordChanged = () => undefined
 	}: Props = $props();
 	let currentPassword = $state('');
@@ -233,7 +236,7 @@
 </script>
 
 <section class="overflow-hidden rounded-lg border">
-	<div class="p-4">
+	<div class="p-4" hidden={passwordOnly}>
 		<h3 class="font-medium">{m.settings_account_data()}</h3>
 	</div>
 
@@ -315,7 +318,7 @@
 			</Collapsible.Content>
 		</Collapsible.Root>
 
-		<Collapsible.Root bind:open={exportOpen}>
+		<Collapsible.Root bind:open={exportOpen} hidden={passwordOnly}>
 			<Collapsible.Trigger
 				class="group flex min-h-16 w-full items-center gap-3 px-4 py-3 text-start transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
 			>
@@ -360,7 +363,10 @@
 			</Collapsible.Content>
 		</Collapsible.Root>
 
-		<div class="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+		<div
+			class="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between"
+			hidden={passwordOnly}
+		>
 			<div class="min-w-0">
 				<h4 class="flex items-center gap-2 text-sm font-medium text-destructive">
 					<ThemeIcon role="delete" class="size-4" />
