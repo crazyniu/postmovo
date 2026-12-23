@@ -5,6 +5,7 @@ import { readdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { publicPaths } from "../apps/marketing/src/routes/_postmovo/site.ts";
+import { splitMarketingListPage } from "../packages/social-images/src/index.js";
 
 // Roots the page list does not describe: the documentation and the pages' own bundles.
 const otherRoots = new Set(["docs", "_app", "assets"]);
@@ -15,6 +16,15 @@ const pageFile = /(?:\.html|\.md|\/__data\.json)$/u;
 
 function routeOf(file) {
   return `/${file.replace(pageFile, "").replace(/(?:^|\/)index$/u, "")}`;
+}
+
+// The blog and its topics go on at `<list>/page/<n>`; no other page has further pages.
+const blogList = /^\/blog(?:\/topic\/[^/]+)?$/u;
+
+function isPublic(route) {
+  if (publicPaths.has(route)) return true;
+  const { path: list, page } = splitMarketingListPage(route);
+  return page > 1 && blogList.test(list) && publicPaths.has(list);
 }
 
 async function exists(target) {
@@ -47,7 +57,7 @@ export async function assertPublicPages(outputDirectory) {
   const extra = files
     .map((entry) => entry.split(path.sep).join("/"))
     .filter((file) => !otherRoots.has(file.split("/")[0]) && pageFile.test(file))
-    .filter((file) => !otherPages.has(file) && !publicPaths.has(routeOf(file)));
+    .filter((file) => !otherPages.has(file) && !isPublic(routeOf(file)));
   if (extra.length > 0) {
     throw new Error(
       `the site holds pages PostMovo does not publish; delete their routes:\n${extra.map((file) => `- ${file}`).join("\n")}`,
