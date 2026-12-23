@@ -33,7 +33,13 @@ export const assetSurfaceManifest = {
     "brand/postmovo-mark.png",
     "brand/not-found.svg",
   ],
-  docs: ["brand/not-found.svg", "brand/icon.svg", "brand/logo.svg", "brand/logo-dark.svg"],
+  docs: [
+    "brand/not-found.svg",
+    "brand/icon.svg",
+    "brand/apple-touch-icon.png",
+    "brand/logo.svg",
+    "brand/logo-dark.svg",
+  ],
   marketing: [
     "marketing/postmovo/agents/antigravity.webp",
     "marketing/postmovo/agents/chatgpt.webp",

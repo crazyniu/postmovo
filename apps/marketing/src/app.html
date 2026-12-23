@@ -2,16 +2,14 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
-		<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" fetchpriority="low" />
-		<link rel="icon" type="image/svg+xml" href="/icon.svg" fetchpriority="low" />
-		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		<!-- Browsers keep a tab icon for days by its address: raise `v` whenever the drawing changes. -->
+		<link rel="icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48" fetchpriority="low" />
+		<link rel="icon" type="image/svg+xml" href="/icon.svg?v=2" fetchpriority="low" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 		<meta name="theme-color" content="#0e0e0e" />
 		<!-- Shows Google that the site is ours. Without it, Google's sign-in page may not show PostMovo's name and logo. -->
-		<meta
-			name="google-site-verification"
-			content="DUtOvwt6AT1wELzbQLMe5QdwAmeNMAIOFv_AJGDgSPs"
-		/>
+		<meta name="google-site-verification" content="DUtOvwt6AT1wELzbQLMe5QdwAmeNMAIOFv_AJGDgSPs" />
 		<script>
 			(() => {
 				// Entrance motion plays on a full page load only; the layout clears this after in-site navigation.

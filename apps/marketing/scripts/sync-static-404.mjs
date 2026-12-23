@@ -44,7 +44,7 @@ const html = `<!doctype html>
     <meta name="robots" content="noindex" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#0e0e0e" />
-    <link rel="icon" href="/icon.svg" />
+    <link rel="icon" href="/icon.svg?v=2" />
     <link rel="license" href="/assets/brand/fonts/LICENSE-Manrope.txt" />
     <link rel="license" href="/assets/brand/fonts/LICENSE-PlayfairDisplay.txt" />
     <title>${escapeHTML(page.label)} · PostMovo</title>

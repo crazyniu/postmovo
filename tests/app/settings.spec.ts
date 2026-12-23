@@ -252,7 +252,7 @@ test.describe("app branding", () => {
     await page.goto("/login");
     await expect(page.locator('head link[rel="icon"]')).toHaveAttribute(
       "href",
-      /\/assets\/brand\/icon\.svg$/,
+      /\/assets\/brand\/icon\.svg\?v=2$/,
     );
     await expect(page.getByText("Studio Social", { exact: true })).toHaveCount(0);
   });
