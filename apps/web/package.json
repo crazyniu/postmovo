@@ -70,6 +70,7 @@
 		"@fontsource-variable/manrope": "^5.2.8",
 		"@fontsource-variable/plus-jakarta-sans": "5.3.1",
 		"@fontsource/roboto": "^5.3.0",
+		"@noble/hashes": "1.8.0",
 		"@openpost/api-contract": "workspace:*",
 		"@openpost/dither": "workspace:*",
 		"@openpost/plan-catalog": "workspace:*",
