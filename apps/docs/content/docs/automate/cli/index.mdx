@@ -33,9 +33,18 @@ irm https://postmovo.com/install.ps1 | iex
 ```
 
   </Tab>
+  <Tab title="npm">
+
+On any system with Node.js 20 or newer. To run it once without installing, use `npx postmovo`.
+
+```sh
+npm install -g postmovo
+```
+
+  </Tab>
 </Tabs>
 
-The installer downloads the program for your system, checks its SHA-256 checksum and installs two commands: `postmovo` and [`postmovo-mcp`](/mcp/mcp-guide#use-the-local-bridge). They go into `~/.local/bin`, or into `%LOCALAPPDATA%\Programs\PostMovo` on Windows. Run it again to update.
+The installer downloads the program for your system, checks its SHA-256 checksum and installs two commands: `postmovo` and [`postmovo-mcp`](/mcp/mcp-guide#use-the-local-bridge). They go into `~/.local/bin`, or into `%LOCALAPPDATA%\Programs\PostMovo` on Windows. Run it again to update. The npm package holds the same two commands; update it with `npm install -g postmovo@latest`.
 
   </Step>
   <Step title="Sign in to PostMovo.">
