@@ -513,7 +513,11 @@ scene(20.5, 28.02, '#efe7ff', (root) => {
 		typed(typing, T.prompt, t, 21.2, per);
 		const sent = seg(t, 23, 0.4);
 		put(write, { y: mix(0, -190, sent), s: mix(1, 0.8, sent), o: 1 - seg(t, 23, 0.18, linear) });
-		put(sendKey, { s: 1 - 0.16 * Math.max(0, 1 - Math.abs(t - 22.97) / 0.09) });
+		put(sendKey, {
+			s: 1 - 0.16 * Math.max(0, 1 - Math.abs(t - 22.97) / 0.09),
+			// A shown part would stay visible inside a hidden box.
+			o: t < 23.18 ? 1 : 0
+		});
 		put(ask, { y: mix(150, 0, sent), s: mix(0.86, 1, sent), o: seg(t, 23.03, 0.16, linear) });
 		put(tool, { y: mix(26, 0, seg(t, 23.3, 0.4)), o: seg(t, 23.3, 0.25, linear) });
 		spin.style.transform = `rotate(${(t - 23) * 420}deg)`;
