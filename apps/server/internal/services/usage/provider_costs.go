@@ -788,6 +788,13 @@ func reserveProviderCostTotal(
 	if cost > budget {
 		return 0, ErrProviderCostBudgetExceeded
 	}
+	exposure, err := organizationProviderExposure(ctx, tx, workspaceID, periodStart, provider)
+	if err != nil {
+		return 0, err
+	}
+	if exposure > budget-cost {
+		return 0, ErrProviderCostBudgetExceeded
+	}
 	now := time.Now().UTC()
 	counter := models.ProviderUsagePeriodCounter{
 		WorkspaceID: workspaceID,
@@ -803,7 +810,7 @@ func reserveProviderCostTotal(
 		Exec(ctx); err != nil {
 		return 0, err
 	}
-	result, err := tx.NewUpdate().
+	if _, err := tx.NewUpdate().
 		Model((*models.ProviderUsagePeriodCounter)(nil)).
 		Set("reserved_event_count = reserved_event_count + 1").
 		Set("reserved_units = reserved_units + ?", units).
@@ -813,33 +820,42 @@ func reserveProviderCostTotal(
 		Where("period_start = ?", periodStart).
 		Where("provider = ?", provider).
 		Where("operation = ?", providerCostTotalOperation).
-		Where("cost_microusd + reserved_cost_microusd <= ?", budget-cost).
-		Exec(ctx)
-	if err != nil {
+		Exec(ctx); err != nil {
 		return 0, err
 	}
-	rows, err := result.RowsAffected()
-	if err != nil {
+	return exposure + cost, nil
+}
+
+// organizationProviderExposure returns what the workspace's organization has
+// spent and reserved with a provider in a period. All its workspaces share one
+// budget: another workspace must not buy more provider requests. The lock,
+// held until the transaction ends, lets one of them reserve at a time.
+func organizationProviderExposure(ctx context.Context, tx bun.Tx, workspaceID string, periodStart time.Time, provider string) (int64, error) {
+	var organizationID string
+	err := tx.NewSelect().Model((*models.Workspace)(nil)).ColumnExpr("COALESCE(organization_id, '')").
+		Where("id = ?", workspaceID).Scan(ctx, &organizationID)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return 0, err
 	}
-	if rows == 0 {
-		return 0, ErrProviderCostBudgetExceeded
+	holder := "organization:" + organizationID
+	if organizationID == "" {
+		holder = "workspace:" + workspaceID
 	}
-	var counterSnapshot struct {
-		CostMicrousd     int64 `bun:"cost_microusd"`
-		ReservedMicrousd int64 `bun:"reserved_cost_microusd"`
+	if _, err := tx.ExecContext(ctx, "SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "provider-budget:"+provider+":"+holder); err != nil {
+		return 0, err
 	}
-	if err := tx.NewSelect().
-		Model((*models.ProviderUsagePeriodCounter)(nil)).
-		Column("cost_microusd", "reserved_cost_microusd").
-		Where("workspace_id = ?", workspaceID).
+	query := tx.NewSelect().Model((*models.ProviderUsagePeriodCounter)(nil)).
+		ColumnExpr("COALESCE(SUM(cost_microusd + reserved_cost_microusd), 0)").
 		Where("period_start = ?", periodStart).
 		Where("provider = ?", provider).
-		Where("operation = ?", providerCostTotalOperation).
-		Scan(ctx, &counterSnapshot); err != nil {
-		return 0, err
+		Where("operation = ?", providerCostTotalOperation)
+	if organizationID == "" {
+		query = query.Where("workspace_id = ?", workspaceID)
+	} else {
+		query = query.Where("workspace_id IN (SELECT id FROM workspaces WHERE organization_id = ?)", organizationID)
 	}
-	return counterSnapshot.CostMicrousd + counterSnapshot.ReservedMicrousd, nil
+	var exposure int64
+	return exposure, query.Scan(ctx, &exposure)
 }
 
 func reserveProviderCostOperation(

@@ -60,7 +60,7 @@ Tagged-user resolution reserves the X user-read cost before looking up deduplica
 
 All reservations store the provider, priced operation, units, unit price, estimated cost, and UTC occurrence time. They do not store post text, provider tokens, or provider response bodies.
 
-The default per-workspace budget is $5.00 per UTC month. A request that would make confirmed cost plus reservations exceed the budget is rejected before the provider call. `0` blocks all hosted X publishing and analytics reads. Prices and budgets use millionths of a US dollar so calculations stay integer-only:
+The default budget is $5.00 per organization and UTC month; all its workspaces share it. A request that would make confirmed cost plus reservations exceed the budget is rejected before the provider call. `0` blocks all hosted X publishing and analytics reads. Prices and budgets use millionths of a US dollar so calculations stay integer-only:
 
 - `OPENPOST_X_MONTHLY_BUDGET_MICROUSD=5000000`
 - `OPENPOST_X_POST_CREATE_COST_MICROUSD=15000`

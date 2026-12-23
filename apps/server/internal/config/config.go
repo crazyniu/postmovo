@@ -229,9 +229,8 @@ type Config struct {
 }
 
 const (
-	minSecretLength              = 32
-	managedPostHogBrowserHostURL = "https://cool.openpo.st"
-	managedPostHogUIHostURL      = "https://eu.posthog.com"
+	minSecretLength         = 32
+	managedPostHogUIHostURL = "https://eu.posthog.com"
 )
 
 const (
@@ -560,7 +559,7 @@ func loadLegacyMastodonServers(envName string, destination *[]MastodonServerConf
 
 func postHogBrowserDefaults(edition, apiHost string) (string, string) {
 	if edition == EditionCloud {
-		return managedPostHogBrowserHostURL, managedPostHogUIHostURL
+		return apiHost, managedPostHogUIHostURL
 	}
 	return apiHost, ""
 }

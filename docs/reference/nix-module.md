@@ -603,7 +603,6 @@ in
             OPENPOST_PRIVACY_URL=https://postmovo.com/privacy
             OPENPOST_TELEMETRY_ENABLED=true
             OPENPOST_POSTHOG_API_HOST=https://eu.i.posthog.com
-            OPENPOST_POSTHOG_BROWSER_HOST=https://cool.openpo.st
             OPENPOST_POSTHOG_UI_HOST=https://eu.posthog.com
             OPENPOST_TELEMETRY_ENVIRONMENT=production
             OPENPOST_SUPPORT_EMAIL=hello@openpo.st
