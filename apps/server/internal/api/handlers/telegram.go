@@ -68,7 +68,7 @@ func (handler *TelegramConnectionHandler) RegisterRoutes(api huma.API) {
 		Summary:     "Get what became of a Telegram connection command",
 		Tags:        []string{tagAccounts},
 		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, handler.auth)},
-		Errors:      []int{404, 503},
+		Errors:      []int{403, 404, 503},
 	}, handler.progress)
 }
 
@@ -93,6 +93,10 @@ func (handler *TelegramConnectionHandler) progress(ctx context.Context, input *T
 	}
 	if err != nil {
 		return nil, huma.Error503ServiceUnavailable("telegram connections are unavailable")
+	}
+	// The issuer may have lost the right to connect channels since.
+	if err := requireWorkspaceLevel(ctx, handler.db, progress.WorkspaceID, middleware.GetUserID(ctx), workspaceaccess.LevelConnect); err != nil {
+		return nil, err
 	}
 	output := &TelegramConnectionProgressOutput{}
 	output.Body.State = "waiting"

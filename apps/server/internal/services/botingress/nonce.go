@@ -115,9 +115,10 @@ func (s *Service) IssueNonce(ctx context.Context, input IssueNonceInput) (Issued
 
 // NonceProgress says what became of a one-time connection code.
 type NonceProgress struct {
-	Used      bool   // the code was posted in a chat
-	Done      bool   // the connection was saved
-	ErrorCode string // why the last attempt to save it failed
+	WorkspaceID string // the workspace the code connects a chat to
+	Used        bool   // the code was posted in a chat
+	Done        bool   // the connection was saved
+	ErrorCode   string // why the last attempt to save it failed
 }
 
 // Progress reports on a code its creator issued. PostMovo fork: the connection
@@ -135,14 +136,14 @@ func (s *Service) Progress(ctx context.Context, nonceID, userID string) (NoncePr
 		return NonceProgress{}, ErrIngressUnavailable
 	}
 	if nonce.ConsumedAt.IsZero() {
-		return NonceProgress{}, nil
+		return NonceProgress{WorkspaceID: nonce.WorkspaceID}, nil
 	}
 	var event models.BotIngressEvent
 	if err := s.db.NewSelect().Model(&event).
 		Where("connection_nonce_id = ?", nonceID).Limit(1).Scan(ctx); err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return NonceProgress{}, ErrIngressUnavailable
 	}
-	return NonceProgress{Used: true, Done: !event.ProcessedAt.IsZero(), ErrorCode: event.SafeErrorCode}, nil
+	return NonceProgress{WorkspaceID: nonce.WorkspaceID, Used: true, Done: !event.ProcessedAt.IsZero(), ErrorCode: event.SafeErrorCode}, nil
 }
 
 func (s *Service) consumeClaims(ctx context.Context, db bun.IDB, claims credentialClaims, now time.Time, subjectReference string) (*models.BotConnectionNonce, error) {

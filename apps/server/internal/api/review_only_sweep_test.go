@@ -483,8 +483,8 @@ enable-totp-after-recovery-code-acknowledgement exchange-native-oidc-handoff exp
 finish-login-passkey finish-passkey-reauthentication finish-passkey-registration
 generate-series-post get-billing-checkout-config get-billing-status
 get-external-authorization-request get-link-preview get-organization-billing-status
-get-publication-angle-plan get-publication-discovery-run get-theme-asset-content get-theme-revision
-get-totp-recovery-code-status get-x-messaging-readiness hide-comment ingest-diagnostics
+get-publication-angle-plan get-publication-discovery-run get-telegram-connection-progress
+get-theme-asset-content get-theme-revision get-totp-recovery-code-status get-x-messaging-readiness hide-comment ingest-diagnostics
 issue-telegram-connection-code list-linkable-oidc-providers list-login-oidc-providers login
 logout-oidc-session mark-notifications-read plan-publication-angles queue-engagement-action
 reauthenticate-with-password register remove-passkey reply-to-comment request-password-reset

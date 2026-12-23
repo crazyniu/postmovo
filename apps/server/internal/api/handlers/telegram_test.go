@@ -120,6 +120,11 @@ func TestTelegramConnectionCodeIsWorkspaceBoundAndReturnedOnlyAtIssuance(t *test
 	require.NoError(t, err)
 	require.Contains(t, call(http.MethodGet, "/"+output.ID, "").Body.String(), `"state":"connected"`)
 
+	// Someone who may no longer connect channels learns nothing more.
+	_, err = db.NewUpdate().Model((*models.WorkspaceMember)(nil)).Set("role = ?", models.WorkspaceRoleViewer).Where("user_id = ?", "user-1").Exec(t.Context())
+	require.NoError(t, err)
+	require.Equal(t, http.StatusForbidden, call(http.MethodGet, "/"+output.ID, "").Code)
+
 	count, err := db.NewSelect().Model((*models.BotConnectionNonce)(nil)).Count(t.Context())
 	require.NoError(t, err)
 	require.EqualValues(t, 2, count)
