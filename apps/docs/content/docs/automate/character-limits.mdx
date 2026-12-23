@@ -1,24 +1,38 @@
 ---
 title: Character limits
-description: The text and media limits PostMovo checks for YouTube, Discord and Telegram, how each network counts characters, and how to check a post before scheduling.
+description: The text limits PostMovo checks for every network you can connect today, how each network counts characters, and how to check a post before scheduling.
 icon: Ruler
 ---
 
-PostMovo checks every channel version against its network's limits before it schedules or publishes. These are the limits of the networks used most in the examples.
+PostMovo checks every channel version against its network's limits before it schedules or publishes. These are the text limits of the networks that are [open today](/guides/accounts).
 
-| Network  | Text limit                                   | Counted as  | Media                             |
-| -------- | -------------------------------------------- | ----------- | --------------------------------- |
-| YouTube  | 5,000 for the video description              | UTF-8 bytes | Exactly one video                 |
-| Discord  | 2,000 per message                            | Characters  | Up to 10 files, 10 MiB each       |
-| Telegram | 4,096 per message; 1,024 for a media caption | Characters  | Up to 10 media items in one group |
+| Network       | Text limit                                   | Counted as                       |
+| ------------- | -------------------------------------------- | -------------------------------- |
+| YouTube       | 5,000 for the video description              | UTF-8 bytes                      |
+| Discord       | 2,000 per message                            | Characters                       |
+| Bluesky       | 300 per post                                 | Visible characters               |
+| Mastodon      | 500, or the limit of your server             | Characters; every link counts 23 |
+| Pixelfed      | 500, or the limit of your server             | Characters                       |
+| Tumblr        | 50,000                                       | Characters                       |
+| Nostr         | 15,000                                       | Characters                       |
+| Kick          | 500 per message                              | Characters                       |
+| Dribbble      | 10,000 for the description, 64 for the title | Characters                       |
+| Whop          | 20,000                                       | Characters                       |
+| WordPress     | 100,000                                      | Characters                       |
+| DEV           | 100,000                                      | Characters                       |
+| Hashnode      | 90,000                                       | Characters                       |
+| listmonk      | 100,000                                      | Characters                       |
+| PeerTube      | 5,000 for the video description              | Characters                       |
+| Lemmy, PieFed | 50,000                                       | Characters                       |
 
 ## How text is counted
 
 - **YouTube** counts bytes, not characters. Most Latin letters take one byte; accented letters take two; Chinese, Japanese and Korean characters take three; most emoji take four. A description of 2,000 Chinese characters is 6,000 bytes and too long. Titles and descriptions cannot contain `<` or `>`.
-- **Discord** and **Telegram** count Unicode characters. An emoji made of several characters, such as a family or a flag, counts as more than one.
+- **Bluesky** counts what a reader sees as one character, so a family or flag emoji counts as one.
+- **Discord** and the other networks count Unicode characters. An emoji made of several characters, such as a family or a flag, counts as more than one.
 
 ## Check before you schedule
 
 `POST /publications/{id}/validate` checks the saved post for every channel and lists what to fix, such as text that is too long or media a channel cannot take. Scheduling and publishing run the same checks and refuse a post that fails them.
 
-Video and file limits are on the [media limits](/guides/media-limits) page.
+How many pictures or videos a post takes, and how large they may be, is on the [media limits](/guides/media-limits) page.

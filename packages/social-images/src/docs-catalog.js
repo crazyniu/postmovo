@@ -133,7 +133,7 @@ export const docsPageCatalog = Object.freeze([
   {
     "page": "automate/character-limits.mdx",
     "title": "Character limits",
-    "description": "The text and media limits PostMovo checks for YouTube, Discord and Telegram, how each network counts characters, and how to check a post before scheduling.",
+    "description": "The text limits PostMovo checks for every network you can connect today, how each network counts characters, and how to check a post before scheduling.",
     "route": "/automate/character-limits",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -181,7 +181,7 @@ export const docsPageCatalog = Object.freeze([
   {
     "page": "automate/cli/publishing.mdx",
     "title": "Schedule social posts from the terminal",
-    "description": "Create a draft with the openpost command, attach an image or a video, check it and schedule it for an exact time on YouTube, Discord or Telegram.",
+    "description": "Create a draft with the openpost command, attach an image or a video, check it and schedule it for an exact time on YouTube, Discord or Mastodon.",
     "route": "/automate/cli/publishing",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -310,7 +310,7 @@ export const docsPageCatalog = Object.freeze([
   {
     "page": "automate/n8n/index.mdx",
     "title": "n8n social media node for PostMovo",
-    "description": "Install the community node in n8n, add your PostMovo API key and run a first test, then schedule posts to YouTube, Discord and Telegram from a workflow.",
+    "description": "Install the community node in n8n, add your PostMovo API key and run a first test, then schedule posts to YouTube, Discord and Mastodon from a workflow.",
     "route": "/automate/n8n",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -774,7 +774,7 @@ export const docsPageCatalog = Object.freeze([
   {
     "page": "examples/per-channel-text.mdx",
     "title": "Write different text per channel",
-    "description": "Give each channel of a PostMovo post its own text, such as Discord Markdown and a plain Telegram message, by replacing its renditions.",
+    "description": "Give each channel of a PostMovo post its own text, such as Discord Markdown and a plain Mastodon post, by replacing its renditions.",
     "route": "/examples/per-channel-text",
     "agentRepresentation": {
       "membership": "ordinary"

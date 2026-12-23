@@ -11,7 +11,7 @@ icon: Send
 
 </BeforeYouStart>
 
-The SDK calls a post a `Post` and its version for one channel a `PostVariant`. The examples use Discord, Telegram and YouTube; [see which networks are open today](/guides/accounts).
+The SDK calls a post a `Post` and its version for one channel a `PostVariant`. The examples use Discord, Mastodon and YouTube; [see which networks are open today](/guides/accounts).
 
 ## Create a draft
 
@@ -21,7 +21,7 @@ const draft = await openpost.posts.create({
   title: "Version 2.4",
   content_profile: "short_text",
   source_text: "Version 2.4 is out. Imports now check every row before saving.",
-  social_account_ids: ["acc_discord", "acc_telegram"],
+  social_account_ids: ["acc_discord", "acc_mastodon"],
 });
 ```
 
@@ -51,7 +51,7 @@ const draft = await openpost.posts.create({
   title: "Import screen",
   content_profile: "image_post",
   source_text: "The new import screen.",
-  social_account_ids: ["acc_telegram"],
+  social_account_ids: ["acc_mastodon"],
   media: [{ media_id: asset.id, alt_text: "Import screen with the completed file list" }],
 });
 ```
@@ -62,8 +62,8 @@ To fit an image to one channel, ask for a separate copy and attach its ID yourse
 
 ```ts
 const fitted = await openpost.media.prepareImage(asset.id, {
-  account_id: "acc_telegram",
-  output_profile: "telegram.post",
+  account_id: "acc_mastodon",
+  output_profile: "mastodon.post",
 });
 console.log(fitted.status, fitted.media.id);
 ```
@@ -116,7 +116,7 @@ const saved = await openpost.posts.upsertVariants(draft.id, draft.revision, [
     body: "**Version 2.4 is out.** Imports now check every row.",
   },
   {
-    social_account_id: "acc_telegram",
+    social_account_id: "acc_mastodon",
     body: "Version 2.4 is out. Imports now check every row before saving.",
   },
 ]);

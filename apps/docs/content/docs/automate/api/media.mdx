@@ -116,7 +116,7 @@ Use the `id` from this answer in the `media` fields of a post or a rendition.
   "title": "Import screen",
   "content_profile": "image_post",
   "source_text": "The new import screen.",
-  "social_account_ids": ["acc_telegram"],
+  "social_account_ids": ["acc_mastodon"],
   "media": [{ "media_id": "MEDIA_ID", "alt_text": "Import screen with the completed file list" }]
 }
 ```
@@ -147,8 +147,8 @@ After you upload an image, call `POST /media/{id}/prepare-image` with a connecte
 
 ```json
 {
-  "account_id": "acc_telegram",
-  "output_profile": "telegram.post",
+  "account_id": "acc_mastodon",
+  "output_profile": "mastodon.post",
   "alt_text": "Import screen with the completed file list"
 }
 ```

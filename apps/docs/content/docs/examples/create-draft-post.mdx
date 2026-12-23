@@ -22,7 +22,7 @@ curl https://app.postmovo.com/api/v1/publications \
     "source_text": "Version 2.4 is out. Imports now check every row before saving.",
     "social_account_ids": [
       "acc_discord",
-      "acc_telegram"
+      "acc_mastodon"
     ]
   }'
 ```
@@ -43,7 +43,7 @@ const response = await fetch("https://app.postmovo.com/api/v1/publications", {
     title: "Version 2.4",
     content_profile: "short_text",
     source_text: "Version 2.4 is out. Imports now check every row before saving.",
-    social_account_ids: ["acc_discord", "acc_telegram"],
+    social_account_ids: ["acc_discord", "acc_mastodon"],
   }),
 });
 const post = await response.json();
@@ -66,7 +66,7 @@ response = requests.post(
         "source_text": "Version 2.4 is out. Imports now check every row before saving.",
         "social_account_ids": [
             "acc_discord",
-            "acc_telegram"
+            "acc_mastodon"
         ]
     },
     timeout=30,
@@ -79,7 +79,7 @@ post = response.json()
   <Tab title="CLI">
 
 ```sh
-openpost post create --accounts discord-acme,telegram-acme \\
+openpost post create --accounts discord-acme,mastodon-acme \\
   --content "Version 2.4 is out. Imports now check every row before saving." \\
   --schedule draft
 ```
@@ -102,8 +102,8 @@ Response (trimmed):
       "status": "draft"
     },
     {
-      "social_account_id": "acc_telegram",
-      "platform": "telegram",
+      "social_account_id": "acc_mastodon",
+      "platform": "mastodon",
       "status": "draft"
     }
   ]
