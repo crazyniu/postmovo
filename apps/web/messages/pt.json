@@ -572,7 +572,6 @@
 	"cli_authorize_load_failed": "Não foi possível carregar o pedido de acesso",
 	"cli_authorize_decision_failed": "Não foi possível atualizar o pedido de acesso",
 	"cli_authorize_missing_code": "Este link de autorização está incompleto. Inicia sessão novamente na aplicação ou CLI que pediu acesso para obter um novo link.",
-	"cli_authorize_default_scope": "cli:full",
 	"cli_authorize_token_name": "Nome do acesso",
 	"cli_authorize_current_workspace_description": "Limita esta aplicação ao workspace selecionado. O acesso cli:full continua a permitir ações ao nível da conta, mas não em recursos da organização.",
 	"cli_authorize_all_workspaces_description": "Permite que esta aplicação use todos os workspaces a que pode aceder, agora ou no futuro. As políticas de SSO e de tokens da organização podem excluir alguns workspaces. O acesso cli:full também permite ações ao nível da conta e da organização. Os administradores da instância mantêm as ações explícitas de teste de certificação de fornecedores.",

@@ -120,13 +120,13 @@ describe('CLI authorization request identity', () => {
 
 		await expect.element(screen.getByText('Automation client')).toBeVisible();
 		await expect
-			.element(screen.getByText(/cli:full access can still use account-level actions, but not/))
+			.element(screen.getByText(/can use only the selected workspace/))
 			.toBeVisible();
 		await screen.getByText('Launch', { exact: true }).click();
 		await screen.getByText('All workspaces', { exact: true }).click();
 		await expect
 			.element(
-				screen.getByText(/cli:full access can also use account- and organization-level actions/)
+				screen.getByText(/every workspace you can open, now or later/)
 			)
 			.toBeVisible();
 		await screen.getByRole('button', { name: 'Approve' }).click();

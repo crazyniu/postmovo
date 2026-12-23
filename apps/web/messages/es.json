@@ -572,7 +572,6 @@
 	"cli_authorize_load_failed": "No se ha podido cargar la solicitud de acceso",
 	"cli_authorize_decision_failed": "No se pudo actualizar la solicitud de acceso",
 	"cli_authorize_missing_code": "Este enlace de autorización está incompleto. Vuelve a iniciar sesión en la aplicación o CLI que solicitó acceso para obtener un nuevo enlace.",
-	"cli_authorize_default_scope": "cli:full",
 	"cli_authorize_token_name": "Nombre del acceso",
 	"cli_authorize_current_workspace_description": "Limita esta aplicación al espacio de trabajo seleccionado. Su acceso cli:full todavía puede usar acciones de nivel de cuenta, pero no recursos de nivel de organización.",
 	"cli_authorize_all_workspaces_description": "Permite que esta aplicación use todos los espacios de trabajo a los que pueda acceder, ahora o más adelante. El SSO de la organización y las políticas de tokens aún pueden excluir algunos espacios de trabajo. Su acceso cli:full también puede usar acciones a nivel de cuenta y de organización. Los administradores de la instancia conservan las acciones explícitas de prueba de certificación del proveedor.",
