@@ -15,6 +15,12 @@ const home: typeof en = {
 		note: '{free}チャンネルまで無料',
 		channelsLabel: '対応チャンネル'
 	},
+	film: {
+		watch: '動画を見る',
+		title: '{seconds}秒でわかるPostMovo',
+		description:
+			'ナレーションのない短い動画です。投稿を一度書き、SNSごとに調整し、カレンダーで1週間を計画。AIアシスタントにも頼めて、コメントに返信し、成果を確認できます。'
+	},
 	core: {
 		heading: '主な機能',
 		learnMore: '詳しく見る',

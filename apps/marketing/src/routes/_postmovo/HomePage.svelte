@@ -2,6 +2,7 @@
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
 	import Mail from '@lucide/svelte/icons/mail';
+	import Play from '@lucide/svelte/icons/play';
 	import Plug from '@lucide/svelte/icons/plug';
 	import AgentIcon from './AgentIcon.svelte';
 	import AnalyticsMock from './AnalyticsMock.svelte';
@@ -9,12 +10,14 @@
 	import ChannelTile from './ChannelTile.svelte';
 	import ChatMock from './ChatMock.svelte';
 	import Faq, { type FaqItem } from './Faq.svelte';
+	import FilmPlayer from './FilmPlayer.svelte';
 	import IdeasMock from './IdeasMock.svelte';
 	import InboxMock from './InboxMock.svelte';
 	import Marked from './Marked.svelte';
 	import TeamMock from './TeamMock.svelte';
 	import TerminalMock from './TerminalMock.svelte';
 	import { coverSources } from './cover-sources';
+	import { film } from './film';
 	import { currentLocale, fill, localize, messages } from './i18n';
 	import { siteLocale } from './i18n/locales';
 	import { countUp, demo, play, reveal } from './motion';
@@ -69,6 +72,7 @@
 		const x = index < spots.length ? left : stage.width - left;
 		return { channel, x, y, wire: wire(x, y), glow: glowColor(channel.color) };
 	});
+	let player = $state<FilmPlayer>();
 	// The tile that is pointed at: its wire lights up.
 	let pointed = $state<number>();
 
@@ -170,11 +174,24 @@
 			</ul>
 			<h1 class="pm-enter"><Marked text={t.hero.title} /></h1>
 			<p class="pm-home-sub pm-enter" style:--i={1}>{fill(t.hero.sub, counts)}</p>
-			<a class="pm-btn pm-btn--primary pm-btn--lg pm-enter" style:--i={2} href={signupUrl}
-				>{t.hero.cta}<ArrowRight aria-hidden="true" /></a
-			>
+			<div class="pm-home-buttons pm-enter" style:--i={2}>
+				<a class="pm-btn pm-btn--primary pm-btn--lg" href={signupUrl}
+					>{t.hero.cta}<ArrowRight aria-hidden="true" /></a
+				>
+				<button type="button" class="pm-btn pm-btn--lg" onclick={() => player?.play()}
+					><Play aria-hidden="true" />{t.film.watch}</button
+				>
+			</div>
 			<p class="pm-home-note pm-enter" style:--i={3}>{fill(t.hero.note, counts)}</p>
 			<img class="pm-home-source" src="/assets/brand/logo-dark.svg" alt="" width="60" height="60" />
+		</div>
+	</section>
+
+	<section class="pm-home-film" aria-labelledby="pm-film-title" id="film">
+		<div class="pm-wrap">
+			<h2 id="pm-film-title" class="sr-only">{fill(t.film.title, { seconds: film.seconds })}</h2>
+			<div use:reveal><FilmPlayer bind:this={player} /></div>
+			<p class="sr-only">{t.film.description}</p>
 		</div>
 	</section>
 
@@ -548,6 +565,13 @@
 		line-height: 1.55;
 		text-wrap: pretty;
 	}
+	.pm-home-buttons {
+		position: relative;
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 12px;
+	}
 	.pm-home-note {
 		margin-top: 18px;
 		color: var(--pm-faint);
@@ -573,6 +597,8 @@
 		justify-content: center;
 		gap: 10px;
 		order: 5;
+		/* Six in a row. */
+		max-width: 362px;
 		margin-top: 34px;
 	}
 	/* The link keeps its place; only the tile drawn in it grows. */
@@ -640,6 +666,14 @@
 		}
 	}
 
+	.pm-home-film {
+		position: relative;
+		z-index: 1;
+		padding-bottom: clamp(32px, 5vw, 64px);
+	}
+	.pm-home-film > .pm-wrap {
+		max-width: 1260px;
+	}
 	.pm-home-block {
 		padding: clamp(28px, 4vw, 48px) 0;
 	}
@@ -1303,6 +1337,7 @@
 			top: 0;
 			left: 50%;
 			width: 1180px;
+			max-width: none;
 			height: 500px;
 			margin: 0;
 			translate: -50% 0;

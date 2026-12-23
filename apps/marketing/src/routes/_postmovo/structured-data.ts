@@ -14,8 +14,9 @@ import {
 	topicPath,
 	topics
 } from './site';
+import { film } from './film';
 import { freeChannels, planMonthly } from './pricing';
-import { named } from './i18n/fill';
+import { fill, named } from './i18n/fill';
 import { defaultLocale, localePath } from './i18n/locales';
 import english, { type Messages } from './i18n/messages/en/index';
 
@@ -264,6 +265,25 @@ function articleNode(entry: MarketingRouteEntry) {
 	};
 }
 
+// The film on the home page, for video search. What it writes in the picture is English.
+function filmNode(texts: Messages) {
+	return {
+		'@id': `${siteUrl}/#film`,
+		'@type': 'VideoObject',
+		name: fill(texts.home.film.title, { seconds: film.seconds }),
+		description: texts.home.film.description,
+		thumbnailUrl: `${siteUrl}${film.poster}`,
+		contentUrl: `${siteUrl}${film.src}`,
+		uploadDate: film.uploaded,
+		duration: `PT${film.seconds}S`,
+		width: film.width,
+		height: film.height,
+		inLanguage: 'en',
+		about: { '@id': softwareId },
+		publisher: { '@id': organizationId }
+	};
+}
+
 // The home page's canonical URL has no path, so `<url>#name` would differ from the site's own
 // nodes (`https://postmovo.com/#website`). Every node of the home page takes that one form.
 // The graph is plain JSON, so the ids are rewritten in its written form: every string value that
@@ -320,6 +340,7 @@ export function structuredDataForPage(
 		// JSON leaves out what is undefined.
 		dateModified: entry.lastModified ? dateTime(entry.lastModified) : undefined,
 		mainEntity: list ? { '@id': list['@id'] } : undefined,
+		video: entry.path === '/' ? { '@id': `${siteUrl}/#film` } : undefined,
 		breadcrumb: crumbs ? { '@id': crumbs['@id'] } : undefined
 	};
 	const article = articleNode(entry);
@@ -354,6 +375,7 @@ export function structuredDataForPage(
 				}
 			},
 			webpage,
+			...(entry.path === '/' ? [filmNode(page.texts)] : []),
 			...(article ? [article] : []),
 			...(crumbs ? [crumbs] : []),
 			...(list ? [list] : [])

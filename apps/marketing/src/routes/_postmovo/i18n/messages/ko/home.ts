@@ -15,6 +15,12 @@ const home: typeof en = {
 		note: '채널 {free}개까지 무료',
 		channelsLabel: '지원 채널'
 	},
+	film: {
+		watch: '영상 보기',
+		title: '{seconds}초로 보는 PostMovo',
+		description:
+			'내레이션 없는 짧은 영상입니다. 게시물을 한 번 작성해 SNS마다 다듬고, 캘린더에서 한 주를 계획하고, AI 어시스턴트에게 맡기고, 댓글에 답하며 성과를 확인합니다.'
+	},
 	core: {
 		heading: '핵심 기능',
 		learnMore: '자세히 보기',

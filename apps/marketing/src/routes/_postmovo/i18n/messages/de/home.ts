@@ -15,6 +15,12 @@ const home: typeof en = {
 		note: 'Kostenlos für bis zu {free} Kanäle',
 		channelsLabel: 'Unterstützte Kanäle'
 	},
+	film: {
+		watch: 'Video ansehen',
+		title: 'PostMovo in {seconds} Sekunden',
+		description:
+			'Ein kurzes Video ohne Sprache: einen Beitrag einmal schreiben, für jedes Netzwerk anpassen, die Woche im Kalender planen, einen KI-Assistenten bitten, Kommentare beantworten und sehen, was funktioniert hat.'
+	},
 	core: {
 		heading: 'Die wichtigsten Funktionen',
 		learnMore: 'Mehr erfahren',

@@ -1,4 +1,4 @@
-// Home page texts. `{count}`, `{live}` (how many networks are open today), `{free}`, `{channels}`, `{mcpUrl}` and `{pricing}` are filled in by
+// Home page texts. `{count}`, `{live}` (how many networks are open today), `{free}`, `{seconds}`, `{channels}`, `{mcpUrl}` and `{pricing}` are filled in by
 // the page; keep them as they are in every language.
 const home = {
 	meta: {
@@ -12,6 +12,12 @@ const home = {
 		cta: 'Get started for free',
 		note: 'Free for up to {free} channels',
 		channelsLabel: 'Supported channels'
+	},
+	film: {
+		watch: 'Watch the video',
+		title: 'PostMovo in {seconds} seconds',
+		description:
+			'A short film without speech: write a post once, adjust it for each network, plan the week on a calendar, ask an AI assistant, then answer comments and see what worked.'
 	},
 	core: {
 		heading: 'Core features',
