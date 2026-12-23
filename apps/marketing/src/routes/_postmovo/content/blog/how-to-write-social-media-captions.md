@@ -1,6 +1,4 @@
-A good social media caption has four parts: a first line that makes the right person stop, one or two sentences that add what the picture cannot show, one thing to do next, and a few hashtags if the network uses them. Write the middle first and the first line last.
-
-Below you find how long a caption should be on each network, ten captions before and after editing, calls to action that work, and a checklist.
+A good social media caption has four parts: a first line that makes the right person stop, one or two sentences that add what the picture cannot show, one thing to do next, and a few hashtags if the network uses them. Write the middle first and the first line last. Then give each network its own version, which in PostMovo is one tab per channel with its own character count.
 
 ## The structure of a caption
 
@@ -13,11 +11,11 @@ Below you find how long a caption should be on each network, ten captions before
 
 Two of these parts can go. If the picture says everything, one line is enough. If there is nothing to do, do not make something up.
 
-The part that must never go is the middle's content. A caption that repeats the picture (“Our new jacket!” under a photo of a jacket) gives nobody a reason to read.
+The part that must never go is the middle's content. A caption that repeats the picture ("Our new jacket!" under a photo of a jacket) gives nobody a reason to read.
 
 ## How long should a caption be?
 
-Two numbers matter: how much you may write and how much people see before “more”. The second one decides. These are rough values, since they change with the screen and the app version.
+Two numbers matter: how much you may write and how much people see before "more". The second one decides. These are rough values, since they change with the screen and the app version.
 
 | Network             | Seen before the cut          | A good length                       | Put first                                    |
 | ------------------- | ---------------------------- | ----------------------------------- | -------------------------------------------- |
@@ -37,10 +35,25 @@ So the first 100 characters do the work of a headline. Write them as if the rest
 
 1. **Look at the picture and say what is missing.** The price, the reason, the hours, the mistake. That is your middle.
 2. **Write it as you would tell a friend.** One to four sentences.
-3. **Add one detail with a number or a name.** “14 panels”, “since 1962”, “Mia's third try”.
+3. **Add one detail with a number or a name.** "14 panels", "since 1962", "Mia's third try".
 4. **Decide on one next step,** or none.
 5. **Write the first line now.** If it does not come, move your most interesting sentence to the top. [Eight types of first line](/blog/social-media-hooks) help when you are stuck.
 6. **Cut a third.** Read it aloud and remove every word you stumble over.
+
+## One post, several captions
+
+A caption written for Instagram looks lost on LinkedIn. You do not need a new idea, only a new first line and another length. In PostMovo you write them side by side:
+
+1. Connect your networks with **+** beside **Channels**, for example [Instagram](/channels/instagram), [LinkedIn](/channels/linkedin) and [Facebook](/channels/facebook).
+2. Choose **New**, tick the channels, attach the picture and write the caption that fits most of them.
+3. Open the tab of a channel that needs another text and turn off **Shared content**. Change the first line and the length there. The counter shows that network's own limit.
+4. Put hashtags where the network uses them, and leave them out where it does not.
+5. Save text you repeat, such as opening hours or your booking line, as a snippet.
+6. Choose **Add to Queue** or set a **Custom time**.
+
+{{status:instagram,linkedin,facebook}}
+
+[Write one post with three captions, free](https://app.postmovo.com/register)
 
 ## 10 captions, before and after
 
@@ -96,7 +109,7 @@ The businesses are made up. Watch what changes: general words go, details come i
 - **Before:** Happy Monday! How is everyone doing?
 - **After:** We can stay open late on Thursday or on Friday. Which one would you use?
 
-The “before” versions could belong to any business. The “after” versions could belong to only one.
+The "before" versions could belong to any business. The "after" versions could belong to only one.
 
 ## Calls to action that people follow
 
@@ -108,7 +121,7 @@ Ask for one thing, and make it as small as the post allows.
 | Saves    | Save this!               | Save this for the next time your drain is blocked.   |
 | Shares   | Share with your friends! | Send this to the person who always kills your basil. |
 | Clicks   | Link in bio              | All sizes and prices: link in bio, first button.     |
-| Messages | DM us                    | Send us “trial” and we reply with two dates.         |
+| Messages | DM us                    | Send us "trial" and we reply with two dates.         |
 | Visits   | Come by!                 | Open until 6 today. The bench outside is in the sun. |
 
 Not every post needs one. Every second or third is plenty.
@@ -122,7 +135,7 @@ Captions are also read by search.
 - Instagram says that for a post to be found in Search, you should [put keywords and hashtags in the caption, not in the comments](https://about.instagram.com/blog/announcements/break-down-how-instagram-search-works).
 - YouTube advises to pick [one or two main words](https://support.google.com/youtube/answer/12948449) that describe the video and to use them in both title and description, with the most useful lines first.
 
-In practice, name the thing by its normal name once. “Sourdough bread for beginners” can be found. “Our little weekend miracle” cannot. One natural sentence is enough, and a pile of keywords makes the caption worse for the people who read it.
+In practice, name the thing by its normal name once. "Sourdough bread for beginners" can be found. "Our little weekend miracle" cannot. One natural sentence is enough, and a pile of keywords makes the caption worse for the people who read it.
 
 For hashtags, a few exact ones do more than many general ones. [The numbers per network](/blog/how-many-hashtags-to-use) differ.
 
@@ -130,15 +143,13 @@ For hashtags, a few exact ones do more than many general ones. [The numbers per 
 
 - **Break lines early.** One thought per paragraph, with an empty line between them.
 - **Capitalize each word in a hashtag.** #SmallShopLife is easier to read than #smallshoplife, for people and for screen readers.
-- **Use emoji as a spice.** Screen readers read each one aloud, so a row of ten hearts is ten times “red heart”.
+- **Use emoji as a spice.** Screen readers read each one aloud, so a row of ten hearts is ten times "red heart".
 - **Skip fancy fonts.** Letters copied from a font generator are often unreadable for a screen reader and cannot be found by search.
 - **Describe the picture in the ALT field,** not in the caption.
 
-## One post, several captions
+## Captions with an AI assistant
 
-A caption written for Instagram looks lost on LinkedIn. You do not need a new idea, only a new first line and another length. In PostMovo, [each channel keeps its own version](/features/publish) with its own counter, and text you repeat, such as opening hours, can be saved as a snippet. Instagram, Facebook and LinkedIn cannot be connected yet, so write those captions in the networks' own tools for now.
-
-If you want help from an assistant, give it facts and let it vary the form:
+Give the assistant facts and let it vary the form. [Connected to PostMovo](/agents), Claude or ChatGPT saves the result as a draft, with one version per channel:
 
 ```text
 Photo: [what it shows].
@@ -155,7 +166,7 @@ no question unless I would really want the answer.
 - It says something the picture does not show
 - It asks for one thing, or for nothing
 - Names, prices, dates and tags are right
-- “Today” and “tomorrow” are still true at the time it goes out
+- "Today" and "tomorrow" are still true at the time it goes out
 - You would say it like this to a customer in the shop
 
 ## Frequently asked questions

@@ -1,144 +1,108 @@
-Sprout Social charges for each person who logs in. The plan most teams look at, Standard, costs [$199 per seat a month with yearly billing](https://sproutsocial.com/pricing/). Three people pay $597 a month, and that covers five social profiles.
+For a team that plans, approves and publishes, our pick among the Sprout Social alternatives is PostMovo: three people with ten accounts pay $100 a month instead of $897, and a fourth or a tenth person adds nothing. Approvals, comments, numbers and 27 networks are included.
 
-If you use the inbox, the reports and the listening every day, it can be worth it. If you mainly plan, publish, answer and send a monthly report, seven other tools do that for a good deal less. All prices here were read on the makers' pages on December 23, 2026. PostMovo, the last one, is our own product, and it is not the closest match.
+We make PostMovo. Sprout's prices are from [its pricing page](https://sproutsocial.com/pricing/), opened in December 2026 like those of the other tools, and all of them are per month with yearly billing.
 
-## What Sprout Social costs today
+## What the same team pays
 
-| Plan         | Per seat, yearly billing | Profiles   | What it adds                                 |
-| ------------ | ------------------------ | ---------- | -------------------------------------------- |
-| Essentials   | $79 ($99 paid monthly)   | 5          | Publishing and reports                       |
-| Standard     | $199                     | 5          | Inbox, reviews, keyword monitoring           |
-| Professional | $299                     | No limit   | Tags, competitor and ad reports              |
-| Advanced     | $399                     | No limit   | API, help desk link, sentiment, team reports |
-| Enterprise   | On request               | On request | Contract and support to suit                 |
+Three people look after ten accounts of one company, and posts need an approval.
 
-Two things are easy to miss. **Listening and Premium Analytics are paid extras**, available from Standard on. And the trial is generous: 30 days, no card. If you are not sure what you use, that is a good month to find out.
+|                                  | Sprout Social               | PostMovo        |
+| -------------------------------- | --------------------------- | --------------- |
+| Plan that fits                   | Professional                | Team            |
+| Price                            | 3 x $299 = $897             | 10 x $10 = $100 |
+| Per year                         | $10,764                     | $1,200          |
+| A fourth person                  | $299 more                   | $0              |
+| A client who only approves       | $299 more                   | $0              |
+| A manager who only reads reports | $299 more, or a PDF by mail | $0              |
 
-## What you give up when you go cheaper
+Standard costs $199 per seat, but it stops at five profiles. Essentials costs $79 for one person and five profiles. PostMovo's Free plan covers one person and three channels.
 
-Be honest about this list before you look at prices.
+Over a year, the difference in this example is $9,564. That is a photographer, a small ad budget, or a good part of a salary.
 
-| Sprout part                         | Where you still find it for less                       |
-| ----------------------------------- | ------------------------------------------------------ |
-| One inbox for comments and messages | Agorapulse, Vista Social, SocialPilot, Zoho, Metricool |
-| Reviews next to messages            | Vista Social, Agorapulse                               |
-| Competitor reports                  | Metricool                                              |
-| Approvals by a second person        | SocialPilot, Zoho Premium, Vista Advanced, Buffer Team |
-| Listening across the web            | Vista Social, as an extra from $75 a month             |
-| Link to a help desk or CRM          | Zoho Social Premium, Agorapulse with a custom plan     |
-| Reports on how the team answers     | Agorapulse Professional                                |
-| Sentiment                           | Only in the custom plans of Agorapulse and Vista       |
+## What you get in PostMovo
 
-## The 7 alternatives at a glance
+| A normal week | How PostMovo does it                                                                                                     |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Planning      | One [calendar](/features/publish) for all channels, with drafts, tags and free slots                                     |
+| Writing       | One draft, a version for each network, checked against its limits                                                        |
+| Approving     | [A request to the approver](/features/collaborate), a preview for each channel, feedback, and a history of every version |
+| Publishing    | A queue with fixed times for each channel. X, LinkedIn, Instagram and TikTok next to Discord, Telegram and WordPress     |
+| Answering     | [Community](/features/community) with public comments and saved replies                                                  |
+| Reporting     | [Insights](/features/insights), exported as a PDF with your logo or a spreadsheet                                        |
+| AI            | Your own Claude or ChatGPT, [connected to the calendar](/mcp)                                                            |
 
-| Tool         | Paid from, yearly billing | Counts               | Free plan or trial               |
-| ------------ | ------------------------- | -------------------- | -------------------------------- |
-| Agorapulse   | $79 per user              | 10 profiles          | 30-day trial                     |
-| Vista Social | $80                       | 15 profiles, 2 users | 14-day trial                     |
-| SocialPilot  | $34                       | 10 accounts, 2 users | 14-day trial                     |
-| Zoho Social  | $10                       | 1 brand, 1 user      | Free plan, scheduling not listed |
-| Metricool    | $20                       | Up to 5 brands       | Free plan, no LinkedIn or X      |
-| Buffer       | $5                        | 1 channel            | Free plan, 3 channels            |
-| PostMovo     | $5                        | 1 channel            | Free plan, 3 channels, no X      |
+Four access levels keep it safe: admin, editor, approver and viewer. A list shows who was invited, changed or removed, and when.
 
-## The same team in every tool
+PostMovo stops where customer service begins. Private messages, reviews and listening are not part of it. Those stay in the networks' own apps, or in the help desk you already pay for.
 
-Say three people look after ten accounts of one company, and posts need an approval. This is the cheapest plan of each tool that fits, per month with yearly billing.
+## Try it with your own team
 
-| Tool          | Plan         | Per month | Note                              |
-| ------------- | ------------ | --------- | --------------------------------- |
-| Sprout Social | Professional | $897      | Standard stops at 5 profiles      |
-| Agorapulse    | Professional | $357      | Standard has no approvals         |
-| Vista Social  | Advanced     | $160      | 30 profiles, 3 users              |
-| Buffer        | Team         | $100      | No limit on users                 |
-| PostMovo      | Team         | $100      | No limit on users, fewer networks |
-| SocialPilot   | Agency       | $68       | 20 accounts, 5 users              |
-| Zoho Social   | Premium      | $40       | One brand, 3 users                |
+The Team trial lasts 14 days and needs no card. The setup takes about ten minutes, and Sprout keeps running.
 
-Over a year, the step from Sprout Professional to Vista Advanced saves $8,844. Set that against the hours your team would lose on a weaker inbox or report.
+1. Sign up, name the workspace, then open **Settings → Plans and billing** and choose **Start free trial**.
+2. Choose **+** beside **Channels** and connect two or three accounts. Open the gear beside each name and set its **Posting times**.
+3. Open **Settings → Team**, choose **Invite team member** and give the person who signs posts off the **Approver** role. PostMovo shows the invitation link once. Send it to them yourself.
+4. Choose **New** and copy in a post planned for next week. Open the menu beside **Add to Queue** and choose **Request approval**.
+5. The approver opens **Approvals**, sees a preview for every channel and chooses **Approve this version**, or writes what to change.
+6. Queue the approved post, check the week in **Publish → Calendar**, and move the rest of next week's posts the same way.
 
-## 1. Agorapulse: the closest in daily work
+Delete each moved post in Sprout, so that it does not go out twice.
 
-[Agorapulse](https://www.agorapulse.com/pricing/) is built around the inbox too. Each user pays, but a plan with an inbox starts at $79 and not at $199.
+{{status:facebook,instagram,linkedin,x,tiktok}}
 
-- **Good at:** comments, messages and reviews in one place. Professional, at $119, adds comments on ads, approvals and assigning messages to people.
-- **Weak at:** still a price per person. Further profiles cost $10 a month each.
-- **Choose it if** your team lives in the inbox.
+[Test approvals with your own team for free](https://app.postmovo.com/register)
 
-## 2. Vista Social: the most for a flat price
+After the trial you are on the Free plan with three channels and one user, unless you subscribe. Your posts and ideas stay.
 
-[Vista Social](https://vistasocial.com/pricing/) includes the inbox, reviews, reports and a link in bio page in every plan. Advanced adds approvals and three users.
+## The other six, in facts
 
-- **Good at:** breadth. Messages, reviews and reports are in the first plan already.
-- **Weak at:** X, which costs $29 a month per profile.
-- **Choose it if** you want Sprout's range without paying per head.
+The cheapest plan of each that fits the same team, per month with yearly billing.
 
-## 3. SocialPilot: for small agencies
+| Tool         | Plan         | Price           | What to check                                         |
+| ------------ | ------------ | --------------- | ----------------------------------------------------- |
+| Agorapulse   | Professional | 3 x $119 = $357 | Each person pays, 10 profiles included                |
+| Vista Social | Advanced     | $160            | X costs $29 more a month per profile                  |
+| Buffer       | Team         | $100            | 12 networks                                           |
+| SocialPilot  | Agency       | $68             | A fixed package, five users at most                   |
+| Metricool    | Advanced     | $53             | X costs $10 more per account                          |
+| Zoho Social  | Premium      | $40             | One brand and three users, further brands are charged |
 
-[SocialPilot](https://www.socialpilot.co/pricing) has an inbox and approvals from its first plan. Agency, at $68 a month, adds approval by clients and reports with your own logo.
+- **[Agorapulse](https://www.agorapulse.com/pricing/)** has no approvals on Standard. Profiles beyond ten cost $10 a month each.
+- **[Vista Social](https://vistasocial.com/pricing/)** starts at $80 for two users. Approvals begin with Advanced.
+- **[Buffer](https://buffer.com/pricing)** has the same team price as PostMovo and 16 networks fewer to choose from. [Side by side with Hootsuite](/blog/buffer-vs-hootsuite).
+- **[SocialPilot](https://www.socialpilot.co/pricing)** keeps three months of statistics on its first plan.
+- **[Metricool](https://metricool.com/pricing/)** counts brands. [More on it](/blog/metricool-alternatives).
+- **[Zoho Social](https://www.zoho.com/social/pricing.html)** has no approvals below Premium.
 
-- **Good at:** price per account and per user.
-- **Weak at:** depth of the numbers. The first plan keeps three months.
-- **Choose it if** you serve several clients on a small budget.
-
-## 4. Zoho Social: for one company
-
-[Zoho Social](https://www.zoho.com/social/pricing.html) charges per brand. Premium costs $40 a month and has the inbox, approvals, three users and the link to Zoho CRM and Zoho Desk.
-
-- **Good at:** a complete set for one brand at a low price.
-- **Weak at:** several brands, since each one is charged.
-- **Choose it if** your customer data is in Zoho already.
-
-## 5. Metricool: for reports
-
-[Metricool](https://metricool.com/pricing/) shows what you and up to 100 competitors do. Five brands cost $20 a month, and reports export as PDF or slides.
-
-- **Good at:** numbers for little money, also for ads.
-- **Weak at:** approvals and roles, which start with Advanced at $53. X costs $10 more per account.
-- **Choose it if** Sprout is mainly your reporting tool. [Metricool has alternatives as well](/blog/metricool-alternatives).
-
-## 6. Buffer: for simple work
-
-[Buffer](https://buffer.com/pricing) plans, publishes, shows comments and gives you clear numbers. The Team plan costs $10 per channel and has no limit on users.
-
-- **Good at:** ease of use, and any number of people who approve or look on.
-- **Weak at:** private messages, listening and detailed reports.
-- **Choose it if** you look at Sprout each month and use a tenth of it.
-
-[Buffer and Hootsuite side by side](/blog/buffer-vs-hootsuite) shows where the simple tool stops.
-
-## 7. PostMovo: for open networks and AI assistants
-
-[PostMovo](/) is ours. It works like Buffer at [the same price](/pricing), and AI assistants such as Claude and ChatGPT [connect on every plan](/mcp). Approvals and any number of users come with Team.
-
-- **Good at:** YouTube, TikTok, Bluesky, Mastodon, Discord, Telegram and more from one calendar.
-- **Weak at:** almost all that makes Sprout special. No listening, no private messages, no link to a help desk. **Instagram, Facebook, Threads, LinkedIn, X and Pinterest are not open yet.**
-- **Choose it if** your audience is on the networks we cover. Otherwise take one of the other six.
+A package with a fixed number of users looks cheap until the next person needs access. PostMovo's price depends on the channels alone.
 
 ## How to leave Sprout without gaps
 
 1. **Read your contract.** With yearly billing you pay to the end of the term. Find the date by which you have to give notice.
-2. **List the seats** and what each person did last month. Some only read reports. They may need a PDF, not a login.
+2. **List the seats** and what each person did last month. Some only read reports. In PostMovo they become viewers.
 3. **Export** reports, tags and message history while you still have access.
-4. **Keep the inbox last.** Move publishing first, then reports. A missed customer message costs more than a missed post.
-5. **Run both for two weeks**, then remove Sprout in the settings of each network.
+4. **Move publishing first.** Run one week from the new queue, then the next, and decide last where customer messages go.
 
-> **Tip:** Before you leave, ask whether fewer seats would do. Two seats less on Standard save $398 a month, and nobody has to learn a new tool.
+> **Tip:** Bring the list of seats to the meeting where the renewal is decided. "Four of our six logins only look" is an argument everybody understands.
 
 ## Frequently asked questions
 
 ### How much does Sprout Social cost per month?
 
-From $79 per seat with yearly billing, or $99 paid monthly, for Essentials. Standard costs $199, Professional $299 and Advanced $399 per seat, all with yearly billing.
+Essentials costs $79 per seat with yearly billing, or $99 paid monthly. Standard costs $199, Professional $299 and Advanced $399 per seat, all with yearly billing. Listening and Premium Analytics are paid extras.
 
 ### Is there a free version of Sprout Social?
 
-No, but there is a free trial of 30 days without a card. For lasting free use, see [these free schedulers](/blog/free-social-media-schedulers).
+No, there is a free trial of 30 days. PostMovo has a Free plan with three channels that does not end. [Other free schedulers](/blog/free-social-media-schedulers) are on one page.
 
-### What is the cheapest Sprout Social alternative with an inbox?
+### What is the best Sprout Social alternative for a small team?
 
-Metricool has an inbox for messages even on its free plan, and Buffer's free plan shows comments. For a team that also needs approvals, look at SocialPilot from $34 or Zoho Social Premium at $40 a month.
+We recommend our own product, PostMovo Team, if your work is planning, approving, publishing and reporting: $10 per channel with yearly billing and no price per person.
+
+### Can clients approve posts without a paid seat?
+
+In PostMovo, yes. Invite the client as an approver. They see the preview, approve or write what to change, and cost nothing extra.
 
 ### Is Hootsuite cheaper than Sprout Social?
 
-Yes for the inbox: Hootsuite Standard costs $99 per user, Sprout Standard $199. For approvals Hootsuite asks $399 per user. [Here are the cheaper choices for Hootsuite](/blog/hootsuite-alternatives).
+It charges per person too: $99 for Standard and $399 for the plan with approvals. [Alternatives to Hootsuite](/blog/hootsuite-alternatives) has the sums.

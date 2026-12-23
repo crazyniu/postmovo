@@ -1,6 +1,6 @@
 A YouTube title can have 100 characters and a description 5,000. Viewers usually see less: many screens cut a long title, and only the first lines of the description show before they tap "more". So put the topic at the start of both, in the words people type into search.
 
-This guide gives you the limits, title patterns with examples, a description template to copy, and the rules for chapters and hashtags.
+Copy the description template below, write the texts for four videos in one sitting, and let PostMovo publish them on their days.
 
 ## The limits at a glance
 
@@ -55,6 +55,21 @@ Use the test pattern only if you really did the test. A title that promises more
 ### Test titles against each other
 
 YouTube can run [an A/B test](https://support.google.com/youtube/answer/16391400) with up to three titles or thumbnails for one long video. It works on a computer in YouTube Studio, needs advanced features, takes up to two weeks, and is not available for Shorts. The winner is chosen by watch time, not by clicks. That keeps empty promises from winning.
+
+## Write the texts for a month in one sitting
+
+Titles get better when you write several side by side, and nobody writes well at midnight before an upload. This takes about an hour for four videos:
+
+1. In PostMovo, open **Create**, then **Templates**, and save the description template from the next section. It is ready for every video from then on.
+2. Connect [YouTube](/channels/youtube) with **+** beside **Channels**.
+3. Choose **New**, attach the first video and use the template. Fill in the title, the description, tags, **Playlist** and thumbnail.
+4. Write ten titles before you keep one. If you like to draft with AI, connect an assistant such as [Claude](/agents/claude), give it the transcript, ask for ten titles and let it save the best as a draft. Check that it promises only what the video shows.
+5. Choose **Custom time** or **Add to Queue**, and go on with the next video.
+6. In PostMovo a video can go out with its announcement: tick your other channels on the same post when a video is worth announcing there, and give each its own text.
+
+[Prepare your next four YouTube videos for free](https://app.postmovo.com/register)
+
+[How to schedule YouTube videos and Shorts](/blog/how-to-schedule-youtube-videos-and-shorts) shows the settings one by one.
 
 ## How to structure a description
 
@@ -149,8 +164,6 @@ They are two different things.
 3. Open every link once.
 4. Check that the first chapter is `00:00`.
 5. After a few days, open the traffic report for YouTube search in Studio. If people find the video with words you did not use, add them.
-
-Writing titles takes longer than it looks, so do it for several videos at once. In YouTube Studio you can [schedule videos and Shorts](/blog/how-to-schedule-youtube-videos-and-shorts) with their texts. We make PostMovo, where you set title, description, tags, playlist and thumbnail for [YouTube](/channels/youtube) next to the texts for your other channels. If you like to draft with AI, an agent such as [Claude](/agents/claude) can propose ten titles from a transcript and save the best as a draft. Read them before they go out, because it can promise things the video does not show.
 
 ## Frequently asked questions
 

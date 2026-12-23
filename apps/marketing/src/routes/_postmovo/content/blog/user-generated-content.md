@@ -1,6 +1,6 @@
-User-generated content, or UGC, is anything your customers make about you: a photo of your product on their table, a video review, a comment, a story. It is believable because you did not make it. To use it, you need three things: a customer who has a reason to post, permission to share, and an honest label if anything was paid or given.
+User-generated content, or UGC, is anything your customers make about you: a photo of your product on their table, a video review, a comment, a story. It is believable because you did not make it.
 
-This guide covers all three for small brands, with messages to copy.
+To use it, you need a customer who has a reason to post, permission to share, and an honest label if anything was paid or given. Then give it a fixed place: one customer picture every Friday, queued in PostMovo weeks ahead.
 
 ## Two things that share one name
 
@@ -20,15 +20,15 @@ People post when it is easy, when the moment is right and when they think you wi
 
 | Moment                                | How to ask                                                              |
 | ------------------------------------- | ----------------------------------------------------------------------- |
-| When the parcel is opened             | A card in the box: “Show us where it ended up. We share the best ones.” |
+| When the parcel is opened             | A card in the box: "Show us where it ended up. We share the best ones." |
 | Two weeks after the purchase          | A short mail with one question and one button                           |
-| After praise in a message             | “Thank you. Would you write that as a post, or may we quote you?”       |
+| After praise in a message             | "Thank you. Would you write that as a post, or may we quote you?"       |
 | In the shop, at the best-looking spot | A small sign with your account name                                     |
 | After a class or an event             | A group photo, sent to everyone the same evening                        |
 
 ### Give them something to answer
 
-“Tag us!” is not a task. These are:
+"Tag us!" is not a task. These are:
 
 - Show us the view from your desk with our lamp on it.
 - What did you cook in it first?
@@ -39,6 +39,21 @@ People post when it is easy, when the moment is right and when they think you wi
 ### Make it worth their while without paying
 
 [Reply to every post about you](/blog/reply-to-comments-faster-with-saved-replies), with one personal sentence. Share the good ones, with the name. For many customers of a small brand, being seen by the owner is the reward.
+
+## Turn customer photos into a weekly post
+
+Good pictures come in when you do not need them, and they are gone from your mind when you do. The Ideas board in PostMovo keeps them:
+
+1. Open [Create](/features/create), choose **New idea**, attach the photo and note who sent it. Add the tag `customer photo`, and a second tag `allowed` as soon as you have the permission.
+2. Look into [Community](/features/community) once a day. A comment such as "I use mine every day" is the right moment to ask for a photo.
+3. Connect [Instagram](/channels/instagram), [Facebook](/channels/facebook) or your other networks with **+** beside **Channels**.
+4. Once a month, filter the board by `allowed` and choose four pictures. Open each card, choose **Create post** and write one sentence about the person.
+5. In the Instagram tab, name them under **Tag people**.
+6. Choose **Custom time** and set the four Fridays. PostMovo posts them while you do something else.
+
+{{status:instagram,facebook}}
+
+[Queue four customer photos for free](https://app.postmovo.com/register)
 
 ## Permission: ask before you share
 
@@ -84,11 +99,11 @@ If other people can be recognized in the picture, ask about them too. With child
 
 - Name the person at the start of the caption or in the first two lines, with the working handle.
 - Tag them in the picture as well.
-- Say what they did: “Photo and cake by @jo.bakes”.
+- Say what they did: "Photo and cake by @jo.bakes".
 - Do not crop out a signature, and do not put your logo on their picture.
 - If you change something, such as the format, ask first.
 
-If you share on another network, their handle may not exist there. Write “Jo, @jo.bakes on Instagram”.
+If you share on another network, their handle may not exist there. Write "Jo, @jo.bakes on Instagram".
 
 ## Disclosure: when a post needs a label
 
@@ -97,10 +112,10 @@ In the US, the Federal Trade Commission sets the rules. Its [guide with question
 | Case                                        | What the FTC guide says                                                                      |
 | ------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | Somebody got a free product or a discount   | They should say so wherever they recommend it                                                |
-| Somebody posts to take part in a prize draw | The hashtag should contain “contest” or “sweepstakes”. “Sweeps” is probably not clear enough |
-| Which words are clear                       | “#ad”, “Ad:” or “Gifted by [brand]” for a free product                                       |
-| Which words are not                         | “#ambassador”, “partner”, or “Gifted” without the brand                                      |
-| Where the label goes                        | Where people see it without a click on “more”                                                |
+| Somebody posts to take part in a prize draw | The hashtag should contain "contest" or "sweepstakes". "Sweeps" is probably not clear enough |
+| Which words are clear                       | "#ad", "Ad:" or "Gifted by [brand]" for a free product                                       |
+| Which words are not                         | "#ambassador", "partner", or "Gifted" without the brand                                      |
+| Where the label goes                        | Where people see it without a click on "more"                                                |
 | In a video                                  | In the video itself, and not only at the end                                                 |
 | Somebody only tags your brand               | A tag is a recommendation. It does not tell people about the gift                            |
 | Who is responsible                          | Your company too. You have to tell people about the rules and check                          |
@@ -111,7 +126,7 @@ Also good to know:
 - **Family and employees count.** If they recommend you, they have to say who they are.
 - **Networks have their own labels.** Instagram asks for the [paid partnership label](https://creators.instagram.com/earn-money/branded-content) for payment in any form, and it says that gifted products count.
 
-When you share a post that carries a label, carry the label over. If the original says “Gifted by us”, your repost says it as well.
+When you share a post that carries a label, carry the label over. If the original says "Gifted by us", your repost says it as well.
 
 Outside the US, look up the rules of the country your customers live in. Most ask for something similar.
 
@@ -121,14 +136,10 @@ Outside the US, look up the rules of the country your customers live in. Most as
 - **The map.** Collect where your products ended up, one town at a time.
 - **The oldest one still in use.** Ask for the longest-used bag, pan or bike you sold.
 - **Reviews as pictures.** One sentence from a review in large type, with the first name.
-- **Customer tips.** “Marta stores it upside down, and she is right.”
+- **Customer tips.** "Marta stores it upside down, and she is right."
 - **Behind the question.** A customer asks in a video, and you answer in a video.
 
 One of these a week is enough, or your account loses its own voice. [More ideas by group](/blog/social-media-content-ideas).
-
-### Keep it in order
-
-Good pictures come in when you do not need them, so save each one with its permission as soon as it arrives. In PostMovo that can be a card on [the Ideas board](/features/create) with the photo attached and a tag such as “customer photo”. Comments with praise also turn up in [the Community inbox](/features/community) for the networks that support it, such as YouTube, Bluesky and Mastodon.
 
 ## Hiring a UGC creator, in short
 
@@ -148,7 +159,7 @@ Ask for three examples of earlier work and start with one video. And do not let 
 ## Mistakes to avoid
 
 - **Sharing without asking** because the photo has your hashtag.
-- **Hiding “ad” among ten hashtags** at the end.
+- **Hiding "ad" among ten hashtags** at the end.
 - **Correcting the customer's words.** Shorten if you must, and never change the meaning.
 - **Not replying.** If you ignore the first five posts, there will be no sixth.
 
@@ -166,9 +177,9 @@ Yes, unless you use the network's own share button. Ask in a message, say where 
 
 No. Credit names the owner, and permission lets you use the picture. You need both.
 
-### Do customers have to write “ad” if I send them a free product?
+### Do customers have to write "ad" if I send them a free product?
 
-In the US, they have to make the gift clear when they recommend it. “Gifted by” with your brand name is enough if the free product is all they received.
+In the US, they have to make the gift clear when they recommend it. "Gifted by" with your brand name is enough if the free product is all they received.
 
 ### How do I get UGC when I have few customers?
 

@@ -1,6 +1,6 @@
 Use three to five hashtags on Instagram and TikTok, one on Threads, one or two on X, and none at all where they add nothing. The time of thirty tags under a photo is over: Instagram now stops you at five.
 
-This page lists the limits and a sensible number for each network, then shows how to choose tags that do something.
+Each network wants its own number, so do not paste one block everywhere. In PostMovo you save your tags in groups and insert the right group in each channel's version.
 
 ## Hashtag limits and recommendations
 
@@ -20,6 +20,30 @@ This page lists the limits and a sensible number for each network, then shows ho
 | DEV Community | 4 tags per article                        | 3 or 4      |
 
 Checked in December 2026. The left column is the rule, the right one our advice.
+
+## How to choose hashtags in five minutes
+
+1. Write down what the post is about in three plain words.
+2. Search each one on the network. Do the results look like your post? If they show something else, the word means something different there.
+3. Check how alive the tag is. Are the newest posts from today, or from March?
+4. Prefer a tag in which your post would still be visible tomorrow over one where it is gone in a minute.
+5. Look at three accounts of your size with the same audience. Which tags bring them real comments?
+
+## Save them once, use them per network
+
+Keep the good ones in small groups by theme, not as one block for everything:
+
+1. In PostMovo, save each group as a snippet, for example `Bread, Instagram` with five tags and `Bread, Mastodon` with three.
+2. Connect your networks with **+** beside **Channels**, for example [Instagram](/channels/instagram), [TikTok](/channels/tiktok) and [LinkedIn](/channels/linkedin).
+3. Choose **New**, tick them and write the text without tags.
+4. Open the Instagram tab, turn off **Shared content** and insert the Instagram snippet. Do the same for TikTok. LinkedIn stays without tags.
+5. Choose **Add to Queue**.
+
+{{status:instagram,tiktok,linkedin}}
+
+[Give each network its own hashtags, free](https://app.postmovo.com/register)
+
+Every post then has the right number of tags, and your Instagram tags never end up on LinkedIn.
 
 ## Instagram: five and no more
 
@@ -70,21 +94,11 @@ On these networks many people find posts through tags, because there is less of 
 - **Bluesky:** tags lead to a search, and many feeds are built on them. They use up your 300 characters, so one to three is the practical number.
 - **Tumblr:** tags sit below the post in a field of their own and may contain spaces. The first ones matter most, so start with the subject.
 
-## How to choose hashtags in five minutes
-
-1. Write down what the post is about in three plain words.
-2. Search each one on the network. Do the results look like your post? If they show something else, the word means something different there.
-3. Check how alive the tag is. Are the newest posts from today, or from March?
-4. Prefer a tag in which your post would still be visible tomorrow over one where it is gone in a minute.
-5. Look at three accounts of your size with the same audience. Which tags bring them real comments?
-
-Save the good ones in small groups by theme, not as one block for everything. In PostMovo you can keep each group as a snippet and insert it in the version for one channel, so your Instagram tags do not end up on LinkedIn.
-
 ## Do hashtags still work?
 
 Less than they did for reach, and still well for order. The large networks work out what a post is about from the text, the picture and the sound. A tag confirms it. On Mastodon, Tumblr and in part on Bluesky, a tag is still the main way in.
 
-Test it instead of believing it. Post ten times with three exact tags and ten times without, on the same network, in the same format. Then compare the median views. If there is no difference, enjoy the shorter captions.
+Test it instead of believing it. Post ten times with three exact tags and ten times without, on the same network, in the same format. Tag the two groups in PostMovo and compare them in [Insights](/features/insights). If there is no difference, enjoy the shorter captions.
 
 ## Mistakes to avoid
 

@@ -4,7 +4,7 @@ Engagement rate is the share of people who did something with a post after seein
 Engagement rate = (likes + comments + shares + saves) ÷ views × 100
 ```
 
-A post with 60 reactions and 2,000 views has an engagement rate of 3 percent. The trouble starts when you compare that number with someone else's, because there are at least four formulas in use and few people say which one they mean. This guide explains all four, shows what each network counts, and helps you judge your own number.
+A post with 60 reactions and 2,000 views has an engagement rate of 3 percent. In PostMovo this rate stands next to every post you publish, worked out the same way for each channel. If you compare it with someone else's, ask for the formula first, because at least four are in use.
 
 ## The four engagement rate formulas
 
@@ -29,11 +29,25 @@ Same post, three numbers, and none of them is wrong. That is why a rate without 
 
 ## Which formula should you use?
 
-For your own posts, divide by views. You have the number for every post, and it stays fair when one post is shown to far more people than another. PostMovo does it this way: [Insights](/features/insights) divides engagement by views for each post and lets you sort by the result.
+For your own posts, divide by views. You have the number for every post, and it stays fair when one post is shown to far more people than another. PostMovo does it this way.
 
 Use followers only when you look at other people's accounts, since their views are private. Keep in mind that it punishes big accounts, where only a part of the followers sees any given post.
 
 Whichever you choose, write it down and keep it. A change of formula looks like a change in performance.
+
+## Get the rate for every post without a spreadsheet
+
+1. In PostMovo, choose **+** beside **Channels** and connect your networks, for example [Instagram](/channels/instagram), [LinkedIn](/channels/linkedin) and [Facebook](/channels/facebook).
+2. Publish as usual, now through PostMovo. After a month there is enough to compare.
+3. Open [Insights](/features/insights), choose one channel and 30 days, and sort the posts by engagement rate. It is engagement divided by views, for each post.
+4. Find the post in the middle of the list. Its rate is your benchmark, and every post above it did well.
+5. Look at the top five. If they share a subject or a format, write down three more ideas of that kind while you are there.
+
+{{status:instagram,linkedin,facebook}}
+
+[See your engagement rates for free](https://app.postmovo.com/register)
+
+The Free plan covers three channels. The CSV export has all posts, if you want to go on in a spreadsheet.
 
 ## What counts as an engagement?
 
@@ -41,7 +55,7 @@ Each network has its own idea.
 
 - **Instagram** reports interactions, which include likes, comments, saves and shares, and separately the number of accounts engaged. It explains both in [its help pages](https://help.instagram.com/788388387972460).
 - **LinkedIn** gives Pages a finished rate: clicks, reactions, comments and shares, divided by impressions. [Clicks are included](https://www.linkedin.com/help/linkedin/answer/a564051), so it runs higher than a rate you calculate from reactions alone.
-- **X** counts any click on a post as an engagement, on the picture, the profile name or “show more”, along with likes, replies and reposts. Its rate is high for the same reason.
+- **X** counts any click on a post as an engagement, on the picture, the profile name or "show more", along with likes, replies and reposts. Its rate is high for the same reason.
 - **TikTok** shows likes, comments, shares and saves next to views and leaves the division to you.
 - **YouTube** shows no engagement rate. Its engagement report is about [watch time and average view duration](https://support.google.com/youtube/answer/9002587), which say more about a video than likes do.
 - **Bluesky and Mastodon** show likes, reposts or boosts, and replies. Mastodon has no view count. Bluesky began to show authors private view counts for their own posts in late 2026, and most tools cannot read them yet.

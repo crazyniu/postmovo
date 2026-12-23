@@ -1,128 +1,74 @@
-Publer is a good, cheap scheduler for people who prepare many posts at once. The usual reasons to leave are its price model, where every account and every team member adds to the bill, and the statistics, which need the Business plan.
+Our pick among the Publer alternatives is PostMovo. Statistics, a comment inbox, an API key and access for AI assistants are part of its Free plan, while Publer sells statistics, the API and AI access with the Business plan. It publishes to 27 networks, and Team has no price per person.
 
-Here are seven alternatives, sorted by what bothers you. All prices were read on the makers' own pages on December 23, 2026. PostMovo is one of the seven and it is ours, so we say plainly where it is behind.
+PostMovo is our own product. All prices were read on the makers' pages in December 2026.
 
-## What Publer costs today
+## Publer and PostMovo side by side
 
-[Publer](https://publer.com/plans) has a calculator and no fixed list. These are its sums. Yearly billing takes 20 percent off.
+[Publer](https://publer.com/plans) has a calculator and no fixed list. Professional has no statistics, so for most people Business is the price to compare.
 
-| Setup                    | Professional, monthly | Business, monthly | Business, yearly billing |
-| ------------------------ | --------------------- | ----------------- | ------------------------ |
-| 1 account                | $5                    | $10               | $8                       |
-| 5 accounts               | $20                   | $35               | $28                      |
-| 5 accounts and 2 members | $24                   | $41               | $32.80                   |
-| 10 accounts              | $36                   | $63               | $50.40                   |
+|                             | Publer                                                                                     | PostMovo                                |
+| --------------------------- | ------------------------------------------------------------------------------------------ | --------------------------------------- |
+| Free plan                   | 3 accounts, no X, 10 waiting posts each                                                    | 3 channels, no X, 10 waiting posts each |
+| History on Free             | [24 hours](https://publer.com/help/en/article/what-are-publers-plans-and-pricing-15h4yqh/) | Stays                                   |
+| Statistics                  | Business                                                                                   | Every plan                              |
+| API                         | Business                                                                                   | Every plan                              |
+| AI assistants over MCP      | Business                                                                                   | Every plan                              |
+| Team members                | Each one costs extra                                                                       | No limit on Team                        |
+| 1 account with statistics   | $10 a month                                                                                | Free, or $6 without limits              |
+| 10 accounts with statistics | $63 a month                                                                                | 10 x $6 = $60                           |
 
-The free plan holds three accounts without X, ten waiting posts per account, and [keeps your history for 24 hours](https://publer.com/help/en/article/what-are-publers-plans-and-pricing-15h4yqh/).
+Prices are for monthly billing. With yearly billing, ten channels in PostMovo cost 10 x $5 = $50, and each channel after the tenth costs $3.33. [All plans](/pricing).
 
-Business is the plan with statistics, competitor analysis, recycling, the API and access for AI assistants. So compare other tools with the Business price if you want to see how your posts did.
+## What you get in PostMovo
 
-## Pick by your reason for leaving
+- **Numbers that tell you what to post next.** [Insights](/features/insights) lists every post with views, engagement and comments. Sort it, look at the top three, and make more of that kind.
+- **Comments without opening six apps.** [Community](/features/community) collects them, with saved replies for the questions you hear every week.
+- **27 networks.** Instagram, Facebook, LinkedIn, TikTok, Threads, Pinterest and Google Business next to [Discord](/channels/discord), Tumblr, Twitch, Nostr, DEV, PeerTube and Lemmy.
+- **One draft, a version for each network,** checked against the limits before it is queued.
+- **A batch without a spreadsheet.** Tick **Create another** and paste post after post, or give Claude the list and let it [fill the queue](/blog/schedule-social-media-posts-with-claude). Ask for drafts first and queue them when you have read them.
 
-| Your reason                                 | Look at                 |
-| ------------------------------------------- | ----------------------- |
-| You want statistics without a second plan   | Buffer, Metricool       |
-| You want X on a free plan                   | Buffer                  |
-| You look after several brands               | Metricool               |
-| Clients have to approve                     | SocialPilot, Pallyy     |
-| You live from evergreen posts               | SocialBee, or stay      |
-| Comments and messages take your time        | Vista Social, Metricool |
-| An AI assistant should work on a small plan | Buffer, PostMovo        |
+Two things you may know from Publer are not there: upload of a CSV file and automatic repeats of old posts. For a good old post, open it under **Sent**, choose **Duplicate**, change the first line and queue it again. That also avoids the block [X puts on repeated posts](/blog/how-to-schedule-posts-on-x).
 
-## The 7 alternatives at a glance
+## Rebuild one week from your Publer calendar
 
-| Tool         | Free plan                 | Paid from, yearly billing | What that covers         |
-| ------------ | ------------------------- | ------------------------- | ------------------------ |
-| Buffer       | 3 channels, X included    | $5                        | 1 channel                |
-| Metricool    | 1 brand, no LinkedIn or X | $20                       | Up to 5 brands           |
-| SocialBee    | No, 14-day trial          | $24.20                    | 5 profiles, 1 user       |
-| SocialPilot  | No, 14-day trial          | $34                       | 10 accounts, 2 users     |
-| Pallyy       | 1 set, 15 posts a month   | $25 paid monthly          | 1 set, up to 11 accounts |
-| Vista Social | No, 14-day trial          | $80                       | 15 profiles, 2 users     |
-| PostMovo     | 3 channels, no X          | $5                        | 1 channel                |
+Connecting and setting the times takes about ten minutes.
 
-## 1. Buffer: simpler, with statistics on every plan
+1. Sign up, name the workspace and set its **Timezone**.
+2. Choose **+** beside **Channels** and connect the account you post to most. It can stay in Publer meanwhile.
+3. Open the gear beside its name and enter your usual **Posting times**, for **Every day**, **Weekdays** or one day.
+4. Choose **New**, tick **Create another**, and paste the week's posts one after the other with **Add to Queue**. Each takes the next free time, so there is no date column to fill in.
+5. If a feed fills your Publer queue, add it under **Create → Feeds**. New stories arrive about every hour, and you turn the ones you like into posts.
+6. Check the week in **Publish → Calendar**, then delete those posts in Publer.
 
-[Buffer](https://buffer.com/pricing) costs $6 per channel a month, or $5 with yearly billing. Its free plan already shows 30 days of statistics and comments from ten networks.
+{{status:instagram,facebook,threads,linkedin,pinterest,googlebusiness,tiktok}}
 
-- **Better than Publer at:** the free plan, ease of use, and teams. Buffer Team has no limit on users at $10 per channel.
-- **Worse at:** bulk work and recycling. Publer loads up to 500 posts at once.
-- **Choose it if** you write posts one by one. [Buffer and its rivals in detail](/blog/buffer-alternatives).
+[Rebuild one week in a free queue](https://app.postmovo.com/register)
 
-## 2. Metricool: better numbers, several brands
+After a week, open **Insights** and look at the numbers Publer's Professional plan does not show you.
 
-[Metricool](https://metricool.com/pricing/) covers up to five brands for $25 a month, or $20 with yearly billing, each with a profile on every network. You can watch 100 competitors and export reports.
+## The other six, in facts
 
-- **Better than Publer at:** reports, and the price for several brands.
-- **Worse at:** X, which costs $10 more a month per account, and approvals, which start with Advanced.
-- **Choose it if** you have more than one brand or a client who wants a PDF.
+Monthly billing.
 
-## 3. SocialBee: made for recycling
+| Tool         | Free plan                  | Paid from                   | What to check                |
+| ------------ | -------------------------- | --------------------------- | ---------------------------- |
+| Buffer       | 3 channels                 | $6 per channel              | 12 networks                  |
+| Metricool    | 1 brand, 20 posts a month  | $25 for up to 5 brands      | X costs $10 more per account |
+| SocialBee    | No, 14-day trial           | $29 for 5 profiles          | One user                     |
+| SocialPilot  | No, 14-day trial           | $40 for 10 accounts         | Three months of statistics   |
+| Pallyy       | 15 posts a month, no video | $25 for one set of accounts | One person                   |
+| Vista Social | No                         | $99 for 15 profiles         | X costs $29 more per profile |
 
-[SocialBee](https://socialbee.com/pricing/) sorts posts into categories and gives each category its own times. Posts that do not age come back by themselves. It can also fill a category from an RSS feed.
+- **[Buffer](https://buffer.com/pricing)** costs the same per channel as PostMovo, with fewer networks. [The comparison](/blog/buffer-alternatives).
+- **[Metricool](https://metricool.com/pricing/)** counts brands, with one profile per network in each. Three Instagram accounts are three brands. [More on it](/blog/metricool-alternatives).
+- **[SocialBee](https://socialbee.com/pricing/)** has no free plan. Ten profiles cost $49 a month.
+- **[SocialPilot](https://www.socialpilot.co/pricing)** sells packages of ten accounts and more, so a small setup pays for places it does not use.
+- **[Pallyy](https://pallyy.com/pricing)** charges $10 for each further set of accounts.
+- **[Vista Social](https://vistasocial.com/pricing/)** costs $80 a month with yearly billing.
 
-- **Better than Publer at:** keeping a mix of topics in balance over months.
-- **Worse at:** the start price. The smallest plan costs $29 a month for five profiles, and there is no free one.
-- **Choose it if** you have a stock of good posts. Change the words each time: [X blocks a repeat of a recent post](/blog/how-to-schedule-posts-on-x).
+## Before you cancel Publer
 
-## 4. SocialPilot: approvals and clients
-
-[SocialPilot](https://www.socialpilot.co/pricing) has ten accounts, two users, an inbox and approval by a manager for $40 a month, or $34 with yearly billing. Agency at $80, or $68, adds approval by clients and reports with your logo for 20 accounts.
-
-- **Better than Publer at:** a fixed price. Ten accounts with statistics and two users cost less here than Publer Business.
-- **Worse at:** small setups. For three accounts you pay for ten.
-- **Choose it if** you run a small agency.
-
-## 5. Pallyy: a client shares the calendar
-
-[Pallyy](https://pallyy.com/pricing) costs $25 a month for one set of up to 11 accounts and $10 for each further set. Approval by clients, an inbox and a link in bio page are included.
-
-- **Better than Publer at:** one price for all networks of a brand, with approval by the client.
-- **Worse at:** the number of users. Pro is for one person, and its free plan has no video.
-- **Choose it if** you are a freelancer with two or three clients who want to see posts first.
-
-## 6. Vista Social: answering people
-
-[Vista Social](https://vistasocial.com/pricing/) puts comments, messages and reviews into one inbox from the first plan, with 15 profiles and two users for $99 a month, or $80 with yearly billing.
-
-- **Better than Publer at:** answering. Messages, comments and reviews arrive in one list.
-- **Worse at:** price for small accounts, and X at $29 a month per profile.
-- **Choose it if** you spend more time answering than posting.
-
-## 7. PostMovo: AI assistants on the free plan
-
-[PostMovo](/) is ours. [Claude, ChatGPT and others](/mcp) can prepare and schedule posts on every plan, while Publer keeps its MCP server for Business. Statistics, the comment inbox and the API are part of the free plan too, and paid channels cost [$6 a month](/pricing).
-
-- **Better than Publer at:** open networks and communities. Discord, Nostr, Tumblr, Twitch, PeerTube and Lemmy are on [the list of channels](/channels).
-- **Worse at:** recycling, which it does not have, and the big networks. **Instagram, Facebook, Threads, LinkedIn, X and Pinterest are not open yet.**
-- **Choose it if** you publish on YouTube, TikTok, Bluesky, Mastodon, Discord or Telegram.
-
-## Ten accounts, with statistics
-
-This is where the price models drift apart. One person, ten accounts of one brand, statistics included.
-
-| Tool              | Monthly billing | Yearly billing, per month |
-| ----------------- | --------------- | ------------------------- |
-| Metricool Starter | $25             | $20                       |
-| Pallyy Pro        | $25             | Up to 25% less            |
-| SocialPilot       | $40             | $34                       |
-| SocialBee         | $49             | $40.80                    |
-| Buffer Essentials | $60             | $50                       |
-| PostMovo          | $60             | $50                       |
-| Publer Business   | $63             | $50.40                    |
-| Vista Social      | $99             | $80                       |
-
-Metricool needs one brand with at most one profile per network. If you have three Instagram accounts, they are three brands there, and a tool that counts accounts gets closer.
-
-## How to leave Publer
-
-1. **Download your reports.** They need the Business plan, so do it before you go down or cancel.
-2. **Copy the schedule.** Export or copy what is waiting. If you work from a spreadsheet, you still have it.
-3. **List recycled posts.** These run without you. Turn each one off in Publer, or it keeps posting after you have moved.
-4. **Switch off RSS automations** for the same reason. [How to set them up elsewhere](/blog/rss-to-social-media).
-5. **Test one account for a week**, then move the rest.
-
-> **Tip:** Publer gives your money back within 14 days, according to its pricing page. If you renewed by accident, act in that time.
+Download your reports first, since they need the Business plan. Then turn off recycled posts and RSS automations one by one. They run without you and keep posting after you have moved. Publer gives your money back within 14 days, according to its pricing page.
 
 ## Frequently asked questions
 
@@ -132,12 +78,16 @@ There is a free plan with three accounts, ten waiting posts per account and no X
 
 ### What is the best free alternative to Publer?
 
-Buffer, because X, statistics and comments are included for three channels. [All free plans side by side](/blog/free-social-media-schedulers).
+We recommend PostMovo, which we make. Its Free plan has the same number of accounts and waiting posts, and adds statistics, comments, an API key and AI assistants. [All free plans side by side](/blog/free-social-media-schedulers).
 
-### Is Publer cheaper than Buffer?
+### Can I schedule many posts at once without a CSV file?
 
-On Professional, yes: ten accounts cost $36 against $60 with monthly billing. With statistics you need Publer Business at $63, and the two are level.
+Yes. In PostMovo you tick **Create another** and add one post after the other to the queue. With an assistant such as Claude or ChatGPT you hand over a written list, and it creates the posts for you to check.
 
-### Which alternative has bulk scheduling?
+### How much does Publer cost with statistics?
 
-SocialPilot has it on every plan. SocialBee imports CSV files from its Accelerate plan. Hootsuite takes 350 posts per file, at [a much higher price](/blog/hootsuite-alternatives).
+Business costs $10 a month for one account, $35 for five and $63 for ten, with monthly billing. In PostMovo, statistics are part of every plan, also the free one.
+
+### Do I pay for each team member in PostMovo?
+
+No. Team costs $12 per channel, or $10 with yearly billing, and includes any number of editors, approvers and viewers.

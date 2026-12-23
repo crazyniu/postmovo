@@ -59,6 +59,8 @@ export interface PostmovoPost {
   /** Topic slugs from `postmovoTopics`; the first is the post's category. */
   topics: readonly string[];
   summary: string;
+  /** The one thing the article asks its reader to do, as the heading of the box under it. */
+  action?: string;
 }
 export interface PostmovoTopic {
   slug: string;

@@ -1,116 +1,118 @@
-A thread is the one format where posting by hand really hurts. You paste eight posts in order, one breaks the character limit, the fourth goes out before you attach its image, and your readers watch the whole thing arrive in pieces. Writing a thread ahead of time and scheduling it as one unit avoids all of that. This guide explains how to schedule a thread on X, Threads and Bluesky: the limits of each network, how to write a thread that holds together, and how to keep one idea in sync across three places.
+To schedule a thread as one unit, you need a scheduling tool. X schedules only single posts, Bluesky has no scheduler, and Threads does not say whether its own one takes a chain. In a tool such as PostMovo you write all parts in one post, give them one time, and they go out together, in order.
 
-## What a thread is, and when it beats a single post
+## What each network can do by itself
 
-A thread is a chain of posts in which each one replies to the one before it. Readers see the first post in their feed and open the rest if it earns their interest.
+| Network  | Single post                                     | A chain of several posts                                       |
+| -------- | ----------------------------------------------- | -------------------------------------------------------------- |
+| X        | Yes, with the calendar icon in the web composer | No                                                             |
+| Threads  | Yes, in the app and on the web                  | Unclear: Meta does not say, so test it with two harmless posts |
+| Bluesky  | No, only drafts                                 | No                                                             |
+| Mastodon | Through other apps, such as Phanpy              | Not in Mastodon itself                                         |
 
-Use a thread when the idea has steps or parts: a how-to, a story with a turn, a list where each item needs a sentence of explanation, a launch with several things to show. Use a single post when the idea fits in one breath. A thread that could have been one post reads like padding, and readers notice by the second post.
+On X and Threads there is a workaround without any tool. Schedule the first part, keep the rest in a note, and reply to your own post by hand once it is live. That works when you are awake at that hour.
 
-## The limits on each network
+## Schedule a thread in PostMovo
 
-The same thread rarely fits all three networks without changes, because each one counts differently.
+A thread is one post with several parts. This is how to queue one for [X](/channels/x), [Threads](/channels/threads), [Bluesky](/channels/bluesky) and [Mastodon](/channels/mastodon):
 
-- **X:** 280 characters in a post for standard accounts, and far more for subscribers. Every link counts as 23 characters, however long it is. A post takes up to four images or one video.
-- **Threads:** 500 characters in a post. Emoji count for more than one character each, so a row of them uses up more room than it seems.
-- **Bluesky:** 300 characters in a post. Images and video cannot be mixed in the same post.
-- **Mastodon:** 500 characters on most servers, though each server sets its own limit.
+1. Choose **+** beside **Channels** and connect your accounts. Bluesky asks for your handle and an app password, the others open their own sign-in page.
+2. Choose **New**, and check at the top that the right channels are ticked.
+3. Write the first part. Choose **Add post** under the text for the second one, and repeat. Each part has its own text and its own pictures.
+4. Drag the handle beside a part to change the order.
+5. Open each channel's tab. The number on it shows what that network still needs, such as a part that is too long. Turn off **Shared content** to write that channel's version.
+6. Choose **Add to Queue** for each channel's next free posting time, or open the menu beside it and choose **Custom time**.
 
-A point that fits in one Threads post may need two on X. Plan for that from the start.
+On the calendar the whole thread is one entry, and you drag it to move it. After it went out, replies from all four networks arrive in [Community](/features/community).
 
-## Can you schedule a thread in the apps themselves?
+{{status:threads,x}}
 
-Only partly, and the answer changes from network to network. At the time of writing:
+[Schedule your first thread for free](https://app.postmovo.com/register)
 
-- **X** lets you schedule a single post from the web composer with the calendar icon. A chain of several posts cannot be scheduled there as one unit.
-- **Threads** has a schedule option in its composer for posts. Check in the app whether it covers the chain you want to send.
-- **Bluesky** has no scheduler of its own.
+The Free plan takes one scheduled thread at a time, and [paid plans](/pricing) have no limit. If you add a channel that has no threads, such as Discord, the composer joins the parts into one message and says so.
 
-So for a thread that should go out at a set time on all three, you need a scheduling tool. The apps change often, so look at the composer on your own account before you decide.
+### Write the X version first
 
-## Write the thread before you schedule it
+280 characters is the tightest limit, and a thread that fits there fits everywhere. X needs a paid plan in PostMovo, because X charges tools for posting. Threads, Bluesky and Mastodon are in the Free plan.
 
-A thread is read one post at a time, and many readers see only the first one. Write with that in mind.
+## The limits, network by network
 
-1. Write the first post last. It has to state the promise of the whole thread on its own, without “a thread” or an arrow doing the work.
-2. Give every post one idea. If a post contains “and also”, split it.
-3. Make each post readable alone. People share single posts from the middle of a thread, and those posts should still make sense.
-4. Keep the chain short. Cut any post the thread works without.
-5. Put the link in the last post, with one sentence that says what the reader finds behind it.
-6. Add an image or a short clip where it explains something. A screenshot can replace two posts of description.
+| Network  | Characters per part           | Counting                             | Media per part             |
+| -------- | ----------------------------- | ------------------------------------ | -------------------------- |
+| X        | 280, far more for subscribers | Every link counts as 23              | 4 images or 1 video        |
+| Bluesky  | 300                           | Links count in full, an emoji is one | 10 images or 1 video       |
+| Threads  | 500                           | An emoji counts for more than one    | Up to 10 photos and videos |
+| Mastodon | 500 on most servers           | Every link counts as 23              | 4 images or 1 video        |
 
-A plain outline helps before you write a word:
+A point that fits in one part on Threads may need two on X. Eight parts on X often become five on Threads.
+
+## Write a thread that holds together
+
+Readers see the first part in their feed and open the rest if it earns their interest. Some see only a part from the middle, because somebody shared it.
+
+1. Write the first part last. It states the result of the whole thread, without "a thread" or an arrow.
+2. Give every part one idea. If it contains "and also", split it.
+3. Make each part readable alone.
+4. Put the link in the last part, with one sentence about what is behind it.
+5. Cut every part the thread works without.
+
+Here is a finished one for a bakery. Every part has fewer than 160 characters, so it fits all four networks unchanged:
 
 ```text
-Post 1: the claim or the result, in one sentence
-Post 2: why it matters to the reader
-Posts 3 to 6: one step or one example each
-Post 7: the short summary
-Post 8: what to do next, with the link
+1  Our sourdough got better when we used less flour. Not in the dough: on
+   the table. Here is what changed in our bakery, in four steps.
+
+2  A sticky dough makes you reach for flour. Every handful goes into the
+   loaf, and the dough ends up drier than the recipe. That is why the
+   crumb turned dense.
+
+3  Now we wet our hands and the scraper instead. Water keeps the dough from
+   sticking and changes the recipe far less. Dip your fingers again before
+   every fold.
+
+4  Give it three tries. The first one feels wrong, because wet dough moves
+   more. By the third, you will stop looking for the flour bag.
+
+5  The full method with photos of each fold is on our blog. Which step do
+   you want to see on video? https://example.com/wet-hands
 ```
 
-Numbering the posts, such as 1/8, tells readers how much is coming. It also locks the count, so add the numbers last, when the thread is final.
+The numbers only show the parts here. If you number them in the text (1/5), do it last, when the count is final.
 
-## Adapt one thread for three networks
+## One thread, three versions
 
-Start with the network that has the tightest limit. If the thread works at 280 characters a post, it will fit everywhere else. Then loosen it where there is room.
+The text above fits everywhere, and it still should not look the same everywhere.
 
-- On Threads, merge pairs of short posts into one when they belong together. Eight posts on X often become five on Threads.
-- On Bluesky, check each post against 300 characters and trim the few that run over.
-- Change the opening line for each network. The audience on each one responds to a different tone, and an identical first post in three feeds looks automated.
-- Recount after adding links. A link costs 23 characters on X whatever its length.
+- **Bluesky:** keep five parts, and add a picture with a description to part three.
+- **Threads:** join parts two and three. They belong together, and 500 characters leave the room.
+- **X:** change the first line. "We stopped flouring our table" is shorter and makes people ask why.
+- **Mastodon:** add two or three hashtags to the first part, since people find posts there by tags.
 
-## How scheduling a thread works in PostMovo
-
-In the PostMovo composer, a thread is one post with several parts. You write the first part, add the next one below it with Add to your thread, and carry on. The parts are labelled Post 1, Post 2 and so on, each with its own text and media, and the whole chain is scheduled and published as a unit.
-
-> **Tip:** Today, YouTube, Discord, Bluesky, Mastodon and [more networks](/channels) are open to connect in PostMovo. [X](/channels/x) and [Threads](/channels/threads) open as each network approves our app. The steps below are the same for every channel.
-
-1. Start a new post and choose the channels the thread goes to.
-2. Write Post 1, then add the following posts. A thread needs at least two posts with text or media.
-3. Open each channel’s version and adjust it. [Each channel keeps its own text](/features/publish), so the X version can run to eight short posts while the Threads version has five longer ones.
-4. Watch the character counter for each post. The composer applies each network’s own limit and counting rules, including the 23 characters for a link on X.
-5. Choose Add to Queue to take each channel’s next free posting time, or Custom time to send the thread at one exact moment.
-6. Check the calendar. The thread appears as one entry that you can drag to a new time.
-
-If the same post also goes to a channel that has no threads, PostMovo tells you that the parts will be joined into one post there. On LinkedIn, the first part becomes the post and the rest follow as comments.
-
-Two plan details matter for threads. [The Free plan](/pricing) includes one scheduled thread, and paid plans have no limit on scheduled threads. X channels are part of the paid plans.
+[Cross-posting without sounding like a robot](/blog/cross-post-without-sounding-like-a-robot) has the same exercise for single posts. An assistant can do the first version: [connect Claude or ChatGPT](/agents), give it the strongest thread, and ask for a draft per channel.
 
 ## Be there when it goes out
 
-A thread invites replies, and answering the early ones keeps the conversation going. Schedule for a time when you can open the app within the hour. Answer questions under the post they refer to. If someone points out a mistake, thank them and correct it in a reply.
+A thread invites replies. Schedule it for an hour when you can answer, and reply under the part a question refers to. If someone finds a mistake, thank them and correct it in a reply.
 
-Replies on these networks arrive in the Community inbox in PostMovo, so you can answer the X, Threads and Bluesky conversations from one place and use saved replies for the question you get every time.
-
-## Mistakes to avoid
-
-- **A first post that only announces a thread.** “Some thoughts on pricing” gives no reason to read on. Say the thought.
-- **One long text chopped at the limit.** Posts that end in the middle of a sentence are tiring. Break at the end of an idea.
-- **The same chain pasted everywhere.** It will be too long for one network and too clipped for another.
-- **Too many posts.** If the thread needs fifteen posts, it may be an article. Publish it and write a five-post thread about it.
-- **No ending.** The last post should tell the reader what to do next: reply, follow, read the full piece.
-- **Scheduling it for the middle of your night.** Nobody is there to answer the replies.
-
-For single posts on Threads there is a built-in way, shown in [how to schedule Threads posts](/blog/how-to-schedule-threads-posts).
+Use a single post when the idea fits in one breath. Four to eight parts is enough for most ideas. If it needs fifteen, publish an article and write a five-part thread about it.
 
 ## Frequently asked questions
 
 ### Can you schedule a thread on X?
 
-X’s own composer schedules single posts, and at the time of writing it does not schedule a chain of posts as one unit. A scheduling tool can publish the whole thread at the time you choose.
+Not in X's own composer, which schedules single posts. PostMovo publishes all parts at the time you choose, on a paid plan or in the 14-day trial. [How to schedule posts on X](/blog/how-to-schedule-posts-on-x) shows the built-in way for one post.
+
+### Can you schedule a thread on Threads?
+
+Single posts, yes. For a chain, Meta gives no clear answer about its own scheduler. In PostMovo a chain for Threads is one post with several parts, on the Free plan too. The other rules are in [how to schedule Threads posts](/blog/how-to-schedule-threads-posts).
+
+### Can I schedule a Bluesky thread for free?
+
+Yes, with a tool. PostMovo's Free plan includes Bluesky and one scheduled thread at a time.
 
 ### How long should a thread be?
 
-As long as the idea needs and no longer. Four to eight posts is a sensible range for most ideas. If you pass ten, ask whether an article with a short thread about it would serve readers better.
+Four to eight parts is a sensible range for most ideas. If you pass ten, an article with a short thread about it serves readers better.
 
 ### Can I post the same thread to X, Threads and Bluesky?
 
-Yes, with adjustments. The networks allow 280, 500 and 300 characters in a post, so the same text has to be split differently for each. Change the opening line too, so that the three do not read as copies.
-
-### Can a thread include images and video?
-
-Yes. Each post in a thread can carry its own media, within that network’s rules. On X, for example, a post takes up to four images or one video.
-
-### Does PostMovo schedule threads today?
-
-Scheduled threads are part of PostMovo, and the Free plan includes one scheduled thread. Bluesky is open to connect today. X and Threads open as each network approves our app.
+Yes, if every part stays under 280 characters. Change at least the first line for each network, so that the three do not read as copies.

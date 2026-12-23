@@ -1,20 +1,18 @@
-Post what you know from your own work: a lesson, a decision, a question from a customer, a number you measured, a mistake you fixed. On LinkedIn this does better than news about yourself, because LinkedIn says that [knowledge and advice](https://www.linkedin.com/help/linkedin/answer/a1339724) are among the things it looks for in a post.
-
-Below are 15 ideas for a person and 12 for a company page, a weekly rhythm that fits into an hour, and three finished posts you can use as a model.
+Post what you know from your own work: a lesson, a decision, a question from a customer, a number you measured, a mistake you fixed. LinkedIn says that [knowledge and advice](https://www.linkedin.com/help/linkedin/answer/a1339724) are among the things it looks for in a post. Below are 27 ideas and three finished posts. Keep the ones that fit on PostMovo's free Ideas board, and an hour on Monday fills the LinkedIn queue for the week.
 
 ## Person or page: who should say it?
 
 | Say it as yourself                    | Say it as the company               |
 | ------------------------------------- | ----------------------------------- |
 | Lessons, opinions, stories, questions | Product news, jobs, events, results |
-| “I was wrong about our pricing”       | “New prices from March 1”           |
+| "I was wrong about our pricing"       | "New prices from March 1"           |
 | Answers to comments                   | Official statements                 |
 
-If you work alone, start with your own profile. Add the page when you have something to announce at least twice a month. The steps for planning both are in [how to schedule LinkedIn posts](/blog/how-to-schedule-linkedin-posts).
+If you work alone, start with your own profile. Add the page when you have something to announce at least twice a month.
 
 ## 15 ideas for your own profile
 
-### From this week’s work
+### From this week's work
 
 - **A question a customer asked,** with the answer you gave.
 - **A decision and its reason.** What you chose, what you gave up for it.
@@ -56,17 +54,26 @@ If you work alone, start with your own profile. Add the page when you have somet
 - **A post by an employee,** reshared with one sentence on why it matters.
 - **A thank you** to a partner, with the work you did together.
 
-LinkedIn’s own [advice for pages](https://business.linkedin.com/advertise/linkedin-pages/best-practices) supports several of these. It recommends showing life behind the scenes, putting employees in front and resharing posts that mention you. It also says that pages which post weekly see twice the engagement, and that images bring about twice as many comments. The page has no date, so take the numbers as a direction.
+LinkedIn's own [advice for pages](https://business.linkedin.com/advertise/linkedin-pages/best-practices) recommends life behind the scenes, employees in front and resharing posts that mention you. It also says that pages which post weekly see twice the engagement. The page has no date, so take the number as a direction.
 
-## What to leave out
+## Put the ideas on a board and fill the week in an hour
 
-- **Announcements without a use for the reader.** “We are thrilled to share” is about you.
-- **Invented stories.** The taxi driver with the perfect business lesson convinces nobody.
-- **“Comment YES and I will send it.”** LinkedIn says it wants to [show less engagement bait](https://news.linkedin.com/2026/ImprovingTheFeed).
-- **The same text as on X or Instagram.** Our guide to [cross-posting](/blog/cross-post-without-sounding-like-a-robot) shows how to change it in five minutes.
-- **Confidential details.** If a customer could recognize themselves, ask first.
+An idea is gone by Friday if nobody writes it down. In PostMovo, the [Ideas board](/features/create) keeps it and the queue publishes it:
 
-## A weekly rhythm in one hour
+1. **During the week,** open **Create** and choose **New idea** whenever a customer asks something or you explain something twice. One line is enough. Add a tag such as "Lesson", "Decision" or "Page".
+2. **Monday, 40 minutes.** Filter by tag so that the week is mixed, pick three ideas and write the posts in the cards. Put the best sentence first.
+3. **Monday, 10 minutes.** Choose **Create post** on each card, tick your [LinkedIn](/channels/linkedin) profile or page, and choose **Add to Queue**. Each post takes the next of the posting times you set for that channel.
+4. **Every posting day, a few minutes.** Answer the comments with a full sentence. They arrive in [Community](/features/community), for the profile and the page together.
+
+{{status:linkedin,threads}}
+
+[Plan your next week on LinkedIn for free](https://app.postmovo.com/register)
+
+PostMovo's Free plan holds 100 ideas and 10 scheduled posts per channel. If you use Claude or ChatGPT, [connect it](/agents) and say "save this as an idea" at the end of a chat. LinkedIn's own scheduler is free as well, one post at a time. [Both ways, step by step](/blog/how-to-schedule-linkedin-posts).
+
+A good LinkedIn post has a second life elsewhere. Tick [Threads](/channels/threads) or [Bluesky](/channels/bluesky) on the same draft, and shorten the text on that tab. How to change the tone in five minutes is in [cross-posting](/blog/cross-post-without-sounding-like-a-robot).
+
+## A week you can copy
 
 Three posts from you and one from the page are plenty for a small business.
 
@@ -77,16 +84,7 @@ Three posts from you and one from the page are plenty for a small business.
 | Thursday  | You   | Opinion or decision      | Something you discussed   |
 | Friday    | You   | Question or small story  | The week itself           |
 
-This is how the hour works:
-
-1. **During the week,** write down one line whenever a customer asks something or you explain something twice. This costs nothing.
-2. **Monday, 40 minutes.** Pick three lines and write three posts. Put the best sentence first.
-3. **Monday, 10 minutes.** Schedule them. LinkedIn accepts posts [from 10 minutes to three months ahead](https://www.linkedin.com/help/linkedin/answer/a1347212).
-4. **Every posting day, a few minutes.** Answer the comments with a full sentence.
-
 > **Tip:** If you have nothing on Monday, open your sent mail. Every long answer you wrote to a customer last week is a post with the name removed.
-
-To see whether three posts is right for you, compare with [how often to post](/blog/how-often-to-post-on-social-media) on each network.
 
 ## Three finished posts to copy
 
@@ -155,11 +153,14 @@ Why it works: it starts with what the reader can do, explains the reason, and en
 - **Video** for things that move, with text on the screen.
 - **Poll** when you will really use the answer. Tell people the result later.
 
-A post can hold [up to 3,000 characters](https://www.linkedin.com/help/linkedin/answer/a528176), but readers first see only two or three lines. Our list of [hooks](/blog/social-media-hooks) helps with those. For how the feed picks posts, read [the LinkedIn algorithm](/blog/linkedin-algorithm).
+A post can hold [up to 3,000 characters](https://www.linkedin.com/help/linkedin/answer/a528176), but readers first see only two or three lines. Our list of [hooks](/blog/social-media-hooks) helps with those, and [the LinkedIn algorithm](/blog/linkedin-algorithm) explains how the feed picks posts.
 
-## Keep the ideas in one place
+## What to leave out
 
-A note on your phone is enough: one line per idea, marked “used” when it is done. If you also write for other networks, an ideas board helps you to reuse a thought in another form. [PostMovo’s Create area](/features/create) has one, with room for 100 ideas on the free plan. Publishing to [LinkedIn](/channels/linkedin) is not open in PostMovo yet, so schedule those posts in LinkedIn itself.
+- **Announcements without a use for the reader.** "We are thrilled to share" is about you.
+- **Invented stories.** The taxi driver with the perfect business lesson convinces nobody.
+- **"Comment YES and I will send it."** LinkedIn says it wants to [show less engagement bait](https://news.linkedin.com/2026/ImprovingTheFeed).
+- **Confidential details.** If a customer could recognize themselves, ask first.
 
 ## Frequently asked questions
 
@@ -169,12 +170,12 @@ Start with the question customers or colleagues ask you most, and answer it in t
 
 ### How often should I post on LinkedIn?
 
-One to three times a week is realistic for one person. A steady week with one good post is better than five posts and then a month of silence.
+One to three times a week is realistic for one person. A steady week with one good post is better than five posts and then a month of silence. [How often to post](/blog/how-often-to-post-on-social-media) has the other networks.
 
 ### Can I post personal things on LinkedIn?
 
 Yes, if there is something in it for the people who follow you at work. A story about burnout or a career change can help others. Holiday photos usually do not.
 
-### Should I post as myself or as my company?
+### Where should I keep my LinkedIn post ideas?
 
-As yourself for lessons and opinions, as the company for news, jobs and events. If you only have time for one, choose your own profile.
+In one list you open every week. A note on your phone works. PostMovo's Ideas board adds tags, photos and groups, holds 100 ideas for free, and turns an idea into a scheduled LinkedIn post with one button.

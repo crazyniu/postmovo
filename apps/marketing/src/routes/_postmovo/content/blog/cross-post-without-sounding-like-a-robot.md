@@ -1,52 +1,110 @@
-Posting the same text and file everywhere saves time, and people can tell. A caption written for LinkedIn reads oddly under a TikTok video. A YouTube title pasted into X is missing half its context. You do not need five separate ideas to fix this. You need one idea, delivered five ways.
+To cross-post without sounding like a robot, keep the idea the same and change four things for each network: the first line, the length, the format and what you ask for at the end. That goes quickly when all versions stand side by side. In PostMovo they do: you write the post once, and each network has its own tab where you change only that version.
 
-## Keep the idea, change the delivery
+## One idea in seven versions
 
-Start by writing the idea down in one or two sentences, without any network in mind. For example: “Most new founders price too low because they compare themselves to big companies.” That sentence is the part that stays the same everywhere. What changes is the hook, the length, the format and the call to action.
+Start with the idea in one sentence, without any network in mind: "Most new founders price too low because they compare themselves to big companies." This is what it looks like when it is finished, for a made-up founder:
 
-In PostMovo, [the composer gives each channel its own version](/features/publish) of the post. You write the shared text once, then adjust caption, media and settings per channel. The edits stay separate, so changing the LinkedIn version does not touch the YouTube one.
+| Network              | The version                                                                                                                                                                                                                                        |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| YouTube Short, title | Why your price is too low (and who you copied it from)                                                                                                                                                                                             |
+| TikTok, caption      | You are not Amazon. Stop pricing like it. What do you charge for an hour?                                                                                                                                                                          |
+| Bluesky              | I priced my first product against a company with 400 employees. They live from volume. I had nine customers. If you are small, compare yourself to other small ones.                                                                               |
+| Mastodon             | A pricing mistake I see in new businesses: they look at the biggest company in the market and go a little lower. Big companies live from volume. You live from ten people who trust you. How did you set your first price? #SmallBusiness #Pricing |
+| Discord or Telegram  | New video: how to find a price when you are small. Three minutes, one spreadsheet, no theory.                                                                                                                                                      |
+| LinkedIn             | The two lines before "see more": "I set my first price in five minutes. It took me two years to correct it." Then what happened, and what you would do today.                                                                                      |
+| X                    | Big companies can live from low prices. You can't. Compare yourself to someone your size.                                                                                                                                                          |
+
+The claim is the same in all seven. Nobody who follows you in two places feels that they read a copy.
+
+## Do it in one post
+
+This is how the versions come out of [one post in PostMovo](/features/publish):
+
+1. Choose **New**. Your channels are ticked at the top; take out those where the idea does not fit.
+2. Under **All**, write the version for the network where the idea fits best, and make it good.
+3. Open the next channel's tab and turn off **Shared content**. Rewrite the first line, then the length and the ending. The tab now says **custom**, and later changes under **All** leave it alone.
+4. If two networks are close, open **⋯** and choose **Copy variant to…** instead of writing a third text.
+5. Watch the number on each tab. It shows what that network still needs, such as a text that is too long or a missing video title.
+6. Choose **Add to Queue**. Each channel takes its own next posting time, so the versions do not all appear in the same minute.
+
+{{status:instagram,linkedin,x}}
+
+[Write one post for three networks for free](https://app.postmovo.com/register)
+
+[The Free plan](/pricing) covers three channels with 10 scheduled posts each, chosen from [all networks except X](/channels), which needs a paid plan.
 
 ## What to change for each network
 
-The notes below are general practice, not rules. Your audience may behave differently, so check your own numbers after a few weeks.
+These notes are general practice, not rules. Check your own numbers after a few weeks.
 
-### YouTube
+| Network                      | First line                            | Length                               | Ending                                                                              |
+| ---------------------------- | ------------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------- |
+| [YouTube](/channels/youtube) | The title says what the viewer gets   | Title up to 100 characters           | The most useful line opens the description                                          |
+| [TikTok](/channels/tiktok)   | On screen, in the first second        | One short line of caption            | A question                                                                          |
+| Instagram                    | Stands alone before "more"            | Short; a carousel for ideas in steps | Something to save or send, [three to five hashtags](/blog/how-many-hashtags-to-use) |
+| LinkedIn                     | What happened, in the first two lines | Short paragraphs, more context       | What you would do differently                                                       |
+| X                            | The idea itself                       | One idea, 280 characters             | Nothing, or a thread                                                                |
+| Bluesky                      | The point, before any link            | 300 characters                       | A question or the link                                                              |
+| Mastodon                     | The point, in a personal voice        | 500 characters on most servers       | Two or three hashtags in the text                                                   |
 
-People find [YouTube](/channels/youtube) videos through search and suggestions, so the title does a lot of work. Say plainly what the viewer gets. Put the most useful line of the description first. For a Short, keep it vertical and get to the point in the first seconds.
-
-### TikTok
-
-The video carries the message and the caption is a supporting line. Open with the hook on screen, add captions for people watching without sound, and keep the text short. A question in the caption can invite comments.
-
-### Instagram
-
-Only the first line of a caption shows before people tap for more, so make that line count. Reels work best vertical and fast. A carousel suits ideas that break into steps. Use [three to five hashtags](/blog/how-many-hashtags-to-use), since Instagram allows no more. [How to schedule Instagram posts](/blog/how-to-schedule-instagram-posts-and-reels) has the steps.
-
-### LinkedIn
-
-Readers expect a bit more context and a personal angle: what happened, what you learned, what you would do differently. The first two lines decide whether anyone clicks “see more”. Short paragraphs help on a phone.
-
-### X
-
-One idea per post, said as briefly as you can. If the idea needs steps, turn it into a short thread where each post stands on its own.
+Formats need a look too. A wide video is small on TikTok, and Discord takes files of up to 10 MB. The composer checks length, size and format per network, and [the character limits](/blog/social-media-character-limits) are in one table.
 
 ## What to leave alone
 
-Some things should be the same everywhere, or the posts stop feeling like they come from one person.
+Some things should be the same everywhere, or the posts stop coming from one person.
 
-- The core claim. Do not make it bolder on one network to get attention.
-- Facts, prices and dates. Change one, change all.
-- Your voice. Adjust length and format, not personality.
-- The visual look of your videos and images, so people recognise you as they scroll.
+- **The claim.** Do not make it bolder on one network to get attention.
+- **Facts, prices and dates.** Change one, change all.
+- **Your voice.** Adjust length and format, not personality.
+- **The look of your videos and images,** so that people recognize you as they scroll.
 
-## A quick routine for each idea
+## Signs that a post was copied
+
+Read each version alone, as if you had never seen the others. Rewrite its first line if you find one of these:
+
+- "Link in bio" on a network where links work in the post.
+- Ten hashtags at the end of a Bluesky post or a Discord message.
+- A handle that does not exist on this network.
+- A sentence that stops in the middle, because the limit was shorter.
+- "Watch until the end" above a text without a video.
+
+## Let an assistant write the second version
+
+Step 3 is a good job to hand over. [Connect Claude, ChatGPT or another assistant](/agents) to PostMovo, and give it the version you wrote yourself:
+
+```text
+Here is my Bluesky post. Keep the claim, the facts and my voice.
+Write a version for Mastodon and one for Telegram: new first line,
+the right length for the network, no hashtags on Telegram.
+Save them as one draft with a version per channel. Do not schedule it.
+```
+
+Read every version before you queue it. If a sentence could stand under anybody's name, replace it with something only you know.
+
+## A routine for each idea
 
 1. Write the one-sentence idea.
-2. Write the version for the network where it fits best, and make it good.
-3. Adapt that version for the others in the composer: new hook, new length, the right format and settings.
-4. Read each version on its own, as if you had never seen the others. If one feels pasted, rewrite its first line.
-5. Schedule them at different times so the same follower does not see the idea three times in an hour.
+2. Choose two or three networks. Posting everywhere is not the goal.
+3. Write the strongest version, then adapt it.
+4. Queue all of them, and open the calendar to see that they are spread out.
+5. After a month, open [Insights](/features/insights) and look at **Performance by channel**. Where your versions do badly every time, change the format before you blame the ideas.
 
-If you run many accounts, [this setup](/blog/manage-multiple-social-media-accounts) keeps them apart. If you use [an AI agent with PostMovo](/agents), step three is a good job to hand over. Give it the strong version and ask for a draft per channel that keeps the claim and changes the delivery. Then read each one before you schedule it.
+With many accounts, [this setup](/blog/manage-multiple-social-media-accounts) keeps them apart. For ideas in several steps, [schedule a thread](/blog/how-to-schedule-a-thread-on-x-threads-and-bluesky).
 
-> **Tip:** Today, YouTube, Discord, Bluesky, Mastodon and [more networks](/channels) are open to connect in PostMovo. The other networks open as each one approves our app, and the per-channel composer works the same way for all of them.
+## Frequently asked questions
+
+### What does cross-posting mean?
+
+Publishing the same idea on several social networks. The careful form changes the text and format for each one; the lazy form pastes one text everywhere.
+
+### Is it bad to post the same thing on every network?
+
+It is allowed, and it wastes the chance. A text written for one network has the wrong length, tags or tone on another, and people who follow you twice see the copy.
+
+### Should I post on all networks at the same time?
+
+Better not. Spread the versions over hours or days, so that the same follower does not see the idea three times in an hour.
+
+### Is there a free tool for cross-posting?
+
+Yes. PostMovo's Free plan sends one post to up to three channels, with its own text for each. Other tools with a free plan are in [our comparison](/blog/free-social-media-schedulers).

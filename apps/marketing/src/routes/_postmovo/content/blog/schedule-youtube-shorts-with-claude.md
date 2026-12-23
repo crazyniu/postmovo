@@ -1,63 +1,141 @@
-Writing a title and description for every Short is small work that adds up. If you already shot and edited a week of clips, Claude can do the writing and the scheduling while you keep the final say. This guide [connects Claude to PostMovo](/agents/claude), has it prepare a week of Shorts as drafts, and walks through the review that comes before anything goes live.
+Claude can title, describe and schedule a week of YouTube Shorts for you, once it is connected to a scheduler that holds your channel. Upload the finished clips to PostMovo, tell Claude in one line what each clip shows, and it saves five drafts. You read them and say which ones go into the queue.
 
-## What you need
+## What you do and what Claude does
 
-- A PostMovo account with your [YouTube channel](/channels/youtube) connected. [The Free plan](/pricing) is enough to follow along.
-- A Claude account on the web, desktop or phone.
-- The Shorts themselves, already edited and exported as vertical video files.
+| Step                                                 | Who                          |
+| ---------------------------------------------------- | ---------------------------- |
+| Film, edit and export the clips                      | You                          |
+| Upload them to the media library                     | You                          |
+| Write titles and descriptions, attach the right clip | Claude                       |
+| Watch each draft once and correct it                 | You                          |
+| Check the limits and fill the queue                  | Claude, when you say so      |
+| Upload to YouTube at the set time                    | PostMovo, with Claude closed |
 
-## Connect Claude once
+Claude does not watch your clips. It works from the file name and from what you tell it, which is why one line per clip decides how good the titles are.
 
-PostMovo [speaks MCP](/mcp), the protocol Claude uses to work with other apps. You add it as a custom connector one time, and it stays available in every conversation.
+## Set it up once
 
-1. In Claude, open Customize › Connectors and choose Add custom connector.
-2. Name it PostMovo and paste the URL below. Leave the client ID and secret empty.
-3. Sign in to PostMovo in the browser window that opens, pick a workspace and choose read-only or full access.
+1. Sign up for PostMovo, choose **+** beside **Channels**, pick [YouTube](/channels/youtube) and sign in with the Google account that manages the channel.
+2. Open the gear beside the channel's name and set its posting times, for example weekdays at 17:00 in your viewers' time zone.
+3. In Claude, open **Customize › Connectors**, choose **Add custom connector**, name it PostMovo and paste the address below. Leave the client ID and the secret empty.
+4. Choose **Connect**, sign in, pick the workspace and choose **Allow access**. Then turn PostMovo on in the chat's connector controls.
 
 ```text
 https://app.postmovo.com/mcp
 ```
 
-Read-only access lets Claude look at your channels, schedule and numbers. Full access also lets it create drafts and schedule posts. For this guide you need full access. To check the connection, start a new chat and ask:
+If a step looks different in your version, [the longer walkthrough for Claude](/blog/schedule-social-media-posts-with-claude) has the details.
+
+## Upload the clips and test the connection
+
+In PostMovo, open **Media library** and drop the week's files on the page. Give them names that say what they show: `pricing-mistake.mp4`, not `IMG_4471.mp4`. Then ask Claude for something harmless:
 
 ```text
-List my PostMovo workspaces.
+List the five newest videos in my PostMovo media library with file
+name, length and size. Do not change anything.
 ```
 
-If Claude answers with your workspace name, you are ready.
+If the five names come back, Claude has the right workspace and the right files.
 
-Next, put the clips where Claude can find them: upload the week’s Shorts to your PostMovo media library. Give each file a name that says what it shows, such as “pricing-mistake.mp4” or “desk-setup-tour.mp4”. Claude reads those names, so clear names lead to better titles and fewer mix-ups.
-
-## Ask for drafts, not posts
-
-The safest first habit is to have Claude create drafts. A draft does nothing until you schedule it, so a weak title or a wrong clip costs you nothing. Give Claude the context it cannot guess: who the channel is for, how you write, and when you want things to go out.
+## Ask for five drafts
 
 ```text
-Look at the videos in my PostMovo media library named for this week.
-For each one, create a YouTube Short draft on my YouTube channel:
-- a title under 60 characters that says what the viewer learns
-- a two-sentence description in plain language, no hashtag walls
-- privacy set to public and the Shorts setting turned on
-Plan one Short per day from Monday to Friday at 5 pm my time,
-but leave them as drafts. Do not schedule or publish anything.
-When you are done, list each draft with its title and planned day.
+Create one YouTube Short draft for each of these clips from my
+PostMovo media library, on my YouTube channel:
+
+pricing-mistake.mp4: I charged by the hour and lost my first client
+desk-setup.mp4: how I film alone in a small room
+three-questions.mp4: what I ask before I accept a project
+cut-long-video.mp4: how a 40 minute video becomes 5 Shorts
+year-one.mp4: what I would do differently in my first year
+
+For each: a title under 60 characters that says what the viewer gets,
+and two plain sentences as description. No hashtags, nothing I did
+not tell you. Privacy public. Stop after creating the drafts, then
+list clip, title and title length.
 ```
 
-Claude will work through the clips and report back. In PostMovo, the drafts show up in the Drafts tab of the Publish page, each with its own YouTube title, description, privacy and Shorts settings.
+The answer should look like this example:
 
-## Review, then schedule
+| Clip                  | Title                                            | Characters |
+| --------------------- | ------------------------------------------------ | ---------- |
+| `pricing-mistake.mp4` | The pricing mistake that cost me my first client | 48         |
+| `desk-setup.mp4`      | My desk setup for filming alone in a small room  | 47         |
+| `three-questions.mp4` | Three questions I ask before I take on a project | 48         |
+| `cut-long-video.mp4`  | How I cut a 40 minute video into 5 Shorts        | 41         |
+| `year-one.mp4`        | What I would do differently in year one          | 39         |
 
-Open each draft before it goes anywhere. This takes a few minutes and is the part you should never skip. Check:
+YouTube allows 100 characters, but the Shorts feed shows far fewer. Under 60 is a safe habit, with the point in the first words.
 
-- The video matches the title. File names can be ambiguous.
-- The title sounds like you and makes a promise the clip keeps.
-- Nothing in the description is made up, such as a product claim or a date.
-- Privacy and the Shorts setting are what you expect.
+## Read the drafts, then fill the queue
 
-Fix anything by hand in the composer, or tell Claude what to change and let it edit the draft. When a draft looks right, schedule it yourself, or tell Claude that the week is approved and ask it to schedule the drafts for the planned times. Either way, the posts then appear on the calendar, where you can drag one to a new time if the week changes.
+Open **Publish › Drafts** in PostMovo and look at each one. It takes a few minutes, and four things can be wrong:
 
-> **Tip:** If you want Claude to only plan and never schedule, connect it with read-only access and keep a second, full-access connection for the days you are ready to hand over more.
+- **The clip.** Play it. Does it match the title?
+- **The promise.** Does the clip keep what the title says?
+- **Made-up facts.** A price, a number or a result you never mentioned.
+- **The settings under the text.** Privacy, playlist, and whether the video is made for kids.
 
-## Make it a weekly habit
+Correct a draft by hand or tell Claude what to change. Then hand over the rest:
 
-Once the first week works, the routine is short: export the clips, upload them, send Claude the same prompt, and review. After a few weeks, ask Claude to read your Insights first and tell you which titles got the most views, then use that when it writes the next batch. You stay the editor; Claude does the typing.
+```text
+Validate the five drafts. Add the ones that pass to my YouTube
+channel's queue in this order: 1, 3, 4, 2, 5. Tell me the day and
+time of each, and what is wrong with any that did not pass.
+```
+
+Each Short takes the channel's next free posting time. With one time per weekday, five drafts fill Monday to Friday.
+
+{{status:tiktok,instagram}}
+
+[Queue your next five Shorts for free](https://app.postmovo.com/register)
+
+The Free plan holds 10 scheduled posts per channel, which is two weeks of a Short every weekday. PostMovo starts the upload at the scheduled time, and YouTube then needs a moment to process the file.
+
+## Send the same clip to TikTok and Instagram
+
+If you connect [TikTok](/channels/tiktok) and [Instagram](/channels/instagram) as well, one more sentence in the prompt covers them: "Add my TikTok and Instagram channels to each draft, each with a caption of its own." The same file becomes a TikTok and a Reel. Look at the caption on each channel's tab before you approve the drafts, because YouTube needs a title and the other two a first line.
+
+## Let the numbers write the next batch
+
+After two or three weeks, start the session with a look back:
+
+```text
+Read the results of my YouTube Shorts from the last 30 days.
+List them by views with their titles. What do the best three titles
+have in common? Say how sure you can be with this few videos.
+Do not create anything yet.
+```
+
+Use the answer for the next batch, and change only one thing at a time: the topic, the title style or the hour. [More views on Shorts](/blog/how-to-get-more-views-on-youtube-shorts) explains which numbers matter.
+
+The weekly routine is then short: export, upload, paste the five lines, read five drafts, say yes. If you would rather do it without an assistant, [Studio and the composer](/blog/how-to-schedule-youtube-videos-and-shorts) work as well.
+
+## What stops an upload
+
+| Rule             | Limit                                                                                  |
+| ---------------- | -------------------------------------------------------------------------------------- |
+| Length and shape | Up to three minutes, vertical or square. Otherwise YouTube treats it as a normal video |
+| File             | MP4 or MOV, up to 2 GB in PostMovo                                                     |
+| Title            | 100 characters, without `<` or `>`                                                     |
+| Description      | 5,000 characters, counted in bytes                                                     |
+
+"Validate" in the prompt checks these before anything is queued.
+
+## Frequently asked questions
+
+### Can Claude upload videos to YouTube?
+
+Not directly. Connected to PostMovo, it attaches a video from your media library to a post, and PostMovo uploads it to YouTube at the scheduled time.
+
+### Can Claude watch my Short and write the title?
+
+Not in this setup. It sees the file name and the details of the file. Give it one line about the content, or paste the transcript.
+
+### Is it free to schedule Shorts with Claude?
+
+PostMovo's Free plan includes the connection, three channels and 10 scheduled posts per channel. Your Claude account has to allow custom connectors.
+
+### Will the Shorts go out if my computer is off?
+
+Yes. Once a Short is in the queue, PostMovo publishes it. Neither Claude nor your computer has to be on.

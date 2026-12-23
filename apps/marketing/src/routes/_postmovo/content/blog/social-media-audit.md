@@ -1,6 +1,4 @@
-A social media audit answers four questions: which accounts do we have, are they in order, what works, and what do we stop? It sounds like a week of work. For a small team it takes about two hours, and most of the value comes from the last question.
-
-This checklist goes through it in seven steps. Copy the tables into a spreadsheet and fill them in as you read.
+A social media audit answers four questions: which accounts do we have, are they in order, what works, and what do we stop? It sounds like a week of work. For a small team it takes about two hours, and most of the value comes from the last question. Go through the seven steps with a spreadsheet, and connect the accounts you keep to PostMovo. Then the next audit has its numbers ready.
 
 ## What you need before you start
 
@@ -59,7 +57,18 @@ Pull the same few numbers for every account. More columns do not make a better a
 
 The rows above are made up to show the layout. Use the median, the middle value, because one post that took off would distort an average. If you are unsure how to work out the rate, [here are the formulas](/blog/how-to-calculate-engagement-rate).
 
-In PostMovo, [Insights](/features/insights) shows these numbers for YouTube, Bluesky, Mastodon, Pixelfed and PeerTube, and exports them as a PDF or a Markdown file. For the other networks, open their own analytics and copy the figures by hand.
+The first time, copy them from each network's own analytics. It is the slowest part of the audit, so do it only once:
+
+1. In PostMovo, choose **+** beside **Channels** and connect the accounts you keep, for example [Instagram](/channels/instagram), [LinkedIn](/channels/linkedin) and [YouTube](/channels/youtube).
+2. Publish through PostMovo from now on. Every post keeps its date, its tags and its numbers.
+3. At the next audit, open [Insights](/features/insights), choose a **Custom range** of 90 days and go through the channels. Sort the posts by views. The one in the middle is your median.
+4. Choose **Export** and take the spreadsheet. It has every post with its numbers, which you need again in step 5.
+
+{{status:instagram,linkedin}}
+
+[Make the next audit a short one, free](https://app.postmovo.com/register)
+
+The Free plan covers three channels. [Paid plans](/pricing) cover the rest of your list, from $5 per channel a month with yearly billing.
 
 Compare each account with its own past. A comparison between networks says more about the networks than about you.
 
@@ -73,7 +82,7 @@ Take your ten best and your ten weakest posts across all accounts. For each, not
 - the day and hour
 - what people did: watched, liked, commented, shared or clicked
 
-Then look for what the best ones share and the weakest ones lack. Write your findings as sentences that could be wrong, for example: “Videos that start with the finished product do better than videos that start with me talking.” You can test a sentence like that. “Make more engaging videos” cannot be tested.
+Then look for what the best ones share and the weakest ones lack. Write your findings as sentences that could be wrong, for example: "Videos that start with the finished product do better than videos that start with me talking." You can test a sentence like that. "Make more engaging videos" cannot be tested.
 
 An assistant can do the sorting if your channels are connected:
 
@@ -108,7 +117,7 @@ An audit that ends in a report changes nothing. End it with four short lists.
 
 The first list is the hardest and the most useful. Two accounts that are looked after beat six that are not. Closing an account does not have to be dramatic: post where to find you now, pin it, and stop.
 
-Put the results in your plan right away. If you keep a [content calendar](/blog/social-media-content-calendar), the “keep” list sets the rhythm and the “try” list takes two slots a week.
+Put the results in your plan right away. If you keep a [content calendar](/blog/social-media-content-calendar), the "keep" list sets the rhythm and the "try" list takes two slots a week.
 
 ## A one-page audit template
 

@@ -1,113 +1,115 @@
-A Telegram channel works best when posts arrive on a rhythm your subscribers can count on, and nobody wants to be at the keyboard at 7 am every day to keep it. You can schedule Telegram channel posts in two ways: with the scheduler built into Telegram, or from a tool that also handles your other channels. This guide walks through both, lists the limits that catch people out, and ends with a checklist.
+Telegram can schedule channel posts by itself: write the message, press and hold the Send button, choose **Schedule Message** and pick a time. On a computer, right-click the button instead. If you want a queue with fixed times, or the same news in Discord and Bluesky too, a scheduler such as PostMovo posts to your channel through a bot, free for up to three channels.
+
+## Telegram's scheduler or a tool: which one you need
+
+| Your situation                              | Use                                  |
+| ------------------------------------------- | ------------------------------------ |
+| One channel, a post now and then            | Telegram's own scheduler             |
+| A post every day at the same time           | A tool with a queue                  |
+| The same news goes to other networks        | A tool with a version per channel    |
+| Someone checks the posts before they go out | A tool with approvals                |
+| An AI assistant prepares drafts for you     | A tool your assistant can connect to |
 
 ## Schedule a post inside Telegram
 
-Telegram has its own scheduler, and for a single channel it is often all you need. You must be an admin of the channel with the right to post.
+You must be an admin of the channel with the right to post.
 
-1. Open your channel and write the message. Attach photos, a video or a file if the post needs them.
+1. Open your channel and write the message. Attach photos, a video or a file.
 2. On a phone, press and hold the Send button. On a computer, right-click it.
-3. Choose Schedule Message and pick the date and time.
-4. Confirm. The message moves to the channel’s scheduled list, which opens from the small calendar icon in the message field.
+3. Choose **Schedule Message** and pick the date and time.
+4. Confirm. The message moves to the scheduled list, which opens from the small calendar icon in the message field.
 
-To change a scheduled post, open that list and select the message. You can edit the text, pick a new time, send it now or delete it. The same menu on the Send button also has Send Without Sound, which delivers the post without a notification sound. That is handy for late-night posts and corrections.
+To change a post, open that list and select the message. You can edit the text, pick a new time, send it now or delete it. The menu on the Send button also has **Send Without Sound**, for late-night posts and corrections.
 
-## When a scheduling tool makes more sense
+## Queue a week of channel posts in PostMovo
 
-The built-in scheduler stops being enough when Telegram is one channel among several. A tool earns its place when:
+Telegram asks for a date with every single post. With a queue you set the posting times once and only write. [Telegram](/channels/telegram) is open on every PostMovo plan.
 
-- The same news also goes to YouTube, Discord or other networks, and you want to plan all of it in one place.
-- You post on fixed times and want a queue: add a post, and it takes the next free time without picking a date by hand.
-- Someone else writes the posts, and you want to see them before they go out.
-- You want an AI assistant or a script to prepare the posts as drafts.
+1. Choose **+** beside **Channels** and pick Telegram. The dialog shows the PostMovo bot and a connection command.
+2. In Telegram, add the bot to your channel as an administrator that may post messages.
+3. Post the command in that channel, not in a private chat with the bot. The dialog closes by itself, and the channel appears in the sidebar. You can then delete the command.
+4. Open the gear beside the channel's name. Set the posting times, for example every day at 8:00, and your subscribers' time zone.
+5. Choose **New** and write the post. Add up to 10 photos and videos, or a PDF.
+6. Choose **Add to Queue**. The post takes the next free time. Repeat until the week is full.
 
-If none of that applies, stay with Telegram’s own scheduler. It is free and works well.
+At the planned time the post appears in your channel. PostMovo moves it to **Sent**, and for 48 hours you can still delete it from Telegram there.
+
+[Connect your Telegram channel for free](https://app.postmovo.com/register)
+
+[The Free plan](/pricing) holds 10 scheduled posts per channel, which is a week of daily posts with room for news. A group works the same way: add the bot to the group and post the command there. Each channel or group counts as one channel on your plan.
+
+Two settings are worth knowing. Open **⋯** on the Telegram tab, then **Platform settings**. **Send silently** delivers the post without a notification sound, and **Protect forwarding** stops people from forwarding or saving it.
+
+What PostMovo does not do: it does not read the channel. Reactions, comments and view counts stay in the Telegram app.
 
 ## Limits to know before you write
 
-- **Text posts:** up to 4,096 characters in one message.
-- **Captions:** text under a photo, video or file is limited to 1,024 characters. This is the limit people hit most often. If your text is longer, send it as a text post with a link, or send the picture first and the text as a second post.
-- **Albums:** up to 10 photos and videos in one post.
-- **Channels and groups are different.** A channel is a broadcast: admins post, subscribers read. A group is a conversation. You can schedule into both, and the tone should differ.
-- **Bots must be admins.** A tool posts to a channel through a bot, and Telegram lets a bot post only where an admin has added it with the right to post messages.
+| What                              | Limit                                   |
+| --------------------------------- | --------------------------------------- |
+| Text post                         | 4,096 characters                        |
+| Text under a photo, video or file | 1,024 characters                        |
+| Album                             | 10 photos and videos                    |
+| Posting through a tool            | Its bot must be an admin of the channel |
 
-These limits have been stable for years, but Telegram can change them. If a post is refused, check the current limit in Telegram.
+The second line is the one people hit. If the text is longer than 1,024 characters, send it as a text post with a link, or send the picture first and the text as a second post. The composer in PostMovo counts the shorter limit as soon as the post has media.
 
-## How to schedule Telegram channel posts with PostMovo
+These limits have been stable for years, but Telegram can change them. If a post is refused, look up the current number.
 
-Telegram works on every PostMovo plan, [the Free plan](/pricing) included.
+## Write seven posts in one sitting
 
-1. In PostMovo, choose Connect a channel and pick [Telegram](/channels/telegram). The dialog shows the PostMovo bot and a connection command.
-2. In Telegram, open your channel’s settings, go to Administrators and add the bot as an administrator with permission to post messages.
-3. Post the connection command as a message in that channel. It has to be sent in the channel itself, not in a private chat with the bot. The command works once and expires after 15 minutes.
-4. The dialog in PostMovo closes by itself and the channel appears in your list. Set its posting times and time zone.
-5. Start a new post, choose the Telegram channel and write. Add up to 10 images or videos, or a PDF. The composer checks the length for you, including the shorter caption limit when the post has media.
-6. Choose Add to Queue for the channel’s next free time, Custom time for an exact date and minute, or Share now.
-7. Look at the week on [the calendar](/features/publish). Drag a post to move it, in 15-minute steps.
+Channels go quiet when every post is written on the day. One session a week is easier to keep.
 
-The Telegram settings in the composer include Send silently, for a post that should arrive without a notification sound, and Protect forwarding, for a post that should not be forwarded or saved.
+1. Collect ideas as they come. The [Ideas board](/features/create) takes 100 of them on the Free plan.
+2. Once a week, open the seven best ones and choose **Create post** on each.
+3. Write the first line of every post first. Subscribers meet your post as a notification: the channel name and that line.
+4. Add six posts to the queue and leave one time free for news you cannot plan.
 
-> **Tip:** A group works the same way as a channel. Add the bot to the group as an administrator and post the connection command there. Each channel or group you connect counts as one channel on your plan.
+An example week for a small online shop:
 
-PostMovo posts to Telegram and does not read the channel. Reactions, comments and view counts stay in the Telegram app, so Telegram does not appear in the comment inbox or in Insights.
+| Day       | Post                                               |
+| --------- | -------------------------------------------------- |
+| Monday    | New this week, one photo, the price                |
+| Tuesday   | A question customers asked, with the answer        |
+| Wednesday | How the product is made, a 30-second clip          |
+| Thursday  | Left free for news                                 |
+| Friday    | A discount code for subscribers, with its last day |
+| Saturday  | A customer's photo, with permission                |
+| Sunday    | One tip in three lines, sent silently              |
 
-## Plan a week of posts in one sitting
+If the blank page is the problem, [connect Claude, ChatGPT or another assistant](/agents) and ask it to turn your ideas into Telegram drafts. You read each one before you queue it.
 
-A channel that posts daily needs about seven posts a week, and writing each one on the day is how channels go quiet. Batching works better.
+## Send the same news to other networks
 
-1. Collect ideas as they come. The ideas board in [Create](/features/create) holds rough notes with tags, so you are never starting from nothing.
-2. Once a week, turn the best ideas into posts. Write them all in one session while you are in the right frame of mind.
-3. Add each post to the queue. With one posting time set for each day, seven posts fill the week.
-4. Leave one free time for news you cannot plan, and fill it by hand if nothing comes up.
+Add the other channels to the same post. Each has its own tab, where you turn off **Shared content** and change the text for that network alone. A Telegram post reads like a message from a person, so rewrite at least the first line. [Discord](/blog/how-to-schedule-discord-announcements) takes half the characters, and [Bluesky](/blog/how-to-schedule-bluesky-posts) takes 300.
 
-An AI assistant can do the first draft of step two. [Connect Claude, ChatGPT or another assistant over MCP](/agents), ask it to turn this week’s ideas into Telegram drafts, and read each one before you schedule it. PostMovo has no built-in writer; your own assistant does the drafting, and you keep the final say.
+## Mistakes that cost subscribers
 
-## Write for the notification
+- **Posting in bursts.** Five posts in ten minutes are five notifications, and muting a channel takes one tap.
+- **The wrong time zone.** Set the channel's zone to where your subscribers live, not where you do.
+- **Removing the bot.** Without its right to post, scheduled posts fail. Add it again before the next one is due.
+- **Two topics in one post.** Make it two posts, hours apart.
+- **Never checking the result.** Open the first scheduled posts on a phone and look at them.
 
-Most subscribers meet your post as a notification first: the channel name and the first line. A few habits follow from that.
-
-- Open with the news, not a greeting.
-- Keep one topic to a post. Two topics means two posts, hours apart.
-- Put the link where it is easy to tap, usually on its own line at the end.
-- Use line breaks. A wall of text is hard to read in a narrow chat column.
-- Do not post in bursts. Five posts in ten minutes is five notifications, and muting a channel takes one tap.
-
-## Mistakes to avoid
-
-- **A long caption.** Text above 1,024 characters under a picture will be refused. Check the length when you add media.
-- **The wrong time zone.** Your subscribers may live elsewhere. Set the channel’s time zone to theirs, not yours.
-- **Removing the bot.** If an admin removes the bot or takes away its right to post, scheduled posts will fail. Reconnect before the next one is due.
-- **Scheduling the same text everywhere.** A Telegram post reads like a message from a person. Rewrite the opening line at least.
-- **Never checking the result.** Open the channel after the first scheduled posts go out and look at them on a phone.
-
-## A checklist before you schedule
-
-1. The text fits: 4,096 characters, or 1,024 when it sits under media.
-2. The first line makes sense as a notification.
-3. Links work and point to the right page.
-4. The date, time and time zone are right.
-5. Loud or silent is chosen on purpose.
-6. The bot is still an admin of the channel.
-
-Setting up a channel from zero, and finding the first subscribers, is covered in [Telegram channel for business](/blog/telegram-channel-for-business).
+Setting up a channel from zero and finding the first subscribers is covered in [Telegram channel for business](/blog/telegram-channel-for-business).
 
 ## Frequently asked questions
 
 ### Can you schedule posts in a Telegram channel without a bot?
 
-Yes. Telegram’s own scheduler needs no bot: press and hold the Send button, or right-click it on a computer, and choose Schedule Message. A bot is only needed when an outside tool posts for you.
+Yes. Telegram's own scheduler needs no bot: press and hold the Send button, or right-click it on a computer, and choose Schedule Message. A bot is only needed when an outside tool posts for you.
 
 ### How long can a Telegram channel post be?
 
-A text post holds up to 4,096 characters. Text under a photo, video or file is a caption and is limited to 1,024 characters. Longer text needs to go out as its own post.
+A text post holds up to 4,096 characters. Text under a photo, video or file is a caption and is limited to 1,024 characters.
 
 ### Can I schedule photos, videos and files?
 
-Yes. Telegram’s scheduler accepts the same attachments as a normal message. In PostMovo, a Telegram post can carry up to 10 images or videos, or a PDF.
+Yes. Telegram's scheduler accepts the same attachments as a normal message. In PostMovo, a Telegram post can carry up to 10 photos and videos, or a PDF.
 
 ### Can I edit a Telegram post after it is scheduled?
 
-Yes. In Telegram, open the scheduled list from the calendar icon and select the message to edit it, move it or delete it. In PostMovo, open the post from the queue or the calendar and change the text or the time.
+Yes. In Telegram, open the scheduled list from the calendar icon and select the message. In PostMovo, open the post from the queue or the calendar, choose **Edit** and change the text or the time.
 
-### Is it free to schedule Telegram posts with PostMovo?
+### Is there a free tool to schedule Telegram posts?
 
-The Free plan covers up to three channels with 10 scheduled posts per channel, and a Telegram channel is one of them. Paid plans start at $5 per channel a month billed yearly.
+Telegram's scheduler is free. PostMovo's Free plan covers three channels with 10 scheduled posts each, and a Telegram channel is one of them.

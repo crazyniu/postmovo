@@ -1,13 +1,11 @@
-A hook is the first thing someone meets: the first line of a post, the first two seconds of a video, the first slide of a carousel. It has one job, which is to make the next line worth reading. It cannot rescue a weak post, but a weak hook hides a good one.
-
-Below are eight kinds of hook that hold up, with examples you can adapt, followed by a way to write and test your own.
+A hook is the first thing someone meets: the first line of a post, the first two seconds of a video, the first slide of a carousel. It has one job, which is to make the next line worth reading. Eight kinds hold up, and the examples below are ready to adapt. Which one works for your readers takes ten posts to find out, and a queue in PostMovo makes that a fair test.
 
 ## What makes a hook work
 
 A good hook does three things fast.
 
-- **It says who it is for.** “If you sell handmade things online” lets the right person stop and the others move on. Both are fine.
-- **It names something specific.** A number, a moment, an object. “We lost 40 customers in March” beats “We learned a hard lesson”.
+- **It says who it is for.** "If you sell handmade things online" lets the right person stop and the others move on. Both are fine.
+- **It names something specific.** A number, a moment, an object. "We lost 40 customers in March" beats "We learned a hard lesson".
 - **It leaves one thing open.** The reader knows what the post is about and does not yet know the answer.
 
 If the third part is all you have, it is clickbait. The test is simple: does the post deliver what the first line promised? If a reader would feel tricked, change the line.
@@ -70,6 +68,25 @@ Use the words people type or say.
 - Monday: an empty room. Friday: a shop.
 - The first version of this logo, and the one we kept.
 
+## Test two hooks against each other
+
+You can learn what your readers respond to, but only if you change one thing at a time. This is a test of ten posts:
+
+1. In PostMovo, choose **+** beside **Channels** and connect one network, for example [LinkedIn](/channels/linkedin) or [Instagram](/channels/instagram).
+2. Pick two types from the list, for example the result and the question. Choose **New** and write five posts with each, in the same format.
+3. Give every post a tag with its type, such as `hook-result` or `hook-question`.
+4. Choose **Add to Queue**, one type after the other in turn. The queue publishes them at the same hours, so the time does not decide.
+5. When all ten are out, open [Insights](/features/insights) and filter by each tag. Compare the middle post of each five, not the best one.
+6. Keep the winner as your default and test it against a third type.
+
+{{status:linkedin,instagram}}
+
+[Test your first two hooks for free](https://app.postmovo.com/register)
+
+After a few months, the tags show which hooks work for your account. That is worth more than any list on the internet, including this one.
+
+One idea also needs a different first line on each network. In PostMovo every channel [keeps its own version of the text](/features/publish), so you change the hook in one tab and leave the rest alone.
+
 ## Hooks for video
 
 In a short video, three hooks run at once: what is on screen, what is written on screen and what is said. They should say the same thing in three ways.
@@ -78,7 +95,7 @@ In a short video, three hooks run at once: what is on screen, what is written on
 | -------------- | ------------------------------------------------------------- | ----------------------------------------------- |
 | Picture        | Start in the middle of the action, or show the finished thing | A logo, a greeting, you walking to the camera   |
 | Text on screen | Six words or fewer, in the first second                       | A full sentence that covers the picture         |
-| Voice          | The claim or the question, straight away                      | “Hey everyone, so today I wanted to talk about” |
+| Voice          | The claim or the question, straight away                      | "Hey everyone, so today I wanted to talk about" |
 
 Many people watch without sound, so the text has to work alone. Keep it clear of the edges, where the app puts its own buttons and captions.
 
@@ -86,14 +103,12 @@ Then cut. Watch your draft and find the first moment that made you curious. Star
 
 ## Hooks for text posts
 
-Networks cut long posts and show a “more” link, so the first line or two decide.
+Networks cut long posts and show a "more" link, so the first line or two decide.
 
 - **LinkedIn:** the first two or three lines are visible. Leave a line break after the hook, so the second line does not dilute it.
 - **X, Bluesky and Threads:** the whole post is short. The hook is the first sentence, and in a thread it is the whole first post.
 - **Instagram:** people see the picture first and one line of the caption after it. Put the hook on the picture or the first slide.
 - **YouTube:** the title and the thumbnail are the hook, and the first seconds confirm it.
-
-One idea therefore needs a different first line on each network. In PostMovo [every channel keeps its own version of the text](/features/publish), so you can change the hook without touching the rest.
 
 ## How to write one in five minutes
 
@@ -116,36 +131,25 @@ no "game changer", no "nobody talks about this".
 
 Then rewrite the best one in your own words.
 
-## Test hooks instead of arguing about them
-
-You can learn what your readers respond to, but only if you change one thing at a time.
-
-1. Pick two types, for example the result and the question.
-2. Use each for five posts on the same network, in the same format and at similar hours.
-3. Compare the median, not the best post. For video, look at how many viewers stay past the first seconds. For text, compare engagement rate.
-4. Keep the winner as your default and test it against a third type.
-
-Write the type next to each post, for example as a tag. After a few months you have a list of hooks that work for your account, which is worth more than any list on the internet, including this one.
-
 The same idea can also go out twice with a different first line, a few weeks apart. Most followers did not see the first one.
 
 ## Phrases that have worn out
 
 Readers have learned to skip these. If one slips into a draft, delete it and see whether the next sentence is stronger.
 
-- “Nobody is talking about this”
-- “I'll say it louder for the people in the back”
-- “This changed everything”
-- “Unpopular opinion”, followed by a popular one
-- “Read that again”
-- “A thread”, with nothing about the subject
+- "Nobody is talking about this"
+- "I'll say it louder for the people in the back"
+- "This changed everything"
+- "Unpopular opinion", followed by a popular one
+- "Read that again"
+- "A thread", with nothing about the subject
 
 ## Mistakes to avoid
 
 - **Promising more than the post holds.** It works once per follower.
-- **Warming up.** “I have been thinking a lot lately about” is a run-up. Start at the jump.
+- **Warming up.** "I have been thinking a lot lately about" is a run-up. Start at the jump.
 - **Hiding the subject.** Mystery without a subject does not make people curious. It makes them scroll.
-- **Using the same hook every day.** The third “I was wrong about” in a week sounds like a formula, because it is.
+- **Using the same hook every day.** The third "I was wrong about" in a week sounds like a formula, because it is.
 
 The hook is the first line. For the rest of the text, see [how to write captions](/blog/how-to-write-social-media-captions), with ten before and after examples.
 
@@ -157,7 +161,7 @@ It is the opening of a post: the first line of text, the first seconds of a vide
 
 ### What are some good hook examples?
 
-“We cut our refund rate in half by changing one sentence”, “For anyone who opens a blank document and closes it again”, and “Can you schedule a Discord message?” each work because they are specific and leave one thing open.
+"We cut our refund rate in half by changing one sentence", "For anyone who opens a blank document and closes it again", and "Can you schedule a Discord message?" each work because they are specific and leave one thing open.
 
 ### How long should a hook be?
 

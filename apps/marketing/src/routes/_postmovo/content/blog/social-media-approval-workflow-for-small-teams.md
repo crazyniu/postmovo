@@ -1,4 +1,4 @@
-It takes only two people for a post to go out with a wrong price, a broken link or a picture nobody had the rights to. Large companies solve that with five sign-offs and a week of waiting, which a small team cannot afford either. This post describes a social media approval workflow sized for two to ten people: three steps, clear roles, a checklist for the person who approves, and the rules that keep it quick.
+It takes only two people for a post to go out with a wrong price, a broken link or a picture nobody had the rights to. A small team needs a social media approval workflow with three steps, one approver and one checklist. In PostMovo it takes ten minutes to set up, and no post goes out before the right person has seen it.
 
 ## What an approval workflow is
 
@@ -36,6 +36,21 @@ Give each post one writer and one approver. A post with three approvers has none
 - A backup approver covers holidays and sick days. Name that person now.
 - Everyone else can look. A founder or a client who wants to follow along does not need the power to change posts.
 
+## Set it up in PostMovo
+
+Approvals are part of the Team plan. It is priced per connected channel, not per person, so another approver adds nothing to the bill. See [pricing](/pricing) for the numbers.
+
+1. Connect your accounts with **+** beside **Channels**. Roles and approvals work the same on [all 27 networks](/channels).
+2. Invite your team and give each person a role. Admins manage the workspace, editors write and schedule, approvers review and approve, and viewers can look without changing anything.
+3. An editor writes a post, sets its time and chooses **Request approval** in the menu beside the main button. The post waits, and everything that is waiting is listed under **Approvals** on the Publish page.
+4. The approver gets a notification, opens the post, and approves it or requests changes with a note. The writer hears about it either way.
+5. An approved post goes out at its scheduled time. If the text changes after that, it needs a new approval.
+6. If nothing should ever go out unreviewed, an admin turns on **Require approval for every post** in the workspace settings.
+
+[Try approvals with your team, free for 14 days](https://app.postmovo.com/register)
+
+The trial needs no card. [The collaboration page](/features/collaborate) has more on roles and reviews.
+
 ## What the approver checks
 
 A checklist makes review faster and less personal. Start with this one and cut what does not apply to you.
@@ -60,21 +75,6 @@ Most complaints about approval are about waiting. A few rules fix that.
 - An edit means a new review. If the text changes after approval, it goes back.
 - Decide what skips review. Replies to comments and routine posts made from an approved template can usually go without it.
 - Have an urgent lane. Say who may approve within the hour when something truly cannot wait, and what counts as urgent.
-
-## Set it up in PostMovo
-
-Approvals are part of the Team plan, which also brings unlimited team members, access levels and several workspaces. The plan is priced per connected channel, so adding a reviewer does not add to the bill. See [pricing](/pricing) for the numbers.
-
-1. Invite your team to the workspace.
-2. Give each person a role. Admins manage the workspace. Editors write and schedule. Approvers review and approve. Viewers can look without changing anything.
-3. An editor writes a post and sends it for review. The post waits. Everything that is waiting is listed under Approvals on the Publish page.
-4. The approver gets a notification, opens the post and approves it or requests changes. The writer is notified either way.
-5. An approved post goes out at its scheduled time.
-6. If nothing should ever go out unreviewed, switch on the workspace setting that requires a review for every post.
-
-The details of roles and review are on [the collaboration page](/features/collaborate).
-
-> **Tip:** YouTube, Discord, Bluesky, Mastodon and [more networks](/channels) can be connected in PostMovo today. The other networks open as each one approves the PostMovo app. Roles and approvals work the same for every channel you connect.
 
 ## Working with clients
 

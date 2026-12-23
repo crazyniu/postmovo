@@ -1,6 +1,6 @@
-TikTok can work for a small business without a big budget, because the For You feed shows videos to people who do not follow you yet. You need a phone, one topic your customers care about, and about three videos a week for a month. You do not need to dance.
+TikTok can work for a small business without a big budget, because the For You feed shows videos to people who do not follow you yet. You need a phone, one topic your customers care about, and about three videos a week for a month. Film them in one session and queue them in PostMovo, and the rest of the week belongs to your business.
 
-Two decisions come first: which type of account you use, because it decides which music you may use, and what you want people to do after a video. This guide covers both, then gives you a plan for the first 30 days.
+One decision comes first: which type of account you use, because it decides which music you may use.
 
 ## Personal or business account?
 
@@ -67,7 +67,23 @@ The aim of the first month is not sales. It is to learn which topic and which fo
 | 15 to 21 | The better format twice, one video reply to a comment  | Which video brought profile visits?                         |
 | 22 to 30 | Three videos on the best topic, one with a clear offer | Which questions come back? Did anyone write, call or visit? |
 
-Film three videos in one session. It takes less time than three single starts. [Batching content](/blog/batch-a-month-of-social-media-content) explains how. If a video has no views at all, do not panic and do not delete it. Go through [the zero views checklist](/blog/tiktok-zero-views).
+### Film once, post three times
+
+Three videos in one session take less time than three single starts. Then the queue does the week:
+
+1. In PostMovo, open **Create** and make a card for each of the 12 questions.
+2. Choose **+** beside **Channels** and connect [TikTok](/channels/tiktok). With the gear beside its name, set three posting times, for example Tuesday, Thursday and Saturday at 6 PM.
+3. After filming, open a card, choose **Create post**, attach the video and write the caption.
+4. In the TikTok tab, choose who can view the video and switch on the disclosure when it promotes your business.
+5. Choose **Add to Queue**. Three videos, three days, and nothing to remember on Thursday.
+
+The same clip works as a Reel and as a YouTube Short. Tick [Instagram](/channels/instagram) and [YouTube](/channels/youtube) on the same post, and give the Short a title.
+
+{{status:tiktok,instagram}}
+
+[Plan your first week on TikTok for free](https://app.postmovo.com/register)
+
+If a video has no views at all, do not delete it. Go through [the zero views checklist](/blog/tiktok-zero-views).
 
 After 30 days, keep the format that held people longest, drop the weakest, and try one new one. If nothing worked, change the topic before you change the camera.
 
@@ -96,9 +112,7 @@ A clickable link in the profile needs 1,000 followers or a Verified Business Acc
 
 ## The weekly routine
 
-One hour of filming, one hour of cutting and texts, ten minutes a day for comments. That is a realistic amount for one person. Put the videos on fixed days, so you do not decide every morning. TikTok Studio on the web can schedule them for free.
-
-If you also post to other networks, a shared calendar saves time. We make PostMovo, so judge this with care: it plans your videos next to your other channels, and at the set time [each video arrives in your TikTok inbox](/channels/tiktok) as a draft. You add the caption and post it in the app, which is also where you choose commercial sounds and the disclosure setting. It does not collect TikTok comments, so you answer those in TikTok. [The free plan](/pricing) covers three channels.
+One hour of filming, one hour of cutting and texts, ten minutes a day for comments. That is a realistic amount for one person. The queue keeps the days, and [the Free plan](/pricing) covers TikTok and two more channels with ten waiting posts each. Comments you answer in the TikTok app, where you can also reply with a video. If a video needs a sound from the Commercial Music Library, let PostMovo send it to your TikTok inbox as a draft and add the sound there.
 
 ## Frequently asked questions
 

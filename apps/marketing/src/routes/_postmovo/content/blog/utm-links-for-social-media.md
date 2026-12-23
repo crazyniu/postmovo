@@ -1,6 +1,6 @@
-A UTM link is a normal web address with a few labels at the end. The labels tell your website statistics which network, which post and which campaign a visitor came from. Without them, much of your social media traffic shows up as “direct” or as one big lump per network.
+A UTM link is a normal web address with a few labels at the end. The labels tell your website statistics which network, which post and which campaign a visitor came from. Without them, much of your social media traffic shows up as "direct" or as one big lump per network.
 
-This guide explains the five labels, gives you a naming scheme to copy, and shows where to read the result in Google Analytics 4.
+Label your links once with the scheme below, put them into the posts you schedule in PostMovo, and Google Analytics shows which post brought customers.
 
 ## What a UTM link looks like
 
@@ -8,7 +8,7 @@ This guide explains the five labels, gives you a naming scheme to copy, and show
 https://www.example.com/workshops?utm_source=instagram&utm_medium=social&utm_campaign=spring_workshops&utm_content=reel_kiln
 ```
 
-Everything after the question mark is for the statistics. The page opens the same way with or without it. Each label has a name, an equal sign and a value, and an “&” stands between two labels. The order does not matter.
+Everything after the question mark is for the statistics. The page opens the same way with or without it. Each label has a name, an equal sign and a value, and an "&" stands between two labels. The order does not matter.
 
 ## What the parameters mean
 
@@ -20,7 +20,7 @@ Everything after the question mark is for the statistics. The page opens the sam
 | `utm_content`  | Which post or button?       | `reel_kiln`        | When you want to compare posts |
 | `utm_term`     | Which paid keyword?         | `pottery class`    | Only for ads in search         |
 
-Google asks you to [always use the first three](https://support.google.com/analytics/answer/10917952). If one is missing, reports show “(not set)” in its place. There are a few more, such as `utm_id` for a campaign number, which small teams can ignore.
+Google asks you to [always use the first three](https://support.google.com/analytics/answer/10917952). If one is missing, reports show "(not set)" in its place. There are a few more, such as `utm_id` for a campaign number, which small teams can ignore.
 
 ## A naming scheme you can copy
 
@@ -42,19 +42,19 @@ And four rules for everything:
 - No accents or symbols
 - No personal data. The address is visible to everyone who gets the link
 
-### Why the medium should be “social”
+### Why the medium should be "social"
 
 Google Analytics sorts visits into groups such as Organic Social and Email. A visit counts as [Organic Social](https://support.google.com/analytics/answer/9756891) when the source is on Google's list of social sites, or when the medium is one of these words: `social`, `social-network`, `social-media`, `sm`, `social network`, `social media`.
 
-That list is useful for newer networks. If you write `utm_medium=social`, the visit lands in the right group even if Google has never heard of the network. If you invent a medium such as `post` or `story`, it may end up under “Unassigned”. For ads, a medium that starts with `paid`, such as `paid_social`, puts the visit under Paid Social as long as Google knows the source as a social site.
+That list is useful for newer networks. If you write `utm_medium=social`, the visit lands in the right group even if Google has never heard of the network. If you invent a medium such as `post` or `story`, it may end up under "Unassigned". For ads, a medium that starts with `paid`, such as `paid_social`, puts the visit under Paid Social as long as Google knows the source as a social site.
 
 ## How to build the links
 
 ### By hand
 
 1. Copy the address of the page you want to link to.
-2. Add a question mark. If the address already has one, add “&” instead.
-3. Add the labels, each joined with “&”.
+2. Add a question mark. If the address already has one, add "&" instead.
+3. Add the labels, each joined with "&".
 4. If the address ends with an anchor such as `#prices`, the labels go before it.
 5. Open the link once in a private window and check that the page loads.
 
@@ -71,6 +71,19 @@ This is the best way for a team, because the sheet is also your record. Put the 
 ```
 
 `LOWER` fixes capital letters for you. Give column B a drop-down list with the allowed names, and nobody can invent a new one.
+
+## Put the tagged link into your posts
+
+1. Paste the tagged address into the sheet or a note, one line per network.
+2. In PostMovo, choose **+** beside **Channels** and connect your networks, for example [LinkedIn](/channels/linkedin), [Facebook](/channels/facebook) and [Telegram](/channels/telegram).
+3. Choose **New**, tick the channels and write the post.
+4. Open each channel's tab, turn off **Shared content** and paste the link with that network's name as the source.
+5. If you own a domain, choose **Track** when the composer asks. Readers then see a short link such as `go.example.com/spring`, and [the click report](https://postmovo.com/docs/guides/tracked-links) shows clicks per channel, countries and devices. The UTM labels stay intact behind it.
+6. Choose **Add to Queue**. Next week, the visits stand in Google Analytics under their own names.
+
+{{status:linkedin,facebook}}
+
+[Schedule your first tagged post for free](https://app.postmovo.com/register)
 
 ## Where to put them
 
@@ -95,7 +108,7 @@ The bio link is the one to start with. It takes five minutes and stays in place 
 5. For single posts, add **Session manual ad content** as a second dimension with the plus sign. That is where `utm_content` appears.
 6. Look at the key events column to see which visits led to a booking or an order. Mark the action as a [key event](https://support.google.com/analytics/answer/9267568) first, or the column stays empty.
 
-If you do not find the report in your menu, type “Traffic acquisition” into the search field at the top. The menu can be changed per account.
+If you do not find the report in your menu, type "Traffic acquisition" into the search field at the top. The menu can be changed per account.
 
 An example of what you can then see:
 
@@ -117,7 +130,7 @@ A UTM link is long and ugly. In a post it looks like spam, and on networks that 
 
 UTM labels and link counting answer different questions. UTM labels show what visitors did on your site. A tracked short link shows how many people clicked, even if the page belongs to someone else and you cannot see its statistics.
 
-PostMovo has [tracked links](https://postmovo.com/docs/guides/tracked-links) for the second case. You paste an address into a post and choose Track, and every channel gets its own short link on a subdomain you own, such as `go.example.com`. The Links page then shows clicks per day, countries, devices and referring sites. A workspace admin has to connect the domain first. You can use both together: paste the address with its UTM labels and let PostMovo shorten it.
+In PostMovo you use both together. Every channel gets its own short link on a subdomain you own, such as `go.example.com`, and the Links page shows clicks per day and referring sites. A workspace admin connects the domain once.
 
 ## Mistakes to avoid
 

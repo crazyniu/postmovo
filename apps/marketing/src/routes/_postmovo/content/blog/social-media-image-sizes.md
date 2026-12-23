@@ -1,6 +1,6 @@
-If you only want one number: 1080 × 1350 pixels. A tall picture of that size works in the feed of Instagram, Facebook, LinkedIn, Threads, X, Bluesky and Mastodon. For everything else, use the tables below.
+If you only want one number: 1080 × 1350 pixels. A tall picture of that size works in the feed of Instagram, Facebook, LinkedIn, Threads, X, Bluesky and Mastodon. For everything else, use the tables below. They were checked in December 2026, wherever possible on the networks' own help pages.
 
-The sizes were checked in December 2026, wherever possible on the networks' own help pages. That was worth doing, because several popular lists still show old numbers for YouTube thumbnails, LinkedIn covers and Bluesky.
+When you post through PostMovo, it checks every picture against the network's rules and makes a smaller copy where a file is too large.
 
 ## The three sizes that cover almost everything
 
@@ -31,6 +31,25 @@ Add 1000 × 1500 if you use Pinterest and a thumbnail size if you use YouTube. W
 Discord shows pictures in any shape and takes ten files in one message.
 
 The recommended sizes are common practice. The shapes and counts come from the networks: [Instagram](https://help.instagram.com/1631821640426723), [LinkedIn](https://www.linkedin.com/help/linkedin/answer/a527229), [Pinterest](https://help.pinterest.com/en/article/review-pin-specs), [TikTok](https://developers.tiktok.com/docs/en/content-posting-api-media-requirements), [Mastodon](https://docs.joinmastodon.org/user/posting/), [Tumblr](https://help.tumblr.com/knowledge-base/adding-photos/).
+
+## One picture for several networks
+
+Make the tall version first, 1080 × 1350, and keep the important part inside the middle square. Then the wide and the square version can be cut from it without a new design. For Stories, put the same picture on a 1080 × 1920 background and leave the top and bottom 250 pixels free, since the app places its buttons there.
+
+Then post it everywhere at once:
+
+1. In PostMovo, connect your networks with **+** beside **Channels**, for example [Instagram](/channels/instagram), [Facebook](/channels/facebook) and [Pinterest](/channels/pinterest).
+2. Choose **New**, tick them, write the text and attach the 4:5 picture.
+3. Where a network wants another shape, open its tab, turn off **Shared content** and [attach a different picture](/features/publish), such as the 2:3 version for Pinterest.
+4. Look for a notice. If a file does not fit a network, PostMovo says so before you schedule. If it is only too large, a smaller copy is made for that account and your original stays as it is.
+5. Add an alt text. It helps people who use a screen reader, and on Bluesky and Mastodon many readers expect one.
+6. Choose **Add to Queue**.
+
+{{status:instagram,facebook,pinterest}}
+
+[Post one picture to every network for free](https://app.postmovo.com/register)
+
+For video, see [how long and how large it may be](/blog/social-media-video-length-limits).
 
 ## Sizes for profile pictures and covers
 
@@ -96,16 +115,6 @@ Bluesky is the one people run into. Export as JPEG or WebP at about 80 percent q
 | Head cut off in the grid     | The grid shows the middle             | Keep faces near the centre            |
 | Colours look dull            | Wrong colour profile                  | Export in sRGB                        |
 | Link preview without picture | The website sends none                | Add an Open Graph image of 1200 × 630 |
-
-## One picture for several networks
-
-Make the tall version first, 1080 × 1350, and keep the important part inside the middle square. Then the wide and the square version can be cut from it without a new design. For Stories, put the same picture on a 1080 × 1920 background and leave the top and bottom 250 pixels free, since the app places its buttons there.
-
-In PostMovo you can [attach a different picture for each channel](/features/publish) of the same post, and the composer tells you when a file does not fit a network. If a picture is too large for one account, a smaller copy is made for that account and your original stays as it is.
-
-Then describe it. An alt text helps people who use a screen reader, and on Bluesky and Mastodon many readers expect one.
-
-For video, see [how long and how large it may be](/blog/social-media-video-length-limits).
 
 ## Frequently asked questions
 

@@ -1,121 +1,126 @@
-Instagram rewards showing up regularly, and regular is hard when every post means stopping what you are doing, opening the app and writing a caption on a phone keyboard. Scheduling lets you do that work once a week at a desk. This guide covers how to schedule Instagram posts, carousels and Reels in Instagram itself, in Meta Business Suite and from a scheduling tool, with the limits and the mistakes that matter.
+To schedule an Instagram post or Reel, open the extra options on the caption screen in the Instagram app, turn on **Schedule this post** and pick a date up to 30 days ahead. From a computer, Meta Business Suite does the same for free. For a whole week at once, with collab posts, first comments and other networks on the same calendar, use PostMovo, which is free for three channels.
 
-## What you need first: a public account
+## App, Business Suite or a scheduler: which one you need
 
-The Instagram app lets [anyone with a public account](https://help.instagram.com/439971288310029) schedule photos, carousels and Reels. This used to be reserved for professional accounts, and many guides still say so. A private account has to be made public first.
+| Your situation                                                   | Use                                                            |
+| ---------------------------------------------------------------- | -------------------------------------------------------------- |
+| One post or Reel, from your phone                                | The Instagram app                                              |
+| A week of posts at a desk, with Facebook on the same calendar    | Meta Business Suite                                            |
+| Stories                                                          | [Meta Business Suite](/blog/how-to-schedule-instagram-stories) |
+| A collab post or product tags at a planned time                  | PostMovo                                                       |
+| A paid partnership or a fundraiser                               | Publish by hand in the app                                     |
+| Instagram together with TikTok, YouTube Shorts or other networks | PostMovo                                                       |
 
-A professional account, which means Business or Creator, is still the better choice for a business. Meta Business Suite and scheduling tools connect to it, and it gives you Instagram’s own statistics. Switching is free and takes a minute: open Settings in the app, find the account type options and choose Switch to professional account. Your posts and followers stay as they are.
+## Schedule a post or Reel in the Instagram app
 
-## How to schedule a post or Reel in the Instagram app
+You need a public account. Instagram lets [anyone with a public account](https://help.instagram.com/439971288310029) schedule photos, carousels and Reels. Many guides still say that this takes a professional account.
 
-1. Tap the plus button and build the post as usual: pick the photos or the video, edit, and move on to the caption screen.
+1. Tap the plus button and build the post as usual, up to the caption screen.
 2. Write the caption, tag people and add a location if you want one.
-3. Open the extra options at the bottom of that screen. Depending on your app version they are called More options or Advanced settings.
-4. Turn on Schedule this post and choose the date and time.
-5. Go back and tap Schedule.
+3. Open the extra options at the bottom of that screen. Depending on the version they are called **More options** or **Advanced settings**.
+4. Turn on **Schedule this post** and choose the date and time.
+5. Go back and tap **Schedule**.
 
-Scheduled posts and Reels are listed under Scheduled content in the menu on your profile. From there you can reschedule one, post it now or delete it.
+Waiting posts are under **Scheduled content** in the menu on your profile. There you can move one, post it now or delete it.
 
-Instagram accepts [up to 25 scheduled posts a day, up to 30 days ahead](https://help.instagram.com/439971288310029). Posts with product tags, collab posts, paid partnerships and fundraisers cannot be scheduled in the app. For a [collab post](/blog/instagram-collab-posts), publish first and send the invite afterwards.
+Instagram accepts [up to 25 scheduled posts a day, up to 30 days ahead](https://help.instagram.com/439971288310029). Posts with product tags, collab posts, paid partnerships and fundraisers cannot be scheduled in the app. A [collab post](/blog/instagram-collab-posts) can wait in PostMovo instead, with the invite already filled in.
 
-## How to schedule from a computer with Meta Business Suite
+## Schedule from a computer with Meta Business Suite
 
-Meta Business Suite is Meta’s free dashboard for Facebook Pages and Instagram professional accounts. It is the easiest native way to schedule from a desk.
+Business Suite needs a professional account, which means Business or Creator. Switching is free: in the app's settings, find the account type options and choose **Switch to professional account**. Your posts and followers stay.
 
-1. Open Meta Business Suite in a browser and connect your Instagram account if it is not there yet.
-2. Choose Create post, or Create reel, or Create story.
+1. Open Meta Business Suite in a browser and connect your Instagram account if it is not there.
+2. Choose **Create post** or **Create reel**.
 3. Select Instagram as the place to post, upload the media and write the caption.
 4. Open the scheduling options, pick a date and time and confirm.
 
-The planner in Business Suite shows everything scheduled for Facebook and Instagram on one calendar. Its limit is in the name: it only covers Meta’s networks.
+Its planner shows everything that waits for Instagram and Facebook on one calendar. Networks outside Meta are not in it.
 
-## Formats and limits to plan around
+## Schedule a week of Instagram posts with PostMovo
 
-- **Caption:** up to 2,200 characters. Only the first line or two shows before “more”, so lead with the point.
-- **Carousel:** up to 20 photos and videos in one post.
-- **Reels:** vertical 9:16 video. Choose the cover on purpose, since the cover is what appears on your profile grid.
-- **Collaborators:** a tool that publishes for you can invite up to three accounts as collaborators on a post.
-- **Alt text:** images can carry a description for people who use screen readers, up to 1,000 characters. Reels and Stories do not have it.
-- **Stories:** they can be scheduled from Meta Business Suite and from tools, but most interactive stickers, such as polls, are added in the app. The steps are in [how to schedule Instagram Stories](/blog/how-to-schedule-instagram-stories).
+Both free ways ask for a date and an hour for every single post. In PostMovo you set your posting times once and only fill them.
 
-Instagram changes these from time to time. If a scheduled post is refused, check the current limit in the app.
+1. Choose **+** beside **Channels** and connect [Instagram](/channels/instagram). It has to be a Business or Creator account.
+2. Open the gear beside the channel's name and set its posting times, for example Tuesday, Thursday and Saturday at 6 PM.
+3. Choose **New** and add a picture, a carousel of 2 to 20 pictures and videos, or a Reel of up to three minutes. Write the caption.
+4. Open the Instagram tab for its own settings: location, tagged people, up to three **Collaborators**, the **Cover image** of a Reel and a **First comment**.
+5. Choose **Add to Queue**. The post takes the next free posting time, and the one after it takes the next.
 
-## How scheduling Instagram posts works in PostMovo
+The first comment is the place for hashtags or a longer note, because it is written together with the post and goes out right after it. If you share a product, eligible shop accounts can tag it in the same tab.
 
-PostMovo treats Instagram as one channel with its own queue, posting times and time zone. Feed posts, carousels, Reels and Stories are all written in the same composer and sit on the same calendar as your other networks.
+Do you also post the clip on [TikTok](/channels/tiktok) or [YouTube](/channels/youtube)? Add those channels to the same post. Turn off **Shared content** on the YouTube tab and give it a title. The Reel keeps its caption, and all three go out from one draft.
 
-> **Tip:** Today, YouTube, Discord, Bluesky, Mastodon and [more networks](/channels) are open to connect in PostMovo. [Instagram](/channels/instagram) opens when Meta approves our app. The steps below describe how the channel works once it is open.
+{{status:instagram,tiktok}}
 
-1. Connect your Instagram account under Channels.
-2. Set posting times for the channel. If you post three times a week, three slots are enough.
-3. Start a new post, choose the Instagram channel and add the media. One image or video makes a feed post or a Reel, and several make a carousel.
-4. Write the caption. The composer counts the characters and checks the media against Instagram’s limits before you schedule.
-5. Set the Instagram options you need: collaborators, tagged people, the Reel cover, and whether the Reel also appears in the feed.
-6. Choose Add to Queue for the next free slot or Custom time for an exact moment.
-7. Open [the calendar](/features/publish) and look at the week as a whole. Drag a post to another time if two similar posts sit too close together.
+[Connect your Instagram account for free](https://app.postmovo.com/register)
 
-On paid plans you can also schedule a first comment with the post. Many people use it for hashtags or for a link reminder, so that the caption itself stays clean.
+The Free plan has room for three channels with 10 scheduled posts each, which is three weeks of Instagram at three posts a week. [Paid plans](/pricing) have no limit on scheduled posts.
 
-After a post goes out, its comments arrive in [the Community inbox](/features/community), where you can answer them next to the comments from your other channels, with saved replies for the questions you get every week.
+## Limits to plan around
 
-## Plan the grid before you schedule
+|                      | Instagram                 | TikTok           | YouTube Shorts                      |
+| -------------------- | ------------------------- | ---------------- | ----------------------------------- |
+| Text                 | 2,200 characters          | 2,200 characters | Title 100, description 5,000        |
+| Read before a tap    | The first line or two     | The first line   | The start of the title              |
+| Shape of a clip      | 9:16                      | 9:16 or square   | 9:16 or square, up to three minutes |
+| Pictures in one post | Up to 20, videos included | Up to 35         | None                                |
 
-A new visitor decides whether to follow by looking at your profile for a few seconds. Scheduling a week at once gives you the chance to look at that grid in advance.
+- **Cover:** choose it on purpose. It is what appears on your profile grid, where the edges are cropped.
+- **Alt text:** pictures can carry a description of up to 1,000 characters. Reels and Stories cannot.
 
-- Vary what sits next to each other: a Reel, then a carousel, then a single image.
-- Keep one or two visual constants, such as a colour or a type style on covers, so the grid looks like one account.
-- Check each Reel cover as a small tile. Text near the edges of a cover is cropped on the grid, so keep it near the middle.
+More numbers are in the lists of [video lengths](/blog/social-media-video-length-limits) and [image sizes](/blog/social-media-image-sizes).
+
+## Look at the grid before you schedule
+
+A new visitor looks at your profile for a few seconds and decides. When you schedule a week at once, you can check that picture in advance.
+
+- Alternate a Reel, a carousel and a single image.
+- Keep one constant, such as a color or a type style on the covers.
 - Spread a series over several days. Three similar posts in a row look like a mistake.
 
-## Write captions in a batch
+## Write five captions in one sitting
 
-Captions written one at a time, on the day, tend to sound the same. Writing five in one sitting lets you vary them.
+Captions written on the day, one at a time, tend to sound the same. Collect the raw material during the week and write them together.
 
-1. Start each caption with the line that would make you stop scrolling. Write three versions and keep the best.
-2. Say one thing in each caption. A second idea is a second post.
-3. End with one clear action: save this, answer a question, tap the link in the bio.
-4. Use a handful of hashtags that describe the post. A long block of loosely related tags adds little.
+1. In PostMovo, open **Create** and choose **New idea** whenever something is worth a post. One line and a photo are enough. The [Ideas board](/features/create) holds 100 ideas on the Free plan.
+2. Once a week, pick five. Start each caption with the line that would make you stop scrolling.
+3. Say one thing in each caption, and end with one action: save this, answer a question, tap the link in the bio.
+4. Choose **Create post** on each idea, add the picture or clip, and send it to the queue. Five captions fill five posting times.
 
-If you use an AI assistant, this is a good job to share. [Connect it to PostMovo over MCP](/agents), give it your notes and three captions you like, and ask for drafts. Your assistant writes the drafts and you edit and approve them, so the voice stays yours.
+An AI assistant can write the first version. [Connect Claude or ChatGPT to PostMovo](/agents), give it three captions you like, and ask for drafts that you then edit.
 
 ## Mistakes to avoid
 
-- **Trying to schedule from a private account.** The option in the app is for public accounts, and Business Suite needs a professional one.
-- **Cross-posting a clip with another app’s watermark.** Export a clean file and upload that.
-- **Ignoring the first line.** If the opening is a greeting, the part people see says nothing.
-- **Scheduling a Reel that depends on a trending audio.** A Reel scheduled from a computer or a tool usually plays the audio in its file. If the trend is the point, build that Reel in the app.
-- **Posting and leaving.** Comments in the first hours deserve an answer. Schedule for a time when you can look in afterwards.
-- **Planning a month and never reviewing it.** Look at the queue every week and pull anything that has gone stale.
+- **Scheduling a Reel that depends on a trending sound.** A Reel scheduled from a computer usually plays the audio in its file. If the trend is the point, build it in the app.
+- **A clip with another app's watermark.** Upload the clean file everywhere.
+- **A greeting as the first line.** It is the only part most people read.
+- **Posting and leaving.** Schedule for a time when you can answer the first comments.
+- **A month without a review.** Look at the queue once a week and pull what has gone stale.
 
-## A quick checklist
-
-1. The account is public, and professional if you use Business Suite or a tool.
-2. The media has the right shape: vertical for Reels, consistent for the feed.
-3. The first line of the caption carries the point.
-4. Tags, collaborators and cover are set.
-5. The time is one when you can answer comments.
-6. The post has been read once more by you, or by a teammate.
-
-For the content itself, there are [30 Reels ideas with a shot list](/blog/instagram-reels-ideas-for-business) and a guide to [how the Instagram algorithm works](/blog/instagram-algorithm).
+For the content itself, there are [30 Reels ideas with a shot list](/blog/instagram-reels-ideas-for-business) and [how the Instagram algorithm works](/blog/instagram-algorithm).
 
 ## Frequently asked questions
 
-### Can you schedule Instagram posts without a third-party app?
+### Can you schedule Instagram posts for free?
 
-Yes. Any public account can schedule posts and Reels inside the Instagram app, and Meta Business Suite schedules posts, Reels and Stories for professional accounts from a computer. Both are free.
+Yes. The Instagram app schedules posts and Reels for any public account, and Meta Business Suite does it from a computer for professional accounts. Both are free.
 
-### Can I schedule Instagram Reels?
+### Why can't I see the schedule option in the Instagram app?
 
-Yes. Reels are scheduled the same way as feed posts, in the app, in Meta Business Suite or from a scheduling tool. Pick the cover before you schedule, because it is what shows on your grid.
+The usual reasons are a private account or an old version of the app. The option is also missing for collab posts, product tags, paid partnerships and fundraisers. If none of this applies, use Meta Business Suite.
 
-### Why can’t I see the schedule option in the Instagram app?
+### How far ahead can I schedule on Instagram?
 
-The usual reasons are a private account or an old version of the app. The option can also be missing for one post, because collab posts, product tags, paid partnerships and fundraisers cannot be scheduled. If none of this applies, schedule from Meta Business Suite.
+Up to 30 days in the app, with at most 25 scheduled posts a day.
+
+### Can I schedule one video for Reels, TikTok and YouTube Shorts?
+
+Yes, the same vertical file works on all three. In PostMovo you add the three channels to one post, give YouTube a title of its own and queue them together. That fits in the Free plan.
+
+### Can I schedule an Instagram collab post?
+
+Not in the Instagram app. In PostMovo you enter the account under **Collaborators** in the Instagram tab, and the invite goes out with the post at its planned time.
 
 ### Does scheduling hurt reach on Instagram?
 
-A scheduled post is published the same way as one you post by hand. Results depend on the post and on when your followers are online, so compare your own posts over a few weeks before you draw a conclusion.
-
-### Can PostMovo schedule Instagram posts today?
-
-Not yet. Instagram is one of the networks PostMovo is built for, and it opens to customers when Meta approves our app. YouTube, Discord, Bluesky, Mastodon and [more networks](/channels) are open now.
+A scheduled post is published like one you post by hand. Results depend on the post and on when your followers are online, so compare your own posts over a few weeks.

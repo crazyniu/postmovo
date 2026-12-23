@@ -1,109 +1,85 @@
-You want your app, script or release pipeline to post to social media. Doing that against each network directly means one developer app, one review process, one token flow and one set of media rules per network. A social media API puts one interface in front of all of them. This walkthrough uses the PostMovo REST API to create a post for several channels with one request, schedule it, and read what happened, with every call shown as `curl`.
+A social media API lets your own code post to several networks through one interface: one key, one JSON format, one place to read the result. With the PostMovo API, one request creates a post for all your channels and a second one schedules it. The API is part of the Free plan, and every call below is ready to copy as `curl`.
 
-## What a social media API takes off your hands
+## One API, or one per network
 
-- One sign-in model. You send one bearer token. The connections to each network are made once in PostMovo, in the browser, and you never handle their tokens.
-- One shape for a post. The same JSON creates a post for one channel or five. Each channel gets its own version of it.
-- One place for results. You ask one endpoint whether each channel published, and get the link or the error.
-- Checks before publishing. The API can validate a post against each channel's limits before anything is sent.
+|                         | Directly with each network              | Through a social media API                              |
+| ----------------------- | --------------------------------------- | ------------------------------------------------------- |
+| Accounts for developers | An app, and often a review, per network | One API key                                             |
+| Sign-in                 | A token flow per network, with refresh  | Channels are connected once in the browser              |
+| A post                  | A different format for each             | The same JSON, with an own text per channel if you want |
+| Limits                  | You keep track of them                  | A `validate` request checks them                        |
+| Result                  | Each network's own errors               | One status, link or error per channel                   |
 
-You still decide what to say and when. The API is the delivery part.
+Go direct if you need one network only and features no scheduler covers. Take a shared API if the same message goes to several places.
 
-> **Tip:** PostMovo publishes to YouTube, Discord, Bluesky, Mastodon and [more networks](/channels) today. The other networks open as each one approves the PostMovo app, and the API can only post to channels you have connected. The requests below stay the same when more networks open.
+PostMovo publishes to [27 networks](/channels), from Instagram, LinkedIn, TikTok and YouTube to Discord, Telegram, WordPress and DEV.
 
-## Before you start
+## Get a key and send the first request
 
-You need a PostMovo account with at least one connected channel, and an API key. The API is part of every plan, the Free plan included.
-
-1. In PostMovo, open Settings, then API, and choose New key.
-2. Name the key after the thing that will use it, such as "release script".
-3. Choose the access level. "REST API read-only" can list and read. "REST API read and change" can also create, edit, schedule and publish posts.
-4. Copy the key. It is shown once.
-
-Keep the key out of your source code. Put it in an environment variable or your platform's secret store:
-
-```sh
-export POSTMOVO_TOKEN="paste-your-key-here"
-```
-
-Every request goes to one base URL and carries the key as a bearer token:
-
-```text
-https://app.postmovo.com/api/v1
-```
-
-## Step 1: find your workspace and channel IDs
-
-A workspace holds your channels and posts. List the workspaces the key can see:
+1. Sign up for PostMovo and connect a channel with **+** beside **Channels**.
+2. Open **Settings › API** and choose **New key**. Name it after the program that will use it.
+3. Choose the access level **REST API read and change**, limit the key to **This workspace only** and pick an expiration.
+4. Copy the key. It is shown once. Put it into your secret store, never into the source code.
 
 ```sh
-curl https://app.postmovo.com/api/v1/workspaces \
-  -H "Authorization: Bearer $POSTMOVO_TOKEN" \
-  -H "Accept: application/json"
+export POSTMOVO_TOKEN="op_cli_..."
+export POSTMOVO_BASE="https://app.postmovo.com"
+
+curl "$POSTMOVO_BASE/api/v1/workspaces" \
+  -H "Authorization: Bearer $POSTMOVO_TOKEN"
 ```
 
-Take an `id` from the response, then list that workspace's connected accounts:
+Take the `id` of your workspace and list its channels:
 
 ```sh
-curl "https://app.postmovo.com/api/v1/accounts?workspace_id=ws_..." \
-  -H "Authorization: Bearer $POSTMOVO_TOKEN" \
-  -H "Accept: application/json"
+curl "$POSTMOVO_BASE/api/v1/accounts?workspace_id=ws_..." \
+  -H "Authorization: Bearer $POSTMOVO_TOKEN"
 ```
 
-Each account has an `id` and a `platform`. Those IDs are what you post to. An account with `needs_reconnect` set to true has to be reconnected in PostMovo before it can publish.
+Each entry has an `id` and a `platform`. These IDs do not change, so store them. An entry with `needs_reconnect: true` cannot publish until someone reconnects it in the app.
 
-## Step 2: create the post with one request
+{{status:instagram,linkedin,tiktok}}
 
-The API calls a post a publication. One `POST /publications` creates it for every account you list:
+[Get your API key for free](https://app.postmovo.com/register)
+
+## Create the post for all channels
+
+The API calls a post a publication. One request creates it for every account you list:
 
 ```sh
-curl https://app.postmovo.com/api/v1/publications \
+curl "$POSTMOVO_BASE/api/v1/publications" \
   -X POST \
   -H "Authorization: Bearer $POSTMOVO_TOKEN" \
   -H "Content-Type: application/json" \
-  -H "Idempotency-Key: release-4-2-announcement" \
+  -H "Idempotency-Key: release-4-2-create" \
   --data '{
     "workspace_id": "ws_...",
     "title": "Release 4.2",
     "content_profile": "short_text",
-    "source_text": "Version 4.2 is out. Imports are faster and exports now include tags.",
+    "source_text": "Version 4.2 is out. Exports now include tags.",
     "social_account_ids": ["acc_discord", "acc_telegram"],
     "scheduled_at": "2027-01-12T09:00:00Z"
   }'
 ```
 
-What the fields mean:
+- `title` is an internal name and is not published.
+- `content_profile` is `short_text`, `thread`, `link_share`, `image_post`, `carousel`, `story`, `short_video` or `long_video`.
+- `scheduled_at` is a time with an offset. Leave it out for a plain draft.
 
-- `workspace_id`, `title`, `content_profile` and `source_text` are required. The title is internal and is not published.
-- `content_profile` says what kind of post this is. It is one of `short_text`, `thread`, `link_share`, `image_post`, `carousel`, `story`, `short_video` or `long_video`.
-- `social_account_ids` lists the accounts to post to. Leave it out and you get a draft with no destinations.
-- `scheduled_at` is an RFC 3339 time. Leave it out to create a plain draft.
-- The `Idempotency-Key` header makes a retry safe. More on that below.
+The answer holds the `id` and a `revision` number. Nothing goes out yet, even with a time set. That is on purpose: the post is now a draft you or a colleague can open in the app.
 
-The response is the saved post, with its `id`, its `status` and a `revision` number. Keep the `id` and the `revision`.
-
-Creating a post does not publish it, even with a time set. That is on purpose: you get a chance to check it first.
-
-## Step 3: validate it
-
-Ask PostMovo whether every channel will accept the post:
+## Validate, then schedule
 
 ```sh
-curl https://app.postmovo.com/api/v1/publications/pub_.../validate \
+curl "$POSTMOVO_BASE/api/v1/publications/pub_.../validate" \
   -X POST \
-  -H "Authorization: Bearer $POSTMOVO_TOKEN" \
-  -H "Content-Type: application/json" \
-  --data '{}'
+  -H "Authorization: Bearer $POSTMOVO_TOKEN"
 ```
 
-The answer has `valid`, true or false, and a list of `issues`. Each issue has a `code` and a `message`, for example text that is too long for one network. Fix what it reports before you go on.
-
-## Step 4: schedule it
-
-Scheduling confirms the time you saved. Send the `revision` from your latest response as `expected_revision`. The `1` below stands for that number:
+You get `valid` and a list of `issues`, such as a text that is too long for one channel. When it is valid, confirm the time. `expected_revision` is the number from your latest answer:
 
 ```sh
-curl https://app.postmovo.com/api/v1/publications/pub_.../schedule \
+curl "$POSTMOVO_BASE/api/v1/publications/pub_.../schedule" \
   -X POST \
   -H "Authorization: Bearer $POSTMOVO_TOKEN" \
   -H "Content-Type: application/json" \
@@ -111,92 +87,80 @@ curl https://app.postmovo.com/api/v1/publications/pub_.../schedule \
   --data '{"expected_revision": 1}'
 ```
 
-The post is now on the calendar in PostMovo, where a person can still [move it or edit it](/features/publish).
+The post stands on [the calendar](/features/publish), where a person can still move or edit it. Three relatives of this request:
 
-Two variations use the same body:
+| You want                                     | Request                                                                         |
+| -------------------------------------------- | ------------------------------------------------------------------------------- |
+| Publish at once                              | `POST /publications/{id}/publish-now`                                           |
+| Give each channel its next free posting time | `POST /publications/{id}/queue`, with a key at the level **CLI and automation** |
+| Take it back                                 | `POST /publications/{id}/cancel`                                                |
 
-- To publish immediately, call `POST /publications/{id}/publish-now`.
-- To take a scheduled post back, call `POST /publications/{id}/cancel`.
+For a different text on each channel, send `PUT /publications/{id}/renditions` before you schedule. [Images and videos](https://postmovo.com/docs/automate/api/media) take three requests and give you a media ID to attach.
 
-If you would rather use a channel's own posting times than pick a time yourself, ask for the next free one with `GET /posting-schedules/next-slot?workspace_id=...&social_account_id=...` and use the `slot_time` it returns as `scheduled_at`.
+## Read what happened
 
-## Step 5: read what happened
-
-Schedule and publish responses include a `job_id`. For a post published now, poll the job until it is `completed` or `failed`:
-
-```sh
-curl https://app.postmovo.com/api/v1/jobs/job_... \
-  -H "Authorization: Bearer $POSTMOVO_TOKEN" \
-  -H "Accept: application/json"
-```
-
-For a scheduled post, do not wait on the job. It stays pending until the scheduled time.
-
-After the post has gone out, read it:
+Publishing runs in the background. After the time has passed, read the post:
 
 ```sh
-curl https://app.postmovo.com/api/v1/publications/pub_... \
-  -H "Authorization: Bearer $POSTMOVO_TOKEN" \
-  -H "Accept: application/json"
+curl "$POSTMOVO_BASE/api/v1/publications/pub_..." \
+  -H "Authorization: Bearer $POSTMOVO_TOKEN"
 ```
 
-The `renditions` array has one entry per channel, each with its own `status`, the `external_url` of the published post, and an `error_message` if that channel failed. One channel can fail while the others succeed, so check each one. `GET /publications/{id}/events` returns the ordered history when you need more detail.
+`renditions` has one entry per channel with its `status`, the `external_url` of the live post, or an `error_message`. One channel can fail while the others succeed, so check each. `POST /publications/{id}/retry-failed` repeats only the failed ones.
 
-## Retries without double posts
+To be told instead of asking, open **Settings › Webhooks**, choose **Add endpoint** and pick events such as `post.published` and `post.failed`. Each call is signed.
 
-Networks time out. A naive retry posts twice. Two small habits prevent that.
+## Never post twice
 
-- Send an `Idempotency-Key` on every write. If you repeat a request with the same key and the same body, PostMovo treats it as the same request. Build the key from something stable, such as your release number. The same key with a different body returns `409`.
-- Send `expected_revision` on every change. If someone edited the post in the app after you read it, you get `409` instead of overwriting their work. Read the post again and decide.
+A request times out, your script repeats it, and the announcement appears twice. Two habits prevent that:
 
-A few status codes are worth handling by name:
+- **Send an `Idempotency-Key`** with every write, built from something stable such as the release number. The same key with the same body returns the first result and does nothing again.
+- **Send `expected_revision`** with every change. If someone edited the post in the app, you get `409` and their work is safe. Read the post again, then decide.
 
-- `401`: the key is missing, expired or revoked.
-- `403`: the key's access level, workspace or plan does not allow this.
-- `422`: the request or the post failed validation.
-- `429`: too many requests. Wait for the number of seconds in the `Retry-After` header.
+| Status           | What to do                                                              |
+| ---------------- | ----------------------------------------------------------------------- |
+| `401`, `403`     | Check the key, its access level and its workspace                       |
+| `402`            | A plan limit is reached, such as 10 scheduled posts per channel on Free |
+| `409`            | Read the post again and send the current revision                       |
+| `422`            | Fix the fields named in the answer                                      |
+| `429`            | Wait for the seconds in `Retry-After`                                   |
+| `5xx` on a write | Repeat with the same `Idempotency-Key`                                  |
 
-Every error body is a problem details object with `status`, `title`, `detail` and a stable `code`. Branch on `code`. Log the `X-Request-ID` response header so support can find the request.
+## Limits per plan
 
-## Get told instead of asking
+| Plan       | Keys | Requests in 15 minutes | Requests in 24 hours |
+| ---------- | ---- | ---------------------- | -------------------- |
+| Free       | 1    | 150                    | 600                  |
+| Essentials | 3    | 450                    | 1,800                |
+| Team       | 5    | 1,500                  | 6,000                |
 
-Polling works, but a webhook is tidier. `POST /webhooks` with a `workspace_id`, an https `url` and a list of `events` registers an endpoint. Events include `post.published`, `post.failed` and `channel.disconnected`. The response returns a signing `secret` once. Each delivery carries `X-PostMovo-Signature` and `X-PostMovo-Timestamp` headers, so your endpoint can check that the call came from PostMovo.
+There is a 30-day limit too, which grows with your channels: 1,000 requests per channel on Free. One post needs about four requests, so a release script never comes near it. A loop over an old archive does. [Prices](/pricing) are per channel.
 
-## Other ways in
+## When curl is not the right tool
 
-Raw HTTP works from any language. Depending on the job, one of these may be less work:
-
-- A TypeScript SDK and a CLI wrap the same API. See [the developer docs](https://postmovo.com/docs/automate/api).
-- [The n8n node](/blog/automate-social-media-with-n8n) suits a flow you would rather draw than code.
-- [The MCP server](/mcp) lets an AI assistant such as Claude Code or Cursor do the same work from a sentence.
-
-## A short checklist before you ship
-
-1. The key is in a secret store and limited to one workspace.
-2. Every write sends an `Idempotency-Key`.
-3. Every change sends `expected_revision`.
-4. You validate before you schedule.
-5. You read each channel's result, and someone is told when one fails.
-6. First runs create drafts only, and a person reads them.
+- **TypeScript:** [the SDK](https://postmovo.com/docs/automate/sdk) wraps the same requests with types.
+- **Shell and CI:** the `postmovo` command creates and schedules in one line.
+- **A flow you draw:** [the n8n node](/blog/automate-social-media-with-n8n).
+- **A sentence instead of code:** [an AI assistant over MCP](/blog/post-from-the-terminal-with-claude-code).
 
 ## Frequently asked questions
 
-### Is the PostMovo API free?
+### Is there a free social media API?
 
-Yes. The API is part of every plan, including the Free plan, which covers up to three channels. Request limits depend on your plan, and a full window answers with `429` and a `Retry-After` header.
+Yes. PostMovo's Free plan includes one API key for three channels and 10 scheduled posts per channel.
 
-### Do I need a developer app on each social network?
+### Do I need a developer app on each network?
 
-No. You connect each channel once in PostMovo, in the browser, and the API posts through that connection. Your code only holds a PostMovo API key.
+No. You connect each channel once in PostMovo, and your code holds only a PostMovo key.
+
+### Can I post on behalf of my own users?
+
+Yes. Register an app client and send your users through a consent page, as in [the guide for apps](https://postmovo.com/docs/automate/apps). An API key is for your own workspaces.
 
 ### Can one request post to several networks?
 
-One `POST /publications` creates the post for every account in `social_account_ids`, and each channel gets its own version. A second short request, `/schedule` or `/publish-now`, sends it on its way.
+One request creates the post for every account in `social_account_ids`. A second short one schedules or publishes it.
 
-### How do I upload an image or a video?
+### Can I upload YouTube videos with it?
 
-Media has its own three-request upload that returns a media ID you attach to the post. The steps are in [the media guide](https://postmovo.com/docs/automate/api/media).
-
-### Where is the full reference?
-
-The OpenAPI contract lists every path, field and header. Start from [the HTTP API guide](https://postmovo.com/docs/automate/api), which links to the reference and the contract.
+Yes. Upload the file, attach the media ID, and set title, description and privacy for the YouTube channel. Use `short_video` for a Short.

@@ -26,6 +26,7 @@
 		minutes,
 		blocks,
 		related,
+		action = 'Try PostMovo for free',
 		blog = false
 	}: {
 		section: { href: string; label: string };
@@ -38,6 +39,8 @@
 		minutes: number;
 		blocks: readonly Block[];
 		related: readonly PostCardData[];
+		/** What the box under the article asks for, in the words of its reader. */
+		action?: string;
 		blog?: boolean;
 	} = $props();
 
@@ -131,7 +134,7 @@
 					</div>
 				</div>
 				<aside class="pm-art-try" aria-labelledby="pm-art-try-title">
-					<h2 id="pm-art-try-title">Try PostMovo for free</h2>
+					<h2 id="pm-art-try-title">{action}</h2>
 					<p>
 						Schedule to {channelList.length} networks from one calendar, by hand or through your AI agent.
 						It is free for up to {freeChannels} channels.

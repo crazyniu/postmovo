@@ -1,10 +1,12 @@
-Four open source social media schedulers are actively developed today and can run on your own server: Postiz, Mixpost, OpenPost and TryPost, with BrightBean Studio as a fifth, younger one. Many lists on this subject still name projects that nobody has touched for years, so this page also says which ones to skip.
+Five open source social media schedulers are maintained today: Postiz, Mixpost, BrightBean Studio, TryPost and OpenPost. Installing one takes an evening. Getting Instagram, TikTok and LinkedIn to accept it takes weeks, because you need your own developer app at each network. PostMovo is open source as well and runs hosted, with those approvals as our job, free for three channels.
 
-We looked at the repositories on December 23, 2026: licence, last release, last change, and what you need to run each one. Our own position first: PostMovo is built on OpenPost and its source is public, but we offer it as a hosted service and do not have a packaged version for your own server. So PostMovo is not in the table.
+We make PostMovo, which is built on OpenPost. We have no packaged version for your own server, so it stands beside the table and not in it.
 
-## The maintained projects
+## The maintained open source schedulers
 
-| Project                                                                 | Licence  | Stars on GitHub | Last release                               |
+We looked at the repositories on December 23, 2026.
+
+| Project                                                                 | License  | Stars on GitHub | Last release                               |
 | ----------------------------------------------------------------------- | -------- | --------------- | ------------------------------------------ |
 | [Postiz](https://github.com/gitroomhq/postiz-app)                       | AGPL-3.0 | 44,370          | December 23, 2026                          |
 | [Mixpost](https://github.com/inovector/mixpost)                         | AGPL-3.0 | 4,066           | December 18, 2026                          |
@@ -12,44 +14,82 @@ We looked at the repositories on December 23, 2026: licence, last release, last 
 | [TryPost](https://github.com/trypostit/trypost)                         | AGPL-3.0 | 1,732           | December 21, 2026                          |
 | [OpenPost](https://github.com/getopenpost/openpost)                     | AGPL-3.0 | 1,249           | December 22, 2026                          |
 
-Stars tell you how well known a project is. The date of the last release tells you more, because networks change their interfaces several times a year and a scheduler that is not updated stops working.
+The date of the last release tells you more than the stars. Networks change their interfaces several times a year, and a scheduler that is not updated stops working.
 
-## What each one is good for
+## The work nobody mentions: developer apps
+
+Installing the software takes an evening. To publish to a network, a program also needs a developer app that is registered there. A hosted service has done this for you. When you host yourself, you do it, for each network:
+
+1. Create a developer account, sometimes with proof of a company.
+2. Register an app, enter your server's address and copy the keys into your configuration.
+3. For Meta, TikTok, YouTube, LinkedIn and Pinterest, apply for review. That usually means a privacy policy, a description of each permission and a video of the app in use.
+4. Wait. Days are possible, weeks are common, and a refusal means starting again. Until then, only you can use the app, or posts stay private.
+
+It is much easier with networks that need no review: **Bluesky, Mastodon, Discord, Telegram, Nostr and Pixelfed**. **X** is its own case: it [charges for each post](https://docs.x.com/x-api/getting-started/pricing) through its interface, and the bill goes to you.
+
+## Open source without the server: PostMovo
+
+[PostMovo](/) has [its code on GitHub](https://github.com/crazyniu/postmovo) under the AGPL-3.0, so you can read what happens to your posts and your keys. The server, the backups, the updates and the review at each network are on our side.
+
+|                                | On your own server              | PostMovo                                 |
+| ------------------------------ | ------------------------------- | ---------------------------------------- |
+| Until the first Instagram post | Days to weeks for Meta's review | Sign in and approve the access           |
+| Server                         | $5 to $25 a month               | Included                                 |
+| Updates when a network changes | You install them                | We do                                    |
+| Up to 3 channels               | Server and your time            | Free                                     |
+| 5 channels                     | Server and your time            | 5 x $6 = $30, or $25 with yearly billing |
+| API, n8n, MCP                  | Depends on the project          | Every plan                               |
+
+It takes ten minutes to find out whether this is enough for you:
+
+1. Sign up, name the workspace and set its **Timezone**.
+2. Choose **+** beside **Channels** and pick a network. Bluesky asks for an app password, Mastodon opens your own server's sign-in page, and YouTube and TikTok open theirs. You register no developer app.
+3. Open the gear beside the channel's name and set its **Posting times**.
+4. Choose **New**, write a post and choose **Add to Queue**. Put in next week's posts, up to ten per channel.
+5. Open **Publish → Calendar** and look at the week.
+
+{{status:instagram,facebook,linkedin,x}}
+
+[Test a queue on three channels for free](https://app.postmovo.com/register)
+
+PostMovo covers [27 networks](/channels), a comment inbox, statistics and, on Team, approvals. [Each channel after the tenth costs less](/pricing).
+
+## What each project needs
 
 ### Postiz
 
-The largest project, with about 30 networks. The self-hosted version has all features, and you bring your own keys for AI functions.
+About 30 networks. The self-hosted version has all features, and you bring your own keys for AI functions.
 
 - **Needs:** Docker with PostgreSQL, Redis and Temporal. The [supplied setup](https://docs.postiz.com/self-host/installation/docker-compose) also starts Elasticsearch. The documentation names 2 GB of memory and two processor cores.
-- **Suits you if** you want many networks and can look after several services.
+- **To plan for:** several services that have to run, be watched and be updated together.
 
 ### Mixpost
 
-A PHP application that has been around for years. The free Lite version is for one person and five networks: Facebook Pages, X, Mastodon, Bluesky and Pixelfed. Instagram, LinkedIn, TikTok, teams and approvals are in the Pro version, which costs [$299 once](https://mixpost.app/self-hosted) with a year of updates.
+A PHP application. The free Lite version is for one person and five networks: Facebook Pages, X, Mastodon, Bluesky and Pixelfed. Instagram, LinkedIn, TikTok, teams and approvals are in the Pro version, which costs [$299 once](https://mixpost.app/self-hosted) with a year of updates.
 
 - **Needs:** PHP 8.3 or newer, MySQL and Redis, or Docker.
-- **Suits you if** you know PHP hosting and prefer paying once to paying monthly.
+- **To plan for:** the Pro license as soon as you need Instagram, LinkedIn or a second person.
 
 ### OpenPost
 
-The project PostMovo is built on. One program contains the interface, the server and the workers, and PostgreSQL is the only database it needs. It covers publishing, a composer with a version per network, editors for pictures and video, and access for AI assistants over MCP.
+One program contains the interface, the server and the workers, and PostgreSQL is the only database it needs. It covers publishing, a composer with a version per network, editors for pictures and video, and access for AI assistants over MCP.
 
 - **Needs:** Docker, or the single program plus PostgreSQL.
-- **Suits you if** you want few moving parts.
+- **To plan for:** your own apps at each network, as with the others. PostMovo is built on this project.
 
 ### TryPost
 
 A younger project with 13 networks. The self-hosted version has no paid features, and the API and MCP server are included.
 
 - **Needs:** Docker with PostgreSQL and Redis.
-- **Suits you if** the networks you use are on its list and you like to follow a young project.
+- **To plan for:** a look at the list of networks before you start.
 
 ### BrightBean Studio
 
-No paid version, about 11 networks. There are no numbered releases yet, so you follow the current state of the code.
+No paid version, about 11 networks. There are no numbered releases, so you follow the current state of the code.
 
 - **Needs:** Docker with PostgreSQL.
-- **Suits you if** you test before you rely on it.
+- **To plan for:** a test of every update.
 
 ## Projects to skip
 
@@ -59,29 +99,9 @@ These still show up in lists.
 | --------------------------------------------------------------------- | ------------------------------------------------- |
 | [Socioboard](https://github.com/Socioboard-developers/Socioboard-5.0) | Last release in 2019. Only security updates since |
 | [Shoutify](https://github.com/TechSquidTV/Shoutify)                   | Archived, last change in 2022                     |
-| [Bulkit.dev](https://github.com/questpie/bulkit.dev)                  | Archived in favour of a paid service              |
-
-## The work nobody mentions: developer apps
-
-Installing the software takes an evening. The larger part comes after it.
-
-To publish to a network, a program needs a developer app that is registered there. A hosted service has done this for you. When you host yourself, you do it, for each network:
-
-1. Create a developer account, sometimes with proof of a company.
-2. Register an app and enter your server's address.
-3. Copy the keys into your configuration.
-4. For Meta, TikTok, YouTube, LinkedIn and Pinterest: apply for review. That usually means a privacy policy, a description of each permission and a video that shows the app in use.
-5. Wait. Days are possible, weeks are common, and a refusal means starting again.
-
-Until then you are in test mode. Depending on the network, only you can use the app, or posts stay private.
-
-It is much easier with the open networks. **Bluesky, Mastodon, Discord, Telegram, Nostr and Pixelfed** need no review. If those are your networks, self-hosting is a pleasant weekend project.
-
-**X** is its own case. It [charges for each post](https://docs.x.com/x-api/getting-started/pricing) through its interface, and when you host yourself the bill goes to you.
+| [Bulkit.dev](https://github.com/questpie/bulkit.dev)                  | Archived in favor of a paid service               |
 
 ## What does self-hosting cost?
-
-The licence is free. Count these:
 
 | Item                            | Rough size                               |
 | ------------------------------- | ---------------------------------------- |
@@ -91,46 +111,23 @@ The licence is free. Count these:
 | Your time for updates           | 1 to 3 hours a month                     |
 | App reviews                     | Several hours per network, once or more  |
 
-If your time has a price, hosting is only cheaper with many accounts. The good reasons are others: control over your data, no dependence on a supplier, and the freedom to change the software.
+If your time has a price, two hours a month cost more than PostMovo's five channels. Run your own server if a rule in your company asks for it or if you want to change the software, and not to save money. All five projects use the AGPL-3.0. In short, you may use, change and host the software for your business. If other people use your changed version over a network, you have to offer them its source code.
 
-## Self-hosted or hosted?
+## Test a project before you rely on it
 
-Host it yourself if
-
-- your rules demand that data stays on your own servers
-- you run other services already and one more is no burden
-- you mainly use open networks
-- you want to change or extend the software
-
-Take a hosted service if
-
-- you need Instagram, TikTok or LinkedIn this week
-- nobody would notice at night that the server is down
-- you want to post, not to maintain
-
-Postiz, Mixpost, OpenPost and TryPost all have a hosted version as well, so you can begin there and move later. [PostMovo](/) is hosted too, with [a free plan for three channels](/pricing).
-
-## Before you decide: a short test
-
-1. Install the project on a test server and connect Bluesky or Mastodon.
+1. Install it on a test server and connect Bluesky or Mastodon.
 2. Schedule a post with a picture and one with a video.
 3. Restart the server while a post is waiting. Does it still go out?
 4. Update to a new version. Read how a database change is handled.
 5. Restore a backup to a second server.
 
-A scheduler that passes steps 3 to 5 is one you can rely on.
-
-## What the AGPL licence means for you
-
-All five projects use the AGPL-3.0. In short: you may use, change and host the software, also for your business. If you change it and let other people use your version over a network, you have to offer them your source code. For using it inside your company without changes, there is nothing to do. For anything beyond that, ask someone who knows the law.
-
-If you already run Postiz and want something else, read [Postiz alternatives](/blog/postiz-alternatives), with hosted tools included.
+If you already run Postiz and are tired of it, [Postiz alternatives](/blog/postiz-alternatives) compares it with PostMovo.
 
 ## Frequently asked questions
 
 ### What is the best open source social media scheduler?
 
-Postiz has the most networks and the largest community. OpenPost needs the fewest services. Mixpost is a good choice for people at home in PHP.
+Without a server, we recommend our own, PostMovo: open source, hosted, free for three channels. For your own server, compare the five projects by the services they need and the date of the last release.
 
 ### Is Postiz really free?
 
@@ -138,7 +135,7 @@ The self-hosted version is, with all features. The hosted version starts at $29 
 
 ### Is there an open source alternative to Buffer and Hootsuite?
 
-Yes, all five maintained projects on this page cover the core: composer, calendar, queue and several networks. Listening and ad management are missing.
+Yes. PostMovo is one you can use at once, with a queue, a calendar, comments and statistics. The five projects on this page cover the core on a server of your own.
 
 ### Can I schedule Instagram posts with a self-hosted tool?
 

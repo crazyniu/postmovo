@@ -1,6 +1,6 @@
-The limits you need most: 280 characters on X, 300 on Bluesky, 500 on Threads and Mastodon, 2,200 on Instagram and TikTok, 3,000 on LinkedIn. The full table covers 20 networks and adds what most lists leave out: how each network counts, and how much of your text people see before it is cut.
+The limits you need most: 280 characters on X, 300 on Bluesky, 500 on Threads and Mastodon, 2,200 on Instagram and TikTok, 3,000 on LinkedIn. The full table covers 20 networks and shows how each one counts.
 
-We build a scheduler that has to get these numbers right for every post, so they come from the checks we run and from the networks' own documentation. Last checked in December 2026.
+You never have to count yourself: PostMovo has a counter for each channel that uses these rules, and stops a post that is too long before it is scheduled. The numbers come from those checks and from the networks' own documentation, last checked in December 2026.
 
 ## Character limits for posts
 
@@ -44,11 +44,37 @@ A counter in a text editor will not match what the network says. These are the d
 
 Line breaks and spaces count everywhere.
 
+## One text for several networks
+
+The simplest method is to write for the tightest limit and add from there.
+
+1. Write the idea in 280 characters.
+2. Take that for X and Bluesky.
+3. Add one example for Threads and Mastodon.
+4. Add the background for LinkedIn or Facebook.
+5. Change the first line each time.
+
+In PostMovo you do this in one window:
+
+1. Choose **+** beside **Channels** and connect your networks, for example [X](/channels/x), [Bluesky](/channels/bluesky), [Threads](/channels/threads) and [LinkedIn](/channels/linkedin).
+2. Choose **New**, tick them and write the short version.
+3. Open the LinkedIn tab, turn off **Shared content** and add the background there. [Each channel keeps its own text](/features/publish) and its own counter.
+4. If a counter turns red, shorten that one version. The others stay as they are.
+5. Choose **Add to Queue**. Everything that is scheduled fits.
+
+{{status:x,threads,linkedin}}
+
+[Write one post that fits every network, free](https://app.postmovo.com/register)
+
+X is part of PostMovo's paid plans and the 14-day trial. Developers find the same numbers for the API in [the docs](https://postmovo.com/docs/automate/character-limits).
+
+If the idea does not fit, it may want to be a thread. [How to write and schedule one](/blog/how-to-schedule-a-thread-on-x-threads-and-bluesky).
+
 ## How much people see before the cut
 
 The limit is what you may write. The cut is what most people read. These numbers are approximate, because they change with the screen and the app version.
 
-| Network             | Visible before “more”, roughly                                       |
+| Network             | Visible before "more", roughly                                       |
 | ------------------- | -------------------------------------------------------------------- |
 | Instagram           | The first 125 characters                                             |
 | LinkedIn            | The first 2 or 3 lines, about 200 characters                         |
@@ -81,20 +107,6 @@ A post of 2,200 characters is allowed on Instagram. That says nothing about whet
 - **Instagram:** one strong line, then as much as the picture needs.
 - **YouTube:** two lines that say what the video is about, then chapters and links.
 - **Discord and Telegram:** short enough to read in a notification.
-
-## One text for several networks
-
-The simplest method is to write for the tightest limit and add from there.
-
-1. Write the idea in 280 characters.
-2. Take that for X and Bluesky.
-3. Add one example for Threads and Mastodon.
-4. Add the background for LinkedIn or Facebook.
-5. Change the first line each time.
-
-In PostMovo [each channel has its own version](/features/publish) with its own counter, which uses the rules above. A post that is too long is stopped before it is scheduled, not when it should go out. Developers find the same numbers for the API in [the docs](https://postmovo.com/docs/automate/character-limits).
-
-If the idea does not fit, it may want to be a thread. [How to write and schedule one](/blog/how-to-schedule-a-thread-on-x-threads-and-bluesky).
 
 ## Frequently asked questions
 

@@ -1,159 +1,154 @@
-ChatGPT can write a week of posts in a minute. Then the slow part starts: copy each one, open each network, paste, pick a time, repeat. This guide shows how to connect ChatGPT to a scheduler so the posts it writes land on your calendar, and how to stay in control of what goes out.
+ChatGPT cannot schedule social media posts by itself, but it can through a scheduler you connect to it. You turn on Developer mode, add PostMovo's address and sign in. From then on the posts ChatGPT writes land in your drafts and on your calendar, and nobody has to copy and paste them into each network.
 
-## Can ChatGPT schedule social media posts?
+## What changes once ChatGPT is connected
 
-Not by itself. ChatGPT has no access to your social accounts and cannot wake up at 9:00 on Thursday to publish something.
+| Without a connection                 | With PostMovo connected                                        |
+| ------------------------------------ | -------------------------------------------------------------- |
+| You copy each post into each network | ChatGPT saves a draft with a version per channel               |
+| It guesses what you have planned     | It reads your real queue                                       |
+| A time in the chat is only text      | The time is stored, and PostMovo publishes with ChatGPT closed |
+| It cannot see results                | It reads the numbers of your posts                             |
 
-It can do it through a scheduling tool. The scheduler holds your connected channels and publishes at the set time. ChatGPT talks to the scheduler over MCP, a standard way for AI assistants to use outside tools. If the term is new, read [what MCP means for social media](/blog/what-is-mcp-for-social-media) first.
-
-With that connection in place, the work splits like this:
-
-- ChatGPT reads your notes, writes the posts and decides which tool to call.
-- PostMovo stores the drafts, keeps the schedule and publishes each post on time, whether ChatGPT is open or not.
-- You read the drafts and say yes.
-
-## What you need before you start
-
-- A ChatGPT account or workspace that allows Developer mode and custom connections. Whether you have it depends on your ChatGPT plan and, in a company workspace, on your administrator.
-- A PostMovo account. The Free plan covers up to three channels and includes the MCP server.
-- At least one connected channel in PostMovo. ChatGPT cannot connect a channel for you. That step happens in PostMovo, in your browser.
-
-> **Tip:** YouTube, Discord, Bluesky, Mastodon and more networks can be connected in PostMovo today. The other networks open as each one approves the PostMovo app. See [the channels page](/channels) for the current list.
+You still connect the channels and read the drafts. PostMovo has no AI writer of its own: the words come from ChatGPT, the calendar and the publishing from PostMovo.
 
 ## Connect ChatGPT to PostMovo
 
-You do this once. It takes a few minutes.
+You need a ChatGPT account or workspace that allows Developer mode and custom connections. In a company workspace, an administrator may control both.
 
-1. In ChatGPT, open Settings, then Security and login, and turn on Developer mode.
-2. Open ChatGPT Plugins and select the plus button to create a connection. Name it PostMovo.
-3. Enter the PostMovo MCP address shown below and create the connection. If ChatGPT asks for an OAuth client ID, enter `ChatGPT` and leave the secret empty.
-4. Sign in to PostMovo in the tab that opens. Choose a workspace, then choose read-only or full access. Read-only is enough to review a schedule. Drafting and scheduling need full access.
-5. Start a new chat and add PostMovo from the tools menu.
-6. Check the connection with a request that changes nothing.
+1. Sign up for PostMovo and connect a channel with **+** beside **Channels**. Instagram, Facebook, LinkedIn, YouTube, TikTok and [22 more networks](/channels) are on the list.
+2. In ChatGPT, open **Settings › Security and login** and turn on **Developer mode**.
+3. Open [ChatGPT Plugins](https://chatgpt.com/plugins), select the plus button and name the connection PostMovo.
+4. Paste the address below, create the connection and look at the tools it finds.
+5. Sign in to PostMovo, check what ChatGPT will be able to do, pick the workspace and choose **Allow access**.
+6. Start a new chat and add PostMovo from the tools menu.
 
 ```text
 https://app.postmovo.com/mcp
 ```
 
+Check the connection with two requests that change nothing:
+
 ```text
-List my PostMovo workspaces and connected channels.
+List my PostMovo workspaces.
 ```
 
-ChatGPT moves its menus from time to time. If a label here does not match what you see, the [ChatGPT setup page](/agents/chatgpt) and [the setup guide in the docs](https://postmovo.com/docs/mcp/chatgpt) are kept up to date.
+```text
+Review this week's scheduled posts in the workspace [name]
+without changing anything.
+```
+
+ChatGPT can show a schedule as an interactive view in the chat, so you see the week and not only a list.
+
+### If it does not connect
+
+| What you see                        | What to do                                                                    |
+| ----------------------------------- | ----------------------------------------------------------------------------- |
+| ChatGPT asks for an OAuth client ID | In the advanced OAuth settings enter `ChatGPT` and leave the secret empty     |
+| Tools are missing or old            | Refresh the connection's metadata and start a new chat                        |
+| ChatGPT limits the number of tools  | Use `https://app.postmovo.com/mcp/code`, a short list with the same functions |
+| The connection lost access          | Open it in ChatGPT Plugins and sign in again                                  |
+| No Developer mode                   | Your plan or your administrator does not allow it                             |
+
+ChatGPT moves its menus from time to time. [The setup guide in our docs](https://postmovo.com/docs/mcp/chatgpt) has the current names.
 
 ## Schedule your first post
 
-Do the first one in two steps, so you see each part work.
-
-1. Ask for a draft.
-2. Open PostMovo, go to Publish and look under Drafts. Read the post. Fix it there, or ask ChatGPT to change it.
-3. Ask ChatGPT to schedule it.
-4. Open [the calendar](/features/publish) and find the post at its time.
+Do the first one in two steps, so that you see each part work.
 
 ```text
 Write a short post for my Telegram channel announcing that our
 winter sale starts on Monday. Plain tone, no hashtags.
-Create it in PostMovo as a draft. Do not schedule it.
+Create it in PostMovo as a draft. Stop after creating the draft.
 ```
 
+1. Open PostMovo, go to **Publish › Drafts** and read the post.
+2. Change it there, or tell ChatGPT what to change.
+3. Ask for the time:
+
 ```text
-Schedule that draft for Monday at 9:00 in the channel's time zone.
-Tell me the exact time you set.
+Validate that draft. If it passes, schedule it for Monday at 9:00
+in my workspace time zone. Tell me the exact time you saved.
 ```
 
-There are two ways to give a time. Name a day and an hour, as above. Or let the queue decide: each channel in PostMovo has its own posting times, and "add it to the queue" puts the post in that channel's next open time. The second way is less typing once your posting times are set.
+Now open the calendar in **Publish**. The post stands at its time, labelled as created with ChatGPT.
 
-## Prompts for a whole week
+{{status:instagram,facebook,linkedin}}
 
-After the first post, the same pattern scales. These are worth saving.
+[Put your next ChatGPT post on a calendar for free](https://app.postmovo.com/register)
 
-Plan a week from your notes:
+There are two ways to give a time. Name a day and an hour, as above. Or write "add it to the queue": the post then takes the next free posting time of its channel. The second way is less typing once your posting times are set.
+
+## Plan a whole week in one chat
+
+Go step by step. One giant request hides mistakes, four small ones show them.
+
+**1. Find the gaps.**
 
 ```text
-Here are my notes for next week: [paste notes].
+Look at my PostMovo schedule for the next 14 days. Which channels
+have three or more days in a row with nothing planned?
+Do not change anything.
+```
+
+**2. Write from your material.**
+
+```text
+Here are my notes for next week: [paste].
 Create one draft per connected channel for Monday, Wednesday and
-Friday. Give each channel its own wording and length.
-Keep everything as drafts and list what you created by channel.
+Friday. Give each channel its own wording and length. Use only facts
+from my notes. Keep everything as drafts and list them by channel.
 ```
 
-Find the gaps:
+**3. Check the set.**
 
 ```text
-Look at my PostMovo schedule for the next 14 days.
-Which channels have three or more days in a row with nothing
-planned? Do not change anything.
+Read these drafts again. Point out any that repeat another, that
+mention a date in the past, or that contain a fact I did not give you.
 ```
 
-Turn one long piece into several posts:
+**4. Queue what you approved.**
 
 ```text
-Here is my latest article: [paste text].
-Pull out the three most useful points. For each, create a draft
-for every connected channel. Stay close to the article and do not
-add facts that are not in it. Keep everything as drafts.
+Add drafts 1, 2 and 5 to the queue. Tell me when each will go out.
+Leave the others as drafts.
 ```
 
-Review what is already queued:
+A week later, ask which posts did best and why the numbers may be too few to tell. For the writing itself, [20 ChatGPT prompts for social media](/blog/chatgpt-prompts-for-social-media) cover ideas, hooks, replies and analysis.
 
-```text
-List every post scheduled for this week with its channel and time.
-Point out any post that repeats another, or mentions a date that
-has already passed.
-```
+## Pictures and videos
 
-Read last week's numbers:
+ChatGPT can open a file picker in the chat. The file goes straight to your PostMovo media library, and ChatGPT attaches it to the draft. A file already in the library works too: "use the newest picture of the shop". For a long video, upload it in PostMovo under **Media library** and tell ChatGPT the file name.
 
-```text
-Which of my posts from the last 7 days had the most views and the
-most engagement? Give me three lines and one thing to try next week.
-```
+## Habits that prevent mistakes
 
-## Five habits that make the results better
-
-- Name the channel. "My Discord channel" is clearer than "social".
-- Give a time with its time zone, or say "the next open posting time". "Tomorrow morning" means something different to a model than to you.
-- Say draft or schedule in every request. Do not leave it to be guessed.
-- Give it material. ChatGPT writes better from your notes, your article or your product page than from a one-line wish.
-- Ask for a list of what it did. A summary at the end makes mistakes easy to spot.
+- **Say draft or schedule in every request.** A draft does nothing until someone schedules it.
+- **Name the workspace and the channel.** "My Discord channel" is clearer than "social".
+- **Give a full time.** "Tomorrow morning" means something different to a model than to you.
+- **Let it validate.** ChatGPT counts characters badly. PostMovo checks them for each network.
+- **Paste the facts.** Prices, dates and names come from you, and you check them again in the draft.
 
 ## What ChatGPT cannot do here
 
-It helps to know the edges before you rely on it.
-
-- It cannot connect or reconnect a channel. You sign in to each network yourself in PostMovo.
-- It can only schedule to channels you have connected, and only to networks that are open in PostMovo today.
-- It does not know your facts. Prices, dates, names and feature claims come from what you paste in. Check them.
-- On the Free plan each channel holds up to 10 scheduled posts. A large batch may stop at that limit. See [pricing](/pricing) for the paid plans.
-- Pictures and video are simplest to add in PostMovo itself. Let ChatGPT write the text and set the time, then attach the file to the draft in the composer.
-- In a managed ChatGPT workspace, an administrator may switch off Developer mode or tools that write.
-
-## Mistakes to avoid
-
-- Scheduling without reading. A draft costs nothing. A wrong post in public costs trust.
-- The same text on every channel. Ask for a version per channel. A Discord announcement and a YouTube description are different things.
-- Full access on day one. Start read-only, look around, then switch when you are ready to draft.
-- One giant request. Ask for a week, read it, then ask for the next. Long requests hide errors.
-
-For better drafts, copy from our [20 ChatGPT prompts for social media](/blog/chatgpt-prompts-for-social-media).
+It cannot connect or reconnect a channel, and it never sees the password of a social account. It posts only to the channels you connected. On [the Free plan](/pricing) each channel holds 10 scheduled posts, so a large batch stops there. Everything it does counts toward the request limit of your plan, which is 150 requests in 15 minutes on Free.
 
 ## Frequently asked questions
 
+### Can ChatGPT post to social media automatically?
+
+Yes, when it is connected to a scheduler such as [PostMovo](/agents/chatgpt). ChatGPT creates and schedules the post, and the scheduler publishes it at the set time.
+
 ### Does ChatGPT have to stay open for a scheduled post to go out?
 
-No. Once a post is scheduled it is stored in PostMovo, and PostMovo publishes it at the set time. You can close ChatGPT, or never open that chat again.
+No. The post is stored in PostMovo. You can close ChatGPT or delete the chat.
 
-### Is it free to schedule posts with ChatGPT?
+### Is it free?
 
-On the PostMovo side, yes: the MCP server is part of every plan, including Free, which covers three channels with 10 scheduled posts each. On the ChatGPT side it depends on whether your plan offers Developer mode and custom connections.
+On the PostMovo side, yes: the connection is part of every plan, and Free covers three channels with 10 scheduled posts each. On the ChatGPT side you need Developer mode and custom connections.
 
 ### Can I change or cancel a post ChatGPT scheduled?
 
-Yes. Open the calendar in PostMovo and drag the post to a new time, edit it or delete it. You can also ask ChatGPT to cancel or reschedule it, as long as the connection has full access.
+Yes. Drag it on the calendar, edit it or delete it in PostMovo, or ask ChatGPT to cancel it.
 
-### What do I enter if ChatGPT asks for an OAuth client ID?
+### Can I do the same with Claude?
 
-Enter `ChatGPT` as the client ID and leave the secret empty. Then continue to the PostMovo sign-in.
-
-### Will ChatGPT publish without asking me?
-
-It does what the request says. If you ask it to schedule, it schedules. To keep a review step, end every request with "keep everything as drafts", or connect with read-only access when you only want reports.
+Yes, with a custom connector and the same address. [The steps for Claude](/blog/schedule-social-media-posts-with-claude) are a little shorter.

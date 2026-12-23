@@ -1,6 +1,6 @@
-Start with TikTok if you want strangers to find you fast, with YouTube Shorts if you also make long videos or want to be found through search, and with Instagram Reels if your customers already use Instagram to look at businesses. The video itself can be the same on all three. What differs is what happens around it: links, music rights, money and how long a video keeps working.
+Start with TikTok if you want strangers to find you fast, with YouTube Shorts if you also make long videos or want to be found through search, and with Instagram Reels if your customers already use Instagram to look at businesses. The video itself can be the same on all three, so you do not have to choose for long.
 
-Below is the comparison, checked in December 2026, then a choice by goal and a way to use one clip three times.
+In PostMovo one clip goes to all three from one post, with its own title or caption for each. What differs is links, music rights, money and how long a video keeps working. The comparison was checked in December 2026.
 
 ## The comparison
 
@@ -16,6 +16,47 @@ Below is the comparison, checked in December 2026, then a choice by goal and a w
 | Search                       | YouTube search, and long videos beside it                                                                                                | Strong inside the app                                                                                              | [Keyword search](https://help.instagram.com/1482378711987121) in the app                                            |
 
 File sizes, safe areas and details on length are in [video length limits](/blog/social-media-video-length-limits).
+
+## One clip, three networks
+
+You do not need three videos. You need one clean file and three texts.
+
+1. **Film upright, 9:16**, with the subject in the middle and no text at the edges.
+2. **Export once from your editor, without a watermark.** Instagram says that [watermarks from other apps](https://creators.instagram.com/how-to-grow) can keep a reel from being recommended. TikTok can keep clips with [someone else's watermark](https://www.tiktok.com/community-guidelines/en/integrity-authenticity) out of the feed.
+3. **Stay between 20 and 90 seconds.** That fits everywhere.
+4. **Use your own sound or royalty-free music.** A song licensed in one app is not licensed in the other two.
+5. **Write each text new.** This is where most of the difference lies.
+
+### The same clip, three texts
+
+Say you run a bakery and filmed how you score bread. The examples are invented.
+
+| Network                   | Text                                                                                                   |
+| ------------------------- | ------------------------------------------------------------------------------------------------------ |
+| YouTube Shorts (title)    | How to Score Bread So It Opens in the Oven                                                             |
+| TikTok (caption)          | Your bread stays closed? The cut is too straight. #breadtok #sourdough                                 |
+| Instagram Reels (caption) | One cut decides how the loaf looks. Save this for your next bake. Loaves are ready at 7 every morning. |
+
+The YouTube title answers a search. The TikTok caption names a problem. The Instagram caption speaks to people who may come by. [Cross-posting without sounding like a robot](/blog/cross-post-without-sounding-like-a-robot) goes further into this.
+
+### Post it to all three from one place
+
+1. In PostMovo, choose **+** beside **Channels** and connect [YouTube](/channels/youtube), [TikTok](/channels/tiktok) and [Instagram](/channels/instagram).
+2. Choose **New**, tick the three and attach the clip once. The composer checks its length, shape and size for each network.
+3. In the YouTube tab, write the title. In the TikTok and Instagram tabs, turn off **Shared content** and write each caption.
+4. Choose a cover for the Reel and who can view the TikTok.
+5. Choose **Add to Queue**. Each channel posts at its own times.
+6. After a week, open [Insights](/features/insights) and compare the three. You learn which network deserves more of your time from your own numbers, not from a table.
+
+{{status:tiktok,instagram}}
+
+[Post one clip to three networks for free](https://app.postmovo.com/register)
+
+The Free plan of PostMovo covers exactly these three channels, with 10 scheduled posts on each.
+
+> **Tip:** Give the network you are learning on a time one day before the others. Look at where people leave the video, fix the opening, then swap the better version into the two posts that still wait.
+
+If the clips come from a talk or a podcast, [one long video, many short ones](/blog/one-long-video-many-short-ones) shows how to choose the moments.
 
 ## How reach works on each
 
@@ -53,39 +94,7 @@ For a business, none of this should decide. One new customer is often worth more
 
 These are our judgments from the rules above, not measured results. The audience you already have beats every table. If 800 people follow you on Instagram, start there.
 
-And start with one. Learn for four to six weeks what holds people. Then add the second network with the clips that worked. Three new accounts at once usually end as three empty ones.
-
-## One clip, three networks
-
-You do not need three videos. You need one clean file and three texts.
-
-1. **Film upright, 9:16**, with the subject in the middle and no text at the edges.
-2. **Export once from your editor, without a watermark.** Instagram says that [watermarks from other apps](https://creators.instagram.com/how-to-grow) can keep a reel from being recommended. TikTok can keep clips with [someone else's watermark](https://www.tiktok.com/community-guidelines/en/integrity-authenticity) out of the feed.
-3. **Stay between 20 and 90 seconds.** That fits everywhere.
-4. **Use your own sound or royalty-free music.** A song licensed in one app is not licensed in the other two.
-5. **Write each text new.** This is where most of the difference lies.
-
-### The same clip, three texts
-
-Say you run a bakery and filmed how you score bread. The examples are invented.
-
-| Network                   | Text                                                                                                   |
-| ------------------------- | ------------------------------------------------------------------------------------------------------ |
-| YouTube Shorts (title)    | How to Score Bread So It Opens in the Oven                                                             |
-| TikTok (caption)          | Your bread stays closed? The cut is too straight. #breadtok #sourdough                                 |
-| Instagram Reels (caption) | One cut decides how the loaf looks. Save this for your next bake. Loaves are ready at 7 every morning. |
-
-The YouTube title answers a search. The TikTok caption names a problem. The Instagram caption speaks to people who may come by. [Cross-posting without sounding like a robot](/blog/cross-post-without-sounding-like-a-robot) goes further into this.
-
-> **Tip:** Do not post to all three in the same minute. Post first where you are learning, look at where people leave the video, fix the opening, then post the better version to the others.
-
-If the clips come from a talk or a podcast, [one long video, many short ones](/blog/one-long-video-many-short-ones) shows how to choose the moments.
-
-## Doing it without three apps open
-
-Each network has a free planner: YouTube Studio, TikTok Studio on the web, and Meta Business Suite or the Instagram app. For one network, that is all you need. For Reels, our guide to [scheduling Instagram posts and reels](/blog/how-to-schedule-instagram-posts-and-reels) lists the steps.
-
-We make PostMovo, a scheduler, and its state for these three is mixed. [YouTube](/channels/youtube) works fully: Shorts are published at the set time. [TikTok](/channels/tiktok) gets your video as a draft in the app's inbox, and you add the caption and post it there. Instagram is not open yet, so use Instagram's own tools for Reels until it is. What you can do today is keep the clip, its texts and its dates in one calendar, on [the free plan](/pricing) too.
+Film for one network first and let the same clip run on the other two. That way you learn what holds people in one place, and the other accounts fill up without extra filming.
 
 ## Frequently asked questions
 

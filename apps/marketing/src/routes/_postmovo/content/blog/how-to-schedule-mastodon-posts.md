@@ -1,18 +1,20 @@
-Mastodon servers can hold a post and publish it later, but the official website and apps have no button for it. To schedule a post you need another app that shows the function, such as Phanpy or Elk in the browser and Tusky on Android, or a scheduling tool that you connect to your account.
+Mastodon servers can hold a post and publish it later, but the official website and apps have no button for it. You schedule a post through another app on the same account, such as Phanpy or Elk in the browser and Tusky on Android, or through a scheduler. PostMovo is a scheduler: it adds a queue with fixed posting times and sends the same news to your other networks, free for up to three channels.
 
-Both ways are free to start. This guide shows the steps, the limits, and the Mastodon habits that matter when a post goes out without you.
+## App or scheduler: which one you need
 
-## Can you schedule posts on Mastodon?
+| Your situation                                                     | Use                           |
+| ------------------------------------------------------------------ | ----------------------------- |
+| Mastodon is your only network, a few posts a week                  | Phanpy, Elk or Tusky          |
+| You want a queue with fixed times instead of a date for every post | A scheduler                   |
+| The same news goes to Bluesky, Telegram or YouTube                 | A scheduler                   |
+| You want to correct the text of a waiting post                     | A scheduler                   |
+| You want to read your timeline and answer people                   | A Mastodon app, in every case |
 
-Yes, through the server. Mastodon's interface for apps has a field called `scheduled_at`. An app sends the post with a date, and [the time must be at least five minutes in the future](https://docs.joinmastodon.org/methods/statuses/). The server keeps the post and publishes it. Your phone and computer can be off.
+## Schedule a post with a Mastodon app
 
-What is missing is the button. Mastodon 5.0 brought [a new web interface and composer in December 2026](https://github.com/mastodon/mastodon/releases/tag/v5.0.0), and its release notes mention no scheduling. The [request for a scheduling page](https://github.com/mastodon/mastodon/issues/10088) was still open when we checked on December 23, 2026.
+Mastodon's interface for apps has a field called `scheduled_at`. An app sends the post with a date, and [the time must be at least five minutes in the future](https://docs.joinmastodon.org/methods/statuses/). The server keeps the post, so your phone and computer can be off.
 
-So the question is which app you use on top of your account. You keep the same account and the same server. You only sign in through a different app.
-
-## Apps that can schedule Mastodon posts
-
-The guide site fedi.tips keeps [a list of apps with scheduling](https://fedi.tips/scheduling-posts-on-mastodon/). These are on it, plus Elk, which added the function later:
+Only the button is missing. Mastodon 5.0 brought [a new composer in December 2026](https://github.com/mastodon/mastodon/releases/tag/v5.0.0) without scheduling, and the [request for a scheduling page](https://github.com/mastodon/mastodon/issues/10088) was still open on December 23, 2026. These apps have it, most of them from [the list at fedi.tips](https://fedi.tips/scheduling-posts-on-mastodon/):
 
 | Where           | App                                     | Good to know                                                                                |
 | --------------- | --------------------------------------- | ------------------------------------------------------------------------------------------- |
@@ -22,34 +24,36 @@ The guide site fedi.tips keeps [a list of apps with scheduling](https://fedi.tip
 | iPhone and iPad | Mona                                    | Scheduling is [a paid Pro feature](https://apps.apple.com/us/app/mona-classic/id1659154653) |
 | Linux, Windows  | Tuba                                    | Desktop app                                                                                 |
 
-The popular iPhone app Ice Cubes does not have it yet. Its [request](https://github.com/Dimillian/IceCubesApp/issues/1892) is still open.
-
-## How to schedule a post with Phanpy
-
-Phanpy runs in the browser on any computer or phone, so it is the quickest way to try this.
+Phanpy runs in any browser, so it is the quickest to try:
 
 1. Open phanpy.social and sign in with your server's address.
 2. Start a new post and write it.
-3. Choose the clock icon, Schedule post.
-4. Pick the date and time. Phanpy accepts [between 6 minutes and 90 days ahead](https://github.com/cheeaun/phanpy/blob/main/src/components/ScheduledAtField.jsx).
-5. The send button now says Schedule. Press it.
+3. Choose the clock icon, **Schedule post**.
+4. Pick the date and time, [between 6 minutes and 90 days ahead](https://github.com/cheeaun/phanpy/blob/main/src/components/ScheduledAtField.jsx).
+5. The send button now says **Schedule**. Press it.
 
-Your waiting posts are on the Scheduled Posts page, where you can give a post a new time or delete it.
+Your waiting posts are on the Scheduled Posts page. You can move or delete them there. You cannot change the text: Mastodon lets an app [change the time of a scheduled post](https://docs.joinmastodon.org/methods/scheduled_statuses/) and nothing else. To fix a typo, delete the post and write it again.
 
-Changing the text is harder. Mastodon lets an app [change the time of a scheduled post](https://docs.joinmastodon.org/methods/scheduled_statuses/), and nothing else. To fix a typo, delete the scheduled post and write it again.
+## Queue a week of Mastodon posts in PostMovo
 
-## Limits of scheduled posts
+[Mastodon](/channels/mastodon) is open on every plan, for an account on any server.
 
-These limits come from [Mastodon's own code](https://github.com/mastodon/mastodon/blob/main/app/models/scheduled_status.rb) and count per account:
+1. Choose **+** beside **Channels**, pick Mastodon and enter your server. You sign in on your own server's page, so PostMovo never sees your password.
+2. Open the gear beside the channel's name. Set the posting times and the time zone your followers live in.
+3. Choose **New** and write the post. Add up to four pictures and select **ALT** on each to describe it.
+4. On the channel's tab, open **⋯** and choose **Platform settings**. There you set the visibility, the content warning, the language and a poll.
+5. Choose **Add to Queue**. The post takes the next free posting time. For an exact minute, open the menu beside the button and choose **Custom time**.
+6. Repeat with the next post, then look at the week in the calendar and drag what stands in the wrong place.
 
-- At most 300 posts can wait at the same time.
-- At most 25 can be planned for the same day.
-- A post must be at least 5 minutes ahead.
-- Scheduled posts belong to the server where you made them. If you move your account to another server, [they do not come along](https://fedi.tips/scheduling-posts-on-mastodon/).
+The post waits in PostMovo and not on your server, so you can still change its text, pictures and time. After it went out, it moves to **Sent** with a link to the live post, and replies arrive in [Community](/features/community).
 
-## Limits of the post itself
+[Connect your Mastodon account for free](https://app.postmovo.com/register)
 
-A normal Mastodon server allows the following, according to [the official posting guide](https://docs.joinmastodon.org/user/posting/):
+[The Free plan](/pricing) holds 10 scheduled posts per channel and one scheduled thread at a time. The weak point: PostMovo has no timeline to read, so you still need a Mastodon app for conversations.
+
+## Limits of a scheduled post
+
+A normal server allows this, according to [the official posting guide](https://docs.joinmastodon.org/user/posting/):
 
 | What     | Default limit                                  |
 | -------- | ---------------------------------------------- |
@@ -60,42 +64,22 @@ A normal Mastodon server allows the following, according to [the official postin
 | Video    | 1 per post, up to 99 MB                        |
 | Poll     | 4 choices                                      |
 
-The word "default" matters. Whoever runs a server can set another text limit, and some allow much more. Look at the counter in the composer of your own server. Good tools ask the server for its limits instead of assuming 500. For other networks, see [character limits for every network](/blog/social-media-character-limits).
+Whoever runs a server can set another text limit, and some allow much more, so trust the counter in the composer.
+
+If the server holds your posts, as with Phanpy, [Mastodon's own code](https://github.com/mastodon/mastodon/blob/main/app/models/scheduled_status.rb) adds three rules: at most 300 waiting posts, at most 25 for the same day, and at least five minutes ahead. Those posts also stay behind [when you move to another server](https://fedi.tips/scheduling-posts-on-mastodon/).
 
 ## Content warnings and alt text
 
 Two habits are stronger on Mastodon than elsewhere, and a scheduled post should follow them too.
 
-**Content warnings.** A post can carry a short line, and the text stays folded until the reader opens it. People use it for heavy topics, spoilers and politics. The warning [counts toward the character limit](https://github.com/mastodon/mastodon/blob/main/app/validators/status_length_validator.rb), so a 40-character warning leaves 460 for the text. If your post has pictures, they are hidden as well. Read your server's rules, because some ask for warnings on certain topics.
+- **Content warnings.** A short line stands above the post, and the text stays folded until the reader opens it. People use it for heavy topics, spoilers and politics. The warning [counts toward the character limit](https://github.com/mastodon/mastodon/blob/main/app/validators/status_length_validator.rb), so a 40-character warning leaves 460 for the text.
+- **Alt text.** Describe every picture in one or two plain sentences: "Three loaves of rye bread on a wooden table, the left one cut open." On Mastodon people ask for it when it is missing.
 
-**Alt text.** Describe every picture in one or two plain sentences. Blind readers hear the description, and on Mastodon people will ask for it if it is missing. Say what is in the picture and why it is there: "Three loaves of rye bread on a wooden table, the left one cut open."
+Write hashtags with capitals (#RyeBread), so that screen readers can say the words. Hashtags are also one of the main ways strangers find a post. [How many to use](/blog/how-many-hashtags-to-use) differs from network to network.
 
-Two smaller things help as well. Write hashtags with capitals (#RyeBread), so that screen readers can say the words. And add them on purpose, because hashtags are one of the main ways strangers find a post. We wrote more on that in [how many hashtags to use](/blog/how-many-hashtags-to-use).
+## A week you can copy
 
-## When a scheduling tool makes more sense
-
-An app like Phanpy is enough if Mastodon is your only network and you plan a few posts a week. A separate tool helps when:
-
-- The same news also goes to [Bluesky](/blog/how-to-schedule-bluesky-posts), YouTube or Telegram.
-- You want a queue with fixed posting times instead of picking a date for every post.
-- You want to edit the text of a waiting post.
-- Someone else should read the post before it goes out.
-
-We make one of these tools, so weigh this part with that in mind. In [PostMovo](/channels/mastodon), Mastodon is open on every plan, and [the Free plan](/pricing) covers three channels with ten waiting posts each.
-
-1. Connect a channel, choose Mastodon and enter your server's address. You sign in on your own server's page, so PostMovo never sees your password.
-2. Choose New, pick your Mastodon channel and write the post.
-3. Add up to four pictures and describe each one under ALT.
-4. Open the channel's tab, then the menu with the three dots and Platform settings. There you set the visibility, the content warning, the language and a poll.
-5. Choose Add to Queue, or Custom time for an exact minute.
-
-Until the time comes the post waits in PostMovo and not on your server, so you can change everything about it. Replies show up in [the comment inbox](/features/community). There are weak points too. PostMovo has no timeline to read, so you still need a Mastodon app for conversations. If you only post on Mastodon, Phanpy or Tusky is the simpler choice.
-
-Free alternatives you can run yourself are in [open source social media schedulers](/blog/open-source-social-media-schedulers).
-
-## How to plan a week on Mastodon
-
-Say you run a small bookshop. A calm week could look like this:
+Say you run a small bookshop. The Scheduled column goes into the queue on Sunday. The Live column is ten minutes on the day.
 
 | Day       | Scheduled                              | Live                          |
 | --------- | -------------------------------------- | ----------------------------- |
@@ -103,11 +87,11 @@ Say you run a small bookshop. A calm week could look like this:
 | Wednesday | A question about favorite first lines  | Join two conversations        |
 | Friday    | Saturday's reading, with time and link | Boost a local author's post   |
 
-The right-hand column is not optional. Mastodon shows people the accounts they follow and the posts those accounts boost. An account that only sends and never answers gives nobody a reason to boost it.
+Do not skip the Live column. Mastodon shows people the accounts they follow and the posts those accounts boost. An account that only sends gives nobody a reason to boost it.
 
-> **Tip:** Check your queue when bad news breaks. A cheerful scheduled post looks cold on the wrong day, and on Mastodon people will tell you.
+If the bookshop is on Bluesky as well, choose both channels in the same post. On the Bluesky tab, turn off **Shared content** and shorten the text to 300 characters. [Scheduling on Bluesky](/blog/how-to-schedule-bluesky-posts) covers the rest.
 
-If you want to be found beyond your own server, it helps to know how servers connect. We explain that in [what is the fediverse](/blog/what-is-the-fediverse).
+> **Tip:** When bad news breaks, open **Channel settings** and choose **Pause queue**. A cheerful scheduled post looks cold on the wrong day.
 
 ## Frequently asked questions
 
@@ -117,7 +101,7 @@ No. The official website and apps have no scheduling button, even in version 5.0
 
 ### Where can I see my scheduled Mastodon posts?
 
-In the app where you can also schedule, for example on the Scheduled Posts page in Phanpy. The posts are stored on your server, so another app with this function can show them too. Posts planned in a separate tool such as PostMovo are listed in that tool.
+In an app that can schedule, for example on the Scheduled Posts page in Phanpy. The posts are stored on your server, so another app with this function can show them too. Posts planned in PostMovo are listed in PostMovo, under **Queue** and in the calendar.
 
 ### How far ahead can I schedule a Mastodon post?
 
@@ -125,8 +109,8 @@ The server's minimum is five minutes, and we found no maximum in the code. Singl
 
 ### Can I edit a scheduled Mastodon post?
 
-You can change its time. To change the text or the pictures, delete the scheduled post and create a new one. After a post is published you can edit it normally.
+If your server holds it, you can change only the time. In a scheduler such as PostMovo you can change everything until it goes out.
 
-### What is the character limit on Mastodon?
+### Is there a free way to schedule Mastodon posts?
 
-500 characters by default, including the content warning. Every server can set its own limit, so look at the counter in your composer.
+Yes. Phanpy, Elk and Tusky are free. PostMovo's Free plan covers three channels with 10 scheduled posts each.

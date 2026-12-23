@@ -1,121 +1,135 @@
-If you already run n8n, your workflows know when something worth posting happens: a new article in your feed, a release, a new row in a spreadsheet. What they usually cannot do is put a post on your social calendar. This guide adds that last step. You will install a node, build a workflow that drafts, checks and schedules a post, and make it safe to run twice.
+To automate social media with n8n, start a workflow with a trigger such as an RSS feed or a new spreadsheet row, and end it with a node that puts the post on your social calendar. The PostMovo node does that last part: it creates a draft for each channel, checks it and schedules it. It works on the Free plan, and one key serves every network you connect.
 
-## What is worth automating, and what is not
+## What to build, and what not
 
-n8n is good at jobs that are the same every time. [What to automate and what not](/blog/social-media-automation) draws the line. For social media, these fit well:
+| Trigger                             | What comes out                                        | Needs a person                          |
+| ----------------------------------- | ----------------------------------------------------- | --------------------------------------- |
+| New article in your feed            | A draft per channel with title, one sentence and link | Reads it before it goes out             |
+| New release                         | An announcement                                       | Yes, at least at first                  |
+| Row marked "ready" in a sheet       | A scheduled post                                      | No, someone marked the row              |
+| Fixed day, such as a community call | A reminder                                            | No                                      |
+| Comment, complaint, outage          | Nothing                                               | [Always](/blog/social-media-automation) |
 
-- A new blog article becomes a draft for each channel.
-- A new release or changelog entry becomes an announcement.
-- A row in a planning spreadsheet becomes a scheduled post.
-- A weekly reminder, such as a community call, goes out without anyone remembering it.
-- A file dropped into a folder becomes a post with that picture attached.
+If you only want to turn articles from a feed into posts now and then, you do not need n8n: **Create › Feeds** in PostMovo shows new stories within about an hour, and **Create post** opens the composer.
 
-Some jobs should stay with a person: answering comments, anything about an outage or a price change, and the final yes on posts that carry claims. The workflow in this guide stops at a draft first for that reason.
+## Install the node and add a key
 
-## What you need
+You need an n8n instance on Node.js 22.22 or later where you may install community nodes.
 
-- An n8n instance where you may install community nodes, running Node.js 22.22 or newer.
-- A PostMovo account with at least one connected channel.
-- A PostMovo API key. The API is part of every plan, including Free.
-
-> **Tip:** YouTube, Discord, Bluesky, Mastodon and [more networks](/channels) can be connected in PostMovo today. The other networks open as each one approves the PostMovo app. A workflow built now keeps working when you connect more channels later.
-
-## Install the node and add your key
-
-The PostMovo node is a community package that you install from inside n8n.
-
-1. In n8n, open Settings, then Community nodes, select Install and enter the package name shown below.
-2. In PostMovo, open Settings, then API, and choose New key. Pick "REST API read and change", limit the key to this workspace only, and name it after the workflow so you can revoke it later.
-3. In n8n, add a "PostMovo API" credential. Set Base URL to `https://app.postmovo.com`, with no `/api` at the end. Paste the key into API Token.
-4. Run a test that changes nothing. The package ships a `list-workspaces` example workflow. Import it, select your credential and run it. The output lists the workspaces your key can open.
+1. Sign up for PostMovo and connect a channel with **+** beside **Channels**. Discord, Telegram, Bluesky, Mastodon, YouTube and [others](/channels) are open.
+2. In n8n, open **Settings › Community nodes**, select **Install** and enter the package name below.
+3. In PostMovo, open **Settings › API** and choose **New key**. Take **REST API read and change** and **This workspace only**, and name the key after the workflow.
+4. In n8n, add a **PostMovo API** credential. The **Base URL** is `https://app.postmovo.com`, without `/api`. Paste the key into **API Token**.
+5. Add the node, choose **Workspace › Get Many** and run it. The output lists the workspace, and nothing has changed.
 
 ```text
 @postmovo/n8n-nodes-postmovo
 ```
 
-The node covers these resources: Workspace, Account, Post, Posting Schedule, Media, Social Set and Job. It has no trigger of its own, so a workflow starts from one of n8n's triggers.
+## First workflow: every new article becomes a draft
 
-## Build the workflow
+This one is useful on the first day and cannot embarrass you, because it stops at a draft.
 
-The pattern below is the same whatever starts it. Create, Schedule and Publish Now are separate actions in the node, so creating a post never publishes it as a side effect.
+1. **RSS Feed Trigger** watches your blog's feed.
+2. **Edit Fields** builds the text from title, description and link.
+3. **PostMovo: Post › Create** saves the post for your channels.
 
-1. Start with a trigger. Use Schedule Trigger for a recurring post, Webhook for an event from another system, or a feed or spreadsheet trigger for new content. Keep one intended post per item.
-2. Create a draft. Add the node and choose Post, then Create. Map the workspace, an internal title, the content profile, the source text and the accounts from the incoming item. For a plain text post the content profile is `short_text`.
-3. Run it once and look. Open PostMovo, go to Publish and find the draft under Drafts. Check the channels, the text and the settings before you build further.
-4. Validate. Add Post, then Validate, with the new post's ID. If it returns issues, stop the workflow or send the item somewhere a person will see it.
-5. Pick a time. To use the channel's own posting times, add Posting Schedule, then Get Next Available Slot, and write that time into the post with Post, then Update.
-6. Schedule. Add Post, then Schedule, and pass the revision from the latest result. To send at once, use Post, then Publish Now.
-7. Check the result. When the action returns a job ID, use Job, then Get, until the job finishes. Then Post, then Get, shows each channel's outcome.
+The text for step 2:
 
-The package also ships a `create-draft` example that covers the first two steps. Replace its placeholder workspace ID before you run it.
+```text
+{{ $json.title }}
 
-## Example: every new article becomes a set of drafts
+{{ ($json.contentSnippet || '').slice(0, 140) }}
 
-Here is a first workflow that is useful and cannot embarrass you.
+{{ $json.link }}
+```
 
-1. An RSS trigger watches your blog's feed.
-2. A Set node builds the text: the article title, one line from the description, and the link.
-3. The node creates a post with Post, then Create, for your Discord and Telegram channels.
-4. The workflow ends there. No schedule step.
+In step 3, map these fields:
 
-Each new article now shows up in PostMovo as a draft. You open it, adjust the wording for each channel in the composer, and [schedule it or add it to the queue](/features/publish). After a few weeks of drafts that need no edits, add the Validate and Schedule steps.
+| Field           | Value                                               |
+| --------------- | --------------------------------------------------- |
+| Workspace       | Your workspace ID from the test run                 |
+| Title           | The article title. It is internal and not published |
+| Content profile | `short_text`, or `link_share` for a link            |
+| Source text     | The text from step 2                                |
+| Accounts        | The IDs from **Account › Get Many**                 |
 
-If you put a model in the middle to rewrite the text, that is your own n8n node and your own model. PostMovo stores, schedules and publishes what the workflow sends. It does not write the post.
+Put this into the node's **Idempotency Key** field. It stops the same article from arriving twice:
+
+```text
+rss-{{ $json.guid || $json.link }}
+```
+
+Run it once, then open **Publish › Drafts** in PostMovo. Change the wording for a channel on its own tab and choose **Add to Queue**.
+
+[Send your first draft from n8n for free](https://app.postmovo.com/register)
+
+## Let it schedule by itself
+
+After a few weeks of drafts that needed no edits, add three more nodes.
+
+1. **Post › Validate** with the new post's ID. If it returns issues, send yourself a message and stop.
+2. **Post › Schedule**, with the revision from the latest result. It uses the `scheduled_at` you set in Create or Update, a time with an offset such as `2027-01-12T09:00:00+01:00`.
+3. **Post › Get** after that time, to read the result for each channel.
+
+The node schedules for an exact time. To use the channel's next free posting time instead, call the queue request from n8n's HTTP Request node. The address is your Base URL plus the path below, and the request needs a key with the level **CLI and automation**:
+
+```text
+POST /api/v1/publications/{id}/queue
+{"expected_revision": 1}
+```
+
+For feeds the queue is the better choice. Four articles on one morning then take four different times.
+
+## Give each channel its own text
+
+Add **Post › Set Variants** after Create, with one variant per channel. It replaces the saved ones, so include every channel you want to keep. A Discord post can be longer and more relaxed than one on Bluesky, which stops at 300 characters.
+
+For a picture or a video, use **Media › Upload Binary** when an earlier node returns a file. Name the binary property, usually `data`, add alt text, and map the returned media ID into the post.
+
+If you want a model to rewrite the text, put your own AI node before Create. PostMovo stores, checks and publishes what arrives. It does not write.
 
 ## Make it safe to run twice
 
-Workflows get rerun: a node fails, you fix it, you press Execute again. Without care, that creates the same post twice.
+A node fails, you fix it and press Execute again. Without care, the same post is created twice.
 
-Every write action in the node sends an idempotency key, which tells PostMovo "this is the same request as before". If you leave the Idempotency Key field empty, the node builds one from the n8n execution ID, the action and the item's position. That covers retries inside one execution. A fresh execution gets new keys and can create the post again.
+Every action that changes something sends an idempotency key. If you leave the field empty, the node builds a key from the n8n execution ID, so retries inside one run are safe, but a new run gets a new key. That is why the example uses the article's `guid`: the same article always maps to the same request. [RSS without double posts](/blog/rss-to-social-media) adds a filter and a memory for old items.
 
-The fix is to set your own key from something that identifies the content, such as the article's URL or the row ID from your sheet. The same input then maps to one post, however often the workflow runs. Reuse a key only for the same action with the same input. A different payload under a used key returns a conflict.
+Two more things to know:
 
-Two more behaviours to know:
-
-- The node retries up to three attempts when no response arrives, and on `429`, `502`, `503` and `504`.
-- A revision conflict is not retried. It means someone edited the post in PostMovo after your workflow read it. Read the post again, then decide whether to keep their change or stop for review.
+- The node retries up to three times when no answer arrives, and on `429`, `502`, `503` and `504`.
+- A revision conflict is not retried. Someone edited the post in PostMovo after your workflow read it. Read it again, then decide.
 
 ## When a post fails
 
-One channel can fail while the others publish. Trace it in this order.
+One channel can fail while the others publish. Look in this order:
 
-1. Job, then Get, if the action returned a job ID.
-2. Post, then Get, to see each channel's status and error.
-3. Post, then Get Events, for the network's own error and the attempt history.
-4. Fix the cause, then run Post, then Retry Failed Variants. It retries only the channels that failed.
+1. **Post › Get** shows each channel's status and error.
+2. **Post › Get Events** shows the network's own message and the attempts.
+3. Fix the cause and run **Post › Retry Failed Variants**. It repeats only what failed.
 
-Errors include a request ID when the server returns one. Store it with the n8n execution ID. Never log the key itself.
+To hear about it without looking, add n8n's Webhook node and register its production address in PostMovo under **Settings › Webhooks** with the event `post.failed`.
 
-## Attach a picture or a video
-
-When an earlier node returns a file as binary data, add Media, then Upload Binary. Select the workspace, give the name of the binary property that holds the file, such as `data`, and add alt text. The node returns a media ID. Map that ID into the post's media field.
-
-If PostMovo already holds the identical file, the node returns the existing item and uploads nothing. Media, then Get Many, lets you pick something already in your library.
-
-## Mistakes to avoid
-
-- Publishing from the first version of a workflow. Start with drafts.
-- One key for everything. Give each workflow its own key, bound to one workspace, so you can revoke one without breaking the rest.
-- Turning on continue-on-fail without handling the error items. Later nodes then schedule posts that were never validated.
-- The same text for every channel. Map different text per channel, or edit the drafts by hand.
-- Forgetting the plan limit. On the Free plan a channel holds up to 10 scheduled posts. [Paid plans](/pricing) remove that limit.
-
-A complete example with a feed, a memory and no double posts is in [RSS to social media](/blog/rss-to-social-media).
+A `402` is no error in your workflow. It is a plan limit: on [the Free plan](/pricing) each channel holds 10 scheduled posts. Free also allows 150 API requests in 15 minutes, so put a Wait node into a loop over many items.
 
 ## Frequently asked questions
 
-### Is there a PostMovo trigger node for n8n?
+### Can n8n post to social media?
 
-No. The node has actions only. Start a workflow with n8n's Schedule Trigger, Webhook or another trigger, and use the node for the steps that create and schedule posts.
+Yes. It can call single networks with their own nodes, or a scheduler that covers several. With the PostMovo node, one workflow serves all your connected channels.
 
-### Can a workflow publish without anyone looking?
+### Is there a PostMovo trigger for n8n?
 
-Only if you build it that way. Create makes a draft and nothing more. A post goes out only after a Schedule or Publish Now step, so leaving those out keeps a person in the loop. On the Team plan, [approvals](/features/collaborate) add a formal review step for people.
+No, the node has actions only. Start with a Schedule Trigger, an RSS or spreadsheet trigger, or a Webhook node that receives PostMovo's events.
+
+### Can I automate social media with n8n for free?
+
+The PostMovo side is free for three channels, API key included. n8n itself can run on your own server.
+
+### Can a person approve posts from a workflow?
+
+Yes. End the workflow with Create, and each post waits in Drafts. On the Team plan, [approvals](/features/collaborate) add an approver who has to say yes first.
 
 ### Do I need n8n to automate PostMovo?
 
-No. The same actions are available over [the REST API](/blog/social-media-api-schedule-posts-with-one-request) for your own code, and over the MCP server for an AI assistant. n8n fits when you want a visual flow that joins several tools.
-
-### Where are the full instructions?
-
-In [the n8n guide in the docs](https://postmovo.com/docs/automate/n8n), which also covers building a publishing workflow and handling retries.
+No. Use [the REST API](/blog/social-media-api-schedule-posts-with-one-request) from your own code, or [an AI assistant](/blog/schedule-social-media-posts-with-claude) if the job needs judgment.

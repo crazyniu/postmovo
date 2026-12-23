@@ -1,6 +1,6 @@
 TikTok's For You feed shows each person the videos it expects them to watch and enjoy. According to TikTok, what people do counts most: how long they watch, and what they like, comment on, share and follow. Sounds, hashtags and captions help it understand the topic. Your follower count is not a direct factor.
 
-Everything below comes from TikTok's own pages, opened in December 2026. Where creators believe something that TikTok has not confirmed, we say so.
+For you as a creator this leaves two jobs: a topic people understand in two seconds, and a rhythm you can hold. PostMovo does the second, with a queue that posts your videos on fixed days. The facts below come from TikTok's own pages, opened in December 2026.
 
 ## How the For You feed picks videos
 
@@ -27,6 +27,38 @@ TikTok sorts its signals into [three groups](https://www.tiktok.com/support/faq_
 Finishing a longer video is the classic example of [a strong signal](https://newsroom.tiktok.com/en-us/how-tiktok-recommends-videos-for-you). Being in the same country as the creator is a weak one. TikTok also says it prefers [recent videos over older ones](https://www.tiktok.com/safety/en/tools-and-guides/making-your-feed-for-you) and local creators.
 
 **Search works differently.** There, the match between the words and the video counts most. So the topic should be clear from what you say, the text on screen and the caption.
+
+## What you can do as a creator
+
+1. **Make the first two seconds carry the topic.** Skipping is a signal. [Hooks with examples](/blog/social-media-hooks) has openings to adapt.
+2. **Give a reason to stay to the end.** Announce a result and deliver it last. Then stop.
+3. **Say the topic aloud, write it on screen, and repeat it in the caption.** All three help TikTok and searchers understand the video.
+4. **Use a few exact hashtags.** Two to five that name the topic. See [how many hashtags to use](/blog/how-many-hashtags-to-use).
+5. **Film your own footage.** Export without watermarks from other apps.
+6. **Try videos over a minute.** TikTok's growth tips [suggest them](https://www.tiktok.com/support/faq_detail?id=7581821548806560267), together with regular posting. Only stretch a video if the content fills it.
+7. **Answer comments, best with a video.** It gives you the next topic too.
+
+Say you run a plant shop. A caption like "Monday mood" tells TikTok nothing. "Why your monstera has yellow leaves", spoken, written and shown in the first shot, tells it exactly who should see it.
+
+> **Tip:** Look at one number first: average watch time compared with the length of the video. If people leave in the first three seconds, change the opening before you change anything else.
+
+## Keep a rhythm you can hold
+
+TikTok recommends regular posting and prefers recent videos, but gives no required number. Three good videos a week is a sane start for one person. [How often to post](/blog/how-often-to-post-on-social-media) explains why more is not always better.
+
+Three a week works when they do not depend on your mood on Tuesday:
+
+1. Film three videos in one session, each with its topic in the first two seconds.
+2. In PostMovo, choose **+** beside **Channels** and connect [TikTok](/channels/tiktok). With the gear beside its name, set three posting times a week.
+3. Choose **New**, attach a video and write a caption with the words people would search for.
+4. Choose **Add to Queue**, and do the same with the other two. They go out on their days.
+5. After two weeks, open [Insights](/features/insights) and compare the six videos. Make the next three on the topic that did best.
+
+{{status:tiktok}}
+
+[Put your next three TikToks in a queue for free](https://app.postmovo.com/register)
+
+[How to schedule TikTok videos](/blog/how-to-schedule-tiktok-videos) has all the ways and limits, for PostMovo and for TikTok Studio.
 
 ## What does not count
 
@@ -63,20 +95,6 @@ If an account posts many such videos, the whole account can become ineligible fo
 
 TikTok itself adds a sober note: a video with few views has not necessarily broken a rule.
 
-## What you can do as a creator
-
-1. **Make the first two seconds carry the topic.** Skipping is a signal. [Hooks with examples](/blog/social-media-hooks) has openings to adapt.
-2. **Give a reason to stay to the end.** Announce a result and deliver it last. Then stop.
-3. **Say the topic aloud, write it on screen, and repeat it in the caption.** All three help TikTok and searchers understand the video.
-4. **Use a few exact hashtags.** Two to five that name the topic. See [how many hashtags to use](/blog/how-many-hashtags-to-use).
-5. **Film your own footage.** Export without watermarks from other apps.
-6. **Try videos over a minute.** TikTok's growth tips [suggest them](https://www.tiktok.com/support/faq_detail?id=7581821548806560267), together with regular posting. Only stretch a video if the content fills it.
-7. **Answer comments, best with a video.** It gives you the next topic too.
-
-Say you run a plant shop. A caption like "Monday mood" tells TikTok nothing. "Why your monstera has yellow leaves", spoken, written and shown in the first shot, tells it exactly who should see it.
-
-> **Tip:** Look at one number first: average watch time compared with the length of the video. If people leave in the first three seconds, change the opening before you change anything else.
-
 ## How to reset or train your own feed
 
 This part is for you as a viewer. It is also useful for a business account that should see its own field.
@@ -98,12 +116,6 @@ TikTok then shows popular videos and learns again from how you react. This [cann
 - Hold a video and open [**Why this post**](https://www.tiktok.com/support/faq_detail?id=7581820706028296760) to learn why it came up.
 
 In the EU and Kazakhstan you can also turn personalization off.
-
-## Keep a rhythm you can hold
-
-TikTok recommends regular posting but gives no required number. Three good videos a week is a sane start for one person. Our guide to [how often to post](/blog/how-often-to-post-on-social-media) explains why more is not always better.
-
-Planning ahead helps more than any trick. TikTok Studio on the web can schedule videos for free. We make PostMovo, and here is what it does for [TikTok](/channels/tiktok): it sends your video to your TikTok inbox at the planned time as a draft. You add the caption in the app and tap Post. That is one more step than full automation, but the final check is yours. [How to schedule TikTok videos](/blog/how-to-schedule-tiktok-videos) compares the ways.
 
 ## Frequently asked questions
 

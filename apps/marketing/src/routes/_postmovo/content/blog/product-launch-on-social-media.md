@@ -1,6 +1,6 @@
-A product launch on social media works best as a series of 12 to 16 posts over six weeks: four weeks of showing the problem and the work, one launch day, and two weeks of answers and proof. The launch day itself is one post in that series and seldom the strongest.
+A product launch on social media works best as a series of 12 to 16 posts over six weeks: four weeks of showing the problem and the work, one launch day, and two weeks of answers and proof.
 
-This plan is made for one person or a small team with little or no money for ads. You get the timeline, an example post for each phase, a checklist for the day, and a plan for the case that nobody reacts.
+Plan the whole series in PostMovo a week ahead, and launch day is free for the one thing nobody can schedule: answering people. The plan suits one person or a small team with little money for ads.
 
 ## Before you start: three decisions
 
@@ -23,6 +23,26 @@ Check the date as well. Avoid the days when everyone is selling or nobody is at 
 | 2nd week after | Late deciders act              | 2     | What the launch taught you, with numbers. The end of the launch offer |
 
 That makes 16 posts. If time is short, keep one per week before the launch and drop nothing after it. Small launches lose most in the weeks after, because everyone is tired and stops.
+
+## Plan the whole series in one sitting
+
+Write and schedule everything up to launch day at least one week ahead. In PostMovo the series sits on one calendar:
+
+1. Connect your main network and the places where you already have people with **+** beside **Channels**, for example [Instagram](/channels/instagram), [LinkedIn](/channels/linkedin) and [Discord](/channels/discord).
+2. Choose **New** for each row of the timeline, tick the channels, and write the post. Every channel gets its own text in its own tab.
+3. Give every post the same tag, such as `lamp-launch`.
+4. Choose **Custom time** and set the day and hour. Leave the posts for the two weeks after as drafts, because they depend on what happens.
+5. Open [the calendar](/features/publish) in month view and check that no week is empty.
+6. If the date slips, drag the posts to their new days.
+7. During the launch, answer comments from one page in [Community](/features/community). Afterwards, filter [Insights](/features/insights) by the tag and see which post did the work.
+
+{{status:instagram,linkedin}}
+
+[Put your launch on the calendar for free](https://app.postmovo.com/register)
+
+The Free plan of PostMovo holds 10 scheduled posts on each of three channels. That is the whole series up to launch day.
+
+Add UTM labels to every link, with one name for the launch and one per post. [This takes ten minutes](/blog/utm-links-for-social-media) and tells you later which post sold something.
 
 ## Example posts for each phase
 
@@ -120,14 +140,6 @@ Do not pay for ads behind a post that nobody reacted to. If you give away sample
 - **Product Hunt,** if you make software or gadgets. Launches go live at [12:01 AM Pacific Time](https://help.producthunt.com/en/articles/17734355-3-set-your-goals-and-pick-your-launch-date) and run for that day. You may ask people to try it and comment, but [never for upvotes](https://help.producthunt.com/en/articles/17734384-5-how-to-promote-your-launch-and-what-to-avoid). That breaks the rules and can get the launch removed.
 - **A YouTube Premiere,** if you have a launch video. Viewers can [set a reminder and chat](https://support.google.com/youtube/answer/9080341) while it plays.
 - **Your email list and your existing customers.** Twenty people who know you beat two thousand who do not.
-
-## Prepare the posts, stay for the answers
-
-Write and schedule everything up to launch day at least one week ahead. Then you have your hands free for the only thing that cannot be prepared, which is talking to people.
-
-In PostMovo you can plan the whole series on [the calendar](/features/publish), give it one tag and later [filter the numbers by that tag](/features/insights). It suits launches on YouTube, Bluesky, Mastodon, [Discord](/blog/how-to-schedule-discord-announcements) and [Telegram](/blog/telegram-channel-for-business). Instagram, Facebook, LinkedIn and X cannot be connected yet, so schedule those posts with the networks' own tools.
-
-Add UTM labels to every link, with one name for the launch and one per post. [This takes ten minutes](/blog/utm-links-for-social-media) and tells you later which post sold something.
 
 ## Launch-day checklist
 

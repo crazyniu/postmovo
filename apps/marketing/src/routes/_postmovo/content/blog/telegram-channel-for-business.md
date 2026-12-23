@@ -1,6 +1,6 @@
 A Telegram channel lets a business send news to subscribers who asked for it. Every post goes straight into their chat list, there is no limit on subscribers, and the channel is free. For most small businesses it works best as a quiet, useful newsletter: two or three posts a week, each with one clear point.
 
-Telegram also has groups and business accounts, and picking the wrong one costs time. This guide explains the difference, sets up a channel step by step, and shows what to post and how to get the first subscribers.
+Setting up the channel takes ten minutes. Keeping the rhythm is the harder part, so write a month of posts in one sitting and let PostMovo send them.
 
 ## Channel, group or business account?
 
@@ -32,6 +32,23 @@ A florist could use two of the three: the channel for "Peonies arrive on Thursda
 7. **Add a second admin.** If you lose your phone, somebody else can still post. Give each admin only the rights they need.
 
 > **Tip:** Want comments? Connect a discussion group to the channel. Each post then gets [a comment button](https://telegram.org/faq_channels). Do it only if you will read what people write.
+
+## Fill the first month in one sitting
+
+A channel that is silent for three weeks loses its readers. Ten posts keep it alive for a month:
+
+1. In PostMovo, choose **+** beside **Channels** and connect [your Telegram channel](/channels/telegram).
+2. Open the gear beside its name, then **Posting times**, and set two or three times a week, for example Tuesday and Thursday at 5 PM.
+3. Choose **New** and write the first post. The counter knows Telegram's two limits, with and without a picture.
+4. Choose **Add to Queue**, and go on until ten posts are waiting. [What to post](#what-to-post) has the ideas.
+5. Tick [Instagram](/channels/instagram), [Facebook](/channels/facebook) or your other networks when the news is for them as well, and give each its own text.
+6. When something changes, such as your holiday hours, add a post with a **Custom time** between the others.
+
+{{status:instagram,facebook}}
+
+[Queue your first month on Telegram for free](https://app.postmovo.com/register)
+
+All ten fit on the Free plan of PostMovo. [How to schedule Telegram channel posts](/blog/how-to-schedule-telegram-channel-posts) has every setting.
 
 ## Useful limits
 
@@ -89,12 +106,6 @@ Do not buy subscribers. Bought accounts do not read, and your views look worse n
 - **Clicks and orders.** Use a link only for Telegram, or a code word for the shop. [UTM links](/blog/utm-links-for-social-media) make this easy.
 
 Views divided by subscribers says more than the subscriber count. If only few of your subscribers open the posts, change what you post before you look for more people.
-
-## Keep it going without being online
-
-Telegram can schedule posts by itself, and for one channel that is enough. The exact steps, limits and a checklist are in [how to schedule Telegram channel posts](/blog/how-to-schedule-telegram-channel-posts).
-
-If the same news also goes to Bluesky, Discord or your blog, a tool saves the copying. We make [PostMovo](/channels/telegram), where a Telegram channel is one of three channels on [the Free plan](/pricing). It publishes and plans. It does not read Telegram, so comments, reactions and views stay in the app.
 
 ## Mistakes to avoid
 

@@ -1,4 +1,4 @@
-The fediverse is a group of social networks that can talk to each other. You have an account on one server, for example a Mastodon server, and from there you can follow and answer people on thousands of other servers, even if they use a different app.
+The fediverse is a group of social networks that can talk to each other. You have an account on one server, for example a Mastodon server, and from there you can follow and answer people on thousands of other servers, even if they use a different app. For a business it is one more place to be read, and with PostMovo your posts reach it from the same calendar as Instagram or LinkedIn.
 
 Email works the same way. A Gmail user can write to an Outlook user, and nobody finds that strange. The fediverse does this for posts, photos, videos and discussions. The word is short for "federated universe".
 
@@ -27,6 +27,19 @@ Each app looks like a network you may know already.
 The numbers are from [FediDB](https://fedidb.com/software), read on December 23, 2026. It counts about 1.05 million active users per month in total on about 35,700 servers. Treat them as estimates. [Mastodon's own count](https://api.joinmastodon.org/statistics) gives about 701,000 active users for the same day, because each counter knows different servers.
 
 Websites can join as well. With the free [ActivityPub plugin](https://wordpress.org/plugins/activitypub/), a WordPress blog gets its own address, and people can follow it from Mastodon. [Ghost](https://ghost.org/help/social-web/) has this built in.
+
+## Try it for a month next to your other networks
+
+You do not need a second routine for the fediverse. Send it a version of what you already write:
+
+1. Open an account on a Mastodon server. [The steps are below](#how-to-start-on-the-fediverse).
+2. In PostMovo, choose **+** beside **Channels**, pick [Mastodon](/channels/mastodon) and enter the address of your server. [Pixelfed](/channels/pixelfed), [PeerTube](/channels/peertube), [Lemmy](/channels/lemmy) and [PieFed](/channels/piefed) connect the same way.
+3. Choose **New**, tick Mastodon next to your usual channels and write the post.
+4. Open the Mastodon tab and turn off **Shared content**. Shorten the text to 500 characters, add two to five hashtags and describe the picture.
+5. Choose **Add to Queue**. Three posts a week are enough.
+6. Answer the replies in [Community](/features/community), and compare the month in [Insights](/features/insights).
+
+[Add Mastodon to your calendar for free](https://app.postmovo.com/register)
 
 ## Is Threads part of the fediverse?
 
@@ -93,7 +106,7 @@ Here is a cheap test. Search Mastodon for three hashtags your customers would us
 
 Yes. Mastodon servers can hold scheduled posts, and several apps show that function. The steps are in [how to schedule Mastodon posts](/blog/how-to-schedule-mastodon-posts).
 
-If you also post on YouTube, Telegram or Bluesky, one calendar for everything is easier. We make [PostMovo](/channels), which connects to Mastodon, Pixelfed, PeerTube, Lemmy and PieFed, and [the Free plan](/pricing) covers three channels. Its limits: it publishes and shows you comments, but it is not an app for reading your timeline. Lemmy servers with the new version 4 interface do not work with it yet. Other tools you can run yourself are in [open source social media schedulers](/blog/open-source-social-media-schedulers).
+PostMovo plans posts for Mastodon, Pixelfed, PeerTube, Lemmy and PieFed next to [your other networks](/channels), and [the Free plan](/pricing) covers three channels. Its code is [open source](https://github.com/crazyniu/postmovo), which matters to many people in the fediverse. Lemmy servers with the new version 4 interface do not work with it yet.
 
 ## Frequently asked questions
 

@@ -1,87 +1,95 @@
-You can schedule posts on X without any extra tool: write the post in the browser, click the calendar icon, choose a time, confirm. It is free. Threads and polls are the exceptions, and that is where people start to look for something else.
+To schedule a post on X, write it at x.com, click the calendar icon below the text, choose a time and confirm. It is free, and the phone apps have the icon since late 2026. A thread, a poll or a post over 280 characters cannot be scheduled there. PostMovo schedules all three, from $5 per channel a month, and sends the same text to Bluesky, Threads or Mastodon.
 
-This guide covers the steps on the web and on the phone, where your scheduled posts are kept, what X does not let you schedule, and why so many tools charge extra for X.
-
-## How to schedule a post on X in the browser
+## Schedule a post on X in the browser
 
 1. Go to x.com, sign in and open the composer.
 2. Write your post and add a picture or video if you want one.
 3. Click the calendar icon below the text.
 4. Choose the date and time. Look at the time zone shown there.
-5. Click Confirm, then Schedule.
+5. Click **Confirm**, then **Schedule**.
 
 X describes the same steps in [its help pages](https://help.x.com/en/using-x/how-to-post). You can plan up to 18 months ahead, according to several current guides. X itself does not publish the number.
 
-## Can you schedule posts in the X app?
+## Schedule a post in the X app
 
-Yes, since recently. For years this only worked in a browser. The iPhone app got scheduling in September 2026 and Android followed in late November, in stages. If you see no calendar icon in the composer, update the app. If it is still missing, open x.com in your phone's browser.
+For years this only worked in a browser. The iPhone app got scheduling in September 2026 and Android followed in late November, in stages. If you see no calendar icon in the composer, update the app. If it is still missing, open x.com in your phone's browser.
 
-## Where to find, change or delete scheduled posts
+## Find, change or delete scheduled posts
 
-1. Open the composer and choose Drafts, or Unsent posts, depending on the version.
-2. Go to the Scheduled tab. All waiting posts are listed there with their times.
+1. Open the composer and choose **Drafts**, or **Unsent posts**, depending on the version.
+2. Go to the **Scheduled** tab. All waiting posts are listed there with their times.
 3. Click a post to change its text or its time.
-4. To delete, choose Edit, select the posts and delete them.
+4. To delete, choose **Edit**, select the posts and delete them.
 
-People often look for these posts on their profile. They are not there, because nobody can see them yet.
+They are not on your profile, because nobody can see them before their time.
 
 ## What you can and cannot schedule
 
-| Type                              | In X's normal composer | Note                                            |
-| --------------------------------- | ---------------------- | ----------------------------------------------- |
-| Post with text, pictures or video | Yes                    | Free                                            |
-| Quote post                        | In the browser         | Not in the app, as far as current guides report |
-| Thread                            | No                     | Needs a tool                                    |
-| Poll                              | No                     |                                                 |
-| Long post over 280 characters     | No                     | X says longer posts cannot be scheduled yet     |
+| Type                              | In X's own composer | Note                                                                                                      |
+| --------------------------------- | ------------------- | --------------------------------------------------------------------------------------------------------- |
+| Post with text, pictures or video | Yes                 | Free                                                                                                      |
+| Quote post                        | In the browser      | Not in the app, as far as current guides report                                                           |
+| Thread                            | No                  | PostMovo does it, see [how to schedule a thread](/blog/how-to-schedule-a-thread-on-x-threads-and-bluesky) |
+| Poll                              | No                  | PostMovo does it, with two to four answers                                                                |
+| Long post over 280 characters     | No                  | X says longer posts cannot be scheduled yet                                                               |
 
-The point about long posts surprises many subscribers. X Premium lets you write far more than 280 characters, but [X's own page](https://help.x.com/en/using-x/x-premium-how-to) says that you have to publish them right away.
+The last row surprises many subscribers. X Premium lets you write far more than 280 characters, but [X's own page](https://help.x.com/en/using-x/x-premium-how-to) says that you have to publish those posts right away. In PostMovo the longer limit applies when the account you connect has a subscription.
 
-For threads there is a separate guide: [how to schedule a thread on X, Threads and Bluesky](/blog/how-to-schedule-a-thread-on-x-threads-and-bluesky).
+## Queue posts, polls and threads with PostMovo
 
-## When a scheduling tool makes sense
+X's calendar icon is made for one post at a time. In PostMovo you set your hours once, and every new post takes the next free one.
 
-X's own scheduler is good enough if you use one account and write single posts. A tool earns its place when
+1. Choose **+** beside **Channels** and connect [X](/channels/x). X belongs to the paid plans, for the reason explained below. The 14-day Team trial includes it and asks for no card.
+2. Open the gear beside its name and set the posting times, for example weekdays at 9:00 and 5 PM.
+3. Choose **New** and write the post. Add up to four pictures or one video. The counter treats every link as 23 characters, as X does.
+4. For a thread, choose **Add post** under the text and write the next part. All parts go out together, in order.
+5. In the X tab you can add a **Poll**, choose **Who can reply**, tag people in a picture, or mark a **Paid partnership**.
+6. Choose **Add to Queue**, or **Custom time** in the menu beside it for a launch.
 
-- you schedule threads
-- the same idea also goes to Bluesky, Threads or LinkedIn
-- you run several accounts, or several people write
-- you want fixed posting times, so that a new post simply takes the next free one
-- you want to see posts and results for all networks in one calendar
+Text written for X fits the other short networks almost unchanged. Add [Bluesky](/channels/bluesky), [Threads](/channels/threads) or [Mastodon](/channels/mastodon) to the same draft: 280 characters are fewer than Bluesky's 300 and the 500 of the other two. Replies from all four arrive in [Community](/features/community).
+
+{{status:x,threads}}
+
+[Try the X queue free for 14 days](https://app.postmovo.com/register)
+
+If someone has to read the posts first, or several people write, that is a case for [approvals](/features/collaborate) on the Team plan.
 
 ## Why tools charge extra for X
 
 Other networks let approved apps publish at no cost. X charges per request. [The price list for its API](https://docs.x.com/x-api/getting-started/pricing) names $0.015 for creating a post and $0.20 for a post that contains a link.
 
-That sounds small until you count. Thirty posts with a link in a month cost the tool about six dollars, for one account. This is why several schedulers leave X out of their free plan or sell it separately. PostMovo does the same: X channels belong to the paid plans, not to the Free one.
+That sounds small until you count. Thirty posts with a link in a month cost the tool about six dollars, for one account. This is why several schedulers leave X out of their free plan or sell it separately. PostMovo does the same: no X on Free, and [paid plans](/pricing) from $5 per channel a month, billed yearly.
 
-> **Tip:** X is not open in PostMovo at the time of writing. [The X page](/channels/x) shows the current state. YouTube, Bluesky, Mastodon and [more networks](/channels) can be connected today.
-
-It also explains a piece of practical advice: if your point works without the link, leave the link out and put it in your profile or in a reply.
+X's own scheduler costs nothing and handles single posts. PostMovo pays off as soon as you write threads and polls, run a second account, or want the same thought on LinkedIn and Threads as well.
 
 ## Before you schedule
 
 - **Count to 280.** Every link counts as 23 characters, whatever its length. Emoji count as two. [All limits are here](/blog/social-media-character-limits).
-- **Check the picture.** 1600 × 900 for a wide picture is a safe choice. See [the size table](/blog/social-media-image-sizes).
-- **Read it as a stranger.** Words like “today” and “just now” go wrong when a post waits for a week.
-- **Tag at most two hashtags**, which is X's own advice.
+- **Check the picture.** 1600 × 900 is a safe choice for a wide picture. See [the size table](/blog/social-media-image-sizes).
+- **Read it as a stranger.** Words like "today" and "just now" go wrong when a post waits for a week.
+- **Use two hashtags at most,** which is X's own advice.
 - **Be there.** Pick a time when you can answer the first replies.
 
-## How many posts, and when?
+## A week of posts in half an hour
 
-A good start is three or four posts a week plus replies to other people. On X, small accounts often find more new readers through replies than through posts, and a good reply cannot be planned ahead. So let the posts run by themselves and spend the time you save on conversation.
+A good start is three or four posts a week plus replies to other people. Small accounts often find more new readers through replies than through posts, and a good reply cannot be planned ahead. So write the posts in one sitting and spend the week on conversation.
 
-For the hour, [test your own account](/blog/find-your-best-time-to-post) and ignore the charts.
+| Day       | Post on X                                                | On Bluesky and Threads                       |
+| --------- | -------------------------------------------------------- | -------------------------------------------- |
+| Monday    | One thing you learned last week                          | Same text                                    |
+| Wednesday | A picture of your work, with one sentence                | Same text, with a description of the picture |
+| Thursday  | An opinion as a thread, with the argument in three parts | Same thread                                  |
+| Friday    | A poll or a question you would like answered             | The question as text                         |
+
+Four drafts, and the week is done. For the hour, [test your own account](/blog/find-your-best-time-to-post) and ignore the charts.
 
 ## If a scheduled post did not go out
 
-- **You were signed out or changed your password.** Tools need to be reconnected after that.
 - **The account is restricted.** Look for a notice from X when you sign in.
 - **The text is a duplicate.** X blocks a post that repeats a recent one word for word.
 - **The video is too long or too large** for your account type.
 - **The time zone was wrong.** The post did go out, at 3 in the morning.
-
-With a scheduling tool, look at the failed post there. A good one tells you the reason and lets you try again.
+- **You used a tool and changed your password.** Connect the account again, then retry the post there.
 
 ## Frequently asked questions
 
@@ -95,7 +103,7 @@ No. Normal posts can be scheduled with a free account.
 
 ### Can you schedule a thread on X?
 
-Not in the normal composer. You need a scheduling tool that supports threads on X.
+Not in X's own composer. In PostMovo you write the parts below each other with **Add post**, and they go out together at the planned time. X is part of the paid plans and of the 14-day trial.
 
 ### Do scheduled posts get less reach?
 

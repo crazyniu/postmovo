@@ -1,6 +1,4 @@
-To get more views on YouTube Shorts, work on the first second. Most people meet a Short in the feed, where they stay or swipe before they have read anything. YouTube ranks Shorts by how many people chose to stay, how long they watched, and whether they enjoyed it.
-
-A view itself has become easy to get. Since 2025, a Short counts one every time it starts to play. So the better question is how many people stayed, and this guide shows where to see that and how to improve it in four weeks.
+To get more views on YouTube Shorts, work on the first second. Most people meet a Short in the feed, where they stay or swipe before they have read anything. YouTube ranks Shorts by how many people chose to stay, how long they watched, and whether they enjoyed it. Test openings for four weeks, three Shorts a week. PostMovo keeps the twelve Shorts of the test on fixed days, so nothing but the opening changes.
 
 ## How a Short view is counted
 
@@ -34,6 +32,33 @@ Say you run a bakery. "Hi everyone, today I want to talk about sourdough" gives 
 
 > **Tip:** YouTube's mobile app offers a **Get feedback** button when you upload a Short. It comments on things like hook and pacing. Treat it as a second opinion, not as a ranking score.
 
+## A four-week test plan
+
+Change one thing at a time. Otherwise you will not know what helped. Three Shorts a week is enough.
+
+| Week | What you change                                          | What stays the same     | What you compare                  |
+| ---- | -------------------------------------------------------- | ----------------------- | --------------------------------- |
+| 1    | Nothing. Post three Shorts as usual                      | Topic, length, style    | Your starting numbers             |
+| 2    | The opening: start with the result or the action         | Topic and length        | Stayed to watch                   |
+| 3    | The length: tell the same kind of story in half the time | Topic and best opening  | Average percentage viewed         |
+| 4    | The topic: three Shorts on the topic that did best       | Best opening and length | Engaged views and new subscribers |
+
+Wait at least a week before you compare a Short, because numbers take time to settle. Twelve Shorts are a small sample, so look for big differences and ignore small ones.
+
+### Run the test from a queue
+
+A test fails most often because week three is busy. So film two weeks at once and let a queue keep the days:
+
+1. In PostMovo, choose **+** beside **Channels** and connect [YouTube](/channels/youtube). With the gear beside its name, set three posting times, for example Monday, Wednesday and Friday at 5 PM.
+2. Open **Create** and make a card for each of the twelve Shorts. Write the first second on it: what people see and read.
+3. When a clip is cut, open its card, choose **Create post**, attach it and write the title.
+4. Give the post a tag for its week, such as `test-opening`, and choose **Add to Queue**.
+5. After four weeks, open [Insights](/features/insights), filter by a tag and select **Views** to sort. Take "Stayed to watch" from YouTube Studio, and write both next to the first second.
+
+[Queue your first six test Shorts for free](https://app.postmovo.com/register)
+
+The Free plan of PostMovo holds 10 scheduled Shorts. [YouTube Studio](/blog/how-to-schedule-youtube-videos-and-shorts) schedules them as well, one date at a time.
+
 ## Hold them to the end
 
 Average percentage viewed is one of the signals YouTube [names for ranking](https://support.google.com/youtube/answer/11914225?hl=en&co=YOUTUBE._YTVideoType%3Dshorts). Shorter is an easy way to raise it, but only if nothing is missing.
@@ -63,21 +88,6 @@ Links in a Short's description and comments [cannot be clicked](https://support.
 3. Choose **Related video**, pick a public or unlisted video, and save.
 
 You need [access to advanced features](https://support.google.com/youtube/answer/14075157) for this. YouTube's own [guide to related videos](https://blog.youtube/creator-and-artist-stories/youtube-related-videos-traffic-guide/) advises linking a video that continues the same topic, mentioning it in the last five seconds, and answering the promise in the first five to ten seconds of the long video. It also warns that many Shorts viewers never click a long one. If you cut Shorts from long videos, see [one long video, many short ones](/blog/one-long-video-many-short-ones).
-
-## A four-week test plan
-
-Change one thing at a time. Otherwise you will not know what helped. Three Shorts a week is enough.
-
-| Week | What you change                                          | What stays the same     | What you compare                  |
-| ---- | -------------------------------------------------------- | ----------------------- | --------------------------------- |
-| 1    | Nothing. Post three Shorts as usual                      | Topic, length, style    | Your starting numbers             |
-| 2    | The opening: start with the result or the action         | Topic and length        | Stayed to watch                   |
-| 3    | The length: tell the same kind of story in half the time | Topic and best opening  | Average percentage viewed         |
-| 4    | The topic: three Shorts on the topic that did best       | Best opening and length | Engaged views and new subscribers |
-
-Wait at least a week before you compare a Short, because numbers take time to settle. Write the results in one table, with a note on what the first second showed. Twelve Shorts are a small sample, so look for big differences and ignore small ones.
-
-It helps to film in batches, so that a busy week does not break the test. You can [schedule Shorts in YouTube Studio](/blog/how-to-schedule-youtube-videos-and-shorts) for free. We make PostMovo, which [publishes Shorts to YouTube](/channels/youtube) at the time you set, next to your other channels, and lets you keep the test ideas on a board. It has no feature that finds the best time to post. YouTube says the publish time is not known to matter in the long term anyway.
 
 ## What will not help
 

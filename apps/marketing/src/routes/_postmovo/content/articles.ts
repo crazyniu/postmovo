@@ -9,6 +9,7 @@ import {
 	postmovoPosts
 } from '@openpost/social-images/postmovo-site';
 import type { Block, Rich } from './blocks';
+import { channelStatus } from './channel-status';
 import { parseArticle } from './markdown';
 
 const blogFiles = import.meta.glob<string>('./blog/*.md', {
@@ -52,7 +53,8 @@ function body(
 	if (known) return known;
 	const markdown = Object.entries(files).find(([key]) => key === path)?.[1];
 	if (markdown === undefined) return undefined;
-	const blocks = parseArticle(unlinkWaiting(markdown), `${section}/${slug}.md`);
+	const source = `${section}/${slug}.md`;
+	const blocks = parseArticle(channelStatus(unlinkWaiting(markdown), source), source);
 	parsed.set(path, blocks);
 	return blocks;
 }

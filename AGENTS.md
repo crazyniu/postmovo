@@ -42,6 +42,7 @@ Load only the branch the task needs:
 | UI, visual, or user-facing copy changes                                 | `docs/specs/calm-ux.md`, `ux-consistency`, `DESIGN.md`; add `impeccable` for design critique    |
 | Public documentation structure, prose, examples, or images              | `documentation` and `unslop`; preserve complete tasks, useful images, and old routes            |
 | Public SEO, search discovery, or agent access audits                    | `openpost-seo`; verify live findings against the marketing and documentation source owners      |
+| Blog and news articles of the PostMovo site                             | `docs/development/postmovo-articles.md`: they exist to bring sign-ups; same rules for old ones  |
 | Interaction sounds                                                      | `cuelume`                                                                                       |
 | Repository ownership or an unfamiliar seam                              | `docs/agents/repository-map.md`, then confirm its paths and symbols with `rg`                   |
 | Go HTTP or OpenAPI work                                                 | `huma`; for TypeScript consumers, also use `openapi-typescript`                                 |

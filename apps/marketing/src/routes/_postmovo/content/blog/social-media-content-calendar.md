@@ -1,4 +1,4 @@
-If you decide what to post on the morning you post it, two things happen. You post less than you meant to, and what goes out is whatever was easiest that day. A social media content calendar fixes both: you decide once, ahead of time, and the week runs on what you planned. This guide shows how to build one from scratch, what belongs in it, how to keep it alive after the first month, and where a tool helps.
+If you decide what to post on the morning you post it, you post less than you meant to, and what goes out is whatever was easiest that day. A social media content calendar fixes both: you decide once, and the week runs on what you planned. It takes about an hour to build. In PostMovo the entry on the calendar is the post itself, so it also goes out on its own.
 
 ## What a social media content calendar is
 
@@ -27,11 +27,11 @@ Keep the entry small. The more fields you add, the sooner you stop filling them 
 
 ### 1. Decide what the calendar is for
 
-Write down one goal for the next three months and the channels that serve it. “More trial sign-ups from LinkedIn and YouTube” is a goal. “Be active on social media” is not. Two channels done well beat five done badly, so leave out any channel you cannot keep up.
+Write down one goal for the next three months and the channels that serve it. "More trial sign-ups from LinkedIn and YouTube" is a goal. "Be active on social media" is not. Two channels done well beat five done badly, so leave out any channel you cannot keep up.
 
 ### 2. Choose three to five themes
 
-Themes are the subjects you return to: product news, lessons from running the business, customer stories, behind the scenes, useful how-tos. They stop the calendar from filling up with one kind of post, and they make idea-finding easier, because “a customer story for Thursday” is a smaller question than “what shall I post”.
+Themes are the subjects you return to: product news, lessons from running the business, customer stories, behind the scenes, useful how-tos. They stop the calendar from filling up with one kind of post, and they make idea-finding easier, because "a customer story for Thursday" is a smaller question than "what shall I post".
 
 ### 3. Set a rhythm for each channel
 
@@ -47,11 +47,31 @@ Now look at the empty slots and fill them from a running list of ideas, one them
 
 ### 6. Write in batches and schedule
 
-Write all of next week’s posts in one sitting, then schedule them. Batching keeps your voice consistent and frees the other days. Give each network its own version of an idea instead of pasting one text everywhere. Our guide to [cross-posting without sounding like a robot](/blog/cross-post-without-sounding-like-a-robot) shows what to change for each network.
+Write all of next week's posts in one sitting, then schedule them. Batching keeps your voice consistent and frees the other days. Give each network its own version of an idea instead of pasting one text everywhere. Our guide to [cross-posting without sounding like a robot](/blog/cross-post-without-sounding-like-a-robot) shows what to change for each network.
 
 ### 7. Review once a month
 
 At the end of the month, look at what you published and how it did. Which theme earned the most replies? Which slot never worked? Drop one thing, keep one thing and try one new thing. A calendar that never changes stops matching your audience.
+
+## Set it up in PostMovo
+
+Steps three to seven have a fixed place in PostMovo, and the first setup takes about half an hour:
+
+1. Choose **+** beside **Channels** and connect the networks you decided on, for example [LinkedIn](/channels/linkedin) and [YouTube](/channels/youtube).
+2. Open the gear beside each channel, then **Posting times**, and enter your rhythm. You set it once.
+3. Open **Create** and put your ideas on [the board](/features/create), each with a tag for its theme. Save posts you repeat, such as a weekly update, under **Templates**.
+4. Open an idea, choose **Create post**, tick the channels, and give each its own text in its tab.
+5. Choose **Add to Queue** for normal posts, which take the channel's next free time. Choose **Custom time** for launches and events.
+6. Open [the calendar](/features/publish) by week or month and look for holes. Drag a post to another time, or drag a draft from the **No date** list onto an empty day.
+7. At the end of the month, open [Insights](/features/insights), filter by a theme's tag and see which one earned its place.
+
+{{status:linkedin}}
+
+[Build your content calendar for free](https://app.postmovo.com/register)
+
+The Free plan has the calendar, the queues and the board for three channels, with 10 scheduled posts on each. When a second person joins, a post can [wait for approval](/features/collaborate) on the Team plan.
+
+An AI assistant can do some of the routine. [Connected over MCP](/mcp), Claude or ChatGPT reads your calendar, points out a channel with nothing planned, and turns ideas from the board into drafts for the open slots.
 
 ## A sample week for a one-person company
 
@@ -71,28 +91,13 @@ Notice what is not there: no weekend posts, no daily posting on every channel, n
 
 ## Spreadsheet or scheduling tool?
 
-A spreadsheet is a fine place to start, and for planning alone it may be all you need. Use these columns:
+You can plan in a spreadsheet. Use these columns:
 
 ```text
 Date | Time | Channel | Format | Theme | Text | Media | Status | Owner
 ```
 
-The weakness of a spreadsheet is that it is only a plan. Someone still has to copy each post into each network at the right minute, and the sheet does not know whether that happened. A scheduling tool joins the plan and the publishing: the entry on the calendar is the post, and it goes out by itself. Move to a tool when the copying starts to cost you posts, when a second person joins, or when you want to see what was published next to what was planned.
-
-## How the calendar works in PostMovo
-
-PostMovo is built around this workflow, so each step above has a place.
-
-- **Ideas.** The board in [Create](/features/create) holds rough ideas with tags for your themes, and templates for posts you repeat, such as a weekly update.
-- **Rhythm.** Each channel has its own queue with posting times and a time zone. Add a post to the queue and it takes that channel’s next free time, so the rhythm from step three is set once.
-- **The calendar.** [Publish](/features/publish) shows the plan by day, week or month. Drag a post to a new time in the day and week views, in 15-minute steps. Drafts without a date wait at the side until you drag them onto a day.
-- **Versions.** One post can go to several channels, each with its own text, media and settings.
-- **Approval.** On the Team plan, [a post can wait for approval](/features/collaborate) before it goes out, which replaces the “can you look at this” messages.
-- **Review.** [Insights](/features/insights) shows views, engagement and followers for each post and channel, and exports a report you can read at your monthly review.
-
-An AI assistant can take over some of the routine. [Connected over MCP](/mcp), Claude, ChatGPT or another assistant can read your calendar, point out a channel with nothing planned, and turn items from your ideas board into drafts for the open slots. It drafts and you decide; nothing is scheduled unless you ask for it.
-
-> **Tip:** Today, YouTube, Discord, Bluesky, Mastodon and [more networks](/channels) are open to connect in PostMovo. The other networks open as each one approves our app. You can plan and draft for the channels you have and add the rest as they open.
+The weakness of a spreadsheet is that it is only a plan. Someone still has to copy each post into each network at the right minute, and the sheet does not know whether that happened. In a scheduler such as PostMovo, plan and publishing are one thing: the entry on the calendar is the post, it goes out by itself, and afterwards the calendar shows what was sent. If you already have a sheet, move only the next two weeks over and start there.
 
 ## Mistakes to avoid
 
@@ -116,7 +121,7 @@ As often as you can sustain with posts you are happy to sign. A steady two or th
 
 ### Is a spreadsheet enough for a content calendar?
 
-For planning, yes. It stops being enough when copying posts into each network by hand starts to slip, or when several people need to see what is approved and what has gone out.
+For planning only. It does not publish anything, so every post still has to be copied into each network by hand. A calendar in a scheduler plans and publishes, and it is free for three channels in PostMovo.
 
 ### What is the difference between a content calendar and a content strategy?
 
