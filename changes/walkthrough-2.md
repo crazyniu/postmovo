@@ -1,0 +1,4 @@
+### Fixed
+
+- A workspace or organization with posts scheduled for later can be deleted; only a post that is being published or is about to be holds the deletion back.
+- Deleting an account that has no workspace ends on the "Your account was deleted" page instead of the sign-in page, and the review no longer lists zeros.

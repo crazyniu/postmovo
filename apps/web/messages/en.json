@@ -784,7 +784,7 @@
 	"settings_delete_loading": "Checking impact…",
 	"settings_delete_dialog_title": "Permanently delete your account?",
 	"settings_delete_dialog_description": "This cannot be undone. Review what will be deleted, then confirm your email and password.",
-	"settings_delete_impact": "Deletion includes {workspaces} workspaces, {accounts} connected accounts, {publications} posts, and {media} media records.",
+	"settings_delete_impact": "This deletes your workspaces ({workspaces}), connected accounts ({accounts}), posts ({publications}) and media files ({media}).",
 	"settings_delete_blockers": "Resolve these blockers before deleting your account:",
 	"settings_delete_transfers": "Shared organization ownership will be transferred before deletion:",
 	"settings_delete_transfer_item": "{organization} will be transferred to {email}.",
