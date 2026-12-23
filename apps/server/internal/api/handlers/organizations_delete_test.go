@@ -95,7 +95,6 @@ func TestOrganizationDeletionPreviewEnumeratesImpactAndAllBlockers(t *testing.T)
 	blocked := jsonRequest(t, server.echo, http.MethodDelete, "/api/v1/organizations/org-1", map[string]any{"confirm_name": "PostMovo Studio", "current_password": "current-password-123"}, "web-token")
 	require.Equal(t, http.StatusConflict, blocked.Code, blocked.Body.String())
 	require.Equal(t, 1, countRows[models.Organization](t, server.db, "id = ?", "org-1"))
-
 }
 
 func TestOrganizationDeletionRequiresCurrentOwnerExactNameAndRecentAuthentication(t *testing.T) {

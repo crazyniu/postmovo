@@ -549,7 +549,7 @@ func (s *Service) scheduleReposts(ctx context.Context, renditionID string) {
 	}
 }
 
-func (s *Service) recordPublishedPost(ctx context.Context, workspaceID, operationID string) {
+func (s *Service) recordPublishedPost(ctx context.Context, workspaceID string) {
 	if s.quota != nil {
 		policy, err := s.providerUsagePolicy(ctx, s.db, workspaceID, entitlements.LimitPublishedPostsMonthly)
 		if err != nil {

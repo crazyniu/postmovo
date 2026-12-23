@@ -65,7 +65,7 @@ func (s *Service) Project(ctx context.Context, input Input) (Projection, error) 
 	if len(projection.Steps) == 0 {
 		return projection, nil
 	}
-	return s.withNextAction(ctx, projection, input)
+	return withNextAction(projection, input), nil
 }
 
 func (s *Service) loadState(ctx context.Context, input Input) (state, error) {
@@ -122,9 +122,9 @@ func newProjection(state state, input Input) Projection {
 	return projection
 }
 
-func (s *Service) withNextAction(ctx context.Context, projection Projection, input Input) (Projection, error) {
+func withNextAction(projection Projection, input Input) Projection {
 	if projection.Activated {
-		return projection, nil
+		return projection
 	}
 	for _, step := range projection.Steps {
 		if step.Completed {
@@ -150,7 +150,7 @@ func (s *Service) withNextAction(ctx context.Context, projection Projection, inp
 		break
 	}
 	projection.Visible = projection.NextAction != ""
-	return projection, nil
+	return projection
 }
 
 func (s *Service) exists(ctx context.Context, model any, where string, values ...any) (bool, error) {

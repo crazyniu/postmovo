@@ -734,10 +734,7 @@ func (c *Config) validateProxyAuthentication() error {
 	if c.ProxyAuthSecret == "" {
 		return nil
 	}
-	if err := secretError("OPENPOST_PROXY_AUTH_SECRET", c.ProxyAuthSecret); err != nil {
-		return err
-	}
-	return nil
+	return secretError("OPENPOST_PROXY_AUTH_SECRET", c.ProxyAuthSecret)
 }
 
 func (c *Config) ValidateEncryptionKeyring() error {

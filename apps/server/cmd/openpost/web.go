@@ -258,23 +258,19 @@ func registerSpaRoutesWithProfileMetadataAndMatcher(
 	publicProfilesEnabled bool,
 	routes spaRouteMatcher,
 ) {
-	writeHTML := func(c echo.Context, data []byte, status int, indexable bool) error {
-		return writeHTMLStatusResponse(c, data, status, indexable)
-	}
-
 	publicProfileHandler := func(c echo.Context) error {
 		indexData, _ := fs.ReadFile(webFS, "index.html")
 		if !publicProfilesEnabled {
-			return writeHTML(c, renderPublicProfileHTML(indexData, nil, publicURL), http.StatusNotFound, false)
+			return writeHTMLStatusResponse(c, renderPublicProfileHTML(indexData, nil, publicURL), http.StatusNotFound, false)
 		}
 		metadata, found, err := loadPublicProfilePageMetadata(c.Request().Context(), db, c.Param("username"))
 		if err != nil {
-			return writeHTML(c, renderPublicProfileHTML(indexData, nil, publicURL), http.StatusServiceUnavailable, false)
+			return writeHTMLStatusResponse(c, renderPublicProfileHTML(indexData, nil, publicURL), http.StatusServiceUnavailable, false)
 		}
 		if !found {
-			return writeHTML(c, renderPublicProfileHTML(indexData, nil, publicURL), http.StatusNotFound, false)
+			return writeHTMLStatusResponse(c, renderPublicProfileHTML(indexData, nil, publicURL), http.StatusNotFound, false)
 		}
-		return writeHTML(c, renderPublicProfileHTML(indexData, &metadata, publicURL), http.StatusOK, true)
+		return writeHTMLStatusResponse(c, renderPublicProfileHTML(indexData, &metadata, publicURL), http.StatusOK, true)
 	}
 	e.Match([]string{http.MethodGet, http.MethodHead}, "/u/:username", publicProfileHandler)
 
@@ -311,7 +307,7 @@ func (h spaRequestHandler) serve(c echo.Context) error {
 	}
 	if path.Ext(relPath) == ".html" {
 		if data, err := fs.ReadFile(h.webFS, relPath); err == nil {
-			return h.writeHTML(c, data)
+			return h.writeHTMLStatusResponse(c, data)
 		}
 	}
 	return h.servePath(c, reqPath, relPath)
@@ -321,7 +317,7 @@ func (h spaRequestHandler) servePath(c echo.Context, reqPath, relPath string) er
 	htmlFile := relPath + ".html"
 	if _, err := fs.Stat(h.webFS, htmlFile); err == nil {
 		data, _ := fs.ReadFile(h.webFS, htmlFile)
-		return h.writeHTML(c, data)
+		return h.writeHTMLStatusResponse(c, data)
 	}
 
 	info, err := fs.Stat(h.webFS, relPath)
@@ -346,12 +342,12 @@ func (h spaRequestHandler) serveExistingPath(
 	indexPath := relPath + "/index.html"
 	if _, err := fs.Stat(h.webFS, indexPath); err == nil {
 		indexData, _ := fs.ReadFile(h.webFS, indexPath)
-		return h.writeHTML(c, indexData)
+		return h.writeHTMLStatusResponse(c, indexData)
 	}
 	return h.writeFallback(c, reqPath)
 }
 
-func (h spaRequestHandler) writeHTML(c echo.Context, data []byte) error {
+func (h spaRequestHandler) writeHTMLStatusResponse(c echo.Context, data []byte) error {
 	return writeHTMLResponse(c, data)
 }
 
