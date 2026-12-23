@@ -59,7 +59,7 @@
 		{
 			icon: KeyRound,
 			title: 'Stays in your account',
-			text: 'The connection signs in with your own PostMovo account, with read-only or full access.'
+			text: 'The connection signs in with your own PostMovo account, for one workspace or all of them.'
 		}
 	];
 
@@ -93,7 +93,7 @@
 		{
 			icon: Eye,
 			title: 'Read-only or full access',
-			text: 'Choose mcp:read to review schedules and results, or mcp:full to create, schedule and publish.'
+			text: 'Your client asks for mcp:read to review schedules and results, or mcp:full to create, schedule and publish. The sign-in page shows which.'
 		},
 		{
 			icon: ShieldCheck,
@@ -149,7 +149,7 @@
 		{
 			question: 'What access does my assistant get?',
 			answer: [
-				'You choose when you sign in: read-only access (mcp:read) to review schedules and results, or full access (mcp:full) to create, schedule and publish. You can revoke access from PostMovo at any time.'
+				'The sign-in page shows it before you allow it: read-only access (mcp:read) to review schedules and results, or full access (mcp:full) to create, schedule and publish. A client that asks for neither gets full access, so set mcp:read in its configuration when it should only look. You can limit the connection to one workspace and revoke it from PostMovo at any time.'
 			]
 		},
 		{
@@ -278,14 +278,14 @@
 					<CodeBlock label="PostMovo MCP link" code={mcpUrl} />
 				</div>
 				<div class="pm-box pm-feature" use:reveal={{ delay: 100 }}>
-					<h3>Sign in and choose access</h3>
+					<h3>Sign in and allow access</h3>
 					<p>
-						Your client opens a PostMovo sign-in in the browser. Choose read-only or full access,
-						then ask “list my connected channels” to check the connection.
+						Your client opens a PostMovo sign-in in the browser. Pick the workspace, choose Allow
+						access, then ask “list my connected channels” to check the connection.
 					</p>
 					<ul class="pm-checklist">
 						<li><Check aria-hidden="true" />No API key to copy</li>
-						<li><Check aria-hidden="true" />Read-only or full access</li>
+						<li><Check aria-hidden="true" />One workspace or all of them</li>
 						<li><Check aria-hidden="true" />Revoke from PostMovo at any time</li>
 					</ul>
 				</div>
@@ -297,7 +297,7 @@
 					connector.
 				</li>
 				<li use:reveal={{ delay: 180 }}>
-					<span>3</span>Sign in to PostMovo when the client asks and choose your access.
+					<span>3</span>Sign in to PostMovo when the client asks and allow access.
 				</li>
 				<li use:reveal={{ delay: 270 }}>
 					<span>4</span>Ask your agent to post. Start with drafts.

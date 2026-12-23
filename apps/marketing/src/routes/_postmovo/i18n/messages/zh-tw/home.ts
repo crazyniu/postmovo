@@ -66,7 +66,7 @@ const home: typeof en = {
 	assistant: {
 		eyebrow: 'MCP · API · AI 代理',
 		title: '直接在 [AI 助理]裡規劃與發文',
-		text: '把 PostMovo 連結到 ChatGPT 或 Claude，用對話就能處理發文。連結時由你選擇唯讀或完整存取權限。',
+		text: '把 PostMovo 連結到 ChatGPT 或 Claude，用對話就能處理發文。連結時由你決定開放一個工作區或全部工作區。',
 		askLabel: '詢問：',
 		ask: '「這個月表現最好的貼文是哪些？」你的助理會從 PostMovo 讀取數據。',
 		planLabel: '規劃：',
@@ -125,7 +125,7 @@ const home: typeof en = {
 			{
 				question: 'ChatGPT 或 Claude 這類 AI 助理可以透過 PostMovo 發文嗎？',
 				answer: [
-					'可以。把一個 MCP URL（{mcpUrl}）加到你的助理裡，登入 PostMovo，再選擇唯讀或完整存取權限。之後助理就能列出你的頻道、起草貼文、排程發佈，並回報成效。'
+					'可以。把一個 MCP URL（{mcpUrl}）加到你的助理裡，登入 PostMovo，再允許它使用一個工作區或全部工作區。之後助理就能列出你的頻道、起草貼文、排程發佈，並回報成效。'
 				]
 			},
 			{

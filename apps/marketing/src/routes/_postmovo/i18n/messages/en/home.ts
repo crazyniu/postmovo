@@ -64,7 +64,7 @@ const home = {
 	assistant: {
 		eyebrow: 'MCP · API · Agents',
 		title: 'Plan and post [from your AI assistant]',
-		text: 'Connect PostMovo to ChatGPT or Claude and run your posting from a conversation. You choose read-only or full access when you connect.',
+		text: 'Connect PostMovo to ChatGPT or Claude and run your posting from a conversation. You allow one workspace or all of them when you connect.',
 		askLabel: 'Ask:',
 		ask: '“What were my top posts this month?” Your assistant reads the numbers from PostMovo.',
 		planLabel: 'Plan:',
@@ -125,7 +125,7 @@ const home = {
 			{
 				question: 'Can AI assistants like ChatGPT or Claude post through PostMovo?',
 				answer: [
-					'Yes. Add one MCP URL ({mcpUrl}) to your assistant, sign in to PostMovo, and choose read-only or full access. The assistant can then list your channels, draft posts, schedule them and report on results.'
+					'Yes. Add one MCP URL ({mcpUrl}) to your assistant, sign in to PostMovo, and allow one workspace or all of them. The assistant can then list your channels, draft posts, schedule them and report on results.'
 				]
 			},
 			{

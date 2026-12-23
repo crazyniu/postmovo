@@ -66,7 +66,7 @@ const home: typeof en = {
 	assistant: {
 		eyebrow: 'MCP · API · Agentes',
 		title: 'Planeje e publique [pelo seu assistente de IA]',
-		text: 'Conecte o PostMovo ao ChatGPT ou ao Claude e cuide das suas publicações em uma conversa. Ao conectar, você escolhe entre acesso somente leitura e acesso total.',
+		text: 'Conecte o PostMovo ao ChatGPT ou ao Claude e cuide das suas publicações em uma conversa. Ao conectar, você permite o acesso a um espaço de trabalho ou a todos.',
 		askLabel: 'Pergunte:',
 		ask: '“Quais foram meus melhores posts deste mês?” Seu assistente busca os números no PostMovo.',
 		planLabel: 'Planeje:',
@@ -126,7 +126,7 @@ const home: typeof en = {
 			{
 				question: 'Assistentes de IA como o ChatGPT ou o Claude podem publicar pelo PostMovo?',
 				answer: [
-					'Sim. Adicione uma URL de MCP ({mcpUrl}) ao seu assistente, entre no PostMovo e escolha entre acesso somente leitura e acesso total. A partir daí, o assistente pode listar seus canais, criar rascunhos de posts, agendá-los e informar os resultados.'
+					'Sim. Adicione uma URL de MCP ({mcpUrl}) ao seu assistente, entre no PostMovo e permita o acesso a um espaço de trabalho ou a todos. A partir daí, o assistente pode listar seus canais, criar rascunhos de posts, agendá-los e informar os resultados.'
 				]
 			},
 			{

@@ -24,6 +24,7 @@ const formats = repo('apps/docs/content/docs/guides/media-limits.mdx')
 		most: Number(attachments.split('–')[1]),
 		images: types.includes('image/'),
 		video: types.includes('video/'),
+		types: types.split(', '),
 		bytes: cell(bytes),
 		seconds: cell(seconds)
 	}));
@@ -32,6 +33,17 @@ const formats = repo('apps/docs/content/docs/guides/media-limits.mdx')
 const guideNames = new Map([
 	['googlebusiness', 'Google Business'],
 	['devto', 'DEV']
+]);
+
+const fileNames = new Map([
+	['image/jpeg', 'JPEG'],
+	['image/png', 'PNG'],
+	['image/webp', 'WebP'],
+	['image/gif', 'GIF'],
+	['video/mp4', 'MP4'],
+	['video/quicktime', 'MOV'],
+	['video/webm', 'WebM'],
+	['video/x-matroska', 'MKV']
 ]);
 
 describe('channel limits', () => {
@@ -51,7 +63,16 @@ describe('channel limits', () => {
 			);
 			const limits = channelLimits.get(slug);
 			const most = Math.max(0, ...rows.filter((row) => row.images).map((row) => row.most));
-			expect(limits?.images ?? 0, `${slug} images`).toBe(most);
+			expect(limits?.images?.most ?? 0, `${slug} images`).toBe(most);
+
+			// The files any of the channel's formats takes, in the order of `fileNames`.
+			const files = (kind: string) =>
+				[...fileNames]
+					.filter(([type]) => type.startsWith(kind) && rows.some((row) => row.types.includes(type)))
+					.map(([, name]) => name)
+					.join(', ');
+			expect(limits?.images?.files ?? '', `${slug} image files`).toBe(files('image/'));
+			expect(limits?.video?.files ?? '', `${slug} video files`).toBe(files('video/'));
 
 			const videos = rows.filter((row) => row.video);
 			expect(limits?.video !== undefined, `${slug} video`).toBe(videos.length > 0);

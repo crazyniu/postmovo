@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import ChannelTile from './ChannelTile.svelte';
+	import { rest } from './motion';
 
 	// The hero band of the AI-agent pages: copy on the start side, art with floating channel
 	// tiles on the end side, all on a gradient of the page's accent colour.
@@ -55,7 +56,7 @@
 			<div class="pm-hstage-actions pm-enter" style:--i={4}>{@render actions()}</div>
 			{#if note}<div class="pm-hstage-note pm-enter" style:--i={5}>{@render note()}</div>{/if}
 		</div>
-		<div class="pm-hstage-art" aria-hidden="true">
+		<div class="pm-hstage-art" aria-hidden="true" use:rest>
 			<div class="pm-hstage-centre pm-enter" style:--i={2}>{@render art()}</div>
 			{#each tiles as tile, index (tile.platform)}
 				<span

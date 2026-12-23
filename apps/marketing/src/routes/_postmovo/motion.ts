@@ -6,7 +6,9 @@
 //   use:reveal                 fade and rise when the element scrolls into view, once
 //   use:reveal={{ delay: 80 }} the same, later; give siblings rising delays for a stagger
 //   use:play                   sets `data-armed` at once and `data-seen` when on screen, so a
-//                              component's own CSS can hold its first frame and then animate
+//                              component's own CSS can hold its first frame and then animate;
+//                              its loops rest while it is off screen
+//   use:rest                   the resting alone, for endless loops that need no first frame
 //   use:countUp                counts a number up to the one already written in the element
 //   use:demo                   sets `data-on` while a card is pointed at or focused (on a touch
 //                              screen: while it stands in the middle), so the sample screen
@@ -14,7 +16,8 @@
 //   cardLight()                once, in the layout: tells each `.pm-card` where the pointer is,
 //                              so the light on its edge follows it
 //
-// The CSS for `reveal` and the cards is in `site.css` (`.pm-reveal`, `.pm-card`).
+// The CSS for `reveal`, `rest` and the cards is in `site.css` (`.pm-reveal`, `[data-resting]`,
+// `.pm-card`).
 //
 // One rule for every hover here: the box that is pointed at never moves. A card that rises under
 // the pointer slips off it at its lower edge, drops back, is hit again, and shakes. Only what is
@@ -105,6 +108,23 @@ export function reveal(node: HTMLElement, options: RevealOptions = {}) {
 	};
 }
 
+let loops: IntersectionObserver | undefined;
+
+/** Pauses the CSS animations of an element and all in it while it is well off the screen. */
+export function rest(node: HTMLElement | SVGElement) {
+	if (reducedMotion()) return;
+	loops ??= new IntersectionObserver(
+		(entries) => {
+			for (const { target, isIntersecting } of entries) {
+				target.toggleAttribute('data-resting', !isIntersecting);
+			}
+		},
+		{ rootMargin: '120px' }
+	);
+	loops.observe(node);
+	return { destroy: () => loops?.unobserve(node) };
+}
+
 /**
  * Marks a sample screen `data-armed` now and `data-seen` once it is on screen. Its CSS holds the
  * first frame under `[data-armed]:not([data-seen])` and animates under `[data-seen]`.
@@ -116,7 +136,13 @@ export function play(node: HTMLElement | SVGElement, onSeen?: () => void) {
 		node.dataset.seen = '';
 		onSeen?.();
 	});
-	return { destroy: stop };
+	const resting = rest(node);
+	return {
+		destroy() {
+			stop();
+			resting?.destroy();
+		}
+	};
 }
 
 /**

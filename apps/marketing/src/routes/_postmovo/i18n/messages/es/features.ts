@@ -605,10 +605,10 @@ const features: typeof en = {
 			},
 			{
 				title: 'Los agentes redactan, las personas deciden',
-				body: 'Un agente de IA conectado mediante MCP puede preparar publicaciones para el equipo. Dale acceso de solo lectura o acceso completo, y revisa lo que escribe antes de que se publique nada.',
+				body: 'Un agente de IA conectado mediante MCP puede preparar publicaciones para el equipo. Dale acceso a un espacio de trabajo o a todos, y revisa lo que escribe antes de que se publique nada.',
 				points: [
 					'Agentes de IA mediante MCP',
-					'Acceso de solo lectura o completo',
+					'Un espacio de trabajo o todos',
 					'Revisión antes de publicar'
 				],
 				aside: {

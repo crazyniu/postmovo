@@ -66,7 +66,7 @@ const home: typeof en = {
 	assistant: {
 		eyebrow: 'MCP · API · Agenten',
 		title: 'Plane und poste [mit deinem KI-Assistenten]',
-		text: 'Verbinde PostMovo mit ChatGPT oder Claude und steuere deine Beiträge im Chat. Beim Verbinden wählst du zwischen Lesezugriff und Vollzugriff.',
+		text: 'Verbinde PostMovo mit ChatGPT oder Claude und steuere deine Beiträge im Chat. Beim Verbinden erlaubst du einen Workspace oder alle.',
 		askLabel: 'Fragen:',
 		ask: '„Welche Beiträge liefen diesen Monat am besten?“ Dein Assistent liest die Zahlen aus PostMovo.',
 		planLabel: 'Planen:',
@@ -126,7 +126,7 @@ const home: typeof en = {
 			{
 				question: 'Können KI-Assistenten wie ChatGPT oder Claude über PostMovo posten?',
 				answer: [
-					'Ja. Füge deinem Assistenten eine MCP-URL ({mcpUrl}) hinzu, melde dich bei PostMovo an und wähle Lesezugriff oder Vollzugriff. Danach kann der Assistent deine Kanäle auflisten, Beiträge entwerfen, sie einplanen und über die Ergebnisse berichten.'
+					'Ja. Füge deinem Assistenten eine MCP-URL ({mcpUrl}) hinzu, melde dich bei PostMovo an und erlaube einen Workspace oder alle. Danach kann der Assistent deine Kanäle auflisten, Beiträge entwerfen, sie einplanen und über die Ergebnisse berichten.'
 				]
 			},
 			{

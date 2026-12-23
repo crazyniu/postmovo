@@ -5,5 +5,5 @@
 </script>
 
 {#key data.agent.slug}
-	<AgentPage agent={data.agent} guides={data.guides} />
+	<AgentPage agent={data.agent} setup={data.setup} guides={data.guides} />
 {/key}

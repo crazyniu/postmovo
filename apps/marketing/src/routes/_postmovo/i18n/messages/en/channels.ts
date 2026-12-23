@@ -1,7 +1,8 @@
 // What the channels page (`/channels`, under `index`) and each channel's page
 // (`/channels/<slug>`, under `page`) say. Claim only what PostMovo does today.
 //
-// One set of sentences serves every channel page, so the channel is always a placeholder.
+// One set of sentences serves every channel page, so the channel is a placeholder in all of
+// them but `page.networks`, which holds each network's own facts.
 // Words in braces are filled in by the page; keep them as they are in every language:
 //   {name}         the channel's name, never translated (YouTube, X, Google Business)
 //   {formats}      what the channel publishes, as written in `pages.formats.*.title`
@@ -154,6 +155,125 @@ const channels = {
 			yes: 'Yes',
 			no: 'No',
 			all: 'All media limits'
+		},
+		// What differs from network to network: how an account is connected (after the first
+		// question's answer) and what to know about a post there (under the limits). Numbers stay
+		// out; they come from `channel-limits.ts`.
+		networks: {
+			facebook: {
+				connect: 'Sign in with Facebook and choose a Page you manage.',
+				rule: 'A post holds several photos or one video. A Story takes a single photo or video.'
+			},
+			instagram: {
+				connect:
+					'You need a Business or Creator account. Sign in with Instagram, or through Facebook if the account is linked to a Page.',
+				rule: 'A carousel can mix photos and videos. A Story goes out without a caption.'
+			},
+			threads: {
+				connect: 'Sign in with your Threads account.',
+				rule: 'An emoji counts as more than one character, and a longer text can go out as a thread.'
+			},
+			linkedin: {
+				connect: 'Sign in with LinkedIn and post to your profile or to a Page you manage.',
+				rule: 'Besides pictures and video, a post can carry a PDF, Word or PowerPoint document. The further posts of a thread appear as comments.'
+			},
+			bluesky: {
+				connect:
+					'Enter your handle and an app password, which you create in Bluesky under Settings › Privacy and security › App passwords.',
+				rule: 'A post holds either images or one video. An animated GIF is posted as a video.'
+			},
+			x: {
+				connect: 'Sign in with X. Publishing to X needs a paid PostMovo plan.',
+				rule: 'Every link counts the same, however long it is. X Premium accounts can write much longer posts.'
+			},
+			tiktok: {
+				connect: 'Sign in with a personal or business TikTok account.',
+				rule: 'A post is one video or a set of photos, never text alone.'
+			},
+			youtube: {
+				connect: 'Sign in with Google and choose the channel.',
+				rule: 'Every upload is one video with a title. Short upright or square videos go out as Shorts.'
+			},
+			googlebusiness: {
+				connect:
+					'Sign in with the Google account that manages the profile and choose the location.',
+				rule: 'An update can also be an offer or an event. Google reviews each one before it appears.'
+			},
+			pinterest: {
+				connect: 'Connect a Pinterest business account.',
+				rule: 'Every Pin goes to one of your boards, and a video Pin needs a cover picture.'
+			},
+			mastodon: {
+				connect: 'Enter the address of your server and sign in there.',
+				rule: 'Every link counts the same, however long it is. Your server can set limits of its own.'
+			},
+			discord: {
+				connect: 'Add the PostMovo bot to a server you manage, or paste a webhook address.',
+				rule: 'PostMovo only sends messages here; replies stay in Discord.'
+			},
+			telegram: {
+				connect:
+					'Add the PostMovo bot to your channel or group as an admin who may post, then send one command there.',
+				rule: 'The text under a picture or video has a shorter limit. What does not fit follows as a second message.'
+			},
+			tumblr: {
+				connect: 'Sign in with Tumblr. Posts go to your main blog unless you pick another one.',
+				rule: 'A post takes pictures or one video.'
+			},
+			wordpress: {
+				connect:
+					'Enter the address of your site, your user name and an application password from Users › Profile.',
+				rule: 'A post needs a title. Markdown becomes headings, lists and links.'
+			},
+			devto: {
+				connect: 'Paste an API key from Settings › Extensions on DEV.',
+				rule: 'An article needs a title and can have tags. Its cover is a link to a picture.'
+			},
+			hashnode: {
+				connect: 'Paste your access token. The blog needs Hashnode Pro.',
+				rule: 'An article needs a title and goes to the blog you choose.'
+			},
+			nostr: {
+				connect: 'Enter your private key. PostMovo keeps it encrypted.',
+				rule: 'A relay can set a shorter limit of its own.'
+			},
+			twitch: {
+				connect: 'Sign in with Twitch. PostMovo writes in the chat of your own channel.',
+				rule: 'A message is one line of text, without pictures.'
+			},
+			kick: {
+				connect: 'Sign in with Kick. PostMovo writes in the chat of your own channel.',
+				rule: 'A message is one line of text, without pictures.'
+			},
+			dribbble: {
+				connect: 'Sign in with Dribbble. Your account must be allowed to upload shots.',
+				rule: 'A shot is one picture in 4:3 with a title, and can have tags.'
+			},
+			whop: {
+				connect: 'Paste an API key from the Whop developer dashboard.',
+				rule: 'Every post goes to a forum you choose.'
+			},
+			listmonk: {
+				connect: 'Enter the address of your server and an API user from Admin › Users.',
+				rule: 'A campaign needs a subject and a list.'
+			},
+			pixelfed: {
+				connect: 'Enter the address of your server and sign in there.',
+				rule: 'A post is one photo or an album. Your server can set limits of its own.'
+			},
+			peertube: {
+				connect:
+					'Enter the address of your server, your user name and your password. PostMovo does not keep the password.',
+				rule: 'A video needs a title and a channel. It appears once your server has processed it.'
+			},
+			lemmy: {
+				connect: 'Enter the address of your server, your user name and your password.',
+				rule: 'Every post needs a title and a community, whose rules apply. It holds text, a link or one image.'
+			},
+			piefed: {
+				connect: 'Enter the address of your server, your user name and your password.',
+				rule: 'Every post needs a title and a community, whose rules apply. It holds text, a link or one image.'
+			}
 		},
 		band: {
 			title: 'Take the hassle out of {name}',

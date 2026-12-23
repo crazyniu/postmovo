@@ -8,7 +8,7 @@
 <script lang="ts">
 	import ChevronsRight from '@lucide/svelte/icons/chevrons-right';
 	import { fill, messages } from './i18n';
-	import { reveal } from './motion';
+	import { rest, reveal } from './motion';
 	import PlaneTrail from './PlaneTrail.svelte';
 	import { freeChannels, usd } from './pricing';
 	import { signupUrl } from './site';
@@ -62,7 +62,7 @@
 			{/if}
 		</div>
 		{#if image}
-			<img class="pm-cta-art" src={image} alt="" width="300" height="300" loading="lazy" />
+			<img class="pm-cta-art" src={image} alt="" width="300" height="300" loading="lazy" use:rest />
 		{:else}
 			<div class="pm-cta-end">
 				<PlaneTrail class="pm-cta-trail" />

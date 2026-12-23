@@ -510,6 +510,14 @@ html.landing .pm-enter {
 		transform: translate3d(3px, 0, 0);
 	}
 }
+/* Set by `use:rest` and `use:play` while the element is off screen. */
+[data-resting],
+[data-resting] *,
+[data-resting] *::before,
+[data-resting] *::after {
+	animation-play-state: paused !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.pm-site *,
 	.pm-site *::before,

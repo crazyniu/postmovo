@@ -591,8 +591,8 @@ const features = {
 			},
 			{
 				title: 'Agents draft, people decide',
-				body: 'An AI agent connected over MCP can prepare posts for the team. Give it read-only or full access, and review what it writes before anything is published.',
-				points: ['AI agents over MCP', 'Read-only or full access', 'Review before publishing'],
+				body: 'An AI agent connected over MCP can prepare posts for the team. Allow it one workspace or all of them, and review what it writes before anything is published.',
+				points: ['AI agents over MCP', 'One workspace or all of them', 'Review before publishing'],
 				aside: {
 					label: 'With an AI agent',
 					rows: [

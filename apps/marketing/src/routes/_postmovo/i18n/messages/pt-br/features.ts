@@ -603,10 +603,10 @@ const features: typeof en = {
 			},
 			{
 				title: 'Agentes rascunham, pessoas decidem',
-				body: 'Um agente de IA conectado via MCP pode preparar posts para a equipe. Dê a ele acesso somente leitura ou acesso total, e revise o que ele escrever antes de qualquer publicação.',
+				body: 'Um agente de IA conectado via MCP pode preparar posts para a equipe. Dê a ele acesso a um espaço de trabalho ou a todos, e revise o que ele escrever antes de qualquer publicação.',
 				points: [
 					'Agentes de IA via MCP',
-					'Acesso somente leitura ou total',
+					'Um espaço de trabalho ou todos',
 					'Revisão antes de publicar'
 				],
 				aside: {
