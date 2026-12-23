@@ -6,7 +6,7 @@
  * When either has changed by the time it settles, it writes nothing and
  * reports nothing: the next actor's library never sees an old actor's result.
  */
-import { downloadBlob } from '@openpost/editor-shared/download-blob';
+import { downloadBlob } from '#lib/download-blob.ts';
 import { goto } from '$app/navigation';
 import { client } from '#lib/api/client.ts';
 import { resolveAppPath } from '#lib/app-path.ts';

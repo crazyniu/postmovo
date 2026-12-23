@@ -43,7 +43,6 @@ type WorkspaceHandler struct {
 	audit                *auditprojection.Service
 	deletion             *workspacedeletion.Service
 	organizationDeletion *organizationdeletion.Service
-	hosted               bool
 	frontendURL          string
 	inviteLimiter        *ratelimit.Limiter
 }
@@ -57,13 +56,11 @@ func NewWorkspaceHandler(db *bun.DB, authenticator middleware.Authenticator, ent
 	if len(entitlement) > 0 && entitlement[0] != nil {
 		entitlementService = entitlement[0]
 	}
-	_, hosted := entitlementService.(*entitlements.SubscriptionService)
 	return &WorkspaceHandler{
 		db: db, auth: authenticator, entitlement: entitlementService,
 		team:          workspaceteam.NewService(db, entitlementService, nil),
 		setup:         setupprojection.NewService(db),
 		audit:         auditprojection.NewService(db),
-		hosted:        hosted,
 		inviteLimiter: ratelimit.New(),
 	}
 }
@@ -590,19 +587,19 @@ func lockOrganizationForWorkspaceCreation(ctx context.Context, tx bun.Tx, organi
 	return nil
 }
 
+// preferredOrganizationForNewWorkspace is the person's own organization, so a
+// request that names none counts against its plan instead of opening another
+// organization with a plan and a trial of its own.
 func (h *WorkspaceHandler) preferredOrganizationForNewWorkspace(ctx context.Context, userID string) (string, error) {
 	var organizationID string
 	err := h.db.NewSelect().
 		TableExpr("organizations AS o").
 		ColumnExpr("o.id").
 		Join("JOIN organization_members AS om ON om.organization_id = o.id").
-		Join("JOIN billing_subscriptions AS bs ON bs.organization_id = o.id").
 		Where("om.user_id = ?", userID).
-		Where("bs.provider IN (?)", bun.List(models.BillingGrantingProviders)).
 		Where("o.created_by = ?", userID).
 		Where("om.role IN (?)", bun.List([]string{models.OrganizationRoleOwner, models.OrganizationRoleAdmin})).
-		Where("LOWER(bs.status) IN (?)", bun.List([]string{"active", "trialing"})).
-		OrderExpr("bs.updated_at DESC").
+		OrderExpr("o.created_at ASC, o.id ASC").
 		Limit(1).
 		Scan(ctx, &organizationID)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -1162,7 +1159,7 @@ func (h *WorkspaceHandler) GetWorkspaceSetup(api huma.API) {
 			return nil, huma.Error500InternalServerError(errValidateWorkspaceAccess)
 		}
 		projection, err := h.setup.Project(ctx, setupprojection.Input{
-			WorkspaceID: input.PathID, UserID: userID, CanEdit: canEdit, CanManageWorkspace: canManageWorkspace, Hosted: h.hosted,
+			WorkspaceID: input.PathID, UserID: userID, CanEdit: canEdit, CanManageWorkspace: canManageWorkspace,
 		})
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, huma.Error404NotFound("workspace not found")

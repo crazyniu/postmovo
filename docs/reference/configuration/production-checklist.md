@@ -1,8 +1,7 @@
 # Production Checklist
 
 Use this page before putting a real OpenPost instance behind a public domain.
-It is operator-facing: product usage lives in [User Docs](https://postmovo.com/docs/guides/quickstart), while code
-changes live in [Developer Docs](../../development/index.md).
+It is for operators; how to use the product is in the [guides](https://postmovo.com/docs/guides/quickstart).
 
 ## Baseline
 

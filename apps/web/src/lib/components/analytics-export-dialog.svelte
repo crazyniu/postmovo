@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { downloadBlob } from '@openpost/editor-shared/download-blob';
+	import { downloadBlob } from '#lib/download-blob.ts';
 	import AsyncActionButton from '#lib/components/async-action-button.svelte';
 	import AccountPickerList from '#lib/components/account-picker/list.svelte';
 	import AccountPickerRow from '#lib/components/account-picker/row.svelte';

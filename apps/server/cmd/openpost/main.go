@@ -1025,9 +1025,6 @@ func main() {
 		plansHandler.RegisterWebhook(e)
 		invitationDeliveryService := workspaceteam.NewService(db, entitlementService, notificationService)
 		handlers.NewEmailDeliveryWebhookHandler(invitationDeliveryService, cfg.EmailDeliveryWebhookSecret).RegisterRoutes(e)
-		if err := registerE2EDeliveryProjection(e, db, authenticator, cfg.AppE2EDeliveryProjection); err != nil {
-			fatalfWithDiagnostics(diagnosticsReporter, "failed to configure E2E delivery projection: %v", err)
-		}
 
 		e.GET("/openapi.json", func(c echo.Context) error {
 			spec := api.OpenAPI()
@@ -1107,7 +1104,7 @@ func main() {
 			EmailVerificationService:  emailVerificationService,
 			EmailChangeService:        emailChangeService,
 			EmailVerificationRequired: cfg.EmailVerificationRequired,
-			PurchaseChoiceRequired:    cfg.Edition == config.EditionCloud || cfg.AppE2EHostedSignup,
+			PurchaseChoiceRequired:    cfg.Edition == config.EditionCloud,
 			PublicProfilesEnabled:     cfg.PublicProfilesEnabled,
 			AdminOnlyFeatures:         cfg.EffectiveAdminOnlyFeatures(),
 			AccountPolicy: handlers.AccountPolicy{

@@ -38,7 +38,6 @@ type Input struct {
 	UserID             string
 	CanEdit            bool
 	CanManageWorkspace bool
-	Hosted             bool
 }
 
 type Service struct {
@@ -47,7 +46,6 @@ type Service struct {
 
 type state struct {
 	workspace            models.Workspace
-	subscriptionComplete bool
 	destinationComplete  bool
 	compositionComplete  bool
 	publicationComplete  bool
@@ -76,22 +74,11 @@ func (s *Service) loadState(ctx context.Context, input Input) (state, error) {
 		return state{}, err
 	}
 
-	result := state{workspace: workspace, subscriptionComplete: !input.Hosted}
+	result := state{workspace: workspace}
 	var err error
 	result.organizationRole, err = s.organizationRole(ctx, workspace.OrganizationID, input.UserID)
 	if err != nil {
 		return state{}, err
-	}
-	if input.Hosted {
-		var subscription models.BillingSubscription
-		err := s.db.NewSelect().Model(&subscription).
-			Where("organization_id = ?", workspace.OrganizationID).
-			Where("provider IN (?)", bun.List(models.BillingGrantingProviders)).
-			Scan(ctx)
-		if err != nil && err != sql.ErrNoRows {
-			return state{}, err
-		}
-		result.subscriptionComplete = err == nil && subscriptionAllowsUsage(subscription.Status)
 	}
 
 	result.destinationComplete, err = s.exists(ctx, (*models.SocialAccount)(nil), "workspace_id = ? AND is_active = ?", input.WorkspaceID, true)
@@ -113,12 +100,9 @@ func (s *Service) loadState(ctx context.Context, input Input) (state, error) {
 }
 
 func newProjection(state state, input Input) Projection {
-	steps := make([]Step, 0, 5)
+	steps := make([]Step, 0, 4)
 	if state.organizationRole == models.OrganizationRoleOwner && input.CanManageWorkspace {
 		steps = append(steps, Step{ID: StepWorkspace, Completed: strings.TrimSpace(state.workspace.Name) != ""})
-	}
-	if input.CanEdit && canManageBilling(state.organizationRole) && input.Hosted {
-		steps = append(steps, Step{ID: StepSubscription, Completed: state.subscriptionComplete})
 	}
 	if input.CanEdit {
 		steps = append(steps,
@@ -153,13 +137,6 @@ func (s *Service) withNextAction(ctx context.Context, projection Projection, inp
 				projection.NextAction = "name_workspace"
 				projection.ActionHref = "/settings?tab=general#workspace-name"
 			}
-		case StepSubscription:
-			projection.NextAction = "resume_checkout"
-			var err error
-			projection.ActionHref, err = s.checkoutHref(ctx, input.WorkspaceID, input.UserID)
-			if err != nil {
-				return Projection{}, err
-			}
 		case StepDestination:
 			projection.NextAction = "connect_destination"
 			projection.ActionHref = "/settings?tab=accounts"
@@ -192,27 +169,6 @@ func (s *Service) organizationRole(ctx context.Context, organizationID, userID s
 		return "", nil
 	}
 	return role, err
-}
-
-func canManageBilling(role string) bool {
-	return role == models.OrganizationRoleOwner || role == models.OrganizationRoleAdmin
-}
-
-func (s *Service) checkoutHref(ctx context.Context, workspaceID, userID string) (string, error) {
-	var attempt models.BillingCheckoutAttempt
-	err := s.db.NewSelect().Model(&attempt).
-		Where("workspace_id = ? AND user_id = ?", workspaceID, userID).
-		Where("status IN (?)", bun.List([]string{"created", "pending"})).
-		OrderExpr("created_at DESC").
-		Limit(1).
-		Scan(ctx)
-	if err == sql.ErrNoRows {
-		return "/settings?tab=billing", nil
-	}
-	if err != nil {
-		return "", err
-	}
-	return "/checkout?attempt=" + attempt.CheckoutAttemptID, nil
 }
 
 func subscriptionAllowsUsage(status string) bool {

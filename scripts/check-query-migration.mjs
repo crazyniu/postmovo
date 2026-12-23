@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { parse } from "svelte/compiler";
 import ts from "typescript";
 
-import { isQueryAdapter, lineAt, sourceExtensions, sourceFiles } from "./check-query-shared.mjs";
+import { isQueryAdapter, lineAt, sourceFiles } from "./check-query-shared.mjs";
 
 const sourceRoots = ["apps/web/src"];
 // PostMovo's own areas keep their query options beside the feature instead of

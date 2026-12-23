@@ -236,10 +236,7 @@ it("uses the authored Mastodon focal point inside a cropped attachment grid", as
 it.each(["instagram", "youtube"] as const)(
   "shows the chosen video cover frame without playing the %s clip",
   async (platform) => {
-    const src = new URL(
-      "../../../tests/app/fixtures/product-screenshots/study-sos-demo.mp4",
-      import.meta.url,
-    ).href;
+    const src = new URL("../../../tests/fixtures/study-sos-demo.mp4", import.meta.url).href;
     const screen = render(SocialPreview, {
       model: createPreviewModel({
         platform,
@@ -256,10 +253,7 @@ it.each(["instagram", "youtube"] as const)(
 );
 
 it("restores the selected poster when an authored cover replaces a cover frame", async () => {
-  const src = new URL(
-    "../../../tests/app/fixtures/product-screenshots/study-sos-demo.mp4",
-    import.meta.url,
-  ).href;
+  const src = new URL("../../../tests/fixtures/study-sos-demo.mp4", import.meta.url).href;
   const clip = { id: "video", kind: "video" as const, src, alt: "Cover transition" };
   const model = (media: import("./model").PreviewMedia) =>
     createPreviewModel({ platform: "instagram", format: "reel", media: [media] });

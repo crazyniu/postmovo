@@ -32,8 +32,8 @@ type MastodonServerConfig struct {
 const defaultDiagnosticsReceiverURL = "https://app.postmovo.com/api/v1/diagnostics/ingest"
 
 type Config struct {
-	Zernio                   ZernioKey `json:"-"`
-	Port                     string
+	Zernio  ZernioKey `json:"-"`
+	Port    string
 	// DatabaseURL is the PostgreSQL database, from OPENPOST_DATABASE_URL or
 	// DATABASE_URL. Without it, self-hosted processes run the bundled
 	// PostgreSQL when its programs are installed (BundledPostgres).

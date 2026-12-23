@@ -132,11 +132,7 @@ describe('apiProblem', () => {
 
 describe('isAbortError', () => {
 	it('recognises cancellations and nothing else', () => {
-		const cancelledImport = new Error('Media import cancelled.');
-		cancelledImport.name = 'MediaImportCancelledError';
-
 		expect(isAbortError(new DOMException('stop', 'AbortError'))).toBe(true);
-		expect(isAbortError(cancelledImport)).toBe(true);
 		expect(isAbortError(new Error('AbortError'))).toBe(false);
 		expect(isAbortError('AbortError')).toBe(false);
 	});

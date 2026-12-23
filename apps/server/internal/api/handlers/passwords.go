@@ -45,13 +45,11 @@ func (p AccountPolicy) normalized() AccountPolicy {
 
 type AuthConfigurationOutput struct {
 	Body struct {
-		WaitlistEnabled           bool   `json:"waitlist_enabled"`
 		RegistrationEnabled       bool   `json:"registration_enabled"`
 		PasswordResetEnabled      bool   `json:"password_reset_enabled"`
 		EmailVerificationRequired bool   `json:"email_verification_required"`
 		PublicProfilesEnabled     bool   `json:"public_profiles_enabled"`
 		LegalAcceptanceRequired   bool   `json:"legal_acceptance_required"`
-		PurchaseChoiceRequired    bool   `json:"purchase_choice_required"`
 		WorkAccountSignIn         bool   `json:"work_account_sign_in" doc:"Whether an organization identity provider with a verified domain exists, so sign-in can find a work account by email"`
 		TermsURL                  string `json:"terms_url,omitempty"`
 		PrivacyURL                string `json:"privacy_url,omitempty"`
@@ -126,9 +124,8 @@ func (h *AuthHandler) Configuration(api huma.API) {
 			}
 			out.Body.WorkAccountSignIn = available
 		}
-		out.Body.WaitlistEnabled = h.waitlist != nil
 		registrationOpen := !h.registrationsDisabled
-		if !registrationOpen && h.waitlist == nil {
+		if !registrationOpen {
 			// The first account can always register, so a fresh instance
 			// offers sign-up even when registration closes after it.
 			hasUsers, err := h.db.NewSelect().Model((*models.User)(nil)).Exists(ctx)
@@ -137,12 +134,11 @@ func (h *AuthHandler) Configuration(api huma.API) {
 			}
 			registrationOpen = !hasUsers
 		}
-		out.Body.RegistrationEnabled = registrationOpen && h.waitlist == nil
+		out.Body.RegistrationEnabled = registrationOpen
 		out.Body.PasswordResetEnabled = h.passwordResetSender != nil
 		out.Body.EmailVerificationRequired = h.emailVerificationRequired
 		out.Body.PublicProfilesEnabled = h.publicProfilesEnabled
 		out.Body.LegalAcceptanceRequired = h.accountPolicy.Required
-		out.Body.PurchaseChoiceRequired = h.purchaseChoiceRequired
 		out.Body.TermsURL = h.accountPolicy.TermsURL
 		out.Body.PrivacyURL = h.accountPolicy.PrivacyURL
 		out.Body.TermsVersion = h.accountPolicy.TermsVersion

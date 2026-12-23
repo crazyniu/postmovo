@@ -1,299 +1,50 @@
----
-name: OpenPost
-description: Calm publishing workspace with one purple accent, one fixed look in light and dark, and uniform shared chrome.
-colors:
-  primary: "oklch(0.476 0.233 288.7)"
-  primary-dark-theme: "oklch(0.683 0.189 295.7)"
-  canvas: "oklch(1 0.004 255)"
-  canvas-dark: "oklch(0.16 0.01 255)"
-  surface: "oklch(1 0 0)"
-  surface-dark: "oklch(0.195 0.012 255)"
-  ink: "oklch(0.2 0.016 255)"
-  ink-dark: "oklch(0.94 0.004 255)"
-  muted-ink: "oklch(0.5 0.015 70)"
-  muted-ink-dark: "oklch(0.72 0.008 70)"
-  border: "oklch(0.92 0.008 255)"
-  border-dark: "oklch(0.26 0.014 255)"
-  danger: "oklch(0.53 0.19 25)"
-  danger-dark: "oklch(0.66 0.19 25)"
-  success-ink: "oklch(0.37 0.09 155)"
-  success-ink-dark: "oklch(0.82 0.11 155)"
-typography:
-  wordmark:
-    fontFamily: "Manrope Variable, Manrope, system-ui, sans-serif"
-    fontSize: "1rem"
-    fontWeight: 600
-    lineHeight: 1
-    letterSpacing: "-0.02em"
-  display:
-    fontFamily: "Inter Variable, Inter, system-ui, sans-serif"
-    fontSize: "clamp(2.25rem, 7vw, 3.75rem)"
-    fontWeight: 600
-    lineHeight: 1.04
-    letterSpacing: "-0.025em"
-  app-title:
-    fontFamily: "Inter Variable, Inter, system-ui, sans-serif"
-    fontSize: "1.25rem"
-    fontWeight: 600
-    lineHeight: 1.4
-    letterSpacing: "-0.025em"
-  body:
-    fontFamily: "Inter Variable, Inter, system-ui, sans-serif"
-    fontSize: "0.875rem"
-    fontWeight: 400
-    lineHeight: 1.5
-  metadata:
-    fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
-    fontSize: "0.8125rem"
-    fontWeight: 500
-    lineHeight: 1.5
-  docs-table:
-    fontFamily: "system-ui, sans-serif"
-    fontSize: "0.92rem"
-    fontWeight: 400
-    lineHeight: 1.5
-rounded:
-  sm: "0.375rem"
-  md: "0.5rem"
-  lg: "0.625rem"
-  media: "0.625rem"
-  xl: "1rem"
-spacing:
-  xs: "0.25rem"
-  sm: "0.5rem"
-  md: "0.75rem"
-  lg: "1rem"
-  xl: "1.5rem"
-  2xl: "2rem"
-  3xl: "3rem"
-components:
-  button-primary:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.surface}"
-    typography: "{typography.body}"
-    rounded: "{rounded.md}"
-    padding: "0 0.75rem"
-    height: "2.25rem"
-  input:
-    backgroundColor: "{colors.canvas}"
-    textColor: "{colors.ink}"
-    typography: "{typography.body}"
-    rounded: "{rounded.md}"
-    padding: "0 0.75rem"
-    height: "2.25rem"
-  card:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.lg}"
-    padding: "1rem"
----
+# Design
 
-# Design System: OpenPost
+One calm look for everyone: flat surfaces, cool neutrals, Inter, and the brand purple as the only accent. People choose light, dark or system, nothing else. Values live in `packages/ui/src/lib/themes/look/colors.ts`; this page says how to use them.
 
-## Overview
+## Principles
 
-**The app has one look: flat surfaces, cool neutrals and the brand purple. People choose light, dark or system; there are no themes. The website and the docs have their own looks.**
+1. Each screen answers one question. Lead with the answer.
+2. One filled accent action per screen. Everything else is outline or ghost.
+3. Say things once. Remove a sentence that repeats the title, a label or the state.
+4. Show a notice only when the reader can act on it. Never hide a warning, a limit or a failure to look calm.
+5. A disabled control says why. An empty state offers the next action.
+6. Unmeasured is not zero: show `-`.
+7. Prefer doing it with an undo over asking first. Confirm only what cannot be undone, and name the consequence.
 
-`docs/specs/calm-ux.md` is the binding contract for shared grammar and navigation. Where this document and that contract differ, the contract wins.
+## Look
 
-OpenPost is a calm working environment for solo founders and creators who do not want to waste time, and it must still work for small teams and agencies. Each screen answers one question: neutral surfaces, Inter, soft dividers and one purple accent.
+- **Colour**: purple `#612BD3` (`#A57BFF` on dark) marks the next action, focus, links and selection. Red is for destructive actions and errors, green for confirmed success. `chart1` to `chart5` are data colours; grey is for "other".
+- **Type**: Inter. 14px for controls and text, 13px the smallest. Page titles 20px. Sentence case, no spaced capitals. Monospace only for IDs, tokens and code.
+- **Shape**: corners 6, 8 and 10px. Separate with space and one thin line; no card inside a card. Shadows only on menus and dialogs.
+- **Motion**: 160 to 240ms, ease-out, none when the reader asks for reduced motion. Nothing moves while idle, and a hovered box never shifts.
+- **Texture**: none, except the dither pattern inside charts.
+- **Touch**: targets of 44px on touch screens, visible focus everywhere, no text below 4.5:1 contrast.
 
-The authenticated app stays focused and predictable. Marketing keeps its spacious public layout, colorful authored panels, shared neutral controls, and sparse Dither texture. Documentation uses Fumadocs with separate Guides, Self-hosting, and API reference navigation and its own look.
+## Building blocks
 
-**Key Characteristics:**
+Use the shared ones in `packages/ui` and `apps/web/src/lib/components` before making anything new.
 
-- Calm working layouts with one job per screen.
-- Thin structural borders and tonal layers instead of decorative shadows.
-- One filled accent action per screen. Selected navigation and view states are neutral. Semantic colors preserve status meaning.
-- Compact app hierarchy with more spacious public and reading surfaces.
-- Consistent page, loading, empty, notice, toast, and destructive patterns.
+- **Page**: `PageContainer` with a title equal to the menu entry. Page actions and filters stay in place while content loads.
+- **Tabs**: underlined `Tabs`, or `PageTabs` when each tab is a page. A segmented switch only for two or three views of the same data.
+- **Filters**: one row with search and one filter popover.
+- **Rows**: one line, title first, state as a quiet badge, details in muted text.
+- **Feedback**: errors at their cause (`InlineNotice`), success as a toast, `EmptyState` with one title, one line and one action, `PageLoading` shaped like the content.
+- **Forms**: shared inputs only, never native ones.
+- **Menus**: leading icons for all items or none. An object's "…" and right-click open the same list. One single action is a button, not a menu.
+- **Tooltips** are rare: for a cut-off name, an avatar without a name, a full date, or why a control is disabled. Never on common icons or on anything with a visible label. Use `Tip`, not `title`.
+- **Networks**: `platform-tile.svelte` and `network-mark.svelte` draw the marks. Do not alter official logos.
 
-## Identity
+## Words
 
-The Converge symbol is the canonical OpenPost mark. Four equal rounded modules face one centered opening, expressing one workspace publishing outward. Preserve the exact supplied geometry: four-fold symmetry, even axis gaps, and a square footprint that remains legible at 16px. Do not redraw it as a pen, star, flower, window, or generic app grid.
+- Short, familiar, active. No idioms, no hype, no filler.
+- Say channel, post, queue, approval, workspace. Never Rendition, Social Set, client review.
+- A button names its action; an error says what happened and what to do.
 
-Use the standalone mark when “OpenPost” is already written beside it or space is compact. Transparent public marks use burnt orange `#B45309` on light backgrounds and peach-orange `#FD975D` on dark backgrounds. Public components use `ThemeImage` to follow the visitor's appearance choice; the authenticated app mark follows the `--action-focal` role. “Your socials, on steroids.” is the approved brand headline; it is optional, never mandatory UI chrome.
+## Public site
 
-## Colors
+`postmovo.com` has its own dark design. Its tokens (`--pm-*`), type and components are in `apps/marketing/src/routes/_postmovo/`. Violet marks the next action. Product pictures are live components with sample data. Never invent numbers, ratings or quotes. The docs use Fumadocs with neutral surfaces.
 
-The frontmatter tokens describe the app's look; `packages/ui/src/lib/themes/look/colors.ts` owns every value for both schemes. Neutrals carry the interface and the accent stays scarce: focal actions, links, focus, selection, active navigation and the first chart colour.
+## Before you finish
 
-### Primary
-
-- **Brand purple** (`#612BD3`, `#A57BFF` on dark; `primary`, `primary-dark-theme`): Primary actions, active destinations, focus, short identity lines and selected navigation.
-
-### Neutral
-
-- **Canvas** (`canvas`, `canvas-dark`): Page backgrounds and the base reading field.
-- **Clean Surface** (`surface`, `surface-dark`): Cards, popovers, menus, and elevated tonal regions.
-- **Ink** (`ink`, `ink-dark`): Primary text and high-confidence icons.
-- **Toolmark Gray** (`muted-ink`, `muted-ink-dark`): Supporting text, metadata, placeholders, and inactive navigation.
-- **Hairline** (`border`, `border-dark`): Dividers, control boundaries, and low-contrast structure.
-- **Failure Red** (`danger`, `danger-dark`): Destructive actions and genuine error state only.
-- **Success Green** (`success-ink`, `success-ink-dark`): Confirmed success text and icons.
-
-**The One Signal Rule.** The accent marks the next action, not decoration. Focal carries the accent and primary uses charcoal ink, so the accent stays the only colored fill on a screen. Selected navigation uses a faint accent tint in `navigation-active`. Both schemes give the same jobs to the action, focus, and selection roles.
-
-**The Complete Scheme Rule.** A scheme is incomplete until its contrast, borders, hover state, focus state, reduced-motion behavior, and browser surfaces work together.
-
-## Public surfaces
-
-The site at `postmovo.com` has its own dark design, independent of the app's look. Its tokens (`--pm-*`), type, buttons and tables live in `apps/marketing/src/routes/_postmovo/site.css`; each page is one component in that folder with its own section styles. DM Sans sets the text, Manrope the headings and Playfair Display the accent words. Violet marks the next action. Small secondary text uses `--pm-faint`, which keeps 4.5:1 on every dark surface; do not add a darker grey.
-
-Decoration stays behind content: the footer wordmark, the hero field and the gradients never carry information, and motion stops under reduced motion. Product pictures on the site are live mock components (`CalendarMock`, `ChatMock` and the rest) with sample data. Never invent customer counts, ratings or quotes; generated example users carry a visible note.
-
-Dithered buttons use the same two-color Bayer treatment in the app, marketing, docs, and README. Use solid color at each end with a Bayer transition between them. Use a 16% label-ink tint by default and keep the cells at 2 CSS pixels. Native theme controls resolve a fixed ink and opacity around that default when an authored palette needs contrast correction. The texture pair stays between 1.18:1 and 1.8:1 contrast, a visual consistency range rather than an accessibility threshold. Text must meet 4.5:1 against both colors. Hover, focus, and press change coverage without increasing tint strength. Keep disabled buttons plain and hide decoration in forced-color mode. Dither and Workshop recovery focal actions stay flat, without a raised bottom edge.
-
-Feature artwork lives in `assets/brand/features/` for the README and existing customer guides. Public pages do not use it. Use large, recognizable feature silhouettes on transparent backgrounds, without a Converge frame or enclosing tile. Keep square dithering sparse so the silhouette reads at 24px. Colors draw from the green, orange, yellow, and blue badge palette, with enough contrast in both schemes. Application page titles, navigation, editor entry points, and controls use `ThemeIcon`, without feature artwork. The Converge brand mark remains protected. Distribute public artwork through `scripts/asset-surfaces.ts`.
-
-Documentation uses a quiet reading layout with a compact icon sidebar, persistent section navigation, and an optional table of contents. Guides lead with an action and keep body text to a readable measure. The homepage points straight to a first publication. Endpoint pages stay in the API section with generated examples and schemas. Workshop neutrals support both schemes; orange marks links, focus, and current navigation.
-
-## One look
-
-Colours, type, density, spacing, shape and motion are fixed for everyone. A person's light, dark or system choice is the only setting. App branding is a separate organization setting; see `docs/development/app-branding.md`.
-
-- Components declare intent such as `focal`, `primary`, `ordinary`, `quiet`, `destructive`, or `link`. They do not choose a brand color.
-- `chart1` through `chart5` are categorical data colors. Both schemes keep all five chromatic and visibly distinct against their chart surfaces; neutral gray is reserved for the aggregated "other" series. Charts also expose labels or tooltips so color is never the only identifier.
-- Workspace name, avatar, and color remain workspace identity. The default mark follows the focal color in the app. Explicit app-branding images keep their uploaded colors and aspect ratio. Provider marks, status meaning, media, and specialized editor glyphs retain their protected colors or geometry.
-- Protected editor roles follow the active light or dark scheme. Protection preserves contrast, signal meaning, and authored output. It does not force dark chrome in the light scheme.
-
-## Typography
-
-**Interface font:** Geist Variable for display, titles, and interface text, with system sans fallbacks. It carries Cyrillic; Japanese, Korean, and Chinese use system fallbacks. Manrope stays the wordmark face.
-
-**Label/Mono Font:** the platform UI monospace stack
-
-**Character:** Manrope is friendly and softly rounded, matching the Converge mark. Other families may select an approved local type recipe, while the app-scale hierarchy and readable measure stay fixed. Monospace is a functional accent for identifiers, timestamps, counts, tokens, handles, and queue data; it is not a general "technical" costume.
-
-**Size floor:** `text-sm` (14px) is for controls and body; `text-xs` is 13px and the minimum outside editors. Editors set `data-density="editor"` and keep a 12px `text-xs`. Avoid arbitrary sizes under 13px outside editors. Use sentence case, not uppercase tracked labels.
-
-### Hierarchy
-
-- **Wordmark** (`wordmark`): The resolved app display name beside its mark, defaulting to OpenPost and Converge, set at Semibold with restrained negative tracking.
-- **Display** (`display`): Public hero and major campaign headings, with strong contrast and tight tracking.
-- **App title** (`app-title`): Authenticated route `h1` headings through the shared page header.
-- **Body** (`body`): Controls, app copy, descriptions, and most supporting text; long prose should stay near 65–75 characters per line.
-- **Metadata** (`metadata`): Compact operational values whose shape matters, including IDs, counts, timestamps, and status details.
-- **Docs table** (`docs-table`): A slightly enlarged reading step for dense reference tables.
-
-**The Task Scale Rule.** App headings stay at the shared application scale. Large display typography belongs to persuasive or reading surfaces, not routine settings and workflow pages.
-
-**The Data Earns Mono Rule.** Use monospace only when character alignment or literal values improve comprehension.
-
-## Layout
-
-The app uses a centered content column up to 68rem with 1rem mobile gutters, 1.5rem tablet gutters, and 2rem large-screen gutters. Shared page containers establish the route rhythm. Page headers switch from stacked to split action layout through a 44rem container query so they respond to available content width rather than the viewport alone.
-
-Public pages use a wider 78rem frame and larger responsive section spacing. Documentation keeps a reading-first column and conventional sidebar. Mobile app navigation respects safe-area insets, labels every tab, keeps New distinct, and leaves enough bottom clearance for content. Coarse-pointer controls have a minimum 44px target.
-
-Use the established 4px spacing family, but vary it by hierarchy: tight within controls and metadata groups, moderate within sections, generous between major public-page ideas. Prefer `gap` for sibling relationships.
-
-## Elevation & Depth
-
-The Dithered style is flat by default. Its surfaces separate through warm tonal changes, hairline borders, and restrained rings. Other families may select a bounded elevation recipe, but resting hierarchy must remain clear and temporary layers must remain distinguishable.
-
-Modal backdrops darken the page in both schemes. Keep the scrim independent of text colors so dark mode never turns it white.
-
-### Shadow Vocabulary
-
-- **Focal action:** a small, low-blur shadow that keeps a floating or circular primary action legible over content.
-- **Temporary layer:** a restrained menu or dialog shadow paired with a clear border.
-
-**The Legible Depth Rule.** A resting surface proves its hierarchy through a coherent combination of tone, border, spacing, or elevation. Do not stack unrelated depth cues or let decoration obscure focus and state.
-
-## Shapes
-
-The base corner is 8px, small controls 6px, cards and prominent media 10px. Pills and full circles remain intentional shapes for compact controls, statuses, avatars, and focal actions, not a universal card treatment.
-
-## Components
-
-### Dither material
-
-Dither is OpenPost's signature and the one texture across the product. Never remove it from the surfaces below without an explicit brand decision.
-
-The Dithered style applies it to focal, primary, and ordinary buttons, chart fills, progress, skeletons, empty-state halos, and brand moments. Ordinary buttons keep their outline and surface fill, so the texture reads as a soft edge rather than a disabled state. Quiet buttons and tool buttons inside editors stay plain. The Orange focal accent is `oklch(0.5 0.165 45)` in light and `oklch(0.72 0.155 45)` in dark, which keeps text at 4.5:1 over the texture.
-
-Ordered Bayer textures sit behind button labels, along card bottoms, inside chart bars, and over shared skeletons and progress fills. Text, focus rings, and chart value boundaries stay solid. Charts retain semantic series colors, labels, and keyboard interaction. Forced-colors mode removes visible decoration. Native clients use the same palette and shape tokens with the shared Bayer renderer.
-
-Shared empty states place a static dithered halo in a 120px by 64px symbol area behind a solid 40px icon tile. The field is decorative and hidden from assistive technology. Progress meters use the small corner radius, while loading previews use the real Skeleton and ProgressMeter components. Existing reduced-motion behavior stays intact.
-
-`@openpost/dither` owns the Bayer thresholds, native-resolution SVG masks, and DOM lifecycle for Svelte and React. Every surface uses 2 CSS pixel cells. Buttons raise density on hover, keyboard focus, and press while keeping their two colors fixed; animation stops when settled and snaps with reduced motion. Preserve the Dither Kit source attribution in the package `NOTICE.md`. Marketing panels and the documentation app link share this renderer while retaining their palettes. Native filled actions and icon buttons use the DOM-free `@openpost/dither/paint` renderer, with 2-point Bayer cells, 160ms interaction transitions, and no idle animation. Native material endpoints stay between 1.18:1 and 1.8:1, with labels at 4.5:1 across rest and press.
-
-Native content sections sit directly on the canvas, separated by spacing or a hairline. Reserve framed surfaces for isolated states, previews, and attachments. The native calendar pairs a compact month with the selected day’s time-ordered agenda. Month controls stack on narrow screens and at larger text sizes. The seven-column date grid keeps targets at least 44 points and scrolls horizontally when the width or enlarged text needs it; primary actions retain 48-point targets. Native tabs share a compact brand and workspace header without repeated page titles or introductory copy. Capture, writing, and chart panels carry static Bayer texture. iOS display text lets Dynamic Type choose the line box at enlarged sizes.
-
-Dither buttons ease their pixel gradient on hover, keyboard focus, and press. Chart inspection emphasizes the selected day while preserving solid value boundaries and readable series labels. Tooltips stay within the visible chart viewport and dismiss with Escape. Motion uses the shared timings and reduced-motion rules.
-
-### Buttons
-
-- **Shape:** Compact medium corners with a 36px desktop height and 44px coarse-pointer target.
-- **Focal:** The strongest action treatment, used for one clear next action on a screen. The sidebar New post counts, so most pages use outline or ghost for their own actions.
-- **Primary / Ordinary / Quiet:** Decrease emphasis without changing the action's meaning. A neutral ordinary action must remain distinct from a focal action.
-- **Hover / Focus:** Use the complete state recipe, retain a visible semantic focus ring, and keep motion compatible with reduced-motion preferences.
-- **Secondary / Outline / Ghost:** Use tonal fill, a full hairline border, or hover-only fill according to hierarchy. Destructive buttons use a quiet red tint until interaction.
-
-### Chips
-
-- **Style:** Compact medium corners, secondary tonal fill, full border only when needed for separation, and short labels.
-- **State:** Selected chips use semantic foreground contrast and a meaningful state change rather than color alone.
-
-### Cards / Containers
-
-- **Corner Style:** Gently rounded large corners.
-- **Background:** Clean Surface over Warm Canvas.
-- **Shadow Strategy:** Flat at rest; use a subtle full ring or border for structure.
-- **Internal Padding:** Usually 12–16px, increasing only when the content hierarchy needs it.
-
-### Inputs / Fields
-
-- **Style:** 36px standard height, medium corners, full input border, and a faint tonal fill.
-- **Focus:** Semantic border plus a visible 2px ring.
-- **Error / Disabled:** Error uses Failure Red border and ring; disabled controls retain legible text while clearly reducing emphasis.
-- **Implementation:** Use the shared Shadcn-svelte `Input`, `Textarea`, `Select`/`AppSelect`, `Checkbox`, `RadioGroup`, `Slider`, and related primitives in the app, public OpenPost Image Editor, and marketing tools. Native controls belong only inside those shared implementations.
-- **Authored colors:** Use the shared brand-aware `ColorPicker` for hex, RGB, and HSL color values. Keep canvas sampling, grading wheels, CSS color expressions, and provider-defined color categories in their specialized controls.
-- **Embedded editors:** When a parent surface owns the complete boundary, the shared `Textarea` may use `unstyled` so default field chrome does not leak into the editor. The text-and-thread composer and media alt-text overlay are intentional examples; ordinary forms keep the default treatment.
-
-### Navigation
-
-The app sidebar runs logo, workspace switcher, notifications, and New post, then Posts, Inbox, Analytics, then Ideas, Studio, Media, Automations, with Accounts, Settings, and profile in the footer. There is no desktop More menu. Phones use Posts, New, Inbox, and More, all labelled. `/` stays the composer URL; app entry follows the device landing preference. Settings uses a left rail grouped into You, Workspace, Plan, and a collapsed Advanced. Desktop sidebars, public top navigation, and mobile bottom navigation share compact labels and a clear active state. Active app navigation uses the theme's selected recipe; public navigation stays quiet until hover. Mobile labels remain readable without horizontal overflow, and menus must render above drawers and sheets.
-
-The marketing desktop header uses the shared Shadcn-svelte `NavigationMenu` for direct links and grouped resources. Its mobile header stays a compact disclosure menu with 44px targets rather than forcing desktop flyouts into a phone viewport.
-
-### Shared Page Chrome
-
-Authenticated routes use `PageContainer`, `PageHeader`, `SectionHeader`, and content-shaped `PageLoading` recipes. Page titles equal their navigation label, and descriptions appear only to report state. Tabs have one idiom: shared `Tabs` for in-page views and `PageTabs` for route tabs, both on the theme recipe and on their own full-width row. A segmented switch is only for two or three representations of the same data, such as List, Grid, and Calendar. `Disclosure` owns expandable sections. Refresh is icon-only with a tooltip. `InlineNotice` appears only when the reader can act; success uses a toast. Empty, notice, toast, error, and destructive-confirmation states use the shared primitives so hierarchy and feedback do not drift between routes.
-
-### Recovery states
-
-Recovery pages lead with a short heading, a brief explanation, and one primary action to continue. Keep optional help as a quiet secondary link and truthful status as small metadata. Public missing pages pair the copy with the shared transparent folded-paper artwork, placed above the copy on narrow screens.
-
-Use the shared recovery layout and semantic action roles across framework and static pages. Static actions preserve the shared Bayer geometry and hover, keyboard focus, and press density, with 44px targets, visible focus, and reduced-motion behavior. Offline recovery uses the compact text-only layout, stays self-contained, and retains localized reassurance about saved local projects.
-
-## Do's and Don'ts
-
-### Do:
-
-- **Do** reuse the semantic variables and verify every change in light and dark.
-- **Do** keep the focal treatment rare enough that the next action remains obvious, and keep Dither on the surfaces it belongs to.
-- **Do** use shared page and feedback primitives before creating route-specific chrome.
-- **Do** preserve touch targets, safe areas, responsive overflow, keyboard focus, and reduced-motion behavior.
-- **Do** keep provider state and operational outcomes compact but explicit.
-
-### Don't:
-
-- **Don't** turn routine app pages into spacious marketing compositions.
-- **Don't** use gradient text, glow-heavy dark UI, decorative glass panels, decorative charts, or generic card grids.
-- **Don't** wrap every group in another card or nest cards when spacing and a divider would express the hierarchy.
-- **Don't** use monospace, uppercase, badges, or the focal color as decoration.
-- **Don't** create one-off loading, empty, success, error, or destructive patterns when a shared primitive exists.
-
-Documentation uses neutral white and charcoal reading surfaces with muted blue links. Orange stays in the product mark.
-
-App page titles use the display typeface, weight, and tracking with `data-app-title`, capped at 1.25rem and a 1.4 line height. List and Calendar share the Posts header and view switch in page navigation. Narrow Calendar layouts keep a compact month or week date picker with the selected day's posts below it; List owns status tabs, search, and recovery. Calendar's secondary workspace, platform, and status filters sit behind Filters. Activity intensity derives from the active primary color.
-
-### Social sharing images
-
-OG cards use 1200 × 630 compositions designed to read at 320px wide. The homepage card shows the network marks in white tiles on a peach panel. Other cards pair a large Geist Semibold title with one 304px topic symbol on a full-height mint, blue, or lilac panel. Keep the Converge mark and Manrope wordmark. Documentation uses the Workshop charcoal canvas, pale text, and a section label. Provider logos retain their colors on light panels. Avoid outer frames, small icon tiles, decorative dots, repeated descriptions, and truncated titles. The renderer and generation workflow belong to `scripts/social-images/render.mjs` and `packages/social-images/README.md`.
-
-## Shared UI ownership
-
-`packages/ui` owns the reusable Svelte primitives, the look, icons and CSS recipes. OpenPost web and marketing consume its workspace exports. Standalone Svelte apps consume versioned packages or compiled package archives. UI labels use per-tree message context, with English defaults. Docs map Fumadocs roles to the package’s framework-neutral `tokens.css`.
+Look at the result in light and dark, at desktop, 390px and 320px, with the keyboard, and with long names. Check the browser console. Read every sentence once more in place.

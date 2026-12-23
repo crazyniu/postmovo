@@ -12,7 +12,6 @@ import (
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/openpost/backend/internal/api/middleware"
 	"github.com/openpost/backend/internal/models"
-	"github.com/openpost/backend/internal/services/billing"
 	"github.com/openpost/backend/internal/services/disabledaccounts"
 	"github.com/openpost/backend/internal/services/identity"
 	"github.com/openpost/backend/internal/telemetry"
@@ -58,10 +57,7 @@ type OIDCStartInput struct {
 	ProviderID          string `path:"provider_id"`
 	ReturnPath          string `query:"return_path"`
 	Native              bool   `query:"native"`
-	Signup              bool   `query:"signup" doc:"Whether this login was started from the explicit hosted signup flow"`
-	PlanID              string `query:"plan_id" doc:"Canonical hosted plan selected for signup"`
-	BillingPeriod       string `query:"billing_period" doc:"Canonical hosted billing period selected for signup"`
-	PurchaseChoiceToken string `query:"purchase_choice_token" doc:"Integrity-protected hosted plan choice required for signup"`
+	Signup              bool   `query:"signup" doc:"Whether this login was started from the sign-up page"`
 	TelemetryID         string `query:"telemetry_id" doc:"Anonymous browser telemetry ID used only to join the signup journey"`
 	Cookie              string `header:"Cookie"`
 }
@@ -309,20 +305,6 @@ func (h *OIDCHandler) start(ctx context.Context, input *OIDCStartInput) (*huma.S
 	intent := models.OIDCIntentLogin
 	returnPath := input.ReturnPath
 	if input.Signup {
-		if h.auth.waitlist != nil {
-			return nil, huma.Error403Forbidden("Hosted registration is not open yet; join the waitlist")
-		}
-		if h.auth.purchaseChoiceRequired &&
-			(strings.TrimSpace(input.PlanID) == "" || strings.TrimSpace(input.BillingPeriod) == "") {
-			return nil, purchaseChoiceAPIError(billing.ErrPurchaseChoiceMissing)
-		}
-		choice, err := h.auth.resolvePurchaseChoice(input.PurchaseChoiceToken, input.PlanID, input.BillingPeriod)
-		if err != nil {
-			return nil, err
-		}
-		if choice.Token != "" {
-			returnPath = purchaseChoiceReturnPath(returnPath, choice)
-		}
 		returnPath = signupTelemetryReturnPath(returnPath, input.TelemetryID)
 		intent = models.OIDCIntentSignup
 	}
@@ -337,23 +319,6 @@ func (h *OIDCHandler) start(ctx context.Context, input *OIDCStartInput) (*huma.S
 		return h.loginErrorRedirect(err)
 	}
 	return oidcRedirect(result.AuthorizationURL, oidcBindingCookie(result.BrowserBinding, result.ExpiresAt, middleware.IsSecureRequest(ctx))), nil
-}
-
-func purchaseChoiceReturnPath(raw string, choice billing.PurchaseChoice) string {
-	safe := identity.SafeReturnPath(raw)
-	if safe == "/" {
-		safe = "/onboarding"
-	}
-	target, err := url.Parse(safe)
-	if err != nil {
-		target = &url.URL{Path: "/onboarding"}
-	}
-	query := target.Query()
-	query.Set("plan", choice.PlanID)
-	query.Set("billing_period", choice.BillingPeriod)
-	query.Set("purchase_choice", choice.Token)
-	target.RawQuery = query.Encode()
-	return target.String()
 }
 
 const signupTelemetryQueryKey = "_signup_telemetry_id"
@@ -847,8 +812,6 @@ func oidcPublicError(err error) string {
 		return "An account already uses this email. Sign in to that account, then link this provider."
 	case errors.Is(err, identity.ErrJITDisabled):
 		return "This identity is not assigned to a PostMovo account."
-	case errors.Is(err, identity.ErrExplicitSignupRequired):
-		return "Choose a plan before creating a new PostMovo account."
 	case errors.Is(err, identity.ErrVerifiedEmailRequired):
 		return "The identity provider did not return a verified email."
 	case errors.Is(err, identity.ErrIdentityCollision):
