@@ -19,7 +19,6 @@ import (
 
 const (
 	maxFeedBytes        = 2 * 1024 * 1024
-	maxFeedItems        = 500
 	maxFeedTitleBytes   = 20000
 	maxFeedExcerptBytes = 600
 	// maxFeedRedirects follows four redirects and refuses the fifth.
@@ -38,7 +37,8 @@ func NewHTTPReader() *HTTPReader {
 	return &HTTPReader{policy: policy, client: netguard.NewHTTPClient(25*time.Second, policy)}
 }
 
-// FeedDocument is a feed's title, site and items, newest first as published.
+// FeedDocument is a feed's title, site and items in the order the feed lists
+// them. Its links are web addresses or empty.
 type FeedDocument struct {
 	Title   string
 	SiteURL string
@@ -64,23 +64,25 @@ func (r *HTTPReader) ReadFeed(ctx context.Context, address string) (FeedDocument
 	if err != nil {
 		return FeedDocument{}, errors.New("this address did not return a readable RSS or Atom feed")
 	}
-	if len(feed.Items) > maxFeedItems {
-		return FeedDocument{}, errors.New("feed exceeds the 500 item limit")
+	site := webLink(address, feed.Link)
+	base := site
+	if base == "" {
+		base = address
 	}
-	document := FeedDocument{Title: feedTitle(feed.Title), SiteURL: feed.Link}
+	document := FeedDocument{Title: feedTitle(feed.Title), SiteURL: site}
 	for _, item := range feed.Items {
 		key := item.GUID
 		if key == "" {
 			key = item.Link
 		}
 		if key == "" {
-			key = item.Title + "\x00" + item.Published
+			key = item.Title + "\n" + item.Published
 		}
 		body := item.Description
 		if body == "" {
 			body = item.Content
 		}
-		entry := FeedEntry{GUID: key, Title: feedTitle(item.Title), Excerpt: feedExcerpt(body), URL: item.Link}
+		entry := FeedEntry{GUID: key, Title: feedTitle(item.Title), Excerpt: feedExcerpt(body), URL: webLink(base, item.Link)}
 		if item.PublishedParsed != nil {
 			published := item.PublishedParsed.UTC()
 			entry.PublishedAt = &published
@@ -130,6 +132,23 @@ func (r *HTTPReader) fetch(ctx context.Context, address string) ([]byte, error) 
 		return nil, errors.New("feed exceeds the 2 MB response limit")
 	}
 	return data, nil
+}
+
+// webLink completes a relative link and drops everything that is not an http or
+// https address, because the app shows these links to people.
+func webLink(base, link string) string {
+	if strings.TrimSpace(link) == "" {
+		return ""
+	}
+	parsedBase, err := url.Parse(base)
+	if err != nil {
+		return ""
+	}
+	resolved, err := parsedBase.Parse(strings.TrimSpace(link))
+	if err != nil || resolved.Host == "" || (resolved.Scheme != "https" && resolved.Scheme != "http") {
+		return ""
+	}
+	return resolved.String()
 }
 
 func feedTitle(title string) string {
