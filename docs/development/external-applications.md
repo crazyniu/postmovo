@@ -69,4 +69,4 @@ Users can disconnect the whole application or remove one workspace in **Settings
 
 MCP remains a protected-resource adapter with its existing `mcp:read` and `mcp:full` scopes and Client ID Metadata Document support. An external application registered or approved with `mcp:read` or `mcp:full` connects to `/mcp` too: its access token is an `mcp:*` token for the `/mcp` audience that stays tied to the installation. Revoking the installation revokes it, and the workspace and account grants chosen on the consent screen still apply. The token request must send no `resource` or `<base>/mcp`; any other value returns `invalid_target`. `mcp:read` stays read-only, and `mcp:*` cannot be combined with granular scopes in one authorization. Manual `api:*`, `mcp:*`, and `cli:full` tokens remain compatible. External application access uses `external:delegated` internally and cannot be created from the manual token form.
 
-The generated [API Reference](api-reference.md) is authoritative for request and response bodies.
+The generated [API reference](https://postmovo.com/docs/api-reference) is authoritative for request and response bodies.
