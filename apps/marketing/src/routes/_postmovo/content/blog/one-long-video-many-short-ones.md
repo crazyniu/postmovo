@@ -44,3 +44,5 @@ A simple order works well: lead with the strongest clip, put the second stronges
 ## Measure and repeat
 
 After a week or two, open [Insights](/features/insights) and compare the clips with each other, since they share a format and a source. Watch time and shares tell you which moments held attention. Look for a pattern: a type of opening, a topic, a length. Use it the next time you sit down with a long video and a notepad, and the cutting gets faster each round.
+
+Which network should get the clips first? [Shorts vs TikTok vs Reels](/blog/youtube-shorts-vs-tiktok-vs-reels) compares them by goal.

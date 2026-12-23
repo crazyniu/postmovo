@@ -39,3 +39,5 @@ Posting times are one of the few things you can change cheaply, so it is temptin
 - If you cannot keep up with the schedule you set, post less often. A steady pace you can hold beats a busy week followed by silence.
 
 Each channel in PostMovo has [its own posting times and time zone](/features/publish), so you can test a new time on one channel and leave the others alone. Ten minutes a week, one change at a time, adds up to a schedule that fits your audience.
+
+Not sure which numbers matter for you? [Social media KPIs](/blog/social-media-kpis) sorts them by goal, and the [report template](/blog/social-media-report-template) turns them into one page a month.

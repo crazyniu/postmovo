@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.2" baseProfile="tiny-ps" viewBox="0 0 512 512">
+  <title>PostMovo</title>
+  <rect width="512" height="512" fill="#612bd3"/>
+  <g transform="translate(51.2 51.2) scale(0.8)"><path fill="#fff" d="M149 156 453 226 217 260Z"/>
+  <path fill="#d6c6ff" d="M217 260 453 226 168 375Z"/>
+  <path fill="none" stroke="#f0abfc" stroke-width="17" stroke-linecap="round" stroke-dasharray="22 28" d="M194 263C140 275 93 325 71 387"/></g>
+</svg>

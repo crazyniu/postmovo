@@ -194,6 +194,206 @@ Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand 
 
 Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: detailed coloured-pencil drawing on white paper, visible pencil hatching, cheerful full colours, matte, NO gloss, NO white highlight band, NO shine spots. Scene: a whimsical chain-reaction machine runs across the picture from left to right: a rolling ball tips a watering can, which turns a gear, which pulls a string, which rings a bell, which drops an envelope into a red letter box; a cat watches from a chair. No words, no letters, no numbers.
 
+## blog-43
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: felt and wool applique scene with visible stitches, warm greys, mustard, forest green and sky blue, matte, NO gloss, NO white highlight band, NO shine spots. Scene: a big gentle woolly mammoth stands in a meadow and holds a small paper letter with its trunk, a round felt alarm clock hangs on a string around its neck, felt clouds above. No words, no letters, no numbers.
+
+## blog-44
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: collage of torn and cut magazine paper in the style of a 1990s zine, photocopied textures, navy, pink, acid yellow and cream, matte, NO gloss, NO white highlight band, NO shine spots. Scene: a long queue of cut-out paper cards of different sizes waits in front of a tiny door with a clock above it, tape strips and staples hold them. In rough cut-out paper letters at the top left: IN THE QUEUE
+
+## blog-45
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: soft gouache children's book painting, clear daylight blues, white, spring green and coral, matte, NO gloss, NO white highlight band, NO shine spots. Scene: a tiny green seedling in a flower pot grows up into the sky and its leaves turn into paper butterflies of light blue paper flying off to the right, a small watering can beside the pot. No words, no letters, no numbers.
+
+## blog-46
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: vintage hand-drawn tourist map on folded paper with visible creases, watercolour land and thin ink lines, matte, NO gloss, NO white highlight band, NO shine spots. Scene: an archipelago of seven differently coloured islands connected by thin rope bridges and small ferry boats, each island has a different little house: a lighthouse, a cinema tent, a photo studio, a library, a village square, a windmill, a harbour. A decorative blank compass rose in the corner. In small old map capitals at the bottom centre: MANY ISLANDS, ONE SEA
+
+## blog-47
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: retro 1950s industrial advertising illustration, halftone dots, teal, tomato red, cream and black, matte, NO gloss, NO white highlight band, NO shine spots. Scene: a cheerful conveyor belt comes out of a typewriter, a written sheet of paper runs along it and is folded by small mechanical arms into a paper bird, a paper boat and a paper plane which leave in three directions; the sheets show only grey lines instead of text. No words, no letters, no numbers.
+
+## blog-48
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: Japanese woodblock print, flat colour areas, fine outlines, indigo, pale orange, cream and grey green, matte, NO gloss, NO white highlight band, NO shine spots. Scene: a messenger on a hilltop at dawn blows a long horn, below in the valley the windows of a small town light up one after another, paper planes glide down over the roofs. No words, no letters, no numbers.
+
+## blog-49
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: isometric pixel art, crisp square pixels, violet, midnight blue, warm lamp yellow and mint, matte, NO gloss, NO white highlight band, NO shine spots. Scene: a cosy cross-section of a small clubhouse with five rooms: a welcome hall with a rug, a room with a round table, a stage with a curtain, a game corner, a workshop; small pixel people talk in groups. No words, no letters, no numbers.
+
+## blog-50
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: comic pop art with thick outlines and large flat areas of plain colour, NO dots, NO halftone, NO grain, purple, yellow, cyan and black, matte, NO gloss, NO white highlight band, NO shine spots. Scene: a hand strikes a huge theatre gong, sound waves and star shapes burst out of it, a curtain opens at the right with a chair and a microphone in the light. In a jagged comic burst at the upper left: LIVE IN 5
+
+## blog-51
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: vintage boxing-match poster, woodblock type look with rough ink, two colours purple and green on yellowed paper, matte, NO gloss, NO white highlight band, NO shine spots. Scene: two retro game controllers with small boxing gloves on their cables face each other in the ring corners, stars between them, ropes around. In the centre in big worn poster capitals: ROUND ONE
+
+## blog-52
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: painted theatre-set look, stage flats of cardboard, spotlights, plum, orange and warm grey, matte, NO gloss, NO white highlight band, NO shine spots. Scene: an empty wide hall of seats seen from the stage, one single person sits in the first row and applauds, behind them small figures begin to come in through an open bright door, the shadow of a microphone in front. No words, no letters, no numbers.
+
+## blog-53
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: cutaway scientific illustration from a 1960s textbook, flat inks with fine line labels without text, red, grey blue, ochre and cream, matte, NO gloss, NO white highlight band, NO shine spots. Scene: a large sorting machine with a funnel at the top: film reels fall in, pass through wheels and gates and come out through different chutes to small people sitting in armchairs, each gets another reel. No words, no letters, no numbers.
+
+## blog-54
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: bold flat Swiss-style poster, geometric shapes, strong diagonal, vermilion, black, white and light grey, matte, NO gloss, NO white highlight band, NO shine spots. Scene: a tall narrow door stands open, a crowd of simple geometric eyes streams towards it in a diagonal line that grows from small to large. In the lower left in heavy sans capitals: ONE SECOND
+
+## blog-55
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: Dutch still life oil painting, dark background, warm side light, rich but matte colours, matte, NO gloss, NO white highlight band, NO shine spots. Scene: a small clapperboard, a short strip of film, a brass balance scale with one coin on each side, a few scattered coins and a pocket watch lie on a linen cloth beside a loaf of bread. No words, no letters, no numbers.
+
+## blog-56
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: naive marker drawing on brown wrapping paper, thick felt-tip lines, white, red, blue and yellow, matte, NO gloss, NO white highlight band, NO shine spots. Scene: dozens of small light bulbs, each containing a different tiny object (a cup, a shoe, a plant, a hammer, a cat, a cake, a map, a guitar) are spread evenly over the paper like a pattern, one bulb in the centre is larger and yellow. No words, no letters, no numbers.
+
+## blog-57
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: old library card catalogue photograph, wooden drawers with brass handles, soft window light, matte, NO gloss, NO white highlight band, NO shine spots. Scene: one long drawer is pulled out towards the viewer, the index cards inside are blank, some carry small coloured tabs, a hand from the right lifts one card, its back of the hand facing the viewer. On the brass label holder of the open drawer in small black capitals: GOOD TITLES
+
+## blog-58
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: kaleidoscope pattern made of folded origami paper, symmetric, aqua, magenta, black and white, visible paper folds, matte, NO gloss, NO white highlight band, NO shine spots. Scene: in the middle of the symmetrical paper pattern sits one small folded paper person holding a small screen, the pattern of folded waves, hearts and stars spreads from there to all edges. No words, no letters, no numbers.
+
+## blog-59
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: quiet minimalist photograph, pale desert light, sand tones and one red accent, matte, NO gloss, NO white highlight band, NO shine spots. Scene: a single small red theatre chair stands alone in a wide empty desert in front of a small blank cinema screen on wooden legs, long shadow, clear sky. In small thin red capitals at the lower right: 0 VIEWS
+
+## blog-60
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: Mexican papel picado and market illustration, cut tissue paper banners, hot pink, turquoise, orange, cobalt, matte, NO gloss, NO white highlight band, NO shine spots. Scene: a small market stall with bread, flowers and pottery, the friendly stall owner holds a phone on a stick and films a tray of buns, cut paper banners hang above, two customers wave. No words, no letters, no numbers.
+
+## blog-61
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: graphic linocut print with rough carved marks, black and one strong red on cream paper, matte, NO gloss, NO white highlight band, NO shine spots. Scene: a big heavy chain link in the centre is opened by a small person with a large key, a small arrow sign points through the link. In carved capitals at the top: ONE LINK
+
+## blog-62
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: 1980s athletics poster in airbrushed look with grain, sunset orange, purple, teal, matte, NO gloss, NO white highlight band, NO shine spots. Scene: three runners in differently coloured tracksuits run side by side on a track towards the viewer, each carries a tall film strip like a flag, the finishing tape in front of them. No words, no letters, no numbers.
+
+## blog-63
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: transparent watercolour on rough paper with pencil lines, peach, lavender, soft green, matte, NO gloss, NO white highlight band, NO shine spots. Scene: a row of round paper lanterns hangs on a line over a garden table in the evening, a large sundial stands in the grass below, one lantern after another is lit from left to right. No words, no letters, no numbers.
+
+## blog-64
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: macro photograph of real sewing thread, needles and spools on dark grey wool felt, natural side light, matte, NO gloss, NO white highlight band, NO shine spots. Scene: a long black thread runs from a wooden spool at the left through the eyes of five needles standing in a row in the felt and forms a neat clock face with two hands at the right. No words, no letters, no numbers.
+
+## blog-65
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: surrealist painting in the manner of the 1930s, calm sky, smooth matte oil, muted blue, ochre and brick red, matte, NO gloss, NO white highlight band, NO shine spots. Scene: a long gallery corridor with five open doors, behind each door another landscape, a small person with a bowler hat stands at the crossing and holds a tray with five different keys. No words, no letters, no numbers.
+
+## blog-66
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: lively fashion-sketch look with brush pen and loose colour patches, coral, black, sand and leaf green, matte, NO gloss, NO white highlight band, NO shine spots. Scene: a small shop owner films their own hands wrapping a parcel, around them float four empty storyboard frames with simple sketches of a door, a hand, a box and a smiling face. No words, no letters, no numbers.
+
+## blog-67
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: enamel shop signs photographed on an old plaster wall, chipped edges, matte enamel, bottle green, cream, dark red, navy, matte, NO gloss, NO white highlight band, NO shine spots. Scene: five old blank shop signs of different shapes hang above each other: a cup, a camera, a scissors, a bread and a bicycle are painted on them as simple silhouettes, a ladder leans beside them. The lowest wide sign says in cream capitals: WE DO WHAT WE SAY
+
+## blog-68
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: paper-cut layered shadow box with soft real shadows, pink, orange, deep violet and cream, matte, NO gloss, NO white highlight band, NO shine spots. Scene: two hands from left and right, seen from the back of the hand, hold the two halves of one paper picture frame together, inside the frame one joined landscape with two suns that touch. No words, no letters, no numbers.
+
+## blog-69
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: Art Deco travel poster, stepped shapes, gold ochre, petrol blue, ivory, black, matte, NO gloss, NO white highlight band, NO shine spots. Scene: a tall office tower seen from below with a lift shaft in the middle, small paper sheets ride up in the open lift cabins, some get off on lower floors, one reaches the roof terrace with a flag. No words, no letters, no numbers.
+
+## blog-70
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: editorial ink and wash cartoon in a magazine style, grey washes with one accent colour light blue, matte, NO gloss, NO white highlight band, NO shine spots. Scene: a person in a suit stands on a wooden box in a park and holds a cup of coffee like a microphone, four people on benches look up from their newspapers, one dog listens too. No words, no letters, no numbers.
+
+## blog-71
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: technical photograph of a paper accordion book standing open in a zigzag on a wooden table, soft daylight, matte, NO gloss, NO white highlight band, NO shine spots. Scene: the long accordion book has eight tall pages in changing colours, each shows one large simple shape: a question of dots, a circle, a triangle, stairs, a door, a hand, a sun, a flag, no text; a bone folder and a ruler lie in front. In small neat print on the first page in capitals: SWIPE
+
+## blog-72
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: botanical garden plan with pressed real flowers and leaves on cream paper, fine pencil lines, matte, NO gloss, NO white highlight band, NO shine spots. Scene: pressed flowers are arranged in twelve small garden beds in a grid of four by three, the plants grow fuller from the first to the last bed, a pair of small scissors and a string lie beside. No words, no letters, no numbers.
+
+## blog-73
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: risograph print in two overlapping inks, fluorescent orange and deep blue on white, visible grain and misregistration, matte, NO gloss, NO white highlight band, NO shine spots. Scene: an open filing cabinet out of which a fountain of small objects flies: a book, a lamp, a shoe, a cake, a question bubble, a camera, a plant, a clock, a spanner. In thick blue capitals at the lower right: FIFTY IDEAS
+
+## blog-74
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: friendly hand-painted signboard look on wooden planks, chalk paint, moss green, cream, rust and black, matte, NO gloss, NO white highlight band, NO shine spots. Scene: one single large sheet of paper pinned to a wooden wall shows a simple path drawn from a small shop at the left through four stepping stones to a flag at the right, a mug and a pencil on the shelf below. On the shelf edge in painted capitals: ONE PAGE PLAN
+
+## blog-75
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: cockpit photograph of old analogue gauges in a wooden panel, brass and matte black, warm lamp light, matte, NO gloss, NO white highlight band, NO shine spots. Scene: five round gauges with simple coloured arcs and needles, four small ones are covered with a cloth, only the big one in the middle is uncovered, a hand polishes its frame, seen from the back of the hand. No words, no letters, no numbers.
+
+## blog-76
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: weather-map graphic from a 1970s television studio, flat colours, blue, yellow, orange, brown, matte, NO gloss, NO white highlight band, NO shine spots. Scene: a presenter with a pointer stands in front of a large map that shows simple bar shapes, sun symbols and small clouds instead of countries. No words, no letters, no numbers.
+
+## blog-77
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: typewriter art and red pencil corrections on cream paper, photographed from above, matte, NO gloss, NO white highlight band, NO shine spots. Scene: a sheet of paper with one small framed photo of a cat at the top, below it three lines of grey typed strokes that are not readable, most of them crossed out in red pencil, one short line is circled. Beside it a red pencil. In red handwritten capitals at the bottom: SAY LESS
+
+## blog-78
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: detective pinboard as neat flat vector illustration, navy, orange, mint and cream, matte, NO gloss, NO white highlight band, NO shine spots. Scene: seven differently coloured strings run from seven small suitcases with blank luggage tags at the left through a ring in the middle to one large front door at the right. No words, no letters, no numbers.
+
+## blog-79
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: festive advent-calendar illustration, gouache, twelve windows, winter blue, red, gold ochre, green, matte, NO gloss, NO white highlight band, NO shine spots. Scene: a tall narrow town house with twelve windows, each window shows another season scene: snow, a heart, a kite, eggs, flowers, a sun, a beach ball, a book, a leaf, a pumpkin, a candle, a tree. On the gable in white painted numbers: 2027
+
+## blog-80
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: Soviet-era space-age postage stamp look with fine engraved lines and perforated edge, deep blue, orange red, cream, matte, NO gloss, NO white highlight band, NO shine spots. Scene: a home-made small rocket built from cardboard boxes stands on a launch pad in a back garden, a family counts down with raised hands, washing hangs on a line behind. In narrow capitals at the bottom: LAUNCH WEEK
+
+## blog-81
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: chess scene as quiet black and white photograph with one coloured element, matte, NO gloss, NO white highlight band, NO shine spots. Scene: a chess board seen from the side, one player is a small wooden pawn with a bright yellow scarf that looks through tiny binoculars at the tall pieces of the other side. No words, no letters, no numbers.
+
+## blog-82
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: scrapbook page with real instant photos, washi tape and pressed paper, warm natural light, matte, NO gloss, NO white highlight band, NO shine spots. Scene: nine instant photographs by different people show the same red teapot in nine different kitchens and gardens, one photo is still held by a hand from the right, seen from the back of the hand. On a strip of tape in handwritten capitals: MADE BY YOU
+
+## blog-83
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: medieval illuminated manuscript miniature, tempera colours, gold ochre border without shine, vermilion, ultramarine, matte, NO gloss, NO white highlight band, NO shine spots. Scene: two knights on horseback with blank shields face each other on a green field, one small and light on a fast pony, one large with heavy equipment and three servants, spectators with banners behind. No words, no letters, no numbers.
+
+## blog-84
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: mid-century modern furniture catalogue illustration, flat muted shapes, walnut, teal, mustard, off-white, matte, NO gloss, NO white highlight band, NO shine spots. Scene: two shelving units side by side: the left one is built from single small boxes, the right one from three big fixed compartments, the same nine objects are placed in both, a person with a measuring tape stands between them. No words, no letters, no numbers.
+
+## blog-85
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: infographic look made of real building blocks, wooden toy bricks, primary colours, white background, soft shadow, matte, NO gloss, NO white highlight band, NO shine spots. Scene: seven wooden towers of different heights and shapes stand in a row, a toy crane lifts a small bar chart made of bricks from one tower to the next. No words, no letters, no numbers.
+
+## blog-86
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: alpine mountaineering poster of the 1930s, flat lithograph colours, ice blue, ochre, dark green, red, matte, NO gloss, NO white highlight band, NO shine spots. Scene: a hiker with a small rucksack takes a sunny side path with a wooden bridge, while behind a huge steep summit with an expensive looking cable car and a grand hotel rises. In poster capitals at the top: THE LIGHTER WAY UP
+
+## blog-87
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: hand-drawn botanical tree diagram in ink with watercolour, bark brown, fresh green, soft yellow, matte, NO gloss, NO white highlight band, NO shine spots. Scene: a large open-grown tree whose branches carry different small houses, workshops and tents, ladders connect them, a gardener with a watering can stands below and roots are visible in the ground. No words, no letters, no numbers.
+
+## blog-88
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: tin toy photograph, lithographed matte tin with small scratches, pastel wall, daylight, matte, NO gloss, NO white highlight band, NO shine spots. Scene: seven different old wind-up tin birds stand in a row on a shelf, each in other colours and shapes, the third one from the left steps forward out of the line and opens its beak. No words, no letters, no numbers.
+
+## blog-89
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: electrical wiring manual illustration from the 1940s, fine black lines, spot colours orange and green, aged paper, matte, NO gloss, NO white highlight band, NO shine spots. Scene: an old telephone switchboard with many sockets, a calm small robot operator plugs coloured cables from the board to a book, a bar chart, a calendar, a pencil and an envelope. No words, no letters, no numbers.
+
+## blog-90
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: street photograph of a large painted wall mural, brick texture, evening light, blue, coral, white and black, matte, NO gloss, NO white highlight band, NO shine spots. Scene: the mural shows a parrot in profile that listens with a raised head to a person who whispers into its ear, simple blank speech shapes in many colours fly out of its beak. Painted in big wall capitals at the right: SAY IT LIKE THIS
+
+## blog-91
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: half mechanical drawing, half soft pastel painting, split picture, graphite grey and warm skin and garden tones, matte, NO gloss, NO white highlight band, NO shine spots. Scene: a writing desk seen from the front, the left half is drawn as grey machine with levers and typebars, the right half as a warm lively garden desk with flowers, tea and a handwritten letter, one pen lies exactly across the middle. No words, no letters, no numbers.
+
+## blog-92
+
+Create a 1536x864 landscape PNG cover image for a blog post. No logos, no brand marks, no watermark. Every word you draw must be spelled exactly as given. Style: simple bold screen print like a public transport sign, orange, black, white and light grey, matte, NO gloss, NO white highlight band, NO shine spots. Scene: a small newspaper kiosk from which one pipe comes out at the top and divides into six curved pipes, at each end a differently coloured letter box, small paper sheets travel inside the open pipes. No words, no letters, no numbers.
+
 ## media-1
 
 Photograph for a social media post preview, square 1024x1024, natural light, matte, crisp, editorial look, no text, no logos, no watermark. Subject: a ceramic coffee cup with latte art on a light wooden cafe table next to a small notebook, top-down view.

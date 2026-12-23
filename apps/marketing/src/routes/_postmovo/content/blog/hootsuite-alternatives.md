@@ -111,6 +111,8 @@ This is also a good time for [a short audit](/blog/social-media-audit). There is
 
 A tool that is used by eight people costs more to replace than its price suggests.
 
+For the most common pair, see [Buffer vs Hootsuite](/blog/buffer-vs-hootsuite). If you are also looking at the larger suites, here are [alternatives to Sprout Social](/blog/sprout-social-alternatives).
+
 ## Frequently asked questions
 
 ### Is there a free version of Hootsuite?

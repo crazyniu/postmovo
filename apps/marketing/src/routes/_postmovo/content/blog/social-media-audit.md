@@ -145,6 +145,8 @@ Do the full version twice a year and the access check in step 3 every quarter. A
 - **Collecting forty numbers.** You will use five.
 - **Skipping the decision.** If nothing stops after the audit, it was a tour.
 
+An audit looks at your own accounts. The same hour spent on others is described in [competitor analysis](/blog/social-media-competitor-analysis). Put the results of both into [a one-page plan](/blog/social-media-plan-for-small-business).
+
 ## Frequently asked questions
 
 ### What is a social media audit?

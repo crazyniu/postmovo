@@ -134,6 +134,8 @@ It helps to know the edges before you rely on it.
 - Full access on day one. Start read-only, look around, then switch when you are ready to draft.
 - One giant request. Ask for a week, read it, then ask for the next. Long requests hide errors.
 
+For better drafts, copy from our [20 ChatGPT prompts for social media](/blog/chatgpt-prompts-for-social-media).
+
 ## Frequently asked questions
 
 ### Does ChatGPT have to stay open for a scheduled post to go out?

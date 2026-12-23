@@ -4,4 +4,4 @@
 	let { data } = $props();
 </script>
 
-<BlogPage cards={data.cards} />
+<BlogPage {...data} />

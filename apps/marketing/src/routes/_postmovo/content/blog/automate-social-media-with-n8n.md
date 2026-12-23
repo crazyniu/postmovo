@@ -100,6 +100,8 @@ If PostMovo already holds the identical file, the node returns the existing item
 - The same text for every channel. Map different text per channel, or edit the drafts by hand.
 - Forgetting the plan limit. On the Free plan a channel holds up to 10 scheduled posts. [Paid plans](/pricing) remove that limit.
 
+A complete example with a feed, a memory and no double posts is in [RSS to social media](/blog/rss-to-social-media).
+
 ## Frequently asked questions
 
 ### Is there a PostMovo trigger node for n8n?

@@ -3,7 +3,6 @@ package handlers
 import (
 	"context"
 	"errors"
-	"fmt"
 	"log"
 	"net/http"
 	"strings"
@@ -270,12 +269,10 @@ func (h *EmailChangeHandler) cancel(ctx context.Context, input *EmailChangeChall
 
 func (h *EmailChangeHandler) sendCode(ctx context.Context, pending *emailchange.Pending) error {
 	return h.sender.SendIdentityEmail(ctx, passwordmail.IdentityMessage{
-		Recipient: pending.Challenge.NewEmail,
-		Title:     "Confirm your PostMovo sign-in email",
-		Body: fmt.Sprintf(
-			"Your confirmation code is %s. It expires in 15 minutes. Your current sign-in email remains active until you confirm this code.",
-			pending.Code,
-		),
+		Recipient:      pending.Challenge.NewEmail,
+		Title:          "Confirm your PostMovo sign-in email",
+		Code:           pending.Code,
+		Body:           "The code expires in 15 minutes. Your current sign-in email stays active until you confirm it.",
 		ActionURL:      h.settingsURL(),
 		IdempotencyKey: "email-change-code:" + pending.Challenge.ID + ":" + pending.Challenge.CodeHash,
 	})

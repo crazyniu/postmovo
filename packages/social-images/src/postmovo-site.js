@@ -899,6 +899,22 @@ export const postmovoTopics = [
       "Guides to scheduling announcements in Discord servers and posts in Telegram channels and groups, and to writing ones people read.",
   },
   {
+    slug: "open-networks",
+    name: "Bluesky & fediverse",
+    color: "#7dd3fc",
+    title: "Bluesky, Mastodon and the fediverse",
+    description:
+      "Guides to posting and growing on Bluesky, Mastodon and the other open networks: scheduling, feeds, handles and what a small business can expect.",
+  },
+  {
+    slug: "twitch",
+    name: "Twitch & Kick",
+    color: "#c4b5fd",
+    title: "Twitch and Kick for streamers",
+    description:
+      "Guides for streamers on Twitch and Kick: announcing a stream, being found outside the directory, and how the two platforms pay and what they ask.",
+  },
+  {
     slug: "automation",
     name: "Automation",
     color: "#2dd4bf",
@@ -926,6 +942,456 @@ export const postmovoTopics = [
 
 /** Blog posts, newest first. Each body is `apps/marketing/src/routes/_postmovo/content/blog/<slug>.md`. */
 export const postmovoPosts = [
+  {
+    slug: "social-media-content-ideas",
+    title: "50 social media content ideas, and how to never run out",
+    date: "2026-12-23",
+    cover: "blog-73",
+    topics: ["social-media-marketing", "scheduling"],
+    summary:
+      "50 social media content ideas in eight groups, one line each, three of them written out as posts, and a simple method that keeps your idea list full.",
+  },
+  {
+    slug: "buffer-vs-hootsuite",
+    title: "Buffer vs Hootsuite: prices and features compared",
+    date: "2026-12-23",
+    cover: "blog-83",
+    topics: ["tools", "scheduling", "social-media-marketing"],
+    summary:
+      "Buffer or Hootsuite? Prices for 1, 5, 10 and 25 accounts, users, approvals, statistics, inbox, listening and trials, and who should take which.",
+  },
+  {
+    slug: "youtube-algorithm",
+    title: "YouTube algorithm: how it works and what you can change",
+    date: "2026-12-23",
+    cover: "blog-53",
+    topics: ["youtube", "video", "analytics"],
+    summary:
+      "How YouTube picks videos for home, suggested, search and Shorts, in YouTube's own words, plus the myths it has answered and an eight-week routine.",
+  },
+  {
+    slug: "how-to-schedule-instagram-stories",
+    title: "How to schedule Instagram Stories for free",
+    date: "2026-12-23",
+    cover: "blog-63",
+    topics: ["scheduling", "instagram"],
+    summary:
+      "Schedule Instagram Stories in Meta Business Suite, step by step: links and stickers, the limits, how far ahead, and why the option is missing.",
+  },
+  {
+    slug: "how-to-schedule-mastodon-posts",
+    title: "How to schedule Mastodon posts: apps, steps, limits",
+    date: "2026-12-23",
+    cover: "blog-43",
+    topics: ["open-networks", "scheduling"],
+    summary:
+      "Mastodon has no schedule button, but its servers can do it. See which web and phone apps show it, the exact steps, and all limits.",
+  },
+  {
+    slug: "social-media-plan-for-small-business",
+    title: "A one-page social media plan for small business",
+    date: "2026-12-23",
+    cover: "blog-74",
+    topics: ["social-media-marketing", "scheduling"],
+    summary:
+      "A social media plan for a small business that fits on one page and takes two hours a week, with a filled-in example, an empty template and a 90-day review.",
+  },
+  {
+    slug: "buffer-vs-later",
+    title: "Buffer vs Later: which one fits you?",
+    date: "2026-12-23",
+    cover: "blog-84",
+    topics: ["tools", "scheduling", "instagram"],
+    summary:
+      "Buffer vs Later in plain numbers: channels against social sets, real prices for six cases, networks, visual planning and what happens to link in bio.",
+  },
+  {
+    slug: "how-to-get-more-views-on-youtube-shorts",
+    title: "How to get more views on YouTube Shorts",
+    date: "2026-12-23",
+    cover: "blog-54",
+    topics: ["youtube", "video", "analytics"],
+    summary:
+      "How Shorts views are counted, how to read stayed to watch, what to do in the first second, and a four-week test plan you can copy.",
+  },
+  {
+    slug: "how-to-schedule-threads-posts",
+    title: "How to schedule Threads posts in the app and on the web",
+    date: "2026-12-23",
+    cover: "blog-64",
+    topics: ["scheduling", "social-media-marketing"],
+    summary:
+      "How to schedule Threads posts step by step, where scheduled posts hide, how to change them, the limits, and what to do with a thread of several parts.",
+  },
+  {
+    slug: "how-to-schedule-tumblr-posts",
+    title: "How to schedule Tumblr posts and use the queue",
+    date: "2026-12-23",
+    cover: "blog-44",
+    topics: ["scheduling", "social-media-marketing"],
+    summary:
+      "Schedule or queue? Learn the difference on Tumblr, the steps on web and app, where your waiting posts are, and the daily limits.",
+  },
+  {
+    slug: "social-media-kpis",
+    title: "Social media KPIs: which numbers fit your goal",
+    date: "2026-12-23",
+    cover: "blog-75",
+    topics: ["analytics", "social-media-marketing"],
+    summary:
+      "Social media KPIs by goal with their formulas, the vanity numbers to skip, a way to set targets from your own last 12 weeks, and one full example.",
+  },
+  {
+    slug: "metricool-alternatives",
+    title: "7 Metricool alternatives, sorted by reason to leave",
+    date: "2026-12-23",
+    cover: "blog-85",
+    topics: ["tools", "analytics", "scheduling"],
+    summary:
+      "Metricool alternatives with free plans and prices: what to take if you need LinkedIn or X for free, cheaper approvals or a better inbox, and when to stay.",
+  },
+  {
+    slug: "monetize-youtube-shorts",
+    title: "How to monetize YouTube Shorts: rules for 2026 and 2027",
+    date: "2026-12-23",
+    cover: "blog-55",
+    topics: ["youtube", "video"],
+    summary:
+      "The subscriber and view thresholds today and from February 2027, how Shorts ad money is shared, a worked example, and other ways to earn.",
+  },
+  {
+    slug: "instagram-algorithm",
+    title: "How the Instagram algorithm works, according to Instagram",
+    date: "2026-12-23",
+    cover: "blog-65",
+    topics: ["instagram", "analytics", "social-media-marketing"],
+    summary:
+      "What Instagram itself says about ranking in Feed, Reels, Stories, Explore and Search, what that means for a small account, and how to check your status.",
+  },
+  {
+    slug: "how-to-grow-on-bluesky",
+    title: "How to grow on Bluesky: what works, with sources",
+    date: "2026-12-23",
+    cover: "blog-45",
+    topics: ["open-networks", "social-media-marketing"],
+    summary:
+      "Grow on Bluesky with topic feeds, starter packs, good replies and your own domain. Every tip has a source, plus a 30-day plan.",
+  },
+  {
+    slug: "social-media-report-template",
+    title: "Social media report template: one page a month",
+    date: "2026-12-23",
+    cover: "blog-76",
+    topics: ["analytics", "social-media-marketing"],
+    summary:
+      "A one-page social media report template to copy, a filled-in example, help with the “what we learned” part, and what changes for a boss or a client.",
+  },
+  {
+    slug: "sprout-social-alternatives",
+    title: "7 Sprout Social alternatives for smaller budgets",
+    date: "2026-12-23",
+    cover: "blog-86",
+    topics: ["tools", "social-media-marketing", "analytics"],
+    summary:
+      "What Sprout Social costs per seat today, seven cheaper tools with prices for a team of three and ten accounts, and an honest list of what you give up.",
+  },
+  {
+    slug: "youtube-shorts-ideas",
+    title: "32 YouTube Shorts ideas and how to film each one",
+    date: "2026-12-23",
+    cover: "blog-56",
+    topics: ["youtube", "video", "social-media-marketing"],
+    summary:
+      "32 concrete Shorts ideas for faceless channels, small businesses, beginners and long videos, each with one line on how to film it with a phone.",
+  },
+  {
+    slug: "instagram-reels-ideas-for-business",
+    title: "30 Instagram Reels ideas for business, with a shot list",
+    date: "2026-12-23",
+    cover: "blog-66",
+    topics: ["instagram", "video", "social-media-marketing"],
+    summary:
+      "30 Instagram Reels ideas for a small business, sorted by goal, each with one line on how to film it, plus a four-shot recipe and an example to copy.",
+  },
+  {
+    slug: "what-is-the-fediverse",
+    title: "What is the fediverse? A plain guide with an app list",
+    date: "2026-12-23",
+    cover: "blog-46",
+    topics: ["open-networks", "social-media-marketing"],
+    summary:
+      "The fediverse in plain words: how it works, the main apps, what Threads and Bluesky have to do with it, and how to start.",
+  },
+  {
+    slug: "how-to-write-social-media-captions",
+    title: "How to write social media captions: 10 before and after",
+    date: "2026-12-23",
+    cover: "blog-77",
+    topics: ["social-media-marketing", "instagram", "linkedin"],
+    summary:
+      "How to write social media captions people read: a four-part structure, the right length per network, 10 before and after examples and a checklist.",
+  },
+  {
+    slug: "postiz-alternatives",
+    title: "Postiz alternatives: open source, hosted and free",
+    date: "2026-12-23",
+    cover: "blog-87",
+    topics: ["tools", "developers", "scheduling"],
+    summary:
+      "Postiz alternatives compared fairly: Mixpost, TryPost and two more for your own server, hosted tools with a free plan, and costs by channel.",
+  },
+  {
+    slug: "youtube-titles-and-descriptions",
+    title: "YouTube titles and descriptions: limits and a template",
+    date: "2026-12-23",
+    cover: "blog-57",
+    topics: ["youtube", "video"],
+    summary:
+      "Title and description limits, what shows before the cut, nine title patterns with examples, chapter rules and a description template to copy.",
+  },
+  {
+    slug: "instagram-bio-ideas-for-business",
+    title: "Instagram bio ideas for business: 24 examples by trade",
+    date: "2026-12-23",
+    cover: "blog-67",
+    topics: ["instagram", "social-media-marketing"],
+    summary:
+      "A simple formula for an Instagram business bio in 150 characters, 24 examples by trade, and how to use the name field, links and buttons around it.",
+  },
+  {
+    slug: "wordpress-auto-post-to-social-media",
+    title: "WordPress auto post to social media: 4 ways and costs",
+    date: "2026-12-23",
+    cover: "blog-47",
+    topics: ["automation", "tools", "scheduling"],
+    summary:
+      "Share new WordPress posts to social media automatically: Jetpack Social, plugins, RSS and schedulers, with prices and better texts.",
+  },
+  {
+    slug: "utm-links-for-social-media",
+    title: "UTM links for social media: a simple guide",
+    date: "2026-12-23",
+    cover: "blog-78",
+    topics: ["analytics", "social-media-marketing"],
+    summary:
+      "What UTM parameters mean, a naming scheme to copy, how to build the links, where to read them in Google Analytics 4, and the mistakes that ruin the data.",
+  },
+  {
+    slug: "publer-alternatives",
+    title: "7 Publer alternatives with prices for real setups",
+    date: "2026-12-23",
+    cover: "blog-88",
+    topics: ["tools", "scheduling", "social-media-marketing"],
+    summary:
+      "Seven Publer alternatives by reason: statistics without a second plan, X for free, client approvals or several brands, with prices for ten accounts.",
+  },
+  {
+    slug: "tiktok-algorithm",
+    title: "TikTok algorithm: how the For You feed works",
+    date: "2026-12-23",
+    cover: "blog-58",
+    topics: ["tiktok", "video", "analytics"],
+    summary:
+      "How TikTok's For You feed picks videos according to TikTok itself, which signals count, what keeps a video out, and how to reset your feed.",
+  },
+  {
+    slug: "instagram-collab-posts",
+    title: "Instagram collab posts: how to invite, accept and fix them",
+    date: "2026-12-23",
+    cover: "blog-68",
+    topics: ["instagram", "social-media-marketing"],
+    summary:
+      "How Instagram collab posts work: up to five collaborators, how to invite, accept and remove, private accounts, statistics, and why an invite fails.",
+  },
+  {
+    slug: "telegram-channel-for-business",
+    title: "Telegram channel for business: setup, posts and growth",
+    date: "2026-12-23",
+    cover: "blog-48",
+    topics: ["community-channels", "social-media-marketing"],
+    summary:
+      "Set up a Telegram channel for your business step by step. Channel, group or business account, what to post, and first subscribers.",
+  },
+  {
+    slug: "social-media-holidays-2027",
+    title: "Social media holidays 2027: the calendar by month",
+    date: "2026-12-23",
+    cover: "blog-79",
+    topics: ["social-media-marketing", "scheduling"],
+    summary:
+      "A social media holiday calendar for 2027 with checked dates and weekdays: public holidays, Easter, Ramadan, Diwali, Black Friday and awareness days.",
+  },
+  {
+    slug: "mcp-servers-for-marketing",
+    title: "Official MCP servers for marketing: the 2027 list",
+    date: "2026-12-23",
+    cover: "blog-89",
+    topics: ["mcp", "ai-agents", "tools", "analytics"],
+    summary:
+      "Official MCP servers for marketing: analytics, ads, search data, CRM, design and social media. What each may do, how it signs in and how to stay safe.",
+  },
+  {
+    slug: "tiktok-zero-views",
+    title: "0 views on TikTok: why it happens and how to fix it",
+    date: "2026-12-23",
+    cover: "blog-59",
+    topics: ["tiktok", "video"],
+    summary:
+      "Why a TikTok video has 0 views: a table of causes, the five checks to make in the app, what to do for each, and what is only a rumor.",
+  },
+  {
+    slug: "linkedin-algorithm",
+    title: "The LinkedIn algorithm: what is known and what is guessed",
+    date: "2026-12-23",
+    cover: "blog-69",
+    topics: ["linkedin", "analytics", "social-media-marketing"],
+    summary:
+      "What LinkedIn itself says about ranking in the feed, what changed in 2026, what studies show about links, hashtags and dwell time, and what to do.",
+  },
+  {
+    slug: "discord-marketing",
+    title: "Discord marketing for small brands: a simple guide",
+    date: "2026-12-23",
+    cover: "blog-49",
+    topics: ["community-channels", "social-media-marketing"],
+    summary:
+      "What a Discord server is good for, a structure with five channels, roles, events, what to avoid, and how to measure a small server.",
+  },
+  {
+    slug: "product-launch-on-social-media",
+    title: "Product launch on social media: a 6-week plan",
+    date: "2026-12-23",
+    cover: "blog-80",
+    topics: ["social-media-marketing", "scheduling"],
+    summary:
+      "A product launch plan for social media on a small budget: a six-week timeline, example posts for each phase, a launch-day checklist and a plan B.",
+  },
+  {
+    slug: "chatgpt-prompts-for-social-media",
+    title: "20 ChatGPT prompts for social media you can copy",
+    date: "2026-12-23",
+    cover: "blog-90",
+    topics: ["ai-agents", "social-media-marketing"],
+    summary:
+      "20 finished ChatGPT prompts for ideas, hooks, adapting, replies, planning and analysis, each with the reason it works and what to check in the answer.",
+  },
+  {
+    slug: "tiktok-for-small-business",
+    title: "TikTok for small business: a 30-day plan",
+    date: "2026-12-23",
+    cover: "blog-60",
+    topics: ["tiktok", "social-media-marketing", "video"],
+    summary:
+      "Personal or business account, which music you may use, what to film, a plan for the first 30 days, and an honest look at TikTok Shop and ads.",
+  },
+  {
+    slug: "what-to-post-on-linkedin",
+    title: "What to post on LinkedIn: 27 ideas and 3 finished posts",
+    date: "2026-12-23",
+    cover: "blog-70",
+    topics: ["linkedin", "social-media-marketing"],
+    summary:
+      "What to post on LinkedIn when you have no idea: 15 ideas for your profile, 12 for a company page, a weekly rhythm of one hour and three finished posts.",
+  },
+  {
+    slug: "announce-twitch-stream-on-discord",
+    title: "How to announce your Twitch stream on Discord",
+    date: "2026-12-23",
+    cover: "blog-50",
+    topics: ["twitch", "community-channels", "automation"],
+    summary:
+      "Announce your Twitch stream on Discord with a free bot or by hand. Includes message templates, a stream day timetable and Bluesky.",
+  },
+  {
+    slug: "social-media-competitor-analysis",
+    title: "Social media competitor analysis in one hour",
+    date: "2026-12-23",
+    cover: "blog-81",
+    topics: ["analytics", "social-media-marketing"],
+    summary:
+      "How to do a social media competitor analysis in one hour with free means: a table to copy, public ad libraries, what to note and what not to copy.",
+  },
+  {
+    slug: "write-social-media-posts-with-ai",
+    title: "How to write social media posts with AI in your voice",
+    date: "2026-12-23",
+    cover: "blog-91",
+    topics: ["ai-agents", "social-media-marketing"],
+    summary:
+      "Write social media posts with AI that sound like you: voice sample, facts first, an editing pass, a before and after, and when you must label AI content.",
+  },
+  {
+    slug: "link-in-tiktok-bio",
+    title: "Link in TikTok bio: who gets it and how to add it",
+    date: "2026-12-23",
+    cover: "blog-61",
+    topics: ["tiktok", "social-media-marketing"],
+    summary:
+      "Who gets a clickable link in the TikTok bio, how to add it, why it does not work, and what to do when you have fewer than 1,000 followers.",
+  },
+  {
+    slug: "linkedin-carousel-posts",
+    title: "LinkedIn carousel posts: size, steps and an outline",
+    date: "2026-12-23",
+    cover: "blog-71",
+    topics: ["linkedin", "social-media-marketing", "scheduling"],
+    summary:
+      "How to make a LinkedIn carousel from a PDF: sizes and page limits, the steps, design rules, a nine-page outline with text, and the end of the old format.",
+  },
+  {
+    slug: "twitch-vs-kick",
+    title: "Twitch vs Kick: money, rules and audience compared",
+    date: "2026-12-23",
+    cover: "blog-51",
+    topics: ["twitch", "video"],
+    summary:
+      "Twitch or Kick? Compare the revenue split, partner requirements, streaming on both, audience and rules, with official terms.",
+  },
+  {
+    slug: "user-generated-content",
+    title: "User-generated content: how to ask, credit and label",
+    date: "2026-12-23",
+    cover: "blog-82",
+    topics: ["social-media-marketing", "instagram", "tiktok"],
+    summary:
+      "User-generated content for small brands: how to get customers to post, a permission message to copy, how to give credit, and the FTC rules in plain words.",
+  },
+  {
+    slug: "rss-to-social-media",
+    title: "RSS to social media: auto-post without doubles",
+    date: "2026-12-23",
+    cover: "blog-92",
+    topics: ["automation", "developers", "tools"],
+    summary:
+      "Post new RSS items to social media automatically: plugins, IFTTT, Zapier and schedulers compared, plus an n8n workflow that never posts an item twice.",
+  },
+  {
+    slug: "youtube-shorts-vs-tiktok-vs-reels",
+    title: "YouTube Shorts vs TikTok vs Reels: which one first?",
+    date: "2026-12-23",
+    cover: "blog-62",
+    topics: ["video", "youtube", "tiktok", "instagram"],
+    summary:
+      "Shorts, TikTok and Reels compared by length, reach, links, money, music and search, which one to start with, and how to use one clip on all three.",
+  },
+  {
+    slug: "pinterest-marketing",
+    title: "Pinterest marketing for small business: a simple plan",
+    date: "2026-12-23",
+    cover: "blog-72",
+    topics: ["social-media-marketing", "scheduling", "analytics"],
+    summary:
+      "How Pinterest works as a search engine, how to set up boards, Pins and keywords, how early to plan for seasons, a one-month plan and what to measure.",
+  },
+  {
+    slug: "how-to-grow-on-twitch",
+    title: "How to grow on Twitch: a weekly plan for small channels",
+    date: "2026-12-23",
+    cover: "blog-52",
+    topics: ["twitch", "video"],
+    summary:
+      "Small Twitch channels are hard to find. Learn what helps: a fixed schedule, the right category, clips, raids and a weekly plan.",
+  },
   {
     slug: "social-media-image-sizes",
     title: "Social media image sizes for 2027: a cheat sheet",
@@ -1030,7 +1496,7 @@ export const postmovoPosts = [
     title: "How to schedule Bluesky posts",
     date: "2026-12-23",
     cover: "blog-32",
-    topics: ["scheduling", "social-media-marketing"],
+    topics: ["scheduling", "open-networks", "social-media-marketing"],
     summary:
       "Bluesky has no built-in scheduler. How to schedule posts, threads, images and video with a tool, connect it safely and stay within the limits.",
   },

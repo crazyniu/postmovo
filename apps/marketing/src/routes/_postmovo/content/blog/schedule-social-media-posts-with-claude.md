@@ -157,6 +157,8 @@ Claude also asks before it uses a tool, depending on your settings. Leave that o
 - It does not know today's news or your prices unless you tell it.
 - On the Free plan, each channel holds up to 10 scheduled posts, so a large batch stops there.
 
+If the drafts sound like everyone else's, read [how to write posts with AI in your voice](/blog/write-social-media-posts-with-ai).
+
 ## Frequently asked questions
 
 ### Can Claude schedule social media posts?
