@@ -369,14 +369,11 @@ func (h *SocialSetHandler) resolvePresetCapability(
 	if profile == "" {
 		return capabilities.ResolvedCapability{}, huma.Error400BadRequest("choose a format before setting Social Set defaults")
 	}
-	resolved, _, err := h.resolver.resolveAccountCapability(ctx, account, locale, region, capabilities.ResolveInput{
+	resolved := h.resolver.resolveAccountCapability(ctx, account, locale, region, capabilities.ResolveInput{
 		RequestedOutputProfile: profile,
 		Context:                capabilities.ResolveContextSocialSetDefaults,
 		Settings:               settings,
 	})
-	if err != nil {
-		return capabilities.ResolvedCapability{}, huma.Error502BadGateway("account capability resolution failed")
-	}
 	if resolved.OutputProfile != profile {
 		return capabilities.ResolvedCapability{}, huma.Error400BadRequest("default_output_profile is not supported by its account")
 	}
@@ -454,7 +451,7 @@ func (h *SocialSetHandler) validateSocialSetAccounts(ctx context.Context, worksp
 	}
 	for _, account := range rows {
 		if account.Platform == capabilities.ProviderWhatsApp {
-			return nil, huma.Error400BadRequest("WhatsApp is available for messages only.")
+			return nil, huma.Error400BadRequest("WhatsApp accounts can't publish posts.")
 		}
 		accounts[account.ID] = account
 	}

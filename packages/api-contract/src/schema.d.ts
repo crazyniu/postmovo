@@ -56,23 +56,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/accounts/connectors/{installation_id}/connections": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Connect destinations from an operator-installed connector */
-        post: operations["connect-operator-connector"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/accounts/credentials": {
         parameters: {
             query?: never;
@@ -521,24 +504,6 @@ export interface paths {
         /** Find native mention targets for one destination */
         get: operations["lookup-account-mentions"];
         put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/accounts/{account_id}/post-imports": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Read a connected account's native post imports */
-        get: operations["read-post-imports"];
-        /** Opt a connected account into or out of native post imports */
-        put: operations["save-post-imports"];
         post?: never;
         delete?: never;
         options?: never;
@@ -6314,8 +6279,6 @@ export interface components {
             needs_reconnect?: boolean;
             /** @description Platform name */
             platform: string;
-            /** @description Operator connector installation used by this account */
-            provider_installation_id?: string;
             /** @description Publishing backend when the account uses an external service. */
             publishing_backend?: string;
             /** @description Whether revoking this authorization disconnects other destinations */
@@ -6373,8 +6336,6 @@ export interface components {
             open_fresh_composer: boolean;
             /** @description Platform name */
             platform: string;
-            /** @description Operator connector installation used by this account */
-            provider_installation_id?: string;
             /** @description Publishing backend when the account uses an external service. */
             publishing_backend?: string;
             /** @description Whether revoking this authorization disconnects other destinations */
@@ -7364,16 +7325,6 @@ export interface components {
             challenge_id: string;
             /** @description Six digit authenticator code */
             code: string;
-        };
-        ConnectConnectorInputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/ConnectConnectorInputBody.json
-             */
-            readonly $schema?: string;
-            /** @description Workspace receiving the connected destinations */
-            workspace_id: string;
         };
         ConnectCredentialsInputBody: {
             /**
@@ -9140,15 +9091,6 @@ export interface components {
             provider_id: string;
             /** Format: date-time */
             verified_at?: string;
-        };
-        ImportedPostResponse: {
-            external_id: string;
-            external_url: string;
-            id: string;
-            /** Format: date-time */
-            published_at: string;
-            text: string;
-            title: string;
         };
         InboxSummary: {
             /**
@@ -11032,27 +10974,6 @@ export interface components {
             status: string;
             token?: string;
         };
-        PostImportOverviewResponse: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/PostImportOverviewResponse.json
-             */
-            readonly $schema?: string;
-            account_id: string;
-            enabled: boolean;
-            failure_message?: string;
-            /** Format: date-time */
-            last_success_at?: string;
-            next_cursor?: string;
-            /** Format: date-time */
-            next_eligible_at?: string;
-            platform: string;
-            posts: components["schemas"]["ImportedPostResponse"][] | null;
-            status: string;
-            supported: boolean;
-            unavailable_reason?: string;
-        };
         PostOption: {
             canonical_text: string;
             destinations: components["schemas"]["DestinationPlan"][] | null;
@@ -11427,8 +11348,6 @@ export interface components {
             description?: string;
             /** @description Human-readable provider name */
             display_name: string;
-            /** @description Operator installation used for a custom connector */
-            installation_id?: string;
             /** @description Federated server URL, when applicable */
             instance_url?: string;
             /** @description Provider app or server display name */
@@ -12911,18 +12830,6 @@ export interface components {
             readonly $schema?: string;
             /** @description Choices to save (complete batch) */
             choices: components["schemas"]["Item"][] | null;
-            /** @description Workspace ID */
-            workspace_id: string;
-        };
-        SavePostImportsInputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/SavePostImportsInputBody.json
-             */
-            readonly $schema?: string;
-            /** @description Whether native post imports are enabled */
-            enabled: boolean;
             /** @description Workspace ID */
             workspace_id: string;
         };
@@ -15364,105 +15271,6 @@ export interface operations {
             };
         };
     };
-    "connect-operator-connector": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Operator connector installation ID */
-                installation_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ConnectConnectorInputBody"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AccountConnectionResponse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Bad Gateway */
-            502: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Service Unavailable */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
     "connect-account-with-credentials": {
         parameters: {
             query?: never;
@@ -16055,7 +15863,7 @@ export interface operations {
     "list-account-providers": {
         parameters: {
             query?: {
-                /** @description Workspace ID used to scope operator-installed connectors */
+                /** @description Workspace ID used to add the publishing connections of that workspace */
                 workspace_id?: string;
             };
             header?: never;
@@ -17263,162 +17071,6 @@ export interface operations {
             };
             /** @description Bad Gateway */
             502: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
-    "read-post-imports": {
-        parameters: {
-            query: {
-                /** @description Workspace ID */
-                workspace_id: string;
-                /** @description Opaque cursor for older imported posts */
-                cursor?: string;
-                /** @description Imported posts per page */
-                limit?: number;
-            };
-            header?: never;
-            path: {
-                /** @description Connected account ID */
-                account_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PostImportOverviewResponse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
-    "save-post-imports": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Connected account ID */
-                account_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SavePostImportsInputBody"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PostImportOverviewResponse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
                 headers: {
                     [name: string]: unknown;
                 };

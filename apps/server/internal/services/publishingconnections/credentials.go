@@ -7,11 +7,13 @@ import (
 	"crypto/subtle"
 	"database/sql"
 	"errors"
+	"slices"
 	"strings"
 	"time"
 
 	"github.com/openpost/backend/internal/capabilities"
 	"github.com/openpost/backend/internal/models"
+	"github.com/openpost/backend/internal/platform/zernio"
 	"github.com/openpost/backend/internal/services/organizationguard"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
 	"github.com/uptrace/bun"
@@ -170,6 +172,10 @@ func load(ctx context.Context, db bun.IDB, workspaceID string) (connection, erro
 	if errors.Is(err, sql.ErrNoRows) {
 		return connection{}, nil
 	}
+	// A network may leave the connectable list after a workspace enabled it.
+	c.EnabledPlatforms = slices.DeleteFunc(c.EnabledPlatforms, func(network string) bool {
+		return !slices.Contains(zernio.ConnectionPlatforms(), network)
+	})
 	return c, err
 }
 

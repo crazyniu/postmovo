@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -136,7 +137,7 @@ func TestZernioWorkspaceRoutes(t *testing.T) {
 	const token = "web-token"
 
 	const profiles = `{"workspace_id":"ws-1","api_key":"` + zernioSecret + `"}`
-	const settings = `{"workspace_id":"ws-1","api_key":"` + zernioSecret + `","profile_id":"profile","platforms":["instagram","whatsapp"]}`
+	const settings = `{"workspace_id":"ws-1","api_key":"` + zernioSecret + `","profile_id":"profile","platforms":["instagram","threads"]}`
 	const connect = `{"workspace_id":"ws-1","platform":"instagram"}`
 	request(token, "/profiles", profiles, 403)
 	request(token, "", settings, 403)
@@ -362,6 +363,59 @@ func TestServerZernioKeyRequiresInstanceAdminAndMatchingWorkspace(t *testing.T) 
 	}
 }
 
+// WhatsApp can no longer be connected. A workspace that enabled or connected
+// it earlier must keep working and must be able to remove the account.
+func TestStoredWhatsAppAccountStaysListedAndRemovable(t *testing.T) {
+	t.Parallel()
+	ctx := t.Context()
+	db := newMCPTestServer(t).db
+	e := echo.New()
+	api := humaecho.NewV4WithGroup(e, e.Group("/api/v1"), huma.DefaultConfig("Test", "1"))
+	oauth := NewOAuthHandler(db, crypto.NewTokenEncryptor("test-master-key"), nil, browserSessionTestAuthenticator(), false, "https://openpost.test")
+	remote := &zernioStub{}
+	oauth.registerZernio(api, remote)
+	oauth.ListProviders(api)
+	oauth.ListAccounts(api)
+	oauth.DisconnectAccount(api)
+	NewPublicationHandler(db, testAuthenticator{}, nil).RegisterRoutes(api)
+	_, err := db.ExecContext(ctx, "UPDATE users SET is_admin = TRUE WHERE id = 'user-1'")
+	require.NoError(t, err)
+	setupSignIn(t, e, []string{"instagram"})
+	id := remote.signIn(t, e, "instagram")
+	_, err = db.ExecContext(ctx, "UPDATE social_accounts SET platform = 'whatsapp', slug = 'whatsapp-ada' WHERE id = ?", id)
+	require.NoError(t, err)
+	_, err = db.ExecContext(ctx, "UPDATE publishing_connections SET enabled_platforms = '{instagram,whatsapp}' WHERE workspace_id = 'ws-1'")
+	require.NoError(t, err)
+
+	var settings ZernioSettings
+	response := publicationApplicationRequest(ctx, t, e, http.MethodGet, "/api/v1/accounts/zernio?workspace_id=ws-1", nil)
+	require.NoError(t, json.Unmarshal(response.Body.Bytes(), &settings))
+	require.Equal(t, []string{"instagram"}, settings.EnabledPlatforms)
+	providers := publicationApplicationRequest(ctx, t, e, http.MethodGet, "/api/v1/accounts/providers?workspace_id=ws-1", nil)
+	require.Equal(t, http.StatusOK, providers.Code)
+	require.Contains(t, providers.Body.String(), `"platform":"instagram"`)
+	require.NotContains(t, providers.Body.String(), "whatsapp")
+	started := publicationApplicationRequest(ctx, t, e, http.MethodPost, "/api/v1/accounts/zernio/connect", map[string]string{"workspace_id": "ws-1", "platform": "whatsapp"})
+	require.Equal(t, http.StatusForbidden, started.Code, started.Body.String())
+
+	var accounts []AccountResponse
+	response = publicationApplicationRequest(ctx, t, e, http.MethodGet, "/api/v1/accounts?workspace_id=ws-1", nil)
+	require.NoError(t, json.Unmarshal(response.Body.Bytes(), &accounts))
+	index := slices.IndexFunc(accounts, func(account AccountResponse) bool { return account.ID == id })
+	require.GreaterOrEqual(t, index, 0)
+	require.Equal(t, "whatsapp", accounts[index].Platform)
+	require.Equal(t, "ada", accounts[index].AccountUsername)
+
+	created := publicationApplicationRequest(ctx, t, e, http.MethodPost, "/api/v1/publications", map[string]any{
+		"workspace_id": "ws-1", "content_profile": "short_text", "source_text": "Orchard in bloom", "title": "Orchard",
+		"segments": []map[string]any{{"body": "Orchard in bloom"}}, "renditions": []map[string]any{{"social_account_id": id}},
+	})
+	require.Equal(t, http.StatusBadRequest, created.Code, created.Body.String())
+	require.Contains(t, created.Body.String(), "WhatsApp")
+	disconnected := publicationApplicationRequest(ctx, t, e, http.MethodDelete, "/api/v1/accounts/"+id, nil)
+	require.Equal(t, http.StatusNoContent, disconnected.Code, disconnected.Body.String())
+}
+
 func TestZernioOneKeySchedulesAcrossNetworks(t *testing.T) {
 	t.Parallel()
 	ctx := t.Context()
@@ -422,11 +476,6 @@ func TestZernioOneKeySchedulesAcrossNetworks(t *testing.T) {
 				"workspace_id": "ws-1", "content_profile": profile, "source_text": "Orchard in bloom", "title": "Orchard",
 				"scheduled_at": time.Now().UTC().Add(time.Hour), "segments": []map[string]any{segment}, "renditions": []map[string]any{rendition},
 			})
-			if network == "whatsapp" {
-				require.Equal(t, http.StatusBadRequest, created.Code, created.Body.String())
-				require.Contains(t, created.Body.String(), "WhatsApp")
-				return
-			}
 			require.Equal(t, 200, created.Code, created.Body.String())
 			var pub PublicationResponse
 			require.NoError(t, json.Unmarshal(created.Body.Bytes(), &pub))

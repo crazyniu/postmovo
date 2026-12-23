@@ -724,7 +724,6 @@
 	"activity_report_reason": "Reason",
 	"accounts_page_title": "Accounts - PostMovo",
 	"accounts_load_failed": "Could not load your connected accounts.",
-	"accounts_connector_connected": "{count} connector channels connected.",
 	"common_remove_from_openpost": "Remove from PostMovo",
 	"accounts_provider_planned": "Coming soon",
 	"accounts_provider_unavailable": "Unavailable",

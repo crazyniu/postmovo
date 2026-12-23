@@ -34,7 +34,6 @@ const (
 	TypeProviderInboxDrain      = "provider_inbox_drain"
 	TypeScheduledAccountCheck   = "scheduled_account_preflight"
 	TypeExternalWebhookDelivery = "external_webhook_delivery"
-	TypePostImportSync          = "post_import_sync"
 	TypeTrackedLinkSweep        = "tracked_link_sweep"
 	// PostMovo fork: Create › Feeds reads each followed feed hourly.
 	TypePostmovoFeedRefresh = "postmovo_feed_refresh"
@@ -67,7 +66,6 @@ const (
 	ExecuteProviderInbox         ExecutionKind = "provider_inbox"
 	ExecuteScheduledAccountCheck ExecutionKind = "scheduled_account_preflight"
 	ExecuteExternalWebhook       ExecutionKind = "external_webhook"
-	ExecutePostImport            ExecutionKind = "post_import"
 	ExecuteTrackedLinkSweep      ExecutionKind = "tracked_link_sweep"
 	ExecutePostmovoFeeds         ExecutionKind = "postmovo_feeds"
 	ExecutePostmovoWebhooks      ExecutionKind = "postmovo_webhooks"
@@ -214,8 +212,6 @@ var definitions = withRuntimePolicy(map[string]Definition{
 		FailureMessage: "A scheduled account check failed. PostMovo will retry without changing the account connection.",
 	},
 	TypeExternalWebhookDelivery: definition(TypeExternalWebhookDelivery, 8, ExecuteExternalWebhook, FailureDefault, RecoveryRequeue),
-	TypePostImportSync: providerReadDefinition(TypePostImportSync, 3, ExecutePostImport, RecoveryRequeue,
-		"Native post import failed. PostMovo will resume from its stored checkpoint when the failure is temporary.", ""),
 	TypeTrackedLinkSweep:        {Type: TypeTrackedLinkSweep, DefaultMaxAttempts: 5, Recurrence: 15 * time.Second, Execution: ExecuteTrackedLinkSweep, Failure: FailureDefault, Recovery: RecoveryRequeue},
 	TypePostmovoFeedRefresh:     definition(TypePostmovoFeedRefresh, 3, ExecutePostmovoFeeds, FailureDefault, RecoveryRequeue),
 	TypePostmovoWebhookDelivery: definition(TypePostmovoWebhookDelivery, 8, ExecutePostmovoWebhooks, FailureDefault, RecoveryRequeue),
@@ -233,7 +229,6 @@ var (
 		TypeMediaUploadVerify:       30 * time.Minute, // hashes up to 16 GiB from cold object storage
 		TypeMediaCleanup:            15 * time.Minute,
 		TypeStorageDelete:           15 * time.Minute,
-		TypePostImportSync:          15 * time.Minute,
 		TypeProviderInboxDrain:      2 * time.Minute,
 		TypeEngagementAction:        2 * time.Minute,
 		TypePostmovoPostDelete:      2 * time.Minute,

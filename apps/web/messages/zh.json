@@ -604,7 +604,6 @@
 	"activity_report_reason": "原因",
 	"accounts_page_title": "账号 - PostMovo",
 	"accounts_load_failed": "无法加载已连接账号",
-	"accounts_connector_connected": "已通过连接器连接 {count} 个渠道。",
 	"common_remove_from_openpost": "从 PostMovo 移除",
 	"accounts_provider_planned": "即将开放",
 	"accounts_provider_unavailable": "不可用",

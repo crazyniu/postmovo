@@ -185,11 +185,8 @@ type RenditionMedia struct {
 	ThumbnailTimestampMS int    `bun:"thumbnail_timestamp_ms,notnull,default:0" json:"thumbnail_timestamp_ms"`
 }
 
-// ImportedPost is the read-only library inventory of native posts authored
-// outside OpenPost. It is owned by the post-import surface, never by
-// analytics: analytics reads publications and renditions only, so imported
-// rows cannot clutter analytics views. Origin is always "external"; rows are
-// never published, repurposed, or measured.
+// ImportedPost is a native post stored by the removed post import. Nothing
+// writes it any more; retention still deletes expired YouTube rows.
 type ImportedPost struct {
 	bun.BaseModel `bun:"table:imported_posts"`
 
@@ -208,34 +205,6 @@ type ImportedPost struct {
 	LastSeenAt       time.Time `bun:"last_seen_at,notnull" json:"last_seen_at"`
 	CreatedAt        time.Time `bun:",nullzero,notnull,default:current_timestamp" json:"created_at"`
 	UpdatedAt        time.Time `bun:",nullzero,notnull,default:current_timestamp" json:"updated_at"`
-}
-
-// PostImportState is the mutable per-account checkpoint for bounded,
-// resumable native-post imports. A row exists only after explicit opt-in;
-// enabling sets the watermark to now so activation never backfills history.
-type PostImportState struct {
-	bun.BaseModel `bun:"table:post_import_states"`
-
-	ID                string    `bun:",pk" json:"id"`
-	WorkspaceID       string    `bun:"workspace_id,notnull" json:"workspace_id"`
-	SocialAccountID   string    `bun:"social_account_id,notnull,unique" json:"social_account_id"`
-	Platform          string    `bun:",notnull" json:"platform"`
-	Enabled           bool      `bun:",notnull,default:true" json:"enabled"`
-	Status            string    `bun:",notnull,default:'partial'" json:"status"`
-	Cursor            string    `bun:",notnull,default:''" json:"-"`
-	ImportWatermark   time.Time `bun:"import_watermark,nullzero" json:"import_watermark,omitempty"`
-	CycleStartedAt    time.Time `bun:"cycle_started_at,nullzero" json:"-"`
-	InitialFinishedAt time.Time `bun:"initial_finished_at,nullzero" json:"initial_finished_at,omitempty"`
-	InitialItemsSeen  int       `bun:"initial_items_seen,notnull,default:0" json:"initial_items_seen"`
-	ReadBudgetStart   time.Time `bun:"read_budget_start,nullzero" json:"-"`
-	ReadBudgetUsed    int       `bun:"read_budget_used,notnull,default:0" json:"-"`
-	LastAttemptedAt   time.Time `bun:"last_attempted_at,nullzero" json:"last_attempted_at,omitempty"`
-	LastSuccessAt     time.Time `bun:"last_success_at,nullzero" json:"last_success_at,omitempty"`
-	FailureCode       string    `bun:"failure_code,notnull,default:''" json:"failure_code,omitempty"`
-	FailureMessage    string    `bun:"failure_message,notnull,default:''" json:"failure_message,omitempty"`
-	NextEligibleAt    time.Time `bun:"next_eligible_at,nullzero" json:"next_eligible_at,omitempty"`
-	CreatedAt         time.Time `bun:",nullzero,notnull,default:current_timestamp" json:"created_at"`
-	UpdatedAt         time.Time `bun:",nullzero,notnull,default:current_timestamp" json:"updated_at"`
 }
 
 type PublicationLifecycleEvent struct {

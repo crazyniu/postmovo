@@ -15,13 +15,12 @@ const callbackURL = "https://app.example/callback?state=nonce"
 const launchResponse = `{"id":"c1","profileId":"profile","platform":"%s","status":"awaiting_authorization","authUrl":"%s","accountIds":[],"expiresAt":"2099-01-01T00:00:00Z"}`
 
 func TestStartConnection(t *testing.T) {
-	require.ElementsMatch(t, []string{"discord", "facebook", "googlebusiness", "instagram", "linkedin", "pinterest", "slack", "threads", "tiktok", "whatsapp", "x", "youtube"}, ConnectionPlatforms())
+	require.ElementsMatch(t, []string{"discord", "facebook", "googlebusiness", "instagram", "linkedin", "pinterest", "slack", "threads", "tiktok", "x", "youtube"}, ConnectionPlatforms())
 	for _, tt := range []struct{ local, remote, method, login string }{
 		{"instagram", "instagram", "", "https://www.instagram.com/oauth/authorize?client_id=client"},
 		{"instagram", "instagram", "facebook_login", "https://www.facebook.com/v21.0/dialog/oauth?client_id=client"},
 		{"facebook", "facebook", "", "https://www.facebook.com/dialog/oauth?client_id=client"},
 		{"x", "twitter", "", "https://x.com/i/oauth2/authorize?state=nonce&redirect_uri=https%3A%2F%2Fzernio.com%2Fapi%2Fv1%2Fconnect%2Ftwitter%2Fcallback"},
-		{"whatsapp", "whatsapp", "", "https://zernio.com/connect/whatsapp/embedded-signup?profileId=profile&connect_token=token&redirect_url=https%3A%2F%2Fapp.example%2Fcallback%3Fstate%3Dnonce"},
 		{"slack", "slack", "", "https://slack.com/oauth/v2/authorize?state=nonce"},
 		{"discord", "discord", "", "https://discord.com/oauth2/authorize?state=nonce"},
 		{"linkedin", "linkedin", "", "https://zernio.com/connect/welcome?ticket=ticket"},
@@ -35,14 +34,11 @@ func TestStartConnection(t *testing.T) {
 				var body map[string]any
 				require.NoError(t, json.NewDecoder(r.Body).Decode(&body))
 				want := map[string]any{"profileId": "profile", "platform": tt.remote, "hostedSelection": true, "redirectUrl": callbackURL}
-				switch tt.local {
-				case "instagram":
+				if tt.local == "instagram" {
 					want["loginMethod"] = "instagram_login"
 					if tt.method != "" {
 						want["loginMethod"] = tt.method
 					}
-				case "whatsapp":
-					want["signup"] = "hosted"
 				}
 				require.Equal(t, want, body)
 			}})
@@ -103,7 +99,7 @@ func TestTikTokLoginRejectsUntrustedCallback(t *testing.T) {
 func TestRejectedConnectionInputsMakeNoRequests(t *testing.T) {
 	c := mock(t)
 	for _, input := range []ConnectionInput{
-		{"bluesky", "p", callbackURL, ""}, {"telegram", "p", callbackURL, ""}, {"snapchat", "p", callbackURL, ""}, {"twitter", "p", callbackURL, ""},
+		{"bluesky", "p", callbackURL, ""}, {"telegram", "p", callbackURL, ""}, {"snapchat", "p", callbackURL, ""}, {"whatsapp", "p", callbackURL, ""}, {"twitter", "p", callbackURL, ""},
 		{"slack", "p", callbackURL, "facebook_login"}, {"instagram", "p", callbackURL, "unsupported"},
 		{"instagram", "../other", callbackURL, ""}, {"x", "p", "javascript:alert(1)", ""}, {"x", "p", callbackURL + "secret", ""},
 	} {

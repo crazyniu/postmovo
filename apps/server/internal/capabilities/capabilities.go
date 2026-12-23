@@ -840,9 +840,8 @@ func Resolve(provider string, input ResolveInput) ResolvedCapability {
 }
 
 // ResolveCatalog applies the canonical destination selection and validation
-// rules to a caller-supplied capability catalog. Operator-installed connectors
-// use it so their signed manifest data follows the same composer rules as the
-// built-in catalog.
+// rules to a caller-supplied capability catalog. Zernio connections use it so
+// their formats follow the same composer rules as the built-in catalog.
 func ResolveCatalog(provider string, catalog []Capability, input ResolveInput) ResolvedCapability {
 	provider = strings.ToLower(strings.TrimSpace(provider))
 	preset := normalizeIntent(textutil.FirstNonEmpty(input.CreationPreset, input.Intent))

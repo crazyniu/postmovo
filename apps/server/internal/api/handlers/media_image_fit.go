@@ -62,11 +62,8 @@ func (h *MediaHandler) prepareImage(ctx context.Context, userID, mediaID string,
 	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
 	resolve := capabilities.ResolveInput{RequestedOutputProfile: input.OutputProfile, Settings: input.Settings, Segments: []capabilities.ResolveSegment{{Media: []capabilities.MediaItem{{ID: original.ID, MimeType: original.MimeType, Size: original.Size, Width: original.Width, Height: original.Height}}}}}
-	resolved, connectorBacked, err := h.capabilityResolver.resolveAccountCapability(ctx, account, "", "", resolve)
-	if err != nil {
-		return nil, huma.Error503ServiceUnavailable("Could not resolve destination image limits")
-	}
-	if !imagePreparationFormatAllowed(account.Platform, input.OutputProfile, resolved, connectorBacked) {
+	resolved := h.capabilityResolver.resolveAccountCapability(ctx, account, "", "", resolve)
+	if !imagePreparationFormatAllowed(account.Platform, input.OutputProfile, resolved) {
 		return nil, huma.Error422UnprocessableEntity("This destination format does not accept images")
 	}
 	content, err := h.readImageForPreparation(ctx, original)
@@ -167,13 +164,10 @@ func (h *MediaHandler) loadImagePreparationSource(ctx context.Context, userID, m
 }
 
 // Account MIME limits refine a format; they cannot turn a video-only format
-// into an image destination. Connector formats own their separate catalogue.
-func imagePreparationFormatAllowed(provider, profile string, resolved capabilities.ResolvedCapability, connectorBacked bool) bool {
+// into an image destination.
+func imagePreparationFormatAllowed(provider, profile string, resolved capabilities.ResolvedCapability) bool {
 	if resolved.OutputProfile != profile || resolved.Media.MaxCount == 0 {
 		return false
-	}
-	if connectorBacked {
-		return true
 	}
 	for _, candidate := range capabilities.All() {
 		if candidate.Provider != provider || candidate.OutputProfile != profile {

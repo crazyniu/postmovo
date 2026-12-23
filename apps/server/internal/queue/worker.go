@@ -27,7 +27,6 @@ import (
 	"github.com/openpost/backend/internal/services/notifications"
 	"github.com/openpost/backend/internal/services/organizationownership"
 	"github.com/openpost/backend/internal/services/planningruns"
-	postimportservice "github.com/openpost/backend/internal/services/postimport"
 	"github.com/openpost/backend/internal/services/postmovofeeds"
 	"github.com/openpost/backend/internal/services/postmovopostdelete"
 	"github.com/openpost/backend/internal/services/providerinbox"
@@ -65,9 +64,8 @@ const (
 	publicationBuilderUnavailableRetry = time.Minute
 	// jobFinalizationTimeout lets a finished job be recorded after its run
 	// context ends, so a brief database stall cannot strand it in processing.
-	jobFinalizationTimeout  = 15 * time.Second
-	jobAbandonGrace         = time.Minute
-	postImportSweepInterval = 15 * time.Minute
+	jobFinalizationTimeout = 15 * time.Second
+	jobAbandonGrace        = time.Minute
 	// heartbeatFailureBudget is how long a worker keeps running without a
 	// confirmed heartbeat. Past it, recovery may already treat the lease as
 	// stale, so the worker stops rather than run beside a new owner.
@@ -125,7 +123,6 @@ type Services struct {
 	Video                 *videoprocessing.Service
 	PublicationBuilder    *publicationbuilder.Application
 	PlanningRuns          *planningruns.Service
-	PostImports           *postimportservice.Service
 	AccountPreflight      *accountpreflightservice.Service
 	ExternalWebhooks      *externalwebhooks.Service
 	WorkspaceWebhooks     *workspacewebhooks.Service
@@ -185,7 +182,6 @@ func (w *BackgroundWorker) registerExecutors() {
 	add(jobregistry.ExecuteOrganizationOwnership, s.OrganizationOwnership != nil, byType(s.OrganizationOwnership))
 	add(jobregistry.ExecuteVideo, s.Video != nil, byType(s.Video))
 	add(jobregistry.ExecutePlanningRun, s.PlanningRuns != nil, byPayload(s.PlanningRuns))
-	add(jobregistry.ExecutePostImport, s.PostImports != nil, byType(s.PostImports))
 	add(jobregistry.ExecuteScheduledAccountCheck, s.AccountPreflight != nil, func(ctx context.Context, job *models.Job) error {
 		return s.AccountPreflight.HandleJob(ctx, job.Type)
 	})
@@ -260,8 +256,6 @@ func (w *BackgroundWorker) Start(ctx context.Context) {
 		log.Printf("Cannot start worker: %v", err)
 		return
 	}
-	importTicker := time.NewTicker(postImportSweepInterval)
-	defer importTicker.Stop()
 	// Subscribe before the first claim so a job committed in between wakes us.
 	jobs := pgnotify.Of(w.db).Subscribe(pgnotify.ChannelJobs, w.inLane)
 	defer jobs.Close()
@@ -283,7 +277,6 @@ func (w *BackgroundWorker) Start(ctx context.Context) {
 	if len(w.jobTypes) == 0 {
 		w.ensureMediaLifecycleJobs(ctx)
 		w.ensureQueueReminderSweepJob(ctx)
-		w.enqueueDuePostImports(ctx)
 	}
 	w.processDueJobs(ctx)
 
@@ -303,8 +296,6 @@ func (w *BackgroundWorker) Start(ctx context.Context) {
 			return
 		case <-jobs.C:
 		case <-idle.C:
-		case <-importTicker.C:
-			w.enqueueDuePostImports(ctx)
 		}
 		idle.Stop()
 		w.processDueJobs(ctx)
@@ -326,17 +317,6 @@ func (w *BackgroundWorker) idleWait(ctx context.Context) time.Duration {
 		return min(time.Second, w.interval)
 	}
 	return min(wait, w.interval)
-}
-
-// enqueueDuePostImports runs on the general lane only, so lanes that share
-// the same services do not sweep imports in parallel.
-func (w *BackgroundWorker) enqueueDuePostImports(ctx context.Context) {
-	if w.services.PostImports == nil || len(w.jobTypes) > 0 {
-		return
-	}
-	if _, err := w.services.PostImports.EnqueueDue(ctx); err != nil {
-		log.Printf("[Worker %s] failed to enqueue due post imports: %v", w.workerID, err)
-	}
 }
 
 // Quiesce stops the worker from claiming another job. A job already running is

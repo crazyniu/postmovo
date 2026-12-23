@@ -622,7 +622,6 @@
 	"activity_report_reason": "Przyczyna",
 	"accounts_page_title": "Konta - PostMovo",
 	"accounts_load_failed": "Nie udało się wczytać połączonych kont.",
-	"accounts_connector_connected": "Połączone miejsca docelowe konektora: {count}.",
 	"common_remove_from_openpost": "Usuń z PostMovo",
 	"accounts_provider_planned": "Wkrótce",
 	"accounts_provider_unavailable": "Niedostępne",

@@ -2,15 +2,12 @@ package publisher
 
 import (
 	"context"
-	"database/sql"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"maps"
 	"strings"
 
 	"github.com/openpost/backend/internal/capabilities"
-	"github.com/openpost/backend/internal/connectors"
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/platform"
 	"github.com/openpost/backend/internal/posttext"
@@ -33,8 +30,8 @@ type deliveryTarget struct {
 	account       *models.SocialAccount
 	provider      platform.Publisher
 	providerKey   string
-	// refreshable is false for connector-backed and instance-credential
-	// providers, which do not use the account's OAuth token.
+	// refreshable is false for instance-credential providers, which do not use
+	// the account's OAuth token.
 	refreshable  bool
 	token        string
 	readiness    *writeReadiness
@@ -82,45 +79,6 @@ func (p *preparedSegment) published() bool {
 	return p.row != nil && p.row.Status == models.RenditionStatusPublished
 }
 
-// connectorTarget is a connector-backed account's publisher and the
-// capability its installation declares for the rendition output.
-type connectorTarget struct {
-	publisher      platform.Publisher
-	installationID string
-	capability     capabilities.Capability
-}
-
-func (s *Service) connectorForAccount(ctx context.Context, account *models.SocialAccount, outputProfile, profile string) (*connectorTarget, error) {
-	if account.PublishingConnectionID != "" || s.connectorStore == nil || s.connectorRegistry == nil {
-		return nil, nil
-	}
-	binding, err := s.connectorStore.BindingForAccount(ctx, account.WorkspaceID, account.ID)
-	if errors.Is(err, sql.ErrNoRows) {
-		return nil, nil
-	}
-	if err != nil {
-		return nil, err
-	}
-	client, entry, err := s.connectorRegistry.ClientForWorkspace(binding.InstallationID, account.WorkspaceID)
-	if err != nil {
-		return nil, err
-	}
-	if binding.CapabilityRevision != entry.Manifest.CapabilityRevision {
-		return nil, fmt.Errorf("connector capabilities changed; reconnect account before publishing")
-	}
-	for _, capability := range entry.Capabilities() {
-		if (outputProfile != "" && capability.OutputProfile == outputProfile) ||
-			(outputProfile == "" && capability.Profile == profile) {
-			return &connectorTarget{
-				publisher:      connectors.NewPublisher(client, binding.ConnectionRef, binding.CapabilityRevision),
-				installationID: binding.InstallationID,
-				capability:     capability,
-			}, nil
-		}
-	}
-	return nil, fmt.Errorf("connector installation %q does not support output profile %q", binding.InstallationID, outputProfile)
-}
-
 func (s *Service) nativeProvider(account *models.SocialAccount) (platform.Publisher, string, error) {
 	providerKey := platform.AccountProviderKey(account.Platform, account.InstanceURL, account.CapabilityState)
 	s.providerMu.RLock()
@@ -150,19 +108,14 @@ func publisherRenditionCapability(account *models.SocialAccount, rendition *mode
 
 // prepareReadiness derives the policy from the same settings the plan
 // will use for delivery, before removing any authorship-only fields.
-func (s *Service) prepareReadiness(ctx context.Context, target *deliveryTarget, intent providerreadiness.ExecutionIntent, connector *connectorTarget) error {
+func (s *Service) prepareReadiness(ctx context.Context, target *deliveryTarget, intent providerreadiness.ExecutionIntent) error {
 	account, rendition, authorization := target.account, target.rendition, target.authorization
 	readiness := writeReadiness{
-		connectorBacked: connector != nil,
-		capability:      publisherRenditionCapability(account, rendition),
-		operation:       providerreadiness.OperationPublishImmediate,
-		intent:          intent,
+		capability: publisherRenditionCapability(account, rendition),
+		operation:  providerreadiness.OperationPublishImmediate,
+		intent:     intent,
 	}
-	settingsKind := "provider policy"
-	if connector != nil {
-		readiness.capability = connector.capability
-		settingsKind = "connector"
-	} else if s.readiness == nil {
+	if s.readiness == nil {
 		return &providerreadiness.NotReadyError{
 			Decision: providerreadiness.UnavailableDecision(providerreadiness.OperationPublishImmediate),
 		}
@@ -170,7 +123,7 @@ func (s *Service) prepareReadiness(ctx context.Context, target *deliveryTarget, 
 	if authorization != nil && authorization.PolicyMode == publicationauth.PolicyScheduled {
 		readiness.operation = providerreadiness.OperationPublishScheduled
 	}
-	settings, err := settingx.DecodePersisted[any](rendition.SettingsJSON, settingsKind+" rendition settings")
+	settings, err := settingx.DecodePersisted[any](rendition.SettingsJSON, "provider policy rendition settings")
 	if err != nil {
 		return err
 	}
@@ -199,16 +152,12 @@ func (s *Service) resolveDeliveryTarget(
 	if err := s.db.NewSelect().Model(account).Where("id = ? AND workspace_id = ?", rendition.SocialAccountID, publication.WorkspaceID).Scan(ctx); err != nil {
 		return nil, fmt.Errorf("account not found: %w", err)
 	}
-	connector, err := s.connectorForAccount(ctx, account, rendition.OutputProfile, rendition.Profile)
-	if err != nil {
-		return nil, err
-	}
 	target := &deliveryTarget{publication: publication, rendition: rendition, authorization: authorization, account: account}
-	if err := s.prepareReadiness(ctx, target, intent, connector); err != nil {
+	if err := s.prepareReadiness(ctx, target, intent); err != nil {
 		return nil, err
 	}
-	switch {
-	case account.PublishingConnectionID != "":
+	var err error
+	if account.PublishingConnectionID != "" {
 		if s.connectionPublisher == nil || rendition.Platform != account.Platform {
 			return nil, fmt.Errorf("publishing connection is unavailable")
 		}
@@ -217,9 +166,7 @@ func (s *Service) resolveDeliveryTarget(
 		if err != nil {
 			return nil, &credentialError{operation: "publishing connection", cause: err}
 		}
-	case connector != nil:
-		target.provider, target.providerKey = connector.publisher, connector.installationID
-	default:
+	} else {
 		if target.provider, target.providerKey, err = s.nativeProvider(account); err != nil {
 			return nil, err
 		}

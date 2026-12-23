@@ -11,8 +11,6 @@ import (
 	"time"
 
 	"github.com/bwmarrin/discordgo"
-
-	"github.com/openpost/backend/internal/platform"
 )
 
 const (
@@ -30,12 +28,9 @@ var activityNames = []string{
 	"sooo many posts",
 }
 
-// Options controls the bot presence. An empty StreamURL uses a Watching
-// activity. Discord only renders Streaming activities for Twitch and YouTube
-// URLs, so an explicit valid URL is required before using that label.
+// Options controls the bot presence.
 type Options struct {
 	RotationInterval time.Duration
-	StreamURL        string
 }
 
 type gatewaySession interface {
@@ -53,7 +48,6 @@ type sessionFactory func(string) (gatewaySession, error)
 type Service struct {
 	token        string
 	rotation     time.Duration
-	streamURL    string
 	newSession   sessionFactory
 	initialRetry time.Duration
 	maximumRetry time.Duration
@@ -74,10 +68,6 @@ func newService(token string, options Options, factory sessionFactory) (*Service
 	if options.RotationInterval < 0 {
 		return nil, fmt.Errorf("discord presence rotation interval must not be negative")
 	}
-	streamURL, err := platform.NormalizeDiscordPresenceStreamURL(options.StreamURL)
-	if err != nil {
-		return nil, err
-	}
 	rotation := options.RotationInterval
 	if rotation == 0 {
 		rotation = defaultRotationInterval
@@ -85,7 +75,6 @@ func newService(token string, options Options, factory sessionFactory) (*Service
 	return &Service{
 		token:        token,
 		rotation:     rotation,
-		streamURL:    streamURL,
 		newSession:   factory,
 		initialRetry: retryInitialDelay,
 		maximumRetry: retryMaxDelay,
@@ -137,7 +126,7 @@ func (s *Service) runSession(ctx context.Context) error {
 	updateCurrentPresence := func() {
 		activityMu.Lock()
 		defer activityMu.Unlock()
-		if err := updatePresence(session, activityIndex, s.streamURL); err != nil {
+		if err := updatePresence(session, activityIndex); err != nil {
 			log.Printf("Discord presence update failed: %v", err)
 		}
 	}
@@ -155,7 +144,7 @@ func (s *Service) runSession(ctx context.Context) error {
 		case <-ticker.C:
 			activityMu.Lock()
 			activityIndex = (activityIndex + 1) % len(activityNames)
-			if err := updatePresence(session, activityIndex, s.streamURL); err != nil {
+			if err := updatePresence(session, activityIndex); err != nil {
 				log.Printf("Discord presence update failed: %v", err)
 			}
 			activityMu.Unlock()
@@ -163,16 +152,12 @@ func (s *Service) runSession(ctx context.Context) error {
 	}
 }
 
-func updatePresence(session gatewaySession, index int, streamURL string) error {
+func updatePresence(session gatewaySession, index int) error {
 	if index < 0 || index >= len(activityNames) {
 		return fmt.Errorf("discord presence activity index %d is out of range", index)
 	}
-	activityType := discordgo.ActivityTypeWatching
-	if streamURL != "" {
-		activityType = discordgo.ActivityTypeStreaming
-	}
 	return session.UpdateStatusComplex(discordgo.UpdateStatusData{
-		Activities: []*discordgo.Activity{{Name: activityNames[index], Type: activityType, URL: streamURL}},
+		Activities: []*discordgo.Activity{{Name: activityNames[index], Type: discordgo.ActivityTypeWatching}},
 		Status:     "online",
 		AFK:        false,
 	})

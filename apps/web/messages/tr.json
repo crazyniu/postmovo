@@ -601,7 +601,6 @@
 	"activity_report_reason": "Neden",
 	"accounts_page_title": "Hesaplar - PostMovo",
 	"accounts_load_failed": "Bağlı hesaplar yüklenemedi",
-	"accounts_connector_connected": "{count} bağlayıcı hedef bağlandı.",
 	"common_remove_from_openpost": "PostMovo’tan kaldır",
 	"accounts_provider_planned": "Yakında",
 	"accounts_provider_unavailable": "Kullanılamıyor",

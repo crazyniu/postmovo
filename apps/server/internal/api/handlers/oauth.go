@@ -15,7 +15,6 @@ import (
 
 	"github.com/openpost/backend/internal/api/middleware"
 	"github.com/openpost/backend/internal/config"
-	"github.com/openpost/backend/internal/connectors"
 	"github.com/openpost/backend/internal/platform"
 	account_saver "github.com/openpost/backend/internal/services/account_saver"
 	"github.com/openpost/backend/internal/services/accountavatar"
@@ -89,8 +88,6 @@ type OAuthHandler struct {
 	mastodonApps                 *mastodonapps.Service
 	oauthStates                  *oauthstate.Store
 	readiness                    *providerreadiness.Service
-	connectorRegistry            *connectors.Registry
-	connectorStore               *connectors.Store
 	tokenSource                  AccessTokenSource
 	accountAvatars               accountavatar.Cache
 	blueskyPDS                   func(context.Context, string) (string, string, error)
@@ -233,11 +230,6 @@ func (h *OAuthHandler) SetProviderReadiness(service *providerreadiness.Service) 
 	h.readiness = service
 }
 
-func (h *OAuthHandler) SetConnectorRegistry(registry *connectors.Registry, store *connectors.Store) {
-	h.connectorRegistry = registry
-	h.connectorStore = store
-}
-
 func (h *OAuthHandler) SetProviderRegistrars(registrars ...func(string, platform.Adapter)) {
 	h.providerRegistrars = registrars
 }
@@ -261,7 +253,6 @@ type ProviderInfo struct {
 	ZernioAvailable           bool                                  `json:"zernio_available,omitempty" doc:"The signed-in workspace member may connect this network through Zernio."`
 	ZernioConfigured          bool                                  `json:"zernio_configured,omitempty" doc:"This workspace has configured a Zernio API key."`
 	Platform                  string                                `json:"platform" doc:"Provider key"`
-	InstallationID            string                                `json:"installation_id,omitempty" doc:"Operator installation used for a custom connector"`
 	DisplayName               string                                `json:"display_name" doc:"Human-readable provider name"`
 	AuthMode                  string                                `json:"auth_mode" doc:"Primary connection method retained for compatibility"`
 	ConnectionModes           []string                              `json:"connection_modes,omitempty" doc:"Supported distinct connection methods: oauth, app_password, oauth_oob, webhook, or bot"`
@@ -282,7 +273,7 @@ type ListProvidersOutput struct {
 }
 
 type ListProvidersInput struct {
-	WorkspaceID string `query:"workspace_id" required:"false" doc:"Workspace ID used to scope operator-installed connectors"`
+	WorkspaceID string `query:"workspace_id" required:"false" doc:"Workspace ID used to add the publishing connections of that workspace"`
 }
 
 type ListMastodonServersOutput struct {
@@ -346,7 +337,6 @@ type ListAccountsInput struct {
 type AccountResponse struct {
 	PublishingBackend      string     `json:"publishing_backend,omitempty" doc:"Publishing backend when the account uses an external service."`
 	ID                     string     `json:"id" doc:"Account ID"`
-	ProviderInstallationID string     `json:"provider_installation_id,omitempty" doc:"Operator connector installation used by this account"`
 	Alias                  string     `json:"alias,omitempty" doc:"Internal account label. Does not change the provider identity."`
 	Slug                   string     `json:"slug" doc:"User-editable account slug for CLI selectors"`
 	Platform               string     `json:"platform" doc:"Platform name"`

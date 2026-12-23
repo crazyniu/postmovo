@@ -601,7 +601,6 @@
 	"activity_report_reason": "Motivo",
 	"accounts_page_title": "Contas - PostMovo",
 	"accounts_load_failed": "Não foi possível carregar as contas ligadas",
-	"accounts_connector_connected": "Foram ligados {count} destinos do conector.",
 	"common_remove_from_openpost": "Remover do PostMovo",
 	"accounts_provider_planned": "Em breve",
 	"accounts_provider_unavailable": "Indisponível",

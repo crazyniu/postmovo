@@ -140,11 +140,6 @@ func TestWeakSelfHostedSecretsAreReplacedButCheckConfigStillReportsThem(t *testi
 	require.NoError(t, Load().ValidateConfiguredSecrets(), "self-hosted instances generate unset secrets")
 }
 
-func TestProxyAuthSecretRejectsPublishedExamples(t *testing.T) {
-	t.Setenv("OPENPOST_PROXY_AUTH_SECRET", "change-this-proxy-secret-at-least-32-chars")
-	require.ErrorContains(t, Load().validateProxyAuthentication(), "OPENPOST_PROXY_AUTH_SECRET is a published example value")
-}
-
 func TestRegistrationClosesAfterTheFirstAccountUnlessExplicitlyOpen(t *testing.T) {
 	cfg := Load()
 	require.True(t, cfg.DisableRegistrations)

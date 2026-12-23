@@ -618,7 +618,6 @@
 	"activity_report_reason": "السبب",
 	"accounts_page_title": "الحسابات - PostMovo",
 	"accounts_load_failed": "تعذّر تحميل الحسابات المتصلة",
-	"accounts_connector_connected": "الوجهات المتصلة عبر الموصّل: {count}.",
 	"common_remove_from_openpost": "إزالة من PostMovo",
 	"accounts_provider_planned": "قريبًا",
 	"accounts_provider_unavailable": "غير متاح",

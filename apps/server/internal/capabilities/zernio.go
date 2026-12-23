@@ -96,8 +96,9 @@ var zernioTargets = map[string][]zernioTarget{
 	},
 }
 
-// SupportsZernio includes inbox-only destinations. Only networks with
-// a delivery profile can be selected for publication.
+// SupportsZernio includes WhatsApp, which can no longer be connected: accounts
+// stored earlier stay listed and removable. Only networks with a delivery
+// profile can be selected for publication.
 func SupportsZernio(provider string) bool {
 	return provider == ProviderWhatsApp || len(zernioTargets[provider]) > 0
 }

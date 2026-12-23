@@ -10,7 +10,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/google/uuid"
 	"github.com/openpost/backend/internal/jobregistry"
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/services/accountavatar"
@@ -75,7 +74,7 @@ func PurgeYouTube(ctx context.Context, db bun.IDB, now time.Time, workspaceID, a
 			return fmt.Errorf("purge YouTube cache: %w", err)
 		}
 	}
-	if err := clearYouTubeImportCursors(ctx, db, now, workspaceID, accountID); err != nil {
+	if err := clearYouTubeImportCursors(ctx, db, now, cutoff, workspaceID, accountID); err != nil {
 		return err
 	}
 	return purgeYouTubeComments(ctx, db, cutoff, workspaceID, accountID)
@@ -142,36 +141,22 @@ func purgeYouTubeComments(ctx context.Context, db bun.IDB, cutoff time.Time, wor
 	return nil
 }
 
-// Replacing the checkpoint's local identity fences commitPage, saveState and
-// budget writes that still hold the previous primary key. The enabled choice
-// and activation watermark are authored state and must not move for retention.
-func clearYouTubeImportCursors(ctx context.Context, db bun.IDB, now time.Time, workspaceID, accountID string) error {
-	var states []models.PostImportState
-	q := db.NewSelect().Model(&states).Where("platform = ?", "youtube")
+// clearYouTubeImportCursors clears the provider data that checkpoints of the
+// removed post import still hold.
+func clearYouTubeImportCursors(ctx context.Context, db bun.IDB, now, cutoff time.Time, workspaceID, accountID string) error {
+	q := db.NewUpdate().Table("post_import_states").
+		Set("cursor = ''").Set("failure_code = ''").Set("failure_message = ''").Set("updated_at = ?", now).
+		Where("platform = ? AND cursor <> ''", "youtube")
 	if workspaceID != "" {
 		q = q.Where("workspace_id = ?", workspaceID)
 	}
 	if accountID != "" {
 		q = q.Where("social_account_id = ?", accountID)
 	} else {
-		// Attempts and budget reservations update updated_at without refreshing
-		// the cursor. Its original cycle start bounds that retained API data.
-		q = q.Where("cursor <> '' AND COALESCE(cycle_started_at, created_at) <= ?", now.Add(-YouTubeCacheAge))
+		q = q.Where("COALESCE(cycle_started_at, created_at) <= ?", cutoff)
 	}
-	if err := q.Scan(ctx); err != nil {
-		return fmt.Errorf("find YouTube import cursors: %w", err)
-	}
-	for _, state := range states {
-		update := db.NewUpdate().Model((*models.PostImportState)(nil)).
-			Set("id = ?", uuid.NewString()).Set("cursor = ''").Set("cycle_started_at = NULL").
-			Set("failure_code = ''").Set("failure_message = ''").Set("next_eligible_at = NULL").Set("updated_at = ?", now).
-			Where("id = ? AND workspace_id = ?", state.ID, state.WorkspaceID)
-		if accountID == "" {
-			update = update.Where("cursor <> '' AND COALESCE(cycle_started_at, created_at) <= ?", now.Add(-YouTubeCacheAge))
-		}
-		if _, err := update.Exec(ctx); err != nil {
-			return fmt.Errorf("clear YouTube import cursor: %w", err)
-		}
+	if _, err := q.Exec(ctx); err != nil {
+		return fmt.Errorf("clear YouTube import cursors: %w", err)
 	}
 	return nil
 }

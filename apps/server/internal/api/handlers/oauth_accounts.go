@@ -51,20 +51,6 @@ func (h *OAuthHandler) ListAccounts(api huma.API) {
 		}
 		grantCounts := countGrantDestinations(accounts)
 		response := buildListResponses(accounts, grantCounts, h.disableLinkedInThreadReplies)
-		if h.connectorStore != nil {
-			var bindings []models.ProviderAccountBinding
-			if err := h.db.NewSelect().Model(&bindings).
-				Where("workspace_id = ?", input.WorkspaceID).Scan(ctx); err != nil {
-				return nil, huma.Error500InternalServerError("failed to list connector account bindings")
-			}
-			installationByAccount := make(map[string]string, len(bindings))
-			for _, binding := range bindings {
-				installationByAccount[binding.SocialAccountID] = binding.InstallationID
-			}
-			for index := range response {
-				response[index].ProviderInstallationID = installationByAccount[response[index].ID]
-			}
-		}
 		return &ListAccountsOutput{Body: response}, nil
 	})
 }
@@ -151,15 +137,6 @@ func (h *OAuthHandler) RefreshAccountMetadata(api huma.API) {
 		}
 		if h.tokenSource == nil {
 			return nil, huma.Error501NotImplemented("account metadata refresh is unavailable")
-		}
-		if h.connectorStore != nil {
-			_, bindingErr := h.connectorStore.BindingForAccount(ctx, account.WorkspaceID, account.ID)
-			switch {
-			case bindingErr == nil:
-				return nil, huma.Error501NotImplemented("profile refresh is unavailable for connector accounts")
-			case !errors.Is(bindingErr, sql.ErrNoRows):
-				return nil, huma.Error500InternalServerError("failed to resolve the account provider")
-			}
 		}
 
 		adapter, _ := h.provider(platform.AccountProviderKey(account.Platform, account.InstanceURL, account.CapabilityState))

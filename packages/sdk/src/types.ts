@@ -434,7 +434,6 @@ export interface SocialAccount {
   thread_replies_supported?: boolean;
   grant_destination_count?: number;
   shared_grant?: boolean;
-  provider_installation_id?: string;
   capability_checked_at?: string;
   fediverse_software?: string;
   /**

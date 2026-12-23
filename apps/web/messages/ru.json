@@ -600,7 +600,6 @@
 	"activity_report_reason": "Причина",
 	"accounts_page_title": "Аккаунты — PostMovo",
 	"accounts_load_failed": "Не удалось загрузить подключённые аккаунты",
-	"accounts_connector_connected": "Подключено площадок коннектора: {count}.",
 	"common_remove_from_openpost": "Удалить из PostMovo",
 	"accounts_provider_planned": "Скоро",
 	"accounts_provider_unavailable": "Недоступна",

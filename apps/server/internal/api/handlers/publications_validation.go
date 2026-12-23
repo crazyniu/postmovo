@@ -588,16 +588,6 @@ func (h *PublicationHandler) requireRenditionReadinessWithDB(
 			return fmt.Errorf("publishing connection does not support this output")
 		}
 	}
-	connectorCapabilities, connectorBacked, err := h.connectorCapabilitiesWithDB(ctx, db, account)
-	if err != nil {
-		return err
-	}
-	if connectorBacked {
-		if !supportsRendition(connectorCapabilities, rendition) {
-			return fmt.Errorf("connector does not support output profile %q", rendition.OutputProfile)
-		}
-		return nil
-	}
 	if h.readiness == nil {
 		return &providerreadiness.NotReadyError{Decision: providerreadiness.UnavailableDecision(operation)}
 	}
@@ -619,16 +609,6 @@ func (h *PublicationHandler) requireRenditionReadinessWithDB(
 		return &providerreadiness.NotReadyError{Decision: decision}
 	}
 	return nil
-}
-
-func supportsRendition(catalog []capabilities.Capability, rendition models.Rendition) bool {
-	for _, capability := range catalog {
-		if capability.OutputProfile == rendition.OutputProfile ||
-			(rendition.OutputProfile == "" && capability.Profile == rendition.Profile) {
-			return true
-		}
-	}
-	return false
 }
 
 func renditionCapability(account models.SocialAccount, rendition models.Rendition) capabilities.Capability {

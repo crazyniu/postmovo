@@ -403,7 +403,6 @@
 	"activity_report_reason": "Dôvod",
 	"accounts_page_title": "Účty | PostMovo",
 	"accounts_load_failed": "Pripojené účty sa nepodarilo načítať.",
-	"accounts_connector_connected": "Ciele pripojené cez konektor: {count}.",
 	"common_remove_from_openpost": "Odstrániť z OpenPostu",
 	"accounts_provider_planned": "Čoskoro",
 	"common_hide": "Skryť",

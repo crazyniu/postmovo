@@ -629,7 +629,7 @@ func (h *PublicationHandler) insertRenditions(
 			return huma.Error400BadRequest("one or more social accounts are invalid, disconnected, or outside this workspace")
 		}
 		if account.Platform == capabilities.ProviderWhatsApp {
-			return huma.Error400BadRequest("WhatsApp is available for messages only.")
+			return huma.Error400BadRequest("WhatsApp accounts can't publish posts.")
 		}
 		targetKey, err := normalizeRenditionTargetKey(account, input.TargetKey, input.Settings)
 		if err != nil {
@@ -1000,24 +1000,15 @@ func (h *PublicationHandler) resolveRenditionCapability(
 			resolveInput.Segments = append(resolveInput.Segments, capabilities.ResolveSegment{ID: segments[i].ID})
 		}
 	}
-	return h.resolveStoredAccountCapability(ctx, db, account, resolveInput)
+	return resolveStoredAccountCapability(account, resolveInput)
 }
 
 // resolveStoredAccountCapability picks the account's publishing backend from
-// stored state only: Zernio, a bound connector's manifest catalog, or the
-// native catalog. Mutations must not make live provider or connector requests;
-// the interactive capability resolver owns those.
-func (h *PublicationHandler) resolveStoredAccountCapability(
-	ctx context.Context,
-	db bun.IDB,
-	account models.SocialAccount,
-	input capabilities.ResolveInput,
-) capabilities.ResolvedCapability {
+// stored state only: Zernio or the native catalog. Mutations must not make live
+// provider requests; the interactive capability resolver owns those.
+func resolveStoredAccountCapability(account models.SocialAccount, input capabilities.ResolveInput) capabilities.ResolvedCapability {
 	if account.PublishingConnectionID != "" {
 		return capabilities.ResolveZernio(account.Platform, input)
-	}
-	if connectorCapabilities, connectorBacked, err := h.connectorCapabilitiesWithDB(ctx, db, account); err == nil && connectorBacked {
-		return capabilities.ResolveCatalog(account.Platform, connectorCapabilities, input)
 	}
 	return capabilities.Resolve(account.Platform, input)
 }
@@ -1037,34 +1028,6 @@ func effectiveRenditionMedia(variant RenditionSegmentInput, sourceID string, sou
 		}
 	}
 	return uniqueJoinedMedia(media)
-}
-
-func (h *PublicationHandler) connectorCapabilitiesWithDB(
-	ctx context.Context,
-	db bun.IDB,
-	account models.SocialAccount,
-) ([]capabilities.Capability, bool, error) {
-	if h == nil || h.connectors == nil || db == nil || account.PublishingConnectionID != "" {
-		return nil, false, nil
-	}
-	var binding models.ProviderAccountBinding
-	err := db.NewSelect().Model(&binding).
-		Where("workspace_id = ? AND social_account_id = ?", account.WorkspaceID, account.ID).
-		Scan(ctx)
-	if errors.Is(err, sql.ErrNoRows) {
-		return nil, false, nil
-	}
-	if err != nil {
-		return nil, false, err
-	}
-	_, entry, err := h.connectors.ClientForWorkspace(binding.InstallationID, account.WorkspaceID)
-	if err != nil {
-		return nil, true, err
-	}
-	if entry.Manifest.CapabilityRevision != binding.CapabilityRevision {
-		return nil, true, fmt.Errorf("connector capabilities changed; reconnect account before publishing")
-	}
-	return entry.Capabilities(), true, nil
 }
 
 func renditionTextOverride(explicit *string, legacyValue, canonicalValue string) (*string, string) {
