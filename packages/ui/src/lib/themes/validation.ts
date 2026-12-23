@@ -6,18 +6,13 @@ import {
   compositedContrastRatio,
   oklabDistance,
 } from "@openpost/dither/theme-validation";
-import { DITHER_BUTTON_MIN_CONTRAST, DITHER_BUTTON_MAX_CONTRAST } from "@openpost/dither";
-import { hasThemeSchemeManifestShape } from "./manifest-shape.js";
 import { convert, isColor } from "@asamuzakjp/css-color";
 import {
   THEME_COLOR_TOKEN_KEYS,
-  THEME_DITHER_BUTTON_OPACITY,
   THEME_MOTION_RECIPE_KEYS,
-  THEME_REDUCED_MOTION_OPTIONS,
   THEME_TYPOGRAPHY_ROLE_KEYS,
   type ThemeColorTokens,
   type ThemeMotionRecipe,
-  type ThemeScheme,
   type ThemeSchemeManifest,
 } from "./contracts.js";
 
@@ -48,8 +43,7 @@ interface ValidatedColor {
   rgba?: RgbaColor | null;
 }
 
-// Validation is independent of the DOM. Cache exact strings, never mutable
-// manifests, and bound retained input while editing or browsing many themes.
+// Cache exact strings, never mutable manifests, and bound retained input.
 const validatedColors = new Map<string, ValidatedColor>();
 const MAX_VALIDATED_COLORS = 512;
 const INVALID_COLOR: ValidatedColor = { valid: false };
@@ -519,38 +513,10 @@ function hasDistinctStatusColors(colors: ThemeColorTokens): boolean {
   return true;
 }
 
-function hasBalancedDitherActions(manifest: ThemeSchemeManifest): boolean {
-  if (manifest.components.button !== "dither") return true;
-  const colors = manifest.colors;
-  for (const intent of ["actionFocal", "actionPrimary", "actionOrdinary"] as const) {
-    const ink = colors[`${intent}Ink`];
-    for (const state of [intent, `${intent}Hover`, `${intent}Active`] as const) {
-      // Keep the css-color color-mix evaluation: its interpolation of
-      // perceptual color functions differs subtly from a naive composite, and
-      // the shared core owns the ratios, not the parsing or mixing.
-      const texture = `color-mix(in srgb, ${ink} ${THEME_DITHER_BUTTON_OPACITY * 100}%, ${colors[state]})`;
-      const inkColor = toRgbaColor(ink);
-      const fillColor = toRgbaColor(colors[state]);
-      const textureColor = toRgbaColor(texture);
-      for (const underlay of [colors.canvas, colors.surface]) {
-        const underlayColor = toRgbaColor(underlay);
-        if (!inkColor || !fillColor || !textureColor || !underlayColor) return false;
-        if (compositedContrastRatio(inkColor, textureColor, underlayColor) < MINIMUM_TEXT_CONTRAST)
-          return false;
-        const textureRatio = compositedContrastRatio(fillColor, textureColor, underlayColor);
-        if (textureRatio < DITHER_BUTTON_MIN_CONTRAST || textureRatio > DITHER_BUTTON_MAX_CONTRAST)
-          return false;
-      }
-    }
-  }
-  return true;
-}
-
 export type ThemeColorIssueCheck =
   | "invalid-color"
   | "text-contrast"
   | "action-contrast"
-  | "dither-texture"
   | "focus"
   | "action-states"
   | "destructive"
@@ -566,9 +532,8 @@ export interface ThemeColorIssue {
 }
 
 /**
- * Explains why a scheme's colours fail validation, so editors can say which
- * text is hard to read instead of refusing the theme as a whole. An empty list
- * means the colour checks in `isSafeThemeSchemeManifestValues` pass.
+ * Explains why a scheme's colours fail validation and names the unreadable pair. An
+ * empty list means the colour checks in `isSafeThemeSchemeManifestValues` pass.
  */
 export function themeColorIssues(manifest: ThemeSchemeManifest): ThemeColorIssue[] {
   const colors = manifest.colors;
@@ -617,7 +582,6 @@ export function themeColorIssues(manifest: ThemeSchemeManifest): ThemeColorIssue
         });
     }
   }
-  if (!hasBalancedDitherActions(manifest)) issues.push({ check: "dither-texture" });
   if (!hasVisibleFocus(colors)) issues.push({ check: "focus", foreground: "focus" });
   if (!hasDistinctActionStates(colors)) issues.push({ check: "action-states" });
   if (!hasDistinctDestructiveAction(colors))
@@ -655,7 +619,6 @@ export function isSafeThemeSchemeManifestValues(manifest: ThemeSchemeManifest): 
     THEME_COLOR_TOKEN_KEYS.every((key) => isSafeThemeColor(manifest.colors[key])) &&
     hasReadableColorPairs(manifest.colors) &&
     hasReadableActionStates(manifest.colors) &&
-    hasBalancedDitherActions(manifest) &&
     hasVisibleFocus(manifest.colors) &&
     hasDistinctDestructiveAction(manifest.colors) &&
     hasDistinctStatusColors(manifest.colors) &&
@@ -693,7 +656,6 @@ export function isSafeThemeSchemeManifestValues(manifest: ThemeSchemeManifest): 
       const [minimumOpacity, maximumDistance] = motionBounds[key];
       return isSafeMotionRecipe(manifest.motion[key], minimumOpacity, maximumDistance);
     }) &&
-    THEME_REDUCED_MOTION_OPTIONS.some((option) => option === manifest.motion.reducedMotion) &&
     hasDistinctActionStates(manifest.colors) &&
     isBoundedCssLength(shell.contentMaxWidth, 4096) &&
     isBoundedCssLength(shell.sidebarWidth, 1024) &&
@@ -708,12 +670,4 @@ export function isSafeThemeSchemeManifestValues(manifest: ThemeSchemeManifest): 
     mobileNavigationHeight !== undefined &&
     mobileNavigationHeight >= 56
   );
-}
-
-/** A manifest the runtime can read whose values are all safe to apply. */
-export function isCompleteThemeSchemeManifest(
-  value: unknown,
-  scheme?: ThemeScheme,
-): value is ThemeSchemeManifest {
-  return hasThemeSchemeManifestShape(value, scheme) && isSafeThemeSchemeManifestValues(value);
 }

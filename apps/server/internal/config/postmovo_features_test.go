@@ -10,7 +10,7 @@ func TestAdminOnlyFeaturesDefaultToTheBufferScope(t *testing.T) {
 	cfg := Load()
 	require.Equal(t, []string{
 		"studio", "automations", "messages", "grow", "creative_tools",
-		"themes", "brand_kit", "app_branding", "sso", "audit_log", "public_profiles",
+		"brand_kit", "app_branding", "sso", "audit_log", "public_profiles",
 		"organization_settings", "instance_settings",
 	}, cfg.AdminOnlyFeatures)
 	require.NoError(t, cfg.ValidateManagedSettings())
@@ -54,6 +54,13 @@ func TestLinksAreAdminOnlyUntilALinkHostIsSet(t *testing.T) {
 func TestAdminOnlyFeaturesReadAList(t *testing.T) {
 	t.Setenv(AdminOnlyFeaturesEnv, "studio, links")
 	require.Equal(t, []string{"studio", "links"}, Load().AdminOnlyFeatures)
+}
+
+func TestAdminOnlyFeaturesDropAreasThatNoLongerExist(t *testing.T) {
+	t.Setenv(AdminOnlyFeaturesEnv, "studio, themes, links")
+	cfg := Load()
+	require.Equal(t, []string{"studio", "links"}, cfg.AdminOnlyFeatures)
+	require.NoError(t, cfg.ValidateManagedSettings())
 }
 
 func TestAdminOnlyFeaturesRejectUnknownFeatures(t *testing.T) {

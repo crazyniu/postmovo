@@ -23,14 +23,12 @@ import (
 
 // adminOnlyRoute is one REST surface of a feature area. path is an OpenAPI
 // path template compared segment by segment, where any {parameter} matches
-// any other; a rule covers the path and everything below it unless exact.
+// any other; a rule covers the path and everything below it.
 type adminOnlyRoute struct {
 	feature string
 	path    string
-	exact   bool
-	// writes limits the rule to state-changing methods; reads limits it to GET.
+	// writes limits the rule to state-changing methods.
 	writes bool
-	reads  bool
 }
 
 var adminOnlyRoutes = []adminOnlyRoute{
@@ -52,15 +50,6 @@ var adminOnlyRoutes = []adminOnlyRoute{
 	{feature: "creative_tools", path: "/memes"},
 	{feature: "stock_media", path: "/stock-media"},
 	{feature: "creative_tools", path: "/screenshot-templates"},
-	// Customers pick a built-in theme for their workspace (Settings ›
-	// Appearance), so the theme reads and workspace assignment stay open;
-	// Theme Studio's custom themes and the organization default close.
-	{feature: "themes", path: "/themes", writes: true},
-	{feature: "themes", path: "/themes", exact: true, reads: true},
-	{feature: "themes", path: "/themes/{}", reads: true},
-	{feature: "themes", path: "/theme-assets", writes: true},
-	{feature: "themes", path: "/theme-assets", exact: true, reads: true},
-	{feature: "themes", path: "/theme-settings", writes: true},
 	// The shell reads the workspace's branding; only changing it closes.
 	{feature: "app_branding", path: "/app-branding", writes: true},
 	{feature: "sso", path: "/organizations/{}/sso-domains"},
@@ -132,11 +121,11 @@ func adminOnlyOperation(features []string, method, path string) bool {
 		if !slices.Contains(features, route.feature) {
 			continue
 		}
-		if route.writes && method == http.MethodGet || route.reads && method != http.MethodGet {
+		if route.writes && method == http.MethodGet {
 			continue
 		}
 		prefix := templateSegments(route.path)
-		if len(segments) < len(prefix) || route.exact && len(segments) != len(prefix) {
+		if len(segments) < len(prefix) {
 			continue
 		}
 		if slices.Equal(segments[:len(prefix)], prefix) {

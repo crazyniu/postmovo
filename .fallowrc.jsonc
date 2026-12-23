@@ -65,10 +65,7 @@
       ],
       "entryPointRole": "support",
       "toolingDependencies": [
-        "@iconify-json/heroicons",
         "@iconify-json/lucide",
-        "@iconify-json/ph",
-        "@iconify-json/tabler",
         "@iconify/utils",
         "@inlang/paraglide-js",
         "@napi-rs/canvas",

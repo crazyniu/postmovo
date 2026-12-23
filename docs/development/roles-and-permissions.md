@@ -38,8 +38,6 @@ A review-only approver is an approver in a workspace with `approver_review_only`
 | Upload or delete media                                             | yes       | yes       | yes       | yes       | no               | no                    | no        | `LevelEdit`                                                                                             |
 | Workspace general settings (name, timezone, color, client review)  | yes       | yes       | yes       | no        | no               | no                    | no        | `LevelAdminister`, `PATCH /workspaces/{id}/settings`                                                    |
 | Posting schedule                                                   | yes       | yes       | yes       | no        | no               | no                    | no        | `LevelAdminister`, `/posting-schedules` writes                                                          |
-| Choose the workspace theme                                         | yes       | yes       | yes       | no        | no               | no                    | no        | `LevelAdminister`, `PUT /theme-assignments/{workspace_id}`, refused while the organization locks themes |
-| Organization themes (create, edit, publish, delete, default, lock) | yes       | yes       | no        | no        | no               | no                    | no        | organization owner or admin (`themes/repository.go`)                                                    |
 | App branding, organization default and override policy             | yes       | yes       | no        | no        | no               | no                    | no        | organization owner or admin (`appbranding.organizationAdmin`)                                           |
 | App branding, workspace override (name, logo)                      | yes       | yes       | yes       | no        | no               | no                    | no        | `LevelAdminister`, only when the organization allows overrides                                          |
 | Invite or remove members, change roles                             | yes       | yes       | yes       | no        | no               | no                    | no        | `LevelAdminister`, `/workspaces/{id}/invitations` and `/members/{user_id}`                              |
@@ -54,7 +52,7 @@ An external application installation acts at `LevelAdminister` in the workspaces
 
 ## What a client is for
 
-The client owns the brand. They connect the brand's accounts, read what the agency plans, and approve or send back what the agency asks them to review. They do not author content, disconnect accounts the agency publishes with, or change how the workspace is set up: name, timezone, theme, branding, posting schedule, brand kit and members stay with the agency. A viewer only reads.
+The client owns the brand. They connect the brand's accounts, read what the agency plans, and approve or send back what the agency asks them to review. They do not author content, disconnect accounts the agency publishes with, or change how the workspace is set up: name, timezone, branding, posting schedule, brand kit and members stay with the agency. A viewer only reads.
 
 ## Tests
 
@@ -64,4 +62,4 @@ The client owns the brand. They connect the brand's accounts, read what the agen
 
 ## Web
 
-Settings hides nothing an admin can use. For other roles, the General, Brand, Schedule and Members tabs render read-only with one line naming who can change them, and the Appearance tab shows the theme choice only to admins. The invite and role controls in Members describe each role in one line, from this matrix.
+Settings hides nothing an admin can use. For other roles, the General, Brand, Schedule and Members tabs render read-only with one line naming who can change them. The invite and role controls in Members describe each role in one line, from this matrix.

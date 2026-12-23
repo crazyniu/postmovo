@@ -46,7 +46,6 @@
 		refer: () => import('#lib/postmovo/referral/referral-panel.svelte'),
 		apps: () => import('#lib/postmovo/apps/apps-panel.svelte'),
 		general: () => import('#lib/components/settings/WorkspacePreferencesSettings.svelte'),
-		appearance: () => import('#lib/components/themes/theme-appearance-settings.svelte'),
 		accounts: () => import('#lib/components/account-management.svelte'),
 		reposts: () => import('#lib/components/repost-automation-settings.svelte'),
 		schedule: () => import('#lib/components/settings/ScheduleSettingsTab.svelte'),
@@ -58,7 +57,7 @@
 		snippets: () => import('#lib/postmovo/snippets/snippets-panel.svelte'),
 		webhooks: () => import('#lib/postmovo/webhooks/webhooks-panel.svelte'),
 		people: () => import('#lib/components/organization-people-settings.svelte'),
-		branding: () => import('#lib/components/settings/OrganizationBrandingSettings.svelte'),
+		branding: () => import('#lib/components/settings/AppBrandingSettings.svelte'),
 		plans: () => import('#lib/postmovo/billing/billing-panel.svelte'),
 		plan: () => import('#lib/components/settings/BillingSettingsTab.svelte'),
 		sso: () => import('#lib/components/organization-sso-settings.svelte'),
@@ -363,11 +362,6 @@
 									{@const WorkspacePreferencesSettings = panels['general'].default}
 									<WorkspacePreferencesSettings onDelete={() => (destructiveDialogOpen = true)} />
 								{/if}
-							{:else if activeSettingsTab === 'appearance'}
-								{#if panels['appearance']}
-									{@const ThemeAppearanceSettings = panels['appearance'].default}
-									<ThemeAppearanceSettings />
-								{/if}
 							{:else if activeSettingsTab === 'schedule'}
 								{#if panels['schedule']}
 									{@const ScheduleSettingsTab = panels['schedule'].default}
@@ -395,8 +389,8 @@
 								{/if}
 							{:else if activeSettingsTab === 'branding'}
 								{#if panels['branding']}
-									{@const OrganizationBrandingSettings = panels['branding'].default}
-									<OrganizationBrandingSettings />
+									{@const AppBrandingSettings = panels['branding'].default}
+									<AppBrandingSettings />
 								{/if}
 							{:else if activeSettingsTab === 'plans'}
 								{#if panels['plans']}

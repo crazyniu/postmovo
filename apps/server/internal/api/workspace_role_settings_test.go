@@ -117,7 +117,6 @@ func TestWorkspaceSettingsEndpointsFollowTheRoleMatrix(t *testing.T) {
 			{name: "create posting slot", method: http.MethodPost, path: "/posting-schedules", body: map[string]any{"workspace_id": workspaceID, "day_of_week": 2, "utc_hour": 10, "utc_minute": 0}},
 			{name: "update posting slot", method: http.MethodPatch, path: "/posting-schedules/" + scheduleID, body: map[string]any{"day_of_week": 3, "utc_hour": 11}},
 			{name: "delete posting slots", method: http.MethodPost, path: "/posting-schedules/batch-delete", body: map[string]any{"workspace_id": workspaceID, "ids": []string{scheduleID}}},
-			{name: "theme assignment", method: http.MethodPut, path: "/theme-assignments/" + workspaceID, body: map[string]any{}},
 			{name: "organization branding", method: http.MethodPut, path: "/app-branding/" + workspaceID, body: brandingBody(0)},
 			{name: "invite member", method: http.MethodPost, path: "/workspaces/" + workspaceID + "/invitations", body: map[string]any{"email": "new@example.test", "role": "approver"}},
 			{name: "change member role", method: http.MethodPatch, path: "/workspaces/" + workspaceID + "/members/target-1", body: map[string]any{"role": "viewer"}},

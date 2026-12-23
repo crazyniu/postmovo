@@ -4,9 +4,9 @@ import {
 	moreMenuEntry,
 	channelAreaOf,
 	channelAreaPath,
-	isRemovedRoute,
 	postmovoNavigationPath,
 	releasedAreas,
+	removedRoutePath,
 	replacedRoutePath,
 	suggestedChannelPlatforms
 } from './shell.ts';
@@ -17,8 +17,7 @@ describe('PostMovo sidebar areas', () => {
 			'/workflows',
 			'/inbox/messages',
 			'/analytics/links',
-			'/media',
-			'/themes'
+			'/media'
 		]);
 	});
 
@@ -45,13 +44,15 @@ describe('PostMovo sidebar areas', () => {
 		expect(isHiddenAreaRoute('/prompts', [])).toBe(false);
 	});
 
-	it('knows the addresses of the removed Studio editors', () => {
-		expect(isRemovedRoute('/video-editor/abc')).toBe(true);
-		expect(isRemovedRoute('/studio')).toBe(true);
-		expect(isRemovedRoute('/templates')).toBe(true);
-		expect(isRemovedRoute('/record')).toBe(true);
-		expect(isRemovedRoute('/recordings')).toBe(false);
-		expect(isRemovedRoute('/prompts')).toBe(false);
+	it('sends the addresses of removed pages to one that exists', () => {
+		expect(removedRoutePath('/video-editor/abc')).toBe('/publications');
+		expect(removedRoutePath('/studio')).toBe('/publications');
+		expect(removedRoutePath('/templates')).toBe('/publications');
+		expect(removedRoutePath('/record')).toBe('/publications');
+		expect(removedRoutePath('/recordings')).toBeNull();
+		expect(removedRoutePath('/prompts')).toBeNull();
+		expect(removedRoutePath('/themes')).toBe('/settings?tab=preferences');
+		expect(removedRoutePath('/themes/custom')).toBe('/settings?tab=preferences');
 	});
 });
 

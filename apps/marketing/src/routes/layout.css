@@ -39,6 +39,25 @@
 	}
 }
 
+/* The shared controls the site borrows (cookie notice, search field, focus ring) keep
+   their own shades here, so a change of the app's look never restyles the public site. */
+.dark {
+	--primary: oklch(0.74 0.14 264);
+	--accent: oklch(0.3 0.063 264);
+	--ring: oklch(0.94 0.004 255);
+	--selection: oklch(0.3 0.063 264);
+	--caret: oklch(0.74 0.14 264);
+	--link: oklch(0.78 0.119 264);
+	--action-focal: oklch(0.74 0.14 264);
+	--action-focal-hover: oklch(0.79 0.129 264);
+	--action-focal-active: oklch(0.83 0.115 264);
+	--action-primary: oklch(0.74 0.14 264);
+	--action-primary-hover: oklch(0.79 0.129 264);
+	--action-primary-active: oklch(0.83 0.115 264);
+	--action-link: oklch(0.78 0.119 264);
+	--action-link-hover: oklch(0.84 0.098 264);
+}
+
 @layer utilities {
 	.section-pad {
 		padding-block: clamp(4rem, 7vw, 6.5rem);

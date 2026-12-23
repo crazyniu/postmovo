@@ -13,8 +13,8 @@ OpenPost serves solo founders and creators who do not want to waste time. Small 
 
 ## Visual system
 
-- Default theme: `dither-orange`, the Dithered style (`packages/ui/src/lib/themes/builtins/styles.ts`) in the Orange color (`colors.ts`). Built-in themes are any style in any color; a color replaces only accent tokens. Styles with a tinted canvas also take a tone (Warm, Gray, Slate). Saved organization and Workspace themes keep precedence.
-- Type: Geist. `text-sm` (14px) for controls and body; `text-xs` is 13px and the minimum outside editors. Editors set `data-density="editor"` and keep 12px. Never use arbitrary sizes under 13px outside editors.
+- One look for everyone, light and dark (`packages/ui/src/lib/themes/look`): flat surfaces, cool neutrals, the brand purple as the only accent. No theme or colour settings.
+- Type: Inter. `text-sm` (14px) for controls and body; `text-xs` is 13px and the minimum outside editors. Editors set `data-density="editor"` and keep 12px. Never use arbitrary sizes under 13px outside editors.
 - Sentence case. No uppercase tracking labels.
 - Separate regions with spacing and one soft border, never nested cards. Cards are for groups that act as one object.
 - Dither is the OpenPost signature and ties the product together: focal, primary, and ordinary buttons, charts, progress, skeletons, empty states, and brand moments. Ordinary buttons keep their outline and surface fill so they never look disabled. Quiet buttons stay plain.
@@ -24,7 +24,7 @@ OpenPost serves solo founders and creators who do not want to waste time. Small 
 ## Shared grammar
 
 - `PageContainer`: title equals the navigation label. `description` only when it reports state. Default to none.
-- One tab idiom: underline `Tabs` for peer views, or `PageTabs` when each tab is a route. Both share the theme recipe and sit on their own full-width row. Use a segmented view switch only for two or three representations of the same data, such as List and Calendar. Tabs never clip; phones scroll them or use a select.
+- One tab idiom: underline `Tabs` for peer views, or `PageTabs` when each tab is a route. Both share one recipe and sit on their own full-width row. Use a segmented view switch only for two or three representations of the same data, such as List and Calendar. Tabs never clip; phones scroll them or use a select.
 - Filters: one row, with search and a single filter popover. Do not stack navigation, filter, and sort rows.
 - `InlineNotice`: error and warning that need action. Success goes through toast. Info rarely.
 - `EmptyState`: one short title, at most one line of help, and an action when one exists.
@@ -58,4 +58,4 @@ Find people lives under Inbox. Reposts lives under Automations. Posting schedule
 - **Inbox**: title Inbox, Unread default, search plus one filter popover, All, Comments, Messages, Reviews. Per-account collection problems sit behind one Collection issues control in the header, never one banner per account. A feature the owner turned off is not an issue.
 - **Create** opens one Scratchpad for working notes, attributed inspiration and existing drafts. Write opens the current draft beside recent work. Edits autosave with revision checks. Writing help can suggest a change before an account is connected. Applying a suggestion and teaching a voice from a correction are separate choices. Board groups the work, Gallery lets you browse it and Week proposes drafts before notes on the days the writer chooses. Saved sources stay out of automatic plans. Editors can also place undated work in Calendar and return to it in Create. Save before generating. Keep source excerpts separate from publishable text. The shell owns one builder so generation survives navigation. Scheduling remains explicit.
 - **Analytics**: one sentence, tiles that switch the dithered chart, one coverage line, dashes for unmeasured.
-- **Settings**: left rail. You, Workspace, and Plan. Organization and Instance appear only for people who can use them. Branding merges into one page. Accounts is its own destination. Appearance shows every assignable theme as one grid that applies on click; the app is the preview. Admins open Theme Studio (`/themes`), a standalone page with no sidebar, to build custom themes, set the organization default, and pick each workspace's theme. Search and filters appear only when a list is long enough to need them.
+- **Settings**: left rail. You, Workspace, and Plan. Organization and Instance appear only for people who can use them. Branding merges into one page. Accounts is its own destination. Preferences holds the light, dark or system choice. Search and filters appear only when a list is long enough to need them.

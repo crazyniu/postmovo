@@ -53,7 +53,6 @@ describe('settings destinations by role', () => {
 		expect(visible(access(member('admin', 'owner')))).toEqual([
 			...personal,
 			'general',
-			'appearance',
 			'schedule',
 			'members',
 			'channels',
@@ -97,7 +96,6 @@ describe('settings destinations by role', () => {
 		expect(visible(access(member('admin', 'member')))).toEqual([
 			...personal,
 			'general',
-			'appearance',
 			'schedule',
 			'members',
 			'channels',

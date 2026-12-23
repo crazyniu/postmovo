@@ -12,7 +12,7 @@
 	import {
 		featureVisibilityQueryOptions,
 		isHiddenAreaRoute,
-		isRemovedRoute,
+		removedRoutePath,
 		replacedRoutePath
 	} from './shell.ts';
 
@@ -44,10 +44,11 @@
 
 	$effect(() => {
 		const hidden = visibility.data ? (visibility.data.hidden ?? []) : known;
-		const replaced = replacedRoutePath(page.url.pathname, hidden);
-		if (replaced) {
-			void goto(resolveAppPath(replaced), { replaceState: true });
-		} else if (isRemovedRoute(page.url.pathname) || isHiddenAreaRoute(page.url.pathname, hidden)) {
+		const moved =
+			replacedRoutePath(page.url.pathname, hidden) ?? removedRoutePath(page.url.pathname);
+		if (moved) {
+			void goto(resolveAppPath(moved), { replaceState: true });
+		} else if (isHiddenAreaRoute(page.url.pathname, hidden)) {
 			void goto(resolveAppPath('/publications'), { replaceState: true });
 		}
 	});

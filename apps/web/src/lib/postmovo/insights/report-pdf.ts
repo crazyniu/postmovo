@@ -62,7 +62,7 @@ const margin = 64;
 const ink = '#16161a';
 const muted = '#6b6b76';
 const line = '#e4e4ea';
-const accent = '#2563eb';
+const accent = '#612bd3';
 const font = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
 type Ctx = CanvasRenderingContext2D;

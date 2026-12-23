@@ -40,7 +40,6 @@
 	import TelemetryConsent from '@openpost/ui/components/telemetry-consent';
 	import { QueryClientProvider } from '@tanstack/svelte-query';
 	import { queryClient } from '#lib/query/client.ts';
-	import ThemeAppShell from '#lib/components/themes/theme-app-shell.svelte';
 	import { createPublicationQueryInvalidationBridge } from '#lib/query/publication-invalidation.ts';
 	import { ui } from '#lib/stores/ui.svelte.ts';
 
@@ -211,10 +210,8 @@
 	];
 
 	const isWorkflowEditor = $derived(/^\/workflows\/[0-9a-f-]+$/.test(currentPath));
-	const isThemeStudio = $derived(currentPath === '/themes' || currentPath.startsWith('/themes/'));
 	let isStandaloneRoute = $derived(
 		isWorkflowEditor ||
-			isThemeStudio ||
 			standaloneRoutes.includes(currentPath) ||
 			isErrorRoute ||
 			isPublicProfileRoute
@@ -420,7 +417,7 @@
 			!isErrorRoute &&
 			!pendingRedirect &&
 			!isConfinedApprover(workspaceCtx.currentWorkspace) &&
-			(!isStandaloneRoute || isWorkflowEditor || isThemeStudio)
+			(!isStandaloneRoute || isWorkflowEditor)
 	);
 	onMount(() => {
 		if (isPreviewRoute) return;
@@ -653,13 +650,6 @@
 <QueryClientProvider client={queryClient}>
 	<!-- One provider groups tooltip delays app-wide: after one opens, neighbours open at once. -->
 	<Tooltip.Provider>
-		<!-- Routes that run before a workspace exists (onboarding, invite, checkout)
-	use the default theme; a loaded workspace's own theme still wins there. -->
-		<ThemeAppShell
-			publicDefault={isPublicRoute ||
-				routeSkipsWorkspaceBootstrap ||
-				isOrganizationOwnershipSettingsRoute(page.url)}
-		/>
 		<AppBrandingRuntime
 			enabled={!isPreviewRoute &&
 				!isPublicProfileRoute &&
@@ -674,7 +664,7 @@
 		{#if !isPreviewRoute}
 			<PwaManager />
 		{/if}
-		<ModeWatcher disableHeadScriptInjection themeColors={{ light: '#f2f4f6', dark: '#0a0e12' }} />
+		<ModeWatcher disableHeadScriptInjection themeColors={{ light: '#ffffff', dark: '#11151a' }} />
 		<!-- Touch dismisses toasts with a swipe, so the close button is for fine pointers. -->
 		<Toaster closeButton={finePointer.current} />
 		<TelemetryConsent
@@ -726,7 +716,7 @@
 				{/if}
 				{@render children()}
 			{:else if isStandaloneRoute}
-				{#if !isWorkflowEditor && !isThemeStudio && !isPublicProfileRoute}
+				{#if !isWorkflowEditor && !isPublicProfileRoute}
 					<div class="absolute end-4 top-4 z-20">
 						<LanguageSwitcher compact />
 					</div>
