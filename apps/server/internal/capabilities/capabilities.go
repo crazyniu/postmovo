@@ -2856,7 +2856,7 @@ func validateMediaItem(capability Capability, item MediaItem) []ValidationIssue 
 		if capability.Provider == ProviderDribbble {
 			severity = "error" // Dribbble refuses other shapes.
 		}
-		issues = append(issues, ValidationIssue{Severity: severity, Code: "media_aspect", Message: "Use this aspect ratio: " + strings.Join(capability.Media.AspectRatios, ", "), Provider: capability.Provider, Profile: capability.Profile, MediaID: item.ID})
+		issues = append(issues, ValidationIssue{Severity: severity, Code: "media_aspect", Message: fmt.Sprintf("Use this aspect ratio: %s", strings.Join(capability.Media.AspectRatios, ", ")), Provider: capability.Provider, Profile: capability.Profile, MediaID: item.ID})
 	}
 	if strings.HasPrefix(item.MimeType, "video/") && videoAspectRatioConstrained(capability.Media) {
 		switch {
