@@ -883,6 +883,7 @@ function validateRepresentationLinks(
     if (!publicContentOrigins.has(url.origin)) continue;
     if (
       url.pathname.startsWith("/assets/") ||
+      url.pathname.startsWith("/film/") ||
       url.pathname.startsWith("/docs/assets/") ||
       url.pathname.startsWith("/clients/") ||
       url.pathname.startsWith("/docs/clients/") ||
