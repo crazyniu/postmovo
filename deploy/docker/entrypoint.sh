@@ -1,7 +1,6 @@
 #!/bin/sh
 # Runs OpenPost as the unprivileged openpost user. PostgreSQL refuses to run
-# as root, and v7 installs often ran with `user: 0:0`, leaving root-owned
-# files in /data.
+# as root, and a volume written by a root container has root-owned files.
 set -eu
 
 if [ "$(id -u)" != "0" ]; then

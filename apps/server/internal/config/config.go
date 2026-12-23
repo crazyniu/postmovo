@@ -33,21 +33,16 @@ type MastodonServerConfig struct {
 const defaultDiagnosticsReceiverURL = "https://app.postmovo.com/api/v1/diagnostics/ingest"
 
 type Config struct {
-	Zernio                   ZernioKey `json:"-"`
-	Edition                  string
-	AppE2EHostedSignup       bool
-	AppE2EDeliveryProjection bool
-	Port                     string
+	Zernio  ZernioKey `json:"-"`
+	Edition string
+	Port    string
 	// DatabaseURL is the PostgreSQL database, from OPENPOST_DATABASE_URL or
 	// DATABASE_URL. Without it, self-hosted processes run the bundled
 	// PostgreSQL when its programs are installed (BundledPostgres).
 	DatabaseURL string
 	// BundledPostgres is set by the process when DatabaseURL is empty and the
 	// image's PostgreSQL programs are available; startup then fills DatabaseURL.
-	BundledPostgres bool
-	// V7SQLiteImportPath is where a v7 SQLite database may still live
-	// (OPENPOST_DATABASE_PATH). v8 only reads it to import that file.
-	V7SQLiteImportPath     string
+	BundledPostgres        bool
 	JWTSecret              string
 	EncryptionKey          string
 	EncryptionKeyID        string
@@ -233,9 +228,6 @@ const (
 	EditionSelfHost = "selfhost"
 	EditionCloud    = "cloud"
 
-	// DefaultV7SQLiteImportPath is the v7 container image's SQLite location.
-	DefaultV7SQLiteImportPath = "/data/db/openpost.db"
-
 	StorageDriverLocal = "local"
 	StorageDriverS3    = "s3"
 
@@ -275,7 +267,6 @@ func Load() *Config {
 	cfg := &Config{
 		Edition:                edition,
 		Port:                   getEnvWithFallbacks("OPENPOST_PORT", "8080"),
-		V7SQLiteImportPath:     getEnvWithFallbacks("OPENPOST_DATABASE_PATH", DefaultV7SQLiteImportPath, "OPENPOST_DB_PATH"),
 		DatabaseURL:            getEnvWithFallbacks("OPENPOST_DATABASE_URL", "", "DATABASE_URL"),
 		JWTSecret:              getEnvWithFallbacks("OPENPOST_JWT_SECRET", "", "JWT_SECRET"),
 		EncryptionKey:          getEnvWithFallbacks("OPENPOST_ENCRYPTION_KEY", "", "ENCRYPTION_KEY"),
@@ -430,8 +421,6 @@ func Load() *Config {
 		S3PublicBaseURL:   strings.TrimRight(getEnvDefault("OPENPOST_S3_PUBLIC_BASE_URL", ""), "/"),
 		S3ForcePathStyle:  getEnvBoolWithAliases(false, "OPENPOST_S3_FORCE_PATH_STYLE"),
 
-		AppE2EHostedSignup:          getEnvBoolWithAliases(false, "OPENPOST_APP_E2E_HOSTED_SIGNUP"),
-		AppE2EDeliveryProjection:    getEnvBoolWithAliases(false, "OPENPOST_APP_E2E_DELIVERY_PROJECTION"),
 		PaddleAPIKey:                getEnvDefault("OPENPOST_PADDLE_API_KEY", ""),
 		PaddleAPIBaseURL:            strings.TrimRight(strings.TrimSpace(getEnvDefault("OPENPOST_PADDLE_API_BASE_URL", "")), "/"),
 		PaddleEnvironment:           strings.ToLower(strings.TrimSpace(getEnvDefault("OPENPOST_PADDLE_ENVIRONMENT", ""))),
@@ -1260,9 +1249,6 @@ func ignoredBarePaddleVars() []string {
 			continue
 		}
 		if strings.HasPrefix(key, "OPENPOST_PADDLE_") {
-			continue
-		}
-		if strings.HasPrefix(key, "OPENPOST_APP_E2E_PADDLE_") {
 			continue
 		}
 		if strings.HasPrefix(key, "PADDLE_") {

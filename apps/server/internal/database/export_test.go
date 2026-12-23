@@ -45,12 +45,3 @@ func ShippedSchemaVersions() ([]int64, error) {
 	}
 	return versions, nil
 }
-
-// BaselineSQL is the v7.43.2 schema shipped as 0001.
-func BaselineSQL() string {
-	body, err := fs.ReadFile(schemaFS(), "0001_v7_baseline.sql")
-	if err != nil {
-		panic(err)
-	}
-	return string(body)
-}

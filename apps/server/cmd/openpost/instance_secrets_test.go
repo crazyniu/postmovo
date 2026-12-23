@@ -1,10 +1,8 @@
 package main
 
 import (
-	"compress/gzip"
 	"encoding/json"
 	"errors"
-	"io"
 	"os"
 	"path/filepath"
 	"testing"
@@ -14,7 +12,6 @@ import (
 	"github.com/openpost/backend/internal/config"
 	"github.com/openpost/backend/internal/services/auth"
 	"github.com/openpost/backend/internal/services/crypto"
-	"github.com/openpost/backend/internal/sqliteimport"
 	"github.com/openpost/backend/internal/testdb"
 	"github.com/stretchr/testify/require"
 	"github.com/uptrace/bun"
@@ -26,7 +23,6 @@ func selfHostedConfigWithoutSecrets(t *testing.T) *config.Config {
 		t.Setenv(key, "")
 		t.Setenv(key+"_FILE", "")
 	}
-	t.Setenv("OPENPOST_DATABASE_PATH", filepath.Join(t.TempDir(), "openpost.db"))
 	return config.Load()
 }
 
@@ -124,18 +120,6 @@ func TestMissingKeyRefusesToStartWhenTheDatabaseRecordedAKey(t *testing.T) {
 
 	_, err = startSecrets(t, db, t.TempDir())
 	require.ErrorContains(t, err, "protected by a different key")
-}
-
-func TestMissingKeyRefusesToStartBeforeImportingAV7Database(t *testing.T) {
-	db := testdb.New(t)
-	cfg := selfHostedConfigWithoutSecrets(t)
-	require.NoError(t, os.WriteFile(cfg.V7SQLiteImportPath, []byte("v7"), 0o600))
-
-	dataDir := t.TempDir()
-	resolution, err := resolveInstanceSecrets(t.Context(), db, cfg, dataDir)
-	require.NoError(t, err)
-	require.True(t, resolution.RecoverEncryptionKey, "the imported data decides whether the key can be replaced")
-	require.NotContains(t, storedSecrets(t, dataDir), "encryption_key")
 }
 
 func TestAnEmptyDatabaseAcceptsAGeneratedKey(t *testing.T) {
@@ -302,69 +286,4 @@ func TestAWeakJWTSecretIsReplacedAndEverySessionSignedOut(t *testing.T) {
 			require.Equal(t, cfg.JWTSecret, restarted.JWTSecret, "the generated secret outlives the weak environment value")
 		})
 	}
-}
-
-// The v7.43.2 fixture holds Mastodon tokens encrypted with a strong key.
-// Start-up decides from the SQLite file whether a key it uses reads them, and
-// refuses before importing when none does.
-func TestAV7DatabaseIsImportedOnlyWithAKeyThatReadsIt(t *testing.T) {
-	for _, test := range []struct {
-		name    string
-		key     string
-		refusal string
-	}{
-		{name: "missing key", refusal: "cannot be read with OPENPOST_ENCRYPTION_KEY, which is not set"},
-		{name: "another strong key", key: "another-strong-encryption-key-0123456789", refusal: "cannot be read with OPENPOST_ENCRYPTION_KEY ("},
-		{name: "the v7 key", key: "v7-fixture-encryption-key-0123456789abcd"},
-	} {
-		t.Run(test.name, func(t *testing.T) {
-			url := testdb.NewEmptyURL(t)
-			db := testdb.Open(t, url)
-			cfg := selfHostedConfigWithoutSecrets(t)
-			cfg.EncryptionKey = test.key
-			cfg.DatabaseURL = url
-			cfg.V7SQLiteImportPath = unpackV7Fixture(t, filepath.Dir(cfg.V7SQLiteImportPath))
-			original, err := os.ReadFile(cfg.V7SQLiteImportPath)
-			require.NoError(t, err)
-			dataDir := t.TempDir()
-			resolution, err := resolveInstanceSecrets(t.Context(), db, cfg, dataDir)
-			require.NoError(t, err)
-
-			err = importV7Database(t.Context(), cfg, resolution)
-
-			if test.refusal == "" {
-				require.NoError(t, err)
-				require.NoFileExists(t, cfg.V7SQLiteImportPath)
-				require.FileExists(t, cfg.V7SQLiteImportPath+sqliteimport.MigratedSuffix)
-				return
-			}
-			require.ErrorContains(t, err, test.refusal)
-			require.ErrorContains(t, err, "did not import it and left the SQLite file untouched")
-			after, err := os.ReadFile(cfg.V7SQLiteImportPath)
-			require.NoError(t, err)
-			require.Equal(t, original, after)
-			require.NoFileExists(t, cfg.V7SQLiteImportPath+sqliteimport.MigratedSuffix)
-			require.NoFileExists(t, cfg.V7SQLiteImportPath+sqliteimport.BackupSuffix)
-			pending, err := sqliteimport.Pending(t.Context(), cfg.V7SQLiteImportPath, url)
-			require.NoError(t, err)
-			require.True(t, pending, "PostgreSQL stays empty, so the next start imports")
-			require.NotContains(t, storedSecrets(t, dataDir), "encryption_key")
-		})
-	}
-}
-
-func unpackV7Fixture(t *testing.T, dir string) string {
-	t.Helper()
-	compressed, err := os.Open(filepath.Join("..", "..", "internal", "sqliteimport", "testdata", "v7.43.2.db.gz"))
-	require.NoError(t, err)
-	defer compressed.Close()
-	reader, err := gzip.NewReader(compressed)
-	require.NoError(t, err)
-	path := filepath.Join(dir, "openpost.db")
-	out, err := os.Create(path)
-	require.NoError(t, err)
-	_, err = io.Copy(out, reader)
-	require.NoError(t, err)
-	require.NoError(t, out.Close())
-	return path
 }

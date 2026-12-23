@@ -28,10 +28,6 @@ var configTestEnvKeys = []string{
 	"OPENPOST_OAUTH_DYNAMIC_REGISTRATION_ENABLED",
 	"OPENPOST_MCP_MODE",
 	"OPENPOST_EDITION",
-	"OPENPOST_APP_E2E_HOSTED_SIGNUP",
-	"OPENPOST_APP_E2E_DELIVERY_PROJECTION",
-	"OPENPOST_DATABASE_PATH",
-	"OPENPOST_DB_PATH",
 	"OPENPOST_DATABASE_URL",
 	"DATABASE_URL",
 	"OPENPOST_JWT_SECRET",
@@ -442,20 +438,17 @@ func TestValidateRuntimeRejectsCustomAIEndpointForHosted(t *testing.T) {
 	require.ErrorContains(t, cfg.ValidateRuntime(), "OPENPOST_AI_BASE_URL must be empty")
 }
 
-func TestLoadReadsThePostgreSQLURLAndTheV7SQLiteImportPath(t *testing.T) {
+func TestLoadReadsThePostgreSQLURL(t *testing.T) {
 	cfg := Load()
 	require.Empty(t, cfg.DatabaseURL)
-	require.Equal(t, "/data/db/openpost.db", cfg.V7SQLiteImportPath)
 	require.ErrorContains(t, cfg.ValidateRuntime(), "OPENPOST_DATABASE_URL is required")
 
 	t.Setenv("DATABASE_URL", "postgres://fallback@db/openpost")
 	require.Equal(t, "postgres://fallback@db/openpost", Load().DatabaseURL)
 
 	t.Setenv("OPENPOST_DATABASE_URL", "postgres://openpost@db/openpost")
-	t.Setenv("OPENPOST_DATABASE_PATH", "/srv/openpost/v7.db")
 	cfg = Load()
 	require.Equal(t, "postgres://openpost@db/openpost", cfg.DatabaseURL)
-	require.Equal(t, "/srv/openpost/v7.db", cfg.V7SQLiteImportPath)
 	require.NoError(t, cfg.ValidateRuntime())
 }
 

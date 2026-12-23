@@ -27,7 +27,6 @@ function fixtureRepository() {
   write("apps/server/main.go", "package main\n");
   write("packages/sdk/package.json", '{\n  "name": "@fixture/sdk"\n}\n');
   write("packages/sdk/src/index.ts", "export {};\n");
-  write("changes/README.md", "# Changes fragments\n");
   write("bun.lock", "{}\n");
   git("add", ".");
   git("commit", "--quiet", "-m", "chore: fixture base");
@@ -38,8 +37,8 @@ function fixtureRepository() {
   change("scripts/example.mjs", "export {};\n");
   change("scripts/example.test.mjs", 'import test from "node:test";\n');
   change("packages/sdk/src/client.ts", "export {};\n");
-  change("tests/app/fixtures/product-screenshots/study-sos-demo.mp4", "updated video");
-  change("changes/123.md", "### Fixed\n\n- Fixture fix.\n");
+  change("tests/fixtures/study-sos-demo.mp4", "updated video");
+  change("AGENTS.md", "# Guide\n");
   return root;
 }
 
@@ -55,16 +54,16 @@ test("routes a release range to scoped checks without blanket fallback", (t) => 
     plan.files,
     [
       "apps/server/internal/providerlimits/x.go",
-      "changes/123.md",
+      "AGENTS.md",
       "packages/sdk/src/client.ts",
       "scripts/example.mjs",
       "scripts/example.test.mjs",
-      "tests/app/fixtures/product-screenshots/study-sos-demo.mp4",
+      "tests/fixtures/study-sos-demo.mp4",
     ].sort(),
   );
   assert.deepEqual(plan.scopes, ["backend", "frontend"]);
   assert.deepEqual(plan.goPackages, ["./internal/providerlimits"]);
-  assert.deepEqual(plan.extraChecks, ["changelog", "contracts", "npm-packages", "provider-facts"]);
+  assert.deepEqual(plan.extraChecks, ["contracts", "npm-packages", "provider-facts"]);
   assert.deepEqual(plan.scriptTests, ["scripts/example.test.mjs"]);
 });
 

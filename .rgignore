@@ -26,9 +26,6 @@ coverage.out
 go.sum
 bun.lock
 
-# External references
-docs/references/
-
 # Agent state
 .codex/
 .impeccable/

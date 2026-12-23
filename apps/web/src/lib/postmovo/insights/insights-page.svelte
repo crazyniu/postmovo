@@ -11,7 +11,7 @@
 	import { Input } from '@openpost/ui/components/input';
 	import * as DropdownMenu from '@openpost/ui/components/dropdown-menu';
 	import * as Popover from '@openpost/ui/components/popover';
-	import { downloadBlob } from '@openpost/editor-shared/download-blob';
+	import { downloadBlob } from '#lib/download-blob.ts';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import type { ThemeIconRole } from '@openpost/ui/themes/index';
 	import { client } from '#lib/api/client.ts';

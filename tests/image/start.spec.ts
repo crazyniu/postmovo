@@ -1,7 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import german from "../../apps/web/messages/de.json" with { type: "json" };
 import chinese from "../../apps/web/messages/zh.json" with { type: "json" };
-import { createWorkspace, registerUser } from "../app/helpers.ts";
+import { createWorkspace, registerUser } from "./helpers.ts";
 
 function collectErrors(page: Page) {
   const errors: string[] = [];

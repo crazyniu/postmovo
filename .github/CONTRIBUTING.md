@@ -1,34 +1,14 @@
 # Contributing to PostMovo
 
-Install Git and the Bun version pinned in `package.json`. To run the full app,
-use Devenv or install Node.js 24, Go and PostgreSQL 17.
+[Set up a checkout](../docs/development/setup.md) with `bun dev`, and read [how this repository works](../docs/development/postmovo-fork.md).
 
-```bash
-git clone https://github.com/crazyniu/postmovo.git
-cd postmovo
-bun dev
-```
+Before you open a pull request against `dev/postmovo-brand`:
 
-Open the URL printed after `OpenPost ready`. Run `bun run setup` to prepare browser tests and `bun run doctor` to check your tools.
+- Run `bun run check:affected`. [Testing](../docs/development/testing.md) explains the other checks.
+- Give the pull request a [Conventional Commits](https://www.conventionalcommits.org/) title, such as `fix: keep a paused queue on hold`.
+- Say what users notice, what you checked and what you did not.
+- Add screenshots for a visible change.
+- Use the shared form controls and follow [DESIGN.md](../DESIGN.md).
+- Never commit credentials, tokens, dotenv files or production data.
 
-For a web-only checkout or cloud agent with Git, Bun and Node.js 24, run
-`bun run setup frontend`, `bun run setup marketing` or `bun run setup docs`.
-These skip Go, PostgreSQL and Chromium. Use the same scope with `bun dev`
-or `bun run doctor`. See [scoped setup](../docs/development/setup.md#prepare-a-single-site)
-for the tools each check requires.
-
-Use [Conventional Commits](https://www.conventionalcommits.org/) because release versions are derived from commit intent:
-
-- `fix:` and maintenance changes produce a patch release.
-- `feat:` produces a minor release.
-- `!` or a `BREAKING CHANGE:` footer produces a major release.
-
-Before opening a pull request:
-
-- Run the smallest relevant root gate while working. The pre-push hook checks changed-file syntax and formatting; use `bun run preflight` for a bounded broad check and reserve `bun run verify` for high-risk changes that need local production builds.
-- Add notable behavior, migration, and operator changes to the canonical `CHANGELOG.md` under `Unreleased` or as a `changes/<name>.md` fragment; the public changelog and release notes are generated from them at release time.
-- Reuse the shared Shadcn-svelte form controls across app and marketing UI. `bun run check -- ui-consistency` rejects visible native form controls outside those primitives.
-- Include migration notes for database changes and screenshots for visible UI changes.
-- Never commit credentials, provider tokens, local dotenv files, or production data.
-
-Read the [full development setup](https://postmovo.com/docs/development/setup), [architecture guide](https://postmovo.com/docs/development/architecture), [testing guide](https://postmovo.com/docs/development/testing), and [release policy](https://postmovo.com/docs/development/releases). Repository-specific rules live in [AGENTS.md](../AGENTS.md).
+[AGENTS.md](../AGENTS.md) has the technical rules; they apply to people and coding agents alike. Report vulnerabilities through the [security policy](SECURITY.md).
