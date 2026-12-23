@@ -39,7 +39,6 @@
     "@napi-rs/canvas": "0.1.80",
     "@openpost/api-contract": "workspace:*",
     "@openpost/social-images": "workspace:*",
-    "@openpost/ui": "workspace:*",
     "@oxlint/plugins": "1.91.0",
     "@playwright/test": "1.61.1",
     "@posthog/rollup-plugin": "1.4.7",

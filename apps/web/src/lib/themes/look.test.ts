@@ -18,7 +18,7 @@ function source(path: string) {
 function oklch(value: string) {
 	const match = /^oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)$/.exec(value);
 	if (!match) throw new Error(`Expected an OKLCH color, received ${value}`);
-	const [lightness, chroma, hue] = match.slice(1).map(Number) as [number, number, number];
+	const [lightness = 0, chroma = 0, hue = 0] = match.slice(1).map(Number);
 	const radians = (hue * Math.PI) / 180;
 	return { lightness, chroma, a: chroma * Math.cos(radians), b: chroma * Math.sin(radians) };
 }

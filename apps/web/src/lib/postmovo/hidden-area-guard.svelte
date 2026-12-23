@@ -9,12 +9,7 @@
 	import { createQuery } from '@tanstack/svelte-query';
 	import { feedbackConfigQueryOptions } from '@openpost/query-catalog';
 	import { feedbackQueryAPI } from '#lib/query/feedback.ts';
-	import {
-		featureVisibilityQueryOptions,
-		isHiddenAreaRoute,
-		removedRoutePath,
-		replacedRoutePath
-	} from './shell.ts';
+	import { featureVisibilityQueryOptions, isHiddenAreaRoute, replacedRoutePath } from './shell.ts';
 
 	const visibility = createQuery(() => featureVisibilityQueryOptions());
 	// Read once for the shell: the command palette offers feedback only where
@@ -44,8 +39,7 @@
 
 	$effect(() => {
 		const hidden = visibility.data ? (visibility.data.hidden ?? []) : known;
-		const moved =
-			replacedRoutePath(page.url.pathname, hidden) ?? removedRoutePath(page.url.pathname);
+		const moved = replacedRoutePath(page.url.pathname, hidden);
 		if (moved) {
 			void goto(resolveAppPath(moved), { replaceState: true });
 		} else if (isHiddenAreaRoute(page.url.pathname, hidden)) {
