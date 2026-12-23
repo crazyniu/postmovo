@@ -4,37 +4,49 @@
 	// tick and untick, and to connect another. A dot marks a chosen channel with
 	// something to fix. Upstream's Social Sets appear as Buffer's channel
 	// groups, a menu at the end of the row, for people who can see them.
-	import type { ComponentProps } from 'svelte';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { Checkbox } from '@openpost/ui/components/checkbox';
 	import { Input } from '@openpost/ui/components/input';
 	import * as Popover from '@openpost/ui/components/popover';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
-	import type SocialSetControl from '#lib/components/social-set-control.svelte';
+	import type { SocialAccount } from '#lib/api/client.ts';
 	import { destinationAccountLabel } from '#lib/components/account-presentation.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import ChannelGroupsMenu from '../channel-groups/channel-groups-menu.svelte';
+	import type { ChannelGroup } from '../channel-groups/groups.ts';
 	import { featureVisibilityQueryOptions } from '../shell.ts';
 	import { matchingChannels } from './channel-search.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { createPlanStanding } from '../billing/plan-standing.svelte.ts';
 
-	let {
-		selectedSetId = $bindable(''),
-		onConnect,
-		...props
-	}: ComponentProps<typeof SocialSetControl> & {
+	interface Props {
+		workspaceId: string;
+		accounts: SocialAccount[];
+		selectedAccountIds: string[];
+		/** What stops a chosen channel from publishing, by channel. */
+		accountIssues?: Record<string, string[]>;
+		/** Muted format notes per channel, such as "Needs a video". */
+		accountConstraints?: Record<string, string>;
+		selectedSetId?: string;
+		disabled?: boolean;
+		autoApplyDefault?: boolean;
+		onApply: (group: ChannelGroup | null, options?: { automatic?: boolean }) => void;
+		onToggle: (account: SocialAccount) => void;
+		onSelectAll: () => void;
+		onClearAll: () => void;
 		/** Opens the connect dialog; absent when the person can't connect channels. */
 		onConnect?: () => void;
-	} = $props();
+	}
+
+	let { selectedSetId = $bindable(''), onConnect, ...props }: Props = $props();
 
 	const visibility = createQuery(() => featureVisibilityQueryOptions());
 	const setsShown = $derived(
 		visibility.isSuccess && !(visibility.data.hidden ?? []).includes('social_sets')
 	);
 	const accounts = $derived(props.accounts.filter((account) => account.platform !== 'whatsapp'));
-	const selected = $derived(new Set(props.selectedAccountIds ?? []));
+	const selected = $derived(new Set(props.selectedAccountIds));
 	// Channels the plan locks can be taken off a post but not added to one.
 	const plan = createPlanStanding(() => workspaceCtx.currentWorkspace?.id ?? '');
 	const chosen = $derived(accounts.filter((account) => selected.has(account.id)));
@@ -54,8 +66,8 @@
 	);
 
 	function toggleAll() {
-		if (allChosen) props.onClearAll?.();
-		else props.onSelectAll?.();
+		if (allChosen) props.onClearAll();
+		else props.onSelectAll();
 	}
 	function connect() {
 		open = false;
@@ -81,7 +93,7 @@
 				.filter(Boolean)
 				.join(' · ')}
 			class="group/chosen relative shrink-0 rounded-full transition focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed [@media(pointer:coarse)]:p-1"
-			onclick={() => props.onToggle?.(account)}
+			onclick={() => props.onToggle(account)}
 			data-testid="composer-channel"
 		>
 			<SocialAccountAvatar
@@ -185,7 +197,7 @@
 							<Checkbox
 								checked={on}
 								disabled={props.disabled || (!on && plan.locked.has(account.id))}
-								onCheckedChange={() => props.onToggle?.(account)}
+								onCheckedChange={() => props.onToggle(account)}
 								data-testid="composer-channel-option"
 							/>
 						</label>
@@ -215,7 +227,7 @@
 	{#if setsShown}
 		<ChannelGroupsMenu
 			workspaceId={props.workspaceId}
-			selectedAccountIds={props.selectedAccountIds ?? []}
+			selectedAccountIds={props.selectedAccountIds}
 			bind:selectedSetId
 			disabled={props.disabled}
 			autoApplyDefault={props.autoApplyDefault}

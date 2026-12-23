@@ -512,8 +512,6 @@ func firstDecryptor(decryptors []AcceptURLDecryptor) AcceptURLDecryptor {
 	return decryptors[0]
 }
 
-const StorageCleanupBatchSize = jobregistry.StorageDeleteMaxKeys
-
 func EnqueueStorageCleanup(ctx context.Context, tx bun.Tx, objectKeys []string) ([]string, error) {
 	return jobregistry.EnqueueStorageDeletes(ctx, tx, objectKeys)
 }

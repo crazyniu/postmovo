@@ -37,8 +37,7 @@ var publicOperationIDs = map[string]struct{}{
 }
 
 var optionalAuthOperationIDs = map[string]struct{}{
-	"get-app-bootstrap":      {},
-	"get-auth-session-state": {},
+	"get-app-bootstrap": {},
 }
 
 func configureAutomationContract(config *huma.Config) {

@@ -10,7 +10,6 @@
 		name: string;
 		platform: string;
 		avatarUrl?: string | null;
-		handle?: string | null;
 		size?: 'sm' | 'default' | 'lg';
 		class?: string;
 		'data-testid'?: string;
@@ -20,7 +19,6 @@
 		name,
 		platform,
 		avatarUrl = '',
-		handle = undefined,
 		size = 'default',
 		class: className = '',
 		'data-testid': testId
@@ -28,7 +26,7 @@
 
 	// At the small size the corner badge covers a second letter, so keep only the first.
 	const fallback = $derived.by(() => {
-		const monogram = monogramFor(name, handle);
+		const monogram = monogramFor(name);
 		return size === 'sm' ? (Array.from(monogram)[0] ?? monogram) : monogram;
 	});
 

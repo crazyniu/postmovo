@@ -23,7 +23,6 @@ const (
 
 const (
 	fileHeaderLen = 6
-	dirEntryLen   = 16
 
 	bmpFileHeaderLen = 14
 )

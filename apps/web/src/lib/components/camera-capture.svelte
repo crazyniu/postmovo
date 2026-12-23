@@ -6,13 +6,9 @@
 	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
 
 	let {
-		onCapture,
-		onCancel,
-		jpegQuality = 0.92
+		onCapture
 	}: {
 		onCapture: (file: File) => void | Promise<void>;
-		onCancel?: () => void;
-		jpegQuality?: number;
 	} = $props();
 
 	let video = $state<HTMLVideoElement>();
@@ -138,7 +134,7 @@
 		}
 		context.drawImage(video, 0, 0, width, height);
 		const blob = await new Promise<Blob | null>((resolve) =>
-			canvas.toBlob(resolve, 'image/jpeg', jpegQuality)
+			canvas.toBlob(resolve, 'image/jpeg', 0.92)
 		);
 		if (!blob) {
 			error = m.camera_capture_failed();
@@ -285,9 +281,6 @@
 	{/if}
 
 	<div class="flex flex-wrap justify-end gap-2">
-		{#if onCancel}
-			<Button variant="ghost" onclick={onCancel}>{m.common_cancel()}</Button>
-		{/if}
 		{#if capturedURL}
 			<Button variant="outline" onclick={retake}>{m.camera_retake()}</Button>
 			<Button onclick={usePhoto} disabled={usingPhoto}>

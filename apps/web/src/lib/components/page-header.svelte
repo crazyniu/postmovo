@@ -1,16 +1,13 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import type { IconComponent } from '#lib/component-types.ts';
 	import type { ThemeIconRole } from '@openpost/ui/themes/index';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { cn } from '#lib/utils.ts';
 
 	interface Props {
 		title: string;
-		icon?: IconComponent;
-		/** Semantic icon role resolved from the active organization theme (preferred over icon) */
+		/** Semantic icon role resolved from the active theme */
 		themeIconRole?: ThemeIconRole;
-		eyebrow?: string;
 		description?: string;
 		meta?: Snippet;
 		/** Replaces the title icon, such as a channel's avatar. */
@@ -19,24 +16,18 @@
 		trailing?: Snippet;
 		actions?: Snippet;
 		actionLayout?: 'responsive' | 'inline';
-		contentClass?: string;
-		titleClass?: string;
 		class?: string;
 	}
 
 	let {
 		title,
-		icon: Icon,
 		themeIconRole,
-		eyebrow,
 		description,
 		meta,
 		leading,
 		trailing,
 		actions,
 		actionLayout = 'responsive',
-		contentClass,
-		titleClass,
 		class: className
 	}: Props = $props();
 </script>
@@ -51,17 +42,7 @@
 		className
 	)}
 >
-	<div class={cn('page-header-text min-w-0', contentClass)}>
-		{#if eyebrow}
-			<div data-theme-type="label" class="mb-1 flex items-center gap-2 text-muted-foreground">
-				{#if themeIconRole}
-					<ThemeIcon role={themeIconRole} class="size-4 shrink-0" />
-				{:else if Icon}
-					<Icon class="size-4 shrink-0" />
-				{/if}
-				<span>{eyebrow}</span>
-			</div>
-		{/if}
+	<div class="page-header-text min-w-0">
 		<h1
 			data-theme-type="title"
 			data-app-title
@@ -69,12 +50,10 @@
 		>
 			{#if leading}
 				{@render leading()}
-			{:else if themeIconRole && !eyebrow}
+			{:else if themeIconRole}
 				<ThemeIcon role={themeIconRole} class="size-5 shrink-0 text-primary" />
-			{:else if Icon && !eyebrow}
-				<Icon class="size-5 shrink-0 text-primary" />
 			{/if}
-			<span class={cn('min-w-0 break-words', titleClass)}>{title}</span>
+			<span class="min-w-0 break-words">{title}</span>
 			{@render trailing?.()}
 		</h1>
 		{#if description}

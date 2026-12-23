@@ -20,7 +20,7 @@ func TestScratchpadCapturePlanAndHandoff(t *testing.T) {
 	db.SetMaxOpenConns(1)
 	ctx := t.Context()
 	for _, workspace := range []string{"studio", "outside"} {
-		seedFKWorkspace(t, db, workspace, "", "user-1")
+		seedFKWorkspace(t, db, workspace, "user-1")
 		_, err := db.NewInsert().Model(&models.WorkspaceMember{
 			WorkspaceID: workspace, UserID: "user-1", Role: models.WorkspaceRoleEditor, Status: models.WorkspaceMemberStatusActive,
 		}).Exec(ctx)

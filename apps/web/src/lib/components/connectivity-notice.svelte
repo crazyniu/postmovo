@@ -6,21 +6,18 @@
 	import { cn } from '#lib/utils.ts';
 
 	interface Props {
-		/** Deterministic override for embedded and test consumers. */
-		online?: boolean;
 		class?: string;
 	}
 
-	let { online: onlineOverride, class: className }: Props = $props();
-	let browserOnline = $state(true);
+	let { class: className }: Props = $props();
+	let online = $state(true);
 	let mounted = $state(false);
 	let wasOnline = $state(true);
 	let announcement = $state('');
-	const online = $derived(onlineOverride ?? browserOnline);
 
 	onMount(() => {
-		const stop = observeBrowserConnection((online) => (browserOnline = online));
-		wasOnline = onlineOverride ?? navigator.onLine;
+		const stop = observeBrowserConnection((connected) => (online = connected));
+		wasOnline = navigator.onLine;
 		mounted = true;
 		return stop;
 	});

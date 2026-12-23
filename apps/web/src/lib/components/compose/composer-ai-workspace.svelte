@@ -23,9 +23,7 @@
 	bind:open={ai.aiWorkspaceOpen}
 	entry={ai.aiWorkspaceEntry}
 	step={ai.aiWorkspaceStep}
-	copy={ai.repurposeReviewActive
-		? ai.repurposeWorkspaceCopy
-		: { ...ai.aiWorkspaceCopy, getIdeas: m.ideate_generate() }}
+	copy={{ ...ai.aiWorkspaceCopy, getIdeas: m.ideate_generate() }}
 	opportunities={ai.aiWorkspaceOpportunities}
 	selectedOpportunityId={ai.aiSelectedOpportunityID}
 	angles={ai.aiWorkspaceAngles}

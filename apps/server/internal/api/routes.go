@@ -178,7 +178,6 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	authHandler.FinishPasskeyLogin(api)
 	authHandler.BeginPasskeyReauthentication(api)
 	authHandler.FinishPasskeyReauthentication(api)
-	authHandler.SessionState(api)
 	authHandler.Me(api)
 	authHandler.UpdateProfile(api)
 	authHandler.SecurityStatus(api)
@@ -368,8 +367,6 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	oauthHandler.RegisterPublishingConnections(api, deps.Zernio)
 	oauthHandler.ListProviders(api)
 	oauthHandler.SetChannelOrder(api)
-	oauthHandler.ListMastodonServers(api)
-	oauthHandler.ListPixelfedServers(api)
 	oauthHandler.GetAuthURL(api)
 	oauthHandler.Callback(api)
 	handlers.NewConnectLinksHandler(deps.DB, deps.Authenticator, oauthHandler).RegisterRoutes(api)
@@ -397,14 +394,9 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 		}
 		afhService = accountfeatures.NewService(deps.DB, oauthHandler.ProviderMap(), policy)
 	}
-	afhHandler := handlers.NewAccountFeaturesHandler(afhService, deps.Authenticator)
-	afhHandler.ReadFeatures(api)
-	afhHandler.SaveFeatures(api)
 	oauthHandler.SetProviderRegistrars(append(providerRegistrars, afhService.SetProvider)...)
 
 	commentHandler.SetFeatureGate(afhService)
-	analyticsHandler.SetFeatureGate(afhService)
-	engagementHandler.SetFeatureGate(afhService)
 
 	RegisterHealth(api, deps.DB, deps.Readiness, deps.MediaStorage)
 	RegisterVersion(api, BuildInfo{

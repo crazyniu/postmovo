@@ -18,7 +18,6 @@ import (
 
 const (
 	AggregatePublication = "publication"
-	AggregateTextPost    = "text_post"
 	ConflictCode         = "draft_revision_conflict"
 )
 

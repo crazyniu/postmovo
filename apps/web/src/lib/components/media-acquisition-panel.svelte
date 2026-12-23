@@ -6,7 +6,6 @@
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import CameraCapture from '#lib/components/camera-capture.svelte';
 	import StockMediaBrowser from '#lib/components/stock-media-browser.svelte';
-	import VideoEditorDialog from '#lib/components/video-editor-dialog.svelte';
 	import { uploadMediaFile, type MediaUploadResult } from '#lib/media-upload-client.ts';
 	import {
 		MEDIA_IMAGE_MAX_BYTES,
@@ -20,11 +19,7 @@
 	} from '#lib/media-input.ts';
 	import { formatBytes } from '#lib/video/constraints.ts';
 	import { videoPreparationErrorMessage } from '#lib/video/errors.ts';
-	import type {
-		VideoConstraint,
-		VideoPreparationProgress,
-		VideoPreparationStage
-	} from '#lib/video/types.ts';
+	import type { VideoPreparationProgress, VideoPreparationStage } from '#lib/video/types.ts';
 	import type { StockAsset } from '#lib/stock-media.ts';
 	import type { StockMediaProvenance } from '#lib/stock-media.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -37,7 +32,6 @@
 	interface QueueItem {
 		id: string;
 		file: File;
-		preparedFile?: File;
 		previewURL: string;
 		status: QueueStatus;
 		progress: number;
@@ -54,11 +48,8 @@
 		workspaceId,
 		accept = ['image/*', 'video/*', 'audio/*'],
 		maxFiles = 10,
-		retentionClass = 'library',
 		tagId,
-		videoConstraints = [],
 		initialFiles = [],
-		autoUpload = true,
 		onInitialFilesConsumed,
 		onUploaded
 	}: {
@@ -66,12 +57,8 @@
 		workspaceId: string;
 		accept?: string[];
 		maxFiles?: number;
-		retentionClass?: 'library' | 'temporary';
 		tagId?: string;
-		videoConstraints?: VideoConstraint[];
 		initialFiles?: File[];
-		/** Start uploading device files as soon as they are added. */
-		autoUpload?: boolean;
 		onInitialFilesConsumed?: () => void;
 		onUploaded: (
 			results: MediaUploadResult[],
@@ -85,9 +72,6 @@
 	let busy = $state(false);
 	let error = $state('');
 	let currentController: AbortController | null = null;
-	let videoEditorOpen = $state(false);
-	let videoEditorFile = $state.raw<File | null>(null);
-	let resolveVideoEdit: ((file: File | null) => void) | null = null;
 
 	const readyCount = $derived(queue.filter((item) => item.status === 'ready').length);
 	const pending = $derived(
@@ -99,9 +83,6 @@
 		return pending;
 	}
 	const successfulCount = $derived(queue.filter((item) => item.status === 'success').length);
-	const allowedVideoAspectRatios = $derived(
-		videoConstraints.flatMap((constraint) => constraint.aspect_ratios ?? [])
-	);
 	const stockAccept = $derived(
 		acceptsKind('image') && acceptsKind('video') ? 'both' : acceptsKind('video') ? 'video' : 'photo'
 	);
@@ -150,10 +131,10 @@
 		addDeviceFiles(files);
 	}
 
-	/** Queues device files and, unless the caller confirms first, starts uploading. */
+	/** Queues device files and starts uploading them. */
 	function addDeviceFiles(files: File[]): void {
 		const additions = addFiles(files, 'upload');
-		if (autoUpload && additions.some((item) => item.status === 'ready')) void uploadReady();
+		if (additions.some((item) => item.status === 'ready')) void uploadReady();
 	}
 
 	function handleDrop(event: DragEvent): void {
@@ -298,29 +279,13 @@
 		});
 		currentController = new AbortController();
 		try {
-			let uploadFile = item.preparedFile ?? item.file;
-			if (!item.preparedFile && isVideoFile(item.file) && videoConstraints.length > 0) {
-				const edited = await requestVideoEdit(item.file);
-				if (!edited) {
-					updateItem(item.id, {
-						status: 'ready',
-						progress: 0,
-						progressIndeterminate: false,
-						stage: 'ready'
-					});
-					return null;
-				}
-				uploadFile = edited;
-				updateItem(item.id, { preparedFile: edited });
-			}
 			const result = await uploadMediaFile({
 				workspaceId,
-				file: uploadFile,
+				file: item.file,
 				source: item.source,
-				retentionClass,
+				retentionClass: 'library',
 				tagId,
 				stockProvenance: item.provenance,
-				videoConstraints,
 				signal: currentController.signal,
 				onProgress: (progress) => updateProgress(item.id, progress)
 			});
@@ -436,22 +401,6 @@
 
 	function cancelCurrent(): void {
 		currentController?.abort();
-	}
-
-	function requestVideoEdit(file: File): Promise<File | null> {
-		videoEditorFile = file;
-		videoEditorOpen = true;
-		return new Promise((resolve) => {
-			resolveVideoEdit = resolve;
-		});
-	}
-
-	function completeVideoEdit(file: File | null): void {
-		videoEditorOpen = false;
-		videoEditorFile = null;
-		const resolve = resolveVideoEdit;
-		resolveVideoEdit = null;
-		resolve?.(file);
 	}
 
 	function uploadStage(item: Pick<QueueItem, 'file' | 'stage'>): string {
@@ -699,12 +648,3 @@
 		{/if}
 	</div>
 {/if}
-
-<VideoEditorDialog
-	bind:open={videoEditorOpen}
-	file={videoEditorFile}
-	allowedAspectRatios={allowedVideoAspectRatios}
-	onConfirm={(file) => completeVideoEdit(file)}
-	onSkip={(file) => completeVideoEdit(file)}
-	onCancel={() => completeVideoEdit(null)}
-/>

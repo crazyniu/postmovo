@@ -22,8 +22,6 @@ import type {
 import { postmovoCommands } from '#lib/postmovo/commands.ts';
 
 export interface AppCommandContext {
-	/** The signed-in shell renders Preferences; editor routes do not. */
-	shellDialogs: () => boolean;
 	unsavedChanges: UnsavedChangesContext | null;
 }
 
@@ -51,6 +49,7 @@ export function createAppCommandProvider(context: AppCommandContext): CommandPro
 		const linksLabel = m.compose_ai_context_links();
 
 		const navigation: CommandPaletteItem[] = [
+			{ id: 'nav:home', label: m.preview_home(), icon: 'home', run: open('/home') },
 			{
 				id: 'nav:posts',
 				label: m.common_posts(),
@@ -74,7 +73,7 @@ export function createAppCommandProvider(context: AppCommandContext): CommandPro
 				context: m.common_posts(),
 				run: () => {
 					publicationView.remember('list');
-					return goto(resolveAppPath(publicationView.listHref));
+					return goto(resolveAppPath('/publications'));
 				}
 			},
 			{
@@ -203,17 +202,7 @@ export function createAppCommandProvider(context: AppCommandContext): CommandPro
 				label: m.command_palette_theme_system(),
 				icon: 'appearance',
 				run: () => setMode('system')
-			},
-			...(context.shellDialogs()
-				? ([
-						{
-							id: 'preferences:open',
-							label: m.common_preferences(),
-							icon: 'controls',
-							run: () => void (ui.isPreferencesOpen = true)
-						}
-					] satisfies CommandPaletteItem[])
-				: [])
+			}
 		];
 
 		const groups: CommandPaletteGroup[] = [

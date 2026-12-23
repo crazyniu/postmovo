@@ -15,10 +15,7 @@ const (
 	tagPosts             = "Posts"
 	tagProviderReadiness = "Provider Readiness"
 	tagPublications      = "Publications"
-	tagPrompts           = "Prompts"
-	tagProfiles          = "Profiles"
 	tagSocialSets        = "Social Sets"
-	tagImageEditor       = "PostMovo Image Editor"
 	tagStockMedia        = "Stock Media"
 	tagWorkspaces        = "Workspaces"
 
@@ -29,14 +26,10 @@ const (
 	errWorkspaceAccessDenied   = "you do not have access to this workspace"
 	errMediaNotFound           = "media not found"
 	mediaSortSize              = "size"
-	postStatusPending          = "pending"
 	jobStatusPending           = jobregistry.StatusPending
 	jobStatusProcessing        = jobregistry.StatusProcessing
-	postIDKey                  = "post_id"
 	jobTypePublishPost         = jobregistry.TypePublishPost
 	jobTypePublishPublication  = jobregistry.TypePublishPublication
-	postPathByID               = "/posts/{id}"
-	postPathVariants           = "/posts/{id}/variants"
 	postingLabelEarlyMorning   = "Early Morning"
 	postingLabelMorning        = "Morning"
 	postingLabelLateMorning    = "Late Morning"

@@ -8,7 +8,6 @@
 		platform: string;
 		platformLabel?: string;
 		avatarUrl?: string | null;
-		handle?: string | null;
 		detail?: string;
 		size?: 'sm' | 'default' | 'lg';
 		compactOnMobile?: boolean;
@@ -21,7 +20,6 @@
 		platform,
 		platformLabel = '',
 		avatarUrl = '',
-		handle = undefined,
 		detail = '',
 		size = 'default',
 		compactOnMobile = false,
@@ -34,7 +32,7 @@
 </script>
 
 <span class={cn('flex min-w-0 items-center gap-2.5 text-start', className)} data-size={size}>
-	<SocialAccountAvatar {name} {platform} {avatarUrl} {handle} {size} />
+	<SocialAccountAvatar {name} {platform} {avatarUrl} {size} />
 	{#if size === 'sm'}
 		<span class="flex min-w-0 items-baseline gap-1.5">
 			<TruncatedText text={name} class="font-medium" />

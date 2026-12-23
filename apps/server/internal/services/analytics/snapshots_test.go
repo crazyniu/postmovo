@@ -11,7 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestOverviewInsightsUseLatestStoredSnapshotsAcrossTheFullFilteredPopulation(t *testing.T) {
+func TestOverviewTrendsUseStoredSnapshotsAcrossTheFullFilteredPopulation(t *testing.T) {
 	t.Parallel()
 	db := testdb.New(t)
 	now := time.Date(2026, 10, 14, 12, 0, 0, 0, time.UTC)
@@ -58,24 +58,10 @@ func TestOverviewInsightsUseLatestStoredSnapshotsAcrossTheFullFilteredPopulation
 		overview, err := service.OverviewWithOptions(t.Context(), "workspace", 7, OverviewOptions{Limit: 1, AccountID: accountID})
 		require.NoError(t, err)
 		require.Len(t, overview.Content, 1)
-		var insight Insight
-		for _, candidate := range overview.Insights {
-			if candidate.Kind == InsightKindMostEngagementActions {
-				insight = candidate
-			}
-		}
 		require.Len(t, overview.Trends.Views, 1)
 		if accountID == "" {
-			require.Equal(t, InsightStatusAvailable, insight.Status)
-			require.Equal(t, int64(20), *insight.Value)
-			require.Equal(t, "post-1", insight.Content.Reference.RenditionID)
-			require.Equal(t, 2, insight.MeasuredCount)
-			require.Equal(t, 3, insight.ComparisonSample)
 			require.Equal(t, int64(30), overview.Trends.Views[0].Value)
 		} else {
-			require.Equal(t, InsightStatusInsufficientData, insight.Status)
-			require.Equal(t, 1, insight.MeasuredCount)
-			require.Equal(t, 2, insight.ComparisonSample)
 			require.Equal(t, int64(10), overview.Trends.Views[0].Value)
 		}
 	}

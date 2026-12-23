@@ -15,22 +15,13 @@ import (
 	"github.com/openpost/backend/internal/services/engagement"
 )
 
-type EngagementFeatureGate interface {
-	IsEffectiveEnabled(ctx context.Context, accountID, feature string) (bool, error)
-}
-
 type EngagementHandler struct {
-	auth        middleware.Authenticator
-	engagement  *engagement.Service
-	featureGate EngagementFeatureGate
+	auth       middleware.Authenticator
+	engagement *engagement.Service
 }
 
 func NewEngagementHandler(auth middleware.Authenticator, engagementService *engagement.Service) *EngagementHandler {
 	return &EngagementHandler{auth: auth, engagement: engagementService}
-}
-
-func (h *EngagementHandler) SetFeatureGate(g EngagementFeatureGate) {
-	h.featureGate = g
 }
 
 type ListEngagementInput struct {

@@ -10,20 +10,10 @@
     "**/*.css"
   ],
   "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "svelte": "./dist/index.js",
-      "default": "./dist/index.js"
-    },
     "./components/color-picker": {
       "types": "./dist/components/color-picker.svelte.d.ts",
       "svelte": "./dist/components/color-picker.svelte",
       "default": "./dist/components/color-picker.svelte"
-    },
-    "./components/editor-color-magnifier": {
-      "types": "./dist/components/editor-color-magnifier.svelte.d.ts",
-      "svelte": "./dist/components/editor-color-magnifier.svelte",
-      "default": "./dist/components/editor-color-magnifier.svelte"
     },
     "./components/telemetry-consent": {
       "types": "./dist/components/telemetry-consent.svelte.d.ts",
@@ -61,11 +51,6 @@
       "svelte": "./dist/components/sidebar/index.js",
       "default": "./dist/components/sidebar/index.js"
     },
-    "./components/pagination": {
-      "types": "./dist/components/pagination/index.d.ts",
-      "svelte": "./dist/components/pagination/index.js",
-      "default": "./dist/components/pagination/index.js"
-    },
     "./components/tooltip": {
       "types": "./dist/components/tooltip/index.d.ts",
       "svelte": "./dist/components/tooltip/index.js",
@@ -76,21 +61,6 @@
       "svelte": "./dist/components/calendar/index.js",
       "default": "./dist/components/calendar/index.js"
     },
-    "./components/card": {
-      "types": "./dist/components/card/index.d.ts",
-      "svelte": "./dist/components/card/index.js",
-      "default": "./dist/components/card/index.js"
-    },
-    "./components/navigation-menu": {
-      "types": "./dist/components/navigation-menu/index.d.ts",
-      "svelte": "./dist/components/navigation-menu/index.js",
-      "default": "./dist/components/navigation-menu/index.js"
-    },
-    "./components/menubar": {
-      "types": "./dist/components/menubar/index.d.ts",
-      "svelte": "./dist/components/menubar/index.js",
-      "default": "./dist/components/menubar/index.js"
-    },
     "./components/input": {
       "types": "./dist/components/input/index.d.ts",
       "svelte": "./dist/components/input/index.js",
@@ -100,11 +70,6 @@
       "types": "./dist/components/skeleton/index.d.ts",
       "svelte": "./dist/components/skeleton/index.js",
       "default": "./dist/components/skeleton/index.js"
-    },
-    "./components/separator": {
-      "types": "./dist/components/separator/index.d.ts",
-      "svelte": "./dist/components/separator/index.js",
-      "default": "./dist/components/separator/index.js"
     },
     "./components/switch": {
       "types": "./dist/components/switch/index.d.ts",
@@ -206,18 +171,8 @@
       "svelte": "./dist/components/badge/index.js",
       "default": "./dist/components/badge/index.js"
     },
-    "./components/data-table": {
-      "types": "./dist/components/data-table/index.d.ts",
-      "svelte": "./dist/components/data-table/index.js",
-      "default": "./dist/components/data-table/index.js"
-    },
     "./tokens.css": "./dist/tokens.css",
     "./recovery.css": "./dist/recovery.css",
-    "./components/native-select": {
-      "types": "./dist/components/native-select/index.d.ts",
-      "svelte": "./dist/components/native-select/index.js",
-      "default": "./dist/components/native-select/index.js"
-    },
     "./components/post-editor": {
       "types": "./dist/components/post-editor.svelte.d.ts",
       "svelte": "./dist/components/post-editor.svelte",
@@ -236,7 +191,6 @@
     "@lucide/svelte": "^0.577.0",
     "@openpost/dither": "0.1.0",
     "@openpost/platform-text": "workspace:*",
-    "@tanstack/table-core": "^8.21.3",
     "@tiptap/core": "3.32.2",
     "@tiptap/extension-document": "3.32.2",
     "@tiptap/extension-hard-break": "3.32.2",

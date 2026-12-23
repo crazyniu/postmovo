@@ -687,7 +687,6 @@
 	bind:open={uploadOpen}
 	workspaceId={library.workspaceID}
 	maxFiles={10}
-	retentionClass="library"
 	tagId={mediaActions.uploadTagID()}
 	initialFiles={droppedFiles}
 	onInitialFilesConsumed={() => (droppedFiles = [])}

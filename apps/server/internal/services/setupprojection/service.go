@@ -10,11 +10,10 @@ import (
 )
 
 const (
-	StepWorkspace    = "workspace"
-	StepSubscription = "subscription"
-	StepDestination  = "destination"
-	StepComposition  = "composition"
-	StepPublication  = "publication"
+	StepWorkspace   = "workspace"
+	StepDestination = "destination"
+	StepComposition = "composition"
+	StepPublication = "publication"
 )
 
 type Step struct {

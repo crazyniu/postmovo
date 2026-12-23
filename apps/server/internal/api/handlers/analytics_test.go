@@ -15,7 +15,6 @@ import (
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/platform"
 	analyticsservice "github.com/openpost/backend/internal/services/analytics"
-	"github.com/openpost/backend/internal/services/contentfreshness"
 	"github.com/openpost/backend/internal/testdb"
 	"github.com/stretchr/testify/require"
 	"github.com/uptrace/bun"
@@ -41,71 +40,6 @@ type analyticsHandlerTokenSource struct{}
 
 func (analyticsHandlerTokenSource) GetValidAccessToken(context.Context, string) (string, error) {
 	return "token", nil
-}
-
-func TestAnalyticsRepurposeRequiresEditorAndKeepsOpaqueReferencesWorkspaceScoped(t *testing.T) {
-	t.Parallel()
-	db := newAnalyticsHandlerTestDB(t, "ws-1")
-	ctx := t.Context()
-	now := time.Now().UTC()
-	member := models.WorkspaceMember{WorkspaceID: "ws-1", UserID: "user-1", Role: models.WorkspaceRoleViewer}
-	_, err := db.NewInsert().Model(&member).Exec(ctx)
-	require.NoError(t, err)
-	account := models.SocialAccount{
-		ID: "account-1", WorkspaceID: "ws-1", Slug: "x-account", Platform: "x", AccountID: "provider-account",
-		AccountUsername: "person", AccessTokenEnc: []byte("encrypted"), IsActive: true, CreatedAt: now,
-	}
-	_, err = db.NewInsert().Model(&account).Exec(ctx)
-	require.NoError(t, err)
-	_, err = db.NewInsert().Model(&models.Publication{
-		ID: "publication-1", WorkspaceID: "ws-1", CreatedByID: "user-1", Title: "A useful lesson",
-		Intent: "post", ContentProfile: models.ContentProfileShortText, SourceText: "Stored source text",
-		Status: models.PublicationStatusPublished, ActualRunAt: now.Add(-time.Hour), CreatedAt: now.Add(-2 * time.Hour), UpdatedAt: now.Add(-time.Hour),
-	}).Exec(ctx)
-	require.NoError(t, err)
-	_, err = db.NewInsert().Model(&models.Rendition{
-		ID: "rendition-1", PublicationID: "publication-1", TargetKey: "post", SocialAccountID: account.ID,
-		Platform: account.Platform, Profile: "short_text", Status: models.RenditionStatusPublished, CreatedAt: now, UpdatedAt: now,
-	}).Exec(ctx)
-	require.NoError(t, err)
-	service := analyticsservice.NewService(db, analyticsHandlerTokenSource{})
-	e := echo.New()
-	api := humaecho.NewV4WithGroup(e, e.Group("/api/v1"), huma.DefaultConfig("Test", "1.0.0"))
-	NewAnalyticsHandler(db, testAuthenticator{}, service).RegisterRoutes(api)
-
-	service.SetFreshness(contentfreshness.NewService(db, nil, ""))
-	post := func(path, body string) *httptest.ResponseRecorder {
-		request := httptest.NewRequestWithContext(ctx, http.MethodPost, "/api/v1/analytics/repurpose"+path, bytes.NewBufferString(body))
-		request.Header.Set("Authorization", "Bearer web-token")
-		request.Header.Set("Content-Type", "application/json")
-		response := httptest.NewRecorder()
-		e.ServeHTTP(response, request)
-		return response
-	}
-	invoke := func(body string) *httptest.ResponseRecorder { return post("", body) }
-	check := func(id string) *httptest.ResponseRecorder {
-		return post("/freshness", `{"workspace_id":"ws-1","reference":{"type":"openpost","publication_id":"publication-1","rendition_id":"`+id+`"}}`)
-	}
-	require.Equal(t, http.StatusForbidden, check("rendition-1").Code)
-	body := `{"workspace_id":"ws-1","reference":{"type":"openpost","publication_id":"publication-1","rendition_id":"rendition-1"},"range":{"days":30}}`
-	require.Equal(t, http.StatusForbidden, invoke(body).Code, "viewers cannot prepare repurpose state")
-	_, err = db.NewUpdate().Model((*models.WorkspaceMember)(nil)).Set("role = ?", models.WorkspaceRoleEditor).
-		Where("workspace_id = ? AND user_id = ?", "ws-1", "user-1").Exec(ctx)
-	require.NoError(t, err)
-
-	forged := `{"workspace_id":"ws-1","reference":{"type":"openpost","publication_id":"publication-1","rendition_id":"forged-rendition"},"range":{"days":30}}`
-	require.Equal(t, http.StatusNotFound, invoke(forged).Code)
-	require.Equal(t, http.StatusNotFound, check("forged-rendition").Code)
-	require.Equal(t, http.StatusServiceUnavailable, check("rendition-1").Code)
-	crossWorkspace := `{"workspace_id":"another-workspace","reference":{"type":"openpost","publication_id":"publication-1","rendition_id":"rendition-1"},"range":{"days":30}}`
-	require.Equal(t, http.StatusForbidden, invoke(crossWorkspace).Code)
-
-	response := invoke(body)
-	require.Equal(t, http.StatusOK, response.Code, response.Body.String())
-	var handoff analyticsservice.RepurposeSource
-	require.NoError(t, json.Unmarshal(response.Body.Bytes(), &handoff))
-	require.Equal(t, "Stored source text", handoff.SourceText)
-	require.NotEmpty(t, handoff.HandoffID)
 }
 
 func TestAnalyticsOverviewAllowsViewerButRefreshRequiresEditor(t *testing.T) {

@@ -10,12 +10,8 @@
 		label: string;
 		value?: string;
 		autocomplete: 'current-password' | 'new-password';
-		placeholder?: string;
 		describedby?: string;
-		minlength?: number;
-		maxlength?: number;
 		required?: boolean;
-		disabled?: boolean;
 	};
 
 	let {
@@ -23,12 +19,8 @@
 		label,
 		value = $bindable(''),
 		autocomplete,
-		placeholder,
 		describedby,
-		minlength,
-		maxlength,
-		required = false,
-		disabled = false
+		required = false
 	}: Props = $props();
 
 	let visible = $state(false);
@@ -42,11 +34,7 @@
 			{id}
 			bind:value
 			{required}
-			{disabled}
 			{autocomplete}
-			{placeholder}
-			{minlength}
-			{maxlength}
 			aria-describedby={describedby}
 			class="pe-12"
 		/>
@@ -58,7 +46,6 @@
 			aria-label={visible ? m.auth_password_hide() : m.auth_password_show()}
 			aria-pressed={visible}
 			onclick={() => (visible = !visible)}
-			{disabled}
 		>
 			{#if visible}
 				<ThemeIcon role="eye-off" />

@@ -247,7 +247,6 @@
 
 	{#if isAdmin}
 		<SettingsSaveBar
-			type="submit"
 			dirty={workspaceCtx.settingsDirty}
 			{saving}
 			invalidReason={nameError}

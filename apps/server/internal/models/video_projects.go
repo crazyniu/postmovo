@@ -7,17 +7,9 @@ import (
 )
 
 const (
-	VideoProjectSyncPending        = "pending"
-	VideoProjectSyncUploading      = "uploading"
-	VideoProjectSyncSaving         = "saving"
-	VideoProjectSyncSynced         = "synced"
-	VideoProjectSyncNeedsAttention = "needs_attention"
+	VideoProjectSyncSynced = "synced"
 
-	ProjectAssetStatusPending      = "pending"
-	ProjectAssetStatusUploading    = "uploading"
-	ProjectAssetStatusReady        = "ready"
-	ProjectAssetStatusNeedsStorage = "needs_storage"
-	ProjectAssetStatusFailed       = "failed"
+	ProjectAssetStatusReady = "ready"
 )
 
 type VideoProject struct {

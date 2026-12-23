@@ -97,13 +97,12 @@
 	import { getOptionalUnsavedChanges } from '#lib/unsaved-changes.svelte.ts';
 	import { Button } from '@openpost/ui/components/button';
 	import { Input } from '@openpost/ui/components/input';
-	import SocialSetControl from '#lib/postmovo/composer/channel-picker.svelte';
+	import ChannelPicker from '#lib/postmovo/composer/channel-picker.svelte';
 	// PostMovo fork: required details grouped per channel, raw option values in words.
 	import ComposerRequiredFields from '#lib/postmovo/composer/required-details.svelte';
 	import ComposerPublishActions from '#lib/postmovo/composer/delivery-actions.svelte';
 	// PostMovo fork: the Ideas button shows only where AI writing is set up.
 	import ComposerAIActionButton from '#lib/postmovo/composer/ai-action-button.svelte';
-	import ComposerPromptNote from './compose/composer-prompt-note.svelte';
 	import ComposerDeliveryFeedback from './composer-delivery-feedback.svelte';
 	import ComposerDestinationTabs from './composer-destination-tabs.svelte';
 	import ComposerVariantToolbar from './composer-variant-toolbar.svelte';
@@ -148,7 +147,7 @@
 	import { formatSocialAccountName, getPlatformKey } from '#lib/utils.ts';
 	import { CalendarDate, isEqualDay } from '@internationalized/date';
 	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
-	import { ui, type PendingPrompt, type RepurposeHandoff } from '#lib/stores/ui.svelte.ts';
+	import { ui } from '#lib/stores/ui.svelte.ts';
 	import ReorderList from '#lib/components/reorder-list.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocaleTag } from '#lib/i18n.ts';
@@ -290,11 +289,9 @@
 		onSuccess?: (createAnother?: boolean) => void;
 		onDeleted?: () => void | Promise<void>;
 		onDraftCreated?: (id: string) => void;
-		onThreadStateChange?: (isThread: boolean) => void;
 		onOpenVersionHistory?: () => void;
 		onCopyAsDraft?: () => void | Promise<void>;
 		copyingDraft?: boolean;
-		hideSetupGuideOnDesktop?: boolean;
 	}
 
 	let {
@@ -308,11 +305,9 @@
 		onSuccess,
 		onDeleted,
 		onDraftCreated,
-		onThreadStateChange,
 		onOpenVersionHistory,
 		onCopyAsDraft,
-		copyingDraft = false,
-		hideSetupGuideOnDesktop = false
+		copyingDraft = false
 	}: Props = $props();
 	const unsavedChangesKey = $props.id();
 	const unsavedChanges = getOptionalUnsavedChanges();
@@ -556,7 +551,6 @@
 	let conflictDialogOpen = $state(false);
 	let linkUrl = $state('');
 	/** A prompt opened from Prompts, shown above the editor until dismissed. */
-	let writingPrompt = $state.raw<PendingPrompt | null>(null);
 	let composerSettingsOpen = $state(false);
 	let pollEditorPostKey = $state<string | null>(null);
 	const sidePreviewStorageKey = 'openpost-composer-side-preview';
@@ -635,7 +629,6 @@
 	let randomDelayOverride = $state<string>('default');
 
 	const ai = new ComposerAIBuilder(composer);
-	let appliedRepurposeHandoffID = '';
 	let toolDraftApplied = false;
 
 	let variants = $state<Map<string, Record<string, VariantPost>>>(new Map());
@@ -1335,31 +1328,6 @@
 		applyInitialScheduleDate(dateParam, timeParam);
 	}
 
-	async function applyRepurposeHandoff(handoff: RepurposeHandoff) {
-		appliedRepurposeHandoffID = handoff.handoff_id;
-		try {
-			await applyInitialComposerContext(
-				null,
-				null,
-				handoff.workspace_id,
-				handoff.destination_account_ids ?? []
-			);
-			if (selectedWorkspaceId !== handoff.workspace_id) {
-				throw new UserFacingError(m.analytics_repurpose_failed());
-			}
-			const content = handoff.source_text.trim();
-			posts = [{ ...makeEmptyPost(), content }];
-			activePostIndex = 0;
-			linkUrl = firstComposerURL(content);
-			variants = new Map();
-			activeVariantAccountId = null;
-			ai.beginRepurposeReview(handoff, content);
-			ui.consumeRepurposeHandoff(handoff.handoff_id);
-		} catch (cause) {
-			ui.consumeRepurposeHandoff(handoff.handoff_id);
-			error = toUserMessage(cause, m.analytics_repurpose_failed());
-		}
-	}
 	function sanitizeSelectedAccounts(validAccounts: SocialAccount[]) {
 		const validIds = new Set(validAccounts.map((account) => account.id));
 		const nextSelectedIds = selectedAccountIds.filter((id) => validIds.has(id));
@@ -2486,7 +2454,7 @@
 				initialAccountIds.length > 0
 			);
 			if (resolveAfter) await capabilityResolver.resolveCapabilities();
-			if (!initialToolDraft && !ui.pendingRepurposeHandoff && initialMediaIds.length === 0) {
+			if (!initialToolDraft && initialMediaIds.length === 0) {
 				await restoreUnsavedDraft(selectedWorkspaceId, '');
 			}
 		}
@@ -2783,18 +2751,6 @@
 	});
 
 	$effect(() => {
-		const handoff = ui.pendingRepurposeHandoff;
-		if (
-			handoff &&
-			!initialPublication &&
-			!loadingWorkspaces &&
-			handoff.handoff_id !== appliedRepurposeHandoffID
-		) {
-			void applyRepurposeHandoff(handoff);
-		}
-	});
-
-	$effect(() => {
 		const draft = initialToolDraft;
 		if (
 			!draft ||
@@ -2870,21 +2826,6 @@
 			workspaceSettingsError = m.compose_load_workspace_settings_failed();
 		} else if (workspaceCtx.settingsReady && workspaceId === selectedWorkspaceId) {
 			workspaceSettingsError = '';
-		}
-	});
-
-	$effect(() => {
-		const prompt = ui.pendingPrompt;
-		if (prompt && !initialPublication && !loadingWorkspaces) {
-			ui.clearPrompt();
-			// The prompt guides the writer; its example is someone else's post, so
-			// neither becomes the post text.
-			writingPrompt = prompt;
-			posts = [{ ...posts[0], content: '' }];
-			linkUrl = '';
-			activePostIndex = 0;
-			variants = new Map();
-			activeVariantAccountId = null;
 		}
 	});
 
@@ -3034,7 +2975,6 @@
 		randomDelayOverride = 'default';
 		posts = [makeEmptyPost()];
 		activePostIndex = 0;
-		onThreadStateChange?.(false);
 		composerMedia.clearMetadata();
 		linkUrl = '';
 		settingsByAccount = {};
@@ -3053,7 +2993,6 @@
 		accountLoadError = '';
 		workspaceChangeNotice = resetWorkspaceState ? m.compose_workspace_context_reset() : '';
 		if (resetWorkspaceState) {
-			ui.clearActiveComposerDraft();
 			// The layout remounts the app shell on workspace switches, destroying
 			// this instance before the notice above can render. Stash it so the
 			// remounted composer can show it.
@@ -3351,7 +3290,6 @@
 			draftConflict = null;
 			lastSavedSnapshot = snapshot;
 			showSavedIndicator();
-			ui.setActiveComposerDraft(savedPublicationId);
 			const previousScheduleAt = lastSavedScheduleAt;
 			lastSavedScheduleAt = proposedSchedule ?? '';
 			const scheduleChanged = previousScheduleAt !== lastSavedScheduleAt;
@@ -3989,7 +3927,6 @@
 		posts = [...posts.slice(0, newIndex), makeEmptyPost(), ...posts.slice(newIndex)];
 		variants = normalizeVariantsMap(variants, posts);
 		activePostIndex = newIndex;
-		onThreadStateChange?.(true);
 		scheduleAutoSave();
 		tick().then(() => {
 			document.getElementById(`post-textarea-${newIndex}`)?.focus();
@@ -4009,7 +3946,6 @@
 		if (activePostIndex >= posts.length) {
 			activePostIndex = posts.length - 1;
 		}
-		onThreadStateChange?.(posts.length > 1);
 		scheduleAutoSave();
 	}
 
@@ -5038,7 +4974,6 @@
 		linkTracking.reset();
 		composerSession?.reset();
 		posts = [makeEmptyPost()];
-		writingPrompt = null;
 		activePostIndex = 0;
 		publicationId = '';
 		lastSavedSnapshot = '';
@@ -5057,8 +4992,6 @@
 		ai.aiAppliedResult = null;
 		ai.aiAppliedStrategies = [];
 		ai.aiAttachmentRequirements = {};
-		ai.repurposePrivateContextNotes = '';
-		ai.repurposeReviewActive = false;
 		ai.postBuilderError = '';
 		selectedDate = undefined;
 		selectedTime = null;
@@ -5367,12 +5300,10 @@
 			{m.common_connect_an_account()}
 		</Button>
 	{:else if selectedWorkspaceId && accounts.length > 0}
-		<SocialSetControl
+		<ChannelPicker
 			workspaceId={selectedWorkspaceId}
 			{accounts}
-			{capabilities}
 			{selectedAccountIds}
-			customAccountIds={[...variants.keys()]}
 			{accountIssues}
 			{accountConstraints}
 			bind:selectedSetId={selectedSocialSetId}
@@ -5482,9 +5413,7 @@
 		<WorkspaceSetupGuide
 			workspaceID={selectedWorkspaceId}
 			context="composer"
-			wrapperClass={hideSetupGuideOnDesktop
-				? 'border-b px-3 py-3 sm:px-4 md:hidden'
-				: 'border-b px-3 py-3 sm:px-4'}
+			wrapperClass="border-b px-3 py-3 sm:px-4"
 		/>
 	{/if}
 	{#if !desktopComposerControls.current}
@@ -6121,12 +6050,6 @@
 										{/if}
 
 										<div class="min-w-0 flex-1">
-											{#if i === 0 && writingPrompt && !activeVariantAccountId}
-												<ComposerPromptNote
-													prompt={writingPrompt}
-													onDismiss={() => (writingPrompt = null)}
-												/>
-											{/if}
 											<div class="relative">
 												{#key `${post.key}:${activeVariantAccountId ?? 'shared'}`}
 													<PostEditor
@@ -6151,9 +6074,7 @@
 														placeholder={i === 0
 															? editorTextIsYouTubeDescription
 																? m.compose_describe_video()
-																: writingPrompt
-																	? m.compose_prompt_placeholder()
-																	: m.compose_ai_idea_placeholder()
+																: m.compose_ai_idea_placeholder()
 															: m.compose_add_to_thread()}
 														class="relative z-10 w-full border-0 bg-transparent py-2 {isThread
 															? 'pe-12'
@@ -6320,14 +6241,8 @@
 
 												{#if i === 0 && !activeVariantAccountId && !isThread}
 													<ComposerAIActionButton
-														hasText={Boolean(posts[0]?.content.trim())}
 														building={ai.buildingPost}
 														disabled={!canBuildPost}
-														ideateLabel={m.common_ideas()}
-														buildLabel={ai.generationUndo
-															? m.compose_ai_build_again()
-															: m.compose_ai_build()}
-														buildingLabel={m.compose_ai_building()}
 														onclick={ai.buildPostWithAI}
 													/>
 												{/if}

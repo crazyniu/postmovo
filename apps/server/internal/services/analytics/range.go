@@ -11,7 +11,7 @@ import (
 
 var ErrInvalidRange = errors.New("choose 7, 30, 90, or 365 days, 0 for all time, or valid inclusive from/to dates")
 
-// ValidateRange is shared by overview, export, and repurpose admission.
+// ValidateRange is shared by overview and export.
 func ValidateRange(days int, from, to string) error {
 	if from != "" || to != "" {
 		start, e1 := time.Parse(time.DateOnly, from)

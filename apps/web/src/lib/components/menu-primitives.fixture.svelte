@@ -1,6 +1,5 @@
 <script lang="ts">
 	import * as DropdownMenu from '@openpost/ui/components/dropdown-menu';
-	import * as Menubar from '@openpost/ui/components/menubar';
 	import * as ContextMenu from '@openpost/ui/components/context-menu';
 	import * as Popover from '@openpost/ui/components/popover';
 
@@ -29,17 +28,6 @@
 		<DropdownMenu.Item>Log out</DropdownMenu.Item>
 	</DropdownMenu.Content>
 </DropdownMenu.Root>
-
-<Menubar.Root>
-	<Menubar.Menu value="file">
-		<Menubar.Trigger>File</Menubar.Trigger>
-		<Menubar.Content><Menubar.Item>Save</Menubar.Item></Menubar.Content>
-	</Menubar.Menu>
-	<Menubar.Menu value="edit">
-		<Menubar.Trigger>Edit</Menubar.Trigger>
-		<Menubar.Content><Menubar.Item>Undo</Menubar.Item></Menubar.Content>
-	</Menubar.Menu>
-</Menubar.Root>
 
 <ContextMenu.Root>
 	<ContextMenu.Trigger class="block h-16 w-48">Clip</ContextMenu.Trigger>

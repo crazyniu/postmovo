@@ -43,7 +43,7 @@ const [getSettingsAutosaveContext, setSettingsAutosave] = createContext<Settings
 
 export { setSettingsAutosave };
 
-/** The page's autosave status, or null outside Settings (the preferences dialog). */
+/** The page's autosave status, or null outside Settings. */
 export function getSettingsAutosave(): SettingsAutosave | null {
 	try {
 		return getSettingsAutosaveContext();

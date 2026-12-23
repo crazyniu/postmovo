@@ -663,12 +663,12 @@
 					class="absolute end-4 top-4 z-20"
 					class:dark={postmovoAuthRoutes.includes(currentPath)}
 				>
-					<LanguageSwitcher compact />
+					<LanguageSwitcher />
 				</div>
 				{@render children()}
 			{:else if isStandaloneRoute}
 				<div class="absolute end-4 top-4 z-20">
-					<LanguageSwitcher compact />
+					<LanguageSwitcher />
 				</div>
 				{@render children()}
 			{:else}
@@ -692,7 +692,7 @@
 		{#if authState.sessionExpired && SessionExpiredDialog}<SessionExpiredDialog />{/if}
 		{#if UnsavedChangesDialog}<UnsavedChangesDialog changes={unsavedChanges} />{/if}
 		{#if commandPaletteAvailable && CommandPaletteHost}
-			<CommandPaletteHost shellDialogs={!isStandaloneRoute && WorkspaceShell !== null} />
+			<CommandPaletteHost />
 		{/if}
 	</Tooltip.Provider>
 </QueryClientProvider>

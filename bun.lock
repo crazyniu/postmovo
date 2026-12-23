@@ -272,7 +272,6 @@
         "@lucide/svelte": "^0.577.0",
         "@openpost/dither": "0.1.0",
         "@openpost/platform-text": "workspace:*",
-        "@tanstack/table-core": "^8.21.3",
         "@tiptap/core": "3.32.2",
         "@tiptap/extension-document": "3.32.2",
         "@tiptap/extension-hard-break": "3.32.2",
@@ -1444,8 +1443,6 @@
     "@tanstack/query-core": ["@tanstack/query-core@5.105.3", "", {}, "sha512-v1rbNy7MB/4Akth7CQH+CerV13K7Ok9hAusEsfz4sCjDdu3/kOSJPoWfoB+YjdEX1eBFBWKNAGE5nqZCgdlHDw=="],
 
     "@tanstack/svelte-query": ["@tanstack/svelte-query@6.3.9", "", { "dependencies": { "@tanstack/query-core": "5.105.3" }, "peerDependencies": { "svelte": "^5.25.0" } }, "sha512-AemjCleZHfuv7MRyS9Bxocm/UON3KByNeMP2BjeGFUTvT/3PiEQMB4Er72Wu33I5oy/qRjq+QY3+LK3zwztZ0w=="],
-
-    "@tanstack/table-core": ["@tanstack/table-core@8.21.3", "", {}, "sha512-ldZXEhOBb8Is7xLs01fR3YEc3DERiz5silj8tnGkFZytt1abEvl/GhUmCE0PMLaMPTa3Jk4HbKmRlHmu+gCftg=="],
 
     "@testing-library/svelte-core": ["@testing-library/svelte-core@1.1.3", "", { "peerDependencies": { "svelte": "5.56.4" } }, "sha512-KkMAvXeWorxN2Yn0kdC1lfoAItxpoj4uOWzxK5leDrNxonLvS5nwBFvztrroyTszQ0Wf/EU6iLT8JhY5qcn22g=="],
 

@@ -18,12 +18,10 @@
 	let {
 		open = $bindable(false),
 		draft,
-		suggestedDate,
 		timeZone
 	}: {
 		open?: boolean;
 		draft: PlannableDraft | null;
-		suggestedDate?: string;
 		timeZone: string;
 	} = $props();
 
@@ -40,9 +38,7 @@
 			: null;
 		const clock = workspaceClock(timeZone);
 		const todayKey = clock.date.toString();
-		const initialDate =
-			current?.date.toString() ??
-			(suggestedDate && suggestedDate >= todayKey ? suggestedDate : todayKey);
+		const initialDate = current?.date.toString() ?? todayKey;
 		date = initialDate;
 		time = current?.time || defaultDraftTime(initialDate, clock.date.toString(), clock.minutes);
 		error = '';

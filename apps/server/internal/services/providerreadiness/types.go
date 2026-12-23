@@ -28,7 +28,6 @@ const (
 type DeploymentEnvironment string
 
 const (
-	DeploymentEnvironmentUnknown    DeploymentEnvironment = "unknown"
 	DeploymentEnvironmentLocal      DeploymentEnvironment = "local"
 	DeploymentEnvironmentStaging    DeploymentEnvironment = "staging"
 	DeploymentEnvironmentProduction DeploymentEnvironment = "production"

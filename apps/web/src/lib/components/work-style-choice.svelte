@@ -9,20 +9,17 @@
 
 	function choose(next: string) {
 		value = next;
-		// Writing-first also shows Drafts in the sidebar; the overview choice keeps the defaults.
-		if (next === 'compose') sidebarPreferences.applyWritingFirstDefaults();
+		sidebarPreferences.setLanding(next === 'compose' ? 'compose' : 'posts');
 	}
 
 	const options = $derived([
 		{
 			value: 'compose',
-			label: m.onboarding_work_style_write(),
-			hint: m.onboarding_work_style_write_hint()
+			label: m.onboarding_work_style_write()
 		},
 		{
 			value: 'home',
-			label: m.onboarding_work_style_business(),
-			hint: m.onboarding_work_style_business_hint()
+			label: m.onboarding_work_style_business()
 		}
 	]);
 </script>
@@ -38,10 +35,7 @@
 				]}
 			>
 				<RadioGroup.Item value={option.value} aria-label={option.label} />
-				<span class="min-w-0 flex-1">
-					<span class="block font-medium">{option.label}</span>
-					<span class="block text-xs leading-5 text-muted-foreground">{option.hint}</span>
-				</span>
+				<span class="min-w-0 flex-1 font-medium">{option.label}</span>
 			</label>
 		{/each}
 	</RadioGroup.Root>

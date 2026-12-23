@@ -37,7 +37,6 @@ const (
 	expiryClockSkewLeeway = 5 * time.Minute
 	MaximumNameLength     = 120
 	secretBytes           = 32
-	hashHexLength         = 64
 	prefixHexLength       = 8
 )
 

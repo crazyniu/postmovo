@@ -93,8 +93,7 @@
 		undated,
 		draftHref,
 		onPlanDraft,
-		undatedFooter,
-		toolbarEnd
+		undatedFooter
 	}: {
 		workspaceId: string;
 		/** The zone the calendar shows. */
@@ -120,7 +119,6 @@
 		draftHref: (publication: Publication) => string;
 		onPlanDraft: (publication: Publication) => void;
 		undatedFooter?: Snippet;
-		toolbarEnd?: Snippet;
 	} = $props();
 
 	// How many posts a month's day and a week's hour show before "+N more".
@@ -707,7 +705,6 @@
 				onchange={chooseRange}
 				testid="calendar-range"
 			/>
-			{@render toolbarEnd?.()}
 		</div>
 	</div>
 

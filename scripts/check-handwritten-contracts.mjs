@@ -104,12 +104,6 @@ export const EXCLUSIONS = [
     operationId: "list-jobs",
     reason: "Job listing is outside the v1 set; v1 covers get-job for polling a known job.",
   },
-  {
-    artifact: "n8n",
-    operationId: "read-account-features",
-    reason:
-      "Account feature reads are outside the v1 set; v1 covers destination options and provider readiness.",
-  },
 ];
 
 export function loadSchemas(spec) {

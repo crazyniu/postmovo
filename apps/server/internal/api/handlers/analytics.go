@@ -9,27 +9,17 @@ import (
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/openpost/backend/internal/api/middleware"
 	analyticsservice "github.com/openpost/backend/internal/services/analytics"
-	"github.com/openpost/backend/internal/services/contentfreshness"
 	"github.com/uptrace/bun"
 )
 
-type AnalyticsFeatureGate interface {
-	IsEffectiveEnabled(ctx context.Context, accountID, feature string) (bool, error)
-}
-
 type AnalyticsHandler struct {
-	db          *bun.DB
-	auth        middleware.Authenticator
-	service     *analyticsservice.Service
-	featureGate AnalyticsFeatureGate
+	db      *bun.DB
+	auth    middleware.Authenticator
+	service *analyticsservice.Service
 }
 
 func NewAnalyticsHandler(db *bun.DB, auth middleware.Authenticator, service *analyticsservice.Service) *AnalyticsHandler {
 	return &AnalyticsHandler{db: db, auth: auth, service: service}
-}
-
-func (h *AnalyticsHandler) SetFeatureGate(g AnalyticsFeatureGate) {
-	h.featureGate = g
 }
 
 type GetAnalyticsOverviewInput struct {
@@ -62,32 +52,8 @@ type RefreshAnalyticsOutput struct {
 	}
 }
 
-type RepurposeAnalyticsInput struct {
-	Body struct {
-		WorkspaceID string                            `json:"workspace_id" required:"true" doc:"Workspace ID"`
-		Reference   analyticsservice.ContentReference `json:"reference" doc:"Opaque discriminated analytics content reference"`
-		Range       analyticsservice.RepurposeRange   `json:"range" doc:"Reporting range used to recompute private evidence"`
-	}
-}
-
-type CheckContentFreshnessInput struct {
-	Body struct {
-		WorkspaceID string                            `json:"workspace_id" minLength:"1"`
-		Reference   analyticsservice.ContentReference `json:"reference"`
-	}
-}
-
-type CheckContentFreshnessOutput struct {
-	Body contentfreshness.ContentFreshness
-}
-
-type RepurposeAnalyticsOutput struct {
-	Body analyticsservice.RepurposeSource
-}
-
 func (h *AnalyticsHandler) RegisterRoutes(api huma.API) {
 	h.registerExportRoute(api)
-	h.registerFreshnessRoute(api)
 
 	huma.Register(api, huma.Operation{
 		OperationID: "get-analytics-overview",
@@ -124,35 +90,6 @@ func (h *AnalyticsHandler) RegisterRoutes(api huma.API) {
 	})
 
 	huma.Register(api, huma.Operation{
-		OperationID: "prepare-analytics-repurpose",
-		Method:      http.MethodPost,
-		Path:        "/analytics/repurpose",
-		Summary:     "Prepare a fresh local repurpose handoff",
-		Description: "Resolves bounded stored source fields and private evidence without creating or changing a Publication, Rendition, provider item, or AI build.",
-		Tags:        []string{tagAnalytics},
-		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
-		Errors:      []int{400, 403, 404, 410, 422, 500},
-	}, func(ctx context.Context, input *RepurposeAnalyticsInput) (*RepurposeAnalyticsOutput, error) {
-		if err := h.requireWorkspaceAccess(ctx, input.Body.WorkspaceID, true); err != nil {
-			return nil, err
-		}
-		handoff, err := h.service.ResolveRepurposeSource(ctx, input.Body.WorkspaceID, input.Body.Reference, input.Body.Range)
-		switch {
-		case errors.Is(err, analyticsservice.ErrInvalidRepurposeReference):
-			return nil, huma.Error400BadRequest("invalid repurpose source")
-		case errors.Is(err, analyticsservice.ErrRepurposeSourceNotFound):
-			return nil, huma.Error404NotFound("repurpose source not found")
-		case errors.Is(err, analyticsservice.ErrRepurposeSourceUnavailable):
-			return nil, huma.NewError(http.StatusGone, "This source is no longer available to repurpose.")
-		case errors.Is(err, analyticsservice.ErrRepurposeSourceUnsupported):
-			return nil, huma.NewError(http.StatusUnprocessableEntity, "This content format cannot be repurposed.")
-		case err != nil:
-			return nil, huma.Error500InternalServerError("failed to prepare repurpose source")
-		}
-		return &RepurposeAnalyticsOutput{Body: handoff}, nil
-	})
-
-	huma.Register(api, huma.Operation{
 		OperationID: "refresh-analytics",
 		Method:      http.MethodPost,
 		Path:        "/analytics/refresh",
@@ -180,31 +117,4 @@ func (h *AnalyticsHandler) requireWorkspaceAccess(ctx context.Context, workspace
 		return huma.Error500InternalServerError("analytics service is unavailable")
 	}
 	return requireWorkspaceLevel(ctx, h.db, workspaceID, middleware.GetUserID(ctx), workspaceEditOrRead(edit))
-}
-
-func (h *AnalyticsHandler) registerFreshnessRoute(api huma.API) {
-	huma.Register(api, huma.Operation{
-		OperationID: "check-analytics-freshness",
-		Method:      http.MethodPost,
-		Path:        "/analytics/repurpose/freshness",
-		Summary:     "Check published wording before repurposing",
-		Description: "Checks the published variant for time-sensitive wording using AI. Reuses a current assessment. Does not verify offers or factual claims.",
-		Tags:        []string{tagAnalytics},
-		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
-		Errors:      []int{400, 403, 404, 503},
-	}, func(ctx context.Context, input *CheckContentFreshnessInput) (*CheckContentFreshnessOutput, error) {
-		if err := h.requireWorkspaceAccess(ctx, input.Body.WorkspaceID, true); err != nil {
-			return nil, err
-		}
-		result, err := h.service.CheckFreshness(ctx, input.Body.WorkspaceID, middleware.GetUserID(ctx), input.Body.Reference)
-		switch {
-		case errors.Is(err, analyticsservice.ErrInvalidRepurposeReference):
-			return nil, huma.Error400BadRequest("invalid repurpose source")
-		case errors.Is(err, contentfreshness.ErrNotFound):
-			return nil, huma.Error404NotFound("published post not found")
-		case err != nil:
-			return nil, huma.NewError(http.StatusServiceUnavailable, "Freshness check unavailable. Review dates and offers before reusing this post.")
-		}
-		return &CheckContentFreshnessOutput{Body: result}, nil
-	})
 }

@@ -1,7 +1,3 @@
-import type { components } from '#lib/api/types.js';
-
-export type VideoConstraint = components['schemas']['MediaConstraint'];
-
 export type VideoPreparationStage =
 	| 'inspecting'
 	| 'remuxing'
@@ -30,35 +26,15 @@ export interface VideoMetadata {
 	canDecode: boolean;
 }
 
-export interface VideoEditRecipe {
-	version: 1;
-	trim: {
-		startSeconds: number;
-		endSeconds: number;
-	};
-	crop: {
-		x: number;
-		y: number;
-		width: number;
-		height: number;
-	} | null;
-}
-
 export interface PreparedVideo {
 	file: File;
 	metadata: VideoMetadata;
 	changed: boolean;
-	operation: 'original' | 'remuxed' | 'transcoded' | 'edited';
+	operation: 'original' | 'remuxed' | 'transcoded';
 }
 
 export class VideoPreparationError extends Error {
-	code:
-		| 'no-video-track'
-		| 'cannot-decode'
-		| 'too-long'
-		| 'encoder-unavailable'
-		| 'cannot-fit'
-		| 'invalid-edit';
+	code: 'no-video-track' | 'cannot-decode' | 'encoder-unavailable' | 'cannot-fit';
 
 	constructor(code: VideoPreparationError['code'], message: string) {
 		super(message);

@@ -23,7 +23,6 @@ import {
 	retryPublicationBuild
 } from '#lib/post-builder/client.ts';
 import { m } from '#lib/paraglide/messages.js';
-import { type RepurposeHandoff } from '#lib/stores/ui.svelte.ts';
 import { composerBuildFingerprint } from '#lib/post-builder/composer-state.ts';
 import { getPlatformKey, getPlatformName } from '#lib/utils.ts';
 import { ideate } from '#lib/post-builder/ideate.svelte.ts';
@@ -51,26 +50,6 @@ interface AIComposerCheckpoint {
 	formatLockedByAccount: Record<string, boolean>;
 	strategies: AIPlatformStrategy[];
 	attachmentRequirements: Record<string, AttachmentRequirement>;
-}
-
-function repurposePrivateContext(handoff: RepurposeHandoff): string {
-	const evidence = (handoff.evidence ?? []).map((item) => {
-		const metric = item.metric.replaceAll('_', ' ');
-		const period =
-			item.metadata.period_start && item.metadata.period_end
-				? `, period ${item.metadata.period_start}–${item.metadata.period_end}`
-				: '';
-		return `${metric}: ${item.value} ${item.metadata.unit} (${item.scope}, ${item.metadata.aggregation}, source ${item.metadata.source || handoff.provenance.platform}, collected ${item.collected_at}${period})`;
-	});
-	return [
-		m.compose_ai_repurpose_private_provenance({
-			origin: handoff.provenance.origin,
-			platform: handoff.provenance.platform,
-			date: handoff.provenance.published_at
-		}),
-		m.compose_ai_repurpose_private_evidence(),
-		...(evidence.length ? evidence : [m.compose_ai_repurpose_no_evidence()])
-	].join('\n');
 }
 
 function aiBuildStorageKey(workspaceID: string): string {
@@ -159,10 +138,6 @@ export class ComposerAIBuilder {
 
 	aiContextMayPublish = $state(false);
 
-	repurposePrivateContextNotes = $state('');
-
-	repurposeReviewActive = $state(false);
-
 	aiActiveBuild = $state.raw<PublicationBuild | null>(null);
 
 	aiPendingResult = $state.raw<PublicationBuildResult | null>(null);
@@ -238,17 +213,6 @@ export class ComposerAIBuilder {
 		progress: {
 			heading: m.compose_ai_progress_heading(),
 			description: m.compose_ai_progress_description()
-		}
-	};
-
-	readonly repurposeWorkspaceCopy: AIWorkspaceDialogCopy = {
-		...this.aiWorkspaceCopy,
-		buildTitle: m.compose_ai_repurpose_review_title(),
-		buildDescription: m.compose_ai_repurpose_review_description(),
-		angles: {
-			...this.aiWorkspaceCopy.angles,
-			heading: m.compose_ai_repurpose_review_heading(),
-			description: m.compose_ai_repurpose_review_hint()
 		}
 	};
 
@@ -388,13 +352,10 @@ export class ComposerAIBuilder {
 		if (this.host.selectedSocialSetId) request.social_set_id = this.host.selectedSocialSetId;
 		const contextURLs = this.parsedAIContextURLs();
 		if (contextURLs.length > 0) request.context_urls = contextURLs;
-		const privateContextNotes = this.repurposePrivateContextNotes.trim();
-		const contextNotes = [privateContextNotes, this.aiContextNotes.trim()]
-			.filter(Boolean)
-			.join('\n\n');
+		const contextNotes = this.aiContextNotes.trim();
 		if (contextNotes) {
 			request.context_notes = contextNotes;
-			request.context_may_publish = privateContextNotes ? false : this.aiContextMayPublish;
+			request.context_may_publish = this.aiContextMayPublish;
 		}
 		const assets = this.selectedAIAssets();
 		if (assets.length > 0) request.assets = assets;
@@ -567,8 +528,8 @@ export class ComposerAIBuilder {
 	startSelectedPublicationBuild = async (): Promise<void> => {
 		if (this.buildingPost) return;
 		const angle = this.aiAngles.find((candidate) => candidate.id === this.aiSelectedAngleID);
-		const idea = this.repurposeReviewActive ? this.aiGenerationIdea : this.aiIdeationBrief;
-		if ((this.repurposeReviewActive && !angle) || !idea.trim()) return;
+		const idea = this.aiIdeationBrief;
+		if (!idea.trim()) return;
 		const buildWorkspaceID = this.host.selectedWorkspaceId;
 		this.buildingPost = true;
 		this.postBuilderError = '';
@@ -589,7 +550,7 @@ export class ComposerAIBuilder {
 			const build = await createPublicationBuild(
 				{
 					...this.publicationBuildRequest(idea, angle),
-					option_count: this.repurposeReviewActive ? 0 : 4
+					option_count: 4
 				},
 				`composer-${crypto.randomUUID()}`
 			);
@@ -960,35 +921,6 @@ export class ComposerAIBuilder {
 		this.host.linkUrl = firstComposerURL(joinedSource.content);
 		void this.host.resolveCapabilities();
 		this.host.scheduleAutoSave();
-	};
-
-	/** Opens the build review for an analytics repurpose handoff, keeping its evidence private. */
-	beginRepurposeReview = (handoff: RepurposeHandoff, content: string) => {
-		this.repurposePrivateContextNotes = repurposePrivateContext(handoff);
-		this.aiContextNotes = '';
-		this.aiContextURLs = '';
-		this.aiContextMayPublish = false;
-		this.aiObjective = m.compose_ai_repurpose_objective();
-		this.aiGenerationIdea = content;
-		this.aiAngles = [
-			{
-				id: `repurpose-${handoff.handoff_id}`,
-				label: m.compose_ai_repurpose_direction(),
-				hook: handoff.title || content.slice(0, 160),
-				thesis: m.compose_ai_repurpose_thesis(),
-				approach: m.compose_ai_repurpose_approach(),
-				objective: m.compose_ai_repurpose_objective(),
-				desired_reaction: m.compose_ai_repurpose_reaction(),
-				evidence: '',
-				media: { treatment: 'none', role: 'none', brief: '' },
-				build_direction: { outcome: m.compose_ai_repurpose_objective() }
-			}
-		];
-		this.aiSelectedAngleID = this.aiAngles[0].id;
-		this.aiWorkspaceEntry = 'build';
-		this.aiWorkspaceStep = 'angles';
-		this.repurposeReviewActive = true;
-		this.aiWorkspaceOpen = true;
 	};
 
 	/** Stops AI work and clears generation state that belongs to the previous Workspace. */

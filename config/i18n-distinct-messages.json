@@ -9,7 +9,6 @@
   "Failed": ["activity_status_failed", "activity_tab_failed"],
   "Favorite": ["media_favorite", "preview_favorite"],
   "Format": ["video_editor_export_container", "video_editor_format"],
-  "Ideate": ["compose_ai_build", "compose_ai_ideate"],
   "Medium": ["stock_filter_medium", "workflows_utm_medium"],
   "Month": ["analytics_export_group_month", "calendar_month_view"],
   "More": ["chart_more", "sidebar_more"],
@@ -22,7 +21,6 @@
     "text_card_off",
     "video_editor_record_countdown_off"
   ],
-  "Original": ["image_editor_crop_original", "media_original"],
   "Other": ["postmovo_settings_other", "video_editor_media_filter_other"],
   "Preview": ["compose_preview", "stock_media_preview"],
   "Published": ["activity_status_published", "activity_tab_published"],

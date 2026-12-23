@@ -14,15 +14,13 @@
 		label,
 		entries,
 		open = $bindable(false),
-		class: className = '',
-		contentClass = 'min-w-52'
+		class: className = ''
 	}: {
 		/** Accessible name, e.g. `m.common_actions_for({ name })`. */
 		label: string;
 		entries: ObjectMenuEntry[];
 		open?: boolean;
 		class?: string;
-		contentClass?: string;
 	} = $props();
 </script>
 
@@ -41,7 +39,7 @@
 			</Button>
 		{/snippet}
 	</DropdownMenu.Trigger>
-	<DropdownMenu.Content align="end" class={contentClass}>
+	<DropdownMenu.Content align="end" class="min-w-52">
 		<ObjectMenuEntries kind="dropdown" {entries} />
 	</DropdownMenu.Content>
 </DropdownMenu.Root>

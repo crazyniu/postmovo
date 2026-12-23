@@ -27,7 +27,7 @@ func (mentionExternalAuthenticator) AuthenticateBearer(context.Context, string) 
 func TestMentionLookupAcceptsBareDiscordBotQuery(t *testing.T) {
 	t.Parallel()
 	db := testdb.New(t)
-	seedFKWorkspace(t, db, "workspace-1", "", "user-1")
+	seedFKWorkspace(t, db, "workspace-1", "user-1")
 	_, err := db.NewInsert().Model(&models.WorkspaceMember{WorkspaceID: "workspace-1", UserID: "user-1", Role: models.WorkspaceRoleAdmin}).Exec(t.Context())
 	require.NoError(t, err)
 	seedHandlerAccount(t, db, "bot", "discord")
@@ -67,7 +67,7 @@ func TestMentionLookupAcceptsBareDiscordBotQuery(t *testing.T) {
 func TestMentionLookupHonorsCurrentDelegatedAccountGrantsBeforeProviderIO(t *testing.T) {
 	t.Parallel()
 	db := testdb.New(t)
-	seedFKWorkspace(t, db, "workspace-1", "", "user-1")
+	seedFKWorkspace(t, db, "workspace-1", "user-1")
 	_, err := db.NewInsert().Model(&models.WorkspaceMember{WorkspaceID: "workspace-1", UserID: "user-1", Role: models.WorkspaceRoleAdmin}).Exec(t.Context())
 	require.NoError(t, err)
 	seedFKInstallation(t, db)

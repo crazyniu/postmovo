@@ -13,21 +13,17 @@
 		item,
 		fallbackAlt = '',
 		class: className = '',
-		loading = 'lazy',
 		still,
-		onMissing,
 		noStill
 	}: {
 		item: MediaThumbItem;
 		fallbackAlt?: string;
 		class?: string;
-		loading?: 'lazy' | 'eager';
 		/**
 		 * Override the still image. Use a larger tier or the original where the
 		 * tile is bigger than the item's default thumbnail tier.
 		 */
 		still?: string | null;
-		onMissing?: () => void;
 		noStill?: Snippet;
 	} = $props();
 
@@ -73,10 +69,7 @@
 			shownURL = originalURL;
 			return;
 		}
-		if (!missing) {
-			missing = true;
-			onMissing?.();
-		}
+		missing = true;
 	}
 </script>
 
@@ -91,7 +84,7 @@
 {/snippet}
 
 {#if !missing && shownURL}
-	<img src={shownURL} {alt} class={className} {loading} onerror={handleError} />
+	<img src={shownURL} {alt} class={className} loading="lazy" onerror={handleError} />
 {:else if !missing && noStill && settled}
 	{@render noStill()}
 {:else}
