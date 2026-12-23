@@ -1,23 +1,24 @@
 {
-  "name": "@getopenpost/n8n-nodes-openpost",
-  "version": "0.5.0",
-  "description": "Official n8n community node for OpenPost publishing automation.",
+  "name": "@postmovo/n8n-nodes-postmovo",
+  "version": "1.0.0",
+  "description": "Official n8n community node for PostMovo publishing automation.",
   "keywords": [
     "n8n",
     "n8n-community-node-package",
-    "openpost",
+    "postmovo",
     "publishing",
     "social-media"
   ],
   "homepage": "https://postmovo.com",
   "license": "MIT",
   "author": {
-    "name": "OpenPost",
-    "email": "hello@openpo.st"
+    "name": "PostMovo",
+    "email": "support@postmovo.com",
+    "url": "https://postmovo.com"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/getopenpost/openpost.git",
+    "url": "git+https://github.com/crazyniu/postmovo.git",
     "directory": "packages/n8n-nodes-openpost"
   },
   "files": [
@@ -28,8 +29,8 @@
     "docs/selected-contract-report.md",
     "examples"
   ],
-  "main": "dist/nodes/OpenPost/OpenPost.node.js",
-  "types": "dist/nodes/OpenPost/OpenPost.node.d.ts",
+  "main": "dist/nodes/PostMovo/PostMovo.node.js",
+  "types": "dist/nodes/PostMovo/PostMovo.node.d.ts",
   "publishConfig": {
     "access": "public",
     "provenance": true
@@ -56,10 +57,10 @@
   "n8n": {
     "n8nNodesApiVersion": 1,
     "credentials": [
-      "dist/credentials/OpenPostApi.credentials.js"
+      "dist/credentials/PostMovoApi.credentials.js"
     ],
     "nodes": [
-      "dist/nodes/OpenPost/OpenPost.node.js"
+      "dist/nodes/PostMovo/PostMovo.node.js"
     ]
   }
 }

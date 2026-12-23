@@ -22,21 +22,21 @@ The SDK gives you typed calls for posts, media, channels and jobs. It has no run
   <Tab title="npm">
 
 ```sh
-npm install @getopenpost/sdk
+npm install @postmovo/sdk
 ```
 
   </Tab>
   <Tab title="pnpm">
 
 ```sh
-pnpm add @getopenpost/sdk
+pnpm add @postmovo/sdk
 ```
 
   </Tab>
   <Tab title="Bun">
 
 ```sh
-bun add @getopenpost/sdk
+bun add @postmovo/sdk
 ```
 
   </Tab>
@@ -51,12 +51,12 @@ In PostMovo, open **Settings → API** and choose **New key**. Choose **REST API
   <Step title="Create the client.">
 
 ```ts
-import { OpenPost } from "@getopenpost/sdk";
+import { PostMovo } from "@postmovo/sdk";
 
-const openpost = new OpenPost({
+const postmovo = new PostMovo({
   baseUrl: "https://app.postmovo.com",
-  token: process.env.OPENPOST_TOKEN,
-  workspaceId: process.env.OPENPOST_WORKSPACE_ID,
+  token: process.env.POSTMOVO_TOKEN,
+  workspaceId: process.env.POSTMOVO_WORKSPACE_ID,
 });
 ```
 
@@ -64,10 +64,10 @@ const openpost = new OpenPost({
   <Step title="List your workspaces and channels.">
 
 ```ts
-const workspaces = await openpost.workspaces.list();
+const workspaces = await postmovo.workspaces.list();
 console.log(workspaces.map(({ id, name }) => ({ id, name })));
 
-const accounts = await openpost.accounts.list(workspaces[0].id);
+const accounts = await postmovo.accounts.list(workspaces[0].id);
 console.log(
   accounts.map(({ id, platform, account_username }) => ({ id, platform, account_username })),
 );
@@ -85,22 +85,22 @@ Use a workspace `id` as `workspaceId`, and the account IDs when you create posts
 
 ## Configure the client
 
-Pass options to the constructor, or set environment variables and call `new OpenPost()`.
+Pass options to the constructor, or set environment variables and call `new PostMovo()`.
 
 | Option        | Environment variable    | Value                                   |
 | ------------- | ----------------------- | --------------------------------------- |
-| `baseUrl`     | `OPENPOST_URL`          | `https://app.postmovo.com`              |
-| `token`       | `OPENPOST_TOKEN`        | Your API key                            |
-| `workspaceId` | `OPENPOST_WORKSPACE_ID` | The workspace your calls use by default |
+| `baseUrl`     | `POSTMOVO_URL`          | `https://app.postmovo.com`              |
+| `token`       | `POSTMOVO_TOKEN`        | Your API key                            |
+| `workspaceId` | `POSTMOVO_WORKSPACE_ID` | The workspace your calls use by default |
 
-`baseUrl` is the origin without `/api/v1`. `openpost.workspaceId()` returns the default workspace, so your code does not repeat the ID.
+`baseUrl` is the origin without `/api/v1`. `postmovo.workspaceId()` returns the default workspace, so your code does not repeat the ID.
 
 ## Let a coding agent add it
 
 <AgentPrompt>
 
 ```text
-Add PostMovo publishing to this project with the TypeScript SDK, @getopenpost/sdk.
+Add PostMovo publishing to this project with the TypeScript SDK, @postmovo/sdk.
 
 Read these pages before you write code:
 - https://postmovo.com/docs/automate/sdk/index.md
@@ -108,8 +108,8 @@ Read these pages before you write code:
 - https://postmovo.com/docs/automate/sdk/reliability.md
 
 Then:
-1. Install @getopenpost/sdk with this project's package manager.
-2. Create one client with baseUrl "https://app.postmovo.com" that reads OPENPOST_TOKEN and OPENPOST_WORKSPACE_ID from the environment. Never put the key in source code, and never print its value in commands, logs or your replies. Add both names to the example env file if the project has one.
+1. Install @postmovo/sdk with this project's package manager.
+2. Create one client with baseUrl "https://app.postmovo.com" that reads POSTMOVO_TOKEN and POSTMOVO_WORKSPACE_ID from the environment. Never put the key in source code, and never print its value in commands, logs or your replies. Add both names to the example env file if the project has one.
 3. Add a function that creates a draft for the account IDs it is given, validates it, and schedules it for a given time.
 4. Store the post ID and job ID, and handle retries as the reliability page describes, so a rerun never posts twice.
 5. Tell me which API key to create under Settings > API, and how to list my account IDs.
@@ -121,24 +121,24 @@ Stop there. Do not publish or schedule a real post with my key until I ask.
 
 ## Read Inbox activity
 
-`openpost.inbox` reads the comments you see on the **Community** page of the app.
+`postmovo.inbox` reads the comments you see on the **Community** page of the app.
 
 ```ts
-const workspaceId = openpost.workspaceId();
-const page = await openpost.inbox.list({
+const workspaceId = postmovo.workspaceId();
+const page = await postmovo.inbox.list({
   workspace_id: workspaceId,
   kind: "comment",
   unread_only: true,
   limit: 50,
 });
 
-const receipt = await openpost.inbox.act("ITEM_ID", {
+const receipt = await postmovo.inbox.act("ITEM_ID", {
   workspace_id: workspaceId,
   action: "reply",
   message: "Thanks for asking. The fix ships this week.",
   client_operation_id: crypto.randomUUID(),
 });
-await openpost.jobs.wait(receipt.job_id);
+await postmovo.jobs.wait(receipt.job_id);
 ```
 
 Replace `ITEM_ID` with an item `id` from the list. Follow `next_cursor` to read older items.

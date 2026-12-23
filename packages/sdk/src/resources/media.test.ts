@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { HttpClient } from "../client";
-import { OpenPostError } from "../errors";
+import { PostMovoError } from "../errors";
 import { Media } from "./media";
 
 const STORAGE = "https://storage.test";
@@ -155,8 +155,8 @@ describe("media.upload multipart", () => {
   it("aborts the session and does not retry a fatal failure", async () => {
     const h = setup({ putStatus: (n) => (n === 2 ? 400 : undefined) });
     const error = await upload(h).catch((e: unknown) => e);
-    expect(error).toBeInstanceOf(OpenPostError);
-    expect((error as OpenPostError).status).toBe(400);
+    expect(error).toBeInstanceOf(PostMovoError);
+    expect((error as PostMovoError).status).toBe(400);
     expect(h.puts.get(2)).toBe(1);
     expect(h.order).toEqual(["abort"]);
   });

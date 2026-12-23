@@ -1,16 +1,16 @@
 import { describe, expect, test } from "bun:test";
 
 import {
-  buildOpenPostRequest,
+  buildPostMovoRequest,
   findRequestMapper,
-  shouldRetryOpenPost,
-} from "../../../../../nodes/OpenPost/v1/actions/mapper";
+  shouldRetryPostMovo,
+} from "../../../../../nodes/PostMovo/v1/actions/mapper";
 
-describe("OpenPost request mapper", () => {
+describe("PostMovo request mapper", () => {
   test("maps native create post fields and default idempotency keys", () => {
     const mapper = findRequestMapper("post", "create");
 
-    const request = buildOpenPostRequest({
+    const request = buildPostMovoRequest({
       baseUrl: "https://example.com",
       mapper,
       itemIndex: 2,
@@ -51,7 +51,7 @@ describe("OpenPost request mapper", () => {
 
   test("maps offset pagination without exposing an internal offset field", () => {
     const mapper = findRequestMapper("media", "getMany");
-    const request = buildOpenPostRequest({
+    const request = buildPostMovoRequest({
       baseUrl: "https://example.com",
       mapper,
       itemIndex: 0,
@@ -68,28 +68,28 @@ describe("OpenPost request mapper", () => {
 
   test("retries naturally idempotent completion requests only for transient failures", () => {
     // Safety branch first: a mutation without an idempotency guarantee must not replay.
-    expect(shouldRetryOpenPost({ method: "POST", statusCode: 503, idempotency: "none" })).toBe(
+    expect(shouldRetryPostMovo({ method: "POST", statusCode: 503, idempotency: "none" })).toBe(
       false,
     );
-    expect(shouldRetryOpenPost({ method: "POST", statusCode: 503, idempotency: "required" })).toBe(
+    expect(shouldRetryPostMovo({ method: "POST", statusCode: 503, idempotency: "required" })).toBe(
       true,
     );
-    expect(shouldRetryOpenPost({ method: "POST", statusCode: 503, idempotency: "natural" })).toBe(
+    expect(shouldRetryPostMovo({ method: "POST", statusCode: 503, idempotency: "natural" })).toBe(
       true,
     );
-    expect(shouldRetryOpenPost({ method: "POST", statusCode: 409, idempotency: "natural" })).toBe(
+    expect(shouldRetryPostMovo({ method: "POST", statusCode: 409, idempotency: "natural" })).toBe(
       false,
     );
-    expect(shouldRetryOpenPost({ method: "POST", statusCode: 500, idempotency: "required" })).toBe(
+    expect(shouldRetryPostMovo({ method: "POST", statusCode: 500, idempotency: "required" })).toBe(
       false,
     );
-    expect(shouldRetryOpenPost({ method: "GET", statusCode: 429, idempotency: "none" })).toBe(true);
+    expect(shouldRetryPostMovo({ method: "GET", statusCode: 429, idempotency: "none" })).toBe(true);
   });
 });
 
 test("mention lookup sends the search in the GET query", () => {
   const mapper = findRequestMapper("account", "lookupMentions");
-  const request = buildOpenPostRequest({
+  const request = buildPostMovoRequest({
     baseUrl: "https://example.com",
     mapper,
     itemIndex: 0,
@@ -119,7 +119,7 @@ test("tracked link creation carries the retry identity in the body", () => {
     fields,
   } as unknown as ReturnType<typeof findRequestMapper>;
   const build = (key?: string) =>
-    buildOpenPostRequest({
+    buildPostMovoRequest({
       baseUrl: "https://example.com",
       mapper,
       itemIndex: 1,

@@ -1,5 +1,5 @@
 import { HttpClient } from "../client.js";
-import { OpenPostError, retryAfterMsFromHeaders } from "../errors.js";
+import { PostMovoError, retryAfterMsFromHeaders } from "../errors.js";
 import type {
   MediaPage,
   MediaUploadResult,
@@ -93,7 +93,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function parseUploadSession(payload: unknown): UploadSession {
   const problem = "Media upload session response did not match the API contract.";
   if (!isRecord(payload))
-    throw new OpenPostError(problem, { code: "validation", details: payload });
+    throw new PostMovoError(problem, { code: "validation", details: payload });
   const upload = payload["upload"];
   const valid =
     typeof payload["media_id"] === "string" &&
@@ -102,7 +102,7 @@ function parseUploadSession(payload: unknown): UploadSession {
     isRecord(upload) &&
     typeof upload["method"] === "string" &&
     typeof upload["url"] === "string";
-  if (!valid) throw new OpenPostError(problem, { code: "validation", details: payload });
+  if (!valid) throw new PostMovoError(problem, { code: "validation", details: payload });
   const headers = isRecord(upload["headers"]) ? upload["headers"] : {};
   const mode = upload["mode"] === "multipart" ? "multipart" : "single";
   let multipart: MultipartTarget | undefined;
@@ -118,7 +118,7 @@ function parseUploadSession(payload: unknown): UploadSession {
       typeof mp["parts_url"] !== "string" ||
       typeof mp["abort_url"] !== "string"
     ) {
-      throw new OpenPostError(problem, { code: "validation", details: payload });
+      throw new PostMovoError(problem, { code: "validation", details: payload });
     }
     multipart = {
       part_size: mp["part_size"],
@@ -163,7 +163,7 @@ function sliceBody(
 }
 
 function retryablePartError(error: unknown): boolean {
-  if (!(error instanceof OpenPostError)) return false;
+  if (!(error instanceof PostMovoError)) return false;
   if (error.code === "network" || error.code === "timeout") return true;
   const status = error.status;
   return status === 408 || status === 429 || (status !== undefined && status >= 500);
@@ -218,16 +218,16 @@ export class Media {
   /**
    * Uploads a file: reserves the media row, sends the bytes to storage, then completes it. The bearer token is never sent to an external storage origin. Workspace quotas and file validation still apply afterward.
    * @returns The media; attach `id` as `media_id` when creating a post.
-   * @throws OpenPostError with code `missing_config` for a cleartext HTTP or cross-origin credentialed target, or `network`, `timeout`, or a status-derived code when the upload fails.
+   * @throws PostMovoError with code `missing_config` for a cleartext HTTP or cross-origin credentialed target, or `network`, `timeout`, or a status-derived code when the upload fails.
    * @example
-   * const asset = await openpost.media.upload({
-   *   workspaceId: openpost.workspaceId(),
+   * const asset = await postmovo.media.upload({
+   *   workspaceId: postmovo.workspaceId(),
    *   file: bytes,
    *   filename: "cover.png",
    *   mimeType: "image/png",
    *   altText: "Product import screen",
    * });
-   * const draft = await openpost.posts.create({
+   * const draft = await postmovo.posts.create({
    *   // ...
    *   media: [{ media_id: asset.id }],
    * });
@@ -278,7 +278,7 @@ export class Media {
       method: session.upload.method || "PUT",
       headers: session.upload.headers ?? {},
       mimeType: input.mimeType,
-      // Relative targets are OpenPost API routes behind bearer auth;
+      // Relative targets are PostMovo API routes behind bearer auth;
       // absolute targets are presigned storage URLs that must not see it.
       auth: !external,
       ...(input.signal ? { signal: input.signal } : {}),
@@ -303,7 +303,7 @@ export class Media {
       });
       if (response.status !== 202) return response.body as MediaUploadResult;
       if (Date.now() >= deadline) {
-        throw new OpenPostError("The upload is still being verified. Try again in a few minutes.", {
+        throw new PostMovoError("The upload is still being verified. Try again in a few minutes.", {
           status: 202,
           code: "timeout",
         });
@@ -341,7 +341,7 @@ export class Media {
         const promise = request.then((parts) => {
           const part = parts.get(n);
           if (!part) {
-            throw new OpenPostError(`Media upload part ${n} was not signed.`, {
+            throw new PostMovoError(`Media upload part ${n} was not signed.`, {
               code: "validation",
             });
           }
@@ -388,7 +388,7 @@ export class Media {
           return;
         } catch (error) {
           signal.throwIfAborted();
-          const expired = error instanceof OpenPostError && error.status === 403;
+          const expired = error instanceof PostMovoError && error.status === 403;
           if (attempt >= PART_RETRIES || !(expired || retryablePartError(error))) throw error;
           if (expired) refresh = true;
           else await sleep(PART_RETRY_DELAY_MS * 2 ** attempt, signal);

@@ -2648,7 +2648,7 @@ export const generatedDescriptionProperties = [
         operation: ["get"],
       },
     },
-    description: "OpenPost Job ID",
+    description: "PostMovo job ID",
     required: true,
   },
 ] satisfies INodeProperties[];

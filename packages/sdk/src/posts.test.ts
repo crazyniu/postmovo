@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { OpenPost } from "./index";
-import { MockOpenPost } from "./testing/index";
+import { PostMovo } from "./index";
+import { MockPostMovo } from "./testing/index";
 
 function recorder() {
   const fetch = vi.fn(
@@ -10,7 +10,7 @@ function recorder() {
         headers: { "Content-Type": "application/json" },
       }),
   );
-  const client = new OpenPost({
+  const client = new PostMovo({
     baseUrl: "https://example.test",
     token: "tok",
     fetch,
@@ -43,7 +43,7 @@ describe("posts and variants", () => {
   });
 
   it("records mock history under posts operations", async () => {
-    const mock = new MockOpenPost();
+    const mock = new MockPostMovo();
     const draft = await mock.posts.create({
       workspace_id: "w",
       title: "t",

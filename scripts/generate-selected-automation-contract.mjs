@@ -336,7 +336,7 @@ export const desiredActions = [
     ],
   }),
   action("job", "get", "get-job", {
-    fields: [stringField("jobId", "Job ID", "OpenPost Job ID.", { required: true })],
+    fields: [stringField("jobId", "Job ID", "PostMovo job ID.", { required: true })],
   }),
 ];
 
@@ -440,7 +440,7 @@ export function buildSelectedContract(openapi, desired = desiredActions) {
   const contract = {
     generatedAt: new Date(0).toISOString(),
     source: {
-      title: openapi.info?.title ?? "OpenPost",
+      title: openapi.info?.title ?? "PostMovo",
       version: openapi.info?.version ?? "",
       openapi: openapi.openapi,
       server: openapi.servers?.[0]?.url ?? "/api/v1",
@@ -519,11 +519,11 @@ function outputFiles(outputRoot = root) {
     path.join(outputRoot, "packages/n8n-nodes-openpost/generated/selectedContract.ts"),
     path.join(
       outputRoot,
-      "packages/n8n-nodes-openpost/nodes/OpenPost/v1/descriptions/generated/descriptions.ts",
+      "packages/n8n-nodes-openpost/nodes/PostMovo/v1/descriptions/generated/descriptions.ts",
     ),
     path.join(
       outputRoot,
-      "packages/n8n-nodes-openpost/nodes/OpenPost/v1/actions/generated/requestMappers.ts",
+      "packages/n8n-nodes-openpost/nodes/PostMovo/v1/actions/generated/requestMappers.ts",
     ),
     path.join(outputRoot, "packages/n8n-nodes-openpost/docs/selected-contract-report.md"),
   ];
@@ -774,7 +774,7 @@ function buildRequestMappers(contract) {
 
 function buildReport(contract) {
   const lines = [
-    "# Selected OpenPost automation contract",
+    "# Selected PostMovo automation contract",
     "",
     "Generated from the canonical OpenAPI `x-openpost-automation` metadata.",
     "",

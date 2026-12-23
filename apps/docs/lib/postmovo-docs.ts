@@ -97,7 +97,7 @@ function publishedPages(pages: unknown[], folder: string) {
   );
 }
 
-function rewrite(parent: Node, page: string) {
+function rewrite(parent: Node) {
   if (!parent.children) return;
   const children: Node[] = [];
   for (const child of parent.children) {
@@ -114,20 +114,20 @@ function rewrite(parent: Node, page: string) {
           typeof attribute.value === "string" &&
           proseAttributes.has(attribute.name ?? "")
         ) {
-          attribute.value = postmovoDocsText(attribute.value, page);
+          attribute.value = postmovoDocsText(attribute.value);
         }
       }
     }
     if (isHiddenListItem(child) || isHiddenTableRow(child)) continue;
     if (child.type === "text" && typeof child.value === "string") {
-      child.value = postmovoDocsText(child.value, page);
+      child.value = postmovoDocsText(child.value);
     }
     if (child.type === "image") {
-      child.alt = postmovoDocsText(child.alt, page);
-      child.title = postmovoDocsText(child.title, page);
+      child.alt = postmovoDocsText(child.alt);
+      child.title = postmovoDocsText(child.title);
     }
     const hadContent = hasContent(child);
-    rewrite(child, page);
+    rewrite(child);
     // A link to a page that is left out keeps its words and loses its target.
     if (child.type === "link" && isHiddenDocsHref(child.url)) {
       children.push(...(child.children ?? []));
@@ -149,7 +149,7 @@ export function remarkPostmovoDocs() {
   return (tree: Node, file: { path?: string }) => {
     const page = pageOf(file);
     if (page && isHiddenDocsPage(page)) return;
-    rewrite(tree, page);
+    rewrite(tree);
   };
 }
 
@@ -164,9 +164,9 @@ export function postmovoDocsSource<Source extends { files: SourceFile[] }>(sourc
   const files = source.files.filter((file) => !isHiddenDocsPage(file.path));
   for (const file of files) {
     const data = file.data as { title?: string; description?: string; pages?: unknown };
-    if (typeof data.title === "string") data.title = postmovoDocsText(data.title, file.path);
+    if (typeof data.title === "string") data.title = postmovoDocsText(data.title);
     if (typeof data.description === "string") {
-      data.description = postmovoDocsText(data.description, file.path);
+      data.description = postmovoDocsText(data.description);
     }
     // Fumadocs slices the search text from the authored source, which the remark plugin does not
     // change, so the index is rewritten here.
@@ -174,7 +174,7 @@ export function postmovoDocsSource<Source extends { files: SourceFile[] }>(sourc
     if (file.type === "page" && search && Array.isArray(search.contents)) {
       const rewritten = <Item extends { content: string }>(item: Item): Item => ({
         ...item,
-        content: postmovoDocsMarkdown(item.content, file.path),
+        content: postmovoDocsMarkdown(item.content),
       });
       (file.data as { structuredData?: SearchText }).structuredData = {
         ...search,
@@ -188,7 +188,7 @@ export function postmovoDocsSource<Source extends { files: SourceFile[] }>(sourc
         typeof item === "string"
           ? item.replace(
               /\[([^\]]*)\]\((?=[^)]*\)$)/u,
-              (_, label) => `[${postmovoDocsText(label, file.path)}](`,
+              (_, label) => `[${postmovoDocsText(label)}](`,
             )
           : item,
       );

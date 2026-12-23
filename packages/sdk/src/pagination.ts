@@ -1,4 +1,4 @@
-import { OpenPostError } from "./errors.js";
+import { PostMovoError } from "./errors.js";
 
 /**
  * Bounds for {@link iterateOffsetPages}.
@@ -14,7 +14,7 @@ export interface OffsetPageOptions {
 
 /**
  * Iterates an offset-paged list, stopping at the first empty or short page.
- * @throws OpenPostError with code `validation` for invalid bounds, or when `maxPages` or `maxItems` is exceeded.
+ * @throws PostMovoError with code `validation` for invalid bounds, or when `maxPages` or `maxItems` is exceeded.
  */
 export async function* iterateOffsetPages<T>(
   fetchPage: (offset: number, limit: number) => Promise<T[]>,
@@ -24,17 +24,17 @@ export async function* iterateOffsetPages<T>(
   const maxPages = options.maxPages ?? 100;
   const maxItems = options.maxItems ?? 10_000;
   if (!Number.isFinite(limit) || limit <= 0) {
-    throw new OpenPostError(`Invalid page limit: ${String(options.limit)}`, {
+    throw new PostMovoError(`Invalid page limit: ${String(options.limit)}`, {
       code: "validation",
     });
   }
   if (!Number.isFinite(maxPages) || maxPages <= 0) {
-    throw new OpenPostError(`Invalid maxPages: ${String(options.maxPages)}`, {
+    throw new PostMovoError(`Invalid maxPages: ${String(options.maxPages)}`, {
       code: "validation",
     });
   }
   if (!Number.isFinite(maxItems) || maxItems <= 0) {
-    throw new OpenPostError(`Invalid maxItems: ${String(options.maxItems)}`, {
+    throw new PostMovoError(`Invalid maxItems: ${String(options.maxItems)}`, {
       code: "validation",
     });
   }
@@ -44,7 +44,7 @@ export async function* iterateOffsetPages<T>(
     if (items.length === 0) return;
     for (const item of items) {
       if (yielded >= maxItems) {
-        throw new OpenPostError(
+        throw new PostMovoError(
           `Stopped after ${maxItems} items: narrow the query or raise maxItems`,
           { code: "validation" },
         );
@@ -54,7 +54,7 @@ export async function* iterateOffsetPages<T>(
     }
     if (items.length < limit) return;
   }
-  throw new OpenPostError(`Stopped after ${maxPages} pages: narrow the query or raise maxPages`, {
+  throw new PostMovoError(`Stopped after ${maxPages} pages: narrow the query or raise maxPages`, {
     code: "validation",
   });
 }

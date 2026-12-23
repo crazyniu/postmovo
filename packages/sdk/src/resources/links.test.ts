@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { OpenPost } from "../index";
+import { PostMovo } from "../index";
 
 it("sends tracked link operations with their retry identity and workspace path", async () => {
   const link = { id: "l 1", short_url: "https://go.example.net/a" };
@@ -14,7 +14,7 @@ it("sends tracked link operations with their retry identity and workspace path",
     async (_url: string | URL | Request, _init?: RequestInit) =>
       new Response(JSON.stringify(replies.shift()), { status: 200 }),
   );
-  const { links } = new OpenPost({ baseUrl: "https://example.test", token: "tok", fetch });
+  const { links } = new PostMovo({ baseUrl: "https://example.test", token: "tok", fetch });
 
   const created = await links.create("w/1", "launch", [{ destination: "https://example.com/a" }]);
   await links.update("w/1", "l 1", {

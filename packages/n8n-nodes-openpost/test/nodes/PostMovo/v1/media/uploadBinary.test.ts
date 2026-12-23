@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 
-import { uploadBinaryMedia } from "../../../../../nodes/OpenPost/v1/media/uploadBinary";
+import { uploadBinaryMedia } from "../../../../../nodes/PostMovo/v1/media/uploadBinary";
 
-describe("OpenPost binary upload", () => {
+describe("PostMovo binary upload", () => {
   test.each([
     { completeURL: "/api/v1/media/upload-session/session-1/complete", reject: false },
     { completeURL: "https://evil.example/steal", reject: true },
@@ -49,7 +49,7 @@ describe("OpenPost binary upload", () => {
       } as any;
 
       const uploading = uploadBinaryMedia(context, {
-        baseUrl: "https://openpost.example",
+        baseUrl: "https://postmovo.example",
         itemIndex: 0,
         executionId: "exec-1",
         workspaceId: "ws-1",
@@ -81,7 +81,7 @@ describe("OpenPost binary upload", () => {
     },
   );
 
-  test("sends a relative local-storage upload target to the OpenPost origin with credentials", async () => {
+  test("sends a relative local-storage upload target to the PostMovo origin with credentials", async () => {
     const calls: Array<{ authenticated: boolean; options: Record<string, any> }> = [];
     const context = {
       getInputData() {
@@ -124,7 +124,7 @@ describe("OpenPost binary upload", () => {
     } as any;
 
     await uploadBinaryMedia(context, {
-      baseUrl: "https://openpost.example",
+      baseUrl: "https://postmovo.example",
       itemIndex: 0,
       executionId: "exec-1",
       workspaceId: "ws-1",
@@ -134,7 +134,7 @@ describe("OpenPost binary upload", () => {
 
     const uploadCall = calls.find((call) => call.options.method === "PUT");
     expect(uploadCall?.options.url).toBe(
-      "https://openpost.example/api/v1/media/upload-session/media-1/content",
+      "https://postmovo.example/api/v1/media/upload-session/media-1/content",
     );
     expect(uploadCall?.authenticated).toBe(true);
     expect(uploadCall?.options.headers).toEqual({ "Content-Type": "image/png" });

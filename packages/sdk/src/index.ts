@@ -1,5 +1,5 @@
-import { HttpClient, type OpenPostClientOptions } from "./client.js";
-import { OpenPostError } from "./errors.js";
+import { HttpClient, type PostMovoClientOptions } from "./client.js";
+import { PostMovoError } from "./errors.js";
 import { Accounts } from "./resources/accounts.js";
 import { Inbox } from "./resources/inbox.js";
 import { Jobs } from "./resources/jobs.js";
@@ -10,10 +10,10 @@ import { SocialSets } from "./resources/social-sets.js";
 import { Workspaces } from "./resources/workspaces.js";
 
 /**
- * Options for {@link OpenPost}, including connection settings.
+ * Options for {@link PostMovo}, including connection settings.
  */
-export interface OpenPostOptions extends OpenPostClientOptions {
-  /** Default workspace ID. Falls back to `OPENPOST_WORKSPACE_ID`, then `OPENPOST_WORKSPACE`. */
+export interface PostMovoOptions extends PostMovoClientOptions {
+  /** Default workspace ID. Falls back to `POSTMOVO_WORKSPACE_ID`, then `POSTMOVO_WORKSPACE`. */
   workspaceId?: string;
 }
 
@@ -27,18 +27,18 @@ function env(name: string): string | undefined {
 }
 
 /**
- * TypeScript client for the OpenPost API, with one property per resource.
+ * TypeScript client for the PostMovo API, with one property per resource.
  * @example
- * import { OpenPost } from "@getopenpost/sdk";
+ * import { PostMovo } from "@postmovo/sdk";
  *
- * const openpost = new OpenPost({
- *   token: process.env.OPENPOST_TOKEN,
- *   workspaceId: process.env.OPENPOST_WORKSPACE_ID,
+ * const postmovo = new PostMovo({
+ *   token: process.env.POSTMOVO_TOKEN,
+ *   workspaceId: process.env.POSTMOVO_WORKSPACE_ID,
  * });
- * const workspaces = await openpost.workspaces.list();
+ * const workspaces = await postmovo.workspaces.list();
  * @see {@link https://postmovo.com/docs/automate/sdk}
  */
-export class OpenPost {
+export class PostMovo {
   /** List and create workspaces. */
   readonly workspaces: Workspaces;
   /** Connected social accounts, mention lookup, and destination options. */
@@ -67,9 +67,9 @@ export class OpenPost {
   private readonly defaultWorkspaceId: string | undefined;
 
   /**
-   * @param options Token, origin, and workspace. Each falls back to its `OPENPOST_*` environment variable.
+   * @param options Token, origin, and workspace. Each falls back to its `POSTMOVO_*` environment variable.
    */
-  constructor(options: OpenPostOptions = {}) {
+  constructor(options: PostMovoOptions = {}) {
     const http = new HttpClient(options);
     this.workspaces = new Workspaces(http);
     this.accounts = new Accounts(http);
@@ -80,18 +80,18 @@ export class OpenPost {
     this.inbox = new Inbox(http);
     this.links = new Links(http);
     this.defaultWorkspaceId =
-      options.workspaceId ?? env("OPENPOST_WORKSPACE_ID") ?? env("OPENPOST_WORKSPACE");
+      options.workspaceId ?? env("POSTMOVO_WORKSPACE_ID") ?? env("POSTMOVO_WORKSPACE");
   }
 
   /**
    * Returns `override`, else the configured default workspace ID.
-   * @throws OpenPostError with code `missing_config` when neither is set.
+   * @throws PostMovoError with code `missing_config` when neither is set.
    */
   workspaceId(override?: string): string {
     const value = override ?? this.defaultWorkspaceId;
     if (!value) {
-      throw new OpenPostError(
-        "Missing workspace id. Pass workspaceId or set OPENPOST_WORKSPACE_ID.",
+      throw new PostMovoError(
+        "Missing workspace id. Pass workspaceId or set POSTMOVO_WORKSPACE_ID.",
         { code: "missing_config" },
       );
     }
@@ -100,9 +100,9 @@ export class OpenPost {
 }
 
 export { HttpClient } from "./client.js";
-export type { OpenPostClientOptions } from "./client.js";
-export { OpenPostError, dispositionFor } from "./errors.js";
-export type { OpenPostErrorCode, OpenPostRetryDisposition } from "./errors.js";
+export type { PostMovoClientOptions } from "./client.js";
+export { PostMovoError, dispositionFor } from "./errors.js";
+export type { PostMovoErrorCode, PostMovoRetryDisposition } from "./errors.js";
 export type {
   CreatePostInput,
   ListPostsQuery,

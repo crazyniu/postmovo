@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { HttpClient } from "./client";
-import { OpenPostError } from "./errors";
+import { PostMovoError } from "./errors";
 import { readFileSync } from "node:fs";
 const metadata = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
-import { OpenPost } from "./index";
+import { PostMovo } from "./index";
 
 function jsonResponse(body: unknown, status = 200, headers: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(body), {
@@ -23,15 +23,15 @@ describe("HttpClient", () => {
     expect(url).toBe("https://example.test/api/v1/workspaces");
     const headers = init.headers as Record<string, string>;
     expect(headers["Authorization"]).toBe("Bearer tok");
-    expect(headers["User-Agent"]).toBe(`openpost-sdk/${metadata.version}`);
+    expect(headers["User-Agent"]).toBe(`postmovo-sdk/${metadata.version}`);
   });
 
   it("throws missing_config without a token", async () => {
     const fetch = vi.fn(async () => jsonResponse({}));
     const http = new HttpClient({ baseUrl: "https://example.test", fetch });
     const error = await http.get("/api/v1/workspaces").catch((error: unknown) => error);
-    expect(error).toBeInstanceOf(OpenPostError);
-    expect((error as OpenPostError).code).toBe("missing_config");
+    expect(error).toBeInstanceOf(PostMovoError);
+    expect((error as PostMovoError).code).toBe("missing_config");
     expect(fetch).not.toHaveBeenCalled();
   });
 
@@ -39,10 +39,10 @@ describe("HttpClient", () => {
     const fetch = vi.fn(async () => jsonResponse({ title: "Nope", detail: "Gone" }, 404));
     const http = new HttpClient({ baseUrl: "https://example.test", token: "tok", fetch });
     const error = await http.get("/api/v1/workspaces").catch((error: unknown) => error);
-    expect(error).toBeInstanceOf(OpenPostError);
-    expect((error as OpenPostError).code).toBe("not_found");
-    expect((error as OpenPostError).status).toBe(404);
-    expect((error as OpenPostError).message).toBe("Gone");
+    expect(error).toBeInstanceOf(PostMovoError);
+    expect((error as PostMovoError).code).toBe("not_found");
+    expect((error as PostMovoError).status).toBe(404);
+    expect((error as PostMovoError).message).toBe("Gone");
     expect(fetch).toHaveBeenCalledOnce();
   });
 
@@ -60,7 +60,7 @@ describe("HttpClient", () => {
   it("does not retry mutations on a 500", async () => {
     const fetch = vi.fn(async () => jsonResponse({ title: "boom" }, 500));
     const http = new HttpClient({ baseUrl: "https://example.test", token: "tok", fetch });
-    await expect(http.post("/api/v1/publications", {})).rejects.toBeInstanceOf(OpenPostError);
+    await expect(http.post("/api/v1/publications", {})).rejects.toBeInstanceOf(PostMovoError);
     expect(fetch).toHaveBeenCalledOnce();
   });
 
@@ -82,7 +82,7 @@ describe("HttpClient", () => {
         headers: { "Content-Type": "application/json" },
       });
     });
-    const client = new OpenPost({
+    const client = new PostMovo({
       baseUrl: "https://example.test",
       token: "tok",
       timeoutMs: 10,
@@ -100,7 +100,7 @@ describe("HttpClient", () => {
     if (outcome === "pending") bodyController?.close();
     if (outcome === "pending") await pending.catch(() => undefined);
 
-    expect(outcome).toBeInstanceOf(OpenPostError);
-    expect((outcome as OpenPostError).code).toBe("timeout");
+    expect(outcome).toBeInstanceOf(PostMovoError);
+    expect((outcome as PostMovoError).code).toBe("timeout");
   });
 });

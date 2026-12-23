@@ -10,7 +10,7 @@ import type {
   UpdatePostInput,
   WaitOptions,
 } from "../types.js";
-import { OpenPostError } from "../errors.js";
+import { PostMovoError } from "../errors.js";
 import { resolveWaitOptions } from "../wait.js";
 
 const TERMINAL_STATUSES = new Set(["published", "failed"]);
@@ -52,8 +52,8 @@ export class Posts {
    * Creates a draft post. It does not publish. Omit `social_account_ids` for a draft without destinations; pass `social_set_id` to copy a Social Set's accounts and defaults.
    * @returns The post, with the `revision` to pass to later actions.
    * @example
-   * const draft = await openpost.posts.create({
-   *   workspace_id: openpost.workspaceId(),
+   * const draft = await postmovo.posts.create({
+   *   workspace_id: postmovo.workspaceId(),
    *   title: "Launch day",
    *   content_profile: "short_text",
    *   source_text: "We just shipped the new import flow.",
@@ -67,7 +67,7 @@ export class Posts {
 
   /**
    * Updates a post. `input.expected_revision` must be the revision you last read.
-   * @throws OpenPostError with code `conflict` when the revision is stale.
+   * @throws PostMovoError with code `conflict` when the revision is stale.
    */
   async update(id: string, input: UpdatePostInput): Promise<Post> {
     return (await this.http.put(`/api/v1/publications/${encodeId(id)}`, input)) as Post;
@@ -78,7 +78,7 @@ export class Posts {
    * The request always confirms and sends the revision you saw, so stale
    * automation cannot remove a post it never read.
    * @param expectedRevision The revision you last read.
-   * @throws OpenPostError with code `conflict` when the revision is stale.
+   * @throws PostMovoError with code `conflict` when the revision is stale.
    */
   async remove(id: string, expectedRevision: number): Promise<PostAction> {
     return (await this.http.delete(
@@ -89,9 +89,9 @@ export class Posts {
   /**
    * Checks the post against each network's rules without publishing.
    * @param options Set `throwOnInvalid` to throw instead of returning issues.
-   * @throws OpenPostError with code `validation` when `throwOnInvalid` is set and the post is invalid; `details` holds the result.
+   * @throws PostMovoError with code `validation` when `throwOnInvalid` is set and the post is invalid; `details` holds the result.
    * @example
-   * await openpost.posts.validate(post.id, { throwOnInvalid: true });
+   * await postmovo.posts.validate(post.id, { throwOnInvalid: true });
    * @see {@link https://postmovo.com/docs/automate/sdk/posts#validate-and-publish-now}
    */
   async validate(id: string, options: { throwOnInvalid?: boolean } = {}): Promise<PostValidation> {
@@ -101,7 +101,7 @@ export class Posts {
     )) as PostValidation;
     if (options.throwOnInvalid && !result.valid) {
       const detail = result.issues.map((issue) => issue.message).join("; ") || "Post is invalid";
-      throw new OpenPostError(detail, { code: "validation", details: result });
+      throw new PostMovoError(detail, { code: "validation", details: result });
     }
     return result;
   }
@@ -109,9 +109,9 @@ export class Posts {
   /**
    * Queues the post for its `scheduled_at` time. Set `scheduled_at` with `create` or `update` first. The returned job stays pending until then.
    * @param expectedRevision The revision you last read.
-   * @throws OpenPostError with code `conflict` when the revision is stale.
+   * @throws PostMovoError with code `conflict` when the revision is stale.
    * @example
-   * const action = await openpost.posts.schedule(post.id, post.revision);
+   * const action = await postmovo.posts.schedule(post.id, post.revision);
    * // Store post.id and action.job_id; do not jobs.wait for a future time.
    * @see {@link https://postmovo.com/docs/automate/sdk/posts#validate-and-publish-now}
    */
@@ -125,10 +125,10 @@ export class Posts {
    * Queues the post for immediate publishing. Queued does not mean delivered; read the outcome with `wait` or `summarizePost`. The SDK never retries this call: if the response is lost, read the post before publishing again.
    * @param expectedRevision The revision you last read.
    * @returns The action; wait on `job_id` when set.
-   * @throws OpenPostError with code `conflict` when the revision is stale.
+   * @throws PostMovoError with code `conflict` when the revision is stale.
    * @example
-   * const action = await openpost.posts.publishNow(post.id, post.revision);
-   * if (action.job_id) await openpost.jobs.wait(action.job_id);
+   * const action = await postmovo.posts.publishNow(post.id, post.revision);
+   * if (action.job_id) await postmovo.jobs.wait(action.job_id);
    * @see {@link https://postmovo.com/docs/automate/sdk/posts#validate-and-publish-now}
    */
   async publishNow(id: string, expectedRevision: number): Promise<PostAction> {
@@ -140,7 +140,7 @@ export class Posts {
   /**
    * Cancels a scheduled post.
    * @param expectedRevision The revision you last read.
-   * @throws OpenPostError with code `conflict` when the revision is stale.
+   * @throws PostMovoError with code `conflict` when the revision is stale.
    */
   async cancel(id: string, expectedRevision: number): Promise<PostAction> {
     return (await this.http.post(`/api/v1/publications/${encodeId(id)}/cancel`, {
@@ -167,7 +167,7 @@ export class Posts {
   /**
    * Saves per-account variants. This replaces the saved destination set, so send every variant you want to keep.
    * @param expectedRevision The revision you last read.
-   * @throws OpenPostError with code `conflict` when the revision is stale, or when an account has several subdestinations and a variant lacks `target_key`.
+   * @throws PostMovoError with code `conflict` when the revision is stale, or when an account has several subdestinations and a variant lacks `target_key`.
    * @see {@link https://postmovo.com/docs/automate/sdk/posts#customize-a-destination}
    */
   async upsertVariants(
@@ -219,9 +219,9 @@ export class Posts {
    * Polls the post until it is `published` or `failed`. Use it after `schedule` or `publishNow`, then read per-account results.
    * @param options `timeoutMs` (default 120000) and `intervalMs` (default 3000).
    * @returns The post in its final status.
-   * @throws OpenPostError with code `timeout` when it is still not final at the deadline, or `validation` for invalid options.
+   * @throws PostMovoError with code `timeout` when it is still not final at the deadline, or `validation` for invalid options.
    * @example
-   * const result = await openpost.posts.wait(post.id, { timeoutMs: 120_000 });
+   * const result = await postmovo.posts.wait(post.id, { timeoutMs: 120_000 });
    * for (const rendition of result.renditions) {
    *   console.log(rendition.platform, rendition.status, rendition.external_url);
    * }
@@ -234,7 +234,7 @@ export class Posts {
       const post = await this.get(id);
       if (TERMINAL_STATUSES.has(post.status)) return post;
       if (Date.now() >= deadline) {
-        throw new OpenPostError(`Timed out waiting for post ${id} (still ${post.status})`, {
+        throw new PostMovoError(`Timed out waiting for post ${id} (still ${post.status})`, {
           code: "timeout",
           details: { status: post.status },
         });

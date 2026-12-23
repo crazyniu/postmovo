@@ -83,11 +83,6 @@ export function isHiddenDocsHref(href) {
 // The standalone product name: not part of an identifier, a path or a package name.
 const productName = /(?<![\w/@.-])OpenPost(?![\w/-])/gu;
 
-// Names other products show, which stay as their makers wrote them: the n8n community package
-// labels its node, trigger and credential "OpenPost".
-const foreignLabel = /^ (?:node|nodes|trigger|API credential)\b/u;
-const n8nPage = /(^|\/)automate\/n8n(\/|$)/u;
-
 // Whole phrases that only make sense for upstream's two editions. Longest first.
 const phrases = [
   [/ \(Hosted registration currently uses a waitlist\) or a self-hosted instance/gu, ""],
@@ -99,21 +94,12 @@ const phrases = [
   [/\bopenpo\.st\b/gu, "postmovo.com"],
 ];
 
-/**
- * Prose with PostMovo's name. `page` is the content file the text comes from, when known; pages
- * about n8n keep the labels n8n shows.
- */
-export function postmovoDocsText(text, page = "") {
+/** Prose with PostMovo's name. */
+export function postmovoDocsText(text) {
   if (typeof text !== "string" || text === "") return text;
   let result = text;
   for (const [pattern, replacement] of phrases) result = result.replace(pattern, replacement);
-  const keepApiLabel = n8nPage.test(String(page));
-  result = result.replace(productName, (match, offset, whole) => {
-    const after = whole.slice(offset + match.length);
-    if (foreignLabel.test(after)) return match;
-    if (keepApiLabel && /^ API\b/u.test(after)) return match;
-    return postmovoDocsName;
-  });
+  result = result.replace(productName, postmovoDocsName);
   return result.replace(/\b([Aa])n PostMovo\b/gu, `$1 ${postmovoDocsName}`);
 }
 
@@ -166,7 +152,7 @@ function dropHiddenTableRows(chunk) {
     .join("\n");
 }
 
-function rewriteProse(chunk, page) {
+function rewriteProse(chunk) {
   const kept = [];
   const masked = dropHiddenTableRows(chunk)
     .replace(hiddenListItem, "")
@@ -176,7 +162,7 @@ function rewriteProse(chunk, page) {
       kept.push(match);
       return `${openMarker}${kept.length - 1}${closeMarker}`;
     });
-  return postmovoDocsText(masked, page).replace(
+  return postmovoDocsText(masked).replace(
     new RegExp(`${openMarker}(\\d+)${closeMarker}`, "gu"),
     (_, index) => kept[Number(index)],
   );
@@ -188,14 +174,14 @@ function rewriteProse(chunk, page) {
  * links all do; any other link keeps its text.
  * Fenced code and everything `notProse` matches stay byte for byte.
  */
-export function postmovoDocsMarkdown(markdown, page = "") {
+export function postmovoDocsMarkdown(markdown) {
   const lines = String(markdown).split("\n");
   const output = [];
   let prose = [];
   let fence = null;
   const flush = () => {
     if (prose.length === 0) return;
-    output.push(rewriteProse(`${prose.join("\n")}\n`, page).replace(/\n$/u, ""));
+    output.push(rewriteProse(`${prose.join("\n")}\n`).replace(/\n$/u, ""));
     prose = [];
   };
   for (const line of lines) {
@@ -221,7 +207,7 @@ export function postmovoDocsMarkdown(markdown, page = "") {
 export function postmovoDocsEntry(entry) {
   return {
     ...entry,
-    title: postmovoDocsText(entry.title, entry.page),
-    description: postmovoDocsText(entry.description, entry.page),
+    title: postmovoDocsText(entry.title),
+    description: postmovoDocsText(entry.description),
   };
 }

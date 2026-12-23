@@ -1,26 +1,31 @@
-name: Release CLI
+name: Release packages
 
-# Publishes the downloads of the PostMovo command-line tool. The version in
-# packages/cli/package.json decides: when the trunk names a release that does
-# not exist yet, this builds and publishes it. To release, raise the version
-# there, in packages/cli/src/version.ts and in apps/marketing/static/install.*.
+# Publishes the command-line tool, the SDK and the n8n node. The version in each
+# package.json decides: when the trunk names a version that is not out yet, this
+# builds and publishes it. The SDK also carries its version in src/version.ts,
+# the command-line tool in src/version.ts and apps/marketing/static/install.*.
+#
+# npm accepts this workflow as the packages' trusted publisher, so there is no
+# npm token. A new package needs its first version published by hand.
 on:
   push:
     branches: [dev/postmovo-brand]
     paths:
       - packages/cli/package.json
+      - packages/sdk/package.json
+      - packages/n8n-nodes-openpost/package.json
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: release-cli
+  group: release-packages
   cancel-in-progress: false
 
 jobs:
-  release:
-    name: Release CLI
+  cli:
+    name: Command-line downloads
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -70,3 +75,31 @@ jobs:
           gh release create "$TAG" "$RUNNER_TEMP"/cli/* \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "PostMovo CLI $VERSION" \
             --notes "Install: https://postmovo.com/docs/automate/cli"
+
+  npm:
+    name: npm packages
+    needs: cli
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          node: "true"
+      - name: Publish new versions
+        run: |
+          for directory in packages/cli packages/sdk packages/n8n-nodes-openpost; do
+            name=$(jq -r .name "$directory/package.json")
+            version=$(jq -r .version "$directory/package.json")
+            status=$(curl -sS -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/$name/$version")
+            case "$status" in
+              200) echo "$name $version is already published." ;;
+              404) (cd "$directory" && npm publish) ;;
+              *) echo "::error::npm answered $status for $name $version."; exit 1 ;;
+            esac
+          done

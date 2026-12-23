@@ -1,4 +1,4 @@
-import type { OpenPostRetryDisposition } from "./errors.js";
+import type { PostMovoRetryDisposition } from "./errors.js";
 import type { Post, PostVariant } from "./types.js";
 
 /**
@@ -23,12 +23,12 @@ export interface VariantOutcome {
   externalUrl?: string;
   errorMessage?: string;
   retryable: boolean;
-  disposition: OpenPostRetryDisposition;
+  disposition: PostMovoRetryDisposition;
 }
 
 function failedDisposition(rendition: PostVariant): {
   retryable: boolean;
-  disposition: OpenPostRetryDisposition;
+  disposition: PostMovoRetryDisposition;
 } {
   if (rendition.error_http_status === 401) {
     return { retryable: false, disposition: "after-reconnect" };
@@ -137,7 +137,7 @@ export interface PostOutcomeSummary {
 /**
  * Summarizes a post's per-account results. A finished job does not mean every network published, so call this after `posts.wait`.
  * @example
- * const summary = summarizePost(await openpost.posts.get(id));
+ * const summary = summarizePost(await postmovo.posts.get(id));
  * console.log(summary.status, summary.failed, summary.unknown);
  * @see {@link https://postmovo.com/docs/automate/sdk/reliability#read-the-outcome-per-account}
  */

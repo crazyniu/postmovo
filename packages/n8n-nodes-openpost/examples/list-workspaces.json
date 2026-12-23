@@ -1,5 +1,5 @@
 {
-  "name": "OpenPost - List workspaces",
+  "name": "PostMovo - List workspaces",
   "nodes": [
     {
       "parameters": {},
@@ -14,15 +14,15 @@
         "resource": "workspace",
         "operation": "getMany"
       },
-      "type": "@getopenpost/n8n-nodes-openpost.openPost",
+      "type": "@postmovo/n8n-nodes-postmovo.postMovo",
       "typeVersion": 1,
       "position": [240, 0],
       "id": "098e456f-696f-4838-aa4a-98e358e746e1",
       "name": "List workspaces",
       "credentials": {
-        "openPostApi": {
+        "postMovoApi": {
           "id": "REPLACE_WITH_CREDENTIAL_ID",
-          "name": "OpenPost account"
+          "name": "PostMovo account"
         }
       }
     }

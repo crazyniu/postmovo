@@ -9,7 +9,7 @@ import { NodeConnectionTypes, NodeOperationError } from "n8n-workflow";
 
 import { generatedDescriptionProperties } from "./descriptions/generated/descriptions";
 import {
-  buildOpenPostRequest,
+  buildPostMovoRequest,
   extractResult,
   findRequestMapper,
   nextCursorFromHeaders,
@@ -17,31 +17,31 @@ import {
   idempotencyKey,
   resultTotal,
 } from "./actions/mapper";
-import { toOpenPostNodeError } from "./errors";
+import { toPostMovoNodeError } from "./errors";
 import { uploadBinaryMedia } from "./media/uploadBinary";
 import { listSearch } from "./methods/listSearch";
-import { openPostApiRequest } from "./transport/openPostApiRequest";
-import { normalizeOpenPostBaseUrl } from "./transport/url";
+import { postMovoApiRequest } from "./transport/postMovoApiRequest";
+import { normalizePostMovoBaseUrl } from "./transport/url";
 
-export class OpenPostV1 implements INodeType {
+export class PostMovoV1 implements INodeType {
   description: INodeTypeDescription = {
-    displayName: "OpenPost",
-    name: "openPost",
-    icon: { light: "file:openpost.svg", dark: "file:openpost.dark.svg" },
+    displayName: "PostMovo",
+    name: "postMovo",
+    icon: { light: "file:postmovo.svg", dark: "file:postmovo.dark.svg" },
     group: ["output"],
     version: 1,
     // n8n treats absence as opt-out, while its scanner requires an explicit declaration.
     usableAsTool: undefined,
     subtitle: '={{$parameter["resource"] + ": " + $parameter["operation"]}}',
-    description: "Publish, schedule, and inspect OpenPost posts.",
+    description: "Publish, schedule, and inspect PostMovo posts.",
     defaults: {
-      name: "OpenPost",
+      name: "PostMovo",
     },
     inputs: [NodeConnectionTypes.Main],
     outputs: [NodeConnectionTypes.Main],
     credentials: [
       {
-        name: "openPostApi",
+        name: "postMovoApi",
         required: true,
       },
     ],
@@ -68,8 +68,8 @@ export class OpenPostV1 implements INodeType {
 
   async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {
     const items = this.getInputData();
-    const credentials = await this.getCredentials<{ baseUrl: string }>("openPostApi");
-    const baseUrl = normalizeOpenPostBaseUrl(credentials.baseUrl);
+    const credentials = await this.getCredentials<{ baseUrl: string }>("postMovoApi");
+    const baseUrl = normalizePostMovoBaseUrl(credentials.baseUrl);
     const executionId = this.getExecutionId();
     const output: INodeExecutionData[] = [];
 
@@ -114,7 +114,7 @@ export class OpenPostV1 implements INodeType {
         const seenCursors = new Set<string>();
         const returnAll = Boolean(this.getNodeParameter("returnAll", itemIndex, false));
         do {
-          const request = buildOpenPostRequest({
+          const request = buildPostMovoRequest({
             baseUrl,
             mapper,
             itemIndex,
@@ -126,7 +126,7 @@ export class OpenPostV1 implements INodeType {
                 this.getNodeParameter(name, itemIndex, fallback),
             },
           });
-          const response = await openPostApiRequest(this, request.options, {
+          const response = await postMovoApiRequest(this, request.options, {
             idempotency: mapper.idempotency,
           });
           const results = extractResult(response.body, mapper.result);
@@ -142,7 +142,7 @@ export class OpenPostV1 implements INodeType {
             if (cursor && seenCursors.has(cursor)) {
               throw new NodeOperationError(
                 this.getNode(),
-                "OpenPost returned the same pagination cursor twice",
+                "PostMovo returned the same pagination cursor twice",
               );
             }
             if (cursor) seenCursors.add(cursor);
@@ -154,7 +154,7 @@ export class OpenPostV1 implements INodeType {
           }
         } while (hasNextPage);
       } catch (error) {
-        if (!this.continueOnFail()) throw toOpenPostNodeError(this.getNode(), error);
+        if (!this.continueOnFail()) throw toPostMovoNodeError(this.getNode(), error);
         output.push({
           json: { error: error instanceof Error ? error.message : String(error) },
           pairedItem: { item: itemIndex },

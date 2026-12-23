@@ -5,16 +5,16 @@ import type {
   INodeProperties,
 } from "n8n-workflow";
 
-export class OpenPostApi implements ICredentialType {
-  name = "openPostApi";
-  displayName = "OpenPost API";
-  icon = "file:openpost.svg" as const;
-  documentationUrl = "https://postmovo.com/docs/development/api-tokens";
+export class PostMovoApi implements ICredentialType {
+  name = "postMovoApi";
+  displayName = "PostMovo API";
+  icon = "file:postmovo.svg" as const;
+  documentationUrl = "https://postmovo.com/docs/automate/authentication";
   genericAuth = true;
-  supportedNodes = ["openPost"];
+  supportedNodes = ["postMovo"];
   httpRequestNode = {
-    name: "OpenPost API",
-    docsUrl: "https://postmovo.com/docs/development/api-tokens",
+    name: "PostMovo API",
+    docsUrl: "https://postmovo.com/docs/automate/authentication",
     apiBaseUrlPlaceholder: "https://app.postmovo.com/api/v1",
   };
 
@@ -27,7 +27,7 @@ export class OpenPostApi implements ICredentialType {
       placeholder: "https://app.postmovo.com",
       required: true,
       description:
-        "OpenPost origin without /api or /api/v1. In Docker, localhost means the n8n container.",
+        "PostMovo origin without /api or /api/v1. In Docker, localhost means the n8n container.",
     },
     {
       displayName: "API Token",

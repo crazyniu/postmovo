@@ -1,7 +1,7 @@
 /**
- * Machine-readable error category on {@link OpenPostError.code}.
+ * Machine-readable error category on {@link PostMovoError.code}.
  */
-export type OpenPostErrorCode =
+export type PostMovoErrorCode =
   | "missing_config"
   | "unauthorized"
   | "forbidden"
@@ -16,11 +16,11 @@ export type OpenPostErrorCode =
   | "network";
 
 /**
- * Fields accepted when constructing an {@link OpenPostError}.
+ * Fields accepted when constructing an {@link PostMovoError}.
  */
-export interface OpenPostErrorOptions {
+export interface PostMovoErrorOptions {
   status?: number | undefined;
-  code?: OpenPostErrorCode | undefined;
+  code?: PostMovoErrorCode | undefined;
   details?: unknown;
   retryAfterMs?: number | undefined;
 }
@@ -50,9 +50,9 @@ export function errorMessageFromBody(body: unknown, fallback: string): string {
 }
 
 /**
- * Maps an HTTP status to an {@link OpenPostErrorCode}. 400 and 422 map to `validation`; unmapped statuses map to `network`.
+ * Maps an HTTP status to an {@link PostMovoErrorCode}. 400 and 422 map to `validation`; unmapped statuses map to `network`.
  */
-export function inferCode(status: number | undefined, body: unknown): OpenPostErrorCode {
+export function inferCode(status: number | undefined, body: unknown): PostMovoErrorCode {
   if (status === 401) return "unauthorized";
   if (status === 403) return "forbidden";
   if (status === 404) return "not_found";
@@ -83,7 +83,7 @@ export function retryAfterMsFromHeaders(headers: Headers): number | undefined {
  * `reconcile-first` means the request may have run, so read saved state before retrying.
  * @see {@link https://postmovo.com/docs/automate/sdk/reliability#handle-typed-errors}
  */
-export type OpenPostRetryDisposition =
+export type PostMovoRetryDisposition =
   | "never"
   | "after-delay"
   | "after-reconnect"
@@ -92,7 +92,7 @@ export type OpenPostRetryDisposition =
 /**
  * Maps an error code to its retry disposition. The mapping uses the code only, not the request method. For a write, `timeout` and `network` still return `after-delay`, but the write may already have run: read the saved state first and write again only if the change is missing.
  */
-export function dispositionFor(code: OpenPostErrorCode): OpenPostRetryDisposition {
+export function dispositionFor(code: PostMovoErrorCode): PostMovoRetryDisposition {
   switch (code) {
     case "rate_limited":
     case "server":
@@ -117,28 +117,28 @@ export function dispositionFor(code: OpenPostErrorCode): OpenPostRetryDispositio
  * Error thrown by every SDK call. Switch on `code` and `disposition`, not the message.
  * @example
  * try {
- *   await openpost.posts.schedule(id, revision);
+ *   await postmovo.posts.schedule(id, revision);
  * } catch (error) {
- *   if (error instanceof OpenPostError && error.code === "conflict") {
+ *   if (error instanceof PostMovoError && error.code === "conflict") {
  *     // Re-read the post and reconcile its revision before retrying.
  *   }
  *   throw error;
  * }
  * @see {@link https://postmovo.com/docs/automate/sdk/reliability#handle-typed-errors}
  */
-export class OpenPostError extends Error {
+export class PostMovoError extends Error {
   /** HTTP status, when the error came from a response. */
   readonly status: number | undefined;
   /** Error category. Inferred from `status` when not given. */
-  readonly code: OpenPostErrorCode;
+  readonly code: PostMovoErrorCode;
   /** Parsed response body or extra context, when available. */
   readonly details: unknown;
   /** Server-requested wait in milliseconds, set on rate limits. */
   readonly retryAfterMs: number | undefined;
 
-  constructor(message: string, options: OpenPostErrorOptions = {}) {
+  constructor(message: string, options: PostMovoErrorOptions = {}) {
     super(message);
-    this.name = "OpenPostError";
+    this.name = "PostMovoError";
     this.status = options.status;
     this.code = options.code ?? inferCode(options.status, options.details);
     this.details = options.details;
@@ -158,7 +158,7 @@ export class OpenPostError extends Error {
   }
 
   /** Retry guidance derived from `code`. */
-  get disposition(): OpenPostRetryDisposition {
+  get disposition(): PostMovoRetryDisposition {
     return dispositionFor(this.code);
   }
 
@@ -166,10 +166,10 @@ export class OpenPostError extends Error {
   toJSON(): {
     name: string;
     message: string;
-    code: OpenPostErrorCode;
+    code: PostMovoErrorCode;
     status: number | undefined;
     retryAfterMs: number | undefined;
-    disposition: OpenPostRetryDisposition;
+    disposition: PostMovoRetryDisposition;
     details: unknown;
   } {
     return {

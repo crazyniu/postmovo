@@ -1,9 +1,9 @@
 {
-  "name": "@getopenpost/sdk",
-  "version": "0.9.0",
-  "description": "Official TypeScript SDK for the OpenPost API. Create publications, manage renditions, upload media, and track publishing jobs.",
+  "name": "@postmovo/sdk",
+  "version": "1.0.0",
+  "description": "Official TypeScript SDK for the PostMovo API. Create publications, manage renditions, upload media, and track publishing jobs.",
   "keywords": [
-    "openpost",
+    "postmovo",
     "publishing",
     "scheduling",
     "sdk",
@@ -12,12 +12,12 @@
   "homepage": "https://postmovo.com",
   "license": "MIT",
   "author": {
-    "name": "OpenPost",
-    "email": "hello@openpo.st"
+    "name": "PostMovo",
+    "url": "https://postmovo.com"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/getopenpost/openpost.git",
+    "url": "git+https://github.com/crazyniu/postmovo.git",
     "directory": "packages/sdk"
   },
   "files": [

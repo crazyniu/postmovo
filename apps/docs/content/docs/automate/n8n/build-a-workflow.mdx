@@ -6,7 +6,7 @@ icon: Workflow
 
 <BeforeYouStart>
 
-- The OpenPost node installed and an **OpenPost API** credential that points at PostMovo, as in [n8n node](/automate/n8n)
+- The PostMovo node installed and a **PostMovo API** credential that points at PostMovo, as in [n8n node](/automate/n8n)
 - An API key with **REST API read and change** access, limited to one workspace
 
 </BeforeYouStart>
@@ -20,7 +20,7 @@ Creating a post does not schedule or publish it. Each step below is one node.
     input item.
   </Step>
   <Step title="Create a draft.">
-    Add the OpenPost node and choose **Post → Create**. Map the workspace, the internal title, the
+    Add the PostMovo node and choose **Post → Create**. Map the workspace, the internal title, the
     content profile, the source text and the accounts from the incoming item. Run it once, then open
     the draft under **Publish → Drafts** in PostMovo and check its channels and text.
   </Step>

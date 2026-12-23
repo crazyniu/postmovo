@@ -1,6 +1,6 @@
 import type { HttpClient, QueryValue } from "../client.js";
 import type { Job, JobStatus, ListJobsQuery, WaitOptions } from "../types.js";
-import { OpenPostError } from "../errors.js";
+import { PostMovoError } from "../errors.js";
 import { resolveWaitOptions } from "../wait.js";
 
 const TERMINAL_JOB_STATUSES: JobStatus[] = ["completed", "failed"];
@@ -31,11 +31,11 @@ export class Jobs {
    * Polls a job until it completes. Never reruns the action that created the job. A scheduled job stays pending until its time, so do not wait on it in a short-lived process.
    * @param options `timeoutMs` (default 120000) and `intervalMs` (default 3000).
    * @returns The completed job.
-   * @throws OpenPostError with code `operation_failed` when the job fails, `timeout` when it is still running at the deadline, or `validation` for invalid options.
+   * @throws PostMovoError with code `operation_failed` when the job fails, `timeout` when it is still running at the deadline, or `validation` for invalid options.
    * @example
-   * const action = await openpost.posts.publishNow(post.id, post.revision);
+   * const action = await postmovo.posts.publishNow(post.id, post.revision);
    * if (action.job_id) {
-   *   const job = await openpost.jobs.wait(action.job_id);
+   *   const job = await postmovo.jobs.wait(action.job_id);
    *   console.log(job.status);
    * }
    * @see {@link https://postmovo.com/docs/automate/sdk/reliability}
@@ -49,7 +49,7 @@ export class Jobs {
         if (job.status === "failed") {
           // Terminal, never retryable: retrying would re-run the operation
           // that created the job.
-          throw new OpenPostError(
+          throw new PostMovoError(
             `Job ${id} failed${job.last_error ? `: ${job.last_error}` : ""}`,
             {
               code: "operation_failed",
@@ -60,7 +60,7 @@ export class Jobs {
         return job;
       }
       if (Date.now() >= deadline) {
-        throw new OpenPostError(`Timed out waiting for job ${id} (still ${job.status})`, {
+        throw new PostMovoError(`Timed out waiting for job ${id} (still ${job.status})`, {
           code: "timeout",
           details: { status: job.status },
         });

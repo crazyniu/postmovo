@@ -975,8 +975,7 @@ export async function generateAgentSurface(projection) {
     await requireSource(page.sourcePath);
     const authored = await readFile(page.sourcePath, "utf8");
     // PostMovo: documentation pages carry its name and lose links to pages it does not publish.
-    const source =
-      projection.surface === "marketing" ? authored : postmovoDocsMarkdown(authored, page.page);
+    const source = projection.surface === "marketing" ? authored : postmovoDocsMarkdown(authored);
     const rendered =
       projection.surface === "marketing"
         ? marketingRepresentation(source, page)

@@ -22,15 +22,15 @@ Some jobs should stay with a person: answering comments, anything about an outag
 
 ## Install the node and add your key
 
-The node is a community package. Inside n8n it is labelled OpenPost, which is the name the package carries. With the PostMovo address in its credential, it works with your PostMovo account.
+The PostMovo node is a community package that you install from inside n8n.
 
 1. In n8n, open Settings, then Community nodes, select Install and enter the package name shown below.
 2. In PostMovo, open Settings, then API, and choose New key. Pick "REST API read and change", limit the key to this workspace only, and name it after the workflow so you can revoke it later.
-3. In n8n, add an "OpenPost API" credential. Set Base URL to `https://app.postmovo.com`, with no `/api` at the end. Paste the key into API Token.
+3. In n8n, add a "PostMovo API" credential. Set Base URL to `https://app.postmovo.com`, with no `/api` at the end. Paste the key into API Token.
 4. Run a test that changes nothing. The package ships a `list-workspaces` example workflow. Import it, select your credential and run it. The output lists the workspaces your key can open.
 
 ```text
-@getopenpost/n8n-nodes-openpost
+@postmovo/n8n-nodes-postmovo
 ```
 
 The node covers these resources: Workspace, Account, Post, Posting Schedule, Media, Social Set and Job. It has no trigger of its own, so a workflow starts from one of n8n's triggers.
@@ -105,10 +105,6 @@ If PostMovo already holds the identical file, the node returns the existing item
 ### Is there a PostMovo trigger node for n8n?
 
 No. The node has actions only. Start a workflow with n8n's Schedule Trigger, Webhook or another trigger, and use the node for the steps that create and schedule posts.
-
-### Why is the node called OpenPost in n8n?
-
-That is the name the community package carries, and n8n shows the package's own labels. Set the credential's Base URL to `https://app.postmovo.com` and it talks to your PostMovo account.
 
 ### Can a workflow publish without anyone looking?
 

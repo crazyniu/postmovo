@@ -7,11 +7,11 @@ icon: ListTree
 <BeforeYouStart>
 
 - A client configured for PostMovo, as in [TypeScript SDK](/automate/sdk#configure-the-client)
-- A workspace ID from `openpost.workspaces.list()`
+- A workspace ID from `postmovo.workspaces.list()`
 
 </BeforeYouStart>
 
-The client includes `workspaces`, `accounts`, `socialSets`, `posts`, `media`, `jobs`, `inbox` and `links`. Every method returns a promise. Types are exported from `@getopenpost/sdk`. A `Post` is a post and a `PostVariant` is its version for one channel. Request and response fields such as `renditions` and `publication_id` keep the names of the HTTP API.
+The client includes `workspaces`, `accounts`, `socialSets`, `posts`, `media`, `jobs`, `inbox` and `links`. Every method returns a promise. Types are exported from `@postmovo/sdk`. A `Post` is a post and a `PostVariant` is its version for one channel. Request and response fields such as `renditions` and `publication_id` keep the names of the HTTP API.
 
 <Callout type="note" title="Revisions">
   Methods that change or act on a post take `expectedRevision`, the `revision` you last read. An old
@@ -26,7 +26,7 @@ The client includes `workspaces`, `accounts`, `socialSets`, `posts`, `media`, `j
 | `create(name)` | Create a workspace (Team plan) | `Promise<Workspace>`   |
 
 ```ts
-const [workspace] = await openpost.workspaces.list();
+const [workspace] = await postmovo.workspaces.list();
 ```
 
 ## accounts
@@ -74,15 +74,15 @@ The API calls a channel group a social set. You manage groups in the app under *
 All of these return a promise. `PostAction` carries `message`, and `job_id` and `revision` when present. `wait` options are `timeoutMs` (default 120 000) and `intervalMs` (default 3 000); it throws a `timeout` error when the time runs out.
 
 ```ts
-const draft = await openpost.posts.create({
-  workspace_id: openpost.workspaceId(),
+const draft = await postmovo.posts.create({
+  workspace_id: postmovo.workspaceId(),
   title: "Version 2.4",
   content_profile: "short_text",
   source_text: "Version 2.4 is out. Imports now check every row before saving.",
   social_account_ids: ["ACCOUNT_ID"],
 });
-await openpost.posts.validate(draft.id, { throwOnInvalid: true });
-const action = await openpost.posts.publishNow(draft.id, draft.revision);
+await postmovo.posts.validate(draft.id, { throwOnInvalid: true });
+const action = await postmovo.posts.publishNow(draft.id, draft.revision);
 ```
 
 Replace `ACCOUNT_ID` with an ID from `accounts.list()`. A `content_profile` is one of `short_text`, `thread`, `link_share`, `image_post`, `carousel`, `story`, `short_video` or `long_video`. See [Schedule posts with the SDK](/automate/sdk/posts) for media, YouTube videos and a version for each channel.
@@ -128,7 +128,7 @@ A `Job` has `status` of `pending`, `processing`, `completed`, or `failed`, plus 
 
 ## links
 
-Use `openpost.links` to create short links and read their clicks. Creating a link leaves existing posts unchanged.
+Use `postmovo.links` to create short links and read their clicks. Creating a link leaves existing posts unchanged.
 
 | Method                                        | Result                                                                                                                       |
 | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
@@ -143,11 +143,11 @@ Use `openpost.links` to create short links and read their clicks. Creating a lin
 
 | Export                             | Purpose                                                                 |
 | ---------------------------------- | ----------------------------------------------------------------------- |
-| `openpost.workspaceId(override?)`  | The default workspace ID, or a `missing_config` error                   |
-| `OpenPostError`                    | Error with `code`, `status`, `retryAfterMs`, `retryable`, `disposition` |
+| `postmovo.workspaceId(override?)`  | The default workspace ID, or a `missing_config` error                   |
+| `PostMovoError`                    | Error with `code`, `status`, `retryAfterMs`, `retryable`, `disposition` |
 | `describeVariant`, `summarizePost` | Turn variants into `published`, `failed`, or `unknown` outcomes         |
 | `iterateOffsetPages`               | Walk an offset-paged list with page and item limits                     |
-| `@getopenpost/sdk/testing`         | `MockOpenPost` with scripted outcomes for tests                         |
+| `@postmovo/sdk/testing`         | `MockPostMovo` with scripted outcomes for tests                         |
 
 ## Not in the SDK
 

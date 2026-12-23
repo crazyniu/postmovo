@@ -57,7 +57,7 @@ export class Links {
 
   /**
    * Replaces every editable field, so include the values to keep. A locked link keeps its destinations.
-   * @throws OpenPostError with code `conflict` when `revision` is stale.
+   * @throws PostMovoError with code `conflict` when `revision` is stale.
    */
   async update(
     workspaceId: string,

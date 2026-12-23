@@ -1,7 +1,7 @@
 import type { IDataObject, IHttpRequestOptions, INodeParameterResourceLocator } from "n8n-workflow";
 
 import { generatedActionRequestMappers } from "./generated/requestMappers";
-import { openPostApiUrl } from "../transport/url";
+import { postMovoApiUrl } from "../transport/url";
 
 type GeneratedMapper = (typeof generatedActionRequestMappers)[number];
 type RequestField = { name: string; apiName: string; location: string };
@@ -10,7 +10,7 @@ export type ParameterReader = {
   get(name: string, fallback?: unknown): unknown;
 };
 
-export type BuiltOpenPostRequest = {
+export type BuiltPostMovoRequest = {
   options: IHttpRequestOptions;
   mapper: GeneratedMapper;
 };
@@ -19,11 +19,11 @@ export function findRequestMapper(resource: string, operation: string): Generate
   const mapper = generatedActionRequestMappers.find(
     (item) => item.actionKey === `${resource}.${operation}`,
   );
-  if (!mapper) throw new Error(`Unsupported OpenPost action ${resource}.${operation}.`);
+  if (!mapper) throw new Error(`Unsupported PostMovo action ${resource}.${operation}.`);
   return mapper;
 }
 
-export function buildOpenPostRequest(input: {
+export function buildPostMovoRequest(input: {
   baseUrl: string;
   mapper: GeneratedMapper;
   parameters: ParameterReader;
@@ -31,7 +31,7 @@ export function buildOpenPostRequest(input: {
   executionId: string;
   cursor?: string;
   offset?: number;
-}): BuiltOpenPostRequest {
+}): BuiltPostMovoRequest {
   const qs: IDataObject = {};
   const body: IDataObject = {};
   let apiPath: string = input.mapper.path;
@@ -90,7 +90,7 @@ export function buildOpenPostRequest(input: {
 
   const options: IHttpRequestOptions = {
     method: input.mapper.method as IHttpRequestOptions["method"],
-    url: openPostApiUrl(input.baseUrl, apiPath),
+    url: postMovoApiUrl(input.baseUrl, apiPath),
     qs,
     headers,
     json: true,
@@ -138,7 +138,7 @@ export function resultTotal(body: unknown, totalPath = "total"): number | undefi
   return Number.isFinite(total) && total >= 0 ? total : undefined;
 }
 
-export function shouldRetryOpenPost(input: {
+export function shouldRetryPostMovo(input: {
   method: string;
   statusCode?: number;
   error?: unknown;

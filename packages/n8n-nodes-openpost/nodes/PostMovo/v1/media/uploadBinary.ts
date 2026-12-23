@@ -5,8 +5,8 @@ import type {
   IN8nHttpFullResponse,
 } from "n8n-workflow";
 
-import { openPostApiRequest } from "../transport/openPostApiRequest";
-import { openPostApiUrl } from "../transport/url";
+import { postMovoApiRequest } from "../transport/postMovoApiRequest";
+import { postMovoApiUrl } from "../transport/url";
 
 export type BinaryUploadInput = {
   baseUrl: string;
@@ -35,7 +35,7 @@ export async function uploadBinaryMedia(
     input.itemIndex,
     input.binaryPropertyName,
   );
-  const filename = input.fileName || binary.fileName || "openpost-upload";
+  const filename = input.fileName || binary.fileName || "postmovo-upload";
   const mimeType = input.mimeType || binary.mimeType || "application/octet-stream";
   const sessionBody: IDataObject = {
     workspace_id: input.workspaceId,
@@ -48,11 +48,11 @@ export async function uploadBinaryMedia(
   };
   if (input.altText) sessionBody.alt_text = input.altText;
 
-  const session = await openPostApiRequest(
+  const session = await postMovoApiRequest(
     context,
     {
       method: "POST",
-      url: openPostApiUrl(input.baseUrl, "/media/upload-session"),
+      url: postMovoApiUrl(input.baseUrl, "/media/upload-session"),
       headers: {
         Accept: "application/json",
         "Idempotency-Key": input.idempotencyKey,
@@ -68,16 +68,16 @@ export async function uploadBinaryMedia(
   if (sessionBodyResult.deduped) return sessionBodyResult;
 
   const upload = sessionBodyResult.upload;
-  if (!upload?.url) throw new Error("OpenPost did not return an upload target.");
+  if (!upload?.url) throw new Error("PostMovo did not return an upload target.");
 
   const completePath =
     sessionBodyResult.complete_url ||
     `/media/upload-session/${encodeURIComponent(sessionBodyResult.media_id)}/complete`;
   const completeUrl = completePath.startsWith("http")
     ? completePath
-    : openPostApiUrl(input.baseUrl, completePath.replace(/^\/api\/v1/, ""));
+    : postMovoApiUrl(input.baseUrl, completePath.replace(/^\/api\/v1/, ""));
   const parsedCompleteUrl = new URL(completeUrl);
-  const apiOrigin = new URL(openPostApiUrl(input.baseUrl, "/")).origin;
+  const apiOrigin = new URL(postMovoApiUrl(input.baseUrl, "/")).origin;
   if (
     parsedCompleteUrl.origin !== apiOrigin ||
     parsedCompleteUrl.username ||
@@ -87,26 +87,26 @@ export async function uploadBinaryMedia(
     parsedCompleteUrl.search ||
     parsedCompleteUrl.hash
   ) {
-    throw new Error("OpenPost returned an invalid upload completion URL.");
+    throw new Error("PostMovo returned an invalid upload completion URL.");
   }
 
-  // Local storage returns a path on the OpenPost origin, which needs the API
+  // Local storage returns a path on the PostMovo origin, which needs the API
   // token; storage presigned URLs are absolute and must not receive it.
   const uploadUrl = new URL(upload.url, apiOrigin);
-  const uploadsToOpenPost = uploadUrl.origin === apiOrigin;
+  const uploadsToPostMovo = uploadUrl.origin === apiOrigin;
   const uploadOptions: IHttpRequestOptions = {
     method: (upload.method || "PUT") as IHttpRequestOptions["method"],
-    url: uploadsToOpenPost ? uploadUrl.href : upload.url,
+    url: uploadsToPostMovo ? uploadUrl.href : upload.url,
     headers: upload.headers ?? {},
     body: buffer,
     returnFullResponse: true,
     json: false,
     sendCredentialsOnCrossOriginRedirect: false,
   };
-  if (uploadsToOpenPost) await openPostApiRequest(context, uploadOptions);
+  if (uploadsToPostMovo) await postMovoApiRequest(context, uploadOptions);
   else await context.helpers.httpRequest(uploadOptions);
 
-  const complete = (await openPostApiRequest(
+  const complete = (await postMovoApiRequest(
     context,
     {
       method: "POST",

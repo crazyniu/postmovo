@@ -20,8 +20,8 @@ const generatedPaths = [
   "packages/api-contract/src/schema.d.ts",
   "apps/docs/content/docs/automate/cli/reference.mdx",
   "packages/n8n-nodes-openpost/generated/selectedContract.ts",
-  "packages/n8n-nodes-openpost/nodes/OpenPost/v1/actions/generated/requestMappers.ts",
-  "packages/n8n-nodes-openpost/nodes/OpenPost/v1/descriptions/generated/descriptions.ts",
+  "packages/n8n-nodes-openpost/nodes/PostMovo/v1/actions/generated/requestMappers.ts",
+  "packages/n8n-nodes-openpost/nodes/PostMovo/v1/descriptions/generated/descriptions.ts",
   "packages/n8n-nodes-openpost/docs/selected-contract-report.md",
 ];
 
