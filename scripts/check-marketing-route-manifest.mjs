@@ -52,6 +52,12 @@ export function translatedPagePattern(pattern) {
   return pattern.replace(language, "") || "/";
 }
 
+// PostMovo: `<list>/page/[page]` goes on with a long list (the blog and its topics). It owns no
+// manifest entry either: it takes the facts of its list, see `splitMarketingListPage`.
+export function continuedListPattern(pattern) {
+  return pattern.endsWith("/page/[page]") ? pattern.slice(0, -"/page/[page]".length) : undefined;
+}
+
 export async function validateMarketingRouteManifest({
   root = repositoryRoot,
   manifest = marketingRouteManifest,
@@ -60,7 +66,10 @@ export async function validateMarketingRouteManifest({
   const routesDirectory = path.join(root, "apps/marketing/src/routes");
   const pageComponents = await listPageComponents(routesDirectory);
   const allPatterns = pageComponents.map((page) => marketingPagePattern(routesDirectory, page));
-  const patterns = allPatterns.filter((pattern) => translatedPagePattern(pattern) === undefined);
+  const englishPatterns = allPatterns.filter(
+    (pattern) => translatedPagePattern(pattern) === undefined,
+  );
+  const patterns = englishPatterns.filter((pattern) => continuedListPattern(pattern) === undefined);
   const manifestPaths = manifest.map((entry) => entry.path);
   const manifestPathSet = new Set(manifestPaths);
 
@@ -76,6 +85,13 @@ export async function validateMarketingRouteManifest({
     }
     if (!pattern.includes("[") && !manifestPathSet.has(pattern)) {
       problems.push(`${pattern} is missing its exact canonical manifest entry`);
+    }
+  }
+
+  for (const pattern of englishPatterns) {
+    const list = continuedListPattern(pattern);
+    if (list !== undefined && !patterns.includes(list)) {
+      problems.push(`${pattern} continues ${list}, which has no page`);
     }
   }
 

@@ -4,6 +4,7 @@ import test from "node:test";
 import { marketingRouteManifest } from "../packages/social-images/src/index.js";
 
 import {
+  continuedListPattern,
   marketingPagePattern,
   routePatternRegex,
   translatedPagePattern,
@@ -35,6 +36,16 @@ test("a page under a language segment translates the English page of the same pa
   assert.equal(translatedPagePattern("/[lang=locale]/channels/[slug]"), "/channels/[slug]");
   assert.equal(translatedPagePattern("/tools/[slug]"), undefined);
   assert.equal(translatedPagePattern("/pricing"), undefined);
+});
+
+test("a further page of a list belongs to the list", () => {
+  assert.equal(continuedListPattern("/blog/page/[page]"), "/blog");
+  assert.equal(continuedListPattern("/blog/topic/[topic]/page/[page]"), "/blog/topic/[topic]");
+  assert.equal(continuedListPattern("/blog/[slug]"), undefined);
+});
+
+test("the shipped pages and the manifest agree", async () => {
+  assert.deepEqual(await validateMarketingRouteManifest(), []);
 });
 
 test("a translated page needs its English page in the manifest", async () => {

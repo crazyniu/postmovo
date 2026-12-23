@@ -10,7 +10,6 @@ import (
 	"math"
 	"regexp"
 	"sort"
-	"strconv"
 	"strings"
 	"unicode/utf8"
 
@@ -25,8 +24,6 @@ const (
 	maxDecisionCriteriaTextRunes = 1000
 	minDecisionChoiceOptions     = 2
 	maxDecisionChoiceOptions     = 255
-	minDecisionScoreLevels       = 2
-	maxDecisionScoreLevels       = 10
 	decisionProbabilitySumMin    = 0.99
 	decisionProbabilitySumMax    = 1.01
 )
@@ -76,7 +73,6 @@ type QuestionKind string
 const (
 	QuestionNoul   QuestionKind = "noul"
 	QuestionChoice QuestionKind = "choice"
-	QuestionScore  QuestionKind = "score"
 )
 
 // BinaryCriteria supplies optional true/false anchor descriptions for a noul question.
@@ -91,7 +87,6 @@ type Question struct {
 	Instructions string
 	Criteria     *BinaryCriteria
 	Options      map[string]string
-	Levels       []string
 }
 
 // NoulQuestion builds a binary yes/no probability question.
@@ -102,11 +97,6 @@ func NoulQuestion(instructions string, criteria *BinaryCriteria) Question {
 // ChoiceQuestion builds a mutually exclusive classification/routing question.
 func ChoiceQuestion(instructions string, options map[string]string) Question {
 	return Question{Kind: QuestionChoice, Instructions: instructions, Options: options}
-}
-
-// ScoreQuestion builds an ordered rubric scoring question over 2..10 levels.
-func ScoreQuestion(instructions string, levels []string) Question {
-	return Question{Kind: QuestionScore, Instructions: instructions, Levels: levels}
 }
 
 // EvaluationRequest evaluates a map of named questions against one JSON state payload.
@@ -185,9 +175,7 @@ type Answer struct {
 	Refused       bool
 	Probability   *float64
 	Choice        string
-	Score         *float64
 	Probabilities map[string]float64
-	Legend        map[string]string
 	Confidence    *float64
 }
 
@@ -251,18 +239,6 @@ func (r EvaluationResult) Choice(key string) (Answer, error) {
 	}
 	if answer.Kind != QuestionChoice {
 		return Answer{}, fmt.Errorf("%w: answer %q has kind %q, want %q", ErrInvalidDecisionResponse, key, answer.Kind, QuestionChoice)
-	}
-	return answer, nil
-}
-
-// Score returns the validated Answer for a named score question.
-func (r EvaluationResult) Score(key string) (Answer, error) {
-	answer, ok := r.Answers[key]
-	if !ok {
-		return Answer{}, fmt.Errorf("%w: missing answer %q", ErrInvalidDecisionResponse, key)
-	}
-	if answer.Kind != QuestionScore {
-		return Answer{}, fmt.Errorf("%w: answer %q has kind %q, want %q", ErrInvalidDecisionResponse, key, answer.Kind, QuestionScore)
 	}
 	return answer, nil
 }
@@ -351,8 +327,6 @@ func (o *OpenRouter) evaluateNativeDecisions(ctx context.Context, request Evalua
 			}
 		case QuestionChoice:
 			wire["criteria"] = question.Options
-		case QuestionScore:
-			wire["criteria"] = question.Levels
 		}
 		questions[id] = wire
 	}
@@ -503,8 +477,6 @@ func parseTypedAnswerFields(id string, question Question, fields map[string]json
 		return parseNoulAnswerFields(id, fields, noulField)
 	case QuestionChoice:
 		return parseChoiceAnswerFields(id, question, fields)
-	case QuestionScore:
-		return parseScoreAnswerFields(id, question, fields)
 	default:
 		return Answer{}, fmt.Errorf("%w: unsupported question kind %q", ErrInvalidDecisionRequest, question.Kind)
 	}
@@ -541,30 +513,6 @@ func parseChoiceAnswerFields(id string, question Question, fields map[string]jso
 		return Answer{}, fmt.Errorf("%w: choice answer %q invalid confidence: %v", ErrInvalidDecisionResponse, id, err)
 	}
 	return validateChoiceAnswer(id, question, chosen, probs, conf)
-}
-
-func parseScoreAnswerFields(id string, question Question, fields map[string]json.RawMessage) (Answer, error) {
-	scoreRaw, ok := fields["score"]
-	if !ok {
-		return Answer{}, fmt.Errorf("%w: score answer %q missing score", ErrInvalidDecisionResponse, id)
-	}
-	var score *float64
-	if err := json.Unmarshal(scoreRaw, &score); err != nil || score == nil {
-		return Answer{}, fmt.Errorf("%w: score answer %q invalid score", ErrInvalidDecisionResponse, id)
-	}
-	probs, err := decodeOptionalMap[float64](fields["probabilities"])
-	if err != nil {
-		return Answer{}, fmt.Errorf("%w: score answer %q invalid probabilities: %v", ErrInvalidDecisionResponse, id, err)
-	}
-	legend, err := decodeOptionalMap[string](fields["legend"])
-	if err != nil {
-		return Answer{}, fmt.Errorf("%w: score answer %q invalid legend: %v", ErrInvalidDecisionResponse, id, err)
-	}
-	conf, err := decodeOptionalProbability(fields["confidence"])
-	if err != nil {
-		return Answer{}, fmt.Errorf("%w: score answer %q invalid confidence: %v", ErrInvalidDecisionResponse, id, err)
-	}
-	return validateScoreAnswer(id, question, *score, probs, legend, conf)
 }
 
 func (o *OpenRouter) evaluateWithStructuredChat(ctx context.Context, request EvaluationRequest) (EvaluationResult, error) {
@@ -632,11 +580,6 @@ func buildStructuredChatDecisionPrompt(questions map[string]Question) string {
 			for _, k := range optKeys {
 				fmt.Fprintf(&b, "  - %s: %s\n", k, q.Options[k])
 			}
-		case QuestionScore:
-			fmt.Fprintf(&b, "  Ordered levels (return a score between 0 and %d):\n", len(q.Levels)-1)
-			for i, desc := range q.Levels {
-				fmt.Fprintf(&b, "  - %d: %s\n", i, desc)
-			}
 		}
 	}
 	return strings.TrimSpace(b.String())
@@ -688,17 +631,6 @@ func buildStructuredChatDecisionSchema(questions map[string]Question) map[string
 				"additionalProperties": false,
 				"required":             required,
 				"properties":           choiceProps,
-			}
-		case QuestionScore:
-			props[id] = map[string]any{
-				"type":                 "object",
-				"additionalProperties": false,
-				"required":             []string{"refused", "score", "confidence"},
-				"properties": map[string]any{
-					"refused":    map[string]any{"type": "boolean"},
-					"score":      map[string]any{"type": "number", "minimum": 0, "maximum": len(q.Levels) - 1},
-					"confidence": map[string]any{"type": "number", "minimum": 0, "maximum": 1},
-				},
 			}
 		}
 	}
@@ -800,16 +732,14 @@ func validateQuestion(id string, q Question) (Question, error) {
 		return validateNoulQuestion(id, instructions, q)
 	case QuestionChoice:
 		return validateChoiceQuestion(id, instructions, q)
-	case QuestionScore:
-		return validateScoreQuestion(id, instructions, q)
 	default:
 		return Question{}, fmt.Errorf("%w: question %q has unsupported kind %q", ErrInvalidDecisionRequest, id, q.Kind)
 	}
 }
 
 func validateNoulQuestion(id, instructions string, q Question) (Question, error) {
-	if len(q.Options) > 0 || len(q.Levels) > 0 {
-		return Question{}, fmt.Errorf("%w: noul question %q cannot set options or levels", ErrInvalidDecisionRequest, id)
+	if len(q.Options) > 0 {
+		return Question{}, fmt.Errorf("%w: noul question %q cannot set options", ErrInvalidDecisionRequest, id)
 	}
 	var criteria *BinaryCriteria
 	if q.Criteria != nil {
@@ -824,8 +754,8 @@ func validateNoulQuestion(id, instructions string, q Question) (Question, error)
 }
 
 func validateChoiceQuestion(id, instructions string, q Question) (Question, error) {
-	if q.Criteria != nil || len(q.Levels) > 0 {
-		return Question{}, fmt.Errorf("%w: choice question %q cannot set binary criteria or levels", ErrInvalidDecisionRequest, id)
+	if q.Criteria != nil {
+		return Question{}, fmt.Errorf("%w: choice question %q cannot set binary criteria", ErrInvalidDecisionRequest, id)
 	}
 	if len(q.Options) < minDecisionChoiceOptions || len(q.Options) > maxDecisionChoiceOptions {
 		return Question{}, fmt.Errorf("%w: choice question %q requires %d-%d options", ErrInvalidDecisionRequest, id, minDecisionChoiceOptions, maxDecisionChoiceOptions)
@@ -842,24 +772,6 @@ func validateChoiceQuestion(id, instructions string, q Question) (Question, erro
 		options[optID] = trimmed
 	}
 	return Question{Kind: QuestionChoice, Instructions: instructions, Options: options}, nil
-}
-
-func validateScoreQuestion(id, instructions string, q Question) (Question, error) {
-	if q.Criteria != nil || len(q.Options) > 0 {
-		return Question{}, fmt.Errorf("%w: score question %q cannot set binary criteria or options", ErrInvalidDecisionRequest, id)
-	}
-	if len(q.Levels) < minDecisionScoreLevels || len(q.Levels) > maxDecisionScoreLevels {
-		return Question{}, fmt.Errorf("%w: score question %q requires %d-%d levels", ErrInvalidDecisionRequest, id, minDecisionScoreLevels, maxDecisionScoreLevels)
-	}
-	levels := make([]string, len(q.Levels))
-	for i, desc := range q.Levels {
-		trimmed := strings.TrimSpace(desc)
-		if trimmed == "" || utf8.RuneCountInString(trimmed) > maxDecisionCriteriaTextRunes {
-			return Question{}, fmt.Errorf("%w: score question %q level %d description is invalid", ErrInvalidDecisionRequest, id, i)
-		}
-		levels[i] = trimmed
-	}
-	return Question{Kind: QuestionScore, Instructions: instructions, Levels: levels}, nil
 }
 
 func validateChoiceAnswer(id string, question Question, chosen string, probs map[string]float64, confidence *float64) (Answer, error) {
@@ -897,70 +809,6 @@ func validateChoiceAnswer(id string, question Question, chosen string, probs map
 		Probabilities: probs,
 		Confidence:    confidence,
 	}, nil
-}
-
-func validateScoreAnswer(id string, question Question, score float64, probs map[string]float64, legend map[string]string, confidence *float64) (Answer, error) {
-	maxLevel := float64(len(question.Levels) - 1)
-	if math.IsNaN(score) || math.IsInf(score, 0) || score < 0 || score > maxLevel {
-		return Answer{}, fmt.Errorf("%w: score answer %q value %v is outside [0, %v]", ErrInvalidDecisionResponse, id, score, maxLevel)
-	}
-	expectedKeys := make(map[string]string, len(question.Levels))
-	for i, desc := range question.Levels {
-		expectedKeys[strconv.Itoa(i)] = desc
-	}
-	if err := validateScoreProbabilities(id, expectedKeys, probs); err != nil {
-		return Answer{}, err
-	}
-	if err := validateScoreLegend(id, expectedKeys, legend); err != nil {
-		return Answer{}, err
-	}
-	s := score
-	return Answer{
-		Kind:          QuestionScore,
-		Score:         &s,
-		Probabilities: probs,
-		Legend:        legend,
-		Confidence:    confidence,
-	}, nil
-}
-
-func validateScoreProbabilities(id string, expectedKeys map[string]string, probs map[string]float64) error {
-	if probs == nil {
-		return nil
-	}
-	if len(probs) != len(expectedKeys) {
-		return fmt.Errorf("%w: score answer %q probabilities count does not match levels", ErrInvalidDecisionResponse, id)
-	}
-	sum := 0.0
-	for key, p := range probs {
-		if _, ok := expectedKeys[key]; !ok {
-			return fmt.Errorf("%w: score answer %q probability has unknown level %q", ErrInvalidDecisionResponse, id, key)
-		}
-		if !validProbability(p) {
-			return fmt.Errorf("%w: score answer %q probability for level %q is out of range", ErrInvalidDecisionResponse, id, key)
-		}
-		sum += p
-	}
-	if sum < decisionProbabilitySumMin || sum > decisionProbabilitySumMax {
-		return fmt.Errorf("%w: score answer %q probabilities sum to %.4f", ErrInvalidDecisionResponse, id, sum)
-	}
-	return nil
-}
-
-func validateScoreLegend(id string, expectedKeys map[string]string, legend map[string]string) error {
-	if legend == nil {
-		return nil
-	}
-	if len(legend) != len(expectedKeys) {
-		return fmt.Errorf("%w: score answer %q legend count does not match levels", ErrInvalidDecisionResponse, id)
-	}
-	for key, desc := range legend {
-		expected, ok := expectedKeys[key]
-		if !ok || strings.TrimSpace(desc) != expected {
-			return fmt.Errorf("%w: score answer %q legend mismatch at level %q", ErrInvalidDecisionResponse, id, key)
-		}
-	}
-	return nil
 }
 
 func decodeJSONObjectNoDuplicates(raw []byte) (map[string]json.RawMessage, error) {

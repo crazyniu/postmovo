@@ -40,7 +40,7 @@ func openRouterConfigs(cfg *config.Config) (ai.OpenRouterConfig, ai.OpenRouterCo
 // It returns ok=false when decisions are disabled, no AI key is configured, or
 // no decision model is set.
 func openRouterDecisionConfig(cfg *config.Config) (ai.OpenRouterConfig, bool) {
-	if strings.TrimSpace(cfg.AIAPIKey) == "" || !cfg.DecisionAIEnabled || cfg.EffectiveDecisionModel() == "" {
+	if strings.TrimSpace(cfg.AIAPIKey) == "" || !cfg.DecisionAIEnabled || cfg.DecisionModel == "" {
 		return ai.OpenRouterConfig{}, false
 	}
 	return ai.OpenRouterConfig{

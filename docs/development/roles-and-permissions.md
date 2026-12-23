@@ -21,7 +21,7 @@ Organization roles do not open a workspace on their own. Every workspace action 
 | `LevelEdit`                 | yes   | yes    | no       | no                     | no     |
 | `LevelAdminister`           | yes   | no     | no       | no                     | no     |
 
-A review-only approver is an approver in a workspace with `approver_review_only` set. See [Client reviews and series](client-reviews-and-series.md#review-only-approver-access).
+A review-only approver is an approver in a workspace with `approver_review_only` set. See [Approvals](approvals.md#review-only-approvers).
 
 ## Capability matrix
 

@@ -9,6 +9,13 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+var knownRoles = []string{
+	models.WorkspaceRoleAdmin,
+	models.WorkspaceRoleEditor,
+	models.WorkspaceRoleApprover,
+	models.WorkspaceRoleViewer,
+}
+
 // allLevels is every level the package defines. TestReviewOnlyAuthorizeMatrix
 // asserts a cell for each, so a level added here without a row fails the test.
 var allLevels = []Level{LevelRead, LevelReview, LevelConnect, LevelApprove, LevelEdit, LevelAdminister}

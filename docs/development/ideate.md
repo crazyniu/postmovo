@@ -1,76 +1,30 @@
-# Ideate
+# Writing posts with AI
 
-Ideate turns one source idea into four complete alternatives. The author compares actual posts, edits text or visual fields, switches account previews, and chooses one to create a draft. It does not publish automatically.
+The builder (`services/publicationbuilder`, web in `lib/post-builder` and `components/post-builder`) turns one idea into four complete alternatives, or into a series of up to three complementary posts. The author compares, edits and picks one; that creates a draft. It never publishes.
 
-## Create and Scratchpad
+## Flow
 
-`/create` shows the ideas board and gallery over Scratchpad items. A build link with `?build=` opens the stored alternatives in the dialog. The shell keeps generation alive when the dialog closes.
+- `/create` lists ideas (Scratchpad items) with their notes, sources and proposed text. An idea alone creates no post. When an alternative is chosen, the builder links its draft to the idea at the revision it read; on a conflict the draft and the newer note both stay.
+- `workspace-shell.svelte` mounts one lazy `ideate-host`. A build keeps running on the server when the dialog closes, and `/create?build=` opens it again. The browser keeps the input, the idempotency key and unsaved edits for the session; the stored build is authoritative.
+- Attachments are private context until the author allows each one to appear in a post.
+- Choosing an alternative saves only its own pictures to the library and creates the post with a version per channel. `option_commit.go` checks the edits, sources, media ownership and readiness first; a second, competing choice cannot replace the first.
+- A required picture or video is stored on the first segment as `settings.attachment_requirement`. It blocks scheduling until a file of that type is attached, or until the author reviews the text without it.
 
-Workspace editors share notes, attributed sources and proposed copy through `/scratchpad`. A planning date is a calendar day in the workspace, independent of delivery. The planner applies revisions atomically and can reverse a change using the revisions it receives. A note or plan alone creates no publication. The manual handoff creates one draft from `draft_text` in the same transaction that links it. After an option is selected, the builder links its draft back to the original item at the expected revision. A conflict preserves the draft and the newer note separately.
+## Generation
 
-Adapt takes a structural cue from the saved excerpt. Only the author's own words, chosen voice and explicitly selected context go to the builder. MCP clients can read the brief with `get_writing_context` even with server AI disabled. Saved examples from other authors stay separate from the author's approved voice examples and corrections.
+`options.go` owns the four alternatives (`option_count: 4`; without it the older single build runs), `series.go` the series (`series_count`, not together with `option_count`). A series plan creates no posts; each child is its own build with an ID fixed before it is queued, so a retry reuses it, and it works from the source as it was at planning time.
 
-## Product flow
+1. Take one snapshot of source, voice and what each channel allows, including every format that shares an output such as `x.post`.
+2. Plan the treatments. All four may be plain text; there is no quota of formats.
+3. Write text and visuals together. Fixed choices of the author go in as input and are never generated.
+4. Validate count, channels, limits, sources, media and distinct content. Invalid output is repaired at most once per stage within the deadline of 180 seconds.
+5. The decision model (`OPENPOST_DECISION_MODEL`) looks for contradictions, invented evidence and ignored choices; from 0.90 a finding goes to the writer. If the model refuses or is missing, the generative review alone decides. Then one review compares the alternatives, with one rewrite at most.
 
-### Interface contract
+A failed build says so and offers a retry; the job itself retries once before that. There are no partial results. `go test -v ./internal/services/publicationbuilder -run TestSingleBuildReviewFixtures` runs the scripted comparison of the review steps.
 
-This is a code-led Operate extension of the incumbent orange-brown Dither Workspace interface, using existing tokens and shared controls. No new visual world is introduced.
+## Voice and honesty
 
-- **Thesis:** one idea becomes four actual posts; an explicit choice creates a draft.
-- **First viewport:** labelled idea field, Attach, destination selector, Context disclosure, and Give me four posts. Explain the disabled action when no account is selected.
-- **Signature interaction:** switching accounts changes all four native previews together. Choosing one saves its editable visual and opens the draft composer.
-- **Motion:** inherit restrained shared-control feedback and reduced-motion behavior, with no decorative or entrance animation.
-- **User state:** preserve authored text and visual fields across reload. Draft selection and publication remain separate actions.
-
-The entry screen has one idea field, optional attachments, the existing Social Set control, and **Give me four posts**. Links, source notes, and explicit direction sit behind **Context**. Attachments start as private generation context; the author explicitly permits each asset to appear in a post.
-
-Results collapse the input into a short source summary. Four cards show native previews through `@openpost/social-preview`. Switching the account changes all four previews. Inline text edits and existing visual-field editors save to the durable build with its expected revision. Reloading restores the idea, attachments, account selection, context, and edited alternatives.
-
-There is no format quota. All four may be text when media would weaken the idea. Other supported treatments are an existing publishable source asset, a filled meme, a filled messages/group-chat/receipt/status-page document, or a required image/video upload. A visual may have an empty caption where the destination permits it.
-
-**Use this post** saves only the selected generated visuals to the Workspace media library, retains editable recipes, and creates the canonical Publication and account Renditions. The composer retains its existing conflict review and undo behavior when applying a build to an open post.
-
-## Generation and model roles
-
-`publicationbuilder/options.go` owns the four-alternative path. `option_count: 4` selects it; omitted or zero preserves existing single-build behavior and persisted results.
-
-1. Resolve one source, voice, and account-capability snapshot.
-2. Plan four treatments using a compact semantic index of the complete meme catalogue and supported screenshot families. Preserve explicit author direction.
-3. Load full metadata and blank images for selected meme templates. Generate captions and visual documents together, using source attachments as multimodal context.
-4. Validate exact count, known accounts, native output limits, source references, publishability, compatible media, document structure, caption slots, and distinct authored content. One repair is allowed per generation stage within the build deadline.
-5. Check concrete consistency with the configured decision model when available. Compare all four alternatives in one generative review for voice, caption/visual fit, and meaningfully different payoffs. Return actionable feedback for the bounded writer repair. Recheck structural and concrete consistency after that rewrite; do not start another subjective critique cycle.
-
-The decision model (`OPENPOST_DECISION_MODEL`) answers independent questions in one `ai.Evaluator` request per structurally valid set. It checks contradictions, invented evidence, conflicts with explicit author choices, appropriation of another author's experience and, for generated visuals, reversed roles. Author assertions need no external proof. Obvious parody and metaphor are valid. A probability of at least 0.90 sends the named defects to the writer within its existing repair budget. A refusal abstains on that question. An unavailable evaluator leaves the generative review in place. Shared accounting records each decision attempt.
-
-Single builds pass these findings to the full reviewer. The build trace records decision outcomes, per-call latency and usage, and the first validated reviewer verdict. A clean decision followed by a rejection warrants inspection because the reviewer also checks editorial concerns. Before skipping any review, compare total provider cost, p50 and p95 end-to-end latency, repair rate and missed labeled defects against reviewer-only builds. Run `go test -v ./internal/services/publicationbuilder -run TestSingleBuildReviewFixtures` from `apps/server` for the offline comparison. Its scripted answers exercise the threshold and repair path. Live recall and savings remain unmeasured.
-
-Each generation attempt has a 180-second deadline. The existing durable build job may retry a failed attempt once. Readers keep polling while that job remains runnable, instead of presenting a terminal failure prematurely. This version returns four validated options together, or a terminal failed build with explicit retry. It does not promise partial results or per-option AI regeneration. Individual visual rendering can be retried without regenerating the posts.
-
-Account capability snapshots include all authoring shapes sharing the native output key. A text post and an image post may both use `x.post` or `linkedin.post`; retaining only the first catalogue entry would incorrectly remove memes and screenshot templates from generation. Native publication validation still checks the chosen output's actual attachment shape.
-
-Standalone meme suggestions use the same complete semantic routing index. Selection sees meanings and mechanisms; caption writing sees only the selected full template metadata and blank images. Optional overlays can remain unused. Catalogue annotations help route the joke but are not proof that every template is interpreted correctly.
-
-## Voice ownership
-
-The builder writes in the Workspace's default voice profile, unless the account has an assignment or the build names a profile. Nothing in the product edits profiles any more: a new Workspace gets a neutral default, and profiles saved earlier keep working for generation and for the MCP `get_writing_context` tool. Ordinary post edits do not train a profile.
-
-## Missing assets and publication readiness
-
-The first rendition segment stores `settings.attachment_requirement` with a typed image or video requirement and brief. It survives draft creation, composer hydration, and saving. Capability validation blocks scheduling and delivery until a ready asset of the matching type is attached. A video requirement cannot be satisfied by an image.
-
-The author may remove a requirement, but must review and optionally change the associated text in an explicit dialog before saving without the attachment. This also releases that account's generated image/video format selection so capability resolution can choose a supported format for the revised content. Other accounts retain their requirements. Saving an incomplete draft remains allowed.
-
-`option_commit.go` validates author edits, source references, document media ownership, and rendered asset readiness before choosing an option. Selection uses the revision read with the option snapshot. Competing choices cannot replace it; retries of the selected choice reuse the normal idempotent commit path. Every read and mutation remains actor- and Workspace-authorized.
-
-## Platform research and editorial limits
-
-Research checked on 2026-10-10 informed the design, rather than supplying universal writing formulas:
-
-- X describes personalized action predictions and separate visibility filtering. Its parameter values are implementation defaults, not a universal post quality score. Keep ranking coefficients out of writing prompts. [Official algorithm](https://github.com/xai-org/x-algorithm)
-- Meta reports aggregate associations between Threads conversations, original content, contextualized media, and views. These do not establish that every post needs a question or every cross-post needs rewriting. [Creator guidance](https://about.fb.com/news/2024/10/find-your-community-with-new-threads-educational-insights/)
-- Bluesky supports custom feeds with independently chosen selection rules. There is no single public feed-eligibility formula. Feed-rule inference is outside this version. [Custom feeds](https://bsky.social/about/blog/7-27-2023-custom-feeds)
-- Mastodon follows, boosts, hashtags, and visibility settings affect distribution. Preserve useful source links and media descriptions. [Posting documentation](https://docs.joinmastodon.org/user/posting/)
-
-Reuse wording when it works. Adapt for actual voice, audience, limits, or media constraints. Never fabricate evidence to make a claim stronger. Fictional artifacts should read as jokes and use visible parody framing when plausible correspondence could be mistaken for real evidence.
-
-Structural tests and successful live generation establish operation, not better humor or higher reach. Evaluate changes against representative ideas and approved voices, with blind author review. Track source fidelity, voice fit, meaningful alternatives, panel-role correctness, readable visuals, caption/visual fit, required edits, latency, and cost. Allow rejection of both the old and new result sets. No measured publishability uplift is claimed.
+- Text is written in the workspace's voice profile, or the one assigned to the channel or named by the build. The app has no page for profiles; saved ones keep working. Editing a post trains nothing.
+- Another author's text gives structure only, never their words or experience as the user's own.
+- Never invent evidence. A joke that could pass for a real document says that it is one.
+- X, Threads, Bluesky and Mastodon publish no formula for reach. Keep ranking claims out of prompts, and claim no better reach from generated posts.
