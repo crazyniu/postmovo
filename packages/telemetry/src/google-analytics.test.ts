@@ -44,11 +44,18 @@ describe("Google Analytics adapter", () => {
       },
     ]);
     expect(events().map(([, name]) => name)).toEqual(["page_view", "page_view"]);
-    const pages = calls().filter(([kind]) => kind === "set");
-    expect(pages.map(([, page]) => (page as { page_location: string }).page_location)).toEqual([
-      "https://postmovo.com/pricing",
-      "https://postmovo.com/contact",
-    ]);
+    const addresses = ["https://postmovo.com/pricing", "https://postmovo.com/contact"];
+    const location = ([, , fields]: unknown[]) =>
+      (fields as { page_location: string }).page_location;
+    expect(events().map(location)).toEqual(addresses);
+    // Google's tag ignores the page's own configuration, so all of it must be set before it starts.
+    const settings = calls().filter(([kind]) => kind === "set");
+    expect(
+      settings.map(([, fields]) => (fields as { page_location: string }).page_location),
+    ).toEqual(addresses);
+    expect(settings[0]![1]).toMatchObject({ send_page_view: false, allow_google_signals: false });
+    const order = calls().map(([kind]) => kind);
+    expect(order.indexOf("set")).toBeLessThan(order.indexOf("js"));
   });
 
   it("keeps cookies off for cookie-free analytics", () => {
@@ -116,7 +123,10 @@ describe("Google Analytics adapter", () => {
 });
 
 describe("consent region", () => {
-  const trace = (body: string, ok = true) => async () => ({ ok, text: async () => body }) as Response;
+  const trace =
+    (body: string, ok = true) =>
+    async () =>
+      ({ ok, text: async () => body }) as Response;
 
   it("asks in the EEA, the United Kingdom, Switzerland and unknown places", async () => {
     for (const country of ["DE", "GB", "CH", "NO", "XX", "T1", undefined]) {

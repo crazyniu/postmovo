@@ -1,5 +1,6 @@
 import {
 	configureTelemetry,
+	isGoogleAnalyticsID,
 	telemetryPreferenceCookie,
 	visitorNeedsConsent
 } from '@openpost/telemetry';
@@ -84,8 +85,11 @@ async function resolveAppTelemetry(): Promise<void> {
 			const config = parseRuntimeTelemetryConfig(payload);
 			if (!config) throw new Error('Telemetry configuration invalid');
 			configurationFailed = false;
+			// Only the hosted app counts with Google Analytics; other installations always ask.
 			const undecided =
-				config.enabled && !document.cookie.includes(`${telemetryPreferenceCookie}=`);
+				config.enabled &&
+				isGoogleAnalyticsID(config.project_token) &&
+				!document.cookie.includes(`${telemetryPreferenceCookie}=`);
 			configureTelemetry({
 				defaultPreference:
 					undecided && !(await visitorNeedsConsent()) ? 'persistent' : undefined,

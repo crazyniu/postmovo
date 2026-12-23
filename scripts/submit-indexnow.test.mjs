@@ -9,7 +9,12 @@ const page = (path, day) =>
 describe("IndexNow", () => {
   test("submits new, changed and removed pages and leaves the others alone", () => {
     const before = sitemapPages(
-      sitemap([page("/same", "2026-12-01"), page("/edited", "2026-12-01"), page("/gone"), page("/undated")]),
+      sitemap([
+        page("/same", "2026-12-01"),
+        page("/edited", "2026-12-01"),
+        page("/gone"),
+        page("/undated"),
+      ]),
     );
     const after = sitemapPages(
       sitemap([

@@ -19,7 +19,7 @@ export const telemetryConsentCopy = {
 export * from "./chunk-recovery";
 import { chunkFailureDiagnostics } from "./chunk-recovery";
 export { visitorNeedsConsent } from "./consent-region";
-export { measuredAppRoute } from "./google-analytics";
+export { isGoogleAnalyticsID, measuredAppRoute } from "./google-analytics";
 import {
   clearGoogleAnalyticsCookies,
   createGoogleAnalytics,

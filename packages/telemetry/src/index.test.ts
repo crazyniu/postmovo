@@ -391,7 +391,8 @@ describe("BrowserTelemetry", () => {
           name: "LCP",
           value: 123,
           $current_url: "https://app.postmovo.com/publications/private-publication-id?token=secret",
-          navigationURL: "https://app.postmovo.com/publications/private-publication-id?token=secret",
+          navigationURL:
+            "https://app.postmovo.com/publications/private-publication-id?token=secret",
           entries: [
             {
               name: "https://cdn.example/private-project-name.png?token=secret",

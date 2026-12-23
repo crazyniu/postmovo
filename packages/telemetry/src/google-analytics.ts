@@ -24,7 +24,7 @@ const campaignParameters = [
 
 /** Where the visit came from. Read when the page loads, because in-site navigation drops it. */
 const landing = {
-  campaign: typeof window === "undefined" ? "" : campaignQuery(window.location.search),
+  campaign: typeof location === "undefined" ? "" : campaignQuery(location.search),
   referrer: typeof document === "undefined" ? "" : safeReferrer(document.referrer),
 };
 
@@ -82,6 +82,7 @@ export function createGoogleAnalytics(
   let cookies = false;
   let started = false;
   let landed = false;
+  let page: Record<string, string> = {};
   // What happened while the tag was still loading is delivered before its page view.
   const early: [event: string, properties: Record<string, unknown>][] = [];
 
@@ -104,14 +105,19 @@ export function createGoogleAnalytics(
       ad_personalization: "denied",
       analytics_storage: cookies ? "granted" : "denied",
     });
-    gtag("js", new Date());
-    gtag("config", measurementID, {
+    // Google's tag now brings its own configuration and ignores the one on the page. It would then
+    // send a page view of its own with the full address, so everything is set before it starts.
+    const settings = {
+      ...page,
       send_page_view: false,
       allow_google_signals: false,
       allow_ad_personalization_signals: false,
       cookie_expires: 365 * 24 * 60 * 60,
       cookie_flags: "SameSite=Lax;Secure",
-    });
+    };
+    gtag("set", settings);
+    gtag("js", new Date());
+    gtag("config", measurementID, settings);
     loadScript(`${googleTagHost}/gtag/js?id=${encodeURIComponent(measurementID)}`);
   }
 
@@ -119,21 +125,26 @@ export function createGoogleAnalytics(
     const measured = surface !== "app" || measuredAppRoute(path);
     setEnabled(measured);
     if (!measured) return;
-    start();
-    const page = {
+    page = {
       page_location: `${host.location.origin}${path}${landed ? "" : landing.campaign}`,
       page_title: surface === "app" ? path : host.document.title,
       ...(landed ? {} : { page_referrer: landing.referrer }),
     };
     landed = true;
-    // Set for the events that follow as well: gtag.js would otherwise read the full address bar.
-    gtag("set", page);
-    gtag("event", "page_view", { send_to: measurementID });
+    if (started) gtag("set", page);
+    else start();
+    send("page_view");
     for (const [event, properties] of early.splice(0)) sendEvent(event, properties);
   }
 
+  // Every event names its page itself; `set` covers the events Google's tag sends on its own, such
+  // as the time spent on a page. Without them it reads the full address bar.
+  function send(name: string, properties: Record<string, unknown> = {}): void {
+    gtag("event", name, { ...properties, ...page, send_to: measurementID });
+  }
+
   function sendEvent(event: string, properties: Record<string, unknown>): void {
-    gtag("event", googleEventName(event, properties), { ...properties, send_to: measurementID });
+    send(googleEventName(event, properties), properties);
   }
 
   return {

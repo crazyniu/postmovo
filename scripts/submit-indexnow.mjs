@@ -69,7 +69,9 @@ async function submit(urls) {
   });
   // 202 means received while the key file is still being checked.
   if (response.status !== 200 && response.status !== 202) {
-    throw new Error(`IndexNow answered ${response.status}: ${(await response.text()).slice(0, 300)}`);
+    throw new Error(
+      `IndexNow answered ${response.status}: ${(await response.text()).slice(0, 300)}`,
+    );
   }
   console.log(`IndexNow: ${urls.length} pages submitted (${response.status}).`);
 }
