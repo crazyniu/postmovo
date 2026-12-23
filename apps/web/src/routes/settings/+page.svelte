@@ -44,7 +44,6 @@
 		refer: () => import('#lib/postmovo/referral/referral-panel.svelte'),
 		apps: () => import('#lib/postmovo/apps/apps-panel.svelte'),
 		general: () => import('#lib/components/settings/WorkspacePreferencesSettings.svelte'),
-		schedule: () => import('#lib/components/settings/ScheduleSettingsTab.svelte'),
 		members: () => import('#lib/components/workspace-team-settings.svelte'),
 		channels: () => import('#lib/postmovo/channels/channels-panel.svelte'),
 		'channel-groups': () => import('#lib/postmovo/channel-groups/channel-groups-panel.svelte'),
@@ -52,9 +51,7 @@
 		'saved-replies': () => import('#lib/postmovo/replies/saved-replies-panel.svelte'),
 		snippets: () => import('#lib/postmovo/snippets/snippets-panel.svelte'),
 		webhooks: () => import('#lib/postmovo/webhooks/webhooks-panel.svelte'),
-		people: () => import('#lib/components/organization-people-settings.svelte'),
-		plans: () => import('#lib/postmovo/billing/billing-panel.svelte'),
-		ownership: () => import('#lib/components/organization-ownership-settings.svelte')
+		plans: () => import('#lib/postmovo/billing/billing-panel.svelte')
 	} satisfies Record<SettingsTabID, () => Promise<object>>;
 
 	type SettingsPanels = {
@@ -113,14 +110,11 @@
 
 	const activeSettingsDestination = $derived(getSettingsDestination(activeSettingsTab));
 	const settingsLoadingVariant = $derived(activeSettingsDestination.loadingVariant);
-	const workspaceSettingsRequired = $derived(
-		activeSettingsTab === 'general' || activeSettingsTab === 'schedule'
-	);
+	const workspaceSettingsRequired = $derived(activeSettingsTab === 'general');
 	const settingsInitialLoadPlan = $derived(
 		getSettingsInitialLoadPlan(activeSettingsTab, {
 			userID: authState.user?.id ?? '',
 			workspaceID: workspaceCtx.currentWorkspace?.id ?? '',
-			preferredOrganizationID: page.url.searchParams.get('organization') ?? '',
 			canEditQueue: workspaceCtx.currentWorkspace?.can_edit ?? false
 		})
 	);
@@ -341,11 +335,6 @@
 									{@const WorkspacePreferencesSettings = panels['general'].default}
 									<WorkspacePreferencesSettings onDelete={() => (destructiveDialogOpen = true)} />
 								{/if}
-							{:else if activeSettingsTab === 'schedule'}
-								{#if panels['schedule']}
-									{@const ScheduleSettingsTab = panels['schedule'].default}
-									<ScheduleSettingsTab />
-								{/if}
 							{:else if activeSettingsTab === 'members'}
 								{#if panels['members']}
 									{@const WorkspaceTeamSettings = panels['members'].default}
@@ -356,29 +345,10 @@
 										onMembershipChanged={refreshMembershipBootstrap}
 									/>
 								{/if}
-							{:else if activeSettingsTab === 'people'}
-								{#if panels['people']}
-									{@const OrganizationPeopleSettings = panels['people'].default}
-									<OrganizationPeopleSettings
-										organizationID={workspaceCtx.currentWorkspace?.organization_id ?? ''}
-										currentUserID={authState.user?.id ?? ''}
-										active
-									/>
-								{/if}
 							{:else if activeSettingsTab === 'plans'}
 								{#if panels['plans']}
 									{@const PlansPanel = panels['plans'].default}
 									<PlansPanel />
-								{/if}
-							{:else if activeSettingsTab === 'ownership'}
-								{#if panels['ownership']}
-									{@const OrganizationOwnershipSettings = panels['ownership'].default}
-									<OrganizationOwnershipSettings
-										preferredOrganizationID={page.url.searchParams.get('organization') ?? ''}
-										currentUserID={authState.user?.id ?? ''}
-										active
-										onDeleted={() => goto(resolve('/'))}
-									/>
 								{/if}
 							{/if}
 						</div>

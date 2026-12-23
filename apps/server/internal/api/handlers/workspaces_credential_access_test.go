@@ -88,47 +88,6 @@ func TestWorkspaceTeamHandlersRequireCredentialAccessibleWorkspace(t *testing.T)
 	require.Equal(t, http.StatusOK, created.Code, created.Body.String())
 }
 
-func TestListOrganizationsRejectsWorkspaceBoundCredential(t *testing.T) {
-	t.Parallel()
-
-	authenticator := workspaceTestAuthenticator{
-		"browser-token": {
-			UserID: workspaceCredentialAdminUserID, Email: "admin@example.com", SessionID: "browser-session",
-		},
-		"unbound-token": {
-			UserID: workspaceCredentialAdminUserID, Email: "admin@example.com",
-			Scope: apitokens.ScopeCLI, TokenID: workspaceCredentialUnboundToken,
-		},
-		"bound-token": {
-			UserID: workspaceCredentialAdminUserID, Email: "admin@example.com",
-			Scope: apitokens.ScopeCLI, TokenID: workspaceCredentialBoundToken,
-			WorkspaceID: workspaceCredentialTestID,
-		},
-	}
-	server := newWorkspaceCredentialAccessTestServer(t, authenticator)
-	seedWorkspaceCredentialAccessFixture(t, server.db)
-
-	for _, token := range []string{"browser-token", "unbound-token"} {
-		response := server.getJSON(t, "/api/v1/organizations", token)
-		require.Equal(t, http.StatusOK, response.Code, "%s: %s", token, response.Body.String())
-		var organizations []OrganizationResponse
-		require.NoError(t, json.Unmarshal(response.Body.Bytes(), &organizations))
-		organizationIDs := make([]string, 0, len(organizations))
-		for _, organization := range organizations {
-			organizationIDs = append(organizationIDs, organization.ID)
-		}
-		if token == "browser-token" {
-			require.ElementsMatch(t, []string{workspaceCredentialOrgID, workspaceCredentialPublicOrgID}, organizationIDs)
-		} else {
-			require.Equal(t, []string{workspaceCredentialPublicOrgID}, organizationIDs)
-		}
-	}
-
-	bound := server.getJSON(t, "/api/v1/organizations", "bound-token")
-	require.Equal(t, http.StatusForbidden, bound.Code, bound.Body.String())
-	require.Contains(t, bound.Body.String(), "workspace-bound tokens cannot access organization-level resources")
-}
-
 func TestAcceptWorkspaceInvitationRequiresCredentialSSOAccess(t *testing.T) {
 	t.Parallel()
 
@@ -275,45 +234,6 @@ func TestCreateWorkspaceRechecksPreferredOrganizationCredentialAccess(t *testing
 	require.EqualValues(t, 1, workspaceCount)
 }
 
-func TestCredentialFilteredReadOperationsDeclareAuthorizationErrors(t *testing.T) {
-	t.Parallel()
-
-	db := testdb.New(t)
-	e := echo.New()
-	api := humaecho.NewV4WithGroup(e, e.Group("/api/v1"), huma.DefaultConfig("Test", "1.0.0"))
-	NewWorkspaceHandler(db, testAuthenticator{}).ListOrganizations(api)
-
-	raw, err := json.Marshal(api.OpenAPI())
-	require.NoError(t, err)
-	var document struct {
-		Paths map[string]map[string]struct {
-			OperationID string                     `json:"operationId"`
-			Responses   map[string]json.RawMessage `json:"responses"`
-		} `json:"paths"`
-	}
-	require.NoError(t, json.Unmarshal(raw, &document))
-
-	expected := map[string][]string{
-		"list-organizations": {"403", "500"},
-	}
-	seen := make(map[string]bool, len(expected))
-	for _, path := range document.Paths {
-		for _, operation := range path {
-			statuses, ok := expected[operation.OperationID]
-			if !ok {
-				continue
-			}
-			seen[operation.OperationID] = true
-			for _, status := range statuses {
-				require.Contains(t, operation.Responses, status, "%s must declare HTTP %s", operation.OperationID, status)
-			}
-		}
-	}
-	for operationID := range expected {
-		require.True(t, seen[operationID], "operation %s was not registered", operationID)
-	}
-}
-
 func workspaceResponseIDsFromBody(t *testing.T, body []byte) []string {
 	t.Helper()
 	var workspaces []WorkspaceResponse
@@ -363,7 +283,6 @@ func newWorkspaceCredentialAccessTestServer(
 	api := humaecho.NewV4WithGroup(e, e.Group("/api/v1"), huma.DefaultConfig("Test", "1.0.0"))
 	handler := NewWorkspaceHandler(db, authenticator, entitlements.NewSelfHostedService())
 	handler.SetFrontendURL("https://app.openpost.test")
-	handler.ListOrganizations(api)
 	handler.ListWorkspaces(api)
 	handler.ListWorkspaceTeam(api)
 	handler.CreateWorkspaceInvitation(api)

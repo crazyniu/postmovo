@@ -1,4 +1,3 @@
-import { settingsTabHidden } from '#lib/postmovo/settings-areas.ts';
 import { postmovoSettingsLabel } from '#lib/postmovo/settings-groups.ts';
 import { m } from '#lib/paraglide/messages.js';
 import type { ThemeIconRole } from '@openpost/ui/themes/index';
@@ -13,25 +12,17 @@ export type SettingsLoadingVariant = 'profile' | 'cards' | 'list' | 'form';
  * - workspace-editor: Workspace admins and editors (`can_edit`).
  * - workspace-admin: Workspace admins.
  * - organization-admin: Organization owners and admins.
- * - organization-owner: owners of any Organization. Ownership lists every
- *   Organization the person owns, so the current workspace's Organization
- *   does not decide.
  */
 export type SettingsDestinationAccess =
 	| 'everyone'
 	| 'workspace-editor'
 	| 'workspace-admin'
-	| 'organization-admin'
-	| 'organization-owner';
+	| 'organization-admin';
 
 /** The signed-in person's standing, as Settings needs it to pick destinations. */
 export interface SettingsAccess {
 	/** True while the workspace list is still loading. */
 	workspaceLoading: boolean;
-	/** Whether the person owns any Organization, in any workspace they belong to. */
-	ownsAnyOrganization: boolean;
-	/** PostMovo: feature areas hidden from this person. */
-	hiddenAreas?: readonly string[];
 	/** The current workspace, or null while it loads. */
 	workspace:
 		| {
@@ -127,13 +118,6 @@ const settingsDestinationDefinitions = [
 		aliases: ['workspace', 'media']
 	},
 	{
-		id: 'schedule',
-		group: 'workspace',
-		label: m.settings_posting_schedule,
-		loadingVariant: 'list',
-		access: 'workspace-admin'
-	},
-	{
 		id: 'members',
 		group: 'workspace',
 		label: m.settings_members,
@@ -190,13 +174,6 @@ const settingsDestinationDefinitions = [
 		loadingVariant: 'list',
 		access: 'workspace-editor'
 	},
-	{
-		id: 'people',
-		group: 'organization',
-		label: m.settings_people,
-		loadingVariant: 'cards',
-		access: 'organization-admin'
-	},
 	// PostMovo fork: Buffer's Plans and billing with per-channel pricing.
 	{
 		id: 'plans',
@@ -205,13 +182,6 @@ const settingsDestinationDefinitions = [
 		loadingVariant: 'cards',
 		access: 'organization-admin',
 		aliases: ['billing', 'plan', 'organization']
-	},
-	{
-		id: 'ownership',
-		group: 'organization',
-		label: m.settings_ownership_heading,
-		loadingVariant: 'form',
-		access: 'organization-owner'
 	}
 ] as const satisfies readonly SettingsDestinationDefinition[];
 
@@ -228,8 +198,6 @@ export interface SettingsDestination {
 
 function meetsAccess(access: SettingsDestinationAccess, context: SettingsAccess): boolean {
 	if (access === 'everyone') return true;
-	if (access === 'organization-owner')
-		return context.ownsAnyOrganization || context.workspaceLoading;
 	const workspace = context.workspace;
 	// Until the workspace loads, keep the requested destination so a deep link
 	// does not bounce away. With no workspace at all, nothing scoped to one shows.
@@ -247,7 +215,6 @@ function meetsAccess(access: SettingsDestinationAccess, context: SettingsAccess)
 }
 
 function isVisible(destination: DeclaredSettingsDestination, context: SettingsAccess): boolean {
-	if (settingsTabHidden(destination.id, context.hiddenAreas)) return false;
 	if (destination.group === 'workspace' && !context.workspace && !context.workspaceLoading)
 		return false;
 	return (
@@ -296,20 +263,6 @@ export function normalizeSettingsTab(value: string | null, context: SettingsAcce
 	return fallback ? fallback.id : 'profile';
 }
 
-/**
- * Whether any workspace this person belongs to sits in an Organization they own.
- * An empty list means it is unknown (the Ownership route skips the workspace
- * bootstrap), so Ownership stays reachable and its panel decides.
- */
-export function ownsAnyOrganization(
-	workspaces: readonly { organization_role: 'owner' | 'admin' | 'member' }[]
-): boolean {
-	return (
-		workspaces.length === 0 ||
-		workspaces.some((workspace) => workspace.organization_role === 'owner')
-	);
-}
-
 function resolveSettingsDestination(destination: DeclaredSettingsDestination): SettingsDestination {
 	// PostMovo fork: Buffer's names for Team, API and billing.
 	const label = postmovoSettingsLabel(destination.id) ?? destination.label();
@@ -332,7 +285,6 @@ export const settingsDestinationIcons = {
 	refer: 'share',
 	apps: 'devices',
 	general: 'settings',
-	schedule: 'time',
 	members: 'users',
 	channels: 'plugin',
 	'channel-groups': 'layout',
@@ -340,7 +292,5 @@ export const settingsDestinationIcons = {
 	'saved-replies': 'reply',
 	snippets: 'file',
 	webhooks: 'swap',
-	plans: 'billing',
-	ownership: 'organization',
-	people: 'users'
+	plans: 'billing'
 } satisfies Record<SettingsDestinationID, ThemeIconRole>;

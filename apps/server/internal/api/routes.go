@@ -30,7 +30,6 @@ import (
 	"github.com/openpost/backend/internal/services/mediastore"
 	"github.com/openpost/backend/internal/services/mfa"
 	"github.com/openpost/backend/internal/services/notifications"
-	"github.com/openpost/backend/internal/services/organizationownership"
 	"github.com/openpost/backend/internal/services/passwordmail"
 	"github.com/openpost/backend/internal/services/planningruns"
 	"github.com/openpost/backend/internal/services/postgeneration"
@@ -86,7 +85,7 @@ type RouteDeps struct {
 	EmailVerificationService     *emailverification.Service
 	EmailChangeService           *emailchange.Service
 	EmailVerificationRequired    bool
-	AdminOnlyFeatures            []string
+	UnavailableFeatures          []string
 	AccountPolicy                handlers.AccountPolicy
 	Providers                    map[string]platform.Adapter
 	ProviderRegistrars           []func(string, platform.Adapter)
@@ -105,7 +104,6 @@ type RouteDeps struct {
 	AnalyticsService             *analyticsservice.Service
 	EngagementService            *engagementservice.Service
 	NotificationService          *notifications.Service
-	OrganizationOwnershipService *organizationownership.Service
 	ProviderReadinessService     *providerreadiness.Service
 	AppVersion                   string
 	AppRevision                  string
@@ -121,7 +119,6 @@ type RouteDeps struct {
 }
 
 func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
-	handlers.InstallAdminOnlyFeatureGate(api, deps.DB, deps.AdminOnlyFeatures)
 	providerRegistrars := append([]func(string, platform.Adapter){}, deps.ProviderRegistrars...)
 	profileHandler := deps.ProfileHandler
 	if profileHandler == nil {
@@ -208,7 +205,7 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 		deps.PublicURL,
 	).RegisterRoutes(api)
 	handlers.NewOIDCHandler(deps.IdentityService, authHandler, deps.Authenticator).RegisterRoutes(api)
-	handlers.NewFeatureVisibilityHandler(deps.Authenticator, deps.AdminOnlyFeatures, deps.MCPURL).RegisterRoutes(api)
+	handlers.NewFeatureVisibilityHandler(deps.Authenticator, deps.UnavailableFeatures, deps.MCPURL).RegisterRoutes(api)
 
 	accountLifecycleHandler := handlers.NewAccountLifecycleHandler(
 		deps.DB,
@@ -287,10 +284,6 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	workspaceHandler.ListWorkspaces(api)
 	workspaceHandler.GetWorkspaceDeletionPreview(api)
 	workspaceHandler.DeleteWorkspace(api)
-	workspaceHandler.GetOrganizationDeletionPreview(api)
-	workspaceHandler.DeleteOrganization(api)
-	workspaceHandler.ListOrganizations(api)
-	workspaceHandler.ListOrganizationTeam(api)
 	workspaceHandler.ListWorkspaceTeam(api)
 	workspaceHandler.CreateWorkspaceInvitation(api)
 	workspaceHandler.ResendWorkspaceInvitation(api)
@@ -302,11 +295,6 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	workspaceHandler.StartWorkspaceComposition(api)
 	workspaceHandler.GetWorkspaceSettings(api)
 	workspaceHandler.UpdateWorkspaceSettings(api)
-	ownershipService := deps.OrganizationOwnershipService
-	if ownershipService == nil {
-		ownershipService = organizationownership.NewService(deps.DB, deps.NotificationService, deps.IdentityService)
-	}
-	handlers.NewOrganizationOwnershipHandler(ownershipService, deps.Authenticator).RegisterRoutes(api)
 
 	postingScheduleHandler := handlers.NewPostingScheduleHandler(deps.DB, deps.Authenticator)
 	postingScheduleHandler.ListSchedules(api)

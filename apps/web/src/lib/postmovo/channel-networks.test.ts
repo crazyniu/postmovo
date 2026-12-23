@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { expect, test } from 'vitest';
 import { offeredNetworks } from './channel-networks.ts';
 
 const providers = [
@@ -12,19 +12,13 @@ const providers = [
 	{ platform: 'devnull' }
 ];
 
-describe('offeredNetworks', () => {
-	test('limits customers to the networks Buffer offers, Discord and Telegram', () => {
-		expect(offeredNetworks(providers, ['extra_networks']).map((p) => p.platform)).toEqual([
-			'youtube',
-			'discord',
-			'telegram',
-			'mastodon'
-		]);
-	});
-
-	test('opens the other networks, but never Slack and dev/null', () => {
-		const offered = ['youtube', 'pixelfed', 'discord', 'telegram', 'mastodon', 'nostr'];
-		for (const hidden of [[], undefined])
-			expect(offeredNetworks(providers, hidden).map((p) => p.platform)).toEqual(offered);
-	});
+test('offers every network but Slack and dev/null', () => {
+	expect(offeredNetworks(providers).map((provider) => provider.platform)).toEqual([
+		'youtube',
+		'pixelfed',
+		'discord',
+		'telegram',
+		'mastodon',
+		'nostr'
+	]);
 });

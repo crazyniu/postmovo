@@ -1,5 +1,4 @@
 {
-  "Active": ["settings_billing_status_active", "workflows_active"],
   "All": ["common_all", "compose_all", "compose_all_channels"],
   "Color": ["image_editor_color", "video_editor_marker_color"],
   "Content": ["settings_instance_content", "workflows_utm_content"],

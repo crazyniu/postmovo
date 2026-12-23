@@ -17,7 +17,6 @@ export * from "./keys";
 export * from "./media";
 export * from "./notifications";
 export * from "./options";
-export * from "./organizations";
 export * from "./policies";
 export * from "./publication-invalidation";
 export * from "./scheduling";

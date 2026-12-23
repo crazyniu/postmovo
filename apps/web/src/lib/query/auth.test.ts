@@ -1,10 +1,6 @@
 import { QueryClient } from '@tanstack/query-core';
 import { describe, expect, it } from 'vitest';
-import {
-	authQueryKeys,
-	organizationQueryKeys,
-	workspaceSettingsQueryKeys
-} from '@openpost/query-catalog';
+import { authQueryKeys, workspaceSettingsQueryKeys } from '@openpost/query-catalog';
 import { invalidateEmailChangeDependencies, invalidatePasswordChangeDependencies } from './auth';
 
 describe('auth query API', () => {
@@ -30,27 +26,15 @@ describe('auth query API', () => {
 		const sessionsKey = authQueryKeys.sessions();
 		const teamOneKey = workspaceSettingsQueryKeys.team('workspace-1');
 		const teamTwoKey = workspaceSettingsQueryKeys.team('workspace-2');
-		const orgTeamKey = organizationQueryKeys.team('organization-1');
-		const ownershipKey = organizationQueryKeys.ownershipTransfer('organization-1');
 		// Scopes outside the change keep serving cached views.
 		const untouchedTeamKey = workspaceSettingsQueryKeys.team('workspace-9');
-		for (const queryKey of [
-			sessionsKey,
-			teamOneKey,
-			teamTwoKey,
-			orgTeamKey,
-			ownershipKey,
-			untouchedTeamKey
-		]) {
+		for (const queryKey of [sessionsKey, teamOneKey, teamTwoKey, untouchedTeamKey]) {
 			client.setQueryData(queryKey, 'cached');
 		}
 
-		await invalidateEmailChangeDependencies(client, {
-			workspaceIDs: ['workspace-1', 'workspace-1', 'workspace-2'],
-			organizationIDs: ['organization-1', 'organization-1']
-		});
+		await invalidateEmailChangeDependencies(client, ['workspace-1', 'workspace-1', 'workspace-2']);
 
-		for (const queryKey of [sessionsKey, teamOneKey, teamTwoKey, orgTeamKey, ownershipKey]) {
+		for (const queryKey of [sessionsKey, teamOneKey, teamTwoKey]) {
 			expect(client.getQueryState(queryKey)?.isInvalidated).toBe(true);
 		}
 		expect(client.getQueryState(untouchedTeamKey)?.isInvalidated).not.toBe(true);

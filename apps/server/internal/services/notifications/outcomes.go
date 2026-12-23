@@ -239,20 +239,6 @@ func NewWorkspaceInvitationOutcome(facts WorkspaceInvitationFacts) (Outcome, err
 	})
 }
 
-// NewOwnershipTransferOutcome records a nomination for one Organization
-// ownership transfer. The transfer identifier is the semantic idempotency key.
-func NewOwnershipTransferOutcome(recipientUserID, transferID, organizationName string) (Outcome, error) {
-	return newOutcome(semanticOutcome{
-		recipientID: recipientUserID,
-		topic:       TypeOwnershipTransfer,
-		eventID:     transferID,
-		payload: map[string]any{
-			"kind":              OwnershipTransferSemanticKind,
-			"organization_name": organizationName,
-		},
-	})
-}
-
 func newOutcome(value semanticOutcome) (Outcome, error) {
 	value.recipientID = strings.TrimSpace(value.recipientID)
 	value.workspaceID = strings.TrimSpace(value.workspaceID)
@@ -421,24 +407,5 @@ func materializeWorkspaceInvitationOutcome(value semanticOutcome) (createInput, 
 	input.Body = "You were invited to a Workspace."
 	input.Href = "/invite?id=" + url.QueryEscape(invitationID)
 	input.Actions = []models.NotificationAction{{Label: "Review invitation", Href: input.Href, Kind: "primary"}}
-	return input, nil
-}
-
-func materializeOwnershipTransferOutcome(value semanticOutcome) (createInput, error) {
-	input := baseOutcomeInput(value)
-	input.DedupKey = "ownership-transfer:" + value.eventID
-	input.Href = "/ownership-transfer?id=" + value.eventID
-	input.Actions = []models.NotificationAction{{
-		Label: OwnershipTransferReviewAction, Href: input.Href, Kind: "primary",
-	}}
-	return input, nil
-}
-
-func materializeRequiredAccountOutcome(value semanticOutcome) (createInput, error) {
-	input := baseOutcomeInput(value)
-	input.Title = "Account action required"
-	input.Body = "Review this required account action in PostMovo."
-	input.Href = "/settings"
-	input.Actions = []models.NotificationAction{{Label: "Review settings", Href: input.Href, Kind: "primary"}}
 	return input, nil
 }

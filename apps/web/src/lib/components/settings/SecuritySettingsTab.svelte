@@ -492,12 +492,10 @@
 			queryClient.setQueryData<SecurityStatus>(authQueryKeys.security(), (current) =>
 				current ? { ...current, user: { ...current.user, email: data.email } } : current
 			);
-			const workspaceIDs = workspaceCtx.workspaces.map((workspace) => workspace.id);
-			const organizationIDs = workspaceCtx.workspaces.map((workspace) => workspace.organization_id);
-			await invalidateEmailChangeDependencies(queryClient, {
-				workspaceIDs,
-				organizationIDs
-			});
+			await invalidateEmailChangeDependencies(
+				queryClient,
+				workspaceCtx.workspaces.map((workspace) => workspace.id)
+			);
 			if (!securityMutationIsCurrent(context)) return;
 			emailChangePending = null;
 			emailChangeCode = '';

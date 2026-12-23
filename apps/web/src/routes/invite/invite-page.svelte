@@ -155,12 +155,9 @@
 			if (!isSameActor()) return;
 			if (!dependencies.auth.projectBootstrap(bootstrap, projection)) return;
 			if (!isSameActor()) return;
-			const organizationID =
-				dependencies.workspace.workspaces.find((workspace) => workspace.id === targetWorkspaceID)
-					?.organization_id ?? '';
 			await executeQueryCachePlan(
 				dependencies.cache,
-				workspaceInvitationRefreshCachePlan(targetWorkspaceID, organizationID)
+				workspaceInvitationRefreshCachePlan(targetWorkspaceID)
 			);
 		} catch (e) {
 			if (isCurrentRequest()) {

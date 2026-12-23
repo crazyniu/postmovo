@@ -24,7 +24,6 @@ const (
 	TypeEngagementReviewAction  = "engagement_review_action"
 	TypeNotificationEmail       = "notification_email"
 	TypeQueueReminderSweep      = "queue_reminder_sweep"
-	TypeOwnershipTransferExpiry = "organization_ownership_transfer_expiry"
 	TypeMediaAnalyze            = "media_analyze"
 	TypePublicationBuild        = "publication_build"
 	TypePlanningRun             = "planning_run"
@@ -56,7 +55,6 @@ const (
 	ExecuteAnalytics             ExecutionKind = "analytics"
 	ExecuteEngagement            ExecutionKind = "engagement"
 	ExecuteNotification          ExecutionKind = "notification"
-	ExecuteOrganizationOwnership ExecutionKind = "organization_ownership"
 	ExecuteVideo                 ExecutionKind = "video"
 	ExecutePublicationBuild      ExecutionKind = "publication_build"
 	ExecutePlanningRun           ExecutionKind = "planning_run"
@@ -178,8 +176,7 @@ var definitions = withRuntimePolicy(map[string]Definition{
 		Type: TypeQueueReminderSweep, DefaultMaxAttempts: 3, Recurrence: time.Hour,
 		Execution: ExecuteNotification, Failure: FailureDefault, Recovery: RecoveryRequeue,
 	},
-	TypeOwnershipTransferExpiry: definition(TypeOwnershipTransferExpiry, 5, ExecuteOrganizationOwnership, FailureDefault, RecoveryRequeue),
-	TypeMediaAnalyze:            definition(TypeMediaAnalyze, 3, ExecuteVideo, FailureDefault, RecoveryRequeue),
+	TypeMediaAnalyze: definition(TypeMediaAnalyze, 3, ExecuteVideo, FailureDefault, RecoveryRequeue),
 	TypePlanningRun: {
 		Type: TypePlanningRun, DefaultMaxAttempts: 2, Execution: ExecutePlanningRun, Failure: FailureDefault, Recovery: RecoveryRequeue, identity: planningRunIdentity,
 	},

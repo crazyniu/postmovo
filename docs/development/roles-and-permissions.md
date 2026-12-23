@@ -48,7 +48,7 @@ An external application installation acts at `LevelAdminister` in the workspaces
 
 ## What a client is for
 
-The client owns the brand. They connect the brand's accounts, read what the agency plans, and approve or send back what the agency asks them to review. They do not author content, disconnect accounts the agency publishes with, or change how the workspace is set up: name, timezone, branding, posting schedule, brand kit and members stay with the agency. A viewer only reads.
+The client owns the brand. They connect the brand's accounts, read what the agency plans, and approve or send back what the agency asks them to review. They do not author content, disconnect accounts the agency publishes with, or change how the workspace is set up: name, timezone, posting schedule and members stay with the agency. A viewer only reads.
 
 ## Tests
 
@@ -58,4 +58,4 @@ The client owns the brand. They connect the brand's accounts, read what the agen
 
 ## Web
 
-Settings hides nothing an admin can use. For other roles, the General, Brand, Schedule and Members tabs render read-only with one line naming who can change them. The invite and role controls in Members describe each role in one line, from this matrix.
+Settings hides nothing an admin can use. For other roles, the General and Members tabs render read-only with one line naming who can change them. The invite and role controls in Members describe each role in one line, from this matrix.

@@ -25,7 +25,6 @@ import (
 	"github.com/openpost/backend/internal/services/mediastore"
 	"github.com/openpost/backend/internal/services/mediauploadverify"
 	"github.com/openpost/backend/internal/services/notifications"
-	"github.com/openpost/backend/internal/services/organizationownership"
 	"github.com/openpost/backend/internal/services/planningruns"
 	"github.com/openpost/backend/internal/services/postmovofeeds"
 	"github.com/openpost/backend/internal/services/postmovopostdelete"
@@ -108,24 +107,23 @@ type jobExecutor func(context.Context, *models.Job) error
 // Services supplies the same executors to every lane. The registry restricts
 // which kinds each lane can claim.
 type Services struct {
-	TrackedLinks          trackedlinks.Config
-	Publisher             *publisher.Service
-	Tokens                *tokenmanager.TokenManager
-	Storage               mediastore.BlobStorage
-	Analytics             *analyticsservice.Service
-	YouTubeProfile        *youtubeprofile.Service
-	BotIngress            *botingressservice.Service
-	ProviderInbox         *providerinbox.Service
-	Engagement            *engagementservice.Service
-	Notifications         *notifications.Service
-	OrganizationOwnership *organizationownership.Service
-	Video                 *videoprocessing.Service
-	PublicationBuilder    *publicationbuilder.Application
-	PlanningRuns          *planningruns.Service
-	AccountPreflight      *accountpreflightservice.Service
-	ExternalWebhooks      *externalwebhooks.Service
-	WorkspaceWebhooks     *workspacewebhooks.Service
-	PostDeletes           *postmovopostdelete.Service
+	TrackedLinks       trackedlinks.Config
+	Publisher          *publisher.Service
+	Tokens             *tokenmanager.TokenManager
+	Storage            mediastore.BlobStorage
+	Analytics          *analyticsservice.Service
+	YouTubeProfile     *youtubeprofile.Service
+	BotIngress         *botingressservice.Service
+	ProviderInbox      *providerinbox.Service
+	Engagement         *engagementservice.Service
+	Notifications      *notifications.Service
+	Video              *videoprocessing.Service
+	PublicationBuilder *publicationbuilder.Application
+	PlanningRuns       *planningruns.Service
+	AccountPreflight   *accountpreflightservice.Service
+	ExternalWebhooks   *externalwebhooks.Service
+	WorkspaceWebhooks  *workspacewebhooks.Service
+	PostDeletes        *postmovopostdelete.Service
 }
 
 type jobTypeHandler interface {
@@ -178,7 +176,6 @@ func (w *BackgroundWorker) registerExecutors() {
 	add(jobregistry.ExecuteProviderInbox, s.ProviderInbox != nil, byPayload(s.ProviderInbox))
 	add(jobregistry.ExecuteEngagement, s.Engagement != nil, byType(s.Engagement))
 	add(jobregistry.ExecuteNotification, s.Notifications != nil, byType(s.Notifications))
-	add(jobregistry.ExecuteOrganizationOwnership, s.OrganizationOwnership != nil, byType(s.OrganizationOwnership))
 	add(jobregistry.ExecuteVideo, s.Video != nil, byType(s.Video))
 	add(jobregistry.ExecutePlanningRun, s.PlanningRuns != nil, byPayload(s.PlanningRuns))
 	add(jobregistry.ExecuteScheduledAccountCheck, s.AccountPreflight != nil, func(ctx context.Context, job *models.Job) error {

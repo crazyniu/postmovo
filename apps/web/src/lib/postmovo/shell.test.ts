@@ -1,22 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
-	isHiddenAreaRoute,
-	moreMenuShown,
 	channelAreaOf,
 	channelAreaPath,
-	releasedAreas,
 	removedRoutePath,
 	suggestedChannelPlatforms
 } from './shell.ts';
 
-describe('PostMovo sidebar areas', () => {
-	it('lists only the released areas', () => {
-		expect(releasedAreas(['organization_settings']).map((area) => area.href)).toEqual([
-			'/analytics/links',
-			'/media'
-		]);
-	});
-
+describe('PostMovo sidebar', () => {
 	it('suggests networks the workspace has not connected', () => {
 		const connectable = ['x', 'linkedin', 'bluesky', 'facebook', 'instagram', 'tiktok', 'threads'];
 		expect(suggestedChannelPlatforms(['x', 'linkedin'], connectable)).toEqual([
@@ -30,13 +20,6 @@ describe('PostMovo sidebar areas', () => {
 			'bluesky',
 			'discord'
 		]);
-	});
-
-	it('recognises pages of hidden areas only', () => {
-		expect(isHiddenAreaRoute('/analytics/links/clicks', ['links'])).toBe(true);
-		expect(isHiddenAreaRoute('/analytics', ['links'])).toBe(false);
-		expect(isHiddenAreaRoute('/mediakit', ['media_library'])).toBe(false);
-		expect(isHiddenAreaRoute('/media', [])).toBe(false);
 	});
 
 	it('sends the addresses of removed pages to one that exists', () => {
@@ -65,14 +48,6 @@ describe('PostMovo sidebar areas', () => {
 		expect(removedRoutePath('/accounts', '?oauth_status=failed&workspace_id=ws-1')).toBe(
 			'/settings?tab=channels&oauth_status=failed&workspace_id=ws-1'
 		);
-	});
-});
-
-describe("the phone's More menu", () => {
-	it('keeps hidden areas out and shows the rest', () => {
-		expect(moreMenuShown('links', ['links'])).toBe(false);
-		expect(moreMenuShown('media', ['links'])).toBe(true);
-		expect(moreMenuShown('settings', ['links'])).toBe(true);
 	});
 });
 

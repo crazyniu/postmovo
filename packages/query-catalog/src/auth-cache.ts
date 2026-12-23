@@ -1,6 +1,5 @@
 import { authQueryKeys } from "./auth";
 import type { QueryCachePlan } from "./cache-plan";
-import { organizationQueryKeys } from "./organizations";
 import { workspaceSettingsQueryKeys } from "./workspace-settings";
 
 export function passwordChangeCachePlan(): QueryCachePlan {
@@ -12,27 +11,12 @@ export function passwordChangeCachePlan(): QueryCachePlan {
   };
 }
 
-export interface EmailChangeCacheScope {
-  readonly workspaceIds: readonly string[];
-  readonly organizationIds: readonly string[];
-}
-
-export function emailChangeCachePlan(scope: EmailChangeCacheScope): QueryCachePlan {
-  const workspaceIds = [...new Set(scope.workspaceIds.filter(Boolean))];
-  const organizationIds = [...new Set(scope.organizationIds.filter(Boolean))];
+export function emailChangeCachePlan(workspaceIds: readonly string[]): QueryCachePlan {
   return {
     invalidate: [
       { queryKey: authQueryKeys.sessions(), exact: true },
-      ...workspaceIds.map((workspaceId) => ({
+      ...[...new Set(workspaceIds.filter(Boolean))].map((workspaceId) => ({
         queryKey: workspaceSettingsQueryKeys.team(workspaceId),
-        exact: true as const,
-      })),
-      ...organizationIds.map((organizationId) => ({
-        queryKey: organizationQueryKeys.team(organizationId),
-        exact: true as const,
-      })),
-      ...organizationIds.map((organizationId) => ({
-        queryKey: organizationQueryKeys.ownershipTransfer(organizationId),
         exact: true as const,
       })),
     ],

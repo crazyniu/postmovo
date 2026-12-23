@@ -1,6 +1,5 @@
 import { client } from '#lib/api/client.ts';
 import { toUserMessage } from '#lib/errors.ts';
-import { isSafeLocalNotificationHref } from '#lib/notification-presentation.ts';
 import { m } from '#lib/paraglide/messages.js';
 import type { Notification } from '#lib/stores/notifications.svelte.ts';
 import { notificationInbox } from '#lib/stores/notifications.svelte.ts';
@@ -12,6 +11,11 @@ export type NotificationActionResult =
 	| { kind: 'open'; href: string }
 	| { kind: 'failed'; message: string }
 	| { kind: 'none' };
+
+/** Whether a notification's target stays inside the app. */
+export function isSafeLocalNotificationHref(href: string | undefined): href is string {
+	return Boolean(href?.startsWith('/') && !href.startsWith('//') && !href.includes('\\'));
+}
 
 /**
  * Runs a notification's own action, shared by the bell and the full page so a

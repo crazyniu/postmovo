@@ -2,14 +2,13 @@ import { authQueryKeys } from "./auth";
 import { openPostBootstrapQueryKeys } from "./bootstrap";
 import type { QueryCachePlan } from "./cache-plan";
 import { developerQueryKeys } from "./developer";
-import { isOrganizationDetailQueryKey, organizationQueryKeys } from "./organizations";
 import { workspaceSettingsQueryKeys } from "./workspace-settings";
 
-function acceptedWorkspaceCachePlan(workspaceId: string): QueryCachePlan {
+/** What joining a workspace changes, besides the bootstrap the invite page reloads itself. */
+export function workspaceInvitationRefreshCachePlan(workspaceId: string): QueryCachePlan {
   return {
     invalidate: [
       { queryKey: developerQueryKeys.mcpActivityRoot() },
-      { queryKey: organizationQueryKeys.all(), exact: true },
       { queryKey: authQueryKeys.linkableOIDCProviders(), exact: true },
       { queryKey: authQueryKeys.security(), exact: true },
       { queryKey: workspaceSettingsQueryKeys.team(workspaceId), exact: true },
@@ -19,30 +18,11 @@ function acceptedWorkspaceCachePlan(workspaceId: string): QueryCachePlan {
 }
 
 export function workspaceInvitationAcceptanceCachePlan(workspaceId: string): QueryCachePlan {
-  const plan = acceptedWorkspaceCachePlan(workspaceId);
   return {
-    ...plan,
     invalidate: [
       { queryKey: openPostBootstrapQueryKeys.appRoot() },
       { queryKey: openPostBootstrapQueryKeys.workspaces(), exact: true },
-      ...plan.invalidate,
-      { predicate: (query) => isOrganizationDetailQueryKey(query.queryKey) },
+      ...workspaceInvitationRefreshCachePlan(workspaceId).invalidate,
     ],
   };
-}
-
-export function workspaceInvitationRefreshCachePlan(
-  workspaceId: string,
-  organizationId: string,
-): QueryCachePlan {
-  const plan = acceptedWorkspaceCachePlan(workspaceId);
-  return organizationId
-    ? {
-        ...plan,
-        invalidate: [
-          ...plan.invalidate,
-          { queryKey: organizationQueryKeys.team(organizationId), exact: true },
-        ],
-      }
-    : plan;
 }

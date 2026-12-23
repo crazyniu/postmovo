@@ -10,11 +10,7 @@ const descriptions = new Map<string, () => string>([
 	['new_engagement', m.postmovo_notify_new_engagement],
 	['reply_failed', m.postmovo_notify_reply_failed],
 	['webhook_failing', m.postmovo_notify_webhook_failing],
-	['workspace_invite', m.postmovo_notify_workspace_invite],
-	['ownership_transfer', m.postmovo_notify_ownership_transfer],
-	['security_action', m.postmovo_notify_security_action],
-	['access_changed', m.postmovo_notify_access_changed],
-	['critical_billing', m.postmovo_notify_critical_billing]
+	['workspace_invite', m.postmovo_notify_workspace_invite]
 ]);
 
 /** One sentence about a notification topic; empty for one this page does not know. */

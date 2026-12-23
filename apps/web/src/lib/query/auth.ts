@@ -84,16 +84,7 @@ export async function invalidatePasswordChangeDependencies(
 
 export async function invalidateEmailChangeDependencies(
 	cache: Pick<QueryClient, 'invalidateQueries'>,
-	scope: {
-		workspaceIDs: readonly string[];
-		organizationIDs: readonly string[];
-	}
+	workspaceIDs: readonly string[]
 ) {
-	await executeQueryCachePlan(
-		cache,
-		emailChangeCachePlan({
-			workspaceIds: scope.workspaceIDs,
-			organizationIds: scope.organizationIDs
-		})
-	);
+	await executeQueryCachePlan(cache, emailChangeCachePlan(workspaceIDs));
 }

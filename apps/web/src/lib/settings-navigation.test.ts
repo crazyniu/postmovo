@@ -22,13 +22,8 @@ function member(
 	};
 }
 
-function access(workspace: Workspace, extra: Partial<SettingsAccess> = {}): SettingsAccess {
-	return {
-		workspace,
-		workspaceLoading: false,
-		ownsAnyOrganization: workspace.organization_role === 'owner',
-		...extra
-	};
+function access(workspace: Workspace): SettingsAccess {
+	return { workspace, workspaceLoading: false };
 }
 
 function visible(context: SettingsAccess) {
@@ -51,7 +46,6 @@ describe('settings destinations by role', () => {
 		expect(visible(access(member('admin', 'owner')))).toEqual([
 			...personal,
 			'general',
-			'schedule',
 			'members',
 			'channels',
 			'channel-groups',
@@ -59,16 +53,12 @@ describe('settings destinations by role', () => {
 			'saved-replies',
 			'snippets',
 			'webhooks',
-			'people',
-			'plans',
-			'ownership'
+			'plans'
 		]);
 	});
 
-	it('keeps Ownership for the Organization owner', () => {
-		const ids = visible(access(member('admin', 'admin')));
-		expect(ids).toEqual(expect.arrayContaining(['people', 'plans']));
-		expect(ids).not.toContain('ownership');
+	it('gives an Organization admin Plans and billing too', () => {
+		expect(visible(access(member('admin', 'admin')))).toContain('plans');
 	});
 
 	it('shows an Organization member only the Workspace destinations their role can use', () => {
@@ -90,7 +80,6 @@ describe('settings destinations by role', () => {
 		expect(visible(access(member('admin', 'member')))).toEqual([
 			...personal,
 			'general',
-			'schedule',
 			'members',
 			'channels',
 			'channel-groups',
@@ -129,25 +118,17 @@ describe('normalizeSettingsTab', () => {
 
 	it('falls back to a destination the person can see', () => {
 		expect(normalizeSettingsTab(null, access(member('admin', 'owner')))).toBe('general');
-		expect(normalizeSettingsTab('ownership', access(member('admin', 'admin')))).toBe('people');
 		expect(normalizeSettingsTab(null, access(member('viewer', 'member')))).toBe('members');
-		expect(normalizeSettingsTab('schedule', access(member('editor', 'member')))).toBe('members');
 		expect(normalizeSettingsTab('general', access(member('viewer', 'member')))).toBe('members');
-		expect(normalizeSettingsTab('ownership', access(member('editor', 'member')))).toBe('members');
+		expect(normalizeSettingsTab('plans', access(member('editor', 'member')))).toBe('members');
+		expect(normalizeSettingsTab('schedule', access(member('admin', 'owner')))).toBe('general');
 		expect(normalizeSettingsTab('nonsense', access(member('viewer', 'member')))).toBe('members');
-	});
-
-	it('keeps Ownership for owners of another Organization', () => {
-		const ids = visible(access(member('editor', 'member'), { ownsAnyOrganization: true }));
-		expect(ids).toContain('ownership');
-		expect(ids).not.toContain('people');
 	});
 
 	it('hides workspace and Organization destinations when there is no workspace', () => {
 		const none: SettingsAccess = {
 			workspace: null,
-			workspaceLoading: false,
-			ownsAnyOrganization: false
+			workspaceLoading: false
 		};
 		expect(visible(none)).toEqual(personal);
 		expect(normalizeSettingsTab('general', none)).toBe('profile');
@@ -156,10 +137,9 @@ describe('normalizeSettingsTab', () => {
 	it('keeps the requested destination while the workspace loads', () => {
 		const loading: SettingsAccess = {
 			workspace: null,
-			workspaceLoading: true,
-			ownsAnyOrganization: false
+			workspaceLoading: true
 		};
-		expect(normalizeSettingsTab('schedule', loading)).toBe('schedule');
+		expect(normalizeSettingsTab('plans', loading)).toBe('plans');
 		expect(normalizeSettingsTab('nonsense', loading)).toBe('general');
 	});
 });

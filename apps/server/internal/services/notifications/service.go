@@ -28,10 +28,6 @@ const (
 	TypeNewEngagement                = "new_engagement"
 	TypeReplyFailed                  = "reply_failed"
 	TypeWorkspaceInvite              = "workspace_invite"
-	TypeOwnershipTransfer            = "ownership_transfer"
-	TypeSecurityAction               = "security_action"
-	TypeAccessChanged                = "access_changed"
-	TypeCriticalBilling              = "critical_billing"
 	EmailDeliveryQueued              = "queued"
 	EmailDeliveryCreated             = "created"
 	EmailDeliveryUnavailable         = "unavailable"
@@ -41,8 +37,6 @@ const (
 	EmailClassificationTransactional = "transactional"
 	EmailClassificationRequired      = "required_notification"
 	EmailClassificationDailyDigest   = "daily_digest"
-	OwnershipTransferSemanticKind    = "organization_ownership_nomination"
-	OwnershipTransferReviewAction    = "ownership_transfer.review"
 
 	visibleWorkspaceNotifications = "(workspace_id = ? OR workspace_id IS NULL)"
 )
@@ -399,12 +393,9 @@ func (s *Service) muteView(ctx context.Context, db bun.IDB, row models.UserNotif
 // notices about their own access and account. It is an allowlist, so a topic
 // added later stays private until it is listed here.
 var reviewOnlyApproverTopics = map[string]bool{
-	TypePostReview:        true,
-	TypePostPublished:     true,
-	TypeWorkspaceInvite:   true,
-	TypeOwnershipTransfer: true,
-	TypeSecurityAction:    true,
-	TypeAccessChanged:     true,
+	TypePostReview:      true,
+	TypePostPublished:   true,
+	TypeWorkspaceInvite: true,
 }
 
 // createWithDB is reachable only after notification-owned outcome
@@ -531,25 +522,24 @@ func (s *Service) storeInAppNotification(ctx context.Context, db bun.IDB, input 
 }
 
 type emailDeliveryJob struct {
-	DeliveryID          string            `json:"delivery_id"`
-	InvitationID        string            `json:"invitation_id,omitempty"`
-	Classification      string            `json:"classification,omitempty"`
-	UserID              string            `json:"user_id,omitempty"`
-	WorkspaceID         string            `json:"workspace_id,omitempty"`
-	WorkspaceScopeKnown bool              `json:"workspace_scope_known,omitempty"`
-	Type                string            `json:"type,omitempty"`
-	Title               string            `json:"title,omitempty"`
-	Body                string            `json:"body,omitempty"`
-	SemanticData        map[string]string `json:"semantic_data,omitempty"`
-	Href                string            `json:"href,omitempty"`
-	Recipient           string            `json:"recipient,omitempty"`
-	WorkspaceName       string            `json:"workspace_name,omitempty"`
-	InviterName         string            `json:"inviter_name,omitempty"`
-	Role                string            `json:"role,omitempty"`
-	AcceptURLEnc        []byte            `json:"accept_url_encrypted,omitempty"`
-	ExpiresAt           time.Time         `json:"expires_at,omitempty"`
-	DeliveryWindowAt    time.Time         `json:"delivery_window_at,omitempty"`
-	QueueRunwayDays     int               `json:"queue_runway_days,omitempty"`
+	DeliveryID          string    `json:"delivery_id"`
+	InvitationID        string    `json:"invitation_id,omitempty"`
+	Classification      string    `json:"classification,omitempty"`
+	UserID              string    `json:"user_id,omitempty"`
+	WorkspaceID         string    `json:"workspace_id,omitempty"`
+	WorkspaceScopeKnown bool      `json:"workspace_scope_known,omitempty"`
+	Type                string    `json:"type,omitempty"`
+	Title               string    `json:"title,omitempty"`
+	Body                string    `json:"body,omitempty"`
+	Href                string    `json:"href,omitempty"`
+	Recipient           string    `json:"recipient,omitempty"`
+	WorkspaceName       string    `json:"workspace_name,omitempty"`
+	InviterName         string    `json:"inviter_name,omitempty"`
+	Role                string    `json:"role,omitempty"`
+	AcceptURLEnc        []byte    `json:"accept_url_encrypted,omitempty"`
+	ExpiresAt           time.Time `json:"expires_at,omitempty"`
+	DeliveryWindowAt    time.Time `json:"delivery_window_at,omitempty"`
+	QueueRunwayDays     int       `json:"queue_runway_days,omitempty"`
 }
 
 func (s *Service) EnqueueWorkspaceInvitation(ctx context.Context, input WorkspaceInvitationEmailInput) (EmailDelivery, error) {
@@ -704,7 +694,6 @@ func (s *Service) enqueueEmailWithDB(ctx context.Context, db bun.IDB, input crea
 		Type:                input.Type,
 		Title:               strings.TrimSpace(input.Title),
 		Body:                strings.TrimSpace(input.Body),
-		SemanticData:        notificationSemanticData(input),
 		Href:                href,
 	})
 	if err != nil {
@@ -842,11 +831,10 @@ func (s *Service) handleImmediateEmail(ctx context.Context, job emailDeliveryJob
 	if job.Classification != EmailClassificationRequired && s.publicURL != "" {
 		preferencesURL = s.publicURL + "/settings?tab=notifications"
 	}
-	title, body := notificationEmailPresentation(job)
 	err = s.email.DeliverNotificationEmail(ctx, EmailMessage{
 		Recipient:      email,
-		Title:          title,
-		Body:           body,
+		Title:          job.Title,
+		Body:           job.Body,
 		ActionURL:      actionURL,
 		PreferencesURL: preferencesURL,
 		IdempotencyKey: "notification-" + job.DeliveryID,
@@ -857,30 +845,6 @@ func (s *Service) handleImmediateEmail(ctx context.Context, job emailDeliveryJob
 		return errors.New("required notification email delivery failed")
 	}
 	return err
-}
-
-func notificationSemanticData(input createInput) map[string]string {
-	if input.Type != TypeOwnershipTransfer || input.Payload["kind"] != OwnershipTransferSemanticKind {
-		return nil
-	}
-	organizationName, _ := input.Payload["organization_name"].(string)
-	organizationName = strings.TrimSpace(organizationName)
-	if organizationName == "" {
-		return nil
-	}
-	return map[string]string{"kind": OwnershipTransferSemanticKind, "organization_name": organizationName}
-}
-
-func notificationEmailPresentation(job emailDeliveryJob) (string, string) {
-	if job.Type != TypeOwnershipTransfer || job.SemanticData["kind"] != OwnershipTransferSemanticKind {
-		return job.Title, job.Body
-	}
-	organizationName := strings.TrimSpace(job.SemanticData["organization_name"])
-	if organizationName == "" {
-		return job.Title, job.Body
-	}
-	return "Organization ownership / Propriedade da Organização",
-		fmt.Sprintf("Review the ownership nomination for %s. Accept or decline before it expires.\n\nReveja a nomeação de propriedade de %s. Aceite ou recuse antes de expirar.", organizationName, organizationName)
 }
 
 func (s *Service) shouldDeliverImmediateJob(ctx context.Context, job emailDeliveryJob) (bool, error) {
