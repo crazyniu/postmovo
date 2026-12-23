@@ -11,7 +11,7 @@
 	import type { ChannelsMessages } from './i18n/messages/en/channels';
 	import { reveal } from './motion';
 	import { freeChannels, localPricingLine, usd } from './pricing';
-	import { channelList, channelName, moreNetworks, signupUrl } from './site';
+	import { channelList, channelName, openChannels, signupUrl } from './site';
 
 	// The page that lists every channel. `texts` is its own words in the page's language
 	// (`i18n/messages/*/channels.ts`); the button and the section name are the menu's.
@@ -25,14 +25,13 @@
 	const later = (node: HTMLElement, index: number) =>
 		index < firstRow ? undefined : reveal(node, { delay: (index % firstRow) * 70 });
 	const count = channelList.length;
-	const live = channelList.filter((channel) => channel.live);
 
 	const faqs: FaqItem[] = $derived(
 		texts.faq.map((item) => ({
 			question: item.question,
 			answer: item.answer.map((part) =>
 				fill(part, {
-					names: listNames(live.map((channel) => channelName(channel))),
+					names: listNames(openChannels.map((channel) => channelName(channel))),
 					pricing: localPricingLine(messages().pricing)
 				})
 			)
@@ -96,14 +95,6 @@
 				</li>
 			{/each}
 		</ul>
-		<div class="pm-wrap pm-chx-more" use:reveal>
-			<h2>{texts.moreNetworks}</h2>
-			<ul>
-				{#each moreNetworks as network (network.slug)}
-					<li><ChannelTile platform={network.slug} size={30} />{network.name}</li>
-				{/each}
-			</ul>
-		</div>
 	</section>
 
 	<CtaBand title={texts.band.title} text={fill(texts.band.text, { free: freeChannels })} />
@@ -319,36 +310,6 @@
 			transform 0.25s var(--pm-ease),
 			color 0.25s;
 	}
-	.pm-chx-more {
-		margin-top: 44px;
-		display: grid;
-		justify-items: center;
-		gap: 18px;
-		text-align: center;
-	}
-	.pm-chx-more h2 {
-		font-size: 22px;
-	}
-	.pm-chx-more ul {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		max-width: 700px;
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: center;
-		gap: 10px;
-	}
-	.pm-chx-more li {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		padding: 8px 16px 8px 8px;
-		border-radius: 14px;
-		background: var(--pm-card);
-		border: 1px solid var(--pm-line);
-		font-size: 15px;
-	}
 	@media (max-width: 1180px) {
 		.pm-chx-deco {
 			display: none;
@@ -373,9 +334,40 @@
 			font-size: 18px;
 		}
 	}
-	@media (max-width: 420px) {
+	/* On a phone each channel is one row, so the whole list stays a few swipes long. */
+	@media (max-width: 560px) {
 		.pm-chx-grid {
-			grid-template-columns: 1fr;
+			grid-template-columns: minmax(0, 1fr);
+			gap: 8px;
+		}
+		.pm-chx-card {
+			grid-template-columns: auto minmax(0, 1fr) auto;
+			align-items: center;
+			gap: 0 14px;
+			padding: 14px;
+			border-radius: 16px;
+		}
+		.pm-chx-card :global(.pm-tile) {
+			grid-row: span 2;
+			scale: 0.86;
+			margin: -4px;
+		}
+		.pm-chx-name {
+			grid-column: 2;
+			margin-top: 0;
+			font-size: 17px;
+		}
+		.pm-chx-formats {
+			grid-column: 2;
+			grid-row: 2;
+			font-size: 14px;
+		}
+		.pm-chx-card :global(.pm-chip) {
+			grid-column: 3;
+			grid-row: 1 / span 2;
+		}
+		:global(.pm-chx-arrow) {
+			display: none;
 		}
 	}
 </style>

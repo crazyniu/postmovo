@@ -108,7 +108,7 @@ const home: typeof en = {
 				question: 'Welche sozialen Netzwerke unterstützt PostMovo?',
 				answer: [
 					'PostMovo veröffentlicht auf {channels}.',
-					'Jedes Netzwerk muss unsere App freigeben, bevor Kunden es verbinden können. YouTube, Discord, Bluesky und Mastodon sind schon heute offen; die anderen folgen, sobald ihre Freigaben da sind.'
+					'{live} davon kannst du schon heute verbinden, darunter YouTube, Discord, Bluesky, Mastodon, Tumblr und WordPress. Die anderen folgen, sobald das jeweilige Netzwerk unsere App freigibt.'
 				]
 			},
 			{

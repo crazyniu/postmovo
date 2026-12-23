@@ -80,7 +80,7 @@ Now the posts go onto the calendar.
 3. Open [the calendar](/features/publish) in month view and look at the spread. If two similar posts sit too close together, switch to the week view and drag one to another time.
 4. Posts that depend on a date, such as an event reminder, get an exact time instead of a place in the queue.
 
-> **Tip:** On the Free plan each channel holds up to 10 scheduled posts. If your month is bigger than that, schedule the first weeks, keep the rest as drafts, and top up the queue halfway through. Paid plans have no such limit. YouTube, Discord, Bluesky and Mastodon can be connected today, and the other networks open as each one approves the PostMovo app.
+> **Tip:** On the Free plan each channel holds up to 10 scheduled posts. If your month is bigger than that, schedule the first weeks, keep the rest as drafts, and top up the queue halfway through. Paid plans have no such limit. YouTube, Discord, Bluesky, Mastodon and [more networks](/channels) can be connected today, and the other networks open as each one approves the PostMovo app.
 
 ## A batch day you can copy
 

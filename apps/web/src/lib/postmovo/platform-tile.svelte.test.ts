@@ -15,3 +15,15 @@ it('keeps badge marks inside their tile where the host sizes every svg', async (
 		view.unmount();
 	}
 });
+
+it('gives a thin-lined mark more room and weight, still inside its tile', async () => {
+	const view = render(Host, { platform: 'threads' });
+	const svg = page.getByTestId('host').element().querySelector('svg');
+	expect(svg).not.toBeNull();
+	if (!svg) return;
+	const width = svg.getBoundingClientRect().width;
+	expect(width).toBeGreaterThan(8);
+	expect(width).toBeLessThan(12);
+	expect(Number.parseFloat(getComputedStyle(svg).strokeWidth)).toBeGreaterThan(0);
+	view.unmount();
+});

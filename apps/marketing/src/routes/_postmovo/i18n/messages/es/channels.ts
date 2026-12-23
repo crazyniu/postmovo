@@ -17,11 +17,10 @@ const channels: typeof en = {
 		// Small capitals above the headline.
 		tag: '{count} CANALES',
 		title: 'Todos tus canales, un solo calendario',
-		lead: 'Programa publicaciones y videos en {count} redes, dale a cada una su propia versión y descubre qué funcionó. Cada red tiene que aprobar nuestra aplicación antes de que los clientes puedan conectarla; las abrimos a medida que llegan las aprobaciones.',
+		lead: 'Programa publicaciones y videos en {count} redes, dale a cada una su propia versión y descubre qué funcionó. Algunas redes tienen que aprobar nuestra aplicación antes de que los clientes puedan conectarlas; las abrimos a medida que llegan las aprobaciones.',
 		// The mark on each channel's card.
 		availableNow: 'Ya disponible',
 		openingSoon: 'Próximamente',
-		moreNetworks: 'También disponibles',
 		band: {
 			title: 'Una publicación, todos los canales',
 			text: 'Conecta tus canales y programa tu primera publicación en minutos. Es gratis hasta {free} canales.'
@@ -36,7 +35,7 @@ const channels: typeof en = {
 			{
 				question: '¿Por qué una red tiene que aprobar PostMovo?',
 				answer: [
-					'Cada red revisa las aplicaciones antes de permitirles publicar en nombre de sus usuarios. Solo abrimos un canal cuando esa revisión ha terminado, para que lo que conectes funcione tal como lo describimos.'
+					'Muchas redes revisan las aplicaciones antes de permitirles publicar en nombre de sus usuarios. Solo abrimos uno de esos canales cuando la revisión ha terminado, para que lo que conectes funcione tal como lo describimos.'
 				]
 			},
 			{
@@ -60,6 +59,8 @@ const channels: typeof en = {
 	page: {
 		title: 'Programador de {name}: {formats} de {name}',
 		lead: 'Programa {formatsText} de {name} en bloque, deja que tu agente de IA redacte los borradores y gestiona todos los comentarios desde un solo panel. PostMovo combina la redacción con IA y estadísticas reales, para que tu canal de {name} publique siempre a la hora adecuada, sin que tengas que estar pendiente.',
+		leadPublish:
+			'Programa {formatsText} de {name} en bloque, deja que tu agente de IA redacte los borradores y míralo todo en un calendario junto a tus demás canales. Tu canal de {name} publica siempre a la hora adecuada, sin que tengas que estar pendiente.',
 		// The mark under the button: the channel is open, or waits for the network's approval.
 		availableNow: 'Ya disponible',
 		opensWhenApproved: 'Se abrirá cuando {name} apruebe nuestra aplicación',
@@ -99,9 +100,11 @@ const channels: typeof en = {
 			title:
 				'Planifica, programa publicaciones en {name} y aumenta la interacción, todo en una sola aplicación',
 			text: 'Un programador de {name} debería hacer algo más que publicar a tiempo. PostMovo reúne tu agente de IA, un calendario de contenido compartido, una bandeja de comentarios y cifras reales, para que todo tu flujo de marketing en {name} quepa en una ventana en lugar de cinco.',
+			textPublish:
+				'Un programador de {name} debería hacer algo más que publicar a tiempo. PostMovo reúne tu agente de IA, un calendario de contenido compartido y aprobaciones en equipo, para que todo tu flujo de trabajo en {name} quepa en una ventana en lugar de cinco.',
 			allInOne: {
 				title: 'La herramienta de marketing todo en uno para {name}',
-				text: 'Programa {formatsText} con un calendario semanal o mensual, redacta los textos con IA, aprueba con tu equipo y atiende los comentarios, todo desde una sola ventana pensada para equipos que de verdad publican.'
+				text: 'Programa {formatsText} con un calendario semanal o mensual, redacta los textos con IA y aprueba con tu equipo, todo desde una sola ventana pensada para equipos que de verdad publican.'
 			},
 			ai: {
 				title: 'Impulsa con IA la creación de contenido para {name}',

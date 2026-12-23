@@ -17,11 +17,10 @@ const channels: typeof en = {
 		// Small capitals above the headline.
 		tag: '{count} 个渠道',
 		title: '所有渠道，一个日历',
-		lead: '把帖子和视频定时发布到 {count} 个社交平台，每个平台各有一个版本，还能看清什么内容有效。每个平台都要先审核通过我们的应用，客户才能连接；审核通过一个，我们就开放一个。',
+		lead: '把帖子和视频定时发布到 {count} 个社交平台，每个平台各有一个版本，还能看清什么内容有效。有些平台要先审核通过我们的应用，客户才能连接；审核通过一个，我们就开放一个。',
 		// The mark on each channel's card.
 		availableNow: '现已开放',
 		openingSoon: '即将开放',
-		moreNetworks: '还可以连接',
 		band: {
 			title: '一条帖子，所有渠道',
 			text: '几分钟就能连接渠道、排好第一条帖子。最多 {free} 个渠道免费。'
@@ -36,7 +35,7 @@ const channels: typeof en = {
 			{
 				question: '为什么社交平台要审核 PostMovo？',
 				answer: [
-					'每个平台都会先审核应用，通过后应用才能代用户发布内容。我们只在审核完成后才开放对应的渠道，所以你连接的每个渠道，用起来都和我们说的一样。'
+					'很多平台会先审核应用，通过后应用才能代用户发布内容。这类渠道我们只在审核完成后才开放，所以你连接的每个渠道，用起来都和我们说的一样。'
 				]
 			},
 			{
@@ -56,6 +55,8 @@ const channels: typeof en = {
 	page: {
 		title: '{name} 排期工具：定时发布 {name} {formats}',
 		lead: '批量排期 {name} {formatsText}，让 AI 智能体帮你起草，在一个面板里管理所有评论。PostMovo 把 AI 起草和真实数据结合在一起，你的 {name} 渠道每次都在合适的时间发布，不用你一直盯着。',
+		leadPublish:
+			'批量排期 {name} {formatsText}，让 AI 智能体帮你起草，和其他渠道放在同一个日历上查看。你的 {name} 渠道每次都在合适的时间发布，不用你一直盯着。',
 		// The mark under the button: the channel is open, or waits for the network's approval.
 		availableNow: '现已开放',
 		opensWhenApproved: '{name} 审核通过我们的应用后开放',
@@ -94,9 +95,11 @@ const channels: typeof en = {
 		rows: {
 			title: '规划、排期 {name} 帖子，提升互动，一个应用全搞定',
 			text: '一款 {name} 排期工具，不该只会按时发帖。PostMovo 把你的 AI 智能体、共享内容日历、评论收件箱和真实数据放在一起，整套 {name} 营销流程在一个窗口里就能完成，不用开五个。',
+			textPublish:
+				'一款 {name} 排期工具，不该只会按时发帖。PostMovo 把你的 AI 智能体、共享内容日历和团队审批放在一起，整套 {name} 流程在一个窗口里就能完成，不用开五个。',
 			allInOne: {
 				title: '一站式 {name} 营销工具',
-				text: '{formatsText}，直接排进周视图或月视图的日历；文案用 AI 起草，和队友一起审批，评论随手处理，全在一个窗口里完成，为实干的团队打造。'
+				text: '{formatsText}，直接排进周视图或月视图的日历；文案用 AI 起草，和队友一起审批，全在一个窗口里完成，为实干的团队打造。'
 			},
 			ai: {
 				title: '用 AI 为 {name} 内容创作提速',

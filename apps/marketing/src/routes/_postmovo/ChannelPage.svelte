@@ -22,7 +22,7 @@
 	import type { ChannelsMessages } from './i18n/messages/en/channels';
 	import { play, reveal } from './motion';
 	import { localPricingLine, usd } from './pricing';
-	import { channelList, channelName, signupUrl, type PostmovoChannel } from './site';
+	import { channelList, channelName, openChannels, signupUrl, type PostmovoChannel } from './site';
 
 	// One channel's page. Every channel uses this template: `texts` is its words in the page's
 	// language (`i18n/messages/*/channels.ts`), with the channel filled in.
@@ -37,12 +37,14 @@
 		...channelFormats(channel, messages().pages),
 		names: listNames([name, ...crossTargets.map((target) => channelName(target))]),
 		open: listNames(
-			channelList.filter((other) => other.live).map((other) => channelName(other)),
+			openChannels.slice(0, 4).map((other) => channelName(other)),
 			'disjunction'
 		),
 		pricing: localPricingLine(messages().pricing)
 	});
 	const say = (text: string) => fill(text, values);
+	// Two texts promise a comment inbox and numbers: only where PostMovo shows both.
+	const readsBack = $derived(channel.community && channel.insights);
 
 	// Four outline icons in different tints, like a sketchbook rather than app tiles.
 	const cards = $derived(
@@ -120,7 +122,7 @@
 				<Doodle kind="underline" class="pm-chero-ud" color="#d65cfb" />
 			</span>
 			<h1 class="pm-enter" style="--i: 1">{say(texts.title)}</h1>
-			<p class="pm-enter" style="--i: 2">{say(texts.lead)}</p>
+			<p class="pm-enter" style="--i: 2">{say(readsBack ? texts.lead : texts.leadPublish)}</p>
 			<a class="pm-btn pm-btn--primary pm-enter" style="--i: 3" href={signupUrl}
 				>{fill(messages().shell.nav.signup, { price: usd(0) })}<ChevronsRight
 					aria-hidden="true"
@@ -150,7 +152,7 @@
 		<div class="pm-wrap">
 			<div class="pm-chead" use:reveal>
 				<h2 id="pm-cone-title">{say(texts.rows.title)}</h2>
-				<p>{say(texts.rows.text)}</p>
+				<p>{say(readsBack ? texts.rows.text : texts.rows.textPublish)}</p>
 			</div>
 			<div class="pm-rows">
 				<div class="pm-row" data-tone="magenta" use:reveal>

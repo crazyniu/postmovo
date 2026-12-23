@@ -66,7 +66,20 @@ const pages: typeof en = {
 		pinterest: { title: 'ピン・動画ピン', text: 'ピン・動画ピン' },
 		mastodon: { title: '投稿・スレッド', text: '投稿・スレッド' },
 		discord: { title: 'チャンネルアナウンス', text: 'チャンネルアナウンス' },
-		telegram: { title: 'チャンネル投稿', text: 'チャンネル投稿' }
+		telegram: { title: 'チャンネル投稿', text: 'チャンネル投稿' },
+		tumblr: { title: 'テキスト・写真・動画', text: 'テキスト・写真・動画' },
+		wordpress: { title: 'ブログ記事', text: 'ブログ記事' },
+		devto: { title: '記事', text: '記事' },
+		hashnode: { title: '記事', text: '記事' },
+		nostr: { title: 'ノート・写真', text: 'ノート・写真' },
+		kick: { title: 'チャットメッセージ', text: 'チャットメッセージ' },
+		dribbble: { title: 'ショット', text: 'ショット' },
+		whop: { title: 'フォーラム投稿', text: 'フォーラム投稿' },
+		listmonk: { title: 'メールマガジン', text: 'メールマガジン' },
+		pixelfed: { title: '写真・アルバム', text: '写真・アルバム' },
+		peertube: { title: '動画', text: '動画' },
+		lemmy: { title: 'ディスカッション・リンク・画像', text: 'ディスカッション・リンク・画像' },
+		piefed: { title: 'ディスカッション・リンク・画像', text: 'ディスカッション・リンク・画像' }
 	}
 };
 

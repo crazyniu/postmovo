@@ -16,11 +16,10 @@ const channels: typeof en = {
 		// Small capitals above the headline.
 		tag: '{count} CANAIS',
 		title: 'Todos os canais, um só calendário',
-		lead: 'Agende posts e vídeos em {count} redes, dê a cada uma sua própria versão e veja o que funcionou. Cada rede precisa aprovar nosso aplicativo antes que os clientes possam conectá-la; vamos liberando conforme as aprovações chegam.',
+		lead: 'Agende posts e vídeos em {count} redes, dê a cada uma sua própria versão e veja o que funcionou. Algumas redes precisam aprovar nosso aplicativo antes que os clientes possam conectá-las; vamos liberando conforme as aprovações chegam.',
 		// The mark on each channel's card.
 		availableNow: 'Já disponível',
 		openingSoon: 'Em breve',
-		moreNetworks: 'Também disponíveis',
 		band: {
 			title: 'Um post, todos os canais',
 			text: 'Conecte seus canais e agende seu primeiro post em minutos. É grátis para até {free} canais.'
@@ -35,7 +34,7 @@ const channels: typeof en = {
 			{
 				question: 'Por que uma rede precisa aprovar o PostMovo?',
 				answer: [
-					'Cada rede analisa os aplicativos antes que eles possam publicar em nome dos usuários dela. Só liberamos um canal quando essa análise termina, para que o que você conecta funcione do jeito que descrevemos.'
+					'Muitas redes analisam os aplicativos antes que eles possam publicar em nome dos usuários delas. Só liberamos um canal desses quando a análise termina, para que o que você conecta funcione do jeito que descrevemos.'
 				]
 			},
 			{
@@ -57,6 +56,8 @@ const channels: typeof en = {
 	page: {
 		title: 'Agendador de posts do {name} para agendar no {name}: {formats}',
 		lead: 'Agende {formatsText} no {name} em massa, deixe seu agente de IA criar os rascunhos e gerencie todos os comentários em um só painel. O PostMovo une rascunhos feitos por IA a análises de verdade, para que seu canal do {name} publique sempre na hora certa, sem você precisar ficar de olho.',
+		leadPublish:
+			'Agende {formatsText} no {name} em massa, deixe seu agente de IA criar os rascunhos e veja tudo em um só calendário, junto com seus outros canais. Seu canal do {name} publica sempre na hora certa, sem você precisar ficar de olho.',
 		// The mark under the button: the channel is open, or waits for the network's approval.
 		availableNow: 'Já disponível',
 		opensWhenApproved: 'Disponível quando o {name} aprovar nosso aplicativo',
@@ -95,9 +96,11 @@ const channels: typeof en = {
 		rows: {
 			title: 'Planeje, agende posts no {name} e aumente o engajamento, tudo em um só app',
 			text: 'Um agendador de posts do {name} deve fazer mais do que publicar na hora. O PostMovo reúne seu agente de IA, um calendário de conteúdo compartilhado, uma caixa de entrada de comentários e números reais, para que todo o seu fluxo de marketing no {name} caiba em uma janela, e não em cinco.',
+			textPublish:
+				'Um agendador de posts do {name} deve fazer mais do que publicar na hora. O PostMovo reúne seu agente de IA, um calendário de conteúdo compartilhado e aprovações em equipe, para que todo o seu trabalho no {name} caiba em uma janela, e não em cinco.',
 			allInOne: {
 				title: 'A ferramenta de marketing completa para o {name}',
-				text: 'Agende {formatsText} em um calendário semanal ou mensal, crie legendas com IA, aprove com a equipe e cuide dos comentários, tudo em uma só janela, feita para equipes que realmente entregam.'
+				text: 'Agende {formatsText} em um calendário semanal ou mensal, crie legendas com IA e aprove com a equipe, tudo em uma só janela, feita para equipes que realmente entregam.'
 			},
 			ai: {
 				title: 'Turbine a criação de conteúdo para o {name} com IA',

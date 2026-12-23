@@ -16,7 +16,7 @@
 
 ## What you can do
 
-- **Connect your channels.** Connect YouTube, Instagram, Facebook and TikTok, several accounts per network. You never register a developer app: PostMovo connects through its own apps.
+- **Connect your channels.** Connect YouTube, Discord, Bluesky, Mastodon, Tumblr, WordPress and [more networks](https://postmovo.com/channels), several accounts per network. You never register a developer app: PostMovo connects through its own apps.
 - **Write once, adjust per channel.** Give each account its own text, media and required platform settings, and preview the result.
 - **Queue, schedule or publish now.** Add posts to each channel's queue, pick a time, or publish right away. See them on a calendar.
 - **See every result.** Drafts, scheduled, published and failed posts stay visible. Retry a failed channel without posting the others twice.
@@ -24,7 +24,7 @@
 - **Work as a team.** Invite teammates, give them roles, and approve posts before they go out.
 - **Track results.** See how your channels and posts perform.
 
-More networks follow once their apps are approved.
+Instagram, Facebook, TikTok and other networks open as each one approves our app.
 
 ## Develop
 

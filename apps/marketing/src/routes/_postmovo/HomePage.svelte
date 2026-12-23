@@ -27,16 +27,18 @@
 		contactEmail,
 		docsLinks,
 		docsUrl,
+		featuredChannels,
 		formatShortDate,
 		mcpUrl,
 		news,
+		openChannels,
 		posts,
 		signupUrl
 	} from './site';
 
 	const t = $derived(messages().home);
 	const links = $derived(messages().shell.nav.resources);
-	const counts = { count: channelList.length, free: freeChannels };
+	const counts = { count: channelList.length, live: openChannels.length, free: freeChannels };
 
 	// Where each channel tile sits around the headline on wide screens, in percent of the hero.
 	// Narrower screens show the same tiles as one row under the button.
@@ -63,7 +65,7 @@
 	};
 	// `depth` is how far a tile leans with the pointer, in pixels: nearer tiles move more. The
 	// pointer behaviour itself is `heroField`.
-	const tiles = channelList.map((channel, index) => ({
+	const tiles = featuredChannels.map((channel, index) => ({
 		channel,
 		x: spots[index % spots.length]?.[0] ?? 0,
 		y: spots[index % spots.length]?.[1] ?? 0,
@@ -799,8 +801,9 @@
 	.pm-home-channels ul {
 		display: flex;
 		flex-wrap: wrap;
-		justify-content: flex-end;
 		gap: 12px;
+		/* Thirteen tiles of 46 pixels to a row, so the networks fill two even rows. */
+		max-width: 742px;
 	}
 	.pm-home-channels a {
 		display: block;
@@ -1319,9 +1322,6 @@
 		.pm-home-channels h2 {
 			max-width: none;
 		}
-		.pm-home-channels ul {
-			justify-content: flex-start;
-		}
 	}
 	@media (max-width: 640px) {
 		.pm-home-shot {
@@ -1344,6 +1344,17 @@
 		}
 		.pm-home-channels {
 			padding: 22px 20px;
+		}
+		.pm-home-channels ul {
+			display: grid;
+			grid-template-columns: repeat(6, minmax(0, 1fr));
+			gap: 10px;
+			width: 100%;
+		}
+		.pm-home-channels a :global(.pm-tile) {
+			width: 100% !important;
+			height: auto !important;
+			aspect-ratio: 1;
 		}
 		.pm-home-assistant dl div {
 			flex-direction: column;

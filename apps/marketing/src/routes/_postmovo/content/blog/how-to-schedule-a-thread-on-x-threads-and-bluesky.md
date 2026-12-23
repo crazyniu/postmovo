@@ -63,7 +63,7 @@ Start with the network that has the tightest limit. If the thread works at 280 c
 
 In the PostMovo composer, a thread is one post with several parts. You write the first part, add the next one below it with Add to your thread, and carry on. The parts are labelled Post 1, Post 2 and so on, each with its own text and media, and the whole chain is scheduled and published as a unit.
 
-> **Tip:** Today, YouTube, Discord, Bluesky and Mastodon are open to connect in PostMovo. [X](/channels/x) and [Threads](/channels/threads) open as each network approves our app. The steps below are the same for every channel.
+> **Tip:** Today, YouTube, Discord, Bluesky, Mastodon and [more networks](/channels) are open to connect in PostMovo. [X](/channels/x) and [Threads](/channels/threads) open as each network approves our app. The steps below are the same for every channel.
 
 1. Start a new post and choose the channels the thread goes to.
 2. Write Post 1, then add the following posts. A thread needs at least two posts with text or media.

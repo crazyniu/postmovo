@@ -30,7 +30,8 @@ const narrowCovers = {
 	'news-2': '/assets/marketing/postmovo/news-2-640.webp',
 	'news-3': '/assets/marketing/postmovo/news-3-640.webp',
 	'news-4': '/assets/marketing/postmovo/news-4-640.webp',
-	'news-5': '/assets/marketing/postmovo/news-5-640.webp'
+	'news-5': '/assets/marketing/postmovo/news-5-640.webp',
+	'news-6': '/assets/marketing/postmovo/news-6-640.webp'
 } as const;
 
 /** How wide a cover is drawn in a grid of post cards: three, two, then one to a row. */

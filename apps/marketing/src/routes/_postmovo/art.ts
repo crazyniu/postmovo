@@ -66,7 +66,8 @@ const covers = {
 	'news-2': '/assets/marketing/postmovo/news-2.webp',
 	'news-3': '/assets/marketing/postmovo/news-3.webp',
 	'news-4': '/assets/marketing/postmovo/news-4.webp',
-	'news-5': '/assets/marketing/postmovo/news-5.webp'
+	'news-5': '/assets/marketing/postmovo/news-5.webp',
+	'news-6': '/assets/marketing/postmovo/news-6.webp'
 } as const;
 export const coverSrc = (cover: string): string =>
 	Object.entries(covers).find(([key]) => key === cover)?.[1] ?? covers['blog-1'];

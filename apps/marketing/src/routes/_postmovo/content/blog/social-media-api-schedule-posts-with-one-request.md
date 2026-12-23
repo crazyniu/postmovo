@@ -9,7 +9,7 @@ You want your app, script or release pipeline to post to social media. Doing tha
 
 You still decide what to say and when. The API is the delivery part.
 
-> **Tip:** PostMovo publishes to YouTube, Discord, Bluesky and Mastodon today. The other networks open as each one approves the PostMovo app, and the API can only post to channels you have connected. The requests below stay the same when more networks open.
+> **Tip:** PostMovo publishes to YouTube, Discord, Bluesky, Mastodon and [more networks](/channels) today. The other networks open as each one approves the PostMovo app, and the API can only post to channels you have connected. The requests below stay the same when more networks open.
 
 ## Before you start
 

@@ -18,7 +18,7 @@ With that connection in place, the work splits like this:
 - A PostMovo account. The Free plan covers up to three channels and includes the MCP server.
 - At least one connected channel in PostMovo. ChatGPT cannot connect a channel for you. That step happens in PostMovo, in your browser.
 
-> **Tip:** YouTube, Discord, Bluesky and Mastodon can be connected in PostMovo today. The other networks open as each one approves the PostMovo app. See [the channels page](/channels) for the current list.
+> **Tip:** YouTube, Discord, Bluesky, Mastodon and more networks can be connected in PostMovo today. The other networks open as each one approves the PostMovo app. See [the channels page](/channels) for the current list.
 
 ## Connect ChatGPT to PostMovo
 

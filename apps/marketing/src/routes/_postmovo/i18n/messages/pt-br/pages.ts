@@ -71,7 +71,20 @@ const pages: typeof en = {
 		pinterest: { title: 'Pins e Pins de vídeo', text: 'Pins e Pins de vídeo' },
 		mastodon: { title: 'Posts e threads', text: 'posts e threads' },
 		discord: { title: 'Anúncios de canal', text: 'anúncios de canal' },
-		telegram: { title: 'Posts de canal', text: 'posts de canal' }
+		telegram: { title: 'Posts de canal', text: 'posts de canal' },
+		tumblr: { title: 'Textos, fotos e vídeos', text: 'textos, fotos e vídeos' },
+		wordpress: { title: 'Posts de blog', text: 'posts de blog' },
+		devto: { title: 'Artigos', text: 'artigos' },
+		hashnode: { title: 'Artigos', text: 'artigos' },
+		nostr: { title: 'Notas e fotos', text: 'notas e fotos' },
+		kick: { title: 'Mensagens de chat', text: 'mensagens de chat' },
+		dribbble: { title: 'Shots', text: 'Shots' },
+		whop: { title: 'Posts de fórum', text: 'posts de fórum' },
+		listmonk: { title: 'Newsletters por e-mail', text: 'newsletters por e-mail' },
+		pixelfed: { title: 'Fotos e álbuns', text: 'fotos e álbuns' },
+		peertube: { title: 'Vídeos', text: 'vídeos' },
+		lemmy: { title: 'Discussões, links e imagens', text: 'discussões, links e imagens' },
+		piefed: { title: 'Discussões, links e imagens', text: 'discussões, links e imagens' }
 	}
 };
 

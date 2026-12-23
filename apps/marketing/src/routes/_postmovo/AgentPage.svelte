@@ -22,6 +22,7 @@
 		agentDocsUrl,
 		agents,
 		channelList,
+		openChannels,
 		channelName,
 		mcpUrl,
 		signupUrl,
@@ -158,7 +159,7 @@
 		{
 			question: `Which social media platforms can ${agent.name} post to?`,
 			answer: [
-				`Every channel you connect in PostMovo: ${channelList.map(channelName).join(', ')}. YouTube, Discord, Bluesky and Mastodon are open today; the others open as each network approves our app.`
+				`Every channel you connect in PostMovo: ${channelList.map(channelName).join(', ')}. ${openChannels.length} of them are open today; the others open as each network approves our app.`
 			]
 		},
 		{

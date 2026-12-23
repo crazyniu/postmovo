@@ -18,11 +18,10 @@ const channels: typeof en = {
 		// Small label above the headline.
 		tag: '{count} 個頻道',
 		title: '所有頻道，一個行事曆',
-		lead: '把貼文和影片排程到 {count} 個社群平台，為每個平台準備各自的版本，再看出什麼有效。每個平台都必須先核准我們的應用程式，客戶才能連結；核准一個，我們就開放一個。',
+		lead: '把貼文和影片排程到 {count} 個社群平台，為每個平台準備各自的版本，再看出什麼有效。有些平台必須先核准我們的應用程式，客戶才能連結；核准一個，我們就開放一個。',
 		// The mark on each channel's card.
 		availableNow: '現已開放',
 		openingSoon: '即將開放',
-		moreNetworks: '還可以連結',
 		band: {
 			title: '一則貼文，所有頻道',
 			text: '連結你的頻道，幾分鐘內就能排好第一則貼文。最多 {free} 個頻道免費。'
@@ -37,7 +36,7 @@ const channels: typeof en = {
 			{
 				question: '為什麼平台必須先核准 PostMovo？',
 				answer: [
-					'每個平台都會先審查應用程式，才允許它代替使用者發佈內容。我們只在審查完成後才開放該頻道，所以你連結的頻道都會照我們說明的方式運作。'
+					'許多平台會先審查應用程式，才允許它代替使用者發佈內容。這類頻道我們只在審查完成後才開放，所以你連結的頻道都會照我們說明的方式運作。'
 				]
 			},
 			{
@@ -57,6 +56,8 @@ const channels: typeof en = {
 	page: {
 		title: '{name} 貼文排程工具：排程 {name} {formats}',
 		lead: '批次排程 {name} {formatsText}，讓 AI 代理幫你起草，並在同一個儀表板管理所有留言。PostMovo 結合 AI 起草與真實的分析數據，讓你的 {name} 頻道每次都在對的時間發佈，不必時時盯著。',
+		leadPublish:
+			'批次排程 {name} {formatsText}，讓 AI 代理幫你起草，並和其他頻道一起放在同一個行事曆上。你的 {name} 頻道每次都在對的時間發佈，不必時時盯著。',
 		// The mark under the button: the channel is open, or waits for the network's approval.
 		availableNow: '現已開放',
 		opensWhenApproved: '{name} 核准我們的應用程式後開放',
@@ -95,9 +96,11 @@ const channels: typeof en = {
 		rows: {
 			title: '規劃、排程 {name} 貼文、提升互動，一個應用程式全搞定',
 			text: '{name} 貼文排程工具不該只是準時發文。PostMovo 把你的 AI 代理、共用的內容行事曆、留言收件匣和真實數據整合在一起，讓整個 {name} 行銷流程都在一個視窗裡完成，不必開五個。',
+			textPublish:
+				'{name} 貼文排程工具不該只是準時發文。PostMovo 把你的 AI 代理、共用的內容行事曆和團隊審核整合在一起，讓整個 {name} 流程都在一個視窗裡完成，不必開五個。',
 			allInOne: {
 				title: '一站式 {name} 行銷工具',
-				text: '在週或月行事曆上排程{formatsText}，用 AI 起草說明文字，和隊友一起審核，還能處理留言，全都在同一個視窗完成，專為真正把內容做出來的團隊打造。'
+				text: '在週或月行事曆上排程{formatsText}，用 AI 起草說明文字，和隊友一起審核，全都在同一個視窗完成，專為真正把內容做出來的團隊打造。'
 			},
 			ai: {
 				title: '用 AI 加速 {name} 內容創作',

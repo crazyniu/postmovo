@@ -67,7 +67,20 @@ const pages: typeof en = {
 		pinterest: { title: '핀과 동영상 핀', text: '핀과 동영상 핀' },
 		mastodon: { title: '게시물과 스레드', text: '게시물과 스레드' },
 		discord: { title: '채널 공지', text: '채널 공지' },
-		telegram: { title: '채널 게시물', text: '채널 게시물' }
+		telegram: { title: '채널 게시물', text: '채널 게시물' },
+		tumblr: { title: '텍스트, 사진, 동영상', text: '텍스트, 사진, 동영상' },
+		wordpress: { title: '블로그 글', text: '블로그 글' },
+		devto: { title: '아티클', text: '아티클' },
+		hashnode: { title: '아티클', text: '아티클' },
+		nostr: { title: '노트와 사진', text: '노트와 사진' },
+		kick: { title: '채팅 메시지', text: '채팅 메시지' },
+		dribbble: { title: '샷', text: '샷' },
+		whop: { title: '포럼 게시물', text: '포럼 게시물' },
+		listmonk: { title: '이메일 뉴스레터', text: '이메일 뉴스레터' },
+		pixelfed: { title: '사진과 앨범', text: '사진과 앨범' },
+		peertube: { title: '동영상', text: '동영상' },
+		lemmy: { title: '토론, 링크, 이미지', text: '토론, 링크, 이미지' },
+		piefed: { title: '토론, 링크, 이미지', text: '토론, 링크, 이미지' }
 	}
 };
 

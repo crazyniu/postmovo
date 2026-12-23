@@ -31,7 +31,7 @@ The video can stay the same across networks. What should change is the text and 
 - TikTok: a short caption that adds to the clip, not one that repeats it.
 - Instagram Reels: a first line that works on its own, with a few relevant hashtags.
 
-Today, YouTube is the short-video network open to connect in PostMovo, along with Discord, Bluesky and Mastodon, where you can share each clip with your community. The other networks open as each one approves our app.
+Today, YouTube is the biggest short-video network open to connect in PostMovo, along with Discord, Bluesky, Mastodon and [more networks](/channels), where you can share each clip with your community. The other networks open as each one approves our app.
 
 > **Tip:** If you use [an AI agent with PostMovo](/agents), give it the transcript of each clip and ask for a title and caption per channel, saved as drafts. You still choose the clips and approve every post.
 

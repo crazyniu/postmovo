@@ -11,11 +11,10 @@ const channels: typeof en = {
 		// Small capitals above the headline.
 		tag: '{count} CANAUX',
 		title: 'Tous vos canaux, un seul calendrier',
-		lead: 'Programmez publications et vidéos sur {count} réseaux, donnez à chacun sa propre version et voyez ce qui a marché. Chaque réseau doit approuver notre application avant que nos clients puissent le connecter ; nous les ouvrons à mesure que les approbations arrivent.',
+		lead: 'Programmez publications et vidéos sur {count} réseaux, donnez à chacun sa propre version et voyez ce qui a marché. Certains réseaux doivent approuver notre application avant que nos clients puissent les connecter ; nous les ouvrons à mesure que les approbations arrivent.',
 		// The mark on each channel's card.
 		availableNow: 'Déjà disponible',
 		openingSoon: 'Bientôt disponible',
-		moreNetworks: 'Également disponibles',
 		band: {
 			title: 'Une publication, tous vos canaux',
 			text: 'Connectez vos canaux et programmez votre première publication en quelques minutes. C’est gratuit jusqu’à {free} canaux.'
@@ -30,7 +29,7 @@ const channels: typeof en = {
 			{
 				question: 'Pourquoi un réseau doit-il approuver PostMovo ?',
 				answer: [
-					'Chaque réseau examine les applications avant de les autoriser à publier au nom de ses utilisateurs. Nous n’ouvrons un canal qu’une fois cet examen terminé : ce que vous connectez fonctionne ainsi comme nous le décrivons.'
+					'De nombreux réseaux examinent les applications avant de les autoriser à publier au nom de leurs utilisateurs. Nous n’ouvrons un tel canal qu’une fois cet examen terminé : ce que vous connectez fonctionne ainsi comme nous le décrivons.'
 				]
 			},
 			{
@@ -52,6 +51,8 @@ const channels: typeof en = {
 	page: {
 		title: 'Outil de programmation {name} : {formats} sur {name}',
 		lead: 'Programmez en masse vos {formatsText} sur {name}, laissez votre agent IA les rédiger et gérez tous les commentaires depuis un seul tableau de bord. PostMovo associe la rédaction par IA à de vraies statistiques : votre canal {name} publie au bon moment, à chaque fois, sans que vous ayez à le surveiller.',
+		leadPublish:
+			'Programmez en masse vos {formatsText} sur {name}, laissez votre agent IA les rédiger et retrouvez-les dans un seul calendrier avec vos autres canaux. Votre canal {name} publie au bon moment, à chaque fois, sans que vous ayez à le surveiller.',
 		// The mark under the button: the channel is open, or waits for the network's approval.
 		availableNow: 'Déjà disponible',
 		opensWhenApproved: 'Ouvrira quand {name} aura approuvé notre application',
@@ -91,9 +92,11 @@ const channels: typeof en = {
 			title:
 				'Planifiez, programmez vos publications {name} et développez l’engagement, le tout dans une seule application',
 			text: 'Un outil de programmation {name} doit faire plus que publier à l’heure. PostMovo réunit votre agent IA, un calendrier de contenu partagé, une boîte de réception pour les commentaires et de vrais chiffres : tout votre marketing {name} tient dans une seule fenêtre au lieu de cinq.',
+			textPublish:
+				'Un outil de programmation {name} doit faire plus que publier à l’heure. PostMovo réunit votre agent IA, un calendrier de contenu partagé et la validation en équipe : tout votre travail sur {name} tient dans une seule fenêtre au lieu de cinq.',
 			allInOne: {
 				title: 'L’outil marketing {name} tout-en-un',
-				text: 'Programmez vos {formatsText} sur un calendrier hebdomadaire ou mensuel, rédigez vos légendes avec l’IA, validez en équipe et gérez les commentaires, le tout depuis une seule fenêtre conçue pour les équipes qui publient pour de bon.'
+				text: 'Programmez vos {formatsText} sur un calendrier hebdomadaire ou mensuel, rédigez vos légendes avec l’IA et validez en équipe, le tout depuis une seule fenêtre conçue pour les équipes qui publient pour de bon.'
 			},
 			ai: {
 				title: 'Accélérez la création de contenu {name} grâce à l’IA',
