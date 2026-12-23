@@ -39,10 +39,10 @@ export function loadWholeQueue(query: {
 	isFetching: boolean;
 	isFetchNextPageError: boolean;
 	data?: { pages: unknown[] };
-	fetchNextPage: () => Promise<unknown>;
+	fetchNextPage: () => void;
 }) {
 	if (!query.hasNextPage || query.isFetching || query.isFetchNextPageError) return;
-	if ((query.data?.pages.length ?? 0) < wholeQueuePages) void query.fetchNextPage();
+	if ((query.data?.pages.length ?? 0) < wholeQueuePages) query.fetchNextPage();
 }
 
 // After a post changes: refresh upstream's lists, the calendar, and the PostMovo
