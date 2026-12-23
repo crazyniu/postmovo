@@ -1,48 +1,100 @@
-A long video, such as a talk, a tutorial or a podcast episode, usually holds several moments that could stand on their own. Cut well, they can fill a week of short posts and send viewers back to the full video. This guide covers the whole path: choosing the moments, cutting them in your own video editor, and using PostMovo to give each network its version, schedule the week and see what worked.
+To turn a long video into Shorts, Reels and TikToks, mark the moments that make sense on their own, cut the best five to seven into vertical clips, and give each network its own title or caption. You cut in the video editor you already use. PostMovo then takes each clip once and queues it for YouTube Shorts, TikTok and Instagram Reels, so one recording fills a week.
+
+## What one video gives you
+
+An invented example: a 24-minute talk about pricing for freelancers.
+
+| Minute | What is said                            | Title of the Short                           | Day       |
+| ------ | --------------------------------------- | -------------------------------------------- | --------- |
+| 02:10  | The first client who said no            | I Lost a Client by Charging Too Little       | Monday    |
+| 06:45  | Why hourly prices punish fast people    | Why Hourly Rates Punish Fast Workers         | Tuesday   |
+| 11:20  | Three questions before every quote      | 3 Questions to Ask Before You Quote          | Wednesday |
+| 15:05  | A quote, before and after               | A Freelance Quote, Fixed in 40 Seconds       | Thursday  |
+| 19:30  | "What if they say it is too expensive?" | What to Say When a Client Says Too Expensive | Friday    |
+
+Five clips, five topics, and each one makes sense to someone who never saw the talk.
 
 ## Find the moments worth cutting
 
-Watch the long video once with a notepad, and write down the timestamp whenever one of these happens:
+Watch the video once with a notepad and write down the time whenever one of these happens:
 
-- A clear, complete point that needs no setup. “Here is the mistake I made with pricing” works; “as I said earlier” does not.
-- A strong opening line that makes someone want to hear the next sentence.
-- A visible result: a before and after, a demo that works, a number on screen.
-- A story with a small turn in it, told in under a minute.
-- A question people often ask you, answered briefly.
+- **A complete point that needs no setup.** "Here is the mistake I made with pricing" works. "As I said earlier" does not.
+- **A line that makes you want the next one.**
+- **A result you can see:** a before and after, a demo that works, a number on the screen.
+- **A story with a small turn**, told in under a minute.
+- **A question people often ask you**, answered briefly.
 
-Aim for more candidates than you need, then keep the five to seven strongest. A clip that needs the rest of the video to make sense is better left in the long version.
+Collect more than you need and keep the five to seven strongest. If a clip needs the rest of the video to make sense, leave it there.
 
-## Cut and export once
+## Cut and export each clip once
 
-Do the cutting in the video editor you already use. To save time later, export each clip once in a format every short-video network accepts:
+PostMovo does not cut video, so this part happens in your editor. Export one file per clip that every network accepts:
 
-- Vertical, 9:16, with the speaker or the action centred.
-- Burned-in captions, since many people watch without sound.
-- The point made in the first few seconds. Trim the warm-up.
-- No network-specific text or watermark baked into the video, so the same file works everywhere.
+- Vertical, 9:16, 1080 x 1920 pixels, with the speaker or the action in the middle.
+- Up to three minutes. Longer than that, YouTube [does not treat it as a Short](https://support.google.com/youtube/answer/15424877). Most single points fit into 20 to 60 seconds.
+- Captions burned in, because many people watch without sound.
+- The point in the first seconds. Cut the warm-up.
+- No logo or watermark of another app.
 
-Name each file after what it says, then upload the batch to your PostMovo media library. Everything for the week is now in one place, ready to attach.
+Name each file after what it says: `too-expensive.mp4`, not `clip_05_final.mp4`. You will pick the clips by name in the next step.
 
-## Give each network its version
+## Queue the clips for Shorts, TikTok and Reels
 
-The video can stay the same across networks. What should change is the text and settings around it. The PostMovo composer gives each channel its own version, so you attach the clip once and adjust per channel.
+Connect the three channels first and give each its posting times. [The YouTube guide](/blog/how-to-schedule-youtube-videos-and-shorts) shows that part. Then, for the whole batch:
 
-- [YouTube Shorts](/channels/youtube): a searchable title that says what the viewer learns, a short description that links to the full video, and the Shorts setting turned on.
-- TikTok: a short caption that adds to the clip, not one that repeats it.
-- Instagram Reels: a first line that works on its own, with a few relevant hashtags.
+1. Open **Media library** in PostMovo, choose **Add media** and drop all the clips on it. Give them one tag, such as the name of the long video.
+2. Open the first clip's menu and choose **Use in post**. The composer opens with the clip attached.
+3. Keep [YouTube](/channels/youtube), [TikTok](/channels/tiktok) and [Instagram](/channels/instagram) at the top and remove the channels that should not get it.
+4. On the YouTube tab, write the title and a short description. On the other two tabs, turn off **Shared content** and write the caption. Choose a cover for the Reel.
+5. Add a tag to the post in the title bar, again the name of the long video. You need it later to compare the clips.
+6. Choose **Add to Queue**, then do the same with the next clip.
 
-Today, YouTube is the biggest short-video network open to connect in PostMovo, along with Discord, Bluesky, Mastodon and [more networks](/channels), where you can share each clip with your community. The other networks open as each one approves our app.
+{{status:tiktok,instagram}}
 
-> **Tip:** If you use [an AI agent with PostMovo](/agents), give it the transcript of each clip and ask for a title and caption per channel, saved as drafts. You still choose the clips and approve every post.
+[Queue your first week of clips for free](https://app.postmovo.com/register)
 
-## Spread them across the week
+One thing stays with you. On YouTube, the way from a Short to the full video is the **Related video** link, which you set [in YouTube Studio](https://support.google.com/youtube/answer/14075157). Links in a Short's description [cannot be clicked](https://support.google.com/youtube/answer/13748639).
 
-Posting all the clips on one day wastes them. Set posting times for each channel, then add the clips to the queue and let PostMovo place them in the next open times. Open [the calendar](/features/publish) to see the week at a glance. If two clips on the same topic land side by side, drag one to another day.
+## Write three texts for one clip
 
-A simple order works well: lead with the strongest clip, put the second strongest mid-week, and use the rest to fill the gaps.
+| Network         | Its text should                     | Example for the clip at 19:30                                          |
+| --------------- | ----------------------------------- | ---------------------------------------------------------------------- |
+| YouTube Shorts  | Match what people search            | What to Say When a Client Says Too Expensive                           |
+| TikTok          | Add something the clip does not say | I lowered my price the first three times. Never again.                 |
+| Instagram Reels | Work as a first line on its own     | "Too expensive" is a question, not a no. Save this for your next call. |
 
-## Measure and repeat
+If writing is the slow part, connect [an AI assistant](/agents) to PostMovo. Give it the transcript of each clip and ask for a title and a caption, saved as drafts. You read them before anything is queued.
 
-After a week or two, open [Insights](/features/insights) and compare the clips with each other, since they share a format and a source. Watch time and shares tell you which moments held attention. Look for a pattern: a type of opening, a topic, a length. Use it the next time you sit down with a long video and a notepad, and the cutting gets faster each round.
+## Put the clips in a good order
 
-Which network should get the clips first? [Shorts vs TikTok vs Reels](/blog/youtube-shorts-vs-tiktok-vs-reels) compares them by goal.
+The queue places the clips in the order you add them. Start with the strongest, keep the second strongest for the middle of the week, and fill the gaps with the rest. Then look at [the calendar](/features/publish). Two clips on the same question should not stand side by side, and a drag moves one to another day.
+
+Leave a day between the last clip of one video and the first clip of the next. It gives you room for an answer to a comment.
+
+## See which moments people wanted
+
+Two weeks later, open [Insights](/features/insights), choose the YouTube channel and filter by the tag of the long video. **Performance per post** lists the clips with views, likes, comments and engagement rate. Select **Views** to sort them.
+
+The clips share a speaker, a place and a subject, so the comparison is fair. Look for what the top two have in common: a story, a question, a number at the start. Write it down and listen for it in the next recording. How long people watched is in YouTube Studio, and [more views on Shorts](/blog/how-to-get-more-views-on-youtube-shorts) explains how to read it.
+
+## Frequently asked questions
+
+### How many Shorts can I get from one long video?
+
+Five to seven good ones from 20 to 40 minutes is a realistic aim. If you find only three moments that make sense alone, publish three.
+
+### Does PostMovo cut the video into clips?
+
+No. You cut the clips in your own editor. PostMovo stores them, gives each network its own text, queues them and shows the numbers.
+
+### Can I post the same clip on Shorts, TikTok and Reels?
+
+Yes, if it is your own video and carries no watermark of another app. Change the title and the caption for each.
+
+### Which network should get the clips first?
+
+The one where you already have viewers, or where you want to learn. [Shorts vs TikTok vs Reels](/blog/youtube-shorts-vs-tiktok-vs-reels) compares them by goal.
+
+### Is this free?
+
+The queue is. PostMovo's Free plan covers three channels with 10 waiting posts each, which is two weeks of a clip every weekday on YouTube, TikTok and Instagram.

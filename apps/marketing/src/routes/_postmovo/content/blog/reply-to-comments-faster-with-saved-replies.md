@@ -1,4 +1,6 @@
-Comments arrive in several apps, at all hours, and half of them ask the same three questions you answered last week. Some get a quick reply, some get missed, and the missed ones are usually the people who most wanted an answer. This guide gives you a way to manage social media comments in about fifteen minutes a day: how to sort them, how to write saved replies that do not sound canned, and what to do with the unpleasant ones.
+Comments arrive in several apps, at all hours, and half of them ask the same three questions you answered last week. Some get a quick reply, some get missed, and the missed ones are usually the people who most wanted an answer.
+
+Fifteen minutes a day are enough, with one inbox for all networks and a few saved replies. PostMovo has both, on the Free plan too.
 
 ## Why comments deserve a routine
 
@@ -60,6 +62,23 @@ Thanks
 Thank you, that made our day.
 ```
 
+## Put all comments and replies in one place
+
+The fifteen minutes only work if you do not have to open five apps. [Community](/features/community) in PostMovo is one list for all of them:
+
+1. Choose **+** beside **Channels** and connect your networks, for example [Instagram](/channels/instagram), [Facebook](/channels/facebook), [LinkedIn](/channels/linkedin) and [YouTube](/channels/youtube).
+2. Open **Community**. New comments from all of them arrive there, and you can group them by post.
+3. Save your replies from the list above, one by one, with a short name for each.
+4. Open a comment, insert the saved reply with a click, and write the first line yourself.
+5. Hide what is spam, and mark the rest as answered. When a post is done, one action marks all its comments.
+6. Look at the comment score on the Home page. It tells you whether you are keeping up.
+
+{{status:instagram,facebook,linkedin}}
+
+[Answer your comments from one inbox, free](https://app.postmovo.com/register)
+
+When the same question comes for the third time, put it on [the ideas board](/features/create). It is your next post.
+
 ## Make a saved reply sound like you wrote it today
 
 The complaint about saved replies is that they feel robotic. They do when they are pasted and sent untouched. One extra line fixes that.
@@ -83,21 +102,6 @@ Pick a fixed time. The same time every day beats checking whenever a notificatio
 7. Note any question you saw for the third time. It is a new saved reply, and probably a post.
 
 On a quiet day this takes five minutes. After a post that travels, do a second round.
-
-## How it works in PostMovo
-
-[Community](/features/community) is PostMovo's inbox for comments. It is part of every plan, the Free plan included.
-
-- Comments from your connected channels appear in one list, and you can view them grouped by post.
-- From the inbox you can reply to a comment, hide it or mark it as answered.
-- Saved replies are stored once and inserted into a reply with a click.
-- You can sort posts by latest activity or by most unanswered, and filter by channel and by status.
-- When you are done with a post, one action marks all its comments as answered.
-- The Home page shows a comment score, so you can see whether you are keeping up.
-
-> **Tip:** Community covers the networks marked as available on its page. Today that is [YouTube](/channels/youtube). More networks join as each one approves the PostMovo app. Community handles comments, so private messages stay in each network's own app.
-
-The seventh step of the routine has a home too. A recurring question goes onto [the ideas board](/features/create), where it waits until you turn it into a post.
 
 ## Handling negative comments
 
@@ -152,4 +156,4 @@ Not fair criticism. Answer it once, calmly, and offer a private channel for the 
 
 ### Which networks does the PostMovo comment inbox cover?
 
-The networks marked as available on the Community page, which today means YouTube. Others are added as each network approves the PostMovo app.
+Instagram, Facebook, Threads, LinkedIn, X, YouTube, Bluesky, Mastodon and more. [The Community page](/features/community) lists them all. Private messages stay in each network's own app.

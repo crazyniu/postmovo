@@ -1,6 +1,6 @@
-To earn ad money from YouTube Shorts today, you need 1,000 subscribers and 10 million valid public Shorts views in the last 90 days, or 4,000 valid watch hours on long videos in the last 12 months. A smaller tier with 500 subscribers opens memberships, tips and Shopping, but no ads.
+To earn ad money from YouTube Shorts today, you need 1,000 subscribers and 10 million valid public Shorts views in the last 90 days, or 4,000 valid watch hours on long videos in the last 12 months. A smaller tier with 500 subscribers opens memberships, tips and Shopping, but no ads. From February 1, 2027, new channels need twice as many views or hours.
 
-The rules get stricter soon. From February 1, 2027, new channels need twice as many views or hours, and the Shorts ad pool gets its own monthly minimum. Both sets of numbers are below, with a worked example of what a view earns.
+What gets a channel there is a year of steady uploads. Below are the rules, and a queue in PostMovo that keeps your Shorts and long videos coming.
 
 ## The thresholds today and from February 2027
 
@@ -17,6 +17,24 @@ Channels already in the program do not have to meet the new entry numbers. They 
 The other change affects every Shorts creator. From February 2027, a channel needs [10 million valid Shorts views in the last 90 days](https://support.google.com/youtube/answer/12843009) to be paid from the Shorts ad pool in a month. Below that you stay in the program, long videos keep earning, and Shorts payments start again when you are back above the line.
 
 You also need a country where the program is available, no active Community Guidelines strikes, 2-Step Verification, access to advanced features and an AdSense for YouTube account. A person or system then reviews the channel, which [usually takes about a month](https://support.google.com/youtube/answer/72851).
+
+## A plan that gets a small channel there
+
+Do the math before you choose a path. 10 million views in 90 days is about 111,000 a day. From February it is about 222,000. Some channels reach that with one viral month and then fall below it again.
+
+4,000 hours is 240,000 minutes. With an average of four minutes per view, that is 60,000 views of long videos in a year, and twice that for channels that apply after January. That is still a lot, but it is a goal you can plan for. So for many people the best use of Shorts is to bring viewers to long videos.
+
+1. Film one long video every one or two weeks, and [cut two or three Shorts a week from it](/blog/one-long-video-many-short-ones).
+2. In PostMovo, choose **+** beside **Channels** and connect [YouTube](/channels/youtube). With the gear beside its name, set three posting times a week.
+3. Choose **New**, attach a Short, write its title and choose **Add to Queue**. Do the same for the other Shorts, and give the long video a **Custom time**.
+4. In YouTube Studio, add the long video as the related video of each Short.
+5. Every four weeks, open [Insights](/features/insights) and sort by views. Make more of the topic at the top.
+6. At 500 subscribers, apply for the smaller tier, and turn on Super Thanks and memberships.
+7. Keep every video clean: own footage, safe music, no copies. Apply for the full program when the watch hours are there.
+
+[Queue your next month of Shorts for free](https://app.postmovo.com/register)
+
+The Free plan of PostMovo holds 10 scheduled videos on YouTube and has room for two more networks, where the same Shorts can run. Your income stays visible in YouTube Studio under **Revenue**.
 
 ## How Shorts ad income works
 
@@ -77,22 +95,6 @@ Ads need millions of views. These options start at 500 subscribers, or have no t
 The last row is worth a thought. Say you repair guitars and your Shorts reach 5,000 people a month in your city. With the rate from the example above, that would be about two dollars in ads. One new customer is worth more.
 
 Shorts viewers cannot tap a link in the description. Use the related video link and the links on your channel page. [How to get more views on YouTube Shorts](/blog/how-to-get-more-views-on-youtube-shorts) shows the steps.
-
-## Which path is realistic
-
-Do the math before you choose. 10 million views in 90 days is about 111,000 a day. From February it is about 222,000. Some channels reach that with one viral month and then fall below it again.
-
-4,000 hours is 240,000 minutes. With an average of four minutes per view, that is 60,000 views of long videos in a year, and twice that for channels that apply after January. That is still a lot, but it is a goal you can plan for. So for many people the best use of Shorts is to bring viewers to long videos. Cutting them from what you already film keeps the work small: see [one long video, many short ones](/blog/one-long-video-many-short-ones).
-
-A plan that fits most small channels:
-
-1. Post two or three original Shorts a week on one topic. See [how often to post](/blog/how-often-to-post-on-social-media) for a pace you can keep.
-2. Publish one long video every one or two weeks, and link to it from the Shorts.
-3. At 500 subscribers, apply for the smaller tier, and turn on Super Thanks and memberships.
-4. Keep every video clean: own footage, safe music, no copies.
-5. Apply for the full program when the watch hours are there.
-
-Regular uploads are the dull part. YouTube Studio can schedule for free. We make PostMovo, which [publishes videos and Shorts to YouTube](/channels/youtube) from one calendar with your other channels. It does not show your YouTube income, so you still open Studio for that. [The free plan](/pricing) covers three channels.
 
 ## Frequently asked questions
 

@@ -1,12 +1,12 @@
-The right social media KPIs follow from your goal. If you want sales, count orders and visits. If you want to be known, count how many people a typical post reaches. If you want a community, count comments and how fast you answer. Two or three numbers are enough.
+The right social media KPIs follow from your goal. If you want sales, count orders and visits. If you want to be known, count how many people a typical post reaches. If you want a community, count comments and how fast you answer.
 
-This guide gives you a table of KPIs per goal with their formulas, a way to set targets from your own past, and one example worked through to the end.
+Two or three numbers are enough. Pick them from the table below, and read them in PostMovo, where views, engagement and followers of all your channels stand side by side.
 
 ## KPI or metric: what is the difference?
 
 A metric is anything you can count. A KPI, a key performance indicator, is one of the few metrics you have tied to a goal and a target.
 
-“Views” is a metric. “A typical post reaches 900 views by the end of March, up from 650” is a KPI. It has a number, a starting point and a date, and somebody will do something different if it is missed.
+"Views" is a metric. "A typical post reaches 900 views by the end of March, up from 650" is a KPI. It has a number, a starting point and a date, and somebody will do something different if it is missed.
 
 That last part is the test. If a number can double or halve and you would change nothing, take it out of the report.
 
@@ -34,16 +34,31 @@ Engagement rate has several versions, and they give different results for the sa
 
 ## Where to find each number
 
-- **Views, likes, comments, shares, followers:** in the analytics of each network, or in one place with a tool. [Insights in PostMovo](/features/insights) shows views, engagement, engagement rate and followers per post and channel, for the networks that report them.
+### Views, engagement and followers: in one place
+
+These numbers sit in a different app for every network. PostMovo collects them:
+
+1. Choose **+** beside **Channels** and connect your networks, for example [Instagram](/channels/instagram), [LinkedIn](/channels/linkedin) and [YouTube](/channels/youtube).
+2. Open [Insights](/features/insights) and choose a period. You see views, engagement, engagement rate and followers per channel, next to the period before.
+3. Choose one channel and sort its posts by the number behind your KPI. The post in the middle is your typical one.
+4. Tag the posts that belong to one goal, and filter by the tag.
+5. Choose **Export** and keep the spreadsheet. After twelve weeks of posts published with PostMovo, it has all you need for the targets below.
+
+{{status:instagram,linkedin}}
+
+[Read your KPIs in one place, free](https://app.postmovo.com/register)
+
+### Visits, orders and calls: on your own side
+
 - **Visits, orders, forms:** in your website statistics. In Google Analytics 4, open the [Traffic acquisition report](https://support.google.com/analytics/answer/12923437) and mark the action you care about as a [key event](https://support.google.com/analytics/answer/9267568).
 - **Which post brought the visit:** only if the link was tagged. [Here is how to do that with UTM parameters](/blog/utm-links-for-social-media).
-- **Bookings by phone or at the counter:** ask “How did you hear about us?” and keep a tally on paper. A rough count of the right thing beats an exact count of the wrong one.
+- **Bookings by phone or at the counter:** ask "How did you hear about us?" and keep a tally on paper. A rough count of the right thing beats an exact count of the wrong one.
 
 ### The same word can mean two things
 
 Do not put numbers from two networks into one ranking before you know what they count.
 
-- On YouTube, a Short has counted a view [each time it starts to play or replays](https://support.google.com/youtube/answer/10059070) since March 31, 2025, with no minimum watch time. The older, stricter count is still there under the name “Engaged views”.
+- On YouTube, a Short has counted a view [each time it starts to play or replays](https://support.google.com/youtube/answer/10059070) since March 31, 2025, with no minimum watch time. The older, stricter count is still there under the name "Engaged views".
 - LinkedIn's engagement rate [includes clicks](https://www.linkedin.com/help/linkedin/answer/a564051), so it runs higher than one you work out from likes and comments.
 
 Compare each network with its own past, never with its neighbor.
@@ -59,7 +74,7 @@ They are called vanity metrics. None of them is false. They just do not lead to 
 | Views of your best post             | One lucky post hides 20 weak ones       | Median, with the best post named beside it |
 | Likes                               | The cheapest reaction there is          | Shares, saves, comments, clicks            |
 | Number of posts                     | It measures your effort                 | Results per post                           |
-| Growth in percent from a tiny start | From 2 to 6 sales is “plus 200 percent” | The plain numbers: 6 instead of 2          |
+| Growth in percent from a tiny start | From 2 to 6 sales is "plus 200 percent" | The plain numbers: 6 instead of 2          |
 
 A vanity number is fine in a post that thanks your followers. It does not belong in a plan.
 

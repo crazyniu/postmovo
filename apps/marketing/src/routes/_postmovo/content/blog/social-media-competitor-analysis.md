@@ -1,6 +1,6 @@
 A social media competitor analysis for a small business takes about an hour and costs nothing. Pick three to five accounts, note the same ten facts about each, read the comments under their best posts, look at their ads in the public ad libraries, and end with two things you will do differently.
 
-This guide goes through that hour minute by minute, with tables to copy.
+The hour only pays off if those two things happen. So the last step puts them into PostMovo as posts with a date, before you close the notes.
 
 ## What you want to find out
 
@@ -10,8 +10,6 @@ Not who is bigger. You want answers to four questions:
 - What do customers ask that nobody answers?
 - What do all of us say in the same way?
 - Where is a gap that suits me?
-
-If your notes answer those four, you can stop, even after 40 minutes.
 
 ## The first 10 minutes: choose three to five accounts
 
@@ -67,10 +65,10 @@ Collect four things:
 
 1. **Questions without an answer.** Each one is a post for you.
 2. **Complaints that come back.** Slow delivery, unclear sizes, no reply. If you do that better, say so.
-3. **The words people use.** They say “lamp for the bed”, the brand says “bedside lighting solution”. Use their words.
+3. **The words people use.** They say "lamp for the bed", the brand says "bedside lighting solution". Use their words.
 4. **Tagged friends.** Posts under which people tag others are posts that travel.
 
-Copy the sentences as they are. Do not note “people ask about size”. Note “does this fit a 90 cm shelf??”.
+Copy the sentences as they are, with their spelling.
 
 ## The next 10 minutes: look at their ads
 
@@ -83,9 +81,7 @@ Large platforms have to show, or choose to show, which ads run on them. Anyone c
 | [LinkedIn Ad Library](https://www.linkedin.com/ad-library/)                          | [Ads since June 2023](https://www.linkedin.com/help/linkedin/answer/a1517918)                                       | They stay for one year after they were last shown                                                                                                                                                   |
 | [TikTok Top Ads](https://ads.tiktok.com/business/creativecenter/inspiration/topads/) | [Selected strong ads](https://ads.tiktok.com/resources/help/article/top-ads), by region and industry                | Not complete. Only ads whose advertisers agreed                                                                                                                                                     |
 
-TikTok also has a full ad library, but only for ads shown in Europe.
-
-What to look for: an ad that has been running for months is probably paying for itself, because few people keep paying for one that does not. Note its first sentence, its offer and the page it leads to. An ad that started yesterday tells you nothing.
+What to look for: an ad that has been running for months is probably paying for itself, because few people keep paying for one that does not. Note its first sentence, its offer and the page it leads to.
 
 ## The last 5 minutes: decide
 
@@ -97,18 +93,29 @@ Nobody answers this question:         so I make a post about it by [date].
 One thing I will test for four weeks:
 ```
 
-For the florist it could read: “Everyone shows finished bouquets. Nobody says how long they last or what they cost. For four weeks I post one bouquet every Thursday with its price and a photo from day seven.”
+For the florist it could read: "Everyone shows finished bouquets. Nobody says how long they last or what they cost. For four weeks I post one bouquet every Thursday with its price and a photo from day seven."
 
-Put the tests in [your content calendar](/blog/social-media-content-calendar) right away, or they stay a note.
+## Turn the gap into four weeks of posts
+
+Most competitor analyses end as a file. Yours can end as a plan, in 15 minutes:
+
+1. In PostMovo, open [Create](/features/create) and make a card for every unanswered question you found. Write it in the customer's words.
+2. Under **Create**, then **Feeds**, follow the blogs and YouTube channels of the accounts you picked. New posts arrive next to your ideas, so you never have to visit them.
+3. Connect your main network with **+** beside **Channels**, for example [Instagram](/channels/instagram), and set one posting time a week for your test.
+4. Open four of the cards, choose **Create post**, give each the tag `test`, and choose **Add to Queue**.
+5. After four weeks, open [Insights](/features/insights), filter by the tag and compare the four with your usual posts. That comparison is worth more than any number of a competitor.
+
+{{status:instagram}}
+
+[Plan your four-week test for free](https://app.postmovo.com/register)
 
 ## Free tools the networks give you
 
 - **LinkedIn Pages:** admins can add competitors and compare followers, new posts and reactions. [A free Page can track one competitor](https://www.linkedin.com/help/linkedin/answer/126090), a paid Premium Page up to nine.
 - **YouTube Studio:** the Audience tab shows [which other channels and videos your viewers watch](https://support.google.com/youtube/answer/9314416), once there is enough data. That is often a better list of competitors than your own.
 - **Google Trends:** shows whether people search for your competitor's name more or less than a year ago.
-- **RSS:** many blogs and every YouTube channel have a feed. In PostMovo you can follow feeds [next to your ideas](/features/create), so you see new posts without visiting the account.
 
-PostMovo does not track competitors' numbers. If you need that every month, look at tools built for it. [Our list of Metricool alternatives](/blog/metricool-alternatives) and [the Hootsuite comparison](/blog/hootsuite-alternatives) name some.
+PostMovo shows your own numbers and not those of others. For the follower counts and posting rhythm of three to five accounts, the table above once a quarter is enough.
 
 ## What not to copy
 
@@ -118,7 +125,7 @@ PostMovo does not track competitors' numbers. If you need that every month, look
 - **Their tone.** If two shops sound alike, people remember the older one.
 - **A single hit.** You see the one post that worked and not the 40 before it. Look for what works three times.
 
-What you may take: a format, a question, a subject, an order of things. “Before and after in two photos” belongs to nobody. Their two photos do.
+What you may take: a format, a question, a subject, an order of things. "Before and after in two photos" belongs to nobody. Their two photos do.
 
 Leave out the tricks as well. Do not write fake comments, do not pose as a customer, and do not mention competitors by name in your posts. Readers side with the one who is attacked.
 

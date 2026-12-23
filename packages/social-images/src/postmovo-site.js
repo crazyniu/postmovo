@@ -932,6 +932,7 @@ export const postmovoPostPlan = [
     topics: ["social-media-marketing", "scheduling"],
     summary:
       "50 social media content ideas in eight groups, one line each, three of them written out as posts, and a simple method that keeps your idea list full.",
+    action: "Turn five of these ideas into next week",
   },
   {
     slug: "buffer-vs-hootsuite",
@@ -940,7 +941,8 @@ export const postmovoPostPlan = [
     cover: "blog-83",
     topics: ["tools", "scheduling", "social-media-marketing"],
     summary:
-      "Buffer or Hootsuite? Prices for 1, 5, 10 and 25 accounts, users, approvals, statistics, inbox, listening and trials, and who should take which.",
+      "Buffer, Hootsuite and PostMovo side by side: prices for 1, 5, 10 and 25 accounts, users, approvals, networks, reports and trials, checked in December 2026.",
+    action: "Plan next week in a free queue",
   },
   {
     slug: "youtube-algorithm",
@@ -950,6 +952,7 @@ export const postmovoPostPlan = [
     topics: ["youtube", "video", "analytics"],
     summary:
       "How YouTube picks videos for home, suggested, search and Shorts, in YouTube's own words, plus the myths it has answered and an eight-week routine.",
+    action: "Keep a YouTube series on its days",
   },
   {
     slug: "how-to-schedule-instagram-stories",
@@ -958,7 +961,8 @@ export const postmovoPostPlan = [
     cover: "blog-63",
     topics: ["scheduling", "instagram"],
     summary:
-      "Schedule Instagram Stories in Meta Business Suite, step by step: links and stickers, the limits, how far ahead, and why the option is missing.",
+      "Schedule Instagram Stories step by step, in Meta Business Suite or next to your posts in a queue: stickers, limits, and why the option is missing.",
+    action: "Schedule your Instagram Stories for free",
   },
   {
     slug: "how-to-schedule-mastodon-posts",
@@ -967,7 +971,8 @@ export const postmovoPostPlan = [
     cover: "blog-43",
     topics: ["open-networks", "scheduling"],
     summary:
-      "Mastodon has no schedule button, but its servers can do it. See which web and phone apps show it, the exact steps, and all limits.",
+      "Mastodon has no schedule button, but other apps on your account do. Steps for Phanpy, a free queue for a whole week, and all limits.",
+    action: "Connect your Mastodon account and queue a week of posts",
   },
   {
     slug: "social-media-plan-for-small-business",
@@ -977,6 +982,7 @@ export const postmovoPostPlan = [
     topics: ["social-media-marketing", "scheduling"],
     summary:
       "A social media plan for a small business that fits on one page and takes two hours a week, with a filled-in example, an empty template and a 90-day review.",
+    action: "Fill your first week in one hour",
   },
   {
     slug: "buffer-vs-later",
@@ -985,7 +991,8 @@ export const postmovoPostPlan = [
     cover: "blog-84",
     topics: ["tools", "scheduling", "instagram"],
     summary:
-      "Buffer vs Later in plain numbers: channels against social sets, real prices for six cases, networks, visual planning and what happens to link in bio.",
+      "Buffer, Later and PostMovo side by side: channels against social sets, prices for five cases, networks, limits, and what happens to Buffer's bio pages.",
+    action: "Put next week on a free calendar",
   },
   {
     slug: "how-to-get-more-views-on-youtube-shorts",
@@ -995,6 +1002,7 @@ export const postmovoPostPlan = [
     topics: ["youtube", "video", "analytics"],
     summary:
       "How Shorts views are counted, how to read stayed to watch, what to do in the first second, and a four-week test plan you can copy.",
+    action: "Test your Shorts openings from a queue",
   },
   {
     slug: "how-to-schedule-threads-posts",
@@ -1003,7 +1011,8 @@ export const postmovoPostPlan = [
     cover: "blog-64",
     topics: ["scheduling", "social-media-marketing"],
     summary:
-      "How to schedule Threads posts step by step, where scheduled posts hide, how to change them, the limits, and what to do with a thread of several parts.",
+      "Schedule Threads posts step by step, find them again in your drafts, know the limits, and queue a week of posts and whole threads at fixed times.",
+    action: "Queue your next Threads posts for free",
   },
   {
     slug: "how-to-schedule-tumblr-posts",
@@ -1012,7 +1021,8 @@ export const postmovoPostPlan = [
     cover: "blog-44",
     topics: ["scheduling", "social-media-marketing"],
     summary:
-      "Schedule or queue? Learn the difference on Tumblr, the steps on web and app, where your waiting posts are, and the daily limits.",
+      "Schedule or queue? The steps on web and app, where your waiting posts are, the daily limits, and one post for Tumblr, Bluesky and Mastodon.",
+    action: "Connect your Tumblr blog and queue the next post everywhere",
   },
   {
     slug: "social-media-kpis",
@@ -1022,15 +1032,17 @@ export const postmovoPostPlan = [
     topics: ["analytics", "social-media-marketing"],
     summary:
       "Social media KPIs by goal with their formulas, the vanity numbers to skip, a way to set targets from your own last 12 weeks, and one full example.",
+    action: "Read your KPIs in one place",
   },
   {
     slug: "metricool-alternatives",
-    title: "7 Metricool alternatives, sorted by reason to leave",
+    title: "7 Metricool alternatives with prices and limits",
     date: "2026-12-23",
     cover: "blog-85",
     topics: ["tools", "analytics", "scheduling"],
     summary:
-      "Metricool alternatives with free plans and prices: what to take if you need LinkedIn or X for free, cheaper approvals or a better inbox, and when to stay.",
+      "Metricool alternatives for people who need LinkedIn on a free plan, X without a surcharge or cheaper approvals: PostMovo and six more, with prices.",
+    action: "Run one brand's next week for free",
   },
   {
     slug: "monetize-youtube-shorts",
@@ -1040,6 +1052,7 @@ export const postmovoPostPlan = [
     topics: ["youtube", "video"],
     summary:
       "The subscriber and view thresholds today and from February 2027, how Shorts ad money is shared, a worked example, and other ways to earn.",
+    action: "Keep the uploads coming that YouTube pays for",
   },
   {
     slug: "instagram-algorithm",
@@ -1049,6 +1062,7 @@ export const postmovoPostPlan = [
     topics: ["instagram", "analytics", "social-media-marketing"],
     summary:
       "What Instagram itself says about ranking in Feed, Reels, Stories, Explore and Search, what that means for a small account, and how to check your status.",
+    action: "Queue your next six Instagram posts",
   },
   {
     slug: "how-to-grow-on-bluesky",
@@ -1058,6 +1072,7 @@ export const postmovoPostPlan = [
     topics: ["open-networks", "social-media-marketing"],
     summary:
       "Grow on Bluesky with topic feeds, starter packs, good replies and your own domain. Every tip has a source, plus a 30-day plan.",
+    action: "Queue the posts, keep your time for replies",
   },
   {
     slug: "social-media-report-template",
@@ -1067,6 +1082,7 @@ export const postmovoPostPlan = [
     topics: ["analytics", "social-media-marketing"],
     summary:
       "A one-page social media report template to copy, a filled-in example, help with the “what we learned” part, and what changes for a boss or a client.",
+    action: "Export your next monthly report",
   },
   {
     slug: "sprout-social-alternatives",
@@ -1075,7 +1091,8 @@ export const postmovoPostPlan = [
     cover: "blog-86",
     topics: ["tools", "social-media-marketing", "analytics"],
     summary:
-      "What Sprout Social costs per seat today, seven cheaper tools with prices for a team of three and ten accounts, and an honest list of what you give up.",
+      "Three people and ten accounts cost $897 a month in Sprout Social and $100 in PostMovo. What you get, six more tools with prices, and how to switch.",
+    action: "Test approvals with your own team for 14 days",
   },
   {
     slug: "youtube-shorts-ideas",
@@ -1085,6 +1102,7 @@ export const postmovoPostPlan = [
     topics: ["youtube", "video", "social-media-marketing"],
     summary:
       "32 concrete Shorts ideas for faceless channels, small businesses, beginners and long videos, each with one line on how to film it with a phone.",
+    action: "Turn five of these ideas into queued Shorts",
   },
   {
     slug: "instagram-reels-ideas-for-business",
@@ -1094,6 +1112,7 @@ export const postmovoPostPlan = [
     topics: ["instagram", "video", "social-media-marketing"],
     summary:
       "30 Instagram Reels ideas for a small business, sorted by goal, each with one line on how to film it, plus a four-shot recipe and an example to copy.",
+    action: "Queue a month of Reels in one afternoon",
   },
   {
     slug: "what-is-the-fediverse",
@@ -1103,6 +1122,7 @@ export const postmovoPostPlan = [
     topics: ["open-networks", "social-media-marketing"],
     summary:
       "The fediverse in plain words: how it works, the main apps, what Threads and Bluesky have to do with it, and how to start.",
+    action: "Add Mastodon to your calendar",
   },
   {
     slug: "how-to-write-social-media-captions",
@@ -1112,6 +1132,7 @@ export const postmovoPostPlan = [
     topics: ["social-media-marketing", "instagram", "linkedin"],
     summary:
       "How to write social media captions people read: a four-part structure, the right length per network, 10 before and after examples and a checklist.",
+    action: "Write one post with a caption for each network",
   },
   {
     slug: "postiz-alternatives",
@@ -1120,7 +1141,8 @@ export const postmovoPostPlan = [
     cover: "blog-87",
     topics: ["tools", "developers", "scheduling"],
     summary:
-      "Postiz alternatives compared fairly: Mixpost, TryPost and two more for your own server, hosted tools with a free plan, and costs by channel.",
+      "Postiz alternatives: PostMovo hosted with a free plan, a comment inbox and approvals, and four open source projects for your own server, with costs.",
+    action: "Connect your first channel without a server",
   },
   {
     slug: "youtube-titles-and-descriptions",
@@ -1130,6 +1152,7 @@ export const postmovoPostPlan = [
     topics: ["youtube", "video"],
     summary:
       "Title and description limits, what shows before the cut, nine title patterns with examples, chapter rules and a description template to copy.",
+    action: "Prepare your next four YouTube videos",
   },
   {
     slug: "instagram-bio-ideas-for-business",
@@ -1139,6 +1162,7 @@ export const postmovoPostPlan = [
     topics: ["instagram", "social-media-marketing"],
     summary:
       "A simple formula for an Instagram business bio in 150 characters, 24 examples by trade, and how to use the name field, links and buttons around it.",
+    action: "Plan the nine posts under your bio",
   },
   {
     slug: "wordpress-auto-post-to-social-media",
@@ -1147,7 +1171,8 @@ export const postmovoPostPlan = [
     cover: "blog-47",
     topics: ["automation", "tools", "scheduling"],
     summary:
-      "Share new WordPress posts to social media automatically: Jetpack Social, plugins, RSS and schedulers, with prices and better texts.",
+      "Share new WordPress posts to social media: Jetpack Social, a scheduler with your own text per network, plugins and RSS, with prices.",
+    action: "Add your blog's feed and queue the next article",
   },
   {
     slug: "utm-links-for-social-media",
@@ -1157,6 +1182,7 @@ export const postmovoPostPlan = [
     topics: ["analytics", "social-media-marketing"],
     summary:
       "What UTM parameters mean, a naming scheme to copy, how to build the links, where to read them in Google Analytics 4, and the mistakes that ruin the data.",
+    action: "Schedule your first tagged post",
   },
   {
     slug: "publer-alternatives",
@@ -1165,7 +1191,8 @@ export const postmovoPostPlan = [
     cover: "blog-88",
     topics: ["tools", "scheduling", "social-media-marketing"],
     summary:
-      "Seven Publer alternatives by reason: statistics without a second plan, X for free, client approvals or several brands, with prices for ten accounts.",
+      "Statistics, API and AI access are extra in Publer and free in PostMovo. Both side by side, six more tools with prices, and how to move one week.",
+    action: "Rebuild one week of posts in a free queue",
   },
   {
     slug: "tiktok-algorithm",
@@ -1175,6 +1202,7 @@ export const postmovoPostPlan = [
     topics: ["tiktok", "video", "analytics"],
     summary:
       "How TikTok's For You feed picks videos according to TikTok itself, which signals count, what keeps a video out, and how to reset your feed.",
+    action: "Put your next three TikToks in a queue",
   },
   {
     slug: "instagram-collab-posts",
@@ -1183,7 +1211,8 @@ export const postmovoPostPlan = [
     cover: "blog-68",
     topics: ["instagram", "social-media-marketing"],
     summary:
-      "How Instagram collab posts work: up to five collaborators, how to invite, accept and remove, private accounts, statistics, and why an invite fails.",
+      "How Instagram collab posts work: up to five collaborators, how to invite, accept and remove, how to schedule one, and why an invite fails.",
+    action: "Schedule your next collab post",
   },
   {
     slug: "telegram-channel-for-business",
@@ -1193,6 +1222,7 @@ export const postmovoPostPlan = [
     topics: ["community-channels", "social-media-marketing"],
     summary:
       "Set up a Telegram channel for your business step by step. Channel, group or business account, what to post, and first subscribers.",
+    action: "Queue your first month on Telegram",
   },
   {
     slug: "social-media-holidays-2027",
@@ -1202,6 +1232,7 @@ export const postmovoPostPlan = [
     topics: ["social-media-marketing", "scheduling"],
     summary:
       "A social media holiday calendar for 2027 with checked dates and weekdays: public holidays, Easter, Ramadan, Diwali, Black Friday and awareness days.",
+    action: "Plan your 2027 dates in 20 minutes",
   },
   {
     slug: "mcp-servers-for-marketing",
@@ -1210,7 +1241,8 @@ export const postmovoPostPlan = [
     cover: "blog-89",
     topics: ["mcp", "ai-agents", "tools", "analytics"],
     summary:
-      "Official MCP servers for marketing: analytics, ads, search data, CRM, design and social media. What each may do, how it signs in and how to stay safe.",
+      "Official MCP servers for marketing: social media, analytics, ads, search data, CRM and design. What each may do, how it signs in and which to connect first.",
+    action: "Connect your assistant to your posts first",
   },
   {
     slug: "tiktok-zero-views",
@@ -1220,6 +1252,7 @@ export const postmovoPostPlan = [
     topics: ["tiktok", "video"],
     summary:
       "Why a TikTok video has 0 views: a table of causes, the five checks to make in the app, what to do for each, and what is only a rumor.",
+    action: "Have the next three TikToks ready",
   },
   {
     slug: "linkedin-algorithm",
@@ -1229,6 +1262,7 @@ export const postmovoPostPlan = [
     topics: ["linkedin", "analytics", "social-media-marketing"],
     summary:
       "What LinkedIn itself says about ranking in the feed, what changed in 2026, what studies show about links, hashtags and dwell time, and what to do.",
+    action: "Start your eight-week LinkedIn test",
   },
   {
     slug: "discord-marketing",
@@ -1238,6 +1272,7 @@ export const postmovoPostPlan = [
     topics: ["community-channels", "social-media-marketing"],
     summary:
       "What a Discord server is good for, a structure with five channels, roles, events, what to avoid, and how to measure a small server.",
+    action: "Queue a month of Discord posts",
   },
   {
     slug: "product-launch-on-social-media",
@@ -1247,6 +1282,7 @@ export const postmovoPostPlan = [
     topics: ["social-media-marketing", "scheduling"],
     summary:
       "A product launch plan for social media on a small budget: a six-week timeline, example posts for each phase, a launch-day checklist and a plan B.",
+    action: "Put your launch on the calendar",
   },
   {
     slug: "chatgpt-prompts-for-social-media",
@@ -1255,7 +1291,8 @@ export const postmovoPostPlan = [
     cover: "blog-90",
     topics: ["ai-agents", "social-media-marketing"],
     summary:
-      "20 finished ChatGPT prompts for ideas, hooks, adapting, replies, planning and analysis, each with the reason it works and what to check in the answer.",
+      "20 ChatGPT prompts for ideas, hooks, adapting, replies, planning and analysis, and the one line that saves the answer as a draft in your calendar.",
+    action: "Save your next ChatGPT posts as drafts",
   },
   {
     slug: "tiktok-for-small-business",
@@ -1265,6 +1302,7 @@ export const postmovoPostPlan = [
     topics: ["tiktok", "social-media-marketing", "video"],
     summary:
       "Personal or business account, which music you may use, what to film, a plan for the first 30 days, and an honest look at TikTok Shop and ads.",
+    action: "Plan your first week on TikTok",
   },
   {
     slug: "what-to-post-on-linkedin",
@@ -1273,7 +1311,8 @@ export const postmovoPostPlan = [
     cover: "blog-70",
     topics: ["linkedin", "social-media-marketing"],
     summary:
-      "What to post on LinkedIn when you have no idea: 15 ideas for your profile, 12 for a company page, a weekly rhythm of one hour and three finished posts.",
+      "What to post on LinkedIn: 15 ideas for your profile, 12 for a company page, three finished posts, and one hour a week that turns ideas into posts.",
+    action: "Plan your next week on LinkedIn",
   },
   {
     slug: "announce-twitch-stream-on-discord",
@@ -1282,7 +1321,8 @@ export const postmovoPostPlan = [
     cover: "blog-50",
     topics: ["twitch", "community-channels", "automation"],
     summary:
-      "Announce your Twitch stream on Discord with a free bot or by hand. Includes message templates, a stream day timetable and Bluesky.",
+      "Let a free bot post when you go live, and schedule the message that brings people earlier in the day. Templates and a stream day timetable.",
+    action: "Schedule a week of stream announcements",
   },
   {
     slug: "social-media-competitor-analysis",
@@ -1292,6 +1332,7 @@ export const postmovoPostPlan = [
     topics: ["analytics", "social-media-marketing"],
     summary:
       "How to do a social media competitor analysis in one hour with free means: a table to copy, public ad libraries, what to note and what not to copy.",
+    action: "Turn what you found into four weeks of posts",
   },
   {
     slug: "write-social-media-posts-with-ai",
@@ -1300,7 +1341,8 @@ export const postmovoPostPlan = [
     cover: "blog-91",
     topics: ["ai-agents", "social-media-marketing"],
     summary:
-      "Write social media posts with AI that sound like you: voice sample, facts first, an editing pass, a before and after, and when you must label AI content.",
+      "Write social media posts with AI that sound like you: a voice sample, facts first, an editing pass, a before and after, and when you must label AI content.",
+    action: "Turn your own facts into a first draft",
   },
   {
     slug: "link-in-tiktok-bio",
@@ -1310,6 +1352,7 @@ export const postmovoPostPlan = [
     topics: ["tiktok", "social-media-marketing"],
     summary:
       "Who gets a clickable link in the TikTok bio, how to add it, why it does not work, and what to do when you have fewer than 1,000 followers.",
+    action: "Queue your next three TikToks",
   },
   {
     slug: "linkedin-carousel-posts",
@@ -1318,7 +1361,8 @@ export const postmovoPostPlan = [
     cover: "blog-71",
     topics: ["linkedin", "social-media-marketing", "scheduling"],
     summary:
-      "How to make a LinkedIn carousel from a PDF: sizes and page limits, the steps, design rules, a nine-page outline with text, and the end of the old format.",
+      "Make a LinkedIn carousel from a PDF: size and page limits, the steps, how to schedule it, design rules and a nine-page outline with text.",
+    action: "Schedule your next LinkedIn carousel",
   },
   {
     slug: "twitch-vs-kick",
@@ -1328,6 +1372,7 @@ export const postmovoPostPlan = [
     topics: ["twitch", "video"],
     summary:
       "Twitch or Kick? Compare the revenue split, partner requirements, streaming on both, audience and rules, with official terms.",
+    action: "Plan the posts around your streams",
   },
   {
     slug: "user-generated-content",
@@ -1337,6 +1382,7 @@ export const postmovoPostPlan = [
     topics: ["social-media-marketing", "instagram", "tiktok"],
     summary:
       "User-generated content for small brands: how to get customers to post, a permission message to copy, how to give credit, and the FTC rules in plain words.",
+    action: "Queue four customer photos",
   },
   {
     slug: "rss-to-social-media",
@@ -1345,7 +1391,8 @@ export const postmovoPostPlan = [
     cover: "blog-92",
     topics: ["automation", "developers", "tools"],
     summary:
-      "Post new RSS items to social media automatically: plugins, IFTTT, Zapier and schedulers compared, plus an n8n workflow that never posts an item twice.",
+      "Turn new RSS items into social media posts: plugins, IFTTT, Zapier and schedulers compared, plus an n8n workflow that never posts twice.",
+    action: "Add your feed and queue the first items",
   },
   {
     slug: "youtube-shorts-vs-tiktok-vs-reels",
@@ -1355,6 +1402,7 @@ export const postmovoPostPlan = [
     topics: ["video", "youtube", "tiktok", "instagram"],
     summary:
       "Shorts, TikTok and Reels compared by length, reach, links, money, music and search, which one to start with, and how to use one clip on all three.",
+    action: "Post one clip to Shorts, TikTok and Reels",
   },
   {
     slug: "pinterest-marketing",
@@ -1363,7 +1411,8 @@ export const postmovoPostPlan = [
     cover: "blog-72",
     topics: ["social-media-marketing", "scheduling", "analytics"],
     summary:
-      "How Pinterest works as a search engine, how to set up boards, Pins and keywords, how early to plan for seasons, a one-month plan and what to measure.",
+      "How Pinterest works as a search engine, how early to plan each season, boards and keywords, a one-month plan with three Pins a week and what to measure.",
+    action: "Plan your Pins for the next season",
   },
   {
     slug: "how-to-grow-on-twitch",
@@ -1373,6 +1422,7 @@ export const postmovoPostPlan = [
     topics: ["twitch", "video"],
     summary:
       "Small Twitch channels are hard to find. Learn what helps: a fixed schedule, the right category, clips, raids and a weekly plan.",
+    action: "Queue this week's clips in one sitting",
   },
   {
     slug: "social-media-image-sizes",
@@ -1382,6 +1432,7 @@ export const postmovoPostPlan = [
     topics: ["social-media-marketing", "instagram", "youtube", "linkedin", "x"],
     summary:
       "Post, profile and cover sizes for 13 networks in one table, the three sizes that cover almost everything, and how to stop a picture from being cropped.",
+    action: "Post one picture to every network",
   },
   {
     slug: "buffer-alternatives",
@@ -1390,7 +1441,8 @@ export const postmovoPostPlan = [
     cover: "blog-28",
     topics: ["tools", "social-media-marketing"],
     summary:
-      "What Buffer does well, when it makes sense to leave, and eight alternatives with prices checked in December 2026, including where each one is weaker.",
+      "PostMovo and seven other Buffer alternatives with prices from December 2026: networks, free plans, limits, and how to move a week of posts in ten minutes.",
+    action: "Move next week's posts into a free queue",
   },
   {
     slug: "social-media-character-limits",
@@ -1400,6 +1452,7 @@ export const postmovoPostPlan = [
     topics: ["social-media-marketing", "scheduling", "x", "linkedin"],
     summary:
       "Character limits for posts, captions, titles and bios on 20 networks, how each one counts links and emoji, and how much text shows before the cut.",
+    action: "Write one post that fits every network",
   },
   {
     slug: "how-often-to-post-on-social-media",
@@ -1409,6 +1462,7 @@ export const postmovoPostPlan = [
     topics: ["social-media-marketing", "analytics"],
     summary:
       "How often to post on each network: a starting point per platform, what the data does and does not show, and how to find a rhythm you can keep up.",
+    action: "Set your posting times once",
   },
   {
     slug: "hootsuite-alternatives",
@@ -1417,7 +1471,8 @@ export const postmovoPostPlan = [
     cover: "blog-29",
     topics: ["tools", "social-media-marketing"],
     summary:
-      "Hootsuite is built and priced for larger teams. Seven alternatives with prices checked in December 2026, who each one suits, and how to switch safely.",
+      "What a small team saves by leaving Hootsuite: PostMovo from $0, sums for one and three people, six other tools with prices, and how to move safely.",
+    action: "Queue next week's posts for free",
   },
   {
     slug: "social-media-video-length-limits",
@@ -1427,6 +1482,7 @@ export const postmovoPostPlan = [
     topics: ["video", "youtube", "tiktok", "instagram"],
     summary:
       "How long a video can be on each network, the file size and shape it wants, and why the longest allowed length is rarely the one you should use.",
+    action: "Check one video on every channel at once",
   },
   {
     slug: "free-social-media-schedulers",
@@ -1435,7 +1491,8 @@ export const postmovoPostPlan = [
     cover: "blog-30",
     topics: ["tools", "scheduling"],
     summary:
-      "What the free plans of popular social media schedulers really include, which networks they leave out, and when the networks' own schedulers are enough.",
+      "Eight free social media schedulers compared: accounts, waiting posts and missing networks, and the free schedulers built into the networks themselves.",
+    action: "Fill your first week of posts for free",
   },
   {
     slug: "how-to-schedule-posts-on-x",
@@ -1444,7 +1501,8 @@ export const postmovoPostPlan = [
     cover: "blog-31",
     topics: ["scheduling", "x"],
     summary:
-      "Schedule posts on X from the web or with a tool: the steps, where scheduled posts are kept, what cannot be scheduled and why tools charge for X.",
+      "Schedule posts on X for free in the browser or the app, and threads and polls with a tool: the steps, where they wait, and why tools charge for X.",
+    action: "Try the X queue free for 14 days",
   },
   {
     slug: "schedule-social-media-posts-with-claude",
@@ -1453,7 +1511,8 @@ export const postmovoPostPlan = [
     cover: "blog-35",
     topics: ["ai-agents", "claude", "mcp", "scheduling"],
     summary:
-      "Connect Claude to your scheduler once, then have it draft, check and schedule posts. Setup, a first post in two steps and prompts for a whole week.",
+      "Connect Claude to a scheduler in ten minutes: paste one address, ask for a draft, approve it. With prompts for planning, queueing, comments and numbers.",
+    action: "Connect Claude to your calendar and ask for a first draft",
   },
   {
     slug: "open-source-social-media-schedulers",
@@ -1462,7 +1521,8 @@ export const postmovoPostPlan = [
     cover: "blog-27",
     topics: ["tools", "developers"],
     summary:
-      "Which open source social media schedulers are maintained today, what you need to host one yourself, and the hidden work: a developer app for each network.",
+      "Five maintained open source social media schedulers, what each needs to run, the developer apps you must register, and a hosted one that is free to start.",
+    action: "Use an open source scheduler without a server",
   },
   {
     slug: "how-many-hashtags-to-use",
@@ -1472,6 +1532,7 @@ export const postmovoPostPlan = [
     topics: ["social-media-marketing", "instagram", "tiktok", "linkedin"],
     summary:
       "The hashtag limits on Instagram, TikTok, YouTube and nine other networks, how many are worth using, and a five-minute way to choose the right ones.",
+    action: "Give each network its own hashtags",
   },
   {
     slug: "how-to-schedule-bluesky-posts",
@@ -1480,7 +1541,8 @@ export const postmovoPostPlan = [
     cover: "blog-32",
     topics: ["scheduling", "open-networks", "social-media-marketing"],
     summary:
-      "Bluesky has no built-in scheduler. How to schedule posts, threads, images and video with a tool, connect it safely and stay within the limits.",
+      "Bluesky has no scheduler of its own. Connect a free tool with an app password, queue posts and threads, and stay within the 2026 limits.",
+    action: "Connect your Bluesky account and queue a week of posts",
   },
   {
     slug: "social-media-hooks",
@@ -1490,6 +1552,7 @@ export const postmovoPostPlan = [
     topics: ["social-media-marketing", "video"],
     summary:
       "Eight kinds of hook for posts and videos, with examples you can adapt, a five-minute way to write your own and a fair way to test which ones work.",
+    action: "Test two hooks from a queue",
   },
   {
     slug: "how-to-schedule-facebook-posts",
@@ -1498,7 +1561,8 @@ export const postmovoPostPlan = [
     cover: "blog-33",
     topics: ["scheduling", "social-media-marketing"],
     summary:
-      "Schedule Facebook posts for a Page, a group or a profile: the steps in Meta Business Suite, the time limits, and what to do when a post does not go out.",
+      "Schedule Facebook posts for a Page, a group or a profile: Meta Business Suite, its 29-day limit, a queue without one, and what to do when a post fails.",
+    action: "Connect your Facebook Page",
   },
   {
     slug: "how-to-calculate-engagement-rate",
@@ -1508,6 +1572,7 @@ export const postmovoPostPlan = [
     topics: ["analytics", "social-media-marketing"],
     summary:
       "Four engagement rate formulas with worked examples, what each network counts as engagement, and how to tell whether your own rate is any good.",
+    action: "See the engagement rate of every post",
   },
   {
     slug: "content-pillars-for-social-media",
@@ -1517,6 +1582,7 @@ export const postmovoPostPlan = [
     topics: ["social-media-marketing"],
     summary:
       "How to choose three to five content pillars, examples for six kinds of business, a way to get twenty posts from each one and a template to copy.",
+    action: "Sort your posts by pillar",
   },
   {
     slug: "how-to-schedule-pinterest-pins",
@@ -1525,7 +1591,8 @@ export const postmovoPostPlan = [
     cover: "blog-34",
     topics: ["scheduling", "social-media-marketing"],
     summary:
-      "Schedule Pins on Pinterest itself or with a tool: the steps, how far ahead you can plan, the limits on scheduled Pins and a rhythm that suits search.",
+      "Schedule Pins on Pinterest for free, ten at once and up to 30 days ahead, or queue them at fixed times. The steps, a month's plan and what to put on a Pin.",
+    action: "Connect your Pinterest account",
   },
   {
     slug: "social-media-automation",
@@ -1534,7 +1601,8 @@ export const postmovoPostPlan = [
     cover: "blog-42",
     topics: ["automation", "social-media-marketing", "ai-agents"],
     summary:
-      "Which social media tasks to automate, which to leave to a person, three levels from a simple queue to a workflow, and the rules that protect your account.",
+      "What to automate on social media and what not, in three levels: a queue, an assistant that drafts, a workflow. With setup steps and rules for safe accounts.",
+    action: "Set up a posting queue for your channels",
   },
   {
     slug: "manage-multiple-social-media-accounts",
@@ -1543,7 +1611,8 @@ export const postmovoPostPlan = [
     cover: "blog-40",
     topics: ["social-media-marketing", "scheduling"],
     summary:
-      "One brand on many networks, several clients or three YouTube channels: how to set up each case, a weekly routine and what to look for in a tool.",
+      "One brand on many networks, several clients or three YouTube channels: the setup for each case, what it costs, and a three-hour week.",
+    action: "Put your first three accounts in one place",
   },
   {
     slug: "social-media-audit",
@@ -1553,15 +1622,18 @@ export const postmovoPostPlan = [
     topics: ["analytics", "social-media-marketing"],
     summary:
       "A social media audit in seven steps: accounts, profiles, access, numbers, content, peers and decisions, with tables and a one-page template to copy.",
+    action: "Have the numbers ready for your next audit",
   },
   {
     slug: "how-to-schedule-youtube-videos-and-shorts",
     title: "How to schedule YouTube videos and Shorts",
     date: "2026-12-21",
+    updated: "2026-12-23",
     cover: "blog-7",
     topics: ["video", "youtube", "scheduling"],
     summary:
-      "Schedule YouTube videos and Shorts in YouTube Studio or from a scheduler: the steps, the limits that trip people up and a checklist before you set the time.",
+      "Schedule a YouTube video or a Short in Studio, or queue a week of Shorts for free. Steps, limits, and how to send one clip to TikTok as well.",
+    action: "Connect your YouTube channel and queue a week of Shorts",
   },
   {
     slug: "what-is-mcp-for-social-media",
@@ -1571,7 +1643,8 @@ export const postmovoPostPlan = [
     cover: "blog-15",
     topics: ["ai-agents", "mcp"],
     summary:
-      "What MCP means in plain words, what an MCP server lets ChatGPT or Claude do with your social media schedule, and what to check before you connect one.",
+      "An MCP server lets ChatGPT or Claude use another product for you. What that means for social media, what happens behind a request and how to try it.",
+    action: "Connect your assistant to a real calendar",
   },
   {
     slug: "social-media-content-calendar",
@@ -1582,6 +1655,7 @@ export const postmovoPostPlan = [
     topics: ["social-media-marketing", "scheduling"],
     summary:
       "Build a social media content calendar in seven steps: themes, a rhythm for each channel, a sample week, a spreadsheet layout and a monthly review.",
+    action: "Build a calendar that publishes itself",
   },
   {
     slug: "schedule-social-media-posts-with-chatgpt",
@@ -1591,16 +1665,19 @@ export const postmovoPostPlan = [
     cover: "blog-16",
     topics: ["ai-agents", "mcp", "social-media-marketing"],
     summary:
-      "Connect ChatGPT to PostMovo once, then ask it to draft and schedule your posts. Setup steps, prompts for a whole week, and the limits to know first.",
+      "Connect ChatGPT to a scheduler with Developer mode, then let it draft and schedule your posts. Setup, fixes for common errors and a week in four prompts.",
+    action: "Put your next ChatGPT post on a calendar",
   },
   {
     slug: "how-to-schedule-discord-announcements",
     title: "How to schedule Discord messages and announcements",
     date: "2026-12-21",
+    updated: "2026-12-23",
     cover: "blog-8",
     topics: ["social-media-marketing", "community-channels", "scheduling"],
     summary:
-      "Discord has no send-later button. Schedule messages and announcements through a webhook, show times in every member\u2019s time zone and avoid the usual mistakes.",
+      "Discord has no send-later button. Schedule messages through a webhook for free, and show the time in every member's own time zone.",
+    action: "Connect your Discord channel and schedule the next message",
   },
   {
     slug: "find-your-best-time-to-post",
@@ -1611,6 +1688,7 @@ export const postmovoPostPlan = [
     topics: ["analytics", "social-media-marketing"],
     summary:
       "Published charts describe other people's audiences. A four-week method to find your own best time to post from your own numbers, one network at a time.",
+    action: "Start your four-week test",
   },
   {
     slug: "how-to-schedule-telegram-channel-posts",
@@ -1620,7 +1698,8 @@ export const postmovoPostPlan = [
     cover: "blog-9",
     topics: ["social-media-marketing", "community-channels", "scheduling"],
     summary:
-      "Schedule Telegram channel posts with Telegram\u2019s own scheduler or from one calendar with your other channels. Steps, character limits and a checklist.",
+      "Hold the Send button to schedule a post in Telegram, or queue a whole week for your channel for free. Steps, limits and a sample week.",
+    action: "Connect your Telegram channel and queue a week of posts",
   },
   {
     slug: "social-media-api-schedule-posts-with-one-request",
@@ -1630,7 +1709,8 @@ export const postmovoPostPlan = [
     cover: "blog-17",
     topics: ["developers", "automation"],
     summary:
-      "Create a post for several channels with one request to the PostMovo REST API, then validate it, schedule it and read each channel's result, with curl.",
+      "One API key for all your channels: create a post with one request, validate it, schedule it and read each channel's result. Every call as curl, free to try.",
+    action: "Get an API key and schedule your first post",
   },
   {
     slug: "batch-a-month-of-social-media-content",
@@ -1641,6 +1721,7 @@ export const postmovoPostPlan = [
     topics: ["social-media-marketing"],
     summary:
       "Content batching step by step: collect ideas, write, make visuals and schedule a month of social media posts in one or two sittings, with a timetable.",
+    action: "Queue your next two weeks today",
   },
   {
     slug: "how-to-schedule-instagram-posts-and-reels",
@@ -1650,7 +1731,8 @@ export const postmovoPostPlan = [
     cover: "blog-11",
     topics: ["social-media-marketing", "instagram", "video", "scheduling"],
     summary:
-      "Schedule Instagram posts, carousels and Reels in the app, in Meta Business Suite or from a scheduler. The steps, the limits and the mistakes to avoid.",
+      "Schedule Instagram posts and Reels in the app, in Meta Business Suite or in a queue: the steps, the limits, and how to plan collabs and first comments.",
+    action: "Connect your Instagram account",
   },
   {
     slug: "automate-social-media-with-n8n",
@@ -1660,7 +1742,8 @@ export const postmovoPostPlan = [
     cover: "blog-18",
     topics: ["developers", "automation"],
     summary:
-      "Install the node, add an API key and build an n8n workflow that drafts, validates and schedules social media posts, and stays safe to run twice.",
+      "Install the PostMovo node in n8n, turn new articles into drafts for every channel, then let the workflow schedule them. Safe to run twice, free to start.",
+    action: "Send your first draft from an n8n workflow",
   },
   {
     slug: "how-to-schedule-tiktok-videos",
@@ -1670,7 +1753,8 @@ export const postmovoPostPlan = [
     cover: "blog-10",
     topics: ["video", "tiktok", "scheduling"],
     summary:
-      "How to schedule TikTok videos in TikTok Studio or from a scheduling tool, what scheduling cannot do, the limits to check and a weekly batching routine.",
+      "Schedule TikTok videos in TikTok Studio, or plan the same clip for TikTok and YouTube Shorts for free. Steps, limits and a weekly batch.",
+    action: "Plan a week of TikTok videos on one calendar",
   },
   {
     slug: "social-media-approval-workflow-for-small-teams",
@@ -1681,6 +1765,7 @@ export const postmovoPostPlan = [
     topics: ["social-media-marketing"],
     summary:
       "A three-step approval workflow for teams of two to ten: who approves, what they check, the rules that keep review fast, and how to set it up.",
+    action: "Try approvals with your team for 14 days",
   },
   {
     slug: "how-to-schedule-linkedin-posts",
@@ -1690,16 +1775,19 @@ export const postmovoPostPlan = [
     cover: "blog-12",
     topics: ["social-media-marketing", "linkedin", "scheduling"],
     summary:
-      "Schedule LinkedIn posts for a profile or a company page: LinkedIn\u2019s built-in scheduler, when a tool helps, the limits and a half-hour weekly routine.",
+      "Schedule LinkedIn posts with the clock icon or in a queue, for a profile or a company page: the limits, page polls and photo sets, a half-hour routine.",
+    action: "Connect your LinkedIn account",
   },
   {
     slug: "reply-to-comments-faster-with-saved-replies",
     title: "How to manage social media comments with saved replies",
     date: "2026-12-21",
+    updated: "2026-12-23",
     cover: "blog-22",
     topics: ["social-media-marketing"],
     summary:
       "Sort comments into four kinds, write saved replies that still sound like you, and clear your inbox in fifteen minutes a day. Sample replies included.",
+    action: "Answer your comments from one inbox",
   },
   {
     slug: "how-to-schedule-a-thread-on-x-threads-and-bluesky",
@@ -1709,57 +1797,63 @@ export const postmovoPostPlan = [
     cover: "blog-13",
     topics: ["social-media-marketing", "x", "scheduling"],
     summary:
-      "Write a thread once and schedule it on X, Threads and Bluesky: each network\u2019s limits, an outline that holds together and how to adapt one idea for three.",
+      "X and Bluesky cannot schedule a whole thread, and Threads does not say. How to send all parts at one time, the limits, and a finished example.",
+    action: "Write a thread and schedule it as one post",
   },
   {
     slug: "schedule-youtube-shorts-with-claude",
     title: "How to schedule YouTube Shorts with Claude",
     date: "2026-12-20",
-    updated: "2026-12-21",
+    updated: "2026-12-23",
     cover: "blog-1",
     topics: ["ai-agents", "youtube", "video", "claude"],
     summary:
-      "Connect Claude to PostMovo once, then ask it to title, describe and schedule a week of Shorts. The prompts and the review step that keep you in control.",
+      "Upload five clips, give Claude one line about each, and get five Shorts with titles and descriptions as drafts. You approve, the queue publishes them.",
+    action: "Queue your next five Shorts with Claude",
   },
   {
     slug: "ai-social-media-manager-for-a-solo-founder",
     title: "An AI social media manager for a one-person company",
     date: "2026-12-20",
-    updated: "2026-12-21",
+    updated: "2026-12-23",
     cover: "blog-2",
     topics: ["ai-agents", "social-media-marketing"],
     summary:
-      "What to hand to an AI agent, what to keep for yourself, how to make mistakes cheap, and a weekly routine that takes twenty minutes.",
+      "Set up an AI social media manager in half an hour: what it may do, what stays with you, its standing instructions, the cost and a twenty-minute week.",
+    action: "Get your first three drafts from your own notes",
   },
   {
     slug: "post-from-the-terminal-with-claude-code",
-    title: "Post from the terminal with Claude Code",
+    title: "Claude Code for social media: post from the terminal",
     date: "2026-12-20",
-    updated: "2026-12-21",
+    updated: "2026-12-23",
     cover: "blog-3",
     topics: ["developers", "ai-agents", "claude", "mcp"],
     summary:
-      "Connect Claude Code to PostMovo with one command, then turn a changelog or a merged pull request into drafts and scheduled posts without opening a browser.",
+      "Add one MCP server to Claude Code and turn a changelog or a merged pull request into drafts for each channel. With rules for CLAUDE.md and a CI job.",
+    action: "Turn your changelog into a draft from the terminal",
   },
   {
     slug: "cross-post-without-sounding-like-a-robot",
-    title: "Cross-post to every network without sounding like a robot",
+    title: "How to cross-post on social media without sounding robotic",
     date: "2026-12-20",
     updated: "2026-12-23",
     cover: "blog-4",
     topics: ["social-media-marketing", "youtube", "tiktok", "instagram", "linkedin", "x"],
     summary:
-      "One idea, a version per network: what to change for YouTube, TikTok, Instagram, LinkedIn and X, and what to leave alone.",
+      "One idea, a version per network: a finished example in seven versions, what to change on each network and what to leave alone.",
+    action: "Write one post with a version for each network",
   },
   {
     slug: "read-your-numbers-in-ten-minutes",
     title: "Read your social numbers in ten minutes a week",
     date: "2026-12-20",
-    updated: "2026-12-21",
+    updated: "2026-12-23",
     cover: "blog-5",
     topics: ["analytics", "social-media-marketing"],
     summary:
       "The three numbers worth checking every week, how to compare posts fairly, a ten-minute routine, and when to change your schedule.",
+    action: "See all your numbers on one page",
   },
   {
     slug: "one-long-video-many-short-ones",
@@ -1770,6 +1864,7 @@ export const postmovoPostPlan = [
     topics: ["video", "youtube", "tiktok", "instagram"],
     summary:
       "Find the moments worth cutting, export them once, give each network the version it wants, and spread the clips across a week of posts.",
+    action: "Queue a week of clips from one video",
   },
 ];
 

@@ -1,4 +1,4 @@
-This calendar lists the public holidays, moving feasts and awareness days of 2027 that are useful for social media, with their weekdays. Pick five to ten for the whole year. An account that marks every day on this page has nothing of its own to say.
+This calendar lists the public holidays, moving feasts and awareness days of 2027 that are useful for social media, with their weekdays. Pick five to ten for the whole year and put them on the calendar in PostMovo in January. Then no Mother's Day post is written the evening before.
 
 Dates were checked in December 2026 against government lists, the organizers' own pages and two calendar sites. Islamic holidays depend on the sighting of the moon and can move by a day.
 
@@ -32,6 +32,22 @@ Diwali has two dates for a reason. India's [government list](https://www.staffne
 | Italy                  | May 9        | March 19     |
 
 [This list](https://www.officeholidays.com/holidays/mothers-day) has more countries. If you sell abroad, a Mother's Day post in May comes two months late for the UK.
+
+## Put your year on the calendar in 20 minutes
+
+1. Go through the months below and write down every date that fits your customers. Then keep five to ten. [Three questions](#how-to-choose-five-to-ten) help you choose.
+2. In PostMovo, connect your networks with **+** beside **Channels**, for example [Instagram](/channels/instagram) and [Facebook](/channels/facebook).
+3. Choose **New** for each date, write one line about what you will show, and save it as a draft. Open it later and fill it in.
+4. Drag the drafts from the **No date** list onto their days in [the calendar](/features/publish).
+5. Give each occasion a tag, such as `mothers-day`.
+6. Two weeks before a date, open the draft, attach the picture, write the text and schedule it.
+7. After the day, filter [Insights](/features/insights) by the tag. If nobody cared, replace that date next year.
+
+{{status:instagram,facebook}}
+
+[Plan your 2027 dates for free](https://app.postmovo.com/register)
+
+Drafts have no limit on the Free plan of PostMovo, so the whole year fits.
 
 ## The 2027 calendar, month by month
 
@@ -181,11 +197,11 @@ Ask three questions about each date:
 
 A bike shop takes World Bicycle Day, the first warm weekend and the week before Christmas. A bakery takes Mother's Day, Easter and Halloween.
 
-Be careful with “national days” you find in long lists. Many come from companies or fans, and [some calendars sell promotion packages](https://www.nationaldaycalendar.com/register-a-national-day) to those who register one. They are fine for a joke, and weak as a reason to post.
+Be careful with "national days" you find in long lists. Many come from companies or fans, and [some calendars sell promotion packages](https://www.nationaldaycalendar.com/register-a-national-day) to those who register one. They are fine for a joke, and weak as a reason to post.
 
 ## Posts that show respect
 
-- **Know what the day is for.** Good Friday, Yom Kippur, Memorial Day and Holocaust Remembrance Day are solemn. No sales, no “Happy”.
+- **Know what the day is for.** Good Friday, Yom Kippur, Memorial Day and Holocaust Remembrance Day are solemn. No sales, no "Happy".
 - **Do not sell on a cause.** For Women's Day, Pride or Juneteenth, say what you do about it, with a fact, or stay quiet.
 - **Let people speak for their own feast.** Ask a colleague who celebrates it, and offer the choice to say no.
 - **Let people skip Mother's Day.** Some shops ask by mail who would rather not hear about it.
@@ -199,7 +215,7 @@ Be careful with “national days” you find in long lists. Many come from compa
 | Gift day, such as Mother's Day | 4 weeks before | 2 weeks before, with the last order date |
 | Awareness day                  | 1 week before  | On the day                               |
 
-Enter your dates in [the content calendar](/blog/social-media-content-calendar) first and let normal posts fill the gaps. In PostMovo you can [plan drafts on the calendar](/features/publish) for the whole year and schedule them later, and one tag per occasion shows afterward [whether it was worth it](/features/insights). For days without an occasion, there are [50 other ideas](/blog/social-media-content-ideas).
+Enter your dates in [the content calendar](/blog/social-media-content-calendar) first and let normal posts fill the gaps. For days without an occasion, there are [50 other ideas](/blog/social-media-content-ideas).
 
 ## Frequently asked questions
 

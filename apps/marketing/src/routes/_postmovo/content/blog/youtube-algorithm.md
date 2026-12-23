@@ -1,6 +1,6 @@
 YouTube recommends the videos it expects one particular viewer to watch and be glad they watched. It does not push or hold back channels as a whole. For each viewer, it compares videos that suit their history, then looks at how other people reacted when they were offered the same video: did they click, did they stay, did they enjoy it?
 
-A small channel cannot influence most of what happens inside that system. It can influence the three things the system reads: who the video is for, whether they click, and whether they stay. This guide sticks to what YouTube itself has published and says clearly where a common belief has no source.
+A small channel can influence three things the system reads: who the video is for, whether they click, and whether they stay. The rest is a steady series for one kind of viewer. The eight-week routine below builds one, and PostMovo keeps its publishing days. Everything about ranking comes from YouTube's own pages.
 
 ## What YouTube says the system is for
 
@@ -59,6 +59,22 @@ You cannot change the competition or the season. You can work on these.
 
 > **Tip:** Channels in the Partner Program with 500 to 500,000 subscribers can also be [hyped](https://support.google.com/youtube/answer/15509925) by viewers. It works for long videos in their first 7 days, in listed countries only, and not for Shorts.
 
+## A routine for the next eight weeks
+
+YouTube rewards no upload rhythm, but a series only exists if the next video appears. This plan makes one video a week.
+
+1. Write down one viewer and eight questions they type into search. In PostMovo, open **Create** and make a card for each question, with the title you would search for yourself.
+2. Make one video per question, in the same style, so they belong together. Film two at once.
+3. Connect [YouTube](/channels/youtube) with **+** beside **Channels**, and set one posting time a week with the gear beside its name.
+4. Open a card, choose **Create post**, attach the video, and fill in title, description, **Playlist** and thumbnail. Choose the same playlist for all eight.
+5. Choose **Add to Queue**. With two videos ahead, a bad week does not break the series.
+6. After four weeks, open [Insights](/features/insights) and sort the videos by views. In YouTube Studio, find the one with the best watch time and the weakest click rate, and give it a new title or thumbnail.
+7. After eight weeks, make three follow-ups to the video that people watched longest.
+
+[Queue your first YouTube series for free](https://app.postmovo.com/register)
+
+Cut a Short from each video, and the queue in PostMovo has something for the days between. [One long video, many short ones](/blog/one-long-video-many-short-ones) shows how.
+
 ## Myths YouTube has answered itself
 
 | Belief                                   | What YouTube says                                                                                                                                                           |
@@ -86,16 +102,6 @@ Open one video in YouTube Studio and look at these in order.
 - **New, casual and regular viewers.** The [Audience tab](https://support.google.com/youtube/answer/9314416) shows whether people come back for more than one video.
 
 Give a video time before you judge it. YouTube notes that old videos can take off long after they were published, when interest in the topic grows. A [ten-minute look at your numbers](/blog/read-your-numbers-in-ten-minutes) once a week is enough.
-
-## A simple routine for the next eight weeks
-
-1. Write down one viewer and five questions they type into search.
-2. Make one video per question, in the same style, so they belong together.
-3. Put them in one playlist and link each to the next.
-4. After four weeks, change the title or thumbnail of the video with the best watch time and the weakest click rate.
-5. After eight weeks, make three follow-ups to the video that people watched longest.
-
-The hard part is keeping the rhythm. Film two or three at once, and set them to go out on fixed days. You can do that in YouTube Studio for free. We make PostMovo, which [publishes videos and Shorts to YouTube](/channels/youtube) from the same calendar as your other channels and shows their numbers in [Insights](/features/insights). It cannot make YouTube recommend a video. No scheduler can.
 
 ## Frequently asked questions
 

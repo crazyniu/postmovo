@@ -1,6 +1,6 @@
 There is no single Instagram algorithm. Feed, Reels, Stories, Explore and Search each have their own ranking system, and each one tries to predict what a person will do with a post. Watching to the end, sharing it with a friend and liking it are among the strongest signs.
 
-That much comes from Instagram itself. This guide sticks to what Instagram has published, says what it means for a small account, and keeps the popular beliefs in a separate section.
+For a small account this means: publish posts worth sending, often enough to see which ones travel. PostMovo keeps that rhythm for you and shows the result per post. What follows about ranking comes from Instagram's own pages.
 
 ## How ranking works in one minute
 
@@ -20,7 +20,7 @@ Two people who follow the same accounts therefore see different things. Your pos
 
 ### Feed
 
-Meta’s [page on Feed ranking](https://transparency.meta.com/features/explaining-ranking/ig-feed/), updated in December 2026, says the system scores about 500 posts for a person. Among the things it predicts are whether you will swipe through a whole carousel, spend time on a post, send it in a message or visit the author’s profile. It names reviews, tutorials and how-tos as examples of informative content.
+Meta's [page on Feed ranking](https://transparency.meta.com/features/explaining-ranking/ig-feed/), updated in December 2026, says the system scores about 500 posts for a person. Among the things it predicts are whether you will swipe through a whole carousel, spend time on a post, send it in a message or visit the author's profile. It names reviews, tutorials and how-tos as examples of informative content.
 
 ### Stories
 
@@ -28,7 +28,7 @@ Meta’s [page on Feed ranking](https://transparency.meta.com/features/explainin
 
 ### Reels
 
-[For Reels](https://transparency.meta.com/features/explaining-ranking/ig-reels-chaining), Meta lists predictions such as whether you will watch for less than three seconds, watch longer than most people do for a video of that length, comment, reshare or follow. Mosseri’s 2023 article adds what makes a Reel less visible: low resolution, a watermark, no sound, borders, mostly text, or a video that was already posted.
+[For Reels](https://transparency.meta.com/features/explaining-ranking/ig-reels-chaining), Meta lists predictions such as whether you will watch for less than three seconds, watch longer than most people do for a video of that length, comment, reshare or follow. Mosseri's 2023 article adds what makes a Reel less visible: low resolution, a watermark, no sound, borders, mostly text, or a video that was already posted.
 
 ### Explore
 
@@ -36,7 +36,7 @@ Meta’s [page on Feed ranking](https://transparency.meta.com/features/explainin
 
 ### Search
 
-[Search](https://transparency.meta.com/features/explaining-ranking/ig-search/) compares the words someone types with usernames and profile names, and looks at how often other people chose an account for the same search. This is why a plain word like “bakery” in your profile name helps. More about that in our guide to [the Instagram bio](/blog/instagram-bio-ideas-for-business).
+[Search](https://transparency.meta.com/features/explaining-ranking/ig-search/) compares the words someone types with usernames and profile names, and looks at how often other people chose an account for the same search. This is why a plain word like "bakery" in your profile name helps. More about that in our guide to [the Instagram bio](/blog/instagram-bio-ideas-for-business).
 
 ## The three signals Mosseri repeats
 
@@ -46,19 +46,36 @@ In 2026 Mosseri published a series of posts about ranking. Buffer collected them
 2. **Likes per reach.** How many of the people who saw it liked it. This counts slightly more among your followers.
 3. **Sends per reach.** How many sent it to someone. This counts slightly more among people who do not follow you.
 
-“Per reach” is the good news for a small account. Fifteen sends from 300 viewers is a stronger sign than fifteen from 30,000. Look at rates, not totals. Our guide to [engagement rate](/blog/how-to-calculate-engagement-rate) shows the arithmetic.
+"Per reach" is the good news for a small account. Fifteen sends from 300 viewers is a stronger sign than fifteen from 30,000. Look at rates, not totals. Our guide to [engagement rate](/blog/how-to-calculate-engagement-rate) shows the arithmetic.
 
 ## What it means for a small account
 
-- **Make posts worth sending.** Before you publish, ask who would forward this, and to whom. A checklist for first-time dog owners has an answer. “Happy Monday” does not.
+- **Make posts worth sending.** Before you publish, ask who would forward this, and to whom. A checklist for first-time dog owners has an answer. "Happy Monday" does not.
 - **Win the first three seconds of a Reel.** Show the result or the problem at once. Our list of [hooks](/blog/social-media-hooks) has patterns to copy.
 - **Keep recommendable Reels under three minutes.** Longer ones can be published, but Instagram says it [does not recommend them](https://help.instagram.com/225190788256708) to people who do not follow you.
 - **Publish your own material.** Since April 2026, accounts that mostly repost the work of others [are not recommended](https://creators.instagram.com/blog/rewarding-original-creators-on-instagram), for photos and carousels as well as Reels.
 - **Keep the account public.** Only public accounts can be recommended.
-- **Use the words people search for.** Instagram’s [tips on reach](https://creators.instagram.com/blog/tips-for-improving-your-reach) say to put keywords in the profile and in the caption, not in the comments.
+- **Use the words people search for.** Instagram's [tips on reach](https://creators.instagram.com/blog/tips-for-improving-your-reach) say to put keywords in the profile and in the caption, not in the comments.
 - **Try trial reels,** if your account offers them. They are [shown to people who do not follow you first](https://creators.instagram.com/blog/the-latest-with-instagram), so you can test an idea without filling the feed of your followers.
 
 > **Tip:** Judge an idea after five posts, not after one. A single post can do well or badly for reasons you will never see.
+
+## Post steadily, then do more of what travels
+
+Two or three posts a week give you about ten posts a month to compare. Set it up once:
+
+1. In PostMovo, choose **+** beside **Channels** and connect [Instagram](/channels/instagram). It needs a Business or Creator account, which is free to switch to.
+2. Open the gear beside its name, then **Posting times**, and choose hours when your followers are awake.
+3. Choose **New** and write the post for one person who would send it to a friend. Put the words people search for into the caption.
+4. For a Reel, choose a **Cover image** in PostMovo's Instagram tab. If your account has trial reels, turn on **Trial Reel** to show a new idea to strangers first.
+5. Choose **Add to Queue**. With six posts ahead, a busy week leaves no gap.
+6. At the end of the month, open [Insights](/features/insights), choose Instagram and sort by engagement rate. Plan two more of the kind at the top, and drop one kind that never works.
+
+{{status:instagram}}
+
+[Queue your next six Instagram posts for free](https://app.postmovo.com/register)
+
+[How to schedule Instagram posts and Reels](/blog/how-to-schedule-instagram-posts-and-reels) goes through every setting.
 
 ## How to check your account status
 
@@ -75,25 +92,13 @@ Instagram describes the page in [its help center](https://help.instagram.com/338
 
 | Belief                                   | What we know                                                                                                                                                                 |
 | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| “The first 30 minutes decide everything” | Instagram’s [FAQ for creators](https://creators.instagram.com/faq) says this is not true                                                                                     |
-| “Reels are always preferred to photos”   | The same FAQ says ranking does not favor Reels over photos                                                                                                                   |
-| “You have to buy ads to get reach back”  | Mosseri’s 2023 article says you do not need ads for reach                                                                                                                    |
-| “Hashtags bring reach”                   | Mosseri says they do not, [Buffer reports](https://buffer.com/resources/instagram-algorithms/). People can still [find a topic](/blog/how-many-hashtags-to-use) through them |
-| “A scheduled post gets less reach”       | We found no statement by Instagram that supports this                                                                                                                        |
+| "The first 30 minutes decide everything" | Instagram's [FAQ for creators](https://creators.instagram.com/faq) says this is not true                                                                                     |
+| "Reels are always preferred to photos"   | The same FAQ says ranking does not favor Reels over photos                                                                                                                   |
+| "You have to buy ads to get reach back"  | Mosseri's 2023 article says you do not need ads for reach                                                                                                                    |
+| "Hashtags bring reach"                   | Mosseri says they do not, [Buffer reports](https://buffer.com/resources/instagram-algorithms/). People can still [find a topic](/blog/how-many-hashtags-to-use) through them |
+| "A scheduled post gets less reach"       | We found no statement by Instagram that supports this                                                                                                                        |
 
-You will also read exact weights, such as “a save is worth five likes”. We found no such numbers from Instagram, so treat them as guesses.
-
-## A monthly check that takes ten minutes
-
-1. Open your statistics and sort last month’s posts by reach.
-2. For the best five and the worst five, write down sends, likes and average watch time, each divided by reach.
-3. Look for what the good ones share: a subject, a format, a first line.
-4. Plan two more posts of that kind for next month.
-5. Drop one kind of post that never works.
-
-This does more than any trick, because it is about your audience and not about an average one. We describe the same habit for every network in [reading your numbers in ten minutes](/blog/read-your-numbers-in-ten-minutes).
-
-A steady rhythm helps you to collect enough posts to compare. You can plan it with Instagram’s own scheduler or Business Suite, as shown in [how to schedule posts and Reels](/blog/how-to-schedule-instagram-posts-and-reels). PostMovo cannot publish to Instagram yet; [the Instagram page](/channels/instagram) tells you when that changes.
+You will also read exact weights, such as "a save is worth five likes". We found no such numbers from Instagram, so treat them as guesses.
 
 ## Frequently asked questions
 
@@ -111,4 +116,4 @@ A little. Instagram says to post when your audience is active, and new posts hav
 
 ### Can I reset what Instagram shows me?
 
-Yes. Open Settings, then Content preferences. “Your algorithm” lets you add and remove topics there, and you can also [reset your recommendations](https://buffer.com/resources/instagram-algorithms/). It changes what you see, not who sees your posts.
+Yes. Open Settings, then Content preferences. "Your algorithm" lets you add and remove topics there, and you can also [reset your recommendations](https://buffer.com/resources/instagram-algorithms/). It changes what you see, not who sees your posts.

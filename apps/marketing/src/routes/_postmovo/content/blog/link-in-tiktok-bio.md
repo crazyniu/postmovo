@@ -1,6 +1,6 @@
 You can add a clickable link to your TikTok bio if you have at least 1,000 followers, or if you have a Verified Business Account. That is the rule on [TikTok's help page](https://www.tiktok.com/support/faq_detail?id=7581821550328896012) in December 2026. If you meet one of the two, the link takes a minute to add.
 
-If you meet neither, a web address in your bio is only text. Nobody can tap it. There are still good ways to send people to your site, and they are at the end of this guide.
+If you meet neither, a web address in your bio is only text. Then the way to the link is 1,000 followers, and the way there is a steady row of videos on one topic. PostMovo keeps that row going, and it also counts the clicks once you have the link.
 
 ## Who gets a clickable link
 
@@ -28,6 +28,22 @@ Menus and conditions also differ by country and app version. So trust your own a
 The link opens in the browser inside TikTok. For some addresses, TikTok shows a message that asks people to open the page in their normal browser.
 
 > **Tip:** Test the link on a phone that is not logged in to your shop or website. You will see what a stranger sees, including a cookie banner that covers the whole screen.
+
+## Get to 1,000 followers with a queue
+
+Videos on one topic show TikTok who should see them. Three a week for three months are about 40 chances.
+
+1. In PostMovo, choose **+** beside **Channels** and connect [TikTok](/channels/tiktok).
+2. Open the gear beside its name, then **Posting times**, and set three times a week.
+3. Film three videos on one topic in one session. Choose **New** for each, attach it, write the caption and choose **Add to Queue**.
+4. Tick [YouTube](/channels/youtube) and [Instagram](/channels/instagram) on the same post. Instagram allows links in the profile without a follower minimum, so the same video can bring visitors today.
+5. When you have a link in your bio, make it a [tracked short link](https://postmovo.com/docs/guides/tracked-links) on your own domain. PostMovo counts the clicks per day, on every plan.
+
+{{status:tiktok,instagram}}
+
+[Queue your next three TikToks for free](https://app.postmovo.com/register)
+
+[How the TikTok algorithm works](/blog/tiktok-algorithm) explains what TikTok looks at. It is not your follower count.
 
 ## Get verified as a business
 
@@ -71,8 +87,6 @@ Then say it in the video: "The link is in my profile". Say it once, near the end
 
 TikTok's own numbers do not show what people did on your site. Add tags to the address, as explained in [UTM links for social media](/blog/utm-links-for-social-media), or use a short link that counts clicks. If you use a short link, choose one with your own domain and a single redirect.
 
-PostMovo, which we make, can create [short links with click counts](/features/publish) on your own subdomain, on every plan. That works in a bio too. It cannot make a link clickable that TikTok shows as text.
-
 ## What to do below 1,000 followers
 
 You do not have to wait. These work today, on any account.
@@ -85,13 +99,11 @@ You do not have to wait. These work today, on any account.
 6. **Look at TikTok Shop**, if you sell products and it exists in your country. There the product itself can be tapped.
 7. **Do not buy followers to reach 1,000.** TikTok [does not allow fake engagement](https://www.tiktok.com/community-guidelines/en/integrity-authenticity) and such followers never open your link.
 
-To grow past the line, post on one topic with a steady rhythm. [How the TikTok algorithm works](/blog/tiktok-algorithm) explains what TikTok looks at. It is not your follower count.
-
 ## Keep the link and the videos in step
 
 The link is useful only if it fits the video people just saw. When you plan the week, write the link target next to each video. If three videos in a row are about the same product, the link can stay.
 
-A [content calendar](/blog/social-media-content-calendar) makes that easy. With PostMovo you can plan the videos, and each one arrives as a draft in your [TikTok inbox](/channels/tiktok) at its time. You finish it in the app, which is a good moment to check the link too.
+A [content calendar](/blog/social-media-content-calendar) makes that easy. In PostMovo, give the videos of one product the same tag. You then see on the calendar when the last one goes out, and that is the day to change the link.
 
 ## Frequently asked questions
 

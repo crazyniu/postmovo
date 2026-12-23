@@ -1,4 +1,4 @@
-Posting every day from scratch means starting four small jobs every day: find an idea, write it, make a picture, pick a time. Content batching does each job once for many posts. This guide shows how to batch a month of social media content in one or two sittings, with a timetable you can copy, and how to keep a pre-scheduled month from going stale.
+Posting every day from scratch means starting four small jobs every day: find an idea, write it, make a picture, pick a time. Content batching does each job once for many posts. One working day is enough for about twelve ideas, and the queue in PostMovo then publishes them over the month. Copy the timetable below for your first batch day.
 
 ## What content batching is
 
@@ -50,7 +50,7 @@ Write first drafts for all the posts without stopping to polish. Editing is a di
 - Use a template for posts you repeat, such as a weekly update or a new-video announcement. In PostMovo you can save the shape of a post as a template and start from it.
 - Avoid words that expire. "Today", "this morning" and "yesterday" are wrong as soon as the post moves to another day.
 
-If you use an AI assistant, this is where it helps most. An assistant [connected to PostMovo](/agents) can turn your outlines into drafts for each channel. PostMovo does not write posts itself, so the assistant is your own, and so is the edit afterward.
+If you use an AI assistant, this is where it helps most. Connect Claude, ChatGPT or another one [to PostMovo](/agents), and it turns your outlines into drafts for each channel. You edit them in the next step.
 
 ## Step 4: make the visuals in one session
 
@@ -75,12 +75,15 @@ Take a break, or sleep on it. Then read everything once as a stranger would.
 
 Now the posts go onto the calendar.
 
-1. Check each channel's posting times and time zone. In PostMovo every channel has its own queue with its own times.
-2. Add the posts in the order of your outline. A post added to a queue takes that channel's next open time, so you do not pick a time for each one.
-3. Open [the calendar](/features/publish) in month view and look at the spread. If two similar posts sit too close together, switch to the week view and drag one to another time.
-4. Posts that depend on a date, such as an event reminder, get an exact time instead of a place in the queue.
+1. In PostMovo, connect your networks with **+** beside **Channels**. [All 27](/channels) work the same way.
+2. Open the gear beside each channel and set its **Posting times**. Three times a week for four weeks is a month.
+3. Attach the picture or clip to each post and choose **Add to Queue**, in the order of your outline. Every post takes that channel's next open time, so you do not pick a time for each one.
+4. Open [the calendar](/features/publish) in month view and look at the spread. If two similar posts sit too close together, switch to the week view and drag one to another time.
+5. Posts that depend on a date, such as an event reminder, get a **Custom time** instead of a place in the queue.
 
-> **Tip:** On the Free plan each channel holds up to 10 scheduled posts. If your month is bigger than that, schedule the first weeks, keep the rest as drafts, and top up the queue halfway through. Paid plans have no such limit. YouTube, Discord, Bluesky, Mastodon and [more networks](/channels) can be connected today, and the other networks open as each one approves the PostMovo app.
+[Queue your next two weeks for free](https://app.postmovo.com/register)
+
+> **Tip:** On the Free plan each channel holds up to 10 scheduled posts. If your month is bigger than that, keep the rest as drafts and top up the queue halfway through. On paid plans the whole month fits at once.
 
 ## A batch day you can copy
 

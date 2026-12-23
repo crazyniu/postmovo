@@ -14,6 +14,7 @@
 		title={data.post.title}
 		date={data.post.date}
 		summary={data.post.summary}
+		action={data.post.action}
 		cover={data.post.cover}
 		minutes={data.minutes}
 		blocks={data.blocks}

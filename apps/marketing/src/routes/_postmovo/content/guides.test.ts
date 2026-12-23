@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { beforeAll, describe, expect, test } from 'vitest';
 import {
 	postmovoAgents,
 	postmovoChannels,
@@ -10,6 +10,9 @@ import { featureGuides, guidesFor } from './guides';
 const hrefs = (cards: ReturnType<typeof guidesFor>) => cards.map((card) => card.href);
 
 describe('guides on product pages', () => {
+	// The first call parses every article, which is setup and not part of a single test's time.
+	beforeAll(() => void guidesFor('channels', 'instagram'));
+
 	test('a channel with many articles shows six, those about it by name first', () => {
 		const guides = hrefs(guidesFor('channels', 'instagram'));
 		expect(guides).toHaveLength(6);

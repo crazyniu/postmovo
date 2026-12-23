@@ -1,4 +1,4 @@
-Search for the best time to post on social media and you get a dozen charts that disagree with each other. They are averages over other people's accounts, in other countries, selling other things. This post skips the charts and gives you a method: how to find your own best time from your own numbers in about four weeks, with a spreadsheet or without one.
+Search for the best time to post on social media and you get a dozen charts that disagree with each other. They are averages over other people's accounts, in other countries, selling other things. Your own best time takes about four weeks to find: test three time slots, with the same kind of post in each, and compare. In PostMovo the queue runs the test for you, because it fills the three slots in turn.
 
 ## Is there a best time to post?
 
@@ -40,7 +40,7 @@ Make a small table with one row per post:
 - the format, such as short video, long video, picture or text
 - your chosen number at your chosen age
 
-In PostMovo, the Sent tab on the Publish page shows when each post went out, and [Insights](/features/insights) lists each post with its views and engagement. You can sort that table or export it as a Markdown file and paste it into a sheet.
+Once a channel is connected to PostMovo, the **Sent** tab on the Publish page shows when each post went out, and Insights lists each post with its views and engagement. For older posts, take the numbers from the network's own analytics.
 
 Now group the rows. Three-hour blocks work better than single hours, because you will not have enough posts per hour to say anything. For each block, write down how many posts it has and the median of your number. Use the median, the middle value, and not the average. One post that took off would otherwise make its whole block look brilliant.
 
@@ -62,9 +62,19 @@ The whole point of the test is to change the time and nothing else.
 4. Leave everything else alone. Same kind of first line, same length, same thumbnail style.
 5. Read every post at the same age.
 
-In PostMovo this takes little effort. Each channel has [its own queue, posting times and time zone](/features/publish). Set the channel's posting times to your three slots, then add posts to the queue as you write them. Each post takes the next open time, so the rotation happens by itself. You only have to avoid always writing the same kind of post on the same day.
+### Let a queue run the test
 
-> **Tip:** YouTube, Discord, Bluesky, Mastodon and [more networks](/channels) can be connected in PostMovo today. The other networks open as each one approves the PostMovo app. The method on this page works anywhere, including with a network's own scheduler and a spreadsheet.
+By hand, this test fails in week two, because somebody posts at 10:40 instead of 8:00. A queue keeps the times exactly:
+
+1. In PostMovo, choose **+** beside **Channels** and connect the network you want to test. Any of [the 27 networks](/channels) works.
+2. Open the gear beside its name. Set the time zone of your audience, then enter your three slots under **Posting times**.
+3. Write twelve posts of the same format, three a week for four weeks. Choose **Add to Queue** for each. Every post takes the next open slot, so the rotation happens by itself.
+4. Give each post a tag for its slot, such as `morning`, `evening` or `weekend`.
+5. After four weeks, open [Insights](/features/insights), filter by one tag after the other and compare the views.
+
+[Start your four-week test for free](https://app.postmovo.com/register)
+
+The Free plan holds 10 scheduled posts per channel, so queue ten and add the last two in week two.
 
 ## Step 5: read the result
 
@@ -76,15 +86,12 @@ After four weeks, fill in the same table for the test posts and compare the medi
 
 Whatever you choose, keep one posting time somewhere else. Audiences change, and that one odd slot tells you when they have.
 
-## Notes for the networks open in PostMovo today
-
-A few stable facts about how these three behave help you set up the test.
+## Where the hour matters more, and where less
 
 - [YouTube](/channels/youtube). Long videos are found through search and recommendations long after they go live, so the exact hour matters less than for feed posts. Upload early enough for processing to finish before your viewers arrive. Scheduling the video in advance takes care of that.
 - Discord. An announcement reaches members as it is posted, and pings notify them at once. Choose an hour when your members are awake, and remember that a server often spans several time zones.
 - Telegram. A channel post arrives as a notification on subscribers' phones. Late-night posts are the quickest way to get muted.
-
-Of the channels open today, Insights in PostMovo covers YouTube, Bluesky, Mastodon, Pixelfed and PeerTube. For Discord, read the reactions in the app itself and keep the same table.
+- Feeds such as [Instagram](/blog/instagram-algorithm), LinkedIn, Facebook and X. Posts get most of their attention early, so this is where the test pays off most.
 
 ## Time zones, the quiet mistake
 

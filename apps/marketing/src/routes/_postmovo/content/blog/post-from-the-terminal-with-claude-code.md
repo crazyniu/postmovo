@@ -1,62 +1,142 @@
-If you build in public, the best material for your posts is already in your repository: the changelog, the commit history, the pull request you merged an hour ago. [Claude Code](/agents/claude-code) can read all of that. Connect it to PostMovo and it can also turn what it reads into drafts and scheduled posts, without you opening a browser.
+Claude Code can write and schedule your social media posts from the terminal: it reads your changelog or a merged pull request and saves a draft for each channel in PostMovo. You add one MCP server with one command, sign in once, and stay in the repository while the announcement gets written.
 
 ## Add PostMovo to Claude Code
 
-Run one command:
+You need Claude Code, a PostMovo account and one connected channel. Channels are connected in the browser, with **+** beside **Channels**. For a developer product, [Discord](/channels/discord), [Bluesky](/channels/bluesky), Mastodon, Telegram and DEV are good first choices, and all are open.
+
+1. Run the command below. `--scope user` makes the server available in all your projects.
+2. Start Claude Code, run `/mcp`, choose `postmovo` and approve the access in the browser. If you have several workspaces, pick the one for this product.
+3. Ask for something that changes nothing.
 
 ```sh
 claude mcp add --transport http --scope user postmovo https://app.postmovo.com/mcp
 ```
 
-User scope makes PostMovo available in every project, so you set it up once. Then start Claude Code, run /mcp, and sign in to PostMovo in the browser tab that opens. You will be asked to pick a workspace and choose read-only or full access. Choose full access if you want Claude Code to create drafts.
-
-Check that it works:
-
 ```text
-List my PostMovo workspaces and connected channels.
+List my PostMovo workspaces and the connected channels of each.
+Do not change anything.
 ```
 
-## From a changelog to drafts
+If the sign-in has expired later, run `/mcp` again and reconnect. If two servers have the same name, run `claude mcp remove postmovo` and add it again.
 
-A changelog is written for people who already use your product. A post is for people who might. Ask Claude Code to do the translation and to stay close to the facts in the file.
+## From the changelog to a draft
+
+A changelog is written for people who use your product. A post is for people who might. Let Claude Code translate, and hold it to the file:
 
 ```text
 Read the newest section of CHANGELOG.md.
-Pick the one or two changes a user would care about most.
-For each, create a PostMovo draft for every connected channel:
-say what changed and why it helps, in plain words, without
-version numbers or internal names. Do not invent features that
-are not in the changelog. Leave everything as drafts.
+Pick the one change a user would notice most. Create one PostMovo
+draft with a version for my Discord channel and one for Mastodon:
+what changed and what it saves them, in plain words, without version
+numbers or internal names. Claim nothing the changelog does not say.
+Stop after creating the draft.
 ```
 
-Claude Code reads the file locally, writes the drafts, and creates them in PostMovo through [the MCP connection](/mcp). Each channel gets its own version, so a short [Telegram](/channels/telegram) announcement and a fuller [Discord](/channels/discord) post can say the same thing in different ways.
+Say the newest entry reads like this:
+
+```text
+- Import: validate all rows before the transaction starts (#412)
+```
+
+The useful post is not "We improved import validation". It is closer to this:
+
+```text
+Importing a CSV with one bad row used to stop halfway.
+Now every row is checked before anything is saved, and you get
+the full list of what to fix.
+```
+
+Open **Publish › Drafts** in PostMovo and read it there, or ask Claude Code to print the draft. When it is right:
+
+```text
+Validate that draft. If it passes, add it to the queue and tell me
+when each channel will publish it.
+```
+
+The queue uses the posting times you set for each channel, so a merge at two in the morning does not become a post at two in the morning.
+
+[Draft a post from your changelog for free](https://app.postmovo.com/register)
 
 ## From a merged pull request
 
-For smaller updates, the pull request is often the best source. If you use the GitHub CLI, Claude Code can read the description and the diff before it writes.
+For smaller updates the pull request is the better source. With the GitHub CLI installed, Claude Code reads the description and the changed files first:
 
 ```text
-Use gh to read pull request 214: title, description and changed files.
-If it changes something a user would notice, draft one short post
-about it for my Discord channel and schedule it for the next open
-posting time. If it is internal only, tell me and do nothing.
+Use gh to read pull request 214: title, description, changed files.
+If it changes something a user would notice, create one short draft
+about it for my Discord channel in PostMovo.
+If it is internal, or still behind a flag, say so and do nothing.
 ```
 
-Notice the last line. Giving the agent permission to do nothing is useful. Not every merge deserves a post, and an agent that is told to always post will always find something to say.
+Keep the last sentence. Not every merge deserves a post, and an agent that is told to post will always find something to say.
 
-## Review before it goes out
+## Put the rules in CLAUDE.md
 
-Even when the source is your own code, read what the agent wrote. Look for these:
+Claude Code reads `CLAUDE.md` at the start of a session. These lines save you from repeating yourself, and they hold for everyone on the project:
 
-- Claims the code does not support, such as “faster” when nothing was measured.
-- Internal names, branch names or ticket numbers that mean nothing to users.
-- A feature described as available when it is still behind a flag.
-- The right channel. A note for your Discord members may not suit a public channel.
+```text
+## Social media posts (PostMovo)
 
-You can review from the terminal by asking Claude Code to list the drafts it created, or open the Publish page and read them in the Drafts tab. Scheduled posts appear on [the calendar](/features/publish), where you can drag a post to a different time in 15-minute steps.
+- Workspace: acme. Channels: Discord, Mastodon, Bluesky.
+- Use facts from CHANGELOG.md, merged pull requests and docs/ only.
+- Say what a user can do now. No version numbers, branch names,
+  ticket numbers or file names.
+- Never write "faster" or "better" without a measured number.
+- Create drafts. Schedule, publish, delete or reply to comments only
+  when I ask for that exact action.
+- Validate a draft before you queue it, and show me the result.
+- After each change, read the post again and report it by channel.
+```
 
-> **Tip:** Keep the agent on drafts until you have reviewed a few rounds and trust its judgment on your codebase. Even then, read every post before it goes live.
+## Read it before it goes out
 
-## When you want it fully scripted
+Your own code is a good source and no guarantee. Look for these four:
 
-Claude Code is the easy start because you can talk to it. If you would rather wire posting into a release script or CI job, PostMovo also has a REST API, a TypeScript SDK, a CLI and an n8n node, all using API keys you create in the app. Webhooks can tell your own systems when something happens, for example when a channel disconnects. The same rule applies there: have the script create drafts, and let a person approve them.
+- **Claims without proof,** such as "faster" when nobody measured.
+- **Features nobody can use yet,** because the flag is still off.
+- **Words from inside,** like service names or ticket numbers.
+- **The wrong audience.** Members of your Discord server know the product. Readers on Bluesky may not.
+
+## When it should run without you
+
+Talking to Claude Code fits work that needs judgment. For the step that is the same at every release, use [the `postmovo` command](https://postmovo.com/docs/automate/cli) in CI. Put this GitHub Actions job into the workflow that runs on your release. It saves a draft, and a person still reads it:
+
+```yaml
+jobs:
+  announce:
+    runs-on: ubuntu-latest
+    env:
+      POSTMOVO_WORKSPACE: ${{ vars.POSTMOVO_WORKSPACE_ID }}
+      POSTMOVO_TOKEN: ${{ secrets.POSTMOVO_API_KEY }}
+    steps:
+      - run: curl -fsSL https://postmovo.com/install.sh | sh
+      - run: |
+          postmovo --json post create \
+            --content "Release ${{ github.ref_name }} is out." \
+            --accounts discord \
+            --schedule draft
+```
+
+The key comes from **Settings › API › New key**. Choose the access level **CLI and automation**, limit it to this workspace and give it an expiration date. The Free plan includes one key. For your own program there is [the REST API](/blog/social-media-api-schedule-posts-with-one-request), and for a visual flow [the n8n node](/blog/automate-social-media-with-n8n).
+
+## Frequently asked questions
+
+### Can Claude Code post to social media?
+
+Yes, with an MCP server that holds your accounts. With PostMovo's server it creates drafts, adds them to a queue, schedules them and reads the results.
+
+### Do I need an API key?
+
+Not for Claude Code. You sign in through the browser. An API key is only for scripts, CI jobs and tools without a sign-in page.
+
+### Does it work in Cursor, Codex or Gemini CLI?
+
+Yes, with the same address and a slightly different setup: [Cursor](/agents/cursor), [Codex](/agents/codex), [Gemini CLI](/agents/gemini-cli).
+
+### Can I use it for free?
+
+PostMovo's Free plan includes the MCP server, three channels and 10 scheduled posts per channel. Claude Code itself runs on your own Claude account.
+
+### Can the agent publish by accident?
+
+Creating a post never publishes it. Publishing at once needs a second confirmation call, and Claude Code asks you before it runs a tool unless you have allowed that tool.

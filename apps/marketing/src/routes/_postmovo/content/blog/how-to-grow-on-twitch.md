@@ -1,6 +1,6 @@
 The hard part of Twitch is that small channels are nearly invisible on Twitch itself. When a category is sorted by viewers, the big channels come first and yours is far down. Growth therefore starts outside: clips on other networks bring people in, a fixed schedule brings them back, and other streamers introduce you.
 
-This guide explains the problem, then goes through schedule, category, clips, raids and a weekly plan. Every platform fact is linked. Where nobody has proof, we say so.
+The clips are the part that gets skipped when you are tired. So cut them on Monday and let PostMovo post them to TikTok, Shorts and Reels during the week.
 
 ## Why nobody finds a new channel
 
@@ -57,6 +57,23 @@ Long recordings hold more than two clips. [One long video, many short ones](/blo
 
 > **Tip:** A viewer who comes from a clip expects the person from the clip. If all your clips are screams and your streams are calm, people leave.
 
+## Post the clips on the days you do not stream
+
+Two clips a week on four networks are eight uploads. Do them in one sitting:
+
+1. In PostMovo, choose **+** beside **Channels** and connect [TikTok](/channels/tiktok), [YouTube](/channels/youtube) and [Instagram](/channels/instagram).
+2. Choose **New**, tick all three and attach the first clip once.
+3. Give the Short a title that people search for, such as the game and the moment. Write a caption for the other two, with your stream days in it.
+4. Choose **Custom time** and set Wednesday. Set the second clip for Friday.
+5. Write the announcement for the next stream as a post for [Discord](/channels/discord) and [Bluesky](/channels/bluesky), at noon on the day.
+6. PostMovo can also send a planned message into [your own Twitch chat](/channels/twitch), such as the date of the next stream.
+
+{{status:tiktok,instagram}}
+
+[Queue this week's clips for free](https://app.postmovo.com/register)
+
+The Free plan covers three channels, and paid plans have room for all of them.
+
 ## Use raids to meet other channels
 
 A raid sends your viewers to another channel when you finish. [Every creator can raid](https://help.twitch.tv/s/article/how-to-use-raids?language=en_US). Type `/raid` and the channel name in your chat, or open the Raid Browser, which can filter by same category, similar size and people who raided you in the last 30 days.
@@ -94,7 +111,7 @@ This plan is for someone with a job, three streams and about four extra hours.
 | Saturday  | Stream, with something special                         | Stream |
 | Sunday    | Look at the numbers, write next week's titles          | 45 min |
 
-The planning on Monday is the part a tool can take over. We make [PostMovo](/channels/twitch), which can send your clip to [YouTube](/channels/youtube) as a Short at a set time, put it in your TikTok inbox as a draft, and post the announcement on Discord and Bluesky. It can also send a planned message into your own Twitch chat. [The Free plan](/pricing) covers three channels. It does not cut clips, does not see when you go live, and has no Twitch statistics. If you only need TikTok and Shorts, Twitch's own sharing from the clip manager may be enough.
+The Wednesday and Friday clips and the announcements go out from the queue you filled on Monday. So the hours on those days are for people: comments, and the channels of others.
 
 ## Which numbers to watch
 

@@ -1,6 +1,20 @@
-Here are 50 social media content ideas in eight groups, each with one line that tells you what to post. Take the ones you can make this week from things that already happened in your work.
+Here are 50 social media content ideas in eight groups, each with one line that tells you what to post. Pick five from things that already happened in your work, put them on the ideas board in PostMovo, and next week is planned.
 
-Below the list is a method that keeps the supply going, because a list like this one runs dry after two months. The method does not.
+## Turn five ideas into next week
+
+Skim the list below once, then do this. It takes about 20 minutes.
+
+1. In PostMovo, open **Create** and choose **New idea** for each line that made you think of something real. Write what happened, not the category: "Brakes: third customer this week" is a post, "something about brakes" is not.
+2. Connect your networks with **+** beside **Channels**, for example [Instagram](/channels/instagram), [Facebook](/channels/facebook) or [YouTube](/channels/youtube).
+3. Open the first card, choose **Create post**, write three sentences and attach the photo.
+4. Choose **Add to Queue**. The post takes the next free posting time.
+5. Do the same with the other four, and leave the rest of the cards on the board for the week after.
+
+{{status:instagram,facebook}}
+
+[Put your first five ideas on the board for free](https://app.postmovo.com/register)
+
+The Free plan holds 100 ideas and 10 scheduled posts per channel, which is about three weeks of posts.
 
 ## Ideas that show your work
 
@@ -35,7 +49,7 @@ You do not have to invent anything here. Take out the phone while you are busy.
 
 ## Ideas about what you sell
 
-People do not mind posts about products. They mind posts that only say “buy”.
+People do not mind posts about products. They mind posts that only say "buy".
 
 - **One detail.** The seam, the shortcut, the ingredient. Only that.
 - **Who it is not for.** Name the person who should buy something else.
@@ -58,7 +72,7 @@ People do not mind posts about products. They mind posts that only say “buy”
 
 - **This or that.** Two photos, one question, no explanation.
 - **Help us choose.** Show two real options for a real decision, and follow the result.
-- **Fill in the blank.** “The best advice I got about gardening was \_\_\_.”
+- **Fill in the blank.** "The best advice I got about gardening was \_\_\_."
 - **A small opinion.** Something in your field you do differently, and why.
 - **Ask for recommendations.** A book, a café, a tool. Post the list of answers a week later.
 - **What would you call this?** Let people name the color, the dish or the dog.
@@ -117,7 +131,7 @@ Ideas come from having a place to put them and a fixed moment to look at it.
 
 ### 1. Keep one list, in one place
 
-A notes app is enough. In PostMovo it is [the Ideas board](/features/create), where the Free plan holds 100 ideas. Write one line per idea, plus the reason it occurred to you. “Brakes: third customer this week” is a post. “Something about brakes” is not.
+In PostMovo this is [the Ideas board](/features/create). You can add to it from your phone's browser while you stand in the workshop. Write one line per idea, plus the reason it occurred to you, and give it a tag for its theme.
 
 ### 2. Fill it from four sources
 
@@ -146,7 +160,7 @@ Ask the same four questions of every idea before you use it:
 3. What did it look like the last time it happened to you?
 4. What can someone do with it today?
 
-“Squealing brakes” becomes a fix, an argument about cheap pads, a story about one wet Monday and a checklist. That is a week of posts.
+"Squealing brakes" becomes a fix, an argument about cheap pads, a story about one wet Monday and a checklist. That is a week of posts.
 
 ### 4. Set a refill point
 

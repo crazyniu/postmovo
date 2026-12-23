@@ -1,6 +1,6 @@
 Post as often as you can keep up for six months without the posts getting worse. For most small teams that means three to five times a week on one or two main networks and less on the rest.
 
-That is the honest short answer. The longer one looks at each network, at what the published data shows and does not show, and at how to find your own number.
+Keeping it up is the hard part, so let a queue do it: in PostMovo you set the posting times once per channel, fill them in one sitting, and the posts go out while you work.
 
 ## How often to post on each network
 
@@ -20,6 +20,21 @@ These are starting points for a person or a small team, not targets handed down 
 
 Read it as one or two rows, not all of them. Nobody with a business to run fills the whole table.
 
+## Set your number once and let the queue keep it
+
+1. In PostMovo, choose **+** beside **Channels** and connect your main network and one more, for example [Instagram](/channels/instagram) and [LinkedIn](/channels/linkedin).
+2. Open the gear beside each name, then **Posting times**. Enter as many times as the "Start with" column says, three for Instagram and two for LinkedIn.
+3. Set a weekly posting goal for each channel. PostMovo shows how far along you are.
+4. Once a week, write the posts in one sitting and choose **Add to Queue** for each. They fill the times in order.
+5. Watch the queue. When two weeks are full without effort, add a posting time. When it runs dry every Thursday, remove one.
+6. After six weeks, compare the views per post in [Insights](/features/insights).
+
+{{status:instagram,linkedin}}
+
+[Set your posting times for free](https://app.postmovo.com/register)
+
+The Free plan holds 10 scheduled posts per channel. At three a week, that is more than three weeks ahead.
+
 ## What the networks say themselves
 
 Their official advice is milder than most guides claim.
@@ -33,7 +48,7 @@ None of them says that more is always better.
 
 ## What the data shows
 
-The largest public studies come from Buffer, which can look at the posts its customers send. It compared weeks with different numbers of posts:
+Two large public studies compared weeks with different numbers of posts:
 
 | Network   | Compared with       | Posts a week | Change per post      |
 | --------- | ------------------- | ------------ | -------------------- |
@@ -42,7 +57,7 @@ The largest public studies come from Buffer, which can look at the posts its cus
 | TikTok    | 1 post a week       | 2 to 5       | up to 17% more views |
 | TikTok    | 1 post a week       | 11 or more   | 34% more views       |
 
-Sources: Buffer's studies of [2.1 million Instagram posts](https://buffer.com/resources/how-often-to-post-on-instagram/) and [11.4 million TikTok posts](https://buffer.com/resources/how-often-should-you-post-on-tiktok/).
+Sources: studies by Buffer of [2.1 million Instagram posts](https://buffer.com/resources/how-often-to-post-on-instagram/) and [11.4 million TikTok posts](https://buffer.com/resources/how-often-should-you-post-on-tiktok/).
 
 Two things stand out. The first step brings the most: going from one post to three costs little and gains about half of what is there to gain. After that each extra post adds less.
 
@@ -76,7 +91,7 @@ Then look at the numbers. Compare the median views and the [engagement rate](/bl
 - **Reuse.** One long video gives you [a week of short ones](/blog/one-long-video-many-short-ones). An article gives you three posts.
 - **Repeat what worked.** A good post from four months ago can return with a new first line. Most of your followers did not see it.
 - **Adapt instead of inventing.** The same idea, [rewritten for the second network](/blog/cross-post-without-sounding-like-a-robot), counts as a post there.
-- **Use a queue.** Set the times once and fill them. In PostMovo each channel has [its own posting times](/features/publish), and you can set a weekly posting goal per channel that shows how far along you are.
+- **Let an assistant prepare the versions.** [Connected to PostMovo](/agents), Claude or ChatGPT turns one post into drafts for your other channels, and you approve them.
 
 ## Can you post too often?
 

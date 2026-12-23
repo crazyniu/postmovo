@@ -1,6 +1,6 @@
 Discord marketing means giving your best customers a place to talk, and being useful there. A Discord server is a private space with chat rooms, called channels. It is weak at reaching strangers and strong at keeping people who already like you.
 
-Discord itself warns that [treating a server like another marketing platform](https://docs.discord.com/developers/game-development/how-to-create-a-community-for-your-game) is a common mistake. This guide shows what a server can do for a small brand, a structure with only a few channels, and how to measure it.
+A small server needs five rooms, one fixed event a week and somebody who answers. Let PostMovo post the announcements and the weekly question, and spend your own time on the answers.
 
 ## What is a Discord server good for?
 
@@ -19,7 +19,7 @@ It fits games, software, creators, courses, music, crafts and hobby shops. For a
 
 ## A simple server structure for a small brand
 
-Start small. Discord's own guide recommends [a few channels first, and more only when people need them](https://docs.discord.com/developers/game-development/how-to-create-a-community-for-your-game). Too many rooms [spread the conversation thin](https://discord.com/community/understanding-server-insights).
+Start small. [Treating a server like another marketing platform](https://docs.discord.com/developers/game-development/how-to-create-a-community-for-your-game) is a common mistake, says Discord. Its guide recommends [a few channels first, and more only when people need them](https://docs.discord.com/developers/game-development/how-to-create-a-community-for-your-game). Too many rooms [spread the conversation thin](https://discord.com/community/understanding-server-insights).
 
 Say you sell board games. This is enough:
 
@@ -59,6 +59,20 @@ That is useful if you have partners, fan servers or a second community. Three ha
 - Post there rarely. If it is not worth a notification, it belongs in #general.
 
 How to write one, plan it for a fixed time and show the hour in each reader's time zone is in [how to schedule Discord announcements](/blog/how-to-schedule-discord-announcements).
+
+## Let the planned posts run by themselves
+
+A server goes quiet when the owner has a busy week. Three things can be prepared a month ahead: the announcement, the event reminder and the weekly question.
+
+1. In PostMovo, choose **+** beside **Channels** and connect [your Discord channel](/channels/discord), for example #general for the weekly question. Connect #announcements as a second one.
+2. Open the gear beside #general, then **Posting times**, and set one time a week, for example Monday at 6 PM.
+3. Choose **New**, write the four questions for the month and choose **Add to Queue** for each.
+4. Write event reminders with a **Custom time**, one the day before and one an hour before.
+5. When the news is for everybody, tick your other networks on the same post and give each its own text. New people arrive from there.
+
+[Queue a month of Discord posts for free](https://app.postmovo.com/register)
+
+PostMovo posts what you planned. Moderation, roles and conversation stay in Discord, with you.
 
 ## Roles
 
@@ -125,10 +139,6 @@ The last line is the one to show your boss or partner. Ten useful ideas from 60 
 - **Opening 25 channels on day one.** Newcomers see 25 empty rooms.
 - **No rules and no moderator.** One loud person can empty a room in an evening. Turn on AutoMod, warn first, then use a timeout, and ban last.
 - **Giveaways as the main reason to join.** People come for the prize and leave after it.
-
-## Where a scheduler helps, and where it does not
-
-Planned things can be prepared: announcements, event reminders, the weekly question. We make [PostMovo](/channels/discord), which posts to a Discord channel at a set time, next to your other networks, and [the Free plan](/pricing) includes it. It does not read the server. It has no moderation, no roles and no Insights for Discord. Conversation stays your job, and it should.
 
 ## Frequently asked questions
 

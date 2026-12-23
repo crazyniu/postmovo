@@ -1,6 +1,6 @@
-A TikTok video with 0 views usually has one of five causes: it is still being checked, it is not public, TikTok made it ineligible for the For You feed, your account has a restriction, or the counter has not caught up yet. You can check all of them in the app in about ten minutes.
+A TikTok video with 0 views usually has one of five causes: it is still being checked, it is not public, TikTok made it ineligible for the For You feed, your account has a restriction, or the counter has not caught up yet. You can check all of them in the app in about ten minutes. Do that before you delete or repost anything.
 
-Do that before you delete or repost anything. A video that is only waiting will start by itself. And a video that broke a rule will have the same problem the second time.
+One video without views is a hiccup. It only hurts when it was the only one this month. Once the cause is found, put the next three videos in a queue, for example in PostMovo, so that no single one has to carry the account.
 
 ## The diagnosis table
 
@@ -19,6 +19,21 @@ Start at the top. The first rows are the fastest to check.
 
 If none of these fits and the video has some views, for example 40 or 200, nothing is broken. It was shown and people moved on. Then the opening is the thing to work on, and [how the TikTok algorithm works](/blog/tiktok-algorithm) helps more than this page.
 
+## While you check: get the next three videos ready
+
+A review can take hours, and refreshing the app does not make it faster. Use the time for the videos after this one:
+
+1. In PostMovo, choose **+** beside **Channels** and connect [TikTok](/channels/tiktok).
+2. With the gear beside its name, set three posting times a week.
+3. Choose **New**, attach a video, write the caption, and set in the TikTok tab who can view it. PostMovo checks length, shape and file type before the video is queued.
+4. Choose **Add to Queue**, and do the same with two more.
+
+One weak or late video then matters little, because the next one is two days away.
+
+{{status:tiktok}}
+
+[Queue your next three TikToks for free](https://app.postmovo.com/register)
+
 ## Check 1: is it still under review?
 
 TikTok says videos are [checked by automated systems before they are posted](https://www.tiktok.com/safety/en/policies-and-engagement/content-moderation). A further review can happen [on upload, when a video becomes popular, or when someone reports it](https://www.tiktok.com/support/faq_detail?id=7543604781940791864).
@@ -36,7 +51,7 @@ This cause is harmless and easy to miss. TikTok may set new posts to [Only you b
 
 If you only see **Followers**, **Friends** and **Only you**, the whole account is private. To change that, open **Profile**, the menu **☰**, **Settings and privacy**, **Privacy**, and turn off [**Private account**](https://www.tiktok.com/support/faq_detail?id=7543538137926998533).
 
-Videos sent from a scheduling tool deserve a second look here. Some arrive as drafts, so nobody has published them yet. Look in your TikTok inbox first.
+Videos sent from a scheduling tool can arrive as drafts, so nobody has published them yet. Look in your TikTok inbox first. In PostMovo you choose who can view the video in the TikTok tab, before it goes out.
 
 ## Check 3: is the video allowed in the For You feed?
 
@@ -78,6 +93,15 @@ TikTok says analytics can take [one to two days to update](https://www.tiktok.co
 
 > **Tip:** Ask someone who does not follow you to search for your username and open the video on their phone. In ten seconds you know if it is public.
 
+## How to avoid zero views next time
+
+1. **Look at the privacy setting before every post.** In PostMovo it is in the TikTok tab of the composer, next to the switches for comments, duets and stitches.
+2. **Use your own footage and export it clean.** If you use one clip on several networks, export from your editor, not from another app. See [one long video, many short ones](/blog/one-long-video-many-short-ones).
+3. **Check a doubtful video first.** TikTok Studio on the web has [a pre-check](https://newsroom.tiktok.com/en-us/new-tools-for-creators) that says if a video may be kept out of the feed. It was introduced step by step, so you may not see it.
+4. **Label ads and AI scenes.**
+
+[How often to post](/blog/how-often-to-post-on-social-media) suggests a pace.
+
 ## What is only a rumor
 
 **"I am shadowbanned."** The word suggests a secret punishment. A TikTok manager in the Philippines [said in an interview](https://www.gmanetwork.com/news/lifestyle/hobbiesandactivities/893108/there-s-no-such-thing-as-shadow-banning-says-tiktok-executive/story/) that there is no such thing. What does exist is the ineligible status for posts and accounts, described above. It comes with a notice and an appeal. So if Account check is clean and the post shows no notice, there is no official sign of a ban.
@@ -89,16 +113,6 @@ TikTok says analytics can take [one to two days to update](https://www.tiktok.co
 **"Tools kill your reach."** We found no TikTok page that says this either. TikTok offers an official way for apps to send videos.
 
 **"Every video gets stuck at 300 views."** There is no official number. Few views are, in TikTok's own words, [no proof that a video broke a rule](https://www.tiktok.com/community-guidelines/en/fyf-standards).
-
-## How to avoid zero views next time
-
-1. **Look at the privacy setting before you tap Post.** Every time.
-2. **Use your own footage and export it clean.** If you use one clip on several networks, export from your editor, not from another app. See [one long video, many short ones](/blog/one-long-video-many-short-ones).
-3. **Check a doubtful video first.** TikTok Studio on the web has [a pre-check](https://newsroom.tiktok.com/en-us/new-tools-for-creators) that says if a video may be kept out of the feed. It was introduced step by step, so you may not see it.
-4. **Label ads and AI scenes.**
-5. **Post on a steady rhythm**, so that one weak video does not matter. [How often to post](/blog/how-often-to-post-on-social-media) suggests a pace.
-
-If you use PostMovo, which we make, remember how it works with [TikTok](/channels/tiktok): the video lands in your TikTok inbox as a draft at the planned time. Until you open it, add the caption and tap **Post**, it has 0 views because it is not published. That surprises people once. After that it is a useful moment to check the privacy setting.
 
 ## Frequently asked questions
 

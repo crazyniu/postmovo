@@ -1,146 +1,92 @@
-The nearest alternatives to Postiz are Mixpost, TryPost, OpenPost and BrightBean Studio if you want open source, and Buffer or PostMovo if you want a hosted tool with a free plan. For a pure API, look at Zernio.
+Our pick among the Postiz alternatives is PostMovo: a free plan with three channels instead of a seven-day trial, a comment inbox, approvals, and no server to look after. It is open source too. If you want to run the software yourself, four maintained open source projects are compared further down.
 
-Before you switch, know that Postiz is a strong product. It reaches about 30 networks, it is updated all the time, and the version you host yourself is free with all features. This page says for which reasons another tool fits better and what it costs. Everything was checked on December 23, 2026. We make PostMovo, which is built on one of the projects below, OpenPost, so read our own entry with that in mind.
+We make PostMovo, which is built on one of those projects, OpenPost. Everything here was checked in December 2026.
 
-## What Postiz offers and costs
+## Postiz and PostMovo side by side
 
-The hosted version has [four plans](https://postiz.com/pricing), all with unlimited posts, an API and access for AI assistants over MCP.
+Postiz has [four hosted plans](https://postiz.com/pricing), and the code is on [GitHub](https://github.com/gitroomhq/postiz-app).
 
-| Plan     | Monthly | Yearly billing, per month | Channels | Team       |
-| -------- | ------- | ------------------------- | -------- | ---------- |
-| Standard | $29     | $23                       | 5        | One person |
-| Team     | $39     | $31                       | 10       | Unlimited  |
-| Pro      | $49     | $39                       | 30       | Unlimited  |
-| Ultimate | $99     | $79                       | 100      | Unlimited  |
+|                        | Postiz, hosted          | PostMovo                             |
+| ---------------------- | ----------------------- | ------------------------------------ |
+| Free plan              | No, 7-day trial         | 3 channels, 10 waiting posts each    |
+| 1 channel              | $29 a month             | Free, or $6 without limits           |
+| 3 channels             | $29 a month             | Free, or 3 x $6 = $18 without limits |
+| 5 channels             | $29 a month, one person | 5 x $6 = $30                         |
+| Comment inbox          | Not on the pricing page | Every plan                           |
+| Approvals              | Not on the pricing page | Team, $12 per channel                |
+| API and AI assistants  | Every paid plan         | Every plan, also Free                |
+| Refund on yearly plans | No                      | Try it free for as long as you like  |
 
-Thirty channels for $39 a month is one of the best prices anywhere. The code is on [GitHub](https://github.com/gitroomhq/postiz-app) under the AGPL-3.0, and you can run it on your own server.
+Its plans hold 5, 10, 30 and 100 channels for $29, $39, $49 and $99 a month. If you have two or three, you pay for five.
 
-## Good reasons to look for something else
+## What you get in PostMovo
 
-- **You want a free hosted plan.** Postiz has a seven-day trial and then a price.
-- **You have one or two channels.** Paying for five makes little sense.
-- **Your posts need a yes from someone.** We found no approval step on the pricing page.
-- **You want to answer comments in the same tool.** We found no comment inbox there either.
-- **You want a smaller server.** Postiz needs Docker with PostgreSQL, Redis and Temporal.
-- **You self-host and want the newest AI functions at once.** Postiz says that those ship on its hosted platform first.
+- **A start without a bill or a server.** Connect a channel, set the times, write. Postiz on your own machine needs Docker with PostgreSQL, Redis and Temporal.
+- **No developer apps.** On your own server you register an app at Meta, TikTok, LinkedIn and Google and wait for their reviews. In PostMovo you sign in to the network and approve the access.
+- **Answers, not only posts.** [Community](/features/community) collects comments from your channels, with saved replies.
+- **A second pair of eyes.** [Approvals](/features/collaborate) with a preview for each channel, feedback and a history of versions.
+- **27 networks,** from Instagram, LinkedIn, X and TikTok to Discord, Telegram, Mastodon, Nostr, WordPress and DEV. [The list](/channels).
+- **The same doors for developers.** An API key on every plan, an [n8n node](/blog/automate-social-media-with-n8n), a command line and [an MCP server](/mcp) for Claude, ChatGPT and others, with read-only access if you want.
 
-And one reason to stay: if you need Reddit, Slack, VK, Skool, Medium or Farcaster next to the usual networks, few tools match it.
+The code is [on GitHub](https://github.com/crazyniu/postmovo), so you can read what happens to your data. We run it as a hosted service and offer no packaged version for your own server.
 
-## The alternatives at a glance
+## Try it with your own channels
 
-| Tool              | Open source      | Free option                       | Hosted from, monthly billing   |
-| ----------------- | ---------------- | --------------------------------- | ------------------------------ |
-| Mixpost           | Yes, AGPL-3.0    | Lite on your server, one person   | $29 for 11 channels            |
-| TryPost           | Yes, AGPL-3.0    | All features on your server       | $19, accounts not limited      |
-| OpenPost          | Yes, AGPL-3.0    | All of it on your server          | $29 for 10 accounts            |
-| BrightBean Studio | Yes, AGPL-3.0    | All of it on your server          | No paid version                |
-| Buffer            | No               | 3 channels, 10 waiting posts each | $6 per channel                 |
-| PostMovo          | Source is public | 3 channels, no X                  | $6 per channel                 |
-| Zernio            | No               | First 2 accounts                  | $6 per account, from the third |
+Ten minutes are enough to see the difference between running a scheduler and using one.
 
-## Open source alternatives
+1. Sign up, name the workspace and set its **Timezone**.
+2. Choose **+** beside **Channels** and pick a network. Most open their own sign-in page. Bluesky asks for an app password, Mastodon for your server.
+3. Open the gear beside the channel's name and enter the **Posting times** you use in Postiz.
+4. Choose **New**, paste next week's first post and choose **Add to Queue**. Move the other posts of the week the same way, or let an assistant do it over MCP.
+5. If your posts come from a script, create a key under **Settings → API** and send one draft. [One request](/blog/social-media-api-schedule-posts-with-one-request) is enough.
+6. Look at the week in **Publish → Calendar**.
 
-What each project needs to run, when it was last updated and which old projects to avoid is in [our comparison of open source schedulers](/blog/open-source-social-media-schedulers). Here is only how they differ from Postiz.
+Both tools can be connected to the same accounts. Delete each moved post in Postiz.
 
-### Mixpost: pay once
+{{status:instagram,facebook,threads,linkedin,x,pinterest,googlebusiness,tiktok}}
 
-[Mixpost](https://github.com/inovector/mixpost) is a PHP application. The free Lite version is for one person and a few networks. Teams, approvals and the larger networks come with Pro, which costs [$299 once](https://mixpost.app/self-hosted) with one year of updates.
+[Connect your first channel for free](https://app.postmovo.com/register)
 
-- **Better than Postiz at:** approvals, and a price you pay one time. It also feels at home on ordinary PHP hosting.
-- **Worse at:** what you get for free. Postiz holds nothing back in the self-hosted version.
+## Open source projects for your own server
 
-The hosted version starts at [$29 a month](https://mixpost.app/pricing) for one user and 11 channels, with up to 100 posts waiting. Approvals start at $79.
+What each one needs and when it was last updated is in [our comparison of open source schedulers](/blog/open-source-social-media-schedulers). The short version:
 
-### TryPost: any number of accounts
+| Project                                                                 | Free on your server | Hosted from, monthly billing                       | What to check                                                                        |
+| ----------------------------------------------------------------------- | ------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| [OpenPost](https://github.com/getopenpost/openpost)                     | All of it           | [$29 for 10 accounts](https://openpo.st/pricing)   | One program plus PostgreSQL. The trial asks for a card                               |
+| [Mixpost](https://github.com/inovector/mixpost)                         | Lite, one person    | [$29 for 11 channels](https://mixpost.app/pricing) | Teams and most large networks need Pro, [$299 once](https://mixpost.app/self-hosted) |
+| [TryPost](https://github.com/trypostit/trypost)                         | All of it           | [$19](https://trypost.it/en/pricing)               | 13 networks                                                                          |
+| [BrightBean Studio](https://github.com/brightbeanxyz/brightbean-studio) | All of it           | None                                               | About 11 networks, no numbered releases                                              |
 
-[TryPost](https://github.com/trypostit/trypost) is younger and covers 13 networks. The hosted plan costs [$19 a month](https://trypost.it/en/pricing), or $15.83 with yearly billing, with no limit on accounts, members or posts in one workspace. Approvals are included.
+Whichever you choose, the software is the small part. You also need a domain, backups, updates and a developer app for every network, and the reviews at Meta, TikTok or LinkedIn take days to weeks.
 
-- **Better than Postiz at:** the hosted price, and approvals.
-- **Worse at:** the number of networks, and years of use. Check that every network you need is on its list.
+## Other hosted tools
 
-### OpenPost: fewer moving parts
+- **[Buffer](https://buffer.com/pricing)** costs $6 per channel like PostMovo, for 12 networks. Its source is not public. [The comparison](/blog/buffer-alternatives).
+- **[Zernio](https://zernio.com/pricing)** is an interface for developers without a calendar for people. The first two accounts are free, the third to tenth cost $6 a month each.
 
-[OpenPost](https://github.com/getopenpost/openpost) runs as one program and needs only PostgreSQL next to it. It has editors for pictures and video. The hosted version costs [$29 a month](https://openpo.st/pricing) for ten accounts and one person, with a 14-day trial that asks for a card.
+## Before you leave Postiz
 
-- **Better than Postiz at:** the setup. There is less to install, watch and back up.
-- **Worse at:** community size, so fewer guides and answers to find.
-
-### BrightBean Studio: no paid version at all
-
-[BrightBean Studio](https://github.com/brightbeanxyz/brightbean-studio) covers about 11 networks and has nothing to sell. It has no numbered releases yet, so you run the current state of the code.
-
-- **Better than Postiz at:** simplicity of the offer.
-- **Worse at:** predictability. Test each update before you rely on it.
-
-## Hosted alternatives
-
-### Buffer: the easy one
-
-[Buffer](https://buffer.com/pricing) has a free plan with three channels, X included, and it shows comments from ten networks. Approvals and unlimited users cost $12 per channel, or $10 with yearly billing.
-
-- **Better than Postiz at:** the free plan, answering comments, and price for one to four channels.
-- **Worse at:** price from five channels on, and there is nothing to host yourself.
-
-### PostMovo: free start with AI assistants
-
-[PostMovo](/) is ours. It has [a free plan with three channels](/pricing), a comment inbox, approvals on the Team plan, and [Claude or ChatGPT connect](/mcp) on every plan, with read-only access if you want. The API and an n8n node are part of all plans too.
-
-- **Better than Postiz at:** starting for free, comments and approvals.
-- **Worse at:** networks. **Instagram, Facebook, Threads, LinkedIn, X and Pinterest are not open yet**, and Postiz has them all. From five channels on, Postiz is also cheaper. We offer no packaged version for your own server.
-
-[The channels page](/channels) lists what works today.
-
-### Zernio: only the API
-
-[Zernio](https://zernio.com/pricing) has no calendar you would work in all day. It is an interface for developers who build posting into their own product. The first two accounts are free, the third to tenth cost $6 a month each, then the price per account falls. What X charges is passed on at cost.
-
-- **Better than Postiz at:** serving accounts of your own customers from your own software.
-- **Worse at:** everything a person needs to plan posts by hand.
-
-If you only want to post from your own script, [one API request](/blog/social-media-api-schedule-posts-with-one-request) is enough with several of these tools.
-
-## What it costs for your number of channels
-
-One person, hosted, monthly billing.
-
-| Channels | Postiz | Buffer | PostMovo | TryPost | Mixpost Cloud |
-| -------- | ------ | ------ | -------- | ------- | ------------- |
-| 3        | $29    | Free   | Free     | $19     | $29           |
-| 5        | $29    | $30    | $30      | $19     | $29           |
-| 10       | $39    | $60    | $60      | $19     | $29           |
-| 25       | $49    | $120   | $120     | $19     | $79           |
-
-Free means the free plan with ten waiting posts per channel. For more posts, three channels cost $18 in Buffer and PostMovo. The table shows that Postiz is a fair deal from five channels up, and that per-channel tools win only below that.
-
-## How to move from Postiz
-
-1. **Decide hosted or self-hosted first.** The time for updates and app reviews is worth more than the monthly price.
-2. **List your networks** and strike every tool that lacks one of them.
-3. **Save your drafts and media.** Copy planned posts out, and keep the original files in your own folder.
-4. **Connect the same accounts in the new tool.** Both can be connected at the same time.
-5. **Move the next two weeks of posts** and delete each one in Postiz as you go.
-6. **If you hosted it yourself,** remove the developer apps you registered with each network, or change their addresses if the new tool uses them.
-
-> **Tip:** Yearly plans at Postiz are not refunded. If you are testing alternatives, move to monthly billing before the next renewal.
+Save your drafts and media in your own folder. If you hosted it yourself, remove the developer apps you registered with each network. Yearly plans at Postiz are not refunded, so check the date of your next renewal first.
 
 ## Frequently asked questions
 
-### Is there a free alternative to Postiz?
+### Is there a free alternative to Postiz without a server?
 
-Postiz itself is free on your own server. If you do not want to run a server, Buffer and PostMovo have hosted free plans with three channels. [More free plans](/blog/free-social-media-schedulers).
-
-### Is Mixpost better than Postiz?
-
-For approvals and PHP hosting, yes. For the number of networks and for what the free version includes, Postiz is ahead.
-
-### Which Postiz alternative is easiest to self-host?
-
-OpenPost, because it is one program with PostgreSQL. With all of them, registering your own apps with Meta, TikTok or LinkedIn is the larger part of the work.
+Yes. PostMovo has a hosted free plan with three channels, ten waiting posts on each, comments, numbers and an API key. [More free plans](/blog/free-social-media-schedulers).
 
 ### Does Postiz have a free trial?
 
 Yes, seven days on the hosted version. After that you pay or host it yourself.
 
-### Can AI assistants use these tools?
+### Which Postiz alternative is easiest to self-host?
 
-Postiz, TryPost, Mixpost from its $49 plan, Buffer and PostMovo all offer an MCP server. [What that means](/blog/what-is-mcp-for-social-media) is explained in plain words here.
+OpenPost, because it is one program with PostgreSQL. With all of them, registering your own apps with Meta, TikTok or LinkedIn is the larger part of the work.
+
+### Can PostMovo do what my Postiz scripts do?
+
+In most cases. It has an API for posts, drafts, media and channels, an n8n node and an MCP server. Start with one draft through the API, then change the address in your script.
+
+### Is PostMovo open source?
+
+Yes. The code is public under the AGPL-3.0 and built on OpenPost. What we sell is the hosted service: the network connections, updates and backups are our job.

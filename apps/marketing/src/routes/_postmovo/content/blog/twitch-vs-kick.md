@@ -1,6 +1,6 @@
-Kick pays a bigger share: you keep 95 percent of a subscription there, and 50 percent on Twitch until you reach its higher levels. Twitch has the bigger audience, with about 2.2 times the watch time of Kick in the third quarter of 2026. For most new streamers Twitch is still the better first home, and Kick is a good second one, because both allow you to stream on both at once.
+Kick pays a bigger share: you keep 95 percent of a subscription there, and 50 percent on Twitch until you reach its higher levels. Twitch has the bigger audience, with about 2.2 times the watch time of Kick in the third quarter of 2026. For most new streamers Twitch is still the better first home, and Kick is a good second one, because you may stream on both at once.
 
-All terms below come from the official help pages and were read on December 23, 2026. Both companies change them often, so open the linked page before you decide.
+On either site, viewers come from the clips and announcements you post elsewhere, and PostMovo plans those. The terms below were read on the official help pages on December 23, 2026.
 
 ## Twitch and Kick side by side
 
@@ -39,6 +39,20 @@ Say 40 people subscribe for a month, and we take $5 on both sides to keep it sim
 | 20          | $50           | $70           | $95         |
 
 The second row is the honest part. If you find only half as many subscribers on Kick, the gain is gone. The share matters less than the number of people who come back.
+
+## Bring viewers to either platform
+
+A 95 percent share of nothing is nothing. Neither site brings strangers to a small channel by itself, so the work outside the stream decides more than the platform. Prepare it once a week:
+
+1. In PostMovo, choose **+** beside **Channels** and connect the networks where strangers can find you: [TikTok](/channels/tiktok), [YouTube](/channels/youtube) or [Instagram](/channels/instagram).
+2. Choose **New**, attach your best clip of the week, tick them all and give each its own caption. [Cutting one long video into short ones](/blog/one-long-video-many-short-ones) shows how to find clips.
+3. Plan the announcement for your next streams on [Discord](/channels/discord) and Bluesky with a **Custom time**.
+4. Connect [Twitch](/channels/twitch) and [Kick](/channels/kick) as well. PostMovo can send a planned message into your own chat on both, such as the date of the next stream.
+5. Open the calendar and check that something goes out on every day you do not stream.
+
+{{status:tiktok,instagram}}
+
+[Plan the posts around your streams for free](https://app.postmovo.com/register)
 
 ## Requirements for Affiliate and Partner
 
@@ -118,12 +132,6 @@ Both sites ban hate, harassment and illegal content. Two differences matter in d
 - You are not under a contract that forbids it.
 
 A simple test takes four weeks. Stream on both, note the average viewers, new followers and chat messages for each, and compare. Then put your energy where the same people return.
-
-## What to do on both platforms
-
-Neither site brings strangers to a small channel by itself. The work outside the stream is the same: clips, a fixed schedule and a place where your regulars meet. [Cutting one long video into short ones](/blog/one-long-video-many-short-ones) covers the clips, and [announcing your stream on Discord](/blog/announce-twitch-stream-on-discord) covers the alerts.
-
-We make a scheduler, [PostMovo](/pricing), that can plan the posts around your streams on YouTube, Bluesky, Discord and others. It also sends planned messages into your own chat on [Twitch](/channels/twitch) and [Kick](/channels/kick). It does not start streams, does not notice when you go live, and shows no viewer numbers for either.
 
 ## Frequently asked questions
 

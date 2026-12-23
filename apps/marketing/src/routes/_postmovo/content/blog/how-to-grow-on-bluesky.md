@@ -1,16 +1,32 @@
 Bluesky growth works differently from most networks, because there is no single algorithm to please. People find you through topic feeds, starter packs and replies. So the work is: tell people what you are about, get into the right feeds, answer others, and post at a pace you can keep.
 
-Bluesky had [over 43 million users in March 2026](https://bsky.social/about/blog/03-19-2026-series-b). That is small next to Instagram, and it helps you: topics are smaller, and a good reply is still read. Below, each tip has its source. Where there is none, we say so.
+Replies need you there in person, and posts do not. Queue the week's posts in PostMovo and use your ten minutes a day for the conversations that bring followers.
 
 ## First, understand how people see your posts
 
-A new follower sees you in three places:
+Bluesky had [over 43 million users in March 2026](https://bsky.social/about/blog/03-19-2026-series-b). That is small next to Instagram, and it helps you: topics are smaller, and a good reply is still read. A new follower sees you in three places:
 
 - **The Following feed** shows posts from accounts they follow, newest first.
 - **The Discover feed** mixes trending posts, posts from people they follow and posts from accounts near them, [as Bluesky described it in 2023](https://bsky.social/about/blog/7-27-2023-custom-feeds).
 - **Custom feeds** are timelines about one topic. Anyone can build one, and people pin the ones they like.
 
 The third one is the special part. For 2026 Bluesky planned to make feeds [more central to the app](https://bsky.social/about/blog/01-26-2026-whats-next-at-bluesky) and gave Discover its own team. Bluesky does not publish a formula for either, so nobody can sell you one.
+
+## Queue the posts, keep your time for replies
+
+Bluesky has no scheduler of its own. So most people post when they happen to be online, and then have no time left to answer. Turn that around:
+
+1. In PostMovo, choose **+** beside **Channels** and connect [Bluesky](/channels/bluesky).
+2. Open the gear beside its name, then **Posting times**, and set three or four times a week.
+3. Choose **New** and write the week's posts in one sitting. The counter shows the 300 characters. Longer ideas become a thread.
+4. Add an alt text to every picture and one to three hashtags that your topic feeds pick up.
+5. Choose **Add to Queue** for each post.
+6. Spend your ten minutes a day on replies. The answers to your own posts are in [Community](/features/community).
+7. After four weeks, open [Insights](/features/insights) and repeat the topic that did best.
+
+[Queue your first week on Bluesky for free](https://app.postmovo.com/register)
+
+Bluesky is part of PostMovo's Free plan. [How to schedule Bluesky posts](/blog/how-to-schedule-bluesky-posts) covers threads, links and pictures.
 
 ## Set up a profile that explains itself
 
@@ -70,7 +86,7 @@ For a small account, replies are the fastest way to be seen by people who care a
 
 So spend ten minutes a day in conversations of accounts your future followers already read. Add a fact, an example or a real question. "Great post!" helps nobody.
 
-When people answer you, answer back. If comments arrive on several networks, [one comment inbox](/features/community) saves the walk through every app.
+When people answer you, answer back. That is what turns a reader into a follower.
 
 ## What to post
 
@@ -82,8 +98,6 @@ When people answer you, answer back. If comments arrive on several networks, [on
 ## How often should you post?
 
 We looked for an official number from Bluesky and found none. Be careful with anyone who quotes one. A pace of three or four posts a week plus daily replies is a sensible start, and [how often to post on social media](/blog/how-often-to-post-on-social-media) explains how to adjust it.
-
-Bluesky has no scheduler of its own. You can use a tool for the posts and keep your live time for replies. We make one, [PostMovo](/channels/bluesky), and Bluesky works on [the Free plan](/pricing). It will not find followers for you, and it cannot read feeds or starter packs. The steps, also for other ways, are in [how to schedule Bluesky posts](/blog/how-to-schedule-bluesky-posts).
 
 ## A plan for the first 30 days
 

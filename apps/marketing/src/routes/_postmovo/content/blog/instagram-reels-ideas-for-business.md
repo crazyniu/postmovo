@@ -1,6 +1,4 @@
-The easiest Reels for a business show something you already do: a product being made, a question from a customer, a before and an after. You do not need to dance, and you do not need a studio. A phone, a window and four short shots are enough.
-
-Below are 30 ideas, grouped by what you want to achieve. Each has one line on how to film it. After the list you will find a four-shot recipe that works for nearly all of them.
+The easiest Reels for a business show something you already do: a product being made, a question from a customer, a before and an after. A phone, a window and four short shots are enough. Pick eight of the 30 ideas below, film them in one afternoon and queue them in PostMovo, and Instagram is taken care of for a month.
 
 ## Ideas to be found by new people
 
@@ -51,6 +49,25 @@ These work without knowing you, which matters because Reels are mostly shown to 
 
 If you want ideas for photos and text as well, we have a longer list of [social media content ideas](/blog/social-media-content-ideas).
 
+## Turn the list into a month of Reels
+
+Eight Reels a month is a realistic start for a small team. In PostMovo the ideas, the clips and the dates are in one place:
+
+1. Open **Create** and choose **New idea** for two ideas from each of four groups. Write the first line and the four shots on the card.
+2. Add a tag for the place, such as `bench` or `window`. Filter by it, and film everything at the bench first, then everything at the window.
+3. Edit on another day, when your eyes are fresh.
+4. Connect [Instagram](/channels/instagram) with **+** beside **Channels** and set two posting times a week with the gear beside its name.
+5. Open each card, choose **Create post**, attach the clip, choose a **Cover image** in the Instagram tab and choose **Add to Queue**. Eight Reels fill four weeks.
+6. After those four weeks, open [Insights](/features/insights) and sort by views. Repeat the two best ideas with a new subject.
+
+The same clip can go to TikTok and YouTube Shorts if you export it clean. Tick those channels on the same post and give the Short a title. [Shorts, TikTok or Reels](/blog/youtube-shorts-vs-tiktok-vs-reels) shows the differences.
+
+{{status:instagram,tiktok}}
+
+[Queue your first month of Reels for free](https://app.postmovo.com/register)
+
+The Free plan of PostMovo has room for 100 ideas and 10 scheduled posts per channel, so eight Reels fit.
+
 ## The four-shot recipe
 
 Use this when you have an idea and do not know how to begin.
@@ -92,19 +109,6 @@ Film shot 4 first if the product is ready. Nobody will know, and you can stop wo
 - **Reposted clips from other accounts.** Accounts that mostly share the work of others [lose recommendations](https://creators.instagram.com/blog/rewarding-original-creators-on-instagram).
 - **A trend with no link to your work.** You may get views from people who will never buy. Ask if the Reel still makes sense when the sound is off.
 - **Customers in the picture without permission.** Ask first, every time.
-
-## How to turn the list into a month
-
-Eight Reels a month is a realistic start for a small team. You can film them in one afternoon.
-
-1. Choose two ideas from each of four groups.
-2. Write the first line and the four shots for each one on a card.
-3. Sort the cards by place, not by date. Film everything at the bench, then everything at the window.
-4. Edit them on another day, when your eyes are fresh.
-5. Schedule two a week. [Instagram’s scheduler and Business Suite](/blog/how-to-schedule-instagram-posts-and-reels) both do this for free.
-6. After four weeks, compare the watch time and the number of sends. Repeat the two best ideas with a new subject.
-
-The same clip can go to TikTok and YouTube Shorts if you export it clean. Read [Shorts, TikTok or Reels](/blog/youtube-shorts-vs-tiktok-vs-reels) for the differences. PostMovo can already place such a video [on YouTube and send it to TikTok as a draft](/channels), next to your other posts. [Instagram](/channels/instagram) is not open in PostMovo yet, so publish the Reel itself with Instagram’s own tools.
 
 ## Frequently asked questions
 

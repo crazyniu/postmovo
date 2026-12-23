@@ -1,6 +1,6 @@
-A good business bio answers three questions in 150 characters: what you offer, who it is for, and what to do next. Everything else, from the opening hours to the joke, comes after those three.
+A good business bio answers three questions in 150 characters: what you offer, who it is for, and what to do next. Everything else, from the opening hours to the joke, comes after those three. Copy the shape of one of the 24 examples and put in your own facts.
 
-Below you will find a formula, 24 example bios by trade, and the fields around the bio that many businesses forget. All example businesses are made up, so copy the shape and put in your own facts.
+The bio makes a promise, and the nine posts under it have to keep it. Those you can plan in PostMovo on the same afternoon.
 
 ## The limit: 150 characters
 
@@ -78,20 +78,37 @@ If three lines feel too long, drop the middle one. Never drop the first.
 - We teach kids to swim in Malmö. Run by volunteers since 2011. Join a class.
 - Letters from a one-person bookshop. New picks on Sunday.
 
-Read them again and notice what is missing. No “passionate about”, no “your one-stop shop”, no list of values.
+Read them again and notice what is missing. No "passionate about", no "your one-stop shop", no list of values.
+
+## Plan the nine posts under your bio
+
+People who read your bio look at the first rows of the grid next. If the bio says "New batch every Friday" and the last post is from August, the bio loses.
+
+1. In PostMovo, choose **+** beside **Channels** and connect [Instagram](/channels/instagram). It needs a Business or Creator account, which is free.
+2. Write down three things a new visitor should see: the product, proof that it is good, and the next step.
+3. Choose **New** and make three posts for each: nine in all. Write the first line for someone who has never heard of you.
+4. For Reels, choose a **Cover image** that is readable as a small picture in the grid.
+5. Set two or three posting times a week with the gear beside the channel's name, and choose **Add to Queue** for each post.
+6. When all nine are out, pin the best three in the Instagram app.
+
+{{status:instagram}}
+
+[Plan your next nine Instagram posts for free](https://app.postmovo.com/register)
+
+All nine fit on the Free plan of PostMovo. Take subjects from [30 Reels ideas for a business](/blog/instagram-reels-ideas-for-business).
 
 ## The name field helps people find you
 
-The bold **name** on your profile is not the same as your username, and it matters for search. Meta says its search looks at how close the typed words are to [an account’s username or profile name](https://transparency.meta.com/features/explaining-ranking/ig-search/).
+The bold **name** on your profile is not the same as your username, and it matters for search. Meta says its search looks at how close the typed words are to [an account's username or profile name](https://transparency.meta.com/features/explaining-ranking/ig-search/).
 
 So put the word people type into the name field, next to your own name:
 
-- “Rosa Lima | Wedding Photographer” instead of “Rosa Lima”
-- “Kettle & Crumb Bakery Leeds” instead of “Kettle & Crumb”
+- "Rosa Lima | Wedding Photographer" instead of "Rosa Lima"
+- "Kettle & Crumb Bakery Leeds" instead of "Kettle & Crumb"
 
 Keep it short, since long names are cut off. And decide before you save, because Meta can limit how often a name is changed. For paid verified accounts it is [twice in 14 days](https://www.meta.com/help/subscriptions/1504793311189792/).
 
-Instagram also advises creators to [use relevant keywords in the bio](https://creators.instagram.com/blog/tips-for-improving-your-reach). One plain word such as “bakery” in the first line is enough. A row of keywords reads like spam.
+Instagram also advises creators to [use relevant keywords in the bio](https://creators.instagram.com/blog/tips-for-improving-your-reach). One plain word such as "bakery" in the first line is enough. A row of keywords reads like spam.
 
 ## Links: up to five
 
@@ -99,7 +116,7 @@ You can add [up to five links](https://help.instagram.com/362497417173378) to a 
 
 A simple order is the thing you want most first (book, order, download), then the thing people ask for most (menu, prices, directions).
 
-- Give every link a title that says what happens: “Book a table”, not “Website”.
+- Give every link a title that says what happens: "Book a table", not "Website".
 - Change the first link when the offer changes, and mention it in the bio.
 - Add tags to the address so that you can see visits from Instagram in your statistics. Our guide to [UTM links](/blog/utm-links-for-social-media) shows how.
 
@@ -107,7 +124,7 @@ A simple order is the thing you want most first (book, order, download), then th
 
 A professional account gives you more room, and none of it uses up the 150 characters.
 
-- **Category.** A label such as “Bakery” under your name. If it is shown, do not repeat it in the bio.
+- **Category.** A label such as "Bakery" under your name. If it is shown, do not repeat it in the bio.
 - **Contact buttons.** Phone, email and directions can be [shown as buttons](https://help.instagram.com/138925576505882), so leave the phone number out of the text.
 - **Profile picture.** Use a simple logo or a face. It is tiny, so words in it cannot be read.
 - **Highlights.** Put prices, directions, reviews and answers in there.
@@ -117,10 +134,10 @@ A professional account gives you more room, and none of it uses up the 150 chara
 
 ## Mistakes to avoid
 
-- **Starting with a slogan.** “Dream big” could be a bank or a mattress.
+- **Starting with a slogan.** "Dream big" could be a bank or a mattress.
 - **Leaving out the place.** A local business without a city loses the people who could visit.
-- **A “link in bio” to the home page.** Send people to the page you talked about.
-- **Old information.** “Christmas orders open” in March tells people that nobody is home.
+- **A "link in bio" to the home page.** Send people to the page you talked about.
+- **Old information.** "Christmas orders open" in March tells people that nobody is home.
 - **Fancy letters from a font generator.** Screen readers may read them badly, and search may not understand them.
 - **A bio that breaks the rules.** Instagram also checks the bio and the picture when it decides if an account [can be recommended](https://help.instagram.com/653964212890722).
 
@@ -129,8 +146,6 @@ A professional account gives you more room, and none of it uses up the 150 chara
 Look at it once a month, on the same day you do your [numbers](/blog/read-your-numbers-in-ten-minutes). Ask three questions. Is the offer still right? Does the first link still work? Is the next step still what we want most?
 
 Then check that your profiles on other networks say the same thing. A short [social media audit](/blog/social-media-audit) twice a year catches the rest.
-
-The bio is changed in Instagram itself, and no scheduling tool does it for you. PostMovo is not connected to [Instagram](/channels/instagram) yet either, so everything on this page happens in the app.
 
 ## Frequently asked questions
 

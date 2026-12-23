@@ -1,85 +1,88 @@
-Buffer and Later cost about the same for one brand, but they count in different ways and are made for different work. Take Later if Instagram is the center of what you do, you plan by looking at pictures, and you need a link in bio page. Take Buffer if you want a free plan, or if X, Bluesky, Mastodon or Google Business Profile are on your list.
+Buffer charges per channel and leaves out Snapchat. Later charges per set of profiles, has no X, Bluesky or Mastodon, and has no free plan. If you want a free start and the widest choice of networks, look at PostMovo as the third option: three channels free, 27 networks, no limit on posts in paid plans.
 
-One change matters more than the prices: **Buffer is closing its link in bio tool**, and Later has one on every plan. The prices below are from the [Buffer](https://buffer.com/pricing) and [Later](https://later.com/pricing/) pricing pages, opened on December 23, 2026. We make a scheduler ourselves. It has one paragraph at the end and stays out of the tables.
+We make PostMovo. The numbers for the other two come from the [Buffer](https://buffer.com/pricing) and [Later](https://later.com/pricing/) pricing pages, opened in December 2026.
 
-## Buffer and Later at a glance
+## Buffer vs Later vs PostMovo at a glance
 
-|                    | Buffer                            | Later                                    |
-| ------------------ | --------------------------------- | ---------------------------------------- |
-| You pay per        | Channel                           | Social set (one profile on each network) |
-| Free plan          | 3 channels                        | None on the pricing page                 |
-| Smallest paid plan | $5 for one channel                | $18.75 for one set of up to 8 profiles   |
-| Posts              | No fixed limit on paid plans      | 30 per profile a month on Starter        |
-| Users              | 1 on Essentials, no limit on Team | 1 on Starter, 2 on Growth, 4 on Scale    |
-| Link in bio page   | Ending, no new pages              | On every plan                            |
-| Approvals          | Team, $10 per channel             | Growth, $37.50                           |
-| Comment inbox      | Every plan, 10 networks           | From Growth: Instagram, Facebook, TikTok |
-| Trial              | 14 days, no payment details       | 14 days, asks for a card                 |
+|                    | Buffer                | Later                                  | PostMovo              |
+| ------------------ | --------------------- | -------------------------------------- | --------------------- |
+| You pay per        | Channel               | Social set, one profile per network    | Channel               |
+| Free plan          | 3 channels            | None on the pricing page               | 3 channels, no X      |
+| Smallest paid plan | $5 for one channel    | $18.75 for one set of up to 8 profiles | $5 for one channel    |
+| Posts on it        | No fixed limit        | 30 per profile a month                 | No limit              |
+| Users              | 1, no limit on Team   | 1 on Starter, 2 on Growth, 4 on Scale  | 1, no limit on Team   |
+| Approvals          | Team, $10 per channel | Growth, $37.50                         | Team, $10 per channel |
+| Comment inbox      | Every plan            | From Growth, for 3 networks            | Every plan            |
+| Trial              | 14 days, no card      | 14 days, asks for a card               | 14 days, no card      |
 
 Prices are per month with yearly billing.
 
-## Channels or sets: how each one counts
+## Which networks each one covers
 
-A **channel** in Buffer is one account. Your Instagram profile is one channel, your TikTok account is another.
+| Network                      | Buffer | Later | PostMovo             |
+| ---------------------------- | ------ | ----- | -------------------- |
+| Instagram, Facebook, TikTok  | Yes    | Yes   | Yes                  |
+| LinkedIn, Pinterest, Threads | Yes    | Yes   | Yes                  |
+| YouTube                      | Shorts | Yes   | Videos and Shorts    |
+| X, Bluesky, Mastodon         | Yes    | No    | Yes, X on paid plans |
+| Google Business Profile      | Yes    | No    | Yes                  |
+| Discord, Telegram, Tumblr    | No     | No    | Yes                  |
+| WordPress, DEV, Hashnode     | No     | No    | Yes                  |
+| Twitch, Kick, Nostr          | No     | No    | Yes                  |
+| Snapchat                     | No     | Yes   | No                   |
+| Substack                     | Yes    | No    | No                   |
 
-A **social set** in Later is a box with one place for each network: Instagram, Facebook, TikTok, Pinterest, LinkedIn, YouTube, Threads and Snapchat. You can fill all eight or only two, and the price is the same. But a second Instagram account needs a second set, even if six places in the first one are empty.
+For a local shop, the row to look at is Google Business Profile. For anyone with a community, it is Discord and Telegram. [The full list](/channels).
 
-So the question is how your accounts are spread. One brand on many networks is cheap in Later. Several accounts on the same network are cheap in Buffer.
+## Channels or sets: what your case costs
 
-| Your case, yearly billing          | Buffer Essentials | Later                                |
-| ---------------------------------- | ----------------- | ------------------------------------ |
-| 1 account                          | $5                | $18.75 (Starter)                     |
-| 1 brand on 5 networks              | $25               | $18.75 (Starter)                     |
-| 1 brand on 8 networks              | $40               | $18.75 (Starter)                     |
-| 2 brands on 5 networks each        | $50               | $37.50 (Growth)                      |
-| 3 Instagram accounts, nothing else | $15               | $48.75 (Growth and one extra set)    |
-| 5 brands on 5 networks each        | $100              | $71.25 (Growth and three extra sets) |
+A **channel** in Buffer and PostMovo is one account. A **social set** in Later is a box with one place for each network. A second Instagram account needs a second set, even if six places in the first one are empty.
 
-Later sells extra sets at $11.25 a month with yearly billing, from Growth on. Starter cannot be extended. Paid monthly, Later costs $25, $50 and $110 for its three plans, and Buffer $6 per channel.
+| Your case, yearly billing                    | Buffer | Later                             | PostMovo |
+| -------------------------------------------- | ------ | --------------------------------- | -------- |
+| 1 to 3 accounts, up to 10 waiting posts each | Free   | $18.75 or more                    | Free     |
+| 1 account without limits                     | $5     | $18.75 (Starter)                  | $5       |
+| 3 Instagram accounts, nothing else           | $15    | $48.75 (Growth and one extra set) | $15      |
+| 1 brand on 5 networks                        | $25    | $18.75 (Starter)                  | $25      |
+| 2 brands on 5 networks each                  | $50    | $37.50 (Growth)                   | $50      |
 
-## The limits behind the price
+Later's lower price for one brand comes with Later's limits: 30 posts per profile a month, one user, no approvals, no inbox and three months of statistics. Someone who [posts once a day and adds Stories](/blog/how-often-to-post-on-social-media) is past 30 before the month is over. PostMovo's paid channels have no such number.
 
-Read this part before you choose Later Starter, because it is the reason many people move up.
+## Why PostMovo
 
-- **Posts:** Starter allows 30 posts per profile a month, and a post counts when you schedule it. That is one a day. Growth raises it to 180, Scale removes it.
-- **Sharing:** Starter has one user, no approvals and no inbox.
-- **History:** Starter keeps three months of statistics, Growth one year, Scale two.
+- **You start free and stay free if three channels are enough.** Ten posts can wait on each, and a place is free again as soon as one goes out.
+- **Instagram with everything around the post.** Collab posts with up to three partners, first comments, tagged people, a cover for the Reel and Stories, all [scheduled in advance](/blog/how-to-schedule-instagram-posts-and-reels).
+- **One draft, a version for each network.** The Reel gets its caption, the Short its title and the Telegram channel its two sentences.
+- **Comments and numbers on every plan.** [Community](/features/community) keeps saved replies, and [Insights](/features/insights) shows which posts worked.
+- **Your own AI assistant.** [Claude and ChatGPT connect](/mcp) and leave drafts in your calendar.
 
-Buffer's limits sit in other places. Essentials has one user and no approvals. Scheduling has no fixed number, only a fair use line of 5,000 posts per channel. Statistics go back two years on both paid plans.
+PostMovo shows your plan as a calendar and not as an Instagram grid, and it has no link in bio page.
 
-If you post more than once a day on a network, Later Starter is too small. [How often you should post](/blog/how-often-to-post-on-social-media) is worth settling first.
+## Try it with your own channels
 
-## Networks
+Later's trial asks for a card. PostMovo's Free plan does not, so a test costs you ten minutes.
 
-| Network                 | Buffer      | Later |
-| ----------------------- | ----------- | ----- |
-| Instagram               | Yes         | Yes   |
-| Facebook                | Yes         | Yes   |
-| TikTok                  | Yes         | Yes   |
-| LinkedIn                | Yes         | Yes   |
-| Pinterest               | Yes         | Yes   |
-| Threads                 | Yes         | Yes   |
-| YouTube                 | Yes, Shorts | Yes   |
-| Snapchat                | No          | Yes   |
-| X                       | Yes         | No    |
-| Bluesky                 | Yes         | No    |
-| Mastodon                | Yes         | No    |
-| Google Business Profile | Yes         | No    |
-| Substack                | Yes         | No    |
+1. Sign up, name the workspace and set its **Timezone**.
+2. Choose **+** beside **Channels** and connect up to three accounts.
+3. Open the gear beside each channel's name and set its **Posting times**.
+4. Choose **New**, add the picture or video and the text, and choose **Add to Queue**. Do the same with the rest of next week's posts.
+5. Open **Publish → Calendar**. Drag a post to another day if two similar ones stand side by side.
 
-For a local shop, the row to look at is Google Business Profile. For anyone who writes, it is X, Bluesky and Substack.
+{{status:instagram,facebook,threads,linkedin,pinterest,x,googlebusiness,tiktok}}
 
-## Visual planning
+[Put next week on a free calendar](https://app.postmovo.com/register)
 
-This is what Later is known for. You put pictures into a media library, drag them onto a calendar and see the arrangement before anything goes out. The planner is on every plan. The library has no limit on the number of files, with up to 20 MB per photo and 512 MB per video.
+Delete each moved post in the old tool, or it goes out twice, and keep that tool until the new queue has run for a week.
 
-Later also suggests the best time to post for Instagram, Facebook and TikTok, on every plan.
+## A visual calendar or a queue
 
-Buffer thinks in a queue. You set times per channel, add posts and move on. It also has a board for ideas, so a thought without a date has a place. If you decide by "what goes next?", Buffer is faster. If you decide by "how does this look beside the last one?", Later is.
+Later is built around a picture library and a calendar you drag pictures onto. That works while there is time to sit down and arrange. The week in which you have none is the week in which the profile goes quiet.
 
-> **Tip:** If the look of the grid is your only reason for Later, check how your followers reach you first. A person who sees one post in the feed never sees the grid.
+A queue turns this around. You set the times once, for example Tuesday, Thursday and Saturday at 6 PM, and every post you add takes the next one. Four posts on a Sunday evening are more than a week of Instagram. In PostMovo you still see them on a calendar and drag them if the order is wrong.
 
-## Link in bio: Buffer is leaving, Later stays
+> **Tip:** Check how people reach you before you spend an evening on the look of the grid. A person who sees one post in the feed never sees the grid.
+
+## Link in bio: Buffer's pages end in February
 
 Buffer had a tool named Start Page. [Its own notice](https://buffer.com/resources/retiring-start-page/) gives these dates:
 
@@ -89,54 +92,25 @@ Buffer had a tool named Start Page. [Its own notice](https://buffer.com/resource
 | November 30, 2026 | Editing ends         |
 | February 2, 2027  | Pages are taken down |
 
-If your bio still points to a Start Page, change it before February 2. Buffer offers a move to another service, an export and a redirect.
-
-Later's [Link in Bio](https://later.com/link-in-bio/) is part of every plan. You can add buttons, link your Instagram and TikTok posts so that the page mirrors your feed, collect email addresses and measure visits with Google Analytics.
-
-## Inbox and statistics
-
-Buffer shows comments from ten networks on every plan, also on Free. Later has an inbox from Growth on, for Instagram, Facebook and TikTok.
-
-For statistics, both cover the basics. Scale, the largest Later plan, adds custom reports, a comparison with 20 competitors and mentions of your brand. Buffer has no counterpart to those.
-
-## Who should take which
-
-**Later fits if you**
-
-- run one or two brands where pictures and short video do the work
-- need a link in bio page and do not want another subscription
-- post to Snapchat
-
-**Buffer fits if you**
-
-- want to start free, or have only one to three accounts
-- post to X, Bluesky, Mastodon, Google Business Profile or Substack
-- have several accounts on the same network
-- have a team, since Buffer Team has no limit on users
-
-If neither convinces you, [eight more tools with prices](/blog/buffer-alternatives) are on one page.
-
-## Where PostMovo stands
-
-We make [PostMovo](/). It counts per channel like Buffer, at [the same price](/pricing), and has a free plan. For this comparison it is mostly the wrong answer: Instagram, Facebook, Threads, LinkedIn, X and Pinterest are not open yet, and there is no link in bio page. It is worth a look if you publish on YouTube, TikTok, Bluesky, Mastodon, Discord or Telegram. [The channels page](/channels) shows the current state.
+If your bio still points to a Start Page, change it before February 2. A page on your own website with five links does the same job, loads quickly and belongs to you. Add [UTM tags](/blog/utm-links-for-social-media) to the link, and you see the visits in your own statistics.
 
 ## Frequently asked questions
 
 ### Is Later cheaper than Buffer?
 
-For one brand on four or more networks, yes: $18.75 against $20 or more a month with yearly billing. For one to three accounts Buffer is cheaper, and its free plan may be enough.
+For one brand on four or more networks, its smallest plan costs less, with 30 posts per profile a month. For one to three accounts, Buffer and PostMovo are free or cost less.
 
 ### Does Later work with X?
 
-No. X is not on its list of networks. The same goes for Bluesky and Mastodon.
+No. X is not on its list of networks. The same goes for Bluesky and Mastodon. PostMovo publishes to all three.
 
 ### Is Later free?
 
-Its pricing page shows paid plans and a 14-day trial, no free plan. [These schedulers have one](/blog/free-social-media-schedulers).
+Its pricing page shows paid plans and a 14-day trial, no free plan. PostMovo has one with three channels, and [these are other free schedulers](/blog/free-social-media-schedulers).
 
 ### Is Buffer or Later better for Instagram?
 
-Later, if you plan the look of your profile and want a link in bio page. Buffer, if Instagram is one of several places you post to. You can also [schedule in Instagram itself](/blog/how-to-schedule-instagram-posts-and-reels) for free.
+Both publish posts, Reels and Stories. PostMovo does too, adds scheduled collab posts and first comments, and includes Instagram in its Free plan.
 
 ### What happens to my Buffer Start Page?
 

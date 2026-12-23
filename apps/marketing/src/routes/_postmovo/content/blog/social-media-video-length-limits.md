@@ -1,6 +1,6 @@
-A YouTube Short can be three minutes long, an Instagram Reel 20 minutes and a TikTok upload 60 minutes. Those are the limits. What the networks recommend to new viewers is often much shorter, and that second number matters more.
+A YouTube Short can be three minutes long, an Instagram Reel 20 minutes and a TikTok upload 60 minutes. Those are the limits. What the networks recommend to new viewers is often much shorter, and that number matters more.
 
-Here are the limits for each network, checked in December 2026 on the networks' own pages where they publish them, along with the shape and file size they expect.
+You do not have to learn the tables by heart. PostMovo checks length, shape and file size for every channel before it accepts a post. The numbers were checked in December 2026 on the networks' own pages where they publish them.
 
 ## Short vertical video
 
@@ -35,9 +35,23 @@ A note on X: its help pages name 140 seconds for free accounts, while its docume
 
 An empty field means that we found no official figure.
 
-## “Through tools” means a different limit
+## One video for every network
 
-When you post with a scheduler, the video travels through the network's interface for apps. That interface often allows less than the network's own app. Facebook Reels are the clearest case: any length in the app, 90 seconds through a tool. If your scheduler refuses a video that you could post by hand, this is usually why, and no other tool can get around it.
+Export a single master: 1080 × 1920, MP4 with H.264 and AAC sound, 30 frames per second, no longer than 90 seconds, under 95 MB. That file fits Shorts, Reels, TikTok, Facebook, Threads, LinkedIn, Pinterest, Bluesky, Mastodon and X.
+
+1. Keep text and faces out of the top 250 and the bottom 350 pixels, where the apps place names and buttons.
+2. Add captions, because many people watch without sound, and leave out the watermark of another app.
+3. In PostMovo, choose **New**, tick your channels and attach the file once. A channel that cannot take it says so and gives the reason, before anything is scheduled.
+4. Write [a separate text for each network](/blog/cross-post-without-sounding-like-a-robot) in its tab, and a title for [YouTube](/channels/youtube).
+5. Choose **Add to Queue** or a **Custom time**. The video goes out on each channel by itself.
+
+[Check your next video on every channel for free](https://app.postmovo.com/register)
+
+[All 27 networks](/channels) are on one page, with what each one takes. If your material is longer, cut it. [One long video can feed a week](/blog/one-long-video-many-short-ones).
+
+## "Through tools" means a different limit
+
+When you post with a scheduler, the video travels through the network's interface for apps. That interface often allows less than the network's own app. Facebook Reels are the clearest case: any length in the app, 90 seconds through a tool. The limit comes from the network, so it is the same in every scheduler. The difference is when you hear about it. PostMovo tells you while you write the post, not after it failed.
 
 TikTok goes further and sets the limit per account. Every account may send three minutes, some five or ten.
 
@@ -72,21 +86,6 @@ If you want to earn from videos directly, length counts.
 - **Snapchat** asks for [at least 30 seconds](https://help.snapchat.com/hc/en-us/articles/14669003687444) in Spotlight.
 
 One trap on YouTube: a Short over one minute that contains music with an active copyright claim is blocked. Use music you have the rights to, or stay below the minute.
-
-## One video for five networks
-
-Export a single master: 1080 × 1920, MP4 with H.264 and AAC sound, 30 frames per second, no longer than 90 seconds, under 300 MB. That file fits Shorts, Reels, TikTok, Facebook, Threads, LinkedIn, Pinterest, Bluesky and X.
-
-Then
-
-1. keep text and faces out of the top 250 and the bottom 350 pixels, where the apps place names and buttons
-2. add captions, because many people watch without sound
-3. leave out the watermark of another app
-4. write [a separate text for each network](/blog/cross-post-without-sounding-like-a-robot)
-
-If your material is longer, cut it. [One long video can feed a week](/blog/one-long-video-many-short-ones).
-
-For scheduling, PostMovo checks length, size and format for each channel before it accepts the post. [YouTube](/channels/youtube), Bluesky, Mastodon and PeerTube publish on their own at the set time. A TikTok video arrives in your TikTok inbox, where you finish it. Instagram, Facebook, Threads, LinkedIn, X and Pinterest are not open yet. [The channels page](/channels) is always current.
 
 ## Frequently asked questions
 

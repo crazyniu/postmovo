@@ -1,6 +1,4 @@
-A social media plan for a small business fits on one page and can run on two hours a week. It names one goal, one or two networks, three topics, a rhythm you can keep, and a date on which you check whether it worked.
-
-This guide fills in that page step by step, shows it finished for one shop, and gives you an empty copy.
+A social media plan for a small business fits on one page and can run on two hours a week. It names one goal, one or two networks, three topics, a rhythm you can keep, and a review date. Copy the empty page below, and put its rhythm into PostMovo, so one Monday hour fills the whole week.
 
 ## What goes on the page
 
@@ -18,7 +16,7 @@ If a part does not fit, it is not decided yet.
 
 ## Step 1: One goal for 90 days
 
-“More followers” is not a goal, because followers do not pay rent. Pick what the business needs next and make it countable.
+"More followers" is not a goal, because followers do not pay rent. Pick what the business needs next and make it countable.
 
 - More bookings on Tuesdays and Wednesdays
 - 20 inquiries through the website form
@@ -74,9 +72,22 @@ Put these into the calendar like appointments with a customer.
 | Friday              | Look at the numbers, note ideas for next week | 13      |
 | **Total**           |                                               | **120** |
 
-The Monday hour only works with a scheduler, because otherwise you have to come back for each post. The networks have their own: [Meta's tools cover Facebook](/blog/how-to-schedule-facebook-posts) and [Instagram](/blog/how-to-schedule-instagram-posts-and-reels), and YouTube Studio has one too.
+### The Monday hour in PostMovo
 
-A separate tool helps from the second or third network on. [PostMovo](/features/publish) puts them on one calendar, and [the Free plan](/pricing) covers three channels. It cannot connect Facebook, Instagram or LinkedIn yet, so if those are your networks, use their own tools for now. YouTube, TikTok, Telegram and Bluesky are open.
+The hour only works with a scheduler, because otherwise you have to come back for each post. Set it up once:
+
+1. Choose **+** beside **Channels** and connect your main and your second network, for example [Instagram](/channels/instagram) and [Google Business Profile](/channels/googlebusiness).
+2. Open the gear beside each name, then **Posting times**, and enter the days from your page.
+3. Every Monday, choose **New**, tick both channels, attach a photo from last week and write the text. Shorten it in the second tab if needed.
+4. Choose **Add to Queue**, and repeat for the other posts of the week. They go out on their days.
+5. From Tuesday to Friday, answer comments in [Community](/features/community).
+6. On Friday, open [Insights](/features/insights) for the 13 minutes of numbers.
+
+{{status:instagram,googlebusiness}}
+
+[Fill your first week in one hour, free](https://app.postmovo.com/register)
+
+[The Free plan](/pricing) of PostMovo covers three channels, one more than this plan needs.
 
 ## An example, filled in
 

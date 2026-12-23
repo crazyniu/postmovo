@@ -1,144 +1,99 @@
-Metricool is hard to beat if you look after several brands and care about reports. People leave it for a handful of reasons: LinkedIn and X are missing from the free plan, X costs extra on every paid plan, and approvals start only with Advanced.
+Our pick among the Metricool alternatives is PostMovo. Its Free plan includes LinkedIn and has no monthly limit on posts, where Metricool's free plan stops at 20 and leaves LinkedIn and X out. On paid plans there is no surcharge for X, and approvals cost $10 per channel for any number of people.
 
-Which tool replaces it depends on which of these bothers you. So this page goes by reason first and by tool second. The prices of all seven come from the makers' own pages, opened on December 23, 2026. One of the seven, PostMovo, is ours, and we list its gaps like everyone else's.
+We make PostMovo. The prices of all tools come from the makers' own pages, opened in December 2026.
 
-## What you would be giving up
+## Why people look for something else
 
-[Metricool's price list](https://metricool.com/pricing/) counts brands, not accounts. One brand can hold a profile on each network.
+[Metricool's price list](https://metricool.com/pricing/) counts brands and puts several everyday things on a higher plan.
 
-| Plan     | Brands   | Monthly | Yearly billing, per month | What it adds                                     |
-| -------- | -------- | ------- | ------------------------- | ------------------------------------------------ |
-| Free     | 1        | $0      | $0                        | 20 posts a month, 30 days of data, 5 competitors |
-| Starter  | Up to 5  | $25     | $20                       | LinkedIn, 100 competitors, PDF and PPT reports   |
-| Starter  | Up to 10 | $45     | $36                       | The same for more brands                         |
-| Advanced | Up to 15 | $67     | $53                       | Roles, approvals, API, Zapier and Make           |
-| Advanced | Up to 25 | $107    | $85                       | The same for more brands                         |
+| What you need                        | In Metricool                                                                                              | In PostMovo                                                |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| LinkedIn                             | From Starter, $25 a month                                                                                 | Free plan                                                  |
+| More than 20 posts a month           | From Starter                                                                                              | Free plan: 10 waiting per channel, refilled as they go out |
+| X                                    | [$10 a month extra for each account](https://help.metricool.com/your-guide-to-the-x-twitter-add-on-wt5wy) | Any paid plan, no surcharge                                |
+| Approvals and roles                  | Advanced, from $67 a month                                                                                | Team, $12 per channel, any number of users                 |
+| API                                  | Advanced                                                                                                  | Every plan, one key on Free                                |
+| Discord, Telegram, Tumblr, WordPress | Not on its pricing page                                                                                   | Yes, with [27 networks](/channels) in all                  |
 
-An inbox for comments and messages and a link in bio page are part of every plan, the free one too. Five brands for $20 a month is a very good price. If you have three or more brands and the reports are fine for you, stay. Most tools below cost more for the same work.
+An example: one person with Instagram, LinkedIn and a Google Business Profile posts four times a week on each. That is about 52 posts a month. In PostMovo it is free, because only the ten posts waiting on each channel count.
 
-X is separate: [an add-on for each X account](https://help.metricool.com/your-guide-to-the-x-twitter-add-on-wt5wy), at $10 a month.
+## What you get in PostMovo
 
-## Pick by your reason for leaving
+- **A queue for each channel.** Set the times once and add posts. They take the next free time, and you see everything on [a calendar](/features/publish).
+- **One draft, a version for each network.** Change the words on the LinkedIn tab and leave the others as they are.
+- **Numbers for each post.** [Insights](/features/insights) shows views, engagement and followers by channel, compared with the period before. Sort by any column to see which posts to repeat.
+- **A report for your boss or client.** Export it as a PDF with your logo, as a spreadsheet, or as a Markdown file for your AI assistant.
+- **Comments with saved replies.** [Community](/features/community) shows what is still unanswered.
+- **AI that knows your calendar.** Claude, ChatGPT and others [read your numbers and prepare drafts](/mcp) on every plan.
 
-| Your reason                                | Look at                  |
-| ------------------------------------------ | ------------------------ |
-| You need LinkedIn or X for free            | Buffer                   |
-| X costs too much on top                    | Buffer                   |
-| You need approvals for less than $53       | Zoho Social, SocialPilot |
-| Answering messages is your main work       | Agorapulse, Vista Social |
-| You have one brand and few accounts        | Buffer, Publer, PostMovo |
-| An AI assistant should do part of the work | PostMovo, Buffer         |
-| You want deep competitor reports           | Stay with Metricool      |
+PostMovo reports on your own accounts. It does not track competitors or ads.
 
-## The 7 alternatives at a glance
+## What it costs
 
-| Tool         | Free plan                      | Paid from, yearly billing | What that covers     |
-| ------------ | ------------------------------ | ------------------------- | -------------------- |
-| Buffer       | 3 channels, 10 waiting each    | $5 a month                | 1 channel            |
-| Publer       | 3 accounts, no X               | $4 a month                | 1 account            |
-| SocialPilot  | No, 14-day trial               | $34 a month               | 10 accounts, 2 users |
-| Zoho Social  | 1 brand, scheduling not listed | $10 a month               | 1 brand, 14 channels |
-| Vista Social | No, 14-day trial               | $80 a month               | 15 profiles, 2 users |
-| Agorapulse   | No, 30-day trial               | $79 a month per user      | 10 profiles          |
-| PostMovo     | 3 channels, no X               | $5 a month                | 1 channel            |
+| Accounts | Monthly billing          | Yearly billing, per month  |
+| -------- | ------------------------ | -------------------------- |
+| Up to 3  | Free                     | Free                       |
+| 5        | 5 x $6 = $30             | 5 x $5 = $25               |
+| 10       | 10 x $6 = $60            | 10 x $5 = $50              |
+| 20       | 10 x $6 + 10 x $4 = $100 | 10 x $5 + 10 x $3.33 = $83 |
 
-## 1. Buffer: when LinkedIn or X should be free
+You pay for the channels you use and not for a package of brands. Two accounts beyond the free three do not cost the same as fifty. [All plans](/pricing).
 
-[Buffer](https://buffer.com/pricing) allows any of its networks on the free plan, X and LinkedIn included. Three channels, ten posts waiting on each. Paid channels cost $6 a month, or $5 with yearly billing, and X has no surcharge.
+## Try it with your own channels
 
-- **Better than Metricool at:** a free plan without excluded networks, and price for one to three accounts.
-- **Worse at:** competitors, which it does not track, and price for many brands. Ten channels cost $50 a month with yearly billing.
+Metricool keeps running while you test. The setup takes about ten minutes.
 
-The two are compared with others in [Buffer alternatives](/blog/buffer-alternatives).
+1. Sign up, name the workspace after the brand and set its **Timezone**.
+2. Choose **+** beside **Channels** and connect up to three accounts. They stay connected to Metricool as well.
+3. Open the gear beside each channel's name and enter its **Posting times**. If you know your good hours, copy them now. If not, **Suggest times** fills in two a day.
+4. Choose **New**, write or paste a post for next week and choose **Add to Queue**. Repeat until the week is full.
+5. Open **Publish**, then **Calendar**, and check the week. Delete the same posts in Metricool, or they go out twice.
+6. After seven days, open **Insights**, choose **7 days** and **Export**. That is your first report.
 
-## 2. Publer: when you load posts in bulk
+{{status:linkedin,instagram,googlebusiness,x}}
 
-[Publer](https://publer.com/plans) schedules up to 500 posts at once and can repeat old ones. You pay for each account and each extra team member.
+[Run one brand's next week for free](https://app.postmovo.com/register)
 
-- **Better than Metricool at:** large batches, recycling and automatic posts from RSS feeds.
-- **Worse at:** statistics below the Business plan. There are none on Professional.
+If somebody else signs posts off, start the 14-day Team trial. It needs no card, and [approvals](/features/collaborate) are ready in two clicks.
 
-More on its limits is in [Publer alternatives](/blog/publer-alternatives).
+## The other six, in facts
 
-## 3. SocialPilot: when clients have to approve
+Monthly billing where nothing else is said.
 
-[SocialPilot](https://www.socialpilot.co/pricing) starts with ten accounts and two users, and the approval by a manager is already in that plan. The Agency plan at $68 a month with yearly billing has 20 accounts, five users, approval by clients and reports with your logo.
+| Tool         | Free plan                      | Paid from                    | What to check                           |
+| ------------ | ------------------------------ | ---------------------------- | --------------------------------------- |
+| Buffer       | 3 channels                     | $6 per channel               | 12 networks, no Discord or Telegram     |
+| Publer       | 3 accounts, no X               | $5 for one account           | No statistics on Professional           |
+| SocialPilot  | No, 14-day trial               | $40 for 10 accounts, 2 users | Three months of statistics on that plan |
+| Zoho Social  | 1 brand, scheduling not listed | $10 with yearly billing      | Each further brand is charged           |
+| Vista Social | No                             | $99 for 15 profiles          | X costs $29 a month per profile         |
+| Agorapulse   | No, 30-day trial               | $79 per user, yearly billing | Approvals from $119 per user            |
 
-- **Better than Metricool at:** approvals on the smallest plan.
-- **Worse at:** history. The small plan keeps three months of statistics. There is no free plan.
+- **[Buffer](https://buffer.com/pricing)** costs the same as PostMovo per channel. [What differs](/blog/buffer-alternatives) is the choice of networks and full-length YouTube videos.
+- **[Publer](https://publer.com/plans)** sells statistics, the API and AI access with its Business plan. [Details](/blog/publer-alternatives).
+- **[SocialPilot](https://www.socialpilot.co/pricing)** sells fixed packages. For three accounts you pay for ten.
+- **[Zoho Social](https://www.zoho.com/social/pricing.html)** has approvals from Premium, at $40 a month with yearly billing.
+- **[Vista Social](https://vistasocial.com/pricing/)** starts at $80 a month even with yearly billing.
+- **[Agorapulse](https://www.agorapulse.com/pricing/)** charges per user, so three people pay at least $237 a month.
 
-## 4. Zoho Social: when you have one brand on many networks
+## Before you leave Metricool
 
-[Zoho Social](https://www.zoho.com/social/pricing.html) charges a flat price for a brand. Premium, at $40 a month with yearly billing, has three users, an inbox, approvals and reports you build yourself.
-
-- **Better than Metricool at:** approvals for one brand, and the link to customer data in Zoho CRM.
-- **Worse at:** several brands. On Professional, each further brand costs $14.50 a month.
-
-## 5. Vista Social: when messages pile up
-
-[Vista Social](https://vistasocial.com/pricing/) puts an inbox, reviews, a link in bio page and reports into every plan. The first one covers 15 profiles.
-
-- **Better than Metricool at:** reviews next to messages, and web listening as an extra.
-- **Worse at:** the start price, and X, which costs $29 a month per profile there. That is almost three times the Metricool add-on.
-
-## 6. Agorapulse: when the inbox is the job
-
-[Agorapulse](https://www.agorapulse.com/pricing/) charges per user, from $79 a month with yearly billing, for ten profiles. You can try it for 30 days without a card.
-
-- **Better than Metricool at:** working through comments, messages and reviews. Professional, at $119 per user, adds approvals and comments on ads.
-- **Worse at:** price. Three people pay at least $237 a month, and $357 with approvals.
-
-## 7. PostMovo: when an assistant should do the typing
-
-[PostMovo](/) is the one we make. It has a calendar, a queue per channel, a comment inbox and statistics. [Claude, ChatGPT and other assistants](/mcp) can read your numbers and prepare drafts on every plan, the free one too.
-
-- **Better than Metricool at:** open networks and communities, such as Bluesky, Mastodon, Discord, Telegram and Nostr.
-- **Worse at:** nearly everything you may have bought Metricool for. There is no competitor tracking and no ad reporting, and **Instagram, Facebook, Threads, LinkedIn, X and Pinterest are not open yet**. [See what is open](/channels).
-
-## What it costs for a real setup
-
-The list price means little without a case. Two examples, with yearly billing.
-
-| Tool         | One brand, 5 accounts | Five brands, 4 accounts each       |
-| ------------ | --------------------- | ---------------------------------- |
-| Metricool    | $20                   | $20                                |
-| Buffer       | $25                   | About $83                          |
-| PostMovo     | $25                   | About $83                          |
-| Publer       | $16                   | Use the calculator on its page     |
-| Zoho         | $10                   | $88 (Professional, 4 brands added) |
-| SocialPilot  | $34                   | $68                                |
-| Vista Social | $80                   | $160                               |
-
-The second column shows why agencies stay. With several brands, Metricool is the cheapest tool on this page, and only a missing feature is a reason to go.
-
-## Before you switch
-
-1. **Export your reports.** Statistics do not move to another tool. Save the last twelve months as PDF or a table.
-2. **Note your competitors.** The list you built is work you may want to repeat by hand. [A competitor analysis](/blog/social-media-competitor-analysis) needs no paid tool.
-3. **Check X first.** If X is on your list, look at the price for it in the new tool before anything else.
-4. **Test one brand for two weeks.** Leave the others where they are.
-5. **Delete scheduled posts in Metricool** as you move them, or they go out twice.
-
-> **Tip:** New tools rarely show the same number for the same post, because each network and each tool defines a view or an engagement a little differently. Start a new line in your report on the day you switch. [How the engagement rate is calculated](/blog/how-to-calculate-engagement-rate) explains why.
+Export the last twelve months of reports, because statistics do not move to another tool. Two tools rarely show the same number for the same post, so start a new line in your report on the day you switch. If you watched competitors, note the names: [a competitor analysis](/blog/social-media-competitor-analysis) once a quarter needs no paid tool.
 
 ## Frequently asked questions
 
 ### What is the best free alternative to Metricool?
 
-Buffer, if you need LinkedIn or X. It allows three channels with ten waiting posts each. For statistics alone, Metricool's own free plan is still one of the best. [All free plans compared](/blog/free-social-media-schedulers).
+We recommend our own, PostMovo: three channels, LinkedIn included, ten waiting posts on each and no limit per month. [All free plans compared](/blog/free-social-media-schedulers).
 
 ### Does Metricool support X?
 
-Yes, as a paid add-on for each X account on the paid plans. The free plan does not include X.
-
-### Is Metricool better than Buffer?
-
-For reports, competitors and several brands, yes. For a few accounts, for approvals with many users and for a simple start, Buffer is.
+Yes, as a paid add-on for each X account on the paid plans. The free plan does not include X. In PostMovo, X is part of the paid plans without an extra charge.
 
 ### Does Metricool have approvals?
 
-Yes, from the Advanced plan, which starts at $67 a month, or $53 with yearly billing.
+Yes, from the Advanced plan, which starts at $67 a month, or $53 with yearly billing. PostMovo's Team plan has them from one channel at $12, or $10 with yearly billing.
 
-### What do agencies use instead of Metricool?
+### Can I export a report from PostMovo?
 
-SocialPilot and Vista Social fit best, because reports with your own logo or approvals by clients are part of their mid-size plans.
+Yes, on every plan: a PDF with your logo on the cover, a CSV file or a Markdown file, for the days, channels and tags you choose.

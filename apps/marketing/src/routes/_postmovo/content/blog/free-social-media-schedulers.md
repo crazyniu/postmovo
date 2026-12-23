@@ -1,61 +1,72 @@
-You can schedule social media posts for free, with limits. Free plans restrict how many accounts you connect, how many posts can wait, and nearly always which networks you get. X is missing most often, because it charges tools for every post.
+Our pick among the free social media schedulers is PostMovo: three channels out of 26 networks, ten waiting posts on each, comments, statistics, an API key and AI assistants, with no end date and no card. For a single network, its own scheduler is free as well, and the table below shows which ones have one.
 
-This page shows what the free plans include today and when you need no extra tool at all. All limits were checked on the makers' pages on December 23, 2026. PostMovo is ours, and it follows the same rules as the rest of the list.
+We make PostMovo. All limits were read on the makers' pages in December 2026.
 
-## Free plans compared
+## The free plans compared
 
-| Tool      | Accounts               | Posts                  | Not included                         |
-| --------- | ---------------------- | ---------------------- | ------------------------------------ |
-| Buffer    | 3                      | 10 waiting per channel | Approvals, more users                |
-| PostMovo  | 3                      | 10 waiting per channel | X                                    |
-| Publer    | 3                      | 10 waiting per account | X                                    |
-| Metricool | 1 brand                | 20 a month             | LinkedIn, X                          |
-| Typefully | 1 social set           | 10 a month             | Instagram, Facebook, TikTok, YouTube |
-| Pallyy    | 1 social set           | 15 a month             | Video                                |
-| Fedica    | 12, one per network    | 10 waiting             | More than one account per network    |
-| Planable  | Trial of the full tool | 50 in total            | X, and anything after post 50        |
+| Tool         | Accounts               | Posts                  | Not included                                        |
+| ------------ | ---------------------- | ---------------------- | --------------------------------------------------- |
+| **PostMovo** | 3                      | 10 waiting per channel | X, approvals, more users                            |
+| Buffer       | 3                      | 10 waiting per channel | Approvals, more users, Discord, Telegram, WordPress |
+| Publer       | 3                      | 10 waiting per account | X, statistics, history after 24 hours               |
+| Metricool    | 1 brand                | 20 a month             | LinkedIn, X                                         |
+| Typefully    | 1 social set           | 10 a month             | Instagram, Facebook, TikTok, YouTube                |
+| Pallyy       | 1 social set           | 15 a month             | Video                                               |
+| Fedica       | 12, one per network    | 10 waiting             | A second account on a network                       |
+| Planable     | Trial of the full tool | 50 in total            | X, and anything after post 50                       |
 
 The word to look for is **waiting**. Ten posts waiting means that a place is free again as soon as one goes out, so over a month you can publish far more than ten. Ten posts a month means ten.
 
-## Which one fits you
+An example: three channels with three posts a week on each make nine posts a week, or about 39 a month.
 
-### Buffer: the all-rounder
+- With **10 waiting posts per channel**, as in PostMovo, you plan three weeks ahead on every channel.
+- With **20 posts a month**, you run out in the middle of the month.
+- With **50 posts in total**, you are done after six weeks, for good.
 
-[Three channels](https://buffer.com/pricing), any network it supports, X included, and replies to comments. If you want one answer without reading further, it is this one.
+## What PostMovo's Free plan holds
 
-### PostMovo: for AI assistants and open networks
+| Part                             | On Free                                                                                                                                                  |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Channels](/channels)            | 3, from Instagram, Facebook, LinkedIn, Threads, TikTok, YouTube, Pinterest, Google Business, Bluesky, Discord, Telegram and 15 more. X needs a paid plan |
+| Waiting posts                    | 10 per channel, and one thread                                                                                                                           |
+| [Ideas board](/features/create)  | 100 ideas, with tags and photos                                                                                                                          |
+| [Comments](/features/community)  | With saved replies                                                                                                                                       |
+| [Statistics](/features/insights) | Per post and per channel, with a report as a PDF                                                                                                         |
+| [AI assistants](/mcp)            | Claude, ChatGPT and others                                                                                                                               |
+| API                              | One key, with an n8n node and a command line                                                                                                             |
+| Time limit                       | None                                                                                                                                                     |
 
-[Three channels](/pricing) with ten waiting posts each, one scheduled thread, the comment inbox, statistics, the API and the [connection to Claude and ChatGPT](/mcp). You can use it for YouTube, TikTok, Bluesky, Mastodon, Discord, Telegram and [more](/channels).
+If you grow out of it, all channels move to a paid plan together: four channels cost 4 x $6 = $24 a month, or 4 x $5 = $20 with yearly billing. The limits on waiting posts and ideas then disappear. [All plans](/pricing).
 
-What is missing today: Instagram, Facebook, Threads, LinkedIn, X and Pinterest are not open yet. If you need one of them now, take another tool.
+## Try it with your own channels
 
-### Publer: for posts in advance
+In ten minutes you know whether three channels and ten waiting posts are enough for you.
 
-[Three accounts](https://publer.com/plans) without X. Statistics are part of the Business plan. The free plan keeps your history for only 24 hours, so note what you published.
+1. Sign up with Google or your email, name the workspace and choose its **Timezone**.
+2. Choose **+** beside **Channels** and connect your most active account. Add the other two when the first one works.
+3. Open the gear beside the channel's name and set its **Posting times**, for example Monday, Wednesday and Friday at 9:00.
+4. Choose **New**, write a post and choose **Add to Queue**. It takes the next of those times. Three posts fill the week.
+5. Open **Publish**. Under **Queue** you see what waits, and the free times above it show what is still open.
 
-### Metricool: for numbers
+If you use another free tool now, schedule each post in only one of the two.
 
-[One brand](https://metricool.com/pricing/) with 20 posts a month and a look at five competitors. The best free choice if you care more about statistics than about volume.
+{{status:instagram,facebook,linkedin,threads,pinterest,googlebusiness,tiktok}}
 
-### Typefully: for writers
+[Fill your first week for free](https://app.postmovo.com/register)
 
-[Ten posts a month](https://typefully.com/pricing) on X, LinkedIn, Threads, Bluesky, Mastodon and Substack. Good for someone who writes two considered posts a week.
+## The other free plans, in facts
 
-### Pallyy: for pictures
-
-[One set of accounts](https://pallyy.com/pricing) and 15 posts a month, with pictures but no video.
-
-### Fedica: for many networks
-
-[Twelve accounts](https://fedica.com/signup/), one per network, and ten waiting posts. Useful if you want to be present in many places with one account each.
-
-### Planable: to try approvals
-
-[Fifty posts in total](https://planable.io/pricing/). It is a generous trial rather than a free plan, since it does not refill.
+- **[Buffer](https://buffer.com/pricing):** three channels out of 12 networks, with statistics for the last 30 days. YouTube is listed for Shorts. [Buffer and PostMovo compared](/blog/buffer-alternatives).
+- **[Publer](https://publer.com/plans):** three accounts without X. The free plan keeps your history for only 24 hours. [More](/blog/publer-alternatives).
+- **[Metricool](https://metricool.com/pricing/):** one brand and 20 posts a month. LinkedIn starts with the paid plan. [More](/blog/metricool-alternatives).
+- **[Typefully](https://typefully.com/pricing):** ten posts a month on X, LinkedIn, Threads, Bluesky, Mastodon and Substack.
+- **[Pallyy](https://pallyy.com/pricing):** 15 posts a month, pictures but no video.
+- **[Fedica](https://fedica.com/signup/):** twelve accounts, one per network, with ten waiting posts.
+- **[Planable](https://planable.io/pricing/):** fifty posts in total. It is a trial, since the number does not refill.
 
 ## Free schedulers built into the networks
 
-Before you connect anything, look at what the networks offer. These cost nothing.
+These cost nothing, get new formats first, and nothing can disconnect.
 
 | Network       | Built-in scheduler             | Note                                                                          |
 | ------------- | ------------------------------ | ----------------------------------------------------------------------------- |
@@ -70,60 +81,35 @@ Before you connect anything, look at what the networks offer. These cost nothing
 | Bluesky       | None                           | [A tool is needed](/blog/how-to-schedule-bluesky-posts)                       |
 | Discord       | None                           | [A tool or a webhook](/blog/how-to-schedule-discord-announcements)            |
 
-If you are active on one network, its own scheduler is usually the best choice. It gets new formats first and nothing can disconnect.
+A scheduler begins to pay off with the second network, because then you would copy the same post from window to window. In PostMovo you write it once and change the words where a network needs it.
 
-A tool begins to pay off with the second network, because then you would copy the same post from window to window.
+## When to pay, and what to check first
 
-## How far does a free plan get you?
+Pay when the limit costs you more time than the plan costs money: a fourth channel, a second person who writes or approves, X, or several weeks of planning for a launch. Then look at what the tool counts. A price per user grows with every colleague. PostMovo's price depends on the channels alone.
 
-Take three channels and three posts a week on each. That is nine posts a week, or about 39 a month.
+Check four things before you connect an account to any free tool:
 
-- With **10 waiting posts per channel**, you can plan three weeks ahead on every channel. Enough.
-- With **20 posts a month**, you run out in the middle of the month.
-- With **10 posts a month**, you need to choose one channel.
-
-So a queue that refills is worth more than a monthly number that looks larger.
-
-## When to pay
-
-Pay when the limit costs you more time than the plan costs money. The usual reasons:
-
-- a fourth account
-- a second person who writes or approves
-- X, on tools that leave it out
-- several weeks of planning for a launch
-- reports for a client
-
-Then compare what the tool counts. Some charge per channel, some per user and some per brand. [Buffer alternatives](/blog/buffer-alternatives) works through an example with five accounts.
-
-## What to check before you connect an account
-
-- **How do you sign in?** You should land on the network's own page to approve access, or create a separate app password. A tool that wants your real password is out.
-- **What does it do after the trial?** Some free plans begin as a trial of a larger one. Find out what happens to waiting posts at the end.
-- **Is there a card involved?** A free plan needs none.
+- **How do you sign in?** You should land on the network's own page, or create a separate app password. For a large network, a tool that wants your real password is out.
+- **What happens after a trial?** Some free plans begin as a trial of a larger one. Find out what becomes of waiting posts.
 - **Can you leave?** Look for an export and a button that deletes the account.
 - **Does it add its name to your posts?** Publish one test post and look.
 
-## Open source: free, but not without work
-
-Postiz, Mixpost and others can run on your own server without a licence fee. You pay with a server, updates and, most of all, the approval of your own developer app at each network. [This comparison](/blog/open-source-social-media-schedulers) shows what to expect.
-
-When a free plan gets too small, it helps to know the neighbors: [Metricool alternatives](/blog/metricool-alternatives) and [Publer alternatives](/blog/publer-alternatives) list real prices.
+Software you host yourself is free as well, but you pay with a server, updates and your own developer app at each network. [This comparison](/blog/open-source-social-media-schedulers) shows what to expect.
 
 ## Frequently asked questions
 
 ### What is the best free social media scheduler?
 
-For most people Buffer, because it covers many networks and the queue refills. For AI assistants, YouTube, TikTok, Bluesky, Discord or Telegram, look at PostMovo. For statistics, Metricool.
+We recommend our own, PostMovo, for its choice of networks and because comments, statistics, the API and AI assistants are part of the Free plan. Compare it with the table above and test it for a week.
 
 ### Can I schedule Instagram posts for free?
 
-Yes, in the Instagram app and in Meta Business Suite. Buffer, Publer and Metricool also include Instagram in their free plans.
+Yes, in the Instagram app and in Meta Business Suite. PostMovo's Free plan includes Instagram next to two other channels, with collab posts and first comments.
 
 ### Why do free plans leave out X?
 
-X charges tools for each post they publish, more when the post contains a link. Most makers pass that on by selling X as part of a paid plan.
+X charges tools for each post they publish, more when the post contains a link. Most makers pass that on by selling X as part of a paid plan, and so do we.
 
 ### Is there a free scheduler without a limit on posts?
 
-The networks' own schedulers come closest. Among tools, only software you host yourself has no such limit.
+The networks' own schedulers come closest. PostMovo's Free plan limits how many posts wait, not how many you publish in a month.
