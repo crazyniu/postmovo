@@ -36,7 +36,8 @@
 			},
 			{ threshold: 0.2 }
 		);
-		observer.observe(video);
+		// The button around it: the video itself has no box until its file is set.
+		observer.observe(video.parentElement ?? video);
 		return { destroy: () => observer.disconnect() };
 	}
 </script>
