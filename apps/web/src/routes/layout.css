@@ -61,7 +61,7 @@
 	}
 }
 
-/* App charts read in the interface type, in sentence case, at the 13px minimum (docs/specs/calm-ux.md). */
+/* App charts read in the interface type, in sentence case, at the 13px minimum (DESIGN.md). */
 :root {
 	--dither-chart-font: var(--theme-font-sans);
 	--dither-chart-case: none;

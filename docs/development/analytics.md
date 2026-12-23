@@ -10,6 +10,14 @@ This page is for contributors changing analytics collection, storage, or present
 
 OpenPost only tracks content published through OpenPost. There is no inventory for content published elsewhere: no provider history reads, no discovery jobs, and no external analytics sources. The publishing `platform.Adapter` remains unchanged. `platform.CommentAdapter`, `platform.EngagementAdapter`, and `platform.MessagingAdapter` stay separate from analytics. Each read path has its own access checks, cursors, data limits, and audit records.
 
+## What the numbers mean
+
+- **Visibility** is one lifetime count per published output: post impressions when the network reports them, else views; YouTube always uses video views. It counts displays and plays, repeats included, not people.
+- A measured zero is a number. A missing measurement stays missing, shows as `-` and never outranks a zero.
+- A date range selects posts published in it. Their totals are lifetime totals and are never labelled as received in that range. Follower changes come from daily snapshots.
+- Totals, rankings and channel rows cover the whole filtered set, never only the page that is loaded. A post sent to several channels takes one place among the top posts.
+- Do not claim causes, unique audiences or benchmarks against other customers.
+
 ## Persistence
 
 - `analytics_account_snapshots` stores immutable normalized account measurements.

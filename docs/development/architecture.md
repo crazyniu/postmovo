@@ -1,76 +1,24 @@
 # Architecture
 
-This page is for contributors changing OpenPost's system boundaries.
+One Go binary serves the API, the workers and the web app. PostgreSQL holds the data and the job queue; media lives in object storage or a local folder.
 
-## Frontend
+## Server
 
-- SvelteKit
-- TailwindCSS
-- Paraglide
-- Vitest
-- Bun
+- Huma defines every route of the typed API, and its OpenAPI is the contract for the web app, SDK, CLI, n8n node and docs. Echo carries it and owns the few routes that are not JSON operations: uploads, public media, OAuth and MCP protocol endpoints, and the app's pages.
+- Handlers check identity and input. Services own the rules. `internal/platform` owns everything a network does; its files share the interfaces in `adapter.go`, and optional abilities (analytics, comments, deletion) are separate interfaces.
+- Durable work is a row in `jobs`: see [background jobs](background-jobs.md).
+- `services/mediastore` is the only way to stored files. The media services own quota, thumbnails, signing and safe deletion.
 
-## Backend
+## Web app
 
-- Go
-- Echo
-- Huma
-- PostgreSQL
-- Bun ORM
+SvelteKit builds static files into `apps/web/build` with `index.html` as fallback and a route manifest, `app-routes.json`. `scripts/package-frontend.mjs` copies them into `apps/server/cmd/openpost/public`, and the server embeds them (`web_embedded.go`). `web.go` answers known app routes with the page and unknown paths with 404; API paths never fall back to the page. Development builds (`dev` tag) read the files from `OPENPOST_WEB_PATH`.
 
-HTTP routes are defined with Huma whenever they are part of the typed product API. Echo remains the transport adapter and owns the small number of routes that are not JSON API operations, such as multipart uploads, public media/avatar serving, OAuth/MCP protocol endpoints, and the embedded SPA.
+The oldest supported browser is Safari 16.4.
 
-Handlers authenticate and validate request boundaries, services own product rules and provider orchestration, and Bun-backed database packages own persistence. Provider API behavior stays in `internal/platform`; provider selection and public-media behavior come from adapter maps and the central capability catalog.
+## Clients
 
-## Background jobs
+The web app, API, CLI, SDK, n8n node and MCP server share the same operations, permissions and workspace boundaries. Connecting a channel happens in a browser, because networks need redirects and consent. MCP offers each operation as a tool at `/mcp`; `/mcp/code` offers search, query and execute tools for assistants with little context.
 
-Publishing and other durable work flows through a database-backed jobs table.
+## Public site
 
-## Media
-
-Media uses the `BlobStorage` abstraction with local filesystem storage by default and S3-compatible storage for cloud deployments. The Media service owns physical assets, quota accounting, thumbnails, signing, and safe deletion.
-
-PostMovo removed the Image Editor, Video Editor, Quick Cut and Recorder (2026-12-22), in the browser and on the server (`videoprojects`, `editoragent`, `editorpreferences`, `repurpose`, `imagegeneration` and the Image Editor handlers). Their tables stay in the schema; the media lifecycle still reads them to decide what may be deleted.
-
-## Deployment
-
-### Static SvelteKit in one Go binary
-
-OpenPost ships its web app and HTTP API in one Go binary. SvelteKit builds the
-browser interface; Go serves the resulting files and owns authentication,
-persistence, provider calls and jobs. The deployed app does not need a Node.js
-server.
-
-The [root layout](../../apps/web/src/routes/+layout.ts) disables server rendering
-and enables prerendering. The [static adapter](../../apps/web/vite.config.ts)
-writes pages and assets to `apps/web/build`, with `index.html` as its fallback.
-The frontend build also generates `app-routes.json` from the app's route tree.
-
-The [packaging step](../../scripts/package-frontend.mjs) validates the HTML and
-route manifest, then installs the built app in
-`apps/server/cmd/openpost/public`. The
-[production entry](../../apps/server/cmd/openpost/web_embedded.go) includes that
-directory with `//go:embed all:public` and passes it to the HTTP routes as an
-`fs.FS`. Go compiles the files into the binary, so installing a release does not
-require a separate frontend build or web directory.
-
-Client navigation still needs correct HTTP responses when someone opens or
-reloads a URL. The [SPA route handler](../../apps/server/cmd/openpost/web.go)
-uses the generated manifest to distinguish app routes from unknown paths. A
-known route such as `/calendar` can receive the fallback HTML. An unknown path
-keeps its HTTP 404 status, and API paths stay outside the SPA fallback.
-Application HTML uses `no-cache, no-store, must-revalidate`. Startup rejects
-missing HTML and a missing or invalid route manifest.
-
-Development builds use the `dev` Go build tag. Their
-[frontend entry](../../apps/server/cmd/openpost/web_dev.go) reads files from
-`OPENPOST_WEB_PATH`, defaulting to `cmd/openpost/public`, through `os.DirFS`.
-Both build modes use the same route handler; the filesystem source changes.
-
-The [routing tests](../../apps/server/cmd/openpost/web_test.go) cover direct
-entry, unknown routes, API isolation, HEAD responses and invalid manifests.
-Keep these HTTP behaviors in Go when changing frontend packaging or navigation.
-
-## Client surfaces
-
-The web app, CLI, MCP server, and direct HTTP clients share the same backend authorization, validation, quotas, and audit records. They intentionally differ in interaction design. See [Product Surface Parity](../reference/surface-parity.md) for the supported workflow matrix.
+`apps/marketing` and `apps/docs` build to static files. `scripts/compose-public-site.mjs` joins them into `dist/public-site` with the docs under `/docs`; `scripts/generate-agent-surfaces.mjs` adds the Markdown pages, `llms.txt` and the sitemap.
