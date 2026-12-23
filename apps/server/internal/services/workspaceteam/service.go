@@ -595,6 +595,11 @@ func deletePreviousInvitationDelivery(ctx context.Context, tx bun.Tx, jobID stri
 }
 
 func ensureInvitationResendReady(invitation models.WorkspaceInvitation, now time.Time) error {
+	// PostMovo fork: the delay spaces out emails. Without one, a new link can
+	// be made at once; the hourly limit still holds.
+	if invitation.EmailDeliveryJobID == "" {
+		return nil
+	}
 	retryAt := invitation.LastSentAt.Add(InvitationResendDelay)
 	if !invitation.LastSentAt.IsZero() && retryAt.After(now) {
 		return rateLimitError("invitation can be resent after "+retryAt.Format(time.RFC3339), retryAt)

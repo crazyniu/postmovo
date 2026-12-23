@@ -1,25 +1,16 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import type { components } from '#lib/api/types.js';
-	import PublicationReviewControl from '#lib/components/publication-review-control.svelte';
 	import { Button } from '@openpost/ui/components/button';
 	import * as Sheet from '@openpost/ui/components/sheet';
 	import { m } from '#lib/paraglide/messages.js';
 	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
 	// PostMovo fork: repost rules show only to people who can see Automations.
 	import ComposerRepostControl from '#lib/postmovo/composer/repost-control.svelte';
-	import type { Publication } from './composer-host';
 
 	interface Props {
 		open: boolean;
 		workspaceId: string;
-		publicationId: string;
-		reviewState: string;
-		/** Saves the draft so the review link points at current content. */
-		prepareReview: () => Promise<Publication>;
-		onReviewChanged: (publication: Publication) => void | Promise<void>;
-		/** Set to true with `open` to go straight to the client review dialog. */
-		reviewRequested?: boolean;
 		sourcePlatforms: string[];
 		repostOverride: components['schemas']['Override'];
 		/** Disables repost edits while the composer saves or submits. */
@@ -30,15 +21,10 @@
 		copyingDraft?: boolean;
 	}
 
-	// Per-post settings: version history, copying, client review, and repost behavior.
+	// Per-post settings: version history, copying, and repost behavior.
 	let {
 		open = $bindable(),
 		workspaceId,
-		publicationId,
-		reviewState,
-		prepareReview,
-		onReviewChanged,
-		reviewRequested = $bindable(false),
 		sourcePlatforms,
 		repostOverride = $bindable(),
 		busy,
@@ -99,16 +85,6 @@
 				{/if}
 			</div>
 		{/if}
-		<div class="px-5">
-			<PublicationReviewControl
-				{workspaceId}
-				{publicationId}
-				{reviewState}
-				prepare={prepareReview}
-				onChanged={onReviewChanged}
-				bind:openRequest={reviewRequested}
-			/>
-		</div>
 		<div class="p-5">
 			<ComposerRepostControl
 				workspaceID={workspaceId}

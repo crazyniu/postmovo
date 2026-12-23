@@ -66,3 +66,24 @@ func TestQueuedMentionReplyHonorsRoleRevocationBeforeSend(t *testing.T) {
 	require.ErrorIs(t, s.HandleJob(t.Context(), job.Type, job.Payload), ErrAccessDenied)
 	require.Zero(t, provider.calls)
 }
+
+// A deleted or hidden comment has no new id of its own; the write still has to
+// count as accepted instead of ambiguous.
+func TestProviderCommentModerationSucceeds(t *testing.T) {
+	t.Parallel()
+	s := admissionTestService(t)
+	s.tokenSource = moderationTokens{}
+	provider := &moderationProvider{}
+	s.SetProvider("bluesky", provider)
+	for calls, action := range []string{"hide", "delete"} {
+		jobID, err := QueueProviderCommentAction(t.Context(), s.db, admissionGate{}, ProviderCommentActionInput{
+			WorkspaceID: "w", PublicationID: "p", RenditionID: "r", SocialAccountID: "a",
+			ProviderCommentID: "remote-comment", Action: action, Actor: Actor{UserID: "u"},
+		})
+		require.NoError(t, err)
+		var job models.Job
+		require.NoError(t, s.db.NewSelect().Model(&job).Where("id=?", jobID).Scan(t.Context()))
+		require.NoError(t, s.HandleJob(t.Context(), job.Type, job.Payload), action)
+		require.Equal(t, calls+1, provider.calls)
+	}
+}

@@ -64,6 +64,7 @@
 	let password = $state('');
 	let confirmPassword = $state('');
 	let error = $state('');
+	let emailTaken = $state(false);
 	let isLoading = $state(false);
 	let acceptedLegal = $state(false);
 	let authConfiguration = $state<AuthConfiguration | null>(null);
@@ -295,6 +296,7 @@
 			requestSequence === registrationRequestSequence &&
 			`${window.location.pathname}${window.location.search}` === route;
 		isLoading = true;
+		emailTaken = false;
 		captureTelemetryEvent('signup started');
 
 		const result = await auth.register({
@@ -323,6 +325,7 @@
 			goto(resolveAppPath(`/verify-email?${query}`));
 		} else {
 			error = result.error || m.auth_register_failed();
+			emailTaken = result.emailTaken === true;
 			isLoading = false;
 		}
 	}
@@ -377,6 +380,10 @@
 					{#if !configurationLoading && (!authConfiguration || configurationLoadError || providerLoadError)}
 						<Button variant="outline" size="sm" onclick={() => void loadConfiguration()}>
 							{m.common_retry()}
+						</Button>
+					{:else if emailTaken}
+						<Button variant="outline" size="sm" href={resolveAppPath(loginTarget())}>
+							{m.common_sign_in()}
 						</Button>
 					{/if}
 				{/snippet}

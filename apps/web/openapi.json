@@ -28200,7 +28200,7 @@
 						"type": "string"
 					},
 					"inviter_name": {
-						"description": "Display name, username, or email of the person who sent the invitation",
+						"description": "Display name or email of the person who sent the invitation",
 						"type": "string"
 					},
 					"role": {

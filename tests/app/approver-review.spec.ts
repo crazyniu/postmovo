@@ -102,17 +102,17 @@ test.describe("approver review", () => {
     await expect(checkboxes).toHaveCount(2);
     await checkboxes.nth(0).check();
     await checkboxes.nth(1).check();
-    await page.getByRole("button", { name: "Send to client", exact: true }).click();
-    const dialog = page.getByRole("dialog", { name: "Send to client" });
+    await page.getByRole("button", { name: "Request approval", exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: "Request approval" });
     await expect(dialog.getByText("Spring launch teaser")).toBeVisible();
     await expect(dialog.getByText("Behind the scenes photo set")).toBeVisible();
     await dialog.getByRole("button", { name: "Send 2 posts", exact: true }).click();
-    await expect(page.getByText(/^Sent 2 posts to .+\.$/)).toBeVisible();
+    await expect(page.getByText(/^Sent 2 posts to .+ for approval\.$/)).toBeVisible();
     await expect(dialog).toBeHidden();
 
     const approver = await approverPage(browser, testInfo, fixture.approver.token);
     await approver.goto(`/review?workspace_id=${fixture.workspaceID}`);
-    await expect(approver.getByRole("heading", { level: 1, name: "Review" })).toBeVisible();
+    await expect(approver.getByRole("heading", { level: 1, name: "Approvals" })).toBeVisible();
     await expect(inboxItem(approver, "Spring launch teaser")).toBeVisible();
     await expect(inboxItem(approver, "Behind the scenes photo set")).toBeVisible();
     await expect(inboxItem(approver, "Spring launch teaser")).toContainText(/Sent by .+ on /);
@@ -120,11 +120,11 @@ test.describe("approver review", () => {
     const confirm = approver.getByRole("dialog", { name: "Approve all" });
     await expect(confirm).toContainText("Approve all 2 posts as they were sent?");
     await confirm.getByRole("button", { name: "Approve all", exact: true }).click();
-    await expect(approver.getByText("Nothing is waiting for your review.")).toBeVisible();
+    await expect(approver.getByText("Nothing is waiting for your approval.")).toBeVisible();
     await approver.context().close();
 
     await page.goto(`/publications?tab=drafts&workspace_id=${fixture.workspaceID}`);
-    await expect(page.getByText("Client approved", { exact: true })).toHaveCount(2);
+    await expect(page.getByText("Approved", { exact: true })).toHaveCount(2);
   });
 
   test("one post goes to the only client, who sees the account alias", async ({
@@ -139,12 +139,13 @@ test.describe("approver review", () => {
 
     await authenticatePage(page, fixture.ownerToken);
     await page.goto(`/publications/${post.id}?workspace_id=${fixture.workspaceID}`);
-    await page.getByRole("button", { name: "Post settings", exact: true }).first().click();
-    await page.getByRole("button", { name: "Send to client", exact: true }).click();
-    const dialog = page.getByRole("dialog", { name: "Client review" });
+    await page.getByTestId("composer-delivery-menu").click();
+    await page.getByTestId("composer-menu-approval").click();
+    const dialog = page.getByRole("dialog", { name: "Approval" });
     await expect(dialog).toContainText(fixture.approver.email);
-    await dialog.getByRole("button", { name: "Send to client", exact: true }).click();
-    await expect(dialog.getByText("Awaiting client approval", { exact: true })).toBeVisible();
+    await dialog.getByRole("button", { name: "Request approval", exact: true }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByTestId("composer-approval")).toContainText("Awaiting approval");
 
     const approver = await approverPage(browser, testInfo, fixture.approver.token);
     await approver.goto(`/review?workspace_id=${fixture.workspaceID}`);
@@ -207,7 +208,7 @@ test.describe("approver review", () => {
     const item = inboxItem(approver, "Holiday hours announcement");
     await item.getByLabel("Feedback").fill("Please add the Sunday opening time.");
     await item.getByRole("button", { name: "Request changes", exact: true }).click();
-    await expect(approver.getByText("Nothing is waiting for your review.")).toBeVisible();
+    await expect(approver.getByText("Nothing is waiting for your approval.")).toBeVisible();
     await approver.context().close();
 
     await authenticatePage(page, fixture.ownerToken);
@@ -269,7 +270,7 @@ test.describe("approver review", () => {
     await expect(inboxItem(approver, "Opening hours reminder")).toHaveCount(0);
 
     await approver.reload();
-    await expect(approver.getByText("Nothing is waiting for your review.")).toBeVisible();
+    await expect(approver.getByText("Nothing is waiting for your approval.")).toBeVisible();
     await approver.context().close();
   });
 });

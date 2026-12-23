@@ -9,6 +9,12 @@ export function greetingFor(hour: number): Greeting {
 	return 'evening';
 }
 
+// What to call somebody who has not set a display name: the usernames given
+// at sign-up end in random characters.
+export function nameFromEmail(email: string): string {
+	return email.split('@')[0].split('+')[0];
+}
+
 // The hour of the day at a moment in a time zone.
 export function hourInZone(at: Date, timeZone: string): number {
 	const hour = new Intl.DateTimeFormat('en-US', {

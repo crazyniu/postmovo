@@ -1307,7 +1307,7 @@ func (s *Service) finishProviderCommentAction(
 	metadata := map[string]any{
 		"action": input.Action, "provider_comment_id": input.ProviderCommentID,
 	}
-	if result.ExternalID != "" {
+	if input.Action == "reply" && result.ExternalID != "" {
 		metadata["reply_id"] = result.ExternalID
 	}
 	s.recordProviderCommentLifecycle(ctx, input, lifecycle.EventCommentActionSucceeded, lifecycle.StatusSucceeded, message, metadata)
@@ -1352,12 +1352,13 @@ func (s *Service) executeProviderCommentWrite(
 			if hideErr := commenter.HideComment(sendCtx, token, account.AccountID, input.ProviderCommentID); hideErr != nil {
 				return platform.PublishResult{}, hideErr
 			}
-			return platform.AcceptedPublishResult(""), nil
+			// An accepted write without an id counts as ambiguous.
+			return platform.AcceptedPublishResult(input.ProviderCommentID), nil
 		case "delete":
 			if deleteErr := commenter.DeleteComment(sendCtx, token, account.AccountID, input.ProviderCommentID); deleteErr != nil {
 				return platform.PublishResult{}, deleteErr
 			}
-			return platform.AcceptedPublishResult(""), nil
+			return platform.AcceptedPublishResult(input.ProviderCommentID), nil
 		default:
 			return platform.PublishResult{}, fmt.Errorf("unsupported provider comment action %q", input.Action)
 		}

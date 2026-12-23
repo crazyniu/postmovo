@@ -1189,6 +1189,7 @@ func main() {
 			AppRevision:                  runningBuildRevision(),
 			Edition:                      cfg.Edition,
 			Zernio:                       cfg.Zernio,
+			NetworkReview:                cfg.PostmovoNetworkReview,
 			Telemetry:                    telemetryRecorder,
 			DiagnosticsReporter:          diagnosticsReporter,
 			DiagnosticsIngester:          newDiagnosticsIngester(cfg),

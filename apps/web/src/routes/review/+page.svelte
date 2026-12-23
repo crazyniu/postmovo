@@ -184,7 +184,7 @@
 	}
 </script>
 
-<svelte:head><title>{m.nav_review()}</title></svelte:head>
+<svelte:head><title>{m.postmovo_publish_approvals()}</title></svelte:head>
 
 {#snippet reviewList()}
 	<ul class="grid gap-4">
@@ -240,7 +240,7 @@
 {/snippet}
 
 <PageContainer
-	title={m.nav_review()}
+	title={m.postmovo_publish_approvals()}
 	description={!inbox.error && approvable.length ? m.review_inbox_description() : undefined}
 	themeIconRole="check"
 	loading={!workspaceId || inbox.isPending}

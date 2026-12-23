@@ -196,7 +196,7 @@ test.describe("workspace settings", () => {
     }
 
     await page.goto(`/settings?tab=general&workspace=${workspace.id}`);
-    const review = page.getByRole("switch", { name: "Require client review for every post" });
+    const review = page.getByRole("switch", { name: "Require approval for every post" });
     await savedBy(() => review.click());
     await page.reload();
     await expect(review).toBeChecked();

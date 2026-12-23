@@ -97,6 +97,7 @@ type RouteDeps struct {
 	PublicationDiscovery         publicationdiscovery.Discoverer
 	PublicMediaVerifier          *publicurl.MediaVerifier
 	Entitlement                  entitlements.Service
+	NetworkReview                config.PostmovoNetworkReview
 	TokenEncryptor               *servicecrypto.TokenEncryptor
 	TokenSource                  handlers.AccessTokenSource
 	MFAService                   *mfa.Service
@@ -469,6 +470,7 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 		deps.FrontendURL,
 	)
 	oauthHandler.SetEntitlement(deps.Entitlement)
+	oauthHandler.SetNetworkReview(deps.NetworkReview)
 	oauthHandler.SetMastodonAppService(deps.MastodonAppService)
 	oauthHandler.SetProviderReadiness(deps.ProviderReadinessService)
 	oauthHandler.SetConnectorRegistry(deps.ConnectorRegistry, deps.ConnectorStore)

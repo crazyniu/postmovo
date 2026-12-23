@@ -63,6 +63,7 @@ type Config struct {
 	AdminOnlyFeatures      []string
 	// PostMovo fork: sell plans and enforce their limits.
 	PostmovoPlans                            bool
+	PostmovoNetworkReview                    PostmovoNetworkReview
 	LinkSharedHost, LinkCNAME, LinkCountryDB string
 	LinkStopIssuance                         bool
 	FrontendURL                              string
@@ -499,6 +500,7 @@ func finalizeLoadedConfig(cfg *Config, encryptionKeyIDErr error) {
 	cfg.setEncryptionKeyringLoadError(mediaSigningKeyErr)
 	cfg.AdminOnlyFeatures = loadAdminOnlyFeatures()
 	cfg.PostmovoPlans = loadPostmovoPlans()
+	cfg.PostmovoNetworkReview = loadPostmovoNetworkReview()
 	cfg.TrustedProxyCIDRs = nil
 	for _, cidr := range strings.Split(getEnvDefault("OPENPOST_TRUSTED_PROXY_CIDRS", ""), ",") {
 		if cidr = strings.TrimSpace(cidr); cidr != "" {

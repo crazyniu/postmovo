@@ -29,6 +29,9 @@ func (h *OAuthHandler) ensureCanStartAccountConnection(ctx context.Context, work
 	if err := requireWorkspaceLevel(ctx, h.db, workspaceID, userID, workspaceaccess.LevelConnect); err != nil {
 		return err
 	}
+	if err := h.requireOpenNetworks(workspaceID, platforms); err != nil {
+		return err
+	}
 	quotaErr := h.accountSaver.CheckSocialAccountQuota(ctx, middleware.GetUserID(ctx), workspaceID)
 	if quotaErr == nil {
 		return nil

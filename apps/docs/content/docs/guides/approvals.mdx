@@ -1,6 +1,6 @@
 ---
 title: Set up a social media approval workflow
-description: Send drafts to an approver before they go out, approve or request changes in Review, and track waiting posts in Publish. A Team plan feature.
+description: Send drafts to an approver before they go out, approve or request changes, and track waiting posts in Publish. A Team plan feature.
 icon: CheckCheck
 ---
 
@@ -18,7 +18,7 @@ With approvals, a teammate or a client reads a post before it is scheduled. They
 
 Open **Settings → Team**, choose **Invite team member**, enter the person's email and pick the **Approver** role. An approver can approve posts and connect channels, and cannot publish. See [Invite team members](/guides/team).
 
-PostMovo's screens call the approver the client, because many teams use this for client sign-off. An approver can just as well be a colleague.
+The approver can be a colleague or a client.
 
 ## Send a draft for approval
 
@@ -27,22 +27,23 @@ PostMovo's screens call the approver the client, because many teams use this for
     A post that already has a time must go back to drafts first: open the menu beside **Save
     changes** and choose **Move to drafts**.
   </Step>
-  <Step title="Open Post settings.">
-    Select the gear in the composer, then **Send to client**. The button appears once the workspace
-    has an active approver.
+  <Step title="Choose Request approval.">
+    Open the menu beside **Add to Queue** and select **Request approval**. The entry appears once
+    the workspace has an active approver.
   </Step>
   <Step title="Choose the approver.">
-    Pick who should review it and add a note if it helps. The preview shows exactly what they will
+    Pick who should check it and add a note if it helps. The preview shows exactly what they will
     see.
   </Step>
-  <Step title="Choose Send to client.">
-    The post now reads **Awaiting client approval**, and the approver gets a notification.
+  <Step title="Send it.">
+    Select **Request approval**. The post now reads **Awaiting approval**, and the approver gets a
+    notification.
   </Step>
 </Steps>
 
 ## Approve or request changes
 
-The approver opens **Review** in the sidebar. Each waiting post shows who sent it, the note and a preview for every channel.
+The approver opens **Approvals** in the sidebar, which counts the waiting posts. Each waiting post shows who sent it, the note and a preview for every channel.
 
 - **Approve this version** approves the post as it was sent.
 - To send it back, write what should change under **Feedback** and choose **Request changes**.
@@ -54,20 +55,20 @@ Approval does not publish anything. It tells the author the post is ready.
 
 **Publish → Approvals** lists the drafts that are not approved yet. A draft reads one of:
 
-| State                        | What to do                                         |
-| ---------------------------- | -------------------------------------------------- |
-| **Awaiting client approval** | Wait for the approver.                             |
-| **Changes requested**        | Read the feedback, edit the post, send it again.   |
-| **Needs a new review**       | The post changed after it was sent. Send it again. |
-| **Client approved**          | Queue or schedule it.                              |
+| State                    | What to do                                         |
+| ------------------------ | -------------------------------------------------- |
+| **Awaiting approval**    | Wait for the approver.                             |
+| **Changes requested**    | Read the feedback, edit the post, send it again.   |
+| **Needs approval again** | The post changed after it was sent. Send it again. |
+| **Approved**             | Queue or schedule it.                              |
 
-To read the feedback, open the post, select the gear and then the state. **Review history** lists every version that was sent and the answer to each.
+Open the post to see its state and the feedback above the text. Its button opens the request, where **Approval history** lists every version that was sent and the answer to each.
 
 Once a post is approved, open it and choose **Add to Queue** or a time, as with any draft.
 
 ## Require approval for every post
 
-By default only the posts you send need approval. To make it a rule, a workspace admin opens **Settings → General** and turns on **Require client review for every post**.
+By default only the posts you send need approval. To make it a rule, a workspace admin opens **Settings → General** and turns on **Require approval for every post**.
 
 From then on, no post can be scheduled or published until an approver has approved its current version. Only an admin signed in to PostMovo can turn the rule off. An API key cannot.
 

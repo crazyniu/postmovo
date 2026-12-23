@@ -203,7 +203,10 @@
 			{:else}
 				<AppSelect
 					value={reviewerId}
-					options={clients.map((member) => ({ value: member.user_id, label: member.email }))}
+					options={clients.map((member) => ({
+						value: member.user_id,
+						label: member.display_name || member.email
+					}))}
 					onValueChange={(value) => (reviewerId = value)}
 					ariaLabel={m.review_client()}
 					placeholder={m.review_client()}

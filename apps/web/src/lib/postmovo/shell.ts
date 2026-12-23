@@ -109,14 +109,18 @@ export function optionalAreas(adminOnly: readonly string[]) {
 }
 
 const suggestedPlatforms = [
-	'x',
-	'bluesky',
-	'linkedin',
-	'facebook',
 	'instagram',
+	'facebook',
 	'tiktok',
+	'youtube',
+	'x',
+	'linkedin',
 	'threads',
-	'pinterest'
+	'pinterest',
+	'bluesky',
+	'mastodon',
+	'discord',
+	'tumblr'
 ];
 
 // A few networks the workspace has not connected yet and can connect now,

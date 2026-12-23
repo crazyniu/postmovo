@@ -411,6 +411,10 @@
 	let directProviders = $derived(
 		offeredProviderEntries.filter((provider) => !providerNeedsAdminSetup(provider))
 	);
+	// PostMovo fork: networks still reviewing PostMovo's app close the grid.
+	const comingSoonProviders = $derived(
+		offeredProviderEntries.filter((provider) => provider.status === 'planned')
+	);
 	let setupRequiredProviders = $derived(
 		$auth.user?.is_admin ? offeredProviderEntries.filter(providerNeedsAdminSetup) : []
 	);
@@ -1938,7 +1942,7 @@
 					</div>
 				{/if}
 				<ConnectGrid
-					providers={directProviders}
+					providers={[...directProviders, ...comingSoonProviders]}
 					key={providerKey}
 					testId={providerTestID}
 					title={providerTitle}
@@ -1948,10 +1952,11 @@
 						connectingInstallationID === provider.installation_id}
 					note={(provider) =>
 						planNote(provider) ||
-						(!provider.zernio_available &&
-						(provider.status === 'planned' || !providerReadiness(provider).quiet)
-							? providerReadinessMessage(provider)
-							: '')}
+						(provider.status === 'planned'
+							? m.accounts_provider_planned()
+							: !provider.zernio_available && !providerReadiness(provider).quiet
+								? providerReadinessMessage(provider)
+								: '')}
 					onselect={handleProviderAction}
 				/>
 			{:else if directProviders.length > 0}

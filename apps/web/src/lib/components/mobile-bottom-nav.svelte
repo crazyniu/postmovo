@@ -77,7 +77,7 @@
 			case 'publications':
 				return m.common_posts();
 			case 'review':
-				return m.nav_review();
+				return m.postmovo_publish_approvals();
 			default:
 				return '';
 		}

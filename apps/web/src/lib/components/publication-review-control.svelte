@@ -21,6 +21,7 @@
 	import { auth } from '#lib/stores/auth.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { ui } from '#lib/stores/ui.svelte.ts';
+	import { showToast } from '#lib/toast.ts';
 	import * as Dialog from '@openpost/ui/components/dialog';
 	import { Button } from '@openpost/ui/components/button';
 	import { Textarea } from '@openpost/ui/components/textarea';
@@ -34,7 +35,8 @@
 		reviewState = '',
 		prepare,
 		onChanged,
-		openRequest = $bindable(false)
+		openRequest = $bindable(false),
+		trigger = true
 	}: {
 		workspaceId: string;
 		publicationId?: string;
@@ -43,6 +45,8 @@
 		onChanged: (post: Publication) => void | Promise<void>;
 		/** Set to true to open the review dialog; the control resets it once handled. */
 		openRequest?: boolean;
+		/** PostMovo fork: the composer opens the dialog from its own controls. */
+		trigger?: boolean;
 	} = $props();
 	let open = $state(false),
 		busy = $state(false),
@@ -84,6 +88,15 @@
 			latest.reviewer_id === $auth.user?.id &&
 			post?.review_state === 'pending'
 	);
+	const canSend = $derived(
+		!canDecide &&
+			canEdit &&
+			Boolean(workspaceCtx.currentWorkspace?.client_reviews_enabled) &&
+			post?.status === 'draft'
+	);
+	function memberName(member: (typeof clients)[number]) {
+		return member.display_name?.trim() || member.email;
+	}
 	let destroyed = false;
 	onDestroy(() => {
 		destroyed = true;
@@ -138,6 +151,14 @@
 			});
 			if (result.error) throw new Error(result.error.detail || m.review_failed());
 			await reconcile(target.id, current);
+			if (!current()) return;
+			const approver = clients.find((member) => member.user_id === reviewerId);
+			note = '';
+			open = false;
+			showToast(
+				m.review_batch_sent_one({ client: approver ? memberName(approver) : '' }),
+				'success'
+			);
 		} catch (cause) {
 			if (current()) error = cause instanceof Error ? cause.message : m.review_failed();
 		} finally {
@@ -180,7 +201,7 @@
 	}
 </script>
 
-{#if reviewState || (canEdit && workspaceCtx.currentWorkspace?.client_reviews_enabled && clients.length)}
+{#if trigger && (reviewState || (canEdit && workspaceCtx.currentWorkspace?.client_reviews_enabled && clients.length))}
 	<Button type="button" variant="outline" size="sm" onclick={() => void show()}
 		>{reviewState ? stateLabel(reviewState) : m.review_send()}</Button
 	>
@@ -233,22 +254,25 @@
 							disabled={busy || !feedback.trim()}>{m.review_request_changes()}</Button
 						>
 					</div>
-				{:else if canEdit && workspaceCtx.currentWorkspace?.client_reviews_enabled && post.status === 'draft'}
-					<AppSelect
-						value={reviewerId}
-						options={clients.map((member) => ({ value: member.user_id, label: member.email }))}
-						onValueChange={(value) => (reviewerId = value)}
-						ariaLabel={m.review_client()}
-						placeholder={m.review_client()}
-						disabled={busy}
-					/>
+				{:else if canSend}
+					<div class="grid gap-2 text-sm">
+						<span>{m.settings_role_approver()}</span>
+						<AppSelect
+							value={reviewerId}
+							options={clients.map((member) => ({
+								value: member.user_id,
+								label: memberName(member)
+							}))}
+							onValueChange={(value) => (reviewerId = value)}
+							ariaLabel={m.review_client()}
+							placeholder={m.review_client()}
+							disabled={busy}
+						/>
+					</div>
 					<label class="grid gap-2 text-sm"
 						>{m.review_note()}<Textarea bind:value={note} maxlength={4000} disabled={busy} /></label
 					>
 					<PublicationReviewPreview publication={post} accounts={accounts.data ?? []} />
-					<Button onclick={() => void send()} disabled={busy || !reviewerId}
-						>{m.review_send()}</Button
-					>
 				{:else if canEdit && post.status === 'scheduled'}<p class="text-sm">
 						{m.review_cancel_schedule()}
 					</p>{/if}
@@ -277,5 +301,11 @@
 					</Disclosure>{/if}
 			{/if}
 		</div>
+		{#if canSend}
+			<Dialog.Footer>
+				<Button onclick={() => void send()} disabled={busy || !reviewerId}>{m.review_send()}</Button
+				>
+			</Dialog.Footer>
+		{/if}
 	</Dialog.Content>
 </Dialog.Root>
