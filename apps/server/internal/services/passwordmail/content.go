@@ -60,7 +60,7 @@ func verificationContent(message VerificationMessage) (messageContent, error) {
 		mailNote("This code expires on " + expires + "."),
 		mailNote("If you did not create a PostMovo account, you can ignore this email."),
 	}
-	return messageContent{Subject: "Verify your PostMovo email", Text: text, Preview: "Your code is " + code + ".", Parts: parts}, nil
+	return messageContent{Subject: "Verify your PostMovo email", Text: text, Preview: codeSentence(code), Parts: parts}, nil
 }
 
 func notificationContent(message notificationMessage) (messageContent, error) {
@@ -89,35 +89,8 @@ func notificationContent(message notificationMessage) (messageContent, error) {
 		return messageContent{}, fmt.Errorf("confirmation code must contain six digits")
 	}
 	preview, _, _ := strings.Cut(body, "\n")
-
-	textParts := []string{title}
 	if code != "" {
-		preview = "Your code is " + code + "."
-		textParts = append(textParts, preview)
-	}
-	if body != "" {
-		textParts = append(textParts, body)
-	}
-	if actionURL != "" {
-		textParts = append(textParts, "Review in PostMovo:\n"+actionURL)
-	}
-	if preferencesURL != "" {
-		textParts = append(textParts, "Manage notification preferences:\n"+preferencesURL)
-	}
-
-	htmlParts := []string{mailHeading(title)}
-	if code != "" {
-		htmlParts = append(htmlParts, mailCode(code))
-	}
-	if body != "" {
-		htmlParts = append(htmlParts, mailText(body, webOrigin(preferencesURL)))
-	}
-	if actionURL != "" {
-		htmlParts = append(htmlParts, mailButton("Review in PostMovo", actionURL))
-	}
-	if preferencesURL != "" {
-		htmlParts = append(htmlParts, `<p style="margin:0 0 8px;font-size:14px"><a href="`+
-			html.EscapeString(preferencesURL)+`" style="color:`+mailQuiet+`">Manage notification preferences</a></p>`)
+		preview = codeSentence(code)
 	}
 
 	subject := title
@@ -126,10 +99,49 @@ func notificationContent(message notificationMessage) (messageContent, error) {
 	}
 	return messageContent{
 		Subject: subject,
-		Text:    strings.Join(textParts, "\n\n") + "\n",
+		Text:    notificationText(title, code, body, actionURL, preferencesURL),
 		Preview: preview,
-		Parts:   htmlParts,
+		Parts:   notificationParts(title, code, body, actionURL, preferencesURL),
 	}, nil
+}
+
+func notificationText(title, code, body, actionURL, preferencesURL string) string {
+	parts := []string{title}
+	if code != "" {
+		parts = append(parts, codeSentence(code))
+	}
+	if body != "" {
+		parts = append(parts, body)
+	}
+	if actionURL != "" {
+		parts = append(parts, "Review in PostMovo:\n"+actionURL)
+	}
+	if preferencesURL != "" {
+		parts = append(parts, "Manage notification preferences:\n"+preferencesURL)
+	}
+	return strings.Join(parts, "\n\n") + "\n"
+}
+
+func notificationParts(title, code, body, actionURL, preferencesURL string) []string {
+	parts := []string{mailHeading(title)}
+	if code != "" {
+		parts = append(parts, mailCode(code))
+	}
+	if body != "" {
+		parts = append(parts, mailText(body, webOrigin(preferencesURL)))
+	}
+	if actionURL != "" {
+		parts = append(parts, mailButton("Review in PostMovo", actionURL))
+	}
+	if preferencesURL != "" {
+		parts = append(parts, `<p style="margin:0 0 8px;font-size:14px"><a href="`+
+			html.EscapeString(preferencesURL)+`" style="color:`+mailQuiet+`">Manage notification preferences</a></p>`)
+	}
+	return parts
+}
+
+func codeSentence(code string) string {
+	return "Your code is " + code + "."
 }
 
 func workspaceInvitationContent(message transactionalmail.WorkspaceInvitationMessage) (messageContent, error) {
