@@ -46,11 +46,11 @@ const pricing = {
 				'Calendar and queue scheduling',
 				'{posts} scheduled posts per channel',
 				'1 scheduled thread',
-				'Ideas board, tags and templates',
+				'{ideas} ideas, plus tags and templates',
 				'Community inbox',
 				'Insights',
 				'AI agents over MCP',
-				'REST API, CLI and SDK',
+				'REST API, CLI and SDK with 1 API key',
 				'1 user'
 			],
 			cta: 'Get started for free'
@@ -62,7 +62,8 @@ const pricing = {
 			features: [
 				'As many channels as you pay for',
 				'X channels',
-				'Unlimited scheduled posts and threads',
+				'Unlimited scheduled posts, threads and ideas',
+				'Channel groups',
 				'1 user'
 			],
 			cta: 'Get started'
@@ -155,6 +156,7 @@ const pricing = {
 				rows: {
 					mcp: 'MCP server for Claude, ChatGPT, Cursor and more',
 					api: 'REST API and TypeScript SDK',
+					apiKeys: 'API keys per person',
 					cli: 'CLI and n8n node',
 					webhooks: 'Webhooks'
 				}
@@ -209,7 +211,7 @@ const pricing = {
 			{
 				question: 'Can I add or remove channels later?',
 				answer: [
-					'Yes. Connect or disconnect channels whenever you like, and your bill follows the number of channels you have connected.'
+					'Yes. Add or remove channels on your plan whenever you like, and the price changes with their number.'
 				]
 			},
 			{

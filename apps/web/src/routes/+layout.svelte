@@ -11,7 +11,11 @@
 	import { auth, registerAuthQueryAuthorizationBoundary } from '#lib/stores/auth.ts';
 	import { afterNavigate, beforeNavigate, goto } from '$app/navigation';
 	import { markHealthyNavigation } from '../hooks.client';
-	import { captureClientException, captureTelemetryPageView } from '@openpost/telemetry';
+	import {
+		captureClientException,
+		captureTelemetryPageView,
+		measuredAppRoute
+	} from '@openpost/telemetry';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import { page } from '$app/state';
 	import LanguageSwitcher from '#lib/components/language-switcher.svelte';
@@ -667,18 +671,21 @@
 		<ModeWatcher disableHeadScriptInjection themeColors={{ light: '#ffffff', dark: '#11151a' }} />
 		<!-- Touch dismisses toasts with a swipe, so the close button is for fine pointers. -->
 		<Toaster closeButton={finePointer.current} />
-		<TelemetryConsent
-			title={m.telemetry_consent_title()}
-			description={m.telemetry_consent_description()}
-			allowLabel={m.telemetry_consent_accept()}
-			cookielessLabel={m.telemetry_consent_cookieless()}
-			cookielessDescription={m.telemetry_consent_cookieless_description()}
-			optionsLabel={m.common_more_options()}
-			offLabel={m.common_decline()}
-			privacyLabel={m.common_details()}
-			privacyHref="https://postmovo.com/privacy"
-			closeLabel={m.common_close()}
-		/>
+		<!-- PostMovo fork: only the way into the app is measured, so only those pages ask. -->
+		{#if measuredAppRoute(page.route.id ?? '')}
+			<TelemetryConsent
+				title={m.telemetry_consent_title()}
+				description={m.telemetry_consent_description()}
+				allowLabel={m.telemetry_consent_accept()}
+				cookielessLabel={m.telemetry_consent_cookieless()}
+				cookielessDescription={m.telemetry_consent_cookieless_description()}
+				optionsLabel={m.common_more_options()}
+				offLabel={m.common_decline()}
+				privacyLabel={m.common_details()}
+				privacyHref="https://postmovo.com/privacy"
+				closeLabel={m.common_close()}
+			/>
+		{/if}
 		{#if !isPreviewRoute && !isErrorRoute}<ConnectivityNotice />{/if}
 		{#key authState.user?.id ?? 'anonymous'}
 			{#if isPreviewRoute}

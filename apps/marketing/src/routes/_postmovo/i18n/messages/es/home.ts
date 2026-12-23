@@ -4,7 +4,7 @@ import type en from '../en/home';
 // the page.
 const home: typeof en = {
 	meta: {
-		title: 'PostMovo: programador de redes sociales para creadores y agentes de IA',
+		title: 'Programar publicaciones en redes sociales gratis - PostMovo',
 		description:
 			'Programa publicaciones y videos en {count} redes sociales desde un solo calendario, a mano o con ChatGPT y Claude. Gratis hasta {free} canales.'
 	},
@@ -14,6 +14,12 @@ const home: typeof en = {
 		cta: 'Empieza gratis',
 		note: 'Gratis hasta {free} canales',
 		channelsLabel: 'Canales compatibles'
+	},
+	film: {
+		watch: 'Ver el vídeo',
+		title: 'PostMovo en {seconds} segundos',
+		description:
+			'Un vídeo corto sin voz: escribe una publicación una vez, ajústala para cada red, planifica la semana en un calendario, pídeselo a un asistente de IA, responde comentarios y descubre qué funcionó.'
 	},
 	core: {
 		heading: 'Funciones principales',

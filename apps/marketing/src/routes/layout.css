@@ -17,6 +17,16 @@
  * not listed here, so add its @source line with the import. See issue #439.
  */
 @source '../../../web/src/lib/components/platform-icon.svelte';
+/*
+ * `@openpost/ui/style.css` scans every shared component, which the app needs and this site does
+ * not: that alone doubled the stylesheet inlined in each page. Leave the built components out
+ * and scan the few the site renders; the same test names a missing one.
+ */
+@source not '../../../../packages/ui/dist/components';
+@source '../../../../packages/ui/src/lib/components/button';
+@source '../../../../packages/ui/src/lib/components/input';
+@source '../../../../packages/ui/src/lib/components/postmovo-wordmark.svelte';
+@source '../../../../packages/ui/src/lib/components/telemetry-consent.svelte';
 
 @custom-variant dark (&:is(.dark *));
 @plugin '@tailwindcss/forms';

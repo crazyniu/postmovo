@@ -18,7 +18,12 @@ const features: typeof en = {
 		availableNow: 'Jetzt verfügbar',
 		openingNext: 'Folgt als Nächstes',
 		moreTitle: 'Mehr in PostMovo',
-		moreText: 'Ein Workspace für Ideen, Veröffentlichung, Kommentare, Zahlen und dein Team.'
+		moreText: 'Ein Workspace für Ideen, Veröffentlichung, Kommentare, Zahlen und dein Team.',
+		hub: {
+			title: 'Ein Social-Media-Management-Tool, von Anfang bis Ende',
+			lead: 'Sammle Ideen, plane Beiträge, beantworte Kommentare und lies die Zahlen in einem Workspace: allein, im Team oder über einen KI-Agenten.',
+			more: 'Mehr zu „{name}“'
+		}
 	},
 	publish: {
 		headline: 'Ein Social-Media-Kalender mit Drag-and-drop',
@@ -76,7 +81,7 @@ const features: typeof en = {
 				points: [
 					'Text und Medien für jeden Kanal',
 					'Prüfung von Länge und Medien vor dem Planen',
-					'Ersten Kommentar planen in bezahlten Tarifen'
+					'Ersten Kommentar planen'
 				],
 				aside: {
 					label: 'Eine Idee, drei Versionen',
@@ -98,9 +103,9 @@ const features: typeof en = {
 			},
 			{
 				title: 'Behalte im Blick, wo jeder Beitrag steht',
-				body: 'Die Seite „Veröffentlichen“ hat drei Tabs. So weißt du immer, was geplant ist, woran noch geschrieben wird und was schon draußen ist. Einen gesendeten Beitrag kannst du außerdem von einer Facebook-Seite, von Instagram oder von YouTube löschen, ohne PostMovo zu verlassen.',
+				body: 'Die Seite „Veröffentlichen“ hat für jede Phase einen Tab. So weißt du immer, was geplant ist, woran noch geschrieben wird, was auf Freigabe wartet und was schon draußen ist. Einen gesendeten Beitrag kannst du außerdem von YouTube, Bluesky, Mastodon, WordPress und anderen Netzwerken, die es erlauben, löschen, ohne PostMovo zu verlassen.',
 				points: [
-					'Tabs „Warteschlange“, „Entwürfe“ und „Gesendet“',
+					'Tabs „Warteschlange“, „Entwürfe“, „Freigaben“ und „Gesendet“',
 					'Listenansicht und Kalenderansicht',
 					'Gesendeten Beitrag im Netzwerk löschen'
 				],
@@ -114,6 +119,10 @@ const features: typeof en = {
 						{
 							text: 'Entwürfe',
 							note: 'Noch in Arbeit'
+						},
+						{
+							text: 'Freigaben',
+							note: 'Wartet auf Freigabe'
 						},
 						{
 							text: 'Gesendet',
@@ -275,7 +284,9 @@ const features: typeof en = {
 			},
 			{
 				question: 'Kann ich das Ideen-Board kostenlos nutzen?',
-				answer: ['Ja. Das Ideen-Board gehört zum kostenlosen Tarif.']
+				answer: [
+					'Ja. Der kostenlose Tarif speichert bis zu 100 Ideen, bezahlte Tarife beliebig viele.'
+				]
 			}
 		]
 	},
@@ -512,7 +523,7 @@ const features: typeof en = {
 		sections: [
 			{
 				title: 'Das ganze Team zu einem Preis',
-				body: 'Bei PostMovo zahlst du pro verbundenem Kanal, nicht pro Person. Im Team-Tarif lädst du so viele Personen ein, wie du brauchst, und die Rechnung ändert sich nur, wenn du einen weiteren Kanal verbindest.',
+				body: 'Bei PostMovo zahlst du pro verbundenem Kanal, nicht pro Person. Im Team-Tarif lädst du so viele Personen ein, wie du brauchst, und die Rechnung ändert sich nur, wenn du deinem Tarif Kanäle hinzufügst.',
 				points: [
 					'Unbegrenzt viele Teammitglieder im Team-Tarif',
 					'Keine Gebühr pro Person',
@@ -568,10 +579,10 @@ const features: typeof en = {
 			},
 			{
 				title: 'Prüfen, bevor etwas rausgeht',
-				body: 'Ein Editor schickt einen Beitrag an einen Freigeber, und der Beitrag wartet auf der Seite „Prüfung“, bis er freigegeben ist. Ein Workspace kann die Prüfung auch für jeden Beitrag vorschreiben, was gut zur Arbeit für Kunden passt.',
+				body: 'Ein Editor schickt einen Beitrag an einen Freigeber, und der Beitrag wartet unter „Freigaben“ auf der Seite „Veröffentlichen“, bis er freigegeben ist. Ein Workspace kann die Prüfung auch für jeden Beitrag vorschreiben, was gut zur Arbeit für Kunden passt.',
 				points: [
 					'Beitrag zur Prüfung senden',
-					'Eine Seite „Prüfung“ für alles, was wartet',
+					'Ein Tab „Freigaben“ für alles, was wartet',
 					'Prüfung für jeden Beitrag vorschreiben'
 				],
 				aside: {
@@ -581,7 +592,7 @@ const features: typeof en = {
 							text: 'Ein Editor schreibt einen Beitrag und sendet ihn zur Prüfung'
 						},
 						{
-							text: 'Der Freigeber öffnet „Prüfung“ und gibt ihn frei'
+							text: 'Der Freigeber öffnet „Freigaben“ und gibt ihn frei'
 						},
 						{
 							text: 'Der Beitrag geht zur geplanten Zeit raus'
@@ -629,7 +640,7 @@ const features: typeof en = {
 			{
 				question: 'Wo erscheinen Beiträge, die auf die Freigabe warten?',
 				answer: [
-					'Auf der Seite „Prüfung“. Sie listet jeden Beitrag auf, der auf eine Entscheidung wartet.'
+					'Unter „Freigaben“ auf der Seite „Veröffentlichen“. Dort steht jeder Beitrag, der auf eine Entscheidung wartet.'
 				]
 			},
 			{

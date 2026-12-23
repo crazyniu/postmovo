@@ -46,6 +46,30 @@
 				<Lightbulb aria-hidden="true" />
 				<p>{@render rich(block.tip)}</p>
 			</aside>
+		{:else if 'table' in block}
+			<!-- A wide table scrolls sideways on a phone, so the keyboard has to reach the box. -->
+			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+			<div class="pm-table" tabindex="0">
+				<table>
+					<thead>
+						<tr>
+							{#each block.table.head as cell, cellIndex (cellIndex)}
+								<th scope="col">{@render rich(cell)}</th>
+							{/each}
+						</tr>
+					</thead>
+					<tbody>
+						{#each block.table.rows as row, rowIndex (rowIndex)}
+							<tr>
+								{#each row as cell, cellIndex (cellIndex)}
+									{#if cellIndex === 0}<th scope="row">{@render rich(cell)}</th>
+									{:else}<td>{@render rich(cell)}</td>{/if}
+								{/each}
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
 		{:else if 'image' in block}
 			<img class="pm-art-img" src={block.image} alt={block.alt} loading="lazy" />
 		{/if}
@@ -71,6 +95,49 @@
 		width: 100%;
 		height: auto;
 		border-radius: 14px;
+	}
+	.pm-table {
+		overflow-x: auto;
+		border: 1px solid var(--pm-line);
+		border-radius: 14px;
+		/* Fades the right edge while columns are hidden there. A table that fits has no scroll
+		   timeline, and browsers without one jump to the end state, so both show no fade. */
+		animation: pm-table-more linear both;
+		animation-timeline: scroll(self inline);
+	}
+	@keyframes pm-table-more {
+		0%,
+		90% {
+			mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent);
+		}
+		100% {
+			mask-image: none;
+		}
+	}
+	.pm-table table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 15px;
+		line-height: 1.5;
+	}
+	.pm-table :is(th, td) {
+		padding: 11px 14px;
+		text-align: start;
+		vertical-align: top;
+		min-width: 114px;
+		overflow-wrap: break-word;
+	}
+	.pm-table thead th {
+		background: rgb(255 255 255 / 0.05);
+		color: var(--pm-fg);
+		font-weight: 700;
+	}
+	.pm-table tbody tr {
+		border-top: 1px solid var(--pm-line);
+	}
+	.pm-table tbody th {
+		color: var(--pm-fg);
+		font-weight: 600;
 	}
 	.pm-tip {
 		display: flex;

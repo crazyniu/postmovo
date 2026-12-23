@@ -47,11 +47,11 @@ const pricing: typeof en = {
 				'Programación con calendario y cola',
 				'{posts} publicaciones programadas por canal',
 				'1 hilo programado',
-				'Tablero de ideas, etiquetas y plantillas',
+				'{ideas} ideas, además de etiquetas y plantillas',
 				'Bandeja de entrada de Comunidad',
 				'Estadísticas',
 				'Agentes de IA mediante MCP',
-				'API REST, CLI y SDK',
+				'API REST, CLI y SDK con 1 clave de API',
 				'1 usuario'
 			],
 			cta: 'Empieza gratis'
@@ -63,7 +63,8 @@ const pricing: typeof en = {
 			features: [
 				'Todos los canales que contrates',
 				'Canales de X',
-				'Publicaciones e hilos programados sin límite',
+				'Publicaciones programadas, hilos e ideas sin límite',
+				'Grupos de canales',
 				'1 usuario'
 			],
 			cta: 'Empezar'
@@ -156,6 +157,7 @@ const pricing: typeof en = {
 				rows: {
 					mcp: 'Servidor MCP para Claude, ChatGPT, Cursor y más',
 					api: 'API REST y SDK de TypeScript',
+					apiKeys: 'Claves de API por persona',
 					cli: 'CLI y nodo de n8n',
 					webhooks: 'Webhooks'
 				}
@@ -210,7 +212,7 @@ const pricing: typeof en = {
 			{
 				question: '¿Puedo añadir o quitar canales más adelante?',
 				answer: [
-					'Sí. Conecta o desconecta canales cuando quieras; tu factura se ajusta al número de canales que tengas conectados.'
+					'Sí. Añade o quita canales de tu plan cuando quieras; el precio cambia con su número.'
 				]
 			},
 			{

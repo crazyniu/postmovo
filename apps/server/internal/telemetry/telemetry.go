@@ -137,7 +137,12 @@ type Config struct {
 	Edition         string
 	Version         string
 	Revision        string
+	// GoogleAnalyticsID measures the app's public pages in the browser. It needs no PostHog project
+	// and takes its place in the browser when both are set.
+	GoogleAnalyticsID string
 }
+
+const googleTagHost = "https://www.googletagmanager.com"
 
 type BrowserConfig struct {
 	Enabled      bool   `json:"enabled" doc:"Whether browser telemetry is enabled for this PostMovo instance"`
@@ -193,6 +198,7 @@ func New(config Config) (Recorder, error) {
 	config.Endpoint = strings.TrimRight(strings.TrimSpace(config.Endpoint), "/")
 	config.BrowserEndpoint = strings.TrimRight(strings.TrimSpace(config.BrowserEndpoint), "/")
 	config.UIHost = strings.TrimRight(strings.TrimSpace(config.UIHost), "/")
+	config.GoogleAnalyticsID = strings.TrimSpace(config.GoogleAnalyticsID)
 	config.Environment = strings.TrimSpace(config.Environment)
 	if config.Environment == "" {
 		config.Environment = "unknown"
@@ -234,6 +240,12 @@ func publicConfig(config Config) BrowserConfig {
 		Edition:     config.Edition,
 		Version:     config.Version,
 		Revision:    config.Revision,
+	}
+	if config.GoogleAnalyticsID != "" {
+		result.Enabled = true
+		result.ProjectToken = config.GoogleAnalyticsID
+		result.APIHost = googleTagHost
+		return result
 	}
 	if enabled {
 		result.ProjectToken = config.ProjectToken

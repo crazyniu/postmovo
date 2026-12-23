@@ -49,6 +49,7 @@ const shell: typeof en = {
 				text: 'Una sola URL conecta cualquier cliente MCP'
 			}
 		},
+		allFeatures: 'Ver todas las funciones',
 		integrations: {
 			channels: 'Canales',
 			allChannels: 'Ver todos los canales',

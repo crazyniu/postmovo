@@ -35,11 +35,16 @@ const pages: typeof en = {
 				'邀請團隊加入，決定誰撰寫、誰審核，在同一個共用工作區裡，每則貼文發佈前都先審核。'
 		}
 	},
+	featuresIndex: {
+		title: '社群媒體管理工具：所有功能 - PostMovo',
+		description:
+			'PostMovo 的所有功能：內容行事曆、點子看板、留言收件匣、數據分析與報告、審核流程、AI 代理和 API。'
+	},
 	// The page that lists every channel.
 	channels: {
-		title: '用一個行事曆把貼文排程到 {count} 個社群平台 - PostMovo',
+		title: '一次發文到所有社群平台：支援 {count} 個平台 - PostMovo',
 		description:
-			'用一個行事曆把貼文和影片排程到 YouTube、TikTok、Instagram、Facebook、LinkedIn、X、Threads、Pinterest 等平台。'
+			'貼文寫一次，依平台調整內容，一次排程到 YouTube、TikTok、Bluesky、Mastodon、Discord、Telegram 等社群平台。'
 	},
 	// One channel's page. A channel with Insights uses `descriptionWithInsights`.
 	channel: {

@@ -78,7 +78,7 @@
 			{#each channelList as channel, index (channel.slug)}
 				<li class:pm-enter={index < firstRow} style:--i={index + 4} use:later={index}>
 					<a
-						class="pm-chx-card pm-lift"
+						class="pm-chx-card pm-card"
 						href={localize(`/channels/${channel.slug}`)}
 						style:--accent={channel.color}
 					>

@@ -7,6 +7,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { resolveAppPath } from '#lib/app-path.ts';
+	import { captureTelemetryEvent } from '@openpost/telemetry';
 	import { auth } from '#lib/stores/auth.ts';
 	import { client } from '#lib/api/client.ts';
 	import type { AuthConfiguration } from '#lib/api/client.ts';
@@ -150,6 +151,10 @@
 			if (currentWorkspace) {
 				await goto(resolveAppPath(existingSignupTarget()));
 				return;
+			}
+			// Only a fresh account counts as a sign-up, not one that comes back without a workspace.
+			if (Date.now() - Date.parse(get(auth).user?.created_at ?? '') < 60 * 60 * 1000) {
+				captureTelemetryEvent('welcome opened');
 			}
 			if (!managedAccount) {
 				const configurationOptions = authConfigurationQueryOptions(authQueryAPI);

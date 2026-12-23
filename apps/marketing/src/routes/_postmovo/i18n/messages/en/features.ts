@@ -22,7 +22,13 @@ const features = {
 		availableNow: 'Available now',
 		openingNext: 'Opening next',
 		moreTitle: 'More in PostMovo',
-		moreText: 'One workspace for ideas, publishing, comments, numbers and your team.'
+		moreText: 'One workspace for ideas, publishing, comments, numbers and your team.',
+		// The page at `/features`: every feature with a link to its own page.
+		hub: {
+			title: 'One social media management tool, start to finish',
+			lead: 'Collect ideas, schedule posts, answer comments and read the numbers in one workspace: on your own, with your team or through an AI agent.',
+			more: 'More about {name}'
+		}
 	},
 	publish: {
 		headline: 'A social media calendar you can drag',
@@ -80,7 +86,7 @@ const features = {
 				points: [
 					'Text and media for each channel',
 					'Length and media checks before you schedule',
-					'First comment scheduling on paid plans'
+					'First comment scheduling'
 				],
 				aside: {
 					label: 'One idea, three versions',
@@ -102,9 +108,9 @@ const features = {
 			},
 			{
 				title: 'Know where every post stands',
-				body: 'The Publish page keeps three tabs, so you always know what is scheduled, what is still being written and what has gone out. You can also delete a sent post from a Facebook Page, Instagram or YouTube without leaving PostMovo.',
+				body: 'The Publish page has a tab for each stage, so you always know what is scheduled, what is still being written, what waits for approval and what has gone out. You can also delete a sent post from YouTube, Bluesky, Mastodon, WordPress and other networks that allow it, without leaving PostMovo.',
 				points: [
-					'Queue, Drafts and Sent tabs',
+					'Queue, Drafts, Approvals and Sent tabs',
 					'A list view and a calendar view',
 					'Delete a sent post from its network'
 				],
@@ -118,6 +124,10 @@ const features = {
 						{
 							text: 'Drafts',
 							note: 'Still being written'
+						},
+						{
+							text: 'Approvals',
+							note: 'Waiting for an approver'
 						},
 						{
 							text: 'Sent',
@@ -273,11 +283,11 @@ const features = {
 			},
 			{
 				question: 'Are tags and templates included?',
-				answer: ['Yes. It is part of every plan, the Free plan included.']
+				answer: ['Yes. Both are part of every plan, the Free plan included.']
 			},
 			{
 				question: 'Can I use the ideas board for free?',
-				answer: ['Yes. The ideas board is part of the Free plan.']
+				answer: ['Yes. The Free plan keeps up to 100 ideas. Paid plans have no limit.']
 			}
 		]
 	},
@@ -502,7 +512,7 @@ const features = {
 		sections: [
 			{
 				title: 'Bring the whole team for one price',
-				body: 'PostMovo is priced per connected channel, not per person. On the Team plan you can invite as many people as you need, and the bill only changes when you connect another channel.',
+				body: 'PostMovo is priced per connected channel, not per person. On the Team plan you can invite as many people as you need, and the bill only changes when you add channels to your plan.',
 				points: [
 					'Unlimited team members on the Team plan',
 					'No fee per person',
@@ -558,10 +568,10 @@ const features = {
 			},
 			{
 				title: 'Review before anything goes out',
-				body: 'An editor sends a post to an approver, and it waits on the Review page until it is approved. A workspace can also require a review for every post, which suits client work.',
+				body: 'An editor sends a post to an approver, and it waits under Approvals on the Publish page until it is approved. A workspace can also require a review for every post, which suits client work.',
 				points: [
 					'Send a post for review',
-					'One Review page for what is waiting',
+					'One Approvals tab for what is waiting',
 					'Require a review for every post'
 				],
 				aside: {
@@ -571,7 +581,7 @@ const features = {
 							text: 'An editor writes a post and sends it for review'
 						},
 						{
-							text: 'The approver opens Review and approves it'
+							text: 'The approver opens Approvals and approves it'
 						},
 						{
 							text: 'The post goes out at its scheduled time'
@@ -614,7 +624,9 @@ const features = {
 			},
 			{
 				question: 'Where do posts waiting for approval appear?',
-				answer: ['On the Review page, which lists every post that is waiting for a decision.']
+				answer: [
+					'Under Approvals on the Publish page, which lists every post that is waiting for a decision.'
+				]
 			},
 			{
 				question: 'Which plan includes approvals?',

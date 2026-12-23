@@ -122,7 +122,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description =
     docsSocialEntries.find((entry) => entry.route === page.url)?.description ??
     page.data.description;
-  const canonical = page.url === "/" ? docsSiteUrl : `${docsSiteUrl}${page.url}`;
+  const canonical = page.url === "/" ? `${docsSiteUrl}/` : `${docsSiteUrl}${page.url}`;
   const image = docsSocialImageUrlForRoute(page.url);
   return {
     title,

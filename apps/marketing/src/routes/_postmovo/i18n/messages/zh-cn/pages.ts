@@ -37,11 +37,16 @@ const pages: typeof en = {
 				'邀请团队加入，决定谁来写、谁来审批，在一个共享工作区里，每条帖子发出前都先审核。'
 		}
 	},
+	featuresIndex: {
+		title: '社交媒体管理工具：全部功能 - PostMovo',
+		description:
+			'PostMovo 的全部功能：内容日历、灵感看板、评论收件箱、数据分析与报告、审批流程、AI 智能体和 API。'
+	},
 	// The page that lists every channel.
 	channels: {
-		title: '一个日历，定时发布到 {count} 个社交平台 - PostMovo',
+		title: '一次发布到所有社交平台：支持 {count} 个平台 - PostMovo',
 		description:
-			'在一个日历上把帖子和视频定时发布到 YouTube、TikTok、Instagram、Facebook、LinkedIn、X、Threads、Pinterest 等平台。'
+			'帖子写一次，按平台调整内容，一次定时发布到 YouTube、TikTok、Bluesky、Mastodon、Discord、Telegram 等社交平台。'
 	},
 	// One channel's page. A channel with Insights uses `descriptionWithInsights`.
 	channel: {

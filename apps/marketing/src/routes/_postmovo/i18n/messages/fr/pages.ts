@@ -34,11 +34,16 @@ const pages: typeof en = {
 				'Invitez votre équipe, choisissez qui rédige et qui valide, et relisez chaque publication avant sa mise en ligne, dans un espace de travail partagé.'
 		}
 	},
+	featuresIndex: {
+		title: 'Outil de gestion des réseaux sociaux - PostMovo',
+		description:
+			'Tout ce que fait PostMovo : calendrier éditorial, tableau d’idées, boîte de commentaires, statistiques et rapports, approbations, agents IA et API.'
+	},
 	// The page that lists every channel.
 	channels: {
-		title: 'Programmez sur {count} réseaux sociaux, un seul calendrier - PostMovo',
+		title: 'Publier sur {count} réseaux sociaux à la fois - PostMovo',
 		description:
-			'Programmez publications et vidéos sur YouTube, TikTok, Instagram, Facebook, LinkedIn, X, Threads, Pinterest et d’autres depuis un seul calendrier.'
+			'Rédigez une publication, adaptez-la à chaque réseau et programmez-la partout d’un coup : YouTube, TikTok, Bluesky, Mastodon, Discord, Telegram, etc.'
 	},
 	// One channel's page. A channel with Insights uses `descriptionWithInsights`.
 	channel: {

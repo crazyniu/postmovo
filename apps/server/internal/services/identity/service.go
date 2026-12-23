@@ -347,10 +347,7 @@ func (s *Service) Begin(ctx context.Context, input BeginInput) (*BeginResult, er
 	}
 	authorizationURL := ""
 	if supabase {
-		authorizationURL, err = s.supabaseAuthorizationURL(provider.ID, state, verifier, intent)
-		if err != nil {
-			return nil, err
-		}
+		authorizationURL = s.supabaseAuthorizationURL(provider.ID, state, verifier)
 	}
 	if _, err := s.db.NewInsert().Model(request).Exec(ctx); err != nil {
 		return nil, err

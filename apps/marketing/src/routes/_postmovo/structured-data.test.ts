@@ -1,9 +1,20 @@
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { marketingRouteManifest } from '@openpost/social-images';
+import { film } from './film';
 import { pageHead } from './i18n/head';
 import en from './i18n/messages/en/index';
 import { freeChannels, planMonthly, volumeBands } from './pricing';
-import { agents, channelList, indexablePaths, listedTopics, news, posts, topics } from './site';
+import {
+	agents,
+	channelList,
+	features,
+	indexablePaths,
+	listedTopics,
+	news,
+	posts,
+	topics
+} from './site';
 import { articleDates, structuredDataForPage } from './structured-data';
 
 function graph(path: string) {
@@ -26,9 +37,10 @@ describe('structured data', () => {
 		expect(types('/blog/topic/ai-agents')).not.toContain('BlogPosting');
 	});
 
-	test('the channel, agent and news indexes list their pages in order', () => {
+	test('the feature, channel, agent and news indexes list their pages in order', () => {
 		const list = (path: string) => graph(path).find((node) => node['@type'] === 'ItemList');
 		for (const [path, pages] of [
+			['/features', features.map((feature) => `/features/${feature.slug}`)],
 			['/channels', channelList.map((channel) => `/channels/${channel.slug}`)],
 			['/agents', agents.map((agent) => `/agents/${agent.slug}`)],
 			['/news', news.map((item) => `/news/${item.slug}`)]
@@ -103,6 +115,22 @@ describe('structured data', () => {
 		expect(
 			graph('/').find((node) => node['@id'] === 'https://postmovo.com/#webpage')
 		).toMatchObject({ url: 'https://postmovo.com' });
+	});
+
+	test('the home page names its film, whose files exist and whose length is the real one', () => {
+		const page = graph('/').find((node) => node['@id'] === 'https://postmovo.com/#webpage');
+		const node = graph('/').find((entry) => entry['@type'] === 'VideoObject');
+		expect(page).toMatchObject({ video: { '@id': node?.['@id'] } });
+		expect(node).toMatchObject({
+			name: `PostMovo in ${film.seconds} seconds`,
+			duration: `PT${film.seconds}S`,
+			contentUrl: `https://postmovo.com${film.src}`
+		});
+		for (const file of [film.src, film.srcSmall, film.preview, film.poster, film.posterSmall])
+			expect(existsSync(new URL(`../../../static${file}`, import.meta.url)), file).toBe(true);
+		const source = readFileSync(new URL('../../../film/film.js', import.meta.url), 'utf8');
+		expect(source).toContain(`LENGTH = ${film.seconds};`);
+		expect(graph('/pricing').some((entry) => entry['@type'] === 'VideoObject')).toBe(false);
 	});
 
 	test('the pricing page offers the free plan and both paid plans at their lowest rate', () => {

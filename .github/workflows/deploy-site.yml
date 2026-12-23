@@ -59,6 +59,10 @@ jobs:
         env:
           PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH: /usr/bin/google-chrome
         run: bun run test -- e2e
+      - name: Remember the live sitemaps
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        run: bun scripts/submit-indexnow.mjs snapshot "$RUNNER_TEMP/live-pages.json"
       - name: Deploy
         if: github.event_name != 'pull_request'
         env:
@@ -77,3 +81,8 @@ jobs:
           done
           echo "::error::postmovo.com still answers with ${live:-nothing} instead of $GITHUB_SHA."
           exit 1
+      # Bing, Yandex, Naver and others learn which pages changed. A refusal must not fail a deployment.
+      - name: Tell the search engines what changed
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        run: bun scripts/submit-indexnow.mjs changed "$RUNNER_TEMP/live-pages.json"

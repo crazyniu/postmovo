@@ -15,7 +15,7 @@
 
 <section class="section-pad">
 	<article class="reading-shell prose dark:prose-invert">
-		<p><strong>Effective date:</strong> December 22, 2026</p>
+		<p><strong>Effective date:</strong> December 23, 2026</p>
 		<h2>Who operates PostMovo</h2>
 		<p>
 			PostMovo is the operator and data controller for
@@ -47,6 +47,38 @@
 				<strong>Security and support.</strong> Request and error information, such as IP address, time
 				and browser or app details, helps us protect the service, diagnose issues, and respond to support
 				requests.
+			</li>
+		</ul>
+		<h2 id="cookies">Website statistics and cookies</h2>
+		<p>
+			We use Google Analytics to see how people find and use our website, our documentation and the
+			pages where you sign in, sign up, set up a workspace or pay. It tells us which pages people
+			open, which site or campaign brought them, their approximate location, and their browser and
+			device type.
+		</p>
+		<ul>
+			<li>
+				Google Analytics does not run in your workspace. It receives none of your posts, media,
+				messages or connected accounts, no data from YouTube or other Google APIs, and neither your
+				name nor your email address.
+			</li>
+			<li>
+				In the European Economic Area, the United Kingdom and Switzerland its cookies (<code
+					>_ga</code
+				>, kept for up to one year) are set only after you accept them. Elsewhere they are on until
+				you decline.
+			</li>
+			<li>
+				You can change your choice at any time with <strong>Cookies</strong> at the bottom of every page
+				of our website. If your browser sends Do Not Track or Global Privacy Control, statistics stay
+				off.
+			</li>
+			<li>
+				We do not use these statistics for advertising, and Google’s advertising features are turned
+				off. Google processes the data for us; see
+				<a href="https://policies.google.com/technologies/partner-sites"
+					>how Google uses information from sites that use its services</a
+				>.
 			</li>
 		</ul>
 		<h2>YouTube and Google user data</h2>
@@ -94,8 +126,8 @@
 		<h2>Sharing, retention and your choices</h2>
 		<p>
 			We send data necessary for requested actions to the social networks you select. Cloudflare
-			runs, delivers and protects the service, and Supabase hosts the database. Social networks
-			handle data under their own policies. Providers and networks may process data in different
+			runs, delivers and protects the service, Supabase hosts the database, and Google Analytics counts
+			visits as described above. Social networks handle data under their own policies. Providers and networks may process data in different
 			countries. We may disclose data where required by law or as permitted to address a security
 			incident.
 		</p>

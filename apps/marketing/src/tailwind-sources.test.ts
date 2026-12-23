@@ -5,6 +5,8 @@ import { expect, test } from 'vitest';
 
 const marketingSrc = dirname(fileURLToPath(import.meta.url));
 const webLib = resolve(marketingSrc, '../../web/src/lib');
+const uiLib = resolve(marketingSrc, '../../../packages/ui/src/lib');
+const componentFolders = [join(webLib, 'components'), join(uiLib, 'components')];
 const stylesheet = join(marketingSrc, 'routes/layout.css');
 const suffixes = ['', '.ts', '.js', '.svelte', '.svelte.ts', '/index.ts', '/index.js'];
 
@@ -21,6 +23,8 @@ function resolveImport(from: string, specifier: string): string | undefined {
 	if (specifier.startsWith('#lib/')) base = join(webLib, specifier.slice('#lib/'.length));
 	else if (specifier.startsWith('@openpost/web/lib/'))
 		base = join(webLib, specifier.slice('@openpost/web/lib/'.length));
+	else if (specifier.startsWith('@openpost/ui/'))
+		base = join(uiLib, specifier.slice('@openpost/ui/'.length));
 	else if (specifier.startsWith('.')) base = resolve(dirname(from), specifier);
 	else return undefined;
 	const candidates = suffixes.map((suffix) => base + suffix);
@@ -28,8 +32,8 @@ function resolveImport(from: string, specifier: string): string | undefined {
 	return candidates.find((path) => existsSync(path) && statSync(path).isFile());
 }
 
-/** Web components that marketing compiles, followed through every import. */
-function reachedWebComponents(): string[] {
+/** Web and shared components that marketing compiles, followed through every import. */
+function reachedComponents(): string[] {
 	const queue = sourceFiles(marketingSrc);
 	const seen = new Set<string>();
 	const reached = new Set<string>();
@@ -41,7 +45,10 @@ function reachedWebComponents(): string[] {
 		for (const match of source.matchAll(/(?:from\s+|import\s*\(\s*|import\s+)['"]([^'"]+)['"]/g)) {
 			const target = resolveImport(file, match[1]);
 			if (!target) continue;
-			if (target.startsWith(join(webLib, 'components')) && target.endsWith('.svelte'))
+			if (
+				componentFolders.some((folder) => target.startsWith(folder)) &&
+				target.endsWith('.svelte')
+			)
 				reached.add(target);
 			queue.push(target);
 		}
@@ -49,15 +56,16 @@ function reachedWebComponents(): string[] {
 	return [...reached].sort();
 }
 
-test('layout.css scans every web component that marketing compiles', () => {
+test('layout.css scans every web and shared component that marketing compiles', () => {
 	const scanned = [...readFileSync(stylesheet, 'utf8').matchAll(/@source\s+'([^']+)'/g)].map(
 		(match) => resolve(dirname(stylesheet), match[1])
 	);
-	const reached = reachedWebComponents();
-	expect(reached.length).toBeGreaterThan(0);
+	const reached = reachedComponents();
+	for (const folder of componentFolders)
+		expect(reached.some((component) => component.startsWith(folder))).toBe(true);
 	const missing = reached.filter(
 		(component) =>
 			!scanned.some((source) => component === source || component.startsWith(`${source}/`))
 	);
-	expect(missing.map((component) => relative(webLib, component))).toEqual([]);
+	expect(missing.map((component) => relative(dirname(stylesheet), component))).toEqual([]);
 });

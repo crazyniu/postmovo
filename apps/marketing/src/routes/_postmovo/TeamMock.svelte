@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Check from '@lucide/svelte/icons/check';
 	import { avatars } from './art';
 	import { play } from './motion';
 
@@ -13,15 +14,19 @@
 
 <div class="pm-team pm-window" aria-hidden="true" use:play>
 	<div class="pm-team-head"><b>Team</b><span>+ Invite</span></div>
-	{#each people as person, index (person.name)}
-		<div class="pm-team-row" data-active={person.active ? '' : undefined} style:--i={index}>
-			<img src={avatars[person.avatar]} alt="" width="34" height="34" loading="lazy" />
-			<div><b>{person.name}</b><span>{person.handle}</span></div>
-			<em data-role={person.role === 'Needs approval' ? 'wait' : person.role.toLowerCase()}
-				>{person.role}</em
-			>
-		</div>
-	{/each}
+	<div class="pm-team-list">
+		{#each people as person, index (person.name)}
+			<div class="pm-team-row" data-active={person.active ? '' : undefined} style:--i={index}>
+				<img src={avatars[person.avatar]} alt="" width="34" height="34" loading="lazy" />
+				<div><b>{person.name}</b><span>{person.handle}</span></div>
+				{#if person.role === 'Needs approval'}
+					<em data-role="wait"><i>{person.role}</i><i><Check />Approved</i></em>
+				{:else}
+					<em data-role={person.role.toLowerCase()}>{person.role}</em>
+				{/if}
+			</div>
+		{/each}
+	</div>
 </div>
 
 <style>
@@ -56,7 +61,55 @@
 		border: 1px solid rgb(255 255 255 / 0.06);
 		border-radius: 12px;
 		padding: 8px 10px;
-		transition: transform 0.2s;
+		transition: translate 0.8s var(--pm-ease);
+	}
+	/* The card around the sample is pointed at (`use:demo`): the list scrolls to the member whose
+	   post waits (`--pm-team-scroll`, set where the sample is cut off) and the post is approved. */
+	:global([data-on]) .pm-team-row {
+		translate: 0 var(--pm-team-scroll, 0);
+	}
+	/* Rows that scroll away stop at the list's upper edge; the wider chosen row keeps its sides. */
+	.pm-team-list {
+		display: grid;
+		gap: 8px;
+		clip-path: inset(0 -16px -80px);
+	}
+	.pm-team-row em[data-role='wait'] {
+		display: inline-grid;
+		transition:
+			background-color 0.3s 0.75s,
+			color 0.3s 0.75s;
+	}
+	.pm-team-row em i {
+		grid-area: 1 / 1;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 4px;
+		font-style: normal;
+		transition:
+			opacity 0.25s 0.75s,
+			scale 0.4s var(--pm-spring) 0.75s;
+	}
+	.pm-team-row em i :global(svg) {
+		width: 12px;
+		height: 12px;
+		stroke-width: 3;
+	}
+	.pm-team-row em i:last-child {
+		opacity: 0;
+		scale: 0.6;
+	}
+	:global([data-on]) .pm-team-row em[data-role='wait'] {
+		background: rgb(74 222 128 / 0.14);
+		color: var(--pm-ok);
+	}
+	:global([data-on]) .pm-team-row em i:first-child {
+		opacity: 0;
+	}
+	:global([data-on]) .pm-team-row em i:last-child {
+		opacity: 1;
+		scale: 1;
 	}
 	.pm-team-row[data-active] {
 		border-color: transparent;

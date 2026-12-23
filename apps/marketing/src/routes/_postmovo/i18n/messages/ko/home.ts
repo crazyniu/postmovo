@@ -4,7 +4,7 @@ import type en from '../en/home';
 // the page; keep them as they are.
 const home: typeof en = {
 	meta: {
-		title: 'PostMovo: 크리에이터와 AI 에이전트를 위한 소셜 미디어 예약 게시 도구',
+		title: '무료 SNS 예약 업로드 및 관리 툴 - PostMovo',
 		description:
 			'캘린더 하나로 게시물과 동영상을 {count}개 SNS에 예약하세요. 직접 해도 되고 ChatGPT나 Claude에 맡겨도 됩니다. 채널 {free}개까지 무료입니다.'
 	},
@@ -14,6 +14,12 @@ const home: typeof en = {
 		cta: '무료로 시작하기',
 		note: '채널 {free}개까지 무료',
 		channelsLabel: '지원 채널'
+	},
+	film: {
+		watch: '영상 보기',
+		title: '{seconds}초로 보는 PostMovo',
+		description:
+			'내레이션 없는 짧은 영상입니다. 게시물을 한 번 작성해 SNS마다 다듬고, 캘린더에서 한 주를 계획하고, AI 어시스턴트에게 맡기고, 댓글에 답하며 성과를 확인합니다.'
 	},
 	core: {
 		heading: '핵심 기능',

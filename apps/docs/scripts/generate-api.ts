@@ -40,5 +40,12 @@ await generateFiles({
       file.content = JSON.stringify({ ...meta, title: title ?? sentenceCase(meta.title) }, null, 2);
     }
   },
-  frontmatter: (title, description) => ({ title, description, full: true }),
+  // Search results and AI assistants show the description, so an operation without one gets a plain line.
+  frontmatter: (title, description) => ({
+    title,
+    description:
+      description ||
+      `${title} with the PostMovo REST API: parameters, request body, responses and code examples.`,
+    full: true,
+  }),
 });

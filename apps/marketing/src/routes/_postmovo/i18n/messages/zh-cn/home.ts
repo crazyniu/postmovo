@@ -4,7 +4,7 @@ import type en from '../en/home';
 // the page.
 const home: typeof en = {
 	meta: {
-		title: 'PostMovo：为创作者和 AI 智能体打造的社交媒体排期工具',
+		title: '免费多平台发布工具：社交媒体定时发布 - PostMovo',
 		description:
 			'在一个日历上把帖子和视频定时发布到 {count} 个社交平台，可以自己动手，也可以交给 ChatGPT 和 Claude。最多 {free} 个渠道免费。'
 	},
@@ -14,6 +14,12 @@ const home: typeof en = {
 		cta: '免费开始使用',
 		note: '最多 {free} 个渠道免费',
 		channelsLabel: '支持的渠道'
+	},
+	film: {
+		watch: '观看视频',
+		title: '{seconds} 秒看懂 PostMovo',
+		description:
+			'一支没有旁白的短片：帖子写一次，为每个平台调整，在日历上排好一周，也可以交给 AI 助手，再回复评论、看清什么有效。'
 	},
 	core: {
 		heading: '核心功能',

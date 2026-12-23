@@ -18,7 +18,9 @@ export type Block =
 	| { code: string; lang?: string }
 	| { quote: Rich }
 	| { tip: Rich }
-	| { image: string; alt: string };
+	| { image: string; alt: string }
+	// The first cell of a row names it; `rows` leaves the header row out.
+	| { table: { head: readonly Rich[]; rows: readonly (readonly Rich[])[] } };
 
 export const richText = (rich: Rich) => rich.map((part) => part.text).join('');
 

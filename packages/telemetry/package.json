@@ -7,6 +7,10 @@
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./public-site": {
+      "types": "./src/public-site.ts",
+      "default": "./src/public-site.ts"
+    },
     "./events": {
       "types": "./src/events.ts",
       "default": "./src/events.ts"

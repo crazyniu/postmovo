@@ -116,7 +116,7 @@
 			label: 'Content calendar',
 			channels: ['x', 'linkedin', 'instagram'],
 			title: 'Plan a whole week',
-			text: 'Plan a week of posts about our launch and space them out across my channels at the best open times.'
+			text: 'Plan a week of posts about our launch and space them out across my channels in the next open slots.'
 		},
 		{
 			label: 'Video',
@@ -307,7 +307,7 @@
 			</div>
 			<div class="pm-grid3">
 				{#each features as feature, index (feature.title)}
-					<div class="pm-box pm-feature pm-lift" use:reveal={{ delay: (index % 3) * 80 }}>
+					<div class="pm-box pm-feature pm-card" use:reveal={{ delay: (index % 3) * 80 }}>
 						<span class="pm-ico"><feature.icon aria-hidden="true" /></span>
 						<h3>{feature.title}</h3>
 						<p>{feature.text}</p>
@@ -428,7 +428,7 @@
 						</div>
 					{:else}
 						<a
-							class="pm-box pm-guide pm-lift"
+							class="pm-box pm-guide pm-card"
 							href="/agents/{guide.slug}"
 							use:reveal={{ delay: (index % 3) * 80 }}
 						>
@@ -746,7 +746,7 @@
 		line-height: 1.55;
 	}
 	@media (hover: hover) {
-		.pm-feature.pm-lift:hover {
+		.pm-feature.pm-card:hover {
 			border-color: var(--pm-line-strong);
 		}
 		.pm-feature:hover .pm-ico {

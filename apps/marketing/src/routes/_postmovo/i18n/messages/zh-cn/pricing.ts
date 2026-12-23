@@ -47,11 +47,11 @@ const pricing: typeof en = {
 				'日历和队列排期',
 				'每个渠道 {posts} 条定时帖子',
 				'1 个定时帖子串',
-				'灵感看板、标签和模板',
+				'{ideas} 条灵感，以及标签和模板',
 				'互动收件箱',
 				'洞察',
 				'通过 MCP 接入 AI 智能体',
-				'REST API、CLI 和 SDK',
+				'REST API、CLI 和 SDK，含 1 个 API 密钥',
 				'1 位用户'
 			],
 			cta: '免费开始使用'
@@ -63,7 +63,8 @@ const pricing: typeof en = {
 			features: [
 				'付费多少个渠道，就能连接多少个',
 				'X 渠道',
-				'定时帖子和帖子串数量不限',
+				'定时帖子、帖子串和灵感数量不限',
+				'渠道分组',
 				'1 位用户'
 			],
 			cta: '开始使用'
@@ -151,6 +152,7 @@ const pricing: typeof en = {
 				rows: {
 					mcp: '适用于 Claude、ChatGPT、Cursor 等的 MCP 服务器',
 					api: 'REST API 和 TypeScript SDK',
+					apiKeys: '每人的 API 密钥数',
 					cli: 'CLI 和 n8n 节点',
 					webhooks: 'Webhook'
 				}
@@ -202,7 +204,7 @@ const pricing: typeof en = {
 			},
 			{
 				question: '之后可以增减渠道吗？',
-				answer: ['可以。渠道随时可以连接或断开，账单会按你已连接的渠道数量计算。']
+				answer: ['可以。套餐里的渠道数量随时可以增减，价格会跟着变化。']
 			},
 			{
 				question: '包含 AI 智能体吗？',

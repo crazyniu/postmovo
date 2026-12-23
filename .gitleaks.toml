@@ -39,6 +39,13 @@ paths = ['''(?:^|/)(?:frontend|apps/web)/messages/[^/]+\.json$''']
 regexes = ['''(?:Discord\p{L}*(?: bot)?|Discord-Bot)",\s+"accounts_discord_bot_description''']
 
 [[allowlists]]
+description = "The IndexNow key is public by protocol: search engines read it from a file at the root of postmovo.com"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''(?:^|/)scripts/submit-indexnow\.mjs$''']
+regexes = ['''^0e22c10cf853900a705c6555bfe68564$''']
+
+[[allowlists]]
 description = "Vendored css-color patch contains adjacent CSS Syntax token names, not credentials"
 targetRules = ["generic-api-key"]
 condition = "AND"

@@ -14,9 +14,34 @@ test.beforeEach(async ({ context, baseURL }) => {
 test.describe("cookie choices", () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 
+  // The site measures on its own address only, so the local build answers for it here.
+  test.beforeEach(async ({ context, baseURL }) => {
+    await context.route("https://postmovo.com/**", async (route) => {
+      const url = new URL(route.request().url());
+      if (url.pathname === "/cdn-cgi/trace") return route.fulfill({ body: "loc=DE\n" });
+      return route.fulfill({
+        response: await route.fetch({ url: `${new URL(baseURL!).origin}${url.pathname}` }),
+      });
+    });
+  });
+
+  test("Google Analytics waits for a yes where the law asks for one", async ({ page, context }) => {
+    const tags: string[] = [];
+    await context.route("https://www.googletagmanager.com/**", (route) => {
+      tags.push(route.request().url());
+      return route.fulfill({ contentType: "text/javascript", body: "" });
+    });
+    await page.goto("https://postmovo.com/docs/");
+    const banner = page.getByTestId("telemetry-consent");
+    await expect(banner).toBeVisible();
+    expect(tags).toEqual([]);
+    await banner.getByRole("button", { name: "Accept", exact: true }).click();
+    await expect.poll(() => tags.length).toBe(1);
+  });
+
   test("docs cookie choices work from the keyboard and persist", async ({ page, context }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/docs/");
+    await page.goto("https://postmovo.com/docs/");
     const banner = page.getByTestId("telemetry-consent");
     await expect(banner).toBeVisible();
     const accessibility = await new AxeBuilder({ page })

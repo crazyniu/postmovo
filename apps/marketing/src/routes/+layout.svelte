@@ -10,16 +10,17 @@
 	import {
 		captureTelemetryPageView,
 		captureTelemetryEvent,
-		configureTelemetry,
-		installGlobalErrorCapture,
-		telemetryConsentCopy
+		installGlobalErrorCapture
 	} from '@openpost/telemetry';
+	import { configurePublicSiteTelemetry } from '@openpost/telemetry/public-site';
 	import { soundPreferences } from '#lib/stores/sound-preferences.svelte.ts';
+	import { consentCopy } from './_postmovo/consent';
 	import { messages } from './_postmovo/i18n';
 	import { pageHead } from './_postmovo/i18n/head';
 	import { siteLocales, splitLocalePath } from './_postmovo/i18n/locales';
 	import SiteFooter from './_postmovo/SiteFooter.svelte';
 	import SiteNav from './_postmovo/SiteNav.svelte';
+	import { cardLight } from './_postmovo/motion';
 	import { indexablePaths } from './_postmovo/site';
 	import { articleDates, articleTopics, structuredDataForPage } from './_postmovo/structured-data';
 	import TelemetryConsent from '@openpost/ui/components/telemetry-consent';
@@ -47,9 +48,9 @@
 			texts: messages()
 		})
 	);
-	// Analytics count a translated page as its English page; unknown paths stay unknown.
+	// Each language counts as its own page; unknown paths stay unknown.
 	const telemetryPath = (pathname: string) =>
-		marketingTelemetryPath(splitLocalePath(pathname).path);
+		marketingTelemetryPath(splitLocalePath(pathname).path) === '/unknown' ? '/unknown' : pathname;
 	const structuredDataJSON = $derived(JSON.stringify(structuredData).replaceAll('<', '\\u003c'));
 
 	onNavigate((navigation) => {
@@ -82,20 +83,9 @@
 
 	onMount(() => {
 		soundPreferences.initialize();
-		configureTelemetry({
-			enabled: Boolean(
-				import.meta.env.VITE_POSTHOG_PROJECT_TOKEN && import.meta.env.VITE_POSTHOG_API_HOST
-			),
-			projectToken: import.meta.env.VITE_POSTHOG_PROJECT_TOKEN,
-			apiHost: import.meta.env.VITE_POSTHOG_API_HOST,
-			uiHost: import.meta.env.VITE_POSTHOG_UI_HOST,
-			environment: import.meta.env.VITE_OPENPOST_ENVIRONMENT || 'development',
-			edition: 'public',
-			version: import.meta.env.VITE_OPENPOST_VERSION,
-			revision: import.meta.env.VITE_OPENPOST_REVISION,
-			surface: 'marketing'
-		});
+		void configurePublicSiteTelemetry('marketing');
 		const removeErrorCapture = installGlobalErrorCapture();
+		const stopCardLight = cardLight();
 		function measureCTA(event: MouseEvent) {
 			if (!(event.target instanceof Element)) return;
 			const anchor = event.target.closest('a');
@@ -122,7 +112,7 @@
 			) {
 				action = 'tool';
 				target = marketingTelemetryPath(url.pathname);
-			} else if (url.origin === 'https://github.com' && url.pathname === '/getopenpost/openpost') {
+			} else if (url.origin === 'https://github.com' && url.pathname === '/crazyniu/postmovo') {
 				action = 'github';
 				target = 'openpost_repository';
 			} else return;
@@ -136,6 +126,7 @@
 		document.addEventListener('click', measureCTA);
 		return () => {
 			removeErrorCapture();
+			stopCardLight();
 			document.removeEventListener('click', measureCTA);
 		};
 	});
@@ -228,4 +219,4 @@
 	<SiteFooter />
 </div>
 
-<TelemetryConsent {...telemetryConsentCopy} privacyHref={resolve('privacy')} />
+<TelemetryConsent {...consentCopy(head.locale.code)} privacyHref={resolve('privacy')} />

@@ -4,7 +4,7 @@ import type en from '../en/home';
 // the page.
 const home: typeof en = {
 	meta: {
-		title: 'PostMovo: agendador de redes sociais para criadores e agentes de IA',
+		title: 'Agendar posts nas redes sociais grátis - PostMovo',
 		description:
 			'Agende posts e vídeos em {count} redes sociais a partir de um só calendário, por conta própria ou pelo ChatGPT e pelo Claude. Grátis para até {free} canais.'
 	},
@@ -14,6 +14,12 @@ const home: typeof en = {
 		cta: 'Comece grátis',
 		note: 'Grátis para até {free} canais',
 		channelsLabel: 'Canais compatíveis'
+	},
+	film: {
+		watch: 'Ver o vídeo',
+		title: 'PostMovo em {seconds} segundos',
+		description:
+			'Um vídeo curto sem narração: escreva um post uma vez, ajuste para cada rede, planeje a semana no calendário, peça a um assistente de IA, responda comentários e veja o que funcionou.'
 	},
 	core: {
 		heading: 'Principais funcionalidades',

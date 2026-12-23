@@ -2,7 +2,7 @@ If you already run n8n, your workflows know when something worth posting happens
 
 ## What is worth automating, and what is not
 
-n8n is good at jobs that are the same every time. For social media, these fit well:
+n8n is good at jobs that are the same every time. [What to automate and what not](/blog/social-media-automation) draws the line. For social media, these fit well:
 
 - A new blog article becomes a draft for each channel.
 - A new release or changelog entry becomes an announcement.

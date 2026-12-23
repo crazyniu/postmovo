@@ -52,6 +52,7 @@ const shell: typeof en = {
 				text: 'URL 하나로 모든 MCP 클라이언트 연결'
 			}
 		},
+		allFeatures: '모든 기능 보기',
 		integrations: {
 			channels: '채널',
 			allChannels: '모든 채널 보기',

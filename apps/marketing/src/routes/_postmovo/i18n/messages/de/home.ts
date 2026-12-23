@@ -4,7 +4,7 @@ import type en from '../en/home';
 // the page.
 const home: typeof en = {
 	meta: {
-		title: 'PostMovo: Social-Media-Planer für Creator und KI-Agenten',
+		title: 'Kostenloses Social-Media-Planungstool - PostMovo',
 		description:
 			'Plane Beiträge und Videos für {count} soziale Netzwerke in einem Kalender, selbst oder über ChatGPT und Claude. Kostenlos für bis zu {free} Kanäle.'
 	},
@@ -14,6 +14,12 @@ const home: typeof en = {
 		cta: 'Kostenlos starten',
 		note: 'Kostenlos für bis zu {free} Kanäle',
 		channelsLabel: 'Unterstützte Kanäle'
+	},
+	film: {
+		watch: 'Video ansehen',
+		title: 'PostMovo in {seconds} Sekunden',
+		description:
+			'Ein kurzes Video ohne Sprache: einen Beitrag einmal schreiben, für jedes Netzwerk anpassen, die Woche im Kalender planen, einen KI-Assistenten bitten, Kommentare beantworten und sehen, was funktioniert hat.'
 	},
 	core: {
 		heading: 'Die wichtigsten Funktionen',

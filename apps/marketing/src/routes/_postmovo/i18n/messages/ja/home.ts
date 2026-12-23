@@ -4,7 +4,7 @@ import type en from '../en/home';
 // the page; keep them as they are.
 const home: typeof en = {
 	meta: {
-		title: 'PostMovo：クリエイターとAIエージェントのためのSNS予約投稿ツール',
+		title: 'SNS予約投稿・一括投稿ツール（無料プランあり） - PostMovo',
 		description:
 			'{count}のSNSへの投稿や動画を、1つのカレンダーからまとめて予約。自分の手でも、ChatGPTやClaude経由でも使えます。{free}チャンネルまで無料です。'
 	},
@@ -14,6 +14,12 @@ const home: typeof en = {
 		cta: '無料で始める',
 		note: '{free}チャンネルまで無料',
 		channelsLabel: '対応チャンネル'
+	},
+	film: {
+		watch: '動画を見る',
+		title: '{seconds}秒でわかるPostMovo',
+		description:
+			'ナレーションのない短い動画です。投稿を一度書き、SNSごとに調整し、カレンダーで1週間を計画。AIアシスタントにも頼めて、コメントに返信し、成果を確認できます。'
 	},
 	core: {
 		heading: '主な機能',

@@ -54,10 +54,10 @@ const channels: typeof en = {
 		]
 	},
 	page: {
-		title: 'Agendador de posts do {name} para agendar no {name}: {formats}',
-		lead: 'Agende {formatsText} no {name} em massa, deixe seu agente de IA criar os rascunhos e gerencie todos os comentários em um só painel. O PostMovo une rascunhos feitos por IA a análises de verdade, para que seu canal do {name} publique sempre na hora certa, sem você precisar ficar de olho.',
+		title: 'Agendador de posts do {name}: {formatsText}',
+		lead: 'Agende {formatsText} no {name} em massa, deixe seu agente de IA criar os rascunhos e gerencie todos os comentários em um só painel. O PostMovo une rascunhos feitos por IA a análises de verdade, para que seu canal do {name} continue ativo sem você precisar ficar de olho.',
 		leadPublish:
-			'Agende {formatsText} no {name} em massa, deixe seu agente de IA criar os rascunhos e veja tudo em um só calendário, junto com seus outros canais. Seu canal do {name} publica sempre na hora certa, sem você precisar ficar de olho.',
+			'Agende {formatsText} no {name} em massa, deixe seu agente de IA criar os rascunhos e veja tudo em um só calendário, junto com seus outros canais. Seu canal do {name} continua ativo sem você precisar ficar de olho.',
 		// The mark under the button: the channel is open, or waits for the network's approval.
 		availableNow: 'Já disponível',
 		opensWhenApproved: 'Disponível quando o {name} aprovar nosso aplicativo',
@@ -119,7 +119,7 @@ const channels: typeof en = {
 			// it does not.
 			analytics: {
 				title: 'Saiba o que funciona no {name}',
-				text: 'Veja visualizações e engajamento por post, identifique seus melhores horários de publicação e agende mais do que realmente dá resultado.'
+				text: 'Veja visualizações e engajamento por post, ordene para achar os que deram certo e agende mais posts assim.'
 			},
 			inbox: {
 				title: 'Tudo em uma só caixa de entrada',
@@ -130,10 +130,25 @@ const channels: typeof en = {
 		// answers and the text of the two posts it drafted.
 		chat: {
 			prompt:
-				'Planeje os posts da semana que vem no {name} sobre nosso cardápio de primavera e agende nos melhores horários livres.',
+				'Planeje os posts da semana que vem no {name} sobre nosso cardápio de primavera e agende nos próximos horários livres.',
 			reply: 'Escrevi cinco posts para o {name} e coloquei na sua fila, de segunda a sexta.',
 			firstPost: 'A primavera chegou, e nosso novo cardápio também 🌸',
 			secondPost: 'Bastidores: nossa primeira sessão de fotos ao nascer do sol'
+		},
+		limits: {
+			title: 'Limites de caracteres e mídia no {name}',
+			text: 'O que cabe em um post do {name}. O PostMovo confere cada post com esses limites antes do agendamento.',
+			rows: {
+				text: 'Caracteres',
+				images: 'Imagens por post',
+				video: 'Vídeo',
+				comments: 'Comentários no PostMovo',
+				insights: 'Números em Análises',
+				deletes: 'Excluir um post enviado'
+			},
+			yes: 'Sim',
+			no: 'Não',
+			all: 'Todos os limites de mídia'
 		},
 		band: {
 			title: 'Descomplique o {name}',
@@ -172,7 +187,7 @@ const channels: typeof en = {
 			analytics: {
 				question: 'Quais análises do {name} o PostMovo mostra?',
 				answer:
-					'Visualizações, engajamento e variação de seguidores do seu canal do {name} e de cada post, com os melhores horários de publicação e um relatório que você pode exportar.'
+					'Visualizações, engajamento e variação de seguidores do seu canal do {name} e de cada post, com um relatório que você pode exportar.'
 			},
 			assistant: {
 				question: 'Posso agendar posts no {name} pelo Claude ou por outro assistente de IA?',
