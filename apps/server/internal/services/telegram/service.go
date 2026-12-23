@@ -324,11 +324,13 @@ func (service *Service) saveConnection(ctx context.Context, workspaceID string, 
 	return service.db.RunInTx(ctx, &sql.TxOptions{}, func(txCtx context.Context, tx bun.Tx) error {
 		var owner models.TelegramConnection
 		err := tx.NewSelect().Model(&owner).Where("chat_id = ?", chatID).Scan(txCtx)
-		if err == nil && owner.WorkspaceID != workspaceID {
-			return ErrChatAlreadyConnected
-		}
 		if err != nil && !errors.Is(err, sql.ErrNoRows) {
 			return ErrPersistenceFailed
+		}
+		if err == nil && owner.WorkspaceID != workspaceID {
+			if err := releaseDisconnectedChat(txCtx, tx, owner); err != nil {
+				return err
+			}
 		}
 
 		account, exists, err := service.telegramAccount(txCtx, tx, workspaceID, chatID)
@@ -398,6 +400,25 @@ func (service *Service) saveConnection(ctx context.Context, workspaceID string, 
 		}
 		return nil
 	})
+}
+
+// releaseDisconnectedChat frees a chat for another workspace once the channel
+// that held it is disconnected. PostMovo fork: the record outlives the
+// disconnection, so a chat could never move.
+func releaseDisconnectedChat(ctx context.Context, tx bun.Tx, owner models.TelegramConnection) error {
+	connected, err := tx.NewSelect().Model((*models.SocialAccount)(nil)).
+		Where("id = ? AND is_active = ?", owner.SocialAccountID, true).Exists(ctx)
+	if err != nil {
+		return ErrPersistenceFailed
+	}
+	if connected {
+		return ErrChatAlreadyConnected
+	}
+	if _, err := tx.NewDelete().Model((*models.TelegramConnection)(nil)).
+		Where("social_account_id = ?", owner.SocialAccountID).Exec(ctx); err != nil {
+		return ErrPersistenceFailed
+	}
+	return nil
 }
 
 func (service *Service) telegramAccount(ctx context.Context, db bun.IDB, workspaceID, chatID string) (models.SocialAccount, bool, error) {

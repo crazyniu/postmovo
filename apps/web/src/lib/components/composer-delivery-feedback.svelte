@@ -44,7 +44,9 @@
 			? m.postmovo_result_problems({ count: problems, total: renditions.length })
 			: summary.pending
 				? m.theme_editor_publishing()
-				: m.activity_status_published()
+				: summary.handed
+					? m.publication_delivery_awaiting_user()
+					: m.activity_status_published()
 	);
 </script>
 

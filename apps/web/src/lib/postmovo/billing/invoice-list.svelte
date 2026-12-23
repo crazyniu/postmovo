@@ -11,10 +11,11 @@
 	import { showToast } from '#lib/toast.ts';
 	import { formatSmallestUnit, invoicesQueryOptions, invoiceURL, openLink } from './checkout.ts';
 
-	let { workspaceId, subscribed }: { workspaceId: string; subscribed: boolean } = $props();
+	// A subscription that has ended keeps its invoices.
+	let { workspaceId, available }: { workspaceId: string; available: boolean } = $props();
 	const invoices = createQuery(() => ({
 		...invoicesQueryOptions(workspaceId),
-		enabled: subscribed
+		enabled: available
 	}));
 	const list = $derived(invoices.data ?? []);
 	const day = $derived(new Intl.DateTimeFormat(getLocaleTag(), { dateStyle: 'medium' }));
@@ -28,7 +29,7 @@
 	}
 </script>
 
-{#if subscribed && invoices.isPending}
+{#if available && invoices.isPending}
 	<Skeleton class="mt-3 h-24 rounded-xl" />
 {:else if invoices.isError && invoices.data === undefined}
 	<InlineNotice tone="error" message={m.postmovo_billing_invoices_failed()} class="mt-3">

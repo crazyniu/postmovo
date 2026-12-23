@@ -1,12 +1,16 @@
 <script lang="ts">
-	import { onDestroy } from 'svelte';
+	// PostMovo fork: two steps instead of a chat ID nobody knows. The dialog
+	// watches the command and closes once the channel is connected.
+	import { onMount } from 'svelte';
 	import { client } from '#lib/api/client.ts';
 	import type { components } from '#lib/api/types.js';
 	import { m } from '#lib/paraglide/messages.js';
+	import { showToast } from '#lib/toast.ts';
 	import * as Dialog from '@openpost/ui/components/dialog';
 	import { Button } from '@openpost/ui/components/button';
 	import { Input } from '@openpost/ui/components/input';
-	import { Label } from '@openpost/ui/components/label';
+	import { ProtectedIcon } from '@openpost/ui/themes/icons/index';
+	import CopyButton from '#lib/components/copy-button.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 
 	let {
@@ -18,22 +22,36 @@
 		onClose: () => void;
 		onRefresh: () => Promise<void>;
 	} = $props();
-	let chatID = $state('');
-	let pending = $state(false);
-	let error = $state('');
+
+	const pollEvery = 2000;
+	const failures: Record<string, () => string> = {
+		bot_not_admin: m.accounts_telegram_failed_permission,
+		bot_cannot_post: m.accounts_telegram_failed_permission,
+		connected_elsewhere: m.accounts_telegram_failed_elsewhere
+	};
+
 	let command = $state<components['schemas']['IssueTelegramConnectionCodeResponse'] | null>(null);
+	let error = $state('');
 	let disposed = false;
-	onDestroy(() => {
-		disposed = true;
+	let timer: ReturnType<typeof setTimeout> | undefined;
+
+	const botURL = $derived(`https://t.me/${encodeURIComponent(command?.bot_username ?? '')}`);
+
+	onMount(() => {
+		void issue();
+		return () => {
+			disposed = true;
+			clearTimeout(timer);
+		};
 	});
 
-	async function issueCommand() {
-		if (pending) return;
-		pending = true;
+	async function issue() {
+		clearTimeout(timer);
 		error = '';
+		command = null;
 		try {
 			const { data, error: failure } = await client.POST('/accounts/telegram/connection-code', {
-				body: { workspace_id: workspaceID, expected_chat_id: chatID.trim() }
+				body: { workspace_id: workspaceID }
 			});
 			if (disposed) return;
 			if (failure || !data) {
@@ -41,11 +59,34 @@
 				return;
 			}
 			command = data;
+			watch(data);
 		} catch {
 			if (!disposed) error = m.accounts_connect_failed();
-		} finally {
-			if (!disposed) pending = false;
 		}
+	}
+
+	function watch(issued: components['schemas']['IssueTelegramConnectionCodeResponse']) {
+		timer = setTimeout(() => void check(issued), pollEvery);
+	}
+
+	async function check(issued: components['schemas']['IssueTelegramConnectionCodeResponse']) {
+		const { data } = await client
+			.GET('/accounts/telegram/connection-code/{id}', { params: { path: { id: issued.id } } })
+			.catch(() => ({ data: undefined }));
+		if (disposed || command?.id !== issued.id) return;
+		if (data?.state === 'connected') {
+			await onRefresh();
+			if (disposed) return;
+			showToast(m.accounts_telegram_connected(), 'success');
+			onClose();
+			return;
+		}
+		if (data?.state === 'failed') {
+			error = (failures[data.reason ?? ''] ?? m.accounts_connect_failed)();
+			return;
+		}
+		if (new Date(issued.expires_at).getTime() <= Date.now()) return void issue();
+		watch(issued);
 	}
 </script>
 
@@ -55,89 +96,66 @@
 		if (!open) onClose();
 	}}
 >
-	<Dialog.Content class="sm:max-w-lg">
+	<Dialog.Content class="sm:max-w-md">
 		<Dialog.Header>
 			<Dialog.Title>{m.accounts_telegram_title()}</Dialog.Title>
-			<Dialog.Description>{m.accounts_telegram_description()}</Dialog.Description>
 		</Dialog.Header>
-		{#if command}
-			<div class="min-w-0 space-y-4" aria-live="polite">
-				<p class="text-sm">
-					{m.accounts_telegram_add_bot() + ' '}
-					<a
-						class="underline"
-						href={`https://t.me/${encodeURIComponent(command.bot_username)}`}
-						target="_blank"
-						rel="noopener noreferrer">@{command.bot_username}</a
-					>
-				</p>
-				<div class="space-y-2">
-					<Label for="telegram-command">{m.accounts_telegram_command()}</Label>
-					<Input
-						id="telegram-command"
-						value={command.code}
-						readonly
-						autocomplete="off"
-						spellcheck="false"
-						onfocus={(event) => event.currentTarget.select()}
-					/>
-					<p class="text-sm text-muted-foreground">
-						{m.accounts_telegram_send_command()}
+		{#if error}
+			<InlineNotice tone="error" message={error}>
+				{#snippet actions()}
+					<Button variant="outline" size="sm" onclick={issue}>{m.common_retry()}</Button>
+				{/snippet}
+			</InlineNotice>
+		{:else if command}
+			<ol class="min-w-0 list-decimal space-y-5 ps-5 text-sm marker:font-medium">
+				<li class="space-y-2">
+					<p class="font-medium">
+						{m.accounts_telegram_step_add({ bot: `@${command.bot_username}` })}
 					</p>
-					<p class="text-sm text-muted-foreground">
-						{m.accounts_telegram_expires() + ' '}
-						<time datetime={command.expires_at}
-							>{new Date(command.expires_at).toLocaleTimeString()}</time
-						>
-					</p>
-				</div>
-				<Button
-					class="min-h-11 w-full sm:min-h-9"
-					onclick={async () => {
-						await onRefresh();
-						if (!disposed) onClose();
-					}}>{m.accounts_telegram_reload()}</Button
-				>
-			</div>
-		{:else}
-			<form
-				class="space-y-4"
-				onsubmit={(event) => {
-					event.preventDefault();
-					void issueCommand();
-				}}
-			>
-				<div class="space-y-2">
-					<Label for="telegram-chat-id">{m.accounts_telegram_chat_id()}</Label>
-					<Input
-						id="telegram-chat-id"
-						aria-describedby="telegram-chat-id-help"
-						bind:value={chatID}
-						pattern="-?[1-9][0-9]*"
-						maxlength={20}
-						required
-						autocomplete="off"
-						spellcheck="false"
-						placeholder="-1001234567890"
-					/>
-					<p id="telegram-chat-id-help" class="text-sm text-muted-foreground">
-						{m.accounts_telegram_chat_id_help() + ' '}
-						<a
-							class="underline"
-							href="https://web.telegram.org/a/"
+					<div class="flex flex-wrap gap-2">
+						<Button
+							variant="outline"
+							href={`${botURL}?startchannel&admin=post_messages+edit_messages+delete_messages`}
 							target="_blank"
-							rel="noopener noreferrer">Telegram Web A</a
+							rel="noopener noreferrer">{m.accounts_telegram_add_channel()}</Button
 						>
-					</p>
-				</div>
-				{#if error}<InlineNotice tone="error" message={error} />{/if}
-				<Dialog.Footer>
-					<Button variant="outline" type="button" onclick={onClose}>{m.common_cancel()}</Button>
-					<Button class="min-h-11 sm:min-h-9" type="submit" disabled={pending}
-						>{pending ? m.common_loading() : m.accounts_telegram_generate()}</Button
-					>
-				</Dialog.Footer>
-			</form>
+						<Button
+							variant="outline"
+							href={`${botURL}?startgroup&admin=delete_messages`}
+							target="_blank"
+							rel="noopener noreferrer">{m.accounts_telegram_add_group()}</Button
+						>
+					</div>
+				</li>
+				<li class="space-y-2">
+					<p class="font-medium">{m.accounts_telegram_step_post()}</p>
+					<div class="flex gap-2">
+						<Input
+							class="min-w-0 flex-1"
+							aria-label={m.accounts_telegram_command()}
+							value={command.code}
+							readonly
+							spellcheck="false"
+							onfocus={(event) => event.currentTarget.select()}
+						/>
+						<CopyButton
+							value={command.code}
+							scopeKey={command.id}
+							errorMessage={m.interaction_copy_failed()}
+						/>
+					</div>
+					<p class="text-muted-foreground">{m.accounts_telegram_delete_command()}</p>
+				</li>
+			</ol>
+			<p class="flex items-center gap-2 text-sm text-muted-foreground" role="status">
+				<ProtectedIcon icon="loading" class="size-4 animate-spin motion-reduce:animate-none" />
+				{m.accounts_telegram_waiting()}
+			</p>
+		{:else}
+			<p class="flex items-center gap-2 text-sm text-muted-foreground" role="status">
+				<ProtectedIcon icon="loading" class="size-4 animate-spin motion-reduce:animate-none" />
+				{m.common_loading()}
+			</p>
 		{/if}
 	</Dialog.Content>
 </Dialog.Root>
