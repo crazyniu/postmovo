@@ -160,29 +160,3 @@ const clients = {
 } as const;
 export const clientIconSrc = (icon: string): string =>
 	Object.entries(clients).find(([key]) => key === icon)?.[1] ?? clients.claude;
-
-// Portraits of the blog's pen names (postmovoAuthors): generated pictures, not real people.
-const authors = {
-	'maya-lindqvist': '/assets/marketing/postmovo/authors/maya-lindqvist.webp',
-	'daniel-okafor': '/assets/marketing/postmovo/authors/daniel-okafor.webp',
-	'sofia-marchetti': '/assets/marketing/postmovo/authors/sofia-marchetti.webp',
-	'kenji-watanabe': '/assets/marketing/postmovo/authors/kenji-watanabe.webp',
-	'priya-nair': '/assets/marketing/postmovo/authors/priya-nair.webp',
-	'lucas-ferreira': '/assets/marketing/postmovo/authors/lucas-ferreira.webp',
-	'hannah-becker': '/assets/marketing/postmovo/authors/hannah-becker.webp',
-	'omar-haddad': '/assets/marketing/postmovo/authors/omar-haddad.webp',
-	'chloe-tremblay': '/assets/marketing/postmovo/authors/chloe-tremblay.webp',
-	'tomasz-kowalski': '/assets/marketing/postmovo/authors/tomasz-kowalski.webp',
-	'aisha-rahman': '/assets/marketing/postmovo/authors/aisha-rahman.webp',
-	'ethan-brooks': '/assets/marketing/postmovo/authors/ethan-brooks.webp',
-	'mei-lin-chen': '/assets/marketing/postmovo/authors/mei-lin-chen.webp',
-	'mateo-alvarez': '/assets/marketing/postmovo/authors/mateo-alvarez.webp',
-	'nora-eriksen': '/assets/marketing/postmovo/authors/nora-eriksen.webp',
-	'kwame-mensah': '/assets/marketing/postmovo/authors/kwame-mensah.webp',
-	'elena-petrova': '/assets/marketing/postmovo/authors/elena-petrova.webp',
-	'arjun-mehta': '/assets/marketing/postmovo/authors/arjun-mehta.webp',
-	'zoe-papadakis': '/assets/marketing/postmovo/authors/zoe-papadakis.webp',
-	'liam-oconnor': '/assets/marketing/postmovo/authors/liam-oconnor.webp'
-} as const;
-export const authorSrc = (slug: string): string =>
-	Object.entries(authors).find(([key]) => key === slug)?.[1] ?? authors['maya-lindqvist'];

@@ -5,5 +5,5 @@
 </script>
 
 {#key data.channel.slug}
-	<ChannelPage channel={data.channel} texts={data.texts} />
+	<ChannelPage channel={data.channel} texts={data.texts} guides={data.guides} />
 {/key}

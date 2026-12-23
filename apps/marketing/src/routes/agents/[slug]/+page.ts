@@ -9,8 +9,8 @@ export function entries() {
 	return marketingPrerenderEntries('/agents');
 }
 
-export const load: PageLoad = ({ params }) => {
+export const load: PageLoad = ({ params, data }) => {
 	const agent = postmovoAgents.find((candidate) => candidate.slug === params.slug);
 	if (!agent) error(404, 'Not found');
-	return { agent };
+	return { ...data, agent };
 };

@@ -113,5 +113,5 @@ export const articleCoverSizes = '(min-width: 1001px) 608px, 94vw';
 export function coverSources(cover: string) {
 	const src = coverSrc(cover);
 	const narrow = Object.entries(narrowCovers).find(([key]) => src.endsWith(`/${key}.webp`))?.[1];
-	return { src, srcset: narrow ? `${narrow} 640w, ${src} 1280w` : undefined };
+	return { src, narrow, srcset: narrow ? `${narrow} 640w, ${src} 1280w` : undefined };
 }

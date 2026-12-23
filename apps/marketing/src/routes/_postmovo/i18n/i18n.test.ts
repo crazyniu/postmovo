@@ -1,9 +1,11 @@
 import { describe, expect, test } from 'vitest';
 import { marketingRouteManifest } from '@openpost/social-images';
+import { postmovoTextWidth } from '@openpost/social-images/postmovo-site';
 import { GET } from '../../sitemap.xml/+server';
 import { channelList, features, indexablePaths, publicPaths } from '../site';
 import { structuredDataForPage } from '../structured-data';
 import { alternatesFor, pageHead, pageMeta } from './head';
+import { loadMessages } from './load';
 import {
 	isLocaleCode,
 	localePath,
@@ -124,6 +126,19 @@ describe('document head', () => {
 			expect(meta).toEqual({ title: entry(path).title, description: entry(path).description });
 			expect(`${meta.title} ${meta.description}`).not.toMatch(/[{}]/u);
 		}
+	});
+
+	test('a search result shows every title and description whole, in every language', async () => {
+		const tooLong: string[] = [];
+		for (const { code } of siteLocales) {
+			const texts = await loadMessages(code);
+			for (const path of localizedPaths) {
+				const { title, description } = pageMeta(path, texts);
+				if (postmovoTextWidth(title) > 60) tooLong.push(`${code} ${path}: ${title}`);
+				if (postmovoTextWidth(description) > 160) tooLong.push(`${code} ${path}: ${description}`);
+			}
+		}
+		expect(tooLong).toEqual([]);
 	});
 
 	// The catalogue also feeds the menus' fallbacks, the social cards and llms.txt.

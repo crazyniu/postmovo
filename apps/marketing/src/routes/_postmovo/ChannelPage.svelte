@@ -21,10 +21,12 @@
 	import Doodle from './Doodle.svelte';
 	import Faq, { type FaqItem } from './Faq.svelte';
 	import InboxMock from './InboxMock.svelte';
+	import RelatedPosts from './RelatedPosts.svelte';
 	import ShowRow from './ShowRow.svelte';
 	import TeamMock from './TeamMock.svelte';
 	import { avatars, media } from './art';
 	import { channelLimits, videoLimit } from './channel-limits';
+	import type { PostCardData } from './content/cards';
 	import { currentLocale, fill, listNames, messages } from './i18n';
 	import { channelFormats } from './i18n/head';
 	import { siteLocale } from './i18n/locales';
@@ -42,7 +44,16 @@
 
 	// One channel's page. Every channel uses this template: `texts` is its words in the page's
 	// language (`i18n/messages/*/channels.ts`), with the channel filled in.
-	let { channel, texts }: { channel: PostmovoChannel; texts: ChannelsMessages['page'] } = $props();
+	// `guides` are blog articles, which exist in English only, so translated pages pass none.
+	let {
+		channel,
+		texts,
+		guides = []
+	}: {
+		channel: PostmovoChannel;
+		texts: ChannelsMessages['page'];
+		guides?: readonly PostCardData[];
+	} = $props();
 	const name = $derived(channelName(channel));
 	const crossTargets = $derived(
 		channelList.filter((other) => other.slug !== channel.slug).slice(0, 4)
@@ -299,6 +310,8 @@
 			</dl>
 		</div>
 	</section>
+
+	<RelatedPosts id="pm-cguides-title" title="Guides for your {name} posts" cards={guides} />
 
 	<CtaBand title={say(texts.band.title)} text={say(texts.band.text)} />
 

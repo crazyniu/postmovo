@@ -49,8 +49,7 @@
 
 	const words = $derived(query.toLowerCase().split(/\s+/).filter(Boolean));
 	const matches = (card: PostCardData) => {
-		const text =
-			`${card.title} ${card.summary} ${card.topic?.name ?? ''} ${card.author.name}`.toLowerCase();
+		const text = `${card.title} ${card.summary} ${card.topic?.name ?? ''}`.toLowerCase();
 		return words.every((word) => text.includes(word));
 	};
 	const searching = $derived(words.length > 0);

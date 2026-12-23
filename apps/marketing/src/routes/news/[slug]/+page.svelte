@@ -14,7 +14,6 @@
 		summary={data.item.summary}
 		cover={data.item.cover}
 		minutes={data.minutes}
-		author={data.author}
 		blocks={data.blocks}
 		related={data.related}
 	/>

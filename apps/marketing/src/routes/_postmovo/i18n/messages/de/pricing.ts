@@ -8,7 +8,7 @@ const pricing: typeof en = {
 	meta: {
 		title: 'PostMovo-Preise: kostenlos für {free} Kanäle, ab {price} pro Kanal',
 		description:
-			'PostMovo ist für bis zu {free} Kanäle kostenlos. Essentials kostet ab {essentials} und Team ab {team} pro Kanal und Monat bei jährlicher Abrechnung, und jeder weitere Kanal kostet weniger.'
+			'PostMovo ist für bis zu {free} Kanäle kostenlos. Essentials ab {essentials}, Team ab {team} pro Kanal und Monat bei jährlicher Zahlung; weitere Kanäle kosten weniger.'
 	},
 	// One sentence other pages quote when they mention the price.
 	line: 'PostMovo ist für bis zu {free} Kanäle kostenlos. Bezahlte Tarife gibt es ab {price} pro Kanal und Monat bei jährlicher Abrechnung.',

@@ -211,3 +211,91 @@ export function postmovoDocsEntry(entry) {
     description: postmovoDocsText(entry.description),
   };
 }
+
+// What search engines show for a page. In the docs' own sidebar "Tags" says enough; in a list of
+// results from many sites it does not, and an example and its API page may not share one title.
+const searchTitles = {
+  "/": "PostMovo docs: guides, API, CLI and MCP",
+  "/api-reference": "Social media API reference",
+  "/api-reference/analytics/export-analytics": "Export analytics as CSV, Excel or JSON (API)",
+  "/api-reference/analytics/get-analytics-overview": "Get content analytics (API)",
+  "/api-reference/channels/list-accounts": "List connected channels (API)",
+  "/api-reference/channels/lookup-account-mentions": "Find an account to mention (API)",
+  "/api-reference/comments/get-engagement-item": "Read a comment and its thread (API)",
+  "/api-reference/comments/mark-engagement-read": "Mark all comments read (API)",
+  "/api-reference/ideas/create-idea-group": "Add an Ideas column (API)",
+  "/api-reference/ideas/create-scratchpad-draft": "Create a draft from an idea (API)",
+  "/api-reference/ideas/create-scratchpad-item": "Save an idea (API)",
+  "/api-reference/ideas/delete-idea-group": "Delete an Ideas column (API)",
+  "/api-reference/ideas/delete-scratchpad-item": "Delete an idea (API)",
+  "/api-reference/ideas/get-idea-board": "Read the Ideas board (API)",
+  "/api-reference/ideas/get-scratchpad-item": "Get an idea (API)",
+  "/api-reference/ideas/list-scratchpad": "List and search ideas (API)",
+  "/api-reference/ideas/place-ideas": "Order the ideas of a column (API)",
+  "/api-reference/ideas/update-idea-group": "Rename an Ideas column (API)",
+  "/api-reference/ideas/update-scratchpad-item": "Update an idea (API)",
+  "/api-reference/media/complete-media-upload-session": "Complete a media upload (API)",
+  "/api-reference/media/delete-media": "Move media to Trash (API)",
+  "/api-reference/media/get-media-usage": "List posts that use a file (API)",
+  "/api-reference/media/prepare-media-image": "Fit an image to a channel (API)",
+  "/api-reference/media/sign-media-upload-session-parts": "Sign multipart upload URLs (API)",
+  "/api-reference/posts/retry-failed-publication-renditions": "Retry every failed channel (API)",
+  "/api-reference/tags/delete-tag": "Delete a tag (API)",
+  "/api-reference/tags/list-tag-assignments": "List what carries which tags (API)",
+  "/api-reference/tags/list-tags": "List tags with their counts (API)",
+  "/api-reference/webhooks/resend-webhook-delivery": "Resend a webhook delivery (API)",
+  "/automate/analytics": "Read social media metrics with the API",
+  "/automate/character-limits": "Character limits of every network",
+  "/automate/comments": "Read and answer comments with the API",
+  "/automate/ideas": "Save post ideas with the API",
+  "/automate/pagination": "Page through API lists",
+  "/automate/queue": "Queues and posting times in the API",
+  "/automate/tags": "Tag posts and ideas with the API",
+  "/examples": "Social media API examples",
+  "/guides": "Guides to scheduling social media",
+  "/guides/media-limits": "Image and video limits of every network",
+  "/guides/notifications": "Choose your PostMovo notifications",
+  "/guides/settings": "Find a setting in PostMovo",
+  "/guides/troubleshooting": "Fix a failed post, channel or upload",
+  "/mcp/other-ai-tools": "Connect any other AI tool over MCP",
+};
+
+/** The page title search results and link previews show. The page's own heading stays short. */
+export function postmovoDocsSearchTitle(route, title) {
+  const chosen = searchTitles[route];
+  if (chosen) return chosen;
+  if (/^\/api-reference\/.+\/./u.test(route)) return `${title} (API)`;
+  if (/^\/examples\/./u.test(route)) return `${title}: API example`;
+  return title;
+}
+
+const searchDescriptions = {
+  "/automate/cli/reference":
+    "Every command and flag of the PostMovo CLI, with what each one does: sign in, list channels, write, schedule and publish posts, and read results.",
+  "/guides/media-limits":
+    "How large an image or video may be on each social network PostMovo posts to, which file types it takes, and what happens when a file is too big.",
+  "/mcp/mcp-guide/tool-reference":
+    "Every tool of the PostMovo MCP server, what it does and the access it needs: read channels and posts, write drafts, schedule, publish and reply.",
+};
+/** Search results cut a description off after about this many letters. */
+const descriptionLimit = 160;
+const apiReferenceEnding =
+  "Parameters, request body, responses and code examples for the PostMovo REST API.";
+
+/** The description search results show: a short or long one of the API reference is evened out. */
+export function postmovoDocsSearchDescription(route, description) {
+  const chosen = searchDescriptions[route];
+  if (chosen) return chosen;
+  const text = String(description ?? "")
+    .replace(/\s+/gu, " ")
+    .trim();
+  if (!route.startsWith("/api-reference/")) return text;
+  let kept = "";
+  for (const sentence of text.match(/[^.;]+(?:[.;](?=\s|$)|\.(?=\S)|;|$)/gu) ?? []) {
+    if ((kept + sentence).trimEnd().length > descriptionLimit) break;
+    kept += sentence;
+  }
+  kept = kept.trim().replace(/;$/u, ".");
+  const longer = `${kept} ${apiReferenceEnding}`;
+  return longer.length <= descriptionLimit && !kept.includes("REST API") ? longer : kept || text;
+}

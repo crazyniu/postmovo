@@ -22,7 +22,7 @@ const pages: typeof en = {
 		community: {
 			title: 'Social-Media-Posteingang für Kommentare - PostMovo',
 			description:
-				'Lies und beantworte Kommentare aus deinen Kanälen in einem Posteingang, mit gespeicherten Antworten für wiederkehrende Fragen, damit keine Frage tagelang wartet.'
+				'Lies und beantworte Kommentare aus deinen Kanälen in einem Posteingang, mit gespeicherten Antworten für häufige Fragen, damit keine tagelang wartet.'
 		},
 		insights: {
 			title: 'Social-Media-Analysen und Berichte - PostMovo',
@@ -49,10 +49,11 @@ const pages: typeof en = {
 	// One channel's page. A channel with Insights uses `descriptionWithInsights`.
 	channel: {
 		title: 'Planer für {name}: {formats} - PostMovo',
+		titleShort: 'Kostenloser Planer für {name} - PostMovo',
 		description:
 			'Plane {formatsText} für {name} in einem Kalender und lass sie von deinem KI-Agenten entwerfen. Bis zu {free} Kanäle kostenlos.',
 		descriptionWithInsights:
-			'Plane {formatsText} für {name} in einem Kalender, lass deinen KI-Agenten sie entwerfen und sieh in den Analysen, was ankam. {free} Kanäle kostenlos.'
+			'Plane {formatsText} für {name} in einem Kalender, mit Entwürfen deines KI-Agenten, und sieh, was ankam. {free} Kanäle kostenlos.'
 	},
 	// What each channel publishes. `title` stands alone as a label or ends a heading; `text` sits
 	// inside a sentence ("Plane Videos und Shorts für YouTube gebündelt ein").

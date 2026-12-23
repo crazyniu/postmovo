@@ -5,7 +5,13 @@ import {
   docsSocialEntries,
   docsSocialImageUrlForRoute,
 } from "@openpost/social-images";
+import {
+  postmovoDocsSearchDescription,
+  postmovoDocsSearchTitle,
+} from "@openpost/social-images/postmovo-docs";
+import { changedDay } from "@/lib/changed-days";
 import { source } from "@/lib/source";
+import { documentationStructuredData } from "@/lib/structured-data";
 import { openapi } from "@/lib/openapi";
 import { operationDocument } from "@/lib/api-document";
 import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/layouts/notebook/page";
@@ -28,6 +34,18 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 
 type Props = { params: Promise<{ slug?: string[] }> };
+
+/** The words search engines and link previews get for a page. */
+function searchTexts(page: NonNullable<ReturnType<typeof source.getPage>>) {
+  const description =
+    docsSocialEntries.find((entry) => entry.route === page.url)?.description ??
+    page.data.description;
+  return {
+    title: postmovoDocsSearchTitle(page.url, page.data.title),
+    description: postmovoDocsSearchDescription(page.url, description),
+  };
+}
+
 export default async function Page({ params }: Props) {
   const { slug } = await params;
   const page = source.getPage(slug);
@@ -38,6 +56,11 @@ export default async function Page({ params }: Props) {
   const help = documentationHelp(page.url);
   const group = isHome ? undefined : postmovoPageGroup(source.getPageTree(), page.url);
   const markdownUrl = `/${page.path.replace(/\.mdx?$/, ".md")}`;
+  const structuredData = documentationStructuredData({
+    route: page.url,
+    ...searchTexts(page),
+    changed: changedDay(page.path),
+  });
   const closing = (
     <>
       <PageFeedback
@@ -63,6 +86,13 @@ export default async function Page({ params }: Props) {
       slots={{ toc: { provider: TOCProvider, main: TOC, popover: ContentsPopover } }}
       tabIndex={-1}
     >
+      <script
+        type="application/ld+json"
+        // A closing tag inside a text would end the element, so `<` is written as its escape.
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData).replaceAll("<", "\\u003c"),
+        }}
+      />
       {isHome ? (
         <HomeHero title={page.data.title} description={page.data.description} />
       ) : (
@@ -118,10 +148,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = source.getPage((await params).slug);
   if (!page) notFound();
-  const title = page.data.title;
-  const description =
-    docsSocialEntries.find((entry) => entry.route === page.url)?.description ??
-    page.data.description;
+  const { title, description } = searchTexts(page);
   const canonical = page.url === "/" ? `${docsSiteUrl}/` : `${docsSiteUrl}${page.url}`;
   const image = docsSocialImageUrlForRoute(page.url);
   return {

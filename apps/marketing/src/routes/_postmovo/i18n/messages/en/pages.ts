@@ -56,6 +56,8 @@ const pages = {
 	// One channel's page. A channel with Insights uses `descriptionWithInsights`.
 	channel: {
 		title: '{name} scheduler: {formats} - PostMovo',
+		// Takes the place of `title` when a channel's name and formats make that too long.
+		titleShort: 'Free {name} scheduler - PostMovo',
 		description:
 			'Schedule {name} {formatsText} from one calendar and let your AI agent draft them for you. Free for up to {free} channels.',
 		descriptionWithInsights:

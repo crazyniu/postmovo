@@ -9,6 +9,7 @@ const docsRoot = path.resolve(scriptDir, "..");
 const dist = path.join(docsRoot, "out");
 const problems = [];
 const imageUrls = new Set();
+const titles = new Map();
 
 async function walkHtml(directory) {
   const files = [];
@@ -48,6 +49,14 @@ for (const file of files) {
     problems.push(`${outputPath}: a catalogue page must remain indexable`);
   }
   checkedPages += 1;
+  // PostMovo: no two pages share a title, and each one describes itself to search engines.
+  if (titles.has(documentTitle)) {
+    problems.push(`${outputPath}: has the title of ${titles.get(documentTitle)}`);
+  }
+  titles.set(documentTitle, outputPath);
+  if (!html.includes('<script type="application/ld+json">')) {
+    problems.push(`${outputPath}: missing structured data`);
+  }
   const imageUrl = docsSocialImageUrlForRoute(route);
   imageUrls.add(imageUrl);
   const openGraphTitle = html.match(/property="og:title" content="([^"]+)"/u)?.[1];

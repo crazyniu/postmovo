@@ -9,7 +9,9 @@
 	import Faq from './Faq.svelte';
 	import IdeasMock from './IdeasMock.svelte';
 	import InboxMock from './InboxMock.svelte';
+	import RelatedPosts from './RelatedPosts.svelte';
 	import TeamMock from './TeamMock.svelte';
+	import type { PostCardData } from './content/cards';
 	import type { FeatureContent, FeaturePageTexts } from './content/features';
 	import { fill, localize, messages, named } from './i18n';
 	import { play, reveal } from './motion';
@@ -19,11 +21,18 @@
 	// One product area: what it does, the channels it works with, the other areas and its FAQ.
 	// Every feature page uses this template. `content` is the feature's own words and `texts` the
 	// words all feature pages share, both in the page's language (`i18n/messages/*/features.ts`).
+	// `guides` are blog articles, which exist in English only, so translated pages pass none.
 	let {
 		feature,
 		content,
-		texts
-	}: { feature: PostmovoFeature; content: FeatureContent; texts: FeaturePageTexts } = $props();
+		texts,
+		guides = []
+	}: {
+		feature: PostmovoFeature;
+		content: FeatureContent;
+		texts: FeaturePageTexts;
+		guides?: readonly PostCardData[];
+	} = $props();
 
 	// Feature names and their one-line descriptions are the menu's.
 	const menu = $derived(messages().shell.nav.features);
@@ -185,6 +194,8 @@
 			</ul>
 		</div>
 	</section>
+
+	<RelatedPosts id="pm-fguides-title" title="Guides from the blog" cards={guides} />
 
 	<section class="pm-section pm-section--tight">
 		<div class="pm-wrap">

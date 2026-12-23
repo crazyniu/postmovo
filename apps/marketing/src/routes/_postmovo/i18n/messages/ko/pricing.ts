@@ -9,7 +9,7 @@ const pricing: typeof en = {
 	meta: {
 		title: 'PostMovo 요금제: 채널 {free}개까지 무료, 이후 채널당 {price}부터',
 		description:
-			'PostMovo는 채널 {free}개까지 무료입니다. 연간 결제 기준으로 Essentials는 채널당 월 {essentials}부터, Team은 채널당 월 {team}부터이며, 채널이 늘수록 추가 채널의 요금은 더 저렴해집니다.'
+			'PostMovo는 채널 {free}개까지 무료입니다. 연간 결제 시 Essentials는 채널당 월 {essentials}부터, Team은 월 {team}부터이며, 채널이 늘수록 추가 요금은 저렴해집니다.'
 	},
 	// One sentence other pages quote when they mention the price.
 	line: 'PostMovo는 채널 {free}개까지 무료입니다. 유료 플랜은 연간 결제 기준 채널당 월 {price}부터입니다.',

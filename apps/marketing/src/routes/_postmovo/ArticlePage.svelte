@@ -2,21 +2,19 @@
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import ChevronsRight from '@lucide/svelte/icons/chevrons-right';
 	import ArticleBody from './ArticleBody.svelte';
-	import AuthorAvatar from './AuthorAvatar.svelte';
 	import BlogNav from './BlogNav.svelte';
-	import PostCard from './PostCard.svelte';
+	import RelatedPosts from './RelatedPosts.svelte';
 	import ShareRail from './ShareRail.svelte';
 	import TopicCloud from './TopicCloud.svelte';
 	import TopicPill from './TopicPill.svelte';
 	import { articleCoverSizes, coverSources } from './cover-sources';
 	import { headingId, richText, type Block } from './content/blocks';
 	import type { PostCardData } from './content/cards';
-	import { reveal } from './motion';
 	import { freeChannels } from './pricing';
 	import { channelList, formatShortDate, signupUrl, topicPath } from './site';
 
 	// One blog post or news update: a header with the cover beside it, the article with a share
-	// rail, the author, a sign-up note, related articles and, on the blog, every topic.
+	// rail, who publishes it, a sign-up note, related articles and, on the blog, every topic.
 	let {
 		section,
 		topic,
@@ -26,7 +24,6 @@
 		summary,
 		cover,
 		minutes,
-		author,
 		blocks,
 		related,
 		blog = false
@@ -39,7 +36,6 @@
 		summary: string;
 		cover: string;
 		minutes: number;
-		author: { slug: string; name: string };
 		blocks: readonly Block[];
 		related: readonly PostCardData[];
 		blog?: boolean;
@@ -82,22 +78,28 @@
 					<p class="pm-art-lead pm-enter" style:--i={1}>{summary}</p>
 					<span class="pm-art-read pm-enter" style:--i={2}>{minutes} minute read</span>
 					<div class="pm-art-by pm-enter" style:--i={2}>
-						<AuthorAvatar author={author.slug} size={52} />
-						<span>{author.name}</span>
+						<img src="/assets/brand/logo-dark.svg" alt="" width="36" height="36" />
+						<span>PostMovo</span>
 					</div>
 				</div>
-				<!-- The page's largest picture: fetched first, never lazily. -->
-				<img
-					class="pm-art-cover"
-					src={coverImage.src}
-					srcset={coverImage.srcset}
-					sizes={articleCoverSizes}
-					alt={title}
-					width="1280"
-					height="720"
-					loading="eager"
-					fetchpriority="high"
-				/>
+				<!-- The page's largest picture: fetched first, never lazily. A phone's dense screen would
+				     ask for the wide file, four times the weight for a drawing that looks the same there. -->
+				<picture>
+					{#if coverImage.narrow}
+						<source media="(max-width: 640px)" srcset={coverImage.narrow} />
+					{/if}
+					<img
+						class="pm-art-cover"
+						src={coverImage.src}
+						srcset={coverImage.srcset}
+						sizes={articleCoverSizes}
+						alt={title}
+						width="1280"
+						height="720"
+						loading="eager"
+						fetchpriority="high"
+					/>
+				</picture>
 			</div>
 		</header>
 
@@ -118,12 +120,13 @@
 					<ArticleBody {blocks} />
 				</div>
 				<div class="pm-art-author">
-					<AuthorAvatar author={author.slug} size={76} />
+					<img src="/assets/brand/logo-dark.svg" alt="" width="56" height="56" />
 					<div>
-						<b>{author.name}</b>
+						<b>PostMovo</b>
 						<p>
-							{author.name} is a pen name of the PostMovo team. We build PostMovo, the social media scheduler
-							your AI agent can drive.
+							We make PostMovo, the social media scheduler your AI agent can drive, and publish
+							these guides ourselves. Something wrong or out of date? <a href="/contact">Tell us</a
+							>.
 						</p>
 					</div>
 				</div>
@@ -141,18 +144,7 @@
 		</div>
 	</article>
 
-	{#if related.length}
-		<section class="pm-art-related" aria-labelledby="pm-art-related-title">
-			<div class="pm-wrap">
-				<h2 id="pm-art-related-title" use:reveal>Related articles</h2>
-				<ul>
-					{#each related as card, index (card.href)}
-						<li use:reveal={{ delay: (index % 3) * 90 }}><PostCard {card} /></li>
-					{/each}
-				</ul>
-			</div>
-		</section>
-	{/if}
+	<RelatedPosts id="pm-art-related-title" title="Related articles" cards={related} />
 
 	{#if blog}<TopicCloud />{/if}
 </div>
@@ -314,9 +306,16 @@
 		font-family: var(--pm-font-display);
 		font-size: 20px;
 	}
+	.pm-art-author img {
+		flex: none;
+	}
 	.pm-art-author p {
 		margin-top: 4px;
 		color: var(--pm-muted);
+	}
+	.pm-art-author a {
+		color: #c4a1ff;
+		text-underline-offset: 3px;
 	}
 	.pm-art-try {
 		display: grid;
@@ -340,23 +339,6 @@
 		margin-top: 8px;
 	}
 
-	.pm-art-related {
-		padding-block: 60px 70px;
-	}
-	.pm-art-related h2 {
-		margin-bottom: 28px;
-		font-size: clamp(28px, 3vw, 38px);
-		letter-spacing: -0.02em;
-	}
-	.pm-art-related ul {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 20px;
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-
 	@media (max-width: 1000px) {
 		.pm-art-hero {
 			padding-block: 36px 44px;
@@ -373,14 +355,8 @@
 		.pm-art-rail {
 			position: static;
 		}
-		.pm-art-related ul {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
 	}
 	@media (max-width: 640px) {
-		.pm-art-related ul {
-			grid-template-columns: minmax(0, 1fr);
-		}
 		.pm-art-author {
 			flex-direction: column;
 			align-items: flex-start;

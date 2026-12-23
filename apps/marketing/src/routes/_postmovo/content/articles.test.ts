@@ -1,9 +1,21 @@
 import { describe, expect, test } from 'vitest';
-import { postmovoNews, postmovoPosts, postmovoTopics } from '@openpost/social-images/postmovo-site';
-import { articleFileSlugs, blogBody, newsBody, readMinutes } from './articles';
+import {
+	postmovoNewsPlan,
+	postmovoPostPlan,
+	postmovoPosts,
+	postmovoPublished,
+	postmovoTopics
+} from '@openpost/social-images/postmovo-site';
+import { articleFileSlugs, blogBody, newsBody, readMinutes, unlinkWaiting } from './articles';
 import { headingId } from './blocks';
 import { relatedBlogCards } from './cards';
 import { parseArticle } from './markdown';
+
+const articleSources = import.meta.glob<string>('./{blog,news}/*.md', {
+	query: '?raw',
+	import: 'default',
+	eager: true
+});
 
 describe('article Markdown files', () => {
 	// Parses every article, which takes seconds on a busy machine.
@@ -12,15 +24,64 @@ describe('article Markdown files', () => {
 		{ timeout: 30_000 },
 		() => {
 			expect([...articleFileSlugs.blog].sort()).toEqual(
-				postmovoPosts.map((post) => post.slug).sort()
+				postmovoPostPlan.map((post) => post.slug).sort()
 			);
 			expect([...articleFileSlugs.news].sort()).toEqual(
-				postmovoNews.map((item) => item.slug).sort()
+				postmovoNewsPlan.map((item) => item.slug).sort()
 			);
-			for (const post of postmovoPosts) expect(blogBody(post.slug)?.length).toBeGreaterThan(0);
-			for (const item of postmovoNews) expect(newsBody(item.slug)?.length).toBeGreaterThan(0);
+			for (const post of postmovoPostPlan) expect(blogBody(post.slug)?.length).toBeGreaterThan(0);
+			for (const item of postmovoNewsPlan) expect(newsBody(item.slug)?.length).toBeGreaterThan(0);
 		}
 	);
+
+	test('an article comes out on its day, newest first, and keeps the order given within a day', () => {
+		const plan = [
+			{ slug: 'later', date: '2027-01-06' },
+			{ slug: 'first', date: '2027-01-02' },
+			{ slug: 'same-day-a', date: '2027-01-04' },
+			{ slug: 'same-day-b', date: '2027-01-04' }
+		];
+		const slugs = (day: string) => postmovoPublished(plan, day).map((item) => item.slug);
+		expect(slugs('2027-01-01')).toEqual([]);
+		expect(slugs('2027-01-03')).toEqual(['first']);
+		expect(slugs('2027-01-04')).toEqual(['same-day-a', 'same-day-b', 'first']);
+		expect(slugs('2027-01-06')).toEqual(['later', 'same-day-a', 'same-day-b', 'first']);
+	});
+
+	test('a link to an article that is not out yet stays plain words', () => {
+		const waiting = (path: string) => path === '/blog/waiting';
+		expect(
+			unlinkWaiting(
+				'See [this](/blog/waiting), [that](https://postmovo.com/blog/waiting#part) and [these](/blog/out).',
+				waiting
+			)
+		).toBe('See this, that and [these](/blog/out).');
+	});
+
+	test('every date is a real day, and no day after the first batch brings more than two posts', () => {
+		const perDay = new Map<string, number>();
+		for (const { slug, date } of [...postmovoPostPlan, ...postmovoNewsPlan]) {
+			expect(new Date(`${date}T00:00:00Z`).toISOString().slice(0, 10), slug).toBe(date);
+		}
+		for (const { date } of postmovoPostPlan) perDay.set(date, (perDay.get(date) ?? 0) + 1);
+		expect([...perDay].filter(([day, count]) => day > '2026-12-23' && count > 2)).toEqual([]);
+	});
+
+	test('every link to an article names one in the catalogue', () => {
+		const known = new Set([
+			...postmovoPostPlan.map((post) => `/blog/${post.slug}`),
+			...postmovoNewsPlan.map((item) => `/news/${item.slug}`)
+		]);
+		const links = Object.values(articleSources).flatMap((markdown) =>
+			[...markdown.matchAll(/\]\((?:https:\/\/postmovo\.com)?(\/(?:blog|news)\/[^)#\s]+)/gu)].map(
+				([, path]) => path
+			)
+		);
+		expect(links.length).toBeGreaterThan(300);
+		expect(links.filter((path) => !known.has(path) && !path.startsWith('/blog/topic/'))).toEqual(
+			[]
+		);
+	});
 
 	test('parses the supported subset with inline formatting and tips', () => {
 		const blocks = parseArticle(
@@ -67,7 +128,7 @@ describe('article Markdown files', () => {
 
 	test('every post names at least one topic, and only catalogued ones', () => {
 		const known = new Set(postmovoTopics.map((topic) => topic.slug));
-		for (const post of postmovoPosts) {
+		for (const post of postmovoPostPlan) {
 			expect(post.topics.length, post.slug).toBeGreaterThan(0);
 			expect(
 				post.topics.filter((topic) => !known.has(topic)),

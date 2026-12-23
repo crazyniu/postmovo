@@ -28,7 +28,7 @@ const pages: typeof en = {
 		insights: {
 			title: 'Estadísticas e informes de redes sociales - PostMovo',
 			description:
-				'Mira visualizaciones, interacción, seguidores y tiempo de visualización de tus canales, ordena las publicaciones para ver cuáles funcionaron y exporta un informe en PDF o Markdown.'
+				'Mira visualizaciones, interacción, seguidores y tiempo de visualización de tus canales, descubre qué publicaciones funcionaron y exporta un informe en PDF.'
 		},
 		collaborate: {
 			title: 'Colaboración y aprobaciones en redes sociales - PostMovo',
@@ -50,10 +50,11 @@ const pages: typeof en = {
 	// One channel's page. A channel with Insights uses `descriptionWithInsights`.
 	channel: {
 		title: 'Programador de {name}: {formats} - PostMovo',
+		titleShort: 'Programador de {name} gratis - PostMovo',
 		description:
 			'Programa {formatsText} de {name} desde un solo calendario y deja los borradores a tu agente de IA. Gratis hasta {free} canales.',
 		descriptionWithInsights:
-			'Programa {formatsText} de {name} desde un solo calendario, deja los borradores a tu agente de IA y mira qué funcionó en Estadísticas. Gratis hasta {free} canales.'
+			'Programa {formatsText} de {name} en un solo calendario, con tu agente de IA, y mira qué funciona. Gratis hasta {free} canales.'
 	},
 	// What each channel publishes. `title` stands alone as a label or follows a colon; `text` sits
 	// inside a sentence ("Programa videos y Shorts de YouTube en bloque"). Reels, Shorts and Pines

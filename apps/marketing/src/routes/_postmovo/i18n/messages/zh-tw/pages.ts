@@ -49,6 +49,7 @@ const pages: typeof en = {
 	// One channel's page. A channel with Insights uses `descriptionWithInsights`.
 	channel: {
 		title: '{name} 排程工具：{formats} - PostMovo',
+		titleShort: '免費的 {name} 排程工具 - PostMovo',
 		description:
 			'用一個行事曆排程 {name} {formatsText}，並讓 AI 代理幫你起草。最多 {free} 個頻道免費。',
 		descriptionWithInsights:
