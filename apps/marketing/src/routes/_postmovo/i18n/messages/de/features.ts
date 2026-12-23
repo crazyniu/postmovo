@@ -602,10 +602,10 @@ const features: typeof en = {
 			},
 			{
 				title: 'Agenten entwerfen, Menschen entscheiden',
-				body: 'Ein über MCP verbundener KI-Agent kann Beiträge für das Team vorbereiten. Gib ihm Lesezugriff oder Vollzugriff und prüfe, was er schreibt, bevor etwas veröffentlicht wird.',
+				body: 'Ein über MCP verbundener KI-Agent kann Beiträge für das Team vorbereiten. Erlaube ihm einen Workspace oder alle und prüfe, was er schreibt, bevor etwas veröffentlicht wird.',
 				points: [
 					'KI-Agenten über MCP',
-					'Lesezugriff oder Vollzugriff',
+					'Ein Workspace oder alle',
 					'Prüfung vor dem Veröffentlichen'
 				],
 				aside: {

@@ -276,4 +276,9 @@ describe('translations', () => {
 			}
 		}
 	});
+
+	test('every channel page has facts of its own', () => {
+		const slugs = channelList.map((channel) => channel.slug).sort();
+		expect(Object.keys(enChannels.page.networks).sort()).toEqual(slugs);
+	});
 });

@@ -27,7 +27,7 @@
 	import { avatars, media } from './art';
 	import { channelLimits, videoLimit } from './channel-limits';
 	import type { PostCardData } from './content/cards';
-	import { currentLocale, fill, listNames, messages } from './i18n';
+	import { currentLocale, fill, listNames, messages, named } from './i18n';
 	import { channelFormats } from './i18n/head';
 	import { siteLocale } from './i18n/locales';
 	import type { ChannelsMessages } from './i18n/messages/en/channels';
@@ -95,17 +95,24 @@
 		const has = (value: boolean | undefined) => (value ? yes : no);
 		return [
 			{ icon: Type, label: rows.text, value: amount(own?.text ?? 0) },
-			{ icon: Images, label: rows.images, value: own?.images ? amount(own.images) : no },
+			{
+				icon: Images,
+				label: rows.images,
+				value: own?.images ? amount(own.images.most) : no,
+				files: own?.images?.files
+			},
 			{
 				icon: Clapperboard,
 				label: rows.video,
-				value: own?.video ? videoLimit(own.video, lang) || yes : no
+				value: own?.video ? videoLimit(own.video, lang) || yes : no,
+				files: own?.video?.files
 			},
 			{ icon: MessageCircle, label: rows.comments, value: has(channel.community) },
 			{ icon: ChartColumn, label: rows.insights, value: has(channel.insights) },
 			{ icon: Trash2, label: rows.deletes, value: has(own?.deletes) }
 		];
 	});
+	const network = $derived(named(texts.networks, channel.slug));
 	const lastRow = $derived(channel.insights ? texts.rows.analytics : texts.rows.inbox);
 
 	const faqs: FaqItem[] = $derived(
@@ -125,7 +132,10 @@
 			...(channel.insights ? [texts.faq.analytics] : []),
 			texts.faq.assistant,
 			texts.faq.api
-		].map((item) => ({ question: say(item.question), answer: [say(item.answer)] }))
+		].map((item) => ({
+			question: say(item.question),
+			answer: [say(item.answer), ...(item === texts.faq.setup && network ? [network.connect] : [])]
+		}))
 	);
 </script>
 
@@ -296,6 +306,7 @@
 			<div class="pm-climits-copy">
 				<h2 id="pm-climits-title">{say(texts.limits.title)}</h2>
 				<p>{say(texts.limits.text)}</p>
+				{#if network}<p>{network.rule}</p>{/if}
 				<a class="pm-link" href={docsLinks.mediaLimits}
 					>{texts.limits.all}<ArrowRight aria-hidden="true" /></a
 				>
@@ -304,7 +315,9 @@
 				{#each limits as limit (limit.label)}
 					<div>
 						<dt><limit.icon aria-hidden="true" />{limit.label}</dt>
-						<dd data-off={limit.value === texts.limits.no ? '' : undefined}>{limit.value}</dd>
+						<dd data-off={limit.value === texts.limits.no ? '' : undefined}>
+							{limit.value}{#if limit.files}<small>{limit.files}</small>{/if}
+						</dd>
 					</div>
 				{/each}
 			</dl>
@@ -731,6 +744,13 @@
 		font-weight: 700;
 		line-height: 1.15;
 		letter-spacing: -0.015em;
+	}
+	.pm-climits-grid dd small {
+		display: block;
+		margin-top: 6px;
+		color: var(--pm-muted);
+		font: 500 12.5px/1.35 var(--pm-font);
+		letter-spacing: 0;
 	}
 	.pm-climits-grid dd[data-off] {
 		color: var(--pm-faint);

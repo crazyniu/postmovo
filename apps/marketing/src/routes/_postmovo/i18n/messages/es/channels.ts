@@ -154,6 +154,125 @@ const channels: typeof en = {
 			no: 'No',
 			all: 'Todos los límites de archivos'
 		},
+		networks: {
+			facebook: {
+				connect: 'Inicia sesión con Facebook y elige una página que administres.',
+				rule: 'Una publicación admite varias fotos o un vídeo. Una historia lleva una sola foto o un solo vídeo.'
+			},
+			instagram: {
+				connect:
+					'Necesitas una cuenta de empresa o de creador. Inicia sesión con Instagram, o con Facebook si la cuenta está vinculada a una página.',
+				rule: 'Un carrusel puede mezclar fotos y vídeos. Una historia se publica sin texto.'
+			},
+			threads: {
+				connect: 'Inicia sesión con tu cuenta de Threads.',
+				rule: 'Un emoji cuenta como más de un carácter, y un texto más largo puede salir como hilo.'
+			},
+			linkedin: {
+				connect:
+					'Inicia sesión con LinkedIn y publica en tu perfil o en una página que administres.',
+				rule: 'Además de imágenes y vídeo, una publicación puede llevar un documento PDF, Word o PowerPoint. Las demás publicaciones de un hilo aparecen como comentarios.'
+			},
+			bluesky: {
+				connect:
+					'Escribe tu usuario y una contraseña de aplicación, que se crea en Bluesky en Settings › Privacy and security › App passwords.',
+				rule: 'Una publicación lleva imágenes o un vídeo, no ambas cosas. Un GIF animado se publica como vídeo.'
+			},
+			x: {
+				connect: 'Inicia sesión con X. Para publicar en X hace falta un plan de pago de PostMovo.',
+				rule: 'Todos los enlaces cuentan lo mismo, sea cual sea su longitud. Las cuentas X Premium pueden escribir textos mucho más largos.'
+			},
+			tiktok: {
+				connect: 'Inicia sesión con una cuenta personal o de empresa de TikTok.',
+				rule: 'Una publicación es un vídeo o un grupo de fotos, nunca solo texto.'
+			},
+			youtube: {
+				connect: 'Inicia sesión con Google y elige el canal.',
+				rule: 'Cada subida es un vídeo con título. Los vídeos cortos, verticales o cuadrados, salen como Shorts.'
+			},
+			googlebusiness: {
+				connect:
+					'Inicia sesión con la cuenta de Google que administra el perfil y elige la ubicación.',
+				rule: 'Una novedad también puede ser una oferta o un evento. Google revisa cada una antes de mostrarla.'
+			},
+			pinterest: {
+				connect: 'Conecta una cuenta de empresa de Pinterest.',
+				rule: 'Cada Pin va a uno de tus tableros, y un Pin de vídeo necesita una portada.'
+			},
+			mastodon: {
+				connect: 'Escribe la dirección de tu servidor e inicia sesión allí.',
+				rule: 'Todos los enlaces cuentan lo mismo, sea cual sea su longitud. Tu servidor puede tener sus propios límites.'
+			},
+			discord: {
+				connect:
+					'Añade el bot de PostMovo a un servidor que administres o pega la dirección de un webhook.',
+				rule: 'Aquí PostMovo solo envía mensajes; las respuestas se quedan en Discord.'
+			},
+			telegram: {
+				connect:
+					'Añade el bot de PostMovo a tu canal o grupo como administrador con permiso para publicar y envía allí un comando.',
+				rule: 'El texto que acompaña a una imagen o un vídeo tiene un límite menor. Lo que no cabe sigue en un segundo mensaje.'
+			},
+			tumblr: {
+				connect:
+					'Inicia sesión con Tumblr. Se publica en tu blog principal, salvo que elijas otro.',
+				rule: 'Una publicación lleva imágenes o un vídeo.'
+			},
+			wordpress: {
+				connect:
+					'Escribe la dirección de tu sitio, tu usuario y una contraseña de aplicación creada en Users › Profile.',
+				rule: 'Una entrada necesita título. El Markdown se convierte en títulos, listas y enlaces.'
+			},
+			devto: {
+				connect: 'Pega una clave de API de Settings › Extensions en DEV.',
+				rule: 'Un artículo necesita título y puede llevar etiquetas. La portada es un enlace a una imagen.'
+			},
+			hashnode: {
+				connect: 'Pega tu token de acceso. El blog necesita Hashnode Pro.',
+				rule: 'Un artículo necesita título y se publica en el blog que elijas.'
+			},
+			nostr: {
+				connect: 'Escribe tu clave privada. PostMovo la guarda cifrada.',
+				rule: 'Un relay puede tener un límite propio más corto.'
+			},
+			twitch: {
+				connect: 'Inicia sesión con Twitch. PostMovo escribe en el chat de tu propio canal.',
+				rule: 'Un mensaje es una línea de texto, sin imágenes.'
+			},
+			kick: {
+				connect: 'Inicia sesión con Kick. PostMovo escribe en el chat de tu propio canal.',
+				rule: 'Un mensaje es una línea de texto, sin imágenes.'
+			},
+			dribbble: {
+				connect: 'Inicia sesión con Dribbble. Tu cuenta debe tener permiso para subir shots.',
+				rule: 'Un shot es una imagen en 4:3 con título y puede llevar etiquetas.'
+			},
+			whop: {
+				connect: 'Pega una clave de API del panel para desarrolladores de Whop.',
+				rule: 'Cada publicación va al foro que elijas.'
+			},
+			listmonk: {
+				connect: 'Escribe la dirección de tu servidor y un usuario de API de Admin › Users.',
+				rule: 'Una campaña necesita un asunto y una lista.'
+			},
+			pixelfed: {
+				connect: 'Escribe la dirección de tu servidor e inicia sesión allí.',
+				rule: 'Una publicación es una foto o un álbum. Tu servidor puede tener sus propios límites.'
+			},
+			peertube: {
+				connect:
+					'Escribe la dirección de tu servidor, tu usuario y tu contraseña. PostMovo no guarda la contraseña.',
+				rule: 'Un vídeo necesita título y canal. Aparece cuando tu servidor termina de procesarlo.'
+			},
+			lemmy: {
+				connect: 'Escribe la dirección de tu servidor, tu usuario y tu contraseña.',
+				rule: 'Cada publicación necesita un título y una comunidad, cuyas normas se aplican. Lleva texto, un enlace o una imagen.'
+			},
+			piefed: {
+				connect: 'Escribe la dirección de tu servidor, tu usuario y tu contraseña.',
+				rule: 'Cada publicación necesita un título y una comunidad, cuyas normas se aplican. Lleva texto, un enlace o una imagen.'
+			}
+		},
 		band: {
 			title: '{name} sin complicaciones',
 			text: 'Redacta con antelación un mes de publicaciones para {name} y prográmalas para que salgan en el momento justo. Así te queda más tiempo para lo que te gusta.'

@@ -149,6 +149,119 @@ const channels: typeof en = {
 			no: '不支援',
 			all: '所有媒體限制'
 		},
+		networks: {
+			facebook: {
+				connect: '用 Facebook 登入，選擇你管理的粉絲專頁。',
+				rule: '一則貼文可以放多張相片或一部影片；限時動態只能放一張相片或一部影片。'
+			},
+			instagram: {
+				connect:
+					'需要商業或創作者帳號。用 Instagram 登入；帳號已連結粉絲專頁的話，也可以透過 Facebook 登入。',
+				rule: '輪播可以混合相片和影片。限時動態發佈時不帶說明文字。'
+			},
+			threads: {
+				connect: '用你的 Threads 帳號登入。',
+				rule: '一個表情符號會算成不只一個字元；較長的文字可以拆成串文發佈。'
+			},
+			linkedin: {
+				connect: '用 LinkedIn 登入，發佈到你的個人檔案或你管理的專頁。',
+				rule: '除了圖片和影片，貼文也能附上 PDF、Word 或 PowerPoint 文件。串文的後續貼文會以留言顯示。'
+			},
+			bluesky: {
+				connect:
+					'輸入你的帳號代碼和應用程式密碼；密碼在 Bluesky 的 Settings › Privacy and security › App passwords 建立。',
+				rule: '一則貼文只能放圖片或一部影片，不能兩者都放。GIF 動圖會以影片發佈。'
+			},
+			x: {
+				connect: '用 X 登入。發佈到 X 需要 PostMovo 付費方案。',
+				rule: '每個連結不論多長，都算相同的字數。X Premium 帳號可以寫長得多的貼文。'
+			},
+			tiktok: {
+				connect: '用 TikTok 個人或商業帳號登入。',
+				rule: '一則貼文是一部影片或一組相片，不能只有文字。'
+			},
+			youtube: {
+				connect: '用 Google 登入，選擇頻道。',
+				rule: '每次上傳一部影片，並附上標題。較短的直式或方形影片會以 Shorts 發佈。'
+			},
+			googlebusiness: {
+				connect: '用管理商家檔案的 Google 帳號登入，選擇地點。',
+				rule: '最新動態也可以是優惠或活動。Google 會先審查每一則，之後才會顯示。'
+			},
+			pinterest: {
+				connect: '連結 Pinterest 商業帳號。',
+				rule: '每個 Pin 都會放進你的一個圖版；影片 Pin 需要封面圖片。'
+			},
+			mastodon: {
+				connect: '輸入你的伺服器網址，並在那裡登入。',
+				rule: '每個連結不論多長，都算相同的字數。你的伺服器可以另訂限制。'
+			},
+			discord: {
+				connect: '把 PostMovo 機器人加入你管理的伺服器，或貼上 Webhook 網址。',
+				rule: 'PostMovo 在這裡只負責發送訊息，回覆會留在 Discord。'
+			},
+			telegram: {
+				connect:
+					'把 PostMovo 機器人加入你的頻道或群組，設為可以發文的管理員，再到那裡傳送一個指令。',
+				rule: '圖片或影片下方的文字上限較短，放不下的部分會以第二則訊息送出。'
+			},
+			tumblr: {
+				connect: '用 Tumblr 登入。除非另外選擇，貼文會發佈到你的主要部落格。',
+				rule: '一則貼文可以放圖片或一部影片。'
+			},
+			wordpress: {
+				connect: '輸入網站網址、使用者名稱，以及在 Users › Profile 建立的應用程式密碼。',
+				rule: '文章需要標題。Markdown 會轉成標題、清單和連結。'
+			},
+			devto: {
+				connect: '貼上 DEV 的 Settings › Extensions 裡的 API 金鑰。',
+				rule: '文章需要標題，可以加標籤。封面是圖片的連結。'
+			},
+			hashnode: {
+				connect: '貼上你的存取權杖。部落格需要 Hashnode Pro。',
+				rule: '文章需要標題，並發佈到你選擇的部落格。'
+			},
+			nostr: {
+				connect: '輸入你的私鑰，PostMovo 會加密保存。',
+				rule: '中繼站可以另訂更短的上限。'
+			},
+			twitch: {
+				connect: '用 Twitch 登入。PostMovo 會在你自己頻道的聊天室發言。',
+				rule: '一則訊息是一行文字，不能附圖片。'
+			},
+			kick: {
+				connect: '用 Kick 登入。PostMovo 會在你自己頻道的聊天室發言。',
+				rule: '一則訊息是一行文字，不能附圖片。'
+			},
+			dribbble: {
+				connect: '用 Dribbble 登入。你的帳號必須有上傳作品的權限。',
+				rule: '一件作品是一張 4:3 的圖片加上標題，也可以加標籤。'
+			},
+			whop: {
+				connect: '貼上 Whop 開發者後台的 API 金鑰。',
+				rule: '每則貼文都會發佈到你選擇的論壇。'
+			},
+			listmonk: {
+				connect: '輸入伺服器網址，以及在 Admin › Users 建立的 API 使用者。',
+				rule: '一封電子報需要主旨和收件清單。'
+			},
+			pixelfed: {
+				connect: '輸入你的伺服器網址，並在那裡登入。',
+				rule: '一則貼文是一張相片或一本相簿。你的伺服器可以另訂限制。'
+			},
+			peertube: {
+				connect: '輸入伺服器網址、使用者名稱和密碼。PostMovo 不會保存密碼。',
+				rule: '影片需要標題和頻道，等伺服器處理完成後就會顯示。'
+			},
+			lemmy: {
+				connect: '輸入伺服器網址、使用者名稱和密碼。',
+				rule: '每則貼文都需要標題和社群，並遵守該社群的規則。內容可以是文字、連結或一張圖片。'
+			},
+			piefed: {
+				connect: '輸入伺服器網址、使用者名稱和密碼。',
+				rule: '每則貼文都需要標題和社群，並遵守該社群的規則。內容可以是文字、連結或一張圖片。'
+			}
+		},
 		band: {
 			title: '輕鬆經營 {name}',
 			text: '提前起草一整個月的 {name} 貼文，排好在對的時間上線，把更多時間留給你喜歡的事。'

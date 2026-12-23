@@ -66,7 +66,7 @@ const home: typeof en = {
 	assistant: {
 		eyebrow: 'MCP · API · 에이전트',
 		title: '[AI 어시스턴트]에서 계획하고 게시하세요',
-		text: 'PostMovo를 ChatGPT나 Claude에 연결하고 대화로 게시를 관리하세요. 연결할 때 읽기 전용과 전체 액세스 중에서 선택할 수 있습니다.',
+		text: 'PostMovo를 ChatGPT나 Claude에 연결하고 대화로 게시를 관리하세요. 연결할 때 워크스페이스 하나만 허용할지 모두 허용할지 선택합니다.',
 		askLabel: '질문:',
 		ask: '“이번 달에 성과가 가장 좋았던 게시물은?” 어시스턴트가 PostMovo에서 수치를 읽어 옵니다.',
 		planLabel: '계획:',
@@ -126,7 +126,7 @@ const home: typeof en = {
 			{
 				question: 'ChatGPT나 Claude 같은 AI 어시스턴트가 PostMovo로 게시할 수 있나요?',
 				answer: [
-					'네. 어시스턴트에 MCP URL({mcpUrl}) 하나를 추가하고 PostMovo에 로그인한 뒤 읽기 전용 또는 전체 액세스를 선택하세요. 그러면 어시스턴트가 채널 목록을 확인하고, 게시물 초안을 쓰고, 예약하고, 성과를 알려 줍니다.'
+					'네. 어시스턴트에 MCP URL({mcpUrl}) 하나를 추가하고 PostMovo에 로그인한 뒤 워크스페이스 하나 또는 전체에 대한 액세스를 허용하세요. 그러면 어시스턴트가 채널 목록을 확인하고, 게시물 초안을 쓰고, 예약하고, 성과를 알려 줍니다.'
 				]
 			},
 			{

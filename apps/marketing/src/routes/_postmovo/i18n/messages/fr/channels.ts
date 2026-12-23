@@ -147,6 +147,127 @@ const channels: typeof en = {
 			no: 'Non',
 			all: 'Toutes les limites de médias'
 		},
+		networks: {
+			facebook: {
+				connect: 'Connectez-vous avec Facebook et choisissez une Page que vous gérez.',
+				rule: 'Une publication contient plusieurs photos ou une vidéo. Une story contient une seule photo ou vidéo.'
+			},
+			instagram: {
+				connect:
+					'Il faut un compte professionnel ou créateur. Connectez-vous avec Instagram, ou avec Facebook si le compte est lié à une Page.',
+				rule: 'Un carrousel peut mêler photos et vidéos. Une story est publiée sans légende.'
+			},
+			threads: {
+				connect: 'Connectez-vous avec votre compte Threads.',
+				rule: 'Un emoji compte pour plus d’un caractère, et un texte plus long peut partir sous forme de fil.'
+			},
+			linkedin: {
+				connect:
+					'Connectez-vous avec LinkedIn et publiez sur votre profil ou sur une Page que vous gérez.',
+				rule: 'En plus des images et de la vidéo, une publication peut contenir un document PDF, Word ou PowerPoint. Les publications suivantes d’un fil apparaissent en commentaires.'
+			},
+			bluesky: {
+				connect:
+					'Saisissez votre identifiant et un mot de passe d’application, à créer dans Bluesky sous Settings › Privacy and security › App passwords.',
+				rule: 'Une publication contient soit des images, soit une vidéo. Un GIF animé est publié comme une vidéo.'
+			},
+			x: {
+				connect: 'Connectez-vous avec X. Publier sur X demande un forfait PostMovo payant.',
+				rule: 'Chaque lien compte autant, quelle que soit sa longueur. Les comptes X Premium peuvent écrire des textes bien plus longs.'
+			},
+			tiktok: {
+				connect: 'Connectez-vous avec un compte TikTok personnel ou professionnel.',
+				rule: 'Une publication est une vidéo ou une série de photos, jamais du texte seul.'
+			},
+			youtube: {
+				connect: 'Connectez-vous avec Google et choisissez la chaîne.',
+				rule: 'Chaque envoi est une vidéo avec un titre. Les vidéos courtes, verticales ou carrées, sortent en Shorts.'
+			},
+			googlebusiness: {
+				connect:
+					'Connectez-vous avec le compte Google qui gère la fiche et choisissez l’établissement.',
+				rule: 'Une actualité peut aussi être une offre ou un événement. Google examine chacune avant de l’afficher.'
+			},
+			pinterest: {
+				connect: 'Connectez un compte professionnel Pinterest.',
+				rule: 'Chaque épingle va dans l’un de vos tableaux, et une épingle vidéo a besoin d’une image de couverture.'
+			},
+			mastodon: {
+				connect: 'Saisissez l’adresse de votre serveur et connectez-vous-y.',
+				rule: 'Chaque lien compte autant, quelle que soit sa longueur. Votre serveur peut fixer ses propres limites.'
+			},
+			discord: {
+				connect:
+					'Ajoutez le bot PostMovo à un serveur que vous gérez, ou collez l’adresse d’un webhook.',
+				rule: 'Ici, PostMovo ne fait qu’envoyer des messages ; les réponses restent dans Discord.'
+			},
+			telegram: {
+				connect:
+					'Ajoutez le bot PostMovo à votre canal ou groupe comme administrateur autorisé à publier, puis envoyez-y une commande.',
+				rule: 'Le texte sous une image ou une vidéo a une limite plus courte. Ce qui ne tient pas suit dans un second message.'
+			},
+			tumblr: {
+				connect:
+					'Connectez-vous avec Tumblr. Les publications vont sur votre blog principal, sauf si vous en choisissez un autre.',
+				rule: 'Une publication contient des images ou une vidéo.'
+			},
+			wordpress: {
+				connect:
+					'Saisissez l’adresse de votre site, votre identifiant et un mot de passe d’application créé dans Users › Profile.',
+				rule: 'Un article a besoin d’un titre. Le Markdown devient titres, listes et liens.'
+			},
+			devto: {
+				connect: 'Collez une clé API de Settings › Extensions sur DEV.',
+				rule: 'Un article a besoin d’un titre et peut porter des tags. Sa couverture est un lien vers une image.'
+			},
+			hashnode: {
+				connect: 'Collez votre jeton d’accès. Le blog a besoin de Hashnode Pro.',
+				rule: 'Un article a besoin d’un titre et paraît sur le blog que vous choisissez.'
+			},
+			nostr: {
+				connect: 'Saisissez votre clé privée. PostMovo la conserve chiffrée.',
+				rule: 'Un relais peut fixer sa propre limite, plus courte.'
+			},
+			twitch: {
+				connect: 'Connectez-vous avec Twitch. PostMovo écrit dans le chat de votre propre chaîne.',
+				rule: 'Un message est une ligne de texte, sans image.'
+			},
+			kick: {
+				connect: 'Connectez-vous avec Kick. PostMovo écrit dans le chat de votre propre chaîne.',
+				rule: 'Un message est une ligne de texte, sans image.'
+			},
+			dribbble: {
+				connect:
+					'Connectez-vous avec Dribbble. Votre compte doit être autorisé à envoyer des shots.',
+				rule: 'Un shot est une image au format 4:3 avec un titre et peut porter des tags.'
+			},
+			whop: {
+				connect: 'Collez une clé API du tableau de bord développeur de Whop.',
+				rule: 'Chaque publication va dans le forum que vous choisissez.'
+			},
+			listmonk: {
+				connect:
+					'Saisissez l’adresse de votre serveur et un utilisateur API créé dans Admin › Users.',
+				rule: 'Une campagne a besoin d’un objet et d’une liste.'
+			},
+			pixelfed: {
+				connect: 'Saisissez l’adresse de votre serveur et connectez-vous-y.',
+				rule: 'Une publication est une photo ou un album. Votre serveur peut fixer ses propres limites.'
+			},
+			peertube: {
+				connect:
+					'Saisissez l’adresse de votre serveur, votre identifiant et votre mot de passe. PostMovo ne conserve pas le mot de passe.',
+				rule: 'Une vidéo a besoin d’un titre et d’une chaîne. Elle apparaît une fois traitée par votre serveur.'
+			},
+			lemmy: {
+				connect: 'Saisissez l’adresse de votre serveur, votre identifiant et votre mot de passe.',
+				rule: 'Chaque publication a besoin d’un titre et d’une communauté, dont les règles s’appliquent. Elle contient du texte, un lien ou une image.'
+			},
+			piefed: {
+				connect: 'Saisissez l’adresse de votre serveur, votre identifiant et votre mot de passe.',
+				rule: 'Chaque publication a besoin d’un titre et d’une communauté, dont les règles s’appliquent. Elle contient du texte, un lien ou une image.'
+			}
+		},
 		band: {
 			title: '{name}, en toute simplicité',
 			text: 'Rédigez à l’avance un mois de publications {name} et programmez leur mise en ligne au bon moment : il vous reste plus de temps pour ce que vous aimez.'

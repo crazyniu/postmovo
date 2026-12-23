@@ -147,6 +147,126 @@ const channels: typeof en = {
 			no: 'Nein',
 			all: 'Alle Mediengrenzen'
 		},
+		networks: {
+			facebook: {
+				connect: 'Melde dich mit Facebook an und wähle eine Seite, die du verwaltest.',
+				rule: 'Ein Beitrag fasst mehrere Fotos oder ein Video. In eine Story passt ein einziges Foto oder Video.'
+			},
+			instagram: {
+				connect:
+					'Du brauchst ein Business- oder Creator-Konto. Melde dich mit Instagram an oder über Facebook, wenn das Konto mit einer Seite verknüpft ist.',
+				rule: 'Ein Karussell kann Fotos und Videos mischen. Eine Story erscheint ohne Bildunterschrift.'
+			},
+			threads: {
+				connect: 'Melde dich mit deinem Threads-Konto an.',
+				rule: 'Ein Emoji zählt als mehr als ein Zeichen, und ein längerer Text kann als Thread erscheinen.'
+			},
+			linkedin: {
+				connect:
+					'Melde dich mit LinkedIn an und poste in deinem Profil oder auf einer Seite, die du verwaltest.',
+				rule: 'Neben Bildern und Video kann ein Beitrag ein PDF-, Word- oder PowerPoint-Dokument enthalten. Die weiteren Beiträge eines Threads erscheinen als Kommentare.'
+			},
+			bluesky: {
+				connect:
+					'Gib deinen Handle und ein App-Passwort ein. Du erstellst es in Bluesky unter Settings › Privacy and security › App passwords.',
+				rule: 'Ein Beitrag enthält entweder Bilder oder ein Video. Ein animiertes GIF wird als Video gepostet.'
+			},
+			x: {
+				connect:
+					'Melde dich mit X an. Für Beiträge auf X brauchst du einen bezahlten PostMovo-Tarif.',
+				rule: 'Jeder Link zählt gleich viel, egal wie lang er ist. Konten mit X Premium können viel längere Beiträge schreiben.'
+			},
+			tiktok: {
+				connect: 'Melde dich mit einem privaten oder geschäftlichen TikTok-Konto an.',
+				rule: 'Ein Beitrag ist ein Video oder eine Reihe von Fotos, nie nur Text.'
+			},
+			youtube: {
+				connect: 'Melde dich mit Google an und wähle den Kanal.',
+				rule: 'Jeder Upload ist ein Video mit Titel. Kurze Videos im Hochformat oder im Quadrat erscheinen als Shorts.'
+			},
+			googlebusiness: {
+				connect:
+					'Melde dich mit dem Google-Konto an, das das Profil verwaltet, und wähle den Standort.',
+				rule: 'Eine Neuigkeit kann auch ein Angebot oder eine Veranstaltung sein. Google prüft jede, bevor sie erscheint.'
+			},
+			pinterest: {
+				connect: 'Verbinde ein Unternehmenskonto bei Pinterest.',
+				rule: 'Jeder Pin kommt auf eine deiner Pinnwände, und ein Video-Pin braucht ein Titelbild.'
+			},
+			mastodon: {
+				connect: 'Gib die Adresse deines Servers ein und melde dich dort an.',
+				rule: 'Jeder Link zählt gleich viel, egal wie lang er ist. Dein Server kann eigene Grenzen setzen.'
+			},
+			discord: {
+				connect:
+					'Füge den PostMovo-Bot einem Server hinzu, den du verwaltest, oder füge eine Webhook-Adresse ein.',
+				rule: 'PostMovo sendet hier nur Nachrichten; Antworten bleiben in Discord.'
+			},
+			telegram: {
+				connect:
+					'Füge den PostMovo-Bot deinem Kanal oder deiner Gruppe als Admin hinzu, der posten darf, und sende dort einen Befehl.',
+				rule: 'Der Text unter einem Bild oder Video hat eine kürzere Grenze. Was nicht hineinpasst, folgt als zweite Nachricht.'
+			},
+			tumblr: {
+				connect:
+					'Melde dich mit Tumblr an. Beiträge landen in deinem Hauptblog, wenn du keinen anderen wählst.',
+				rule: 'Ein Beitrag enthält Bilder oder ein Video.'
+			},
+			wordpress: {
+				connect:
+					'Gib die Adresse deiner Website, deinen Benutzernamen und ein Anwendungspasswort aus Users › Profile ein.',
+				rule: 'Ein Beitrag braucht einen Titel. Aus Markdown werden Überschriften, Listen und Links.'
+			},
+			devto: {
+				connect: 'Füge einen API-Schlüssel aus Settings › Extensions bei DEV ein.',
+				rule: 'Ein Artikel braucht einen Titel und kann Tags haben. Das Titelbild ist ein Link zu einem Bild.'
+			},
+			hashnode: {
+				connect: 'Füge dein Zugriffstoken ein. Der Blog braucht Hashnode Pro.',
+				rule: 'Ein Artikel braucht einen Titel und erscheint in dem Blog, den du wählst.'
+			},
+			nostr: {
+				connect: 'Gib deinen privaten Schlüssel ein. PostMovo speichert ihn verschlüsselt.',
+				rule: 'Ein Relay kann eine eigene, kürzere Grenze setzen.'
+			},
+			twitch: {
+				connect: 'Melde dich mit Twitch an. PostMovo schreibt in den Chat deines eigenen Kanals.',
+				rule: 'Eine Nachricht ist eine Zeile Text ohne Bilder.'
+			},
+			kick: {
+				connect: 'Melde dich mit Kick an. PostMovo schreibt in den Chat deines eigenen Kanals.',
+				rule: 'Eine Nachricht ist eine Zeile Text ohne Bilder.'
+			},
+			dribbble: {
+				connect: 'Melde dich mit Dribbble an. Dein Konto muss Shots hochladen dürfen.',
+				rule: 'Ein Shot ist ein Bild im Format 4:3 mit Titel und kann Tags haben.'
+			},
+			whop: {
+				connect: 'Füge einen API-Schlüssel aus dem Entwickler-Dashboard von Whop ein.',
+				rule: 'Jeder Beitrag geht in ein Forum, das du wählst.'
+			},
+			listmonk: {
+				connect: 'Gib die Adresse deines Servers und einen API-Benutzer aus Admin › Users ein.',
+				rule: 'Eine Kampagne braucht einen Betreff und eine Liste.'
+			},
+			pixelfed: {
+				connect: 'Gib die Adresse deines Servers ein und melde dich dort an.',
+				rule: 'Ein Beitrag ist ein Foto oder ein Album. Dein Server kann eigene Grenzen setzen.'
+			},
+			peertube: {
+				connect:
+					'Gib die Adresse deines Servers, deinen Benutzernamen und dein Passwort ein. PostMovo speichert das Passwort nicht.',
+				rule: 'Ein Video braucht einen Titel und einen Kanal. Es erscheint, sobald dein Server es verarbeitet hat.'
+			},
+			lemmy: {
+				connect: 'Gib die Adresse deines Servers, deinen Benutzernamen und dein Passwort ein.',
+				rule: 'Jeder Beitrag braucht einen Titel und eine Community, deren Regeln gelten. Er enthält Text, einen Link oder ein Bild.'
+			},
+			piefed: {
+				connect: 'Gib die Adresse deines Servers, deinen Benutzernamen und dein Passwort ein.',
+				rule: 'Jeder Beitrag braucht einen Titel und eine Community, deren Regeln gelten. Er enthält Text, einen Link oder ein Bild.'
+			}
+		},
 		band: {
 			title: '{name} ohne Stress',
 			text: 'Entwirf die Beiträge für {name} einen Monat im Voraus und plane sie so ein, dass sie zur richtigen Zeit live gehen. So bleibt dir mehr Zeit für das, was du liebst.'

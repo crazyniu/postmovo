@@ -602,10 +602,10 @@ const features: typeof en = {
 			},
 			{
 				title: 'Les agents rédigent, les humains décident',
-				body: 'Un agent IA connecté via MCP peut préparer des publications pour l’équipe. Donnez-lui un accès en lecture seule ou un accès complet, et relisez ce qu’il écrit avant toute mise en ligne.',
+				body: 'Un agent IA connecté via MCP peut préparer des publications pour l’équipe. Autorisez-lui un espace de travail ou tous, et relisez ce qu’il écrit avant toute mise en ligne.',
 				points: [
 					'Agents IA via MCP',
-					'Lecture seule ou accès complet',
+					'Un espace de travail ou tous',
 					'Relecture avant publication'
 				],
 				aside: {

@@ -66,7 +66,7 @@ const home: typeof en = {
 	assistant: {
 		eyebrow: 'MCP・API・エージェント',
 		title: '[AIアシスタント]から計画して投稿',
-		text: 'PostMovoをChatGPTやClaudeに接続すれば、会話しながら投稿を運用できます。接続するときに、読み取り専用かフルアクセスかを選べます。',
+		text: 'PostMovoをChatGPTやClaudeに接続すれば、会話しながら投稿を運用できます。接続するときに、許可するワークスペースを1つにするか、すべてにするかを選べます。',
 		askLabel: '質問：',
 		ask: '「今月、反応がよかった投稿は？」と聞けば、アシスタントがPostMovoから数字を読み取ります。',
 		planLabel: '計画：',
@@ -125,7 +125,7 @@ const home: typeof en = {
 			{
 				question: 'ChatGPTやClaudeなどのAIアシスタントは、PostMovo経由で投稿できますか？',
 				answer: [
-					'はい。MCPのURL（{mcpUrl}）を1つアシスタントに追加し、PostMovoにログインして、読み取り専用かフルアクセスかを選びます。あとはアシスタントが、チャンネルの一覧表示、投稿の下書き、予約、成果の報告まで行えます。'
+					'はい。MCPのURL（{mcpUrl}）を1つアシスタントに追加し、PostMovoにログインして、1つまたはすべてのワークスペースへのアクセスを許可します。あとはアシスタントが、チャンネルの一覧表示、投稿の下書き、予約、成果の報告まで行えます。'
 				]
 			},
 			{
