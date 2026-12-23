@@ -3,7 +3,15 @@ import type { components } from '#lib/api/types.js';
 import { stockProvidersQueryOptions, stockSearchQueryOptions } from '@openpost/query-catalog';
 import { mediaQueryAPI } from '#lib/query/media.ts';
 import { queryClient } from '#lib/query/client.ts';
-import type { MediaAttribution } from '@openpost/editor-shared/media';
+
+interface MediaAttribution {
+	provider: string;
+	author?: string;
+	authorUrl?: string;
+	sourceId?: string;
+	license: string;
+	licenseUrl?: string;
+}
 
 export type StockProvider = components['schemas']['StockProviderResponse'];
 export type StockSearchPage = components['schemas']['SearchPage'];

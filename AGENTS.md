@@ -1,195 +1,145 @@
-# OpenPost agent guide
+# PostMovo agent guide
 
-OpenPost is the all-in-one content team for solo founders. It turns their work into channel-ready content, publishes it, and brings outcomes back into one workspace. Hosted is the primary product; self-hosting is a deployment option.
+PostMovo plans, publishes and measures social posts for creators and small teams. The hosted product at `app.postmovo.com` is what we build for. It started as a fork of OpenPost, so internal names still say `openpost`.
 
-- A **Publication** is the user-visible post. It owns the source idea, schedule, status, and destination outputs.
-- A **Rendition** is one destination-specific version with its own account, text, media, format, timing, and provider settings.
+- A **Publication** is the post a person sees. It owns the idea, schedule, status and destinations.
+- A **Rendition** is one destination's version, with its own account, text, media, format, time and network settings.
 
-Product copy calls these posts and variants. `Publication` and `Rendition` remain the internal model names.
+Product copy says posts, channels, workspaces and approvals. The code says Publication, Rendition, social account, workspace and review.
 
-## PostMovo fork
+Read [How PostMovo works on this repository](docs/development/postmovo-fork.md) before the first change: language, branches, deployment, scope, and the facts the code does not show.
 
-This repository is PostMovo, a fork of OpenPost, private until launch. Read [the fork conventions](docs/development/postmovo-fork.md) before changing anything; where they differ from this guide, they win.
+## Rules
 
-- Merge every change into the trunk `dev/postmovo-brand` through a pull request. Never commit to `main`: it is the production line and moves only with the owner's confirmation.
-- Write everything in this repository in English. Internal documents live in a private repository, checked out at the Git-ignored `docs/postmovo/`; never commit them here.
-- Change upstream code as little as possible: configure, flag, or add new files, and keep internal `openpost` identifiers.
-- Product scope follows Buffer and the internal PRD where they differ from `PRODUCT.md`. Hide features outside that scope from customers with `OPENPOST_ADMIN_ONLY_FEATURES`; delete upstream code only where the fork conventions record the owner's decision to remove it.
-- Develop on this Linux host, but never run PostMovo there as a service. Every deployment goes to Cloudflare; see [the deployment guide](docs/development/cloudflare-deployment.md).
+- Everything in this repository is in English. It is public: no secrets, mail addresses, private remarks or business numbers.
+- Work on a branch from `dev/postmovo-brand`, open a pull request, merge when CI is green. Merging deploys. Never commit to `main`.
+- Follow Buffer for scope and behaviour. Delete code nobody uses.
+- Keep network truth visible: real capabilities, limits, review state and failures. A post is always inspectable as draft, scheduled, queued, published, failed or retrying.
+- Read every label you write in place. Use the fewest words that help someone choose, act or recover.
+- Stage only your own files. Other worktrees and branches belong to other sessions.
 
-## Product bar
+## Commands
 
-- Start with the founder's launches, updates, lessons, and ideas. Remove repeat work without hiding decisions.
-- Preserve provider truth. Show real capabilities, limits, review needs, readiness, and failures.
-- Keep every outcome inspectable: draft, scheduled, queued, published, failed, or retrying.
-- Use the same terms, permissions, and workspace boundaries across web, API, CLI, MCP, Hosted, and self-hosted surfaces.
-- Treat UX consistency as a product requirement. Reuse established patterns and preserve keyboard access, visible focus, readable contrast, reduced motion, localization, and touch targets.
-- Treat copy as design. Read every label, hint, tooltip and error in place. Use the fewest words that help someone choose, act or recover. Remove explanations the layout or control already gives. Keep details people need to understand consequences, permissions and limits. Check each screen at phone width for crowding.
+| Need                                       | Command                                                                       |
+| ------------------------------------------ | ----------------------------------------------------------------------------- |
+| Run the app from a checkout                | `bun dev`; wait for `OpenPost ready`                                          |
+| Install test tools, translations, Chromium | `bun run setup` (`frontend`, `marketing` or `docs` for one site only)         |
+| Check what you changed                     | `bun run check:affected`                                                      |
+| One surface                                | `bun run check\|lint\|test\|build -- frontend\|backend\|cli\|marketing\|docs` |
+| Go tests of one package                    | `bun run test -- backend ./internal/queue -run TestWorker`                    |
+| Repository checks and script tests         | `bun run check -- policy`, `bun test ./scripts`                               |
+| Unused Go code                             | `bun run check -- go-reachability`                                            |
+| Contracts after an API change              | `bun run check -- contracts`                                                  |
 
-## Start in a worktree
+Generated files (OpenAPI, TypeScript types, CLI and MCP references, tokens, theme icons, route manifest) are regenerated from their source, never edited. See [setup](docs/development/setup.md) and [testing](docs/development/testing.md).
 
-Run `bun dev` from the root. Wait for `OpenPost ready` before using its checkout-specific URL. Run `bun run setup` for test dependencies, translations, SvelteKit and Chromium. Root tasks resolve the pinned tools even when a linked checkout has no shell hook. Use `bun run test -- backend` or `bun run test -- e2e-app` for an isolated test database. For direct test commands, see [testing](docs/development/testing.md).
+## Where things are
 
-## Route the work
+| Area                    | Start at                                                                                                          |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Posts and their life    | `apps/server/internal/models/models.go`, `services/publications`, `services/lifecycle`, `services/publisher`      |
+| Networks                | `apps/server/internal/platform/adapter.go` and one file per network; limits in `internal/providerlimits`          |
+| Jobs                    | `apps/server/internal/jobregistry`, `internal/queue`; [background jobs](docs/development/background-jobs.md)      |
+| HTTP API, MCP           | `apps/server/internal/api/handlers`; [MCP](docs/development/mcp.md), [API tokens](docs/development/api-tokens.md) |
+| Media                   | `services/mediastore` (`BlobStorage`), `services/medialifecycle`                                                  |
+| Plans and limits        | `services/postmovoplans`, `services/postmovobilling`                                                              |
+| Web app                 | `apps/web/src/lib/postmovo` (pages), `src/lib/components/compose` (composer), `src/routes` (thin)                 |
+| Shared controls, look   | `packages/ui`; rules in [DESIGN.md](DESIGN.md)                                                                    |
+| Server reads in the web | `packages/query-catalog`; [server state](docs/development/server-state.md)                                        |
+| Post previews           | `packages/social-preview`; [social previews](docs/development/social-previews.md)                                 |
+| Public site             | `apps/marketing/src/routes/_postmovo`; [articles](docs/development/postmovo-articles.md)                          |
+| Public docs             | `apps/docs/content/docs`; writing guide in `apps/docs/README.md`                                                  |
+| CLI, SDK, n8n           | `apps/cli`, `packages/sdk`, `packages/n8n-nodes-openpost`                                                         |
+| Deployment              | [Cloudflare deployment](docs/development/cloudflare-deployment.md)                                                |
 
-Load only the branch the task needs:
+Go paths in this file are under `apps/server/internal/` when they start with `services/`.
 
-| Task                                                                    | Read or use                                                                                     |
-| ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Substantial, ambiguous, or multi-ticket work                            | `agent-workflow`; the matching GitHub issue for the current spec, priority, and execution state |
-| Product scope, public copy, provider support, or capability claims      | `README.md` for current public claims and readiness; `PRODUCT.md` for purpose, terms, and scope |
-| PostMovo requirements, pricing, platform apps, competitors              | Private `postmovo-internal` repository, checked out at `docs/postmovo/`; never commit it here   |
-| UI, visual, or user-facing copy changes                                 | `docs/specs/calm-ux.md`, `ux-consistency`, `DESIGN.md`; add `impeccable` for design critique    |
-| Public documentation structure, prose, examples, or images              | `documentation` and `unslop`; preserve complete tasks, useful images, and old routes            |
-| Public SEO, search discovery, or agent access audits                    | `openpost-seo`; verify live findings against the marketing and documentation source owners      |
-| Blog and news articles of the PostMovo site                             | `docs/development/postmovo-articles.md`: they exist to bring sign-ups; same rules for old ones  |
-| Interaction sounds                                                      | `cuelume`                                                                                       |
-| Repository ownership or an unfamiliar seam                              | `docs/agents/repository-map.md`, then confirm its paths and symbols with `rg`                   |
-| Go HTTP or OpenAPI work                                                 | `huma`; for TypeScript consumers, also use `openapi-typescript`                                 |
-| Server-state reads, cache keys, invalidation, or loading boundaries     | `docs/specs/server-state-query-migration.md`                                                    |
-| Deployment, runtime configuration, release workflows, or revision proof | `docs/agents/deployable-inventory.md`                                                           |
+## Server
 
-For reference implementations, read `docs/references/README.md` before inspecting a checkout. Use `postiz` or `shoutrrr` for publishing and durable automation. Keep reference checkouts shallow and Git-ignored. Audit source and license before porting code; OpenPost's architecture, security, accessibility, provider rules, and product language remain authoritative.
+**Shape.** SvelteKit builds the interface and Go serves it. Echo handles HTTP, Huma owns OpenAPI, Bun ORM owns database access. PostgreSQL is the only database and the only queue. The binary's roles are `all`, `web`, `worker` and `migrate`.
 
-## Authorities
+**Posts**
 
-- **GitHub Issues and pull requests** own work in progress, specs under discussion, priorities, execution state, public reports, and contributor discussion.
-- **This repository** owns code, tests, generated contracts, build and security rules, public technical documentation, and durable product decisions: `PRODUCT.md` for terms and scope, `docs/specs/` for feature specs and constraints. Verify recorded decisions against current code or the live system before relying on them. Keep project state out of repo-local memory files and mutable task boards.
+- Page reads use stored state. Networks are called only in jobs or an explicit sync.
+- `scheduled_at` is what the author chose; `actual_run_at` may include a random delay and is not the schedule. Published views use the recorded time.
+- `renditions.position` is the destination order. Never derive it from timestamps or IDs.
+- A revision covers authorship only: compare what was stored before and after the transaction, ignore delivery IDs and timestamps, keep explicit empty values.
+- `source_overrides` holds one destination's text and media per thread segment. Missing means inherited, empty means left out.
+- Mentions are UTF-8 byte spans with a stable identity beside the text; editor HTML is never stored. Read [mentions](docs/development/publication-mentions.md) and [polls](docs/development/publication-polls.md) before changing them.
+- Defaults from channel groups are copied into a new post. Editing a group never changes existing posts.
+- Text cards for networks without text posts are planned and drawn on the server (`internal/textcards`); the web shows its previews and never draws its own.
 
-`packages/ui` owns reusable Svelte controls, the one look, the icon set and shared CSS. Import controls and icons directly from `@openpost/ui/components/<name>` and `@openpost/ui/themes/…` in web and marketing. Keep SvelteKit, API clients and generated translations in their consuming apps; adapt UI labels through `provideUiMessages`. Open menus, popovers, selects and context menus through the `packages/ui` Root wrappers, not bits-ui Roots: bits-ui ignores outside presses whose `pointerdown` propagation was stopped, which editor drag handlers do, and the wrappers close the layer anyway (`stopped-outside-press.svelte.ts`). Docs consume `tokens.css`. Shared package builds must serialize writes to their output directories. Root dependency installation builds the UI package and its Dither dependency before direct format, dev and component-test commands. Keep that preparation in the root postinstall lifecycle so fresh CI and local checkouts behave the same.
+**Jobs**
 
-The not-found pages of the app, the public site and the docs share one drawing, `assets/brand/not-found.svg`. Docs and offline recovery share `packages/ui/src/lib/recovery.css`; the public site's 404 uses the site styles (`_postmovo/site.css`, `not-found.css`) and its texts from `_error-recovery.ts`. Bundle-free HTML and MCP widgets inline maintained UI tokens through `scripts/static-ui.mjs`; regenerate the offline page and MCP stylesheet with `bun scripts/sync-static-ui.mjs`, and the marketing 404 with `bun apps/marketing/scripts/sync-static-404.mjs`. Keep offline recovery self-contained. Validate generated output with `bun run check -- ui-consistency`.
+- Create jobs only through `jobregistry.Enqueue` from the owning service. The registry owns retries, lane, deadline and dedupe key.
+- `jobs.lease_generation` identifies a lease. `locked_at` only shows life, and `attempts` can reset.
+- A self-scheduling job queues its next run before work that can fail.
+- Wait for database state with `internal/pgnotify`: subscribe, read, read again on a notification, keep a slow re-check.
 
-Keep deployable projects in `apps/`, shared runtime code in `packages/`, browser suites in `tests/`, deployment files in `deploy/`, and repository manifests in `config/`. Public Go module names and root task scopes do not change when source folders move. Keep community policies in `.github/`, and browser configurations with their test suites. Keep `PRODUCT.md` and `DESIGN.md` at the root for design-tool discovery. Local review reports and screenshots are ignored; commit maintained acceptance inputs with their owning tests or design sources.
+**Networks**
 
-Public marketing speaks to Cloud customers creating content and running a business. Automation and self-hosting setup belong in the documentation, not duplicate marketing pages. The site is PostMovo's own: its pages live in `apps/marketing/src/routes/_postmovo/`, and `publicPaths` in its `site.ts` lists every page. The build fails when it holds another page, so an upstream page brought back by a sync has to be deleted. Keep removed public routes out of the route manifest and maintain their deliberate redirects in `apps/marketing/static/_redirects`.
+- A network write leaves a receipt through `providerwrite` before the call, so a retry never posts twice.
+- Take limits from the official documentation, record source and date in `internal/providerlimits`, and use the same numbers in the capability list and the validator.
+- A failed later page fails the whole collection. Never store a partial result as complete.
+- Meta reads share one bounded walker: validate the host of every next page.
+- Telegram publishing is authorised by its verified installation, not by a user sign-in.
+- Stored tokens stay encrypted. Secrets never reach logs.
 
-Install marketing module-download recovery in the client `init` hook, before hydration imports run. A layout mount callback cannot recover failures that precede its own mount.
-App module-download recovery clears its persisted retry budget only after a successful SvelteKit navigation. Keep failed routes bounded across reloads.
+**Media**
 
-Recipe visuals (text cards, memes and screenshot templates) have one renderer: the Go server (`apps/server/internal/textcards`, `memes`, `screenshottemplates`). The web app shows its previews and never draws its own copy; web live previews go through `apps/web/src/lib/live-preview.svelte.ts`. Publication build commits render planned visuals server-side so headless builds finish. Server renderers draw on opaque `*image.RGBA` and rasterize text through small line buffers; NRGBA destinations and page-sized rasterizers put `image/draw` and `x/image/vector` on their slow generic paths. Check render changes with the package benchmarks.
+- Uploads are untrusted: compare declared and detected type, bound decoded pixels, serve only passive formats inline through `setMediaResponseHeaders`.
+- On S3, authorised browser reads of originals redirect to presigned URLs. Load a `/media/` source that is drawn into a canvas with `crossorigin`.
+- Bound the connection and headers of a download, not the whole stream.
 
-Public OG images use the shared renderer in `scripts/social-images/render.mjs`. The homepage card shows the network marks; other cards take topic icons from Lucide. Keep full titles and stable image URLs. Verify the full catalogue and inspect cards at 320px preview width.
+**API**
 
-Public entity facts belong to `config/public-brand.json`; marketing JSON-LD and `/.well-known/brand-facts.json` consume it. Include only verified profiles in `sameAs`, keep the project's identity separate from its individual operator, and never infer a legal company or founding date from a release tag. Agent Markdown indexes and bounded corpora come from `scripts/generate-agent-surfaces.mjs`, using the same public page catalogues as their representations. Keep Markdown indexes out of XML sitemap directives. Catalogue pages must stay indexable and retain social metadata.
+- Web, API, CLI and MCP share terms, permissions and workspace boundaries. Change the source and regenerate every client.
+- Put body limits on `huma.Operation.MaxBodyBytes`; do not read the body before Huma.
+- A rejected session answers `WWW-Authenticate: Bearer error="invalid_token"`. Only that signs a client out: other checks also answer 401.
+- Sign-in of outside applications lives in `services/externalapps`, apart from social networks. MCP clients see and grant MCP scopes only, and MCP OAuth echoes the requested scopes.
+- AI features go through `internal/ai`. Builder prompts and checks are in `services/publicationbuilder`; generated output is repaired at most once per stage.
 
-Public documentation uses Fumadocs in `apps/docs/`, with authored MDX under `content/docs/` and a static export in `out/`. Keep customer guides, built-in Workflows, external automation, self-hosting, and the generated API reference separate. Workflow tutorials and run controls belong in `content/docs/workflows/`; SDK, HTTP API, CLI, and n8n guides belong in `content/docs/automate/`. Engineering documentation belongs in `docs/development/`; operator reference details belong in `docs/reference/`. Generate API operation pages from `apps/web/openapi.json` on every docs build, never edit generated MDX. Author docs with the components and page templates in `apps/docs/README.md`; it also covers redirects for moved pages, which `scripts/check-doc-redirects.mjs` verifies.
+**Database**
 
-The public Cloudflare site composes marketing at `/` and documentation at `/docs` through `bun run build -- public-site`; the `Deploy site` workflow publishes `dist/public-site` to the Cloudflare Pages project `postmovo`. Keep docs base-path aware, reject output collisions, and keep the retired docs host only as a direct path-and-query-preserving redirect.
+- A schema change is a new file in `internal/database/schema/`, applied once in its own transaction. Never edit a shipped file, never drop data because a feature went away.
+- jsonb re-serializes: compare JSON by value (`require.JSONEq`, `database.SameJSON`).
 
-Keep static redirects before wildcard or placeholder rules in the composed public site. Cloudflare counts every rule after the first dynamic rule against its 100-rule dynamic limit.
+## Web app
 
-Generate the media-limits guide with `scripts/sync-docs-openapi.mjs`; edit the capability catalogue or `apps/server/cmd/openpost-media-limits`, never the generated MDX.
+- Svelte 5 runes, the typed API client, and controls from `@openpost/ui/components/<name>`. Import the web library as `#lib/…` with the file's extension; there is no `$lib`.
+- Open menus, popovers and selects through the `packages/ui` wrappers, not bits-ui: the wrappers also close when a drag handler stops the press.
+- `@openpost/query-catalog` owns server reads. A mutation refreshes through its affected keys; a page keeps cached data visible while it reloads.
+- Load the composer and its text from the same Publication response. A stale editor must hit a revision conflict, never overwrite newer text.
+- A menu action that disables its own item uses `onSelect`, not `onclick`.
+- Show failures through `lib/errors.ts`, at the cause when there is room, else as a toast. Never raw exception text.
+- New text goes into `apps/web/messages/en.json` once; reuse `common_*`. Other languages fall back to English until translated. Remove a message from every language: `check-i18n` rejects unused ones.
+- Arabic sets `dir="rtl"`: use logical classes (`ms`, `pe`, `start`, `text-start`). Pixel surfaces stay `dir="ltr"`.
+- Format shortcuts with `formatShortcut` from `#lib/shortcuts.ts`.
+- `app.html` sets the colour scheme before anything loads. Keep its storage key equal to ModeWatcher's.
+- The service worker caches public app files only, never API answers, signed-in pages or media. Test it on the production build.
+- Diagnostics send listed error kinds and app stack locations, never messages or addresses.
 
-Verify docs reader interactions against the static export with `bunx playwright test --config tests/docs/playwright.config.ts` after `bun run build -- docs` (also run in CI via `browser-docs`). Use shared Fumadocs controls and SVG icons for page actions, search, and navigation. Documentation copy controls belong to `apps/docs/components/documentation-copy.tsx`; retain the exact source text for recovery and show success only after the clipboard write completes.
+## Public site and docs
 
-Each social network has one self-hosting integration guide. Keep shared credential setup in the integration index and link provider-specific steps to it.
+- `scripts/generate-agent-surfaces.mjs` writes the Markdown pages, `llms.txt` and the sitemap from the same page lists as the HTML.
+- Facts about the company come from `config/public-brand.json`. Never name an operator, a founding date, customers or ratings.
+- Cloudflare allows 100 redirect rules after the first one with a wildcard: put fixed redirects first.
+- The marketing styles list each web component they use as an `@source` line in `apps/marketing/src/routes/layout.css`; a test fails without it.
+- API pages come from `apps/web/openapi.json` on every docs build.
+- Link to Zernio itself only through `https://zernio.link/rodrigo-dias`, labelled as an affiliate link.
 
-When public copy links to Zernio itself (its homepage, sign-up or a general mention), use the affiliate link `https://zernio.link/rodrigo-dias` and label it as an affiliate link in the text. Keep direct URLs for Zernio's API, documentation, dashboard pages and brand sources, and never route product sign-in through the affiliate link.
+## Tests
 
-## Engineering invariants
+- A test names one failure it must catch and sits at the boundary that owns the behaviour: request, stored data, command output or rendered result. For a bug, show that it fails on the old code.
+- Extend the nearest test before adding one. Do not test static text, CSS values or a copy of the implementation.
+- Go tests need `OPENPOST_TEST_POSTGRES_URL` (`bun scripts/test-postgres.mjs url`). Get a database from `testdb.New(t)`; use `testdb.NewNoFK` only for rows production cannot create, with a comment.
+- Fake network servers answer from fixtures written from the network's documentation, and check the request.
+- Run web unit tests with Vitest (`bunx vitest run --project server <file>` in `apps/web`). Plain `bun test` does not know runes or translations.
+- CI is the full run. Locally, run what you changed.
 
-- SvelteKit builds the interface; Go embeds it into one binary. Echo serves HTTP, Huma owns OpenAPI, and Bun ORM owns database access. PostgreSQL is the only database; the container image bundles one for self-hosting, and `internal/sqliteimport` alone reads v7 SQLite files.
-- Publications are the canonical authored-content inventory. Page reads use stored state; provider calls occur only in explicit sync or durable job flows. Planned views use authored `scheduled_at`; queued `actual_run_at` may include random dispatch delay and is not the authored schedule. Published views use the recorded actual time.
-- Rendition array order is authored inventory state. Persist input order in `renditions.position`, and project it consistently in reads and actions. Creation timestamps and generated IDs never define destination order.
-- Publication revision domains compare stored authorship before and after the transaction. Ignore delivery IDs, timestamps and inherited output projections; preserve explicit empty overrides and effective schedule changes.
-- Hydrate the composer session and visible content from the same Publication response. Never refresh only the save revision behind an open editor; stale content must trigger a revision conflict rather than overwrite newer thread segments.
-- Joined rendition segments retain authored per-source text and media decisions in `source_overrides`, keyed by canonical Publication segment IDs. Project them into one provider output; never hydrate the flattened output as a first-source override. Missing source overrides inherit, explicit empty values omit, and legacy joined overrides remain a whole-output edit. Deduplicate output media by ID in canonical source order, retaining the first occurrence's item metadata and each source's authored selection.
-- Selected mentions store versioned UTF-8 byte spans with stable provider and authority identities beside their authored text. Editors are private adapters; never persist editor HTML or document JSON. Resolve canonical, independent and joined-source annotations through `posttext` and `publicationsource`, preserve plain-client compatibility, and preflight mutable identities across the entire thread before provider writes. Read `docs/development/publication-mentions.md` before changing these rules or editor adapters.
-- Reusable Workspace mentions snapshot their per-network mappings inside the selected identity. Library edits and deletions affect future insertions only. Resolve destination text through the shared mention projection for reads, readiness, text cards and provider-write plans; never persist generated text as an independent authorship override.
-- Shared polls belong to canonical segment `settings.poll`; destination choices are independent of text and media overrides. The shared composer shows a compact summary and edits common content in a cancellable dialog; account tabs own poll versions, supported voting settings, and unresolved-account notices. Text versions retain authored language without adding engagement prompts. Resolve through `services/publicationpoll` for persistence and delivery. Preserve explicit text/omit choices and legacy polls; see `docs/development/publication-polls.md` before changing poll storage or projection.
-- Social Set account formats and reusable destination/post settings are defaults for new publications. Copy them into renditions and rendition segments on create, let explicit post values win, and never rewrite existing publications when a set changes. Keep attachment-specific settings on the post. Preset editing and saving use the same account-resolved settings common to every media shape and authoring variant of the selected format; Automatic has no format-specific presets; Instagram and Pixelfed text-card style defaults are format-independent. Account-resolved settings are authoritative even when empty; use provider catalog fields only before account resolution.
-- Workflows owns automation discovery, templates, editing, and run inspection. Existing repost policies and executions stay in the repost service, retaining IDs, grants, snapshots, and per-post overrides. First comments remain destination settings; never duplicate either system into generic workflow runs.
-- Workflow node categories and symbols come from the shared workflow catalog. Use `workflows/node-icon.svelte` across the canvas, picker, and previews; category colors never replace labels or run-status indicators.
-- Workflow reference paths distinguish literal JSON keys with quoted brackets from nested dot paths across discovery, chips, validation, copying and execution. Preserve existing dot-path bindings; see `docs/development/workflows.md`.
-- Native post imports use the configured provider registry and canonical OAuth grant permissions. X has no import reader, even with an operator budget override. Keep imports in their read-only inventory, retain activation watermarks and unfinished cursors, reserve provider request costs before I/O, and fence checkpoints against disable or reactivation. See `docs/development/native-post-imports.md`.
-- Job acquisition increments `jobs.lease_generation`. Use that generation to fence worker writes, heartbeats and finalization. `locked_at` records liveness and changes during a healthy execution; `attempts` is a retry counter that can reset. Neither is the identity of a lease.
-- Create jobs only through `jobregistry.Enqueue` from the owning service; the registry owns each kind's retry policy, lane, deadline and dedupe identity. Stale-lease recovery uses the single `jobregistry.StaleProcessingAge`. See `docs/development/background-jobs.md`.
-- Persistent work uses database jobs rather than in-memory goroutines. Media crosses the `BlobStorage` boundary. Provider adapters live under `apps/server/internal/platform/`.
-- Meta comment collection follows outer and nested continuation pages through the shared bounded Graph walker. Share its request budget across one collection, validate continuation hosts, preserve reply parents and ownership, and retain typed recovery errors. A failed later page must fail collection rather than record a partial result as successful.
-- S3 download bodies follow the caller's cancellation and close lifecycle. Bound connection and response headers through the transport; never apply the short object-operation deadline to the entire media stream.
-- Workflows persist structured definitions and immutable run snapshots in `services/workflows/`; the canvas is a projection. Canvas placement is device-local, scoped to the Workspace and workflow, and must not change authored definitions or run snapshots. Native effects use publication, Builder, and provider-write owners with stable run/step identity. Read `docs/development/workflows.md` before changing admission, approval, recovery, destinations, canvas actions, editor history, recipes, custom tools, node tests, AI decisions, usage, or workflow credentials. Workflow destinations reuse the composer's Social Set controls; native publication and Builder creation own default snapshots. Stored Builder inspection remains actor- and Workspace-authorized without AI configuration; generation and mutation retain their runtime guards. JavaScript stays inside the bounded WASM adapter; HTTP and AI dispatch require a fenced durable receipt.
-- The binary roles are `all`, `web`, `worker`, and `migrate`. Self-hosted `all` auto-migrates; Hosted migrates once before starting `web` and `worker` against that schema.
-- Svelte code uses runes, the typed API client, and shared UI/page controls. Visible form fields use shared primitives.
-- SvelteKit 3 has no `$lib` alias: import the web library through the `#lib/*` subpath import with the file's extension (`#lib/shortcuts.ts`, `#lib/components/x.svelte`, `#lib/api/types.js` for `.d.ts`). Marketing's `#lib/*` maps to the same web library through `@openpost/web/lib/*`. SvelteKit options live in the `sveltekit()` (web: `withPwa`) plugin in `vite.config.ts`; there is no `svelte.config.js`.
-- Arabic sets `dir="rtl"` on the document. Use logical direction utilities (`ms`, `pe`, `start`, `end`, `text-start`, `border-s`, `rounded-s`, `slide-in-from-start`); `check -- ui-consistency` rejects physical ones except `left-1/2` centering. Floating-content `data-[side=left|right]` animations stay physical. `ThemeIcon` mirrors directional roles. The workflow canvas root stays `dir="ltr"` because its geometry is pixel math; keep new canvases and drag-resize surfaces inside such a root.
-- Social post cards and page shells belong to `packages/social-preview`, shared by the composer and public tools. Account tabs supply editing snippets through the composer mutation owners; All stays shared and Full preview stays read-only. Canonical segment `settings.link` owns account URL choices resolved by `services/publicationlink`; preserve legacy URLs and exclude generated URI projections from authorship. Preview support is separate from publishing readiness. Composer text and preview paragraphs detect their own direction without changing stored text or surrounding controls. Keep layout responsive to its container and explicit appearance independent of the host theme; see `docs/development/social-previews.md` for the rendering contract and references.
-- Text-card rendering and capability planning share `internal/textcards`. Persist generated media in destination `output_media`, keep authored `media` separate, and preview saved output until relevant edits change it. Read `docs/development/social-previews.md` before changing conversion, snapshots, pagination, or Social Set card defaults.
-- Composer sync controls follow `docs/development/social-previews.md`. Read its inheritance contract before changing linked state or unlink/relink actions.
-- `bun run fallow` gates introduced dead code through the maintained audit JSON attribution and reports complexity separately with `health --report-only`. The thin gate adapter preserves full audit JSON and fails closed on tool or protocol errors; combined audit exit codes also enforce health thresholds. Repository build-script dependencies belong to root devDependencies and the Fallow tooling framework. Go dead-code reachability runs in `go-quality` via `bun run check -- go-reachability`, and repository script tests run in their own `Repository script tests` CI job.
-- Schema changes are new ordered files in `apps/server/internal/database/schema/` (`NNNN_name.sql`), each applied once in its own transaction; never edit a shipped file. Bun models describe rows and do not create tables.
-- Waiting for database state uses `internal/pgnotify`: subscribe before reading, re-read on a notification or after the listener reconnects, and keep a slow safety re-check; a notification means "check now", never the data. Send with `pgnotify.Notify` in the writer's transaction so it fires only on commit. A trigger notifies `op_jobs` whenever a job becomes pending, so job writers need no notify call. Tests that need wake-ups attach a listener with `pgnotifytest`; `testdb.NewNoFK` skips triggers.
-- Go tests run on PostgreSQL and require `OPENPOST_TEST_POSTGRES_URL` (a role that can create databases). Get a database from `testdb.New(t)` and seed the parent rows its foreign keys require; use `testdb.NewNoFK(t)` only when a test deliberately needs rows production cannot create, with a comment saying why. Never open drivers directly in tests. jsonb re-serializes stored JSON, so compare JSON by value (`require.JSONEq`, `database.SameJSON`), never as text.
-- Paraglide options live in `apps/web/project.inlang/paraglide.config.js`, shared by `generate:i18n` and the Vite plugin. Frontend checks run `generate:i18n` before `svelte-check`; CI uses `check -- frontend-marketing` to prepare translations once for both readers.
-- New or changed user-visible copy goes into `apps/web/messages/en.json` only; other locales fall back to English until a translation pass. When you remove a message, remove it from every locale, because `check-i18n` rejects stale keys. One English text has one message: reuse the existing key (shared vocabulary uses `common_*`), and list keys in `config/i18n-distinct-messages.json` only when the same English needs different translations (homonyms, grammatical agreement). `check-i18n` also rejects messages no web source references.
-- Shared `Select.Root` defaults to a scalar single selection. Pass `type="multiple"` only for array values.
-- Menus use the `packages/ui` dropdown, context and menubar primitives, never raw bits-ui menus or local surface classes. Give a disabled item a specific `reason` (a disabled item's `title` counts); it renders under the label and keeps the row focusable. Put a leading icon first or none at all; the primitives align the text column. Format every shortcut with `formatShortcut` from `#lib/shortcuts.ts`, never hand-written `Cmd`, `⌘` or `Ctrl`. An object's "…" and right-click open one item list (`object-menu-entries.svelte`); a single-item menu is a button.
-- Menu actions that change their own disabled state use `onSelect`. An `onclick` mutation can disable the item before Bits handles selection and prevent the menu from closing.
-- The client-only app sets its initial scheme and canvas in `apps/web/src/app.html` before external resources load. Keep its storage key aligned with ModeWatcher; verify entry and reload with `tests/app/startup-theme.spec.ts`.
-- Reorder previews stay local to the view until drop. Commit through the owning editor or composer mutation once, preserve selection by key, and let Escape cancel without autosaving.
-- PWA registration uses an absolute root URL through `withPwa` (which also runs the `sveltekit()` plugin) and `pwa-manager.svelte`. Updates wait for open windows to close. Cache only public app resources; exclude API, authorization, query-bearing navigations, and original media. Test service workers against the production build with `tests/app/pwa.spec.ts`, not Vite dev.
-- App browser tests use full Chromium's headless backend. Fixed-size component fixtures set their own viewport; isolated files can share Chromium's previous viewport. Their servers disable external diagnostics and product telemetry regardless of inherited environment settings; diagnostics regressions use local HTTP receivers. PWA installability checks require an isolated temporary persistent profile because Chrome disallows installation in private contexts.
-- Authored color fields use `@openpost/ui/components/color-picker`. Keep canvas sampling, grading tools, CSS color expressions, and provider color categories in their specialized owners.
-- `@openpost/query-catalog` owns cache-safe remote reads. Mutations reconcile through its affected keys; each route owns one cold loading boundary and keeps cached state visible while refreshing. Media history snapshots retain only discovery controls, guard restoration by actor and Workspace, and reload results through the query owner.
-- Workspace navigation follows `docs/specs/calm-ux.md`. Calendar and List share the Posts destination and remembered view. Calendar keeps a compact date picker with a selected-day agenda on narrow screens; List owns status tabs and search. The List view also remembers its status tab; an explicit tab in the URL takes precedence. Workspace management belongs in the workspace switcher; personal preferences belong in the profile menu. Keep mobile More drill-in views within one menu rather than sideways flyouts.
-- Notification bells open the shared unread panel. Opening a notification marks it read before navigation; failed read updates leave it available to retry. The full page defaults to Unread and keeps Read and All history, with `?status=all` for the panel history link. Workspace shell owns notification polling once per active Workspace.
-- App page headers use `PageHeader` and the compact `data-app-title` scale, including List and Calendar. Use `headerActionLayout="inline"` when one compact action fits beside the title on phones. Keep page actions, section navigation, and filters outside content loading boundaries. Use `PageContainer`'s `navigation` snippet for persistent controls and `contentLayout="fill"` when the page owns scrolling; Settings skeletons describe only the selected panel. `navigation-progress.svelte` owns delayed BProgress feedback for SvelteKit navigation, never background queries or measured operation progress.
-- `packages/plan-catalog` owns sellable plans, prices, and limits for marketing, signup, billing settings, and the generated Go catalog. Read `docs/development/billing-and-usage.md` before changing pricing, quotas, checkout, or first-Workspace confirmation.
-- API, CLI, MCP, and product surfaces share terms, authorization, and workspace boundaries. For a contract change, edit its source and regenerate every consumer.
-- Maintainer diagnostics send allowlisted error kinds and compiled app stack locations, never raw error messages or concrete browser routes. Preserve opt-out and privacy signals, and deploy receiver schema support before new senders.
-- OpenAPI declares session-cookie authentication for browser sessions and session-only security for admin operations that reject API tokens. A rejected session challenges with `WWW-Authenticate: Bearer error="invalid_token"`; app clients clear local session state only for that challenge, because action checks such as recent reauthentication also answer 401.
-- Cookie banners use direct Decline (all optional browser analytics off) and Accept (first-party analytics cookies) actions. Keep cookie-free analytics under More options, and public English copy in `@openpost/telemetry`; the app localizes the same choices.
-- Hosted waitlist admission uses `OPENPOST_HOSTED_WAITLIST_ENABLED`. Keep password registration and OIDC provisioning closed while it is enabled, including callbacks started earlier; existing accounts retain sign-in. See `docs/development/billing-and-usage.md` for reopening and notification recovery.
-- Put Huma request size limits on `huma.Operation.MaxBodyBytes`. Do not read and replace an HTTP request body before Huma, because Huma's body-read deadline can then cancel a long-running handler after the body is already buffered.
-- External application authorization is separate from social-provider OAuth. Keep delegated client identity, consent, grants, credentials, and scope policy in `apps/server/internal/services/externalapps/`; keep durable signed delivery in `apps/server/internal/services/externalwebhooks/`.
-- External application publication mutations require grants for every stored destination before mutation or idempotency replay, including destinations omitted or removed by the request. Validate newly supplied accounts separately.
-- MCP clients may request REST scopes from shared OAuth discovery. Keep their consent on the MCP path and show and submit only MCP scopes. Registered `op_app_` clients use delegated application consent.
-- AI features use maintained SDKs behind `apps/server/internal/ai/` and the shared model and configuration choices.
-- Publication Builder roles share the authoring rules and source/account context in `publicationbuilder/prompts.go` and the validated generation path in `generation.go`. Keep role prompts task-specific; author choices take precedence over creative advice, while source fidelity and native capability limits remain mandatory. Keep nonempty authored direction fields in native input state. Omit those fields from provider response schemas and restore their trimmed values before validation; models generate only unlocked choices. Drafts and review replacements use destination output limits and native text validation. Repair invalid generated output at most once per generation stage within the build deadline, retaining every call's usage; exhausted repairs fail validation.
-- Feature SVGs in `assets/brand/features/` are upstream artwork that no PostMovo surface ships; docs cards use Lucide icons. Use recognizable silhouettes with transparent backgrounds and sparse dithering, without a Converge frame. The application uses `ThemeIcon` for page, navigation, and action icons; do not render or distribute feature artwork to the app. Preserve Converge geometry: the app logo follows the focal color, public marks use paired light/dark artwork through `ThemeImage`, and artwork with a colored background keeps its existing colors.
-- Keep marketing illustration colors in paired public light/dark tokens. Preserve its original green, blue, and lilac palette with the shared neutral public controls. Do not change the app's look to style public campaigns.
-- Marketing inlines its whole stylesheet into every page, so `apps/marketing/src/routes/layout.css` lists each web-app component it imports as its own Tailwind `@source` file instead of scanning `apps/web/src/lib/components`. When a marketing page imports another app component, add its `@source` line; `apps/marketing/src/tailwind-sources.test.ts` fails until you do.
-- Modal scrims darken the page in both schemes. Keep them independent of text colors.
-- Settings loads only the selected panel, through its existing cold loading boundary; failed module downloads must leave navigation usable and offer a page refresh.
-- Keep authenticated navigation and dialogs in `workspace-shell.svelte`, loaded once after sign-in. Public entry routes must not download that shell; retain its mounted instance across workspace navigation.
-- There is one look and no theme feature: people choose light, dark or system, nothing else. `packages/ui/src/lib/themes/look` owns the values; `packages/ui/src/lib/tokens.css` is generated from it with `bun scripts/generate-default-tokens.ts`, then sync the static UI copies. The recipe attributes on `<html>` in `apps/web/src/app.html` equal `LOOK_ATTRIBUTES`. Never add a runtime, a server read or a stored choice for colours, corners, type or density.
-- App branding belongs to `services/appbranding`, independently of the look and content brand kits. Organization defaults and explicit workspace overrides share the query catalogue. Keep public entry screens and installed app identity OpenPost, scope runtime branding to the current actor and Workspace, and preserve uploaded artwork colors and proportions. See `docs/development/app-branding.md`.
-- Charts use `@openpost/ui/components/dither` on `@openpost/dither/engine`, ported from dithercn (MIT, attribution in `packages/dither/NOTICE.md`). Colours resolve from the chart tokens through the `--dither-*` variables; `data-theme-decoration="none"` on the document makes them flat fills. Product charts update instantly, so keep entrance motion off outside marketing. Keep OpenPost's two-colour dither-fade buttons rather than dithercn's dithered buttons.
-- Chart tokens are categorical data colors. Keep `chart1` through `chart5` chromatic and pairwise distinct in both schemes; reserve neutral gray for aggregated data outside the top series.
-- Dithered buttons share the binary Bayer mask and default 16% ink tint from `@openpost/dither`, including generated README SVGs. Keep texture contrast between 1.18:1 and 1.8:1 and text at least 4.5:1 on both colors; hover and press change density only.
-- Dither rendering belongs to `@openpost/dither` and appears only in charts; docs, the public site, the offline page and MCP widgets carry no texture. Measure surfaces to keep Bayer cells at 2 CSS pixels; hover changes density with no idle animation. Keep chart geometry and control semantics in their owners, validate composited action contrast, and preserve the package attribution.
-- Screenshot templates own versioned structured documents in `lib/screenshot-templates/` and workspace drafts in `screenshot_template_designs`. Preview and browser PNG export use the same authored DOM; keep its appearance independent of the app theme and preserve Unicode shaping. Fixed frames must reject overflowing exports. Generated PNGs retain immutable `MediaGenerationRecipe` snapshots. Chat images and participant photos use workspace Media IDs; validate and lock their sources when saving, retain normalized draft and recipe references for the media lifecycle, and reject exports with unloaded images. Reuse image return tokens for composer attachment, and register the workspace switch guard before discarding unsaved edits. Memes use the same draft editor and library with their existing server renderer; keep AI browsing separate from authoring. Meme overlays and remake parents retain media references, including GIFs. Embedded editors must flush before dismissal or mode changes.
-- Editors and the free color picker share `@openpost/ui/components/editor-color-magnifier`. Pass the sampled pixels and window coordinates, and mount it outside transformed canvas containers so zoom cannot offset the preview. Each caller owns sampling and commits.
-- Failures anywhere in the web app go through `lib/errors.ts` (`isAbortError`, `toUserMessage`, `UserFacingError`): inline at the cause when there is a place for it, otherwise a toast; never raw exception text. API problem responses keep the server's `detail` only for 400, 409 and 422.
-- Uploaded media is untrusted. Validate declared and detected types before deduplication. Image admission validates decoded pixels before reuse, with a 64-million-pixel allocation bound; keep uploader limits and the Media Library guide aligned. ICO decoding stays in its dedicated seekable driver; do not globally register its format, because opaque readers can allocate untrusted directory sizes. Serve only explicitly allowed passive formats inline through `setMediaResponseHeaders`; active documents and unknown types must download, including legacy records. Preserve cookie-authenticated audio/video playback when changing the media CSP. On S3 storage, authorized browser navigations and no-cors `<video>`/`<audio>` reads of inline originals redirect to presigned bucket URLs (`redirectToStoredObject`); bearer, CORS, image, thumbnail, poster, attachment and provider reads stream. Load `/media/` sources that are drawn into a canvas or Web Audio graph with `crossorigin`, or the redirect taints them.
-- Keep secrets out of code and logs. Stored provider tokens remain encrypted.
-- Braces security admission requires the upstream patch and verified installed index/lib hashes before ignoring its unpatched-version advisory. Remove that admission when a fixed upstream release is available; never add an unconditional exception.
-- Provider certification identifies output profiles. Hash all of an output's authoring formats into its contract, and use the same production requirements when recording and evaluating evidence.
-- Connected-account limits revalidate with saved destination settings; publishing readiness uses the canonical output contract rather than account-adjusted preview limits.
-- Media limits shared by the capability catalogue and provider validators belong in `apps/server/internal/providerlimits/`. Record the official source and verification date there, and test both validation boundaries against the same independently specified limits.
-- `@openpost/platform-text` owns public platform text limits and counting rules shared by the composer and marketing tools. Keep account-specific limit resolution in the web app.
-- Telegram authorization comes from its verified installation for the same account, workspace, and chat. Do not require a user OAuth grant for bot-token publishing.
+## Finish
 
-## Execution
-
-1. **Establish the boundary.** For broad, browser, or release work, run `bun run doctor`. Inspect the worktree and the owning code, tests, docs, and current task. Preserve unrelated changes. The step is complete when every intended file belongs to the requested concern and the expected behavior is explicit.
-2. **Change the owner.** Work through the owning service or abstraction instead of reaching around it. For bugs, trace the reproduced failure through callers, dependencies, and stored state, then repair the root cause, including flawed relevant design. Use Devenv and root `bun run` tasks. The step is complete when the smallest coherent implementation satisfies the behavior without a parallel source of truth.
-3. **Prove behavior.** Name the failure a test must catch and inspect existing coverage before adding a declaration. Extend the nearest owner test when it already exercises that behavior. For bugs, demonstrate that the keeper fails against the old behavior and passes with the fix. The step is complete when the changed behavior has independent evidence and the nearest relevant gate passes.
-4. **Synchronize surfaces.** Update affected contracts, docs, product copy, and generated outputs from their sources. Add user-visible behavior, migration, or operator notes to `changes/<issue>.md` under the right changelog group; `feat` and `fix` commits without one need a `Changelog: none` trailer (see `changes/README.md`). The step is complete when no affected surface describes the old behavior and contract checks pass when applicable.
-5. **Finish cleanly.** Run the scoped root gate from `docs/agents/repository-map.md`; scale up to `bun run preflight` for a broad local check and `bun run verify` only for high-risk production-build proof. Exact-revision `main` CI, not a local rerun, qualifies a release. Keep browser files serialized; a global `VITEST_MAX_WORKERS` override also changes their worker limit. Re-run `ux-consistency` for UI or copy. Once required checks pass, broaden or repeat them only for new edits, failures, or unresolved risks. The step is complete when relevant checks pass and residual risks are reported.
-
-Tests belong at the boundary that owns the contract. Prefer real request, persistence, command-output or rendered-behavior assertions over another replay of an internal helper. Build fake HTTP routes from independent protocol fixtures, including request URLs. Negative fixtures must reach the guard named by the test. Before using a mutation failure as evidence, confirm the unmodified keeper passes with the same isolated selection, then require the intended assertion to fail. When assertions live in a fake transport callback, also prove that the expected operation occurred. Assert the expected result count before checking items in a loop. Production exports, reset hooks and copied inventories need production callers or an indispensable retained test. Before deleting a helper, search runtime and test callers across all projects, including browser suites. Generator tests use fixed independent fixtures; current manifest consistency belongs to generation checks. Source checks must protect an independent contract and survive identifier-only renames; obsolete-name bans and lists copied from the implementation do not prove behavior. Use `test-audit` for pruning, with named keepers and measured coverage. Consolidation must remove repeated execution or setup and preserve clear failure names. Moving complete tests into unnamed blocks or tables only changes the count.
-
-Spend browser-test setup on meaningful interaction and user outcomes. Static panel names, heading-tag variants, CSS tokens, palette inventories and direct prop or callback forwarding do not justify separate component mounts. Assert a relevant detail in its existing user-flow test when needed. Keep independent security, persistence, protocol, keyboard/focus and lifecycle regressions at their owning boundary.
-
-## Delivery
-
-- Commit completed implementation work after relevant verification passes, without waiting for a separate commit request. Commit directly to `main` with Conventional Commits. Group independent concerns into focused commits; use a single commit for one coherent change. Stage only files or hunks owned by the current work.
-- Reference the issue number in every issue-fixing commit title, for example `(#342)`.
-- Merging a pull request into `dev/postmovo-brand` deploys it: CI runs, then the app and the site go live. There are no versions, tags or release notes to prepare.
-- CI jobs share `.github/actions/setup`. Pin tool downloads with checksums in `scripts/ci-setup-tools.sh`; do not install tools through apt, whose mirrors stall. Validate workflows with `bun run check -- workflows`.
-
-## Incident notes
-
-- MCP OAuth responses must echo the normalized requested `mcp:read` and `mcp:full` scope set. Store the canonical server grant separately, and test the real Executor handshake so a response that only says `mcp:full` cannot trigger a false missing-`mcp:read` error.
-- Discord bot analytics is an account-read operation. Do not inherit the global publishing certification gate when deciding its readiness; infer bot capability from the provider account state.
+1. The change does what was asked, in the code that owns it, with nothing duplicated.
+2. Tests, contracts, docs and public text that describe the old behaviour are updated.
+3. The pull request says what users notice, what was checked and what was not. Titles follow Conventional Commits.
+4. After the merge, check that the live version answers with the new commit and look at the changed page.

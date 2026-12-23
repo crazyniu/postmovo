@@ -1,6 +1,6 @@
 <!-- Trend and breakdowns for one link, one post or the whole Workspace. -->
 <script lang="ts">
-	import { downloadBlob } from '@openpost/editor-shared/download-blob';
+	import { downloadBlob } from '#lib/download-blob.ts';
 	import { AreaChart, BarChart } from '@openpost/ui/components/dither';
 	import { Button } from '@openpost/ui/components/button';
 	import { Skeleton } from '@openpost/ui/components/skeleton';

@@ -2,7 +2,7 @@
 	The one tooltip for a control: its name, an optional short explanation and its
 	shortcut. Use it rarely: specialist editor tools, glyphs that are the only place a fact
 	appears and disabled controls (say why). Never on frequent or familiar controls;
-	docs/specs/calm-ux.md has the rules.
+	DESIGN.md has the rules.
 	The trigger snippet receives the props to spread onto the control.
 -->
 <script lang="ts">

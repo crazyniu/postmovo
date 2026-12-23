@@ -7,7 +7,7 @@ name: CI
 # release jobs are not used here.
 #
 # Every run ends with the `CI result` job, the check the branch ruleset requires.
-# Changes that touch only Markdown, docs/ or changes/ skip the backend and web
+# Changes that touch only Markdown or docs/ skip the backend and web
 # jobs, and `CI result` still passes.
 #
 # On the trunk, a passing run then deploys what changed since the live versions:
@@ -60,7 +60,7 @@ jobs:
           }
           app=$(curl -fsS -m 20 --retry 3 https://app.postmovo.com/api/v1/version | jq -r .revision || true)
           site=$(curl -fsS -m 20 --retry 3 https://postmovo.com/revision.txt || true)
-          docs='\.md$|^docs/|^changes/|^tests/|^\.github/'
+          docs='\.md$|^docs/|^tests/|^\.github/'
           needs_deploy app "$app" "($docs|^apps/(marketing|docs)/)"
           # Blog and news Markdown is published content, not repository documentation.
           needs_deploy site "$site" "($docs|^deploy/)" '^apps/marketing/src/routes/_postmovo/content/(blog|news)/.*\.md$'
@@ -72,7 +72,7 @@ jobs:
         run: |
           code=true
           if [ "$EVENT" != workflow_dispatch ] && [ -n "$BASE" ] && git cat-file -e "$BASE^{commit}" 2>/dev/null; then
-            if ! git diff --name-only "$BASE" HEAD | grep -qvE '(\.md$|^docs/|^changes/)'; then
+            if ! git diff --name-only "$BASE" HEAD | grep -qvE '(\.md$|^docs/)'; then
               code=false
             fi
           fi

@@ -21,7 +21,7 @@ Use an `Authorization: Bearer <token>` header. REST scopes are operation allowli
 
 `api:write` includes `api:read` and permits the publication create, edit, rendition, schedule, publish-now, and retry operations; the complete media upload-session flow (create, a returned instance-hosted content URL when applicable, and complete), metadata update, favorite, trash, restore, batch delete, and analysis-retry operations; social-set changes; and posting-schedule changes. It does not grant the older direct or batch upload routes, account administration, billing, identity, token-management, or arbitrary MCP access.
 
-The generated [API Reference](api-reference.md) is the source for paths and request bodies. A `403` from a valid token means its scope or workspace boundary does not permit that operation.
+The generated [API reference](https://postmovo.com/docs/api-reference) is the source for paths and request bodies. A `403` from a valid token means its scope or workspace boundary does not permit that operation.
 
 ## MCP and CLI scopes
 

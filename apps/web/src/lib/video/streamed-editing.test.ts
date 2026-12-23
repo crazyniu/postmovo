@@ -44,10 +44,7 @@ describe('cancelling an edit', () => {
 				}
 			}
 			const fixture = await readFile(
-				new URL(
-					'../../../../../tests/app/fixtures/product-screenshots/study-sos-demo.mp4',
-					import.meta.url
-				)
+				new URL('../../../../../tests/fixtures/study-sos-demo.mp4', import.meta.url)
 			);
 			const source = new DelayedFile([new Uint8Array(fixture)], 'video.mp4', {
 				type: 'video/mp4'
@@ -109,10 +106,7 @@ describe('cancelling an edit', () => {
 				[
 					new Uint8Array(
 						await readFile(
-							new URL(
-								'../../../../../tests/app/fixtures/product-screenshots/study-sos-demo.mp4',
-								import.meta.url
-							)
+							new URL('../../../../../tests/fixtures/study-sos-demo.mp4', import.meta.url)
 						)
 					)
 				],

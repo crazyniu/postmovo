@@ -2,7 +2,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 
-const sharedVideoFixture = "tests/app/fixtures/product-screenshots/study-sos-demo.mp4";
+const sharedVideoFixture = "tests/fixtures/study-sos-demo.mp4";
 const openApiPath = "apps/web/openapi.json";
 
 // Only true repository-wide build, dependency, or CI pipeline files require
@@ -23,7 +23,7 @@ const fullFallbackExactPaths = new Set([
 ]);
 
 const separateGates = [
-  "Playwright app/marketing/docs E2E",
+  "Playwright marketing/docs E2E",
   "security/advisory scans",
   "Go race and Hosted integration checks",
   "production builds/container smoke and cross-platform/native packaging",
@@ -188,7 +188,6 @@ export function affectedSelection(args, root) {
   const changedPackages = new Set();
   const goPackages = new Set();
   let needsContracts = false;
-  let needsFallow = false;
 
   for (const file of files) {
     if (fullFallbackExactPaths.has(file) || file.startsWith("patches/")) {
@@ -210,23 +209,12 @@ export function affectedSelection(args, root) {
       extraChecks.add("provider-facts");
     }
 
-    // Changelog and docs-only files never require code compilation or test suites.
-    if (file.startsWith("changes/") || file === "CHANGELOG.md") {
-      extraChecks.add("changelog");
-      continue;
-    }
-    if (file === ".fallowrc.jsonc") {
-      needsFallow = true;
-      continue;
-    }
     if (file === ".gitleaks.toml") {
       extraChecks.add("secret-scan");
       continue;
     }
-    if (file === "AGENTS.md" || file.startsWith(".agents/")) {
-      extraChecks.add("agents");
-      continue;
-    }
+    // Agent instructions have no check of their own.
+    if (file === "AGENTS.md" || file.startsWith(".agents/")) continue;
     if (
       file.startsWith("docs/") ||
       file.startsWith("apps/docs/") ||
@@ -327,19 +315,11 @@ export function affectedSelection(args, root) {
       extraChecks.add("provider-facts");
       continue;
     }
-    if (file === "config/compatibility-surfaces.json") {
-      extraChecks.add("compatibility");
-      continue;
-    }
     if (file.startsWith("tests/build/")) {
       if (existsSync(path.join(root, file))) buildTests.add(file);
       continue;
     }
-    if (
-      file.startsWith("tests/app/") ||
-      file.startsWith("tests/helpers/") ||
-      file.startsWith("tests/image/")
-    ) {
+    if (file.startsWith("tests/image/")) {
       // E2E spec edits are verified by Playwright, not full backend/docs preflight.
       continue;
     }
@@ -377,7 +357,6 @@ export function affectedSelection(args, root) {
     packages: [...pkgImpact.packageNames].sort(),
     goPackages: [...goPackages].sort(),
     needsContracts,
-    needsFallow,
     fallback,
     reasons,
     omitted: fallback

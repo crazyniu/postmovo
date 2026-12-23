@@ -24,7 +24,7 @@ const options = new Set(rawScope?.startsWith("--") ? [rawScope, ...flags] : flag
 
 const surfaceScopes = ["frontend", "backend", "cli", "marketing", "docs"];
 const webScopes = ["frontend", "marketing", "docs"];
-const browserScopes = ["e2e", "e2e-app"];
+const browserScopes = ["e2e"];
 
 const installWorkspace = bun("install", "--frozen-lockfile");
 const prepareDocsWorkspace = bunRun("--filter", "@openpost/docs", "prepare");
@@ -95,10 +95,6 @@ const checks = {
     bun("scripts/plan-catalog.mjs", "--check"),
     bunTest("packages/plan-catalog/src/index.test.ts"),
   ]),
-  changelog: stage("changelog", [
-    bun("scripts/check-changelog.mjs"),
-    bunTest("packages/changelog/src/index.test.mjs"),
-  ]),
   "social-images": stage("social images", [bun("scripts/social-images/catalog.mjs", "--check")]),
   "go-reachability": stage("Go reachability", [commandStep("scripts/check-go-deadcode.sh")]),
   reachability: stage("production reachability", [
@@ -113,7 +109,6 @@ const checks = {
     ),
   ]),
   "secret-scan": stage("secret scan", [commandStep("bash", "scripts/scan-secrets.sh")]),
-  compatibility: stage("compatibility surfaces", [bun("scripts/compatibility-surfaces.mjs")]),
   "ui-consistency": stage("UI consistency", [
     bun("scripts/check-ui-consistency.mjs"),
     bun("scripts/sync-static-ui.mjs", "--check"),
@@ -123,7 +118,6 @@ const checks = {
     bun("scripts/check-query-migration.mjs"),
     bun("scripts/check-query-effect-fetch.mjs"),
   ]),
-  agents: stage("agent instructions", [bun("scripts/agent-doctor.mjs")]),
 };
 
 // Check stages inspect the checkout. Repository regression tests have one
@@ -145,9 +139,7 @@ const policyIndependent = [
   "provider-certification",
   "provider-facts",
   "plan-catalog",
-  "changelog",
   "social-images",
-  "compatibility",
   "ui-consistency",
   "query-migration",
 ];
@@ -239,9 +231,6 @@ export function resolvePlan(requestedCommand, requestedScope, args = []) {
       return formatPlan(requestedCommand, requestedScope);
     case "lint":
       return lintPlan(requestedScope);
-    case "fallow":
-      if (requestedScope) throw unsupported("fallow", requestedScope, []);
-      return fallowPlan();
     case "check":
       return checkPlan(requestedScope);
     case "test":
@@ -260,7 +249,7 @@ export function resolvePlan(requestedCommand, requestedScope, args = []) {
 function verificationPlan(command) {
   const local = command === "preflight";
   const format = taskStage("format check", "format:check");
-  const quality = [taskStage("lint", "lint"), taskStage("dead code", "fallow")];
+  const quality = [taskStage("lint", "lint")];
   const phases = [[taskStage("static checks", "check")]];
   if (local) {
     phases.unshift([format]);
@@ -322,13 +311,10 @@ function affectedPlan(selection) {
     }
   };
   if (selection.files.length) {
-    // Run targeted extra checks (contracts, changelog, workflows, npm/n8n, etc.)
+    // Run targeted extra checks (contracts, workflows, npm/n8n, etc.)
     const extraStages = (selection.extraChecks ?? []).map((name) => checks[name]).filter(Boolean);
     if (extraStages.length) {
       append(plan("check", "affected-checks", [extraStages]));
-    }
-    if (selection.needsFallow) {
-      append(fallowPlan());
     }
 
     // Run targeted scope typechecks without redundantly invoking `contracts`
@@ -489,36 +475,6 @@ function formatPlan(requestedCommand, requestedScope) {
   if (requestedScope) return plan(requestedCommand, requestedScope, [[stages[requestedScope]]]);
   return plan(requestedCommand, undefined, [
     [oxfmt("repository format", "."), stages.backend, stages.cli],
-  ]);
-}
-
-function fallowPlan() {
-  // Dead-code findings gate changed sources; complexity remains a separate
-  // report. Fallow's combined audit enforces health thresholds even when
-  // dead-code rules are warn, so it cannot implement the advisory health policy.
-  const base = process.env.OPENPOST_FALLOW_BASE;
-  const historyArgs = process.env.OPENPOST_FALLOW_CI === "1" ? [] : ["--hotspots", "--targets"];
-  const auditArgs = [
-    "audit",
-    ...(base && !/^0+$/.test(base) ? ["--base", base] : []),
-    "--max-crap",
-    "400",
-  ];
-  return plan("fallow", undefined, [
-    [
-      stage("changed-code audit", [bun("scripts/fallow-dead-code-gate.mjs", ...auditArgs)]),
-      stage("complexity and hotspots", [
-        bunX(
-          "fallow",
-          "health",
-          "--report-only",
-          "--complexity",
-          ...historyArgs,
-          "--file-scores",
-          "--score",
-        ),
-      ]),
-    ],
   ]);
 }
 
@@ -713,17 +669,12 @@ function testPlan(requestedScope, args = []) {
       "scripts/check-doc-links.test.mjs",
       "scripts/check-doc-redirects.test.mjs",
       "scripts/docs-automation-examples.test.mjs",
-      "scripts/sync-docs-external.test.mjs",
     ),
   ]);
   const browser = {
     e2e: stage("browser tests", [
       bunX("playwright", "test", "--config", "tests/marketing/playwright.config.ts", ...args),
     ]),
-    "e2e-app": postgresTestStage(
-      "application browser tests",
-      bunX("playwright", "test", "--config", "tests/app/playwright.config.ts", ...args),
-    ),
   };
 
   if (browserScopes.includes(requestedScope))
@@ -741,7 +692,6 @@ function buildPlan(requestedScope) {
     throw unsupported("build", requestedScope, buildScopes);
   }
   const prepareDocs = stage("documentation inputs", [
-    bun("scripts/sync-docs-external.mjs"),
     bun("scripts/sync-docs-openapi.mjs"),
     bun("scripts/social-images/catalog.mjs", "--check"),
   ]);
@@ -1065,9 +1015,9 @@ function localHelp() {
 function help() {
   return [
     "Usage: bun scripts/tasks.mjs <command> [scope] [--plan]",
-    "Commands: setup, doctor, dev, format, format:check, lint, fallow, check, test, build, preflight, verify, check:affected",
+    "Commands: setup, doctor, dev, format, format:check, lint, check, test, build, preflight, verify, check:affected",
     "Local setup and web-only scopes: bun run setup --help",
-    "Focused tests: bun run test -- backend <Go packages and flags> or e2e-app <Playwright files and flags>",
+    "Focused tests: bun run test -- backend <Go packages and flags> or e2e <Playwright files and flags>",
     "Affected: bun run check:affected [--base REV] [--plan]",
     `Surface scopes: ${surfaceScopes.join(", ")}`,
     `Browser test scopes: ${browserScopes.join(", ")}`,

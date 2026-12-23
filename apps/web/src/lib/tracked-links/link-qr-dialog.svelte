@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { downloadBlob } from '@openpost/editor-shared/download-blob';
+	import { downloadBlob } from '#lib/download-blob.ts';
 	import { Button } from '@openpost/ui/components/button';
 	import * as Dialog from '@openpost/ui/components/dialog';
 	import { Skeleton } from '@openpost/ui/components/skeleton';

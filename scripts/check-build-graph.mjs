@@ -46,7 +46,6 @@ for (const [label, packageJSON] of [
 }
 
 requireIncludes(rootPackage.scripts?.build, "scripts/tasks.mjs build", "root build");
-requireIncludes(tasksSource, "scripts/sync-docs-external.mjs", "root build registry");
 requireIncludes(tasksSource, '"turbo", "run", "build"', "root build registry");
 requireIncludes(tasksSource, '"@openpost/web", "package"', "root build registry");
 requireIncludes(docsPackage.scripts?.prepare, "copy-docs-openapi.mjs", "docs package preparation");
@@ -141,7 +140,6 @@ for (const input of [
 
 const marketingTurbo = await readJSON("apps/marketing/turbo.json");
 for (const transitionalInput of [
-  "$TURBO_ROOT$/CHANGELOG.md",
   "$TURBO_ROOT$/apps/web/messages/**",
   "$TURBO_ROOT$/apps/web/project.inlang/settings.json",
   "$TURBO_ROOT$/apps/web/src/lib/**",
@@ -153,7 +151,6 @@ for (const transitionalInput of [
   );
 }
 for (const checkInput of [
-  "$TURBO_ROOT$/CHANGELOG.md",
   "$TURBO_ROOT$/apps/web/messages/**",
   "$TURBO_ROOT$/apps/web/project.inlang/settings.json",
   "$TURBO_ROOT$/apps/web/src/lib/**",
@@ -165,18 +162,16 @@ for (const checkInput of [
   );
 }
 
-const [adapterConfig, assetSync, dockerfile, devenv, frontendDevenv, ci, appPlaywright] =
-  await Promise.all(
-    [
-      "apps/web/vite.config.ts",
-      "scripts/sync-assets.mjs",
-      "deploy/docker/Dockerfile",
-      "devenv.nix",
-      "apps/web/devenv.nix",
-      ".github/workflows/ci.yml",
-      "tests/app/playwright.config.ts",
-    ].map((relativePath) => readFile(path.join(root, relativePath), "utf8")),
-  );
+const [adapterConfig, assetSync, dockerfile, devenv, frontendDevenv, ci] = await Promise.all(
+  [
+    "apps/web/vite.config.ts",
+    "scripts/sync-assets.mjs",
+    "deploy/docker/Dockerfile",
+    "devenv.nix",
+    "apps/web/devenv.nix",
+    ".github/workflows/ci.yml",
+  ].map((relativePath) => readFile(path.join(root, relativePath), "utf8")),
+);
 requireIncludes(adapterConfig, "pages: 'build'", "frontend adapter");
 requireIncludes(adapterConfig, "assets: 'build'", "frontend adapter");
 requireIncludes(
@@ -216,11 +211,6 @@ requireCondition(
   "frontend Devenv must provide tools without task aliases",
 );
 requireIncludes(ci, "bun run check -- policy", "CI quality contract");
-requireIncludes(
-  appPlaywright,
-  "OPENPOST_E2E_PREBUILT",
-  "application browser prebuilt-artifact switch",
-);
 
 const dryRun = spawnSync("bunx", ["turbo", "run", "build", "--dry=json"], {
   cwd: root,

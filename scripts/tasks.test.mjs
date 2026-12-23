@@ -144,12 +144,12 @@ function postgresTools(t) {
   };
 }
 
-function browserTest(t, settings, args = []) {
+function backendTest(t, settings, args = []) {
   const { tool, env } = postgresTools(t);
-  tool("bun", 'echo "$2 $OPENPOST_TEST_POSTGRES_URL PGHOST=${PGHOST-unset}"; echo "$*"');
+  tool("go", 'echo "$1 $OPENPOST_TEST_POSTGRES_URL PGHOST=${PGHOST-unset}"; echo "$*"');
   return spawnSync(
     process.execPath,
-    ["--no-env-file", "scripts/tasks.mjs", "test", "e2e-app", ...args],
+    ["--no-env-file", "scripts/tasks.mjs", "test", "backend", ...args],
     {
       cwd: root,
       encoding: "utf8",
@@ -158,32 +158,32 @@ function browserTest(t, settings, args = []) {
   );
 }
 
-test("app browser tests receive a checkout database without ambient PostgreSQL settings", (t) => {
-  const result = browserTest(t, { SERVER_DIRECTORY: checkoutTestPostgresDir(root) }, [
-    "inbox.spec.ts",
-    "--list",
+test("backend tests receive a checkout database without ambient PostgreSQL settings", (t) => {
+  const result = backendTest(t, { SERVER_DIRECTORY: checkoutTestPostgresDir(root) }, [
+    "./internal/config",
+    "-short",
   ]);
-  assert.match(result.stdout, /inbox\.spec\.ts --list\n/);
+  assert.match(result.stdout, /\.\/internal\/config -short\n/);
   assert.equal(result.status, 0, result.stderr);
   assert.ok(
-    result.stdout.includes(`playwright ${checkoutTestPostgresUrl(root)} PGHOST=unset\n`),
+    result.stdout.includes(`test ${checkoutTestPostgresUrl(root)} PGHOST=unset\n`),
     result.stdout,
   );
 });
 
-test("app browser tests refuse another checkout's ready PostgreSQL on the same port", (t) => {
-  const result = browserTest(t, { SERVER_DIRECTORY: checkoutTestPostgresDir("/other/checkout") });
+test("backend tests refuse another checkout's ready PostgreSQL on the same port", (t) => {
+  const result = backendTest(t, { SERVER_DIRECTORY: checkoutTestPostgresDir("/other/checkout") });
   assert.equal(result.status, 1, result.stdout);
   assert.ok(result.stderr.includes(new URL(checkoutTestPostgresUrl(root)).port), result.stderr);
   assert.ok(result.stderr.includes(checkoutTestPostgresDir(root)), result.stderr);
-  assert.doesNotMatch(result.stdout, /playwright postgres:/);
+  assert.doesNotMatch(result.stdout, /test postgres:/);
 });
 
 test("an explicit test database may live outside the checkout", (t) => {
   const url = "postgres://localhost:4321/other";
-  const result = browserTest(t, { OPENPOST_TEST_POSTGRES_URL: url });
+  const result = backendTest(t, { OPENPOST_TEST_POSTGRES_URL: url });
   assert.equal(result.status, 0, result.stderr);
-  assert.ok(result.stdout.includes(`playwright ${url} PGHOST=unset\n`), result.stdout);
+  assert.ok(result.stdout.includes(`test ${url} PGHOST=unset\n`), result.stdout);
 });
 
 test("startup checks the listener before creating a database and leaves PID recovery to PostgreSQL", (t) => {

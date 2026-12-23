@@ -2,7 +2,7 @@
 	// PostMovo fork: Insights › Export › Report (PDF). The report follows the
 	// view on screen; the cover logo stays on this device for the workspace.
 	import { untrack } from 'svelte';
-	import { downloadBlob } from '@openpost/editor-shared/download-blob';
+	import { downloadBlob } from '#lib/download-blob.ts';
 	import { Button } from '@openpost/ui/components/button';
 	import { Checkbox } from '@openpost/ui/components/checkbox';
 	import * as Dialog from '@openpost/ui/components/dialog';
