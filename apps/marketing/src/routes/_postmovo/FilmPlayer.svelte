@@ -22,6 +22,13 @@
 		player?.play().catch(() => undefined);
 	}
 
+	/** For links that lead to the film: plays it in the page instead. */
+	export function playHere(event: MouseEvent) {
+		if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+		event.preventDefault();
+		void play();
+	}
+
 	// Runs the silent moments while they are on screen, where they cost little: not on small
 	// screens, on metered connections, or for people who ask for less motion.
 	function moments(video: HTMLVideoElement) {
@@ -36,7 +43,7 @@
 			},
 			{ threshold: 0.2 }
 		);
-		// The button around it: the video itself has no box until its file is set.
+		// The link around it: the video itself has no box until its file is set.
 		observer.observe(video.parentElement ?? video);
 		return { destroy: () => observer.disconnect() };
 	}
@@ -59,7 +66,8 @@
 			<source src={film.src} type="video/mp4" />
 		</video>
 	{:else}
-		<button type="button" onclick={play}>
+		<!-- A link, so a click before the page's script is ready opens the film itself. -->
+		<a href={film.src} onclick={playHere}>
 			<img
 				src={film.poster}
 				srcset="{film.posterSmall} 960w, {film.poster} 1920w"
@@ -73,7 +81,7 @@
 			></video>
 			<span class="pm-film-play" aria-hidden="true"><Play /></span>
 			<span class="pm-film-name">{t.watch}<small>{filmTime}</small></span>
-		</button>
+		</a>
 	{/if}
 </div>
 
@@ -89,8 +97,8 @@
 			0 50px 140px -40px rgb(97 43 211 / 0.85);
 	}
 	.pm-film > video,
-	button,
-	button > :is(img, video) {
+	a,
+	a > :is(img, video) {
 		position: absolute;
 		inset: 0;
 		width: 100%;
@@ -100,24 +108,20 @@
 		outline: none;
 		background: #000;
 	}
-	button {
+	a {
 		display: block;
-		padding: 0;
-		border: 0;
-		background: none;
 		color: #fff;
-		cursor: pointer;
 	}
-	button:focus-visible {
+	a:focus-visible {
 		outline: 3px solid #c4a1ff;
 		outline-offset: -6px;
 		border-radius: inherit;
 	}
-	button > :is(img, video) {
+	a > :is(img, video) {
 		object-fit: cover;
 	}
 	/* Until its first moment is there, the picture shows through. */
-	button > video:not([src]) {
+	a > video:not([src]) {
 		display: none;
 	}
 	.pm-film-play {
@@ -155,7 +159,7 @@
 			transform: scale(1.7);
 		}
 	}
-	button:is(:hover, :focus-visible) .pm-film-play {
+	a:is(:hover, :focus-visible) .pm-film-play {
 		scale: 1.1;
 	}
 	.pm-film-name {

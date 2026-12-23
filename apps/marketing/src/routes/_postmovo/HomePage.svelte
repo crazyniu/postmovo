@@ -178,8 +178,8 @@
 				<a class="pm-btn pm-btn--primary pm-btn--lg" href={signupUrl}
 					>{t.hero.cta}<ArrowRight aria-hidden="true" /></a
 				>
-				<button type="button" class="pm-btn pm-btn--lg" onclick={() => player?.play()}
-					><Play aria-hidden="true" />{t.film.watch}</button
+				<a class="pm-btn pm-btn--lg" href="#film" onclick={(event) => player?.playHere(event)}
+					><Play aria-hidden="true" />{t.film.watch}</a
 				>
 			</div>
 			<p class="pm-home-note pm-enter" style:--i={3}>{fill(t.hero.note, counts)}</p>
@@ -669,6 +669,7 @@
 	.pm-home-film {
 		position: relative;
 		z-index: 1;
+		scroll-margin-top: 100px;
 		padding-bottom: clamp(32px, 5vw, 64px);
 	}
 	.pm-home-film > .pm-wrap {
