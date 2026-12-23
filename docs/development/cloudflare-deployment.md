@@ -25,6 +25,6 @@ Set these on the Worker with `wrangler secret bulk`. Every variable or secret na
 
 `OPENPOST_DATABASE_URL`, `OPENPOST_JWT_SECRET`, `OPENPOST_ENCRYPTION_KEY`, `OPENPOST_S3_ACCESS_KEY_ID`, `OPENPOST_S3_SECRET_ACCESS_KEY`, `OPENPOST_AUTH_SUPABASE_URL`, `OPENPOST_AUTH_SUPABASE_PUBLISHABLE_KEY`, `OPENPOST_PROVIDER_APPS`
 
-A changed secret starts a new Worker version, but a running container keeps the old value: restart it after the new version is live. If it still reads the old value, switch the Worker deployment to the previous version and back, then restart the container again.
+A changed variable or secret starts a new Worker version. The Worker compares its settings with those the running server started with once a minute and restarts the server when they differ, so a new value works within about two minutes.
 
 Keep `OPENPOST_ENCRYPTION_KEY` when moving data: stored channel tokens cannot be read without it.

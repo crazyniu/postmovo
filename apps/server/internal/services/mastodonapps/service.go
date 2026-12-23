@@ -70,6 +70,21 @@ func (s *Service) ReturnsToApp() bool {
 	return strings.HasPrefix(s.redirectURI, "https://") || strings.HasPrefix(s.redirectURI, "http://")
 }
 
+// RedirectChanged reports whether an instance's app was registered with another
+// return address than today's.
+func (s *Service) RedirectChanged(ctx context.Context, instanceURL string) (bool, error) {
+	changed, err := s.db.NewSelect().
+		Model((*models.MastodonInstance)(nil)).
+		Where("instance_url = ?", strings.TrimRight(strings.TrimSpace(instanceURL), "/")).
+		Where("redirect_uri <> ?", s.redirectURI).
+		Where("blocked_at IS NULL").
+		Exists(ctx)
+	if err != nil {
+		return false, fmt.Errorf("failed to check mastodon instance: %w", err)
+	}
+	return changed, nil
+}
+
 // AdapterForInstance returns the OAuth adapter for one Fediverse instance,
 // dynamically registering the instance app when needed. Provider selects
 // the adapter identity ("mastodon" or "pixelfed"); both speak the same
