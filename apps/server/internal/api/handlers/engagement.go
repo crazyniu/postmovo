@@ -32,6 +32,7 @@ type ListEngagementInput struct {
 	PublicationID string `query:"publication_id"`
 	Search        string `query:"search" maxLength:"200" doc:"Match comment, mention or review text and author name or handle, ignoring case"`
 	UnreadOnly    bool   `query:"unread_only"`
+	AnsweredOnly  bool   `query:"answered_only" doc:"Only items someone answered or marked answered"`
 	FollowUpOnly  bool   `query:"follow_up_only" doc:"Only items flagged for follow-up"`
 	Archived      bool   `query:"archived"`
 	Limit         int    `query:"limit" default:"50" minimum:"1" maximum:"100"`
@@ -178,7 +179,7 @@ func (h *EngagementHandler) listEngagement(ctx context.Context, input *ListEngag
 	}
 	page, err := h.engagement.ListEngagement(ctx, engagementActor(ctx), engagement.Query{
 		WorkspaceID: input.WorkspaceID, Platform: input.Platform, AccountID: input.AccountID,
-		PublicationID: input.PublicationID, Kind: input.Kind, Search: input.Search, UnreadOnly: input.UnreadOnly,
+		PublicationID: input.PublicationID, Kind: input.Kind, Search: input.Search, UnreadOnly: input.UnreadOnly, AnsweredOnly: input.AnsweredOnly,
 		FollowUpOnly: input.FollowUpOnly, Archived: input.Archived, Limit: input.Limit, Offset: input.Offset, Cursor: cursor,
 	})
 	if err != nil {

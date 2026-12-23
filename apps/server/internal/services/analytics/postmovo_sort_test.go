@@ -55,3 +55,40 @@ func TestOverviewSortsPostsByLikesCommentsAndEngagementRate(t *testing.T) {
 	require.Equal(t, []string{"steady", "loved", "popular"}, order("comments"))
 	require.Equal(t, []string{"loved", "steady", "popular"}, order("engagement_rate"))
 }
+
+// X and LinkedIn report impressions, never views, and Telegram reports neither.
+func TestEngagementRateCoversOnlyPostsThatReportVisibility(t *testing.T) {
+	t.Parallel()
+	count := platform.AnalyticsMetricMetadata{Unit: platform.AnalyticsMetricUnitCount, Aggregation: platform.AnalyticsMetricAggregationLifetimeTotal}
+	post := func(id, provider string, values platform.AnalyticsValues) ContentOverview {
+		metadata := map[string]platform.AnalyticsMetricMetadata{}
+		for metric := range values {
+			metadata[metric] = count
+		}
+		return ContentOverview{
+			AccountID: provider, Platform: provider, PublicationID: id, Reference: ContentReference{RenditionID: id},
+			Metrics: values, MetricMetadata: metadata, Engagement: platform.EngagementTotal(values),
+		}
+	}
+	content := []ContentOverview{
+		post("seen", "x", platform.AnalyticsValues{platform.MetricImpressions: 1000, platform.MetricLikes: 10}),
+		post("viewed", "threads", platform.AnalyticsValues{platform.MetricViews: 100, platform.MetricLikes: 5}),
+		post("unseen", "telegram", platform.AnalyticsValues{platform.MetricLikes: 500}),
+	}
+	projectContentVisibility(content)
+
+	summary := summarizeWholeAccountContent(content)
+	require.Equal(t, MetricSummary{Value: 515, Measured: 3}, summary.Engagement)
+	require.Equal(t, MetricSummary{Value: 1100, Measured: 2}, summary.Visibility)
+	require.Equal(t, MetricSummary{Value: 15, Measured: 2}, summary.RatedEngagement)
+	for _, row := range buildAccountPerformance(content, nil) {
+		if row.Platform == "telegram" {
+			require.Zero(t, row.RatedEngagement)
+		} else {
+			require.Equal(t, row.Engagement, row.RatedEngagement)
+		}
+	}
+
+	orderContentOverviews(content, "engagement_rate")
+	require.Equal(t, []string{"viewed", "seen", "unseen"}, []string{content[0].PublicationID, content[1].PublicationID, content[2].PublicationID})
+}

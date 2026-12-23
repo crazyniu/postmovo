@@ -31,9 +31,11 @@ type Summary struct {
 	Followers     MetricSummary `json:"followers"`
 	FollowerScope string        `json:"follower_scope" enum:"account_wide"`
 	Engagement    MetricSummary `json:"engagement"`
-	Views         MetricSummary `json:"views"`
-	Impressions   MetricSummary `json:"impressions"`
-	Reach         MetricSummary `json:"reach"`
+	// RatedEngagement is the engagement rate's numerator, over Visibility.
+	RatedEngagement MetricSummary `json:"rated_engagement" doc:"Engagement of the posts that also report visibility; divide it by visibility for the engagement rate"`
+	Views           MetricSummary `json:"views"`
+	Impressions     MetricSummary `json:"impressions"`
+	Reach           MetricSummary `json:"reach"`
 	// PostMovo fork: shares and milliseconds watched (postmovo_summary_extra.go).
 	Shares    MetricSummary `json:"shares"`
 	WatchTime MetricSummary `json:"watch_time" doc:"Milliseconds watched, where the network reports it"`
@@ -502,7 +504,6 @@ func buildContentOverviews(
 	accountByID map[string]models.SocialAccount,
 	stateByID map[string]models.AnalyticsSyncState,
 	now time.Time,
-	summary *Summary,
 ) []ContentOverview {
 	content := make([]ContentOverview, 0, len(renditions))
 	for _, rendition := range renditions {
@@ -522,16 +523,7 @@ func buildContentOverviews(
 			state,
 			now,
 		)
-		compatible := compatibleContentValues(item.Metrics, item.MetricMetadata)
 		item.Engagement = projectedContentEngagement(item.Metrics, item.MetricMetadata)
-		summary.Engagement.Value += platform.EngagementTotal(compatible)
-		if platform.HasEngagementMetric(compatible) {
-			summary.Engagement.Measured++
-		}
-		addMeasuredSummary(&summary.Views, compatible, platform.MetricViews)
-		addMeasuredSummary(&summary.Impressions, compatible, platform.MetricImpressions)
-		addMeasuredSummary(&summary.Reach, compatible, platform.MetricReach)
-		addPostmovoSummary(summary, item.Metrics, item.MetricMetadata)
 		content = append(content, item)
 	}
 	sort.SliceStable(content, func(i, j int) bool {
@@ -791,8 +783,7 @@ func (s *Service) loadManagedContent(
 	if err != nil {
 		return nil, err
 	}
-	unused := Summary{}
-	return buildContentOverviews(renditions, publicationByID, accountByID, states, now, &unused), nil
+	return buildContentOverviews(renditions, publicationByID, accountByID, states, now), nil
 }
 
 // summarizeWholeAccountContent sets Summary.Published to the number of
@@ -801,11 +792,13 @@ func (s *Service) loadManagedContent(
 func summarizeWholeAccountContent(content []ContentOverview) Summary {
 	summary := Summary{Published: len(content)}
 	for _, item := range content {
-		addVisibility(&summary.Visibility, projectedVisibility(item))
+		visibility := projectedVisibility(item)
+		addVisibility(&summary.Visibility, visibility)
 		compatible := compatibleContentValues(item.Metrics, item.MetricMetadata)
 		summary.Engagement.Value += platform.EngagementTotal(compatible)
 		if platform.HasEngagementMetric(compatible) {
 			summary.Engagement.Measured++
+			addRatedEngagement(&summary.RatedEngagement, visibility, compatible)
 		}
 		addMeasuredSummary(&summary.Views, compatible, platform.MetricViews)
 		addMeasuredSummary(&summary.Impressions, compatible, platform.MetricImpressions)

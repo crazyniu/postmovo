@@ -22,6 +22,7 @@ type EngagementAttachment struct {
 // Provider payloads are deliberately not retained.
 type EngagementItem struct {
 	RepliedAt     time.Time `bun:"replied_at,nullzero" json:"replied_at,omitempty,omitzero"`
+	ReplyBody     string    `bun:"reply_body,notnull,default:''" json:"reply_body,omitempty" doc:"Text of the Workspace's own answer to this comment"`
 	bun.BaseModel `bun:"table:engagement_items"`
 
 	ID                   string                 `bun:",pk" json:"id"`

@@ -81,9 +81,25 @@ func TestIdeaBoardColumnsAndPlacements(t *testing.T) {
 	require.Len(t, got.Groups, 2)
 	require.Equal(t, []string{"To do", "In progress"}, []string{got.Groups[0].Name, got.Groups[1].Name})
 
-	// A column holds exactly what it is given, in order; moving an idea takes it out of its old column.
+	order := func(b IdeaBoard, group string) []string {
+		var ids []string
+		for _, p := range b.Placements {
+			if p.GroupID == group {
+				ids = append(ids, p.ItemID)
+			}
+		}
+		return ids
+	}
+	// A column takes the ideas it is given, in order; moving an idea takes it out of its old column.
 	got = board(place(todo, "idea-2", "idea-1"))
 	require.Equal(t, map[string]string{"idea-1": todo, "idea-2": todo}, where(got))
+	got = board(place(doing, "idea-1"))
+	require.Equal(t, map[string]string{"idea-1": doing, "idea-2": todo}, where(got))
+	// An idea a teammate added in the meantime stays in the column.
+	got = board(place(todo, "idea-1"))
+	require.Equal(t, []string{"idea-1", "idea-2"}, order(got, todo))
+	got = board(place(todo, "idea-2", "idea-1"))
+	require.Equal(t, []string{"idea-2", "idea-1"}, order(got, todo))
 	got = board(place(doing, "idea-1"))
 	require.Equal(t, map[string]string{"idea-1": doing, "idea-2": todo}, where(got))
 	got = board(place("", "idea-2"))

@@ -76,10 +76,15 @@ func (s *Service) queueEngagementActionWithDB(ctx context.Context, tx bun.Tx, ac
 		return "", err
 	}
 	err = s.persistEngagementActionReceipt(ctx, tx, actor, item, operationID, bodyHash, job.ID)
-	if err == nil && action == "reply" {
-		err = notifications.MarkEngagementRead(ctx, tx, actor.UserID, item.WorkspaceID, []string{item.ID})
+	if err != nil || action != "reply" {
+		return job.ID, err
 	}
-	return job.ID, err
+	// A reply answers the comment. If it can't be sent, the job reopens it.
+	if _, err := tx.NewUpdate().Model((*models.EngagementItem)(nil)).
+		Set("read_at = COALESCE(read_at, ?)", s.now()).Where("id = ?", item.ID).Exec(ctx); err != nil {
+		return "", err
+	}
+	return job.ID, notifications.MarkEngagementRead(ctx, tx, actor.UserID, item.WorkspaceID, []string{item.ID})
 }
 
 func (s *Service) prepareManualAction(ctx context.Context, tx bun.Tx, item models.EngagementItem, action, message string) error {

@@ -30,6 +30,10 @@
 		to?: string;
 		rangeLabel?: string;
 		accountIds?: string[];
+		/** Keeps posts carrying any of these tags, like the page it opens from. */
+		tagIds?: string[];
+		/** The Workspace's time zone, which the page's days are cut in. */
+		timeZone: string;
 		/** Connected account identities, including multiple accounts per platform. */
 		accounts: { id: string; username: string; platform: string; avatar_url?: string | null }[];
 		/** Metric keys measured across the full filtered population. */
@@ -44,6 +48,8 @@
 		to = '',
 		rangeLabel,
 		accountIds = [],
+		tagIds = [],
+		timeZone,
 		accounts,
 		metrics
 	}: Props = $props();
@@ -52,18 +58,11 @@
 		return client.GET('/analytics/export', { params: { query }, parseAs: 'blob' });
 	}
 
-	const browserTimezone = (() => {
-		try {
-			return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-		} catch {
-			return 'UTC';
-		}
-	})();
 	const groupOptions: GroupBy[] = ['post', 'day', 'week', 'month', 'platform', 'account'];
 	const datasetOptions: Dataset[] = ['report', 'posts', 'daily', 'accounts'];
 
 	let format = $state<ExportFormat>('csv');
-	let timezone = $state(browserTimezone);
+	let timezone = $state('UTC');
 	let groupBy = $state<GroupBy>('day');
 	let dataset = $state<Dataset>('report');
 	// Empty selections mean "everything", so the default export needs no setup.
@@ -82,6 +81,7 @@
 	$effect(() => {
 		if (open) {
 			selectedAccounts = [...accountIds];
+			timezone = timeZone;
 			error = '';
 			selectedMetrics = [];
 		}
@@ -153,6 +153,7 @@
 				from: from || undefined,
 				to: to || undefined,
 				account_ids: selectedAccounts.join(',') || undefined,
+				tag_ids: tagIds.join(',') || undefined,
 				format,
 				timezone,
 				group_by: groupBy,

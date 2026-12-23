@@ -21,6 +21,7 @@ type AccountPerformance struct {
 	PublicationCount int           `json:"publication_count"`
 	Visibility       MetricSummary `json:"visibility"`
 	Engagement       MetricSummary `json:"engagement"`
+	RatedEngagement  MetricSummary `json:"rated_engagement" doc:"Engagement of the posts that also report visibility; divide it by visibility for the engagement rate"`
 	Followers        *int64        `json:"followers,omitempty"`
 	FollowerDelta    *int64        `json:"follower_delta,omitempty"`
 	Status           string        `json:"status"`
@@ -52,6 +53,14 @@ func addVisibility(summary *MetricSummary, visibility *ContentVisibility) {
 	}
 }
 
+// addRatedEngagement leaves out posts whose network reports no visibility: their
+// engagement over the other posts' views would inflate the rate.
+func addRatedEngagement(summary *MetricSummary, visibility *ContentVisibility, values platform.AnalyticsValues) {
+	if visibility != nil {
+		addSummaryValue(summary, platform.EngagementTotal(values))
+	}
+}
+
 func buildAccountPerformance(content []ContentOverview, accounts []AccountOverview) []AccountPerformance {
 	byID := map[string]*AccountPerformance{}
 	publications := map[string]map[string]bool{}
@@ -78,6 +87,7 @@ func buildAccountPerformance(content []ContentOverview, accounts []AccountOvervi
 		if platform.HasEngagementMetric(values) {
 			row.Engagement.Value += platform.EngagementTotal(values)
 			row.Engagement.Measured++
+			addRatedEngagement(&row.RatedEngagement, item.Visibility, values)
 		}
 	}
 	ids := make([]string, 0, len(byID))

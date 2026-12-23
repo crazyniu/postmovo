@@ -33,13 +33,19 @@ export function feedsQueryOptions(workspaceId: string) {
 	};
 }
 
+// The server sends this many items at a time.
+const feedItemsPage = 100;
+
 export function feedItemsQueryOptions(workspaceId: string, feedId: string) {
 	return {
 		enabled: Boolean(workspaceId),
 		staleTime: 60_000,
 		queryKey: [...feedsKey(workspaceId), 'items', feedId] as const,
-		queryFn: async ({ signal }: { signal: AbortSignal }) => {
-			const query: FeedItemsQuery = { workspace_id: workspaceId };
+		initialPageParam: 0,
+		getNextPageParam: (last: FeedItem[], pages: FeedItem[][]) =>
+			last.length === feedItemsPage ? pages.length * feedItemsPage : undefined,
+		queryFn: async ({ signal, pageParam }: { signal: AbortSignal; pageParam: number }) => {
+			const query: FeedItemsQuery = { workspace_id: workspaceId, offset: pageParam };
 			if (feedId) query.feed_id = feedId;
 			const { data } = await queryGET({
 				signal,

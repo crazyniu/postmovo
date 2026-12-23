@@ -35,7 +35,7 @@
 	import { getPlatformName } from '#lib/utils.ts';
 	import CommentScoreRing from '#lib/postmovo/scorecard/comment-score-ring.svelte';
 	import { savedRepliesQueryOptions } from '../replies/api.ts';
-	import { commentAction, markAnswered } from './actions.ts';
+	import { commentAction, markAllAnswered, markAnswered } from './actions.ts';
 	import CommentCard from './comment-card.svelte';
 	import CommunityPostThumb from './community-post-thumb.svelte';
 	import PostStrip from './post-strip.svelte';
@@ -56,7 +56,7 @@
 	const view = $derived<CommunityView>(communityViewFromURL(page.url));
 	const kind = $derived(page.url.searchParams.get('tab') === 'mentions' ? 'mention' : 'comment');
 	const channel = $derived(page.url.searchParams.get('channel') ?? '');
-	// Unanswered (default), all, or answered only; answered filters the full list here.
+	// Unanswered (default), all, or answered only.
 	const show = $derived(page.url.searchParams.get('show') ?? '');
 	const showAll = $derived(show === 'all' || show === 'answered');
 
@@ -69,6 +69,7 @@
 			kind,
 			accountId: channel,
 			unreadOnly: !showAll,
+			answeredOnly: show === 'answered',
 			limit: 100
 		})
 	);
@@ -79,45 +80,55 @@
 				kind: waiting,
 				accountId: '',
 				unreadOnly: true,
-				limit: 100
+				limit: 1
 			})
 		);
 	const commentsWaiting = waitingQuery('comment');
 	const mentionsWaiting = waitingQuery('mention');
 	const waiting = $derived({
-		comments: pageItems(commentsWaiting.data?.pages).filter(isUnanswered).length,
-		mentions: pageItems(mentionsWaiting.data?.pages).filter(isUnanswered).length
+		comments: commentsWaiting.data?.pages[0]?.total ?? 0,
+		mentions: mentionsWaiting.data?.pages[0]?.total ?? 0
 	});
 	function pageItems(pages: { items?: (EngagementItem | null)[] | null }[] | undefined) {
 		return (pages ?? []).flatMap((result) =>
 			(result.items ?? []).flatMap((item) => (item ? [item] : []))
 		);
 	}
-	const items = $derived(
-		pageItems(listQuery.data?.pages).filter((item) => show !== 'answered' || !isUnanswered(item))
-	);
+	const items = $derived(pageItems(listQuery.data?.pages));
 	const groups = $derived(groupByPost(items));
 	const problems = $derived(channelProblems(listQuery.data?.pages[0]?.sync_states ?? []));
 
-	// `post` opens one post's comments, as Insights' per-post table links them.
+	// `post` opens one post's comments, as Insights links them. `publication`
+	// finds that post when its comments are older than the ones listed.
 	let chosenKey = $state(page.url.searchParams.get('post') ?? '');
-	const selected = $derived(groups.find((group) => group.key === chosenKey) ?? groups[0]);
+	const linkedPublication = $derived(
+		chosenKey && chosenKey === page.url.searchParams.get('post')
+			? (page.url.searchParams.get('publication') ?? '')
+			: ''
+	);
+	const listed = $derived(groups.find((group) => group.key === chosenKey));
+	const linked = $derived(!listed && Boolean(linkedPublication));
+	const threadPublication = $derived(
+		linked ? linkedPublication : ((listed ?? groups[0])?.publicationId ?? '')
+	);
 	// The open post shows every comment on it, answered ones too.
 	const threadQuery = createInfiniteQuery(() => ({
 		...engagementQueryOptions(inboxQueryAPI, workspaceId, {
 			kind,
-			publicationId: selected?.publicationId ?? '',
+			publicationId: threadPublication,
 			limit: 100
 		}),
-		enabled: Boolean(workspaceId && selected?.publicationId && view === 'post')
+		enabled: Boolean(workspaceId && threadPublication && view === 'post')
 	}));
-	const selectedFull = $derived.by(() => {
-		if (!selected) return undefined;
-		const full = groupByPost(pageItems(threadQuery.data?.pages)).find(
-			(group) => group.key === selected.key
-		);
-		return full ?? selected;
-	});
+	const threadGroups = $derived(groupByPost(pageItems(threadQuery.data?.pages)));
+	const linkedGroup = $derived(
+		linked ? threadGroups.find((group) => group.key === chosenKey) : undefined
+	);
+	const selected = $derived(linked ? linkedGroup : (listed ?? groups[0]));
+	const selectedFull = $derived(
+		threadGroups.find((group) => group.key === selected?.key) ?? selected
+	);
+	const strip = $derived(linkedGroup ? [linkedGroup, ...groups] : groups);
 
 	const tabs = $derived([
 		{
@@ -195,10 +206,15 @@
 	);
 	const openReply = $derived(replyTo || (view === 'post' ? firstUnanswered : ''));
 	async function startReply(item: EngagementItem) {
-		if (replyTo !== item.id) draft = '';
+		// A reply the network refused is still here to be sent again.
+		if (replyTo !== item.id) draft = failedReply(item);
 		replyTo = item.id;
 		await tick();
 		replyField?.focus();
+	}
+
+	function failedReply(item: EngagementItem) {
+		return isUnanswered(item) && !item.replied_at ? (sentReplies.get(item.id) ?? '') : '';
 	}
 
 	async function sendReply(item: EngagementItem) {
@@ -249,20 +265,19 @@
 			? toUserMessage(listQuery.error, m.engagement_load_failed())
 			: ''
 	);
-	const totalUnanswered = $derived(groups.reduce((sum, group) => sum + group.unanswered, 0));
 
-	// Mark all as answered: every unanswered comment the filters show, undoable.
-	const unansweredIds = $derived(items.filter(isUnanswered).map((item) => item.id));
+	// Mark all as answered: every unanswered comment the filters cover, undoable.
+	const canAnswerAll = $derived(canEdit && items.some(isUnanswered));
 	async function answerAll() {
-		const ids = unansweredIds;
-		if (ids.length === 0 || busy) return;
+		if (busy) return;
 		busy = 'all:read';
-		const result = await markAnswered(workspaceId, ids, true);
+		const result = await markAllAnswered(workspaceId, kind, channel);
 		busy = '';
 		if (!result.ok) {
 			showToast(toUserMessage(result.error, m.engagement_action_failed()), 'error');
 			return;
 		}
+		const { ids } = result;
 		showToast(m.postmovo_community_answered_all({ count: ids.length }), 'success', {
 			actionLabel: m.common_undo(),
 			onAction: () => void markAnswered(workspaceId, ids, false)
@@ -329,7 +344,7 @@
 		{item}
 		{replies}
 		{onPost}
-		sent={sentReplies.get(item.id)}
+		sent={isUnanswered(item) ? undefined : sentReplies.get(item.id)}
 		{canEdit}
 		busy={Boolean(busy)}
 		answering={busy === `${item.id}:read`}
@@ -354,7 +369,7 @@
 	{#snippet trailing()}
 		<SaveViewButton />
 		{#if kind === 'comment'}
-			<CommentScoreRing unanswered={totalUnanswered} />
+			<CommentScoreRing unanswered={waiting.comments} />
 		{/if}
 	{/snippet}
 	{#snippet actions()}
@@ -388,7 +403,7 @@
 					class="min-w-0 flex-1 basis-36 sm:w-44 sm:flex-none sm:basis-auto"
 					onValueChange={(value) => setParam('show', value)}
 				/>
-				{#if canEdit && unansweredIds.length > 0}
+				{#if canAnswerAll}
 					<Button
 						variant="ghost"
 						size="sm"
@@ -431,7 +446,7 @@
 				actionLabel={m.common_refresh()}
 				onAction={() => void listQuery.refetch()}
 			/>
-		{:else if groups.length === 0}
+		{:else if groups.length === 0 && !linked}
 			<EmptyState
 				themeIconRole="communications"
 				title={showAll ? m.engagement_comments_empty_title() : m.common_you_re_all_caught_up()}
@@ -455,7 +470,7 @@
 			<div class="flex flex-col gap-4 md:flex-row md:items-start">
 				<PostStrip
 					{workspaceId}
-					{groups}
+					groups={strip}
 					selectedKey={selected?.key ?? ''}
 					{accountByID}
 					onselect={selectPost}
@@ -524,7 +539,28 @@
 						{#each selectedFull.threads as thread (thread.comment.id)}
 							{@render card(thread.comment, thread.replies)}
 						{/each}
+						{#if threadQuery.hasNextPage}
+							<div class="flex justify-center">
+								<Button
+									variant="outline"
+									disabled={threadQuery.isFetchingNextPage}
+									onclick={() => void threadQuery.fetchNextPage()}>{m.common_load_more()}</Button
+								>
+							</div>
+						{/if}
 					</section>
+				{:else if threadQuery.isPending}
+					<p class="flex-1 text-sm text-muted-foreground" role="status">{m.common_loading()}</p>
+				{:else}
+					<div class="min-w-0 flex-1">
+						<EmptyState
+							themeIconRole="communications"
+							title={threadQuery.isError
+								? toUserMessage(threadQuery.error, m.engagement_load_failed())
+								: m.engagement_comments_empty_title()}
+							description={threadQuery.isError ? undefined : m.postmovo_community_empty_body()}
+						/>
+					</div>
 				{/if}
 			</div>
 		{/if}

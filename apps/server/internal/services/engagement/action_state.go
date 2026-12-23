@@ -11,7 +11,7 @@ import (
 
 // The provider write fence has already confirmed the action. Its local state
 // and the feed wakeup commit together, including after a fence replay.
-func (s *Service) commitEngagementActionReceipt(ctx context.Context, item *models.EngagementItem, action string) error {
+func (s *Service) commitEngagementActionReceipt(ctx context.Context, item *models.EngagementItem, action, message string) error {
 	return s.db.RunInTx(ctx, nil, func(txCtx context.Context, tx bun.Tx) error {
 		if err := organizationguard.LockWorkspace(txCtx, tx, item.WorkspaceID); err != nil {
 			return err
@@ -23,10 +23,9 @@ func (s *Service) commitEngagementActionReceipt(ctx context.Context, item *model
 		query := tx.NewUpdate().Model(item).Set("updated_at=?", now).WherePK()
 		switch action {
 		case "reply":
-			if _, err := tx.NewUpdate().Model(item).Set("replied_at = ?", now).WherePK().Exec(txCtx); err != nil {
-				return err
-			}
-			return nil
+			_, err := tx.NewUpdate().Model(item).Set("replied_at = ?", now).
+				Set("reply_body = ?", boundedText(message, 10000)).WherePK().Exec(txCtx)
+			return err
 		case "hide":
 			query = query.Set("hidden=?", true)
 		case "like", "unlike":

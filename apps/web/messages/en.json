@@ -2680,6 +2680,7 @@
 	"postmovo_ideas_body_placeholder": "Write what the post will say, or jot down notes.",
 	"postmovo_ideas_save": "Save idea",
 	"postmovo_ideas_saved": "Idea saved",
+	"postmovo_ideas_unsaved": "This idea isn't saved yet.",
 	"postmovo_ideas_delete_title": "Delete this idea?",
 	"postmovo_ideas_delete_description": "You can’t undo this.",
 	"postmovo_ideas_add": "Add ideas ({count})",

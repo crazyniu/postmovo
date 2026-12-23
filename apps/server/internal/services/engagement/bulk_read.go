@@ -13,10 +13,11 @@ import (
 
 // MarkAllRead marks every matching inbound item, including unloaded pages.
 // The same filters own listing and mutation. Read state and the notifications
-// about it commit together.
-func (s *Service) MarkAllRead(ctx context.Context, actor Actor, input Query) (int, error) {
+// about it commit together. It returns the items it changed, so the caller can
+// bring exactly those back.
+func (s *Service) MarkAllRead(ctx context.Context, actor Actor, input Query) ([]string, error) {
 	if err := s.authorize(ctx, input.WorkspaceID, actor, workspaceaccess.LevelEdit); err != nil {
-		return 0, err
+		return nil, err
 	}
 	var changed []string
 	err := s.db.RunInTx(ctx, &sql.TxOptions{}, func(ctx context.Context, tx bun.Tx) error {
@@ -40,5 +41,5 @@ func (s *Service) MarkAllRead(ctx context.Context, actor Actor, input Query) (in
 		}
 		return notifications.MarkEngagementRead(ctx, tx, actor.UserID, input.WorkspaceID, changed)
 	})
-	return len(changed), err
+	return changed, err
 }

@@ -35,11 +35,11 @@ describe('community actions', () => {
 		expect(second).toBe(first);
 	});
 
-	it('counts a reply as sent even when the comment could not be marked answered', async () => {
-		post.mockResolvedValueOnce(sent).mockRejectedValueOnce(offline);
+	it('leaves marking a replied comment answered to the server, which can take it back', async () => {
+		post.mockResolvedValueOnce(sent);
 
 		expect(await commentAction('user', 'ws', { id: 'c2' }, 'reply', 'Hello')).toEqual({ ok: true });
-		expect(post).toHaveBeenCalledTimes(2);
+		expect(post.mock.calls.map(([path]) => path)).toEqual(['/engagement/{item_id}/actions']);
 	});
 
 	it('reports a failed mark instead of throwing', async () => {

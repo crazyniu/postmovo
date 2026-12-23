@@ -50,6 +50,8 @@ type ExportOptions struct {
 	AccountID string
 	// AccountIDs selects individual accounts. Empty means every account.
 	AccountIDs []string
+	// TagIDs keeps posts carrying any of these tags. Empty means every post.
+	TagIDs []string
 	// Platforms limits posts, accounts and daily trends to these platforms.
 	Platforms []string
 	GroupBy   string
@@ -121,7 +123,7 @@ func (s *Service) BuildExport(ctx context.Context, workspaceID string, options E
 	// One unpaged pass keeps the export complete without rebuilding the
 	// overview for every page of a large workspace.
 	overview, err := s.OverviewWithOptions(ctx, workspaceID, options.Days, OverviewOptions{
-		From: options.From, To: options.To, AccountIDs: accountIDs, Sort: "newest", Unpaged: true,
+		From: options.From, To: options.To, AccountIDs: accountIDs, TagIDs: options.TagIDs, Sort: "newest", Unpaged: true,
 	})
 	if err != nil {
 		return ExportDataset{}, err

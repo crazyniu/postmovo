@@ -66,6 +66,7 @@ type FeedWorkspaceInput struct {
 type FeedItemsInput struct {
 	WorkspaceID string `query:"workspace_id" required:"true" doc:"Workspace ID"`
 	FeedID      string `query:"feed_id" doc:"Only this feed's items"`
+	Offset      int    `query:"offset" default:"0" minimum:"0" doc:"Items to skip; one page holds 100"`
 }
 
 type AddFeedInput struct {
@@ -200,7 +201,7 @@ func (h *FeedsHandler) listFeedItems(ctx context.Context, input *FeedItemsInput)
 	if input.FeedID != "" {
 		query = query.Where("feed_id = ?", input.FeedID)
 	}
-	if err := query.OrderExpr("COALESCE(published_at, created_at) DESC, id").Limit(100).Scan(ctx); err != nil {
+	if err := query.OrderExpr("COALESCE(published_at, created_at) DESC, id").Offset(int64(input.Offset)).Limit(100).Scan(ctx); err != nil {
 		return nil, huma.Error500InternalServerError("failed to load the feed items")
 	}
 	return out, nil

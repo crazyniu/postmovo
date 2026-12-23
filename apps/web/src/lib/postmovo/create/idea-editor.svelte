@@ -1,6 +1,7 @@
 <script lang="ts">
 	// PostMovo fork: Buffer's idea editor. The title is the idea's note; only
 	// the body (draft text) and media go into the post.
+	import { untrack } from 'svelte';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { mediaMetadataQueryOptions, type ScratchpadItem } from '@openpost/query-catalog';
 	import { Button } from '@openpost/ui/components/button';
@@ -22,6 +23,7 @@
 	import { mediaQueryAPI } from '#lib/query/media.ts';
 	import { editInput, postDraft, removeNote, saveNote } from '#lib/scratchpad/client.ts';
 	import { showToast } from '#lib/toast.ts';
+	import { getOptionalUnsavedChanges } from '#lib/unsaved-changes.svelte.ts';
 	import { setTags } from '../tags/api.ts';
 	import TagChip from '../tags/tag-chip.svelte';
 	import TagPicker from '../tags/tag-picker.svelte';
@@ -64,6 +66,29 @@
 	let storedTags: readonly string[] = [];
 	let draftedPost = '';
 
+	// Escape or a click beside the dialog asks before it drops what was written.
+	const unsavedChanges = getOptionalUnsavedChanges();
+	const form = $derived(formState(title, body, mediaIds, group, chosenTags));
+	let filled = $state('');
+	const dirty = $derived(open && (uploading || form !== filled));
+	$effect(() => {
+		unsavedChanges?.set('idea-editor', dirty, m.postmovo_ideas_unsaved());
+		return () => unsavedChanges?.clear('idea-editor');
+	});
+	function formState(
+		note: string,
+		text: string,
+		media: readonly string[],
+		column: string,
+		tagged: readonly string[]
+	) {
+		return JSON.stringify([note, text, media, column, [...tagged].sort()]);
+	}
+	async function requestClose() {
+		if (busy) return;
+		if (!dirty || !unsavedChanges || (await unsavedChanges.confirmDiscard())) open = false;
+	}
+
 	// Fill the form each time the dialog opens.
 	let filledFor: string | undefined;
 	$effect(() => {
@@ -81,6 +106,7 @@
 		mediaIds = [...(item?.media_ids ?? [])];
 		group = column;
 		chosenTags = [...tagIds];
+		filled = untrack(() => form);
 		failure = '';
 		stored = item;
 		// A new idea starts in Unassigned, wherever the editor was opened from.
@@ -201,7 +227,7 @@
 	}
 </script>
 
-<Dialog.Root bind:open>
+<Dialog.Root bind:open={() => open, (next) => (next ? (open = true) : void requestClose())}>
 	<Dialog.Content class="flex max-h-[calc(100dvh-2rem)] flex-col overflow-hidden sm:max-w-2xl">
 		<Dialog.Header>
 			<Dialog.Title>{item ? m.postmovo_ideas_edit() : m.postmovo_ideas_new()}</Dialog.Title>
