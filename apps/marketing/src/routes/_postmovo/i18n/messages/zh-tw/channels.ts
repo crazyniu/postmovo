@@ -138,8 +138,8 @@ const channels: typeof en = {
 			title: '輕鬆經營 {name}',
 			text: '提前起草一整個月的 {name} 貼文，排好在對的時間上線，把更多時間留給你喜歡的事。'
 		},
-		// The questions, in the order shown. `available` answers with `answerOpen` or
-		// `answerLater`; `analytics` is asked only where PostMovo shows the channel's numbers.
+		// The questions, in the order shown. `available` answers with `answerOpen`,
+		// `answerDraft` or `answerLater`; `analytics` is asked only where PostMovo shows the channel's numbers.
 		faq: {
 			setup: {
 				question: '如何用 PostMovo 在 {name} 設定自動發文？',
@@ -158,6 +158,8 @@ const channels: typeof en = {
 			available: {
 				question: '{name} 現在可以使用嗎？',
 				answerOpen: '可以。你現在就能連結 {name}。',
+				answerDraft:
+					'可以。你現在就能連結 {name}。在 {name} 審核直接發佈期間，貼文會以草稿形式送到你的 {name} 收件匣，由你在應用程式中發佈。',
 				answerLater:
 					'{name} 頻道會在 {name} 核准我們的應用程式後開放給客戶。你現在可以先用 {open} 免費開始，等開放後再連結 {name}。'
 			},

@@ -143,8 +143,8 @@ const channels = {
 			title: 'Take the hassle out of {name}',
 			text: 'Draft a month of {name} posts in advance and schedule them to go live at the right time, leaving you more time for the things you love.'
 		},
-		// The questions, in the order shown. `available` answers with `answerOpen` or
-		// `answerLater`; `analytics` is asked only where PostMovo shows the channel's numbers.
+		// The questions, in the order shown. `available` answers with `answerOpen`,
+		// `answerDraft` or `answerLater`; `analytics` is asked only where PostMovo shows the channel's numbers.
 		faq: {
 			setup: {
 				question: 'How do I set up automatic posts on {name} with PostMovo?',
@@ -164,6 +164,8 @@ const channels = {
 			available: {
 				question: 'Is {name} available today?',
 				answerOpen: 'Yes. You can connect {name} today.',
+				answerDraft:
+					'Yes. You can connect {name} today. While {name} reviews direct posting, your posts arrive in your {name} inbox as drafts, and you publish them in the app.',
 				answerLater:
 					'{name} opens to customers once {name} approves our app. Start free now with {open}, and connect {name} when it opens.'
 			},

@@ -11,18 +11,23 @@ const (
 	// PostmovoReviewWorkspacesEnv lists the workspace ids that may connect them
 	// anyway: the reviewers' and PostMovo's own test workspaces.
 	PostmovoReviewWorkspacesEnv = "POSTMOVO_REVIEW_WORKSPACES"
+	// PostmovoTikTokDirectPostInReviewEnv keeps TikTok's Direct Post to those
+	// workspaces while TikTok audits it. Everyone else sends to the inbox.
+	PostmovoTikTokDirectPostInReviewEnv = "POSTMOVO_TIKTOK_DIRECT_POST_IN_REVIEW"
 )
 
-// PostmovoNetworkReview holds both lists.
+// PostmovoNetworkReview holds what is still in review and who may use it.
 type PostmovoNetworkReview struct {
-	Networks   []string
-	Workspaces []string
+	Networks         []string
+	Workspaces       []string
+	TikTokDirectPost bool
 }
 
 func loadPostmovoNetworkReview() PostmovoNetworkReview {
 	return PostmovoNetworkReview{
-		Networks:   lowerList(getEnvDefault(PostmovoNetworksInReviewEnv, "")),
-		Workspaces: lowerList(getEnvDefault(PostmovoReviewWorkspacesEnv, "")),
+		Networks:         lowerList(getEnvDefault(PostmovoNetworksInReviewEnv, "")),
+		Workspaces:       lowerList(getEnvDefault(PostmovoReviewWorkspacesEnv, "")),
+		TikTokDirectPost: getEnvBoolWithAliases(false, PostmovoTikTokDirectPostInReviewEnv),
 	}
 }
 

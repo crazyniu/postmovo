@@ -136,8 +136,8 @@ const channels: typeof en = {
 			title: '{name} ohne Stress',
 			text: 'Entwirf die Beiträge für {name} einen Monat im Voraus und plane sie so ein, dass sie zur richtigen Zeit live gehen. So bleibt dir mehr Zeit für das, was du liebst.'
 		},
-		// The questions, in the order shown. `available` answers with `answerOpen` or
-		// `answerLater`; `analytics` is asked only where PostMovo shows the channel's numbers.
+		// The questions, in the order shown. `available` answers with `answerOpen`,
+		// `answerDraft` or `answerLater`; `analytics` is asked only where PostMovo shows the channel's numbers.
 		faq: {
 			setup: {
 				question: 'Wie richte ich mit PostMovo automatische Beiträge auf {name} ein?',
@@ -157,6 +157,8 @@ const channels: typeof en = {
 			available: {
 				question: 'Ist {name} schon verfügbar?',
 				answerOpen: 'Ja. Du kannst {name} schon heute verbinden.',
+				answerDraft:
+					'Ja. Du kannst {name} heute verbinden. Solange {name} das direkte Posten prüft, kommen deine Beiträge als Entwürfe in deinem {name}-Posteingang an, und du veröffentlichst sie in der App.',
 				answerLater:
 					'{name} wird für Kunden geöffnet, sobald {name} unsere App freigibt. Starte jetzt kostenlos mit {open} und verbinde {name}, sobald es so weit ist.'
 			},

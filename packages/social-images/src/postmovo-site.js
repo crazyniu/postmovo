@@ -450,6 +450,8 @@ export const postmovoChannels = [
     formats: "Videos & Photo Carousels",
     community: false,
     insights: true,
+    live: true,
+    draft: true,
   },
   {
     slug: "youtube",

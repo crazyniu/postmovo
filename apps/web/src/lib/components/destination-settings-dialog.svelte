@@ -160,6 +160,16 @@
 		'disclosure',
 		'media_accessibility'
 	];
+	// TikTok's guidelines ask for a greyed-out Duet, Stitch or comment control
+	// when the creator turned that interaction off, not a missing one.
+	function lockedInteraction(setting: SettingDefinition): boolean {
+		return (
+			account?.platform === 'tiktok' &&
+			setting.type === 'boolean' &&
+			setting.scope !== 'media_item' &&
+			Boolean(setting.unavailable_reason)
+		);
+	}
 	function shownSetting(setting: SettingDefinition): boolean {
 		return (
 			setting.key !== 'text_card' &&
@@ -168,7 +178,10 @@
 			dependenciesMet(setting, values) &&
 			parentAllows(setting) &&
 			(!setting.legacy || hasVisibleValue(setting, values)) &&
-			(!setting.unavailable_reason || isAlwaysRequired(setting) || hasVisibleValue(setting, values))
+			(!setting.unavailable_reason ||
+				lockedInteraction(setting) ||
+				isAlwaysRequired(setting) ||
+				hasVisibleValue(setting, values))
 		);
 	}
 	const groupedSettings = $derived(
@@ -198,6 +211,7 @@
 				(!fieldOrder || fieldOrder.includes(setting.key)) &&
 				setting.unavailable_reason &&
 				!setting.legacy &&
+				!lockedInteraction(setting) &&
 				!isAlwaysRequired(setting) &&
 				(setting.scope === 'media_item'
 					? mediaItems.length > 0 &&
@@ -651,7 +665,7 @@
 							? ['sm:col-span-2', setting.parent && 'ms-8']
 							: ''}
 					>
-						{#if setting.unavailable_reason}
+						{#if setting.unavailable_reason && !lockedInteraction(setting)}
 							<p
 								id="destination-setting-{setting.key}"
 								tabindex="-1"
@@ -698,7 +712,7 @@
 									onChange(setting.key, value === 'inherit' ? null : value === 'true')}
 							/>
 						{:else if setting.type === 'boolean'}
-							{@const blocked = settingIsDisabled(setting, values)}
+							{@const blocked = lockedInteraction(setting) || settingIsDisabled(setting, values)}
 							<label class="flex min-h-11 items-center gap-3 text-sm">
 								<Checkbox
 									id="destination-setting-{setting.key}"
@@ -717,7 +731,9 @@
 									id="destination-setting-{setting.key}-disabled"
 									class="mt-1 text-xs text-muted-foreground"
 								>
-									{settingDisabledReason(setting, values) || m.compose_setting_blocked()}
+									{setting.unavailable_reason ||
+										settingDisabledReason(setting, values) ||
+										m.compose_setting_blocked()}
 								</p>
 							{/if}
 						{:else}
@@ -796,7 +812,9 @@
 											? ''
 											: valueAsString(setting.key) || (setting.required ? '' : '__none__')}
 										label={settingLabel(setting)}
-										placeholder={m.compose_choose_setting({ setting: settingLabel(setting) })}
+										placeholder={setting.key === 'privacy_level'
+											? m.preview_choose_one()
+											: m.compose_choose_setting({ setting: settingLabel(setting) })}
 										searchPlaceholder={m.compose_search_options()}
 										emptyLabel={m.compose_no_provider_options({
 											setting: settingLabel(setting)

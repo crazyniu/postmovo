@@ -143,8 +143,8 @@ const channels: typeof en = {
 			title: '{name} sin complicaciones',
 			text: 'Redacta con antelación un mes de publicaciones para {name} y prográmalas para que salgan en el momento justo. Así te queda más tiempo para lo que te gusta.'
 		},
-		// The questions, in the order shown. `available` answers with `answerOpen` or
-		// `answerLater`; `analytics` is asked only where PostMovo shows the channel's numbers.
+		// The questions, in the order shown. `available` answers with `answerOpen`,
+		// `answerDraft` or `answerLater`; `analytics` is asked only where PostMovo shows the channel's numbers.
 		faq: {
 			setup: {
 				question: '¿Cómo configuro publicaciones automáticas en {name} con PostMovo?',
@@ -164,6 +164,8 @@ const channels: typeof en = {
 			available: {
 				question: '¿{name} ya está disponible?',
 				answerOpen: 'Sí. Ya puedes conectar {name}.',
+				answerDraft:
+					'Sí. Ya puedes conectar {name}. Mientras {name} revisa la publicación directa, tus publicaciones llegan como borradores a tu bandeja de {name} y las publicas desde la app.',
 				answerLater:
 					'{name} estará disponible para los clientes cuando {name} apruebe nuestra aplicación. Empieza gratis ahora con {open} y conecta {name} cuando se abra.'
 			},

@@ -137,8 +137,8 @@ const channels: typeof en = {
 			title: '让 {name} 运营省心省力',
 			text: '提前写好一个月的 {name} 帖子，排好在合适的时间发布，把更多时间留给你热爱的事。'
 		},
-		// The questions, in the order shown. `available` answers with `answerOpen` or
-		// `answerLater`; `analytics` is asked only where PostMovo shows the channel's numbers.
+		// The questions, in the order shown. `available` answers with `answerOpen`,
+		// `answerDraft` or `answerLater`; `analytics` is asked only where PostMovo shows the channel's numbers.
 		faq: {
 			setup: {
 				question: '怎么用 PostMovo 在 {name} 上设置自动发帖？',
@@ -157,6 +157,8 @@ const channels: typeof en = {
 			available: {
 				question: '{name} 现在可以用了吗？',
 				answerOpen: '可以。现在就能连接 {name}。',
+				answerDraft:
+					'可以。你现在就能连接 {name}。在 {name} 审核直接发布期间，帖子会以草稿形式送到你的 {name} 收件箱，由你在应用中发布。',
 				answerLater:
 					'{name} 渠道会在 {name} 审核通过我们的应用后向客户开放。现在可以先用 {open} 免费开始，等 {name} 开放后再连接。'
 			},

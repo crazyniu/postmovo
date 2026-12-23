@@ -86,7 +86,15 @@ func tiktokNotices(noun string) []SettingNotice {
 	brandedOn := SettingCondition{Key: "brand_content_toggle", Operator: "equals", Value: true}
 	brandedOff := SettingCondition{Key: "brand_content_toggle", Operator: "not_equals", Value: true}
 	musicUsage := NoticeLink{Label: "Music Usage Confirmation", URL: tiktokMusicUsageURL}
+	inbox := "Your video arrives in your TikTok inbox as a draft, without the caption. Add it in the TikTok app and post there."
+	if noun == tiktokPhotoNoun {
+		inbox = "Your photos arrive in your TikTok inbox as a draft. Open the TikTok app to post them."
+	}
 	return []SettingNotice{
+		{
+			Key: "tiktok_inbox", Placement: NoticePlacementPublish, Text: inbox,
+			Dependencies: []SettingCondition{{Key: "content_posting_method", Operator: "equals", Value: "UPLOAD"}},
+		},
 		{
 			Key: "tiktok_label_promotional", Placement: NoticePlacementSetting, After: "brand_content_toggle",
 			Text:         "Your " + noun + " will be labeled as \"Promotional content\".",

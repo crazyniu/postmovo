@@ -39,6 +39,10 @@ type RegistryOptions struct {
 	DisableTikTokDisplayAPI       bool
 	DisableTikTokDirectPost       bool
 	DisableTikTokInboxUpload      bool
+	// TikTokDirectPostInReview keeps Direct Post to TikTokReviewWorkspaces
+	// while TikTok audits the app; other workspaces get inbox upload.
+	TikTokDirectPostInReview bool
+	TikTokReviewWorkspaces   []string
 }
 
 type RegistryEntry struct {
@@ -195,7 +199,9 @@ var appBuilders = map[string]appBuilder{
 		}
 		capabilities.DirectPost = !opts.DisableTikTokDirectPost
 		capabilities.InboxUpload = !opts.DisableTikTokInboxUpload
-		return NewTikTokAdapterWithCapabilities(app.ClientID, app.ClientSecret, app.RedirectURI, capabilities), nil
+		adapter := NewTikTokAdapterWithCapabilities(app.ClientID, app.ClientSecret, app.RedirectURI, capabilities)
+		adapter.review = tiktokDirectPostReview{active: opts.TikTokDirectPostInReview && capabilities.InboxUpload, workspaces: opts.TikTokReviewWorkspaces}
+		return adapter, nil
 	},
 	providerYouTube: func(app AppConfig, _ RegistryOptions) (Adapter, error) {
 		if strings.TrimSpace(app.ClientID) == "" {

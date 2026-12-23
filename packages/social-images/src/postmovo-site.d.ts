@@ -28,6 +28,8 @@ export interface PostmovoChannel {
   community: boolean;
   insights: boolean;
   live?: boolean;
+  /** Posts arrive as drafts to finish in the network's own app. */
+  draft?: boolean;
 }
 export interface PostmovoFeature {
   slug: string;

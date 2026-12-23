@@ -68,7 +68,11 @@
 			texts.faq.formats,
 			{
 				question: texts.faq.available.question,
-				answer: channel.live ? texts.faq.available.answerOpen : texts.faq.available.answerLater
+				answer: !channel.live
+					? texts.faq.available.answerLater
+					: channel.draft
+						? texts.faq.available.answerDraft
+						: texts.faq.available.answerOpen
 			},
 			texts.faq.free,
 			...(channel.insights ? [texts.faq.analytics] : []),
