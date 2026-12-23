@@ -6,7 +6,6 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/openpost/backend/internal/legalpolicy"
 	"github.com/openpost/backend/internal/platform"
 	"github.com/stretchr/testify/require"
 )
@@ -197,13 +196,6 @@ func TestUploadURLDefaultsToThePublicURLAndMustBeAnOrigin(t *testing.T) {
 	}
 }
 
-func TestManagedEditionRejectsAllowedPrivateNetworks(t *testing.T) {
-	cfg := &Config{Edition: EditionCloud, AllowedPrivateCIDRs: []string{"10.7.7.0/24"}}
-
-	err := cfg.ValidateManagedSettings()
-	require.ErrorContains(t, err, "allowed private networks are limited to self-hosted deployments")
-}
-
 func TestTikTokPostingModesLoadIndependentlyAndKeepOneEnabled(t *testing.T) {
 	t.Setenv("OPENPOST_DISABLE_TIKTOK_INBOX_UPLOAD", "true")
 	cfg := Load()
@@ -294,7 +286,6 @@ func TestLoadSupportsHostedAndSelfHostedProviderBotContracts(t *testing.T) {
 		{"provider":"discord","connection_mode":"bot","client_id":"discord-app","client_secret":"discord-secret","bot_token":"discord-token"}
 	]`)
 
-	t.Setenv("OPENPOST_EDITION", EditionSelfHost)
 	cfg := Load()
 
 	require.Len(t, cfg.ProviderApps, 16)
@@ -318,74 +309,7 @@ func TestLoadSupportsHostedAndSelfHostedProviderBotContracts(t *testing.T) {
 	require.Equal(t, "https://app.postmovo.com/api/v1/accounts/discord/callback", cfg.ProviderApps[15].RedirectURI)
 }
 
-func TestLoadReadsBillingDiscordWebhookFromFile(t *testing.T) {
-	t.Setenv("OPENPOST_DATABASE_URL", "postgres://openpost@localhost/openpost")
-	t.Setenv("OPENPOST_BILLING_DISCORD_WEBHOOK_URL_FILE", writeEnvFile(t, "billing-discord-webhook", "https://discord.com/api/webhooks/test/token\n"))
-
-	cfg := Load()
-
-	require.Equal(t, "https://discord.com/api/webhooks/test/token", cfg.BillingDiscordWebhookURL)
-	require.NoError(t, cfg.ValidateRuntime())
-}
-
-func TestValidateRuntimeRejectsCloudLocalDefaults(t *testing.T) {
-	cfg := &Config{
-		Edition:       EditionCloud,
-		StorageDriver: StorageDriverLocal,
-	}
-
-	err := cfg.ValidateRuntime()
-
-	require.Error(t, err)
-	require.ErrorContains(t, err, "OPENPOST_EDITION=cloud")
-	require.ErrorContains(t, err, "OPENPOST_DATABASE_URL")
-	require.ErrorContains(t, err, "OPENPOST_STORAGE_DRIVER=s3")
-}
-
-func validCloudRuntimeConfig() *Config {
-	return &Config{
-		Edition:                     EditionCloud,
-		DatabaseURL:                 "postgres://openpost:secret@db.internal:5432/openpost?sslmode=require",
-		StorageDriver:               StorageDriverS3,
-		S3Region:                    "auto",
-		S3Bucket:                    "openpost-media",
-		S3AccessKeyID:               "access-key",
-		S3SecretAccessKey:           "secret-key",
-		S3PublicBaseURL:             "https://media.openpo.st",
-		S3ForcePathStyle:            true,
-		PaddleAPIKey:                "pdl_sdbx_token",
-		PaddleEnvironment:           "sandbox",
-		PaddleClientToken:           "test_client_token",
-		PaddleWebhookSecret:         "pdl_webhook_secret",
-		PaddleFounderMonthlyPriceID: "pri_founder_monthly",
-		PaddleFounderAnnualPriceID:  "pri_founder_annual",
-		PaddleTeamMonthlyPriceID:    "pri_team_monthly",
-		PaddleTeamAnnualPriceID:     "pri_team_annual",
-		PaddleAgencyMonthlyPriceID:  "pri_agency_monthly",
-		PaddleAgencyAnnualPriceID:   "pri_agency_annual",
-		LegalAcceptanceRequired:     true,
-		TermsURL:                    "https://postmovo.com/terms",
-		PrivacyURL:                  "https://postmovo.com/privacy",
-		TermsVersion:                legalpolicy.TermsVersion,
-		PrivacyVersion:              legalpolicy.PrivacyVersion,
-		SupportEmail:                "openpost@rgo.pt",
-		EmailVerificationRequired:   true,
-		EmailProvider:               "smtp",
-		EmailFrom:                   "PostMovo <openpost@example.com>",
-		SMTPHost:                    "smtp.example.com",
-		SMTPPort:                    587,
-		SMTPFrom:                    "PostMovo <openpost@example.com>",
-		TelemetryEnabled:            true,
-		PostHogProjectToken:         "phc_test",
-		PostHogAPIHost:              "https://eu.i.posthog.com",
-		PostHogBrowserHost:          "https://e.example.com",
-		PostHogUIHost:               "https://eu.posthog.com",
-		TelemetryEnvironment:        "test",
-	}
-}
-
-func TestLoadEnablesTelemetryByDefaultForCloudInstances(t *testing.T) {
-	t.Setenv("OPENPOST_EDITION", EditionCloud)
+func TestLoadEnablesTelemetryByDefault(t *testing.T) {
 	t.Setenv("OPENPOST_POSTHOG_API_HOST", "https://eu.i.posthog.com/")
 	cfg := Load()
 	require.True(t, cfg.TelemetryEnabled)
@@ -484,7 +408,6 @@ func TestLoadReadsXOAuth2ClientFromEnvAndProviderApps(t *testing.T) {
 }
 
 func TestZernioServerKeyRequiresOneWorkspaceAndSupportsSecretFiles(t *testing.T) {
-	t.Setenv("OPENPOST_EDITION", EditionSelfHost)
 	t.Setenv("OPENPOST_ZERNIO_API_KEY", "test-secret")
 	cfg := Load()
 	err := cfg.ValidateRuntime()
@@ -504,16 +427,11 @@ func TestZernioServerKeyRequiresOneWorkspaceAndSupportsSecretFiles(t *testing.T)
 	t.Setenv("OPENPOST_ZERNIO_API_KEY", "")
 	require.Equal(t, "file-key", Load().Zernio.ForWorkspace("workspace"))
 	require.NotEqual(t, direct.Fingerprint(), Load().Zernio.Fingerprint())
-	t.Setenv("OPENPOST_EDITION", EditionCloud)
-	cloud := Load().Zernio
-	require.Equal(t, "file-key", cloud.ForWorkspace("workspace"))
-	require.Empty(t, cloud.ForWorkspace("other"))
 	t.Setenv("OPENPOST_ZERNIO_WORKSPACE_ID", "")
 	require.ErrorContains(t, Load().ValidateRuntime(), "OPENPOST_ZERNIO_WORKSPACE_ID")
 }
 
-func TestCloudRegistersNativeSlack(t *testing.T) {
-	t.Setenv("OPENPOST_EDITION", EditionCloud)
+func TestRegistersNativeSlack(t *testing.T) {
 	providers, _, err := platform.BuildAdapterRegistry(Load().ProviderApps, platform.RegistryOptions{})
 	require.NoError(t, err)
 	require.IsType(t, &platform.SlackAdapter{}, providers["slack"])

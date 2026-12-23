@@ -32,12 +32,7 @@ func TestPublicProfileReturnsOptInPublishingActivity(t *testing.T) {
 	organizationMember := &models.OrganizationMember{OrganizationID: organization.ID, UserID: user.ID, Role: models.OrganizationRoleOwner}
 	workspace := &models.Workspace{ID: "workspace-1", OrganizationID: organization.ID, Name: "PostMovo", CreatedAt: now}
 	member := &models.WorkspaceMember{WorkspaceID: workspace.ID, UserID: user.ID, Role: models.WorkspaceRoleAdmin}
-	subscription := &models.BillingSubscription{
-		OrganizationID: organization.ID, Provider: models.BillingProviderPaddle,
-		ProviderCustomerID: "customer-1", ProviderSubscriptionID: "subscription-1",
-		Status: "active", PlanID: "pro",
-	}
-	require.NoError(t, insertProfileRows(ctx, db, user, organization, organizationMember, workspace, member, subscription))
+	require.NoError(t, insertProfileRows(ctx, db, user, organization, organizationMember, workspace, member))
 
 	publications := []models.Publication{
 		{ID: "publication-1", WorkspaceID: workspace.ID, CreatedByID: user.ID, Title: "One", SourceContent: "One", Status: models.PublicationStatusPublished, ActualRunAt: now, UpdatedAt: now},
@@ -64,7 +59,6 @@ func TestPublicProfileReturnsOptInPublishingActivity(t *testing.T) {
 	var profile PublicProfileOutput
 	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &profile.Body))
 	require.Equal(t, "rodrgds", profile.Body.Username)
-	require.Equal(t, "pro", profile.Body.PlanID)
 	require.Equal(t, []string{"display_name", "avatar", "joined_at", "activity", "platforms", "workspaces", "plan"}, profile.Body.VisibleFields)
 	require.Equal(t, 3, *profile.Body.LifetimePosts)
 	require.Equal(t, 2, *profile.Body.CurrentStreak)

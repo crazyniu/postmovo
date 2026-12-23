@@ -22,13 +22,11 @@ import (
 )
 
 const (
-	// HostedMonthlyLinks is the Hosted allowance per Workspace and UTC month.
-	HostedMonthlyLinks = 5000
-	maxBatch           = 100
-	defaultPageSize    = 50
-	maxPageSize        = 200
-	generatedSlugSize  = 9
-	slugAttempts       = 5
+	maxBatch          = 100
+	defaultPageSize   = 50
+	maxPageSize       = 200
+	generatedSlugSize = 9
+	slugAttempts      = 5
 	// slugAlphabet leaves out characters that are easy to misread.
 	slugAlphabet = "23456789abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ"
 )
@@ -46,13 +44,6 @@ func NewService(db *bun.DB, cfg Config) *Service {
 	cfg.SharedHost, _ = normalizeHost(cfg.SharedHost)
 	cfg.CNAME, _ = normalizeHost(cfg.CNAME)
 	return &Service{db: db, cfg: cfg, now: time.Now, verifier: newNetworkVerifier()}
-}
-
-func (s *Service) monthlyLimit() int {
-	if s.cfg.Hosted {
-		return HostedMonthlyLinks
-	}
-	return 0
 }
 
 type ListOptions struct {
@@ -91,11 +82,7 @@ func (s *Service) Library(ctx context.Context, workspaceID string, options ListO
 	if err != nil {
 		return TrackedLinkLibrary{}, err
 	}
-	used, err := usedThisMonth(ctx, s.db, workspaceID, s.now())
-	if err != nil {
-		return TrackedLinkLibrary{}, err
-	}
-	return TrackedLinkLibrary{Links: viewLinks(rows), Domains: domains, DefaultDomain: defaultDomain, CanAdminister: administer, Total: int(total), Used: used, Limit: s.monthlyLimit(), DomainLimit: s.domainLimit(), CNAME: s.cfg.CNAME}, nil
+	return TrackedLinkLibrary{Links: viewLinks(rows), Domains: domains, DefaultDomain: defaultDomain, CanAdminister: administer, Total: int(total), CNAME: s.cfg.CNAME}, nil
 }
 
 // Get returns one link in the Workspace.
@@ -111,9 +98,6 @@ func (s *Service) Get(ctx context.Context, workspaceID, id string) (TrackedLink,
 // the links it made the first time.
 func (s *Service) Create(ctx context.Context, workspaceID, userID, requestID string, inputs []TrackedLinkInput) ([]TrackedLink, error) {
 	requestID = strings.TrimSpace(requestID)
-	if err := s.canIssue(ctx, workspaceID, userID); err != nil {
-		return nil, err
-	}
 	hash, err := batchHash(requestID, inputs)
 	if err != nil {
 		return nil, err
@@ -134,9 +118,6 @@ func (s *Service) Create(ctx context.Context, workspaceID, userID, requestID str
 			return fmt.Errorf("read link request: %w", err)
 		}
 		now := s.now().UTC().Truncate(time.Microsecond)
-		if err = s.checkAllowance(ctx, db, workspaceID, len(inputs), now); err != nil {
-			return err
-		}
 		ids := make([]string, len(inputs))
 		for index, input := range inputs {
 			if ids[index], err = s.createOne(ctx, db, workspaceID, userID, input, now); err != nil {
@@ -179,21 +160,6 @@ func batchHash(requestID string, inputs []TrackedLinkInput) (string, error) {
 	}
 	sum := sha256.Sum256(payload)
 	return hex.EncodeToString(sum[:]), nil
-}
-
-func (s *Service) checkAllowance(ctx context.Context, db bun.IDB, workspaceID string, count int, now time.Time) error {
-	limit := s.monthlyLimit()
-	if limit == 0 {
-		return nil
-	}
-	used, err := usedThisMonth(ctx, db, workspaceID, now)
-	if err != nil {
-		return err
-	}
-	if used+count > limit {
-		return requestError{ErrQuota, fmt.Sprintf("This workspace can create %d more links this month", max(limit-used, 0))}
-	}
-	return nil
 }
 
 // atLink names the failing row of a batch.
@@ -446,15 +412,4 @@ func viewLinks(rows []models.TrackedLink) []TrackedLink {
 		links[index] = ViewLink(row)
 	}
 	return links
-}
-
-func usedThisMonth(ctx context.Context, db bun.IDB, workspaceID string, now time.Time) (int, error) {
-	now = now.UTC()
-	month := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.UTC)
-	used, err := db.NewSelect().Model((*models.TrackedLink)(nil)).
-		Where("workspace_id = ? AND created_at >= ? AND created_at < ?", workspaceID, month, month.AddDate(0, 1, 0)).Count(ctx)
-	if err != nil {
-		return 0, fmt.Errorf("count tracked links: %w", err)
-	}
-	return int(used), nil
 }

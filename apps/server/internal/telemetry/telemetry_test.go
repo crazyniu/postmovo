@@ -86,20 +86,10 @@ func TestTelemetryContractRejectsSensitiveAllowedValues(t *testing.T) {
 	require.Error(t, recorder.Capture(context.Background(), Event{
 		Name: EventSignupCompleted, DistinctID: "person@example.com",
 	}))
-	require.Error(t, recorder.Capture(context.Background(), Event{
-		Name: EventBillingCheckoutCreated,
-		Properties: map[string]any{
-			"checkout_id":     "https://billing.example/return?token=secret",
-			"organization_id": "organization-1",
-			"plan_id":         "founder",
-			"billing_period":  "monthly",
-			"provider":        "paddle",
-		},
-	}))
 	for name, event := range map[string]Event{
-		"authored content":        {Name: EventPlanConfirmed, Properties: map[string]any{"plan_id": "private draft", "billing_period": "monthly"}},
+		"authored content":        {Name: EventFirstCompositionStarted, Properties: map[string]any{"signal": "private draft"}},
 		"identity":                {Name: EventDestinationConnected, Properties: map[string]any{"platform": "person@example.com", "account_count": 1}},
-		"token":                   {Name: EventPlanConfirmed, Properties: map[string]any{"plan_id": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjMifQ.signature", "billing_period": "monthly"}},
+		"token":                   {Name: EventFirstCompositionStarted, Properties: map[string]any{"signal": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjMifQ.signature"}},
 		"raw provider identifier": {Name: EventDestinationConnected, Properties: map[string]any{"platform": "provider-user-123", "account_count": 1}},
 	} {
 		t.Run(name, func(t *testing.T) {

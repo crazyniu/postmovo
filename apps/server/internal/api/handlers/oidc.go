@@ -54,12 +54,12 @@ type OIDCProvidersOutput struct {
 }
 
 type OIDCStartInput struct {
-	ProviderID          string `path:"provider_id"`
-	ReturnPath          string `query:"return_path"`
-	Native              bool   `query:"native"`
-	Signup              bool   `query:"signup" doc:"Whether this login was started from the sign-up page"`
-	TelemetryID         string `query:"telemetry_id" doc:"Anonymous browser telemetry ID used only to join the signup journey"`
-	Cookie              string `header:"Cookie"`
+	ProviderID  string `path:"provider_id"`
+	ReturnPath  string `query:"return_path"`
+	Native      bool   `query:"native"`
+	Signup      bool   `query:"signup" doc:"Whether this login was started from the sign-up page"`
+	TelemetryID string `query:"telemetry_id" doc:"Anonymous browser telemetry ID used only to join the signup journey"`
+	Cookie      string `header:"Cookie"`
 }
 
 type OIDCCallbackInput struct {

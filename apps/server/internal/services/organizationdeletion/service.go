@@ -85,46 +85,6 @@ func (s *Service) Preview(ctx context.Context, organizationID string, actor Acto
 	return s.preview(ctx, s.db, organization)
 }
 
-func (s *Service) CancelPendingCheckouts(ctx context.Context, organizationID string, actor Actor) (int64, error) {
-	if _, err := s.authorizeOwner(ctx, s.db, organizationID, actor); err != nil {
-		return 0, err
-	}
-	var canceled int64
-	err := s.db.RunInTx(ctx, &sql.TxOptions{}, func(txCtx context.Context, tx bun.Tx) error {
-		if err := organizationguard.LockOrganization(txCtx, tx, organizationID); err != nil {
-			if errors.Is(err, sql.ErrNoRows) {
-				return &UseCaseError{Kind: ErrorNotFound, Message: "Organization not found"}
-			}
-			return err
-		}
-		if _, err := loadCurrentOwner(txCtx, tx, organizationID, actor.UserID); err != nil {
-			return err
-		}
-		var attempts []models.BillingCheckoutAttempt
-		if err := tx.NewSelect().Model(&attempts).
-			Where("organization_id = ? AND status = ? AND provider_subscription_id = ''", organizationID, "created").
-			Scan(txCtx); err != nil && !errors.Is(err, sql.ErrNoRows) {
-			return err
-		}
-		for _, attempt := range attempts {
-			boundary := &models.BillingCheckoutCancellation{
-				CheckoutAttemptID: attempt.CheckoutAttemptID, OrganizationID: organizationID,
-				Provider: attempt.Provider, CanceledAt: s.now().UTC(),
-			}
-			if _, err := tx.NewInsert().Model(boundary).On("CONFLICT DO NOTHING").Exec(txCtx); err != nil {
-				return err
-			}
-		}
-		result, err := tx.NewUpdate().Model((*models.BillingCheckoutAttempt)(nil)).Set("status = ?", "canceled").Set("updated_at = ?", s.now()).Where("organization_id = ? AND status = ? AND provider_subscription_id = ''", organizationID, "created").Exec(txCtx)
-		if err != nil {
-			return err
-		}
-		canceled, _ = result.RowsAffected()
-		return nil
-	})
-	return canceled, err
-}
-
 func (s *Service) Delete(ctx context.Context, organizationID string, actor Actor, confirmation Confirmation) error {
 	organization, err := s.authorizeOwner(ctx, s.db, organizationID, actor)
 	if err != nil {
@@ -302,11 +262,7 @@ func DeleteOrganizationData(ctx context.Context, tx bun.Tx, organizationID strin
 			return err
 		}
 	}
-	billingReferences, err := workspacedeletion.OrganizationBillingReferences(ctx, tx, organizationID)
-	if err != nil {
-		return err
-	}
-	if err := workspacedeletion.DeleteJobsReferencing(ctx, tx, append(jobReferences, billingReferences...)); err != nil {
+	if err := workspacedeletion.DeleteJobsReferencing(ctx, tx, jobReferences); err != nil {
 		return err
 	}
 	for _, statement := range []string{
@@ -330,19 +286,19 @@ func (s *Service) preview(ctx context.Context, db organizationDB, organization *
 	if err != nil {
 		return Preview{}, err
 	}
-	billingReferences, err := workspacedeletion.OrganizationBillingReferences(ctx, db, organization.ID)
+	pending, err := workspacedeletion.InspectPendingWorkWithReferences(ctx, db, ids, nil, s.decryptor)
 	if err != nil {
 		return Preview{}, err
 	}
-	pending, err := workspacedeletion.InspectPendingWorkWithReferences(ctx, db, ids, billingReferences, s.decryptor)
+	renewing, err := postmovoplans.RenewingSubscription(ctx, db, organization.ID)
 	if err != nil {
 		return Preview{}, err
 	}
-	billingState, err := loadBillingState(ctx, db, organization.ID)
-	if err != nil {
-		return Preview{}, err
+	billingState := "none"
+	if renewing {
+		billingState = "active"
 	}
-	blockers, err := s.deletionBlockers(ctx, db, organization.ID, billingState, pending)
+	blockers, err := s.deletionBlockers(ctx, db, organization.ID, renewing, pending)
 	if err != nil {
 		return Preview{}, err
 	}
@@ -367,41 +323,11 @@ func loadOrganizationWorkspaces(ctx context.Context, db organizationDB, organiza
 	return workspaces, ids, nil
 }
 
-func loadBillingState(ctx context.Context, db organizationDB, organizationID string) (string, error) {
-	var subscription models.BillingSubscription
-	err := db.NewSelect().Model(&subscription).Where("organization_id = ?", organizationID).Scan(ctx)
-	if err == nil {
-		billingState := strings.ToLower(strings.TrimSpace(subscription.Status))
-		if billingState == "" {
-			billingState = "unknown"
-		}
-		return billingState, nil
-	}
-	if errors.Is(err, sql.ErrNoRows) {
-		return "none", nil
-	}
-	return "", err
-}
-
-func (s *Service) deletionBlockers(ctx context.Context, db organizationDB, organizationID, billingState string, pending workspacedeletion.PendingWork) ([]Blocker, error) {
+func (s *Service) deletionBlockers(ctx context.Context, db organizationDB, organizationID string, renewing bool, pending workspacedeletion.PendingWork) ([]Blocker, error) {
 	blockers := []Blocker{}
-	if billingState != "none" && billingState != "canceled" {
-		blockers = append(blockers, Blocker{Code: "active_billing", Message: "Resolve the Paddle subscription and wait for Paddle to confirm a canceled state before deleting this Organization"})
-	}
 	// PostMovo fork: a plan bought through Paddle would keep charging.
-	renewing, err := postmovoplans.RenewingSubscription(ctx, db, organizationID)
-	if err != nil {
-		return nil, err
-	}
 	if renewing {
 		blockers = append(blockers, Blocker{Code: "active_billing", Message: "Cancel your subscription under Settings › Billing before deleting this organization."})
-	}
-	pendingCheckout, err := db.NewSelect().Model((*models.BillingCheckoutAttempt)(nil)).Where("organization_id = ? AND LOWER(status) != ?", organizationID, "canceled").Exists(ctx)
-	if err != nil {
-		return nil, err
-	}
-	if pendingCheckout {
-		blockers = append(blockers, Blocker{Code: "pending_billing_checkout", Message: "Resolve the pending Paddle checkout before deleting this Organization"})
 	}
 	pendingTransfer, err := db.NewSelect().Model((*models.OrganizationOwnershipTransfer)(nil)).Where("organization_id = ? AND status = ? AND expires_at > ?", organizationID, "pending", s.now()).Exists(ctx)
 	if err != nil {

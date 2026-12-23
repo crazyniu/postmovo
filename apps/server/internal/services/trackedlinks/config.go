@@ -7,4 +7,3 @@ type Config struct {
 	SharedHost         string
 	CNAME              string
 }
-

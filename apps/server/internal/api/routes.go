@@ -16,7 +16,6 @@ import (
 	analyticsservice "github.com/openpost/backend/internal/services/analytics"
 	"github.com/openpost/backend/internal/services/apitokens"
 	"github.com/openpost/backend/internal/services/auth"
-	"github.com/openpost/backend/internal/services/billing"
 	"github.com/openpost/backend/internal/services/botingress"
 	cliauth "github.com/openpost/backend/internal/services/cli_auth"
 	servicecrypto "github.com/openpost/backend/internal/services/crypto"
@@ -56,7 +55,6 @@ import (
 	"github.com/openpost/backend/internal/services/sessions"
 	telegramservice "github.com/openpost/backend/internal/services/telegram"
 	"github.com/openpost/backend/internal/services/trackedlinks"
-	"github.com/openpost/backend/internal/services/waitlist"
 	"github.com/openpost/backend/internal/services/workflows"
 	"github.com/openpost/backend/internal/telemetry"
 	"github.com/uptrace/bun"
@@ -77,7 +75,6 @@ type RouteDeps struct {
 	MCPOAuthService      *mcpoauth.Service
 	ExternalApps         *externalapps.Service
 	ExternalWebhooks     *externalwebhooks.Service
-	BillingService       *billing.Service
 	// PostMovo fork: sells the plans; nothing until Paddle is set up.
 	PlansHandler                 *handlers.PlansHandler
 	BotIngressService            *botingress.Service
@@ -105,7 +102,6 @@ type RouteDeps struct {
 	EmailVerificationService     *emailverification.Service
 	EmailChangeService           *emailchange.Service
 	EmailVerificationRequired    bool
-	PurchaseChoiceRequired       bool
 	PublicProfilesEnabled        bool
 	AdminOnlyFeatures            []string
 	AccountPolicy                handlers.AccountPolicy
@@ -122,7 +118,6 @@ type RouteDeps struct {
 	UnsplashAccessKey            string
 	PixabayAPIKey                string
 	FeedbackService              *feedback.Service
-	WaitlistService              *waitlist.Service
 	IdentityService              *identity.Service
 	AnalyticsService             *analyticsservice.Service
 	PostImportService            *postimport.Service
@@ -152,7 +147,6 @@ type RouteDeps struct {
 	// TemplateRenderer is shared with the publication builder so headless
 	// commits render visuals with the same renderer as the editor.
 	TemplateRenderer *handlers.ScreenshotTemplateRenderer
-	BillingHandler   *handlers.BillingHandler
 	MCPOAuthHandler  *handlers.MCPOAuthHandler
 	MCPHandler       *handlers.MCPHandler
 	ProfileHandler   *handlers.ProfileHandler
@@ -197,13 +191,6 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	)
 	stockMediaHandler.RegisterRoutes(api)
 
-	billingHandler := deps.BillingHandler
-	if billingHandler == nil {
-		billingHandler = handlers.NewBillingHandler(deps.BillingService, deps.DB, deps.Authenticator)
-	}
-	billingHandler.SetTelemetry(deps.Telemetry)
-	billingHandler.RegisterAPIRoutes(api)
-
 	authHandler := handlers.NewAuthHandler(
 		deps.DB,
 		deps.AuthService,
@@ -213,15 +200,12 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 		deps.DisableRegistrations,
 	)
 	authHandler.SetRateLimiter(ratelimit.NewShared(deps.DB))
-	authHandler.SetWaitlist(deps.WaitlistService)
-	authHandler.JoinWaitlist(api)
 	authHandler.SetSessionService(deps.SessionService)
 	authHandler.SetPasswordResetSender(deps.PasswordResetSender, deps.PublicURL)
 	authHandler.SetEmailVerification(deps.EmailVerificationService, deps.EmailVerificationSender, deps.EmailVerificationRequired)
 	authHandler.SetPublicProfilesEnabled(deps.PublicProfilesEnabled)
 	authHandler.SetAccountPolicy(deps.AccountPolicy)
 	authHandler.SetIdentityService(deps.IdentityService)
-	authHandler.SetPurchaseChoices(deps.BillingService, deps.PurchaseChoiceRequired)
 	authHandler.SetTelemetry(deps.Telemetry)
 	authHandler.Configuration(api)
 	authHandler.AcceptAccountPolicy(api)
@@ -361,7 +345,6 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	workspaceHandler.GetWorkspaceDeletionPreview(api)
 	workspaceHandler.DeleteWorkspace(api)
 	workspaceHandler.GetOrganizationDeletionPreview(api)
-	workspaceHandler.CancelOrganizationCheckoutAttempts(api)
 	workspaceHandler.DeleteOrganization(api)
 	workspaceHandler.ListOrganizations(api)
 	workspaceHandler.ListOrganizationTeam(api)

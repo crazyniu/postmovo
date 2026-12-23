@@ -239,11 +239,6 @@ func TestCreateWorkspaceRechecksPreferredOrganizationCredentialAccess(t *testing
 		&models.OrganizationMember{
 			OrganizationID: orgID, UserID: userID, Role: models.OrganizationRoleOwner, CreatedAt: now,
 		},
-		&models.BillingSubscription{
-			OrganizationID: orgID, Provider: models.BillingProviderPaddle,
-			ProviderCustomerID: "customer", ProviderSubscriptionID: "subscription",
-			Status: "active", CreatedAt: now, UpdatedAt: now,
-		},
 		&models.IdentityProvider{
 			ID: providerID, OrganizationID: orgID, Issuer: "https://preferred.example.test",
 			Name: "Preferred SSO", ClientID: "preferred-client", IsActive: true,

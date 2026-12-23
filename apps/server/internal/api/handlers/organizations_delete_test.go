@@ -31,7 +31,6 @@ func newDeleteOrganizationTestServer(t *testing.T) *workspaceTestServer {
 	}, entitlements.NewSelfHostedService())
 	handler.SetSensitiveActionServices(auth.NewService("organization-delete-test"), nil, organizationDeletionTestEncryptor())
 	handler.GetOrganizationDeletionPreview(api)
-	handler.CancelOrganizationCheckoutAttempts(api)
 	handler.DeleteOrganization(api)
 	return &workspaceTestServer{echo: e, db: db}
 }
@@ -67,9 +66,7 @@ func TestOrganizationDeletionPreviewEnumeratesImpactAndAllBlockers(t *testing.T)
 	server := newDeleteOrganizationTestServer(t)
 	insertOrganizationDeletionFixture(t, server.db)
 	now := time.Now().UTC()
-	_, err := server.db.NewInsert().Model(&models.BillingSubscription{OrganizationID: "org-1", WorkspaceID: "workspace-1", Provider: models.BillingProviderPaddle, ProviderCustomerID: "customer", ProviderSubscriptionID: "subscription", Status: "active"}).Exec(t.Context())
-	require.NoError(t, err)
-	_, err = server.db.NewInsert().Model(&models.BillingCheckoutAttempt{CheckoutAttemptID: "checkout", OrganizationID: "org-1", WorkspaceID: "workspace-1", UserID: "user-1", Provider: models.BillingProviderPaddle, ProviderPriceID: "price", PlanID: "starter", BillingPeriod: "monthly", Status: "created", CreatedAt: now, UpdatedAt: now}).Exec(t.Context())
+	_, err := server.db.NewInsert().Model(&models.OrganizationPlan{OrganizationID: "org-1", Plan: "team", Channels: 1, BillingCycle: "monthly", PaddleSubscriptionID: "subscription", SubscriptionStatus: "active", UpdatedAt: now}).Exec(t.Context())
 	require.NoError(t, err)
 	_, err = server.db.NewInsert().Model(&models.OrganizationOwnershipTransfer{ID: "transfer", OrganizationID: "org-1", PriorOwnerUserID: "user-1", NomineeUserID: "user-2", Status: "pending", ExpiresAt: now.Add(time.Hour), CreatedAt: now, UpdatedAt: now}).Exec(t.Context())
 	require.NoError(t, err)
@@ -77,7 +74,7 @@ func TestOrganizationDeletionPreviewEnumeratesImpactAndAllBlockers(t *testing.T)
 	require.NoError(t, err)
 	_, err = server.db.NewInsert().Model(&models.ProviderWriteAttempt{ID: "write", OperationID: "operation", AttemptNumber: 1, WorkspaceID: "workspace-1", SocialAccountID: "account", TargetKey: "x", Provider: "x", Operation: "publish", PayloadFingerprint: "sha256:test", Status: "accepted", ProviderState: "scheduled", SubmissionState: "accepted", RetrySafety: "never"}).Exec(t.Context())
 	require.NoError(t, err)
-	_, err = server.db.NewInsert().Model(&models.Job{ID: "billing-webhook", Type: "billing_webhook", Payload: `{"event_type":"subscription.updated","data":{"id":"subscription"}}`, Status: "pending", RunAt: now, MaxAttempts: 5}).Exec(t.Context())
+	_, err = server.db.NewInsert().Model(&models.Job{ID: "account-check", Type: "account_check", Payload: `{"workspace_id":"workspace-1"}`, Status: "pending", RunAt: now, MaxAttempts: 5}).Exec(t.Context())
 	require.NoError(t, err)
 
 	rec := jsonRequest(t, server.echo, http.MethodGet, "/api/v1/organizations/org-1/deletion-preview", nil, "web-token")
@@ -88,7 +85,7 @@ func TestOrganizationDeletionPreviewEnumeratesImpactAndAllBlockers(t *testing.T)
 	require.Contains(t, rec.Body.String(), `"billing_state":"active"`)
 	require.Contains(t, rec.Body.String(), `"pending_provider_writes":1`)
 	require.Contains(t, rec.Body.String(), `"pending_jobs":1`)
-	for _, code := range []string{"active_billing", "pending_billing_checkout", "pending_ownership_transfer", "pending_external_writes"} {
+	for _, code := range []string{"active_billing", "pending_ownership_transfer", "pending_external_writes"} {
 		require.Contains(t, rec.Body.String(), `"code":"`+code+`"`)
 	}
 	require.Contains(t, rec.Body.String(), `"access_effects":[`)
@@ -98,26 +95,7 @@ func TestOrganizationDeletionPreviewEnumeratesImpactAndAllBlockers(t *testing.T)
 	blocked := jsonRequest(t, server.echo, http.MethodDelete, "/api/v1/organizations/org-1", map[string]any{"confirm_name": "PostMovo Studio", "current_password": "current-password-123"}, "web-token")
 	require.Equal(t, http.StatusConflict, blocked.Code, blocked.Body.String())
 	require.Equal(t, 1, countRows[models.Organization](t, server.db, "id = ?", "org-1"))
-	canceled := jsonRequest(t, server.echo, http.MethodDelete, "/api/v1/organizations/org-1/billing-checkout-attempts/pending", nil, "web-token")
-	require.Equal(t, http.StatusOK, canceled.Code, canceled.Body.String())
-	require.Contains(t, canceled.Body.String(), `"canceled":1`)
-	require.Equal(t, 1, countRows[models.BillingCheckoutAttempt](t, server.db, "checkout_attempt_id = ? AND status = ?", "checkout", "canceled"))
-	require.Equal(t, 1, countRows[models.BillingCheckoutCancellation](t, server.db, "checkout_attempt_id = ? AND organization_id = ?", "checkout", "org-1"))
-}
 
-func TestOrganizationDeletionFailsClosedForEveryUnconfirmedBillingState(t *testing.T) {
-	t.Parallel()
-	for _, status := range []string{"paused", "unknown", ""} {
-		t.Run(status, func(t *testing.T) {
-			server := newDeleteOrganizationTestServer(t)
-			insertOrganizationDeletionFixture(t, server.db)
-			_, err := server.db.NewInsert().Model(&models.BillingSubscription{OrganizationID: "org-1", WorkspaceID: "workspace-1", Provider: models.BillingProviderPaddle, ProviderCustomerID: "customer", ProviderSubscriptionID: "subscription", Status: status}).Exec(t.Context())
-			require.NoError(t, err)
-			preview := jsonRequest(t, server.echo, http.MethodGet, "/api/v1/organizations/org-1/deletion-preview", nil, "web-token")
-			require.Equal(t, http.StatusOK, preview.Code, preview.Body.String())
-			require.Contains(t, preview.Body.String(), `"code":"active_billing"`)
-		})
-	}
 }
 
 func TestOrganizationDeletionRequiresCurrentOwnerExactNameAndRecentAuthentication(t *testing.T) {

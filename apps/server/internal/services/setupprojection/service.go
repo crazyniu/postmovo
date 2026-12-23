@@ -45,11 +45,11 @@ type Service struct {
 }
 
 type state struct {
-	workspace            models.Workspace
-	destinationComplete  bool
-	compositionComplete  bool
-	publicationComplete  bool
-	organizationRole     string
+	workspace           models.Workspace
+	destinationComplete bool
+	compositionComplete bool
+	publicationComplete bool
+	organizationRole    string
 }
 
 func NewService(db *bun.DB) *Service {
@@ -169,13 +169,4 @@ func (s *Service) organizationRole(ctx context.Context, organizationID, userID s
 		return "", nil
 	}
 	return role, err
-}
-
-func subscriptionAllowsUsage(status string) bool {
-	switch strings.ToLower(strings.TrimSpace(status)) {
-	case "active", "trialing":
-		return true
-	default:
-		return false
-	}
 }

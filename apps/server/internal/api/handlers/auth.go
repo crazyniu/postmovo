@@ -147,11 +147,11 @@ var (
 
 type RegisterInput struct {
 	Body struct {
-		Email               string `json:"email" format:"email" doc:"User email address"`
-		Username            string `json:"username,omitempty" minLength:"3" maxLength:"30" pattern:"^[A-Za-z0-9](?:[A-Za-z0-9_-]*[A-Za-z0-9])?$" doc:"Optional unique public username; PostMovo creates one from the email when omitted"`
-		Password            string `json:"password" minLength:"12" maxLength:"1024" doc:"User password (min 12 characters)"`
-		AcceptedLegal       *bool  `json:"accepted_legal,omitempty" doc:"Whether the user accepted the current terms and privacy policy"`
-		InvitationToken     string `json:"invitation_token,omitempty" maxLength:"256" doc:"Pending workspace invitation token for this email; lets the invitee register while public registration is closed"`
+		Email           string `json:"email" format:"email" doc:"User email address"`
+		Username        string `json:"username,omitempty" minLength:"3" maxLength:"30" pattern:"^[A-Za-z0-9](?:[A-Za-z0-9_-]*[A-Za-z0-9])?$" doc:"Optional unique public username; PostMovo creates one from the email when omitted"`
+		Password        string `json:"password" minLength:"12" maxLength:"1024" doc:"User password (min 12 characters)"`
+		AcceptedLegal   *bool  `json:"accepted_legal,omitempty" doc:"Whether the user accepted the current terms and privacy policy"`
+		InvitationToken string `json:"invitation_token,omitempty" maxLength:"256" doc:"Pending workspace invitation token for this email; lets the invitee register while public registration is closed"`
 	}
 }
 

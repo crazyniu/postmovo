@@ -32,8 +32,8 @@ type MastodonServerConfig struct {
 const defaultDiagnosticsReceiverURL = "https://app.postmovo.com/api/v1/diagnostics/ingest"
 
 type Config struct {
-	Zernio  ZernioKey `json:"-"`
-	Port    string
+	Zernio ZernioKey `json:"-"`
+	Port   string
 	// DatabaseURL is the PostgreSQL database, from OPENPOST_DATABASE_URL or
 	// DATABASE_URL. Without it, self-hosted processes run the bundled
 	// PostgreSQL when its programs are installed (BundledPostgres).
@@ -181,10 +181,9 @@ type Config struct {
 	DisableTikTokDirectPost  bool
 	DisableTikTokInboxUpload bool
 
-	ProviderApps                  []platform.AppConfig
-	ConnectorsFile                string
-	DisabledProviders             []string
-	ProviderCertificationEnforced bool
+	ProviderApps      []platform.AppConfig
+	ConnectorsFile    string
+	DisabledProviders []string
 
 	StorageDriver     string
 	MediaPath         string
@@ -197,11 +196,11 @@ type Config struct {
 	S3PublicBaseURL   string
 	S3ForcePathStyle  bool
 
-	PaddleAPIKey                string
-	PaddleAPIBaseURL            string
-	PaddleEnvironment           string
-	PaddleClientToken           string
-	PaddleWebhookSecret         string
+	PaddleAPIKey        string
+	PaddleAPIBaseURL    string
+	PaddleEnvironment   string
+	PaddleClientToken   string
+	PaddleWebhookSecret string
 
 	encryptionKeyringLoadErr error
 
@@ -211,7 +210,7 @@ type Config struct {
 }
 
 const (
-	minSecretLength         = 32
+	minSecretLength = 32
 )
 
 const (
@@ -354,7 +353,7 @@ func Load() *Config {
 		TwitterRedirectURI:             oauthRedirectFromFrontend("X_REDIRECT_URI", "TWITTER_REDIRECT_URI", frontendURL, "/api/v1/accounts/x/callback"),
 		XOAuth2ClientID:                getEnvDefault("X_OAUTH2_CLIENT_ID", ""),
 		XOAuth2ClientSecret:            getEnvDefault("X_OAUTH2_CLIENT_SECRET", ""),
-		XMonthlyBudgetMicrousd:         getEnvInt64("OPENPOST_X_MONTHLY_BUDGET_MICROUSD", 5_000_000),
+		XMonthlyBudgetMicrousd:         getEnvInt64("OPENPOST_X_MONTHLY_BUDGET_MICROUSD", 0),
 		XPostCreateCostMicrousd:        getEnvInt64("OPENPOST_X_POST_CREATE_COST_MICROUSD", 15_000),
 		XPostCreateWithURLCostMicrousd: getEnvInt64("OPENPOST_X_POST_CREATE_WITH_URL_COST_MICROUSD", 200_000),
 		XEngagementDailyReadBudget:     getEnvInt("OPENPOST_X_ENGAGEMENT_DAILY_READ_BUDGET", 12),
@@ -374,14 +373,13 @@ func Load() *Config {
 		EnableLinkedInMemberReads:     getEnvBoolWithAliases(false, "OPENPOST_LINKEDIN_MEMBER_READS_ENABLED"),
 		EnableLinkedInMemberAnalytics: getEnvBoolWithAliases(false, "OPENPOST_LINKEDIN_MEMBER_ANALYTICS_ENABLED"),
 
-		ThreadsClientID:               getEnvWithFallbacks("THREADS_CLIENT_ID", ""),
-		ThreadsClientSecret:           getEnvWithFallbacks("THREADS_CLIENT_SECRET", ""),
-		ThreadsRedirectURI:            oauthRedirectFromFrontend("THREADS_REDIRECT_URI", "", frontendURL, "/api/v1/accounts/threads/callback"),
-		DisableTikTokDisplayAPI:       getEnvBoolWithAliases(false, "OPENPOST_DISABLE_TIKTOK_DISPLAY_API"),
-		DisableTikTokDirectPost:       getEnvBoolWithAliases(false, "OPENPOST_DISABLE_TIKTOK_DIRECT_POST"),
-		DisableTikTokInboxUpload:      getEnvBoolWithAliases(false, "OPENPOST_DISABLE_TIKTOK_INBOX_UPLOAD"),
-		DisabledProviders:             parseStringList(getEnvDefault("OPENPOST_DISABLED_PROVIDERS", "")),
-		ProviderCertificationEnforced: getEnvBoolWithAliases(false, "OPENPOST_PROVIDER_CERTIFICATION_ENFORCED"),
+		ThreadsClientID:          getEnvWithFallbacks("THREADS_CLIENT_ID", ""),
+		ThreadsClientSecret:      getEnvWithFallbacks("THREADS_CLIENT_SECRET", ""),
+		ThreadsRedirectURI:       oauthRedirectFromFrontend("THREADS_REDIRECT_URI", "", frontendURL, "/api/v1/accounts/threads/callback"),
+		DisableTikTokDisplayAPI:  getEnvBoolWithAliases(false, "OPENPOST_DISABLE_TIKTOK_DISPLAY_API"),
+		DisableTikTokDirectPost:  getEnvBoolWithAliases(false, "OPENPOST_DISABLE_TIKTOK_DIRECT_POST"),
+		DisableTikTokInboxUpload: getEnvBoolWithAliases(false, "OPENPOST_DISABLE_TIKTOK_INBOX_UPLOAD"),
+		DisabledProviders:        parseStringList(getEnvDefault("OPENPOST_DISABLED_PROVIDERS", "")),
 
 		StorageDriver:     getEnvEnum("OPENPOST_STORAGE_DRIVER", StorageDriverLocal, StorageDriverLocal, StorageDriverS3),
 		MediaPath:         getEnvDefault("OPENPOST_MEDIA_PATH", "./media"),
@@ -394,11 +392,11 @@ func Load() *Config {
 		S3PublicBaseURL:   strings.TrimRight(getEnvDefault("OPENPOST_S3_PUBLIC_BASE_URL", ""), "/"),
 		S3ForcePathStyle:  getEnvBoolWithAliases(false, "OPENPOST_S3_FORCE_PATH_STYLE"),
 
-		PaddleAPIKey:                getEnvDefault("OPENPOST_PADDLE_API_KEY", ""),
-		PaddleAPIBaseURL:            strings.TrimRight(strings.TrimSpace(getEnvDefault("OPENPOST_PADDLE_API_BASE_URL", "")), "/"),
-		PaddleEnvironment:           strings.ToLower(strings.TrimSpace(getEnvDefault("OPENPOST_PADDLE_ENVIRONMENT", ""))),
-		PaddleClientToken:           getEnvDefault("OPENPOST_PADDLE_CLIENT_TOKEN", ""),
-		PaddleWebhookSecret:         getEnvDefault("OPENPOST_PADDLE_WEBHOOK_SECRET", ""),
+		PaddleAPIKey:        getEnvDefault("OPENPOST_PADDLE_API_KEY", ""),
+		PaddleAPIBaseURL:    strings.TrimRight(strings.TrimSpace(getEnvDefault("OPENPOST_PADDLE_API_BASE_URL", "")), "/"),
+		PaddleEnvironment:   strings.ToLower(strings.TrimSpace(getEnvDefault("OPENPOST_PADDLE_ENVIRONMENT", ""))),
+		PaddleClientToken:   getEnvDefault("OPENPOST_PADDLE_CLIENT_TOKEN", ""),
+		PaddleWebhookSecret: getEnvDefault("OPENPOST_PADDLE_WEBHOOK_SECRET", ""),
 	}
 	cfg.Zernio = ZernioKey{
 		WorkspaceID: strings.TrimSpace(getEnvDefault("OPENPOST_ZERNIO_WORKSPACE_ID", "")),
@@ -1195,9 +1193,6 @@ func (c *Config) validateSecurityRuntime() error {
 	}
 	if c.WorkflowsAIMonthlyCalls < 0 {
 		return fmt.Errorf("OPENPOST_WORKFLOWS_AI_MONTHLY_CALL_LIMIT must be >= 0")
-	}
-	if invalid := c.invalidCloudCORSConfig(); len(invalid) > 0 {
-		return fmt.Errorf("%s", strings.Join(invalid, ", "))
 	}
 	return nil
 }

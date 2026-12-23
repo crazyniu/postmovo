@@ -186,11 +186,6 @@ func (s *Service) ManageDomain(ctx context.Context, workspaceID, userID, action,
 	if err != nil || hostname == "" {
 		return LinkDomain{}, invalid("Enter a subdomain such as go.example.com")
 	}
-	if action == "add" || action == "verify" {
-		if err := s.canIssue(ctx, workspaceID, userID); err != nil {
-			return LinkDomain{}, err
-		}
-	}
 	if hostname == s.cfg.SharedHost && action == "default" && !s.cfg.StopSharedIssuance {
 		err := organizationguard.WithWorkspace(ctx, s.db, workspaceID, func(ctx context.Context, db bun.IDB) error {
 			return s.clearDefault(ctx, db, workspaceID)
@@ -252,14 +247,6 @@ func (s *Service) saveDomain(ctx context.Context, db bun.IDB, domain *models.Tra
 	return nil
 }
 
-// Only active and pending claims consume the Workspace allowance.
-func (s *Service) domainLimit() int {
-	if s.cfg.Hosted {
-		return 10
-	}
-	return 0
-}
-
 // addDomain starts a claim, or restarts a disabled one with a new challenge.
 func (s *Service) addDomain(ctx context.Context, db bun.IDB, workspaceID, userID, rawHostname string) (models.TrackedLinkDomain, error) {
 	var none models.TrackedLinkDomain
@@ -276,19 +263,13 @@ func (s *Service) addDomain(ctx context.Context, db bun.IDB, workspaceID, userID
 	}
 	var domain models.TrackedLinkDomain
 	existing := false
-	used := 0
 	for _, row := range rows {
 		switch {
 		case row.Hostname == hostname && row.Status != models.LinkDomainDisabled:
 			return row, nil
 		case row.Hostname == hostname:
 			domain, existing = row, true
-		case row.Status != models.LinkDomainDisabled:
-			used++
 		}
-	}
-	if limit := s.domainLimit(); limit > 0 && used >= limit {
-		return none, conflict(fmt.Sprintf("This workspace has reached its limit of %d branded domains. Disable an unused domain to add another", limit))
 	}
 	challenge := make([]byte, 20)
 	if _, err = rand.Read(challenge); err != nil {

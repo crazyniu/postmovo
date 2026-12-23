@@ -241,15 +241,6 @@ type OrganizationDeletionPreview struct {
 	Blockers         []WorkspaceDeletionBlocker      `json:"blockers"`
 }
 type OrganizationDeletionPreviewOutput struct{ Body OrganizationDeletionPreview }
-type CancelOrganizationCheckoutAttemptsInput struct {
-	PathID string `path:"id" doc:"Organization ID"`
-}
-type CancelOrganizationCheckoutAttemptsOutput struct {
-	Body struct {
-		Canceled int64 `json:"canceled"`
-	}
-}
-
 type OrganizationResponse struct {
 	ID        string `json:"id" doc:"Organization ID"`
 	Name      string `json:"name" doc:"Organization name"`
@@ -462,7 +453,7 @@ func (h *WorkspaceHandler) CreateWorkspace(api huma.API) {
 		organizationID := strings.TrimSpace(input.Body.OrganizationID)
 		if organizationID == "" {
 			var resolveErr error
-			organizationID, resolveErr = h.preferredOrganizationForNewWorkspace(ctx, userID)
+			organizationID, resolveErr = preferredOrganizationForNewWorkspace(ctx, h.db, userID)
 			if resolveErr != nil {
 				return nil, huma.Error500InternalServerError("failed to resolve workspace organization")
 			}
@@ -539,8 +530,7 @@ func (h *WorkspaceHandler) insertWorkspaceBoundary(ctx context.Context, organiza
 		quotaOrganizationID := workspace.OrganizationID
 		if organization != nil {
 			// Serialize Organization creation by actor, before counting
-			// memberships, on the key billing's first-Workspace confirmation
-			// also takes. FOR KEY SHARE keeps the user from being deleted.
+			// memberships. FOR KEY SHARE keeps the user from being deleted.
 			if _, err := tx.ExecContext(txCtx, "SELECT pg_advisory_xact_lock(hashtextextended('openpost:first-workspace:' || ?, 0))", userID); err != nil {
 				return err
 			}
@@ -552,6 +542,16 @@ func (h *WorkspaceHandler) insertWorkspaceBoundary(ctx context.Context, organiza
 				return err
 			}
 			quotaOrganizationID = ""
+			// A competing request may have opened the person's organization
+			// first; the workspace then joins it under its plan.
+			existingID, err := preferredOrganizationForNewWorkspace(txCtx, tx, userID)
+			if err != nil {
+				return err
+			}
+			if existingID != "" {
+				workspace.OrganizationID, quotaOrganizationID = existingID, existingID
+				organization, organizationMember = nil, nil
+			}
 		}
 		if organization == nil {
 			if err := lockOrganizationForWorkspaceCreation(txCtx, tx, workspace.OrganizationID, userID); err != nil {
@@ -590,9 +590,9 @@ func lockOrganizationForWorkspaceCreation(ctx context.Context, tx bun.Tx, organi
 // preferredOrganizationForNewWorkspace is the person's own organization, so a
 // request that names none counts against its plan instead of opening another
 // organization with a plan and a trial of its own.
-func (h *WorkspaceHandler) preferredOrganizationForNewWorkspace(ctx context.Context, userID string) (string, error) {
+func preferredOrganizationForNewWorkspace(ctx context.Context, db bun.IDB, userID string) (string, error) {
 	var organizationID string
-	err := h.db.NewSelect().
+	err := db.NewSelect().
 		TableExpr("organizations AS o").
 		ColumnExpr("o.id").
 		Join("JOIN organization_members AS om ON om.organization_id = o.id").
@@ -1345,30 +1345,6 @@ func (h *WorkspaceHandler) DeleteOrganization(api huma.API) {
 		}
 		output := &OrganizationDeletionOutput{}
 		output.Body.Deleted = true
-		return output, nil
-	})
-}
-
-func (h *WorkspaceHandler) CancelOrganizationCheckoutAttempts(api huma.API) {
-	huma.Register(api, huma.Operation{
-		OperationID: "cancel-organization-checkout-attempts",
-		Method:      http.MethodDelete,
-		Path:        "/organizations/{id}/billing-checkout-attempts/pending",
-		Summary:     "Cancel pending local Paddle checkout attempts",
-		Description: "Cancels checkout attempts that have not produced a Paddle subscription so an Organization Owner can resolve a deletion blocker without waiting.",
-		Tags:        []string{"Organizations"},
-		Errors:      []int{http.StatusForbidden, http.StatusNotFound, http.StatusInternalServerError},
-		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
-	}, func(ctx context.Context, input *CancelOrganizationCheckoutAttemptsInput) (*CancelOrganizationCheckoutAttemptsOutput, error) {
-		if h.organizationDeletion == nil {
-			return nil, huma.Error500InternalServerError("Organization deletion is not configured")
-		}
-		canceled, err := h.organizationDeletion.CancelPendingCheckouts(ctx, input.PathID, organizationDeletionActor(ctx))
-		if err != nil {
-			return nil, organizationDeletionError(err)
-		}
-		output := &CancelOrganizationCheckoutAttemptsOutput{}
-		output.Body.Canceled = canceled
 		return output, nil
 	})
 }

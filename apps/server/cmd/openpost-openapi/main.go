@@ -14,7 +14,7 @@ import (
 func main() {
 	e := echo.New()
 	api := humaecho.NewV4WithGroup(e, e.Group("/api/v1"), apiroutes.OpenAPIConfig("1.0.0"))
-	apiroutes.RegisterHumaRoutes(api, apiroutes.RouteDeps{Edition: config.EditionSelfHost})
+	apiroutes.RegisterHumaRoutes(api, apiroutes.RouteDeps{Edition: config.Edition})
 	apiroutes.FinalizeOpenAPIContract(api)
 
 	out, err := json.MarshalIndent(api.OpenAPI(), "", "\t")
