@@ -917,7 +917,7 @@ func (h *AuthHandler) BeginPasskeyLogin(api huma.API) {
 			return nil, huma.Error500InternalServerError("failed to prepare passkey login")
 		}
 
-		options, session, err := h.mfa.BeginPasskeyLogin(webAuthnUser)
+		options, session, err := h.mfa.BeginPasskeyLogin(ctx, webAuthnUser)
 		if err != nil {
 			return nil, huma.Error500InternalServerError("failed to begin passkey login")
 		}
@@ -1044,7 +1044,7 @@ func (h *AuthHandler) BeginPasskeyReauthentication(api huma.API) {
 		if err != nil {
 			return nil, huma.Error500InternalServerError("failed to prepare passkey reauthentication")
 		}
-		options, session, err := h.mfa.BeginPasskeyLogin(webAuthnUser)
+		options, session, err := h.mfa.BeginPasskeyLogin(ctx, webAuthnUser)
 		if err != nil {
 			return nil, huma.Error500InternalServerError("failed to begin passkey reauthentication")
 		}
@@ -1898,7 +1898,7 @@ func (h *AuthHandler) BeginPasskeyRegistration(api huma.API) {
 			return nil, huma.Error500InternalServerError("failed to prepare passkey registration")
 		}
 
-		options, session, err := h.mfa.BeginPasskeyRegistration(webAuthnUser)
+		options, session, err := h.mfa.BeginPasskeyRegistration(ctx, webAuthnUser)
 		if err != nil {
 			return nil, huma.Error500InternalServerError("failed to begin passkey registration")
 		}

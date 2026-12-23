@@ -468,7 +468,7 @@ accept-account-policy accept-workspace-invitation accept-workspace-invitation-by
 activate-regenerated-totp-recovery-codes append-provider-approval-review
 append-provider-certification append-provider-runtime-control authorize-external-application
 authorize-x-messaging begin-email-change begin-login-passkey begin-passkey-reauthentication
-begin-passkey-registration begin-totp-recovery-code-regeneration begin-totp-setup
+begin-passkey-registration begin-passkey-sign-in begin-totp-recovery-code-regeneration begin-totp-setup
 cancel-publication-angle-plan cancel-publication-build cancel-publication-discovery-run
 change-password commit-publication-build commit-publication-option complete-account-selection
 complete-x-messaging confirm-email-change confirm-email-verification
@@ -478,7 +478,7 @@ create-mcp-oauth-authorization create-notification-mute create-organization-bill
 create-organization-billing-portal-session create-publication-build create-purchase-choice
 delete-account delete-comment delete-notifications disable-totp discover-publication-opportunities
 enable-totp-after-recovery-code-acknowledgement exchange-native-oidc-handoff export-account-data
-finish-login-passkey finish-passkey-reauthentication finish-passkey-registration
+finish-login-passkey finish-passkey-reauthentication finish-passkey-registration finish-passkey-sign-in
 generate-series-post get-billing-checkout-config get-billing-status
 get-external-authorization-request get-link-preview get-organization-billing-status
 get-publication-angle-plan get-publication-discovery-run get-telegram-connection-progress

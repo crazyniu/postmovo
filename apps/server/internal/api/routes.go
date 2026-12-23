@@ -245,6 +245,8 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	authHandler.VerifyRecoveryCodeLogin(api)
 	authHandler.BeginPasskeyLogin(api)
 	authHandler.FinishPasskeyLogin(api)
+	authHandler.BeginPasskeySignIn(api)
+	authHandler.FinishPasskeySignIn(api)
 	authHandler.BeginPasskeyReauthentication(api)
 	authHandler.FinishPasskeyReauthentication(api)
 	authHandler.SessionState(api)

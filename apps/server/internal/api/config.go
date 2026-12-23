@@ -12,12 +12,14 @@ const (
 
 var publicOperationIDs = map[string]struct{}{
 	"begin-login-passkey":                {},
+	"begin-passkey-sign-in":              {},
 	"confirm-email-verification":         {},
 	"consume-user-impersonation-link":    {},
 	"create-purchase-choice":             {},
 	"discover-oidc-provider":             {},
 	"exchange-native-oidc-handoff":       {},
 	"finish-login-passkey":               {},
+	"finish-passkey-sign-in":             {},
 	"get-auth-configuration":             {},
 	"get-public-profile":                 {},
 	"get-running-version":                {},
