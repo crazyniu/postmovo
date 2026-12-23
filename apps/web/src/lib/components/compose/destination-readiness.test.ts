@@ -494,6 +494,26 @@ describe('composer issue summaries', () => {
 			]);
 		});
 
+		it('names the channels that need media instead of repeating it without one', () => {
+			const targeted = ['dribbble-1', 'dribbble-2'].map((accountId) => ({
+				id: `capability-${accountId}`,
+				message: 'Add an image.',
+				code: 'media_required',
+				accountId,
+				targetLabel: `${accountId} · Dribbble`
+			}));
+			const shared = issue({
+				code: 'media_required',
+				provider: 'dribbble',
+				message: 'Add an image.'
+			});
+
+			expect(composerIssues([], [shared], [], targeted).map((item) => item.accountId)).toEqual([
+				'dribbble-1',
+				'dribbble-2'
+			]);
+		});
+
 		it('deduplicates targeted capability blockers against matching server validation issues', () => {
 			const capabilityBlocker = {
 				id: 'capability-ig-1-0-media_count-too-many',

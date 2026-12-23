@@ -41,11 +41,16 @@ func twitchSettings() []SettingDefinition {
 func dribbbleSettings() []SettingDefinition {
 	title := articleTitleSetting("Title")
 	title.Constraints = SettingConstraint{MaxLength: providerlimits.DribbbleMaxTitle}
-	return []SettingDefinition{
+	settings := []SettingDefinition{
 		title,
 		{Key: "tags", Label: "Tags", Type: "tags", Constraints: SettingConstraint{MaxItems: providerlimits.DribbbleMaxTags}},
 		{Key: "low_profile", Label: "Low profile", Type: "boolean", Help: "Keeps the shot out of your followers' feeds."},
 	}
+	// The title can be written before the picture is added.
+	for index := range settings {
+		settings[index].MediaShapes = []string{MediaShapeText, MediaShapeSingleImage}
+	}
+	return settings
 }
 
 func whopSettings() []SettingDefinition {

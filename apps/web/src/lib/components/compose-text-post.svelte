@@ -4629,7 +4629,8 @@
 			values.title ||
 				values.video_title ||
 				values.pin_title ||
-				posts[0]?.content.split('\n')[0] ||
+				// PostMovo: these two go out without a title unless one is written.
+				(['tumblr', 'whop'].includes(provider) ? '' : posts[0]?.content.split('\n')[0]) ||
 				''
 		);
 	}
@@ -5411,7 +5412,7 @@
 		<Input
 			aria-label={settingLabel(definition)}
 			value={String(settingsForAccount(activeVariantAccount)[definition.key] ?? '')}
-			placeholder={title}
+			placeholder={title || settingLabel(definition)}
 			maxlength={definition.constraints?.max_length}
 			disabled={isSubmitting || ai.buildingPost}
 			oninput={(event) =>

@@ -24,3 +24,17 @@ func TestDribbbleShotNeedsFourByThreeAndAShortTitle(t *testing.T) {
 	require.Equal(t, []string{"error: Use this aspect ratio: 4:3"}, problems(1000, 1000, "Planner"))
 	require.Len(t, problems(800, 600, strings.Repeat("a", 65)), 1)
 }
+
+func TestDribbbleAsksForItsTitleBeforeThePictureIsAdded(t *testing.T) {
+	t.Parallel()
+	resolved := Resolve(ProviderDribbble, ResolveInput{Segments: []ResolveSegment{{ID: "s1", Body: "Notes"}}})
+	required := []string{}
+	for _, group := range resolved.SettingGroups {
+		for _, setting := range group.Settings {
+			if setting.Required {
+				required = append(required, setting.Key)
+			}
+		}
+	}
+	require.Equal(t, []string{"title"}, required)
+}
