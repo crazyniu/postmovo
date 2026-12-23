@@ -8,8 +8,17 @@
 //   use:play                   sets `data-armed` at once and `data-seen` when on screen, so a
 //                              component's own CSS can hold its first frame and then animate
 //   use:countUp                counts a number up to the one already written in the element
+//   use:demo                   sets `data-on` while a card is pointed at or focused (on a touch
+//                              screen: while it stands in the middle), so the sample screen
+//                              inside can act its feature out
+//   use:glow                   on a group of cards: tells each `.pm-card` where the pointer is,
+//                              so the light on its edge follows it
 //
-// The CSS for `reveal` is in `site.css` (`.pm-reveal`).
+// The CSS for `reveal` and the cards is in `site.css` (`.pm-reveal`, `.pm-card`).
+//
+// One rule for every hover here: the box that is pointed at never moves. A card that rises under
+// the pointer slips off it at its lower edge, drops back, is hit again, and shakes. Only what is
+// inside the box may move.
 
 interface RevealOptions {
 	/** Milliseconds to wait after the element comes into view. */
@@ -86,7 +95,7 @@ export function reveal(node: HTMLElement, options: RevealOptions = {}) {
 	const stop = whenSeen(node, () => {
 		node.style.setProperty('--pm-reveal-delay', `${delay}ms`);
 		node.classList.add('pm-reveal-in');
-		timer = setTimeout(settle, delay + 900);
+		timer = setTimeout(settle, delay + 1000);
 	});
 	return {
 		destroy() {
@@ -146,6 +155,83 @@ export function countUp(node: HTMLElement, options: { duration?: number } = {}) 
 			stop();
 			cancelAnimationFrame(frame);
 			node.textContent = final;
+		}
+	};
+}
+
+/** Marks a card `data-on` while it is pointed at, has focus, or on touch screens is centred. */
+export function demo(node: HTMLElement) {
+	if (reducedMotion()) return;
+	const on = () => {
+		node.dataset.on = '';
+	};
+	const off = () => {
+		delete node.dataset.on;
+	};
+	if (!matchMedia('(hover: hover)').matches) {
+		// The middle fifth of the screen, so one card acts at a time.
+		const centred = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) (entry.isIntersecting ? on : off)();
+			},
+			{ rootMargin: '-40% 0px -40% 0px' }
+		);
+		centred.observe(node);
+		return { destroy: () => centred.disconnect() };
+	}
+	node.addEventListener('pointerenter', on);
+	node.addEventListener('pointerleave', off);
+	node.addEventListener('focusin', on);
+	node.addEventListener('focusout', off);
+	return {
+		destroy() {
+			node.removeEventListener('pointerenter', on);
+			node.removeEventListener('pointerleave', off);
+			node.removeEventListener('focusin', on);
+			node.removeEventListener('focusout', off);
+		}
+	};
+}
+
+/**
+ * Writes the pointer's place inside each `.pm-card` of the group as `--gx` / `--gy`, once per
+ * frame. The cards beside the one under the pointer catch the light too.
+ */
+export function glow(node: HTMLElement) {
+	if (!matchMedia('(hover: hover)').matches) return;
+	const cards = [...node.querySelectorAll<HTMLElement>('.pm-card')];
+	let frame = 0;
+	let pointer = { x: 0, y: 0 };
+	const draw = () => {
+		frame = 0;
+		// Read every box first, then write, so the page is laid out once.
+		const boxes = cards.map((card) => card.getBoundingClientRect());
+		for (const [index, card] of cards.entries()) {
+			const box = boxes[index];
+			if (!box) continue;
+			card.style.setProperty('--gx', `${(pointer.x - box.left).toFixed(0)}px`);
+			card.style.setProperty('--gy', `${(pointer.y - box.top).toFixed(0)}px`);
+		}
+	};
+	const move = (event: PointerEvent) => {
+		pointer = { x: event.clientX, y: event.clientY };
+		frame ||= requestAnimationFrame(draw);
+	};
+	const enter = () => {
+		node.dataset.glow = '';
+	};
+	const leave = () => {
+		delete node.dataset.glow;
+	};
+	node.addEventListener('pointermove', move);
+	node.addEventListener('pointerenter', enter);
+	node.addEventListener('pointerleave', leave);
+	return {
+		destroy() {
+			cancelAnimationFrame(frame);
+			node.removeEventListener('pointermove', move);
+			node.removeEventListener('pointerenter', enter);
+			node.removeEventListener('pointerleave', leave);
 		}
 	};
 }

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Check from '@lucide/svelte/icons/check';
 	import ChannelTile from './ChannelTile.svelte';
 	import { avatars } from './art';
 	import { play } from './motion';
@@ -13,7 +14,7 @@
 </script>
 
 <div class="pm-inbox pm-window" aria-hidden="true" use:play>
-	<div class="pm-inbox-head"><b>Community</b><span>3 to answer</span></div>
+	<div class="pm-inbox-head"><b>Community</b><span><i>3 to answer</i><i>2 to answer</i></span></div>
 	{#each comments as comment, index (comment.name)}
 		<div class="pm-inbox-row" data-active={index === 0 ? '' : undefined} style:--i={index}>
 			<span class="pm-inbox-av"
@@ -29,13 +30,14 @@
 				<b>{comment.name}</b>
 				<p>{comment.text}</p>
 			</div>
+			{#if index === 0}<em><Check />Replied</em>{/if}
 		</div>
 	{/each}
 	<div class="pm-inbox-reply">
 		<span
 			><span class="pm-inbox-typed"
 				>It's linked in the description, Leo! Thanks for watching 🙌</span
-			></span
+			><i>Write a reply</i></span
 		><em>Reply</em>
 	</div>
 </div>
@@ -161,6 +163,104 @@
 	}
 	.pm-inbox:global([data-seen]) .pm-inbox-reply em {
 		animation: pm-inbox-pulse 0.6s var(--pm-ease) 2.85s;
+	}
+	/* The card is pointed at (`use:demo`): the reply goes out, the comment is marked, the count
+	   drops and the next comment is up. */
+	.pm-inbox-head span,
+	.pm-inbox-reply > span {
+		display: grid;
+		align-items: center;
+	}
+	.pm-inbox-head i,
+	.pm-inbox-reply > span > * {
+		grid-area: 1 / 1;
+		font-style: normal;
+		transition:
+			opacity 0.3s,
+			translate 0.5s var(--pm-ease);
+	}
+	.pm-inbox-head i:last-child,
+	.pm-inbox-reply > span > i {
+		opacity: 0;
+		translate: 0 8px;
+	}
+	.pm-inbox-reply i {
+		color: var(--pm-faint);
+	}
+	.pm-inbox-row {
+		transition:
+			background-color 0.35s,
+			border-color 0.35s;
+	}
+	.pm-inbox-row em {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		align-self: center;
+		margin-inline-start: auto;
+		padding: 3px 9px;
+		border-radius: 999px;
+		background: rgb(74 222 128 / 0.14);
+		color: var(--pm-ok);
+		font-size: 11px;
+		font-style: normal;
+		font-weight: 700;
+		opacity: 0;
+		scale: 0.7;
+		transition:
+			opacity 0.2s,
+			scale 0.45s var(--pm-spring);
+	}
+	.pm-inbox-row em :global(svg) {
+		width: 12px;
+		height: 12px;
+		stroke-width: 3;
+	}
+	.pm-inbox-reply em {
+		transition: scale 0.3s var(--pm-spring);
+	}
+	:global([data-on]) .pm-inbox-reply em {
+		animation: pm-inbox-press 0.45s var(--pm-ease);
+	}
+	:global([data-on]) .pm-inbox-typed {
+		opacity: 0;
+		translate: 0 -14px;
+		transition-delay: 0.22s;
+	}
+	:global([data-on]) .pm-inbox-reply > span > i {
+		opacity: 1;
+		translate: 0 0;
+		transition-delay: 0.45s;
+	}
+	:global([data-on]) .pm-inbox-row em {
+		opacity: 1;
+		scale: 1;
+		transition-delay: 0.4s;
+	}
+	:global([data-on]) .pm-inbox-row[data-active] {
+		border-color: rgb(255 255 255 / 0.06);
+		background: #1c1c1c;
+		transition-delay: 0.6s;
+	}
+	:global([data-on]) .pm-inbox-row[data-active] + .pm-inbox-row {
+		border-color: rgb(168 85 247 / 0.7);
+		background: color-mix(in oklab, #612bd3 22%, #1c1c1c);
+		transition-delay: 0.75s;
+	}
+	:global([data-on]) .pm-inbox-head i:first-child {
+		opacity: 0;
+		translate: 0 -8px;
+		transition-delay: 0.6s;
+	}
+	:global([data-on]) .pm-inbox-head i:last-child {
+		opacity: 1;
+		translate: 0 0;
+		transition-delay: 0.6s;
+	}
+	@keyframes pm-inbox-press {
+		40% {
+			scale: 0.88;
+		}
 	}
 	@keyframes pm-inbox-type {
 		to {

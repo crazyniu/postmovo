@@ -108,7 +108,7 @@
 		<div class="pm-prc-grid">
 			{#each cards as plan, index (plan.id)}
 				<article
-					class="pm-prc pm-lift pm-enter"
+					class="pm-prc pm-card pm-enter"
 					class:pm-prc--pop={plan.recommended}
 					style:--i={index + 3}
 				>

@@ -9,10 +9,71 @@
 		{ label: 'Engagement', value: '6.4%', change: '+1.2 pt' },
 		{ label: 'Followers', value: '+912', change: '+9%' }
 	];
+	// Where the reading rests, and what the sample says there. While the card around the sample is
+	// pointed at, the reading follows the pointer along the line.
+	const rest = 0.75;
+	const days = 30;
+	const read = (x: number, y: number) => ({
+		left: x * 100,
+		top: (y / 110) * 100,
+		label: x === rest ? 'Best post' : `Dec ${Math.round(x * (days - 1)) + 1}`,
+		views: `${((110 - y) * 0.1455).toFixed(1)}K views`
+	});
+	let reading = $state(read(rest, 22));
+
+	function scrub(node: HTMLElement) {
+		const card = node.closest<HTMLElement>('.pm-card');
+		const path = node.querySelector<SVGPathElement>('.pm-ana-line');
+		const chart = node.querySelector<SVGElement>('svg');
+		if (!card || !path || !chart || !matchMedia('(hover: hover)').matches) return;
+		// The line always runs forward, so a point of it can be looked up by its share of the width.
+		const length = path.getTotalLength();
+		const points = Array.from({ length: 121 }, (_, index) =>
+			path.getPointAtLength((index / 120) * length)
+		);
+		const heightAt = (x: number) => {
+			const next = points.findIndex((point) => point.x >= x * 320);
+			const to = points[Math.max(next, 1)];
+			const from = points[Math.max(next, 1) - 1];
+			if (!to || !from) return 22;
+			const share = (x * 320 - from.x) / (to.x - from.x || 1);
+			return from.y + (to.y - from.y) * Math.min(1, Math.max(0, share));
+		};
+		let at = rest;
+		let target = rest;
+		let frame = 0;
+		const step = () => {
+			at += (target - at) * 0.16;
+			if (Math.abs(target - at) < 0.001) at = target;
+			reading = read(at, heightAt(at));
+			frame = at === target ? 0 : requestAnimationFrame(step);
+		};
+		const wake = () => {
+			frame ||= requestAnimationFrame(step);
+		};
+		const move = (event: PointerEvent) => {
+			const box = chart.getBoundingClientRect();
+			target = Math.min(0.94, Math.max(0.1, (event.clientX - box.left) / box.width));
+			wake();
+		};
+		const leave = () => {
+			target = rest;
+			wake();
+		};
+		card.addEventListener('pointermove', move);
+		card.addEventListener('pointerleave', leave);
+		return {
+			destroy() {
+				cancelAnimationFrame(frame);
+				card.removeEventListener('pointermove', move);
+				card.removeEventListener('pointerleave', leave);
+			}
+		};
+	}
 	const line = 'M0 92 C 30 80, 50 96, 80 70 S 130 40, 160 58 S 210 30, 240 22 S 290 36, 320 12';
 </script>
 
-<div class="pm-ana pm-window" aria-hidden="true" use:play>
+<div class="pm-ana pm-window" aria-hidden="true" use:play use:scrub>
 	<div class="pm-ana-head">
 		<b><ChannelTile {platform} size={18} />Insights</b><span>Last 30 days</span>
 	</div>
@@ -48,9 +109,13 @@
 				stroke-width="2"
 				stroke-dasharray="4 5"
 			/>
-			<circle class="pm-ana-dot" cx="240" cy="22" r="5" fill="#fff" />
 		</svg>
-		<div class="pm-ana-tip"><span>Best post</span><b>12.8K views</b></div>
+		<!-- The same box as the drawing, so percentages of it are places on the line. -->
+		<div class="pm-ana-read" style:--x="{reading.left}%" style:--y="{reading.top}%">
+			<i class="pm-ana-rule"></i>
+			<i class="pm-ana-dot"></i>
+			<div class="pm-ana-tip"><span>{reading.label}</span><b>{reading.views}</b></div>
+		</div>
 	</div>
 </div>
 
@@ -119,8 +184,8 @@
 	}
 	.pm-ana-tip {
 		position: absolute;
-		top: 8px;
-		inset-inline-end: 28%;
+		top: max(calc(var(--y) - 14px), 0px);
+		right: calc(100% - var(--x) + 14px);
 		background: #fff;
 		color: #111;
 		border-radius: 8px;
@@ -128,6 +193,24 @@
 		display: grid;
 		font-size: 10px;
 		line-height: 1.3;
+		white-space: nowrap;
+		font-variant-numeric: tabular-nums;
+	}
+	.pm-ana-read {
+		position: absolute;
+		inset: 12px 10px 6px;
+	}
+	.pm-ana-rule {
+		position: absolute;
+		inset-block: var(--y) 0;
+		left: var(--x);
+		width: 1px;
+		background: linear-gradient(rgb(255 255 255 / 0.5), transparent);
+		opacity: 0;
+		transition: opacity 0.3s;
+	}
+	:global([data-on]) .pm-ana-rule {
+		opacity: 1;
 	}
 	.pm-ana-tip b {
 		font-size: 14px;
@@ -156,8 +239,14 @@
 		animation: pm-fade 0.8s var(--pm-ease) 1.1s both;
 	}
 	.pm-ana-dot {
-		transform-box: fill-box;
-		transform-origin: center;
+		position: absolute;
+		left: calc(var(--x) - 6px);
+		top: calc(var(--y) - 6px);
+		width: 12px;
+		height: 12px;
+		border-radius: 50%;
+		background: #fff;
+		box-shadow: 0 0 0 5px rgb(192 132 252 / 0.3);
 	}
 	.pm-ana:global([data-seen]) .pm-ana-dot {
 		animation: pm-pop 0.45s var(--pm-spring) 1.5s both;

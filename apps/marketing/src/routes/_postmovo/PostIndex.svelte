@@ -95,7 +95,7 @@
 	<section class="pm-pi-body">
 		<div class="pm-wrap">
 			{#if latest}
-				<a class="pm-pi-latest pm-lift pm-enter" style="--i: 3" href={latest.href}>
+				<a class="pm-pi-latest pm-card pm-enter" style="--i: 3" href={latest.href}>
 					<!-- The page's largest picture: fetched first, never lazily. -->
 					<img
 						src={latestCover?.src}

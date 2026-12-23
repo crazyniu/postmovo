@@ -144,7 +144,7 @@
 
 	<section class="pm-wrap pm-ccards" aria-label={say(texts.cardsLabel)}>
 		{#each cards as card, index (card.title)}
-			<div class="pm-ccard pm-lift pm-enter" style:--i={index + 4}>
+			<div class="pm-ccard pm-card pm-enter" style:--i={index + 4}>
 				<card.icon aria-hidden="true" strokeWidth={1.4} color={card.tint} />
 				<h2>{card.title}</h2>
 				<p>{card.text}</p>

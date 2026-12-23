@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Pointer from '@lucide/svelte/icons/mouse-pointer-2';
 	import Plus from '@lucide/svelte/icons/plus';
 	import ChannelTile from './ChannelTile.svelte';
 	import { avatars, media } from './art';
@@ -29,11 +30,13 @@
 		{ day: 2, row: 0, time: '10:00', platform: focus ?? 'instagram', image: 0, tone: '#d65cfb' },
 		{ day: 3, row: 2, time: '14:15', platform: 'linkedin', avatar: 5, tone: '#5b8cff' },
 		{ day: 4, row: 1, time: '18:00', platform: focus ?? 'facebook', image: 1, tone: '#a78bfa' },
-		// `moved` is the post the sample drags into place, from the free slot above it.
+		// `moved` is the post the sample drags into place, from the free slot above it. While the
+		// card around the sample is pointed at (`use:demo`), it goes on to Thursday at `later`.
 		{
 			day: 2,
 			row: 2,
 			time: '16:45',
+			later: '11:30',
 			platform: 'youtube',
 			avatar: 3,
 			tone: '#c084fc',
@@ -74,7 +77,9 @@
 							style:--i={events.indexOf(event)}
 							style:grid-row={event.row + 1}
 						>
-							<span class="pm-cal-ev-time">{event.time}</span>
+							<span class="pm-cal-ev-time"
+								><span>{event.time}</span>{#if event.later}<i>{event.later}</i>{/if}</span
+							>
 							{#if event.image !== undefined}
 								<img src={media[event.image]} alt="" width="80" height="44" loading="lazy" />
 							{:else if event.avatar !== undefined}
@@ -88,6 +93,7 @@
 								/>
 							{/if}
 							<ChannelTile platform={event.platform} size={16} class="pm-cal-ev-tile" />
+							{#if event.moved}<Pointer class="pm-cal-hand" />{/if}
 						</div>
 					{/each}
 				</div>
@@ -232,7 +238,7 @@
 		z-index: 1;
 		animation:
 			pm-pop 0.5s var(--pm-spring) calc(var(--i) * 90ms + 150ms) both,
-			pm-cal-drag 1.5s var(--pm-ease) 1.4s both;
+			pm-cal-drag 1.5s cubic-bezier(0.2, 0.7, 0.2, 1) 1.4s backwards;
 	}
 	.pm-cal:global([data-seen]) .pm-cal-new {
 		animation: pm-cal-pulse 0.7s var(--pm-ease) 3.1s;
@@ -258,6 +264,60 @@
 			translate: 0 0;
 			scale: 1;
 			rotate: 0deg;
+		}
+	}
+	/* The card is pointed at: the same post is picked up and dropped on Thursday, and its time
+	   follows. When the pointer leaves, it slides home. Columns and rows are 6px apart. */
+	.pm-cal-ev-time {
+		position: relative;
+	}
+	.pm-cal-ev-time i {
+		position: absolute;
+		inset-inline-start: 0;
+		font-style: normal;
+		opacity: 0;
+	}
+	.pm-cal-ev-time :is(span, i) {
+		transition: opacity 0.25s 0.35s;
+	}
+	.pm-cal-ev[data-moved] {
+		transition:
+			translate 0.75s var(--pm-ease),
+			box-shadow 0.4s;
+	}
+	.pm-cal-ev :global(.pm-cal-hand) {
+		position: absolute;
+		right: -7px;
+		bottom: -9px;
+		width: 20px;
+		height: 20px;
+		fill: #fff;
+		stroke: #15101f;
+		stroke-width: 1.6;
+		opacity: 0;
+		transition: opacity 0.25s;
+	}
+	:global([data-on]) .pm-cal-ev[data-moved] {
+		z-index: 2;
+		translate: calc(100% + 6px) calc(-100% - 6px);
+		box-shadow: 0 16px 30px -10px rgb(0 0 0 / 0.7);
+		transition-delay: 0.12s;
+		animation: pm-cal-carry 0.95s var(--pm-ease);
+	}
+	:global([data-on]) .pm-cal-ev :global(.pm-cal-hand) {
+		opacity: 1;
+	}
+	:global([data-on]) .pm-cal-ev[data-moved] .pm-cal-ev-time i {
+		opacity: 1;
+	}
+	:global([data-on]) .pm-cal-ev[data-moved] .pm-cal-ev-time span {
+		opacity: 0;
+	}
+	@keyframes pm-cal-carry {
+		25%,
+		60% {
+			scale: 1.08;
+			rotate: 3deg;
 		}
 	}
 	@keyframes pm-cal-pulse {
