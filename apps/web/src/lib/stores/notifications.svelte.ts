@@ -117,10 +117,7 @@ export class NotificationInboxStore {
 		return this.settleQuery(observer.refetch());
 	}
 
-	async refresh(
-		workspaceID: string,
-		_options: { background?: boolean } = {}
-	): Promise<NotificationMutationResult> {
+	async refresh(workspaceID: string): Promise<NotificationMutationResult> {
 		if (!workspaceID) return { ok: false };
 		return this.settleQuery(this.observerFor(workspaceID).refetch());
 	}
@@ -261,7 +258,7 @@ export class NotificationInboxStore {
 		if (typeof window === 'undefined' || !workspaceID) return () => undefined;
 		const refreshWhenVisible = () => {
 			if (typeof document === 'undefined' || document.visibilityState === 'visible') {
-				void this.refresh(workspaceID, { background: true });
+				void this.refresh(workspaceID);
 			}
 		};
 		const interval = window.setInterval(refreshWhenVisible, intervalMilliseconds);

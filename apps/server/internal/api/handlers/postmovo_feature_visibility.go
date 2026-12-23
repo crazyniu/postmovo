@@ -22,7 +22,7 @@ func NewFeatureVisibilityHandler(auth middleware.Authenticator, unavailable []st
 }
 
 type FeatureVisibilityResponse struct {
-	Hidden []string `json:"hidden" enum:"links,stock_media" doc:"Features this instance is not set up to serve"`
+	Hidden []string `json:"hidden" enum:"links,link_domains,stock_media" doc:"Features this instance is not set up to serve"`
 	MCPURL string   `json:"mcp_url,omitempty" doc:"Address of the MCP endpoint when it has a host of its own. Otherwise it is /mcp on the app's address"`
 }
 

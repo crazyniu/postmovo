@@ -4,11 +4,10 @@ description: Turn the URLs in your posts into short links, see which posts and c
 icon: Link
 ---
 
-A network tells you how often a post was seen. A tracked link tells you how many people then came to your site. PostMovo replaces the URL in a post with a short link and counts the visits through it.
+A network tells you how often a post was seen. A tracked link tells you how many people then came to your site. PostMovo replaces the URL in a post with a short link on `go.postmovo.com` and counts the visits through it.
 
 <BeforeYouStart>
 
-- A link domain for the workspace. Links use a subdomain you own, such as `go.example.com`. A workspace admin connects it once. See [Connect your domain](#connect-your-domain).
 - The Editor or Admin role to create links
 
 </BeforeYouStart>
@@ -60,28 +59,6 @@ Two things to know when you read the numbers:
 </Steps>
 
 **More options → Import CSV** creates many links at once from a file with a `destination` or `url` column.
-
-## Connect your domain
-
-<Steps>
-  <Step title="Open Links → More options → Link domains.">Only a workspace admin can do this.</Step>
-  <Step title="Enter a subdomain you own.">
-    For example `go.example.com`. Choose **Add domain**.
-  </Step>
-  <Step title="Add the DNS records.">
-    Choose **Copy DNS records** and add both records at your DNS provider. Keep them in place. On
-    Cloudflare, set the CNAME to DNS only.
-  </Step>
-  <Step title="Verify the domain.">
-    DNS changes can take a few hours to show. Once the domain is verified, choose **Make default**
-    to use it for new links.
-  </Step>
-</Steps>
-
-<Callout type="warning" title="Disabling a domain breaks its links">
-  Every link on a disabled domain stops opening, including links in posts that are already
-  published.
-</Callout>
 
 <WhatsNext>
   <Card href="/guides/analytics" title="Insights" description="Views, engagement and followers." />

@@ -207,7 +207,7 @@ describe('notification inbox store', () => {
 		const store = createStore();
 		await store.ensureLoaded('workspace-a');
 
-		expect(await store.refresh('workspace-a', { background: true })).toEqual({
+		expect(await store.refresh('workspace-a')).toEqual({
 			ok: false,
 			detail: 'Background refresh failed'
 		});
@@ -217,7 +217,7 @@ describe('notification inbox store', () => {
 			error: 'Background refresh failed'
 		});
 
-		expect(await store.refresh('workspace-a', { background: true })).toEqual({
+		expect(await store.refresh('workspace-a')).toEqual({
 			ok: true
 		});
 		expect(store.snapshot('workspace-a')).toMatchObject({

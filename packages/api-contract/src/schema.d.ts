@@ -7727,7 +7727,7 @@ export interface components {
              */
             readonly $schema?: string;
             /** @description Features this instance is not set up to serve */
-            hidden: ("links" | "stock_media")[] | null;
+            hidden: ("links" | "link_domains" | "stock_media")[] | null;
             /** @description Address of the MCP endpoint when it has a host of its own. Otherwise it is /mcp on the app's address */
             mcp_url?: string;
         };

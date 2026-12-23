@@ -63,7 +63,7 @@ Each request includes:
 
 Compute the HMAC over `<timestamp>.<raw request body>` with the signing secret, compare it in constant time, and reject stale timestamps before processing the event. Return any `2xx` status only after the event has been accepted durably.
 
-Users can disconnect the whole application or remove one workspace in **Settings → Personal → Developer access**. Applications with `events:subscribe` can list subscriptions and recent delivery attempts through the typed API.
+Users can disconnect the whole application or remove one workspace in **Settings → API**. Applications with `events:subscribe` can list subscriptions and recent delivery attempts through the typed API.
 
 ## Existing clients
 

@@ -3,7 +3,7 @@
 Use this page when a provider connection, OAuth callback, media upload, or scheduled publish fails. Start by capturing a support snapshot:
 
 ```bash
-openpost instance diagnostics \
+postmovo instance diagnostics \
   --instance https://your-domain.com \
   --deployment docker-compose \
   --provider youtube \
@@ -15,7 +15,7 @@ The report checks server health, setup, tokens, and the current workspace. It al
 
 ## First Checks
 
-1. Inspect the provider's exact state in **Accounts**, with `openpost provider readiness`, or through `GET /api/v1/provider-readiness`.
+1. Inspect the provider's exact state in **Accounts**, with `postmovo provider readiness`, or through `GET /api/v1/provider-readiness`.
 2. Compare the callback URL in the provider console with the OpenPost callback URL exactly.
 3. Confirm `OPENPOST_APP_URL` is the public HTTPS app origin.
 4. For media providers that fetch files server-side, confirm `OPENPOST_MEDIA_URL` or `OPENPOST_S3_PUBLIC_BASE_URL` is public HTTPS.
@@ -119,7 +119,7 @@ OpenPost saves the error type, status, safe error code, next retry time, and the
 
 Before filing an issue or escalating an operator incident, include:
 
-- Output from `openpost instance diagnostics --provider <provider> --logs-file <path> --json`
+- Output from `postmovo instance diagnostics --provider <provider> --logs-file <path> --json`
 - Provider name and account type being tested
 - Deployment method and public app/media URLs
 - Exact callback URL configured in the provider console

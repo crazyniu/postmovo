@@ -44,7 +44,7 @@ export async function runNotificationAction(
 		} catch (cause) {
 			return { kind: 'failed', message: toUserMessage(cause, m.notifications_action_failed()) };
 		}
-		void notificationInbox.refresh(workspaceId, { background: true });
+		void notificationInbox.refresh(workspaceId);
 		return { kind: 'retried', message: m.notifications_retry_queued() };
 	}
 	const href = action.href ?? notification.href;

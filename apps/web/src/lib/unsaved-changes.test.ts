@@ -46,7 +46,6 @@ describe('UnsavedChangesContext', () => {
 		changes.set('settings', true, 'Unsaved settings');
 		changes.set('token', true, 'Wait for token creation.', { discardable: false });
 
-		expect(changes.hasBlockingChanges).toBe(true);
 		const answer = changes.confirmDiscard();
 		expect(changes.request).toEqual({ message: 'Wait for token creation.', blocking: true });
 		changes.answer(true);

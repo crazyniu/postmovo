@@ -12,7 +12,7 @@ Open the address printed after `OpenPost ready`. The first run installs dependen
 
 - `bun run setup` prepares tests: translations, SvelteKit types and Chromium.
 - `bun run doctor` shows which tools were found.
-- To use your own database, keys or storage, run `bun dev backend` and `bun dev frontend` in two terminals. The API reads `apps/server/.env`; [the example](../../apps/server/.env.example) lists the variables.
+- To use your own database, keys or storage, run `bun dev backend` and `bun dev frontend` in two terminals. The API reads `apps/server/.env`; copy [the example](../../.env.example) there.
 
 ## Only the web app, the site or the docs
 

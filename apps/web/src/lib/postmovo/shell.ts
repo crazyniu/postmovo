@@ -53,8 +53,9 @@ export function queuePausesQueryOptions(workspaceId: string) {
 	};
 }
 
-// What this instance cannot serve (`links` without a link host, `stock_media`
-// without a provider key) and the MCP endpoint's address.
+// What this instance cannot serve (`links` without a link host, `link_domains`
+// without a target for customers' own domains, `stock_media` without a provider
+// key) and the MCP endpoint's address.
 export function featureVisibilityQueryOptions() {
 	return {
 		staleTime: 5 * 60_000,

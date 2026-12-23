@@ -6160,7 +6160,7 @@
 					"hidden": {
 						"description": "Features this instance is not set up to serve",
 						"items": {
-							"enum": ["links", "stock_media"],
+							"enum": ["links", "link_domains", "stock_media"],
 							"type": "string"
 						},
 						"type": ["array", "null"]

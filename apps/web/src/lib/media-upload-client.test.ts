@@ -53,17 +53,11 @@ describe('media-upload-client', () => {
 			workspaceId: 'workspace-1',
 			file: new File(['video'], 'launch.mp4', { type: 'video/mp4' }),
 			source: 'upload',
-			assetKind: 'library',
-			retentionClass: 'temporary',
-			clientSHA256: 'a'.repeat(64),
 			prepareVideo: false
 		});
 
 		expect(capturedRequest).toBeDefined();
 		expect(JSON.parse(String(capturedRequest?.body))).toMatchObject({
-			asset_kind: 'library',
-			client_sha256: 'a'.repeat(64),
-			retention_class: 'temporary',
 			source: 'upload'
 		});
 	});
