@@ -1,11 +1,11 @@
 <script lang="ts">
 	import '../_postmovo/not-found.css';
-	import { currentLocale, localize } from '../_postmovo/i18n';
+	import { currentLocale, localize, named } from '../_postmovo/i18n';
 	import Marked from '../_postmovo/Marked.svelte';
 	import { errorRecoveryTexts, marketingErrorRecovery } from '../_error-recovery';
 
 	let { status }: { status: number } = $props();
-	const texts = $derived(errorRecoveryTexts[currentLocale()] ?? errorRecoveryTexts.en);
+	const texts = $derived(named(errorRecoveryTexts, currentLocale()) ?? errorRecoveryTexts.en);
 	const notFound = $derived(status === 404);
 </script>
 

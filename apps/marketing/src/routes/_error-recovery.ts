@@ -14,7 +14,7 @@ export const marketingErrorRecovery = {
 } as const;
 
 /** The not-found page in every site language, by URL prefix. */
-export const errorRecoveryTexts: Readonly<Record<'en' | (string & {}), ErrorRecoveryTexts>> = {
+export const errorRecoveryTexts = {
 	en: {
 		title: 'This page has [flown off]',
 		description: 'The link may be old or mistyped.',
@@ -69,4 +69,4 @@ export const errorRecoveryTexts: Readonly<Record<'en' | (string & {}), ErrorReco
 		home: 'Retour à l’accueil',
 		help: 'Centre d’aide'
 	}
-};
+} satisfies Record<string, ErrorRecoveryTexts>;
