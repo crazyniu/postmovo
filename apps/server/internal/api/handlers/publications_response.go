@@ -58,6 +58,7 @@ func renditionResponse(rendition models.Rendition, media []MediaSummary) Renditi
 		OutputProfile:    publicationFirstNonEmpty(rendition.OutputProfile, rendition.Platform+".post"),
 		FormatLocked:     rendition.FormatLocked,
 		ScheduleOverride: formatOptionalTime(rendition.ScheduleOverride),
+		PublishedAt:      formatOptionalTime(rendition.PublishedAt),
 		Body:             rendition.Body,
 		Title:            rendition.Title,
 		Description:      rendition.Description,

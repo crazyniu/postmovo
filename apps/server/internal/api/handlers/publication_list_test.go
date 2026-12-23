@@ -109,7 +109,20 @@ func TestCalendarListsEachDestinationWindow(t *testing.T) {
 		_, err = db.NewInsert().Model(&variants).Exec(t.Context())
 		require.NoError(t, err)
 	}
+	// One channel went out on its day while the other still waits: the post's
+	// own run time has moved on, the sent channel keeps its day.
+	_, err = db.NewInsert().Model(&models.Publication{ID: "staggered", WorkspaceID: "studio", CreatedByID: "author", ContentProfile: models.ContentProfileShortText, Status: models.PublicationStatusScheduled, ScheduledAt: later.AddDate(0, 0, 5), ActualRunAt: later.AddDate(0, 0, 5), CreatedAt: day, UpdatedAt: day}).Exec(t.Context())
+	require.NoError(t, err)
+	staggered := []models.Rendition{
+		{ID: "staggered-a", PublicationID: "staggered", SocialAccountID: "account-a", TargetKey: "a", Platform: "linkedin", Profile: "post", Status: models.RenditionStatusPublished, PublishedAt: day.Add(2 * time.Hour)},
+		{ID: "staggered-b", PublicationID: "staggered", SocialAccountID: "account-b", TargetKey: "b", Platform: "bluesky", Profile: "post", Status: models.RenditionStatusScheduled},
+	}
+	_, err = db.NewInsert().Model(&staggered).Exec(t.Context())
+	require.NoError(t, err)
 	h := &PublicationHandler{db: db}
+	first, err := h.listPublicationsPage(t.Context(), &ListPublicationsInput{WorkspaceID: "studio", CalendarFrom: day.Format(time.RFC3339), CalendarBefore: day.AddDate(0, 0, 1).Format(time.RFC3339)}, "")
+	require.NoError(t, err)
+	require.Equal(t, 3, first.TotalCount)
 	input := &ListPublicationsInput{WorkspaceID: "studio", CalendarFrom: later.Format(time.RFC3339), CalendarBefore: later.AddDate(0, 0, 1).Format(time.RFC3339)}
 	posts, err := h.listPublicationsPage(t.Context(), input, "")
 	require.NoError(t, err)

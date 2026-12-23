@@ -18,13 +18,15 @@ const publicationCalendarOccurrenceSQL = `CASE
 	ELSE publication.scheduled_at
 END`
 
-// A post can have destinations scheduled on different days. Terminal
-// destinations currently retain their authored override; the aggregate actual
-// run time is the legacy fallback when no destination override exists.
-const renditionCalendarOccurrenceSQL = `COALESCE(calendar_rendition.schedule_override, CASE
+// A post can have destinations on different days: a sent one sits where it
+// went out, any other at its own time or else the post's.
+const renditionCalendarOccurrenceSQL = `COALESCE(calendar_rendition.published_at, calendar_rendition.schedule_override, CASE
 	WHEN calendar_rendition.status IN ('published', 'failed') THEN COALESCE(publication.actual_run_at, publication.scheduled_at, publication.updated_at, publication.created_at)
 	ELSE publication.scheduled_at
 END)`
+
+// When a sent destination went out, for counts over renditions r and publications p.
+const renditionSentAtSQL = "COALESCE(r.published_at, r.schedule_override, p.actual_run_at, p.scheduled_at, r.updated_at)"
 
 type publicationListRange struct {
 	createdFrom    time.Time

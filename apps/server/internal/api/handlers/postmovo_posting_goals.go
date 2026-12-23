@@ -94,8 +94,8 @@ func (h *PostingScheduleHandler) listPostingGoals(ctx context.Context, input *Li
 		ColumnExpr("count(*)").
 		Where("r.social_account_id = g.social_account_id").
 		Where("r.status = ?", models.RenditionStatusPublished).
-		Where("COALESCE(p.actual_run_at, r.schedule_override, p.scheduled_at, r.updated_at) >= ?", from).
-		Where("COALESCE(p.actual_run_at, r.schedule_override, p.scheduled_at, r.updated_at) < ?", before)
+		Where(renditionSentAtSQL+" >= ?", from).
+		Where(renditionSentAtSQL+" < ?", before)
 	err = h.db.NewSelect().
 		TableExpr("channel_posting_goals AS g").
 		ColumnExpr("g.social_account_id, g.weekly_posts").

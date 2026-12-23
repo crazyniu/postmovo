@@ -493,7 +493,9 @@ func (s *Service) CheckScheduling(ctx context.Context, publicationID string, at 
 }
 
 // CheckSchedulingWithDB reads the queue under the caller's organization lock,
-// so counting and queue admission can commit together.
+// so counting and queue admission can commit together. Each destination counts
+// at its own time: one that goes out now takes no place, one planned for later
+// does even when another destination of the post goes out now.
 func (s *Service) CheckSchedulingWithDB(ctx context.Context, db bun.IDB, publicationID string, at time.Time) error {
 	now := s.now()
 	var post models.Publication
@@ -506,8 +508,20 @@ func (s *Service) CheckSchedulingWithDB(ctx context.Context, db bun.IDB, publica
 	if at.IsZero() {
 		at = post.ScheduledAt
 	}
-	if at.IsZero() || !at.After(now.Add(2*time.Minute)) {
+	if at.IsZero() {
 		return nil
+	}
+	soon := now.Add(2 * time.Minute)
+	if !at.After(soon) {
+		later, err := db.NewSelect().Model((*models.Rendition)(nil)).
+			Where("publication_id = ? AND status <> ? AND schedule_override > ?", publicationID, models.RenditionStatusPublished, soon).
+			Exists(ctx)
+		if err != nil {
+			return fmt.Errorf("reading destination times: %w", err)
+		}
+		if !later {
+			return nil
+		}
 	}
 	organizationID, err := organizationOfWorkspaceWithDB(ctx, db, post.WorkspaceID)
 	if errors.Is(err, ErrNoOrganization) {
@@ -520,13 +534,13 @@ func (s *Service) CheckSchedulingWithDB(ctx context.Context, db bun.IDB, publica
 	if err != nil {
 		return err
 	}
-	if err := s.checkScheduledPerChannel(ctx, db, standing, publicationID, now); err != nil {
+	if err := s.checkScheduledPerChannel(ctx, db, standing, publicationID, at, now); err != nil {
 		return err
 	}
 	return s.checkScheduledThreads(ctx, db, standing, publicationID, now)
 }
 
-func (s *Service) checkScheduledPerChannel(ctx context.Context, db bun.IDB, standing Standing, publicationID string, now time.Time) error {
+func (s *Service) checkScheduledPerChannel(ctx context.Context, db bun.IDB, standing Standing, publicationID string, at, now time.Time) error {
 	perChannel := standing.Limits.ScheduledPostsPerChannel
 	if perChannel == Unlimited {
 		return nil
@@ -537,6 +551,7 @@ func (s *Service) checkScheduledPerChannel(ctx context.Context, db bun.IDB, stan
 		ColumnExpr("COALESCE(NULLIF(account.account_username, ''), account.platform)").
 		Join("JOIN social_accounts AS account ON account.id = mine.social_account_id").
 		Where("mine.publication_id = ? AND mine.status <> ?", publicationID, models.RenditionStatusPublished).
+		Where("COALESCE(mine.schedule_override, ?) > ?", at, now.Add(2*time.Minute)).
 		Where(`(SELECT count(DISTINCT other.publication_id) FROM renditions AS other
 			JOIN publications AS post ON post.id = other.publication_id
 			WHERE other.social_account_id = mine.social_account_id AND post.id <> ?

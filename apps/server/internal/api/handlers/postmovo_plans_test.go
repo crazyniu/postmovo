@@ -195,6 +195,25 @@ func TestPlansFreeSchedulingLimits(t *testing.T) {
 	require.NoError(t, err)
 	require.ErrorAs(t, plans.CheckScheduling(ctx, "draft", later), &limit)
 
+	// Each destination counts at its own time: the quiet channel goes out now,
+	// the busy one is planned for later and finds its queue full.
+	_, err = srv.db.NewInsert().Model(&models.Rendition{ID: "r-draft-quiet", PublicationID: "draft", SocialAccountID: "channel-2", TargetKey: "b", Platform: "youtube", Profile: "post", Status: models.RenditionStatusDraft}).Exec(ctx)
+	require.NoError(t, err)
+	setOverride := func(id string, at time.Time) {
+		t.Helper()
+		_, err := srv.db.NewUpdate().Model(&models.Rendition{ID: id, ScheduleOverride: at}).Column("schedule_override").WherePK().Exec(ctx)
+		require.NoError(t, err)
+	}
+	setOverride("r-draft", later)
+	require.ErrorAs(t, plans.CheckScheduling(ctx, "draft", now.Add(time.Minute)), &limit)
+	// The other way round only the quiet channel waits, and it has room.
+	setOverride("r-draft", now.Add(time.Minute))
+	setOverride("r-draft-quiet", later)
+	require.NoError(t, plans.CheckScheduling(ctx, "draft", now.Add(time.Minute)))
+	_, err = srv.db.NewDelete().Model((*models.Rendition)(nil)).Where("id = ?", "r-draft-quiet").Exec(ctx)
+	require.NoError(t, err)
+	setOverride("r-draft", time.Time{})
+
 	// One scheduled thread across the organization.
 	post("thread-1", models.PublicationStatusDraft, "channel-2", time.Time{}, 3)
 	post("thread-2", models.PublicationStatusDraft, "channel-2", time.Time{}, 2)

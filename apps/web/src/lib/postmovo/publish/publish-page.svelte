@@ -110,7 +110,7 @@
 		freeTimesOf,
 		queueDays,
 		type QueueEntry,
-		renditionTime,
+		renditionSentTime,
 		type Publication,
 		type PublishTab,
 		type FreeTime,
@@ -1560,8 +1560,7 @@
 	channelName={networkTarget ? renditionChannelName(networkTarget.rendition) : ''}
 	when={networkTarget
 		? formatDateTime(
-				networkTarget.publication.actual_run_at ||
-					renditionTime(networkTarget.publication, networkTarget.rendition)
+				renditionSentTime(networkTarget.publication, networkTarget.rendition)
 			)
 		: ''}
 	onDeleted={() => networkTarget && refreshPublishViews(networkTarget.publication.workspace_id)}

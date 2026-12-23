@@ -153,7 +153,7 @@ func (h *ScorecardHandler) sentByWeek(ctx context.Context, workspaceID string, s
 		Week string `bun:"week"`
 		Sent int    `bun:"sent"`
 	}
-	sentAt := "COALESCE(p.actual_run_at, r.schedule_override, p.scheduled_at, r.updated_at)"
+	sentAt := renditionSentAtSQL
 	err := h.db.NewSelect().
 		TableExpr("renditions AS r").
 		Join("JOIN publications AS p ON p.id = r.publication_id").
@@ -182,8 +182,8 @@ func (h *ScorecardHandler) postingGoal(ctx context.Context, workspaceID string, 
 		ColumnExpr("count(*)").
 		Where("r.social_account_id = g.social_account_id").
 		Where("r.status = ?", models.RenditionStatusPublished).
-		Where("COALESCE(p.actual_run_at, r.schedule_override, p.scheduled_at, r.updated_at) >= ?", from).
-		Where("COALESCE(p.actual_run_at, r.schedule_override, p.scheduled_at, r.updated_at) < ?", before)
+		Where(renditionSentAtSQL+" >= ?", from).
+		Where(renditionSentAtSQL+" < ?", before)
 	err := h.db.NewSelect().
 		TableExpr("channel_posting_goals AS g").
 		Join("JOIN social_accounts AS sa ON sa.id = g.social_account_id AND sa.is_active").

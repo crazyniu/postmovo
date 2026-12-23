@@ -310,6 +310,7 @@ func TestConfirmedPublicationSurvivesQuotaSettlementFailure(t *testing.T) {
 	require.NoError(t, srv.db.NewSelect().Model(&rendition).Where("id = ?", "rendition-1").Scan(t.Context()))
 	require.Equal(t, models.RenditionStatusPublished, rendition.Status)
 	require.Equal(t, "confirmed-remote-post", rendition.ExternalID)
+	require.WithinDuration(t, time.Now(), rendition.PublishedAt, time.Minute, "a sent channel keeps the moment it went out")
 	require.Equal(t, 1, adapter.publishCalls)
 	var receipt models.MonthlyUsageReservation
 	require.NoError(t, srv.db.NewSelect().Model(&receipt).Scan(t.Context()))
