@@ -15,6 +15,9 @@ import (
 // SignInMessage is what a disabled person reads when they sign in.
 const SignInMessage = "This account is disabled. Contact support to use it again."
 
+// ErrorCode marks a destination that failed because its account was disabled.
+const ErrorCode = "account_disabled"
+
 // Error stops a delivery from a workspace whose owner is disabled. The post
 // fails and can be sent again once the account is on.
 type Error struct{}
@@ -25,7 +28,7 @@ func (Error) Error() string { return "This account is disabled, so nothing was p
 func (e Error) DeliveryFailure() deliveryfailure.Failure {
 	return deliveryfailure.Failure{
 		Kind:    deliveryfailure.KindValidation,
-		Code:    "account_disabled",
+		Code:    ErrorCode,
 		Action:  deliveryfailure.ActionRetry,
 		Message: e.Error(),
 	}
