@@ -137,14 +137,6 @@ var configTestEnvKeys = []string{
 	"OPENPOST_PADDLE_ENVIRONMENT",
 	"OPENPOST_PADDLE_CLIENT_TOKEN",
 	"OPENPOST_PADDLE_WEBHOOK_SECRET",
-	"OPENPOST_BILLING_DISCORD_WEBHOOK_URL",
-	"OPENPOST_PADDLE_CHECKOUT_RETURN_URL",
-	"OPENPOST_PADDLE_FOUNDER_MONTHLY_PRICE_ID",
-	"OPENPOST_PADDLE_FOUNDER_ANNUAL_PRICE_ID",
-	"OPENPOST_PADDLE_TEAM_MONTHLY_PRICE_ID",
-	"OPENPOST_PADDLE_TEAM_ANNUAL_PRICE_ID",
-	"OPENPOST_PADDLE_AGENCY_MONTHLY_PRICE_ID",
-	"OPENPOST_PADDLE_AGENCY_ANNUAL_PRICE_ID",
 }
 
 func TestLoadAndValidateAllowedPrivateNetworks(t *testing.T) {
@@ -404,19 +396,18 @@ func TestDecisionAIConfigPrecedence(t *testing.T) {
 	// Default resolves pinned typesafe/jev-1.13 with implicit typesafe provider.
 	cfg := Load()
 	require.True(t, cfg.DecisionAIEnabled)
-	require.Equal(t, "typesafe/jev-1.13", cfg.EffectiveDecisionModel())
+	require.Equal(t, "typesafe/jev-1.13", cfg.DecisionModel)
 	require.Equal(t, "typesafe", cfg.EffectiveDecisionProvider())
 
 	// Legacy OPENPOST_WORKFLOW_DECISION_MODEL still works when canonical env is absent.
 	t.Setenv("OPENPOST_WORKFLOW_DECISION_MODEL", "typesafe/jev-1.14")
 	cfg = Load()
-	require.Equal(t, "typesafe/jev-1.14", cfg.EffectiveDecisionModel())
-	require.Equal(t, "typesafe/jev-1.14", cfg.WorkflowDecisionModel)
+	require.Equal(t, "typesafe/jev-1.14", cfg.DecisionModel)
 
 	// Canonical OPENPOST_DECISION_MODEL wins over legacy env var.
 	t.Setenv("OPENPOST_DECISION_MODEL", "openai/gpt-6-luna-decisions")
 	cfg = Load()
-	require.Equal(t, "openai/gpt-6-luna-decisions", cfg.EffectiveDecisionModel())
+	require.Equal(t, "openai/gpt-6-luna-decisions", cfg.DecisionModel)
 	require.Empty(t, cfg.EffectiveDecisionProvider())
 
 	// Explicit provider pin and ZDR inheritance work cleanly.

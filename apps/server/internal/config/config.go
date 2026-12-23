@@ -77,7 +77,6 @@ type Config struct {
 	ImageCaptionProvider                     string
 	ImageCaptionRequireZDR                   bool
 	TextGenerationModel                      string
-	WorkflowDecisionModel                    string
 	MemeGeneratorEnabled                     bool
 	MemeGenerationModel                      string
 	StockMediaEnabled                        bool
@@ -239,7 +238,6 @@ func Load() *Config {
 		ImageCaptionModel:          strings.TrimSpace(getEnvDefault("OPENPOST_IMAGE_CAPTION_MODEL", "openai/gpt-6-luna")),
 		ImageCaptionProvider:       strings.TrimSpace(getEnvDefault("OPENPOST_IMAGE_CAPTION_PROVIDER", "")),
 		ImageCaptionRequireZDR:     getEnvBoolWithAliases(false, "OPENPOST_IMAGE_CAPTION_REQUIRE_ZDR"),
-		WorkflowDecisionModel:      strings.TrimSpace(getEnvWithFallbacks("OPENPOST_DECISION_MODEL", "typesafe/jev-1.13", "OPENPOST_WORKFLOW_DECISION_MODEL")),
 		TextGenerationModel:        strings.TrimSpace(getEnvDefault("OPENPOST_TEXT_GENERATION_MODEL", "openai/gpt-6-luna")),
 		MemeGeneratorEnabled:       getEnvBoolWithAliases(true, "OPENPOST_MEME_GENERATOR_ENABLED"),
 		MemeGenerationModel:        strings.TrimSpace(getEnvDefault("OPENPOST_MEME_GENERATION_MODEL", "openai/gpt-6-luna")),
@@ -724,15 +722,6 @@ func validateEncryptionKeyID(keyID string) error {
 	return nil
 }
 
-// EffectiveDecisionModel returns the canonical decision model, falling back to
-// the legacy workflow decision field if only the legacy field was populated.
-func (c *Config) EffectiveDecisionModel() string {
-	if model := strings.TrimSpace(c.DecisionModel); model != "" {
-		return model
-	}
-	return strings.TrimSpace(c.WorkflowDecisionModel)
-}
-
 // EffectiveDecisionProvider returns the OpenRouter provider pin for AI
 // decisions. Custom gateways return an empty provider because OpenRouter
 // provider routing does not apply to them.
@@ -743,7 +732,7 @@ func (c *Config) EffectiveDecisionProvider() string {
 	if provider := strings.TrimSpace(c.DecisionAIProvider); provider != "" {
 		return provider
 	}
-	if strings.HasPrefix(strings.ToLower(c.EffectiveDecisionModel()), "typesafe/") {
+	if strings.HasPrefix(strings.ToLower(c.DecisionModel), "typesafe/") {
 		return "typesafe"
 	}
 	return ""

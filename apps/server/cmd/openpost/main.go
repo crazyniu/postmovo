@@ -619,10 +619,10 @@ func main() {
 				fatalf("failed to initialize AI decisions: %v", err)
 			}
 			decisionGenerator = decisions
-			engagementService.SetCommentTriage(decisions, cfg.EffectiveDecisionModel())
+			engagementService.SetCommentTriage(decisions, cfg.DecisionModel)
 			log.Printf(
 				"AI decisions enabled with model %s provider %s zero_data_retention=%t",
-				cfg.EffectiveDecisionModel(),
+				cfg.DecisionModel,
 				decisionConfig.Provider,
 				decisionConfig.RequireZDR,
 			)
@@ -630,8 +630,8 @@ func main() {
 	}
 
 	evaluator, _ := decisionGenerator.(ai.Evaluator)
-	contentChecks := contentreview.Checker{Evaluator: evaluator, Model: cfg.EffectiveDecisionModel(), Usage: aiusage.NewService(db)}
-	freshness := contentfreshness.NewService(db, evaluator, cfg.EffectiveDecisionModel())
+	contentChecks := contentreview.Checker{Evaluator: evaluator, Model: cfg.DecisionModel, Usage: aiusage.NewService(db)}
+	freshness := contentfreshness.NewService(db, evaluator, cfg.DecisionModel)
 	analyticsService.SetFreshness(freshness)
 	var imageCaptioner imagecaption.Captioner
 	var postBuilder postgeneration.Builder
@@ -882,7 +882,7 @@ func main() {
 		mcpOAuthHandler.SetExternalApplicationService(externalApplicationService)
 		mcpOAuthHandler.RegisterEchoRoutes(e)
 		apiroutes.RegisterHumaRoutes(api, apiroutes.RouteDeps{
-			PublicationPreflight:      publicationpreflight.New(db, decisionGenerator, cfg.EffectiveDecisionModel()),
+			PublicationPreflight:      publicationpreflight.New(db, decisionGenerator, cfg.DecisionModel),
 			AccountFeatures:           features,
 			DB:                        db,
 			Readiness:                 readiness,

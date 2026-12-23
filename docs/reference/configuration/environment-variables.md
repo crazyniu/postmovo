@@ -60,6 +60,9 @@ Every setting comes from the environment or its `_FILE` variant and is read at s
 | `OPENPOST_SMTP_SERVER_NAME` | No | SMTP hostname | Optional TLS server-name override. |
 | `OPENPOST_JWT_SECRET` | Yes | none | Secret used to sign JWTs. Must be at least 32 characters. |
 | `OPENPOST_ENCRYPTION_KEY` | Yes | none | Secret used to encrypt stored OAuth tokens. Must be at least 32 characters. |
+| `OPENPOST_ENCRYPTION_KEY_ID` | No | empty | Name of the current key, stored with each new secret. See [key rotation](encryption-key-rotation.md) before setting it. |
+| `OPENPOST_ENCRYPTION_PREVIOUS_KEYS` | No | empty | JSON object of older keys by ID, read but never used for writing. Supports `OPENPOST_ENCRYPTION_PREVIOUS_KEYS_FILE`. |
+| `OPENPOST_MEDIA_SIGNING_KEY` | No | `OPENPOST_ENCRYPTION_KEY` | Key that signs short-lived media links. Keep it unchanged while the encryption key is rotated. |
 | `OPENPOST_AUTH_GOOGLE_CLIENT_ID` | No | empty | Google OAuth client ID. Enables first-party Google sign-in and account linking when paired with its secret. |
 | `OPENPOST_AUTH_GOOGLE_CLIENT_SECRET` | Required when the Google client ID is configured | empty | Google OAuth client secret. Prefer `OPENPOST_AUTH_GOOGLE_CLIENT_SECRET_FILE` in production. |
 | `OPENPOST_AUTH_SUPABASE_URL` | No | empty | Supabase project URL. Runs Google sign-in through Supabase Auth instead of the Google client above. Allow `/api/v1/auth/oidc/google/callback**` on the app URL in Supabase. |
@@ -95,16 +98,25 @@ Every setting comes from the environment or its `_FILE` variant and is read at s
 | `OPENPOST_IMAGE_CAPTION_MODEL` | No | `openai/gpt-6-luna` | AI endpoint model ID used for automatic image alt text. |
 | `OPENPOST_TEXT_GENERATION_MODEL` | No | `openai/gpt-6-luna` | AI endpoint model ID used to build publication copy from an idea. |
 | `OPENPOST_DECISION_MODEL` | No | `typesafe/jev-1.13` | OpenRouter Decisions model for yes/no and choice checks, such as those of the post builder. `OPENPOST_WORKFLOW_DECISION_MODEL` is an accepted older name. Uses TypeSafe routing and the content AI ZDR setting. With a custom endpoint, selects a chat-completions model with structured JSON output support instead. |
+| `OPENPOST_DECISION_AI_ENABLED` | No | `true` | `false` switches the decision model off; the features that use it work without its checks. |
+| `OPENPOST_DECISION_AI_PROVIDER` | No | `typesafe` for `typesafe/…` models | Exact OpenRouter provider slug for decisions. |
+| `OPENPOST_DECISION_AI_REQUIRE_ZDR` | No | content AI ZDR policy | Require zero-data-retention endpoints for decisions. |
 | `OPENPOST_IMAGE_CAPTION_PROVIDER` | No | empty | Exact OpenRouter provider slug allowed for automatic image alt text. An empty value uses normal eligible-provider routing. |
 | `OPENPOST_IMAGE_CAPTION_REQUIRE_ZDR` | No | `false` | Require OpenRouter to use a zero-data-retention endpoint for automatic image alt text. Verify the configured model/provider pair supports ZDR before enabling. |
 | `OPENPOST_MEME_GENERATOR_ENABLED` | No | `true` | Enables the built-in template catalog, local previews and rendering, and durable OpenPost recipes. |
 | `OPENPOST_MEME_GENERATION_MODEL` | No | `openai/gpt-6-luna` | AI endpoint model used for optional meme template and caption suggestions. |
 | `OPENPOST_DISCORD_PRESENCE_STREAM_URL` | No | empty | Optional HTTPS Twitch or YouTube URL for the instance Discord bot's rotating `Streaming` presence. Leave empty to use `Watching`. |
 | `POSTMOVO_PLANS` | No | empty | `on` turns on the Free, Essentials and Team plans and their limits. Empty leaves the instance without limits. |
+| `POSTMOVO_NETWORKS_IN_REVIEW` | No | empty | Comma-separated networks that still review the app, such as `instagram,threads`. Only the review workspaces can connect them. |
+| `POSTMOVO_REVIEW_WORKSPACES` | No | empty | Comma-separated workspace IDs that may use what is still in review. |
+| `POSTMOVO_TIKTOK_DIRECT_POST_IN_REVIEW` | No | `false` | `true` keeps TikTok Direct Post to the review workspaces; everyone else sends to the TikTok inbox. |
+| `POSTMOVO_MCP_URL` | No | empty | Host of its own for the MCP endpoint. See [CORS and URLs](cors-and-urls.md#postmovo_mcp_url). |
+| `OPENPOST_CLIENT_REVIEWS_ENABLED` | No | `false` | Admits new approval requests. Existing ones are enforced either way. |
 | `OPENPOST_PADDLE_API_KEY` | To sell plans | empty | Server-only Paddle API key. It creates checkouts, changes and cancels subscriptions and reads invoices. |
 | `OPENPOST_PADDLE_ENVIRONMENT` | To sell plans | empty | `sandbox` or `production`. The prefixes of the API key and the client token must match it. |
 | `OPENPOST_PADDLE_CLIENT_TOKEN` | To sell plans | empty | Browser-safe Paddle.js client token for the payment page. |
 | `OPENPOST_PADDLE_WEBHOOK_SECRET` | To sell plans | empty | Secret that verifies Paddle events sent to `/api/v1/plans/paddle/webhook`. |
+| `OPENPOST_PADDLE_API_BASE_URL` | No | Paddle API of the environment | Another address of the Paddle API, for tests. |
 | `OPENPOST_X_MONTHLY_BUDGET_MICROUSD` | No | `0` | Monthly X request budget per organization (UTC month, shared by its workspaces), in millionths of a US dollar. `0` sets no limit. |
 | `OPENPOST_X_POST_CREATE_COST_MICROUSD` | No | `15000` | Estimated X cost for a post without a URL, in millionths of a US dollar. Keep this aligned with current X pricing. |
 | `OPENPOST_X_POST_CREATE_WITH_URL_COST_MICROUSD` | No | `200000` | Estimated X cost for a post with a URL, in millionths of a US dollar. Keep this aligned with current X pricing. |

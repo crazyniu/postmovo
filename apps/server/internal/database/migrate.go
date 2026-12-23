@@ -59,15 +59,6 @@ func RequireCurrentSchema(ctx context.Context, db *bun.DB) error {
 	return nil
 }
 
-// LatestSchemaVersion is the highest schema version shipped in this binary.
-func LatestSchemaVersion() (int64, error) {
-	files, err := loadSchemaFiles(schemaFS())
-	if err != nil {
-		return 0, err
-	}
-	return files[len(files)-1].Version, nil
-}
-
 var (
 	schemaHashOnce  sync.Once
 	schemaHashValue string

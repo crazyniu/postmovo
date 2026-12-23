@@ -1,7 +1,6 @@
 import type { HandleClientError } from '@sveltejs/kit/hooks';
 
 import { installCryptoRandomUUID } from '#lib/crypto-random-uuid.ts';
-import { configureProfiling } from '#lib/performance/profiling.ts';
 import { applyDocumentLocale } from '#lib/i18n.ts';
 import { getLocale } from '#lib/paraglide/runtime.js';
 import { m } from '#lib/paraglide/messages.js';
@@ -120,12 +119,8 @@ export function markHealthyNavigation() {
 async function init() {
 	const locale = getLocale();
 	applyDocumentLocale(locale);
-	configureProfiling({ enabled: new URLSearchParams(location.search).get('profile') === '1' });
 	installCryptoRandomUUID();
 	initializeClientErrors();
-	if (import.meta.env.DEV && new URLSearchParams(location.search).get('renderScan') === '1') {
-		void import('#lib/performance/render-scan.ts');
-	}
 	// SvelteKit renders after this. Without the language file the app is in English.
 	await loadTranslations(locale).catch((error) => chunkRecovery.recover(error));
 }

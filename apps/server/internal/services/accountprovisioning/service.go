@@ -31,12 +31,6 @@ type InputError struct{ Err error }
 func (e InputError) Error() string { return e.Err.Error() }
 func (e InputError) Unwrap() error { return e.Err }
 
-// IsInputError reports whether err is a correctable validation failure.
-func IsInputError(err error) bool {
-	var target InputError
-	return errors.As(err, &target)
-}
-
 const maxWorkspaceNameLength = 100
 
 type Input struct {

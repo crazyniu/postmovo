@@ -33,9 +33,8 @@ func latestVersions(t *testing.T) []int64 {
 
 func nextVersion(t *testing.T) int64 {
 	t.Helper()
-	latest, err := database.LatestSchemaVersion()
-	require.NoError(t, err)
-	return latest + 1
+	versions := latestVersions(t)
+	return versions[len(versions)-1] + 1
 }
 
 func tableExists(t *testing.T, db *bun.DB, table string) bool {

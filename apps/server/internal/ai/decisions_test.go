@@ -85,13 +85,6 @@ func TestOpenRouterEvaluateMultiQuestionNativeV1Contract(t *testing.T) {
 					"probabilities": {"sales": 0.84, "support": 0.12, "other": 0.04},
 					"confidence": 0.78
 				},
-				"urgency": {
-					"type": "score",
-					"score": 1.65,
-					"probabilities": {"0": 0.10, "1": 0.25, "2": 0.65},
-					"legend": {"0": "No action needed", "1": "Ordinary reply", "2": "Urgent customer blocker"},
-					"confidence": 0.71
-				},
 				"sensitive_check": {"type": "refusal"}
 			}
 		}`))
@@ -122,11 +115,6 @@ func TestOpenRouterEvaluateMultiQuestionNativeV1Contract(t *testing.T) {
 				"support": "Help with an existing account",
 				"other":   "Neither sales nor support",
 			}),
-			"urgency": ScoreQuestion("How urgent is a reply?", []string{
-				"No action needed",
-				"Ordinary reply",
-				"Urgent customer blocker",
-			}),
 			"sensitive_check": NoulQuestion("Evaluate sensitive attribute", nil),
 		},
 	})
@@ -146,7 +134,7 @@ func TestOpenRouterEvaluateMultiQuestionNativeV1Contract(t *testing.T) {
 	require.NotNil(t, result.Usage.CostUSD)
 	require.InDelta(t, 0.000005, *result.Usage.CostUSD, 1e-9)
 
-	// Verify wire request shape uses structured state and `criteria` across all three kinds.
+	// Verify wire request shape uses structured state and `criteria` for both kinds.
 	stateWire, ok := gotBody["state"].(map[string]any)
 	require.True(t, ok)
 	require.Equal(t, "Does the starter plan include analytics?", stateWire["comment"])
@@ -164,9 +152,6 @@ func TestOpenRouterEvaluateMultiQuestionNativeV1Contract(t *testing.T) {
 	choiceWire := qWire["intent"].(map[string]any)
 	require.Equal(t, "choice", choiceWire["type"])
 	require.Equal(t, map[string]any{"sales": "Pricing or buying question", "support": "Help with an existing account", "other": "Neither sales nor support"}, choiceWire["criteria"])
-	scoreWire := qWire["urgency"].(map[string]any)
-	require.Equal(t, "score", scoreWire["type"])
-	require.Equal(t, []any{"No action needed", "Ordinary reply", "Urgent customer blocker"}, scoreWire["criteria"])
 
 	// Verify validated typed accessors.
 	prob, refused, err := result.Noul("needs_reply")
@@ -184,12 +169,6 @@ func TestOpenRouterEvaluateMultiQuestionNativeV1Contract(t *testing.T) {
 	margin, ok := intent.Margin()
 	require.True(t, ok)
 	require.InDelta(t, 0.72, margin, 1e-9)
-
-	urgency, err := result.Score("urgency")
-	require.NoError(t, err)
-	require.NotNil(t, urgency.Score)
-	require.InDelta(t, 1.65, *urgency.Score, 1e-9)
-	require.Equal(t, "Urgent customer blocker", urgency.Legend["2"])
 }
 
 func TestOpenRouterDecideRejectsRefusal(t *testing.T) {
@@ -228,7 +207,7 @@ func TestCompatibleGatewayEvaluateMultiQuestionStructuredChat(t *testing.T) {
 			"model": "local-classifier",
 			"choices": [{
 				"message": {
-					"content": "{\"needs_reply\":{\"refused\":false,\"probability\":0.88},\"intent\":{\"refused\":false,\"choice\":\"support\",\"probabilities\":{\"sales\":0.15,\"support\":0.85},\"confidence\":0.70},\"urgency\":{\"refused\":false,\"score\":1.2,\"confidence\":0.65},\"blocked\":{\"refused\":true,\"probability\":0}}"
+					"content": "{\"needs_reply\":{\"refused\":false,\"probability\":0.88},\"intent\":{\"refused\":false,\"choice\":\"support\",\"probabilities\":{\"sales\":0.15,\"support\":0.85},\"confidence\":0.70},\"blocked\":{\"refused\":true,\"probability\":0}}"
 				}
 			}],
 			"usage": {"prompt_tokens": 90, "completion_tokens": 35, "total_tokens": 125}
@@ -254,7 +233,6 @@ func TestCompatibleGatewayEvaluateMultiQuestionStructuredChat(t *testing.T) {
 		Questions: map[string]Question{
 			"needs_reply": NoulQuestion("Needs a reply?", nil),
 			"intent":      ChoiceQuestion("Primary intent", map[string]string{"sales": "Sales", "support": "Support"}),
-			"urgency":     ScoreQuestion("Urgency", []string{"Low", "Medium", "High"}),
 			"blocked":     NoulQuestion("Disallowed check", nil),
 		},
 	})
@@ -282,10 +260,6 @@ func TestCompatibleGatewayEvaluateMultiQuestionStructuredChat(t *testing.T) {
 	margin, ok := intent.Margin()
 	require.True(t, ok)
 	require.InDelta(t, 0.70, margin, 1e-9)
-
-	urgency, err := result.Score("urgency")
-	require.NoError(t, err)
-	require.InDelta(t, 1.2, *urgency.Score, 1e-9)
 }
 
 func TestEvaluateRejectsInvalidRequestsBeforeNetworkDispatch(t *testing.T) {
@@ -325,10 +299,6 @@ func TestEvaluateRejectsInvalidRequestsBeforeNetworkDispatch(t *testing.T) {
 			name: "choice needs at least two options",
 			req:  EvaluationRequest{Model: "typesafe/jev-1.13", State: json.RawMessage(`"ok"`), Questions: map[string]Question{"q": ChoiceQuestion("pick", map[string]string{"only": "one"})}},
 		},
-		{
-			name: "score needs at least two levels",
-			req:  EvaluationRequest{Model: "typesafe/jev-1.13", State: json.RawMessage(`"ok"`), Questions: map[string]Question{"q": ScoreQuestion("rate", []string{"only"})}},
-		},
 	}
 
 	for _, tc := range cases {
@@ -355,19 +325,11 @@ func TestEvaluateRejectsMalformedResponsesWhilePreservingUsage(t *testing.T) {
 		},
 		{
 			name: "unknown choice option",
-			body: `{"id":"dec_1","model":"typesafe/jev-1.13","usage":{"input_tokens":15,"output_tokens":0},"answers":{"q":{"type":"noul","noul":0.4},"c":{"type":"choice","choice":"invented"},"s":{"type":"score","score":1}}}`,
-		},
-		{
-			name: "score out of bounds",
-			body: `{"id":"dec_1","model":"typesafe/jev-1.13","usage":{"input_tokens":15,"output_tokens":0},"answers":{"q":{"type":"noul","noul":0.4},"c":{"type":"choice","choice":"a"},"s":{"type":"score","score":2.5}}}`,
+			body: `{"id":"dec_1","model":"typesafe/jev-1.13","usage":{"input_tokens":15,"output_tokens":0},"answers":{"q":{"type":"noul","noul":0.4},"c":{"type":"choice","choice":"invented"}}}`,
 		},
 		{
 			name: "choice probabilities do not sum to one",
-			body: `{"id":"dec_1","model":"typesafe/jev-1.13","usage":{"input_tokens":15,"output_tokens":0},"answers":{"q":{"type":"noul","noul":0.4},"c":{"type":"choice","choice":"a","probabilities":{"a":0.5,"b":0.1}},"s":{"type":"score","score":1}}}`,
-		},
-		{
-			name: "legend mismatch",
-			body: `{"id":"dec_1","model":"typesafe/jev-1.13","usage":{"input_tokens":15,"output_tokens":0},"answers":{"q":{"type":"noul","noul":0.4},"c":{"type":"choice","choice":"a"},"s":{"type":"score","score":1,"legend":{"0":"Low","1":"Wrong"}}}}`,
+			body: `{"id":"dec_1","model":"typesafe/jev-1.13","usage":{"input_tokens":15,"output_tokens":0},"answers":{"q":{"type":"noul","noul":0.4},"c":{"type":"choice","choice":"a","probabilities":{"a":0.5,"b":0.1}}}}`,
 		},
 	}
 
@@ -377,7 +339,6 @@ func TestEvaluateRejectsMalformedResponsesWhilePreservingUsage(t *testing.T) {
 		Questions: map[string]Question{
 			"q": NoulQuestion("check", nil),
 			"c": ChoiceQuestion("pick", map[string]string{"a": "A", "b": "B"}),
-			"s": ScoreQuestion("rate", []string{"Low", "High"}),
 		},
 	}
 

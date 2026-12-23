@@ -81,6 +81,7 @@ func TestProvisionRejectsDuplicateEmailAndBadInput(t *testing.T) {
 		{Email: " ", Password: "a-long-enough-password"},
 	} {
 		_, err = accountprovisioning.Provision(ctx, db, hasher, bad, now)
-		require.True(t, accountprovisioning.IsInputError(err), "%+v: %v", bad, err)
+		var inputError accountprovisioning.InputError
+		require.ErrorAs(t, err, &inputError, "%+v", bad)
 	}
 }

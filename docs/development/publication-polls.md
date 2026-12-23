@@ -57,5 +57,4 @@ Removing the shared poll clears only generated poll text and settings. Independe
 
 - `publicationpoll/poll_test.go` checks that joined destinations require explicit text or omission.
 - `compose-preview.test.ts` checks per-segment options and comma preservation.
-- The `polls` block in `tests/app/composer-authoring.spec.ts` checks shared choices, account text or omit decisions, the edit dialog, editable text versions and reopening a saved post. Provider readiness is a fixture; persistence uses the real API. It does not post to social networks.
 - `capability_destination_media_test.go` checks the real resolver's destination media fields across accounts.
