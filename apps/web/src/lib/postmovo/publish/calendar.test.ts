@@ -126,6 +126,32 @@ describe('Publish calendar', () => {
 		expect(days.get('2026-12-17')?.[0]).toMatchObject({ status: 'queued' });
 	});
 
+	it('keeps the channel that went out once the failure of another is dismissed', () => {
+		const post = {
+			id: 'p1',
+			status: 'failed',
+			scheduled_at: '2026-12-15T09:00:00Z',
+			renditions: [
+				{
+					id: 'sent',
+					status: 'published',
+					social_account_id: 'ig',
+					published_at: '2026-12-15T09:00:30Z'
+				},
+				{ id: 'broke', status: 'failed', social_account_id: 'fb' }
+			] satisfies FixtureRendition[]
+		};
+		const states = (publication: typeof post & { failure_dismissed_at?: string }) =>
+			[...calendarEntries({ timeZone: 'UTC', publications: [publication], slots: [] }).values()]
+				.flat()
+				.map((entry) => entry.kind === 'post' && entry.status);
+
+		expect(states(post).toSorted()).toEqual(['failed', 'published']);
+		expect(states({ ...post, failure_dismissed_at: '2026-12-15T10:00:00Z' })).toEqual([
+			'published'
+		]);
+	});
+
 	it('turns a day, hour and quarter into the instant in the workspace time zone', () => {
 		// 3:15 PM in Taipei on Dec 18 is 7:15 UTC.
 		expect(zonedInstant('2026-12-18', 15 * 60 + 15, 'Asia/Taipei').toISOString()).toBe(

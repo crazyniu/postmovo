@@ -226,11 +226,13 @@ func publicationListQuery(
 				models.PublicationStatusScheduled,
 				models.PublicationStatusPublishing,
 				models.PublicationStatusPublished,
-				// PostMovo fork: failed posts stay on the calendar until dismissed.
+				// PostMovo fork: failed posts stay on the calendar until dismissed,
+				// and a dismissed one stays for its other destinations.
 				models.PublicationStatusFailed,
 			})).
 			Where("(publication.status <> ? OR publication.scheduled_at IS NOT NULL)", models.PublicationStatusDraft).
-			Where("(publication.status <> ? OR publication.failure_dismissed_at IS NULL)", models.PublicationStatusFailed)
+			Where("(publication.status <> ? OR publication.failure_dismissed_at IS NULL OR "+hasDestinationSQL+" OR "+hasDestinationSQL+")",
+				models.PublicationStatusFailed, models.RenditionStatusPublished, models.RenditionStatusScheduled)
 		// Match a destination in the window, not just the aggregate's earliest
 		// schedule. Keep the legacy fallback for posts without destinations.
 		occurrenceFilter := "EXISTS (SELECT 1 FROM renditions AS calendar_rendition WHERE calendar_rendition.publication_id = publication.id AND " +
@@ -267,11 +269,11 @@ func publicationActivityBucketQuery(query *bun.SelectQuery, bucket string) *bun.
 		)
 	case "published":
 		// PostMovo fork: a destination that went out counts as sent while the
-		// post's other destinations still wait for their own times.
+		// post's other destinations still wait for their own times or failed.
 		return query.Where(
 			"(publication.status = ? OR (publication.status IN (?) AND "+hasDestinationSQL+"))",
 			models.PublicationStatusPublished,
-			bun.List([]string{models.PublicationStatusScheduled, models.PublicationStatusPublishing}),
+			bun.List([]string{models.PublicationStatusScheduled, models.PublicationStatusPublishing, models.PublicationStatusFailed}),
 			models.RenditionStatusPublished,
 		)
 	case "failed":
