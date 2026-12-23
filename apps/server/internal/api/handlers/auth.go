@@ -792,7 +792,7 @@ func (h *AuthHandler) VerifyTOTPLogin(api huma.API) {
 			return nil, huma.Error401Unauthorized("This sign-in step expired. Sign in again.")
 		}
 
-		return h.issueAuthResponse(ctx, user)
+		return h.issueSecondStepResponse(ctx, user)
 	})
 }
 
@@ -852,7 +852,7 @@ func (h *AuthHandler) VerifyRecoveryCodeLogin(api huma.API) {
 			return nil, huma.Error500InternalServerError("failed to finish MFA login")
 		}
 
-		return h.issueAuthResponse(ctx, user)
+		return h.issueSecondStepResponse(ctx, user)
 	})
 }
 
@@ -1012,7 +1012,7 @@ func (h *AuthHandler) FinishPasskeyLogin(api huma.API) {
 			return nil, huma.Error401Unauthorized("This sign-in step expired. Sign in again.")
 		}
 
-		return h.issueAuthResponse(ctx, user)
+		return h.issueSecondStepResponse(ctx, user)
 	})
 }
 
@@ -2061,14 +2061,24 @@ type issuedAuthSession struct {
 }
 
 func (h *AuthHandler) issueAuthResponse(ctx context.Context, user *models.User) (*AuthOutput, error) {
-	issued, err := h.issueAuthSession(ctx, user)
+	issued, err := h.issueAuthSession(ctx, user, false)
 	if err != nil {
 		return nil, err
 	}
 	return issued.response, nil
 }
 
-func (h *AuthHandler) issueAuthSession(ctx context.Context, user *models.User) (issuedAuthSession, error) {
+// issueSecondStepResponse signs in someone who just passed a second step or
+// used a passkey.
+func (h *AuthHandler) issueSecondStepResponse(ctx context.Context, user *models.User) (*AuthOutput, error) {
+	issued, err := h.issueAuthSession(ctx, user, true)
+	if err != nil {
+		return nil, err
+	}
+	return issued.response, nil
+}
+
+func (h *AuthHandler) issueAuthSession(ctx context.Context, user *models.User, secondStep bool) (issuedAuthSession, error) {
 	expiresAt := time.Now().UTC().Add(auth.TokenTTL)
 	sessionID := ""
 	if h.sessions != nil {
@@ -2084,7 +2094,7 @@ func (h *AuthHandler) issueAuthSession(ctx context.Context, user *models.User) (
 		sessionID = session.ID
 	}
 
-	token, err := h.auth.GenerateTokenWithSession(user.ID, user.Email, sessionID, expiresAt)
+	token, err := h.auth.GenerateSignInToken(user.ID, user.Email, sessionID, expiresAt, secondStep)
 	if err != nil {
 		return issuedAuthSession{}, huma.Error500InternalServerError("failed to generate token")
 	}

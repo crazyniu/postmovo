@@ -69,6 +69,9 @@ type Claims struct {
 	UserID    string `json:"user_id"`
 	Email     string `json:"email"`
 	SessionID string `json:"session_id,omitempty"`
+	// SecondStep says this session's sign-in included a second step or a passkey
+	// (PostMovo fork). A token without it did not.
+	SecondStep bool `json:"second_step,omitempty"`
 	jwt.RegisteredClaims
 }
 
@@ -77,10 +80,16 @@ func (s *Service) GenerateToken(userID, email string) (string, error) {
 }
 
 func (s *Service) GenerateTokenWithSession(userID, email, sessionID string, expiresAt time.Time) (string, error) {
+	return s.GenerateSignInToken(userID, email, sessionID, expiresAt, false)
+}
+
+// GenerateSignInToken also records whether the sign-in included a second step.
+func (s *Service) GenerateSignInToken(userID, email, sessionID string, expiresAt time.Time, secondStep bool) (string, error) {
 	claims := &Claims{
-		UserID:    userID,
-		Email:     email,
-		SessionID: sessionID,
+		UserID:     userID,
+		Email:      email,
+		SessionID:  sessionID,
+		SecondStep: secondStep,
 		RegisteredClaims: jwt.RegisteredClaims{
 			ExpiresAt: jwt.NewNumericDate(expiresAt.UTC()),
 			IssuedAt:  jwt.NewNumericDate(time.Now()),

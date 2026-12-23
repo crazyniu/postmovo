@@ -7,6 +7,7 @@ import (
 	"github.com/labstack/echo/v4"
 	"github.com/uptrace/bun"
 
+	"github.com/openpost/backend/internal/api/middleware"
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/services/mfa"
 )
@@ -38,8 +39,8 @@ func AdminConsole(origin string) echo.MiddlewareFunc {
 	}
 }
 
-// requireAdminTwoStep refuses an instance admin without a second factor: the
-// console is open to the internet, and a password alone must not open it.
+// requireAdminTwoStep refuses an instance admin without a second factor, and a
+// session that signed in without using one.
 func requireAdminTwoStep(ctx context.Context, db *bun.DB, userID string) error {
 	if required, _ := ctx.Value(adminTwoStepKey{}).(bool); !required {
 		return nil
@@ -54,6 +55,9 @@ func requireAdminTwoStep(ctx context.Context, db *bun.DB, userID string) error {
 	}
 	if !protected {
 		return huma.Error403Forbidden("Turn on two-step verification to use the admin console.")
+	}
+	if !middleware.HasSecondStep(ctx) {
+		return huma.Error403Forbidden("Sign in again with your second step or a passkey to use the admin console.")
 	}
 	return nil
 }

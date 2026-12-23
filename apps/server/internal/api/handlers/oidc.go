@@ -729,7 +729,7 @@ func (h *OIDCHandler) completeLoginCallback(
 		completion.Request.ReturnPath = returnPath
 		h.auth.captureSignupCompleted(ctx, completion.User.ID, telemetryID)
 	}
-	issued, err := h.auth.issueAuthSession(ctx, completion.User)
+	issued, err := h.auth.issueAuthSession(ctx, completion.User, false)
 	if err != nil {
 		return nil, err
 	}
