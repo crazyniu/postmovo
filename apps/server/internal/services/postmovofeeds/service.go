@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strconv"
 	"time"
 
@@ -94,13 +95,23 @@ func (s *Service) Refresh(ctx context.Context, feed *models.ContentFeed) error {
 	})
 }
 
-// newestItems keeps the first limit entries as the feed lists them; feeds
-// list newest first.
+// newestItems keeps the limit newest entries. An entry without a date counts as
+// new, as it does when old items are removed; equal ones keep the feed's order.
 func newestItems(entries []FeedEntry, limit int) []FeedEntry {
-	if len(entries) > limit {
-		return entries[:limit]
-	}
-	return entries
+	newest := slices.Clone(entries)
+	slices.SortStableFunc(newest, func(a, b FeedEntry) int {
+		switch {
+		case a.PublishedAt == nil && b.PublishedAt == nil:
+			return 0
+		case a.PublishedAt == nil:
+			return -1
+		case b.PublishedAt == nil:
+			return 1
+		default:
+			return b.PublishedAt.Compare(*a.PublishedAt)
+		}
+	})
+	return newest[:min(len(newest), limit)]
 }
 
 type jobPayload struct {
@@ -124,9 +135,9 @@ func Schedule(ctx context.Context, db bun.IDB, feed models.ContentFeed, now time
 	return err
 }
 
-// HandleJob reads one feed and queues its next read. A feed removed since the
-// job was queued ends its chain; a failed read is kept on the feed and the
-// chain goes on.
+// HandleJob queues the feed's next read and then reads it, so no failure of this
+// read ends the chain. A feed removed since the job was queued ends it; a failed
+// read is kept on the feed.
 func (s *Service) HandleJob(ctx context.Context, payload string) error {
 	var decoded jobPayload
 	if err := json.Unmarshal([]byte(payload), &decoded); err != nil || decoded.FeedID == "" {
@@ -140,9 +151,12 @@ func (s *Service) HandleJob(ctx context.Context, payload string) error {
 	if err != nil {
 		return err
 	}
+	if err := Schedule(ctx, s.db, feed, time.Now()); err != nil {
+		return err
+	}
 	var readErr *ReadError
 	if err := s.Refresh(ctx, &feed); err != nil && !errors.As(err, &readErr) {
 		return err
 	}
-	return Schedule(ctx, s.db, feed, time.Now())
+	return nil
 }

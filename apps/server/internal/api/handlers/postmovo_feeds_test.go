@@ -124,6 +124,16 @@ func TestFeeds(t *testing.T) {
 	require.NoError(t, err)
 	require.EqualValues(t, 1, jobs)
 
+	// A read that cannot be stored fails its job, and the next one is still queued.
+	service := postmovofeeds.New(srv.db, reader)
+	_, err = srv.db.NewDelete().Model((*models.Job)(nil)).Where("type = ?", jobregistry.TypePostmovoFeedRefresh).Exec(ctx)
+	require.NoError(t, err)
+	reader.set("https://devs.example/feed", postmovofeeds.FeedDocument{Title: "Dev\x00news"})
+	require.Error(t, service.HandleJob(ctx, `{"feed_id":"`+feed.ID+`"}`))
+	jobs, err = srv.db.NewSelect().Model((*models.Job)(nil)).Where("type = ? AND status = 'pending'", jobregistry.TypePostmovoFeedRefresh).Count(ctx)
+	require.NoError(t, err)
+	require.EqualValues(t, 1, jobs)
+
 	require.Equal(t, http.StatusNotFound, srv.postJSON(t, "/api/v1/feeds/"+feed.ID+"/refresh", map[string]any{"workspace_id": "ws-2"}, "web-token").Code)
 	require.Equal(t, http.StatusNotFound, srv.deleteJSON(t, "/api/v1/feeds/"+feed.ID+"?workspace_id=ws-2", "web-token").Code)
 	require.Equal(t, http.StatusNoContent, srv.deleteJSON(t, "/api/v1/feeds/"+feed.ID+"?workspace_id=ws-1", "web-token").Code)
@@ -132,7 +142,7 @@ func TestFeeds(t *testing.T) {
 	// The queued read of a removed feed ends its chain instead of failing.
 	var job models.Job
 	require.NoError(t, srv.db.NewSelect().Model(&job).Where("type = ? AND status = 'pending'", jobregistry.TypePostmovoFeedRefresh).Limit(1).Scan(ctx))
-	require.NoError(t, postmovofeeds.New(srv.db, reader).HandleJob(ctx, job.Payload))
+	require.NoError(t, service.HandleJob(ctx, job.Payload))
 	jobs, err = srv.db.NewSelect().Model((*models.Job)(nil)).Where("type = ?", jobregistry.TypePostmovoFeedRefresh).Count(ctx)
 	require.NoError(t, err)
 	require.EqualValues(t, 1, jobs, "no next read is queued for a removed feed")
