@@ -7,13 +7,13 @@
 	import { Button } from '@openpost/ui/components/button';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import type { SocialAccount } from '#lib/api/client.ts';
-	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
 	import { m } from '#lib/paraglide/messages.js';
-	import PostThumbnail from './post-thumbnail.svelte';
+	import PlatformTile from '../platform-tile.svelte';
+	import PostCover from './post-cover.svelte';
 	import { postText, type Publication } from './queue.ts';
 	import { tagHex, type Tag } from '../tags/tags.ts';
 
-	const avatarLimit = 4;
+	const marksShown = 3;
 
 	let {
 		drafts,
@@ -70,11 +70,15 @@
 	}
 	const title = (publication: Publication) =>
 		publication.title.trim() || postText(publication) || m.common_untitled_post();
+	const channelsOf = (publication: Publication) =>
+		(publication.renditions ?? []).map((rendition) =>
+			channelName(accountByID.get(rendition.social_account_id), rendition.platform)
+		);
 </script>
 
 <aside
 	class={[
-		'relative flex max-h-72 w-full shrink-0 flex-col overflow-hidden rounded-xl border bg-muted/30 lg:max-h-[calc(100dvh-16rem)] lg:w-64',
+		'relative flex max-h-72 w-full shrink-0 flex-col overflow-hidden rounded-2xl border bg-muted/40 lg:max-h-[calc(100dvh-16rem)] lg:w-64',
 		accepting && 'border-dashed border-primary/50',
 		over && 'bg-primary/5 ring-2 ring-primary ring-inset'
 	]}
@@ -113,14 +117,14 @@
 					{m.postmovo_calendar_no_date_hint()}
 				</p>
 			{/if}
-			<ul class="flex flex-col gap-2">
+			<ul class="grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-2">
 				{#each drafts as publication (publication.id)}
 					{@const destinations = publication.renditions ?? []}
 					{@const tags = tagsOf(publication)}
 					{@const busy = busyId === publication.id}
 					<li
 						class={[
-							'relative flex min-w-0 items-start gap-2 rounded-lg border border-dashed bg-card p-2 text-card-foreground transition-shadow focus-within:ring-2 focus-within:ring-ring hover:shadow-sm',
+							'relative flex min-w-0 flex-col gap-1.5 rounded-xl border border-dashed border-muted-foreground/40 bg-card p-1.5 text-card-foreground transition-colors focus-within:ring-2 focus-within:ring-ring hover:border-primary/60',
 							canEdit && 'cursor-grab active:cursor-grabbing',
 							(busy || draggingId === publication.id) && 'opacity-40'
 						]}
@@ -131,34 +135,38 @@
 						aria-busy={busy}
 						data-testid="calendar-undated-draft"
 					>
-						<div class="flex min-w-0 flex-1 flex-col gap-1.5">
-							<a
-								href={hrefOf(publication)}
-								data-composer-modal
-								draggable="false"
-								dir="auto"
-								class="line-clamp-3 text-xs leading-snug break-words text-foreground outline-none after:absolute after:inset-0"
-								>{title(publication)}</a
-							>
-							<div class="flex min-w-0 items-center gap-1">
-								{#each destinations.slice(0, avatarLimit) as rendition (rendition.id)}
-									{@const account = accountByID.get(rendition.social_account_id)}
-									<SocialAccountAvatar
-										name={channelName(account, rendition.platform)}
-										platform={rendition.platform}
-										avatarUrl={account?.account_avatar_url}
-										size="sm"
-										class="size-4 shrink-0"
-									/>
-								{/each}
-								{#if destinations.length > avatarLimit}
-									<span class="text-[11px] text-muted-foreground tabular-nums"
-										>+{destinations.length - avatarLimit}</span
-									>
-								{/if}
+						<a
+							href={hrefOf(publication)}
+							data-composer-modal
+							draggable="false"
+							class="block outline-none after:absolute after:inset-0"
+							aria-label={[title(publication), ...channelsOf(publication)].join(', ')}
+							title={title(publication)}
+						>
+							<PostCover
+								{publication}
+								renditions={destinations}
+								words={title(publication)}
+								class="aspect-[4/3] w-full rounded-lg"
+							/>
+						</a>
+						<div class="flex min-h-7 min-w-0 items-center gap-0.5 ps-0.5">
+							{#each destinations.slice(0, marksShown) as rendition (rendition.id)}
+								<PlatformTile
+									platform={rendition.platform}
+									glyph={10}
+									class="size-4 rounded-[4px]"
+								/>
+							{/each}
+							{#if destinations.length > marksShown}
+								<span class="ps-0.5 text-[11px] font-semibold text-muted-foreground tabular-nums"
+									>+{destinations.length - marksShown}</span
+								>
+							{/if}
+							<span class="ms-auto flex shrink-0 items-center gap-1">
 								{#if tags.length}
-									<span class="ms-auto flex shrink-0 items-center -space-x-0.5">
-										{#each tags.slice(0, 3) as tag (tag.id)}
+									<span class="flex items-center -space-x-0.5">
+										{#each tags.slice(0, 2) as tag (tag.id)}
 											<i
 												class="size-2 rounded-full ring-1 ring-card"
 												style:background={tagHex(tag.color)}
@@ -167,22 +175,21 @@
 										{/each}
 									</span>
 								{/if}
-							</div>
+								{#if canEdit}
+									<Button
+										variant="ghost"
+										size="icon-sm"
+										class="relative z-[1] size-7 shrink-0 [@media(pointer:coarse)]:size-11"
+										disabled={Boolean(busyId)}
+										aria-label={m.calendar_plan_draft_action()}
+										title={m.calendar_plan_draft_action()}
+										onclick={() => onPlan(publication)}
+										data-testid="calendar-undated-plan"
+										><ThemeIcon role="calendar" class="size-4" /></Button
+									>
+								{/if}
+							</span>
 						</div>
-						<PostThumbnail {publication} class="h-10 w-7 rounded-md" />
-						{#if canEdit}
-							<Button
-								variant="ghost"
-								size="icon-sm"
-								class="relative z-[1] -me-1 -mt-1 shrink-0 [@media(pointer:coarse)]:size-11"
-								disabled={Boolean(busyId)}
-								aria-label={m.calendar_plan_draft_action()}
-								title={m.calendar_plan_draft_action()}
-								onclick={() => onPlan(publication)}
-								data-testid="calendar-undated-plan"
-								><ThemeIcon role="calendar" class="size-4" /></Button
-							>
-						{/if}
 					</li>
 				{/each}
 			</ul>
