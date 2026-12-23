@@ -7,9 +7,9 @@
 	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
 	import { m } from '#lib/paraglide/messages.js';
-	import { publicationPreviewMedia } from '#lib/publication-preview.ts';
 	import TagChip from '../tags/tag-chip.svelte';
 	import type { Tag } from '../tags/tags.ts';
+	import { postCover } from './post-cover.ts';
 	import PostThumbnail from './post-thumbnail.svelte';
 	import type { PostChannel } from './post-views.ts';
 	import { postText, postVideo, type Publication } from './queue.ts';
@@ -46,7 +46,7 @@
 	const text = $derived(postText(publication) || publication.title || m.common_untitled_post());
 	const video = $derived(Boolean(postVideo(publication)));
 	// Without a picture the text starts at the card's edge.
-	const thumb = $derived(video || Boolean(publicationPreviewMedia(publication)));
+	const thumb = $derived(video || Boolean(postCover(publication)));
 </script>
 
 <article
