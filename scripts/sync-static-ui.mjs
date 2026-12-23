@@ -20,12 +20,12 @@ const offline = `<!doctype html>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
     <meta name="color-scheme" content="light dark" />
-    <title>You're offline | OpenPost</title>
+    <title>You're offline | PostMovo</title>
     <style>${css}</style>
   </head>
   <body data-theme-button="dither">
     <main class="op-recovery op-recovery--compact">
-      <div class="op-recovery-brand">${mark.replace(/^[ \t]+$/gmu, "")}OpenPost</div>
+      <div class="op-recovery-brand">${mark.replace(/^[ \t]+$/gmu, "")}<span>Post<span style="color: #F74F30">Movo</span></span></div>
       <div class="op-recovery-body">
         <div>
           <h1>You're offline</h1>
@@ -46,7 +46,7 @@ const offline = `<!doctype html>
         if (!copy) continue;
         document.documentElement.lang = language;
         document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
-        document.title = copy[0] + ' | OpenPost';
+        document.title = copy[0] + ' | PostMovo';
         document.querySelector('h1').textContent = copy[0];
         document.querySelector('.op-recovery-copy').textContent = copy[1];
         document.querySelector('a').textContent = copy[2];

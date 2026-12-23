@@ -59,7 +59,7 @@ test("documentation recovery retains its mounted assets and home action", async 
   const response = await page.goto("/docs/a-missing-section/a-missing-page");
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "Page not found", exact: true })).toBeVisible();
-  const artwork = page.locator(".op-recovery-art img");
+  const artwork = page.locator("img.op-recovery-art");
   expect(
     await artwork.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0),
   ).toBe(true);

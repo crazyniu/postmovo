@@ -27,17 +27,16 @@
 	function retry() {
 		window.location.reload();
 	}
-
-	const links = {
-		home: resolve('/'),
-		activity: resolve('publications'),
-		calendar: resolve('calendar'),
-		media: resolve('media')
-	};
 </script>
 
 <svelte:head>
 	<title>{appBranding.title(title)}</title>
 </svelte:head>
 
-<AppErrorState status={page.status} {online} onBack={goBack} onRetry={retry} {links} />
+<AppErrorState
+	status={page.status}
+	{online}
+	onBack={goBack}
+	onRetry={retry}
+	homeURL={resolve('/')}
+/>

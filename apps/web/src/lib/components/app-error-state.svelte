@@ -11,14 +11,8 @@
 		online: boolean;
 		onBack: () => void | Promise<void>;
 		onRetry: () => void | Promise<void>;
-		documentationURL?: string;
 		supportURL?: string;
-		links?: {
-			home: string;
-			activity: string;
-			calendar: string;
-			media: string;
-		};
+		homeURL?: string;
 	}
 
 	let {
@@ -26,14 +20,8 @@
 		online,
 		onBack,
 		onRetry,
-		documentationURL = 'https://postmovo.com/docs/usage/',
 		supportURL = 'mailto:support@postmovo.com',
-		links = {
-			home: '/',
-			activity: '/publications',
-			calendar: '/calendar',
-			media: '/media'
-		}
+		homeURL = '/'
 	}: Props = $props();
 
 	let root: HTMLDivElement;
@@ -67,94 +55,56 @@
 	}
 </script>
 
+{#snippet notFoundArt()}
+	<img
+		src="/assets/brand/not-found.svg"
+		alt="404"
+		width="672"
+		height="352"
+		class="mx-auto mb-8 h-auto w-full max-w-[24rem] sm:mb-10"
+	/>
+{/snippet}
+
+{#snippet errorIcon()}
+	{#if presentation.icon === 'offline'}
+		<ThemeIcon role="communications" class="size-6" />
+	{:else if presentation.icon === 'forbidden'}
+		<ThemeIcon role="security" class="size-6" />
+	{:else}
+		<ProtectedIcon icon="error" class="size-6" />
+	{/if}
+{/snippet}
+
 <div bind:this={root} data-testid="app-error-page">
-	{#snippet errorIcon()}
-		{#if presentation.icon === 'offline'}
-			<ThemeIcon role="communications" class="size-6" />
-		{:else if presentation.icon === 'forbidden'}
-			<ThemeIcon role="security" class="size-6" />
-		{:else if presentation.icon === 'not-found'}
-			<ThemeIcon role="search" class="size-6" />
-		{:else}
-			<ProtectedIcon icon="error" class="size-6" />
-		{/if}
-	{/snippet}
-
-	<StandaloneShell {title} {description} icon={errorIcon} maxWidth="lg" logoHref="/">
-		<div class="space-y-6">
-			<div class="grid gap-2 sm:grid-cols-2">
-				<Button variant="secondary" class="min-h-11 w-full" onclick={onBack}>
-					<ThemeIcon role="arrow-left" data-icon="inline-start" />
-					{m.common_back()}
+	<StandaloneShell
+		{title}
+		{description}
+		lead={presentation.icon === 'not-found' ? notFoundArt : undefined}
+		icon={presentation.icon === 'not-found' ? undefined : errorIcon}
+		maxWidth="lg"
+		align="center"
+		logoHref="/"
+	>
+		<div class="flex flex-wrap justify-center gap-2">
+			{#if recovery.canRetry}
+				<Button class="min-h-11 px-5" disabled={!online || retrying} onclick={retry}>
+					<ThemeIcon
+						role="refresh"
+						data-icon="inline-start"
+						class={retrying ? 'animate-spin motion-reduce:animate-none' : ''}
+					/>
+					{retrying ? m.app_error_retrying() : m.common_retry()}
 				</Button>
-				{#if recovery.canRetry}
-					<Button class="min-h-11 w-full" disabled={!online || retrying} onclick={retry}>
-						<ThemeIcon
-							role="refresh"
-							data-icon="inline-start"
-							class={retrying ? 'animate-spin motion-reduce:animate-none' : ''}
-						/>
-						{retrying ? m.app_error_retrying() : m.common_retry()}
-					</Button>
-				{:else}
-					<Button href={links.home} class="min-h-11 w-full">
-						<ThemeIcon role="home" data-icon="inline-start" />
-						{m.app_error_home()}
-					</Button>
-				{/if}
-			</div>
-
-			{#if recovery.showDestinations}
-				<nav aria-label={m.app_error_destinations()}>
-					<div class="grid gap-2 sm:grid-cols-2">
-						<Button href={links.home} variant="outline" class="min-h-11 w-full justify-start">
-							<ThemeIcon role="compose" data-icon="inline-start" />
-							{m.common_new_post()}
-						</Button>
-						<Button href={links.activity} variant="outline" class="min-h-11 w-full justify-start">
-							<ThemeIcon role="publications" data-icon="inline-start" />
-							{m.common_posts()}
-						</Button>
-						<Button href={links.calendar} variant="outline" class="min-h-11 w-full justify-start">
-							<ThemeIcon role="calendar" data-icon="inline-start" />
-							{m.common_calendar()}
-						</Button>
-						<Button href={links.media} variant="outline" class="min-h-11 w-full justify-start">
-							<ThemeIcon role="media" data-icon="inline-start" />
-							{m.common_media()}
-						</Button>
-					</div>
-				</nav>
-			{/if}
-
-			{#if recovery.showDocumentation || recovery.showSupport || recovery.canRetry}
-				<div class="flex flex-wrap justify-center gap-x-5 gap-y-2 border-t pt-4 text-sm">
-					{#if recovery.canRetry}
-						<Button href={links.home} variant="link" class="min-h-11 px-0">
-							<ThemeIcon role="home" class="size-4" />
-							{m.app_error_home()}
-						</Button>
-					{/if}
-					{#if recovery.showDocumentation}
-						<Button
-							href={documentationURL}
-							target="_blank"
-							rel="noreferrer"
-							variant="link"
-							class="min-h-11 px-0"
-						>
-							<ThemeIcon role="file" class="size-4" />
-							{m.app_error_documentation()}
-						</Button>
-					{/if}
-					{#if recovery.showSupport}
-						<Button href={supportURL} variant="link" class="min-h-11 px-0">
-							<ThemeIcon role="help" class="size-4" />
-							{m.app_error_support()}
-						</Button>
-					{/if}
-				</div>
+				<Button href={homeURL} variant="outline" class="min-h-11 px-5">{m.app_error_home()}</Button>
+			{:else}
+				<Button href={homeURL} class="min-h-11 px-5">{m.app_error_home()}</Button>
+				<Button variant="outline" class="min-h-11 px-5" onclick={onBack}>{m.common_back()}</Button>
 			{/if}
 		</div>
+		{#if recovery.showSupport}
+			<div class="mt-3 flex justify-center">
+				<Button href={supportURL} variant="link" class="min-h-11">{m.app_error_support()}</Button>
+			</div>
+		{/if}
 	</StandaloneShell>
 </div>

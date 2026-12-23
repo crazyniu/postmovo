@@ -13,8 +13,10 @@ for (const colorScheme of ["light"] as const) {
     });
     const page = await context.newPage();
     await page.goto("/404.html");
-    await expect(page.getByRole("heading", { name: "Page not found", exact: true })).toBeVisible();
-    const illustration = page.locator(".op-recovery-art img");
+    await expect(
+      page.getByRole("heading", { name: "This page has flown off", exact: true }),
+    ).toBeVisible();
+    const illustration = page.locator(".pm-nf-art");
     await expect(illustration).toBeVisible();
     expect(
       await illustration.evaluate(
@@ -27,19 +29,14 @@ for (const colorScheme of ["light"] as const) {
     await expect(home).toBeFocused();
     const presentation = await home.evaluate((link) => {
       const style = getComputedStyle(link);
-      const texture = getComputedStyle(link, "::before");
       return {
         height: link.getBoundingClientRect().height,
-        texture: texture.maskImage,
-        content: texture.content,
         ink: style.color,
         background: style.backgroundColor,
         overflow: document.documentElement.scrollWidth > innerWidth,
       };
     });
     expect(presentation.height).toBeGreaterThanOrEqual(44);
-    expect(presentation.texture).not.toBe("none");
-    expect(presentation.content).not.toBe("none");
     expect(presentation.ink).not.toBe(presentation.background);
     expect(presentation.overflow).toBe(false);
     await home.click();
@@ -53,11 +50,23 @@ test("unknown nested URLs keep their 404 status and load recovery assets from th
 }) => {
   const response = await page.goto("/missing-section/missing-page");
   expect(response?.status()).toBe(404);
-  await expect(page.getByRole("heading", { name: "Page not found", exact: true })).toBeVisible();
-  await expect(page.locator(".op-recovery-art img")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "This page has flown off", exact: true }),
+  ).toBeVisible();
+  await expect(page.locator(".pm-nf-art")).toBeVisible();
   expect(
-    await page
-      .locator(".op-recovery-art img")
-      .evaluate((image: HTMLImageElement) => image.naturalWidth > 0),
+    await page.locator(".pm-nf-art").evaluate((image: HTMLImageElement) => image.naturalWidth > 0),
   ).toBe(true);
+});
+
+test("an unknown address under a language prefix answers in that language", async ({ page }) => {
+  await page.goto("/de/missing-page");
+  await expect(
+    page.getByRole("heading", { name: "Diese Seite ist davongeflogen", exact: true }),
+  ).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "de");
+  await expect(page.getByRole("link", { name: "Zur Startseite", exact: true })).toHaveAttribute(
+    "href",
+    "/de",
+  );
 });

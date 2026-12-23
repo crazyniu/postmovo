@@ -3,8 +3,6 @@ export type AppErrorKind = 'offline' | 'forbidden' | 'not-found' | 'request-erro
 export interface AppErrorState {
 	kind: AppErrorKind;
 	canRetry: boolean;
-	showDestinations: boolean;
-	showDocumentation: boolean;
 	showSupport: boolean;
 }
 
@@ -13,8 +11,6 @@ export function resolveAppErrorState(status: number, online: boolean): AppErrorS
 		return {
 			kind: 'offline',
 			canRetry: true,
-			showDestinations: false,
-			showDocumentation: false,
 			showSupport: false
 		};
 	}
@@ -22,8 +18,6 @@ export function resolveAppErrorState(status: number, online: boolean): AppErrorS
 		return {
 			kind: 'forbidden',
 			canRetry: false,
-			showDestinations: true,
-			showDocumentation: false,
 			showSupport: true
 		};
 	}
@@ -31,8 +25,6 @@ export function resolveAppErrorState(status: number, online: boolean): AppErrorS
 		return {
 			kind: 'not-found',
 			canRetry: false,
-			showDestinations: true,
-			showDocumentation: true,
 			showSupport: false
 		};
 	}
@@ -40,16 +32,12 @@ export function resolveAppErrorState(status: number, online: boolean): AppErrorS
 		return {
 			kind: 'server-error',
 			canRetry: true,
-			showDestinations: false,
-			showDocumentation: false,
 			showSupport: true
 		};
 	}
 	return {
 		kind: 'request-error',
 		canRetry: [408, 409, 425, 429].includes(status),
-		showDestinations: true,
-		showDocumentation: false,
 		showSupport: false
 	};
 }

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { marketingErrorRecovery } from '../src/routes/_error-recovery.ts';
+import { errorRecoveryTexts, marketingErrorRecovery } from '../src/routes/_error-recovery.ts';
 
 const siteRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outputRoot = path.join(siteRoot, 'dist');
@@ -123,10 +123,9 @@ assert.ok((await readFile(path.join(outputRoot, 'apple-touch-icon.png'))).length
 const notFound = await readFile(path.join(outputRoot, '404.html'), 'utf8');
 assert.match(notFound, /<title>Page not found · PostMovo<\/title>/);
 assert.match(notFound, /<meta name="robots" content="noindex" \/>/);
-assert.ok(notFound.includes(`<h1>${marketingErrorRecovery.title}</h1>`));
-assert.ok(notFound.includes(marketingErrorRecovery.description));
-assert.ok(notFound.includes(marketingErrorRecovery.primary.label));
-assert.ok(notFound.includes(`href="${marketingErrorRecovery.help.href}"`));
+assert.ok(notFound.includes(errorRecoveryTexts.en.description));
+assert.ok(notFound.includes(errorRecoveryTexts.en.home));
+assert.ok(notFound.includes(`href="${marketingErrorRecovery.helpHref}"`));
 assert.ok(notFound.includes(`src="${marketingErrorRecovery.illustration}"`));
 assert.doesNotMatch(
 	notFound,

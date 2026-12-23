@@ -30,6 +30,7 @@ const presentations = {
 	}),
 	'not-found': () => ({
 		title: m.app_not_found_title(),
+		description: m.app_not_found_description(),
 		icon: 'not-found'
 	}),
 	'request-error': () => ({

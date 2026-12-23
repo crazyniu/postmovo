@@ -117,16 +117,9 @@ test.describe("not found", () => {
     await expect(page.getByTestId("app-error-page")).toBeVisible();
     await expect(page.getByRole("heading", { name: "Page not found" })).toBeFocused();
     await expectNoSeriousAccessibilityViolations(page);
-    await expect(page.getByRole("link", { name: "OpenPost home" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "New post" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Posts" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Calendar" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Media" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Documentation" })).toHaveAttribute(
-      "href",
-      "https://postmovo.com/docs/usage/",
-    );
-    await expect(page.getByRole("link", { name: "Contact support" })).toHaveCount(0);
+    await expect(page.getByRole("img", { name: "404" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "PostMovo home" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Back" })).toBeVisible();
 
     const reload = await page.reload();
     expect(reload?.status()).toBe(404);
