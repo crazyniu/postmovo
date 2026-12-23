@@ -4,7 +4,6 @@ import {
   inboxQueryKeys,
   mediaQueryKeys,
   notificationQueryKeys,
-  openPostQueryKeys,
   schedulingQueryKeys,
 } from "./index";
 

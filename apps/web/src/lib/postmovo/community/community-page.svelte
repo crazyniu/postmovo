@@ -29,7 +29,6 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { queryAPI } from '#lib/query/api.ts';
 	import { inboxQueryAPI } from '#lib/query/inbox.ts';
-	import { formatActivityTime } from '#lib/relative-time.ts';
 	import { auth } from '#lib/stores/auth.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { showToast } from '#lib/toast.ts';
@@ -45,7 +44,6 @@
 		communityViewFromURL,
 		groupByPost,
 		isUnanswered,
-		itemTime,
 		type CommunityView,
 		type EngagementItem
 	} from './community.ts';
