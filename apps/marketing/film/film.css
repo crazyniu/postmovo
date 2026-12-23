@@ -1,0 +1,138 @@
+@font-face {
+	font-family: Manrope;
+	src: url('/fonts/manrope.woff2') format('woff2');
+	font-weight: 200 800;
+}
+@font-face {
+	font-family: 'DM Sans';
+	src: url('/fonts/dm-sans.woff2') format('woff2');
+	font-weight: 100 1000;
+}
+* {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+}
+html,
+body {
+	background: #0e0e0e;
+	overflow: hidden;
+}
+#stage {
+	position: relative;
+	width: 1920px;
+	height: 1080px;
+	overflow: hidden;
+	background: #0e0e0e;
+	color: #fff;
+	font-family: 'DM Sans', sans-serif;
+	-webkit-font-smoothing: antialiased;
+}
+.scene,
+.fill {
+	position: absolute;
+	inset: 0;
+}
+.scene {
+	overflow: hidden;
+	perspective: 2200px;
+}
+.abs {
+	position: absolute;
+	left: 0;
+	top: 0;
+	will-change: transform, opacity;
+}
+/* Everything placed by its centre: the script writes x and y as the centre point. */
+.c {
+	translate: -50% -50%;
+}
+.big {
+	font-family: Manrope;
+	font-weight: 760;
+	letter-spacing: -0.045em;
+	line-height: 1.02;
+	white-space: nowrap;
+}
+.word {
+	display: inline-block;
+	overflow: hidden;
+	vertical-align: top;
+	padding: 0.06em 0.05em 0.2em;
+	margin: -0.06em -0.05em -0.2em;
+}
+.word > span {
+	display: inline-block;
+	will-change: transform;
+}
+.caret {
+	display: inline-block;
+	width: 0.07em;
+	height: 0.95em;
+	margin-left: 0.06em;
+	border-radius: 0.04em;
+	vertical-align: -0.12em;
+	background: #a57bff;
+}
+.tile {
+	display: grid;
+	place-items: center;
+	border-radius: 27%;
+	overflow: hidden;
+	box-shadow: 0 18px 40px -16px rgb(0 0 0 / 0.55);
+}
+.tile svg {
+	width: var(--mark, 58%);
+	height: var(--mark, 58%);
+	fill: currentColor;
+}
+.win {
+	background: #fff;
+	color: #17131f;
+	border-radius: 28px;
+	box-shadow:
+		0 60px 120px -40px rgb(12 2 40 / 0.65),
+		0 0 0 1px rgb(20 10 50 / 0.06);
+}
+.muted {
+	color: #6d6780;
+}
+.pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 12px;
+	border-radius: 999px;
+	font-weight: 650;
+	white-space: nowrap;
+}
+.avatar {
+	border-radius: 50%;
+	object-fit: cover;
+	display: block;
+}
+.pic {
+	object-fit: cover;
+	display: block;
+}
+.chip {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding: 12px;
+	border-radius: 18px;
+	background: #fff;
+	color: #17131f;
+	box-shadow:
+		0 14px 30px -14px rgb(30 10 80 / 0.45),
+		0 0 0 1.5px rgb(97 43 211 / 0.16);
+}
+.chip b {
+	display: block;
+	font-size: 21px;
+	letter-spacing: -0.02em;
+}
+.chip small {
+	display: block;
+	font-size: 17px;
+	color: #6d6780;
+}
