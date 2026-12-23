@@ -25,9 +25,6 @@ type SupabaseConfig struct {
 	PublishableKey string
 }
 
-// ErrReauthUnsupported means the provider cannot prove a fresh sign-in.
-var ErrReauthUnsupported = errors.New("identity provider does not support reauthentication")
-
 const maxSupabaseResponseBytes = 1 << 20
 
 func (s *Service) usesSupabase(provider models.IdentityProvider) bool {
@@ -41,11 +38,13 @@ func (s *Service) supabaseAuthURL(path string) string {
 // supabaseAuthorizationURL starts Supabase's PKCE flow. Supabase owns the
 // OAuth state it exchanges with Google, so PostMovo's state travels in the
 // redirect URL, which Supabase returns with the code added.
-func (s *Service) supabaseAuthorizationURL(providerID, state, verifier, intent string) (string, error) {
-	// Supabase does not report when the person last signed in to Google.
-	if intent == models.OIDCIntentReauth {
-		return "", ErrReauthUnsupported
-	}
+//
+// Confirming a sensitive action takes the same round trip. Supabase does not
+// report when the person last signed in to Google, so the proof is that this
+// browser can choose the linked Google account again: a stolen PostMovo session
+// alone cannot. Refusing it instead left accounts without a password no way to
+// change their email, add a passkey or delete themselves.
+func (s *Service) supabaseAuthorizationURL(providerID, state, verifier string) string {
 	query := url.Values{
 		"provider":              {providerID},
 		"redirect_to":           {s.callbackURL(providerID) + "?" + url.Values{"state": {state}}.Encode()},
@@ -53,7 +52,7 @@ func (s *Service) supabaseAuthorizationURL(providerID, state, verifier, intent s
 		"code_challenge_method": {"s256"},
 		"prompt":                {"select_account"},
 	}
-	return s.supabaseAuthURL("authorize") + "?" + query.Encode(), nil
+	return s.supabaseAuthURL("authorize") + "?" + query.Encode()
 }
 
 type supabaseTokenResponse struct {
@@ -78,9 +77,6 @@ func (s *Service) verifySupabaseCode(
 	request *models.OIDCAuthRequest,
 	code string,
 ) (VerifiedIdentity, error) {
-	if request.Intent == models.OIDCIntentReauth {
-		return VerifiedIdentity{}, ErrReauthUnsupported
-	}
 	verifier, err := s.encryptor.Decrypt(request.PKCEVerifierEnc)
 	if err != nil || verifier == "" {
 		return VerifiedIdentity{}, ErrInvalidAuthRequest

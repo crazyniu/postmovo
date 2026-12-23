@@ -56,11 +56,10 @@ func newSupabaseTestService(t *testing.T) (*Service, *bun.DB, *fakeSupabase) {
 	return service, db, fake
 }
 
-func beginSupabase(t *testing.T, service *Service, fake *fakeSupabase) (*BeginResult, string) {
+func beginSupabase(t *testing.T, service *Service, fake *fakeSupabase, input BeginInput) (*BeginResult, string) {
 	t.Helper()
-	result, err := service.Begin(context.Background(), BeginInput{
-		ProviderID: GoogleProviderID, Intent: models.OIDCIntentLogin, ReturnPath: "/publish",
-	})
+	input.ProviderID, input.ReturnPath = GoogleProviderID, "/publish"
+	result, err := service.Begin(context.Background(), input)
 	require.NoError(t, err)
 	authorize, err := url.Parse(result.AuthorizationURL)
 	require.NoError(t, err)
@@ -85,7 +84,7 @@ func TestSupabaseGoogleLoginKeepsTheAccountLinkedByDirectGoogleSignIn(t *testing
 	}, VerifiedIdentity{Subject: "google-account-1", Email: "person@example.com", EmailVerified: true, Name: "Before"})
 	require.NoError(t, err)
 
-	result, state := beginSupabase(t, service, fake)
+	result, state := beginSupabase(t, service, fake, BeginInput{Intent: models.OIDCIntentLogin})
 	completion, err := service.Complete(ctx, GoogleProviderID, state, "supabase-code", result.BrowserBinding)
 	require.NoError(t, err)
 	require.False(t, completion.NewUser)
@@ -108,24 +107,43 @@ func TestSupabaseGoogleLoginRejectsUnsafeResults(t *testing.T) {
 	service, _, fake := newSupabaseTestService(t)
 	ctx := context.Background()
 
-	_, state := beginSupabase(t, service, fake)
+	_, state := beginSupabase(t, service, fake, BeginInput{Intent: models.OIDCIntentLogin})
 	_, err := service.Complete(ctx, GoogleProviderID, state, "supabase-code", "another-browser")
 	require.ErrorIs(t, err, ErrBrowserBinding)
 	require.Zero(t, fake.exchanges)
 
 	fake.identities = `{"provider":"google","identity_data":{"sub":"google-account-2","email":"a@example.com","email_verified":false}}`
-	result, state := beginSupabase(t, service, fake)
+	result, state := beginSupabase(t, service, fake, BeginInput{Intent: models.OIDCIntentLogin})
 	_, err = service.Complete(ctx, GoogleProviderID, state, "supabase-code", result.BrowserBinding)
 	require.ErrorIs(t, err, ErrVerifiedEmailRequired)
 
 	fake.identities = `{"provider":"email","identity_data":{"sub":"supabase-user","email":"a@example.com","email_verified":true}}`
-	result, state = beginSupabase(t, service, fake)
+	result, state = beginSupabase(t, service, fake, BeginInput{Intent: models.OIDCIntentLogin})
 	_, err = service.Complete(ctx, GoogleProviderID, state, "supabase-code", result.BrowserBinding)
 	require.ErrorContains(t, err, "no google identity")
+}
 
-	_, err = service.Begin(ctx, BeginInput{
-		ProviderID: GoogleProviderID, Intent: models.OIDCIntentReauth,
-		UserID: "user", SessionID: "session", ReauthAction: "delete",
-	})
-	require.ErrorIs(t, err, ErrReauthUnsupported)
+func TestSupabaseGoogleConfirmsASensitiveActionForTheLinkedAccountOnly(t *testing.T) {
+	t.Parallel()
+	service, _, fake := newSupabaseTestService(t)
+	ctx := context.Background()
+	result, state := beginSupabase(t, service, fake, BeginInput{Intent: models.OIDCIntentLogin})
+	signedIn, err := service.Complete(ctx, GoogleProviderID, state, "supabase-code", result.BrowserBinding)
+	require.NoError(t, err)
+	confirm := BeginInput{
+		Intent: models.OIDCIntentReauth, UserID: signedIn.User.ID, SessionID: "session", ReauthAction: "account.delete",
+	}
+
+	result, state = beginSupabase(t, service, fake, confirm)
+	confirmed, err := service.Complete(ctx, GoogleProviderID, state, "supabase-code", result.BrowserBinding)
+	require.NoError(t, err)
+	require.NotEmpty(t, confirmed.ReauthGrant)
+	require.ErrorIs(t, service.ConsumeReauthGrant(ctx, confirmed.ReauthGrant, signedIn.User.ID, "session", "account.export"), ErrInvalidReauthGrant)
+	require.NoError(t, service.ConsumeReauthGrant(ctx, confirmed.ReauthGrant, signedIn.User.ID, "session", "account.delete"))
+
+	// Another Google account chosen in the same browser confirms nothing.
+	fake.identities = `{"provider":"google","identity_data":{"sub":"google-account-2","email":"b@example.com","email_verified":true}}`
+	result, state = beginSupabase(t, service, fake, confirm)
+	_, err = service.Complete(ctx, GoogleProviderID, state, "supabase-code", result.BrowserBinding)
+	require.ErrorIs(t, err, ErrIdentityCollision)
 }
