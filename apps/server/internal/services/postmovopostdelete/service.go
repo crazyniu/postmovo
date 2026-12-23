@@ -260,6 +260,10 @@ func (s *Service) deleteOnNetwork(ctx context.Context, deletion Deletion, target
 		return errors.New("account token source unavailable")
 	}
 	externalID := strings.TrimSpace(target.Rendition.ExternalID)
+	posts, err := s.threadPosts(ctx, target.Rendition.ID, externalID)
+	if err != nil {
+		return err
+	}
 	fingerprint, err := providerwrite.Fingerprint("postmovo-post-delete-v1", map[string]string{
 		"rendition_id": target.Rendition.ID, "external_id": externalID,
 	})
@@ -278,20 +282,36 @@ func (s *Service) deleteOnNetwork(ctx context.Context, deletion Deletion, target
 		if beginErr := control.Begin(platform.PublishResult{ProviderState: "post_delete", RetrySafety: platform.PublishRetryIdempotent}); beginErr != nil {
 			return platform.PublishResult{}, beginErr
 		}
-		callErr := adapter.DeletePublishedPost(sendCtx, token, account.AccountID, externalID)
-		if isExpiredToken(callErr) {
-			if refreshed, refreshErr := s.tokens.ForceRefreshAccessToken(sendCtx, account.ID); refreshErr == nil {
-				callErr = adapter.DeletePublishedPost(sendCtx, refreshed, account.AccountID, externalID)
+		for _, post := range posts {
+			callErr := adapter.DeletePublishedPost(sendCtx, token, account.AccountID, post)
+			if isExpiredToken(callErr) {
+				if refreshed, refreshErr := s.tokens.ForceRefreshAccessToken(sendCtx, account.ID); refreshErr == nil {
+					token = refreshed
+					callErr = adapter.DeletePublishedPost(sendCtx, token, account.AccountID, post)
+				}
 			}
-		}
-		if callErr != nil {
-			return platform.PublishResult{}, callErr
+			if callErr != nil {
+				return platform.PublishResult{}, callErr
+			}
 		}
 		// A delete leaves no new ID; name the deleted post so the write
 		// records as accepted rather than ambiguous.
 		return platform.AcceptedPublishResult(externalID), nil
 	}, nil)
 	return err
+}
+
+// threadPosts lists everything a destination published, the last reply first
+// and its root last, so a failure part way leaves a thread that still reads.
+func (s *Service) threadPosts(ctx context.Context, renditionID, rootID string) ([]string, error) {
+	var replies []string
+	err := s.db.NewSelect().Model((*models.RenditionSegment)(nil)).Column("external_id").
+		Where("rendition_id = ? AND external_id NOT IN ('', ?)", renditionID, rootID).
+		OrderExpr("position DESC").Scan(ctx, &replies)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return nil, fmt.Errorf("load thread posts: %w", err)
+	}
+	return append(replies, rootID), nil
 }
 
 func (s *Service) finish(ctx context.Context, deletion Deletion, target *destination, state, code, message string) error {

@@ -153,7 +153,7 @@ func (w *WhopAdapter) Publish(ctx context.Context, key, _ string, req *PublishRe
 		return PublishResult{}, errors.New("choose the Whop forum for this post")
 	}
 	post := map[string]any{"experience_id": forum, "content": req.Content}
-	if title := communityTitle(req.Title, req.Settings); title != "" {
+	if title := optionalTitle(req); title != "" {
 		post["title"] = title
 	}
 	if len(req.PlatformMediaIDs) > 0 {

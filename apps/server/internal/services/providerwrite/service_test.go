@@ -237,6 +237,24 @@ func TestAcceptedCheckpointSurvivesLaterMeta10033ErrorWithoutReplay(t *testing.T
 	require.Equal(t, StatusAccepted, latestProviderWriteAttempt(t, db, input.OperationID).Status)
 }
 
+// Adapters checkpoint the accepted write first and add the live link after.
+func TestAcceptedWriteKeepsALinkTheAdapterAddsAfterTheCheckpoint(t *testing.T) {
+	db := newProviderWriteTestDB(t)
+	service := New(db)
+	input := providerWriteTestInput(t, "accepted-late-link")
+	const link = "https://dribbble.com/shots/471756"
+	result, err := service.Execute(t.Context(), input, func(_ context.Context, control *Control) (platform.PublishResult, error) {
+		require.NoError(t, control.Begin(platform.PublishResult{ProviderState: "create_shot", RetrySafety: platform.PublishRetryNever}))
+		accepted := platform.AcceptedPublishResult("471756")
+		require.NoError(t, control.Checkpoint(accepted))
+		accepted.ExternalURL = link
+		return accepted, nil
+	}, nil)
+	require.NoError(t, err)
+	require.Equal(t, link, result.ExternalURL)
+	require.Equal(t, link, latestProviderWriteAttempt(t, db, input.OperationID).ExternalURL)
+}
+
 func TestAcceptedWriteWithoutNativeIDFailsAmbiguousForManualResolution(t *testing.T) {
 	db := newProviderWriteTestDB(t)
 	service := New(db)

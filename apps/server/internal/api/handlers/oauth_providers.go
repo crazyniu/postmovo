@@ -185,6 +185,7 @@ func (h *OAuthHandler) ListProviders(api huma.API) {
 
 func (h *OAuthHandler) providerAvailability(contexts ...context.Context) []ProviderInfo {
 	infos := providerAvailability(h.providerSnapshot(), h.isDynamicMastodonConfigured())
+	h.markRedirectSignIn(infos)
 	ctx := context.Background()
 	if len(contexts) > 0 && contexts[0] != nil {
 		ctx = contexts[0]

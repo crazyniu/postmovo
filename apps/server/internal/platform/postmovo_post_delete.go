@@ -1,8 +1,8 @@
 package platform
 
 // PostMovo fork: delete a published post on its network, as Buffer does for
-// networks whose APIs allow it. Facebook Pages, Instagram (Facebook Login)
-// and YouTube can; the others report why they cannot.
+// networks whose APIs allow it; postDeleteScopes lists them. The others
+// report why they cannot.
 
 import (
 	"context"
@@ -53,6 +53,9 @@ var postDeleteScopes = map[string][]string{
 	providerTwitch:    {twitchScopeDelete},
 	providerKick:      {"moderation:chat_message:manage"},
 	providerDribbble:  {"upload"},
+	providerBluesky:   nil,
+	providerMastodon:  {"write", "write:statuses"},
+	providerPixelfed:  {"write", "write:statuses"},
 }
 
 // PostDeleteSupportFor resolves delete support from stored account state.
@@ -188,6 +191,36 @@ func (y *YouTubeAdapter) DeletePublishedPost(ctx context.Context, accessToken, _
 		return fmt.Errorf("youtube delete post: %w", err)
 	}
 	return nil
+}
+
+// DeletePublishedPost deletes a Bluesky post.
+func (b *BlueskyAdapter) DeletePublishedPost(ctx context.Context, accessToken, accountID, externalID string) error {
+	uri := blueskyPublishedURI(externalID)
+	if accountID == "" || !strings.HasPrefix(uri, "at://"+accountID+"/app.bsky.feed.post/") {
+		return errors.New("bluesky delete post: invalid post ID")
+	}
+	if err := b.deleteRecord(ctx, accessToken, accountID, "app.bsky.feed.post", extractBlueskyRecordKey(uri)); err != nil {
+		return fmt.Errorf("bluesky delete post: %w", err)
+	}
+	return nil
+}
+
+// DeletePublishedPost deletes a Mastodon post.
+func (m *MastodonAdapter) DeletePublishedPost(ctx context.Context, accessToken, _, externalID string) error {
+	return compatDeletePost(ctx, m.compat.instanceURL, accessToken, externalID, providerMastodon)
+}
+
+// DeletePublishedPost deletes a Pixelfed post.
+func (p *PixelfedAdapter) DeletePublishedPost(ctx context.Context, accessToken, _, externalID string) error {
+	return compatDeletePost(ctx, p.compat.instanceURL, accessToken, externalID, providerPixelfed)
+}
+
+func compatDeletePost(ctx context.Context, instanceURL, accessToken, externalID, provider string) error {
+	if strings.TrimSpace(externalID) == "" {
+		return fmt.Errorf("%s delete post: invalid post ID", provider)
+	}
+	_, err := DoRequest(ctx, http.MethodDelete, instanceURL+"/api/v1/statuses/"+url.PathEscape(externalID), nil, bearerHeaders(accessToken))
+	return deletedOrGone(provider, err)
 }
 
 // metaPostGone reports whether a post Graph will not show is gone. Graph

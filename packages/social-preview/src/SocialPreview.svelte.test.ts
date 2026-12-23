@@ -102,6 +102,28 @@ describe("SocialPreview destination presentations", () => {
     },
   );
 
+  it.each([
+    ["tumblr", "post"],
+    ["kick", "chat"],
+    ["devto", "article"],
+    ["dribbble", "shot"],
+  ] as const)("draws %s as a %s", async (platform, kind) => {
+    const model = createPreviewModel({
+      platform,
+      identity: { displayName: "Ana", handle: "ana" },
+      title: "Weekly planner",
+      segments: [{ id: "primary", text: "Our planner is out." }],
+    });
+    const screen = await render(SocialPreview, { model });
+    await expect.element(screen.getByText("Our planner is out.", { exact: true })).toBeVisible();
+    await expect.element(screen.getByText("Ana", { exact: true })).toBeVisible();
+    expect(screen.container.querySelector(`.network-preview.${kind}`)).not.toBeNull();
+    // Chats have no titles.
+    expect(screen.getByRole("heading", { name: "Weekly planner" }).elements()).toHaveLength(
+      kind === "chat" ? 0 : 1,
+    );
+  });
+
   it("renders Mastodon content warnings", async () => {
     const model = {
       ...previewModel("mastodon"),

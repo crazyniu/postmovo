@@ -32,6 +32,8 @@
 		open?: boolean;
 		title: string;
 		description?: string;
+		/** The page the description sends people to; the description becomes the link. */
+		descriptionHref?: string;
 		fields: CredentialField[];
 		loading: boolean;
 		error: string;
@@ -51,6 +53,7 @@
 		open = $bindable(false),
 		title,
 		description,
+		descriptionHref,
 		fields,
 		loading,
 		error,
@@ -77,7 +80,14 @@
 	<Dialog.Content class={wide ? 'sm:max-w-lg' : 'sm:max-w-md'}>
 		<Dialog.Header>
 			<Dialog.Title>{title}</Dialog.Title>
-			{#if description}<Dialog.Description>{description}</Dialog.Description>{/if}
+			{#if description}
+				<Dialog.Description>
+					{#if descriptionHref}
+						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- an outside page -->
+						<a href={descriptionHref} target="_blank" rel="noreferrer">{description}</a>
+					{:else}{description}{/if}
+				</Dialog.Description>
+			{/if}
 		</Dialog.Header>
 		<form
 			data-feedback-redact

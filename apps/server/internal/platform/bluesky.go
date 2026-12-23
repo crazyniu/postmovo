@@ -696,9 +696,13 @@ func (b *BlueskyAdapter) pollVideoJob(ctx context.Context, serviceToken, jobID s
 }
 
 func (b *BlueskyAdapter) Publish(ctx context.Context, accessToken, accountID string, req *PublishRequest) (PublishResult, error) {
-	return executePublishWrite(req, "create_record", func() (string, error) {
+	result, err := executePublishWrite(req, "create_record", func() (string, error) {
 		return b.publish(ctx, accessToken, accountID, req)
 	})
+	if err == nil {
+		result.ExternalURL = blueskyNativePostURL(accountID, blueskyPublishedURI(result.ExternalID))
+	}
+	return result, err
 }
 
 func (b *BlueskyAdapter) publish(ctx context.Context, accessToken, accountID string, req *PublishRequest) (string, error) {
@@ -787,17 +791,23 @@ func (b *BlueskyAdapter) Unrepost(ctx context.Context, accessToken, targetAccoun
 	if strings.TrimSpace(targetAccountID) == "" || rkey == "" {
 		return fmt.Errorf("bluesky unrepost requires a target account and repost id")
 	}
-	_, err := b.doJSON(ctx, http.MethodPost, b.pdsURL+"/xrpc/com.atproto.repo.deleteRecord", map[string]any{
-		"repo": targetAccountID, "collection": "app.bsky.feed.repost", "rkey": rkey,
-	}, map[string]string{headerAuthorization: bearerPrefix + accessToken})
-	if err == nil {
-		return nil
+	if err := b.deleteRecord(ctx, accessToken, targetAccountID, "app.bsky.feed.repost", rkey); err != nil {
+		return fmt.Errorf("unreposting on bluesky: %w", err)
 	}
+	return nil
+}
+
+// deleteRecord removes one of the account's records. One already gone counts
+// as removed.
+func (b *BlueskyAdapter) deleteRecord(ctx context.Context, accessToken, accountID, collection, rkey string) error {
+	_, err := b.doJSON(ctx, http.MethodPost, b.pdsURL+"/xrpc/com.atproto.repo.deleteRecord", map[string]any{
+		"repo": accountID, "collection": collection, "rkey": rkey,
+	}, map[string]string{headerAuthorization: bearerPrefix + accessToken})
 	var httpErr *HTTPError
 	if errors.As(err, &httpErr) && httpErr.Code == "RecordNotFound" {
 		return nil
 	}
-	return fmt.Errorf("unreposting on bluesky: %w", err)
+	return err
 }
 
 func extractBlueskyRecordKey(externalID string) string {

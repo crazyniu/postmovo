@@ -480,7 +480,7 @@ func (h *OAuthHandler) xOAuth1CallbackSession(input *OAuthCallbackInput) (*oauth
 // stateCallbackSession resolves an OAuth 2.0 callback from its one-time state.
 func (h *OAuthHandler) stateCallbackSession(ctx context.Context, input *OAuthCallbackInput) (*oauthCallbackSession, *oauthCallbackFailure) {
 	statePayload, err := h.oauthStates.Consume(ctx, input.State)
-	if err != nil || statePayload.Platform != input.Platform {
+	if err != nil || !input.acceptState(statePayload.Platform) {
 		return nil, &oauthCallbackFailure{reason: "invalid_state"}
 	}
 	session := &oauthCallbackSession{
@@ -542,7 +542,7 @@ func (h *OAuthHandler) callbackErrorWorkspace(ctx context.Context, input *OAuthC
 		return ""
 	}
 	payload, err := h.oauthStates.Consume(ctx, input.State)
-	if err != nil || payload.Platform != input.Platform {
+	if err != nil || !input.acceptState(payload.Platform) {
 		return ""
 	}
 	return payload.WorkspaceID

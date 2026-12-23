@@ -18,6 +18,16 @@ export const previewPlatforms = [
   "pinterest",
   "reddit",
   "googlebusiness",
+  "tumblr",
+  "nostr",
+  "whop",
+  "twitch",
+  "kick",
+  "wordpress",
+  "devto",
+  "hashnode",
+  "listmonk",
+  "dribbble",
 ] as const;
 
 export type PreviewPlatform = (typeof previewPlatforms)[number];
@@ -248,6 +258,16 @@ export const previewCapabilities: Record<PreviewPlatform, PreviewCapability> = {
     formats: ["post"],
     media: commonMedia,
   },
+  tumblr: { formats: ["post", "video"], media: commonMedia, cards: ["link"], maxImages: 30 },
+  nostr: { formats: ["post", "video"], media: commonMedia, cards: ["link"] },
+  whop: { formats: ["post", "video"], media: commonMedia, cards: ["link"], maxImages: 10 },
+  twitch: { formats: ["post"], media: [] },
+  kick: { formats: ["post"], media: [] },
+  wordpress: { formats: ["post"], media: commonMedia },
+  devto: { formats: ["post"], media: commonMedia },
+  hashnode: { formats: ["post"], media: commonMedia },
+  listmonk: { formats: ["post"], media: commonMedia },
+  dribbble: { formats: ["post"], media: ["image"], maxImages: 1 },
 };
 
 export const platformNames: Record<PreviewPlatformKey, string> = {
@@ -270,6 +290,16 @@ export const platformNames: Record<PreviewPlatformKey, string> = {
   pinterest: "Pinterest",
   reddit: "Reddit",
   googlebusiness: "Google Business Profile",
+  tumblr: "Tumblr",
+  nostr: "Nostr",
+  whop: "Whop",
+  twitch: "Twitch",
+  kick: "Kick",
+  wordpress: "WordPress",
+  devto: "DEV",
+  hashnode: "Hashnode",
+  listmonk: "listmonk",
+  dribbble: "Dribbble",
   unsupported: "Unsupported account",
 };
 

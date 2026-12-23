@@ -3,6 +3,7 @@ package postmovopostdelete
 import (
 	"context"
 	"errors"
+	"fmt"
 	"testing"
 	"time"
 
@@ -115,6 +116,31 @@ func TestDeletingAPublishedPostRemovesItFromTheNetworkAndInsights(t *testing.T) 
 	require.NoError(t, f.db.NewSelect().Model(&write).Where("job_id = ?", deletion.JobID).Scan(t.Context()))
 	require.Equal(t, providerwrite.StatusAccepted, write.Status, "the delete records as one accepted provider write")
 	require.Empty(t, write.RenditionID, "the delete must not replace the rendition's publish delivery")
+}
+
+func TestDeletingAThreadRemovesEveryPartAndItsFirstPostLast(t *testing.T) {
+	f := seed(t, "bluesky", "")
+	now := time.Now().UTC()
+	for index, externalID := range []string{f.rendition.ExternalID, "page-1_100", "page-1_101", ""} {
+		id := fmt.Sprintf("segment-%d", index)
+		_, err := f.db.NewInsert().Model(&models.PublicationSegment{
+			ID: id, PublicationID: f.publication.ID, Position: index, CreatedAt: now, UpdatedAt: now,
+		}).Exec(t.Context())
+		require.NoError(t, err)
+		_, err = f.db.NewInsert().Model(&models.RenditionSegment{
+			ID: "rendition-" + id, RenditionID: f.rendition.ID, PublicationSegmentID: id, Position: index,
+			SourceOverridesJSON: "[]", SettingsJSON: "{}", ExternalID: externalID, CreatedAt: now, UpdatedAt: now,
+		}).Exec(t.Context())
+		require.NoError(t, err)
+	}
+	deleter := &fakeDeleter{}
+	service := New(f.db, staticTokens{})
+	service.SetProvider("bluesky", deleter)
+
+	deletion, err := service.Request(t.Context(), "ws-1", f.publication.ID, f.account.ID, "user-1")
+	require.NoError(t, err)
+	runJob(t, f, service, deletion.JobID)
+	require.Equal(t, []string{"token|page-1_101", "token|page-1_100", "token|page-1_99"}, deleter.calls)
 }
 
 func TestAFailedDeleteKeepsThePostAndCanBeRetried(t *testing.T) {
