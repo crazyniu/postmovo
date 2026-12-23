@@ -198,8 +198,7 @@
 			</div>
 		</section>
 
-		<!-- PostMovo fork: link domains and comment labels belong to admin-only areas. -->
-		{#if settingsSectionShown('links', featureVisibility.data?.hidden ?? undefined)}
+		{#if settingsSectionShown('link_domains', featureVisibility.data?.hidden ?? undefined)}
 			<section id="link-domains" class="flex scroll-mt-24 items-center justify-between gap-3">
 				<SectionHeader title={m.links_domains()} />
 				<Button variant="outline" size="sm" href={resolveAppPath('/analytics/links?domains')}>

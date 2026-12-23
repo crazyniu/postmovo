@@ -3,14 +3,13 @@
 import { m } from '#lib/paraglide/messages.js';
 import type { SettingsDestination } from '#lib/settings-navigation.ts';
 
-export type PostmovoSettingsGroup = 'account' | 'organization' | 'features' | 'other' | 'instance';
+export type PostmovoSettingsGroup = 'account' | 'organization' | 'features' | 'other';
 
 export const postmovoSettingsGroups: readonly PostmovoSettingsGroup[] = [
 	'account',
 	'organization',
 	'features',
-	'other',
-	'instance'
+	'other'
 ];
 
 // Rail order inside each group; ids not listed keep their upstream order after these.
@@ -23,7 +22,6 @@ const order = [
 	'channels',
 	'members',
 	'plans',
-	'plan',
 	'tags',
 	'channel-groups',
 	'saved-replies',
@@ -35,7 +33,7 @@ const order = [
 	'apps'
 ];
 
-export function postmovoSettingsGroup(id: string, upstreamGroup: string): PostmovoSettingsGroup {
+export function postmovoSettingsGroup(id: string): PostmovoSettingsGroup {
 	switch (id) {
 		case 'profile':
 		case 'preferences':
@@ -54,7 +52,7 @@ export function postmovoSettingsGroup(id: string, upstreamGroup: string): Postmo
 		case 'apps':
 			return 'other';
 	}
-	return upstreamGroup === 'instance' ? 'instance' : 'organization';
+	return 'organization';
 }
 
 export function postmovoSettingsRank(id: string): number {
@@ -68,8 +66,6 @@ export function postmovoSettingsLabel(id: string): string | undefined {
 			return m.postmovo_settings_team();
 		case 'developer':
 			return m.postmovo_settings_api();
-		case 'plan':
-			return m.postmovo_settings_billing();
 	}
 	return undefined;
 }
@@ -84,8 +80,6 @@ function groupLabel(group: PostmovoSettingsGroup): string {
 			return m.settings_configuration_features();
 		case 'other':
 			return m.postmovo_settings_other();
-		case 'instance':
-			return m.settings_instance();
 	}
 }
 
@@ -104,7 +98,7 @@ export function settingsRailGroups(
 			id,
 			label: groupLabel(id),
 			entries: destinations
-				.filter((destination) => postmovoSettingsGroup(destination.id, destination.group) === id)
+				.filter((destination) => postmovoSettingsGroup(destination.id) === id)
 				.toSorted((left, right) => postmovoSettingsRank(left.id) - postmovoSettingsRank(right.id))
 		}))
 		.filter((group) => group.entries.length > 0);

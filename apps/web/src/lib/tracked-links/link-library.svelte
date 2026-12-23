@@ -77,6 +77,10 @@
 	}));
 	const library = $derived(query.data);
 	const hasDomain = $derived(domainChoices(library).length > 0);
+	// Without a CNAME target nobody can connect a domain; one connected before stays manageable.
+	const ownDomains = $derived(
+		Boolean(library && (library.cname || library.domains.some((domain) => !domain.shared)))
+	);
 	// Once any view has links, the filter stays so switching to an empty view keeps it.
 	let seenLinks = $state(false);
 	$effect(() => {
@@ -167,15 +171,15 @@
 	}
 
 	const pageEntries = $derived.by((): ObjectMenuEntry[] => {
-		const entries: ObjectMenuEntry[] = [
-			{
+		const entries: ObjectMenuEntry[] = [];
+		if (ownDomains)
+			entries.push({
 				kind: 'item',
 				id: 'domains',
 				label: m.links_domains(),
 				icon: 'settings',
 				run: () => (domainsOpen = true)
-			}
-		];
+			});
 		if (canEdit && hasDomain)
 			entries.push({
 				kind: 'item',
@@ -214,9 +218,11 @@
 >
 	{#snippet actions()}
 		{#if library}
-			<OverflowMenu label={m.common_more_options()}>
-				{#snippet items()}<ObjectMenuEntries kind="dropdown" entries={pageEntries} />{/snippet}
-			</OverflowMenu>
+			{#if pageEntries.length}
+				<OverflowMenu label={m.common_more_options()}>
+					{#snippet items()}<ObjectMenuEntries kind="dropdown" entries={pageEntries} />{/snippet}
+				</OverflowMenu>
+			{/if}
 			{#if canEdit && hasDomain}
 				<Button variant="focal" onclick={() => edit()}>
 					<ThemeIcon role="add" class="size-4" />
@@ -420,6 +426,8 @@
 		onmanagedomains={() => (domainsOpen = true)}
 	/>
 	<LinkQRDialog bind:open={qrOpen} {workspaceId} link={qrLink} />
-	<LinkDomainsDialog bind:open={domainsOpen} {workspaceId} {library} />
+	{#if ownDomains}
+		<LinkDomainsDialog bind:open={domainsOpen} {workspaceId} {library} />
+	{/if}
 	<LinkImportDialog bind:open={importOpen} {workspaceId} {library} />
 {/if}

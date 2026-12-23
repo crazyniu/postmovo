@@ -318,12 +318,7 @@
 		</div>
 	{:else if providers.length === 0}
 		{#if !error}
-			<EmptyState
-				themeIconRole="image"
-				title={m.stock_media_unavailable()}
-				description={m.video_editor_stock_not_configured()}
-				size="sm"
-			/>
+			<EmptyState themeIconRole="image" title={m.stock_media_unavailable()} size="sm" />
 		{/if}
 	{:else}
 		<form
