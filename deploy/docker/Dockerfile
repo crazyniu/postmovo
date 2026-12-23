@@ -34,8 +34,8 @@ LABEL org.opencontainers.image.title="PostMovo" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.revision="${COMMIT}" \
       org.opencontainers.image.source="https://github.com/crazyniu/postmovo" \
-      org.opencontainers.image.base.name="docker.io/library/alpine:3.24.4" \
-      org.opencontainers.image.base.digest="sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf"
+      org.opencontainers.image.base.name="docker.io/library/alpine:3.25.0" \
+      org.opencontainers.image.base.digest="sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc"
 
 # PostgreSQL 17 and its contrib extensions (citext, pg_trgm, unaccent) serve
 # the bundled database when OPENPOST_DATABASE_URL is unset. su-exec lets the
@@ -64,8 +64,7 @@ ENV OPENPOST_DIAGNOSTICS_STATE_FILE=/data/diagnostics-installation-id
 EXPOSE 8080
 
 # Container health is process liveness. Traffic and rollout gates use /ready.
-# The start period covers a first start that initializes PostgreSQL or
-# imports a v7 SQLite database.
+# The start period covers a first start that initializes PostgreSQL.
 HEALTHCHECK --interval=30s --timeout=3s --start-period=2m --retries=3 \
     CMD wget --no-verbose --tries=1 --spider http://localhost:8080/api/v1/health || exit 1
 

@@ -59,7 +59,6 @@ apps/server/media/
 **/*.pfx
 
 # Docker
-docker-compose.yml
 docker-compose.*.yml
 Dockerfile
 .dockerignore
