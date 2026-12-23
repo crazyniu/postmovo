@@ -112,7 +112,7 @@ func TestAccountExportRedactsPublicationAuthorizationSecretsAndFingerprints(t *t
 	t.Parallel()
 	db := testdb.New(t)
 	now := time.Now().UTC()
-	seedFKWorkspace(t, db, "workspace-1", "", "user-1")
+	seedFKWorkspace(t, db, "workspace-1", "user-1")
 	_, err := db.NewInsert().Model(&models.Publication{
 		ID: "publication-1", WorkspaceID: "workspace-1", CreatedByID: "user-1",
 	}).Exec(t.Context())

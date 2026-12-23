@@ -149,7 +149,7 @@ func newSocialSetsTestServer(t *testing.T) *socialSetsTestServer {
 	t.Helper()
 	db := testdb.New(t)
 	ctx := context.Background()
-	seedFKWorkspace(t, db, "ws-1", "", "user-1")
+	seedFKWorkspace(t, db, "ws-1", "user-1")
 	_, err := db.NewInsert().Model(&models.WorkspaceMember{
 		WorkspaceID: "ws-1", UserID: "user-1", Role: "admin",
 	}).Exec(ctx)
@@ -183,18 +183,12 @@ func (s *socialSetsTestServer) request(t *testing.T, method, path string, body a
 	return recorder
 }
 
-// seedFKWorkspace stores the users, optional organization, and workspace that
-// foreign keys require. Existing rows are left alone.
-func seedFKWorkspace(t testing.TB, db bun.IDB, workspaceID, organizationID string, userIDs ...string) {
+// seedFKWorkspace stores the users and the workspace that foreign keys require. Existing rows are left alone.
+func seedFKWorkspace(t testing.TB, db bun.IDB, workspaceID string, userIDs ...string) {
 	t.Helper()
 	ctx := context.Background()
 	seedHandlerUsers(t, db, userIDs...)
-	if organizationID != "" {
-		_, err := db.NewInsert().Model(&models.Organization{ID: organizationID, Name: organizationID, CreatedByID: userIDs[0]}).
-			On("CONFLICT (id) DO NOTHING").Exec(ctx)
-		require.NoError(t, err)
-	}
-	_, err := db.NewInsert().Model(&models.Workspace{ID: workspaceID, OrganizationID: organizationID, Name: workspaceID}).
+	_, err := db.NewInsert().Model(&models.Workspace{ID: workspaceID, Name: workspaceID}).
 		On("CONFLICT (id) DO NOTHING").Exec(ctx)
 	require.NoError(t, err)
 }

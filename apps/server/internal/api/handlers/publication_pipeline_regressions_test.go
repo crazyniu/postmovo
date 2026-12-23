@@ -160,7 +160,7 @@ func TestExternalApplicationLifecycleActionsRequireEveryDestinationGrant(t *test
 	t.Parallel()
 	db := testdb.New(t)
 	ctx := t.Context()
-	seedFKWorkspace(t, db, "workspace-1", "", "user-1")
+	seedFKWorkspace(t, db, "workspace-1", "user-1")
 	seedFKInstallation(t, db)
 	seedHandlerAccount(t, db, "account-1", "x")
 	seedHandlerAccount(t, db, "account-2", "x")

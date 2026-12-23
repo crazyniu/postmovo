@@ -103,7 +103,7 @@ func (a *selectionTestAdapter) SelectAccount(_ context.Context, token *platform.
 func TestPendingAccountSelectionPreservesRefreshTokenExpiry(t *testing.T) {
 	t.Parallel()
 	db := testdb.New(t)
-	seedFKWorkspace(t, db, "workspace-1", "", "user-1")
+	seedFKWorkspace(t, db, "workspace-1", "user-1")
 	handler := NewOAuthHandler(
 		db,
 		crypto.NewTokenEncryptor("0123456789abcdef0123456789abcdef"),

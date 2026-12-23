@@ -16,4 +16,22 @@ import Provider from "./sidebar-provider.svelte";
 import Rail from "./sidebar-rail.svelte";
 import Root from "./sidebar.svelte";
 
-export { Content, Footer, Group, GroupLabel, Header, Inset, Menu, MenuBadge, MenuButton, MenuItem, MenuSub, MenuSubButton, MenuSubItem, Provider, Rail, Root, useSidebar };
+export {
+  Content,
+  Footer,
+  Group,
+  GroupLabel,
+  Header,
+  Inset,
+  Menu,
+  MenuBadge,
+  MenuButton,
+  MenuItem,
+  MenuSub,
+  MenuSubButton,
+  MenuSubItem,
+  Provider,
+  Rail,
+  Root,
+  useSidebar,
+};

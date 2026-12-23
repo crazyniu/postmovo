@@ -16,7 +16,7 @@ func TestValidatePublicationIncludesMissingScope(t *testing.T) {
 	t.Parallel()
 	db := testdb.New(t)
 	ctx := context.Background()
-	seedFKWorkspace(t, db, "ws-1", "", "user-1")
+	seedFKWorkspace(t, db, "ws-1", "user-1")
 	_, err := db.NewInsert().Model(&models.Publication{
 		ID:             "publication-scopes",
 		WorkspaceID:    "ws-1",
@@ -71,7 +71,7 @@ func TestStoredPublicationValidationReadsDoNotGrowWithDestinations(t *testing.T)
 	t.Parallel()
 	db := testdb.New(t)
 	ctx := context.Background()
-	seedFKWorkspace(t, db, "ws-1", "", "user-1")
+	seedFKWorkspace(t, db, "ws-1", "user-1")
 	hook := &countingQueryHook{}
 	db.AddQueryHook(hook)
 	longBody := strings.Repeat("x", 400)

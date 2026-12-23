@@ -16,8 +16,8 @@ func TestPublicationListSearchIsWorkspaceScopedAndCursorPaged(t *testing.T) {
 	t.Parallel()
 	db := testdb.New(t)
 	createdAt := time.Date(2026, time.August, 9, 12, 0, 0, 0, time.UTC)
-	seedFKWorkspace(t, db, "workspace-1", "", "user-1")
-	seedFKWorkspace(t, db, "workspace-2", "", "user-1")
+	seedFKWorkspace(t, db, "workspace-1", "user-1")
+	seedFKWorkspace(t, db, "workspace-2", "user-1")
 	publications := make([]models.Publication, 0, 221)
 	for index := range 220 {
 		id := fmt.Sprintf("matching-%03d", index)
@@ -59,7 +59,7 @@ func TestPublicationListSearchIsWorkspaceScopedAndCursorPaged(t *testing.T) {
 func TestCalendarIncludesOnlyDatedDraftsWithinRangeAndReviewScope(t *testing.T) {
 	t.Parallel()
 	db := testdb.New(t)
-	seedFKWorkspace(t, db, "studio", "", "author")
+	seedFKWorkspace(t, db, "studio", "author")
 	day := time.Date(2026, 12, 15, 0, 0, 0, 0, time.UTC)
 	for id, at := range map[string]time.Time{"planned": day, "tomorrow": day.AddDate(0, 0, 1), "undated": {}} {
 		_, err := db.NewInsert().Model(&models.Publication{ID: id, WorkspaceID: "studio", CreatedByID: "author", ContentProfile: models.ContentProfileShortText, Status: models.PublicationStatusDraft, ScheduledAt: at, CreatedAt: day, UpdatedAt: day}).Exec(t.Context())
@@ -92,7 +92,7 @@ func TestCalendarIncludesOnlyDatedDraftsWithinRangeAndReviewScope(t *testing.T) 
 func TestActivityBucketsFollowEachDestination(t *testing.T) {
 	t.Parallel()
 	db := testdb.New(t)
-	seedFKWorkspace(t, db, "studio", "", "author")
+	seedFKWorkspace(t, db, "studio", "author")
 	day := time.Date(2026, 12, 15, 0, 0, 0, 0, time.UTC)
 	for _, id := range []string{"a", "b"} {
 		_, err := db.NewInsert().Model(&models.SocialAccount{ID: id, WorkspaceID: "studio", Platform: "bluesky", AccountID: id, Slug: id, AccessTokenEnc: []byte("token"), IsActive: true}).Exec(t.Context())
@@ -148,7 +148,7 @@ func TestActivityBucketsFollowEachDestination(t *testing.T) {
 func TestCalendarListsEachDestinationWindow(t *testing.T) {
 	t.Parallel()
 	db := testdb.New(t)
-	seedFKWorkspace(t, db, "studio", "", "author")
+	seedFKWorkspace(t, db, "studio", "author")
 	day := time.Date(2026, 12, 15, 0, 0, 0, 0, time.UTC)
 	later := day.AddDate(0, 0, 2)
 	accounts := []models.SocialAccount{
