@@ -45,9 +45,9 @@ func newAPIHostServer() *echo.Echo {
 	return e
 }
 
-func askAPIHost(t *testing.T, e *echo.Echo, method, address, accept string) *httptest.ResponseRecorder {
+func askAPIHost(t *testing.T, e *echo.Echo, address, accept string) *httptest.ResponseRecorder {
 	t.Helper()
-	req := httptest.NewRequestWithContext(t.Context(), method, address, nil)
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, address, nil)
 	req.Header.Set("Accept", accept)
 	rec := httptest.NewRecorder()
 	e.ServeHTTP(rec, req)
@@ -65,7 +65,7 @@ func TestAPIHostIsTheAppsAPIUnderAnotherName(t *testing.T) {
 		testAPIHostURL + "/api/v1/things/th_1":       "th_1",
 		"https://API.openpost.test/v1/things/upper1": "upper1",
 	} {
-		rec := askAPIHost(t, e, http.MethodGet, address, "*/*")
+		rec := askAPIHost(t, e, address, "*/*")
 		require.Equal(t, http.StatusOK, rec.Code, address)
 		var body struct {
 			ID string `json:"id"`
@@ -74,30 +74,30 @@ func TestAPIHostIsTheAppsAPIUnderAnotherName(t *testing.T) {
 		require.Equal(t, id, body.ID, address)
 	}
 
-	require.Equal(t, "file med_1", askAPIHost(t, e, http.MethodGet, testAPIHostURL+"/media/med_1", "*/*").Body.String())
-	require.Equal(t, "contract", askAPIHost(t, e, http.MethodGet, testAPIHostURL+"/openapi.json", "*/*").Body.String())
+	require.Equal(t, "file med_1", askAPIHost(t, e, testAPIHostURL+"/media/med_1", "*/*").Body.String())
+	require.Equal(t, "contract", askAPIHost(t, e, testAPIHostURL+"/openapi.json", "*/*").Body.String())
 }
 
 func TestAPIHostShowsNothingElseOfTheApp(t *testing.T) {
 	e := newAPIHostServer()
 	for _, path := range []string{"/", "/v1", "/login", "/mcp", "/settings"} {
-		opened := askAPIHost(t, e, http.MethodGet, testAPIHostURL+path, "text/html,*/*")
+		opened := askAPIHost(t, e, testAPIHostURL+path, "text/html,*/*")
 		require.Equal(t, http.StatusFound, opened.Code, path)
 		require.Equal(t, apiDocsURL, opened.Header().Get("Location"), path)
 
-		called := askAPIHost(t, e, http.MethodGet, testAPIHostURL+path, "application/json")
+		called := askAPIHost(t, e, testAPIHostURL+path, "application/json")
 		require.Equal(t, http.StatusNotFound, called.Code, path)
 		require.Contains(t, called.Body.String(), apiHostUnknown, path)
 	}
-	require.Equal(t, apiHostRobots, askAPIHost(t, e, http.MethodGet, testAPIHostURL+"/robots.txt", "*/*").Body.String())
+	require.Equal(t, apiHostRobots, askAPIHost(t, e, testAPIHostURL+"/robots.txt", "*/*").Body.String())
 
-	require.Equal(t, "the web app", askAPIHost(t, e, http.MethodGet, testAPIAppURL+"/login", "text/html").Body.String())
+	require.Equal(t, "the web app", askAPIHost(t, e, testAPIAppURL+"/login", "text/html").Body.String())
 }
 
 func TestAPICatalogNamesTheAPIHost(t *testing.T) {
 	e := newAPIHostServer()
 	for _, origin := range []string{testAPIAppURL, testAPIHostURL} {
-		rec := askAPIHost(t, e, http.MethodGet, origin+"/.well-known/api-catalog", "*/*")
+		rec := askAPIHost(t, e, origin+"/.well-known/api-catalog", "*/*")
 		require.Equal(t, http.StatusOK, rec.Code)
 		require.Contains(t, rec.Body.String(), `"anchor":"https://api.openpost.test/v1"`)
 		require.Contains(t, rec.Body.String(), `"href":"https://api.openpost.test/v1/ready"`)
