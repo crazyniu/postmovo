@@ -40,3 +40,21 @@ func TestValidateSessionRecordsActivityAtBoundedResolution(t *testing.T) {
 	require.WithinDuration(t, time.Now(), lastUsed(), time.Minute, "stale activity must be recorded")
 	require.WithinDuration(t, time.Now(), validated.LastUsedAt, time.Minute)
 }
+
+// PostMovo fork: disabling an account ends its sessions at the next request.
+func TestValidateSessionRefusesADisabledAccount(t *testing.T) {
+	t.Parallel()
+	ctx := t.Context()
+	db := testdb.New(t)
+	_, err := db.NewInsert().Model(&models.User{ID: "user-1", Email: "user@example.com"}).Exec(ctx)
+	require.NoError(t, err)
+	service := sessions.NewService(db)
+	session, err := service.CreateSession(ctx, sessions.CreateInput{UserID: "user-1", ExpiresAt: time.Now().Add(time.Hour)})
+	require.NoError(t, err)
+	_, err = service.ValidateSession(ctx, "user-1", session.ID)
+	require.NoError(t, err)
+	_, err = db.NewUpdate().Model((*models.User)(nil)).Set("disabled_at = now()").Where("id = 'user-1'").Exec(ctx)
+	require.NoError(t, err)
+	_, err = service.ValidateSession(ctx, "user-1", session.ID)
+	require.ErrorIs(t, err, sessions.ErrInvalidSession)
+}

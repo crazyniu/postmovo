@@ -315,6 +315,10 @@ func (s *Service) validateMatchedToken(ctx context.Context, token *models.APITok
 		}
 		return nil, err
 	}
+	// PostMovo fork: a disabled account's keys and connected apps stop working.
+	if !user.DisabledAt.IsZero() {
+		return nil, ErrRevokedToken
+	}
 
 	if err := s.TouchLastUsedAt(ctx, token.ID); err != nil {
 		return nil, err
