@@ -474,6 +474,8 @@ describe('DestinationSettingsDialog', () => {
 							label: 'Allow Duet',
 							message_key: 'test.allow_duet',
 							type: 'boolean',
+							control: 'checkbox',
+							required: false,
 							scope: 'segment',
 							group: 'content',
 							unavailable_reason: reason
@@ -483,6 +485,8 @@ describe('DestinationSettingsDialog', () => {
 							label: 'Allow comments',
 							message_key: 'test.allow_comments',
 							type: 'boolean',
+							control: 'checkbox',
+							required: false,
 							scope: 'segment',
 							group: 'content'
 						}
