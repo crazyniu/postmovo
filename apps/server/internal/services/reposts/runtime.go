@@ -16,6 +16,7 @@ import (
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/platform"
 	"github.com/openpost/backend/internal/services/contentfreshness"
+	"github.com/openpost/backend/internal/services/disabledaccounts"
 	"github.com/openpost/backend/internal/services/lifecycle"
 	"github.com/openpost/backend/internal/services/organizationguard"
 	"github.com/openpost/backend/internal/services/providerwrite"
@@ -743,6 +744,9 @@ func (s *Service) loadExecutionRule(ctx context.Context, executionID, status str
 }
 
 func (s *Service) executionUnavailableReason(ctx context.Context, execution models.RepostExecution) (string, error) {
+	if disabled, err := disabledaccounts.Workspace(ctx, s.db, execution.WorkspaceID); err != nil || disabled {
+		return disabledaccounts.Error{}.Error(), err
+	}
 	var source, target models.SocialAccount
 	if err := s.db.NewSelect().Model(&source).Where("id = ? AND is_active = ?", execution.SourceAccountID, true).Scan(ctx); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {

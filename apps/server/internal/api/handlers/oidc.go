@@ -13,6 +13,7 @@ import (
 	"github.com/openpost/backend/internal/api/middleware"
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/services/billing"
+	"github.com/openpost/backend/internal/services/disabledaccounts"
 	"github.com/openpost/backend/internal/services/identity"
 	"github.com/openpost/backend/internal/telemetry"
 )
@@ -730,6 +731,9 @@ func (h *OIDCHandler) completeLoginCallback(
 		h.auth.captureSignupCompleted(ctx, completion.User.ID, telemetryID)
 	}
 	issued, err := h.auth.issueAuthSession(ctx, completion.User, false)
+	if errors.Is(err, errAccountDisabled) {
+		return h.loginErrorRedirect(err)
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -837,6 +841,8 @@ func (h *OIDCHandler) loginErrorRedirect(err error) (*huma.StreamResponse, error
 
 func oidcPublicError(err error) string {
 	switch {
+	case errors.Is(err, errAccountDisabled):
+		return disabledaccounts.SignInMessage
 	case errors.Is(err, identity.ErrEmailConflict):
 		return "An account already uses this email. Sign in to that account, then link this provider."
 	case errors.Is(err, identity.ErrJITDisabled):

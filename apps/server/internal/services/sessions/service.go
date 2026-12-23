@@ -60,6 +60,8 @@ func (s *Service) ValidateSession(ctx context.Context, userID, sessionID string)
 	if err := s.db.NewSelect().
 		Model(session).
 		Where("id = ? AND user_id = ?", sessionID, userID).
+		// PostMovo fork: a disabled account has no valid session.
+		Where("NOT EXISTS (SELECT 1 FROM users WHERE users.id = ? AND users.disabled_at IS NOT NULL)", userID).
 		Scan(ctx); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, ErrInvalidSession

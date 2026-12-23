@@ -257,8 +257,8 @@ func (s *Service) HandlePublishPublicationJob(ctx context.Context, jobPayload st
 				"platform": rendition.Platform,
 			})
 		}
-		// PostMovo fork: a channel the plan locks fails for billing first.
-		err := s.startPlanDelivery(ctx, rendition)
+		// PostMovo fork: a disabled owner or a channel the plan locks fails first.
+		err := s.startPlanDelivery(ctx, publication.WorkspaceID, rendition)
 		if err == nil {
 			err = s.publishRendition(ctx, publication, rendition, receiptByRendition[rendition.ID], readinessIntent)
 		}

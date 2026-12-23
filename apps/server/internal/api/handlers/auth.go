@@ -24,6 +24,7 @@ import (
 	"github.com/openpost/backend/internal/services/billing"
 	"github.com/openpost/backend/internal/services/credentialguard"
 	"github.com/openpost/backend/internal/services/crypto"
+	"github.com/openpost/backend/internal/services/disabledaccounts"
 	"github.com/openpost/backend/internal/services/emailverification"
 	"github.com/openpost/backend/internal/services/identity"
 	"github.com/openpost/backend/internal/services/mfa"
@@ -150,6 +151,8 @@ var (
 	errEmailAlreadyRegistered    = errors.New("email already registered")
 	errUsernameAlreadyRegistered = errors.New("username already registered")
 	errRegistrationsDisabled     = errors.New("registrations are disabled for this instance")
+	// PostMovo fork: an operator turned the account off.
+	errAccountDisabled = huma.Error409Conflict(disabledaccounts.SignInMessage)
 )
 
 type RegisterInput struct {
@@ -2079,6 +2082,9 @@ func (h *AuthHandler) issueSecondStepResponse(ctx context.Context, user *models.
 }
 
 func (h *AuthHandler) issueAuthSession(ctx context.Context, user *models.User, secondStep bool) (issuedAuthSession, error) {
+	if !user.DisabledAt.IsZero() {
+		return issuedAuthSession{}, errAccountDisabled
+	}
 	expiresAt := time.Now().UTC().Add(auth.TokenTTL)
 	sessionID := ""
 	if h.sessions != nil {

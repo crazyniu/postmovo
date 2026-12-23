@@ -238,3 +238,22 @@ func seedServiceUser(ctx context.Context, t *testing.T, db *bun.DB) {
 	_, err = db.NewInsert().Model(&models.Workspace{ID: "ws-1", OrganizationID: "org-1", Name: "Workspace", CreatedAt: now}).Exec(ctx)
 	require.NoError(t, err)
 }
+
+// PostMovo fork: a disabled account's keys stop, and work again once it is on.
+func TestValidateTokenRefusesADisabledAccount(t *testing.T) {
+	t.Parallel()
+	ctx := t.Context()
+	db := testdb.New(t)
+	seedServiceUser(ctx, t, db)
+	service := NewService(db)
+	generated, err := service.GenerateToken(ctx, "user-1", "CI", "", nil)
+	require.NoError(t, err)
+	_, err = db.NewUpdate().Model((*models.User)(nil)).Set("disabled_at = now()").Where("id = 'user-1'").Exec(ctx)
+	require.NoError(t, err)
+	_, err = service.ValidateToken(ctx, generated.Token)
+	require.ErrorIs(t, err, ErrRevokedToken)
+	_, err = db.NewUpdate().Model((*models.User)(nil)).Set("disabled_at = NULL").Where("id = 'user-1'").Exec(ctx)
+	require.NoError(t, err)
+	_, err = service.ValidateToken(ctx, generated.Token)
+	require.NoError(t, err)
+}

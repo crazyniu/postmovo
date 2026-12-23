@@ -28,7 +28,9 @@ type User struct {
 	PrivacyVersion              string    `bun:"privacy_version,notnull,default:''" json:"privacy_version"`
 	LegalAcceptedAt             time.Time `bun:"legal_accepted_at,nullzero" json:"legal_accepted_at"`
 	EmailVerifiedAt             time.Time `bun:"email_verified_at,nullzero" json:"email_verified_at"`
-	CreatedAt                   time.Time `bun:",nullzero,notnull,default:current_timestamp" json:"created_at"`
+	// DisabledAt is when an operator turned the account off (PostMovo).
+	DisabledAt time.Time `bun:"disabled_at,nullzero" json:"-"`
+	CreatedAt  time.Time `bun:",nullzero,notnull,default:current_timestamp" json:"created_at"`
 }
 
 type EmailVerificationChallenge struct {
