@@ -40,6 +40,8 @@
     "OPENPOST_LINK_SHARED_HOST": "go.postmovo.com",
     "OPENPOST_CLIENT_REVIEWS_ENABLED": "true",
     "OPENPOST_TELEMETRY_ENABLED": "false",
+    // Google Analytics, on the sign-in, sign-up, onboarding and checkout pages only.
+    "OPENPOST_GOOGLE_ANALYTICS_ID": "G-H60TF2H2BG",
     "OPENPOST_DIAGNOSTICS_ENABLED": "false",
     // Only this Worker can reach the container, and it sets the client address itself.
     "OPENPOST_TRUSTED_PROXY_CIDRS": "0.0.0.0/0,::/0",

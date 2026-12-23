@@ -57,3 +57,25 @@ it('bounds offline attempts and recovers when the browser returns online', async
 	expect(fetch).toHaveBeenCalledTimes(4);
 	expect(getTelemetryPreference()).toBe('undecided');
 });
+
+it.each([
+	{ country: 'TW', preference: 'persistent' },
+	{ country: 'DE', preference: 'undecided' }
+])('counts with Google Analytics from $country as $preference', async ({ country, preference }) => {
+	vi.stubGlobal('window', new EventTarget());
+	vi.stubGlobal('document', { cookie: '' });
+	vi.stubGlobal(
+		'fetch',
+		vi.fn((url: string) =>
+			Promise.resolve(
+				url === '/cdn-cgi/trace'
+					? new Response(`fl=1\nloc=${country}\n`)
+					: Response.json({ ...config, project_token: 'G-AAAAAA' })
+			)
+		)
+	);
+	const { getTelemetryPreference } = await import('@openpost/telemetry');
+	const { initializeAppTelemetry } = await import('./telemetry');
+	await initializeAppTelemetry();
+	expect(getTelemetryPreference()).toBe(preference);
+});

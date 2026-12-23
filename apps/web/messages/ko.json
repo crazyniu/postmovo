@@ -2744,7 +2744,7 @@
 	"common_paper": "종이",
 	"video_editor_composition_timeline_reorder": "순서 변경",
 	"telemetry_consent_title": "쿠키",
-	"telemetry_consent_description": "PostMovo 이용 방식을 이해하고 개선하기 위해 자체 분석 쿠키를 사용합니다. 광고나 세션 녹화는 없습니다.",
+	"telemetry_consent_description": "사람들이 PostMovo를 어떻게 찾고 사용하는지 알기 위해 Google Analytics 쿠키를 사용합니다. 광고나 세션 녹화는 없습니다.",
 	"telemetry_consent_allow": "분석 쿠키 허용",
 	"telemetry_consent_cookieless": "쿠키 없이 분석 사용",
 	"telemetry_consent_off": "선택적 분석 끄기",

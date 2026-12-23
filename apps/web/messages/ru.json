@@ -2760,7 +2760,7 @@
 	"common_paper": "Бумага",
 	"video_editor_composition_timeline_reorder": "Изменить порядок",
 	"telemetry_consent_title": "Cookie",
-	"telemetry_consent_description": "Мы используем собственные аналитические cookie, чтобы понимать, как используется PostMovo, и улучшать его. Без рекламы и записи сеансов.",
+	"telemetry_consent_description": "Мы используем cookie Google Analytics, чтобы понимать, как люди находят PostMovo и пользуются им. Без рекламы и записи сеансов.",
 	"telemetry_consent_allow": "Разрешить аналитические cookie",
 	"telemetry_consent_cookieless": "Использовать аналитику без cookie",
 	"telemetry_consent_off": "Отключить необязательную аналитику",

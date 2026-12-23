@@ -119,7 +119,7 @@ const staticMarketingEntries = [
     agentRepresentation: "static",
     agentDiscovery: { membership: "unlisted" },
     priority: "0.4",
-    lastModified: "2026-12-19",
+    lastModified: "2026-12-23",
   },
   {
     path: "/terms",

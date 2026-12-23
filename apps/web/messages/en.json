@@ -2976,7 +2976,7 @@
 	"common_paper": "Paper",
 	"video_editor_composition_timeline_reorder": "Reorder",
 	"telemetry_consent_title": "Cookies",
-	"telemetry_consent_description": "We use our own analytics cookies to understand how PostMovo is used and make it better. No ads or session recordings.",
+	"telemetry_consent_description": "We use Google Analytics cookies to see how people find and use PostMovo. No ads or session recordings.",
 	"telemetry_consent_allow": "Allow analytics cookies",
 	"telemetry_consent_cookieless": "Use cookie-free analytics",
 	"telemetry_consent_off": "Turn off optional analytics",

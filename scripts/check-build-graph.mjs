@@ -113,7 +113,6 @@ for (const [label, turboConfig] of [
     "$TURBO_ROOT$/packages/social-images/src/**",
     "$TURBO_ROOT$/scripts/asset-surfaces.mjs",
     "$TURBO_ROOT$/scripts/asset-surfaces.ts",
-    "$TURBO_ROOT$/scripts/check-public-telemetry-env.mjs",
     "$TURBO_ROOT$/scripts/generate-social-images.mjs",
     "$TURBO_ROOT$/scripts/social-images/render.mjs",
     "$TURBO_ROOT$/scripts/sync-assets.mjs",
@@ -123,12 +122,10 @@ for (const [label, turboConfig] of [
       `${label} build hash is missing ${input}`,
     );
   }
-  for (const environmentName of ["CF_PAGES", "CF_PAGES_BRANCH", "CF_PAGES_COMMIT_SHA"]) {
-    requireCondition(
-      turboConfig.tasks.build.env?.includes(environmentName),
-      `${label} build must pass ${environmentName} to the production telemetry guard`,
-    );
-  }
+  requireCondition(
+    turboConfig.tasks.build.env?.includes("CF_PAGES_COMMIT_SHA"),
+    `${label} build must pass CF_PAGES_COMMIT_SHA to the build`,
+  );
 }
 
 const docsTurbo = await readJSON("apps/docs/turbo.json");

@@ -2781,7 +2781,7 @@
 	"common_paper": "ورقي",
 	"video_editor_composition_timeline_reorder": "إعادة ترتيب",
 	"telemetry_consent_title": "ملفات تعريف الارتباط",
-	"telemetry_consent_description": "نستخدم ملفات تعريف ارتباط تحليلية خاصة بنا لفهم كيفية استخدام PostMovo وتحسينه. لا إعلانات ولا تسجيلات للجلسات.",
+	"telemetry_consent_description": "نستخدم ملفات تعريف ارتباط Google Analytics لمعرفة كيف يجد الناس PostMovo وكيف يستخدمونه. لا إعلانات ولا تسجيلات للجلسات.",
 	"telemetry_consent_allow": "السماح بملفات تعريف الارتباط التحليلية",
 	"telemetry_consent_cookieless": "استخدام تحليلات بدون ملفات تعريف ارتباط",
 	"telemetry_consent_off": "إيقاف التحليلات الاختيارية",
