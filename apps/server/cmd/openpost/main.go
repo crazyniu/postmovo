@@ -197,12 +197,12 @@ func main() {
 	apimiddleware.UseTrustedProxies(e, cfg.TrustedProxyCIDRs)
 	linkConfig := trackedlinks.Config{SharedHost: cfg.LinkSharedHost, CNAME: cfg.LinkCNAME}
 	if command.role.runsWeb() {
-		closeLinks, linkErr := trackedlinks.RegisterRedirects(e, db, linkConfig, cfg.LinkCountryDB, cfg.PublicURL, cfg.FrontendURL, cfg.UploadURL, cfg.MediaURL, cfg.PostmovoMCPURL)
+		closeLinks, linkErr := trackedlinks.RegisterRedirects(e, db, linkConfig, cfg.LinkCountryDB, cfg.PublicURL, cfg.FrontendURL, cfg.UploadURL, cfg.MediaURL, cfg.PostmovoMCPURL, cfg.PostmovoAPIURL)
 		if linkErr != nil {
 			fatal(linkErr)
 		}
 		defer closeLinks()
-		e.Pre(handlers.MCPHost(cfg.PostmovoMCPURL))
+		e.Pre(handlers.MCPHost(cfg.PostmovoMCPURL), handlers.APIHost(cfg.PostmovoAPIURL))
 	}
 	e.Server.ReadHeaderTimeout = 15 * time.Second
 	e.Server.IdleTimeout = 60 * time.Second
@@ -788,7 +788,7 @@ func main() {
 			return c.Blob(http.StatusOK, "application/json", data)
 		})
 
-		handlers.NewPublicDiscoveryHandler(cfg.PublicURL, cfg.PostmovoMCPURL, version).RegisterRoutes(e)
+		handlers.NewPublicDiscoveryHandler(cfg.PublicURL, cfg.PostmovoMCPURL, cfg.PostmovoAPIURL, version).RegisterRoutes(e)
 
 		mcpHandler := handlers.NewMCPHandler(db, authenticator, entitlementService)
 		mcpHandler.SetRateLimiter(ratelimit.NewShared(db), 0, 0)
