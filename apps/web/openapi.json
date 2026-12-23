@@ -41625,7 +41625,6 @@
 						"description": "Error"
 					}
 				},
-				"security": [],
 				"summary": "List configured stock media providers",
 				"tags": ["Stock Media"]
 			}
@@ -41890,7 +41889,6 @@
 						"description": "Service Unavailable"
 					}
 				},
-				"security": [],
 				"summary": "Search configured stock photo and video providers",
 				"tags": ["Stock Media"]
 			}
@@ -41990,7 +41988,6 @@
 						"description": "Service Unavailable"
 					}
 				},
-				"security": [],
 				"summary": "Resolve a selected stock asset and record provider attribution events",
 				"tags": ["Stock Media"]
 			}
@@ -43351,6 +43348,7 @@
 						"description": "Internal Server Error"
 					}
 				},
+				"security": [],
 				"summary": "Preview a workspace invitation",
 				"tags": ["Workspaces"]
 			}

@@ -14,7 +14,7 @@ func TestRenderDrawsReadableTextAndKeepsDeterministicBytes(t *testing.T) {
 	t.Parallel()
 	style, err := Parse(map[string]any{"text_card": "always", "text_card_shadow": false})
 	require.NoError(t, err)
-	for _, text := range []string{"A new release.", "Olá, café!", "مرحبا بالعالم", "שלום עולם", "日本語の投稿", "Hello 👋 🌍"} {
+	for _, text := range []string{"A new release.", "Olá, café!", "مرحبا بالعالم", "שלום עולם", "日本語の投稿", "发布新产品", "새 기능 안내", "Hello 👋 🌍"} {
 		t.Run(text, func(t *testing.T) {
 			images, err := Render(t.Context(), text, "instagram.feed", style, Identity{Name: "Founder", Handle: "founder"}, nil, 0)
 			require.NoError(t, err)
@@ -36,6 +36,22 @@ func TestRenderDrawsReadableTextAndKeepsDeterministicBytes(t *testing.T) {
 			require.NoError(t, err)
 			require.Equal(t, images[0].JPEG, again[0].JPEG)
 		})
+	}
+}
+
+func TestFontsCoverTheLanguagesPeopleWriteIn(t *testing.T) {
+	t.Parallel()
+	faces, err := newFaces()
+	require.NoError(t, err)
+	for language, text := range map[string]string{
+		"English": "A new release.", "Vietnamese": "Bản phát hành mới", "Russian": "Новый выпуск", "Greek": "Νέα έκδοση",
+		"Arabic": "مرحبا بالعالم", "Hebrew": "שלום עולם", "Japanese": "新しいバージョンを公開しました。",
+		"Korean": "새 버전을 출시했습니다. 뷁", "Simplified Chinese": "我们发布了新产品，欢迎试用！", "Traditional Chinese": "我們發佈了新產品，歡迎試用！",
+	} {
+		for _, char := range text {
+			_, found := faces.ResolveFace(char).NominalGlyph(char)
+			require.True(t, found, "%s: no glyph for %q", language, char)
+		}
 	}
 }
 

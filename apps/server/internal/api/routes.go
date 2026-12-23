@@ -140,6 +140,7 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	handlers.NewMediaTagHandler(deps.DB, deps.Authenticator).RegisterRoutes(api)
 	stockMediaHandler := handlers.NewStockMediaHandler(
 		deps.DB,
+		deps.Authenticator,
 		deps.StockMediaEnabled,
 		deps.PexelsAPIKey,
 		deps.UnsplashAccessKey,
