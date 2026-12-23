@@ -18,7 +18,7 @@ import (
 
 func TestEngagementSearchMatchesTextAndAuthorForListAndBulkRead(t *testing.T) {
 	db := testdb.New(t)
-	seedFeatureUserWorkspace(t, db)
+	seedEngagementWorkspace(t, db)
 	account := &models.SocialAccount{ID: "x-account", Slug: "x", WorkspaceID: "ws-1", Platform: "x", AccountID: "remote-x", IsActive: true, AccessTokenEnc: []byte("synthetic")}
 	_, err := db.NewInsert().Model(account).Exec(t.Context())
 	require.NoError(t, err)
@@ -39,7 +39,7 @@ func TestEngagementSearchMatchesTextAndAuthorForListAndBulkRead(t *testing.T) {
 	svc.SetFeatureGate(alwaysEnabledCommentsGate{})
 	e := echo.New()
 	api := humaecho.NewV4WithGroup(e, e.Group("/api/v1"), huma.DefaultConfig("Test", "1.0.0"))
-	NewEngagementMessagingHandler(testAuthenticator{}, nil, svc).RegisterRoutes(api)
+	NewEngagementHandler(testAuthenticator{}, svc).RegisterRoutes(api)
 	srv := &commentsTestServer{echo: e, db: db}
 
 	list := func(search string) []string {

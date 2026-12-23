@@ -8,7 +8,6 @@ import (
 	"net/http"
 	"slices"
 	"strings"
-	"time"
 
 	"github.com/openpost/backend/internal/platform"
 )
@@ -145,23 +144,6 @@ func (f *Features) EngagementSupport() platform.EngagementSupport {
 	case "youtube", "bluesky":
 	default:
 		return platform.EngagementSupport{}
-	}
-	return support
-}
-
-func (f *Features) MessagingSupport() platform.MessagingSupport {
-	if f.state.Messages == "" {
-		return platform.MessagingSupport{}
-	}
-	support := platform.MessagingSupport{Enabled: true, CanSend: f.state.Messages == write, RequiresOptIn: true, ConversationModel: "direct_message"}
-	switch f.network {
-	case "instagram", "facebook", "whatsapp":
-		support.ReplyWindow = 24 * time.Hour
-	case "tiktok":
-		support.ReplyWindow = 48 * time.Hour
-	case "twitter", "bluesky", "telegram", "slack":
-	default:
-		return platform.MessagingSupport{}
 	}
 	return support
 }

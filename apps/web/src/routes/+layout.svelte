@@ -188,7 +188,6 @@
 		'/invite',
 		'/cli/authorize',
 		'/oauth/authorize',
-		'/oauth/x-messaging',
 		'/accounts/mastodon/callback',
 		'/accounts/callback'
 	];
@@ -204,17 +203,12 @@
 		'/ownership-transfer',
 		'/cli/authorize',
 		'/oauth/authorize',
-		'/oauth/x-messaging',
 		'/accounts/mastodon/callback',
 		'/accounts/callback'
 	];
 
-	const isWorkflowEditor = $derived(/^\/workflows\/[0-9a-f-]+$/.test(currentPath));
 	let isStandaloneRoute = $derived(
-		isWorkflowEditor ||
-			standaloneRoutes.includes(currentPath) ||
-			isErrorRoute ||
-			isPublicProfileRoute
+		standaloneRoutes.includes(currentPath) || isErrorRoute || isPublicProfileRoute
 	);
 	const finePointer = new MediaQuery('(pointer: fine)', true);
 	let SessionExpiredDialog = $state<
@@ -407,7 +401,7 @@
 			!isErrorRoute &&
 			!pendingRedirect &&
 			!isConfinedApprover(workspaceCtx.currentWorkspace) &&
-			(!isStandaloneRoute || isWorkflowEditor)
+			!isStandaloneRoute
 	);
 	onMount(() => {
 		if (isPreviewRoute) return;
@@ -710,7 +704,7 @@
 				{/if}
 				{@render children()}
 			{:else if isStandaloneRoute}
-				{#if !isWorkflowEditor && !isPublicProfileRoute}
+				{#if !isPublicProfileRoute}
 					<div class="absolute end-4 top-4 z-20">
 						<LanguageSwitcher compact />
 					</div>

@@ -38,12 +38,12 @@ func loadJob(t *testing.T, db *bun.DB, id string) models.Job {
 func TestLostLeaseCancelsTheRunningJob(t *testing.T) {
 	t.Parallel()
 	db := createTestDB(t)
-	insertDueJob(t, db, "workflow-run", jobregistry.TypeWorkflowRun)
+	insertDueJob(t, db, "feedback", jobregistry.TypeFeedbackDelivery)
 	worker := NewWorker(db, "worker-a", time.Hour, Services{Storage: stubStorage{}})
 	ticks := make(chan time.Time)
 	worker.heartbeatTick = ticks
 	observed := make(chan error, 1)
-	worker.executors[jobregistry.ExecuteWorkflow] = func(ctx context.Context, job *models.Job) error {
+	worker.executors[jobregistry.ExecuteFeedback] = func(ctx context.Context, job *models.Job) error {
 		// Recovery hands the job to another worker while this attempt runs.
 		_, err := db.NewUpdate().Model((*models.Job)(nil)).
 			Set("locked_by = ?", "worker-b").
@@ -64,7 +64,7 @@ func TestLostLeaseCancelsTheRunningJob(t *testing.T) {
 	require.True(t, worker.processNextJobIfAvailable(t.Context()))
 
 	require.ErrorIs(t, <-observed, errJobLeaseLost)
-	owned := loadJob(t, db, "workflow-run")
+	owned := loadJob(t, db, "feedback")
 	require.Equal(t, jobStatusProcessing, owned.Status, "the new owner keeps the job")
 	require.Equal(t, "worker-b", owned.LockedBy)
 }
@@ -113,7 +113,7 @@ func TestJobPastItsDeadlineReleasesTheLaneAndItsLease(t *testing.T) {
 		<-release
 		return nil
 	}
-	worker.executors[jobregistry.ExecuteWorkflow] = func(context.Context, *models.Job) error { return nil }
+	worker.executors[jobregistry.ExecuteFeedback] = func(context.Context, *models.Job) error { return nil }
 
 	require.True(t, worker.processNextJobIfAvailable(t.Context()))
 
@@ -124,7 +124,7 @@ func TestJobPastItsDeadlineReleasesTheLaneAndItsLease(t *testing.T) {
 		t.Fatal("the heartbeat still renews the lease of a job past its deadline")
 	default:
 	}
-	insertDueJob(t, db, "next-job", jobregistry.TypeWorkflowRun)
+	insertDueJob(t, db, "next-job", jobregistry.TypeFeedbackDelivery)
 	require.True(t, worker.processNextJobIfAvailable(t.Context()), "the lane claims the next job")
 	require.Equal(t, jobStatusCompleted, loadJob(t, db, "next-job").Status)
 

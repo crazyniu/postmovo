@@ -94,7 +94,6 @@ OpenPost saves the error type, status, safe error code, next retry time, and the
 ## Instagram
 
 - Instagram requires a Business or Creator account. Direct Instagram Login does not need a Facebook Page; Facebook Login requires a linked Page.
-- Reading Instagram conversations requires a direct Instagram Login connection with `instagram_business_basic` and `instagram_business_manage_messages`. PostMovo does not request message permissions through Facebook Login. Enable Direct messages for the connected account; the person must message it first.
 - `facebook account has no connected instagram business accounts` means the authenticated Meta user has no eligible Page-backed Instagram account, lacks full control of the Page, or the app lacks required scopes. Business Portfolio Pages require `business_management` for discovery.
 - Facebook Login publishing requires `instagram_basic`, `instagram_content_publish`, and Page scopes. Direct Instagram Login uses `instagram_business_basic` and `instagram_business_content_publish`. Both methods need Meta approval for the intended users.
 - `100/33` means Meta cannot access the requested object or operation, which can involve permissions or object availability. Check Instagram before retrying a failed delivery. If the post is already live, do not publish it again.

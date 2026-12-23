@@ -6,22 +6,11 @@ import { openPostWorkspaceKey } from "./keys";
 import { liveQueryStaleTime, openPostQueryPolicy, queryStaleTime } from "./policies";
 
 export type EngagementPage = components["schemas"]["EngagementPage"];
-export type ConversationPage = components["schemas"]["ConversationPage"];
 export type EngagementDetail = components["schemas"]["EngagementDetail"];
 export type InboxSummary = components["schemas"]["InboxSummary"];
-export type MessagePage = components["schemas"]["MessagePage"];
 export type InboxPublication = components["schemas"]["PublicationResponse"];
 
 export type EngagementKind = "comment" | "mention" | "review";
-
-export function isReplyWindowClosed(
-  required: boolean | undefined,
-  expiresAt: string | undefined,
-  now: number,
-): boolean {
-  const expiry = expiresAt ? Date.parse(expiresAt) : NaN;
-  return Number.isNaN(expiry) ? required === true : expiry <= now;
-}
 
 export type CommentTriageFilter =
   | "needs_reply"
@@ -39,19 +28,6 @@ export interface EngagementFilters {
   readonly unreadOnly?: boolean;
   readonly followUpOnly?: boolean;
   readonly archived?: boolean;
-  readonly limit?: number;
-}
-
-export interface ConversationFilters {
-  readonly search?: string;
-  readonly unreadOnly?: boolean;
-  readonly platform?: string;
-  readonly accountId?: string;
-  readonly archived?: boolean;
-  readonly limit?: number;
-}
-
-export interface MessageFilters {
   readonly limit?: number;
 }
 
@@ -77,19 +53,6 @@ export interface InboxQueryAPI {
     cursor: string,
     signal: AbortSignal,
   ): Promise<EngagementPage>;
-  listConversations(
-    workspaceId: string,
-    filters: NormalizedConversationFilters,
-    cursor: string,
-    signal: AbortSignal,
-  ): Promise<ConversationPage>;
-  listMessages(
-    workspaceId: string,
-    conversationId: string,
-    filters: NormalizedMessageFilters,
-    cursor: string,
-    signal: AbortSignal,
-  ): Promise<MessagePage>;
   listPublications(
     workspaceId: string,
     filters: NormalizedInboxPublicationSearch,
@@ -105,25 +68,6 @@ export const inboxQueryKeys = {
   engagementRoot: (workspaceId: string) => openPostWorkspaceKey(workspaceId, "engagement"),
   engagement: (workspaceId: string, filters: EngagementFilters) =>
     openPostWorkspaceKey(workspaceId, "engagement", normalizeEngagementFilters(filters)),
-  conversationsRoot: (workspaceId: string) =>
-    openPostWorkspaceKey(workspaceId, "messages", "conversations"),
-  conversations: (workspaceId: string, filters: ConversationFilters) =>
-    openPostWorkspaceKey(
-      workspaceId,
-      "messages",
-      "conversations",
-      normalizeConversationFilters(filters),
-    ),
-  messagesRoot: (workspaceId: string, conversationId: string) =>
-    openPostWorkspaceKey(workspaceId, "messages", "conversation", conversationId),
-  messages: (workspaceId: string, conversationId: string, filters: MessageFilters) =>
-    openPostWorkspaceKey(
-      workspaceId,
-      "messages",
-      "conversation",
-      conversationId,
-      normalizeMessageFilters(filters),
-    ),
   publicationSearch: (workspaceId: string, filters: InboxPublicationSearch) =>
     openPostWorkspaceKey(
       workspaceId,
@@ -150,45 +94,6 @@ export function engagementQueryOptions(
     queryFn: ({ pageParam, signal }: QueryFunctionContext<typeof queryKey, string>) =>
       api.listEngagement(workspaceId, normalized, pageParam, signal),
     getNextPageParam: (lastPage: EngagementPage) => lastPage.next_cursor || undefined,
-  };
-}
-
-export function conversationsQueryOptions(
-  api: Pick<InboxQueryAPI, "listConversations">,
-  workspaceId: string,
-  filters: ConversationFilters,
-) {
-  const normalized = normalizeConversationFilters(filters);
-  const queryKey = inboxQueryKeys.conversations(workspaceId, normalized);
-  return {
-    ...openPostQueryPolicy(liveQueryStaleTime),
-    queryKey,
-    enabled: Boolean(workspaceId),
-    initialPageParam: "",
-    refetchOnWindowFocus: true,
-    queryFn: ({ pageParam, signal }: QueryFunctionContext<typeof queryKey, string>) =>
-      api.listConversations(workspaceId, normalized, pageParam, signal),
-    getNextPageParam: (lastPage: ConversationPage) => lastPage.next_cursor || undefined,
-  };
-}
-
-export function messagesQueryOptions(
-  api: Pick<InboxQueryAPI, "listMessages">,
-  workspaceId: string,
-  conversationId: string,
-  filters: MessageFilters,
-) {
-  const normalized = normalizeMessageFilters(filters);
-  const queryKey = inboxQueryKeys.messages(workspaceId, conversationId, normalized);
-  return {
-    ...openPostQueryPolicy(liveQueryStaleTime),
-    queryKey,
-    enabled: Boolean(workspaceId && conversationId),
-    initialPageParam: "",
-    refetchOnWindowFocus: true,
-    queryFn: ({ pageParam, signal }: QueryFunctionContext<typeof queryKey, string>) =>
-      api.listMessages(workspaceId, conversationId, normalized, pageParam, signal),
-    getNextPageParam: (lastPage: MessagePage) => lastPage.next_cursor || undefined,
   };
 }
 
@@ -222,8 +127,6 @@ export function inboxPublicationsQueryOptions(
 }
 
 export type NormalizedEngagementFilters = ReturnType<typeof normalizeEngagementFilters>;
-export type NormalizedConversationFilters = ReturnType<typeof normalizeConversationFilters>;
-export type NormalizedMessageFilters = ReturnType<typeof normalizeMessageFilters>;
 export type NormalizedInboxPublicationSearch = ReturnType<typeof normalizeInboxPublicationSearch>;
 
 export function normalizeEngagementFilters(filters: EngagementFilters) {
@@ -239,21 +142,6 @@ export function normalizeEngagementFilters(filters: EngagementFilters) {
     archived: filters.archived ?? false,
     limit: filters.limit ?? 100,
   } as const;
-}
-
-export function normalizeConversationFilters(filters: ConversationFilters) {
-  return {
-    search: filters.search?.trim() ?? "",
-    unreadOnly: filters.unreadOnly ?? false,
-    platform: filters.platform?.trim() ?? "",
-    accountId: filters.accountId?.trim() ?? "",
-    archived: filters.archived ?? false,
-    limit: filters.limit ?? 100,
-  } as const;
-}
-
-export function normalizeMessageFilters(filters: MessageFilters) {
-  return { limit: filters.limit ?? 200 } as const;
 }
 
 export function normalizeInboxPublicationSearch(filters: InboxPublicationSearch) {

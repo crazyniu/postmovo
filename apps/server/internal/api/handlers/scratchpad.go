@@ -149,7 +149,7 @@ func (h *PublicationHandler) createScratchpadDraft(ctx context.Context, userID, 
 		if current.Revision != expectedRevision || current.DraftText != text {
 			return "", scratchpad.ErrConflict
 		}
-		post := publicationModelFromCreate(prepared.input, userID, publicationCreationSource(ctx, userID), prepared.repostOverrideJSON, prepared.now)
+		post := publicationModelFromCreate(prepared.input, userID, publicationCreationSource(ctx, userID), prepared.now)
 		_, err = command.persistCreateTx(ctx, tx, post, prepared)
 		return post.ID, err
 	})

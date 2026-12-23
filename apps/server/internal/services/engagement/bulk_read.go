@@ -48,7 +48,7 @@ func recordEngagementStateChanges(ctx context.Context, tx bun.Tx, actor Actor, w
 	events := make([]inboxchanges.Change, len(items))
 	ids := make([]string, len(items))
 	for i, item := range items {
-		events[i] = inboxchanges.Change{Kind: "engagement", EngagementID: item.ID, Deleted: !item.DeletedAt.IsZero()}
+		events[i] = inboxchanges.Change{EngagementID: item.ID, Deleted: !item.DeletedAt.IsZero()}
 		ids[i] = item.ID
 	}
 	if err := inboxchanges.Append(ctx, tx, workspaceID, events...); err != nil {

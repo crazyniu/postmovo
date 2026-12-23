@@ -62,7 +62,7 @@ Browser runtime configuration and SDK loading use bounded retries. Native config
 
 Server errors include committed Huma 5xx responses and terminal worker failures, including failures whose database status update also fails. `api mutation completed` measures accepted or rejected REST write responses by route template and status class. A successful HTTP response is not evidence that a background job or publication succeeded.
 
-Video project creation and export outcomes, documentation search result counts and successful code copies, accepted AI builds, and terminal Workflow runs have explicit events. Search text, generated content, and authored Workflow definitions stay out of telemetry.
+Video project creation and export outcomes, documentation search result counts and successful code copies, and accepted AI builds have explicit events. Search text and generated content stay out of telemetry.
 
 ## App and backend configuration
 

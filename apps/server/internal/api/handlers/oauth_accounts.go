@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"log"
 	"net/http"
 	"slices"
@@ -17,7 +16,6 @@ import (
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/platform"
 	"github.com/openpost/backend/internal/services/accountavatar"
-	"github.com/openpost/backend/internal/services/accountfeatures"
 	"github.com/openpost/backend/internal/services/mediastore"
 	"github.com/openpost/backend/internal/services/organizationguard"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
@@ -52,8 +50,7 @@ func (h *OAuthHandler) ListAccounts(api huma.API) {
 			})
 		}
 		grantCounts := countGrantDestinations(accounts)
-		supported, enabled := h.resolveListMessaging(ctx, input.WorkspaceID, userID, accounts)
-		response := buildListResponses(accounts, grantCounts, supported, enabled, h.disableLinkedInThreadReplies)
+		response := buildListResponses(accounts, grantCounts, h.disableLinkedInThreadReplies)
 		if h.connectorStore != nil {
 			var bindings []models.ProviderAccountBinding
 			if err := h.db.NewSelect().Model(&bindings).
@@ -91,42 +88,10 @@ func countGrantDestinations(accounts []models.SocialAccount) map[string]int {
 	return counts
 }
 
-func (h *OAuthHandler) resolveListMessaging(ctx context.Context, workspaceID, userID string, accounts []models.SocialAccount) (map[string]bool, map[string]bool) {
-	if h.accountFeatures == nil || len(accounts) == 0 {
-		return map[string]bool{}, map[string]bool{}
-	}
-	ids := make([]string, len(accounts))
-	for i, a := range accounts {
-		ids[i] = a.ID
-	}
-	actor := workspaceActor(ctx, userID)
-	features, err := h.accountFeatures.Read(ctx, workspaceID, actor, ids)
-	if err != nil {
-		return map[string]bool{}, map[string]bool{}
-	}
-	supported := make(map[string]bool, len(features))
-	enabled := make(map[string]bool, len(features))
-	for _, f := range features {
-		if f.Feature == accountfeatures.FeatureMessaging {
-			supported[f.SocialAccountID] = f.Supported
-			enabled[f.SocialAccountID] = f.EffectiveEnabled
-		}
-	}
-	return supported, enabled
-}
-
-func buildListResponses(accounts []models.SocialAccount, grantCounts map[string]int, supported, enabled map[string]bool, disableLinkedInReplies bool) []AccountResponse {
+func buildListResponses(accounts []models.SocialAccount, grantCounts map[string]int, disableLinkedInReplies bool) []AccountResponse {
 	response := make([]AccountResponse, len(accounts))
 	for i, acc := range accounts {
 		resp := accountResponse(acc, disableLinkedInReplies)
-		if sup, ok := supported[acc.ID]; ok {
-			resp.MessagingSupported = sup
-		}
-		if en, ok := enabled[acc.ID]; ok {
-			resp.MessagesEnabled = en
-		} else if _, ok := supported[acc.ID]; ok {
-			resp.MessagesEnabled = false
-		}
 		resp.GrantDestinationCount = max(grantCounts[acc.OAuthGrantID], 1)
 		resp.SharedGrant = resp.GrantDestinationCount > 1
 		response[i] = resp
@@ -152,9 +117,6 @@ func (h *OAuthHandler) UpdateAccount(api huma.API) {
 		if err != nil {
 			return nil, err
 		}
-		if err := h.handleUpdateMessaging(ctx, account, input.Body.MessagesEnabled); err != nil {
-			return nil, err
-		}
 		if err := h.ensureSlugAvailable(ctx, account.WorkspaceID, account.ID, slug); err != nil {
 			return nil, err
 		}
@@ -166,7 +128,6 @@ func (h *OAuthHandler) UpdateAccount(api huma.API) {
 			return nil, err
 		}
 		resp := accountResponse(updated, h.disableLinkedInThreadReplies)
-		resp = h.enrichResponseMessaging(ctx, updated, middleware.GetUserID(ctx), resp)
 		return &UpdateAccountOutput{Body: resp}, nil
 	})
 }
@@ -214,7 +175,6 @@ func (h *OAuthHandler) RefreshAccountMetadata(api huma.API) {
 			return nil, err
 		}
 		resp := accountResponse(updated, h.disableLinkedInThreadReplies)
-		resp = h.enrichResponseMessaging(ctx, updated, middleware.GetUserID(ctx), resp)
 		return &RefreshAccountMetadataOutput{Body: resp}, nil
 	})
 }
@@ -344,59 +304,6 @@ func validateAccountSlug(slug string) error {
 	return nil
 }
 
-func (h *OAuthHandler) handleUpdateMessaging(ctx context.Context, account models.SocialAccount, messagesEnabled *bool) error {
-	if messagesEnabled == nil {
-		return nil
-	}
-	if h.accountFeatures != nil {
-		return h.handleFeatureMessagingUpdate(ctx, account, *messagesEnabled)
-	}
-	return h.handleLegacyMessagingUpdate(ctx, account, *messagesEnabled)
-}
-
-func (h *OAuthHandler) handleFeatureMessagingUpdate(ctx context.Context, account models.SocialAccount, enabled bool) error {
-	actor := workspaceActor(ctx, middleware.GetUserID(ctx))
-	features, err := h.accountFeatures.Read(ctx, account.WorkspaceID, actor, []string{account.ID})
-	if err != nil {
-		return huma.Error500InternalServerError("failed to resolve feature support")
-	}
-	supported := false
-	for _, f := range features {
-		if f.Feature == accountfeatures.FeatureMessaging {
-			supported = f.Supported
-		}
-	}
-	if enabled && !supported {
-		return huma.Error400BadRequest("This network does not support messages in PostMovo. Use its own app to read and reply.")
-	}
-	if _, err := h.accountFeatures.BatchSave(ctx, account.WorkspaceID, actor, []accountfeatures.ChoiceInput{{
-		AccountID: account.ID,
-		Feature:   accountfeatures.FeatureMessaging,
-		Enabled:   enabled,
-		Source:    "legacy_patch",
-	}}); err != nil {
-		return huma.Error400BadRequest(err.Error())
-	}
-	return nil
-}
-
-func (h *OAuthHandler) handleLegacyMessagingUpdate(ctx context.Context, account models.SocialAccount, enabled bool) error {
-	capabilityState := map[string]string{}
-	_ = json.Unmarshal([]byte(account.CapabilityState), &capabilityState)
-	if capabilityState == nil {
-		capabilityState = map[string]string{}
-	}
-	if enabled && !accountMessagingSupported(account.Platform) {
-		return huma.Error400BadRequest("This network does not support messages in PostMovo. Use its own app to read and reply.")
-	}
-	capabilityState["messages_enabled"] = strings.TrimSpace(fmt.Sprintf("%t", enabled))
-	encoded, _ := json.Marshal(capabilityState)
-	if _, err := h.db.NewUpdate().Model((*models.SocialAccount)(nil)).Set("capability_state_json = ?", string(encoded)).Where("id = ?", account.ID).Exec(ctx); err != nil {
-		return huma.Error500InternalServerError("failed to update account")
-	}
-	return nil
-}
-
 func (h *OAuthHandler) ensureSlugAvailable(ctx context.Context, workspaceID, accountID, slug string) error {
 	var existing models.SocialAccount
 	err := h.db.NewSelect().Model(&existing).Where("workspace_id = ?", workspaceID).Where("slug = ?", slug).Where("id != ?", accountID).Where("is_active = ?", true).Scan(ctx)
@@ -426,24 +333,6 @@ func (h *OAuthHandler) fetchUpdatedAccount(ctx context.Context, accountID string
 		return account, huma.Error500InternalServerError("failed to fetch account")
 	}
 	return account, nil
-}
-
-func (h *OAuthHandler) enrichResponseMessaging(ctx context.Context, account models.SocialAccount, userID string, resp AccountResponse) AccountResponse {
-	if h.accountFeatures == nil {
-		return resp
-	}
-	actor := workspaceActor(ctx, userID)
-	features, err := h.accountFeatures.Read(ctx, account.WorkspaceID, actor, []string{account.ID})
-	if err != nil {
-		return resp
-	}
-	for _, f := range features {
-		if f.Feature == accountfeatures.FeatureMessaging {
-			resp.MessagingSupported = f.Supported
-			resp.MessagesEnabled = f.EffectiveEnabled
-		}
-	}
-	return resp
 }
 
 func (h *OAuthHandler) getAccessibleAccount(ctx context.Context, accountID, userID string) (models.SocialAccount, error) {
@@ -519,17 +408,6 @@ func accountResponse(acc models.SocialAccount, disableLinkedInThreadReplies bool
 		ThreadRepliesSupported: threadRepliesSupported,
 		AccountKind:            accountKind,
 		FediverseSoftware:      fediverseSoftware,
-		MessagingSupported:     backend == "" && accountMessagingSupported(acc.Platform),
-		MessagesEnabled:        capabilityState["messages_enabled"] == "true",
 		GrantDestinationCount:  1,
-	}
-}
-
-func accountMessagingSupported(provider string) bool {
-	switch provider {
-	case "x", "bluesky", "mastodon", "facebook", "instagram":
-		return true
-	default:
-		return false
 	}
 }

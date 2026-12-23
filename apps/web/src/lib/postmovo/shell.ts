@@ -80,15 +80,12 @@ export type OptionalArea = {
 // features live inside settings or the composer.
 const optionalAreaPages: OptionalArea[] = [
 	{ id: 'studio', href: '/prompts', icon: 'editors', label: () => m.nav_studio() },
-	{ id: 'automations', href: '/workflows', icon: 'repeat', label: () => m.nav_automations() },
-	{ id: 'messages', href: '/inbox/messages', icon: 'mail', label: () => m.common_messages() },
 	{
 		id: 'links',
 		href: '/analytics/links',
 		icon: 'link',
 		label: () => m.compose_ai_context_links()
 	},
-	{ id: 'grow', href: '/grow', icon: 'growth', label: () => m.account_setup_feature_grow_label() },
 	{
 		id: 'media_library',
 		href: '/media',
@@ -136,9 +133,6 @@ export function suggestedChannelPlatforms(
 // Routes of each area OPENPOST_ADMIN_ONLY_FEATURES can hide, matched by prefix.
 const hiddenAreaRoutes = new Map<string, readonly string[]>([
 	['studio', ['/prompts', '/voice-profiles']],
-	['automations', ['/workflows', '/automations']],
-	['messages', ['/inbox/messages']],
-	['grow', ['/grow']],
 	['links', ['/analytics/links']],
 	['media_library', ['/media']],
 	['public_profiles', ['/u']]
@@ -169,8 +163,8 @@ const replacedRoutes = new Map<string, string>([
 	['/accounts', '/settings?tab=channels']
 ]);
 // Addresses of upstream pages that PostMovo removed, and where an old bookmark
-// lands instead of a missing page: Studio's editors on Publish, themes on the
-// light and dark switch.
+// lands instead of a missing page: Studio's editors, Automations and Grow on
+// Publish, direct messages on Community, themes on the light and dark switch.
 const removedRoutes = new Map<string, string>([
 	['/studio', '/publications'],
 	['/image-editor', '/publications'],
@@ -178,6 +172,10 @@ const removedRoutes = new Map<string, string>([
 	['/quick-cut', '/publications'],
 	['/record', '/publications'],
 	['/templates', '/publications'],
+	['/workflows', '/publications'],
+	['/automations', '/publications'],
+	['/grow', '/publications'],
+	['/inbox/messages', communityPath],
 	['/themes', '/settings?tab=preferences']
 ]);
 export function removedRoutePath(pathname: string): string | null {
@@ -194,7 +192,6 @@ export function replacedRoutePath(pathname: string, hidden: readonly string[]): 
 // customer Buffer's pages in place of upstream's.
 const moreMenuAreas = new Map<string, string>([
 	['studio', 'studio'],
-	['workflows', 'automations'],
 	['links', 'links'],
 	['media', 'media_library']
 ]);

@@ -102,14 +102,6 @@ func stubBlueskyResolution(t *testing.T, responses map[string]string, calls *int
 	blueskyPDSClientOverride = httpClient
 }
 
-func blueskyDIDDocument(did, handle, endpoint string) string {
-	alsoKnownAs := ""
-	if handle != "" {
-		alsoKnownAs = `,"alsoKnownAs":["at://` + handle + `"]`
-	}
-	return `{"id":"` + did + `"` + alsoKnownAs + `,"service":[{"id":"#atproto_pds","type":"AtprotoPersonalDataServer","serviceEndpoint":"` + endpoint + `"}]}`
-}
-
 func TestResolvedBlueskyAdapterRevalidatesPDSBeforeSendingCredentials(t *testing.T) {
 	stubBlueskyResolution(t, nil, nil)
 	blueskyPDSDNSResolver = resolverFunc(func(_ context.Context, _ string) ([]net.IPAddr, error) {
@@ -157,9 +149,7 @@ func TestResolveBlueskyComposerReferencesUsesCompleteHandlesAndByteFacets(t *tes
 	requireFacet(t, facets, 41, 61, "app.bsky.richtext.facet#mention", "did", mentions["anielde.bsky.social"])
 }
 
-// The adapter reached through a bluesky:<pds> key must build content identities
-// on the same base the account stores, or discovery cannot match its renditions.
-func TestBlueskyUnrepostOnlyIgnoresMissingRecord(t *testing.T) {
+func TestBlueskyPostDeletionOnlyIgnoresMissingRecord(t *testing.T) {
 	originalClient := httpClient
 	defer func() { httpClient = originalClient }()
 
@@ -181,9 +171,7 @@ func TestBlueskyUnrepostOnlyIgnoresMissingRecord(t *testing.T) {
 				return &http.Response{StatusCode: test.status, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(test.body)), Request: req}, nil
 			})}
 			adapter := NewBlueskyAdapter(BlueskyDefaultPDSURL)
-			err := adapter.Unrepost(t.Context(), "token", "did:plc:target", UnrepostRequest{
-				RepostExternalID: `{"uri":"at://did:plc:target/app.bsky.feed.repost/record-key","cid":"cid"}`,
-			})
+			err := adapter.DeletePublishedPost(t.Context(), "token", "did:plc:target", `{"uri":"at://did:plc:target/app.bsky.feed.post/record-key","cid":"cid"}`)
 			require.Equal(t, 1, requests)
 			if test.wantErr {
 				require.Error(t, err)

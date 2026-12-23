@@ -555,9 +555,6 @@ it('lets a workspace admin inspect a Zernio account without disconnecting it', a
 it('keeps individual Zernio disconnect separate from key removal and native settings', async () => {
 	const { get, remove, actions } = await renderZernioAccount(true, 'x');
 	await actions.click();
-	await expect
-		.element(page.getByRole('menuitem', { name: 'Manage X messaging' }))
-		.not.toBeInTheDocument();
 	await page.getByRole('menuitem', { name: 'Account details' }).click();
 	const drawer = page.getByTestId('account-settings-drawer');
 	await expect.element(drawer).toBeVisible();

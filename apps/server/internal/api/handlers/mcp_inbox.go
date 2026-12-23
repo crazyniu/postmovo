@@ -90,7 +90,7 @@ func (h *MCPHandler) callInboxTool(ctx context.Context, userID, name string, arg
 }
 
 func (h *MCPHandler) executeInboxTool(ctx context.Context, name string, input mcpInboxInput) (any, error) {
-	handler := NewEngagementMessagingHandler(h.auth, nil, h.engagement)
+	handler := NewEngagementHandler(h.auth, h.engagement)
 	archived := input.Archived != nil && *input.Archived
 	switch name {
 	case mcpToolInboxList:

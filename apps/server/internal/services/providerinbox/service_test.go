@@ -5,35 +5,41 @@ import (
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
-	"time"
 
+	"github.com/openpost/backend/internal/jobregistry"
 	"github.com/openpost/backend/internal/models"
 	servicecrypto "github.com/openpost/backend/internal/services/crypto"
 	"github.com/openpost/backend/internal/testdb"
 	"github.com/stretchr/testify/require"
 )
 
-func inboxTestService(t *testing.T) (*Service, MetaApp) {
+func inboxTestService(t *testing.T) (*Service, MetaApp, *[]string) {
 	t.Helper()
 	db := testdb.New(t)
 	var err error
 	ctx := t.Context()
 	_, err = db.NewInsert().Model(&models.Workspace{ID: "ws", Name: "Inbox"}).Exec(ctx)
 	require.NoError(t, err)
-	_, err = db.NewInsert().Model(&models.OAuthGrant{ID: "grant", WorkspaceID: "ws", Provider: "instagram", ProviderProjectID: "ig-client", ValidationStatus: "valid", GrantedScopes: "instagram_business_basic,instagram_business_manage_messages", AccessTokenEnc: []byte("cipher")}).Exec(ctx)
+	_, err = db.NewInsert().Model(&models.OAuthGrant{ID: "grant", WorkspaceID: "ws", Provider: "instagram", ProviderProjectID: "ig-client", ValidationStatus: "valid", GrantedScopes: "instagram_business_basic,instagram_business_manage_comments", AccessTokenEnc: []byte("cipher")}).Exec(ctx)
 	require.NoError(t, err)
 	_, err = db.NewInsert().Model(&models.SocialAccount{ID: "account", WorkspaceID: "ws", Slug: "instagram", Platform: "instagram", AccountID: "ig-self", OAuthGrantID: "grant", AccessTokenEnc: []byte("cipher"), IsActive: true, CapabilityState: `{"connection_type":"instagram_login"}`}).Exec(ctx)
 	require.NoError(t, err)
-	service := NewService(db, servicecrypto.NewTokenEncryptor("test-key"))
-	service.SetReceiptScheduler(func(context.Context) error { return nil })
-	return service, MetaApp{ID: "ig-app", ClientID: "ig-client", Platform: "instagram", ConnectionMode: "instagram_login", AppSecret: "app-secret", VerifyToken: "verify-secret"}
+	refreshed := &[]string{}
+	service := NewService(db, servicecrypto.NewTokenEncryptor("test-key"), func(_ context.Context, accountID string, change json.RawMessage) error {
+		*refreshed = append(*refreshed, accountID+" "+string(change))
+		return nil
+	})
+	return service, MetaApp{ID: "ig-app", ClientID: "ig-client", Platform: "instagram", ConnectionMode: "instagram_login", AppSecret: "app-secret", VerifyToken: "verify-secret"}, refreshed
 }
 
-const inboundMetaBody = `{"object":"instagram","entry":[{"id":"ig-self","messaging":[{"sender":{"id":"alice"},"recipient":{"id":"ig-self"},"timestamp":1792490400000,"message":{"mid":"mid-1","text":"private message"}}]}]}`
+const commentChange = `{"field":"comments","value":{"id":"comment-1","text":"a comment","media":{"id":"media-1"}}}`
+
+const inboundMetaBody = `{"object":"instagram","entry":[{"id":"ig-self","changes":[` + commentChange + `]}]}`
 
 func signedRequest(body, secret string) *http.Request {
 	r := httptest.NewRequestWithContext(context.Background(), http.MethodPost, "https://openpost.test/provider-inbox/ig-app", strings.NewReader(body))
@@ -44,7 +50,7 @@ func signedRequest(body, secret string) *http.Request {
 }
 
 func TestMetaIntakeRejectsBadSignatureForeignAppAndWrongLoginMode(t *testing.T) {
-	s, app := inboxTestService(t)
+	s, app, _ := inboxTestService(t)
 	malformed := httptest.NewRecorder()
 	s.MetaHandler(app).ServeHTTP(malformed, signedRequest(`not-json`, app.AppSecret))
 	require.Equal(t, http.StatusBadRequest, malformed.Code)
@@ -68,7 +74,7 @@ func TestMetaIntakeRejectsBadSignatureForeignAppAndWrongLoginMode(t *testing.T) 
 }
 
 func TestMetaIntakeDoesNotAcknowledgeFailedPersistence(t *testing.T) {
-	s, app := inboxTestService(t)
+	s, app, _ := inboxTestService(t)
 	_, err := s.db.ExecContext(t.Context(), "DROP TABLE provider_inbox_receipts")
 	require.NoError(t, err)
 	response := httptest.NewRecorder()
@@ -76,71 +82,38 @@ func TestMetaIntakeDoesNotAcknowledgeFailedPersistence(t *testing.T) {
 	require.Equal(t, http.StatusServiceUnavailable, response.Code)
 }
 
+func TestMetaCommentIsStoredOnceAndRefreshedByTheDrainJob(t *testing.T) {
+	s, app, refreshed := inboxTestService(t)
+	for range 2 {
+		response := httptest.NewRecorder()
+		s.MetaHandler(app).ServeHTTP(response, signedRequest(inboundMetaBody, app.AppSecret))
+		require.Equal(t, http.StatusOK, response.Code)
+	}
+	// A direct message in the same callback is acknowledged and not stored.
+	response := httptest.NewRecorder()
+	s.MetaHandler(app).ServeHTTP(response, signedRequest(`{"object":"instagram","entry":[{"id":"ig-self","messaging":[{"message":{"mid":"mid-1","text":"private message"}}]}]}`, app.AppSecret))
+	require.Equal(t, http.StatusOK, response.Code)
+	receipts, err := s.db.NewSelect().Model((*receipt)(nil)).Count(t.Context())
+	require.NoError(t, err)
+	require.EqualValues(t, 1, receipts)
+
+	var jobs []models.Job
+	require.NoError(t, s.db.NewSelect().Model(&jobs).Where("type = ?", jobregistry.TypeProviderInboxDrain).Scan(t.Context()))
+	require.Len(t, jobs, 1, "callbacks share one drain job")
+	require.NoError(t, s.HandleJob(t.Context(), jobs[0].Payload))
+	require.Len(t, *refreshed, 1)
+	require.Equal(t, "account "+commentChange, (*refreshed)[0])
+	require.NoError(t, s.HandleJob(t.Context(), jobs[0].Payload))
+	require.Len(t, *refreshed, 1, "an acknowledged receipt is not applied again")
+}
+
 func TestMetaReceiptCannotCrossReplacementGrant(t *testing.T) {
-	s, app := inboxTestService(t)
+	s, app, refreshed := inboxTestService(t)
 	response := httptest.NewRecorder()
 	s.MetaHandler(app).ServeHTTP(response, signedRequest(inboundMetaBody, app.AppSecret))
 	require.Equal(t, http.StatusOK, response.Code)
 	_, err := s.db.NewUpdate().Model((*models.SocialAccount)(nil)).Set("oauth_grant_id = ''").Where("id = 'account'").Exec(t.Context())
 	require.NoError(t, err)
-	calls := 0
-	_, err = s.ProcessPending(t.Context(), 10, func(context.Context, Event) error { calls++; return nil })
-	require.NoError(t, err)
-	require.Zero(t, calls)
-}
-
-func TestTransportLeaseHasSingleOwnerAndReleasesOnCancellation(t *testing.T) {
-	s, _ := inboxTestService(t)
-	ctx, cancel := context.WithCancel(t.Context())
-	defer cancel()
-	entered := make(chan struct{})
-	stopped := make(chan error, 1)
-	eligible := func(context.Context) (bool, error) { return true, nil }
-	go func() {
-		stopped <- s.RunLeasedStream(ctx, "account", eligible, func(ctx context.Context) error { close(entered); <-ctx.Done(); return ctx.Err() })
-	}()
-	select {
-	case <-entered:
-	case err := <-stopped:
-		t.Fatalf("stream setup failed: %v", err)
-	case <-time.After(3 * time.Second):
-		t.Fatal("stream did not start")
-	}
-	calls := 0
-	require.NoError(t, s.RunLeasedStream(t.Context(), "account", eligible, func(context.Context) error { calls++; return nil }))
-	require.Zero(t, calls)
-	cancel()
-	select {
-	case err := <-stopped:
-		require.ErrorIs(t, err, context.Canceled)
-	case <-time.After(3 * time.Second):
-		t.Fatal("stream did not stop")
-	}
-	var leases []transportLease
-	require.NoError(t, s.db.NewSelect().Model(&leases).Scan(t.Context()))
-	require.Empty(t, leases)
-}
-
-func TestTransportLeaseDeadlineCancelsIndependentlyOfRenewal(t *testing.T) {
-	for _, renewEarly := range []bool{false, true} {
-		t.Run(map[bool]string{false: "expires", true: "renewal updates deadline"}[renewEarly], func(t *testing.T) {
-			deadline := time.Now().Add(25 * time.Millisecond)
-			if renewEarly {
-				deadline = time.Now().Add(5 * time.Second)
-			}
-			ctx, cancel, renew := transportLeaseContext(t.Context(), deadline)
-			defer cancel()
-			if renewEarly {
-				renew(time.Now().Add(25 * time.Millisecond))
-			}
-			// No monitor or database callback has to return for the upstream context
-			// to stop. A stalled renewal cannot keep an expired owner consuming.
-			select {
-			case <-ctx.Done():
-				require.NoError(t, t.Context().Err())
-			case <-time.After(time.Second):
-				t.Fatal("lease deadline did not cancel the stream")
-			}
-		})
-	}
+	require.NoError(t, s.HandleJob(t.Context(), "{}"))
+	require.Empty(t, *refreshed)
 }

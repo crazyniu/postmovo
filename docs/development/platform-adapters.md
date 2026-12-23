@@ -21,7 +21,6 @@ Publishing uses the base `platform.Adapter`. Other features use optional interfa
 
 - `AnalyticsAdapter` reads account and post results.
 - `CommentAdapter` and `EngagementAdapter` read and manage comments.
-- `MessagingAdapter` reads account inboxes after a workspace editor turns sync on.
 - `AccountSelectionAdapter` lets a user choose a Page, Instagram account, or YouTube channel after OAuth.
 - `AuthorizationGrantDescriber` identifies the non-secret provider project and execution mode that issued a credential.
 

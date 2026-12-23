@@ -22,7 +22,7 @@ func journalDB(t *testing.T, _ bool) *bun.DB {
 	return db
 }
 func appendChange(ctx context.Context, db bun.IDB, id string) error {
-	return inboxchanges.Append(ctx, db, "w", inboxchanges.Change{Kind: "message", ConversationID: "c", MessageID: id})
+	return inboxchanges.Append(ctx, db, "w", inboxchanges.Change{EngagementID: id})
 }
 
 func TestJournalRollbackBatchReplayAndWorkspaceFence(t *testing.T) {
@@ -37,18 +37,18 @@ func TestJournalRollbackBatchReplayAndWorkspaceFence(t *testing.T) {
 	}), rejected)
 	changes := make([]inboxchanges.Change, 201)
 	for i := range changes {
-		changes[i] = inboxchanges.Change{Kind: "message", ConversationID: "c", MessageID: fmt.Sprint(i)}
+		changes[i] = inboxchanges.Change{EngagementID: fmt.Sprint(i)}
 	}
 	require.NoError(t, db.RunInTx(ctx, nil, func(ctx context.Context, tx bun.Tx) error { return inboxchanges.Append(ctx, tx, "w", changes...) }))
 	page, err := inboxchanges.Read(ctx, db, "w", start.Cursor)
 	require.NoError(t, err)
 	require.Len(t, page.Changes, 200)
 	require.Equal(t, int64(1), page.Changes[0].Revision)
-	require.Equal(t, "0", page.Changes[0].MessageID)
+	require.Equal(t, "0", page.Changes[0].EngagementID)
 	tail, err := inboxchanges.Read(ctx, db, "w", page.Cursor)
 	require.NoError(t, err)
 	require.Len(t, tail.Changes, 1)
-	require.Equal(t, "200", tail.Changes[0].MessageID)
+	require.Equal(t, "200", tail.Changes[0].EngagementID)
 	_, err = inboxchanges.Read(ctx, db, "other", tail.Cursor)
 	require.ErrorIs(t, err, inboxchanges.ErrInvalidCursor)
 }
@@ -80,8 +80,8 @@ func TestJournalPostgresCannotSkipLateCommit(t *testing.T) {
 	page, err := inboxchanges.Read(ctx, db, "w", start.Cursor)
 	require.NoError(t, err)
 	require.Len(t, page.Changes, 2)
-	require.Equal(t, "slow", page.Changes[0].MessageID)
-	require.Equal(t, "fast", page.Changes[1].MessageID)
+	require.Equal(t, "slow", page.Changes[0].EngagementID)
+	require.Equal(t, "fast", page.Changes[1].EngagementID)
 }
 
 func journalFixtures(t *testing.T, db *bun.DB) {
@@ -161,7 +161,7 @@ func TestWaitSeesChangeMissedWhileListenerWasDisconnected(t *testing.T) {
 	case result := <-done:
 		require.NoError(t, result.err)
 		require.Len(t, result.page.Changes, 1)
-		require.Equal(t, "missed", result.page.Changes[0].MessageID)
+		require.Equal(t, "missed", result.page.Changes[0].EngagementID)
 		require.Less(t, result.elapsed, 5*time.Second)
 	case <-time.After(10 * time.Second):
 		t.Fatal("wait did not see the change after the listener reconnected")

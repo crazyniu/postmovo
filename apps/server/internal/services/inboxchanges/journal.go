@@ -7,7 +7,6 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"strconv"
 	"strings"
 	"time"
@@ -25,13 +24,14 @@ const safetyRecheck = 15 * time.Second
 
 var ErrInvalidCursor = errors.New("invalid inbox cursor")
 
+// changeKind is the stored kind of a comment change.
+const changeKind = "engagement"
+
 type Change struct {
-	Revision       int64  `json:"revision"`
-	Kind           string `json:"kind" enum:"conversation,message,engagement"`
-	ConversationID string `json:"conversation_id,omitempty"`
-	MessageID      string `json:"message_id,omitempty"`
-	EngagementID   string `json:"engagement_id,omitempty"`
-	Deleted        bool   `json:"deleted,omitempty"`
+	Revision     int64  `json:"revision"`
+	Kind         string `json:"kind" enum:"engagement"`
+	EngagementID string `json:"engagement_id,omitempty"`
+	Deleted      bool   `json:"deleted,omitempty"`
 }
 type Page struct {
 	Cursor  string   `json:"cursor"`
@@ -60,10 +60,7 @@ func Append(ctx context.Context, tx bun.IDB, workspaceID string, changes ...Chan
 	}
 	first := revision - int64(len(changes)) + 1
 	for i, c := range changes {
-		if c.Kind != "conversation" && c.Kind != "message" && c.Kind != "engagement" {
-			return fmt.Errorf("invalid inbox change kind")
-		}
-		if _, err := tx.NewRaw(`INSERT INTO inbox_changes (workspace_id,revision,kind,conversation_id,message_id,engagement_id,deleted) VALUES (?,?,?,?,?,?,?)`, workspaceID, first+int64(i), c.Kind, c.ConversationID, c.MessageID, c.EngagementID, c.Deleted).Exec(ctx); err != nil {
+		if _, err := tx.NewRaw(`INSERT INTO inbox_changes (workspace_id,revision,kind,engagement_id,deleted) VALUES (?,?,?,?,?)`, workspaceID, first+int64(i), changeKind, c.EngagementID, c.Deleted).Exec(ctx); err != nil {
 			return err
 		}
 	}
@@ -106,7 +103,7 @@ func Read(ctx context.Context, db bun.IDB, workspaceID, token string) (Page, err
 	}
 	// Do not read beyond the captured committed head. Concurrent commits appear
 	// on the next read and cannot move this response's cursor past unseen rows.
-	err = db.NewRaw(`SELECT revision,kind,conversation_id,message_id,engagement_id,deleted FROM inbox_changes WHERE workspace_id = ? AND revision > ? AND revision <= ? ORDER BY revision LIMIT 200`, workspaceID, after.Revision, head).Scan(ctx, &page.Changes)
+	err = db.NewRaw(`SELECT revision,kind,engagement_id,deleted FROM inbox_changes WHERE workspace_id = ? AND kind = ? AND revision > ? AND revision <= ? ORDER BY revision LIMIT 200`, workspaceID, changeKind, after.Revision, head).Scan(ctx, &page.Changes)
 	if err != nil {
 		return page, err
 	}

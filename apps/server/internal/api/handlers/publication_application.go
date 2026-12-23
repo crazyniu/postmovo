@@ -10,7 +10,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/danielgtaylor/huma/v2"
 	"github.com/google/uuid"
 	"github.com/openpost/backend/internal/capabilities"
 	"github.com/openpost/backend/internal/idempotency"
@@ -190,7 +189,7 @@ func (commands publicationApplication) Create(
 	if err != nil {
 		return PublicationResponse{}, err
 	}
-	publication := stampCreatedWith(ctx, publicationModelFromCreate(prepared.input, userID, publicationCreationSource(ctx, userID), prepared.repostOverrideJSON, prepared.now))
+	publication := stampCreatedWith(ctx, publicationModelFromCreate(prepared.input, userID, publicationCreationSource(ctx, userID), prepared.now))
 	result, err := commands.persistCreate(ctx, publication, prepared)
 	if err != nil {
 		return PublicationResponse{}, fmt.Errorf("persist publication creation: %w", err)
@@ -212,7 +211,7 @@ func (commands publicationApplication) CreateIdempotent(
 	if err != nil {
 		return PublicationResponse{}, false, err
 	}
-	publication := stampCreatedWith(ctx, publicationModelFromCreate(prepared.input, userID, publicationCreationSource(ctx, userID), prepared.repostOverrideJSON, prepared.now))
+	publication := stampCreatedWith(ctx, publicationModelFromCreate(prepared.input, userID, publicationCreationSource(ctx, userID), prepared.now))
 	request.RequestHash, err = idempotency.Hash(prepared.input)
 	if err != nil {
 		return PublicationResponse{}, false, err
@@ -225,41 +224,6 @@ func (commands publicationApplication) CreateIdempotent(
 		return PublicationResponse{}, false, fmt.Errorf("persist idempotent publication creation: %w", err)
 	}
 	return result.Value, result.Replayed, nil
-}
-
-// CreateFromWorkflow replays the accepted draft before resolving mutable Social
-// Set defaults. A run's frozen input remains the identity across worker restarts.
-func (commands publicationApplication) CreateFromWorkflow(ctx context.Context, userID string, input CreatePublicationBody, request idempotency.Request) (PublicationResponse, error) {
-	ctx, cleanupTextCards := commands.handler.textCards.Mutation(ctx)
-	defer cleanupTextCards()
-
-	if err := requireWorkspaceLevel(ctx, commands.handler.db, input.WorkspaceID, userID, workspaceaccess.LevelEdit); err != nil {
-		return PublicationResponse{}, err
-	}
-	hash, err := idempotency.Hash(input)
-	if err != nil {
-		return PublicationResponse{}, err
-	}
-	request.RequestHash = hash
-	replay, found, err := idempotency.Replay[PublicationResponse](ctx, commands.handler.db, request)
-	if found || err != nil {
-		return replay.Value, err
-	}
-	prepared, err := commands.prepareCreate(ctx, userID, input)
-	if err != nil {
-		return PublicationResponse{}, err
-	}
-	// No one picks destinations during a run, so a draft without them would
-	// only fail later at approval or open in the composer with its defaults.
-	if len(prepared.input.Renditions) == 0 {
-		return PublicationResponse{}, huma.Error400BadRequest("Select at least one destination")
-	}
-	publication := stampCreatedWith(ctx, publicationModelFromCreate(prepared.input, userID, publicationCreationSource(ctx, userID), prepared.repostOverrideJSON, prepared.now))
-	request.ResourceID = publication.ID
-	result, err := idempotency.Execute(ctx, commands.handler.db, request, func(txCtx context.Context, tx bun.Tx) (PublicationResponse, error) {
-		return commands.persistCreateTx(txCtx, tx, publication, prepared)
-	})
-	return result.Value, err
 }
 
 // CreateFromBuild commits one ready AI build through the canonical Publication
@@ -280,7 +244,7 @@ func (commands publicationApplication) CreateFromBuild(
 	if err != nil {
 		return PublicationResponse{}, err
 	}
-	publication := stampCreatedWith(ctx, publicationModelFromCreate(prepared.input, userID, publicationCreationSource(ctx, userID), prepared.repostOverrideJSON, prepared.now))
+	publication := stampCreatedWith(ctx, publicationModelFromCreate(prepared.input, userID, publicationCreationSource(ctx, userID), prepared.now))
 	request := idempotency.Request{
 		PrincipalID: "user:" + strings.TrimSpace(userID),
 		WorkspaceID: prepared.input.WorkspaceID,
@@ -440,18 +404,6 @@ func (commands publicationApplication) prepareUpdate(
 		); err != nil {
 			return preparedPublicationUpdate{}, err
 		}
-	}
-	if input.RepostOverride != nil {
-		normalized, err := commands.handler.validateRepostOverride(
-			ctx,
-			existing.WorkspaceID,
-			userID,
-			*input.RepostOverride,
-		)
-		if err != nil {
-			return preparedPublicationUpdate{}, publicationservice.NewError(publicationservice.ErrorInvalidInput, err)
-		}
-		input.RepostOverride = &normalized
 	}
 	return preparedPublicationUpdate{
 		existing: existing, input: input, accountMap: accountMap, now: commands.now().UTC(),

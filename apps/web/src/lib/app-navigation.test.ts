@@ -50,7 +50,6 @@ const everythingButReview = [
 	'ideate',
 	'studio',
 	'media',
-	'workflows',
 	'accounts',
 	'settings'
 ];
@@ -104,8 +103,6 @@ describe('review-only approver access', () => {
 			['/', null],
 			['/calendar', null],
 			['/inbox/engagement', null],
-			['/inbox/messages', null],
-			['/grow', null],
 			['/analytics', null],
 			['/analytics/links', null],
 			['/analytics/links/clicks', null],
@@ -113,8 +110,6 @@ describe('review-only approver access', () => {
 			['/prompts', null],
 			['/voice-profiles', null],
 			['/media', null],
-			['/workflows', null],
-			['/workflows/reposts', null],
 			['/accounts', null],
 			['/settings', null],
 			['/settings', 'general'],

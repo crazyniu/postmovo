@@ -4,10 +4,6 @@
 	import { countPlatformText, countUTF8Bytes, PLATFORM_LIMITS } from '@openpost/platform-text';
 	import { page } from '$app/state';
 	import EngagementReview from '#lib/components/engagement-review.svelte';
-	import EngagementAutomation, {
-		canAutomateComment,
-		commentAutomationLink
-	} from '#lib/components/engagement-automation.svelte';
 	import { appBranding } from '#lib/app-branding.svelte.ts';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import {
@@ -147,7 +143,7 @@
 	const accounts = $derived(inboxAccountState.accounts);
 	const engagementFeatures = $derived(inboxAccountState.features);
 	const viewGuard = inboxViewGuard(() => workspaceId, engagementViewKey);
-	const refreshState = inboxRefresh('engagement', viewGuard, showToast);
+	const refreshState = inboxRefresh(viewGuard, showToast);
 	const publicationQuery = createInfiniteQuery(() =>
 		inboxPublicationsQueryOptions(inboxQueryAPI, workspaceId, {
 			search: publicationQuerySearch,
@@ -1078,13 +1074,6 @@
 					>
 						<ThemeIcon role="refresh" class="size-4" />{m.engagement_refresh()}
 					</DropdownMenu.Item>
-					<DropdownMenu.Item class="min-h-11">
-						{#snippet child({ props })}
-							<a {...props} href="/grow">
-								<ThemeIcon role="users" class="size-4" />{m.grow_find_people()}
-							</a>
-						{/snippet}
-					</DropdownMenu.Item>
 				</DropdownMenu.Content>
 			</DropdownMenu.Root>
 		</div>
@@ -1133,7 +1122,7 @@
 	{/snippet}
 
 	<div class="space-y-4">
-		<InboxUpdates {workspaceId} view="comments" viewKey={engagementViewKey()} />
+		<InboxUpdates {workspaceId} viewKey={engagementViewKey()} />
 		{#if backgroundError}
 			<InboxRetryNotice message={backgroundError} onretry={retryReads} />
 		{/if}
@@ -1490,15 +1479,6 @@
 									<ThemeIcon role="eye-off" class="size-4" />{m.common_hide()}
 								</DropdownMenu.Item>
 							{/if}
-							{#if canAutomateComment(item) && workspaceCtx.currentWorkspace?.role === 'admin'}
-								<DropdownMenu.Item class="min-h-9">
-									{#snippet child({ props })}
-										<a {...props} href={commentAutomationLink(item)}>
-											<ThemeIcon role="repeat" class="size-4" />{m.workflows_comment_automate()}
-										</a>
-									{/snippet}
-								</DropdownMenu.Item>
-							{/if}
 							{#if (item.can_delete_reply && !isDeleted) || (item.can_delete && !isDeleted)}
 								<DropdownMenu.Separator />
 							{/if}
@@ -1605,7 +1585,6 @@
 				</div>
 			{/if}
 
-			{#if item.kind === 'comment'}<EngagementAutomation {item} />{/if}
 			{#if item.kind === 'review'}
 				<EngagementReview {item} />
 				{#if item.reply_operation_state === 'active'}<p class="mt-2 text-sm text-muted-foreground">

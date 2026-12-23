@@ -132,7 +132,6 @@ type Publication struct {
 	ReviewState          string                    `json:"review_state,omitempty"`
 	ReviewID             string                    `json:"review_id,omitempty"`
 	ReviewEpoch          int64                     `json:"review_epoch,omitempty"`
-	RepostOverride       *RepostOverride           `json:"repost_override,omitempty"`
 	FailureDismissedAt   string                    `json:"failure_dismissed_at,omitempty"`
 	ScheduledAt          string                    `json:"scheduled_at,omitempty"`
 	ActualRunAt          string                    `json:"actual_run_at,omitempty"`
@@ -154,14 +153,6 @@ type PublicationSegment struct {
 	Settings    map[string]interface{} `json:"settings"`
 	URL         string                 `json:"url,omitempty"`
 	Media       []MediaSummary         `json:"media"`
-}
-
-// RepostOverride mirrors the served Override shape: the workspace rule
-// mode plus this post's custom rule, if any.
-type RepostOverride struct {
-	Mode             string         `json:"mode"`
-	Rule             map[string]any `json:"rule,omitempty"`
-	TargetAccountIDs []string       `json:"target_account_ids,omitempty"`
 }
 
 // MediaSummary mirrors the served MediaSummary shape: generated text

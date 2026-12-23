@@ -18,7 +18,7 @@ func TestPruneFinishedJobsKeepsActiveWorkAndRecentHistory(t *testing.T) {
 func testPruneFinishedJobs(t *testing.T, db *bun.DB) {
 	now := time.Date(2026, 11, 29, 12, 0, 0, 0, time.UTC)
 	day := 24 * time.Hour
-	storage, sync := jobregistry.TypeStorageDelete, jobregistry.TypeMessagesSync
+	storage, sync := jobregistry.TypeStorageDelete, jobregistry.TypeEngagementSync
 	rows := []struct {
 		id, jobType, status string
 		age                 time.Duration

@@ -129,10 +129,10 @@ func (s *Service) assessComment(ctx context.Context, payload string) error {
 		return err
 	}
 	var item models.EngagementItem
-	err := s.db.NewRaw(`SELECT e.* FROM engagement_items e
+	err := s.db.NewSelect().Model(&item).Where(`engagement_item.id IN (SELECT e.id FROM engagement_items e
  JOIN workspace_triage_settings s ON s.workspace_id=e.workspace_id
  JOIN engagement_comment_triage t ON t.workspace_id=e.workspace_id AND t.engagement_item_id=e.id
- WHERE e.workspace_id=? AND e.id=? AND t.content_fingerprint=? AND t.intent IS NULL AND `+eligibleComment, p.WorkspaceID, p.ItemID, p.Fingerprint).Scan(ctx, &item)
+ WHERE e.workspace_id=? AND e.id=? AND t.content_fingerprint=? AND t.intent IS NULL AND `+eligibleComment+`)`, p.WorkspaceID, p.ItemID, p.Fingerprint).Scan(ctx)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil
 	}

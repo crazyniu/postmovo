@@ -11,7 +11,7 @@ import (
 	"github.com/uptrace/bun"
 )
 
-// Retry eligibility is one rule for REST, MCP, CLI and Workflows: a failed
+// Retry eligibility is one rule for REST, MCP and CLI: a failed
 // destination is resent only when its delivery projection records a
 // rejection the provider says is safe to repeat.
 var (

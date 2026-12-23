@@ -95,9 +95,9 @@ func (m *MastodonAdapter) ListAccountActivity(ctx context.Context, token, accoun
 		return AccountActivityPage{}, err
 	}
 	var notifications []struct {
-		Type      string                 `json:"type"`
-		CreatedAt time.Time              `json:"created_at"`
-		Status    *mastodonMessageStatus `json:"status"`
+		Type      string          `json:"type"`
+		CreatedAt time.Time       `json:"created_at"`
+		Status    *mastodonStatus `json:"status"`
 	}
 	if err := json.Unmarshal(data, &notifications); err != nil {
 		return AccountActivityPage{}, fmt.Errorf("decode Mastodon mentions: %w", err)
@@ -193,7 +193,7 @@ func activityLinkCursor(endpoint, links string) (string, error) {
 	return "", nil
 }
 
-func isIncomingMastodonMention(kind string, status *mastodonMessageStatus, accountID string) bool {
+func isIncomingMastodonMention(kind string, status *mastodonStatus, accountID string) bool {
 	return kind == "mention" && status != nil && status.ID != "" && status.Visibility != "direct" && status.Account.ID != accountID
 }
 func mastodonMentionReplyVisibility(visibility string) bool {

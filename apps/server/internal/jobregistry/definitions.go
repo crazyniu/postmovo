@@ -20,34 +20,23 @@ const (
 	TypeAnalyticsRendition      = "analytics_rendition_sync"
 	TypeEngagementCommentTriage = "engagement_comment_triage"
 	TypeEngagementSweep         = "engagement_sweep"
-	TypeMessagingSweep          = "messaging_sweep"
 	TypeEngagementSync          = "engagement_sync"
 	TypeEngagementAccountSync   = "engagement_account_sync"
-	TypeMessagesSync            = "messages_sync"
 	TypeEngagementAction        = "engagement_action"
 	TypeEngagementReviewAction  = "engagement_review_action"
-	TypeMessageSend             = "message_send"
 	TypeNotificationEmail       = "notification_email"
 	TypeQueueReminderSweep      = "queue_reminder_sweep"
 	TypeOwnershipTransferExpiry = "organization_ownership_transfer_expiry"
-	TypeRepostSweep             = "repost_sweep"
-	TypeRepostEvaluate          = "repost_evaluate"
-	TypeRepostExecute           = "repost_execute"
 	TypeMediaAnalyze            = "media_analyze"
-	TypeGrowthDiscovery         = "growth_discovery"
-	TypeGrowthFollow            = "growth_follow"
 	TypePublicationBuild        = "publication_build"
 	TypePlanningRun             = "planning_run"
 	TypeMediaUploadVerify       = "media_upload_verify"
 	TypeBotIngress              = "bot_ingress"
+	TypeProviderInboxDrain      = "provider_inbox_drain"
 	TypeScheduledAccountCheck   = "scheduled_account_preflight"
 	TypeExternalWebhookDelivery = "external_webhook_delivery"
 	TypePostImportSync          = "post_import_sync"
 	TypeTrackedLinkSweep        = "tracked_link_sweep"
-	TypeWorkflowSweep           = "workflow_sweep"
-	TypeWorkflowPoll            = "workflow_poll"
-	TypeWorkflowRun             = "workflow_run"
-	TypeWorkflowApprovalNotice  = "workflow_approval_notice"
 	// PostMovo fork: Create › Feeds reads each followed feed hourly.
 	TypePostmovoFeedRefresh = "postmovo_feed_refresh"
 	// PostMovo fork: signed delivery to a workspace's own webhooks.
@@ -70,21 +59,18 @@ const (
 	ExecuteYouTubeProfile        ExecutionKind = "youtube_profile"
 	ExecuteAnalytics             ExecutionKind = "analytics"
 	ExecuteEngagement            ExecutionKind = "engagement"
-	ExecuteMessaging             ExecutionKind = "messaging"
 	ExecuteNotification          ExecutionKind = "notification"
 	ExecuteOrganizationOwnership ExecutionKind = "organization_ownership"
-	ExecuteRepost                ExecutionKind = "repost"
 	ExecuteVideo                 ExecutionKind = "video"
-	ExecuteGrowth                ExecutionKind = "growth"
 	ExecutePublicationBuild      ExecutionKind = "publication_build"
 	ExecutePlanningRun           ExecutionKind = "planning_run"
 	ExecuteMediaUploadVerify     ExecutionKind = "media_upload_verify"
 	ExecuteBotIngress            ExecutionKind = "bot_ingress"
+	ExecuteProviderInbox         ExecutionKind = "provider_inbox"
 	ExecuteScheduledAccountCheck ExecutionKind = "scheduled_account_preflight"
 	ExecuteExternalWebhook       ExecutionKind = "external_webhook"
 	ExecutePostImport            ExecutionKind = "post_import"
 	ExecuteTrackedLinkSweep      ExecutionKind = "tracked_link_sweep"
-	ExecuteWorkflow              ExecutionKind = "workflow"
 	ExecutePostmovoFeeds         ExecutionKind = "postmovo_feeds"
 	ExecutePostmovoWebhooks      ExecutionKind = "postmovo_webhooks"
 	ExecutePostmovoPostDelete    ExecutionKind = "postmovo_post_delete"
@@ -193,18 +179,11 @@ var definitions = withRuntimePolicy(map[string]Definition{
 		"Engagement collection failed. PostMovo will retry when the failure is temporary.", ""),
 	TypeEngagementAccountSync: providerReadDefinition(TypeEngagementAccountSync, 5, ExecuteEngagement, RecoveryRequeue,
 		"Account activity collection failed. PostMovo will retry when the failure is temporary.", ""),
-	TypeMessagingSweep: providerReadDefinition(TypeMessagingSweep, 5, ExecuteMessaging, RecoverySupersedeSweep,
-		"Messaging collection failed. PostMovo will retry when the failure is temporary.",
-		"A later Messaging sweep remains queued; this sweep will not retry."),
-	TypeMessagesSync: providerReadDefinition(TypeMessagesSync, 5, ExecuteMessaging, RecoveryRequeue,
-		"Messaging collection failed. PostMovo will retry when the failure is temporary.", ""),
 	TypeEngagementReviewAction: {
 		Type: TypeEngagementReviewAction, DefaultMaxAttempts: 1, Execution: ExecuteEngagement, Failure: FailureProviderWrite, Recovery: RecoveryRequeue,
 		FailureMessage: "The review reply could not complete. Inspect its receipt before replacing the reply.",
 	},
 	TypeEngagementAction: providerWriteDefinition(TypeEngagementAction, ExecuteEngagement,
-		"The provider write failed. PostMovo did not retry because the provider result may be ambiguous."),
-	TypeMessageSend: providerWriteDefinition(TypeMessageSend, ExecuteMessaging,
 		"The provider write failed. PostMovo did not retry because the provider result may be ambiguous."),
 	TypeNotificationEmail: definition(TypeNotificationEmail, 5, ExecuteNotification, FailureDefault, RecoveryRequeue),
 	TypeQueueReminderSweep: {
@@ -212,18 +191,7 @@ var definitions = withRuntimePolicy(map[string]Definition{
 		Execution: ExecuteNotification, Failure: FailureDefault, Recovery: RecoveryRequeue,
 	},
 	TypeOwnershipTransferExpiry: definition(TypeOwnershipTransferExpiry, 5, ExecuteOrganizationOwnership, FailureDefault, RecoveryRequeue),
-	TypeRepostSweep: providerReadDefinition(TypeRepostSweep, 3, ExecuteRepost, RecoverySupersedeSweep,
-		"Repost evaluation failed. PostMovo will retry when the failure is temporary.",
-		"A later repost sweep remains queued; this sweep will not retry."),
-	TypeRepostEvaluate: providerReadDefinition(TypeRepostEvaluate, 3, ExecuteRepost, RecoveryRequeue,
-		"Repost evaluation failed. PostMovo will retry when the failure is temporary.", ""),
-	TypeRepostExecute: providerWriteDefinition(TypeRepostExecute, ExecuteRepost,
-		"The provider repost failed. PostMovo did not retry because the provider result may be ambiguous."),
-	TypeMediaAnalyze: definition(TypeMediaAnalyze, 3, ExecuteVideo, FailureDefault, RecoveryRequeue),
-	TypeGrowthDiscovery: providerReadDefinition(TypeGrowthDiscovery, 3, ExecuteGrowth, RecoveryRequeue,
-		"Growth discovery failed. PostMovo will retry when the failure is temporary.", ""),
-	TypeGrowthFollow: providerWriteDefinition(TypeGrowthFollow, ExecuteGrowth,
-		"The provider follow failed. PostMovo did not retry because the provider result may be ambiguous."),
+	TypeMediaAnalyze:            definition(TypeMediaAnalyze, 3, ExecuteVideo, FailureDefault, RecoveryRequeue),
 	TypePlanningRun: {
 		Type: TypePlanningRun, DefaultMaxAttempts: 2, Execution: ExecutePlanningRun, Failure: FailureDefault, Recovery: RecoveryRequeue, identity: planningRunIdentity,
 	},
@@ -241,6 +209,8 @@ var definitions = withRuntimePolicy(map[string]Definition{
 		FailureMessage: "Bot event processing failed with a safe normalized error.",
 		identity:       botIngressIdentity,
 	},
+	TypeProviderInboxDrain: providerReadDefinition(TypeProviderInboxDrain, 5, ExecuteProviderInbox, RecoveryRequeue,
+		"Processing provider comment events failed. PostMovo will retry when the failure is temporary.", ""),
 	TypeScheduledAccountCheck: {
 		Type: TypeScheduledAccountCheck, DefaultMaxAttempts: 3, Recurrence: 15 * time.Minute,
 		Execution: ExecuteScheduledAccountCheck, Failure: FailureProviderRead, Recovery: RecoveryRequeue,
@@ -250,10 +220,6 @@ var definitions = withRuntimePolicy(map[string]Definition{
 	TypePostImportSync: providerReadDefinition(TypePostImportSync, 3, ExecutePostImport, RecoveryRequeue,
 		"Native post import failed. PostMovo will resume from its stored checkpoint when the failure is temporary.", ""),
 	TypeTrackedLinkSweep:        {Type: TypeTrackedLinkSweep, DefaultMaxAttempts: 5, Recurrence: 15 * time.Second, Execution: ExecuteTrackedLinkSweep, Failure: FailureDefault, Recovery: RecoveryRequeue},
-	TypeWorkflowSweep:           {Type: TypeWorkflowSweep, DefaultMaxAttempts: 5, Recurrence: time.Minute, Execution: ExecuteWorkflow, Failure: FailureDefault, Recovery: RecoveryRequeue},
-	TypeWorkflowPoll:            definition(TypeWorkflowPoll, 3, ExecuteWorkflow, FailureDefault, RecoveryRequeue),
-	TypeWorkflowRun:             definition(TypeWorkflowRun, 5, ExecuteWorkflow, FailureDefault, RecoveryRequeue),
-	TypeWorkflowApprovalNotice:  definition(TypeWorkflowApprovalNotice, 5, ExecuteWorkflow, FailureDefault, RecoveryRequeue),
 	TypePostmovoFeedRefresh:     definition(TypePostmovoFeedRefresh, 3, ExecutePostmovoFeeds, FailureDefault, RecoveryRequeue),
 	TypePostmovoWebhookDelivery: definition(TypePostmovoWebhookDelivery, 8, ExecutePostmovoWebhooks, FailureDefault, RecoveryRequeue),
 	TypePostmovoPostDelete: providerWriteDefinition(TypePostmovoPostDelete, ExecutePostmovoPostDelete,
@@ -271,16 +237,14 @@ var (
 		TypeMediaCleanup:            15 * time.Minute,
 		TypeStorageDelete:           15 * time.Minute,
 		TypePostImportSync:          15 * time.Minute,
-		TypeMessagesSync:            2 * time.Minute,
-		TypeMessageSend:             2 * time.Minute,
+		TypeProviderInboxDrain:      2 * time.Minute,
 		TypeEngagementAction:        2 * time.Minute,
 		TypePostmovoPostDelete:      2 * time.Minute,
 		TypeEngagementCommentTriage: 30 * time.Second,
 	}
 	lanes = map[string]Lane{
 		TypePublishPublication:      LanePublish,
-		TypeMessagesSync:            LaneInboxCollection,
-		TypeMessageSend:             LaneInboxSend,
+		TypeProviderInboxDrain:      LaneInboxCollection,
 		TypeEngagementAction:        LaneInboxSend,
 		TypePlanningRun:             LanePlanning,
 		TypeEngagementCommentTriage: LaneCommentTriage,

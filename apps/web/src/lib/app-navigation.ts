@@ -10,7 +10,6 @@ export type PrimaryNavigationItem = {
 		| 'ideate'
 		| 'studio'
 		| 'media'
-		| 'workflows'
 		| 'accounts'
 		| 'settings';
 	label: string;
@@ -25,12 +24,10 @@ export type AppRouteFamily =
 	| 'publications'
 	| 'review'
 	| 'communications'
-	| 'growth'
 	| 'analytics'
 	| 'links'
 	| 'media'
 	| 'studio'
-	| 'workflows'
 	| 'accounts'
 	| 'settings';
 
@@ -39,10 +36,8 @@ const appRouteFamilies = {
 	publications: ['/publications', '/calendar'],
 	review: ['/review'],
 	// PostMovo fork: Community is the customer's comments page.
-	communications: ['/inbox', '/grow', '/community'],
-	growth: ['/grow'],
+	communications: ['/inbox', '/community'],
 	ideate: ['/ideate', '/create'],
-	workflows: ['/workflows'],
 	// PostMovo fork: Insights is the customer's analytics page.
 	analytics: ['/analytics', '/insights'],
 	links: ['/analytics/links'],
@@ -112,13 +107,6 @@ export const primaryNavigation: PrimaryNavigationItem[] = [
 		mobile: false
 	},
 	{
-		id: 'workflows',
-		label: 'Automations',
-		href: '/workflows',
-		family: 'workflows',
-		mobile: false
-	},
-	{
 		id: 'accounts',
 		label: 'Accounts',
 		href: '/accounts',
@@ -141,7 +129,7 @@ const overviewNavigationIds = [
 	'analytics',
 	'links'
 ] as const;
-const makeNavigationIds = ['ideate', 'studio', 'media', 'workflows'] as const;
+const makeNavigationIds = ['ideate', 'studio', 'media'] as const;
 const mobileNavigationOrder = ['publications', 'new', 'communications'] as const;
 
 function navigationItems(ids: readonly PrimaryNavigationItem['id'][]) {
@@ -214,13 +202,7 @@ export function isSettingsTabAvailable(workspace: NavigationWorkspace, tab: stri
 	return !isConfinedApprover(workspace) || confinedApproverSettingsTabs.includes(tab);
 }
 
-const confinedApproverBlockedRoutes = [
-	'/home',
-	'/community',
-	'/create',
-	'/inbox/engagement',
-	'/inbox/messages'
-];
+const confinedApproverBlockedRoutes = ['/home', '/community', '/create', '/inbox/engagement'];
 
 /**
  * Where a confined client goes instead of a workspace route they cannot use,

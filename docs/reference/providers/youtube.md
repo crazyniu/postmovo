@@ -45,7 +45,6 @@ If `redirect_uri` is omitted, OpenPost derives it from `OPENPOST_APP_URL`.
 - Uses the post or account version for a fallback title and description when those fields are empty.
 - Supports scheduling and platform variants through the normal OpenPost post flow.
 - Lists comments, sends replies, moderates comments, and deletes comments from the connected channel when Comments and replies is enabled for that channel and Google grants access. Comments and replies is an optional per-account feature that starts off.
-- YouTube does not support Direct messages in OpenPost, and Grow is not available for YouTube.
 
 ## Current Limits
 
@@ -57,7 +56,7 @@ If `redirect_uri` is omitted, OpenPost derives it from `OPENPOST_APP_URL`.
 
 Analytics is an optional feature per connected YouTube channel. It starts off for a new account. Enable it after connection or in Account details. OpenPost keeps Data API channel and video counters labeled as lifetime values. Separate, date-bounded YouTube Analytics reports collect views, watch time, average view duration, average viewed percentage, subscriber gains and losses, likes, comments, and shares when Google returns those columns. Accounts connected before the `yt-analytics.readonly` scope was added must reconnect. Disabling Analytics stops future YouTube analytics collection without deleting stored metrics or revoking authorization.
 
-Direct messages, Comments and replies, and Analytics are optional and per connected account. Disabling a feature stops future provider reads and writes without deleting history or revoking provider authorization. Availability depends on provider support, required scopes, and plan access as distinct facts.
+Comments and replies and Analytics are optional and per connected account. Disabling a feature stops future provider reads and writes without deleting history or revoking provider authorization. Availability depends on provider support, required scopes, and plan access as distinct facts.
 
 ## Troubleshooting
 

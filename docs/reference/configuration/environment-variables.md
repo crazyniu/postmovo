@@ -104,9 +104,7 @@ Every setting comes from the environment or its `_FILE` variant and is read at s
 | `OPENPOST_CONTENT_AI_REQUIRE_ZDR` | No | image-caption ZDR policy | Require OpenRouter to use zero-data-retention endpoints for post building and AI meme suggestions. The Hosted service requires `true`. |
 | `OPENPOST_IMAGE_CAPTION_MODEL` | No | `openai/gpt-6-luna` | AI endpoint model ID used for automatic image alt text. |
 | `OPENPOST_TEXT_GENERATION_MODEL` | No | `openai/gpt-6-luna` | AI endpoint model ID used to build publication copy from an idea. |
-| `OPENPOST_WORKFLOW_DECISION_MODEL` | No | `typesafe/jev-1.13` | OpenRouter Decisions model for workflow Yes/No branches. Uses TypeSafe routing and the content AI ZDR setting. With a custom endpoint, selects a chat-completions model with structured JSON output support instead. |
-| `OPENPOST_WORKFLOWS_AI_ENABLED` | No | `true` | Enables new autonomous workflow AI calls. Set false for an operator kill switch. |
-| `OPENPOST_WORKFLOWS_AI_MONTHLY_CALL_LIMIT` | No | `1000` | Calls per Workspace UTC month, including failures. Zero explicitly permits unlimited calls; negative values are invalid. |
+| `OPENPOST_DECISION_MODEL` | No | `typesafe/jev-1.13` | OpenRouter Decisions model for yes/no and choice checks, such as those of the post builder. `OPENPOST_WORKFLOW_DECISION_MODEL` is an accepted older name. Uses TypeSafe routing and the content AI ZDR setting. With a custom endpoint, selects a chat-completions model with structured JSON output support instead. |
 | `OPENPOST_IMAGE_CAPTION_PROVIDER` | No | empty | Exact OpenRouter provider slug allowed for automatic image alt text. An empty value uses normal eligible-provider routing. |
 | `OPENPOST_IMAGE_CAPTION_REQUIRE_ZDR` | No | `false` | Require OpenRouter to use a zero-data-retention endpoint for automatic image alt text. Verify the configured model/provider pair supports ZDR before enabling. |
 | `OPENPOST_MEME_GENERATOR_ENABLED` | No | `true` | Enables the built-in template catalog, local previews and rendering, and durable OpenPost recipes. |

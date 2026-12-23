@@ -33,15 +33,6 @@ describe("workspace key partitioning", () => {
         b: inboxQueryKeys.engagementRoot("workspace-b"),
       },
       {
-        name: "inbox messages",
-        a: inboxQueryKeys.messages("workspace-a", "conversation-1", {
-          limit: 20,
-        }),
-        b: inboxQueryKeys.messages("workspace-b", "conversation-1", {
-          limit: 20,
-        }),
-      },
-      {
         name: "notifications",
         a: notificationQueryKeys.inbox("workspace-a", 20),
         b: notificationQueryKeys.inbox("workspace-b", 20),

@@ -141,8 +141,8 @@ export const postmovoReferenceGroups = [
   },
 ];
 
-// Fields that belong to features PostMovo does not sell (editors, stock media, voice profiles,
-// automatic reposts) or to instance administrators. The API still accepts them; the public
+// Fields that belong to features PostMovo does not sell (editors, stock media, voice profiles)
+// or to instance administrators. The API still accepts them; the public
 // reference leaves them out.
 const hiddenSchemaProperties = {
   CreateMediaUploadSessionInputBody: [
@@ -156,9 +156,6 @@ const hiddenSchemaProperties = {
   CreateMediaUploadSessionResponse: ["project_asset_id"],
   MediaListItem: ["design_document_id", "design_page_id"],
   MediaUploadResult: ["design_document_id", "design_page_id"],
-  CreatePublicationBody: ["repost_override"],
-  PublicationUpdateBody: ["repost_override"],
-  PublicationResponse: ["repost_override"],
   PublicationMutationActionInputBody: ["execution_intent"],
   ScratchpadInput: ["voice_profile_id"],
   ScratchpadItem: ["voice_profile_id"],

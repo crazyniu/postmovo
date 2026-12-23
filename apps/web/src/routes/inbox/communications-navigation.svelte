@@ -5,7 +5,7 @@
 	import { inboxUnreadQueryOptions } from '#lib/query/inbox.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 
-	type InboxTab = 'all' | 'comments' | 'messages' | 'reviews';
+	type InboxTab = 'all' | 'comments' | 'reviews';
 
 	interface Props {
 		active: InboxTab;
@@ -18,9 +18,7 @@
 	);
 	// The summary counts unread engagement across kinds, so it badges All, not Comments.
 	function count(tab: InboxTab) {
-		if (tab === 'all') return summary.data?.unread_comments ?? 0;
-		if (tab === 'messages') return summary.data?.unread_conversations ?? 0;
-		return 0;
+		return tab === 'all' ? (summary.data?.unread_comments ?? 0) : 0;
 	}
 
 	const tabs: { id: InboxTab; href: string; label: () => string }[] = [
@@ -30,7 +28,6 @@
 			href: '/inbox/engagement?kind=comment',
 			label: m.common_comments
 		},
-		{ id: 'messages', href: '/inbox/messages', label: m.common_messages },
 		{
 			id: 'reviews',
 			href: '/inbox/engagement?kind=review',

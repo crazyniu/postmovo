@@ -10,22 +10,17 @@
 		accountId,
 		features,
 		selections,
-		mode = 'setup',
 		busy = false,
 		onToggle
 	}: {
 		accountId: string;
 		features: Feature[];
 		selections: Record<string, boolean>;
-		mode?: 'setup' | 'details';
 		busy?: boolean;
 		onToggle: (feature: string, checked: boolean) => void;
 	} = $props();
 
-	type FeatureKey = 'messaging' | 'engagement' | 'analytics' | 'grow';
-
-	const inboxKeys: FeatureKey[] = ['messaging', 'engagement'];
-	const soloKeys: FeatureKey[] = ['analytics', 'grow'];
+	type FeatureKey = 'engagement' | 'analytics';
 
 	function featureFor(key: FeatureKey): Feature | undefined {
 		return features.find((f) => f.feature === key);
@@ -38,27 +33,19 @@
 
 	function labelFor(key: FeatureKey): string {
 		switch (key) {
-			case 'messaging':
-				return m.account_setup_feature_messaging_label();
 			case 'engagement':
 				return m.account_setup_feature_engagement_label();
 			case 'analytics':
 				return m.common_analytics();
-			case 'grow':
-				return m.account_setup_feature_grow_label();
 		}
 	}
 
 	function descriptionFor(key: FeatureKey): string {
 		switch (key) {
-			case 'messaging':
-				return m.account_setup_feature_messaging_description();
 			case 'engagement':
 				return m.account_setup_feature_engagement_description();
 			case 'analytics':
 				return m.account_setup_feature_analytics_description();
-			case 'grow':
-				return m.account_setup_feature_grow_description();
 		}
 	}
 
@@ -123,35 +110,7 @@
 	{/if}
 {/snippet}
 
-{#if mode === 'details'}
-	<div class="divide-y overflow-hidden rounded-lg border bg-card">
-		{#each [...inboxKeys, ...soloKeys] as key (key)}
-			{@render featureRow(key)}
-		{/each}
-	</div>
-{:else}
-	<div class="space-y-4">
-		{#if inboxKeys.some((k) => isOffered(featureFor(k)))}
-			<div class="space-y-3">
-				<div class="space-y-1">
-					<h3 class="text-sm font-semibold tracking-tight">
-						{m.common_inbox()}
-					</h3>
-				</div>
-				<div class="divide-y overflow-hidden rounded-lg border bg-card">
-					{#each inboxKeys as key (key)}
-						{@render featureRow(key)}
-					{/each}
-				</div>
-			</div>
-		{/if}
-
-		{#if soloKeys.some((key) => isOffered(featureFor(key)))}
-			<div class="divide-y overflow-hidden rounded-lg border bg-card">
-				{#each soloKeys as key (key)}
-					{@render featureRow(key)}
-				{/each}
-			</div>
-		{/if}
-	</div>
-{/if}
+<div class="divide-y overflow-hidden rounded-lg border bg-card">
+	{@render featureRow('engagement')}
+	{@render featureRow('analytics')}
+</div>

@@ -146,14 +146,6 @@ func capabilityIssueCodes(issues []capabilities.ValidationIssue) []string {
 	return codes
 }
 
-func TestCoordinateCapabilityRefreshReportsUnavailableIndependently(t *testing.T) {
-	t.Parallel()
-	result := coordinateCapabilityRefresh(t.Context(), nil, func(context.Context) (int, error) { return 1, nil })
-	require.Equal(t, "unavailable", result.Engagement.Status)
-	require.Equal(t, "service_unavailable", result.Engagement.ErrorCode)
-	require.Equal(t, "queued", result.Messaging.Status)
-}
-
 func TestDiscordWithoutChannelAsksForItOnce(t *testing.T) {
 	t.Parallel()
 	segments := []capabilities.ResolveSegment{{ID: "segment-1", Body: "First"}, {ID: "segment-2", Body: "Second"}}

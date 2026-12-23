@@ -17,8 +17,6 @@ const account = {
 	grant_destination_count: 1,
 	instance_url: 'https://social.example',
 	is_active: true,
-	messages_enabled: false,
-	messaging_supported: false,
 	shared_grant: false,
 	slug: 'openpost',
 	thread_replies_supported: true

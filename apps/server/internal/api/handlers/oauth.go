@@ -19,7 +19,6 @@ import (
 	"github.com/openpost/backend/internal/platform"
 	account_saver "github.com/openpost/backend/internal/services/account_saver"
 	"github.com/openpost/backend/internal/services/accountavatar"
-	"github.com/openpost/backend/internal/services/accountfeatures"
 	"github.com/openpost/backend/internal/services/crypto"
 	"github.com/openpost/backend/internal/services/entitlements"
 	"github.com/openpost/backend/internal/services/mastodonapps"
@@ -88,7 +87,6 @@ type OAuthHandler struct {
 	auth                         middleware.Authenticator
 	disableLinkedInThreadReplies bool
 	accountSaver                 *account_saver.AccountSaver
-	accountFeatures              *accountfeatures.Service
 	mastodonApps                 *mastodonapps.Service
 	oauthStates                  *oauthstate.Store
 	readiness                    *providerreadiness.Service
@@ -250,10 +248,6 @@ func (h *OAuthHandler) SetTelemetry(recorder telemetry.Recorder) {
 	h.telemetry = recorder
 }
 
-func (h *OAuthHandler) SetAccountFeaturesService(svc *accountfeatures.Service) {
-	h.accountFeatures = svc
-}
-
 func (h *OAuthHandler) SetTokenSource(source AccessTokenSource) {
 	h.tokenSource = source
 }
@@ -372,8 +366,6 @@ type AccountResponse struct {
 	CapabilityCheckedAt    *time.Time `json:"capability_checked_at,omitempty" doc:"When account-specific publishing limits were last verified"`
 	ThreadRepliesSupported bool       `json:"thread_replies_supported" doc:"Whether this account supports thread replies in current server config"`
 	AccountKind            string     `json:"account_kind,omitempty" doc:"Normalized identity kind, such as person, organization, creator, or business"`
-	MessagingSupported     bool       `json:"messaging_supported" deprecated:"true" doc:"Deprecated compatibility shim. Use GET /account-features for messaging availability and enabled state."`
-	MessagesEnabled        bool       `json:"messages_enabled" deprecated:"true" doc:"Deprecated compatibility shim. Use GET /account-features for messaging enabled state."`
 	GrantDestinationCount  int        `json:"grant_destination_count" doc:"Number of active destinations using this provider authorization"`
 	SharedGrant            bool       `json:"shared_grant" doc:"Whether revoking this authorization disconnects other destinations"`
 	FediverseSoftware      string     `json:"fediverse_software,omitempty" doc:"Detected Fediverse server software (mastodon, pixelfed, peertube, lemmy, piefed, or a compatible implementation)"`
@@ -421,9 +413,8 @@ type AccountSelectionCompletionResponse struct {
 type UpdateAccountInput struct {
 	AccountID string `path:"account_id"`
 	Body      struct {
-		Alias           *string `json:"alias,omitempty" maxLength:"100" doc:"Internal account label. An empty value clears it; omission preserves it."`
-		Slug            string  `json:"slug" doc:"New account slug. Use lowercase letters, numbers, and hyphens."`
-		MessagesEnabled *bool   `json:"messages_enabled,omitempty" deprecated:"true" doc:"Deprecated shim. Use POST /account-features to change messaging preference."`
+		Alias *string `json:"alias,omitempty" maxLength:"100" doc:"Internal account label. An empty value clears it; omission preserves it."`
+		Slug  string  `json:"slug" doc:"New account slug. Use lowercase letters, numbers, and hyphens."`
 	}
 }
 

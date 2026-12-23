@@ -8,7 +8,6 @@ const descriptions = new Map<string, () => string>([
 	['publish_failed', m.postmovo_notify_publish_failed],
 	['account_needs_attention', m.postmovo_notify_account_needs_attention],
 	['new_engagement', m.postmovo_notify_new_engagement],
-	['new_message', m.postmovo_notify_new_message],
 	['reply_failed', m.postmovo_notify_reply_failed],
 	['webhook_failing', m.postmovo_notify_webhook_failing],
 	['workspace_invite', m.postmovo_notify_workspace_invite],

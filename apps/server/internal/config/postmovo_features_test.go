@@ -9,8 +9,7 @@ import (
 func TestAdminOnlyFeaturesDefaultToTheBufferScope(t *testing.T) {
 	cfg := Load()
 	require.Equal(t, []string{
-		"studio", "automations", "messages", "grow", "creative_tools",
-		"brand_kit", "app_branding", "sso", "audit_log", "public_profiles",
+		"studio", "creative_tools", "brand_kit", "app_branding", "sso", "audit_log", "public_profiles",
 		"organization_settings",
 	}, cfg.AdminOnlyFeatures)
 	require.NoError(t, cfg.ValidateManagedSettings())
@@ -54,7 +53,7 @@ func TestAdminOnlyFeaturesReadAList(t *testing.T) {
 }
 
 func TestAdminOnlyFeaturesDropAreasThatNoLongerExist(t *testing.T) {
-	t.Setenv(AdminOnlyFeaturesEnv, "studio, themes, instance_settings, links")
+	t.Setenv(AdminOnlyFeaturesEnv, "studio, themes, instance_settings, automations, grow, messages, links")
 	cfg := Load()
 	require.Equal(t, []string{"studio", "links"}, cfg.AdminOnlyFeatures)
 	require.NoError(t, cfg.ValidateManagedSettings())

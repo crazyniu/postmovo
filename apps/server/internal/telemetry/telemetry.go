@@ -15,49 +15,35 @@ import (
 )
 
 const (
-	EventAPIMutationCompleted          = "api mutation completed"
-	EventPublicationScheduled          = "publication scheduled"
-	EventPublicationQueued             = "publication queued"
-	EventRenditionPublished            = "rendition published"
-	EventRenditionFailed               = "rendition failed"
-	EventPublicationBuildQueued        = "publication build queued"
-	EventPublicationBuildCompleted     = "publication build completed"
-	EventPublicationBuildFailed        = "publication build failed"
-	EventWorkflowRunFinished           = "workflow run finished"
-	EventSignupCompleted               = "signup completed"
-	EventWorkspaceCreated              = "workspace created"
-	EventDestinationConnected          = "destination connected"
-	EventFirstCompositionStarted       = "first composition started"
-	EventWorkspaceActivated            = "workspace activated"
-	EventGrowthRefreshRequested        = "growth refresh requested"
-	EventGrowthRefreshCompleted        = "growth refresh completed"
-	EventGrowthRecommendationDismissed = "growth recommendation dismissed"
-	EventGrowthFollowRequested         = "growth follow requested"
-	EventGrowthFollowSucceeded         = "growth follow succeeded"
-	EventGrowthFollowFailed            = "growth follow failed"
+	EventAPIMutationCompleted      = "api mutation completed"
+	EventPublicationScheduled      = "publication scheduled"
+	EventPublicationQueued         = "publication queued"
+	EventRenditionPublished        = "rendition published"
+	EventRenditionFailed           = "rendition failed"
+	EventPublicationBuildQueued    = "publication build queued"
+	EventPublicationBuildCompleted = "publication build completed"
+	EventPublicationBuildFailed    = "publication build failed"
+	EventSignupCompleted           = "signup completed"
+	EventWorkspaceCreated          = "workspace created"
+	EventDestinationConnected      = "destination connected"
+	EventFirstCompositionStarted   = "first composition started"
+	EventWorkspaceActivated        = "workspace activated"
 )
 
 var eventPropertyAllowlists = map[string]map[string]struct{}{
-	EventAPIMutationCompleted:          propertySet("route", "method", "http_status", "response_class"),
-	EventPublicationScheduled:          propertySet("publication_id", "job_id", "intent", "content_profile", "destination_count"),
-	EventPublicationQueued:             propertySet("publication_id", "job_id", "intent", "content_profile", "destination_count"),
-	EventRenditionPublished:            propertySet("publication_id", "rendition_id", "platform", "profile", "output_profile", "intent", "content_profile", "segment_count"),
-	EventRenditionFailed:               propertySet("publication_id", "rendition_id", "platform", "profile", "output_profile", "intent", "content_profile", "error_kind", "error_code", "http_status", "retryable", "retry"),
-	EventPublicationBuildQueued:        propertySet("build_id", "destination_count", "option_count"),
-	EventPublicationBuildCompleted:     propertySet("build_id", "destination_count"),
-	EventPublicationBuildFailed:        propertySet("build_id", "error_code", "http_status"),
-	EventWorkflowRunFinished:           propertySet("workflow_id", "run_id", "mode", "outcome", "step_count"),
-	EventSignupCompleted:               propertySet(),
-	EventWorkspaceCreated:              propertySet(),
-	EventDestinationConnected:          propertySet("platform", "account_count"),
-	EventFirstCompositionStarted:       propertySet("signal"),
-	EventWorkspaceActivated:            propertySet(),
-	EventGrowthRefreshRequested:        propertySet("platform"),
-	EventGrowthRefreshCompleted:        propertySet("platform", "recommendation_count"),
-	EventGrowthRecommendationDismissed: propertySet("platform", "mutual_count_bucket", "rank_bucket"),
-	EventGrowthFollowRequested:         propertySet("platform", "mutual_count_bucket", "rank_bucket"),
-	EventGrowthFollowSucceeded:         propertySet("platform", "follow_state"),
-	EventGrowthFollowFailed:            propertySet("platform", "follow_state", "error_class"),
+	EventAPIMutationCompleted:      propertySet("route", "method", "http_status", "response_class"),
+	EventPublicationScheduled:      propertySet("publication_id", "job_id", "intent", "content_profile", "destination_count"),
+	EventPublicationQueued:         propertySet("publication_id", "job_id", "intent", "content_profile", "destination_count"),
+	EventRenditionPublished:        propertySet("publication_id", "rendition_id", "platform", "profile", "output_profile", "intent", "content_profile", "segment_count"),
+	EventRenditionFailed:           propertySet("publication_id", "rendition_id", "platform", "profile", "output_profile", "intent", "content_profile", "error_kind", "error_code", "http_status", "retryable", "retry"),
+	EventPublicationBuildQueued:    propertySet("build_id", "destination_count", "option_count"),
+	EventPublicationBuildCompleted: propertySet("build_id", "destination_count"),
+	EventPublicationBuildFailed:    propertySet("build_id", "error_code", "http_status"),
+	EventSignupCompleted:           propertySet(),
+	EventWorkspaceCreated:          propertySet(),
+	EventDestinationConnected:      propertySet("platform", "account_count"),
+	EventFirstCompositionStarted:   propertySet("signal"),
+	EventWorkspaceActivated:        propertySet(),
 }
 
 // eventPropertyValues constrains low-cardinality analytics properties to

@@ -22,19 +22,15 @@ import (
 )
 
 const (
-	FeatureMessaging  = "messaging"
 	FeatureEngagement = "engagement"
 	FeatureAnalytics  = "analytics"
-	FeatureGrow       = "grow"
 )
 
-var ValidFeatures = []string{FeatureMessaging, FeatureEngagement, FeatureAnalytics, FeatureGrow}
+var ValidFeatures = []string{FeatureEngagement, FeatureAnalytics}
 
 var validFeatureSet = map[string]struct{}{
-	FeatureMessaging:  {},
 	FeatureEngagement: {},
 	FeatureAnalytics:  {},
-	FeatureGrow:       {},
 }
 
 const (
@@ -482,13 +478,11 @@ func (s *Service) applyChoiceTx(ctx context.Context, tx bun.Tx, actor workspacea
 	if !cache.supported || len(cache.missing) > 0 || !cache.allowed {
 		return nil
 	}
-	return s.enqueueForFeature(ctx, tx, acc, actor, in.Feature, sweepEnqueued, now)
+	return s.enqueueForFeature(ctx, tx, acc, in.Feature, sweepEnqueued, now)
 }
 
-func (s *Service) enqueueForFeature(ctx context.Context, tx bun.Tx, acc models.SocialAccount, actor workspaceaccess.ActorFacts, feature string, sweepEnqueued map[string]bool, now time.Time) error {
+func (s *Service) enqueueForFeature(ctx context.Context, tx bun.Tx, acc models.SocialAccount, feature string, sweepEnqueued map[string]bool, now time.Time) error {
 	switch feature {
-	case FeatureMessaging:
-		return s.enqueueMessagingSyncTx(ctx, tx, acc.ID, acc.WorkspaceID, now)
 	case FeatureEngagement:
 		if sweepEnqueued[acc.WorkspaceID+"|engagement"] {
 			return nil
@@ -507,27 +501,9 @@ func (s *Service) enqueueForFeature(ctx context.Context, tx bun.Tx, acc models.S
 			sweepEnqueued[acc.WorkspaceID+"|analytics"] = true
 		}
 		return err
-	case FeatureGrow:
-		return s.enqueueGrowthDiscoveryTx(ctx, tx, acc.WorkspaceID, acc.ID, actor.UserID, now)
 	default:
 		return nil
 	}
-}
-
-func (s *Service) enqueueMessagingSyncTx(ctx context.Context, tx bun.Tx, accountID, workspaceID string, runAt time.Time) error {
-	payload := fmt.Sprintf(`{"id":"%s"}`, accountID)
-	exists, err := tx.NewSelect().Model((*models.Job)(nil)).Where("type = ? AND payload = ? AND status IN (?, ?)", jobregistry.TypeMessagesSync, payload, jobregistry.StatusPending, jobregistry.StatusProcessing).Exists(ctx)
-	if err != nil {
-		return err
-	}
-	if exists {
-		return nil
-	}
-	_, _, err = jobregistry.Enqueue(ctx, tx, jobregistry.Spec{
-		Type: jobregistry.TypeMessagesSync, Payload: payload, RunAt: runAt,
-		Identity: jobregistry.Identity{ScopeID: workspaceID}, Coalesce: true,
-	})
-	return err
 }
 
 func (s *Service) enqueueSweepTx(ctx context.Context, tx bun.Tx, jobType string, runAt time.Time) error {
@@ -550,24 +526,6 @@ func (s *Service) enqueueEngagementSweepTx(ctx context.Context, tx bun.Tx, runAt
 
 func (s *Service) enqueueAnalyticsSweepTx(ctx context.Context, tx bun.Tx, runAt time.Time) error {
 	return s.enqueueSweepTx(ctx, tx, jobregistry.TypeAnalyticsSweep, runAt)
-}
-
-func (s *Service) enqueueGrowthDiscoveryTx(ctx context.Context, tx bun.Tx, workspaceID, accountID, actorUserID string, runAt time.Time) error {
-	payloadMap := map[string]string{"workspace_id": workspaceID, "social_account_id": accountID, "actor_user_id": strings.TrimSpace(actorUserID)}
-	payloadBytes, _ := json.Marshal(payloadMap)
-	payload := string(payloadBytes)
-	identity := jobregistry.Identity{ScopeID: workspaceID, DedupeKey: "growth:" + accountID}
-	exists, err := tx.NewSelect().Model((*models.Job)(nil)).Where("type = ? AND scope_id = ? AND dedupe_key = ? AND status IN (?, ?)", jobregistry.TypeGrowthDiscovery, identity.ScopeID, identity.DedupeKey, jobregistry.StatusPending, jobregistry.StatusProcessing).Exists(ctx)
-	if err != nil {
-		return err
-	}
-	if exists {
-		return nil
-	}
-	_, _, err = jobregistry.Enqueue(ctx, tx, jobregistry.Spec{
-		Type: jobregistry.TypeGrowthDiscovery, Payload: payload, RunAt: runAt, Identity: identity, Coalesce: true,
-	})
-	return err
 }
 
 func (s *Service) resolveOne(ctx context.Context, account models.SocialAccount, feature string) (ResolvedFeature, error) {
@@ -598,7 +556,9 @@ func (s *Service) resolveWith(ctx context.Context, account models.SocialAccount,
 	availability, reason, unavailable := resolveAvailability(supported, allowed, missing, planReason, unavailable)
 	storedExists := pref != nil
 	storedEnabled := storedExists && pref.Enabled
-	chosen := storedEnabled || (!storedExists && postmovoDefaultOn(feature))
+	// PostMovo fork: as in Buffer, a connected channel reads its comments and
+	// insights until someone turns them off.
+	chosen := storedEnabled || !storedExists
 	effective := chosen && supported && len(missing) == 0 && allowed
 	decidedAt, decidedBy, source := extractPreferenceMeta(pref)
 	return ResolvedFeature{
@@ -649,8 +609,6 @@ func (s *Service) supportFor(_ context.Context, account models.SocialAccount, fe
 	if account.PublishingConnectionID != "" {
 		adapter := s.ConnectionFeatures.For(account)
 		switch feature {
-		case FeatureMessaging:
-			return s.supportForMessaging(account, adapter)
 		case FeatureEngagement:
 			return s.supportForEngagement(account, adapter)
 		case FeatureAnalytics:
@@ -669,14 +627,10 @@ func (s *Service) supportFor(_ context.Context, account models.SocialAccount, fe
 		return nil, nil, "", false
 	}
 	switch feature {
-	case FeatureMessaging:
-		return s.supportForMessaging(account, adapter)
 	case FeatureEngagement:
 		return s.supportForEngagement(account, adapter)
 	case FeatureAnalytics:
 		return s.supportForAnalytics(account, adapter)
-	case FeatureGrow:
-		return s.supportForGrow(adapter)
 	default:
 		return nil, nil, "", false
 	}
@@ -700,19 +654,6 @@ func (s *Service) resolveAdapter(providerKey string) (platform.Adapter, bool) {
 		}
 	}
 	return nil, false
-}
-
-func (s *Service) supportForMessaging(account models.SocialAccount, adapter any) ([]string, []string, string, bool) {
-	m, ok := adapter.(platform.MessagingAdapter)
-	if !ok {
-		return nil, nil, "", false
-	}
-	sup := m.MessagingSupport()
-	if !sup.Enabled {
-		return sup.RequiredScopes, nil, sup.Unavailable, false
-	}
-	missing := missingScopes(account.GrantedScopes, sup.RequiredScopes)
-	return sup.RequiredScopes, missing, sup.Unavailable, true
 }
 
 func (s *Service) supportForEngagement(account models.SocialAccount, adapter any) ([]string, []string, string, bool) {
@@ -767,16 +708,6 @@ func (s *Service) resolveAnalyticsSupport(account models.SocialAccount, a platfo
 		})
 	}
 	return a.AnalyticsSupport()
-}
-
-func (s *Service) supportForGrow(adapter platform.Adapter) ([]string, []string, string, bool) {
-	if _, ok := adapter.(platform.GrowthDiscoverer); ok {
-		return nil, nil, "", true
-	}
-	if _, ok := adapter.(platform.GrowthFollower); ok {
-		return nil, nil, "", true
-	}
-	return nil, nil, "", false
 }
 
 func missingScopes(granted string, required []string) []string {

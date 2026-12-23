@@ -44,9 +44,7 @@ A review-only approver is an approver in a workspace with `approver_review_only`
 | Delete the workspace                                              | yes       | no        | no        | no        | no               | no                    | no        | organization owner, recent authentication, name confirmation               |
 | Billing and plan                                                  | yes       | yes       | no        | no        | no               | no                    | no        | organization owner or admin                                                |
 | API tokens and developer access                                   | own token | own token | own token | own token | own token        | own token             | own token | A token acts as its owner's membership and never exceeds it                |
-| Automations and workflows: create or edit                         | yes       | yes       | yes       | yes       | no               | no                    | no        | `LevelEdit` (`workflows.Service.Save`)                                     |
-| Automations and workflows: publish                                | yes       | yes       | yes       | no        | no               | no                    | no        | `LevelAdminister` (`workflows.Service.Publish`)                            |
-| Inbox replies and engagement actions                              | yes       | yes       | yes       | yes       | no               | no                    | no        | `LevelEdit` (`engagement`, `messaging`)                                    |
+| Inbox replies and engagement actions                              | yes       | yes       | yes       | yes       | no               | no                    | no        | `LevelEdit` (`engagement`)                                                 |
 
 An external application installation acts at `LevelAdminister` in the workspaces it was granted, which only an admin can grant.
 

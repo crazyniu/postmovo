@@ -24,7 +24,7 @@
 		disabled?: boolean;
 		/** Readiness issues. Linked via aria-describedby, never folded into the name. */
 		issues?: string[];
-		/** Muted compatibility note rendered under the identity (repost target constraints). */
+		/** Muted compatibility note rendered under the identity (e.g. media the network needs). */
 		constraint?: string;
 		/** Whether to show the customized-for-this-post marker. */
 		custom?: boolean;

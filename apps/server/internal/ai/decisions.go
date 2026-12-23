@@ -273,7 +273,7 @@ var (
 )
 
 // Decide evaluates a single binary criterion and remains backward-compatible
-// with existing workflow and Post Builder callers.
+// with existing Post Builder callers.
 func (o *OpenRouter) Decide(ctx context.Context, request DecisionRequest) (DecisionResult, error) {
 	if strings.TrimSpace(request.Model) == "" || strings.TrimSpace(request.Input) == "" || strings.TrimSpace(request.Criteria) == "" {
 		return DecisionResult{}, errors.New("decision model, input and criteria are required")

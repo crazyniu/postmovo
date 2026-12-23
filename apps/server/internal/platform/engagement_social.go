@@ -522,3 +522,11 @@ func (y *YouTubeAdapter) DeleteComment(ctx context.Context, accessToken, _ strin
 	}
 	return youtubeAPIError(response)
 }
+
+func prefixHandle(handle string) string {
+	handle = strings.TrimSpace(handle)
+	if handle == "" || strings.HasPrefix(handle, "@") {
+		return handle
+	}
+	return "@" + handle
+}

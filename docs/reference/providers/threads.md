@@ -32,7 +32,7 @@ Threads posts are limited to 500 characters. OpenPost counts each character as o
 
 ## Comments
 
-Comments and replies is an optional feature per connected Threads account. It starts off for a new account. Enable it after connection or in Account details. OpenPost can list replies, send replies, and hide replies when enabled. Reading replies needs `threads_read_replies`; reply actions need `threads_manage_replies`. The Threads API path in OpenPost does not delete replies. Threads does not support Direct messages in OpenPost, and Grow is not available for Threads. Disabling Comments and replies stops future Threads comment collection and reply actions without deleting stored replies or revoking authorization. Availability depends on provider support, required scopes, and plan access as distinct facts.
+Comments and replies is an optional feature per connected Threads account. It starts off for a new account. Enable it after connection or in Account details. OpenPost can list replies, send replies, and hide replies when enabled. Reading replies needs `threads_read_replies`; reply actions need `threads_manage_replies`. The Threads API path in OpenPost does not delete replies. Disabling Comments and replies stops future Threads comment collection and reply actions without deleting stored replies or revoking authorization. Availability depends on provider support, required scopes, and plan access as distinct facts.
 
 ## Analytics
 

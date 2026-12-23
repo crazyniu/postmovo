@@ -21,19 +21,10 @@ import (
 	"github.com/uptrace/bun"
 )
 
-// Fakes for accountfeatures provider support
+type fakeEngagementProvider struct{ platform.Adapter }
 
-type fakeMessagingProvider struct {
-	platform.Adapter
-	support platform.MessagingSupport
-}
-
-func (f fakeMessagingProvider) MessagingSupport() platform.MessagingSupport { return f.support }
-func (fakeMessagingProvider) FetchMessages(_ context.Context, _ string, _ platform.FetchMessagesRequest) (platform.FetchMessagesResult, error) {
-	return platform.FetchMessagesResult{}, nil
-}
-func (fakeMessagingProvider) SendMessage(_ context.Context, _ string, _ platform.SendMessageRequest) (platform.SendMessageResult, error) {
-	return platform.SendMessageResult{}, nil
+func (fakeEngagementProvider) EngagementSupport() platform.EngagementSupport {
+	return platform.EngagementSupport{Enabled: true}
 }
 
 type accountFeaturesTestServer struct {
@@ -64,15 +55,6 @@ func newAccountFeaturesTestServer(t *testing.T, providers map[string]platform.Ad
 	handler := NewAccountFeaturesHandler(svc, testAuthenticator{})
 	handler.ReadFeatures(api)
 	handler.SaveFeatures(api)
-
-	// Also wire OAuth shim server for legacy tests
-	oauthHandler := &OAuthHandler{db: db, auth: testAuthenticator{}}
-	oauthHandler.SetAccountFeaturesService(svc)
-	// need providers for oauth handler as well
-	oauthHandler.providers = providers
-	oauthHandler.accountFeatures = svc
-	oauthHandler.ListAccounts(api)
-	oauthHandler.UpdateAccount(api)
 
 	return &accountFeaturesTestServer{echo: e, db: db, service: svc}
 }
@@ -195,7 +177,7 @@ func TestYouTubeEngagementRequiresCommentPermission(t *testing.T) {
 func TestAccountFeaturesAuthViewerAndCrossWorkspace(t *testing.T) {
 	t.Parallel()
 	providers := map[string]platform.Adapter{
-		"x": fakeMessagingProvider{support: platform.MessagingSupport{Enabled: true}},
+		"x": fakeEngagementProvider{},
 	}
 	// Create server where user-1 is viewer in ws-1
 	db := testdb.New(t)
@@ -214,7 +196,6 @@ func TestAccountFeaturesAuthViewerAndCrossWorkspace(t *testing.T) {
 	handler := NewAccountFeaturesHandler(svc, testAuthenticator{})
 	handler.ReadFeatures(api)
 	handler.SaveFeatures(api)
-	// Also need OAuth shim for cross-workspace later? Not needed
 	seedAccount(t, db, "acc-1", "ws-1", "")
 	seedAccount(t, db, "acc-cross", "ws-2", "")
 
@@ -226,7 +207,7 @@ func TestAccountFeaturesAuthViewerAndCrossWorkspace(t *testing.T) {
 	require.Equal(t, http.StatusOK, rec.Code)
 
 	// Viewer cannot write (needs edit)
-	req = httptest.NewRequestWithContext(ctx, http.MethodPost, "/api/v1/account-features", bytes.NewBufferString(`{"workspace_id":"ws-1","choices":[{"account_id":"acc-1","feature":"messaging","enabled":true}]}`))
+	req = httptest.NewRequestWithContext(ctx, http.MethodPost, "/api/v1/account-features", bytes.NewBufferString(`{"workspace_id":"ws-1","choices":[{"account_id":"acc-1","feature":"engagement","enabled":true}]}`))
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Authorization", "Bearer web-token")
 	rec = httptest.NewRecorder()

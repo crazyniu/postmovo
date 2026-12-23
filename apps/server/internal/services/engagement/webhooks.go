@@ -63,7 +63,7 @@ func (s *Service) RefreshFromWebhook(ctx context.Context, accountID string, chan
 
 // appendEngagementChange is called inside the same mutation transaction.
 func appendEngagementChange(ctx context.Context, tx bun.IDB, item models.EngagementItem) error {
-	return inboxchanges.Append(ctx, tx, item.WorkspaceID, inboxchanges.Change{Kind: "engagement", EngagementID: item.ID, Deleted: !item.DeletedAt.IsZero()})
+	return inboxchanges.Append(ctx, tx, item.WorkspaceID, inboxchanges.Change{EngagementID: item.ID, Deleted: !item.DeletedAt.IsZero()})
 }
 
 func externalInstagramComment(account models.SocialAccount, field, postID, commentID string) bool {
