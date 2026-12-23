@@ -1379,7 +1379,6 @@
 	"settings_save_profile": "Profil speichern",
 	"settings_workspace_image_url": "Workspace-Bild",
 	"settings_change_workspace_image": "Bild ändern",
-	"settings_workspace_color": "Workspace-Farbe",
 	"settings_team_load_failed": "Workspace-Mitglieder konnten nicht geladen werden.",
 	"settings_invite_email": "Einladungs-E-Mail-Adresse",
 	"settings_role": "Rolle",

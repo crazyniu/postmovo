@@ -1383,7 +1383,6 @@
 	"settings_save_profile": "保存资料",
 	"settings_workspace_image_url": "工作区图片",
 	"settings_change_workspace_image": "更换图片",
-	"settings_workspace_color": "工作区颜色",
 	"settings_team_load_failed": "无法加载工作区成员。",
 	"settings_invite_email": "邀请邮箱",
 	"settings_role": "角色",

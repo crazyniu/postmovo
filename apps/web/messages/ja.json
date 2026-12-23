@@ -1379,7 +1379,6 @@
 	"settings_save_profile": "プロフィールを保存",
 	"settings_workspace_image_url": "ワークスペースの画像",
 	"settings_change_workspace_image": "画像を変更",
-	"settings_workspace_color": "ワークスペースの色",
 	"settings_team_load_failed": "ワークスペースのメンバーを読み込めませんでした。",
 	"settings_invite_email": "招待メールアドレス",
 	"settings_role": "役割",

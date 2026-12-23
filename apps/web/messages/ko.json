@@ -1379,7 +1379,6 @@
 	"settings_save_profile": "프로필 저장",
 	"settings_workspace_image_url": "워크스페이스 이미지",
 	"settings_change_workspace_image": "이미지 변경",
-	"settings_workspace_color": "워크스페이스 색상",
 	"settings_team_load_failed": "워크스페이스 구성원을 불러오지 못했습니다.",
 	"settings_invite_email": "초대 이메일",
 	"settings_role": "역할",

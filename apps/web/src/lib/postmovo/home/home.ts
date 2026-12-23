@@ -25,15 +25,15 @@ export function hourInZone(at: Date, timeZone: string): number {
 	return Number(hour) % 24;
 }
 
-// Up next on Home: each day's posts, then only its first open time, so a
-// full schedule never buries the posts.
+// Up next on Home: each day's posts and its first open time, in the order of
+// the day. One open time is enough: a full schedule never buries the posts.
 export function upNextEntries<T extends { kind: string }>(
 	entries: readonly T[],
 	postsPerDay: number
 ): T[] {
-	const posts = entries.filter((entry) => entry.kind === 'post').slice(0, postsPerDay);
 	const slot = entries.find((entry) => entry.kind === 'slot');
-	return slot ? [...posts, slot] : posts;
+	const posts = entries.filter((entry) => entry.kind === 'post').slice(0, postsPerDay);
+	return entries.filter((entry) => entry === slot || posts.includes(entry));
 }
 
 export const startStepIDs = ['channels', 'post', 'agent'] as const;

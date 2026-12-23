@@ -6,7 +6,6 @@
 	import { Switch } from '@openpost/ui/components/switch';
 	import { Input } from '@openpost/ui/components/input';
 	import FormField from '#lib/components/form-field.svelte';
-	import ColorPicker from '@openpost/ui/components/color-picker';
 	import MediaPicker from '#lib/components/media-picker.svelte';
 	import SectionHeader from '#lib/components/section-header.svelte';
 	import SettingsSaveBar from '#lib/components/settings-save-bar.svelte';
@@ -67,8 +66,7 @@
 		try {
 			const settings: Partial<typeof workspaceCtx.settings> = {
 				name: workspaceCtx.settings.name.trim(),
-				avatar_url: workspaceCtx.settings.avatar_url,
-				color: workspaceCtx.settings.color
+				avatar_url: workspaceCtx.settings.avatar_url
 			};
 			if (
 				workspaceCtx.settings.require_client_review !==
@@ -180,7 +178,7 @@
 					</div>
 				</div>
 			</div>
-			<div class="grid gap-x-4 gap-y-5 sm:grid-cols-2">
+			<div class="max-w-md">
 				<FormField
 					id="workspace-name-input"
 					label={m.common_workspace_name()}
@@ -199,17 +197,6 @@
 						/>
 					{/snippet}
 				</FormField>
-				<div class="space-y-2">
-					<Label for="workspace-color">{m.settings_workspace_color()}</Label>
-					<div class="[&>button]:w-full">
-						<ColorPicker
-							id="workspace-color"
-							label={m.settings_workspace_color()}
-							value={workspaceCtx.settings.color}
-							onChange={(color) => (workspaceCtx.settings.color = color)}
-						/>
-					</div>
-				</div>
 			</div>
 		</section>
 

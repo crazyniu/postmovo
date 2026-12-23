@@ -83,9 +83,10 @@ function announceLocaleChange(locale: Locale) {
 	window.dispatchEvent(new CustomEvent<Locale>(LOCALE_CHANGED_EVENT, { detail: locale }));
 }
 
-function applyDocumentLocale(locale: Locale) {
+export function applyDocumentLocale(locale: Locale) {
 	if (typeof document === 'undefined') return;
-	document.documentElement.lang = locale;
+	// Browsers choose fonts by this tag, and "zh" alone does not say Simplified.
+	document.documentElement.lang = locale === 'zh' ? getLocaleTag(locale) : locale;
 	document.documentElement.dir = getTextDirection(locale);
 }
 
