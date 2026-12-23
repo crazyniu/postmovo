@@ -19,9 +19,13 @@
 	import { CircleDashed } from '@lucide/svelte';
 	import { CalendarDate } from '@internationalized/date';
 	import type { SocialAccount } from '#lib/api/client.ts';
-	import { workspaceScheduleMoveToDate } from '#lib/components/compose/schedule-timezone.ts';
+	import {
+		parseScheduleDateParam,
+		workspaceScheduleMoveToDate
+	} from '#lib/components/compose/schedule-timezone.ts';
 	import { defaultDraftTime, draftScheduleAt } from '#lib/calendar/draft-plan.ts';
 	import { planDraft } from '#lib/calendar/plan-draft.ts';
+	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import { toUserMessage } from '#lib/errors.ts';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import { getLocaleTag } from '#lib/i18n.ts';
@@ -53,11 +57,19 @@
 		type CalendarMode,
 		type CalendarPost
 	} from './calendar.ts';
-	import { dayInZone, postText, timeInZone, type Publication, type Rendition } from './queue.ts';
+	import {
+		dayInZone,
+		newPostHref,
+		postText,
+		timeInZone,
+		type Publication,
+		type Rendition
+	} from './queue.ts';
 
 	let {
 		workspaceId,
 		timeZone,
+		workspaceZone,
 		weekStartsOn,
 		channel,
 		channels,
@@ -77,7 +89,10 @@
 		toolbarEnd
 	}: {
 		workspaceId: string;
+		/** The zone the calendar shows. */
 		timeZone: string;
+		/** The zone the composer plans in. */
+		workspaceZone: string;
 		weekStartsOn: number;
 		channel: string;
 		channels: ChannelSelection;
@@ -123,8 +138,9 @@
 			(value) => value === page.url.searchParams.get('posts')
 		) ?? 'all'
 	);
-	const requestedDay = $derived(page.url.searchParams.get('date') ?? '');
-	const anchor = $derived(/^\d{4}-\d{2}-\d{2}$/.test(requestedDay) ? requestedDay : today);
+	const anchor = $derived(
+		parseScheduleDateParam(page.url.searchParams.get('date'))?.toString() ?? today
+	);
 	const allDays = $derived(calendarDays(anchor, mode, weekStartsOn));
 	const days = $derived(mode === 'month' ? monthWeeks(allDays, anchor) : allDays);
 	// Phones show one day of the week at a time, picked from a strip of days.
@@ -255,15 +271,11 @@
 	const isPast = (day: string, hour: number) => day < today || (day === today && hour < nowHour);
 	function newPostHrefAt(day: string, hour: number | null) {
 		// A day without an hour starts at nine, not at the composer's own default.
-		let time = hour === null ? '09:00' : `${String(hour).padStart(2, '0')}:00`;
-		if (day === today && (hour === null || hour === nowHour)) {
-			const next = Math.min(23 * 60 + 45, nowHour * 60 + Math.ceil((nowMinute + 1) / 15) * 15);
-			time = `${String(Math.floor(next / 60)).padStart(2, '0')}:${String(next % 60).padStart(2, '0')}`;
-		}
-		const params = new URLSearchParams({ date: day });
-		if (time) params.set('time', time);
-		if (channel) params.set('account_ids', channel);
-		return resolveAppPath(`/?${params.toString()}`);
+		let minutes = (hour ?? 9) * 60;
+		if (day === today && (hour === null || hour === nowHour))
+			minutes = Math.min(23 * 60 + 45, nowHour * 60 + Math.ceil((nowMinute + 1) / 15) * 15);
+		const at = zonedInstant(day, minutes, timeZone).toISOString();
+		return resolveAppPath(newPostHref({ at, accountId: channel }, workspaceZone));
 	}
 
 	// The week opens on the current hour, or on the first post of another week.
@@ -323,12 +335,15 @@
 	function hourTarget(event: DragEvent, cell: HTMLElement, day: string, hour: number) {
 		const rect = cell.getBoundingClientRect();
 		const quarter = quarterFromOffset(event.clientY - rect.top, rect.height);
-		return { quarter, at: zonedInstant(day, hour * 60 + quarter * 15, timeZone) };
+		const at = zonedInstant(day, hour * 60 + quarter * 15, timeZone);
+		// Nothing drops in the past, or in the hour a clock change skips.
+		const open = at.getTime() > Date.now() && hourInZone(at.toISOString(), timeZone) === hour;
+		return { quarter, at, open };
 	}
 	function overHour(event: DragEvent, cell: HTMLElement, day: string, hour: number) {
 		if (!dragging && !draggingDraft) return;
-		const { quarter, at } = hourTarget(event, cell, day, hour);
-		if (at.getTime() <= Date.now()) {
+		const { quarter, open } = hourTarget(event, cell, day, hour);
+		if (!open) {
 			if (dropCell === `${day}:${hour}`) dropCell = '';
 			return;
 		}
@@ -341,9 +356,9 @@
 		const item = dragging;
 		const draft = draggingDraft;
 		if (!item && !draft) return;
-		const { at } = hourTarget(event, cell, day, hour);
+		const { at, open } = hourTarget(event, cell, day, hour);
 		endDrag();
-		if (at.getTime() <= Date.now()) return;
+		if (!open) return;
 		event.preventDefault();
 		if (item) void move(item, at.toISOString());
 		else if (draft) void plan(draft, at.toISOString());
@@ -649,7 +664,18 @@
 				footer={undatedFooter}
 			/>
 		{/if}
-		{#if mode !== 'month'}
+		{#if publicationsQuery.isError && !publicationsQuery.data}
+			<InlineNotice tone="error" message={m.activity_failed_posts()} class="min-w-0 flex-1">
+				{#snippet actions()}
+					<Button
+						variant="outline"
+						size="sm"
+						disabled={publicationsQuery.isFetching}
+						onclick={() => void publicationsQuery.refetch()}>{m.common_retry()}</Button
+					>
+				{/snippet}
+			</InlineNotice>
+		{:else if mode !== 'month'}
 			<div class="min-w-0 flex-1 overflow-hidden rounded-xl border">
 				<div
 					bind:this={scroller}

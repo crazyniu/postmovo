@@ -57,6 +57,12 @@
 	let failure = $state('');
 	let confirmDelete = $state(false);
 	let fileInput = $state<HTMLInputElement | null>(null);
+	// What is saved already when a later step fails. Trying again goes on from
+	// there instead of adding the idea or its post a second time.
+	let stored: ScratchpadItem | undefined;
+	let storedGroup = '';
+	let storedTags: readonly string[] = [];
+	let draftedPost = '';
 
 	// Fill the form each time the dialog opens.
 	let filledFor: string | undefined;
@@ -76,6 +82,11 @@
 		group = column;
 		chosenTags = [...tagIds];
 		failure = '';
+		stored = item;
+		// A new idea starts in Unassigned, wherever the editor was opened from.
+		storedGroup = item ? column : unassigned;
+		storedTags = tagIds;
+		draftedPost = '';
 	});
 
 	const media = createQuery(() => mediaMetadataQueryOptions(mediaQueryAPI, workspaceId, mediaIds));
@@ -86,19 +97,22 @@
 	const linked = $derived(item?.publication_id);
 
 	async function store(): Promise<ScratchpadItem> {
-		const input = item
-			? { ...editInput(item), text: title, draft_text: body, media_ids: mediaIds }
-			: { workspace_id: workspaceId, text: title, draft_text: body, media_ids: mediaIds };
-		const saved = await saveNote(input, item?.id);
-		// A new idea starts in Unassigned, wherever the editor was opened from.
-		if (group !== (item ? column : unassigned)) {
+		const fields = { text: title, draft_text: body, media_ids: mediaIds };
+		const saved = await saveNote(
+			stored ? { ...editInput(stored), ...fields } : { workspace_id: workspaceId, ...fields },
+			stored?.id
+		);
+		stored = saved;
+		if (group !== storedGroup) {
 			const target = columns.find((option) => option.id === group);
 			const rest = (target?.ideas ?? []).map((idea) => idea.id).filter((id) => id !== saved.id);
 			await placeIdeas(workspaceId, group, group ? [...rest, saved.id] : [saved.id]);
+			storedGroup = group;
 		}
-		const before = [...tagIds].sort().join();
-		if ([...chosenTags].sort().join() !== before)
+		if ([...chosenTags].sort().join() !== [...storedTags].sort().join()) {
 			await setTags(workspaceId, 'idea', saved.id, chosenTags);
+			storedTags = [...chosenTags];
+		}
 		return saved;
 	}
 
@@ -128,7 +142,7 @@
 		void run(async () => {
 			const saved = await store();
 			const params = new URLSearchParams();
-			if (saved.publication_id) {
+			if (saved.publication_id && saved.publication_id !== draftedPost) {
 				open = false;
 				await openComposerDialog(
 					resolveAppPath(`/publications/${encodeURIComponent(saved.publication_id)}`)
@@ -136,19 +150,24 @@
 				return;
 			}
 			for (const id of saved.media_ids ?? []) params.append('media_id', id);
-			if (!saved.draft_text.trim()) {
+			if (!draftedPost && !saved.draft_text.trim()) {
 				open = false;
 				await openComposerDialog(resolveAppPath(`/?${params.toString()}`));
 				return;
 			}
-			const drafted = await postDraft(saved);
-			if (!drafted?.publication_id) throw new Error(m.scratchpad_failed());
+			if (!draftedPost) {
+				const drafted = await postDraft(saved);
+				if (!drafted?.publication_id) throw new Error(m.scratchpad_failed());
+				stored = drafted;
+				draftedPost = drafted.publication_id;
+			}
+			const postId = draftedPost;
 			// Like Buffer, the new post keeps the idea's tags.
-			if (chosenTags.length) await setTags(workspaceId, 'post', drafted.publication_id, chosenTags);
+			if (chosenTags.length) await setTags(workspaceId, 'post', postId, chosenTags);
 			open = false;
 			const query = params.size ? `?${params.toString()}` : '';
 			await openComposerDialog(
-				resolveAppPath(`/publications/${encodeURIComponent(drafted.publication_id)}${query}`)
+				resolveAppPath(`/publications/${encodeURIComponent(postId)}${query}`)
 			);
 		});
 	}
@@ -173,7 +192,7 @@
 	async function deleteIdea(): Promise<DestructiveActionOutcome> {
 		if (!item) return { ok: false };
 		try {
-			await removeNote(item);
+			await removeNote(stored ?? item);
 			open = false;
 			return { ok: true };
 		} catch (cause) {

@@ -79,10 +79,11 @@ export function zonedInstant(day: string, minutes: number, timeZone: string): Da
 		);
 	};
 	const wall = dayDate(day).getTime() + minutes * 60_000;
-	// Two passes settle times next to a daylight-saving change.
+	// Two passes settle times next to a daylight-saving change. A time the
+	// clocks skip becomes the one as far after the change.
 	let guess = wall - (parts(new Date(wall)) - wall);
 	guess = guess - (parts(new Date(guess)) - wall);
-	return new Date(guess);
+	return new Date(guess + Math.max(0, wall - parts(new Date(guess))));
 }
 
 // The instant a calendar day starts in a time zone.

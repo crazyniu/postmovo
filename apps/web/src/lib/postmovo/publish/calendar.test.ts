@@ -138,6 +138,20 @@ describe('Publish calendar', () => {
 		expect(hourInZone('2026-12-18T07:15:00Z', 'Asia/Taipei')).toBe(15);
 	});
 
+	it('moves a time the clocks skip to the one after the change', () => {
+		// 02:30 does not exist: New York springs forward on March 14, 2027, Berlin on March 28.
+		expect(zonedInstant('2027-03-14', 150, 'America/New_York').toISOString()).toBe(
+			'2027-03-14T07:30:00.000Z'
+		);
+		expect(zonedInstant('2027-03-28', 150, 'Europe/Berlin').toISOString()).toBe(
+			'2027-03-28T01:30:00.000Z'
+		);
+		// Chile skips midnight, so the day starts at 01:00.
+		expect(zonedDayStart('2026-09-06', 'America/Santiago').toISOString()).toBe(
+			'2026-09-06T04:00:00.000Z'
+		);
+	});
+
 	it('drops onto the quarter hour under the pointer', () => {
 		expect(quarterFromOffset(0, 80)).toBe(0);
 		expect(quarterFromOffset(25, 80)).toBe(1);

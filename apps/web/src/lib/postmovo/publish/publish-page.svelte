@@ -1016,7 +1016,7 @@
 	{@const names = free.map((account) => channelName(account)).join(', ')}
 	<a
 		href={resolveAppPath(
-			newPostHref({ at: time.at, accountId: time.accountIds.join(',') }, timeZone)
+			newPostHref({ at: time.at, accountId: time.accountIds.join(',') }, workspaceZone)
 		)}
 		onclick={startSlotPost}
 		class="inline-flex min-h-9 items-center gap-2 rounded-lg border border-dashed px-2.5 text-sm text-muted-foreground transition-colors hover:border-primary/50 hover:bg-primary/5 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [@media(pointer:coarse)]:min-h-11"
@@ -1474,8 +1474,13 @@
 	{#if loadError}
 		<InlineNotice tone="error" message={loadError}>
 			{#snippet actions()}
-				<Button variant="outline" size="sm" onclick={() => void activeQuery.refetch()}
-					>{m.common_refresh()}</Button
+				<Button
+					variant="outline"
+					size="sm"
+					onclick={() => {
+						void activeQuery.refetch();
+						if (tab === 'sent') void failedQuery.refetch();
+					}}>{m.common_refresh()}</Button
 				>
 			{/snippet}
 		</InlineNotice>
@@ -1484,6 +1489,7 @@
 		<PublishCalendar
 			{workspaceId}
 			{timeZone}
+			{workspaceZone}
 			weekStartsOn={workspaceCtx.weekStartsOn}
 			{channel}
 			{channels}
@@ -1559,9 +1565,7 @@
 	rendition={networkTarget?.rendition ?? null}
 	channelName={networkTarget ? renditionChannelName(networkTarget.rendition) : ''}
 	when={networkTarget
-		? formatDateTime(
-				renditionSentTime(networkTarget.publication, networkTarget.rendition)
-			)
+		? formatDateTime(renditionSentTime(networkTarget.publication, networkTarget.rendition))
 		: ''}
 	onDeleted={() => networkTarget && refreshPublishViews(networkTarget.publication.workspace_id)}
 	onReconnect={canConnect && networkTarget

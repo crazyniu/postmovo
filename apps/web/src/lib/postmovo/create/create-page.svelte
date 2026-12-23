@@ -31,7 +31,14 @@
 		removeGroup,
 		renameGroup
 	} from './api.ts';
-	import { boardColumns, ideaColumn, moveIdea, unassigned, type BoardColumn } from './board.ts';
+	import {
+		boardColumns,
+		ideaColumn,
+		moveIdea,
+		unassigned,
+		wholeColumnIndex,
+		type BoardColumn
+	} from './board.ts';
 	import { tagAssignmentsQueryOptions, tagsQueryOptions } from '../tags/api.ts';
 	import TagFilter from '../tags/tag-filter.svelte';
 	import { matchesTags, tagIndex, tagsFor } from '../tags/tags.ts';
@@ -200,7 +207,10 @@
 		dragged = '';
 		drop = undefined;
 		if (!target || !id) return;
-		const move = moveIdea(allColumns, id, target.column, target.index);
+		const ideasIn = (list: readonly BoardColumn[]) =>
+			list.find((column) => column.id === target.column)?.ideas ?? [];
+		const index = wholeColumnIndex(ideasIn(columns), ideasIn(allColumns), target.index);
+		const move = moveIdea(allColumns, id, target.column, index);
 		if (!move) return;
 		try {
 			await placeIdeas(workspaceId, move.groupId, move.itemIds);

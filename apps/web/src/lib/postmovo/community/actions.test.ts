@@ -1,0 +1,50 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { client } from '#lib/api/client.ts';
+import { commentAction, markAnswered } from './actions.ts';
+
+const post = vi.fn();
+const sent = { data: {}, response: new Response(null, { status: 200 }) };
+const offline = new TypeError('Failed to fetch');
+
+// The operation id of each reply request, in order.
+const operations = () =>
+	post.mock.calls
+		.filter(([path]) => path === '/engagement/{item_id}/actions')
+		.map(([, options]) => JSON.stringify(options).match(/"client_operation_id":"([^"]+)"/)?.[1]);
+
+beforeEach(() => {
+	post.mockReset();
+	vi.spyOn(client, 'POST').mockImplementation(post);
+});
+afterEach(() => vi.restoreAllMocks());
+
+describe('community actions', () => {
+	it('reports a reply that could not be sent and retries it under the same id', async () => {
+		post.mockRejectedValueOnce(offline);
+		expect(await commentAction('user', 'ws', { id: 'c1' }, 'reply', 'Thanks')).toEqual({
+			ok: false,
+			error: offline
+		});
+		post.mockResolvedValue(sent);
+		expect(await commentAction('user', 'ws', { id: 'c1' }, 'reply', 'Thanks')).toEqual({
+			ok: true
+		});
+
+		const [first, second] = operations();
+		expect(first).toBeTruthy();
+		expect(second).toBe(first);
+	});
+
+	it('counts a reply as sent even when the comment could not be marked answered', async () => {
+		post.mockResolvedValueOnce(sent).mockRejectedValueOnce(offline);
+
+		expect(await commentAction('user', 'ws', { id: 'c2' }, 'reply', 'Hello')).toEqual({ ok: true });
+		expect(post).toHaveBeenCalledTimes(2);
+	});
+
+	it('reports a failed mark instead of throwing', async () => {
+		post.mockRejectedValueOnce(offline);
+
+		expect(await markAnswered('ws', ['c3'], true)).toEqual({ ok: false, error: offline });
+	});
+});
