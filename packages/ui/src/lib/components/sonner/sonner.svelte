@@ -10,7 +10,11 @@
 	data-slot="toaster"
 	theme={mode.current}
 	class="toaster group"
-	offset={{ bottom: 'calc(var(--toast-bottom-clearance, 0px) + 24px)' }}
+	position="top-center"
+	offset={{
+		top: '16px',
+		bottom: 'calc(var(--toast-bottom-clearance, 0px) + 24px)'
+	}}
 	mobileOffset={{
 		top: 'calc(env(safe-area-inset-top, 0px) + 4rem)',
 		bottom: 'calc(var(--toast-bottom-clearance, 0px) + 16px)'
@@ -35,7 +39,9 @@
 		border: 1px solid var(--border);
 		border-radius: var(--radius-lg, 0.75rem);
 		background: var(--popover);
-		box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.22);
+		box-shadow:
+			0 2px 6px rgb(0 0 0 / 0.08),
+			0 12px 32px -8px rgb(0 0 0 / 0.32);
 		color: var(--popover-foreground);
 		font-size: 0.875rem;
 		line-height: 1.25rem;
@@ -68,11 +74,28 @@
 	}
 
 	:global([data-sonner-toaster] [data-sonner-toast][data-styled='true'][data-type='info'] [data-icon]) {
-		color: var(--primary);
+		color: var(--info-foreground);
+	}
+
+	/* The card takes the colour of its tone, like a notice, so it stands out from the page. */
+	:global([data-sonner-toaster] [data-sonner-toast][data-styled='true'][data-type='success']) {
+		border-color: color-mix(in srgb, var(--success-foreground) 35%, var(--success));
+		background: var(--success);
+	}
+
+	:global([data-sonner-toaster] [data-sonner-toast][data-styled='true'][data-type='warning']) {
+		border-color: color-mix(in srgb, var(--warning-foreground) 35%, var(--warning));
+		background: var(--warning);
+	}
+
+	:global([data-sonner-toaster] [data-sonner-toast][data-styled='true'][data-type='info']) {
+		border-color: color-mix(in srgb, var(--info-foreground) 35%, var(--info));
+		background: var(--info);
 	}
 
 	:global([data-sonner-toaster] [data-sonner-toast][data-styled='true'][data-type='error']) {
-		border-color: color-mix(in oklch, var(--destructive) 40%, var(--border));
+		border-color: color-mix(in srgb, var(--destructive) 45%, var(--border));
+		background: color-mix(in srgb, var(--destructive) 10%, var(--popover));
 	}
 
 	:global([data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-button]) {

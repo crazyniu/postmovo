@@ -445,7 +445,7 @@
 				: visibleSettings.find((setting) => requiresAnyOfUnmet(setting, values));
 			if (unmet) {
 				// The inline message under the group already explains the rule.
-				showToast(requiresMessage(unmet), 'error', { position: 'top-right' });
+				showToast(requiresMessage(unmet), 'error');
 				requestAnimationFrame(() =>
 					document.getElementById(`destination-setting-${unmet.key}`)?.focus()
 				);
@@ -472,7 +472,7 @@
 				validationMessage += ` ${m.compose_no_provider_options({ setting: settingLabel(missing) })}`;
 			}
 		}
-		showToast(validationMessage, 'error', { position: 'top-right' });
+		showToast(validationMessage, 'error');
 		requestAnimationFrame(() => {
 			const target = document.getElementById(
 				validationKey === '__format__'
