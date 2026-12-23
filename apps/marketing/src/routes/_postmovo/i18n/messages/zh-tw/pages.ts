@@ -68,7 +68,20 @@ const pages: typeof en = {
 		pinterest: { title: '釘圖與影片釘圖', text: '釘圖與影片釘圖' },
 		mastodon: { title: '貼文與串文', text: '貼文與串文' },
 		discord: { title: '頻道公告', text: '頻道公告' },
-		telegram: { title: '頻道貼文', text: '頻道貼文' }
+		telegram: { title: '頻道貼文', text: '頻道貼文' },
+		tumblr: { title: '文字、照片與影片', text: '文字、照片與影片' },
+		wordpress: { title: '部落格文章', text: '部落格文章' },
+		devto: { title: '文章', text: '文章' },
+		hashnode: { title: '文章', text: '文章' },
+		nostr: { title: '筆記與照片', text: '筆記與照片' },
+		kick: { title: '聊天訊息', text: '聊天訊息' },
+		dribbble: { title: '作品', text: '作品' },
+		whop: { title: '論壇貼文', text: '論壇貼文' },
+		listmonk: { title: '電子報', text: '電子報' },
+		pixelfed: { title: '照片與相簿', text: '照片與相簿' },
+		peertube: { title: '影片', text: '影片' },
+		lemmy: { title: '討論、連結與圖片', text: '討論、連結與圖片' },
+		piefed: { title: '討論、連結與圖片', text: '討論、連結與圖片' }
 	}
 };
 

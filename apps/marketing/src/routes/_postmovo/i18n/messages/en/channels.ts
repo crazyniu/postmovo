@@ -1,7 +1,7 @@
 // What the channels page (`/channels`, under `index`) and each channel's page
 // (`/channels/<slug>`, under `page`) say. Claim only what PostMovo does today.
 //
-// One set of sentences serves all 13 channel pages, so the channel is always a placeholder.
+// One set of sentences serves every channel page, so the channel is always a placeholder.
 // Words in braces are filled in by the page; keep them as they are in every language:
 //   {name}         the channel's name, never translated (YouTube, X, Google Business)
 //   {formats}      what the channel publishes, as written in `pages.formats.*.title`
@@ -18,12 +18,10 @@ const channels = {
 		// Small capitals above the headline.
 		tag: '{count} CHANNELS',
 		title: 'Every channel, one calendar',
-		lead: 'Schedule posts and videos to {count} networks, give each one its own version, and see what worked. Each network has to approve our app before customers can connect it; we open them as approvals arrive.',
+		lead: 'Schedule posts and videos to {count} networks, give each one its own version, and see what worked. Some networks approve our app before customers can connect them; we open those as approvals arrive.',
 		// The mark on each channel's card.
 		availableNow: 'Available now',
 		openingSoon: 'Opening soon',
-		// Heads the row of networks without a page of their own.
-		moreNetworks: 'Also ready to connect',
 		band: {
 			title: 'One post, every channel',
 			text: 'Connect your channels and schedule your first post in minutes. It is free for up to {free} channels.'
@@ -38,7 +36,7 @@ const channels = {
 			{
 				question: 'Why does a network have to approve PostMovo?',
 				answer: [
-					'Each network reviews apps before they can publish on behalf of their users. We only open a channel once that review is done, so what you connect works the way we describe it.'
+					'Many networks review an app before it can publish on behalf of their users. We only open such a channel once that review is done, so what you connect works the way we describe it.'
 				]
 			},
 			{
@@ -60,6 +58,9 @@ const channels = {
 	page: {
 		title: '{name} post scheduler to schedule {name} {formats}',
 		lead: 'Schedule {name} {formatsText} in bulk, let your AI agent draft them, and manage every comment from one dashboard. PostMovo pairs AI drafting with real analytics, so your {name} channel publishes at the right time, every time, without babysitting.',
+		// The lead for a channel whose comments or numbers PostMovo does not show.
+		leadPublish:
+			'Schedule {name} {formatsText} in bulk, let your AI agent draft them, and see them on one calendar with your other channels. Your {name} channel publishes at the right time, every time, without babysitting.',
 		// The mark under the button: the channel is open, or waits for the network's approval.
 		availableNow: 'Available now',
 		opensWhenApproved: 'Opens when {name} approves our app',
@@ -98,9 +99,12 @@ const channels = {
 		rows: {
 			title: 'Plan, schedule {name} posts, and grow engagement — all in one app',
 			text: 'A {name} post scheduler should do more than post on time. PostMovo pairs your AI agent, a shared content calendar, a comment inbox and real numbers, so your whole {name} marketing workflow lives in one window instead of five.',
+			// The same for a channel whose comments or numbers PostMovo does not show.
+			textPublish:
+				'A {name} post scheduler should do more than post on time. PostMovo pairs your AI agent, a shared content calendar and team approvals, so your whole {name} workflow lives in one window instead of five.',
 			allInOne: {
 				title: 'The all-in-one {name} marketing tool',
-				text: 'Schedule {formatsText} on a week or month calendar, draft captions with AI, approve with teammates and handle comments, all from one window built for teams that actually ship.'
+				text: 'Schedule {formatsText} on a week or month calendar, draft captions with AI and approve with teammates, all from one window built for teams that actually ship.'
 			},
 			ai: {
 				title: 'Supercharge {name} content creation with AI',

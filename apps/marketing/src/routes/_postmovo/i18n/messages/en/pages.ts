@@ -51,7 +51,7 @@ const pages = {
 	channel: {
 		title: '{name} scheduler: {formats} - PostMovo',
 		description:
-			'Schedule {name} {formatsText} from one calendar and let your AI agent draft them. Free for up to {free} channels.',
+			'Schedule {name} {formatsText} from one calendar and let your AI agent draft them for you. Free for up to {free} channels.',
 		descriptionWithInsights:
 			'Schedule {name} {formatsText} from one calendar, let your AI agent draft them and see what worked in Insights. Free for {free} channels.'
 	},
@@ -74,7 +74,20 @@ const pages = {
 		pinterest: { title: 'Pins & Video Pins', text: 'pins & video pins' },
 		mastodon: { title: 'Posts & Threads', text: 'posts & threads' },
 		discord: { title: 'Channel Announcements', text: 'channel announcements' },
-		telegram: { title: 'Channel Posts', text: 'channel posts' }
+		telegram: { title: 'Channel Posts', text: 'channel posts' },
+		tumblr: { title: 'Text, Photo & Video Posts', text: 'text, photo & video posts' },
+		wordpress: { title: 'Blog Posts', text: 'blog posts' },
+		devto: { title: 'Articles', text: 'articles' },
+		hashnode: { title: 'Articles', text: 'articles' },
+		nostr: { title: 'Notes & Photos', text: 'notes & photos' },
+		kick: { title: 'Chat Messages', text: 'chat messages' },
+		dribbble: { title: 'Shots', text: 'shots' },
+		whop: { title: 'Forum Posts', text: 'forum posts' },
+		listmonk: { title: 'Email Newsletters', text: 'email newsletters' },
+		pixelfed: { title: 'Photos & Albums', text: 'photos & albums' },
+		peertube: { title: 'Videos', text: 'videos' },
+		lemmy: { title: 'Discussions, Links & Images', text: 'discussions, links & images' },
+		piefed: { title: 'Discussions, Links & Images', text: 'discussions, links & images' }
 	}
 };
 

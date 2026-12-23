@@ -390,7 +390,8 @@ openclaw mcp login postmovo`,
 
 /**
  * Networks customers can connect (the app's `channel-networks.ts`). `live` marks the ones open
- * today; the others open as each network approves our app.
+ * today; the others open as each network approves our app. `community` and `insights` say whether
+ * PostMovo reads the network's comments and its views or followers.
  */
 export const postmovoChannels = [
   {
@@ -502,23 +503,124 @@ export const postmovoChannels = [
     community: false,
     insights: false,
   },
-];
-
-/** Networks customers can connect that have no page of their own yet. */
-export const postmovoMoreNetworks = [
-  { slug: "wordpress", name: "WordPress", color: "#21759B" },
-  { slug: "devto", name: "DEV", color: "#0A0A0A" },
-  { slug: "hashnode", name: "Hashnode", color: "#2962FF" },
-  { slug: "nostr", name: "Nostr", color: "#8E30EB" },
-  { slug: "listmonk", name: "listmonk", color: "#0055D4" },
-  { slug: "whop", name: "Whop", color: "#FA4616" },
-  { slug: "tumblr", name: "Tumblr", color: "#36465D" },
-  { slug: "kick", name: "Kick", color: "#1F9E0A" },
-  { slug: "dribbble", name: "Dribbble", color: "#EA4C89" },
-  { slug: "pixelfed", name: "Pixelfed", color: "#5B3FD6" },
-  { slug: "peertube", name: "PeerTube", color: "#F1680D" },
-  { slug: "lemmy", name: "Lemmy", color: "#00A846" },
-  { slug: "piefed", name: "PieFed", color: "#2E7D6B" },
+  {
+    slug: "tumblr",
+    name: "Tumblr",
+    color: "#36465D",
+    formats: "Text, Photo & Video Posts",
+    community: false,
+    insights: false,
+    live: true,
+  },
+  {
+    slug: "wordpress",
+    name: "WordPress",
+    color: "#21759B",
+    formats: "Blog Posts",
+    community: false,
+    insights: false,
+    live: true,
+  },
+  {
+    slug: "devto",
+    name: "DEV Community",
+    short: "DEV",
+    color: "#0A0A0A",
+    formats: "Articles",
+    community: false,
+    insights: false,
+    live: true,
+  },
+  {
+    slug: "hashnode",
+    name: "Hashnode",
+    color: "#2962FF",
+    formats: "Articles",
+    community: false,
+    insights: false,
+    live: true,
+  },
+  {
+    slug: "nostr",
+    name: "Nostr",
+    color: "#8E30EB",
+    formats: "Notes & Photos",
+    community: false,
+    insights: false,
+    live: true,
+  },
+  {
+    slug: "kick",
+    name: "Kick",
+    color: "#1F9E0A",
+    formats: "Chat Messages",
+    community: false,
+    insights: false,
+    live: true,
+  },
+  {
+    slug: "dribbble",
+    name: "Dribbble",
+    color: "#EA4C89",
+    formats: "Shots",
+    community: false,
+    insights: false,
+    live: true,
+  },
+  {
+    slug: "whop",
+    name: "Whop",
+    color: "#FA4616",
+    formats: "Forum Posts",
+    community: false,
+    insights: false,
+    live: true,
+  },
+  {
+    slug: "listmonk",
+    name: "listmonk",
+    color: "#0055D4",
+    formats: "Email Newsletters",
+    community: false,
+    insights: false,
+    live: true,
+  },
+  {
+    slug: "pixelfed",
+    name: "Pixelfed",
+    color: "#5B3FD6",
+    formats: "Photos & Albums",
+    community: true,
+    insights: true,
+    live: true,
+  },
+  {
+    slug: "peertube",
+    name: "PeerTube",
+    color: "#F1680D",
+    formats: "Videos",
+    community: true,
+    insights: true,
+    live: true,
+  },
+  {
+    slug: "lemmy",
+    name: "Lemmy",
+    color: "#00A846",
+    formats: "Discussions, Links & Images",
+    community: true,
+    insights: false,
+    live: true,
+  },
+  {
+    slug: "piefed",
+    name: "PieFed",
+    color: "#2E7D6B",
+    formats: "Discussions, Links & Images",
+    community: true,
+    insights: false,
+    live: true,
+  },
 ];
 
 /**
@@ -573,6 +675,14 @@ export const postmovoFeatures = [
 
 /** Product updates, newest first. Each body is `apps/marketing/src/routes/_postmovo/content/news/<slug>.md`. */
 export const postmovoNews = [
+  {
+    slug: "thirteen-more-networks",
+    cover: "news-6",
+    title: "13 more networks: Tumblr, WordPress, Dribbble and others",
+    date: "2026-12-23",
+    summary:
+      "Connect Tumblr, WordPress, DEV, Hashnode, Nostr, Kick, Dribbble, Whop, listmonk, Pixelfed, PeerTube, Lemmy and PieFed, and plan them on one calendar.",
+  },
   {
     slug: "discord-telegram-and-media-library",
     cover: "news-1",

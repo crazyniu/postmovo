@@ -5,6 +5,7 @@
 	// white disc here, so those use their letter alone; YouTube uses its play
 	// triangle on red.
 	import PlatformIcon from '#lib/components/platform-icon.svelte';
+	import { isBlackBrand, markFit } from '#lib/postmovo/mark-fit.ts';
 	import { cn, getPlatformColor, getPlatformKey } from '#lib/utils.ts';
 
 	let {
@@ -13,7 +14,10 @@
 		class: className = ''
 	}: {
 		platform: string;
-		/** The mark's size in pixels. Fixed here, so a host's `[&_svg]` sizing cannot override it. */
+		/**
+		 * The usual mark's size in pixels; a mark that needs more room gets it. Fixed here, so a
+		 * host's `[&_svg]` sizing cannot override it.
+		 */
 		glyph: number;
 		class?: string;
 	} = $props();
@@ -54,17 +58,31 @@
 				? 'bg-black'
 				: getPlatformColor(platform)
 	);
+	// The marks redrawn above already fill their box.
+	const fit = $derived(glyph ? undefined : markFit(platform, glyphSize));
+	const side = $derived(Math.round(glyphSize * ((fit?.scale ?? 0.62) / 0.62) * 2) / 2);
 </script>
 
 <span
-	class={cn('flex shrink-0 items-center justify-center text-white', background, className)}
+	class={cn(
+		'flex shrink-0 items-center justify-center text-white',
+		background,
+		isBlackBrand(platform) && 'dark:bg-white dark:text-black',
+		className
+	)}
 	aria-hidden="true"
 >
-	<span class="flex" style:width="{glyphSize}px" style:height="{glyphSize}px">
+	<span
+		class="flex"
+		style:width="{side}px"
+		style:height="{side}px"
+		style:stroke={fit?.line ? 'currentColor' : undefined}
+		style:stroke-width={fit?.line || undefined}
+	>
 		{#if glyph}
 			<svg class="size-full!" viewBox={glyph.box} fill="currentColor"><path d={glyph.path} /></svg>
 		{:else}
-			<PlatformIcon {platform} class="size-full!" />
+			<PlatformIcon {platform} class="size-full! overflow-visible" />
 		{/if}
 	</span>
 </span>

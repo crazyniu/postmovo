@@ -69,7 +69,20 @@ const pages: typeof en = {
 		pinterest: { title: 'Pin 图和视频 Pin 图', text: 'Pin 图和视频 Pin 图' },
 		mastodon: { title: '帖子和帖子串', text: '帖子和帖子串' },
 		discord: { title: '频道公告', text: '频道公告' },
-		telegram: { title: '频道帖子', text: '频道帖子' }
+		telegram: { title: '频道帖子', text: '频道帖子' },
+		tumblr: { title: '文字、图片和视频', text: '文字、图片和视频' },
+		wordpress: { title: '博客文章', text: '博客文章' },
+		devto: { title: '文章', text: '文章' },
+		hashnode: { title: '文章', text: '文章' },
+		nostr: { title: '笔记和图片', text: '笔记和图片' },
+		kick: { title: '聊天消息', text: '聊天消息' },
+		dribbble: { title: '作品', text: '作品' },
+		whop: { title: '论坛帖子', text: '论坛帖子' },
+		listmonk: { title: '邮件通讯', text: '邮件通讯' },
+		pixelfed: { title: '照片和相册', text: '照片和相册' },
+		peertube: { title: '视频', text: '视频' },
+		lemmy: { title: '讨论、链接和图片', text: '讨论、链接和图片' },
+		piefed: { title: '讨论、链接和图片', text: '讨论、链接和图片' }
 	}
 };
 

@@ -1,10 +1,9 @@
 <script lang="ts">
 	import ChannelTile from './ChannelTile.svelte';
 	import { reveal } from './motion';
-	import { channelList, channelName } from './site';
+	import { channelList, channelName, openChannels } from './site';
 
 	// Every network a customer can connect, as a grid of links to its channel page.
-	const live = channelList.filter((channel) => channel.live).map(channelName);
 </script>
 
 <ul class="pm-plist" use:reveal>
@@ -21,8 +20,8 @@
 	{/each}
 </ul>
 <p class="pm-plist-note" use:reveal={{ delay: 100 }}>
-	<i class="pm-plist-live" aria-hidden="true"></i>{live.join(', ').replace(/, ([^,]*)$/, ' and $1')}
-	are open today; the others open as each network approves our app.
+	<i class="pm-plist-live" aria-hidden="true"></i>{openChannels.length} of them are open today; the others
+	open as each network approves our app.
 </p>
 
 <style>

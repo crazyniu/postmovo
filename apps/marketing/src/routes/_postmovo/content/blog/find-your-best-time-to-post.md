@@ -64,7 +64,7 @@ The whole point of the test is to change the time and nothing else.
 
 In PostMovo this takes little effort. Each channel has [its own queue, posting times and time zone](/features/publish). Set the channel's posting times to your three slots, then add posts to the queue as you write them. Each post takes the next open time, so the rotation happens by itself. You only have to avoid always writing the same kind of post on the same day.
 
-> **Tip:** YouTube, Discord, Bluesky and Mastodon can be connected in PostMovo today. The other networks open as each one approves the PostMovo app. The method on this page works anywhere, including with a network's own scheduler and a spreadsheet.
+> **Tip:** YouTube, Discord, Bluesky, Mastodon and [more networks](/channels) can be connected in PostMovo today. The other networks open as each one approves the PostMovo app. The method on this page works anywhere, including with a network's own scheduler and a spreadsheet.
 
 ## Step 5: read the result
 
@@ -84,7 +84,7 @@ A few stable facts about how these three behave help you set up the test.
 - Discord. An announcement reaches members as it is posted, and pings notify them at once. Choose an hour when your members are awake, and remember that a server often spans several time zones.
 - Telegram. A channel post arrives as a notification on subscribers' phones. Late-night posts are the quickest way to get muted.
 
-Of the channels open today, Insights in PostMovo covers YouTube, Bluesky and Mastodon. For Discord, read the reactions in the app itself and keep the same table.
+Of the channels open today, Insights in PostMovo covers YouTube, Bluesky, Mastodon, Pixelfed and PeerTube. For Discord, read the reactions in the app itself and keep the same table.
 
 ## Time zones, the quiet mistake
 

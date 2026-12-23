@@ -1,4 +1,4 @@
-// Home page texts. `{count}`, `{free}`, `{channels}`, `{mcpUrl}` and `{pricing}` are filled in by
+// Home page texts. `{count}`, `{live}` (how many networks are open today), `{free}`, `{channels}`, `{mcpUrl}` and `{pricing}` are filled in by
 // the page; keep them as they are in every language.
 const home = {
 	meta: {
@@ -83,7 +83,7 @@ const home = {
 		title: 'The numbers, up front',
 		text: 'What PostMovo covers and what it costs, before you sign up.',
 		button: 'See pricing',
-		// Each line stands under a big number: 13, 20, 3, $5.
+		// Each line stands under a big number: 26, 20, 3, $5.
 		networks: 'social networks to publish to',
 		assistants: 'AI assistants and agents you can connect',
 		free: 'channels on the free plan',
@@ -107,7 +107,7 @@ const home = {
 				question: 'Which social networks does PostMovo support?',
 				answer: [
 					'PostMovo publishes to {channels}.',
-					'Each network has to approve our app before customers can connect it. YouTube, Discord, Bluesky and Mastodon are open today; the others open as their approvals arrive.'
+					'You can connect {live} of them today, among them YouTube, Discord, Bluesky, Mastodon, Tumblr and WordPress. The others open as each network approves our app.'
 				]
 			},
 			{

@@ -108,7 +108,7 @@ const home: typeof en = {
 				question: 'PostMovo는 어떤 SNS를 지원하나요?',
 				answer: [
 					'PostMovo는 {channels}에 게시합니다.',
-					'고객이 채널을 연결하려면 각 플랫폼이 먼저 PostMovo 앱을 승인해야 합니다. 현재 YouTube, Discord, Bluesky, Mastodon을 연결할 수 있으며, 나머지는 승인이 나는 대로 열립니다.'
+					'이 가운데 {live}개는 지금 연결할 수 있으며, YouTube, Discord, Bluesky, Mastodon, Tumblr, WordPress가 여기에 포함됩니다. 나머지는 각 플랫폼이 PostMovo 앱을 승인하는 대로 열립니다.'
 				]
 			},
 			{

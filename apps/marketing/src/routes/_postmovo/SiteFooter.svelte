@@ -84,19 +84,21 @@
 				<a href={link.href}>{link.label}</a>
 			{/each}
 		</nav>
-		<nav aria-label={t.columns.channels}>
+		<nav class="pm-footer-channels" aria-label={t.columns.channels}>
 			<p class="pm-footer-title">{t.columns.channels}</p>
-			{#each channelList as channel (channel.slug)}
-				<a href={localize(`/channels/${channel.slug}`)}
-					><ChannelTile platform={channel.slug} size={16} />{channelName(channel)}</a
-				>
-			{/each}
+			<div>
+				{#each channelList as channel (channel.slug)}
+					<a href={localize(`/channels/${channel.slug}`)}
+						><ChannelTile platform={channel.slug} size={20} />{channelName(channel)}</a
+					>
+				{/each}
+			</div>
 		</nav>
 		<nav aria-label={t.columns.agents}>
 			<p class="pm-footer-title">{t.columns.agents}</p>
 			{#each agents as agent (agent.slug)}
 				<a href={localize(`/agents/${agent.slug}`)}
-					><AgentIcon icon={agent.icon} size={16} />{agent.name}</a
+					><AgentIcon icon={agent.icon} size={20} />{agent.name}</a
 				>
 			{/each}
 		</nav>
@@ -166,8 +168,21 @@
 		margin-inline: auto;
 		padding-inline: 32px;
 		display: grid;
-		grid-template-columns: 1.5fr repeat(5, minmax(0, 1fr));
+		grid-template-columns: 1.4fr repeat(6, minmax(0, 1fr));
 		gap: 32px 24px;
+	}
+	/* The longest list takes two columns, read top to bottom, so it ends with the others. */
+	.pm-footer-channels {
+		grid-column: span 2;
+	}
+	.pm-footer-channels div {
+		columns: 2;
+		column-gap: 24px;
+	}
+	.pm-footer-channels a {
+		display: flex;
+		break-inside: avoid;
+		white-space: nowrap;
 	}
 	.pm-footer-brand {
 		align-self: start;
@@ -242,7 +257,7 @@
 	}
 	@media (max-width: 1120px) {
 		.pm-footer-grid {
-			grid-template-columns: repeat(5, minmax(0, 1fr));
+			grid-template-columns: repeat(6, minmax(0, 1fr));
 		}
 		.pm-footer-brand {
 			grid-column: 1 / -1;
@@ -269,8 +284,12 @@
 		}
 		.pm-footer-grid {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
+			grid-auto-flow: dense;
 			padding-inline: 20px;
 			gap: 28px 16px;
+		}
+		.pm-footer-channels div {
+			column-gap: 16px;
 		}
 		.pm-footer-bottom {
 			flex-direction: column;

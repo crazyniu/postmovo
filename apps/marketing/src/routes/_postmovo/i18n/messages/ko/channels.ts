@@ -13,11 +13,10 @@ const channels: typeof en = {
 		// Small capitals above the headline.
 		tag: '채널 {count}개',
 		title: '모든 채널을 캘린더 하나로',
-		lead: '게시물과 동영상을 {count}개 SNS에 예약하고, SNS마다 맞는 버전을 만들고, 성과를 확인하세요. 고객이 채널을 연결하려면 각 플랫폼이 먼저 PostMovo 앱을 승인해야 하며, 승인이 나는 대로 차례로 엽니다.',
+		lead: '게시물과 동영상을 {count}개 SNS에 예약하고, SNS마다 맞는 버전을 만들고, 성과를 확인하세요. 일부 플랫폼은 먼저 PostMovo 앱을 승인해야 고객이 연결할 수 있으며, 승인이 나는 대로 차례로 엽니다.',
 		// The mark on each channel's card.
 		availableNow: '지금 이용 가능',
 		openingSoon: '오픈 예정',
-		moreNetworks: '이 채널도 연결할 수 있어요',
 		band: {
 			title: '게시물 하나로 모든 채널에',
 			text: '채널을 연결하고 몇 분 만에 첫 게시물을 예약하세요. 채널 {free}개까지 무료입니다.'
@@ -32,7 +31,7 @@ const channels: typeof en = {
 			{
 				question: 'PostMovo는 왜 각 플랫폼의 승인을 받아야 하나요?',
 				answer: [
-					'각 플랫폼은 사용자를 대신해 게시하는 앱을 미리 심사합니다. PostMovo는 심사가 끝난 채널만 열기 때문에, 연결한 채널은 안내한 그대로 작동합니다.'
+					'많은 플랫폼이 사용자를 대신해 게시하는 앱을 미리 심사합니다. PostMovo는 이런 채널을 심사가 끝난 뒤에만 열기 때문에, 연결한 채널은 안내한 그대로 작동합니다.'
 				]
 			},
 			{
@@ -54,6 +53,8 @@ const channels: typeof en = {
 	page: {
 		title: '{name} {formats} 예약을 위한 {name} 예약 게시 도구',
 		lead: '{name} {formatsText} 예약을 한꺼번에 처리하고, 초안은 AI 에이전트에 맡기고, 모든 댓글은 대시보드 하나에서 관리하세요. PostMovo는 AI 초안 작성과 실제 분석 데이터를 함께 제공하므로, {name} 채널 게시물이 일일이 챙기지 않아도 매번 알맞은 시간에 올라갑니다.',
+		leadPublish:
+			'{name} {formatsText} 예약을 한꺼번에 처리하고, 초안은 AI 에이전트에 맡기고, 다른 채널과 함께 캘린더 하나에서 확인하세요. {name} 채널 게시물이 일일이 챙기지 않아도 매번 알맞은 시간에 올라갑니다.',
 		// The mark under the button: the channel is open, or waits for the network's approval.
 		availableNow: '지금 이용 가능',
 		opensWhenApproved: '{name}에서 PostMovo 앱을 승인하면 열립니다',
@@ -92,9 +93,11 @@ const channels: typeof en = {
 		rows: {
 			title: '{name} 게시물 기획과 예약, 참여도 높이기까지 앱 하나로',
 			text: '{name} 예약 게시 도구라면 제시간에 올리는 것 이상을 해내야 합니다. PostMovo는 AI 에이전트, 공유 콘텐츠 캘린더, 댓글 수신함, 실제 수치를 한데 묶어, {name} 마케팅 업무 전체를 창 다섯 개가 아닌 하나에서 처리하게 해 줍니다.',
+			textPublish:
+				'{name} 예약 게시 도구라면 제시간에 올리는 것 이상을 해내야 합니다. PostMovo는 AI 에이전트, 공유 콘텐츠 캘린더, 팀 승인을 한데 묶어, {name} 업무 전체를 창 다섯 개가 아닌 하나에서 처리하게 해 줍니다.',
 			allInOne: {
 				title: '올인원 {name} 마케팅 도구',
-				text: '주간·월간 캘린더에서 {formatsText} 예약을 잡고, AI로 캡션 초안을 쓰고, 팀원과 승인하고, 댓글에 대응하세요. 이 모든 일을 실제로 결과물을 내는 팀을 위해 만든 창 하나에서 합니다.'
+				text: '주간·월간 캘린더에서 {formatsText} 예약을 잡고, AI로 캡션 초안을 쓰고, 팀원과 승인하세요. 이 모든 일을 실제로 결과물을 내는 팀을 위해 만든 창 하나에서 합니다.'
 			},
 			ai: {
 				title: 'AI로 {name} 콘텐츠 제작에 속도를',

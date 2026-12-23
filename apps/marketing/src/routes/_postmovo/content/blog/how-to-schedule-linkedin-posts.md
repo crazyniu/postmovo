@@ -48,7 +48,7 @@ These limits have been steady, but LinkedIn adjusts its formats often. If a post
 
 In PostMovo, a LinkedIn profile and a LinkedIn page are two separate channels. Each has its own queue, posting times and time zone, so the page can post at nine and your profile at noon without any manual juggling.
 
-> **Tip:** Today, YouTube, Discord, Bluesky and Mastodon are open to connect in PostMovo. [LinkedIn](/channels/linkedin) opens when LinkedIn approves our app. The steps below describe how the channel works once it is open.
+> **Tip:** Today, YouTube, Discord, Bluesky, Mastodon and [more networks](/channels) are open to connect in PostMovo. [LinkedIn](/channels/linkedin) opens when LinkedIn approves our app. The steps below describe how the channel works once it is open.
 
 1. Connect your profile, your page or both under Channels.
 2. Set posting times for each one. Weekday mornings are a common starting point for a business audience; adjust once you have your own numbers.
@@ -115,4 +115,4 @@ A scheduled post is published like any other. What matters is the post and wheth
 
 ### Can PostMovo schedule LinkedIn posts today?
 
-Not yet. LinkedIn is one of the networks PostMovo is built for, and it opens to customers when LinkedIn approves our app. YouTube, Discord, Bluesky and Mastodon are open now.
+Not yet. LinkedIn is one of the networks PostMovo is built for, and it opens to customers when LinkedIn approves our app. YouTube, Discord, Bluesky, Mastodon and [more networks](/channels) are open now.

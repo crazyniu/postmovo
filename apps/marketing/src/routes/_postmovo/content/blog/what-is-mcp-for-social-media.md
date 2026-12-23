@@ -72,7 +72,7 @@ The steps are the same idea in every client. The exact menus differ, and each as
 3. Sign in to PostMovo in the browser tab that opens. Pick a workspace and choose read-only or full access.
 4. Test it with a harmless request: "List my PostMovo workspaces and connected channels."
 
-> **Tip:** YouTube, Discord, Bluesky and Mastodon can be connected in PostMovo today. The other networks open as each one approves the PostMovo app, so the assistant can only schedule to the channels you have been able to connect.
+> **Tip:** YouTube, Discord, Bluesky, Mastodon and [more networks](/channels) can be connected in PostMovo today. The other networks open as each one approves the PostMovo app, so the assistant can only schedule to the channels you have been able to connect.
 
 ## Five requests worth trying first
 

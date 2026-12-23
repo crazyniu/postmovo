@@ -3,9 +3,12 @@
 	// draws nothing for YouTube (its brand guide sets a minimum size), which left
 	// YouTube rows without a mark; here it gets the outline play button.
 	import PlatformIcon from '#lib/components/platform-icon.svelte';
+	import { markFit } from '#lib/postmovo/mark-fit.ts';
 	import { getPlatformKey } from '#lib/utils.ts';
 
 	let { platform, class: className = 'size-4' }: { platform: string; class?: string } = $props();
+	// Marks drawn as thin lines get the same extra weight as on the colour tiles.
+	const line = $derived(markFit(platform).line);
 </script>
 
 {#if getPlatformKey(platform) === 'youtube'}
@@ -15,5 +18,11 @@
 		/>
 	</svg>
 {:else}
-	<PlatformIcon {platform} class={className} />
+	<span
+		class="contents"
+		style:stroke={line ? 'currentColor' : undefined}
+		style:stroke-width={line || undefined}
+	>
+		<PlatformIcon {platform} class="{className} overflow-visible" />
+	</span>
 {/if}

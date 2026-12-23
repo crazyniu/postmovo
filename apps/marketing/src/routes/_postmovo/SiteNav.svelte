@@ -162,7 +162,7 @@
 	<div class="pm-mega-split">
 		<div class="pm-mega-col">
 			<p class="pm-menu-title">{t.integrations.channels}</p>
-			<div class="pm-mega-grid pm-mega-grid--3">
+			<div class="pm-mega-grid pm-mega-grid--4">
 				{#each channelList as channel (channel.slug)}
 					<a href={localize(`/channels/${channel.slug}`)}
 						><ChannelTile platform={channel.slug} size={24} /><span>{channelName(channel)}</span></a
@@ -419,7 +419,7 @@
 		display: none;
 	}
 	.pm-mega--integrations {
-		--pm-mega-w: 1040px;
+		--pm-mega-w: 1160px;
 		padding: 26px 28px 24px;
 	}
 	/* Bridges the gap under the button so the pointer can reach the panel. */
@@ -490,7 +490,7 @@
 
 	.pm-mega-split {
 		display: grid;
-		grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+		grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
 	}
 	.pm-mega-col {
 		min-width: 0;
@@ -515,8 +515,8 @@
 		display: grid;
 		gap: 2px;
 	}
-	.pm-mega-grid--3 {
-		grid-template-columns: repeat(3, minmax(0, 1fr));
+	.pm-mega-grid--4 {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
 	}
 	.pm-mega-grid--2 {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -652,7 +652,8 @@
 		font-weight: 600;
 		font-size: 15px;
 	}
-	.pm-mobile-grid a :global(svg) {
+	/* Only a link's own icon: a channel or agent tile sizes and colours its logo itself. */
+	.pm-mobile-grid a > :global(svg) {
 		flex: none;
 		width: 20px;
 		height: 20px;
@@ -663,7 +664,7 @@
 		gap: 6px;
 		color: #c4a1ff;
 	}
-	.pm-mobile-grid a.pm-mobile-more :global(svg) {
+	.pm-mobile-grid a.pm-mobile-more > :global(svg) {
 		width: 16px;
 		height: 16px;
 	}

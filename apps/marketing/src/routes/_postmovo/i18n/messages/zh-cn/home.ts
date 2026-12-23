@@ -107,7 +107,7 @@ const home: typeof en = {
 				question: 'PostMovo 支持哪些社交平台？',
 				answer: [
 					'PostMovo 可以发布到 {channels}。',
-					'每个平台都要先审核通过我们的应用，客户才能连接。YouTube、Discord、Bluesky 和 Mastodon 现已开放；其他平台会在审核通过后陆续开放。'
+					'其中 {live} 个现在就能连接，包括 YouTube、Discord、Bluesky、Mastodon、Tumblr 和 WordPress。其他平台会在审核通过我们的应用后陆续开放。'
 				]
 			},
 			{

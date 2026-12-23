@@ -108,7 +108,7 @@ const home: typeof en = {
 				question: '¿Con qué redes sociales es compatible PostMovo?',
 				answer: [
 					'PostMovo publica en {channels}.',
-					'Cada red tiene que aprobar nuestra aplicación antes de que los clientes puedan conectarla. YouTube, Discord, Bluesky y Mastodon ya están disponibles; las demás se irán abriendo a medida que lleguen sus aprobaciones.'
+					'Hoy puedes conectar {live} de ellas, entre otras YouTube, Discord, Bluesky, Mastodon, Tumblr y WordPress. Las demás se irán abriendo a medida que cada red apruebe nuestra aplicación.'
 				]
 			},
 			{

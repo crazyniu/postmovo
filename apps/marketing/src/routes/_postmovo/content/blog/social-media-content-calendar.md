@@ -92,7 +92,7 @@ PostMovo is built around this workflow, so each step above has a place.
 
 An AI assistant can take over some of the routine. [Connected over MCP](/mcp), Claude, ChatGPT or another assistant can read your calendar, point out a channel with nothing planned, and turn items from your ideas board into drafts for the open slots. It drafts and you decide; nothing is scheduled unless you ask for it.
 
-> **Tip:** Today, YouTube, Discord, Bluesky and Mastodon are open to connect in PostMovo. The other networks open as each one approves our app. You can plan and draft for the channels you have and add the rest as they open.
+> **Tip:** Today, YouTube, Discord, Bluesky, Mastodon and [more networks](/channels) are open to connect in PostMovo. The other networks open as each one approves our app. You can plan and draft for the channels you have and add the rest as they open.
 
 ## Mistakes to avoid
 

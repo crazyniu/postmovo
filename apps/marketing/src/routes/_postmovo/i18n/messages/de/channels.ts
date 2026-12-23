@@ -11,11 +11,10 @@ const channels: typeof en = {
 		// Small capitals above the headline.
 		tag: '{count} KANÄLE',
 		title: 'Alle Kanäle, ein Kalender',
-		lead: 'Plane Beiträge und Videos für {count} Netzwerke, gib jedem eine eigene Version und sieh, was funktioniert hat. Jedes Netzwerk muss unsere App freigeben, bevor Kunden es verbinden können; wir öffnen sie, sobald die Freigaben da sind.',
+		lead: 'Plane Beiträge und Videos für {count} Netzwerke, gib jedem eine eigene Version und sieh, was funktioniert hat. Manche Netzwerke müssen unsere App erst freigeben, bevor Kunden sie verbinden können; wir öffnen sie, sobald die Freigaben da sind.',
 		// The mark on each channel's card.
 		availableNow: 'Jetzt verfügbar',
 		openingSoon: 'Folgt bald',
-		moreNetworks: 'Ebenfalls verfügbar',
 		band: {
 			title: 'Ein Beitrag, alle Kanäle',
 			text: 'Verbinde deine Kanäle und plane deinen ersten Beitrag in wenigen Minuten. Für bis zu {free} Kanäle ist das kostenlos.'
@@ -30,7 +29,7 @@ const channels: typeof en = {
 			{
 				question: 'Warum muss ein Netzwerk PostMovo freigeben?',
 				answer: [
-					'Jedes Netzwerk prüft Apps, bevor sie im Namen seiner Nutzer veröffentlichen dürfen. Wir öffnen einen Kanal erst, wenn diese Prüfung abgeschlossen ist. So funktioniert das, was du verbindest, genau wie beschrieben.'
+					'Viele Netzwerke prüfen Apps, bevor sie im Namen ihrer Nutzer veröffentlichen dürfen. Wir öffnen einen solchen Kanal erst, wenn diese Prüfung abgeschlossen ist. So funktioniert das, was du verbindest, genau wie beschrieben.'
 				]
 			},
 			{
@@ -52,6 +51,8 @@ const channels: typeof en = {
 	page: {
 		title: 'Planungstool für {name}: Plane {formats} für {name}',
 		lead: 'Plane {formatsText} für {name} gebündelt ein, lass deinen KI-Agenten die Entwürfe schreiben und verwalte alle Kommentare in einem Dashboard. PostMovo verbindet KI-Entwürfe mit echten Analysen, damit dein Kanal auf {name} jedes Mal zur richtigen Zeit veröffentlicht, ohne dass du danebensitzen musst.',
+		leadPublish:
+			'Plane {formatsText} für {name} gebündelt ein, lass deinen KI-Agenten die Entwürfe schreiben und sieh sie in einem Kalender neben deinen anderen Kanälen. So veröffentlicht dein Kanal auf {name} jedes Mal zur richtigen Zeit, ohne dass du danebensitzen musst.',
 		// The mark under the button: the channel is open, or waits for the network's approval.
 		availableNow: 'Jetzt verfügbar',
 		opensWhenApproved: 'Verfügbar, sobald {name} unsere App freigibt',
@@ -91,9 +92,11 @@ const channels: typeof en = {
 			title:
 				'Beiträge für {name} vorbereiten, einplanen und die Interaktionen steigern: alles in einer App',
 			text: 'Ein Planungstool für {name} sollte mehr können, als pünktlich zu posten. PostMovo vereint deinen KI-Agenten, einen gemeinsamen Content-Kalender, einen Posteingang für Kommentare und echte Zahlen. So läuft dein gesamter Marketing-Workflow für {name} in einem Fenster statt in fünf.',
+			textPublish:
+				'Ein Planungstool für {name} sollte mehr können, als pünktlich zu posten. PostMovo vereint deinen KI-Agenten, einen gemeinsamen Content-Kalender und Freigaben im Team. So läuft dein gesamter Workflow für {name} in einem Fenster statt in fünf.',
 			allInOne: {
 				title: 'Das All-in-one-Marketing-Tool für {name}',
-				text: 'Plane {formatsText} im Wochen- oder Monatskalender, entwirf Captions mit KI, gib Beiträge im Team frei und kümmere dich um Kommentare. Alles in einem Fenster, gemacht für Teams, die wirklich liefern.'
+				text: 'Plane {formatsText} im Wochen- oder Monatskalender, entwirf Captions mit KI und gib Beiträge im Team frei. Alles in einem Fenster, gemacht für Teams, die wirklich liefern.'
 			},
 			ai: {
 				title: 'Content für {name} mit KI viel schneller erstellen',

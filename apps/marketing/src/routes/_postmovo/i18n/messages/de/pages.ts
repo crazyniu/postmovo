@@ -73,7 +73,20 @@ const pages: typeof en = {
 		pinterest: { title: 'Pins und Video-Pins', text: 'Pins und Video-Pins' },
 		mastodon: { title: 'Beiträge und Threads', text: 'Beiträge und Threads' },
 		discord: { title: 'Kanalankündigungen', text: 'Kanalankündigungen' },
-		telegram: { title: 'Kanalbeiträge', text: 'Kanalbeiträge' }
+		telegram: { title: 'Kanalbeiträge', text: 'Kanalbeiträge' },
+		tumblr: { title: 'Texte, Fotos und Videos', text: 'Texte, Fotos und Videos' },
+		wordpress: { title: 'Blogbeiträge', text: 'Blogbeiträge' },
+		devto: { title: 'Artikel', text: 'Artikel' },
+		hashnode: { title: 'Artikel', text: 'Artikel' },
+		nostr: { title: 'Notizen und Fotos', text: 'Notizen und Fotos' },
+		kick: { title: 'Chatnachrichten', text: 'Chatnachrichten' },
+		dribbble: { title: 'Shots', text: 'Shots' },
+		whop: { title: 'Forenbeiträge', text: 'Forenbeiträge' },
+		listmonk: { title: 'E-Mail-Newsletter', text: 'E-Mail-Newsletter' },
+		pixelfed: { title: 'Fotos und Alben', text: 'Fotos und Alben' },
+		peertube: { title: 'Videos', text: 'Videos' },
+		lemmy: { title: 'Diskussionen, Links und Bilder', text: 'Diskussionen, Links und Bilder' },
+		piefed: { title: 'Diskussionen, Links und Bilder', text: 'Diskussionen, Links und Bilder' }
 	}
 };
 

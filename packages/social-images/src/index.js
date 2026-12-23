@@ -56,7 +56,7 @@ function socialImageUrl(entry) {
 
 // PostMovo: the day the pages reworked together last changed (home, pricing, features, channels).
 // A page's `lastModified` is the day its content last changed, written out; nothing computes it.
-const postmovoPagesChanged = "2026-12-21";
+const postmovoPagesChanged = "2026-12-23";
 const newestDate = (items) =>
   items
     .map((item) => item.updated ?? item.date)
@@ -229,7 +229,7 @@ const postmovoEntries = [
       socialTitle: `${channel.name} post scheduler.`,
       description: channel.insights
         ? `Schedule ${channel.name} ${channel.formats.toLowerCase()} from one calendar, let your AI agent draft them and see what worked in Insights. Free for 3 channels.`
-        : `Schedule ${channel.name} ${channel.formats.toLowerCase()} from one calendar and let your AI agent draft them. Free for up to 3 channels.`,
+        : `Schedule ${channel.name} ${channel.formats.toLowerCase()} from one calendar and let your AI agent draft them for you. Free for up to 3 channels.`,
       label: `${channel.name} scheduler`,
       subject: channel.name,
       platform: channel.slug,
