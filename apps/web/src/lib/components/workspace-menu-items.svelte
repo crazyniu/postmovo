@@ -6,11 +6,9 @@
 	import { getAuthenticatedMediaURL } from '#lib/media-url.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import * as DropdownMenu from '@openpost/ui/components/dropdown-menu';
-	import * as Avatar from '@openpost/ui/components/avatar';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import type { Workspace } from '#lib/api/client.ts';
 	import { getOptionalUnsavedChanges } from '#lib/unsaved-changes.svelte.ts';
-	import { workspaceColor } from '#lib/workspace-color.ts';
 
 	interface Props {
 		touchSize?: boolean;
@@ -27,12 +25,15 @@
 		showLabel = true,
 		showSettings = true
 	}: Props = $props();
-	const itemClass = $derived(touchSize ? 'min-h-11 gap-3' : 'gap-3 py-2');
+	// PostMovo fork: the same row as the rest of the account menu, so the names
+	// line up with the labels above and below.
+	const itemClass = $derived(
+		touchSize ? 'min-h-11 gap-3' : 'min-h-9 gap-3 [@media(pointer:coarse)]:min-h-11'
+	);
 	const unsavedChanges = getOptionalUnsavedChanges();
 
-	function initials(value: string) {
-		const parts = value.split(/[\s._-]+/).filter(Boolean);
-		return ((parts[0]?.[0] ?? 'O') + (parts[1]?.[0] ?? '')).toUpperCase();
+	function initial(value: string) {
+		return (Array.from(value.trim())[0] ?? 'P').toUpperCase();
 	}
 
 	function avatarURL(workspace: Workspace) {
@@ -61,22 +62,27 @@
 
 {#if showLabel}<DropdownMenu.Label>{m.sidebar_switch_workspace()}</DropdownMenu.Label>{/if}
 {#each workspaceCtx.workspaces as workspace (workspace.id)}
-	<DropdownMenu.Item class={itemClass} onSelect={() => switchWorkspace(workspace)}>
-		<Avatar.Root class="size-8 rounded-md after:rounded-md">
-			{@const imageURL = avatarURL(workspace)}
-			{#if imageURL}<Avatar.Image src={imageURL} alt={workspace.name} />{/if}
-			<Avatar.Fallback class="rounded-md bg-muted text-xs">
-				{initials(workspace.name)}
-			</Avatar.Fallback>
-		</Avatar.Root>
-		<span class="min-w-0 flex-1 truncate">{workspace.name}</span>
+	{@const current = workspace.id === workspaceCtx.currentWorkspace?.id}
+	<DropdownMenu.Item
+		class={itemClass}
+		aria-current={current ? 'true' : undefined}
+		onSelect={() => switchWorkspace(workspace)}
+	>
+		{@const imageURL = avatarURL(workspace)}
+		<!-- Two pixels wider than an icon on each side, so it stays readable without moving the text. -->
 		<span
-			class="size-2 shrink-0 rounded-full ring-1 ring-foreground/10"
-			style:background-color={workspaceColor(workspace)}
+			class="-mx-0.5 flex size-5 shrink-0 items-center justify-center overflow-hidden rounded bg-foreground text-[11px] leading-none font-semibold text-background"
 			aria-hidden="true"
-		></span>
-		{#if workspace.id === workspaceCtx.currentWorkspace?.id}
-			<ThemeIcon role="check" class="size-4 text-primary" />
+		>
+			{#if imageURL}
+				<img src={imageURL} alt="" class="size-full object-cover" />
+			{:else}
+				{initial(workspace.name)}
+			{/if}
+		</span>
+		<span class="min-w-0 flex-1 truncate">{workspace.name}</span>
+		{#if current}
+			<ThemeIcon role="check" class="size-4 shrink-0 text-foreground" />
 		{/if}
 	</DropdownMenu.Item>
 {/each}

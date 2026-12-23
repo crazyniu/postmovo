@@ -278,7 +278,7 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	).RegisterRoutes(api)
 	handlers.NewOIDCHandler(deps.IdentityService, authHandler, deps.Authenticator).RegisterRoutes(api)
 	handlers.NewPublicProfileHandler(deps.DB, deps.PublicProfilesEnabled).RegisterRoutes(api)
-	handlers.NewFeatureVisibilityHandler(deps.DB, deps.Authenticator, deps.AdminOnlyFeatures).RegisterRoutes(api)
+	handlers.NewFeatureVisibilityHandler(deps.Authenticator, deps.AdminOnlyFeatures).RegisterRoutes(api)
 
 	accountLifecycleHandler := handlers.NewAccountLifecycleHandler(
 		deps.DB,
