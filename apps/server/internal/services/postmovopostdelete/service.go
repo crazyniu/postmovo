@@ -304,7 +304,7 @@ func (s *Service) deleteOnNetwork(ctx context.Context, deletion Deletion, target
 // threadPosts lists everything a destination published, the last reply first
 // and its root last, so a failure part way leaves a thread that still reads.
 func (s *Service) threadPosts(ctx context.Context, renditionID, rootID string) ([]string, error) {
-	posts := []string{}
+	posts := make([]string, 0, 1)
 	err := s.db.NewSelect().Model((*models.RenditionSegment)(nil)).Column("external_id").
 		Where("rendition_id = ? AND external_id NOT IN ('', ?)", renditionID, rootID).
 		OrderExpr("position DESC").Scan(ctx, &posts)
