@@ -134,20 +134,6 @@
 [data-static-action]:active {
   background: var(--action-primary-active);
 }
-[data-static-action][data-dither-button] {
-  --dither-mask: var(--static-dither-rest);
-}
-[data-static-action][data-dither-button]:not(:disabled, [aria-disabled="true"]):is(
-    :hover,
-    :focus-visible
-  ) {
-  --dither-mask: var(--static-dither-hover);
-  background: var(--action-primary);
-}
-[data-static-action][data-dither-button]:not(:disabled, [aria-disabled="true"]):active {
-  --dither-mask: var(--static-dither-pressed);
-  background: var(--action-primary);
-}
 [data-static-action]:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 4px;
@@ -162,16 +148,4 @@
   [data-static-action] {
     transition: none;
   }
-}
-
-/* Beside the coloured picture the action stays neutral, as on the public site. */
-.op-recovery--illustrated [data-static-action] {
-  padding-inline: 1.375rem;
-  border-color: var(--foreground);
-  border-radius: 999px;
-  background: var(--foreground);
-  color: var(--background);
-}
-.op-recovery--illustrated [data-static-action]:hover {
-  opacity: 0.88;
 }

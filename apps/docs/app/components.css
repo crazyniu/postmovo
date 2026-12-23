@@ -1,7 +1,6 @@
 /*
- * Documentation components and page templates. Colours come from
- * `@openpost/ui/tokens.css`; dither textures come from `lib/dither-textures.ts`
- * (set on <body>) and keep 2px Bayer cells with no idle animation.
+ * Documentation components and page templates. Colours come from `@openpost/ui/tokens.css`
+ * through `postmovo-theme.css`; surfaces are plain, with hairlines and no textures.
  */
 
 /* ---------- Home hub ---------- */
@@ -62,14 +61,11 @@
   z-index: -1;
   inset: 0;
   border-radius: var(--theme-radius-media);
-  background: var(--action-focal);
-  opacity: 0.14;
-  mask-image: var(--docs-dither-field);
-  mask-size: 8px 100%;
-  mask-repeat: repeat-x;
-}
-.dark .op-section-hero-media::before {
-  opacity: 0.22;
+  background: linear-gradient(
+    to top,
+    color-mix(in oklch, var(--action-focal) 16%, transparent),
+    transparent
+  );
 }
 .op-section-hero-media :is(.op-demo, .op-screenshot) {
   margin: 0;
@@ -110,18 +106,15 @@
   color: var(--color-fd-foreground);
   font: 650 0.85rem/1 var(--font-heading);
 }
-/* The rail: a half-density dither column between step numbers. */
+/* The rail between step numbers. */
 .op-step::after {
   content: "";
   position: absolute;
-  inset-inline-start: calc(1rem - 2px);
+  inset-inline-start: 1rem;
   top: 2.3rem;
   bottom: 0.4rem;
-  width: 4px;
-  background: var(--action-focal);
-  opacity: 0.6;
-  mask-image: var(--docs-dither-half);
-  mask-size: 8px 8px;
+  width: 1px;
+  background: var(--pm-line-strong);
 }
 .op-step:last-child::after {
   display: none;
@@ -153,16 +146,6 @@
   background: color-mix(in oklch, var(--callout-surface) 70%, transparent);
   font-size: 0.95rem;
   line-height: 1.6;
-}
-.op-callout::before {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  width: 6px;
-  background: var(--callout-ink);
-  mask-image: var(--docs-dither-half);
-  mask-size: 8px 8px;
 }
 .op-callout[data-tone="tip"] {
   --callout-surface: var(--success);
@@ -232,12 +215,11 @@
   content: "";
   position: absolute;
   inset-inline-start: 0;
-  top: 0.55em;
-  width: 8px;
-  height: 8px;
+  top: 0.62em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
   background: var(--action-focal);
-  mask-image: var(--docs-dither-half);
-  mask-size: 8px 8px;
 }
 .op-prereqs-body > p {
   margin: 0;
@@ -334,31 +316,13 @@
   background: var(--color-fd-card);
   color: var(--color-fd-foreground);
   text-decoration: none;
-  transition: border-color var(--theme-duration-normal) var(--theme-easing);
-}
-/* A dither wash rises from the bottom edge on hover: denser, never animated at rest. */
-.op-card::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: auto 0 0;
-  height: 72px;
-  background: var(--action-focal);
-  opacity: 0;
-  mask-image: var(--docs-dither-wash);
-  mask-size: 8px 72px;
-  mask-repeat: repeat-x;
-  transition: opacity var(--theme-duration-normal) var(--theme-easing);
+  transition:
+    background-color var(--theme-duration-normal) var(--theme-easing),
+    border-color var(--theme-duration-normal) var(--theme-easing);
 }
 .op-card:hover {
   border-color: color-mix(in oklch, var(--action-focal) 45%, var(--color-fd-border));
-}
-.op-card:hover::after {
-  opacity: 0.13;
-  mask-image: var(--docs-dither-wash-hover);
-}
-.dark .op-card:hover::after {
-  opacity: 0.2;
+  background: color-mix(in oklch, var(--action-focal) 7%, var(--color-fd-card));
 }
 .op-card:focus-visible {
   outline: 2px solid var(--color-fd-ring);
@@ -375,16 +339,6 @@
   border-radius: var(--theme-radius-md);
   background: var(--color-fd-muted);
   color: var(--action-link);
-}
-.op-card-mark::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  border-radius: inherit;
-  background: var(--color-fd-border);
-  mask-image: var(--docs-dither-quarter);
-  mask-size: 8px 8px;
 }
 .op-card-mark img {
   width: 28px;
@@ -654,16 +608,6 @@
   color: var(--color-fd-muted-foreground);
   font-size: 0.85rem;
   line-height: 1.55;
-}
-:is(.op-screenshot, .op-demo) figcaption::before {
-  content: "";
-  flex: none;
-  width: 8px;
-  height: 8px;
-  margin-top: 0.45em;
-  background: var(--action-focal);
-  mask-image: var(--docs-dither-half);
-  mask-size: 8px 8px;
 }
 .op-screenshot [data-rmiz-btn-zoom] {
   display: grid;

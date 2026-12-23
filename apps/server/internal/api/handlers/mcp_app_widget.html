@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>OpenPost Scheduler</title>
+    <title>PostMovo Scheduler</title>
     <style>
       /*MCP_UI_STYLES*/
       .shell {
@@ -137,10 +137,10 @@
       }
     </style>
   </head>
-  <body data-theme-button="dither">
+  <body>
     <div class="shell">
       <main class="panel" id="root">
-        <div class="content"><div class="empty">Waiting for OpenPost scheduler data.</div></div>
+        <div class="content"><div class="empty">Waiting for PostMovo scheduler data.</div></div>
       </main>
     </div>
     <script>
@@ -304,12 +304,12 @@
           var state = normalizePayload(payload);
           var data = state.data || {};
           var view = state.view || inferView(data);
-          var title = state.title || "OpenPost Scheduler";
+          var title = state.title || "PostMovo Scheduler";
           var workspace = state.workspace_id
             ? "Workspace " + state.workspace_id
             : "Agentic social scheduler";
           root.innerHTML =
-            '<header class="header" data-dither-panel><div class="brand"><div class="eyebrow">OpenPost</div><h1>' +
+            '<header class="header"><div class="brand"><div class="eyebrow">PostMovo</div><h1>' +
             escapeHTML(title) +
             '</h1></div><div class="workspace">' +
             escapeHTML(workspace) +

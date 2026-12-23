@@ -23,14 +23,14 @@ const offline = `<!doctype html>
     <title>You're offline | PostMovo</title>
     <style>${css}</style>
   </head>
-  <body data-theme-button="dither">
+  <body>
     <main class="op-recovery op-recovery--compact">
       <div class="op-recovery-brand">${mark.replace(/^[ \t]+$/gmu, "")}<span>Post<span style="color: #F74F30">Movo</span></span></div>
       <div class="op-recovery-body">
         <div>
           <h1>You're offline</h1>
           <p class="op-recovery-copy">This page isn't available on this device yet. Reconnect to open it. Your saved local projects remain on this device.</p>
-          <div class="op-recovery-actions"><a href="" data-static-action data-dither-button="always">Try again</a></div>
+          <div class="op-recovery-actions"><a href="" data-static-action>Try again</a></div>
         </div>
       </div>
     </main>
