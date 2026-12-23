@@ -46,9 +46,10 @@ func dribbbleSettings() []SettingDefinition {
 		{Key: "tags", Label: "Tags", Type: "tags", Constraints: SettingConstraint{MaxItems: providerlimits.DribbbleMaxTags}},
 		{Key: "low_profile", Label: "Low profile", Type: "boolean", Help: "Keeps the shot out of your followers' feeds."},
 	}
-	// The title can be written before the picture is added.
+	// A shot always needs its title, so the field stays while the draft still
+	// has no picture, a link or the wrong media.
 	for index := range settings {
-		settings[index].MediaShapes = []string{MediaShapeText, MediaShapeSingleImage}
+		settings[index].MediaShapes = []string{MediaShapeText, MediaShapeLink, MediaShapeSingleImage, MediaShapeMultipleImage, MediaShapeVideo, MediaShapeMixedMedia}
 	}
 	return settings
 }

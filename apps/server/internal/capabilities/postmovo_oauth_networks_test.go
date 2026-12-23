@@ -25,16 +25,25 @@ func TestDribbbleShotNeedsFourByThreeAndAShortTitle(t *testing.T) {
 	require.Len(t, problems(800, 600, strings.Repeat("a", 65)), 1)
 }
 
-func TestDribbbleAsksForItsTitleBeforeThePictureIsAdded(t *testing.T) {
+func TestDribbbleAsksForItsTitleInEveryDraft(t *testing.T) {
 	t.Parallel()
-	resolved := Resolve(ProviderDribbble, ResolveInput{Segments: []ResolveSegment{{ID: "s1", Body: "Notes"}}})
-	required := []string{}
-	for _, group := range resolved.SettingGroups {
-		for _, setting := range group.Settings {
-			if setting.Required {
-				required = append(required, setting.Key)
+	picture, video := MediaItem{ID: "m1", MimeType: "image/png"}, MediaItem{ID: "m2", MimeType: "video/mp4"}
+	for name, input := range map[string]ResolveInput{
+		"text":     {Segments: []ResolveSegment{{ID: "s1", Body: "Notes"}}},
+		"link":     {Segments: []ResolveSegment{{ID: "s1", Body: "https://example.com"}}, SourceURL: "https://example.com"},
+		"picture":  {Segments: []ResolveSegment{{ID: "s1", Media: []MediaItem{picture}}}},
+		"pictures": {Segments: []ResolveSegment{{ID: "s1", Media: []MediaItem{picture, picture}}}},
+		"video":    {Segments: []ResolveSegment{{ID: "s1", Media: []MediaItem{video}}}},
+		"mixed":    {Segments: []ResolveSegment{{ID: "s1", Media: []MediaItem{picture, video}}}},
+	} {
+		required := []string{}
+		for _, group := range Resolve(ProviderDribbble, input).SettingGroups {
+			for _, setting := range group.Settings {
+				if setting.Required {
+					required = append(required, setting.Key)
+				}
 			}
 		}
+		require.Equal(t, []string{"title"}, required, name)
 	}
-	require.Equal(t, []string{"title"}, required)
 }
