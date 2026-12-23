@@ -1,10 +1,7 @@
 /**
- * Pure helpers behind the cartesian charts (area, line, bar): accessors,
- * scales, curves and plot layout. Ported from dithercn's `cartesian-chart`
- * (MIT); the Svelte frame lives in `cartesian-chart.svelte`.
+ * Pure helpers behind the area and bar charts: accessors, scales, curves and
+ * plot layout. The Svelte frame lives in `cartesian-chart.svelte`.
  */
-import { SERIES_COLORS } from "@openpost/dither/engine";
-import type { DitherColor } from "@openpost/dither/engine";
 
 /** The keys of `T` whose values are assignable to `V`. */
 export type KeyOfType<T, V> = {
@@ -42,24 +39,11 @@ export const toFormatter = (
 export interface ChartSeries<T> {
   label: string;
   value: Accessor<T, number>;
-  color?: DitherColor;
+  /** Any CSS colour, such as `var(--chart-1)`. */
+  color: string;
 }
 
 export type NonEmpty<T> = readonly [T, ...T[]];
-
-/** The colour series `index` draws in: its own, then the chart's `colors`, then the palette. */
-export const seriesColor = (
-  color: DitherColor | undefined,
-  index: number,
-  colors: readonly DitherColor[] = [],
-): DitherColor => color ?? colors[index] ?? SERIES_COLORS[index % SERIES_COLORS.length] ?? "ink";
-
-/** Snap a length to whole device pixels so dither cells stay sharp. */
-export const snapToDevice = (px: number, dpr: number) => Math.max(1, Math.round(px * dpr)) / dpr;
-
-/** Round a dither level to whole cells of a 4×4 tile so it renders exactly. */
-export const quantizeLevel = (level: number) =>
-  Math.round(Math.min(1, Math.max(0, level)) * 16) / 16;
 
 const NICE_STEPS = [1, 2, 2.5, 5, 10];
 
@@ -69,17 +53,15 @@ export interface Scale {
   ticks: readonly number[];
 }
 
-/** A y domain with round ticks that covers every value; with `zero` it includes zero. */
-export const niceScale = (
-  values: readonly number[],
-  { zero = true, count = 4 }: { zero?: boolean; count?: number } = {},
-): Scale => {
+const TICK_COUNT = 4;
+
+/** A y domain with round ticks that covers zero and every value. */
+export const niceScale = (values: readonly number[]): Scale => {
   const finite = values.filter((value) => Number.isFinite(value));
-  const floor = zero ? [0] : [];
-  const low = finite.length > 0 ? Math.min(...floor, ...finite) : 0;
-  const high = finite.length > 0 ? Math.max(...floor, ...finite) : 1;
+  const low = Math.min(0, ...finite);
+  const high = finite.length > 0 ? Math.max(0, ...finite) : 1;
   const span = high - low || Math.abs(high) || 1;
-  const raw = span / count;
+  const raw = span / TICK_COUNT;
   const magnitude = 10 ** Math.floor(Math.log10(raw));
   const steps = NICE_STEPS.map((candidate) => candidate * magnitude);
   // Counts have no halves: whole values get whole ticks, however small they are.
@@ -100,7 +82,7 @@ export interface Point {
   y: number;
 }
 
-export const linearPath = (points: readonly Point[]) =>
+const linearPath = (points: readonly Point[]) =>
   points.map(({ x, y }, index) => `${index === 0 ? "M" : "L"}${x} ${y}`).join("");
 
 /** A smooth curve that never overshoots its points (monotone cubic, Fritsch–Carlson). */
@@ -162,20 +144,11 @@ export interface Plot {
 
 /** What every chart's marks are drawn from. */
 export interface ChartContext {
-  uid: string;
-  width: number;
-  height: number;
-  cell: number;
   plot: Plot;
   xAt: (index: number) => number;
   band: number;
   yAt: (value: number) => number;
-  /** Entrance progress, 0 → 1. */
-  reveal: number;
-  animate: boolean;
-  focus: number | null;
   scrubbing: boolean;
-  colorOf: (index: number) => DitherColor;
   opacityOf: (index: number) => number;
 }
 
@@ -186,7 +159,7 @@ export interface ScrubPoint {
 
 export interface ReadoutRow {
   label: string;
-  color: DitherColor;
+  color: string;
   value: string;
 }
 
@@ -194,7 +167,6 @@ const AXIS_FONT_WIDTH = 6.1;
 export const DIMMED = 0.18;
 
 export const layoutPlot = ({
-  axes,
   count,
   formatTick,
   height,
@@ -202,7 +174,6 @@ export const layoutPlot = ({
   scale,
   width,
 }: {
-  axes: boolean;
   count: number;
   formatTick: (value: number) => string;
   height: number;
@@ -213,10 +184,10 @@ export const layoutPlot = ({
   const tickLabels = scale.ticks.map((tick) => formatTick(tick));
   const longest = Math.max(1, ...tickLabels.map((label) => label.length));
   const plot: Plot = {
-    bottom: height - (axes ? 22 : 1),
-    left: axes ? Math.ceil(longest * AXIS_FONT_WIDTH) + 10 : 0,
-    right: width - (axes && layout === "point" ? 6 : 0),
-    top: axes ? 8 : 4,
+    bottom: height - 22,
+    left: Math.ceil(longest * AXIS_FONT_WIDTH) + 10,
+    right: width - (layout === "point" ? 6 : 0),
+    top: 8,
   };
   const plotWidth = Math.max(1, plot.right - plot.left);
   const slots = layout === "band" ? count : count - 1;
@@ -295,31 +266,4 @@ export const xLabelIndices = ({
   if (last > 0 && lastBox.left - box(0).right < LABEL_GAP) shown.delete(0);
   shown.add(last);
   return shown;
-};
-
-/** "Revenue and Costs" / "Revenue, Costs and Refunds". */
-export const listLabels = (labels: readonly string[]) =>
-  labels.length < 2
-    ? (labels[0] ?? "")
-    : `${labels.slice(0, -1).join(", ")} and ${labels.at(-1) ?? ""}`;
-
-/** "Area chart of Revenue and Costs, Jan to Dec." */
-export const chartSummary = <T>({
-  kind,
-  series,
-  data,
-  x,
-}: {
-  kind: string;
-  series: readonly { label: string }[];
-  data: readonly T[];
-  x: Accessor<T, string | number>;
-}) => {
-  const [first] = data;
-  const last = data.at(-1);
-  const range =
-    first === undefined || last === undefined
-      ? ""
-      : `, ${readLabel(first, x)} to ${readLabel(last, x)}`;
-  return `${kind} of ${listLabels(series.map((entry) => entry.label))}${range}.`;
 };

@@ -1,5 +1,4 @@
 @import 'tailwindcss';
-@import '@openpost/dither/style.css';
 @import 'tw-animate-css';
 @import '@fontsource-variable/geist-mono';
 @import '@fontsource-variable/manrope/wght.css';
@@ -59,14 +58,6 @@
 			-8px 0;
 		background-size: 16px 16px;
 	}
-}
-
-/* App charts read in the interface type, in sentence case, at the 13px minimum (DESIGN.md). */
-:root {
-	--dither-chart-font: var(--theme-font-sans);
-	--dither-chart-case: none;
-	--dither-chart-tracking: normal;
-	--dither-chart-label-size: 0.8125rem;
 }
 
 /* The signed-in shell scrolls inside its own frame from tablet width up, so the

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { labelAnchor, niceScale, xLabelIndices } from "../src/lib/components/dither/cartesian.js";
+import { labelAnchor, niceScale, xLabelIndices } from "../src/lib/components/charts/cartesian.js";
 
 // Daily labels as the app formats them ("Dec 13"), ending on Dec 13, 2026.
 const dailyLabels = (days: number) =>

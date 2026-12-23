@@ -25,6 +25,7 @@
 		"sync": "svelte-kit sync"
 	},
 	"devDependencies": {
+		"@asamuzakjp/css-color": "3.2.0",
 		"@eslint/compat": "^2.1.1",
 		"@eslint/js": "^9.39.5",
 		"@inlang/paraglide-js": "^3.1.0",
@@ -71,7 +72,6 @@
 		"@fontsource/roboto": "^5.3.0",
 		"@noble/hashes": "1.8.0",
 		"@openpost/api-contract": "workspace:*",
-		"@openpost/dither": "workspace:*",
 		"@openpost/platform-text": "workspace:*",
 		"@openpost/query-catalog": "workspace:*",
 		"@openpost/social-preview": "workspace:*",

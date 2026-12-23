@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { components } from '#lib/api/types.js';
-	import { AreaChart, BarChart } from '@openpost/ui/components/dither';
+	import { AreaChart, BarChart } from '@openpost/ui/components/charts';
 	import { getLocaleTag } from '#lib/i18n.ts';
 	import { getPlatformName } from '#lib/utils.ts';
 	import { networkColor, OTHER_NETWORK_COLOR } from '#lib/network-colors.ts';
@@ -93,7 +93,7 @@
 			<AreaChart
 				data={followerRows}
 				x="label"
-				series={[{ label, value: 'value', color: '--primary' }]}
+				series={[{ label, value: 'value', color: 'var(--primary)' }]}
 				height={280}
 				format={formatValue}
 				locale={getLocaleTag()}
@@ -107,7 +107,7 @@
 			data={rows}
 			x="label"
 			series={series as [(typeof series)[number], ...(typeof series)[number][]]}
-			layout="stacked"
+			labelLast
 			height={280}
 			format={formatValue}
 			locale={getLocaleTag()}

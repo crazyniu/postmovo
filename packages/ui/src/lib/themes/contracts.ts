@@ -1,6 +1,5 @@
 export type ThemeScheme = "light" | "dark";
 
-export { DITHER_BUTTON_OPACITY as THEME_DITHER_BUTTON_OPACITY } from "@openpost/dither";
 export const THEME_ICON_ROLES = [
   "add",
   "analytics",

@@ -2,11 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { themeSchemeToCssVariables } from '@openpost/ui/themes/css-variables.js';
 import { LOOK, LOOK_ATTRIBUTES } from '@openpost/ui/themes/look/index.js';
-import {
-	isSafeThemeSchemeManifestValues,
-	themeColorContrastRatio,
-	themeColorIssues
-} from '@openpost/ui/themes/validation.js';
+import { colorContrast, colorProblems } from './look-contrast.test-support.ts';
 
 const schemes = ['light', 'dark'] as const;
 const chartKeys = ['chart1', 'chart2', 'chart3', 'chart4', 'chart5'] as const;
@@ -27,14 +23,13 @@ describe.each(schemes)('the %s look', (scheme) => {
 	const { colors } = LOOK[scheme];
 
 	it('keeps text, actions, focus and status colors readable and distinct', () => {
-		expect(themeColorIssues(LOOK[scheme])).toEqual([]);
-		expect(isSafeThemeSchemeManifestValues(LOOK[scheme])).toBe(true);
+		expect(colorProblems(colors)).toEqual([]);
 	});
 
 	it('uses the brand purple for its actions', () => {
 		const brand = scheme === 'dark' ? '#A57BFF' : '#612BD3';
 		for (const token of ['brand', 'actionPrimary', 'actionFocal', 'chart1'] as const) {
-			expect(themeColorContrastRatio(colors[token], brand), token).toBeCloseTo(1, 1);
+			expect(colorContrast(colors[token], brand), token).toBeCloseTo(1, 1);
 		}
 	});
 
@@ -44,7 +39,7 @@ describe.each(schemes)('the %s look', (scheme) => {
 			expect(color.chroma, color.key).toBeGreaterThanOrEqual(0.05);
 			for (const background of ['canvas', 'surface'] as const) {
 				expect(
-					themeColorContrastRatio(colors[color.key], colors[background], colors.canvas),
+					colorContrast(colors[color.key], colors[background], colors.canvas),
 					`${color.key} on ${background}`
 				).toBeGreaterThanOrEqual(3);
 			}

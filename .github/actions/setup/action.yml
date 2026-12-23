@@ -87,7 +87,7 @@ runs:
     - if: inputs.install == 'true'
       id: ui-cache
       shell: bash
-      run: echo "key=turbo-ui-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bun.lock', 'bunfig.toml', 'package.json', 'turbo.json', 'packages/ui/**', 'packages/dither/**', 'packages/platform-text/**') }}" >> "$GITHUB_OUTPUT"
+      run: echo "key=turbo-ui-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bun.lock', 'bunfig.toml', 'package.json', 'turbo.json', 'packages/ui/**', 'packages/platform-text/**') }}" >> "$GITHUB_OUTPUT"
     - if: inputs.install == 'true' && inputs.turbo-cache-save == 'true'
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:

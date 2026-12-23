@@ -29,7 +29,7 @@ PostMovo started as a fork of [OpenPost](https://github.com/getopenpost/openpost
 
 - One look for everyone; people only switch light, dark or system. The values are in `packages/ui/src/lib/themes/look/colors.ts`; after a change run `bun scripts/generate-default-tokens.ts` and `bun scripts/sync-static-ui.mjs`. The page background also appears in `apps/web/src/app.html`, `themeColors` in `routes/+layout.svelte` and `pwa/manifest.ts`.
 - The accent is `#612BD3` on light pages and `#A57BFF` on dark ones. Logo files are drawn by `scripts/generate-postmovo-brand.mjs`.
-- No dither texture on anything a visitor or customer sees; `@openpost/dither` draws the charts only.
+- Buttons and charts are solid colours; no texture.
 - YouTube's mark is always the official icon, unaltered. Facebook, LinkedIn and Pinterest use their letter alone on coloured tiles, because their full logos read as white discs there.
 
 ## Where PostMovo's code is
