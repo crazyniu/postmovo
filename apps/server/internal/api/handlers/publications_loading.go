@@ -331,6 +331,11 @@ func publicationMutationHTTPError(err error, fallback string) error {
 	if errors.As(err, &conflict) {
 		return conflict
 	}
+	// PostMovo fork: a full plan is not a passing fault, so its own words and status go out.
+	var limit *ErrorModel
+	if errors.As(err, &limit) && limit.Status == http.StatusPaymentRequired {
+		return limit
+	}
 	if category, ok := publicationservice.CategoryOf(err); ok {
 		if problem := publicationCategoryProblem(err, category, fallback); problem != nil {
 			return problem

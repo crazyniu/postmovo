@@ -8,7 +8,7 @@ import (
 )
 
 func TestRemovedMemberLeavesTheOrganizationWithTheirLastWorkspace(t *testing.T) {
-	service, db := newTeamTestService(t, 10)
+	service, db := newTeamTestService(t, 5)
 	ctx, now := t.Context(), service.now()
 	_, err := db.NewInsert().Model(&models.Workspace{ID: "workspace-2", OrganizationID: "org-1", Name: "Second", CreatedAt: now}).Exec(ctx)
 	require.NoError(t, err)

@@ -16,3 +16,4 @@
 - Someone removed from their last workspace no longer counts as a user of the organization.
 - The plans dialog fits a phone: the plan status has its own line, and Free leaves no gap where the other plans have a button.
 - Pages opened while a new version starts wait for it instead of failing, and a page opened before an update keeps loading its own files.
+- Scheduling past the Free plan's limit says which channel is full and how to go on, instead of a general error.
