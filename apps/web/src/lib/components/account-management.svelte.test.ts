@@ -8,6 +8,7 @@ import { auth } from '#lib/stores/auth.ts';
 import { userProfileDefaults } from '#lib/test-fixtures/user-profile.ts';
 import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 import AccountManagement from './account-management.svelte';
+import AccountSlackDialog from './account-slack-dialog.svelte';
 import '../../routes/layout.css';
 
 afterEach(() => {
@@ -205,7 +206,6 @@ it('keeps native Instagram sign-in first and all connection choices in view on a
 it.each([
 	{ platform: 'instagram', authMode: 'oauth', readiness: 'needs_configuration' },
 	{ platform: 'linkedin', authMode: 'oauth', readiness: 'disabled' },
-	{ platform: 'slack', authMode: 'zernio', readiness: 'healthy' },
 	{ platform: 'whatsapp', authMode: 'zernio', readiness: 'healthy' }
 ])('lets a member sign in to $platform through Zernio without key access', async (network) => {
 	const url = 'https://login.example/authorize';
@@ -321,45 +321,22 @@ it('rejects unsafe authorization URLs without reflecting provider data', async (
 });
 
 it('connects one Slack channel without reflecting errors containing a bot token', async () => {
-	const workspace = setupWorkspace(true);
-	const onConnected = vi.fn();
-	vi.spyOn(client, 'GET').mockImplementation(async (path) => {
-		const response = new Response();
-		if (path === '/accounts') return { data: [], response };
-		if (path !== '/accounts/providers') throw new Error('Unexpected request');
-		return {
-			data: [
-				{
-					platform: 'slack',
-					display_name: 'Slack',
-					auth_mode: 'bot',
-					status: 'available',
-					configured: true,
-					readiness: { state: 'healthy', connectable: true }
-				}
-			],
-			response
-		};
-	});
+	const onConnected = vi.fn().mockResolvedValue(undefined);
+	const connection = {
+		account_ids: ['channel-1'],
+		workspace_id: 'workspace-slack',
+		open_fresh_composer: true
+	};
 	const post = vi
 		.spyOn(client, 'POST')
 		.mockRejectedValueOnce(new Error('xoxb-fake'))
-		.mockResolvedValueOnce({
-			data: { account_ids: ['channel-1'], workspace_id: workspace.id, open_fresh_composer: true },
-			response: new Response()
-		});
-	render(
-		AccountManagement,
-		{
-			workspace,
-			links,
-			onContinue: vi.fn(),
-			onAccountsChanged: vi.fn(),
-			onConnected
-		},
-		{ wrapper: QueryClientProvider, wrapperProps: { client: queryClient } }
-	);
-	await page.getByTestId('provider-card-slack').click();
+		.mockResolvedValueOnce({ data: connection, response: new Response() });
+	render(AccountSlackDialog, {
+		workspaceID: 'workspace-slack',
+		isCurrent: () => true,
+		onClose: vi.fn(),
+		onConnected
+	});
 	await page.getByLabelText('Channel ID').fill('C0123456789');
 	const token = page.getByLabelText('Slack bot token');
 	await expect.element(token).toHaveAttribute('type', 'password');
@@ -372,9 +349,9 @@ it('connects one Slack channel without reflecting errors containing a bot token'
 	expect(post).toHaveBeenLastCalledWith(
 		'/accounts/slack/channel',
 		expect.objectContaining({
-			body: { channel_id: 'C0123456789', bot_token: 'xoxb-fake', workspace_id: workspace.id },
+			body: { channel_id: 'C0123456789', bot_token: 'xoxb-fake', workspace_id: 'workspace-slack' },
 			cache: 'no-store'
 		})
 	);
-	await vi.waitFor(() => expect(onConnected).toHaveBeenCalledWith(['channel-1']));
+	await vi.waitFor(() => expect(onConnected).toHaveBeenCalledWith(connection));
 });
