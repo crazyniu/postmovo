@@ -7,12 +7,12 @@ import (
 )
 
 // PostMovo keeps every OpenPost feature in the code but sells a Buffer-sized
-// product. Features outside that scope are hidden from customers and stay
-// visible to the instance admin, so they can be released later by editing
-// one setting instead of restoring code.
+// product. Features outside that scope appear for nobody in the app, and only
+// the instance admin can call their API, which the separate admin console uses.
+// They can be released later by editing one setting instead of restoring code.
 
-// AdminOnlyFeaturesEnv names the managed setting that lists the features only
-// the instance admin sees. Set it to "none" to show every feature; an empty
+// AdminOnlyFeaturesEnv names the managed setting that lists the features the
+// app does not offer. Set it to "none" to show every feature; an empty
 // value means unset, which keeps the default list.
 const AdminOnlyFeaturesEnv = "OPENPOST_ADMIN_ONLY_FEATURES"
 
@@ -44,6 +44,7 @@ var AdminOnlyFeatureCatalog = []AdminOnlyFeature{
 	{ID: "social_sets", Label: "Channel groups: Settings › Channel groups and the composer's groups menu"},
 	{ID: "extra_networks", Label: "Networks beyond Buffer's, Discord and Telegram, such as Slack, Pixelfed, PeerTube, Lemmy and PieFed"},
 	{ID: "organization_settings", Label: "Settings Buffer does not offer: the workspace posting schedule (channels keep their own), organization People and Ownership, AI labels for new comments"},
+	{ID: "instance_settings", Label: "Settings › Instance: overview, configuration, AI prompts, users and the instance audit log, which the admin console shows"},
 }
 
 // DefaultAdminOnlyFeatures is the PostMovo product scope: everything Buffer
@@ -63,6 +64,7 @@ var DefaultAdminOnlyFeatures = []string{
 	"audit_log",
 	"public_profiles",
 	"organization_settings",
+	"instance_settings",
 }
 
 func loadAdminOnlyFeatures() []string {
@@ -133,5 +135,5 @@ func adminOnlyFeaturesDescription() string {
 	for _, feature := range AdminOnlyFeatureCatalog {
 		ids = append(ids, feature.ID)
 	}
-	return "Features only the instance admin sees. Customers see neither their navigation nor their pages. Enter none to show every feature. Accepted: " + strings.Join(ids, ", ") + "."
+	return "Features the app does not offer. Nobody sees their navigation or their pages, and only the instance admin can use their API. Enter none to show every feature. Accepted: " + strings.Join(ids, ", ") + "."
 }

@@ -63,6 +63,7 @@
 	} from './account-presentation';
 	import { m } from '#lib/paraglide/messages.js';
 	import { featureVisibilityQueryOptions } from '#lib/postmovo/shell.ts';
+	import { settingsSectionShown } from '#lib/postmovo/settings-areas.ts';
 	import { offeredNetworks } from '#lib/postmovo/channel-networks.ts';
 	import ConnectGrid from '#lib/postmovo/channels/connect-grid.svelte';
 	import { planDialog } from '#lib/postmovo/billing/plan-dialog-state.svelte.ts';
@@ -401,12 +402,14 @@
 	// PostMovo fork: customers never see the networks waiting for the operator's
 	// setup or meant for instance admins.
 	const postmovoVisibility = createQuery(() => featureVisibilityQueryOptions());
+	// Setting networks up belongs to the admin console; the app offers it only
+	// where the instance keeps its settings in the app.
+	const operatorSetup = $derived(
+		Boolean($auth.user?.is_admin) &&
+			settingsSectionShown('instance_settings', postmovoVisibility.data?.hidden ?? undefined)
+	);
 	const offeredProviderEntries = $derived(
-		offeredNetworks(
-			connectionProviderEntries,
-			postmovoVisibility.data?.hidden,
-			$auth.user?.is_admin === true
-		)
+		offeredNetworks(connectionProviderEntries, postmovoVisibility.data?.hidden, operatorSetup)
 	);
 	let directProviders = $derived(
 		offeredProviderEntries.filter((provider) => !providerNeedsAdminSetup(provider))
@@ -416,7 +419,7 @@
 		offeredProviderEntries.filter((provider) => provider.status === 'planned')
 	);
 	let setupRequiredProviders = $derived(
-		$auth.user?.is_admin ? offeredProviderEntries.filter(providerNeedsAdminSetup) : []
+		operatorSetup ? offeredProviderEntries.filter(providerNeedsAdminSetup) : []
 	);
 
 	let discordBotConfigured = $derived(
@@ -2142,7 +2145,7 @@
 		oauthConfirmOpen = false;
 		void loadProviders();
 	}}
-	canConfigure={viewerIsInstanceAdmin || Boolean($auth.user?.is_admin)}
+	canConfigure={viewerIsInstanceAdmin || operatorSetup}
 />
 
 {#if slackRequest && canConnectWorkspace && $auth.user?.id === slackRequest.identity.userID}

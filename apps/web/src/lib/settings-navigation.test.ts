@@ -131,6 +131,13 @@ describe('settings destinations by role', () => {
 		expect(visible(access(owner, { instanceAdmin: true }))).toEqual(
 			expect.arrayContaining(['instance', 'configuration', 'ai-prompts', 'users', 'instance-audit'])
 		);
+		// The hosted app hides them from the admin too: the admin console has them.
+		const hiddenFromAll = access(owner, {
+			instanceAdmin: true,
+			hiddenAreas: ['instance_settings']
+		});
+		for (const tab of ['instance', 'configuration', 'ai-prompts', 'users', 'instance-audit'])
+			expect(visible(hiddenFromAll)).not.toContain(tab);
 	});
 });
 

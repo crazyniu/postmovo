@@ -11,7 +11,7 @@ func TestAdminOnlyFeaturesDefaultToTheBufferScope(t *testing.T) {
 	require.Equal(t, []string{
 		"studio", "automations", "messages", "grow", "creative_tools",
 		"themes", "brand_kit", "app_branding", "sso", "audit_log", "public_profiles",
-		"organization_settings",
+		"organization_settings", "instance_settings",
 	}, cfg.AdminOnlyFeatures)
 	require.NoError(t, cfg.ValidateManagedSettings())
 }

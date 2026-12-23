@@ -2,20 +2,18 @@ import { describe, expect, it } from 'vitest';
 import {
 	isHiddenAreaRoute,
 	moreMenuEntry,
-	optionalAreas,
 	channelAreaOf,
 	channelAreaPath,
 	isRemovedRoute,
 	postmovoNavigationPath,
+	releasedAreas,
 	replacedRoutePath,
 	suggestedChannelPlatforms
 } from './shell.ts';
 
 describe('PostMovo sidebar areas', () => {
-	it('keeps limited areas in the admin box and moves released ones to the main list', () => {
-		const { released, adminOnly } = optionalAreas(['studio', 'grow', 'sso']);
-		expect(adminOnly.map((area) => area.href)).toEqual(['/prompts', '/grow']);
-		expect(released.map((area) => area.href)).toEqual([
+	it('lists only the released areas', () => {
+		expect(releasedAreas(['studio', 'grow', 'sso']).map((area) => area.href)).toEqual([
 			'/workflows',
 			'/inbox/messages',
 			'/analytics/links',
