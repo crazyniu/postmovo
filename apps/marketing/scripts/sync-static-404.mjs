@@ -1,12 +1,33 @@
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
-import { staticUICSS } from '../../../scripts/static-ui.mjs';
-import { marketingErrorRecovery as content } from '../src/routes/_error-recovery.ts';
+import {
+	errorRecoveryTexts,
+	marketingErrorRecovery as page
+} from '../src/routes/_error-recovery.ts';
+import { siteLocales } from '../src/routes/_postmovo/i18n/locales.ts';
 
+// The page the host serves for an unknown address. It works without the application bundle: the
+// site's own styles are inlined, and every asset has a root URL because the address can be nested.
 const output = new URL('../static/404.html', import.meta.url);
-function escapeHTML(value) {
-	return String(value).replace(/[&<>"']/gu, (character) => `&#${character.charCodeAt(0)};`);
-}
+const styles = await Promise.all(
+	['site.css', 'not-found.css'].map((file) =>
+		readFile(new URL(`../src/routes/_postmovo/${file}`, import.meta.url), 'utf8')
+	)
+);
+
+const escapeHTML = (value) =>
+	String(value).replace(/[&<>"']/gu, (character) => `&#${character.charCodeAt(0)};`);
+const heading = (title) => escapeHTML(title).replace(/\[(.+?)\]/u, '<em class="pm-em">$1</em>');
+
+const { en, ...translations } = errorRecoveryTexts;
+// `/ja/…` answers in Japanese: [lang, heading, text, home, help] by URL prefix.
+const byPrefix = Object.fromEntries(
+	Object.entries(translations).map(([code, texts]) => {
+		const locale = siteLocales.find((candidate) => candidate.code === code);
+		assert.ok(locale, `unknown site language ${code}`);
+		return [code, [locale.lang, heading(texts.title), texts.description, texts.home, texts.help]];
+	})
+);
 
 const html = `<!doctype html>
 <html lang="en">
@@ -14,35 +35,51 @@ const html = `<!doctype html>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0e0e0e" />
     <link rel="icon" href="/icon.svg" />
-    <link rel="license" href="/assets/brand/fonts/LICENSE-Geist.txt" />
-    <title>Page not found · PostMovo</title>
-    <style>${await staticUICSS()}
-      @font-face { font-family: Geist; src: url('/assets/brand/fonts/Geist-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
-      @font-face { font-family: Geist; src: url('/assets/brand/fonts/Geist-SemiBold.ttf') format('truetype'); font-weight: 600; font-display: swap; }
+    <link rel="license" href="/assets/brand/fonts/LICENSE-Manrope.txt" />
+    <link rel="license" href="/assets/brand/fonts/LICENSE-PlayfairDisplay.txt" />
+    <title>${escapeHTML(page.label)} · PostMovo</title>
+    <style>
+@font-face { font-family: 'Manrope Variable'; src: url('/assets/brand/fonts/manrope-latin.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: 'Playfair Display Variable'; src: url('/assets/brand/fonts/playfair-display-latin-italic.woff2') format('woff2'); font-style: italic; font-weight: 400 900; font-display: swap; }
+${styles.join('\n')}
+.pm-site { --pm-font: var(--pm-font-display); display: flex; flex-direction: column; min-height: 100svh; margin: 0; }
+.pm-site *, .pm-site *::before { box-sizing: border-box; }
+.pm-nf-header { padding: 20px clamp(20px, 4vw, 40px); }
+.pm-nf-brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: #fff; font-size: 20px; font-weight: 750; letter-spacing: -0.02em; text-decoration: none; }
+.pm-nf-brand span span { color: #f74f30; }
     </style>
   </head>
-  <body data-theme-button="dither">
-    <main class="op-recovery">
-      <a class="op-recovery-brand" href="/" aria-label="PostMovo home">
-        <picture><source srcset="/assets/brand/logo-dark.svg" media="(prefers-color-scheme: dark)" /><img src="/assets/brand/logo.svg" alt="" width="28" height="28" /></picture>PostMovo
-      </a>
-      <div class="op-recovery-body">
-        <div>
-          <h1>${escapeHTML(content.title)}</h1>
-          <p class="op-recovery-copy">${escapeHTML(content.description)}</p>
-          <div class="op-recovery-actions">
-            <a data-static-action data-dither-button="always" href="${escapeHTML(content.primary.href)}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7M5 12h14" /></svg>${escapeHTML(content.primary.label)}</a>
-            <a class="op-recovery-link" href="${escapeHTML(content.help.href)}">${escapeHTML(content.help.label)}</a>
-          </div>
+  <body class="pm-site pm-page">
+    <header class="pm-nf-header">
+      <a class="pm-nf-brand" href="${page.homeHref}" aria-label="PostMovo home"><img src="/icon.svg" alt="" width="32" height="32" /><span>Post<span>Movo</span></span></a>
+    </header>
+    <main class="pm-nf">
+      <div class="pm-nf-body">
+        <img class="pm-nf-art" src="${page.illustration}" alt="404" width="672" height="352" />
+        <h1>${heading(en.title)}</h1>
+        <p class="pm-nf-text">${escapeHTML(en.description)}</p>
+        <div class="pm-nf-actions">
+          <a class="pm-btn pm-btn--primary pm-btn--lg" data-home href="${page.homeHref}">${escapeHTML(en.home)}</a>
+          <a class="pm-btn pm-btn--lg" data-help href="${page.helpHref}">${escapeHTML(en.help)}</a>
         </div>
-        <figure class="op-recovery-art">
-          <img src="${escapeHTML(content.illustration)}" alt="" width="768" height="768" />
-          <figcaption class="op-recovery-status">${content.status}</figcaption>
-        </figure>
       </div>
     </main>
+    <script>
+      const prefix = location.pathname.split('/')[1];
+      const texts = ${JSON.stringify(byPrefix).replaceAll('<', '\\u003c')}[prefix];
+      if (texts) {
+        document.documentElement.lang = texts[0];
+        document.querySelector('h1').innerHTML = texts[1];
+        document.querySelector('.pm-nf-text').textContent = texts[2];
+        const home = document.querySelector('[data-home]');
+        home.textContent = texts[3];
+        home.href = document.querySelector('.pm-nf-brand').href = '/' + prefix;
+        document.querySelector('[data-help]').textContent = texts[4];
+      }
+    </script>
   </body>
 </html>
 `;
@@ -53,7 +90,7 @@ if (process.argv.includes('--check')) {
 		html,
 		'static/404.html is stale; run bun scripts/sync-static-404.mjs'
 	);
-	console.log('Verified static 404 uses the shared UI source.');
+	console.log('Verified static 404 uses the site styles.');
 } else {
 	await writeFile(output, html);
 	console.log('Updated static/404.html.');

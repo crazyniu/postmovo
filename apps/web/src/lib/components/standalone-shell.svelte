@@ -14,6 +14,8 @@
 		lead?: Snippet;
 		children?: Snippet;
 		maxWidth?: 'md' | 'lg';
+		/** Where the column stands in the height left under the brand. */
+		align?: 'start' | 'center';
 		logoHref?: string | null;
 		loading?: boolean;
 		loadingLabel?: string;
@@ -27,6 +29,7 @@
 		lead,
 		children,
 		maxWidth = 'md',
+		align = 'start',
 		logoHref = null,
 		loading = false,
 		loadingLabel = 'Loading',
@@ -61,7 +64,12 @@ content, so keep the single track shrinkable for long localized strings. -->
 		{/if}
 	</header>
 
-	<div class="grid grid-cols-[minmax(0,1fr)] justify-items-center px-5 pt-6 sm:pt-10">
+	<div
+		class={cn(
+			'grid grid-cols-[minmax(0,1fr)] justify-items-center px-5 pt-6 sm:pt-10',
+			align === 'center' && 'flex-1 content-center pb-[8vh]'
+		)}
+	>
 		<div class={cn('flex w-full flex-col', widthClass, className)}>
 			{@render lead?.()}
 			{#if icon}
