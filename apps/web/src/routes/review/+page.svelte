@@ -20,6 +20,7 @@
 		queryMutationSessionIsCurrent
 	} from '#lib/query/authorization-boundary.ts';
 	import { client } from '#lib/api/client.ts';
+	import { appBranding } from '#lib/app-branding.svelte.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { isConfinedApprover } from '#lib/app-navigation.ts';
 	import { ui } from '#lib/stores/ui.svelte.ts';
@@ -191,7 +192,9 @@
 	}
 </script>
 
-<svelte:head><title>{m.postmovo_publish_approvals()}</title></svelte:head>
+<svelte:head>
+	<title>{m.postmovo_publish_approvals()} - {appBranding.profile.display_name}</title>
+</svelte:head>
 
 {#snippet reviewList()}
 	<ul class="grid gap-4">

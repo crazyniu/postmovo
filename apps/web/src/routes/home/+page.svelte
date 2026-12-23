@@ -6,7 +6,7 @@
 </script>
 
 <svelte:head>
-	<title>{m.preview_home()} — {appBranding.profile.display_name}</title>
+	<title>{m.preview_home()} - {appBranding.profile.display_name}</title>
 </svelte:head>
 
 <HomePage />

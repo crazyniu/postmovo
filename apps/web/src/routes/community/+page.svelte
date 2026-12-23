@@ -5,7 +5,7 @@
 </script>
 
 <svelte:head>
-	<title>{m.postmovo_nav_community()} — {appBranding.profile.display_name}</title>
+	<title>{m.postmovo_nav_community()} - {appBranding.profile.display_name}</title>
 </svelte:head>
 
 <CommunityPage />

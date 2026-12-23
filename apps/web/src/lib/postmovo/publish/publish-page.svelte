@@ -17,6 +17,7 @@
 	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import type { SocialAccount } from '#lib/api/client.ts';
 	import { client } from '#lib/api/client.ts';
+	import { appBranding } from '#lib/app-branding.svelte.ts';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import DestructiveConfirmDialog from '#lib/components/destructive-confirm-dialog.svelte';
 	import EmptyState from '#lib/components/empty-state.svelte';
@@ -990,6 +991,9 @@
 			return publication.status !== 'scheduled' && publication.status !== 'draft';
 		return ['open', 'details', 'share-now', 'add-to-queue'].includes(entryId);
 	}
+	const pageTitle = $derived(
+		channelAccount ? channelName(channelAccount) : m.postmovo_nav_publish()
+	);
 	function menuLabel(publication: Publication) {
 		const title = postText(publication) || m.common_untitled_post();
 		return m.publication_menu_actions_for({
@@ -1375,8 +1379,12 @@
 	{#if tab === 'sent'}{@render loadMore(failedQuery)}{/if}
 {/snippet}
 
+<svelte:head>
+	<title>{pageTitle} - {appBranding.profile.display_name}</title>
+</svelte:head>
+
 <PageContainer
-	title={channelAccount ? channelName(channelAccount) : m.postmovo_nav_publish()}
+	title={pageTitle}
 	themeIconRole="calendar"
 	headerActionLayout="inline"
 	loading={initialLoading}
