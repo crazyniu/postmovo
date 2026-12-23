@@ -4,7 +4,7 @@ import { telemetryConsentCopy } from '@openpost/telemetry';
 // so it stays out of the texts every page loads.
 type ConsentCopy = { [Key in keyof typeof telemetryConsentCopy]: string };
 
-const translations: Record<string, ConsentCopy> = {
+const translations = {
 	'zh-tw': {
 		title: 'Cookie',
 		description:
@@ -106,7 +106,10 @@ const translations: Record<string, ConsentCopy> = {
 		privacyLabel: 'Détails',
 		closeLabel: 'Fermer'
 	}
-};
+} satisfies Record<string, ConsentCopy>;
+
+const isTranslated = (locale: string): locale is keyof typeof translations =>
+	Object.hasOwn(translations, locale);
 
 export const consentCopy = (locale: string): ConsentCopy =>
-	translations[locale] ?? telemetryConsentCopy;
+	isTranslated(locale) ? translations[locale] : telemetryConsentCopy;
