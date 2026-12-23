@@ -20,7 +20,7 @@ The video carries the message and the caption is a supporting line. Open with th
 
 ### Instagram
 
-Only the first line of a caption shows before people tap for more, so make that line count. Reels work best vertical and fast. A carousel suits ideas that break into steps. Use a handful of relevant hashtags rather than a long block.
+Only the first line of a caption shows before people tap for more, so make that line count. Reels work best vertical and fast. A carousel suits ideas that break into steps. Use [three to five hashtags](/blog/how-many-hashtags-to-use), since Instagram allows no more. [How to schedule Instagram posts](/blog/how-to-schedule-instagram-posts-and-reels) has the steps.
 
 ### LinkedIn
 
@@ -47,6 +47,6 @@ Some things should be the same everywhere, or the posts stop feeling like they c
 4. Read each version on its own, as if you had never seen the others. If one feels pasted, rewrite its first line.
 5. Schedule them at different times so the same follower does not see the idea three times in an hour.
 
-If you use [an AI agent with PostMovo](/agents), step three is a good job to hand over. Give it the strong version and ask for a draft per channel that keeps the claim and changes the delivery. Then read each one before you schedule it.
+If you run many accounts, [this setup](/blog/manage-multiple-social-media-accounts) keeps them apart. If you use [an AI agent with PostMovo](/agents), step three is a good job to hand over. Give it the strong version and ask for a draft per channel that keeps the claim and changes the delivery. Then read each one before you schedule it.
 
 > **Tip:** Today, YouTube, Discord, Bluesky, Mastodon and [more networks](/channels) are open to connect in PostMovo. The other networks open as each one approves our app, and the per-channel composer works the same way for all of them.

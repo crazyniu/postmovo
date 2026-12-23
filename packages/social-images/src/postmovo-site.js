@@ -815,6 +815,15 @@ export const postmovoTopics = [
       "Step-by-step guides to scheduling posts and videos on each network, with the limits to know and the mistakes to avoid.",
   },
   {
+    slug: "tools",
+    name: "Tools",
+    color: "#fda4af",
+    nav: true,
+    title: "Social media tools compared",
+    description:
+      "Social media schedulers compared on price, networks and limits, with every price checked on the maker's own page and the weak points named.",
+  },
+  {
     slug: "video",
     name: "Video",
     color: "#4ade80",
@@ -917,6 +926,186 @@ export const postmovoTopics = [
 
 /** Blog posts, newest first. Each body is `apps/marketing/src/routes/_postmovo/content/blog/<slug>.md`. */
 export const postmovoPosts = [
+  {
+    slug: "social-media-image-sizes",
+    title: "Social media image sizes for 2027: a cheat sheet",
+    date: "2026-12-23",
+    cover: "blog-23",
+    topics: ["social-media-marketing", "instagram", "youtube", "linkedin", "x"],
+    summary:
+      "Post, profile and cover sizes for 13 networks in one table, the three sizes that cover almost everything, and how to stop a picture from being cropped.",
+  },
+  {
+    slug: "buffer-alternatives",
+    title: "8 Buffer alternatives compared, with prices",
+    date: "2026-12-23",
+    cover: "blog-28",
+    topics: ["tools", "social-media-marketing"],
+    summary:
+      "What Buffer does well, when it makes sense to leave, and eight alternatives with prices checked in December 2026, including where each one is weaker.",
+  },
+  {
+    slug: "social-media-character-limits",
+    title: "Social media character limits for 2027",
+    date: "2026-12-23",
+    cover: "blog-24",
+    topics: ["social-media-marketing", "scheduling", "x", "linkedin"],
+    summary:
+      "Character limits for posts, captions, titles and bios on 20 networks, how each one counts links and emoji, and how much text shows before the cut.",
+  },
+  {
+    slug: "how-often-to-post-on-social-media",
+    title: "How often to post on social media in 2027",
+    date: "2026-12-23",
+    cover: "blog-36",
+    topics: ["social-media-marketing", "analytics"],
+    summary:
+      "How often to post on each network: a starting point per platform, what the data does and does not show, and how to find a rhythm you can keep up.",
+  },
+  {
+    slug: "hootsuite-alternatives",
+    title: "7 Hootsuite alternatives for small teams",
+    date: "2026-12-23",
+    cover: "blog-29",
+    topics: ["tools", "social-media-marketing"],
+    summary:
+      "Hootsuite is built and priced for larger teams. Seven alternatives with prices checked in December 2026, who each one suits, and how to switch safely.",
+  },
+  {
+    slug: "social-media-video-length-limits",
+    title: "Video length limits: Reels, TikTok, Shorts and more",
+    date: "2026-12-23",
+    cover: "blog-25",
+    topics: ["video", "youtube", "tiktok", "instagram"],
+    summary:
+      "How long a video can be on each network, the file size and shape it wants, and why the longest allowed length is rarely the one you should use.",
+  },
+  {
+    slug: "free-social-media-schedulers",
+    title: "The best free social media schedulers in 2027",
+    date: "2026-12-23",
+    cover: "blog-30",
+    topics: ["tools", "scheduling"],
+    summary:
+      "What the free plans of popular social media schedulers really include, which networks they leave out, and when the networks' own schedulers are enough.",
+  },
+  {
+    slug: "how-to-schedule-posts-on-x",
+    title: "How to schedule posts on X (Twitter)",
+    date: "2026-12-23",
+    cover: "blog-31",
+    topics: ["scheduling", "x"],
+    summary:
+      "Schedule posts on X from the web or with a tool: the steps, where scheduled posts are kept, what cannot be scheduled and why tools charge for X.",
+  },
+  {
+    slug: "schedule-social-media-posts-with-claude",
+    title: "How to schedule social media posts with Claude",
+    date: "2026-12-23",
+    cover: "blog-35",
+    topics: ["ai-agents", "claude", "mcp", "scheduling"],
+    summary:
+      "Connect Claude to your scheduler once, then have it draft, check and schedule posts. Setup, a first post in two steps and prompts for a whole week.",
+  },
+  {
+    slug: "open-source-social-media-schedulers",
+    title: "Open source social media schedulers compared",
+    date: "2026-12-23",
+    cover: "blog-27",
+    topics: ["tools", "developers"],
+    summary:
+      "Which open source social media schedulers are maintained today, what you need to host one yourself, and the hidden work: a developer app for each network.",
+  },
+  {
+    slug: "how-many-hashtags-to-use",
+    title: "How many hashtags to use on each network",
+    date: "2026-12-23",
+    cover: "blog-26",
+    topics: ["social-media-marketing", "instagram", "tiktok", "linkedin"],
+    summary:
+      "The hashtag limits on Instagram, TikTok, YouTube and nine other networks, how many are worth using, and a five-minute way to choose the right ones.",
+  },
+  {
+    slug: "how-to-schedule-bluesky-posts",
+    title: "How to schedule Bluesky posts",
+    date: "2026-12-23",
+    cover: "blog-32",
+    topics: ["scheduling", "social-media-marketing"],
+    summary:
+      "Bluesky has no built-in scheduler. How to schedule posts, threads, images and video with a tool, connect it safely and stay within the limits.",
+  },
+  {
+    slug: "social-media-hooks",
+    title: "Social media hooks: 8 types with examples",
+    date: "2026-12-23",
+    cover: "blog-38",
+    topics: ["social-media-marketing", "video"],
+    summary:
+      "Eight kinds of hook for posts and videos, with examples you can adapt, a five-minute way to write your own and a fair way to test which ones work.",
+  },
+  {
+    slug: "how-to-schedule-facebook-posts",
+    title: "How to schedule Facebook posts, Reels and Stories",
+    date: "2026-12-23",
+    cover: "blog-33",
+    topics: ["scheduling", "social-media-marketing"],
+    summary:
+      "Schedule Facebook posts for a Page, a group or a profile: the steps in Meta Business Suite, the time limits, and what to do when a post does not go out.",
+  },
+  {
+    slug: "how-to-calculate-engagement-rate",
+    title: "How to calculate engagement rate, with examples",
+    date: "2026-12-23",
+    cover: "blog-39",
+    topics: ["analytics", "social-media-marketing"],
+    summary:
+      "Four engagement rate formulas with worked examples, what each network counts as engagement, and how to tell whether your own rate is any good.",
+  },
+  {
+    slug: "content-pillars-for-social-media",
+    title: "Content pillars for social media, with examples",
+    date: "2026-12-23",
+    cover: "blog-37",
+    topics: ["social-media-marketing"],
+    summary:
+      "How to choose three to five content pillars, examples for six kinds of business, a way to get twenty posts from each one and a template to copy.",
+  },
+  {
+    slug: "how-to-schedule-pinterest-pins",
+    title: "How to schedule Pinterest Pins",
+    date: "2026-12-23",
+    cover: "blog-34",
+    topics: ["scheduling", "social-media-marketing"],
+    summary:
+      "Schedule Pins on Pinterest itself or with a tool: the steps, how far ahead you can plan, the limits on scheduled Pins and a rhythm that suits search.",
+  },
+  {
+    slug: "social-media-automation",
+    title: "Social media automation: what to automate, what not",
+    date: "2026-12-23",
+    cover: "blog-42",
+    topics: ["automation", "social-media-marketing", "ai-agents"],
+    summary:
+      "Which social media tasks to automate, which to leave to a person, three levels from a simple queue to a workflow, and the rules that protect your account.",
+  },
+  {
+    slug: "manage-multiple-social-media-accounts",
+    title: "How to manage multiple social media accounts",
+    date: "2026-12-23",
+    cover: "blog-40",
+    topics: ["social-media-marketing", "scheduling"],
+    summary:
+      "One brand on many networks, several clients or three YouTube channels: how to set up each case, a weekly routine and what to look for in a tool.",
+  },
+  {
+    slug: "social-media-audit",
+    title: "How to do a social media audit in two hours",
+    date: "2026-12-23",
+    cover: "blog-41",
+    topics: ["analytics", "social-media-marketing"],
+    summary:
+      "A social media audit in seven steps: accounts, profiles, access, numbers, content, peers and decisions, with tables and a one-page template to copy.",
+  },
   {
     slug: "how-to-schedule-youtube-videos-and-shorts",
     title: "How to schedule YouTube videos and Shorts",
