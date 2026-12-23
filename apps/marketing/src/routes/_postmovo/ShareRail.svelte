@@ -58,7 +58,8 @@
 	}
 </script>
 
-<aside class="pm-share" aria-label="Share this article">
+<!-- Buttons only: the Markdown copy of a page would show them as empty list items. -->
+<aside class="pm-share" aria-label="Share this article" data-agent-exclude>
 	<ul>
 		<li>
 			<button type="button" onclick={copy} aria-label={copied ? 'Link copied' : 'Copy link'}>
