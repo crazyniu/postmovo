@@ -97,8 +97,9 @@ func (s Standing) Paid() bool { return !s.TrialActive && s.Plan != Free }
 
 // Service reads and changes organization plans.
 type Service struct {
-	db  *bun.DB
-	now func() time.Time
+	db    *bun.DB
+	now   func() time.Time
+	usage usageCache
 }
 
 // NewService returns the plan service. It also is the entitlement service of
@@ -274,18 +275,14 @@ func (s *Service) Members(ctx context.Context, organizationID string) (int, erro
 // belongs to. API keys, app clients and API usage belong to the person, so
 // they follow that plan. A person in no organization is on Free.
 func (s *Service) StandingOfUser(ctx context.Context, userID string) (Standing, error) {
-	return s.standingOfUserWithDB(ctx, s.db, userID)
-}
-
-func (s *Service) standingOfUserWithDB(ctx context.Context, db bun.IDB, userID string) (Standing, error) {
 	var organizationIDs []string
-	if err := db.NewSelect().Model((*models.OrganizationMember)(nil)).Column("organization_id").
+	if err := s.db.NewSelect().Model((*models.OrganizationMember)(nil)).Column("organization_id").
 		Where("user_id = ?", userID).Order("created_at ASC").Scan(ctx, &organizationIDs); err != nil {
 		return Standing{}, fmt.Errorf("loading organizations: %w", err)
 	}
 	best := Standing{Plan: Free, BillingCycle: "monthly", Limits: limitsFor(Free, false, 0)}
 	for index, organizationID := range organizationIDs {
-		standing, err := s.standingWithDB(ctx, db, organizationID)
+		standing, err := s.Standing(ctx, organizationID)
 		if err != nil {
 			return Standing{}, err
 		}
@@ -326,12 +323,8 @@ type channelRow struct {
 }
 
 func (s *Service) channels(ctx context.Context, organizationID string) ([]channelRow, error) {
-	return s.channelsWithDB(ctx, s.db, organizationID)
-}
-
-func (s *Service) channelsWithDB(ctx context.Context, db bun.IDB, organizationID string) ([]channelRow, error) {
 	var rows []channelRow
-	err := db.NewSelect().
+	err := s.db.NewSelect().
 		TableExpr("social_accounts AS account").
 		ColumnExpr("account.id, account.platform").
 		Join("JOIN workspaces AS workspace ON workspace.id = account.workspace_id").

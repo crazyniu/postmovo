@@ -2,11 +2,9 @@ package postmovoplans
 
 import (
 	"context"
-	"database/sql"
 	"fmt"
+	"sync"
 	"time"
-
-	"github.com/uptrace/bun"
 
 	"github.com/openpost/backend/internal/models"
 )
@@ -34,6 +32,8 @@ const (
 	usageQuarter    = 15 * time.Minute
 	usageDay        = 24 * time.Hour
 	usageMonthDays  = 30
+	// usageFreshness is how long a person's totals are reused between reads.
+	usageFreshness = 15 * time.Second
 )
 
 // APIWindow is the requests made in a span of time and how many the plan allows.
@@ -63,38 +63,59 @@ func (e *RateLimitError) Error() string { return e.Message }
 // RateLimited gives the middleware what the 429 response says.
 func (e *RateLimitError) RateLimited() (string, time.Duration) { return e.Message, e.RetryAfter }
 
-// APIUsage reads a person's API use in the last 15 minutes, 24 hours and 30 days.
-func (s *Service) APIUsage(ctx context.Context, userID string) (APIUsage, error) {
-	return s.apiUsageWithDB(ctx, s.db, userID, s.now())
+// usageCache holds each person's recent totals so a burst of requests does
+// not read them from the database every time.
+type usageCache struct {
+	mu     sync.Mutex
+	people map[string]*personUsage
 }
 
-func (s *Service) apiUsageWithDB(ctx context.Context, db bun.IDB, userID string, now time.Time) (APIUsage, error) {
-	standing, err := s.standingOfUserWithDB(ctx, db, userID)
+// personUsage is one person's recent totals. The lock is held from the check
+// to the count, so requests sent at once cannot all use the last free one.
+type personUsage struct {
+	mu    sync.Mutex
+	usage APIUsage
+	at    time.Time
+}
+
+func (c *usageCache) person(userID string) *personUsage {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	person := c.people[userID]
+	if person == nil {
+		if c.people == nil {
+			c.people = map[string]*personUsage{}
+		}
+		person = &personUsage{}
+		c.people[userID] = person
+	}
+	return person
+}
+
+// APIUsage reads a person's API use in the last 15 minutes, 24 hours and 30 days.
+func (s *Service) APIUsage(ctx context.Context, userID string) (APIUsage, error) {
+	standing, err := s.StandingOfUser(ctx, userID)
 	if err != nil {
 		return APIUsage{}, err
 	}
 	channels := 0
 	if standing.OrganizationID != "" {
-		rows, err := s.channelsWithDB(ctx, db, standing.OrganizationID)
-		if err != nil {
+		if channels, _, err = s.Channels(ctx, standing); err != nil {
 			return APIUsage{}, err
 		}
-		channels = len(rows)
 	}
 	limits := apiRequestLimitsFor(standing.Plan)
+	now := s.now()
 	var sums struct {
 		Quarter int64 `bun:"quarter"`
 		Day     int64 `bun:"day"`
 		Month   int64 `bun:"month"`
 	}
-	// Count every intersecting bucket. A partial oldest five-minute bucket
-	// may conservatively count some earlier requests; excluding it entirely
-	// would let users exceed every rolling limit.
-	err = db.NewSelect().TableExpr("api_usage_buckets").
-		ColumnExpr("COALESCE(SUM(requests) FILTER (WHERE bucket >= ?), 0) AS quarter", now.Add(-usageQuarter).Truncate(usageBucketSpan)).
-		ColumnExpr("COALESCE(SUM(requests) FILTER (WHERE bucket >= ?), 0) AS day", now.Add(-usageDay).Truncate(usageBucketSpan)).
+	err = s.db.NewSelect().TableExpr("api_usage_buckets").
+		ColumnExpr("COALESCE(SUM(requests) FILTER (WHERE bucket > ?), 0) AS quarter", now.Add(-usageQuarter)).
+		ColumnExpr("COALESCE(SUM(requests) FILTER (WHERE bucket > ?), 0) AS day", now.Add(-usageDay)).
 		ColumnExpr("COALESCE(SUM(requests), 0) AS month").
-		Where("user_id = ? AND bucket >= ?", userID, now.AddDate(0, 0, -usageMonthDays).Truncate(usageBucketSpan)).
+		Where("user_id = ? AND bucket > ?", userID, now.AddDate(0, 0, -usageMonthDays)).
 		Scan(ctx, &sums)
 	if err != nil {
 		return APIUsage{}, fmt.Errorf("reading API usage: %w", err)
@@ -113,35 +134,37 @@ func (s *Service) apiUsageWithDB(ctx context.Context, db bun.IDB, userID string,
 // connection. It answers a RateLimitError, and counts nothing, when a span's
 // requests are used up.
 func (s *Service) RecordAPIRequest(ctx context.Context, userID string) error {
-	// A transaction-scoped per-person lock serializes admissions across keys,
-	// MCP connections and server processes. Re-reading under that lock avoids
-	// stale local counters and also prevents a slow writer overwriting another.
-	return s.db.RunInTx(ctx, &sql.TxOptions{}, func(ctx context.Context, tx bun.Tx) error {
-		if _, err := tx.ExecContext(ctx, "SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "postmovo-api-usage:"+userID); err != nil {
-			return fmt.Errorf("locking API usage: %w", err)
-		}
-		now := s.now()
-		usage, err := s.apiUsageWithDB(ctx, tx, userID, now)
+	person := s.usage.person(userID)
+	person.mu.Lock()
+	defer person.mu.Unlock()
+	now := s.now()
+	if now.Sub(person.at) > usageFreshness || now.Before(person.at) {
+		usage, err := s.APIUsage(ctx, userID)
 		if err != nil {
 			return err
 		}
-		if limited := rateLimit(usage); limited != nil {
-			return limited
+		if person.at.IsZero() {
+			// Once per person per process: drop what no total reads any more.
+			if _, err := s.db.NewDelete().Model((*models.APIUsageBucket)(nil)).
+				Where("user_id = ? AND bucket < ?", userID, now.AddDate(0, 0, -usageMonthDays-1)).Exec(ctx); err != nil {
+				return fmt.Errorf("pruning API usage: %w", err)
+			}
 		}
-		row := models.APIUsageBucket{UserID: userID, Bucket: now.Truncate(usageBucketSpan), Requests: 1}
-		_, err = tx.NewInsert().Model(&row).
-			On("CONFLICT (user_id, bucket) DO UPDATE").
-			Set("requests = api_usage_bucket.requests + 1").Exec(ctx)
-		if err != nil {
-			return fmt.Errorf("counting API request: %w", err)
-		}
-		// The user-and-bucket index bounds expired bucket cleanup.
-		if _, err := tx.NewDelete().Model((*models.APIUsageBucket)(nil)).
-			Where("user_id = ? AND bucket < ?", userID, now.AddDate(0, 0, -usageMonthDays-1)).Exec(ctx); err != nil {
-			return fmt.Errorf("pruning API usage: %w", err)
-		}
-		return nil
-	})
+		person.usage, person.at = usage, now
+	}
+	if limited := rateLimit(person.usage); limited != nil {
+		return limited
+	}
+	row := models.APIUsageBucket{UserID: userID, Bucket: now.Truncate(usageBucketSpan), Requests: 1}
+	if _, err := s.db.NewInsert().Model(&row).
+		On("CONFLICT (user_id, bucket) DO UPDATE").
+		Set("requests = api_usage_bucket.requests + 1").Exec(ctx); err != nil {
+		return fmt.Errorf("counting API request: %w", err)
+	}
+	person.usage.QuarterHour.Used++
+	person.usage.Day.Used++
+	person.usage.Month.Used++
+	return nil
 }
 
 func rateLimit(usage APIUsage) error {

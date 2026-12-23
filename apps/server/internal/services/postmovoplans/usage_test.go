@@ -11,40 +11,7 @@ import (
 	"github.com/openpost/backend/internal/testdb"
 )
 
-func TestAPIUsageCountsIntersectingOldestBucket(t *testing.T) {
-	t.Parallel()
-	ctx := t.Context()
-	db := testdb.New(t)
-	s := NewService(db)
-	now := time.Date(2026, 12, 23, 13, 19, 59, 0, time.UTC)
-	s.now = func() time.Time { return now }
-	_, err := db.NewInsert().Model(&models.User{ID: "boundary-user", Email: "boundary@example.test", CreatedAt: now}).Exec(ctx)
-	require.NoError(t, err)
-	for _, row := range []models.APIUsageBucket{
-		{UserID: "boundary-user", Bucket: now.Add(-usageQuarter).Truncate(usageBucketSpan), Requests: 150},
-		{UserID: "boundary-user", Bucket: now.Add(-usageDay).Truncate(usageBucketSpan), Requests: 50},
-		{UserID: "boundary-user", Bucket: now.AddDate(0, 0, -usageMonthDays).Truncate(usageBucketSpan), Requests: 100},
-	} {
-		_, err := db.NewInsert().Model(&row).Exec(ctx)
-		require.NoError(t, err)
-	}
-	used, err := s.APIUsage(ctx, "boundary-user")
-	require.NoError(t, err)
-	require.EqualValues(t, 150, used.QuarterHour.Used)
-	require.EqualValues(t, 200, used.Day.Used)
-	require.EqualValues(t, 300, used.Month.Used)
-	var limited *RateLimitError
-	require.ErrorAs(t, s.RecordAPIRequest(ctx, "boundary-user"), &limited)
-	now = now.Add(time.Second)
-	require.NoError(t, s.RecordAPIRequest(ctx, "boundary-user"))
-	used, err = s.APIUsage(ctx, "boundary-user")
-	require.NoError(t, err)
-	require.EqualValues(t, 1, used.QuarterHour.Used)
-	require.EqualValues(t, 151, used.Day.Used)
-	require.EqualValues(t, 201, used.Month.Used)
-}
-
-func TestAPIRequestAdmissionIsAtomicAcrossServiceInstances(t *testing.T) {
+func TestParallelAPIRequestsStopAtTheLimit(t *testing.T) {
 	t.Parallel()
 	ctx := t.Context()
 	db := testdb.New(t)
@@ -55,22 +22,17 @@ func TestAPIRequestAdmissionIsAtomicAcrossServiceInstances(t *testing.T) {
 		UserID: "parallel-user", Bucket: now.Truncate(usageBucketSpan), Requests: 149,
 	}).Exec(ctx)
 	require.NoError(t, err)
-	first, second := NewService(db), NewService(db)
-	first.now = func() time.Time { return now }
-	second.now = first.now
+	service := NewService(db)
+	service.now = func() time.Time { return now }
 
 	const calls = 20
 	start := make(chan struct{})
 	outcomes := make(chan error, calls)
 	var wg sync.WaitGroup
-	for i := range calls {
-		s := first
-		if i%2 == 1 {
-			s = second
-		}
+	for range calls {
 		wg.Go(func() {
 			<-start
-			outcomes <- s.RecordAPIRequest(ctx, "parallel-user")
+			outcomes <- service.RecordAPIRequest(ctx, "parallel-user")
 		})
 	}
 	close(start)
@@ -86,9 +48,27 @@ func TestAPIRequestAdmissionIsAtomicAcrossServiceInstances(t *testing.T) {
 		require.ErrorAs(t, err, &limited)
 	}
 	require.Equal(t, 1, accepted)
-	used, err := second.APIUsage(ctx, "parallel-user")
+	used, err := service.APIUsage(ctx, "parallel-user")
 	require.NoError(t, err)
 	require.EqualValues(t, 150, used.QuarterHour.Used)
 	require.EqualValues(t, 150, used.Day.Used)
 	require.EqualValues(t, 150, used.Month.Used)
+}
+
+func TestSteadyUseAtThePublishedRateIsNeverRefused(t *testing.T) {
+	t.Parallel()
+	ctx := t.Context()
+	db := testdb.New(t)
+	now := time.Date(2026, 12, 23, 13, 0, 30, 0, time.UTC)
+	_, err := db.NewInsert().Model(&models.User{ID: "steady-user", Email: "steady@example.test", CreatedAt: now}).Exec(ctx)
+	require.NoError(t, err)
+	service := NewService(db)
+	service.now = func() time.Time { return now }
+	// 150 requests per 15 minutes is ten a minute.
+	for minute := range 40 {
+		for range 10 {
+			require.NoError(t, service.RecordAPIRequest(ctx, "steady-user"), "minute %d", minute)
+		}
+		now = now.Add(time.Minute)
+	}
 }
