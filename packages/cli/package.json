@@ -1,28 +1,28 @@
 {
-  "name": "@getopenpost/cli",
-  "version": "0.2.14",
-  "description": "Install and run the OpenPost CLI and MCP proxy from npm. Downloads verified release binaries from GitHub.",
+  "name": "postmovo",
+  "version": "1.0.0",
+  "description": "Install and run the PostMovo CLI and MCP proxy from npm. Downloads verified release binaries from GitHub.",
   "keywords": [
     "cli",
     "mcp",
-    "openpost",
+    "postmovo",
     "publishing",
     "social-media"
   ],
-  "homepage": "https://postmovo.com",
+  "homepage": "https://postmovo.com/docs/automate/cli",
   "license": "MIT",
   "author": {
-    "name": "OpenPost",
-    "email": "hello@openpo.st"
+    "name": "PostMovo",
+    "url": "https://postmovo.com"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/getopenpost/openpost.git",
+    "url": "git+https://github.com/crazyniu/postmovo.git",
     "directory": "packages/cli"
   },
   "bin": {
-    "openpost": "./bin/openpost.js",
-    "openpost-mcp": "./bin/openpost-mcp.js"
+    "postmovo": "./bin/postmovo.js",
+    "postmovo-mcp": "./bin/postmovo-mcp.js"
   },
   "files": [
     "bin",
@@ -56,7 +56,7 @@
   "engines": {
     "node": ">=20"
   },
-  "openpost": {
-    "releaseTag": "v9.16.0"
+  "postmovo": {
+    "releaseTag": "cli-v1.0.0"
   }
 }

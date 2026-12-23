@@ -1,27 +1,41 @@
 ---
 title: Social media CLI for PostMovo
-description: Install the openpost command-line tool, sign in to PostMovo and choose a workspace, so you can draft, schedule and check social posts from a terminal.
+description: Install the postmovo command-line tool, sign in to PostMovo and choose a workspace, so you can draft, schedule and check social posts from a terminal.
 icon: Terminal
 ---
 
 <BeforeYouStart>
 
 - A PostMovo account. The Free plan is enough.
-- Linux, macOS on Apple silicon, or Windows on x64
-- Node.js 20 or later
+- Linux, macOS or 64-bit Windows
 
 </BeforeYouStart>
 
-The `openpost` command-line tool works with your PostMovo workspace from a terminal or a CI job. For a long-running JavaScript service, use the [TypeScript SDK](/automate/sdk). For a visual workflow, use [n8n](/automate/n8n).
+The `postmovo` command-line tool works with your PostMovo workspace from a terminal or a CI job. For a long-running JavaScript service, use the [TypeScript SDK](/automate/sdk). For a visual workflow, use [n8n](/automate/n8n).
 
 <Steps>
   <Step title="Install the tool.">
 
+<Tabs group="install">
+  <Tab title="Linux and macOS">
+
 ```sh
-npm install -g @getopenpost/cli
+curl -fsSL https://postmovo.com/install.sh | sh
 ```
 
-The package downloads the program for your system and checks its SHA-256 checksum. The command it installs is named `openpost`.
+  </Tab>
+  <Tab title="Windows">
+
+Run this in PowerShell.
+
+```powershell
+irm https://postmovo.com/install.ps1 | iex
+```
+
+  </Tab>
+</Tabs>
+
+The installer downloads the program for your system, checks its SHA-256 checksum and installs two commands: `postmovo` and [`postmovo-mcp`](/mcp/mcp-guide#use-the-local-bridge). They go into `~/.local/bin`, or into `%LOCALAPPDATA%\Programs\PostMovo` on Windows. Run it again to update.
 
   </Step>
   <Step title="Sign in to PostMovo.">
@@ -30,7 +44,7 @@ The package downloads the program for your system and checks its SHA-256 checksu
   <Tab title="Browser">
 
 ```sh
-openpost auth login https://app.postmovo.com
+postmovo auth login
 ```
 
   </Tab>
@@ -39,7 +53,7 @@ openpost auth login https://app.postmovo.com
 Print a verification address and a code instead of opening a browser.
 
 ```sh
-openpost auth login https://app.postmovo.com --device
+postmovo auth login --device
 ```
 
   </Tab>
@@ -48,22 +62,22 @@ openpost auth login https://app.postmovo.com --device
 Pass an [API key](/automate/authentication#create-an-api-key) through standard input. Choose the **CLI and automation** access level for the key.
 
 ```sh
-printf '%s\n' "$OPENPOST_TOKEN" | \
-  openpost auth login https://app.postmovo.com --with-token
+printf '%s\n' "$POSTMOVO_TOKEN" | \
+  postmovo auth login --with-token
 ```
 
   </Tab>
 </Tabs>
 
-The tool keeps the key in your system keyring.
+The tool keeps the key in your system keyring. On a computer without one, add `--insecure-storage` to keep it in a file only your user can read.
 
   </Step>
   <Step title="Choose a workspace.">
 
 ```sh
-openpost workspace list
-openpost workspace use personal
-openpost account list
+postmovo workspace list
+postmovo workspace use personal
+postmovo account list
 ```
 
 Replace `personal` with a name or ID from the list. `account list` shows the channels you can post to.
@@ -71,27 +85,19 @@ Replace `personal` with a name or ID from the list. `account list` shows the cha
   </Step>
 </Steps>
 
-<Callout type="warning" title="Always give the PostMovo address">
-  Sign in with `https://app.postmovo.com`, or set `OPENPOST_INSTANCE` to it. Without an address the
-  tool contacts its own default service, which is not PostMovo, and sends your key there.
-</Callout>
-
 ## Change the context for one command
 
 Every command accepts `--workspace`, `--profile`, `--instance` and `--token`. Add `--json` for output a script can read.
 
 ```sh
-openpost --workspace marketing --json post list
+postmovo --workspace marketing --json post list
 ```
 
 Channels are connected in the PostMovo app, under **Channels**. The tool never asks for a network's password. YouTube, Discord, Bluesky, Mastodon and [more networks](/guides/accounts) can be connected today.
 
-`openpost doctor` checks your local setup without sending a request. `openpost completion bash` (or `zsh`, `fish`, `powershell`) prints a shell completion script.
+`postmovo doctor` checks your local setup without sending a request. `postmovo completion bash` (or `zsh`, `fish`, `powershell`) prints a shell completion script.
 
-<Callout type="note" title="Commands that do not apply to PostMovo">
-  The [command reference](/automate/cli/reference) lists every command the tool has. Change your
-  plan in the app under **Settings → Plans and billing**, not with the `billing` commands.
-</Callout>
+Change your plan in the app under **Settings → Plans and billing**.
 
 <WhatsNext>
   <Card

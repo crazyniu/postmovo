@@ -1,4 +1,4 @@
-// Package config owns the on-disk config file (~/.config/openpost/config.toml)
+// Package config owns the on-disk config file (~/.config/postmovo/config.toml)
 // and the runtime effective-config that subcommands see.
 //
 // Precedence: explicit flag > env var > profile in config file > built-in default.
@@ -24,6 +24,10 @@ import (
 	"github.com/BurntSushi/toml"
 	"github.com/spf13/cobra"
 )
+
+// DefaultInstance is the service the CLI talks to until a flag, the
+// environment or a profile names another address.
+const DefaultInstance = "https://app.postmovo.com"
 
 // FlagOverrides is the set of values supplied via the global CLI flags
 // on the root command. Empty values are ignored — they fall through to
@@ -101,7 +105,7 @@ func Load(overrides FlagOverrides) (*Runtime, error) {
 		return nil, err
 	}
 
-	profileName := cmp.Or(overrides.Profile, os.Getenv("OPENPOST_PROFILE"), cfg.CurrentProfile, "default")
+	profileName := cmp.Or(overrides.Profile, os.Getenv("POSTMOVO_PROFILE"), cfg.CurrentProfile, "default")
 
 	prof, ok := cfg.Profiles[profileName]
 	if !ok && profileName != "default" {
@@ -111,13 +115,13 @@ func Load(overrides FlagOverrides) (*Runtime, error) {
 	rt := &Runtime{
 		ProfileName:    profileName,
 		Profile:        prof,
-		Instance:       cmp.Or(overrides.Instance, os.Getenv("OPENPOST_INSTANCE"), prof.Instance),
-		Workspace:      cmp.Or(overrides.Workspace, os.Getenv("OPENPOST_WORKSPACE"), prof.WorkspaceName, prof.WorkspaceID),
-		Token:          cmp.Or(overrides.Token, os.Getenv("OPENPOST_TOKEN")),
-		AsJSON:         overrides.AsJSON || envBool("OPENPOST_OUTPUT_JSON") || prof.Output == "json",
-		Quiet:          overrides.Quiet || envBool("OPENPOST_QUIET"),
-		Yes:            overrides.Yes || envBool("OPENPOST_YES"),
-		NoColor:        overrides.NoColor || envBool("OPENPOST_NO_COLOR") || os.Getenv("NO_COLOR") != "",
+		Instance:       cmp.Or(overrides.Instance, os.Getenv("POSTMOVO_INSTANCE"), prof.Instance, DefaultInstance),
+		Workspace:      cmp.Or(overrides.Workspace, os.Getenv("POSTMOVO_WORKSPACE"), prof.WorkspaceName, prof.WorkspaceID),
+		Token:          cmp.Or(overrides.Token, os.Getenv("POSTMOVO_TOKEN")),
+		AsJSON:         overrides.AsJSON || envBool("POSTMOVO_OUTPUT_JSON") || prof.Output == "json",
+		Quiet:          overrides.Quiet || envBool("POSTMOVO_QUIET"),
+		Yes:            overrides.Yes || envBool("POSTMOVO_YES"),
+		NoColor:        overrides.NoColor || envBool("POSTMOVO_NO_COLOR") || os.Getenv("NO_COLOR") != "",
 		ConfigPath:     path,
 		CredentialPath: filepath.Join(filepath.Dir(path), "credentials.json"),
 	}
@@ -183,14 +187,14 @@ func envBool(key string) bool {
 }
 
 func configPath() (string, error) {
-	if dir := os.Getenv("OPENPOST_CONFIG_DIR"); dir != "" {
+	if dir := os.Getenv("POSTMOVO_CONFIG_DIR"); dir != "" {
 		return filepath.Join(dir, "config.toml"), nil
 	}
 	base, err := os.UserConfigDir()
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(base, "openpost", "config.toml"), nil
+	return filepath.Join(base, "postmovo", "config.toml"), nil
 }
 
 func Platform() string { return runtime.GOOS + "/" + runtime.GOARCH }

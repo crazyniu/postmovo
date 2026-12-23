@@ -34,9 +34,6 @@ func printerFrom(cfg *config.Runtime) *output.Printer {
 }
 
 func clientFrom(cfg *config.Runtime) (*api.Client, error) {
-	if cfg.Instance == "" {
-		return nil, fmt.Errorf("instance is required: run `openpost instance add <name> <url>` or pass --instance")
-	}
 	token := cfg.Token
 	if token == "" {
 		stored, err := auth.NewStore(cfg).Get(cfg.ProfileName)
@@ -101,7 +98,7 @@ func workspaceRuntime(cmd *cobra.Command) (*config.Runtime, *api.Client, string,
 
 func activeWorkspaceID(ctx context.Context, cfg *config.Runtime, client *api.Client) (string, error) {
 	if cfg.Workspace == "" {
-		return "", fmt.Errorf("workspace is required: run `openpost workspace use <name-or-id>` or pass --workspace")
+		return "", fmt.Errorf("workspace is required: run `postmovo workspace use <name-or-id>` or pass --workspace")
 	}
 	if cfg.Profile.WorkspaceID != "" && (cfg.Workspace == cfg.Profile.WorkspaceID || cfg.Workspace == cfg.Profile.WorkspaceName) {
 		return cfg.Profile.WorkspaceID, nil

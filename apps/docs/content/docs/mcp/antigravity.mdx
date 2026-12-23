@@ -7,12 +7,11 @@ icon: antigravity
 <BeforeYouStart>
 
 - Antigravity installed
-- Node.js 20 or newer, for the bridge
 - A PostMovo account with access to the workspace you want to use
 
 </BeforeYouStart>
 
-Antigravity starts MCP servers as local commands, so it connects through the `openpost-mcp` bridge on your computer.
+Antigravity starts MCP servers as local commands, so it connects through the `postmovo-mcp` bridge on your computer.
 
 ## Add the bridge
 
@@ -20,9 +19,11 @@ Antigravity starts MCP servers as local commands, so it connects through the `op
   <Step title="Install the bridge and sign in.">
 
 ```sh
-npm install -g @getopenpost/cli
-openpost --profile postmovo auth login https://app.postmovo.com
+curl -fsSL https://postmovo.com/install.sh | sh
+postmovo --profile postmovo auth login
 ```
+
+On Windows, install with `irm https://postmovo.com/install.ps1 | iex` in PowerShell.
 
   </Step>
   <Step title="Open the MCP configuration.">
@@ -34,7 +35,7 @@ openpost --profile postmovo auth login https://app.postmovo.com
 {
   "mcpServers": {
     "postmovo": {
-      "command": "openpost-mcp",
+      "command": "postmovo-mcp",
       "args": ["--profile", "postmovo"]
     }
   }
@@ -51,7 +52,7 @@ Save and refresh the MCP servers, or restart the app.
 
 ## If it does not connect
 
-**Antigravity cannot find the command.** Use the full path from `command -v openpost-mcp` as `command`.
+**Antigravity cannot find the command.** Use the full path from `command -v postmovo-mcp` as `command`.
 
 **Authentication fails.** Sign in again with the same profile. The bridge must run as the computer user who saved the sign-in.
 

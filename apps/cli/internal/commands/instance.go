@@ -20,7 +20,7 @@ const diagnosticsLogTailLines = 100
 func newInstanceCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "instance",
-		Short: "Manage OpenPost instance profiles",
+		Short: "Manage PostMovo instance profiles",
 	}
 	cmd.AddCommand(newInstanceAddCmd())
 	cmd.AddCommand(newInstanceListCmd())
@@ -152,9 +152,6 @@ func newInstanceHealthCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			if cfg.Instance == "" {
-				return fmt.Errorf("instance is required: run `openpost instance add <name> <url>` or pass --instance")
-			}
 			client := api.New(cfg.Instance, "")
 			if err := client.Health(cmd.Context()); err != nil {
 				return err
@@ -221,15 +218,12 @@ func newInstanceDiagnosticsCmd() *cobra.Command {
 	var flags instanceDiagnosticsFlags
 	cmd := &cobra.Command{
 		Use:   "diagnostics",
-		Short: "Collect a safe support snapshot for an OpenPost instance",
+		Short: "Collect a safe support snapshot for a PostMovo instance",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			cfg, err := runtimeFrom(cmd)
 			if err != nil {
 				return err
-			}
-			if cfg.Instance == "" {
-				return fmt.Errorf("instance is required: run `openpost instance add <name> <url>` or pass --instance")
 			}
 
 			out := instanceDiagnostics{
@@ -360,7 +354,7 @@ func newInstanceDiagnosticsCmd() *cobra.Command {
 	}
 	cmd.Flags().StringVar(&flags.deployment, "deployment", "", "deployment method being checked (docker, binary, nixos, cloud, other)")
 	cmd.Flags().StringVar(&flags.provider, "provider", "", "social provider being tested, such as x, mastodon, youtube, or tiktok")
-	cmd.Flags().StringVar(&flags.logsFile, "logs-file", "", "local OpenPost log file to include as a redacted last-100-line tail")
+	cmd.Flags().StringVar(&flags.logsFile, "logs-file", "", "local PostMovo log file to include as a redacted last-100-line tail")
 	return cmd
 }
 
@@ -557,7 +551,7 @@ var diagnosticRedactionPatterns = []*regexp.Regexp{
 	regexp.MustCompile(`(?i)(authorization:\s*bearer\s+)[^\s]+`),
 	regexp.MustCompile(`(?i)("?(?:access_token|refresh_token|client_secret|jwt_secret|encryption_key)"?\s*[:=]\s*"?)[^"\s,]+`),
 	regexp.MustCompile(`(?i)((?:token|secret|password|api[_-]?key|client[_-]?secret|jwt[_-]?secret|encryption[_-]?key)\s*=\s*)[^\s]+`),
-	regexp.MustCompile(`(?i)(OPENPOST_[A-Z0-9_]*(?:TOKEN|SECRET|KEY|PASSWORD)[A-Z0-9_]*=)[^\s]+`),
+	regexp.MustCompile(`(?i)((?:OPENPOST|POSTMOVO)_[A-Z0-9_]*(?:TOKEN|SECRET|KEY|PASSWORD)[A-Z0-9_]*=)[^\s]+`),
 }
 
 func redactDiagnosticLogLine(line string) string {

@@ -12,7 +12,7 @@ Queue, posting-time and pause requests need a key with **CLI and automation** ac
 
 ```sh
 curl "https://app.postmovo.com/api/v1/posting-schedules?workspace_id=ws_..." \
-  -H "Authorization: Bearer $OPENPOST_TOKEN"
+  -H "Authorization: Bearer $POSTMOVO_TOKEN"
 ```
 
 Each slot has `local_day_of_week` (0 is Sunday), `local_hour` and `local_minute` in the workspace's time zone, or in the channel's own time zone when it has one. A slot with a `social_account_id` belongs to that channel; a slot without one is a workspace default for channels that have no times of their own.
@@ -22,7 +22,7 @@ Each slot has `local_day_of_week` (0 is Sunday), `local_hour` and `local_minute`
 ```sh
 curl https://app.postmovo.com/api/v1/posting-schedules \
   -X POST \
-  -H "Authorization: Bearer $OPENPOST_TOKEN" \
+  -H "Authorization: Bearer $POSTMOVO_TOKEN" \
   -H "Content-Type: application/json" \
   --data '{
     "workspace_id": "ws_...",

@@ -14,7 +14,7 @@ Queue a draft you created, such as the one in [Create a draft post](/examples/cr
 ```sh
 curl https://app.postmovo.com/api/v1/publications/pub_.../queue \
   -X POST \
-  -H "Authorization: Bearer $OPENPOST_TOKEN" \
+  -H "Authorization: Bearer $POSTMOVO_TOKEN" \
   -H "Content-Type: application/json" \
   --data '{
     "expected_revision": 1
@@ -28,7 +28,7 @@ curl https://app.postmovo.com/api/v1/publications/pub_.../queue \
 const response = await fetch("https://app.postmovo.com/api/v1/publications/pub_.../queue", {
   method: "POST",
   headers: {
-    Authorization: `Bearer ${process.env.OPENPOST_TOKEN}`,
+    Authorization: `Bearer ${process.env.POSTMOVO_TOKEN}`,
     "Content-Type": "application/json",
   },
   body: JSON.stringify({
@@ -47,7 +47,7 @@ import requests
 
 response = requests.post(
     "https://app.postmovo.com/api/v1/publications/pub_.../queue",
-    headers={"Authorization": f"Bearer {os.environ['OPENPOST_TOKEN']}"},
+    headers={"Authorization": f"Bearer {os.environ['POSTMOVO_TOKEN']}"},
     json={
         "expected_revision": 1
     },

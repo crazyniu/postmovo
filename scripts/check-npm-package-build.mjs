@@ -85,7 +85,7 @@ export function checkPackageBuild(directory) {
   }
 
   if (directory === "packages/cli") {
-    for (const bin of ["bin/openpost.js", "bin/openpost-mcp.js"]) {
+    for (const bin of ["bin/postmovo.js", "bin/postmovo-mcp.js"]) {
       const binPath = path.join(packageRoot, bin);
       try {
         const mode = statSync(binPath).mode;
@@ -95,9 +95,9 @@ export function checkPackageBuild(directory) {
       }
     }
     const bins = manifest.bin ?? {};
-    if (bins.openpost !== "./bin/openpost.js" || bins["openpost-mcp"] !== "./bin/openpost-mcp.js") {
+    if (bins.postmovo !== "./bin/postmovo.js" || bins["postmovo-mcp"] !== "./bin/postmovo-mcp.js") {
       problems.push(
-        `${directory}/package.json bin entries must point at ./bin/openpost.js and ./bin/openpost-mcp.js.`,
+        `${directory}/package.json bin entries must point at ./bin/postmovo.js and ./bin/postmovo-mcp.js.`,
       );
     }
   }

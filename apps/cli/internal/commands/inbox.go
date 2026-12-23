@@ -42,7 +42,7 @@ func inboxFilterFlags(cmd *cobra.Command) {
 	cmd.Flags().String("kind", "", "comment, mention or review; omit for all")
 	cmd.Flags().String("account-id", "", "connected account ID")
 	cmd.Flags().String("platform", "", "filter by provider")
-	cmd.Flags().String("post-id", "", "filter by an OpenPost post, excluding unrelated native activity")
+	cmd.Flags().String("post-id", "", "filter by a PostMovo post, excluding unrelated native activity")
 	cmd.Flags().Bool("archived", false, "read archived items instead of active items")
 }
 

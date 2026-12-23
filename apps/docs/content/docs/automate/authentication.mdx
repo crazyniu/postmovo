@@ -31,10 +31,10 @@ Every API request carries a key in the `Authorization` header. A key acts as you
 Send the key as a bearer token over HTTPS.
 
 ```sh
-export OPENPOST_TOKEN="op_cli_..."
+export POSTMOVO_TOKEN="op_cli_..."
 
 curl https://app.postmovo.com/api/v1/workspaces \
-  -H "Authorization: Bearer $OPENPOST_TOKEN" \
+  -H "Authorization: Bearer $POSTMOVO_TOKEN" \
   -H "Accept: application/json"
 ```
 

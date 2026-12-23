@@ -1,6 +1,6 @@
 ---
 title: Check results and retry failed posts
-description: Read what happened to a post on each channel with the openpost command, retry only the channel that failed, and read or answer comments.
+description: Read what happened to a post on each channel with the postmovo command, retry only the channel that failed, and read or answer comments.
 icon: SearchCheck
 ---
 
@@ -14,9 +14,9 @@ icon: SearchCheck
 Read the saved post after every change:
 
 ```sh
-openpost post view <post-id> --json
-openpost post events <post-id> --json
-openpost jobs list --json
+postmovo post view <post-id> --json
+postmovo post events <post-id> --json
+postmovo jobs list --json
 ```
 
 `scheduled`, `publishing` and a queued job are not final results. Check the variant for every channel. A failed one includes the network's error.
@@ -30,7 +30,7 @@ openpost jobs list --json
   <Step title="Retry only the channel that failed.">
 
 ```sh
-openpost post retry <post-id> <account-id>
+postmovo post retry <post-id> <account-id>
 ```
 
   </Step>
@@ -46,8 +46,8 @@ openpost post retry <post-id> <account-id>
 ## Delete a post or one channel's variant
 
 ```sh
-openpost post delete <post-id>
-openpost post delete-variant <post-id> <account-id> --confirm
+postmovo post delete <post-id>
+postmovo post delete-variant <post-id> <account-id> --confirm
 ```
 
 `post delete` removes a draft or a scheduled post and asks first. `delete-variant` removes the saved variant for one channel and needs `--confirm`. A published post stays on the network.
@@ -55,8 +55,8 @@ openpost post delete-variant <post-id> <account-id> --confirm
 ## Read and answer comments
 
 ```sh
-openpost post comments <variant-id>
-openpost post reply-comment <comment-id> --body "Thanks for asking."
+postmovo post comments <variant-id>
+postmovo post reply-comment <comment-id> --body "Thanks for asking."
 ```
 
 `<variant-id>` is the `id` of a channel's variant in `post view`. `hide-comment` and `delete-comment`, which needs `--confirm`, moderate a comment.
@@ -64,10 +64,10 @@ openpost post reply-comment <comment-id> --body "Thanks for asking."
 The `inbox` commands read the same comments as the **Community** page of the app:
 
 ```sh
-openpost inbox list --kind comment --unread --limit 50
-openpost inbox get ITEM_ID
-openpost inbox act ITEM_ID --action reply --message "Thanks for asking." --operation-id reply-20261228-1
-openpost inbox state ITEM_ID --archived
+postmovo inbox list --kind comment --unread --limit 50
+postmovo inbox get ITEM_ID
+postmovo inbox act ITEM_ID --action reply --message "Thanks for asking." --operation-id reply-20261228-1
+postmovo inbox state ITEM_ID --archived
 ```
 
 Replace `ITEM_ID` with an ID from `inbox list`. Pass `--cursor` with the previous response's `next_cursor` to continue a list. Read and archive states are shared by the whole workspace.
@@ -80,9 +80,9 @@ Replace `ITEM_ID` with an ID from `inbox list`. Pass `--cursor` with the previou
 ## Check your setup
 
 ```sh
-openpost doctor
-openpost auth status --json
-openpost provider readiness --json
+postmovo doctor
+postmovo auth status --json
+postmovo provider readiness --json
 ```
 
 `doctor` checks local configuration only and sends no request. `auth status` shows who is signed in and where. `provider readiness` shows which networks are ready and what blocks the others.

@@ -11,7 +11,7 @@ Publishing runs in the background. Read the post after its time has passed. Each
 
 ```sh
 curl https://app.postmovo.com/api/v1/publications/pub_... \
-  -H "Authorization: Bearer $OPENPOST_TOKEN"
+  -H "Authorization: Bearer $POSTMOVO_TOKEN"
 ```
 
   </Tab>
@@ -20,7 +20,7 @@ curl https://app.postmovo.com/api/v1/publications/pub_... \
 ```js
 const response = await fetch("https://app.postmovo.com/api/v1/publications/pub_...", {
   headers: {
-    Authorization: `Bearer ${process.env.OPENPOST_TOKEN}`,
+    Authorization: `Bearer ${process.env.POSTMOVO_TOKEN}`,
   },
 });
 const post = await response.json();
@@ -35,7 +35,7 @@ import requests
 
 response = requests.get(
     "https://app.postmovo.com/api/v1/publications/pub_...",
-    headers={"Authorization": f"Bearer {os.environ['OPENPOST_TOKEN']}"},
+    headers={"Authorization": f"Bearer {os.environ['POSTMOVO_TOKEN']}"},
     timeout=30,
 )
 response.raise_for_status()
@@ -46,7 +46,7 @@ post = response.json()
   <Tab title="CLI">
 
 ```sh
-openpost post view pub_...
+postmovo post view pub_...
 ```
 
   </Tab>
@@ -83,7 +83,7 @@ For the history in order, read its events:
 
 ```sh
 curl https://app.postmovo.com/api/v1/publications/pub_.../events \
-  -H "Authorization: Bearer $OPENPOST_TOKEN"
+  -H "Authorization: Bearer $POSTMOVO_TOKEN"
 ```
 
   </Tab>
@@ -92,7 +92,7 @@ curl https://app.postmovo.com/api/v1/publications/pub_.../events \
 ```js
 const response = await fetch("https://app.postmovo.com/api/v1/publications/pub_.../events", {
   headers: {
-    Authorization: `Bearer ${process.env.OPENPOST_TOKEN}`,
+    Authorization: `Bearer ${process.env.POSTMOVO_TOKEN}`,
   },
 });
 const events = await response.json();
@@ -107,7 +107,7 @@ import requests
 
 response = requests.get(
     "https://app.postmovo.com/api/v1/publications/pub_.../events",
-    headers={"Authorization": f"Bearer {os.environ['OPENPOST_TOKEN']}"},
+    headers={"Authorization": f"Bearer {os.environ['POSTMOVO_TOKEN']}"},
     timeout=30,
 )
 response.raise_for_status()
@@ -118,7 +118,7 @@ events = response.json()
   <Tab title="CLI">
 
 ```sh
-openpost post events pub_...
+postmovo post events pub_...
 ```
 
   </Tab>

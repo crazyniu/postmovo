@@ -1,4 +1,4 @@
-// Package api is the OpenPost CLI client for /api/v1.
+// Package api is the PostMovo CLI client for /api/v1.
 package api
 
 import (
@@ -41,7 +41,7 @@ func Version() string {
 	return clientVersion
 }
 
-// Client makes authenticated requests to an OpenPost instance.
+// Client makes authenticated requests to a PostMovo instance.
 type Client struct {
 	BaseURL   string
 	Token     string
@@ -207,7 +207,7 @@ func getList[T any](ctx context.Context, c *Client, path string, query url.Value
 }
 
 // ErrAuthRequired is returned when a call needs a token and none is set.
-var ErrAuthRequired = errors.New("not logged in: run `openpost auth login <instance>` or set OPENPOST_TOKEN")
+var ErrAuthRequired = errors.New("not logged in: run `postmovo auth login` or set POSTMOVO_TOKEN")
 
 func (c *Client) CheckToken() error {
 	if c.Token == "" {

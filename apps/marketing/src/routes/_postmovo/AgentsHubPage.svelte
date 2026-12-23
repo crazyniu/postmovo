@@ -117,23 +117,23 @@
 			title: 'Sign in',
 			text: 'Sign in once in the browser. Scripts and CI use a profile with a developer token.',
 			lines: [
-				'$ openpost auth login https://app.postmovo.com',
+				'$ postmovo auth login',
 				'✓ Signed in',
-				'$ openpost auth status --json'
+				'$ postmovo auth status --json'
 			]
 		},
 		{
 			title: 'Find your channels',
 			text: 'The agent lists your workspaces and connected accounts before it writes anything.',
-			lines: ['$ openpost workspace list --json', '$ openpost account list --json']
+			lines: ['$ postmovo workspace list --json', '$ postmovo account list --json']
 		},
 		{
 			title: 'Create and check',
 			text: 'Create a post, then validate it and follow its events until it publishes.',
 			lines: [
-				'$ openpost post create --content "We shipped dark mode." \\',
-				'    --accounts x,linkedin --schedule next-slot',
-				'$ openpost post events <post-id> --json'
+				'$ postmovo post create --content "We shipped dark mode." \\',
+				'    --accounts bluesky,mastodon --schedule next-slot',
+				'$ postmovo post events <post-id> --json'
 			]
 		}
 	];
@@ -351,20 +351,20 @@
 			<div class="pm-sec-head" use:reveal>
 				<h2 id="pm-hub-cli">Does PostMovo have a CLI for AI agents?</h2>
 				<p>
-					Yes. The <code>openpost</code> CLI creates, schedules and inspects posts from any agent that
+					Yes. The <code>postmovo</code> CLI creates, schedules and inspects posts from any agent that
 					runs shell commands. Every command can print JSON, so the agent reads results instead of guessing.
 				</p>
 			</div>
 			<div class="pm-bigterm" use:reveal={{ kind: 'zoom' }}>
 				<TerminalMock
-					title="openpost"
+					title="postmovo"
 					lines={[
-						'$ openpost auth login https://app.postmovo.com',
+						'$ postmovo auth login',
 						'✓ Signed in',
-						'$ openpost post create --content-profile long_video --accounts youtube \\',
+						'$ postmovo post create --content-profile long_video --accounts youtube \\',
 						'    --video-title "Launch day" --privacy private --media ./launch.mp4',
 						'✓ Draft saved',
-						'$ openpost post schedule <post-id> --at "Friday 10am"',
+						'$ postmovo post schedule <post-id> --at "Friday 10am"',
 						'✓ Scheduled for Friday at 10:00 AM'
 					]}
 				/>

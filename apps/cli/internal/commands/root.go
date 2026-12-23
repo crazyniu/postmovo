@@ -1,4 +1,4 @@
-// Package commands wires the Cobra command tree for the OpenPost CLI.
+// Package commands wires the Cobra command tree for the PostMovo CLI.
 package commands
 
 import (
@@ -8,16 +8,16 @@ import (
 	"github.com/openpost/cli/internal/config"
 )
 
-// NewRoot exposes version in `openpost version` and `--help`.
+// NewRoot exposes version in `postmovo version` and `--help`.
 func NewRoot(version string) *cobra.Command {
 	api.SetVersion(version)
 
 	var flags config.FlagOverrides
 
 	root := &cobra.Command{
-		Use:           "openpost",
-		Short:         "OpenPost CLI — control an OpenPost workspace from the terminal",
-		Long:          "openpost is a command-line client for the OpenPost social media scheduler.\n\nIt talks to a running OpenPost instance over HTTPS, authenticates with a revocable API token, and exposes the most common posting, scheduling, account, and media workflows for use from scripts, CI, and power-user shells.",
+		Use:           "postmovo",
+		Short:         "PostMovo CLI — work with your PostMovo workspace from the terminal",
+		Long:          "postmovo is the command-line client for PostMovo, the social media scheduler.\n\nIt talks to https://app.postmovo.com over HTTPS, authenticates with a revocable API key, and exposes the most common posting, scheduling, account, and media workflows for use from scripts, CI, and power-user shells.",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		Version:       version,
@@ -30,13 +30,13 @@ func NewRoot(version string) *cobra.Command {
 			return nil
 		},
 	}
-	root.SetVersionTemplate("openpost {{.Version}}\n")
+	root.SetVersionTemplate("postmovo {{.Version}}\n")
 
 	pf := root.PersistentFlags()
-	pf.StringVar(&flags.Profile, "profile", "", "profile name from config (default: $OPENPOST_PROFILE or 'default')")
-	pf.StringVar(&flags.Instance, "instance", "", "OpenPost instance URL (default: profile or $OPENPOST_INSTANCE)")
-	pf.StringVar(&flags.Workspace, "workspace", "", "workspace name or ID (default: profile or $OPENPOST_WORKSPACE)")
-	pf.StringVar(&flags.Token, "token", "", "API token override (default: keyring or $OPENPOST_TOKEN)")
+	pf.StringVar(&flags.Profile, "profile", "", "profile name from config (default: $POSTMOVO_PROFILE or 'default')")
+	pf.StringVar(&flags.Instance, "instance", "", "PostMovo address (default: $POSTMOVO_INSTANCE, the profile, or "+config.DefaultInstance+")")
+	pf.StringVar(&flags.Workspace, "workspace", "", "workspace name or ID (default: profile or $POSTMOVO_WORKSPACE)")
+	pf.StringVar(&flags.Token, "token", "", "API token override (default: keyring or $POSTMOVO_TOKEN)")
 	pf.BoolVar(&flags.AsJSON, "json", false, "emit machine-readable JSON instead of tables/prose")
 	pf.BoolVar(&flags.Quiet, "quiet", false, "suppress non-error output")
 	pf.BoolVar(&flags.Yes, "yes", false, "skip interactive confirmations")

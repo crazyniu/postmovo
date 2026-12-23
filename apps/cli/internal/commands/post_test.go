@@ -206,11 +206,11 @@ func TestPostCreateScheduleFailureRecovery(t *testing.T) {
 	defer srv.Close()
 	args := []string{"--instance", srv.URL, "--token", "op_cli_test", "--workspace", "Production"}
 	_, err := executeRootCaptureStdout(t, append(args, "post", "create", "--content", "Hello", "--schedule", "2099-01-02T12:00:00Z")...)
-	recovery := "openpost post schedule post-1 --at 2099-01-02T12:00:00Z"
+	recovery := "postmovo post schedule post-1 --at 2099-01-02T12:00:00Z"
 	if err == nil || !strings.Contains(err.Error(), "draft created") || !strings.Contains(err.Error(), recovery) || !strings.Contains(err.Error(), "queue unavailable") {
 		t.Fatalf("expected partial success and recovery command, got %v", err)
 	}
-	_, err = executeRootCaptureStdout(t, append(args, strings.Fields(strings.TrimPrefix(recovery, "openpost "))...)...)
+	_, err = executeRootCaptureStdout(t, append(args, strings.Fields(strings.TrimPrefix(recovery, "postmovo "))...)...)
 	if err != nil {
 		t.Fatalf("recovery failed: %v", err)
 	}
@@ -242,7 +242,7 @@ func TestPostCreateReportsAcceptedScheduleWhenStatusLookupFails(t *testing.T) {
 	}))
 	defer srv.Close()
 	_, err := executeRootCaptureStdout(t, "--instance", srv.URL, "--token", "op_cli_test", "--workspace", "Production", "post", "create", "--content", "Hello", "--schedule", "2099-01-02T12:00:00Z")
-	if err == nil || !strings.Contains(err.Error(), "created and scheduling accepted") || !strings.Contains(err.Error(), "openpost post view post-1") || !strings.Contains(err.Error(), "status unavailable") {
+	if err == nil || !strings.Contains(err.Error(), "created and scheduling accepted") || !strings.Contains(err.Error(), "postmovo post view post-1") || !strings.Contains(err.Error(), "status unavailable") {
 		t.Fatalf("expected accepted schedule and status recovery command, got %v", err)
 	}
 }

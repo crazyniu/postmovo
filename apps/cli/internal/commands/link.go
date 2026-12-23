@@ -381,7 +381,7 @@ func newLinkDomainActionCmd(action, short string) *cobra.Command {
 			return err
 		}
 		if action == "add" && domain.Challenge != "" {
-			return printer.Resultf(domain, "%s is %s.\nAdd TXT _openpost.%s with value %s, point its CNAME at the target from `openpost link domain list --json`, then run `openpost link domain verify %s`.", domain.Hostname, domain.Status, domain.Hostname, domain.Challenge, domain.Hostname)
+			return printer.Resultf(domain, "%s is %s.\nAdd TXT _openpost.%s with value %s, point its CNAME at the target from `postmovo link domain list --json`, then run `postmovo link domain verify %s`.", domain.Hostname, domain.Status, domain.Hostname, domain.Challenge, domain.Hostname)
 		}
 		return printer.Resultf(domain, "%s is %s.", domain.Hostname, domain.Status)
 	}}

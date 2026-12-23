@@ -7,7 +7,6 @@ icon: PackageCheck
 <BeforeYouStart>
 
 - A coding agent that can run terminal commands, such as Claude Code or Codex
-- Node.js 20 or later
 - A PostMovo account with access to the workspace you want to use
 
 </BeforeYouStart>
@@ -17,32 +16,40 @@ A terminal agent can work with PostMovo through the command-line tool instead of
 ## Install the command-line tool
 
 <Steps>
-  <Step title="Install the package.">
+  <Step title="Install it.">
+
+<Tabs group="install">
+  <Tab title="Linux and macOS">
 
 ```sh
-npm install -g @getopenpost/cli
+curl -fsSL https://postmovo.com/install.sh | sh
 ```
 
-The command it installs is named `openpost`.
+  </Tab>
+  <Tab title="Windows">
+
+Run this in PowerShell.
+
+```powershell
+irm https://postmovo.com/install.ps1 | iex
+```
+
+  </Tab>
+</Tabs>
 
   </Step>
   <Step title="Sign in to PostMovo.">
 
 ```sh
-openpost auth login https://app.postmovo.com
-openpost auth status --json
-openpost workspace list --json
+postmovo auth login
+postmovo auth status --json
+postmovo workspace list --json
 ```
 
 Your browser opens for the sign-in. The key is stored in your system keychain, not in a file the agent reads.
 
   </Step>
 </Steps>
-
-<Callout type="warning" title="Always give the PostMovo address">
-  Sign in with `https://app.postmovo.com` as shown. Without an address, the tool contacts its own
-  default service, which is not PostMovo.
-</Callout>
 
 ## Give the agent its rules
 
@@ -51,20 +58,20 @@ Paste this into your agent's rules file, for example `AGENTS.md` or `CLAUDE.md` 
 ```md
 ## PostMovo
 
-Use the `openpost` command to work with PostMovo (https://app.postmovo.com).
+Use the `postmovo` command to work with PostMovo (https://app.postmovo.com).
 
-- Start by checking context: `openpost auth status --json` and `openpost workspace list --json`.
+- Start by checking context: `postmovo auth status --json` and `postmovo workspace list --json`.
   Pass `--workspace <name>` when more than one workspace exists.
-- List channels with `openpost account list --json`. Never invent an account name.
-- Check a channel before a new format: `openpost provider readiness --json`.
-- Create posts as drafts: `openpost post create --schedule draft ... --json`.
-- Validate a saved post with `openpost post validate <id> --json` and show me the result.
+- List channels with `postmovo account list --json`. Never invent an account name.
+- Check a channel before a new format: `postmovo provider readiness --json`.
+- Create posts as drafts: `postmovo post create --schedule draft ... --json`.
+- Validate a saved post with `postmovo post validate <id> --json` and show me the result.
 - Schedule, publish, retry, delete, reply to comments or disconnect a channel only when I ask
   for that exact action. Use an exact time with a UTC offset, such as 2026-12-28T14:00:00+01:00.
-- After a change, read it back: `openpost post view <id> --json` and
-  `openpost post events <id> --json`. Report the result for each channel.
+- After a change, read it back: `postmovo post view <id> --json` and
+  `postmovo post events <id> --json`. Report the result for each channel.
 - Never add `--force` after a revision conflict. Read the post again and ask me.
-- Never print, log or store the API key. Run `openpost <command> --help` when unsure of a flag.
+- Never print, log or store the API key. Run `postmovo <command> --help` when unsure of a flag.
 ```
 
 ## Check the setup
@@ -72,10 +79,10 @@ Use the `openpost` command to work with PostMovo (https://app.postmovo.com).
 Start a new agent session so it reads the rules, then ask:
 
 ```text
-Use the openpost command to show my PostMovo workspaces and connected channels. Do not change anything.
+Use the postmovo command to show my PostMovo workspaces and connected channels. Do not change anything.
 ```
 
-The agent should run `openpost workspace list --json` and `openpost account list --json` and name your real channels.
+The agent should run `postmovo workspace list --json` and `postmovo account list --json` and name your real channels.
 
 ## Try a task
 
@@ -89,13 +96,13 @@ YouTube, Discord, Bluesky, Mastodon and [more networks](/guides/accounts) can be
 
 ## If it does not work
 
-**The `openpost` command is missing.** Install the package, then open a new terminal.
+**The `postmovo` command is missing.** Install the command-line tool, then open a new terminal.
 
-**The agent is not signed in.** Run `openpost auth login https://app.postmovo.com` yourself. The agent should not create keys.
+**The agent is not signed in.** Run `postmovo auth login` yourself. The agent should not create keys.
 
 **Commands answer 429.** Your plan's request limit is reached. See [rate limits](/automate/rate-limits).
 
-**The agent ignores the rules.** Start a new session and name the `openpost` command in your request.
+**The agent ignores the rules.** Start a new session and name the `postmovo` command in your request.
 
 <WhatsNext>
   <Card

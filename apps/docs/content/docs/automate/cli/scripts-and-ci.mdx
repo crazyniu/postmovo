@@ -1,6 +1,6 @@
 ---
 title: Post to social media from CI
-description: Run the openpost command unattended in GitHub Actions or any CI job, with JSON output, a PostMovo API key from a secret store and no duplicate posts.
+description: Run the postmovo command unattended in GitHub Actions or any CI job, with JSON output, a PostMovo API key from a secret store and no duplicate posts.
 icon: ScrollText
 ---
 
@@ -14,12 +14,12 @@ icon: ScrollText
 Add `--json` to get output in the shape of the API response. Table and prose output may change between versions.
 
 ```sh
-post_json=$(openpost --json post create \
+post_json=$(postmovo --json post create \
   --content "Build $BUILD_VERSION is ready for review." \
   --accounts discord)
 
 post_id=$(printf '%s' "$post_json" | jq -r '.id')
-openpost --json post validate "$post_id"
+postmovo --json post validate "$post_id"
 ```
 
 ## Set up the job
@@ -33,28 +33,25 @@ openpost --json post validate "$post_id"
   <Step title="Pass it through environment variables.">
 
 ```sh
-export OPENPOST_INSTANCE=https://app.postmovo.com
-export OPENPOST_WORKSPACE=ws_...
-export OPENPOST_TOKEN="$CI_POSTMOVO_KEY"
+export POSTMOVO_WORKSPACE=ws_...
+export POSTMOVO_TOKEN="$CI_POSTMOVO_KEY"
 ```
 
-Set `OPENPOST_WORKSPACE` to your workspace ID. The matching flags override these for one command.
+Set `POSTMOVO_WORKSPACE` to your workspace ID. The matching flags override these for one command.
 
   </Step>
   <Step title="Check access before writing.">
 
 ```sh
-openpost auth status --json
-openpost workspace list --json
+postmovo auth status --json
+postmovo workspace list --json
 ```
 
   </Step>
 </Steps>
 
-<Callout type="warning" title="Set the address and keep the key out of logs">
-  Always set `OPENPOST_INSTANCE` to `https://app.postmovo.com`. Without it the tool sends your key
-  to its own default service. Do not echo `OPENPOST_TOKEN` or pass it with `--token` in a logged
-  command line.
+<Callout type="warning" title="Keep the key out of logs">
+  Do not echo `POSTMOVO_TOKEN` or pass it with `--token` in a logged command line.
 </Callout>
 
 ## A GitHub Actions example
@@ -64,16 +61,12 @@ jobs:
   announce:
     runs-on: ubuntu-latest
     env:
-      OPENPOST_INSTANCE: https://app.postmovo.com
-      OPENPOST_WORKSPACE: ${{ vars.POSTMOVO_WORKSPACE_ID }}
-      OPENPOST_TOKEN: ${{ secrets.POSTMOVO_API_KEY }}
+      POSTMOVO_WORKSPACE: ${{ vars.POSTMOVO_WORKSPACE_ID }}
+      POSTMOVO_TOKEN: ${{ secrets.POSTMOVO_API_KEY }}
     steps:
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npm install -g @getopenpost/cli
+      - run: curl -fsSL https://postmovo.com/install.sh | sh
       - run: |
-          openpost --json post create \
+          postmovo --json post create \
             --content "Release ${{ github.ref_name }} is out." \
             --accounts discord \
             --schedule draft
@@ -93,14 +86,14 @@ In a script, give an exact time such as `2026-12-28T14:00:00+01:00`. A time in w
 
 ```sh
 generate-release-copy | \
-  openpost post create --file - --accounts discord
+  postmovo post create --file - --accounts discord
 ```
 
 `--yes` skips confirmation prompts, so use it only in a command you have reviewed. With `--json`, a delete needs `--yes`. `post delete-variant` and `post delete-comment` need `--confirm`.
 
 ## Review and revoke keys
 
-`openpost auth token list` shows each key's access level, last use and expiration. Revoke one with `openpost auth token revoke <id>`, or under **Settings → API** in the app.
+`postmovo auth token list` shows each key's access level, last use and expiration. Revoke one with `postmovo auth token revoke <id>`, or under **Settings → API** in the app.
 
 ## Stay inside the request limit
 
