@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/openpost/backend/internal/models"
+	"github.com/openpost/backend/internal/services/postmovoplans"
 )
 
 func TestGetUsageReportsUsedLimitAndRemaining(t *testing.T) {
@@ -42,4 +43,21 @@ func TestGetUsageReportsUsedLimitAndRemaining(t *testing.T) {
 	require.Equal(t, map[string]any{"metric": "published_posts_monthly", "used": float64(12), "limit": float64(10), "remaining": float64(0)}, metrics[0])
 	require.Equal(t, map[string]any{"metric": "social_accounts", "used": float64(0), "limit": float64(3), "remaining": float64(3)}, metrics[1])
 	require.Equal(t, map[string]any{"metric": "tracked_links_monthly", "used": float64(2)}, metrics[2])
+}
+
+func TestGetUsageReadsPostMovoPlanInsteadOfLegacySubscription(t *testing.T) {
+	t.Parallel()
+	srv := newMCPTestServer(t)
+	plans := postmovoplans.NewService(srv.db)
+	srv.handler.entitlement = plans
+	free := mcpRequireToolSuccess(t, srv, "usage-free", "get_usage", map[string]any{"workspace_id": "ws-1"})
+	result := free["structuredContent"].(map[string]any)
+	require.Equal(t, "free", result["plan_id"])
+	require.Contains(t, result["metrics"], map[string]any{"metric": "social_accounts", "used": float64(2), "limit": float64(3), "remaining": float64(1)})
+	_, err := plans.SetPlan(t.Context(), "organization-1", postmovoplans.Essentials, 5, "monthly")
+	require.NoError(t, err)
+	paid := mcpRequireToolSuccess(t, srv, "usage-paid", "get_usage", map[string]any{"workspace_id": "ws-2"})
+	result = paid["structuredContent"].(map[string]any)
+	require.Equal(t, "essentials", result["plan_id"])
+	require.Contains(t, result["metrics"], map[string]any{"metric": "social_accounts", "used": float64(2), "limit": float64(5), "remaining": float64(3)})
 }

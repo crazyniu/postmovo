@@ -318,11 +318,15 @@ func planLoadError(err error) error {
 // checkPlanScheduling applies the plan's scheduled-post limits to a
 // publication about to be scheduled. A zero time means its stored one.
 func (h *PublicationHandler) checkPlanScheduling(ctx context.Context, publicationID string, at time.Time) error {
+	return h.checkPlanSchedulingWithDB(ctx, h.db, publicationID, at)
+}
+
+func (h *PublicationHandler) checkPlanSchedulingWithDB(ctx context.Context, db bun.IDB, publicationID string, at time.Time) error {
 	plans, ok := h.entitlement.(*postmovoplans.Service)
 	if !ok {
 		return nil
 	}
-	err := plans.CheckScheduling(ctx, publicationID, at)
+	err := plans.CheckSchedulingWithDB(ctx, db, publicationID, at)
 	if limit := (*postmovoplans.LimitError)(nil); errors.As(err, &limit) {
 		return huma.NewError(http.StatusPaymentRequired, limit.Message)
 	}

@@ -185,6 +185,16 @@ func TestPlansFreeSchedulingLimits(t *testing.T) {
 	require.NoError(t, plans.CheckScheduling(ctx, "draft", now.Add(time.Minute)), "sharing now is never held back")
 	require.NoError(t, plans.CheckScheduling(ctx, "scheduled-0", later), "a post already scheduled does not count against itself")
 
+	// The aggregate can point to an earlier destination, while this channel's
+	// own scheduled destination remains in the future.
+	_, err = srv.db.NewUpdate().Model((*models.Publication)(nil)).
+		Set("scheduled_at = ?", now.Add(-time.Hour)).Where("id LIKE 'scheduled-%'").Exec(ctx)
+	require.NoError(t, err)
+	_, err = srv.db.NewUpdate().Model((*models.Rendition)(nil)).
+		Set("schedule_override = ?", later).Where("publication_id LIKE 'scheduled-%'").Exec(ctx)
+	require.NoError(t, err)
+	require.ErrorAs(t, plans.CheckScheduling(ctx, "draft", later), &limit)
+
 	// One scheduled thread across the organization.
 	post("thread-1", models.PublicationStatusDraft, "channel-2", time.Time{}, 3)
 	post("thread-2", models.PublicationStatusDraft, "channel-2", time.Time{}, 2)

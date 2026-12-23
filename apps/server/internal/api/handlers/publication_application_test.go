@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -15,6 +16,7 @@ import (
 	"github.com/openpost/backend/internal/idempotency"
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/services/entitlements"
+	"github.com/openpost/backend/internal/services/postmovoplans"
 	"github.com/openpost/backend/internal/services/providerreadiness"
 	"github.com/stretchr/testify/require"
 )
@@ -193,4 +195,42 @@ func TestSchedulingRechecksQuotaInsideQueueTransaction(t *testing.T) {
 	value, err := handler.usage.CurrentMonthly(t.Context(), "ws-1", entitlements.LimitScheduledPostsMonthly, scheduledAt)
 	require.NoError(t, err)
 	require.Equal(t, int64(1), value)
+}
+
+func TestPostMovoScheduleRechecksChannelCapacityAndAllowsImmediatePost(t *testing.T) {
+	t.Parallel()
+	srv := newMCPTestServer(t)
+	handler := srv.handler.publicationHandler()
+	handler.entitlement = postmovoplans.NewService(srv.db)
+	when := time.Now().UTC().Add(time.Hour)
+	publication, err := handler.publicationApplication().Create(t.Context(), "user-1", CreatePublicationBody{
+		WorkspaceID: "ws-2", ContentProfile: models.ContentProfileShortText, SourceText: "Last available slot",
+		ScheduledAt: &when, SocialAccountIDs: []string{"account-other-workspace"},
+	})
+	require.NoError(t, err)
+	handler.beforeQueueTransaction = func(ctx context.Context) error {
+		for i := range postmovoplans.FreeScheduledPerChannel {
+			id := fmt.Sprintf("queued-%d", i)
+			_, err := srv.db.NewInsert().Model(&models.Publication{
+				ID: id, WorkspaceID: "ws-2", CreatedByID: "user-1", Status: models.PublicationStatusScheduled,
+				ContentProfile: models.ContentProfileShortText, ScheduledAt: when, CreatedAt: when, UpdatedAt: when,
+			}).Exec(ctx)
+			if err != nil {
+				return err
+			}
+			_, err = srv.db.NewInsert().Model(&models.Rendition{ID: "r-" + id, PublicationID: id,
+				SocialAccountID: "account-other-workspace", TargetKey: "a", Platform: "bluesky", Profile: "post", Status: models.RenditionStatusScheduled}).Exec(ctx)
+			if err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+	result, err := handler.publicationApplication().Schedule(t.Context(), "user-1", publication.ID, 1, providerreadiness.ExecutionIntentProduction)
+	require.ErrorContains(t, err, "10 scheduled posts per channel")
+	require.Empty(t, result.JobID)
+	handler.beforeQueueTransaction = nil
+	result, err = handler.publicationApplication().PublishNow(t.Context(), "user-1", publication.ID, 1, providerreadiness.ExecutionIntentProduction)
+	require.NoError(t, err)
+	require.NotEmpty(t, result.JobID)
 }

@@ -124,8 +124,12 @@ func limitsFor(plan Plan, trial bool, paidChannels int) Limits {
 
 // OrganizationOfWorkspace returns the organization that holds the workspace's plan.
 func (s *Service) OrganizationOfWorkspace(ctx context.Context, workspaceID string) (string, error) {
+	return organizationOfWorkspaceWithDB(ctx, s.db, workspaceID)
+}
+
+func organizationOfWorkspaceWithDB(ctx context.Context, db bun.IDB, workspaceID string) (string, error) {
 	var organizationID sql.NullString
-	err := s.db.NewSelect().Model((*models.Workspace)(nil)).Column("organization_id").Where("id = ?", workspaceID).Scan(ctx, &organizationID)
+	err := db.NewSelect().Model((*models.Workspace)(nil)).Column("organization_id").Where("id = ?", workspaceID).Scan(ctx, &organizationID)
 	if err != nil {
 		return "", err
 	}
@@ -137,8 +141,12 @@ func (s *Service) OrganizationOfWorkspace(ctx context.Context, workspaceID strin
 
 // Standing returns the organization's plan now.
 func (s *Service) Standing(ctx context.Context, organizationID string) (Standing, error) {
+	return s.standingWithDB(ctx, s.db, organizationID)
+}
+
+func (s *Service) standingWithDB(ctx context.Context, db bun.IDB, organizationID string) (Standing, error) {
 	var row models.OrganizationPlan
-	err := s.db.NewSelect().Model(&row).Where("organization_id = ?", organizationID).Scan(ctx)
+	err := db.NewSelect().Model(&row).Where("organization_id = ?", organizationID).Scan(ctx)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return Standing{}, fmt.Errorf("loading organization plan: %w", err)
 	}
@@ -474,9 +482,15 @@ func (s *Service) organizationOfRequest(ctx context.Context, req entitlements.Re
 // across the organization. A zero time means the publication's stored one. A
 // post that goes out now is never held back.
 func (s *Service) CheckScheduling(ctx context.Context, publicationID string, at time.Time) error {
+	return s.CheckSchedulingWithDB(ctx, s.db, publicationID, at)
+}
+
+// CheckSchedulingWithDB reads the queue under the caller's organization lock,
+// so counting and queue admission can commit together.
+func (s *Service) CheckSchedulingWithDB(ctx context.Context, db bun.IDB, publicationID string, at time.Time) error {
 	now := s.now()
 	var post models.Publication
-	if err := s.db.NewSelect().Model(&post).Column("workspace_id", "scheduled_at").Where("id = ?", publicationID).Scan(ctx); err != nil {
+	if err := db.NewSelect().Model(&post).Column("workspace_id", "scheduled_at").Where("id = ?", publicationID).Scan(ctx); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil
 		}
@@ -488,35 +502,41 @@ func (s *Service) CheckScheduling(ctx context.Context, publicationID string, at 
 	if at.IsZero() || !at.After(now.Add(2*time.Minute)) {
 		return nil
 	}
-	standing, err := s.StandingOfWorkspace(ctx, post.WorkspaceID)
+	organizationID, err := organizationOfWorkspaceWithDB(ctx, db, post.WorkspaceID)
 	if errors.Is(err, ErrNoOrganization) {
 		return nil
 	}
 	if err != nil {
 		return err
 	}
-	if err := s.checkScheduledPerChannel(ctx, standing, publicationID, now); err != nil {
+	standing, err := s.standingWithDB(ctx, db, organizationID)
+	if err != nil {
 		return err
 	}
-	return s.checkScheduledThreads(ctx, standing, publicationID, now)
+	if err := s.checkScheduledPerChannel(ctx, db, standing, publicationID, now); err != nil {
+		return err
+	}
+	return s.checkScheduledThreads(ctx, db, standing, publicationID, now)
 }
 
-func (s *Service) checkScheduledPerChannel(ctx context.Context, standing Standing, publicationID string, now time.Time) error {
+func (s *Service) checkScheduledPerChannel(ctx context.Context, db bun.IDB, standing Standing, publicationID string, now time.Time) error {
 	perChannel := standing.Limits.ScheduledPostsPerChannel
 	if perChannel == Unlimited {
 		return nil
 	}
 	var full []string
-	err := s.db.NewSelect().
+	err := db.NewSelect().
 		TableExpr("renditions AS mine").
 		ColumnExpr("COALESCE(NULLIF(account.account_username, ''), account.platform)").
 		Join("JOIN social_accounts AS account ON account.id = mine.social_account_id").
-		Where("mine.publication_id = ?", publicationID).
+		Where("mine.publication_id = ? AND mine.status <> ?", publicationID, models.RenditionStatusPublished).
 		Where(`(SELECT count(DISTINCT other.publication_id) FROM renditions AS other
 			JOIN publications AS post ON post.id = other.publication_id
 			WHERE other.social_account_id = mine.social_account_id AND post.id <> ?
-			AND post.status = ? AND post.scheduled_at > ?) >= ?`,
-			publicationID, models.PublicationStatusScheduled, now, perChannel).
+			AND post.status IN (?, ?) AND other.status IN (?, ?)
+			AND COALESCE(other.schedule_override, post.scheduled_at) > ?) >= ?`,
+			publicationID, models.PublicationStatusScheduled, models.PublicationStatusPublishing,
+			models.RenditionStatusScheduled, models.RenditionStatusPublishing, now, perChannel).
 		OrderExpr("1").
 		Scan(ctx, &full)
 	if err != nil {
@@ -528,23 +548,26 @@ func (s *Service) checkScheduledPerChannel(ctx context.Context, standing Standin
 	return nil
 }
 
-func (s *Service) checkScheduledThreads(ctx context.Context, standing Standing, publicationID string, now time.Time) error {
+func (s *Service) checkScheduledThreads(ctx context.Context, db bun.IDB, standing Standing, publicationID string, now time.Time) error {
 	threads := standing.Limits.ScheduledThreads
 	if threads == Unlimited {
 		return nil
 	}
-	segments, err := s.db.NewSelect().Model((*models.PublicationSegment)(nil)).Where("publication_id = ?", publicationID).Count(ctx)
+	segments, err := db.NewSelect().Model((*models.PublicationSegment)(nil)).Where("publication_id = ?", publicationID).Count(ctx)
 	if err != nil {
 		return fmt.Errorf("counting thread posts: %w", err)
 	}
 	if segments <= 1 {
 		return nil
 	}
-	others, err := s.db.NewSelect().
+	others, err := db.NewSelect().
 		TableExpr("publications AS post").
 		Join("JOIN workspaces AS workspace ON workspace.id = post.workspace_id").
 		Where("workspace.organization_id = ?", standing.OrganizationID).
-		Where("post.id <> ? AND post.status = ? AND post.scheduled_at > ?", publicationID, models.PublicationStatusScheduled, now).
+		Where("post.id <> ? AND post.status IN (?, ?)", publicationID, models.PublicationStatusScheduled, models.PublicationStatusPublishing).
+		Where(`EXISTS (SELECT 1 FROM renditions AS destination WHERE destination.publication_id = post.id
+			AND destination.status IN (?, ?) AND COALESCE(destination.schedule_override, post.scheduled_at) > ?)`,
+			models.RenditionStatusScheduled, models.RenditionStatusPublishing, now).
 		Where("(SELECT count(*) FROM publication_segments AS segment WHERE segment.publication_id = post.id) > 1").
 		Count(ctx)
 	if err != nil {

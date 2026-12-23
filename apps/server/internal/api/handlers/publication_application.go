@@ -952,8 +952,9 @@ func (commands publicationApplication) validateForEnqueue(ctx context.Context, u
 	if err := publicationValidationError(issues); err != nil {
 		return err
 	}
-	// PostMovo fork: the plan's scheduled-post limits, at the stored time.
-	return commands.handler.checkPlanScheduling(ctx, publicationID, time.Time{})
+	// The scheduled-post plan check runs inside the queue transaction. An
+	// immediate post does not occupy a future queue slot.
+	return nil
 }
 
 func (commands publicationApplication) RetryRendition(
