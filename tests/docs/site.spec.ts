@@ -66,11 +66,8 @@ test("documentation recovery retains its mounted assets and home action", async 
   await expect(artwork).toHaveAttribute("src", /^\/docs\/assets\//);
   const home = page.getByRole("link", { name: "Back to docs", exact: true });
   await expect(home).toHaveAttribute("href", /^\/docs\/?$/);
-  const rest = await home.evaluate((link) => getComputedStyle(link, "::before").maskImage);
   await home.focus();
-  expect(await home.evaluate((link) => getComputedStyle(link, "::before").maskImage)).not.toBe(
-    rest,
-  );
+  await expect(home).toHaveCSS("outline-style", "solid");
   await home.click();
   await expect(page).toHaveURL(/\/docs\/?$/);
 });
