@@ -62,3 +62,102 @@ func TestResumeQueueMovesOnlyOverdueDestinations(t *testing.T) {
 	resumedByMCP := mcpRequireToolSuccess(t, srv, "resume-mcp", "resume_channel_queue", map[string]any{"account_id": "account-2"})
 	require.Equal(t, false, resumedByMCP["structuredContent"].(map[string]any)["paused"])
 }
+
+// partlyFailedPost queues a post on both test channels, then lets account-2
+// fail and account-1 miss its time behind a paused queue: account-1 still
+// waits, and its held job is done.
+func partlyFailedPost(t *testing.T, srv *mcpTestServer, id string) (string, map[string]models.Rendition) {
+	t.Helper()
+	ctx := t.Context()
+	postID, revision := queueTestPost(t, srv, id, "account-1", "account-2")
+	mcpRequireToolSuccess(t, srv, id+"-queue", "add_post_to_queue", map[string]any{"post_id": postID, "expected_revision": revision})
+	past := time.Now().UTC().Add(-2 * time.Hour).Truncate(time.Second)
+	_, err := srv.db.NewUpdate().Model((*models.Rendition)(nil)).Set("schedule_override = ?", past).Where("publication_id = ?", postID).Exec(ctx)
+	require.NoError(t, err)
+	_, err = srv.db.NewUpdate().Model((*models.Rendition)(nil)).Set("status = ?", models.RenditionStatusFailed).
+		Where("publication_id = ? AND social_account_id = ?", postID, "account-2").Exec(ctx)
+	require.NoError(t, err)
+	_, err = srv.db.NewUpdate().Model((*models.Publication)(nil)).Set("status = ?", models.PublicationStatusFailed).Where("id = ?", postID).Exec(ctx)
+	require.NoError(t, err)
+	_, err = srv.db.NewUpdate().TableExpr("jobs").Set("status = ?", "completed").Where("payload::jsonb->>'publication_id' = ?", postID).Exec(ctx)
+	require.NoError(t, err)
+	return postID, renditionsByAccount(t, srv, postID)
+}
+
+func renditionsByAccount(t *testing.T, srv *mcpTestServer, postID string) map[string]models.Rendition {
+	t.Helper()
+	var rows []models.Rendition
+	require.NoError(t, srv.db.NewSelect().Model(&rows).Where("publication_id = ?", postID).Scan(t.Context()))
+	out := make(map[string]models.Rendition, len(rows))
+	for _, row := range rows {
+		out[row.SocialAccountID] = row
+	}
+	return out
+}
+
+func TestResumeQueueMovesAPostWhoseOtherChannelFailed(t *testing.T) {
+	t.Parallel()
+	srv := newMCPTestServer(t)
+	seedQueueChannels(t, srv)
+	handler := srv.handler.publicationHandler()
+	postID, before := partlyFailedPost(t, srv, "partly-failed")
+	_, err := handler.pauseQueue(t.Context(), "user-1", "account-1")
+	require.NoError(t, err)
+
+	resumed, err := handler.resumeQueue(t.Context(), "user-1", "account-1")
+	require.NoError(t, err)
+	require.Equal(t, 1, resumed.Moved)
+	require.Zero(t, resumed.NotMoved)
+
+	after := renditionsByAccount(t, srv, postID)
+	slot := nextDaily(time.Now().UTC(), 9)
+	require.True(t, after["account-1"].ScheduleOverride.Equal(slot), "account-1 takes its next slot: %s", after["account-1"].ScheduleOverride)
+	require.Equal(t, models.RenditionStatusFailed, after["account-2"].Status)
+	require.True(t, after["account-2"].ScheduleOverride.Equal(before["account-2"].ScheduleOverride), "the failed channel is left alone")
+	runAts := pendingRunAts(t, srv, postID)
+	require.Len(t, runAts, 1, "only the waiting channel is queued again")
+	require.True(t, runAts[0].Equal(slot))
+	var receipts []models.PublicationAuthorization
+	require.NoError(t, srv.db.NewSelect().Model(&receipts).
+		Where("job_id IN (SELECT id FROM jobs WHERE payload::jsonb->>'publication_id' = ? AND status = 'pending')", postID).Scan(t.Context()))
+	require.Len(t, receipts, 1)
+	require.Equal(t, after["account-1"].ID, receipts[0].RenditionID)
+
+	// The time it now holds is taken for the channel's next post.
+	next, revision := queueTestPost(t, srv, "after-partly-failed", "account-1")
+	mcpRequireToolSuccess(t, srv, "after-queue", "add_post_to_queue", map[string]any{"post_id": next, "expected_revision": revision})
+	require.True(t, queuedDestinationTimes(t, srv, next)["account-1"].Equal(slot.AddDate(0, 0, 1)), "two posts never share a slot")
+}
+
+func TestRescheduleMovesAPostWhoseOtherChannelFailed(t *testing.T) {
+	t.Parallel()
+	srv := newMCPTestServer(t)
+	seedQueueChannels(t, srv)
+	handler := srv.handler.publicationHandler()
+	postID, before := partlyFailedPost(t, srv, "move-partly-failed")
+	var post models.Publication
+	require.NoError(t, srv.db.NewSelect().Model(&post).Where("id = ?", postID).Scan(t.Context()))
+	at := time.Now().UTC().Add(48 * time.Hour).Truncate(time.Second)
+	move := func(accountID string, revision int) error {
+		input := &RescheduleVariantInput{ID: postID, VariantID: before[accountID].ID}
+		input.Body.ExpectedRevision, input.Body.ScheduledAt = revision, at
+		_, err := handler.rescheduleVariant(t.Context(), "user-1", input)
+		return err
+	}
+	require.NoError(t, move("account-1", post.Revision))
+	require.Equal(t, []time.Time{at}, utcTimes(pendingRunAts(t, srv, postID)))
+	// Moving it again replaces its one job.
+	at = at.Add(time.Hour)
+	require.NoError(t, move("account-1", post.Revision))
+	require.Equal(t, []time.Time{at}, utcTimes(pendingRunAts(t, srv, postID)))
+	require.Error(t, move("account-1", post.Revision+1), "a stale revision is refused")
+	require.Error(t, move("account-2", post.Revision), "a failed channel is retried, not moved")
+}
+
+func utcTimes(times []time.Time) []time.Time {
+	out := make([]time.Time, 0, len(times))
+	for _, at := range times {
+		out = append(out, at.UTC())
+	}
+	return out
+}

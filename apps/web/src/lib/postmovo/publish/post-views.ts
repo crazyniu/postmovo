@@ -74,7 +74,12 @@ type DatedPost = {
 	actual_run_at?: string;
 	updated_at?: string;
 	renditions?:
-		| readonly { status?: string; schedule_override?: string; delivery?: { state?: string } }[]
+		| readonly {
+				status?: string;
+				schedule_override?: string;
+				published_at?: string;
+				delivery?: { state?: string };
+		  }[]
 		| null;
 };
 
@@ -108,10 +113,43 @@ export function postDate(publication: DatedPost): string {
 	return times[0] || publication.scheduled_at || publication.updated_at || '';
 }
 
-export function sortPosts<P extends DatedPost>(posts: readonly P[], sort: PostSort): P[] {
+// Each channel of a post goes out at its own time, so one that was sent is
+// listed under Sent while the others still wait in the queue. A tab lists only
+// the channels that belong to it.
+export function tabDestinations<R extends { status?: string }>(
+	destinations: readonly R[],
+	tab: PublishTab
+): R[] {
+	if (tab === 'queue') return destinations.filter(stillWaits);
+	if (tab === 'sent') return destinations.filter((destination) => !stillWaits(destination));
+	return [...destinations];
+}
+function stillWaits(destination: { status?: string }): boolean {
+	return destination.status !== 'published' && destination.status !== 'failed';
+}
+
+// The moment a tab lists a post under: in the queue when its next channel goes
+// out, under Sent when its last one so far did.
+export function tabDate(publication: DatedPost, tab: PublishTab): string {
+	const destinations = publication.renditions ?? [];
+	const own = tabDestinations(destinations, tab);
+	if (own.length === 0 || own.length === destinations.length) return postDate(publication);
+	if (tab === 'queue') {
+		const times = own.map((destination) => renditionTime(publication, destination)).filter(Boolean);
+		return times.sort()[0] || postDate(publication);
+	}
+	const sent = own.map((destination) => destination.published_at ?? '').filter(Boolean);
+	return sent.sort().at(-1) || postDate(publication);
+}
+
+export function sortPosts<P extends DatedPost>(
+	posts: readonly P[],
+	sort: PostSort,
+	dateOf: (post: P) => string = postDate
+): P[] {
 	const direction = sort === 'oldest' ? 1 : -1;
 	return posts
-		.map((post, index) => ({ post, index, at: postDate(post) }))
+		.map((post, index) => ({ post, index, at: dateOf(post) }))
 		.sort((a, b) => (a.at < b.at ? -direction : a.at > b.at ? direction : a.index - b.index))
 		.map((entry) => entry.post);
 }

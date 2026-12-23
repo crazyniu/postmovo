@@ -29,7 +29,7 @@
 	import { ui } from '#lib/stores/ui.svelte.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { destinationAccountLabel } from '#lib/components/account-presentation.ts';
-	import { channelFreeSlotsQueryOptions } from '#lib/postmovo/publish/api.ts';
+	import { channelFreeSlotsQueryOptions, loadWholeQueue } from '#lib/postmovo/publish/api.ts';
 	import {
 		dayInZone,
 		newPostHref,
@@ -74,6 +74,8 @@
 	const scheduledQuery = createInfiniteQuery(() =>
 		activityPublicationsInfiniteQueryOptions(queryAPI, workspaceId, 'scheduled', { limit: 100 })
 	);
+	// The soonest post can be on any page: the server lists the newest first.
+	$effect(() => loadWholeQueue(scheduledQuery));
 	const slotsQuery = createQuery(() => ({
 		...channelFreeSlotsQueryOptions(workspaceId, slotsFrom, slotsTo),
 		enabled: Boolean(workspaceId) && canEdit

@@ -87,6 +87,49 @@ func TestCalendarIncludesOnlyDatedDraftsWithinRangeAndReviewScope(t *testing.T) 
 	require.Empty(t, queue.Body)
 }
 
+// PostMovo fork: a post's channels are listed by what happened to each one.
+func TestActivityBucketsFollowEachDestination(t *testing.T) {
+	t.Parallel()
+	db := testdb.New(t)
+	seedFKWorkspace(t, db, "studio", "", "author")
+	day := time.Date(2026, 12, 15, 0, 0, 0, 0, time.UTC)
+	for _, id := range []string{"a", "b"} {
+		_, err := db.NewInsert().Model(&models.SocialAccount{ID: id, WorkspaceID: "studio", Platform: "bluesky", AccountID: id, Slug: id, AccessTokenEnc: []byte("token"), IsActive: true}).Exec(t.Context())
+		require.NoError(t, err)
+	}
+	for id, statuses := range map[string][3]string{
+		"waiting":       {models.PublicationStatusScheduled, models.RenditionStatusScheduled, models.RenditionStatusScheduled},
+		"half-sent":     {models.PublicationStatusScheduled, models.RenditionStatusPublished, models.RenditionStatusScheduled},
+		"half-failed":   {models.PublicationStatusFailed, models.RenditionStatusFailed, models.RenditionStatusScheduled},
+		"sent":          {models.PublicationStatusPublished, models.RenditionStatusPublished, models.RenditionStatusPublished},
+		"failed":        {models.PublicationStatusFailed, models.RenditionStatusFailed, models.RenditionStatusPublished},
+		"draft-as-ever": {models.PublicationStatusDraft, models.RenditionStatusDraft, models.RenditionStatusDraft},
+	} {
+		_, err := db.NewInsert().Model(&models.Publication{ID: id, WorkspaceID: "studio", CreatedByID: "author", ContentProfile: models.ContentProfileShortText, Status: statuses[0], ScheduledAt: day, CreatedAt: day, UpdatedAt: day}).Exec(t.Context())
+		require.NoError(t, err)
+		for index, account := range []string{"a", "b"} {
+			_, err := db.NewInsert().Model(&models.Rendition{ID: id + account, PublicationID: id, SocialAccountID: account, TargetKey: account, Platform: "bluesky", Profile: "post", Status: statuses[index+1]}).Exec(t.Context())
+			require.NoError(t, err)
+		}
+	}
+	h := &PublicationHandler{db: db}
+	for bucket, want := range map[string][]string{
+		"scheduled": {"waiting", "half-sent", "half-failed"},
+		"published": {"half-sent", "sent"},
+		"failed":    {"half-failed", "failed"},
+		"draft":     {"draft-as-ever"},
+	} {
+		list, err := h.listPublicationsPage(t.Context(), &ListPublicationsInput{WorkspaceID: "studio", ActivityBucket: bucket}, "")
+		require.NoError(t, err)
+		ids := make([]string, 0, len(list.Body))
+		for _, post := range list.Body {
+			ids = append(ids, post.ID)
+		}
+		require.ElementsMatch(t, want, ids, bucket)
+		require.Equal(t, len(want), list.TotalCount, bucket)
+	}
+}
+
 func TestCalendarListsEachDestinationWindow(t *testing.T) {
 	t.Parallel()
 	db := testdb.New(t)

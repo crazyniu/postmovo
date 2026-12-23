@@ -61,12 +61,20 @@ func (h *PublicationHandler) rescheduleVariant(ctx context.Context, userID strin
 		return PublicationResponse{}, err
 	}
 	datedDraft := post.Status == models.PublicationStatusDraft && !post.ScheduledAt.IsZero()
-	if post.Status != models.PublicationStatusScheduled && !datedDraft {
+	waiting := waitsBesideOthers(post)
+	if post.Status != models.PublicationStatusScheduled && !datedDraft && !waiting {
 		return PublicationResponse{}, huma.Error409Conflict("Only scheduled posts and drafts with a date can be moved.")
 	}
 	at := input.Body.ScheduledAt.UTC().Truncate(time.Second)
 	if !at.After(time.Now()) {
 		return PublicationResponse{}, huma.Error400BadRequest("Pick a time in the future.")
+	}
+	if waiting {
+		times := map[string]time.Time{input.VariantID: at}
+		if err := h.moveWaitingDestinations(ctx, post, input.Body.ExpectedRevision, times); err != nil {
+			return PublicationResponse{}, publicationApplicationError(err)
+		}
+		return h.publicationApplication().Get(ctx, userID, post.ID)
 	}
 	plan, err := variantSchedulePlan(ctx, h.db, post, input.VariantID, at)
 	if err != nil {

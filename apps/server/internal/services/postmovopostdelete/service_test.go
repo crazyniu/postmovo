@@ -173,6 +173,33 @@ func TestAFailedDeleteKeepsThePostAndCanBeRetried(t *testing.T) {
 	require.Empty(t, views[f.rendition.ID].ErrorCode)
 }
 
+func TestADeleteWhoseJobEndedWithoutAnOutcomeCanBeAskedForAgain(t *testing.T) {
+	f := seed(t, "facebook", "pages_show_list pages_manage_posts")
+	deleter := &fakeDeleter{}
+	service := New(f.db, staticTokens{})
+	service.SetProvider("facebook", deleter)
+	first, err := service.Request(t.Context(), "ws-1", f.publication.ID, f.account.ID, "user-1")
+	require.NoError(t, err)
+	views, err := LoadViews(t.Context(), f.db, []string{f.publication.ID})
+	require.NoError(t, err)
+	require.Equal(t, StateDeleting, views[f.rendition.ID].State)
+
+	_, err = f.db.NewUpdate().Model((*models.Job)(nil)).Set("status = 'failed'").Where("id = ?", first.JobID).Exec(t.Context())
+	require.NoError(t, err)
+	views, err = LoadViews(t.Context(), f.db, []string{f.publication.ID})
+	require.NoError(t, err)
+	require.Equal(t, StateFailed, views[f.rendition.ID].State)
+	require.Contains(t, views[f.rendition.ID].ErrorMessage, "Try again")
+
+	second, err := service.Request(t.Context(), "ws-1", f.publication.ID, f.account.ID, "user-1")
+	require.NoError(t, err)
+	require.NotEqual(t, first.JobID, second.JobID)
+	runJob(t, f, service, second.JobID)
+	views, err = LoadViews(t.Context(), f.db, []string{f.publication.ID})
+	require.NoError(t, err)
+	require.Equal(t, StateDeleted, views[f.rendition.ID].State)
+}
+
 func TestRequestRefusesWhatCannotBeDeleted(t *testing.T) {
 	f := seed(t, "tiktok", "video.publish")
 	service := New(f.db, staticTokens{})

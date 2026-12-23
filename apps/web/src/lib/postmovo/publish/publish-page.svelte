@@ -51,7 +51,12 @@
 	import { formatSocialAccountName } from '#lib/utils.ts';
 	import { channelNeedsReconnect, queuePausesQueryOptions } from '#lib/postmovo/shell.ts';
 	import { resumeQueue } from '#lib/postmovo/channels/queue-pause.ts';
-	import { addToQueue, channelFreeSlotsQueryOptions, refreshPublishViews } from './api.ts';
+	import {
+		addToQueue,
+		channelFreeSlotsQueryOptions,
+		loadWholeQueue,
+		refreshPublishViews
+	} from './api.ts';
 	import { tagAssignmentsQueryOptions, tagsQueryOptions } from '../tags/api.ts';
 	import PostTagsDialog from '../tags/post-tags-dialog.svelte';
 	import TimeZoneMenu from './time-zone-menu.svelte';
@@ -77,6 +82,8 @@
 		postTone,
 		sortPosts,
 		sumNumbers,
+		tabDate,
+		tabDestinations,
 		type PostRow,
 		type PostSort
 	} from './post-views.ts';
@@ -196,6 +203,9 @@
 		enabled: Boolean(workspaceId) && canEdit && view === 'list' && tab === 'queue'
 	}));
 	type BucketQuery = typeof scheduledQuery;
+	// The server lists posts by when they were made; the queue reads by when they
+	// go out, so it needs them all before the soonest is sure to be first.
+	$effect(() => loadWholeQueue(scheduledQuery));
 	function items(query: BucketQuery): Publication[] {
 		const seen = new Set<string>();
 		const list: Publication[] = [];
@@ -254,11 +264,17 @@
 		matchesTags(postTags.get(publication.id), tagFilter) &&
 		postMatchesSearch(publication, words) &&
 		(!source || publication.creation_source === source);
-	const tagged = (publication: Publication) =>
+	const tagged = (publication: Publication, list: PublishTab) =>
 		matchesPost(publication) &&
-		inDateRange(postDate(publication), range, new Date(now), timeZone, workspaceCtx.weekStartsOn);
-	const inPickedChannels = (publication: Publication) =>
-		!channels || (publication.renditions ?? []).some(inChannel);
+		inDateRange(
+			tabDate(publication, list),
+			range,
+			new Date(now),
+			timeZone,
+			workspaceCtx.weekStartsOn
+		);
+	const inPickedChannels = (publication: Publication, list: PublishTab) =>
+		!channels || tabDestinations(publication.renditions ?? [], list).some(inChannel);
 	function selectTags(ids: string[]) {
 		setFilterParams({ tags: ids.join(',') });
 	}
@@ -288,11 +304,13 @@
 	}
 	const queued = $derived(
 		items(scheduledQuery).filter(
-			(publication) => tagged(publication) && inPickedChannels(publication)
+			(publication) => tagged(publication, 'queue') && inPickedChannels(publication, 'queue')
 		)
 	);
 	const drafts = $derived(
-		items(draftQuery).filter((publication) => tagged(publication) && inPickedChannels(publication))
+		items(draftQuery).filter(
+			(publication) => tagged(publication, 'drafts') && inPickedChannels(publication, 'drafts')
+		)
 	);
 	// Buffer's Approvals tab: drafts sent for approval that are not approved
 	// yet. Approval comes with the Team plan, as Buffer's.
@@ -307,14 +325,14 @@
 				publication.status === 'draft' &&
 				!publication.scheduled_at &&
 				matchesPost(publication) &&
-				inPickedChannels(publication)
+				inPickedChannels(publication, 'drafts')
 		)
 	);
 	// Sent lists what went out and, ahead of it, what failed on the way.
 	const failed = $derived(
 		items(failedQuery).filter(
 			(publication) =>
-				tagged(publication) &&
+				tagged(publication, 'sent') &&
 				(publication.renditions ?? []).some(
 					(rendition) => rendition.status === 'failed' && inChannel(rendition)
 				)
@@ -325,7 +343,7 @@
 		return items(publishedQuery).filter(
 			(publication) =>
 				!failedIds.has(publication.id) &&
-				tagged(publication) &&
+				tagged(publication, 'sent') &&
 				(publication.renditions ?? []).some(
 					(rendition) => rendition.status === 'published' && inChannel(rendition)
 				)
@@ -335,7 +353,7 @@
 	// the page to today.
 	const sentFrom = $derived(
 		sent
-			.map((publication) => postDate(publication))
+			.map((publication) => tabDate(publication, 'sent'))
 			.filter(Boolean)
 			.map((at) => dayInZone(at, timeZone))
 			.sort()[0] ?? ''
@@ -359,9 +377,13 @@
 		);
 	}
 
-	// One row or card per post, with what its chip and warning lines say.
-	function toRow(publication: Publication): PostRow<Publication> {
-		const renditions = publication.renditions ?? [];
+	// One row or card per post, with what its chip and warning lines say. A tab
+	// speaks only of the channels it lists; elsewhere the row covers them all.
+	function toRow(publication: Publication, list?: PublishTab): PostRow<Publication> {
+		const all = publication.renditions ?? [];
+		const own = list ? tabDestinations(all, list) : all;
+		const renditions = own.length > 0 ? own : all;
+		const split = renditions.length < all.length;
 		const seen = new Set<string>();
 		const rowChannels = renditions
 			.filter((rendition) => {
@@ -376,9 +398,12 @@
 				avatarUrl: accountByID.get(rendition.social_account_id)?.account_avatar_url ?? undefined
 			}));
 		const failedOne = renditions.find((rendition) => rendition.status === 'failed');
-		const state = failedOne ? 'failed' : publication.status;
+		let state = publication.status;
+		if (failedOne) state = 'failed';
+		else if (split && list === 'sent') state = 'published';
+		else if (split && state === 'failed') state = 'scheduled';
 		const waiting = publication.status === 'draft' && awaitsApproval(publication);
-		const queuedHere = publication.status === 'scheduled';
+		const queuedHere = state === 'scheduled';
 		// Deleted from its network (#108): the post stays in Sent, marked so.
 		const off = state === 'published' ? offNetworkStatus(renditions) : '';
 		const handed = failedOne ? undefined : renditions.find(handedOver);
@@ -395,7 +420,7 @@
 					? m.postmovo_publish_finish_in({ platform: getPlatformName(handed.platform) })
 					: off || publicationStatusLabel(state),
 			tone: waiting || handed ? 'warning' : off ? 'neutral' : postTone(state),
-			at: postDate(publication),
+			at: list ? tabDate(publication, list) : postDate(publication),
 			error: failedOne?.error_message ?? '',
 			warning: !queuedHere
 				? ''
@@ -408,12 +433,14 @@
 	}
 	const tabPosts = $derived(
 		tab === 'queue'
-			? sortPosts(queued, sort)
+			? sortPosts(queued, sort, (publication) => tabDate(publication, 'queue'))
 			: tab === 'sent'
-				? [...sortPosts(failed, sort), ...sortPosts(sent, sort)]
+				? [failed, sent].flatMap((posts) =>
+						sortPosts(posts, sort, (publication) => tabDate(publication, 'sent'))
+					)
 				: sortPosts(listedDrafts, sort)
 	);
-	const rows = $derived(tabPosts.map(toRow));
+	const rows = $derived(tabPosts.map((publication) => toRow(publication, tab)));
 
 	const tabCounts = $derived<Record<PublishTab, number>>({
 		queue: filtering ? queued.length : total(scheduledQuery),
@@ -852,10 +879,10 @@
 		networkTarget = { publication, rendition };
 		networkDialogOpen = true;
 	}
-	// A sent post's menu also deletes it from each network it is on.
+	// A post's menu also deletes it from each network it is on.
 	function menuEntries(publication: Publication) {
 		let entries = publicationEntries(publication);
-		if (!canEdit || publication.status !== 'published') return entries;
+		if (!canEdit) return entries;
 		const out = (publication.renditions ?? []).filter(
 			(rendition) => rendition.status === 'published'
 		);
