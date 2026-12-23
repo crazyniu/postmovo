@@ -2,6 +2,7 @@ import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
+import { postmovoSiteDay } from '@openpost/social-images/postmovo-site';
 import { postHogSourceMaps } from '../../scripts/posthog-source-maps.ts';
 
 // FMT-03 (#393): marketing ships no messages and bundles no paraglide runtime,
@@ -22,6 +23,8 @@ export default defineConfig(({ isSsrBuild }) => ({
 		...sourceMaps.plugins
 	],
 	define: {
+		// The browser must list the same articles as the page it was built with.
+		__POSTMOVO_SITE_DAY__: JSON.stringify(postmovoSiteDay),
 		'import.meta.env.VITE_OPENPOST_REVISION': JSON.stringify(
 			process.env.VITE_OPENPOST_REVISION || process.env.CF_PAGES_COMMIT_SHA || ''
 		)

@@ -3,7 +3,12 @@ import {
 	resolveMarketingSocial,
 	type MarketingRouteEntry
 } from '@openpost/social-images';
-import { postmovoFitTitle, postmovoTitleWithoutBrand } from '@openpost/social-images/postmovo-site';
+import {
+	postmovoFitTitle,
+	postmovoTextWidth,
+	postmovoTitleLimit,
+	postmovoTitleWithoutBrand
+} from '@openpost/social-images/postmovo-site';
 import { pricingValues } from '../pricing';
 import { channelList, features, type PostmovoChannel } from '../site';
 import { fill, named } from './fill';
@@ -76,11 +81,17 @@ function metaTexts(path: string, texts: Messages) {
 	if (featureMeta) return { meta: featureMeta, values: {} };
 	const channel = channelList.find((candidate) => `/channels/${candidate.slug}` === path);
 	if (!channel) return undefined;
-	const { title, description, descriptionWithInsights } = texts.pages.channel;
+	const { title, titleShort, description, descriptionWithInsights } = texts.pages.channel;
+	// The head names a channel in full ("Google Business Profile"), as the route manifest does.
+	const values = { name: channel.name, ...channelFormats(channel, texts.pages) };
+	const fits =
+		postmovoTextWidth(postmovoTitleWithoutBrand(fill(title, values))) <= postmovoTitleLimit;
 	return {
-		meta: { title, description: channel.insights ? descriptionWithInsights : description },
-		// The head names a channel in full ("Google Business Profile"), as the route manifest does.
-		values: { name: channel.name, ...channelFormats(channel, texts.pages) }
+		meta: {
+			title: fits ? title : titleShort,
+			description: channel.insights ? descriptionWithInsights : description
+		},
+		values
 	};
 }
 

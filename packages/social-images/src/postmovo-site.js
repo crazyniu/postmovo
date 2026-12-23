@@ -685,8 +685,25 @@ export const postmovoFeatures = [
   },
 ];
 
-/** Product updates, newest first. Each body is `apps/marketing/src/routes/_postmovo/content/news/<slug>.md`. */
-export const postmovoNews = [
+/**
+ * The day the site is built for, as YYYY-MM-DD in UTC. An article is out once its `date` has come,
+ * so one build must use one day everywhere: the site's Vite config writes this value into its
+ * bundles, and POSTMOVO_SITE_DAY sets it for the scripts (or shows a later day's site).
+ */
+export const postmovoSiteDay =
+  typeof __POSTMOVO_SITE_DAY__ === "string"
+    ? __POSTMOVO_SITE_DAY__
+    : globalThis.process?.env?.POSTMOVO_SITE_DAY || new Date().toISOString().slice(0, 10);
+
+/** The articles that are out on a day, newest first. Articles of one day keep the order given. */
+export const postmovoPublished = (items, day = postmovoSiteDay) =>
+  items.filter((item) => item.date <= day).toSorted((a, b) => b.date.localeCompare(a.date));
+
+/**
+ * Every product update. Each body is `apps/marketing/src/routes/_postmovo/content/news/<slug>.md`.
+ * One with a later `date` waits: pages read `postmovoNews`, which holds what is out.
+ */
+export const postmovoNewsPlan = [
   {
     slug: "thirteen-more-networks",
     cover: "news-6",
@@ -741,46 +758,6 @@ export const postmovoNews = [
       "One MCP URL and a browser sign-in let your AI assistant read your schedule, draft posts and publish when you say so.",
   },
 ];
-
-/**
- * Pen names the blog and news are published under, each with an illustrated avatar at
- * `assets/marketing/postmovo/authors/<slug>.webp`. They are bylines of the PostMovo team, not
- * real people, and every article says so beside the name.
- */
-export const postmovoAuthors = [
-  { slug: "maya-lindqvist", name: "Maya Lindqvist" },
-  { slug: "daniel-okafor", name: "Daniel Okafor" },
-  { slug: "sofia-marchetti", name: "Sofia Marchetti" },
-  { slug: "kenji-watanabe", name: "Kenji Watanabe" },
-  { slug: "priya-nair", name: "Priya Nair" },
-  { slug: "lucas-ferreira", name: "Lucas Ferreira" },
-  { slug: "hannah-becker", name: "Hannah Becker" },
-  { slug: "omar-haddad", name: "Omar Haddad" },
-  { slug: "chloe-tremblay", name: "Chloe Tremblay" },
-  { slug: "tomasz-kowalski", name: "Tomasz Kowalski" },
-  { slug: "aisha-rahman", name: "Aisha Rahman" },
-  { slug: "ethan-brooks", name: "Ethan Brooks" },
-  { slug: "mei-lin-chen", name: "Mei Lin Chen" },
-  { slug: "mateo-alvarez", name: "Mateo Alvarez" },
-  { slug: "nora-eriksen", name: "Nora Eriksen" },
-  { slug: "kwame-mensah", name: "Kwame Mensah" },
-  { slug: "elena-petrova", name: "Elena Petrova" },
-  { slug: "arjun-mehta", name: "Arjun Mehta" },
-  { slug: "zoe-papadakis", name: "Zoe Papadakis" },
-  { slug: "liam-oconnor", name: "Liam O'Connor" },
-];
-
-/**
- * The pen name of a post or news item. An `author` slug on the item wins; otherwise the item's
- * slug picks one, so the choice looks random and stays the same after the post is out.
- */
-export function postmovoAuthorFor(item) {
-  const named = postmovoAuthors.find((author) => author.slug === item.author);
-  if (named) return named;
-  let hash = 0;
-  for (const character of item.slug) hash = (hash * 31 + character.codePointAt(0)) % 2147483647;
-  return postmovoAuthors[hash % postmovoAuthors.length];
-}
 
 /**
  * Blog topics, in the order the blog lists them. A post names its topics by slug; the first one
@@ -940,8 +917,13 @@ export const postmovoTopics = [
   },
 ];
 
-/** Blog posts, newest first. Each body is `apps/marketing/src/routes/_postmovo/content/blog/<slug>.md`. */
-export const postmovoPosts = [
+/**
+ * Every blog post, written or waiting. Each body is
+ * `apps/marketing/src/routes/_postmovo/content/blog/<slug>.md`. Give a new post the `date` it goes
+ * out; until then it is in no page, list, feed, sitemap or index. How to plan a batch:
+ * `docs/development/postmovo-articles.md`.
+ */
+export const postmovoPostPlan = [
   {
     slug: "social-media-content-ideas",
     title: "50 social media content ideas, and how to never run out",
@@ -1742,7 +1724,7 @@ export const postmovoPosts = [
   {
     slug: "ai-social-media-manager-for-a-solo-founder",
     title: "An AI social media manager for a one-person company",
-    date: "2026-12-18",
+    date: "2026-12-20",
     updated: "2026-12-21",
     cover: "blog-2",
     topics: ["ai-agents", "social-media-marketing"],
@@ -1752,7 +1734,7 @@ export const postmovoPosts = [
   {
     slug: "post-from-the-terminal-with-claude-code",
     title: "Post from the terminal with Claude Code",
-    date: "2026-12-16",
+    date: "2026-12-20",
     updated: "2026-12-21",
     cover: "blog-3",
     topics: ["developers", "ai-agents", "claude", "mcp"],
@@ -1762,7 +1744,7 @@ export const postmovoPosts = [
   {
     slug: "cross-post-without-sounding-like-a-robot",
     title: "Cross-post to every network without sounding like a robot",
-    date: "2026-12-14",
+    date: "2026-12-20",
     updated: "2026-12-23",
     cover: "blog-4",
     topics: ["social-media-marketing", "youtube", "tiktok", "instagram", "linkedin", "x"],
@@ -1772,7 +1754,7 @@ export const postmovoPosts = [
   {
     slug: "read-your-numbers-in-ten-minutes",
     title: "Read your social numbers in ten minutes a week",
-    date: "2026-12-12",
+    date: "2026-12-20",
     updated: "2026-12-21",
     cover: "blog-5",
     topics: ["analytics", "social-media-marketing"],
@@ -1782,7 +1764,7 @@ export const postmovoPosts = [
   {
     slug: "one-long-video-many-short-ones",
     title: "Turn one long video into a week of Shorts, Reels and TikToks",
-    date: "2026-12-10",
+    date: "2026-12-20",
     updated: "2026-12-23",
     cover: "blog-6",
     topics: ["video", "youtube", "tiktok", "instagram"],
@@ -1790,3 +1772,9 @@ export const postmovoPosts = [
       "Find the moments worth cutting, export them once, give each network the version it wants, and spread the clips across a week of posts.",
   },
 ];
+
+/** Product updates that are out, newest first. */
+export const postmovoNews = postmovoPublished(postmovoNewsPlan);
+
+/** Blog posts that are out, newest first. */
+export const postmovoPosts = postmovoPublished(postmovoPostPlan);

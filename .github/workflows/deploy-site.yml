@@ -3,12 +3,16 @@ name: Deploy site
 # Builds the public site (marketing and docs) and deploys it to Cloudflare Pages.
 # A pull request that touches the site or this workflow builds and tests it only.
 # CI calls this after it passes on the trunk; a manual run on the trunk deploys too.
+# Once a day it looks for articles whose publishing day has come and deploys only when there is one
+# (docs/development/postmovo-articles.md).
 on:
   workflow_call:
     secrets:
       CLOUDFLARE_PAGES_TOKEN:
         required: true
   workflow_dispatch:
+  schedule:
+    - cron: "17 6 * * *"
   pull_request:
     paths:
       - apps/docs/**
@@ -29,8 +33,24 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  due:
+    name: Articles due today
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      count: ${{ steps.due.outputs.count }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: due
+        run: node scripts/postmovo-articles.mjs due
+
   site:
     name: Public site
+    needs: due
+    if: ${{ !cancelled() && (github.event_name != 'schedule' || (needs.due.result == 'success' && needs.due.outputs.count != '0')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -47,12 +67,20 @@ jobs:
         with:
           node: "true"
           go: "true"
+      # One day for every step. A pull request builds the articles still waiting for theirs too, so a
+      # mistake in one shows here and not on the morning it goes out.
+      - name: Choose the day the site shows
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then day=9999-12-31; else day=$(date -u +%F); fi
+          echo "POSTMOVO_SITE_DAY=$day" >> "$GITHUB_ENV"
       - name: Build the site
         run: bun run build -- public-site
       - name: Record the revision
         run: |
           test -s dist/public-site/index.html
           echo "$GITHUB_SHA" > dist/public-site/revision.txt
+          # The daily run deploys a revision that is live already, so the build has a mark of its own.
+          echo "$GITHUB_SHA $GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" > dist/public-site/build.txt
       - name: Install wrangler
         run: cd deploy/cloudflare/app && bun install --frozen-lockfile --ignore-scripts
       - name: Test the built site in a browser
@@ -75,8 +103,8 @@ jobs:
         if: github.event_name != 'pull_request'
         run: |
           for _ in $(seq 1 30); do
-            live=$(curl -fsS -m 10 "https://postmovo.com/revision.txt" || true)
-            if [ "$live" = "$GITHUB_SHA" ]; then echo "Live: $live"; exit 0; fi
+            live=$(curl -fsS -m 10 "https://postmovo.com/build.txt" || true)
+            if [ "$live" = "$GITHUB_SHA $GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" ]; then echo "Live: $live"; exit 0; fi
             sleep 10
           done
           echo "::error::postmovo.com still answers with ${live:-nothing} instead of $GITHUB_SHA."

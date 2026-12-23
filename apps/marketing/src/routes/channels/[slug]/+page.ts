@@ -10,8 +10,8 @@ export function entries() {
 	return marketingPrerenderEntries('/channels');
 }
 
-export const load: PageLoad = ({ params }) => {
+export const load: PageLoad = ({ params, data }) => {
 	const channel = postmovoChannels.find((candidate) => candidate.slug === params.slug);
 	if (!channel) error(404, 'Not found');
-	return { channel, texts: texts.page };
+	return { ...data, channel, texts: texts.page };
 };

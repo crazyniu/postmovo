@@ -49,6 +49,7 @@ const pages: typeof en = {
 	// One channel's page. A channel with Insights uses `descriptionWithInsights`.
 	channel: {
 		title: '{name}予約投稿ツール：{formats} - PostMovo',
+		titleShort: '無料の{name}予約投稿ツール - PostMovo',
 		description:
 			'{name}の{formatsText}を1つのカレンダーから予約。下書きはAIエージェントに任せられます。{free}チャンネルまで無料。',
 		descriptionWithInsights:

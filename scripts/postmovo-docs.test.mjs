@@ -5,6 +5,8 @@ import {
   isHiddenDocsHref,
   isHiddenDocsPage,
   postmovoDocsMarkdown,
+  postmovoDocsSearchDescription,
+  postmovoDocsSearchTitle,
   postmovoDocsText,
 } from "../packages/social-images/src/postmovo-docs.js";
 
@@ -113,4 +115,31 @@ test("only the unpublished sections are hidden", () => {
   assert.equal(isHiddenDocsHref("https://postmovo.com/docs/self-hosting"), true);
   assert.equal(isHiddenDocsHref("/guides/mobile"), false);
   assert.equal(isHiddenDocsHref("https://example.com/self-hosting"), false);
+});
+
+test("an example and its API page tell each other apart in search results", () => {
+  const titles = ["/examples/create-tag", "/api-reference/tags/create-tag", "/automate/tags"].map(
+    (route) => postmovoDocsSearchTitle(route, "Create a tag"),
+  );
+  assert.deepEqual(titles, [
+    "Create a tag: API example",
+    "Create a tag (API)",
+    "Tag posts and ideas with the API",
+  ]);
+  assert.equal(postmovoDocsSearchTitle("/guides/team", "Invite people"), "Invite people");
+});
+
+test("an API description is cut after a whole sentence and a short one gets more words", () => {
+  const route = "/api-reference/webhooks/create-webhook";
+  const first = "Adds an endpoint that receives signed events.";
+  assert.equal(
+    postmovoDocsSearchDescription(route, `${first} ${"The secret is returned once. ".repeat(6)}`),
+    `${first} ${"The secret is returned once. ".repeat(3).trim()}`,
+  );
+  assert.equal(
+    postmovoDocsSearchDescription(route, "Sends a delivery again."),
+    "Sends a delivery again. Parameters, request body, responses and code examples for the PostMovo REST API.",
+  );
+  // A guide's own description is written by hand and stays as it is.
+  assert.equal(postmovoDocsSearchDescription("/guides/team", "Short."), "Short.");
 });

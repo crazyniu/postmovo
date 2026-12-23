@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
 import { marketingPrerenderEntries } from '@openpost/social-images';
-import { postmovoAuthorFor, postmovoPosts } from '@openpost/social-images/postmovo-site';
+import { postmovoPosts } from '@openpost/social-images/postmovo-site';
 import { blogBody, readMinutes } from '../../_postmovo/content/articles';
 import { blogCard, relatedBlogCards } from '../../_postmovo/content/cards';
 import type { PageServerLoad } from './$types';
@@ -19,7 +19,6 @@ export const load: PageServerLoad = ({ params }) => {
 		post,
 		blocks,
 		minutes: readMinutes(blocks),
-		author: postmovoAuthorFor(post),
 		topic: blogCard(post).topic,
 		related: relatedBlogCards(post)
 	};

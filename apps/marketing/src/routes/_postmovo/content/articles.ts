@@ -1,7 +1,13 @@
 // Article bodies: one Markdown file per post in `blog/` and `news/`, named after the slug in
-// `postmovoPosts` or `postmovoNews` (packages/social-images/src/postmovo-site.js). The catalogue
+// `postmovoPostPlan` or `postmovoNewsPlan` (packages/social-images/src/postmovo-site.js). The catalogue
 // holds the title, summary, date and cover; the file holds the body. Server-only: the parsed
 // blocks reach the page through prerendered data.
+import {
+	postmovoNews,
+	postmovoNewsPlan,
+	postmovoPostPlan,
+	postmovoPosts
+} from '@openpost/social-images/postmovo-site';
 import type { Block, Rich } from './blocks';
 import { parseArticle } from './markdown';
 
@@ -16,6 +22,23 @@ const newsFiles = import.meta.glob<string>('./news/*.md', {
 	eager: true
 });
 
+const paths = (section: string, items: readonly { slug: string }[]) =>
+	items.map((item) => `/${section}/${item.slug}`);
+const published = new Set([...paths('blog', postmovoPosts), ...paths('news', postmovoNews)]);
+const waiting = new Set(
+	[...paths('blog', postmovoPostPlan), ...paths('news', postmovoNewsPlan)].filter(
+		(path) => !published.has(path)
+	)
+);
+
+// Articles written together link to each other but come out on different days. A link to one that
+// is not out yet stays plain words; the build of its day turns it into a link.
+export const unlinkWaiting = (markdown: string, isWaiting = (path: string) => waiting.has(path)) =>
+	markdown.replace(
+		/\[([^\]]+)\]\((?:https:\/\/postmovo\.com)?(\/(?:blog|news)\/[a-z0-9-]+)(?:#[^)]*)?\)/gu,
+		(link, text: string, path: string) => (isWaiting(path) ? text : link)
+	);
+
 // Every page with post cards reads all bodies for their reading time, so each is parsed once.
 const parsed = new Map<string, readonly Block[]>();
 
@@ -29,7 +52,7 @@ function body(
 	if (known) return known;
 	const markdown = Object.entries(files).find(([key]) => key === path)?.[1];
 	if (markdown === undefined) return undefined;
-	const blocks = parseArticle(markdown, `${section}/${slug}.md`);
+	const blocks = parseArticle(unlinkWaiting(markdown), `${section}/${slug}.md`);
 	parsed.set(path, blocks);
 	return blocks;
 }

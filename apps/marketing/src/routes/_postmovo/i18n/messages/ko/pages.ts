@@ -49,10 +49,11 @@ const pages: typeof en = {
 	// One channel's page. A channel with Insights uses `descriptionWithInsights`.
 	channel: {
 		title: '{name} 예약 게시 도구: {formats} - PostMovo',
+		titleShort: '무료 {name} 예약 게시 도구 - PostMovo',
 		description:
 			'{name} {formatsText} 예약을 캘린더 하나에서 관리하고 초안은 AI 에이전트에 맡기세요. 채널 {free}개까지 무료입니다.',
 		descriptionWithInsights:
-			'{name} {formatsText} 예약을 캘린더 하나에서 관리하고, 초안은 AI 에이전트에 맡기고, 성과는 인사이트에서 확인하세요. 채널 {free}개까지 무료입니다.'
+			'{name} {formatsText} 예약을 캘린더 하나에서 관리하고, 초안은 AI 에이전트에 맡기고, 성과도 확인하세요. 채널 {free}개까지 무료입니다.'
 	},
 	// What each channel publishes. Korean needs no separate sentence form, so `title` and `text`
 	// are the same words. Three or more items are joined with commas, two with 과/와.

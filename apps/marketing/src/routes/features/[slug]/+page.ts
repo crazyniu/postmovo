@@ -10,8 +10,8 @@ export function entries() {
 	return marketingPrerenderEntries('/features');
 }
 
-export const load: PageLoad = ({ params }) => {
-	const data = featurePageData(params.slug, texts);
-	if (!data) error(404, 'Not found');
-	return data;
+export const load: PageLoad = ({ params, data }) => {
+	const page = featurePageData(params.slug, texts);
+	if (!page) error(404, 'Not found');
+	return { ...data, ...page };
 };

@@ -1,6 +1,5 @@
 <script lang="ts">
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
-	import AuthorAvatar from './AuthorAvatar.svelte';
 	import TopicPill from './TopicPill.svelte';
 	import type { PostCardData } from './content/cards';
 	import { cardCoverSizes, coverSources } from './cover-sources';
@@ -36,10 +35,8 @@
 		<svelte:element this={`h${headingLevel}`} class="pm-postcard-title">{card.title}</svelte:element
 		>
 		<p>{card.summary}</p>
-		<span class="pm-postcard-read">{card.minutes} minute read</span>
 		<div class="pm-postcard-foot">
-			<AuthorAvatar author={card.author.slug} />
-			<span>{card.author.name}</span>
+			<span>{card.minutes} minute read</span>
 			<ArrowRight aria-hidden="true" />
 		</div>
 	</div>
@@ -123,17 +120,14 @@
 		-webkit-box-orient: vertical;
 		overflow: hidden;
 	}
-	.pm-postcard-read {
-		font-size: 14px;
-		color: var(--pm-faint);
-	}
 	.pm-postcard-foot {
 		display: flex;
 		align-items: center;
 		gap: 10px;
 		margin-top: auto;
 		padding-top: 12px;
-		font-size: 15px;
+		font-size: 14px;
+		color: var(--pm-muted);
 	}
 	.pm-postcard-foot :global(svg) {
 		width: 20px;

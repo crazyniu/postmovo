@@ -38,16 +38,10 @@ export interface PostmovoFeature {
   title: string;
   description: string;
 }
-export interface PostmovoAuthor {
-  slug: string;
-  name: string;
-}
 export interface PostmovoNewsItem {
   slug: string;
-  /** A pen name slug from `postmovoAuthors`; one is picked from the slug when omitted. */
-  author?: string;
   title: string;
-  /** The day it was published. */
+  /** The day it goes out, as YYYY-MM-DD in UTC. An article with a later day waits. */
   date: string;
   /** The day its text last changed, when that is later. */
   updated?: string;
@@ -56,10 +50,8 @@ export interface PostmovoNewsItem {
 }
 export interface PostmovoPost {
   slug: string;
-  /** A pen name slug from `postmovoAuthors`; one is picked from the slug when omitted. */
-  author?: string;
   title: string;
-  /** The day it was published. */
+  /** The day it goes out, as YYYY-MM-DD in UTC. An article with a later day waits. */
   date: string;
   /** The day its text last changed, when that is later. */
   updated?: string;
@@ -87,9 +79,18 @@ export function postmovoTitleWithoutBrand(title: string): string;
 export function postmovoFitTitle(title: string): string;
 export const postmovoAgents: readonly PostmovoAgent[];
 export const postmovoChannels: readonly PostmovoChannel[];
-export const postmovoAuthors: readonly PostmovoAuthor[];
-export function postmovoAuthorFor(item: { slug: string; author?: string }): PostmovoAuthor;
 export const postmovoFeatures: readonly PostmovoFeature[];
+/** The day the site is built for, as YYYY-MM-DD in UTC. */
+export const postmovoSiteDay: string;
+/** The articles that are out on a day, newest first. */
+export function postmovoPublished<Item extends { date: string }>(
+  items: readonly Item[],
+  day?: string,
+): Item[];
+/** Every article, those waiting for their day included. Pages read the lists below. */
+export const postmovoNewsPlan: readonly PostmovoNewsItem[];
+export const postmovoPostPlan: readonly PostmovoPost[];
+/** What is out, newest first. */
 export const postmovoNews: readonly PostmovoNewsItem[];
 export const postmovoPosts: readonly PostmovoPost[];
 export const postmovoTopics: readonly PostmovoTopic[];

@@ -44,7 +44,7 @@ export function renderPostAtomFeed(
   <id>${indexUrl}</id>
   <link href="${indexUrl}" />
   <link href="${indexUrl}.xml" rel="self" type="application/atom+xml" />
-  <author><name>PostMovo team</name></author>
+  <author><name>PostMovo</name></author>
   <updated>${newest.date}T00:00:00Z</updated>
 ${entries}
 </feed>

@@ -34,6 +34,7 @@
         "POSTHOG_PROJECT_ID",
         "POSTHOG_UI_HOST",
         "OPENPOST_RELEASE_VERSION",
+        "POSTMOVO_SITE_DAY",
         "GITHUB_SHA",
         "GITHUB_RUN_ID",
         "CF_PAGES_COMMIT_SHA",

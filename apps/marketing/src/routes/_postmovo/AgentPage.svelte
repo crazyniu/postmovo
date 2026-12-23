@@ -15,7 +15,9 @@
 	import Faq, { type FaqItem } from './Faq.svelte';
 	import HeroStage from './HeroStage.svelte';
 	import PlatformList from './PlatformList.svelte';
+	import RelatedPosts from './RelatedPosts.svelte';
 	import { agentArt } from './art';
+	import type { PostCardData } from './content/cards';
 	import { play, reveal } from './motion';
 	import { pricingLine } from './pricing';
 	import {
@@ -29,7 +31,8 @@
 		type PostmovoAgent
 	} from './site';
 
-	let { agent }: { agent: PostmovoAgent } = $props();
+	let { agent, guides: posts }: { agent: PostmovoAgent; guides: readonly PostCardData[] } =
+		$props();
 
 	// Agents from the same maker share a guide family; others are matched by kind.
 	const families = [
@@ -487,6 +490,8 @@
 			</div>
 		</div>
 	</section>
+
+	<RelatedPosts id="pm-aguides-title" title="Guides from the blog" cards={posts} />
 
 	<section class="pm-sec" aria-labelledby="pm-afaq-title">
 		<div class="pm-wrap">

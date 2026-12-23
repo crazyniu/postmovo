@@ -1,6 +1,5 @@
 // What a post card shows, built on the server because reading time comes from the article body.
 import {
-	postmovoAuthorFor,
 	postmovoNews,
 	postmovoPosts,
 	type PostmovoNewsItem,
@@ -17,8 +16,6 @@ export interface PostCardData {
 	date: string;
 	cover: string;
 	minutes: number;
-	// The pen name the post is published under.
-	author: { slug: string; name: string };
 	// Blog posts carry their category; news items show a plain "News" label.
 	topic?: { slug: string; name: string; color: string };
 }
@@ -32,7 +29,6 @@ export function blogCard(post: PostmovoPost): PostCardData {
 		date: post.date,
 		cover: post.cover,
 		minutes: readMinutes(blogBody(post.slug) ?? []),
-		author: postmovoAuthorFor(post),
 		topic: category && { slug: category.slug, name: category.name, color: category.color }
 	};
 }
@@ -44,8 +40,7 @@ export function newsCard(item: PostmovoNewsItem): PostCardData {
 		summary: item.summary,
 		date: item.date,
 		cover: item.cover,
-		minutes: readMinutes(newsBody(item.slug) ?? []),
-		author: postmovoAuthorFor(item)
+		minutes: readMinutes(newsBody(item.slug) ?? [])
 	};
 }
 

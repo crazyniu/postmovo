@@ -48,10 +48,11 @@ const pages: typeof en = {
 	// One channel's page. A channel with Insights uses `descriptionWithInsights`.
 	channel: {
 		title: 'Programmer sur {name} : {formats} - PostMovo',
+		titleShort: 'Programmer sur {name} gratuitement - PostMovo',
 		description:
 			'Programmez vos {formatsText} sur {name} depuis un seul calendrier et laissez votre agent IA les rédiger. Gratuit jusqu’à {free} canaux.',
 		descriptionWithInsights:
-			'Programmez vos {formatsText} sur {name} depuis un seul calendrier, laissez votre agent IA les rédiger et voyez ce qui a marché dans Statistiques. Gratuit jusqu’à {free} canaux.'
+			'Programmez vos {formatsText} sur {name} avec votre agent IA et voyez ce qui marche. Gratuit jusqu’à {free} canaux.'
 	},
 	// What each channel publishes. `title` stands alone as a label or follows a colon in a heading;
 	// `text` sits inside a sentence after "vos" ("Programmez vos vidéos et Shorts sur YouTube").

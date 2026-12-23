@@ -49,10 +49,11 @@ const pages: typeof en = {
 	// One channel's page. A channel with Insights uses `descriptionWithInsights`.
 	channel: {
 		title: 'Agendador do {name}: {formats} - PostMovo',
+		titleShort: 'Agendador grátis do {name} - PostMovo',
 		description:
 			'Agende {formatsText} no {name} em um só calendário e deixe seu agente de IA criar os rascunhos. Grátis para até {free} canais.',
 		descriptionWithInsights:
-			'Agende {formatsText} no {name} em um só calendário, com rascunhos do seu agente de IA, e veja o que funcionou em Análises. Grátis para até {free} canais.'
+			'Agende {formatsText} no {name} em um só calendário, com seu agente de IA, e veja o que funciona. Grátis para até {free} canais.'
 	},
 	// What each channel publishes. `title` is a label or follows a colon; `text` sits inside a
 	// sentence ("Agende vídeos e Shorts no YouTube em massa"). Reels, Stories, Shorts and Pins keep
