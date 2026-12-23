@@ -185,6 +185,9 @@ func (h *OAuthHandler) authURLProvider(
 			return nil, "", huma.Error400BadRequest(fmt.Sprintf("server_name or instance_url required for %s", input.Platform))
 		}
 		adapter, instanceURL, err := h.getCompatProvider(ctx, input.Platform, input.ServerName, input.InstanceURL)
+		if err == nil { // PostMovo: the return address may have changed since the instance app was registered
+			adapter, instanceURL, err = h.currentCompatProvider(ctx, input.Platform, adapter, instanceURL)
+		}
 		if err != nil {
 			return nil, "", huma.Error400BadRequest(err.Error())
 		}

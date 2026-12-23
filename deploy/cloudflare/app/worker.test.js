@@ -1,7 +1,8 @@
 import { expect, mock, test } from "bun:test";
 
 mock.module("@cloudflare/containers", () => ({ Container: class {}, getContainer: () => {} }));
-const { forwardedRequest, serverEnvironment } = await import("./worker.js");
+const { forwardedRequest, PostmovoApp, serverEnvironment, settingsMark } =
+  await import("./worker.js");
 
 test("a visitor cannot choose the client address or protocol the server trusts", () => {
   const forwarded = forwardedRequest(
@@ -25,4 +26,44 @@ test("only server settings reach the container", () => {
   expect(
     serverEnvironment({ OPENPOST_PORT: "8080", POSTMOVO_PLANS: "on", APP: {}, OTHER: "x" }),
   ).toEqual({ OPENPOST_PORT: "8080", POSTMOVO_PLANS: "on" });
+});
+
+function app(settings, startedWith) {
+  const stored = new Map(startedWith && [["started-with-settings", startedWith]]);
+  const server = new PostmovoApp({}, settings);
+  const calls = [];
+  server.ctx = {
+    storage: {
+      get: async (key) => stored.get(key),
+      put: async (key, value) => stored.set(key, value),
+    },
+    abort: () => calls.push("rebuild"),
+  };
+  server.stop = async () => calls.push("stop");
+  return { server, calls };
+}
+
+test("a server restarts once when its settings changed", async () => {
+  const old = await settingsMark({ OPENPOST_PORT: "8080" });
+  const now = { OPENPOST_PORT: "8080", OPENPOST_PROVIDER_APPS: "[]" };
+  const mark = await settingsMark(now);
+  const { server, calls } = app(now, old);
+  await server.applySettings(mark);
+  expect(calls).toEqual(["stop"]);
+  await server.onStart();
+  await server.applySettings(mark);
+  expect(calls).toEqual(["stop"]);
+});
+
+test("an object that still holds the old settings is rebuilt before the server restarts", async () => {
+  const old = { OPENPOST_PORT: "8080" };
+  const { server, calls } = app(old, await settingsMark(old));
+  await server.applySettings(await settingsMark({ OPENPOST_PORT: "9090" }));
+  expect(calls).toEqual(["rebuild"]);
+});
+
+test("the order of the settings does not matter, and their values are not readable", async () => {
+  const mark = await settingsMark({ OPENPOST_A: "one", OPENPOST_B: "two" });
+  expect(await settingsMark({ OPENPOST_B: "two", OPENPOST_A: "one" })).toBe(mark);
+  expect(mark).toMatch(/^[0-9a-f]{64}$/);
 });
