@@ -555,7 +555,6 @@
 	"auth_register_password_long": "비밀번호는 1,024자를 초과할 수 없습니다",
 	"auth_register_failed": "가입하지 못했습니다",
 	"purchase_choice_heading": "요금제",
-	"purchase_choice_change": "변경",
 	"settings_price_per_month": "/월",
 	"auth_confirm_password": "비밀번호 확인",
 	"auth_register_legal_prefix": "다음에 동의합니다:",
@@ -3346,5 +3345,7 @@
 	"passkey_unsupported": "이 브라우저는 패스키를 지원하지 않습니다. 다른 브라우저나 다른 로그인 방법을 사용하세요.",
 	"passkey_register_cancelled": "패스키 등록이 취소되었습니다. 준비되면 다시 시도하세요.",
 	"passkey_verify_cancelled": "패스키 확인이 취소되었습니다. 준비되면 다시 시도하세요.",
-	"postmovo_publish_approvals": "승인"
+	"postmovo_publish_approvals": "승인",
+	"postmovo_plan_monthly": "월간",
+	"postmovo_plan_yearly": "연간"
 }

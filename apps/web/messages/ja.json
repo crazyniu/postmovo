@@ -555,7 +555,6 @@
 	"auth_register_password_long": "パスワードは1,024文字以内にしてください",
 	"auth_register_failed": "登録に失敗しました",
 	"purchase_choice_heading": "お使いのプラン",
-	"purchase_choice_change": "変更",
 	"settings_price_per_month": "/月",
 	"auth_confirm_password": "パスワードの確認",
 	"auth_register_legal_prefix": "以下に同意します:",
@@ -3346,5 +3345,7 @@
 	"passkey_unsupported": "このブラウザーはパスキーに対応していません。別のブラウザーまたは別のサインイン方法をご利用ください。",
 	"passkey_register_cancelled": "パスキーの登録がキャンセルされました。準備ができたら、もう一度お試しください。",
 	"passkey_verify_cancelled": "パスキーの確認がキャンセルされました。準備ができたら、もう一度お試しください。",
-	"postmovo_publish_approvals": "承認"
+	"postmovo_publish_approvals": "承認",
+	"postmovo_plan_monthly": "月額",
+	"postmovo_plan_yearly": "年額"
 }

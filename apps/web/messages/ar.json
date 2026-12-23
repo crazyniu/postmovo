@@ -573,7 +573,6 @@
 	"auth_register_password_long": "يجب ألا تزيد كلمة المرور على 1,024 حرفًا",
 	"auth_register_failed": "فشل التسجيل",
 	"purchase_choice_heading": "خطتك",
-	"purchase_choice_change": "تغيير",
 	"settings_price_per_month": "/شهريًا",
 	"auth_confirm_password": "تأكيد كلمة المرور",
 	"auth_register_legal_prefix": "أوافق على",
@@ -1636,7 +1635,7 @@
 	"settings_token_scope_api_write_description": "يمكنه قراءة نقاط النهاية المدعومة، وإنشاء المنشورات وتحريرها وجدولتها ونشرها وإعادة محاولة نشرها.",
 	"settings_token_scope_cli": "CLI والأتمتة",
 	"settings_token_scope_cli_description": "لـ PostMovo CLI وCI وcron والبرامج النصية.",
-	"settings_plan_team": "الفريق",
+	"settings_plan_team": "Team",
 	"settings_billing_status_none": "لا يوجد اشتراك",
 	"settings_billing_status_active": "نشط",
 	"settings_billing_status_trialing": "تجريبي",
@@ -3346,5 +3345,7 @@
 	"passkey_unsupported": "هذا المتصفح لا يدعم مفاتيح المرور. استخدم متصفحًا آخر أو طريقة تسجيل دخول أخرى.",
 	"passkey_register_cancelled": "تم إلغاء تسجيل مفتاح المرور. حاول مرة أخرى عندما تكون جاهزًا.",
 	"passkey_verify_cancelled": "تم إلغاء التحقق بمفتاح المرور. حاول مرة أخرى عندما تكون جاهزًا.",
-	"postmovo_publish_approvals": "الموافقات"
+	"postmovo_publish_approvals": "الموافقات",
+	"postmovo_plan_monthly": "شهريًا",
+	"postmovo_plan_yearly": "سنويًا"
 }

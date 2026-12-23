@@ -555,7 +555,6 @@
 	"auth_register_password_long": "Şifre en fazla 1.024 karakter olmalı",
 	"auth_register_failed": "Kayıt başarısız oldu",
 	"purchase_choice_heading": "Planın",
-	"purchase_choice_change": "Değiştir",
 	"settings_price_per_month": "/ay",
 	"auth_confirm_password": "Şifreyi onayla",
 	"auth_register_legal_prefix": "Aşağıdakileri kabul ediyorum:",
@@ -3346,5 +3345,7 @@
 	"passkey_unsupported": "Bu tarayıcı geçiş anahtarlarını desteklemiyor. Başka bir tarayıcı veya oturum açma yöntemi kullanın.",
 	"passkey_register_cancelled": "Geçiş anahtarı kaydı iptal edildi. Hazır olduğunuzda yeniden deneyin.",
 	"passkey_verify_cancelled": "Geçiş anahtarı doğrulaması iptal edildi. Hazır olduğunuzda yeniden deneyin.",
-	"postmovo_publish_approvals": "Onaylar"
+	"postmovo_publish_approvals": "Onaylar",
+	"postmovo_plan_monthly": "Aylık",
+	"postmovo_plan_yearly": "Yıllık"
 }

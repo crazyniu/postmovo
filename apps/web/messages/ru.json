@@ -552,7 +552,6 @@
 	"auth_register_password_long": "Пароль должен содержать не более 1024 символов",
 	"auth_register_failed": "Не удалось зарегистрироваться",
 	"purchase_choice_heading": "Ваш тариф",
-	"purchase_choice_change": "Изменить",
 	"settings_price_per_month": "/мес.",
 	"auth_confirm_password": "Подтверждение пароля",
 	"auth_register_legal_prefix": "Я принимаю",
@@ -3346,5 +3345,7 @@
 	"passkey_unsupported": "Этот браузер не поддерживает passkey. Используйте другой браузер или другой способ входа.",
 	"passkey_register_cancelled": "Регистрация passkey отменена. Попробуйте ещё раз, когда будете готовы.",
 	"passkey_verify_cancelled": "Проверка passkey отменена. Попробуйте ещё раз, когда будете готовы.",
-	"postmovo_publish_approvals": "Согласования"
+	"postmovo_publish_approvals": "Согласования",
+	"postmovo_plan_monthly": "Ежемесячно",
+	"postmovo_plan_yearly": "Ежегодно"
 }

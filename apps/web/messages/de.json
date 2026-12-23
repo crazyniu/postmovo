@@ -555,7 +555,6 @@
 	"auth_register_password_long": "Passwort darf höchstens 1.024 Zeichen lang sein",
 	"auth_register_failed": "Registrierung fehlgeschlagen",
 	"purchase_choice_heading": "Dein Tarif",
-	"purchase_choice_change": "Ändern",
 	"settings_price_per_month": "/Monat",
 	"auth_confirm_password": "Passwort bestätigen",
 	"auth_register_legal_prefix": "Ich stimme den",
@@ -3346,5 +3345,7 @@
 	"passkey_unsupported": "Dieser Browser unterstützt keine Passkeys. Nutze einen anderen Browser oder eine andere Anmeldemethode.",
 	"passkey_register_cancelled": "Die Passkey-Registrierung wurde abgebrochen. Versuche es erneut, wenn du bereit bist.",
 	"passkey_verify_cancelled": "Die Passkey-Prüfung wurde abgebrochen. Versuche es erneut, wenn du bereit bist.",
-	"postmovo_publish_approvals": "Freigaben"
+	"postmovo_publish_approvals": "Freigaben",
+	"postmovo_plan_monthly": "Monatlich",
+	"postmovo_plan_yearly": "Jährlich"
 }
