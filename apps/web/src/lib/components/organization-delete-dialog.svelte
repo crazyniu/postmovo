@@ -1,15 +1,9 @@
 <script lang="ts">
-	import { toUserMessage } from '#lib/errors.ts';
-	import { get } from 'svelte/store';
 	import ReauthDeleteDialog, {
 		type ReauthDeletePreviewSummary
 	} from '#lib/components/reauth-delete-dialog.svelte';
-	import { Button } from '@openpost/ui/components/button';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import { client } from '#lib/api/client.ts';
-	import { organizationQueryKeys, workspaceSettingsQueryKeys } from '@openpost/query-catalog';
-	import { auth } from '#lib/stores/auth.ts';
-	import { queryClient } from '#lib/query/client.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { components } from '#lib/api/types.js';
 
@@ -39,14 +33,11 @@
 		onConfirm
 	}: Props = $props();
 	let deletionPreview = $state<Preview | null>(null);
-	let cancellingCheckouts = $state(false);
 
 	function blockerMessage(blocker: Blocker): string {
 		switch (blocker.code) {
 			case 'active_billing':
 				return m.organization_delete_blocker_active_billing();
-			case 'pending_billing_checkout':
-				return m.organization_delete_blocker_pending_billing_checkout();
 			case 'pending_ownership_transfer':
 				return m.organization_delete_blocker_ownership_transfer();
 			case 'pending_external_writes':
@@ -86,15 +77,9 @@
 	}
 
 	function billingStateLabel(state: string): string {
-		const normalized = state.toLowerCase();
-		if (normalized === 'none') return m.settings_billing_status_none();
-		if (normalized === 'active') return m.settings_billing_status_active();
-		if (normalized === 'trialing') return m.settings_billing_status_trialing();
-		if (normalized === 'past_due') return m.settings_billing_status_past_due();
-		if (normalized === 'canceled' || normalized === 'cancelled') {
-			return m.settings_billing_status_canceled();
-		}
-		return state;
+		return state === 'active'
+			? m.settings_billing_status_active()
+			: m.settings_billing_status_none();
 	}
 
 	async function loadOrganizationPreview(
@@ -118,49 +103,6 @@
 			expectedConfirm: previewResult.data.organization_name
 		};
 	}
-
-	async function cancelPendingCheckouts(actions: {
-		reloadPreview: () => Promise<void>;
-		reportError: (message: string) => void;
-	}) {
-		const targetOrganizationID = organizationID;
-		const actorID = get(auth).user?.id ?? '';
-		const workspaceIDs = (deletionPreview?.workspaces ?? []).map(
-			(workspace) => workspace.workspace_id
-		);
-		if (!targetOrganizationID || !actorID) return;
-		const isSameActor = () => get(auth).user?.id === actorID;
-		const isCurrentDialog = () => isSameActor() && open && organizationID === targetOrganizationID;
-		cancellingCheckouts = true;
-		try {
-			const result = await client.DELETE('/organizations/{id}/billing-checkout-attempts/pending', {
-				params: { path: { id: targetOrganizationID } }
-			});
-			if (result.error) {
-				throw new Error(result.error.detail ?? m.organization_delete_checkout_cancel_failed());
-			}
-			if (!isSameActor()) return;
-			await Promise.all([
-				queryClient.invalidateQueries({
-					queryKey: organizationQueryKeys.auditRoot(targetOrganizationID)
-				}),
-				...workspaceIDs.map((workspaceID) =>
-					queryClient.invalidateQueries({
-						queryKey: workspaceSettingsQueryKeys.setup(workspaceID),
-						exact: true
-					})
-				)
-			]);
-			if (!isCurrentDialog()) return;
-			await actions.reloadPreview();
-		} catch (cause) {
-			if (isCurrentDialog()) {
-				actions.reportError(toUserMessage(cause, m.organization_delete_checkout_cancel_failed()));
-			}
-		} finally {
-			cancellingCheckouts = false;
-		}
-	}
 </script>
 
 <ReauthDeleteDialog
@@ -179,7 +121,6 @@
 	fallbackPreviewError={m.organization_delete_preview_failed()}
 	fallbackDeleteError={m.organization_delete_failed()}
 	contentClass="max-h-[90dvh] overflow-y-auto sm:max-w-xl"
-	externalBusy={cancellingCheckouts}
 	onDelete={(payload) =>
 		onConfirm(organizationID, {
 			confirmName: payload.confirmText,
@@ -259,18 +200,6 @@
 				</section>
 			</div>
 			<InlineNotice tone="warning" message={m.organization_delete_no_recovery()} />
-		{/if}
-	{/snippet}
-	{#snippet extraBlockerActions(actions)}
-		{#if (deletionPreview?.blockers ?? []).some((blocker) => blocker.code === 'pending_billing_checkout')}
-			<Button
-				class="mt-3"
-				variant="outline"
-				size="sm"
-				disabled={actions.busy || cancellingCheckouts}
-				onclick={() => void cancelPendingCheckouts(actions)}
-				>{m.organization_delete_cancel_pending_checkout()}</Button
-			>
 		{/if}
 	{/snippet}
 </ReauthDeleteDialog>

@@ -13,13 +13,11 @@ const (
 	TypeMediaCleanup            = "media_cleanup"
 	TypeStorageDelete           = "storage_delete"
 	TypeFeedbackDelivery        = "deliver_feedback"
-	TypeWaitlistNotification    = "waitlist_notification"
 	TypeYouTubeProfileSweep     = "youtube_profile_sweep"
 	TypeYouTubeProfileAccount   = "youtube_profile_account"
 	TypeAnalyticsSweep          = "analytics_sweep"
 	TypeAnalyticsAccount        = "analytics_account_sync"
 	TypeAnalyticsRendition      = "analytics_rendition_sync"
-	TypeBillingWebhook          = "billing_paddle_webhook"
 	TypeEngagementCommentTriage = "engagement_comment_triage"
 	TypeEngagementSweep         = "engagement_sweep"
 	TypeMessagingSweep          = "messaging_sweep"
@@ -69,10 +67,8 @@ const (
 	ExecuteMediaCleanup          ExecutionKind = "media_cleanup"
 	ExecuteStorageDelete         ExecutionKind = "storage_delete"
 	ExecuteFeedback              ExecutionKind = "feedback"
-	ExecuteWaitlist              ExecutionKind = "waitlist"
 	ExecuteYouTubeProfile        ExecutionKind = "youtube_profile"
 	ExecuteAnalytics             ExecutionKind = "analytics"
-	ExecuteBilling               ExecutionKind = "billing"
 	ExecuteEngagement            ExecutionKind = "engagement"
 	ExecuteMessaging             ExecutionKind = "messaging"
 	ExecuteNotification          ExecutionKind = "notification"
@@ -165,7 +161,6 @@ type Definition struct {
 var definitions = withRuntimePolicy(map[string]Definition{
 	TypeYouTubeProfileSweep:   providerReadDefinition(TypeYouTubeProfileSweep, 5, ExecuteYouTubeProfile, RecoveryRequeue, "YouTube profile refresh failed.", ""),
 	TypeYouTubeProfileAccount: providerReadDefinition(TypeYouTubeProfileAccount, 5, ExecuteYouTubeProfile, RecoveryRequeue, "YouTube profile refresh failed.", ""),
-	TypeWaitlistNotification:  definition(TypeWaitlistNotification, 10, ExecuteWaitlist, FailureDefault, RecoveryRequeue),
 	TypePublishPublication: {
 		Type: TypePublishPublication, DefaultMaxAttempts: 3,
 		Execution: ExecutePublishPublication, Failure: FailurePublish, Recovery: RecoveryReconcilePublication,
@@ -187,7 +182,6 @@ var definitions = withRuntimePolicy(map[string]Definition{
 		"Analytics collection failed. PostMovo will retry when the failure is temporary.", ""),
 	TypeAnalyticsRendition: providerReadDefinition(TypeAnalyticsRendition, 3, ExecuteAnalytics, RecoveryRequeue,
 		"Analytics collection failed. PostMovo will retry when the failure is temporary.", ""),
-	TypeBillingWebhook: definition(TypeBillingWebhook, 8, ExecuteBilling, FailureDefault, RecoveryRequeue),
 	TypeEngagementCommentTriage: {
 		Type: TypeEngagementCommentTriage, DefaultMaxAttempts: 1, Execution: ExecuteEngagement,
 		Failure: FailureDefault, Recovery: RecoveryRequeue, identity: commentTriageIdentity,

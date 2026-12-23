@@ -17,7 +17,6 @@ import (
 type Source string
 
 const (
-	SourceBilling                  Source = "billing"
 	SourceIdentity                 Source = "identity"
 	SourceImpersonation            Source = "impersonation"
 	SourceMCP                      Source = "mcp"
@@ -41,7 +40,6 @@ const (
 type ResourceType string
 
 const (
-	ResourceBilling                       ResourceType = "billing"
 	ResourceDomain                        ResourceType = "domain"
 	ResourceIdentity                      ResourceType = "identity"
 	ResourceIdentityConfiguration         ResourceType = "identity_configuration"
@@ -73,7 +71,6 @@ var identityResourcePrefixes = map[ResourceType]string{
 }
 
 var sourceResourceTypes = map[Source]map[ResourceType]struct{}{
-	SourceBilling:                  {ResourceBilling: {}},
 	SourceIdentity:                 {ResourceProvider: {}, ResourcePolicy: {}, ResourceDomain: {}, ResourceSession: {}, ResourceIdentity: {}, ResourceReauthentication: {}, ResourceIdentityConfiguration: {}, ResourceOrganizationMember: {}},
 	SourceImpersonation:            {ResourceImpersonation: {}},
 	SourceMCP:                      {ResourceMCPToolCall: {}},
@@ -188,7 +185,6 @@ func (s *Service) unionBranches(input Query, limit int) *bun.SelectQuery {
 		{SourceWorkspaceLifecycle, s.workspaceLifecycleBranch},
 		{SourceImpersonation, func(input Query, limit int) *bun.SelectQuery { return s.impersonationBranch(input, limit, false) }},
 		{SourceImpersonation, func(input Query, limit int) *bun.SelectQuery { return s.impersonationBranch(input, limit, true) }},
-		{SourceBilling, s.billingBranch},
 		{SourceMCP, s.mcpBranch},
 		{SourcePublicationLifecycle, s.publicationLifecycleBranch},
 		{SourcePublicationAuthorization, s.publicationAuthorizationBranch},
@@ -315,8 +311,6 @@ func (row auditRow) project() AuditEvent {
 		return projectWorkspaceLifecycle(models.WorkspaceLifecycleAuditEvent{ID: row.ID, OrganizationID: row.OrganizationID, WorkspaceID: row.WorkspaceID, WorkspaceName: row.Name, ActorUserID: row.ActorUserID, Action: row.Action, CreatedAt: row.OccurredAt})
 	case SourceImpersonation:
 		return newEvent(row.ID, SourceImpersonation, row.ActorUserID, row.EffectiveActorUserID, row.Action, ResourceImpersonation, row.Reference, "", ResultSucceeded, nil, row.OccurredAt)
-	case SourceBilling:
-		return projectBilling(models.BillingCheckoutAttempt{CheckoutAttemptID: row.ID, UserID: row.ActorUserID, Status: row.Status, WorkspaceID: row.WorkspaceID, OrganizationID: row.OrganizationID, UpdatedAt: row.OccurredAt})
 	case SourceMCP:
 		return projectMCP(models.MCPToolCall{ID: row.ID, UserID: row.ActorUserID, ToolName: row.Action, WorkspaceID: row.WorkspaceID, Status: row.Status, CreatedAt: row.OccurredAt})
 	case SourcePublicationLifecycle:
@@ -434,29 +428,6 @@ func (s *Service) impersonationBranch(input Query, limit int, consumed bool) *bu
 	}
 	query = applyTimeRange(query, occurredColumn, input)
 	return applySourceCursor(query, occurredColumn, idColumn, SourceImpersonation, input.Cursor)
-}
-
-func (s *Service) billingBranch(input Query, limit int) *bun.SelectQuery {
-	if input.Action != "" && !strings.HasPrefix(input.Action, "billing.checkout.") {
-		return nil
-	}
-	query := auditColumns{occurred: "updated_at", id: "checkout_attempt_id", actor: "user_id", workspace: "workspace_id", organization: "organization_id", status: "status"}.
-		apply(s.db.NewSelect().Model((*models.BillingCheckoutAttempt)(nil)), SourceBilling)
-	query = orderBranch(query, "updated_at", "checkout_attempt_id", limit)
-	if input.OrganizationID != "" {
-		query = query.Where("organization_id = ?", input.OrganizationID)
-	}
-	query = applyWorkspaceFilter(query, "workspace_id", input)
-	query = applyTimeRange(query, "updated_at", input)
-	query = applySourceCursor(query, "updated_at", "checkout_attempt_id", SourceBilling, input.Cursor)
-	if input.Action != "" {
-		query = query.Where("status = ?", strings.TrimPrefix(input.Action, "billing.checkout."))
-	}
-	query = applyStatusResultFilter(query, "status", input.Result)
-	if input.ActorUserID != "" {
-		query = query.Where("user_id = ?", input.ActorUserID)
-	}
-	return query
 }
 
 func (s *Service) mcpBranch(input Query, limit int) *bun.SelectQuery {
@@ -692,12 +663,6 @@ func projectOrganizationLifecycle(row models.OrganizationLifecycleAuditEvent) Au
 
 func projectWorkspaceLifecycle(row models.WorkspaceLifecycleAuditEvent) AuditEvent {
 	event := newEvent(row.ID, SourceWorkspaceLifecycle, row.ActorUserID, "", row.Action, ResourceWorkspace, row.WorkspaceID, row.WorkspaceID, ResultSucceeded, []AuditChangedField{{Field: "name", Previous: row.WorkspaceName}}, row.CreatedAt)
-	event.Resource.OrganizationID = row.OrganizationID
-	return event
-}
-
-func projectBilling(row models.BillingCheckoutAttempt) AuditEvent {
-	event := newEvent(row.CheckoutAttemptID, SourceBilling, row.UserID, "", "billing.checkout."+safeActionPart(row.Status), ResourceBilling, row.CheckoutAttemptID, row.WorkspaceID, resultFromStatus(row.Status), nil, row.UpdatedAt)
 	event.Resource.OrganizationID = row.OrganizationID
 	return event
 }

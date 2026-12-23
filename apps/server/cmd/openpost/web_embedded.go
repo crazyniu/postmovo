@@ -14,10 +14,10 @@ var embeddedWeb embed.FS
 
 func listenAddress(port string) string { return ":" + port }
 
-func RegisterSpaRoutes(e *echo.Echo, publicURL string, managedEdition bool) {
+func RegisterSpaRoutes(e *echo.Echo, publicURL string) {
 	webFS, err := fs.Sub(embeddedWeb, "public")
 	if err != nil {
 		panic(err)
 	}
-	registerSpaRoutesFromFS(e, webFS, publicURL, managedEdition)
+	registerSpaRoutesFromFS(e, webFS, publicURL)
 }

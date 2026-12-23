@@ -51,8 +51,7 @@ characters, then have the trusted proxy add these headers:
 - `X-OpenPost-Proxy-Secret`: the exact shared secret
 
 OpenPost creates the user's personal workspace on first access and uses its
-normal authorization rules after that. This mode is limited to
-`OPENPOST_EDITION=selfhost`.
+normal authorization rules after that.
 
 Treat the OpenPost process as a private upstream. The proxy must remove any
 client-supplied copies of both headers before adding its own, and clients must

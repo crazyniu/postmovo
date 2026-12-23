@@ -19,7 +19,7 @@ import (
 
 func selfHostedConfigWithoutSecrets(t *testing.T) *config.Config {
 	t.Helper()
-	for _, key := range []string{"OPENPOST_EDITION", "OPENPOST_JWT_SECRET", "JWT_SECRET", "OPENPOST_ENCRYPTION_KEY", "ENCRYPTION_KEY", "OPENPOST_MEDIA_SIGNING_KEY", "OPENPOST_ENCRYPTION_KEY_ID"} {
+	for _, key := range []string{"OPENPOST_JWT_SECRET", "JWT_SECRET", "OPENPOST_ENCRYPTION_KEY", "ENCRYPTION_KEY", "OPENPOST_MEDIA_SIGNING_KEY", "OPENPOST_ENCRYPTION_KEY_ID"} {
 		t.Setenv(key, "")
 		t.Setenv(key+"_FILE", "")
 	}

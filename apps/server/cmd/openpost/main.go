@@ -50,7 +50,6 @@ import (
 	analyticsservice "github.com/openpost/backend/internal/services/analytics"
 	"github.com/openpost/backend/internal/services/apitokens"
 	"github.com/openpost/backend/internal/services/auth"
-	"github.com/openpost/backend/internal/services/billing"
 	"github.com/openpost/backend/internal/services/botingress"
 	cliauth "github.com/openpost/backend/internal/services/cli_auth"
 	"github.com/openpost/backend/internal/services/contentfreshness"
@@ -105,7 +104,6 @@ import (
 	"github.com/openpost/backend/internal/services/trackedlinks"
 	"github.com/openpost/backend/internal/services/usage"
 	"github.com/openpost/backend/internal/services/videoprocessing"
-	"github.com/openpost/backend/internal/services/waitlist"
 	"github.com/openpost/backend/internal/services/workflows"
 	"github.com/openpost/backend/internal/services/workspaceteam"
 	"github.com/openpost/backend/internal/services/workspacewebhooks"
@@ -156,7 +154,7 @@ func main() {
 	}
 
 	cfg := config.Load()
-	cfg.BundledPostgres = cfg.Edition != config.EditionCloud && strings.TrimSpace(cfg.DatabaseURL) == "" && bundledpg.Available()
+	cfg.BundledPostgres = strings.TrimSpace(cfg.DatabaseURL) == "" && bundledpg.Available()
 	// The diagnostics reporter resolves its decision from environment
 	// configuration only, so startup failures (database initialization,
 	// migrations) can report without the application database. Reporting
@@ -232,7 +230,7 @@ func main() {
 		BrowserEndpoint: cfg.PostHogBrowserHost,
 		UIHost:          cfg.PostHogUIHost,
 		Environment:     cfg.TelemetryEnvironment,
-		Edition:         cfg.Edition,
+		Edition:         config.Edition,
 		Version:         version,
 		Revision:        runningBuildRevision(),
 
@@ -244,7 +242,7 @@ func main() {
 	readiness := apiroutes.NewReadiness()
 	e := echo.New()
 	apimiddleware.UseTrustedProxies(e, cfg.TrustedProxyCIDRs)
-	linkConfig := trackedlinks.Config{SharedHost: cfg.LinkSharedHost, CNAME: cfg.LinkCNAME, Hosted: cfg.Edition == config.EditionCloud}
+	linkConfig := trackedlinks.Config{SharedHost: cfg.LinkSharedHost, CNAME: cfg.LinkCNAME}
 	if command.role.runsWeb() {
 		closeLinks, linkErr := trackedlinks.RegisterRedirects(e, db, linkConfig, cfg.LinkCountryDB, cfg.PublicURL, cfg.FrontendURL, cfg.UploadURL, cfg.MediaURL, cfg.PostmovoMCPURL)
 		if linkErr != nil {
@@ -331,8 +329,6 @@ func main() {
 		PublicURL:                    cfg.PublicURL,
 		RegistrationsDisabled:        cfg.DisableRegistrations,
 		RegistrationsClosedByDefault: cfg.RegistrationsClosedByDefault(),
-		RequireExplicitSignup:        cfg.Edition == config.EditionCloud,
-		WaitlistEnabled:              cfg.HostedWaitlistEnabled,
 		Environment: identity.EnvironmentProviderConfig{
 			Issuer:            cfg.OIDCIssuer,
 			ClientID:          cfg.OIDCClientID,
@@ -356,27 +352,7 @@ func main() {
 	}
 	apiTokenService := apitokens.NewService(db)
 	sessionService := sessions.NewService(db)
-	waitlistService := waitlist.NewService(db, cfg.BillingDiscordWebhookURL)
-	waitlistService.SetTelemetry(telemetryRecorder)
-	billingService := billing.NewService(db, cfg.PaddleWebhookSecret, billing.PaddleConfig{
-		APIKey:               cfg.PaddleAPIKey,
-		APIBaseURL:           cfg.PaddleAPIBaseURL,
-		Environment:          cfg.PaddleEnvironment,
-		ClientToken:          cfg.PaddleClientToken,
-		AppURL:               cfg.FrontendURL,
-		ReturnURL:            cfg.PaddleCheckoutReturnURL,
-		DiscordWebhookURL:    cfg.BillingDiscordWebhookURL,
-		PurchaseChoiceSecret: cfg.JWTSecret,
-		Plans: billing.DefaultPlanCatalog(
-			billing.PaddlePriceIDs{Monthly: cfg.PaddleFounderMonthlyPriceID, Annual: cfg.PaddleFounderAnnualPriceID},
-			billing.PaddlePriceIDs{Monthly: cfg.PaddleTeamMonthlyPriceID, Annual: cfg.PaddleTeamAnnualPriceID},
-			billing.PaddlePriceIDs{Monthly: cfg.PaddleAgencyMonthlyPriceID, Annual: cfg.PaddleAgencyAnnualPriceID},
-		),
-	})
 	entitlementService := entitlements.Service(entitlements.NewSelfHostedService())
-	if cfg.Edition == config.EditionCloud {
-		entitlementService = entitlements.NewSubscriptionService(db, entitlements.NewCloudBootstrapService())
-	}
 	// PostMovo fork: an instance that sells plans checks limits against them.
 	if cfg.PostmovoPlans {
 		entitlementService = postmovoplans.NewService(db)
@@ -485,16 +461,7 @@ func main() {
 		publishSvc.SetProvider(capabilities.ProviderTelegram, telegramConnectionService)
 		break
 	}
-	providerEnvironment := providerreadiness.ProviderEnvironmentDevelopment
-	defaultProviderControl := providerreadiness.RuntimeControlStateEnabled
-	managedProviderProduction := cfg.Edition == config.EditionCloud
-	enforceProviderCertification := managedProviderProduction && cfg.ProviderCertificationEnforced
-	if managedProviderProduction {
-		providerEnvironment = providerreadiness.ProviderEnvironmentProduction
-	}
-	if enforceProviderCertification {
-		defaultProviderControl = providerreadiness.RuntimeControlStateUnknown
-	}
+	const providerEnvironment = providerreadiness.ProviderEnvironmentDevelopment
 	providerConfigurationCatalog, err := providerreadiness.NewConfigurationCatalog(
 		providerreadiness.RuntimeApps(dynamicMastodonApps, providerreadiness.ConfigurationSourceDynamic, providerEnvironment),
 		providerreadiness.OperatorRuntimeApps(cfg.ProviderApps, providerEnvironment),
@@ -507,12 +474,10 @@ func main() {
 		providerreadiness.ServiceOptions{
 			ZernioKeyFingerprint:         cfg.Zernio.Fingerprint(),
 			Configurations:               providerConfigurationCatalog,
-			ManagedProduction:            managedProviderProduction,
-			EnforceCertification:         enforceProviderCertification,
 			CurrentRevision:              runningBuildRevision(),
 			DisabledProviders:            cfg.DisabledProviders,
 			DynamicRegistrationProviders: []string{capabilities.ProviderMastodon, capabilities.ProviderPixelfed},
-			DefaultControl:               defaultProviderControl,
+			DefaultControl:               providerreadiness.RuntimeControlStateEnabled,
 		},
 	)
 	if telegramConnectionService != nil {
@@ -578,14 +543,14 @@ func main() {
 		log.Printf("Loaded connector installation %s: %s", entry.InstallationID, entry.Status)
 	}
 	publishSvc.SetConnectorRegistry(connectorRegistry, connectorStore)
-	if cfg.Edition == config.EditionCloud {
+	if cfg.XMonthlyBudgetMicrousd > 0 {
 		if _, xEnabled := providers[usage.ProviderX]; xEnabled {
 			if err := usageService.SetProviderCostPolicy(oauth2messaging.AddPricing(usage.NewXProviderCostPolicy(
 				cfg.XMonthlyBudgetMicrousd,
 				cfg.XPostCreateCostMicrousd,
 				cfg.XPostCreateWithURLCostMicrousd,
 			), xMessagingConfig.MonthlyBudgetMicrousd)); err != nil {
-				fatalfWithDiagnostics(diagnosticsReporter, "hosted X provider cost configuration is invalid: %v", err)
+				fatalfWithDiagnostics(diagnosticsReporter, "X provider cost configuration is invalid: %v", err)
 			}
 			now := time.Now().UTC()
 			if err := usageService.ReconcileProviderCosts(context.Background(), now); err != nil {
@@ -635,7 +600,7 @@ func main() {
 	postDeleteService := postmovopostdelete.New(db, tokenManager)
 	engagementService.SetXDailyReadBudget(cfg.XEngagementDailyReadBudget)
 	messagingService := messagingservice.NewService(db, tokenManager, notificationService)
-	if cfg.Edition != config.EditionCloud && xMessagingConfig.MonthlyBudgetMicrousd > 0 {
+	if cfg.XMonthlyBudgetMicrousd <= 0 && xMessagingConfig.MonthlyBudgetMicrousd > 0 {
 		if err := usageService.SetProviderCostPolicy(oauth2messaging.AddPricing(usage.ProviderCostPolicy{}, xMessagingConfig.MonthlyBudgetMicrousd)); err != nil {
 			fatalfWithDiagnostics(diagnosticsReporter, "X messaging cost policy is invalid: %v", err)
 		}
@@ -887,7 +852,6 @@ func main() {
 	engagementService.SetFeatureGate(features)
 	growthService.SetFeatureGate(features)
 
-	linkConfig.Plans = entitlementService
 	linkConfig.StopSharedIssuance = cfg.LinkStopIssuance
 	publicationDeps := apiroutes.RouteDeps{
 		PublicationPreflight: publicationpreflight.New(db, decisionGenerator, cfg.EffectiveDecisionModel()),
@@ -925,8 +889,8 @@ func main() {
 			TrackedLinks: linkConfig,
 			Publisher:    publishSvc, Tokens: tokenManager, Storage: storage,
 			Workflows: workflowService, Feedback: feedbackService, Analytics: analyticsService,
-			YouTubeProfile: youtubeProfileService, Billing: billingService, Waitlist: waitlistService,
-			BotIngress: botIngressService, Engagement: engagementService, Messaging: messagingService,
+			YouTubeProfile: youtubeProfileService,
+			BotIngress:     botIngressService, Engagement: engagementService, Messaging: messagingService,
 			Notifications: notificationService, OrganizationOwnership: organizationOwnershipService,
 			Reposts: repostService, Video: videoProcessingService, Growth: growthService,
 			PublicationBuilder: publicationBuilderApplication,
@@ -1005,10 +969,6 @@ func main() {
 
 		mediaHandler.RegisterLegacyRoutes(e)
 		profileHandler.RegisterLegacyRoutes(e)
-		billingHandler := handlers.NewBillingHandler(billingService, db, authenticator)
-		billingHandler.SetUsage(usageService)
-		billingHandler.SetTelemetry(telemetryRecorder)
-		billingHandler.RegisterRoutes(e)
 		// PostMovo fork: customers buy the plans through Paddle once its keys
 		// are set. The entitlement service is the plan service only then.
 		sellablePlans, _ := entitlementService.(*postmovoplans.Service)
@@ -1059,14 +1019,9 @@ func main() {
 		mcpOAuthHandler.SetIdentityService(identityService)
 		mcpOAuthHandler.SetExternalApplicationService(externalApplicationService)
 		mcpOAuthHandler.RegisterEchoRoutes(e)
-		var registrationWaitlist *waitlist.Service
-		if cfg.HostedWaitlistEnabled {
-			registrationWaitlist = waitlistService
-		}
 		apiroutes.RegisterHumaRoutes(api, apiroutes.RouteDeps{
 			PublicationHandlers:       publicationHandlers,
 			AccountFeatures:           features,
-			WaitlistService:           registrationWaitlist,
 			DB:                        db,
 			WorkflowService:           workflowService,
 			Readiness:                 readiness,
@@ -1078,7 +1033,6 @@ func main() {
 			MCPOAuthService:           mcpOAuthService,
 			ExternalApps:              externalApplicationService,
 			ExternalWebhooks:          externalWebhookService,
-			BillingService:            billingService,
 			PlansHandler:              plansHandler,
 			BotIngressService:         botIngressService,
 			TelegramService:           telegramConnectionService,
@@ -1103,7 +1057,6 @@ func main() {
 			EmailVerificationService:  emailVerificationService,
 			EmailChangeService:        emailChangeService,
 			EmailVerificationRequired: cfg.EmailVerificationRequired,
-			PurchaseChoiceRequired:    cfg.Edition == config.EditionCloud,
 			AdminOnlyFeatures:         cfg.EffectiveAdminOnlyFeatures(),
 			AccountPolicy: handlers.AccountPolicy{
 				Required:       cfg.LegalAcceptanceRequired,
@@ -1142,7 +1095,7 @@ func main() {
 			OrganizationOwnershipService: organizationOwnershipService,
 			AppVersion:                   version,
 			AppRevision:                  runningBuildRevision(),
-			Edition:                      cfg.Edition,
+			Edition:                      config.Edition,
 			Zernio:                       cfg.Zernio,
 			NetworkReview:                cfg.PostmovoNetworkReview,
 			Telemetry:                    telemetryRecorder,
@@ -1152,13 +1105,12 @@ func main() {
 			TemplateRenderer:             templateRenderer,
 			PublicMediaVerifier:          publicMediaVerifier,
 			ProfileHandler:               profileHandler,
-			BillingHandler:               billingHandler,
 			MCPOAuthHandler:              mcpOAuthHandler,
 			MCPHandler:                   mcpHandler,
 		})
 		apiroutes.FinalizeOpenAPIContract(api)
 
-		RegisterSpaRoutes(e, cfg.PublicURL, cfg.Edition == config.EditionCloud)
+		RegisterSpaRoutes(e, cfg.PublicURL)
 	}
 
 	workerCtx, cancelWorker := context.WithCancel(context.Background())
@@ -1240,7 +1192,7 @@ func runCheckConfigCommand(cfg *config.Config, diagnosticsReporter *diagnostics.
 	}
 	if err := json.NewEncoder(os.Stdout).Encode(map[string]string{
 		"status":          "ok",
-		"edition":         cfg.Edition,
+		"edition":         config.Edition,
 		"database_driver": databaseDriver,
 		"storage_driver":  cfg.StorageDriver,
 	}); err != nil {
@@ -1314,7 +1266,7 @@ func prepareApplicationDatabase(ctx context.Context, db *bun.DB, cfg *config.Con
 	if err := migrateApplicationDatabase(ctx, db, role); err != nil {
 		return err
 	}
-	if needsSecrets && cfg.Edition != config.EditionCloud {
+	if needsSecrets {
 		return settleInstanceSecrets(ctx, db, cfg, secrets, instanceDataDir(cfg.MediaPath))
 	}
 	return nil

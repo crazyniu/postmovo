@@ -4,8 +4,6 @@ import {
   accountMutationCachePlan,
   accountCatalogQueryKeys,
   authQueryKeys,
-  billingMutationCachePlan,
-  billingQueryKeys,
   developerQueryKeys,
   emailChangeCachePlan,
   featureQueryKeys,
@@ -40,7 +38,7 @@ describe("mutation cache plans", () => {
     const bootstrap = openPostBootstrapQueryKeys.app("workspace-1");
     const workspaces = openPostBootstrapQueryKeys.workspaces();
     const organizations = organizationQueryKeys.all();
-    const unrelated = billingQueryKeys.status("workspace-1");
+    const unrelated = workspaceSettingsQueryKeys.setup("workspace-1");
     seed(client, bootstrap, workspaces, organizations, unrelated);
 
     await applyPlan(client, workspaceCreationCachePlan());
@@ -89,33 +87,7 @@ describe("mutation cache plans", () => {
     });
   });
 
-  it("invalidates billing projections across cached Workspaces and the captured organization", async () => {
-    const client = new QueryClient();
-    const billingOne = billingQueryKeys.status("workspace-1");
-    const billingTwo = billingQueryKeys.status("workspace-2");
-    const features = featureQueryKeys.accountStates("workspace-2", ["account-1"]);
-    const setup = workspaceSettingsQueryKeys.setup("workspace-3");
-    const organizationAudit = organizationQueryKeys.audit("organization-1", { limit: 20 });
-    const otherOrganizationAudit = organizationQueryKeys.audit("organization-2", { limit: 20 });
-    seed(
-      client,
-      billingOne,
-      billingTwo,
-      features,
-      setup,
-      organizationAudit,
-      otherOrganizationAudit,
-    );
-
-    await applyPlan(client, billingMutationCachePlan("organization-1"));
-
-    for (const queryKey of [billingOne, billingTwo, features, setup, organizationAudit]) {
-      expectInvalidated(client, queryKey);
-    }
-    expect(client.getQueryState(otherOrganizationAudit)?.isInvalidated).toBe(false);
-  });
-
-  it("invalidates the organization identity graph and every cached billing status", async () => {
+  it("invalidates the organization identity graph", async () => {
     const client = new QueryClient();
     const organizationTeam = organizationQueryKeys.team("organization-1");
     const otherOrganizationTeam = organizationQueryKeys.team("organization-2");
@@ -123,8 +95,6 @@ describe("mutation cache plans", () => {
     const identities = authQueryKeys.oidcIdentities();
     const sessions = authQueryKeys.sessions();
     const activity = developerQueryKeys.mcpActivity(50);
-    const billingOne = billingQueryKeys.status("workspace-1");
-    const billingTwo = billingQueryKeys.status("workspace-2");
     seed(
       client,
       organizationTeam,
@@ -133,21 +103,11 @@ describe("mutation cache plans", () => {
       identities,
       sessions,
       activity,
-      billingOne,
-      billingTwo,
     );
 
     await applyPlan(client, organizationIdentityMutationCachePlan("organization-1"));
 
-    for (const queryKey of [
-      organizationTeam,
-      linkableProviders,
-      identities,
-      sessions,
-      activity,
-      billingOne,
-      billingTwo,
-    ]) {
+    for (const queryKey of [organizationTeam, linkableProviders, identities, sessions, activity]) {
       expectInvalidated(client, queryKey);
     }
     expect(client.getQueryState(otherOrganizationTeam)?.isInvalidated).toBe(false);

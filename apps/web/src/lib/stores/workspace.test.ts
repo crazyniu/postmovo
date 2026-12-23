@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { client, type Workspace } from '#lib/api/client.ts';
 import {
-	billingQueryKeys,
 	developerQueryKeys,
 	openPostBootstrapQueryKeys,
 	openPostQueryKeys
@@ -343,9 +342,6 @@ describe('workspace settings state', () => {
 		const context = new WorkspaceContext(true);
 		context.workspaces = [workspaceA, workspaceB];
 		queryClient.setQueryData(openPostQueryKeys.accounts(workspaceB.id), [{ id: 'account-b' }]);
-		queryClient.setQueryData(billingQueryKeys.status(workspaceB.id), {
-			workspace_id: workspaceB.id
-		});
 
 		await context.setWorkspace(workspaceA);
 		expect(context.settingsReady).toBe(true);
@@ -361,7 +357,6 @@ describe('workspace settings state', () => {
 		expect(context.settingsLoading).toBe(false);
 		expect(context.settingsReady).toBe(true);
 		expect(queryClient.getQueryData(openPostQueryKeys.accounts(workspaceB.id))).toBeUndefined();
-		expect(queryClient.getQueryData(billingQueryKeys.status(workspaceB.id))).toBeUndefined();
 		expect(mocks.patch).not.toHaveBeenCalled();
 	});
 
@@ -506,9 +501,6 @@ describe('workspace settings state', () => {
 			context.workspaces = [workspace];
 			queryClient.setQueryData(developerQueryKeys.apiTokens(), [{ id: 'token-1' }]);
 			queryClient.setQueryData(developerQueryKeys.mcpActivity(8), [{ id: 'call-1' }]);
-			queryClient.setQueryData(billingQueryKeys.status(workspaceB.id), {
-				workspace_id: workspaceB.id
-			});
 
 			if (remove === 'workspace') {
 				await context.deleteWorkspace(workspace.id, {
@@ -526,11 +518,6 @@ describe('workspace settings state', () => {
 			expect(queryClient.getQueryState(developerQueryKeys.mcpActivity(8))?.isInvalidated).toBe(
 				true
 			);
-			if (remove === 'workspace') {
-				expect(
-					queryClient.getQueryState(billingQueryKeys.status(workspaceB.id))?.isInvalidated
-				).toBe(true);
-			}
 		}
 	});
 

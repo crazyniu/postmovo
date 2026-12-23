@@ -1033,6 +1033,18 @@
       "duration": "Until site data is cleared.",
       "necessity": "functional",
       "source_refs": ["apps/web/src/lib/postmovo/emoji/emoji-data.ts"]
+    },
+    {
+      "id": "local-calendar-range",
+      "technology": "localStorage",
+      "owner": "PostMovo Publish",
+      "identifier_kind": "exact",
+      "identifier": "postmovo.calendar.range",
+      "purpose": "Remembers whether the calendar shows a month, a week or a day.",
+      "scope": "Application origin and browser profile.",
+      "duration": "Until site data is cleared.",
+      "necessity": "functional",
+      "source_refs": ["apps/web/src/lib/postmovo/publish/publish-calendar.svelte"]
     }
   ]
 }

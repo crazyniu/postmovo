@@ -322,9 +322,9 @@ type channelRow struct {
 	Platform string `bun:"platform"`
 }
 
-func (s *Service) channels(ctx context.Context, organizationID string) ([]channelRow, error) {
+func channelsWithDB(ctx context.Context, db bun.IDB, organizationID string) ([]channelRow, error) {
 	var rows []channelRow
-	err := s.db.NewSelect().
+	err := db.NewSelect().
 		TableExpr("social_accounts AS account").
 		ColumnExpr("account.id, account.platform").
 		Join("JOIN workspaces AS workspace ON workspace.id = account.workspace_id").
@@ -343,7 +343,7 @@ func (s *Service) channels(ctx context.Context, organizationID string) ([]channe
 // past the plan's count, oldest kept first. A locked channel stays connected
 // and keeps its posts, but nothing publishes to it.
 func (s *Service) Channels(ctx context.Context, standing Standing) (connected int, locked []string, err error) {
-	rows, err := s.channels(ctx, standing.OrganizationID)
+	rows, err := channelsWithDB(ctx, s.db, standing.OrganizationID)
 	if err != nil {
 		return 0, nil, err
 	}
@@ -412,6 +412,11 @@ func (s *Service) CheckNetwork(ctx context.Context, workspaceID, platform string
 // Check answers upstream's limit checks from the plan: connected channels,
 // team members and workspaces. Every other limit is open.
 func (s *Service) Check(ctx context.Context, req entitlements.Request) (entitlements.Decision, error) {
+	return s.CheckWithDB(ctx, s.db, req)
+}
+
+// CheckWithDB is Check through the caller's transaction.
+func (s *Service) CheckWithDB(ctx context.Context, db bun.IDB, req entitlements.Request) (entitlements.Decision, error) {
 	decision := entitlements.Decision{Allowed: true, Current: req.Current, Amount: req.Amount}
 	if req.Amount <= 0 {
 		decision.Allowed = false
@@ -423,7 +428,7 @@ func (s *Service) Check(ctx context.Context, req entitlements.Request) (entitlem
 		decision.Unlimited = true
 		return decision, nil
 	}
-	organizationID, err := s.organizationOfRequest(ctx, req)
+	organizationID, err := organizationOfRequest(ctx, db, req)
 	if err != nil {
 		return entitlements.Decision{}, err
 	}
@@ -431,7 +436,7 @@ func (s *Service) Check(ctx context.Context, req entitlements.Request) (entitlem
 		decision.Unlimited = true
 		return decision, nil
 	}
-	standing, err := s.Standing(ctx, organizationID)
+	standing, err := s.standingWithDB(ctx, db, organizationID)
 	if err != nil {
 		return entitlements.Decision{}, err
 	}
@@ -443,7 +448,7 @@ func (s *Service) Check(ctx context.Context, req entitlements.Request) (entitlem
 		limit = standing.Limits.Channels
 		reason = fmt.Sprintf("Your plan connects %d channels. Start the free trial or upgrade to connect more.", limit)
 		// Channels count across the organization, not one workspace.
-		rows, err := s.channels(ctx, organizationID)
+		rows, err := channelsWithDB(ctx, db, organizationID)
 		if err != nil {
 			return entitlements.Decision{}, err
 		}
@@ -453,24 +458,23 @@ func (s *Service) Check(ctx context.Context, req entitlements.Request) (entitlem
 		decision.Unlimited = true
 		return decision, nil
 	}
-	decision.Limit = limit
-	if decision.Current+req.Amount > limit {
-		decision.Allowed = false
-		decision.Reason = reason
-	}
+	// The team counts its seats itself, so the reason also comes with a
+	// request that still fits.
+	decision.Limit, decision.Reason = limit, reason
+	decision.Allowed = decision.Current+req.Amount <= limit
 	return decision, nil
 }
 
 // organizationOfRequest names the organization a limit check is about, or
 // nothing when the request has no organization to hold a plan.
-func (s *Service) organizationOfRequest(ctx context.Context, req entitlements.Request) (string, error) {
+func organizationOfRequest(ctx context.Context, db bun.IDB, req entitlements.Request) (string, error) {
 	if organizationID := strings.TrimSpace(req.OrganizationID); organizationID != "" {
 		return organizationID, nil
 	}
 	if strings.TrimSpace(req.WorkspaceID) == "" {
 		return "", nil
 	}
-	organizationID, err := s.OrganizationOfWorkspace(ctx, req.WorkspaceID)
+	organizationID, err := organizationOfWorkspaceWithDB(ctx, db, req.WorkspaceID)
 	if errors.Is(err, ErrNoOrganization) || errors.Is(err, sql.ErrNoRows) {
 		return "", nil
 	}

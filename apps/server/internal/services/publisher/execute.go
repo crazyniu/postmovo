@@ -49,7 +49,6 @@ func (s *Service) executePlan(ctx context.Context, plan *deliveryPlan) error {
 	}
 	publication, rendition := plan.publication, plan.rendition
 	parentExternalID, rootExternalID, rootExternalURL := "", "", ""
-	var lastOperationID string
 	for i := range plan.segments {
 		segment := &plan.segments[i]
 		if segment.published() {
@@ -75,7 +74,7 @@ func (s *Service) executePlan(ctx context.Context, plan *deliveryPlan) error {
 			if err := s.completeSegments(ctx, rendition.ID, []string{segment.id}, externalID, externalURL, rootExternalID == ""); err != nil {
 				return err
 			}
-			s.recordPublishedPost(ctx, publication.WorkspaceID, scope.operationID)
+			s.recordPublishedPost(ctx, publication.WorkspaceID)
 			s.recordPublicationLifecycleEvent(ctx, publication.WorkspaceID, publication.ID, rendition.ID, lifecycle.EventPublished, lifecycle.StatusSucceeded, "rendition segment published", map[string]any{
 				"platform":     rendition.Platform,
 				"segment_id":   segment.id,
@@ -88,9 +87,8 @@ func (s *Service) executePlan(ctx context.Context, plan *deliveryPlan) error {
 			rootExternalID, rootExternalURL = externalID, externalURL
 		}
 		parentExternalID = externalID
-		lastOperationID = scope.operationID
 	}
-	return s.finishRendition(ctx, plan, rootExternalID, rootExternalURL, lastOperationID)
+	return s.finishRendition(ctx, plan, rootExternalID, rootExternalURL)
 }
 
 // threadDelivery is one post of a thread sent in a single provider call.
@@ -135,7 +133,7 @@ func (s *Service) executeThreadPlan(ctx context.Context, plan *deliveryPlan, pro
 	if err := s.completeSegments(ctx, rendition.ID, segmentIDs, externalID, externalURL, true); err != nil {
 		return err
 	}
-	s.recordPublishedPost(ctx, publication.WorkspaceID, scope.operationID)
+	s.recordPublishedPost(ctx, publication.WorkspaceID)
 	for _, segment := range plan.segments {
 		s.recordPublicationLifecycleEvent(ctx, publication.WorkspaceID, publication.ID, rendition.ID, lifecycle.EventPublished, lifecycle.StatusSucceeded, "rendition segment published", map[string]any{
 			"platform":     rendition.Platform,
@@ -145,11 +143,11 @@ func (s *Service) executeThreadPlan(ctx context.Context, plan *deliveryPlan, pro
 			"external_url": externalURL,
 		})
 	}
-	return s.finishRendition(ctx, plan, externalID, externalURL, scope.operationID)
+	return s.finishRendition(ctx, plan, externalID, externalURL)
 }
 
 // finishRendition records the published rendition and starts its follow-ups.
-func (s *Service) finishRendition(ctx context.Context, plan *deliveryPlan, rootExternalID, rootExternalURL, lastOperationID string) error {
+func (s *Service) finishRendition(ctx context.Context, plan *deliveryPlan, rootExternalID, rootExternalURL string) error {
 	publication, rendition := plan.publication, plan.rendition
 	publishedAt := time.Now().UTC()
 	if err := s.completeRendition(ctx, publication, rendition, rootExternalID, rootExternalURL, publishedAt); err != nil {
@@ -157,7 +155,7 @@ func (s *Service) finishRendition(ctx context.Context, plan *deliveryPlan, rootE
 	}
 	var properties map[string]any
 	if plan.legacy {
-		s.recordPublishedPost(ctx, publication.WorkspaceID, lastOperationID)
+		s.recordPublishedPost(ctx, publication.WorkspaceID)
 	} else {
 		properties = map[string]any{"segment_count": len(plan.segments)}
 	}

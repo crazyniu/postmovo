@@ -21,7 +21,7 @@ type registeredOperation struct {
 func TestRESTScopeCatalogMatchesRegisteredHumaOperations(t *testing.T) {
 	e := echo.New()
 	humaAPI := humaecho.NewV4WithGroup(e, e.Group("/api/v1"), OpenAPIConfig("1.0.0"))
-	RegisterHumaRoutes(humaAPI, RouteDeps{Edition: config.EditionSelfHost})
+	RegisterHumaRoutes(humaAPI, RouteDeps{Edition: config.Edition})
 
 	raw, err := json.Marshal(humaAPI.OpenAPI())
 	require.NoError(t, err)

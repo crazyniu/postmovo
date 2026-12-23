@@ -6,7 +6,6 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/openpost/backend/internal/legalpolicy"
 	"github.com/openpost/backend/internal/platform"
 	"github.com/stretchr/testify/require"
 )
@@ -27,7 +26,6 @@ var configTestEnvKeys = []string{
 	"OPENPOST_PROXY_AUTH_WORKSPACE_NAME",
 	"OPENPOST_OAUTH_DYNAMIC_REGISTRATION_ENABLED",
 	"OPENPOST_MCP_MODE",
-	"OPENPOST_EDITION",
 	"OPENPOST_DATABASE_URL",
 	"DATABASE_URL",
 	"OPENPOST_JWT_SECRET",
@@ -195,13 +193,6 @@ func TestUploadURLDefaultsToThePublicURLAndMustBeAnOrigin(t *testing.T) {
 	}
 }
 
-func TestManagedEditionRejectsAllowedPrivateNetworks(t *testing.T) {
-	cfg := &Config{Edition: EditionCloud, AllowedPrivateCIDRs: []string{"10.7.7.0/24"}}
-
-	err := cfg.ValidateManagedSettings()
-	require.ErrorContains(t, err, "allowed private networks are limited to self-hosted deployments")
-}
-
 func TestTikTokPostingModesLoadIndependentlyAndKeepOneEnabled(t *testing.T) {
 	t.Setenv("OPENPOST_DISABLE_TIKTOK_INBOX_UPLOAD", "true")
 	cfg := Load()
@@ -284,7 +275,7 @@ func TestEncryptionKeyringFilesFailClosedWhenUnreadableOrEmpty(t *testing.T) {
 	}
 }
 
-func TestLoadSupportsHostedAndSelfHostedProviderBotContracts(t *testing.T) {
+func TestLoadSupportsProviderBotContracts(t *testing.T) {
 	t.Setenv("OPENPOST_APP_URL", "https://app.postmovo.com")
 	t.Setenv("OPENPOST_PROVIDER_APPS", `[
 		{"provider":"pinterest","client_id":"pin-client","client_secret":"pin-secret"},
@@ -292,7 +283,6 @@ func TestLoadSupportsHostedAndSelfHostedProviderBotContracts(t *testing.T) {
 		{"provider":"discord","connection_mode":"bot","client_id":"discord-app","client_secret":"discord-secret","bot_token":"discord-token"}
 	]`)
 
-	t.Setenv("OPENPOST_EDITION", EditionSelfHost)
 	cfg := Load()
 
 	require.Len(t, cfg.ProviderApps, 16)
@@ -316,81 +306,13 @@ func TestLoadSupportsHostedAndSelfHostedProviderBotContracts(t *testing.T) {
 	require.Equal(t, "https://app.postmovo.com/api/v1/accounts/discord/callback", cfg.ProviderApps[15].RedirectURI)
 }
 
-func TestLoadReadsBillingDiscordWebhookFromFile(t *testing.T) {
-	t.Setenv("OPENPOST_DATABASE_URL", "postgres://openpost@localhost/openpost")
-	t.Setenv("OPENPOST_BILLING_DISCORD_WEBHOOK_URL_FILE", writeEnvFile(t, "billing-discord-webhook", "https://discord.com/api/webhooks/test/token\n"))
-
-	cfg := Load()
-
-	require.Equal(t, "https://discord.com/api/webhooks/test/token", cfg.BillingDiscordWebhookURL)
-	require.NoError(t, cfg.ValidateRuntime())
-}
-
-func TestValidateRuntimeRejectsCloudLocalDefaults(t *testing.T) {
-	cfg := &Config{
-		Edition:       EditionCloud,
-		StorageDriver: StorageDriverLocal,
-	}
-
-	err := cfg.ValidateRuntime()
-
-	require.Error(t, err)
-	require.ErrorContains(t, err, "OPENPOST_EDITION=cloud")
-	require.ErrorContains(t, err, "OPENPOST_DATABASE_URL")
-	require.ErrorContains(t, err, "OPENPOST_STORAGE_DRIVER=s3")
-}
-
-func validCloudRuntimeConfig() *Config {
-	return &Config{
-		Edition:                     EditionCloud,
-		DatabaseURL:                 "postgres://openpost:secret@db.internal:5432/openpost?sslmode=require",
-		StorageDriver:               StorageDriverS3,
-		S3Region:                    "auto",
-		S3Bucket:                    "openpost-media",
-		S3AccessKeyID:               "access-key",
-		S3SecretAccessKey:           "secret-key",
-		S3PublicBaseURL:             "https://media.openpo.st",
-		S3ForcePathStyle:            true,
-		PaddleAPIKey:                "pdl_sdbx_token",
-		PaddleEnvironment:           "sandbox",
-		PaddleClientToken:           "test_client_token",
-		PaddleWebhookSecret:         "pdl_webhook_secret",
-		PaddleFounderMonthlyPriceID: "pri_founder_monthly",
-		PaddleFounderAnnualPriceID:  "pri_founder_annual",
-		PaddleTeamMonthlyPriceID:    "pri_team_monthly",
-		PaddleTeamAnnualPriceID:     "pri_team_annual",
-		PaddleAgencyMonthlyPriceID:  "pri_agency_monthly",
-		PaddleAgencyAnnualPriceID:   "pri_agency_annual",
-		LegalAcceptanceRequired:     true,
-		TermsURL:                    "https://postmovo.com/terms",
-		PrivacyURL:                  "https://postmovo.com/privacy",
-		TermsVersion:                legalpolicy.TermsVersion,
-		PrivacyVersion:              legalpolicy.PrivacyVersion,
-		SupportEmail:                "openpost@rgo.pt",
-		EmailVerificationRequired:   true,
-		EmailProvider:               "smtp",
-		EmailFrom:                   "PostMovo <openpost@example.com>",
-		SMTPHost:                    "smtp.example.com",
-		SMTPPort:                    587,
-		SMTPFrom:                    "PostMovo <openpost@example.com>",
-		TelemetryEnabled:            true,
-		PostHogProjectToken:         "phc_test",
-		PostHogAPIHost:              "https://eu.i.posthog.com",
-		PostHogBrowserHost:          "https://e.example.com",
-		PostHogUIHost:               "https://eu.posthog.com",
-		TelemetryEnvironment:        "test",
-	}
-}
-
-func TestLoadEnablesTelemetryByDefaultForCloudInstances(t *testing.T) {
-	t.Setenv("OPENPOST_EDITION", EditionCloud)
+func TestLoadDerivesTelemetryHosts(t *testing.T) {
+	t.Setenv("OPENPOST_TELEMETRY_ENABLED", "true")
 	t.Setenv("OPENPOST_POSTHOG_API_HOST", "https://eu.i.posthog.com/")
 	cfg := Load()
 	require.True(t, cfg.TelemetryEnabled)
 	require.Equal(t, "https://eu.i.posthog.com", cfg.PostHogAPIHost)
 	require.Equal(t, cfg.PostHogAPIHost, cfg.PostHogBrowserHost)
-	require.Equal(t, "https://eu.posthog.com", cfg.PostHogUIHost)
-	require.Equal(t, "production", cfg.TelemetryEnvironment)
 }
 
 func TestOauthRedirectFromFrontendPreferesExplicitEnv(t *testing.T) {
@@ -430,12 +352,6 @@ func writeEnvFile(t *testing.T, name, value string) string {
 	path := filepath.Join(t.TempDir(), name)
 	require.NoError(t, os.WriteFile(path, []byte(value), 0o600))
 	return path
-}
-
-func TestValidateRuntimeRejectsCustomAIEndpointForHosted(t *testing.T) {
-	cfg := validCloudRuntimeConfig()
-	cfg.AIBaseURL = "https://gateway.example.test/v1"
-	require.ErrorContains(t, cfg.ValidateRuntime(), "OPENPOST_AI_BASE_URL must be empty")
 }
 
 func TestLoadReadsThePostgreSQLURL(t *testing.T) {
@@ -482,7 +398,6 @@ func TestLoadReadsXOAuth2ClientFromEnvAndProviderApps(t *testing.T) {
 }
 
 func TestZernioServerKeyRequiresOneWorkspaceAndSupportsSecretFiles(t *testing.T) {
-	t.Setenv("OPENPOST_EDITION", EditionSelfHost)
 	t.Setenv("OPENPOST_ZERNIO_API_KEY", "test-secret")
 	cfg := Load()
 	err := cfg.ValidateRuntime()
@@ -502,22 +417,17 @@ func TestZernioServerKeyRequiresOneWorkspaceAndSupportsSecretFiles(t *testing.T)
 	t.Setenv("OPENPOST_ZERNIO_API_KEY", "")
 	require.Equal(t, "file-key", Load().Zernio.ForWorkspace("workspace"))
 	require.NotEqual(t, direct.Fingerprint(), Load().Zernio.Fingerprint())
-	t.Setenv("OPENPOST_EDITION", EditionCloud)
-	cloud := Load().Zernio
-	require.Equal(t, "file-key", cloud.ForWorkspace("workspace"))
-	require.Empty(t, cloud.ForWorkspace("other"))
 	t.Setenv("OPENPOST_ZERNIO_WORKSPACE_ID", "")
 	require.ErrorContains(t, Load().ValidateRuntime(), "OPENPOST_ZERNIO_WORKSPACE_ID")
 }
 
-func TestCloudRegistersNativeSlack(t *testing.T) {
-	t.Setenv("OPENPOST_EDITION", EditionCloud)
+func TestRegistersNativeSlack(t *testing.T) {
 	providers, _, err := platform.BuildAdapterRegistry(Load().ProviderApps, platform.RegistryOptions{})
 	require.NoError(t, err)
 	require.IsType(t, &platform.SlackAdapter{}, providers["slack"])
 }
 
-func TestDecisionAIConfigPrecedenceAndHostedPrivacyGate(t *testing.T) {
+func TestDecisionAIConfigPrecedence(t *testing.T) {
 	// Default resolves pinned typesafe/jev-1.13 with implicit typesafe provider.
 	cfg := Load()
 	require.True(t, cfg.DecisionAIEnabled)
@@ -546,45 +456,4 @@ func TestDecisionAIConfigPrecedenceAndHostedPrivacyGate(t *testing.T) {
 	// Custom gateway clears OpenRouter provider pin.
 	t.Setenv("OPENPOST_AI_BASE_URL", "https://gateway.example.test/v1")
 	require.Empty(t, Load().EffectiveDecisionProvider())
-
-	// Hosted validation rejects unpinned provider, missing ZDR, and moving latest aliases when AI is active.
-	cloud := validCloudRuntimeConfig()
-	cloud.AIAPIKey = "or-key"
-	cloud.ImageCaptionProvider = "azure/eu"
-	cloud.ImageCaptionRequireZDR = true
-	cloud.ContentAIProvider = "azure/eu"
-	cloud.ContentAIRequireZDR = true
-	cloud.DecisionAIEnabled = true
-	cloud.DecisionModel = "typesafe/jev-latest"
-	cloud.DecisionAIRequireZDR, cloud.decisionAIRequireZDRSet = false, true
-	err := cloud.ValidateRuntime()
-	require.ErrorContains(t, err, "moving latest alias")
-	require.ErrorContains(t, err, "OPENPOST_DECISION_AI_REQUIRE_ZDR=true")
-
-	// When not explicitly overridden, stored ContentAIRequireZDR is inherited by native decisions.
-	inherited := validCloudRuntimeConfig()
-	inherited.AIAPIKey = "or-key"
-	inherited.ImageCaptionProvider = "azure/eu"
-	inherited.ImageCaptionRequireZDR = true
-	inherited.ContentAIProvider = "azure/eu"
-	inherited.DecisionAIEnabled = true
-	inherited.DecisionModel = "typesafe/jev-1.13"
-	inherited.ContentAIRequireZDR = true
-	require.True(t, inherited.EffectiveDecisionRequireZDR())
-	require.NoError(t, inherited.ValidateRuntime())
-
-	cloud.DecisionModel = "openai/gpt-6-luna-decisions"
-	cloud.DecisionAIProvider = ""
-	cloud.DecisionAIRequireZDR = true
-	err = cloud.ValidateRuntime()
-	require.ErrorContains(t, err, "OPENPOST_DECISION_AI_PROVIDER")
-
-	cloud.DecisionAIProvider = "azure/eu"
-	require.NoError(t, cloud.ValidateRuntime())
-
-	// Disabling DecisionAIEnabled allows Hosted to run content AI without decision AI.
-	cloud.DecisionAIEnabled = false
-	cloud.DecisionAIProvider = ""
-	cloud.DecisionAIRequireZDR = false
-	require.NoError(t, cloud.ValidateRuntime())
 }

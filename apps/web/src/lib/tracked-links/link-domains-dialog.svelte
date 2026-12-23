@@ -62,17 +62,8 @@
 				]
 			: library.domains
 	);
-	const usedDomains = $derived(
-		library.domains.filter((domain) => !domain.shared && domain.status !== 'disabled').length
-	);
 	/** Why another domain cannot be connected, or nothing when it can. */
-	const addBlocked = $derived(
-		!library.cname
-			? m.links_domain_unavailable()
-			: library.domain_limit > 0 && usedDomains >= library.domain_limit
-				? m.links_domain_limit_reached({ limit: library.domain_limit })
-				: ''
-	);
+	const addBlocked = $derived(library.cname ? '' : m.links_domain_unavailable());
 	/** A failure belongs beside its domain. One without a row belongs beside the form. */
 	const formError = $derived(domains.some((domain) => domain.hostname === failedHost) ? '' : error);
 
@@ -289,11 +280,6 @@
 				</ul>
 			{/if}
 			{#if formError}<InlineNotice tone="error" message={formError} />{/if}
-			{#if library.can_administer && library.domain_limit > 0}
-				<p class="text-sm text-muted-foreground tabular-nums">
-					{m.links_domain_usage({ used: usedDomains, limit: library.domain_limit })}
-				</p>
-			{/if}
 			{#if library.can_administer && addBlocked}
 				<InlineNotice message={addBlocked} />
 			{:else if library.can_administer}

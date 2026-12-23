@@ -16,7 +16,7 @@ import (
 
 func registerSpaRoutes(e *echo.Echo, webFS fs.FS) {
 	routes, _ := loadSpaRouteManifest(webFS)
-	registerSpaRoutesWithMatcher(e, webFS, "", false, routes)
+	registerSpaRoutesWithMatcher(e, webFS, "", routes)
 }
 
 func withAppRoutes(webFS fstest.MapFS, routes ...string) fstest.MapFS {

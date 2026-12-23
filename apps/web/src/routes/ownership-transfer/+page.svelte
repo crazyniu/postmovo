@@ -8,11 +8,7 @@
 	import type { components } from '#lib/api/types.js';
 	import { auth } from '#lib/stores/auth.ts';
 	import { get } from 'svelte/store';
-	import {
-		isBillingStatusQueryKey,
-		isWorkspaceSetupQueryKey,
-		organizationQueryKeys
-	} from '@openpost/query-catalog';
+	import { isWorkspaceSetupQueryKey, organizationQueryKeys } from '@openpost/query-catalog';
 	import { queryClient } from '#lib/query/client.ts';
 	import { Button } from '@openpost/ui/components/button';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
@@ -108,9 +104,6 @@
 		];
 		if (action === 'accept') {
 			invalidations.push(
-				queryClient.invalidateQueries({
-					predicate: (query) => isBillingStatusQueryKey(query.queryKey)
-				}),
 				queryClient.invalidateQueries({
 					predicate: (query) => isWorkspaceSetupQueryKey(query.queryKey)
 				})

@@ -137,9 +137,9 @@ func TestAccountDeletionPreviewsOwnershipTransferAndBlocksActiveBilling(t *testi
 	require.NoError(t, err)
 	_, err = db.NewInsert().Model(&models.WorkspaceMember{WorkspaceID: "workspace-1", UserID: "user-1", Role: models.WorkspaceRoleAdmin}).Exec(t.Context())
 	require.NoError(t, err)
-	_, err = db.NewInsert().Model(&models.BillingSubscription{
-		OrganizationID: "org-1", WorkspaceID: "workspace-1", Provider: "paddle", ProviderCustomerID: "customer-1",
-		ProviderSubscriptionID: "subscription-1", Status: "active", CreatedAt: now, UpdatedAt: now,
+	_, err = db.NewInsert().Model(&models.OrganizationPlan{
+		OrganizationID: "org-1", Plan: "team", Channels: 1, BillingCycle: "monthly",
+		PaddleSubscriptionID: "subscription-1", SubscriptionStatus: "active", UpdatedAt: now,
 	}).Exec(t.Context())
 	require.NoError(t, err)
 

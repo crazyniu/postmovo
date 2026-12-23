@@ -16,12 +16,10 @@ The first-use journey records these milestones. Different users can reach them i
 
 1. `signup started`: browser submission intent
 2. `signup completed`: server account creation
-3. `plan confirmed`: server purchase confirmation
-4. `workspace created`: server first Workspace creation
-5. `checkout completed`: server confirmation of the consumed successful checkout return
-6. `destination connected`: server claim of the first connected destination
-7. `first composition started`: server-owned observation after the server accepts the first meaningful composition claim
-8. `workspace activated`: server exactly-once Activation transition
+3. `workspace created`: server first Workspace creation
+4. `destination connected`: server claim of the first connected destination
+5. `first composition started`: server-owned observation after the server accepts the first meaningful composition claim
+6. `workspace activated`: server exactly-once Activation transition
 
 The browser must not duplicate authoritative server outcomes. Funnel events accept only the properties declared in the shared browser and backend telemetry catalogues. Unknown event names, unknown properties, email addresses, secret-bearing URLs, and credential-shaped values are rejected before enqueue.
 

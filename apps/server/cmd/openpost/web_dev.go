@@ -9,7 +9,7 @@ import (
 	"github.com/labstack/echo/v4"
 )
 
-func RegisterSpaRoutes(e *echo.Echo, publicURL string, managedEdition bool) {
+func RegisterSpaRoutes(e *echo.Echo, publicURL string) {
 	if os.Getenv("OPENPOST_DEV_API_ONLY") == "1" {
 		return // Vite serves the frontend and proxies API requests.
 	}
@@ -17,7 +17,7 @@ func RegisterSpaRoutes(e *echo.Echo, publicURL string, managedEdition bool) {
 	if webPath == "" {
 		webPath = "cmd/openpost/public"
 	}
-	registerSpaRoutesFromFS(e, os.DirFS(webPath), publicURL, managedEdition)
+	registerSpaRoutesFromFS(e, os.DirFS(webPath), publicURL)
 }
 
 func listenAddress(port string) string {

@@ -366,7 +366,7 @@ export class BrowserTelemetry {
         ...sanitizeSDKProperties(event.properties, currentPath, previousPath, this.routeTemplates),
         client: "web",
         audience: this.pendingUserID ? "authenticated" : "anonymous",
-        $internal_or_test_user: this.config?.edition === "cloud" && this.pendingInstanceAdmin,
+        $internal_or_test_user: this.pendingInstanceAdmin,
       },
     };
   }
@@ -403,7 +403,7 @@ export class BrowserTelemetry {
     try {
       if (this.activeUserID !== null) this.sdk.reset();
       this.sdk.identify(normalized, {
-        $internal_or_test_user: this.config?.edition === "cloud" && this.pendingInstanceAdmin,
+        $internal_or_test_user: this.pendingInstanceAdmin,
       });
       this.activeUserID = normalized;
     } catch {

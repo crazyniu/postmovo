@@ -1,19 +1,17 @@
 // Package accountprovisioning creates ready-to-use accounts on behalf of an
-// instance operator, bypassing registration policy such as the waitlist.
+// instance operator, also while registration is closed.
 package accountprovisioning
 
 import (
 	"context"
 	"database/sql"
 	"errors"
-	"fmt"
 	"strings"
 	"time"
 
 	"github.com/google/uuid"
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/services/auth"
-	"github.com/openpost/backend/internal/services/billing"
 	"github.com/openpost/backend/internal/services/workspaceprovisioning"
 	"github.com/openpost/backend/internal/usernames"
 	"github.com/uptrace/bun"
@@ -23,7 +21,6 @@ var (
 	ErrEmailRequired      = errors.New("email is required")
 	ErrEmailExists        = errors.New("email already registered")
 	ErrUsernameExists     = errors.New("username already registered")
-	ErrUnknownPlan        = errors.New("unknown plan; valid plans: founder, team, agency")
 	ErrInvalidTimezone    = errors.New("unknown timezone")
 	errWorkspaceNameLimit = errors.New("workspace name is too long")
 )
@@ -46,7 +43,6 @@ type Input struct {
 	Email         string
 	Password      string
 	DisplayName   string
-	PlanID        string
 	WorkspaceName string
 	Timezone      string
 }
@@ -56,19 +52,17 @@ type Result struct {
 	Email          string `json:"email"`
 	OrganizationID string `json:"organization_id,omitempty"`
 	WorkspaceID    string `json:"workspace_id,omitempty"`
-	PlanID         string `json:"plan_id,omitempty"`
 }
 
-// Provision creates a verified user and, when a plan is given, a personal
-// organization and workspace with an administrator-managed subscription, in one
-// transaction. Legal acceptance stays unset so the person accepts the Terms on
-// first sign-in.
+// Provision creates a verified user and, when a workspace name is given, a
+// personal organization with that workspace, in one transaction. Legal
+// acceptance stays unset so the person accepts the Terms on first sign-in.
 func Provision(ctx context.Context, db *bun.DB, hasher *auth.Service, input Input, now time.Time) (Result, error) {
 	normalized, err := normalizeInput(input)
 	if err != nil {
 		return Result{}, err
 	}
-	email, planID, timezone := normalized.Email, normalized.PlanID, normalized.Timezone
+	email, timezone := normalized.Email, normalized.Timezone
 	displayName, workspaceName := normalized.DisplayName, normalized.WorkspaceName
 	passwordHash, err := hasher.HashPassword(input.Password)
 	if err != nil {
@@ -102,7 +96,7 @@ func Provision(ctx context.Context, db *bun.DB, hasher *auth.Service, input Inpu
 		if _, err := tx.NewInsert().Model(user).Exec(txCtx); err != nil {
 			return err
 		}
-		if planID == "" {
+		if workspaceName == "" {
 			return nil
 		}
 		organizationID := uuid.NewString()
@@ -118,10 +112,7 @@ func Provision(ctx context.Context, db *bun.DB, hasher *auth.Service, input Inpu
 		}); err != nil {
 			return err
 		}
-		if err := billing.UpsertAdminSubscription(txCtx, tx, organizationID, planID, now); err != nil {
-			return fmt.Errorf("assign plan: %w", err)
-		}
-		result.OrganizationID, result.WorkspaceID, result.PlanID = organizationID, workspace.ID, planID
+		result.OrganizationID, result.WorkspaceID = organizationID, workspace.ID
 		return nil
 	})
 	if err != nil {
@@ -140,12 +131,6 @@ func normalizeInput(input Input) (Input, error) {
 	if err := auth.ValidateNewPassword(input.Password); err != nil {
 		return Input{}, InputError{err}
 	}
-	planID := strings.ToLower(strings.TrimSpace(input.PlanID))
-	if planID != "" {
-		if _, ok := billing.GetPlanConfig(planID); !ok {
-			return Input{}, InputError{ErrUnknownPlan}
-		}
-	}
 	timezone := strings.TrimSpace(input.Timezone)
 	if timezone == "" {
 		timezone = "UTC"
@@ -155,21 +140,8 @@ func normalizeInput(input Input) (Input, error) {
 	}
 	displayName := strings.TrimSpace(input.DisplayName)
 	workspaceName := strings.TrimSpace(input.WorkspaceName)
-	if workspaceName == "" {
-		workspaceName = defaultWorkspaceName(displayName, email)
-	}
 	if len([]rune(workspaceName)) > maxWorkspaceNameLength {
 		return Input{}, InputError{errWorkspaceNameLimit}
 	}
-	return Input{Email: email, Password: input.Password, PlanID: planID, Timezone: timezone, DisplayName: displayName, WorkspaceName: workspaceName}, nil
-}
-
-func defaultWorkspaceName(displayName, email string) string {
-	if displayName != "" {
-		return displayName
-	}
-	if _, domain, ok := strings.Cut(email, "@"); ok && domain != "" {
-		return domain
-	}
-	return email
+	return Input{Email: email, Password: input.Password, Timezone: timezone, DisplayName: displayName, WorkspaceName: workspaceName}, nil
 }

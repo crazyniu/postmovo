@@ -35,7 +35,6 @@ const snapshotPathspecs = [
   "config",
   "packages/api-contract",
   "packages/n8n-nodes-openpost",
-  "packages/plan-catalog",
   "apps/web/openapi.json",
   "apps/web/package.json",
   "apps/web/.oxfmtrc.json",

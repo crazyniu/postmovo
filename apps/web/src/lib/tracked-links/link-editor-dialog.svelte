@@ -18,13 +18,7 @@
 		type TrackedLinkInput,
 		type TrackedLinkLibrary
 	} from '#lib/query/tracked-links.ts';
-	import {
-		domainChoices,
-		fromLocalInput,
-		linksRemaining,
-		shortLabel,
-		toLocalInput
-	} from './format.ts';
+	import { domainChoices, fromLocalInput, shortLabel, toLocalInput } from './format.ts';
 	import {
 		applyUTM,
 		emptyUTM,
@@ -74,8 +68,6 @@
 
 	const choices = $derived(domainChoices(library));
 	const selectedDomain = $derived(choices.find((choice) => choice.hostname === domain));
-	const remaining = $derived(linksRemaining(library));
-	const limitReached = $derived(!link && remaining === 0);
 	const destinationError = $derived(
 		parseDestination(destination) ? '' : m.links_destination_invalid()
 	);
@@ -196,7 +188,7 @@
 	async function save() {
 		submitted = true;
 		const routingError = !link?.locked && (destinationError || switchError || splitError);
-		if (saving || limitReached || routingError || slugError) return;
+		if (saving || routingError || slugError) return;
 		const body = input();
 		const editing = link;
 		const serialized = JSON.stringify(body);
@@ -474,7 +466,6 @@
 				</Disclosure>
 			</div>
 			{#if error}<InlineNotice tone="error" message={error} />{/if}
-			{#if limitReached}<InlineNotice tone="warning" message={m.links_limit_reached()} />{/if}
 			<Dialog.Footer>
 				<Button type="button" variant="outline" disabled={saving} onclick={() => (open = false)}>
 					{m.common_cancel()}
@@ -483,7 +474,7 @@
 					type="submit"
 					intent="primary"
 					state={saving ? 'pending' : 'idle'}
-					disabled={limitReached || (!link && choices.length === 0)}
+					disabled={!link && choices.length === 0}
 					label={link ? m.common_save() : m.links_create()}
 				/>
 			</Dialog.Footer>

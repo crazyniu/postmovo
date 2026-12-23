@@ -257,9 +257,6 @@ export function affectedSelection(args, root) {
         extraChecks.add("npm-packages");
       } else if (pkgDir === "n8n-nodes-openpost") {
         extraChecks.add("n8n-package");
-      } else if (pkgDir === "plan-catalog") {
-        extraChecks.add("plan-catalog");
-        changedPackages.add(pkgDir);
       } else if (pkgDir === "changelog") {
         extraChecks.add("changelog");
       } else if (pkgDir === "legal-policy") {

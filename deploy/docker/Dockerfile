@@ -56,7 +56,6 @@ RUN mkdir -p /data/media && chown -R openpost:openpost /data
 
 ENV PATH=/usr/libexec/postgresql17:$PATH
 ENV OPENPOST_PORT=8080
-ENV OPENPOST_EDITION=selfhost
 ENV OPENPOST_STORAGE_DRIVER=local
 ENV OPENPOST_MEDIA_PATH=/data/media
 ENV OPENPOST_DIAGNOSTICS_STATE_FILE=/data/diagnostics-installation-id

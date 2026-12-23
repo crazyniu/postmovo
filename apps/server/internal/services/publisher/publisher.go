@@ -549,27 +549,15 @@ func (s *Service) scheduleReposts(ctx context.Context, renditionID string) {
 	}
 }
 
-func (s *Service) recordPublishedPost(ctx context.Context, workspaceID, operationID string) {
+func (s *Service) recordPublishedPost(ctx context.Context, workspaceID string) {
 	if s.quota != nil {
-		if entitlements.RequiresTransactionalAdmission(s.quota) {
-			// A plan can change while the provider is processing the original write.
-			exists, err := s.db.NewSelect().Model((*models.MonthlyUsageReservation)(nil)).Where("operation_key = ? AND workspace_id = ? AND state <> ?", operationID, workspaceID, "released").Exists(ctx)
-			if err != nil {
-				log.Printf("[Publisher] Failed to resolve published usage receipt: %v", err)
-				return
-			}
-			if exists {
-				return
-			}
-		} else {
-			policy, err := s.providerUsagePolicy(ctx, s.db, workspaceID, entitlements.LimitPublishedPostsMonthly)
-			if err != nil {
-				log.Printf("[Publisher] Failed to resolve published usage policy: %v", err)
-				return
-			}
-			if !policy.Unlimited {
-				return
-			}
+		policy, err := s.providerUsagePolicy(ctx, s.db, workspaceID, entitlements.LimitPublishedPostsMonthly)
+		if err != nil {
+			log.Printf("[Publisher] Failed to resolve published usage policy: %v", err)
+			return
+		}
+		if !policy.Unlimited {
+			return
 		}
 	}
 	s.recordUsage(ctx, workspaceID, entitlements.LimitPublishedPostsMonthly)

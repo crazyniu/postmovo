@@ -1,38 +1,48 @@
 <script lang="ts">
-	// PostMovo fork: a post's first image or video poster, shared by the
-	// Publish cards and Community. Without media it shows the fallback, if any.
+	// PostMovo fork: a post's cover, shared by the Publish cards, the calendar
+	// and Community. Without one it shows the fallback, if any.
 	import type { Snippet } from 'svelte';
 	import MediaPreviewImage from '#lib/components/media-preview-image.svelte';
 	import { getAuthenticatedMediaURL } from '#lib/media-url.ts';
-	import { publicationPreviewMedia } from '#lib/publication-preview.ts';
-	import type { Publication } from './queue.ts';
+	import { postCover } from './post-cover.ts';
+	import type { Publication, Rendition } from './queue.ts';
 
 	let {
 		publication,
+		renditions,
 		class: className = '',
 		fallback
-	}: { publication: Publication; class?: string; fallback?: Snippet } = $props();
+	}: {
+		publication: Publication;
+		/** The channels the cover is for; without them, all of the post's. */
+		renditions?: readonly Rendition[];
+		class?: string;
+		fallback?: Snippet;
+	} = $props();
 
-	const media = $derived(publicationPreviewMedia(publication));
-	let mediaMissing = $state(false);
+	const cover = $derived(postCover(publication, renditions));
+	const source = $derived(cover?.url ?? cover?.mediaId ?? '');
+	let missing = $state('');
+	// Upright videos keep the upper part, where faces and titles are.
+	const look = 'size-full object-cover object-[50%_30%]';
 </script>
 
-{#if media && !mediaMissing}
+{#if cover && missing !== source}
 	<span class="block shrink-0 overflow-hidden rounded-lg border bg-muted {className}">
-		{#if media.poster_thumbnail_url}
+		{#if cover.url}
 			<img
-				src={getAuthenticatedMediaURL(media.poster_thumbnail_url)}
+				src={getAuthenticatedMediaURL(cover.url)}
 				alt=""
 				loading="lazy"
-				class="size-full object-cover"
-				onerror={() => (mediaMissing = true)}
+				class={look}
+				onerror={() => (missing = source)}
 			/>
-		{:else}
+		{:else if cover.mediaId}
 			<MediaPreviewImage
-				mediaId={media.id}
+				mediaId={cover.mediaId}
 				alt=""
-				class="size-full object-cover"
-				onMissing={() => (mediaMissing = true)}
+				class={look}
+				onMissing={() => (missing = source)}
 			/>
 		{/if}
 	</span>

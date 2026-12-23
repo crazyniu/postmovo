@@ -3,6 +3,8 @@ package entitlements
 import (
 	"context"
 	"fmt"
+
+	"github.com/uptrace/bun"
 )
 
 type LimitKey string
@@ -18,10 +20,8 @@ const (
 	LimitTeamMembers               LimitKey = "team_members"
 	LimitFeatureMessaging          LimitKey = "feature_messaging"
 	LimitFeatureEngagement         LimitKey = "feature_engagement"
-	LimitTrackedLinksMonthly       LimitKey = "tracked_links_monthly"
 	LimitFeatureAnalytics          LimitKey = "feature_analytics"
 	LimitFeatureGrow               LimitKey = "feature_grow"
-	LimitFeatureEditorAssistant    LimitKey = "feature_editor_assistant"
 )
 
 type Request struct {
@@ -46,6 +46,22 @@ type Service interface {
 	Check(context.Context, Request) (Decision, error)
 }
 
+// transactionalService reads the plan and its counts through the caller's
+// transaction, so a check sees what the transaction already wrote and holds
+// no second connection.
+type transactionalService interface {
+	CheckWithDB(context.Context, bun.IDB, Request) (Decision, error)
+}
+
+// CheckWithDB answers a limit check inside the mutation's transaction. A
+// service without stored state answers through its ordinary Check.
+func CheckWithDB(ctx context.Context, service Service, db bun.IDB, req Request) (Decision, error) {
+	if stored, ok := service.(transactionalService); ok {
+		return stored.CheckWithDB(ctx, db, req)
+	}
+	return service.Check(ctx, req)
+}
+
 type PlanSnapshot struct {
 	PlanID string
 	Limits map[LimitKey]int64
@@ -57,24 +73,6 @@ type StaticService struct {
 
 func NewSelfHostedService() *StaticService {
 	return NewStaticService(PlanSnapshot{PlanID: "selfhost"})
-}
-
-func NewCloudBootstrapService() *StaticService {
-	return NewStaticService(PlanSnapshot{
-		PlanID: "cloud-bootstrap",
-		Limits: map[LimitKey]int64{
-			LimitWorkspaces:                1,
-			LimitSocialAccounts:            0,
-			LimitScheduledPostsMonthly:     0,
-			LimitPublishedPostsMonthly:     0,
-			LimitMediaBytesStored:          0,
-			LimitMediaBytesUploadedMonthly: 0,
-			LimitProviderWriteCallsMonthly: 0,
-			LimitTeamMembers:               0,
-			LimitTrackedLinksMonthly:       0,
-			LimitFeatureEditorAssistant:    0,
-		},
-	})
 }
 
 func NewStaticService(snapshot PlanSnapshot) *StaticService {

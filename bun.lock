@@ -109,7 +109,6 @@
         "@noble/hashes": "1.8.0",
         "@openpost/api-contract": "workspace:*",
         "@openpost/dither": "workspace:*",
-        "@openpost/plan-catalog": "workspace:*",
         "@openpost/platform-text": "workspace:*",
         "@openpost/query-catalog": "workspace:*",
         "@openpost/social-preview": "workspace:*",
@@ -217,13 +216,6 @@
         "n8n-workflow": "*",
       },
     },
-    "packages/plan-catalog": {
-      "name": "@openpost/plan-catalog",
-      "devDependencies": {
-        "typescript": "^5.9.3",
-        "vitest": "^4.1.11",
-      },
-    },
     "packages/platform-text": {
       "name": "@openpost/platform-text",
       "dependencies": {
@@ -257,9 +249,6 @@
     },
     "packages/social-images": {
       "name": "@openpost/social-images",
-      "dependencies": {
-        "@openpost/plan-catalog": "workspace:*",
-      },
     },
     "packages/social-preview": {
       "name": "@openpost/social-preview",
@@ -984,8 +973,6 @@
     "@openpost/docs": ["@openpost/docs@workspace:apps/docs"],
 
     "@openpost/legal-policy": ["@openpost/legal-policy@workspace:packages/legal-policy"],
-
-    "@openpost/plan-catalog": ["@openpost/plan-catalog@workspace:packages/plan-catalog"],
 
     "@openpost/platform-text": ["@openpost/platform-text@workspace:packages/platform-text"],
 

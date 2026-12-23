@@ -10,7 +10,6 @@
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import NotificationBell from './notification-bell.svelte';
 	import MobileWorkspaceSwitcher from './mobile-workspace-switcher.svelte';
-	import BillingRecoveryNotice from './billing-recovery-notice.svelte';
 	import DayPostsModal from './day-posts-modal.svelte';
 	import FeedbackDialog from './feedback-dialog.svelte';
 	import PersonalPreferencesDialog from './personal-preferences-dialog.svelte';
@@ -80,9 +79,6 @@
 				<NotificationBell />
 			</div>
 		</div>
-		{#if !confined}
-			<BillingRecoveryNotice workspaceID={workspaceCtx.currentWorkspace?.id ?? ''} />
-		{/if}
 		<div class="flex min-h-0 flex-1 flex-col md:overflow-auto">
 			{@render children()}
 		</div>

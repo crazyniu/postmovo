@@ -56,7 +56,6 @@ interface RegisterInput {
 	username?: string;
 	password: string;
 	acceptedLegal: boolean;
-	purchaseChoiceToken?: string;
 	invitationToken?: string;
 }
 
@@ -382,14 +381,7 @@ export function createAuthStore(dependencyOverrides: Partial<AuthStoreDependenci
 				releaseAction();
 			}
 		},
-		async register({
-			email,
-			username,
-			password,
-			acceptedLegal,
-			purchaseChoiceToken,
-			invitationToken
-		}: RegisterInput) {
+		async register({ email, username, password, acceptedLegal, invitationToken }: RegisterInput) {
 			const actionGeneration = beginAuthAction();
 			const releaseAction = await acquireAuthActionTurn(actionGeneration);
 			if (!releaseAction) return { success: false };
@@ -400,7 +392,6 @@ export function createAuthStore(dependencyOverrides: Partial<AuthStoreDependenci
 						username: username || undefined,
 						password,
 						accepted_legal: acceptedLegal,
-						purchase_choice_token: purchaseChoiceToken,
 						invitation_token: invitationToken
 					}
 				});

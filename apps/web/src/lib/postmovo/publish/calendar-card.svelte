@@ -1,24 +1,26 @@
 <script lang="ts">
-	// PostMovo fork: one post on the Publish calendar, as Zernio draws it. In a
-	// month it is a plain line: the time, the networks it goes to, then the
-	// start of the text. In a week or day it is a card: the time and the
-	// networks on top, two lines of text under them. A post that went to
-	// several channels at once is one entry with each network's mark.
+	// PostMovo fork: one post on the Publish calendar: the networks it goes to,
+	// its time and its cover. The words stay off the card; they are in its
+	// label, in the larger look on hover and in the details a click opens.
+	// "cover" is the week's card, with the picture across it. "row" puts a
+	// small picture beside the time, for a month's day, an hour with several
+	// posts and phones. A post that goes to several channels at once is one
+	// entry with each network's mark.
 	import type { HTMLButtonAttributes } from 'svelte/elements';
 	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { m } from '#lib/paraglide/messages.js';
 	import PlatformTile from '../platform-tile.svelte';
-	import { renditionTitle, type CalendarGroup } from './calendar.ts';
-	import { offNetwork } from './network-deletion.ts';
-	import { postText } from './queue.ts';
 	import { tagHex, type Tag } from '../tags/tags.ts';
+	import { calendarGroupGone, calendarGroupText, type CalendarGroup } from './calendar.ts';
+	import PostCover from './post-cover.svelte';
 
 	let {
 		item,
 		channelNames,
 		time,
+		status,
 		tags = [],
-		line = false,
+		look = 'cover',
 		dragging = false,
 		busy = false,
 		...rest
@@ -27,55 +29,55 @@
 		/** The channels' names, in the order of the entry's channels. */
 		channelNames: readonly string[];
 		time: string;
+		/** The entry's state in words, for its label. */
+		status: string;
 		tags?: readonly Pick<Tag, 'id' | 'name' | 'color'>[];
-		/** One line, for a month's day. */
-		line?: boolean;
+		look?: 'cover' | 'row';
 		dragging?: boolean;
 		busy?: boolean;
 	} & HTMLButtonAttributes = $props();
 
-	const marksShown = 4;
-	// One channel shows its own text; several show what they share.
-	const single = $derived(item.renditions.length === 1 ? item.rendition : undefined);
-	const title = $derived(
-		(single && renditionTitle(single)) ||
-			postText(item.publication, single) ||
-			m.common_untitled_post()
+	const marksShown = 3;
+	const over = $derived(
+		item.renditions.length > marksShown ? item.renditions.length - marksShown + 1 : 0
 	);
+	const marks = $derived(item.renditions.slice(0, over ? marksShown - 1 : marksShown));
 	// Deleted from its network (#108): the entry stays on its day, greyed.
-	const gone = $derived(
-		item.status === 'published' && item.renditions.every((rendition) => offNetwork(rendition))
-	);
-	const statusLabel = $derived(
-		item.status === 'published'
-			? m.activity_tab_published()
-			: item.status === 'failed'
-				? m.activity_tab_failed()
-				: item.status === 'draft'
-					? m.activity_status_draft()
-					: m.postmovo_publish_queue()
-	);
+	const gone = $derived(calendarGroupGone(item));
+	const words = $derived(calendarGroupText(item) || m.common_untitled_post());
+	const settled = $derived(gone || item.status === 'published' || item.status === 'failed');
 </script>
 
-{#snippet marks()}
+{#snippet networks(tile: string, glyph: number)}
 	<span class="flex shrink-0 items-center gap-0.5" aria-hidden="true">
-		{#each item.renditions.slice(0, marksShown) as rendition, index (rendition.id)}
-			<span title={channelNames[index]}>
-				<PlatformTile
-					platform={rendition.platform}
-					glyph={9}
-					class={['size-3.5 rounded-[4px]', gone && 'opacity-50 grayscale']
-						.filter(Boolean)
-						.join(' ')}
-				/>
-			</span>
+		{#each marks as rendition (rendition.id)}
+			<PlatformTile
+				platform={rendition.platform}
+				{glyph}
+				class={[tile, gone && 'opacity-50 grayscale'].filter(Boolean).join(' ')}
+			/>
 		{/each}
-		{#if item.renditions.length > marksShown}
-			<span class="text-[10px] font-medium text-muted-foreground"
-				>+{item.renditions.length - marksShown}</span
+		{#if over}
+			<span class="ps-0.5 text-[11px] font-semibold text-muted-foreground tabular-nums"
+				>+{over}</span
 			>
 		{/if}
 	</span>
+{/snippet}
+
+{#snippet clock(size: string)}
+	<span
+		class={[
+			'font-semibold whitespace-nowrap tabular-nums',
+			size,
+			item.status === 'failed'
+				? 'text-destructive'
+				: gone || item.status === 'draft'
+					? 'text-muted-foreground'
+					: 'text-foreground',
+			gone && 'line-through'
+		]}>{time}</span
+	>
 {/snippet}
 
 {#snippet state()}
@@ -90,13 +92,9 @@
 
 {#snippet tagDots(limit: number)}
 	{#if tags.length}
-		<span class="flex shrink-0 items-center -space-x-0.5" aria-hidden="true">
+		<span class="ms-auto flex shrink-0 items-center -space-x-0.5" aria-hidden="true">
 			{#each tags.slice(0, limit) as tag (tag.id)}
-				<i
-					class="size-2 rounded-full ring-1 ring-background"
-					style:background={tagHex(tag.color)}
-					title={tag.name}
-				></i>
+				<i class="size-2 rounded-full ring-1 ring-card" style:background={tagHex(tag.color)}></i>
 			{/each}
 		</span>
 	{/if}
@@ -106,59 +104,75 @@
 	type="button"
 	{...rest}
 	aria-busy={busy}
+	aria-label={`${time}, ${channelNames.join(', ')}, ${status}: ${words}`}
 	class={[
-		'w-full min-w-0 text-start text-xs transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-		line
-			? 'flex items-center gap-1.5 rounded-md px-1 py-0.5 hover:bg-muted [@media(pointer:coarse)]:py-1.5'
-			: 'flex flex-col gap-1 rounded-lg border bg-card px-2 py-1.5 text-card-foreground hover:border-foreground/30',
-		!line && item.status === 'failed' && 'border-destructive/50 bg-destructive/5',
-		!line && item.status === 'draft' && 'border-dashed',
+		'flex w-full min-w-0 border bg-card text-start text-card-foreground transition-[border-color,box-shadow] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+		look === 'cover'
+			? 'flex-col gap-1.5 rounded-xl p-1.5'
+			: 'flex-col gap-1.5 rounded-[10px] p-1 @min-[7.5rem]:flex-row @min-[7.5rem]:items-center @min-[7.5rem]:gap-2',
+		item.status === 'failed'
+			? 'border-destructive/70 hover:border-destructive'
+			: item.status === 'draft'
+				? 'border-dashed border-muted-foreground/40 hover:border-primary/60'
+				: 'shadow-[0_5px_14px_-12px_rgb(60_20_140/0.45)] hover:border-primary/60',
 		rest.draggable && 'cursor-grab active:cursor-grabbing',
 		(dragging || busy) && 'opacity-40'
 	]}
 	data-testid="calendar-post"
+	data-look={look}
 	data-status={item.status}
 	data-off-network={gone || undefined}
 >
-	{#if line}
-		<span
-			class={[
-				'shrink-0 tabular-nums',
-				item.status === 'failed' ? 'font-medium text-destructive' : 'text-muted-foreground',
-				gone && 'line-through'
-			]}>{time}</span
-		>
-		{@render marks()}
-		<span
-			dir="auto"
-			class={[
-				'min-w-0 flex-1 truncate',
-				gone || item.status === 'draft' ? 'text-muted-foreground' : 'text-foreground',
-				item.status === 'draft' && 'italic'
-			]}>{title}</span
-		>
-		{@render state()}
-		{@render tagDots(2)}
-	{:else}
-		<span class="flex min-w-0 items-center gap-1.5">
-			<span class={['shrink-0 text-muted-foreground tabular-nums', gone && 'line-through']}
-				>{time}</span
-			>
-			{@render state()}
+	{#if look === 'cover'}
+		<span class="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 px-0.5">
+			{@render networks('size-[18px] rounded-[5px]', 11)}
+			{@render clock('text-[13px] leading-[18px]')}
 			{@render tagDots(3)}
-			<span class="ms-auto">{@render marks()}</span>
 		</span>
-		<span
-			dir="auto"
+		<span class="relative block">
+			<PostCover
+				publication={item.publication}
+				renditions={item.renditions}
+				{words}
+				faded={gone || item.status === 'draft'}
+				badged={settled}
+				class={[
+					'aspect-[4/3] max-h-32 w-full rounded-lg @min-[7.5rem]:aspect-video',
+					gone && 'grayscale'
+				]
+					.filter(Boolean)
+					.join(' ')}
+			/>
+			{#if settled}
+				<span
+					class="absolute end-1.5 top-1.5 grid size-5 place-items-center rounded-full bg-card shadow-sm"
+					aria-hidden="true">{@render state()}</span
+				>
+			{/if}
+		</span>
+	{:else}
+		<PostCover
+			publication={item.publication}
+			renditions={item.renditions}
+			{words}
+			size="small"
+			faded={gone || item.status === 'draft'}
 			class={[
-				'line-clamp-2 min-w-0 leading-snug break-words',
-				gone || item.status === 'draft' ? 'text-muted-foreground' : 'text-foreground'
-			]}>{title}</span
-		>
+				'h-9 w-full rounded-md @min-[7.5rem]:w-13 @min-[15rem]:h-14 @min-[15rem]:w-24',
+				gone && 'grayscale'
+			]
+				.filter(Boolean)
+				.join(' ')}
+		/>
+		<span class="flex min-w-0 flex-1 flex-col gap-1">
+			<span class="flex min-w-0 items-center justify-between gap-1">
+				{@render clock('text-xs leading-4')}
+				{@render state()}
+			</span>
+			<span class="flex min-w-0 items-center gap-1">
+				{@render networks('size-4 rounded-[4px]', 10)}
+				{@render tagDots(2)}
+			</span>
+		</span>
 	{/if}
-	<span class="sr-only"
-		>{statusLabel}, {channelNames.join(', ')}{#if tags.length}, {tags
-				.map((tag) => tag.name)
-				.join(', ')}{/if}</span
-	>
 </button>
