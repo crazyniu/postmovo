@@ -1547,5 +1547,8 @@
 	"auth_login_invalid_credentials": "E-mail alebo heslo je nesprávne.",
 	"auth_session_check_failed": "Nepodarilo sa pripojiť k OpenPostu a overiť prihlásenie.",
 	"settings_workspace_admin_only": "Tieto nastavenia môžu zmeniť iba správcovia pracovného priestoru.",
-	"postmovo_publish_approvals": "Schvaľovanie"
+	"postmovo_publish_approvals": "Schvaľovanie",
+	"onboarding_heading": "Pripravujeme váš pracovný priestor",
+	"postmovo_first_workspace_name": "Môj pracovný priestor",
+	"postmovo_first_workspace_failed": "Pracovný priestor sa nepodarilo pripraviť."
 }

@@ -466,12 +466,11 @@
 	"settings_delete_submit": "Удалить аккаунт безвозвратно",
 	"settings_delete_deleting": "Удаление аккаунта…",
 	"onboarding_title": "Добро пожаловать в PostMovo",
-	"onboarding_heading": "Создайте первое рабочее пространство",
+	"onboarding_heading": "Готовим ваше рабочее пространство",
 	"common_workspace_name": "Название рабочего пространства",
 	"onboarding_workspace_placeholder": "Например, Личное, Мой бренд",
 	"onboarding_workspace_hint": "Позже можно создать другие рабочие пространства для разных проектов или брендов.",
 	"common_create_workspace": "Создать рабочее пространство",
-	"onboarding_confirming": "Создание рабочего пространства…",
 	"onboarding_create_failed": "Не удалось создать рабочее пространство",
 	"common_create": "Создать",
 	"common_inbox": "Входящие",
@@ -1851,9 +1850,6 @@
 	"analytics_visibility": "Видимость",
 	"analytics_top_posts": "Лучшие публикации",
 	"analytics_month_to_date": "С начала месяца",
-	"onboarding_work_style_heading": "Что вы обычно хотите делать, когда открываете PostMovo?",
-	"onboarding_work_style_write": "Написать новую публикацию",
-	"onboarding_work_style_business": "Посмотреть, что происходит",
 	"chart_keyboard_help": "Используйте стрелки для перемещения по данным, Home и End для перехода к краям, Escape для сброса.",
 	"chart_series": "Ряды",
 	"chart_spotlight": "Выделить {label}",
@@ -2024,5 +2020,7 @@
 	"passkey_verify_cancelled": "Проверка passkey отменена. Попробуйте ещё раз, когда будете готовы.",
 	"postmovo_publish_approvals": "Согласования",
 	"postmovo_plan_monthly": "Ежемесячно",
-	"postmovo_plan_yearly": "Ежегодно"
+	"postmovo_plan_yearly": "Ежегодно",
+	"postmovo_first_workspace_name": "Моё рабочее пространство",
+	"postmovo_first_workspace_failed": "Не удалось подготовить рабочее пространство."
 }

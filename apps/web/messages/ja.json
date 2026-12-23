@@ -469,12 +469,11 @@
 	"settings_delete_submit": "アカウントを完全に削除",
 	"settings_delete_deleting": "アカウントを削除中…",
 	"onboarding_title": "PostMovoへようこそ",
-	"onboarding_heading": "最初のワークスペースを作成",
+	"onboarding_heading": "ワークスペースを準備しています",
 	"common_workspace_name": "ワークスペース名",
 	"onboarding_workspace_placeholder": "例: 個人用、 my brand",
 	"onboarding_workspace_hint": "別のプロジェクトやブランド用に、後からワークスペースを追加できます。",
 	"common_create_workspace": "ワークスペースを作成する",
-	"onboarding_confirming": "ワークスペースを作成中…",
 	"onboarding_create_failed": "ワークスペースを作成できませんでした",
 	"common_create": "作成",
 	"common_inbox": "受信箱",
@@ -1851,9 +1850,6 @@
 	"analytics_visibility": "表示・再生数",
 	"analytics_top_posts": "上位の投稿",
 	"analytics_month_to_date": "月初から今日まで",
-	"onboarding_work_style_heading": "PostMovoを開いたとき、普段は何をしたいですか？",
-	"onboarding_work_style_write": "新しい投稿を書く",
-	"onboarding_work_style_business": "最新の状況を見る",
 	"chart_keyboard_help": "矢印キーでデータを移動し、Home と End で端へ移動、Escape で解除します。",
 	"chart_series": "系列",
 	"chart_spotlight": "{label} を強調",
@@ -2024,5 +2020,7 @@
 	"passkey_verify_cancelled": "パスキーの確認がキャンセルされました。準備ができたら、もう一度お試しください。",
 	"postmovo_publish_approvals": "承認",
 	"postmovo_plan_monthly": "月額",
-	"postmovo_plan_yearly": "年額"
+	"postmovo_plan_yearly": "年額",
+	"postmovo_first_workspace_name": "マイワークスペース",
+	"postmovo_first_workspace_failed": "ワークスペースを準備できませんでした。"
 }

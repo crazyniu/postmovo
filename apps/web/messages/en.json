@@ -590,12 +590,11 @@
 	"settings_delete_submit": "Delete account permanently",
 	"settings_delete_deleting": "Deleting account…",
 	"onboarding_title": "Welcome to PostMovo",
-	"onboarding_heading": "Create your first workspace",
+	"onboarding_heading": "Setting up your workspace",
 	"common_workspace_name": "Workspace name",
 	"onboarding_workspace_placeholder": "e.g. Personal, My Brand",
 	"onboarding_workspace_hint": "Use one workspace per brand or client. Each has its own channels, posts and team.",
 	"common_create_workspace": "Create workspace",
-	"onboarding_confirming": "Creating workspace…",
 	"onboarding_create_failed": "Could not create the workspace. Check the name and try again.",
 	"nav_review": "Review",
 	"common_create": "Create",
@@ -2049,9 +2048,6 @@
 	"analytics_visibility": "Visibility",
 	"analytics_top_posts": "Top posts",
 	"analytics_month_to_date": "Month to date",
-	"onboarding_work_style_heading": "When you open PostMovo, what do you usually want to do?",
-	"onboarding_work_style_write": "Write a new post",
-	"onboarding_work_style_business": "See what's going on",
 	"chart_keyboard_help": "Use the arrow keys to move through the data, Home and End to jump to the ends, Escape to clear.",
 	"chart_series": "Series",
 	"chart_spotlight": "Spotlight {label}",
@@ -3290,5 +3286,7 @@
 	"postmovo_subscribe_paddle": "Paddle takes the payment, adds local tax and sends the invoice.",
 	"postmovo_subscribe_done_title": "You’re on {plan}",
 	"postmovo_subscribe_done_body": "{channels} included. The invoice is on its way to your email.",
-	"postmovo_subscribe_done_action": "Go to PostMovo"
+	"postmovo_subscribe_done_action": "Go to PostMovo",
+	"postmovo_first_workspace_name": "My workspace",
+	"postmovo_first_workspace_failed": "Could not set up your workspace."
 }

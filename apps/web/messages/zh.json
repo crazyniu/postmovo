@@ -475,12 +475,11 @@
 	"settings_delete_submit": "永久删除账号",
 	"settings_delete_deleting": "正在删除账号…",
 	"onboarding_title": "欢迎使用 PostMovo",
-	"onboarding_heading": "创建你的第一个工作区",
+	"onboarding_heading": "正在准备你的工作区",
 	"common_workspace_name": "工作区名称",
 	"onboarding_workspace_placeholder": "例如：个人、我的品牌",
 	"onboarding_workspace_hint": "以后可以为不同项目或品牌创建更多工作区。",
 	"common_create_workspace": "创建工作区",
-	"onboarding_confirming": "正在创建工作区…",
 	"onboarding_create_failed": "无法创建工作区",
 	"common_create": "创建",
 	"common_inbox": "收件箱",
@@ -1881,9 +1880,6 @@
 	"analytics_visibility": "曝光与播放量",
 	"analytics_top_posts": "表现最佳的帖子",
 	"analytics_month_to_date": "本月初至今",
-	"onboarding_work_style_heading": "打开 PostMovo 时，你通常想做什么？",
-	"onboarding_work_style_write": "写一篇新帖子",
-	"onboarding_work_style_business": "看看最新动态",
 	"chart_keyboard_help": "使用方向键浏览数据，按 Home 和 End 跳到两端，按 Escape 清除。",
 	"chart_series": "系列",
 	"chart_spotlight": "突出显示 {label}",
@@ -3290,5 +3286,7 @@
 	"postmovo_subscribe_paddle": "由 Paddle 收款、计算当地税费并发送账单。",
 	"postmovo_subscribe_done_title": "已开通 {plan}",
 	"postmovo_subscribe_done_body": "包含 {channels}。账单会发到你的邮箱。",
-	"postmovo_subscribe_done_action": "进入 PostMovo"
+	"postmovo_subscribe_done_action": "进入 PostMovo",
+	"postmovo_first_workspace_name": "我的工作区",
+	"postmovo_first_workspace_failed": "没能准备好你的工作区。"
 }

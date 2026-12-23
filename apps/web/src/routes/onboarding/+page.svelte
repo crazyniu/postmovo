@@ -1,148 +1,113 @@
 <script lang="ts">
+	// PostMovo fork: a new account gets its workspace by itself, named after the
+	// person and in the browser's time zone, and starts on Home. A form stood here
+	// and people left at it. Settings renames the workspace.
 	import { onDestroy, onMount } from 'svelte';
-	import { ThemeIcon, ProtectedIcon } from '@openpost/ui/themes/icons/index';
 	import { get } from 'svelte/store';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
-	import { resolve } from '$app/paths';
-	import { resolveAppPath } from '#lib/app-path.ts';
 	import { captureTelemetryEvent } from '@openpost/telemetry';
-	import { auth } from '#lib/stores/auth.ts';
-	import { client } from '#lib/api/client.ts';
 	import { workspaceCreationCachePlan } from '@openpost/query-catalog';
+	import { Button } from '@openpost/ui/components/button';
+	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
+	import { client } from '#lib/api/client.ts';
+	import { resolveAppPath } from '#lib/app-path.ts';
+	import { browserTimezone } from '#lib/browser-timezone.ts';
+	import InlineNotice from '#lib/components/inline-notice.svelte';
+	import StandaloneShell from '#lib/components/standalone-shell.svelte';
+	import { apiProblem, toUserMessage, UserFacingError } from '#lib/errors.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import NoWorkspaceAccount from '#lib/postmovo/account/no-workspace-account.svelte';
 	import { executeQueryCachePlan } from '#lib/query/cache-plan.ts';
 	import { queryClient } from '#lib/query/client.ts';
-	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
-	import { Button } from '@openpost/ui/components/button';
-	import { Input } from '@openpost/ui/components/input';
-	import { Label } from '@openpost/ui/components/label';
-	import TimezoneSelect from '#lib/components/timezone-select.svelte';
-	import { browserTimezone } from '#lib/browser-timezone.ts';
-	import NoWorkspaceAccount from '#lib/postmovo/account/no-workspace-account.svelte';
-	import WorkStyleChoice from '#lib/components/work-style-choice.svelte';
-	import StandaloneShell from '#lib/components/standalone-shell.svelte';
-	import InlineNotice from '#lib/components/inline-notice.svelte';
-	import { m } from '#lib/paraglide/messages.js';
 	import { safeSameOriginRedirect } from '#lib/redirects.ts';
+	import { auth } from '#lib/stores/auth.ts';
+	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 
-	let isSubmitting = $state(false);
-	let loadError = $state('');
-	let submitError = $state('');
-	let authReady = $state(false);
-	let pageLoading = $state(true);
-	let managedAccount = $state(false);
-	let managedOrganizationName = $state('');
-	let workspaceName = $state('');
-	let timezone = $state(browserTimezone());
-	let onboardingLoadSequence = 0;
-	let onboardingSubmissionSequence = 0;
+	const workspaceNameLimit = 100;
+	const signUpAge = 60 * 60 * 1000;
+
+	let failure = $state('');
+	let managedOrganization = $state<string | null>(null);
+	let started = false;
+	let attempts = 0;
 	let active = true;
+	onDestroy(() => (active = false));
 
-	onDestroy(() => {
-		active = false;
-		onboardingLoadSequence += 1;
-		onboardingSubmissionSequence += 1;
+	const working = $derived(!failure && managedOrganization === null);
+	const heading = $derived.by(() => {
+		if (managedOrganization !== null) return m.common_workspace_access();
+		return failure ? m.onboarding_title() : m.onboarding_heading();
 	});
 
-	function loginTarget() {
-		return `/login?redirect=${encodeURIComponent(`${page.url.pathname}${page.url.search}`)}`;
-	}
+	onMount(() =>
+		auth.subscribe((state) => {
+			if (state.isLoading || started) return;
+			started = true;
+			if (state.isAuthenticated) void openApp();
+			else
+				void goto(
+					resolveAppPath(
+						`/login?redirect=${encodeURIComponent(`${page.url.pathname}${page.url.search}`)}`
+					)
+				);
+		})
+	);
 
-	function workspaceTarget() {
-		return safeSameOriginRedirect(page.url);
-	}
-
-	onMount(() => {
-		const unsubscribe = auth.subscribe((state) => {
-			if (!state.isLoading && !authReady) {
-				authReady = true;
-				managedAccount = state.user?.is_managed ?? false;
-				managedOrganizationName = state.user?.managed_organization_name ?? '';
-				if (!state.isAuthenticated) {
-					void goto(resolveAppPath(loginTarget()));
+	async function openApp() {
+		const attempt = ++attempts;
+		const isCurrent = () => active && attempt === attempts;
+		failure = '';
+		try {
+			// Asked afresh, so nobody who has a workspace gets a second one.
+			const bootstrap = await workspaceCtx.loadWorkspaces();
+			if (!isCurrent()) return;
+			if (!bootstrap) throw new UserFacingError(m.postmovo_first_workspace_failed());
+			const destination = safeSameOriginRedirect(page.url);
+			// An invitation brings a workspace of its own.
+			if (!bootstrap.workspaces?.length && !destination.startsWith('/invite?')) {
+				const user = get(auth).user;
+				if (user?.is_managed) {
+					managedOrganization = user.managed_organization_name ?? '';
 					return;
 				}
-				void loadWelcome();
+				// Only a fresh account counts as a sign-up, not one that comes back without a workspace.
+				if (attempt === 1 && Date.now() - Date.parse(user?.created_at ?? '') < signUpAge) {
+					captureTelemetryEvent('welcome opened');
+				}
+				await createFirstWorkspace(isCurrent);
+				if (!isCurrent()) return;
 			}
-		});
-		return unsubscribe;
-	});
-
-	async function loadWelcome() {
-		const requestSequence = ++onboardingLoadSequence;
-		pageLoading = true;
-		loadError = '';
-		try {
-			await workspaceCtx.initialize();
-			if (requestSequence !== onboardingLoadSequence) return;
-			const currentWorkspace = workspaceCtx.currentWorkspace;
-			if (currentWorkspace) {
-				await goto(resolveAppPath(workspaceTarget()));
-				return;
-			}
-			// Only a fresh account counts as a sign-up, not one that comes back without a workspace.
-			if (Date.now() - Date.parse(get(auth).user?.created_at ?? '') < 60 * 60 * 1000) {
-				captureTelemetryEvent('welcome opened');
-			}
-		} catch (caught) {
-			if (requestSequence !== onboardingLoadSequence) return;
-			console.error('Failed to load welcome state:', caught);
-			loadError = m.workspace_load_failed();
-		} finally {
-			if (requestSequence === onboardingLoadSequence) pageLoading = false;
-		}
-	}
-
-	// New workspaces schedule in the browser's timezone unless the owner picks another.
-	async function applyWorkspaceTimezone(isCurrent: () => boolean) {
-		if (!timezone || timezone === workspaceCtx.settings.timezone || !isCurrent()) return;
-		try {
-			await workspaceCtx.saveSettings({ timezone });
+			await goto(resolveAppPath(destination));
 		} catch (cause) {
-			// The workspace exists; the timezone stays editable in Settings.
-			console.error('Failed to apply the onboarding timezone:', cause);
+			if (isCurrent()) failure = toUserMessage(cause, m.postmovo_first_workspace_failed());
 		}
 	}
 
-	async function createWorkspace(event: SubmitEvent) {
-		event.preventDefault();
-		if (isSubmitting || !workspaceName.trim()) return;
-		isSubmitting = true;
-		submitError = '';
-		const actorID = get(auth).user?.id ?? '';
-		const submissionSequence = ++onboardingSubmissionSequence;
-		const isCurrentSubmission = () =>
-			active &&
-			submissionSequence === onboardingSubmissionSequence &&
-			Boolean(actorID) &&
-			get(auth).user?.id === actorID;
-		const isSameActor = () => Boolean(actorID) && get(auth).user?.id === actorID;
-		try {
-			const { data, error } = await client.POST('/workspaces', {
-				body: { name: workspaceName.trim() }
-			});
-			if (error || !data?.id) {
-				throw new Error(error?.detail || m.onboarding_create_failed());
-			}
-			if (!isSameActor()) return;
-			await executeQueryCachePlan(queryClient, workspaceCreationCachePlan());
-			const projection = auth.captureUserProjection(actorID);
-			if (!projection) return;
-			const bootstrap = await workspaceCtx.loadWorkspaces(data.id, {
-				selectionIsCurrent: isCurrentSubmission
-			});
-			if (!isSameActor() || !auth.projectBootstrap(bootstrap, projection)) return;
-			if (!isCurrentSubmission()) return;
-			await applyWorkspaceTimezone(isCurrentSubmission);
-			if (!isCurrentSubmission()) return;
-			await goto(resolveAppPath(workspaceTarget()));
-		} catch (caught) {
-			if (isCurrentSubmission()) {
-				submitError = caught instanceof Error ? caught.message : m.onboarding_create_failed();
-			}
-		} finally {
-			if (isCurrentSubmission()) isSubmitting = false;
+	async function createFirstWorkspace(isCurrent: () => boolean) {
+		const user = get(auth).user;
+		const name = (user?.display_name ?? '').trim().slice(0, workspaceNameLimit);
+		const created = await client.POST('/workspaces', {
+			body: { name: name || m.postmovo_first_workspace_name() }
+		});
+		if (created.data) {
+			// The workspace exists now; Settings changes the time zone if this fails.
+			await client
+				.PATCH('/workspaces/{id}/settings', {
+					params: { path: { id: created.data.id } },
+					body: { timezone: browserTimezone() }
+				})
+				.catch(() => undefined);
 		}
+		const projection = auth.captureUserProjection(user?.id ?? '');
+		if (!isCurrent() || !projection) return;
+		await executeQueryCachePlan(queryClient, workspaceCreationCachePlan());
+		const bootstrap = await workspaceCtx.loadWorkspaces(created.data?.id, {
+			selectionIsCurrent: isCurrent
+		});
+		// A second tab can be faster: then the workspace is there although this request was refused.
+		if (!created.data && !bootstrap?.workspaces?.length) throw apiProblem(created);
+		auth.projectBootstrap(bootstrap, projection);
 	}
 </script>
 
@@ -150,68 +115,35 @@
 	<title>{m.onboarding_title()}</title>
 </svelte:head>
 
-<StandaloneShell
-	title={managedAccount ? m.common_workspace_access() : m.onboarding_heading()}
-	loading={pageLoading}
-	loadingLabel={m.common_loading()}
->
-	{#snippet icon()}<ThemeIcon role="launch" class="size-6" />{/snippet}
+<StandaloneShell title={heading} align={working ? 'center' : 'start'}>
+	{#snippet icon()}
+		{#if working}
+			<ProtectedIcon icon="loading" class="size-6 animate-spin motion-reduce:animate-none" />
+		{:else}
+			<ThemeIcon role="launch" class="size-6" />
+		{/if}
+	{/snippet}
 
-	<div class="space-y-5">
-		{#if loadError}
-			<div data-testid="onboarding-load-error">
-				<InlineNotice tone="error" message={loadError}>
-					{#snippet actions()}
-						<Button variant="outline" size="sm" onclick={() => void loadWelcome()}
-							>{m.common_retry()}</Button
-						>
-					{/snippet}
-				</InlineNotice>
-			</div>
-		{:else if managedAccount}
+	{#if failure}
+		<div class="space-y-5">
+			<InlineNotice tone="error" message={failure}>
+				{#snippet actions()}
+					<Button variant="outline" size="sm" onclick={() => void openApp()}
+						>{m.common_retry()}</Button
+					>
+				{/snippet}
+			</InlineNotice>
+			<NoWorkspaceAccount />
+		</div>
+	{:else if managedOrganization !== null}
+		<div class="space-y-5">
 			<p class="text-sm leading-6 text-muted-foreground">
 				{m.onboarding_managed_waiting({
-					organization: managedOrganizationName || m.onboarding_managed_organization()
+					organization: managedOrganization || m.onboarding_managed_organization()
 				})}
 				{m.onboarding_managed_help()}
 			</p>
-		{:else}
-			<form class="space-y-6" onsubmit={createWorkspace}>
-				<WorkStyleChoice />
-
-				<div class="space-y-2">
-					<label for="workspace-name" class="text-sm font-medium">{m.common_workspace_name()}</label
-					>
-					<Input
-						id="workspace-name"
-						bind:value={workspaceName}
-						maxlength={100}
-						required
-						placeholder={m.onboarding_workspace_placeholder()}
-						autocomplete="organization"
-					/>
-				</div>
-
-				<div class="space-y-2">
-					<Label for="onboarding-timezone">{m.common_timezone()}</Label>
-					<TimezoneSelect id="onboarding-timezone" bind:value={timezone} />
-				</div>
-
-				{#if submitError}<InlineNotice tone="error" message={submitError} />{/if}
-				<Button
-					class="w-full"
-					size="lg"
-					type="submit"
-					disabled={isSubmitting || !workspaceName.trim()}
-				>
-					{#if isSubmitting}<ProtectedIcon
-							icon="loading"
-							class="size-4 animate-spin motion-reduce:animate-none"
-						/>{/if}
-					{isSubmitting ? m.onboarding_confirming() : m.common_create_workspace()}
-				</Button>
-			</form>
-		{/if}
-		<NoWorkspaceAccount />
-	</div>
+			<NoWorkspaceAccount />
+		</div>
+	{/if}
 </StandaloneShell>

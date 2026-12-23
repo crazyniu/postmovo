@@ -469,12 +469,11 @@
 	"settings_delete_submit": "계정 영구 삭제",
 	"settings_delete_deleting": "계정을 삭제하는 중…",
 	"onboarding_title": "PostMovo에 오신 것을 환영합니다",
-	"onboarding_heading": "첫 워크스페이스 만들기",
+	"onboarding_heading": "워크스페이스를 준비하고 있습니다",
 	"common_workspace_name": "워크스페이스 이름",
 	"onboarding_workspace_placeholder": "예: 개인용, 내 브랜드",
 	"onboarding_workspace_hint": "나중에 다른 프로젝트나 브랜드용 워크스페이스를 추가로 만들 수 있습니다.",
 	"common_create_workspace": "워크스페이스 만들기",
-	"onboarding_confirming": "워크스페이스를 만드는 중…",
 	"onboarding_create_failed": "워크스페이스를 만들지 못했습니다",
 	"common_create": "만들기",
 	"common_inbox": "수신함",
@@ -1851,9 +1850,6 @@
 	"analytics_visibility": "노출·조회 수",
 	"analytics_top_posts": "상위 게시물",
 	"analytics_month_to_date": "이번 달 시작부터 오늘까지",
-	"onboarding_work_style_heading": "PostMovo를 열 때 보통 무엇을 하고 싶으신가요?",
-	"onboarding_work_style_write": "새 게시물 작성",
-	"onboarding_work_style_business": "현황 확인",
 	"chart_keyboard_help": "화살표 키로 데이터를 이동하고, Home과 End로 처음과 끝으로 이동하며, Escape로 지웁니다.",
 	"chart_series": "계열",
 	"chart_spotlight": "{label} 강조",
@@ -2024,5 +2020,7 @@
 	"passkey_verify_cancelled": "패스키 확인이 취소되었습니다. 준비되면 다시 시도하세요.",
 	"postmovo_publish_approvals": "승인",
 	"postmovo_plan_monthly": "월간",
-	"postmovo_plan_yearly": "연간"
+	"postmovo_plan_yearly": "연간",
+	"postmovo_first_workspace_name": "내 워크스페이스",
+	"postmovo_first_workspace_failed": "워크스페이스를 준비하지 못했습니다."
 }

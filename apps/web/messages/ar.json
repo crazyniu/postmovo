@@ -487,12 +487,11 @@
 	"settings_delete_submit": "حذف الحساب نهائيًا",
 	"settings_delete_deleting": "جارٍ حذف الحساب…",
 	"onboarding_title": "مرحبًا بك في PostMovo",
-	"onboarding_heading": "أنشئ أول مساحة عمل",
+	"onboarding_heading": "جارٍ إعداد مساحة عملك",
 	"common_workspace_name": "اسم مساحة العمل",
 	"onboarding_workspace_placeholder": "مثال: شخصي، علامتي التجارية",
 	"onboarding_workspace_hint": "يمكنك إنشاء مساحات عمل أخرى لاحقًا لمشاريع أو علامات تجارية مختلفة.",
 	"common_create_workspace": "إنشاء مساحة عمل",
-	"onboarding_confirming": "جارٍ إنشاء مساحة العمل…",
 	"onboarding_create_failed": "تعذّر إنشاء مساحة العمل",
 	"common_create": "إنشاء",
 	"common_inbox": "صندوق الوارد",
@@ -1851,9 +1850,6 @@
 	"analytics_visibility": "الظهور",
 	"analytics_top_posts": "أفضل المنشورات",
 	"analytics_month_to_date": "منذ بداية الشهر",
-	"onboarding_work_style_heading": "عند فتح PostMovo، ماذا تريد أن تفعل عادةً؟",
-	"onboarding_work_style_write": "كتابة منشور جديد",
-	"onboarding_work_style_business": "متابعة ما يجري",
 	"chart_keyboard_help": "استخدم مفاتيح الأسهم للتنقل بين البيانات، وHome وEnd للانتقال إلى الطرفين، وEscape للمسح.",
 	"chart_series": "السلسلة",
 	"chart_spotlight": "تسليط الضوء على {label}",
@@ -2024,5 +2020,7 @@
 	"passkey_verify_cancelled": "تم إلغاء التحقق بمفتاح المرور. حاول مرة أخرى عندما تكون جاهزًا.",
 	"postmovo_publish_approvals": "الموافقات",
 	"postmovo_plan_monthly": "شهريًا",
-	"postmovo_plan_yearly": "سنويًا"
+	"postmovo_plan_yearly": "سنويًا",
+	"postmovo_first_workspace_name": "مساحة عملي",
+	"postmovo_first_workspace_failed": "تعذّر إعداد مساحة عملك."
 }

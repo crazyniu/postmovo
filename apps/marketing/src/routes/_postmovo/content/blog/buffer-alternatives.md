@@ -42,7 +42,7 @@ Four more things people move for:
 
 Buffer keeps running while you try it, because an account can be connected to both.
 
-1. Sign up, name your workspace and set its **Timezone**.
+1. Sign up. Your workspace is ready at once; check its **Timezone** under **Settings → Preferences**.
 2. Choose **+** beside **Channels**, pick the network and sign in there.
 3. Open the gear beside the channel's name. Under **Posting times**, enter the times you use in Buffer.
 4. Choose **New**, paste the first post of next week and choose **Add to Queue**. It takes the channel's next free time. Tick **Create another** and go on with the next post.
