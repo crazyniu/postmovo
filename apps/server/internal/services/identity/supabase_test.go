@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"testing"
+	"time"
 
 	"github.com/openpost/backend/internal/models"
 	servicecrypto "github.com/openpost/backend/internal/services/crypto"
@@ -125,10 +126,15 @@ func TestSupabaseGoogleLoginRejectsUnsafeResults(t *testing.T) {
 
 func TestSupabaseGoogleConfirmsASensitiveActionForTheLinkedAccountOnly(t *testing.T) {
 	t.Parallel()
-	service, _, fake := newSupabaseTestService(t)
+	service, db, fake := newSupabaseTestService(t)
 	ctx := context.Background()
 	result, state := beginSupabase(t, service, fake, BeginInput{Intent: models.OIDCIntentLogin})
 	signedIn, err := service.Complete(ctx, GoogleProviderID, state, "supabase-code", result.BrowserBinding)
+	require.NoError(t, err)
+	now := time.Now().UTC()
+	_, err = db.NewInsert().Model(&models.UserSession{
+		ID: "session", UserID: signedIn.User.ID, ExpiresAt: now.Add(time.Hour), LastUsedAt: now, CreatedAt: now,
+	}).Exec(ctx)
 	require.NoError(t, err)
 	confirm := BeginInput{
 		Intent: models.OIDCIntentReauth, UserID: signedIn.User.ID, SessionID: "session", ReauthAction: "account.delete",
