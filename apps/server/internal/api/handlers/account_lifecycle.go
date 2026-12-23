@@ -899,6 +899,44 @@ func transferRetainedOrganization(ctx context.Context, tx bun.Tx, userID, organi
 			return err
 		}
 	}
+	return adoptWorkspacesWithoutAdmin(ctx, tx, userID, successorID, workspaceIDs)
+}
+
+// adoptWorkspacesWithoutAdmin makes the successor an admin of every workspace whose only
+// admin is leaving. Without it nobody could open the workspace, while its connected
+// accounts stay and its scheduled posts still go out.
+func adoptWorkspacesWithoutAdmin(ctx context.Context, tx bun.Tx, userID, successorID string, workspaceIDs []string) error {
+	if len(workspaceIDs) == 0 {
+		return nil
+	}
+	var members []models.WorkspaceMember
+	if err := tx.NewSelect().Model(&members).
+		Where("workspace_id IN (?) AND role = ? AND status = ?", bun.List(workspaceIDs), models.WorkspaceRoleAdmin, models.WorkspaceMemberStatusActive).
+		Scan(ctx); !isNoRowsOrNil(err) {
+		return err
+	}
+	leaving, staying := map[string]bool{}, map[string]bool{}
+	for _, member := range members {
+		if member.UserID == userID {
+			leaving[member.WorkspaceID] = true
+		} else {
+			staying[member.WorkspaceID] = true
+		}
+	}
+	now := time.Now().UTC()
+	for workspaceID := range leaving {
+		if staying[workspaceID] {
+			continue
+		}
+		if _, err := tx.NewInsert().Model(&models.WorkspaceMember{
+			WorkspaceID: workspaceID, UserID: successorID, Role: models.WorkspaceRoleAdmin,
+			Status: models.WorkspaceMemberStatusActive, CreatedAt: now, UpdatedAt: now,
+		}).On("CONFLICT (workspace_id, user_id) DO UPDATE").
+			Set("role = EXCLUDED.role, status = EXCLUDED.status, deactivated_at = NULL, updated_at = EXCLUDED.updated_at").
+			Exec(ctx); err != nil {
+			return err
+		}
+	}
 	return nil
 }
 
