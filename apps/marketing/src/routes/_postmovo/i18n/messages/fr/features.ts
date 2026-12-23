@@ -18,7 +18,12 @@ const features: typeof en = {
 		openingNext: 'Prochaines ouvertures',
 		moreTitle: 'Et aussi dans PostMovo',
 		moreText:
-			'Un seul espace de travail pour vos idées, vos publications, vos commentaires, vos chiffres et votre équipe.'
+			'Un seul espace de travail pour vos idées, vos publications, vos commentaires, vos chiffres et votre équipe.',
+		hub: {
+			title: 'Un outil de gestion des réseaux sociaux, du début à la fin',
+			lead: 'Rassemblez vos idées, programmez vos publications, répondez aux commentaires et lisez les chiffres dans un seul espace de travail : seul, en équipe ou avec un agent IA.',
+			more: 'En savoir plus sur {name}'
+		}
 	},
 	publish: {
 		headline: 'Un calendrier pour vos réseaux sociaux, en glisser-déposer',
@@ -76,7 +81,7 @@ const features: typeof en = {
 				points: [
 					'Texte et médias propres à chaque canal',
 					'Longueur et médias vérifiés avant la programmation',
-					'Programmation du premier commentaire avec les offres payantes'
+					'Programmation du premier commentaire'
 				],
 				aside: {
 					label: 'Une idée, trois versions',
@@ -98,9 +103,9 @@ const features: typeof en = {
 			},
 			{
 				title: 'Sachez où en est chaque publication',
-				body: 'La page Publier comporte trois onglets : vous savez toujours ce qui est programmé, ce qui est encore en cours de rédaction et ce qui est déjà en ligne. Vous pouvez aussi supprimer une publication envoyée sur une Page Facebook, sur Instagram ou sur YouTube sans quitter PostMovo.',
+				body: 'La page Publier comporte un onglet par étape : vous savez toujours ce qui est programmé, ce qui est encore en cours de rédaction, ce qui attend une approbation et ce qui est déjà en ligne. Vous pouvez aussi supprimer une publication envoyée sur YouTube, Bluesky, Mastodon, WordPress et les autres réseaux qui le permettent, sans quitter PostMovo.',
 				points: [
-					'Onglets File d’attente, Brouillons et Envoyées',
+					'Onglets File d’attente, Brouillons, Approbations et Envoyées',
 					'Une vue liste et une vue calendrier',
 					'Supprimez du réseau une publication déjà envoyée'
 				],
@@ -114,6 +119,10 @@ const features: typeof en = {
 						{
 							text: 'Brouillons',
 							note: 'Encore en cours de rédaction'
+						},
+						{
+							text: 'Approbations',
+							note: 'En attente d’approbation'
 						},
 						{
 							text: 'Envoyées',
@@ -275,7 +284,9 @@ const features: typeof en = {
 			},
 			{
 				question: 'Puis-je utiliser le tableau d’idées gratuitement ?',
-				answer: ['Oui. Le tableau d’idées fait partie de l’offre gratuite.']
+				answer: [
+					'Oui. L’offre gratuite conserve jusqu’à 100 idées. Les offres payantes n’ont pas de limite.'
+				]
 			}
 		]
 	},
@@ -512,7 +523,7 @@ const features: typeof en = {
 		sections: [
 			{
 				title: 'Toute l’équipe pour un seul prix',
-				body: 'PostMovo est facturé par canal connecté, pas par personne. Avec l’offre Team, invitez autant de personnes que nécessaire : la facture ne change que lorsque vous connectez un nouveau canal.',
+				body: 'PostMovo est facturé par canal connecté, pas par personne. Avec l’offre Team, invitez autant de personnes que nécessaire : la facture ne change que lorsque vous ajoutez des canaux à votre offre.',
 				points: [
 					'Membres d’équipe illimités avec l’offre Team',
 					'Aucuns frais par personne',
@@ -568,10 +579,10 @@ const features: typeof en = {
 			},
 			{
 				title: 'Une relecture avant toute mise en ligne',
-				body: 'Un éditeur envoie une publication à un approbateur, et elle attend sur la page Validation jusqu’à ce qu’elle soit validée. Un espace de travail peut aussi exiger une validation pour chaque publication, ce qui convient bien au travail pour des clients.',
+				body: 'Un éditeur envoie une publication à un approbateur, et elle attend dans l’onglet Approbations de la page Publier jusqu’à ce qu’elle soit validée. Un espace de travail peut aussi exiger une validation pour chaque publication, ce qui convient bien au travail pour des clients.',
 				points: [
 					'Envoyez une publication en validation',
-					'Une seule page Validation pour ce qui attend',
+					'Un seul onglet Approbations pour ce qui attend',
 					'Exigez une validation pour chaque publication'
 				],
 				aside: {
@@ -581,7 +592,7 @@ const features: typeof en = {
 							text: 'Un éditeur rédige une publication et l’envoie en validation'
 						},
 						{
-							text: 'L’approbateur ouvre Validation et la valide'
+							text: 'L’approbateur ouvre Approbations et la valide'
 						},
 						{
 							text: 'La publication part à l’heure programmée'
@@ -629,7 +640,7 @@ const features: typeof en = {
 			{
 				question: 'Où apparaissent les publications en attente de validation ?',
 				answer: [
-					'Sur la page Validation, qui liste toutes les publications en attente d’une décision.'
+					'Dans l’onglet Approbations de la page Publier, qui liste toutes les publications en attente d’une décision.'
 				]
 			},
 			{

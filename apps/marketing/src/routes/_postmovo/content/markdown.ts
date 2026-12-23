@@ -1,6 +1,8 @@
 // Turns an article's Markdown into body blocks at build time. Only the subset the article
 // layout renders is accepted; anything else fails the build so it is never silently dropped.
 import { fromMarkdown } from 'mdast-util-from-markdown';
+import { gfmTableFromMarkdown } from 'mdast-util-gfm-table';
+import { gfmTable } from 'micromark-extension-gfm-table';
 import type { BlockContent, ListItem, PhrasingContent, RootContent } from 'mdast';
 import type { Block, Inline } from './blocks';
 
@@ -66,6 +68,13 @@ function block(node: RootContent | BlockContent, source: string): Block {
 			const items = node.children.map((item) => listItem(item, source));
 			return node.ordered ? { ol: items } : { ul: items };
 		}
+		case 'table': {
+			const [head, ...rows] = node.children.map((row) =>
+				row.children.map((cell) => inline(cell.children, source))
+			);
+			if (!head || rows.length === 0) return unsupported('table without rows', source);
+			return { table: { head, rows } };
+		}
 		case 'code':
 			return node.lang ? { code: node.value, lang: node.lang } : { code: node.value };
 		case 'blockquote': {
@@ -93,5 +102,8 @@ function block(node: RootContent | BlockContent, source: string): Block {
 }
 
 export function parseArticle(markdown: string, source: string): readonly Block[] {
-	return fromMarkdown(markdown).children.map((node) => block(node, source));
+	return fromMarkdown(markdown, {
+		extensions: [gfmTable()],
+		mdastExtensions: [gfmTableFromMarkdown()]
+	}).children.map((node) => block(node, source));
 }

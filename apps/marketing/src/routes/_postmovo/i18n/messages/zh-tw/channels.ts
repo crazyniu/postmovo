@@ -54,10 +54,10 @@ const channels: typeof en = {
 		]
 	},
 	page: {
-		title: '{name} 貼文排程工具：排程 {name} {formats}',
-		lead: '批次排程 {name} {formatsText}，讓 AI 代理幫你起草，並在同一個儀表板管理所有留言。PostMovo 結合 AI 起草與真實的分析數據，讓你的 {name} 頻道每次都在對的時間發佈，不必時時盯著。',
+		title: '{name} 貼文排程工具：{formatsText}',
+		lead: '批次排程 {name} {formatsText}，讓 AI 代理幫你起草，並在同一個儀表板管理所有留言。PostMovo 結合 AI 起草與真實的分析數據，讓你的 {name} 頻道持續更新，不必時時盯著。',
 		leadPublish:
-			'批次排程 {name} {formatsText}，讓 AI 代理幫你起草，並和其他頻道一起放在同一個行事曆上。你的 {name} 頻道每次都在對的時間發佈，不必時時盯著。',
+			'批次排程 {name} {formatsText}，讓 AI 代理幫你起草，並和其他頻道一起放在同一個行事曆上。你的 {name} 頻道會持續更新，不必時時盯著。',
 		// The mark under the button: the channel is open, or waits for the network's approval.
 		availableNow: '現已開放',
 		opensWhenApproved: '{name} 核准我們的應用程式後開放',
@@ -119,7 +119,7 @@ const channels: typeof en = {
 			// it does not.
 			analytics: {
 				title: '看出什麼在 {name} 上有效',
-				text: '查看每則貼文的觀看次數與互動，找出你的最佳發文時間，再多排一些真正帶來成效的內容。'
+				text: '查看每則貼文的觀看次數與互動，排序找出成效好的貼文，再多排一些類似的內容。'
 			},
 			inbox: {
 				title: '全部集中在一個收件匣',
@@ -129,10 +129,25 @@ const channels: typeof en = {
 		// The sample chat drawn beside the AI row: what the person asks, what the assistant
 		// answers and the text of the two posts it drafted.
 		chat: {
-			prompt: '幫我規劃下週介紹春季菜單的 {name} 貼文，並排在最適合的空檔時段。',
+			prompt: '幫我規劃下週介紹春季菜單的 {name} 貼文，並排進接下來的空檔時段。',
 			reply: '我起草了五則 {name} 貼文，已加入你的佇列，排在週一到週五。',
 			firstPost: '春天來了，我們的新菜單也來了 🌸',
 			secondPost: '幕後花絮：我們的第一次日出拍攝'
+		},
+		limits: {
+			title: '{name} 字數與媒體限制',
+			text: '一則 {name} 貼文能放多少內容。排程之前，PostMovo 會用這些限制檢查每則貼文。',
+			rows: {
+				text: '字數上限',
+				images: '每則貼文圖片數',
+				video: '影片',
+				comments: '在 PostMovo 管理留言',
+				insights: '「數據分析」數字',
+				deletes: '刪除已發佈的貼文'
+			},
+			yes: '支援',
+			no: '不支援',
+			all: '所有媒體限制'
 		},
 		band: {
 			title: '輕鬆經營 {name}',
@@ -169,8 +184,7 @@ const channels: typeof en = {
 			},
 			analytics: {
 				question: 'PostMovo 會顯示哪些 {name} 分析數據？',
-				answer:
-					'你的 {name} 頻道和每則貼文的觀看次數、互動與追蹤者變化，還有最佳發文時間，以及可以匯出的報告。'
+				answer: '你的 {name} 頻道和每則貼文的觀看次數、互動與追蹤者變化，還有可以匯出的報告。'
 			},
 			assistant: {
 				question: '可以從 Claude 或其他 AI 助理排程 {name} 貼文嗎？',

@@ -49,6 +49,7 @@ const shell = {
 				text: 'One URL connects any MCP client'
 			}
 		},
+		allFeatures: 'See all features',
 		integrations: {
 			channels: 'Channels',
 			allChannels: 'See all channels',

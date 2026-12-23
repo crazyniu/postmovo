@@ -49,10 +49,10 @@ const channels: typeof en = {
 		]
 	},
 	page: {
-		title: '{name}の{formats}を予約できる、{name}予約投稿ツール',
-		lead: '{name}の{formatsText}をまとめて予約し、下書きはAIエージェントに任せ、コメントはすべて1つのダッシュボードで管理。PostMovoはAIによる下書きと実際の分析データを組み合わせるので、つきっきりにならなくても、{name}チャンネルの投稿が毎回ちょうどよい時間に公開されます。',
+		title: '{name}予約投稿ツール：{formatsText}をまとめて予約',
+		lead: '{name}の{formatsText}をまとめて予約し、下書きはAIエージェントに任せ、コメントはすべて1つのダッシュボードで管理。PostMovoはAIによる下書きと実際の分析データを組み合わせるので、つきっきりにならなくても、{name}チャンネルの更新が続きます。',
 		leadPublish:
-			'{name}の{formatsText}をまとめて予約し、下書きはAIエージェントに任せ、ほかのチャンネルと同じカレンダーで確認できます。つきっきりにならなくても、{name}チャンネルの投稿が毎回ちょうどよい時間に公開されます。',
+			'{name}の{formatsText}をまとめて予約し、下書きはAIエージェントに任せ、ほかのチャンネルと同じカレンダーで確認できます。つきっきりにならなくても、{name}チャンネルの更新が続きます。',
 		// The mark under the button: the channel is open, or waits for the network's approval.
 		availableNow: '利用可能',
 		opensWhenApproved: '{name}が当社アプリを承認し次第、利用可能',
@@ -114,7 +114,7 @@ const channels: typeof en = {
 			// it does not.
 			analytics: {
 				title: '{name}で効果のある投稿がわかる',
-				text: '投稿ごとの表示回数とエンゲージメントを確認し、最適な投稿時間を見極めて、本当に成果につながる内容の投稿をさらに予約できます。'
+				text: '投稿ごとの表示回数とエンゲージメントを確認し、並べ替えて成果の出た投稿を見つけ、似た内容をさらに予約できます。'
 			},
 			inbox: {
 				title: 'すべてを1つの受信トレイに',
@@ -124,11 +124,25 @@ const channels: typeof en = {
 		// The sample chat drawn beside the AI row: what the person asks, what the assistant
 		// answers and the text of the two posts it drafted.
 		chat: {
-			prompt:
-				'春の新メニューについて、来週の{name}の投稿を計画して、いちばん良い空き時間に予約して。',
+			prompt: '春の新メニューについて、来週の{name}の投稿を計画して、次の空き枠に予約して。',
 			reply: '{name}の投稿を5本下書きして、月曜から金曜のキューに追加しました。',
 			firstPost: '春が来ました。新メニューも登場です🌸',
 			secondPost: '舞台裏：初めての日の出撮影'
+		},
+		limits: {
+			title: '{name}の文字数とメディアの上限',
+			text: '{name}の1投稿に入れられる量です。予約の前に、PostMovoがすべての投稿をこの上限と照らし合わせます。',
+			rows: {
+				text: '文字数',
+				images: '1投稿の画像数',
+				video: '動画',
+				comments: 'PostMovoでのコメント対応',
+				insights: 'インサイトの数値',
+				deletes: '公開済み投稿の削除'
+			},
+			yes: '対応',
+			no: '非対応',
+			all: 'メディアの上限一覧'
 		},
 		band: {
 			title: '{name}の運用をもっとラクに',
@@ -167,7 +181,7 @@ const channels: typeof en = {
 			analytics: {
 				question: 'PostMovoでは{name}のどんな分析データを見られますか？',
 				answer:
-					'{name}チャンネル全体と投稿ごとの、表示回数、エンゲージメント、フォロワー数の増減です。最適な投稿時間もわかり、レポートを書き出せます。'
+					'{name}チャンネル全体と投稿ごとの、表示回数、エンゲージメント、フォロワー数の増減です。レポートとして書き出すこともできます。'
 			},
 			assistant: {
 				question: 'ClaudeなどのAIアシスタントから{name}の投稿を予約できますか？',

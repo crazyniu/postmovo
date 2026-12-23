@@ -581,7 +581,7 @@
 	"cli_authorize_unknown_version": "unbekannte Version",
 	"cli_authorize_unknown_os": "unbekanntes Betriebssystem",
 	"auth_register_title": "Baue dein Content-Team auf – PostMovo",
-	"auth_register_description": "Verwandle das, woran du baust, in Inhalte und veröffentliche sie überall. Du prüfst deine 14-tägige Testphase, bevor du eine Karte hinzufügst.",
+	"auth_register_description": "Kostenlos für bis zu {count} Kanäle. Keine Karte nötig.",
 	"auth_register_selfhost_title": "Erstelle dein OpenPost-Konto – PostMovo",
 	"auth_register_loading": "Konto wird erstellt …",
 	"auth_register_have_account": "Hast du bereits ein Konto?",

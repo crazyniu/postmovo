@@ -30,16 +30,21 @@ const pages: typeof en = {
 				'Sieh Aufrufe, Interaktionen, Follower und Wiedergabezeit deiner Kanäle, finde per Sortierung die besten Beiträge und exportiere Berichte als PDF oder Markdown.'
 		},
 		collaborate: {
-			title: 'Social-Media-Teamarbeit mit Freigaben - PostMovo',
+			title: 'Social-Media-Freigabeprozess für Teams - PostMovo',
 			description:
 				'Lade dein Team ein, lege fest, wer schreibt und wer freigibt, und prüfe jeden Beitrag, bevor er rausgeht, in einem gemeinsamen Workspace.'
 		}
 	},
+	featuresIndex: {
+		title: 'Social-Media-Management-Tool: alle Funktionen - PostMovo',
+		description:
+			'Alles, was PostMovo kann: Content-Kalender, Ideen-Board, ein Posteingang für Kommentare, Analysen und Berichte, Freigaben, KI-Agenten und API.'
+	},
 	// The page that lists every channel.
 	channels: {
-		title: 'Beiträge für {count} soziale Netzwerke in einem Kalender planen - PostMovo',
+		title: 'Überall gleichzeitig posten: {count} soziale Netzwerke - PostMovo',
 		description:
-			'Plane Beiträge und Videos für YouTube, TikTok, Instagram, Facebook, LinkedIn, X, Threads, Pinterest und mehr in einem Kalender.'
+			'Schreib einen Beitrag, passe ihn je Netzwerk an und plane ihn überall auf einmal: YouTube, TikTok, Bluesky, Mastodon, Discord, Telegram und mehr.'
 	},
 	// One channel's page. A channel with Insights uses `descriptionWithInsights`.
 	channel: {

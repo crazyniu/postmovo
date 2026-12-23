@@ -581,7 +581,7 @@
 	"cli_authorize_unknown_version": "versión desconocida",
 	"cli_authorize_unknown_os": "so desconocido",
 	"auth_register_title": "Crea tu equipo de contenidos - PostMovo",
-	"auth_register_description": "Convierte lo que estás creando en contenido y publícalo en todas partes. Revisarás tu prueba de 14 días antes de añadir una tarjeta.",
+	"auth_register_description": "Gratis para hasta {count} canales. Sin tarjeta.",
 	"auth_register_selfhost_title": "Crea tu cuenta de PostMovo - PostMovo",
 	"auth_register_loading": "Creando la cuenta…",
 	"auth_register_have_account": "¿Ya tienes una cuenta?",

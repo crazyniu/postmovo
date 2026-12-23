@@ -12,16 +12,18 @@
 </script>
 
 <a class="pm-postcard" href={card.href}>
-	<img
-		src={cover.src}
-		srcset={cover.srcset}
-		sizes={cardCoverSizes}
-		alt=""
-		width="1280"
-		height="720"
-		loading="lazy"
-		decoding="async"
-	/>
+	<span class="pm-postcard-cover">
+		<img
+			src={cover.src}
+			srcset={cover.srcset}
+			sizes={cardCoverSizes}
+			alt=""
+			width="1280"
+			height="720"
+			loading="lazy"
+			decoding="async"
+		/>
+	</span>
 	<div class="pm-postcard-body">
 		<div class="pm-postcard-meta">
 			{#if card.topic}
@@ -54,24 +56,33 @@
 		border-radius: 16px;
 		color: var(--pm-fg);
 		text-decoration: none;
-		transition:
-			border-color 0.15s,
-			transform 0.15s;
+		transition: border-color 0.25s;
 	}
+	/* The card stays put; its picture grows inside its own frame. */
 	.pm-postcard:hover {
-		border-color: #4a3a7a;
-		transform: translateY(-2px);
+		border-color: #6d4bd1;
 	}
 	.pm-postcard:focus-visible {
 		outline: 2px solid var(--pm-violet);
 		outline-offset: 2px;
 	}
-	.pm-postcard > img {
+	.pm-postcard-cover {
+		display: block;
+		overflow: hidden;
+		border-radius: 10px;
+	}
+	.pm-postcard-cover img {
 		display: block;
 		width: 100%;
+		height: auto;
 		aspect-ratio: 16 / 9;
 		object-fit: cover;
-		border-radius: 10px;
+		transition: scale 0.7s var(--pm-ease);
+	}
+	@media (hover: hover) {
+		.pm-postcard:hover .pm-postcard-cover img {
+			scale: 1.045;
+		}
 	}
 	.pm-postcard-body {
 		display: flex;

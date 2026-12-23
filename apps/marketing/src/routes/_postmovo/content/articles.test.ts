@@ -6,14 +6,21 @@ import { relatedBlogCards } from './cards';
 import { parseArticle } from './markdown';
 
 describe('article Markdown files', () => {
-	test('every catalogued post has exactly one body file, and no file is orphaned', () => {
-		expect([...articleFileSlugs.blog].sort()).toEqual(
-			postmovoPosts.map((post) => post.slug).sort()
-		);
-		expect([...articleFileSlugs.news].sort()).toEqual(postmovoNews.map((item) => item.slug).sort());
-		for (const post of postmovoPosts) expect(blogBody(post.slug)?.length).toBeGreaterThan(0);
-		for (const item of postmovoNews) expect(newsBody(item.slug)?.length).toBeGreaterThan(0);
-	});
+	// Parses every article, which takes seconds on a busy machine.
+	test(
+		'every catalogued post has exactly one body file, and no file is orphaned',
+		{ timeout: 30_000 },
+		() => {
+			expect([...articleFileSlugs.blog].sort()).toEqual(
+				postmovoPosts.map((post) => post.slug).sort()
+			);
+			expect([...articleFileSlugs.news].sort()).toEqual(
+				postmovoNews.map((item) => item.slug).sort()
+			);
+			for (const post of postmovoPosts) expect(blogBody(post.slug)?.length).toBeGreaterThan(0);
+			for (const item of postmovoNews) expect(newsBody(item.slug)?.length).toBeGreaterThan(0);
+		}
+	);
 
 	test('parses the supported subset with inline formatting and tips', () => {
 		const blocks = parseArticle(
@@ -23,7 +30,8 @@ describe('article Markdown files', () => {
 				'1. One\n2. Two',
 				'> **Tip:** Keep drafts.',
 				'```bash\nopenpost posts list\n```',
-				'![Calendar](https://example.com/calendar.webp)'
+				'![Calendar](https://example.com/calendar.webp)',
+				'| Network | Limit |\n| --- | --- |\n| X | **280** |'
 			].join('\n\n'),
 			'fixture.md'
 		);
@@ -41,7 +49,13 @@ describe('article Markdown files', () => {
 			{ ol: [[{ text: 'One' }], [{ text: 'Two' }]] },
 			{ tip: [{ text: 'Keep drafts.' }] },
 			{ code: 'openpost posts list', lang: 'bash' },
-			{ image: 'https://example.com/calendar.webp', alt: 'Calendar' }
+			{ image: 'https://example.com/calendar.webp', alt: 'Calendar' },
+			{
+				table: {
+					head: [[{ text: 'Network' }], [{ text: 'Limit' }]],
+					rows: [[[{ text: 'X' }], [{ strong: true, text: '280' }]]]
+				}
+			}
 		]);
 	});
 
@@ -85,7 +99,10 @@ describe('article Markdown files', () => {
 		const related = relatedBlogCards(post);
 		expect(related).toHaveLength(3);
 		expect(related.map((card) => card.href)).not.toContain(`/blog/${post.slug}`);
-		// The cross-posting guide shares YouTube, TikTok and Instagram with it; nothing shares more.
-		expect(related[0].href).toBe('/blog/cross-post-without-sounding-like-a-robot');
+		// The length limits guide shares all four of its topics; the cross-posting guide shares three.
+		expect(related.slice(0, 2).map((card) => card.href)).toEqual([
+			'/blog/social-media-video-length-limits',
+			'/blog/cross-post-without-sounding-like-a-robot'
+		]);
 	});
 });

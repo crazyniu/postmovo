@@ -56,11 +56,11 @@ const channels = {
 		]
 	},
 	page: {
-		title: '{name} post scheduler to schedule {name} {formats}',
-		lead: 'Schedule {name} {formatsText} in bulk, let your AI agent draft them, and manage every comment from one dashboard. PostMovo pairs AI drafting with real analytics, so your {name} channel publishes at the right time, every time, without babysitting.',
+		title: '{name} scheduler for {formatsText}',
+		lead: 'Schedule {name} {formatsText} in bulk, let your AI agent draft them, and manage every comment from one dashboard. PostMovo pairs AI drafting with real analytics, so your {name} channel keeps going without babysitting.',
 		// The lead for a channel whose comments or numbers PostMovo does not show.
 		leadPublish:
-			'Schedule {name} {formatsText} in bulk, let your AI agent draft them, and see them on one calendar with your other channels. Your {name} channel publishes at the right time, every time, without babysitting.',
+			'Schedule {name} {formatsText} in bulk, let your AI agent draft them, and see them on one calendar with your other channels. Your {name} channel keeps going without babysitting.',
 		// The mark under the button: the channel is open, or waits for the network's approval.
 		availableNow: 'Available now',
 		opensWhenApproved: 'Opens when {name} approves our app',
@@ -123,7 +123,7 @@ const channels = {
 			// it does not.
 			analytics: {
 				title: 'Know what works on {name}',
-				text: 'See views and engagement per post, pinpoint your best posting times, and schedule more of what actually moves the needle.'
+				text: 'See views and engagement per post, sort for the ones that worked, and schedule more of them.'
 			},
 			inbox: {
 				title: 'Everything in one inbox',
@@ -134,10 +134,26 @@ const channels = {
 		// answers and the text of the two posts it drafted.
 		chat: {
 			prompt:
-				"Plan next week's {name} posts about our spring menu and schedule them at the best open times.",
+				"Plan next week's {name} posts about our spring menu and put them in my next open slots.",
 			reply: 'I drafted five {name} posts and added them to your queue for Monday to Friday.',
 			firstPost: 'Spring is here and so is our new menu 🌸',
 			secondPost: 'Behind the scenes: our first sunrise shoot'
+		},
+		// What one post may carry; the numbers come from `channel-limits.ts`.
+		limits: {
+			title: '{name} character and media limits',
+			text: 'What one {name} post can carry. PostMovo checks every post against these limits before you schedule it.',
+			rows: {
+				text: 'Characters',
+				images: 'Images per post',
+				video: 'Video',
+				comments: 'Comments in PostMovo',
+				insights: 'Numbers in Insights',
+				deletes: 'Delete a sent post'
+			},
+			yes: 'Yes',
+			no: 'No',
+			all: 'All media limits'
 		},
 		band: {
 			title: 'Take the hassle out of {name}',
@@ -176,7 +192,7 @@ const channels = {
 			analytics: {
 				question: 'What {name} analytics does PostMovo show?',
 				answer:
-					'Views, engagement and follower changes for your {name} channel and for each post, with best posting times and a report you can export.'
+					'Views, engagement and follower changes for your {name} channel and for each post, with a report you can export.'
 			},
 			assistant: {
 				question: 'Can I schedule {name} posts from Claude or another AI assistant?',

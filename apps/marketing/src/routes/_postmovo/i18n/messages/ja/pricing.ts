@@ -48,11 +48,11 @@ const pricing: typeof en = {
 				'カレンダーとキューでの予約',
 				'1チャンネルにつき予約投稿{posts}件',
 				'予約スレッド1件',
-				'アイデアボード、タグ、テンプレート',
+				'アイデア{ideas}件、タグとテンプレート',
 				'コミュニティ受信トレイ',
 				'インサイト',
 				'MCP経由のAIエージェント',
-				'REST API、CLI、SDK',
+				'REST API、CLI、SDK（APIキー1個）',
 				'1ユーザー'
 			],
 			cta: '無料で始める'
@@ -64,7 +64,8 @@ const pricing: typeof en = {
 			features: [
 				'契約した数だけのチャンネル',
 				'Xチャンネル',
-				'予約投稿とスレッドが無制限',
+				'予約投稿、スレッド、アイデアが無制限',
+				'チャンネルグループ',
 				'1ユーザー'
 			],
 			cta: '始める'
@@ -152,6 +153,7 @@ const pricing: typeof en = {
 				rows: {
 					mcp: 'Claude、ChatGPT、Cursorなどに対応するMCPサーバー',
 					api: 'REST APIとTypeScript SDK',
+					apiKeys: '1人あたりのAPIキー',
 					cli: 'CLIとn8nノード',
 					webhooks: 'Webhook'
 				}
@@ -205,9 +207,7 @@ const pricing: typeof en = {
 			},
 			{
 				question: 'あとからチャンネルを追加・削除できますか？',
-				answer: [
-					'はい。チャンネルはいつでも接続・解除でき、請求額は接続中のチャンネル数に合わせて変わります。'
-				]
+				answer: ['はい。プランのチャンネル数はいつでも増減でき、料金はその数に合わせて変わります。']
 			},
 			{
 				question: 'AIエージェントは含まれていますか？',

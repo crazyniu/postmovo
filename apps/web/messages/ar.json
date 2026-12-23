@@ -613,7 +613,7 @@
 	"cli_authorize_unknown_version": "إصدار غير معروف",
 	"cli_authorize_unknown_os": "نظام تشغيل غير معروف",
 	"auth_register_title": "ابنِ فريق المحتوى لديك - PostMovo",
-	"auth_register_description": "حوّل ما تبنيه إلى محتوى وانشره في كل مكان. ستراجع تجربتك لمدة 14 يومًا قبل إضافة بطاقة.",
+	"auth_register_description": "مجاني لما يصل إلى {count} قنوات. لا حاجة إلى بطاقة.",
 	"auth_register_selfhost_title": "إنشاء حساب PostMovo - PostMovo",
 	"auth_register_loading": "جارٍ إنشاء الحساب…",
 	"auth_register_have_account": "لديك حساب بالفعل؟",

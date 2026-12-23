@@ -51,10 +51,10 @@ const channels: typeof en = {
 		]
 	},
 	page: {
-		title: '{name} {formats} 예약을 위한 {name} 예약 게시 도구',
-		lead: '{name} {formatsText} 예약을 한꺼번에 처리하고, 초안은 AI 에이전트에 맡기고, 모든 댓글은 대시보드 하나에서 관리하세요. PostMovo는 AI 초안 작성과 실제 분석 데이터를 함께 제공하므로, {name} 채널 게시물이 일일이 챙기지 않아도 매번 알맞은 시간에 올라갑니다.',
+		title: '{name} 예약 게시 도구: {formatsText}',
+		lead: '{name} {formatsText} 예약을 한꺼번에 처리하고, 초안은 AI 에이전트에 맡기고, 모든 댓글은 대시보드 하나에서 관리하세요. PostMovo는 AI 초안 작성과 실제 분석 데이터를 함께 제공하므로, 일일이 챙기지 않아도 {name} 채널이 꾸준히 돌아갑니다.',
 		leadPublish:
-			'{name} {formatsText} 예약을 한꺼번에 처리하고, 초안은 AI 에이전트에 맡기고, 다른 채널과 함께 캘린더 하나에서 확인하세요. {name} 채널 게시물이 일일이 챙기지 않아도 매번 알맞은 시간에 올라갑니다.',
+			'{name} {formatsText} 예약을 한꺼번에 처리하고, 초안은 AI 에이전트에 맡기고, 다른 채널과 함께 캘린더 하나에서 확인하세요. 일일이 챙기지 않아도 {name} 채널이 꾸준히 돌아갑니다.',
 		// The mark under the button: the channel is open, or waits for the network's approval.
 		availableNow: '지금 이용 가능',
 		opensWhenApproved: '{name}에서 PostMovo 앱을 승인하면 열립니다',
@@ -116,7 +116,7 @@ const channels: typeof en = {
 			// it does not.
 			analytics: {
 				title: '{name}에서 통하는 콘텐츠 파악하기',
-				text: '게시물별 조회수와 참여도를 확인하고, 가장 효과적인 게시 시간을 찾아내고, 실제로 성과를 내는 콘텐츠를 더 예약하세요.'
+				text: '게시물별 조회수와 참여도를 확인하고, 정렬해서 성과가 좋은 게시물을 찾고, 비슷한 콘텐츠를 더 예약하세요.'
 			},
 			inbox: {
 				title: '수신함 하나에 모두',
@@ -126,11 +126,25 @@ const channels: typeof en = {
 		// The sample chat drawn beside the AI row: what the person asks, what the assistant
 		// answers and the text of the two posts it drafted.
 		chat: {
-			prompt:
-				'봄 신메뉴를 주제로 다음 주 {name} 게시물을 계획하고, 비어 있는 시간 중 가장 좋은 때로 예약해 줘.',
+			prompt: '봄 신메뉴를 주제로 다음 주 {name} 게시물을 계획하고, 다음 빈 시간대에 예약해 줘.',
 			reply: '{name} 게시물 5개의 초안을 작성해 월요일부터 금요일까지 대기열에 추가했습니다.',
 			firstPost: '봄이 왔어요, 새 메뉴도 함께요 🌸',
 			secondPost: '비하인드: 첫 일출 촬영 현장'
+		},
+		limits: {
+			title: '{name} 글자 수와 미디어 제한',
+			text: '{name} 게시물 하나에 담을 수 있는 양입니다. 예약하기 전에 PostMovo가 모든 게시물을 이 제한과 비교해 확인합니다.',
+			rows: {
+				text: '글자 수',
+				images: '게시물당 이미지',
+				video: '동영상',
+				comments: 'PostMovo에서 댓글 관리',
+				insights: '인사이트 수치',
+				deletes: '게시된 글 삭제'
+			},
+			yes: '지원',
+			no: '미지원',
+			all: '전체 미디어 제한'
 		},
 		band: {
 			title: '{name} 운영의 번거로움을 덜어 내세요',
@@ -169,7 +183,7 @@ const channels: typeof en = {
 			analytics: {
 				question: 'PostMovo는 어떤 {name} 분석 데이터를 보여 주나요?',
 				answer:
-					'{name} 채널과 게시물별 조회수, 참여도, 팔로워 증감을 보여 주며, 가장 효과적인 게시 시간과 내보낼 수 있는 리포트도 제공합니다.'
+					'{name} 채널과 게시물별 조회수, 참여도, 팔로워 증감을 보여 주며, 내보낼 수 있는 리포트도 제공합니다.'
 			},
 			assistant: {
 				question: 'Claude 같은 AI 어시스턴트에서 {name} 게시물을 예약할 수 있나요?',

@@ -50,6 +50,7 @@ const shell: typeof en = {
 				text: 'Une seule URL pour connecter n’importe quel client MCP'
 			}
 		},
+		allFeatures: 'Voir toutes les fonctionnalités',
 		integrations: {
 			channels: 'Canaux',
 			allChannels: 'Voir tous les canaux',

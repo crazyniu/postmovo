@@ -13,7 +13,6 @@
 			| 'sparkle'
 			| 'loop'
 			| 'arrow'
-			| 'curl'
 			| 'circle'
 			| 'heart';
 		class?: string;
@@ -29,8 +28,6 @@
 				return '0 0 300 80';
 			case 'squiggle':
 				return '0 0 160 160';
-			case 'curl':
-				return '0 0 140 100';
 			case 'circle':
 				return '0 0 120 70';
 			default:
@@ -57,9 +54,6 @@
 	{:else if kind === 'scribble'}
 		<path d="M4 8 C 90 2, 200 2, 296 6" />
 		<path d="M296 6 C 220 14, 120 20, 60 24 C 150 26, 240 28, 270 34 C 200 44, 130 58, 100 76" />
-	{:else if kind === 'curl'}
-		<path d="M30 6 C 6 20, 8 60, 40 66 C 70 72, 70 30, 46 34 C 24 38, 40 84, 96 78 L 132 74" />
-		<path d="M116 62 L 134 74 L 118 88" />
 	{:else if kind === 'squiggle'}
 		<path
 			d="M4 40 C 40 10, 90 20, 70 60 C 55 92, 18 80, 30 58 C 44 32, 98 46, 110 80 C 120 110, 150 110, 156 96"

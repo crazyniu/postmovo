@@ -12,8 +12,8 @@ Batching does not mean producing thirty posts in one long night. It also does no
 
 A batch day without a plan turns into a day of staring at a blank page. Decide three things first.
 
-1. How many posts you need. Multiply posts per week by weeks. Three posts a week for four weeks is twelve ideas. If you post each idea on two channels, that is twelve ideas and twenty-four versions.
-2. Your themes. Pick three to five subjects you return to, for example: teach something, show the work behind the scenes, share a customer story, answer a common question, make an offer. Themes make ideas easier to find and keep the month from repeating itself.
+1. How many posts you need. Multiply [posts per week](/blog/how-often-to-post-on-social-media) by weeks. Three posts a week for four weeks is twelve ideas. If you post each idea on two channels, that is twelve ideas and twenty-four versions.
+2. Your themes, also called [content pillars](/blog/content-pillars-for-social-media). Pick three to five subjects you return to, for example: teach something, show the work behind the scenes, share a customer story, answer a common question, make an offer. Themes make ideas easier to find and keep the month from repeating itself.
 3. What stays open. Leave about one posting time a week empty for things you cannot plan: news, a launch that slips, a question that deserves a public answer.
 
 If twelve ideas sounds like too many, batch two weeks. The method is the same.

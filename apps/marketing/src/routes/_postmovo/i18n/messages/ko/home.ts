@@ -4,7 +4,7 @@ import type en from '../en/home';
 // the page; keep them as they are.
 const home: typeof en = {
 	meta: {
-		title: 'PostMovo: 크리에이터와 AI 에이전트를 위한 소셜 미디어 예약 게시 도구',
+		title: '무료 SNS 예약 업로드 및 관리 툴 - PostMovo',
 		description:
 			'캘린더 하나로 게시물과 동영상을 {count}개 SNS에 예약하세요. 직접 해도 되고 ChatGPT나 Claude에 맡겨도 됩니다. 채널 {free}개까지 무료입니다.'
 	},

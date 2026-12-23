@@ -51,6 +51,7 @@ const shell: typeof en = {
 				text: 'URLひとつで、どのMCPクライアントも接続'
 			}
 		},
+		allFeatures: 'すべての機能を見る',
 		integrations: {
 			channels: 'チャンネル',
 			allChannels: 'すべてのチャンネルを見る',

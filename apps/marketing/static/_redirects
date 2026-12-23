@@ -1,8 +1,6 @@
-/features /#features 301
 /logo.svg /assets/brand/logo.svg 301
 /og /og/home.png 302
 /assets/brand/og-image.png /og/home.png 302
-/features/ /#features 301
 /agents/claude-desktop /agents/claude 301
 /agents/claude-desktop/ /agents/claude 301
 /agents/claude-desktop.md /agents/claude.md 301

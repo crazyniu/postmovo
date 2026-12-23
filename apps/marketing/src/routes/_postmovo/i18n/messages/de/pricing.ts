@@ -47,11 +47,11 @@ const pricing: typeof en = {
 				'Planung mit Kalender und Warteschlange',
 				'{posts} geplante Beiträge pro Kanal',
 				'1 geplanter Thread',
-				'Ideen-Board, Tags und Vorlagen',
+				'{ideas} Ideen, dazu Tags und Vorlagen',
 				'Community-Posteingang',
 				'Analysen',
 				'KI-Agenten über MCP',
-				'REST-API, CLI und SDK',
+				'REST-API, CLI und SDK mit 1 API-Schlüssel',
 				'1 Nutzer'
 			],
 			cta: 'Kostenlos starten'
@@ -63,7 +63,8 @@ const pricing: typeof en = {
 			features: [
 				'So viele Kanäle, wie du bezahlst',
 				'X-Kanäle',
-				'Unbegrenzt viele geplante Beiträge und Threads',
+				'Unbegrenzt viele geplante Beiträge, Threads und Ideen',
+				'Kanalgruppen',
 				'1 Nutzer'
 			],
 			cta: 'Jetzt starten'
@@ -156,6 +157,7 @@ const pricing: typeof en = {
 				rows: {
 					mcp: 'MCP-Server für Claude, ChatGPT, Cursor und mehr',
 					api: 'REST-API und TypeScript-SDK',
+					apiKeys: 'API-Schlüssel pro Person',
 					cli: 'CLI und n8n-Node',
 					webhooks: 'Webhooks'
 				}
@@ -210,7 +212,7 @@ const pricing: typeof en = {
 			{
 				question: 'Kann ich später Kanäle hinzufügen oder entfernen?',
 				answer: [
-					'Ja. Verbinde oder trenne Kanäle, wann immer du willst. Deine Rechnung richtet sich nach der Zahl der verbundenen Kanäle.'
+					'Ja. Du kannst deinem Tarif jederzeit Kanäle hinzufügen oder welche entfernen. Der Preis richtet sich nach ihrer Zahl.'
 				]
 			},
 			{

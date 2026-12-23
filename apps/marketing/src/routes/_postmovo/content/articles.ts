@@ -16,14 +16,22 @@ const newsFiles = import.meta.glob<string>('./news/*.md', {
 	eager: true
 });
 
+// Every page with post cards reads all bodies for their reading time, so each is parsed once.
+const parsed = new Map<string, readonly Block[]>();
+
 function body(
 	files: typeof blogFiles,
 	section: string,
 	slug: string
 ): readonly Block[] | undefined {
 	const path = `./${section}/${slug}.md`;
+	const known = parsed.get(path);
+	if (known) return known;
 	const markdown = Object.entries(files).find(([key]) => key === path)?.[1];
-	return markdown === undefined ? undefined : parseArticle(markdown, `${section}/${slug}.md`);
+	if (markdown === undefined) return undefined;
+	const blocks = parseArticle(markdown, `${section}/${slug}.md`);
+	parsed.set(path, blocks);
+	return blocks;
 }
 
 export const blogBody = (slug: string) => body(blogFiles, 'blog', slug);
@@ -41,6 +49,11 @@ function blockWords(block: Block): number {
 	if ('image' in block) return 0;
 	if ('ul' in block) return block.ul.reduce((sum, item) => sum + richWords(item), 0);
 	if ('ol' in block) return block.ol.reduce((sum, item) => sum + richWords(item), 0);
+	if ('table' in block) {
+		return [block.table.head, ...block.table.rows]
+			.flat()
+			.reduce((sum, cell) => sum + richWords(cell), 0);
+	}
 	if ('h2' in block) return richWords(block.h2);
 	if ('h3' in block) return richWords(block.h3);
 	if ('quote' in block) return richWords(block.quote);

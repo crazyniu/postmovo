@@ -2,23 +2,31 @@
 	import { play } from './motion';
 
 	// A terminal session, line by line. `$` lines are commands, `>` lines are the agent's output.
-	let { title = 'Terminal', lines }: { title?: string; lines: readonly string[] } = $props();
+	// `answer` is printed while the card around the sample is pointed at (`use:demo`).
+	let {
+		title = 'Terminal',
+		lines,
+		answer
+	}: { title?: string; lines: readonly string[]; answer?: string } = $props();
 </script>
 
 <div class="pm-term pm-window" aria-hidden="true" use:play>
 	<div class="pm-window-bar"><i></i><i></i><i></i>{title}</div>
-	<div class="pm-term-body">
-		{#each lines as line, index (index)}<span
-				data-kind={line.startsWith('$')
-					? 'cmd'
-					: line.startsWith('✓')
-						? 'ok'
-						: line.startsWith('>')
-							? 'agent'
-							: undefined}
-				style:--i={index}>{line}</span
-			>
-		{/each}
+	<div class="pm-term-view">
+		<div class="pm-term-body">
+			{#each lines as line, index (index)}<span
+					data-kind={line.startsWith('$')
+						? 'cmd'
+						: line.startsWith('✓')
+							? 'ok'
+							: line.startsWith('>')
+								? 'agent'
+								: undefined}
+					style:--i={index}>{line}</span
+				>
+			{/each}
+			{#if answer}<p>{answer}</p>{/if}
+		</div>
 	</div>
 </div>
 
@@ -37,6 +45,26 @@
 		display: block;
 		position: relative;
 		white-space: pre-wrap;
+	}
+	/* Lines that scroll away stop under the bar. */
+	.pm-term-view {
+		overflow: hidden;
+	}
+	.pm-term-body {
+		transition: translate 0.7s var(--pm-ease);
+	}
+	.pm-term-body p {
+		margin-top: 6px;
+		color: var(--pm-ok);
+		opacity: 0;
+		transition: opacity 0.3s;
+	}
+	:global([data-on]) .pm-term-body {
+		translate: 0 var(--pm-term-scroll, 0);
+	}
+	:global([data-on]) .pm-term-body p {
+		opacity: 1;
+		transition-delay: 0.35s;
 	}
 	span[data-kind='cmd'] {
 		color: #fff;

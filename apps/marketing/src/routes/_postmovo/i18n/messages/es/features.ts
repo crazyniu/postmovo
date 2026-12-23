@@ -19,7 +19,12 @@ const features: typeof en = {
 		openingNext: 'Próximamente',
 		moreTitle: 'Más en PostMovo',
 		moreText:
-			'Un solo espacio de trabajo para tus ideas, tus publicaciones, los comentarios, las cifras y tu equipo.'
+			'Un solo espacio de trabajo para tus ideas, tus publicaciones, los comentarios, las cifras y tu equipo.',
+		hub: {
+			title: 'Una herramienta de gestión de redes sociales, de principio a fin',
+			lead: 'Reúne ideas, programa publicaciones, responde comentarios y consulta los datos en un solo espacio de trabajo: por tu cuenta, con tu equipo o con un agente de IA.',
+			more: 'Más sobre {name}'
+		}
 	},
 	publish: {
 		headline: 'Un calendario de redes sociales con arrastrar y soltar',
@@ -77,7 +82,7 @@ const features: typeof en = {
 				points: [
 					'Texto y archivos multimedia para cada canal',
 					'Comprobación de longitud y archivos antes de programar',
-					'Programación del primer comentario en los planes de pago'
+					'Programación del primer comentario'
 				],
 				aside: {
 					label: 'Una idea, tres versiones',
@@ -99,9 +104,9 @@ const features: typeof en = {
 			},
 			{
 				title: 'Ten claro en qué punto está cada publicación',
-				body: 'La página Publicar tiene tres pestañas, así siempre sabes qué está programado, qué se sigue escribiendo y qué ha salido ya. También puedes eliminar una publicación enviada de una página de Facebook, de Instagram o de YouTube sin salir de PostMovo.',
+				body: 'La página Publicar tiene una pestaña para cada etapa, así siempre sabes qué está programado, qué se sigue escribiendo, qué espera aprobación y qué ha salido ya. También puedes eliminar una publicación enviada de YouTube, Bluesky, Mastodon, WordPress y otras redes que lo permiten, sin salir de PostMovo.',
 				points: [
-					'Pestañas Cola, Borradores y Enviadas',
+					'Pestañas Cola, Borradores, Aprobaciones y Enviadas',
 					'Vista de lista y vista de calendario',
 					'Elimina de su red una publicación enviada'
 				],
@@ -115,6 +120,10 @@ const features: typeof en = {
 						{
 							text: 'Borradores',
 							note: 'Aún en redacción'
+						},
+						{
+							text: 'Aprobaciones',
+							note: 'A la espera de aprobación'
 						},
 						{
 							text: 'Enviadas',
@@ -276,7 +285,7 @@ const features: typeof en = {
 			},
 			{
 				question: '¿Puedo usar el tablero de ideas gratis?',
-				answer: ['Sí. El tablero de ideas forma parte del plan Gratis.']
+				answer: ['Sí. El plan Gratis guarda hasta 100 ideas. Los planes de pago no tienen límite.']
 			}
 		]
 	},
@@ -517,7 +526,7 @@ const features: typeof en = {
 		sections: [
 			{
 				title: 'Todo el equipo por un solo precio',
-				body: 'El precio de PostMovo es por canal conectado, no por persona. En el plan Team puedes invitar a todas las personas que necesites, y la factura solo cambia cuando conectas otro canal.',
+				body: 'El precio de PostMovo es por canal conectado, no por persona. En el plan Team puedes invitar a todas las personas que necesites, y la factura solo cambia cuando añades canales a tu plan.',
 				points: [
 					'Miembros del equipo ilimitados en el plan Team',
 					'Sin cuota por persona',
@@ -573,10 +582,10 @@ const features: typeof en = {
 			},
 			{
 				title: 'Revisa antes de que salga nada',
-				body: 'Un editor envía una publicación a un aprobador, y esta espera en la página Revisión hasta que se aprueba. Un espacio de trabajo también puede exigir una revisión para cada publicación, ideal para el trabajo con clientes.',
+				body: 'Un editor envía una publicación a un aprobador, y esta espera en Aprobaciones, dentro de la página Publicar, hasta que se aprueba. Un espacio de trabajo también puede exigir una revisión para cada publicación, ideal para el trabajo con clientes.',
 				points: [
 					'Envía una publicación a revisión',
-					'Una página Revisión con todo lo pendiente',
+					'Una pestaña Aprobaciones con todo lo pendiente',
 					'Exige una revisión para cada publicación'
 				],
 				aside: {
@@ -586,7 +595,7 @@ const features: typeof en = {
 							text: 'Un editor escribe una publicación y la envía a revisión'
 						},
 						{
-							text: 'El aprobador abre Revisión y la aprueba'
+							text: 'El aprobador abre Aprobaciones y la aprueba'
 						},
 						{
 							text: 'La publicación sale a la hora programada'
@@ -634,7 +643,7 @@ const features: typeof en = {
 			{
 				question: '¿Dónde aparecen las publicaciones pendientes de aprobación?',
 				answer: [
-					'En la página Revisión, que muestra todas las publicaciones que esperan una decisión.'
+					'En Aprobaciones, dentro de la página Publicar, que muestra todas las publicaciones que esperan una decisión.'
 				]
 			},
 			{

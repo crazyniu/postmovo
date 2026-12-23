@@ -7,14 +7,13 @@
 
 <script lang="ts">
 	import ChevronsRight from '@lucide/svelte/icons/chevrons-right';
-	import Doodle from './Doodle.svelte';
 	import { fill, messages } from './i18n';
 	import { reveal } from './motion';
+	import PlaneTrail from './PlaneTrail.svelte';
 	import { freeChannels, usd } from './pricing';
 	import { signupUrl } from './site';
 
-	// Without an image the band carries a curl doodle and one button on the end side (home,
-	// channels). With an image the buttons sit under the copy and the art fills the end side.
+	// Without an image the paper plane flies in beside one button on the end side (channels). With an image the buttons sit under the copy and the art fills the end side.
 	let {
 		title: ownTitle,
 		text: ownText,
@@ -66,7 +65,7 @@
 			<img class="pm-cta-art" src={image} alt="" width="300" height="300" loading="lazy" />
 		{:else}
 			<div class="pm-cta-end">
-				<Doodle kind="curl" class="pm-cta-curl" color="#fff" />
+				<PlaneTrail class="pm-cta-trail" />
 				<a class="pm-btn pm-btn--primary" href={primary.href}
 					>{primary.label}<ChevronsRight aria-hidden="true" /></a
 				>
@@ -130,11 +129,12 @@
 	.pm-cta-end {
 		display: flex;
 		align-items: center;
-		gap: 6px;
+		gap: 18px;
 	}
-	:global(.pm-cta-curl) {
-		width: 92px;
-		height: 66px;
+	:global(.pm-cta-trail) {
+		width: 210px;
+		height: 104px;
+		margin-block: -20px;
 	}
 	.pm-cta-art {
 		position: absolute;
@@ -166,7 +166,7 @@
 			inset-inline-end: 50%;
 			translate: 50% 0;
 		}
-		:global(.pm-cta-curl) {
+		:global(.pm-cta-trail) {
 			display: none;
 		}
 	}

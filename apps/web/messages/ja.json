@@ -581,7 +581,7 @@
 	"cli_authorize_unknown_version": "不明なバージョン",
 	"cli_authorize_unknown_os": "不明なOS",
 	"auth_register_title": "コンテンツチームを作る - PostMovo",
-	"auth_register_description": "制作内容をコンテンツに変えて、どこへでも公開します。カード追加前に14日間のトライアルを確認します。",
+	"auth_register_description": "{count}チャンネルまで無料。カードの登録は不要です。",
 	"auth_register_selfhost_title": "PostMovoアカウントを作成する - PostMovo",
 	"auth_register_loading": "アカウントを作成しています…",
 	"auth_register_have_account": "すでにアカウントをお持ちですか？",

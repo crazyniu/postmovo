@@ -35,11 +35,16 @@ const pages: typeof en = {
 				'팀을 초대해 누가 작성하고 누가 승인할지 정하고, 공유 워크스페이스 하나에서 모든 게시물을 나가기 전에 검토하세요.'
 		}
 	},
+	featuresIndex: {
+		title: 'SNS 관리 툴의 모든 기능 - PostMovo',
+		description:
+			'PostMovo의 모든 기능: 콘텐츠 캘린더, 아이디어 보드, 댓글 수신함, 분석과 리포트, 승인 절차, AI 에이전트, API.'
+	},
 	// The page that lists every channel.
 	channels: {
-		title: '캘린더 하나로 {count}개 SNS에 게시물 예약 - PostMovo',
+		title: '여러 SNS에 한 번에 업로드: {count}개 지원 - PostMovo',
 		description:
-			'캘린더 하나로 YouTube, TikTok, Instagram, Facebook, LinkedIn, X, Threads, Pinterest 등에 게시물과 동영상을 예약하세요.'
+			'게시물을 한 번 쓰고 SNS마다 다듬어 YouTube, TikTok, Bluesky, Mastodon, Discord, Telegram 등에 한 번에 예약하세요.'
 	},
 	// One channel's page. A channel with Insights uses `descriptionWithInsights`.
 	channel: {

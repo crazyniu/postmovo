@@ -581,7 +581,7 @@
 	"cli_authorize_unknown_version": "bilinmeyen sürüm",
 	"cli_authorize_unknown_os": "bilinmeyen işletim sistemi",
 	"auth_register_title": "İçerik ekibini kur - PostMovo",
-	"auth_register_description": "Yaptığın işi içeriğe dönüştür ve her yerde yayımla. Kart eklemeden önce 14 günlük denemeni inceleyeceksin.",
+	"auth_register_description": "{count} kanala kadar ücretsiz. Kart gerekmez.",
 	"auth_register_selfhost_title": "PostMovo hesabını oluştur - PostMovo",
 	"auth_register_loading": "Hesap oluşturuluyor…",
 	"auth_register_have_account": "Zaten hesabın var mı?",

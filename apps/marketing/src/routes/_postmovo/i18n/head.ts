@@ -69,6 +69,7 @@ export function channelFormats(channel: PostmovoChannel, texts: Messages['pages'
 function metaTexts(path: string, texts: Messages) {
 	if (path === '/') return { meta: texts.home.meta, values: {} };
 	if (path === '/pricing') return { meta: texts.pricing.meta, values: {} };
+	if (path === '/features') return { meta: texts.pages.featuresIndex, values: {} };
 	if (path === '/channels') return { meta: texts.pages.channels, values: {} };
 	const feature = features.find((candidate) => `/features/${candidate.slug}` === path);
 	const featureMeta = feature && named(texts.pages.features, feature.slug);
