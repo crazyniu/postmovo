@@ -63,7 +63,7 @@ for every connected channel. Stop after creating the drafts.
 
 **Google Analytics** reads by default, so the worst result is a wrong sentence and not a changed account. Google's version is a program you run yourself with Python. Clarity also runs on your computer, with one line of setup and Node.
 
-**Google Ads** has a read-only setting. Use it for the first weeks. **Meta Ads** can spend money, and Meta itself advises read-only access unless you need changes. We found no Meta server that publishes normal posts to a Page.
+**Google Ads** has a read-only setting. Use it for the first weeks. **Meta Ads** can spend money, and Meta itself advises read-only access unless you need changes. We found no Meta server that publishes normal posts to a Page or to [Instagram](/blog/instagram-mcp-server).
 
 ## Search data
 

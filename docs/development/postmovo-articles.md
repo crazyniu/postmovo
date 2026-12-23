@@ -79,7 +79,7 @@ To see a later day's site: `POSTMOVO_SITE_DAY=2027-01-31 bun run build -- market
 
 ## How an article goes out
 
-- `deploy-site.yml` runs every day at 06:17 UTC. Its first job compares the plan with the live sitemap
+- `deploy-site.yml` runs every day at 06:17 UTC, and at 18:17 in case the first run was left out. Its first job compares the plan with the live sitemap
   (`bun scripts/postmovo-articles.mjs due`). When something is due, the site is built, tested and
   deployed, and the search engines behind IndexNow are told. When nothing is due the run ends there.
 - Any other deployment of the site after midnight UTC publishes what is due too.

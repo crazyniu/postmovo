@@ -46,7 +46,7 @@ For the second question, be honest about what you like making. If you hate being
 
 - **You have something to look at** (food, hair, plants, rooms): Instagram, or [TikTok if you enjoy video](/blog/tiktok-for-small-business).
 - **You explain things** (repairs, advice, courses): YouTube, where a good answer can be found for years.
-- **You serve one town:** a Facebook Page, plus a complete Google Business Profile.
+- **You serve one town:** a Facebook Page, plus a complete Google Business Profile with [a post every week or two](/blog/how-to-schedule-google-business-profile-posts).
 - **You sell to companies:** LinkedIn. [Ideas for what to post there](/blog/what-to-post-on-linkedin).
 - **You have regulars:** [a Telegram channel](/blog/telegram-channel-for-business), where a post reaches people as a message.
 

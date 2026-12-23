@@ -733,6 +733,76 @@ export const postmovoTopics = [
  */
 export const postmovoPostPlan = [
   {
+    slug: "meta-business-suite-alternatives",
+    title: "Meta Business Suite alternatives: free and paid",
+    date: "2026-12-30",
+    cover: "blog-99",
+    topics: ["tools", "scheduling", "instagram"],
+    summary:
+      "Seven Meta Business Suite alternatives with prices, how to move your planned Facebook and Instagram posts in ten minutes, and what to keep in Meta's tool.",
+    action: "Plan Facebook, Instagram and one more",
+  },
+  {
+    slug: "buffer-vs-metricool",
+    title: "Buffer vs Metricool: prices and free plans compared",
+    date: "2026-12-29",
+    cover: "blog-98",
+    topics: ["tools", "scheduling", "analytics"],
+    summary:
+      "Buffer charges per channel, Metricool per brand and extra for X. What each costs for real setups, what the free plans leave out, and a third option.",
+    action: "Compare it with your own three channels",
+  },
+  {
+    slug: "instagram-mcp-server",
+    title: "Instagram MCP server: post with Claude or ChatGPT",
+    date: "2026-12-28",
+    cover: "blog-97",
+    topics: ["mcp", "ai-agents", "claude", "instagram"],
+    summary:
+      "Meta has no MCP server for normal Instagram posts. How to connect Claude or ChatGPT to Instagram anyway, three requests to copy, and what it cannot do.",
+    action: "Connect your assistant to Instagram",
+  },
+  {
+    slug: "how-to-schedule-google-business-profile-posts",
+    title: "How to schedule Google Business Profile posts",
+    date: "2026-12-27",
+    cover: "blog-96",
+    topics: ["scheduling", "social-media-marketing"],
+    summary:
+      "Schedule updates, offers and events on your Google Business Profile for free, avoid the reasons Google refuses a post, and plan Instagram at the same time.",
+    action: "Plan Google and Instagram together",
+  },
+  {
+    slug: "instagram-scheduled-post-not-posting",
+    title: "Instagram scheduled post not posting? Causes and fixes",
+    date: "2026-12-26",
+    cover: "blog-95",
+    topics: ["instagram", "scheduling"],
+    summary:
+      "Why a scheduled Instagram post or Reel did not go out: what each error message means, the file limits to check, and how to send it again without doubles.",
+    action: "Schedule Instagram posts with a safety net",
+  },
+  {
+    slug: "post-to-all-social-media-at-once",
+    title: "How to post to all social media at once",
+    date: "2026-12-25",
+    cover: "blog-94",
+    topics: ["scheduling", "social-media-marketing", "automation"],
+    summary:
+      "Write one post and send it to all your networks at once: the steps, the limits that fit everywhere, and the three small changes that are worth the time.",
+    action: "Send one post to three networks",
+  },
+  {
+    slug: "where-to-find-scheduled-posts",
+    title: "Where to find scheduled posts on every network",
+    date: "2026-12-24",
+    cover: "blog-93",
+    topics: ["scheduling", "social-media-marketing", "instagram"],
+    summary:
+      "Where scheduled posts wait on Instagram, Facebook, LinkedIn, X, Threads, TikTok, YouTube and Pinterest, how to change them, and why one can be missing.",
+    action: "See all your scheduled posts on one calendar",
+  },
+  {
     slug: "social-media-content-ideas",
     title: "50 social media content ideas, and how to never run out",
     date: "2026-12-23",

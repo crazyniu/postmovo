@@ -11,7 +11,7 @@ const hrefs = (cards: ReturnType<typeof guidesFor>) => cards.map((card) => card.
 
 describe('guides on product pages', () => {
 	// The first call parses every article, which is setup and not part of a single test's time.
-	beforeAll(() => void guidesFor('channels', 'instagram'));
+	beforeAll(() => void guidesFor('channels', 'instagram'), 60_000);
 
 	test('a channel with many articles shows six, those about it by name first', () => {
 		const guides = hrefs(guidesFor('channels', 'instagram'));
