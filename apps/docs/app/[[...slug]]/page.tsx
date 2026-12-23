@@ -19,6 +19,7 @@ import {
 import { PageOptions } from "@/components/page-options";
 import { PageFeedback } from "@/components/page-feedback";
 import { HomeHero } from "@/components/home-hero";
+import { SiteLinks } from "@/components/section-nav";
 import { docsComponents } from "@/components/mdx";
 import { postmovoPageGroup } from "@/lib/postmovo-sidebar";
 import { documentationHelp } from "@/lib/sections";
@@ -37,12 +38,26 @@ export default async function Page({ params }: Props) {
   const help = documentationHelp(page.url);
   const group = isHome ? undefined : postmovoPageGroup(source.getPageTree(), page.url);
   const markdownUrl = `/${page.path.replace(/\.mdx?$/, ".md")}`;
+  const closing = (
+    <>
+      <PageFeedback
+        key={page.url}
+        title={page.data.title}
+        pageUrl={page.url}
+        sourcePath={page.data._openapi ? undefined : page.path}
+        help={help}
+      />
+      <SiteLinks />
+    </>
+  );
 
   return (
     <DocsPage
       toc={page.data.toc}
-      full={isHome || page.data.full}
-      footer={{ enabled: !isHome }}
+      // Only the hub and the operation pages use the full width; every other page reads in one column.
+      full={isHome || Boolean(page.data._openapi)}
+      // The next page comes first, then the rating and the website's links.
+      footer={{ enabled: !isHome, children: closing }}
       breadcrumb={{ enabled: false }}
       tableOfContentPopover={{ enabled: !isHome }}
       slots={{ toc: { provider: TOCProvider, main: TOC, popover: ContentsPopover } }}
@@ -93,13 +108,7 @@ export default async function Page({ params }: Props) {
           }}
         />
       </DocsBody>
-      <PageFeedback
-        key={page.url}
-        title={page.data.title}
-        pageUrl={page.url}
-        sourcePath={page.data._openapi ? undefined : page.path}
-        help={help}
-      />
+      {isHome ? closing : null}
     </DocsPage>
   );
 }

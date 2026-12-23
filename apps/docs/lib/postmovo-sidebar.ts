@@ -1,7 +1,10 @@
+import type * as PageTree from "fumadocs-core/page-tree";
+
 // PostMovo fork: page titles are written for search results; the sidebar uses short labels,
 // as Postiz's docs do. Pages without an entry keep their title.
 const labels: Record<string, string> = {
-  "/guides": "Overview",
+  "/": "Docs home",
+  "/guides": "All guides",
   "/guides/quickstart": "Quickstart",
   "/guides/accounts": "Channels",
   "/guides/publishing": "Write a post",
@@ -53,7 +56,7 @@ const labels: Record<string, string> = {
   "/automate/n8n/build-a-workflow": "Build a workflow",
   "/automate/n8n/reliability": "Retries and failures",
   "/mcp": "Overview",
-  "/mcp/mcp-guide": "MCP server",
+  "/mcp/mcp-guide": "Server and access",
   "/mcp/mcp-guide/use-cases": "Prompts and troubleshooting",
   "/mcp/mcp-guide/media": "Upload media",
   "/mcp/mcp-guide/tool-reference": "Tool reference",
@@ -66,6 +69,26 @@ const labels: Record<string, string> = {
 /** The sidebar label for a page: a short name, or "Claude" for "Connect Claude to PostMovo". */
 export function postmovoSidebarLabel(url: string, title: string): string {
   return labels[url] ?? /^Connect (.+) to PostMovo$/u.exec(title)?.[1] ?? title;
+}
+
+/**
+ * The docs home opens the guides: it leads their list, so the home page shows the same menu as
+ * every guide instead of a list of closed sections.
+ */
+export function withHomeInGuides(tree: PageTree.Root): PageTree.Root {
+  const home = tree.children.find((node) => node.type === "page" && node.url === "/");
+  if (!home) return tree;
+  return {
+    ...tree,
+    children: tree.children
+      .filter((node) => node !== home)
+      .map((node) =>
+        node.type === "folder" &&
+        node.children.some((child) => child.type === "page" && child.url === "/guides")
+          ? { ...node, children: [home, ...node.children] }
+          : node,
+      ),
+  };
 }
 
 type TreeNode = {

@@ -5,26 +5,44 @@ icon: House
 full: true
 ---
 
-## Quick start
+## Use the app
 
 <Cards>
   <Card
-    href="/automate/authentication#create-an-api-key"
-    icon="KeyRound"
-    title="Get an API key"
-    description="Your access to the PostMovo API."
+    href="/guides/accounts"
+    icon="Link"
+    title="Connect your channels"
+    description="Which networks are open and what each one asks for."
   />
   <Card
-    href="/mcp"
-    icon="Bot"
-    title="Connect an AI assistant"
-    description="ChatGPT, Claude, Cursor, Codex or any MCP client, with one URL."
+    href="/guides/publishing"
+    icon="PenLine"
+    title="Write a post"
+    description="Media, threads and a different version for each channel."
   />
   <Card
-    href="/api-reference"
-    icon="Braces"
-    title="Explore the API"
-    description="Every operation with its request, response and code samples."
+    href="/guides/scheduling"
+    icon="CalendarClock"
+    title="Set posting times"
+    description="Give each channel its own schedule and time zone."
+  />
+  <Card
+    href="/guides/inbox"
+    icon="MessagesSquare"
+    title="Answer comments"
+    description="Read and reply to comments from one place."
+  />
+  <Card
+    href="/guides/analytics"
+    icon="ChartLine"
+    title="Read your results"
+    description="Views, engagement and followers for each post and channel."
+  />
+  <Card
+    href="/guides/team"
+    icon="Users"
+    title="Work as a team"
+    description="Invite people, set roles and approve posts."
   />
 </Cards>
 
@@ -34,7 +52,72 @@ full: true
   LinkedIn, X, Google Business Profile and Pinterest open as each connection is approved.
 </Callout>
 
-## Start building with your AI agent
+## Connect your AI assistant
+
+<Cards>
+  <Card
+    href="/mcp/chatgpt"
+    mark="/docs/clients/chatgpt.svg"
+    monochrome
+    title="ChatGPT"
+    description="Draft and schedule posts in a chat."
+  />
+  <Card
+    href="/mcp/claude"
+    mark="/docs/clients/claude.svg"
+    title="Claude"
+    description="Add PostMovo as a custom connector."
+  />
+  <Card
+    href="/mcp"
+    icon="Bot"
+    title="Any MCP client"
+    description="Cursor, Codex, Gemini CLI and others, with one URL."
+  />
+</Cards>
+
+## Build on the API
+
+<Cards>
+  <Card
+    href="/automate/authentication#create-an-api-key"
+    icon="KeyRound"
+    title="Get an API key"
+    description="Your access to the PostMovo API."
+  />
+  <Card
+    href="/api-reference"
+    icon="Braces"
+    title="API reference"
+    description="Every operation with its request, response and code samples."
+  />
+  <Card
+    href="/examples"
+    icon="SquareCode"
+    title="Examples"
+    description="Requests for common tasks, ready to copy."
+  />
+  <Card
+    href="/automate/cli"
+    icon="SquareTerminal"
+    title="CLI"
+    description="Publish from the terminal, scripts and CI."
+  />
+  <Card
+    href="/automate/sdk"
+    icon="FileCode"
+    title="TypeScript SDK"
+    description="Typed calls for posts, media, channels and jobs."
+  />
+  <Card
+    href="/automate/n8n"
+    icon="Workflow"
+    title="n8n node"
+    description="Add posts to your n8n workflows."
+  />
+</Cards>
+
+## Start with your coding agent
 
 Paste this into Claude Code, Cursor, Codex or another coding assistant. It reads these docs and walks you through your first request.
 
@@ -53,34 +136,3 @@ Never print my API key. Create drafts only, and stop before scheduling or publis
 ```
 
 </AgentPrompt>
-
-## What can you do?
-
-<Cards>
-  <Card
-    href="/mcp"
-    icon="Bot"
-    title="Connect agents"
-    description="Ask your own AI assistant to draft, schedule and report on posts."
-  />
-  <Card
-    href="/automate/api/publications"
-    icon="CalendarClock"
-    title="Automate posts"
-    description="Queue, schedule and publish from your scripts, CI or n8n."
-  />
-  <Card
-    href="/automate"
-    icon="Hammer"
-    title="Build integrations"
-    description="One API for every channel you connect, with webhooks for results."
-  />
-</Cards>
-
-## More resources
-
-<Cards>
-  <Card href="/examples" icon="SquareCode" title="Examples" />
-  <Card href="/api-reference" icon="FileCode" title="API reference" />
-  <Card href="/guides" icon="LifeBuoy" title="App guides" />
-</Cards>

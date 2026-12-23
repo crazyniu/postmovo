@@ -1,28 +1,30 @@
 import { DocsLayout } from "fumadocs-ui/layouts/notebook";
+import { getLayoutTabs } from "fumadocs-ui/layouts/shared";
 import { source } from "@/lib/source";
 import { BrandMark } from "@/components/brand-mark";
 import { PostmovoName } from "@/components/postmovo-name";
-import { SidebarBanner, SidebarFooter } from "@/components/section-nav";
+import { DocsHeader, SidebarBanner, SidebarFooter } from "@/components/section-nav";
 import { SidebarKeyboard } from "@/components/sidebar-keyboard";
+import { withHomeInGuides } from "@/lib/postmovo-sidebar";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  const tree = source.getPageTree();
-  // The home page is a hub above the sections; the sidebar lists sections only.
-  const docsTree = {
-    ...tree,
-    children: tree.children.filter((node) => !(node.type === "page" && node.url === "/")),
-  };
+  const tree = withHomeInGuides(source.getPageTree());
+  const tabs = getLayoutTabs(tree).map((tab) =>
+    tab.url === "/" ? { ...tab, url: "/guides" } : tab,
+  );
   return (
-    // PostMovo: the notebook layout, as on Postiz's docs. The sidebar runs the full height with
-    // the name, search and links; the sections are tabs above the page.
+    // PostMovo: the notebook layout. The sidebar holds the logo, search and the pages of one
+    // section; the bar above the page holds the sections, the website and the app.
     <DocsLayout
-      tree={docsTree}
+      tree={tree}
+      tabs={tabs}
       tabMode="navbar"
+      slots={{ header: DocsHeader }}
       nav={{
         mode: "auto",
         title: (
           <span className="docs-brand">
-            <BrandMark size={26} />
+            <BrandMark size={24} />
             <PostmovoName />
             <span className="docs-brand-label">Docs</span>
           </span>

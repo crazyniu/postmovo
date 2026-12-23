@@ -8564,14 +8564,14 @@
 						"type": "string"
 					},
 					"admin_only": {
-						"description": "Feature areas limited to the instance admin",
+						"description": "Feature areas whose API only the instance admin can use",
 						"items": {
 							"type": "string"
 						},
 						"type": ["array", "null"]
 					},
 					"hidden": {
-						"description": "Feature areas hidden from the current user",
+						"description": "Feature areas the app hides",
 						"items": {
 							"type": "string"
 						},
@@ -43161,7 +43161,7 @@
 		},
 		"/feature-visibility": {
 			"get": {
-				"description": "Lists the feature areas limited to the instance admin and the ones hidden from the current user.",
+				"description": "Lists the feature areas the app hides. Only the instance admin can use their API.",
 				"operationId": "get-feature-visibility",
 				"responses": {
 					"200": {
@@ -43195,7 +43195,7 @@
 						"description": "Internal Server Error"
 					}
 				},
-				"summary": "Get feature visibility for the current user",
+				"summary": "Get feature visibility",
 				"tags": ["Accounts"]
 			}
 		},
