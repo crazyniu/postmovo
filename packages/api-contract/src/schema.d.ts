@@ -19673,7 +19673,7 @@ export interface components {
             readonly $schema?: string;
             /** @description Email address the invitation belongs to */
             email: string;
-            /** @description Display name, username, or email of the person who sent the invitation */
+            /** @description Display name or email of the person who sent the invitation */
             inviter_name: string;
             /** @description Workspace role granted on acceptance */
             role: string;

@@ -386,7 +386,11 @@
 			publication,
 			channels: rowChannels,
 			status: waiting
-				? m.workflows_awaiting_approval()
+				? publication.review_state === 'changes_requested'
+					? m.review_changes_requested()
+					: publication.review_state === 'pending'
+						? m.review_pending()
+						: m.review_needs_review()
 				: handed
 					? m.postmovo_publish_finish_in({ platform: getPlatformName(handed.platform) })
 					: off || publicationStatusLabel(state),

@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { greetingFor, hourInZone, startProgress, startSteps, upNextEntries } from './home.ts';
+import {
+	greetingFor,
+	hourInZone,
+	nameFromEmail,
+	startProgress,
+	startSteps,
+	upNextEntries
+} from './home.ts';
 
 describe('home', () => {
 	it('greets by the hour', () => {
@@ -12,6 +19,11 @@ describe('home', () => {
 			'evening',
 			'evening'
 		]);
+	});
+
+	it('names somebody without a display name by their address', () => {
+		expect(nameFromEmail('jane+news@example.com')).toBe('jane');
+		expect(nameFromEmail('')).toBe('');
 	});
 
 	it('reads the hour in the workspace time zone', () => {

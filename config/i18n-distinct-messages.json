@@ -2,6 +2,7 @@
   "Active": ["settings_billing_status_active", "workflows_active"],
   "Active days": ["public_profile_active_days", "settings_active_days"],
   "All": ["common_all", "compose_all", "compose_all_channels"],
+  "Approved": ["engagement_review_approved", "review_approved"],
   "Body": ["compose_body", "theme_token_type_body"],
   "Color": ["image_editor_color", "theme_editor_panel_color", "video_editor_marker_color"],
   "Content": ["settings_instance_content", "workflows_utm_content"],

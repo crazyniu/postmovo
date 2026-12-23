@@ -179,6 +179,7 @@ func (h *OAuthHandler) ListProviders(api huma.API) {
 			}
 			infos = append(infos, h.connectorProviderAvailability(input.WorkspaceID)...)
 		}
+		infos = h.closeNetworksInReview(infos, input.WorkspaceID)
 		return &ListProvidersOutput{Body: infos}, nil
 	})
 }

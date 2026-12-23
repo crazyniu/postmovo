@@ -1161,7 +1161,7 @@
 													variant="destructive"
 													onSelect={() => requestDestructiveAction({ kind: 'revoke', invitation })}
 												>
-													{m.settings_revoke()}
+													{m.postmovo_invitation_cancel()}
 												</DropdownMenu.Item>
 											</DropdownMenu.Content>
 										</DropdownMenu.Root>
@@ -1226,6 +1226,6 @@
 		? m.settings_member_deactivate()
 		: destructiveAction?.kind === 'remove'
 			? m.common_remove()
-			: m.settings_revoke()}
+			: m.postmovo_invitation_cancel()}
 	onConfirm={confirmDestructiveAction}
 />

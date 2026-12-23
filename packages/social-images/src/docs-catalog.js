@@ -919,7 +919,7 @@ export const docsPageCatalog = Object.freeze([
   {
     "page": "guides/approvals.mdx",
     "title": "Set up a social media approval workflow",
-    "description": "Send drafts to an approver before they go out, approve or request changes in Review, and track waiting posts in Publish.",
+    "description": "Send drafts to an approver before they go out, approve or request changes, and track waiting posts in Publish.",
     "route": "/guides/approvals",
     "agentRepresentation": {
       "membership": "ordinary"

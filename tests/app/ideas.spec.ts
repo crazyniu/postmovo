@@ -169,31 +169,29 @@ test.describe("ideate", () => {
     );
     await authenticatePage(page, owner.token);
     await page.goto(`/publications/${post.id}?workspace_id=${workspace.id}`);
-    await page.getByRole("button", { name: "Post settings", exact: true }).click();
-    await page.getByRole("button", { name: "Send to client", exact: true }).click();
-    const ownerReview = page.getByRole("dialog", { name: "Client review", exact: true });
+    await page.getByTestId("composer-delivery-menu").click();
+    await page.getByTestId("composer-menu-approval").click();
+    const ownerReview = page.getByRole("dialog", { name: "Approval", exact: true });
     await expect(
       ownerReview.getByText("Offline drafts are now available.", { exact: true }),
     ).toBeVisible();
-    await ownerReview.getByRole("button", { name: "Choose a client", exact: true }).click();
+    await ownerReview.getByRole("button", { name: "Choose an approver", exact: true }).click();
     await page.getByRole("option", { name: clientEmail, exact: true }).click();
     await ownerReview
-      .getByRole("textbox", { name: "Note to the client", exact: true })
+      .getByRole("textbox", { name: "Note to the approver", exact: true })
       .fill("Please check the launch claim.");
-    await ownerReview.getByRole("button", { name: "Send to client", exact: true }).click();
-    await expect(
-      ownerReview.getByText("Awaiting client approval", { exact: true }).first(),
-    ).toBeVisible();
-    await ownerReview.getByRole("button", { name: "Close", exact: true }).click();
+    await ownerReview.getByRole("button", { name: "Request approval", exact: true }).click();
+    await expect(ownerReview).toBeHidden();
+    await expect(page.getByTestId("composer-approval")).toContainText("Awaiting approval");
     await authenticatePage(page, reviewer.token);
     await page.goto("/ideate");
     await expect(page).toHaveURL(/\/publications$/);
     await expect(page.getByTestId("ideate-page")).toHaveCount(0);
     await expect(page.getByTestId("sidebar-new-post")).toHaveCount(0);
     await page.goto(`/publications/${post.id}?workspace_id=${workspace.id}`);
-    await page.getByRole("button", { name: "Awaiting client approval", exact: true }).click();
+    await page.getByRole("button", { name: "Awaiting approval", exact: true }).click();
     const reviewDialog = page.getByRole("dialog", {
-      name: "Client review",
+      name: "Approval",
       exact: true,
     });
     const preview = reviewDialog.getByTestId("composer-account-preview").first();
@@ -216,7 +214,7 @@ test.describe("ideate", () => {
       }),
     ).toBeEnabled();
     await reviewDialog.getByRole("button", { name: "Approve this version", exact: true }).click();
-    await expect(reviewDialog.getByText("Client approved", { exact: true }).first()).toBeVisible();
+    await expect(reviewDialog.getByText("Approved", { exact: true }).first()).toBeVisible();
     const checked = await request.get(`/api/v1/publications/${post.id}`, {
       headers: { Authorization: `Bearer ${owner.token}` },
     });

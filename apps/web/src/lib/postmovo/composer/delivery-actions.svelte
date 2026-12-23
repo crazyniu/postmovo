@@ -24,6 +24,8 @@
 		when?: string;
 		// Saves the draft and clears the composer for the next post.
 		onSaveAndNew?: () => void;
+		// Sends the draft to an approver; absent where nobody can approve.
+		onRequestApproval?: () => void;
 	};
 
 	let {
@@ -40,7 +42,8 @@
 		onDelete,
 		queued = true,
 		when = '',
-		onSaveAndNew
+		onSaveAndNew,
+		onRequestApproval
 	}: Props = $props();
 
 	const uid = $props.id();
@@ -234,6 +237,15 @@
 					<span class="text-xs text-muted-foreground">{m.postmovo_composer_custom_hint()}</span>
 				</span>
 			</DropdownMenu.Item>
+			{#if primary.kind === 'schedule' && onRequestApproval}
+				<DropdownMenu.Item onSelect={onRequestApproval} data-testid="composer-menu-approval">
+					<ThemeIcon role="check" class="size-4" />
+					<span class="flex min-w-0 flex-col">
+						<span>{m.review_send()}</span>
+						<span class="text-xs text-muted-foreground">{m.postmovo_composer_approval_hint()}</span>
+					</span>
+				</DropdownMenu.Item>
+			{/if}
 			{#if primary.kind === 'edit' && primary.onMoveToDrafts}
 				<DropdownMenu.Item onclick={primary.onMoveToDrafts} data-testid="composer-move-to-drafts">
 					<ThemeIcon role="file" class="size-4" />

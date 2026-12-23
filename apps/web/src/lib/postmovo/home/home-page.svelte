@@ -45,7 +45,7 @@
 	import HomeGuide from './home-guide.svelte';
 	import HomeStart from './home-start.svelte';
 	import { createPlanStanding } from '../billing/plan-standing.svelte.ts';
-	import { greetingFor, hourInZone, upNextEntries } from './home.ts';
+	import { greetingFor, hourInZone, nameFromEmail, upNextEntries } from './home.ts';
 	import ScoreCard from '#lib/postmovo/scorecard/score-card.svelte';
 	import { scorecardQueryOptions } from '#lib/postmovo/scorecard/scorecard.ts';
 
@@ -144,7 +144,7 @@
 
 	const greetingKind = $derived(greetingFor(hourInZone(new Date(now), timeZone)));
 	const greeting = $derived.by(() => {
-		const name = $auth.user?.display_name?.trim() || $auth.user?.username || '';
+		const name = $auth.user?.display_name?.trim() || nameFromEmail($auth.user?.email ?? '');
 		if (greetingKind === 'morning') return m.postmovo_home_good_morning({ name });
 		if (greetingKind === 'afternoon') return m.postmovo_home_good_afternoon({ name });
 		return m.postmovo_home_good_evening({ name });

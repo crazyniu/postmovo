@@ -339,7 +339,7 @@ func (h *ConnectLinksHandler) page(ctx context.Context, input *ConnectPageInput)
 	}
 	linkCtx := connectLinkContext(ctx, link)
 	for _, name := range strings.Fields(link.Platforms) {
-		if h.platformAvailable(linkCtx, name) {
+		if h.platformAvailable(linkCtx, link.WorkspaceID, name) {
 			out.Platforms = append(out.Platforms, name)
 		}
 	}
@@ -370,7 +370,10 @@ func (h *ConnectLinksHandler) pageAccounts(ctx context.Context, link models.Conn
 	return out
 }
 
-func (h *ConnectLinksHandler) platformAvailable(ctx context.Context, name string) bool {
+func (h *ConnectLinksHandler) platformAvailable(ctx context.Context, workspaceID, name string) bool {
+	if h.oauth.networkClosed(name, workspaceID) {
+		return false
+	}
 	adapter, err := h.oauth.getProvider(name, "")
 	if err != nil {
 		return false
@@ -388,7 +391,7 @@ func (h *ConnectLinksHandler) start(ctx context.Context, input *StartConnectInpu
 	}
 	name := strings.ToLower(strings.TrimSpace(input.Body.Platform))
 	ctx = connectLinkContext(ctx, link)
-	if !slices.Contains(strings.Fields(link.Platforms), name) || !h.platformAvailable(ctx, name) {
+	if !slices.Contains(strings.Fields(link.Platforms), name) || !h.platformAvailable(ctx, link.WorkspaceID, name) {
 		return nil, huma.Error400BadRequest("This network isn't available here.")
 	}
 	if err := h.oauth.ensureCanStartAccountConnection(ctx, link.WorkspaceID, link.CreatedByID, name); err != nil {

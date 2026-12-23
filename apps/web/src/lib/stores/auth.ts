@@ -40,6 +40,8 @@ interface AuthState {
 interface AuthActionResult {
 	success: boolean;
 	error?: string;
+	/** PostMovo fork: the address has an account, so offer signing in. */
+	emailTaken?: boolean;
 	requiresMfa?: boolean;
 	mfaToken?: string;
 	mfaMethods?: string[];
@@ -414,6 +416,9 @@ export function createAuthStore(dependencyOverrides: Partial<AuthStoreDependenci
 				return { success: true };
 			} catch (e) {
 				if (!authActionIsCurrent(actionGeneration)) return { success: false };
+				if (e instanceof ApiProblem && e.status === 409 && /email/i.test(e.detail)) {
+					return { success: false, emailTaken: true, error: m.postmovo_auth_email_taken() };
+				}
 				return { success: false, error: authFailureMessage(e, m.auth_register_failed()) };
 			} finally {
 				releaseAction();

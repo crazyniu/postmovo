@@ -436,7 +436,7 @@ type WorkspaceInvitationPreviewInput struct {
 // the invitation belongs to.
 type WorkspaceInvitationPreviewResponse struct {
 	WorkspaceName string `json:"workspace_name" doc:"Workspace the invitation joins"`
-	InviterName   string `json:"inviter_name" doc:"Display name, username, or email of the person who sent the invitation"`
+	InviterName   string `json:"inviter_name" doc:"Display name or email of the person who sent the invitation"`
 	Email         string `json:"email" doc:"Email address the invitation belongs to"`
 	Role          string `json:"role" doc:"Workspace role granted on acceptance"`
 	Status        string `json:"status" enum:"pending,accepted,revoked,expired" doc:"Whether the invitation can still be accepted"`
@@ -991,14 +991,13 @@ func (h *WorkspaceHandler) invitationPreview(ctx context.Context, invitation mod
 		return WorkspaceInvitationPreviewResponse{}, err
 	}
 	var inviter models.User
-	if err := h.db.NewSelect().Model(&inviter).Column("email", "username", "display_name").
+	if err := h.db.NewSelect().Model(&inviter).Column("email", "display_name").
 		Where("id = ?", invitation.InvitedByUserID).Scan(ctx); err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return WorkspaceInvitationPreviewResponse{}, err
 	}
+	// PostMovo fork: usernames given at sign-up end in random characters, so
+	// somebody without a display name is named by their address.
 	inviterName := strings.TrimSpace(inviter.DisplayName)
-	if inviterName == "" {
-		inviterName = strings.TrimSpace(inviter.Username)
-	}
 	if inviterName == "" {
 		inviterName = inviter.Email
 	}

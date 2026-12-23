@@ -274,7 +274,7 @@
 									date: formatDate(media.purge_after || media.trashed_at || media.created_at)
 								})}
 							{:else}
-								<span class="max-sm:hidden"><bdi>{formatSize(media.size)}</bdi> · </span><bdi
+								<span class="max-sm:hidden"><bdi>{formatSize(media.size)}</bdi> ·&nbsp;</span><bdi
 									>{formatDate(media.created_at)}</bdi
 								>
 							{/if}

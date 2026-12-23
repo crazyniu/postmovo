@@ -18,7 +18,6 @@ import (
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/services/apitokens"
 	"github.com/openpost/backend/internal/services/entitlements"
-	"github.com/openpost/backend/internal/services/workspaceteam"
 	"github.com/openpost/backend/internal/telemetry"
 	"github.com/openpost/backend/internal/testdb"
 	"github.com/stretchr/testify/require"
@@ -370,11 +369,8 @@ func TestResendInvitationRotatesLinkAndRevokedInviteCannotBeAccepted(t *testing.
 	require.Equal(t, http.StatusOK, created.Code, created.Body.String())
 	var first WorkspaceInvitationResponse
 	require.NoError(t, json.Unmarshal(created.Body.Bytes(), &first))
-	_, err = srv.db.NewUpdate().Model((*models.WorkspaceInvitation)(nil)).
-		Set("last_sent_at = ?", time.Now().UTC().Add(-workspaceteam.InvitationResendDelay)).
-		Where("id = ?", first.ID).Exec(t.Context())
-	require.NoError(t, err)
 
+	// Without email there is nothing to space out: a new link comes at once.
 	resent := srv.postJSON(t, "/api/v1/workspaces/ws-1/invitations/"+first.ID+"/resend", map[string]string{}, "admin-token")
 	require.Equal(t, http.StatusOK, resent.Code, resent.Body.String())
 	var second WorkspaceInvitationResponse

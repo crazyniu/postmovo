@@ -162,9 +162,8 @@
 			{/if}
 			{#snippet settingLists()}
 				{#each rendition.segments?.length ? rendition.segments : [null] as segment, index (segment?.id ?? rendition.id)}
-					{@const title = segment?.title?.trim()
-						? segment.title
-						: rendition.title || publication.title}
+					<!-- PostMovo fork: a post's own title only names it in lists. -->
+					{@const title = segment?.title?.trim() ? segment.title : rendition.title}
 					{@const description = segment?.description?.trim()
 						? segment.description
 						: rendition.description}

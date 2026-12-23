@@ -266,6 +266,12 @@
 	import { ComposerCapabilityResolver } from './compose/capability-resolver.svelte';
 	import ComposerAIWorkspace from './compose/composer-ai-workspace.svelte';
 	import ComposerSettingsSheet from './compose/composer-settings-sheet.svelte';
+	import PublicationReviewControl from './publication-review-control.svelte';
+	import ApprovalBanner from '#lib/postmovo/composer/approval-banner.svelte';
+	import {
+		createApprovalAvailability,
+		createRepostRulesVisibility
+	} from '#lib/postmovo/composer/approval.svelte.ts';
 	import * as Sheet from '@openpost/ui/components/sheet';
 	import WorkspaceSwitchDialog from './compose/workspace-switch-dialog.svelte';
 	import { ComposerDestinationAction } from './compose/destination-action.svelte';
@@ -4576,8 +4582,13 @@
 	});
 	function openClientReview() {
 		clientReviewRequested = true;
-		composerSettingsOpen = true;
 	}
+	const approval = createApprovalAvailability(() => selectedWorkspaceId);
+	const repostRules = createRepostRulesVisibility();
+	// PostMovo fork: an unsaved post may have nothing to set.
+	const hasPostSettings = $derived(
+		Boolean(onOpenVersionHistory || onCopyAsDraft || repostRules.shown)
+	);
 
 	// The next free queue slot, shown on the primary action before anyone presses it.
 	// A failed read keeps the generic label; pressing the primary reports the failure.
@@ -5589,6 +5600,7 @@
 			onSchedule={openScheduleDialog}
 			onPublish={() => publish(true)}
 			onSaveAndNew={() => void saveDraftAndStartNew()}
+			onRequestApproval={approval.canRequest ? openClientReview : undefined}
 			onDelete={!autoSavesDraft || publicationId ? requestDraftDelete : undefined}
 			primary={autoSavesDraft
 				? {
@@ -5691,16 +5703,18 @@
 						<ThemeIcon role="eye" class="size-4" />
 					</Button>
 				{/if}
-				<Button
-					type="button"
-					variant="ghost"
-					size="icon"
-					class="size-11 shrink-0 text-muted-foreground"
-					onclick={() => (composerSettingsOpen = true)}
-					aria-label={m.compose_post_settings()}
-				>
-					<ThemeIcon role="settings" class="size-4" />
-				</Button>
+				{#if hasPostSettings}
+					<Button
+						type="button"
+						variant="ghost"
+						size="icon"
+						class="size-11 shrink-0 text-muted-foreground"
+						onclick={() => (composerSettingsOpen = true)}
+						aria-label={m.compose_post_settings()}
+					>
+						<ThemeIcon role="settings" class="size-4" />
+					</Button>
+				{/if}
 			</div>
 		</div>
 	{:else}
@@ -5735,15 +5749,17 @@
 
 			<div class="flex flex-wrap items-center gap-1.5 md:gap-2">
 				{@render validationMenu()}
-				<Button
-					variant="ghost"
-					size="icon"
-					class="text-muted-foreground"
-					onclick={() => (composerSettingsOpen = true)}
-					aria-label={m.compose_post_settings()}
-				>
-					<ThemeIcon role="settings" class="size-4" />
-				</Button>
+				{#if hasPostSettings}
+					<Button
+						variant="ghost"
+						size="icon"
+						class="text-muted-foreground"
+						onclick={() => (composerSettingsOpen = true)}
+						aria-label={m.compose_post_settings()}
+					>
+						<ThemeIcon role="settings" class="size-4" />
+					</Button>
+				{/if}
 			</div>
 		</div>
 	{/if}
@@ -5882,21 +5898,11 @@
 						onDismiss={() => (error = '')}
 					/>
 				{/if}
-				{#if requestedChanges}
-					<InlineNotice tone="warning" class="mb-3">
-						<p class="font-medium">{m.review_changes_requested()}</p>
-						<p class="break-words whitespace-pre-wrap">{requestedChanges.feedback}</p>
-						{#if requestedChanges.decided_at}<time
-								class="text-xs opacity-80"
-								datetime={requestedChanges.decided_at}
-								>{new Date(requestedChanges.decided_at).toLocaleString()}</time
-							>{/if}
-						{#snippet actions()}
-							<Button variant="ghost" size="sm" onclick={openClientReview}>{m.review_send()}</Button
-							>
-						{/snippet}
-					</InlineNotice>
-				{/if}
+				<ApprovalBanner
+					state={isEditMode && reviewState === 'approved' ? '' : reviewState}
+					changes={requestedChanges}
+					onOpen={openClientReview}
+				/>
 				{#each Object.entries(ai.aiAttachmentRequirements).filter(([accountID]) => selectedAccountIds.includes(accountID) && (!activeVariantAccountId || activeVariantAccountId === accountID)) as [accountID, requirement] (accountID)}
 					{@const account = selectedAccounts.find((item) => item.id === accountID)}
 					{@const attached = posts.some((post) =>
@@ -6790,14 +6796,19 @@
 	{accountLabel}
 />
 
-<ComposerSettingsSheet
-	bind:open={composerSettingsOpen}
+<PublicationReviewControl
+	trigger={false}
 	workspaceId={selectedWorkspaceId}
 	{publicationId}
 	{reviewState}
-	prepareReview={prepareClientReview}
-	onReviewChanged={applyClientReview}
-	bind:reviewRequested={clientReviewRequested}
+	prepare={prepareClientReview}
+	onChanged={applyClientReview}
+	bind:openRequest={clientReviewRequested}
+/>
+
+<ComposerSettingsSheet
+	bind:open={composerSettingsOpen}
+	workspaceId={selectedWorkspaceId}
 	sourcePlatforms={[
 		...new Set(selectedAccounts.map((account) => getPlatformKey(account.platform)))
 	]}

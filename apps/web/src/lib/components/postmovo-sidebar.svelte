@@ -30,8 +30,10 @@
 	import type { Component } from 'svelte';
 	import {
 		accountProvidersQueryOptions,
+		publicationReviewInboxQueryOptions,
 		workspaceAccountsQueryOptions
 	} from '@openpost/query-catalog';
+	import { publicationReviewQueryAPI } from '#lib/query/publication-reviews.ts';
 	import { accountCatalogQueryAPI } from '#lib/query/accounts.ts';
 	import { providerNeedsAdminSetup } from './account-presentation.ts';
 	import { queryAPI } from '#lib/query/api.ts';
@@ -98,7 +100,7 @@
 	const mainAreas: NavItem[] = [
 		{ id: 'ideate', label: m.common_create(), icon: 'idea' },
 		{ id: 'publications', label: m.postmovo_nav_publish(), icon: 'calendar' },
-		{ id: 'review', label: m.nav_review(), icon: 'check' },
+		{ id: 'review', label: m.postmovo_publish_approvals(), icon: 'check' },
 		{ id: 'communications', label: m.postmovo_nav_community(), icon: 'communications' },
 		{ id: 'analytics', label: m.postmovo_nav_insights(), icon: 'analytics' }
 	];
@@ -108,6 +110,13 @@
 			.filter(({ id }) => id !== 'ideate' || workspace?.can_edit)
 			.filter(({ item }) => isNavigationItemAvailable(item, workspace))
 	);
+
+	// Posts waiting for this approver.
+	const approvals = createQuery(() => ({
+		...publicationReviewInboxQueryOptions(publicationReviewQueryAPI, workspaceId),
+		enabled: Boolean(workspaceId) && navigation.some(({ id }) => id === 'review')
+	}));
+	const approvalsWaiting = $derived(approvals.data?.items.length ?? 0);
 
 	const accounts = createQuery(() => ({
 		...workspaceAccountsQueryOptions(queryAPI, workspaceId),
@@ -343,7 +352,8 @@
 				{/if}
 				{#each navigation as { id, label, icon, item } (id)}
 					{@const active = isNavigationItemActive(item, pathname) && !activeChannel}
-					{@const badge = id === 'communications' ? communityUnread : 0}
+					{@const badge =
+						id === 'communications' ? communityUnread : id === 'review' ? approvalsWaiting : 0}
 					<Sidebar.MenuItem>
 						<Sidebar.MenuButton
 							isActive={active}
