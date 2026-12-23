@@ -2,7 +2,7 @@ import { QueryClientProvider } from '@tanstack/svelte-query';
 import { afterEach, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { page } from 'vitest/browser';
-import { client, type Workspace } from '#lib/api/client.ts';
+import { client, type SocialAccount, type Workspace } from '#lib/api/client.ts';
 import { queryClient } from '#lib/query/client.ts';
 import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 import ChannelsPanel from './channels-panel.svelte';
@@ -33,7 +33,7 @@ afterEach(() => {
 	queryClient.clear();
 });
 
-function renderPanel(fields: Record<string, unknown>, access: Partial<Workspace> = {}) {
+function renderPanel(fields: Partial<SocialAccount>, access: Partial<Workspace> = {}) {
 	const channel = {
 		id: 'ch-1',
 		platform: 'instagram',
@@ -50,7 +50,11 @@ function renderPanel(fields: Record<string, unknown>, access: Partial<Workspace>
 		.spyOn(client, 'DELETE')
 		.mockResolvedValue({ data: undefined, response: new Response(null, { status: 204 }) });
 	workspaceCtx.currentWorkspace = { ...workspace, ...access };
-	render(ChannelsPanel, {}, { wrapper: QueryClientProvider, wrapperProps: { client: queryClient } });
+	render(
+		ChannelsPanel,
+		{},
+		{ wrapper: QueryClientProvider, wrapperProps: { client: queryClient } }
+	);
 	return remove;
 }
 

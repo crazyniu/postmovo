@@ -19,7 +19,7 @@ icon: codex
 <Tabs group="mcp-config">
   <Tab title="Desktop app">
 
-Open **Settings > MCP servers > Add server**, choose **Streamable HTTP**, enter `https://app.postmovo.com/mcp`, and save.
+Open **Settings > MCP servers > Add server**, choose **Streamable HTTP**, enter `https://mcp.postmovo.com`, and save.
 
   </Tab>
   <Tab title="Codex CLI">
@@ -28,7 +28,7 @@ Add this entry to `~/.codex/config.toml`:
 
 ```toml
 [mcp_servers.postmovo]
-url = "https://app.postmovo.com/mcp"
+url = "https://mcp.postmovo.com"
 ```
 
   </Tab>
@@ -57,7 +57,7 @@ In Codex CLI, run `codex mcp list`. In the desktop app, check the MCP server lis
 
 **The login expired.** Authenticate again.
 
-**No tools appear.** Check that the configured URL ends in `/mcp`, then start a new session.
+**No tools appear.** Check that the configured URL is `https://mcp.postmovo.com`, then start a new session.
 
 See [Codex MCP configuration](https://developers.openai.com/codex/mcp) for client settings.
 

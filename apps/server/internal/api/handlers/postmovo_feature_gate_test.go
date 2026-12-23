@@ -39,7 +39,7 @@ func featureGateServer(t *testing.T, isAdmin bool, adminOnly []string) *echo.Ech
 	api := humaecho.NewV4WithGroup(e, e.Group("/api/v1"), huma.DefaultConfig("Test", "1.0.0"))
 	InstallAdminOnlyFeatureGate(api, db, adminOnly)
 	RegisterTrackedLinkRoutes(api, db, browserSessionTestAuthenticator(), trackedlinks.Config{})
-	NewFeatureVisibilityHandler(browserSessionTestAuthenticator(), adminOnly).RegisterRoutes(api)
+	NewFeatureVisibilityHandler(browserSessionTestAuthenticator(), adminOnly, "").RegisterRoutes(api)
 	return e
 }
 

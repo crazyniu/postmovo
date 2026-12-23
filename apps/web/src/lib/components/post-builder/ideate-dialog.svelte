@@ -657,17 +657,7 @@
 	}
 
 	$effect(() => {
-		void [
-			idea,
-			seriesMode,
-			accountIds,
-			setId,
-			notes,
-			links,
-			direction,
-			assets,
-			availableAssets
-		];
+		void [idea, seriesMode, accountIds, setId, notes, links, direction, assets, availableAssets];
 		untrack(persist);
 	});
 	onDestroy(() => {
@@ -766,7 +756,11 @@
 										disabled={active || using || uploading || assets.length >= 10}
 										onclick={() => {
 											setAssets([...assets, ...missingAssets.slice(0, 10 - assets.length)]);
-										}}><ThemeIcon role="undo" class="size-4" />{m.compose_ai_media_use_source()}</Button
+										}}
+										><ThemeIcon
+											role="undo"
+											class="size-4"
+										/>{m.compose_ai_media_use_source()}</Button
 									>
 								{/if}
 								<Tip label={selectedAccounts.length ? '' : m.tip_choose_account_first()}>
@@ -822,7 +816,9 @@
 							{#if assets.length}
 								<ul class="grid gap-2" aria-label={m.common_media()}>
 									{#each assets as asset (asset.id)}
-										{@const metadata = assetMetadata.data?.media.find((item) => item.id === asset.id)}
+										{@const metadata = assetMetadata.data?.media.find(
+											(item) => item.id === asset.id
+										)}
 										{@const name = metadata?.original_filename || asset.name}
 										<li class="flex min-w-0 items-center gap-3 rounded-lg border p-2">
 											<MediaThumbnail
@@ -838,13 +834,17 @@
 											/>
 											<div class="min-w-0 flex-1">
 												<TruncatedText as="p" text={name} class="text-sm font-medium" />
-												<label class="flex min-h-11 items-center gap-2 text-xs text-muted-foreground">
+												<label
+													class="flex min-h-11 items-center gap-2 text-xs text-muted-foreground"
+												>
 													<Checkbox
 														checked={asset.mayPublish}
 														disabled={active || using}
 														onCheckedChange={(checked) =>
 															(assets = assets.map((item) =>
-																item.id === asset.id ? { ...item, mayPublish: checked === true } : item
+																item.id === asset.id
+																	? { ...item, mayPublish: checked === true }
+																	: item
 															))}
 													/>
 													{m.ideate_attachment_publishable()}

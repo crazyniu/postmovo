@@ -695,7 +695,10 @@
 				</div>
 			{:else if !authState.isAuthenticated}
 				<!-- PostMovo: the sign-in pages are always dark, so their switcher is too. -->
-				<div class="absolute end-4 top-4 z-20" class:dark={postmovoAuthRoutes.includes(currentPath)}>
+				<div
+					class="absolute end-4 top-4 z-20"
+					class:dark={postmovoAuthRoutes.includes(currentPath)}
+				>
 					<LanguageSwitcher compact />
 				</div>
 				{@render children()}

@@ -116,7 +116,9 @@
 					onNavigate();
 					goto(resolveAppPath(item.href));
 				}}
-				><ThemeIcon role={itemIcon(item.id)} class="size-4" />{itemLabel(item.id)}</DropdownMenu.Item
+				><ThemeIcon role={itemIcon(item.id)} class="size-4" />{itemLabel(
+					item.id
+				)}</DropdownMenu.Item
 			>
 		{/if}
 	{/each}

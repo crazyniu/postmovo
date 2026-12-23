@@ -16,7 +16,7 @@ func featureVisibilityRequest(t *testing.T, adminOnly []string, token string) (*
 	t.Helper()
 	e := echo.New()
 	api := humaecho.NewV4WithGroup(e, e.Group("/api/v1"), huma.DefaultConfig("Test", "1.0.0"))
-	NewFeatureVisibilityHandler(browserSessionTestAuthenticator(), adminOnly).RegisterRoutes(api)
+	NewFeatureVisibilityHandler(browserSessionTestAuthenticator(), adminOnly, "https://mcp.example.test").RegisterRoutes(api)
 
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/api/v1/feature-visibility", nil)
 	if token != "" {

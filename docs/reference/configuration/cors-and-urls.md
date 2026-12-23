@@ -25,6 +25,10 @@ The public base URL for uploaded media. Threads, Facebook, Instagram, and some T
 
 The origin that receives files uploaded through the MCP file picker. It defaults to `OPENPOST_PUBLIC_URL`. When the app sits behind a CDN that caps request bodies (Cloudflare allows 100 MB on its Free and Pro plans), point this at a hostname that reaches the server directly, and serve only `PUT /mcp/media-upload` there. Each upload carries a one-use ticket, so the endpoint needs no session cookie.
 
+## `POSTMOVO_MCP_URL`
+
+Optional. A host of its own for the MCP endpoint, such as `https://mcp.example.com`, which assistants then use without a path. Point the host at the same server and give it an origin only, with no path. The app's own `/mcp` keeps answering. See [the endpoint's own host](../../development/mcp.md#the-endpoints-own-host).
+
 ## Provider callback URLs
 
 These are configured in the provider developer portals and should point back to your public OpenPost domain. They are separate from browser CORS settings.

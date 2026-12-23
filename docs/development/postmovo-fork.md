@@ -67,6 +67,7 @@ PostMovo started as a fork of [OpenPost](https://github.com/getopenpost/openpost
 - Locked channels are computed, never stored: the oldest channels up to the plan's count stay open.
 - Paddle's events only name the subscription. `Sync` reads the state from Paddle, so an event can be repeated or late.
 - A failed usage count never blocks an API request. MCP sign-ins and app tokens do not count as API keys.
+- `POSTMOVO_MCP_URL` gives the MCP endpoint a host of its own (`https://mcp.postmovo.com`, `handlers/postmovo_mcp_host.go`). That host answers nothing else of the app; the app's `/mcp` keeps working. See [MCP](mcp.md#the-endpoints-own-host).
 - A connect link acts as its creator during the ordinary OAuth flow. Only the browser that started last, proven by its cookie, may finish it.
 
 **Operators**

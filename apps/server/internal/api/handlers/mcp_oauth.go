@@ -23,6 +23,7 @@ type MCPOAuthHandler struct {
 	service       *mcpoauth.Service
 	authenticator middleware.Authenticator
 	publicURL     string
+	mcpURL        string
 	identity      *identity.Service
 	externalApps  *externalapps.Service
 	limiter       *ratelimit.Limiter
@@ -67,7 +68,7 @@ type CreateMCPOAuthAuthorizationOutput struct {
 }
 
 func (h *MCPOAuthHandler) RegisterEchoRoutes(e *echo.Echo) {
-	e.GET("/.well-known/oauth-authorization-server", h.authorizationServerMetadata)
+	e.GET(mcpAuthorizationMetaRoute, h.authorizationServerMetadata)
 	e.POST("/oauth/token", h.token)
 	e.POST("/oauth/revoke", h.revoke)
 	e.POST("/oauth/register", h.registerExternalApplication)
@@ -98,7 +99,8 @@ func (h *MCPOAuthHandler) RegisterAPIRoutes(api huma.API) {
 			CodeChallenge:       input.Body.CodeChallenge,
 			CodeChallengeMethod: input.Body.CodeChallengeMethod,
 			Resource:            input.Body.Resource,
-			ExpectedResource:    h.resourceURLFromContext(ctx),
+			AcceptedResources:   h.configuredResources(),
+			Issuer:              h.publicURL,
 		}
 		var (
 			result *mcpoauth.AuthorizationResult
@@ -178,13 +180,13 @@ func (h *MCPOAuthHandler) token(c echo.Context) error {
 		return h.externalApplicationToken(c, grantType)
 	}
 	result, err := h.service.ExchangeCode(c.Request().Context(), mcpoauth.TokenRequest{
-		GrantType:        grantType,
-		Code:             c.FormValue("code"),
-		RedirectURI:      c.FormValue("redirect_uri"),
-		ClientID:         c.FormValue("client_id"),
-		CodeVerifier:     c.FormValue("code_verifier"),
-		Resource:         c.FormValue("resource"),
-		ExpectedResource: requestBaseURL(c.Request(), h.publicURL) + "/mcp",
+		GrantType:         grantType,
+		Code:              c.FormValue("code"),
+		RedirectURI:       c.FormValue("redirect_uri"),
+		ClientID:          c.FormValue("client_id"),
+		CodeVerifier:      c.FormValue("code_verifier"),
+		Resource:          c.FormValue("resource"),
+		AcceptedResources: mcpResources(requestBaseURL(c.Request(), h.publicURL), h.mcpURL),
 	})
 	if err != nil {
 		status, code, description := mcpOAuthError(err)
@@ -216,13 +218,13 @@ func (h *MCPOAuthHandler) externalApplicationToken(c echo.Context, grantType str
 	if grantType == "refresh_token" {
 		result, err = h.externalApps.Refresh(c.Request().Context(), externalapps.RefreshInput{
 			ClientID: clientID, ClientSecret: clientSecret, RefreshToken: c.FormValue("refresh_token"),
-			Resource: c.FormValue("resource"), MCPResource: requestBaseURL(c.Request(), h.publicURL) + "/mcp",
+			Resource: c.FormValue("resource"), MCPResources: mcpResources(requestBaseURL(c.Request(), h.publicURL), h.mcpURL),
 		})
 	} else {
 		result, err = h.externalApps.ExchangeCode(c.Request().Context(), externalapps.ExchangeInput{
 			Code: c.FormValue("code"), ClientID: clientID, ClientSecret: clientSecret,
 			RedirectURI: c.FormValue("redirect_uri"), CodeVerifier: c.FormValue("code_verifier"),
-			Resource: c.FormValue("resource"), MCPResource: requestBaseURL(c.Request(), h.publicURL) + "/mcp",
+			Resource: c.FormValue("resource"), MCPResources: mcpResources(requestBaseURL(c.Request(), h.publicURL), h.mcpURL),
 		})
 	}
 	if err != nil {
@@ -268,11 +270,13 @@ func (h *MCPOAuthHandler) oauthError(c echo.Context, status int, code, descripti
 	})
 }
 
-func (h *MCPOAuthHandler) resourceURLFromContext(_ context.Context) string {
+// configuredResources is empty without a configured public URL; any resource
+// is accepted then.
+func (h *MCPOAuthHandler) configuredResources() []string {
 	if h.publicURL == "" {
-		return ""
+		return nil
 	}
-	return h.publicURL + "/mcp"
+	return mcpResources(h.publicURL, h.mcpURL)
 }
 
 func mcpOAuthHumaError(err error) error {

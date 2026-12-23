@@ -213,7 +213,6 @@ export class ComposerAIBuilder {
 
 	private aiRequestController: AbortController | null = null;
 
-
 	aiMemeCandidates = $state.raw<AIMemeRecommendationCandidate[]>([]);
 
 	aiMemeSelectedID = $state('');

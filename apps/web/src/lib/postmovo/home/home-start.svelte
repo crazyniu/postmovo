@@ -14,7 +14,8 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { ui } from '#lib/stores/ui.svelte.ts';
 	import { showToast } from '#lib/toast.ts';
-	import { agentsGuideURL, mcpServerURL } from './guide.ts';
+	import { createMcpAddress } from '../mcp-address.svelte.ts';
+	import { agentsGuideURL } from './guide.ts';
 	import { startProgress, startSteps, type StartStep } from './home.ts';
 
 	type Channel = Pick<
@@ -74,10 +75,10 @@
 		if (!ui.startNewPost()) event.preventDefault();
 	}
 
-	const setupPrompt = m.postmovo_home_paste_prompt({
-		guide: agentsGuideURL,
-		server: mcpServerURL(globalThis.location.origin)
-	});
+	const mcpAddress = createMcpAddress();
+	const setupPrompt = $derived(
+		m.postmovo_home_paste_prompt({ guide: agentsGuideURL, server: mcpAddress.current })
+	);
 	async function copyPrompt() {
 		try {
 			await writeClipboardText(setupPrompt);

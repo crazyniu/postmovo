@@ -3,11 +3,7 @@ import { userProfileDefaults } from '#lib/test-fixtures/user-profile.ts';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { QueryClientProvider, type InfiniteData } from '@tanstack/svelte-query';
-import {
-	inboxQueryKeys,
-	type ConversationPage,
-	type MessagePage
-} from '@openpost/query-catalog';
+import { inboxQueryKeys, type ConversationPage, type MessagePage } from '@openpost/query-catalog';
 import { client, type User, type Workspace } from '#lib/api/client.ts';
 import type { components } from '#lib/api/types.js';
 import { queryClient } from '#lib/query/client.ts';
@@ -326,9 +322,7 @@ function restoreWorkspace() {
 	workspaceCtx.settingsWorkspaceID = workspace.id;
 }
 
-function renderWithQuery(
-	component: typeof MessagesPage | typeof MediaPage
-) {
+function renderWithQuery(component: typeof MessagesPage | typeof MediaPage) {
 	return render(
 		component,
 		{},

@@ -26,8 +26,8 @@ describe('AI connections', () => {
 	});
 
 	test('builds the Claude Code command for this server', () => {
-		expect(claudeCodeCommand('https://app.postmovo.com/mcp')).toBe(
-			'claude mcp add --transport http postmovo https://app.postmovo.com/mcp'
+		expect(claudeCodeCommand('https://mcp.postmovo.com')).toBe(
+			'claude mcp add --transport http postmovo https://mcp.postmovo.com'
 		);
 	});
 });

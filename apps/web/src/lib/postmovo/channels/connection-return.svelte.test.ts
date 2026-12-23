@@ -111,7 +111,10 @@ it('clears provider data before completing and opens the composer only with serv
 	renderPage();
 	await expect.poll(() => navigate.mock.calls.length).toBe(2);
 	expect(accountURLs).toEqual(['https://app.example/settings?tab=channels']);
-	expect(navigate).toHaveBeenNthCalledWith(1, '/settings?tab=channels', { shallow: true, replace: true });
+	expect(navigate).toHaveBeenNthCalledWith(1, '/settings?tab=channels', {
+		shallow: true,
+		replace: true
+	});
 	expect(post).toHaveBeenCalledWith(
 		'/accounts/zernio/complete',
 		expect.objectContaining({ body: { state: 'opaque' } })
@@ -132,7 +135,9 @@ it.each([
 		renderPage();
 		await expect.element(page.getByText(message)).toBeVisible();
 		expect(document.body.textContent).not.toContain('private');
-		expect((route.shallow?.url ?? route.url).href).toBe('https://app.example/settings?tab=channels');
+		expect((route.shallow?.url ?? route.url).href).toBe(
+			'https://app.example/settings?tab=channels'
+		);
 		expect(post).not.toHaveBeenCalled();
 	}
 );
@@ -186,7 +191,9 @@ it('discards the callback when the signed-in session expires during URL cleanup'
 	});
 	try {
 		await renderPage();
-		expect((route.shallow?.url ?? route.url).href).toBe('https://app.example/settings?tab=channels');
+		expect((route.shallow?.url ?? route.url).href).toBe(
+			'https://app.example/settings?tab=channels'
+		);
 		expect(post).not.toHaveBeenCalled();
 	} finally {
 		auth.setUser(null);

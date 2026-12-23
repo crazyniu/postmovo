@@ -189,12 +189,7 @@ export function isSettingsTabAvailable(workspace: NavigationWorkspace, tab: stri
 	return !isConfinedApprover(workspace) || confinedApproverSettingsTabs.includes(tab);
 }
 
-const confinedApproverBlockedRoutes = [
-	'/home',
-	'/community',
-	'/create',
-	'/inbox/messages'
-];
+const confinedApproverBlockedRoutes = ['/home', '/community', '/create', '/inbox/messages'];
 
 /**
  * Where a confined client goes instead of a workspace route they cannot use,

@@ -55,12 +55,14 @@ var baseMCPServerCard = mustLoadMCPServerCardBase()
 
 type PublicDiscoveryHandler struct {
 	publicURL     string
+	mcpURL        string
 	serverVersion string
 }
 
-func NewPublicDiscoveryHandler(publicURL, serverVersion string) *PublicDiscoveryHandler {
+func NewPublicDiscoveryHandler(publicURL, mcpURL, serverVersion string) *PublicDiscoveryHandler {
 	return &PublicDiscoveryHandler{
 		publicURL:     strings.TrimRight(strings.TrimSpace(publicURL), "/"),
+		mcpURL:        mcpURL,
 		serverVersion: serverCardVersion(serverVersion),
 	}
 }
@@ -85,7 +87,7 @@ func (h *PublicDiscoveryHandler) robots(c echo.Context) error {
 func (h *PublicDiscoveryHandler) apiCatalog(c echo.Context) error {
 	baseURL := requestBaseURL(c.Request(), h.publicURL)
 	apiURL := baseURL + "/api/v1"
-	mcpURL := baseURL + "/mcp"
+	mcpURL := preferredMCPURL(baseURL, h.mcpURL)
 	c.Response().Header().Set(echo.HeaderContentType, apiCatalogMediaType)
 	c.Response().Header().Set("Link", `</.well-known/api-catalog>; rel="api-catalog"`)
 	if c.Request().Method == http.MethodHead {
@@ -129,7 +131,7 @@ func (h *PublicDiscoveryHandler) apiCatalog(c echo.Context) error {
 				},
 				"service-doc": []any{
 					map[string]any{
-						"href": "https://postmovo.com/docs/mcp/",
+						"href": mcpDocsURL,
 						"type": "text/html",
 					},
 				},
@@ -148,7 +150,7 @@ func (h *PublicDiscoveryHandler) mcpServerCard(c echo.Context) error {
 	card := baseMCPServerCard
 	card.Version = h.serverVersion
 	card.Remotes = append([]mcpServerCardRemote(nil), baseMCPServerCard.Remotes...)
-	card.Remotes[0].URL = baseURL + "/mcp"
+	card.Remotes[0].URL = preferredMCPURL(baseURL, h.mcpURL)
 	return c.JSON(http.StatusOK, card)
 }
 

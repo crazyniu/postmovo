@@ -99,9 +99,10 @@
 		const channel = removing;
 		if (!channel) return { ok: false };
 		const path = { params: { path: { account_id: channel.id } } };
-		const result = usesZernio(channel) || sharesSignIn(channel)
-			? await client.DELETE('/accounts/{account_id}', path)
-			: await client.DELETE('/accounts/{account_id}/grant', path);
+		const result =
+			usesZernio(channel) || sharesSignIn(channel)
+				? await client.DELETE('/accounts/{account_id}', path)
+				: await client.DELETE('/accounts/{account_id}/grant', path);
 		if (result.error) {
 			return {
 				ok: false,

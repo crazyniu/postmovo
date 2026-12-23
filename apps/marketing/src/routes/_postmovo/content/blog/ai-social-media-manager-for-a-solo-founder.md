@@ -36,7 +36,7 @@ One question settles most other cases: if the assistant gets it wrong, who notic
 5. Test it with "List my PostMovo workspaces and connected channels."
 
 ```text
-https://app.postmovo.com/mcp
+https://mcp.postmovo.com
 ```
 
 Then give it the first task:

@@ -21,7 +21,7 @@ You need a Claude account that allows custom connectors. In a company account, a
 5. Start a chat and turn PostMovo on in the connector controls.
 
 ```text
-https://app.postmovo.com/mcp
+https://mcp.postmovo.com
 ```
 
 Begin with a request that changes nothing:
