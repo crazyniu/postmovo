@@ -300,7 +300,7 @@ App page titles use the theme’s typeface, weight, and tracking with `data-app-
 
 ### Social sharing images
 
-OG cards use 1200 × 630 compositions designed to read at 320px wide. The landing card uses original generated paper artwork from `assets/brand/social/`. Other cards pair a large Geist Semibold title with one 304px topic symbol on a full-height mint, blue, or lilac panel. Keep the Converge mark and Manrope wordmark. Documentation uses the Workshop charcoal canvas, pale text, and a section label. Provider logos retain their colors on light panels. Avoid outer frames, small icon tiles, decorative dots, repeated descriptions, and truncated titles. The renderer and generation workflow belong to `scripts/social-images/render.mjs` and `packages/social-images/README.md`.
+OG cards use 1200 × 630 compositions designed to read at 320px wide. The homepage card shows the network marks in white tiles on a peach panel. Other cards pair a large Geist Semibold title with one 304px topic symbol on a full-height mint, blue, or lilac panel. Keep the Converge mark and Manrope wordmark. Documentation uses the Workshop charcoal canvas, pale text, and a section label. Provider logos retain their colors on light panels. Avoid outer frames, small icon tiles, decorative dots, repeated descriptions, and truncated titles. The renderer and generation workflow belong to `scripts/social-images/render.mjs` and `packages/social-images/README.md`.
 
 ## Shared UI ownership
 

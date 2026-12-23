@@ -49,13 +49,15 @@ var postDeleteScopes = map[string][]string{
 	// Connected with a typed credential, which has no scopes.
 	providerWordPress: nil,
 	providerNostr:     nil,
-	providerTumblr:    {"write"},
-	providerTwitch:    {twitchScopeDelete},
-	providerKick:      {"moderation:chat_message:manage"},
-	providerDribbble:  {"upload"},
-	providerBluesky:   nil,
-	providerMastodon:  {"write", "write:statuses"},
-	providerPixelfed:  {"write", "write:statuses"},
+	// PostMovo's own bot deletes what it posted.
+	providerTelegram: nil,
+	providerTumblr:   {"write"},
+	providerTwitch:   {twitchScopeDelete},
+	providerKick:     {"moderation:chat_message:manage"},
+	providerDribbble: {"upload"},
+	providerBluesky:  nil,
+	providerMastodon: {"write", "write:statuses"},
+	providerPixelfed: {"write", "write:statuses"},
 }
 
 // PostDeleteSupportFor resolves delete support from stored account state.

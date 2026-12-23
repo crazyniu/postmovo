@@ -214,3 +214,25 @@ func TestPostsGoneFromTheNetworkReadAsGone(t *testing.T) {
 	require.True(t, noticed.Equal(views[f.rendition.ID].At))
 	require.True(t, views[f.rendition.ID].Support.Supported)
 }
+
+// botDeleter posts with PostMovo's own credential, as Telegram does.
+type botDeleter struct{ fakeDeleter }
+
+func (*botDeleter) UsesInstanceCredential() bool { return true }
+
+func TestDeletingWithAnInstanceCredentialNeedsNoAccountToken(t *testing.T) {
+	f := seed(t, "telegram", "")
+	deleter := &botDeleter{}
+	service := New(f.db, nil)
+	service.SetProvider("telegram", deleter)
+	deletion, err := service.Request(t.Context(), "ws-1", "pub-1", f.account.ID, "user-1")
+	require.NoError(t, err)
+	runJob(t, f, service, deletion.JobID)
+	require.Equal(t, []string{"|page-1_99"}, deleter.calls)
+	require.NoError(t, f.db.NewSelect().Model(deletion).WherePK().Scan(t.Context()))
+	require.Equal(t, StateDeleted, deletion.State)
+
+	code, message := failureFor("telegram", fmt.Errorf("telegram delete post: %w", platform.ErrPostDeleteUnsupported))
+	require.Equal(t, "unsupported", code)
+	require.Equal(t, "Telegram no longer lets PostMovo delete this post. Delete it in the Telegram app.", message)
+}

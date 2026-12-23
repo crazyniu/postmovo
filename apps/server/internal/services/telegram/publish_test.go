@@ -79,7 +79,7 @@ func TestTelegramVerifiedChatPublishesTextImageAndVideoWithAcceptedReceipts(t *t
 			service := NewService(db, api, "testbot", "local-secret")
 			req := &platform.PublishRequest{
 				Content: "Launch update", OperationID: "operation-1", RenditionID: "rendition-1",
-				Settings: map[string]interface{}{"chat_id": "-100123"},
+				Settings: map[string]interface{}{},
 			}
 			var prepared, checkpointed bool
 			req.SetWriteFence(func(result platform.PublishResult) error {

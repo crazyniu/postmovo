@@ -57,39 +57,40 @@ func (service *Service) ValidatePublishingTarget(ctx context.Context, _ string, 
 	}
 	chatID := strings.TrimSpace(stringValue(settings, "chat_id"))
 	accountID = strings.TrimSpace(accountID)
-	if chatID == "" || accountID == "" || chatID != accountID {
-		return ErrChatIdentityMismatch
+	// The account is the chat. A chat named by an older post must still match it.
+	if accountID == "" || (chatID != "" && chatID != accountID) {
+		return service.chatClosed(ErrChatIdentityMismatch)
 	}
 	var connection models.TelegramConnection
 	if err := service.db.NewSelect().Model(&connection).Where("chat_id = ?", accountID).Scan(ctx); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return ErrChatIdentityMismatch
+			return service.chatClosed(ErrChatIdentityMismatch)
 		}
-		return ErrPersistenceFailed
+		return retryLater(ErrPersistenceFailed)
 	}
 	bot, err := service.api.GetMe(ctx)
 	if err != nil || bot.ID == 0 {
-		return ErrProviderUnavailable
+		return retryLater(ErrProviderUnavailable)
 	}
 	chat, err := service.api.GetChat(ctx, accountID)
 	if err != nil {
-		return ErrProviderUnavailable
+		return service.lookupError(err)
 	}
 	chat.Type = strings.ToLower(strings.TrimSpace(chat.Type))
 	if strconv.FormatInt(chat.ID, 10) != accountID || chat.Type != connection.ChatType {
-		return ErrChatIdentityMismatch
+		return service.chatClosed(ErrChatIdentityMismatch)
 	}
 	member, err := service.api.GetChatMember(ctx, accountID, bot.ID)
 	if err != nil {
-		return ErrProviderUnavailable
+		return service.lookupError(err)
 	}
 	if err := verifyDestinationPermissions(chat, member); err != nil {
-		return err
+		return service.chatClosed(err)
 	}
 	now := service.now().UTC()
 	if _, err := service.db.NewUpdate().Model((*models.TelegramConnection)(nil)).
 		Set("permissions_verified_at = ?", now).Where("social_account_id = ?", connection.SocialAccountID).Exec(ctx); err != nil {
-		return ErrPersistenceFailed
+		return retryLater(ErrPersistenceFailed)
 	}
 	return nil
 }

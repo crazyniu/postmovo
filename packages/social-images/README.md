@@ -2,9 +2,9 @@
 
 This package owns social metadata and stable image URLs for the marketing and documentation sites. Every page gets a static card at `/og/<page-key>.png`; the route catalog defines marketing keys and docs paths define documentation keys.
 
-`scripts/generate-social-images.mjs` creates the 1200 x 630 PNGs during each site build. The homepage composites the canonical brand mark and wordmark over the generated artwork in `assets/brand/social/home.png`. Other pages use large Geist titles and one prominent topic symbol, with mint, blue, or lilac panels. Documentation uses charcoal and a section label. Titles must fit in full, never truncate.
+`scripts/generate-social-images.mjs` creates the 1200 x 630 PNGs during each site build. Pages use large Geist titles and one prominent topic symbol, with mint, blue, or lilac panels; the homepage shows the network marks on a peach panel. Documentation uses charcoal and a section label. Titles must fit in full, never truncate.
 
-The homepage prompt and provenance live beside its source in `assets/brand/social/generation.json`. The renderer is the editable source for the documentation card.
+The renderer is the editable source for every card.
 
 `scripts/social-images/catalog.mjs` keeps the small docs-page catalog in sync with Markdown headings. Asset synchronization refreshes it automatically; `bun run check -- social-images` rejects stale catalog metadata.
 
