@@ -33,11 +33,9 @@ type MastodonServerConfig struct {
 const defaultDiagnosticsReceiverURL = "https://app.postmovo.com/api/v1/diagnostics/ingest"
 
 type Config struct {
-	Zernio                   ZernioKey `json:"-"`
-	Edition                  string
-	AppE2EHostedSignup       bool
-	AppE2EDeliveryProjection bool
-	Port                     string
+	Zernio  ZernioKey `json:"-"`
+	Edition string
+	Port    string
 	// DatabaseURL is the PostgreSQL database, from OPENPOST_DATABASE_URL or
 	// DATABASE_URL. Without it, self-hosted processes run the bundled
 	// PostgreSQL when its programs are installed (BundledPostgres).
@@ -437,8 +435,6 @@ func Load() *Config {
 		S3PublicBaseURL:   strings.TrimRight(getEnvDefault("OPENPOST_S3_PUBLIC_BASE_URL", ""), "/"),
 		S3ForcePathStyle:  getEnvBoolWithAliases(false, "OPENPOST_S3_FORCE_PATH_STYLE"),
 
-		AppE2EHostedSignup:          getEnvBoolWithAliases(false, "OPENPOST_APP_E2E_HOSTED_SIGNUP"),
-		AppE2EDeliveryProjection:    getEnvBoolWithAliases(false, "OPENPOST_APP_E2E_DELIVERY_PROJECTION"),
 		PaddleAPIKey:                getEnvDefault("OPENPOST_PADDLE_API_KEY", ""),
 		PaddleAPIBaseURL:            strings.TrimRight(strings.TrimSpace(getEnvDefault("OPENPOST_PADDLE_API_BASE_URL", "")), "/"),
 		PaddleEnvironment:           strings.ToLower(strings.TrimSpace(getEnvDefault("OPENPOST_PADDLE_ENVIRONMENT", ""))),
@@ -1283,9 +1279,6 @@ func ignoredBarePaddleVars() []string {
 			continue
 		}
 		if strings.HasPrefix(key, "OPENPOST_PADDLE_") {
-			continue
-		}
-		if strings.HasPrefix(key, "OPENPOST_APP_E2E_PADDLE_") {
 			continue
 		}
 		if strings.HasPrefix(key, "PADDLE_") {

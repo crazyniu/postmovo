@@ -1,4 +1,4 @@
-/** Save a blob through a temporary download link. */
+/** Saves a blob through a temporary download link. */
 export function downloadBlob(blob: Blob, filename: string): void {
 	const url = URL.createObjectURL(blob);
 	const anchor = document.createElement('a');

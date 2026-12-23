@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -28,19 +28,14 @@ function renderMCPServerCard(version) {
   };
 }
 
-async function latestReleasedVersion(changelogPath = path.join(repositoryRoot, "CHANGELOG.md")) {
-  const changelog = await readFile(changelogPath, "utf8");
-  const match =
-    /^## \[((?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*))\] - \d{4}-\d{2}-\d{2}$/mu.exec(
-      changelog,
-    );
-  if (!match) throw new Error("CHANGELOG.md does not contain a dated stable release");
-  return match[1];
-}
+// The version the server is built with, see .github/workflows/deploy-app.yml.
+const SERVER_VERSION = "9.16.0";
 
-export async function generateMarketingDiscoveryArtifacts({ outputDirectory, version } = {}) {
+export async function generateMarketingDiscoveryArtifacts({
+  outputDirectory,
+  version = SERVER_VERSION,
+} = {}) {
   if (!outputDirectory) throw new Error("outputDirectory is required");
-  const releaseVersion = version ?? (await latestReleasedVersion());
   const wellKnownDirectory = path.join(outputDirectory, ".well-known");
   const mcpDirectory = path.join(wellKnownDirectory, "mcp");
   await mkdir(mcpDirectory, { recursive: true });
@@ -52,7 +47,7 @@ export async function generateMarketingDiscoveryArtifacts({ outputDirectory, ver
     writeFile(path.join(wellKnownDirectory, "brand-facts.json"), jsonDocument(publicBrand), "utf8"),
     writeFile(
       path.join(mcpDirectory, "server-card.json"),
-      jsonDocument(renderMCPServerCard(releaseVersion)),
+      jsonDocument(renderMCPServerCard(version)),
       "utf8",
     ),
   ]);

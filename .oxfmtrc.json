@@ -8,7 +8,6 @@
     "**/.svelte-kit/",
     "apps/server/internal/memes/catalog/",
     "packages/api-contract/src/schema.d.ts",
-    "config/provider-certification/",
-    "docs/references/"
+    "config/provider-certification/"
   ]
 }
