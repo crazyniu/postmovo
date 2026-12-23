@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { OpenPostError } from "./errors";
+import { PostMovoError } from "./errors";
 import { iterateOffsetPages } from "./pagination";
 
 describe("iterateOffsetPages", () => {
@@ -41,8 +41,8 @@ describe("iterateOffsetPages", () => {
       }
       return null;
     })();
-    expect(error).toBeInstanceOf(OpenPostError);
-    expect((error as OpenPostError).code).toBe("validation");
+    expect(error).toBeInstanceOf(PostMovoError);
+    expect((error as PostMovoError).code).toBe("validation");
   });
 
   it("fails fast when maxPages is exceeded", async () => {
@@ -64,9 +64,9 @@ describe("iterateOffsetPages", () => {
       return null;
     })();
     expect(offsets).toEqual([0, 2]);
-    expect(error).toBeInstanceOf(OpenPostError);
-    expect((error as OpenPostError).code).toBe("validation");
-    expect((error as OpenPostError).message).toContain("Stopped after 2 pages");
+    expect(error).toBeInstanceOf(PostMovoError);
+    expect((error as PostMovoError).code).toBe("validation");
+    expect((error as PostMovoError).message).toContain("Stopped after 2 pages");
   });
 
   it("rejects non-finite bounds before the first request", async () => {
@@ -78,7 +78,7 @@ describe("iterateOffsetPages", () => {
       },
       { limit: Number.NaN },
     );
-    await expect(iterator.next()).rejects.toBeInstanceOf(OpenPostError);
+    await expect(iterator.next()).rejects.toBeInstanceOf(PostMovoError);
     expect(calls).toBe(0);
   });
 });

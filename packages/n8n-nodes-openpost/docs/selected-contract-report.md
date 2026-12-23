@@ -1,10 +1,10 @@
-# Selected OpenPost automation contract
+# Selected PostMovo automation contract
 
 Generated from the canonical OpenAPI `x-openpost-automation` metadata.
 
 - Source version: 1.0.0
 - Actions emitted: 27
-- Checksum: fbeca84cf0c324bc7ee0ad3d1ec0f21cec0f0603be487e131e899d42d9ddb884
+- Checksum: 372aedf3f50b9a2d82cc47cb32c4d37b6f91e7e06482aea5a157d4783f2b3dba
 
 ## Actions
 

@@ -1,5 +1,5 @@
 import {
-  OpenPostError,
+  PostMovoError,
   errorMessageFromBody,
   inferCode,
   retryAfterMsFromHeaders,
@@ -9,12 +9,12 @@ import { SDK_VERSION } from "./version.js";
 /**
  * Connection options shared by the client. See {@link https://postmovo.com/docs/automate/sdk#configure-the-client}.
  */
-export interface OpenPostClientOptions {
+export interface PostMovoClientOptions {
   /**
-   * OpenPost origin without `/api/v1`. Defaults to `OPENPOST_URL`, then `OPENPOST_INSTANCE`, then `https://app.postmovo.com`.
+   * PostMovo origin without `/api/v1`. Defaults to `POSTMOVO_URL`, then `POSTMOVO_INSTANCE`, then `https://app.postmovo.com`.
    */
   baseUrl?: string;
-  /** Developer token. Defaults to `OPENPOST_TOKEN`. */
+  /** Developer token. Defaults to `POSTMOVO_TOKEN`. */
   token?: string;
   /** Per-request timeout in milliseconds. Default 60000. */
   timeoutMs?: number;
@@ -63,7 +63,7 @@ function byteSize(body: Uint8Array | ArrayBuffer | Blob): number {
 }
 
 /**
- * Low-level authenticated HTTP client behind every resource. Prefer {@link OpenPost}.
+ * Low-level authenticated HTTP client behind every resource. Prefer {@link PostMovo}.
  * Only retries one failed GET (429 or 5xx); writes are never retried.
  * @see {@link https://postmovo.com/docs/automate/sdk/reliability}
  */
@@ -76,13 +76,16 @@ export class HttpClient {
   private readonly allowInsecureHttp: boolean;
 
   /**
-   * @param options Connection options. Missing values fall back to the `OPENPOST_*` environment variables.
+   * @param options Connection options. Missing values fall back to the `POSTMOVO_*` environment variables.
    */
-  constructor(options: OpenPostClientOptions = {}) {
+  constructor(options: PostMovoClientOptions = {}) {
     const baseUrl =
-      options.baseUrl ?? env("OPENPOST_URL") ?? env("OPENPOST_INSTANCE") ?? "https://app.postmovo.com";
+      options.baseUrl ??
+      env("POSTMOVO_URL") ??
+      env("POSTMOVO_INSTANCE") ??
+      "https://app.postmovo.com";
     this.baseUrl = baseUrl.replace(/\/$/, "");
-    this.token = options.token ?? env("OPENPOST_TOKEN");
+    this.token = options.token ?? env("POSTMOVO_TOKEN");
     this.fetchImpl = options.fetch ?? globalThis.fetch.bind(globalThis);
     this.timeoutMs = options.timeoutMs ?? 60_000;
     this.allowInsecureHttp = options.allowInsecureHttp ?? false;
@@ -90,12 +93,12 @@ export class HttpClient {
 
   /**
    * Returns the configured token.
-   * @throws OpenPostError with code `missing_config` when no token is set.
+   * @throws PostMovoError with code `missing_config` when no token is set.
    */
   requireToken(): string {
     if (!this.token) {
-      throw new OpenPostError(
-        "Missing API token. Pass token or set OPENPOST_TOKEN (mint one under API tokens in OpenPost).",
+      throw new PostMovoError(
+        "Missing API token. Pass token or set POSTMOVO_TOKEN (mint one under API tokens in PostMovo).",
         { code: "missing_config" },
       );
     }
@@ -104,7 +107,7 @@ export class HttpClient {
 
   /**
    * Sends an authenticated GET to `path` and returns the parsed JSON body.
-   * @throws OpenPostError on a non-2xx response, timeout, or network failure.
+   * @throws PostMovoError on a non-2xx response, timeout, or network failure.
    */
   get(path: string, options: Omit<RequestOptions, "method" | "path"> = {}): Promise<unknown> {
     return this.request({ ...options, method: "GET", path });
@@ -112,7 +115,7 @@ export class HttpClient {
 
   /**
    * Sends an authenticated POST with a JSON body and returns the parsed JSON response.
-   * @throws OpenPostError on a non-2xx response, timeout, or network failure.
+   * @throws PostMovoError on a non-2xx response, timeout, or network failure.
    */
   post(
     path: string,
@@ -124,7 +127,7 @@ export class HttpClient {
 
   /**
    * Sends an authenticated POST with a JSON body and returns the status, headers and parsed JSON of a 2xx response, for endpoints whose success status carries meaning.
-   * @throws OpenPostError on a non-2xx response, timeout, or network failure.
+   * @throws PostMovoError on a non-2xx response, timeout, or network failure.
    */
   async postForResponse(
     path: string,
@@ -136,7 +139,7 @@ export class HttpClient {
 
   /**
    * Sends an authenticated PUT with a JSON body and returns the parsed JSON response.
-   * @throws OpenPostError on a non-2xx response, timeout, or network failure.
+   * @throws PostMovoError on a non-2xx response, timeout, or network failure.
    */
   put(
     path: string,
@@ -148,7 +151,7 @@ export class HttpClient {
 
   /**
    * Sends an authenticated PATCH with a JSON body and returns the parsed JSON response.
-   * @throws OpenPostError on a non-2xx response, timeout, or network failure.
+   * @throws PostMovoError on a non-2xx response, timeout, or network failure.
    */
   patch(
     path: string,
@@ -160,7 +163,7 @@ export class HttpClient {
 
   /**
    * Sends an authenticated DELETE and returns the parsed JSON response, or `null` for an empty body.
-   * @throws OpenPostError on a non-2xx response, timeout, or network failure.
+   * @throws PostMovoError on a non-2xx response, timeout, or network failure.
    */
   delete(path: string, options: Omit<RequestOptions, "method" | "path"> = {}): Promise<unknown> {
     return this.request({ ...options, method: "DELETE", path });
@@ -188,7 +191,7 @@ export class HttpClient {
   // target on another origin never receives this client's bearer token.
   private requireSameOrigin(url: string): void {
     if (new URL(url).origin !== this.apiOrigin()) {
-      throw new OpenPostError(
+      throw new PostMovoError(
         `Refusing to send credentials to ${new URL(url).origin}: outside the configured API origin.`,
         { code: "missing_config" },
       );
@@ -201,7 +204,7 @@ export class HttpClient {
   private requireSecureTarget(url: string): void {
     const target = new URL(url);
     if (target.protocol === "http:" && !this.allowInsecureHttp) {
-      throw new OpenPostError(
+      throw new PostMovoError(
         `Refusing to send credentials over cleartext HTTP to ${target.host}. ` +
           `Use an HTTPS origin or pass allowInsecureHttp for self-hosted HTTP.`,
         { code: "missing_config" },
@@ -211,7 +214,7 @@ export class HttpClient {
 
   /**
    * Uploads raw bytes to a storage target. The bearer token is only sent when `auth` is true and the target is on the API origin.
-   * @throws OpenPostError with code `missing_config` for cleartext HTTP without `allowInsecureHttp`, or a cross-origin credentialed target; `network`, `timeout`, or a status-derived code when the upload fails.
+   * @throws PostMovoError with code `missing_config` for cleartext HTTP without `allowInsecureHttp`, or a cross-origin credentialed target; `network`, `timeout`, or a status-derived code when the upload fails.
    */
   async putBytes(
     url: string,
@@ -250,14 +253,14 @@ export class HttpClient {
       ));
     } catch (error) {
       if (options.signal?.aborted) throw options.signal.reason ?? error;
-      if (error instanceof OpenPostError) throw error;
-      throw new OpenPostError(`Upload failed: ${messageOf(error)}`, {
+      if (error instanceof PostMovoError) throw error;
+      throw new PostMovoError(`Upload failed: ${messageOf(error)}`, {
         code: "network",
         details: { cause: String(error) },
       });
     }
     if (!response.ok) {
-      throw new OpenPostError(
+      throw new PostMovoError(
         `Upload failed with HTTP ${response.status}${responseText ? `: ${responseText.slice(0, 200)}` : ""}`,
         { status: response.status, code: inferCode(response.status, responseText) },
       );
@@ -281,7 +284,7 @@ export class HttpClient {
     const url = options.url ?? this.buildUrl(options.path ?? "/", options.query);
     const headers: Record<string, string> = {
       Accept: "application/json",
-      "User-Agent": `openpost-sdk/${SDK_VERSION}`,
+      "User-Agent": `postmovo-sdk/${SDK_VERSION}`,
       ...(options.headers ?? {}),
     };
     if (options.auth !== false) {
@@ -309,8 +312,8 @@ export class HttpClient {
         text: await response.text(),
       })));
     } catch (error) {
-      if (error instanceof OpenPostError) throw error;
-      throw new OpenPostError(`Network error: ${messageOf(error)}`, {
+      if (error instanceof PostMovoError) throw error;
+      throw new PostMovoError(`Network error: ${messageOf(error)}`, {
         code: "network",
         details: { cause: String(error) },
       });
@@ -333,7 +336,7 @@ export class HttpClient {
         await sleep(retryAfterMs ?? (attempt === 0 ? 400 : 1200));
         return this.send(options, attempt + 1);
       }
-      throw new OpenPostError(
+      throw new PostMovoError(
         errorMessageFromBody(parsed, text ? text.slice(0, 300) : `HTTP ${response.status}`),
         {
           status: response.status,
@@ -370,7 +373,7 @@ export class HttpClient {
       return await consume(response);
     } catch (error) {
       if (controller.signal.aborted && !external?.aborted) {
-        throw new OpenPostError(`Request timed out after ${this.timeoutMs}ms`, { code: "timeout" });
+        throw new PostMovoError(`Request timed out after ${this.timeoutMs}ms`, { code: "timeout" });
       }
       throw error;
     } finally {

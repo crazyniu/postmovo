@@ -1,4 +1,4 @@
-import { OpenPostError } from "../errors.js";
+import { PostMovoError } from "../errors.js";
 import type {
   CreatePostInput,
   Job,
@@ -60,7 +60,7 @@ function applyInputs(overrides: PostVariantInput[], renditions: PostVariant[]): 
 }
 
 export class MockPosts {
-  constructor(private readonly mock: MockOpenPost) {}
+  constructor(private readonly mock: MockPostMovo) {}
 
   async list(): Promise<Post[]> {
     this.mock.record("posts.list");
@@ -71,7 +71,7 @@ export class MockPosts {
     this.mock.record("posts.get", id);
     const found = this.mock.store.get(id);
     if (!found) {
-      throw new OpenPostError(`Post ${id} not found`, {
+      throw new PostMovoError(`Post ${id} not found`, {
         code: "not_found",
       });
     }
@@ -115,7 +115,7 @@ export class MockPosts {
     const current = await this.get(id);
     this.mock.record("posts.update", id);
     if (input.expected_revision !== current.revision && !input.force) {
-      throw new OpenPostError(`Revision conflict for publication ${id}`, {
+      throw new PostMovoError(`Revision conflict for publication ${id}`, {
         code: "conflict",
       });
     }
@@ -133,7 +133,7 @@ export class MockPosts {
     const current = await this.get(id);
     this.mock.record("posts.remove", id);
     if (expectedRevision !== current.revision) {
-      throw new OpenPostError(`Revision conflict for publication ${id}`, {
+      throw new PostMovoError(`Revision conflict for publication ${id}`, {
         code: "conflict",
       });
     }
@@ -167,16 +167,16 @@ export class MockPosts {
     this.mock.checkRevision(current, expectedRevision);
     switch (this.mock.scenario) {
       case "rate-limited":
-        throw new OpenPostError("Mock rate limit exceeded", {
+        throw new PostMovoError("Mock rate limit exceeded", {
           code: "rate_limited",
           retryAfterMs: 1000,
         });
       case "reconnect-required":
-        throw new OpenPostError("Mock account needs reconnect", {
+        throw new PostMovoError("Mock account needs reconnect", {
           code: "unauthorized",
         });
       case "ambiguous-accept":
-        throw new OpenPostError(
+        throw new PostMovoError(
           `Post ${id} may have been accepted; confirmation was lost. Re-read it before retrying.`,
           { code: "ambiguous" },
         );
@@ -301,7 +301,7 @@ export class MockPosts {
         return publication;
       }
       if (Date.now() >= deadline) {
-        throw new OpenPostError(
+        throw new PostMovoError(
           `Timed out waiting for publication ${id} (still ${publication.status})`,
           { code: "timeout", details: { status: publication.status } },
         );
@@ -314,7 +314,7 @@ export class MockPosts {
 }
 
 export class MockJobs {
-  constructor(private readonly mock: MockOpenPost) {}
+  constructor(private readonly mock: MockPostMovo) {}
 
   async list(): Promise<Job[]> {
     this.mock.record("jobs.list");
@@ -325,7 +325,7 @@ export class MockJobs {
     this.mock.record("jobs.get", id);
     const found = this.mock.jobStore.get(id);
     if (!found) {
-      throw new OpenPostError(`Job ${id} not found`, { code: "not_found" });
+      throw new PostMovoError(`Job ${id} not found`, { code: "not_found" });
     }
     return structuredClone(found);
   }
@@ -337,13 +337,13 @@ export class MockJobs {
       const job = await this.get(id);
       if (job.status === "completed") return job;
       if (job.status === "failed") {
-        throw new OpenPostError(`Job ${id} failed${job.last_error ? `: ${job.last_error}` : ""}`, {
+        throw new PostMovoError(`Job ${id} failed${job.last_error ? `: ${job.last_error}` : ""}`, {
           code: "operation_failed",
           details: job,
         });
       }
       if (Date.now() >= deadline) {
-        throw new OpenPostError(`Timed out waiting for job ${id} (still ${job.status})`, {
+        throw new PostMovoError(`Timed out waiting for job ${id} (still ${job.status})`, {
           code: "timeout",
           details: { status: job.status },
         });
@@ -355,10 +355,10 @@ export class MockJobs {
   }
 }
 
-// MockOpenPost is a deterministic fake of the OpenPost API surface used by
+// MockPostMovo is a deterministic fake of the PostMovo API surface used by
 // automation. It runs no network, uses fixed ids and timestamps, and steers
 // publish behavior through one scenario string plus the advance() latch.
-export class MockOpenPost {
+export class MockPostMovo {
   readonly posts = new MockPosts(this);
   readonly jobs = new MockJobs(this);
   readonly store = new Map<string, Post>();
@@ -423,7 +423,7 @@ export class MockOpenPost {
 
   checkRevision(publication: Post, expectedRevision: number): void {
     if (expectedRevision !== publication.revision) {
-      throw new OpenPostError(`Revision conflict for publication ${publication.id}`, {
+      throw new PostMovoError(`Revision conflict for publication ${publication.id}`, {
         code: "conflict",
       });
     }

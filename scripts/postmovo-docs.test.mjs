@@ -22,21 +22,6 @@ test("prose carries PostMovo's name and identifiers keep upstream's", () => {
   );
 });
 
-test("the labels n8n shows stay as its package wrote them", () => {
-  assert.equal(
-    postmovoDocsText("Add an OpenPost node, then post to OpenPost."),
-    "Add an OpenPost node, then post to PostMovo.",
-  );
-  assert.equal(
-    postmovoDocsText("an **OpenPost API** credential", "automate/n8n/index.mdx"),
-    "an **OpenPost API** credential",
-  );
-  assert.equal(
-    postmovoDocsText("Call the OpenPost API.", "automate/api/index.mdx"),
-    "Call the PostMovo API.",
-  );
-});
-
 test("code, link targets and addresses are left byte for byte", () => {
   const source = [
     "Run `openpost auth login` to sign in to OpenPost.",

@@ -1,7 +1,7 @@
 import type { INode } from "n8n-workflow";
 import { NodeApiError, NodeOperationError } from "n8n-workflow";
 
-export type OpenPostFullResponse = {
+export type PostMovoFullResponse = {
   body?: unknown;
   headers?: Record<string, unknown>;
   statusCode?: number;
@@ -17,11 +17,11 @@ export function requestIdFromHeaders(headers: Record<string, unknown> | undefine
   return "";
 }
 
-export function formatOpenPostError(error: unknown): string {
+export function formatPostMovoError(error: unknown): string {
   const response = errorResponse(error);
   const body = response?.body;
   const requestId = requestIdFromHeaders(response?.headers);
-  const status = response?.statusCode ? `HTTP ${response.statusCode}` : "OpenPost request failed";
+  const status = response?.statusCode ? `HTTP ${response.statusCode}` : "PostMovo request failed";
   const detail =
     body && typeof body === "object" && "detail" in body
       ? String((body as { detail?: unknown }).detail ?? "")
@@ -34,22 +34,22 @@ export function formatOpenPostError(error: unknown): string {
   return requestId ? `${status}: ${message} (X-Request-ID: ${requestId})` : `${status}: ${message}`;
 }
 
-export function toOpenPostNodeError(
+export function toPostMovoNodeError(
   node: INode,
   error: unknown,
 ): NodeApiError | NodeOperationError {
   const response = errorResponse(error);
   if (response) {
-    return new NodeApiError(node, response as never, { message: formatOpenPostError(error) });
+    return new NodeApiError(node, response as never, { message: formatPostMovoError(error) });
   }
-  return new NodeOperationError(node, formatOpenPostError(error));
+  return new NodeOperationError(node, formatPostMovoError(error));
 }
 
-function errorResponse(error: unknown): OpenPostFullResponse | undefined {
+function errorResponse(error: unknown): PostMovoFullResponse | undefined {
   if (!error || typeof error !== "object") return undefined;
   const candidate = error as {
-    response?: OpenPostFullResponse;
-    cause?: { response?: OpenPostFullResponse };
+    response?: PostMovoFullResponse;
+    cause?: { response?: PostMovoFullResponse };
   };
   return candidate.response ?? candidate.cause?.response;
 }

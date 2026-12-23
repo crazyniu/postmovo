@@ -1,12 +1,12 @@
 import type { IExecuteFunctions, IHttpRequestOptions, IN8nHttpFullResponse } from "n8n-workflow";
 import { sleep } from "n8n-workflow";
 
-import { shouldRetryOpenPost } from "../actions/mapper";
-import { toOpenPostNodeError } from "../errors";
+import { shouldRetryPostMovo } from "../actions/mapper";
+import { toPostMovoNodeError } from "../errors";
 
-const credentialsType = "openPostApi";
+const credentialsType = "postMovoApi";
 
-export async function openPostApiRequest(
+export async function postMovoApiRequest(
   context: IExecuteFunctions,
   options: IHttpRequestOptions,
   retry: { idempotency: string; maxAttempts?: number } = { idempotency: "none" },
@@ -25,19 +25,19 @@ export async function openPostApiRequest(
       const statusCode = responseStatus(error);
       if (
         attempt >= maxAttempts ||
-        !shouldRetryOpenPost({
+        !shouldRetryPostMovo({
           method: options.method ?? "GET",
           statusCode,
           error,
           idempotency: retry.idempotency,
         })
       ) {
-        throw toOpenPostNodeError(context.getNode(), error);
+        throw toPostMovoNodeError(context.getNode(), error);
       }
       await delay(retryDelayMs(error, attempt));
     }
   }
-  throw toOpenPostNodeError(context.getNode(), lastError);
+  throw toPostMovoNodeError(context.getNode(), lastError);
 }
 
 function responseStatus(error: unknown): number | undefined {

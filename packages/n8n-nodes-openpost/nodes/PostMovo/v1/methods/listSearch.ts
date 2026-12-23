@@ -1,6 +1,6 @@
 import type { IDataObject, ILoadOptionsFunctions, INodeListSearchResult } from "n8n-workflow";
 
-import { openPostApiUrl } from "../transport/url";
+import { postMovoApiUrl } from "../transport/url";
 
 type SearchItem = {
   id?: string;
@@ -110,10 +110,10 @@ async function requestList(
 }
 
 async function requestFull(this: ILoadOptionsFunctions, apiPath: string, qs: IDataObject) {
-  const credentials = await this.getCredentials<{ baseUrl: string }>("openPostApi");
-  return (await this.helpers.httpRequestWithAuthentication.call(this, "openPostApi", {
+  const credentials = await this.getCredentials<{ baseUrl: string }>("postMovoApi");
+  return (await this.helpers.httpRequestWithAuthentication.call(this, "postMovoApi", {
     method: "GET",
-    url: openPostApiUrl(credentials.baseUrl, apiPath),
+    url: postMovoApiUrl(credentials.baseUrl, apiPath),
     qs,
     json: true,
     returnFullResponse: true,

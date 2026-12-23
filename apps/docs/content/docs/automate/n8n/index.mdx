@@ -11,14 +11,14 @@ icon: Boxes
 
 </BeforeYouStart>
 
-The community node `@getopenpost/n8n-nodes-openpost` lets an n8n workflow create, schedule and check posts in PostMovo. In n8n it appears as the OpenPost node, with a credential named **OpenPost API**. You point that credential at PostMovo.
+The community node `@postmovo/n8n-nodes-postmovo` lets an n8n workflow create, schedule and check posts in PostMovo. In n8n it appears as the PostMovo node, with a credential named **PostMovo API**.
 
 <Steps>
   <Step title="Install the node.">
     In n8n, open **Settings > Community nodes**, select **Install** and enter the package name:
 
 ```text
-@getopenpost/n8n-nodes-openpost
+@postmovo/n8n-nodes-postmovo
 ```
 
   </Step>
@@ -27,7 +27,7 @@ The community node `@getopenpost/n8n-nodes-openpost` lets an n8n workflow create
     workspace only**. Name the key after the workflow so you can revoke it later. See [API
     keys](/automate/authentication#create-an-api-key).
   </Step>
-  <Step title="Add an OpenPost API credential in n8n.">
+  <Step title="Add a PostMovo API credential in n8n.">
     Set **Base URL** to `https://app.postmovo.com`. Do not add `/api` or `/api/v1`. Paste the key
     into **API Token**.
   </Step>
@@ -36,11 +36,6 @@ The community node `@getopenpost/n8n-nodes-openpost` lets an n8n workflow create
     lists the workspaces the key can open.
   </Step>
 </Steps>
-
-<Callout type="warning" title="Change the Base URL">
-  The credential's **Base URL** field is filled with another service's address by default. Replace
-  it with `https://app.postmovo.com` before you save, or your key is sent to that service.
-</Callout>
 
 ## What the node can do
 

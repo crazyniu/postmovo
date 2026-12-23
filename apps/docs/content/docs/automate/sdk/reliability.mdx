@@ -14,9 +14,9 @@ icon: ShieldCheck
 Publishing runs in background jobs. Store the returned post ID and `job_id`, so a later process can check the result without creating the post again.
 
 ```ts
-const action = await openpost.posts.publishNow(post.id, post.revision);
+const action = await postmovo.posts.publishNow(post.id, post.revision);
 if (action.job_id) {
-  const job = await openpost.jobs.wait(action.job_id);
+  const job = await postmovo.jobs.wait(action.job_id);
   console.log(job.status);
 }
 ```
@@ -26,18 +26,18 @@ if (action.job_id) {
 ## Handle typed errors
 
 ```ts
-import { OpenPostError } from "@getopenpost/sdk";
+import { PostMovoError } from "@postmovo/sdk";
 
 try {
-  await openpost.posts.schedule(id, revision);
+  await postmovo.posts.schedule(id, revision);
 } catch (error) {
-  if (!(error instanceof OpenPostError)) throw error;
+  if (!(error instanceof PostMovoError)) throw error;
 
   if (error.status === 402) {
     // A plan limit, such as scheduled posts per channel. Do not retry.
     console.log(error.message);
   } else if (error.code === "conflict") {
-    const current = await openpost.posts.get(id);
+    const current = await postmovo.posts.get(id);
     console.log("Changed elsewhere, now at revision", current.revision);
   } else if (error.code === "rate_limited") {
     console.log("Wait before retrying:", error.retryAfterMs);
@@ -76,9 +76,9 @@ Every error also carries a `disposition`: `never`, `after-delay`, `after-reconne
 A finished job does not mean every network published. `summarizePost(post)` returns `complete`, `partial` or `pending`, with one outcome per channel. An outcome of `unknown` needs a read of the post or the network before any retry.
 
 ```ts
-import { summarizePost } from "@getopenpost/sdk";
+import { summarizePost } from "@postmovo/sdk";
 
-const summary = summarizePost(await openpost.posts.get(id));
+const summary = summarizePost(await postmovo.posts.get(id));
 console.log(summary.status, summary.failed, summary.unknown);
 ```
 
@@ -86,7 +86,7 @@ To retry only what failed:
 
 ```ts
 if (summary.status === "partial") {
-  await openpost.posts.retryFailed(id);
+  await postmovo.posts.retryFailed(id);
 }
 ```
 

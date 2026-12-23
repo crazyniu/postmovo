@@ -1,49 +1,49 @@
-# @getopenpost/sdk
+# @postmovo/sdk
 
-Official TypeScript SDK for the [OpenPost](https://postmovo.com) API. Create posts, manage per-account variants, upload media, and track publishing jobs from Node 20+, Bun, or Cloudflare Workers. Zero runtime dependencies: only `fetch` is used.
+Official TypeScript SDK for the [PostMovo](https://postmovo.com) API. Create posts, manage per-account variants, upload media, and track publishing jobs from Node 20+, Bun, or Cloudflare Workers. Zero runtime dependencies: only `fetch` is used.
 
 ```ts
-import { OpenPost } from "@getopenpost/sdk";
+import { PostMovo } from "@postmovo/sdk";
 
-const openpost = new OpenPost({
+const postmovo = new PostMovo({
   baseUrl: "https://app.postmovo.com",
-  token: process.env.OPENPOST_TOKEN,
-  workspaceId: process.env.OPENPOST_WORKSPACE_ID,
+  token: process.env.POSTMOVO_TOKEN,
+  workspaceId: process.env.POSTMOVO_WORKSPACE_ID,
 });
 
-const draft = await openpost.posts.create({
-  workspace_id: openpost.workspaceId(),
+const draft = await postmovo.posts.create({
+  workspace_id: postmovo.workspaceId(),
   title: "Launch day",
   content_profile: "short_text",
   source_text: "We just shipped our TypeScript SDK.",
   social_account_ids: ["acc_..."],
 });
 
-await openpost.posts.validate(draft.id, { throwOnInvalid: true });
-const action = await openpost.posts.publishNow(draft.id, draft.revision);
-if (action.job_id) await openpost.jobs.wait(action.job_id);
-const done = await openpost.posts.wait(draft.id);
+await postmovo.posts.validate(draft.id, { throwOnInvalid: true });
+const action = await postmovo.posts.publishNow(draft.id, draft.revision);
+if (action.job_id) await postmovo.jobs.wait(action.job_id);
+const done = await postmovo.posts.wait(draft.id);
 console.log(done.status); // published
 ```
 
 ## Install
 
 ```bash
-npm install @getopenpost/sdk
+npm install @postmovo/sdk
 ```
 
-Mint a workspace API token in OpenPost (API tokens settings) and pass it as `token`, or set `OPENPOST_TOKEN`. Override the instance with `baseUrl` or `OPENPOST_URL`. The default workspace comes from `workspaceId`, `OPENPOST_WORKSPACE_ID`, or `OPENPOST_WORKSPACE` (shared with the Go CLI).
+Create an API key in PostMovo under **Settings → API** and pass it as `token`, or set `POSTMOVO_TOKEN`. Override the instance with `baseUrl` or `POSTMOVO_URL`. The default workspace comes from `workspaceId`, `POSTMOVO_WORKSPACE_ID`, or `POSTMOVO_WORKSPACE` (shared with the PostMovo CLI).
 
 ## Posts
 
-Posts are the authored record; variants are the per-account variants. Copy Social Set defaults into variants on create, let explicit post values win, and never rewrite existing posts when a set changes. Request fields such as `renditions` and `publication_id` mirror the HTTP API and keep their names.
+A post holds the shared text, media and time; a variant is its version for one account. Request fields such as `renditions` and `publication_id` mirror the HTTP API and keep their names.
 
 ```ts
 // Destination-specific text plus provider settings for one account.
-const options = await openpost.accounts.destinationOptions("acc_...");
+const options = await postmovo.accounts.destinationOptions("acc_...");
 console.dir(options, { depth: null });
 
-await openpost.posts.upsertVariants(draft.id, draft.revision, [
+await postmovo.posts.upsertVariants(draft.id, draft.revision, [
   {
     social_account_id: "acc_...",
     body: "We just shipped our TypeScript SDK. Try it:",
@@ -53,10 +53,10 @@ await openpost.posts.upsertVariants(draft.id, draft.revision, [
 
 // Lifecycle actions all take the revision you last saw, so stale
 // automation fails with a conflict instead of clobbering edits.
-await openpost.posts.publishNow(draft.id, draft.revision);
-await openpost.posts.cancel(draft.id, draft.revision);
-await openpost.posts.retryFailed(draft.id);
-const events = await openpost.posts.events(draft.id);
+await postmovo.posts.publishNow(draft.id, draft.revision);
+await postmovo.posts.cancel(draft.id, draft.revision);
+await postmovo.posts.retryFailed(draft.id);
+const events = await postmovo.posts.events(draft.id);
 ```
 
 ## Media
@@ -64,7 +64,7 @@ const events = await openpost.posts.events(draft.id);
 `upload()` hides the three-step session flow: reserve the row, PUT the bytes to the storage target, then complete. Bytes go to external storage targets without the API token.
 
 ```ts
-const asset = await openpost.media.upload({
+const asset = await postmovo.media.upload({
   workspaceId: "ws_...",
   file: new Uint8Array(await Bun.file("cover.png").arrayBuffer()),
   filename: "cover.png",
@@ -78,20 +78,20 @@ const asset = await openpost.media.upload({
 Destinations are kept exactly as given, and no post changes when you create a link. Repeat the same request ID and links to retry safely.
 
 ```ts
-const [link] = await openpost.links.create("ws_...", "launch-2027", [
+const [link] = await postmovo.links.create("ws_...", "launch-2027", [
   { destination: "https://postmovo.com/?utm_campaign=launch", title: "Launch" },
 ]);
-const qrDataUrl = await openpost.links.qr("ws_...", link.id, "svg");
-const report = await openpost.links.report("ws_...", { link_id: link.id, days: 7 });
+const qrDataUrl = await postmovo.links.qr("ws_...", link.id, "svg");
+const report = await postmovo.links.report("ws_...", { link_id: link.id, days: 7 });
 ```
 
 ## Accounts, Social Sets, jobs
 
 ```ts
-const accounts = await openpost.accounts.list("ws_...");
-const options = await openpost.accounts.destinationOptions("acc_...");
-const sets = await openpost.socialSets.list("ws_...");
-const failedJobs = await openpost.jobs.list({
+const accounts = await postmovo.accounts.list("ws_...");
+const options = await postmovo.accounts.destinationOptions("acc_...");
+const sets = await postmovo.socialSets.list("ws_...");
+const failedJobs = await postmovo.jobs.list({
   workspace_id: "ws_...",
   status: "failed",
 });
@@ -102,12 +102,12 @@ Post responses expose `creation_source`. Records created through this package us
 ## Errors
 
 ```ts
-import { OpenPost, OpenPostError } from "@getopenpost/sdk";
+import { PostMovo, PostMovoError } from "@postmovo/sdk";
 
 try {
-  await openpost.posts.schedule(id, revision);
+  await postmovo.posts.schedule(id, revision);
 } catch (error) {
-  if (error instanceof OpenPostError && error.code === "conflict") {
+  if (error instanceof PostMovoError && error.code === "conflict") {
     // Someone edited the post; re-read it and retry.
   }
 }
@@ -146,7 +146,7 @@ as `published`. A post where every variant failed also reports
 distinguish it from mixed results.
 
 ```ts
-import { describeVariant, summarizePost } from "@getopenpost/sdk";
+import { describeVariant, summarizePost } from "@postmovo/sdk";
 
 const summary = summarizePost(post);
 if (summary.status === "partial") {
@@ -158,15 +158,15 @@ if (summary.status === "partial") {
 
 ## Testing
 
-`@getopenpost/sdk/testing` ships a deterministic mock of the automation
+`@postmovo/sdk/testing` ships a deterministic mock of the automation
 surface: no network, fixed ids and timestamps, and one scenario string
 plus an `advance()` latch for async pipelines. The subpath is separate
 from the root import so production bundles never carry it.
 
 ```ts
-import { MockOpenPost } from "@getopenpost/sdk/testing";
+import { MockPostMovo } from "@postmovo/sdk/testing";
 
-const mock = new MockOpenPost("processing-then-success");
+const mock = new MockPostMovo("processing-then-success");
 const draft = await mock.posts.create({
   workspace_id: "ws_...",
   title: "Launch",
@@ -188,10 +188,10 @@ number; `reset()` clears state and counters.
 
 | Surface            | Use when                                                |
 | ------------------ | ------------------------------------------------------- |
-| **SDK** (this pkg) | CI jobs, scripts, and agents calling OpenPost over HTTP |
-| **CLI**            | Terminal publishing and login via `openpost`            |
-| **MCP**            | Agentic tools inside a running OpenPost instance        |
-| **n8n**            | Visual workflows with `@getopenpost/n8n-nodes-openpost` |
+| **SDK** (this pkg) | CI jobs, scripts, and agents calling PostMovo over HTTP |
+| **CLI**            | Terminal publishing and login via `postmovo`            |
+| **MCP**            | Agentic tools inside a running PostMovo instance        |
+| **n8n**            | Visual workflows with `@postmovo/n8n-nodes-postmovo`    |
 
 ## License
 

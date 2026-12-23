@@ -1,5 +1,5 @@
 {
-  "name": "OpenPost - Create a draft",
+  "name": "PostMovo - Create a draft",
   "nodes": [
     {
       "parameters": {},
@@ -19,20 +19,20 @@
           "mode": "id"
         },
         "title": "n8n draft example",
-        "sourceText": "Draft created from the OpenPost n8n community node.",
+        "sourceText": "Draft created from the PostMovo n8n community node.",
         "contentProfile": "short_text",
         "creationPreset": "post",
         "advancedJson": "{}"
       },
-      "type": "@getopenpost/n8n-nodes-openpost.openPost",
+      "type": "@postmovo/n8n-nodes-postmovo.postMovo",
       "typeVersion": 1,
       "position": [240, 0],
       "id": "d109a559-d044-4ff1-82c9-31222dd956bd",
       "name": "Create draft",
       "credentials": {
-        "openPostApi": {
+        "postMovoApi": {
           "id": "REPLACE_WITH_CREDENTIAL_ID",
-          "name": "OpenPost account"
+          "name": "PostMovo account"
         }
       }
     }

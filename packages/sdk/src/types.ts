@@ -793,7 +793,7 @@ export interface LinkDomain {
   status: "active" | "pending" | "disabled";
   /** TXT value for `_openpost.<hostname>`. Admins only. */
   challenge?: string;
-  /** Run by the OpenPost installation for every workspace. */
+  /** Run by the PostMovo installation for every workspace. */
   shared: boolean;
 }
 /** A page of tracked links with domains and the monthly allowance. */

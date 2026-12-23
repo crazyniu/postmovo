@@ -302,7 +302,7 @@ export async function readDocsSocialEntries() {
       key: docsSocialImageKey(route),
       kind: "docs",
       path: route,
-      socialTitle: postmovoDocsText(String(frontmatter.title), relative(docsContentRoot, path)),
+      socialTitle: postmovoDocsText(String(frontmatter.title)),
       sectionLabel: docsSectionLabel(route),
     });
   }

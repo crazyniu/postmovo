@@ -109,7 +109,7 @@
   "ignoreDependencies": ["@inlang/plugin-message-format", "@inlang/plugin-m-function-matcher"],
 
   // Shipped to external consumers; their API surface is used outside this graph.
-  "publicPackages": ["@getopenpost/sdk", "@getopenpost/cli", "@getopenpost/n8n-nodes-openpost"],
+  "publicPackages": ["@postmovo/sdk", "postmovo", "@postmovo/n8n-nodes-postmovo"],
 
   // SDK resource methods are the package's public API; callers live outside
   // this repository, so their class members are never traced as used here.

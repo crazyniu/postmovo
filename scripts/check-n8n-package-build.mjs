@@ -13,28 +13,26 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const packageRoot = path.join(root, "packages/n8n-nodes-openpost");
 const manifest = JSON.parse(readFileSync(path.join(packageRoot, "package.json"), "utf8"));
 
-assert.equal(manifest.name, "@getopenpost/n8n-nodes-openpost");
+assert.equal(manifest.name, "@postmovo/n8n-nodes-postmovo");
 assert.match(manifest.version, /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/u);
-assert.equal(manifest.repository.url, "git+https://github.com/getopenpost/openpost.git");
+assert.equal(manifest.repository.url, "git+https://github.com/crazyniu/postmovo.git");
 assert.equal(manifest.dependencies, undefined);
 assert.deepEqual(Object.keys(manifest.peerDependencies), ["n8n-workflow"]);
 assert.ok(manifest.files.includes("examples"));
 
 const require = createRequire(path.join(packageRoot, "package.json"));
 const loaded = require(path.join(packageRoot, manifest.main));
-assert.equal(typeof loaded.OpenPost, "function");
-const node = new loaded.OpenPost();
-assert.equal(node.description.name, "openPost");
-assert.equal(node.description.displayName, "OpenPost");
+assert.equal(typeof loaded.PostMovo, "function");
+const node = new loaded.PostMovo();
+assert.equal(node.description.name, "postMovo");
+assert.equal(node.description.displayName, "PostMovo");
 assert.equal(node.description.defaultVersion, 1);
 
 for (const filename of ["list-workspaces.json", "create-draft.json"]) {
   const workflow = JSON.parse(readFileSync(path.join(packageRoot, "examples", filename), "utf8"));
   assert.equal(workflow.active, false);
   assert.ok(workflow.nodes.some((entry) => entry.type === "n8n-nodes-base.manualTrigger"));
-  assert.ok(
-    workflow.nodes.some((entry) => entry.type === "@getopenpost/n8n-nodes-openpost.openPost"),
-  );
+  assert.ok(workflow.nodes.some((entry) => entry.type === "@postmovo/n8n-nodes-postmovo.postMovo"));
 }
 
 const pack = parseNpmPackResult(
