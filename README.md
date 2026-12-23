@@ -11,8 +11,7 @@
   or let your AI assistant do it for you.
 </p>
 
-> [!NOTE]
-> PostMovo is in development and not open to the public yet. The source opens when it launches.
+**[Use PostMovo online](https://postmovo.com)** or [run it on your own server](./deploy/self-hosted/README.md) with Docker.
 
 ## What you can do
 
@@ -25,6 +24,10 @@
 - **Track results.** See how your channels and posts perform.
 
 Instagram, Facebook, TikTok and other networks open as each one approves our app.
+
+## Run it on your own server
+
+One container with the app and its database, and one `.env` file for everything you can set. You post through your own apps at the networks. See the [self-hosting guide](./deploy/self-hosted/README.md).
 
 ## Develop
 

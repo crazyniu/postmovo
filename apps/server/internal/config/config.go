@@ -488,6 +488,7 @@ func finalizeLoadedConfig(cfg *Config, encryptionKeyIDErr error) {
 	loadLegacyMastodonServers("MASTODON_SERVERS", &cfg.MastodonServers)
 	loadLegacyMastodonServers("PIXELFED_SERVERS", &cfg.PixelfedServers)
 	cfg.ProviderApps = providerAppsFromLegacyConfig(cfg)
+	cfg.ProviderApps = platform.MergeAppConfigs(cfg.ProviderApps, defaultProviderAppConfig(cfg, networkAppsFromVariables(cfg.FrontendURL))...)
 	if raw := getEnvDefault("OPENPOST_PROVIDER_APPS", ""); raw != "" {
 		var apps []platform.AppConfig
 		if err := json.Unmarshal([]byte(raw), &apps); err != nil {

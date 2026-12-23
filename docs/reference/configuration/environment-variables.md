@@ -235,6 +235,21 @@ The backend exposes this registry through the instance-admin API and **Settings 
 
 ## Facebook
 
+Every other network's app takes one variable per value, each with a `_FILE` form. An app with a value missing stays off and the log names it. An `OPENPOST_PROVIDER_APPS` entry for the same network wins.
+
+| Network                               | Variables                                                                |
+| ------------------------------------- | ------------------------------------------------------------------------ |
+| Facebook Pages                        | `FACEBOOK_CLIENT_ID`, `FACEBOOK_CLIENT_SECRET`                           |
+| Instagram through Instagram login     | `INSTAGRAM_LOGIN_CLIENT_ID`, `INSTAGRAM_LOGIN_CLIENT_SECRET`             |
+| Instagram through Facebook login      | `INSTAGRAM_CLIENT_ID`, `INSTAGRAM_CLIENT_SECRET`                         |
+| TikTok                                | `TIKTOK_CLIENT_ID`, `TIKTOK_CLIENT_SECRET`                               |
+| YouTube                               | `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`                             |
+| Google Business                       | `GOOGLE_BUSINESS_CLIENT_ID`, `GOOGLE_BUSINESS_CLIENT_SECRET`             |
+| Pinterest                             | `PINTEREST_CLIENT_ID`, `PINTEREST_CLIENT_SECRET`                         |
+| Tumblr, Twitch, Kick, Dribbble        | `<NETWORK>_CLIENT_ID`, `<NETWORK>_CLIENT_SECRET`                         |
+| Discord bot                           | `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_BOT_TOKEN`        |
+| Telegram bot (needs an https app URL) | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET` |
+
 Facebook Pages publishing is configured through the provider app registry instead of legacy provider-specific env vars. Use `OPENPOST_PROVIDER_APPS` for bootstrap/self-hosting or the instance-admin provider app API for hosted/operator-managed credentials.
 
 Example:

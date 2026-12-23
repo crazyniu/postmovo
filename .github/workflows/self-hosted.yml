@@ -1,0 +1,88 @@
+name: Self-hosted image
+
+# Publishes ghcr.io/crazyniu/postmovo, the image deploy/self-hosted uses. A pull
+# request installs it as the guide says without publishing anything.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * 1"
+  pull_request:
+    paths:
+      - deploy/docker/**
+      - deploy/self-hosted/**
+      - tests/self-hosted/**
+      - .github/workflows/self-hosted.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: self-hosted-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  install:
+    name: Install and restore
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          node: "true"
+      - name: Build the web app
+        run: bun run build -- frontend
+      - name: Build the image
+        run: |
+          docker buildx build --load --platform linux/amd64 \
+            --build-context frontend_artifact=apps/server/cmd/openpost/public \
+            --build-arg VERSION=9.16.0-postmovo --build-arg "COMMIT=$GITHUB_SHA" \
+            -f deploy/docker/Dockerfile -t ghcr.io/crazyniu/postmovo:test .
+      - name: Install, update, back up and restore
+        run: tests/self-hosted/install.sh test
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-app
+          path: apps/server/cmd/openpost/public
+          include-hidden-files: true
+          retention-days: 1
+
+  publish:
+    name: Publish the image
+    needs: install
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/dev/postmovo-brand'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/crazyniu/postmovo
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: web-app
+          path: web-app
+      - name: Sign in to the registry
+        env:
+          TOKEN: ${{ github.token }}
+        run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Build and push for amd64 and arm64
+        run: |
+          # Only the Alpine packages of the arm64 image need the emulator.
+          docker run --privileged --rm tonistiigi/binfmt@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0 --install arm64
+          docker buildx create --use
+          docker buildx build --push --platform linux/amd64,linux/arm64 \
+            --build-context frontend_artifact=web-app \
+            --build-arg VERSION=9.16.0-postmovo --build-arg "COMMIT=$GITHUB_SHA" \
+            -f deploy/docker/Dockerfile -t "$IMAGE:latest" -t "$IMAGE:${GITHUB_SHA::12}" .
+      - name: Check that anyone can pull it
+        run: |
+          docker logout ghcr.io
+          docker buildx imagetools inspect "$IMAGE:latest"

@@ -14,7 +14,7 @@ docker run -d \
   --mount source=openpost_data,target=/data \
   --env-file .env \
   -e OPENPOST_MEDIA_PATH=/data/media \
-  ghcr.io/getopenpost/openpost:latest
+  ghcr.io/crazyniu/postmovo:latest
 ```
 
 Use the same `.env` guidance as the Compose setup. Without `OPENPOST_DATABASE_URL`, the container runs its bundled PostgreSQL and stores it in `/data/postgres`.
