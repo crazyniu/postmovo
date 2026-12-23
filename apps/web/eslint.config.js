@@ -56,7 +56,6 @@ export default defineConfig(
 			'src/lib/components/account-preferences-menu.svelte',
 			'src/lib/components/mobile-bottom-nav.svelte',
 			'src/lib/components/notification-bell.svelte',
-			'src/lib/components/sidebar-left.svelte',
 			'src/lib/components/workspace-menu-items.svelte'
 		],
 		rules: {

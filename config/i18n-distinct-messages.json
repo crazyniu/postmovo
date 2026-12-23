@@ -50,23 +50,12 @@
   "Original": ["image_editor_crop_original", "media_original"],
   "Other": ["postmovo_settings_other", "video_editor_media_filter_other"],
   "Preview": ["compose_preview", "stock_media_preview"],
-  "Published": [
-    "activity_status_published",
-    "activity_tab_published",
-    "analytics_table_published",
-    "calendar_status_published"
-  ],
+  "Published": ["activity_status_published", "activity_tab_published", "analytics_table_published"],
   "Publishing": ["activity_status_publishing", "notifications_group_publishing"],
   "Read": ["notifications_filter_read", "notifications_status_read"],
   "Recent": ["command_palette_group_recent", "studio_recent"],
   "Rejected": ["engagement_review_rejected", "publication_delivery_rejected"],
-  "Revoked": ["settings_invitation_status_revoked", "settings_token_status_revoked"],
-  "Scheduled": [
-    "activity_report_scheduled",
-    "activity_status_scheduled",
-    "activity_tab_scheduled",
-    "calendar_status_scheduled"
-  ],
+  "Scheduled": ["activity_report_scheduled", "activity_status_scheduled"],
   "Search media": ["image_editor_search_media", "media_search_filename_alt"],
   "Sent": ["messages_sent_status", "settings_invitation_status_sent"],
   "Share": ["chart_share", "preview_share"],

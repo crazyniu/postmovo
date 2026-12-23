@@ -5,7 +5,6 @@ import { render } from 'vitest-browser-svelte';
 import { QueryClientProvider, type InfiniteData } from '@tanstack/svelte-query';
 import {
 	inboxQueryKeys,
-	openPostQueryKeys,
 	type ConversationPage,
 	type EngagementPage as EngagementPageData,
 	type MessagePage
@@ -17,7 +16,6 @@ import { inboxUpdateAPI } from '#lib/query/inbox.ts';
 import { pendingInboxChanges } from '#lib/test-fixtures/inbox.ts';
 import { auth, registerAuthQueryAuthorizationBoundary } from '#lib/stores/auth.ts';
 import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
-import CalendarPage from './calendar/+page.svelte';
 import EngagementPage from './inbox/engagement/+page.svelte';
 import MessagesPage from './inbox/messages/+page.svelte';
 import MediaPage from './media/+page.svelte';
@@ -389,76 +387,6 @@ describe('route mutation sessions', () => {
 		await expect.element(currentScreen.getByRole('button', { name: 'Unlike' })).toBeVisible();
 	});
 
-	it('reconciles a Calendar move in its origin Workspace without moving the next Workspace UI', async () => {
-		// The draggable month grid appears at the desktop breakpoint.
-		await page.viewport(1280, 900);
-		const sourceAt = futureDate(2, 10);
-		const targetAt = futureDate(3, 10);
-		const publications = new Map([
-			[workspace.id, calendarPublication('publication-a', 'Workspace A launch', sourceAt)],
-			[workspaceB.id, calendarPublication('publication-b', 'Workspace B launch', sourceAt)]
-		]);
-		getMock.mockImplementation(async (path) => {
-			if (path === '/publications') {
-				const workspaceID = workspaceCtx.currentWorkspace?.id ?? '';
-				return {
-					data: workspaceID ? [publications.get(workspaceID)!] : [],
-					response: new Response(null, { headers: { 'X-Has-More': 'false' } })
-				};
-			}
-			if (path === '/accounts') return { data: [] };
-			return { data: [] };
-		});
-		const reschedule = deferred<{
-			data: ReturnType<typeof calendarPublication>;
-			response: Response;
-		}>();
-		putMock.mockReturnValue(reschedule.promise);
-
-		const screen = await renderWithQuery(CalendarPage);
-		const originEvent = screen.getByRole('button', {
-			name: 'Workspace A launch',
-			exact: true
-		});
-		await expect.element(originEvent).toBeVisible();
-		const source = originEvent.element();
-		const target = document.querySelector<HTMLElement>(
-			`[data-calendar-day="${targetAt.slice(0, 10)}"]`
-		);
-		expect(target).not.toBeNull();
-		const transfer = new DataTransfer();
-		source.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: transfer }));
-		target!.dispatchEvent(new DragEvent('drop', { bubbles: true, dataTransfer: transfer }));
-		await vi.waitFor(() => expect(putMock).toHaveBeenCalledOnce());
-
-		workspaceCtx.currentWorkspace = workspaceB;
-		workspaceCtx.workspaces = [workspaceB];
-		workspaceCtx.settingsWorkspaceID = workspaceB.id;
-		await expect
-			.element(screen.getByRole('button', { name: 'Workspace B launch', exact: true }))
-			.toBeVisible();
-		reschedule.resolve({
-			data: {
-				...publications.get(workspace.id)!,
-				scheduled_at: targetAt,
-				revision: 2
-			},
-			response: new Response()
-		});
-
-		await vi.waitFor(() =>
-			expect(
-				queryClient.getQueryData(
-					openPostQueryKeys.publications.detail(workspace.id, 'publication-a')
-				)
-			).toMatchObject({ scheduled_at: targetAt })
-		);
-		await expect
-			.element(screen.getByRole('button', { name: 'Workspace B launch', exact: true }))
-			.toBeVisible();
-		await expect.element(screen.getByText('Workspace A launch').first()).not.toBeInTheDocument();
-	});
-
 	it("does not restore old actor Media into the next actor's library", async () => {
 		let activeMedia = mediaItem('media-a', 'actor-a.png');
 		let mediaGets = 0;
@@ -546,7 +474,7 @@ function restoreWorkspace() {
 }
 
 function renderWithQuery(
-	component: typeof CalendarPage | typeof MessagesPage | typeof EngagementPage | typeof MediaPage
+	component: typeof MessagesPage | typeof EngagementPage | typeof MediaPage
 ) {
 	return render(
 		component,
@@ -556,39 +484,6 @@ function renderWithQuery(
 			wrapperProps: { client: queryClient }
 		}
 	);
-}
-
-function futureDate(days: number, hour: number): string {
-	const date = new Date();
-	date.setUTCHours(hour, 0, 0, 0);
-	date.setUTCDate(date.getUTCDate() + days);
-	return date.toISOString();
-}
-
-function calendarPublication(id: string, title: string, scheduledAt: string) {
-	return {
-		id,
-		workspace_id: id === 'publication-a' ? workspace.id : workspaceB.id,
-		created_by: 'user-a',
-		title,
-		intent: 'post',
-		creation_preset: 'post',
-		creation_source: 'web',
-		content_profile: 'post',
-		source_text: title,
-		status: 'scheduled',
-		revision: 1,
-		scheduled_at: scheduledAt,
-		random_delay_minutes: 0,
-		random_delay_inherited: true,
-		metadata: {},
-		created_at: '2026-09-01T10:00:00Z',
-		updated_at: '2026-09-01T10:00:00Z',
-		repost_override: { mode: 'inherit' },
-		media: [],
-		segments: [],
-		renditions: []
-	} satisfies components['schemas']['PublicationResponse'];
 }
 
 function mediaItem(id: string, originalFilename: string) {
