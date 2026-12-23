@@ -2,6 +2,8 @@
 
 Docker Compose is the recommended installation path for long-running OpenPost deployments.
 
+PostMovo's own `docker-compose.yml`, `.env.example` and guide are in [`deploy/self-hosted`](../../../deploy/self-hosted/README.md). Start there; this page covers what goes beyond them.
+
 ## Prerequisites
 
 - Docker Engine
@@ -15,7 +17,7 @@ The published image and maintained Dockerfile support `linux/amd64` and `linux/a
 ```yaml
 services:
   openpost:
-    image: ghcr.io/getopenpost/openpost:latest
+    image: ghcr.io/crazyniu/postmovo:latest
     container_name: openpost
     restart: unless-stopped
     stop_grace_period: 30s
@@ -48,24 +50,13 @@ Leave the direct variables unset when the `_FILE` variants should be used.
 
 ## Create `.env`
 
-From the repository root:
-
-```bash
-cp .env.example .env
-```
-
-If you only copied the Compose file, create `.env` manually and set at least:
-
-- `OPENPOST_JWT_SECRET`
-- `OPENPOST_ENCRYPTION_KEY`
-- `OPENPOST_APP_URL`
-- `OPENPOST_PUBLIC_URL`
-- `OPENPOST_MEDIA_URL`
-- Provider credentials for the networks you want to enable
+Copy `deploy/self-hosted/.env.example` to `.env` and set `OPENPOST_APP_URL` and the credentials of the networks you want to enable. The public and media URLs follow from the app URL. The container writes its own secrets to `/data/secrets/instance.json` when `OPENPOST_JWT_SECRET` and `OPENPOST_ENCRYPTION_KEY` are empty.
 
 For local testing, `http://localhost:8080` is fine for the public URL values. In production, use your real HTTPS origin.
 
-## Generate secrets
+## Set your own secrets
+
+Only needed when another system manages them:
 
 ```bash
 openssl rand -base64 32
@@ -73,9 +64,7 @@ openssl rand -base64 32
 
 Generate one value for `OPENPOST_JWT_SECRET` and another for `OPENPOST_ENCRYPTION_KEY`.
 
-Optional hardening after setup:
-
-- `OPENPOST_DISABLE_REGISTRATIONS=true` to block new self-service signups after the first admin account has been created
+Sign-up closes by itself after the first account. `OPENPOST_DISABLE_REGISTRATIONS=false` keeps it open.
 
 ## Start OpenPost
 

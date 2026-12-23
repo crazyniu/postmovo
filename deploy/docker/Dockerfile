@@ -3,8 +3,9 @@
 # same bytes here instead of invoking Vite again.
 FROM frontend_artifact AS frontend-builder
 
-# Build stage for backend
-FROM docker.io/library/golang:1.27.5-alpine@sha256:116c17d8c68fa18fe4d06e6701246279c4640780f2b45d91282fa33b3bc8e3b1 AS backend-builder
+# Build stage for backend. It runs on the machine that builds and compiles for
+# the image's platform, so an arm64 image needs no emulated compiler.
+FROM --platform=$BUILDPLATFORM docker.io/library/golang:1.27.5-alpine@sha256:116c17d8c68fa18fe4d06e6701246279c4640780f2b45d91282fa33b3bc8e3b1 AS backend-builder
 
 WORKDIR /app
 
@@ -18,17 +19,18 @@ COPY --from=frontend-builder / ./apps/server/cmd/openpost/public
 
 ARG VERSION=dev
 ARG COMMIT=unknown
+ARG TARGETARCH
 
 RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \
-    cd apps/server && CGO_ENABLED=0 GOOS=linux go build -buildvcs=false -ldflags="-s -w -X main.version=${VERSION} -X main.commit=${COMMIT}" -o openpost ./cmd/openpost
+    cd apps/server && CGO_ENABLED=0 GOOS=linux GOARCH=$TARGETARCH go build -buildvcs=false -ldflags="-s -w -X main.version=${VERSION} -X main.commit=${COMMIT}" -o openpost ./cmd/openpost
 
 # Runtime stage.
 FROM docker.io/library/alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS runtime
 
 ARG VERSION=dev
 ARG COMMIT=unknown
-LABEL org.opencontainers.image.title="OpenPost" \
+LABEL org.opencontainers.image.title="PostMovo" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.revision="${COMMIT}" \
       org.opencontainers.image.source="https://github.com/crazyniu/postmovo" \

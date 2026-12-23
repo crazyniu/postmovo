@@ -1,0 +1,19 @@
+# PostMovo on your own server. Everything you can set is in .env beside this file.
+# How to install, back up and update: README.md in the same folder of the repository.
+name: postmovo
+
+services:
+  postmovo:
+    image: ghcr.io/crazyniu/postmovo:${POSTMOVO_VERSION:-latest}
+    restart: unless-stopped
+    # The database inside the container needs a moment to close its files.
+    stop_grace_period: 1m
+    env_file: .env
+    ports:
+      - "${POSTMOVO_PORT:-8080}:8080"
+    volumes:
+      # The database, the media files and the generated keys.
+      - data:/data
+
+volumes:
+  data:
