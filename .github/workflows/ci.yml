@@ -45,10 +45,12 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/dev/postmovo-brand'
         run: |
           needs_deploy() {
-            local name=$1 live=$2 ignored=$3 result=true
+            local name=$1 live=$2 ignored=$3 force=${4:-} result=true
             if [[ "$live" =~ ^[0-9a-f]{7,40}$ ]] && git cat-file -e "$live^{commit}" 2>/dev/null; then
               if git merge-base --is-ancestor HEAD "$live"; then
                 result=false
+              elif [[ -n "$force" ]] && git diff --name-only "$live" HEAD | grep -qE "$force"; then
+                result=true
               elif ! git diff --name-only "$live" HEAD | grep -qvE "$ignored"; then
                 result=false
               fi
@@ -60,7 +62,8 @@ jobs:
           site=$(curl -fsS -m 20 --retry 3 https://postmovo.com/revision.txt || true)
           docs='\.md$|^docs/|^changes/|^tests/|^\.github/'
           needs_deploy app "$app" "($docs|^apps/(marketing|docs)/)"
-          needs_deploy site "$site" "($docs|^deploy/)"
+          # Blog and news Markdown is published content, not repository documentation.
+          needs_deploy site "$site" "($docs|^deploy/)" '^apps/marketing/src/routes/_postmovo/content/(blog|news)/.*\.md$'
       - id: filter
         env:
           EVENT: ${{ github.event_name }}
