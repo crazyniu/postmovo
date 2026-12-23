@@ -32,7 +32,7 @@
     <linearGradient id="ink" x1="40" y1="80" x2="690" y2="330" gradientUnits="userSpaceOnUse">
       <stop stop-color="#9b5cf6" />
       <stop offset="0.5" stop-color="#e05cf0" />
-      <stop offset="1" stop-color="#fb6a55" />
+      <stop offset="1" stop-color="#f0609e" />
     </linearGradient>
     <mask id="flown" x="240" y="0" width="320" height="380" maskUnits="userSpaceOnUse">
       <path class="reveal" pathLength="1" stroke="#fff" stroke-width="40" stroke-linecap="round" stroke-dasharray="1" d="M408 112C396 90 380 80 360 80C310 80 284 134 284 206C284 280 312 332 362 332C416 332 440 280 440 212C440 150 452 96 506 62" />
@@ -43,10 +43,10 @@
     <path d="M620 92L504 258H676M620 92V332" />
   </g>
   <g mask="url(#flown)">
-    <path stroke="#ffb322" stroke-width="16" stroke-linecap="round" stroke-dasharray="22 27" d="M408 112C396 90 380 80 360 80C310 80 284 134 284 206C284 280 312 332 362 332C416 332 440 280 440 212C440 150 452 96 506 62" />
+    <path stroke="#d65cfb" stroke-width="16" stroke-linecap="round" stroke-dasharray="22 27" d="M408 112C396 90 380 80 360 80C310 80 284 134 284 206C284 280 312 332 362 332C416 332 440 280 440 212C440 150 452 96 506 62" />
   </g>
   <g class="plane" transform="translate(506 62) rotate(-32)">
-    <path fill="#ff5a36" d="M78 0L-34 -36L-12 2Z" />
-    <path fill="#d63c1a" d="M78 0L-12 2L-30 44Z" />
+    <path fill="#a57bff" d="M78 0L-34 -36L-12 2Z" />
+    <path fill="#612bd3" d="M78 0L-12 2L-30 44Z" />
   </g>
 </svg>

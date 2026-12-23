@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { play } from './motion';
 
-	// The name built from square blocks, "post" in violet and "movo" in the logo's coral. It is
+	// The name built from square blocks, "post" in pink and "movo" in the brand's violet. It is
 	// decoration behind the footer: dim enough to read text over, and hidden from assistive tech.
 	// Rows run from the top of the "t" down to the foot of the "p"; # is a block.
 	const glyphs = {
@@ -51,9 +51,8 @@
 	g {
 		fill: var(--pm-pink);
 	}
-	/* The coral of the PostMovo paper-plane tile. */
 	.second {
-		fill: #f74f30;
+		fill: #8b5cf6;
 	}
 	.pm-blocks:global([data-armed]:not([data-seen])) g {
 		opacity: 0;

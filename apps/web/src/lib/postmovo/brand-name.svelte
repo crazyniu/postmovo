@@ -1,7 +1,7 @@
 <script lang="ts">
-	// PostMovo fork: the product name next to the logo. The default identity writes
-	// "Post" in the text colour and "Movo" in the logo's coral; organization branding
-	// keeps its own name as plain text.
+	// PostMovo fork: the product name next to the logo. The default identity shows the
+	// drawn wordmark; organization branding keeps its own name as plain text.
+	import PostmovoWordmark from '@openpost/ui/components/postmovo-wordmark.svelte';
 	import { defaultAppBranding, type AppBrandingProfile } from '@openpost/query-catalog';
 	import { appBranding } from '#lib/app-branding.svelte.ts';
 
@@ -17,13 +17,8 @@
 	);
 </script>
 
-<span class="truncate {className}">
-	{#if isDefault}Post<span class="brand-accent">Movo</span>{:else}{profile.display_name}{/if}
-</span>
-
-<style>
-	/* The coral of the PostMovo paper-plane tile (assets/brand/postmovo-mark.png). */
-	.brand-accent {
-		color: #f74f30;
-	}
-</style>
+{#if isDefault}
+	<PostmovoWordmark class={className} />
+{:else}
+	<span class="truncate {className}">{profile.display_name}</span>
+{/if}

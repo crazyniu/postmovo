@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
 import { staticUICSS } from "./static-ui.mjs";
+import {
+  POSTMOVO_PURPLE,
+  POSTMOVO_PURPLE_ON_DARK,
+  postmovoWordmark,
+} from "../packages/ui/src/lib/postmovo-wordmark.ts";
 import { offlineTranslations } from "../apps/web/src/lib/offline-translations.ts";
 
 const css = await staticUICSS();
@@ -12,6 +17,10 @@ const mark = (await readFile(new URL("../assets/brand/icon.svg", import.meta.url
       `<svg aria-hidden="true" width="32" height="32"${attributes.replace(/\s(?:width|height)="[^"]*"/gu, "")}>`,
   )
   .replace(/#[bB]45309/gu, "currentColor");
+
+const { viewBox, post, movo } = postmovoWordmark;
+// The recovery styles size `svg` children as icons, so the wordmark states its own size.
+const wordmark = `<svg role="img" aria-label="PostMovo" viewBox="${viewBox}" style="width: auto; height: 0.74em"><path fill="currentColor" d="${post}"/><path style="fill: light-dark(${POSTMOVO_PURPLE}, ${POSTMOVO_PURPLE_ON_DARK})" d="${movo}"/></svg>`;
 
 const offline = `<!doctype html>
 <html lang="en">
@@ -25,7 +34,7 @@ const offline = `<!doctype html>
   </head>
   <body>
     <main class="op-recovery op-recovery--compact">
-      <div class="op-recovery-brand">${mark.replace(/^[ \t]+$/gmu, "")}<span>Post<span style="color: #F74F30">Movo</span></span></div>
+      <div class="op-recovery-brand">${mark.replace(/^[ \t]+$/gmu, "")}${wordmark}</div>
       <div class="op-recovery-body">
         <div>
           <h1>You're offline</h1>
