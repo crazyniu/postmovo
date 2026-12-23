@@ -49,7 +49,7 @@ function tell(node: Element) {
 // the screen is told as well.
 function sweep() {
 	sweepTimer = undefined;
-	for (const node of [...waiting.keys()]) {
+	for (const node of waiting.keys()) {
 		if (node.getBoundingClientRect().bottom < 0) tell(node);
 	}
 }
