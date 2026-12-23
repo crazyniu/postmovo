@@ -19,7 +19,13 @@ const cues = option('cues');
 const server = serve();
 const browser = await chromium.launch({
 	channel: option('channel'),
-	args: ['--force-color-profile=srgb', '--hide-scrollbars', '--disable-lcd-text']
+	// Chrome takes its toolbar's height off the picture, so the window is larger than a frame.
+	args: [
+		'--force-color-profile=srgb',
+		'--hide-scrollbars',
+		'--disable-lcd-text',
+		'--window-size=1920,1300'
+	]
 });
 
 async function open() {
@@ -53,10 +59,11 @@ if (cues) {
 				format: 'png',
 				optimizeForSpeed: true
 			});
-			writeFileSync(
-				path.join(frames, `${String(frame).padStart(5, '0')}.png`),
-				Buffer.from(data, 'base64')
-			);
+			const picture = Buffer.from(data, 'base64');
+			// A PNG holds its height at byte 20.
+			if (picture.readUInt32BE(20) !== 1080)
+				throw new Error(`frame ${frame} is ${picture.readUInt32BE(20)} pixels high`);
+			writeFileSync(path.join(frames, `${String(frame).padStart(5, '0')}.png`), picture);
 			if (frame % 300 === 0)
 				console.log(`${frame}/${total} ${Math.round((Date.now() - started) / 1000)}s`);
 		}
@@ -70,7 +77,7 @@ if (cues) {
 	const file = path.join(out, `postmovo-${lang}.mp4`);
 	const run = (args) =>
 		new Promise((resolve, reject) => {
-			spawn(option('ffmpeg', 'ffmpeg'), args, { stdio: 'inherit' }).on('exit', (code) =>
+			spawn(option('ffmpeg', 'ffmpeg'), args, { stdio: ['ignore', 'inherit', 'inherit'] }).on('exit', (code) =>
 				code === 0 ? resolve() : reject(new Error(`ffmpeg ended with ${code}`))
 			);
 		});
@@ -79,7 +86,7 @@ if (cues) {
 		...(sound ? ['-i', sound] : []),
 		// The site's players expect BT.709, and the index at the front lets it start at once.
 		...['-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p'],
-		...['-c:v', 'libx264', '-preset', 'slow', '-crf', option('crf', '20'), '-profile:v', 'high'],
+		...['-c:v', 'libx264', '-preset', option('preset', 'slow'), '-crf', option('crf', '20'), '-profile:v', 'high'],
 		...['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709'],
 		...(sound ? ['-c:a', 'aac', '-b:a', '160k', '-shortest'] : []),
 		...['-movflags', '+faststart', file]
