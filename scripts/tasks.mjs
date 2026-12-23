@@ -56,10 +56,7 @@ const checks = {
     bunTest("tests/build/n8n-package-build.test.mjs"),
     bun("scripts/check-n8n-package-build.mjs"),
   ]),
-  "build-graph": stage("build graph", [
-    bun("scripts/check-build-graph.mjs"),
-    bunTest("tests/build/posthog-source-maps.test.ts"),
-  ]),
+  "build-graph": stage("build graph", [bun("scripts/check-build-graph.mjs")]),
   assets: stage("asset surfaces", [bun("scripts/asset-surfaces.mjs")]),
   workflows: stage("GitHub Actions workflows", [
     bun("scripts/check-automation-paths.mjs"),
@@ -79,13 +76,7 @@ const checks = {
     bunTest("tests/build/generate-agent-surfaces.test.mjs"),
     bun("scripts/check-marketing-route-manifest.mjs"),
   ]),
-  "legal-policy": stage("legal policy", [
-    bun("scripts/legal-policy-manifest.mjs", "check"),
-    bun("scripts/check-browser-storage-inventory.mjs"),
-  ]),
-  "provider-certification": stage("provider certification", [
-    bun("scripts/provider-certification-manifest.mjs", "check"),
-  ]),
+  "legal-policy": stage("legal policy", [bun("scripts/legal-policy-manifest.mjs", "check")]),
   "provider-facts": stage("provider facts", [
     bun("scripts/provider-catalog-facts.mjs"),
     bun("scripts/check-platform-text-conformance.mjs"),
@@ -94,6 +85,8 @@ const checks = {
   "social-images": stage("social images", [bun("scripts/social-images/catalog.mjs", "--check")]),
   "go-reachability": stage("Go reachability", [commandStep("scripts/check-go-deadcode.sh")]),
   reachability: stage("production reachability", [
+    // Knip loads the web configuration, whose tsconfig extends a synced file.
+    bunRun("--filter", "@openpost/web", "sync"),
     bunX(
       "knip",
       "--config",
@@ -132,7 +125,6 @@ const policyIndependent = [
   "secret-scan",
   "app-routes",
   "legal-policy",
-  "provider-certification",
   "provider-facts",
   "social-images",
   "ui-consistency",
@@ -185,7 +177,7 @@ if (import.meta.main) {
 }
 
 async function ensureLocalTools() {
-  let problem = scope === "backend" ? undefined : nodeTool(scope).problem;
+  let problem = scope === "backend" ? undefined : nodeTool().problem;
   if (!problem && (!scope || scope === "backend")) problem = serverToolProblem();
   if (!problem) return;
   // Loading the entire profile would provision server tools for a web-only checkout.

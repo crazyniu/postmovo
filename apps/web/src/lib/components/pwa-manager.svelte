@@ -4,7 +4,6 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { canInstallApp, installApp, listenForAppInstallation } from '#lib/pwa/install.ts';
 	import { dismissToast, showToast } from '#lib/toast.ts';
-	import { captureClientException } from '@openpost/telemetry';
 
 	const invitationKey = 'openpost:install-invitation-seen';
 
@@ -52,10 +51,10 @@
 							// it, a later app load deletes it again.
 							void caches.delete('openpost-pages-1').catch(() => undefined);
 						},
-						onRegisterError: (error) => captureClientException(error, { operation: 'pwa_register' })
+						onRegisterError: (error) => console.error(error)
 					});
 				})
-				.catch((error) => captureClientException(error, { operation: 'pwa_register' }));
+				.catch((error) => console.error(error));
 		}
 		return () => {
 			unsubscribe();

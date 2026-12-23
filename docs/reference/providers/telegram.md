@@ -1,29 +1,17 @@
 ---
-description: Understand Telegram bot mode's implemented boundary and why it has no Hosted claim without current live certification.
+description: How Telegram bot mode connects, publishes and measures.
 ---
 
 # Telegram bot mode
 
-This page is for operators reviewing Telegram bot mode's certification boundary.
+One bot belongs to the whole instance. Its token and webhook secret stay in the encrypted operator configuration and never reach workspace data, jobs, logs or API responses. A `/connect` command is shown once and expires after 15 minutes.
 
-Telegram bot mode is implemented in OpenPost, but it has no current Hosted service certification claim. The repository contains connection, publishing, observation, and analytics paths, but a configured bot or passing fixture test is not a Hosted service availability claim. Self-hosted operators follow the [Telegram bot integration guide](https://postmovo.com/docs/self-hosting/integrations/telegram) instead.
+## What it does
 
-Do not advertise or enable public Telegram bot operations unless the exact bot, destination, operation, policy mode, runtime controls, and current live evidence pass the [Provider Readiness and Launch Gate](../operations/provider-launch-matrix.md).
+- Connects a channel or supergroup, and checks its identity and the bot's rights again before each post
+- Sends text of up to 4,096 characters, or up to 10 media items with a caption of up to 1,024 characters; a longer caption continues in a visible follow-up message
+- Counts reactions on channel posts from the moment the bot joins; earlier messages are not read
 
-## Required readiness
+Webhook requests without the configured secret header are refused. Never log raw updates or bot credentials.
 
-Connect, publish, observation, and analytics are independent gates. Evidence for one operation never enables another.
-
-The bot is instance-owned. Its token and webhook secret remain in encrypted operator configuration and must not be copied into workspace data, jobs, logs, connection links, or later API responses. A one-time `/connect` command is returned only through its authenticated issuance response and expires after 15 minutes.
-
-## Implemented contract inventory
-
-The implemented paths can bind an eligible channel or supergroup, recheck destination identity and bot permissions, send text and media, preserve accepted message receipts, observe channel posts from installation onward, and record reaction counts. These facts describe repository code only; they do not make Telegram selectable for Hosted accounts without a current certification claim.
-
-Implemented publishing limits include 4,096 characters for a text message, 1,024 characters for a media caption, and up to 10 media items in one group. Caption overflow becomes a visible ordered follow-up. OpenPost does not invent historical coverage: observation begins at bot installation and does not backfill earlier messages.
-
-## Operator boundary
-
-Keep every Telegram readiness control disabled for normal production traffic until current live certification exists. Reject webhook requests without the configured secret header, and never log raw update payloads or bot credentials.
-
-Use the [provider application configuration guide](../configuration/provider-applications.md) for the private operator contract and the [launch matrix](../operations/provider-launch-matrix.md) for the evidence required before any public claim changes.
+Use the [provider application configuration guide](../configuration/provider-applications.md) for the settings.

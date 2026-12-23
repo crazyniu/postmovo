@@ -575,7 +575,7 @@ func (h *MCPHandler) schedulePublication(ctx context.Context, userID string, arg
 			return nil, rpcErr
 		}
 		if ok {
-			result, _, err := handler.publicationApplication().ScheduleIdempotent(ctx, userID, publicationID, expectedRevision, intent, request)
+			result, err := handler.publicationApplication().ScheduleIdempotent(ctx, userID, publicationID, expectedRevision, intent, request)
 			if err != nil {
 				if errors.Is(err, idempotency.ErrConflict) {
 					return nil, mcpIdempotencyError(err, "failed to schedule post")
@@ -657,7 +657,7 @@ func (h *MCPHandler) publishPublicationNow(ctx context.Context, userID string, a
 			return nil, rpcErr
 		}
 		if ok {
-			result, _, err := handler.publicationApplication().PublishNowIdempotent(ctx, userID, publicationID, expectedRevision, intent, request)
+			result, err := handler.publicationApplication().PublishNowIdempotent(ctx, userID, publicationID, expectedRevision, intent, request)
 			if err != nil {
 				if errors.Is(err, idempotency.ErrConflict) {
 					return nil, mcpIdempotencyError(err, "failed to queue post")

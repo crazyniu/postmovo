@@ -319,7 +319,6 @@ func (h *PublicationHandler) queuePublication(ctx context.Context, userID, publi
 	if err != nil {
 		return PublicationResponse{}, nil, "", publicationApplicationError(err)
 	}
-	h.captureActivationEvent(ctx, userID, post.WorkspaceID, result)
 	response, err := h.publicationApplication().Get(ctx, userID, post.ID)
 	if err != nil {
 		return PublicationResponse{}, nil, "", err

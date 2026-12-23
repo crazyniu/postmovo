@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-	eventMatchesShortcut,
-	formatShortcut as formatIsolated,
-	isFeedbackShortcut
-} from './shortcuts.ts';
+import { eventMatchesShortcut, formatShortcut as formatIsolated } from './shortcuts.ts';
 
 const strip = (value: string) => value.replace(/[\u2066\u2069]/g, '');
 const formatShortcut = (binding: string, platform: string) =>
@@ -46,14 +42,21 @@ describe('formatShortcut', () => {
 
 describe('eventMatchesShortcut', () => {
 	it('reads the physical key, because ⌥F types ƒ on a Mac', () => {
-		expect(isFeedbackShortcut(press({ key: 'ƒ', code: 'KeyF', metaKey: true, altKey: true }))).toBe(
-			true
-		);
-		expect(isFeedbackShortcut(press({ key: 'f', ctrlKey: true, altKey: true }))).toBe(true);
+		expect(
+			eventMatchesShortcut(
+				press({ key: 'ƒ', code: 'KeyF', metaKey: true, altKey: true }),
+				'mod+alt+f'
+			)
+		).toBe(true);
+		expect(
+			eventMatchesShortcut(press({ key: 'f', ctrlKey: true, altKey: true }), 'mod+alt+f')
+		).toBe(true);
 	});
 
 	it('wants exactly the named modifiers', () => {
-		expect(isFeedbackShortcut(press({ key: 'f', code: 'KeyF', ctrlKey: true }))).toBe(false);
+		expect(
+			eventMatchesShortcut(press({ key: 'f', code: 'KeyF', ctrlKey: true }), 'mod+alt+f')
+		).toBe(false);
 		expect(
 			eventMatchesShortcut(
 				press({ key: 'K', code: 'KeyK', ctrlKey: true, shiftKey: true }),

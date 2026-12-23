@@ -14,7 +14,6 @@ import (
 
 	"github.com/openpost/backend/internal/connectors"
 	"github.com/openpost/backend/internal/deliveryfailure"
-	"github.com/openpost/backend/internal/diagnostics"
 	"github.com/openpost/backend/internal/jobregistry"
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/platform"
@@ -30,7 +29,6 @@ import (
 	"github.com/openpost/backend/internal/services/publishrecovery"
 	"github.com/openpost/backend/internal/services/tokenmanager"
 	"github.com/openpost/backend/internal/services/usage"
-	"github.com/openpost/backend/internal/telemetry"
 	"github.com/uptrace/bun"
 )
 
@@ -51,7 +49,6 @@ type Service struct {
 	quota                        entitlements.Service
 	notifications                *notifications.Service
 	readiness                    *providerreadiness.Service
-	telemetry                    telemetry.Recorder
 	userResolutions              *provideruserresolutions.Service
 }
 
@@ -104,10 +101,6 @@ func (s *Service) SetNotificationService(service *notifications.Service) {
 
 func (s *Service) SetProviderReadiness(service *providerreadiness.Service) {
 	s.readiness = service
-}
-
-func (s *Service) SetTelemetry(recorder telemetry.Recorder) {
-	s.telemetry = recorder
 }
 
 func (s *Service) SetProvider(platformName string, publisher platform.Publisher) {
@@ -336,7 +329,7 @@ func (o *publishOutcome) err() error {
 }
 
 func (s *Service) recordRenditionFailure(ctx context.Context, publication *models.Publication, rendition *models.Rendition, wasRetry bool, err error, outcome *publishOutcome) {
-	if recovered := (*diagnostics.PanicError)(nil); errors.As(err, &recovered) {
+	if recovered := (*deliveryfailure.PanicError)(nil); errors.As(err, &recovered) {
 		outcome.panics = errors.Join(outcome.panics, err)
 	}
 	if providerwrite.IsAmbiguous(err) {
@@ -358,19 +351,18 @@ func (s *Service) recordRenditionFailure(ctx context.Context, publication *model
 	if diagnostic := platform.ProviderErrorDiagnostic(err); diagnostic != "" {
 		log.Printf("[Publisher] Rendition %s provider diagnostics (%s)", rendition.ID, diagnostic)
 	}
-	properties := map[string]any{
+	metadata := map[string]any{
+		"platform":    rendition.Platform,
 		"error_kind":  failure.Kind,
 		"error_code":  failure.Code,
 		"http_status": failure.HTTPStatus,
 		"retryable":   failure.Retryable,
 		"retry":       wasRetry,
 	}
-	metadata := mergePublisherSettings(properties, map[string]any{"platform": rendition.Platform})
 	if detail := providerwrite.MediaFailure(err); detail != nil {
 		metadata["media_failure"] = detail
 	}
 	s.recordPublicationLifecycleEvent(ctx, publication.WorkspaceID, publication.ID, rendition.ID, lifecycle.EventFailed, lifecycle.StatusFailed, "rendition publish failed", metadata)
-	s.captureRenditionEvent(ctx, telemetry.EventRenditionFailed, publication, rendition, properties, "", time.Time{})
 }
 
 // handlePreflightError persists terminal authorization preflight failures
@@ -495,40 +487,6 @@ func (s *Service) failScheduledRenditionsTx(
 		return nil, "", err
 	}
 	return failed, status, nil
-}
-
-func (s *Service) captureRenditionEvent(
-	ctx context.Context,
-	eventName string,
-	publication *models.Publication,
-	rendition *models.Rendition,
-	properties map[string]any,
-	eventUUID string,
-	timestamp time.Time,
-) {
-	if s.telemetry == nil || publication == nil || rendition == nil {
-		return
-	}
-	if properties == nil {
-		properties = map[string]any{}
-	}
-	properties["publication_id"] = publication.ID
-	properties["rendition_id"] = rendition.ID
-	properties["platform"] = rendition.Platform
-	properties["profile"] = rendition.Profile
-	properties["output_profile"] = rendition.OutputProfile
-	properties["intent"] = publication.Intent
-	properties["content_profile"] = publication.ContentProfile
-	if err := s.telemetry.Capture(ctx, telemetry.Event{
-		Name:        eventName,
-		DistinctID:  publication.CreatedByID,
-		WorkspaceID: publication.WorkspaceID,
-		UUID:        eventUUID,
-		Timestamp:   timestamp,
-		Properties:  properties,
-	}); err != nil {
-		log.Printf("[Publisher] failed to enqueue rendition telemetry: %v", err)
-	}
 }
 
 func (s *Service) recordPublishedPost(ctx context.Context, workspaceID string) {

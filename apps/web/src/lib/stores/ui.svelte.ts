@@ -34,7 +34,6 @@ export class UIState {
 	} | null>(null);
 	pendingPrompt = $state<PendingPrompt | null>(null);
 	pendingRepurposeHandoff = $state.raw<RepurposeHandoff | null>(null);
-	isFeedbackOpen = $state(false);
 	isPreferencesOpen = $state(false);
 	#publicationInvalidationCoalescer = new PublicationInvalidationCoalescer();
 	#publicationRefreshTimer: ReturnType<typeof setTimeout> | null = null;
@@ -157,14 +156,6 @@ export class UIState {
 	triggerRefresh(request: PublicationInvalidationRequest = {}) {
 		this.refreshCounter++;
 		this.invalidatePublications(request, { immediate: true });
-	}
-
-	openFeedback() {
-		this.isFeedbackOpen = true;
-	}
-
-	closeFeedback() {
-		this.isFeedbackOpen = false;
 	}
 }
 

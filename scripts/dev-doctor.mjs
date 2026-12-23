@@ -104,7 +104,7 @@ else pass(`${gib} GiB of disk space is free.`);
 if (packageManager === `bun@${Bun.version}`) pass(`${packageManager} at ${process.execPath}.`);
 else
   warn(`Running bun@${Bun.version} at ${process.execPath}. This checkout pins ${packageManager}.`);
-const node = nodeTool(scope);
+const node = nodeTool();
 if (node.problem) warn(node.problem);
 else pass(`Node.js ${node.version} at ${node.executable}.`);
 checkWorktree();

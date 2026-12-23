@@ -12,15 +12,11 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { channelCount } from '../billing/billing.ts';
 	import { canInstallApp, installApp } from '#lib/pwa/install.ts';
-	import { FEEDBACK_SHORTCUT, formatShortcut } from '#lib/shortcuts.ts';
+	import { SUPPORT_URL } from '#lib/postmovo/support.ts';
 	import { auth } from '#lib/stores/auth.ts';
 	import { notificationInbox } from '#lib/stores/notifications.svelte.ts';
-	import { ui } from '#lib/stores/ui.svelte.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { showToast } from '#lib/toast.ts';
-	import { createQuery } from '@tanstack/svelte-query';
-	import { feedbackConfigQueryOptions } from '@openpost/query-catalog';
-	import { feedbackQueryAPI } from '#lib/query/feedback.ts';
 	import { createPlanStanding, planName } from '../billing/plan-standing.svelte.ts';
 
 	interface Props {
@@ -31,11 +27,8 @@
 	let { onNavigate, onCreateWorkspace }: Props = $props();
 
 	const HELP_URL = 'https://postmovo.com/docs/';
-	const SUPPORT_URL = 'mailto:support@postmovo.com';
 	const CHANGES_URL = 'https://postmovo.com/news';
 
-	// Feedback shows only where the server has somewhere to send it.
-	const feedback = createQuery(() => feedbackConfigQueryOptions(feedbackQueryAPI));
 	const workspace = $derived(workspaceCtx.currentWorkspace);
 	const plan = createPlanStanding(() => workspace?.id ?? '');
 	const managesBilling = $derived(
@@ -138,18 +131,6 @@
 			onSelect={() => window.open(CHANGES_URL, '_blank', 'noopener')}
 			>{m.postmovo_whats_new()}</DropdownMenu.Item
 		>
-		{#if feedback.data?.enabled}
-			<DropdownMenu.Item
-				class={itemClass}
-				onSelect={() => {
-					onNavigate();
-					ui.openFeedback();
-				}}
-			>
-				{m.feedback_open()}
-				<DropdownMenu.Shortcut>{formatShortcut(FEEDBACK_SHORTCUT)}</DropdownMenu.Shortcut>
-			</DropdownMenu.Item>
-		{/if}
 	</DropdownMenu.SubContent>
 </DropdownMenu.Sub>
 <DropdownMenu.Separator />

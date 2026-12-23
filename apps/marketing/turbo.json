@@ -10,8 +10,7 @@
 				"$TURBO_ROOT$/apps/web/project.inlang/settings.json",
 				"$TURBO_ROOT$/apps/web/src/lib/**",
 				"!$TURBO_ROOT$/apps/web/src/lib/paraglide/**",
-				"$TURBO_ROOT$/config/public-brand.json",
-				"$TURBO_ROOT$/config/provider-certification/public-claims.json"
+				"$TURBO_ROOT$/config/public-brand.json"
 			]
 		},
 		"build": {
@@ -28,7 +27,6 @@
 				"!../web/src/lib/**/*{test-utils,test-fixtures}.ts",
 				"!../web/src/lib/**/test-fixtures/**",
 				"$TURBO_ROOT$/config/public-brand.json",
-				"$TURBO_ROOT$/config/provider-certification/public-claims.json",
 				"$TURBO_ROOT$/packages/social-images/src/**",
 				"$TURBO_ROOT$/scripts/asset-surfaces.mjs",
 				"$TURBO_ROOT$/scripts/asset-surfaces.ts",
@@ -37,7 +35,6 @@
 				"$TURBO_ROOT$/scripts/public-agent-discovery.mjs",
 				"$TURBO_ROOT$/scripts/social-images/render.mjs",
 				"$TURBO_ROOT$/scripts/sync-assets.mjs",
-				"$TURBO_ROOT$/scripts/posthog-source-maps.ts",
 				"$TURBO_ROOT$/.agents/skills/openpost-cli/**",
 				"$TURBO_ROOT$/apps/web/package.json",
 				"$TURBO_ROOT$/apps/web/vite.config.ts",
@@ -47,21 +44,8 @@
 				"$TURBO_ROOT$/scripts/static-ui.mjs",
 				"$TURBO_ROOT$/scripts/immutable-frontend-assets.mjs"
 			],
-			"passThroughEnv": ["POSTHOG_PERSONAL_API_KEY"],
 			"outputs": ["dist/**"],
-			"env": [
-				"CF_PAGES_COMMIT_SHA",
-				"VITE_OPENPOST_ENVIRONMENT",
-				"VITE_OPENPOST_VERSION",
-				"VITE_OPENPOST_REVISION",
-				"POSTHOG_SOURCEMAPS_ENABLED",
-				"POSTHOG_PROJECT_ID",
-				"POSTHOG_UI_HOST",
-				"OPENPOST_RELEASE_VERSION",
-				"POSTMOVO_SITE_DAY",
-				"GITHUB_SHA",
-				"GITHUB_RUN_ID"
-			]
+			"env": ["POSTMOVO_SITE_DAY"]
 		}
 	}
 }

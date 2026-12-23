@@ -7,12 +7,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/openpost/backend/internal/diagnostics"
+	"github.com/openpost/backend/internal/deliveryfailure"
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/platform"
 	"github.com/openpost/backend/internal/services/lifecycle"
 	"github.com/openpost/backend/internal/services/providerreadiness"
-	"github.com/openpost/backend/internal/telemetry"
 	"github.com/openpost/backend/internal/textutil"
 	"github.com/uptrace/bun"
 )
@@ -28,9 +27,7 @@ func (s *Service) publishRendition(
 ) (err error) {
 	defer func() {
 		if recovered := recover(); recovered != nil {
-			err = s.recoverRenditionPanic(ctx, rendition.ID, authorization, &diagnostics.PanicError{
-				Recovered: recovered, Frames: diagnostics.CaptureFrames(2),
-			})
+			err = s.recoverRenditionPanic(ctx, rendition.ID, authorization, deliveryfailure.RecoveredPanic(recovered))
 		}
 	}()
 	plan, err := s.buildDeliveryPlan(ctx, publication, rendition, authorization, intent)
@@ -153,13 +150,9 @@ func (s *Service) finishRendition(ctx context.Context, plan *deliveryPlan, rootE
 	if err := s.completeRendition(ctx, publication, rendition, rootExternalID, rootExternalURL, publishedAt); err != nil {
 		return err
 	}
-	var properties map[string]any
 	if plan.legacy {
 		s.recordPublishedPost(ctx, publication.WorkspaceID)
-	} else {
-		properties = map[string]any{"segment_count": len(plan.segments)}
 	}
-	s.captureRenditionEvent(ctx, telemetry.EventRenditionPublished, publication, rendition, properties, rendition.ID, publishedAt)
 	s.publishFirstCommentBestEffort(ctx, plan.deliveryTarget, rootExternalID, firstCommentSettingsForSegments(plan.baseSettings, plan.segments))
 	return nil
 }

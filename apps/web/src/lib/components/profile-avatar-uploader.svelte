@@ -7,7 +7,6 @@
 	import { Slider } from '@openpost/ui/components/slider';
 	import CameraCapture from '#lib/components/camera-capture.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
-	import { applyAPIRequestHeaders } from '#lib/api/client.ts';
 	import {
 		parseAvatarUploadErrorDetail,
 		parseAvatarUploadResponse
@@ -182,9 +181,6 @@
 			const xhr = new XMLHttpRequest();
 			xhr.open('POST', '/api/v1/auth/profile/avatar');
 			xhr.withCredentials = true;
-			for (const [name, value] of applyAPIRequestHeaders(new Headers())) {
-				xhr.setRequestHeader(name, value);
-			}
 			const abort = () => xhr.abort();
 			signal.addEventListener('abort', abort, { once: true });
 			const cleanup = () => signal.removeEventListener('abort', abort);

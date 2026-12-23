@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/openpost/backend/internal/deliveryfailure"
-	"github.com/openpost/backend/internal/diagnostics"
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/services/providerwrite"
 	"github.com/uptrace/bun"
@@ -29,7 +28,7 @@ func (e *renditionRecoveryError) DeliveryFailure() deliveryfailure.Failure {
 	}
 }
 
-func (s *Service) recoverRenditionPanic(ctx context.Context, renditionID string, authorization *models.PublicationAuthorization, failure *diagnostics.PanicError) error {
+func (s *Service) recoverRenditionPanic(ctx context.Context, renditionID string, authorization *models.PublicationAuthorization, failure *deliveryfailure.PanicError) error {
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 	defer cancel()
 	var outcome error = failure

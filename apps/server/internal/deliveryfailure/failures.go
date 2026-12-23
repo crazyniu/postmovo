@@ -11,7 +11,6 @@ import (
 
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/openpost/backend/internal/capabilities"
-	"github.com/openpost/backend/internal/diagnostics"
 	"github.com/openpost/backend/internal/platform"
 	"github.com/openpost/backend/internal/posttext"
 	"github.com/openpost/backend/internal/services/providerwrite"
@@ -144,7 +143,7 @@ func classifyLocalFailure(err error) (Failure, bool) {
 	if errors.As(err, &classified) {
 		return classified.DeliveryFailure(), true
 	}
-	var recovered *diagnostics.PanicError
+	var recovered *PanicError
 	if errors.As(err, &recovered) {
 		return Failure{
 			Kind:    KindUnknown,

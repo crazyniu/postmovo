@@ -13,9 +13,6 @@ const MODIFIERS = [
 ] as const;
 const NAMED_ORDER = ['mod', 'alt', 'shift'];
 
-/** Send feedback from anywhere, while typing too. */
-export const FEEDBACK_SHORTCUT = 'mod+alt+f';
-
 function parse(binding: string) {
 	const tokens = binding.toLowerCase().split('+').filter(Boolean);
 	const held = (token: string) => tokens.includes(token);
@@ -49,10 +46,6 @@ export function eventMatchesShortcut(event: KeyboardEvent, binding: string): boo
 		event.altKey === held('alt') &&
 		event.shiftKey === held('shift')
 	);
-}
-
-export function isFeedbackShortcut(event: KeyboardEvent) {
-	return !event.repeat && !event.isComposing && eventMatchesShortcut(event, FEEDBACK_SHORTCUT);
 }
 
 /**

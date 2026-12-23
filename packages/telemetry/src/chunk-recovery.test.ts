@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
 import {
-  chunkFailureDiagnostics,
   createChunkRecovery,
   extractFirstPartyAssetPath,
   isChunkLoadError,
@@ -77,18 +76,6 @@ describe("chunk failure classification", () => {
     expect(extractFirstPartyAssetPath("Failed to fetch /_app/immutable/chunk.css")).toBe(
       "/_app/immutable/chunk.css",
     );
-  });
-
-  it("labels failures with the stale asset and missing engine features only", () => {
-    expect(chunkFailureDiagnostics(new TypeError(staleMessage))).toEqual({
-      chunk_asset: "/_app/immutable/chunks/old.js",
-    });
-    expect(chunkFailureDiagnostics(firefoxStaleMessage)).toEqual({
-      chunk_asset: "/_app/immutable/chunks/C_lq0IyJ.js",
-    });
-    expect(chunkFailureDiagnostics(lookbehind)).toEqual({ unsupported_browser: "true" });
-    expect(chunkFailureDiagnostics(new Error("Cannot read properties of undefined"))).toEqual({});
-    expect(chunkFailureDiagnostics({ status: 500 })).toEqual({});
   });
 });
 

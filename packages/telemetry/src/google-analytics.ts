@@ -1,16 +1,22 @@
-import type { BrowserSDK } from "./index";
+// Google Analytics 4. Consent, privacy signals and the event allowlist are BrowserTelemetry's. Only
+// what is written here leaves the browser: no advertising, no user ID, no errors, no query strings
+// except the campaign parameters.
 
-// Google Analytics 4 behind the same port as PostHog, so consent, privacy signals and the event
-// allowlist stay in BrowserTelemetry. Only what is written here leaves the browser: no advertising,
-// no user ID, no query strings except the campaign parameters.
+export type TelemetrySurface = "app" | "marketing" | "docs";
+
+export interface Analytics {
+  pageView(path: string): void;
+  event(name: string, properties: Record<string, unknown>): void;
+  stop(): void;
+}
 
 type Gtag = (...args: unknown[]) => void;
 type AnalyticsWindow = Window & { dataLayer?: unknown[] } & Record<string, unknown>;
 
-export const googleTagHost = "https://www.googletagmanager.com";
+const googleTagHost = "https://www.googletagmanager.com";
 
-export function isGoogleAnalyticsID(token: string | undefined): boolean {
-  return /^G-[A-Z0-9]{6,}$/u.test(token?.trim() ?? "");
+export function isGoogleAnalyticsID(id: string | undefined): boolean {
+  return /^G-[A-Z0-9]{6,}$/u.test(id ?? "");
 }
 
 const campaignParameters = [
@@ -52,9 +58,7 @@ export function safeReferrer(referrer: string): string {
  * The app holds customers' work, so Google Analytics sees only the way in: signing in, signing up
  * and paying. Everywhere else in the app it is switched off.
  */
-const appEntryRoutes = new Set(["/login", "/register", "/onboarding", "/checkout"]);
-
-const appEntryEvents = new Set(["signup started", "welcome opened", "billing checkout opened"]);
+const appEntryRoutes = new Set(["/login", "/register", "/onboarding", "/subscribe"]);
 
 export function measuredAppRoute(path: string): boolean {
   return appEntryRoutes.has(path);
@@ -64,7 +68,7 @@ export function measuredAppRoute(path: string): boolean {
 const eventNames: Record<string, string> = {
   "signup started": "sign_up_start",
   "welcome opened": "sign_up",
-  "billing checkout opened": "begin_checkout",
+  "checkout opened": "begin_checkout",
   "docs search used": "search",
 };
 
@@ -74,12 +78,11 @@ export function googleEventName(name: string, properties: Record<string, unknown
 }
 
 export function createGoogleAnalytics(
+  measurementID: string,
+  { surface, cookies }: { surface: TelemetrySurface; cookies: boolean },
   host: AnalyticsWindow = window as unknown as AnalyticsWindow,
   loadScript: (source: string) => void = appendScript,
-): BrowserSDK {
-  let measurementID = "";
-  let surface = "";
-  let cookies = false;
+): Analytics {
   let started = false;
   let landed = false;
   let page: Record<string, string> = {};
@@ -148,30 +151,15 @@ export function createGoogleAnalytics(
   }
 
   return {
-    init(token, options) {
-      measurementID = token;
-      cookies = options.persistence !== "memory";
-    },
-    register(properties) {
-      surface = String(properties.surface ?? "");
-    },
-    capture(event, properties = {}) {
-      if (event === "$pageview") {
-        pageView(String(properties.path ?? "/"));
-        return;
-      }
-      if (surface === "app" && !appEntryEvents.has(event)) return;
+    pageView,
+    event(name, properties) {
       if (host[`ga-disable-${measurementID}`]) return;
-      if (started) sendEvent(event, properties);
-      else if (early.length < 20) early.push([event, properties]);
+      if (started) sendEvent(name, properties);
+      else if (early.length < 20) early.push([name, properties]);
     },
-    opt_out_capturing() {
+    stop() {
       setEnabled(false);
     },
-    // Google Analytics gets neither errors nor who the visitor is.
-    captureException() {},
-    identify() {},
-    reset() {},
   };
 }
 

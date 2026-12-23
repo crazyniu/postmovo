@@ -5,14 +5,9 @@
 	import { page } from '$app/state';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import { createQuery } from '@tanstack/svelte-query';
-	import { feedbackConfigQueryOptions } from '@openpost/query-catalog';
-	import { feedbackQueryAPI } from '#lib/query/feedback.ts';
 	import { featureVisibilityQueryOptions, isHiddenAreaRoute } from './shell.ts';
 
 	const visibility = createQuery(() => featureVisibilityQueryOptions());
-	// Read once for the shell: the command palette offers feedback only where
-	// the server can deliver it.
-	createQuery(() => feedbackConfigQueryOptions(feedbackQueryAPI));
 
 	// The last answer is kept in the browser, so a hidden page bounces before
 	// the server has answered again.

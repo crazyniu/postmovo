@@ -11,11 +11,7 @@
 	import { auth, registerAuthQueryAuthorizationBoundary } from '#lib/stores/auth.ts';
 	import { afterNavigate, beforeNavigate, goto } from '$app/navigation';
 	import { markHealthyNavigation } from '../hooks.client';
-	import {
-		captureClientException,
-		captureTelemetryPageView,
-		measuredAppRoute
-	} from '@openpost/telemetry';
+	import { captureTelemetryPageView, measuredAppRoute } from '@openpost/telemetry';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import { page } from '$app/state';
 	import LanguageSwitcher from '#lib/components/language-switcher.svelte';
@@ -28,7 +24,6 @@
 	import { provideUiMessages } from '@openpost/ui/messages';
 	import { safeSameOriginRedirect } from '#lib/redirects.ts';
 	import { soundPreferences } from '#lib/stores/sound-preferences.svelte.ts';
-	import { feedbackDiagnostics } from '#lib/feedback-diagnostics.ts';
 	import ConnectivityNotice from '#lib/components/connectivity-notice.svelte';
 	import { captureWebReauthGrant } from '#lib/auth/reauth.ts';
 	import { client } from '#lib/api/client.ts';
@@ -219,7 +214,7 @@
 			})
 			.catch((error) => {
 				shellLoadFailed = true;
-				captureClientException(error, { error_boundary: 'workspace_shell' });
+				console.error(error);
 			});
 	});
 	// Signed-in and editing surfaces load these on demand, so the login page never downloads them.
@@ -239,7 +234,7 @@
 				unsavedChangesDialogRequested = false;
 				// Keep editing rather than leave a navigation waiting on a dialog that never opens.
 				unsavedChanges.answer(false);
-				captureClientException(error, { error_boundary: 'unsaved_changes_dialog' });
+				console.error(error);
 			});
 	});
 	let CommandPaletteHost = $state<
@@ -255,7 +250,7 @@
 			})
 			.catch((error) => {
 				commandPaletteRequested = false;
-				captureClientException(error, { error_boundary: 'command_palette' });
+				console.error(error);
 			});
 	});
 	let isPublicCheckoutTransactionRoute = $derived(
@@ -389,17 +384,12 @@
 	onMount(() => {
 		if (isPreviewRoute) return;
 		captureWebReauthGrant();
-		feedbackDiagnostics.initialize();
 		soundPreferences.initialize();
 		void initializeAppTelemetry();
 		auth.initialize({
 			optional: isPublicRoute,
 			preferredWorkspaceID: workspaceCtx.preferredWorkspaceID()
 		});
-	});
-
-	$effect(() => {
-		feedbackDiagnostics.recordNavigation(currentPath);
 	});
 
 	$effect(() => {

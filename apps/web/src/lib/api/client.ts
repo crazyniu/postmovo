@@ -1,12 +1,10 @@
 import createClient from 'openapi-fetch';
 import type { paths, components } from './types';
-import { feedbackDiagnostics } from '#lib/feedback-diagnostics.ts';
 import {
 	captureQueryAuthorizationIdentity,
 	isSessionUnauthorized,
 	settleQueryUnauthorized
 } from '#lib/query/authorization-boundary.ts';
-import { applyTelemetryRequestHeaders } from '@openpost/telemetry';
 
 // Re-export schema types for convenience
 export type User = components['schemas']['UserProfile'];
@@ -17,29 +15,12 @@ export type AuthConfiguration = components['schemas']['AuthConfigurationOutputBo
 export type AccountDeletionImpact = components['schemas']['AccountDeletionImpact'];
 export type OIDCProvider = components['schemas']['OIDCProviderSummary'];
 
-export function applyAPIRequestHeaders(headers: Headers): Headers {
-	applyTelemetryRequestHeaders(headers);
-	return headers;
-}
-
 function createApiClient(baseUrl = '/api/v1', fetchImpl?: typeof fetch) {
-	const c = createClient<paths>(
+	return createClient<paths>(
 		fetchImpl
 			? { baseUrl, credentials: 'include', fetch: fetchImpl }
 			: { baseUrl, credentials: 'include' }
 	);
-	c.use({
-		async onRequest({ request }) {
-			feedbackDiagnostics.recordRequestStart(request);
-			applyAPIRequestHeaders(request.headers);
-			return request;
-		},
-		async onResponse({ request, response }) {
-			feedbackDiagnostics.recordResponse(request, response);
-			return response;
-		}
-	});
-	return c;
 }
 
 type APIClient = ReturnType<typeof createApiClient>;

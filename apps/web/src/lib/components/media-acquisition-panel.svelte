@@ -1,7 +1,6 @@
 <script lang="ts">
 	import TruncatedText from '#lib/components/truncated-text.svelte';
 	import { untrack } from 'svelte';
-	import { captureTelemetryEvent } from '@openpost/telemetry';
 	import { Button } from '@openpost/ui/components/button';
 	import { Input } from '@openpost/ui/components/input';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
@@ -279,10 +278,6 @@
 				if (result) completed.push(result);
 			}
 			if (completed.length > 0) {
-				captureTelemetryEvent('media uploaded', {
-					count: completed.length,
-					source: 'upload'
-				});
 				await onUploaded(completed, {
 					allSucceeded: queue.length > 0 && queue.every((item) => item.status === 'success')
 				});
@@ -364,7 +359,6 @@
 		try {
 			const result = await uploadOne(item);
 			if (result) {
-				captureTelemetryEvent('media uploaded', { count: 1, source: 'camera' });
 				await onUploaded([result], { allSucceeded: true });
 			} else error = queue.find((candidate) => candidate.id === item.id)?.error || '';
 		} finally {
@@ -383,10 +377,6 @@
 		try {
 			const result = await uploadOne(item);
 			if (result) {
-				captureTelemetryEvent('media uploaded', {
-					count: 1,
-					source: 'stock_import'
-				});
 				await onUploaded([result], { allSucceeded: true });
 			} else error = queue.find((candidate) => candidate.id === item.id)?.error || '';
 		} finally {

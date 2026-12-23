@@ -1,21 +1,5 @@
-/* oxlint-disable anti-slop/no-module-mocking, anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion -- This bootstrap-order regression test observes telemetry through a module spy and supplies the exact browser event/runtime fields read by the hook. */
-
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { handleError, initializeClientErrors } from './hooks.client';
-
-const capturedExceptions = vi.fn();
-
-function installTestErrorCapture() {
-	const capture = (event: Event) => {
-		if (!event.defaultPrevented) capturedExceptions();
-	};
-	window.addEventListener('error', capture);
-	window.addEventListener('unhandledrejection', capture);
-	return () => {
-		window.removeEventListener('error', capture);
-		window.removeEventListener('unhandledrejection', capture);
-	};
-}
 
 function testRuntime() {
 	return Object.assign(new EventTarget(), {
@@ -54,7 +38,7 @@ describe('client error initialization', () => {
 			'fetch',
 			vi.fn(async () => ({ status: 404 }))
 		);
-		initializeClientErrors(installTestErrorCapture);
+		initializeClientErrors();
 		runtime.dispatchEvent(
 			Object.assign(new Event('error', { cancelable: true }), {
 				error: new Error(
@@ -71,7 +55,7 @@ describe('client error initialization', () => {
 		const serviceWorker = Object.assign(new EventTarget(), { controller: {} });
 		vi.stubGlobal('window', runtime);
 		vi.stubGlobal('navigator', { serviceWorker });
-		initializeClientErrors(installTestErrorCapture);
+		initializeClientErrors();
 		serviceWorker.dispatchEvent(new Event('controllerchange'));
 		expect(runtime.location.reload).not.toHaveBeenCalled();
 	});
@@ -95,7 +79,7 @@ describe('client error initialization', () => {
 			vi.fn(async () => ({ status: 404 }))
 		);
 
-		initializeClientErrors(installTestErrorCapture);
+		initializeClientErrors();
 		// SAFETY: handleError only reads kind and error; the navigation event is unused here.
 		handleError({
 			kind: 'unknown',
@@ -119,12 +103,9 @@ describe('client error initialization', () => {
 		});
 		const fetchMock = vi.fn(async () => ({ status: 404 }));
 		vi.stubGlobal('fetch', fetchMock);
-		// SAFETY: the hook only reads documentElement.dataset.unsavedChanges.
-		vi.stubGlobal('document', {
-			documentElement: { dataset: { unsavedChanges: '1' } }
-		} as unknown as Document);
+		vi.stubGlobal('document', { documentElement: { dataset: { unsavedChanges: '1' } } });
 
-		initializeClientErrors(installTestErrorCapture);
+		initializeClientErrors();
 		// SAFETY: handleError only reads kind and error; the navigation event is unused here.
 		handleError({
 			kind: 'unknown',

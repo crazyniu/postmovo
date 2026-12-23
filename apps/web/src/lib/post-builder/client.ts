@@ -1,5 +1,5 @@
 import type { components } from '@openpost/api-contract';
-import { applyAPIRequestHeaders, client } from '#lib/api/client.ts';
+import { client } from '#lib/api/client.ts';
 import { ApiProblem } from '#lib/errors.ts';
 import { queryTransportRequest } from '#lib/query/transport.ts';
 import type { ScreenshotDocument } from '@openpost/query-catalog';
@@ -230,7 +230,7 @@ async function apiMutationRequest<T>(
 	init: MutationRequestInit,
 	signal?: AbortSignal
 ): Promise<T> {
-	const headers = applyAPIRequestHeaders(new Headers(init.headers));
+	const headers = new Headers(init.headers);
 	if (init.body) headers.set('Content-Type', 'application/json');
 	const response = await fetch(`/api/v1${path}`, {
 		...init,

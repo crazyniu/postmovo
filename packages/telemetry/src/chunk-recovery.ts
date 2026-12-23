@@ -116,26 +116,6 @@ export function isUnsupportedBrowserError(error: unknown): boolean {
   );
 }
 
-export interface ChunkFailureDiagnostics {
-  chunk_asset?: string;
-  unsupported_browser?: "true";
-}
-
-/**
- * Exception properties that classify an import failure: the first-party asset
- * a stale chunk load named, and whether the engine lacks a language feature.
- * Unrelated errors produce no properties.
- */
-export function chunkFailureDiagnostics(error: unknown): ChunkFailureDiagnostics {
-  const diagnostics: ChunkFailureDiagnostics = {};
-  if (isChunkLoadError(error)) {
-    const asset = extractFirstPartyAssetPath(errorMessage(error));
-    if (asset) diagnostics.chunk_asset = asset;
-  }
-  if (isUnsupportedBrowserError(error)) diagnostics.unsupported_browser = "true";
-  return diagnostics;
-}
-
 /** The asset path a budget key names; build-change keys name none. */
 function keyAsset(pairKey: string): string | null {
   return pairKey.startsWith("/") ? pairKey : null;

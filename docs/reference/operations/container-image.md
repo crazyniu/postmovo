@@ -4,7 +4,7 @@ OpenPost publishes one multi-architecture container for **`linux/amd64`** and **
 
 ## Build and security checks
 
-The [Dockerfile](https://github.com/getopenpost/openpost/blob/main/deploy/docker/Dockerfile) owns the pinned Go and Alpine images, runtime packages, and container health check. CI supplies the frontend it already built and tested, so the image embeds the same files.
+The [Dockerfile](../../../deploy/docker/Dockerfile) owns the pinned Go and Alpine images, runtime packages, and container health check. CI supplies the frontend it already built and tested, so the image embeds the same files.
 
 Before publishing an image, CI runs these checks on native AMD64 and ARM64 Linux runners:
 

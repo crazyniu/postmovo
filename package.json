@@ -40,7 +40,6 @@
     "@openpost/social-images": "workspace:*",
     "@oxlint/plugins": "1.91.0",
     "@playwright/test": "1.61.1",
-    "@posthog/rollup-plugin": "1.4.7",
     "@typescript/native": "npm:typescript@7.0.2",
     "braces": "3.0.3",
     "github-slugger": "2.0.0",

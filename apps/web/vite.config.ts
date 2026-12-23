@@ -14,7 +14,6 @@ import {
 	type PluginOption,
 	type UserConfig
 } from 'vite';
-import { postHogSourceMaps } from '../../scripts/posthog-source-maps.ts';
 import { devProxy } from './dev-proxy.ts';
 import { messageChunks } from './message-chunks.ts';
 import { messageLocales } from './message-locales.ts';
@@ -29,7 +28,6 @@ function paraglidePlugin(command: 'build' | 'serve'): PluginOption {
 	return paraglideVitePlugin({ project: './project.inlang', outputStructure }) as PluginOption;
 }
 const isVitest = process.env.VITEST === 'true';
-const sourceMaps = postHogSourceMaps('app');
 const frontendRoot = fileURLToPath(new URL('.', import.meta.url));
 const dependencyRoots = [
 	fileURLToPath(new URL('node_modules', import.meta.url)),
@@ -152,9 +150,6 @@ export default defineConfig(({ command, isSsrBuild }) => {
 				: isVitest && process.env.OPENPOST_VITEST_CACHE_SLOT
 					? `node_modules/.vite-vitest-slot-${process.env.OPENPOST_VITEST_CACHE_SLOT}`
 					: undefined,
-		define: {
-			'import.meta.env.VITE_APP_MODE': JSON.stringify(process.env.VITE_APP_MODE || 'web')
-		},
 		plugins: [
 			pdfPreviewAssets(),
 			...(isVitest ? [testMediaStubPlugin, testProjectWatcherPlugin] : []),
@@ -162,11 +157,9 @@ export default defineConfig(({ command, isSsrBuild }) => {
 			...appFrameworkPlugins,
 			paraglidePlugin(command),
 			messageLocales(),
-			messages.plugin,
-			...sourceMaps.plugins
+			messages.plugin
 		],
 		build: {
-			sourcemap: sourceMaps.enabled && !isSsrBuild ? 'hidden' : false,
 			rolldownOptions: isSsrBuild
 				? undefined
 				: { output: { codeSplitting: { groups: messages.groups } } }

@@ -1,69 +1,21 @@
 import {
 	configureTelemetry,
-	isGoogleAnalyticsID,
 	telemetryPreferenceCookie,
 	visitorNeedsConsent
 } from '@openpost/telemetry';
-
-interface RuntimeTelemetryConfig {
-	enabled: boolean;
-	project_token?: string;
-	api_host?: string;
-	ui_host?: string;
-	environment: string;
-	edition: string;
-	version?: string;
-	revision?: string;
-}
-
-type RuntimeTelemetryValue =
-	| string
-	| number
-	| boolean
-	| null
-	| RuntimeTelemetryValue[]
-	| { [key: string]: RuntimeTelemetryValue };
-
-function telemetryFields(
-	value: RuntimeTelemetryValue
-): { [key: string]: RuntimeTelemetryValue } | null {
-	if (value === null || Array.isArray(value) || Object(value) !== value) return null;
-	// SAFETY: The recursive JSON union and checks above establish a non-array object.
-	return value as { [key: string]: RuntimeTelemetryValue };
-}
-
-function telemetryString(value: RuntimeTelemetryValue | undefined): string | undefined {
-	return String(value) === value ? String(value) : undefined;
-}
-
-function parseRuntimeTelemetryConfig(value: RuntimeTelemetryValue): RuntimeTelemetryConfig | null {
-	const fields = telemetryFields(value);
-	if (!fields || Boolean(fields.enabled) !== fields.enabled) return null;
-	const environment = telemetryString(fields.environment);
-	const edition = telemetryString(fields.edition);
-	if (!environment || !edition) return null;
-	return {
-		enabled: Boolean(fields.enabled),
-		environment,
-		edition,
-		project_token: telemetryString(fields.project_token),
-		api_host: telemetryString(fields.api_host),
-		ui_host: telemetryString(fields.ui_host),
-		version: telemetryString(fields.version),
-		revision: telemetryString(fields.revision)
-	};
-}
+import type { components } from '#lib/api/types.js';
 
 let initialization: Promise<void> | null = null;
-let configurationFailed = false;
+let failed = false;
 let recoveryInstalled = false;
 
+/** Asks the server whether, and into which Google Analytics stream, visits are counted. */
 export function initializeAppTelemetry(): Promise<void> {
 	if (initialization) return initialization;
 	if (!recoveryInstalled && typeof window !== 'undefined') {
 		recoveryInstalled = true;
 		window.addEventListener('online', () => {
-			if (configurationFailed) void initializeAppTelemetry();
+			if (failed) void initializeAppTelemetry();
 		});
 	}
 	initialization = resolveAppTelemetry().finally(() => {
@@ -72,46 +24,30 @@ export function initializeAppTelemetry(): Promise<void> {
 	return initialization;
 }
 
+async function readMeasurementID(): Promise<string | undefined> {
+	const response = await fetch('/api/v1/telemetry/config', { signal: AbortSignal.timeout(5000) });
+	if (!response.ok) throw new Error('Telemetry configuration unavailable');
+	const config: components['schemas']['TelemetryConfig'] = await response.json();
+	return config.google_analytics_id;
+}
+
 async function resolveAppTelemetry(): Promise<void> {
 	for (let attempt = 0; attempt < 3; attempt++) {
 		try {
-			const response = await fetch('/api/v1/telemetry/config', {
-				credentials: 'include',
-				headers: { Accept: 'application/json' },
-				signal: AbortSignal.timeout(5000)
-			});
-			if (!response.ok) throw new Error('Telemetry configuration unavailable');
-			const payload: RuntimeTelemetryValue = await response.json();
-			const config = parseRuntimeTelemetryConfig(payload);
-			if (!config) throw new Error('Telemetry configuration invalid');
-			configurationFailed = false;
-			// Only the hosted app counts with Google Analytics; other installations always ask.
+			const measurementID = await readMeasurementID();
+			failed = false;
 			const undecided =
-				config.enabled &&
-				isGoogleAnalyticsID(config.project_token) &&
-				!document.cookie.includes(`${telemetryPreferenceCookie}=`);
+				Boolean(measurementID) && !document.cookie.includes(`${telemetryPreferenceCookie}=`);
 			configureTelemetry({
-				defaultPreference: undecided && !(await visitorNeedsConsent()) ? 'persistent' : undefined,
-				enabled: config.enabled,
-				projectToken: config.project_token,
-				apiHost: config.api_host,
-				uiHost: config.ui_host,
-				environment: config.environment,
-				edition: config.edition,
-				version: config.version,
-				revision: config.revision,
-				surface: 'app'
+				measurementID,
+				surface: 'app',
+				defaultPreference: undecided && !(await visitorNeedsConsent()) ? 'persistent' : undefined
 			});
 			return;
 		} catch {
 			if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 1000 * (attempt + 1)));
 		}
 	}
-	configurationFailed = true;
-	configureTelemetry({
-		enabled: false,
-		environment: 'unknown',
-		edition: 'unknown',
-		surface: 'app'
-	});
+	failed = true;
+	configureTelemetry({ surface: 'app' });
 }

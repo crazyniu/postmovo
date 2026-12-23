@@ -24,8 +24,6 @@ It is for operators; how to use the product is in the [guides](https://postmovo.
 - [ ] Confirm `GET /api/v1/ready` returns `{"status":"ready","database":"ok"}`.
 - [ ] Use `/api/v1/health` for process liveness and `/api/v1/ready` for traffic admission, rollouts, and dependency-aware monitoring.
 - [ ] Confirm `openpost instance health --instance <public-url>` succeeds against the public URL.
-- [ ] Capture `openpost instance diagnostics --instance <public-url> --json` for the launch/support handoff.
-- [ ] Decide whether to enable PostHog telemetry. Self-hosted instances keep it disabled unless the operator explicitly chooses an operator-owned project and updates their privacy notice.
 
 ## Self-Hosted Storage
 

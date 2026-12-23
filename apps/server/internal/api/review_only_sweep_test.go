@@ -413,11 +413,8 @@ var reviewOnlySweepReachable = map[string]string{
 	"get-app-bootstrap":                   "app shell: the caller, their workspaces and the non-sensitive workspace settings",
 	"get-auth-configuration":              "instance configuration or a public catalogue; the same for every signed-in user",
 	"get-auth-session-state":              "the caller's own account, sessions or credentials; no workspace content",
-	"get-diagnostics-config":              "instance configuration or a public catalogue; the same for every signed-in user",
-	"get-diagnostics-public-config":       "instance configuration or a public catalogue; the same for every signed-in user",
 	"get-email-change":                    "the caller's own account, sessions or credentials; no workspace content",
 	"get-feature-visibility":              "which features the instance hides from the caller; no workspace content",
-	"get-feedback-config":                 "instance configuration or a public catalogue; the same for every signed-in user",
 	"get-mcp-oauth-client":                "an assistant's public name and return host from its own metadata; no workspace content",
 	"get-me":                              "the caller's own account, sessions or credentials; no workspace content",
 	"get-notification-preferences":        "the caller's own account, sessions or credentials; no workspace content",
@@ -468,13 +465,13 @@ enable-totp-after-recovery-code-acknowledgement
 export-account-data finish-login-passkey finish-passkey-reauthentication
 finish-passkey-registration generate-series-post get-external-authorization-request
 get-link-preview get-publication-angle-plan get-publication-discovery-run
-get-telegram-connection-progress get-totp-recovery-code-status hide-comment ingest-diagnostics
+get-telegram-connection-progress get-totp-recovery-code-status hide-comment
 issue-telegram-connection-code list-linkable-oidc-providers list-login-oidc-providers login
 logout-oidc-session mark-notifications-read plan-publication-angles queue-engagement-action
 reauthenticate-with-password register remove-passkey reply-to-comment request-password-reset
 resend-email-change resend-email-verification reset-password retry-publication-build
 save-publication-option search-stock-media select-stock-media set-engagement-state
-start-oidc-identity-link start-oidc-reauthentication submit-diagnostics submit-feedback
+start-oidc-identity-link start-oidc-reauthentication
 unlink-oidc-identity update-notification-preferences update-series-concept
 verify-login-recovery-code verify-login-totp
 `

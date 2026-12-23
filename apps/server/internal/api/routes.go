@@ -9,7 +9,6 @@ import (
 	"github.com/openpost/backend/internal/api/middleware"
 	"github.com/openpost/backend/internal/config"
 	"github.com/openpost/backend/internal/connectors"
-	"github.com/openpost/backend/internal/diagnostics"
 	"github.com/openpost/backend/internal/memes"
 	"github.com/openpost/backend/internal/platform"
 	"github.com/openpost/backend/internal/services/accountfeatures"
@@ -25,7 +24,6 @@ import (
 	"github.com/openpost/backend/internal/services/entitlements"
 	"github.com/openpost/backend/internal/services/externalapps"
 	"github.com/openpost/backend/internal/services/externalwebhooks"
-	"github.com/openpost/backend/internal/services/feedback"
 	"github.com/openpost/backend/internal/services/identity"
 	"github.com/openpost/backend/internal/services/imagecaption"
 	"github.com/openpost/backend/internal/services/mastodonapps"
@@ -51,7 +49,6 @@ import (
 	"github.com/openpost/backend/internal/services/sessions"
 	telegramservice "github.com/openpost/backend/internal/services/telegram"
 	"github.com/openpost/backend/internal/services/trackedlinks"
-	"github.com/openpost/backend/internal/telemetry"
 	"github.com/uptrace/bun"
 )
 
@@ -110,7 +107,6 @@ type RouteDeps struct {
 	PexelsAPIKey                 string
 	UnsplashAccessKey            string
 	PixabayAPIKey                string
-	FeedbackService              *feedback.Service
 	IdentityService              *identity.Service
 	AnalyticsService             *analyticsservice.Service
 	PostImportService            *postimport.Service
@@ -124,12 +120,8 @@ type RouteDeps struct {
 	AppRevision                  string
 	Edition                      string
 	Zernio                       config.ZernioKey
-	Telemetry                    telemetry.Recorder
-	DiagnosticsReporter          *diagnostics.Reporter
-	// DiagnosticsIngester serves the public cross-instance receiver.
-	// Nil disables the ingest route; the Discord webhook behind it stays
-	// in server configuration and never reaches API responses.
-	DiagnosticsIngester *diagnostics.Ingester
+	// GoogleAnalyticsID is empty when nothing is measured in the browser.
+	GoogleAnalyticsID string
 
 	MediaHandler *handlers.MediaHandler
 	// TemplateRenderer is shared with the publication builder so headless
@@ -194,7 +186,6 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	authHandler.SetEntitlement(deps.Entitlement)
 	authHandler.SetAccountPolicy(deps.AccountPolicy)
 	authHandler.SetIdentityService(deps.IdentityService)
-	authHandler.SetTelemetry(deps.Telemetry)
 	authHandler.Configuration(api)
 	authHandler.AcceptAccountPolicy(api)
 	authHandler.Register(api)
@@ -317,7 +308,6 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	workspaceHandler.SetSensitiveActionServices(deps.AuthService, deps.IdentityService, deps.TokenEncryptor)
 	workspaceHandler.SetFrontendURL(deps.FrontendURL)
 	workspaceHandler.SetNotificationService(deps.NotificationService)
-	workspaceHandler.SetTelemetry(deps.Telemetry)
 	workspaceHandler.CreateWorkspace(api)
 	workspaceHandler.ListWorkspaces(api)
 	workspaceHandler.GetWorkspaceDeletionPreview(api)
@@ -384,9 +374,6 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	handlers.RegisterLinkReportRoutes(api, deps.DB, deps.Authenticator)
 
 	handlers.NewJobHandler(deps.DB, deps.Authenticator).RegisterRoutes(api)
-	handlers.NewFeedbackHandler(deps.FeedbackService, deps.Authenticator).RegisterRoutes(api)
-	handlers.NewDiagnosticsHandler(deps.DiagnosticsReporter, deps.Authenticator).RegisterRoutes(api)
-	handlers.NewIngestHandler(deps.DiagnosticsIngester).RegisterRoutes(api)
 
 	oauthHandler := handlers.NewOAuthHandler(
 		deps.DB,
@@ -405,7 +392,6 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 		deps.MCPHandler.SetTrackedLinks(deps.TrackedLinks)
 		providerRegistrars = append(providerRegistrars, deps.MCPHandler.SetProvider)
 	}
-	oauthHandler.SetTelemetry(deps.Telemetry)
 	oauthHandler.SetTokenSource(deps.TokenSource)
 	oauthHandler.SetAccountAvatarStorage(deps.MediaStorage)
 	oauthHandler.RegisterPublishingConnections(api, deps.Zernio)
@@ -457,46 +443,24 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 		Revision: deps.AppRevision,
 		Edition:  deps.Edition,
 	})
-	RegisterTelemetryConfig(api, deps.Telemetry)
-	RegisterDiagnosticsConfig(api, deps.DiagnosticsReporter)
+	RegisterTelemetryConfig(api, deps.GoogleAnalyticsID)
 }
 
-// RegisterDiagnosticsConfig exposes the browser-safe diagnostics switch so
-// the browser knows whether it may report through its own instance. It
-// carries no receiver URL, token, or installation identifier.
-func RegisterDiagnosticsConfig(api huma.API, reporter *diagnostics.Reporter) {
-	huma.Register(api, huma.Operation{
-		OperationID: "get-diagnostics-public-config",
-		Method:      http.MethodGet,
-		Path:        "/diagnostics/public-config",
-		Summary:     "Get maintainer diagnostics reporting switch",
-		Description: "Whether this instance sends privacy-limited diagnostic reports to PostMovo. Browser reports always go through their own instance.",
-		Tags:        []string{"Diagnostics"},
-	}, func(_ context.Context, _ *struct{}) (*handlers.DiagnosticsConfigOutput, error) {
-		config := diagnostics.Status{}
-		if reporter != nil {
-			config = reporter.PublicConfig()
-		}
-		return &handlers.DiagnosticsConfigOutput{Body: config}, nil
-	})
+// TelemetryConfig tells the browser what it may load to measure visits.
+type TelemetryConfig struct {
+	GoogleAnalyticsID string `json:"google_analytics_id,omitempty" doc:"Google Analytics measurement ID. Absent when nothing is measured"`
 }
 
-func RegisterTelemetryConfig(api huma.API, recorder telemetry.Recorder) {
+func RegisterTelemetryConfig(api huma.API, googleAnalyticsID string) {
 	huma.Register(api, huma.Operation{
 		OperationID: "get-telemetry-config",
 		Method:      http.MethodGet,
 		Path:        "/telemetry/config",
-		Summary:     "Get browser telemetry configuration",
-		Description: "Returns only the browser-safe project token and ingestion hosts. Self-hosted telemetry is disabled unless the operator enables it.",
+		Summary:     "Get browser analytics configuration",
+		Description: "Returns the Google Analytics measurement ID for the app's public pages. Without one the browser loads no analytics.",
 		Tags:        []string{"System"},
-	}, func(_ context.Context, _ *struct{}) (*struct {
-		Body telemetry.BrowserConfig
-	}, error) {
-		config := telemetry.BrowserConfig{}
-		if recorder != nil {
-			config = recorder.PublicConfig()
-		}
-		return &struct{ Body telemetry.BrowserConfig }{Body: config}, nil
+	}, func(_ context.Context, _ *struct{}) (*struct{ Body TelemetryConfig }, error) {
+		return &struct{ Body TelemetryConfig }{Body: TelemetryConfig{GoogleAnalyticsID: googleAnalyticsID}}, nil
 	})
 }
 
@@ -626,7 +590,6 @@ func newPublicationHandlers(deps RouteDeps) *publicationHandlers {
 	publicationHandler.SetPublicMediaVerifier(deps.PublicMediaVerifier)
 	publicationHandler.SetProviderReadiness(deps.ProviderReadinessService)
 	publicationHandler.SetPreflight(deps.PublicationPreflight)
-	publicationHandler.SetTelemetry(deps.Telemetry)
 	publicationHandler.SetNotificationService(deps.NotificationService)
 	publicationBuildHandler := handlers.NewPublicationBuildHandler(deps.DB, deps.Authenticator, deps.PublicationBuilder)
 	publicationBuildHandler.SetPublicationApplication(publicationHandler.BuilderApplication())

@@ -24,7 +24,6 @@ import (
 	publicationservice "github.com/openpost/backend/internal/services/publications"
 	"github.com/openpost/backend/internal/services/publicurl"
 	"github.com/openpost/backend/internal/services/usage"
-	"github.com/openpost/backend/internal/telemetry"
 	"github.com/uptrace/bun"
 )
 
@@ -60,7 +59,6 @@ type PublicationHandler struct {
 	publicMedia            *publicurl.MediaVerifier
 	readiness              *providerreadiness.Service
 	connectors             *connectors.Registry
-	telemetry              telemetry.Recorder
 	textCards              *publicationcards.Service
 	// beforeQueueTransaction is a deterministic concurrency seam for tests.
 	// Production constructors leave it nil.
@@ -93,10 +91,6 @@ func (h *PublicationHandler) SetPublicMediaVerifier(verifier *publicurl.MediaVer
 
 func (h *PublicationHandler) SetProviderReadiness(service *providerreadiness.Service) {
 	h.readiness = service
-}
-
-func (h *PublicationHandler) SetTelemetry(recorder telemetry.Recorder) {
-	h.telemetry = recorder
 }
 
 func NewPublicationHandler(db *bun.DB, authenticator middleware.Authenticator, entitlement entitlements.Service) *PublicationHandler {

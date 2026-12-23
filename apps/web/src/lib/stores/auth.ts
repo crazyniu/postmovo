@@ -1,5 +1,4 @@
 import { browser } from '$app/env';
-import { identifyTelemetryUser, resetTelemetryIdentity } from '@openpost/telemetry';
 import { writable } from 'svelte/store';
 import { client, type User } from '#lib/api/client.ts';
 import {
@@ -72,8 +71,6 @@ export interface AuthStoreDependencies {
 	client: Pick<typeof client, 'GET' | 'POST'>;
 	getPasskeyAssertion: typeof getPasskeyAssertion;
 	notificationInbox: Pick<typeof notificationInbox, 'clear'>;
-	identifyTelemetryUser: typeof identifyTelemetryUser;
-	resetTelemetryIdentity: typeof resetTelemetryIdentity;
 	queryClient: Pick<
 		QueryClient,
 		| 'clear'
@@ -93,8 +90,6 @@ const defaultAuthStoreDependencies: AuthStoreDependencies = {
 	client,
 	getPasskeyAssertion,
 	notificationInbox,
-	identifyTelemetryUser,
-	resetTelemetryIdentity,
 	queryClient,
 	appBootstrapQueryAPI,
 	resetWorkspaceState: () => workspaceCtx.reset()
@@ -110,8 +105,6 @@ export function createAuthStore(dependencyOverrides: Partial<AuthStoreDependenci
 		client,
 		getPasskeyAssertion,
 		notificationInbox,
-		identifyTelemetryUser,
-		resetTelemetryIdentity,
 		queryClient,
 		appBootstrapQueryAPI,
 		resetWorkspaceState
@@ -242,7 +235,6 @@ export function createAuthStore(dependencyOverrides: Partial<AuthStoreDependenci
 		);
 	};
 	const clearAccountState = () => {
-		resetTelemetryIdentity();
 		settleIdentity(null, true);
 		activeUser = null;
 		userProjectionRevision += 1;
@@ -288,7 +280,6 @@ export function createAuthStore(dependencyOverrides: Partial<AuthStoreDependenci
 			sessionExpired: false,
 			initializationError: ''
 		});
-		identifyTelemetryUser(user.id, { isInstanceAdmin: user.is_admin });
 	};
 
 	return {

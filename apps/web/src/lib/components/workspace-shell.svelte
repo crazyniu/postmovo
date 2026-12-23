@@ -11,7 +11,6 @@
 	import NotificationBell from './notification-bell.svelte';
 	import MobileWorkspaceSwitcher from './mobile-workspace-switcher.svelte';
 	import DayPostsModal from './day-posts-modal.svelte';
-	import FeedbackDialog from './feedback-dialog.svelte';
 	import PersonalPreferencesDialog from './personal-preferences-dialog.svelte';
 	import IdeateHost from './post-builder/ideate-host.svelte';
 	import ComposerModal from '#lib/postmovo/composer/composer-modal.svelte';
@@ -84,7 +83,6 @@
 		</div>
 		{#if confined}<MobileBottomNav />{:else}<PostMovoMobileNav />{/if}
 		<DayPostsModal />
-		<FeedbackDialog />
 		<PersonalPreferencesDialog />
 		{#if !confined}<IdeateHost />{/if}
 		{#if workspaceCtx.currentWorkspace?.can_edit}<ComposerModal />{/if}

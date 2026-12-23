@@ -4,6 +4,7 @@
 	import { Button } from '@openpost/ui/components/button';
 	import { m } from '#lib/paraglide/messages.js';
 	import { resolveAppErrorProjection } from '#lib/app-error-presentation.ts';
+	import { SUPPORT_URL } from '#lib/postmovo/support.ts';
 	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
 
 	interface Props {
@@ -20,7 +21,7 @@
 		online,
 		onBack,
 		onRetry,
-		supportURL = 'mailto:support@postmovo.com',
+		supportURL = SUPPORT_URL,
 		homeURL = '/'
 	}: Props = $props();
 

@@ -6,8 +6,6 @@ A provider application identifies the OpenPost installation to a social network 
 
 OpenPost manages encrypted provider-application rows for `x`, `mastodon`, `linkedin`, `threads`, `facebook`, `instagram`, `tiktok`, `youtube`, `pinterest`, `telegram`, `googlebusiness`, and Discord bot mode. Bluesky app passwords and Discord incoming webhooks remain user-owned connection modes, so the administrator API rejects those credential shapes.
 
-A configured provider application is not a public availability claim. Pinterest, Google Business, and Telegram bot mode remain hidden or blocked for public Hosted use until their exact approval, scope, policy, runtime-control, and current live-certification evidence passes. Discord bot accounts use the normal configured-account readiness path. Existing Discord incoming-webhook connections use a separate mode and remain supported.
-
 ## Ownership
 
 Provider console access, app review, callback registration, and the client credentials belong to the operator of the OpenPost instance.
@@ -47,4 +45,4 @@ The provider adapter registry is built once, at startup. Restart through the dep
 
 Removing an app does not revoke credentials at the social network and does not erase existing connected-account tokens. It prevents new OAuth connections and provider operations that require its adapter. Revoke provider-side access in the provider console when that is the intended outcome.
 
-See [Environment Variables](environment-variables.md) for the JSON schema and legacy variables, [Callback URLs](../callback-urls.md) for exact redirect paths, and [Provider Readiness and Launch Gate](../operations/provider-launch-matrix.md) for the separate approval and live-verification requirements.
+See [Environment Variables](environment-variables.md) for the JSON schema and legacy variables and [Callback URLs](../callback-urls.md) for exact redirect paths.

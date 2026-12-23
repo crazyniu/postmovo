@@ -11,7 +11,6 @@ import (
 	"github.com/openpost/backend/internal/jobregistry"
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/services/publisher"
-	"github.com/openpost/backend/internal/telemetry"
 	"github.com/stretchr/testify/require"
 	"github.com/uptrace/bun"
 )
@@ -207,8 +206,7 @@ func TestTerminalPublishFailureEffectsRequireTheCurrentLease(t *testing.T) {
 
 	db := createTestDB(t)
 	now := time.Now().UTC()
-	recorder := &telemetry.MemoryRecorder{}
-	worker := NewWorker(db, "worker-terminal", time.Second, Services{Telemetry: recorder, Storage: stubStorage{}})
+	worker := NewWorker(db, "worker-terminal", time.Second, Services{Storage: stubStorage{}})
 	marker := &recordingPublishMarker{}
 	worker.terminalPublishMarker = marker
 	insert := func(id string, generation int64) *models.Job {
@@ -226,14 +224,12 @@ func TestTerminalPublishFailureEffectsRequireTheCurrentLease(t *testing.T) {
 	stale.LeaseGeneration = 1 // this worker's lease was reclaimed
 	worker.finishFailedJob(t.Context(), stale, errors.New("provider exploded"))
 	require.Empty(t, marker.marked, "a stale worker must not mark the publication")
-	require.Empty(t, recorder.Exceptions, "a stale worker must not report the terminal failure")
 	require.NoError(t, db.NewSelect().Model(stale).WherePK().Scan(t.Context()))
 	require.Equal(t, jobStatusProcessing, stale.Status)
 
 	owned := insert("terminal-owned-lease", 1)
 	worker.finishFailedJob(t.Context(), owned, errors.New("provider exploded"))
 	require.Equal(t, []string{jobregistry.TypePublishPublication + ` {"publication_id":"publication-1"}`}, marker.marked)
-	require.Len(t, recorder.Exceptions, 1)
 	require.NoError(t, db.NewSelect().Model(owned).WherePK().Scan(t.Context()))
 	require.Equal(t, jobStatusFailed, owned.Status)
 }

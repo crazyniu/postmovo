@@ -6,7 +6,6 @@ import { documentationTelemetryPath } from "@openpost/social-images";
 import {
   captureTelemetryPageView,
   getTelemetryPreference,
-  installGlobalErrorCapture,
   setTelemetryPreference,
   subscribeTelemetryPreference,
   telemetryConsentCopy,
@@ -19,7 +18,6 @@ export function Telemetry() {
   const pathname = usePathname();
   useEffect(() => {
     void configurePublicSiteTelemetry("docs");
-    return installGlobalErrorCapture();
   }, []);
   useEffect(() => {
     captureTelemetryPageView(documentationTelemetryPath(pathname));

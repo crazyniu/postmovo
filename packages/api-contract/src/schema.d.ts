@@ -1969,87 +1969,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/diagnostics/config": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get maintainer diagnostics reporting settings
-         * @deprecated
-         * @description Deprecated: read GET /diagnostics/public-config, which returns the same switch without authentication. Whether this instance sends privacy-limited diagnostic reports to PostMovo. No receiver URL, token, or installation identifier is exposed.
-         */
-        get: operations["get-diagnostics-config"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/diagnostics/ingest": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Ingest a cross-instance diagnostic report
-         * @description Public receiver for privacy-limited diagnostic reports sent by PostMovo instances. Strictly validated and quota-limited; accepted reports are forwarded to the maintainer channel.
-         */
-        post: operations["ingest-diagnostics"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/diagnostics/public-config": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get maintainer diagnostics reporting switch
-         * @description Whether this instance sends privacy-limited diagnostic reports to PostMovo. Browser reports always go through their own instance.
-         */
-        get: operations["get-diagnostics-public-config"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/diagnostics/report": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Submit a sanitized diagnostic report to this instance
-         * @description Only the allowlisted diagnostic envelope is accepted. User content, credentials, and request bodies are rejected during validation.
-         */
-        post: operations["submit-diagnostics"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/engagement": {
         parameters: {
             query?: never;
@@ -2336,43 +2255,6 @@ export interface paths {
          * @description Lists the feature areas the app hides. Only the instance admin can use their API.
          */
         get: operations["get-feature-visibility"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/feedback": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Queue a user-approved feedback report
-         * @description Only the message and optional screenshot and diagnostics selected by the user are queued.
-         */
-        post: operations["submit-feedback"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/feedback/config": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get feedback privacy and destination settings */
-        get: operations["get-feedback-config"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5190,8 +5072,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get browser telemetry configuration
-         * @description Returns only the browser-safe project token and ingestion hosts. Self-hosted telemetry is disabled unless the operator enables it.
+         * Get browser analytics configuration
+         * @description Returns the Google Analytics measurement ID for the app's public pages. Without one the browser loads no analytics.
          */
         get: operations["get-telemetry-config"];
         put?: never;
@@ -7059,30 +6941,6 @@ export interface components {
             /** @description Workspace ID */
             workspace_id: string;
         };
-        BrowserConfig: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/BrowserConfig.json
-             */
-            readonly $schema?: string;
-            /** @description PostHog browser ingestion endpoint or proxy */
-            api_host?: string;
-            /** @description Configured PostMovo edition */
-            edition: string;
-            /** @description Whether browser telemetry is enabled for this PostMovo instance */
-            enabled: boolean;
-            /** @description Deployment environment attached to telemetry */
-            environment: string;
-            /** @description Browser-safe PostHog project token */
-            project_token?: string;
-            /** @description Running PostMovo source revision */
-            revision: string;
-            /** @description PostHog user interface host used for generated links */
-            ui_host?: string;
-            /** @description Running PostMovo version */
-            version: string;
-        };
         Build: {
             /**
              * Format: uri
@@ -7336,11 +7194,6 @@ export interface components {
             readonly $schema?: string;
             /** @description The code from the referral link the person signed up through */
             code: string;
-        };
-        ClientError: {
-            message: string;
-            name: string;
-            timestamp: string;
         };
         CommentActionOutputBody: {
             /**
@@ -8400,31 +8253,6 @@ export interface components {
             /** @description Workspace ID */
             workspace_id: string;
         };
-        Diagnostics: {
-            browser: string;
-            component?: string;
-            errors: components["schemas"]["ClientError"][] | null;
-            failed_requests: components["schemas"]["FailedAPIRequest"][] | null;
-            navigation: string[] | null;
-            route_path: string;
-            viewport: components["schemas"]["Viewport"];
-        };
-        DiagnosticsFrame: {
-            /**
-             * Format: int64
-             * @description Source column, when available
-             */
-            column?: number;
-            /** @description Function name */
-            function: string;
-            /**
-             * Format: int64
-             * @description Source line
-             */
-            line: number;
-            /** @description Normalized module path and file, never a URL or domain */
-            module: string;
-        };
         DirectMediaUploadTarget: {
             /** @description Upload URL expiration time */
             expires_at: string;
@@ -8848,15 +8676,6 @@ export interface components {
             live_certification: string;
             local_test: string;
             policy: string;
-        };
-        FailedAPIRequest: {
-            /** Format: int64 */
-            duration_ms: number;
-            method: string;
-            path: string;
-            /** Format: int64 */
-            status: number;
-            timestamp: string;
         };
         FailureDismissalOutputBody: {
             /**
@@ -9340,80 +9159,6 @@ export interface components {
             readonly $schema?: string;
             /** Format: int64 */
             unread_comments: number;
-        };
-        IngestDiagnosticsInputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/IngestDiagnosticsInputBody.json
-             */
-            readonly $schema?: string;
-            /**
-             * Format: int64
-             * @description Attempt count, when relevant
-             */
-            attempt_count?: number;
-            /** @description Normalized database driver */
-            db_driver?: string;
-            /** @description Normalized error code from the diagnostics catalog */
-            error_code: string;
-            /**
-             * @description Allowlisted error type, never message text
-             * @enum {string}
-             */
-            error_kind?: "deadline_exceeded" | "canceled" | "not_found" | "permission_denied" | "connection_refused" | "connection_reset" | "unexpected_eof" | "dns_error" | "network_timeout" | "runtime_error" | "type_error" | "reference_error" | "range_error" | "syntax_error" | "quota_exceeded" | "security_error" | "not_supported" | "invalid_state" | "abort_error" | "network_error";
-            /** @description RFC3339 first observation, when known */
-            first_seen?: string;
-            /** @description Sanitized stack frames without domains or local paths */
-            frames?: components["schemas"]["DiagnosticsFrame"][] | null;
-            /**
-             * @description HTTP request method, when relevant
-             * @enum {string}
-             */
-            http_method?: "GET" | "HEAD" | "POST" | "PUT" | "PATCH" | "DELETE" | "OPTIONS" | "CONNECT" | "TRACE";
-            /**
-             * Format: int64
-             * @description HTTP status, when relevant
-             */
-            http_status?: number;
-            /** @description Random installation ID generated by the sending instance */
-            installation_id: string;
-            /** @description RFC3339 last observation, when known */
-            last_seen?: string;
-            /**
-             * Format: int64
-             * @description Aggregated occurrence count
-             */
-            occurrence_count?: number;
-            /** @description Route template, job type, or operation name */
-            operation: string;
-            /** @description First-party platform, when relevant */
-            provider?: string;
-            /**
-             * Format: int64
-             * @description Retry count, when relevant
-             */
-            retry_count?: number;
-            /** @description PostMovo source revision reported by the sending instance */
-            revision: string;
-            /** @description Normalized media storage driver */
-            storage_driver?: string;
-            /**
-             * @description Surface where the failure was observed
-             * @enum {string}
-             */
-            surface: "browser" | "backend" | "worker";
-            /** @description PostMovo release reported by the sending instance */
-            version: string;
-        };
-        IngestDiagnosticsOutputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/IngestDiagnosticsOutputBody.json
-             */
-            readonly $schema?: string;
-            accepted: boolean;
         };
         InitiateOwnershipTransferInputBody: {
             /**
@@ -11745,23 +11490,6 @@ export interface components {
             scheduled: components["schemas"]["Decision"];
             social_account_id: string;
         };
-        PublicConfig: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/PublicConfig.json
-             */
-            readonly $schema?: string;
-            app_version: string;
-            diagnostic_categories: string[] | null;
-            enabled: boolean;
-            /** Format: int64 */
-            max_message_characters: number;
-            /** Format: int64 */
-            max_screenshot_bytes: number;
-            recipient?: string;
-            support_url?: string;
-        };
         PublicationAnglePlan: {
             /**
              * Format: uri
@@ -13452,10 +13180,6 @@ export interface components {
             /** @description YYYY-MM-DD or empty to clear */
             planned_date: string;
         };
-        Screenshot: {
-            data: string;
-            mime_type: string;
-        };
         ScreenshotTemplateConversation: {
             messages: components["schemas"]["ScreenshotTemplateMessage"][];
             name: string;
@@ -14143,17 +13867,6 @@ export interface components {
             /** @description Whether this request recorded the Workspace's first meaningful composition */
             claimed: boolean;
         };
-        Status: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/Status.json
-             */
-            readonly $schema?: string;
-            enabled: boolean;
-            revision: string;
-            version: string;
-        };
         StockMediaProvenance: {
             attribution_text: string;
             creator_name: string;
@@ -14174,92 +13887,6 @@ export interface components {
             provider_url: string;
             video_filters?: string[] | null;
             videos: boolean;
-        };
-        SubmitDiagnosticsInputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/SubmitDiagnosticsInputBody.json
-             */
-            readonly $schema?: string;
-            /**
-             * Format: int64
-             * @description Attempt count, when relevant
-             */
-            attempt_count?: number;
-            /** @description Normalized error code from the diagnostics catalog */
-            error_code: string;
-            /**
-             * @description Allowlisted error type, never message text
-             * @enum {string}
-             */
-            error_kind?: "deadline_exceeded" | "canceled" | "not_found" | "permission_denied" | "connection_refused" | "connection_reset" | "unexpected_eof" | "dns_error" | "network_timeout" | "runtime_error" | "type_error" | "reference_error" | "range_error" | "syntax_error" | "quota_exceeded" | "security_error" | "not_supported" | "invalid_state" | "abort_error" | "network_error";
-            /** @description Sanitized stack frames without domains or local paths */
-            frames?: components["schemas"]["DiagnosticsFrame"][] | null;
-            /**
-             * @description HTTP request method, when relevant
-             * @enum {string}
-             */
-            http_method?: "GET" | "HEAD" | "POST" | "PUT" | "PATCH" | "DELETE" | "OPTIONS" | "CONNECT" | "TRACE";
-            /**
-             * Format: int64
-             * @description HTTP status, when relevant
-             */
-            http_status?: number;
-            /** @description Route template, job type, or operation name */
-            operation: string;
-            /** @description First-party platform, when relevant */
-            provider?: string;
-            /**
-             * Format: int64
-             * @description Retry count, when relevant
-             */
-            retry_count?: number;
-            /**
-             * @description Surface where the failure was observed
-             * @enum {string}
-             */
-            surface: "browser" | "backend" | "worker";
-        };
-        SubmitDiagnosticsOutputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/SubmitDiagnosticsOutputBody.json
-             */
-            readonly $schema?: string;
-            accepted: boolean;
-            enabled: boolean;
-        };
-        SubmitFeedbackInputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/SubmitFeedbackInputBody.json
-             */
-            readonly $schema?: string;
-            /**
-             * @description Report category
-             * @enum {string}
-             */
-            category: "bug" | "idea" | "question";
-            /** @description Optional allowlisted diagnostics */
-            diagnostics?: components["schemas"]["Diagnostics"];
-            /** @description User-written report */
-            message: string;
-            /** @description Optional user-approved PNG or JPEG screenshot */
-            screenshot?: components["schemas"]["Screenshot"];
-        };
-        SubmitFeedbackOutputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/SubmitFeedbackOutputBody.json
-             */
-            readonly $schema?: string;
-            job_id: string;
-            queued: boolean;
-            recipient: string;
         };
         SuggestScheduleInputBody: {
             /**
@@ -14386,6 +14013,16 @@ export interface components {
              * @enum {string}
              */
             state: "waiting" | "connected" | "failed";
+        };
+        TelemetryConfig: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/TelemetryConfig.json
+             */
+            readonly $schema?: string;
+            /** @description Google Analytics measurement ID. Absent when nothing is measured */
+            google_analytics_id?: string;
         };
         Template: {
             animated: boolean;
@@ -15050,14 +14687,6 @@ export interface components {
             code: string;
             /** @description Pending MFA challenge token */
             mfa_token: string;
-        };
-        Viewport: {
-            /** Format: int64 */
-            height: number;
-            /** Format: double */
-            pixel_ratio: number;
-            /** Format: int64 */
-            width: number;
         };
         VisibilityBreakdown: {
             /** @enum {string} */
@@ -23030,202 +22659,6 @@ export interface operations {
             };
         };
     };
-    "get-diagnostics-config": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Status"];
-                };
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
-    "ingest-diagnostics": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["IngestDiagnosticsInputBody"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IngestDiagnosticsOutputBody"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Service Unavailable */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
-    "get-diagnostics-public-config": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Status"];
-                };
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
-    "submit-diagnostics": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SubmitDiagnosticsInputBody"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SubmitDiagnosticsOutputBody"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Request Entity Too Large */
-            413: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
     "list-engagement": {
         parameters: {
             query: {
@@ -24089,113 +23522,6 @@ export interface operations {
             };
             /** @description Internal Server Error */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
-    "submit-feedback": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SubmitFeedbackInputBody"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SubmitFeedbackOutputBody"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Request Entity Too Large */
-            413: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Service Unavailable */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
-    "get-feedback-config": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PublicConfig"];
-                };
-            };
-            /** @description Error */
-            default: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -37478,7 +36804,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BrowserConfig"];
+                    "application/json": components["schemas"]["TelemetryConfig"];
                 };
             };
             /** @description Error */

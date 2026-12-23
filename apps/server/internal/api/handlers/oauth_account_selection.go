@@ -19,7 +19,6 @@ import (
 	"github.com/openpost/backend/internal/platform"
 	account_saver "github.com/openpost/backend/internal/services/account_saver"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
-	"github.com/openpost/backend/internal/telemetry"
 	"github.com/uptrace/bun"
 )
 
@@ -340,7 +339,6 @@ func (h *OAuthHandler) persistAccountSelection(ctx context.Context, userID strin
 		accountIDs[index] = account.ID
 	}
 	firstConnection := accounts[0].ClaimedFirst
-	h.captureDestinationConnected(ctx, userID, pending.WorkspaceID, pending.Platform, len(accounts), firstConnection)
 	if err := h.db.RunInTx(ctx, &sql.TxOptions{}, func(txCtx context.Context, tx bun.Tx) error {
 		if _, err := tx.NewUpdate().Model((*models.OAuthAccountSelection)(nil)).
 			Set("consumed_at = ?", time.Now().UTC()).Where("id = ?", pending.ID).Exec(txCtx); err != nil {
@@ -359,23 +357,6 @@ func (h *OAuthHandler) persistAccountSelection(ctx context.Context, userID strin
 		AccountIDs:        accountIDs,
 		OpenFreshComposer: firstConnection,
 	}}, nil
-}
-
-func (h *OAuthHandler) captureDestinationConnected(
-	ctx context.Context,
-	userID, workspaceID, platformName string,
-	accountCount int,
-	firstConnection bool,
-) {
-	if !firstConnection || h.telemetry == nil {
-		return
-	}
-	if err := h.telemetry.Capture(ctx, telemetry.Event{
-		Name: telemetry.EventDestinationConnected, DistinctID: userID, WorkspaceID: workspaceID,
-		Properties: map[string]any{"platform": platformName, "account_count": accountCount},
-	}); err != nil {
-		log.Printf("Failed to enqueue destination connection telemetry: %v", err)
-	}
 }
 
 func (h *OAuthHandler) reservePendingAccountSelection(ctx context.Context, selectionID string) error {

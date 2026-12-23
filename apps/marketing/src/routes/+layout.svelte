@@ -7,11 +7,7 @@
 	import { ModeWatcher } from 'mode-watcher';
 	import { onMount } from 'svelte';
 	import { afterNavigate, onNavigate } from '$app/navigation';
-	import {
-		captureTelemetryPageView,
-		captureTelemetryEvent,
-		installGlobalErrorCapture
-	} from '@openpost/telemetry';
+	import { captureTelemetryPageView, captureTelemetryEvent } from '@openpost/telemetry';
 	import { configurePublicSiteTelemetry } from '@openpost/telemetry/public-site';
 	import { consentCopy } from './_postmovo/consent';
 	import { messages } from './_postmovo/i18n';
@@ -82,7 +78,6 @@
 
 	onMount(() => {
 		void configurePublicSiteTelemetry('marketing');
-		const removeErrorCapture = installGlobalErrorCapture();
 		const stopCardLight = cardLight();
 		function measureCTA(event: MouseEvent) {
 			if (!(event.target instanceof Element)) return;
@@ -123,7 +118,6 @@
 		}
 		document.addEventListener('click', measureCTA);
 		return () => {
-			removeErrorCapture();
 			stopCardLight();
 			document.removeEventListener('click', measureCTA);
 		};
