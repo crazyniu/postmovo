@@ -25,8 +25,13 @@
 </svg>
 
 <style>
+	/* In the base layer, so that a parent can hide it with a utility class. */
+	@layer base {
+		.postmovo-wordmark {
+			display: inline-block;
+		}
+	}
 	.postmovo-wordmark {
-		display: inline-block;
 		flex: none;
 		width: auto;
 		height: 0.74em;

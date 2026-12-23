@@ -115,7 +115,7 @@ for (const unsupportedPath of [
 const homepage = await readFile(path.join(outputRoot, 'index.html'), 'utf8');
 assert.match(homepage, /<link rel="icon" href="\/favicon\.ico"/);
 assert.match(homepage, /<link rel="icon" type="image\/svg\+xml" href="\/icon\.svg"/);
-assert.match(homepage, /<link rel="apple-touch-icon" href="\/apple-touch-icon\.png"/);
+assert.match(homepage, /<link rel="apple-touch-icon" href="\/apple-touch-icon\.png\?v=2"/);
 const favicon = await readFile(path.join(outputRoot, 'favicon.ico'));
 assert.deepEqual([...favicon.subarray(0, 4)], [0, 0, 1, 0]);
 assert.ok((await readFile(path.join(outputRoot, 'apple-touch-icon.png'))).length > 0);

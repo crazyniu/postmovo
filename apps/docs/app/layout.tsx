@@ -15,7 +15,11 @@ export const metadata: Metadata = {
   title: { template: "%s | PostMovo Docs", default: "PostMovo Docs" },
   description:
     "Connect your accounts, publish your first post, and keep your content moving with PostMovo.",
-  icons: { icon: docsPath("/assets/brand/icon.svg") },
+  // Browsers keep a tab icon for days by its address: raise `v` whenever the drawing changes.
+  icons: {
+    icon: docsPath("/assets/brand/icon.svg?v=2"),
+    apple: docsPath("/assets/brand/apple-touch-icon.png?v=2"),
+  },
   openGraph: {
     siteName: "PostMovo Docs",
     type: "website",

@@ -285,7 +285,11 @@
 			/>
 		</Sidebar.Content>
 	{:else}
-		<Sidebar.Header class="gap-4 px-3 pt-4 pb-3" data-testid="app-sidebar">
+		<!-- Folded, every part keeps one 32px column in the middle of the rail (`pe-1.5`). -->
+		<Sidebar.Header
+			class="gap-4 px-3 pt-4 pb-3 group-data-[collapsible=icon]:pe-1.5"
+			data-testid="app-sidebar"
+		>
 			<!-- The logo alone, its mark on the column of the menu's icons. -->
 			<div class="flex items-center justify-between gap-2 group-data-[collapsible=icon]:flex-col">
 				<a
@@ -314,7 +318,7 @@
 			{#if workspace?.can_edit}
 				<a
 					href={resolve('/')}
-					class="flex h-10 items-center justify-center gap-1.5 rounded-md bg-primary font-semibold text-primary-foreground transition-colors group-data-[collapsible=icon]:size-9 group-data-[collapsible=icon]:self-center hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar focus-visible:outline-none [@media(pointer:coarse)]:h-11"
+					class="flex h-10 items-center justify-center gap-1.5 rounded-md bg-primary font-semibold text-primary-foreground transition-colors group-data-[collapsible=icon]:size-8 hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar focus-visible:outline-none [@media(pointer:coarse)]:h-11"
 					aria-label={m.common_new_post()}
 					data-testid="sidebar-new-post"
 					onclick={startNewPost}
@@ -325,7 +329,7 @@
 			{/if}
 		</Sidebar.Header>
 
-		<Sidebar.Content class="gap-0 overflow-y-auto px-3 pb-3">
+		<Sidebar.Content class="gap-0 overflow-y-auto px-3 pb-3 group-data-[collapsible=icon]:pe-1.5">
 			<Sidebar.Menu class="gap-0.5" data-testid="sidebar-workspace-navigation">
 				{#if !confined}
 					{@const active = pathname === '/home'}
@@ -617,7 +621,7 @@
 		<ChannelUsageCard />
 	{/if}
 	<Sidebar.Footer
-		class="flex-row items-center gap-1 p-3 group-data-[collapsible=icon]:flex-col"
+		class="flex-row items-center gap-1 p-3 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:pe-1.5"
 		data-testid="sidebar-workspace-footer"
 	>
 		<Sidebar.Menu class="min-w-0 flex-1">
