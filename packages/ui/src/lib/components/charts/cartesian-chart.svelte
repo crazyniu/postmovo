@@ -1,7 +1,5 @@
 <script lang="ts" generics="T">
 	import './chart.css';
-	import { createFrameLoop, cssColor, MOTION, readDitherCell, subscribeToTheme } from '@openpost/dither/engine';
-	import type { DitherColor } from '@openpost/dither/engine';
 	import type { Snippet } from 'svelte';
 	import { getUiMessages } from '../../messages.js';
 	import {
@@ -11,8 +9,6 @@
 		layoutPlot,
 		readLabel,
 		readValue,
-		seriesColor,
-		snapToDevice,
 		xLabelIndices,
 		type Accessor,
 		type ChartContext,
@@ -22,156 +18,84 @@
 		type Scale,
 		type ScrubPoint
 	} from './cartesian.js';
-	import { svgId } from './dither-context.svelte.js';
 
 	/**
-	 * The shared frame behind AreaChart, LineChart and BarChart: measuring,
-	 * scales, axes, the hover and keyboard readout, the legend and the
-	 * screen-reader table. Charts pass their marks as snippets of the layout.
-	 * Ported from dithercn's `CartesianChart` (MIT).
+	 * The shared frame behind AreaChart and BarChart: measuring, scales, axes,
+	 * the hover and keyboard readout, the legend and the screen-reader table.
+	 * Charts pass their marks as a snippet of the layout.
 	 */
 	let {
 		data,
 		x,
 		series,
-		colors,
 		scale,
 		layout,
 		height,
-		axes,
-		tooltip,
-		legend,
-		interactive,
-		animate,
-		cell,
 		formatValue,
-		formatTick = formatValue,
-		readout,
-		swatch,
-		scrub: scrubKind,
 		pointsAt,
-		activeMarks,
-		summary,
 		marks,
-		ariaLabel,
-		class: className = ''
+		ariaLabel
 	}: {
 		data: readonly T[];
 		x: Accessor<T, string | number>;
 		series: NonEmpty<ChartSeries<T>>;
-		colors: readonly DitherColor[] | undefined;
 		scale: Scale;
+		/** `point`: marks on the ticks, read with a line. `band`: marks between them, read with a column. */
 		layout: 'point' | 'band';
 		height: number;
-		axes: boolean;
-		tooltip: boolean;
-		legend: boolean;
-		interactive: boolean;
-		animate: boolean;
-		cell?: number | undefined;
 		formatValue: (value: number) => string;
-		formatTick?: (value: number) => string;
-		readout?: ((datum: T) => readonly ReadoutRow[]) | undefined;
-		swatch: Snippet<[number, DitherColor]>;
-		scrub: 'line' | 'column';
 		pointsAt: (index: number, context: ChartContext) => readonly ScrubPoint[];
-		activeMarks?: Snippet<[number, ChartContext]> | undefined;
-		summary: string;
 		marks: Snippet<[ChartContext]>;
-		ariaLabel?: string | undefined;
-		class?: string;
+		ariaLabel: string;
 	} = $props();
 
 	const messages = getUiMessages();
-	const propsId = $props.id();
-	const uid = svgId(propsId);
+	const uid = $props.id();
 	const READOUT_GAP = 12;
 
 	let root: HTMLDivElement;
 	let readoutEl = $state<HTMLDivElement>();
-	let measured = $state<{ width: number; baseCell: number; dpr: number } | null>(null);
-	let reveal = $state(1);
+	let width = $state(0);
 	let hoveredSeries = $state<number | null>(null);
 	let lockedSeries = $state<number | null>(null);
 	let scrub = $state<{ index: number; glide: boolean; visible: boolean } | null>(null);
 
 	$effect(() => {
-		const read = (width: number) => {
-			measured = { baseCell: readDitherCell(root), dpr: window.devicePixelRatio || 1, width };
-		};
 		const observer = new ResizeObserver(([entry]) => {
-			if (entry) read(Math.floor(entry.contentRect.width));
+			if (entry) width = Math.floor(entry.contentRect.width);
 		});
 		observer.observe(root);
-		const unsubscribe = subscribeToTheme(() => read(measured?.width ?? root.clientWidth));
-		return () => {
-			observer.disconnect();
-			unsubscribe();
-		};
-	});
-
-	// Entrance: 0 → 1 in whole dither steps once on screen; instant without motion.
-	$effect(() => {
-		if (!animate) {
-			reveal = 1;
-			return;
-		}
-		reveal = 0;
-		const duration = (MOTION.slow + MOTION.base) / 1000;
-		let loop: ReturnType<typeof createFrameLoop> | undefined;
-		loop = createFrameLoop(
-			(time) => {
-				const linear = Math.min(1, time / duration);
-				reveal = Math.round((1 - (1 - linear) ** 3) * 16) / 16;
-				// Settled: hold the last frame instead of drawing forever.
-				if (reveal >= 1) loop?.update({ enabled: false, stillTime: duration });
-			},
-			{ stillTime: duration, target: root }
-		);
-		return () => loop?.destroy();
+		return () => observer.disconnect();
 	});
 
 	const count = $derived(data.length);
-	const width = $derived(measured?.width ?? 0);
 	const frame = $derived(
-		layoutPlot({ axes, count, formatTick, height, layout, scale, width })
+		layoutPlot({ count, formatTick: formatValue, height, layout, scale, width })
 	);
-	const focus = $derived(interactive ? (hoveredSeries ?? lockedSeries) : null);
+	const focus = $derived(hoveredSeries ?? lockedSeries);
 	const scrubbing = $derived(scrub?.visible === true);
-	const colorOf = (index: number) => seriesColor(series[index]?.color, index, colors);
-
 	const context = $derived<ChartContext | null>(
-		measured === null
+		width === 0
 			? null
 			: {
-					animate,
 					band: frame.band,
-					cell: snapToDevice(cell ?? measured.baseCell, measured.dpr),
-					colorOf,
-					focus,
-					height,
 					opacityOf: (index) => (focus === null || focus === index ? 1 : DIMMED),
 					plot: frame.plot,
-					reveal,
 					scrubbing,
-					uid,
-					width,
 					xAt: frame.xAt,
 					yAt: frame.yAt
 				}
 	);
 
 	const rowsFor = (datum: T): readonly ReadoutRow[] =>
-		readout?.(datum) ??
-		series.map((entry, index) => ({
-			color: colorOf(index),
+		series.map((entry) => ({
+			color: entry.color,
 			label: entry.label,
 			value: formatValue(readValue(datum, entry.value))
 		}));
 	const tableRows = $derived(
 		data.map((datum) => ({ label: readLabel(datum, x), values: rowsFor(datum) }))
 	);
-	const labels = $derived(series.map((entry) => entry.label));
 
 	const view = $derived.by(() => {
 		const glide = String(scrub?.glide ?? false);
@@ -187,7 +111,6 @@
 			points
 		};
 	});
-	const showReadout = $derived(interactive && tooltip && scrubbing);
 	// Measure x labels in the font they render with, so spacing holds for any theme font and size.
 	let labelProbe = $state<SVGTextElement>();
 	let measureLabel = $state<(label: string) => number>(estimateLabelWidth);
@@ -204,10 +127,8 @@
 		};
 		read();
 		void document.fonts?.ready.then(read);
-		const unsubscribe = subscribeToTheme(read);
 		return () => {
 			active = false;
-			unsubscribe();
 		};
 	});
 	const xShown = $derived(
@@ -226,7 +147,7 @@
 	// Sit the readout above the highest marker, or beside the crosshair when there is no room.
 	$effect(() => {
 		const el = readoutEl;
-		if (!el || !showReadout) return;
+		if (!el || !scrubbing) return;
 		const anchor = { top: frame.plot.top, width, x: view.activeX, y: view.anchorY };
 		const { offsetWidth: w, offsetHeight: h } = el;
 		const above = anchor.y - h - READOUT_GAP;
@@ -301,71 +222,66 @@
 	$effect(() => () => cancelAnimationFrame(pointerFrame));
 </script>
 
-<div class="cartesian {className}">
-	<!-- svelte-ignore a11y_no_noninteractive_tabindex (an interactive chart is a focusable group with arrow-key scrubbing) -->
+<div class="cartesian">
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions (a chart is a focusable group with arrow-key scrubbing) -->
 	<div
 		bind:this={root}
 		class="cartesian-root"
 		style:height="{height}px"
-		role={interactive ? 'group' : 'img'}
-		aria-label={ariaLabel ?? summary}
-		aria-roledescription={interactive ? 'chart' : undefined}
-		aria-describedby={interactive ? `${uid}-keys` : undefined}
-		tabindex={interactive && count > 0 ? 0 : undefined}
-		onpointermove={interactive ? onpointermove : undefined}
-		onpointerleave={interactive ? onpointerleave : undefined}
-		onkeydown={interactive ? onkeydown : undefined}
-		onfocus={interactive ? onfocus : undefined}
-		onblur={interactive ? hide : undefined}
+		role="group"
+		aria-label={ariaLabel}
+		aria-roledescription="chart"
+		aria-describedby="{uid}-keys"
+		tabindex={count > 0 ? 0 : undefined}
+		{onpointermove}
+		{onpointerleave}
+		{onkeydown}
+		{onfocus}
+		onblur={hide}
 	>
 		{#if context}
 			<svg aria-hidden="true" {width} {height} viewBox="0 0 {width} {height}" class="cartesian-svg">
-				{#if axes}
-					<g>
-						<text bind:this={labelProbe} class="tick" visibility="hidden"></text>
-						{#each scale.ticks as tick, index (tick)}
-							<line
-								x1={frame.plot.left}
-								x2={frame.plot.right}
-								y1={Math.round(frame.yAt(tick)) + 0.5}
-								y2={Math.round(frame.yAt(tick)) + 0.5}
-								class="grid"
-								stroke-width="1"
-								shape-rendering="crispEdges"
-							/>
-							<text x={frame.plot.left - 10} y={frame.yAt(tick)} dy="0.32em" text-anchor="end" class="tick"
-								>{frame.tickLabels[index]}</text
+				<g>
+					<text bind:this={labelProbe} class="tick" visibility="hidden"></text>
+					{#each scale.ticks as tick, index (tick)}
+						<line
+							x1={frame.plot.left}
+							x2={frame.plot.right}
+							y1={Math.round(frame.yAt(tick)) + 0.5}
+							y2={Math.round(frame.yAt(tick)) + 0.5}
+							class="grid"
+							stroke-width="1"
+							shape-rendering="crispEdges"
+						/>
+						<text x={frame.plot.left - 10} y={frame.yAt(tick)} dy="0.32em" text-anchor="end" class="tick"
+							>{frame.tickLabels[index]}</text
+						>
+					{/each}
+					{#each data as datum, index (index)}
+						{#if xShown.has(index)}
+							<text
+								x={frame.xAt(index)}
+								y={height - 6}
+								text-anchor={labelAnchor(layout, index, count, frame.band, measureLabel(readLabel(datum, x)))}
+								class="tick">{readLabel(datum, x)}</text
 							>
-						{/each}
-						{#each data as datum, index (index)}
-							{#if xShown.has(index)}
-								<text
-									x={frame.xAt(index)}
-									y={height - 6}
-									text-anchor={labelAnchor(layout, index, count, frame.band, measureLabel(readLabel(datum, x)))}
-									class="tick">{readLabel(datum, x)}</text
-								>
-							{/if}
-						{/each}
-					</g>
-				{/if}
-				{#if interactive && scrubKind === 'column'}
+						{/if}
+					{/each}
+				</g>
+				{#if layout === 'band'}
 					<rect
 						data-glide={view.glide}
 						x={-frame.band / 2}
 						y={frame.plot.top}
 						width={frame.band}
 						height={frame.plot.bottom - frame.plot.top}
-						class="column dither-glide"
+						class="column chart-glide"
 						style:opacity={scrubbing ? 1 : 0}
 						style:transform="translateX({view.activeX}px)"
 					/>
 				{/if}
 				{@render marks(context)}
-				{#if scrubbing && scrub && activeMarks}
-					{@render activeMarks(scrub.index, context)}
-				{/if}
-				{#if interactive && scrubKind === 'line'}
+				{#if layout === 'point'}
 					<g aria-hidden="true">
 						<line
 							data-glide={view.glide}
@@ -373,21 +289,21 @@
 							x2="0.5"
 							y1={frame.plot.top}
 							y2={frame.plot.bottom}
-							class="crosshair dither-glide"
+							class="crosshair chart-glide"
 							stroke-width="1"
 							stroke-dasharray="2 3"
 							style:opacity={scrubbing ? 1 : 0}
 							style:transform="translateX({Math.round(view.activeX)}px)"
 						/>
-						{#each labels as label, index (label)}
+						{#each series as entry, index (entry.label)}
 							{@const point = view.points.find((candidate) => candidate.seriesIndex === index)}
 							<circle
 								data-glide={view.glide}
 								r="4"
-								fill={cssColor(colorOf(index))}
-								stroke="var(--dither-paper)"
+								fill={entry.color}
+								stroke="var(--background)"
 								stroke-width="2"
-								class="dither-glide"
+								class="chart-glide"
 								style:opacity={point === undefined || !scrubbing ? 0 : context.opacityOf(index)}
 								style:transform="translate({view.activeX}px, {point?.y ?? view.anchorY}px)"
 							/>
@@ -396,73 +312,59 @@
 				{/if}
 			</svg>
 		{/if}
-		{#if interactive && tooltip}
-			<div
-				bind:this={readoutEl}
-				aria-hidden="true"
-				data-glide={view.glide}
-				data-slot="chart-readout"
-				class="dither-readout dither-glide"
-				style:opacity={showReadout ? 1 : 0}
-			>
-				{#if view.activeRow}
-					<div class="dither-readout-label">{view.activeRow.label}</div>
-					<div class="dither-readout-rows">
-						{#each view.activeRow.values as value, index (value.label)}
-							<div class="dither-readout-row" class:dim={focus !== null && focus !== index}>
-								<span class="dither-swatch" style:background={cssColor(value.color)}></span>
-								<span class="dither-readout-name">{value.label}</span>
-								<span class="dither-readout-value">{value.value}</span>
-							</div>
-						{/each}
-					</div>
-				{/if}
-			</div>
-		{/if}
-	</div>
-	{#if legend}
 		<div
-			class="legend"
-			role={interactive ? 'group' : undefined}
-			aria-label={interactive ? messages.chart_series() : undefined}
-			aria-hidden={interactive ? undefined : 'true'}
+			bind:this={readoutEl}
+			aria-hidden="true"
+			data-glide={view.glide}
+			data-slot="chart-readout"
+			class="chart-readout chart-glide"
+			style:opacity={scrubbing ? 1 : 0}
 		>
-			{#each labels as label, index (label)}
-				{#if interactive}
-					<button
-						type="button"
-						class="dither-legend-item interactive"
-						class:dim={focus !== null && focus !== index}
-						aria-pressed={lockedSeries === index}
-						aria-label={messages.chart_spotlight(label)}
-						onpointerenter={() => (hoveredSeries = index)}
-						onpointerleave={() => (hoveredSeries = null)}
-						onfocus={() => (hoveredSeries = index)}
-						onblur={() => (hoveredSeries = null)}
-						onclick={() => (lockedSeries = lockedSeries === index ? null : index)}
-						onkeydown={(event) => {
-							if (event.key === 'Escape') lockedSeries = null;
-						}}>{@render swatch(index, colorOf(index))}{label}</button
-					>
-				{:else}
-					<span class="dither-legend-item" class:dim={focus !== null && focus !== index}
-						>{@render swatch(index, colorOf(index))}{label}</span
-					>
-				{/if}
+			{#if view.activeRow}
+				<div class="chart-readout-label">{view.activeRow.label}</div>
+				<div class="chart-readout-rows">
+					{#each view.activeRow.values as value, index (value.label)}
+						<div class="chart-readout-row" class:dim={focus !== null && focus !== index}>
+							<span class="chart-swatch" style:background={value.color}></span>
+							<span class="chart-readout-name">{value.label}</span>
+							<span class="chart-readout-value">{value.value}</span>
+						</div>
+					{/each}
+				</div>
+			{/if}
+		</div>
+	</div>
+	{#if series.length > 1}
+		<div class="legend" role="group" aria-label={messages.chart_series()}>
+			{#each series as entry, index (entry.label)}
+				<button
+					type="button"
+					class="chart-legend-item"
+					class:dim={focus !== null && focus !== index}
+					aria-pressed={lockedSeries === index}
+					aria-label={messages.chart_spotlight(entry.label)}
+					onpointerenter={() => (hoveredSeries = index)}
+					onpointerleave={() => (hoveredSeries = null)}
+					onfocus={() => (hoveredSeries = index)}
+					onblur={() => (hoveredSeries = null)}
+					onclick={() => (lockedSeries = lockedSeries === index ? null : index)}
+					onkeydown={(event) => {
+						if (event.key === 'Escape') lockedSeries = null;
+					}}
+					><span class="chart-swatch" style:background={entry.color}></span>{entry.label}</button
+				>
 			{/each}
 		</div>
 	{/if}
-	{#if interactive}
-		<p id="{uid}-keys" class="dither-sr-only">{messages.chart_keyboard_help()}</p>
-		<div aria-live="polite" aria-atomic="true" class="dither-sr-only">
-			{scrubbing && view.activeRow
-				? `${view.activeRow.label}: ${view.activeRow.values.map((value) => `${value.label} ${value.value}`).join(', ')}`
-				: ''}
-		</div>
-	{/if}
-	<div class="dither-sr-only">
+	<p id="{uid}-keys" class="chart-sr-only">{messages.chart_keyboard_help()}</p>
+	<div aria-live="polite" aria-atomic="true" class="chart-sr-only">
+		{scrubbing && view.activeRow
+			? `${view.activeRow.label}: ${view.activeRow.values.map((value) => `${value.label} ${value.value}`).join(', ')}`
+			: ''}
+	</div>
+	<div class="chart-sr-only">
 		<table>
-			<caption>{summary}</caption>
+			<caption>{ariaLabel}</caption>
 			<thead>
 				<tr>
 					<th scope="col">{messages.chart_category()}</th>
@@ -507,8 +409,8 @@
 	.tick {
 		direction: ltr;
 		fill: var(--muted-foreground);
-		font-family: var(--dither-chart-font, var(--font-mono, ui-monospace, monospace));
-		font-size: var(--dither-chart-label-size, 10px);
+		font-family: var(--theme-font-sans);
+		font-size: 0.8125rem;
 		font-variant-numeric: tabular-nums;
 	}
 	.column {

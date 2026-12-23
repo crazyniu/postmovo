@@ -1,4 +1,4 @@
-import { THEME_DITHER_BUTTON_OPACITY, type ThemeSchemeManifest } from "./contracts.js";
+import type { ThemeSchemeManifest } from "./contracts.js";
 
 interface ThemeCssVariables {
   [variable: `--${string}`]: string;
@@ -124,7 +124,6 @@ export function themeSchemeToCssVariables(manifest: ThemeSchemeManifest): ThemeC
   const { colors, typography, spacing, shape, elevation, motion, shell, protectedEditor } =
     manifest;
   return {
-    "--dither-button-opacity": String(THEME_DITHER_BUTTON_OPACITY),
     "--background": colors.canvas,
     "--foreground": colors.ink,
     "--card": colors.surface,

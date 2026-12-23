@@ -38,9 +38,6 @@
       "dependsOn": ["^check"],
       "outputs": []
     },
-    "@openpost/dither#build": {
-      "outputs": ["dist/**"]
-    },
     "@openpost/ui#build": {
       "dependsOn": ["^build"],
       "outputs": ["dist/**"]

@@ -18,7 +18,7 @@ One calm look for everyone: flat surfaces, cool neutrals, Inter, and the brand p
 - **Type**: Inter. 14px for controls and text, 13px the smallest. Page titles 20px. Sentence case, no spaced capitals. Monospace only for IDs, tokens and code.
 - **Shape**: corners 6, 8 and 10px. Separate with space and one thin line; no card inside a card. Shadows only on menus and dialogs.
 - **Motion**: 160 to 240ms, ease-out, none when the reader asks for reduced motion. Nothing moves while idle, and a hovered box never shifts.
-- **Texture**: none, except the dither pattern inside charts.
+- **Texture**: none. Charts are solid fills too.
 - **Touch**: targets of 44px on touch screens, visible focus everywhere, no text below 4.5:1 contrast.
 
 ## Building blocks

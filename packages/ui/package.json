@@ -20,10 +20,10 @@
       "svelte": "./dist/components/telemetry-consent.svelte",
       "default": "./dist/components/telemetry-consent.svelte"
     },
-    "./components/dither": {
-      "types": "./dist/components/dither/index.d.ts",
-      "svelte": "./dist/components/dither/index.js",
-      "default": "./dist/components/dither/index.js"
+    "./components/charts": {
+      "types": "./dist/components/charts/index.d.ts",
+      "svelte": "./dist/components/charts/index.js",
+      "default": "./dist/components/charts/index.js"
     },
     "./style.css": "./dist/style.css",
     "./*": {
@@ -185,11 +185,9 @@
     "prepack": "bun run build"
   },
   "dependencies": {
-    "@asamuzakjp/css-color": "3.2.0",
     "@floating-ui/dom": "1.8.0",
     "@internationalized/date": "^3.12.4",
     "@lucide/svelte": "^0.577.0",
-    "@openpost/dither": "0.1.0",
     "@openpost/platform-text": "workspace:*",
     "@tiptap/core": "3.32.2",
     "@tiptap/extension-document": "3.32.2",

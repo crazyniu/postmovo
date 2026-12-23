@@ -109,11 +109,7 @@ if (node.problem) warn(node.problem);
 else pass(`Node.js ${node.version} at ${node.executable}.`);
 checkWorktree();
 
-const workspace = [
-  "node_modules/.bin/turbo",
-  "packages/dither/dist/index.js",
-  "packages/ui/dist/index.js",
-];
+const workspace = ["node_modules/.bin/turbo", "packages/ui/dist/index.js"];
 if (!workspace.every(existsSync))
   warn(`Workspace dependencies are missing or incomplete. Run ${setup}.`);
 else if (!scope) await checkBrowser();

@@ -1,7 +1,7 @@
 <!-- Trend and breakdowns for one link, one post or the whole Workspace. -->
 <script lang="ts">
 	import { downloadBlob } from '#lib/download-blob.ts';
-	import { AreaChart, BarChart } from '@openpost/ui/components/dither';
+	import { AreaChart, BarChart } from '@openpost/ui/components/charts';
 	import { Button } from '@openpost/ui/components/button';
 	import { Skeleton } from '@openpost/ui/components/skeleton';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
@@ -150,7 +150,7 @@
 				<AreaChart
 					data={report.daily}
 					x={(item) => formatDay(item.day)}
-					series={[{ label: m.common_clicks(), value: 'clicks', color: 'ink' }]}
+					series={[{ label: m.common_clicks(), value: 'clicks', color: 'var(--chart-1)' }]}
 					height={192}
 					format={formatClicks}
 					locale={getLocaleTag()}
@@ -160,8 +160,7 @@
 				<BarChart
 					data={report.daily}
 					x={(item) => formatDay(item.day)}
-					series={[{ label: m.common_clicks(), value: 'clicks', color: 'ink' }]}
-					highlight="none"
+					series={[{ label: m.common_clicks(), value: 'clicks', color: 'var(--chart-1)' }]}
 					height={192}
 					format={formatClicks}
 					locale={getLocaleTag()}

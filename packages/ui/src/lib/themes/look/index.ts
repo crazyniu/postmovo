@@ -112,9 +112,7 @@ export const LOOK_ATTRIBUTES: Readonly<Record<`data-theme-${string}`, string>> =
   "data-theme-checkbox": "solid",
   "data-theme-radio": "solid",
   "data-theme-toolbar": "flat",
-  "data-theme-pagination": "quiet",
   "data-theme-empty-state": "plain",
   "data-theme-loading-state": "skeleton",
   "data-theme-editor-chrome": "neutral",
-  "data-theme-decoration": "none",
 };

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { BarChart } from '@openpost/ui/components/dither';
+	import { BarChart } from '@openpost/ui/components/charts';
 	import { Button } from '@openpost/ui/components/button';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import SectionHeading from '#lib/components/section-heading.svelte';
@@ -57,8 +57,7 @@
 		<BarChart
 			data={hourly}
 			x="label"
-			series={[{ label: m.common_clicks(), value: 'clicks', color: 'ink' }]}
-			highlight="none"
+			series={[{ label: m.common_clicks(), value: 'clicks', color: 'var(--chart-1)' }]}
 			height={154}
 			format={formatClicks}
 			locale={getLocaleTag()}
