@@ -442,7 +442,11 @@ export function createAuthStore(dependencyOverrides: Partial<AuthStoreDependenci
 				if (!authActionIsCurrent(actionGeneration)) return { success: false };
 				return {
 					success: false,
-					error: authFailureMessage(e, m.auth_verify_email_invalid(), m.auth_verify_email_invalid())
+					// A wrong code answers 400; the message already says so.
+					error:
+						e instanceof ApiProblem && e.status === 400
+							? m.auth_verify_email_invalid()
+							: authFailureMessage(e, m.auth_verify_email_invalid(), m.auth_verify_email_invalid())
 				};
 			} finally {
 				releaseAction();

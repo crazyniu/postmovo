@@ -25,6 +25,8 @@ Set these on the Worker with `wrangler secret bulk`. Every variable or secret na
 
 `OPENPOST_DATABASE_URL`, `OPENPOST_JWT_SECRET`, `OPENPOST_ENCRYPTION_KEY`, `OPENPOST_S3_ACCESS_KEY_ID`, `OPENPOST_S3_SECRET_ACCESS_KEY`, `OPENPOST_AUTH_SUPABASE_URL`, `OPENPOST_AUTH_SUPABASE_PUBLISHABLE_KEY`, `OPENPOST_PROVIDER_APPS`
 
+Mail goes out through Cloudflare Email Sending for `postmovo.com`: `OPENPOST_EMAIL_PROVIDER=cloudflare`, `OPENPOST_EMAIL_FROM`, `OPENPOST_CLOUDFLARE_EMAIL_ACCOUNT_ID`, `OPENPOST_CLOUDFLARE_EMAIL_API_TOKEN` (an account token that can only send mail) and `OPENPOST_EMAIL_VERIFICATION_REQUIRED=true`. Change the first four together: the server refuses to start with only some of them.
+
 A changed variable or secret starts a new Worker version. The Worker compares its settings with those the running server started with once a minute and restarts the server when they differ, so a new value works within about two minutes.
 
 Keep `OPENPOST_ENCRYPTION_KEY` when moving data: stored channel tokens cannot be read without it.

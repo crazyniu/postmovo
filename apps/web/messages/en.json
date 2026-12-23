@@ -1717,7 +1717,7 @@
 	"settings_invitation_details": "{role} · expires {date}",
 	"settings_invitation_delivery_created": "Email delivery created",
 	"settings_invitation_delivery_queued": "Email queued",
-	"settings_invitation_delivery_sent": "Email accepted by the provider",
+	"settings_invitation_delivery_sent": "Email sent",
 	"settings_invitation_delivery_delivered": "Email delivery confirmed",
 	"settings_invitation_delivery_failed": "Email delivery failed",
 	"settings_invitation_delivery_unavailable": "No email was sent",
