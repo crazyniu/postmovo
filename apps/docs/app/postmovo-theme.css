@@ -29,6 +29,12 @@
   --ring: var(--pm-accent);
   --action-focal: var(--pm-accent);
   --action-focal-foreground: #14051f;
+  --action-primary: var(--pm-fg);
+  --action-primary-hover: #e5e5e5;
+  --action-primary-active: #d4d4d4;
+  --action-primary-foreground: #0a0a0a;
+  --action-link: var(--pm-link);
+  --action-link-hover: var(--pm-accent);
   --selection: #1c1c1c;
   --selection-foreground: var(--pm-fg);
   color-scheme: dark;
@@ -49,6 +55,12 @@ body {
 
 :is(code, kbd, pre) {
   font-family: "Geist Mono Variable", ui-monospace, monospace;
+}
+
+/* The primary action is the website's white pill. */
+[data-static-action] {
+  padding-inline: 1.375rem;
+  border-radius: 999px;
 }
 
 /* Sidebar ------------------------------------------------------------------------------- */

@@ -6,11 +6,11 @@ export type CardProps = {
   href: string;
   title: string;
   description?: string;
-  /** A feature mark from `/docs/assets/brand/features/`, or a client logo. */
+  /** A client or network logo. */
   mark?: string;
   /** Inverts a single-color black logo in dark mode. */
   monochrome?: boolean;
-  /** A Lucide icon name, used when no feature mark fits. */
+  /** A Lucide icon name, for everything that is not a logo. */
   icon?: string;
   /** A light thumbnail from `/docs/assets/screenshots/`; pair it with `darkImage`. */
   image?: string;

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-/** Numbered task steps on a dithered rail. Each `Step` is one action. */
+/** Numbered task steps on a rail. Each `Step` is one action. */
 export function Steps({ children }: { children: ReactNode }) {
   return <ol className="op-steps">{children}</ol>;
 }

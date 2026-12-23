@@ -44,7 +44,7 @@ All components are available in every page without an import, and `scripts/gener
 
 ### Steps
 
-Numbered steps on a dithered rail. The title is one bold verb sentence; the body is optional.
+Numbered steps on a rail. The title is one bold verb sentence; the body is optional.
 
 ```mdx
 <Steps>
@@ -76,13 +76,13 @@ The same task on different platforms. Tabs that share a `group` remember the rea
 
 ### Cards, TaskCards, FeatureTiles, Journey, WhatsNext
 
-Every card takes `href`, `title`, and optionally `description`, `meta` (such as `5 min`), and one picture: `mark` (a feature mark from `/docs/assets/brand/features/` or a client logo, with `monochrome` for black logos), `icon` (a Lucide name), or `image` with `darkImage`.
+Every card takes `href`, `title`, and optionally `description`, `meta` (such as `5 min`), and one picture: `icon` (a Lucide name), `mark` (a client or network logo, with `monochrome` for black logos), or `image` with `darkImage`.
 
 ```mdx
 <TaskCards>
   <TaskCard
     href="/guides/quickstart"
-    mark="/docs/assets/brand/features/compose.svg"
+    icon="PenLine"
     title="Write and schedule a post"
     meta="5 min"
   />

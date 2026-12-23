@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Upload media to OpenPost</title>
+    <title>Upload media to PostMovo</title>
     <style>
       /*MCP_UI_STYLES*/
       body {
@@ -65,7 +65,7 @@
       }
     </style>
   </head>
-  <body data-theme-button="dither">
+  <body>
     <main class="panel">
       <div>
         <h1>Add local media</h1>
@@ -78,8 +78,8 @@
         <label for="alt">Alt text <span aria-hidden="true">(optional)</span></label
         ><input id="alt" type="text" maxlength="2000" />
       </div>
-      <button id="upload" type="button" data-static-action data-dither-button="always">
-        Upload to OpenPost
+      <button id="upload" type="button" data-static-action>
+        Upload to PostMovo
       </button>
       <div id="status" class="status" role="status" aria-live="polite"></div>
     </main>
@@ -191,15 +191,15 @@
             } catch (error) {
               if (isToolNotFound(error)) {
                 throw new Error(
-                  "This MCP client does not expose the OpenPost upload tool (" +
+                  "This MCP client does not expose the PostMovo upload tool (" +
                     ticketTool +
-                    "). If it renames tools, connect the OpenPost MCP server directly and try again.",
+                    "). If it renames tools, connect the PostMovo MCP server directly and try again.",
                 );
               }
               throw error;
             }
             var upload = ticket && ticket._meta && ticket._meta.upload;
-            if (!upload) throw new Error("OpenPost did not return an upload ticket");
+            if (!upload) throw new Error("PostMovo did not return an upload ticket");
             show("Uploading " + selected.name + "…");
             var response = await fetch(upload.url, {
               method: upload.method || "PUT",
@@ -212,7 +212,7 @@
             if (window.openai.sendFollowUpMessage) {
               await window.openai.sendFollowUpMessage({
                 prompt:
-                  "Use the OpenPost media item " +
+                  "Use the PostMovo media item " +
                   result.id +
                   " (" +
                   (result.original_filename || selected.name) +
