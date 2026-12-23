@@ -11,18 +11,17 @@ import (
 
 	textfont "github.com/go-text/typesetting/font"
 	"github.com/go-text/typesetting/shaping"
-	"github.com/openpost/backend/internal/textshaping"
 	"golang.org/x/image/math/fixed"
 )
 
 const textWidth = 808
 
-//go:embed fonts/*.ttf fonts/*.ttc
+//go:embed fonts/*.ttf fonts/*.otf
 var fontFiles embed.FS
 
 var loadFonts = sync.OnceValues(func() ([]*textfont.Font, error) {
 	var fonts []*textfont.Font
-	for _, name := range []string{"TitilliumWeb-SemiBold.ttf", "NotoSans-Bold.ttf", "NotoSansArabic.ttf", "NotoSansHebrew-Bold.ttf", "HG-Mincho-B.ttc", "NotoColorEmoji.ttf"} {
+	for _, name := range []string{"TitilliumWeb-SemiBold.ttf", "NotoSans-Bold.ttf", "NotoSansArabic.ttf", "NotoSansHebrew-Bold.ttf", "NotoSansCJK-Bold.otf", "NotoColorEmoji.ttf"} {
 		data, err := fontFiles.ReadFile("fonts/" + name)
 		if err != nil {
 			return nil, err
@@ -165,7 +164,7 @@ func wrapParagraphs(paragraphs []string, faces fontMap, size, width, limit int) 
 		runs := make(shaping.Line, len(inputs))
 		for i, input := range inputs {
 			runs[i] = shaper.Shape(input)
-			textshaping.NormalizeFallbackSpaces(&runs[i], text, faces[0], input.Size)
+			normalizeFallbackSpaces(&runs[i], text, faces[0], input.Size)
 		}
 		var wrapper shaping.LineWrapper
 		wrapper.Prepare(shaping.WrapConfig{Direction: runs[0].Direction}, text, shaping.NewSliceIterator(runs))

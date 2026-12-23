@@ -28,6 +28,7 @@ const (
 
 type StockMediaHandler struct {
 	db       *bun.DB
+	authn    middleware.Authenticator
 	enabled  bool
 	adapters map[string]stockmedia.Adapter
 	limiter  *ratelimit.Limiter
@@ -36,6 +37,7 @@ type StockMediaHandler struct {
 
 func NewStockMediaHandler(
 	db *bun.DB,
+	authn middleware.Authenticator,
 	enabled bool,
 	pexelsKey string,
 	unsplashKey string,
@@ -54,7 +56,7 @@ func NewStockMediaHandler(
 		}
 	}
 	return &StockMediaHandler{
-		db: db, enabled: enabled, adapters: adapters, limiter: ratelimit.New(),
+		db: db, authn: authn, enabled: enabled, adapters: adapters, limiter: ratelimit.New(),
 		now: func() time.Time { return time.Now().UTC() },
 	}
 }
@@ -130,6 +132,7 @@ func (h *StockMediaHandler) RegisterRoutes(api huma.API) {
 		Path:        "/stock-media/providers",
 		Summary:     "List configured stock media providers",
 		Tags:        []string{tagStockMedia},
+		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.authn)},
 	}, func(context.Context, *struct{}) (*ListStockProvidersOutput, error) {
 		out := &ListStockProvidersOutput{}
 		out.Body.Enabled = h.enabled && len(h.adapters) > 0
@@ -152,6 +155,7 @@ func (h *StockMediaHandler) RegisterRoutes(api huma.API) {
 		Path:        "/stock-media/search",
 		Summary:     "Search configured stock photo and video providers",
 		Tags:        []string{tagStockMedia},
+		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.authn)},
 		Errors:      []int{400, 404, 429, 502, 503},
 	}, func(ctx context.Context, input *SearchStockMediaInput) (*SearchStockMediaOutput, error) {
 		if !h.allow(ctx, "search", stockSearchLimit) {
@@ -191,6 +195,7 @@ func (h *StockMediaHandler) RegisterRoutes(api huma.API) {
 		Path:        "/stock-media/selections",
 		Summary:     "Resolve a selected stock asset and record provider attribution events",
 		Tags:        []string{tagStockMedia},
+		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.authn)},
 		Errors:      []int{400, 404, 429, 502, 503},
 	}, func(ctx context.Context, input *SelectStockMediaInput) (*SelectStockMediaOutput, error) {
 		if !h.allow(ctx, "selection", stockSelectionLimit) {
@@ -228,11 +233,7 @@ func (h *StockMediaHandler) adapter(key string) (stockmedia.Adapter, error) {
 }
 
 func (h *StockMediaHandler) allow(ctx context.Context, action string, limit int) bool {
-	ip := strings.TrimSpace(middleware.GetClientIP(ctx))
-	if ip == "" {
-		ip = "unknown"
-	}
-	return h.limiter.Allow("stock:"+action+":"+ip, limit, time.Minute)
+	return h.limiter.Allow("stock:"+action+":"+middleware.GetUserID(ctx), limit, time.Minute)
 }
 
 func (h *StockMediaHandler) cachedSearch(
