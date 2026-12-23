@@ -74,6 +74,8 @@
 	const sharesSignIn = (channel: SocialAccount) => (channel.grant_destination_count ?? 0) > 1;
 	// Zernio holds the sign-in of its channels, so there is none here to remove.
 	const usesZernio = (channel: SocialAccount) => channel.publishing_backend === 'zernio';
+	const canDisconnect = (channel: SocialAccount) =>
+		usesZernio(channel) ? workspace?.role === 'admin' : workspace?.can_edit === true;
 	function removalDescription(channel: SocialAccount) {
 		const account = channelName(channel);
 		if (usesZernio(channel)) return m.accounts_zernio_disconnect_body({ account });
@@ -199,6 +201,7 @@
 				kind={channelKind(channel)}
 				paused={pausedChannels.has(channel.id)}
 				{canConnect}
+				canDisconnect={canDisconnect(channel)}
 				onrefresh={() => openConnect(channel.platform)}
 				onpause={() => {
 					pausing = channel;

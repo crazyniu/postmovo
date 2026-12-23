@@ -74,7 +74,7 @@ func (h *OAuthHandler) DisconnectAccount(api huma.API) {
 			}
 			return nil
 		})
-		if errors.Is(err, publishingconnections.ErrForbidden) {
+		if errors.Is(err, publishingconnections.ErrDisconnect) {
 			return nil, huma.Error403Forbidden(err.Error())
 		}
 		if errors.Is(err, errLastGrantDestination) {

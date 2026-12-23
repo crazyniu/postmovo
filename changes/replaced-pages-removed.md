@@ -12,4 +12,4 @@
 ### Fixed
 
 - A failed or cancelled network sign-in says why on Settings › Channels, and a sign-in through Zernio finishes there. The redirect from the old page dropped both.
-- Disconnect on Settings › Channels uses the operation that accepts a channel connected through Zernio, instead of one that always refused it.
+- Workspace admins can disconnect a channel connected through Zernio on Settings › Channels. The server asked for an instance administrator, and the page called an operation that always refused such a channel.
