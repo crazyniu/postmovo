@@ -164,21 +164,26 @@
 		return rows;
 	}
 
-	// Numbers come from Insights for the days around the post going out.
-	const sentDay = $derived(
-		publication && renditions.some((rendition) => rendition.status === 'published')
-			? dayInZone(publication.actual_run_at || publication.scheduled_at || new Date(), timeZone)
-			: ''
-	);
+	// Numbers come from Insights for the days around the post going out; its
+	// channels can go out on different days.
+	const sent = $derived(renditions.filter((rendition) => rendition.status === 'published'));
+	const sentDays = $derived.by(() => {
+		if (!publication) return [];
+		const post = publication;
+		return sent
+			.map((rendition) => dayInZone(renditionSentTime(post, rendition) || new Date(), timeZone))
+			.sort();
+	});
 	const numbersQuery = createInfiniteQuery(() => ({
 		...analyticsOverviewQueryOptions(analyticsQueryAPI, workspaceId, {
 			days: 0,
-			from: sentDay ? addDays(sentDay, -1) : '',
-			to: sentDay ? addDays(sentDay, 1) : '',
+			from: sentDays.length ? addDays(sentDays[0], -1) : '',
+			to: sentDays.length ? addDays(sentDays[sentDays.length - 1], 1) : '',
+			accountIds: sent.map((rendition) => rendition.social_account_id),
 			sort: 'newest',
 			limit: 100
 		}),
-		enabled: Boolean(workspaceId) && open && sentDay !== ''
+		enabled: Boolean(workspaceId) && open && sentDays.length > 0
 	}));
 	const byRendition = $derived(numbersByRendition(numbersQuery.data?.pages ?? []));
 	const totals = $derived(
@@ -385,7 +390,7 @@
 					</div>
 				</section>
 
-				{#if sentDay}
+				{#if sentDays.length > 0}
 					<section aria-labelledby="post-drawer-analytics" data-testid="post-drawer-analytics">
 						<h3 id="post-drawer-analytics" class={heading}>{m.common_analytics()}</h3>
 						<dl class="grid grid-cols-2 overflow-hidden rounded-xl border bg-card sm:grid-cols-4">

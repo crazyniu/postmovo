@@ -179,8 +179,14 @@
 	let draft = $state('');
 	let replyField = $state<HTMLTextAreaElement | null>(null);
 	const savedReplies = createQuery(() => savedRepliesQueryOptions(canEdit ? workspaceId : ''));
+	// The box opens by itself under the first unanswered comment. Once something
+	// is written it belongs to that comment, also when another becomes the first.
+	function keepReply(item: EngagementItem) {
+		replyTo = item.id;
+	}
 	// A saved reply fills an empty box, or follows what is already written.
-	function insertSaved(text: string) {
+	function insertSaved(item: EngagementItem, text: string) {
+		keepReply(item);
 		draft = !draft.trim() ? text : `${draft.trimEnd()} ${text}`;
 	}
 	let busy = $state('');
@@ -286,6 +292,7 @@
 			placeholder={m.engagement_reply_placeholder()}
 			aria-label={m.engagement_reply()}
 			class="min-h-16 resize-none border-0 shadow-none focus-visible:ring-0"
+			oninput={() => keepReply(item)}
 			onkeydown={(event) => {
 				if (isSubmitShortcut(event)) {
 					event.preventDefault();
@@ -301,7 +308,7 @@
 						class="h-7 max-w-48 shrink-0 truncate rounded-full border px-3 text-xs hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-ring [@media(pointer:coarse)]:h-9"
 						aria-label={m.postmovo_replies_insert({ title: saved.title })}
 						title={saved.body}
-						onclick={() => insertSaved(saved.body)}>{saved.title}</button
+						onclick={() => insertSaved(item, saved.body)}>{saved.title}</button
 					>
 				{/each}
 			</div>

@@ -67,6 +67,28 @@ describe('community', () => {
 	});
 });
 
+describe('deep and broken reply chains', () => {
+	const reply = (id: string, parent: string) =>
+		item(id, `2026-12-10T1${id.at(-1)}:00:00Z`, { parent_remote_id: `remote-${parent}` });
+
+	it('keeps a reply at any depth under its top comment', () => {
+		const [group] = groupByPost([
+			item('c0', '2026-12-10T10:00:00Z'),
+			reply('c1', 'c0'),
+			reply('c2', 'c1'),
+			reply('c3', 'c2'),
+			reply('c4', 'c3')
+		]);
+		expect(group?.threads).toHaveLength(1);
+		expect(group?.threads[0]?.replies.map((entry) => entry.id)).toEqual(['c1', 'c2', 'c3', 'c4']);
+	});
+
+	it('shows every comment when two answer each other', () => {
+		const [group] = groupByPost([reply('c1', 'c2'), reply('c2', 'c1'), reply('c3', 'c1')]);
+		expect(group?.threads.map((thread) => thread.comment.id)).toEqual(['c1', 'c2', 'c3']);
+	});
+});
+
 describe('channelProblems', () => {
 	const state = (id: string, status: string, error_code = '', feed?: string) => ({
 		social_account_id: id,

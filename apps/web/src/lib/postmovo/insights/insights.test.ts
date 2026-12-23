@@ -4,6 +4,7 @@ import {
 	engagementRate,
 	formatWatchTime,
 	previousPeriod,
+	rangeDays,
 	rangeFilters,
 	rangeFromURL,
 	shareSummaryText
@@ -25,12 +26,38 @@ describe('Insights ranges', () => {
 
 	it('turns a range into overview filters', () => {
 		const now = new Date('2026-12-18T10:00:00Z');
-		expect(rangeFilters({ range: '7', from: '', to: '' }, now)).toEqual({ days: 7 });
-		expect(rangeFilters({ range: 'mtd', from: '', to: '' }, now)).toEqual({
+		expect(rangeFilters({ range: '7', from: '', to: '' }, 'UTC', now)).toEqual({ days: 7 });
+		expect(rangeFilters({ range: 'mtd', from: '', to: '' }, 'UTC', now)).toEqual({
 			days: 0,
 			from: '2026-12-01',
 			to: '2026-12-18'
 		});
+	});
+
+	it("starts the month and the day at the workspace's midnight", () => {
+		const month = { range: 'mtd', from: '', to: '' } as const;
+		const now = new Date('2026-12-31T17:00:00Z');
+		expect(rangeFilters(month, 'Asia/Taipei', now)).toMatchObject({
+			from: '2027-01-01',
+			to: '2027-01-01'
+		});
+		expect(rangeFilters(month, 'America/New_York', now)).toMatchObject({
+			from: '2026-12-01',
+			to: '2026-12-31'
+		});
+	});
+
+	it("names the days a range covers in the workspace's time zone", () => {
+		// December 1 to 10 in Taipei, as the server reports it.
+		expect(rangeDays('2026-11-30T16:00:00Z', '2026-12-10T16:00:00Z', 'Asia/Taipei')).toEqual({
+			start: '2026-12-01',
+			end: '2026-12-10'
+		});
+		expect(rangeDays('2026-12-01T05:00:00Z', '2026-12-11T05:00:00Z', 'America/New_York')).toEqual({
+			start: '2026-12-01',
+			end: '2026-12-10'
+		});
+		expect(rangeDays(undefined, undefined, 'UTC')).toBeNull();
 	});
 
 	it('compares with the period just before, of the same length', () => {

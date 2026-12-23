@@ -38,6 +38,12 @@ describe('schedule phrases in the language of the app', () => {
 		['zh-CN', '今晚八点', '2026-12-23 20:00'],
 		['zh-CN', '明早 8:15', '2026-12-24 08:15'],
 		['zh-CN', '周五晚上7点', '2026-12-25 19:00'],
+		['zh-CN', '明天晚上20点', '2026-12-24 20:00'],
+		['ja-JP', '明日の夜9時', '2026-12-24 21:00'],
+		['ko-KR', '내일 밤 10시', '2026-12-24 22:00'],
+		['es-ES', 'mañana a las 10 de la noche', '2026-12-24 22:00'],
+		['pt-BR', 'amanhã às 8 da noite', '2026-12-24 20:00'],
+		['tr-TR', 'yarın gece 11', '2026-12-24 23:00'],
 		['zh-CN', '下周五上午10点', '2027-01-01 10:00'],
 		['zh-TW', '下禮拜一下午兩點', '2026-12-28 14:00'],
 		['zh-CN', '12月31日 23:30', '2026-12-31 23:30'],
@@ -73,7 +79,18 @@ describe('schedule phrases in the language of the app', () => {
 		['zh-CN', '明天下班后 9 点'],
 		['de-DE', 'Heiligabend um 9 Uhr'],
 		['ru-RU', 'завтра в 9'],
-		['zh-CN', '明天 26 点']
+		['zh-CN', '明天 26 点'],
+		['zh-CN', '明天 13月1日'],
+		// Midnight or the small hours, of this day or the next: never noon.
+		['zh-CN', '今晚12点'],
+		['zh-CN', '明天晚上十二点半'],
+		['zh-CN', '周五晚上1点'],
+		['ja-JP', '明日の夜12時'],
+		['ja-JP', '今夜1時'],
+		['ko-KR', '내일 밤 12시'],
+		['es-ES', 'mañana a las 12 de la noche'],
+		['pt-BR', 'amanhã às 12 da noite'],
+		['tr-TR', 'yarın gece 1']
 	])('%s "%s" asks again instead of guessing the day', (locale, input) => {
 		expect(read(input, locale)).toBeNull();
 	});

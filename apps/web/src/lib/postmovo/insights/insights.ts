@@ -1,6 +1,7 @@
 // PostMovo fork: Buffer's Insights ranges and the numbers it derives from
 // upstream's analytics overview.
-import { analyticsCalendarPresetRange, type AnalyticsRangeDays } from '@openpost/query-catalog';
+import type { AnalyticsRangeDays } from '@openpost/query-catalog';
+import { dayInZone } from '../publish/queue.ts';
 
 export type InsightsRange = '7' | '30' | 'mtd' | 'custom';
 export type RangeFilters = { days: AnalyticsRangeDays; from?: string; to?: string };
@@ -21,10 +22,32 @@ export function rangeFromURL(url: { searchParams: Pick<URLSearchParams, 'get'> }
 	return { range: '30', from: '', to: '' };
 }
 
-export function rangeFilters(selection: RangeSelection, now = new Date()): RangeFilters {
+// Dates are days in the workspace's time zone: the server cuts ranges there.
+export function rangeFilters(
+	selection: RangeSelection,
+	timeZone: string,
+	now = new Date()
+): RangeFilters {
 	if (selection.range === 'custom') return { days: 0, from: selection.from, to: selection.to };
-	if (selection.range === 'mtd') return analyticsCalendarPresetRange('month_to_date', now);
+	if (selection.range === 'mtd') {
+		const today = dayInZone(now, timeZone);
+		return { days: 0, from: `${today.slice(0, 8)}01`, to: today };
+	}
 	return { days: selection.range === '7' ? 7 : 30 };
+}
+
+// The first and last day of a reported range, in the workspace's time zone. The
+// range ends just before `end`, so a midnight there belongs to the day before.
+export function rangeDays(
+	start: string | undefined,
+	end: string | undefined,
+	timeZone: string
+): { start: string; end: string } | null {
+	if (!start || !end) return null;
+	return {
+		start: dayInZone(start, timeZone),
+		end: dayInZone(new Date(Date.parse(end) - 1), timeZone)
+	};
 }
 
 // The period before a range, the same number of days long.

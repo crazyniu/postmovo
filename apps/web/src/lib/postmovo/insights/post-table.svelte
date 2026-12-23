@@ -24,6 +24,7 @@
 	import Segmented from '../segmented.svelte';
 	import { duplicatePublicationAsDraft } from '#lib/publications/post-actions.ts';
 	import { openComposerDialog } from '#lib/postmovo/composer/composer-modal.ts';
+	import { dayInZone } from '../publish/queue.ts';
 	import { previousPeriod, type RangeFilters } from './insights.ts';
 
 	type Content = components['schemas']['ContentOverview'];
@@ -35,8 +36,8 @@
 		channel,
 		filters,
 		tagIds,
-		rangeStart,
-		rangeEnd,
+		days,
+		timeZone,
 		accountName,
 		avatarUrl
 	}: {
@@ -44,9 +45,9 @@
 		channel: string;
 		filters: RangeFilters;
 		tagIds: string[];
-		/** The current period, as the overview reports it. */
-		rangeStart?: string;
-		rangeEnd?: string;
+		/** The current period's first and last day, in the workspace's time zone. */
+		days: { start: string; end: string } | null;
+		timeZone: string;
 		accountName: string;
 		avatarUrl?: string | null;
 	} = $props();
@@ -55,9 +56,7 @@
 	let sort = $state<Sort>('views');
 	let period = $state<Period>('current');
 
-	const previous = $derived(
-		rangeStart && rangeEnd ? previousPeriod(rangeStart.slice(0, 10), rangeEnd.slice(0, 10)) : null
-	);
+	const previous = $derived(days && previousPeriod(days.start, days.end));
 	const periodFilters = $derived<RangeFilters>(
 		period === 'previous' && previous
 			? { days: 0, from: previous.start, to: previous.end }
@@ -75,8 +74,8 @@
 	const rows = $derived((query.data?.pages ?? []).flatMap((part) => part.content ?? []));
 	const total = $derived(query.data?.pages[0]?.content_total ?? rows.length);
 
-	function longDate(value: string) {
-		return new Date(`${value.slice(0, 10)}T12:00:00Z`).toLocaleDateString(locale, {
+	function longDate(day: string) {
+		return new Date(`${day}T12:00:00Z`).toLocaleDateString(locale, {
 			month: 'short',
 			day: 'numeric',
 			year: 'numeric',
@@ -84,14 +83,9 @@
 		});
 	}
 	const periodLabel = $derived.by(() => {
-		const range =
-			period === 'previous' && previous
-				? { from: previous.start, to: previous.end }
-				: rangeStart && rangeEnd
-					? { from: rangeStart, to: rangeEnd }
-					: null;
+		const range = period === 'previous' && previous ? previous : days;
 		return range
-			? m.analytics_range_dates({ from: longDate(range.from), to: longDate(range.to) })
+			? m.analytics_range_dates({ from: longDate(range.start), to: longDate(range.end) })
 			: '';
 	});
 
@@ -108,7 +102,7 @@
 		return seen ? percent.format(item.engagement / seen) : '–';
 	}
 	function dateCell(value: string | undefined) {
-		return value ? longDate(value) : '';
+		return value ? longDate(dayInZone(value, timeZone)) : '';
 	}
 
 	// shortLabel fits the two-column phone rows.
