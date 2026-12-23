@@ -2,10 +2,13 @@ package providerreadiness
 
 import (
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
+	"github.com/openpost/backend/internal/capabilities"
 	"github.com/openpost/backend/internal/models"
+	"github.com/openpost/backend/internal/platform"
 	"github.com/openpost/backend/internal/testdb"
 	"github.com/uptrace/bun"
 )
@@ -98,6 +101,21 @@ func TestRepositoryTelegramAuthorizationUsesVerifiedInstallation(t *testing.T) {
 				t.Fatalf("authorization = %s, want %s", evidence.State, tt.want)
 			}
 		})
+	}
+	// Every customer's channel publishes on its own verified installation; no
+	// recorded evidence for that one account is asked for.
+	catalog, err := NewConfigurationCatalog(RuntimeApps([]platform.AppConfig{{Provider: "telegram", BotUsername: "test_bot", BotToken: "test-token"}}, ConfigurationSourceEnvironment, ProviderEnvironmentProduction))
+	if err != nil {
+		t.Fatal(err)
+	}
+	service := NewService(repository, ServiceOptions{Configurations: catalog, ManagedProduction: true, CurrentRevision: strings.Repeat("a", 40), DefaultControl: RuntimeControlStateEnabled, Now: func() time.Time { return now }})
+	capability, found := capabilities.Find("telegram", models.ContentProfileShortText)
+	if !found {
+		t.Fatal("Telegram capability missing")
+	}
+	mode := PublicationPolicyMode(account, capability, map[string]any{"chat_id": account.AccountID})
+	if decision := service.DecideAccountPublication(t.Context(), account, capability, OperationPublishImmediate, ExecutionIntentProduction, mode); !decision.Executable {
+		t.Fatalf("a connected Telegram channel cannot publish: %#v", decision.Blockers)
 	}
 	connection.PermissionsVerifiedAt = time.Time{}
 	if _, err := db.NewUpdate().Model(connection).Column("permissions_verified_at").WherePK().Exec(t.Context()); err != nil {

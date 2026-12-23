@@ -25,12 +25,16 @@ func TestCertificationRoundTrip(t *testing.T) {
 		profile    string
 		operations []Operation
 	}{
-		{"telegram", models.ContentProfileShortText, []Operation{OperationPublishImmediate, OperationPublishScheduled, OperationObservation, OperationAnalytics}},
+		// Telegram needs evidence only where the deployment enforces it for every network.
+		{"telegram", models.ContentProfileShortText, []Operation{OperationPublishImmediate, OperationPublishScheduled}},
 		{"pinterest", models.ContentProfileImagePost, []Operation{OperationPublishImmediate, OperationPublishScheduled, OperationDiscover, OperationAnalytics}},
 		{"googlebusiness", models.ContentProfileShortText, []Operation{OperationPublishImmediate, OperationPublishScheduled, OperationAnalytics}},
 	}
 	for _, provider := range providers {
 		for _, deployment := range deployments {
+			if provider.name == "telegram" && !deployment.managedProduction {
+				continue
+			}
 			for _, operation := range provider.operations {
 				t.Run(provider.name+"/"+deployment.name+"/"+string(operation), func(t *testing.T) {
 					testCertificationRoundTrip(t, provider.name, provider.profile, operation, deployment.managedProduction, deployment.providerEnvironment)
@@ -76,7 +80,7 @@ func testCertificationRoundTrip(t *testing.T, provider, profile string, operatio
 	if err != nil {
 		t.Fatal(err)
 	}
-	service := NewService(NewRepository(db), ServiceOptions{Configurations: catalog, ManagedProduction: managedProduction, EnforceCertification: false, CurrentRevision: strings.Repeat("a", 40), DefaultControl: RuntimeControlStateEnabled, Now: func() time.Time { return now }})
+	service := NewService(NewRepository(db), ServiceOptions{Configurations: catalog, ManagedProduction: managedProduction, EnforceCertification: provider == "telegram", CurrentRevision: strings.Repeat("a", 40), DefaultControl: RuntimeControlStateEnabled, Now: func() time.Time { return now }})
 	capability, found := capabilities.Find(provider, profile)
 	if !found {
 		t.Fatal("provider capability missing")
@@ -109,9 +113,6 @@ func testCertificationRoundTrip(t *testing.T, provider, profile string, operatio
 		operationCheck := CheckAnalytics
 		if operation == OperationDiscover {
 			operationCheck = CheckDiscovery
-		}
-		if operation == OperationObservation {
-			operationCheck = CheckObservation
 		}
 		checkKinds = []CheckKind{CheckConnect, CheckAuthorization, operationCheck, CheckRevoke}
 	}

@@ -34,12 +34,12 @@ These limits have been stable for years, but Telegram can change them. If a post
 
 ## How to schedule Telegram channel posts with PostMovo
 
-Telegram is one of the networks PostMovo is built for. It is not open to connect yet; the steps below describe how the channel works once it is. It will work on [the Free plan](/pricing).
+Telegram works on every PostMovo plan, [the Free plan](/pricing) included.
 
 1. In PostMovo, choose Connect a channel and pick [Telegram](/channels/telegram). The dialog shows the PostMovo bot and a connection command.
 2. In Telegram, open your channel’s settings, go to Administrators and add the bot as an administrator with permission to post messages.
-3. Post the connection command as a message in that channel. It has to be sent in the channel itself, not in a private chat with the bot. The command works once and expires after a short while, so do this step right away.
-4. Back in PostMovo, the channel appears in your list. Set its posting times and time zone.
+3. Post the connection command as a message in that channel. It has to be sent in the channel itself, not in a private chat with the bot. The command works once and expires after 15 minutes.
+4. The dialog in PostMovo closes by itself and the channel appears in your list. Set its posting times and time zone.
 5. Start a new post, choose the Telegram channel and write. Add up to 10 images or videos, or a PDF. The composer checks the length for you, including the shorter caption limit when the post has media.
 6. Choose Add to Queue for the channel’s next free time, Custom time for an exact date and minute, or Share now.
 7. Look at the week on [the calendar](/features/publish). Drag a post to move it, in 15-minute steps.

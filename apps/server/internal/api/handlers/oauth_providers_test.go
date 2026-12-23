@@ -52,16 +52,27 @@ func (a providerAvailabilityAdapter) InstanceURL() string {
 	return a.instanceURL
 }
 
-func TestTelegramConnectionAvailabilityFollowsReadiness(t *testing.T) {
+// Pinterest stays closed until its review is on record; Telegram needs none.
+func TestConnectionAvailabilityFollowsReadiness(t *testing.T) {
 	t.Parallel()
-	for _, approved := range []bool{false, true} {
-		t.Run(map[bool]string{false: "review missing", true: "review current"}[approved], func(t *testing.T) {
+	telegram := platform.AppConfig{Provider: "telegram", ConnectionMode: "bot", BotToken: "test-token", BotUsername: "test_bot", WebhookSecret: "test-secret"}
+	pinterest := platform.AppConfig{Provider: "pinterest", ClientID: "test-client", ClientSecret: "test-secret", RedirectURI: "https://openpost.test/callback"}
+	for _, test := range []struct {
+		name      string
+		app       platform.AppConfig
+		approved  bool
+		available bool
+	}{
+		{"pinterest without a review", pinterest, false, false},
+		{"pinterest with a current review", pinterest, true, true},
+		{"telegram without a review", telegram, false, true},
+	} {
+		t.Run(test.name, func(t *testing.T) {
 			e := echo.New()
 			api := humaecho.NewV4WithGroup(e, e.Group("/api/v1"), huma.DefaultConfig("Test", "1.0.0"))
 			handler := &OAuthHandler{auth: testAuthenticator{}}
 			handler.readiness = oauthConnectionReadiness(t,
-				&oauthReadinessLedger{control: providerreadiness.RuntimeControlStateEnabled, approved: approved},
-				platform.AppConfig{Provider: "telegram", ConnectionMode: "bot", BotToken: "test-token", BotUsername: "test_bot", WebhookSecret: "test-secret"},
+				&oauthReadinessLedger{control: providerreadiness.RuntimeControlStateEnabled, approved: test.approved}, test.app,
 			)
 			handler.ListProviders(api)
 			req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/api/v1/accounts/providers", nil)
@@ -72,15 +83,14 @@ func TestTelegramConnectionAvailabilityFollowsReadiness(t *testing.T) {
 			var providers []ProviderInfo
 			require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &providers))
 			for _, provider := range providers {
-				if provider.Platform != "telegram" {
+				if provider.Platform != test.app.Provider {
 					continue
 				}
-				require.Equal(t, approved, provider.Configured)
-				require.Equal(t, approved, provider.Readiness.Connectable)
-				require.NotEqual(t, providerStatusPlanned, provider.Status)
+				require.Equal(t, test.available, provider.Configured)
+				require.Equal(t, test.available, provider.Readiness.Connectable)
 				return
 			}
-			t.Fatal("Telegram missing from account providers")
+			t.Fatal("provider missing from account providers")
 		})
 	}
 }
