@@ -2744,7 +2744,7 @@
 	"common_paper": "紙",
 	"video_editor_composition_timeline_reorder": "並べ替え",
 	"telemetry_consent_title": "Cookie",
-	"telemetry_consent_description": "PostMovoの利用状況を把握し、改善するために独自の解析Cookieを使います。広告やセッション録画はありません。",
+	"telemetry_consent_description": "PostMovoがどのように見つけられ、使われているかを知るために、Google AnalyticsのCookieを使います。広告やセッション録画はありません。",
 	"telemetry_consent_allow": "解析 Cookie を許可",
 	"telemetry_consent_cookieless": "Cookieなしで解析する",
 	"telemetry_consent_off": "任意のアクセス解析を停止",

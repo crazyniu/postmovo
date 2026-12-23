@@ -258,6 +258,8 @@ func main() {
 		Edition:         cfg.Edition,
 		Version:         version,
 		Revision:        runningBuildRevision(),
+
+		GoogleAnalyticsID: cfg.GoogleAnalyticsID,
 	})
 	if err != nil {
 		fatalWithDiagnostics(diagnosticsReporter, err)

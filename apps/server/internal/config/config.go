@@ -121,6 +121,7 @@ type Config struct {
 	DiagnosticsIngestEnabled     bool
 	DiagnosticsDiscordWebhookURL string
 	TelemetryEnabled             bool
+	GoogleAnalyticsID            string
 	PostHogProjectToken          string
 	PostHogAPIHost               string
 	PostHogBrowserHost           string
@@ -351,6 +352,7 @@ func Load() *Config {
 		DiagnosticsIngestEnabled:     getEnvBoolWithAliases(false, "OPENPOST_DIAGNOSTICS_INGEST_ENABLED"),
 		DiagnosticsDiscordWebhookURL: strings.TrimSpace(getEnvDefault("OPENPOST_DIAGNOSTICS_DISCORD_WEBHOOK_URL", "")),
 		TelemetryEnabled:             getEnvBoolWithAliases(telemetryEnabledByDefault, "OPENPOST_TELEMETRY_ENABLED"),
+		GoogleAnalyticsID:            strings.TrimSpace(getEnvDefault("OPENPOST_GOOGLE_ANALYTICS_ID", "")),
 		PostHogProjectToken:          strings.TrimSpace(getEnvDefault("OPENPOST_POSTHOG_PROJECT_TOKEN", "")),
 		PostHogAPIHost:               postHogAPIHost,
 		PostHogBrowserHost: strings.TrimRight(strings.TrimSpace(

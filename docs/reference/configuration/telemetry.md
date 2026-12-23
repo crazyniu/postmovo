@@ -83,22 +83,15 @@ OPENPOST_TELEMETRY_ENVIRONMENT=production
 
 The browser reads its safe runtime configuration from `GET /api/v1/telemetry/config`. This lets one static OpenPost bundle work in the Hosted service and in self-hosted installations without compiling the Hosted service token into every binary.
 
-## Marketing and documentation
+## Google Analytics
 
-The marketing and documentation sites are separate static builds. Give both builds the same production project and environment as the app:
+PostMovo measures its website, its documentation and the way into the app with one Google Analytics 4 stream instead of PostHog. The adapter is `packages/telemetry/src/google-analytics.ts`: it sits behind the same consent, privacy signals and event allowlist, and sends Google no user ID, no advertising signals and no query string except the `utm_` campaign parameters.
 
-```dotenv
-VITE_POSTHOG_PROJECT_TOKEN=phc_operator_owned_project_token
-VITE_POSTHOG_API_HOST=https://cool.openpo.st
-VITE_POSTHOG_UI_HOST=https://eu.posthog.com
-VITE_OPENPOST_ENVIRONMENT=production
-VITE_OPENPOST_VERSION=3.4.0
-VITE_OPENPOST_REVISION=<git-revision>
-```
+- **Website and documentation:** `packages/telemetry/src/public-site.ts` holds the public measurement ID and works on `postmovo.com` only, so previews, local builds and copies of the repository never count.
+- **App:** set `OPENPOST_GOOGLE_ANALYTICS_ID`. Only `/login`, `/register`, `/onboarding` and `/checkout` are measured; the Google tag is switched off on every other page and is not even downloaded when a visit starts there. `sign_up` is sent when a new account opens onboarding.
+- **Consent:** visitors from the EEA, the United Kingdom and Switzerland, and those whose country Cloudflare's `/cdn-cgi/trace` does not tell, are asked first. Elsewhere analytics starts at once and can be turned off with **Cookies** in the website footer or **Cookie preferences** in the documentation. Do Not Track and Global Privacy Control always turn it off.
 
-Use one PostHog production project across the app, backend, marketing site, and documentation so acquisition and product adoption can be analyzed together. Use separate projects for development and staging. Every event includes a stable `surface` and environment so queries can still separate them. Production public-site builds stop with an error when the project token, exact Hosted service proxy host, or EU UI host is missing.
-
-The browser rewrites PostHog-owned page lifecycle and Web Vitals URL properties to the route template already captured by OpenPost. It removes query strings, fragments, raw dynamic route values, referrer paths, page titles, resource entries, and element attribution before delivery. Every browser event carries `analytics_mode` so reports can separate persistent identities from daily cookieless hashes.
+Any change to this boundary needs a matching change of the privacy policy.
 
 ## Source maps
 

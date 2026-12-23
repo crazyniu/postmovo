@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { documentationTelemetryPath } from "@openpost/social-images";
 import {
   captureTelemetryPageView,
-  configureTelemetry,
   getTelemetryPreference,
   installGlobalErrorCapture,
   setTelemetryPreference,
@@ -14,23 +13,12 @@ import {
   telemetryPreferencesEvent,
   openTelemetryPreferences,
 } from "@openpost/telemetry";
+import { configurePublicSiteTelemetry } from "@openpost/telemetry/public-site";
 
 export function Telemetry() {
   const pathname = usePathname();
   useEffect(() => {
-    configureTelemetry({
-      enabled: Boolean(
-        process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN && process.env.NEXT_PUBLIC_POSTHOG_API_HOST,
-      ),
-      projectToken: process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN,
-      apiHost: process.env.NEXT_PUBLIC_POSTHOG_API_HOST,
-      uiHost: process.env.NEXT_PUBLIC_POSTHOG_UI_HOST,
-      environment: process.env.NEXT_PUBLIC_OPENPOST_ENVIRONMENT ?? "development",
-      version: process.env.NEXT_PUBLIC_OPENPOST_VERSION,
-      revision: process.env.NEXT_PUBLIC_OPENPOST_REVISION,
-      edition: "public",
-      surface: "docs",
-    });
+    void configurePublicSiteTelemetry("docs");
     return installGlobalErrorCapture();
   }, []);
   useEffect(() => {

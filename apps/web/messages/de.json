@@ -2739,7 +2739,7 @@
 	"common_paper": "Papier",
 	"video_editor_composition_timeline_reorder": "Neu anordnen",
 	"telemetry_consent_title": "Cookies",
-	"telemetry_consent_description": "Wir nutzen eigene Analyse-Cookies, um zu verstehen, wie du PostMovo nutzt, und es zu verbessern. Ohne Werbung oder Sitzungsaufzeichnungen.",
+	"telemetry_consent_description": "Wir nutzen Cookies von Google Analytics, um zu sehen, wie PostMovo gefunden und genutzt wird. Ohne Werbung oder Sitzungsaufzeichnungen.",
 	"telemetry_consent_allow": "Analyse-Cookies erlauben",
 	"telemetry_consent_cookieless": "Analyse ohne Cookies nutzen",
 	"telemetry_consent_off": "Optionale Analyse ausschalten",

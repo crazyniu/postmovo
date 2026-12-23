@@ -8,6 +8,15 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+func TestGoogleAnalyticsNeedsNoPostHogProject(t *testing.T) {
+	recorder, err := New(Config{GoogleAnalyticsID: " G-TEST123456 ", Edition: "selfhost"})
+	require.NoError(t, err)
+	public := recorder.PublicConfig()
+	require.True(t, public.Enabled)
+	require.Equal(t, "G-TEST123456", public.ProjectToken)
+	require.Equal(t, "https://www.googletagmanager.com", public.APIHost)
+}
+
 func TestTelemetryRejectsUnknownProvidersAndSensitiveValues(t *testing.T) {
 	recorder := &MemoryRecorder{}
 	for _, provider := range []string{

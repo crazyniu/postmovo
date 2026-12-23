@@ -24,6 +24,8 @@ export interface TelemetryEventMap {
     follows_viewer: boolean;
   };
   "signup started": Record<string, never>;
+  /** A new account sees its first page. The server owns `signup completed`. */
+  "welcome opened": Record<string, never>;
   "publication publish requested": {
     account_count: number;
     is_thread: boolean;
@@ -83,6 +85,7 @@ export const eventPropertyAllowlists: Record<TelemetryEventName, readonly string
   ],
   "growth profile opened": ["platform", "rank_bucket", "mutual_count_bucket", "follows_viewer"],
   "signup started": [],
+  "welcome opened": [],
   "publication publish requested": ["account_count", "is_thread"],
   "publication schedule requested": ["account_count", "is_thread"],
   "media uploaded": ["count", "source"],

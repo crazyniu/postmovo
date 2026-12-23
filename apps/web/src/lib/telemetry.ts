@@ -1,4 +1,8 @@
-import { configureTelemetry } from '@openpost/telemetry';
+import {
+	configureTelemetry,
+	telemetryPreferenceCookie,
+	visitorNeedsConsent
+} from '@openpost/telemetry';
 
 interface RuntimeTelemetryConfig {
 	enabled: boolean;
@@ -80,7 +84,11 @@ async function resolveAppTelemetry(): Promise<void> {
 			const config = parseRuntimeTelemetryConfig(payload);
 			if (!config) throw new Error('Telemetry configuration invalid');
 			configurationFailed = false;
+			const undecided =
+				config.enabled && !document.cookie.includes(`${telemetryPreferenceCookie}=`);
 			configureTelemetry({
+				defaultPreference:
+					undecided && !(await visitorNeedsConsent()) ? 'persistent' : undefined,
 				enabled: config.enabled,
 				projectToken: config.project_token,
 				apiHost: config.api_host,

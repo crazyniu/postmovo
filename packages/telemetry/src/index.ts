@@ -5,7 +5,7 @@ export type TelemetryPreferenceStatus = TelemetryPreference | "undecided" | "una
 export const telemetryConsentCopy = {
   title: "Cookies",
   description:
-    "We use our own analytics cookies to understand how PostMovo is used and make it better. No ads or session recordings.",
+    "We use Google Analytics cookies to see how people find and use PostMovo. No ads or session recordings.",
   allowLabel: "Accept",
   offLabel: "Decline",
   optionsLabel: "More options",
@@ -18,6 +18,13 @@ export const telemetryConsentCopy = {
 
 export * from "./chunk-recovery";
 import { chunkFailureDiagnostics } from "./chunk-recovery";
+export { visitorNeedsConsent } from "./consent-region";
+export { measuredAppRoute } from "./google-analytics";
+import {
+  clearGoogleAnalyticsCookies,
+  createGoogleAnalytics,
+  isGoogleAnalyticsID,
+} from "./google-analytics";
 
 export const telemetryPreferenceCookie = "openpost_analytics";
 export const telemetryPreferencesEvent = "openpost:telemetry-preferences";
@@ -32,6 +39,8 @@ export interface BrowserTelemetryConfig {
   version?: string;
   revision?: string;
   surface: TelemetrySurface;
+  /** Used until the visitor chooses, where the law does not ask for a yes first. */
+  defaultPreference?: TelemetryPreference | undefined;
 }
 
 export { type TelemetryEventMap, type TelemetryEventName } from "./events";
@@ -42,7 +51,7 @@ import {
   type TelemetryEventName,
 } from "./events";
 
-interface BrowserSDK {
+export interface BrowserSDK {
   init(token: string, options: Record<string, unknown>): unknown;
   capture(event: string, properties?: Record<string, unknown>): unknown;
   captureException(error: Error, properties?: Record<string, unknown>): unknown;
@@ -136,7 +145,9 @@ export class BrowserTelemetry {
   private routeTemplates = new Map<string, string>();
 
   constructor(
-    private readonly sdkSource: BrowserSDK | (() => Promise<BrowserSDK>),
+    private readonly sdkSource:
+      | BrowserSDK
+      | ((config: BrowserTelemetryConfig) => Promise<BrowserSDK>),
     private readonly runtimeAvailable: () => boolean = () => typeof window !== "undefined",
     private readonly preferenceStore: TelemetryPreferenceStore = browserPreferenceStore,
   ) {
@@ -164,10 +175,15 @@ export class BrowserTelemetry {
   }
 
   private loadSDK(): void {
-    if (this.loadingSDK || typeof this.sdkSource !== "function" || this.sdkLoadAttempts >= 4)
+    if (
+      this.loadingSDK ||
+      !this.config ||
+      typeof this.sdkSource !== "function" ||
+      this.sdkLoadAttempts >= 4
+    )
       return;
     this.sdkLoadAttempts++;
-    this.loadingSDK = this.sdkSource()
+    this.loadingSDK = this.sdkSource(this.config)
       .then((sdk) => {
         this.loadedSDK = sdk;
         if (this.config) this.configure(this.config);
@@ -218,7 +234,7 @@ export class BrowserTelemetry {
     this.disabled = false;
     const preference = this.preferenceStore.privacySignalEnabled()
       ? "off"
-      : (this.preferenceStore.read() ?? "undecided");
+      : (this.preferenceStore.read() ?? config.defaultPreference ?? "undecided");
     this.setPreferenceStatus(preference);
     if (preference === "off" || preference === "undecided") {
       this.disabled = true;
@@ -536,7 +552,8 @@ export class BrowserTelemetry {
   }
 }
 
-const telemetry = new BrowserTelemetry(async () => {
+const telemetry = new BrowserTelemetry(async (config) => {
+  if (isGoogleAnalyticsID(config.projectToken)) return createGoogleAnalytics();
   const { default: posthog } = await import("posthog-js");
   return posthog as unknown as BrowserSDK;
 });
@@ -721,7 +738,8 @@ function writeBrowserTelemetryPreference(preference: TelemetryPreference): void 
     "SameSite=Lax",
   ];
   if (window.location.protocol === "https:") attributes.push("Secure");
-  if (isOpenPostHostedHostname(window.location.hostname)) attributes.push("Domain=.openpo.st");
+  const domain = sharedCookieDomain(window.location.hostname);
+  if (domain) attributes.push(`Domain=${domain}`);
   document.cookie = attributes.join("; ");
 }
 
@@ -739,6 +757,10 @@ function browserPrivacySignalEnabled(): boolean {
 
 function clearBrowserSDKState(projectToken: string): void {
   if (!projectToken) return;
+  if (isGoogleAnalyticsID(projectToken)) {
+    clearGoogleAnalyticsCookies(projectToken);
+    return;
+  }
   const keys = [`ph_${projectToken}_posthog`, `__ph_opt_in_out_${projectToken}`];
   try {
     for (const key of keys) {
@@ -757,9 +779,8 @@ function clearBrowserSDKState(projectToken: string): void {
       ...(window.location.protocol === "https:" ? ["Secure"] : []),
     ];
     document.cookie = cookieAttributes.join("; ");
-    if (isOpenPostHostedHostname(window.location.hostname)) {
-      document.cookie = [...cookieAttributes, "Domain=.openpo.st"].join("; ");
-    }
+    const domain = sharedCookieDomain(window.location.hostname);
+    if (domain) document.cookie = [...cookieAttributes, `Domain=${domain}`].join("; ");
   }
 }
 
@@ -767,8 +788,11 @@ function isTelemetryPreference(value: string | undefined): value is TelemetryPre
   return value === "persistent" || value === "cookieless" || value === "off";
 }
 
-function isOpenPostHostedHostname(hostname: string): boolean {
-  return hostname === "openpo.st" || hostname.endsWith(".openpo.st");
+/** The website, the documentation and the app share one choice. */
+function sharedCookieDomain(hostname: string): string | undefined {
+  return hostname === "postmovo.com" || hostname.endsWith(".postmovo.com")
+    ? ".postmovo.com"
+    : undefined;
 }
 
 function compactProperties(properties: Record<string, unknown>): Record<string, unknown> {

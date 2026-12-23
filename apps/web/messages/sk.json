@@ -1951,7 +1951,7 @@
 	"account_imports_save_failed": "Importované príspevky sa nepodarilo aktualizovať. Skúste to znova.",
 	"theme_editor_panel_color": "Farba",
 	"telemetry_consent_title": "Súbory cookie",
-	"telemetry_consent_description": "Používame vlastné analytické súbory cookie, aby sme zistili, ako sa PostMovo používa a čo môžeme zlepšiť. Bez reklám a záznamov relácií.",
+	"telemetry_consent_description": "Používame súbory cookie Google Analytics, aby sme vedeli, ako ľudia PostMovo nachádzajú a používajú. Bez reklám a záznamov relácií.",
 	"telemetry_consent_allow": "Povoliť analytické súbory cookie",
 	"telemetry_consent_cookieless": "Používať analytiku bez súborov cookie",
 	"telemetry_consent_off": "Vypnúť voliteľnú analytiku",

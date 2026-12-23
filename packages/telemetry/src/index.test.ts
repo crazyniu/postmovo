@@ -286,6 +286,24 @@ describe("BrowserTelemetry", () => {
     expect(subject.requestHeaders()).toEqual({});
   });
 
+  it("starts at once where no consent is needed, and still follows a stored or browser refusal", () => {
+    const open = { ...configuredApp, defaultPreference: "persistent" as const };
+    const fresh = telemetry(null);
+    fresh.subject.configure(open);
+    expect(fresh.subject.preferenceStatus()).toBe("persistent");
+    expect(fresh.sdk.init).toHaveBeenCalledOnce();
+
+    const declined = telemetry("off");
+    declined.subject.configure(open);
+    expect(declined.subject.preferenceStatus()).toBe("off");
+
+    const signalled = telemetry(null);
+    signalled.store.privacySignal = true;
+    signalled.subject.configure(open);
+    expect(signalled.subject.preferenceStatus()).toBe("off");
+    expect(signalled.sdk.init).not.toHaveBeenCalled();
+  });
+
   it("starts persistent analytics at consent without replaying pre-consent events", () => {
     const { sdk, store, subject } = telemetry(null);
     subject.capture("signup started");

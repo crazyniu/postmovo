@@ -2774,7 +2774,7 @@
 	"common_paper": "Carta",
 	"video_editor_composition_timeline_reorder": "Riordina",
 	"telemetry_consent_title": "Cookie",
-	"telemetry_consent_description": "Utilizziamo i nostri cookie analitici per capire come viene utilizzato PostMovo e migliorarlo. Nessuna pubblicità o registrazione di sessioni.",
+	"telemetry_consent_description": "Utilizziamo i cookie di Google Analytics per capire come PostMovo viene trovato e utilizzato. Nessuna pubblicità o registrazione di sessioni.",
 	"telemetry_consent_allow": "Consenti cookie analitici",
 	"telemetry_consent_cookieless": "Utilizza analisi senza cookie",
 	"telemetry_consent_off": "Disattiva l'analisi facoltativa",

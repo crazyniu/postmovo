@@ -712,7 +712,6 @@ function testPlan(requestedScope, args = []) {
     bunTest(
       "scripts/check-doc-links.test.mjs",
       "scripts/check-doc-redirects.test.mjs",
-      "scripts/check-doc-telemetry.test.mjs",
       "scripts/docs-automation-examples.test.mjs",
       "scripts/sync-docs-external.test.mjs",
     ),

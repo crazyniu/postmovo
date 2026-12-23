@@ -1,9 +1,11 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import { openTelemetryPreferences } from '@openpost/telemetry';
 	import ChevronsRight from '@lucide/svelte/icons/chevrons-right';
 	import AgentIcon from './AgentIcon.svelte';
 	import BlockWordmark from './BlockWordmark.svelte';
 	import ChannelTile from './ChannelTile.svelte';
+	import { consentCopy } from './consent';
 	import { fill, localize, messages } from './i18n';
 	import { splitLocalePath } from './i18n/locales';
 	import LanguageMenu from './LanguageMenu.svelte';
@@ -120,6 +122,9 @@
 		<div class="pm-footer-end">
 			<LanguageMenu variant="footer" />
 			<a href="{localize('/privacy')}#data-deletion">{t.links.dataDeletion}</a>
+			<button type="button" onclick={openTelemetryPreferences}
+				>{consentCopy(splitLocalePath(page.url.pathname).locale.code).title}</button
+			>
 		</div>
 	</div>
 </footer>
@@ -249,7 +254,8 @@
 		gap: 8px 20px;
 		flex-wrap: wrap;
 	}
-	.pm-footer-end > a {
+	.pm-footer-end > a,
+	.pm-footer-end > button {
 		display: inline-flex;
 		align-items: center;
 		min-height: 44px;
