@@ -8,10 +8,6 @@
 	import { z } from 'zod';
 	import { m } from '#lib/paraglide/messages.js';
 	import type IdeateDialog from './ideate-dialog.svelte';
-	import { page } from '$app/state';
-	import { isAppRouteInFamily } from '#lib/app-navigation.ts';
-	import { moveInto } from '#lib/actions/move-into.ts';
-	let hostSlot = $state<HTMLElement>();
 	let component = $state<typeof IdeateDialog>();
 	let loading = false;
 	let loadError = $state(false);
@@ -24,10 +20,8 @@
 			.object({ item_id: z.string(), expected_revision: z.number().int().positive() })
 			.optional()
 	});
-	// One builder instance owns generation, so leaving the Ideas page never stops
-	// a running build. On that page it moves into the page and renders inline.
-	const onIdeasPage = $derived(isAppRouteInFamily(page.url.pathname, 'ideate'));
-	const pageTarget = $derived(onIdeasPage ? ideate.pageTarget : undefined);
+	// One builder instance owns generation, so closing the dialog or leaving the
+	// page never stops a running build.
 	const identity = $derived(`${$auth.user?.id ?? ''}:${workspaceCtx.currentWorkspace?.id ?? ''}`);
 	$effect(() => {
 		const next = identity;
@@ -90,26 +84,23 @@
 			});
 	}
 	$effect(() => {
-		if ((!ideate.open && !pageTarget) || component || loading || loadError) return;
+		if (!ideate.open || component || loading || loadError) return;
 		load();
 	});
 	onDestroy(() => ideate.reset());
 </script>
 
-{#if loadError && (ideate.open || pageTarget)}
+{#if loadError && ideate.open}
 	<InlineNotice tone="error" message={m.compose_ai_build_failed()}
 		>{#snippet actions()}<Button variant="ghost" onclick={load}>{m.common_retry()}</Button
 			>{/snippet}</InlineNotice
 	>
 {/if}
-<div bind:this={hostSlot} class="contents"></div>
 {#if component && workspaceCtx.currentWorkspace?.can_edit}
 	{@const Component = component}
-	<div use:moveInto={pageTarget ?? hostSlot}>
-		{#key identity}<Component variant={pageTarget ? 'page' : 'dialog'} />{/key}
-	</div>
+	{#key identity}<Component />{/key}
 {/if}
-{#if !ideate.open && ideate.status !== 'idle' && !onIdeasPage}
+{#if !ideate.open && ideate.status !== 'idle'}
 	<div class="fixed end-4 bottom-[calc(var(--mobile-bottom-nav-clearance,0px)+1rem)] z-30">
 		<Button variant="secondary" onclick={() => ideate.show()}
 			>{m.common_ideas()} · {ideate.status === 'working'

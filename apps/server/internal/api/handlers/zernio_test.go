@@ -67,7 +67,8 @@ func (s *zernioStub) state(t *testing.T) string {
 	t.Helper()
 	u, err := url.Parse(s.redirect)
 	require.NoError(t, err)
-	require.Equal(t, "https://openpost.test/accounts", u.Scheme+"://"+u.Host+u.Path)
+	require.Equal(t, "https://openpost.test/settings", u.Scheme+"://"+u.Host+u.Path)
+	require.Equal(t, "channels", u.Query().Get("tab"))
 	return u.Query().Get("zernio_state")
 }
 func (s *zernioStub) signIn(t *testing.T, e *echo.Echo, network string) string {
@@ -214,10 +215,8 @@ func TestZernioSchedulesPrivateImageWithoutMeta(t *testing.T) {
 	id := remote.signIn(t, e, "instagram")
 	_, err = db.ExecContext(ctx, "UPDATE users SET is_admin = FALSE WHERE id = 'user-1'")
 	require.NoError(t, err)
-	for _, path := range []string{"/api/v1/accounts/" + id, "/api/v1/accounts/zernio?workspace_id=ws-1"} {
-		denied := publicationApplicationRequest(ctx, t, e, http.MethodDelete, path, nil)
-		require.Equal(t, http.StatusForbidden, denied.Code, denied.Body.String())
-	}
+	denied := publicationApplicationRequest(ctx, t, e, http.MethodDelete, "/api/v1/accounts/zernio?workspace_id=ws-1", nil)
+	require.Equal(t, http.StatusForbidden, denied.Code, denied.Body.String())
 	_, err = db.NewInsert().Model(&models.MediaAttachment{
 		ID: "private", WorkspaceID: "ws-1", FilePath: "private.png", MimeType: "image/png", Size: 1 << 20, Width: 1080, Height: 1080, ProcessingStatus: "ready",
 	}).Exec(ctx)
@@ -249,8 +248,6 @@ func TestZernioSchedulesPrivateImageWithoutMeta(t *testing.T) {
 	unsupported := schedule(draft("instagram.reel"))
 	require.GreaterOrEqual(t, unsupported.Code, 400, unsupported.Body.String())
 	require.Less(t, unsupported.Code, 500, unsupported.Body.String())
-	_, err = db.ExecContext(ctx, "UPDATE users SET is_admin = TRUE WHERE id = 'user-1'")
-	require.NoError(t, err)
 	started := publicationApplicationRequest(ctx, t, e, http.MethodPost, "/api/v1/accounts/zernio/connect", map[string]string{"workspace_id": "ws-1", "platform": "instagram"})
 	require.Equal(t, 200, started.Code)
 	disconnected := publicationApplicationRequest(ctx, t, e, http.MethodDelete, "/api/v1/accounts/"+id, nil)
@@ -260,6 +257,60 @@ func TestZernioSchedulesPrivateImageWithoutMeta(t *testing.T) {
 	configured, err := publishingconnections.Configured(ctx, db, "ws-1")
 	require.NoError(t, err)
 	require.True(t, configured)
+}
+
+func TestZernioChannelDisconnectNeedsAWorkspaceAdminInTheApp(t *testing.T) {
+	t.Parallel()
+	ctx := t.Context()
+	db := newMCPTestServer(t).db
+	for _, row := range []any{
+		&models.User{ID: "editor", Email: "editor@example.test"},
+		&models.User{ID: "viewer", Email: "viewer@example.test"},
+		&models.User{ID: "outsider", Email: "outsider@example.test"},
+		&models.WorkspaceMember{WorkspaceID: "ws-1", UserID: "editor", Role: models.WorkspaceRoleEditor},
+		&models.WorkspaceMember{WorkspaceID: "ws-1", UserID: "viewer", Role: models.WorkspaceRoleViewer},
+		&models.WorkspaceMember{WorkspaceID: "ws-2", UserID: "outsider", Role: models.WorkspaceRoleAdmin},
+	} {
+		_, err := db.NewInsert().Model(row).Exec(ctx)
+		require.NoError(t, err)
+	}
+	e := echo.New()
+	api := humaecho.NewV4WithGroup(e, e.Group("/api/v1"), huma.DefaultConfig("Test", "1"))
+	oauth := NewOAuthHandler(db, crypto.NewTokenEncryptor("test-master-key"), nil, workspaceTestAuthenticator{
+		"web-token": {UserID: "user-1", SessionID: "browser-session"},
+		"api-token": {UserID: "user-1", TokenID: "unscoped"},
+		"editor":    {UserID: "editor", SessionID: "editor-session"},
+		"viewer":    {UserID: "viewer", SessionID: "viewer-session"},
+		"outsider":  {UserID: "outsider", SessionID: "outsider-session"},
+	}, false, "https://openpost.test")
+	remote := &zernioStub{}
+	oauth.registerZernio(api, remote)
+	oauth.DisconnectAccount(api)
+	_, err := db.ExecContext(ctx, "UPDATE users SET is_admin = TRUE WHERE id = 'user-1'")
+	require.NoError(t, err)
+	setupSignIn(t, e, []string{"instagram"})
+	id := remote.signIn(t, e, "instagram")
+	_, err = db.ExecContext(ctx, "UPDATE users SET is_admin = FALSE WHERE id = 'user-1'")
+	require.NoError(t, err)
+
+	disconnect := func(token string) int {
+		request := httptest.NewRequestWithContext(ctx, http.MethodDelete, "/api/v1/accounts/"+id, nil)
+		request.Header.Set("Authorization", "Bearer "+token)
+		response := httptest.NewRecorder()
+		e.ServeHTTP(response, request)
+		return response.Code
+	}
+	active := func() bool {
+		connected, err := db.NewSelect().Model((*models.SocialAccount)(nil)).Where("id = ? AND is_active", id).Exists(ctx)
+		require.NoError(t, err)
+		return connected
+	}
+	for _, token := range []string{"editor", "viewer", "outsider", "api-token"} {
+		require.Equal(t, http.StatusForbidden, disconnect(token), token)
+		require.True(t, active(), token)
+	}
+	require.Equal(t, http.StatusNoContent, disconnect("web-token"))
+	require.False(t, active())
 }
 
 func TestServerZernioKeyRequiresInstanceAdminAndMatchingWorkspace(t *testing.T) {

@@ -150,7 +150,7 @@ func TestYouTubeRetirementPostgresPreservesOtherWorkspace(t *testing.T) {
 	t.Parallel()
 	db := testdb.New(t)
 	now := time.Now().UTC()
-	for _, model := range []any{&models.User{ID: "user", Email: "pg-user@example.com", PasswordHash: "hash"}, &models.User{ID: "other-user", Email: "pg-other@example.com", PasswordHash: "hash"}, &models.Organization{ID: "pg-org", Name: "Review"}, &models.Workspace{ID: "pg-ws", OrganizationID: "pg-org", Name: "Review"}, &models.Workspace{ID: "other-ws", OrganizationID: "pg-org", Name: "Other"}, &models.SocialAccount{ID: "pg-account", WorkspaceID: "pg-ws", Slug: "youtube", Platform: "youtube", AccountID: "channel-id", AccountUsername: "Fetched profile", AccountAvatarURL: "/avatars/avatar_pg.png", AccessTokenEnc: []byte{}, IsActive: false, ProfileFetchedAt: now}, &models.EngagementItem{ID: "pg-comment", WorkspaceID: "pg-ws", SocialAccountID: "pg-account", Platform: "youtube", RemoteID: "remote-comment", AuthorName: "Fetched author", LastSeenAt: now}, &models.UserNotification{ID: "pg-notification", UserID: "user", WorkspaceID: "pg-ws", Href: "/inbox/engagement?item=pg-comment", PayloadJSON: `{"author_name":"Fetched author"}`}, &models.UserNotification{ID: "other-notification", UserID: "other-user", WorkspaceID: "other-ws", Href: "/inbox/engagement?item=pg-comment", PayloadJSON: `{"author_name":"Other workspace"}`}} {
+	for _, model := range []any{&models.User{ID: "user", Email: "pg-user@example.com", PasswordHash: "hash"}, &models.User{ID: "other-user", Email: "pg-other@example.com", PasswordHash: "hash"}, &models.Organization{ID: "pg-org", Name: "Review"}, &models.Workspace{ID: "pg-ws", OrganizationID: "pg-org", Name: "Review"}, &models.Workspace{ID: "other-ws", OrganizationID: "pg-org", Name: "Other"}, &models.SocialAccount{ID: "pg-account", WorkspaceID: "pg-ws", Slug: "youtube", Platform: "youtube", AccountID: "channel-id", AccountUsername: "Fetched profile", AccountAvatarURL: "/avatars/avatar_pg.png", AccessTokenEnc: []byte{}, IsActive: false, ProfileFetchedAt: now}, &models.EngagementItem{ID: "pg-comment", WorkspaceID: "pg-ws", SocialAccountID: "pg-account", Platform: "youtube", RemoteID: "remote-comment", AuthorName: "Fetched author", LastSeenAt: now}, &models.UserNotification{ID: "pg-notification", UserID: "user", WorkspaceID: "pg-ws", Href: "/community?item=pg-comment", PayloadJSON: `{"author_name":"Fetched author"}`}, &models.UserNotification{ID: "pg-notification-earlier-address", UserID: "user", WorkspaceID: "pg-ws", Href: "/inbox/engagement?item=pg-comment", PayloadJSON: `{"author_name":"Fetched author"}`}, &models.UserNotification{ID: "other-notification", UserID: "other-user", WorkspaceID: "other-ws", Href: "/inbox/engagement?item=pg-comment", PayloadJSON: `{"author_name":"Other workspace"}`}} {
 		_, err := db.NewInsert().Model(model).Exec(t.Context())
 		require.NoError(t, err)
 	}
@@ -160,7 +160,9 @@ func TestYouTubeRetirementPostgresPreservesOtherWorkspace(t *testing.T) {
 	var notifications []models.UserNotification
 	require.NoError(t, db.NewSelect().Model(&notifications).Order("id").Scan(t.Context()))
 	require.JSONEq(t, `{"author_name":"Other workspace"}`, notifications[0].PayloadJSON)
+	require.Len(t, notifications, 3)
 	require.JSONEq(t, "{}", notifications[1].PayloadJSON)
+	require.JSONEq(t, "{}", notifications[2].PayloadJSON)
 	var account models.SocialAccount
 	require.NoError(t, db.NewSelect().Model(&account).Where("id = ?", "pg-account").Scan(t.Context()))
 	require.Empty(t, account.AccountUsername)

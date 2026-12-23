@@ -15,7 +15,9 @@
 	const error = $derived(resolveAppErrorProjection(page.status, online));
 	const title = $derived(error.presentation.title);
 	// PostMovo fork: an old bookmark to a removed page goes on to what replaced it.
-	const moved = $derived(page.status === 404 ? removedRoutePath(page.url.pathname) : null);
+	const moved = $derived(
+		page.status === 404 ? removedRoutePath(page.url.pathname, page.url.search) : null
+	);
 
 	$effect(() => {
 		if (moved) void goto(resolveAppPath(moved), { replaceState: true });

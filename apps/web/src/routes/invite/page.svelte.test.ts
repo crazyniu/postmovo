@@ -12,7 +12,6 @@ const user = {
 	id: 'invite-user',
 	email: 'invite@example.com',
 	username: 'invite-user',
-	public_profile_enabled: false,
 	is_admin: false,
 	is_managed: false,
 	has_password: true,

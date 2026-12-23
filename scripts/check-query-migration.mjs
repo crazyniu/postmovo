@@ -154,12 +154,6 @@ const imperativeReadAllowlist = [
     count: 1,
     reason: "one-shot client name for the consent page, outside workspace state",
   },
-  {
-    file: "apps/web/src/routes/prompts/+page.svelte",
-    endpoint: "/prompts/random",
-    count: 1,
-    reason: "user-triggered random prompt fetch for the prompt button",
-  },
 ];
 
 const pairingReadAllowlist = [

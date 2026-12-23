@@ -22,7 +22,14 @@ function handlers() {
 
 it('asks for a refresh only when a channel lost access', async () => {
 	const on = handlers();
-	const props = { name: 'littlejoy', kind: 'Instagram', paused: false, canConnect: true, ...on };
+	const props = {
+		name: 'littlejoy',
+		kind: 'Instagram',
+		paused: false,
+		canConnect: true,
+		canDisconnect: true,
+		...on
+	};
 	const view = render(ChannelRow, { channel: channel(false), ...props });
 
 	await expect.element(page.getByTestId('settings-channel-refresh-needed')).toBeVisible();
@@ -45,6 +52,7 @@ it('offers Resume queue for a paused channel', async () => {
 		kind: 'Instagram',
 		paused: true,
 		canConnect: true,
+		canDisconnect: true,
 		...on
 	});
 

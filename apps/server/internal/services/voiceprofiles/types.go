@@ -11,12 +11,11 @@ import (
 const DefinitionSchemaVersion = 1
 
 var (
-	ErrUnavailable      = errors.New("voice profiles are unavailable")
-	ErrInvalidInput     = errors.New("invalid voice profile input")
-	ErrNotFound         = errors.New("voice profile not found")
-	ErrConflict         = errors.New("voice profile conflicts with existing state")
-	ErrRevisionConflict = errors.New("voice profile revision changed")
-	ErrDefaultRequired  = errors.New("workspace default voice profile is required")
+	ErrUnavailable     = errors.New("voice profiles are unavailable")
+	ErrInvalidInput    = errors.New("invalid voice profile input")
+	ErrNotFound        = errors.New("voice profile not found")
+	ErrConflict        = errors.New("voice profile conflicts with existing state")
+	ErrDefaultRequired = errors.New("workspace default voice profile is required")
 )
 
 // Definition contains identity facts only. It deliberately excludes platform
@@ -57,52 +56,20 @@ type InterviewAnswer struct {
 }
 
 type VoiceProfile struct {
-	ID                 string     `json:"id"`
-	WorkspaceID        string     `json:"workspace_id"`
-	Name               string     `json:"name"`
-	IsDefault          bool       `json:"is_default"`
-	Revision           int        `json:"revision"`
-	SchemaVersion      int        `json:"schema_version"`
-	Definition         Definition `json:"definition"`
-	AssignedAccountIDs []string   `json:"assigned_account_ids"`
-	CreatedAt          time.Time  `json:"created_at"`
-	UpdatedAt          time.Time  `json:"updated_at"`
+	ID            string     `json:"id"`
+	WorkspaceID   string     `json:"workspace_id"`
+	Name          string     `json:"name"`
+	IsDefault     bool       `json:"is_default"`
+	Revision      int        `json:"revision"`
+	SchemaVersion int        `json:"schema_version"`
+	Definition    Definition `json:"definition"`
+	CreatedAt     time.Time  `json:"created_at"`
+	UpdatedAt     time.Time  `json:"updated_at"`
 }
 
 // Profile keeps the service API compact while the named contract type stays
 // unique in the shared OpenAPI registry.
 type Profile = VoiceProfile
-
-type CreateInput struct {
-	WorkspaceID string
-	CreatedByID string
-	Name        string
-	IsDefault   bool
-	Definition  Definition
-}
-
-type UpdateInput struct {
-	WorkspaceID      string
-	Name             string
-	Definition       Definition
-	ExpectedRevision int
-}
-
-type DeleteInput struct {
-	WorkspaceID      string
-	ExpectedRevision int
-}
-
-type SetDefaultInput struct {
-	WorkspaceID      string
-	ExpectedRevision int
-}
-
-type AssignmentInput struct {
-	WorkspaceID    string
-	AccountID      string
-	VoiceProfileID string
-}
 
 type ResolutionSource string
 

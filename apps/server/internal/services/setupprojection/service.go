@@ -139,7 +139,7 @@ func withNextAction(projection Projection, input Input) Projection {
 			}
 		case StepDestination:
 			projection.NextAction = "connect_destination"
-			projection.ActionHref = "/settings?tab=accounts"
+			projection.ActionHref = "/settings?tab=channels"
 		case StepComposition:
 			projection.NextAction = "create_publication"
 			projection.ActionHref = "/"

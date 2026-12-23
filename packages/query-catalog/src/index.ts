@@ -12,7 +12,6 @@ export * from "./developer";
 export * from "./errors";
 export * from "./external-applications";
 export * from "./feedback";
-export * from "./features";
 export * from "./inbox";
 export * from "./invitations";
 export * from "./keys";
@@ -23,13 +22,10 @@ export * from "./organizations";
 export * from "./organization-cache";
 export * from "./policies";
 export * from "./post-imports";
-export * from "./prompts";
-export * from "./public-profiles";
 export * from "./publication-invalidation";
 export * from "./scheduling";
 export * from "./scratchpad";
 export * from "./workspace-settings";
-export * from "./voice-profiles";
 export * from "./screenshot-templates";
 
 export * from "./publication-builds";
@@ -38,9 +34,6 @@ export * from "./analytics-overview";
 
 export * from "./publication-reviews";
 
-export * from "./inbox-updates";
-
-export * from "./job-status";
 export * from "./app-branding";
 export * from "./link-previews";
 export * from "./mentions";

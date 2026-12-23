@@ -5,7 +5,6 @@
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { resolveAppPath } from '#lib/app-path.ts';
-	import { auth } from '#lib/stores/auth.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { getAuthenticatedMediaURL } from '#lib/media-url.ts';
 	import { ui } from '#lib/stores/ui.svelte.ts';
@@ -66,7 +65,6 @@
 		channelAreaOf,
 		channelAreaPath,
 		releasedAreas,
-		postmovoNavigationPath,
 		type ChannelArea,
 		suggestedChannelPlatforms,
 		type OptionalArea
@@ -76,7 +74,6 @@
 	let createWorkspaceOpen = $state(false);
 	let footerMenuOpen = $state(false);
 
-	const authState = $derived($auth);
 	const workspace = $derived(workspaceCtx.currentWorkspace);
 	const workspaceId = $derived(workspace?.id ?? '');
 	const pathname = $derived(page.url.pathname);
@@ -225,7 +222,7 @@
 	}
 
 	function navigationHref(item: PrimaryNavigationItem) {
-		return resolveAppPath(postmovoNavigationPath(item.id, item.href, publicationView.href));
+		return resolveAppPath(item.id === 'publications' ? publicationView.href : item.href);
 	}
 
 	function closeOnPhone(event: MouseEvent) {
@@ -236,7 +233,7 @@
 	type ConnectDialogProps = { open?: boolean; onConnected: (accountIDs: string[]) => void };
 
 	// Connect a channel opens Buffer's connect dialog in place; a modified click
-	// still opens the Accounts page. The dialog loads on first use.
+	// still opens Settings › Channels. The dialog loads on first use.
 	let ConnectDialog = $state.raw<Component<ConnectDialogProps, object, 'open'>>();
 	let connectOpen = $state(false);
 	async function openConnect(event: MouseEvent) {
@@ -405,7 +402,7 @@
 							</a>
 							{#if workspace?.can_connect}
 								<a
-									href={resolveAppPath('/accounts')}
+									href={resolveAppPath('/settings?tab=channels')}
 									class="flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-navigation-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none [@media(pointer:coarse)]:size-11"
 									aria-label={m.postmovo_sidebar_connect_channel()}
 									title={m.postmovo_sidebar_connect_channel()}
@@ -591,7 +588,7 @@
 						<div class="flex flex-wrap items-center gap-1.5 px-2">
 							{#each suggested as platform (platform)}
 								<a
-									href={resolveAppPath('/accounts')}
+									href={resolveAppPath('/settings?tab=channels')}
 									class="flex size-7 items-center justify-center rounded-md border bg-background focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none [@media(pointer:coarse)]:size-11"
 									aria-label={`${m.common_connect()} ${getPlatformName(platform)}`}
 									onclick={openConnect}
@@ -600,7 +597,7 @@
 								</a>
 							{/each}
 							<a
-								href={resolveAppPath('/accounts')}
+								href={resolveAppPath('/settings?tab=channels')}
 								class="flex size-7 items-center justify-center rounded-md border bg-background text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none [@media(pointer:coarse)]:size-11"
 								aria-label={m.postmovo_sidebar_more_channels()}
 								title={m.postmovo_sidebar_more_channels()}

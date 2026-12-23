@@ -55,7 +55,7 @@ export function interpretAccountManagementURL(url: URL): AccountManagementURLSta
 		return {
 			feedback: failed ? { kind: cancelled ? 'oauth_cancelled' : 'zernio_failed' } : null,
 			workspaceID: '',
-			cleanHref: url.pathname,
+			cleanHref: accountManagementReturnHref(),
 			zernioState: failed ? '' : state
 		};
 	}
@@ -151,7 +151,7 @@ export function accountManagementReturnHref(
 	workspaceID = ''
 ): string {
 	const params = new URLSearchParams();
-	params.set('tab', 'accounts');
+	params.set('tab', 'channels');
 	if (feedback) params.set('oauth_status', feedback);
 	if (workspaceID) params.set('workspace_id', workspaceID);
 	const query = params.toString();

@@ -3,12 +3,9 @@ package main
 import (
 	"bytes"
 	"compress/gzip"
-	"context"
-	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"html"
 	"io"
 	"io/fs"
 	"mime"
@@ -22,18 +19,12 @@ import (
 
 	"github.com/andybalholm/brotli"
 	"github.com/labstack/echo/v4"
-	"github.com/openpost/backend/internal/models"
-	"github.com/openpost/backend/internal/publicprofiles"
-	"github.com/openpost/backend/internal/usernames"
-	"github.com/uptrace/bun"
 )
 
 func registerSpaRoutesFromFS(
 	e *echo.Echo,
 	webFS fs.FS,
-	db *bun.DB,
 	publicURL string,
-	publicProfilesEnabled bool,
 ) {
 	// Keep package tests independent of generated frontend output while still
 	// failing immediately when the application starts without frontend assets.
@@ -47,7 +38,7 @@ func registerSpaRoutesFromFS(
 		panic("openpost: frontend application route manifest is missing or invalid. " +
 			"Run the frontend build first: `bun run build -- frontend`: " + err.Error())
 	}
-	registerSpaRoutesWithProfileMetadataAndMatcher(e, webFS, db, publicURL, publicProfilesEnabled, routes)
+	registerSpaRoutesWithMatcher(e, webFS, publicURL, routes)
 }
 
 const spaRouteManifestPath = "app-routes.json"
@@ -184,12 +175,6 @@ func isRestRouteSegment(segment string) bool {
 			spaRouteParameterPattern.MatchString(segment[5:len(segment)-2]))
 }
 
-type publicProfilePageMetadata struct {
-	Username    string
-	DisplayName string
-	AvatarURL   string
-}
-
 func writeHTMLResponse(c echo.Context, data []byte) error {
 	return writeHTMLStatusResponse(c, data, http.StatusOK, false)
 }
@@ -250,30 +235,12 @@ func compressHTML(data []byte, acceptEncoding string) ([]byte, string, error) {
 	return compressed.Bytes(), encoding, nil
 }
 
-func registerSpaRoutesWithProfileMetadataAndMatcher(
+func registerSpaRoutesWithMatcher(
 	e *echo.Echo,
 	webFS fs.FS,
-	db *bun.DB,
 	publicURL string,
-	publicProfilesEnabled bool,
 	routes spaRouteMatcher,
 ) {
-	publicProfileHandler := func(c echo.Context) error {
-		indexData, _ := fs.ReadFile(webFS, "index.html")
-		if !publicProfilesEnabled {
-			return writeHTMLStatusResponse(c, renderPublicProfileHTML(indexData, nil, publicURL), http.StatusNotFound, false)
-		}
-		metadata, found, err := loadPublicProfilePageMetadata(c.Request().Context(), db, c.Param("username"))
-		if err != nil {
-			return writeHTMLStatusResponse(c, renderPublicProfileHTML(indexData, nil, publicURL), http.StatusServiceUnavailable, false)
-		}
-		if !found {
-			return writeHTMLStatusResponse(c, renderPublicProfileHTML(indexData, nil, publicURL), http.StatusNotFound, false)
-		}
-		return writeHTMLStatusResponse(c, renderPublicProfileHTML(indexData, &metadata, publicURL), http.StatusOK, true)
-	}
-	e.Match([]string{http.MethodGet, http.MethodHead}, "/u/:username", publicProfileHandler)
-
 	handler := spaRequestHandler{
 		webFS:     webFS,
 		publicURL: publicURL,
@@ -365,84 +332,6 @@ func normalizedRequestPath(requestURL *url.URL) string {
 		return "/"
 	}
 	return requestURL.Path
-}
-
-func loadPublicProfilePageMetadata(ctx context.Context, db *bun.DB, requestedUsername string) (publicProfilePageMetadata, bool, error) {
-	if db == nil {
-		return publicProfilePageMetadata{}, false, nil
-	}
-	username := usernames.Normalize(requestedUsername)
-	if usernames.Validate(username) != nil {
-		return publicProfilePageMetadata{}, false, nil
-	}
-	var user models.User
-	if err := db.NewSelect().Model(&user).
-		Column("username", "display_name", "avatar_url", "public_profile_visibility_json").
-		Where("username = ?", username).
-		Where("public_profile_enabled = ?", true).
-		Scan(ctx); err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			return publicProfilePageMetadata{}, false, nil
-		}
-		return publicProfilePageMetadata{}, false, err
-	}
-	visibility := publicprofiles.Parse(user.PublicProfileVisibilityJSON)
-	metadata := publicProfilePageMetadata{
-		Username: user.Username,
-	}
-	if visibility.Has(publicprofiles.FieldDisplayName) {
-		metadata.DisplayName = strings.TrimSpace(user.DisplayName)
-	}
-	if visibility.Has(publicprofiles.FieldAvatar) {
-		metadata.AvatarURL = strings.TrimSpace(user.AvatarURL)
-	}
-	return metadata, true, nil
-}
-
-func renderPublicProfileHTML(indexData []byte, metadata *publicProfilePageMetadata, publicURL string) []byte {
-	head := `<title data-openpost-profile-meta>Public profile - PostMovo</title>
-		<meta data-openpost-profile-meta name="description" content="Public PostMovo publishing profile.">
-		<meta data-openpost-profile-meta name="robots" content="noindex">`
-	if metadata != nil {
-		displayName := metadata.DisplayName
-		if displayName == "" {
-			displayName = "@" + metadata.Username
-		}
-		title := displayName + " (@" + metadata.Username + ") - PostMovo"
-		description := "See " + displayName + "'s public publishing activity on PostMovo."
-		canonicalURL := strings.TrimRight(publicURL, "/") + "/u/" + url.PathEscape(metadata.Username)
-		head = profileMetadataTags(title, description, canonicalURL, metadata.AvatarURL)
-	}
-	htmlDocument := string(indexData)
-	if !strings.Contains(htmlDocument, "<head>") {
-		return indexData
-	}
-	return []byte(strings.Replace(htmlDocument, "<head>", "<head>\n\t\t"+head, 1))
-}
-
-func profileMetadataTags(title, description, canonicalURL, avatarURL string) string {
-	escapedTitle := html.EscapeString(title)
-	escapedDescription := html.EscapeString(description)
-	escapedURL := html.EscapeString(canonicalURL)
-	tags := `<title data-openpost-profile-meta>` + escapedTitle + `</title>
-		<meta data-openpost-profile-meta name="description" content="` + escapedDescription + `">
-		<meta data-openpost-profile-meta name="robots" content="index, follow">
-		<link data-openpost-profile-meta rel="canonical" href="` + escapedURL + `">
-		<meta data-openpost-profile-meta property="og:type" content="profile">
-		<meta data-openpost-profile-meta property="og:title" content="` + escapedTitle + `">
-		<meta data-openpost-profile-meta property="og:description" content="` + escapedDescription + `">
-		<meta data-openpost-profile-meta property="og:url" content="` + escapedURL + `">
-		<meta data-openpost-profile-meta name="twitter:card" content="summary">`
-	if isPublicHTTPURL(avatarURL) {
-		tags += `
-		<meta data-openpost-profile-meta property="og:image" content="` + html.EscapeString(avatarURL) + `">`
-	}
-	return tags
-}
-
-func isPublicHTTPURL(value string) bool {
-	parsed, err := url.Parse(value)
-	return err == nil && parsed.Host != "" && (parsed.Scheme == "http" || parsed.Scheme == "https")
 }
 
 func serveStaticAsset(c echo.Context, webFS fs.FS, relPath string, originalInfo fs.FileInfo) error {

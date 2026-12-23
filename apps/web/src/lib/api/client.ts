@@ -16,7 +16,6 @@ export type ProviderInfo = components['schemas']['ProviderInfo'];
 export type AuthConfiguration = components['schemas']['AuthConfigurationOutputBody'];
 export type AccountDeletionImpact = components['schemas']['AccountDeletionImpact'];
 export type OIDCProvider = components['schemas']['OIDCProviderSummary'];
-export type PublicProfile = components['schemas']['PublicProfileOutputBody'];
 
 export function applyAPIRequestHeaders(headers: Headers): Headers {
 	applyTelemetryRequestHeaders(headers);

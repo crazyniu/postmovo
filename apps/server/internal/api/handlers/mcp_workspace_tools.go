@@ -332,7 +332,7 @@ func (h *MCPHandler) dashboardLink(ctx context.Context, userID string, args map[
 	case "media":
 		path = "/media"
 	case "account":
-		path = "/settings?tab=accounts"
+		path = "/settings?tab=channels"
 	case "calendar":
 		path = "/calendar"
 	default:

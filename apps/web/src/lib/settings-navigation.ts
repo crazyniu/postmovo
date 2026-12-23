@@ -1,4 +1,3 @@
-import type { ReadonlyURL } from '$app/state';
 import { settingsTabHidden } from '#lib/postmovo/settings-areas.ts';
 import { postmovoSettingsLabel } from '#lib/postmovo/settings-groups.ts';
 import { m } from '#lib/paraglide/messages.js';
@@ -53,11 +52,6 @@ interface SettingsDestinationDefinition {
 	loadingVariant: SettingsLoadingVariant;
 	access: SettingsDestinationAccess;
 	aliases?: readonly string[];
-	/**
-	 * The destination lives elsewhere now. It never renders inside Settings;
-	 * `settingsTabRedirect` sends visitors to its current home.
-	 */
-	moved?: boolean;
 }
 
 const settingsDestinationDefinitions = [
@@ -153,7 +147,8 @@ const settingsDestinationDefinitions = [
 		group: 'workspace',
 		label: m.postmovo_sidebar_channels,
 		loadingVariant: 'list',
-		access: 'everyone'
+		access: 'everyone',
+		aliases: ['accounts', 'social-accounts']
 	},
 	// PostMovo fork: Buffer's channel groups, picked together in the composer.
 	{
@@ -239,17 +234,6 @@ const settingsDestinationDefinitions = [
 		label: m.settings_ownership_heading,
 		loadingVariant: 'form',
 		access: 'organization-owner'
-	},
-	// Destinations that moved out of Settings. They stay addressable so old
-	// `?tab=` URLs and aliases keep resolving, then redirect.
-	{
-		id: 'accounts',
-		group: 'workspace',
-		label: m.accounts_heading,
-		loadingVariant: 'list',
-		access: 'everyone',
-		aliases: ['social-accounts'],
-		moved: true
 	}
 ] as const satisfies readonly SettingsDestinationDefinition[];
 
@@ -285,7 +269,6 @@ function meetsAccess(access: SettingsDestinationAccess, context: SettingsAccess)
 }
 
 function isVisible(destination: DeclaredSettingsDestination, context: SettingsAccess): boolean {
-	if ('moved' in destination && destination.moved) return false;
 	if (settingsTabHidden(destination.id, context.hiddenAreas)) return false;
 	if (destination.group === 'workspace' && !context.workspace && !context.workspaceLoading)
 		return false;
@@ -321,11 +304,7 @@ export function normalizeSettingsTab(value: string | null, context: SettingsAcce
 				return candidate.id === value || aliases.includes(value);
 			})
 		: undefined;
-	if (
-		destination &&
-		(('moved' in destination && destination.moved) || isVisible(destination, context))
-	)
-		return destination.id;
+	if (destination && isVisible(destination, context)) return destination.id;
 	const sameGroup = destination
 		? settingsDestinationDefinitions.find(
 				(candidate) => candidate.group === destination.group && isVisible(candidate, context)
@@ -357,21 +336,6 @@ export function ownsAnyOrganization(
 export function canOpenSettingsTab(id: SettingsTabID, context: SettingsAccess): boolean {
 	const destination = settingsDestinationDefinitions.find((candidate) => candidate.id === id);
 	return Boolean(destination && isVisible(destination, context));
-}
-
-/**
- * Where a moved destination now lives, or null when the tab renders in
- * Settings. Query parameters survive the move so deep links and OAuth
- * callbacks keep working.
- */
-export function settingsTabRedirect(id: SettingsDestinationID, url: ReadonlyURL): string | null {
-	if (id === 'accounts') {
-		const params = new URLSearchParams(url.search);
-		params.delete('tab');
-		const search = params.toString();
-		return `/accounts${search ? `?${search}` : ''}${url.hash}`;
-	}
-	return null;
 }
 
 function resolveSettingsDestination(destination: DeclaredSettingsDestination): SettingsDestination {
@@ -409,6 +373,5 @@ export const settingsDestinationIcons = {
 	audit: 'history',
 	ownership: 'organization',
 	people: 'users',
-	branding: 'appearance',
-	accounts: 'settings'
+	branding: 'appearance'
 } satisfies Record<SettingsDestinationID, ThemeIconRole>;

@@ -59,7 +59,7 @@ PostMovo started as a fork of [OpenPost](https://github.com/getopenpost/openpost
 - Do not change the permissions a network's sign-in asks for while its app is in review. Facebook leaves out `pages_messaging`, which Meta's Page use case does not offer.
 - Instagram can publish a container and then report it as failed. Recovery looks for the live post before it reports a failure (`platform/postmovo_instagram_publish_recovery.go`).
 - Posts deleted on Facebook or Instagram itself leave Insights only when the account still reads; otherwise the read is a failure, not a deletion.
-- Channels sharing one sign-in disconnect alone; the last one also revokes the sign-in.
+- Channels sharing one sign-in disconnect alone; the last one also revokes the sign-in. A Zernio channel always disconnects alone, by a workspace admin; the Zernio key stays with the instance administrator.
 
 **Plans and API**
 

@@ -230,17 +230,16 @@ func runReviewOnlySweep(t *testing.T) map[string]sweepResult {
 	server := echo.New()
 	humaAPI := humaecho.NewV4WithGroup(server, server.Group("/api/v1"), OpenAPIConfig("1.0.0"))
 	RegisterHumaRoutes(humaAPI, RouteDeps{
-		DB:                    db,
-		Authenticator:         reviewOnlySweepAuthenticator{},
-		PublicProfilesEnabled: true,
-		APITokenService:       tokens,
-		SessionService:        sessions.NewService(db),
-		CLIAuthService:        cliauth.NewService(db, tokens),
-		MCPOAuthService:       mcpoauth.NewService(db, tokens),
-		ExternalApps:          externalapps.NewService(db, tokens, "https://app.example.test"),
-		NotificationService:   notificationService,
-		AnalyticsService:      analyticsservice.NewService(db, nil),
-		EngagementService:     engagementservice.NewService(db, nil, notificationService),
+		DB:                  db,
+		Authenticator:       reviewOnlySweepAuthenticator{},
+		APITokenService:     tokens,
+		SessionService:      sessions.NewService(db),
+		CLIAuthService:      cliauth.NewService(db, tokens),
+		MCPOAuthService:     mcpoauth.NewService(db, tokens),
+		ExternalApps:        externalapps.NewService(db, tokens, "https://app.example.test"),
+		NotificationService: notificationService,
+		AnalyticsService:    analyticsservice.NewService(db, nil),
+		EngagementService:   engagementservice.NewService(db, nil, notificationService),
 	})
 
 	raw, err := json.Marshal(humaAPI.OpenAPI())
@@ -419,12 +418,10 @@ var reviewOnlySweepReachable = map[string]string{
 	"get-email-change":                    "the caller's own account, sessions or credentials; no workspace content",
 	"get-feature-visibility":              "which features the instance hides from the caller; no workspace content",
 	"get-feedback-config":                 "instance configuration or a public catalogue; the same for every signed-in user",
-	"get-github-star-count":               "instance configuration or a public catalogue; the same for every signed-in user",
 	"get-mcp-oauth-client":                "an assistant's public name and return host from its own metadata; no workspace content",
 	"get-me":                              "the caller's own account, sessions or credentials; no workspace content",
 	"get-notification-preferences":        "the caller's own account, sessions or credentials; no workspace content",
 	"get-organization-ownership-transfer": "answers pending:false to anyone outside the organization's owners",
-	"get-prompt-categories":               "instance configuration or a public catalogue; the same for every signed-in user",
 	"get-publication-builder-config":      "instance configuration or a public catalogue; the same for every signed-in user",
 	"get-running-version":                 "instance configuration or a public catalogue; the same for every signed-in user",
 	"get-security-status":                 "the caller's own account, sessions or credentials; no workspace content",
@@ -467,7 +464,7 @@ change-password commit-publication-build commit-publication-option complete-acco
 confirm-email-change confirm-email-verification confirm-totp-setup
 create-mcp-oauth-authorization create-notification-mute create-publication-build delete-account
 delete-comment delete-notifications disable-totp discover-publication-opportunities
-enable-totp-after-recovery-code-acknowledgement exchange-native-oidc-handoff
+enable-totp-after-recovery-code-acknowledgement
 export-account-data finish-login-passkey finish-passkey-reauthentication
 finish-passkey-registration generate-series-post get-external-authorization-request
 get-link-preview get-publication-angle-plan get-publication-discovery-run

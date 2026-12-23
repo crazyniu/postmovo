@@ -14,7 +14,6 @@ import { ui } from '#lib/stores/ui.svelte.ts';
 import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 
 export type Input = components['schemas']['ScratchpadInput'];
-export type DayChange = components['schemas']['ScratchpadPlanChange'];
 export function editInput(item: ScratchpadItem): Input {
 	const {
 		workspace_id,
@@ -107,12 +106,6 @@ export function removeNote(item: ScratchpadItem) {
 			params: { path: { id }, query: { workspace_id, expected_revision: revision } }
 		})
 	);
-}
-export async function moveNotes(workspace_id: string, items: DayChange[]) {
-	const page = await change(workspace_id, () =>
-		client.PUT('/scratchpad/plan', { body: { workspace_id, items } })
-	);
-	return page?.items ?? [];
 }
 export function linkDraft(
 	workspace_id: string,

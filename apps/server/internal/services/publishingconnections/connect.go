@@ -72,8 +72,8 @@ func callbackURL(base, state string) (string, error) {
 	if u.Scheme != "https" && (u.Scheme != "http" || !local) {
 		return "", ErrLogin
 	}
-	u = u.JoinPath("accounts")
-	u.RawQuery = url.Values{"zernio_state": {state}}.Encode()
+	u = u.JoinPath("settings")
+	u.RawQuery = url.Values{"tab": {"channels"}, "zernio_state": {state}}.Encode()
 	return u.String(), nil
 }
 

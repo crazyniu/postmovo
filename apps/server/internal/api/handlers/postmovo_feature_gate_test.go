@@ -14,6 +14,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/openpost/backend/internal/models"
+	"github.com/openpost/backend/internal/services/trackedlinks"
 	"github.com/openpost/backend/internal/testdb"
 )
 
@@ -28,11 +29,16 @@ func featureGateServer(t *testing.T, isAdmin bool, adminOnly []string) *echo.Ech
 		CreatedAt:    time.Now().UTC(),
 	}).Exec(context.Background())
 	require.NoError(t, err)
+	// The user belongs to the workspace, so only the gate can turn them away.
+	_, err = db.NewInsert().Model(&models.Workspace{ID: "workspace-1", Name: "Studio", CreatedAt: time.Now().UTC()}).Exec(context.Background())
+	require.NoError(t, err)
+	_, err = db.NewInsert().Model(&models.WorkspaceMember{WorkspaceID: "workspace-1", UserID: "user-1", Role: models.WorkspaceRoleAdmin}).Exec(context.Background())
+	require.NoError(t, err)
 
 	e := echo.New()
 	api := humaecho.NewV4WithGroup(e, e.Group("/api/v1"), huma.DefaultConfig("Test", "1.0.0"))
 	InstallAdminOnlyFeatureGate(api, db, adminOnly)
-	NewPromptHandler(db, browserSessionTestAuthenticator()).ListPrompts(api)
+	RegisterTrackedLinkRoutes(api, db, browserSessionTestAuthenticator(), trackedlinks.Config{})
 	NewFeatureVisibilityHandler(browserSessionTestAuthenticator(), adminOnly, "").RegisterRoutes(api)
 	return e
 }
@@ -49,9 +55,9 @@ func featureGateGet(t *testing.T, e *echo.Echo, path, token string) *httptest.Re
 }
 
 func TestAdminOnlyFeatureRoutesAreNotFoundForCustomers(t *testing.T) {
-	e := featureGateServer(t, false, []string{"studio"})
+	e := featureGateServer(t, false, []string{"links"})
 
-	rec := featureGateGet(t, e, "/api/v1/prompts", "web-token")
+	rec := featureGateGet(t, e, "/api/v1/workspaces/workspace-1/links", "web-token")
 	require.Equal(t, http.StatusNotFound, rec.Code, rec.Body.String())
 
 	// Operations outside the hidden areas stay open to the same customer.
@@ -60,23 +66,23 @@ func TestAdminOnlyFeatureRoutesAreNotFoundForCustomers(t *testing.T) {
 }
 
 func TestAdminOnlyFeatureRoutesStayOpenToTheInstanceAdmin(t *testing.T) {
-	e := featureGateServer(t, true, []string{"studio"})
+	e := featureGateServer(t, true, []string{"links"})
 
-	rec := featureGateGet(t, e, "/api/v1/prompts", "web-token")
+	rec := featureGateGet(t, e, "/api/v1/workspaces/workspace-1/links", "web-token")
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 }
 
 func TestAdminOnlyFeatureRoutesStayOpenWhenNothingIsHidden(t *testing.T) {
 	e := featureGateServer(t, false, nil)
 
-	rec := featureGateGet(t, e, "/api/v1/prompts", "web-token")
+	rec := featureGateGet(t, e, "/api/v1/workspaces/workspace-1/links", "web-token")
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 }
 
 func TestAdminOnlyFeatureRoutesKeepAuthenticationFirst(t *testing.T) {
-	e := featureGateServer(t, false, []string{"studio"})
+	e := featureGateServer(t, false, []string{"links"})
 
-	rec := featureGateGet(t, e, "/api/v1/prompts", "")
+	rec := featureGateGet(t, e, "/api/v1/workspaces/workspace-1/links", "")
 	require.Equal(t, http.StatusUnauthorized, rec.Code, rec.Body.String())
 }
 
@@ -118,7 +124,7 @@ func TestAdminOnlyOperationMatchesPathTemplates(t *testing.T) {
 	} {
 		require.Equal(t, tc.hidden, adminOnlyOperation(all, tc.method, tc.path), "%s %s", tc.method, tc.path)
 	}
-	require.False(t, adminOnlyOperation([]string{"studio"}, http.MethodGet, "/workspaces/{workspace_id}/links"))
+	require.False(t, adminOnlyOperation([]string{"media_library"}, http.MethodGet, "/workspaces/{workspace_id}/links"))
 	// Free stock is its own area, so it stays open while the other creative tools are hidden.
 	require.False(t, adminOnlyOperation([]string{"creative_tools"}, http.MethodGet, "/stock-media/search"))
 }
@@ -137,7 +143,7 @@ func TestMCPHidesAdminOnlyToolsFromCustomers(t *testing.T) {
 	everything := listedMCPTools(t, resp)
 	require.Contains(t, everything, "list_tracked_links")
 
-	srv.handler.SetAdminOnlyFeatures([]string{"studio", "links", "creative_tools"})
+	srv.handler.SetAdminOnlyFeatures([]string{"links", "creative_tools"})
 	resp = srv.request(t, "web-token", map[string]any{"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
 	visible := listedMCPTools(t, resp)
 	require.NotContains(t, visible, "list_tracked_links")
@@ -166,7 +172,7 @@ func TestMCPShowsAdminOnlyToolsToTheInstanceAdmin(t *testing.T) {
 	srv := newMCPTestServer(t)
 	_, err := srv.db.NewUpdate().Model((*models.User)(nil)).Set("is_admin = ?", true).Where("id = ?", "user-1").Exec(context.Background())
 	require.NoError(t, err)
-	srv.handler.SetAdminOnlyFeatures([]string{"studio", "links"})
+	srv.handler.SetAdminOnlyFeatures([]string{"media_library", "links"})
 
 	resp := srv.request(t, "web-token", map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
 	visible := listedMCPTools(t, resp)

@@ -628,7 +628,7 @@ func (h *OAuthHandler) composerConnectionURL(workspaceID string, accountIDs []st
 }
 
 func (h *OAuthHandler) accountManagementRedirectURL() string {
-	return h.frontendURL + "/settings?tab=accounts"
+	return h.frontendURL + "/settings?tab=channels"
 }
 
 func (h *OAuthHandler) normalizedAccountConnectionResponse(workspaceID string, accounts []*models.SocialAccount, openFreshComposer bool) AccountConnectionResponse {

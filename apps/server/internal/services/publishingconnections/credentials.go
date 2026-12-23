@@ -22,6 +22,7 @@ const backend = models.PublishingBackendZernio
 var (
 	ErrCredential = errors.New("a valid Zernio API key is required")
 	ErrForbidden  = errors.New("managing publishing connections requires an instance administrator with admin access to this workspace")
+	ErrDisconnect = errors.New("disconnecting this channel requires a workspace admin signed in to the app")
 	ErrConflict   = errors.New("the Zernio connection or account identity changed")
 	ErrSelection  = errors.New("invalid Zernio network or profile")
 	ErrState      = errors.New("invalid or expired sign-in")
@@ -136,7 +137,11 @@ func revoke(ctx context.Context, tx bun.IDB, workspaceID, id string, remove bool
 // settings, plus authority over the workspace receiving the destinations.
 // Check both again after provider I/O before applying its result.
 func AuthorizeManagement(ctx context.Context, db bun.IDB, actor workspaceaccess.ActorFacts, workspaceID string) error {
-	if strings.TrimSpace(actor.SessionID) == "" || actor.TokenID != "" || actor.CredentialWorkspaceID != "" || actor.ExternalInstallationID != "" {
+	allowed, err := administersFromBrowser(ctx, db, actor, workspaceID)
+	if err != nil {
+		return err
+	}
+	if !allowed {
 		return ErrForbidden
 	}
 	admin, err := db.NewSelect().Model((*models.User)(nil)).Where("id = ? AND is_admin", actor.UserID).Exists(ctx)
@@ -146,14 +151,17 @@ func AuthorizeManagement(ctx context.Context, db bun.IDB, actor workspaceaccess.
 	if !admin {
 		return ErrForbidden
 	}
-	decision, err := workspaceaccess.NewAuthorizer(db).Authorize(ctx, workspaceID, actor, workspaceaccess.LevelAdminister)
-	if err != nil {
-		return err
-	}
-	if !decision.Allowed {
-		return ErrForbidden
-	}
 	return nil
+}
+
+// administersFromBrowser reports whether the actor is an admin of the workspace
+// in an unscoped browser session, not through a token or an external application.
+func administersFromBrowser(ctx context.Context, db bun.IDB, actor workspaceaccess.ActorFacts, workspaceID string) (bool, error) {
+	if strings.TrimSpace(actor.SessionID) == "" || actor.TokenID != "" || actor.CredentialWorkspaceID != "" || actor.ExternalInstallationID != "" {
+		return false, nil
+	}
+	decision, err := workspaceaccess.NewAuthorizer(db).Authorize(ctx, workspaceID, actor, workspaceaccess.LevelAdminister)
+	return decision.Allowed, err
 }
 
 func load(ctx context.Context, db bun.IDB, workspaceID string) (connection, error) {
@@ -166,10 +174,16 @@ func load(ctx context.Context, db bun.IDB, workspaceID string) (connection, erro
 }
 
 // PrepareDisconnect invalidates pending authorizations before an account is
-// disabled. The caller holds the workspace lock through both updates.
+// disabled. The caller holds the workspace lock through both updates. Members
+// connect channels without an instance administrator, so a workspace admin may
+// remove one; the key and its networks stay with AuthorizeManagement.
 func PrepareDisconnect(ctx context.Context, tx bun.Tx, actor workspaceaccess.ActorFacts, account models.SocialAccount) error {
-	if err := AuthorizeManagement(ctx, tx, actor, account.WorkspaceID); err != nil {
+	allowed, err := administersFromBrowser(ctx, tx, actor, account.WorkspaceID)
+	if err != nil {
 		return err
+	}
+	if !allowed {
+		return ErrDisconnect
 	}
 	result, err := tx.NewUpdate().Model((*connection)(nil)).Set("generation = generation + 1").
 		Where("id = ? AND workspace_id = ? AND backend = ?", account.PublishingConnectionID, account.WorkspaceID, backend).Exec(ctx)

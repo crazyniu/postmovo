@@ -31,7 +31,7 @@ func TestHumaConfigDescribesCanonicalBaseAuthenticationAndAutomation(t *testing.
 
 	e := echo.New()
 	api := humaecho.NewV4WithGroup(e, e.Group("/api/v1"), OpenAPIConfig("1.0.0"))
-	RegisterHumaRoutes(api, RouteDeps{PublicProfilesEnabled: true})
+	RegisterHumaRoutes(api, RouteDeps{})
 	FinalizeOpenAPIContract(api)
 	document := api.OpenAPI()
 

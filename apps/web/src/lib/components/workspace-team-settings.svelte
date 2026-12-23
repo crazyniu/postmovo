@@ -18,7 +18,6 @@
 		developerQueryKeys,
 		openPostWorkspaceKey,
 		OpenPostQueryError,
-		publicProfileQueryKeys,
 		workspaceAccessAuditQueryOptions,
 		organizationQueryKeys,
 		workspaceSettingsQueryKeys,
@@ -582,7 +581,6 @@
 		actorID: string
 	) {
 		if (!actorID || get(auth).user?.id !== actorID) return;
-		queryClient.removeQueries({ queryKey: publicProfileQueryKeys.all() });
 		const invalidations = [
 			queryClient.invalidateQueries({
 				queryKey: developerQueryKeys.mcpActivityRoot()

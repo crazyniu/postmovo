@@ -285,9 +285,6 @@ func TestCredentialFilteredReadOperationsDeclareAuthorizationErrors(t *testing.T
 	e := echo.New()
 	api := humaecho.NewV4WithGroup(e, e.Group("/api/v1"), huma.DefaultConfig("Test", "1.0.0"))
 	NewWorkspaceHandler(db, testAuthenticator{}).ListOrganizations(api)
-	promptHandler := NewPromptHandler(db, testAuthenticator{})
-	promptHandler.ListPrompts(api)
-	promptHandler.GetRandomPrompt(api)
 
 	raw, err := json.Marshal(api.OpenAPI())
 	require.NoError(t, err)
@@ -301,8 +298,6 @@ func TestCredentialFilteredReadOperationsDeclareAuthorizationErrors(t *testing.T
 
 	expected := map[string][]string{
 		"list-organizations": {"403", "500"},
-		"list-prompts":       {"403", "500"},
-		"get-random-prompt":  {"403", "500"},
 	}
 	seen := make(map[string]bool, len(expected))
 	for _, path := range document.Paths {

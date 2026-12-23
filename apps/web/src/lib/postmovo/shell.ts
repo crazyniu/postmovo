@@ -79,7 +79,6 @@ export type OptionalArea = {
 // Areas with a page of their own, in sidebar order. The other admin-only
 // features live inside settings or the composer.
 const optionalAreaPages: OptionalArea[] = [
-	{ id: 'studio', href: '/prompts', icon: 'editors', label: () => m.nav_studio() },
 	{
 		id: 'links',
 		href: '/analytics/links',
@@ -132,10 +131,8 @@ export function suggestedChannelPlatforms(
 
 // Routes of each area OPENPOST_ADMIN_ONLY_FEATURES can hide, matched by prefix.
 const hiddenAreaRoutes = new Map<string, readonly string[]>([
-	['studio', ['/prompts', '/voice-profiles']],
 	['links', ['/analytics/links']],
-	['media_library', ['/media']],
-	['public_profiles', ['/u']]
+	['media_library', ['/media']]
 ]);
 
 // Whether a page belongs to an area hidden from the current user.
@@ -147,67 +144,45 @@ export function isHiddenAreaRoute(pathname: string, hidden: readonly string[]): 
 	);
 }
 
-// PostMovo fork: Buffer's Create, Community and Insights replace Scratchpad,
-// the Inbox and Analytics in the customer's navigation; upstream's pages stay
-// for admins.
 export const createPath = '/create';
-export const communityPath = '/community';
-export const insightsPath = '/insights';
-// Upstream's own pages for the same work send a customer to Buffer's page;
-// an admin, who has no hidden area, keeps them.
-const replacedRoutes = new Map<string, string>([
+const communityPath = '/community';
+const insightsPath = '/insights';
+const channelsPath = '/settings?tab=channels';
+// Addresses of upstream pages that PostMovo removed, and where an old bookmark
+// lands instead of a missing page.
+const removedRoutes = new Map<string, string>([
 	['/ideate', createPath],
 	['/inbox', communityPath],
-	['/inbox/engagement', communityPath],
 	['/analytics', insightsPath],
-	['/accounts', '/settings?tab=channels']
-]);
-// Addresses of upstream pages that PostMovo removed, and where an old bookmark
-// lands instead of a missing page: Studio's editors, Automations and Grow on
-// Publish, direct messages on Community, themes on the light and dark switch.
-const removedRoutes = new Map<string, string>([
+	['/accounts', channelsPath],
 	['/studio', '/publications'],
 	['/image-editor', '/publications'],
 	['/video-editor', '/publications'],
 	['/quick-cut', '/publications'],
 	['/record', '/publications'],
 	['/templates', '/publications'],
+	['/prompts', '/publications'],
+	['/voice-profiles', '/publications'],
 	['/workflows', '/publications'],
 	['/automations', '/publications'],
 	['/grow', '/publications'],
-	['/inbox/messages', communityPath],
 	['/themes', '/settings?tab=preferences']
 ]);
-export function removedRoutePath(pathname: string): string | null {
+export function removedRoutePath(pathname: string, search = ''): string | null {
 	for (const [route, target] of removedRoutes) {
-		if (pathname === route || pathname.startsWith(`${route}/`)) return target;
+		if (pathname !== route && !pathname.startsWith(`${route}/`)) continue;
+		// A sign-in at a network that returns to the old address brings its result along.
+		return target === channelsPath && search ? `${target}&${search.slice(1)}` : target;
 	}
 	return null;
 }
-export function replacedRoutePath(pathname: string, hidden: readonly string[]): string | null {
-	if (!hidden.length) return null;
-	return replacedRoutes.get(pathname.replace(/\/$/, '') || '/') ?? null;
-}
-// The phone's More menu, as the sidebar: no entry of a hidden area, and for a
-// customer Buffer's pages in place of upstream's.
+// The phone's More menu, as the sidebar: no entry of a hidden area.
 const moreMenuAreas = new Map<string, string>([
-	['studio', 'studio'],
 	['links', 'links'],
 	['media', 'media_library']
 ]);
-const moreMenuReplaced = new Map<string, { href: string; label: () => string }>([
-	['ideate', { href: createPath, label: m.common_create }],
-	['media', { href: '/media', label: m.postmovo_admin_media_library }],
-	['accounts', { href: '/settings?tab=channels', label: m.postmovo_sidebar_channels }]
-]);
-export function moreMenuEntry(
-	id: string,
-	href: string,
-	hidden: readonly string[]
-): { href: string; label?: () => string } | null {
-	if (hidden.includes(moreMenuAreas.get(id) ?? '')) return null;
-	if (!hidden.length) return { href };
-	return moreMenuReplaced.get(id) ?? { href };
+export function moreMenuShown(id: string, hidden: readonly string[]): boolean {
+	return !hidden.includes(moreMenuAreas.get(id) ?? '');
 }
 // A channel's own pages in the sidebar tree: Publish, Community and Insights
 // filtered to it, as Buffer's channel menu.
@@ -229,11 +204,4 @@ export function channelAreaPath(
 	const params = new URLSearchParams(query);
 	params.set('channel', channelId);
 	return `${path}?${params.toString()}`;
-}
-export function postmovoNavigationPath(id: string, href: string, publicationsHref: string): string {
-	if (id === 'publications') return publicationsHref;
-	if (id === 'ideate') return createPath;
-	if (id === 'communications') return communityPath;
-	if (id === 'analytics') return insightsPath;
-	return href;
 }

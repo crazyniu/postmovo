@@ -6,7 +6,7 @@
 	import PwaManager from '#lib/components/pwa-manager.svelte';
 	import NavigationProgress from '#lib/components/navigation-progress.svelte';
 	import { ModeWatcher } from 'mode-watcher';
-	import { onMount, untrack } from 'svelte';
+	import { onMount } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { auth, registerAuthQueryAuthorizationBoundary } from '#lib/stores/auth.ts';
 	import { afterNavigate, beforeNavigate, goto } from '$app/navigation';
@@ -163,19 +163,6 @@
 	// PostMovo fork: hosted connect pages are for an API customer's end users,
 	// who have no account here, so they skip sign-in like the preview page.
 	let isPreviewRoute = $derived(currentPath === '/preview' || currentPath.startsWith('/connect/'));
-	let isPublicProfileRoute = $derived(currentPath.startsWith('/u/'));
-	$effect(() => {
-		if (!isPublicProfileRoute || authState.isLoading || !authState.isAuthenticated) return;
-		const actorID = authState.user?.id;
-		// Public profiles skip onboarding, but signed-in viewers still use their workspace theme.
-		void untrack(() =>
-			workspaceCtx.initialize(undefined, {
-				selectionIsCurrent: () => authState.user?.id === actorID
-			})
-		).catch(() => {
-			// Public content remains available when the viewer's workspace cannot load.
-		});
-	});
 	let isErrorRoute = $derived(page.status >= 400);
 	const publicRoutes = [
 		'/login',
@@ -207,9 +194,7 @@
 		'/accounts/callback'
 	];
 
-	let isStandaloneRoute = $derived(
-		standaloneRoutes.includes(currentPath) || isErrorRoute || isPublicProfileRoute
-	);
+	let isStandaloneRoute = $derived(standaloneRoutes.includes(currentPath) || isErrorRoute);
 	const finePointer = new MediaQuery('(pointer: fine)', true);
 	let SessionExpiredDialog = $state<
 		typeof import('#lib/components/session-expired-dialog.svelte').default | null
@@ -279,7 +264,6 @@
 	);
 	let isPublicRoute = $derived(
 		isErrorRoute ||
-			isPublicProfileRoute ||
 			isPublicCheckoutTransactionRoute ||
 			publicRoutes.some((route) => currentPath.startsWith(route))
 	);
@@ -354,7 +338,6 @@
 		}
 
 		if (!authState.isAuthenticated) return null;
-		if (isPublicProfileRoute) return null;
 
 		if (authState.user?.legal_acceptance_required) {
 			return currentPath === '/legal-acceptance' ? null : legalAcceptanceTarget();
@@ -591,7 +574,7 @@
 			ssoChallengeWorkspaceID = '';
 			ssoChallengePath = '';
 		}
-		if (isPublicProfileRoute || routeSkipsWorkspaceBootstrap) return;
+		if (routeSkipsWorkspaceBootstrap) return;
 		const accessKey = workspaceAccessKey;
 		if (observedWorkspaceAccessKey === null) observedWorkspaceAccessKey = accessKey;
 		else if (observedWorkspaceAccessKey !== accessKey) {
@@ -636,7 +619,6 @@
 	<Tooltip.Provider>
 		<AppBrandingRuntime
 			enabled={!isPreviewRoute &&
-				!isPublicProfileRoute &&
 				!publicRoutes.some((route) => currentPath.startsWith(route)) &&
 				!['/onboarding', '/ownership-transfer', '/legal-acceptance'].includes(currentPath)}
 		/>
@@ -668,7 +650,7 @@
 		{#key authState.user?.id ?? 'anonymous'}
 			{#if isPreviewRoute}
 				{@render children()}
-			{:else if authState.isLoading || pendingRedirect || ssoChallengeInFlight || (!isPublicProfileRoute && !routeSkipsWorkspaceBootstrap && authState.isAuthenticated && !authState.user?.legal_acceptance_required && (!onboardingChecked || onboardingCheckedActorID !== (authState.user?.id ?? '')))}
+			{:else if authState.isLoading || pendingRedirect || ssoChallengeInFlight || (!routeSkipsWorkspaceBootstrap && authState.isAuthenticated && !authState.user?.legal_acceptance_required && (!onboardingChecked || onboardingCheckedActorID !== (authState.user?.id ?? '')))}
 				<AppLoading label={m.common_loading()} />
 			{:else if authState.initializationError}
 				<div class="flex min-h-dvh items-center justify-center px-4 py-12">
@@ -693,22 +675,18 @@
 					</InlineNotice>
 				</div>
 			{:else if !authState.isAuthenticated}
-				{#if !isPublicProfileRoute}
-					<!-- PostMovo: the sign-in pages are always dark, so their switcher is too. -->
-					<div
-						class="absolute end-4 top-4 z-20"
-						class:dark={postmovoAuthRoutes.includes(currentPath)}
-					>
-						<LanguageSwitcher compact />
-					</div>
-				{/if}
+				<!-- PostMovo: the sign-in pages are always dark, so their switcher is too. -->
+				<div
+					class="absolute end-4 top-4 z-20"
+					class:dark={postmovoAuthRoutes.includes(currentPath)}
+				>
+					<LanguageSwitcher compact />
+				</div>
 				{@render children()}
 			{:else if isStandaloneRoute}
-				{#if !isPublicProfileRoute}
-					<div class="absolute end-4 top-4 z-20">
-						<LanguageSwitcher compact />
-					</div>
-				{/if}
+				<div class="absolute end-4 top-4 z-20">
+					<LanguageSwitcher compact />
+				</div>
 				{@render children()}
 			{:else}
 				{#if WorkspaceShell}

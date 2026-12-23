@@ -19,6 +19,7 @@
 		kind,
 		paused,
 		canConnect,
+		canDisconnect,
 		onrefresh,
 		onpause,
 		onresume,
@@ -29,6 +30,7 @@
 		kind: string;
 		paused: boolean;
 		canConnect: boolean;
+		canDisconnect: boolean;
 		onrefresh: () => void;
 		onpause: () => void;
 		onresume: () => void;
@@ -102,7 +104,7 @@
 				<DropdownMenu.Item onSelect={() => void goto(settingsHref)}>
 					<ThemeIcon role="time" class="size-4" />{m.settings_posting_schedule()}
 				</DropdownMenu.Item>
-				{#if canConnect}
+				{#if canDisconnect}
 					<DropdownMenu.Separator />
 					<DropdownMenu.Item variant="destructive" onSelect={ondisconnect}>
 						<ThemeIcon role="delete" class="size-4" />{m.settings_disconnect()}

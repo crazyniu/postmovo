@@ -11,7 +11,6 @@ import {
 	openPostBootstrapQueryKeys,
 	openPostWorkspaceKey,
 	organizationQueryKeys,
-	publicProfileQueryKeys,
 	seedAppBootstrap,
 	workspaceSettingsQueryKeys,
 	workspaceSettingsQueryOptions,
@@ -493,7 +492,6 @@ export class WorkspaceContext {
 				queryClient.removeQueries({
 					queryKey: openPostWorkspaceKey(workspaceID)
 				});
-				queryClient.removeQueries({ queryKey: publicProfileQueryKeys.all() });
 				this.workspaces = this.workspaces.filter((workspace) => workspace.id !== workspaceID);
 				this.syncWorkspaceListCache();
 				const fallback = this.workspaces[0] ?? null;
@@ -629,7 +627,6 @@ export class WorkspaceContext {
 						refetchType: 'none'
 					})
 				);
-				queryClient.removeQueries({ queryKey: publicProfileQueryKeys.all() });
 			}
 			await Promise.all(invalidations);
 			if (!canProjectSave()) return;
@@ -733,7 +730,6 @@ export class WorkspaceContext {
 			this.invalidateBootstrapCache(),
 			queryClient.invalidateQueries({ queryKey: developerQueryKeys.all })
 		];
-		queryClient.removeQueries({ queryKey: publicProfileQueryKeys.all() });
 		if (organizationID) {
 			invalidations.push(
 				queryClient.invalidateQueries({
@@ -795,7 +791,6 @@ export class WorkspaceContext {
 			queryKey: organizationQueryKeys.all(),
 			exact: true
 		});
-		queryClient.removeQueries({ queryKey: publicProfileQueryKeys.all() });
 		await Promise.all([
 			this.invalidateBootstrapCache(),
 			queryClient.invalidateQueries({ queryKey: developerQueryKeys.all }),

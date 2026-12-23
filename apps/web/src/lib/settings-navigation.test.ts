@@ -129,7 +129,7 @@ describe('normalizeSettingsTab', () => {
 		const owner = access(member('admin', 'owner'));
 		expect(normalizeSettingsTab('app-branding', owner)).toBe('branding');
 		expect(normalizeSettingsTab('team', owner)).toBe('members');
-		expect(normalizeSettingsTab('accounts', owner)).toBe('accounts');
+		expect(normalizeSettingsTab('accounts', owner)).toBe('channels');
 	});
 
 	it('falls back to a destination the person can see', () => {

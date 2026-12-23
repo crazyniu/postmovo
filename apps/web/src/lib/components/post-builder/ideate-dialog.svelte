@@ -6,7 +6,6 @@
 	import { onDestroy, tick, untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { ideate } from '#lib/post-builder/ideate.svelte.ts';
-	import { moveInto } from '#lib/actions/move-into.ts';
 	import { auth } from '#lib/stores/auth.ts';
 	import {
 		readIdeateDraft,
@@ -17,11 +16,9 @@
 	import { createQuery } from '@tanstack/svelte-query';
 	import {
 		workspaceAccountsQueryOptions,
-		voiceProfilesQueryOptions,
 		mediaMetadataQueryOptions
 	} from '@openpost/query-catalog';
 	import { queryAPI } from '#lib/query/api.ts';
-	import { voiceProfileQueryAPI } from '#lib/query/voice-profiles.ts';
 	import { mediaQueryAPI } from '#lib/query/media.ts';
 	import {
 		captureQueryMutationSession,
@@ -34,13 +31,11 @@
 	import { Textarea } from '@openpost/ui/components/textarea';
 	import { Checkbox } from '@openpost/ui/components/checkbox';
 	import { Input } from '@openpost/ui/components/input';
-	import AppSelect from '#lib/components/app-select.svelte';
 	import SocialSetControl from '#lib/components/social-set-control.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import EmptyState from '#lib/components/empty-state.svelte';
 	import { toUserMessage } from '#lib/errors.ts';
 	import { publicationBuilderConfigQuery } from '#lib/query/publication-builds.ts';
-	import { ui } from '#lib/stores/ui.svelte.ts';
 	import MediaPicker from '#lib/components/media-picker.svelte';
 	import MediaThumbnail from '#lib/components/media-thumbnail.svelte';
 	import SeriesResults from './series-results.svelte';
@@ -63,23 +58,12 @@
 		type PublicationBuildRequest,
 		type PublicationPostOption
 	} from '#lib/post-builder/client.ts';
-	let { variant = 'dialog' }: { variant?: 'dialog' | 'page' } = $props();
-	// The page variant is always visible; the dialog only while it is open.
-	const visible = $derived(variant === 'page' || ideate.open);
 	// Ask once whether this server can write with AI, so an unconfigured server
 	// explains itself before anyone fills in the form.
 	const builderConfig = createQuery(() => publicationBuilderConfigQuery());
 	const builderUnavailable = $derived(builderConfig.data?.available === false);
-	let pageSlot = $state<HTMLElement>();
-	let dialogBody = $state<HTMLElement>();
-	/** Switches the builder's context; only the dialog variant opens a dialog. */
-	function openContext(entry: { workspaceId: string; contextKey: string; buildId?: string }) {
-		if (variant === 'page') ideate.select(entry);
-		else ideate.show(entry);
-	}
 	const workspaceId = $derived(workspaceCtx.currentWorkspace?.id ?? '');
 	const accounts = createQuery(() => workspaceAccountsQueryOptions(queryAPI, workspaceId));
-	const voices = createQuery(() => voiceProfilesQueryOptions(voiceProfileQueryAPI, workspaceId));
 	let editingIdea = $state(true);
 	let seriesMode = $state(false);
 	let seriesWorking = $state(false);
@@ -88,7 +72,6 @@
 	let idea = $state('');
 	let accountIds = $state<string[]>([]);
 	let setId = $state('');
-	let voiceId = $state('');
 	let notes = $state('');
 	let links = $state('');
 	let direction = $state('');
@@ -156,7 +139,6 @@
 	const discoveryInput = $derived({
 		workspace_id: workspaceId,
 		focus: Array.from(idea.trim()).slice(0, 1000).join('') || undefined,
-		voice_profile_id: voiceId || undefined,
 		platforms: [...new Set(selectedAccounts.map((account) => account.platform))],
 		limit: 4
 	});
@@ -190,7 +172,7 @@
 		if (next.state === 'ready') {
 			options = next.result?.options ?? [];
 			editingIdea = false;
-			if (focusResults && visible) {
+			if (focusResults && ideate.open) {
 				focusResults = false;
 				await tick();
 				resultsElement?.focus();
@@ -297,7 +279,6 @@
 			series_count: seriesMode ? 3 : undefined,
 			account_ids: accountIds,
 			social_set_id: setId || undefined,
-			voice_profile_id: voiceId || undefined,
 			context_notes: notes.trim() || undefined,
 			context_urls: [...new Set(links.split(/\s+/).filter(Boolean))].slice(0, 10),
 			assets: assets.map((asset) => ({
@@ -470,7 +451,6 @@
 	function restoreBuild(next: PublicationBuild) {
 		idea = next.input?.idea ?? '';
 		accountIds = next.input?.destinations.map((destination) => destination.account_id) ?? [];
-		voiceId = next.voice_profile_id ?? '';
 		setId = next.social_set_id ?? '';
 		notes = next.input?.sources?.find((source) => source.id === 'context:notes')?.text ?? '';
 		links = next.context_urls?.join('\n') ?? '';
@@ -522,7 +502,6 @@
 			idea = input?.idea ?? '';
 			seriesMode = Boolean(input?.series_count);
 			accountIds = input?.account_ids ?? [];
-			voiceId = input?.voice_profile_id ?? '';
 			setId = input?.social_set_id ?? '';
 			notes = input?.context_notes ?? '';
 			links = input?.context_urls?.join('\n') ?? '';
@@ -539,7 +518,6 @@
 					idea,
 					seriesMode,
 					accountIds,
-					voiceId,
 					setId,
 					notes,
 					links,
@@ -619,7 +597,6 @@
 				idea,
 				seriesMode,
 				accountIds,
-				voiceId,
 				setId,
 				notes,
 				links,
@@ -680,18 +657,7 @@
 	}
 
 	$effect(() => {
-		void [
-			idea,
-			seriesMode,
-			accountIds,
-			voiceId,
-			setId,
-			notes,
-			links,
-			direction,
-			assets,
-			availableAssets
-		];
+		void [idea, seriesMode, accountIds, setId, notes, links, direction, assets, availableAssets];
 		untrack(persist);
 	});
 	onDestroy(() => {
@@ -699,409 +665,6 @@
 		if (saveTimer) clearTimeout(saveTimer);
 	});
 </script>
-
-{#snippet content()}
-	<div class={['grid w-full max-w-6xl gap-6', variant === 'dialog' && 'mx-auto']}>
-		{#if builderUnavailable}
-			<div class={['grid w-full max-w-2xl gap-2', variant === 'dialog' && 'mx-auto']}>
-				<EmptyState
-					themeIconRole="sparkles"
-					title={m.ideate_unavailable_title()}
-					actionLabel={variant === 'page' ? m.ideate_unavailable_action() : m.common_close()}
-					onAction={() => {
-						if (variant === 'page') ui.startNewPost();
-						else ideate.open = false;
-					}}
-					variant="muted"
-				/>
-				<a
-					href="https://postmovo.com/docs/self-hosting/ai"
-					target="_blank"
-					rel="noopener noreferrer"
-					class="justify-self-center text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
-					>{m.workflows_fix_ai()}</a
-				>
-			</div>
-		{:else}
-			{#if accounts.error}
-				<InlineNotice tone="error" message={m.accounts_load_failed()}>
-					{#snippet actions()}
-						<Button variant="outline" size="sm" onclick={() => void accounts.refetch()}>
-							{m.common_retry()}
-						</Button>
-					{/snippet}
-				</InlineNotice>
-			{/if}
-			{#if editingIdea || !hasResults}<form
-					class={['grid w-full max-w-2xl gap-4', variant === 'dialog' && 'mx-auto']}
-					onsubmit={(event) => {
-						event.preventDefault();
-						void generate();
-					}}
-				>
-					<label class="grid gap-2 text-sm font-medium"
-						>{m.ideate_idea_label()}<Textarea
-							bind:value={idea}
-							rows={4}
-							maxlength={20000}
-							placeholder={m.compose_ai_brief_placeholder()}
-							disabled={active || using}
-							onpaste={(event) => {
-								const files = Array.from(event.clipboardData?.files ?? []);
-								if (files.length) {
-									event.preventDefault();
-									void upload(files);
-								}
-							}}
-						/></label
-					>
-					<div class="flex flex-wrap items-center gap-2">
-						<Button
-							type="button"
-							variant="outline"
-							size="sm"
-							onclick={openAttachments}
-							disabled={active || using || uploading || assets.length >= 10}
-						>
-							<ThemeIcon role="image-add" class="size-4" />{uploading
-								? m.common_uploading()
-								: m.common_attach()}
-						</Button>
-						{#if missingAssets.length}
-							<Button
-								type="button"
-								variant="ghost"
-								size="sm"
-								disabled={active || using || uploading || assets.length >= 10}
-								onclick={() => {
-									setAssets([...assets, ...missingAssets.slice(0, 10 - assets.length)]);
-								}}><ThemeIcon role="undo" class="size-4" />{m.compose_ai_media_use_source()}</Button
-							>
-						{/if}
-						<Tip label={selectedAccounts.length ? '' : m.tip_choose_account_first()}>
-							{#snippet trigger(tipProps)}
-								<!-- A disabled button gets no pointer events, so the wrapper carries its tooltip. -->
-								<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-								<span
-									{...tipProps}
-									tabindex={!selectedAccounts.length ? 0 : undefined}
-									class="ms-auto inline-flex"
-								>
-									<Button
-										type="button"
-										variant="ghost"
-										size="sm"
-										class="ms-auto"
-										disabled={active || using || discovering || !selectedAccounts.length}
-										onclick={() => void discover()}
-									>
-										<ThemeIcon role="search" class="size-4" />{discovering
-											? m.compose_ai_finding_ideas()
-											: m.ideate_suggest()}
-									</Button>
-								</span>
-							{/snippet}
-						</Tip>
-					</div>
-					{#if discoveryError}<InlineNotice tone="error" message={discoveryError} />{/if}
-					<span class="sr-only" role="status"
-						>{discovering ? m.compose_ai_finding_ideas() : ''}</span
-					>
-					{#if opportunities.length}
-						<div class="grid gap-2" role="group" aria-label={m.ideate_suggest()}>
-							{#each opportunities as opportunity (opportunity.id)}
-								<Button
-									multiline
-									type="button"
-									variant="outline"
-									class="h-auto min-h-11 flex-col items-start gap-1 p-3 text-start whitespace-normal"
-									onclick={() => {
-										idea = [opportunity.title, opportunity.hook].filter(Boolean).join('\n\n');
-										opportunities = [];
-									}}
-								>
-									<span class="font-medium">{opportunity.title}</span>
-									<span class="text-sm font-normal text-muted-foreground"
-										>{opportunity.why_it_fits}</span
-									>
-								</Button>
-							{/each}
-						</div>
-					{/if}
-					{#if assets.length}
-						<ul class="grid gap-2" aria-label={m.common_media()}>
-							{#each assets as asset (asset.id)}
-								{@const metadata = assetMetadata.data?.media.find((item) => item.id === asset.id)}
-								{@const name = metadata?.original_filename || asset.name}
-								<li class="flex min-w-0 items-center gap-3 rounded-lg border p-2">
-									<MediaThumbnail
-										item={{
-											mime_type: metadata?.mime_type ?? '',
-											url: metadata?.url ?? '',
-											thumbnail_url: metadata?.thumbnail_url,
-											poster_thumbnail_url: metadata?.poster_thumbnail_url,
-											original_filename: name,
-											alt_text: metadata?.alt_text
-										}}
-										class="size-14 shrink-0 rounded-md object-cover"
-									/>
-									<div class="min-w-0 flex-1">
-										<TruncatedText as="p" text={name} class="text-sm font-medium" />
-										<label class="flex min-h-11 items-center gap-2 text-xs text-muted-foreground">
-											<Checkbox
-												checked={asset.mayPublish}
-												disabled={active || using}
-												onCheckedChange={(checked) =>
-													(assets = assets.map((item) =>
-														item.id === asset.id ? { ...item, mayPublish: checked === true } : item
-													))}
-											/>
-											{m.ideate_attachment_publishable()}
-										</label>
-									</div>
-									<Button
-										type="button"
-										variant="ghost"
-										size="icon"
-										class="shrink-0"
-										onclick={() => setAssets(assets.filter((item) => item.id !== asset.id))}
-										disabled={active || using}
-										aria-label={m.media_upload_remove({ name })}
-									>
-										<ThemeIcon role="close" class="size-4" />
-									</Button>
-								</li>
-							{/each}
-						</ul>
-					{/if}
-					<div class="grid min-w-0 gap-2">
-						<p class="text-sm font-medium">{m.common_accounts()}</p>
-						<SocialSetControl
-							{workspaceId}
-							accounts={accounts.data ?? []}
-							selectedAccountIds={accountIds}
-							bind:selectedSetId={setId}
-							disabled={active || using}
-							autoApplyDefault={!build && !ideate.entry?.buildId && !ideate.entry?.input}
-							onApply={(set) =>
-								(accountIds = (set?.accounts ?? []).map((item) => item.social_account_id))}
-							onToggle={(account) => {
-								setId = '';
-								accountIds = accountIds.includes(account.id)
-									? accountIds.filter((id) => id !== account.id)
-									: [...accountIds, account.id];
-							}}
-							onSelectAll={() => {
-								setId = '';
-								accountIds = (accounts.data ?? []).map((account) => account.id);
-							}}
-							onClearAll={() => {
-								setId = '';
-								accountIds = [];
-							}}
-						/>
-					</div>
-					{#if !accountIds.length && !accounts.isPending && !accounts.error}
-						<p class="text-sm text-muted-foreground">{m.compose_select_account()}</p>
-					{/if}
-					<Disclosure
-						summary={m.ideate_options()}
-						summaryClass="text-muted-foreground"
-						class="border-t"
-					>
-						<div class="grid gap-3 pb-3">
-							<label class="grid gap-1.5 text-sm font-medium"
-								>{m.ideate_voice_profile()}<AppSelect
-									bind:value={voiceId}
-									options={[
-										{ value: '', label: m.ideate_voice_account_defaults() },
-										...(voices.data ?? []).map((profile) => ({
-											value: profile.id,
-											label: profile.name
-										}))
-									]}
-									disabled={active || using}
-									ariaLabel={m.ideate_voice_profile()}
-								/></label
-							><label class="grid gap-1.5 text-sm font-medium"
-								>{m.ideate_direction()}<Input
-									bind:value={direction}
-									maxlength={500}
-									disabled={active || using}
-									placeholder={m.ideate_direction_placeholder()}
-								/></label
-							><label class="grid gap-1.5 text-sm font-medium"
-								>{m.compose_ai_context_notes()}<Textarea
-									bind:value={notes}
-									maxlength={10000}
-									rows={3}
-									disabled={active || using}
-								/></label
-							><label class="grid gap-1.5 text-sm font-medium"
-								>{m.compose_ai_context_links()}<Textarea
-									bind:value={links}
-									rows={2}
-									disabled={active || using}
-								/></label
-							>
-						</div>
-					</Disclosure>
-					<div
-						class="flex flex-col gap-3 border-t pt-4 sm:flex-row sm:items-center sm:justify-between"
-					>
-						<label class="flex min-h-11 items-center gap-2 text-sm"
-							><Checkbox
-								bind:checked={seriesMode}
-								disabled={active || using}
-							/>{m.series_title()}</label
-						>
-						{#if generateDisabled && !hasInput && !active}
-							<Tip label={m.ideate_generate_needs_input()}>
-								{#snippet trigger(props)}
-									<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-									<span {...props} tabindex="0" class="inline-flex sm:ms-auto">
-										<Button type="submit" class="min-h-11 w-full sm:min-w-40" disabled
-											>{active
-												? m.ideate_generating()
-												: seriesMode
-													? m.series_plan()
-													: m.ideate_generate()}</Button
-										>
-									</span>
-								{/snippet}
-							</Tip>
-						{:else}
-							<Button
-								type="submit"
-								class="min-h-11 sm:ms-auto sm:min-w-40"
-								disabled={generateDisabled}
-								>{active
-									? m.ideate_generating()
-									: seriesMode
-										? m.series_plan()
-										: m.ideate_generate()}</Button
-							>
-						{/if}
-					</div>
-				</form>{:else}<div class="flex items-start justify-between gap-3">
-					<p class="line-clamp-2 text-sm text-muted-foreground">{idea}</p>
-					{#if !build?.series_origin}<Button
-							variant="ghost"
-							size="sm"
-							onclick={() => (editingIdea = true)}
-							disabled={using}>{m.common_edit()}</Button
-						>{/if}
-				</div>{/if}
-			{#if error}<InlineNotice tone="error" message={error}
-					>{#snippet actions()}{#if handoffAccountRecovery}<Button
-								variant="ghost"
-								size="sm"
-								href={resolveAppPath('/settings?tab=accounts')}
-								onclick={() => (ideate.open = false)}>{m.common_accounts()}</Button
-							>{:else if build?.state === 'failed'}<Button
-								variant="ghost"
-								size="sm"
-								onclick={() => void retry()}>{m.common_retry()}</Button
-							>{:else if restoringBuildId && !build}<Button
-								variant="ghost"
-								size="sm"
-								onclick={() => void retryRestore()}
-								disabled={busy}>{m.common_retry()}</Button
-							>{:else if recovery.length}<Button
-								variant="ghost"
-								size="sm"
-								onclick={() => void recoverEdits().catch(() => undefined)}
-								>{m.common_retry()}</Button
-							>{:else if pendingEdits.size > 0}<Button
-								variant="ghost"
-								size="sm"
-								onclick={() => {
-									error = '';
-									void flushEdits().catch((cause) => {
-										error = toUserMessage(cause, m.ideate_edit_save_failed());
-									});
-								}}>{m.common_retry()}</Button
-							>{:else if build && active}<Button
-								variant="ghost"
-								size="sm"
-								onclick={() => {
-									error = '';
-									void poll(build!.id, scope());
-								}}>{m.common_retry()}</Button
-							>{/if}{/snippet}</InlineNotice
-				>{/if}
-			{#if active}<div
-					class={[
-						'flex w-full max-w-2xl items-center justify-between gap-3 rounded-lg border p-4',
-						variant === 'dialog' && 'mx-auto'
-					]}
-				>
-					<p class="text-sm" role="status">{progress}</p>
-					{#if build}<Button variant="ghost" size="sm" onclick={() => void cancel()}
-							>{m.common_cancel()}</Button
-						>{/if}
-				</div>{/if}
-			{#if saving}<p class="text-sm text-muted-foreground" role="status">
-					{m.ideate_saving_edits()}
-				</p>{/if}
-			{#if using}<p class="text-sm text-muted-foreground" role="status">
-					{m.ideate_preparing_draft()}
-				</p>{/if}
-			{#if options.length && ideate.entry?.apply}
-				<label class="flex min-h-11 items-center gap-2 text-sm"
-					><Checkbox bind:checked={separateDraft} />{m.ideate_separate_draft()}</label
-				>
-			{/if}
-			{#if build?.result?.series?.length}
-				{#key build.id}<SeriesResults
-						{build}
-						onUpdated={(next) => void receive(next, scope())}
-						onOpen={(id) => openContext({ workspaceId, contextKey: id, buildId: id })}
-						onWorking={(working) => (seriesWorking = working)}
-					/>{/key}
-			{/if}
-			{#if build?.series_origin}<Button
-					variant="ghost"
-					onclick={async () => {
-						try {
-							await flushEdits();
-							const id = build?.series_origin?.build_id;
-							if (id) openContext({ workspaceId, contextKey: id, buildId: id });
-						} catch (cause) {
-							error = toUserMessage(cause, m.ideate_edit_save_failed());
-						}
-					}}>{m.series_back()}</Button
-				>{/if}
-
-			{#if options.length}
-				<PostOptions
-					bind:resultsElement
-					{options}
-					accounts={selectedAccounts}
-					{workspaceId}
-					sources={build?.result?.sources ?? []}
-					busy={using || saving || active || recovery.length > 0}
-					onUse={(option) => void useOption(option)}
-					onChange={changeOption}
-				/>
-			{/if}
-			{#if build?.state === 'committed'}<Button
-					href={resolveAppPath(`/publications/${build.publication_id}`)}
-					>{m.common_open_draft()}</Button
-				>{/if}
-		{/if}
-	</div>
-{/snippet}
-
-<!-- Rendered once and moved, never re-rendered: series generation lives in the
-     content's children, so switching between page and dialog must keep them. -->
-<div class="min-w-0" use:moveInto={variant === 'page' ? pageSlot : dialogBody}>
-	{@render content()}
-</div>
-
-{#if variant === 'page'}
-	<div bind:this={pageSlot} data-testid="ideate-page" class="min-w-0"></div>
-{/if}
 
 <Dialog.Root bind:open={ideate.open}>
 	<Dialog.Content
@@ -1121,10 +684,389 @@
 				</Dialog.Description>
 			{/if}
 		</Dialog.Header>
-		<div
-			bind:this={dialogBody}
-			class="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6"
-		></div>
+		<div class="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6">
+			<div class="mx-auto grid w-full max-w-6xl gap-6">
+				{#if builderUnavailable}
+					<div class="mx-auto grid w-full max-w-2xl gap-2">
+						<EmptyState
+							themeIconRole="sparkles"
+							title={m.ideate_unavailable_title()}
+							actionLabel={m.common_close()}
+							onAction={() => (ideate.open = false)}
+							variant="muted"
+						/>
+						<a
+							href="https://postmovo.com/docs/self-hosting/ai"
+							target="_blank"
+							rel="noopener noreferrer"
+							class="justify-self-center text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
+							>{m.workflows_fix_ai()}</a
+						>
+					</div>
+				{:else}
+					{#if accounts.error}
+						<InlineNotice tone="error" message={m.accounts_load_failed()}>
+							{#snippet actions()}
+								<Button variant="outline" size="sm" onclick={() => void accounts.refetch()}>
+									{m.common_retry()}
+								</Button>
+							{/snippet}
+						</InlineNotice>
+					{/if}
+					{#if editingIdea || !hasResults}<form
+							class="mx-auto grid w-full max-w-2xl gap-4"
+							onsubmit={(event) => {
+								event.preventDefault();
+								void generate();
+							}}
+						>
+							<label class="grid gap-2 text-sm font-medium"
+								>{m.ideate_idea_label()}<Textarea
+									bind:value={idea}
+									rows={4}
+									maxlength={20000}
+									placeholder={m.compose_ai_brief_placeholder()}
+									disabled={active || using}
+									onpaste={(event) => {
+										const files = Array.from(event.clipboardData?.files ?? []);
+										if (files.length) {
+											event.preventDefault();
+											void upload(files);
+										}
+									}}
+								/></label
+							>
+							<div class="flex flex-wrap items-center gap-2">
+								<Button
+									type="button"
+									variant="outline"
+									size="sm"
+									onclick={openAttachments}
+									disabled={active || using || uploading || assets.length >= 10}
+								>
+									<ThemeIcon role="image-add" class="size-4" />{uploading
+										? m.common_uploading()
+										: m.common_attach()}
+								</Button>
+								{#if missingAssets.length}
+									<Button
+										type="button"
+										variant="ghost"
+										size="sm"
+										disabled={active || using || uploading || assets.length >= 10}
+										onclick={() => {
+											setAssets([...assets, ...missingAssets.slice(0, 10 - assets.length)]);
+										}}
+										><ThemeIcon
+											role="undo"
+											class="size-4"
+										/>{m.compose_ai_media_use_source()}</Button
+									>
+								{/if}
+								<Tip label={selectedAccounts.length ? '' : m.tip_choose_account_first()}>
+									{#snippet trigger(tipProps)}
+										<!-- A disabled button gets no pointer events, so the wrapper carries its tooltip. -->
+										<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+										<span
+											{...tipProps}
+											tabindex={!selectedAccounts.length ? 0 : undefined}
+											class="ms-auto inline-flex"
+										>
+											<Button
+												type="button"
+												variant="ghost"
+												size="sm"
+												class="ms-auto"
+												disabled={active || using || discovering || !selectedAccounts.length}
+												onclick={() => void discover()}
+											>
+												<ThemeIcon role="search" class="size-4" />{discovering
+													? m.compose_ai_finding_ideas()
+													: m.ideate_suggest()}
+											</Button>
+										</span>
+									{/snippet}
+								</Tip>
+							</div>
+							{#if discoveryError}<InlineNotice tone="error" message={discoveryError} />{/if}
+							<span class="sr-only" role="status"
+								>{discovering ? m.compose_ai_finding_ideas() : ''}</span
+							>
+							{#if opportunities.length}
+								<div class="grid gap-2" role="group" aria-label={m.ideate_suggest()}>
+									{#each opportunities as opportunity (opportunity.id)}
+										<Button
+											multiline
+											type="button"
+											variant="outline"
+											class="h-auto min-h-11 flex-col items-start gap-1 p-3 text-start whitespace-normal"
+											onclick={() => {
+												idea = [opportunity.title, opportunity.hook].filter(Boolean).join('\n\n');
+												opportunities = [];
+											}}
+										>
+											<span class="font-medium">{opportunity.title}</span>
+											<span class="text-sm font-normal text-muted-foreground"
+												>{opportunity.why_it_fits}</span
+											>
+										</Button>
+									{/each}
+								</div>
+							{/if}
+							{#if assets.length}
+								<ul class="grid gap-2" aria-label={m.common_media()}>
+									{#each assets as asset (asset.id)}
+										{@const metadata = assetMetadata.data?.media.find(
+											(item) => item.id === asset.id
+										)}
+										{@const name = metadata?.original_filename || asset.name}
+										<li class="flex min-w-0 items-center gap-3 rounded-lg border p-2">
+											<MediaThumbnail
+												item={{
+													mime_type: metadata?.mime_type ?? '',
+													url: metadata?.url ?? '',
+													thumbnail_url: metadata?.thumbnail_url,
+													poster_thumbnail_url: metadata?.poster_thumbnail_url,
+													original_filename: name,
+													alt_text: metadata?.alt_text
+												}}
+												class="size-14 shrink-0 rounded-md object-cover"
+											/>
+											<div class="min-w-0 flex-1">
+												<TruncatedText as="p" text={name} class="text-sm font-medium" />
+												<label
+													class="flex min-h-11 items-center gap-2 text-xs text-muted-foreground"
+												>
+													<Checkbox
+														checked={asset.mayPublish}
+														disabled={active || using}
+														onCheckedChange={(checked) =>
+															(assets = assets.map((item) =>
+																item.id === asset.id
+																	? { ...item, mayPublish: checked === true }
+																	: item
+															))}
+													/>
+													{m.ideate_attachment_publishable()}
+												</label>
+											</div>
+											<Button
+												type="button"
+												variant="ghost"
+												size="icon"
+												class="shrink-0"
+												onclick={() => setAssets(assets.filter((item) => item.id !== asset.id))}
+												disabled={active || using}
+												aria-label={m.media_upload_remove({ name })}
+											>
+												<ThemeIcon role="close" class="size-4" />
+											</Button>
+										</li>
+									{/each}
+								</ul>
+							{/if}
+							<div class="grid min-w-0 gap-2">
+								<p class="text-sm font-medium">{m.common_accounts()}</p>
+								<SocialSetControl
+									{workspaceId}
+									accounts={accounts.data ?? []}
+									selectedAccountIds={accountIds}
+									bind:selectedSetId={setId}
+									disabled={active || using}
+									autoApplyDefault={!build && !ideate.entry?.buildId && !ideate.entry?.input}
+									onApply={(set) =>
+										(accountIds = (set?.accounts ?? []).map((item) => item.social_account_id))}
+									onToggle={(account) => {
+										setId = '';
+										accountIds = accountIds.includes(account.id)
+											? accountIds.filter((id) => id !== account.id)
+											: [...accountIds, account.id];
+									}}
+									onSelectAll={() => {
+										setId = '';
+										accountIds = (accounts.data ?? []).map((account) => account.id);
+									}}
+									onClearAll={() => {
+										setId = '';
+										accountIds = [];
+									}}
+								/>
+							</div>
+							{#if !accountIds.length && !accounts.isPending && !accounts.error}
+								<p class="text-sm text-muted-foreground">{m.compose_select_account()}</p>
+							{/if}
+							<Disclosure
+								summary={m.ideate_options()}
+								summaryClass="text-muted-foreground"
+								class="border-t"
+							>
+								<div class="grid gap-3 pb-3">
+									<label class="grid gap-1.5 text-sm font-medium"
+										>{m.ideate_direction()}<Input
+											bind:value={direction}
+											maxlength={500}
+											disabled={active || using}
+											placeholder={m.ideate_direction_placeholder()}
+										/></label
+									><label class="grid gap-1.5 text-sm font-medium"
+										>{m.compose_ai_context_notes()}<Textarea
+											bind:value={notes}
+											maxlength={10000}
+											rows={3}
+											disabled={active || using}
+										/></label
+									><label class="grid gap-1.5 text-sm font-medium"
+										>{m.compose_ai_context_links()}<Textarea
+											bind:value={links}
+											rows={2}
+											disabled={active || using}
+										/></label
+									>
+								</div>
+							</Disclosure>
+							<div
+								class="flex flex-col gap-3 border-t pt-4 sm:flex-row sm:items-center sm:justify-between"
+							>
+								<label class="flex min-h-11 items-center gap-2 text-sm"
+									><Checkbox
+										bind:checked={seriesMode}
+										disabled={active || using}
+									/>{m.series_title()}</label
+								>
+								{#if generateDisabled && !hasInput && !active}
+									<Tip label={m.ideate_generate_needs_input()}>
+										{#snippet trigger(props)}
+											<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+											<span {...props} tabindex="0" class="inline-flex sm:ms-auto">
+												<Button type="submit" class="min-h-11 w-full sm:min-w-40" disabled
+													>{active
+														? m.ideate_generating()
+														: seriesMode
+															? m.series_plan()
+															: m.ideate_generate()}</Button
+												>
+											</span>
+										{/snippet}
+									</Tip>
+								{:else}
+									<Button
+										type="submit"
+										class="min-h-11 sm:ms-auto sm:min-w-40"
+										disabled={generateDisabled}
+										>{active
+											? m.ideate_generating()
+											: seriesMode
+												? m.series_plan()
+												: m.ideate_generate()}</Button
+									>
+								{/if}
+							</div>
+						</form>{:else}<div class="flex items-start justify-between gap-3">
+							<p class="line-clamp-2 text-sm text-muted-foreground">{idea}</p>
+							{#if !build?.series_origin}<Button
+									variant="ghost"
+									size="sm"
+									onclick={() => (editingIdea = true)}
+									disabled={using}>{m.common_edit()}</Button
+								>{/if}
+						</div>{/if}
+					{#if error}<InlineNotice tone="error" message={error}
+							>{#snippet actions()}{#if handoffAccountRecovery}<Button
+										variant="ghost"
+										size="sm"
+										href={resolveAppPath('/settings?tab=channels')}
+										onclick={() => (ideate.open = false)}>{m.common_accounts()}</Button
+									>{:else if build?.state === 'failed'}<Button
+										variant="ghost"
+										size="sm"
+										onclick={() => void retry()}>{m.common_retry()}</Button
+									>{:else if restoringBuildId && !build}<Button
+										variant="ghost"
+										size="sm"
+										onclick={() => void retryRestore()}
+										disabled={busy}>{m.common_retry()}</Button
+									>{:else if recovery.length}<Button
+										variant="ghost"
+										size="sm"
+										onclick={() => void recoverEdits().catch(() => undefined)}
+										>{m.common_retry()}</Button
+									>{:else if pendingEdits.size > 0}<Button
+										variant="ghost"
+										size="sm"
+										onclick={() => {
+											error = '';
+											void flushEdits().catch((cause) => {
+												error = toUserMessage(cause, m.ideate_edit_save_failed());
+											});
+										}}>{m.common_retry()}</Button
+									>{:else if build && active}<Button
+										variant="ghost"
+										size="sm"
+										onclick={() => {
+											error = '';
+											void poll(build!.id, scope());
+										}}>{m.common_retry()}</Button
+									>{/if}{/snippet}</InlineNotice
+						>{/if}
+					{#if active}<div
+							class="mx-auto flex w-full max-w-2xl items-center justify-between gap-3 rounded-lg border p-4"
+						>
+							<p class="text-sm" role="status">{progress}</p>
+							{#if build}<Button variant="ghost" size="sm" onclick={() => void cancel()}
+									>{m.common_cancel()}</Button
+								>{/if}
+						</div>{/if}
+					{#if saving}<p class="text-sm text-muted-foreground" role="status">
+							{m.ideate_saving_edits()}
+						</p>{/if}
+					{#if using}<p class="text-sm text-muted-foreground" role="status">
+							{m.ideate_preparing_draft()}
+						</p>{/if}
+					{#if options.length && ideate.entry?.apply}
+						<label class="flex min-h-11 items-center gap-2 text-sm"
+							><Checkbox bind:checked={separateDraft} />{m.ideate_separate_draft()}</label
+						>
+					{/if}
+					{#if build?.result?.series?.length}
+						{#key build.id}<SeriesResults
+								{build}
+								onUpdated={(next) => void receive(next, scope())}
+								onOpen={(id) => ideate.show({ workspaceId, contextKey: id, buildId: id })}
+								onWorking={(working) => (seriesWorking = working)}
+							/>{/key}
+					{/if}
+					{#if build?.series_origin}<Button
+							variant="ghost"
+							onclick={async () => {
+								try {
+									await flushEdits();
+									const id = build?.series_origin?.build_id;
+									if (id) ideate.show({ workspaceId, contextKey: id, buildId: id });
+								} catch (cause) {
+									error = toUserMessage(cause, m.ideate_edit_save_failed());
+								}
+							}}>{m.series_back()}</Button
+						>{/if}
+
+					{#if options.length}
+						<PostOptions
+							bind:resultsElement
+							{options}
+							accounts={selectedAccounts}
+							{workspaceId}
+							sources={build?.result?.sources ?? []}
+							busy={using || saving || active || recovery.length > 0}
+							onUse={(option) => void useOption(option)}
+							onChange={changeOption}
+						/>
+					{/if}
+					{#if build?.state === 'committed'}<Button
+							href={resolveAppPath(`/publications/${build.publication_id}`)}
+							>{m.common_open_draft()}</Button
+						>{/if}
+				{/if}
+			</div>
+		</div>
 	</Dialog.Content>
 </Dialog.Root>
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-	// PostMovo fork: Buffer's Create page. Upstream's Scratchpad stays at /ideate.
+	// PostMovo fork: Buffer's Create page.
 	import { goto } from '$app/navigation';
 	import { untrack } from 'svelte';
 	import { appBranding } from '#lib/app-branding.svelte.ts';

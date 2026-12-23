@@ -8,7 +8,6 @@ export type PrimaryNavigationItem = {
 		| 'analytics'
 		| 'links'
 		| 'ideate'
-		| 'studio'
 		| 'media'
 		| 'accounts'
 		| 'settings';
@@ -27,24 +26,17 @@ export type AppRouteFamily =
 	| 'analytics'
 	| 'links'
 	| 'media'
-	| 'studio'
-	| 'accounts'
 	| 'settings';
 
 const appRouteFamilies = {
 	root: ['/'],
 	publications: ['/publications', '/calendar'],
 	review: ['/review'],
-	// PostMovo fork: Community is the customer's comments page.
 	communications: ['/inbox', '/community'],
-	ideate: ['/ideate', '/create'],
-	// PostMovo fork: Insights is the customer's analytics page.
-	analytics: ['/analytics', '/insights'],
+	ideate: ['/create'],
+	analytics: ['/insights'],
 	links: ['/analytics/links'],
 	media: ['/media'],
-	// PostMovo fork: the Studio editors are removed; the writing aids remain.
-	studio: ['/prompts', '/voice-profiles'],
-	accounts: ['/accounts'],
 	settings: ['/settings']
 } satisfies Record<AppRouteFamily, readonly string[]>;
 
@@ -66,15 +58,15 @@ export const primaryNavigation: PrimaryNavigationItem[] = [
 	},
 	{
 		id: 'communications',
-		label: 'Inbox',
-		href: '/inbox/engagement',
+		label: 'Community',
+		href: '/community',
 		family: 'communications',
 		mobile: true
 	},
 	{
 		id: 'analytics',
-		label: 'Analytics',
-		href: '/analytics',
+		label: 'Insights',
+		href: '/insights',
 		family: 'analytics',
 		mobile: false
 	},
@@ -88,15 +80,8 @@ export const primaryNavigation: PrimaryNavigationItem[] = [
 	{
 		id: 'ideate',
 		label: 'Create',
-		href: '/ideate',
+		href: '/create',
 		family: 'ideate',
-		mobile: false
-	},
-	{
-		id: 'studio',
-		label: 'Studio',
-		href: '/prompts',
-		family: 'studio',
 		mobile: false
 	},
 	{
@@ -108,9 +93,9 @@ export const primaryNavigation: PrimaryNavigationItem[] = [
 	},
 	{
 		id: 'accounts',
-		label: 'Accounts',
-		href: '/accounts',
-		family: 'accounts',
+		label: 'Channels',
+		href: '/settings?tab=channels',
+		family: 'settings',
 		mobile: false
 	},
 	{
@@ -122,22 +107,12 @@ export const primaryNavigation: PrimaryNavigationItem[] = [
 	}
 ];
 
-const overviewNavigationIds = [
-	'publications',
-	'review',
-	'communications',
-	'analytics',
-	'links'
-] as const;
-const makeNavigationIds = ['ideate', 'studio', 'media'] as const;
 const mobileNavigationOrder = ['publications', 'new', 'communications'] as const;
 
 function navigationItems(ids: readonly PrimaryNavigationItem['id'][]) {
 	return ids.map((id) => primaryNavigation.find((item) => item.id === id)!);
 }
 
-export const overviewNavigation = navigationItems(overviewNavigationIds);
-export const makeNavigation = navigationItems(makeNavigationIds);
 export const mobileNavigation = navigationItems(mobileNavigationOrder);
 
 /**
@@ -202,7 +177,7 @@ export function isSettingsTabAvailable(workspace: NavigationWorkspace, tab: stri
 	return !isConfinedApprover(workspace) || confinedApproverSettingsTabs.includes(tab);
 }
 
-const confinedApproverBlockedRoutes = ['/home', '/community', '/create', '/inbox/engagement'];
+const confinedApproverBlockedRoutes = ['/home', '/community', '/create'];
 
 /**
  * Where a confined client goes instead of a workspace route they cannot use,
@@ -242,8 +217,6 @@ export function appEntryPath(workspace: { role: string } | null | undefined): '/
 }
 
 export function isNavigationItemActive(item: PrimaryNavigationItem, pathname: string): boolean {
-	// Links owns its nested routes even though older bookmarks live under Analytics.
-	if (item.family === 'analytics' && isAppRouteInFamily(pathname, 'links')) return false;
 	// PostMovo fork: Notifications has its own bell, so it does not light Community.
 	if (item.family === 'communications' && pathname.startsWith('/inbox/notifications')) return false;
 	return isAppRouteInFamily(pathname, item.family);

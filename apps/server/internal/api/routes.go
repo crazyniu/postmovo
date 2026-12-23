@@ -26,7 +26,6 @@ import (
 	"github.com/openpost/backend/internal/services/externalapps"
 	"github.com/openpost/backend/internal/services/externalwebhooks"
 	"github.com/openpost/backend/internal/services/feedback"
-	"github.com/openpost/backend/internal/services/githubstars"
 	"github.com/openpost/backend/internal/services/identity"
 	"github.com/openpost/backend/internal/services/imagecaption"
 	"github.com/openpost/backend/internal/services/mastodonapps"
@@ -96,7 +95,6 @@ type RouteDeps struct {
 	EmailVerificationService     *emailverification.Service
 	EmailChangeService           *emailchange.Service
 	EmailVerificationRequired    bool
-	PublicProfilesEnabled        bool
 	AdminOnlyFeatures            []string
 	AccountPolicy                handlers.AccountPolicy
 	Providers                    map[string]platform.Adapter
@@ -119,7 +117,6 @@ type RouteDeps struct {
 	EngagementService            *engagementservice.Service
 	NotificationService          *notifications.Service
 	OrganizationOwnershipService *organizationownership.Service
-	GitHubStarsService           *githubstars.Service
 	ProviderReadinessService     *providerreadiness.Service
 	ConnectorRegistry            *connectors.Registry
 	ConnectorStore               *connectors.Store
@@ -194,7 +191,6 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	authHandler.SetSessionService(deps.SessionService)
 	authHandler.SetPasswordResetSender(deps.PasswordResetSender, deps.PublicURL)
 	authHandler.SetEmailVerification(deps.EmailVerificationService, deps.EmailVerificationSender, deps.EmailVerificationRequired)
-	authHandler.SetPublicProfilesEnabled(deps.PublicProfilesEnabled)
 	authHandler.SetEntitlement(deps.Entitlement)
 	authHandler.SetAccountPolicy(deps.AccountPolicy)
 	authHandler.SetIdentityService(deps.IdentityService)
@@ -245,7 +241,6 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 		deps.PublicURL,
 	).RegisterRoutes(api)
 	handlers.NewOIDCHandler(deps.IdentityService, authHandler, deps.Authenticator).RegisterRoutes(api)
-	handlers.NewPublicProfileHandler(deps.DB, deps.PublicProfilesEnabled).RegisterRoutes(api)
 	handlers.NewFeatureVisibilityHandler(deps.Authenticator, deps.AdminOnlyFeatures, deps.MCPURL).RegisterRoutes(api)
 
 	accountLifecycleHandler := handlers.NewAccountLifecycleHandler(
@@ -292,7 +287,6 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	discoveryHandler := handlers.NewPublicationDiscoveryHandler(deps.DB, deps.Authenticator, deps.PublicationDiscovery)
 	discoveryHandler.SetPlanningRuns(deps.PlanningRuns)
 	discoveryHandler.RegisterRoutes(api)
-	handlers.NewVoiceProfileHandler(deps.DB, deps.Authenticator).RegisterRoutes(api)
 	handlers.NewAppBrandingHandler(deps.DB, deps.Authenticator, deps.MediaStorage).RegisterRoutes(api)
 	handlers.NewPostBuilderHandler(deps.DB, deps.Authenticator, deps.PostBuilder).RegisterRoutes(api)
 	socialSetHandler := handlers.NewSocialSetHandler(deps.DB, deps.Authenticator).WithPlans(deps.Entitlement)
@@ -307,7 +301,6 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	engagementHandler := handlers.NewEngagementHandler(deps.Authenticator, deps.EngagementService)
 	engagementHandler.RegisterRoutes(api)
 	handlers.NewNotificationHandler(deps.DB, deps.Authenticator, deps.NotificationService).RegisterRoutes(api)
-	handlers.NewGitHubStarsHandler(deps.GitHubStarsService).RegisterRoutes(api)
 
 	mcpOAuthHandler := deps.MCPOAuthHandler
 	if mcpOAuthHandler == nil {
@@ -386,16 +379,9 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	handlers.NewFeedsHandler(deps.DB, deps.Authenticator, postmovofeeds.NewHTTPReader()).RegisterRoutes(api)
 	handlers.NewWebhooksHandler(deps.DB, deps.Authenticator, deps.TokenEncryptor).RegisterRoutes(api)
 
-	promptHandler := handlers.NewPromptHandler(deps.DB, deps.Authenticator)
 	handlers.RegisterSavedMentionRoutes(api, deps.DB, deps.Authenticator)
 	handlers.RegisterTrackedLinkRoutes(api, deps.DB, deps.Authenticator, deps.TrackedLinks)
 	handlers.RegisterLinkReportRoutes(api, deps.DB, deps.Authenticator)
-	promptHandler.ListPrompts(api)
-	promptHandler.CreatePrompt(api)
-	promptHandler.UpdatePrompt(api)
-	promptHandler.DeletePrompt(api)
-	promptHandler.GetRandomPrompt(api)
-	promptHandler.GetCategories(api)
 
 	handlers.NewJobHandler(deps.DB, deps.Authenticator).RegisterRoutes(api)
 	handlers.NewFeedbackHandler(deps.FeedbackService, deps.Authenticator).RegisterRoutes(api)

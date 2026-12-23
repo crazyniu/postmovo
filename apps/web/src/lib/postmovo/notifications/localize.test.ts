@@ -36,8 +36,8 @@ describe('localizeNotification', () => {
 			notification({
 				type: 'account_needs_attention',
 				title: 'Connected account needs attention',
-				href: '/settings?tab=accounts',
-				actions: [{ label: 'Reconnect account', href: '/settings?tab=accounts' }, retry]
+				href: '/settings?tab=channels',
+				actions: [{ label: 'Reconnect account', href: '/settings?tab=channels' }, retry]
 			})
 		);
 		expect(result.href).toBe('/settings?tab=channels');

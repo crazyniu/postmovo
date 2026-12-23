@@ -19,7 +19,6 @@ import (
 	"github.com/openpost/backend/internal/api/middleware"
 	"github.com/openpost/backend/internal/database"
 	"github.com/openpost/backend/internal/models"
-	"github.com/openpost/backend/internal/publicprofiles"
 	"github.com/openpost/backend/internal/services/auth"
 	"github.com/openpost/backend/internal/services/credentialguard"
 	"github.com/openpost/backend/internal/services/crypto"
@@ -68,7 +67,6 @@ type AuthHandler struct {
 	mfa                       *mfa.Service
 	mfaRecovery               *mfarecovery.Service
 	registrationsDisabled     bool
-	publicProfilesEnabled     bool
 	plansEnabled              bool
 	limiter                   *ratelimit.Limiter
 	passwordResetSender       passwordmail.PasswordResetSender
@@ -100,13 +98,8 @@ func NewAuthHandler(
 		mfa:                   mfaService,
 		mfaRecovery:           mfarecovery.NewService(db),
 		registrationsDisabled: registrationsDisabled,
-		publicProfilesEnabled: true,
 		limiter:               ratelimit.New(),
 	}
-}
-
-func (h *AuthHandler) SetPublicProfilesEnabled(enabled bool) {
-	h.publicProfilesEnabled = enabled
 }
 
 // SetEntitlement tells sign-up whether this instance sells plans.
@@ -270,34 +263,30 @@ type RemovePasskeyInput struct {
 }
 
 type UserProfile struct {
-	ID                         string    `json:"id" doc:"User ID"`
-	Email                      string    `json:"email" doc:"User email address"`
-	Username                   string    `json:"username" doc:"Unique public username"`
-	DisplayName                string    `json:"display_name" doc:"User display name"`
-	AvatarURL                  string    `json:"avatar_url" doc:"Profile avatar URL"`
-	PublicProfileEnabled       bool      `json:"public_profile_enabled" doc:"Whether the public activity profile is visible"`
-	PublicProfileVisibleFields []string  `json:"public_profile_visible_fields" doc:"Optional account fields visible while the public profile is enabled"`
-	ComposerExperience         string    `json:"composer_experience" enum:"specialized,unified" doc:"Preferred composer experience"`
-	IsAdmin                    bool      `json:"is_admin" doc:"Whether this user can manage instance-level settings"`
-	TermsVersion               string    `json:"terms_version,omitempty" doc:"Terms version accepted by the user"`
-	PrivacyVersion             string    `json:"privacy_version,omitempty" doc:"Privacy version acknowledged by the user"`
-	LegalAcceptedAt            time.Time `json:"legal_accepted_at,omitempty" doc:"When the current account policy was accepted"`
-	LegalAcceptanceRequired    bool      `json:"legal_acceptance_required" doc:"Whether the current hosted policy still needs acceptance"`
-	CreatedAt                  time.Time `json:"created_at" doc:"Account creation time"`
-	EmailVerified              bool      `json:"email_verified" doc:"Whether the account email address is verified"`
-	HasPassword                bool      `json:"has_password" doc:"Whether this account has a local password credential"`
-	PasswordUsable             bool      `json:"password_usable" doc:"Whether the local password can currently be used for sign-in and sensitive-action reauthentication"`
-	IsManaged                  bool      `json:"is_managed" doc:"Whether this account was provisioned by an organization identity provider"`
-	ManagedOrganizationName    string    `json:"managed_organization_name,omitempty" doc:"Organization managing this account"`
+	ID                      string    `json:"id" doc:"User ID"`
+	Email                   string    `json:"email" doc:"User email address"`
+	Username                string    `json:"username" doc:"Unique public username"`
+	DisplayName             string    `json:"display_name" doc:"User display name"`
+	AvatarURL               string    `json:"avatar_url" doc:"Profile avatar URL"`
+	ComposerExperience      string    `json:"composer_experience" enum:"specialized,unified" doc:"Preferred composer experience"`
+	IsAdmin                 bool      `json:"is_admin" doc:"Whether this user can manage instance-level settings"`
+	TermsVersion            string    `json:"terms_version,omitempty" doc:"Terms version accepted by the user"`
+	PrivacyVersion          string    `json:"privacy_version,omitempty" doc:"Privacy version acknowledged by the user"`
+	LegalAcceptedAt         time.Time `json:"legal_accepted_at,omitempty" doc:"When the current account policy was accepted"`
+	LegalAcceptanceRequired bool      `json:"legal_acceptance_required" doc:"Whether the current hosted policy still needs acceptance"`
+	CreatedAt               time.Time `json:"created_at" doc:"Account creation time"`
+	EmailVerified           bool      `json:"email_verified" doc:"Whether the account email address is verified"`
+	HasPassword             bool      `json:"has_password" doc:"Whether this account has a local password credential"`
+	PasswordUsable          bool      `json:"password_usable" doc:"Whether the local password can currently be used for sign-in and sensitive-action reauthentication"`
+	IsManaged               bool      `json:"is_managed" doc:"Whether this account was provisioned by an organization identity provider"`
+	ManagedOrganizationName string    `json:"managed_organization_name,omitempty" doc:"Organization managing this account"`
 }
 
 type UpdateProfileInputBody struct {
-	Username                   *string   `json:"username,omitempty" minLength:"3" maxLength:"30" doc:"Unique public username"`
-	DisplayName                *string   `json:"display_name,omitempty" maxLength:"120" doc:"User display name"`
-	AvatarURL                  *string   `json:"avatar_url,omitempty" maxLength:"1000" doc:"Profile avatar URL"`
-	PublicProfileEnabled       *bool     `json:"public_profile_enabled,omitempty" doc:"Whether the public activity profile is visible"`
-	PublicProfileVisibleFields *[]string `json:"public_profile_visible_fields,omitempty" doc:"Optional public-profile fields: display_name, avatar, joined_at, activity, platforms, workspaces, plan"`
-	ComposerExperience         *string   `json:"composer_experience,omitempty" enum:"specialized,unified" doc:"Preferred composer experience"`
+	Username           *string `json:"username,omitempty" minLength:"3" maxLength:"30" doc:"Unique public username"`
+	DisplayName        *string `json:"display_name,omitempty" maxLength:"120" doc:"User display name"`
+	AvatarURL          *string `json:"avatar_url,omitempty" maxLength:"1000" doc:"Profile avatar URL"`
+	ComposerExperience *string `json:"composer_experience,omitempty" enum:"specialized,unified" doc:"Preferred composer experience"`
 }
 
 type UpdateProfileInput struct {
@@ -1185,19 +1174,6 @@ func (h *AuthHandler) updateUserProfile(ctx context.Context, userID string, body
 		func() (bool, error) { return h.applyUsernameUpdate(ctx, update, userID, body.Username) },
 		func() (bool, error) { return applyDisplayNameUpdate(update, body.DisplayName) },
 		func() (bool, error) { return applyAvatarURLUpdate(update, body.AvatarURL) },
-		func() (bool, error) {
-			return h.applyPublicProfileUpdate(
-				ctx,
-				update,
-				userID,
-				body.Username,
-				body.PublicProfileEnabled,
-				body.PublicProfileVisibleFields,
-			)
-		},
-		func() (bool, error) {
-			return applyPublicProfileVisibilityUpdate(update, body.PublicProfileVisibleFields)
-		},
 		func() (bool, error) { return applyComposerExperienceUpdate(update, body.ComposerExperience) },
 	} {
 		changed, err := apply()
@@ -1295,72 +1271,6 @@ func applyComposerExperienceUpdate(update *bun.UpdateQuery, requested *string) (
 	}
 	update.Set("composer_experience = ?", experience)
 	return true, nil
-}
-
-func (h *AuthHandler) applyPublicProfileUpdate(
-	ctx context.Context,
-	update *bun.UpdateQuery,
-	userID string,
-	requestedUsername *string,
-	enabled *bool,
-	visibleFields *[]string,
-) (bool, error) {
-	if enabled == nil {
-		return false, nil
-	}
-	if *enabled {
-		if !h.publicProfilesEnabled {
-			return false, huma.Error403Forbidden("public profiles are disabled for this instance")
-		}
-		username, err := h.profileUsername(ctx, userID, requestedUsername)
-		if err != nil {
-			return false, err
-		}
-		if username == "" {
-			return false, huma.Error400BadRequest("set a username before making the profile public")
-		}
-		if visibleFields == nil {
-			var currentlyPublic bool
-			if err := h.db.NewSelect().
-				Model((*models.User)(nil)).
-				Column("public_profile_enabled").
-				Where("id = ?", userID).
-				Scan(ctx, &currentlyPublic); err != nil {
-				return false, huma.Error500InternalServerError("failed to load public profile settings")
-			}
-			if !currentlyPublic {
-				return false, huma.Error400BadRequest("choose which profile fields to show before making the profile public")
-			}
-		}
-	}
-	update.Set("public_profile_enabled = ?", *enabled)
-	return true, nil
-}
-
-func applyPublicProfileVisibilityUpdate(update *bun.UpdateQuery, requested *[]string) (bool, error) {
-	if requested == nil {
-		return false, nil
-	}
-	raw, _, err := publicprofiles.Normalize(*requested)
-	if errors.Is(err, publicprofiles.ErrUnsupportedField) {
-		return false, huma.Error400BadRequest("unsupported public profile field")
-	}
-	if err != nil {
-		return false, huma.Error500InternalServerError("failed to update public profile visibility")
-	}
-	update.Set("public_profile_visibility_json = ?", raw)
-	return true, nil
-}
-
-func (h *AuthHandler) profileUsername(ctx context.Context, userID string, requested *string) (string, error) {
-	if requested != nil {
-		return usernames.Normalize(*requested), nil
-	}
-	username := ""
-	if err := h.db.NewSelect().Model((*models.User)(nil)).Column("username").Where("id = ?", userID).Scan(ctx, &username); err != nil {
-		return "", huma.Error500InternalServerError("failed to load username")
-	}
-	return username, nil
 }
 
 func (h *AuthHandler) SecurityStatus(api huma.API) {

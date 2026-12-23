@@ -7,10 +7,9 @@ import (
 	"strings"
 
 	"github.com/labstack/echo/v4"
-	"github.com/uptrace/bun"
 )
 
-func RegisterSpaRoutes(e *echo.Echo, db *bun.DB, publicURL string, publicProfilesEnabled bool) {
+func RegisterSpaRoutes(e *echo.Echo, publicURL string) {
 	if os.Getenv("OPENPOST_DEV_API_ONLY") == "1" {
 		return // Vite serves the frontend and proxies API requests.
 	}
@@ -18,7 +17,7 @@ func RegisterSpaRoutes(e *echo.Echo, db *bun.DB, publicURL string, publicProfile
 	if webPath == "" {
 		webPath = "cmd/openpost/public"
 	}
-	registerSpaRoutesFromFS(e, os.DirFS(webPath), db, publicURL, publicProfilesEnabled)
+	registerSpaRoutesFromFS(e, os.DirFS(webPath), publicURL)
 }
 
 func listenAddress(port string) string {

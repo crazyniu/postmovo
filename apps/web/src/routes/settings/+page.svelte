@@ -18,7 +18,6 @@
 		getSettingsDestination,
 		normalizeSettingsTab,
 		settingsDestinationIcons,
-		settingsTabRedirect,
 		type SettingsAccess,
 		type SettingsTabID
 	} from '#lib/settings-navigation.ts';
@@ -46,7 +45,6 @@
 		refer: () => import('#lib/postmovo/referral/referral-panel.svelte'),
 		apps: () => import('#lib/postmovo/apps/apps-panel.svelte'),
 		general: () => import('#lib/components/settings/WorkspacePreferencesSettings.svelte'),
-		accounts: () => import('#lib/components/account-management.svelte'),
 		schedule: () => import('#lib/components/settings/ScheduleSettingsTab.svelte'),
 		members: () => import('#lib/components/workspace-team-settings.svelte'),
 		channels: () => import('#lib/postmovo/channels/channels-panel.svelte'),
@@ -82,16 +80,11 @@
 	// Phones have no Settings sidebar: /settings is the menu, and each page leads back to it.
 	const phone = new MediaQuery('max-width: 767px', false);
 	const menuShown = $derived(phone.current && !requestedTab);
-	// Accounts lives outside Settings now; old links redirect.
-	const activeTabRedirect = $derived(settingsTabRedirect(activeSettingsTab, page.url));
-	$effect(() => {
-		if (activeTabRedirect) void goto(resolveAppPath(activeTabRedirect), { replaceState: true });
-	});
 	const panelError = $derived(panelFailure?.tab === activeSettingsTab ? panelFailure.message : '');
 
 	$effect(() => {
 		const tab = activeSettingsTab;
-		if (activeTabRedirect || menuShown) return;
+		if (menuShown) return;
 		for (const entry of [tab]) {
 			if (panels[entry] || pendingPanels.has(entry) || panelError) continue;
 			pendingPanels.add(entry);

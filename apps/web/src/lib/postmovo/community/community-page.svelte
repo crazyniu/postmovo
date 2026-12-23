@@ -25,11 +25,10 @@
 
 	import type { DestructiveActionOutcome } from '#lib/destructive-action-outcome.ts';
 	import { toUserMessage } from '#lib/errors.ts';
-	import { isSubmitShortcut } from '#lib/inbox-triage.ts';
+	import { isSubmitShortcut } from '#lib/shortcuts.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { queryAPI } from '#lib/query/api.ts';
 	import { inboxQueryAPI } from '#lib/query/inbox.ts';
-	import { formatActivityTime } from '#lib/relative-time.ts';
 	import { auth } from '#lib/stores/auth.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { showToast } from '#lib/toast.ts';
@@ -45,7 +44,6 @@
 		communityViewFromURL,
 		groupByPost,
 		isUnanswered,
-		itemTime,
 		type CommunityView,
 		type EngagementItem
 	} from './community.ts';
@@ -171,7 +169,7 @@
 		return account ? destinationAccountLabel(account) : '';
 	}
 	function settingsHref(accountId: string) {
-		return resolveAppPath(`/settings?tab=accounts&account_id=${encodeURIComponent(accountId)}`);
+		return resolveAppPath(`/settings?tab=channels&account_id=${encodeURIComponent(accountId)}`);
 	}
 
 	// Replying: one open reply box, and replies sent here shown until the next sync.

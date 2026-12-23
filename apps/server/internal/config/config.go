@@ -51,7 +51,6 @@ type Config struct {
 	DisableRegistrations   bool
 	OAuthDCR               bool
 	MCPMode                string
-	PublicProfilesEnabled  bool
 	AdminOnlyFeatures      []string
 	// PostMovo fork: sell plans and enforce their limits.
 	PostmovoPlans                            bool
@@ -126,7 +125,6 @@ type Config struct {
 	OIDCJITEnabled               bool
 	OIDCBootstrapAllowlist       []string
 	OIDCBreakGlassEmails         []string
-	OIDCNativeCallbackURL        string
 	GoogleAuthClientID           string
 	GoogleAuthClientSecret       string
 	SupabaseAuthURL              string
@@ -248,7 +246,6 @@ func Load() *Config {
 		DisableRegistrations:    getEnvBoolWithAliases(true, "OPENPOST_DISABLE_REGISTRATIONS"),
 		OAuthDCR:                getEnvBoolWithAliases(false, "OPENPOST_OAUTH_DYNAMIC_REGISTRATION_ENABLED"),
 		MCPMode:                 getEnvEnum("OPENPOST_MCP_MODE", MCPModeDirect, MCPModeDirect, MCPModeSearch, MCPModeBoth),
-		PublicProfilesEnabled:   getEnvBoolWithAliases(true, "OPENPOST_PUBLIC_PROFILES_ENABLED"),
 		FrontendURL:             frontendURL,
 		LinkStopIssuance:        getEnvBoolWithAliases(false, "OPENPOST_LINK_STOP_SHARED_ISSUANCE"),
 		LinkSharedHost:          strings.ToLower(strings.TrimSpace(getEnvDefault("OPENPOST_LINK_SHARED_HOST", ""))),
@@ -325,7 +322,6 @@ func Load() *Config {
 		OIDCJITEnabled:             getEnvBoolWithAliases(false, "OPENPOST_OIDC_JIT_ENABLED"),
 		OIDCBootstrapAllowlist:     parseStringList(getEnvDefault("OPENPOST_OIDC_BOOTSTRAP_ALLOWLIST", "")),
 		OIDCBreakGlassEmails:       parseStringList(getEnvDefault("OPENPOST_SSO_BREAK_GLASS_EMAILS", "")),
-		OIDCNativeCallbackURL:      strings.TrimSpace(getEnvDefault("OPENPOST_OIDC_NATIVE_CALLBACK_URL", "openpost://oidc/callback")),
 		GoogleAuthClientID:         strings.TrimSpace(getEnvDefault("OPENPOST_AUTH_GOOGLE_CLIENT_ID", "")),
 		GoogleAuthClientSecret:     getEnvDefault("OPENPOST_AUTH_GOOGLE_CLIENT_SECRET", ""),
 		SupabaseAuthURL:            strings.TrimRight(strings.TrimSpace(getEnvDefault("OPENPOST_AUTH_SUPABASE_URL", "")), "/"),

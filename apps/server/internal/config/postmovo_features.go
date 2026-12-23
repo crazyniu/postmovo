@@ -27,7 +27,6 @@ type AdminOnlyFeature struct {
 
 // AdminOnlyFeatureCatalog lists every feature area the setting accepts.
 var AdminOnlyFeatureCatalog = []AdminOnlyFeature{
-	{ID: "studio", Label: "Studio: image and video editors, quick cut, recorder, templates, prompts and voice profiles"},
 	{ID: "links", Label: "Tracked links"},
 	{ID: "media_library", Label: "Media library page"},
 	{ID: "creative_tools", Label: "Composer creative tools: memes, screenshot templates, camera and AI images"},
@@ -36,7 +35,6 @@ var AdminOnlyFeatureCatalog = []AdminOnlyFeature{
 	{ID: "app_branding", Label: "Organization app branding"},
 	{ID: "sso", Label: "Organization single sign-on"},
 	{ID: "audit_log", Label: "Organization audit log"},
-	{ID: "public_profiles", Label: "Public profiles"},
 	{ID: "social_sets", Label: "Channel groups: Settings › Channel groups and the composer's groups menu"},
 	{ID: "extra_networks", Label: "Networks beyond Buffer's, Discord and Telegram, such as Slack, Pixelfed, PeerTube, Lemmy and PieFed"},
 	{ID: "organization_settings", Label: "Settings Buffer does not offer: the workspace posting schedule (channels keep their own), organization People and Ownership, AI labels for new comments"},
@@ -47,19 +45,19 @@ var AdminOnlyFeatureCatalog = []AdminOnlyFeature{
 // (the media library, short links and channel groups, released 2026-12-20, and
 // the networks beyond Buffer's, released 2026-12-23).
 var DefaultAdminOnlyFeatures = []string{
-	"studio",
 	"creative_tools",
 	"brand_kit",
 	"app_branding",
 	"sso",
 	"audit_log",
-	"public_profiles",
 	"organization_settings",
 }
 
 // retiredAdminOnlyFeatures were areas once and no longer exist. A saved list
 // that still names one stays valid; the name is dropped.
-var retiredAdminOnlyFeatures = []string{"themes", "instance_settings", "automations", "messages", "grow"}
+var retiredAdminOnlyFeatures = []string{
+	"themes", "studio", "public_profiles", "instance_settings", "automations", "messages", "grow",
+}
 
 func loadAdminOnlyFeatures() []string {
 	if !isEnvSet(AdminOnlyFeaturesEnv) {

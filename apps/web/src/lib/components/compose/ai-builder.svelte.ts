@@ -31,7 +31,6 @@ import { type MemeSuggestionCandidate } from '#lib/meme-generator/types.ts';
 import { type RepurposeHandoff } from '#lib/stores/ui.svelte.ts';
 import { composerBuildFingerprint } from '#lib/post-builder/composer-state.ts';
 import { getPlatformKey, getPlatformName } from '#lib/utils.ts';
-import { queryVoiceProfiles } from '#lib/query/voice-profiles.ts';
 import { ideate } from '#lib/post-builder/ideate.svelte.ts';
 import { soundPreferences } from '#lib/stores/sound-preferences.svelte.ts';
 import { savePostVisual } from '#lib/post-builder/visuals.ts';
@@ -188,10 +187,6 @@ export class ComposerAIBuilder {
 
 	repurposeReviewActive = $state(false);
 
-	aiVoiceName = $state<string>(m.compose_ai_default_voice());
-
-	aiVoiceProfileID = $state('');
-
 	aiActiveBuild = $state.raw<PublicationBuild | null>(null);
 
 	aiPendingResult = $state.raw<PublicationBuildResult | null>(null);
@@ -217,8 +212,6 @@ export class ComposerAIBuilder {
 	aiBuildCreateRejected = $state(false);
 
 	private aiRequestController: AbortController | null = null;
-
-	private aiVoiceRequestController: AbortController | null = null;
 
 	aiMemeCandidates = $state.raw<AIMemeRecommendationCandidate[]>([]);
 
@@ -459,7 +452,6 @@ export class ComposerAIBuilder {
 			destination_policy: 'require_all'
 		};
 		if (this.host.selectedSocialSetId) request.social_set_id = this.host.selectedSocialSetId;
-		if (this.aiVoiceProfileID) request.voice_profile_id = this.aiVoiceProfileID;
 		const contextURLs = this.parsedAIContextURLs();
 		if (contextURLs.length > 0) request.context_urls = contextURLs;
 		const privateContextNotes = this.repurposePrivateContextNotes.trim();
@@ -473,33 +465,6 @@ export class ComposerAIBuilder {
 		const assets = this.selectedAIAssets();
 		if (assets.length > 0) request.assets = assets;
 		return request;
-	};
-
-	private loadAIWorkspaceVoice = async (workspaceID: string): Promise<void> => {
-		if (!workspaceID) return;
-		this.aiVoiceRequestController?.abort();
-		const controller = new AbortController();
-		this.aiVoiceRequestController = controller;
-		if (workspaceID === this.host.selectedWorkspaceId) {
-			this.aiVoiceName = m.compose_ai_default_voice();
-			this.aiVoiceProfileID = '';
-		}
-		try {
-			const profiles = await queryVoiceProfiles(workspaceID, controller.signal);
-			if (workspaceID !== this.host.selectedWorkspaceId) return;
-			const profile = profiles.find((candidate) => candidate.is_default) ?? profiles[0];
-			if (profile) {
-				this.aiVoiceName = profile.name;
-				this.aiVoiceProfileID = '';
-			}
-		} catch (cause) {
-			if (cause instanceof DOMException && cause.name === 'AbortError') return;
-			if (workspaceID !== this.host.selectedWorkspaceId) return;
-			this.aiVoiceName = m.compose_ai_default_voice();
-			this.aiVoiceProfileID = '';
-		} finally {
-			if (this.aiVoiceRequestController === controller) this.aiVoiceRequestController = null;
-		}
 	};
 
 	loadPublicationOpportunities = async (findMore = false): Promise<void> => {
@@ -521,7 +486,6 @@ export class ComposerAIBuilder {
 				{
 					workspace_id: this.host.selectedWorkspaceId,
 					focus: this.aiIdeationBrief.trim() || undefined,
-					voice_profile_id: this.aiVoiceProfileID || undefined,
 					platforms: this.selectedAIPlatforms().slice(0, 5),
 					limit: 4
 				},
@@ -1374,7 +1338,6 @@ export class ComposerAIBuilder {
 	/** Stops AI work and clears generation state that belongs to the previous Workspace. */
 	resetForWorkspaceChange = () => {
 		this.aiRequestController?.abort();
-		this.aiVoiceRequestController?.abort();
 		if (this.aiPollTimer) clearTimeout(this.aiPollTimer);
 		this.aiPollTimer = null;
 		if (this.aiOpportunitySlowTimer) clearTimeout(this.aiOpportunitySlowTimer);
@@ -1393,8 +1356,6 @@ export class ComposerAIBuilder {
 		this.aiApplyPending = false;
 		this.aiBuildCreateRejected = false;
 		this.aiBuildPublicationID = '';
-		this.aiVoiceName = m.compose_ai_default_voice();
-		this.aiVoiceProfileID = '';
 		this.aiMemeCandidates = [];
 		this.aiMemeTargetAccountIDs = [];
 		this.aiMemeWorkspaceID = '';
@@ -1411,7 +1372,6 @@ export class ComposerAIBuilder {
 		if (this.aiPollTimer) clearTimeout(this.aiPollTimer);
 		if (this.aiOpportunitySlowTimer) clearTimeout(this.aiOpportunitySlowTimer);
 		this.aiRequestController?.abort();
-		this.aiVoiceRequestController?.abort();
 	};
 
 	constructor(host: AIBuilderHost) {

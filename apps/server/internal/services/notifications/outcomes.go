@@ -369,7 +369,7 @@ func materializeAccountAttentionOutcome(value semanticOutcome) (createInput, err
 		input.Title = "Connected account needs attention"
 		input.Body = "Publishing is paused until the account is reconnected."
 	}
-	input.Href = "/settings?tab=accounts"
+	input.Href = "/settings?tab=channels"
 	input.Actions = []models.NotificationAction{{Label: "Reconnect account", Href: input.Href, Kind: "primary"}}
 	return input, nil
 }
@@ -385,7 +385,7 @@ func materializeEngagementOutcome(value semanticOutcome) (createInput, error) {
 	case "review":
 		input.Title, input.Body = "New review", "Your business received a review."
 	}
-	input.Href = "/inbox/engagement?item=" + url.QueryEscape(engagementID)
+	input.Href = "/community?item=" + url.QueryEscape(engagementID)
 	input.Actions = []models.NotificationAction{{Label: "Open reply", Href: input.Href, Kind: "primary"}}
 	if value.payload["activity_kind"] == "mention" || value.payload["activity_kind"] == "review" {
 		input.Actions[0].Label = "Open item"
@@ -406,7 +406,7 @@ func materializeReplyFailedOutcome(value semanticOutcome) (createInput, error) {
 	default:
 		input.Title, input.Body, label = "Comment not updated", "PostMovo could not change this comment on the network.", "Review comment"
 	}
-	input.Href = "/inbox/engagement?item=" + url.QueryEscape(engagementID)
+	input.Href = "/community?item=" + url.QueryEscape(engagementID)
 	input.Actions = []models.NotificationAction{{Label: label, Href: input.Href, Kind: "primary"}}
 	return input, nil
 }

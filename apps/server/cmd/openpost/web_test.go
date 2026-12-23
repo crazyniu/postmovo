@@ -12,22 +12,11 @@ import (
 
 	"github.com/labstack/echo/v4"
 	"github.com/stretchr/testify/require"
-	"github.com/uptrace/bun"
 )
 
 func registerSpaRoutes(e *echo.Echo, webFS fs.FS) {
-	registerSpaRoutesWithProfileMetadata(e, webFS, nil, "", true)
-}
-
-func registerSpaRoutesWithProfileMetadata(
-	e *echo.Echo,
-	webFS fs.FS,
-	db *bun.DB,
-	publicURL string,
-	publicProfilesEnabled bool,
-) {
 	routes, _ := loadSpaRouteManifest(webFS)
-	registerSpaRoutesWithProfileMetadataAndMatcher(e, webFS, db, publicURL, publicProfilesEnabled, routes)
+	registerSpaRoutesWithMatcher(e, webFS, "", routes)
 }
 
 func withAppRoutes(webFS fstest.MapFS, routes ...string) fstest.MapFS {
@@ -105,27 +94,4 @@ func TestSpaFallbackRouting(t *testing.T) {
 	e.ServeHTTP(apiHEAD, httptest.NewRequestWithContext(context.Background(), http.MethodHead, "/api/missing", nil))
 	require.Equal(t, http.StatusNotFound, apiHEAD.Code, "API paths stay isolated from the SPA fallback")
 	require.Empty(t, apiHEAD.Body.String())
-}
-
-func TestPublicProfileHTML(t *testing.T) {
-	t.Parallel()
-
-	rendered := renderPublicProfileHTML(
-		[]byte("<html><head></head><body>app</body></html>"),
-		&publicProfilePageMetadata{
-			Username:    "rodrgds",
-			DisplayName: "R&D <team>",
-			AvatarURL:   "https://cdn.example/avatar?a=1&b=2",
-		},
-		"https://app.postmovo.com/",
-	)
-
-	html := string(rendered)
-	require.Contains(t, html, "R&amp;D &lt;team&gt; (@rodrgds) - PostMovo")
-	require.Contains(t, html, `property="og:type" content="profile"`)
-	require.Contains(t, html, `rel="canonical" href="https://app.postmovo.com/u/rodrgds"`)
-	require.Contains(t, html, `property="og:image" content="https://cdn.example/avatar?a=1&amp;b=2"`)
-
-	unavailable := renderPublicProfileHTML([]byte("<html><head></head><body>app</body></html>"), nil, "")
-	require.Contains(t, string(unavailable), `name="robots" content="noindex"`)
 }

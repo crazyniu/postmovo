@@ -13,7 +13,6 @@
 		type PrimaryNavigationItem
 	} from '#lib/app-navigation.ts';
 	import { publicationView } from '#lib/stores/publication-view.svelte.ts';
-	import { postmovoNavigationPath } from '#lib/postmovo/shell.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import * as DropdownMenu from '@openpost/ui/components/dropdown-menu';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
@@ -84,7 +83,7 @@
 			{@const active = isNavigationItemActive(item, pathname)}
 			<li>
 				<a
-					href={resolveAppPath(postmovoNavigationPath(id, item.href, publicationView.href))}
+					href={resolveAppPath(id === 'publications' ? publicationView.href : item.href)}
 					data-theme-navigation-item
 					data-active={active}
 					class={[tabClass, active ? 'text-primary' : 'text-muted-foreground']}

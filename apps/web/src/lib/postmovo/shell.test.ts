@@ -1,22 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import {
 	isHiddenAreaRoute,
-	moreMenuEntry,
+	moreMenuShown,
 	channelAreaOf,
 	channelAreaPath,
-	postmovoNavigationPath,
 	releasedAreas,
 	removedRoutePath,
-	replacedRoutePath,
 	suggestedChannelPlatforms
 } from './shell.ts';
 
 describe('PostMovo sidebar areas', () => {
 	it('lists only the released areas', () => {
-		expect(releasedAreas(['studio', 'sso']).map((area) => area.href)).toEqual([
-			'/analytics/links',
-			'/media'
-		]);
+		expect(releasedAreas(['sso']).map((area) => area.href)).toEqual(['/analytics/links', '/media']);
 	});
 
 	it('suggests networks the workspace has not connected', () => {
@@ -35,11 +30,10 @@ describe('PostMovo sidebar areas', () => {
 	});
 
 	it('recognises pages of hidden areas only', () => {
-		expect(isHiddenAreaRoute('/voice-profiles', ['studio'])).toBe(true);
 		expect(isHiddenAreaRoute('/analytics/links/clicks', ['links'])).toBe(true);
 		expect(isHiddenAreaRoute('/analytics', ['links'])).toBe(false);
 		expect(isHiddenAreaRoute('/mediakit', ['media_library'])).toBe(false);
-		expect(isHiddenAreaRoute('/prompts', [])).toBe(false);
+		expect(isHiddenAreaRoute('/media', [])).toBe(false);
 	});
 
 	it('sends the addresses of removed pages to one that exists', () => {
@@ -48,41 +42,34 @@ describe('PostMovo sidebar areas', () => {
 		expect(removedRoutePath('/templates')).toBe('/publications');
 		expect(removedRoutePath('/record')).toBe('/publications');
 		expect(removedRoutePath('/recordings')).toBeNull();
-		expect(removedRoutePath('/prompts')).toBeNull();
+		expect(removedRoutePath('/prompts')).toBe('/publications');
 		expect(removedRoutePath('/workflows/reposts')).toBe('/publications');
 		expect(removedRoutePath('/automations')).toBe('/publications');
 		expect(removedRoutePath('/grow')).toBe('/publications');
-		expect(removedRoutePath('/inbox/messages')).toBe('/community');
-		expect(removedRoutePath('/inbox/engagement')).toBeNull();
 		expect(removedRoutePath('/themes')).toBe('/settings?tab=preferences');
 		expect(removedRoutePath('/themes/custom')).toBe('/settings?tab=preferences');
 	});
+
+	it("sends upstream's pages to the ones that replaced them", () => {
+		expect(removedRoutePath('/ideate/')).toBe('/create');
+		expect(removedRoutePath('/inbox')).toBe('/community');
+		expect(removedRoutePath('/inbox/engagement', '?item=comment-1')).toBe('/community');
+		expect(removedRoutePath('/analytics')).toBe('/insights');
+	});
+
+	it("keeps a network's sign-in result on the way from the old Accounts page", () => {
+		expect(removedRoutePath('/accounts')).toBe('/settings?tab=channels');
+		expect(removedRoutePath('/accounts', '?oauth_status=failed&workspace_id=ws-1')).toBe(
+			'/settings?tab=channels&oauth_status=failed&workspace_id=ws-1'
+		);
+	});
 });
 
-describe('postmovoNavigationPath', () => {
-	it('sends customers to the Buffer pages instead of the upstream ones', () => {
-		expect(postmovoNavigationPath('ideate', '/ideate', '/publications')).toBe('/create');
-		expect(postmovoNavigationPath('communications', '/inbox', '/publications')).toBe('/community');
-		expect(postmovoNavigationPath('analytics', '/analytics', '/publications')).toBe('/insights');
-		expect(postmovoNavigationPath('publications', '/publications', '/calendar')).toBe('/calendar');
-		expect(postmovoNavigationPath('studio', '/prompts', '/publications')).toBe('/prompts');
-	});
-
-	it("moves a customer off upstream's pages and leaves an admin on them", () => {
-		expect(replacedRoutePath('/analytics', ['studio'])).toBe('/insights');
-		expect(replacedRoutePath('/inbox/engagement', ['studio'])).toBe('/community');
-		expect(replacedRoutePath('/ideate/', ['studio'])).toBe('/create');
-		expect(replacedRoutePath('/analytics/links', ['studio'])).toBeNull();
-		expect(replacedRoutePath('/inbox/notifications', ['studio'])).toBeNull();
-		expect(replacedRoutePath('/analytics', [])).toBeNull();
-	});
-
-	it("keeps hidden areas out of the phone's More menu", () => {
-		expect(moreMenuEntry('studio', '/prompts', ['studio'])).toBeNull();
-		expect(moreMenuEntry('links', '/analytics/links', ['links'])).toBeNull();
-		expect(moreMenuEntry('ideate', '/ideate', ['studio'])?.href).toBe('/create');
-		expect(moreMenuEntry('media', '/media', ['studio'])?.label?.()).toBe('Media library');
-		expect(moreMenuEntry('studio', '/prompts', [])).toEqual({ href: '/prompts' });
+describe("the phone's More menu", () => {
+	it('keeps hidden areas out and shows the rest', () => {
+		expect(moreMenuShown('links', ['links'])).toBe(false);
+		expect(moreMenuShown('media', ['links'])).toBe(true);
+		expect(moreMenuShown('settings', ['links'])).toBe(true);
 	});
 });
 
