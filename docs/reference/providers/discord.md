@@ -22,13 +22,13 @@ OpenPost only accepts HTTPS webhook links on Discord domains. It rejects unsafe 
 
 ## Optional features
 
-Discord webhooks do not support Direct messages, Comments and replies, Analytics, or Grow. OpenPost only publishes through the webhook. These per-account optional features remain unavailable for Discord even when enabled elsewhere.
+Discord webhooks do not support Comments and replies or Analytics. OpenPost only publishes through the webhook. These per-account optional features remain unavailable for Discord even when enabled elsewhere.
 
 ## Limits
 
 Discord sets the upload limit for the server or account that owns the webhook. OpenPost checks the file count and uses a safe 10 MiB limit, but Discord can enforce a different limit.
 
-Discord webhooks can only send. They do not let OpenPost read a channel inbox, personal alerts, or direct messages.
+Discord webhooks can only send. They do not let OpenPost read a channel.
 
 ## Discord bot mode
 

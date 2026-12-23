@@ -56,11 +56,9 @@ If `redirect_uri` is omitted, OpenPost derives it from `OPENPOST_APP_URL`.
 - Lets you choose a Reel cover frame or upload a separate cover image from destination settings.
 - Publishes 2-10 media items as a carousel when multiple compatible media items are attached.
 - Publishes Stories and lists, replies to, hides, and deletes eligible comments when Comments and replies is enabled for that account.
-- Supports inbox collection for Direct messages when enabled and replies within Meta's reply window. Direct messages and Comments and replies are separate per-account choices that start off.
-- Grow is not available for Instagram.
 - Supports scheduling and platform variants through the normal OpenPost post flow.
 
-Direct messages, Comments and replies, and Analytics are optional and per connected account. Disabling a feature stops future provider reads and writes without deleting history or revoking provider authorization. Availability depends on provider support, required scopes, and plan access as distinct facts.
+Comments and replies and Analytics are optional and per connected account. Disabling a feature stops future provider reads and writes without deleting history or revoking provider authorization. Availability depends on provider support, required scopes, and plan access as distinct facts.
 
 ## Current Limits
 
@@ -90,4 +88,3 @@ Analytics is an optional feature per connected Instagram account. It starts off 
 - Permission errors may require Meta app review for the permissions of the selected login method. Page permissions apply only to Facebook Login.
 - Graph error `100/33` means Meta cannot access an object or perform the requested operation. It does not prove that a Page or post was deleted. Check Instagram before retrying a failed or uncertain delivery. If the post is live, do not publish it again.
 - A `100/33` response from the final publish request keeps the saved container pending for status reconciliation. OpenPost confirms publication from the container status without sending another publish request. An unreadable container remains unresolved rather than being guessed as published.
-- Direct messages require their own per-account opt-in and the message-management permission for the selected login method. A person must message the professional account first. The `/inbox/changes` endpoint reads stored inbox updates; its server errors are separate from provider collection failures.
