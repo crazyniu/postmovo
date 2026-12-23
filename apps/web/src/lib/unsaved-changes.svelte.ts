@@ -27,13 +27,6 @@ export class UnsavedChangesContext {
 		return this.sources.size > 0;
 	}
 
-	get hasBlockingChanges(): boolean {
-		for (const source of this.sources.values()) {
-			if (!source.discardable) return true;
-		}
-		return false;
-	}
-
 	/** The open question, or null when no dialog should show. */
 	get request(): UnsavedChangesRequest | null {
 		return this.pending?.request ?? null;

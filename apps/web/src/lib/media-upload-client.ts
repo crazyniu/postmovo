@@ -12,11 +12,8 @@ export interface UploadMediaFileOptions {
 	file: File;
 	altText?: string;
 	source?: 'upload' | 'media_copy' | 'camera' | 'stock_import';
-	assetKind?: 'library' | 'brand_asset' | 'brand_font' | 'design_preview' | 'template_preview';
-	retentionClass?: 'library' | 'temporary';
 	tagId?: string;
 	parentMediaId?: string;
-	clientSHA256?: string;
 	stockProvenance?: StockMediaProvenance;
 	prepareVideo?: boolean;
 	onProgress?: (progress: VideoPreparationProgress) => void;
@@ -31,11 +28,8 @@ type SignedMediaUploadPart = components['schemas']['SignedMediaUploadPart'];
 
 type UploadMetadata = {
 	source: NonNullable<UploadMediaFileOptions['source']>;
-	assetKind: NonNullable<UploadMediaFileOptions['assetKind']>;
-	retentionClass: NonNullable<UploadMediaFileOptions['retentionClass']>;
 	tagId: string;
 	parentMediaId: string;
-	clientSHA256: string;
 	stockProvenance?: StockMediaProvenance;
 };
 
@@ -90,11 +84,8 @@ export async function uploadMediaFile({
 	file,
 	altText = '',
 	source = 'upload',
-	assetKind = 'library',
-	retentionClass = 'library',
 	tagId = '',
 	parentMediaId = '',
-	clientSHA256 = '',
 	stockProvenance,
 	prepareVideo = true,
 	onProgress,
@@ -115,11 +106,8 @@ export async function uploadMediaFile({
 	}
 	const metadata = {
 		source,
-		assetKind,
-		retentionClass,
 		tagId,
 		parentMediaId,
-		clientSHA256,
 		stockProvenance
 	};
 	if (!(await mediaStorageSupportsDirectUploads(workspaceId, signal))) {
@@ -289,8 +277,8 @@ async function uploadViaDirectSession(
 			alt_text: altText,
 			original_filename: file.name,
 			source: metadata.source,
-			asset_kind: metadata.assetKind,
-			retention_class: metadata.retentionClass,
+			asset_kind: 'library',
+			retention_class: 'library',
 			processing_status: 'ready',
 			processing_progress: 100,
 			analysis_status: 'ready'
@@ -550,11 +538,8 @@ async function uploadViaFormPost(
 		formData.append('alt_text', altText);
 	}
 	formData.append('source', metadata.source);
-	formData.append('asset_kind', metadata.assetKind);
-	formData.append('retention_class', metadata.retentionClass);
 	if (metadata.tagId) formData.append('tag_id', metadata.tagId);
 	if (metadata.parentMediaId) formData.append('parent_media_id', metadata.parentMediaId);
-	if (metadata.clientSHA256) formData.append('client_sha256', metadata.clientSHA256);
 	if (metadata.stockProvenance) {
 		formData.append('stock_provenance', JSON.stringify(metadata.stockProvenance));
 	}
@@ -585,14 +570,11 @@ function createUploadSessionBody(
 		filename: file.name,
 		mime_type: file.type || 'application/octet-stream',
 		size: file.size,
-		source: metadata.source,
-		asset_kind: metadata.assetKind,
-		retention_class: metadata.retentionClass
+		source: metadata.source
 	};
 	if (altText) body.alt_text = altText;
 	if (metadata.tagId) body.tag_id = metadata.tagId;
 	if (metadata.parentMediaId) body.parent_media_id = metadata.parentMediaId;
-	if (metadata.clientSHA256) body.client_sha256 = metadata.clientSHA256;
 	if (metadata.stockProvenance) body.stock_provenance = metadata.stockProvenance;
 	return body;
 }

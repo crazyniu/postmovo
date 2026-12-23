@@ -1,18 +1,6 @@
 # Background Jobs
 
-This page is for contributors changing durable background work.
-
-OpenPost uses durable background jobs stored in the configured database.
-
-## Why
-
-- Publishing must survive process restarts
-- Scheduled work should not disappear when an HTTP request ends
-- Simple deployments should not need Redis
-
-## Guidance
-
-If a feature must continue after the request completes, put it in the jobs table instead of launching an unmanaged goroutine.
+Work that must continue after a request ends is a row in the `jobs` table, never an unmanaged goroutine: posts must go out across restarts, and PostgreSQL is the only queue.
 
 ## Creating jobs
 
@@ -43,7 +31,7 @@ The general lane's maintenance loop prunes finished jobs hourly, by their last r
 - Use `GET /api/v1/jobs?limit=50` for the operator-facing job feed, then pass `X-Next-Cursor` as `cursor` for the next page.
 - The response body stays a raw job array for existing clients.
 - The first page reports `X-Total-Count`; cursor pages report 0 and use `X-Has-More`. `offset` paging remains for existing clients.
-- The CLI mirrors this with `openpost jobs list --limit 50 --offset 50`.
+- The CLI mirrors this with `postmovo jobs list --limit 50 --offset 50`.
 
 ## Reply collection outcomes
 

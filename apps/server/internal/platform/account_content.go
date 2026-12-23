@@ -8,8 +8,3 @@ type AccountContentOrigin string
 const (
 	AccountContentOriginOpenPost AccountContentOrigin = "openpost"
 )
-
-const (
-	AccountContentMaxTextCharacters  = 10_000
-	AccountContentMaxTitleCharacters = 500
-)

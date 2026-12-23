@@ -156,14 +156,16 @@ OpenPost builds provider adapters at startup from legacy provider env vars, opti
 
 ## LinkedIn
 
-| Variable                                   |         Required | Default                         | Description                                                                                                                |
-| ------------------------------------------ | ---------------: | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `LINKEDIN_CLIENT_ID`                       | Yes for LinkedIn | empty                           | LinkedIn OAuth client ID. Leave empty to disable LinkedIn.                                                                 |
-| `LINKEDIN_CLIENT_SECRET`                   | Yes for LinkedIn | empty                           | LinkedIn OAuth client secret.                                                                                              |
-| `LINKEDIN_REDIRECT_URI`                    |               No | derived from `OPENPOST_APP_URL` | LinkedIn callback URL override.                                                                                            |
-| `OPENPOST_DISABLE_LINKEDIN_THREAD_REPLIES` |               No | `false`                         | Disable LinkedIn comment-style child replies for thread posts. Legacy `LINKEDIN_DISABLE_THREAD_REPLIES` remains supported. |
-| `OPENPOST_LINKEDIN_ORGANIZATIONS_ENABLED`  |               No | `false`                         | Request approved LinkedIn organization permissions and offer administered Pages during connection.                         |
-| `LINKEDIN_API_VERSION`                     |               No | previous calendar month         | Override the LinkedIn REST API version. Read directly by the adapter; `_FILE` is not supported.                            |
+| Variable                                   |         Required | Default                         | Description                                                                                                                           |
+| ------------------------------------------ | ---------------: | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `LINKEDIN_CLIENT_ID`                       | Yes for LinkedIn | empty                           | LinkedIn OAuth client ID. Leave empty to disable LinkedIn.                                                                            |
+| `LINKEDIN_CLIENT_SECRET`                   | Yes for LinkedIn | empty                           | LinkedIn OAuth client secret.                                                                                                         |
+| `LINKEDIN_REDIRECT_URI`                    |               No | derived from `OPENPOST_APP_URL` | LinkedIn callback URL override.                                                                                                       |
+| `OPENPOST_DISABLE_LINKEDIN_THREAD_REPLIES` |               No | `false`                         | Disable LinkedIn comment-style child replies for thread posts. Legacy `LINKEDIN_DISABLE_THREAD_REPLIES` remains supported.            |
+| `OPENPOST_LINKEDIN_ORGANIZATIONS_ENABLED`  |               No | `false`                         | Request approved LinkedIn organization permissions and offer administered Pages during connection.                                    |
+| `OPENPOST_LINKEDIN_AUTH_MODE`              |               No | `openid`                        | `openid` suits the self-service Sign In and Share products; `community_management` suits apps approved for Community Management only. |
+| `OPENPOST_LINKEDIN_MEMBER_READS_ENABLED`   |               No | `false`                         | Enable only after LinkedIn approves the restricted `r_member_social` scope.                                                           |
+| `LINKEDIN_API_VERSION`                     |               No | previous calendar month         | Override the LinkedIn REST API version. Read directly by the adapter; `_FILE` is not supported.                                       |
 
 ## Threads
 

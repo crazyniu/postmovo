@@ -1,6 +1,6 @@
 # API Tokens
 
-OpenPost API tokens are account credentials for the REST API, MCP clients, the CLI, and automation. Create one token per client in **Settings → Personal → Developer access**, give it the narrowest scope and workspace boundary that works, and revoke it when that client no longer needs access.
+OpenPost API tokens are account credentials for the REST API, MCP clients, the CLI, and automation. Create one token per client in **Settings → API**, give it the narrowest scope and workspace boundary that works, and revoke it when that client no longer needs access.
 
 ## Create and store a token
 
@@ -11,7 +11,7 @@ OpenPost API tokens are account credentials for the REST API, MCP clients, the C
 
 The full secret is never stored in plaintext and cannot be shown again. OpenPost lists only a short prefix, scope, workspace boundary, creation time, last use, expiration, and active, expired, or revoked status. If the secret is lost, revoke it and create a replacement.
 
-An omitted or JSON `null` `expires_at` uses the finite 90-day default. A token never expires only when it is created with **Never**, which sends `never_expires: true`; a request that also sets `expires_at` is rejected. Such tokens, like tokens from older versions that have no expiration, work until they are revoked. The settings list shows them as never expiring, and `openpost auth token list` prints `never`. Prefer a dated token for automation you can rotate.
+An omitted or JSON `null` `expires_at` uses the finite 90-day default. A token never expires only when it is created with **Never**, which sends `never_expires: true`; a request that also sets `expires_at` is rejected. Such tokens, like tokens from older versions that have no expiration, work until they are revoked. The settings list shows them as never expiring, and `postmovo auth token list` prints `never`. Prefer a dated token for automation you can rotate.
 
 ## REST scopes
 

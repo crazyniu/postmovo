@@ -4,18 +4,9 @@ This page is for contributors adding or changing a provider adapter.
 
 Provider integrations live under `apps/server/internal/platform/`.
 
-## Current adapters
+## Interfaces
 
-- `x.go`
-- `mastodon.go`
-- `bluesky.go`
-- `linkedin.go`
-- `threads.go`
-- `facebook.go`
-- `instagram.go`
-- `tiktok.go`
-- `youtube.go`
-- `discord.go`
+Each network has its own file; `postmovo_oauth_networks.go` and `postmovo_credential_networks.go` list the ones PostMovo added.
 
 Publishing uses the base `platform.Adapter`. Other features use optional interfaces:
 
@@ -76,7 +67,7 @@ PostgreSQL uses the same grant-row update as the refresh/disconnect serializatio
 
 ## Provider settings and their rules
 
-The capability catalogue in `internal/capabilities/` owns every provider setting. The web dialog, mobile readiness, API, CLI and MCP all read it, and the server validates against it. A provider whose settings need more than a few lines keeps them in its own file there (`tiktok.go`). Don't add provider-specific UI for a rule the catalogue can express. Express interactions between settings with the generic fields on `SettingDefinition`:
+The capability catalogue in `internal/capabilities/` owns every provider setting. The web dialog, API, CLI and MCP all read it, and the server validates against it. A provider whose settings need more than a few lines keeps them in its own file there (`tiktok.go`). Don't add provider-specific UI for a rule the catalogue can express. Express interactions between settings with the generic fields on `SettingDefinition`:
 
 - `dependencies` shows a setting only while all its conditions match. `conflicts` rejects a value while any of its conditions match.
 - `parent` nests a boolean under another boolean. The parent counts as on while any child is on, so posts saved before the parent existed keep their choices. Clients clear the children when the parent turns off.
@@ -93,8 +84,8 @@ Provider copy that must appear verbatim goes in `Capability.Notices`, placed nex
 - [ ] Implement `AccountSelectionAdapter` if OAuth needs page, account, or channel selection
 - [ ] Implement `AuthorizationGrantDescriber` with a stable non-secret project ID and execution mode
 - [ ] Register the provider in backend startup
-- [ ] Add env vars to `.env.example`
+- [ ] Add env vars to `.env.example` and the [variable list](../reference/configuration/environment-variables.md)
 - [ ] Add the frontend connect flow
 - [ ] Add the platform icon
 - [ ] Add provider docs
-- [ ] Add tests or a manual test checklist
+- [ ] Add tests against a fake network written from its documentation

@@ -1,368 +1,89 @@
-# MCP And ChatGPT App
+# MCP server
 
-This page is for MCP implementation and protocol details. For setup-oriented user docs, see [AI assistants](https://postmovo.com/docs/mcp).
+How the MCP endpoint works and why. For customers: [AI assistants](https://postmovo.com/docs/mcp). Every tool with its parameters is in the generated [tool reference](https://postmovo.com/docs/mcp/mcp-guide/tool-reference); it is not repeated here.
 
-OpenPost exposes an authenticated MCP foundation at:
-
-```txt
-POST /mcp       # full, directly advertised tool catalog (default)
-POST /mcp/code  # compact search/query/execute catalog
-```
-
-`POSTMOVO_MCP_URL` gives the same endpoint a host of its own. On PostMovo it is
-`https://mcp.postmovo.com`, where the direct catalog is `/` and the compact one
-`/code`. See [The endpoint's own host](#the-endpoints-own-host).
-
-The endpoint is JSON-RPC over HTTP and requires a bearer token:
-
-```http
-Authorization: Bearer <jwt-or-api-token>
-```
-
-OpenPost accepts MCP `ping` requests and Streamable HTTP JSON-RPC
-notifications. Successful tool calls retain their human summary and append the
-serialized `structuredContent` as a JSON text block for text-only clients, as
-recommended by the [MCP specification](https://modelcontextprotocol.io/specification/2025-06-18/server/tools#structured-content).
-Private `_meta` values, including upload credentials, never enter that text.
-
-Notification POSTs such as `notifications/initialized` return
-HTTP `202 Accepted` with no response body.
-
-ChatGPT Apps-compatible clients can also discover and load the scheduler and
-local-upload widget resources:
+## Endpoints
 
 ```txt
-resources/list
-resources/read ui://widget/openpost-scheduler-v1.html
-resources/read ui://widget/openpost-local-upload-v1.html
+POST /mcp       # every operation as its own tool (default)
+POST /mcp/code  # compact: search, query, execute
 ```
 
-The widget is a self-contained `text/html;profile=mcp-app` resource. The
-read-only `render_scheduler_widget` tool points at that resource through
-`_meta.ui.resourceUri` and `_meta["openai/outputTemplate"]`, then passes
-structured OpenPost data into the widget for rendering.
+JSON-RPC over HTTP with `Authorization: Bearer <session or API token>`. The server answers `ping`, and `notifications/*` with `202` and no body. A successful tool call returns its text summary plus `structuredContent`, repeated as a JSON text block for clients that read text only. Private `_meta` values, such as upload tickets, never enter that text.
 
-OpenPost emits the standard MCP Apps keys under `_meta.ui` and keeps legacy
-ChatGPT aliases mirrored under `_meta["openai/..."]`. For example, widget CSP
-uses camelCase `connectDomains` and `resourceDomains` under `_meta.ui.csp`,
-while `_meta["openai/widgetCSP"]` keeps the snake_case alias expected by older
-ChatGPT clients. The scheduler render tool is model-visible. The local-upload
-widget calls an app-only ticket tool whose credential stays in result `_meta`
-and is never placed in model-visible structured content.
+The server rejects untrusted browser origins, bodies that are not JSON or too large, unknown protocol versions and tokens without an MCP scope. `cli:full` tokens are accepted, so the `postmovo-mcp` proxy works.
 
-For ChatGPT Apps and other OAuth-aware MCP clients, OpenPost also publishes
-protected-resource and authorization-server metadata:
+`OPENPOST_MCP_MODE` decides what `/mcp` lists: `direct` (default), `search`, or `both`. It never changes permissions.
 
-```txt
-GET /.well-known/oauth-protected-resource
-GET /.well-known/oauth-protected-resource/mcp
-GET /.well-known/oauth-protected-resource/mcp/code
-GET /.well-known/oauth-authorization-server
-```
+### The compact surface
 
-The `/mcp` protected-resource identifier deterministically maps to the metadata
-path ending in `/mcp` under RFC 9728. The root protected-resource path remains
-available because MCP authentication challenges name it explicitly. On the app's
-address both paths describe the same `https://app.postmovo.com/mcp` resource, and
-the compact endpoint shares that OAuth resource and audience. Authorization-server metadata
-advertises RFC 9207 issuer identification, and approval and denial redirects
-include the exact discovery issuer as `iss`.
+- `search_operations` takes a plain question and returns up to ten operations with their schemas, safety annotations and the tool that runs them (`executionTool`). It returns nothing for an ambiguous change instead of guessing.
+- `query_operation` runs read-only operations only; `execute_operation` runs only those that change something. The server checks this against the catalogue before it dispatches, so a client can ask for approval on `execute_operation` as a whole.
+- Both go through the same authorisation, workspace check, validation, quota and log as the direct tools.
+- The render tools stay listed directly, because clients need their metadata to load the widget.
 
-OpenPost also publishes its experimental MCP Server Card at
-`/.well-known/mcp/server-card.json` and `/mcp/server-card`. The card describes
-the real Streamable HTTP endpoint and supported protocol versions. OAuth details
-remain in the RFC 9728 metadata instead of a card-specific auth object.
-
-The default `/mcp` endpoint advertises every operation directly. `/mcp/code` is
-the token-light surface: `mcp:full` clients receive `search_operations`,
-`query_operation`, `execute_operation`, and the Apps widget renderers.
-`mcp:read` clients receive the same compact surface without
-`execute_operation`; search results and prompt discovery are filtered to
-read-only operations. `search_operations` returns
-the exact input/output schema, safety annotations, and required execution tool
-for relevant OpenPost operations on demand. It returns no match for ambiguous
-mutations or tasks outside OpenPost instead of guessing. `query_operation`
-accepts only catalog operations guaranteed to be read-only;
-`execute_operation` accepts only state-changing or external-action operations.
-Both delegate through the existing authorization, workspace-scope, schema
-validation, quota, and audit path.
-Operation documentation omits repeated OAuth and Apps metadata because those
-details already live on the four advertised descriptors.
-
-The Apps widgets remain directly advertised because their OAuth metadata and
-`_meta.ui.resourceUri` are needed by Apps-compatible clients to load the output
-template. Previously advertised operation names remain callable for cached
-clients. The old `search`, `query`, and `execute` aliases also remain callable
-but are not advertised. Clients using `/mcp/code` should discover operations
-with `search_operations` and invoke them through the returned `query_operation`
-or `execute_operation` path. Cached direct descriptors keep their
-operation-specific safety annotations and do not weaken the generic tool
-boundary.
-
-OAuth-aware clients can start account linking at the browser authorization page,
-then exchange the returned code for an MCP-scoped bearer token:
-
-```txt
-GET /oauth/authorize
-POST /oauth/token
-```
-
-The authorization request can ask for `mcp:read` or `mcp:full`; omitted scope defaults to `mcp:full`. The approval page can bind the resulting token to the current workspace. A
-workspace-scoped token can only list that workspace and MCP tools reject any
-request whose `workspace_id` targets another workspace. Manual tokens created in
-Settings support the same optional workspace boundary.
-
-Desktop MCP clients can use the local stdio proxy from the CLI module:
-
-```sh
-openpost --profile local auth login https://your-openpost-host.example
-openpost-mcp --profile local
-```
-
-The proxy loads the same OpenPost CLI profile and token, then forwards MCP
-JSON-RPC frames to the remote `/mcp` endpoint. Remote clients that prioritize a
-small initial context can use `/mcp/code`. The proxy uses the MCP standard's
-newline-delimited JSON framing on stdin/stdout, accepts legacy `Content-Length`
-framing from older clients, advertises both Streamable HTTP response types, and
-forwards the negotiated `MCP-Protocol-Version` on later requests.
-
-Recent MCP tool calls are available under **Settings → Personal → Developer access**. The same data is exposed to authenticated API clients at:
-
-```txt
-GET /api/v1/mcp/activity?limit=20
-GET /api/v1/mcp/activity?workspace_id=<workspace-id>
-```
-
-## Errors
-
-JSON-RPC errors are reserved for protocol failures: malformed requests
-(`-32600`, `-32700`), unknown tools or operations, arguments that do not match
-the tool's input schema (`-32602`), and a server result that breaks the
-advertised output schema (`-32603`).
-
-A failure while a tool runs is a tool result with `isError: true`, as the [MCP
-specification](https://modelcontextprotocol.io/specification/2025-06-18/server/tools#error-handling)
-recommends, so the model can read it and recover. The first text block is the
-human message; the second repeats it as JSON with a stable code:
-
-```json
-{
-  "content": [
-    {
-      "type": "text",
-      "text": "this action needs edit access to this workspace"
-    },
-    {
-      "type": "text",
-      "text": "{\"error\":{\"code\":\"workspace_role_required\",\"message\":\"this action needs edit access to this workspace\"}}"
-    }
-  ],
-  "isError": true
-}
-```
-
-Codes match the REST problem `code` where both surfaces share a check:
-`workspace_id_required`, `workspace_access_denied`, `workspace_role_required`,
-`workspace_outside_token_scope`, `not_found`, and the post command categories
-`invalid_input`, `revision_conflict`, `invalid_lifecycle_state`,
-`provider_readiness` and `temporary_unavailable`. A state-changing call with
-an `mcp:read` token returns `insufficient_scope`. Other failures use
-`invalid_arguments` or `internal_error`. Error results carry no
-`structuredContent`.
-
-## Advertised tools
-
-`/mcp` advertises the discoverable operations below with their exact schemas.
-`/mcp/code` advertises this compact routing surface:
-
-- `search_operations`: accepts a plain-language capability query and returns up
-  to ten matching operation definitions with their exact input/output schemas,
-  safety annotations, and an `executionTool` routing field.
-- `query_operation`: accepts a read-only `operation` returned by
-  `search_operations` plus its `arguments`. The server rejects every mutation
-  before dispatch.
-- `execute_operation`: accepts a state-changing or external-action `operation`
-  returned by `search_operations` plus its `arguments`. The server rejects every
-  read-only operation before dispatch so clients can require approval for this
-  tool as a whole.
-- `render_scheduler_widget`: renders structured OpenPost scheduler data in the
-  ChatGPT Apps widget and stays directly visible for UI resource discovery.
-- `render_local_media_upload`: opens a local file picker for a selected
-  workspace. Its app-only ticket tool is hidden from the model.
-
-For `mcp:read`, `tools/list` omits `execute_operation`, `search_operations` omits mutation results, and direct or cached mutation calls are rejected before dispatch. Read-only connections receive only the `review_schedule` prompt; prompts that create or adapt work require `mcp:full`.
-
-Example discovery and execution calls:
-
-```json
-{
-  "name": "search_operations",
-  "arguments": { "query": "list connected accounts" }
-}
-```
-
-```json
-{
-  "name": "query_operation",
-  "arguments": {
-    "operation": "list_accounts",
-    "arguments": { "workspace_id": "workspace-id" }
-  }
-}
-```
-
-Mutation discovery uses the same shape with `"name": "execute_operation"`;
-clients should use the `executionTool` returned by `search_operations` rather
-than infer safety from an operation name.
-
-### Why the delegated tools do not evaluate JavaScript
-
-Cloudflare's full [Code Mode pattern](https://developers.cloudflare.com/agents/model-context-protocol/codemode/)
-runs model-written JavaScript in an isolated Worker, blocks direct outbound
-network access, and exposes only a host-controlled request function. OpenPost's
-portable Go binary does not currently include an equivalent sandbox or
-pause/approval runtime. Evaluating model-written code in the application process
-would create an avoidable security and resource-exhaustion boundary.
-
-The current `search_operations`/`query_operation`/`execute_operation` design
-takes the part that produces the immediate context saving—progressive schema
-discovery—while delegating each operation to the existing typed handler. A
-future sandboxed or declarative batch executor can add loops, filtering, and
-multi-operation composition without collapsing the hard read/mutation safety
-boundary.
-
-## Discoverable operations
-
-- `list_workspaces`: returns the workspaces available to the authenticated user.
-- `list_provider_catalog`: returns provider launch status so assistants know which platforms are available, need server configuration, or are still planned. Then call `list_accounts` for workspace destinations and `get_provider_readiness` for account-scoped checks.
-- `list_accounts`: returns active social accounts for a workspace. Pair with `list_provider_catalog` for platform availability and `get_provider_readiness` before scheduling.
-- `list_media`: returns workspace media attachments in newest-first order with an opaque `cursor` input and `has_more`, `next_cursor`, and `total_count` outputs. Defaults to 20 items per response, up to 100.
-- `get_provider_readiness`: returns provider configuration, account, app-review, and public-media readiness checks. Start from `list_provider_catalog` for platform availability, then `list_accounts` for the destinations these checks evaluate.
-- `create_post`: creates a format-first post with variants and destination-specific settings.
-- `list_posts`: lists format-first posts for a workspace. Results are newest-first, default 20 per response up to 100, with an opaque `cursor` input and `has_more`, `next_cursor`, and `total_count` outputs for stable paging. Prefer narrow calendar windows and follow `next_cursor` instead of widening the window. Each item includes a safe failure summary (`failed_variant_count` plus the curated `error_kind`, `error_action`, and `error_message` of the first failed destination); raw provider response bodies are never exposed. `status` and `content_profile` accept only their documented enum values so typos fail with `-32602`. Failed destinations name `get_post` for delivery detail and `retry_failed_variants` for safe retries.
-- `get_post`: returns a post with its destination variants and delivery state.
-- `update_post`: updates editable source fields, schedule time, and an optional random-delay range while preserving omitted values.
-- `set_post_variants`: replaces a post's destination-specific outputs and media roles.
-- `reply_to_variant`: queues an explicit provider reply immediately or at a requested time.
-- `validate_post`: validates a post before scheduling or publishing. When `valid` is false, the result names `get_post` for delivery detail and `retry_failed_variants` for safe retries after the issues are fixed.
-- `schedule_post`: schedules an existing post. The saved random-delay range is explicit or inherited from the Workspace, and the resulting Job time is authorized exactly. Accepts `idempotency_key` for safe retries and `dry_run` to validate without enqueueing.
-- `cancel_post`: cancels a scheduled post and its pending delivery Job.
-- `publish_post_now`: queues an existing post for immediate publishing. Accepts `dry_run` to validate without queueing. This action is irreversible once a worker picks it up: repeat the call with `confirm=true` to proceed.
-- `delete_post`: permanently deletes an editable post, its destination variants, and any linked draft. Repeat the call with `confirm=true` to proceed; a repeated call with the same `idempotency_key` replays the stored deletion.
-- `retry_failed_variants`: queues one retry batch for the remaining safely retryable failed destination variants.
-- `retry_variant`: queues a retry for one failed destination variant with a confirmed safe delivery outcome. Both retry operations use the post-action shape (`post_id` plus `expected_revision`) and return the post state with the durable retry Job ID.
-- `get_media`: returns one workspace media asset with its usage and deletion eligibility.
-- `update_media`: updates a workspace media asset's favorite flag or alt text.
-- `delete_media`: moves a workspace media asset to Trash when `list_media` reports `can_delete`. Repeat the call with `confirm=true` to proceed.
-- `list_post_events`: returns lifecycle events for a post with an opaque `cursor` input and `has_more`, `next_cursor`, and `total_count` outputs. Defaults to 100 events per response, up to 200.
-- `list_variant_comments`: lists comments for a published variant with a `limit` input (1-100, default 50). Results beyond the limit are truncated in provider order and the response text notes the truncation.
-- `get_post_metrics`: returns stored analytics per variant (normalized `views`, `reactions`, `engagements`, `impressions`, and `reach`) plus post totals. Read-only against stored snapshots; it triggers no provider calls.
-- `get_dashboard_link`: builds an app-origin dashboard URL for a `post`, `media`, `account`, or `calendar` view so agents can hand users a link to the visualization. Pure URL builder besides the workspace access check.
-- `search_docs`: searches the curated offline registry of documentation and assistant skill pages, returning titles, `/docs` paths, and snippets.
-- `reply_to_comment`: replies to an opaque comment ID returned by `list_variant_comments`.
-- `hide_comment`: hides a supported provider comment.
-- `delete_comment`: permanently deletes a supported provider comment. Repeat the call with `confirm=true` to proceed.
-- `suggest_next_slot`: returns the next free configured posting slot for a workspace.
-- `upload_media_from_url`: fetches a public HTTP(S) media URL and stores it through the configured media pipeline.
-- `upload_media_base64`: uploads local file bytes for clients without a file picker. Requires workspace editor access and `mcp:full`. Pass `workspace_id`, `filename`, and `content_base64`; optional fields are `mime_type` and `alt_text`. Standard base64 and `data:<mime-type>;base64,` URLs are accepted. Files are limited to 8 MiB decoded; the MCP JSON request limit is 12 MiB. Larger files use the local file picker or `upload_media_from_url`. Repeated bytes deduplicate within the workspace; this operation does not accept an idempotency key. Validation, quota, deduplication, processing, and usage accounting belong to the shared MediaHandler.
-
-  Public URL verification runs during upload and explicit validation. Failed checks expire after one minute. `list_media` returns stored state without network checks, and failures retain their HTTP status and error until a new check replaces them.
-
-- `render_local_media_upload`: opens the MCP Apps local file picker. The widget
-  receives a one-use, ten-minute ticket bound to the workspace and authenticated
-  actor. OpenPost consumes the ticket before reading the body, sanitizes the
-  filename, and streams the file through the normal validation, quota, storage,
-  deduplication, analysis, and usage pipeline.
-
-Operations whose schemas include `idempotency_key` route it into
-the existing REST idempotency path (`mutationIdempotencyRequest` plus
-`idempotency.Execute` and the idempotent application methods), so a retried
-call replays the stored result instead of running the mutation again.
-Irreversible tools (`delete_post`, `publish_post_now`, `delete_media`,
-`delete_comment`) additionally require a machine-enforceable `confirm=true`
-second call: the first call describes the irreversible effect and is rejected,
-and only the confirmed repeat runs. Post mutations return a unified shape, a
-summary status plus `job_id` (empty when no durable work is enqueued), with an
-optional `detail: summary|full` input selecting the complete post instead.
-Comment mutations report `job_id`.
-
-The directly advertised render tools are intentionally outside the delegated
-operation catalog; clients call them only when they want their Apps UI.
-Both render tools are read-only and stay visible to `mcp:read` connections:
-`render_scheduler_widget` renders model-visible structured data, while
-`render_local_media_upload` opens the picker and its one-use upload ticket
-tool (`create_local_media_upload_ticket`) is app-only and requires `mcp:full`.
-
-Read operations share paging conventions: `list_posts` and `list_media`
-default to 20 items per response capped at 100, `list_post_events`
-defaults to 100 capped at 200, and `list_variant_comments` defaults to 50
-capped at 100 with provider-order truncation. Cursor pages return
-`has_more`, `next_cursor`, and `total_count` with the same opaque
-timestamp-plus-ID pattern everywhere.
-
-## Retired operation names and sunset policy
-
-MCP uses post/variant names only. The earlier publication/rendition tool names
-(`create_publication`, `set_publication_renditions`, `reply_to_rendition`, the
-`adapt_platform_renditions` prompt, and the rest), the `publication_id`,
-`rendition_id`, and `renditions` parameters, the `publication`/`publications`
-result keys, and the unprefixed `search`/`query`/`execute` tool names are
-removed and rejected. REST paths and bodies, OpenAPI, CLI nouns, database
-columns, and internal identifiers keep the publication/rendition terms; only the
-MCP assistant-facing surface uses post/variant names.
-
-## Hosted endpoint
-
-The MCP endpoint is `https://mcp.postmovo.com` (since 2026-12-24). Assistants connected earlier use `https://app.postmovo.com/mcp`, which keeps answering.
+The compact surface does not run code written by a model: the server has no sandbox for it.
 
 ### The endpoint's own host
 
-`handlers/postmovo_mcp_host.go` runs before routing. On the host in `POSTMOVO_MCP_URL` it maps `/` and `/mcp` to the app's `/mcp`, and `/code` and `/mcp/code` to `/mcp/code`. It also serves the OAuth metadata, the server card and `robots.txt`. A person who opens the address in a browser is sent to the setup guide; everything else answers 404, so the app itself never shows there.
+The endpoint is `https://mcp.postmovo.com` (since 2026-12-24), set by `POSTMOVO_MCP_URL`. Assistants connected earlier use `https://app.postmovo.com/mcp`, which keeps answering.
+
+`handlers/postmovo_mcp_host.go` runs before routing. On that host it maps `/` and `/mcp` to the app's `/mcp`, and `/code` and `/mcp/code` to `/mcp/code`. It also serves the OAuth metadata, the server card and `robots.txt`. A person who opens the address in a browser is sent to the setup guide; everything else answers 404, so the app itself never shows there.
 
 - **Metadata names the address the client used.** Clients such as VS Code refuse protected-resource metadata whose `resource` differs from the configured URL.
 - **One authorization server.** Sign-in, consent, tokens and the `iss` in redirects stay on the app's address.
 - **Both addresses are one resource.** A client may request a token for either, and a token issued for one is accepted on the other. Other audiences are refused.
 - **The app, the server card and the API catalogue show `POSTMOVO_MCP_URL`** when it is set (`mcp_url` in `GET /api/v1/feature-visibility`), and the app's `/mcp` otherwise.
 
-## Current prompts
+## Sign-in and scopes
 
-- `plan_social_post`: guides an assistant from a rough idea to a workspace-aware Post.
-- `adapt_post_variants`: guides destination-specific copywriting for an existing Post.
-- `review_schedule`: guides queue inspection and next-action recommendations without mutating Posts.
+```txt
+GET /.well-known/oauth-protected-resource[/mcp[/code]]
+GET /.well-known/oauth-authorization-server
+GET /oauth/authorize
+POST /oauth/token
+```
 
-## Current scope
+- The flow is OAuth with PKCE (`S256`). A request without a scope gets `mcp:full`. The approval page can bind the token to one workspace; every tool then refuses another `workspace_id`.
+- `mcp:read` lists and runs read-only operations and the `review_schedule` prompt. It never gets `execute_operation` or the upload ticket, and a cached call to a changing tool is refused.
+- Any client that follows the standard can start the flow: a client-metadata URL, a loopback redirect, or dynamic registration when it is switched on (see [external applications](external-applications.md)). The client's name is shown in Settings, never used to decide access.
+- An unauthenticated request gets `WWW-Authenticate` and `_meta["mcp/www_authenticate"]`. Redirects carry the issuer as `iss` (RFC 9207).
+- A server card is served at `/.well-known/mcp/server-card.json`. It leaves sign-in to the OAuth metadata.
 
-- Uses the same Bearer authentication path as the CLI and API tokens.
-- Dedicated `mcp:read` and `mcp:full` tokens can be created in Settings for ChatGPT, Claude, and other MCP clients. Existing `cli:full` tokens also remain accepted by `/mcp` so `openpost-mcp` profiles continue to work.
-- Publishes MCP protected-resource metadata and returns `WWW-Authenticate` plus `_meta["mcp/www_authenticate"]` challenges for unauthenticated MCP requests.
-- Rejects untrusted browser origins, non-JSON requests, oversized request bodies, unsupported post-initialization protocol versions, and authenticated tokens with insufficient scope.
-- Supports MCP `ping` and accepts `notifications/*` messages with HTTP `202 Accepted`, which keeps standard initialization handshakes quiet.
-- Publishes OAuth authorization-server metadata for public PKCE clients, including `S256`, `mcp:read`, `mcp:full`, client ID metadata document support, dynamic client registration when the operator enables it (see external-applications.md; a registered client approved for `mcp:read` or `mcp:full` receives an installation-bound MCP token, and one approved for granular scopes receives a delegated REST token), and RFC 9207 issuer identification.
-- Provides a browser approval page at `/oauth/authorize` and a form-encoded `/oauth/token` code exchange that mints the requested `mcp:read` or `mcp:full` API token; omitted scope defaults to `mcp:full`.
-- Validates client metadata redirect URIs for URL-based client IDs, accepts ChatGPT fallback redirects for predefined clients, and binds OAuth-issued MCP tokens to the `/mcp` resource audience.
-- Advertises and enforces `mcp:read` and `mcp:full` OAuth scopes, with optional single-workspace session boundaries for API-token and OAuth-issued MCP clients. Read tokens never receive `execute_operation` and the server rejects cached or direct mutation calls.
-- Advertises a guaranteed read-only `query_operation` boundary separately from mutation-capable `execute_operation`, and enforces the catalog classification server-side before operation dispatch.
-- Documents every advertised and discoverable parameter with examples, uses enums for fixed values, declares required fields and unknown-field behavior explicitly, and validates both operation input and structured output against the advertised schemas.
-- Adds Apps SDK-friendly `_meta["openai/toolInvocation/invoking"]`, `_meta["openai/toolInvocation/invoked"]`, and `outputSchema` metadata to every tool descriptor.
-- Exposes ChatGPT Apps-compatible scheduler and local-upload widget resources.
-- Keeps data tools reusable across MCP clients and attaches widget UI metadata only to the two render tools. The local ticket tool is app-only.
-- Provides `openpost-mcp` for local stdio clients without duplicating server tool logic.
-- Advertises MCP prompt templates for common agentic scheduling workflows: planning a post, adapting platform renditions, and reviewing the publishing queue.
-- Validates workspace membership and account ownership before returning, creating, scheduling, canceling, or uploading data.
-- Keeps draft iteration agent-friendly: assistants can create, list, update, validate, schedule, cancel, and publish Posts through the canonical Post tools, set per-destination variants through `set_post_variants`, and inspect lifecycle events.
-- Validates rendition targets against the Publication destination list so assistants do not create outputs that would never publish.
-- Rejects media URL fetches that resolve to private, loopback, link-local, multicast, or otherwise local addresses.
-- Enforces the same scheduled-publication and media-upload entitlement and usage accounting as the web/API paths.
-- Records MCP tool calls in `mcp_tool_calls` with user, workspace, tool name, success/error status, error message, duration, and timestamp, and exposes recent calls in settings.
-- Records API-token client ID, name, scope, and token prefix for MCP tool calls when a request uses a dedicated CLI/MCP token, so Settings can attribute activity to ChatGPT, Claude, CI, or another configured client.
-- Returns structured content so assistants can inspect workspace, account, publication, destination, media, and suggested slot IDs without parsing prose.
-- Returns provider catalog structured content so assistants can avoid trying to connect or schedule to planned providers before adapters exist.
-- Lets assistants attach workspace-owned source media to Posts through `media`, while preserving destination-specific media overrides through `set_post_variants`.
-- Accepted gaps (kept out deliberately; specced follow-ups, not oversights): no account connect/disconnect tools, no bulk operations, and no webhook management tools. Assistants connect accounts through the web settings flow and link users there with `get_dashboard_link` (`account` kind).
-- OAuth has no per-client allow-listing: any standards-compliant OAuth client can start the flow with a valid client-metadata URL (matching redirect, `none` auth, code flow), and non-URL client IDs additionally work through the ChatGPT connector and loopback redirect fallbacks. The recorded client name is attribution for Settings activity only, never an access gate.
+## Tools
 
-## Recommended toolsets per client
+Tools speak of posts and variants. The older names (`create_publication`, `renditions` and so on) are removed and refused. REST, CLI and the database keep publication and rendition.
 
-- Full-catalog clients (ChatGPT, Claude Desktop, IDE assistants that handle dozens of tools): use the default `/mcp` endpoint. Every operation is directly advertised with its own schema, and the Apps widgets load through the render tools.
-- Token-constrained or search-first clients (coding agents, CLI-driven flows): use `/mcp/code`. Start each task with `search_operations`, run reads through `query_operation`, mutations through `execute_operation`, and render through `render_scheduler_widget` only when a visual summary helps.
-- Self-hosted operators choose with `OPENPOST_MCP_MODE`: `direct` (default) for full-catalog clients, `search` for constrained ones, `both` while migrating. Changing the list never changes permissions; `mcp:read` connections always lose `execute_operation` and the ticket tool regardless of mode.
+- **Changes are safe to repeat.** An operation with `idempotency_key` replays its stored result. `delete_post`, `publish_post_now`, `delete_media` and `delete_comment` need a second call with `confirm=true`; the first only describes the effect.
+- **Results.** A post change returns a status and `job_id` (empty without background work); `detail: full` returns the whole post. Failures name the kind, the message and what to do, never a network's raw answer.
+- **Lists.** `list_posts` and `list_media` return 20 items (at most 100), `list_post_events` 100 (at most 200), each with `has_more`, `next_cursor` and `total_count`. `list_variant_comments` returns 50 (at most 100) in the network's order.
+- **Media.** `upload_media_from_url` refuses private and local addresses. `upload_media_base64` takes 8 MiB. Larger local files use `render_local_media_upload`: its picker gets a ticket for one use within ten minutes, bound to the workspace and the person. All of them run the normal upload checks and quota.
+- **Limits.** Plans, quotas, membership and channel ownership are checked as in the web app.
+- **Not offered:** connecting or disconnecting channels, bulk changes, webhook settings. An assistant sends people to the app with `get_dashboard_link`.
+
+Calls are stored in `mcp_tool_calls` with the client, the result and the duration, and shown in Settings; `GET /api/v1/mcp/activity` returns them.
+
+### Widgets
+
+`render_scheduler_widget` and `render_local_media_upload` load `ui://widget/…` resources: self-contained `text/html;profile=mcp-app` pages. The standard keys are under `_meta.ui`; the older ChatGPT names are mirrored under `_meta["openai/…"]`, with the content policy in camelCase and snake_case respectively. The upload picker calls `create_local_media_upload_ticket`, which only the widget can see.
+
+## Errors
+
+JSON-RPC errors are for protocol failures: a malformed request (`-32600`, `-32700`), an unknown tool, arguments that do not match the schema (`-32602`), or a result that breaks the advertised schema (`-32603`).
+
+A failure while a tool runs is a result with `isError: true`, so the model can read it and recover. The first text block is the message, the second repeats it with a stable code:
+
+```json
+{
+  "error": {
+    "code": "workspace_role_required",
+    "message": "this action needs edit access to this workspace"
+  }
+}
+```
+
+Codes match the REST problem `code` where both share a check: `workspace_id_required`, `workspace_access_denied`, `workspace_role_required`, `workspace_outside_token_scope`, `not_found`, `invalid_input`, `revision_conflict`, `invalid_lifecycle_state`, `provider_readiness`, `temporary_unavailable`. A change with an `mcp:read` token returns `insufficient_scope`. Everything else is `invalid_arguments` or `internal_error`.
+
+## Local proxy
+
+`postmovo-mcp` from the CLI module forwards JSON-RPC between stdin/stdout and the remote `/mcp`, with the profile and token of the CLI. It reads newline-delimited JSON and the older `Content-Length` framing.

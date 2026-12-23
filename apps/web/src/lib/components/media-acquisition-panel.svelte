@@ -283,7 +283,6 @@
 				workspaceId,
 				file: item.file,
 				source: item.source,
-				retentionClass: 'library',
 				tagId,
 				stockProvenance: item.provenance,
 				signal: currentController.signal,

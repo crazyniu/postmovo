@@ -8,7 +8,7 @@ This page is for contributors changing analytics collection, storage, or present
 
 `platform.AnalyticsAdapter` is optional and declares account and PostMovo-managed content support plus required scopes. Its methods return normalized counters. Missing keys mean “not reported”; zero means the provider returned a measured zero. Every metric carries a unit, aggregation meaning, provider source, and reporting period where applicable.
 
-PostMovo only tracks content published through PostMovo. There is no inventory for content published elsewhere: no provider history reads, no discovery jobs, and no external analytics sources. The publishing `platform.Adapter` remains unchanged. `platform.CommentAdapter`, `platform.EngagementAdapter`, and `platform.MessagingAdapter` stay separate from analytics. Each read path has its own access checks, cursors, data limits, and audit records.
+PostMovo only tracks content published through PostMovo. There is no inventory for content published elsewhere: no provider history reads, no discovery jobs, and no external analytics sources. The publishing `platform.Adapter` remains unchanged. `platform.CommentAdapter` and `platform.EngagementAdapter` stay separate from analytics. Each read path has its own access checks, cursors, data limits, and audit records.
 
 ## What the numbers mean
 

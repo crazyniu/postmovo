@@ -95,14 +95,6 @@
 				<dt class="text-xs text-muted-foreground">{m.media_source()}</dt>
 				<dd class="mt-0.5">{mediaSourceLabel(media.source)}</dd>
 			</div>
-			{#if media.parent_media_id}
-				<div class="sm:col-span-2">
-					<dt class="text-xs text-muted-foreground">{m.media_original()}</dt>
-					<dd class="mt-0.5 font-mono text-xs break-all">
-						{media.parent_media_id}
-					</dd>
-				</div>
-			{/if}
 			{#if isVideo(media.mime_type)}
 				<div>
 					<dt class="text-xs text-muted-foreground">{m.common_duration()}</dt>

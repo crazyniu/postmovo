@@ -20,4 +20,4 @@ Mastodon uses the OOB flow by default and exchanges the pasted authorization cod
 Google login uses OpenID Connect with PKCE and the stable Google subject as the
 external identity. OpenPost never links an existing user only because Google
 returns the same email. Sign in to the existing OpenPost account and link Google
-from **Settings → Personal → Security** instead.
+from **Settings → Security** instead.
