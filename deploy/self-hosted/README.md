@@ -1,5 +1,7 @@
 # Run PostMovo on your own server
 
+Self-hosting is in preparation; there is no published image yet.
+
 One container with everything in it: the app, the job runner and the PostgreSQL database. It is made for one person. The first account you create is yours, and sign-up closes after it.
 
 The hosted service at [postmovo.com](https://postmovo.com) connects channels through PostMovo's own approved apps. A server of your own posts through apps you register at each network.

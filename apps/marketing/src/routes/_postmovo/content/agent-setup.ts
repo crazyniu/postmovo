@@ -652,7 +652,7 @@ url = "${mcpUrl}"`
 			},
 			{
 				title: 'Check the connection',
-				text: 'Then restart the agent or gateway, so that it sees the new tools, and message it.',
+				text: 'Run this command. Then restart the agent or gateway, so that it sees the new tools, and message it.',
 				code: { label: 'Terminal', code: 'openclaw mcp doctor --probe' }
 			}
 		],

@@ -451,7 +451,7 @@
 					<h3>Something not working?</h3>
 					<ul class="pm-checklist">
 						<li>
-							<Check aria-hidden="true" />{agent.name} can’t see any channels: connect your social accounts
+							<Check aria-hidden="true" />{agent.name} can’t see any channels: Connect your social accounts
 							in PostMovo first, then ask it to list your connected channels.
 						</li>
 						{#each setup.fixes as { problem, fix } (problem)}
