@@ -40,6 +40,8 @@ type softwarePasskey struct {
 	key        *ecdsa.PrivateKey
 	id         []byte
 	userHandle string
+	// skipsUserCheck answers like a device that never asked who is holding it.
+	skipsUserCheck bool
 }
 
 type passkeyCeremony struct {
@@ -106,7 +108,11 @@ func (p *softwarePasskey) create(t *testing.T, ceremony passkeyCeremony, origin 
 func (p *softwarePasskey) answer(t *testing.T, ceremony passkeyCeremony, rpID, origin string) map[string]any {
 	t.Helper()
 	client := clientData(t, "webauthn.get", ceremony.Options.PublicKey.Challenge, origin)
-	authenticator := authenticatorData(rpID, 0x05, nil)
+	flags := byte(0x05)
+	if p.skipsUserCheck {
+		flags = 0x01
+	}
+	authenticator := authenticatorData(rpID, flags, nil)
 	clientHash := sha256.Sum256(client)
 	digest := sha256.Sum256(append(bytes.Clone(authenticator), clientHash[:]...))
 	signature, err := ecdsa.SignASN1(rand.Reader, p.key, digest[:])
@@ -233,6 +239,24 @@ func TestPasskeySignInRefusesAnotherSitesPasskey(t *testing.T) {
 		"challenge_id": "bm90LW91cnM", "credential": passkey.answer(t, ceremony, "admin.example.net", testConsoleOrigin),
 	}, true)
 	require.Equal(t, http.StatusUnauthorized, rec.Code, rec.Body.String())
+}
+
+func TestPasskeySignInNeedsTheDeviceToConfirmThePerson(t *testing.T) {
+	t.Parallel()
+	server := newConsoleTestServer(t)
+	passkey := server.addConsolePasskey(t)
+	signIn := func() int {
+		ceremony := server.begin(t, "/auth/passkey/options", map[string]any{}, true)
+		return server.send(t, http.MethodPost, "/auth/passkey/verify", map[string]any{
+			"challenge_id": ceremony.ChallengeID,
+			"credential":   passkey.answer(t, ceremony, "admin.example.net", testConsoleOrigin),
+		}, true).Code
+	}
+
+	passkey.skipsUserCheck = true
+	require.Equal(t, http.StatusUnauthorized, signIn())
+	passkey.skipsUserCheck = false
+	require.Equal(t, http.StatusOK, signIn())
 }
 
 func TestAConsolePasskeyMakesThePasswordNotEnough(t *testing.T) {
