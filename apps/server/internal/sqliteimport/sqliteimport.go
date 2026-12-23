@@ -407,20 +407,6 @@ func sourceVersion(ctx context.Context, source *sql.DB) (int64, error) {
 	return version.Int64, nil
 }
 
-// SourceVersion opens a v7 SQLite file read-only and returns its last v7
-// migration, failing as Import would for an unreadable or unsupported file.
-func SourceVersion(ctx context.Context, path string) (int64, error) {
-	source, err := openSource(path)
-	if err != nil {
-		return 0, err
-	}
-	defer func() { _ = source.Close() }()
-	if err := checkIntegrity(ctx, source); err != nil {
-		return 0, err
-	}
-	return sourceVersion(ctx, source)
-}
-
 // backupSource checkpoints the WAL when the file is writable and copies the
 // database to path+BackupSuffix. A read-only file keeps its WAL, which is
 // copied beside the backup.

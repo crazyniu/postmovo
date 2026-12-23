@@ -4,7 +4,6 @@ import { m } from '#lib/paraglide/messages.js';
 import { errorStatus, UserFacingError } from '#lib/errors.ts';
 import {
 	appBootstrapQueryOptions,
-	adminQueryKeys,
 	authQueryKeys,
 	confirmedBootstrapWorkspaceId,
 	developerQueryKeys,
@@ -502,9 +501,6 @@ export class WorkspaceContext {
 				this.clearWorkspaceState();
 				await Promise.all([
 					this.invalidateBootstrapCache(),
-					queryClient.invalidateQueries({
-						queryKey: adminQueryKeys.usersRoot()
-					}),
 					queryClient.invalidateQueries({ queryKey: developerQueryKeys.all }),
 					queryClient.invalidateQueries({
 						queryKey: organizationQueryKeys.all(),
@@ -736,17 +732,9 @@ export class WorkspaceContext {
 		queryClient.removeQueries({ queryKey: openPostWorkspaceKey(workspaceID) });
 		const invalidations = [
 			this.invalidateBootstrapCache(),
-			queryClient.invalidateQueries({
-				queryKey: adminQueryKeys.overview(),
-				exact: true
-			}),
-			queryClient.invalidateQueries({ queryKey: adminQueryKeys.usersRoot() }),
 			queryClient.invalidateQueries({ queryKey: developerQueryKeys.all }),
 			queryClient.invalidateQueries({
 				predicate: (query) => isBillingStatusQueryKey(query.queryKey)
-			}),
-			queryClient.invalidateQueries({
-				queryKey: organizationQueryKeys.instanceAuditRoot()
 			})
 		];
 		queryClient.removeQueries({ queryKey: publicProfileQueryKeys.all() });
@@ -814,11 +802,6 @@ export class WorkspaceContext {
 		queryClient.removeQueries({ queryKey: publicProfileQueryKeys.all() });
 		await Promise.all([
 			this.invalidateBootstrapCache(),
-			queryClient.invalidateQueries({
-				queryKey: adminQueryKeys.overview(),
-				exact: true
-			}),
-			queryClient.invalidateQueries({ queryKey: adminQueryKeys.usersRoot() }),
 			queryClient.invalidateQueries({ queryKey: developerQueryKeys.all }),
 			queryClient.invalidateQueries({
 				queryKey: authQueryKeys.linkableOIDCProviders(),
@@ -831,9 +814,6 @@ export class WorkspaceContext {
 			queryClient.invalidateQueries({
 				queryKey: authQueryKeys.security(),
 				exact: true
-			}),
-			queryClient.invalidateQueries({
-				queryKey: organizationQueryKeys.instanceAuditRoot()
 			})
 		]);
 		if (stateEpoch !== this.stateEpoch) return false;

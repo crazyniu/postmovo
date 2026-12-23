@@ -179,9 +179,6 @@
 		await Promise.all([
 			queryClient.invalidateQueries({
 				queryKey: organizationQueryKeys.auditRoot(targetOrganizationID)
-			}),
-			queryClient.invalidateQueries({
-				queryKey: organizationQueryKeys.instanceAuditRoot()
 			})
 		]);
 	}

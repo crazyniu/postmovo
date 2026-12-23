@@ -6,10 +6,9 @@
 	interface Props {
 		/** The signed-in shell is mounted, so Preferences and Feedback can open. */
 		shellDialogs: boolean;
-		isInstanceAdmin: boolean;
 	}
 
-	let { shellDialogs, isInstanceAdmin }: Props = $props();
+	let { shellDialogs }: Props = $props();
 
 	let Palette = $state<typeof import('./command-palette.svelte').default | null>(null);
 	let loadRequested = false;
@@ -44,5 +43,5 @@
 <svelte:window onkeydown={onKeydown} />
 
 {#if Palette}
-	<Palette {shellDialogs} {isInstanceAdmin} {showHostedBilling} />
+	<Palette {shellDialogs} {showHostedBilling} />
 {/if}

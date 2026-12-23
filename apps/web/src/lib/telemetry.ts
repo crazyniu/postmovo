@@ -91,8 +91,7 @@ async function resolveAppTelemetry(): Promise<void> {
 				isGoogleAnalyticsID(config.project_token) &&
 				!document.cookie.includes(`${telemetryPreferenceCookie}=`);
 			configureTelemetry({
-				defaultPreference:
-					undecided && !(await visitorNeedsConsent()) ? 'persistent' : undefined,
+				defaultPreference: undecided && !(await visitorNeedsConsent()) ? 'persistent' : undefined,
 				enabled: config.enabled,
 				projectToken: config.project_token,
 				apiHost: config.api_host,

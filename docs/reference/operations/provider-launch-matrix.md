@@ -70,27 +70,14 @@ The provider pages document implemented OpenPost code paths and configuration
 requirements. They are not evidence that a particular Hosted service deployment,
 provider app, account, format, or policy mode is currently live-certified.
 
-## Recording certification evidence
+## Certification evidence
 
 Migration 077 creates immutable approval-review, certification-run,
 certification-check, and runtime-control ledgers. The database rejects updates
-and deletes. Records contain normalized outcomes and
-one-way fingerprints only; never store a token, raw provider response, provider
-URL, account ID, or operator identity in this ledger.
-
-Only an unscoped instance administrator using a signed-in browser session may append facts through these routes. API, CLI, and MCP bearer tokens are rejected:
-
-- `POST /api/v1/admin/provider-readiness/approval-reviews`
-- `POST /api/v1/admin/provider-readiness/runtime-controls`
-- `POST /api/v1/admin/provider-readiness/certifications`
-
-To use the built-in API reference, sign in as an unscoped instance administrator
-and open `/api/v1/docs` on that same instance. Select **The OpenPost instance
-serving this contract** in the Server menu. Choose one of these operations,
-leave the session-cookie value blank in the reference, and submit it from the
-browser. The browser sends the existing HttpOnly `openpost_session` cookie;
-there is no need to copy its value or create an API token. Cross-origin session
-requests and API-token requests remain rejected.
+and deletes. Readiness reads these ledgers; the server has no route that writes
+them. Records contain normalized outcomes and one-way fingerprints only; never
+store a token, raw provider response, provider URL, account ID, or operator
+identity in this ledger.
 
 The first test cannot require proof that the test already happened. The
 privileged `certification_test` execution intent therefore bypasses prior local

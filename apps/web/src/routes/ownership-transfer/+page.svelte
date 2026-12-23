@@ -104,9 +104,6 @@
 			queryClient.invalidateQueries({
 				queryKey: organizationQueryKeys.all(),
 				exact: true
-			}),
-			queryClient.invalidateQueries({
-				queryKey: organizationQueryKeys.instanceAuditRoot()
 			})
 		];
 		if (action === 'accept') {

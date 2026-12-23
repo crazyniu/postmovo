@@ -119,15 +119,11 @@ describe('CLI authorization request identity', () => {
 		const screen = await renderAuthorizePage();
 
 		await expect.element(screen.getByText('Automation client')).toBeVisible();
-		await expect
-			.element(screen.getByText(/can use only the selected workspace/))
-			.toBeVisible();
+		await expect.element(screen.getByText(/can use only the selected workspace/)).toBeVisible();
 		await screen.getByText('Launch', { exact: true }).click();
 		await screen.getByText('All workspaces', { exact: true }).click();
 		await expect
-			.element(
-				screen.getByText(/every workspace you can open, now or later/)
-			)
+			.element(screen.getByText(/every workspace you can open, now or later/))
 			.toBeVisible();
 		await screen.getByRole('button', { name: 'Approve' }).click();
 

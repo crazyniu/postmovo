@@ -116,9 +116,6 @@
 	async function invalidateCheckoutAudit(workspaceID: string, organizationID: string) {
 		const invalidations = [
 			queryClient.invalidateQueries({
-				queryKey: organizationQueryKeys.instanceAuditRoot()
-			}),
-			queryClient.invalidateQueries({
 				queryKey: workspaceSettingsQueryKeys.setup(workspaceID),
 				exact: true
 			})

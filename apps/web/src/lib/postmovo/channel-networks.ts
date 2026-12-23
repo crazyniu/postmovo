@@ -1,6 +1,6 @@
 // PostMovo fork: the networks Buffer offers, plus Discord and Telegram. The
 // others belong to the `extra_networks` area, which every customer sees unless
-// OPENPOST_ADMIN_ONLY_FEATURES limits it to the instance admin.
+// OPENPOST_ADMIN_ONLY_FEATURES lists it.
 const bufferNetworks = new Set([
 	'youtube',
 	'x',
@@ -17,9 +17,9 @@ const bufferNetworks = new Set([
 	'telegram'
 ]);
 
-// Slack takes a bot token only from an instance admin and dev/null publishes
-// nowhere, so customers never see either.
-const adminNetworks = new Set(['slack', 'devnull']);
+// Slack takes a bot token only from an instance admin, through the API, and
+// dev/null publishes nowhere, so the app offers neither.
+const unofferedNetworks = new Set(['slack', 'devnull']);
 
 // Open to every customer beside Buffer's networks.
 const furtherNetworks = [
@@ -44,10 +44,9 @@ export const offeredNetworkCount = bufferNetworks.size + furtherNetworks.length;
 
 export function offeredNetworks<P extends { platform: string }>(
 	providers: readonly P[],
-	hiddenAreas: readonly string[] | null | undefined,
-	instanceAdmin: boolean
+	hiddenAreas: readonly string[] | null | undefined
 ): P[] {
 	if ((hiddenAreas ?? []).includes('extra_networks'))
 		return providers.filter((provider) => bufferNetworks.has(provider.platform));
-	return providers.filter((provider) => instanceAdmin || !adminNetworks.has(provider.platform));
+	return providers.filter((provider) => !unofferedNetworks.has(provider.platform));
 }

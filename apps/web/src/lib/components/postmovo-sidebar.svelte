@@ -1,7 +1,6 @@
 <script lang="ts">
-	// PostMovo fork: Buffer's sidebar. New, the main areas, the workspace's
-	// channels with their queue counts, and the areas hidden from customers
-	// in a box only the instance admin sees.
+	// PostMovo fork: Buffer's sidebar. New, the main areas and the workspace's
+	// channels with their queue counts.
 	import { appBranding } from '#lib/app-branding.svelte.ts';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
@@ -94,7 +93,6 @@
 		void claimPendingReferral().catch(() => {});
 	});
 	const confined = $derived(isConfinedApprover(workspace));
-	const isInstanceAdmin = $derived(Boolean(authState.user?.is_admin));
 
 	type NavItem = { id: PrimaryNavigationItem['id']; label: string; icon: ThemeIconRole };
 	const mainAreas: NavItem[] = [
@@ -147,9 +145,7 @@
 	// Buffer names the plan under the organization.
 	const footerLabel = $derived(
 		!plan.enabled
-			? isInstanceAdmin
-				? m.settings_instance_user_admin()
-				: m.settings_workspace()
+			? m.settings_workspace()
 			: plan.trialActive
 				? m.postmovo_plan_trial_label()
 				: m.postmovo_plan_named({ plan: planName(plan.plan) })

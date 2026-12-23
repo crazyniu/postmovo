@@ -46,14 +46,6 @@ func TestHumaConfigDescribesCanonicalBaseAuthenticationAndAutomation(t *testing.
 
 	listWorkspaces := operationByID(t, document, "list-workspaces")
 	require.Nil(t, listWorkspaces.Security, "authenticated operations inherit bearer or session cookie security")
-	for _, operationID := range []string{
-		"append-provider-approval-review",
-		"append-provider-runtime-control",
-		"append-provider-certification",
-	} {
-		require.Equal(t, []map[string][]string{{"sessionCookie": {}}},
-			operationByID(t, document, operationID).Security, operationID)
-	}
 	require.Equal(t, map[string]any{
 		"access":      "read",
 		"exposure":    "alpha",

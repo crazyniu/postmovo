@@ -52,12 +52,6 @@ const imperativeReadAllowlist = [
     reason: "bounded post-upload processing poll with caller-owned cancellation",
   },
   {
-    file: "apps/web/src/lib/instance-backup.ts",
-    endpoint: "/ready",
-    count: 1,
-    reason: "bounded post-restore restart poll with caller-owned cancellation",
-  },
-  {
     file: "apps/web/src/lib/post-builder/client.ts",
     endpoint: "/publication-builds/{id}",
     count: 1,
@@ -86,18 +80,6 @@ const imperativeReadAllowlist = [
     endpoint: "/diagnostics/public-config",
     count: 1,
     reason: "one-shot privacy gate for uncaught-error reporting, not render-path server state",
-  },
-  {
-    file: "apps/web/src/lib/components/organization-audit-settings.svelte",
-    endpoint: "/admin/audit-events/export.json",
-    count: 1,
-    reason: "user-triggered audit export download, not render-path state",
-  },
-  {
-    file: "apps/web/src/lib/components/organization-audit-settings.svelte",
-    endpoint: "/admin/audit-events/export.csv",
-    count: 1,
-    reason: "user-triggered audit export download, not render-path state",
   },
   {
     file: "apps/web/src/lib/components/organization-audit-settings.svelte",

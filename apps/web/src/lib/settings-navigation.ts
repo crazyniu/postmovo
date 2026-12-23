@@ -5,7 +5,7 @@ import { m } from '#lib/paraglide/messages.js';
 import type { ThemeIconRole } from '@openpost/ui/themes/index';
 import { isSettingsTabAvailable } from '#lib/app-navigation.ts';
 
-export type SettingsDestinationGroup = 'you' | 'workspace' | 'organization' | 'instance';
+export type SettingsDestinationGroup = 'you' | 'workspace' | 'organization';
 export type SettingsLoadingVariant = 'profile' | 'cards' | 'list' | 'form';
 
 /**
@@ -17,19 +17,16 @@ export type SettingsLoadingVariant = 'profile' | 'cards' | 'list' | 'form';
  * - organization-owner: owners of any Organization. Audit and Ownership list
  *   every Organization the person owns, so the current workspace's
  *   Organization does not decide.
- * - instance-admin: instance admins.
  */
 export type SettingsDestinationAccess =
 	| 'everyone'
 	| 'workspace-editor'
 	| 'workspace-admin'
 	| 'organization-admin'
-	| 'organization-owner'
-	| 'instance-admin';
+	| 'organization-owner';
 
 /** The signed-in person's standing, as Settings needs it to pick destinations. */
 export interface SettingsAccess {
-	instanceAdmin: boolean;
 	/** Hosted (Paddle) billing only exists on the cloud edition. */
 	hostedBilling: boolean;
 	/** True while the workspace list is still loading. */
@@ -257,41 +254,6 @@ const settingsDestinationDefinitions = [
 		loadingVariant: 'form',
 		access: 'organization-owner'
 	},
-	{
-		id: 'instance',
-		group: 'instance',
-		label: m.settings_instance,
-		loadingVariant: 'list',
-		access: 'instance-admin'
-	},
-	{
-		id: 'configuration',
-		group: 'instance',
-		label: m.settings_configuration,
-		loadingVariant: 'list',
-		access: 'instance-admin'
-	},
-	{
-		id: 'ai-prompts',
-		group: 'instance',
-		label: m.settings_ai_prompts,
-		loadingVariant: 'form',
-		access: 'instance-admin'
-	},
-	{
-		id: 'users',
-		group: 'instance',
-		label: m.settings_instance_users,
-		loadingVariant: 'list',
-		access: 'instance-admin'
-	},
-	{
-		id: 'instance-audit',
-		group: 'instance',
-		label: m.settings_instance_audit_title,
-		loadingVariant: 'form',
-		access: 'instance-admin'
-	},
 	// Destinations that moved out of Settings. They stay addressable so old
 	// `?tab=` URLs and aliases keep resolving, then redirect.
 	{
@@ -326,7 +288,6 @@ export interface SettingsDestination {
 
 function meetsAccess(access: SettingsDestinationAccess, context: SettingsAccess): boolean {
 	if (access === 'everyone') return true;
-	if (access === 'instance-admin') return context.instanceAdmin;
 	if (access === 'organization-owner')
 		return context.ownsAnyOrganization || context.workspaceLoading;
 	const workspace = context.workspace;
@@ -478,11 +439,6 @@ export const settingsDestinationIcons = {
 	ownership: 'organization',
 	people: 'users',
 	branding: 'appearance',
-	instance: 'storage',
-	configuration: 'settings',
-	'ai-prompts': 'sparkles',
-	users: 'users',
-	'instance-audit': 'history',
 	accounts: 'settings',
 	reposts: 'settings'
 } satisfies Record<SettingsDestinationID, ThemeIconRole>;

@@ -53,30 +53,25 @@ func decisionRequest(input EvaluationInput) DecisionRequest {
 }
 
 type fakeLedger struct {
-	approval              *ApprovalReview
-	approvalErr           error
-	control               RuntimeControl
-	controls              map[Operation]RuntimeControl
-	controlErr            error
-	local                 *CertificationEvidence
-	localErr              error
-	live                  *CertificationEvidence
-	liveErr               error
-	reads                 int
-	approvalReads         int
-	localReads            int
-	liveReads             int
-	controlReads          int
-	appendedCertification *CertificationEvidence
+	approval      *ApprovalReview
+	approvalErr   error
+	control       RuntimeControl
+	controls      map[Operation]RuntimeControl
+	controlErr    error
+	local         *CertificationEvidence
+	localErr      error
+	live          *CertificationEvidence
+	liveErr       error
+	reads         int
+	approvalReads int
+	localReads    int
+	liveReads     int
+	controlReads  int
 }
 
 func (f *fakeLedger) LatestApprovalReview(context.Context, Subject) (*ApprovalReview, error) {
 	f.reads++
 	f.approvalReads++
-	return f.approval, f.approvalErr
-}
-
-func (f *fakeLedger) ApprovalReviewByID(context.Context, string) (*ApprovalReview, error) {
 	return f.approval, f.approvalErr
 }
 
@@ -97,17 +92,4 @@ func (f *fakeLedger) EffectiveRuntimeControl(_ context.Context, subject Subject,
 		return control, f.controlErr
 	}
 	return f.control, f.controlErr
-}
-
-func (*fakeLedger) AppendApprovalReview(context.Context, ApprovalReview) error {
-	return errors.New("not implemented")
-}
-
-func (f *fakeLedger) AppendCertification(_ context.Context, _ string, evidence CertificationEvidence) error {
-	f.appendedCertification = &evidence
-	return nil
-}
-
-func (*fakeLedger) AppendRuntimeControl(context.Context, RuntimeControlEvent) error {
-	return errors.New("not implemented")
 }

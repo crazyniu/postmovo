@@ -24,14 +24,14 @@ The report checks server health, setup, tokens, and the current workspace. It al
 
 ## Common Symptoms
 
-| Symptom                                | Likely cause                                                            | Fix                                                                                                                             |
-| -------------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Provider shows `needs_configuration`   | Missing provider app config                                             | Add provider env vars, `OPENPOST_PROVIDER_APPS`, or save credentials through the instance-admin provider app API, then restart. |
-| OAuth redirects to the wrong host      | `OPENPOST_APP_URL` or provider callback mismatch                        | Set one public HTTPS origin and update the provider console.                                                                    |
-| OAuth succeeds but no account is saved | Provider returned no usable profile, page, channel, or business account | Confirm scopes, account ownership, and provider app review state.                                                               |
-| Text publishes but media fails         | Media URL is private, local, or not HTTPS                               | Use public `OPENPOST_MEDIA_URL` or S3/R2 public media URLs.                                                                     |
-| Scheduled post fails later             | Token expired, revoked, or provider rejected the payload                | Reconnect the account and retry with provider-compatible media.                                                                 |
-| Provider returns permission errors     | App lacks product access, scopes, or review approval                    | Enable the product and request the listed scopes in the provider console.                                                       |
+| Symptom                                | Likely cause                                                            | Fix                                                                       |
+| -------------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Provider shows `needs_configuration`   | Missing provider app config                                             | Add provider env vars or `OPENPOST_PROVIDER_APPS`, then restart.          |
+| OAuth redirects to the wrong host      | `OPENPOST_APP_URL` or provider callback mismatch                        | Set one public HTTPS origin and update the provider console.              |
+| OAuth succeeds but no account is saved | Provider returned no usable profile, page, channel, or business account | Confirm scopes, account ownership, and provider app review state.         |
+| Text publishes but media fails         | Media URL is private, local, or not HTTPS                               | Use public `OPENPOST_MEDIA_URL` or S3/R2 public media URLs.               |
+| Scheduled post fails later             | Token expired, revoked, or provider rejected the payload                | Reconnect the account and retry with provider-compatible media.           |
+| Provider returns permission errors     | App lacks product access, scopes, or review approval                    | Enable the product and request the listed scopes in the provider console. |
 
 ## What to do when one account fails
 

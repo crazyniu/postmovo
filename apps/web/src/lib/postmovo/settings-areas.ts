@@ -10,12 +10,7 @@ const settingsTabAreas = new Map<string, string>([
 	['audit', 'audit_log'],
 	['schedule', 'organization_settings'],
 	['people', 'organization_settings'],
-	['ownership', 'organization_settings'],
-	['instance', 'instance_settings'],
-	['configuration', 'instance_settings'],
-	['ai-prompts', 'instance_settings'],
-	['users', 'instance_settings'],
-	['instance-audit', 'instance_settings']
+	['ownership', 'organization_settings']
 ]);
 
 export function settingsTabHidden(tab: string, hiddenAreas: readonly string[] | undefined) {

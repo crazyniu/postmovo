@@ -2,12 +2,10 @@
 	import { onDestroy } from 'svelte';
 	import { client } from '#lib/api/client.ts';
 	import {
-		instanceAuditQueryOptions,
 		OpenPostQueryError,
 		organizationAuditQueryOptions,
 		organizationQueryKeys,
 		organizationsQueryOptions,
-		type InstanceAuditPage,
 		type OrganizationAuditPage
 	} from '@openpost/query-catalog';
 	import { organizationQueryAPI } from '#lib/query/organizations.ts';
@@ -30,13 +28,10 @@
 		SETTINGS_INITIAL_LOAD_PARTICIPANT
 	} from '#lib/settings-initial-load.svelte.ts';
 
-	type AuditEvent = components['schemas']['AuditEvent'];
+	type AuditEvent = components['schemas']['OrganizationAuditEvent'];
 	type Organization = components['schemas']['OrganizationResponse'];
 	type AuditQuery = NonNullable<
 		operations['list-organization-audit-events']['parameters']['query']
-	>;
-	type InstanceAuditQuery = NonNullable<
-		operations['list-instance-audit-events']['parameters']['query']
 	>;
 	type ResourceType = AuditQuery['resource_type'];
 	type AuditResult = AuditQuery['result'];
@@ -44,14 +39,12 @@
 	interface Props {
 		organizationID: string;
 		active?: boolean;
-		instanceWide?: boolean;
 	}
-	let { organizationID, active = false, instanceWide = false }: Props = $props();
+	let { organizationID, active = false }: Props = $props();
 	let organizations = $state.raw<Organization[]>([]);
 	let organizationsLoaded = $state(false);
 	let organizationsLoading = $state(false);
 	let selectedOrganizationID = $state('');
-	let instanceOrganizationID = $state('');
 	let items = $state.raw<AuditEvent[]>([]);
 	let itemsReady = $state(false);
 	let nextCursor = $state('');
@@ -72,48 +65,19 @@
 	let exportRequestSequence = 0;
 	let observedExportContextKey = '';
 	let mounted = true;
-	const scope = $derived(
-		instanceWide
-			? {
-					key: 'instance',
-					testID: 'instance-audit-settings',
-					eventsTestID: 'instance-audit-events',
-					accessError: m.settings_instance_audit_admin_required(),
-					loadError: m.settings_instance_audit_load_failed(),
-					exportError: m.settings_instance_audit_export_failed(),
-					filenameScope: 'instance'
-				}
-			: {
-					key: selectedOrganizationID,
-					testID: 'organization-audit-settings',
-					eventsTestID: 'organization-audit-events',
-					accessError: m.settings_audit_owner_required(),
-					loadError: m.settings_audit_load_failed(),
-					exportError: m.settings_audit_export_failed(),
-					filenameScope: 'organization'
-				}
-	);
-	const reportAuditInitialLoad = registerSettingsInitialLoad(
-		SETTINGS_INITIAL_LOAD_PARTICIPANT.audit
-	);
-	const reportInstanceInitialLoad = registerSettingsInitialLoad(
-		SETTINGS_INITIAL_LOAD_PARTICIPANT.instanceAudit
-	);
-	const reportInitialLoad = (pending: boolean) => {
-		reportAuditInitialLoad(!instanceWide && pending);
-		reportInstanceInitialLoad(instanceWide && pending);
-	};
+	const reportInitialLoad = registerSettingsInitialLoad(SETTINGS_INITIAL_LOAD_PARTICIPANT.audit);
 	$effect(() => {
 		if (!active || error) {
 			reportInitialLoad(false);
 			return;
 		}
-		if (!instanceWide && !organizationsLoaded && organizations.length === 0) {
+		if (!organizationsLoaded && organizations.length === 0) {
 			reportInitialLoad(true);
 			return;
 		}
 		reportInitialLoad(
-			Boolean(scope.key) && (loadedScopeKey !== scope.key || (loading && !itemsReady))
+			Boolean(selectedOrganizationID) &&
+				(loadedScopeKey !== selectedOrganizationID || (loading && !itemsReady))
 		);
 	});
 
@@ -180,8 +144,7 @@
 	const exportContextKey = $derived(
 		[
 			active ? 'active' : 'inactive',
-			instanceWide ? 'instance' : selectedOrganizationID,
-			instanceOrganizationID,
+			selectedOrganizationID,
 			action,
 			actorUserID,
 			resourceType,
@@ -211,18 +174,17 @@
 	});
 
 	$effect(() => {
-		if (!instanceWide && active && !organizationsLoaded && !organizationsLoading)
-			void loadOrganizations();
+		if (active && !organizationsLoaded && !organizationsLoading) void loadOrganizations();
 	});
 
 	$effect(() => {
-		const target = scope.key;
+		const target = selectedOrganizationID;
 		if (!active || !target || loadedScopeKey === target) return;
 		loadedScopeKey = target;
 		items = [];
 		itemsReady = false;
 		nextCursor = '';
-		void loadAudit({ target: instanceWide ? '' : target });
+		void loadAudit({ target });
 	});
 
 	async function loadOrganizations() {
@@ -280,26 +242,20 @@
 			limit: 50
 		};
 	}
-	function instanceFilterQuery(cursor = ''): InstanceAuditQuery {
-		return {
-			...filterQuery(cursor),
-			organization_id: instanceOrganizationID.trim() || undefined
-		};
-	}
 
 	async function loadAudit(options: { append?: boolean; target?: string } = {}) {
 		const append = options.append ?? false;
 		const target = options.target ?? selectedOrganizationID;
-		if (!instanceWide && !target) return;
+		if (!target) return;
 		const sequence = ++requestSequence;
 		const previousItems = items;
 		const cursor = append ? nextCursor : '';
-		const queryOptions = instanceWide
-			? instanceAuditQueryOptions(organizationQueryAPI, instanceFilterQuery(cursor))
-			: organizationAuditQueryOptions(organizationQueryAPI, target, filterQuery(cursor));
-		const cachedResult = queryClient.getQueryData<InstanceAuditPage | OrganizationAuditPage>(
-			queryOptions.queryKey
+		const queryOptions = organizationAuditQueryOptions(
+			organizationQueryAPI,
+			target,
+			filterQuery(cursor)
 		);
+		const cachedResult = queryClient.getQueryData<OrganizationAuditPage>(queryOptions.queryKey);
 		if (cachedResult !== undefined) {
 			items = append
 				? appendUniqueAuditEvents(previousItems, cachedResult.items ?? [])
@@ -314,13 +270,7 @@
 		error = '';
 		ownerRequired = false;
 		try {
-			const result = instanceWide
-				? await queryClient.fetchQuery(
-						instanceAuditQueryOptions(organizationQueryAPI, instanceFilterQuery(cursor))
-					)
-				: await queryClient.fetchQuery(
-						organizationAuditQueryOptions(organizationQueryAPI, target, filterQuery(cursor))
-					);
+			const result = await queryClient.fetchQuery(queryOptions);
 			if (sequence !== requestSequence) return;
 			items = append
 				? appendUniqueAuditEvents(previousItems, result.items ?? [])
@@ -336,12 +286,10 @@
 				itemsReady = false;
 				nextCursor = '';
 				queryClient.removeQueries({
-					queryKey: instanceWide
-						? organizationQueryKeys.instanceAuditRoot()
-						: organizationQueryKeys.auditRoot(target)
+					queryKey: organizationQueryKeys.auditRoot(target)
 				});
 			}
-			error = ownerRequired ? scope.accessError : scope.loadError;
+			error = ownerRequired ? m.settings_audit_owner_required() : m.settings_audit_load_failed();
 		} finally {
 			if (sequence === requestSequence) {
 				loading = false;
@@ -370,7 +318,6 @@
 		void loadAudit();
 	}
 	function resetFilters() {
-		instanceOrganizationID = '';
 		action = '';
 		actorUserID = '';
 		resourceType = '';
@@ -382,58 +329,36 @@
 	}
 
 	async function retryLoad() {
-		const organizationsLoadedSuccessfully = instanceWide ? true : await loadOrganizations();
-		if (organizationsLoadedSuccessfully && (instanceWide || selectedOrganizationID)) {
-			await loadAudit();
-		}
+		if ((await loadOrganizations()) && selectedOrganizationID) await loadAudit();
 	}
 	async function exportAudit(format: 'json' | 'csv') {
-		if ((!instanceWide && !selectedOrganizationID) || exporting) return;
+		if (!selectedOrganizationID || exporting) return;
 		const identity = auth.captureIdentity();
 		if (!identity) return;
 		const requestSequence = ++exportRequestSequence;
-		const targetInstanceWide = instanceWide;
 		const targetOrganizationID = selectedOrganizationID;
 		const targetContextKey = exportContextKey;
-		const filenameScope = scope.filenameScope;
-		const exportError = scope.exportError;
 		const isCurrentRequest = () =>
 			mounted &&
 			active &&
 			requestSequence === exportRequestSequence &&
 			auth.isIdentityCurrent(identity) &&
-			instanceWide === targetInstanceWide &&
 			selectedOrganizationID === targetOrganizationID &&
 			exportContextKey === targetContextKey;
 		exporting = format;
 		error = '';
 		try {
-			const organizationParams = {
+			const params = {
 				path: { id: targetOrganizationID },
 				query: { ...filterQuery(), limit: undefined, cursor: undefined }
 			};
-			const instanceParams = {
-				query: {
-					...instanceFilterQuery(),
-					limit: undefined,
-					cursor: undefined
-				}
-			};
-			const result = targetInstanceWide
-				? format === 'json'
-					? await client.GET('/admin/audit-events/export.json', {
-							params: instanceParams
-						})
-					: await client.GET('/admin/audit-events/export.csv', {
-							params: instanceParams,
-							parseAs: 'text'
-						})
-				: format === 'json'
+			const result =
+				format === 'json'
 					? await client.GET('/organizations/{id}/audit-events/export.json', {
-							params: organizationParams
+							params
 						})
 					: await client.GET('/organizations/{id}/audit-events/export.csv', {
-							params: organizationParams,
+							params,
 							parseAs: 'text'
 						});
 			if (!isCurrentRequest()) return;
@@ -441,11 +366,11 @@
 			const payload =
 				format === 'json' ? JSON.stringify(result.data, null, 2) : String(result.data);
 			const mime = format === 'json' ? 'application/json' : 'text/csv';
-			const filename = `openpost-${filenameScope}-audit-${new Date().toISOString().slice(0, 10)}.${format}`;
+			const filename = `openpost-organization-audit-${new Date().toISOString().slice(0, 10)}.${format}`;
 			await saveExport(new Blob([payload], { type: mime }), filename, isCurrentRequest);
 			if (!isCurrentRequest()) return;
 		} catch {
-			if (isCurrentRequest()) error = exportError;
+			if (isCurrentRequest()) error = m.settings_audit_export_failed();
 		} finally {
 			if (isCurrentRequest()) exporting = '';
 		}
@@ -491,17 +416,8 @@
 	}
 </script>
 
-<div class="space-y-6" data-testid={scope.testID}>
-	{#if instanceWide}
-		<div class="max-w-md space-y-2">
-			<Label for="instance-audit-organization">{m.settings_audit_organization()}</Label>
-			<Input
-				id="instance-audit-organization"
-				bind:value={instanceOrganizationID}
-				placeholder={m.settings_instance_audit_organization_hint()}
-			/>
-		</div>
-	{:else if organizationOptions.length > 1}
+<div class="space-y-6" data-testid="organization-audit-settings">
+	{#if organizationOptions.length > 1}
 		<div class="max-w-md space-y-2">
 			<Label for="audit-organization">{m.settings_audit_organization()}</Label>
 			<AppSelect
@@ -545,23 +461,13 @@
 							placeholder={m.settings_audit_actor_hint()}
 						/>
 					</div>
-					{#if !instanceWide}
-						<div class="space-y-2">
-							<Label for="audit-workspace">{m.settings_audit_workspace()}</Label><AppSelect
-								id="audit-workspace"
-								bind:value={workspaceID}
-								options={workspaceOptions}
-							/>
-						</div>
-					{:else}
-						<div class="space-y-2">
-							<Label for="audit-workspace">{m.settings_audit_workspace()}</Label><Input
-								id="audit-workspace"
-								bind:value={workspaceID}
-								placeholder={m.settings_audit_workspace_hint()}
-							/>
-						</div>
-					{/if}
+					<div class="space-y-2">
+						<Label for="audit-workspace">{m.settings_audit_workspace()}</Label><AppSelect
+							id="audit-workspace"
+							bind:value={workspaceID}
+							options={workspaceOptions}
+						/>
+					</div>
 					<div class="space-y-2">
 						<Label for="audit-resource">{m.settings_audit_resource()}</Label><AppSelect
 							id="audit-resource"
@@ -603,7 +509,7 @@
 			<Button
 				variant="ghost"
 				size="sm"
-				disabled={(!instanceWide && !selectedOrganizationID) || Boolean(exporting)}
+				disabled={!selectedOrganizationID || Boolean(exporting)}
 				onclick={() => void exportAudit('json')}
 				data-testid="audit-export-json"
 				><ThemeIcon role="download" class="size-4" />{m.settings_audit_export_json()}</Button
@@ -611,7 +517,7 @@
 			<Button
 				variant="ghost"
 				size="sm"
-				disabled={(!instanceWide && !selectedOrganizationID) || Boolean(exporting)}
+				disabled={!selectedOrganizationID || Boolean(exporting)}
 				onclick={() => void exportAudit('csv')}
 				data-testid="audit-export-csv"
 				><ThemeIcon role="download" class="size-4" />{m.settings_audit_export_csv()}</Button
@@ -635,7 +541,7 @@
 			{m.settings_audit_empty()}
 		</p>
 	{:else if itemsReady}
-		<div class="space-y-3" aria-live="polite" data-testid={scope.eventsTestID}>
+		<div class="space-y-3" aria-live="polite" data-testid="organization-audit-events">
 			{#each items as event (event.source + event.id)}
 				<Card.Root
 					><Card.Content class="space-y-3 p-4">
@@ -653,12 +559,6 @@
 							>
 						</div>
 						<dl class="grid gap-2 text-sm sm:grid-cols-2">
-							{#if instanceWide && event.resource.organization_id}<div>
-									<dt class="text-xs text-muted-foreground">
-										{m.settings_audit_organization()}
-									</dt>
-									<dd class="break-all">{event.resource.organization_id}</dd>
-								</div>{/if}
 							<div>
 								<dt class="text-xs text-muted-foreground">
 									{m.settings_audit_actor()}

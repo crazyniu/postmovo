@@ -63,7 +63,6 @@
 	} from './account-presentation';
 	import { m } from '#lib/paraglide/messages.js';
 	import { featureVisibilityQueryOptions } from '#lib/postmovo/shell.ts';
-	import { settingsSectionShown } from '#lib/postmovo/settings-areas.ts';
 	import { offeredNetworks } from '#lib/postmovo/channel-networks.ts';
 	import ConnectGrid from '#lib/postmovo/channels/connect-grid.svelte';
 	import { planDialog } from '#lib/postmovo/billing/plan-dialog-state.svelte.ts';
@@ -108,7 +107,6 @@
 		workspaces,
 		links,
 		loading = false,
-		showInstanceSettings = false,
 		feedback = null,
 		onFeedbackDismiss = () => undefined,
 		onContinue,
@@ -237,7 +235,6 @@
 	let toastTone = $state<'neutral' | 'error'>('neutral');
 	let lastFailedProvider = $state.raw<ProviderEntry | null>(null);
 	let lastFailedMessage = $state('');
-	let setupRequiredOpen = $state(false);
 	let connectingInstallationID = $state('');
 
 	let blueskyModalOpen = $state(false);
@@ -400,16 +397,10 @@
 	}
 
 	// PostMovo fork: customers never see the networks waiting for the operator's
-	// setup or meant for instance admins.
+	// setup.
 	const postmovoVisibility = createQuery(() => featureVisibilityQueryOptions());
-	// Setting networks up belongs to the admin console; the app offers it only
-	// where the instance keeps its settings in the app.
-	const operatorSetup = $derived(
-		Boolean($auth.user?.is_admin) &&
-			settingsSectionShown('instance_settings', postmovoVisibility.data?.hidden ?? undefined)
-	);
 	const offeredProviderEntries = $derived(
-		offeredNetworks(connectionProviderEntries, postmovoVisibility.data?.hidden, operatorSetup)
+		offeredNetworks(connectionProviderEntries, postmovoVisibility.data?.hidden)
 	);
 	let directProviders = $derived(
 		offeredProviderEntries.filter((provider) => !providerNeedsAdminSetup(provider))
@@ -418,9 +409,6 @@
 	const comingSoonProviders = $derived(
 		offeredProviderEntries.filter((provider) => provider.status === 'planned')
 	);
-	let setupRequiredProviders = $derived(
-		operatorSetup ? offeredProviderEntries.filter(providerNeedsAdminSetup) : []
-	);
 
 	let discordBotConfigured = $derived(
 		providerEntries
@@ -428,7 +416,6 @@
 			?.configured_connection_modes?.includes('bot') ?? false
 	);
 	let hasConnectionFailure = $derived(Boolean(lastFailedMessage || providersLoadError));
-	let viewerIsInstanceAdmin = $derived(showInstanceSettings);
 
 	function hasXMessaging(account: SocialAccount) {
 		return account.platform === 'x' && account.publishing_backend !== 'zernio';
@@ -1305,19 +1292,9 @@
 	}
 
 	function providerActionEnabled(provider: ProviderEntry): boolean {
-		if (
+		return (
 			connectingInstallationID !== provider.installation_id &&
 			(providerCanConnect(provider) || providerReadiness(provider).action === 'retry')
-		) {
-			return true;
-		}
-		// Instance admins can set up gated providers themselves in instance
-		// settings, so keep the action reachable instead of disabled.
-		return (
-			viewerIsInstanceAdmin &&
-			provider.status !== 'planned' &&
-			(providerReadiness(provider).action === 'configure' ||
-				providerReadiness(provider).action === 'contact_admin')
 		);
 	}
 
@@ -1332,12 +1309,8 @@
 				return m.accounts_provider_retry_readiness();
 			case 'reconnect':
 				return m.common_reconnect_account();
-			case 'configure':
-			case 'contact_admin':
 			default:
-				return viewerIsInstanceAdmin
-					? m.accounts_provider_admin_configure()
-					: m.accounts_provider_ask_admin();
+				return m.accounts_provider_ask_admin();
 		}
 	}
 
@@ -1363,12 +1336,7 @@
 			connectProvider(provider);
 			return;
 		}
-		const action = providerReadiness(provider).action;
-		if (viewerIsInstanceAdmin && (action === 'configure' || action === 'contact_admin')) {
-			void goto(resolveAppPath('/settings?tab=configuration'));
-			return;
-		}
-		if (action === 'retry') {
+		if (providerReadiness(provider).action === 'retry') {
 			clearConnectionFailure();
 			void loadProviders();
 		}
@@ -1835,24 +1803,11 @@
 											</DropdownMenu.Root>{/if}
 									</div>
 									{#if account.is_active && account.publishing_backend === 'zernio' && !account.capability_checked_at}
-										{#if canConnectWorkspace && zernioAdminProvider}
-											<InlineNotice tone="warning" size="compact">
-												<p>{m.accounts_zernio_check_connection()}</p>
-												<Button
-													variant="link"
-													class="mt-1 h-auto min-h-9 px-0 text-current"
-													href={resolveAppPath('/settings?tab=configuration&section=provider-apps')}
-												>
-													{m.common_reconnect_account()}
-												</Button>
-											</InlineNotice>
-										{:else}
-											<InlineNotice
-												tone="warning"
-												size="compact"
-												message={m.accounts_zernio_ask_admin()}
-											/>
-										{/if}
+										<InlineNotice
+											tone="warning"
+											size="compact"
+											message={m.accounts_zernio_ask_admin()}
+										/>
 									{/if}
 									{#if accountServer(account) || !account.is_active}
 										<div
@@ -2024,70 +1979,6 @@
 					</ul>
 				</div>
 			{/if}
-			{#if setupRequiredProviders.length > 0}
-				<Disclosure
-					summary={`${m.accounts_provider_admin_required()} · ${setupRequiredProviders.length}`}
-					bind:open={setupRequiredOpen}
-					boxed
-					class="mt-4 bg-muted/10"
-				>
-					{#snippet summaryEnd()}
-						<span class="text-xs font-normal text-muted-foreground"
-							>{setupRequiredOpen ? m.common_hide() : m.image_editor_show()}</span
-						>
-					{/snippet}
-					<div class="border-t px-3 py-3">
-						<p class="mb-3 text-xs text-muted-foreground">
-							{viewerIsInstanceAdmin
-								? m.accounts_provider_admin_enable_self()
-								: m.accounts_provider_admin_enable()}
-						</p>
-						<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-							{#each setupRequiredProviders as provider (providerKey(provider))}
-								<div
-									data-testid={`provider-card-${providerTestID(provider)}`}
-									class="flex h-full min-h-28 flex-col rounded-lg border bg-card p-4 {provider.platform ===
-									'youtube'
-										? ''
-										: 'opacity-75'}"
-								>
-									<div class="flex items-start gap-3">
-										{@render providerIcon(provider.platform)}
-										<div class="min-w-0 flex-1">
-											<div class="flex flex-wrap items-center gap-2">
-												<h3 class="text-sm font-medium">
-													{providerTitle(provider)}
-												</h3>
-												<span
-													class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium {providerStatusClass(
-														provider
-													)}"
-												>
-													{providerStatusLabel(provider)}
-												</span>
-											</div>
-											<p
-												data-testid={`provider-readiness-${providerTestID(provider)}`}
-												class="mt-1 text-xs leading-5 text-muted-foreground"
-											>
-												{providerReadinessMessage(provider)}
-											</p>
-										</div>
-									</div>
-									<Button
-										class="mt-3 min-h-11 self-end sm:min-h-9"
-										onclick={() => handleProviderAction(provider)}
-										size="sm"
-										disabled={!providerActionEnabled(provider)}
-									>
-										{providerActionLabel(provider)}
-									</Button>
-								</div>
-							{/each}
-						</div>
-					</div>
-				</Disclosure>
-			{/if}
 		{/if}
 	</div>
 {/snippet}
@@ -2145,7 +2036,6 @@
 		oauthConfirmOpen = false;
 		void loadProviders();
 	}}
-	canConfigure={viewerIsInstanceAdmin || operatorSetup}
 />
 
 {#if slackRequest && canConnectWorkspace && $auth.user?.id === slackRequest.identity.userID}

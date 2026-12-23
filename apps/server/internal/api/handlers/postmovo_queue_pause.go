@@ -17,6 +17,7 @@ import (
 	"github.com/uptrace/bun"
 
 	"github.com/openpost/backend/internal/api/middleware"
+	"github.com/openpost/backend/internal/jobregistry"
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
 )
@@ -165,7 +166,8 @@ func (h *PublicationHandler) resumeQueue(ctx context.Context, userID, accountID 
 
 // overdueQueuedPosts lists the posts with a destination waiting on the channel
 // whose time has passed, ordered by that time. The post itself can already
-// read failed or publishing because of another destination.
+// read failed or publishing because of another destination. A random delay can
+// run a post before its time: held then, it has no job left and moves too.
 func (h *PublicationHandler) overdueQueuedPosts(ctx context.Context, accountID string, now time.Time) ([]string, error) {
 	var rows []struct {
 		ID string    `bun:"id"`
@@ -179,7 +181,12 @@ func (h *PublicationHandler) overdueQueuedPosts(ctx context.Context, accountID s
 		Where("r.social_account_id = ?", accountID).
 		Where("r.status = ?", models.RenditionStatusScheduled).
 		Where("p.status IN (?)", bun.List(append([]string{models.PublicationStatusScheduled}, waitingDestinationPostStatuses...))).
-		Where("COALESCE(r.schedule_override, p.scheduled_at) <= ?", now).
+		WhereGroup(" AND ", func(query *bun.SelectQuery) *bun.SelectQuery {
+			return query.Where("COALESCE(r.schedule_override, p.scheduled_at) <= ?", now).
+				WhereOr("NOT EXISTS (?)", h.db.NewSelect().TableExpr("jobs AS j").ColumnExpr("1").
+					Where("j.type = ? AND j.scope_id = p.id AND COALESCE(j.payload ->> 'action', '') = ''", jobTypePublishPublication).
+					Where("j.status IN (?, ?)", jobregistry.StatusPending, jobregistry.StatusProcessing))
+		}).
 		Group("p.id").
 		OrderExpr("at ASC, p.id ASC").
 		Scan(ctx, &rows)
@@ -244,7 +251,13 @@ func (h *PublicationHandler) overduePlan(ctx context.Context, db bun.IDB, post *
 		if !rendition.ScheduleOverride.IsZero() {
 			at = rendition.ScheduleOverride
 		}
-		if !at.After(now) {
+		// The random delay counts from the post's own time, so a post that could
+		// have run already needs a new one.
+		earliest := at
+		if rendition.ScheduleOverride.IsZero() {
+			earliest = at.Add(-time.Duration(delay) * time.Minute)
+		}
+		if !earliest.After(now) {
 			_, at, _, err = loadChannelNextSlotExcluding(ctx, db, post.WorkspaceID, rendition.SocialAccountID, post.ID, now.In(loc), loc, delay, reserved[rendition.SocialAccountID])
 			if err != nil {
 				return channelQueuePlan{}, err

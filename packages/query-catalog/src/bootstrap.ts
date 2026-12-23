@@ -1,6 +1,5 @@
 import type { components } from "@openpost/api-contract";
 import type { QueryClient, QueryFunctionContext } from "@tanstack/query-core";
-import { adminQueryKeys } from "./admin";
 import type { QueryCachePlan } from "./cache-plan";
 import { openPostQueryKeys, openPostWorkspaceKey } from "./keys";
 import { organizationQueryKeys } from "./organizations";
@@ -39,8 +38,6 @@ export function workspaceCreationCachePlan(): QueryCachePlan {
     invalidate: [
       { queryKey: openPostBootstrapQueryKeys.appRoot() },
       { queryKey: openPostBootstrapQueryKeys.workspaces(), exact: true },
-      { queryKey: adminQueryKeys.overview(), exact: true },
-      { queryKey: adminQueryKeys.usersRoot() },
       { queryKey: organizationQueryKeys.all(), exact: true },
     ],
   };

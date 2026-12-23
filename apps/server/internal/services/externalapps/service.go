@@ -444,12 +444,6 @@ func (s *Service) Revoke(ctx context.Context, rawToken string) error {
 	return s.tokens.RevokePresentedToken(ctx, rawToken)
 }
 
-func (s *Service) ListApplications(ctx context.Context) ([]models.ExternalApplication, error) {
-	var apps []models.ExternalApplication
-	err := s.db.NewSelect().Model(&apps).Order("created_at DESC").Scan(ctx)
-	return apps, err
-}
-
 func (s *Service) ApplicationForAuthorization(ctx context.Context, clientID, redirectURI string) (*models.ExternalApplication, error) {
 	app, err := s.applicationByClientID(ctx, clientID)
 	if err != nil {

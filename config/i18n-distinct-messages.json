@@ -1,15 +1,39 @@
 {
-  "Active": ["settings_billing_status_active", "workflows_active"],
-  "Active days": ["public_profile_active_days", "settings_active_days"],
-  "All": ["common_all", "compose_all", "compose_all_channels"],
-  "Approved": ["engagement_review_approved", "review_approved"],
-  "Color": ["image_editor_color", "video_editor_marker_color"],
-  "Content": ["settings_instance_content", "workflows_utm_content"],
-  "Created": ["media_created", "settings_invitation_status_created"],
-  "Custom": ["composer_repost_custom", "repost_custom_delay"],
+  "Active": [
+    "settings_billing_status_active",
+    "workflows_active"
+  ],
+  "Active days": [
+    "public_profile_active_days",
+    "settings_active_days"
+  ],
+  "All": [
+    "common_all",
+    "compose_all",
+    "compose_all_channels"
+  ],
+  "Approved": [
+    "engagement_review_approved",
+    "review_approved"
+  ],
+  "Color": [
+    "image_editor_color",
+    "video_editor_marker_color"
+  ],
+  "Content": [
+    "settings_instance_content",
+    "workflows_utm_content"
+  ],
+  "Created": [
+    "media_created",
+    "settings_invitation_status_created"
+  ],
+  "Custom": [
+    "composer_repost_custom",
+    "repost_custom_delay"
+  ],
   "Default": [
     "ideate_voice_default_badge",
-    "settings_configuration_source_default",
     "social_set_default"
   ],
   "Disabled": [
@@ -17,65 +41,186 @@
     "settings_sso_mode_disabled",
     "settings_value_disabled"
   ],
-  "Edit post": ["publication_edit_title", "series_edit_post"],
-  "Editor": ["settings_role_editor", "workflows_edit"],
-  "Email": ["common_email", "settings_configuration_email"],
-  "Enabled": ["repost_enabled", "settings_value_enabled"],
-  "Engagement": ["analytics_summary_engagement", "engagement_heading"],
-  "Expired": ["settings_invitation_status_expired", "settings_token_status_expired"],
-  "Failed": ["activity_status_failed", "activity_tab_failed", "workflows_run_filter_failed"],
-  "Favorite": ["media_favorite", "preview_favorite"],
-  "Following": ["grow_following", "preview_following"],
-  "Following {handle}": ["grow_following_label", "grow_following_progress_label"],
-  "Follows you": ["grow_reason_follows_you", "grow_view_follows_you"],
-  "Format": ["video_editor_export_container", "video_editor_format"],
-  "Ideate": ["compose_ai_build", "compose_ai_ideate"],
-  "Impersonate {user}": [
-    "settings_instance_impersonate_user",
-    "settings_instance_impersonation_title"
+  "Edit post": [
+    "publication_edit_title",
+    "series_edit_post"
   ],
-  "Live": ["publication_delivery_live", "workflows_live"],
-  "Medium": ["stock_filter_medium", "workflows_utm_medium"],
-  "Month": ["analytics_export_group_month", "calendar_month_view"],
-  "More": ["chart_more", "sidebar_more"],
-  "Name": ["media_sort_name", "settings_sso_dns_name"],
-  "New mention": ["postmovo_notification_mention_title", "saved_mentions_new"],
-  "None": ["chart_none", "common_none"],
+  "Editor": [
+    "settings_role_editor",
+    "workflows_edit"
+  ],
+  "Engagement": [
+    "analytics_summary_engagement",
+    "engagement_heading"
+  ],
+  "Expired": [
+    "settings_invitation_status_expired",
+    "settings_token_status_expired"
+  ],
+  "Failed": [
+    "activity_status_failed",
+    "activity_tab_failed",
+    "workflows_run_filter_failed"
+  ],
+  "Favorite": [
+    "media_favorite",
+    "preview_favorite"
+  ],
+  "Following": [
+    "grow_following",
+    "preview_following"
+  ],
+  "Following {handle}": [
+    "grow_following_label",
+    "grow_following_progress_label"
+  ],
+  "Follows you": [
+    "grow_reason_follows_you",
+    "grow_view_follows_you"
+  ],
+  "Format": [
+    "video_editor_export_container",
+    "video_editor_format"
+  ],
+  "Ideate": [
+    "compose_ai_build",
+    "compose_ai_ideate"
+  ],
+  "Live": [
+    "publication_delivery_live",
+    "workflows_live"
+  ],
+  "Medium": [
+    "stock_filter_medium",
+    "workflows_utm_medium"
+  ],
+  "Month": [
+    "analytics_export_group_month",
+    "calendar_month_view"
+  ],
+  "More": [
+    "chart_more",
+    "sidebar_more"
+  ],
+  "Name": [
+    "media_sort_name",
+    "settings_sso_dns_name"
+  ],
+  "New mention": [
+    "postmovo_notification_mention_title",
+    "saved_mentions_new"
+  ],
+  "None": [
+    "chart_none",
+    "common_none"
+  ],
   "Off": [
     "notifications_email_frequency_off",
     "settings_configuration_disabled",
     "text_card_off",
     "video_editor_record_countdown_off"
   ],
-  "Original": ["image_editor_crop_original", "media_original"],
-  "Other": ["postmovo_settings_other", "video_editor_media_filter_other"],
-  "Preview": ["compose_preview", "stock_media_preview"],
-  "Published": ["activity_status_published", "activity_tab_published", "analytics_table_published"],
-  "Publishing": ["activity_status_publishing", "notifications_group_publishing"],
-  "Read": ["notifications_filter_read", "notifications_status_read"],
-  "Recent": ["command_palette_group_recent", "studio_recent"],
-  "Rejected": ["engagement_review_rejected", "publication_delivery_rejected"],
-  "Scheduled": ["activity_report_scheduled", "activity_status_scheduled"],
-  "Search media": ["image_editor_search_media", "media_search_filename_alt"],
-  "Sent": ["messages_sent_status", "settings_invitation_status_sent"],
-  "Share": ["chart_share", "preview_share"],
-  "Show": ["grow_view_label", "image_editor_show"],
-  "Source": ["media_source", "workflows_source", "workflows_utm_source"],
-  "System": ["settings_audit_system_actor", "sidebar_appearance_system"],
-  "Table": ["analytics_export_table", "workflows_table"],
-  "Team": ["postmovo_settings_team", "settings_plan_team"],
-  "Text": ["video_editor_tool_text", "workflows_response_text"],
-  "Unavailable": ["accounts_provider_unavailable", "analytics_evidence_unavailable"],
+  "Original": [
+    "image_editor_crop_original",
+    "media_original"
+  ],
+  "Other": [
+    "postmovo_settings_other",
+    "video_editor_media_filter_other"
+  ],
+  "Preview": [
+    "compose_preview",
+    "stock_media_preview"
+  ],
+  "Published": [
+    "activity_status_published",
+    "activity_tab_published",
+    "analytics_table_published"
+  ],
+  "Publishing": [
+    "activity_status_publishing",
+    "notifications_group_publishing"
+  ],
+  "Read": [
+    "notifications_filter_read",
+    "notifications_status_read"
+  ],
+  "Recent": [
+    "command_palette_group_recent",
+    "studio_recent"
+  ],
+  "Rejected": [
+    "engagement_review_rejected",
+    "publication_delivery_rejected"
+  ],
+  "Scheduled": [
+    "activity_report_scheduled",
+    "activity_status_scheduled"
+  ],
+  "Search media": [
+    "image_editor_search_media",
+    "media_search_filename_alt"
+  ],
+  "Sent": [
+    "messages_sent_status",
+    "settings_invitation_status_sent"
+  ],
+  "Share": [
+    "chart_share",
+    "preview_share"
+  ],
+  "Source": [
+    "media_source",
+    "workflows_source",
+    "workflows_utm_source"
+  ],
+  "System": [
+    "settings_audit_system_actor",
+    "sidebar_appearance_system"
+  ],
+  "Table": [
+    "analytics_export_table",
+    "workflows_table"
+  ],
+  "Team": [
+    "postmovo_settings_team",
+    "settings_plan_team"
+  ],
+  "Text": [
+    "video_editor_tool_text",
+    "workflows_response_text"
+  ],
+  "Unavailable": [
+    "accounts_provider_unavailable",
+    "analytics_evidence_unavailable"
+  ],
   "Unread": [
     "inbox_read_filter_unread",
     "notifications_filter_unread",
     "notifications_status_unread"
   ],
-  "Uploaded media": ["compose_uploaded_media", "settings_usage_uploaded_media"],
-  "User": ["common_untitled_user", "settings_instance_user_member"],
-  "View": ["image_editor_view", "publication_menu_view"],
-  "Views": ["analytics_views", "postmovo_views_title"],
-  "Week": ["analytics_export_group_week", "calendar_week_view"],
-  "Workspace": ["settings_audit_workspace", "settings_workspace"],
-  "You": ["preview_you", "templates_you"]
+  "Uploaded media": [
+    "compose_uploaded_media",
+    "settings_usage_uploaded_media"
+  ],
+  "View": [
+    "image_editor_view",
+    "publication_menu_view"
+  ],
+  "Views": [
+    "analytics_views",
+    "postmovo_views_title"
+  ],
+  "Week": [
+    "analytics_export_group_week",
+    "calendar_week_view"
+  ],
+  "Workspace": [
+    "settings_audit_workspace",
+    "settings_workspace"
+  ],
+  "You": [
+    "preview_you",
+    "templates_you"
+  ]
 }

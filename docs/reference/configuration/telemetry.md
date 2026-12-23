@@ -68,7 +68,7 @@ Video project creation and export outcomes, documentation search result counts a
 
 ## App and backend configuration
 
-Set these values in the process environment or in **Settings → Instance → Configuration**. Configuration changes take effect after restart.
+Set these values in the process environment. Changes take effect after restart.
 
 ```dotenv
 OPENPOST_TELEMETRY_ENABLED=true

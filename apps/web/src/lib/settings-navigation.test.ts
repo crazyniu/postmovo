@@ -24,7 +24,6 @@ function member(
 
 function access(workspace: Workspace, extra: Partial<SettingsAccess> = {}): SettingsAccess {
 	return {
-		instanceAdmin: false,
 		hostedBilling: true,
 		workspace,
 		workspaceLoading: false,
@@ -117,7 +116,7 @@ describe('settings destinations by role', () => {
 		]);
 	});
 
-	it('offers Plans and billing on every edition and Instance only to instance admins', () => {
+	it('offers Plans and billing on every edition', () => {
 		const owner = member('admin', 'owner');
 		// PostMovo fork: the hosted subscription page opens from Plans and billing.
 		expect(visible(access(owner, { hostedBilling: false }))).toContain('plans');
@@ -125,17 +124,6 @@ describe('settings destinations by role', () => {
 		expect(normalizeSettingsTab('billing', access(owner))).toBe('plans');
 		expect(normalizeSettingsTab('plan', access(owner))).toBe('plan');
 		expect(normalizeSettingsTab('billing', access(owner, { hostedBilling: false }))).toBe('plans');
-		expect(visible(access(owner))).not.toContain('instance');
-		expect(visible(access(owner, { instanceAdmin: true }))).toEqual(
-			expect.arrayContaining(['instance', 'configuration', 'ai-prompts', 'users', 'instance-audit'])
-		);
-		// The hosted app hides them from the admin too: the admin console has them.
-		const hiddenFromAll = access(owner, {
-			instanceAdmin: true,
-			hiddenAreas: ['instance_settings']
-		});
-		for (const tab of ['instance', 'configuration', 'ai-prompts', 'users', 'instance-audit'])
-			expect(visible(hiddenFromAll)).not.toContain(tab);
 	});
 });
 
@@ -165,7 +153,6 @@ describe('normalizeSettingsTab', () => {
 
 	it('hides workspace and Organization destinations when there is no workspace', () => {
 		const none: SettingsAccess = {
-			instanceAdmin: false,
 			hostedBilling: true,
 			workspace: null,
 			workspaceLoading: false,
@@ -177,13 +164,12 @@ describe('normalizeSettingsTab', () => {
 
 	it('keeps the requested destination while the workspace loads', () => {
 		const loading: SettingsAccess = {
-			instanceAdmin: false,
 			hostedBilling: true,
 			workspace: null,
 			workspaceLoading: true,
 			ownsAnyOrganization: false
 		};
 		expect(normalizeSettingsTab('schedule', loading)).toBe('schedule');
-		expect(normalizeSettingsTab('instance', loading)).toBe('general');
+		expect(normalizeSettingsTab('nonsense', loading)).toBe('general');
 	});
 });

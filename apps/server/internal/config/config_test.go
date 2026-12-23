@@ -84,7 +84,6 @@ var configTestEnvKeys = []string{
 	"OPENPOST_POSTHOG_BROWSER_HOST",
 	"OPENPOST_POSTHOG_UI_HOST",
 	"OPENPOST_TELEMETRY_ENVIRONMENT",
-	"OPENPOST_UPDATE_CHECK_ENABLED",
 	"OPENPOST_OIDC_ISSUER",
 	"OPENPOST_OIDC_CLIENT_ID",
 	"OPENPOST_OIDC_CLIENT_SECRET",
@@ -564,7 +563,7 @@ func TestDecisionAIConfigPrecedenceAndHostedPrivacyGate(t *testing.T) {
 	cloud.ContentAIRequireZDR = true
 	cloud.DecisionAIEnabled = true
 	cloud.DecisionModel = "typesafe/jev-latest"
-	require.NoError(t, cloud.ApplyManagedValue("OPENPOST_DECISION_AI_REQUIRE_ZDR", "false"))
+	cloud.DecisionAIRequireZDR, cloud.decisionAIRequireZDRSet = false, true
 	err := cloud.ValidateRuntime()
 	require.ErrorContains(t, err, "moving latest alias")
 	require.ErrorContains(t, err, "OPENPOST_DECISION_AI_REQUIRE_ZDR=true")
@@ -577,13 +576,13 @@ func TestDecisionAIConfigPrecedenceAndHostedPrivacyGate(t *testing.T) {
 	inherited.ContentAIProvider = "azure/eu"
 	inherited.DecisionAIEnabled = true
 	inherited.DecisionModel = "typesafe/jev-1.13"
-	require.NoError(t, inherited.ApplyManagedValue("OPENPOST_CONTENT_AI_REQUIRE_ZDR", "true"))
+	inherited.ContentAIRequireZDR = true
 	require.True(t, inherited.EffectiveDecisionRequireZDR())
 	require.NoError(t, inherited.ValidateRuntime())
 
 	cloud.DecisionModel = "openai/gpt-6-luna-decisions"
 	cloud.DecisionAIProvider = ""
-	require.NoError(t, cloud.ApplyManagedValue("OPENPOST_DECISION_AI_REQUIRE_ZDR", "true"))
+	cloud.DecisionAIRequireZDR = true
 	err = cloud.ValidateRuntime()
 	require.ErrorContains(t, err, "OPENPOST_DECISION_AI_PROVIDER")
 

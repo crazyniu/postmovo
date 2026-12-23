@@ -15,7 +15,6 @@ import (
 	"slices"
 	"strconv"
 	"strings"
-	"sync"
 	"syscall"
 	"time"
 
@@ -47,7 +46,6 @@ import (
 	"github.com/openpost/backend/internal/services/accountfeatures"
 	accountpreflightservice "github.com/openpost/backend/internal/services/accountpreflight"
 	"github.com/openpost/backend/internal/services/accountprovisioning"
-	"github.com/openpost/backend/internal/services/aiprompts"
 	"github.com/openpost/backend/internal/services/aiusage"
 	analyticsservice "github.com/openpost/backend/internal/services/analytics"
 	"github.com/openpost/backend/internal/services/apitokens"
@@ -71,8 +69,6 @@ import (
 	growthservice "github.com/openpost/backend/internal/services/growth"
 	"github.com/openpost/backend/internal/services/identity"
 	"github.com/openpost/backend/internal/services/imagecaption"
-	"github.com/openpost/backend/internal/services/instancebackup"
-	"github.com/openpost/backend/internal/services/instancesettings"
 	"github.com/openpost/backend/internal/services/mastodonapps"
 	"github.com/openpost/backend/internal/services/mcpoauth"
 	"github.com/openpost/backend/internal/services/mediaanalysis"
@@ -92,7 +88,6 @@ import (
 	"github.com/openpost/backend/internal/services/postmovobilling"
 	"github.com/openpost/backend/internal/services/postmovoplans"
 	"github.com/openpost/backend/internal/services/postmovopostdelete"
-	"github.com/openpost/backend/internal/services/providerapps"
 	"github.com/openpost/backend/internal/services/providerinbox"
 	"github.com/openpost/backend/internal/services/providerreadiness"
 	"github.com/openpost/backend/internal/services/proxyauth"
@@ -109,7 +104,6 @@ import (
 	telegramservice "github.com/openpost/backend/internal/services/telegram"
 	"github.com/openpost/backend/internal/services/tokenmanager"
 	"github.com/openpost/backend/internal/services/trackedlinks"
-	"github.com/openpost/backend/internal/services/updatestatus"
 	"github.com/openpost/backend/internal/services/usage"
 	"github.com/openpost/backend/internal/services/videoprocessing"
 	"github.com/openpost/backend/internal/services/waitlist"
@@ -204,9 +198,7 @@ func main() {
 		}
 	}
 
-	instanceBackupPaths := instancebackup.Paths{DataDir: instanceDataDir(cfg.MediaPath), MediaDir: cfg.MediaPath}
-
-	db, closeDatabase := openApplicationDatabase(cfg, command, instanceBackupPaths, diagnosticsReporter)
+	db, closeDatabase := openApplicationDatabase(cfg, command, diagnosticsReporter)
 
 	if command.role == processRoleMigrate {
 		reportMigrationStatus(diagnosticsReporter)
@@ -234,12 +226,6 @@ func main() {
 		return
 	}
 
-	instanceSettingsService := instancesettings.NewService(db, tokenEncryptor, cfg)
-	aiPromptService := aiprompts.NewService(db, tokenEncryptor)
-	if err := instanceSettingsService.ApplyStored(context.Background(), cfg); err != nil {
-		fatalfWithDiagnostics(diagnosticsReporter, "failed to load administrator-managed instance settings: %v", err)
-	}
-	instanceSettingsService.CaptureRuntime(cfg)
 	if err := cfg.ValidateRuntime(); err != nil {
 		fatalWithDiagnostics(diagnosticsReporter, err)
 	}
@@ -423,13 +409,6 @@ func main() {
 	if err != nil {
 		fatalWithDiagnostics(diagnosticsReporter, err)
 	}
-	// PostMovo fork: the separate admin console has passkeys of its own.
-	if cfg.PostmovoAdminConsoleOrigin != "" {
-		if err := mfaService.AddConsole(cfg.PostmovoAdminConsoleOrigin); err != nil {
-			fatalWithDiagnostics(diagnosticsReporter, err)
-		}
-		e.Use(handlers.AdminConsole(cfg.PostmovoAdminConsoleOrigin))
-	}
 	var authMailSender passwordmail.Sender
 	switch cfg.EmailProvider {
 	case "smtp":
@@ -491,17 +470,9 @@ func main() {
 	if len(dynamicMastodonApps) > 0 {
 		log.Printf("Loaded %d dynamic mastodon app config(s) from database", len(dynamicMastodonApps))
 	}
-	dbProviderApps, err := providerapps.NewService(db, tokenEncryptor).ListActiveAppConfigs(context.Background())
-	if err != nil {
-		fatalfWithDiagnostics(diagnosticsReporter, "failed to load provider app registry from database: %v", err)
-	}
-	if len(dbProviderApps) > 0 {
-		log.Printf("Loaded %d provider app config(s) from database", len(dbProviderApps))
-	}
-	providerAppConfigs := platform.MergeAppConfigs(dynamicMastodonApps, dbProviderApps...)
 	// Direct and file-backed environment values are the operator-owned layer
-	// and remain authoritative over administrator-managed database fallbacks.
-	providerAppConfigs = platform.MergeAppConfigs(providerAppConfigs, cfg.ProviderApps...)
+	// and remain authoritative over registered Mastodon servers.
+	providerAppConfigs := platform.MergeAppConfigs(dynamicMastodonApps, cfg.ProviderApps...)
 	botIngressService := botingress.New(db, []byte("openpost:bot-connection:v1:"+cfg.JWTSecret))
 	var telegramConnectionService *telegramservice.Service
 	for _, app := range providerAppConfigs {
@@ -535,7 +506,6 @@ func main() {
 	}
 	providerConfigurationCatalog, err := providerreadiness.NewConfigurationCatalog(
 		providerreadiness.RuntimeApps(dynamicMastodonApps, providerreadiness.ConfigurationSourceDynamic, providerEnvironment),
-		providerreadiness.RuntimeApps(dbProviderApps, providerreadiness.ConfigurationSourceDatabase, providerEnvironment),
 		providerreadiness.OperatorRuntimeApps(cfg.ProviderApps, providerEnvironment),
 	)
 	if err != nil {
@@ -725,12 +695,10 @@ func main() {
 	if telegramConnectionService != nil {
 		postDeleteService.SetProvider(capabilities.ProviderTelegram, telegramConnectionService)
 	}
-	mediaSnapshotMu := &sync.RWMutex{}
 	storage, err := mediastore.New(context.Background(), mediastore.Config{
-		Driver:          cfg.StorageDriver,
-		LocalPath:       cfg.MediaPath,
-		LocalSnapshotMu: mediaSnapshotMu,
-		BaseURL:         cfg.MediaURL,
+		Driver:    cfg.StorageDriver,
+		LocalPath: cfg.MediaPath,
+		BaseURL:   cfg.MediaURL,
 		S3: mediastore.S3Config{
 			Endpoint:        cfg.S3Endpoint,
 			Region:          cfg.S3Region,
@@ -806,7 +774,7 @@ func main() {
 		)
 	}
 	if contentGenerator != nil {
-		posts, err := postgeneration.New(contentGenerator, cfg.TextGenerationModel, aiPromptService)
+		posts, err := postgeneration.New(contentGenerator, cfg.TextGenerationModel, nil)
 		if err != nil {
 			fatalfWithDiagnostics(diagnosticsReporter, "failed to initialize AI post builder: %v", err)
 		}
@@ -1046,19 +1014,6 @@ func main() {
 		}
 
 		mediaHandler.RegisterLegacyRoutes(e)
-		handlers.NewInstanceBackupHandler(db, authenticator, handlers.InstanceBackupConfig{
-			Paths:           instanceBackupPaths,
-			MediaSnapshotMu: mediaSnapshotMu,
-			AppVersion:      version,
-			StorageDriver:   cfg.StorageDriver,
-			EncryptionKey:   cfg.EncryptionKey,
-			ProcessRole:     string(command.role),
-			Restart: func() {
-				if process, err := os.FindProcess(os.Getpid()); err == nil {
-					_ = process.Signal(syscall.SIGTERM)
-				}
-			},
-		}).RegisterRoutes(e)
 		profileHandler.RegisterLegacyRoutes(e)
 		billingHandler := handlers.NewBillingHandler(billingService, db, authenticator)
 		billingHandler.SetUsage(usageService)
@@ -1112,19 +1067,6 @@ func main() {
 		mcpOAuthHandler.SetIdentityService(identityService)
 		mcpOAuthHandler.SetExternalApplicationService(externalApplicationService)
 		mcpOAuthHandler.RegisterEchoRoutes(e)
-		updateChecksEnabled := cfg.Edition == config.EditionSelfHost && cfg.UpdateCheckEnabled
-		updateChecksDisabledReason := ""
-		if cfg.Edition != config.EditionSelfHost {
-			updateChecksDisabledReason = "managed_edition"
-		} else if !cfg.UpdateCheckEnabled {
-			updateChecksDisabledReason = "configuration"
-		}
-		updateStatusService := updatestatus.NewService(updatestatus.Options{
-			Enabled:        updateChecksEnabled,
-			DisabledReason: updateChecksDisabledReason,
-			RunningVersion: version,
-			RunningBuild:   runningBuildRevision(),
-		})
 		githubStarsService := githubstars.NewService(githubstars.Options{})
 		var registrationWaitlist *waitlist.Service
 		if cfg.HostedWaitlistEnabled {
@@ -1182,7 +1124,6 @@ func main() {
 				SupportEmail:   cfg.SupportEmail,
 			},
 			Providers:                    providers,
-			ProviderApps:                 cfg.ProviderApps,
 			ProviderReadinessService:     providerReadinessService,
 			ConnectorRegistry:            connectorRegistry,
 			ConnectorStore:               connectorStore,
@@ -1199,8 +1140,6 @@ func main() {
 			PixabayAPIKey:                cfg.PixabayAPIKey,
 			FeedbackService:              feedbackService,
 			IdentityService:              identityService,
-			InstanceSettingsService:      instanceSettingsService,
-			AIPromptService:              aiPromptService,
 			AnalyticsService:             analyticsService,
 			PostImportService:            postImportService,
 			MessagingService:             messagingService,
@@ -1210,7 +1149,6 @@ func main() {
 			GrowthService:                growthService,
 			NotificationService:          notificationService,
 			OrganizationOwnershipService: organizationOwnershipService,
-			UpdateStatusService:          updateStatusService,
 			GitHubStarsService:           githubStarsService,
 			AppVersion:                   version,
 			AppRevision:                  runningBuildRevision(),
@@ -1321,12 +1259,12 @@ func runCheckConfigCommand(cfg *config.Config, diagnosticsReporter *diagnostics.
 }
 
 // instanceDataDir is the folder that holds media, the bundled PostgreSQL and
-// backup working folders: /data in the container image.
+// generated secrets: /data in the container image.
 func instanceDataDir(mediaPath string) string {
 	return filepath.Dir(bundledpg.DataDir(mediaPath))
 }
 
-func openApplicationDatabase(cfg *config.Config, command processCommand, backupPaths instancebackup.Paths, diagnosticsReporter *diagnostics.Reporter) (*bun.DB, func()) {
+func openApplicationDatabase(cfg *config.Config, command processCommand, diagnosticsReporter *diagnostics.Reporter) (*bun.DB, func()) {
 	if cfg.BundledPostgres {
 		server, err := bundledpg.Start(context.Background(), bundledpg.DataDir(cfg.MediaPath), log.Printf)
 		if err != nil {
@@ -1349,7 +1287,7 @@ func openApplicationDatabase(cfg *config.Config, command processCommand, backupP
 		}
 		stopBundledPostgres()
 	}
-	if err := prepareApplicationDatabase(context.Background(), db, cfg, command.role, backupPaths); err != nil {
+	if err := prepareApplicationDatabase(context.Background(), db, cfg, command.role); err != nil {
 		closeDatabase()
 		var stageErr startupStageError
 		if errors.As(err, &stageErr) {
@@ -1371,10 +1309,9 @@ func (e startupStageError) Error() string { return e.err.Error() }
 func (e startupStageError) Unwrap() error { return e.err }
 
 // prepareApplicationDatabase brings the database to the state role needs:
-// secrets resolved, a staged restore applied, a pending v7 SQLite file
-// imported and migrations run, or the schema verified for roles that do not
-// migrate.
-func prepareApplicationDatabase(ctx context.Context, db *bun.DB, cfg *config.Config, role processRole, backupPaths instancebackup.Paths) error {
+// secrets resolved, a pending v7 SQLite file imported and migrations run, or
+// the schema verified for roles that do not migrate.
+func prepareApplicationDatabase(ctx context.Context, db *bun.DB, cfg *config.Config, role processRole) error {
 	pendingImport := false
 	if role.autoMigrates() {
 		var err error
@@ -1382,19 +1319,12 @@ func prepareApplicationDatabase(ctx context.Context, db *bun.DB, cfg *config.Con
 			return startupStageError{"db_migrate", fmt.Errorf("v7 SQLite import failed; the SQLite file was left untouched: %w", err)}
 		}
 	}
-	// The migrate role needs no secrets unless it imports v7 data; every
-	// other process resolves them before a staged restore compares key
-	// fingerprints.
+	// The migrate role needs no secrets unless it imports v7 data.
 	needsSecrets := role != processRoleMigrate || pendingImport
 	var secrets config.SecretResolution
 	if needsSecrets {
 		var err error
-		if secrets, err = resolveInstanceSecrets(ctx, db, cfg, backupPaths.DataDir); err != nil {
-			return err
-		}
-	}
-	if role == processRoleAll && cfg.StorageDriver == config.StorageDriverLocal {
-		if err := applyStagedRestore(ctx, db, cfg, backupPaths); err != nil {
+		if secrets, err = resolveInstanceSecrets(ctx, db, cfg, instanceDataDir(cfg.MediaPath)); err != nil {
 			return err
 		}
 	}
@@ -1402,26 +1332,7 @@ func prepareApplicationDatabase(ctx context.Context, db *bun.DB, cfg *config.Con
 		return err
 	}
 	if needsSecrets && cfg.Edition != config.EditionCloud {
-		return settleInstanceSecrets(ctx, db, cfg, secrets, backupPaths.DataDir)
-	}
-	return nil
-}
-
-func applyStagedRestore(ctx context.Context, db *bun.DB, cfg *config.Config, backupPaths instancebackup.Paths) error {
-	versions, err := database.SchemaVersions()
-	if err != nil {
-		return fmt.Errorf("failed to read the backup schema versions: %w", err)
-	}
-	applied, err := instancebackup.ApplyPending(ctx, db, backupPaths, instancebackup.Current{
-		StorageDriver:            cfg.StorageDriver,
-		SchemaVersions:           versions,
-		EncryptionKeyFingerprint: instancebackup.KeyFingerprint(cfg.EncryptionKey),
-	}, time.Now())
-	if err != nil {
-		return fmt.Errorf("failed to apply the staged backup restore: %w", err)
-	}
-	if applied {
-		log.Println("Applied the staged backup restore; the previous data was kept in a pre-restore folder")
+		return settleInstanceSecrets(ctx, db, cfg, secrets, instanceDataDir(cfg.MediaPath))
 	}
 	return nil
 }

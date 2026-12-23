@@ -49,15 +49,9 @@ and local media) or an external Postgres with S3-compatible storage.
 - The OpenPost release tag and deployment configuration
 - File ownership and permissions for the runtime directories
 
-## Instance backup
-
-With local media and the `all` role, instance administrators can download a ZIP from **Settings → Instance → Backup and restore**. OpenPost exports the database tables with `COPY` and includes local media while the server keeps running. The ZIP excludes the encryption key.
-
-Restore into a fresh instance running the same OpenPost release or a compatible newer release. Configure the original `OPENPOST_ENCRYPTION_KEY` before startup. OpenPost rejects a ZIP if it does not recognize every migration in the backup or if the encryption key differs. The SQLite importer handles v7 ZIPs.
-
 ## Self-hosted bundled PostgreSQL and local media
 
-This is the default self-hosting path. Never copy `/data/postgres` while the container runs: the files are only consistent when PostgreSQL is stopped. Stop the container first, or use the instance backup above.
+This is the default self-hosting path. Never copy `/data/postgres` while the container runs: the files are only consistent when PostgreSQL is stopped. Stop the container first.
 
 ```bash
 docker compose stop openpost

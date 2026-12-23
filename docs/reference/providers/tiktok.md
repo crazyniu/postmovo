@@ -59,7 +59,7 @@ Direct messages, Comments and replies, and Grow are not available for TikTok. An
 
 ## One posting mode only
 
-OpenPost requests both posting scopes by default. Set `OPENPOST_DISABLE_TIKTOK_INBOX_UPLOAD=true` to stop requesting `video.upload` and offer only Direct Post, or `OPENPOST_DISABLE_TIKTOK_DIRECT_POST=true` to stop requesting `video.publish` and offer only Upload. Setting both is rejected at startup and when saving instance settings. The capability resolver lists only the enabled posting method, marks destinations saved with a disabled method as unavailable, publication validation reports `setting_option_unavailable`, and the adapter refuses the disabled method before calling TikTok. Reconnect accounts after changing the scopes.
+OpenPost requests both posting scopes by default. Set `OPENPOST_DISABLE_TIKTOK_INBOX_UPLOAD=true` to stop requesting `video.upload` and offer only Direct Post, or `OPENPOST_DISABLE_TIKTOK_DIRECT_POST=true` to stop requesting `video.publish` and offer only Upload. Setting both is rejected at startup. The capability resolver lists only the enabled posting method, marks destinations saved with a disabled method as unavailable, publication validation reports `setting_option_unavailable`, and the adapter refuses the disabled method before calling TikTok. Reconnect accounts after changing the scopes.
 
 ## Without Display API approval
 

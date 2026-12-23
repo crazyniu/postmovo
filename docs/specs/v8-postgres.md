@@ -34,7 +34,6 @@ OpenPost v8 runs on PostgreSQL only. The application drops SQLite, its dual-dial
 - A single isolated package reads a v7 SQLite database. It is the only code that imports a SQLite driver.
 - On first start, when the PostgreSQL database is empty and a v7 SQLite file exists (`OPENPOST_DATABASE_PATH`, default `/data/db/openpost.db`), OpenPost copies a backup of the file, creates the `0001` schema, copies every table in foreign-key order in one transaction, converts values (integer booleans, text timestamps, JSON text), resets sequences, verifies row counts per table, then applies the remaining migrations. A failure rolls back and leaves the SQLite file untouched. On success the file is renamed to `openpost.db.migrated-to-postgres`.
 - `openpost db import-sqlite --from <file> --to <url> [--dry-run]` runs the same import for external databases.
-- Restoring a v7 instance backup ZIP uses the same importer.
 - Supported source: v7 SQLite databases from v7.0.0 onward. Columns missing from older files take their defaults, and the data changes of the v7 migrations they are missing (`0003`) run in the import transaction. Files up to v7 migration 185 (v7.45.0) import; files from before v7.0.0 must start v7.45.0 once.
 
 ## Application changes
@@ -45,7 +44,7 @@ OpenPost v8 runs on PostgreSQL only. The application drops SQLite, its dual-dial
 - Search: full-text (`tsvector`, `simple` configuration with `unaccent`) with ranking for posts, messages, comments and media text; `pg_trgm` for names, handles, emails and substring search. Remove leading-wildcard `LOWER(...) LIKE` scans.
 - Live updates: `LISTEN`/`NOTIFY` replaces the inbox change polling loop; job inserts notify idle workers.
 - Analytics: aggregate in SQL with window functions, `DISTINCT ON`, `generate_series` and `AT TIME ZONE` with the workspace's IANA zone.
-- Instance backup: per-table `COPY` into the backup ZIP with a manifest, restored into an empty v8 schema. No `pg_dump` version coupling.
+- Backups use PostgreSQL's own tools (`pg_dump`) and a copy of the media storage; the instance backup ZIP was removed with the operator pages.
 
 ## Jobs
 

@@ -181,10 +181,6 @@ func TestRegistrationClosesAfterTheFirstAccountUnlessExplicitlyOpen(t *testing.T
 	require.False(t, cfg.RegistrationsClosedByDefault())
 
 	t.Setenv("OPENPOST_DISABLE_REGISTRATIONS", "")
-	cfg = Load()
-	require.NoError(t, cfg.ApplyManagedValue("OPENPOST_DISABLE_REGISTRATIONS", "true"))
-	require.False(t, cfg.RegistrationsClosedByDefault(), "a value saved in Settings is explicit")
-
 	t.Setenv("OPENPOST_EDITION", EditionCloud)
 	require.False(t, Load().DisableRegistrations, "Hosted admission is governed by the waitlist")
 }

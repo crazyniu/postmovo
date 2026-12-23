@@ -795,7 +795,7 @@ func (h *AuthHandler) VerifyTOTPLogin(api huma.API) {
 			return nil, huma.Error401Unauthorized("This sign-in step expired. Sign in again.")
 		}
 
-		return h.issueSecondStepResponse(ctx, user)
+		return h.issueAuthResponse(ctx, user)
 	})
 }
 
@@ -855,7 +855,7 @@ func (h *AuthHandler) VerifyRecoveryCodeLogin(api huma.API) {
 			return nil, huma.Error500InternalServerError("failed to finish MFA login")
 		}
 
-		return h.issueSecondStepResponse(ctx, user)
+		return h.issueAuthResponse(ctx, user)
 	})
 }
 
@@ -920,7 +920,7 @@ func (h *AuthHandler) BeginPasskeyLogin(api huma.API) {
 			return nil, huma.Error500InternalServerError("failed to prepare passkey login")
 		}
 
-		options, session, err := h.mfa.BeginPasskeyLogin(ctx, webAuthnUser)
+		options, session, err := h.mfa.BeginPasskeyLogin(webAuthnUser)
 		if err != nil {
 			return nil, huma.Error500InternalServerError("failed to begin passkey login")
 		}
@@ -1015,7 +1015,7 @@ func (h *AuthHandler) FinishPasskeyLogin(api huma.API) {
 			return nil, huma.Error401Unauthorized("This sign-in step expired. Sign in again.")
 		}
 
-		return h.issueSecondStepResponse(ctx, user)
+		return h.issueAuthResponse(ctx, user)
 	})
 }
 
@@ -1047,7 +1047,7 @@ func (h *AuthHandler) BeginPasskeyReauthentication(api huma.API) {
 		if err != nil {
 			return nil, huma.Error500InternalServerError("failed to prepare passkey reauthentication")
 		}
-		options, session, err := h.mfa.BeginPasskeyLogin(ctx, webAuthnUser)
+		options, session, err := h.mfa.BeginPasskeyLogin(webAuthnUser)
 		if err != nil {
 			return nil, huma.Error500InternalServerError("failed to begin passkey reauthentication")
 		}
@@ -1901,7 +1901,7 @@ func (h *AuthHandler) BeginPasskeyRegistration(api huma.API) {
 			return nil, huma.Error500InternalServerError("failed to prepare passkey registration")
 		}
 
-		options, session, err := h.mfa.BeginPasskeyRegistration(ctx, webAuthnUser)
+		options, session, err := h.mfa.BeginPasskeyRegistration(webAuthnUser)
 		if err != nil {
 			return nil, huma.Error500InternalServerError("failed to begin passkey registration")
 		}
@@ -2064,24 +2064,14 @@ type issuedAuthSession struct {
 }
 
 func (h *AuthHandler) issueAuthResponse(ctx context.Context, user *models.User) (*AuthOutput, error) {
-	issued, err := h.issueAuthSession(ctx, user, false)
+	issued, err := h.issueAuthSession(ctx, user)
 	if err != nil {
 		return nil, err
 	}
 	return issued.response, nil
 }
 
-// issueSecondStepResponse signs in someone who just passed a second step or
-// used a passkey.
-func (h *AuthHandler) issueSecondStepResponse(ctx context.Context, user *models.User) (*AuthOutput, error) {
-	issued, err := h.issueAuthSession(ctx, user, true)
-	if err != nil {
-		return nil, err
-	}
-	return issued.response, nil
-}
-
-func (h *AuthHandler) issueAuthSession(ctx context.Context, user *models.User, secondStep bool) (issuedAuthSession, error) {
+func (h *AuthHandler) issueAuthSession(ctx context.Context, user *models.User) (issuedAuthSession, error) {
 	if !user.DisabledAt.IsZero() {
 		return issuedAuthSession{}, errAccountDisabled
 	}
@@ -2100,7 +2090,7 @@ func (h *AuthHandler) issueAuthSession(ctx context.Context, user *models.User, s
 		sessionID = session.ID
 	}
 
-	token, err := h.auth.GenerateSignInToken(user.ID, user.Email, sessionID, expiresAt, secondStep)
+	token, err := h.auth.GenerateTokenWithSession(user.ID, user.Email, sessionID, expiresAt)
 	if err != nil {
 		return issuedAuthSession{}, huma.Error500InternalServerError("failed to generate token")
 	}

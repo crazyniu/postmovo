@@ -161,3 +161,64 @@ func utcTimes(times []time.Time) []time.Time {
 	}
 	return out
 }
+
+// A job with a random delay may run minutes before the post's time. When the
+// paused queue held it then, the post has no job left, although its time is
+// still ahead.
+func TestResumeQueueMovesAPostHeldBeforeItsTime(t *testing.T) {
+	t.Parallel()
+	srv := newMCPTestServer(t)
+	seedQueueChannels(t, srv)
+	handler := srv.handler.publicationHandler()
+	ctx := t.Context()
+	postID, revision := queueTestPost(t, srv, "held-early", "account-1")
+	mcpRequireToolSuccess(t, srv, "held-early-queue", "add_post_to_queue", map[string]any{"post_id": postID, "expected_revision": revision})
+	_, err := handler.pauseQueue(ctx, "user-1", "account-1")
+	require.NoError(t, err)
+	soon := time.Now().UTC().Add(10 * time.Minute).Truncate(time.Second)
+	_, err = srv.db.NewUpdate().Model((*models.Publication)(nil)).
+		Set("scheduled_at = ?", soon).Set("random_delay_minutes = 30").Set("random_delay_explicit = TRUE").
+		Where("id = ?", postID).Exec(ctx)
+	require.NoError(t, err)
+	_, err = srv.db.NewUpdate().TableExpr("jobs").Set("status = ?", "completed").Where("scope_id = ?", postID).Exec(ctx)
+	require.NoError(t, err)
+
+	resumed, err := handler.resumeQueue(ctx, "user-1", "account-1")
+	require.NoError(t, err)
+	require.Equal(t, 1, resumed.Moved)
+	require.Zero(t, resumed.NotMoved)
+	require.Len(t, pendingRunAts(t, srv, postID), 1, "the post is queued to publish again")
+	require.True(t, queuedDestinationTimes(t, srv, postID)["account-1"].After(soon))
+}
+
+// Two paused channels missed their time. Moving one leaves the other waiting
+// for its queue instead of refusing the move.
+func TestRescheduleMovesOneOfTwoHeldChannels(t *testing.T) {
+	t.Parallel()
+	srv := newMCPTestServer(t)
+	seedQueueChannels(t, srv)
+	handler := srv.handler.publicationHandler()
+	ctx := t.Context()
+	postID, revision := queueTestPost(t, srv, "both-held", "account-1", "account-2")
+	mcpRequireToolSuccess(t, srv, "both-held-queue", "add_post_to_queue", map[string]any{"post_id": postID, "expected_revision": revision})
+	past := time.Now().UTC().Add(-2 * time.Hour).Truncate(time.Second)
+	_, err := srv.db.NewUpdate().Model((*models.Publication)(nil)).Set("scheduled_at = ?", past).Where("id = ?", postID).Exec(ctx)
+	require.NoError(t, err)
+	_, err = srv.db.NewUpdate().Model((*models.Rendition)(nil)).Set("schedule_override = NULL").Where("publication_id = ?", postID).Exec(ctx)
+	require.NoError(t, err)
+	_, err = srv.db.NewUpdate().TableExpr("jobs").Set("status = ?", "completed").Where("scope_id = ?", postID).Exec(ctx)
+	require.NoError(t, err)
+
+	var post models.Publication
+	require.NoError(t, srv.db.NewSelect().Model(&post).Where("id = ?", postID).Scan(ctx))
+	at := time.Now().UTC().Add(48 * time.Hour).Truncate(time.Second)
+	input := &RescheduleVariantInput{ID: postID, VariantID: renditionsByAccount(t, srv, postID)["account-1"].ID}
+	input.Body.ExpectedRevision, input.Body.ScheduledAt = post.Revision, at
+	_, err = handler.rescheduleVariant(ctx, "user-1", input)
+	require.NoError(t, err)
+
+	times := queuedDestinationTimes(t, srv, postID)
+	require.True(t, times["account-1"].Equal(at), "account-1 moved: %s", times["account-1"])
+	require.True(t, times["account-2"].Equal(past), "account-2 still waits for its queue: %s", times["account-2"])
+	require.Equal(t, []time.Time{at}, utcTimes(pendingRunAts(t, srv, postID)))
+}

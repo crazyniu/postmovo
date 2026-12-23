@@ -1,5 +1,4 @@
 import { accountCatalogQueryKeys } from "./accounts";
-import { adminQueryKeys } from "./admin";
 import type { QueryCachePlan } from "./cache-plan";
 import { featureQueryKeys } from "./features";
 import { openPostQueryKeys } from "./keys";
@@ -14,7 +13,6 @@ export function accountMutationCachePlan(workspaceId: string): QueryCachePlan {
       { queryKey: accountCatalogQueryKeys.publishingReadiness(workspaceId), exact: true },
       { queryKey: openPostQueryKeys.socialSets(workspaceId), exact: true },
       { queryKey: featureQueryKeys.all(workspaceId) },
-      { queryKey: adminQueryKeys.usersRoot() },
       { queryKey: workspaceSettingsQueryKeys.setup(workspaceId), exact: true },
     ],
   };

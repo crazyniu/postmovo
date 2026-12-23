@@ -195,7 +195,15 @@ function validateImagesOnly(
 	const other = media.find((item) => !isImageMime(item.mimeType));
 	if (other) return [issue(key, 'error', `${name} takes images only.`, other.id)];
 	if (media.length > most)
-		return [issue(key, 'error', most === 1 ? `${name} takes one image per post.` : `${name} supports up to ${most} images per post.`)];
+		return [
+			issue(
+				key,
+				'error',
+				most === 1
+					? `${name} takes one image per post.`
+					: `${name} supports up to ${most} images per post.`
+			)
+		];
 	return [];
 }
 

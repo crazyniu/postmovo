@@ -2,30 +2,15 @@ package aiprompts
 
 import (
 	"context"
-	"errors"
-	"fmt"
 	"strings"
-	"time"
-	"unicode/utf8"
-
-	"github.com/openpost/backend/internal/models"
-	servicecrypto "github.com/openpost/backend/internal/services/crypto"
-	"github.com/uptrace/bun"
 )
 
 const (
-	BasePromptKey       = "post.base"
-	catalogVersion      = "2026-08-28"
-	maxPromptCharacters = 20000
-	encryptedPrefix     = "openpost-ai-prompt:"
+	BasePromptKey  = "post.base"
+	catalogVersion = "2026-08-28"
 )
 
 const FixedPostGenerationOutputPrompt = `Output requirements are managed by PostMovo. Return data that matches the supplied JSON Schema. Include one source_text value and every supplied target exactly once. Do not add targets or fields.`
-
-var (
-	ErrUnknownPrompt = errors.New("unknown AI prompt")
-	ErrInvalidPrompt = errors.New("invalid AI prompt")
-)
 
 type Definition struct {
 	Key      string
@@ -33,15 +18,6 @@ type Definition struct {
 	Platform string
 	Version  string
 	Default  string
-}
-
-type State struct {
-	Definition
-	Value       string
-	Overridden  bool
-	UpdatedByID string
-	UpdatedBy   string
-	UpdatedAt   time.Time
 }
 
 type PostGenerationInstructions struct {
@@ -63,121 +39,6 @@ func (BuiltinResolver) ResolvePostGeneration(_ context.Context, platforms []stri
 	return resolvePostGeneration(values, platforms), nil
 }
 
-type Service struct {
-	db        *bun.DB
-	encryptor *servicecrypto.TokenEncryptor
-}
-
-func NewService(db *bun.DB, encryptor *servicecrypto.TokenEncryptor) *Service {
-	return &Service{db: db, encryptor: encryptor}
-}
-
-func (s *Service) List(ctx context.Context) ([]State, error) {
-	var rows []models.AIPromptOverride
-	if err := s.db.NewSelect().Model(&rows).Order("key ASC").Scan(ctx); err != nil {
-		return nil, fmt.Errorf("list AI prompt overrides: %w", err)
-	}
-	overrides := make(map[string]models.AIPromptOverride, len(rows))
-	updatedByIDs := make([]string, 0, len(rows))
-	for _, row := range rows {
-		overrides[row.Key] = row
-		if row.UpdatedByID != "" {
-			updatedByIDs = append(updatedByIDs, row.UpdatedByID)
-		}
-	}
-	updatedBy := make(map[string]string, len(updatedByIDs))
-	if len(updatedByIDs) > 0 {
-		var users []models.User
-		if err := s.db.NewSelect().Model(&users).Column("id", "email", "display_name").Where("id IN (?)", bun.List(updatedByIDs)).Scan(ctx); err != nil {
-			return nil, fmt.Errorf("load AI prompt administrators: %w", err)
-		}
-		for _, user := range users {
-			name := strings.TrimSpace(user.DisplayName)
-			if name == "" {
-				name = strings.TrimSpace(user.Email)
-			}
-			updatedBy[user.ID] = name
-		}
-	}
-
-	states := make([]State, 0, len(promptDefinitions))
-	for _, definition := range promptDefinitions {
-		state := State{Definition: definition, Value: definition.Default}
-		if row, ok := overrides[definition.Key]; ok {
-			value, err := s.decrypt(row)
-			if err != nil {
-				return nil, err
-			}
-			state.Value = value
-			state.Overridden = true
-			state.UpdatedByID = row.UpdatedByID
-			state.UpdatedBy = updatedBy[row.UpdatedByID]
-			state.UpdatedAt = row.UpdatedAt
-		}
-		states = append(states, state)
-	}
-	return states, nil
-}
-
-func (s *Service) Save(ctx context.Context, userID, key, value string) (State, error) {
-	definition, ok := definitionFor(strings.TrimSpace(key))
-	if !ok {
-		return State{}, ErrUnknownPrompt
-	}
-	value = strings.TrimSpace(value)
-	if value == "" || utf8.RuneCountInString(value) > maxPromptCharacters {
-		return State{}, ErrInvalidPrompt
-	}
-
-	if value == definition.Default {
-		if _, err := s.db.NewDelete().Model((*models.AIPromptOverride)(nil)).Where("key = ?", definition.Key).Exec(ctx); err != nil {
-			return State{}, fmt.Errorf("reset AI prompt override: %w", err)
-		}
-		return State{Definition: definition, Value: definition.Default}, nil
-	}
-
-	encrypted, err := s.encrypt(definition.Key, value)
-	if err != nil {
-		return State{}, err
-	}
-	now := time.Now().UTC()
-	row := models.AIPromptOverride{
-		Key: definition.Key, ValueEncrypted: encrypted, UpdatedByID: strings.TrimSpace(userID), CreatedAt: now, UpdatedAt: now,
-	}
-	if _, err := s.db.NewInsert().Model(&row).
-		Column("key", "value_encrypted", "updated_by_id", "created_at", "updated_at").
-		On("CONFLICT (key) DO UPDATE").
-		Set("value_encrypted = EXCLUDED.value_encrypted").
-		Set("updated_by_id = EXCLUDED.updated_by_id").
-		Set("updated_at = EXCLUDED.updated_at").
-		Exec(ctx); err != nil {
-		return State{}, fmt.Errorf("save AI prompt override: %w", err)
-	}
-
-	states, err := s.List(ctx)
-	if err != nil {
-		return State{}, err
-	}
-	for _, state := range states {
-		if state.Key == definition.Key {
-			return state, nil
-		}
-	}
-	return State{}, ErrUnknownPrompt
-}
-
-func (s *Service) ResolvePostGeneration(ctx context.Context, platforms []string) (PostGenerationInstructions, error) {
-	states, err := s.List(ctx)
-	if err != nil {
-		return PostGenerationInstructions{}, err
-	}
-	values := make(map[string]string, len(states))
-	for _, state := range states {
-		values[state.Key] = state.Value
-	}
-	return resolvePostGeneration(values, platforms), nil
-}
-
 func resolvePostGeneration(values map[string]string, platforms []string) PostGenerationInstructions {
 	resolved := PostGenerationInstructions{Base: values[BasePromptKey], Platforms: make(map[string]string)}
 	for _, platform := range platforms {
@@ -191,41 +52,6 @@ func resolvePostGeneration(values map[string]string, platforms []string) PostGen
 
 func platformPromptKey(platform string) string {
 	return "post.platform." + platform
-}
-
-func definitionFor(key string) (Definition, bool) {
-	for _, definition := range promptDefinitions {
-		if definition.Key == key {
-			return definition, true
-		}
-	}
-	return Definition{}, false
-}
-
-func (s *Service) encrypt(key, value string) ([]byte, error) {
-	if s.encryptor == nil {
-		return nil, errors.New("AI prompt encryption is unavailable")
-	}
-	encrypted, err := s.encryptor.Encrypt(encryptedPrefix + key + ":" + value)
-	if err != nil {
-		return nil, fmt.Errorf("encrypt AI prompt override: %w", err)
-	}
-	return encrypted, nil
-}
-
-func (s *Service) decrypt(row models.AIPromptOverride) (string, error) {
-	if s.encryptor == nil {
-		return "", errors.New("AI prompt encryption is unavailable")
-	}
-	plaintext, err := s.encryptor.Decrypt(row.ValueEncrypted)
-	if err != nil {
-		return "", fmt.Errorf("decrypt AI prompt override %s: %w", row.Key, err)
-	}
-	prefix := encryptedPrefix + row.Key + ":"
-	if !strings.HasPrefix(plaintext, prefix) {
-		return "", fmt.Errorf("AI prompt override %s has an invalid encrypted value", row.Key)
-	}
-	return strings.TrimPrefix(plaintext, prefix), nil
 }
 
 var promptDefinitions = []Definition{
@@ -257,5 +83,4 @@ Write one strong canonical source text and one platform-appropriate rendition fo
 	{Key: platformPromptKey("devnull"), Kind: "platform", Platform: "devnull", Version: catalogVersion, Default: "Write for developers. Lead with what shipped, broke, or changed and the technical detail that matters. Keep it plain and self-contained."},
 }
 
-var _ Resolver = (*Service)(nil)
 var _ Resolver = BuiltinResolver{}
