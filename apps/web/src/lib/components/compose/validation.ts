@@ -142,6 +142,12 @@ export function composerIssues(
 	}
 	return issues.filter(
 		(issue, index) =>
+			// PostMovo: the channel's own line says it already.
+			!(
+				!issue.accountId &&
+				sharedComposerIssueCodes.has(issue.code ?? '') &&
+				issues.some((other) => other.accountId && other.message === issue.message)
+			) &&
 			issues.findIndex(
 				(candidate) =>
 					candidate.message === issue.message &&
