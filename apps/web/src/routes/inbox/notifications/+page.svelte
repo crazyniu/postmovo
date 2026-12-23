@@ -229,7 +229,7 @@
 </script>
 
 <svelte:head>
-	<title>{m.common_notifications()} · {appBranding.profile.display_name}</title>
+	<title>{m.common_notifications()} - {appBranding.profile.display_name}</title>
 </svelte:head>
 
 {#if toast}

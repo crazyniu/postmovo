@@ -21,7 +21,7 @@
 </script>
 
 <svelte:head>
-	<title>{m.common_create()} — {appBranding.profile.display_name}</title>
+	<title>{m.common_create()} - {appBranding.profile.display_name}</title>
 </svelte:head>
 
 {#if workspace?.can_edit}
