@@ -111,7 +111,6 @@ import (
 	"github.com/openpost/backend/internal/services/workspaceteam"
 	"github.com/openpost/backend/internal/services/workspacewebhooks"
 	"github.com/openpost/backend/internal/services/youtubeprofile"
-	"github.com/openpost/backend/internal/sqliteimport"
 	"github.com/openpost/backend/internal/telemetry"
 )
 
@@ -155,13 +154,6 @@ func main() {
 	}
 	if err := godotenv.Load(); err != nil {
 		log.Println("No .env file found, using environment variables")
-	}
-
-	if command.importSQLite != nil {
-		if err := runImportSQLiteCommand(command.importSQLite, os.Stdout); err != nil {
-			log.Fatalf("SQLite import failed: %v", err)
-		}
-		return
 	}
 
 	cfg := config.Load()
@@ -1309,18 +1301,11 @@ func (e startupStageError) Error() string { return e.err.Error() }
 func (e startupStageError) Unwrap() error { return e.err }
 
 // prepareApplicationDatabase brings the database to the state role needs:
-// secrets resolved, a pending v7 SQLite file imported and migrations run, or
-// the schema verified for roles that do not migrate.
+// secrets resolved and migrations run, or the schema verified for roles that
+// do not migrate.
 func prepareApplicationDatabase(ctx context.Context, db *bun.DB, cfg *config.Config, role processRole) error {
-	pendingImport := false
-	if role.autoMigrates() {
-		var err error
-		if pendingImport, err = sqliteimport.Pending(ctx, cfg.V7SQLiteImportPath, cfg.DatabaseURL); err != nil {
-			return startupStageError{"db_migrate", fmt.Errorf("v7 SQLite import failed; the SQLite file was left untouched: %w", err)}
-		}
-	}
-	// The migrate role needs no secrets unless it imports v7 data.
-	needsSecrets := role != processRoleMigrate || pendingImport
+	// The migrate role needs no secrets.
+	needsSecrets := role != processRoleMigrate
 	var secrets config.SecretResolution
 	if needsSecrets {
 		var err error
@@ -1328,7 +1313,7 @@ func prepareApplicationDatabase(ctx context.Context, db *bun.DB, cfg *config.Con
 			return err
 		}
 	}
-	if err := migrateApplicationDatabase(ctx, db, cfg, role, pendingImport, secrets); err != nil {
+	if err := migrateApplicationDatabase(ctx, db, role); err != nil {
 		return err
 	}
 	if needsSecrets && cfg.Edition != config.EditionCloud {
@@ -1337,16 +1322,11 @@ func prepareApplicationDatabase(ctx context.Context, db *bun.DB, cfg *config.Con
 	return nil
 }
 
-// migrateApplicationDatabase imports a pending v7 SQLite file and applies the
-// migrations for roles that migrate; other roles only verify the schema.
-func migrateApplicationDatabase(ctx context.Context, db *bun.DB, cfg *config.Config, role processRole, pendingImport bool, secrets config.SecretResolution) error {
+// migrateApplicationDatabase applies the migrations for roles that migrate;
+// other roles only verify the schema.
+func migrateApplicationDatabase(ctx context.Context, db *bun.DB, role processRole) error {
 	if !role.autoMigrates() {
 		return database.RequireCurrentSchema(ctx, db)
-	}
-	if pendingImport {
-		if err := importV7Database(ctx, cfg, secrets); err != nil {
-			return startupStageError{"db_migrate", err}
-		}
 	}
 	if err := database.Migrate(ctx, db); err != nil {
 		return startupStageError{"db_migrate", fmt.Errorf("database schema initialization failed: %w", err)}

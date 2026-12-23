@@ -2,8 +2,6 @@
 
 OpenPost uses SemVer. Read the [release notes](https://github.com/getopenpost/openpost/releases/latest) before every upgrade. A major version can require changes to your setup. Minor and patch releases stay compatible.
 
-Upgrading from v7? Follow [Upgrade to v8](https://postmovo.com/docs/self-hosting/upgrade-to-v8). v8 moves your data to PostgreSQL, and starting v7 again afterwards does not undo that, so back up `/data` first.
-
 Before changing the image tag or binary, record the current release and [back up the database, media and secrets](backups.md#what-to-back-up). Make sure you can recover the original `OPENPOST_ENCRYPTION_KEY`.
 
 ## Docker Compose

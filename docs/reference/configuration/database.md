@@ -21,14 +21,6 @@ OPENPOST_DATABASE_URL=postgres://openpost:secret@db.internal:5432/openpost?sslmo
 
 Connection pools use explicit per-process limits. The combined single-process role allows 20 open connections, web allows 16, worker allows 8, and migration allows 2. Count these limits across every replica when sizing the PostgreSQL service. OpenPost logs the effective budget at startup. Every process also reports new connection waits or a transition into pool saturation through standard output.
 
-## Importing v7 SQLite data
-
-`OPENPOST_DATABASE_DRIVER` no longer exists. `OPENPOST_DATABASE_PATH` is read only as the location of a v7 SQLite file to import, and defaults to `/data/db/openpost.db`. On first start with an empty PostgreSQL database, OpenPost imports the file, verifies row counts and renames it to `openpost.db.migrated-to-postgres`. See [Upgrade to v8](https://postmovo.com/docs/self-hosting/upgrade-to-v8).
-
-```sh
-openpost db import-sqlite --from <file> --to <url> [--dry-run]
-```
-
 ## Cloud mode
 
 When `OPENPOST_EDITION=cloud`, OpenPost refuses to start unless `OPENPOST_DATABASE_URL` is set.

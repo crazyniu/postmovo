@@ -73,9 +73,8 @@ type jsonRow struct {
 	payload string
 }
 
-// Reader is the read-only access ProbeExisting needs. A bun.IDB satisfies it,
-// and so does a database/sql transaction on a v7 SQLite file.
-type Reader interface {
+// reader is the read-only access Probe needs.
+type reader interface {
 	rowsQuerier
 	QueryRowContext(context.Context, string, ...any) *sql.Row
 }
@@ -154,21 +153,9 @@ func Verify(ctx context.Context, db bun.IDB, encryptor *servicecrypto.TokenEncry
 // family with encryptor and returns how many it decrypted. It reads only, so
 // it proves which key protects the data before anything is rewritten.
 func Probe(ctx context.Context, db bun.IDB, encryptor *servicecrypto.TokenEncryptor) (int, error) {
-	return ProbeExisting(ctx, db, encryptor, nil)
-}
-
-// ProbeExisting is Probe for a database that may lack some families, such as
-// a v7 SQLite file from before a table existed. has reports whether a table
-// has a column; families it lacks are skipped. A nil has means every family
-// exists.
-func ProbeExisting(ctx context.Context, db Reader, encryptor *servicecrypto.TokenEncryptor, has func(table, column string) bool) (int, error) {
-	exists := func(table, column string) bool { return has == nil || has(table, column) }
 	probed := 0
 	for _, target := range columnTargets {
 		for _, column := range target.columns {
-			if !exists(target.table, column) {
-				continue
-			}
 			found, err := probeColumn(ctx, db, encryptor, target, column)
 			if err != nil {
 				return 0, err
@@ -179,9 +166,6 @@ func ProbeExisting(ctx context.Context, db Reader, encryptor *servicecrypto.Toke
 		}
 	}
 	for _, target := range jsonTargets {
-		if !exists(target.table, "payload") {
-			continue
-		}
 		found, err := probeJSON(ctx, db, encryptor, target)
 		if err != nil {
 			return 0, err
@@ -195,7 +179,7 @@ func ProbeExisting(ctx context.Context, db Reader, encryptor *servicecrypto.Toke
 
 // probeColumn decrypts the first nonempty value of one column, reporting
 // whether the column held one.
-func probeColumn(ctx context.Context, db Reader, encryptor *servicecrypto.TokenEncryptor, target columnTarget, column string) (bool, error) {
+func probeColumn(ctx context.Context, db reader, encryptor *servicecrypto.TokenEncryptor, target columnTarget, column string) (bool, error) {
 	var ciphertext []byte
 	err := db.QueryRowContext(ctx, fmt.Sprintf(
 		"SELECT %s FROM %s WHERE octet_length(%s) > 0 ORDER BY %s LIMIT 1",
@@ -215,7 +199,7 @@ func probeColumn(ctx context.Context, db Reader, encryptor *servicecrypto.TokenE
 
 // probeJSON decrypts the first encrypted field of one JSON payload family,
 // reporting whether any payload held one.
-func probeJSON(ctx context.Context, db Reader, encryptor *servicecrypto.TokenEncryptor, target jsonTarget) (bool, error) {
+func probeJSON(ctx context.Context, db reader, encryptor *servicecrypto.TokenEncryptor, target jsonTarget) (bool, error) {
 	cursor := ""
 	for {
 		batch, err := loadJSONBatch(ctx, db, target, cursor)

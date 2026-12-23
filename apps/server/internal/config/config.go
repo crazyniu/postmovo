@@ -42,10 +42,7 @@ type Config struct {
 	DatabaseURL string
 	// BundledPostgres is set by the process when DatabaseURL is empty and the
 	// image's PostgreSQL programs are available; startup then fills DatabaseURL.
-	BundledPostgres bool
-	// V7SQLiteImportPath is where a v7 SQLite database may still live
-	// (OPENPOST_DATABASE_PATH). v8 only reads it to import that file.
-	V7SQLiteImportPath     string
+	BundledPostgres        bool
 	JWTSecret              string
 	EncryptionKey          string
 	EncryptionKeyID        string
@@ -233,9 +230,6 @@ const (
 	EditionSelfHost = "selfhost"
 	EditionCloud    = "cloud"
 
-	// DefaultV7SQLiteImportPath is the v7 container image's SQLite location.
-	DefaultV7SQLiteImportPath = "/data/db/openpost.db"
-
 	StorageDriverLocal = "local"
 	StorageDriverS3    = "s3"
 
@@ -275,7 +269,6 @@ func Load() *Config {
 	cfg := &Config{
 		Edition:                edition,
 		Port:                   getEnvWithFallbacks("OPENPOST_PORT", "8080"),
-		V7SQLiteImportPath:     getEnvWithFallbacks("OPENPOST_DATABASE_PATH", DefaultV7SQLiteImportPath, "OPENPOST_DB_PATH"),
 		DatabaseURL:            getEnvWithFallbacks("OPENPOST_DATABASE_URL", "", "DATABASE_URL"),
 		JWTSecret:              getEnvWithFallbacks("OPENPOST_JWT_SECRET", "", "JWT_SECRET"),
 		EncryptionKey:          getEnvWithFallbacks("OPENPOST_ENCRYPTION_KEY", "", "ENCRYPTION_KEY"),

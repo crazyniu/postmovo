@@ -13,21 +13,9 @@ import (
 	"github.com/uptrace/bun"
 )
 
-// Tables in the v7.43.2 schema, without v7's schema_migrations.
-// v8Tables is the v7 baseline's 212 tables plus those later files add:
-// instance_encryption_key (0070), planning_runs (0077), publishing_connections (0079),
-// scratchpad_items, scratchpad_media and scratchpad_references (0083), plus four
-// management tables (0084), four analytics tables and the totals view (0085),
-// decision_ai_calls (0090), two comment triage tables (0091), and
-// content_freshness_assessments (0092), and PostMovo's channel_queue_settings (9002),
-// idea_groups and idea_placements (9003), and content_tags, publication_tags
-// and idea_tags (9004), saved_replies (9005), post_templates (9006), and content_feeds and
-// content_feed_items (9007), and channel_queue_pauses (9008), and workspace_webhooks and
-// workspace_webhook_deliveries (9009), connect_links (9010), channel_posting_goals (9011),
-// channel_positions (9012), network_post_deletions (9013); 9014 adds none; snippets (9015),
-// workspace_external_ids (9016), organization_plans (9017), referral_codes and
-// referrals (9018), saved_views (9019), idea_board_starters (9020), and api_usage_buckets (9021).
-const v8Tables = 256
+// Tables of a fresh database without schema_versions. Raise it with a schema
+// file that adds tables.
+const schemaTables = 256
 
 func appliedSchemaVersions(t *testing.T, db *bun.DB) []int64 {
 	t.Helper()
@@ -64,18 +52,6 @@ func extensionInstalled(t *testing.T, db *bun.DB, name string) bool {
 	return count == 1
 }
 
-// seedV7Database gives an empty database the state v7.43.2 leaves behind: the
-// v7 schema and its migration history at the given version.
-func seedV7Database(t *testing.T, db *bun.DB, latestMigration int64) {
-	t.Helper()
-	_, err := db.ExecContext(t.Context(), database.BaselineSQL())
-	require.NoError(t, err)
-	_, err = db.ExecContext(t.Context(), `CREATE TABLE schema_migrations (version BIGINT PRIMARY KEY, applied_at BIGINT NOT NULL)`)
-	require.NoError(t, err)
-	_, err = db.ExecContext(t.Context(), `INSERT INTO schema_migrations (version, applied_at) SELECT v, 0 FROM generate_series(1, ?::bigint) v`, latestMigration)
-	require.NoError(t, err)
-}
-
 func TestMigrateCreatesTheSchemaOnAnEmptyDatabase(t *testing.T) {
 	t.Parallel()
 	db := testdb.Open(t, testdb.NewEmptyURL(t))
@@ -89,8 +65,7 @@ func TestMigrateCreatesTheSchemaOnAnEmptyDatabase(t *testing.T) {
 
 	var tables int
 	require.NoError(t, db.NewRaw("SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_name <> 'schema_versions'").Scan(t.Context(), &tables))
-	require.Equal(t, v8Tables, tables)
-	require.False(t, tableExists(t, db, "schema_migrations"), "fresh v8 databases carry no v7 history")
+	require.Equal(t, schemaTables, tables)
 	for _, extension := range []string{"citext", "pg_trgm", "unaccent"} {
 		require.True(t, extensionInstalled(t, db, extension), extension)
 	}
@@ -102,56 +77,6 @@ func TestMigrateCreatesTheSchemaOnAnEmptyDatabase(t *testing.T) {
 
 	require.NoError(t, database.Migrate(t.Context(), db), "a second run is a no-op")
 	require.Equal(t, latestVersions(t), appliedSchemaVersions(t, db))
-}
-
-func TestMigrateAdoptsAFinalV7Database(t *testing.T) {
-	t.Parallel()
-	// v7.43.2 stopped at 184; 185 (v7.45.0) changed data only, so both hold
-	// the baseline schema.
-	for _, latest := range []int64{184, database.FinalV7Migration} {
-		t.Run(fmt.Sprint(latest), func(t *testing.T) {
-			t.Parallel()
-			db := testdb.Open(t, testdb.NewEmptyURL(t))
-			seedV7Database(t, db, latest)
-			_, err := db.ExecContext(t.Context(), `INSERT INTO users (id, email, created_at) VALUES ('user-1', 'kept@example.test', now())`)
-			require.NoError(t, err)
-
-			// Running 0001 again would fail on the existing tables.
-			require.NoError(t, database.Migrate(t.Context(), db))
-			require.NoError(t, database.RequireCurrentSchema(t.Context(), db))
-			require.Equal(t, latestVersions(t), appliedSchemaVersions(t, db))
-			require.True(t, extensionInstalled(t, db, "citext"), "later files still run after adoption")
-
-			var email string
-			require.NoError(t, db.NewRaw("SELECT email FROM users WHERE id = 'user-1'").Scan(t.Context(), &email))
-			require.Equal(t, "kept@example.test", email)
-		})
-	}
-}
-
-func TestMigrateRefusesADatabaseNewerThanTheFinalV7Release(t *testing.T) {
-	t.Parallel()
-	db := testdb.Open(t, testdb.NewEmptyURL(t))
-	seedV7Database(t, db, database.FinalV7Migration+1)
-
-	err := database.Migrate(t.Context(), db)
-	require.ErrorContains(t, err, "newer than OpenPost v7.45.0")
-	require.Empty(t, appliedSchemaVersions(t, db))
-}
-
-func TestMigrateRefusesADatabaseFromBeforeV70(t *testing.T) {
-	t.Parallel()
-	db := testdb.Open(t, testdb.NewEmptyURL(t))
-	seedV7Database(t, db, database.OldestV7Migration-1)
-
-	err := database.Migrate(t.Context(), db)
-	require.ErrorIs(t, err, database.ErrV7SchemaTooOld)
-	require.ErrorContains(t, err, "at migration 143")
-	require.ErrorContains(t, err, "Start OpenPost v7.45.0 once")
-
-	require.Empty(t, appliedSchemaVersions(t, db))
-	require.False(t, extensionInstalled(t, db, "citext"), "no v8 file runs on a refused database")
-	require.Error(t, database.RequireCurrentSchema(t.Context(), db))
 }
 
 func TestMigrateRollsBackAFailingFile(t *testing.T) {

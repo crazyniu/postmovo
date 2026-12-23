@@ -95,7 +95,6 @@ export function privateServerSettings(root) {
     OPENPOST_EDITION: "selfhost",
     OPENPOST_STORAGE_DRIVER: "local",
     OPENPOST_MEDIA_PATH: path.join(data, "media"),
-    OPENPOST_DATABASE_PATH: path.join(data, "openpost.db"),
     OPENPOST_DIAGNOSTICS_ENABLED: "false",
     OPENPOST_TELEMETRY_ENABLED: "false",
   };
@@ -103,7 +102,6 @@ export function privateServerSettings(root) {
   for (const key of [
     "DATABASE_URL",
     "OPENPOST_DATABASE_URL",
-    "OPENPOST_DB_PATH",
     "JWT_SECRET",
     "OPENPOST_JWT_SECRET",
     "ENCRYPTION_KEY",
