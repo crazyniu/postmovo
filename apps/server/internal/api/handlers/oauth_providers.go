@@ -177,7 +177,6 @@ func (h *OAuthHandler) ListProviders(api huma.API) {
 			if err != nil {
 				return nil, huma.Error500InternalServerError("failed to read publishing connections")
 			}
-			infos = append(infos, h.connectorProviderAvailability(input.WorkspaceID)...)
 		}
 		infos = h.closeNetworksInReview(infos, input.WorkspaceID)
 		return &ListProvidersOutput{Body: infos}, nil
@@ -455,13 +454,13 @@ func (h *OAuthHandler) withPublishingConnections(ctx context.Context, workspace 
 		}
 	}
 	for _, network := range enabled {
-		if !slices.ContainsFunc(infos, func(i ProviderInfo) bool { return i.Platform == network && i.InstallationID == "" }) {
+		if !slices.ContainsFunc(infos, func(i ProviderInfo) bool { return i.Platform == network }) {
 			infos = append(infos, ProviderInfo{Platform: network, DisplayName: capabilities.ProviderDisplayName(network), AuthMode: "zernio", Status: providerStatusAvailable, Configured: true, Readiness: providerreadiness.Decision{State: providerreadiness.EffectiveStateHealthy, Connectable: true}})
 		}
 	}
 	for i := range infos {
 		info := &infos[i]
-		if info.InstallationID != "" || !capabilities.SupportsZernio(info.Platform) {
+		if !capabilities.SupportsZernio(info.Platform) {
 			continue
 		}
 		info.ZernioAvailable = slices.Contains(enabled, info.Platform)

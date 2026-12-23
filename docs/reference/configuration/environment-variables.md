@@ -105,7 +105,6 @@ Every setting comes from the environment or its `_FILE` variant and is read at s
 | `OPENPOST_IMAGE_CAPTION_REQUIRE_ZDR` | No | `false` | Require OpenRouter to use a zero-data-retention endpoint for automatic image alt text. Verify the configured model/provider pair supports ZDR before enabling. |
 | `OPENPOST_MEME_GENERATOR_ENABLED` | No | `true` | Enables the built-in template catalog, local previews and rendering, and durable OpenPost recipes. |
 | `OPENPOST_MEME_GENERATION_MODEL` | No | `openai/gpt-6-luna` | AI endpoint model used for optional meme template and caption suggestions. |
-| `OPENPOST_DISCORD_PRESENCE_STREAM_URL` | No | empty | Optional HTTPS Twitch or YouTube URL for the instance Discord bot's rotating `Streaming` presence. Leave empty to use `Watching`. |
 | `POSTMOVO_PLANS` | No | empty | `on` turns on the Free, Essentials and Team plans and their limits. Empty leaves the instance without limits. |
 | `POSTMOVO_NETWORKS_IN_REVIEW` | No | empty | Comma-separated networks that still review the app, such as `instagram,threads`. Only the review workspaces can connect them. |
 | `POSTMOVO_REVIEW_WORKSPACES` | No | empty | Comma-separated workspace IDs that may use what is still in review. |
@@ -125,7 +124,7 @@ Every setting comes from the environment or its `_FILE` variant and is read at s
 
 PostMovo's own policy URLs and versions come from `packages/legal-policy/src/manifest.json`. Run `bun scripts/legal-policy-manifest.mjs env` to print the four non-secret environment values. A substantive Terms or Privacy change advances its version and causes existing accounts to see the acceptance screen again. Spelling, formatting, and link-only corrections keep the existing version. The Refund Policy is incorporated into the Terms and does not have a separate acceptance record.
 
-When an instance-owned Discord bot is configured, the worker keeps one Gateway connection open and publishes a rotating online presence that cycles through its activities every few seconds. With no stream URL, the activity is `Watching`. Set `OPENPOST_DISCORD_PRESENCE_STREAM_URL` to an HTTPS Twitch or YouTube URL only when the activity should be `Streaming`.
+When an instance-owned Discord bot is configured, the worker keeps one Gateway connection open and publishes a rotating online presence that cycles through its activities every few seconds.
 
 ## Automatic image alt text
 
@@ -140,10 +139,6 @@ The meme maker is on by default. OpenPost embeds a pinned template catalog, vali
 Manual browsing, caption editing, preview, and rendering need no outside service. AI suggestions also need `OPENPOST_AI_API_KEY`: OpenPost sends the idea plus a bounded shortlist of template names and written semantic notes to the configured model, validates its structured response, and leaves every caption editable before rendering. It does not send template images, workspace media, the full catalog, or the original idea in the saved recipe.
 
 The catalog comes from a pinned [Memegen source snapshot](https://github.com/jacebrowning/memegen). Its source links record provenance, not a license for every depicted work or character. Confirm that you can publish the template you choose. AI suggestions use the same OpenRouter privacy boundary as other configured AI features; keep the key empty if drafts must stay fully inside the instance.
-
-## Custom connectors
-
-Self-hosted operators can load the custom connector registry from an absolute path with `OPENPOST_CONNECTORS_FILE`. The registry is read at startup. See [Custom Connectors](custom-connectors.md) for the file schema and security boundary.
 
 ## Provider app registry
 

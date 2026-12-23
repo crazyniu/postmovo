@@ -33,7 +33,7 @@ func (h *OAuthHandler) requireOpenNetworks(workspaceID string, platforms []strin
 func (h *OAuthHandler) closeNetworksInReview(infos []ProviderInfo, workspaceID string) []ProviderInfo {
 	for i := range infos {
 		info := &infos[i]
-		if info.InstallationID != "" || !h.networkClosed(info.Platform, workspaceID) {
+		if !h.networkClosed(info.Platform, workspaceID) {
 			continue
 		}
 		info.Status = providerStatusPlanned

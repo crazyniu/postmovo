@@ -39,8 +39,6 @@ type Config struct {
 	EncryptionKeyID        string
 	EncryptionPreviousKeys map[string]string
 	MediaSigningKey        string
-	ProxyAuthSecret        string
-	ProxyAuthWorkspaceName string
 	DisableRegistrations   bool
 	OAuthDCR               bool
 	MCPMode                string
@@ -83,7 +81,6 @@ type Config struct {
 	PexelsAPIKey                             string
 	UnsplashAccessKey                        string
 	PixabayAPIKey                            string
-	DiscordPresenceStreamURL                 string
 	GoogleAnalyticsID                        string
 	OIDCIssuer                               string
 	OIDCClientID                             string
@@ -147,7 +144,6 @@ type Config struct {
 	DisableTikTokInboxUpload bool
 
 	ProviderApps      []platform.AppConfig
-	ConnectorsFile    string
 	DisabledProviders []string
 
 	StorageDriver     string
@@ -202,13 +198,11 @@ func Load() *Config {
 	encryptionKeyID, encryptionKeyIDErr := getEncryptionKeyringEnvDefault("OPENPOST_ENCRYPTION_KEY_ID", "")
 
 	cfg := &Config{
-		Port:                   getEnvWithFallbacks("OPENPOST_PORT", "8080"),
-		DatabaseURL:            getEnvWithFallbacks("OPENPOST_DATABASE_URL", "", "DATABASE_URL"),
-		JWTSecret:              getEnvWithFallbacks("OPENPOST_JWT_SECRET", "", "JWT_SECRET"),
-		EncryptionKey:          getEnvWithFallbacks("OPENPOST_ENCRYPTION_KEY", "", "ENCRYPTION_KEY"),
-		EncryptionKeyID:        strings.TrimSpace(encryptionKeyID),
-		ProxyAuthSecret:        getEnvDefault("OPENPOST_PROXY_AUTH_SECRET", ""),
-		ProxyAuthWorkspaceName: strings.TrimSpace(getEnvDefault("OPENPOST_PROXY_AUTH_WORKSPACE_NAME", "My Workspace")),
+		Port:            getEnvWithFallbacks("OPENPOST_PORT", "8080"),
+		DatabaseURL:     getEnvWithFallbacks("OPENPOST_DATABASE_URL", "", "DATABASE_URL"),
+		JWTSecret:       getEnvWithFallbacks("OPENPOST_JWT_SECRET", "", "JWT_SECRET"),
+		EncryptionKey:   getEnvWithFallbacks("OPENPOST_ENCRYPTION_KEY", "", "ENCRYPTION_KEY"),
+		EncryptionKeyID: strings.TrimSpace(encryptionKeyID),
 		// Registration closes after the first account unless the operator sets false.
 		DisableRegistrations:       getEnvBoolWithAliases(true, "OPENPOST_DISABLE_REGISTRATIONS"),
 		OAuthDCR:                   getEnvBoolWithAliases(false, "OPENPOST_OAUTH_DYNAMIC_REGISTRATION_ENABLED"),
@@ -245,9 +239,7 @@ func Load() *Config {
 		PexelsAPIKey:               strings.TrimSpace(getEnvDefault("OPENPOST_PEXELS_API_KEY", "")),
 		UnsplashAccessKey:          strings.TrimSpace(getEnvDefault("OPENPOST_UNSPLASH_ACCESS_KEY", "")),
 		PixabayAPIKey:              strings.TrimSpace(getEnvDefault("OPENPOST_PIXABAY_API_KEY", "")),
-		DiscordPresenceStreamURL:   strings.TrimSpace(getEnvDefault("OPENPOST_DISCORD_PRESENCE_STREAM_URL", "")),
 		GoogleAnalyticsID:          strings.TrimSpace(getEnvDefault("OPENPOST_GOOGLE_ANALYTICS_ID", "")),
-		ConnectorsFile:             strings.TrimSpace(os.Getenv("OPENPOST_CONNECTORS_FILE")),
 		OIDCIssuer:                 strings.TrimSpace(getEnvDefault("OPENPOST_OIDC_ISSUER", "")),
 		OIDCClientID:               strings.TrimSpace(getEnvDefault("OPENPOST_OIDC_CLIENT_ID", "")),
 		OIDCClientSecret:           getEnvDefault("OPENPOST_OIDC_CLIENT_SECRET", ""),
@@ -640,12 +632,6 @@ func (c *Config) ValidateRuntime() error {
 	if err := c.ValidateManagedSettings(); err != nil {
 		return err
 	}
-	if err := c.validateProxyAuthentication(); err != nil {
-		return err
-	}
-	if _, err := platform.NormalizeDiscordPresenceStreamURL(c.DiscordPresenceStreamURL); err != nil {
-		return fmt.Errorf("OPENPOST_DISCORD_PRESENCE_STREAM_URL: %w", err)
-	}
 	if err := c.validateSecurityRuntime(); err != nil {
 		return err
 	}
@@ -654,13 +640,6 @@ func (c *Config) ValidateRuntime() error {
 		return errors.New("OPENPOST_DATABASE_URL is required: set it to a PostgreSQL 17 database URL, or run the official container image, which bundles PostgreSQL")
 	}
 	return nil
-}
-
-func (c *Config) validateProxyAuthentication() error {
-	if c.ProxyAuthSecret == "" {
-		return nil
-	}
-	return secretError("OPENPOST_PROXY_AUTH_SECRET", c.ProxyAuthSecret)
 }
 
 func (c *Config) ValidateEncryptionKeyring() error {

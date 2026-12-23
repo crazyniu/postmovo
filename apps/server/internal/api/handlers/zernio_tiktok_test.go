@@ -32,9 +32,7 @@ func TestZernioTikTokLiveAudience(t *testing.T) {
 	resolver := NewCapabilityResolverHandler(nil, nil, nil, nil)
 	resolver.ConnectionCapabilities = lookup
 	resolve := func(t *testing.T) capabilities.ResolvedCapability {
-		r, _, err := resolver.resolveAccountCapability(t.Context(), a, "", "", input)
-		require.NoError(t, err)
-		return r
+		return resolver.resolveAccountCapability(t.Context(), a, "", "", input)
 	}
 	t.Run("composer", func(t *testing.T) {
 		for range 2 {

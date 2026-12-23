@@ -33,10 +33,16 @@ func TestYouTubeCacheExpiresBeforeThirtyDaysOnOverview(t *testing.T) {
 		_, err = db.NewInsert().Model(&models.EngagementItem{ID: row.id, WorkspaceID: account.WorkspaceID, SocialAccountID: account.ID, Platform: row.provider, RemoteID: row.id, LastSeenAt: now.Add(-row.age)}).Exec(t.Context())
 		require.NoError(t, err)
 	}
+	_, err = db.ExecContext(t.Context(), `INSERT INTO post_import_states (id, workspace_id, social_account_id, platform, cursor, cycle_started_at)
+		VALUES ('checkpoint', ?, ?, 'youtube', 'page-token', ?)`, account.WorkspaceID, account.ID, now.Add(-22*24*time.Hour))
+	require.NoError(t, err)
 	s := NewService(db, nil)
 	s.now = func() time.Time { return now }
 	_, err = s.Overview(t.Context(), account.WorkspaceID, 0)
 	require.NoError(t, err)
+	var cursor string
+	require.NoError(t, db.NewSelect().Table("post_import_states").Column("cursor").Where("id = 'checkpoint'").Scan(t.Context(), &cursor))
+	require.Empty(t, cursor, "expired import checkpoints must not keep a YouTube page token")
 	for _, model := range []any{(*models.AnalyticsAccountSnapshot)(nil), (*models.ImportedPost)(nil), (*models.EngagementItem)(nil)} {
 		count, err := db.NewSelect().Model(model).Where("id = ?", "expired").Count(t.Context())
 		require.NoError(t, err)

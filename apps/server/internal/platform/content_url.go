@@ -185,7 +185,7 @@ func devNullContentURL(username, externalID string) string {
 	return DevNullDefaultBaseURL + "/@" + username + "/commits/" + commitID
 }
 
-// blueskyNativePostURL names the profile link for an imported native post:
+// blueskyNativePostURL names the profile link of a published post:
 // the verified handle when Bluesky vouches for it, otherwise the DID.
 func blueskyNativePostURL(profile, uri string) string {
 	parts := strings.Split(strings.TrimPrefix(strings.TrimSpace(uri), "at://"), "/")

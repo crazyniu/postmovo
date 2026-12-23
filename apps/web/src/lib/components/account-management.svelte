@@ -17,7 +17,6 @@
 	import TelegramConnectionDialog from '#lib/components/telegram-connection-dialog.svelte';
 	import AppToast from '#lib/components/app-toast.svelte';
 	import {
-		isConnectorProvider,
 		providerHasNativeConnection,
 		providerCanConnect,
 		providerNeedsAdminSetup,
@@ -112,7 +111,6 @@
 	let toastTone = $state<'neutral' | 'error'>('neutral');
 	let lastFailedProvider = $state.raw<ProviderEntry | null>(null);
 	let lastFailedMessage = $state('');
-	let connectingInstallationID = $state('');
 
 	let blueskyModalOpen = $state(false);
 	let blueskyHandle = $state('');
@@ -304,7 +302,6 @@
 			fediverseError = '';
 			fediverseChannels = [];
 			fediverseConnectionID = '';
-			connectingInstallationID = '';
 		}
 	});
 
@@ -682,19 +679,8 @@
 		}
 	}
 
-	function providerKey(provider: ProviderEntry): string {
-		return provider.installation_id || provider.platform;
-	}
-
-	function providerTestID(provider: ProviderEntry): string {
-		return provider.installation_id || provider.platform;
-	}
-
 	function providerActionEnabled(provider: ProviderEntry): boolean {
-		return (
-			connectingInstallationID !== provider.installation_id &&
-			(providerCanConnect(provider) || providerReadiness(provider).action === 'retry')
-		);
+		return providerCanConnect(provider) || providerReadiness(provider).action === 'retry';
 	}
 
 	// PostMovo fork: a network the plan leaves out, or any network once the
@@ -842,10 +828,7 @@
 		clearConnectionFailure();
 		// Only a real choice gets a step of its own; every other network goes
 		// straight to its sign-in, as on Buffer.
-		if (
-			!isConnectorProvider(provider) &&
-			(provider.platform === 'instagram' || provider.zernio_available)
-		) {
+		if (provider.platform === 'instagram' || provider.zernio_available) {
 			oauthConfirmProvider = provider;
 			oauthConfirmOpen = true;
 			return;
@@ -899,10 +882,6 @@
 		provider: ProviderEntry,
 		connectionMode?: 'oauth' | 'instagram_login'
 	) {
-		if (isConnectorProvider(provider)) {
-			void connectConnector(provider);
-			return;
-		}
 		if (provider.auth_mode === 'credentials') {
 			const request = beginConnectionRequest();
 			credentialRequest = request ? { request, provider } : null;
@@ -946,49 +925,6 @@
 				if (usesRedirectOAuth(provider)) {
 					void connectOAuthProvider(provider.platform, connectionMode);
 				}
-		}
-	}
-
-	async function connectConnector(provider: ProviderEntry) {
-		if (!selectedWorkspaceId || !provider.installation_id) {
-			showToast(m.accounts_connect_failed());
-			return;
-		}
-		const request = beginConnectionRequest();
-		if (!request) return;
-		const workspaceID = request.workspaceID;
-		const installationID = provider.installation_id;
-		const isCurrentRequest = () => isCurrentConnectionRequest(request);
-		connectingInstallationID = installationID;
-		try {
-			const { data, error: requestError } = await client.POST(
-				'/accounts/connectors/{installation_id}/connections',
-				{
-					params: { path: { installation_id: installationID } },
-					body: { workspace_id: workspaceID }
-				}
-			);
-			if (requestError) throw new Error(m.accounts_connect_failed(), { cause: requestError });
-			await refreshAccountsAfterMutation(workspaceID, request.identity);
-			if (!isCurrentRequest()) return;
-			clearConnectionFailure();
-			onAccountsChanged();
-			showToast(
-				m.accounts_connector_connected({
-					count: data?.account_ids?.length ?? 0
-				}),
-				undefined,
-				'neutral'
-			);
-		} catch (requestError) {
-			if (!isCurrentRequest()) return;
-			showConnectError(
-				requestError instanceof Error ? requestError : new Error(m.accounts_connect_failed()),
-				m.accounts_connect_failed(),
-				provider
-			);
-		} finally {
-			if (isCurrentRequest()) connectingInstallationID = '';
 		}
 	}
 </script>
@@ -1064,13 +1000,8 @@
 				{/if}
 				<ConnectGrid
 					providers={[...directProviders, ...comingSoonProviders]}
-					key={providerKey}
-					testId={providerTestID}
 					title={providerTitle}
 					enabled={providerActionEnabled}
-					connecting={(provider) =>
-						Boolean(connectingInstallationID) &&
-						connectingInstallationID === provider.installation_id}
 					note={(provider) =>
 						planNote(provider) ||
 						(provider.status === 'planned'

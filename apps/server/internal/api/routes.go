@@ -8,7 +8,6 @@ import (
 	"github.com/openpost/backend/internal/api/handlers"
 	"github.com/openpost/backend/internal/api/middleware"
 	"github.com/openpost/backend/internal/config"
-	"github.com/openpost/backend/internal/connectors"
 	"github.com/openpost/backend/internal/memes"
 	"github.com/openpost/backend/internal/platform"
 	"github.com/openpost/backend/internal/services/accountfeatures"
@@ -37,7 +36,6 @@ import (
 	"github.com/openpost/backend/internal/services/passwordmail"
 	"github.com/openpost/backend/internal/services/planningruns"
 	"github.com/openpost/backend/internal/services/postgeneration"
-	"github.com/openpost/backend/internal/services/postimport"
 	"github.com/openpost/backend/internal/services/postmovofeeds"
 	"github.com/openpost/backend/internal/services/providerreadiness"
 	"github.com/openpost/backend/internal/services/publicationbuilder"
@@ -109,13 +107,10 @@ type RouteDeps struct {
 	PixabayAPIKey                string
 	IdentityService              *identity.Service
 	AnalyticsService             *analyticsservice.Service
-	PostImportService            *postimport.Service
 	EngagementService            *engagementservice.Service
 	NotificationService          *notifications.Service
 	OrganizationOwnershipService *organizationownership.Service
 	ProviderReadinessService     *providerreadiness.Service
-	ConnectorRegistry            *connectors.Registry
-	ConnectorStore               *connectors.Store
 	AppVersion                   string
 	AppRevision                  string
 	Edition                      string
@@ -387,7 +382,6 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	oauthHandler.SetNetworkReview(deps.NetworkReview)
 	oauthHandler.SetMastodonAppService(deps.MastodonAppService)
 	oauthHandler.SetProviderReadiness(deps.ProviderReadinessService)
-	oauthHandler.SetConnectorRegistry(deps.ConnectorRegistry, deps.ConnectorStore)
 	if deps.MCPHandler != nil {
 		deps.MCPHandler.SetTrackedLinks(deps.TrackedLinks)
 		providerRegistrars = append(providerRegistrars, deps.MCPHandler.SetProvider)
@@ -397,7 +391,6 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	oauthHandler.RegisterPublishingConnections(api, deps.Zernio)
 	oauthHandler.ListProviders(api)
 	oauthHandler.SetChannelOrder(api)
-	oauthHandler.ConnectConnector(api)
 	oauthHandler.ListMastodonServers(api)
 	oauthHandler.ListPixelfedServers(api)
 	oauthHandler.GetAuthURL(api)
@@ -418,7 +411,6 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	oauthHandler.RefreshAccountMetadata(api)
 	oauthHandler.DisconnectAccount(api)
 	oauthHandler.RevokeAccountGrant(api)
-	handlers.NewPostImportHandler(deps.DB, deps.PostImportService, deps.Authenticator).RegisterRoutes(api)
 
 	afhService := deps.AccountFeatures
 	if afhService == nil {
@@ -579,14 +571,12 @@ func newPublicationHandlers(deps RouteDeps) *publicationHandlers {
 	capabilityResolverHandler := handlers.NewCapabilityResolverHandler(deps.DB, deps.Authenticator, deps.Providers, deps.TokenSource)
 	capabilityResolverHandler.SetPublicMediaVerifier(deps.PublicMediaVerifier)
 	capabilityResolverHandler.SetProviderReadiness(deps.ProviderReadinessService)
-	capabilityResolverHandler.SetConnectorRegistry(deps.ConnectorRegistry, deps.ConnectorStore)
 	publicationHandler := handlers.NewPublicationHandler(deps.DB, deps.Authenticator, deps.Entitlement)
 	limits := publishingconnections.NewCapabilityResolver(deps.DB, deps.TokenEncryptor, deps.Zernio)
 	capabilityResolverHandler.ConnectionCapabilities = limits
 	publicationHandler.ConnectionCapabilities = limits
 	publicationHandler.SetTextCardStorage(deps.MediaStorage)
 	publicationHandler.SetCapabilityDependencies(deps.Providers, deps.TokenSource)
-	publicationHandler.SetConnectorRegistry(deps.ConnectorRegistry)
 	publicationHandler.SetPublicMediaVerifier(deps.PublicMediaVerifier)
 	publicationHandler.SetProviderReadiness(deps.ProviderReadinessService)
 	publicationHandler.SetPreflight(deps.PublicationPreflight)

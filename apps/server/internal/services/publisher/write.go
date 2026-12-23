@@ -24,11 +24,10 @@ import (
 // the same policy mode as the authorization snapshot instead of re-deriving it
 // from per-segment or per-reply settings.
 type writeReadiness struct {
-	connectorBacked bool
-	capability      capabilities.Capability
-	policyMode      string
-	operation       providerreadiness.Operation
-	intent          providerreadiness.ExecutionIntent
+	capability capabilities.Capability
+	policyMode string
+	operation  providerreadiness.Operation
+	intent     providerreadiness.ExecutionIntent
 }
 
 // providerWriteScope binds a single operation to its resolved destination.
@@ -287,9 +286,6 @@ func (s *Service) requireProviderWriteReadiness(ctx context.Context, scope provi
 }
 
 func (s *Service) decideWriteReadiness(ctx context.Context, account models.SocialAccount, readiness writeReadiness) error {
-	if readiness.connectorBacked {
-		return nil
-	}
 	if s == nil || s.readiness == nil {
 		return &providerreadiness.NotReadyError{
 			Decision: providerreadiness.UnavailableDecision(providerreadiness.OperationPublishImmediate),

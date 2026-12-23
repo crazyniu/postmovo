@@ -12,7 +12,6 @@ import (
 	"sync"
 	"time"
 
-	"github.com/openpost/backend/internal/connectors"
 	"github.com/openpost/backend/internal/deliveryfailure"
 	"github.com/openpost/backend/internal/jobregistry"
 	"github.com/openpost/backend/internal/models"
@@ -38,8 +37,6 @@ type Service struct {
 	tm                           *tokenmanager.TokenManager
 	providerMu                   sync.RWMutex
 	providers                    map[string]platform.Publisher
-	connectorRegistry            *connectors.Registry
-	connectorStore               *connectors.Store
 	disableLinkedInThreadReplies bool
 	publicMediaURL               string
 	mediaSigner                  *mediasigner.Signer
@@ -112,11 +109,6 @@ func (s *Service) SetProvider(platformName string, publisher platform.Publisher)
 // SetConnectionPublisher installs the workspace publishing connection resolver.
 func (s *Service) SetConnectionPublisher(resolve func(context.Context, models.SocialAccount) (platform.Publisher, error)) {
 	s.connectionPublisher = resolve
-}
-
-func (s *Service) SetConnectorRegistry(registry *connectors.Registry, store *connectors.Store) {
-	s.connectorRegistry = registry
-	s.connectorStore = store
 }
 
 type publishJobTargets struct {

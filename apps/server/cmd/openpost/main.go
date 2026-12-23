@@ -31,7 +31,6 @@ import (
 	"github.com/openpost/backend/internal/bundledpg"
 	"github.com/openpost/backend/internal/capabilities"
 	"github.com/openpost/backend/internal/config"
-	"github.com/openpost/backend/internal/connectors"
 	"github.com/openpost/backend/internal/database"
 	"github.com/openpost/backend/internal/imageprepare"
 	"github.com/openpost/backend/internal/jobregistry"
@@ -76,13 +75,11 @@ import (
 	"github.com/openpost/backend/internal/services/passwordmail"
 	"github.com/openpost/backend/internal/services/planningruns"
 	"github.com/openpost/backend/internal/services/postgeneration"
-	postimportservice "github.com/openpost/backend/internal/services/postimport"
 	"github.com/openpost/backend/internal/services/postmovobilling"
 	"github.com/openpost/backend/internal/services/postmovoplans"
 	"github.com/openpost/backend/internal/services/postmovopostdelete"
 	"github.com/openpost/backend/internal/services/providerinbox"
 	"github.com/openpost/backend/internal/services/providerreadiness"
-	"github.com/openpost/backend/internal/services/proxyauth"
 	"github.com/openpost/backend/internal/services/publicationbuilder"
 	"github.com/openpost/backend/internal/services/publicationdiscovery"
 	"github.com/openpost/backend/internal/services/publicationpreflight"
@@ -256,12 +253,6 @@ func main() {
 	e.HTTPErrorHandler = handlers.ProblemHTTPErrorHandler(e.DefaultHTTPErrorHandler)
 
 	authService := auth.NewService(cfg.JWTSecret)
-	if cfg.ProxyAuthSecret != "" {
-		e.Use(proxyauth.NewMiddleware(db, authService, proxyauth.Config{
-			SharedSecret:  cfg.ProxyAuthSecret,
-			WorkspaceName: cfg.ProxyAuthWorkspaceName,
-		}))
-	}
 	googleIssuer := ""
 	googleClientID := cfg.GoogleAuthClientID
 	if cfg.SupabaseAuthURL != "" {
@@ -482,22 +473,6 @@ func main() {
 		providers[entry.Key] = entry.Adapter
 	}
 	providerEntries = append(providerEntries, fediverseInstanceEntries...)
-	connectorConfig, err := connectors.LoadConfig(cfg.ConnectorsFile)
-	if err != nil {
-		fatalf("failed to load connector configuration: %v", err)
-	}
-	connectorRegistry, err := connectors.NewRegistry(context.Background(), connectorConfig, connectors.RegistryOptions{})
-	if err != nil {
-		fatalf("failed to initialize connector registry: %v", err)
-	}
-	connectorStore := connectors.NewStore(db)
-	if err := connectorStore.SyncRegistry(context.Background(), connectorRegistry); err != nil {
-		fatalf("failed to synchronize connector registry: %v", err)
-	}
-	for _, entry := range connectorRegistry.All() {
-		log.Printf("Loaded connector installation %s: %s", entry.InstallationID, entry.Status)
-	}
-	publishSvc.SetConnectorRegistry(connectorRegistry, connectorStore)
 	if cfg.XMonthlyBudgetMicrousd > 0 {
 		if _, xEnabled := providers[usage.ProviderX]; xEnabled {
 			if err := usageService.SetProviderCostPolicy(usage.NewXProviderCostPolicy(
@@ -538,7 +513,6 @@ func main() {
 	if telegramConnectionService != nil {
 		analyticsService.SetExternalSource(capabilities.ProviderTelegram, telegramConnectionService)
 	}
-	postImportService := postimportservice.NewService(db, tokenManager)
 	notificationService := notifications.NewService(db, notifications.Options{
 		EmailDelivery: authMailSender, Encryptor: tokenEncryptor, PublicURL: cfg.PublicURL,
 	})
@@ -554,7 +528,6 @@ func main() {
 		publishSvc.SetProvider(name, adapter)
 		youtubeProfileService.SetProvider(name, adapter)
 		analyticsService.SetProvider(name, adapter)
-		postImportService.SetProvider(name, adapter)
 		if engagementAdapter, ok := adapter.(platform.EngagementAdapter); ok {
 			engagementService.SetProvider(name, engagementAdapter)
 		}
@@ -754,9 +727,7 @@ func main() {
 			if app.Provider != capabilities.ProviderDiscord || app.ConnectionMode != platform.ConnectionModeBot || app.BotToken == "" || slices.Contains(cfg.DisabledProviders, capabilities.ProviderDiscord) {
 				continue
 			}
-			discordPresenceService, err = discordpresence.NewService(app.BotToken, discordpresence.Options{
-				StreamURL: cfg.DiscordPresenceStreamURL,
-			})
+			discordPresenceService, err = discordpresence.NewService(app.BotToken, discordpresence.Options{})
 			if err != nil {
 				fatalf("Discord presence configuration is invalid: %v", err)
 			}
@@ -771,8 +742,8 @@ func main() {
 			Notifications: notificationService, OrganizationOwnership: organizationOwnershipService,
 			Video:              videoProcessingService,
 			PublicationBuilder: publicationBuilderApplication,
-			PlanningRuns:       planningRuns, PostImports: postImportService,
-			AccountPreflight: accountPreflightService, ExternalWebhooks: externalWebhookService,
+			PlanningRuns:       planningRuns,
+			AccountPreflight:   accountPreflightService, ExternalWebhooks: externalWebhookService,
 			WorkspaceWebhooks: workspacewebhooks.New(db, tokenEncryptor).WithNotifications(notificationService),
 			PostDeletes:       postDeleteService,
 		}
@@ -929,8 +900,6 @@ func main() {
 			},
 			Providers:                    providers,
 			ProviderReadinessService:     providerReadinessService,
-			ConnectorRegistry:            connectorRegistry,
-			ConnectorStore:               connectorStore,
 			ProviderRegistrars:           []func(string, platform.Adapter){registerRuntimeProvider},
 			MastodonAppService:           mastodonAppService,
 			TrackedLinks:                 linkConfig,
@@ -945,7 +914,6 @@ func main() {
 			PixabayAPIKey:                cfg.PixabayAPIKey,
 			IdentityService:              identityService,
 			AnalyticsService:             analyticsService,
-			PostImportService:            postImportService,
 			EngagementService:            engagementService,
 			NotificationService:          notificationService,
 			OrganizationOwnershipService: organizationOwnershipService,

@@ -24,7 +24,7 @@ type Connection struct {
 // Existing credential-only and blocked networks can still renew their API key.
 func ConnectionPlatforms() []string {
 	return []string{"discord", "facebook", "googlebusiness", "instagram", "linkedin", "pinterest",
-		"slack", "threads", "tiktok", "whatsapp", "x", "youtube"}
+		"slack", "threads", "tiktok", "x", "youtube"}
 }
 
 func validAccountIDs(key string, ids []string) bool {
@@ -61,9 +61,6 @@ func (input ConnectionInput) payload(key string) (map[string]any, error) {
 		}
 	} else if input.LoginMethod != "" {
 		return nil, errRequest
-	}
-	if input.Platform == "whatsapp" {
-		body["signup"] = "hosted"
 	}
 	return body, nil
 }
@@ -127,11 +124,6 @@ func (input ConnectionInput) validOAuthCallback(query url.Values) bool {
 }
 
 func (input ConnectionInput) allowsEndpoint(endpoint string, query url.Values) bool {
-	if input.Platform == "whatsapp" {
-		return endpoint == "zernio.com/connect/whatsapp/embedded-signup" &&
-			(!query.Has("profileId") || slices.Equal(query["profileId"], []string{input.ProfileID})) &&
-			(!query.Has("redirect_url") || slices.Equal(query["redirect_url"], []string{input.RedirectURL}))
-	}
 	if endpoint == "zernio.com/connect/welcome" {
 		return input.Platform != "slack" && input.Platform != "discord" && query.Get("ticket") != ""
 	}

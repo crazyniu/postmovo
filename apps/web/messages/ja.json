@@ -601,7 +601,6 @@
 	"activity_report_reason": "理由",
 	"accounts_page_title": "アカウント - PostMovo",
 	"accounts_load_failed": "接続中のアカウントを読み込めませんでした",
-	"accounts_connector_connected": "{count}件のコネクター送信先を接続しました。",
 	"common_remove_from_openpost": "PostMovoから削除",
 	"accounts_provider_planned": "近日対応",
 	"accounts_provider_unavailable": "利用不可",

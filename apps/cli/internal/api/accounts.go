@@ -28,7 +28,6 @@ type SocialAccount struct {
 	FediverseSoftware      string `json:"fediverse_software,omitempty"`
 	GrantDestinationCount  int    `json:"grant_destination_count"`
 	SharedGrant            bool   `json:"shared_grant"`
-	ProviderInstallationID string `json:"provider_installation_id,omitempty"`
 }
 
 type UpdateAccountInput struct {

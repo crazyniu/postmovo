@@ -56,7 +56,7 @@ func (s Service) loginKey(ctx context.Context, actor workspaceaccess.ActorFacts,
 	if err != nil {
 		return connection{}, "", err
 	}
-	if c.ProfileID == "" || !slices.Contains(c.EnabledPlatforms, network) || !slices.Contains(zernio.ConnectionPlatforms(), network) {
+	if c.ProfileID == "" || !slices.Contains(c.EnabledPlatforms, network) {
 		return connection{}, "", ErrLogin
 	}
 	key, err := s.key(c)

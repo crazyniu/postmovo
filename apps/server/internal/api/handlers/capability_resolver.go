@@ -3,10 +3,8 @@ package handlers
 import (
 	"context"
 	"crypto/sha256"
-	"database/sql"
 	"encoding/hex"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"log"
 	"net/http"
@@ -19,7 +17,6 @@ import (
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/openpost/backend/internal/api/middleware"
 	"github.com/openpost/backend/internal/capabilities"
-	"github.com/openpost/backend/internal/connectors"
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/platform"
 	"github.com/openpost/backend/internal/services/providerreadiness"
@@ -40,8 +37,6 @@ type CapabilityResolverHandler struct {
 	tokenSource AccessTokenSource
 	publicMedia *publicurl.MediaVerifier
 	readiness   *providerreadiness.Service
-	connectors  *connectors.Registry
-	store       *connectors.Store
 	cacheMu     sync.Mutex
 	cache       map[string]accountCapabilityCacheEntry
 	// resolveConcurrency bounds provider work per resolve request. Tests set it
@@ -128,11 +123,6 @@ func (h *CapabilityResolverHandler) SetProvider(name string, adapter platform.Ad
 		h.providers = map[string]platform.Adapter{}
 	}
 	h.providers[name] = adapter
-}
-
-func (h *CapabilityResolverHandler) SetConnectorRegistry(registry *connectors.Registry, store *connectors.Store) {
-	h.connectors = registry
-	h.store = store
 }
 
 type ResolveCapabilityMediaInput struct {
@@ -243,7 +233,7 @@ func (h *CapabilityResolverHandler) resolveAccounts(
 		return nil, err
 	}
 	if limit <= 1 {
-		return h.resolveAccountsSequential(ctx, input, segmentsByAccount, accounts, readiness)
+		return h.resolveAccountsSequential(ctx, input, segmentsByAccount, accounts, readiness), nil
 	}
 	return h.resolveAccountsParallel(ctx, input, segmentsByAccount, accounts, readiness, limit)
 }
@@ -255,20 +245,16 @@ func (h *CapabilityResolverHandler) resolveAccountsSequential(
 	segmentsByAccount map[string][]capabilities.ResolveSegment,
 	accounts []models.SocialAccount,
 	readiness *providerreadiness.Service,
-) ([]ResolvedAccountCapability, error) {
+) []ResolvedAccountCapability {
 	entries := make([]ResolvedAccountCapability, 0, len(accounts))
 	for _, account := range accounts {
-		entry, err := h.resolveAccountEntry(ctx, input, segmentsByAccount[account.ID], account, readiness)
-		if err != nil {
-			return nil, err
-		}
-		entries = append(entries, entry)
+		entries = append(entries, h.resolveAccountEntry(ctx, input, segmentsByAccount[account.ID], account, readiness))
 	}
-	return entries, nil
+	return entries
 }
 
-// resolveAccountsParallel resolves a bounded number of destinations at once,
-// preserving response order and the first error in request order.
+// resolveAccountsParallel resolves a bounded number of destinations at once and
+// preserves the request order. A panic is raised again on the request goroutine.
 func (h *CapabilityResolverHandler) resolveAccountsParallel(
 	ctx context.Context,
 	input *ResolveCapabilitiesInput,
@@ -278,32 +264,7 @@ func (h *CapabilityResolverHandler) resolveAccountsParallel(
 	limit int,
 ) ([]ResolvedAccountCapability, error) {
 	entries := make([]ResolvedAccountCapability, len(accounts))
-	errs := make([]error, len(accounts))
 	panics := make([]any, len(accounts))
-	accountContexts := make([]context.Context, len(accounts))
-	cancels := make([]context.CancelFunc, len(accounts))
-	for index := range accounts {
-		accountContexts[index], cancels[index] = context.WithCancel(ctx)
-	}
-	defer func() {
-		for _, cancel := range cancels {
-			cancel()
-		}
-	}()
-
-	var (
-		mu sync.Mutex
-	)
-	fail := func(index int) {
-		mu.Lock()
-		defer mu.Unlock()
-		// Only later destinations can be cancelled: an earlier failure still
-		// owns the response error, so their outcome can never be reported.
-		for later := index + 1; later < len(accounts); later++ {
-			cancels[later]()
-		}
-	}
-
 	slots := make(chan struct{}, limit)
 	var wg sync.WaitGroup
 	started := 0
@@ -324,27 +285,15 @@ dispatch:
 					log.Printf("capability resolve panic account=%s: %v\n%s",
 						accounts[index].ID, recovered, debug.Stack())
 					panics[index] = recovered
-					fail(index)
 				}
 			}()
-			entry, err := h.resolveAccountEntry(
-				accountContexts[index], input, segmentsByAccount[accounts[index].ID], accounts[index], readiness,
-			)
-			if err != nil {
-				errs[index] = err
-				fail(index)
-				return
-			}
-			entries[index] = entry
+			entries[index] = h.resolveAccountEntry(ctx, input, segmentsByAccount[accounts[index].ID], accounts[index], readiness)
 		}(index)
 	}
 	wg.Wait()
-	for index := range accounts {
-		if panics[index] != nil {
-			panic(panics[index])
-		}
-		if errs[index] != nil {
-			return nil, errs[index]
+	for _, recovered := range panics {
+		if recovered != nil {
+			panic(recovered)
 		}
 	}
 	if started < len(accounts) {
@@ -399,7 +348,7 @@ func (h *CapabilityResolverHandler) resolveAccountEntry(
 	segments []capabilities.ResolveSegment,
 	account models.SocialAccount,
 	readiness *providerreadiness.Service,
-) (ResolvedAccountCapability, error) {
+) ResolvedAccountCapability {
 	// Capability resolution rewrites segment media while projecting text cards.
 	// Every destination needs its own slice; identical overrides share one.
 	// projectTextCards owns the copy that keeps shared media safe.
@@ -415,23 +364,16 @@ func (h *CapabilityResolverHandler) resolveAccountEntry(
 		Segments:               accountSegments,
 		Settings:               input.Body.Settings[account.ID],
 	}
-	resolved, connectorBacked, err := h.resolveAccountCapability(ctx, account, input.Body.Locale, input.Body.Region, resolveInput)
-	if err != nil {
-		return ResolvedAccountCapability{}, huma.Error502BadGateway("connector capability resolution failed")
-	}
+	resolved := h.resolveAccountCapability(ctx, account, input.Body.Locale, input.Body.Region, resolveInput)
 	satisfyCanonicalURLRequirement(&resolved, input.Body.SourceURL, accountSegments)
 	immediate := h.publicationReadiness(ctx, readiness, account, resolved.Capability, providerreadiness.OperationPublishImmediate, input.Body.Settings[account.ID])
 	scheduled := h.publicationReadiness(ctx, readiness, account, resolved.Capability, providerreadiness.OperationPublishScheduled, input.Body.Settings[account.ID])
-	if connectorBacked {
-		immediate = connectorPublicationDecision(resolved.Compatible)
-		scheduled = connectorPublicationDecision(resolved.Compatible)
-	}
 	return ResolvedAccountCapability{
 		AccountID:          account.ID,
 		ImmediateReadiness: immediate,
 		ScheduledReadiness: scheduled,
 		ResolvedCapability: resolved,
-	}, nil
+	}
 }
 
 func (h *CapabilityResolverHandler) resolveAccountCapability(
@@ -439,21 +381,17 @@ func (h *CapabilityResolverHandler) resolveAccountCapability(
 	account models.SocialAccount,
 	locale, region string,
 	input capabilities.ResolveInput,
-) (capabilities.ResolvedCapability, bool, error) {
+) capabilities.ResolvedCapability {
 	if account.PublishingConnectionID != "" {
 		resolved := capabilities.ResolveZernio(account.Platform, input)
 		if account.Platform == capabilities.ProviderTikTok && resolved.OutputProfile != "" {
 			h.mergeZernioTikTok(ctx, account, input, &resolved)
 		}
-		return resolved, false, nil
+		return resolved
 	}
-	resolved, connectorBacked, err := h.resolveConnectorCapability(ctx, account, input)
-	if err != nil || connectorBacked {
-		return resolved, connectorBacked, err
-	}
-	resolved = capabilities.Resolve(account.Platform, input)
+	resolved := capabilities.Resolve(account.Platform, input)
 	h.mergeAccountCapability(ctx, account, locale, region, input.Settings, input.Segments, &resolved)
-	return resolved, false, nil
+	return resolved
 }
 
 // External connections use their own verified binding. Never persist creator
@@ -493,93 +431,6 @@ func (h *CapabilityResolverHandler) mergeZernioTikTok(ctx context.Context, accou
 			resolved.Compatible = false
 			resolved.Issues = append(resolved.Issues, issues...)
 		}
-	}
-}
-
-func (h *CapabilityResolverHandler) resolveConnectorCapability(
-	ctx context.Context,
-	account models.SocialAccount,
-	input capabilities.ResolveInput,
-) (capabilities.ResolvedCapability, bool, error) {
-	if h.connectors == nil || h.store == nil {
-		return capabilities.ResolvedCapability{}, false, nil
-	}
-	binding, err := h.store.BindingForAccount(ctx, account.WorkspaceID, account.ID)
-	if errors.Is(err, sql.ErrNoRows) {
-		return capabilities.ResolvedCapability{}, false, nil
-	}
-	if err != nil {
-		logConnectorCapabilityError("binding_lookup", account, err)
-		return capabilities.ResolvedCapability{}, false, err
-	}
-	client, entry, err := h.connectors.ClientForWorkspace(binding.InstallationID, account.WorkspaceID)
-	if err != nil {
-		logConnectorCapabilityError("client_setup", account, err)
-		return capabilities.ResolvedCapability{}, true, err
-	}
-	if entry.Manifest.CapabilityRevision != binding.CapabilityRevision {
-		err := errors.New("connector capability revision changed")
-		logConnectorCapabilityError("binding_revision", account, err)
-		return capabilities.ResolvedCapability{}, true, err
-	}
-	resolved := capabilities.ResolveCatalog(account.Platform, entry.Capabilities(), input)
-	if resolved.OutputProfile == "" {
-		return resolved, true, nil
-	}
-	dynamic, err := client.ResolveCapabilities(ctx, connectors.CapabilityResolveRequest{
-		ConnectionRef: binding.ConnectionRef, OutputProfile: resolved.OutputProfile,
-		Intent: firstResolvedIntent(resolved), Settings: input.Settings,
-	})
-	if err != nil {
-		logConnectorCapabilityError("remote_resolve", account, err)
-		return capabilities.ResolvedCapability{}, true, err
-	}
-	if dynamic.CapabilityRevision != binding.CapabilityRevision {
-		err := errors.New("connector returned a stale capability revision")
-		logConnectorCapabilityError("remote_revision", account, err)
-		return capabilities.ResolvedCapability{}, true, err
-	}
-	for key, value := range dynamic.Constraints {
-		resolved.ActiveConstraints[key] = value
-	}
-	if !dynamic.Available {
-		reason := strings.TrimSpace(dynamic.UnavailableReason)
-		if reason == "" {
-			reason = "This connector destination is not available with the current settings."
-		}
-		if len(reason) > 240 {
-			reason = reason[:240]
-		}
-		resolved.Compatible = false
-		resolved.Issues = append(resolved.Issues, capabilities.ValidationIssue{
-			Severity: "error", Code: "connector_destination_unavailable",
-			Message: reason, FallbackMessage: reason, Provider: account.Platform,
-			Profile: resolved.Profile, OutputProfile: resolved.OutputProfile,
-		})
-	}
-	return resolved, true, nil
-}
-
-func logConnectorCapabilityError(stage string, account models.SocialAccount, err error) {
-	var remoteErr *connectors.HTTPError
-	httpStatus := 0
-	if errors.As(err, &remoteErr) {
-		httpStatus = remoteErr.StatusCode
-	}
-	log.Printf(
-		"connector capability resolution failed stage=%s account=%s provider=%s error_type=%T http_status=%d canceled=%t deadline=%t",
-		stage, account.ID, account.Platform, err, httpStatus,
-		errors.Is(err, context.Canceled), errors.Is(err, context.DeadlineExceeded),
-	)
-}
-
-func connectorPublicationDecision(compatible bool) providerreadiness.Decision {
-	if !compatible {
-		return providerreadiness.Decision{State: providerreadiness.EffectiveStateDegraded}
-	}
-	return providerreadiness.Decision{
-		State: providerreadiness.EffectiveStateHealthy, Executable: true,
-		Publishable: true, Advertisable: true,
 	}
 }
 

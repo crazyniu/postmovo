@@ -15,11 +15,8 @@ it('offers each network with its account kinds and signs in on choice', async ()
 	];
 	render(ConnectGrid<Network>, {
 		providers,
-		key: (provider) => provider.platform,
-		testId: (provider) => provider.platform,
 		title: (provider) => provider.name,
 		enabled: (provider) => provider.ready,
-		connecting: () => false,
 		note: (provider) => (provider.ready ? '' : 'Waiting for setup'),
 		onselect
 	});

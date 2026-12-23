@@ -105,7 +105,6 @@ export function privateServerSettings(root) {
     "OPENPOST_ENCRYPTION_KEY_ID",
     "OPENPOST_ENCRYPTION_PREVIOUS_KEYS",
     "OPENPOST_MEDIA_SIGNING_KEY",
-    "OPENPOST_PROXY_AUTH_SECRET",
   ]) {
     settings[key] = "";
     settings[`${key}_FILE`] = "";

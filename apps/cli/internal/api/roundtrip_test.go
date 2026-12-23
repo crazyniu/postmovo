@@ -390,8 +390,7 @@ func TestSocialAccountJSONProjectionMatchesOpenAPI(t *testing.T) {
 		"capability_checked_at": "2026-07-04T21:00:00Z",
 		"fediverse_software": "mastodon",
 		"grant_destination_count": 1,
-		"shared_grant": false,
-		"provider_installation_id": "inst_1"
+		"shared_grant": false
 	}`
 	var acc SocialAccount
 	assertFaithfulProjection(t, "AccountResponse", fixture, &acc)

@@ -11,7 +11,6 @@ import (
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/openpost/backend/internal/api/middleware"
 	"github.com/openpost/backend/internal/capabilities"
-	"github.com/openpost/backend/internal/connectors"
 	"github.com/openpost/backend/internal/idempotency"
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/platform"
@@ -58,7 +57,6 @@ type PublicationHandler struct {
 	tokenSource            AccessTokenSource
 	publicMedia            *publicurl.MediaVerifier
 	readiness              *providerreadiness.Service
-	connectors             *connectors.Registry
 	textCards              *publicationcards.Service
 	// beforeQueueTransaction is a deterministic concurrency seam for tests.
 	// Production constructors leave it nil.
@@ -79,10 +77,6 @@ func (h *PublicationHandler) SetProvider(name string, adapter platform.Adapter) 
 		h.providers = map[string]platform.Adapter{}
 	}
 	h.providers[name] = adapter
-}
-
-func (h *PublicationHandler) SetConnectorRegistry(registry *connectors.Registry) {
-	h.connectors = registry
 }
 
 func (h *PublicationHandler) SetPublicMediaVerifier(verifier *publicurl.MediaVerifier) {

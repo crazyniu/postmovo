@@ -601,7 +601,6 @@
 	"activity_report_reason": "이유",
 	"accounts_page_title": "계정 - PostMovo",
 	"accounts_load_failed": "연결된 계정을 불러오지 못했습니다",
-	"accounts_connector_connected": "커넥터 대상 {count}개가 연결되었습니다.",
 	"common_remove_from_openpost": "PostMovo에서 삭제",
 	"accounts_provider_planned": "곧 지원",
 	"accounts_provider_unavailable": "사용 불가",

@@ -438,8 +438,7 @@ type RefreshTokenInput struct {
 }
 
 // Publisher is the smallest provider seam required by the delivery service.
-// Operator-installed connectors implement this without pretending to own OAuth
-// or media upload flows that remain inside their connector process.
+// Zernio connections implement this without owning OAuth or media uploads.
 type Publisher interface {
 	Publish(ctx context.Context, credential, accountID string, req *PublishRequest) (PublishResult, error)
 }

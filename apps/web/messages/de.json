@@ -601,7 +601,6 @@
 	"activity_report_reason": "Grund",
 	"accounts_page_title": "Konten – PostMovo",
 	"accounts_load_failed": "Verbundene Konten konnten nicht geladen werden",
-	"accounts_connector_connected": "{count} Connector-Ziele verbunden.",
 	"common_remove_from_openpost": "Aus PostMovo entfernen",
 	"accounts_provider_planned": "Demnächst",
 	"accounts_provider_unavailable": "Nicht verfügbar",

@@ -12,10 +12,6 @@ import {
 
 export type ProviderEntry = ProviderInfo;
 
-export function isConnectorProvider(provider: ProviderEntry): boolean {
-	return provider.auth_mode === 'preconfigured' && Boolean(provider.installation_id);
-}
-
 function accountDisplayName(account: SocialAccount): string {
 	const displayName = formatSocialAccountName(
 		account.account_username,
@@ -61,11 +57,7 @@ function accountPlatformName(account: SocialAccount, entries: ProviderEntry[]): 
 	if (account.publishing_backend === 'zernio') return destinationPlatformName(account);
 	const softwareName = accountSoftwareName(account);
 	if (softwareName) return softwareName;
-	const provider = entries.find(
-		(entry) =>
-			(entry.installation_id && entry.installation_id === account.provider_installation_id) ||
-			(!entry.installation_id && entry.platform === account.platform)
-	);
+	const provider = entries.find((entry) => entry.platform === account.platform);
 	return provider ? providerTitle(provider) : getPlatformName(account.platform);
 }
 

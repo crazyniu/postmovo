@@ -205,8 +205,7 @@ it('keeps native Instagram sign-in first and all connection choices in view on a
 
 it.each([
 	{ platform: 'instagram', authMode: 'oauth', readiness: 'needs_configuration' },
-	{ platform: 'linkedin', authMode: 'oauth', readiness: 'disabled' },
-	{ platform: 'whatsapp', authMode: 'zernio', readiness: 'healthy' }
+	{ platform: 'linkedin', authMode: 'oauth', readiness: 'disabled' }
 ])('lets a member sign in to $platform through Zernio without key access', async (network) => {
 	const url = 'https://login.example/authorize';
 	const post = vi.spyOn(client, 'POST').mockResolvedValue({

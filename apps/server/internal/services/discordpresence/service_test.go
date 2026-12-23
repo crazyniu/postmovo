@@ -94,9 +94,3 @@ func TestRunSessionRestoresPresenceAfterGatewayReconnect(t *testing.T) {
 	require.Len(t, session.statuses, 2)
 	require.Equal(t, "your next post", session.statuses[1].Activities[0].Name)
 }
-
-func TestNewServiceRejectsInvalidStreamingURL(t *testing.T) {
-	_, err := NewService("bot-token", Options{StreamURL: "https://postmovo.com/live"})
-
-	require.ErrorContains(t, err, "Twitch or YouTube")
-}

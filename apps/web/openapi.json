@@ -1021,10 +1021,6 @@
 						"description": "Platform name",
 						"type": "string"
 					},
-					"provider_installation_id": {
-						"description": "Operator connector installation used by this account",
-						"type": "string"
-					},
 					"publishing_backend": {
 						"description": "Publishing backend when the account uses an external service.",
 						"type": "string"
@@ -1137,10 +1133,6 @@
 					},
 					"platform": {
 						"description": "Platform name",
-						"type": "string"
-					},
-					"provider_installation_id": {
-						"description": "Operator connector installation used by this account",
 						"type": "string"
 					},
 					"publishing_backend": {
@@ -3536,24 +3528,6 @@
 					}
 				},
 				"required": ["challenge_id", "code"],
-				"type": "object"
-			},
-			"ConnectConnectorInputBody": {
-				"additionalProperties": false,
-				"properties": {
-					"$schema": {
-						"description": "A URL to the JSON Schema for this object.",
-						"examples": ["https://example.com/api/v1/schemas/ConnectConnectorInputBody.json"],
-						"format": "uri",
-						"readOnly": true,
-						"type": "string"
-					},
-					"workspace_id": {
-						"description": "Workspace receiving the connected destinations",
-						"type": "string"
-					}
-				},
-				"required": ["workspace_id"],
 				"type": "object"
 			},
 			"ConnectCredentialsInputBody": {
@@ -7479,32 +7453,6 @@
 					}
 				},
 				"required": ["id", "provider_id", "organization_id", "domain", "created_at"],
-				"type": "object"
-			},
-			"ImportedPostResponse": {
-				"additionalProperties": false,
-				"properties": {
-					"external_id": {
-						"type": "string"
-					},
-					"external_url": {
-						"type": "string"
-					},
-					"id": {
-						"type": "string"
-					},
-					"published_at": {
-						"format": "date-time",
-						"type": "string"
-					},
-					"text": {
-						"type": "string"
-					},
-					"title": {
-						"type": "string"
-					}
-				},
-				"required": ["external_id", "id", "title", "text", "external_url", "published_at"],
 				"type": "object"
 			},
 			"InboxSummary": {
@@ -11699,58 +11647,6 @@
 				"required": ["status", "expires_in", "interval"],
 				"type": "object"
 			},
-			"PostImportOverviewResponse": {
-				"additionalProperties": false,
-				"properties": {
-					"$schema": {
-						"description": "A URL to the JSON Schema for this object.",
-						"examples": ["https://example.com/api/v1/schemas/PostImportOverviewResponse.json"],
-						"format": "uri",
-						"readOnly": true,
-						"type": "string"
-					},
-					"account_id": {
-						"type": "string"
-					},
-					"enabled": {
-						"type": "boolean"
-					},
-					"failure_message": {
-						"type": "string"
-					},
-					"last_success_at": {
-						"format": "date-time",
-						"type": "string"
-					},
-					"next_cursor": {
-						"type": "string"
-					},
-					"next_eligible_at": {
-						"format": "date-time",
-						"type": "string"
-					},
-					"platform": {
-						"type": "string"
-					},
-					"posts": {
-						"items": {
-							"$ref": "#/components/schemas/ImportedPostResponse"
-						},
-						"type": ["array", "null"]
-					},
-					"status": {
-						"type": "string"
-					},
-					"supported": {
-						"type": "boolean"
-					},
-					"unavailable_reason": {
-						"type": "string"
-					}
-				},
-				"required": ["account_id", "platform", "supported", "enabled", "status", "posts"],
-				"type": "object"
-			},
 			"PostOption": {
 				"additionalProperties": false,
 				"properties": {
@@ -12562,10 +12458,6 @@
 					},
 					"display_name": {
 						"description": "Human-readable provider name",
-						"type": "string"
-					},
-					"installation_id": {
-						"description": "Operator installation used for a custom connector",
 						"type": "string"
 					},
 					"instance_url": {
@@ -16064,28 +15956,6 @@
 					}
 				},
 				"required": ["workspace_id", "choices"],
-				"type": "object"
-			},
-			"SavePostImportsInputBody": {
-				"additionalProperties": false,
-				"properties": {
-					"$schema": {
-						"description": "A URL to the JSON Schema for this object.",
-						"examples": ["https://example.com/api/v1/schemas/SavePostImportsInputBody.json"],
-						"format": "uri",
-						"readOnly": true,
-						"type": "string"
-					},
-					"enabled": {
-						"description": "Whether native post imports are enabled",
-						"type": "boolean"
-					},
-					"workspace_id": {
-						"description": "Workspace ID",
-						"type": "string"
-					}
-				},
-				"required": ["workspace_id", "enabled"],
 				"type": "object"
 			},
 			"SavePublicationOptionInputBody": {
@@ -21631,127 +21501,6 @@
 				"tags": ["Accounts"]
 			}
 		},
-		"/accounts/connectors/{installation_id}/connections": {
-			"post": {
-				"operationId": "connect-operator-connector",
-				"parameters": [
-					{
-						"description": "Operator connector installation ID",
-						"in": "path",
-						"name": "installation_id",
-						"required": true,
-						"schema": {
-							"description": "Operator connector installation ID",
-							"type": "string"
-						}
-					}
-				],
-				"requestBody": {
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/ConnectConnectorInputBody"
-							}
-						}
-					},
-					"required": true
-				},
-				"responses": {
-					"200": {
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/AccountConnectionResponse"
-								}
-							}
-						},
-						"description": "OK"
-					},
-					"400": {
-						"content": {
-							"application/problem+json": {
-								"schema": {
-									"$ref": "#/components/schemas/ErrorModel"
-								}
-							}
-						},
-						"description": "Bad Request"
-					},
-					"403": {
-						"content": {
-							"application/problem+json": {
-								"schema": {
-									"$ref": "#/components/schemas/ErrorModel"
-								}
-							}
-						},
-						"description": "Forbidden"
-					},
-					"404": {
-						"content": {
-							"application/problem+json": {
-								"schema": {
-									"$ref": "#/components/schemas/ErrorModel"
-								}
-							}
-						},
-						"description": "Not Found"
-					},
-					"409": {
-						"content": {
-							"application/problem+json": {
-								"schema": {
-									"$ref": "#/components/schemas/ErrorModel"
-								}
-							}
-						},
-						"description": "Conflict"
-					},
-					"422": {
-						"content": {
-							"application/problem+json": {
-								"schema": {
-									"$ref": "#/components/schemas/ErrorModel"
-								}
-							}
-						},
-						"description": "Unprocessable Entity"
-					},
-					"500": {
-						"content": {
-							"application/problem+json": {
-								"schema": {
-									"$ref": "#/components/schemas/ErrorModel"
-								}
-							}
-						},
-						"description": "Internal Server Error"
-					},
-					"502": {
-						"content": {
-							"application/problem+json": {
-								"schema": {
-									"$ref": "#/components/schemas/ErrorModel"
-								}
-							}
-						},
-						"description": "Bad Gateway"
-					},
-					"503": {
-						"content": {
-							"application/problem+json": {
-								"schema": {
-									"$ref": "#/components/schemas/ErrorModel"
-								}
-							}
-						},
-						"description": "Service Unavailable"
-					}
-				},
-				"summary": "Connect destinations from an operator-installed connector",
-				"tags": ["Accounts"]
-			}
-		},
 		"/accounts/credentials": {
 			"post": {
 				"operationId": "connect-account-with-credentials",
@@ -22433,12 +22182,12 @@
 				"operationId": "list-account-providers",
 				"parameters": [
 					{
-						"description": "Workspace ID used to scope operator-installed connectors",
+						"description": "Workspace ID used to add the publishing connections of that workspace",
 						"explode": false,
 						"in": "query",
 						"name": "workspace_id",
 						"schema": {
-							"description": "Workspace ID used to scope operator-installed connectors",
+							"description": "Workspace ID used to add the publishing connections of that workspace",
 							"type": "string"
 						}
 					}
@@ -23930,221 +23679,6 @@
 						}
 					]
 				}
-			}
-		},
-		"/accounts/{account_id}/post-imports": {
-			"get": {
-				"operationId": "read-post-imports",
-				"parameters": [
-					{
-						"description": "Connected account ID",
-						"in": "path",
-						"name": "account_id",
-						"required": true,
-						"schema": {
-							"description": "Connected account ID",
-							"type": "string"
-						}
-					},
-					{
-						"description": "Workspace ID",
-						"explode": false,
-						"in": "query",
-						"name": "workspace_id",
-						"required": true,
-						"schema": {
-							"description": "Workspace ID",
-							"type": "string"
-						}
-					},
-					{
-						"description": "Opaque cursor for older imported posts",
-						"explode": false,
-						"in": "query",
-						"name": "cursor",
-						"schema": {
-							"description": "Opaque cursor for older imported posts",
-							"type": "string"
-						}
-					},
-					{
-						"description": "Imported posts per page",
-						"explode": false,
-						"in": "query",
-						"name": "limit",
-						"schema": {
-							"default": 50,
-							"description": "Imported posts per page",
-							"format": "int64",
-							"maximum": 100,
-							"minimum": 1,
-							"type": "integer"
-						}
-					}
-				],
-				"responses": {
-					"200": {
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/PostImportOverviewResponse"
-								}
-							}
-						},
-						"description": "OK"
-					},
-					"400": {
-						"content": {
-							"application/problem+json": {
-								"schema": {
-									"$ref": "#/components/schemas/ErrorModel"
-								}
-							}
-						},
-						"description": "Bad Request"
-					},
-					"403": {
-						"content": {
-							"application/problem+json": {
-								"schema": {
-									"$ref": "#/components/schemas/ErrorModel"
-								}
-							}
-						},
-						"description": "Forbidden"
-					},
-					"404": {
-						"content": {
-							"application/problem+json": {
-								"schema": {
-									"$ref": "#/components/schemas/ErrorModel"
-								}
-							}
-						},
-						"description": "Not Found"
-					},
-					"422": {
-						"content": {
-							"application/problem+json": {
-								"schema": {
-									"$ref": "#/components/schemas/ErrorModel"
-								}
-							}
-						},
-						"description": "Unprocessable Entity"
-					},
-					"500": {
-						"content": {
-							"application/problem+json": {
-								"schema": {
-									"$ref": "#/components/schemas/ErrorModel"
-								}
-							}
-						},
-						"description": "Internal Server Error"
-					}
-				},
-				"summary": "Read a connected account's native post imports",
-				"tags": ["Accounts"]
-			},
-			"put": {
-				"operationId": "save-post-imports",
-				"parameters": [
-					{
-						"description": "Connected account ID",
-						"in": "path",
-						"name": "account_id",
-						"required": true,
-						"schema": {
-							"description": "Connected account ID",
-							"type": "string"
-						}
-					}
-				],
-				"requestBody": {
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/SavePostImportsInputBody"
-							}
-						}
-					},
-					"required": true
-				},
-				"responses": {
-					"200": {
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/PostImportOverviewResponse"
-								}
-							}
-						},
-						"description": "OK"
-					},
-					"400": {
-						"content": {
-							"application/problem+json": {
-								"schema": {
-									"$ref": "#/components/schemas/ErrorModel"
-								}
-							}
-						},
-						"description": "Bad Request"
-					},
-					"403": {
-						"content": {
-							"application/problem+json": {
-								"schema": {
-									"$ref": "#/components/schemas/ErrorModel"
-								}
-							}
-						},
-						"description": "Forbidden"
-					},
-					"404": {
-						"content": {
-							"application/problem+json": {
-								"schema": {
-									"$ref": "#/components/schemas/ErrorModel"
-								}
-							}
-						},
-						"description": "Not Found"
-					},
-					"409": {
-						"content": {
-							"application/problem+json": {
-								"schema": {
-									"$ref": "#/components/schemas/ErrorModel"
-								}
-							}
-						},
-						"description": "Conflict"
-					},
-					"422": {
-						"content": {
-							"application/problem+json": {
-								"schema": {
-									"$ref": "#/components/schemas/ErrorModel"
-								}
-							}
-						},
-						"description": "Unprocessable Entity"
-					},
-					"500": {
-						"content": {
-							"application/problem+json": {
-								"schema": {
-									"$ref": "#/components/schemas/ErrorModel"
-								}
-							}
-						},
-						"description": "Internal Server Error"
-					}
-				},
-				"summary": "Opt a connected account into or out of native post imports",
-				"tags": ["Accounts"]
 			}
 		},
 		"/accounts/{account_id}/publishing-options/{source}": {

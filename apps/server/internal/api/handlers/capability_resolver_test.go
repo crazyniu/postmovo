@@ -25,8 +25,7 @@ func TestZernioCustomSourcesResolveAsOneJoinedDestination(t *testing.T) {
 	}
 	segments, err := handler.resolveAccountSegments(t.Context(), "workspace", input, nil, []models.SocialAccount{account})
 	require.NoError(t, err)
-	entry, err := handler.resolveAccountEntry(t.Context(), input, segments[account.ID], account, nil)
-	require.NoError(t, err)
+	entry := handler.resolveAccountEntry(t.Context(), input, segments[account.ID], account, nil)
 	require.True(t, entry.Compatible, "%+v", entry.Issues)
 	require.Equal(t, "join", entry.SegmentStrategy)
 }
