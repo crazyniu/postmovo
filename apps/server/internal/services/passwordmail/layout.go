@@ -9,7 +9,7 @@ const (
 	mailFont      = `font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif`
 	mailInk       = "#1c1917"
 	mailQuiet     = "#6b6560"
-	mailAccent    = "#c2410c"
+	mailAccent    = "#612bd3"
 	mailAccentInk = "#ffffff"
 )
 

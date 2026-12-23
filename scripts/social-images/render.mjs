@@ -1,4 +1,4 @@
-import { createCanvas, GlobalFonts, loadImage } from "@napi-rs/canvas";
+import { createCanvas, GlobalFonts, loadImage, Path2D } from "@napi-rs/canvas";
 import lucide from "@iconify-json/lucide/icons.json" with { type: "json" };
 import { existsSync } from "node:fs";
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
@@ -14,6 +14,11 @@ import {
   isHiddenDocsRoute,
   postmovoDocsText,
 } from "../../packages/social-images/src/postmovo-docs.js";
+import { postmovoAgents } from "../../packages/social-images/src/postmovo-site.js";
+import {
+  POSTMOVO_PURPLE_ON_DARK,
+  postmovoWordmark,
+} from "../../packages/ui/src/lib/postmovo-wordmark.ts";
 
 export const SOCIAL_IMAGE_WIDTH = 1200;
 export const SOCIAL_IMAGE_HEIGHT = 630;
@@ -24,11 +29,13 @@ const defaultOutputDirectories = {
   marketing: join(root, "apps/marketing/static/og"),
   docs: join(root, "apps/docs/public/og"),
 };
+// PostMovo: the site's own dark page and its violet, blue and magenta panels.
 const palettes = {
-  mint: { paper: "#e0efcf", ink: "#263e2c", dark: "#2c3c30", light: "#e0efcf" },
-  blue: { paper: "#d5eaf4", ink: "#293e53", dark: "#293c4a", light: "#d5eaf4" },
-  lilac: { paper: "#e8ddf3", ink: "#463652", dark: "#3d3048", light: "#e8ddf3" },
+  mint: ["#5a0c86", "#8e15b8", "#b81fd0"],
+  blue: ["#1c22c9", "#2a35e4", "#4a2fe0"],
+  lilac: ["#3c0c9e", "#6a16d1", "#8f1fe0"],
 };
+const panel = { x: 756, y: 28, width: 416, height: 574, radius: 28 };
 const providerColors = {
   bluesky: "#1185fe",
   discord: "#5865f2",
@@ -90,20 +97,33 @@ function setFont(context, size, weight = 600, family = "Geist") {
 }
 
 function providerSlug(entry) {
-  return entry.path.match(/^\/self-hosting\/integrations\/([^/]+)$/)?.[1];
+  return entry.platform ?? entry.path.match(/^\/self-hosting\/integrations\/([^/]+)$/)?.[1];
 }
 
 function logoPath(entry) {
-  const slug = providerSlug(entry);
-  if (!slug) return undefined;
+  // PostMovo: an AI assistant's page shows that assistant's mark.
+  const agent = postmovoAgents.find(({ slug }) => entry.path === `/agents/${slug}`);
+  const slug = agent ? undefined : providerSlug(entry);
   for (const extension of ["svg", "png"]) {
-    const path = join(root, `assets/logos/${slug}.${extension}`);
-    if (existsSync(path)) return path;
+    const path = agent
+      ? join(root, `assets/marketing/postmovo/clients/${agent.icon}.${extension}`)
+      : slug && join(root, `assets/logos/${slug}.${extension}`);
+    if (path && existsSync(path)) return path;
   }
 }
 
 // Specific operations precede broad topics so tool previews describe their actual job.
 const topicRules = [
+  [/^\/features\/publish/, "calendar-days", "lilac"],
+  [/^\/features\/create/, "lightbulb", "mint"],
+  [/^\/features\/community/, "message-circle", "blue"],
+  [/^\/features\/insights/, "chart-no-axes-combined", "lilac"],
+  [/^\/features\/collaborate/, "users", "blue"],
+  [/^\/channels$/, "share-2", "mint"],
+  [/^\/channels\/googlebusiness/, "store", "blue"],
+  [/^\/agents$/, "bot", "lilac"],
+  [/^\/news/, "newspaper", "blue"],
+  [/^\/contact/, "mail", "lilac"],
   [/color-picker/, "pipette", "lilac"],
   [/paste-image/, "clipboard-paste", "blue"],
   [/remove-background|background-remover/, "scan-line", "mint"],
@@ -164,7 +184,7 @@ function wrapText(context, text, maxWidth) {
 
 function fitTitle(context, title) {
   for (let size = 88; size >= 40; size -= 2) {
-    setFont(context, size);
+    setFont(context, size, 600, "Manrope");
     const lines = wrapText(context, title, 640);
     if (lines.length <= 3 && lines.every((line) => context.measureText(line).width <= 640)) {
       return { size, lines };
@@ -191,20 +211,25 @@ function drawContained(context, image, x, y, size) {
   context.drawImage(image, x + (size - width) / 2, y + (size - height) / 2, width, height);
 }
 
-async function drawSubject(context, entry, icon, ink) {
+async function drawSubject(context, entry, icon) {
   const path = logoPath(entry);
-  if (path) {
-    // Provider assets keep their authored colors on a light panel in both families.
+  const size = 232;
+  const x = panel.x + (panel.width - size) / 2;
+  const y = panel.y + (panel.height - size) / 2;
+  context.fillStyle = path ? "#ffffff" : "rgba(255, 255, 255, 0.12)";
+  context.beginPath();
+  context.roundRect(x, y, size, size, 56);
+  context.fill();
+  // Provider assets keep their authored colors on a white tile.
+  if (path)
     drawContained(
       context,
       await cachedImage(path, providerColors[providerSlug(entry)]),
-      832,
-      179,
-      304,
+      x + 46,
+      y + 46,
+      size - 92,
     );
-    return;
-  }
-  await drawIcon(context, icon, ink, 832, 179, 304);
+  else await drawIcon(context, icon, "#ffffff", x + 52, y + 52, size - 104);
 }
 
 // PostMovo: the home card shows the networks one post goes to.
@@ -227,8 +252,8 @@ async function drawNetworks(context) {
   const tile = 96;
   const gap = 24;
   for (const [index, network] of homeNetworks.entries()) {
-    const x = 816 + (index % 3) * (tile + gap);
-    const y = 87 + Math.floor(index / 3) * (tile + gap);
+    const x = panel.x + 40 + (index % 3) * (tile + gap);
+    const y = panel.y + 59 + Math.floor(index / 3) * (tile + gap);
     context.fillStyle = "#ffffff";
     context.beginPath();
     context.roundRect(x, y, tile, tile, 22);
@@ -241,45 +266,53 @@ async function drawNetworks(context) {
   }
 }
 
-async function drawBrand(context, { docs = false } = {}) {
-  const y = 56;
-  // PostMovo: the tile as a PNG. `logo.svg` embeds its picture, which canvas does not draw.
+async function drawBrand(context) {
+  const y = 60;
   const mark = await cachedImage(join(root, "assets/brand/postmovo-mark.png"));
-  context.drawImage(mark, 64, y, 40, 40);
-  context.fillStyle = docs ? "#f6f1eb" : "#302b28";
-  setFont(context, 30, 600, "Manrope");
-  context.fillText("PostMovo", 120, y + 31);
+  context.drawImage(mark, 64, y, 48, 48);
+  context.save();
+  context.translate(128, y + 36);
+  context.scale(0.25, 0.25);
+  context.fillStyle = "#ffffff";
+  context.fill(new Path2D(postmovoWordmark.post));
+  context.fillStyle = POSTMOVO_PURPLE_ON_DARK;
+  context.fill(new Path2D(postmovoWordmark.movo));
+  context.restore();
 }
 
 async function renderSocialCard(entry) {
   loadFonts();
   const canvas = createCanvas(SOCIAL_IMAGE_WIDTH, SOCIAL_IMAGE_HEIGHT);
   const context = canvas.getContext("2d");
-  const docs = entry.kind === "docs";
-  const home = entry.kind === "home";
   const { icon, palette } = topicForEntry(entry);
-  const provider = logoPath(entry);
-  const ink = docs ? "#f6f1eb" : "#302b28";
-  const subjectInk = docs && !provider ? palette.light : palette.ink;
-  context.fillStyle = docs ? "#191512" : "#fbfaf7";
+  context.fillStyle = "#0e0e0e";
   context.fillRect(0, 0, SOCIAL_IMAGE_WIDTH, SOCIAL_IMAGE_HEIGHT);
-  context.fillStyle = home ? "#ffe1d6" : docs && !provider ? palette.dark : palette.paper;
-  context.fillRect(768, 0, 432, SOCIAL_IMAGE_HEIGHT);
+  const gradient = context.createLinearGradient(
+    panel.x,
+    panel.y,
+    panel.x + panel.width,
+    panel.y + panel.height,
+  );
+  for (const [index, color] of palette.entries()) gradient.addColorStop(index / 2, color);
+  context.fillStyle = gradient;
+  context.beginPath();
+  context.roundRect(panel.x, panel.y, panel.width, panel.height, panel.radius);
+  context.fill();
 
-  await drawBrand(context, { docs });
-  context.fillStyle = ink;
-  const title = entry.socialTitle;
-  const { size, lines } = fitTitle(context, title);
-  const lineHeight = size * 1.06;
-  const firstBaseline = 320 - ((lines.length - 1) * lineHeight) / 2 + size * 0.35;
+  await drawBrand(context);
+  context.fillStyle = "#ffffff";
+  const { size, lines } = fitTitle(context, entry.socialTitle);
+  const lineHeight = size * 1.1;
+  const firstBaseline = 326 - ((lines.length - 1) * lineHeight) / 2 + size * 0.35;
   lines.forEach((line, index) => context.fillText(line, 64, firstBaseline + index * lineHeight));
 
   setFont(context, 26, 400);
-  context.fillStyle = docs ? "#c6bbb3" : "#655b55";
-  const label = docs ? `Docs / ${entry.sectionLabel || "Documentation"}` : entry.label;
+  context.fillStyle = "#b3b3b3";
+  const label =
+    entry.kind === "docs" ? `Docs / ${entry.sectionLabel || "Documentation"}` : entry.label;
   context.fillText(label === "Docs / Documentation" ? "Documentation" : label, 64, 566);
-  if (home) await drawNetworks(context);
-  else await drawSubject(context, entry, icon, subjectInk);
+  if (entry.kind === "home") await drawNetworks(context);
+  else await drawSubject(context, entry, icon);
   return canvas.toBuffer("image/png");
 }
 
