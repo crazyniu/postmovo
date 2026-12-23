@@ -1,6 +1,6 @@
 ---
 title: Write different text per channel
-description: "Give each channel of a PostMovo post its own text, such as Discord Markdown and a plain Telegram message, by replacing its renditions."
+description: "Give each channel of a PostMovo post its own text, such as Discord Markdown and a plain Mastodon post, by replacing its renditions."
 icon: Columns2
 ---
 
@@ -23,7 +23,7 @@ curl https://app.postmovo.com/api/v1/publications/pub_.../renditions \
         "body": "**Version 2.4 is out.** Imports now check every row."
       },
       {
-        "social_account_id": "acc_telegram",
+        "social_account_id": "acc_mastodon",
         "body": "Version 2.4 is out. Imports now check every row before saving."
       }
     ]
@@ -49,7 +49,7 @@ const response = await fetch("https://app.postmovo.com/api/v1/publications/pub_.
         body: "**Version 2.4 is out.** Imports now check every row.",
       },
       {
-        social_account_id: "acc_telegram",
+        social_account_id: "acc_mastodon",
         body: "Version 2.4 is out. Imports now check every row before saving.",
       },
     ],
@@ -76,7 +76,7 @@ response = requests.put(
                 "body": "**Version 2.4 is out.** Imports now check every row."
             },
             {
-                "social_account_id": "acc_telegram",
+                "social_account_id": "acc_mastodon",
                 "body": "Version 2.4 is out. Imports now check every row before saving."
             }
         ]
@@ -102,7 +102,7 @@ Response (trimmed):
       "body": "**Version 2.4 is out.** Imports now check every row."
     },
     {
-      "social_account_id": "acc_telegram",
+      "social_account_id": "acc_mastodon",
       "body": "Version 2.4 is out. Imports now check every row before saving."
     }
   ]

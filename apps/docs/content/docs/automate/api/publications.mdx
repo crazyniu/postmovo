@@ -29,7 +29,7 @@ curl https://app.postmovo.com/api/v1/publications \
     "title": "Version 2.4",
     "content_profile": "short_text",
     "source_text": "Version 2.4 is out. Imports now check every row before saving.",
-    "social_account_ids": ["acc_discord", "acc_telegram"]
+    "social_account_ids": ["acc_discord", "acc_mastodon"]
   }'
 ```
 
@@ -42,7 +42,7 @@ const draft = await openpost.posts.create({
   title: "Version 2.4",
   content_profile: "short_text",
   source_text: "Version 2.4 is out. Imports now check every row before saving.",
-  social_account_ids: ["acc_discord", "acc_telegram"],
+  social_account_ids: ["acc_discord", "acc_mastodon"],
 });
 ```
 
@@ -140,7 +140,7 @@ curl https://app.postmovo.com/api/v1/publications/pub_.../renditions \
     "expected_revision": 1,
     "renditions": [
       { "social_account_id": "acc_discord", "body": "**Version 2.4 is out.** Imports now check every row." },
-      { "social_account_id": "acc_telegram", "body": "Version 2.4 is out. Imports now check every row before saving." }
+      { "social_account_id": "acc_mastodon", "body": "Version 2.4 is out. Imports now check every row before saving." }
     ]
   }'
 ```

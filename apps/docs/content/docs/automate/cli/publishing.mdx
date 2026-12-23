@@ -1,6 +1,6 @@
 ---
 title: Schedule social posts from the terminal
-description: Create a draft with the openpost command, attach an image or a video, check it and schedule it for an exact time on YouTube, Discord or Telegram.
+description: Create a draft with the openpost command, attach an image or a video, check it and schedule it for an exact time on YouTube, Discord or Mastodon.
 icon: Send
 ---
 
@@ -11,7 +11,7 @@ icon: Send
 
 </BeforeYouStart>
 
-`post create` handles every format, from plain text to video. Creating a post never publishes it. The examples use Discord, Telegram and YouTube; [see which networks are open today](/guides/accounts).
+`post create` handles every format, from plain text to video. Creating a post never publishes it. The examples use Discord, Mastodon and YouTube; [see which networks are open today](/guides/accounts).
 
 ## Create a text post
 
@@ -21,7 +21,7 @@ icon: Send
 ```sh
 openpost post create \
   --content "Version 2.4 is out. Imports now check every row before saving." \
-  --accounts discord,telegram
+  --accounts discord,mastodon
 ```
 
 `--accounts` takes account IDs, short names or network names, separated by commas. Leave it out to save a draft with no channels.
@@ -72,7 +72,7 @@ To create and schedule in one command, add `--schedule` with a time to `post cre
 ```sh
 openpost post create \
   --content-profile image_post \
-  --accounts telegram \
+  --accounts mastodon \
   --content "The new import screen." \
   --media ./cover.png \
   --media-alt "Import screen with the completed file list"
