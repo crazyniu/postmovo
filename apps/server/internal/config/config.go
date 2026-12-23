@@ -403,7 +403,7 @@ func Load() *Config {
 		// Mastodon's OOB flow uses a special URI scheme rather than a
 		// real callback URL, so we don't derive from FrontendURL here.
 		// Operators who need a real URL can still override via env.
-		MastodonRedirectURI: getEnvDefault("MASTODON_REDIRECT_URI", "urn:ietf:wg:oauth:2.0:oob"),
+		MastodonRedirectURI: getEnvWithFallbacks("OPENPOST_MASTODON_REDIRECT_URI", "urn:ietf:wg:oauth:2.0:oob", "MASTODON_REDIRECT_URI"),
 
 		LinkedInClientID:              getEnvWithFallbacks("LINKEDIN_CLIENT_ID", ""),
 		LinkedInClientSecret:          getEnvWithFallbacks("LINKEDIN_CLIENT_SECRET", ""),

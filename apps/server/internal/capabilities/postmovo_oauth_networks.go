@@ -39,8 +39,10 @@ func twitchSettings() []SettingDefinition {
 }
 
 func dribbbleSettings() []SettingDefinition {
+	title := articleTitleSetting("Title")
+	title.Constraints = SettingConstraint{MaxLength: providerlimits.DribbbleMaxTitle}
 	return []SettingDefinition{
-		articleTitleSetting("Title"),
+		title,
 		{Key: "tags", Label: "Tags", Type: "tags", Constraints: SettingConstraint{MaxItems: providerlimits.DribbbleMaxTags}},
 		{Key: "low_profile", Label: "Low profile", Type: "boolean", Help: "Keeps the shot out of your followers' feeds."},
 	}

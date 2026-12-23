@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"log"
 	"net/http"
 	"net/url"
 	"regexp"
@@ -328,6 +329,31 @@ func (s *Service) resumeDefiniteFailure(
 	return s.sendPrepared(ctx, next, send)
 }
 
+// keepLateExternalURL adds the live link an adapter knows only after it has
+// checkpointed the accepted write. The post is live either way, so a failure
+// here never turns the write into an error.
+func (s *Service) keepLateExternalURL(ctx context.Context, attempt *models.ProviderWriteAttempt, externalURL string) {
+	externalURL = safeExternalURL(externalURL)
+	if attempt.ExternalURL != "" || externalURL == "" {
+		return
+	}
+	attempt.ExternalURL = externalURL
+	durableCtx, cancel := durableContext(ctx)
+	defer cancel()
+	err := s.db.RunInTx(durableCtx, &sql.TxOptions{}, func(txCtx context.Context, tx bun.Tx) error {
+		if _, err := tx.NewUpdate().Model((*models.ProviderWriteAttempt)(nil)).
+			Set("external_url = ?", externalURL).
+			Where("id = ? AND status = ? AND external_url = ''", attempt.ID, StatusAccepted).
+			Exec(txCtx); err != nil {
+			return err
+		}
+		return s.syncDeliveryTx(txCtx, tx, attempt.ID, false)
+	})
+	if err != nil {
+		log.Printf("provider write %s: keep the live link: %v", attempt.ID, err)
+	}
+}
+
 //nolint:gocyclo // Every provider outcome remains visible in this durable state-machine boundary.
 func (s *Service) sendPrepared(ctx context.Context, attempt *models.ProviderWriteAttempt, send SendFunc) (platform.PublishResult, error) {
 	control := &Control{service: s, attempt: attempt, ctx: ctx}
@@ -337,6 +363,9 @@ func (s *Service) sendPrepared(ctx context.Context, attempt *models.ProviderWrit
 		return platform.PublishResult{}, loadErr
 	}
 	if current.Status == StatusAccepted {
+		if sendErr == nil {
+			s.keepLateExternalURL(ctx, current, result.ExternalURL)
+		}
 		return resultFromAttempt(current), nil
 	}
 	if !control.entered && (errors.Is(sendErr, ErrWriteInProgress) || current.Status == StatusSending || current.Status == StatusAmbiguous) {

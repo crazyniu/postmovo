@@ -2852,7 +2852,11 @@ func validateMediaItem(capability Capability, item MediaItem) []ValidationIssue 
 		issues = append(issues, ValidationIssue{Severity: "error", Code: "media_duration", Message: fmt.Sprintf("Video must be %d seconds or less", capability.Media.MaxDurationSeconds), Provider: capability.Provider, Profile: capability.Profile, MediaID: item.ID})
 	}
 	if len(capability.Media.AspectRatios) > 0 && item.Width > 0 && item.Height > 0 && !ratioAllowed(item.Width, item.Height, capability.Media.AspectRatios) {
-		issues = append(issues, ValidationIssue{Severity: "warning", Code: "media_aspect", Message: "Media should be vertical or square for this profile", Provider: capability.Provider, Profile: capability.Profile, MediaID: item.ID})
+		severity := "warning"
+		if capability.Provider == ProviderDribbble {
+			severity = "error" // Dribbble refuses other shapes.
+		}
+		issues = append(issues, ValidationIssue{Severity: severity, Code: "media_aspect", Message: fmt.Sprintf("Use this aspect ratio: %s", strings.Join(capability.Media.AspectRatios, ", ")), Provider: capability.Provider, Profile: capability.Profile, MediaID: item.ID})
 	}
 	if strings.HasPrefix(item.MimeType, "video/") && videoAspectRatioConstrained(capability.Media) {
 		switch {
@@ -2942,19 +2946,8 @@ func mimeAllowed(mimeType string, allowed []string) bool {
 func ratioAllowed(width, height int, ratios []string) bool {
 	actual := float64(width) / float64(height)
 	for _, ratio := range ratios {
-		switch ratio {
-		case "9:16":
-			if math.Abs(actual-(9.0/16.0)) < 0.08 {
-				return true
-			}
-		case "1:1":
-			if math.Abs(actual-1) < 0.08 {
-				return true
-			}
-		case "16:9":
-			if math.Abs(actual-(16.0/9.0)) < 0.08 {
-				return true
-			}
+		if wanted, ok := parseAspectRatio(ratio); ok && math.Abs(actual-wanted) < 0.08 {
+			return true
 		}
 	}
 	return false

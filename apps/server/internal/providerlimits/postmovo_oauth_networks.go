@@ -17,6 +17,9 @@ const (
 	KickTextBytes = 2048
 	// Dribbble: developer.dribbble.com/v2/shots/. The description has no
 	// documented limit; this is PostMovo's own bound.
+	// DribbbleMaxTitle isn't documented; the API answers "is too long (maximum
+	// is 64 characters)". Checked 2026-12-23.
+	DribbbleMaxTitle      = 64
 	DribbbleMaxTags       = 12
 	DribbbleMaxImageBytes = 8 * 1024 * 1024
 	DribbbleTextLimit     = 10000

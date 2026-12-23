@@ -209,7 +209,7 @@ The backend exposes this registry through the instance-admin API and **Settings 
 
 | Variable                | Required | Default                     | Description                                                                                                                                       |
 | ----------------------- | -------: | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MASTODON_REDIRECT_URI` |       No | `urn:ietf:wg:oauth:2.0:oob` | Mastodon redirect URI. The default uses the OOB flow and does not need a public callback URL.                                                     |
+| `MASTODON_REDIRECT_URI` |       No | `urn:ietf:wg:oauth:2.0:oob` | Mastodon redirect URI. The default shows a code to paste. Set the Mastodon callback URL to skip it. `OPENPOST_MASTODON_REDIRECT_URI` works too.   |
 | `MASTODON_SERVERS`      |       No | `[]`                        | JSON array of operator-pinned Mastodon apps and instance URLs. Leave empty when relying on custom instance registration from the Accounts screen. |
 
 ## LinkedIn

@@ -78,6 +78,6 @@ Grow is an optional feature per connected Mastodon account. It starts off for a 
 
 ## Notes
 
-- The current backend config default for `MASTODON_REDIRECT_URI` is `urn:ietf:wg:oauth:2.0:oob`.
+- The current backend config default for `MASTODON_REDIRECT_URI` is `urn:ietf:wg:oauth:2.0:oob`, which shows people a code to paste. Set it, or `OPENPOST_MASTODON_REDIRECT_URI`, to `https://your-domain.com/api/v1/accounts/mastodon/callback` to bring them back by themselves. Servers registered before the change are registered again.
 - OpenPost may show the config `name` in the UI, but the persisted provider identity is the full `instance_url`.
 - The stored `instance_url` needs to stay consistent with the configured provider entry.

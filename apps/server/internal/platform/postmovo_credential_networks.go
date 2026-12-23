@@ -11,6 +11,8 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+
+	"github.com/openpost/backend/internal/textutil"
 )
 
 // CredentialField is one value a connect form asks for.
@@ -101,13 +103,27 @@ func credentialRequestError(err error, rejected string) error {
 }
 
 // articleTitle is the title an article network publishes: the one written for
-// the network, else the first line of the text.
+// the network, else the post's title, else the first line of the text.
 func articleTitle(req *PublishRequest) string {
-	if title := communityTitle(req.Title, req.Settings); title != "" {
+	if title := textutil.FirstNonEmpty(settingString(req.Settings, CommunitySettingTitle), req.Title); title != "" {
 		return title
 	}
 	first, _, _ := strings.Cut(strings.TrimSpace(req.Content), "\n")
 	return strings.TrimSpace(strings.TrimLeft(first, "# "))
+}
+
+// optionalTitle is the title of a post that may go out without one: the one
+// written for the network, else the post's own title. A title PostMovo took
+// from the text is left out, or the post would open with the same line twice.
+func optionalTitle(req *PublishRequest) string {
+	if title := settingString(req.Settings, CommunitySettingTitle); title != "" {
+		return title
+	}
+	title := strings.TrimSpace(req.Title)
+	if strings.HasPrefix(strings.TrimSpace(req.Content), strings.TrimRight(title, "….")) {
+		return ""
+	}
+	return title
 }
 
 // tagList reads the tags setting, stored as a list or as separated text.

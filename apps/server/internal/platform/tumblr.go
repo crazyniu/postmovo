@@ -165,7 +165,7 @@ func tumblrPost(req *PublishRequest, media []UploadMediaRequest) (map[string]any
 		}
 		content = append(content, tumblrMediaBlock(index, item, alt))
 	}
-	if title := communityTitle(req.Title, req.Settings); title != "" {
+	if title := optionalTitle(req); title != "" {
 		content = append(content, map[string]any{"type": "text", "subtype": "heading1", "text": title})
 	}
 	content = append(content, tumblrTextBlocks(req.Content)...)

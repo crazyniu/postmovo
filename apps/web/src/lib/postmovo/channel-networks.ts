@@ -21,8 +21,8 @@ const bufferNetworks = new Set([
 // nowhere, so customers never see either.
 const adminNetworks = new Set(['slack', 'devnull']);
 
-// Open to every customer beside Buffer's networks. Tumblr, Twitch, Kick and
-// Dribbble join the count once PostMovo's apps there are registered.
+// Open to every customer beside Buffer's networks. Twitch joins the count once
+// PostMovo's app there is registered.
 const furtherNetworks = [
 	'pixelfed',
 	'peertube',
@@ -33,7 +33,10 @@ const furtherNetworks = [
 	'hashnode',
 	'nostr',
 	'listmonk',
-	'whop'
+	'whop',
+	'tumblr',
+	'kick',
+	'dribbble'
 ];
 
 /** How many networks PostMovo offers, for copy that names the number. */

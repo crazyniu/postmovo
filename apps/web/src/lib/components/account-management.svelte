@@ -2187,15 +2187,18 @@
 	onSubmit={connectCustomCompat}
 	onErrorDismiss={() => (compatError = '')}
 >
+	<!-- PostMovo: no code to paste when the server sends people back by itself. -->
 	{#snippet actions()}
-		<Button
-			variant="ghost"
-			type="button"
-			class="sm:order-first sm:me-auto"
-			onclick={openCompatCode}
-		>
-			{m.accounts_use_code()}
-		</Button>
+		{#if !compatProvidersFor(compatModalProvider).some(usesRedirectOAuth)}
+			<Button
+				variant="ghost"
+				type="button"
+				class="sm:order-first sm:me-auto"
+				onclick={openCompatCode}
+			>
+				{m.accounts_use_code()}
+			</Button>
+		{/if}
 	{/snippet}
 </CredentialConnectDialog>
 
@@ -2219,6 +2222,7 @@
 	bind:open={blueskyModalOpen}
 	title={m.accounts_connect_bluesky()}
 	description={m.accounts_bluesky_description()}
+	descriptionHref="https://bsky.app/settings/app-passwords"
 	fields={[
 		{
 			id: 'bluesky-handle',

@@ -46,7 +46,7 @@
     reddit: CommunityPage,
     lemmy: CommunityPage,
     piefed: CommunityPage,
-  } satisfies Record<PreviewPlatform, Component<PageShellProps>>;
+  } as Partial<Record<PreviewPlatform, Component<PageShellProps>>>;
 
   interface Props {
     model: PreviewModel;

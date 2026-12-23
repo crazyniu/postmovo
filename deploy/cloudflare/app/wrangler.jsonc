@@ -7,7 +7,7 @@
   "preview_urls": false,
   "routes": [
     { "pattern": "app.postmovo.com/*", "zone_name": "postmovo.com" },
-    { "pattern": "go.postmovo.com/*", "zone_name": "postmovo.com" }
+    { "pattern": "go.postmovo.com/*", "zone_name": "postmovo.com" },
   ],
   // Cloudflare answers for the web app's own files near the visitor. Everything else, including a
   // file of the previous version during a rollout, goes to the Worker and the container.
@@ -25,8 +25,8 @@
       // The second slot lets a rollout start the new container before the old one is gone.
       "max_instances": 2,
       // Next to the database (Supabase us-east-1) and the R2 bucket.
-      "constraints": { "regions": ["ENAM"] }
-    }
+      "constraints": { "regions": ["ENAM"] },
+    },
   ],
   // Secrets are set with `wrangler secret bulk`; see docs/development/cloudflare-deployment.md.
   "vars": {
@@ -35,6 +35,8 @@
     "OPENPOST_APP_URL": "https://app.postmovo.com",
     "OPENPOST_PUBLIC_URL": "https://app.postmovo.com",
     "OPENPOST_DISABLE_REGISTRATIONS": "false",
+    // Mastodon and Pixelfed return here after sign-in instead of showing a code.
+    "OPENPOST_MASTODON_REDIRECT_URI": "https://app.postmovo.com/api/v1/accounts/mastodon/callback",
     "OPENPOST_LINK_SHARED_HOST": "go.postmovo.com",
     "OPENPOST_CLIENT_REVIEWS_ENABLED": "true",
     "OPENPOST_TELEMETRY_ENABLED": "false",
@@ -46,6 +48,6 @@
     "OPENPOST_S3_REGION": "auto",
     "OPENPOST_S3_BUCKET": "postmovo-media",
     "OPENPOST_S3_FORCE_PATH_STYLE": "true",
-    "POSTMOVO_PLANS": "on"
-  }
+    "POSTMOVO_PLANS": "on",
+  },
 }

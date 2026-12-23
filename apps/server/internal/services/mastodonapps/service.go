@@ -64,6 +64,12 @@ func NewService(db *bun.DB, encryptor *crypto.TokenEncryptor, opts Options) *Ser
 	}
 }
 
+// ReturnsToApp reports whether instances send people back to a web address
+// after they sign in, rather than showing them a code.
+func (s *Service) ReturnsToApp() bool {
+	return strings.HasPrefix(s.redirectURI, "https://") || strings.HasPrefix(s.redirectURI, "http://")
+}
+
 // AdapterForInstance returns the OAuth adapter for one Fediverse instance,
 // dynamically registering the instance app when needed. Provider selects
 // the adapter identity ("mastodon" or "pixelfed"); both speak the same

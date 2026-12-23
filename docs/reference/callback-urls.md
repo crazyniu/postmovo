@@ -15,7 +15,7 @@ This reference is for operators registering provider and identity callback URLs.
 | Google login  | `http://localhost:8080/api/v1/auth/oidc/google/callback`   | `https://your-domain.com/api/v1/auth/oidc/google/callback`   |
 | Instance OIDC | `http://localhost:8080/api/v1/auth/oidc/instance/callback` | `https://your-domain.com/api/v1/auth/oidc/instance/callback` |
 
-Mastodon uses the OOB flow by default and exchanges the pasted authorization code through `/api/v1/accounts/mastodon/exchange`. Only configure a normal Mastodon callback URL if you also override `MASTODON_REDIRECT_URI`.
+Mastodon uses the OOB flow by default and exchanges the pasted authorization code through `/api/v1/accounts/mastodon/exchange`. Set `OPENPOST_MASTODON_REDIRECT_URI` (or `MASTODON_REDIRECT_URI`) to `https://your-domain.com/api/v1/accounts/mastodon/callback` to bring people back without a code. Pixelfed uses the same address.
 
 Organization OIDC providers use a provider-specific callback and back-channel
 logout URL. Open **Settings → Organization → Single sign-on** and copy both URLs from the saved

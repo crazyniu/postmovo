@@ -264,7 +264,7 @@ func TestDribbbleUploadsAShotInItsSize(t *testing.T) {
 			}
 			config, _, _ := image.DecodeConfig(file)
 			size, title, tags = image.Pt(config.Width, config.Height), r.FormValue("title"), r.MultipartForm.Value["tags[]"]
-			w.Header().Set("Location", "https://api.dribbble.com/v2/shots/471756")
+			w.Header().Set("Location", "https://api.dribbble.com/v2/shots/471756-Sasquatch")
 			w.WriteHeader(http.StatusAccepted)
 		},
 	})
@@ -288,8 +288,35 @@ func TestDribbbleUploadsAShotInItsSize(t *testing.T) {
 	_, err = publish(400, 300)
 	require.NoError(t, err)
 	require.Equal(t, image.Pt(400, 300), size)
+	_, err = publish(1602, 1200)
+	require.NoError(t, err, "a pixel off is cropped")
+	require.Equal(t, image.Pt(800, 600), size)
 	_, err = publish(1000, 1000)
 	require.ErrorContains(t, err, "4:3")
+
+	titled := func(req *PublishRequest) error {
+		_, err := dribbble.PublishWithMedia(t.Context(), "token", "1", req,
+			[]UploadMediaRequest{{MimeType: "image/png", Reader: bytes.NewReader(testPicture(t, 400, 300))}})
+		return err
+	}
+	long := strings.Repeat("a", 65)
+	require.ErrorContains(t, titled(&PublishRequest{Settings: map[string]any{"title": long}}), "64 characters")
+	require.NoError(t, titled(&PublishRequest{Title: long, Content: long}))
+	require.Equal(t, strings.Repeat("a", 63)+"…", title, "a title taken from the text is shortened")
+}
+
+func TestNetworkTitlesPreferTheOneWrittenForTheNetwork(t *testing.T) {
+	t.Parallel()
+	written := map[string]any{"title": "Weekly planner"}
+	req := &PublishRequest{Title: "Our planner is out", Content: "Our planner is out today.\nGrab it.", Settings: written}
+	require.Equal(t, "Weekly planner", articleTitle(req))
+	require.Equal(t, "Weekly planner", optionalTitle(req))
+
+	req.Settings = nil
+	require.Equal(t, "Our planner is out", articleTitle(req))
+	require.Empty(t, optionalTitle(req), "a title taken from the text would show the same line twice")
+	req.Title = "Launch day"
+	require.Equal(t, "Launch day", optionalTitle(req))
 }
 
 //nolint:paralleltest // Swaps the package HTTP client.

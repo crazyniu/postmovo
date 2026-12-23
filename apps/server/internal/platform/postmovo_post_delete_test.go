@@ -1,6 +1,7 @@
 package platform
 
 import (
+	"encoding/json"
 	"errors"
 	"net/http"
 	"testing"
@@ -159,6 +160,8 @@ func TestPostDeleteSupportFollowsNetworkConnectionAndGrant(t *testing.T) {
 		{"instagram before the delete permission", "instagram", "{}", "", "instagram_basic instagram_content_publish", PostDeleteSupport{Supported: true, ReconnectRequired: true}},
 		{"instagram with it", "instagram", "{}", "", "instagram_basic,instagram_manage_contents", PostDeleteSupport{Supported: true}},
 		{"instagram login", "instagram", `{"connection_type":"instagram_login"}`, "", "instagram_business_basic", PostDeleteSupport{Reason: "Instagram only lets apps delete posts for accounts connected through Facebook. Delete it in the Instagram app."}},
+		{"bluesky app password", "bluesky", "{}", "", "", PostDeleteSupport{Supported: true}},
+		{"mastodon", "mastodon", "{}", "", "read write", PostDeleteSupport{Supported: true}},
 		{"tiktok", "tiktok", "{}", "", "video.publish", PostDeleteSupport{Reason: "TikTok doesn't let apps delete posts. Delete it in the TikTok app."}},
 		{"external publishing connection", "facebook", "{}", "conn-1", "", PostDeleteSupport{Reason: "PostMovo can't delete posts on this connection. Delete it in the Facebook app."}},
 		{"network without delete yet", "x", "{}", "", "tweet.write", PostDeleteSupport{Reason: "PostMovo can't delete X posts yet. Delete it in the X app."}},
@@ -167,5 +170,50 @@ func TestPostDeleteSupportFollowsNetworkConnectionAndGrant(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			require.Equal(t, tc.want, PostDeleteSupportFor(tc.provider, tc.state, tc.connection, tc.scopes))
 		})
+	}
+}
+
+func TestBlueskyDeletesThePostRecord(t *testing.T) {
+	const did = "did:plc:alice"
+	var body map[string]any
+	status, answer := http.StatusOK, `{}`
+	calls := stubDeleteTransport(t, func(req *http.Request) (int, string) {
+		body = nil
+		_ = json.NewDecoder(req.Body).Decode(&body)
+		return status, answer
+	})
+	adapter := NewBlueskyAdapter("https://pds.example.com")
+	externalID := `{"uri":"at://did:plc:alice/app.bsky.feed.post/3abc","cid":"c1"}`
+	require.NoError(t, adapter.DeletePublishedPost(t.Context(), "jwt", did, externalID))
+	require.Equal(t, []deleteCall{{http.MethodPost, "pds.example.com/xrpc/com.atproto.repo.deleteRecord", "", "Bearer jwt"}}, *calls)
+	require.Equal(t, map[string]any{"repo": did, "collection": "app.bsky.feed.post", "rkey": "3abc"}, body)
+
+	status, answer = http.StatusBadRequest, `{"error":"RecordNotFound","message":"gone"}`
+	require.NoError(t, adapter.DeletePublishedPost(t.Context(), "jwt", did, externalID), "a post already gone counts as deleted")
+	status, answer = http.StatusBadRequest, `{"error":"InvalidRequest","message":"no"}`
+	require.Error(t, adapter.DeletePublishedPost(t.Context(), "jwt", did, externalID))
+
+	before := len(*calls)
+	require.Error(t, adapter.DeletePublishedPost(t.Context(), "jwt", did, "at://did:plc:bob/app.bsky.feed.post/3abc"), "another account's post")
+	require.Error(t, adapter.DeletePublishedPost(t.Context(), "jwt", did, ""))
+	require.Len(t, *calls, before)
+}
+
+func TestMastodonAndPixelfedDeleteTheStatus(t *testing.T) {
+	status := http.StatusOK
+	calls := stubDeleteTransport(t, func(*http.Request) (int, string) { return status, `{"id":"42"}` })
+	for _, adapter := range []PublishedPostDeleter{
+		NewMastodonAdapter("id", "secret", "https://app.example.com/cb", "https://social.example"),
+		NewPixelfedAdapter("id", "secret", "https://app.example.com/cb", "https://social.example"),
+	} {
+		*calls = nil
+		status = http.StatusOK
+		require.NoError(t, adapter.DeletePublishedPost(t.Context(), "token", "7", "42"))
+		require.Equal(t, []deleteCall{{http.MethodDelete, "social.example/api/v1/statuses/42", "", "Bearer token"}}, *calls)
+		status = http.StatusNotFound
+		require.NoError(t, adapter.DeletePublishedPost(t.Context(), "token", "7", "42"), "a post already gone counts as deleted")
+		status = http.StatusForbidden
+		require.ErrorIs(t, adapter.DeletePublishedPost(t.Context(), "token", "7", "42"), ErrPostDeletePermission)
+		require.Error(t, adapter.DeletePublishedPost(t.Context(), "token", "7", " "))
 	}
 }
