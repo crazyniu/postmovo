@@ -1,7 +1,6 @@
 <script lang="ts">
 	// PostMovo fork: Buffer's sidebar. New, the main areas and the workspace's
 	// channels with their queue counts.
-	import { appBranding } from '#lib/app-branding.svelte.ts';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { resolveAppPath } from '#lib/app-path.ts';
@@ -42,7 +41,7 @@
 	} from '#lib/query/inbox.ts';
 	import Logo from './Logo.svelte';
 	import { workspaceInitials } from '#lib/postmovo/account/workspace-initials.ts';
-	import BrandName from '#lib/postmovo/brand-name.svelte';
+	import PostmovoWordmark from '@openpost/ui/components/postmovo-wordmark.svelte';
 	import { notificationInbox } from '#lib/stores/notifications.svelte.ts';
 	import SocialAccountAvatar from './social-account-avatar.svelte';
 	import NetworkMark from '#lib/postmovo/network-mark.svelte';
@@ -288,11 +287,11 @@
 				<a
 					href={resolve('/home')}
 					class="flex min-h-9 min-w-0 items-center gap-2 rounded-md px-2 text-lg font-bold tracking-tight group-data-[collapsible=icon]:px-0 focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none"
-					aria-label={m.app_branding_home({ name: appBranding.profile.display_name })}
+					aria-label={m.app_branding_home({ name: 'PostMovo' })}
 					data-testid="sidebar-home-brand"
 				>
 					<Logo width={26} height={26} decorative />
-					<BrandName class="group-data-[collapsible=icon]:hidden" />
+					<PostmovoWordmark class="group-data-[collapsible=icon]:hidden" />
 				</a>
 				{#if !sidebar.isMobile}
 					<button

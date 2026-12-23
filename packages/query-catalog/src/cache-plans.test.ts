@@ -2,13 +2,11 @@ import { QueryClient } from "@tanstack/query-core";
 import { describe, expect, it } from "vitest";
 import {
   accountMutationCachePlan,
-  accountCatalogQueryKeys,
   authQueryKeys,
   developerQueryKeys,
   emailChangeCachePlan,
   openPostBootstrapQueryKeys,
   openPostQueryKeys,
-  organizationIdentityMutationCachePlan,
   organizationQueryKeys,
   passwordChangeCachePlan,
   publicationInvalidationCachePlan,
@@ -52,14 +50,13 @@ describe("mutation cache plans", () => {
     const client = new QueryClient();
     const accounts = openPostQueryKeys.accounts("workspace-1");
     const otherAccounts = openPostQueryKeys.accounts("workspace-2");
-    const readiness = accountCatalogQueryKeys.publishingReadiness("workspace-1");
     const socialSets = openPostQueryKeys.socialSets("workspace-1");
     const setup = workspaceSettingsQueryKeys.setup("workspace-1");
-    seed(client, accounts, otherAccounts, readiness, socialSets, setup);
+    seed(client, accounts, otherAccounts, socialSets, setup);
 
     await applyPlan(client, accountMutationCachePlan("workspace-1"));
 
-    for (const queryKey of [accounts, readiness, socialSets, setup]) {
+    for (const queryKey of [accounts, socialSets, setup]) {
       expectInvalidated(client, queryKey);
     }
     expect(client.getQueryState(otherAccounts)?.isInvalidated).toBe(false);
@@ -84,32 +81,6 @@ describe("mutation cache plans", () => {
       ],
     });
   });
-
-  it("invalidates the organization identity graph", async () => {
-    const client = new QueryClient();
-    const organizationTeam = organizationQueryKeys.team("organization-1");
-    const otherOrganizationTeam = organizationQueryKeys.team("organization-2");
-    const linkableProviders = authQueryKeys.linkableOIDCProviders();
-    const identities = authQueryKeys.oidcIdentities();
-    const sessions = authQueryKeys.sessions();
-    const activity = developerQueryKeys.mcpActivity(50);
-    seed(
-      client,
-      organizationTeam,
-      otherOrganizationTeam,
-      linkableProviders,
-      identities,
-      sessions,
-      activity,
-    );
-
-    await applyPlan(client, organizationIdentityMutationCachePlan("organization-1"));
-
-    for (const queryKey of [organizationTeam, linkableProviders, identities, sessions, activity]) {
-      expectInvalidated(client, queryKey);
-    }
-    expect(client.getQueryState(otherOrganizationTeam)?.isInvalidated).toBe(false);
-  });
 });
 
 describe("Workspace invitation cache plans", () => {
@@ -131,7 +102,6 @@ describe("Workspace invitation cache plans", () => {
       authQueryKeys.security(),
       workspaceSettingsQueryKeys.team("workspace-1"),
       workspaceSettingsQueryKeys.setup("workspace-1"),
-      ["openpost", "v1", "workspace", "workspace-1", "access-audit"],
       "predicate",
     ]);
 
@@ -145,10 +115,9 @@ describe("Workspace invitation cache plans", () => {
   it("adds organization-specific projections after refreshed bootstrap identifies the owner", async () => {
     const client = new QueryClient();
     const organizationTeam = organizationQueryKeys.team("organization-1");
-    const organizationAudit = organizationQueryKeys.audit("organization-1", { limit: 20 });
     const otherOrganizationTeam = organizationQueryKeys.team("organization-2");
     const workspaceTeam = workspaceSettingsQueryKeys.team("workspace-1");
-    seed(client, organizationTeam, organizationAudit, otherOrganizationTeam, workspaceTeam);
+    seed(client, organizationTeam, otherOrganizationTeam, workspaceTeam);
 
     const plan = workspaceInvitationRefreshCachePlan("workspace-1", "organization-1");
     expect(plan.invalidate.map((filters) => filters.queryKey)).toEqual([
@@ -158,14 +127,12 @@ describe("Workspace invitation cache plans", () => {
       authQueryKeys.security(),
       workspaceSettingsQueryKeys.team("workspace-1"),
       workspaceSettingsQueryKeys.setup("workspace-1"),
-      ["openpost", "v1", "workspace", "workspace-1", "access-audit"],
       organizationQueryKeys.team("organization-1"),
-      organizationQueryKeys.auditRoot("organization-1"),
     ]);
 
     await applyPlan(client, plan);
 
-    for (const queryKey of [organizationTeam, organizationAudit, workspaceTeam]) {
+    for (const queryKey of [organizationTeam, workspaceTeam]) {
       expectInvalidated(client, queryKey);
     }
     expect(client.getQueryState(otherOrganizationTeam)?.isInvalidated).toBe(false);

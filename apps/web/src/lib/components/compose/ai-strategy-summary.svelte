@@ -54,8 +54,6 @@
 				return m.compose_ai_media_use_source();
 			case 'annotate_source':
 				return m.compose_ai_media_annotate_source();
-			case 'meme':
-				return m.common_meme();
 			case 'statement_card':
 				return m.compose_ai_media_statement_card();
 			case 'carousel':

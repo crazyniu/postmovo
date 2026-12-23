@@ -40,12 +40,6 @@ func NewMediaVerifier(baseURL string, storage mediastore.BlobStorage, signer *me
 	}
 }
 
-func (v *MediaVerifier) SetVerifier(verifier Verifier) {
-	if v != nil && verifier != nil {
-		v.verifier = verifier
-	}
-}
-
 func (v *MediaVerifier) URL(media models.MediaAttachment) string {
 	if v == nil {
 		return ""

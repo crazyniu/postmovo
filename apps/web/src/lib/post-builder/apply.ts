@@ -3,13 +3,25 @@ import {
 	type PostItem,
 	type ThreadVariantMap
 } from '#lib/components/compose/draft-utils.ts';
-import type { PublicationBuildResult } from './client';
+import type { PublicationBuildResult, PublicationPostOption } from './client';
 
 export interface AppliedPublicationBuild {
 	posts: PostItem[];
 	variants: ThreadVariantMap;
 	requestedOutputProfiles: Record<string, string>;
 	formatLockedByAccount: Record<string, boolean>;
+}
+
+/** The author's own media each destination of a reviewed option reuses. */
+export function optionSourceMedia(option: PublicationPostOption): Record<string, string[]> {
+	return Object.fromEntries(
+		option.destinations.map(({ account_id, media }) => [
+			account_id,
+			media.treatment === 'use_source' && media.source_ref?.startsWith('media:')
+				? [media.source_ref.slice('media:'.length)]
+				: []
+		])
+	);
 }
 
 export function applyPublicationBuildResult(

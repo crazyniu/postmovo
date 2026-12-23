@@ -1,6 +1,4 @@
 <script lang="ts">
-	import AppBrandingRuntime from '#lib/components/app-branding-runtime.svelte';
-	import { appBranding } from '#lib/app-branding.svelte.ts';
 	import './layout.css';
 	import * as Tooltip from '@openpost/ui/components/tooltip';
 	import PwaManager from '#lib/components/pwa-manager.svelte';
@@ -602,16 +600,11 @@
 </script>
 
 <svelte:window onbeforeunload={warnBeforeUnload} />
-<svelte:head><title>{appBranding.profile.display_name}</title></svelte:head>
+<svelte:head><title>PostMovo</title></svelte:head>
 
 <QueryClientProvider client={queryClient}>
 	<!-- One provider groups tooltip delays app-wide: after one opens, neighbours open at once. -->
 	<Tooltip.Provider>
-		<AppBrandingRuntime
-			enabled={!isPreviewRoute &&
-				!publicRoutes.some((route) => currentPath.startsWith(route)) &&
-				!['/onboarding', '/ownership-transfer', '/legal-acceptance'].includes(currentPath)}
-		/>
 		<NavigationProgress />
 		<!-- PostMovo fork: keep customers out of hidden areas. -->
 		{#if authState.isAuthenticated}<HiddenAreaGuard />{/if}

@@ -9,7 +9,6 @@
 		resultsElement = $bindable(),
 		options,
 		accounts,
-		workspaceId,
 		sources = [],
 		busy = false,
 		onUse,
@@ -18,7 +17,6 @@
 		resultsElement?: HTMLElement;
 		options: PublicationPostOption[];
 		accounts: SocialAccount[];
-		workspaceId: string;
 		sources?: NonNullable<import('#lib/post-builder/client.ts').PublicationBuildResult['sources']>;
 		busy?: boolean;
 		onUse: (option: PublicationPostOption) => void;
@@ -70,7 +68,6 @@
 		{#each options as option (option.id)}<PostOptionCard
 				{option}
 				{account}
-				{workspaceId}
 				{sources}
 				{busy}
 				prominent={options.length === 1}

@@ -12,17 +12,14 @@ const aiPlatformStrategySchema = z.object({
 		treatment: z.string(),
 		role: z.string(),
 		brief: z.string(),
-		source_ref: z.string().optional(),
-		template_id: z.string().optional(),
-		alt_text: z.string().optional()
+		source_ref: z.string().optional()
 	}),
 	warnings: z.array(z.string()).optional()
 });
 
 export const attachmentRequirementSchema = z.object({
 	kind: z.enum(['image', 'video']),
-	brief: z.string(),
-	document: z.json().optional()
+	brief: z.string()
 });
 
 export type AttachmentRequirement = z.infer<typeof attachmentRequirementSchema>;

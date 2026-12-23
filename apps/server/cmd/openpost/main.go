@@ -34,7 +34,6 @@ import (
 	"github.com/openpost/backend/internal/database"
 	"github.com/openpost/backend/internal/imageprepare"
 	"github.com/openpost/backend/internal/jobregistry"
-	"github.com/openpost/backend/internal/memes"
 	"github.com/openpost/backend/internal/netguard"
 	operationallogging "github.com/openpost/backend/internal/operational/logging"
 	"github.com/openpost/backend/internal/platform"
@@ -68,7 +67,6 @@ import (
 	"github.com/openpost/backend/internal/services/medialifecycle"
 	"github.com/openpost/backend/internal/services/mediasigner"
 	"github.com/openpost/backend/internal/services/mediastore"
-	"github.com/openpost/backend/internal/services/memegeneration"
 	"github.com/openpost/backend/internal/services/mfa"
 	"github.com/openpost/backend/internal/services/notifications"
 	"github.com/openpost/backend/internal/services/organizationownership"
@@ -592,7 +590,6 @@ func main() {
 				fatalf("failed to initialize AI decisions: %v", err)
 			}
 			decisionGenerator = decisions
-			engagementService.SetCommentTriage(decisions, cfg.DecisionModel)
 			log.Printf(
 				"AI decisions enabled with model %s provider %s zero_data_retention=%t",
 				cfg.DecisionModel,
@@ -676,35 +673,6 @@ func main() {
 		planningRuns.Register(planningruns.KindDiscovery, publicationdiscovery.RunExecutor(publicationDiscoveryService), "Publication discovery failed.")
 	}
 
-	var memeProvider memes.Provider
-	var memeSuggester memegeneration.Suggester
-	if cfg.MemeGeneratorEnabled {
-		memeProvider, err = memes.NewBuiltinProvider()
-		if err != nil {
-			fatalf("failed to initialize built-in meme catalog: %v", err)
-		}
-		if contentGenerator != nil {
-			memeService, err := memegeneration.New(contentGenerator, cfg.MemeGenerationModel)
-			if err != nil {
-				fatalf("failed to initialize AI meme suggestions: %v", err)
-			}
-			memeService.SetTemplateProvider(memeProvider)
-			memeService.SetContentReview(contentChecks)
-			memeSuggester = memeService
-			log.Printf("AI meme suggestions enabled with model %s", cfg.MemeGenerationModel)
-		}
-		log.Printf("Meme generator enabled with renderer %s", memeProvider.Key())
-	}
-
-	if publicationBuilderService != nil {
-		publicationBuilderService.SetMemeProvider(memeProvider)
-	}
-	// One renderer serves editor previews, exports and headless build commits.
-	templateRenderer := handlers.NewScreenshotTemplateRenderer(db, storage, mediaHandler)
-	if publicationBuilderApplication != nil {
-		publicationBuilderApplication.SetVisualRenderer(templateRenderer)
-	}
-
 	organizationOwnershipService := organizationownership.NewService(db, notificationService, identityService)
 	features := accountfeatures.NewService(db, providers, &accountfeatures.EntitlementPlanPolicy{Entitlements: entitlementService})
 	if telegramConnectionService != nil {
@@ -761,7 +729,6 @@ func main() {
 			newLaneWorker(jobregistry.LaneInboxSend),
 			newLaneWorker(jobregistry.LanePlanning),
 			newLaneWorker(jobregistry.LaneMediaVerify),
-			newLaneWorker(jobregistry.LaneCommentTriage),
 		}
 		for _, laneWorker := range append(inboxWorkers{worker}, laneWorkers...) {
 			if err := laneWorker.ValidateExecutors(); err != nil {
@@ -871,8 +838,6 @@ func main() {
 			MediaStorage:              storage,
 			MediaSigner:               mediaSigner,
 			ImageCaptioner:            imageCaptioner,
-			MemeProvider:              memeProvider,
-			MemeSuggester:             memeSuggester,
 			PostBuilder:               postBuilder,
 			ContentBuilderEnabled:     publicationBuilderApplication != nil,
 			ContentDiscoveryEnabled:   publicationDiscoveryService != nil,
@@ -924,7 +889,6 @@ func main() {
 			NetworkReview:                cfg.PostmovoNetworkReview,
 			GoogleAnalyticsID:            cfg.GoogleAnalyticsID,
 			MediaHandler:                 mediaHandler,
-			TemplateRenderer:             templateRenderer,
 			PublicMediaVerifier:          publicMediaVerifier,
 			ProfileHandler:               profileHandler,
 			MCPOAuthHandler:              mcpOAuthHandler,

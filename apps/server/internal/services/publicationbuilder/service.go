@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/openpost/backend/internal/ai"
-	"github.com/openpost/backend/internal/memes"
 	"github.com/openpost/backend/internal/services/contentreview"
 )
 
@@ -19,21 +18,16 @@ const defaultTimeout = 90 * time.Second
 const maxReviewOutputTokens = 8_000
 
 type Config struct {
-	Model         string
-	Timeout       time.Duration
-	Decider       ai.Decider
-	DecisionModel string
-	Decisions     contentreview.Checker
-	Memes         memes.Provider
+	Model     string
+	Timeout   time.Duration
+	Decisions contentreview.Checker
 }
 
 type Service struct {
 	generator ai.Generator
 	model     string
 	timeout   time.Duration
-	decider   ai.Decider
 	decisions contentreview.Checker
-	memes     memes.Provider
 }
 
 func New(generator ai.Generator, config Config) (*Service, error) {
@@ -48,14 +42,7 @@ func New(generator ai.Generator, config Config) (*Service, error) {
 	if timeout <= 0 {
 		timeout = defaultTimeout
 	}
-	decisions := config.Decisions
-	if decisions.Evaluator == nil {
-		decisions.Evaluator, _ = config.Decider.(ai.Evaluator)
-	}
-	if decisions.Model == "" {
-		decisions.Model = strings.TrimSpace(config.DecisionModel)
-	}
-	return &Service{generator: generator, model: model, timeout: timeout, decider: config.Decider, decisions: decisions, memes: config.Memes}, nil
+	return &Service{generator: generator, model: model, timeout: timeout, decisions: config.Decisions}, nil
 }
 
 func (service *Service) Build(ctx context.Context, input BuildInput) (BuildResult, error) {
@@ -109,7 +96,7 @@ func (service *Service) buildSingle(ctx context.Context, input BuildInput, repor
 		return BuildResult{}, err
 	}
 	state := map[string]any{"source_ledger": generationSources(input), "locked_direction": input.Direction, "candidate_destinations": supported, "director_plan": director, "destination_plans": destinationPlans}
-	defects, err := service.checkPosts(requestCtx, "single_decision", state, hasTemplate(destinationPlans))
+	defects, err := service.checkPosts(requestCtx, "single_decision", state)
 	if err != nil {
 		return BuildResult{}, err
 	}
@@ -371,6 +358,3 @@ func sourceReferenceCatalogFor(input BuildInput) sourceReferenceCatalog {
 	}
 	return result
 }
-
-// SetMemeProvider binds the same configured catalogue used by the editor.
-func (service *Service) SetMemeProvider(provider memes.Provider) { service.memes = provider }

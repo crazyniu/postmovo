@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { appBranding } from '#lib/app-branding.svelte.ts';
 	import { readQueryErrorMessage } from '#lib/query/error-message.ts';
 	import { goto } from '$app/navigation';
 	import { ProtectedIcon } from '@openpost/ui/themes/icons/index';
@@ -83,7 +82,7 @@
 </script>
 
 <svelte:head>
-	<title>{appBranding.title(m.auth_legal_title())}</title>
+	<title>{m.auth_legal_title()}</title>
 </svelte:head>
 
 <StandaloneShell

@@ -37,7 +37,7 @@ func TestServiceCaptionBuildsBoundedLowDetailRequest(t *testing.T) {
 			Text:  "  Alt text: Uma equipa prepara uma publicação.  ",
 			Model: "openai/gpt-6-luna-20260709",
 		}, nil
-	}), DefaultModel)
+	}), "openai/gpt-6-luna")
 	require.NoError(t, err)
 
 	result, err := service.Caption(t.Context(), Input{

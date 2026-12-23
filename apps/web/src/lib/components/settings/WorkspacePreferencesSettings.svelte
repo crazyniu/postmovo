@@ -23,7 +23,6 @@
 	import { showToast } from '#lib/toast.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
-	import CommentTriageSettings from './CommentTriageSettings.svelte';
 
 	let {
 		onDelete
@@ -120,7 +119,6 @@
 		accept={['image/*']}
 		maxSelection={1}
 		multiple={false}
-		purpose="media_library"
 		initialMode="upload"
 		autoConfirmUploads={true}
 		title={m.settings_workspace_image_url()}
@@ -259,11 +257,6 @@
 </form>
 
 {#if isAdmin}
-	{#if workspaceCtx.currentWorkspace && settingsSectionShown('organization_settings', featureVisibility.data?.hidden ?? undefined)}
-		{#key workspaceCtx.currentWorkspace.id}
-			<CommentTriageSettings workspaceId={workspaceCtx.currentWorkspace.id} />
-		{/key}
-	{/if}
 	<section
 		id="workspace-danger"
 		class="mt-12 scroll-mt-24 space-y-3 border-t pt-8"

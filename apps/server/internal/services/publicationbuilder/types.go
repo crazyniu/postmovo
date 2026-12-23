@@ -1,9 +1,6 @@
 package publicationbuilder
 
-import (
-	"github.com/openpost/backend/internal/ai"
-	"github.com/openpost/backend/internal/screenshottemplates"
-)
+import "github.com/openpost/backend/internal/ai"
 
 type DestinationPolicy string
 
@@ -98,13 +95,10 @@ type Claim struct {
 }
 
 type MediaPlan struct {
-	Treatment  string                                          `json:"treatment"`
-	Role       string                                          `json:"role"`
-	Brief      string                                          `json:"brief"`
-	SourceRef  string                                          `json:"source_ref,omitempty" doc:"Exact source ID for source-bound media treatments"`
-	TemplateID string                                          `json:"template_id,omitempty"`
-	Document   *screenshottemplates.ScreenshotTemplateDocument `json:"document,omitempty" doc:"Validated editable visual recipe, awaiting rendering and upload"`
-	AltText    string                                          `json:"alt_text,omitempty"`
+	Treatment string `json:"treatment"`
+	Role      string `json:"role"`
+	Brief     string `json:"brief"`
+	SourceRef string `json:"source_ref,omitempty" doc:"Exact source ID for source-bound media treatments"`
 }
 
 // ResolvedSource names one source that the finished package may reference.

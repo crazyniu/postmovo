@@ -87,46 +87,34 @@ func TestAdminOnlyFeatureRoutesKeepAuthenticationFirst(t *testing.T) {
 }
 
 func TestAdminOnlyOperationMatchesPathTemplates(t *testing.T) {
-	all := []string{"app_branding", "links", "creative_tools", "stock_media", "sso", "organization_settings"}
+	all := []string{"links", "stock_media", "organization_settings"}
 	for _, tc := range []struct {
-		method, path string
-		hidden       bool
+		path   string
+		hidden bool
 	}{
-		{http.MethodGet, "/workspaces/{workspace_id}/links", true},
-		{http.MethodPatch, "/workspaces/{workspace_id}/links/{id}", true},
-		{http.MethodGet, "/workspaces/{id}", false},
-		{http.MethodGet, "/accounts/{id}", false},
-		{http.MethodGet, "/memes/templates", true},
-		{http.MethodGet, "/stock-media/search", true},
+		{"/workspaces/{workspace_id}/links", true},
+		{"/workspaces/{workspace_id}/links/{id}", true},
+		{"/workspaces/{id}", false},
+		{"/accounts/{id}", false},
+		{"/stock-media/search", true},
 		// Instagram text posts publish as text cards, so their preview stays open.
-		{http.MethodPost, "/publications/preview-text-card", false},
+		{"/publications/preview-text-card", false},
 		// Insights renders its share image through its own route.
-		{http.MethodPost, "/insights/share-card", false},
-		// The app still reads its own branding.
-		{http.MethodGet, "/app-branding/{workspace_id}", false},
-		{http.MethodPut, "/app-branding/{workspace_id}", true},
-		{http.MethodGet, "/organizations/{organization_id}/identity-providers", true},
-		{http.MethodPost, "/organizations/{organization_id}/identity-providers", true},
-		{http.MethodPatch, "/organizations/{organization_id}/identity-providers/{provider_id}", true},
-		{http.MethodPut, "/organizations/{organization_id}/sso-policy", true},
-		{http.MethodPut, "/engagement/triage", true},
-		{http.MethodGet, "/engagement/triage", false},
+		{"/insights/share-card", false},
 		// Hidden organization pages share these with pages customers use, or only
 		// their organization's owner can call them.
-		{http.MethodPost, "/posting-schedules", false},
-		{http.MethodPatch, "/workspaces/{id}/settings", false},
-		{http.MethodPatch, "/workspaces/{id}/members/{user_id}", false},
-		{http.MethodPatch, "/organizations/{id}/members/{user_id}", false},
-		{http.MethodPost, "/organizations/{id}/ownership-transfer", false},
-		{http.MethodPost, "/organization-ownership-transfers/accept", false},
-		{http.MethodDelete, "/organizations/{id}", false},
-		{http.MethodDelete, "/auth/account", false},
+		{"/posting-schedules", false},
+		{"/workspaces/{id}/settings", false},
+		{"/workspaces/{id}/members/{user_id}", false},
+		{"/organizations/{id}/members/{user_id}", false},
+		{"/organizations/{id}/ownership-transfer", false},
+		{"/organization-ownership-transfers/accept", false},
+		{"/organizations/{id}", false},
+		{"/auth/account", false},
 	} {
-		require.Equal(t, tc.hidden, adminOnlyOperation(all, tc.method, tc.path), "%s %s", tc.method, tc.path)
+		require.Equal(t, tc.hidden, adminOnlyOperation(all, tc.path), tc.path)
 	}
-	require.False(t, adminOnlyOperation([]string{"media_library"}, http.MethodGet, "/workspaces/{workspace_id}/links"))
-	// Free stock is its own area, so it stays open while the other creative tools are hidden.
-	require.False(t, adminOnlyOperation([]string{"creative_tools"}, http.MethodGet, "/stock-media/search"))
+	require.False(t, adminOnlyOperation([]string{"media_library"}, "/workspaces/{workspace_id}/links"))
 }
 
 func listedMCPTools(t *testing.T, resp *httptest.ResponseRecorder) []string {
@@ -143,12 +131,11 @@ func TestMCPHidesAdminOnlyToolsFromCustomers(t *testing.T) {
 	everything := listedMCPTools(t, resp)
 	require.Contains(t, everything, "list_tracked_links")
 
-	srv.handler.SetAdminOnlyFeatures([]string{"links", "creative_tools"})
+	srv.handler.SetAdminOnlyFeatures([]string{"links"})
 	resp = srv.request(t, "web-token", map[string]any{"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
 	visible := listedMCPTools(t, resp)
 	require.NotContains(t, visible, "list_tracked_links")
 	require.Contains(t, visible, "create_post")
-	// Instagram text posts publish as text cards, so their preview is not a creative tool.
 	require.Contains(t, visible, "preview_text_card")
 
 	// A hidden tool cannot be called directly, through query_operation, or found.

@@ -117,9 +117,6 @@
 				queryClient.invalidateQueries({
 					queryKey: organizationQueryKeys.ownershipTransfer(organizationID),
 					exact: true
-				}),
-				queryClient.invalidateQueries({
-					queryKey: organizationQueryKeys.auditRoot(organizationID)
 				})
 			);
 		}

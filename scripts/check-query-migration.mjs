@@ -35,9 +35,8 @@ const imperativeReadAllowlist = [
   {
     file: "apps/web/src/lib/components/compose-text-post.svelte",
     endpoint: "/publications/{id}",
-    count: 2,
-    reason:
-      "event-driven handoff and draft-conflict reload consumed immediately by the editor session",
+    count: 1,
+    reason: "draft-conflict reload consumed immediately by the editor session",
   },
   {
     file: "apps/web/src/lib/components/compose-text-post.svelte",
@@ -74,18 +73,6 @@ const imperativeReadAllowlist = [
     endpoint: "/telemetry/config",
     count: 1,
     reason: "one-shot runtime initialization applied to the telemetry module",
-  },
-  {
-    file: "apps/web/src/lib/components/organization-audit-settings.svelte",
-    endpoint: "/organizations/{id}/audit-events/export.json",
-    count: 1,
-    reason: "user-triggered audit export download, not render-path state",
-  },
-  {
-    file: "apps/web/src/lib/components/organization-audit-settings.svelte",
-    endpoint: "/organizations/{id}/audit-events/export.csv",
-    count: 1,
-    reason: "user-triggered audit export download, not render-path state",
   },
   {
     file: "apps/web/src/lib/components/organization-delete-dialog.svelte",

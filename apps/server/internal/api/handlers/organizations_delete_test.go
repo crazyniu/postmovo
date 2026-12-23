@@ -136,6 +136,10 @@ func TestOrganizationDeletionRemovesWholeBoundaryAndRetainsSafeAudit(t *testing.
 		(id, organization_id, kind, name, media_type, object_key, size_bytes, width, height, checksum_sha256, created_by)
 		VALUES ('corrupt-theme-art', 'org-1', 'illustration', 'Corrupt art', 'image/png', 'theme-assets/org-collision/private.png', 20, 10, 10, 'source-hash', 'user-1')`)
 	require.NoError(t, err)
+	_, err = server.db.ExecContext(t.Context(), `INSERT INTO app_branding_profiles
+		(scope_id, organization_id, profile_json, updated_by, updated_at)
+		VALUES ('organization:org-1', 'org-1', '{"name":"Acme","logo":{"id":"5f0c7c4e-8f0b-4f6e-9a57-0d6b9f3f7a11"}}', 'user-1', CURRENT_TIMESTAMP)`)
+	require.NoError(t, err)
 	_, err = server.db.ExecContext(t.Context(), `INSERT INTO organization_themes
 		(id, organization_id, name, normalized_name, latest_published_revision, created_by)
 		VALUES ('linked-theme', 'org-1', 'Linked theme', 'linked theme', 1, 'user-1')`)
@@ -240,6 +244,7 @@ func TestOrganizationDeletionRemovesWholeBoundaryAndRetainsSafeAudit(t *testing.
 	}
 	require.Contains(t, cleanupPayloads, "theme-assets/org-1/theme-font.woff2")
 	require.Contains(t, cleanupPayloads, "theme-assets/org-1/theme-font.ttf")
+	require.Contains(t, cleanupPayloads, "app-branding/org-1/5f0c7c4e-8f0b-4f6e-9a57-0d6b9f3f7a11.png")
 	require.NotContains(t, cleanupPayloads, "theme-assets/org-collision/private.png", "corrupt metadata must not delete another Organization's blob")
 	var event models.OrganizationLifecycleAuditEvent
 	require.NoError(t, server.db.NewSelect().Model(&event).Where("organization_id = ?", "org-1").Scan(t.Context()))

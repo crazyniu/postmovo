@@ -9,7 +9,6 @@
 	import { Input } from '@openpost/ui/components/input';
 	import { Label } from '@openpost/ui/components/label';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
-	import { appBranding } from '#lib/app-branding.svelte.ts';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { buildReportPdf, type ReportContent, type ReportSection } from './report-pdf.ts';
@@ -126,7 +125,7 @@
 				...content,
 				name: name.trim(),
 				logo: logo ? await loadImage(logo) : undefined,
-				footer: m.postmovo_report_made_with({ name: appBranding.profile.display_name }),
+				footer: m.postmovo_report_made_with({ name: 'PostMovo' }),
 				sections: sectionOptions.map((option) => option.id).filter((id) => sections.includes(id))
 			});
 			downloadBlob(pdf, `${filename}.pdf`);

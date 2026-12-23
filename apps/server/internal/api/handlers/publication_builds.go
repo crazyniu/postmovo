@@ -159,9 +159,8 @@ type CommitPublicationOptionInput struct {
 	PathID   string `path:"id"`
 	OptionID string `path:"option_id"`
 	Body     struct {
-		ExpectedRevision int                              `json:"expected_revision" minimum:"1" doc:"Revision read with the selected option snapshot"`
-		Media            []publicationbuilder.OptionMedia `json:"media,omitempty" maxItems:"20" doc:"Rendered Workspace image IDs for the selected alternative"`
-		Edits            []publicationbuilder.OptionEdit  `json:"edits,omitempty" maxItems:"20" doc:"Author-edited text and visual recipes for the chosen alternative"`
+		ExpectedRevision int                             `json:"expected_revision" minimum:"1" doc:"Revision read with the selected option snapshot"`
+		Edits            []publicationbuilder.OptionEdit `json:"edits,omitempty" maxItems:"20" doc:"Author-edited text for the chosen alternative"`
 	}
 }
 
@@ -262,7 +261,7 @@ func (h *PublicationBuildHandler) saveOption(ctx context.Context, input *SavePub
 
 func (h *PublicationBuildHandler) commitOption(ctx context.Context, input *CommitPublicationOptionInput) (*CommitPublicationBuildOutput, error) {
 	committer, ok := h.application.(interface {
-		CommitOption(context.Context, string, string, string, int, []publicationbuilder.OptionMedia, []publicationbuilder.OptionEdit, publicationbuilder.PublicationApplication) (publicationbuilder.Build, error)
+		CommitOption(context.Context, string, string, string, int, []publicationbuilder.OptionEdit, publicationbuilder.PublicationApplication) (publicationbuilder.Build, error)
 	})
 	if !ok || h.publications == nil {
 		return nil, huma.Error503ServiceUnavailable("Publication Builder handoff is unavailable")
@@ -270,7 +269,7 @@ func (h *PublicationBuildHandler) commitOption(ctx context.Context, input *Commi
 	if _, err := h.loadAuthorizedBuild(ctx, input.PathID, workspaceaccess.LevelEdit); err != nil {
 		return nil, err
 	}
-	build, err := committer.CommitOption(ctx, strings.TrimSpace(middleware.GetUserID(ctx)), input.PathID, input.OptionID, input.Body.ExpectedRevision, input.Body.Media, input.Body.Edits, h.publications)
+	build, err := committer.CommitOption(ctx, strings.TrimSpace(middleware.GetUserID(ctx)), input.PathID, input.OptionID, input.Body.ExpectedRevision, input.Body.Edits, h.publications)
 	if err != nil {
 		return nil, publicationBuildError(err)
 	}

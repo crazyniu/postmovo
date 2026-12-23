@@ -18,7 +18,6 @@
 		retryPublicationBuild,
 		type PublicationBuild
 	} from '#lib/post-builder/client.ts';
-	import { renderOptionMedia } from '#lib/post-builder/visuals.ts';
 	import { Button } from '@openpost/ui/components/button';
 	import { Input } from '@openpost/ui/components/input';
 	import { Textarea } from '@openpost/ui/components/textarea';
@@ -195,14 +194,7 @@
 					if (child.state === 'committed') continue;
 					const option = child.result?.options?.[0];
 					if (child.state !== 'ready' || !option) continue;
-					const media = await renderOptionMedia(
-						build.workspace_id,
-						option,
-						undefined,
-						controller.signal
-					);
-					if (!current()) return;
-					await commitPublicationOption(child.id, option.id, media, option, child.revision);
+					await commitPublicationOption(child.id, option.id, option, child.revision);
 					if (!current()) return;
 					ui.invalidatePublications();
 					await queryClient.invalidateQueries({

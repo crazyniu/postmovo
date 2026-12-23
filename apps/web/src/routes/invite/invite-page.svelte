@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { appBranding } from '#lib/app-branding.svelte.ts';
 	import { onDestroy } from 'svelte';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { goto } from '$app/navigation';
@@ -319,7 +318,7 @@
 </script>
 
 <svelte:head>
-	<title>{appBranding.title(m.invite_title())}</title>
+	<title>{m.invite_title()}</title>
 </svelte:head>
 
 {#snippet inviteIcon()}

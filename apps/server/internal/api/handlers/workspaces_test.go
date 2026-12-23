@@ -74,10 +74,7 @@ func newWorkspaceTestServerWithAuthenticator(t *testing.T, entitlement entitleme
 	handler.RevokeWorkspaceInvitation(api)
 	handler.UpdateWorkspaceMember(api)
 	handler.RemoveWorkspaceMember(api)
-	handler.ListWorkspaceAccessAudit(api)
 	handler.ListOrganizationTeam(api)
-	handler.ListOrganizationAudit(api)
-	handler.ExportOrganizationAudit(api)
 	handler.AcceptWorkspaceInvitation(api)
 	handler.GetWorkspaceSetup(api)
 	handler.StartWorkspaceComposition(api)
@@ -322,7 +319,6 @@ func TestWorkspaceMemberLifecycleEndpointsEnforceRolesAndLastAdmin(t *testing.T)
 		srv.deleteJSON(t, "/api/v1/workspaces/ws-1/invitations/invite-1", "scoped-admin-token"),
 		srv.patchJSON(t, "/api/v1/workspaces/ws-1/members/editor-1", map[string]string{"role": "viewer"}, "scoped-admin-token"),
 		srv.deleteJSON(t, "/api/v1/workspaces/ws-1/members/editor-1", "scoped-admin-token"),
-		srv.getJSON(t, "/api/v1/workspaces/ws-1/access-audit", "scoped-admin-token"),
 	}
 	for _, response := range scopeChecks {
 		require.Equal(t, http.StatusForbidden, response.Code, response.Body.String())
@@ -350,11 +346,10 @@ func TestWorkspaceMemberLifecycleEndpointsEnforceRolesAndLastAdmin(t *testing.T)
 	require.Equal(t, models.WorkspaceMemberStatusInactive, filteredTeam.Body.Members[0].Status)
 	require.Equal(t, int64(1), filteredTeam.Body.CurrentSeats)
 
-	audit := srv.getJSON(t, "/api/v1/workspaces/ws-1/access-audit?limit=10", "admin-token")
-	require.Equal(t, http.StatusOK, audit.Code, audit.Body.String())
-	var auditEvents []WorkspaceAccessAuditResponse
-	require.NoError(t, json.Unmarshal(audit.Body.Bytes(), &auditEvents))
-	require.Len(t, auditEvents, 2)
+	auditEvents, err := srv.db.NewSelect().Model((*models.WorkspaceAccessAuditEvent)(nil)).
+		Where("workspace_id = ? AND subject_user_id = ?", "ws-1", "editor-1").Count(t.Context())
+	require.NoError(t, err)
+	require.EqualValues(t, 2, auditEvents, "each access change is recorded")
 
 	lastAdminRemoval := srv.deleteJSON(t, "/api/v1/workspaces/ws-1/members/admin-1", "admin-token")
 	require.Equal(t, http.StatusConflict, lastAdminRemoval.Code)

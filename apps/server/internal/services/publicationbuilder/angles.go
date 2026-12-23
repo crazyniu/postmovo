@@ -78,7 +78,7 @@ evidence_led leads with the most concrete supplied result, artifact, decision, n
 personal_opinion leads with the author's real experience or judgement without inventing a story.
 contrarian challenges a familiar assumption only when the supplied material supports the disagreement. It must not inflate one anecdote into an industry fact.
 Media must have one explicit job: proof, punchline, demo, context, portability, authenticity, or none. Decorative AI art is not a recommendation.
-For meme treatment, use treatment=meme and provide a complete brief. Use treatment=none when text is stronger.
+Use treatment=none when text is stronger.
 Use plain, direct language. Do not include citations, source lists, virality scores, or algorithm claims.
 Return one JSON object only with the key angles.`
 

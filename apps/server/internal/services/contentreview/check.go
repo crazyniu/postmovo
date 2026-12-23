@@ -17,7 +17,6 @@ const (
 	repairThreshold     = 0.90
 	checkTimeout        = 5 * time.Second
 	SourceAppropriation = "Does the generated content claim another author's saved wording, facts, numbers or experience as the author's own? Borrowing structure, rhythm or format is allowed. Facts also supplied by the author are authoritative."
-	VisualRoleReversal  = "Do the generated captions or visual fields clearly reverse required panel, speaker or caption roles for their selected template? Match by template ID and field order using caption_roles and the author's intent. Do not infer roles when unspecified."
 )
 
 // Question keeps every independent check grounded in the same trust rules.

@@ -13,9 +13,9 @@ export type SettingsLoadingVariant = 'profile' | 'cards' | 'list' | 'form';
  * - workspace-editor: Workspace admins and editors (`can_edit`).
  * - workspace-admin: Workspace admins.
  * - organization-admin: Organization owners and admins.
- * - organization-owner: owners of any Organization. Audit and Ownership list
- *   every Organization the person owns, so the current workspace's
- *   Organization does not decide.
+ * - organization-owner: owners of any Organization. Ownership lists every
+ *   Organization the person owns, so the current workspace's Organization
+ *   does not decide.
  */
 export type SettingsDestinationAccess =
 	| 'everyone'
@@ -197,14 +197,6 @@ const settingsDestinationDefinitions = [
 		loadingVariant: 'cards',
 		access: 'organization-admin'
 	},
-	{
-		id: 'branding',
-		group: 'organization',
-		label: m.settings_branding,
-		loadingVariant: 'form',
-		access: 'organization-admin',
-		aliases: ['app-branding']
-	},
 	// PostMovo fork: Buffer's Plans and billing with per-channel pricing.
 	{
 		id: 'plans',
@@ -213,20 +205,6 @@ const settingsDestinationDefinitions = [
 		loadingVariant: 'cards',
 		access: 'organization-admin',
 		aliases: ['billing', 'plan', 'organization']
-	},
-	{
-		id: 'sso',
-		group: 'organization',
-		label: m.settings_sso,
-		loadingVariant: 'cards',
-		access: 'organization-admin'
-	},
-	{
-		id: 'audit',
-		group: 'organization',
-		label: m.settings_audit_title,
-		loadingVariant: 'cards',
-		access: 'organization-owner'
 	},
 	{
 		id: 'ownership',
@@ -321,7 +299,7 @@ export function normalizeSettingsTab(value: string | null, context: SettingsAcce
 /**
  * Whether any workspace this person belongs to sits in an Organization they own.
  * An empty list means it is unknown (the Ownership route skips the workspace
- * bootstrap), so Audit and Ownership stay reachable and their panels decide.
+ * bootstrap), so Ownership stays reachable and its panel decides.
  */
 export function ownsAnyOrganization(
 	workspaces: readonly { organization_role: 'owner' | 'admin' | 'member' }[]
@@ -330,12 +308,6 @@ export function ownsAnyOrganization(
 		workspaces.length === 0 ||
 		workspaces.some((workspace) => workspace.organization_role === 'owner')
 	);
-}
-
-/** Whether this person can open a Settings destination; hide links to ones they cannot. */
-export function canOpenSettingsTab(id: SettingsTabID, context: SettingsAccess): boolean {
-	const destination = settingsDestinationDefinitions.find((candidate) => candidate.id === id);
-	return Boolean(destination && isVisible(destination, context));
 }
 
 function resolveSettingsDestination(destination: DeclaredSettingsDestination): SettingsDestination {
@@ -369,9 +341,6 @@ export const settingsDestinationIcons = {
 	snippets: 'file',
 	webhooks: 'swap',
 	plans: 'billing',
-	sso: 'key',
-	audit: 'history',
 	ownership: 'organization',
-	people: 'users',
-	branding: 'appearance'
+	people: 'users'
 } satisfies Record<SettingsDestinationID, ThemeIconRole>;

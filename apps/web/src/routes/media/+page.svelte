@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { Tip } from '@openpost/ui/components/tooltip';
-	import { appBranding } from '#lib/app-branding.svelte.ts';
 	import { onDestroy, onMount, tick } from 'svelte';
 	import type { Snapshot } from '@sveltejs/kit';
 	import { page } from '$app/state';
@@ -319,7 +318,7 @@
 </script>
 
 <svelte:head>
-	<title>{m.postmovo_admin_media_library()} - {appBranding.profile.display_name}</title>
+	<title>{m.postmovo_admin_media_library()} - PostMovo</title>
 </svelte:head>
 
 <svelte:window

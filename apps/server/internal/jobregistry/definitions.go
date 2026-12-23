@@ -17,7 +17,6 @@ const (
 	TypeAnalyticsSweep          = "analytics_sweep"
 	TypeAnalyticsAccount        = "analytics_account_sync"
 	TypeAnalyticsRendition      = "analytics_rendition_sync"
-	TypeEngagementCommentTriage = "engagement_comment_triage"
 	TypeEngagementSweep         = "engagement_sweep"
 	TypeEngagementSync          = "engagement_sync"
 	TypeEngagementAccountSync   = "engagement_account_sync"
@@ -110,8 +109,6 @@ const (
 	// LaneMediaVerify hashes large uploads, which can take minutes, so they
 	// never hold up the general lane.
 	LaneMediaVerify Lane = "media_verify"
-	// LaneCommentTriage keeps optional model calls off collection and user-facing lanes.
-	LaneCommentTriage Lane = "comment_triage"
 )
 
 // StaleProcessingAge is how long a processing Job may go without a heartbeat
@@ -163,10 +160,6 @@ var definitions = withRuntimePolicy(map[string]Definition{
 		"Analytics collection failed. PostMovo will retry when the failure is temporary.", ""),
 	TypeAnalyticsRendition: providerReadDefinition(TypeAnalyticsRendition, 3, ExecuteAnalytics, RecoveryRequeue,
 		"Analytics collection failed. PostMovo will retry when the failure is temporary.", ""),
-	TypeEngagementCommentTriage: {
-		Type: TypeEngagementCommentTriage, DefaultMaxAttempts: 1, Execution: ExecuteEngagement,
-		Failure: FailureDefault, Recovery: RecoveryRequeue, identity: commentTriageIdentity,
-	},
 	TypeEngagementSweep: providerReadDefinition(TypeEngagementSweep, 5, ExecuteEngagement, RecoverySupersedeSweep,
 		"Engagement collection failed. PostMovo will retry when the failure is temporary.",
 		"A later engagement sweep remains queued; this sweep will not retry."),
@@ -222,25 +215,23 @@ var definitions = withRuntimePolicy(map[string]Definition{
 // Execution deadlines and lanes that differ from the defaults.
 var (
 	timeouts = map[string]time.Duration{
-		TypePublishPublication:      30 * time.Minute, // large video uploads and provider processing polls
-		TypePublicationBuild:        10 * time.Minute,
-		TypePlanningRun:             10 * time.Minute, // source loading plus an 8-minute direction budget
-		TypeMediaAnalyze:            10 * time.Minute,
-		TypeMediaUploadVerify:       30 * time.Minute, // hashes up to 16 GiB from cold object storage
-		TypeMediaCleanup:            15 * time.Minute,
-		TypeStorageDelete:           15 * time.Minute,
-		TypeProviderInboxDrain:      2 * time.Minute,
-		TypeEngagementAction:        2 * time.Minute,
-		TypePostmovoPostDelete:      2 * time.Minute,
-		TypeEngagementCommentTriage: 30 * time.Second,
+		TypePublishPublication: 30 * time.Minute, // large video uploads and provider processing polls
+		TypePublicationBuild:   10 * time.Minute,
+		TypePlanningRun:        10 * time.Minute, // source loading plus an 8-minute direction budget
+		TypeMediaAnalyze:       10 * time.Minute,
+		TypeMediaUploadVerify:  30 * time.Minute, // hashes up to 16 GiB from cold object storage
+		TypeMediaCleanup:       15 * time.Minute,
+		TypeStorageDelete:      15 * time.Minute,
+		TypeProviderInboxDrain: 2 * time.Minute,
+		TypeEngagementAction:   2 * time.Minute,
+		TypePostmovoPostDelete: 2 * time.Minute,
 	}
 	lanes = map[string]Lane{
-		TypePublishPublication:      LanePublish,
-		TypeProviderInboxDrain:      LaneInboxCollection,
-		TypeEngagementAction:        LaneInboxSend,
-		TypePlanningRun:             LanePlanning,
-		TypeEngagementCommentTriage: LaneCommentTriage,
-		TypeMediaUploadVerify:       LaneMediaVerify,
+		TypePublishPublication: LanePublish,
+		TypeProviderInboxDrain: LaneInboxCollection,
+		TypeEngagementAction:   LaneInboxSend,
+		TypePlanningRun:        LanePlanning,
+		TypeMediaUploadVerify:  LaneMediaVerify,
 	}
 )
 

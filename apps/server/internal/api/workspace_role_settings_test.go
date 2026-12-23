@@ -117,7 +117,6 @@ func TestWorkspaceSettingsEndpointsFollowTheRoleMatrix(t *testing.T) {
 			{name: "create posting slot", method: http.MethodPost, path: "/posting-schedules", body: map[string]any{"workspace_id": workspaceID, "day_of_week": 2, "utc_hour": 10, "utc_minute": 0}},
 			{name: "update posting slot", method: http.MethodPatch, path: "/posting-schedules/" + scheduleID, body: map[string]any{"day_of_week": 3, "utc_hour": 11}},
 			{name: "delete posting slots", method: http.MethodPost, path: "/posting-schedules/batch-delete", body: map[string]any{"workspace_id": workspaceID, "ids": []string{scheduleID}}},
-			{name: "organization branding", method: http.MethodPut, path: "/app-branding/" + workspaceID, body: brandingBody(0)},
 			{name: "invite member", method: http.MethodPost, path: "/workspaces/" + workspaceID + "/invitations", body: map[string]any{"email": "new@example.test", "role": "approver"}},
 			{name: "change member role", method: http.MethodPatch, path: "/workspaces/" + workspaceID + "/members/target-1", body: map[string]any{"role": "viewer"}},
 			{name: "remove member", method: http.MethodDelete, path: "/workspaces/" + workspaceID + "/members/target-1"},
@@ -151,32 +150,8 @@ func TestWorkspaceSettingsEndpointsFollowTheRoleMatrix(t *testing.T) {
 	// reaches the grant rule and stops there instead of at authorization.
 	require.Equal(t, http.StatusConflict, call("editor-1", http.MethodDelete, "/accounts/account-1", nil))
 
-	// The workspace admin passes every workspace check. Organization branding
-	// belongs to the organization's owners and admins, so a workspace admin
-	// who holds no organization role is refused it.
-	admin := map[string]int{
-		"organization branding": http.StatusForbidden,
-	}
 	for _, ep := range endpoints("ws-1", "schedule-1") {
 		status := call("admin-1", ep.method, ep.path, ep.body)
-		if want, ok := admin[ep.name]; ok {
-			require.Equal(t, want, status, "admin %s", ep.name)
-			continue
-		}
 		require.Less(t, status, 300, "admin should reach %s, got %d", ep.name, status)
-	}
-
-	// Once the admin also owns the organization, organization branding opens.
-	insert(&models.OrganizationMember{OrganizationID: "organization-1", UserID: "admin-1", Role: models.OrganizationRoleOwner})
-	require.Less(t, call("admin-1", http.MethodPut, "/app-branding/ws-1", brandingBody(0)), 300)
-	// The editor still cannot change it once it exists.
-	require.True(t, refused(call("editor-1", http.MethodPut, "/app-branding/ws-1", brandingBody(1))))
-}
-
-func brandingBody(revision int64) map[string]any {
-	return map[string]any{
-		"expected_revision": revision,
-		"enabled":           true,
-		"profile":           map[string]any{"display_name": "Agency"},
 	}
 }

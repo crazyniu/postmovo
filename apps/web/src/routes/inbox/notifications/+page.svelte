@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { Tip } from '@openpost/ui/components/tooltip';
-	import { appBranding } from '#lib/app-branding.svelte.ts';
 	import { page } from '$app/state';
 	import { onMount, tick, untrack } from 'svelte';
 	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
@@ -229,7 +228,7 @@
 </script>
 
 <svelte:head>
-	<title>{m.common_notifications()} - {appBranding.profile.display_name}</title>
+	<title>{m.common_notifications()} - PostMovo</title>
 </svelte:head>
 
 {#if toast}

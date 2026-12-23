@@ -14,20 +14,6 @@ export type AnalyticsSort =
   | "comments"
   | "engagement_rate";
 
-export type AnalyticsCalendarPreset = "month_to_date" | "last_month";
-
-// Custom analytics bounds are inclusive UTC dates on every client.
-export function analyticsCalendarPresetRange(
-  preset: AnalyticsCalendarPreset,
-  now: Date = new Date(),
-): { days: 0; from: string; to: string } {
-  const year = now.getUTCFullYear();
-  const month = now.getUTCMonth();
-  const from = new Date(Date.UTC(year, month - (preset === "last_month" ? 1 : 0), 1));
-  const to = preset === "last_month" ? new Date(Date.UTC(year, month, 0)) : now;
-  return { days: 0, from: from.toISOString().slice(0, 10), to: to.toISOString().slice(0, 10) };
-}
-
 export interface AnalyticsFilters {
   readonly days: AnalyticsRangeDays;
   readonly from?: string;

@@ -256,8 +256,6 @@ var reviewOnlyReachable = map[string]string{
 	"internal/api/handlers/publication_reviews.go":     "reviews of a visible post, confined to those assigned to the caller",
 	"internal/api/handlers/publications_loading.go":    "one post, confined by publicationauth.PublicationInReviewScope",
 	"internal/api/handlers/workspace_access.go":        "defines requireReviewScope",
-	"internal/services/appbranding/images.go":          "the workspace's branding images, shown in the app shell",
-	"internal/services/appbranding/service.go":         "the workspace's effective branding, shown in the app shell",
 	"internal/services/workspaceaccess/access.go":      "defines LevelReview",
 }
 

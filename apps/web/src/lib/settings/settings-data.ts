@@ -70,36 +70,9 @@ export function timezoneOptions(current = '', locale?: string): TimezoneOption[]
 	}));
 }
 
-export type APITokenScope = NonNullable<components['schemas']['CreateAPITokenInputBody']['scope']>;
-
-export const apiTokenScopeOptions = [
-	'api:read',
-	'api:write',
-	'mcp:read',
-	'mcp:full',
-	'cli:full'
-] as const satisfies readonly APITokenScope[];
-const apiTokenScopes = new Set<string>(apiTokenScopeOptions);
-
-export function isAPITokenScope(value: string): value is APITokenScope {
-	return apiTokenScopes.has(value);
-}
-
 export type APITokenExpiryPreset = '30' | '90' | '365' | 'never' | 'custom';
 
 const dayMilliseconds = 24 * 60 * 60 * 1000;
-
-export function apiTokenCustomExpiryMin(now = new Date()) {
-	return new Date(now.getTime() + dayMilliseconds).toISOString().slice(0, 10);
-}
-
-export function apiTokenCustomExpiryMax(now = new Date()) {
-	// Custom dates are submitted at the end of the selected UTC day. Keeping
-	// the picker one day inside the server's 365-day limit makes its last
-	// selectable date valid at every time of day. The exact 365-day preset
-	// remains available separately.
-	return new Date(now.getTime() + 364 * dayMilliseconds).toISOString().slice(0, 10);
-}
 
 type APITokenExpiryRequest = { expires_at: string } | { never_expires: true };
 
@@ -235,21 +208,6 @@ export interface WorkspaceTeam {
 	invitations: WorkspaceInvitation[];
 	current_seats: number;
 	can_manage: boolean;
-}
-
-export interface WorkspaceAccessAuditEvent {
-	id: string;
-	workspace_id: string;
-	actor_user_id?: string;
-	subject_user_id?: string;
-	invitation_id?: string;
-	subject_email?: string;
-	action: string;
-	previous_role?: string;
-	role?: string;
-	previous_status?: string;
-	status?: string;
-	created_at: string;
 }
 
 export interface PostingSchedule {

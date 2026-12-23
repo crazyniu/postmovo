@@ -8,18 +8,6 @@ type QueryTransport = Pick<typeof client, 'GET'>;
 
 function createWorkspaceSettingsQueryAPI(transport: QueryTransport): WorkspaceSettingsQueryAPI {
 	return {
-		async getCommentTriage(workspaceId, signal) {
-			const { data } = await queryGET({
-				signal,
-				fallback: m.settings_workspace_load_failed(),
-				request: (requestSignal) =>
-					transport.GET('/engagement/triage', {
-						params: { query: { workspace_id: workspaceId } },
-						signal: requestSignal
-					})
-			});
-			return data;
-		},
 		async getWorkspaceTeam(workspaceId, signal) {
 			const { data } = await queryGET({
 				signal,
@@ -31,18 +19,6 @@ function createWorkspaceSettingsQueryAPI(transport: QueryTransport): WorkspaceSe
 					})
 			});
 			return data;
-		},
-		async listWorkspaceAccessAudit(workspaceId, limit, signal) {
-			const { data } = await queryGET({
-				signal,
-				fallback: m.load_failed_workspace_access(),
-				request: (requestSignal) =>
-					transport.GET('/workspaces/{id}/access-audit', {
-						params: { path: { id: workspaceId }, query: { limit } },
-						signal: requestSignal
-					})
-			});
-			return data ?? [];
 		},
 		async getWorkspaceSetup(workspaceId, signal) {
 			const { data } = await queryGET({

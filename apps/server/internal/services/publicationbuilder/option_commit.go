@@ -4,31 +4,18 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"reflect"
 	"slices"
-	"strings"
-
-	"github.com/openpost/backend/internal/models"
-	"github.com/openpost/backend/internal/screenshottemplates"
-	"github.com/uptrace/bun"
 )
 
 var ErrInvalidOption = errors.New("invalid post option changes")
 
-type OptionMedia struct {
-	AccountID string `json:"account_id"`
-	MediaID   string `json:"media_id"`
-}
-
 type OptionEdit struct {
-	AccountID string                                          `json:"account_id"`
-	Segments  []SegmentPlan                                   `json:"segments" minItems:"1" maxItems:"25"`
-	Document  *screenshottemplates.ScreenshotTemplateDocument `json:"document,omitempty"`
+	AccountID string        `json:"account_id"`
+	Segments  []SegmentPlan `json:"segments" minItems:"1" maxItems:"25"`
 }
 
-// CommitOption explicitly chooses one alternative. Clients may pass media they
-// rendered; Commit renders any visual still planned on the server.
-func (application *Application) CommitOption(ctx context.Context, userID, buildID, optionID string, expectedRevision int, media []OptionMedia, edits []OptionEdit, publications PublicationApplication) (Build, error) {
+// CommitOption explicitly chooses one alternative and creates its draft.
+func (application *Application) CommitOption(ctx context.Context, userID, buildID, optionID string, expectedRevision int, edits []OptionEdit, publications PublicationApplication) (Build, error) {
 	build, err := application.Get(ctx, userID, buildID)
 	if err != nil {
 		return Build{}, err
@@ -59,14 +46,8 @@ func (application *Application) CommitOption(ctx context.Context, userID, buildI
 	if err := applyOptionEdits(&selected, optionValidationInput(build), edits); err != nil {
 		return Build{}, errors.Join(ErrInvalidOption, err)
 	}
-	if err := application.validateOptionImages(ctx, build.WorkspaceID, selected.Destinations); err != nil {
-		return Build{}, err
-	}
 	record, request, err := application.loadOptionRequest(ctx, userID, buildID, build.Revision)
 	if err != nil {
-		return Build{}, err
-	}
-	if err := application.applyRenderedOptionMedia(ctx, build.WorkspaceID, &request, &selected, media); err != nil {
 		return Build{}, err
 	}
 	if err := application.validateCommitSourceMedia(ctx, build.WorkspaceID, selectedSourceMediaIDs(request.Assets, selected)); err != nil {
@@ -88,9 +69,6 @@ func applyOptionEdits(result *BuildResult, input BuildInput, edits []OptionEdit)
 		seen[edit.AccountID] = true
 		plan := &result.Destinations[index]
 		plan.Segments = edit.Segments
-		if err := applyOptionDocumentEdit(&plan.Media, edit.Document); err != nil {
-			return err
-		}
 		account := slices.IndexFunc(input.Destinations, func(destination Destination) bool { return destination.AccountID == edit.AccountID })
 		if account < 0 {
 			return errors.New("edited account is unavailable")
@@ -108,20 +86,15 @@ func applyOptionEdits(result *BuildResult, input BuildInput, edits []OptionEdit)
 
 func MediaRequirement(plan MediaPlan) map[string]any {
 	kind := ""
-	if plan.Treatment == "attach_video" {
-		kind = "video"
-	}
-	if plan.Treatment == "attach_image" || plan.Document != nil {
+	switch plan.Treatment {
+	case "attach_image":
 		kind = "image"
-	}
-	if kind == "" {
+	case "attach_video":
+		kind = "video"
+	default:
 		return nil
 	}
-	requirement := map[string]any{"kind": kind, "brief": plan.Brief}
-	if plan.Document != nil {
-		requirement["document"] = plan.Document
-	}
-	return requirement
+	return map[string]any{"kind": kind, "brief": plan.Brief}
 }
 
 func optionValidationInput(build Build) BuildInput {
@@ -160,9 +133,6 @@ func (application *Application) SaveOption(ctx context.Context, userID, buildID,
 	if err := applyOptionEdits(&edited, optionValidationInput(build), edits); err != nil {
 		return Build{}, errors.Join(ErrInvalidOption, err)
 	}
-	if err := application.validateOptionImages(ctx, build.WorkspaceID, edited.Destinations); err != nil {
-		return Build{}, err
-	}
 	option := &build.Result.Options[index]
 	option.CanonicalText, option.Destinations = edited.CanonicalText, edited.Destinations
 	encoded, err := json.Marshal(build.Result)
@@ -181,67 +151,6 @@ func (application *Application) SaveOption(ctx context.Context, userID, buildID,
 		return Build{}, ErrBuildNotReady
 	}
 	return application.Get(ctx, userID, buildID)
-}
-
-func (application *Application) validateOptionImages(ctx context.Context, workspaceID string, plans []DestinationPlan) error {
-	ids := []string{}
-	for _, plan := range plans {
-		if plan.Media.Document != nil {
-			ids = append(ids, screenshottemplates.MediaIDs(*plan.Media.Document)...)
-		}
-	}
-	slices.Sort(ids)
-	ids = slices.Compact(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	count, err := application.db.NewSelect().Model((*models.MediaAttachment)(nil)).Where("workspace_id = ? AND id IN (?) AND processing_status = ? AND trashed_at IS NULL AND mime_type LIKE ?", workspaceID, bun.List(ids), "ready", "image/%").Count(ctx)
-	if err != nil {
-		return err
-	}
-	if count != int64(len(ids)) {
-		return ErrBuildSourceUnavailable
-	}
-	return nil
-}
-
-func (application *Application) applyRenderedOptionMedia(ctx context.Context, workspaceID string, request *persistedBuildRequest, selected *BuildResult, media []OptionMedia) error {
-	accounts := map[string]bool{}
-	for _, item := range media {
-		if accounts[item.AccountID] {
-			return errors.New("repeated rendered media account")
-		}
-		accounts[item.AccountID] = true
-		destination := slices.IndexFunc(selected.Destinations, func(plan DestinationPlan) bool { return plan.AccountID == item.AccountID })
-		if destination < 0 || selected.Destinations[destination].Media.Document == nil {
-			return errors.New("rendered media requires a planned visual document")
-		}
-		var asset models.MediaAttachment
-		if err := application.db.NewSelect().Model(&asset).Where("id = ? AND workspace_id = ?", item.MediaID, workspaceID).Scan(ctx); err != nil {
-			return ErrBuildSourceUnavailable
-		}
-		if !strings.HasPrefix(asset.MimeType, "image/") {
-			return ErrBuildSourceUnavailable
-		}
-		useRenderedVisual(request, selected, destination, asset)
-	}
-	return nil
-}
-
-func applyOptionDocumentEdit(media *MediaPlan, document *screenshottemplates.ScreenshotTemplateDocument) error {
-	if document != nil {
-		if media.Document == nil || media.Document.TemplateID != document.TemplateID {
-			return errors.New("edited visual must keep the selected family")
-		}
-		if err := screenshottemplates.Validate(*document); err != nil {
-			return err
-		}
-		if document.Meme != nil && (media.Document.Meme == nil || document.Meme.TemplateID != media.Document.Meme.TemplateID || len(document.Meme.Captions) != len(media.Document.Meme.Captions)) {
-			return errors.New("edited meme must keep the selected template and field count")
-		}
-		media.Document = document
-	}
-	return nil
 }
 
 func (application *Application) recordOptionSelection(ctx context.Context, record BuildRecord, request persistedBuildRequest, selected BuildResult) error {
@@ -291,8 +200,7 @@ func optionEditsMatch(option PostOption, edits []OptionEdit) bool {
 		if index < 0 {
 			return false
 		}
-		plan := option.Destinations[index]
-		if !reflect.DeepEqual(plan.Segments, edit.Segments) || (edit.Document != nil && !reflect.DeepEqual(plan.Media.Document, edit.Document)) {
+		if !slices.Equal(option.Destinations[index].Segments, edit.Segments) {
 			return false
 		}
 	}

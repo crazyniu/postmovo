@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { appBranding } from '#lib/app-branding.svelte.ts';
 	import { onDestroy } from 'svelte';
 	import { get } from 'svelte/store';
 	import { MediaQuery } from 'svelte/reactivity';
@@ -54,10 +53,7 @@
 		snippets: () => import('#lib/postmovo/snippets/snippets-panel.svelte'),
 		webhooks: () => import('#lib/postmovo/webhooks/webhooks-panel.svelte'),
 		people: () => import('#lib/components/organization-people-settings.svelte'),
-		branding: () => import('#lib/components/settings/AppBrandingSettings.svelte'),
 		plans: () => import('#lib/postmovo/billing/billing-panel.svelte'),
-		sso: () => import('#lib/components/organization-sso-settings.svelte'),
-		audit: () => import('#lib/components/organization-audit-settings.svelte'),
 		ownership: () => import('#lib/components/organization-ownership-settings.svelte')
 	} satisfies Record<SettingsTabID, () => Promise<object>>;
 
@@ -124,7 +120,6 @@
 		getSettingsInitialLoadPlan(activeSettingsTab, {
 			userID: authState.user?.id ?? '',
 			workspaceID: workspaceCtx.currentWorkspace?.id ?? '',
-			organizationID: workspaceCtx.currentWorkspace?.organization_id ?? '',
 			preferredOrganizationID: page.url.searchParams.get('organization') ?? '',
 			canEditQueue: workspaceCtx.currentWorkspace?.can_edit ?? false
 		})
@@ -184,11 +179,9 @@
 
 <svelte:head>
 	<title
-		>{appBranding.title(
-			menuShown
-				? m.common_settings()
-				: m.settings_section_page_title({ section: activeSettingsDestination.label })
-		)}</title
+		>{menuShown
+			? m.common_settings()
+			: m.settings_section_page_title({ section: activeSettingsDestination.label })}</title
 	>
 </svelte:head>
 
@@ -245,7 +238,7 @@
 							>
 						{/snippet}
 					</InlineNotice>
-				{:else if workspaceSettingsRequired && workspaceCtx.settingsError && activeSettingsTab !== 'audit'}
+				{:else if workspaceSettingsRequired && workspaceCtx.settingsError}
 					<InlineNotice tone="error" message={m.settings_workspace_load_failed()}>
 						{#snippet actions()}
 							<Button variant="outline" size="sm" onclick={() => void workspaceCtx.loadSettings()}>
@@ -358,7 +351,6 @@
 									{@const WorkspaceTeamSettings = panels['members'].default}
 									<WorkspaceTeamSettings
 										workspaceID={workspaceCtx.currentWorkspace?.id ?? ''}
-										organizationID={workspaceCtx.currentWorkspace?.organization_id ?? ''}
 										currentUserID={authState.user?.id ?? ''}
 										active
 										onMembershipChanged={refreshMembershipBootstrap}
@@ -373,31 +365,10 @@
 										active
 									/>
 								{/if}
-							{:else if activeSettingsTab === 'branding'}
-								{#if panels['branding']}
-									{@const AppBrandingSettings = panels['branding'].default}
-									<AppBrandingSettings />
-								{/if}
 							{:else if activeSettingsTab === 'plans'}
 								{#if panels['plans']}
 									{@const PlansPanel = panels['plans'].default}
 									<PlansPanel />
-								{/if}
-							{:else if activeSettingsTab === 'sso'}
-								{#if panels['sso']}
-									{@const OrganizationSSOSettings = panels['sso'].default}
-									<OrganizationSSOSettings
-										organizationID={workspaceCtx.currentWorkspace?.organization_id ?? ''}
-										active
-									/>
-								{/if}
-							{:else if activeSettingsTab === 'audit'}
-								{#if panels['audit']}
-									{@const OrganizationAuditSettings = panels['audit'].default}
-									<OrganizationAuditSettings
-										organizationID={workspaceCtx.currentWorkspace?.organization_id ?? ''}
-										active
-									/>
 								{/if}
 							{:else if activeSettingsTab === 'ownership'}
 								{#if panels['ownership']}

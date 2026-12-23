@@ -77,8 +77,8 @@ func (application *Application) Commit(
 	if err := decodeStoredJSON(record.RequestJSON, &request); err != nil {
 		return Build{}, errors.New("saved publication build request is invalid")
 	}
-	var result BuildResult
-	if err := decodeStoredJSON(record.ResultJSON, &result); err != nil {
+	result, err := decodeStoredResult(record.ResultJSON)
+	if err != nil {
 		return Build{}, errors.New("saved publication build result is invalid")
 	}
 	if len(result.Series) > 0 {
@@ -86,9 +86,6 @@ func (application *Application) Commit(
 	}
 	if len(result.Options) > 0 && result.SelectedOptionID == "" {
 		return Build{}, errors.New("choose a post option before creating the draft")
-	}
-	if err := application.renderPlannedVisuals(ctx, record.WorkspaceID, userID, &request, &result); err != nil {
-		return Build{}, err
 	}
 	selectedMediaIDs := selectedSourceMediaIDs(request.Assets, result)
 	if err := application.validateCommitSourceMedia(ctx, record.WorkspaceID, selectedMediaIDs); err != nil {

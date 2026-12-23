@@ -223,9 +223,6 @@ func (s *Service) commitReviewReply(ctx context.Context, item models.EngagementI
 		if err != nil {
 			return err
 		}
-		if err := appendEngagementChange(ctx, tx, item); err != nil {
-			return err
-		}
 		_, err = tx.NewUpdate().Model(&operation).Set("state='complete'").Set("updated_at=?", s.now()).WherePK().Exec(ctx)
 		return err
 	})

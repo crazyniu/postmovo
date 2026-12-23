@@ -41,7 +41,6 @@ type ListEngagementInput struct {
 	PublicationID string `query:"publication_id"`
 	Search        string `query:"search" maxLength:"200" doc:"Match comment, mention or review text and author name or handle, ignoring case"`
 	UnreadOnly    bool   `query:"unread_only"`
-	TriageFilter  string `query:"triage_filter" enum:"needs_reply,leads,questions,support,suspected_spam"`
 	FollowUpOnly  bool   `query:"follow_up_only" doc:"Only items flagged for follow-up"`
 	Archived      bool   `query:"archived"`
 	Limit         int    `query:"limit" default:"50" minimum:"1" maximum:"100"`
@@ -50,11 +49,10 @@ type ListEngagementInput struct {
 }
 
 type EngagementPage struct {
-	TriageEnabled bool                    `json:"triage_enabled,omitempty"`
-	Items         []models.EngagementItem `json:"items"`
-	Total         int                     `json:"total"`
-	SyncStates    []EngagementSyncState   `json:"sync_states"`
-	NextCursor    string                  `json:"next_cursor,omitempty"`
+	Items      []models.EngagementItem `json:"items"`
+	Total      int                     `json:"total"`
+	SyncStates []EngagementSyncState   `json:"sync_states"`
+	NextCursor string                  `json:"next_cursor,omitempty"`
 }
 
 type ListEngagementOutput struct{ Body EngagementPage }
@@ -153,7 +151,6 @@ func parseEngagementCursor(value string) (*engagement.Cursor, error) {
 
 func (h *EngagementHandler) RegisterRoutes(api huma.API) {
 	h.registerBulkEngagementRead(api)
-	h.registerCommentTriage(api)
 	h.registerInboxFreshnessRoutes(api)
 	huma.Register(api, huma.Operation{
 		OperationID: "list-engagement",
@@ -191,7 +188,7 @@ func (h *EngagementHandler) listEngagement(ctx context.Context, input *ListEngag
 	page, err := h.engagement.ListEngagement(ctx, engagementActor(ctx), engagement.Query{
 		WorkspaceID: input.WorkspaceID, Platform: input.Platform, AccountID: input.AccountID,
 		PublicationID: input.PublicationID, Kind: input.Kind, Search: input.Search, UnreadOnly: input.UnreadOnly,
-		TriageFilter: input.TriageFilter, FollowUpOnly: input.FollowUpOnly, Archived: input.Archived, Limit: input.Limit, Offset: input.Offset, Cursor: cursor,
+		FollowUpOnly: input.FollowUpOnly, Archived: input.Archived, Limit: input.Limit, Offset: input.Offset, Cursor: cursor,
 	})
 	if err != nil {
 		return nil, engagementHTTPError(err, "failed to load engagement")
@@ -210,8 +207,7 @@ func (h *EngagementHandler) listEngagement(ctx context.Context, input *ListEngag
 		})
 	}
 	return &ListEngagementOutput{Body: EngagementPage{
-		TriageEnabled: page.TriageEnabled,
-		Items:         page.Items, Total: page.Total, SyncStates: safeStates,
+		Items: page.Items, Total: page.Total, SyncStates: safeStates,
 		NextCursor: encodeEngagementCursor(page.NextCursor),
 	}}, nil
 }

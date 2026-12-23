@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { appBranding } from '#lib/app-branding.svelte.ts';
 	import { readQueryErrorMessage } from '#lib/query/error-message.ts';
 	import { auth } from '#lib/stores/auth.ts';
 	import { ThemeIcon, ProtectedIcon } from '@openpost/ui/themes/icons/index';
@@ -246,7 +245,7 @@
 </script>
 
 <svelte:head>
-	<title>{appBranding.title(m.auth_login_title())}</title>
+	<title>{m.auth_login_title()}</title>
 </svelte:head>
 
 <AuthShell
@@ -273,7 +272,7 @@
 				<span
 					>{m.postmovo_login_connecting({
 						client: connectingClient,
-						app: appBranding.profile.display_name
+						app: 'PostMovo'
 					})}</span
 				>
 			</div>

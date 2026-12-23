@@ -1091,26 +1091,6 @@ func (s *Service) RemoveMember(ctx context.Context, workspaceID, subjectUserID, 
 	})
 }
 
-func (s *Service) ListAudit(ctx context.Context, workspaceID, actorUserID string, limit int) ([]models.WorkspaceAccessAuditEvent, error) {
-	member, err := s.member(ctx, s.db, workspaceID, actorUserID, true)
-	if err != nil {
-		return nil, err
-	}
-	if member.Role != models.WorkspaceRoleAdmin {
-		return nil, lifecycleError(ErrorForbidden, "workspace admin role required")
-	}
-	if limit <= 0 || limit > 200 {
-		limit = 50
-	}
-	events := []models.WorkspaceAccessAuditEvent{}
-	err = s.db.NewSelect().Model(&events).Where("workspace_id = ?", workspaceID).
-		OrderExpr("created_at DESC, id DESC").Limit(int64(limit)).Scan(ctx)
-	if errors.Is(err, sql.ErrNoRows) {
-		return events, nil
-	}
-	return events, err
-}
-
 func (s *Service) member(ctx context.Context, db bun.IDB, workspaceID, userID string, activeOnly bool) (models.WorkspaceMember, error) {
 	var member models.WorkspaceMember
 	query := db.NewSelect().Model(&member).Where("workspace_id = ? AND user_id = ?", workspaceID, userID)

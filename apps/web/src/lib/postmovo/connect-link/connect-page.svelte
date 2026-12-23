@@ -11,7 +11,6 @@
 	import PlatformIcon from '#lib/components/platform-icon.svelte';
 	import StandaloneShell from '#lib/components/standalone-shell.svelte';
 	import YouTubeBrand from '#lib/components/youtube-brand.svelte';
-	import { appBranding } from '#lib/app-branding.svelte.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getPlatformName } from '#lib/utils.ts';
 	import {
@@ -242,7 +241,7 @@
 		{#if data || loadFailure}
 			<p class="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
 				<ThemeIcon role="lock" class="size-3.5" />{m.postmovo_connect_secured({
-					name: appBranding.profile.display_name
+					name: 'PostMovo'
 				})}
 			</p>
 		{/if}

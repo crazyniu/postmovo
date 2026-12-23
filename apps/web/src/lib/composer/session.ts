@@ -37,13 +37,6 @@ export interface ComposerPublicationClient {
 	delete(publicationId: string, expectedRevision: number): Promise<void>;
 }
 
-export interface ComposerEditorHandoffBinding {
-	workspaceId: string;
-	publicationId: string;
-	revision: number;
-	returnToken: string;
-}
-
 export type ComposerClientErrorCategory =
 	| 'invalid'
 	| 'access_denied'
@@ -58,21 +51,11 @@ const composerErrorCodes = [
 	'publication_workspace_mismatch',
 	'session_content_missing',
 	'revision_conflict_unresolved',
-	'editor_return_token_required',
-	'editor_return_token_mismatch',
-	'editor_requires_saved_publication',
-	'editor_return_already_used',
-	'editor_return_workspace_mismatch',
-	'editor_return_publication_mismatch',
-	'editor_return_revision_invalid',
 	'revision_conflict_missing',
 	'session_reset_pending_save',
 	'session_inactive',
 	'publication_revision_missing',
-	'session_request_failed',
-	'image_editor_return_inactive',
-	'image_editor_return_workspace_mismatch',
-	'editor_origin_segment_missing'
+	'session_request_failed'
 ] as const;
 
 export type ComposerErrorCode = (typeof composerErrorCodes)[number];
@@ -219,7 +202,6 @@ export class ComposerSession {
 		resolve: (allowed: boolean) => void;
 		adapters: ComposerWorkspaceSwitchAdapters;
 	} | null = null;
-	#consumedEditorReturnTokens = new Set<string>();
 	#snapshot: ComposerSessionSnapshot;
 	#listeners = new Set<(snapshot: Readonly<ComposerSessionSnapshot>) => void>();
 
@@ -387,40 +369,6 @@ export class ComposerSession {
 				workspaceSwitch: { ...state, intent: null, error: errorMessage(cause) }
 			});
 		}
-	}
-
-	bindEditorHandoff(returnToken: string): ComposerEditorHandoffBinding {
-		if (!returnToken.trim()) throw new ComposerSessionError('editor_return_token_required');
-		if (!this.#snapshot.publicationId || this.#snapshot.revision === null) {
-			throw new ComposerSessionError('editor_requires_saved_publication');
-		}
-		return {
-			workspaceId: this.workspaceId,
-			publicationId: this.#snapshot.publicationId,
-			revision: this.#snapshot.revision,
-			returnToken
-		};
-	}
-
-	acceptEditorHandoff(binding: ComposerEditorHandoffBinding): ComposerEditorHandoffBinding {
-		if (!binding.returnToken.trim()) {
-			throw new ComposerSessionError('editor_return_token_required');
-		}
-		if (this.#consumedEditorReturnTokens.has(binding.returnToken)) {
-			throw new ComposerSessionError('editor_return_already_used');
-		}
-		if (binding.workspaceId !== this.workspaceId) {
-			throw new ComposerSessionError('editor_return_workspace_mismatch');
-		}
-		if (!this.#snapshot.publicationId || binding.publicationId !== this.#snapshot.publicationId) {
-			throw new ComposerSessionError('editor_return_publication_mismatch');
-		}
-		if (!Number.isInteger(binding.revision) || binding.revision < 1) {
-			throw new ComposerSessionError('editor_return_revision_invalid');
-		}
-		this.#consumedEditorReturnTokens.add(binding.returnToken);
-		this.#patch({ revision: binding.revision, conflict: null, error: null });
-		return { ...binding };
 	}
 
 	async overwriteConflict(): Promise<ComposerPublication> {

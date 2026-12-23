@@ -9,9 +9,6 @@ import type { ComposerIssue } from './validation';
 import type { resolvePollPreview } from './polls';
 import type { AttachmentRequirement } from './ai-build-metadata';
 import type { QueryMutationSession } from '#lib/query/authorization-boundary.ts';
-import type { ComposerHandoffPayload } from '#lib/composer/handoff-payload.ts';
-import type { ComposerSession } from '#lib/composer/session.ts';
-import type { ComposerRecoverySnapshot } from '#lib/editor-handoff.ts';
 
 export type Publication = components['schemas']['PublicationResponse'];
 export type SocialSet = components['schemas']['SocialSetResponse'];
@@ -47,7 +44,6 @@ export interface ComposerHost {
 	validationIssues: ValidationIssue[];
 	/** Increments when pending saves must no longer apply their results. */
 	readonly saveGeneration: number;
-	readonly accounts: SocialAccount[];
 	selectedAccountIds: string[];
 	readonly selectedAccounts: SocialAccount[];
 	selectedSocialSetId: string;
@@ -62,7 +58,6 @@ export interface ComposerHost {
 	readonly segmentSettingsByPost: Record<string, Record<string, ComposerSettings>>;
 	mediaSettingsByAccount: Record<string, Record<string, ComposerSettings>>;
 	posts: PostItem[];
-	readonly activePost: PostItem;
 	activePostIndex: number;
 	readonly isThread: boolean;
 	readonly textComposerMode: ComposerModeKey;
@@ -74,14 +69,9 @@ export interface ComposerHost {
 	readonly attachmentRequirements: Record<string, AttachmentRequirement>;
 	readonly hasPendingPasteMediaUploads: boolean;
 	readonly pasteMediaUploadBlocker: () => string;
-	/** Changes whenever authored media or destination choices could change image preparation. */
-	readonly imagePreparationContext: string;
 	mediaPickerOpen: boolean;
 	mediaPickerPostIndex: number;
 	mediaPickerInitialFiles: File[];
-	mediaPickerInitialMode: 'upload' | 'meme';
-	readonly clearPickerMeme: () => void;
-	readonly settingsAccount: SocialAccount | null;
 	settingsAccountId: string;
 	settingsDialogOpen: boolean;
 	readonly resolvedCapabilities: Record<string, ResolvedAccountCapabilityWithReadiness>;
@@ -121,32 +111,12 @@ export interface ComposerHost {
 	) => void;
 	readonly setPostContent: (index: number, value: string, mentions?: MentionMetadata) => void;
 	readonly composerIssuePostIndex: (issue: ComposerIssue) => number;
-	readonly accountContextLabel: (account: SocialAccount) => string;
-	readonly prepareNewImageIds: (ids: string[], workspaceId: string) => Promise<string[] | null>;
-	readonly hydrateMediaMetadata: (
-		workspaceId: string,
-		mediaIds: string[],
-		force?: boolean
-	) => Promise<void>;
-	readonly generateMissingMediaAltText: (mediaIds: string[], postContext: string) => Promise<void>;
-	readonly sessionFor: (
-		workspaceId: string,
-		existingPublicationId?: string
-	) => Promise<ComposerSession>;
-	readonly canonicalPublicationForHandoff: () => Promise<Publication | null>;
-	readonly composerHandoffPayload: () => ComposerHandoffPayload;
-	readonly restoreComposerHandoff: (
-		snapshot: ComposerRecoverySnapshot,
-		returnToken: string
-	) => Promise<ComposerHandoffPayload>;
 	readonly saveDraft: (options?: {
 		saveAsCopy?: boolean;
 		scheduledAt?: string | null;
 		allowEmpty?: boolean;
 	}) => Promise<string | null>;
 	readonly scheduleAutoSave: () => void;
-	/** Stops the autosave timer, waits for saves in flight and saves pending edits; true when nothing is left unsaved. */
-	readonly flushPendingDraft: () => Promise<boolean>;
 	readonly resolveCapabilities: () => Promise<void>;
 	readonly scheduleCapabilityResolve: () => void;
 	readonly startFirstComposition: (signal: 'text' | 'media' | 'content_mode') => Promise<void>;

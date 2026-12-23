@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { applyPublicationBuildResult } from './apply';
+import { applyPublicationBuildResult, optionSourceMedia } from './apply';
 import type { PublicationBuildResult } from './client';
 import type { PostItem, VariantPost } from '#lib/components/compose/draft-utils.ts';
 import { composerBuildFingerprint } from './composer-state';
@@ -46,6 +46,45 @@ describe('applying Builder output', () => {
 			mediaInherited: true
 		});
 		expect(applied.requestedOutputProfiles).toEqual({ 'linkedin-1': 'linkedin.post' });
+	});
+
+	test('gives a reviewed option only the attachment it reuses', () => {
+		const reviewed = result([
+			{
+				account_id: 'linkedin-1',
+				platform: 'linkedin',
+				objective: 'authority',
+				archetype: 'artifact_led',
+				output_profile: 'linkedin.post',
+				preview: 'LinkedIn copy',
+				segments: [{ body: 'LinkedIn copy' }],
+				media: {
+					treatment: 'use_source',
+					role: 'proof',
+					brief: 'Use the screenshot.',
+					source_ref: 'media:media-2'
+				}
+			},
+			{
+				account_id: 'x-1',
+				platform: 'x',
+				objective: 'conversation',
+				archetype: 'technical_opinion',
+				output_profile: 'x.post',
+				preview: 'X copy',
+				segments: [{ body: 'X copy' }],
+				media: { treatment: 'attach_image', role: 'proof', brief: 'Show the dashboard.' }
+			}
+		]);
+
+		const applied = applyPublicationBuildResult(
+			reviewed,
+			{ key: 'source', content: 'Rough idea', mediaIds: ['media-1', 'media-2'] },
+			optionSourceMedia({ ...reviewed, id: 'option-1', label: 'Option 1' })
+		);
+
+		expect(applied.variants['linkedin-1']['source'].mediaIds).toEqual(['media-2']);
+		expect(applied.variants['x-1']['source'].mediaIds).toEqual([]);
 	});
 
 	describe('thread-shaped native versions', () => {

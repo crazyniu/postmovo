@@ -1,5 +1,5 @@
-// Live server previews for publishing renderers (screenshot templates, text
-// cards, memes). The server owns the pixels; this keeps them feeling local:
+// Live server previews for text cards. The server owns the pixels; this keeps
+// them feeling local:
 // - the last good image stays on screen while the next one renders,
 // - at most one request is in flight, and each finished render is shown even
 //   when newer input is waiting, so typing streams updates at server speed,

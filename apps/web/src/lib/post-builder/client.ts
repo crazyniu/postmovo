@@ -2,16 +2,12 @@ import type { components } from '@openpost/api-contract';
 import { client } from '#lib/api/client.ts';
 import { ApiProblem } from '#lib/errors.ts';
 import { queryTransportRequest } from '#lib/query/transport.ts';
-import type { ScreenshotDocument } from '@openpost/query-catalog';
 
 export interface PublicationBuildMediaPlan {
 	treatment: string;
 	role: string;
 	brief: string;
 	source_ref?: string;
-	template_id?: string;
-	document?: ScreenshotDocument | null;
-	alt_text?: string;
 }
 
 export interface PublicationBuildDirection {
@@ -163,7 +159,6 @@ export interface PublicationBuild {
 export async function commitPublicationOption(
 	buildId: string,
 	optionId: string,
-	media: Array<{ account_id: string; media_id: string }>,
 	option: PublicationPostOption,
 	revision: number
 ) {
@@ -171,11 +166,9 @@ export async function commitPublicationOption(
 		params: { path: { id: buildId, option_id: optionId } },
 		body: {
 			expected_revision: revision,
-			media,
 			edits: option.destinations.map((destination) => ({
 				account_id: destination.account_id,
-				segments: destination.segments,
-				document: destination.media.document ?? undefined
+				segments: destination.segments
 			}))
 		}
 	});
@@ -195,8 +188,7 @@ export async function savePublicationOption(
 			expected_revision: revision,
 			edits: option.destinations.map((destination) => ({
 				account_id: destination.account_id,
-				segments: destination.segments,
-				document: destination.media.document ?? undefined
+				segments: destination.segments
 			}))
 		}
 	});
@@ -207,7 +199,7 @@ export async function savePublicationOption(
 }
 
 // Recovered device edits are validated by the existing server mutation before
-// being rendered. Never trust a stored visual document as an API response.
+// being rendered.
 export function recoverPublicationOption(
 	buildId: string,
 	optionId: string,
