@@ -156,6 +156,43 @@ func TestAccountDeletionPreviewsOwnershipTransferAndBlocksActiveBilling(t *testi
 	require.Equal(t, "member@example.com", impact.OwnershipTransfers[0].SuccessorEmail)
 }
 
+func TestAccountDeletionHandsOverWorkspacesThatWouldLoseTheirOnlyAdmin(t *testing.T) {
+	t.Parallel()
+
+	db := testdb.New(t)
+	now := time.Now().UTC()
+	insert := func(model any) {
+		_, err := db.NewInsert().Model(model).Exec(t.Context())
+		require.NoError(t, err)
+	}
+	leaving := models.User{ID: "user-1", Email: "owner@example.com", CreatedAt: now}
+	insert(&[]models.User{leaving, {ID: "user-2", Email: "member@example.com", CreatedAt: now}, {ID: "user-3", Email: "other@example.com", CreatedAt: now}})
+	insert(&models.Organization{ID: "org-1", Name: "Shared", CreatedByID: "user-1", CreatedAt: now, UpdatedAt: now})
+	insert(&[]models.OrganizationMember{
+		{OrganizationID: "org-1", UserID: "user-1", Role: models.OrganizationRoleOwner, CreatedAt: now},
+		{OrganizationID: "org-1", UserID: "user-2", Role: models.OrganizationRoleMember, CreatedAt: now.Add(time.Second)},
+		{OrganizationID: "org-1", UserID: "user-3", Role: models.OrganizationRoleMember, CreatedAt: now.Add(time.Minute)},
+	})
+	for _, id := range []string{"alone", "viewed", "shared"} {
+		insert(&models.Workspace{ID: id, OrganizationID: "org-1", Name: id, Timezone: "UTC", CreatedAt: now})
+		insert(&models.WorkspaceMember{WorkspaceID: id, UserID: "user-1", Role: models.WorkspaceRoleAdmin, Status: models.WorkspaceMemberStatusActive})
+	}
+	insert(&models.WorkspaceMember{WorkspaceID: "viewed", UserID: "user-2", Role: models.WorkspaceRoleViewer, Status: models.WorkspaceMemberStatusActive})
+	insert(&models.WorkspaceMember{WorkspaceID: "shared", UserID: "user-3", Role: models.WorkspaceRoleAdmin, Status: models.WorkspaceMemberStatusActive})
+
+	handler := NewAccountLifecycleHandler(db, auth.NewService("test-secret"), nil, nil)
+	_, _, err := handler.deleteDatabaseRecords(t.Context(), &leaving, "", nil, map[string]string{"org-1": "user-2"})
+	require.NoError(t, err)
+
+	var members []models.WorkspaceMember
+	require.NoError(t, db.NewSelect().Model(&members).Order("workspace_id").Scan(t.Context()))
+	access := make([]string, 0, len(members))
+	for _, member := range members {
+		access = append(access, member.WorkspaceID+" "+member.UserID+" "+member.Role)
+	}
+	require.Equal(t, []string{"alone user-2 admin", "shared user-3 admin", "viewed user-2 admin"}, access)
+}
+
 func insertAccountLifecycleFixture(ctx context.Context, db *bun.DB, user *models.User, now time.Time) error {
 	modelsToInsert := []any{
 		user,
