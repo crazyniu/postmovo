@@ -114,7 +114,7 @@ Treat the answer as a first pass and check a few rows against the table yourself
 - Changing the time and the content in the same week. You will not know which one did it.
 - Judging by one post. One good Tuesday is luck until it happens four times.
 - Comparing posts of different ages or formats.
-- Chasing the perfect hour and posting less. A steady rhythm at a decent time beats rare posts at the ideal one.
+- Chasing the perfect hour and posting less. [A steady rhythm](/blog/how-often-to-post-on-social-media) at a decent time beats rare posts at the ideal one.
 - Never testing again. Repeat the test once or twice a year, or when your audience changes.
 
 ## Frequently asked questions
