@@ -63,16 +63,20 @@ body {
   border-radius: 999px;
 }
 
-/* Sidebar ------------------------------------------------------------------------------- */
+/* Frame ------------------------------------------------------------------------------------- */
+
+:root {
+  /* The logo row of the sidebar and the bar above the page share one line. */
+  --pm-bar: 3.75rem;
+  /* Every icon and label of the sidebar starts here. */
+  --pm-sidebar-inset: 1.375rem;
+}
+
+/* Sidebar ----------------------------------------------------------------------------------- */
 
 #nd-sidebar {
   background: var(--pm-bg);
   border-inline-end: 1px solid var(--pm-line);
-}
-
-#nd-sidebar > div:first-child {
-  padding: 1.25rem 1.25rem 0.5rem;
-  gap: 1rem;
 }
 
 .docs-brand {
@@ -91,185 +95,398 @@ body {
   padding-inline-start: 0.7rem;
   border-inline-start: 1px solid var(--pm-line-strong);
   color: var(--pm-muted);
-  font-family: "Geist Mono Variable", ui-monospace, monospace;
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0;
 }
 
-.docs-sidebar-banner {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
+/* Logo row, then search. */
+#nd-sidebar > div:first-child {
+  gap: 0;
+  padding: 0 0 0.75rem;
+}
+
+#nd-sidebar > div:first-child > div:first-child {
+  height: var(--pm-bar);
+  align-items: center;
+  padding-inline: var(--pm-sidebar-inset);
+  border-bottom: 1px solid var(--pm-line);
+}
+
+/* On very wide screens the line runs on to the edge of the window, as the bar's does. */
+#nd-sidebar > div:first-child > div:first-child {
+  position: relative;
+}
+
+#nd-sidebar > div:first-child > div:first-child::before {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  inset-inline-end: 100%;
+  width: 100vw;
+  border-bottom: 1px solid var(--pm-line);
+  pointer-events: none;
+}
+
+#nd-sidebar > div:first-child > button {
+  width: auto;
+  margin: 0.875rem 0.75rem 0;
 }
 
 .docs-search {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  width: 100%;
-  height: 2.4rem;
-  padding-inline: 0.8rem;
+  height: 2.25rem;
+  padding-inline: 0.625rem;
   border: 1px solid var(--pm-line-strong);
-  border-radius: 0.7rem;
+  border-radius: 0.6rem;
   background: var(--pm-raised);
   color: var(--pm-muted);
   font-size: 0.875rem;
   text-align: start;
-  transition: border-color 0.15s;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    color 0.15s;
 }
 
 .docs-search:hover {
   border-color: #4a4a4a;
+  color: var(--pm-fg);
 }
 
 .docs-search kbd {
   margin-inline-start: auto;
   color: var(--pm-muted);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
 }
 
-.docs-quick-links {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
+/* The pages: group headings over plain rows. The open page is a tinted row. */
+:is(#nd-sidebar, #nd-sidebar-mobile) [data-radix-scroll-area-viewport] {
+  padding: 0.5rem 0.75rem 2rem;
 }
 
-.docs-quick-links a {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.4rem 0.25rem;
+:is(#nd-sidebar, #nd-sidebar-mobile) [data-radix-scroll-area-viewport] p {
+  margin-top: 1.5rem;
+  margin-bottom: 0.25rem;
+  padding-inline: 0.625rem !important;
+  color: var(--pm-fg);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+}
+
+:is(#nd-sidebar, #nd-sidebar-mobile)
+  [data-radix-scroll-area-viewport]
+  :is(a[data-active], button[data-state]) {
+  gap: 0.625rem;
+  padding-block: 0.375rem;
+  padding-inline-end: 0.625rem;
   border-radius: 0.5rem;
   color: var(--pm-muted);
-  font-size: 0.9rem;
-  transition: color 0.15s;
-}
-
-.docs-quick-links a:hover {
-  color: var(--pm-fg);
-}
-
-/* The page tree: group headings, then items on a thin rail that turns purple when active. */
-#nd-sidebar [data-radix-scroll-area-viewport] > div,
-#nd-sidebar-mobile [data-radix-scroll-area-viewport] > div {
-  padding-inline: 0.75rem 1.25rem;
-}
-
-:is(#nd-sidebar, #nd-sidebar-mobile) p {
-  margin-top: 1.6rem;
-  margin-bottom: 0.4rem;
-  padding-inline-start: 0 !important;
-  color: var(--pm-fg);
   font-size: 0.875rem;
-  font-weight: 600;
+  line-height: 1.25rem;
 }
 
-:is(#nd-sidebar, #nd-sidebar-mobile) a[data-active],
-:is(#nd-sidebar, #nd-sidebar-mobile) button[data-active] {
-  border-radius: 0;
-  margin-inline-start: 0.1rem;
-  padding-block: 0.4rem;
-  padding-inline-start: 1rem !important;
-  border-inline-start: 1px solid var(--pm-line-strong);
-  color: var(--pm-muted);
-  font-size: 0.9rem;
+/* Top-level rows share the headings' left edge; rows inside a folder keep their indent. */
+:is(#nd-sidebar, #nd-sidebar-mobile)
+  [data-radix-scroll-area-viewport]
+  > div
+  > :is(a[data-active], div > :is(a[data-active], button[data-state])) {
+  padding-inline-start: 0.625rem !important;
+}
+
+:is(#nd-sidebar, #nd-sidebar-mobile)
+  [data-radix-scroll-area-viewport]
+  :is(a[data-active], button[data-state]):hover {
+  background: rgb(255 255 255 / 0.05);
+  color: var(--pm-fg);
+}
+
+:is(#nd-sidebar, #nd-sidebar-mobile)
+  [data-radix-scroll-area-viewport]
+  a[data-active="true"]:is(a, :hover) {
+  background: var(--pm-accent-soft);
+  color: var(--pm-accent);
+  font-weight: 500;
 }
 
 :is(#nd-sidebar, #nd-sidebar-mobile) a[data-active]::before {
   display: none;
 }
 
-:is(#nd-sidebar, #nd-sidebar-mobile) a[data-active]:hover {
-  background: transparent;
-  color: var(--pm-fg);
-}
-
-:is(#nd-sidebar, #nd-sidebar-mobile) a[data-active="true"] {
-  border-inline-start-color: var(--pm-accent);
-  background: transparent;
-  color: var(--pm-accent);
-  font-weight: 500;
-}
-
 :is(#nd-sidebar, #nd-sidebar-mobile) a[data-active] svg {
   opacity: 0.85;
 }
 
-/* The notebook layout hides a custom footer on wide screens; PostMovo's carries real links. */
-#nd-sidebar > div:has(> .docs-sidebar-footer) {
-  display: flex;
+/* Phone menu: the section picker and the close button share a row; search is in the bar. */
+#nd-sidebar-mobile > div:first-child {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem;
+}
+
+#nd-sidebar-mobile > div:first-child > button:first-child {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+/* The section's icon is as small as in the list below. */
+#nd-sidebar-mobile > div:first-child > button:not(:first-child) {
+  min-height: 2.75rem;
+}
+
+#nd-sidebar-mobile > div:first-child > button > div:first-child {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+#nd-sidebar-mobile > div:first-child > button > div:first-child > div {
   padding: 0;
-  border-top: 1px solid var(--pm-line);
+  border: 0;
+  background: none;
 }
 
-.docs-sidebar-footer {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  width: 100%;
-  padding: 0.75rem 1.25rem 1rem;
+#nd-sidebar-mobile .docs-search {
+  display: none;
 }
 
-.docs-sidebar-footer a {
+#nd-sidebar-mobile > div:has(> .docs-drawer-links) {
+  display: block;
+  padding: 0.75rem;
+}
+
+.docs-drawer-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.docs-drawer-links .docs-button {
+  height: 2.75rem;
+}
+
+/* The bar above the page ---------------------------------------------------------------------- */
+
+.docs-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0.35rem 0;
-  color: var(--pm-fg);
+  gap: 1rem;
+  height: var(--pm-bar);
+  padding-inline: 2rem;
+  border-bottom: 1px solid var(--pm-line);
+  background: color-mix(in srgb, var(--pm-bg) 92%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+/* On very wide screens the bar runs on to the edge of the window. */
+.docs-header::after {
+  content: "";
+  position: absolute;
+  inset-block: 0 -1px;
+  inset-inline-start: 100%;
+  width: 100vw;
+  border-bottom: inherit;
+  background: inherit;
+  pointer-events: none;
+}
+
+.docs-header-tabs {
+  display: flex;
+  align-self: stretch;
+  gap: 1.75rem;
+}
+
+.docs-header-tabs a {
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  /* The line below must not push the words off the middle. */
+  padding-top: 2px;
+  color: var(--pm-muted);
   font-size: 0.9rem;
   font-weight: 500;
+  white-space: nowrap;
+  transition: color 0.15s;
 }
 
-.docs-sidebar-footer a:hover {
-  color: var(--pm-accent);
-}
-
-.docs-sidebar-footer .analytics-choices {
-  padding: 0.35rem 0;
-  color: var(--pm-muted);
-  font-size: 0.8rem;
-}
-
-/* Section tabs ---------------------------------------------------------------------------- */
-
-#nd-subnav {
-  background: color-mix(in srgb, var(--pm-bg) 88%, transparent);
-}
-
-#nd-subnav [data-header-tabs] {
-  height: 3rem;
-  align-items: stretch;
-  gap: 1.75rem;
-  padding-inline: 3rem;
-  border-color: var(--pm-line);
-}
-
-#nd-subnav [data-header-tabs] a {
-  padding-bottom: 0;
-  border-bottom-width: 2px;
-  color: var(--pm-muted);
-  font-size: 0.9rem;
-}
-
-#nd-subnav [data-header-tabs] a:hover {
+.docs-header-tabs a:hover {
   color: var(--pm-fg);
 }
 
-#nd-subnav [data-header-tabs] a.text-fd-primary {
+.docs-header-tabs a[aria-current] {
   border-color: var(--pm-accent);
   color: var(--pm-fg);
 }
 
-@media (min-width: 1024px) {
-  /* Search and links live in the sidebar, so wide screens show only the tabs. */
-  #nd-subnav [data-header-body] {
+.docs-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-inline-start: auto;
+}
+
+.docs-header-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-inline-end: 0.75rem;
+  color: var(--pm-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color 0.15s;
+}
+
+.docs-header-link:hover {
+  color: var(--pm-fg);
+}
+
+/* The website's pills: an outlined one and the white one. */
+.docs-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  height: 2.25rem;
+  padding-inline: 1rem;
+  border: 1px solid var(--pm-line-strong);
+  border-radius: 999px;
+  color: var(--pm-fg);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+
+.docs-button:hover {
+  border-color: #5a5a5a;
+  background: rgb(255 255 255 / 0.05);
+}
+
+.docs-button--primary {
+  border-color: var(--action-primary);
+  background: var(--action-primary);
+  color: var(--action-primary-foreground);
+}
+
+.docs-button--primary:hover {
+  border-color: var(--action-primary-hover);
+  background: var(--action-primary-hover);
+}
+
+.docs-button--large {
+  height: 2.75rem;
+  padding-inline: 1.375rem;
+  font-size: 0.95rem;
+}
+
+.docs-header-brand,
+.docs-header-phone {
+  display: none;
+}
+
+@media (max-width: 1179px) {
+  .docs-header {
+    padding-inline: 1.5rem;
+  }
+
+  .docs-header-tabs {
+    gap: 1.25rem;
+  }
+
+  .docs-header-link {
     display: none;
   }
 }
 
+/* Below this width the sidebar's section picker replaces the tabs. */
+@media (max-width: 1023px) {
+  .docs-header-tabs {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .docs-header {
+    gap: 0.5rem;
+    padding-inline: 1rem 0.5rem;
+  }
+
+  .docs-header-brand {
+    display: inline-flex;
+  }
+
+  .docs-header-phone {
+    display: flex;
+    align-items: center;
+  }
+
+  .docs-header-phone button {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    color: var(--pm-fg);
+  }
+
+  .docs-header-phone svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  /* The menu carries both buttons; the bar keeps the website where there is room. */
+  .docs-header-actions .docs-button--primary {
+    display: none;
+  }
+}
+
+@media (max-width: 379px) {
+  .docs-header-actions {
+    display: none;
+  }
+
+  .docs-header-phone {
+    margin-inline-start: auto;
+  }
+}
+
 /* Page ------------------------------------------------------------------------------------ */
+
+/*
+ * One reading column: text, notes, code and tables share its width, centred between the menu and
+ * the contents. Operation pages keep the full width for their request and response panels.
+ */
+#nd-page > * {
+  width: 100%;
+  max-width: 48rem;
+  margin-inline: auto;
+}
+
+#nd-page[data-full="true"] > * {
+  max-width: 80rem;
+}
+
+#nd-page[data-full="true"]:has(> .docs-home-hero) > * {
+  max-width: 62rem;
+}
+
+/* The hub's groups hold three or six cards. */
+#nd-page:has(> .docs-home-hero) .op-cards {
+  grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+}
+
+#nd-page:not([data-full="true"]) .prose :where(p, ul, ol, blockquote, details),
+#nd-page .prose :is(.op-callout, .op-agent-prompt) :where(p, ul, ol) {
+  max-width: none;
+}
 
 #nd-page .prose {
   color: #d4d4d4;
@@ -288,7 +505,7 @@ body {
   text-decoration-color: var(--pm-link);
 }
 
-#nd-page .prose :where(code):not(:where(pre *)) {
+#nd-page .prose :where(code):not(:where(pre *, .not-prose *)) {
   border: 1px solid var(--pm-line);
   background: var(--pm-raised);
   color: var(--pm-fg);
@@ -314,19 +531,33 @@ body {
   color: var(--pm-fg);
 }
 
+/* The group and the page's actions on one row, then the title at full width. */
 .docs-page-heading {
+  grid-template-areas:
+    "group actions"
+    "title title"
+    "lead lead";
   border-bottom: 0;
   padding-bottom: 0.5rem;
 }
 
-.docs-page-heading h1 {
-  font-size: clamp(1.85rem, 2.6vw, 2.2rem);
+#nd-page .docs-page-heading h1 {
+  margin-top: 0.75rem;
+  font-size: clamp(1.85rem, 2.6vw, 2.25rem);
   line-height: 1.15;
   font-weight: 700;
 }
 
 .docs-page-heading > p {
+  max-width: none;
   color: var(--pm-muted);
+}
+
+.docs-page-group {
+  grid-area: group;
+  color: var(--pm-accent);
+  font-size: 0.9rem;
+  font-weight: 600;
 }
 
 .page-actions {
@@ -364,14 +595,6 @@ body {
   background: var(--pm-accent);
 }
 
-.docs-page-group {
-  grid-area: group;
-  margin-bottom: 0.6rem;
-  color: var(--pm-accent);
-  font-size: 0.9rem;
-  font-weight: 600;
-}
-
 /* Callouts: a quiet tinted box with a hairline border, as on Postiz's docs. */
 .op-callout {
   --callout-surface: rgb(192 132 252 / 0.07);
@@ -404,4 +627,58 @@ body {
   --callout-surface: var(--pm-raised);
   --callout-line: var(--pm-line-strong);
   --callout-ink: var(--pm-muted);
+}
+
+/* The next page, then the rating, then the website. */
+#nd-page > div:has(> a.rounded-lg.border) {
+  margin-top: 2rem;
+}
+
+/* End of the page ----------------------------------------------------------------------------- */
+
+.docs-page-help {
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  margin-top: 1rem;
+  padding-top: 1.25rem;
+}
+
+.docs-site-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  padding-block: 1rem 2rem;
+  border-top: 1px solid var(--pm-line);
+  color: var(--pm-muted);
+  font-size: 0.8125rem;
+}
+
+.docs-site-links nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+}
+
+.docs-site-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  transition: color 0.15s;
+}
+
+.docs-site-links :is(a, button):hover {
+  color: var(--pm-fg);
+}
+
+.docs-site-links .analytics-choices {
+  min-height: 2.25rem;
+  font-size: inherit;
+}
+
+.docs-site-links .analytics-choices svg {
+  display: none;
 }

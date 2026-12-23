@@ -44,26 +44,6 @@ body {
 a {
   text-underline-offset: 0.2em;
 }
-.docs-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: -0.025em;
-}
-.docs-brand-label {
-  color: var(--color-fd-muted-foreground);
-  font-size: 0.85rem;
-  font-weight: 400;
-  margin-left: 0.2rem;
-  border-left: 1px solid var(--color-fd-border);
-  padding-left: 0.8rem;
-}
-#nd-docs-layout {
-  --fd-sidebar-width: 260px;
-  --fd-toc-width: 220px;
-}
 #nd-sidebar {
   background: var(--color-fd-background);
 }
@@ -71,7 +51,7 @@ a {
   color: var(--color-fd-foreground);
 }
 #nd-page {
-  padding-top: 3rem;
+  padding-top: 2.75rem;
 }
 /* Type rhythm: Manrope headings, 16px Geist body at 1.7, a 68ch measure. */
 #nd-page :is(h1, h2, h3) {
@@ -173,9 +153,6 @@ a {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-}
-#nd-docs-layout {
-  --fd-docs-height: 100dvh;
 }
 /* Page template: title and actions on one row, then a one-sentence lead. */
 .docs-page-heading {
