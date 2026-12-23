@@ -83,7 +83,8 @@ func TestTikTokNoticesFollowDisclosureChoices(t *testing.T) {
 	require.Len(t, visible("published", direct), 1)
 
 	upload := map[string]any{"content_posting_method": "UPLOAD"}
-	require.Empty(t, visible("publish", upload), "Upload mode leaves the final post to the TikTok app")
+	require.Equal(t, []string{"Your video arrives in your TikTok inbox as a draft, without the caption. Add it in the TikTok app and post there."},
+		visible("publish", upload), "Upload mode leaves the final post to the TikTok app")
 	require.Empty(t, visible("published", upload))
 }
 

@@ -134,8 +134,8 @@ const channels: typeof en = {
 			title: '{name}の運用をもっとラクに',
 			text: '1か月分の{name}の投稿を前もって下書きし、ちょうどよい時間に公開されるよう予約。空いた時間は、好きなことに使えます。'
 		},
-		// The questions, in the order shown. `available` answers with `answerOpen` or
-		// `answerLater`; `analytics` is asked only where PostMovo shows the channel's numbers.
+		// The questions, in the order shown. `available` answers with `answerOpen`,
+		// `answerDraft` or `answerLater`; `analytics` is asked only where PostMovo shows the channel's numbers.
 		faq: {
 			setup: {
 				question: 'PostMovoで{name}への自動投稿を設定するには？',
@@ -155,6 +155,8 @@ const channels: typeof en = {
 			available: {
 				question: '{name}は今すぐ使えますか？',
 				answerOpen: 'はい。{name}は今すぐ接続できます。',
+				answerDraft:
+					'はい。{name}は今すぐ接続できます。{name}が直接投稿を審査している間、投稿は下書きとして{name}の受信箱に届き、アプリから公開します。',
 				answerLater:
 					'{name}は、{name}が当社アプリを承認し次第、お客様に開放されます。まずは{open}で無料で始めて、開放されたら{name}を接続してください。'
 			},

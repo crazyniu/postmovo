@@ -462,6 +462,48 @@ describe('DestinationSettingsDialog', () => {
 			expect(screen.getByText('Partner posts must be visible to others.').query()).toBeNull();
 		});
 
+		it('greys out a TikTok interaction the creator turned off and says why', async () => {
+			const reason = "Turned off in this account's TikTok settings.";
+			const screen = await render(DestinationSettingsDialog, {
+				props: {
+					open: true,
+					account: { ...xAccount, platform: 'tiktok' },
+					settings: [
+						{
+							key: 'duet',
+							label: 'Allow Duet',
+							message_key: 'test.allow_duet',
+							type: 'boolean',
+							control: 'checkbox',
+							required: false,
+							scope: 'segment',
+							group: 'content',
+							unavailable_reason: reason
+						},
+						{
+							key: 'comment',
+							label: 'Allow comments',
+							message_key: 'test.allow_comments',
+							type: 'boolean',
+							control: 'checkbox',
+							required: false,
+							scope: 'segment',
+							group: 'content'
+						}
+					],
+					values: {},
+					onChange: vi.fn()
+				}
+			});
+			const duet = screen.getByRole('checkbox', { name: 'Allow Duet' });
+			await expect.element(duet).toBeDisabled();
+			await expect.element(screen.getByText(reason)).toBeVisible();
+			await expect.element(screen.getByRole('checkbox', { name: 'Allow comments' })).toBeEnabled();
+
+			await screen.rerender({ values: { duet: true } });
+			await expect.element(duet).toBeEnabled();
+		});
+
 		it('disables a choice whose rule matches and says why', async () => {
 			const onChange = vi.fn();
 			const screen = await render(DestinationSettingsDialog, {

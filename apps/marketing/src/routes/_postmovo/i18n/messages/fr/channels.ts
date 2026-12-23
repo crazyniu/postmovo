@@ -136,8 +136,8 @@ const channels: typeof en = {
 			title: '{name}, en toute simplicité',
 			text: 'Rédigez à l’avance un mois de publications {name} et programmez leur mise en ligne au bon moment : il vous reste plus de temps pour ce que vous aimez.'
 		},
-		// The questions, in the order shown. `available` answers with `answerOpen` or
-		// `answerLater`; `analytics` is asked only where PostMovo shows the channel's numbers.
+		// The questions, in the order shown. `available` answers with `answerOpen`,
+		// `answerDraft` or `answerLater`; `analytics` is asked only where PostMovo shows the channel's numbers.
 		faq: {
 			setup: {
 				question: 'Comment programmer des publications automatiques sur {name} avec PostMovo ?',
@@ -157,6 +157,8 @@ const channels: typeof en = {
 			available: {
 				question: 'Puis-je connecter {name} dès aujourd’hui ?',
 				answerOpen: 'Oui. Vous pouvez connecter {name} dès aujourd’hui.',
+				answerDraft:
+					'Oui. Vous pouvez connecter {name} dès aujourd’hui. Tant que {name} examine la publication directe, vos posts arrivent en brouillon dans votre boîte de réception {name} et vous les publiez dans l’application.',
 				answerLater:
 					'{name} ouvrira pour nos clients quand {name} aura approuvé notre application. Commencez gratuitement dès maintenant avec {open}, puis connectez {name} dès l’ouverture.'
 			},

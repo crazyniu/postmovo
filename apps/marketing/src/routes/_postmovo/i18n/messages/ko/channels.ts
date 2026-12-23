@@ -136,8 +136,8 @@ const channels: typeof en = {
 			title: '{name} 운영의 번거로움을 덜어 내세요',
 			text: '한 달 치 {name} 게시물을 미리 작성해 알맞은 시간에 올라가도록 예약하고, 좋아하는 일에 더 많은 시간을 쓰세요.'
 		},
-		// The questions, in the order shown. `available` answers with `answerOpen` or
-		// `answerLater`; `analytics` is asked only where PostMovo shows the channel's numbers.
+		// The questions, in the order shown. `available` answers with `answerOpen`,
+		// `answerDraft` or `answerLater`; `analytics` is asked only where PostMovo shows the channel's numbers.
 		faq: {
 			setup: {
 				question: 'PostMovo로 {name} 자동 게시를 설정하려면 어떻게 하나요?',
@@ -157,6 +157,8 @@ const channels: typeof en = {
 			available: {
 				question: '지금 {name} 채널을 연결할 수 있나요?',
 				answerOpen: '네. {name} 채널은 지금 바로 연결할 수 있습니다.',
+				answerDraft:
+					'네. {name} 채널은 지금 바로 연결할 수 있습니다. {name}에서 직접 게시를 심사하는 동안에는 게시물이 {name} 받은편지함에 초안으로 도착하고, 앱에서 직접 게시하면 됩니다.',
 				answerLater:
 					'{name} 채널은 {name}에서 PostMovo 앱을 승인하면 열립니다. 지금은 {open} 채널부터 무료로 시작하고, {name} 채널은 열리는 대로 연결하세요.'
 			},

@@ -139,8 +139,8 @@ const channels: typeof en = {
 			title: 'Descomplique o {name}',
 			text: 'Prepare com antecedência um mês de posts para o {name} e agende para irem ao ar na hora certa. Sobra mais tempo para o que você ama.'
 		},
-		// The questions, in the order shown. `available` answers with `answerOpen` or
-		// `answerLater`; `analytics` is asked only where PostMovo shows the channel's numbers.
+		// The questions, in the order shown. `available` answers with `answerOpen`,
+		// `answerDraft` or `answerLater`; `analytics` is asked only where PostMovo shows the channel's numbers.
 		faq: {
 			setup: {
 				question: 'Como configurar posts automáticos no {name} com o PostMovo?',
@@ -160,6 +160,8 @@ const channels: typeof en = {
 			available: {
 				question: 'O {name} já está disponível?',
 				answerOpen: 'Sim. Você já pode conectar o {name}.',
+				answerDraft:
+					'Sim. Você já pode conectar o {name}. Enquanto o {name} analisa a publicação direta, seus posts chegam como rascunhos à sua caixa de entrada do {name}, e você publica pelo app.',
 				answerLater:
 					'O {name} será liberado para os clientes assim que o {name} aprovar nosso aplicativo. Comece grátis agora com {open} e conecte o {name} quando ele for liberado.'
 			},

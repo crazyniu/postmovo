@@ -42,6 +42,7 @@ type TikTokAdapter struct {
 	redirectURI  string
 	scopes       []string
 	capabilities TikTokScopeCapabilities
+	review       tiktokDirectPostReview
 }
 
 func NewTikTokAdapter(clientKey, clientSecret, redirectURI string) *TikTokAdapter {
@@ -762,10 +763,10 @@ func (t *TikTokAdapter) loadCreatorInfo(ctx context.Context, accessToken string)
 const tiktokPostingMethodSetting = "content_posting_method"
 
 // postingMethods lists the composer posting methods this installation's
-// TikTok scopes allow, in catalogue order.
-func (t *TikTokAdapter) postingMethods() []string {
+// TikTok scopes allow in a workspace, in catalogue order.
+func (t *TikTokAdapter) postingMethods(workspaceID string) []string {
 	methods := make([]string, 0, 2)
-	if t.capabilities.DirectPost {
+	if t.capabilities.DirectPost && t.review.open(workspaceID) {
 		methods = append(methods, "DIRECT_POST")
 	}
 	if t.capabilities.InboxUpload {
@@ -797,12 +798,16 @@ func (t *TikTokAdapter) AccountCapabilityKeyInput(input AccountCapabilityInput) 
 	if providerlimits.IsTikTokUploadMode(input.Settings) {
 		mode = "upload"
 	}
-	return mode + "|" + strings.Join(t.postingMethods(), ",")
+	return mode + "|" + strings.Join(t.postingMethods(input.WorkspaceID), ",")
 }
 
 func (t *TikTokAdapter) ResolveAccountPublishingCapabilities(ctx context.Context, accessToken string, input AccountCapabilityInput) (AccountCapabilityResult, error) {
-	settingOptions := map[string][]string{tiktokPostingMethodSetting: t.postingMethods()}
-	if reason := t.postingModeUnavailableReason(input.Settings); reason != "" {
+	settingOptions := map[string][]string{tiktokPostingMethodSetting: t.postingMethods(input.WorkspaceID)}
+	reason := t.postingModeUnavailableReason(input.Settings)
+	if reason == "" && !providerlimits.IsTikTokUploadMode(input.Settings) && !t.review.open(input.WorkspaceID) {
+		reason = tiktokDirectPostInReviewReason
+	}
+	if reason != "" {
 		return AccountCapabilityResult{
 			Revision:          "tiktok-posting-mode-v1",
 			UnavailableReason: reason,
@@ -842,6 +847,13 @@ func (t *TikTokAdapter) ResolveAccountPublishingCapabilities(ctx context.Context
 			"duet":    !info.DuetDisabled,
 			"stitch":  !info.StitchDisabled,
 			"comment": !info.CommentDisabled,
+		},
+		// TikTok's guidelines ask for a greyed-out control when the creator
+		// turned the interaction off.
+		FeatureUnavailableReasons: map[string]string{
+			"duet":    tiktokInteractionOffReason,
+			"stitch":  tiktokInteractionOffReason,
+			"comment": tiktokInteractionOffReason,
 		},
 		SettingOptions: settingOptions,
 	}, nil

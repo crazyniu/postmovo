@@ -42,7 +42,7 @@ Check a video against these before you schedule it. The numbers are the ones Tik
 
 In PostMovo, TikTok is a channel like any other: it has its own queue, its own posting times and its own time zone, and a post for it sits on the same calendar as your other networks.
 
-> **Tip:** Today, YouTube, Discord, Bluesky, Mastodon and [more networks](/channels) are open to connect in PostMovo. [TikTok](/channels/tiktok) opens when TikTok approves our app. Until then you can already schedule the same vertical clips to YouTube Shorts.
+> **Tip:** [TikTok](/channels/tiktok) is open to connect in PostMovo. While TikTok reviews our direct posting, your videos arrive in your TikTok inbox at the time you planned, and you post them from the app.
 
 1. Connect the TikTok account under Channels. Business and personal accounts both connect.
 2. Set the posting times for the channel, for example once a day at 6 pm in your viewers’ time zone.
@@ -99,4 +99,4 @@ A scheduled video is published like any other. What changes results is the video
 
 ### Does PostMovo post to TikTok today?
 
-Not yet. TikTok is one of the networks PostMovo is built for, and the channel opens to customers once TikTok approves our app. YouTube, Discord, Bluesky, Mastodon and [more networks](/channels) are open now.
+Yes, as a draft. PostMovo sends the video to your TikTok inbox at the planned time, and you add the caption and tap Post in the TikTok app. Posting straight to the profile opens when TikTok has finished reviewing it.

@@ -354,6 +354,8 @@ type AuthorizationRevoker interface {
 }
 
 type AccountCapabilityInput struct {
+	// WorkspaceID lets an adapter open a mode for named workspaces only.
+	WorkspaceID   string
 	Intent        string
 	OutputProfile string
 	MediaShape    string
