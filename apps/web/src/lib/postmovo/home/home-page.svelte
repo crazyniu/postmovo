@@ -30,6 +30,7 @@
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { destinationAccountLabel } from '#lib/components/account-presentation.ts';
 	import { channelFreeSlotsQueryOptions, loadWholeQueue } from '#lib/postmovo/publish/api.ts';
+	import PostThumbnail from '#lib/postmovo/publish/post-thumbnail.svelte';
 	import {
 		dayInZone,
 		newPostHref,
@@ -52,6 +53,7 @@
 	const dayMs = 86_400_000;
 	const upNextDays = 3;
 	const upNextPostsPerDay = 3;
+	const commentsShown = 5;
 
 	const workspace = $derived(workspaceCtx.currentWorkspace);
 	const workspaceId = $derived(workspace?.id ?? '');
@@ -85,7 +87,7 @@
 	const commentsQuery = createInfiniteQuery(() =>
 		engagementQueryOptions(inboxQueryAPI, workspaceId, {
 			unreadOnly: true,
-			limit: 3
+			limit: commentsShown
 		})
 	);
 	// Waits for the workspace's time zone so the weeks match the sidebar streak.
@@ -126,7 +128,7 @@
 	const comments = $derived(
 		(commentsQuery.data?.pages ?? [])
 			.flatMap((result) => (result.items ?? []).flatMap((item) => (item ? [item] : [])))
-			.slice(0, 3)
+			.slice(0, commentsShown)
 	);
 	// One starter per kind of post, as Buffer's Home row; three fill the grid.
 	const homeTemplates = $derived(
@@ -207,6 +209,19 @@
 {#snippet rowsPending(height: string)}
 	<div class="mt-2 flex flex-col gap-3" aria-hidden="true">
 		{#each { length: 3 } as _, index (index)}<Skeleton class={[height, 'rounded-md']} />{/each}
+	</div>
+{/snippet}
+
+<!-- Near the top: the two sections share one height, and the other may be long. -->
+{#snippet nothingHere(icon: ThemeIconRole, text: string)}
+	<div class="mx-auto flex max-w-64 flex-col items-center gap-3 py-8 text-center">
+		<span
+			class="grid size-10 place-items-center rounded-full bg-primary/10 text-primary"
+			aria-hidden="true"
+		>
+			<ThemeIcon role={icon} class="size-5" />
+		</span>
+		<p class="text-sm text-muted-foreground">{text}</p>
 	</div>
 {/snippet}
 
@@ -343,6 +358,11 @@
 											{postText(entry.publication, entry.rendition)}
 										</span>
 									</span>
+									<PostThumbnail
+										publication={entry.publication}
+										renditions={[entry.rendition]}
+										class="size-10 rounded-md!"
+									/>
 								</a>
 							{:else}
 								{@const account = accountByID.get(entry.accountId)}
@@ -374,9 +394,7 @@
 						{#if queuePending}
 							{@render rowsPending('h-11')}
 						{:else}
-							<p class="m-auto py-6 text-center text-sm text-muted-foreground">
-								{m.postmovo_home_up_next_empty()}
-							</p>
+							{@render nothingHere('calendar', m.postmovo_home_up_next_empty())}
 						{/if}
 					{/each}
 				</div>
@@ -419,9 +437,7 @@
 						{#if commentsQuery.isPending}
 							{@render rowsPending('h-20')}
 						{:else}
-							<p class="m-auto py-6 text-center text-sm text-muted-foreground">
-								{m.postmovo_home_comments_empty()}
-							</p>
+							{@render nothingHere('check', m.postmovo_home_comments_empty())}
 						{/if}
 					{/each}
 				</div>

@@ -32,7 +32,7 @@ describe('home', () => {
 		expect(hourInZone(at, 'America/New_York')).toBe(20);
 	});
 
-	it('keeps a day’s posts and only its first open time', () => {
+	it('keeps a day’s posts and its first open time in the order of the day', () => {
 		const entries = [
 			{ kind: 'slot', at: '09:00' },
 			{ kind: 'post', at: '10:00' },
@@ -40,7 +40,7 @@ describe('home', () => {
 			{ kind: 'post', at: '12:00' },
 			{ kind: 'post', at: '13:00' }
 		];
-		expect(upNextEntries(entries, 2).map((entry) => entry.at)).toEqual(['10:00', '12:00', '09:00']);
+		expect(upNextEntries(entries, 2).map((entry) => entry.at)).toEqual(['09:00', '10:00', '12:00']);
 		expect(upNextEntries([{ kind: 'post', at: '10:00' }], 3)).toHaveLength(1);
 	});
 

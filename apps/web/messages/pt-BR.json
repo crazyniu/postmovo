@@ -1396,7 +1396,6 @@
 	"settings_save_profile": "Salvar perfil",
 	"settings_workspace_image_url": "Imagem do espaço de trabalho",
 	"settings_change_workspace_image": "Trocar imagem",
-	"settings_workspace_color": "Cor do espaço de trabalho",
 	"settings_team_load_failed": "Não foi possível carregar os membros do espaço de trabalho.",
 	"settings_invite_email": "Email do convite",
 	"settings_role": "Função",

@@ -5,7 +5,8 @@ import { captureXMessagingCallback } from '#lib/auth/x-messaging.ts';
 import { installMaintainerDiagnosticsCapture } from '#lib/diagnostics-report.ts';
 import { installCryptoRandomUUID } from '#lib/crypto-random-uuid.ts';
 import { configureProfiling } from '#lib/performance/profiling.ts';
-import { getLocale, getTextDirection } from '#lib/paraglide/runtime.js';
+import { applyDocumentLocale } from '#lib/i18n.ts';
+import { getLocale } from '#lib/paraglide/runtime.js';
 import { m } from '#lib/paraglide/messages.js';
 import { loadTranslations } from '#lib/postmovo/translations.ts';
 import {
@@ -132,8 +133,7 @@ export function markHealthyNavigation() {
 async function init() {
 	captureXMessagingCallback();
 	const locale = getLocale();
-	document.documentElement.lang = locale;
-	document.documentElement.dir = getTextDirection(locale);
+	applyDocumentLocale(locale);
 	configureProfiling({ enabled: new URLSearchParams(location.search).get('profile') === '1' });
 	installCryptoRandomUUID();
 	initializeClientErrors(installGlobalErrorCapture);
