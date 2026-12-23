@@ -99,6 +99,7 @@
 	import { numbersByRendition } from './post-numbers.ts';
 	import { openComposerDialog } from '#lib/postmovo/composer/composer-modal.ts';
 	import { getPlatformName } from '#lib/utils.ts';
+	import { isConfinedApprover } from '#lib/app-navigation.ts';
 	import { analyticsQueryAPI } from '#lib/query/analytics.ts';
 	import PublishCalendar from './publish-calendar.svelte';
 	import type { CalendarGroup } from './calendar.ts';
@@ -133,6 +134,10 @@
 	const workspace = $derived(workspaceCtx.currentWorkspace);
 	const workspaceId = $derived(workspace?.id ?? '');
 	const canEdit = $derived(Boolean(workspace?.can_edit));
+	// An approver limited to reviews may read the posts shown to them and nothing
+	// else of the workspace: no channels, tags, numbers or plan.
+	const confined = $derived(isConfinedApprover(workspace));
+	const openWorkspaceId = $derived(confined ? '' : workspaceId);
 	const settingsLoaded = $derived(workspaceCtx.settingsWorkspaceID === workspaceId);
 	const workspaceZone = $derived(settingsLoaded ? workspaceCtx.settings.timezone || 'UTC' : 'UTC');
 	// Buffer's time zone menu: view the queue and calendar in another zone on
@@ -174,7 +179,10 @@
 	const slotsFrom = $derived(new Date(Math.floor(now / 3_600_000) * 3_600_000).toISOString());
 	const slotsTo = $derived(new Date(Date.parse(slotsFrom) + slotDays * dayMs).toISOString());
 
-	const accountsQuery = createQuery(() => workspaceAccountsQueryOptions(queryAPI, workspaceId));
+	const accountsQuery = createQuery(() => ({
+		...workspaceAccountsQueryOptions(queryAPI, workspaceId),
+		enabled: openWorkspaceId !== ''
+	}));
 	const accounts = $derived<SocialAccount[]>(accountsQuery.data ?? []);
 	const accountByID = $derived(new Map(accounts.map((account) => [account.id, account])));
 	// The channels the filter menu keeps; null keeps every channel. A platform
@@ -223,7 +231,7 @@
 	}
 
 	// PostMovo: Buffer's Pause queue.
-	const pausesQuery = createQuery(() => queuePausesQueryOptions(workspaceId));
+	const pausesQuery = createQuery(() => queuePausesQueryOptions(openWorkspaceId));
 	const pausedChannels = $derived(
 		new Set((pausesQuery.data ?? []).map((pause) => pause.social_account_id))
 	);
@@ -239,8 +247,8 @@
 	const inChannel = (rendition: Rendition) => inChannels(channels, rendition.social_account_id);
 
 	// Tags: the filter keeps posts carrying any chosen tag.
-	const tagsQuery = createQuery(() => tagsQueryOptions(workspaceId));
-	const tagAssignments = createQuery(() => tagAssignmentsQueryOptions(workspaceId));
+	const tagsQuery = createQuery(() => tagsQueryOptions(openWorkspaceId));
+	const tagAssignments = createQuery(() => tagAssignmentsQueryOptions(openWorkspaceId));
 	const tagList = $derived(tagsQuery.data ?? []);
 	const postTags = $derived(tagIndex(tagAssignments.data).posts);
 	const tagFilter = $derived((page.url.searchParams.get('tags') ?? '').split(',').filter(Boolean));
@@ -314,7 +322,7 @@
 	);
 	// Buffer's Approvals tab: drafts sent for approval that are not approved
 	// yet. Approval comes with the Team plan, as Buffer's.
-	const plan = createPlanStanding(() => workspaceId);
+	const plan = createPlanStanding(() => openWorkspaceId);
 	const approvalsLocked = $derived(plan.enabled && plan.plan !== 'team');
 	const waitingApproval = $derived(drafts.filter(awaitsApproval));
 	const listedDrafts = $derived(tab === 'approvals' ? waitingApproval : drafts);
@@ -367,7 +375,7 @@
 			sort: 'newest',
 			limit: 100
 		}),
-		enabled: Boolean(workspaceId) && view === 'list' && tab === 'sent' && sentFrom !== ''
+		enabled: openWorkspaceId !== '' && view === 'list' && tab === 'sent' && sentFrom !== ''
 	}));
 	const sentNumbers = $derived(numbersByRendition(numbersQuery.data?.pages ?? []));
 	function numbersOf(publication: Publication) {
@@ -463,7 +471,8 @@
 		tab === 'queue' ? scheduledQuery : tab === 'sent' ? publishedQuery : draftQuery
 	);
 	const initialLoading = $derived(
-		Boolean(workspaceId) && (accountsQuery.isPending || (view === 'list' && activeQuery.isPending))
+		Boolean(workspaceId) &&
+			((!confined && accountsQuery.isPending) || (view === 'list' && activeQuery.isPending))
 	);
 	const loadError = $derived(
 		view === 'list' && (activeQuery.isError || (tab === 'sent' && failedQuery.isError))
@@ -1187,7 +1196,9 @@
 {/snippet}
 
 {#snippet titleTools()}
-	<SaveViewButton channelName={channelAccount ? channelName(channelAccount) : ''} />
+	{#if !confined}
+		<SaveViewButton channelName={channelAccount ? channelName(channelAccount) : ''} />
+	{/if}
 	{#if channelAccount && canEdit}{@render channelSettings()}{/if}
 {/snippet}
 
@@ -1436,7 +1447,11 @@
 						</Select.Content>
 					</Select.Root>
 				{/if}
-				<PublishViewSwitch view={view === 'calendar' ? 'calendar' : layout} {layoutKey} />
+				<PublishViewSwitch
+					view={view === 'calendar' ? 'calendar' : layout}
+					{layoutKey}
+					calendar={!confined}
+				/>
 				<!-- The calendar is always in time order. -->
 				{#if view === 'list'}
 					<Select.Root
@@ -1549,7 +1564,7 @@
 <PostDrawer
 	bind:open={drawerOpen}
 	row={drawerRow}
-	{workspaceId}
+	workspaceId={openWorkspaceId}
 	{timeZone}
 	{accountByID}
 	{channelName}

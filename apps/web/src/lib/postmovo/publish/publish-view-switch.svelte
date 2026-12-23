@@ -12,7 +12,11 @@
 
 	type View = 'grid' | 'table' | 'calendar';
 
-	let { view, layoutKey }: { view: View; layoutKey: string } = $props();
+	let {
+		view,
+		layoutKey,
+		calendar = true
+	}: { view: View; layoutKey: string; calendar?: boolean } = $props();
 	// The sidebar's Posts link follows the remembered view; upstream's store
 	// calls the table "list".
 	$effect(() => {
@@ -49,12 +53,14 @@
 		calendar: m.common_calendar
 	} satisfies Record<View, () => string>;
 	const options = $derived(
-		(['grid', 'table', 'calendar'] as const).map((id) => ({
-			value: id,
-			label: labels[id](),
-			icon: icons[id],
-			href: href(id)
-		}))
+		(['grid', 'table', 'calendar'] as const)
+			.filter((id) => calendar || id !== 'calendar')
+			.map((id) => ({
+				value: id,
+				label: labels[id](),
+				icon: icons[id],
+				href: href(id)
+			}))
 	);
 </script>
 

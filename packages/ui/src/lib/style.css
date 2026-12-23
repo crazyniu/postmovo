@@ -271,12 +271,6 @@ svg[data-mirror-rtl]:dir(rtl) {
     pointer-events: none;
   }
 
-  @media (forced-colors: active) {
-    [data-slot="dither-gradient"] {
-      display: none;
-    }
-  }
-
   [data-theme-link="plain"] a[class]:not([data-slot="button"]) {
     text-decoration: none;
   }

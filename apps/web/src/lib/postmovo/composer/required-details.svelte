@@ -1,6 +1,6 @@
 <script lang="ts">
 	// PostMovo fork: the composer's required details, one collapsible row per
-	// channel instead of upstream's flat grid (composer-required-fields.svelte),
+	// channel instead of upstream's flat grid,
 	// with networks' raw option values written as words.
 	import type { SocialAccount } from '#lib/api/client.ts';
 	import type { components } from '#lib/api/types.js';
