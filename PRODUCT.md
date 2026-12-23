@@ -8,14 +8,14 @@ Creators, freelancers and small teams who post to several networks and do not wa
 
 ## Pages
 
-| Page      | Answers                                                              |
-| --------- | -------------------------------------------------------------------- |
-| Home      | What is next, and what still needs setting up?                       |
-| Create    | Which ideas, templates and feeds can become posts?                   |
-| Publish   | What is queued, drafted, waiting for approval and sent, and when?    |
-| Community | Who commented, and what still needs a reply?                         |
-| Insights  | What worked?                                                         |
-| Settings  | Channels, team, plan, API, webhooks and personal preferences         |
+| Page      | Answers                                                           |
+| --------- | ----------------------------------------------------------------- |
+| Home      | What is next, and what still needs setting up?                    |
+| Create    | Which ideas, templates and feeds can become posts?                |
+| Publish   | What is queued, drafted, waiting for approval and sent, and when? |
+| Community | Who commented, and what still needs a reply?                      |
+| Insights  | What worked?                                                      |
+| Settings  | Channels, team, plan, API, webhooks and personal preferences      |
 
 ## Terms
 

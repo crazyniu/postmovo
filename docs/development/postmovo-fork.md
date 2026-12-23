@@ -34,15 +34,15 @@ PostMovo started as a fork of [OpenPost](https://github.com/getopenpost/openpost
 
 ## Where PostMovo's code is
 
-| Area           | Web                                                                            | Server                                                                               |
-| -------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| Pages, sidebar | `apps/web/src/lib/postmovo/<area>/`, mounted by thin files in `routes/`         | `internal/api/handlers/postmovo_*.go`                                                |
-| Feature areas  | `lib/postmovo/shell.ts`, `settings-areas.ts`                                    | `internal/config/postmovo_features.go`, `handlers/postmovo_feature_gate.go`           |
-| Plans          | `lib/postmovo/billing/`                                                        | `services/postmovoplans` (limits), `services/postmovobilling` (Paddle)               |
-| Webhooks       | `lib/postmovo/webhooks/`                                                       | `services/workspacewebhooks`                                                         |
-| Feeds          | `lib/postmovo/feeds/`                                                          | `services/postmovofeeds`                                                             |
-| Public site    | `apps/marketing/src/routes/_postmovo/`; its languages in `_postmovo/i18n/`      | none                                                                                 |
-| Public docs    | `apps/docs/content/docs/`; hidden routes in `packages/social-images/src/postmovo-docs.js` | none                                                                       |
+| Area           | Web                                                                                       | Server                                                                      |
+| -------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Pages, sidebar | `apps/web/src/lib/postmovo/<area>/`, mounted by thin files in `routes/`                   | `internal/api/handlers/postmovo_*.go`                                       |
+| Feature areas  | `lib/postmovo/shell.ts`, `settings-areas.ts`                                              | `internal/config/postmovo_features.go`, `handlers/postmovo_feature_gate.go` |
+| Plans          | `lib/postmovo/billing/`                                                                   | `services/postmovoplans` (limits), `services/postmovobilling` (Paddle)      |
+| Webhooks       | `lib/postmovo/webhooks/`                                                                  | `services/workspacewebhooks`                                                |
+| Feeds          | `lib/postmovo/feeds/`                                                                     | `services/postmovofeeds`                                                    |
+| Public site    | `apps/marketing/src/routes/_postmovo/`; its languages in `_postmovo/i18n/`                | none                                                                        |
+| Public docs    | `apps/docs/content/docs/`; hidden routes in `packages/social-images/src/postmovo-docs.js` | none                                                                        |
 
 ## Facts to know before changing something
 
@@ -68,6 +68,12 @@ PostMovo started as a fork of [OpenPost](https://github.com/getopenpost/openpost
 - Paddle's events only name the subscription. `Sync` reads the state from Paddle, so an event can be repeated or late.
 - A failed usage count never blocks an API request. MCP sign-ins and app tokens do not count as API keys.
 - A connect link acts as its creator during the ordinary OAuth flow. Only the browser that started last, proven by its cookie, may finish it.
+
+**Operators**
+
+- This repository has no operator pages and no `/admin` API. The admin console is a private site with its own code, sign-in and server; it reads the database through a role that sees only the columns it needs. All settings come from the environment.
+- `services/disabledaccounts` enforces `users.disabled_at`, the one thing the console asks of the server.
+- The console reads `users`, `user_identities`, `user_sessions`, `organizations`, `organization_members`, `organization_plans`, `workspaces`, `workspace_members`, `social_accounts`, `publications`, `renditions`, `jobs` and `schema_versions`. Do not rename their columns without telling the owner.
 
 **Web app**
 

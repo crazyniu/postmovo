@@ -20,37 +20,37 @@ Read [How PostMovo works on this repository](docs/development/postmovo-fork.md) 
 
 ## Commands
 
-| Need                                       | Command                                                                  |
-| ------------------------------------------ | ------------------------------------------------------------------------ |
-| Run the app from a checkout                | `bun dev`; wait for `OpenPost ready`                                     |
-| Install test tools, translations, Chromium | `bun run setup` (`frontend`, `marketing` or `docs` for one site only)    |
-| Check what you changed                     | `bun run check:affected`                                                 |
+| Need                                       | Command                                                                       |
+| ------------------------------------------ | ----------------------------------------------------------------------------- |
+| Run the app from a checkout                | `bun dev`; wait for `OpenPost ready`                                          |
+| Install test tools, translations, Chromium | `bun run setup` (`frontend`, `marketing` or `docs` for one site only)         |
+| Check what you changed                     | `bun run check:affected`                                                      |
 | One surface                                | `bun run check\|lint\|test\|build -- frontend\|backend\|cli\|marketing\|docs` |
-| Go tests of one package                    | `bun run test -- backend ./internal/queue -run TestWorker`               |
-| Repository checks and script tests         | `bun run check -- policy`, `bun test ./scripts`                          |
-| Unused Go code                             | `bun run check -- go-reachability`                                       |
-| Contracts after an API change              | `bun run check -- contracts`                                             |
+| Go tests of one package                    | `bun run test -- backend ./internal/queue -run TestWorker`                    |
+| Repository checks and script tests         | `bun run check -- policy`, `bun test ./scripts`                               |
+| Unused Go code                             | `bun run check -- go-reachability`                                            |
+| Contracts after an API change              | `bun run check -- contracts`                                                  |
 
 Generated files (OpenAPI, TypeScript types, CLI and MCP references, tokens, theme icons, route manifest) are regenerated from their source, never edited. See [setup](docs/development/setup.md) and [testing](docs/development/testing.md).
 
 ## Where things are
 
-| Area                    | Start at                                                                                                                     |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Posts and their life    | `apps/server/internal/models/models.go`, `services/publications`, `services/lifecycle`, `services/publisher`                  |
-| Networks                | `apps/server/internal/platform/adapter.go` and one file per network; limits in `internal/providerlimits`                      |
-| Jobs                    | `apps/server/internal/jobregistry`, `internal/queue`; [background jobs](docs/development/background-jobs.md)                  |
-| HTTP API, MCP           | `apps/server/internal/api/handlers`; [MCP](docs/development/mcp.md), [API tokens](docs/development/api-tokens.md)              |
-| Media                   | `services/mediastore` (`BlobStorage`), `services/medialifecycle`                                                              |
-| Plans and limits        | `services/postmovoplans`, `services/postmovobilling`                                                                          |
-| Web app                 | `apps/web/src/lib/postmovo` (pages), `src/lib/components/compose` (composer), `src/routes` (thin)                              |
-| Shared controls, look   | `packages/ui`; rules in [DESIGN.md](DESIGN.md)                                                                                |
-| Server reads in the web | `packages/query-catalog`; [server state](docs/development/server-state.md)                                          |
-| Post previews           | `packages/social-preview`; [social previews](docs/development/social-previews.md)                                             |
-| Public site             | `apps/marketing/src/routes/_postmovo`; [articles](docs/development/postmovo-articles.md)                                       |
-| Public docs             | `apps/docs/content/docs`; writing guide in `apps/docs/README.md`                                                              |
-| CLI, SDK, n8n           | `apps/cli`, `packages/sdk`, `packages/n8n-nodes-openpost`                                                                     |
-| Deployment              | [Cloudflare deployment](docs/development/cloudflare-deployment.md)                                                            |
+| Area                    | Start at                                                                                                          |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Posts and their life    | `apps/server/internal/models/models.go`, `services/publications`, `services/lifecycle`, `services/publisher`      |
+| Networks                | `apps/server/internal/platform/adapter.go` and one file per network; limits in `internal/providerlimits`          |
+| Jobs                    | `apps/server/internal/jobregistry`, `internal/queue`; [background jobs](docs/development/background-jobs.md)      |
+| HTTP API, MCP           | `apps/server/internal/api/handlers`; [MCP](docs/development/mcp.md), [API tokens](docs/development/api-tokens.md) |
+| Media                   | `services/mediastore` (`BlobStorage`), `services/medialifecycle`                                                  |
+| Plans and limits        | `services/postmovoplans`, `services/postmovobilling`                                                              |
+| Web app                 | `apps/web/src/lib/postmovo` (pages), `src/lib/components/compose` (composer), `src/routes` (thin)                 |
+| Shared controls, look   | `packages/ui`; rules in [DESIGN.md](DESIGN.md)                                                                    |
+| Server reads in the web | `packages/query-catalog`; [server state](docs/development/server-state.md)                                        |
+| Post previews           | `packages/social-preview`; [social previews](docs/development/social-previews.md)                                 |
+| Public site             | `apps/marketing/src/routes/_postmovo`; [articles](docs/development/postmovo-articles.md)                          |
+| Public docs             | `apps/docs/content/docs`; writing guide in `apps/docs/README.md`                                                  |
+| CLI, SDK, n8n           | `apps/cli`, `packages/sdk`, `packages/n8n-nodes-openpost`                                                         |
+| Deployment              | [Cloudflare deployment](docs/development/cloudflare-deployment.md)                                                |
 
 Go paths in this file are under `apps/server/internal/` when they start with `services/`.
 
