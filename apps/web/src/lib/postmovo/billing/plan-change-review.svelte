@@ -9,20 +9,15 @@
 	import { getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { showToast } from '#lib/toast.ts';
-	import { channelCount } from './billing.ts';
-	import {
-		changePlan,
-		formatSmallestUnit,
-		previewChange,
-		type PlanChange,
-		type PlanOrder
-	} from './checkout.ts';
+	import { channelCount, moneyFromSmallestUnit } from './billing.ts';
+	import { changePlan, previewChange, type PlanChange, type PlanOrder } from './checkout.ts';
+	import PlanOrderPanel from './plan-order-panel.svelte';
 	import { planName } from './plan-standing.svelte.ts';
 
 	interface Props {
 		workspaceId: string;
 		order: PlanOrder;
-		onBack: () => void;
+		onBack: (order: PlanOrder) => void;
 		onDone: () => void;
 	}
 	let { workspaceId, order, onBack, onDone }: Props = $props();
@@ -62,7 +57,7 @@
 		}
 	}
 
-	const money = (value: number) => formatSmallestUnit(value, change?.currency ?? 'USD');
+	const amount = (value: number) => moneyFromSmallestUnit(value, change?.currency ?? 'USD');
 	const nextPayment = $derived(
 		change?.renews_at
 			? m.postmovo_plan_next_payment({
@@ -74,60 +69,53 @@
 	);
 </script>
 
-<section class="mx-auto grid w-full max-w-md gap-5" data-testid="plan-change-review">
-	<div>
-		<h3 class="text-base font-semibold">{m.postmovo_plan_review_title()}</h3>
-		<p class="mt-1 text-sm text-muted-foreground">
-			{m.postmovo_plan_summary({
-				plan: planName(order.plan),
-				channels: channelCount(order.channels)
-			})}
-		</p>
-	</div>
-	{#if change}
-		<dl class="divide-y rounded-xl border text-sm">
-			<div class="flex items-baseline justify-between gap-4 p-4">
-				<dt class="font-medium">{m.postmovo_plan_due_now()}</dt>
-				<dd class="text-xl font-semibold tabular-nums" data-testid="plan-change-due">
-					{money(change.due_now)}
-				</dd>
-			</div>
-			{#if change.credit > 0}
+<div class="grid min-w-0 md:grid-cols-[21.5rem_minmax(0,1fr)]" data-testid="plan-change-review">
+	<PlanOrderPanel
+		title={m.postmovo_plan_named({ plan: planName(order.plan) })}
+		{order}
+		place="dialog"
+		locked={changing}
+		onBack={() => onBack(order)}
+	/>
+	<section class="flex min-w-0 flex-col gap-5 p-5 sm:p-7">
+		<h2 class="text-lg font-semibold tracking-tight">{m.postmovo_plan_review_title()}</h2>
+		{#if change}
+			<dl class="divide-y rounded-2xl border text-sm">
 				<div class="flex items-baseline justify-between gap-4 p-4">
-					<dt>{m.postmovo_plan_credit()}</dt>
-					<dd class="tabular-nums">{money(change.credit)}</dd>
+					<dt class="font-medium">{m.postmovo_plan_due_now()}</dt>
+					<dd class="text-2xl font-bold tabular-nums" data-testid="plan-change-due">
+						{amount(change.due_now)}
+					</dd>
 				</div>
-			{/if}
-			<div class="flex items-baseline justify-between gap-4 p-4">
-				<dt>
-					{order.cycle === 'yearly' ? m.postmovo_plan_each_year() : m.postmovo_plan_each_month()}
-				</dt>
-				<dd class="tabular-nums">{money(change.renewal)}</dd>
-			</div>
-		</dl>
-		{#if nextPayment}<p class="text-sm text-muted-foreground">{nextPayment}</p>{/if}
-	{:else if !failure}
-		<Skeleton class="h-36 rounded-xl" />
-	{/if}
-	{#if failure}
-		<InlineNotice tone="error" message={failure}>
-			{#snippet actions()}
-				{#if !change}
-					<Button variant="outline" size="sm" onclick={load}>{m.common_retry()}</Button>
+				{#if change.credit > 0}
+					<div class="flex items-baseline justify-between gap-4 p-4">
+						<dt>{m.postmovo_plan_credit()}</dt>
+						<dd class="tabular-nums">{amount(change.credit)}</dd>
+					</div>
 				{/if}
-			{/snippet}
-		</InlineNotice>
-	{/if}
-	<div class="flex justify-end gap-2">
-		<Button
-			variant="outline"
-			class="[@media(pointer:coarse)]:min-h-11"
-			disabled={changing}
-			onclick={onBack}>{m.common_back()}</Button
-		>
+				<div class="flex items-baseline justify-between gap-4 p-4">
+					<dt>
+						{order.cycle === 'yearly' ? m.postmovo_plan_each_year() : m.postmovo_plan_each_month()}
+					</dt>
+					<dd class="tabular-nums">{amount(change.renewal)}</dd>
+				</div>
+			</dl>
+			{#if nextPayment}<p class="text-sm text-muted-foreground">{nextPayment}</p>{/if}
+		{:else if !failure}
+			<Skeleton class="h-40 rounded-2xl" />
+		{/if}
+		{#if failure}
+			<InlineNotice tone="error" message={failure}>
+				{#snippet actions()}
+					{#if !change}
+						<Button variant="outline" size="sm" onclick={load}>{m.common_retry()}</Button>
+					{/if}
+				{/snippet}
+			</InlineNotice>
+		{/if}
 		<Button
 			variant="focal"
-			class="[@media(pointer:coarse)]:min-h-11"
+			class="mt-auto min-h-11 w-full text-sm"
 			disabled={!change || changing}
 			onclick={confirm}
 			data-testid="plan-change-confirm"
@@ -135,5 +123,5 @@
 				? m.postmovo_plan_confirm_pay()
 				: m.settings_instance_change_plan()}</Button
 		>
-	</div>
-</section>
+	</section>
+</div>

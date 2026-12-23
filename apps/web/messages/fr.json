@@ -555,7 +555,6 @@
 	"auth_register_password_long": "Le mot de passe ne doit pas dépasser 1 024 caractères",
 	"auth_register_failed": "L’inscription a échoué",
 	"purchase_choice_heading": "Votre offre",
-	"purchase_choice_change": "Modifier",
 	"settings_price_per_month": "/mois",
 	"auth_confirm_password": "Confirmer le mot de passe",
 	"auth_register_legal_prefix": "J’accepte les",
@@ -3346,5 +3345,7 @@
 	"passkey_unsupported": "Ce navigateur ne prend pas en charge les clés d’accès. Utilisez un autre navigateur ou une autre méthode de connexion.",
 	"passkey_register_cancelled": "L’enregistrement de la clé d’accès a été annulé. Réessayez quand vous êtes prêt.",
 	"passkey_verify_cancelled": "La vérification par clé d’accès a été annulée. Réessayez quand vous êtes prêt.",
-	"postmovo_publish_approvals": "Approbations"
+	"postmovo_publish_approvals": "Approbations",
+	"postmovo_plan_monthly": "Mensuel",
+	"postmovo_plan_yearly": "Annuel"
 }

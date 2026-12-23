@@ -1,19 +1,60 @@
 <script lang="ts">
-	// PostMovo fork: the plans panel as Buffer's "Change your plan" dialog.
+	// PostMovo fork: Buffer's "Change your plan" dialog. Its second step takes
+	// the payment, or shows what changing a running subscription costs, so
+	// buying never leaves the page the customer is on.
 	import * as Dialog from '@openpost/ui/components/dialog';
 	import { m } from '#lib/paraglide/messages.js';
+	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
+	import PlanChangeReview from './plan-change-review.svelte';
 	import { planDialog } from './plan-dialog-state.svelte.ts';
+	import PlanPayment from './plan-payment.svelte';
+	import { planName } from './plan-standing.svelte.ts';
 	import PlansPanel from './plans-panel.svelte';
+
+	const step = $derived(planDialog.step);
+	const workspaceId = $derived(workspaceCtx.currentWorkspace?.id ?? '');
+	const close = () => (planDialog.open = false);
 </script>
 
 <Dialog.Root bind:open={planDialog.open}>
+	<!-- A click beside the dialog must not throw a half-filled payment away. -->
 	<Dialog.Content
-		class="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-5xl"
+		mobileLayout="fullscreen"
+		interactOutsideBehavior={step.kind === 'plans' ? 'close' : 'ignore'}
+		class={step.kind === 'plans'
+			? 'content-start gap-6 p-5 text-sm sm:max-w-5xl sm:p-7'
+			: 'content-start gap-0 p-0 text-sm sm:max-w-4xl has-[[data-testid=subscribe-done]]:[&>[data-slot=dialog-close]]:text-white max-md:[&>[data-slot=dialog-close]]:text-white'}
 		data-testid="plan-dialog"
 	>
-		<Dialog.Header>
-			<Dialog.Title class="text-xl">{m.postmovo_plan_dialog_title()}</Dialog.Title>
-		</Dialog.Header>
-		<PlansPanel onNavigate={() => (planDialog.open = false)} />
+		{#if step.kind === 'plans'}
+			<Dialog.Header class="sm:text-center">
+				<Dialog.Title class="text-2xl! leading-8! font-bold! tracking-tight"
+					>{m.postmovo_plan_dialog_title()}</Dialog.Title
+				>
+			</Dialog.Header>
+			<PlansPanel />
+		{:else}
+			<Dialog.Title class="sr-only"
+				>{step.kind === 'pay'
+					? m.postmovo_subscribe_title({ plan: planName(step.order.plan) })
+					: m.postmovo_plan_review_title()}</Dialog.Title
+			>
+			{#if step.kind === 'pay'}
+				<PlanPayment
+					order={step.order}
+					{workspaceId}
+					place="dialog"
+					onBack={planDialog.back}
+					onDone={close}
+				/>
+			{:else}
+				<PlanChangeReview
+					{workspaceId}
+					order={step.order}
+					onBack={planDialog.back}
+					onDone={close}
+				/>
+			{/if}
+		{/if}
 	</Dialog.Content>
 </Dialog.Root>
