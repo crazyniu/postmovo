@@ -265,14 +265,6 @@
 					}}
 					clearLabel={m.posts_clear_search()}
 				/>
-				{#if library.limit > 0}
-					<p class="text-sm text-muted-foreground tabular-nums">
-						{m.links_usage({
-							used: formatClicks(library.used),
-							limit: formatClicks(library.limit)
-						})}
-					</p>
-				{/if}
 			</div>
 			<ul
 				class="mt-3 divide-y border-y"

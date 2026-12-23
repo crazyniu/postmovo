@@ -7,7 +7,6 @@ import {
 	authQueryKeys,
 	confirmedBootstrapWorkspaceId,
 	developerQueryKeys,
-	isBillingStatusQueryKey,
 	OpenPostQueryError,
 	openPostBootstrapQueryKeys,
 	openPostWorkspaceKey,
@@ -732,10 +731,7 @@ export class WorkspaceContext {
 		queryClient.removeQueries({ queryKey: openPostWorkspaceKey(workspaceID) });
 		const invalidations = [
 			this.invalidateBootstrapCache(),
-			queryClient.invalidateQueries({ queryKey: developerQueryKeys.all }),
-			queryClient.invalidateQueries({
-				predicate: (query) => isBillingStatusQueryKey(query.queryKey)
-			})
+			queryClient.invalidateQueries({ queryKey: developerQueryKeys.all })
 		];
 		queryClient.removeQueries({ queryKey: publicProfileQueryKeys.all() });
 		if (organizationID) {

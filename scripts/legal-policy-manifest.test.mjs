@@ -1,11 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import {
-  renderLegalPolicyEnv,
-  renderLegalPolicyGo,
-  validateLegalPolicyManifest,
-} from "./legal-policy-manifest.mjs";
+import { renderLegalPolicyEnv, validateLegalPolicyManifest } from "./legal-policy-manifest.mjs";
 
 const manifest = {
   schema_version: 1,
@@ -29,12 +25,7 @@ const manifest = {
   },
 };
 
-test("generates backend constants and deployment variables from policy dates", () => {
-  const generated = renderLegalPolicyGo(manifest);
-  assert.match(generated, /TermsVersion\s+= "2024-01-02"/u);
-  assert.match(generated, /PrivacyVersion\s+= "2024-03-04"/u);
-  assert.match(generated, /RefundsVersion\s+= "2024-05-06"/u);
-  assert.match(generated, /RefundsRequiresAcceptance\s+= false/u);
+test("generates deployment variables from policy dates", () => {
   assert.equal(
     renderLegalPolicyEnv(manifest),
     "OPENPOST_TERMS_URL=https://postmovo.com/terms\n" +

@@ -464,7 +464,7 @@
 					href={resolveAppPath(registrationTarget())}
 					class="inline-flex min-h-11 items-center px-1 font-medium underline underline-offset-4 hover:no-underline"
 				>
-					{authConfiguration?.waitlist_enabled ? m.waitlist_submit() : m.auth_login_create_one()}
+					{m.auth_login_create_one()}
 				</a>
 			</p>
 			{#if authConfiguration?.password_reset_enabled}

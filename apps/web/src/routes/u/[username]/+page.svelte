@@ -110,14 +110,6 @@
 			)
 		});
 	}
-
-	function formatPlan(planID: string): string {
-		return planID
-			.split('-')
-			.filter(Boolean)
-			.map((part) => part[0]?.toUpperCase() + part.slice(1))
-			.join(' ');
-	}
 </script>
 
 <svelte:head>
@@ -250,10 +242,6 @@
 				</h1>
 				<div class="mt-2 flex items-center justify-center gap-2 text-sm text-muted-foreground">
 					<bdi>@{profile.username}</bdi>
-					{#if profile.plan_id}
-						<span aria-hidden="true">·</span>
-						<span class="profile-plan">{formatPlan(profile.plan_id)}</span>
-					{/if}
 				</div>
 			</section>
 
@@ -412,15 +400,6 @@
 
 	.rank-row:last-child {
 		border-bottom: 0;
-	}
-
-	.profile-plan {
-		border: 1px solid var(--border);
-		border-radius: 999px;
-		padding: 0.05rem 0.45rem;
-		font-size: 0.75rem;
-		line-height: 1.35rem;
-		color: var(--foreground);
 	}
 
 	@media (max-width: 639px) {

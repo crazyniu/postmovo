@@ -23,8 +23,6 @@ import (
 	"github.com/uptrace/bun"
 )
 
-var activeBillingStatuses = []string{"active", "trialing", "past_due"}
-
 const (
 	reauthActionAccountExport = "account.export"
 	reauthActionAccountDelete = "account.delete"
@@ -597,19 +595,6 @@ func (h *AccountLifecycleHandler) appendBillingBlockers(ctx context.Context, use
 			impact.Blockers = append(impact.Blockers, DeletionBlocker{
 				Code: "active_billing", OrganizationID: organizationID,
 				Message: "Cancel your subscription under Settings › Billing before deleting this account.",
-			})
-		}
-		active, err := h.db.NewSelect().Model((*models.BillingSubscription)(nil)).
-			Where("organization_id = ? AND status IN (?)", organizationID, bun.List(activeBillingStatuses)).
-			Where("provider IN (?)", bun.List(models.BillingGrantingProviders)).
-			Exists(ctx)
-		if err != nil {
-			return err
-		}
-		if active {
-			impact.Blockers = append(impact.Blockers, DeletionBlocker{
-				Code: "active_billing", OrganizationID: organizationID,
-				Message: "Cancel the active hosted subscription in the customer portal before deleting this account.",
 			})
 		}
 	}

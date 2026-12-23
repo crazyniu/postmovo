@@ -13,7 +13,7 @@ import (
 func TestTrackedLinksHTTPScopesAndLifecycle(t *testing.T) {
 	t.Parallel()
 	e, db, api := newRoleTestServer(t)
-	RegisterTrackedLinkRoutes(api, db, roleTestAuthenticator{}, trackedlinks.Config{SharedHost: "opn.example.net", CNAME: "links.example.net", Hosted: true})
+	RegisterTrackedLinkRoutes(api, db, roleTestAuthenticator{}, trackedlinks.Config{SharedHost: "opn.example.net", CNAME: "links.example.net"})
 	RegisterLinkReportRoutes(api, db, roleTestAuthenticator{})
 	root := "/api/v1/workspaces/workspace-1/links"
 	body := map[string]any{"request_id": "r1", "links": []map[string]any{{"destination": "https://studio.example.com/launch"}}}

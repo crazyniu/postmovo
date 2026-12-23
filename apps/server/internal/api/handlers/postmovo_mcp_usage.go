@@ -15,8 +15,7 @@ import (
 )
 
 // get_usage lets AI clients read what a workspace has used this month and
-// what its plan still allows. Hosted PostMovo uses its plan service; legacy
-// billing remains the fallback for other deployments.
+// what its plan still allows.
 const mcpToolUsage = "get_usage"
 
 type mcpUsageLimit struct {
@@ -71,25 +70,13 @@ func (h *MCPHandler) getUsage(ctx context.Context, userID string, args map[strin
 	if err != nil {
 		return nil, &mcpError{Code: -32603, Message: "failed to load the workspace"}
 	}
-	if plans := planCounts(h.entitlement); plans != nil {
-		result, err := h.postmovoUsage(ctx, plans, organizationID, input.WorkspaceID)
-		if err != nil {
-			return nil, &mcpError{Code: -32603, Message: "failed to load usage"}
-		}
-		return mcpUsageResult(result), nil
+	plans := planCounts(h.entitlement)
+	if plans == nil {
+		return mcpUsageResult(mcpUsage{WorkspaceID: input.WorkspaceID, OrganizationID: organizationID, Metrics: []mcpUsageLimit{}}), nil
 	}
-	billingStatus := &BillingHandler{db: h.db, usage: h.usage}
-	status, err := billingStatus.billingStatusForOrganization(ctx, organizationID, input.WorkspaceID, userID)
+	result, err := h.postmovoUsage(ctx, plans, organizationID, input.WorkspaceID)
 	if err != nil {
 		return nil, &mcpError{Code: -32603, Message: "failed to load usage"}
-	}
-	result := mcpUsage{
-		WorkspaceID:    input.WorkspaceID,
-		OrganizationID: organizationID,
-		PlanID:         status.Body.PlanID,
-		Status:         status.Body.Status,
-		PeriodStart:    status.Body.PeriodStart,
-		Metrics:        usageMetrics(status.Body.Usage, status.Body.Limits),
 	}
 	return mcpUsageResult(result), nil
 }
@@ -112,9 +99,9 @@ func (h *MCPHandler) postmovoUsage(ctx context.Context, plans *postmovoplans.Ser
 	if err != nil {
 		return mcpUsage{}, err
 	}
-	used := usageSnapshotToStrings(monthly)
-	if used == nil {
-		used = map[string]int64{}
+	used := make(map[string]int64, len(monthly)+2)
+	for metric, value := range monthly {
+		used[string(metric)] = value
 	}
 	used[string(entitlements.LimitSocialAccounts)] = int64(connected)
 	used[string(entitlements.LimitTeamMembers)] = int64(members)

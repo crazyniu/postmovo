@@ -58,11 +58,7 @@ type SecretResolution struct {
 
 // ResolveInstanceSecrets fills JWTSecret and EncryptionKey.
 //
-// Hosted instances take both from the deployment and refuse to start when
-// either is weak (unset, a published example, or shorter than 32
-// characters).
-//
-// On self-hosted instances a strong environment value always wins. A weak or
+// A strong environment value always wins. A weak or
 // missing value is replaced by the generated value stored in the secrets file
 // under dataDir; a weak environment value is then ignored with a warning, and
 // stays ignored for as long as the file exists. Without a stored value a new
@@ -71,11 +67,6 @@ type SecretResolution struct {
 // and the weak key is kept until start-up re-encrypts the data with a new key.
 func (c *Config) ResolveInstanceSecrets(dataDir string, encryptedDataExists func() (bool, error)) (SecretResolution, error) {
 	resolution := SecretResolution{JWTSecret: SecretFromEnvironment, EncryptionKey: SecretFromEnvironment}
-	if c.Edition == EditionCloud {
-		// Hosted keeps its existing contract: both secrets come from the
-		// deployment. Refuse to run with weak ones.
-		return resolution, validateBootstrapSecrets(c.JWTSecret, c.EncryptionKey)
-	}
 	resolution.Path = InstanceSecretsPath(dataDir)
 	stored, err := readInstanceSecrets(resolution.Path)
 	if err != nil {

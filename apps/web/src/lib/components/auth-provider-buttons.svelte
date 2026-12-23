@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { Button } from '@openpost/ui/components/button';
 	import type { OIDCProvider } from '#lib/api/client.ts';
-	import type { PurchaseSelection } from '#lib/purchase-choice.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { telemetryDistinctID } from '@openpost/telemetry';
 	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
@@ -11,7 +10,6 @@
 		returnPath,
 		disabled = false,
 		signup = false,
-		purchaseChoice,
 		onstart,
 		onerror
 	}: {
@@ -19,7 +17,6 @@
 		returnPath: string;
 		disabled?: boolean;
 		signup?: boolean;
-		purchaseChoice?: PurchaseSelection | null;
 		onstart?: () => void;
 		onerror?: (message: string) => void;
 	} = $props();
@@ -30,9 +27,6 @@
 		const query = new URLSearchParams({ return_path: returnPath });
 		if (signup) {
 			query.set('signup', 'true');
-			query.set('plan_id', purchaseChoice?.plan_id ?? '');
-			query.set('billing_period', purchaseChoice?.billing_period ?? '');
-			query.set('purchase_choice_token', purchaseChoice?.token ?? '');
 			query.set('telemetry_id', telemetryDistinctID());
 		}
 		return `/api/v1/auth/oidc/${encodeURIComponent(provider.id)}/start?${query}`;

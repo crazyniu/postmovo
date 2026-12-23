@@ -59,7 +59,6 @@
 		people: () => import('#lib/components/organization-people-settings.svelte'),
 		branding: () => import('#lib/components/settings/AppBrandingSettings.svelte'),
 		plans: () => import('#lib/postmovo/billing/billing-panel.svelte'),
-		plan: () => import('#lib/components/settings/BillingSettingsTab.svelte'),
 		sso: () => import('#lib/components/organization-sso-settings.svelte'),
 		audit: () => import('#lib/components/organization-audit-settings.svelte'),
 		ownership: () => import('#lib/components/organization-ownership-settings.svelte')
@@ -391,11 +390,6 @@
 								{#if panels['plans']}
 									{@const PlansPanel = panels['plans'].default}
 									<PlansPanel />
-								{/if}
-							{:else if activeSettingsTab === 'plan'}
-								{#if panels['plan']}
-									{@const BillingSettingsTab = panels['plan'].default}
-									<BillingSettingsTab />
 								{/if}
 							{:else if activeSettingsTab === 'sso'}
 								{#if panels['sso']}

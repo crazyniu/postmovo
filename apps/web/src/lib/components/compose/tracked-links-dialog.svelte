@@ -10,7 +10,6 @@
 	import type { SocialAccount } from '#lib/api/client.ts';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { formatClicks, linksRemaining } from '#lib/tracked-links/format.ts';
 	import { emptyUTM } from '#lib/tracked-links/utm.ts';
 	import {
 		linksAreClickable,
@@ -72,7 +71,6 @@
 	const count = $derived(
 		placements.reduce((total, size) => total + (shared ? Math.min(size, 1) : size), 0)
 	);
-	const remaining = $derived(linksRemaining(tracking.library ?? undefined));
 	const taggedPreview = $derived(chosenRows[0] ? taggedDestination(chosenRows[0].url, utm) : '');
 
 	/** One entry per short URL, with every account that uses it. */
@@ -353,19 +351,6 @@
 						{/if}
 					</div>
 				{/if}
-			{/if}
-
-			{#if remaining !== undefined && tracking.library && openRows.length}
-				<p class="text-xs text-muted-foreground" role="status">
-					{remaining === 0
-						? m.links_limit_reached()
-						: count > remaining
-							? m.links_import_over_limit({ count: formatClicks(remaining) })
-							: m.links_usage({
-									used: formatClicks(tracking.library.used),
-									limit: formatClicks(tracking.library.limit)
-								})}
-				</p>
 			{/if}
 
 			{#if tracking.error}

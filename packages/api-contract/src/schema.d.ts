@@ -1861,171 +1861,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/auth/waitlist": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Join the Hosted launch waitlist */
-        post: operations["join-hosted-waitlist"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/billing/checkout": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Create billing checkout */
-        post: operations["create-billing-checkout"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/billing/checkout/config": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get public Paddle checkout configuration
-         * @description Returns only the browser-safe Paddle.js token and environment needed by Paddle transaction payment links.
-         */
-        get: operations["get-billing-checkout-config"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/billing/checkout/{attempt_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Resume a billing checkout
-         * @description Returns the browser-safe checkout configuration only when the attempt belongs to the signed-in user.
-         */
-        get: operations["resume-billing-checkout"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/billing/checkout/{attempt_id}/return": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Confirm and consume a billing checkout return */
-        get: operations["consume-billing-checkout-return"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/billing/portal": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Create billing portal session */
-        post: operations["create-billing-portal-session"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/billing/purchase-choice": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Create or validate a hosted plan purchase choice
-         * @description Returns canonical plan, price, trial, payment, and expiry facts in an integrity-protected continuation token.
-         */
-        post: operations["create-purchase-choice"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/billing/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get billing status */
-        get: operations["get-billing-status"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/billing/welcome": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Confirm the first workspace and purchase
-         * @description Creates the signed-in Owner's first Workspace and one checkout attempt bound to the confirmed purchase choice. Exact retries resume the same attempt.
-         */
-        post: operations["confirm-first-workspace-purchase"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/capabilities": {
         parameters: {
             query?: never;
@@ -3947,77 +3782,6 @@ export interface paths {
         };
         /** Export permission-safe Organization audit evidence as JSON */
         get: operations["export-organization-audit-events-json"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/organizations/{id}/billing-checkout-attempts/pending": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Cancel pending local Paddle checkout attempts
-         * @description Cancels checkout attempts that have not produced a Paddle subscription so an Organization Owner can resolve a deletion blocker without waiting.
-         */
-        delete: operations["cancel-organization-checkout-attempts"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/organizations/{id}/billing/checkout": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Create organization billing checkout */
-        post: operations["create-organization-billing-checkout"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/organizations/{id}/billing/portal": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Create organization billing portal session */
-        post: operations["create-organization-billing-portal-session"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/organizations/{id}/billing/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get organization billing status */
-        get: operations["get-organization-billing-status"];
         put?: never;
         post?: never;
         delete?: never;
@@ -8029,15 +7793,15 @@ export interface components {
             email_verification_required: boolean;
             legal_acceptance_required: boolean;
             password_reset_enabled: boolean;
+            /** @description Whether new accounts start on the Free plan of an instance that sells plans */
+            plans_enabled: boolean;
             privacy_url?: string;
             privacy_version?: string;
             public_profiles_enabled: boolean;
-            purchase_choice_required: boolean;
             registration_enabled: boolean;
             support_email?: string;
             terms_url?: string;
             terms_version?: string;
-            waitlist_enabled: boolean;
             /** @description Whether an organization identity provider with a verified domain exists, so sign-in can find a work account by email */
             work_account_sign_in: boolean;
         };
@@ -8264,101 +8028,6 @@ export interface components {
             /** @description One-time action-bound reauthentication grant */
             reauth_grant?: string;
         };
-        BillingCheckoutConfigResponse: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/BillingCheckoutConfigResponse.json
-             */
-            readonly $schema?: string;
-            /** @description Browser-safe Paddle.js client token */
-            client_token: string;
-            /**
-             * @description Explicit Paddle.js environment
-             * @enum {string}
-             */
-            environment: "sandbox" | "production";
-        };
-        BillingStatusResponse: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/BillingStatusResponse.json
-             */
-            readonly $schema?: string;
-            /** @description Whether failed payment currently restricts paid-plan access */
-            access_restricted: boolean;
-            /** @description Billing contact email from the latest Paddle customer snapshot, only for people who can manage billing */
-            billing_contact_email?: string;
-            /** @description Whether the current user may manage organization billing */
-            can_manage_billing: boolean;
-            /** @description Whether the subscription cancels at period end */
-            cancel_at_period_end: boolean;
-            /** @description Current billing period end */
-            current_period_end?: string;
-            /** @description Entitlement limits from the local subscription snapshot */
-            limits?: {
-                [key: string]: number;
-            };
-            /** @description Organization ID */
-            organization_id: string;
-            /** @description Canonical Paddle time when the current past-due state began */
-            past_due_since?: string;
-            /** @description UTC month start for the usage counters */
-            period_start?: string;
-            /** @description Plan ID */
-            plan_id?: string;
-            /** @description Billing provider */
-            provider?: string;
-            /** @description Confirmed hosted provider-cost estimates and unresolved reservations, separate from the product subscription */
-            provider_costs: components["schemas"]["ProviderCostSummary"][] | null;
-            /** @description Subscription status from the latest Paddle snapshot */
-            status?: string;
-            /** @description Current-month product usage counters for a mirrored subscription */
-            usage?: {
-                [key: string]: number;
-            };
-            /** @description Workspace ID */
-            workspace_id: string;
-        };
-        BillingURLResponse: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/BillingURLResponse.json
-             */
-            readonly $schema?: string;
-            /** @description Selected billing period */
-            billing_period?: string;
-            /** @description Browser-safe Paddle.js client token */
-            client_token?: string;
-            /** @description Authenticated customer's checkout email */
-            customer_email?: string;
-            /** @description Explicit Paddle.js environment: sandbox or production */
-            environment?: string;
-            /** @description PostMovo checkout attempt or Paddle portal session ID */
-            id?: string;
-            /** @description PostMovo plan ID */
-            plan_id?: string;
-            /** @description Paddle price IDs for localized previews in the selected billing period */
-            price_ids?: {
-                [key: string]: string;
-            };
-            /** @description Paddle price ID for the selected plan and period */
-            provider_price_id?: string;
-            /** @description Requested Paddle portal destination */
-            purpose?: string;
-            /** @description PostMovo URL used after Paddle checkout completes */
-            return_url?: string;
-            /** @description Expected end of the 14-day trial */
-            trial_ends_at?: string;
-            /** @description PostMovo checkout URL or short-lived Paddle customer portal URL */
-            url?: string;
-            /** @description Whether Paddle omitted the purpose-specific link and PostMovo returned the generic portal */
-            used_generic_fallback?: boolean;
-            /** @description Workspace bound to this checkout attempt */
-            workspace_id?: string;
-        };
         Blocker: {
             code: string;
             detail?: string;
@@ -8484,16 +8153,6 @@ export interface components {
              */
             readonly $schema?: string;
             canceled: boolean;
-        };
-        CancelOrganizationCheckoutAttemptsOutputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/CancelOrganizationCheckoutAttemptsOutputBody.json
-             */
-            readonly $schema?: string;
-            /** Format: int64 */
-            canceled: number;
         };
         CapabilitiesOutputBody: {
             /**
@@ -8826,39 +8485,6 @@ export interface components {
             /** @description Six-digit verification code */
             code: string;
         };
-        ConfirmFirstWorkspacePurchaseInputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/ConfirmFirstWorkspacePurchaseInputBody.json
-             */
-            readonly $schema?: string;
-            /**
-             * @description Canonical billing period
-             * @enum {string}
-             */
-            billing_period: "monthly" | "annual";
-            /** @description Canonical hosted plan ID */
-            plan_id: string;
-            /** @description Integrity-protected purchase choice carried through signup */
-            purchase_choice_token: string;
-            /** @description Validated same-origin route to resume after checkout */
-            return_path?: string;
-            /** @description Name for the first Workspace */
-            workspace_name: string;
-        };
-        ConfirmFirstWorkspacePurchaseOutputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/ConfirmFirstWorkspacePurchaseOutputBody.json
-             */
-            readonly $schema?: string;
-            checkout: components["schemas"]["BillingURLResponse"];
-            organization_id: string;
-            workspace_id: string;
-            workspace_name: string;
-        };
         ConfirmPlanCheckoutInputBody: {
             /**
              * Format: uri
@@ -8942,18 +8568,6 @@ export interface components {
             /** @description The page to send the end user to; returned only when the link is created */
             url?: string;
             workspace_id: string;
-        };
-        ConsumeBillingCheckoutReturnOutputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/ConsumeBillingCheckoutReturnOutputBody.json
-             */
-            readonly $schema?: string;
-            consumed: boolean;
-            return_path?: string;
-            /** @enum {string} */
-            status: "pending" | "success" | "failed";
         };
         ContentConstraint: {
             alt_text: components["schemas"]["TextConstraint"];
@@ -9185,46 +8799,6 @@ export interface components {
             /** @description Confidential client secret. Returned once. */
             client_secret?: string;
         };
-        CreateBillingCheckoutInputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/CreateBillingCheckoutInputBody.json
-             */
-            readonly $schema?: string;
-            /**
-             * @description Billing period: monthly or annual
-             * @default monthly
-             * @enum {string}
-             */
-            billing_period: "monthly" | "annual";
-            /** @description Organization ID */
-            organization_id?: string;
-            /** @description Plan ID: founder (Solo), team, or agency */
-            plan_id: string;
-            /** @description Validated same-origin route to resume once this exact checkout succeeds */
-            return_path?: string;
-            /** @description Workspace ID */
-            workspace_id?: string;
-        };
-        CreateBillingPortalInputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/CreateBillingPortalInputBody.json
-             */
-            readonly $schema?: string;
-            /** @description Organization ID */
-            organization_id?: string;
-            /**
-             * @description Portal destination
-             * @default manage
-             * @enum {string}
-             */
-            purpose: "manage" | "update_payment_method" | "cancel_subscription" | "invoices" | "billing_details";
-            /** @description Workspace ID */
-            workspace_id?: string;
-        };
         CreateConnectLinkInputBody: {
             /**
              * Format: uri
@@ -9385,24 +8959,6 @@ export interface components {
             media_id: string;
             /** @description Streaming upload request details */
             upload: components["schemas"]["DirectMediaUploadTarget"];
-        };
-        CreateOrganizationBillingCheckoutInputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/CreateOrganizationBillingCheckoutInputBody.json
-             */
-            readonly $schema?: string;
-            /**
-             * @description Billing period: monthly or annual
-             * @default monthly
-             * @enum {string}
-             */
-            billing_period: "monthly" | "annual";
-            /** @description Plan ID: founder (Solo), team, or agency */
-            plan_id: string;
-            /** @description Validated same-origin route to resume once this exact checkout succeeds */
-            return_path?: string;
         };
         CreatePostingScheduleInputBody: {
             /**
@@ -9565,23 +9121,6 @@ export interface components {
             voice_profile_id?: string;
             /** @description Workspace that owns the source material and destinations */
             workspace_id: string;
-        };
-        CreatePurchaseChoiceInputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/CreatePurchaseChoiceInputBody.json
-             */
-            readonly $schema?: string;
-            /**
-             * @description Canonical billing period
-             * @enum {string}
-             */
-            billing_period: "monthly" | "annual";
-            /** @description Canonical hosted plan ID: founder (Solo), team, or agency */
-            plan_id: string;
-            /** @description Existing integrity-protected choice to validate against the supplied plan and period */
-            purchase_choice_token?: string;
         };
         CreateSavedViewInputBody: {
             /**
@@ -11354,25 +10893,6 @@ export interface components {
             status: string;
             /** @description Job type */
             type: string;
-        };
-        JoinWaitlistInputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/JoinWaitlistInputBody.json
-             */
-            readonly $schema?: string;
-            /** @description Email address to notify when Hosted registration opens */
-            email: string;
-        };
-        JoinWaitlistOutputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/JoinWaitlistOutputBody.json
-             */
-            readonly $schema?: string;
-            joined: boolean;
         };
         LinkBreakdown: {
             /** Format: int64 */
@@ -13570,87 +13090,6 @@ export interface components {
             /** @description Workspace ID (if custom) */
             workspace_id?: string;
         };
-        ProviderCostOperationSummary: {
-            /**
-             * Format: int64
-             * @description Confirmed estimated provider cost in millionths of the currency unit
-             */
-            cost_microusd: number;
-            /**
-             * Format: int64
-             * @description Number of confirmed successful request estimates
-             */
-            event_count: number;
-            /** @description Metered provider operation */
-            operation: string;
-            /**
-             * Format: int64
-             * @description Reserved provider exposure in millionths of the currency unit
-             */
-            reserved_cost_microusd: number;
-            /**
-             * Format: int64
-             * @description Number of in-flight or ambiguous request reservations
-             */
-            reserved_event_count: number;
-            /**
-             * Format: int64
-             * @description Reserved provider operation units not counted as confirmed billed usage
-             */
-            reserved_units: number;
-            /**
-             * Format: int64
-             * @description Confirmed estimated billed operation units
-             */
-            units: number;
-        };
-        ProviderCostSummary: {
-            /**
-             * Format: int64
-             * @description Configured monthly safety limit covering confirmed cost and reservations
-             */
-            budget_microusd: number;
-            /**
-             * Format: int64
-             * @description Confirmed estimated provider cost in millionths of the currency unit
-             */
-            cost_microusd: number;
-            /** @description ISO 4217 estimate currency */
-            currency: string;
-            /**
-             * Format: int64
-             * @description Number of confirmed successful provider request estimates
-             */
-            event_count: number;
-            /** @description Operation-level confirmed and reserved breakdown */
-            operations: components["schemas"]["ProviderCostOperationSummary"][] | null;
-            /** @description UTC month start */
-            period_start: string;
-            /** @description Provider pricing source used by this estimate */
-            pricing_source_url: string;
-            /** @description Provider key */
-            provider: string;
-            /**
-             * Format: int64
-             * @description Reserved provider exposure in millionths of the currency unit
-             */
-            reserved_cost_microusd: number;
-            /**
-             * Format: int64
-             * @description Number of in-flight or ambiguous provider request reservations
-             */
-            reserved_event_count: number;
-            /**
-             * Format: int64
-             * @description Reserved provider units not counted as confirmed billed usage
-             */
-            reserved_units: number;
-            /**
-             * Format: int64
-             * @description Confirmed estimated billed provider operation units
-             */
-            units: number;
-        };
         ProviderDeliveryResponse: {
             current_attempt_created_at: string;
             current_attempt_id: string;
@@ -13810,8 +13249,6 @@ export interface components {
             longest_streak?: number;
             /** Format: int64 */
             peak_posts?: number;
-            /** @description Highest active PostMovo plan available to the profile owner */
-            plan_id?: string;
             top_platforms?: components["schemas"]["PublicProfileRanking"][] | null;
             top_workspaces?: components["schemas"]["PublicProfileRanking"][] | null;
             username: string;
@@ -14291,49 +13728,6 @@ export interface components {
             next_cursor?: string;
             options: components["schemas"]["DestinationOption"][] | null;
         };
-        PurchaseChoiceResponse: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/PurchaseChoiceResponse.json
-             */
-            readonly $schema?: string;
-            /**
-             * @description Canonical billing period
-             * @enum {string}
-             */
-            billing_period: "monthly" | "annual";
-            /** @description Whether checkout requires a payment card for the trial */
-            card_required: boolean;
-            /** @description Canonical plan catalogue revision bound to the choice */
-            catalog_version: string;
-            /**
-             * Format: int64
-             * @description Canonical USD amount due when the trial starts
-             */
-            due_today_usd: number;
-            /**
-             * Format: date-time
-             * @description When this purchase choice must be replaced
-             */
-            expires_at: string;
-            /**
-             * Format: int64
-             * @description Full-period canonical USD list price
-             */
-            list_price_usd: number;
-            /** @description Canonical hosted plan ID */
-            plan_id: string;
-            /** @description Canonical hosted plan name */
-            plan_name: string;
-            /** @description Integrity-protected purchase choice continuation token */
-            token: string;
-            /**
-             * Format: int64
-             * @description Trial length in calendar days
-             */
-            trial_days: number;
-        };
         QueuePause: {
             /**
              * Format: date-time
@@ -14664,8 +14058,6 @@ export interface components {
             invitation_token?: string;
             /** @description User password (min 12 characters) */
             password: string;
-            /** @description Integrity-protected hosted plan and billing-period choice; required for hosted registration */
-            purchase_choice_token?: string;
             /** @description Optional unique public username; PostMovo creates one from the email when omitted */
             username?: string;
         };
@@ -17015,28 +16407,13 @@ export interface components {
             cname: string;
             /** @description Hostname for new links. Empty when none is ready */
             default_domain: string;
-            /**
-             * Format: int64
-             * @description Active and pending branded domains per Workspace. 0 means unlimited
-             */
-            domain_limit: number;
             domains: components["schemas"]["LinkDomain"][];
-            /**
-             * Format: int64
-             * @description Links this Workspace can create per UTC month. 0 means unlimited
-             */
-            limit: number;
             links: components["schemas"]["TrackedLink"][];
             /**
              * Format: int64
              * @description Links matching the search
              */
             total: number;
-            /**
-             * Format: int64
-             * @description Links created this UTC month
-             */
-            used: number;
         };
         TrackedLinkQROutputBody: {
             /**
@@ -25355,568 +24732,6 @@ export interface operations {
             };
         };
     };
-    "join-hosted-waitlist": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["JoinWaitlistInputBody"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["JoinWaitlistOutputBody"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Service Unavailable */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
-    "create-billing-checkout": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateBillingCheckoutInputBody"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BillingURLResponse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
-    "get-billing-checkout-config": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BillingCheckoutConfigResponse"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
-    "resume-billing-checkout": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Opaque PostMovo checkout attempt ID */
-                attempt_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BillingURLResponse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
-    "consume-billing-checkout-return": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Opaque PostMovo checkout attempt ID */
-                attempt_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ConsumeBillingCheckoutReturnOutputBody"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
-    "create-billing-portal-session": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateBillingPortalInputBody"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BillingURLResponse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
-    "create-purchase-choice": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreatePurchaseChoiceInputBody"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PurchaseChoiceResponse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
-    "get-billing-status": {
-        parameters: {
-            query?: {
-                /** @description Workspace ID */
-                workspace_id?: string;
-                /** @description Organization ID */
-                organization_id?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BillingStatusResponse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
-    "confirm-first-workspace-purchase": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ConfirmFirstWorkspacePurchaseInputBody"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ConfirmFirstWorkspacePurchaseOutputBody"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
     "list-capabilities": {
         parameters: {
             query?: never;
@@ -32745,7 +31560,7 @@ export interface operations {
                 /** @description Restrict evidence to one exact domain action */
                 action?: string;
                 /** @description Restrict evidence to one resource type */
-                resource_type?: "provider" | "policy" | "domain" | "session" | "identity" | "reauthentication" | "identity_configuration" | "organization" | "organization_member" | "workspace" | "workspace_member" | "workspace_invitation" | "organization_ownership_transfer" | "impersonation" | "billing" | "mcp_tool_call" | "publication" | "publication_authorization" | "provider_write";
+                resource_type?: "provider" | "policy" | "domain" | "session" | "identity" | "reauthentication" | "identity_configuration" | "organization" | "organization_member" | "workspace" | "workspace_member" | "workspace_invitation" | "organization_ownership_transfer" | "impersonation" | "mcp_tool_call" | "publication" | "publication_authorization" | "provider_write";
                 /** @description Restrict evidence to one result */
                 result?: "succeeded" | "failed" | "pending";
                 /** @description Inclusive RFC 3339 start time */
@@ -32823,7 +31638,7 @@ export interface operations {
                 /** @description Restrict evidence to one exact domain action */
                 action?: string;
                 /** @description Restrict evidence to one resource type */
-                resource_type?: "provider" | "policy" | "domain" | "session" | "identity" | "reauthentication" | "identity_configuration" | "organization" | "organization_member" | "workspace" | "workspace_member" | "workspace_invitation" | "organization_ownership_transfer" | "impersonation" | "billing" | "mcp_tool_call" | "publication" | "publication_authorization" | "provider_write";
+                resource_type?: "provider" | "policy" | "domain" | "session" | "identity" | "reauthentication" | "identity_configuration" | "organization" | "organization_member" | "workspace" | "workspace_member" | "workspace_invitation" | "organization_ownership_transfer" | "impersonation" | "mcp_tool_call" | "publication" | "publication_authorization" | "provider_write";
                 /** @description Restrict evidence to one result */
                 result?: "succeeded" | "failed" | "pending";
                 /** @description Inclusive RFC 3339 start time */
@@ -32903,7 +31718,7 @@ export interface operations {
                 /** @description Restrict evidence to one exact domain action */
                 action?: string;
                 /** @description Restrict evidence to one resource type */
-                resource_type?: "provider" | "policy" | "domain" | "session" | "identity" | "reauthentication" | "identity_configuration" | "organization" | "organization_member" | "workspace" | "workspace_member" | "workspace_invitation" | "organization_ownership_transfer" | "impersonation" | "billing" | "mcp_tool_call" | "publication" | "publication_authorization" | "provider_write";
+                resource_type?: "provider" | "policy" | "domain" | "session" | "identity" | "reauthentication" | "identity_configuration" | "organization" | "organization_member" | "workspace" | "workspace_member" | "workspace_invitation" | "organization_ownership_transfer" | "impersonation" | "mcp_tool_call" | "publication" | "publication_authorization" | "provider_write";
                 /** @description Restrict evidence to one result */
                 result?: "succeeded" | "failed" | "pending";
                 /** @description Inclusive RFC 3339 start time */
@@ -32932,267 +31747,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrganizationAuditJSONExport"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
-    "cancel-organization-checkout-attempts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Organization ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CancelOrganizationCheckoutAttemptsOutputBody"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
-    "create-organization-billing-checkout": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Organization ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateOrganizationBillingCheckoutInputBody"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BillingURLResponse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
-    "create-organization-billing-portal-session": {
-        parameters: {
-            query?: {
-                /** @description Portal destination */
-                purpose?: "manage" | "update_payment_method" | "cancel_subscription" | "invoices" | "billing_details";
-            };
-            header?: never;
-            path: {
-                /** @description Organization ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BillingURLResponse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
-    "get-organization-billing-status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Organization ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BillingStatusResponse"];
                 };
             };
             /** @description Bad Request */

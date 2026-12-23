@@ -23,7 +23,7 @@ func newSystemTestServer(db *bun.DB, storage mediastore.BlobStorage) (*echo.Echo
 	api := humaecho.NewV4WithGroup(e, e.Group("/api/v1"), huma.DefaultConfig("Test", "1.0.0"))
 	readiness := NewReadiness()
 	RegisterHealth(api, db, readiness, storage)
-	RegisterVersion(api, BuildInfo{Version: "v1.2.3", Revision: "abcdef", Edition: "cloud"})
+	RegisterVersion(api, BuildInfo{Version: "v1.2.3", Revision: "abcdef", Edition: "selfhost"})
 	return e, readiness
 }
 
@@ -61,7 +61,7 @@ func TestVersionReportsRunningRevision(t *testing.T) {
 	require.NoError(t, json.Unmarshal(version.Body.Bytes(), &versionOut))
 	require.Equal(t, "v1.2.3", versionOut["version"])
 	require.Equal(t, "abcdef", versionOut["revision"])
-	require.Equal(t, "cloud", versionOut["edition"])
+	require.Equal(t, "selfhost", versionOut["edition"])
 }
 
 func TestReadinessLifecycle(t *testing.T) {

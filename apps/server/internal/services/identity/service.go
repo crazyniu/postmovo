@@ -61,7 +61,6 @@ var (
 	ErrDomainVerification     = errors.New("identity provider domain verification failed")
 	ErrOrganizationPermission = errors.New("organization administrator access required")
 	ErrRegistrationsClosed    = errors.New("registrations are disabled")
-	ErrExplicitSignupRequired = errors.New("new accounts must start from the signup flow")
 	ErrIdentityNotFound       = errors.New("linked identity not found")
 	ErrPasskeyNotFound        = errors.New("passkey not found")
 	ErrFinalCredential        = errors.New("credential is the final usable sign-in method")
@@ -90,8 +89,6 @@ type Config struct {
 	// configured single sign-on providers allowed when registration is closed
 	// only by the self-hosted default.
 	RegistrationsClosedByDefault bool
-	WaitlistEnabled              bool
-	RequireExplicitSignup        bool
 	DefaultAssuranceAge          time.Duration
 }
 
@@ -690,9 +687,6 @@ func (s *Service) resolveUnlinkedIdentity(
 	case models.OIDCIntentReauth:
 		return nil, false, ErrIdentityCollision
 	case models.OIDCIntentLogin:
-		if s.config.RequireExplicitSignup {
-			return nil, false, ErrExplicitSignupRequired
-		}
 		if !provider.JITEnabled {
 			return nil, false, ErrJITDisabled
 		}
@@ -1027,9 +1021,6 @@ func (s *Service) insertJITUser(
 	user *models.User,
 	linkedIdentity *models.UserIdentity,
 ) error {
-	if s.config.WaitlistEnabled {
-		return ErrRegistrationsClosed
-	}
 	if err := credentialguard.LockFirstUserBootstrap(ctx, tx); err != nil {
 		return err
 	}

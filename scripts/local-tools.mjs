@@ -92,7 +92,6 @@ export function devAddresses(root) {
 export function privateServerSettings(root) {
   const data = path.join(root, ".devenv/state/app");
   const settings = {
-    OPENPOST_EDITION: "selfhost",
     OPENPOST_STORAGE_DRIVER: "local",
     OPENPOST_MEDIA_PATH: path.join(data, "media"),
     OPENPOST_DIAGNOSTICS_ENABLED: "false",

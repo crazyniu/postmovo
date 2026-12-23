@@ -52,7 +52,6 @@ type PublicProfileOutput struct {
 		VisibleFields []string                   `json:"visible_fields" doc:"Optional account fields this profile owner chose to disclose"`
 		DisplayName   string                     `json:"display_name,omitempty"`
 		AvatarURL     string                     `json:"avatar_url,omitempty"`
-		PlanID        string                     `json:"plan_id,omitempty" doc:"Highest active PostMovo plan available to the profile owner"`
 		JoinedAt      *time.Time                 `json:"joined_at,omitempty"`
 		LifetimePosts *int                       `json:"lifetime_posts,omitempty"`
 		PeakPosts     *int                       `json:"peak_posts,omitempty"`
@@ -112,9 +111,6 @@ func (h *PublicProfileHandler) getPublicProfile(ctx context.Context, input *GetP
 		return nil, err
 	}
 	if err := h.populatePublicProfileWorkspaces(ctx, user, visibility, out); err != nil {
-		return nil, err
-	}
-	if err := h.populatePublicProfilePlan(ctx, user, visibility, out); err != nil {
 		return nil, err
 	}
 	return out, nil
@@ -211,59 +207,6 @@ func (h *PublicProfileHandler) populatePublicProfileWorkspaces(
 	}
 	out.Body.TopWorkspaces = profileRankings(topWorkspaces)
 	return nil
-}
-
-func (h *PublicProfileHandler) populatePublicProfilePlan(
-	ctx context.Context,
-	user *models.User,
-	visibility publicprofiles.Visibility,
-	out *PublicProfileOutput,
-) error {
-	if !visibility.Has(publicprofiles.FieldPlan) {
-		return nil
-	}
-	planID, err := h.loadPublicProfilePlan(ctx, user.ID)
-	if err != nil {
-		return huma.Error500InternalServerError("failed to load public profile plan")
-	}
-	out.Body.PlanID = planID
-	return nil
-}
-
-func (h *PublicProfileHandler) loadPublicProfilePlan(ctx context.Context, userID string) (string, error) {
-	var rows []struct {
-		PlanID string `bun:"plan_id"`
-	}
-	err := h.db.NewSelect().
-		TableExpr("organization_members AS member").
-		ColumnExpr("DISTINCT subscription.plan_id AS plan_id").
-		Join("JOIN billing_subscriptions AS subscription ON subscription.organization_id = member.organization_id").
-		Where("member.user_id = ?", userID).
-		Where("subscription.provider IN (?)", bun.List(models.BillingGrantingProviders)).
-		Where("LOWER(subscription.status) IN ('active', 'trialing')").
-		Where("subscription.plan_id != ''").
-		Scan(ctx, &rows)
-	if err != nil {
-		return "", err
-	}
-
-	planRank := map[string]int{
-		"starter": 1,
-		"founder": 2,
-		"pro":     3,
-		"team":    4,
-		"agency":  5,
-	}
-	selected := ""
-	selectedRank := 0
-	for _, row := range rows {
-		planID := strings.ToLower(strings.TrimSpace(row.PlanID))
-		if rank := planRank[planID]; rank > selectedRank {
-			selected = planID
-			selectedRank = rank
-		}
-	}
-	return selected, nil
 }
 
 func (h *PublicProfileHandler) loadPublishedProfilePublications(ctx context.Context, userID string) ([]publicProfilePublication, error) {

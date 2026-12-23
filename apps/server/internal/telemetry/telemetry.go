@@ -20,16 +20,12 @@ const (
 	EventPublicationQueued             = "publication queued"
 	EventRenditionPublished            = "rendition published"
 	EventRenditionFailed               = "rendition failed"
-	EventBillingCheckoutCreated        = "billing checkout created"
 	EventPublicationBuildQueued        = "publication build queued"
 	EventPublicationBuildCompleted     = "publication build completed"
 	EventPublicationBuildFailed        = "publication build failed"
 	EventWorkflowRunFinished           = "workflow run finished"
-	EventHostedWaitlistJoined          = "hosted waitlist joined"
 	EventSignupCompleted               = "signup completed"
-	EventPlanConfirmed                 = "plan confirmed"
 	EventWorkspaceCreated              = "workspace created"
-	EventCheckoutCompleted             = "checkout completed"
 	EventDestinationConnected          = "destination connected"
 	EventFirstCompositionStarted       = "first composition started"
 	EventWorkspaceActivated            = "workspace activated"
@@ -47,16 +43,12 @@ var eventPropertyAllowlists = map[string]map[string]struct{}{
 	EventPublicationQueued:             propertySet("publication_id", "job_id", "intent", "content_profile", "destination_count"),
 	EventRenditionPublished:            propertySet("publication_id", "rendition_id", "platform", "profile", "output_profile", "intent", "content_profile", "segment_count"),
 	EventRenditionFailed:               propertySet("publication_id", "rendition_id", "platform", "profile", "output_profile", "intent", "content_profile", "error_kind", "error_code", "http_status", "retryable", "retry"),
-	EventBillingCheckoutCreated:        propertySet("checkout_id", "organization_id", "plan_id", "billing_period", "provider"),
 	EventPublicationBuildQueued:        propertySet("build_id", "destination_count", "option_count"),
 	EventPublicationBuildCompleted:     propertySet("build_id", "destination_count"),
 	EventPublicationBuildFailed:        propertySet("build_id", "error_code", "http_status"),
 	EventWorkflowRunFinished:           propertySet("workflow_id", "run_id", "mode", "outcome", "step_count"),
-	EventHostedWaitlistJoined:          propertySet(),
 	EventSignupCompleted:               propertySet(),
-	EventPlanConfirmed:                 propertySet("plan_id", "billing_period"),
 	EventWorkspaceCreated:              propertySet(),
-	EventCheckoutCompleted:             propertySet("plan_id", "billing_period"),
 	EventDestinationConnected:          propertySet("platform", "account_count"),
 	EventFirstCompositionStarted:       propertySet("signal"),
 	EventWorkspaceActivated:            propertySet(),
@@ -77,9 +69,6 @@ var eventPropertyValues = map[string]map[string]struct{}{
 	"mode":                propertySet("live", "preview", "test"),
 	"outcome":             propertySet("succeeded", "failed"),
 	"signal":              propertySet("text", "media", "content_mode"),
-	"plan_id":             propertySet("founder", "team", "agency"),
-	"billing_period":      propertySet("monthly", "annual"),
-	"provider":            propertySet("paddle"),
 	"mutual_count_bucket": propertySet("0", "1", "2-3", "4-6", "7+"),
 	"rank_bucket":         propertySet("1-3", "4-6", "7-10", "11+"),
 	"platform": propertySet(

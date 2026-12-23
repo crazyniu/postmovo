@@ -20,7 +20,3 @@ OPENPOST_DATABASE_URL=postgres://openpost:secret@db.internal:5432/openpost?sslmo
 - Release binaries outside the image always need `OPENPOST_DATABASE_URL`.
 
 Connection pools use explicit per-process limits. The combined single-process role allows 20 open connections, web allows 16, worker allows 8, and migration allows 2. Count these limits across every replica when sizing the PostgreSQL service. OpenPost logs the effective budget at startup. Every process also reports new connection waits or a transition into pool saturation through standard output.
-
-## Cloud mode
-
-When `OPENPOST_EDITION=cloud`, OpenPost refuses to start unless `OPENPOST_DATABASE_URL` is set.

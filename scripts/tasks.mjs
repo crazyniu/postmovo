@@ -91,10 +91,6 @@ const checks = {
     bun("scripts/check-platform-text-conformance.mjs"),
     bun("apps/marketing/scripts/sync-provider-reference-limits.mjs", "--check"),
   ]),
-  "plan-catalog": stage("plan catalog", [
-    bun("scripts/plan-catalog.mjs", "--check"),
-    bunTest("packages/plan-catalog/src/index.test.ts"),
-  ]),
   "social-images": stage("social images", [bun("scripts/social-images/catalog.mjs", "--check")]),
   "go-reachability": stage("Go reachability", [commandStep("scripts/check-go-deadcode.sh")]),
   reachability: stage("production reachability", [
@@ -138,7 +134,6 @@ const policyIndependent = [
   "legal-policy",
   "provider-certification",
   "provider-facts",
-  "plan-catalog",
   "social-images",
   "ui-consistency",
   "query-migration",

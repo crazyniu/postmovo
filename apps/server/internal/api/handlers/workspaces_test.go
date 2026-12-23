@@ -18,6 +18,7 @@ import (
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/services/apitokens"
 	"github.com/openpost/backend/internal/services/entitlements"
+	"github.com/openpost/backend/internal/services/postmovoplans"
 	"github.com/openpost/backend/internal/telemetry"
 	"github.com/openpost/backend/internal/testdb"
 	"github.com/stretchr/testify/require"
@@ -246,7 +247,7 @@ func seedWorkspaceUserAndMember(t *testing.T, db *bun.DB, userID, email, role st
 	require.NoError(t, err)
 }
 
-func TestCreateWorkspaceReusesOwnersActiveSubscribedOrganization(t *testing.T) {
+func TestCreateWorkspaceJoinsThePersonsOwnOrganization(t *testing.T) {
 	t.Parallel()
 
 	srv := newWorkspaceTestServer(t, entitlements.NewSelfHostedService())
@@ -260,17 +261,6 @@ func TestCreateWorkspaceReusesOwnersActiveSubscribedOrganization(t *testing.T) {
 		OrganizationID: "org-agency", UserID: "user-1", Role: models.OrganizationRoleOwner,
 	}).Exec(ctx)
 	require.NoError(t, err)
-	_, err = srv.db.NewInsert().Model(&models.BillingSubscription{
-		OrganizationID:         "org-agency",
-		Provider:               models.BillingProviderPaddle,
-		ProviderCustomerID:     "customer-1",
-		ProviderSubscriptionID: "subscription-1",
-		Status:                 "active",
-		PlanID:                 "agency",
-		EntitlementSnapshot:    `{}`,
-		UpdatedAt:              time.Now().UTC(),
-	}).Exec(ctx)
-	require.NoError(t, err)
 
 	resp := srv.createWorkspace(t, "Client workspace")
 	require.Equal(t, http.StatusOK, resp.Code, resp.Body.String())
@@ -278,6 +268,22 @@ func TestCreateWorkspaceReusesOwnersActiveSubscribedOrganization(t *testing.T) {
 	var workspace models.Workspace
 	require.NoError(t, srv.db.NewSelect().Model(&workspace).Where("name = ?", "Client workspace").Scan(ctx))
 	require.Equal(t, "org-agency", workspace.OrganizationID)
+}
+
+func TestCreateWorkspaceCountsAgainstThePersonsOwnPlan(t *testing.T) {
+	t.Parallel()
+
+	srv := newWorkspaceTestServer(t, nil)
+	srv.handler.entitlement = postmovoplans.NewService(srv.db)
+	first := srv.createWorkspace(t, "First")
+	require.Equal(t, http.StatusOK, first.Code, first.Body.String())
+	second := srv.createWorkspace(t, "Second")
+	require.Equal(t, http.StatusPaymentRequired, second.Code, second.Body.String())
+	require.Contains(t, second.Body.String(), "Your plan has one workspace.")
+
+	organizations, err := srv.db.NewSelect().Model((*models.Organization)(nil)).Count(t.Context())
+	require.NoError(t, err)
+	require.EqualValues(t, 1, organizations, "a refused workspace leaves no organization behind")
 }
 
 func TestCreateWorkspaceInvitationRequiresAdmin(t *testing.T) {

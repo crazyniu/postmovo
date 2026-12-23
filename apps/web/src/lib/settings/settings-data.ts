@@ -1,4 +1,3 @@
-import { planCatalog } from '@openpost/plan-catalog';
 import type { components } from '#lib/api/types.js';
 
 export interface TimezoneOption {
@@ -165,19 +164,6 @@ export function buildProfileUpdateBody(input: {
 	return body;
 }
 
-export const billingPlans = planCatalog.plans.map((plan) => ({
-	id: plan.id,
-	monthlyPriceUSD: plan.monthly_price_usd,
-	workspaces: plan.limits.workspaces,
-	featured: plan.featured,
-	limits: [
-		{ kind: 'social_accounts', count: plan.limits.social_accounts },
-		{ kind: 'scheduled_posts_monthly', count: plan.limits.scheduled_posts_monthly },
-		{ kind: 'media_gb', count: plan.limits.media_bytes_stored / 1_000_000_000 },
-		{ kind: 'included_seats', count: plan.limits.team_members }
-	] as const
-}));
-
 export type SecurityStatus = components['schemas']['SecurityStatusOutputBody'];
 
 export interface OIDCIdentitySummary {
@@ -246,26 +232,6 @@ export interface MCPActivityItem {
 	error_message?: string;
 	duration_ms: number;
 	created_at: string;
-}
-
-export type ProviderCostSummary = components['schemas']['ProviderCostSummary'];
-
-export interface BillingStatus {
-	organization_id: string;
-	workspace_id: string;
-	provider?: string;
-	billing_contact_email?: string;
-	status: string;
-	plan_id?: string;
-	current_period_end?: string;
-	can_manage_billing: boolean;
-	access_restricted: boolean;
-	past_due_since?: string;
-	cancel_at_period_end: boolean;
-	limits?: Record<string, number>;
-	usage?: Record<string, number>;
-	period_start?: string;
-	provider_costs: ProviderCostSummary[] | null;
 }
 
 export interface TeamMember {

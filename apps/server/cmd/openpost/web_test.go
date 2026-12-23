@@ -16,7 +16,7 @@ import (
 )
 
 func registerSpaRoutes(e *echo.Echo, webFS fs.FS) {
-	registerSpaRoutesWithProfileMetadata(e, webFS, nil, "", false, true)
+	registerSpaRoutesWithProfileMetadata(e, webFS, nil, "", true)
 }
 
 func registerSpaRoutesWithProfileMetadata(
@@ -24,11 +24,10 @@ func registerSpaRoutesWithProfileMetadata(
 	webFS fs.FS,
 	db *bun.DB,
 	publicURL string,
-	managedEdition bool,
 	publicProfilesEnabled bool,
 ) {
 	routes, _ := loadSpaRouteManifest(webFS)
-	registerSpaRoutesWithProfileMetadataAndMatcher(e, webFS, db, publicURL, managedEdition, publicProfilesEnabled, routes)
+	registerSpaRoutesWithProfileMetadataAndMatcher(e, webFS, db, publicURL, publicProfilesEnabled, routes)
 }
 
 func withAppRoutes(webFS fstest.MapFS, routes ...string) fstest.MapFS {

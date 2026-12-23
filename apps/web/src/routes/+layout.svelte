@@ -26,7 +26,6 @@
 	import HiddenAreaGuard from '#lib/postmovo/hidden-area-guard.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { provideUiMessages } from '@openpost/ui/messages';
-	import { onboardingPathForPlan, paddleTransactionIDFromSearchParams } from '#lib/billing.ts';
 	import { safeSameOriginRedirect } from '#lib/redirects.ts';
 	import { soundPreferences } from '#lib/stores/sound-preferences.svelte.ts';
 	import { feedbackDiagnostics } from '#lib/feedback-diagnostics.ts';
@@ -196,7 +195,6 @@
 
 	const standaloneRoutes = [
 		'/onboarding',
-		'/checkout',
 		'/subscribe',
 		'/verify-email',
 		'/legal-acceptance',
@@ -282,9 +280,8 @@
 			});
 	});
 	let isPublicCheckoutTransactionRoute = $derived(
-		// PostMovo fork: Paddle's payment links open the fork's payment page.
-		['/checkout', '/subscribe'].includes(currentPath) &&
-			Boolean(paddleTransactionIDFromSearchParams(page.url.searchParams))
+		// Paddle's own payment links open here without signing in.
+		currentPath === '/subscribe' && page.url.searchParams.has('_ptxn')
 	);
 	let isPublicRoute = $derived(
 		isErrorRoute ||
@@ -314,7 +311,6 @@
 			// PostMovo fork: a deleted account without a workspace went back to onboarding.
 			currentPath === '/account-deleted' ||
 			currentPath === '/invite' ||
-			currentPath === '/checkout' ||
 			currentPath === '/ownership-transfer' ||
 			isOrganizationOwnershipRoute ||
 			isErrorRoute
@@ -340,19 +336,11 @@
 	}
 
 	function onboardingTarget() {
-		const billingPeriod = page.url.searchParams.get('billing_period');
-		const onboardingPath = onboardingPathForPlan(page.url.searchParams.get('plan'), billingPeriod);
-		const target = new URL(onboardingPath || '/onboarding', page.url.href);
-		const purchaseChoice = page.url.searchParams.get('purchase_choice');
-		if (purchaseChoice) target.searchParams.set('purchase_choice', purchaseChoice);
-
-		const redirect = safeSameOriginRedirect(page.url, '');
-		if (redirect) target.searchParams.set('redirect', redirect);
+		let redirect = safeSameOriginRedirect(page.url, '');
 		if (!redirect && currentPath === '/' && page.url.searchParams.has('tool_draft')) {
-			target.searchParams.set('redirect', `${currentPath}${page.url.search}`);
+			redirect = `${currentPath}${page.url.search}`;
 		}
-
-		return `${target.pathname}${target.search}`;
+		return redirect ? `/onboarding?redirect=${encodeURIComponent(redirect)}` : '/onboarding';
 	}
 
 	function legalAcceptanceTarget() {
@@ -656,9 +644,7 @@
 			enabled={!isPreviewRoute &&
 				!isPublicProfileRoute &&
 				!publicRoutes.some((route) => currentPath.startsWith(route)) &&
-				!['/onboarding', '/checkout', '/ownership-transfer', '/legal-acceptance'].includes(
-					currentPath
-				)}
+				!['/onboarding', '/ownership-transfer', '/legal-acceptance'].includes(currentPath)}
 		/>
 		<NavigationProgress />
 		<!-- PostMovo fork: keep customers out of hidden areas. -->

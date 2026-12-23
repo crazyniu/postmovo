@@ -140,10 +140,10 @@ The command prints the promoted account and the resulting administrator count. I
 
 ## Create an account while registration is closed
 
-To give someone an account when registration is disabled or the waitlist is on, create it from the host. Write the password to a file so it stays out of shell history, then run:
+To give someone an account when registration is disabled, create it from the host. Write the password to a file so it stays out of shell history, then run:
 
 ```sh
-openpost create-account --email person@example.test --password-file ./password.txt --plan agency --workspace "Acme" --name "Ada Lovelace"
+openpost create-account --email person@example.test --password-file ./password.txt --workspace "Acme" --name "Ada Lovelace"
 ```
 
-The account is verified and the person accepts the Terms when they first sign in. `--plan` (`founder`, `team`, or `agency`), `--workspace`, `--timezone`, and `--name` are optional; without a plan only the user is created.
+The account is verified and the person accepts the Terms when they first sign in. `--workspace`, `--timezone`, and `--name` are optional; without a workspace only the user is created.

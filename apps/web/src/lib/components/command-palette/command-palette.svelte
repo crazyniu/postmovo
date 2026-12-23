@@ -16,17 +16,15 @@
 
 	interface Props {
 		shellDialogs: boolean;
-		showHostedBilling: boolean;
 	}
 
-	let { shellDialogs, showHostedBilling }: Props = $props();
+	let { shellDialogs }: Props = $props();
 
 	const unsavedChanges = getOptionalUnsavedChanges();
 	const appCommands = createAppCommandProvider({
 		shellDialogs: () => shellDialogs,
 		// The edition does not change while the app runs.
 		// svelte-ignore state_referenced_locally
-		showHostedBilling,
 		unsavedChanges
 	});
 	$effect(() => registerCommandProvider('app', appCommands));

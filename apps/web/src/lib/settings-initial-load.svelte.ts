@@ -13,7 +13,6 @@ export const SETTINGS_INITIAL_LOAD_PARTICIPANT = {
 	reposts: 'workspace.reposts',
 	schedule: 'workspace.schedule',
 	members: 'workspace.members',
-	billing: 'organization.billing',
 	sso: 'organization.sso',
 	audit: 'organization.audit',
 	ownership: 'organization.ownership'
@@ -80,8 +79,6 @@ export function getSettingsInitialLoadPlan(
 			return scopedPlan(tab, scope.workspaceID, [SETTINGS_INITIAL_LOAD_PARTICIPANT.schedule]);
 		case 'members':
 			return scopedPlan(tab, scope.workspaceID, [SETTINGS_INITIAL_LOAD_PARTICIPANT.members]);
-		case 'plan':
-			return scopedPlan(tab, scope.workspaceID, [SETTINGS_INITIAL_LOAD_PARTICIPANT.billing]);
 		case 'sso':
 			return scopedPlan(tab, scope.organizationID, [SETTINGS_INITIAL_LOAD_PARTICIPANT.sso]);
 		case 'audit':
