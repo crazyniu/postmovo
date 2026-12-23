@@ -18,6 +18,7 @@ import (
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/services/apitokens"
 	"github.com/openpost/backend/internal/services/entitlements"
+	"github.com/openpost/backend/internal/services/postmovoplans"
 	"github.com/openpost/backend/internal/telemetry"
 	"github.com/openpost/backend/internal/testdb"
 	"github.com/stretchr/testify/require"
@@ -273,7 +274,7 @@ func TestCreateWorkspaceCountsAgainstThePersonsOwnPlan(t *testing.T) {
 	t.Parallel()
 
 	srv := newWorkspaceTestServer(t, nil)
-	srv.useEntitlement(postmovoplans.NewService(srv.db))
+	srv.handler.entitlement = postmovoplans.NewService(srv.db)
 	first := srv.createWorkspace(t, "First")
 	require.Equal(t, http.StatusOK, first.Code, first.Body.String())
 	second := srv.createWorkspace(t, "Second")
