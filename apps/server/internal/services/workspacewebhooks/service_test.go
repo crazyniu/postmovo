@@ -209,3 +209,62 @@ func TestChannelDisconnectedReachesSubscribersOncePerBreak(t *testing.T) {
 	require.Contains(t, first.body, `"reason":"auth_expired"`)
 	require.Contains(t, (*got)[1].body, `"reason":"disconnected"`)
 }
+
+func TestResendCoalescesPendingAndProcessingJobsAndIgnoresStaleOutcome(t *testing.T) {
+	t.Parallel()
+	ctx := t.Context()
+	service, db, server, got := newTestService(t, http.StatusNoContent)
+	webhook, _, err := service.Create(ctx, "ws-1", "user-1", server.URL, []string{"post.published"})
+	require.NoError(t, err)
+	require.NoError(t, EnqueueEvent(ctx, db, models.PublicationLifecycleEvent{
+		ID: "event-1", WorkspaceID: "ws-1", Type: "published", CreatedAt: time.Now().UTC(),
+	}))
+	deliveries, err := service.Deliveries(ctx, "ws-1", webhook.ID, 0)
+	require.NoError(t, err)
+	require.Len(t, deliveries, 1)
+	delivery := deliveries[0]
+
+	// Simulate simultaneous resend clicks on separate HTTP requests.
+	const requests = 10
+	start := make(chan struct{})
+	errs := make(chan error, requests)
+	for range requests {
+		go func() {
+			<-start
+			_, err := service.Resend(ctx, "ws-1", delivery.ID)
+			errs <- err
+		}()
+	}
+	close(start)
+	for range requests {
+		require.NoError(t, <-errs)
+	}
+	var jobs []models.Job
+	require.NoError(t, db.NewSelect().Model(&jobs).Where("type = ? AND scope_id = ?", "postmovo_webhook_delivery", delivery.ID).Scan(ctx))
+	require.Len(t, jobs, 1)
+
+	_, err = db.NewUpdate().Model(&jobs[0]).Set("status = 'processing'").WherePK().Exec(ctx)
+	require.NoError(t, err)
+	_, err = service.Resend(ctx, "ws-1", delivery.ID)
+	require.NoError(t, err)
+	count, err := db.NewSelect().Model((*models.Job)(nil)).Where("type = ? AND scope_id = ?", "postmovo_webhook_delivery", delivery.ID).Count(ctx)
+	require.NoError(t, err)
+	require.EqualValues(t, 1, count, "in-flight delivery must not get a second job")
+
+	// A late failure from the old attempt cannot reverse a successful send
+	// or increment the endpoint's failure counter.
+	deliveries, err = service.Deliveries(ctx, "ws-1", webhook.ID, 0)
+	require.NoError(t, err)
+	stale := deliveries[0]
+	require.NoError(t, service.HandleJob(ctx, jobs[0].Payload))
+	require.Len(t, *got, 1)
+	require.NoError(t, service.recordOutcome(ctx, webhook.ID, stale, StatusFailed, http.StatusInternalServerError, "late failure"))
+	deliveries, err = service.Deliveries(ctx, "ws-1", webhook.ID, 0)
+	require.NoError(t, err)
+	require.Equal(t, StatusDelivered, deliveries[0].Status)
+	require.Equal(t, http.StatusNoContent, deliveries[0].ResponseStatus)
+	require.EqualValues(t, 1, deliveries[0].AttemptCount)
+	stored, err := service.Get(ctx, "ws-1", webhook.ID)
+	require.NoError(t, err)
+	require.Zero(t, stored.ConsecutiveFailures)
+}
