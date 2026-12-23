@@ -95,7 +95,7 @@ func New(db *bun.DB, tokens TokenSource) *Service {
 }
 
 // SetProvider registers an adapter when it can delete posts.
-func (s *Service) SetProvider(name string, adapter platform.Adapter) {
+func (s *Service) SetProvider(name string, adapter any) {
 	deleter, ok := adapter.(platform.PublishedPostDeleter)
 	s.providersMu.Lock()
 	defer s.providersMu.Unlock()
@@ -256,7 +256,9 @@ func (s *Service) deleteOnNetwork(ctx context.Context, deletion Deletion, target
 	if adapter == nil {
 		return &UnsupportedError{Reason: "PostMovo can't reach " + networkName(account.Platform) + " right now. Try again later."}
 	}
-	if s.tokens == nil {
+	// A network PostMovo's own bot posts to has no account token.
+	_, instanceCredential := adapter.(platform.InstanceCredentialPublisher)
+	if s.tokens == nil && !instanceCredential {
 		return errors.New("account token source unavailable")
 	}
 	externalID := strings.TrimSpace(target.Rendition.ExternalID)
@@ -275,16 +277,19 @@ func (s *Service) deleteOnNetwork(ctx context.Context, deletion Deletion, target
 		WorkspaceID: deletion.WorkspaceID, SocialAccountID: account.ID, TargetKey: key,
 		Provider: account.Platform, Operation: "post_delete", PayloadFingerprint: fingerprint,
 	}, func(sendCtx context.Context, control *providerwrite.Control) (platform.PublishResult, error) {
-		token, tokenErr := s.tokens.GetValidAccessToken(sendCtx, account.ID)
-		if tokenErr != nil {
-			return platform.PublishResult{}, tokenErr
+		var token string
+		if !instanceCredential {
+			var tokenErr error
+			if token, tokenErr = s.tokens.GetValidAccessToken(sendCtx, account.ID); tokenErr != nil {
+				return platform.PublishResult{}, tokenErr
+			}
 		}
 		if beginErr := control.Begin(platform.PublishResult{ProviderState: "post_delete", RetrySafety: platform.PublishRetryIdempotent}); beginErr != nil {
 			return platform.PublishResult{}, beginErr
 		}
 		for _, post := range posts {
 			callErr := adapter.DeletePublishedPost(sendCtx, token, account.AccountID, post)
-			if isExpiredToken(callErr) {
+			if isExpiredToken(callErr) && !instanceCredential {
 				if refreshed, refreshErr := s.tokens.ForceRefreshAccessToken(sendCtx, account.ID); refreshErr == nil {
 					token = refreshed
 					callErr = adapter.DeletePublishedPost(sendCtx, token, account.AccountID, post)
@@ -353,6 +358,8 @@ func failureFor(provider string, err error) (string, string) {
 	switch {
 	case errors.As(err, &unsupported):
 		return "unsupported", unsupported.Reason
+	case errors.Is(err, platform.ErrPostDeleteUnsupported) && strings.EqualFold(provider, "telegram"):
+		return "unsupported", "Telegram no longer lets PostMovo delete this post. Delete it in the Telegram app."
 	case errors.Is(err, platform.ErrPostDeleteUnsupported):
 		return "unsupported", name + " doesn't let this connection delete posts. Delete it in the " + name + " app."
 	case errors.Is(err, platform.ErrPostDeletePermission), isExpiredToken(err):
