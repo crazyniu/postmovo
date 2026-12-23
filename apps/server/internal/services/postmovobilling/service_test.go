@@ -75,7 +75,7 @@ func (f *fakePaddle) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	subscription := f.subscriptions[r.PathValue("id")]
 	switch r.Pattern {
 	case "GET /prices":
-		var prices []any
+		prices := make([]any, 0, 16)
 		for _, plan := range []string{"essentials", "team"} {
 			for _, cycle := range []string{"monthly", "yearly"} {
 				for tier := range 4 {
@@ -133,10 +133,10 @@ func price(plan, cycle string, tier int) map[string]any {
 	}
 }
 
-func subscription(id, organizationID, status, updatedAt string, items ...any) map[string]any {
+func subscription(id, status, updatedAt string, items ...any) map[string]any {
 	return map[string]any{
 		"id": id, "status": status, "customer_id": "ctm_1", "updated_at": updatedAt, "next_billed_at": "2027-01-23T10:00:00Z",
-		"custom_data": map[string]any{"organization_id": organizationID}, "scheduled_change": nil, "items": items,
+		"custom_data": map[string]any{"organization_id": "org-1"}, "scheduled_change": nil, "items": items,
 	}
 }
 
@@ -193,7 +193,7 @@ func TestSubscriptionWebhooksDecideThePlan(t *testing.T) {
 	event := `{"event_type":"subscription.updated","data":{"id":"sub_1"}}`
 	deliver := func() { t.Helper(); require.NoError(t, service.HandleWebhook(ctx, []byte(event), signed(event))) }
 
-	fake.subscriptions["sub_1"] = subscription("sub_1", "org-1", "active", "2026-12-23T10:00:00Z", item("team", "yearly", 0, 10), item("team", "yearly", 1, 2))
+	fake.subscriptions["sub_1"] = subscription("sub_1", "active", "2026-12-23T10:00:00Z", item("team", "yearly", 0, 10), item("team", "yearly", 1, 2))
 	require.ErrorIs(t, service.HandleWebhook(ctx, []byte(event), signed("something else")), ErrInvalidWebhook)
 	require.Equal(t, postmovoplans.Free, standing().Plan, "an unsigned event changes nothing")
 
@@ -206,17 +206,17 @@ func TestSubscriptionWebhooksDecideThePlan(t *testing.T) {
 	require.True(t, renewing)
 
 	// An older answer that arrives late changes nothing.
-	fake.subscriptions["sub_1"] = subscription("sub_1", "org-1", "active", "2026-12-23T09:00:00Z", item("essentials", "monthly", 0, 1))
+	fake.subscriptions["sub_1"] = subscription("sub_1", "active", "2026-12-23T09:00:00Z", item("essentials", "monthly", 0, 1))
 	deliver()
 	require.Equal(t, postmovoplans.Team, standing().Plan)
 
 	// Paddle retries a failed payment; the plan stays meanwhile.
-	fake.subscriptions["sub_1"] = subscription("sub_1", "org-1", "past_due", "2026-12-23T11:00:00Z", item("team", "yearly", 0, 10), item("team", "yearly", 1, 2))
+	fake.subscriptions["sub_1"] = subscription("sub_1", "past_due", "2026-12-23T11:00:00Z", item("team", "yearly", 0, 10), item("team", "yearly", 1, 2))
 	deliver()
 	require.Equal(t, postmovoplans.Team, standing().Plan)
 	require.True(t, standing().Subscription.PastDue())
 
-	fake.subscriptions["sub_1"] = subscription("sub_1", "org-1", "canceled", "2026-12-23T12:00:00Z", item("team", "yearly", 0, 10), item("team", "yearly", 1, 2))
+	fake.subscriptions["sub_1"] = subscription("sub_1", "canceled", "2026-12-23T12:00:00Z", item("team", "yearly", 0, 10), item("team", "yearly", 1, 2))
 	deliver()
 	require.Equal(t, postmovoplans.Free, standing().Plan)
 }
@@ -238,7 +238,7 @@ func TestCheckoutSellsOneSubscription(t *testing.T) {
 		"custom_data": map[string]any{"organization_id": "org-1"},
 	}, fake.requests["POST /transactions"])
 
-	fake.subscriptions["sub_1"] = subscription("sub_1", "org-1", "active", "2026-12-23T10:00:00Z", item("essentials", "monthly", 0, 10), item("essentials", "monthly", 1, 2))
+	fake.subscriptions["sub_1"] = subscription("sub_1", "active", "2026-12-23T10:00:00Z", item("essentials", "monthly", 0, 10), item("essentials", "monthly", 1, 2))
 	fake.transactions["txn_new"] = map[string]any{"id": "txn_new", "subscription_id": "sub_1", "custom_data": map[string]any{"organization_id": "org-1"}}
 	refusal := (*CustomerError)(nil)
 	require.ErrorAs(t, service.ConfirmCheckout(ctx, "org-2", "txn_new"), &refusal, "another organization's payment")
@@ -252,7 +252,7 @@ func TestCheckoutSellsOneSubscription(t *testing.T) {
 	require.ErrorAs(t, err, &refusal, "one subscription per organization")
 
 	// A second checkout that was already open is paid too: it ends at once.
-	fake.subscriptions["sub_2"] = subscription("sub_2", "org-1", "active", "2026-12-23T10:05:00Z", item("team", "monthly", 0, 1))
+	fake.subscriptions["sub_2"] = subscription("sub_2", "active", "2026-12-23T10:05:00Z", item("team", "monthly", 0, 1))
 	require.NoError(t, service.Sync(ctx, "sub_2"))
 	require.Equal(t, map[string]any{"effective_from": "immediately"}, fake.requests["POST /subscriptions/sub_2/cancel"])
 	require.NoError(t, service.Sync(ctx, "sub_2"))
@@ -266,7 +266,7 @@ func TestChangeCancelAndKeep(t *testing.T) {
 	t.Parallel()
 	service, plans, fake, _ := newSellingInstance(t)
 	ctx := t.Context()
-	fake.subscriptions["sub_1"] = subscription("sub_1", "org-1", "active", "2026-12-23T10:00:00Z", item("essentials", "monthly", 0, 3))
+	fake.subscriptions["sub_1"] = subscription("sub_1", "active", "2026-12-23T10:00:00Z", item("essentials", "monthly", 0, 3))
 	require.NoError(t, service.Sync(ctx, "sub_1"))
 	order := Order{Plan: postmovoplans.Team, Channels: 4, Cycle: "monthly"}
 
