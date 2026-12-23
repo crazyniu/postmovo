@@ -8,7 +8,6 @@
 	import { Button } from '@openpost/ui/components/button';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import StandaloneShell from '#lib/components/standalone-shell.svelte';
-	import WorkStyleChoice from '#lib/components/work-style-choice.svelte';
 	import { client } from '#lib/api/client.ts';
 	import { auth } from '#lib/stores/auth.ts';
 	import { get, type Readable } from 'svelte/store';
@@ -424,7 +423,6 @@
 					>{m.invite_connect_accounts()}</Button
 				>
 			{:else}
-				<WorkStyleChoice />
 				<Button class="w-full" href={resolve('/')}>
 					{m.invite_open_workspace()}
 				</Button>

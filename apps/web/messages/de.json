@@ -469,12 +469,11 @@
 	"settings_delete_submit": "Konto dauerhaft löschen",
 	"settings_delete_deleting": "Konto wird gelöscht …",
 	"onboarding_title": "Willkommen bei PostMovo",
-	"onboarding_heading": "Erstelle deinen ersten Workspace",
+	"onboarding_heading": "Dein Workspace wird eingerichtet",
 	"common_workspace_name": "Workspace-Name",
 	"onboarding_workspace_placeholder": "z. B. Persönlich, Meine Marke",
 	"onboarding_workspace_hint": "Du kannst später weitere Workspaces für andere Projekte oder Marken erstellen.",
 	"common_create_workspace": "Workspace erstellen",
-	"onboarding_confirming": "Workspace wird erstellt …",
 	"onboarding_create_failed": "Workspace konnte nicht erstellt werden",
 	"common_create": "Erstellen",
 	"common_inbox": "Inbox",
@@ -1851,9 +1850,6 @@
 	"analytics_visibility": "Sichtbarkeit",
 	"analytics_top_posts": "Beste Beiträge",
 	"analytics_month_to_date": "Monatsbeginn bis heute",
-	"onboarding_work_style_heading": "Was möchtest du normalerweise tun, wenn du PostMovo öffnest?",
-	"onboarding_work_style_write": "Einen neuen Beitrag schreiben",
-	"onboarding_work_style_business": "Schauen, was gerade los ist",
 	"chart_keyboard_help": "Mit den Pfeiltasten durch die Daten gehen, mit Pos1 und Ende zu den Enden springen, mit Escape zurücksetzen.",
 	"chart_series": "Reihen",
 	"chart_spotlight": "{label} hervorheben",
@@ -2024,5 +2020,7 @@
 	"passkey_verify_cancelled": "Die Passkey-Prüfung wurde abgebrochen. Versuche es erneut, wenn du bereit bist.",
 	"postmovo_publish_approvals": "Freigaben",
 	"postmovo_plan_monthly": "Monatlich",
-	"postmovo_plan_yearly": "Jährlich"
+	"postmovo_plan_yearly": "Jährlich",
+	"postmovo_first_workspace_name": "Mein Workspace",
+	"postmovo_first_workspace_failed": "Dein Workspace konnte nicht eingerichtet werden."
 }

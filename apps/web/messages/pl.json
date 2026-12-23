@@ -491,12 +491,11 @@
 	"settings_delete_submit": "Trwale usuń konto",
 	"settings_delete_deleting": "Usuwanie konta…",
 	"onboarding_title": "Witaj w PostMovo",
-	"onboarding_heading": "Utwórz pierwszą przestrzeń roboczą",
+	"onboarding_heading": "Przygotowujemy Twoją przestrzeń roboczą",
 	"common_workspace_name": "Nazwa przestrzeni roboczej",
 	"onboarding_workspace_placeholder": "np. Osobista, Moja marka",
 	"onboarding_workspace_hint": "Później możesz utworzyć więcej przestrzeni roboczych dla różnych projektów lub marek.",
 	"common_create_workspace": "Utwórz przestrzeń roboczą",
-	"onboarding_confirming": "Tworzenie przestrzeni roboczej…",
 	"onboarding_create_failed": "Nie udało się utworzyć przestrzeni roboczej. Sprawdź nazwę i spróbuj ponownie.",
 	"common_create": "Utwórz",
 	"common_inbox": "Skrzynka odbiorcza",
@@ -1860,9 +1859,6 @@
 	"analytics_visibility": "Widoczność",
 	"analytics_top_posts": "Najlepsze posty",
 	"analytics_month_to_date": "Od początku miesiąca",
-	"onboarding_work_style_heading": "Co zwykle chcesz robić po otwarciu PostMovo?",
-	"onboarding_work_style_write": "Napisz nowy post",
-	"onboarding_work_style_business": "Sprawdź, co się dzieje",
 	"chart_keyboard_help": "Użyj klawiszy strzałek, aby poruszać się po danych, Home i End, aby przejść na początek lub koniec, oraz Escape, aby wyczyścić.",
 	"chart_series": "Serie",
 	"chart_spotlight": "Wyróżnij {label}",
@@ -2028,5 +2024,7 @@
 	"passkey_verify_cancelled": "Weryfikacja klucza dostępu została anulowana. Spróbuj ponownie w dogodnej chwili.",
 	"postmovo_publish_approvals": "Akceptacje",
 	"postmovo_plan_monthly": "Miesięcznie",
-	"postmovo_plan_yearly": "Rocznie"
+	"postmovo_plan_yearly": "Rocznie",
+	"postmovo_first_workspace_name": "Moja przestrzeń robocza",
+	"postmovo_first_workspace_failed": "Nie udało się przygotować Twojej przestrzeni roboczej."
 }

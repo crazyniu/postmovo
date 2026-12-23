@@ -77,14 +77,20 @@ export function googleEventName(name: string, properties: Record<string, unknown
   return eventNames[name] ?? name.replaceAll(/[^a-z0-9]+/giu, "_").slice(0, 40);
 }
 
+/** How long Google's tag, once loaded, gets to send what was waiting for it. */
+export const deliveryTime = 6000;
+
 export function createGoogleAnalytics(
   measurementID: string,
   { surface, cookies }: { surface: TelemetrySurface; cookies: boolean },
   host: AnalyticsWindow = window as unknown as AnalyticsWindow,
-  loadScript: (source: string) => void = appendScript,
+  loadScript: (source: string, loaded: () => void) => void = appendScript,
 ): Analytics {
   let started = false;
   let landed = false;
+  let delivered = false;
+  // Whether the page on screen is measured; unknown before the first one.
+  let measured: boolean | undefined;
   let page: Record<string, string> = {};
   // What happened while the tag was still loading is delivered before its page view.
   const early: [event: string, properties: Record<string, unknown>][] = [];
@@ -121,12 +127,19 @@ export function createGoogleAnalytics(
     gtag("set", settings);
     gtag("js", new Date());
     gtag("config", measurementID, settings);
-    loadScript(`${googleTagHost}/gtag/js?id=${encodeURIComponent(measurementID)}`);
+    loadScript(`${googleTagHost}/gtag/js?id=${encodeURIComponent(measurementID)}`, () => {
+      setTimeout(() => {
+        delivered = true;
+        setEnabled(measured === true);
+      }, deliveryTime);
+    });
   }
 
   function pageView(path: string): void {
-    const measured = surface !== "app" || measuredAppRoute(path);
-    setEnabled(measured);
+    measured = surface !== "app" || measuredAppRoute(path);
+    // A new customer is on Home before Google's tag has loaded. Switched off by then, the tag
+    // would drop the sign-up that waits for it.
+    if (measured || !started || delivered) setEnabled(measured);
     if (!measured) return;
     page = {
       page_location: `${host.location.origin}${path}${landed ? "" : landing.campaign}`,
@@ -153,21 +166,23 @@ export function createGoogleAnalytics(
   return {
     pageView,
     event(name, properties) {
-      if (host[`ga-disable-${measurementID}`]) return;
+      if (measured === false) return;
       if (started) sendEvent(name, properties);
       else if (early.length < 20) early.push([name, properties]);
     },
     stop() {
+      measured = false;
       setEnabled(false);
     },
   };
 }
 
-function appendScript(source: string): void {
+function appendScript(source: string, loaded: () => void): void {
   const append = () => {
     const script = document.createElement("script");
     script.async = true;
     script.src = source;
+    script.addEventListener("load", loaded, { once: true });
     document.head.append(script);
   };
   // Measuring must not compete with the page's own files.

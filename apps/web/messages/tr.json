@@ -469,12 +469,11 @@
 	"settings_delete_submit": "Hesabı kalıcı olarak sil",
 	"settings_delete_deleting": "Hesap siliniyor…",
 	"onboarding_title": "PostMovo'a hoş geldin",
-	"onboarding_heading": "İlk Çalışma Alanını oluştur",
+	"onboarding_heading": "Çalışma alanın hazırlanıyor",
 	"common_workspace_name": "Çalışma alanı adı",
 	"onboarding_workspace_placeholder": "ör. Kişisel, Markam",
 	"onboarding_workspace_hint": "Farklı projeler ya da markalar için daha sonra daha fazla çalışma alanı oluşturabilirsin.",
 	"common_create_workspace": "Çalışma alanı oluştur",
-	"onboarding_confirming": "Çalışma Alanı oluşturuluyor…",
 	"onboarding_create_failed": "Çalışma alanı oluşturulamadı",
 	"common_create": "Oluştur",
 	"common_inbox": "Gelen kutusu",
@@ -1851,9 +1850,6 @@
 	"analytics_visibility": "Görünürlük",
 	"analytics_top_posts": "En iyi gönderiler",
 	"analytics_month_to_date": "Ay başından bugüne",
-	"onboarding_work_style_heading": "PostMovo'u açtığınızda genellikle ne yapmak istersiniz?",
-	"onboarding_work_style_write": "Yeni bir gönderi yaz",
-	"onboarding_work_style_business": "Neler olduğunu gör",
 	"chart_keyboard_help": "Veriler arasında gezinmek için ok tuşlarını, uçlara gitmek için Home ve End tuşlarını, temizlemek için Escape tuşunu kullanın.",
 	"chart_series": "Seriler",
 	"chart_spotlight": "{label} öne çıkar",
@@ -2024,5 +2020,7 @@
 	"passkey_verify_cancelled": "Geçiş anahtarı doğrulaması iptal edildi. Hazır olduğunuzda yeniden deneyin.",
 	"postmovo_publish_approvals": "Onaylar",
 	"postmovo_plan_monthly": "Aylık",
-	"postmovo_plan_yearly": "Yıllık"
+	"postmovo_plan_yearly": "Yıllık",
+	"postmovo_first_workspace_name": "Çalışma alanım",
+	"postmovo_first_workspace_failed": "Çalışma alanın hazırlanamadı."
 }

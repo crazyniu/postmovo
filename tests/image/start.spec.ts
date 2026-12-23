@@ -23,11 +23,15 @@ test("a signed-out visitor gets the sign-in page", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("the main pages open after signing in", async ({ baseURL, page, request }) => {
+test("a new account starts on Home and opens the main pages", async ({
+  baseURL,
+  page,
+  request,
+}) => {
   test.setTimeout(120_000);
   const errors = collectErrors(page);
+  // No workspace: the app makes the first one itself.
   const { token } = await registerUser(request, "image-check@example.com");
-  await createWorkspace(request, token, "Image check");
   await signIn(page, token, baseURL);
   let files = 0;
   page.on("response", (response) => {

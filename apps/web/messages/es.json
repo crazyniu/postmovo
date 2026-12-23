@@ -469,12 +469,11 @@
 	"settings_delete_submit": "Eliminar la cuenta de forma permanente",
 	"settings_delete_deleting": "Eliminando la cuenta…",
 	"onboarding_title": "Te damos la bienvenida a PostMovo",
-	"onboarding_heading": "Crea tu primer espacio de trabajo",
+	"onboarding_heading": "Preparando tu espacio de trabajo",
 	"common_workspace_name": "Nombre del espacio de trabajo",
 	"onboarding_workspace_placeholder": "p. ej. Personal, Mi marca",
 	"onboarding_workspace_hint": "Puedes crear más espacios de trabajo después para otros proyectos o marcas.",
 	"common_create_workspace": "Crear espacio de trabajo",
-	"onboarding_confirming": "Creando el espacio de trabajo…",
 	"onboarding_create_failed": "No se pudo crear el espacio de trabajo",
 	"common_create": "Crear",
 	"common_inbox": "Bandeja de entrada",
@@ -1851,9 +1850,6 @@
 	"analytics_visibility": "Visibilidad",
 	"analytics_top_posts": "Mejores publicaciones",
 	"analytics_month_to_date": "Desde el inicio del mes",
-	"onboarding_work_style_heading": "¿Qué sueles querer hacer cuando abres PostMovo?",
-	"onboarding_work_style_write": "Escribir una publicación nueva",
-	"onboarding_work_style_business": "Ver qué está pasando",
 	"chart_keyboard_help": "Usa las flechas para recorrer los datos, Inicio y Fin para ir a los extremos y Escape para borrar.",
 	"chart_series": "Series",
 	"chart_spotlight": "Destacar {label}",
@@ -2024,5 +2020,7 @@
 	"passkey_verify_cancelled": "Se canceló la verificación con clave de acceso. Inténtalo de nuevo cuando quieras.",
 	"postmovo_publish_approvals": "Aprobaciones",
 	"postmovo_plan_monthly": "Mensual",
-	"postmovo_plan_yearly": "Anual"
+	"postmovo_plan_yearly": "Anual",
+	"postmovo_first_workspace_name": "Mi espacio de trabajo",
+	"postmovo_first_workspace_failed": "No se pudo preparar tu espacio de trabajo."
 }

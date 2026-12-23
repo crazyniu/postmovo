@@ -1,8 +1,9 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { consentNeeded, visitorNeedsConsent } from "./consent-region";
 import {
   campaignQuery,
   createGoogleAnalytics,
+  deliveryTime,
   googleEventName,
   isGoogleAnalyticsID,
   safeReferrer,
@@ -15,7 +16,7 @@ function analytics(surface: "marketing" | "app", cookies = true) {
     location: { origin: "https://postmovo.com" },
     document: { title: "A page" },
   } as unknown as NonNullable<Parameters<typeof createGoogleAnalytics>[2]>;
-  const loadScript = vi.fn();
+  const loadScript = vi.fn<(source: string, loaded: () => void) => void>();
   const measured = createGoogleAnalytics(id, { surface, cookies }, host, loadScript);
   const calls = () => ((host.dataLayer ?? []) as ArrayLike<unknown>[]).map((c) => Array.from(c));
   const events = () => calls().filter(([kind]) => kind === "event");
@@ -23,6 +24,8 @@ function analytics(surface: "marketing" | "app", cookies = true) {
 }
 
 describe("Google Analytics adapter", () => {
+  afterEach(() => vi.useRealTimers());
+
   it("measures a page without its query string and without advertising", () => {
     const { measured, loadScript, calls, events } = analytics("marketing");
     measured.pageView("/pricing");
@@ -30,6 +33,7 @@ describe("Google Analytics adapter", () => {
 
     expect(loadScript).toHaveBeenCalledExactlyOnceWith(
       `https://www.googletagmanager.com/gtag/js?id=${id}`,
+      expect.any(Function),
     );
     expect(calls()[0]).toEqual([
       "consent",
@@ -63,7 +67,7 @@ describe("Google Analytics adapter", () => {
   });
 
   it("never loads or measures inside the workspace", () => {
-    const { measured, host, loadScript, events } = analytics("app");
+    const { measured, loadScript, events } = analytics("app");
     measured.pageView("/calendar");
     measured.event("signup started", {});
     expect(loadScript).not.toHaveBeenCalled();
@@ -76,6 +80,37 @@ describe("Google Analytics adapter", () => {
     measured.pageView("/calendar");
     measured.event("signup started", {});
     expect(events()).toHaveLength(2);
+  });
+
+  it("delivers a sign-up although Home opens before Google's tag has loaded", () => {
+    vi.useFakeTimers();
+    const { measured, host, loadScript, events } = analytics("app");
+    const switchedOff = () => host[`ga-disable-${id}`];
+    measured.pageView("/onboarding");
+    measured.event("welcome opened", {});
+    measured.pageView("/");
+    expect(events().map(([, name]) => name)).toEqual(["page_view", "sign_up"]);
+    expect(switchedOff()).toBe(false);
+
+    loadScript.mock.calls[0]![1]();
+    vi.advanceTimersByTime(deliveryTime - 1);
+    expect(switchedOff()).toBe(false);
+    vi.advanceTimersByTime(1);
+    expect(switchedOff()).toBe(true);
+
+    measured.pageView("/subscribe");
+    expect(switchedOff()).toBe(false);
+    measured.pageView("/calendar");
+    expect(switchedOff()).toBe(true);
+  });
+
+  it("stays off when the visitor declines while Google's tag is loading", () => {
+    vi.useFakeTimers();
+    const { measured, host, loadScript } = analytics("app");
+    measured.pageView("/login");
+    measured.stop();
+    loadScript.mock.calls[0]![1]();
+    vi.advanceTimersByTime(deliveryTime);
     expect(host[`ga-disable-${id}`]).toBe(true);
   });
 
