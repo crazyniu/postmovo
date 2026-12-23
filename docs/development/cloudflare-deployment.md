@@ -10,7 +10,7 @@ PostMovo runs only on Cloudflare and Supabase. Do not run it as a service on the
 
 ## Deploy
 
-Merging into `dev/postmovo-brand` deploys. When CI passes on the trunk, it compares the live revisions with the new commit and runs `Deploy app`, `Deploy site`, both or neither. Changes to Markdown, `docs/`, `changes/`, `tests/` or `.github/` alone deploy nothing. Never deploy from a development machine.
+Merging into `dev/postmovo-brand` deploys. When CI passes on the trunk, it compares the live revisions with the new commit and runs `Deploy app`, `Deploy site`, both or neither. Changes to Markdown, `docs/`, `tests/` or `.github/` alone deploy nothing. Never deploy from a development machine.
 
 - The live revisions are at `https://app.postmovo.com/api/v1/version` and `https://postmovo.com/revision.txt`. Each deploy waits until its new revision answers and fails otherwise; the site's waits for `https://postmovo.com/build.txt`, which also names the workflow run.
 - The site deploys once more on a day a blog or news article is due: see [Blog and news articles](postmovo-articles.md).

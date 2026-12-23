@@ -1,5 +1,5 @@
 /**
- * OpenPost errors and feedback owner, shared by the app and both editors.
+ * Errors and feedback of the app.
  *
  * Feedback sits next to its cause:
  * - Cancelled work is silent. Check `isAbortError(error)` first and return.
@@ -17,7 +17,10 @@
 /* oxlint-disable anti-slop/no-unknown-parameters, anti-slop/no-runtime-typeof -- Caught exceptions are untyped; this module is the boundary that narrows them for the UI. */
 import { m } from '#lib/paraglide/messages.js';
 
-export { abortError, isAbortError, throwIfAborted } from '@openpost/editor-shared/abort';
+/** True for any cancellation: a DOMException or Error named AbortError (fetch, AbortSignal, Web Locks). */
+export function isAbortError(error: unknown): boolean {
+	return (error instanceof Error || error instanceof DOMException) && error.name === 'AbortError';
+}
 
 /** An error whose message is a translated sentence that users may read as is. */
 export class UserFacingError extends Error {

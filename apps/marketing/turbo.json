@@ -5,7 +5,6 @@
 		"check": {
 			"inputs": [
 				"$TURBO_DEFAULT$",
-				"$TURBO_ROOT$/CHANGELOG.md",
 				"$TURBO_ROOT$/apps/web/messages/**",
 				"$TURBO_ROOT$/apps/web/openapi.json",
 				"$TURBO_ROOT$/apps/web/project.inlang/settings.json",
@@ -21,7 +20,6 @@
 				"$TURBO_DEFAULT$",
 				"$TURBO_ROOT$/assets/**",
 				"$TURBO_ROOT$/apps/server/internal/api/handlers/mcp_server_card_base.json",
-				"$TURBO_ROOT$/CHANGELOG.md",
 				"$TURBO_ROOT$/apps/web/messages/**",
 				"$TURBO_ROOT$/apps/web/project.inlang/settings.json",
 				"$TURBO_ROOT$/apps/web/src/lib/**",

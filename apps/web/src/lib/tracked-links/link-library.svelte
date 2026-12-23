@@ -2,7 +2,7 @@
 	import { page } from '$app/state';
 	import { replaceState } from '$app/navigation';
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
-	import { downloadBlob } from '@openpost/editor-shared/download-blob';
+	import { downloadBlob } from '#lib/download-blob.ts';
 	import { Badge } from '@openpost/ui/components/badge';
 	import { Button } from '@openpost/ui/components/button';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
