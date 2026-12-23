@@ -1531,7 +1531,7 @@
 	"settings_invitation_details": "{role} · {date} 过期",
 	"settings_invitation_delivery_created": "邮件投递已创建",
 	"settings_invitation_delivery_queued": "邮件已加入队列",
-	"settings_invitation_delivery_sent": "邮件已被服务商接收",
+	"settings_invitation_delivery_sent": "邮件已发送",
 	"settings_invitation_delivery_delivered": "邮件投递已确认",
 	"settings_invitation_delivery_failed": "邮件投递失败",
 	"settings_invitation_delivery_unavailable": "没有发送邮件",

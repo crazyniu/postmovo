@@ -29,10 +29,13 @@ func resetContent(message ResetMessage) (messageContent, error) {
 		"Open this link to choose a new password:\n" + resetURL + "\n\n" +
 		"This single-use link expires at " + expires + ".\n" +
 		"If you did not request this change, you can ignore this email.\n"
-	htmlBody := `<p>A password reset was requested for your PostMovo account.</p>` +
-		`<p><a href="` + html.EscapeString(resetURL) + `">Choose a new password</a></p>` +
-		`<p>This single-use link expires at ` + html.EscapeString(expires) + `.</p>` +
-		`<p>If you did not request this change, you can ignore this email.</p>`
+	htmlBody := mailPage(
+		mailHeading("Reset your password"),
+		mailText("A password reset was requested for your PostMovo account."),
+		mailButton("Choose a new password", resetURL),
+		mailNote("This single-use link expires at "+expires+"."),
+		mailNote("If you did not request this change, you can ignore this email."),
+	)
 	return messageContent{Subject: "Reset your PostMovo password", Text: text, HTML: htmlBody}, nil
 }
 
@@ -45,10 +48,13 @@ func verificationContent(message VerificationMessage) (messageContent, error) {
 	text := "Use this code to verify your PostMovo email address:\n\n" + code + "\n\n" +
 		"This code expires at " + expires + ".\n" +
 		"If you did not create a PostMovo account, you can ignore this email.\n"
-	htmlBody := `<p>Use this code to verify your PostMovo email address:</p>` +
-		`<p style="font-size:32px;font-weight:700;letter-spacing:0.2em">` + code + `</p>` +
-		`<p>This code expires at ` + html.EscapeString(expires) + `.</p>` +
-		`<p>If you did not create a PostMovo account, you can ignore this email.</p>`
+	htmlBody := mailPage(
+		mailHeading("Verify your email"),
+		mailText("Use this code to verify your PostMovo email address:"),
+		mailCode(code),
+		mailNote("This code expires at "+expires+"."),
+		mailNote("If you did not create a PostMovo account, you can ignore this email."),
+	)
 	return messageContent{Subject: "Verify your PostMovo email", Text: text, HTML: htmlBody}, nil
 }
 
@@ -84,22 +90,22 @@ func notificationContent(message notificationMessage) (messageContent, error) {
 		textParts = append(textParts, "Manage notification preferences:\n"+preferencesURL)
 	}
 
-	htmlParts := []string{`<h1 style="font-size:20px;line-height:1.35">` + html.EscapeString(title) + `</h1>`}
+	htmlParts := []string{mailHeading(title)}
 	if body != "" {
-		htmlParts = append(htmlParts, `<p>`+html.EscapeString(body)+`</p>`)
+		htmlParts = append(htmlParts, mailText(body))
 	}
 	if actionURL != "" {
-		htmlParts = append(htmlParts, `<p><a href="`+html.EscapeString(actionURL)+`">Review in PostMovo</a></p>`)
+		htmlParts = append(htmlParts, mailButton("Review in PostMovo", actionURL))
 	}
 	if preferencesURL != "" {
-		htmlParts = append(htmlParts, `<p style="font-size:12px"><a href="`+
-			html.EscapeString(preferencesURL)+`">Manage notification preferences</a></p>`)
+		htmlParts = append(htmlParts, `<p style="margin:0;font-size:13px"><a href="`+
+			html.EscapeString(preferencesURL)+`" style="color:`+mailQuiet+`">Manage notification preferences</a></p>`)
 	}
 
 	return messageContent{
 		Subject: "PostMovo: " + title,
 		Text:    strings.Join(textParts, "\n\n") + "\n",
-		HTML:    strings.Join(htmlParts, ""),
+		HTML:    mailPage(htmlParts...),
 	}, nil
 }
 
@@ -131,12 +137,13 @@ func workspaceInvitationContent(message transactionalmail.WorkspaceInvitationMes
 		"Accept the invitation:\n" + acceptURL + "\n\n" +
 		"This single-use link expires at " + expires + ".\n" +
 		"If you were not expecting this invitation, you can ignore this email.\n"
-	htmlBody := `<p><strong>` + html.EscapeString(inviterName) + `</strong> invited you to join <strong>` +
-		html.EscapeString(workspaceName) + `</strong> on PostMovo.</p>` +
-		`<p>Role: ` + html.EscapeString(roleLabel) + `</p>` +
-		`<p><a href="` + html.EscapeString(acceptURL) + `">Accept invitation</a></p>` +
-		`<p>This single-use link expires at ` + html.EscapeString(expires) + `.</p>` +
-		`<p>If you were not expecting this invitation, you can ignore this email.</p>`
+	htmlBody := mailPage(
+		mailHeading("Join "+workspaceName),
+		mailText(inviterName+" invited you to join "+workspaceName+" on PostMovo as "+roleLabel+"."),
+		mailButton("Accept invitation", acceptURL),
+		mailNote("This single-use link expires at "+expires+"."),
+		mailNote("If you were not expecting this invitation, you can ignore this email."),
+	)
 	return messageContent{Subject: subject, Text: text, HTML: htmlBody}, nil
 }
 
