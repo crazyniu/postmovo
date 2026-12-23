@@ -82,7 +82,7 @@ func TestInstagramOAuthCallbackExplainsMissingPageLinkedAccount(t *testing.T) {
 
 	require.Equal(t, http.StatusTemporaryRedirect, result.StatusCode)
 	require.Equal(t,
-		"https://app.openpost.test/settings?oauth_reason=instagram_no_page_linked_account&oauth_status=failed&tab=accounts&workspace_id=ws-1",
+		"https://app.openpost.test/settings?oauth_reason=instagram_no_page_linked_account&oauth_status=failed&tab=channels&workspace_id=ws-1",
 		result.Header.Get("Location"),
 	)
 }
@@ -112,7 +112,7 @@ func TestOAuthCallbackReauthorizationOfInactiveDestinationReturnsToAccounts(t *t
 	t.Cleanup(func() { _ = result.Body.Close() })
 
 	require.Equal(t, http.StatusTemporaryRedirect, result.StatusCode)
-	require.Equal(t, "https://app.openpost.test/settings?tab=accounts", result.Header.Get("Location"))
+	require.Equal(t, "https://app.openpost.test/settings?tab=channels", result.Header.Get("Location"))
 }
 
 func TestOAuthCallbackProviderCancellationPreservesWorkspaceScope(t *testing.T) {
@@ -124,7 +124,7 @@ func TestOAuthCallbackProviderCancellationPreservesWorkspaceScope(t *testing.T) 
 	t.Cleanup(func() { _ = result.Body.Close() })
 
 	require.Equal(t, http.StatusTemporaryRedirect, result.StatusCode)
-	require.Equal(t, "https://app.openpost.test/settings?oauth_status=cancelled&tab=accounts&workspace_id=ws-1", result.Header.Get("Location"))
+	require.Equal(t, "https://app.openpost.test/settings?oauth_status=cancelled&tab=channels&workspace_id=ws-1", result.Header.Get("Location"))
 }
 
 func TestXOAuthCallbackDenialPreservesWorkspaceScope(t *testing.T) {
@@ -156,7 +156,7 @@ func TestXOAuthCallbackDenialPreservesWorkspaceScope(t *testing.T) {
 	t.Cleanup(func() { _ = result.Body.Close() })
 
 	require.Equal(t, http.StatusTemporaryRedirect, result.StatusCode)
-	require.Equal(t, "https://app.openpost.test/settings?oauth_status=cancelled&tab=accounts&workspace_id=ws-1", result.Header.Get("Location"))
+	require.Equal(t, "https://app.openpost.test/settings?oauth_status=cancelled&tab=channels&workspace_id=ws-1", result.Header.Get("Location"))
 }
 
 func newOAuthCallbackRedirectTestServer(t *testing.T, providerName string, adapter platform.Adapter, modes ...string) (*echo.Echo, string, *bun.DB) {

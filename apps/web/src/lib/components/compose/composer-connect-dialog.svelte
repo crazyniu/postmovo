@@ -31,7 +31,6 @@
 	});
 
 	const links = {
-		createWorkspaceHref: '/',
 		billingHref: '/settings?tab=plan',
 		mastodonCallbackHref: '/accounts/mastodon/callback',
 		pixelfedCallbackHref: '/accounts/pixelfed/callback'
@@ -64,9 +63,7 @@
 			<Dialog.Title>{m.postmovo_connect_new_channel()}</Dialog.Title>
 		</Dialog.Header>
 		<AccountManagement
-			connectOnly
 			workspace={workspaceCtx.currentWorkspace}
-			workspaces={workspaceCtx.workspaces}
 			{links}
 			onContinue={continueConnection}
 			onAccountsChanged={() => ui.refreshWorkspaceSetup()}

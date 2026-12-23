@@ -1,4 +1,3 @@
-import type { ReadonlyURL } from '$app/state';
 import { settingsTabHidden } from '#lib/postmovo/settings-areas.ts';
 import { postmovoSettingsLabel } from '#lib/postmovo/settings-groups.ts';
 import { m } from '#lib/paraglide/messages.js';
@@ -157,7 +156,8 @@ const settingsDestinationDefinitions = [
 		group: 'workspace',
 		label: m.postmovo_sidebar_channels,
 		loadingVariant: 'list',
-		access: 'everyone'
+		access: 'everyone',
+		aliases: ['accounts', 'social-accounts']
 	},
 	// PostMovo fork: Buffer's channel groups, picked together in the composer.
 	{
@@ -256,15 +256,6 @@ const settingsDestinationDefinitions = [
 	},
 	// Destinations that moved out of Settings. They stay addressable so old
 	// `?tab=` URLs and aliases keep resolving, then redirect.
-	{
-		id: 'accounts',
-		group: 'workspace',
-		label: m.accounts_heading,
-		loadingVariant: 'list',
-		access: 'everyone',
-		aliases: ['social-accounts'],
-		moved: true
-	},
 	{
 		id: 'reposts',
 		group: 'workspace',
@@ -386,18 +377,8 @@ export function canOpenSettingsTab(id: SettingsTabID, context: SettingsAccess): 
 	return Boolean(destination && isVisible(destination, context));
 }
 
-/**
- * Where a moved destination now lives, or null when the tab renders in
- * Settings. Query parameters survive the move so deep links and OAuth
- * callbacks keep working.
- */
-export function settingsTabRedirect(id: SettingsDestinationID, url: ReadonlyURL): string | null {
-	if (id === 'accounts') {
-		const params = new URLSearchParams(url.search);
-		params.delete('tab');
-		const search = params.toString();
-		return `/accounts${search ? `?${search}` : ''}${url.hash}`;
-	}
+/** Where a moved destination now lives, or null when the tab renders in Settings. */
+export function settingsTabRedirect(id: SettingsDestinationID): string | null {
 	if (id === 'reposts') return '/workflows/reposts';
 	return null;
 }
@@ -439,6 +420,5 @@ export const settingsDestinationIcons = {
 	ownership: 'organization',
 	people: 'users',
 	branding: 'appearance',
-	accounts: 'settings',
 	reposts: 'settings'
 } satisfies Record<SettingsDestinationID, ThemeIconRole>;

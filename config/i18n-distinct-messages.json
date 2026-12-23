@@ -3,18 +3,10 @@
     "settings_billing_status_active",
     "workflows_active"
   ],
-  "Active days": [
-    "public_profile_active_days",
-    "settings_active_days"
-  ],
   "All": [
     "common_all",
     "compose_all",
     "compose_all_channels"
-  ],
-  "Approved": [
-    "engagement_review_approved",
-    "review_approved"
   ],
   "Color": [
     "image_editor_color",
@@ -32,12 +24,7 @@
     "composer_repost_custom",
     "repost_custom_delay"
   ],
-  "Default": [
-    "ideate_voice_default_badge",
-    "social_set_default"
-  ],
   "Disabled": [
-    "provider_readiness_label_disabled",
     "settings_sso_mode_disabled",
     "settings_value_disabled"
   ],
@@ -48,10 +35,6 @@
   "Editor": [
     "settings_role_editor",
     "workflows_edit"
-  ],
-  "Engagement": [
-    "analytics_summary_engagement",
-    "engagement_heading"
   ],
   "Expired": [
     "settings_invitation_status_expired",
@@ -134,8 +117,7 @@
   ],
   "Published": [
     "activity_status_published",
-    "activity_tab_published",
-    "analytics_table_published"
+    "activity_tab_published"
   ],
   "Publishing": [
     "activity_status_publishing",
@@ -144,14 +126,6 @@
   "Read": [
     "notifications_filter_read",
     "notifications_status_read"
-  ],
-  "Recent": [
-    "command_palette_group_recent",
-    "studio_recent"
-  ],
-  "Rejected": [
-    "engagement_review_rejected",
-    "publication_delivery_rejected"
   ],
   "Scheduled": [
     "activity_report_scheduled",
@@ -189,10 +163,6 @@
   "Text": [
     "video_editor_tool_text",
     "workflows_response_text"
-  ],
-  "Unavailable": [
-    "accounts_provider_unavailable",
-    "analytics_evidence_unavailable"
   ],
   "Unread": [
     "inbox_read_filter_unread",

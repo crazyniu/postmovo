@@ -18,6 +18,6 @@ func TestFailedCommentActionsNameWhatFailed(t *testing.T) {
 		input, err := materializeOutcome(outcome.notificationOutcome())
 		require.NoError(t, err)
 		require.Equal(t, title, input.Title)
-		require.Equal(t, "/inbox/engagement?item=comment", input.Href)
+		require.Equal(t, "/community?item=comment", input.Href)
 	}
 }

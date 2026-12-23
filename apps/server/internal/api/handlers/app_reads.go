@@ -10,7 +10,6 @@ import (
 	"github.com/openpost/backend/internal/api/middleware"
 	"github.com/openpost/backend/internal/config"
 	"github.com/openpost/backend/internal/models"
-	"github.com/openpost/backend/internal/publicprofiles"
 	"github.com/openpost/backend/internal/services/identity"
 	"github.com/openpost/backend/internal/services/medialifecycle"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
@@ -63,21 +62,19 @@ func (r appReadModel) userProfile(ctx context.Context, userID string) (*UserProf
 func (r appReadModel) userProfileFromModel(user *models.User) *UserProfile {
 	hasPassword := strings.TrimSpace(user.PasswordHash) != ""
 	return &UserProfile{
-		ID:                         user.ID,
-		Email:                      user.Email,
-		Username:                   user.Username,
-		DisplayName:                user.DisplayName,
-		AvatarURL:                  user.AvatarURL,
-		PublicProfileEnabled:       user.PublicProfile,
-		PublicProfileVisibleFields: publicprofiles.Parse(user.PublicProfileVisibilityJSON).Fields(),
-		ComposerExperience:         normalizedComposerExperience(user.ComposerExperience),
-		IsAdmin:                    user.IsAdmin,
-		HasPassword:                hasPassword,
-		PasswordUsable:             hasPassword,
-		TermsVersion:               user.TermsVersion,
-		PrivacyVersion:             user.PrivacyVersion,
-		LegalAcceptedAt:            user.LegalAcceptedAt,
-		EmailVerified:              !user.EmailVerifiedAt.IsZero(),
+		ID:                 user.ID,
+		Email:              user.Email,
+		Username:           user.Username,
+		DisplayName:        user.DisplayName,
+		AvatarURL:          user.AvatarURL,
+		ComposerExperience: normalizedComposerExperience(user.ComposerExperience),
+		IsAdmin:            user.IsAdmin,
+		HasPassword:        hasPassword,
+		PasswordUsable:     hasPassword,
+		TermsVersion:       user.TermsVersion,
+		PrivacyVersion:     user.PrivacyVersion,
+		LegalAcceptedAt:    user.LegalAcceptedAt,
+		EmailVerified:      !user.EmailVerifiedAt.IsZero(),
 		LegalAcceptanceRequired: r.accountPolicy.Required &&
 			(user.LegalAcceptedAt.IsZero() ||
 				user.TermsVersion != r.accountPolicy.TermsVersion ||

@@ -116,36 +116,6 @@ export const EXCLUSIONS = [
   },
   {
     artifact: "n8n",
-    operationId: "get-prompt-categories",
-    reason: "Writing-prompt helpers are outside the v1 n8n action set.",
-  },
-  {
-    artifact: "n8n",
-    operationId: "list-prompts",
-    reason: "Writing-prompt helpers are outside the v1 n8n action set.",
-  },
-  {
-    artifact: "n8n",
-    operationId: "get-random-prompt",
-    reason: "Writing-prompt helpers are outside the v1 n8n action set.",
-  },
-  {
-    artifact: "n8n",
-    operationId: "get-voice-profile",
-    reason: "Voice-profile reads back Create with AI and are outside the v1 n8n action set.",
-  },
-  {
-    artifact: "n8n",
-    operationId: "list-voice-profiles",
-    reason: "Voice-profile reads back Create with AI and are outside the v1 n8n action set.",
-  },
-  {
-    artifact: "n8n",
-    operationId: "resolve-effective-voice-profiles",
-    reason: "Voice-profile reads back Create with AI and are outside the v1 n8n action set.",
-  },
-  {
-    artifact: "n8n",
     operationId: "get-repost-automation",
     reason: "Repost-rule reads are outside the v1 n8n action set.",
   },

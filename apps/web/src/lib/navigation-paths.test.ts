@@ -5,7 +5,7 @@ import { interpretAccountManagementURL } from './account-management-route';
 
 describe('concrete app paths', () => {
 	it('keeps concrete paths verbatim instead of reading them as route IDs', () => {
-		expect(resolveAppPath('/u/(alice)?tab=posts#top')).toBe('/u/(alice)?tab=posts#top');
+		expect(resolveAppPath('/media/(alice)?tab=posts#top')).toBe('/media/(alice)?tab=posts#top');
 		expect(resolveAppPath('/settings?tab=profile')).toBe('/settings?tab=profile');
 	});
 

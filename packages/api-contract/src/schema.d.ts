@@ -1331,23 +1331,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/auth/oidc/handoff": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Exchange a one-time native OIDC handoff code */
-        post: operations["exchange-native-oidc-handoff"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/auth/oidc/identities": {
         parameters: {
             query?: never;
@@ -2762,26 +2745,6 @@ export interface paths {
         put?: never;
         /** Read a feed again now */
         post: operations["refresh-feed"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/github-stars": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get the PostMovo GitHub star count
-         * @description Returns a cached public count for the PostMovo GitHub repository when GitHub is available.
-         */
-        get: operations["get-github-star-count"];
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4236,26 +4199,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/post-builder/generate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Build publication copy from an idea
-         * @description Creates canonical and destination-specific copy for review. It does not save, schedule, or publish anything.
-         */
-        post: operations["generate-post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/post-builder/shorten": {
         parameters: {
             query?: never;
@@ -4503,76 +4446,6 @@ export interface paths {
         patch: operations["update-posting-schedule"];
         trace?: never;
     };
-    "/prompts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List writing prompts */
-        get: operations["list-prompts"];
-        put?: never;
-        /** Create a custom writing prompt */
-        post: operations["create-prompt"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/prompts/categories": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get available prompt categories */
-        get: operations["get-prompt-categories"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/prompts/random": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get a random writing prompt */
-        get: operations["get-random-prompt"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/prompts/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Update a custom writing prompt */
-        put: operations["update-prompt"];
-        post?: never;
-        /** Delete a custom prompt */
-        delete: operations["delete-prompt"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/provider-readiness": {
         parameters: {
             query?: never;
@@ -4582,23 +4455,6 @@ export interface paths {
         };
         /** Inspect provider readiness for a workspace */
         get: operations["get-provider-readiness"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/public/profiles/{username}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get an opt-in public publishing profile */
-        get: operations["get-public-profile"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5594,26 +5450,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/scratchpad/suggest": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Suggest a draft for a Scratchpad item
-         * @description Writes one original draft from the item's notes and the current draft text in the effective voice. Saved sources guide structure only. It does not save anything.
-         */
-        post: operations["suggest-scratchpad-draft"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/scratchpad/{id}": {
         parameters: {
             query?: never;
@@ -6003,103 +5839,6 @@ export interface paths {
         get: operations["get-running-version"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/voice-profile-assignments/{account_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Set an account Voice Profile override
-         * @description An empty profile ID restores Workspace inheritance.
-         */
-        put: operations["assign-account-voice-profile"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/voice-profiles": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Voice Profiles */
-        get: operations["list-voice-profiles"];
-        put?: never;
-        /** Create a Voice Profile */
-        post: operations["create-voice-profile"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/voice-profiles/effective": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Resolve effective Voice Profiles
-         * @description Resolves Publication override, account override, then Workspace default in that order.
-         */
-        post: operations["resolve-effective-voice-profiles"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/voice-profiles/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get a Voice Profile */
-        get: operations["get-voice-profile"];
-        /** Replace a Voice Profile */
-        put: operations["update-voice-profile"];
-        post?: never;
-        /**
-         * Delete a Voice Profile
-         * @description The Workspace default cannot be deleted. Assigned accounts return to Workspace inheritance.
-         */
-        delete: operations["delete-voice-profile"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/voice-profiles/{id}/default": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Set the Workspace default Voice Profile */
-        post: operations["set-default-voice-profile"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7856,10 +7595,6 @@ export interface components {
             password_usable: boolean;
             /** @description Privacy version acknowledged by the user */
             privacy_version?: string;
-            /** @description Whether the public activity profile is visible */
-            public_profile_enabled: boolean;
-            /** @description Optional account fields visible while the public profile is enabled */
-            public_profile_visible_fields: string[] | null;
             /** @description Terms version accepted by the user */
             terms_version?: string;
             /** @description Unique public username */
@@ -8002,18 +7737,6 @@ export interface components {
             /** Format: int64 */
             width: number;
         };
-        AssignVoiceProfileInputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/AssignVoiceProfileInputBody.json
-             */
-            readonly $schema?: string;
-            /** @description Voice Profile override; empty restores Workspace inheritance */
-            voice_profile_id?: string;
-            /** @description Workspace ID */
-            workspace_id: string;
-        };
         AuditChangedField: {
             current?: string;
             field: string;
@@ -8031,7 +7754,6 @@ export interface components {
             password_reset_enabled: boolean;
             privacy_url?: string;
             privacy_version?: string;
-            public_profiles_enabled: boolean;
             purchase_choice_required: boolean;
             registration_enabled: boolean;
             support_email?: string;
@@ -9115,14 +8837,6 @@ export interface components {
             /** Format: int64 */
             total: number;
         };
-        Correction: {
-            /** @description Optional general lesson from the edit */
-            lesson?: string;
-            /** @description Generated or draft wording that did not fit */
-            original: string;
-            /** @description Accepted replacement wording */
-            preferred: string;
-        };
         CreateAPITokenInputBody: {
             /**
              * Format: uri
@@ -9448,22 +9162,6 @@ export interface components {
             /** @description Workspace ID */
             workspace_id: string;
         };
-        CreatePromptInputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/CreatePromptInputBody.json
-             */
-            readonly $schema?: string;
-            /** @description Prompt category */
-            category: string;
-            /** @description Full example post for the prompt */
-            example: string;
-            /** @description Prompt text */
-            text: string;
-            /** @description Workspace ID (for workspace prompt) */
-            workspace_id?: string;
-        };
         CreatePublicationBody: {
             /**
              * Format: uri
@@ -9636,22 +9334,6 @@ export interface components {
             /** @description Target workspace ID */
             workspace_id: string;
         };
-        CreateVoiceProfileInputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/CreateVoiceProfileInputBody.json
-             */
-            readonly $schema?: string;
-            /** @description Identity facts and representative writing */
-            definition: components["schemas"]["Definition"];
-            /** @description Make this the Workspace default */
-            is_default?: boolean;
-            /** @description Reusable Voice Profile name */
-            name: string;
-            /** @description Workspace ID */
-            workspace_id: string;
-        };
         CreateWebhookInputBody: {
             /**
              * Format: uri
@@ -9768,38 +9450,6 @@ export interface components {
             publishable: boolean;
             state: string;
         };
-        Definition: {
-            /** @description Tone or identity boundaries */
-            boundaries?: string[] | null;
-            /** @description Accepted edits that explain how the voice should change a draft */
-            corrections?: components["schemas"]["Correction"][] | null;
-            /** @description Writing patterns this voice avoids */
-            disliked_patterns?: string[] | null;
-            /** @description Representative writing examples */
-            examples?: components["schemas"]["Example"][] | null;
-            /** @description Subjects the voice can discuss from experience */
-            expertise?: string[] | null;
-            /** @description Phrases this voice must not use */
-            forbidden_phrases?: string[] | null;
-            /** @description Formality style and limits */
-            formality?: string;
-            /** @description Humor style and limits */
-            humor?: string;
-            /** @description Short description of the person or brand behind the voice */
-            identity_summary?: string;
-            /** @description Optional answers used to learn opinions and phrasing */
-            interview_answers?: components["schemas"]["InterviewAnswer"][] | null;
-            /** @description Established views the builder may draw on */
-            opinions?: string[] | null;
-            /** @description Language or locale this voice normally writes in */
-            preferred_language?: string;
-            /** @description Expressions that sound natural in this voice */
-            recurring_expressions?: string[] | null;
-            /** @description Stable voice traits */
-            traits?: string[] | null;
-            /** @description Words the voice naturally uses */
-            vocabulary?: string[] | null;
-        };
         DeleteAccountInputBody: {
             /**
              * Format: uri
@@ -9854,25 +9504,6 @@ export interface components {
             readonly $schema?: string;
             /** @description Success message */
             message: string;
-        };
-        DeletePromptOutputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/DeletePromptOutputBody.json
-             */
-            readonly $schema?: string;
-            /** @description Success message */
-            message: string;
-        };
-        DeleteVoiceProfileOutputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/DeleteVoiceProfileOutputBody.json
-             */
-            readonly $schema?: string;
-            deleted: boolean;
         };
         DeleteWorkspaceInputBody: {
             /**
@@ -10177,17 +9808,6 @@ export interface components {
             /** @description Dismiss status */
             status: string;
         };
-        EffectiveProfile: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/EffectiveProfile.json
-             */
-            readonly $schema?: string;
-            account_id: string;
-            profile: components["schemas"]["VoiceProfile"];
-            source: string;
-        };
         EmailChangeStatusOutputBody: {
             /**
              * Format: uri
@@ -10406,14 +10026,6 @@ export interface components {
              * @example https://example.com/errors/example
              */
             type: string;
-        };
-        Example: {
-            /** @description Optional source platform, used as provenance rather than a style rule */
-            platform?: string;
-            /** @description Representative text */
-            text: string;
-            /** @description Why this example represents the voice */
-            why_it_fits?: string;
         };
         ExchangeCodeInputBody: {
             /**
@@ -10793,34 +10405,6 @@ export interface components {
             catalog_revision: string;
             model: string;
         };
-        GeneratePostInputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/GeneratePostInputBody.json
-             */
-            readonly $schema?: string;
-            /** @description Rough idea to turn into post copy */
-            idea: string;
-            /** @description Destinations to write for */
-            social_account_ids: string[] | null;
-            /** @description Workspace ID */
-            workspace_id: string;
-        };
-        GeneratePostOutputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/GeneratePostOutputBody.json
-             */
-            readonly $schema?: string;
-            /** @description Model that generated the copy */
-            model: string;
-            /** @description Destination-specific copy */
-            renditions: components["schemas"]["Rendition"][] | null;
-            /** @description Canonical publication copy */
-            source_text: string;
-        };
         "Get-running-versionResponse": {
             /**
              * Format: uri
@@ -10929,16 +10513,6 @@ export interface components {
             /** @description Publications and reusable assets using this media */
             usage: components["schemas"]["MediaUsageItem"][] | null;
         };
-        GetPromptCategoriesOutputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/GetPromptCategoriesOutputBody.json
-             */
-            readonly $schema?: string;
-            /** @description Available prompt categories */
-            categories: string[] | null;
-        };
         GetScorecardOutputBody: {
             /**
              * Format: uri
@@ -10985,19 +10559,6 @@ export interface components {
             timezone: string;
             /** Format: int64 */
             week_start: number;
-        };
-        GitHubStarsResponse: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/GitHubStarsResponse.json
-             */
-            readonly $schema?: string;
-            /**
-             * Format: int64
-             * @description Current public repository star count
-             */
-            count?: number;
         };
         GrantResponse: {
             created_at: string;
@@ -11266,12 +10827,6 @@ export interface components {
             measurement_end?: string;
             /** Format: date-time */
             measurement_start?: string;
-        };
-        InterviewAnswer: {
-            /** @description Answer in the profile owner's own words */
-            answer: string;
-            /** @description Interview question */
-            question: string;
         };
         IssueTelegramConnectionCodeInputBody: {
             /**
@@ -12350,7 +11905,6 @@ export interface components {
              */
             readonly $schema?: string;
             action?: string;
-            native?: boolean;
             reauth_grant?: string;
             return_path?: string;
         };
@@ -12433,29 +11987,6 @@ export interface components {
              */
             readonly $schema?: string;
             logout_url?: string;
-        };
-        OIDCNativeHandoffInputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/OIDCNativeHandoffInputBody.json
-             */
-            readonly $schema?: string;
-            code: string;
-        };
-        OIDCNativeHandoffOutputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/OIDCNativeHandoffOutputBody.json
-             */
-            readonly $schema?: string;
-            action?: string;
-            /** @enum {string} */
-            purpose: "login" | "reauth" | "link";
-            reauth_grant?: string;
-            token?: string;
-            user?: components["schemas"]["UserProfile"];
         };
         OIDCPolicyInputBody: {
             /**
@@ -13544,30 +13075,6 @@ export interface components {
             key: string;
             name: string;
         };
-        PromptResponse: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/PromptResponse.json
-             */
-            readonly $schema?: string;
-            /** @description Prompt category */
-            category: string;
-            /** @description Creation time (ISO 8601) */
-            created_at: string;
-            /** @description Full example post for the prompt (may be empty) */
-            example: string;
-            /** @description Prompt ID */
-            id: string;
-            /** @description Whether this is a built-in prompt */
-            is_built_in: boolean;
-            /** @description Prompt text */
-            text: string;
-            /** @description User ID (if custom) */
-            user_id?: string;
-            /** @description Workspace ID (if custom) */
-            workspace_id?: string;
-        };
         ProviderCostOperationSummary: {
             /**
              * Format: int64
@@ -13771,61 +13278,6 @@ export interface components {
             max_screenshot_bytes: number;
             recipient?: string;
             support_url?: string;
-        };
-        PublicProfileActivityDay: {
-            /**
-             * Format: int64
-             * @description Published PostMovo publications on this date
-             */
-            count: number;
-            /** @description UTC activity date in YYYY-MM-DD format */
-            date: string;
-            /**
-             * Format: int64
-             * @description Activity intensity from 0 through 4
-             */
-            level: number;
-        };
-        PublicProfileOutputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/PublicProfileOutputBody.json
-             */
-            readonly $schema?: string;
-            /** Format: int64 */
-            active_days?: number;
-            activity?: components["schemas"]["PublicProfileActivityDay"][] | null;
-            avatar_url?: string;
-            /** Format: int64 */
-            current_streak?: number;
-            display_name?: string;
-            /** Format: date-time */
-            joined_at?: string;
-            /** Format: int64 */
-            lifetime_posts?: number;
-            /** Format: int64 */
-            longest_streak?: number;
-            /** Format: int64 */
-            peak_posts?: number;
-            /** @description Highest active PostMovo plan available to the profile owner */
-            plan_id?: string;
-            top_platforms?: components["schemas"]["PublicProfileRanking"][] | null;
-            top_workspaces?: components["schemas"]["PublicProfileRanking"][] | null;
-            username: string;
-            /** @description Optional account fields this profile owner chose to disclose */
-            visible_fields: string[] | null;
-        };
-        PublicProfileRanking: {
-            /**
-             * Format: int64
-             * @description Published destinations or publications
-             */
-            count: number;
-            /** @description Stable platform or workspace identifier */
-            key: string;
-            /** @description Display label */
-            name: string;
         };
         PublicationAnglePlan: {
             /**
@@ -14752,10 +14204,6 @@ export interface components {
             media: components["schemas"]["MediaUploadResult"];
             recipe: components["schemas"]["MemeRecipeResponse"];
         };
-        Rendition: {
-            body: string;
-            social_account_id: string;
-        };
         RenditionAccountIdentity: {
             /** @description Stored account avatar URL, empty when the account has no photo */
             avatar_url?: string;
@@ -15206,20 +14654,6 @@ export interface components {
             title?: string;
             /** @description Canonical segment URL */
             url?: string;
-        };
-        ResolveEffectiveVoiceProfilesInputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/ResolveEffectiveVoiceProfilesInputBody.json
-             */
-            readonly $schema?: string;
-            /** @description Connected account IDs in requested order */
-            account_ids: string[] | null;
-            /** @description Temporary Publication-level override */
-            publication_voice_profile_id?: string;
-            /** @description Workspace ID */
-            workspace_id: string;
         };
         ResolveSocialSetSettingsInputBody: {
             /**
@@ -16031,21 +15465,6 @@ export interface components {
             read?: boolean;
             workspace_id: string;
         };
-        SetDefaultVoiceProfileInputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/SetDefaultVoiceProfileInputBody.json
-             */
-            readonly $schema?: string;
-            /**
-             * Format: int64
-             * @description Revision loaded by the editor
-             */
-            expected_revision: number;
-            /** @description Workspace ID */
-            workspace_id: string;
-        };
         SetEngagementStateInputBody: {
             /**
              * Format: uri
@@ -16698,50 +16117,6 @@ export interface components {
             /** @description Created schedule slots */
             schedules: components["schemas"]["PostingScheduleResponse"][] | null;
         };
-        SuggestScratchpadDraftInputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/SuggestScratchpadDraftInputBody.json
-             */
-            readonly $schema?: string;
-            /**
-             * Format: int64
-             * @description Revision the author is looking at
-             */
-            expected_revision: number;
-            /** @description Saved Scratchpad item to write for */
-            item_id: string;
-            /**
-             * @description write drafts from notes, shorten tightens the draft, adapt follows the structure of the first saved excerpt attached to the note
-             * @enum {string}
-             */
-            mode: "write" | "shorten" | "adapt";
-            /** @description The author's current draft text, which may be unsaved */
-            text: string;
-            /** @description One-off voice. Defaults to the item's voice, then the Workspace default. */
-            voice_profile_id?: string;
-            /** @description Workspace ID */
-            workspace_id: string;
-        };
-        SuggestScratchpadDraftOutputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/SuggestScratchpadDraftOutputBody.json
-             */
-            readonly $schema?: string;
-            /**
-             * Format: int64
-             * @description Voice examples the suggestion learned from
-             */
-            example_count: number;
-            /** @description Suggested original draft. Nothing is saved. */
-            text: string;
-            voice_name?: string;
-            /** @description Voice the suggestion used */
-            voice_profile_id?: string;
-        };
         Summary: {
             engagement: components["schemas"]["MetricSummary"];
             /** @enum {string} */
@@ -17259,26 +16634,8 @@ export interface components {
             composer_experience?: "specialized" | "unified";
             /** @description User display name */
             display_name?: string;
-            /** @description Whether the public activity profile is visible */
-            public_profile_enabled?: boolean;
-            /** @description Optional public-profile fields: display_name, avatar, joined_at, activity, platforms, workspaces, plan */
-            public_profile_visible_fields?: string[];
             /** @description Unique public username */
             username?: string;
-        };
-        UpdatePromptInputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/UpdatePromptInputBody.json
-             */
-            readonly $schema?: string;
-            /** @description Prompt category */
-            category: string;
-            /** @description Full example post for the prompt */
-            example: string;
-            /** @description Prompt text */
-            text: string;
         };
         UpdateScreenshotTemplateDesignInputBody: {
             /**
@@ -17308,25 +16665,6 @@ export interface components {
             name: string;
             /** @description ISO 3166-1 alpha-2 region for account settings validation */
             region?: string;
-        };
-        UpdateVoiceProfileInputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/UpdateVoiceProfileInputBody.json
-             */
-            readonly $schema?: string;
-            /** @description Replacement identity facts and representative writing */
-            definition: components["schemas"]["Definition"];
-            /**
-             * Format: int64
-             * @description Revision loaded by the editor
-             */
-            expected_revision: number;
-            /** @description Reusable Voice Profile name */
-            name: string;
-            /** @description Workspace ID */
-            workspace_id: string;
         };
         UpdateWebhookInputBody: {
             /**
@@ -17502,10 +16840,6 @@ export interface components {
             password_usable: boolean;
             /** @description Privacy version acknowledged by the user */
             privacy_version?: string;
-            /** @description Whether the public activity profile is visible */
-            public_profile_enabled: boolean;
-            /** @description Optional account fields visible while the public profile is enabled */
-            public_profile_visible_fields: string[] | null;
             /** @description Terms version accepted by the user */
             terms_version?: string;
             /** @description Unique public username */
@@ -17609,28 +16943,6 @@ export interface components {
             body: string;
             platform?: string;
             why_it_fits?: string;
-        };
-        VoiceProfile: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/VoiceProfile.json
-             */
-            readonly $schema?: string;
-            assigned_account_ids: string[] | null;
-            /** Format: date-time */
-            created_at: string;
-            definition: components["schemas"]["Definition"];
-            id: string;
-            is_default: boolean;
-            name: string;
-            /** Format: int64 */
-            revision: number;
-            /** Format: int64 */
-            schema_version: number;
-            /** Format: date-time */
-            updated_at: string;
-            workspace_id: string;
         };
         VoiceSnapshot: {
             definition: components["schemas"]["VoiceDefinition"];
@@ -23526,57 +22838,6 @@ export interface operations {
             };
         };
     };
-    "exchange-native-oidc-handoff": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["OIDCNativeHandoffInputBody"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OIDCNativeHandoffOutputBody"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
     "list-linked-oidc-identities": {
         parameters: {
             query?: never;
@@ -28450,35 +27711,6 @@ export interface operations {
             };
             /** @description Internal Server Error */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
-    "get-github-star-count": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GitHubStarsResponse"];
-                };
-            };
-            /** @description Error */
-            default: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -34139,93 +33371,6 @@ export interface operations {
             };
         };
     };
-    "generate-post": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["GeneratePostInputBody"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GeneratePostOutputBody"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Bad Gateway */
-            502: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Service Unavailable */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
     "shorten-post": {
         parameters: {
             query?: never;
@@ -35368,339 +34513,6 @@ export interface operations {
             };
         };
     };
-    "list-prompts": {
-        parameters: {
-            query?: {
-                /** @description Filter by workspace ID */
-                workspace_id?: string;
-                /** @description Filter by category */
-                category?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PromptResponse"][] | null;
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
-    "create-prompt": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreatePromptInputBody"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PromptResponse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
-    "get-prompt-categories": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GetPromptCategoriesOutputBody"];
-                };
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
-    "get-random-prompt": {
-        parameters: {
-            query?: {
-                /** @description Filter by workspace ID */
-                workspace_id?: string;
-                /** @description Filter by category */
-                category?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PromptResponse"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
-    "update-prompt": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Prompt ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdatePromptInputBody"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PromptResponse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
-    "delete-prompt": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Prompt ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DeletePromptOutputBody"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
     "get-provider-readiness": {
         parameters: {
             query: {
@@ -35733,65 +34545,6 @@ export interface operations {
             };
             /** @description Forbidden */
             403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
-    "get-public-profile": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Public profile username */
-                username: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PublicProfileOutputBody"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Not Found */
-            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -40371,111 +39124,6 @@ export interface operations {
             };
         };
     };
-    "suggest-scratchpad-draft": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SuggestScratchpadDraftInputBody"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SuggestScratchpadDraftOutputBody"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Bad Gateway */
-            502: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Service Unavailable */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
     "get-scratchpad-item": {
         parameters: {
             query: {
@@ -43009,673 +41657,6 @@ export interface operations {
             };
             /** @description Error */
             default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
-    "assign-account-voice-profile": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Connected social account ID */
-                account_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AssignVoiceProfileInputBody"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EffectiveProfile"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Service Unavailable */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
-    "list-voice-profiles": {
-        parameters: {
-            query: {
-                /** @description Workspace ID */
-                workspace_id: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VoiceProfile"][] | null;
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Service Unavailable */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
-    "create-voice-profile": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateVoiceProfileInputBody"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VoiceProfile"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Service Unavailable */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
-    "resolve-effective-voice-profiles": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ResolveEffectiveVoiceProfilesInputBody"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EffectiveProfile"][] | null;
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Service Unavailable */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
-    "get-voice-profile": {
-        parameters: {
-            query: {
-                /** @description Workspace ID */
-                workspace_id: string;
-            };
-            header?: never;
-            path: {
-                /** @description Voice Profile ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VoiceProfile"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Service Unavailable */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
-    "update-voice-profile": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Voice Profile ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateVoiceProfileInputBody"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VoiceProfile"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Service Unavailable */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
-    "delete-voice-profile": {
-        parameters: {
-            query: {
-                /** @description Workspace ID */
-                workspace_id: string;
-                /** @description Revision loaded by the editor */
-                expected_revision?: number;
-                /** @description Explicit deletion confirmation */
-                confirm?: boolean;
-            };
-            header?: never;
-            path: {
-                /** @description Voice Profile ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DeleteVoiceProfileOutputBody"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Service Unavailable */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
-    "set-default-voice-profile": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Voice Profile ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SetDefaultVoiceProfileInputBody"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VoiceProfile"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Service Unavailable */
-            503: {
                 headers: {
                     [name: string]: unknown;
                 };

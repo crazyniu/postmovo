@@ -68,7 +68,7 @@ func (h *OAuthHandler) redirectWithOAuthFeedback(status, reason string, workspac
 }
 
 func (h *OAuthHandler) oauthFeedbackRedirect(status, reason, diagnostic string, workspaceIDs ...string) (*huma.StreamResponse, error) {
-	query := url.Values{"tab": {"accounts"}, "oauth_status": {status}}
+	query := url.Values{"tab": {"channels"}, "oauth_status": {status}}
 	if reason != "" {
 		query.Set("oauth_reason", reason)
 	}

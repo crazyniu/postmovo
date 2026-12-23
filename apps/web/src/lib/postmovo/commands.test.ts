@@ -1,20 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { postmovoCommandItems } from './commands.ts';
 
-const item = (id: string, label = id) => ({ id, label, run: () => {} });
+const item = (id: string) => ({ id, label: id, run: () => {} });
 
 describe('postmovoCommandItems', () => {
-	it('drops the commands of hidden areas and renames the replaced pages for a customer', () => {
+	it('drops the commands of hidden areas', () => {
 		const items = postmovoCommandItems(
-			[item('nav:posts'), item('nav:studio'), item('create:workflow'), item('nav:inbox', 'Inbox')],
-			['studio', 'automations']
+			[item('nav:posts'), item('nav:inbox'), item('create:workflow')],
+			['automations']
 		);
 		expect(items.map((entry) => entry.id)).toEqual(['nav:posts', 'nav:inbox']);
-		expect(items[1].label).toBe('Community');
 	});
 
-	it('leaves an admin every command', () => {
-		const all = [item('nav:studio'), item('nav:inbox', 'Inbox')];
+	it('keeps every command when nothing is hidden', () => {
+		const all = [item('nav:inbox'), item('create:workflow')];
 		expect(postmovoCommandItems(all, [])).toEqual(all);
 	});
 });

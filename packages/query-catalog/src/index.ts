@@ -26,13 +26,10 @@ export * from "./organizations";
 export * from "./organization-cache";
 export * from "./policies";
 export * from "./post-imports";
-export * from "./prompts";
-export * from "./public-profiles";
 export * from "./publication-invalidation";
 export * from "./scheduling";
 export * from "./scratchpad";
 export * from "./workspace-settings";
-export * from "./voice-profiles";
 export * from "./screenshot-templates";
 export * from "./workflows";
 

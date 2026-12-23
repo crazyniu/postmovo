@@ -18,7 +18,7 @@ function aiFix(): Fix {
 }
 
 function accountsFix(): Fix {
-	return { label: m.workflows_fix_accounts(), href: '/accounts' };
+	return { label: m.workflows_fix_accounts(), href: '/settings?tab=channels' };
 }
 
 const accountIDs = z.array(z.string()).catch([]);

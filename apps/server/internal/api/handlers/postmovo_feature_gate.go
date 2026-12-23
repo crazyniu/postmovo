@@ -32,9 +32,6 @@ type adminOnlyRoute struct {
 }
 
 var adminOnlyRoutes = []adminOnlyRoute{
-	{feature: "studio", path: "/prompts"},
-	{feature: "studio", path: "/voice-profiles"},
-	{feature: "studio", path: "/voice-profile-assignments"},
 	{feature: "automations", path: "/workflows"},
 	{feature: "automations", path: "/workflow-connections"},
 	{feature: "automations", path: "/workflow-runs"},
@@ -58,7 +55,6 @@ var adminOnlyRoutes = []adminOnlyRoute{
 	{feature: "audit_log", path: "/organizations/{}/audit-events"},
 	{feature: "audit_log", path: "/organizations/{}/identity-audit-events"},
 	{feature: "audit_log", path: "/workspaces/{}/access-audit"},
-	{feature: "public_profiles", path: "/public/profiles"},
 	// Only the AI comment labels close here. The posting schedule shares its
 	// operations with each channel's own times, and an organization's owner
 	// keeps the ownership and member role operations.

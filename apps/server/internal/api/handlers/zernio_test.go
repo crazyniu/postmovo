@@ -67,7 +67,8 @@ func (s *zernioStub) state(t *testing.T) string {
 	t.Helper()
 	u, err := url.Parse(s.redirect)
 	require.NoError(t, err)
-	require.Equal(t, "https://openpost.test/accounts", u.Scheme+"://"+u.Host+u.Path)
+	require.Equal(t, "https://openpost.test/settings", u.Scheme+"://"+u.Host+u.Path)
+	require.Equal(t, "channels", u.Query().Get("tab"))
 	return u.Query().Get("zernio_state")
 }
 func (s *zernioStub) signIn(t *testing.T, e *echo.Echo, network string) string {

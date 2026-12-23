@@ -61,7 +61,7 @@
 	let loading = $state(false);
 	let error = $state('');
 	let pageLoading = $state(true);
-	let cancelHref = $state('/settings?tab=accounts');
+	let cancelHref = $state('/settings?tab=channels');
 	let submitSequence = 0;
 	let active = true;
 

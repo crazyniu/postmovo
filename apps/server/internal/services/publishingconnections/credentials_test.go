@@ -79,7 +79,7 @@ func begin(t *testing.T, s Service, actor workspaceaccess.ActorFacts, network st
 	require.NoError(t, err)
 	u, err := url.Parse(s.Client.(*loginClient).redirect)
 	require.NoError(t, err)
-	require.Equal(t, "https://openpost.test/app/accounts", u.Scheme+"://"+u.Host+u.Path)
+	require.Equal(t, "https://openpost.test/app/settings", u.Scheme+"://"+u.Host+u.Path)
 	state := u.Query().Get("zernio_state")
 	require.NotEmpty(t, state)
 	return state

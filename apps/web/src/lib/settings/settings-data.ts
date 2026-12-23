@@ -147,24 +147,6 @@ export function usernameProblem(value: string): UsernameProblem | null {
 	return null;
 }
 
-export function buildProfileUpdateBody(input: {
-	displayName: string;
-	username: string;
-	publicProfilesAvailable: boolean | null;
-	publicProfileEnabled: boolean;
-	publicProfileVisibleFields: string[];
-}) {
-	const body: components['schemas']['UpdateProfileInputBody'] = {
-		display_name: input.displayName,
-		username: input.username
-	};
-	if (input.publicProfilesAvailable === true) {
-		body.public_profile_enabled = input.publicProfileEnabled;
-		body.public_profile_visible_fields = input.publicProfileVisibleFields;
-	}
-	return body;
-}
-
 export const billingPlans = planCatalog.plans.map((plan) => ({
 	id: plan.id,
 	monthlyPriceUSD: plan.monthly_price_usd,

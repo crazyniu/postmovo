@@ -107,10 +107,13 @@ func purgeYouTubeComments(ctx context.Context, db bun.IDB, cutoff time.Time, wor
 	}
 	// Notification payloads copy fetched author names. Keep notification IDs and
 	// read state, but remove that copy before unreferenced comment rows disappear.
-	links := db.NewSelect().Model((*models.EngagementItem)(nil)).
-		ColumnExpr("? || id", "/inbox/engagement?item=").Where("id IN (?)", items)
+	// Records from before the Community page still carry the earlier address.
+	link := func(page string) *bun.SelectQuery {
+		return db.NewSelect().Model((*models.EngagementItem)(nil)).ColumnExpr("? || id", page+"?item=").Where("id IN (?)", items)
+	}
 	notifications := db.NewUpdate().Model((*models.UserNotification)(nil)).
-		Set("payload_json = '{}'").Set("body = ''").Where("href IN (?)", links)
+		Set("payload_json = '{}'").Set("body = ''").
+		Where("(href IN (?) OR href IN (?))", link("/community"), link("/inbox/engagement"))
 	if workspaceID != "" {
 		notifications = notifications.Where("workspace_id = ?", workspaceID)
 	}

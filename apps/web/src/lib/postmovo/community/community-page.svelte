@@ -171,7 +171,7 @@
 		return account ? destinationAccountLabel(account) : '';
 	}
 	function settingsHref(accountId: string) {
-		return resolveAppPath(`/settings?tab=accounts&account_id=${encodeURIComponent(accountId)}`);
+		return resolveAppPath(`/settings?tab=channels&account_id=${encodeURIComponent(accountId)}`);
 	}
 
 	// Replying: one open reply box, and replies sent here shown until the next sync.

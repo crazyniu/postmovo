@@ -449,7 +449,7 @@
 	}
 
 	function continueToAccounts() {
-		void goto(resolveAppPath('/settings?tab=accounts&onboarding=1'));
+		void goto(resolveAppPath('/settings?tab=channels&onboarding=1'));
 	}
 
 	onMount(() => {

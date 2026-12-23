@@ -1,26 +1,13 @@
 <script lang="ts">
-	import { Tip } from '@openpost/ui/components/tooltip';
 	import { UserFacingError, toUserMessage } from '#lib/errors.ts';
-	import YouTubeBrand from './youtube-brand.svelte';
-	import XMessagingSettings from '#lib/components/x-messaging-settings.svelte';
 	import { onDestroy, untrack } from 'svelte';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { auth, type AuthIdentityToken } from '#lib/stores/auth.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
-	import { client, type SocialAccount, type ProviderInfo } from '#lib/api/client.ts';
+	import { client, type ProviderInfo } from '#lib/api/client.ts';
 	import type { AccountManagementProps } from '#lib/account-management.ts';
-	import { Badge } from '@openpost/ui/components/badge';
 	import { Button } from '@openpost/ui/components/button';
-	import * as Dialog from '@openpost/ui/components/dialog';
-	import * as Sheet from '@openpost/ui/components/sheet';
-	import { Input } from '@openpost/ui/components/input';
-	import { Label } from '@openpost/ui/components/label';
-	import * as DropdownMenu from '@openpost/ui/components/dropdown-menu';
-	import PageContainer from '#lib/components/page-container.svelte';
 	import PageLoading from '#lib/components/page-loading.svelte';
-	import EmptyState from '#lib/components/empty-state.svelte';
-	import SectionHeader from '#lib/components/section-header.svelte';
-	import SocialAccountIdentity from '#lib/components/social-account-identity.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import CredentialConnectDialog from '#lib/components/credential-connect-dialog.svelte';
 	import OAuthConfirmDialog from '#lib/components/oauth-confirm-dialog.svelte';
@@ -29,36 +16,13 @@
 	import FediverseConnectDialog from '#lib/components/fediverse-connect-dialog.svelte';
 	import TelegramConnectionDialog from '#lib/components/telegram-connection-dialog.svelte';
 	import AppToast from '#lib/components/app-toast.svelte';
-	import DestructiveConfirmDialog from '#lib/components/destructive-confirm-dialog.svelte';
-	import Disclosure from '#lib/components/disclosure.svelte';
-	import type { DestructiveActionOutcome } from '#lib/destructive-action-outcome.ts';
-	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import {
-		formatAccountPlatformLabel,
-		formatSocialAccountName,
-		getPlatformName,
-		getPlatformColor
-	} from '#lib/utils.ts';
-	import PlatformIcon from '#lib/components/platform-icon.svelte';
-	import { goto } from '$app/navigation';
-	import { resolveAppPath } from '#lib/app-path.ts';
-	import { accountConnectionHref } from '#lib/account-management-route.ts';
-	import {
-		accountContextLabel,
-		accountDisplayName,
-		accountKindLabel,
-		accountPlatformName,
-		accountServer,
-		accountSlug,
 		isConnectorProvider,
 		providerHasNativeConnection,
 		providerCanConnect,
-		providerDescription,
 		providerNeedsAdminSetup,
 		providerReadiness,
 		providerReadinessMessage,
-		providerStatusClass,
-		providerStatusLabel,
 		providerTitle
 	} from './account-presentation';
 	import { m } from '#lib/paraglide/messages.js';
@@ -67,129 +31,46 @@
 	import ConnectGrid from '#lib/postmovo/channels/connect-grid.svelte';
 	import { planDialog } from '#lib/postmovo/billing/plan-dialog-state.svelte.ts';
 	import { createPlanStanding } from '#lib/postmovo/billing/plan-standing.svelte.ts';
-	import AccountFeaturePresentation from '#lib/components/account-feature-presentation.svelte';
-	import PostImportSettings from '#lib/components/post-import-settings.svelte';
 	import type { components } from '#lib/api/types.js';
-	import { getOptionalUnsavedChanges } from '#lib/unsaved-changes.svelte.ts';
 	import {
-		accountRemovalKinds,
-		grantDestinationCount,
-		type AccountRemovalKind
-	} from '#lib/account-removal.ts';
-	import AccountPublishingCheck from './account-publishing-check.svelte';
-	import { accountPublishingReadiness } from './account-publishing-readiness.ts';
-	import {
-		accountFeaturesQueryOptions,
 		accountProvidersQueryOptions,
-		publishingReadinessQueryOptions,
-		featureQueryKeys,
 		OpenPostQueryError,
 		openPostQueryKeys,
-		publicProfileQueryKeys,
 		workspaceAccountsQueryOptions
 	} from '@openpost/query-catalog';
 	import {
 		accountCatalogQueryAPI,
 		invalidateAccountMutationDependencies
 	} from '#lib/query/accounts.ts';
-	import { featureQueryAPI } from '#lib/query/features.ts';
 	import { queryAPI } from '#lib/query/api.ts';
 	import { queryClient } from '#lib/query/client.ts';
-	import {
-		registerSettingsInitialLoad,
-		SETTINGS_INITIAL_LOAD_PARTICIPANT
-	} from '#lib/settings-initial-load.svelte.ts';
 
 	type ProviderEntry = ProviderInfo;
 	let {
 		workspace,
-		accountId = '',
-		workspaces,
 		links,
-		loading = false,
-		feedback = null,
-		onFeedbackDismiss = () => undefined,
 		onContinue,
 		onAccountsChanged,
-		connectOnly = false,
 		onConnected,
 		startPlatform = ''
 	}: AccountManagementProps = $props();
 
-	type AccountRemovalAction = {
-		kind: AccountRemovalKind;
-		account: SocialAccount;
-		workspaceID: string;
-	};
-
-	function isConnectorAccount(account: SocialAccount): boolean {
-		return Boolean(account.provider_installation_id);
-	}
-
 	let selectedWorkspaceId = $derived(workspace?.id ?? '');
-	let canEditWorkspace = $derived(workspace?.can_edit ?? false);
 	// Connecting an account is its own capability: a client may do it without
 	// being able to author content.
-	let canConnectWorkspace = $derived(workspace?.can_connect ?? canEditWorkspace);
-	let error = $state('');
+	let canConnectWorkspace = $derived(workspace?.can_connect ?? workspace?.can_edit ?? false);
 
-	const accountsQuery = createQuery(
-		() => workspaceAccountsQueryOptions(queryAPI, selectedWorkspaceId),
-		() => queryClient
-	);
 	const providersQuery = createQuery(
-		() => ({
-			...accountProvidersQueryOptions(accountCatalogQueryAPI, selectedWorkspaceId),
-			enabled: !loading
-		}),
+		() => accountProvidersQueryOptions(accountCatalogQueryAPI, selectedWorkspaceId),
 		() => queryClient
 	);
-	let accountsMutationError = $state('');
-	const accountsDenied = $derived(isAuthorizationError(accountsQuery.error));
 	const providersDenied = $derived(isAuthorizationError(providersQuery.error));
-	const accounts = $derived(
-		accountsDenied || accountsMutationError ? [] : (accountsQuery.data ?? [])
-	);
-	const accountsReady = $derived(
-		accountsQuery.data !== undefined && !accountsDenied && !accountsMutationError
-	);
-	const accountsLoading = $derived(Boolean(selectedWorkspaceId) && accountsQuery.isPending);
-	const showAccountReadiness = $derived(
-		!connectOnly &&
-			canEditWorkspace &&
-			accounts.some(
-				(account) =>
-					account.is_active &&
-					!isConnectorAccount(account) &&
-					account.publishing_backend !== 'zernio'
-			)
-	);
-	const publishingReadinessQuery = createQuery(
-		() => ({
-			...publishingReadinessQueryOptions(accountCatalogQueryAPI, selectedWorkspaceId),
-			enabled: !!selectedWorkspaceId && showAccountReadiness,
-			select: accountPublishingReadiness
-		}),
-		() => queryClient
-	);
-	const accountsLoadError = $derived(
-		accountsMutationError ||
-			(accountsQuery.error ? toUserMessage(accountsQuery.error, m.accounts_load_failed()) : '')
-	);
 	const providerEntries = $derived(providersDenied ? [] : (providersQuery.data ?? []));
 	const providersReady = $derived(providersQuery.data !== undefined && !providersDenied);
 	const providersLoading = $derived(providersQuery.isPending);
 	const providersLoadError = $derived(
 		providersQuery.error ? toUserMessage(providersQuery.error, m.accounts_load_failed()) : ''
 	);
-	const reportAccountsInitialLoad = registerSettingsInitialLoad(
-		SETTINGS_INITIAL_LOAD_PARTICIPANT.accounts
-	);
-	const reportAccountProvidersInitialLoad = registerSettingsInitialLoad(
-		SETTINGS_INITIAL_LOAD_PARTICIPANT.accountProviders
-	);
-	$effect(() => reportAccountsInitialLoad(accountsLoading));
-	$effect(() => reportAccountProvidersInitialLoad(providersLoading));
 
 	function isAuthorizationError(cause: unknown) {
 		return cause instanceof OpenPostQueryError && (cause.status === 401 || cause.status === 403);
@@ -225,10 +106,6 @@
 	let fediverseError = $state('');
 	let fediverseChannels = $state<{ id: string; display_name?: string | null }[]>([]);
 	let fediverseConnectionID = $state('');
-	let selectedWorkspaceName = $derived(
-		workspaces?.find((workspace) => workspace.id === selectedWorkspaceId)?.name ||
-			m.common_select_workspace()
-	);
 	let toastMessage = $state('');
 	let toastActionHref = $state('');
 	let toastActionLabel = $state('');
@@ -259,44 +136,9 @@
 		request: ConnectionRequest;
 		provider: ProviderEntry;
 	} | null>(null);
-	const zernioAdminProvider = $derived(providerEntries.find((provider) => provider.zernio_manage));
 
-	let editAccountDialogOpen = $state(false);
-	let editingAccount = $state<SocialAccount | null>(null);
-	let editingWorkspaceID = '';
-	let editRequestSequence = 0;
-	let editAccountSlug = $state('');
-	let editAccountAlias = $state('');
-	let editFeatureSelections = $state<Record<string, boolean>>({});
-	let editFeatures = $state<components['schemas']['FeatureStateResponse'][]>([]);
-	let editFeaturesReady = $state(false);
-	let editFeaturesLoading = $state(false);
-	let editFeaturesError = $state('');
-	let editFeaturesInitial = $state<Record<string, boolean>>({});
-	const unsavedChanges = getOptionalUnsavedChanges();
-	const accountEditDirty = $derived(
-		Boolean(
-			editingAccount &&
-			(editAccountSlug !== accountSlug(editingAccount) ||
-				editAccountAlias !== (editingAccount.alias ?? '') ||
-				JSON.stringify(editFeatureSelections) !== JSON.stringify(editFeaturesInitial))
-		)
-	);
-
-	$effect(() => {
-		unsavedChanges?.set('social-account-settings', accountEditDirty, m.settings_unsaved_changes());
-		return () => unsavedChanges?.clear('social-account-settings');
-	});
-	let editAccountLoading = $state(false);
-	let editAccountError = $state('');
-	let accountMetadataRefreshing = $state(false);
-	let accountMetadataRefreshError = $state('');
-	let accountRemovalDialogOpen = $state(false);
-	let accountRemovalAction = $state.raw<AccountRemovalAction | null>(null);
-	let accountRemovalRequestSequence = 0;
 	let activeAccountScope = '';
 	let connectionMutationSequence = 0;
-	const accountSlugPattern = '[a-z0-9][a-z0-9-]{0,62}';
 	type ConnectionRequest = {
 		workspaceID: string;
 		identity: AuthIdentityToken;
@@ -334,7 +176,6 @@
 		action?: { href: string; label: string },
 		tone: 'neutral' | 'error' = 'error'
 	) {
-		error = '';
 		toastMessage = message;
 		toastActionHref = action?.href ?? '';
 		toastActionLabel = action?.label ?? '';
@@ -383,13 +224,6 @@
 		lastFailedMessage = '';
 	}
 
-	async function loadAccounts(options: { workspaceID?: string } = {}) {
-		const workspaceID = options.workspaceID ?? selectedWorkspaceId;
-		if (!workspaceID || workspaceID !== selectedWorkspaceId) return;
-		accountsMutationError = '';
-		await accountsQuery.refetch();
-	}
-
 	async function loadProviders() {
 		const workspaceID = selectedWorkspaceId;
 		const result = await providersQuery.refetch();
@@ -415,180 +249,20 @@
 			.find((provider) => provider.platform === 'discord')
 			?.configured_connection_modes?.includes('bot') ?? false
 	);
-	let hasConnectionFailure = $derived(Boolean(lastFailedMessage || providersLoadError));
 
-	function hasXMessaging(account: SocialAccount) {
-		return account.platform === 'x' && account.publishing_backend !== 'zernio';
-	}
-
-	function canRemoveAccount(account: SocialAccount) {
-		return (
-			canEditWorkspace && (account.publishing_backend !== 'zernio' || Boolean(zernioAdminProvider))
-		);
-	}
-
-	function requestAccountRemoval(account: SocialAccount, kind: AccountRemovalKind) {
-		if (!selectedWorkspaceId) return;
-		accountRemovalAction = { account, kind, workspaceID: selectedWorkspaceId };
-		accountRemovalDialogOpen = true;
-	}
-
-	function accountRemovalActionLabel(account: SocialAccount, kind: AccountRemovalKind): string {
-		if (isConnectorAccount(account)) return m.common_remove_from_openpost();
-		if (kind === 'disconnect-destination') return m.accounts_disconnect_destination();
-		const count = grantDestinationCount(account);
-		return count > 1
-			? m.accounts_remove_shared_authorization({ count })
-			: m.accounts_remove_connection();
-	}
-
-	function accountRemovalTitle(): string {
-		const action = accountRemovalAction;
-		if (!action) return '';
-		const account = accountContextLabel(action.account, providerEntries);
-		if (isConnectorAccount(action.account)) {
-			return m.accounts_connector_remove_title({ account });
-		}
-		if (action.kind === 'disconnect-destination') {
-			return m.accounts_disconnect_destination_title({ account });
-		}
-		const count = grantDestinationCount(action.account);
-		return count > 1
-			? m.accounts_remove_shared_title({ count })
-			: m.accounts_remove_connection_title({ account });
-	}
-
-	function accountRemovalDescription(): string {
-		const action = accountRemovalAction;
-		if (!action) return '';
-		const account = accountContextLabel(action.account, providerEntries);
-		const count = grantDestinationCount(action.account);
-		if (isConnectorAccount(action.account)) {
-			return m.accounts_connector_remove_body({ account });
-		}
-		if (action.account.publishing_backend === 'zernio') {
-			return m.accounts_zernio_disconnect_body({ account });
-		}
-		if (action.kind === 'disconnect-destination') {
-			return m.accounts_disconnect_destination_body({ account, count });
-		}
-		const platform = getPlatformName(action.account.platform);
-		return count > 1
-			? m.accounts_remove_shared_body({ count, platform })
-			: m.accounts_remove_connection_body({
-					account,
-					platform
-				});
-	}
-
-	function accountRemovalConfirmLabel(): string {
-		const action = accountRemovalAction;
-		if (!action) return '';
-		if (isConnectorAccount(action.account)) return m.common_remove_from_openpost();
-		if (action.kind === 'disconnect-destination') return m.accounts_disconnect_destination();
-		return grantDestinationCount(action.account) > 1
-			? m.accounts_remove_authorization()
-			: m.accounts_remove_connection();
-	}
-
-	async function confirmAccountRemoval(): Promise<DestructiveActionOutcome> {
-		const action = accountRemovalAction;
-		if (!action || selectedWorkspaceId !== action.workspaceID || !canRemoveAccount(action.account))
-			return { ok: false };
-		const identity = auth.captureIdentity();
-		if (!identity) return { ok: false };
-		const requestSequence = ++accountRemovalRequestSequence;
-		const account = action.account;
-		const workspaceID = action.workspaceID;
-		const count = grantDestinationCount(account);
-		const isSameActor = () => actorIsCurrent(identity);
-		const isCurrentRequest = () =>
-			isSameActor() &&
-			requestSequence === accountRemovalRequestSequence &&
-			selectedWorkspaceId === workspaceID &&
-			accountRemovalAction === action;
-		try {
-			const result =
-				action.kind === 'disconnect-destination'
-					? await client.DELETE('/accounts/{account_id}', {
-							params: { path: { account_id: account.id } }
-						})
-					: await client.DELETE('/accounts/{account_id}/grant', {
-							params: { path: { account_id: account.id } }
-						});
-			const fallback =
-				action.kind === 'disconnect-destination'
-					? m.accounts_disconnect_failed()
-					: m.accounts_remove_authorization_failed();
-			if (result.error) throw new Error(fallback, { cause: result.error });
-			if (!isSameActor()) return { ok: false };
-			if (action.kind === 'disconnect-destination') {
-				queryClient.setQueryData<SocialAccount[]>(
-					openPostQueryKeys.accounts(workspaceID),
-					(current) => current?.filter((candidate) => candidate.id !== account.id)
-				);
-				await invalidateAccountMutationDependencies(queryClient, workspaceID);
-			} else {
-				await refreshAccountsAfterMutation(workspaceID, identity, isCurrentRequest);
-			}
-			if (!isCurrentRequest()) return { ok: false };
-			onAccountsChanged();
-			if (account.publishing_backend === 'zernio') {
-				return {
-					ok: true,
-					successMessage: m.accounts_zernio_disconnected({
-						account: accountContextLabel(account, providerEntries)
-					})
-				};
-			}
-			const successMessage = isConnectorAccount(account)
-				? m.accounts_connector_removed_success({
-						account: accountContextLabel(account, providerEntries)
-					})
-				: action.kind === 'disconnect-destination'
-					? m.accounts_destination_disconnected_success({
-							account: accountContextLabel(account, providerEntries)
-						})
-					: count > 1
-						? m.accounts_authorization_removed_success({ count })
-						: m.accounts_connection_removed_success({
-								account: accountContextLabel(account, providerEntries)
-							});
-			return { ok: true, successMessage };
-		} catch (e) {
-			if (!isCurrentRequest()) return { ok: false };
-			return {
-				ok: false,
-				message: toUserMessage(
-					e,
-					action.kind === 'disconnect-destination'
-						? m.accounts_disconnect_failed()
-						: m.accounts_remove_authorization_failed()
-				)
-			};
-		}
-	}
-
-	async function refreshAccountsAfterMutation(
-		workspaceID: string,
-		identity: AuthIdentityToken,
-		shouldPresent: () => boolean = () => selectedWorkspaceId === workspaceID
-	) {
+	async function refreshAccountsAfterMutation(workspaceID: string, identity: AuthIdentityToken) {
 		if (!actorIsCurrent(identity)) return;
-		const queryKey = openPostQueryKeys.accounts(workspaceID);
 		await invalidateAccountMutationDependencies(queryClient, workspaceID);
 		if (!actorIsCurrent(identity)) return;
 		try {
 			await queryClient.fetchQuery(workspaceAccountsQueryOptions(queryAPI, workspaceID));
-			if (actorIsCurrent(identity) && shouldPresent() && selectedWorkspaceId === workspaceID) {
-				accountsMutationError = '';
-			}
-		} catch (cause) {
+		} catch {
+			// The connection itself succeeded; the next reader loads the list again.
 			if (!actorIsCurrent(identity)) return;
-			queryClient.removeQueries({ queryKey, exact: true });
-			if (shouldPresent() && selectedWorkspaceId === workspaceID) {
-				accountsMutationError = toUserMessage(cause, m.accounts_load_failed());
-			}
+			queryClient.removeQueries({
+				queryKey: openPostQueryKeys.accounts(workspaceID),
+				exact: true
+			});
 		}
 	}
 
@@ -603,287 +277,15 @@
 		untrack(() => connectProvider(provider));
 	});
 
-	let openedDeepLink = '';
-	$effect(() => {
-		const scope = `${selectedWorkspaceId}:${accountId}`;
-		if (!accountId || openedDeepLink === scope || !accountsReady) return;
-		const account = accounts.find((item) => item.id === accountId);
-		if (!account) return;
-		openedDeepLink = scope;
-		void openEditAccount(account);
-	});
-
-	async function openEditAccount(account: SocialAccount) {
-		const workspaceID = selectedWorkspaceId;
-		if (!workspaceID) return;
-		const requestSequence = ++editRequestSequence;
-		editingAccount = account;
-		editingWorkspaceID = workspaceID;
-		editAccountSlug = account.slug ?? '';
-		editAccountAlias = account.alias ?? '';
-		editAccountError = '';
-		accountMetadataRefreshError = '';
-		editFeatures = [];
-		editFeaturesReady = false;
-		editFeatureSelections = {};
-		editFeaturesInitial = {};
-		editFeaturesError = '';
-		editAccountDialogOpen = true;
-		await loadEditFeatures(account, workspaceID, requestSequence);
-	}
-
-	function applyEditFeatures(features: components['schemas']['FeatureStateResponse'][]) {
-		editFeatures = features;
-		const offered = features.filter((feature) => feature.availability !== 'unsupported');
-		const next: Record<string, boolean> = {};
-		for (const feature of offered) {
-			next[feature.feature] = feature.stored_exists
-				? feature.stored_enabled
-				: feature.effective_enabled;
-		}
-		editFeatureSelections = { ...next };
-		editFeaturesInitial = { ...next };
-	}
-
-	async function loadEditFeatures(
-		account: SocialAccount,
-		workspaceID: string,
-		requestSequence: number,
-		refresh = false
-	) {
-		const options = accountFeaturesQueryOptions(featureQueryAPI, workspaceID, [account.id]);
-		const cachedFeatures = queryClient.getQueryData<
-			components['schemas']['FeatureStateResponse'][]
-		>(options.queryKey);
-		editFeaturesReady = cachedFeatures !== undefined;
-		if (cachedFeatures !== undefined && !accountEditDirty) applyEditFeatures(cachedFeatures);
-		editFeaturesLoading = !editFeaturesReady;
-		editFeaturesError = '';
-		try {
-			if (refresh) {
-				await queryClient.invalidateQueries({
-					queryKey: options.queryKey,
-					exact: true
-				});
-			}
-			const features = await queryClient.fetchQuery(options);
-			if (
-				requestSequence !== editRequestSequence ||
-				selectedWorkspaceId !== workspaceID ||
-				editingWorkspaceID !== workspaceID ||
-				editingAccount?.id !== account.id
-			) {
-				return;
-			}
-			if (!accountEditDirty) applyEditFeatures(features);
-			editFeaturesReady = true;
-		} catch (e) {
-			if (
-				requestSequence !== editRequestSequence ||
-				selectedWorkspaceId !== workspaceID ||
-				editingAccount?.id !== account.id
-			)
-				return;
-			if (e instanceof OpenPostQueryError && (e.status === 401 || e.status === 403)) {
-				queryClient.removeQueries({ queryKey: options.queryKey, exact: true });
-				editFeatures = [];
-				editFeaturesReady = false;
-				editFeatureSelections = {};
-				editFeaturesInitial = {};
-			}
-			editFeaturesError = toUserMessage(e, m.account_setup_error_load_failed());
-		} finally {
-			if (requestSequence === editRequestSequence) editFeaturesLoading = false;
-		}
-	}
-
-	function retryEditFeatures() {
-		const account = editingAccount;
-		const workspaceID = editingWorkspaceID;
-		if (!account || !workspaceID) return;
-		void loadEditFeatures(account, workspaceID, editRequestSequence, true);
-	}
-
-	function resetAccountEditor() {
-		editRequestSequence += 1;
-		editAccountDialogOpen = false;
-		editingAccount = null;
-		editingWorkspaceID = '';
-		editFeatures = [];
-		editFeaturesReady = false;
-		editFeatureSelections = {};
-		editFeaturesInitial = {};
-		editFeaturesLoading = false;
-		editAccountLoading = false;
-		accountMetadataRefreshing = false;
-	}
-
-	async function handleEditAccountDialogOpen(nextOpen: boolean) {
-		if (!nextOpen && accountEditDirty && unsavedChanges && !(await unsavedChanges.confirmDiscard()))
-			return;
-		if (nextOpen) editAccountDialogOpen = true;
-		else resetAccountEditor();
-	}
-
-	async function reconnectAccount(account: SocialAccount, provider: ProviderEntry) {
-		if (editAccountDialogOpen) {
-			const workspaceID = selectedWorkspaceId;
-			await handleEditAccountDialogOpen(false);
-			if (editAccountDialogOpen || workspaceID !== selectedWorkspaceId) return;
-		}
-		if (account.platform === 'bluesky') connectBluesky(account.account_username.replace(/^@/, ''));
-		else connectProvider(provider);
-	}
-
-	async function updateAccountSlug() {
-		const account = editingAccount;
-		const workspaceID = editingWorkspaceID;
-		const requestSequence = editRequestSequence;
-		const identity = auth.captureIdentity();
-		if (!account || !workspaceID || !identity || accountMetadataRefreshing) return;
-		const slug = editAccountSlug.trim();
-		const featureChoices = editFeatures
-			.filter((feature) => feature.availability !== 'unsupported')
-			.map((feature) => ({
-				account_id: account.id,
-				feature: feature.feature,
-				enabled: Boolean(editFeatureSelections[feature.feature]),
-				source: 'user_save' as const
-			}));
-		const isCurrentEditor = () =>
-			requestSequence === editRequestSequence &&
-			actorIsCurrent(identity) &&
-			selectedWorkspaceId === workspaceID &&
-			editingWorkspaceID === workspaceID &&
-			editingAccount?.id === account.id;
-		editAccountLoading = true;
-		editAccountError = '';
-		try {
-			const { error: err } = await client.PATCH('/accounts/{account_id}', {
-				params: { path: { account_id: account.id } },
-				body: {
-					slug,
-					alias: editAccountAlias.trim()
-				}
-			});
-			if (err) throw new Error(m.accounts_update_slug_failed(), { cause: err });
-			if (!actorIsCurrent(identity)) return;
-			await queryClient.invalidateQueries({
-				queryKey: openPostQueryKeys.accounts(workspaceID),
-				exact: true
-			});
-			if (!actorIsCurrent(identity)) return;
-			if (featureChoices.length > 0) {
-				const { error: featErr } = await client.POST('/account-features', {
-					body: { workspace_id: workspaceID, choices: featureChoices }
-				});
-				if (featErr) throw new Error(m.account_setup_error_load_failed(), { cause: featErr });
-				if (!actorIsCurrent(identity)) return;
-				await queryClient.invalidateQueries({ queryKey: featureQueryKeys.all(workspaceID) });
-				await queryClient.invalidateQueries({
-					queryKey: openPostQueryKeys.accounts(workspaceID),
-					exact: true
-				});
-			}
-			if (!isCurrentEditor()) return;
-			resetAccountEditor();
-			await loadAccounts({ workspaceID });
-		} catch (e) {
-			if (!isCurrentEditor()) return;
-			editAccountError = toUserMessage(e, m.accounts_update_slug_failed());
-		} finally {
-			if (requestSequence === editRequestSequence) editAccountLoading = false;
-		}
-	}
-
 	onDestroy(() => {
-		editRequestSequence += 1;
 		connectionMutationSequence += 1;
-		accountRemovalRequestSequence += 1;
 	});
-
-	async function refreshAccountMetadata() {
-		const account = editingAccount;
-		const workspaceID = editingWorkspaceID;
-		const requestSequence = editRequestSequence;
-		const identity = auth.captureIdentity();
-		if (!account || !workspaceID || !identity || accountMetadataRefreshing || editAccountLoading)
-			return;
-		const isCurrentEditor = () =>
-			requestSequence === editRequestSequence &&
-			actorIsCurrent(identity) &&
-			selectedWorkspaceId === workspaceID &&
-			editingWorkspaceID === workspaceID &&
-			editingAccount?.id === account.id;
-		accountMetadataRefreshing = true;
-		accountMetadataRefreshError = '';
-		let failureMessage: string = m.accounts_refresh_profile_failed();
-		try {
-			const {
-				data,
-				error: requestError,
-				response
-			} = await client.POST('/accounts/{account_id}/refresh-metadata', {
-				params: { path: { account_id: account.id } }
-			});
-			if (requestError) {
-				failureMessage = accountMetadataRefreshErrorMessage(response.status);
-				throw requestError;
-			}
-			if (!data) throw new UserFacingError(m.accounts_refresh_profile_failed());
-			if (!actorIsCurrent(identity)) return;
-			queryClient.removeQueries({ queryKey: publicProfileQueryKeys.all() });
-			void queryClient.invalidateQueries({
-				queryKey: openPostQueryKeys.socialSets(workspaceID),
-				exact: true
-			});
-			queryClient.setQueryData<SocialAccount[]>(
-				openPostQueryKeys.accounts(workspaceID),
-				(current) =>
-					current?.map((candidate) =>
-						candidate.id === account.id ? { ...candidate, ...data } : candidate
-					)
-			);
-			if (!isCurrentEditor()) return;
-			const refreshed = { ...account, ...data };
-			if (editingAccount?.id === account.id) editingAccount = refreshed;
-			onAccountsChanged();
-			showToast(
-				m.accounts_profile_refreshed({
-					account: accountContextLabel(refreshed, providerEntries)
-				}),
-				undefined,
-				'neutral'
-			);
-		} catch {
-			if (isCurrentEditor()) accountMetadataRefreshError = failureMessage;
-		} finally {
-			if (requestSequence === editRequestSequence) accountMetadataRefreshing = false;
-		}
-	}
-
-	function accountMetadataRefreshErrorMessage(status: number): string {
-		switch (status) {
-			case 403:
-				return m.accounts_refresh_profile_forbidden();
-			case 409:
-				return m.accounts_refresh_profile_conflict();
-			case 501:
-				return m.accounts_refresh_profile_unavailable();
-			default:
-				return m.accounts_refresh_profile_failed();
-		}
-	}
 
 	$effect(() => {
 		const workspaceID = selectedWorkspaceId;
 		if (workspaceID !== activeAccountScope) {
 			activeAccountScope = workspaceID;
-			accountsMutationError = '';
 			connectionMutationSequence += 1;
-			accountRemovalRequestSequence += 1;
-			accountRemovalDialogOpen = false;
-			accountRemovalAction = null;
 			oauthConfirmOpen = false;
 			slackRequest = null;
 			credentialRequest = null;
@@ -904,7 +306,6 @@
 			fediverseConnectionID = '';
 			connectingInstallationID = '';
 		}
-		if (editingWorkspaceID && editingWorkspaceID !== workspaceID) resetAccountEditor();
 	});
 
 	async function connectTwitter() {
@@ -1016,13 +417,11 @@
 		data: components['schemas']['AccountConnectionResponse'] | undefined,
 		close: () => void
 	) {
-		const current = () => isCurrentConnectionRequest(request);
-		await refreshAccountsAfterMutation(request.workspaceID, request.identity, current);
-		if (!current()) return;
+		await refreshAccountsAfterMutation(request.workspaceID, request.identity);
+		if (!isCurrentConnectionRequest(request)) return;
 		close();
 		onAccountsChanged();
-		if (onConnected) onConnected(data?.account_ids ?? []);
-		else if (data?.open_fresh_composer) await goto(resolveAppPath(accountConnectionHref(data)));
+		onConnected(data?.account_ids ?? []);
 	}
 
 	async function submitFediverseLogin() {
@@ -1102,13 +501,13 @@
 		}
 	}
 
-	function connectBluesky(handle = '') {
+	function connectBluesky() {
 		if (!selectedWorkspaceId) {
 			showToast(m.accounts_create_workspace_first());
 			return;
 		}
 		clearToast();
-		blueskyHandle = handle;
+		blueskyHandle = '';
 		blueskyAppPassword = '';
 		blueskyError = '';
 		blueskyModalOpen = true;
@@ -1296,22 +695,6 @@
 			connectingInstallationID !== provider.installation_id &&
 			(providerCanConnect(provider) || providerReadiness(provider).action === 'retry')
 		);
-	}
-
-	function providerActionLabel(provider: ProviderEntry): string {
-		if (connectingInstallationID && connectingInstallationID === provider.installation_id) {
-			return m.common_connecting();
-		}
-		if (providerCanConnect(provider)) return m.common_connect();
-		if (provider.status === 'planned') return m.accounts_provider_planned();
-		switch (providerReadiness(provider).action) {
-			case 'retry':
-				return m.accounts_provider_retry_readiness();
-			case 'reconnect':
-				return m.common_reconnect_account();
-			default:
-				return m.accounts_provider_ask_admin();
-		}
 	}
 
 	// PostMovo fork: a network the plan leaves out, or any network once the
@@ -1586,7 +969,7 @@
 				}
 			);
 			if (requestError) throw new Error(m.accounts_connect_failed(), { cause: requestError });
-			await refreshAccountsAfterMutation(workspaceID, request.identity, isCurrentRequest);
+			await refreshAccountsAfterMutation(workspaceID, request.identity);
 			if (!isCurrentRequest()) return;
 			clearConnectionFailure();
 			onAccountsChanged();
@@ -1621,228 +1004,8 @@
 	/>
 {/if}
 
-{#if feedback}
-	<div class="mb-6">
-		<InlineNotice
-			tone={feedback.tone}
-			message={feedback.message}
-			class="[overflow-wrap:anywhere]"
-			dismissLabel={m.common_dismiss()}
-			onDismiss={onFeedbackDismiss}
-		>
-			{#snippet actions()}
-				{#if feedback?.retry}
-					<Button variant="outline" size="sm" onclick={feedback.retry}>{m.common_retry()}</Button>
-				{/if}
-			{/snippet}
-		</InlineNotice>
-	</div>
-{/if}
-
-{#if connectOnly}
-	{#if canConnectWorkspace}{@render connectSection()}{/if}
-{:else}
-	<PageContainer
-		title={m.accounts_heading()}
-		themeIconRole="users"
-		{loading}
-		loadingLayout="sections"
-		loadingMessage={m.common_loading()}
-		embedded
-	>
-		{#if !workspaces || workspaces.length === 0}
-			<EmptyState
-				themeIconRole="users"
-				title={m.accounts_no_workspaces_title()}
-				actionLabel={m.common_create_workspace()}
-				actionHref={links.createWorkspaceHref}
-				variant="muted"
-			/>
-		{:else}
-			{#if error}
-				<InlineNotice
-					tone="error"
-					message={error}
-					dismissLabel={m.common_dismiss()}
-					onDismiss={() => (error = '')}
-					class="mb-6"
-				/>
-			{/if}
-
-			{#if !accountsReady || accounts.length || accountsLoadError || !canConnectWorkspace}
-				<section class="mb-10">
-					<SectionHeader
-						title={m.common_connected_accounts()}
-						description={accountsLoadError && !accountsReady
-							? undefined
-							: m.accounts_connection_summary({
-									count: accounts.length,
-									workspace: selectedWorkspaceName
-								})}
-						class="mb-4"
-					/>
-
-					{#if accountsLoadError}
-						<div data-testid="accounts-load-error">
-							<InlineNotice tone={accountsReady ? 'warning' : 'error'} message={accountsLoadError}>
-								{#snippet actions()}
-									<Button
-										variant="outline"
-										size="sm"
-										onclick={() => void loadAccounts()}
-										disabled={accountsLoading}
-									>
-										{m.common_retry()}
-									</Button>
-								{/snippet}
-							</InlineNotice>
-						</div>
-					{/if}
-					{#if accountsLoading && !accountsReady}
-						<PageLoading layout="grid" label={m.common_loading()} items={3} />
-					{:else if accounts.length}
-						{#if showAccountReadiness && publishingReadinessQuery.isError}
-							<InlineNotice tone="warning" message={m.accounts_access_failed()}>
-								{#snippet actions()}
-									<Button
-										variant="outline"
-										size="sm"
-										disabled={publishingReadinessQuery.isFetching}
-										onclick={() => publishingReadinessQuery.refetch()}
-										>{m.accounts_provider_retry_readiness()}</Button
-									>
-								{/snippet}
-							</InlineNotice>
-						{/if}
-						<div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-							{#each accounts as account (account.id)}
-								<article
-									data-testid={`account-card-${account.id}`}
-									class="flex flex-col gap-3 rounded-lg border bg-background p-4"
-								>
-									<div class="flex items-start gap-3">
-										<div class="flex min-w-0 flex-1 flex-wrap items-start gap-x-2 gap-y-1">
-											<h3 class="min-w-0 flex-1">
-												<SocialAccountIdentity
-													name={accountDisplayName(account)}
-													platform={account.platform}
-													platformLabel={accountPlatformName(account, providerEntries)}
-													avatarUrl={account.account_avatar_url}
-													size="lg"
-												/>
-											</h3>
-											<div class="flex shrink-0 items-center gap-2 pt-0.5">
-												{#if isConnectorAccount(account)}
-													<Badge
-														class="shrink-0 rounded-full border-border bg-muted text-xs whitespace-nowrap text-muted-foreground shadow-none"
-													>
-														{m.accounts_custom_connector()}
-													</Badge>
-												{/if}
-												{#if !account.is_active}
-													<Tip label={m.accounts_connection_paused()}>
-														{#snippet trigger(tipProps)}
-															<span
-																{...tipProps}
-																tabindex="-1"
-																role="img"
-																class="size-1.5 rounded-full bg-amber-500"
-																aria-label={m.accounts_connection_paused()}
-															></span>
-														{/snippet}
-													</Tip>
-												{/if}
-											</div>
-										</div>
-										{#if canEditWorkspace || (canConnectWorkspace && hasXMessaging(account))}<DropdownMenu.Root
-											>
-												<DropdownMenu.Trigger>
-													{#snippet child({ props })}
-														<Button
-															{...props}
-															variant="ghost"
-															size="icon-sm"
-															class="min-h-11 min-w-11 sm:min-h-9 sm:min-w-9"
-															aria-label={m.accounts_actions_for({
-																account: accountContextLabel(account, providerEntries)
-															})}
-														>
-															<ThemeIcon role="more-horizontal" class="size-4" />
-														</Button>
-													{/snippet}
-												</DropdownMenu.Trigger>
-												<DropdownMenu.Content align="end" class="w-64">
-													{#if hasXMessaging(account)}
-														<DropdownMenu.Item onclick={() => openEditAccount(account)}
-															>{m.x_messaging_manage()}</DropdownMenu.Item
-														>
-													{/if}
-													<DropdownMenu.Item onclick={() => openEditAccount(account)}
-														>{m.accounts_details()}</DropdownMenu.Item
-													>
-													{#if canEditWorkspace}
-														<DropdownMenu.Item
-															onSelect={() =>
-																void goto(
-																	resolveAppPath(`/channels/${encodeURIComponent(account.id)}`)
-																)}
-															data-testid="account-posting-schedule"
-															>{m.settings_posting_schedule()}</DropdownMenu.Item
-														>
-													{/if}
-													{#if canRemoveAccount(account)}<DropdownMenu.Separator />
-														{#each accountRemovalKinds(account) as kind (kind)}
-															<DropdownMenu.Item
-																variant="destructive"
-																onclick={() => requestAccountRemoval(account, kind)}
-															>
-																{accountRemovalActionLabel(account, kind)}
-															</DropdownMenu.Item>
-														{/each}{/if}
-												</DropdownMenu.Content>
-											</DropdownMenu.Root>{/if}
-									</div>
-									{#if account.is_active && account.publishing_backend === 'zernio' && !account.capability_checked_at}
-										<InlineNotice
-											tone="warning"
-											size="compact"
-											message={m.accounts_zernio_ask_admin()}
-										/>
-									{/if}
-									{#if accountServer(account) || !account.is_active}
-										<div
-											class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground"
-										>
-											{#if accountServer(account)}
-												<span class="truncate">{m.accounts_server()}: {accountServer(account)}</span
-												>
-											{/if}
-											{#if !account.is_active}
-												<span class="text-amber-700 dark:text-amber-300"
-													>{m.accounts_connection_paused()}</span
-												>
-											{/if}
-										</div>
-									{/if}
-									{@render publishingIssue(account)}
-								</article>
-							{/each}
-						</div>
-					{/if}
-				</section>
-			{/if}
-
-			{#if canConnectWorkspace}
-				{@render connectSection()}
-			{/if}
-		{/if}
-	</PageContainer>
-{/if}
-
-{#snippet connectSection()}
+{#if canConnectWorkspace}
 	<div>
-		{#if !connectOnly}<SectionHeader title={m.accounts_add_channel()} class="mb-4" />{/if}
-
 		{#if providersLoadError}
 			<div data-testid="providers-load-error" class="mb-4">
 				<InlineNotice tone={providersReady ? 'warning' : 'error'} message={providersLoadError}>
@@ -1889,7 +1052,7 @@
 		{#if providersLoading && !providersReady}
 			<PageLoading layout="grid" label={m.common_loading()} items={4} />
 		{:else if providersReady && providerEntries.length > 0}
-			{#if connectOnly && directProviders.length > 0}
+			{#if directProviders.length > 0}
 				<!-- PostMovo fork: the connect dialog offers networks as a grid. -->
 				{#if planChannelsFull}
 					<div class="mb-3" data-testid="connect-plan-full">
@@ -1917,112 +1080,10 @@
 								: '')}
 					onselect={handleProviderAction}
 				/>
-			{:else if directProviders.length > 0}
-				<div class="@container">
-					<ul class="grid grid-cols-1 gap-2 @2xl:grid-cols-2" data-testid="provider-list">
-						{#each directProviders as provider (providerKey(provider))}
-							<li
-								data-testid={`provider-card-${providerTestID(provider)}`}
-								class="flex min-h-16 items-center gap-2 rounded-lg border bg-card px-2 py-2 transition-colors hover:bg-navigation-hover sm:gap-3 sm:px-3 {providerCanConnect(
-									provider
-								) || provider.platform === 'youtube'
-									? ''
-									: 'opacity-75'}"
-							>
-								{@render providerIcon(provider.platform)}
-								<div class="min-w-0 flex-1">
-									<div class="flex flex-wrap items-center gap-2">
-										<h3 class="text-sm font-medium">
-											{providerTitle(provider)}
-										</h3>
-										{#if isConnectorProvider(provider) || (!provider.zernio_available && (provider.status === 'planned' || !providerReadiness(provider).quiet))}
-											<Badge
-												class="rounded-full px-2 py-0.5 text-xs shadow-none {providerStatusClass(
-													provider
-												)}"
-											>
-												{providerStatusLabel(provider)}
-											</Badge>
-										{/if}
-									</div>
-									{#if isConnectorProvider(provider)}
-										<p class="truncate text-sm text-muted-foreground">
-											{providerDescription(provider)}
-										</p>
-									{/if}
-									{#if !provider.zernio_available && provider.status !== 'planned' && !providerReadiness(provider).quiet}
-										<p
-											data-testid={`provider-readiness-${providerTestID(provider)}`}
-											class="mt-0.5 text-xs leading-5 text-muted-foreground"
-										>
-											{providerReadinessMessage(provider)}
-										</p>
-									{/if}
-								</div>
-								<Button
-									variant={providerCanConnect(provider) ? 'outline' : 'ghost'}
-									class="min-h-11 shrink-0 sm:min-h-9"
-									onclick={() => handleProviderAction(provider)}
-									size="sm"
-									disabled={!providerActionEnabled(provider)}
-								>
-									{#if connectingInstallationID === provider.installation_id}
-										<ProtectedIcon
-											icon="loading"
-											class="size-4 animate-spin motion-reduce:animate-none"
-										/>
-									{/if}
-									{providerActionLabel(provider)}
-								</Button>
-							</li>
-						{/each}
-					</ul>
-				</div>
 			{/if}
 		{/if}
 	</div>
-{/snippet}
-
-{#snippet publishingIssue(account: SocialAccount)}
-	{#if canEditWorkspace && account.is_active && !isConnectorAccount(account) && account.publishing_backend !== 'zernio'}
-		{@const provider = providerEntries.find(
-			(entry) =>
-				entry.platform === account.platform &&
-				!isConnectorProvider(entry) &&
-				providerHasNativeConnection(entry)
-		)}
-		<AccountPublishingCheck
-			readiness={publishingReadinessQuery.data?.get(account.id)}
-			platform={accountPlatformName(account, providerEntries)}
-			retry={() => publishingReadinessQuery.refetch()}
-			reconnect={canConnectWorkspace && provider
-				? () => reconnectAccount(account, provider)
-				: undefined}
-		/>
-	{/if}
-{/snippet}
-
-{#snippet providerIcon(platform: string)}
-	<div class="flex w-14 shrink-0 items-center justify-center">
-		{#if platform === 'youtube'}<YouTubeBrand />{:else}<span
-				class={`flex size-9 items-center justify-center rounded-full ${getPlatformColor(platform)}`}
-				><PlatformIcon
-					{platform}
-					class={platform === 'lemmy' || platform === 'peertube' || platform === 'pixelfed'
-						? 'size-5 text-white'
-						: 'size-4.5 text-white'}
-				/></span
-			>{/if}
-	</div>
-{/snippet}
-
-<DestructiveConfirmDialog
-	bind:open={accountRemovalDialogOpen}
-	title={accountRemovalTitle()}
-	description={accountRemovalDescription()}
-	confirmLabel={accountRemovalConfirmLabel()}
-	onConfirm={confirmAccountRemoval}
-/>
+{/if}
 
 <OAuthConfirmDialog
 	bind:open={oauthConfirmOpen}
@@ -2194,7 +1255,10 @@
 		<TelegramConnectionDialog
 			workspaceID={selectedWorkspaceId}
 			onClose={() => (telegramModalOpen = false)}
-			onRefresh={() => loadAccounts()}
+			onRefresh={async () => {
+				const identity = auth.captureIdentity();
+				if (identity) await refreshAccountsAfterMutation(selectedWorkspaceId, identity);
+			}}
 		/>
 	{/key}
 {/if}
@@ -2241,212 +1305,3 @@
 		{/if}
 	{/snippet}
 </CredentialConnectDialog>
-
-<Sheet.Root open={editAccountDialogOpen} onOpenChange={handleEditAccountDialogOpen}>
-	<Sheet.Content
-		side="right"
-		class="w-full! gap-0 overflow-hidden p-0 sm:max-w-lg!"
-		data-testid="account-settings-drawer"
-	>
-		<Sheet.Header class="shrink-0 border-b px-4 py-4 pe-16 text-start sm:px-5">
-			<Sheet.Title>{m.accounts_details()}</Sheet.Title>
-			<Sheet.Description class="sr-only">
-				{m.accounts_details_description()}
-			</Sheet.Description>
-		</Sheet.Header>
-		{#if editingAccount}
-			<form
-				class="flex min-h-0 flex-1 flex-col"
-				onsubmit={(e) => {
-					e.preventDefault();
-					updateAccountSlug();
-				}}
-			>
-				<div
-					class="min-h-0 flex-1 space-y-5 overflow-y-auto px-4 py-4 sm:px-5"
-					data-testid="account-settings-scroll"
-				>
-					<div
-						class="flex flex-col items-stretch gap-3 rounded-lg border bg-muted/20 p-3 sm:flex-row sm:items-center"
-					>
-						<div class="min-w-0 flex-1">
-							<SocialAccountIdentity
-								name={accountDisplayName(editingAccount)}
-								platform={editingAccount.platform}
-								platformLabel={accountPlatformName(editingAccount, providerEntries)}
-								avatarUrl={editingAccount.account_avatar_url}
-								detail={editingAccount.alias?.trim()
-									? formatSocialAccountName(
-											editingAccount.account_username,
-											editingAccount.platform
-										)
-									: accountKindLabel(editingAccount)}
-								size="lg"
-							/>
-							{#if accountServer(editingAccount)}
-								<div class="truncate text-xs text-muted-foreground">
-									{m.accounts_server()}: {accountServer(editingAccount)}
-								</div>
-							{/if}
-						</div>
-						{#if !isConnectorAccount(editingAccount) && editingAccount.publishing_backend !== 'zernio'}
-							<Button
-								class="min-h-11 shrink-0 sm:min-h-9"
-								variant="outline"
-								size="sm"
-								type="button"
-								onclick={() => void refreshAccountMetadata()}
-								disabled={accountMetadataRefreshing || editAccountLoading}
-								aria-label={m.accounts_refresh_profile_for({
-									account: accountContextLabel(editingAccount, providerEntries)
-								})}
-							>
-								{#if accountMetadataRefreshing}
-									<ProtectedIcon
-										icon="loading"
-										class="size-4 animate-spin motion-reduce:animate-none"
-									/>
-									{m.common_refreshing()}
-								{:else}
-									<ThemeIcon role="refresh" class="size-4" aria-hidden="true" />
-									{m.accounts_refresh_profile()}
-								{/if}
-							</Button>
-						{/if}
-					</div>
-					{@render publishingIssue(editingAccount)}
-					<div class="space-y-2">
-						<Label for="account-alias">{m.accounts_internal_label()}</Label>
-						<Input
-							id="account-alias"
-							class="min-h-11"
-							maxlength={100}
-							bind:value={editAccountAlias}
-						/>
-					</div>
-					{#if accountMetadataRefreshError}
-						<InlineNotice
-							tone="error"
-							message={accountMetadataRefreshError}
-							dismissLabel={m.common_dismiss()}
-							onDismiss={() => (accountMetadataRefreshError = '')}
-						/>
-					{/if}
-					{#if hasXMessaging(editingAccount)}
-						{#key `${selectedWorkspaceId}:${editingAccount.id}`}
-							<XMessagingSettings
-								workspaceId={selectedWorkspaceId}
-								accountId={editingAccount.id}
-								canConnect={canConnectWorkspace}
-							/>
-						{/key}
-					{/if}
-					{#if editFeaturesLoading && !editFeaturesReady}
-						<div class="rounded-lg border p-3 text-sm text-muted-foreground">
-							{m.common_loading()}
-						</div>
-					{:else}
-						{#if editFeaturesError}
-							<InlineNotice
-								tone={editFeaturesReady ? 'warning' : 'error'}
-								message={editFeaturesError}
-							>
-								{#snippet actions()}
-									<Button variant="outline" size="sm" onclick={retryEditFeatures}>
-										{m.common_retry()}
-									</Button>
-								{/snippet}
-							</InlineNotice>
-						{/if}
-						{#if editFeaturesReady && editFeatures.filter((f) => f.availability !== 'unsupported').length > 0}
-							<section class="space-y-3" aria-labelledby="account-feature-settings-heading">
-								<div class="space-y-1">
-									<h3 id="account-feature-settings-heading" class="text-sm font-semibold">
-										{m.account_features_details_heading()}
-									</h3>
-								</div>
-								<AccountFeaturePresentation
-									accountId={editingAccount.id}
-									features={editFeatures}
-									selections={editFeatureSelections}
-									mode="details"
-									busy={editAccountLoading}
-									onToggle={(feature, checked) => {
-										editFeatureSelections = {
-											...editFeatureSelections,
-											[feature]: checked
-										};
-									}}
-								/>
-							</section>
-						{/if}
-					{/if}
-
-					{#if selectedWorkspaceId && editingAccount.publishing_backend !== 'zernio'}
-						{#key `${selectedWorkspaceId}:${editingAccount.id}`}
-							<PostImportSettings
-								workspaceID={selectedWorkspaceId}
-								accountID={editingAccount.id}
-								canEdit={canEditWorkspace}
-							/>
-						{/key}
-					{/if}
-
-					<Disclosure summary={m.accounts_developer_shortcut()} boxed class="bg-muted/10">
-						<div class="space-y-3 border-t px-3 py-3">
-							<p class="space-y-1 text-xs leading-5 text-muted-foreground">
-								<span class="block">{m.accounts_shortcut_example()}</span>
-								<code class="block rounded bg-muted px-1 py-0.5 break-all"
-									>postmovo post create --accounts {editAccountSlug || 'main-x'}</code
-								>
-							</p>
-							<div class="space-y-2">
-								<Label for="account-slug">{m.accounts_shortcut()}</Label>
-								<Input
-									id="account-slug"
-									class="min-h-11 sm:min-h-9"
-									bind:value={editAccountSlug}
-									placeholder="main-x"
-									pattern={accountSlugPattern}
-									aria-describedby="account-slug-hint"
-									required
-								/>
-								<p id="account-slug-hint" class="text-xs text-muted-foreground">
-									{m.accounts_shortcut_hint()}
-								</p>
-							</div>
-						</div>
-					</Disclosure>
-
-					{#if editAccountError}
-						<InlineNotice
-							tone="error"
-							message={editAccountError}
-							dismissLabel={m.common_dismiss()}
-							onDismiss={() => (editAccountError = '')}
-						/>
-					{/if}
-				</div>
-				<Sheet.Footer
-					class="shrink-0 border-t bg-background px-4 py-3 sm:flex-row sm:justify-end sm:px-5"
-					data-testid="account-settings-footer"
-				>
-					<Sheet.Close>
-						{#snippet child({ props })}
-							<Button {...props} class="min-h-11 sm:min-h-9" variant="outline" type="button">
-								{m.common_cancel()}
-							</Button>
-						{/snippet}
-					</Sheet.Close>
-					<Button
-						class="min-h-11 sm:min-h-9"
-						type="submit"
-						disabled={editAccountLoading || accountMetadataRefreshing || !editAccountSlug.trim()}
-					>
-						{editAccountLoading ? m.common_saving() : m.accounts_save_details()}
-					</Button>
-				</Sheet.Footer>
-			</form>
-		{/if}
-	</Sheet.Content>
-</Sheet.Root>

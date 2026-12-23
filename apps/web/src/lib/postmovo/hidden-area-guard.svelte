@@ -1,15 +1,13 @@
 <script lang="ts">
 	// PostMovo fork: pages of areas hidden from the signed-in user send them
-	// to Publish, and upstream's Scratchpad, Inbox and Analytics send a customer
-	// to Create, Community and Insights. The server refuses hidden areas'
-	// requests either way.
+	// to Publish. The server refuses hidden areas' requests either way.
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { feedbackConfigQueryOptions } from '@openpost/query-catalog';
 	import { feedbackQueryAPI } from '#lib/query/feedback.ts';
-	import { featureVisibilityQueryOptions, isHiddenAreaRoute, replacedRoutePath } from './shell.ts';
+	import { featureVisibilityQueryOptions, isHiddenAreaRoute } from './shell.ts';
 
 	const visibility = createQuery(() => featureVisibilityQueryOptions());
 	// Read once for the shell: the command palette offers feedback only where
@@ -39,10 +37,7 @@
 
 	$effect(() => {
 		const hidden = visibility.data ? (visibility.data.hidden ?? []) : known;
-		const moved = replacedRoutePath(page.url.pathname, hidden);
-		if (moved) {
-			void goto(resolveAppPath(moved), { replaceState: true });
-		} else if (isHiddenAreaRoute(page.url.pathname, hidden)) {
+		if (isHiddenAreaRoute(page.url.pathname, hidden)) {
 			void goto(resolveAppPath('/publications'), { replaceState: true });
 		}
 	});

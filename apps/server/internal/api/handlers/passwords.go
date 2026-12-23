@@ -49,7 +49,6 @@ type AuthConfigurationOutput struct {
 		RegistrationEnabled       bool   `json:"registration_enabled"`
 		PasswordResetEnabled      bool   `json:"password_reset_enabled"`
 		EmailVerificationRequired bool   `json:"email_verification_required"`
-		PublicProfilesEnabled     bool   `json:"public_profiles_enabled"`
 		LegalAcceptanceRequired   bool   `json:"legal_acceptance_required"`
 		PurchaseChoiceRequired    bool   `json:"purchase_choice_required"`
 		WorkAccountSignIn         bool   `json:"work_account_sign_in" doc:"Whether an organization identity provider with a verified domain exists, so sign-in can find a work account by email"`
@@ -140,7 +139,6 @@ func (h *AuthHandler) Configuration(api huma.API) {
 		out.Body.RegistrationEnabled = registrationOpen && h.waitlist == nil
 		out.Body.PasswordResetEnabled = h.passwordResetSender != nil
 		out.Body.EmailVerificationRequired = h.emailVerificationRequired
-		out.Body.PublicProfilesEnabled = h.publicProfilesEnabled
 		out.Body.LegalAcceptanceRequired = h.accountPolicy.Required
 		out.Body.PurchaseChoiceRequired = h.purchaseChoiceRequired
 		out.Body.TermsURL = h.accountPolicy.TermsURL

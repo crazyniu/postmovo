@@ -2,12 +2,10 @@ import { isBillingStatusQueryKey } from "./billing";
 import type { QueryCachePlan } from "./cache-plan";
 import { isAccountFeaturesQueryKey } from "./features";
 import { organizationQueryKeys } from "./organizations";
-import { publicProfileQueryKeys } from "./public-profiles";
 import { isWorkspaceSetupQueryKey } from "./workspace-settings";
 
 export function billingMutationCachePlan(organizationId: string): QueryCachePlan {
   return {
-    remove: [{ queryKey: publicProfileQueryKeys.all() }],
     invalidate: [
       { predicate: (query) => isAccountFeaturesQueryKey(query.queryKey) },
       { predicate: (query) => isBillingStatusQueryKey(query.queryKey) },

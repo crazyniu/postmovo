@@ -682,11 +682,7 @@ export function registerAuthQueryAuthorizationBoundary(
 }
 
 function snapshotUser(user: User): User {
-	const snapshot = { ...user };
-	if (Array.isArray(user.public_profile_visible_fields)) {
-		snapshot.public_profile_visible_fields = [...user.public_profile_visible_fields];
-	}
-	return snapshot;
+	return { ...user };
 }
 
 function mergeUserProjection(serverUser: User, baselineUser: User, projectedUser: User): User {
@@ -713,8 +709,6 @@ const projectedUserFields = [
 	'is_managed',
 	'legal_acceptance_required',
 	'password_usable',
-	'public_profile_enabled',
-	'public_profile_visible_fields',
 	'username'
 ] as const satisfies readonly (keyof User)[];
 

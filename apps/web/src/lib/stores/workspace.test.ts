@@ -42,8 +42,6 @@ const bootstrapUser = {
 	username: 'person',
 	display_name: 'Person',
 	avatar_url: '',
-	public_profile_enabled: false,
-	public_profile_visible_fields: [],
 	is_admin: false,
 	is_managed: false,
 	has_password: true,

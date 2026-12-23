@@ -424,7 +424,7 @@
 				<!-- The point of an approver is to connect the accounts they own and
 				     decide what goes out. Land them where that happens. -->
 
-				<Button class="w-full" href={resolve('settings?tab=accounts')}
+				<Button class="w-full" href={resolve('settings?tab=channels')}
 					>{m.invite_connect_accounts()}</Button
 				>
 			{:else}

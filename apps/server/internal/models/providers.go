@@ -497,17 +497,3 @@ type AccountFeature struct {
 	CreatedAt       time.Time `bun:",nullzero,notnull,default:current_timestamp" json:"created_at"`
 	UpdatedAt       time.Time `bun:",nullzero,notnull,default:current_timestamp" json:"updated_at"`
 }
-
-// Prompt represents a writing prompt for content inspiration.
-type Prompt struct {
-	bun.BaseModel `bun:"table:prompts"`
-
-	ID          string    `bun:",pk" json:"id"`
-	WorkspaceID string    `bun:"workspace_id,nullzero" json:"workspace_id"` // null = global prompt
-	UserID      string    `bun:"user_id,nullzero" json:"user_id"`           // null = workspace/global prompt
-	Text        string    `bun:",notnull" json:"text"`
-	Example     string    `bun:",notnull,default:''" json:"example"`
-	Category    string    `bun:",notnull" json:"category"`
-	IsBuiltIn   bool      `bun:",default:false" json:"is_built_in"`
-	CreatedAt   time.Time `bun:",nullzero,notnull,default:current_timestamp" json:"created_at"`
-}

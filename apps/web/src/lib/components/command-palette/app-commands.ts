@@ -68,7 +68,6 @@ export function createAppCommandProvider(context: AppCommandContext): CommandPro
 		const workspace = workspaceCtx.currentWorkspace;
 		const canEdit = Boolean(workspace?.can_edit);
 		const settingsLabel = m.common_settings();
-		const studioLabel = m.nav_studio();
 		const linksLabel = m.compose_ai_context_links();
 
 		const navigation: CommandPaletteItem[] = [
@@ -100,9 +99,9 @@ export function createAppCommandProvider(context: AppCommandContext): CommandPro
 			},
 			{
 				id: 'nav:inbox',
-				label: m.common_inbox(),
+				label: m.postmovo_nav_community(),
 				icon: 'communications',
-				run: open('/inbox/engagement')
+				run: open('/community')
 			},
 			{
 				id: 'nav:notifications',
@@ -112,9 +111,9 @@ export function createAppCommandProvider(context: AppCommandContext): CommandPro
 			},
 			{
 				id: 'nav:analytics',
-				label: m.common_analytics(),
+				label: m.postmovo_nav_insights(),
 				icon: 'analytics',
-				run: open('/analytics')
+				run: open('/insights')
 			},
 			{
 				id: 'nav:links',
@@ -134,37 +133,12 @@ export function createAppCommandProvider(context: AppCommandContext): CommandPro
 						{
 							id: 'nav:ideas',
 							label: m.common_create(),
-							keywords: [
-								m.scratchpad_title(),
-								m.common_ideas(),
-								m.common_drafts(),
-								m.scratchpad_inspire()
-							],
+							keywords: [m.common_ideas(), m.common_drafts()],
 							icon: 'sparkles',
-							run: open('/ideate')
+							run: open('/create')
 						} satisfies CommandPaletteItem
 					]
 				: []),
-			{
-				id: 'nav:studio',
-				label: studioLabel,
-				icon: 'editors',
-				run: open('/prompts')
-			},
-			{
-				id: 'nav:voice-profiles',
-				label: m.ideate_voice_profiles(),
-				icon: 'edit',
-				context: studioLabel,
-				run: open('/voice-profiles')
-			},
-			{
-				id: 'nav:prompts',
-				label: m.sidebar_prompts(),
-				icon: 'sparkles',
-				context: studioLabel,
-				run: open('/prompts')
-			},
 			{
 				id: 'nav:media',
 				label: m.common_media(),
@@ -179,9 +153,9 @@ export function createAppCommandProvider(context: AppCommandContext): CommandPro
 			},
 			{
 				id: 'nav:accounts',
-				label: m.common_accounts(),
+				label: m.postmovo_sidebar_channels(),
 				icon: 'organization',
-				run: open('/accounts')
+				run: open('/settings?tab=channels')
 			},
 			{
 				id: 'nav:settings',

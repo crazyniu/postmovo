@@ -5,9 +5,7 @@ import {
   mediaQueryKeys,
   notificationQueryKeys,
   openPostQueryKeys,
-  promptQueryKeys,
   schedulingQueryKeys,
-  voiceProfileQueryKeys,
 } from "./index";
 
 // Every Workspace-scoped key family must partition by Workspace: a cache entry
@@ -52,11 +50,6 @@ describe("workspace key partitioning", () => {
         b: notificationQueryKeys.queueReminders("workspace-b"),
       },
       {
-        name: "voice profiles",
-        a: voiceProfileQueryKeys.list("workspace-a"),
-        b: voiceProfileQueryKeys.list("workspace-b"),
-      },
-      {
         name: "analytics",
         a: analyticsQueryKeys.all("workspace-a"),
         b: analyticsQueryKeys.all("workspace-b"),
@@ -65,11 +58,6 @@ describe("workspace key partitioning", () => {
         name: "scheduling",
         a: schedulingQueryKeys.publicationLists("workspace-a"),
         b: schedulingQueryKeys.publicationLists("workspace-b"),
-      },
-      {
-        name: "prompts",
-        a: promptQueryKeys.lists("workspace-a"),
-        b: promptQueryKeys.lists("workspace-b"),
       },
     ];
     for (const family of families) {

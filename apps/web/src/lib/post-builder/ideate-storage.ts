@@ -7,7 +7,6 @@ const draftSchema = z.object({
 	seriesMode: z.boolean().default(false),
 	accountIds: z.array(z.string()),
 	setId: z.string(),
-	voiceId: z.string(),
 	notes: z.string(),
 	links: z.string(),
 	direction: z.string(),

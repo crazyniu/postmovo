@@ -8,7 +8,7 @@ import { resolveAppPath } from '#lib/app-path.ts';
  */
 const routeAliases = {
 	'/posts': '/publications',
-	'/ideas': '/ideate',
+	'/ideas': '/create',
 	'/compose': '/'
 } as const;
 

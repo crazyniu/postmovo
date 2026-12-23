@@ -65,7 +65,6 @@ import (
 	"github.com/openpost/backend/internal/services/externalapps"
 	"github.com/openpost/backend/internal/services/externalwebhooks"
 	"github.com/openpost/backend/internal/services/feedback"
-	"github.com/openpost/backend/internal/services/githubstars"
 	growthservice "github.com/openpost/backend/internal/services/growth"
 	"github.com/openpost/backend/internal/services/identity"
 	"github.com/openpost/backend/internal/services/imagecaption"
@@ -337,7 +336,6 @@ func main() {
 	}}
 	identityService := identity.NewService(db, tokenEncryptor, identity.Config{
 		PublicURL:                    cfg.PublicURL,
-		NativeCallbackURL:            cfg.OIDCNativeCallbackURL,
 		RegistrationsDisabled:        cfg.DisableRegistrations,
 		RegistrationsClosedByDefault: cfg.RegistrationsClosedByDefault(),
 		RequireExplicitSignup:        cfg.Edition == config.EditionCloud,
@@ -774,11 +772,10 @@ func main() {
 		)
 	}
 	if contentGenerator != nil {
-		posts, err := postgeneration.New(contentGenerator, cfg.TextGenerationModel, nil)
+		posts, err := postgeneration.New(contentGenerator, cfg.TextGenerationModel)
 		if err != nil {
 			fatalfWithDiagnostics(diagnosticsReporter, "failed to initialize AI post builder: %v", err)
 		}
-		posts.SetContentReview(contentChecks)
 		postBuilder = posts
 		log.Printf(
 			"AI post builder enabled with model %s provider %s zero_data_retention=%t",
@@ -1070,7 +1067,6 @@ func main() {
 		mcpOAuthHandler.SetIdentityService(identityService)
 		mcpOAuthHandler.SetExternalApplicationService(externalApplicationService)
 		mcpOAuthHandler.RegisterEchoRoutes(e)
-		githubStarsService := githubstars.NewService(githubstars.Options{})
 		var registrationWaitlist *waitlist.Service
 		if cfg.HostedWaitlistEnabled {
 			registrationWaitlist = waitlistService
@@ -1116,7 +1112,6 @@ func main() {
 			EmailChangeService:        emailChangeService,
 			EmailVerificationRequired: cfg.EmailVerificationRequired,
 			PurchaseChoiceRequired:    cfg.Edition == config.EditionCloud || cfg.AppE2EHostedSignup,
-			PublicProfilesEnabled:     cfg.PublicProfilesEnabled,
 			AdminOnlyFeatures:         cfg.EffectiveAdminOnlyFeatures(),
 			AccountPolicy: handlers.AccountPolicy{
 				Required:       cfg.LegalAcceptanceRequired,
@@ -1152,7 +1147,6 @@ func main() {
 			GrowthService:                growthService,
 			NotificationService:          notificationService,
 			OrganizationOwnershipService: organizationOwnershipService,
-			GitHubStarsService:           githubStarsService,
 			AppVersion:                   version,
 			AppRevision:                  runningBuildRevision(),
 			Edition:                      cfg.Edition,
@@ -1171,7 +1165,7 @@ func main() {
 		})
 		apiroutes.FinalizeOpenAPIContract(api)
 
-		RegisterSpaRoutes(e, db, cfg.PublicURL, cfg.Edition == config.EditionCloud, cfg.PublicProfilesEnabled)
+		RegisterSpaRoutes(e, cfg.PublicURL, cfg.Edition == config.EditionCloud)
 	}
 
 	workerCtx, cancelWorker := context.WithCancel(context.Background())

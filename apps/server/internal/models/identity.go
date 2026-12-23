@@ -9,25 +9,23 @@ import (
 type User struct {
 	bun.BaseModel `bun:"table:users"`
 
-	ID                          string    `bun:",pk" json:"id"`
-	Email                       string    `bun:",unique,notnull" json:"email"`
-	Username                    string    `bun:",notnull,default:''" json:"username"`
-	DisplayName                 string    `json:"display_name"`
-	AvatarURL                   string    `json:"avatar_url"`
-	AvatarObjectKey             string    `json:"-"`
-	PublicProfile               bool      `bun:"public_profile_enabled,notnull,default:false" json:"public_profile_enabled"`
-	PublicProfileVisibilityJSON string    `bun:"public_profile_visibility_json,notnull,default:'null'" json:"-"`
-	ComposerExperience          string    `bun:"composer_experience,notnull,default:'specialized'" json:"composer_experience"`
-	PasswordHash                string    `bun:",nullzero" json:"-"`
-	IsAdmin                     bool      `bun:",notnull,default:false" json:"is_admin"`
-	IsBreakGlass                bool      `bun:"is_break_glass,notnull,default:false" json:"is_break_glass"`
-	TOTPSecretEnc               []byte    `bun:"totp_secret_encrypted" json:"-"`
-	TOTPEnabledAt               time.Time `bun:",nullzero" json:"totp_enabled_at"`
-	PasskeyEnabledAt            time.Time `bun:",nullzero" json:"passkey_enabled_at"`
-	TermsVersion                string    `bun:"terms_version,notnull,default:''" json:"terms_version"`
-	PrivacyVersion              string    `bun:"privacy_version,notnull,default:''" json:"privacy_version"`
-	LegalAcceptedAt             time.Time `bun:"legal_accepted_at,nullzero" json:"legal_accepted_at"`
-	EmailVerifiedAt             time.Time `bun:"email_verified_at,nullzero" json:"email_verified_at"`
+	ID                 string    `bun:",pk" json:"id"`
+	Email              string    `bun:",unique,notnull" json:"email"`
+	Username           string    `bun:",notnull,default:''" json:"username"`
+	DisplayName        string    `json:"display_name"`
+	AvatarURL          string    `json:"avatar_url"`
+	AvatarObjectKey    string    `json:"-"`
+	ComposerExperience string    `bun:"composer_experience,notnull,default:'specialized'" json:"composer_experience"`
+	PasswordHash       string    `bun:",nullzero" json:"-"`
+	IsAdmin            bool      `bun:",notnull,default:false" json:"is_admin"`
+	IsBreakGlass       bool      `bun:"is_break_glass,notnull,default:false" json:"is_break_glass"`
+	TOTPSecretEnc      []byte    `bun:"totp_secret_encrypted" json:"-"`
+	TOTPEnabledAt      time.Time `bun:",nullzero" json:"totp_enabled_at"`
+	PasskeyEnabledAt   time.Time `bun:",nullzero" json:"passkey_enabled_at"`
+	TermsVersion       string    `bun:"terms_version,notnull,default:''" json:"terms_version"`
+	PrivacyVersion     string    `bun:"privacy_version,notnull,default:''" json:"privacy_version"`
+	LegalAcceptedAt    time.Time `bun:"legal_accepted_at,nullzero" json:"legal_accepted_at"`
+	EmailVerifiedAt    time.Time `bun:"email_verified_at,nullzero" json:"email_verified_at"`
 	// DisabledAt is when an operator turned the account off (PostMovo).
 	DisabledAt time.Time `bun:"disabled_at,nullzero" json:"-"`
 	CreatedAt  time.Time `bun:",nullzero,notnull,default:current_timestamp" json:"created_at"`
@@ -181,7 +179,6 @@ type OIDCAuthRequest struct {
 	Intent             string    `bun:",notnull" json:"intent"`
 	ReauthAction       string    `bun:"reauth_action,notnull,default:''" json:"reauth_action,omitempty"`
 	ReturnPath         string    `bun:"return_path,notnull,default:'/'" json:"return_path"`
-	Native             bool      `bun:",notnull,default:false" json:"native"`
 	ExpiresAt          time.Time `bun:",notnull" json:"expires_at"`
 	ConsumedAt         time.Time `bun:",nullzero" json:"consumed_at,omitempty"`
 	CreatedAt          time.Time `bun:",nullzero,notnull,default:current_timestamp" json:"created_at"`
@@ -243,21 +240,6 @@ type ReauthGrant struct {
 	ExpiresAt  time.Time `bun:",notnull" json:"expires_at"`
 	ConsumedAt time.Time `bun:",nullzero" json:"consumed_at,omitempty"`
 	CreatedAt  time.Time `bun:",nullzero,notnull,default:current_timestamp" json:"created_at"`
-}
-
-type OIDCNativeHandoff struct {
-	bun.BaseModel `bun:"table:oidc_native_handoffs"`
-
-	ID             string    `bun:",pk" json:"id"`
-	CodeHash       string    `bun:"code_hash,unique,notnull" json:"-"`
-	UserID         string    `bun:"user_id,notnull" json:"user_id"`
-	SessionID      string    `bun:"session_id,notnull" json:"session_id"`
-	Purpose        string    `bun:",notnull,default:'login'" json:"purpose"`
-	Action         string    `bun:",notnull,default:''" json:"action,omitempty"`
-	TokenEncrypted []byte    `bun:"token_encrypted,notnull" json:"-"`
-	ExpiresAt      time.Time `bun:",notnull" json:"expires_at"`
-	ConsumedAt     time.Time `bun:",nullzero" json:"consumed_at,omitempty"`
-	CreatedAt      time.Time `bun:",nullzero,notnull,default:current_timestamp" json:"created_at"`
 }
 
 type OIDCLogoutEvent struct {

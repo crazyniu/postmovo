@@ -28,7 +28,7 @@
 		>
 			{#snippet actions()}
 				<Button
-					href="/settings?tab=accounts"
+					href="/settings?tab=channels"
 					variant="outline"
 					size="sm"
 					data-testid="{testId}-disabled-recovery">{m.feature_disabled_open_details()}</Button
@@ -44,7 +44,7 @@
 		themeIconRole={empty.iconRole}
 		title={empty.title}
 		actionLabel={m.feature_disabled_open_details()}
-		actionHref="/settings?tab=accounts"
+		actionHref="/settings?tab=channels"
 		variant="muted"
 	/>
 	{#if reason}

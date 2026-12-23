@@ -4,12 +4,10 @@ import type { QueryCachePlan } from "./cache-plan";
 import { developerQueryKeys } from "./developer";
 import { openPostWorkspaceKey } from "./keys";
 import { isOrganizationDetailQueryKey, organizationQueryKeys } from "./organizations";
-import { publicProfileQueryKeys } from "./public-profiles";
 import { workspaceSettingsQueryKeys } from "./workspace-settings";
 
 function acceptedWorkspaceCachePlan(workspaceId: string): QueryCachePlan {
   return {
-    remove: [{ queryKey: publicProfileQueryKeys.all() }],
     invalidate: [
       { queryKey: developerQueryKeys.mcpActivityRoot() },
       { queryKey: organizationQueryKeys.all(), exact: true },

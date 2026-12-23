@@ -70,7 +70,6 @@ export interface PublicationBuildRequest {
 	idea: string;
 	account_ids: string[];
 	social_set_id?: string;
-	voice_profile_id?: string;
 	context_urls?: string[];
 	context_notes?: string;
 	context_may_publish?: boolean;
@@ -151,7 +150,6 @@ export interface PublicationBuild {
 	context_urls?: string[];
 	assets?: PublicationBuildAsset[];
 	social_set_id?: string;
-	voice_profile_id?: string;
 	input?: {
 		idea: string;
 		sources?: Array<{ id: string; text?: string; publishable?: boolean }>;
@@ -284,7 +282,6 @@ export interface PublicationDiscoveryRequest {
 	workspace_id: string;
 	focus?: string;
 	audience?: string;
-	voice_profile_id?: string;
 	platforms: string[];
 	limit: number;
 }

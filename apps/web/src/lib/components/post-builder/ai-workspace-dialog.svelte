@@ -29,7 +29,6 @@
 		generationPhases?: AIGenerationPhase[];
 		generationMessage?: string;
 		destinationSummary?: string;
-		voiceSummary?: string;
 		loadingOpportunities?: boolean;
 		opportunityLoadingMessage?: string;
 		findingMore?: boolean;
@@ -67,7 +66,6 @@
 		generationPhases = [],
 		generationMessage = '',
 		destinationSummary = '',
-		voiceSummary = '',
 		loadingOpportunities = false,
 		opportunityLoadingMessage = '',
 		findingMore = false,
@@ -121,9 +119,9 @@
 					{#if step === 'brief' || (step === 'angles' && entry !== 'ideate')}
 						<Dialog.Description class="mt-1 max-w-3xl">{description}</Dialog.Description>
 					{/if}
-					{#if destinationSummary || voiceSummary}
+					{#if destinationSummary}
 						<p class="mt-2 text-xs text-muted-foreground">
-							{[destinationSummary, voiceSummary].filter(Boolean).join(' · ')}
+							{destinationSummary}
 						</p>
 					{/if}
 				</div>

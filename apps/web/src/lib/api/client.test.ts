@@ -42,12 +42,8 @@ describe('api client authorization settlement', () => {
 		const testClient = createSettlingApiClient(
 			mockserved(401, { detail: 'invalid or expired token' }, sessionRejected)
 		);
-		const { response } = await testClient.POST('/prompts', {
-			body: {
-				category: 'launch',
-				example: 'We shipped it.',
-				text: 'Write a launch post.'
-			}
+		const { response } = await testClient.POST('/tags', {
+			body: { workspace_id: 'workspace-1', name: 'Launch', color: '#f97316' }
 		});
 
 		expect(response.status).toBe(401);
@@ -67,7 +63,7 @@ describe('api client authorization settlement', () => {
 		const testClient = createSettlingApiClient(
 			mockserved(401, { detail: 'missing authorization header' }, sessionRejected)
 		);
-		const { response } = await testClient.GET('/prompts/categories', {});
+		const { response } = await testClient.GET('/workspaces', {});
 
 		expect(response.status).toBe(401);
 		expect(settleUnauthorized).toHaveBeenCalledWith(capturedIdentity);

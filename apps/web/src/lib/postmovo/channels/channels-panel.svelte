@@ -27,6 +27,7 @@
 	import { queuePausesQueryOptions } from '../shell.ts';
 	import ChannelRow from './channel-row.svelte';
 	import { connectedAccountKind } from './connect-grid.ts';
+	import ConnectionReturn from './connection-return.svelte';
 	import QueuePauseConfirm from './queue-pause-confirm.svelte';
 	import { resumeQueue } from './queue-pause.ts';
 	import SettingsHeading from '../settings/settings-heading.svelte';
@@ -71,6 +72,21 @@
 		[getPlatformName(channel.platform), connectedAccountKind(channel)].filter(Boolean).join(' · ');
 	// A sign-in shared with other channels stays; otherwise disconnecting removes it.
 	const sharesSignIn = (channel: SocialAccount) => (channel.grant_destination_count ?? 0) > 1;
+	// Zernio holds the sign-in of its channels, so there is none here to remove.
+	const usesZernio = (channel: SocialAccount) => channel.publishing_backend === 'zernio';
+	function removalDescription(channel: SocialAccount) {
+		const account = channelName(channel);
+		if (usesZernio(channel)) return m.accounts_zernio_disconnect_body({ account });
+		if (sharesSignIn(channel))
+			return m.accounts_disconnect_destination_body({
+				count: channel.grant_destination_count ?? 0,
+				account
+			});
+		return m.accounts_remove_connection_body({
+			account,
+			platform: getPlatformName(channel.platform)
+		});
+	}
 
 	function refresh() {
 		void invalidateAccountMutationDependencies(queryClient, workspaceId);
@@ -81,7 +97,7 @@
 		const channel = removing;
 		if (!channel) return { ok: false };
 		const path = { params: { path: { account_id: channel.id } } };
-		const result = sharesSignIn(channel)
+		const result = usesZernio(channel) || sharesSignIn(channel)
 			? await client.DELETE('/accounts/{account_id}', path)
 			: await client.DELETE('/accounts/{account_id}/grant', path);
 		if (result.error) {
@@ -95,6 +111,8 @@
 		return { ok: true };
 	}
 </script>
+
+<ConnectionReturn />
 
 {#if planShown}
 	<section class="mb-6 rounded-xl bg-muted/60 p-4" data-testid="channels-plan-card">
@@ -214,17 +232,7 @@
 	title={m.accounts_disconnect_destination_title({
 		account: removing ? channelName(removing) : ''
 	})}
-	description={removing
-		? sharesSignIn(removing)
-			? m.accounts_disconnect_destination_body({
-					count: removing.grant_destination_count ?? 0,
-					account: channelName(removing)
-				})
-			: m.accounts_remove_connection_body({
-					account: channelName(removing),
-					platform: getPlatformName(removing.platform)
-				})
-		: ''}
+	description={removing ? removalDescription(removing) : ''}
 	confirmLabel={m.settings_disconnect()}
 	onConfirm={confirmRemove}
 />

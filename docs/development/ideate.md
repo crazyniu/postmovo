@@ -4,7 +4,7 @@ Ideate turns one source idea into four complete alternatives. The author compare
 
 ## Create and Scratchpad
 
-The Ideas routes open Create. Board, Gallery and Week share one Scratchpad. Calendar shows tentative dates and links to the same items. A build link with `?build=` still opens the stored alternatives. The shell keeps generation alive when the dialog closes. An unfinished prompt from this browser session can be added to Scratchpad explicitly.
+`/create` shows the ideas board and gallery over Scratchpad items. A build link with `?build=` opens the stored alternatives in the dialog. The shell keeps generation alive when the dialog closes.
 
 Workspace editors share notes, attributed sources and proposed copy through `/scratchpad`. A planning date is a calendar day in the workspace, independent of delivery. The planner applies revisions atomically and can reverse a change using the revisions it receives. A note or plan alone creates no publication. The manual handoff creates one draft from `draft_text` in the same transaction that links it. After an option is selected, the builder links its draft back to the original item at the expected revision. A conflict preserves the draft and the newer note separately.
 
@@ -17,14 +17,14 @@ Adapt takes a structural cue from the saved excerpt. Only the author's own words
 This is a code-led Operate extension of the incumbent orange-brown Dither Workspace interface, using existing tokens and shared controls. No new visual world is introduced.
 
 - **Thesis:** one idea becomes four actual posts; an explicit choice creates a draft.
-- **First viewport:** labelled idea field, Attach, destination selector, Voice and context disclosure, and Give me four posts. Explain the disabled action when no account is selected.
+- **First viewport:** labelled idea field, Attach, destination selector, Context disclosure, and Give me four posts. Explain the disabled action when no account is selected.
 - **Signature interaction:** switching accounts changes all four native previews together. Choosing one saves its editable visual and opens the draft composer.
 - **Motion:** inherit restrained shared-control feedback and reduced-motion behavior, with no decorative or entrance animation.
 - **User state:** preserve authored text and visual fields across reload. Draft selection and publication remain separate actions.
 
-The entry screen has one idea field, optional attachments, the existing Social Set control, and **Give me four posts**. Voice, links, source notes, and explicit direction sit behind **Voice and context**. Attachments start as private generation context; the author explicitly permits each asset to appear in a post.
+The entry screen has one idea field, optional attachments, the existing Social Set control, and **Give me four posts**. Links, source notes, and explicit direction sit behind **Context**. Attachments start as private generation context; the author explicitly permits each asset to appear in a post.
 
-Results collapse the input into a short source summary. Four cards show native previews through `@openpost/social-preview`. Switching the account changes all four previews. Inline text edits and existing visual-field editors save to the durable build with its expected revision. Reloading restores the idea, attachments, account selection, context, voice selection, and edited alternatives.
+Results collapse the input into a short source summary. Four cards show native previews through `@openpost/social-preview`. Switching the account changes all four previews. Inline text edits and existing visual-field editors save to the durable build with its expected revision. Reloading restores the idea, attachments, account selection, context, and edited alternatives.
 
 There is no format quota. All four may be text when media would weaken the idea. Other supported treatments are an existing publishable source asset, a filled meme, a filled messages/group-chat/receipt/status-page document, or a required image/video upload. A visual may have an empty caption where the destination permits it.
 
@@ -52,7 +52,7 @@ Standalone meme suggestions use the same complete semantic routing index. Select
 
 ## Voice ownership
 
-Existing reusable Voice Profiles remain authoritative. A Workspace default applies unless the account has an assignment or the build explicitly selects a profile. `/voice-profiles` edits identity, language, guidance, humor, formality, preferred words, avoided phrases, and approved examples. Other existing definition fields are preserved. Account assignment is explicit. Profile edits affect future generation, not saved builds or posts. Ordinary post edits do not silently train the profile.
+The builder writes in the Workspace's default voice profile, unless the account has an assignment or the build names a profile. Nothing in the product edits profiles any more: a new Workspace gets a neutral default, and profiles saved earlier keep working for generation and for the MCP `get_writing_context` tool. Ordinary post edits do not train a profile.
 
 ## Missing assets and publication readiness
 
@@ -74,13 +74,3 @@ Research checked on 2026-10-10 informed the design, rather than supplying univer
 Reuse wording when it works. Adapt for actual voice, audience, limits, or media constraints. Never fabricate evidence to make a claim stronger. Fictional artifacts should read as jokes and use visible parody framing when plausible correspondence could be mistaken for real evidence.
 
 Structural tests and successful live generation establish operation, not better humor or higher reach. Evaluate changes against representative ideas and approved voices, with blind author review. Track source fidelity, voice fit, meaningful alternatives, panel-role correctness, readable visuals, caption/visual fit, required edits, latency, and cost. Allow rejection of both the old and new result sets. No measured publishability uplift is claimed.
-
-## Native mobile
-
-The native `/ideate` screen uses the same durable four-option Builder, decision model, account capabilities, and voice defaults. Open it from Quick Capture or the Workspace menu. Attachments default to private context; the author explicitly allows each one to appear in a post. Voice and extra context stay behind a disclosure.
-
-Results are four plain cards, with the proposed text and visual rather than platform preview shells. Different account wording is available in a compact disclosure. The displayed caption and visual come from the same destination. A failed secondary visual has a visible retry action. Source videos appear as labelled attachments.
-
-Meme PNGs use the existing server renderer. Messages, group chats, receipts, and status pages use native SVG rendering and export the displayed artifact as a PNG. Selection uploads only the chosen option's visuals, retains each editable recipe, and calls the same option commit endpoint. It opens an ordinary draft and never publishes automatically. Native draft saves preserve destination formats, explicit empty captions, segment settings, and media. Adding a matching real asset satisfies the stored requirement without deleting it.
-
-The latest build ID is restored from device storage scoped to the server, actor, and Workspace. A fresh Quick Capture handoff takes precedence. Generation continues through server jobs when the app closes; foregrounding resumes inspection. In-flight responses and selection are fenced against identity changes. Native screenshot fixtures remain outside the shipping entry.

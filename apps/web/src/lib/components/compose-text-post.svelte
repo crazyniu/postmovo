@@ -105,7 +105,6 @@
 	import ComposerPublishActions from '#lib/postmovo/composer/delivery-actions.svelte';
 	// PostMovo fork: the Ideas button shows only where AI writing is set up.
 	import ComposerAIActionButton from '#lib/postmovo/composer/ai-action-button.svelte';
-	import ComposerVoiceChip from '#lib/postmovo/studio-voice-chip.svelte';
 	import ComposerPromptNote from './compose/composer-prompt-note.svelte';
 	import ComposerDeliveryFeedback from './composer-delivery-feedback.svelte';
 	import ComposerDestinationTabs from './composer-destination-tabs.svelte';
@@ -2133,8 +2132,8 @@
 
 	function accountRecoveryHref(accountID?: string): string {
 		return accountID
-			? `/settings?tab=accounts&account_id=${encodeURIComponent(accountID)}`
-			: '/settings?tab=accounts';
+			? `/settings?tab=channels&account_id=${encodeURIComponent(accountID)}`
+			: '/settings?tab=channels';
 	}
 
 	function operationReadinessBlocker(operation: DeliveryOperation): string {
@@ -6486,16 +6485,6 @@
 												</button>
 
 												{#if i === 0 && !activeVariantAccountId && !isThread}
-													<ComposerVoiceChip
-														workspaceId={selectedWorkspaceId}
-														voiceProfileId={ai.aiVoiceProfileID}
-														accounts={selectedAccounts.map((account) => ({
-															id: account.id,
-															label: accountLabel(account)
-														}))}
-														bind:voiceName={ai.aiVoiceName}
-														onChange={(id) => (ai.aiVoiceProfileID = id)}
-													/>
 													<ComposerAIActionButton
 														hasText={Boolean(posts[0]?.content.trim())}
 														building={ai.buildingPost}

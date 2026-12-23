@@ -15,7 +15,6 @@ import {
   organizationQueryKeys,
   passwordChangeCachePlan,
   publicationInvalidationCachePlan,
-  publicProfileQueryKeys,
   workspaceInvitationAcceptanceCachePlan,
   workspaceInvitationRefreshCachePlan,
   workspaceCreationCachePlan,
@@ -24,7 +23,6 @@ import {
 } from "./index";
 
 async function applyPlan(client: QueryClient, plan: QueryCachePlan) {
-  for (const filters of plan.remove ?? []) client.removeQueries(filters);
   await Promise.all(plan.invalidate.map((filters) => client.invalidateQueries(filters)));
 }
 
@@ -55,18 +53,16 @@ describe("mutation cache plans", () => {
 
   it("owns every account mutation dependency without crossing Workspace scope", async () => {
     const client = new QueryClient();
-    const profile = publicProfileQueryKeys.detail("founder");
     const accounts = openPostQueryKeys.accounts("workspace-1");
     const otherAccounts = openPostQueryKeys.accounts("workspace-2");
     const readiness = accountCatalogQueryKeys.publishingReadiness("workspace-1");
     const socialSets = openPostQueryKeys.socialSets("workspace-1");
     const features = featureQueryKeys.accountStates("workspace-1", ["account-1"]);
     const setup = workspaceSettingsQueryKeys.setup("workspace-1");
-    seed(client, profile, accounts, otherAccounts, readiness, socialSets, features, setup);
+    seed(client, accounts, otherAccounts, readiness, socialSets, features, setup);
 
     await applyPlan(client, accountMutationCachePlan("workspace-1"));
 
-    expect(client.getQueryData(profile)).toBeUndefined();
     for (const queryKey of [accounts, readiness, socialSets, features, setup]) {
       expectInvalidated(client, queryKey);
     }
@@ -95,7 +91,6 @@ describe("mutation cache plans", () => {
 
   it("invalidates billing projections across cached Workspaces and the captured organization", async () => {
     const client = new QueryClient();
-    const profile = publicProfileQueryKeys.detail("founder");
     const billingOne = billingQueryKeys.status("workspace-1");
     const billingTwo = billingQueryKeys.status("workspace-2");
     const features = featureQueryKeys.accountStates("workspace-2", ["account-1"]);
@@ -104,7 +99,6 @@ describe("mutation cache plans", () => {
     const otherOrganizationAudit = organizationQueryKeys.audit("organization-2", { limit: 20 });
     seed(
       client,
-      profile,
       billingOne,
       billingTwo,
       features,
@@ -115,7 +109,6 @@ describe("mutation cache plans", () => {
 
     await applyPlan(client, billingMutationCachePlan("organization-1"));
 
-    expect(client.getQueryData(profile)).toBeUndefined();
     for (const queryKey of [billingOne, billingTwo, features, setup, organizationAudit]) {
       expectInvalidated(client, queryKey);
     }
@@ -164,15 +157,13 @@ describe("mutation cache plans", () => {
 describe("Workspace invitation cache plans", () => {
   it("refreshes bootstrap and every newly reachable Workspace dependency", async () => {
     const client = new QueryClient();
-    const profile = publicProfileQueryKeys.detail("founder");
     const bootstrap = openPostBootstrapQueryKeys.app("workspace-1");
     const workspaces = openPostBootstrapQueryKeys.workspaces();
     const organizationTeam = organizationQueryKeys.team("organization-1");
     const workspaceTeam = workspaceSettingsQueryKeys.team("workspace-1");
-    seed(client, profile, bootstrap, workspaces, organizationTeam, workspaceTeam);
+    seed(client, bootstrap, workspaces, organizationTeam, workspaceTeam);
 
     const plan = workspaceInvitationAcceptanceCachePlan("workspace-1");
-    expect(plan.remove).toEqual([{ queryKey: publicProfileQueryKeys.all() }]);
     expect(plan.invalidate.map((filters) => filters.queryKey ?? "predicate")).toEqual([
       openPostBootstrapQueryKeys.appRoot(),
       openPostBootstrapQueryKeys.workspaces(),
@@ -188,7 +179,6 @@ describe("Workspace invitation cache plans", () => {
 
     await applyPlan(client, plan);
 
-    expect(client.getQueryData(profile)).toBeUndefined();
     for (const queryKey of [bootstrap, workspaces, organizationTeam, workspaceTeam]) {
       expectInvalidated(client, queryKey);
     }

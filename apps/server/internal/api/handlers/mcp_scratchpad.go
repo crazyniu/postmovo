@@ -5,9 +5,9 @@ import (
 	"errors"
 	"strings"
 
+	"github.com/danielgtaylor/huma/v2"
 	"github.com/openpost/backend/internal/services/scratchpad"
 	"github.com/openpost/backend/internal/services/voiceprofiles"
-	"github.com/uptrace/bun"
 )
 
 const (
@@ -201,15 +201,10 @@ type mcpWritingVoice struct {
 	Definition voiceprofiles.Definition       `json:"definition"`
 }
 
+// writingContext loads the writing brief. Callers check Workspace edit access first.
 func (h *MCPHandler) writingContext(ctx context.Context, userID string, in mcpWritingInput) (mcpWritingBrief, error) {
-	return loadWritingBrief(ctx, h.db, userID, in)
-}
-
-// loadWritingBrief is the shared writing context for MCP clients and server
-// suggestions. Callers check Workspace edit access first.
-func loadWritingBrief(ctx context.Context, db *bun.DB, userID string, in mcpWritingInput) (mcpWritingBrief, error) {
 	brief := mcpWritingBrief{Inspiration: []mcpWritingReference{}, Gaps: []string{}}
-	service := scratchpad.New(db)
+	service := scratchpad.New(h.db)
 	actor := workspaceActor(ctx, userID)
 	refs := in.ReferenceIDs
 	if in.ItemID != "" {
@@ -241,7 +236,7 @@ func loadWritingBrief(ctx context.Context, db *bun.DB, userID string, in mcpWrit
 	if strings.TrimSpace(brief.AuthorNotes) == "" && strings.TrimSpace(brief.DraftText) == "" {
 		brief.Gaps = append(brief.Gaps, "Ask what happened to the author before making first-person claims.")
 	}
-	voices, err := resolveWritingVoices(ctx, voiceprofiles.New(db), in)
+	voices, err := resolveWritingVoices(ctx, voiceprofiles.New(h.db), in)
 	if err != nil {
 		return brief, voiceProfileError(err)
 	}
@@ -293,4 +288,17 @@ func resolveWritingVoices(ctx context.Context, service *voiceprofiles.Service, i
 		}
 	}
 	return voices, nil
+}
+
+func voiceProfileError(err error) error {
+	switch {
+	case errors.Is(err, voiceprofiles.ErrInvalidInput):
+		return huma.Error400BadRequest(err.Error())
+	case errors.Is(err, voiceprofiles.ErrNotFound):
+		return huma.Error404NotFound("Voice Profile or connected account not found")
+	case errors.Is(err, voiceprofiles.ErrDefaultRequired):
+		return huma.Error409Conflict("Every Workspace must keep one default Voice Profile")
+	default:
+		return huma.Error503ServiceUnavailable("Voice Profiles are temporarily unavailable")
+	}
 }

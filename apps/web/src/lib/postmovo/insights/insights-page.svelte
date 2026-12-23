@@ -310,7 +310,7 @@
 						}),
 						body: getPlatformName(needsReconnect.platform),
 						action: m.video_editor_gate_reconnect_cta(),
-						href: `/settings?tab=accounts&account_id=${encodeURIComponent(needsReconnect.id)}`
+						href: `/settings?tab=channels&account_id=${encodeURIComponent(needsReconnect.id)}`
 					}
 				]
 			: [])
@@ -604,7 +604,7 @@
 				title={m.postmovo_sidebar_connect_channel()}
 				description={m.postmovo_home_step_channel_body()}
 				actionLabel={workspace?.can_connect ? m.postmovo_sidebar_connect_channel() : undefined}
-				actionHref={workspace?.can_connect ? resolveAppPath('/accounts') : undefined}
+				actionHref={workspace?.can_connect ? resolveAppPath('/settings?tab=channels') : undefined}
 			/>
 		{:else if overview}
 			{#if takeaways.length > 0}

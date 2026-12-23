@@ -36,7 +36,7 @@ function createBillingQueryAPI(transport: QueryTransport): BillingQueryAPI {
 export const billingQueryAPI = createBillingQueryAPI(client);
 
 export async function invalidateBillingDependencies(
-	cache: Pick<QueryClient, 'invalidateQueries' | 'removeQueries'>,
+	cache: Pick<QueryClient, 'invalidateQueries'>,
 	scope: { workspaceID: string; organizationID: string }
 ) {
 	await executeQueryCachePlan(cache, billingMutationCachePlan(scope.organizationID));

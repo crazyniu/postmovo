@@ -5,7 +5,6 @@ import {
 	isMoreNavigationRoute,
 	isNavigationItemActive,
 	isNavigationItemAvailable,
-	overviewNavigation,
 	primaryNavigation
 } from './app-navigation.ts';
 
@@ -48,7 +47,6 @@ const everythingButReview = [
 	'analytics',
 	'links',
 	'ideate',
-	'studio',
 	'media',
 	'workflows',
 	'accounts',
@@ -92,8 +90,7 @@ describe('review-only approver access', () => {
 			['/settings', 'security'],
 			['/login', null],
 			['/invite', null],
-			['/legal-acceptance', null],
-			['/u/someone', null]
+			['/legal-acceptance', null]
 		] as const) {
 			expect(confinedApproverRedirect(confinedApprover, path, tab), path).toBeNull();
 		}
@@ -103,22 +100,20 @@ describe('review-only approver access', () => {
 		for (const [path, tab] of [
 			['/', null],
 			['/calendar', null],
-			['/inbox/engagement', null],
+			['/community', null],
 			['/inbox/messages', null],
 			['/grow', null],
-			['/analytics', null],
+			['/insights', null],
 			['/analytics/links', null],
 			['/analytics/links/clicks', null],
-			['/ideate', null],
-			['/prompts', null],
-			['/voice-profiles', null],
+			['/create', null],
 			['/media', null],
 			['/workflows', null],
 			['/workflows/reposts', null],
-			['/accounts', null],
 			['/settings', null],
 			['/settings', 'general'],
 			['/settings', 'members'],
+			['/settings', 'channels'],
 			['/settings', 'developer'],
 			['/settings', 'plan']
 		] as const) {
@@ -143,17 +138,12 @@ describe('Links destination', () => {
 			.map((item) => item.id);
 	}
 
-	it('sits directly below Analytics on the desktop sidebar', () => {
-		const ids = overviewNavigation.map((item) => item.id);
-		expect(ids.indexOf('links')).toBe(ids.indexOf('analytics') + 1);
-	});
-
 	it('selects exactly one destination across analytics and link routes', () => {
-		expect(activeIDs('/analytics')).toEqual(['analytics']);
+		expect(activeIDs('/insights')).toEqual(['analytics']);
 		expect(activeIDs('/analytics/links')).toEqual(['links']);
 		expect(activeIDs('/analytics/links/clicks')).toEqual(['links']);
 		expect(activeIDs('/analytics/links/link-1')).toEqual(['links']);
-		expect(activeIDs('/analytics/linksmith')).toEqual(['analytics']);
+		expect(activeIDs('/analytics/linksmith')).toEqual([]);
 	});
 
 	it('keeps Links in the phone More menu', () => {

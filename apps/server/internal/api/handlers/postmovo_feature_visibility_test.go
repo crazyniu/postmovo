@@ -32,10 +32,10 @@ func featureVisibilityRequest(t *testing.T, adminOnly []string, token string) (*
 }
 
 func TestFeatureVisibilityHidesAdminOnlyFeaturesFromEveryone(t *testing.T) {
-	rec, body := featureVisibilityRequest(t, []string{"studio", "links"}, "web-token")
+	rec, body := featureVisibilityRequest(t, []string{"media_library", "links"}, "web-token")
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
-	require.Equal(t, []string{"studio", "links"}, body.AdminOnly)
-	require.Equal(t, []string{"studio", "links"}, body.Hidden)
+	require.Equal(t, []string{"media_library", "links"}, body.AdminOnly)
+	require.Equal(t, []string{"media_library", "links"}, body.Hidden)
 }
 
 func TestFeatureVisibilityWithoutAdminOnlyFeaturesHidesNothing(t *testing.T) {
@@ -49,6 +49,6 @@ func TestFeatureVisibilityWithoutAdminOnlyFeaturesHidesNothing(t *testing.T) {
 }
 
 func TestFeatureVisibilityRequiresAuthentication(t *testing.T) {
-	rec, _ := featureVisibilityRequest(t, []string{"studio"}, "")
+	rec, _ := featureVisibilityRequest(t, []string{"media_library"}, "")
 	require.Equal(t, http.StatusUnauthorized, rec.Code)
 }

@@ -53,7 +53,7 @@ export function createAccountCatalogQueryAPI(transport: QueryTransport): Account
 export const accountCatalogQueryAPI = createAccountCatalogQueryAPI(client);
 
 export async function invalidateAccountMutationDependencies(
-	cache: Pick<QueryClient, 'invalidateQueries' | 'removeQueries'>,
+	cache: Pick<QueryClient, 'invalidateQueries'>,
 	workspaceID: string
 ) {
 	await Promise.all([

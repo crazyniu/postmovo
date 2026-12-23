@@ -23,7 +23,7 @@ func (g *scriptedGenerator) Generate(_ context.Context, request ai.GenerateReque
 func newShortenService(t *testing.T, replies ...string) (*Service, *scriptedGenerator) {
 	t.Helper()
 	generator := &scriptedGenerator{replies: replies}
-	service, err := New(generator, "test-model", nil)
+	service, err := New(generator, "test-model")
 	require.NoError(t, err)
 	return service, generator
 }

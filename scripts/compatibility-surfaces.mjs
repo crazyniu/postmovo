@@ -19,7 +19,6 @@ const requiredCompatibilityEntryIDs = [
   "rest.posts.legacy-renditions",
   "rest.posts.legacy-write",
   "rest.posts.schedule-overview",
-  "rest.prompts",
   "rest.publication-builds.whole-build-commit",
   "schema.publications.intent-alias",
   "schema.workspaces.media-cleanup-days",

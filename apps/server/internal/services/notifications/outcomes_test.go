@@ -35,7 +35,7 @@ func TestAccountCredentialFailureOutcomeIsAccountScopedByGeneration(t *testing.T
 	require.Equal(t, "account_needs_attention:account-1:3", input.DedupKey)
 	require.Equal(t, "Connected account needs attention", input.Title)
 	require.Equal(t, "Publishing is paused until the account is reconnected.", input.Body)
-	require.Equal(t, "/settings?tab=accounts", input.Href)
+	require.Equal(t, "/settings?tab=channels", input.Href)
 	require.Equal(t, []models.NotificationAction{{Label: "Reconnect account", Href: input.Href, Kind: "primary"}}, input.Actions)
 
 	// The per-publication warning stays publication-scoped, so the two
@@ -81,6 +81,6 @@ func TestEngagementReceivedOutcomeUsesStableEventIDForDedup(t *testing.T) {
 	input, err := materializeOutcome(outcome.notificationOutcome())
 	require.NoError(t, err)
 	require.Equal(t, "new_engagement:account-1:remote-comment-1", input.DedupKey)
-	require.Equal(t, "/inbox/engagement?item=row-uuid-2", input.Href)
+	require.Equal(t, "/community?item=row-uuid-2", input.Href)
 	require.Equal(t, "row-uuid-2", input.Payload["engagement_id"])
 }

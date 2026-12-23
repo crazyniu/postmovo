@@ -35,7 +35,6 @@ const (
 	GoogleProviderID      = "google"
 	AuthRequestTTL        = 10 * time.Minute
 	ReauthGrantTTL        = 5 * time.Minute
-	NativeHandoffTTL      = 2 * time.Minute
 	defaultAssuranceAge   = 12 * time.Hour
 	runtimeCacheTTL       = 15 * time.Minute
 )
@@ -54,7 +53,6 @@ var (
 	ErrUserInfoSubject        = errors.New("userinfo subject does not match id token subject")
 	ErrReauthRequired         = errors.New("recent reauthentication is required")
 	ErrInvalidReauthGrant     = errors.New("invalid or expired reauthentication grant")
-	ErrNativeHandoff          = errors.New("invalid or expired native oidc handoff")
 	ErrTokenPolicyDenied      = errors.New("organization policy does not allow this token")
 	ErrSSOAssuranceRequired   = errors.New("organization sso authentication is required")
 	ErrBackchannelLogout      = errors.New("invalid oidc back-channel logout request")
@@ -81,7 +79,6 @@ type EnvironmentProviderConfig struct {
 
 type Config struct {
 	PublicURL             string
-	NativeCallbackURL     string
 	Environment           EnvironmentProviderConfig
 	FirstParty            []EnvironmentProviderConfig
 	Supabase              SupabaseConfig
@@ -128,7 +125,6 @@ type BeginInput struct {
 	ReauthAction   string
 	ReturnPath     string
 	BrowserBinding string
-	Native         bool
 }
 
 type BeginResult struct {
@@ -170,7 +166,6 @@ var hostedIssuerPolicy = netguard.URLPolicy{
 
 func NewService(db *bun.DB, encryptor *servicecrypto.TokenEncryptor, cfg Config) *Service {
 	cfg.PublicURL = strings.TrimRight(strings.TrimSpace(cfg.PublicURL), "/")
-	cfg.NativeCallbackURL = strings.TrimSpace(cfg.NativeCallbackURL)
 	cfg.Environment = normalizeManagedProvider(cfg.Environment, EnvironmentProviderID, "environment", "Single sign-on")
 	if cfg.Environment.Name == "" {
 		cfg.Environment.Name = "Single sign-on"
@@ -438,7 +433,6 @@ func (s *Service) newAuthRequest(
 		Intent:             intent,
 		ReauthAction:       strings.TrimSpace(input.ReauthAction),
 		ReturnPath:         SafeReturnPath(input.ReturnPath),
-		Native:             input.Native,
 		ExpiresAt:          now.Add(AuthRequestTTL),
 		CreatedAt:          now,
 	}
@@ -1183,10 +1177,6 @@ func (s *Service) providerSecret(provider models.IdentityProvider) (string, erro
 
 func (s *Service) callbackURL(providerID string) string {
 	return s.config.PublicURL + "/api/v1/auth/oidc/" + url.PathEscape(providerID) + "/callback"
-}
-
-func (s *Service) NativeCallbackURL() string {
-	return s.config.NativeCallbackURL
 }
 
 func (s *Service) PublicURL() string {
