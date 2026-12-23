@@ -251,16 +251,29 @@ func publicationListQuery(
 	return query
 }
 
+// hasDestinationSQL asks whether a listed post has a destination in a state.
+const hasDestinationSQL = "EXISTS (SELECT 1 FROM renditions AS destination WHERE destination.publication_id = publication.id AND destination.status = ?)"
+
 func publicationActivityBucketQuery(query *bun.SelectQuery, bucket string) *bun.SelectQuery {
 	switch bucket {
 	case "scheduled":
+		// PostMovo fork: a post whose other destination failed still has this
+		// one in its channel's queue.
 		return query.Where(
-			"(publication.status IN (?) OR (publication.status = ? AND publication.scheduled_at IS NOT NULL))",
+			"(publication.status IN (?) OR (publication.status = ? AND publication.scheduled_at IS NOT NULL) OR (publication.status = ? AND "+hasDestinationSQL+"))",
 			bun.List([]string{models.PublicationStatusScheduled, models.PublicationStatusPublishing}),
 			models.PublicationStatusReady,
+			models.PublicationStatusFailed, models.RenditionStatusScheduled,
 		)
 	case "published":
-		return query.Where("publication.status = ?", models.PublicationStatusPublished)
+		// PostMovo fork: a destination that went out counts as sent while the
+		// post's other destinations still wait for their own times.
+		return query.Where(
+			"(publication.status = ? OR (publication.status IN (?) AND "+hasDestinationSQL+"))",
+			models.PublicationStatusPublished,
+			bun.List([]string{models.PublicationStatusScheduled, models.PublicationStatusPublishing}),
+			models.RenditionStatusPublished,
+		)
 	case "failed":
 		return query.
 			Where("publication.status = ?", models.PublicationStatusFailed).

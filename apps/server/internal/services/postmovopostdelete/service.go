@@ -35,6 +35,10 @@ const (
 	StateGone = "gone"
 )
 
+// runningJobStatuses are the states in which a deletion's job can still
+// record its outcome.
+var runningJobStatuses = []string{"pending", "processing"}
+
 // CodeReconnectRequired marks a failure that reconnecting the account fixes.
 const CodeReconnectRequired = "reconnect_required"
 
@@ -158,7 +162,8 @@ func Support(account models.SocialAccount, grantedScopes string) platform.PostDe
 
 // Request queues deleting one published destination of a publication. The
 // caller has authorized editing the publication. Asking again while a delete
-// runs, or after it finished, returns the existing record.
+// runs, or after it finished, returns the existing record. A delete whose job
+// ended without recording an outcome can be asked for again.
 func (s *Service) Request(ctx context.Context, workspaceID, publicationID, accountID, userID string) (*Deletion, error) {
 	var result *Deletion
 	err := s.db.RunInTx(ctx, &sql.TxOptions{}, func(txCtx context.Context, tx bun.Tx) error {
@@ -171,12 +176,18 @@ func (s *Service) Request(ctx context.Context, workspaceID, publicationID, accou
 		}
 		var existing Deletion
 		err = tx.NewSelect().Model(&existing).Where("rendition_id = ?", target.Rendition.ID).For("UPDATE").Scan(txCtx)
-		switch {
-		case err == nil && (existing.State == StateDeleting || existing.State == StateDeleted):
-			result = &existing
-			return nil
-		case err != nil && !errors.Is(err, sql.ErrNoRows):
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
 			return fmt.Errorf("load deletion: %w", err)
+		}
+		if err == nil {
+			settled, stateErr := stillStands(txCtx, tx, existing)
+			if stateErr != nil {
+				return stateErr
+			}
+			if settled {
+				result = &existing
+				return nil
+			}
 		}
 		support := Support(target.Account, target.GrantedScopes)
 		if !support.Supported {
@@ -211,6 +222,21 @@ func (s *Service) Request(ctx context.Context, workspaceID, publicationID, accou
 		return nil, err
 	}
 	return result, nil
+}
+
+// stillStands reports whether a recorded deletion finished or is still running.
+func stillStands(ctx context.Context, db bun.IDB, deletion Deletion) (bool, error) {
+	if deletion.State != StateDeleting {
+		return deletion.State == StateDeleted, nil
+	}
+	running, err := db.NewSelect().Model((*models.Job)(nil)).
+		Where("id = ?", deletion.JobID).
+		Where("status IN (?)", bun.List(runningJobStatuses)).
+		Exists(ctx)
+	if err != nil {
+		return false, fmt.Errorf("load deletion job: %w", err)
+	}
+	return running, nil
 }
 
 // HandleJob deletes the post on its network and records the outcome. A
@@ -367,7 +393,7 @@ func failureFor(provider string, err error) (string, string) {
 	}
 	var outcome *providerwrite.OutcomeError
 	if errors.As(err, &outcome) && outcome.Kind == providerwrite.StatusAmbiguous {
-		return "outcome_unknown", "PostMovo couldn't confirm that " + name + " deleted the post. Try again."
+		return codeOutcomeUnknown, outcomeUnknownMessage(name)
 	}
 	var providerErr *platform.HTTPError
 	if errors.As(err, &providerErr) {
@@ -384,6 +410,12 @@ func failureFor(provider string, err error) (string, string) {
 		return code, name + " didn't delete the post. Try again."
 	}
 	return "delete_failed", name + " didn't delete the post. Try again."
+}
+
+const codeOutcomeUnknown = "outcome_unknown"
+
+func outcomeUnknownMessage(network string) string {
+	return "PostMovo couldn't confirm that " + network + " deleted the post. Try again."
 }
 
 func networkName(provider string) string {

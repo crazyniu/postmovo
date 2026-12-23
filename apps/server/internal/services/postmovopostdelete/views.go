@@ -28,6 +28,7 @@ type viewRow struct {
 	AccountScopes      string    `bun:"account_scopes"`
 	GrantScopes        string    `bun:"grant_scopes"`
 	DeletionState      string    `bun:"deletion_state"`
+	DeletionRunning    bool      `bun:"deletion_running"`
 	DeletionError      string    `bun:"deletion_error_code"`
 	DeletionMessage    string    `bun:"deletion_error_message"`
 	DeletedAt          time.Time `bun:"deleted_at"`
@@ -53,6 +54,7 @@ func LoadViews(ctx context.Context, db bun.IDB, publicationIDs []string) (map[st
 		ColumnExpr("r.id AS rendition_id, sa.platform, sa.capability_state_json").
 		ColumnExpr("COALESCE(sa.publishing_connection_id, '') AS publishing_connection_id").
 		ColumnExpr("sa.granted_scopes AS account_scopes, COALESCE(g.granted_scopes, '') AS grant_scopes").
+		ColumnExpr("EXISTS (SELECT 1 FROM jobs AS j WHERE j.id = d.job_id AND j.status IN (?)) AS deletion_running", bun.List(runningJobStatuses)).
 		ColumnExpr("COALESCE(d.state, '') AS deletion_state, COALESCE(d.error_code, '') AS deletion_error_code").
 		ColumnExpr("COALESCE(d.error_message, '') AS deletion_error_message, d.deleted_at, d.updated_at AS deletion_updated_at").
 		ColumnExpr("COALESCE(st.status, '') AS analytics_status, st.updated_at AS analytics_updated_at").
@@ -74,13 +76,17 @@ func LoadViews(ctx context.Context, db bun.IDB, publicationIDs []string) (map[st
 		switch {
 		case row.DeletionState == StateDeleted:
 			view.State, view.At = StateDeleted, row.DeletedAt
-		case row.DeletionState == StateDeleting:
+		case row.DeletionState == StateDeleting && row.DeletionRunning:
 			view.State, view.At = StateDeleting, row.DeletionUpdatedAt
 		case row.AnalyticsStatus == string(platform.AnalyticsStatusNotFound):
 			view.State, view.At = StateGone, row.AnalyticsUpdatedAt
 		case row.DeletionState == StateFailed:
 			view.State, view.At = StateFailed, row.DeletionUpdatedAt
 			view.ErrorCode, view.ErrorMessage = row.DeletionError, row.DeletionMessage
+		case row.DeletionState == StateDeleting:
+			// Its job ended without recording an outcome.
+			view.State, view.At = StateFailed, row.DeletionUpdatedAt
+			view.ErrorCode, view.ErrorMessage = codeOutcomeUnknown, outcomeUnknownMessage(networkName(row.Platform))
 		}
 		views[row.RenditionID] = view
 	}

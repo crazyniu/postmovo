@@ -10,7 +10,9 @@ import {
 	postSort,
 	shortId,
 	sortPosts,
-	sumNumbers
+	sumNumbers,
+	tabDate,
+	tabDestinations
 } from './post-views.ts';
 
 const url = (query: string) => new URL(`https://app.test/publications${query}`);
@@ -53,6 +55,34 @@ describe('post views', () => {
 		expect(postDate({ status: 'draft', updated_at: '2026-12-19T07:00:00Z' })).toBe(
 			'2026-12-19T07:00:00Z'
 		);
+	});
+
+	it('lists each channel of a post under the tab it belongs to', () => {
+		const sent = { id: 'x', status: 'published', published_at: '2026-12-20T09:01:00Z' };
+		const waits = { id: 'ig', status: 'scheduled', schedule_override: '2026-12-22T15:00:00Z' };
+		const broke = { id: 'in', status: 'failed' };
+		const post = {
+			status: 'scheduled',
+			scheduled_at: '2026-12-20T09:00:00Z',
+			renditions: [sent, waits]
+		};
+		expect(tabDestinations([sent, waits, broke], 'queue')).toEqual([waits]);
+		expect(tabDestinations([sent, waits, broke], 'sent')).toEqual([sent, broke]);
+		expect(tabDestinations([sent, waits, broke], 'drafts')).toHaveLength(3);
+		expect(tabDate(post, 'queue')).toBe('2026-12-22T15:00:00Z');
+		expect(tabDate(post, 'sent')).toBe('2026-12-20T09:01:00Z');
+		expect(tabDate({ ...post, status: 'failed', renditions: [broke, waits] }, 'queue')).toBe(
+			'2026-12-22T15:00:00Z'
+		);
+		const later = {
+			status: 'scheduled',
+			scheduled_at: '2026-12-21T09:00:00Z',
+			renditions: [{ status: 'scheduled' }]
+		};
+		expect(sortPosts([post, later], 'oldest', (item) => tabDate(item, 'queue'))).toEqual([
+			later,
+			post
+		]);
 	});
 
 	it('keeps the sending time of a post that waits in the TikTok inbox', () => {

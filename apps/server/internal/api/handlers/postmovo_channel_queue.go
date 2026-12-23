@@ -82,7 +82,8 @@ func channelPostingSchedules(ctx context.Context, db bun.IDB, workspaceID, socia
 }
 
 // channelQueuedTimes lists the times already taken in a channel's queue: the
-// effective time of every unpublished destination of a scheduled post.
+// effective time of every destination that still waits to publish, whatever
+// happened to its post's other destinations.
 func channelQueuedTimes(ctx context.Context, db bun.IDB, workspaceID, socialAccountID, excludePublicationID string, now time.Time) ([]models.Publication, error) {
 	var taken []struct {
 		ScheduledAt         time.Time `bun:"scheduled_at"`
@@ -96,8 +97,9 @@ func channelQueuedTimes(ctx context.Context, db bun.IDB, workspaceID, socialAcco
 		ColumnExpr("p.random_delay_minutes, p.random_delay_explicit").
 		Where("p.workspace_id = ?", workspaceID).
 		Where("r.social_account_id = ?", socialAccountID).
-		Where("p.status = ?", models.PublicationStatusScheduled).
-		Where("r.status <> ?", models.RenditionStatusPublished).
+		Where("(p.status = ? AND r.status <> ? OR r.status IN (?, ?))",
+			models.PublicationStatusScheduled, models.RenditionStatusPublished,
+			models.RenditionStatusScheduled, models.RenditionStatusPublishing).
 		Where("p.id <> ?", excludePublicationID).
 		Where("COALESCE(r.schedule_override, p.scheduled_at) >= ?", now.UTC().Add(-24*time.Hour)).
 		Scan(ctx, &taken)

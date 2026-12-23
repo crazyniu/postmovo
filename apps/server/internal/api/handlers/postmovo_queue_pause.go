@@ -163,8 +163,9 @@ func (h *PublicationHandler) resumeQueue(ctx context.Context, userID, accountID 
 	return state, nil
 }
 
-// overdueQueuedPosts lists the scheduled posts with a destination on the
-// channel whose time has passed, ordered by that time.
+// overdueQueuedPosts lists the posts with a destination waiting on the channel
+// whose time has passed, ordered by that time. The post itself can already
+// read failed or publishing because of another destination.
 func (h *PublicationHandler) overdueQueuedPosts(ctx context.Context, accountID string, now time.Time) ([]string, error) {
 	var rows []struct {
 		ID string    `bun:"id"`
@@ -177,7 +178,7 @@ func (h *PublicationHandler) overdueQueuedPosts(ctx context.Context, accountID s
 		ColumnExpr("min(COALESCE(r.schedule_override, p.scheduled_at)) AS at").
 		Where("r.social_account_id = ?", accountID).
 		Where("r.status = ?", models.RenditionStatusScheduled).
-		Where("p.status = ?", models.PublicationStatusScheduled).
+		Where("p.status IN (?)", bun.List(append([]string{models.PublicationStatusScheduled}, waitingDestinationPostStatuses...))).
 		Where("COALESCE(r.schedule_override, p.scheduled_at) <= ?", now).
 		Group("p.id").
 		OrderExpr("at ASC, p.id ASC").
@@ -204,6 +205,9 @@ func (h *PublicationHandler) moveOverduePost(ctx context.Context, userID, postID
 	if err != nil {
 		return err
 	}
+	if waitsBesideOthers(&post) {
+		return h.moveWaitingDestinations(ctx, &post, post.Revision, plan.at)
+	}
 	_, err = h.applySchedulePlan(ctx, userID, &post, post.Revision, plan)
 	return err
 }
@@ -222,11 +226,15 @@ func (h *PublicationHandler) overduePlan(ctx context.Context, db bun.IDB, post *
 		delay = post.RandomDelayMinutes
 	}
 	var renditions []models.Rendition
-	if err := db.NewSelect().Model(&renditions).
+	query := db.NewSelect().Model(&renditions).
 		Where("publication_id = ?", post.ID).
-		Where("status <> ?", models.RenditionStatusPublished).
-		Order("position ASC", "id ASC").
-		Scan(ctx); err != nil {
+		Order("position ASC", "id ASC")
+	if waitsBesideOthers(post) {
+		query = query.Where("status = ?", models.RenditionStatusScheduled)
+	} else {
+		query = query.Where("status <> ?", models.RenditionStatusPublished)
+	}
+	if err := query.Scan(ctx); err != nil {
 		return channelQueuePlan{}, err
 	}
 	plan := channelQueuePlan{at: map[string]time.Time{}}
