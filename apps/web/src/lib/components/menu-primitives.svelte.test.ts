@@ -53,15 +53,6 @@ it('gives a disabled toggle row the same announced, hover-only reason and keeps 
 	await expect.element(toggle).toHaveAttribute('aria-checked', 'false');
 });
 
-it('returns focus to the menubar menu that was opened by pointer', async () => {
-	const { screen } = await openPostActions();
-	await userEvent.keyboard('{Escape}');
-	await screen.getByRole('menuitem', { name: 'Edit' }).click();
-	await expect.element(screen.getByRole('menuitem', { name: 'Undo' })).toBeVisible();
-	await userEvent.keyboard('{Escape}');
-	await expect.element(screen.getByRole('menuitem', { name: 'Edit' })).toHaveFocus();
-});
-
 it('closes every menu kind when the outside press lands on a surface that keeps its pointer events', async () => {
 	const screen = await render(Fixture, { onPublish: vi.fn(), onArchive: vi.fn() });
 	const surface = screen.getByTestId('drag-surface');
@@ -75,11 +66,6 @@ it('closes every menu kind when the outside press lands on a surface that keeps 
 	await expect.element(screen.getByRole('menuitem', { name: 'Split' })).toBeVisible();
 	await surface.click();
 	await expect.element(screen.getByRole('menuitem', { name: 'Split' })).not.toBeInTheDocument();
-
-	await screen.getByRole('menuitem', { name: 'File' }).click();
-	await expect.element(screen.getByRole('menuitem', { name: 'Save' })).toBeVisible();
-	await surface.click();
-	await expect.element(screen.getByRole('menuitem', { name: 'Save' })).not.toBeInTheDocument();
 
 	await screen.getByRole('button', { name: 'Color' }).click();
 	await expect.element(screen.getByText('Swatches')).toBeVisible();

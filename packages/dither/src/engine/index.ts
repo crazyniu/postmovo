@@ -1,8 +1,8 @@
 /**
  * The dither engine, ported from dithercn (MIT, see ../../NOTICE.md):
  * threshold matrices with blue noise, theme colours, fill ramps, SVG
- * pattern geometry, image dithering, a visibility-aware frame loop and a
- * WebGL field shader. Framework-free; UI packages wrap it.
+ * pattern geometry and a visibility-aware frame loop. Framework-free; UI packages
+ * wrap it.
  */
 export {
   BAYER_2,
@@ -53,21 +53,3 @@ export type {
   FillPatternSpec,
   FillRamp,
 } from "./pattern.js";
-export { MAX_LIVE_CONTEXTS, mountDitherShader } from "./shader.js";
-export type {
-  DitherShaderOptions,
-  DitherShaderState,
-  DitherUniforms,
-  MountedDitherShader,
-  ShaderUniformValue,
-} from "./shader.js";
-export { DITHER_METHODS, ditherImage } from "./diffuse.js";
-export type {
-  DiffuseOptions,
-  DiffusionMethod,
-  DitherMethod,
-  ImagePalette,
-  OrderedMethod,
-  PaletteColor,
-  PixelBuffer,
-} from "./diffuse.js";
