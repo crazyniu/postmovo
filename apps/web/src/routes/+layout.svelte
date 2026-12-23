@@ -195,6 +195,7 @@
 	const standaloneRoutes = [
 		'/onboarding',
 		'/checkout',
+		'/subscribe',
 		'/verify-email',
 		'/legal-acceptance',
 		'/preview',
@@ -282,7 +283,8 @@
 			});
 	});
 	let isPublicCheckoutTransactionRoute = $derived(
-		currentPath === '/checkout' &&
+		// PostMovo fork: Paddle's payment links open the fork's payment page.
+		['/checkout', '/subscribe'].includes(currentPath) &&
 			Boolean(paddleTransactionIDFromSearchParams(page.url.searchParams))
 	);
 	let isPublicRoute = $derived(

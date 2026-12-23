@@ -14,6 +14,7 @@ import (
 	"github.com/openpost/backend/internal/services/auth"
 	"github.com/openpost/backend/internal/services/identity"
 	"github.com/openpost/backend/internal/services/organizationguard"
+	"github.com/openpost/backend/internal/services/postmovoplans"
 	"github.com/openpost/backend/internal/services/workspacedeletion"
 	"github.com/uptrace/bun"
 )
@@ -386,6 +387,14 @@ func (s *Service) deletionBlockers(ctx context.Context, db organizationDB, organ
 	blockers := []Blocker{}
 	if billingState != "none" && billingState != "canceled" {
 		blockers = append(blockers, Blocker{Code: "active_billing", Message: "Resolve the Paddle subscription and wait for Paddle to confirm a canceled state before deleting this Organization"})
+	}
+	// PostMovo fork: a plan bought through Paddle would keep charging.
+	renewing, err := postmovoplans.RenewingSubscription(ctx, db, organizationID)
+	if err != nil {
+		return nil, err
+	}
+	if renewing {
+		blockers = append(blockers, Blocker{Code: "active_billing", Message: "Cancel your subscription under Settings › Billing before deleting this organization."})
 	}
 	pendingCheckout, err := db.NewSelect().Model((*models.BillingCheckoutAttempt)(nil)).Where("organization_id = ? AND LOWER(status) != ?", organizationID, "canceled").Exists(ctx)
 	if err != nil {

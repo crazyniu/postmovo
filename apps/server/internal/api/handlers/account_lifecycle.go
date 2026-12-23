@@ -18,6 +18,7 @@ import (
 	"github.com/openpost/backend/internal/services/identity"
 	"github.com/openpost/backend/internal/services/mediastore"
 	"github.com/openpost/backend/internal/services/organizationdeletion"
+	"github.com/openpost/backend/internal/services/postmovoplans"
 	"github.com/openpost/backend/internal/services/workspacedeletion"
 	"github.com/uptrace/bun"
 )
@@ -587,6 +588,17 @@ func (h *AccountLifecycleHandler) appendBillingBlockers(ctx context.Context, use
 		return err
 	}
 	for _, organizationID := range organizationIDs {
+		// PostMovo fork: a plan bought through Paddle would keep charging.
+		renewing, err := postmovoplans.RenewingSubscription(ctx, h.db, organizationID)
+		if err != nil {
+			return err
+		}
+		if renewing {
+			impact.Blockers = append(impact.Blockers, DeletionBlocker{
+				Code: "active_billing", OrganizationID: organizationID,
+				Message: "Cancel your subscription under Settings › Billing before deleting this account.",
+			})
+		}
 		active, err := h.db.NewSelect().Model((*models.BillingSubscription)(nil)).
 			Where("organization_id = ? AND status IN (?)", organizationID, bun.List(activeBillingStatuses)).
 			Where("provider IN (?)", bun.List(models.BillingGrantingProviders)).

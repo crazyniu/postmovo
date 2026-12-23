@@ -1,8 +1,9 @@
 <script lang="ts">
 	// PostMovo fork: Settings › Plans and billing, after Buffer's Billing page:
 	// the plan in a card of rows, where invoices go, and the invoices. Changing
-	// the plan opens the "Change your plan" dialog instead of another page.
-	import { LayoutGrid, Layers, ShoppingCart, Sparkles, Users } from '@lucide/svelte';
+	// the plan opens the "Change your plan" dialog instead of another page. The
+	// payment method is changed on Paddle's page.
+	import { CreditCard, LayoutGrid, Layers, ShoppingCart, Sparkles, Users } from '@lucide/svelte';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { Button } from '@openpost/ui/components/button';
 	import * as DropdownMenu from '@openpost/ui/components/dropdown-menu';
@@ -25,6 +26,9 @@
 	} from './plan-standing.svelte.ts';
 	import { FREE_CHANNEL_LIMIT, TRIAL_DAYS, paidPlans, planPrice } from './plans.ts';
 	import { billingEmailChanged, channelCount, planBillingLine } from './billing.ts';
+	import CancelSubscriptionDialog from './cancel-subscription-dialog.svelte';
+	import { keepPlan, openLink, paymentMethodURL } from './checkout.ts';
+	import InvoiceList from './invoice-list.svelte';
 
 	const SUPPORT_URL = 'mailto:support@postmovo.com';
 	const PRICING_URL = 'https://postmovo.com/pricing';
@@ -32,13 +36,18 @@
 	const workspace = $derived(workspaceCtx.currentWorkspace);
 	const plan = createPlanStanding(() => workspace?.id ?? '');
 
-	const trialEnds = $derived(
-		plan.trialEndsAt
-			? new Intl.DateTimeFormat(getLocaleTag(), { dateStyle: 'long' }).format(
-					new Date(plan.trialEndsAt)
-				)
-			: ''
-	);
+	function longDate(value: string | undefined): string {
+		if (!value) return '';
+		return new Intl.DateTimeFormat(getLocaleTag(), { dateStyle: 'long' }).format(new Date(value));
+	}
+	const trialEnds = $derived(longDate(plan.trialEndsAt));
+	const periodLine = $derived.by(() => {
+		if (plan.endsAt) return m.postmovo_billing_ends({ date: longDate(plan.endsAt) });
+		if (plan.renewsAt && !plan.pastDue) {
+			return m.postmovo_billing_renews({ date: longDate(plan.renewsAt) });
+		}
+		return '';
+	});
 	const planLine = $derived.by(() => {
 		if (plan.trialActive) return m.postmovo_billing_trial_ends({ date: trialEnds });
 		const paid = paidPlans.find((candidate) => candidate.id === plan.plan);
@@ -76,6 +85,31 @@
 			claiming = false;
 		}
 	}
+
+	let canceling = $state(false);
+	let working = $state(false);
+	async function run(action: () => Promise<void>, fallback: string) {
+		if (working) return;
+		working = true;
+		failure = '';
+		try {
+			await action();
+		} catch (cause) {
+			failure = toUserMessage(cause, fallback);
+		} finally {
+			working = false;
+		}
+	}
+	const keep = () =>
+		run(async () => {
+			await keepPlan(workspace?.id ?? '');
+			showToast(m.postmovo_billing_kept(), 'success');
+		}, m.postmovo_billing_keep_failed());
+	const updatePaymentMethod = () =>
+		run(
+			() => openLink(() => paymentMethodURL(workspace?.id ?? '')),
+			m.postmovo_billing_link_failed()
+		);
 
 	// The field follows the stored address until the person types.
 	let emailDraft = $state<string | undefined>(undefined);
@@ -154,10 +188,33 @@
 								<a {...props} href={SUPPORT_URL}>{m.app_error_support()}</a>
 							{/snippet}
 						</DropdownMenu.Item>
+						{#if plan.subscribed && plan.canManage && !plan.endsAt}
+							<DropdownMenu.Separator />
+							<DropdownMenu.Item
+								variant="destructive"
+								onSelect={() => (canceling = true)}
+								data-testid="billing-cancel">{m.settings_cancel_subscription()}</DropdownMenu.Item
+							>
+						{/if}
 					</DropdownMenu.Content>
 				</DropdownMenu.Root>
 			</div>
 
+			{#if plan.pastDue}
+				<InlineNotice
+					tone="error"
+					message={m.postmovo_billing_past_due({ plan: planName(plan.plan) })}
+					class="mb-3"
+				>
+					{#snippet actions()}
+						{#if plan.canManage}
+							<Button variant="outline" size="sm" disabled={working} onclick={updatePaymentMethod}
+								>{m.common_update_payment_method()}</Button
+							>
+						{/if}
+					{/snippet}
+				</InlineNotice>
+			{/if}
 			<div class="divide-y rounded-xl border" data-testid="billing-plan-card">
 				<div class="flex items-center gap-4 p-4">
 					{@render mark(Layers)}
@@ -173,8 +230,40 @@
 						<p class="mt-0.5 text-sm text-muted-foreground" data-testid="billing-plan-line">
 							{planLine}
 						</p>
+						{#if periodLine}
+							<p class="text-sm text-muted-foreground" data-testid="billing-period">{periodLine}</p>
+						{/if}
 					</div>
+					{#if plan.endsAt && plan.canManage}
+						<Button
+							variant="outline"
+							size="sm"
+							class="[@media(pointer:coarse)]:min-h-11"
+							disabled={working}
+							onclick={keep}
+							data-testid="billing-keep">{m.postmovo_billing_keep()}</Button
+						>
+					{/if}
 				</div>
+				{#if plan.subscribed && plan.canManage}
+					<div class="flex flex-wrap items-center gap-4 p-4">
+						{@render mark(CreditCard)}
+						<div class="min-w-0 flex-1 basis-40">
+							<h3 class="font-medium">{m.postmovo_billing_payment_method()}</h3>
+							<p class="mt-0.5 text-sm text-muted-foreground">
+								{m.postmovo_billing_payment_method_body()}
+							</p>
+						</div>
+						<Button
+							variant="outline"
+							size="sm"
+							class="[@media(pointer:coarse)]:min-h-11"
+							disabled={working}
+							onclick={updatePaymentMethod}
+							data-testid="billing-payment-method">{m.common_update_payment_method()}</Button
+						>
+					</div>
+				{/if}
 				{#if plan.trialActive}
 					<div class="flex items-center gap-4 p-4">
 						{@render mark(ShoppingCart)}
@@ -292,14 +381,19 @@
 			</section>
 		{/if}
 
-		<section class="border-t pt-8" aria-labelledby="billing-invoices">
-			<h2 id="billing-invoices" class="text-base font-semibold">{m.postmovo_billing_invoices()}</h2>
-			<p
-				class="mt-3 rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground"
-				data-testid="billing-invoices-empty"
-			>
-				{m.postmovo_billing_invoices_empty()}
-			</p>
-		</section>
+		{#if plan.canManage && workspace}
+			<section class="border-t pt-8" aria-labelledby="billing-invoices">
+				<h2 id="billing-invoices" class="text-base font-semibold">
+					{m.postmovo_billing_invoices()}
+				</h2>
+				<InvoiceList workspaceId={workspace.id} subscribed={plan.subscribed} />
+			</section>
+			<CancelSubscriptionDialog
+				bind:open={canceling}
+				workspaceId={workspace.id}
+				plan={planName(plan.plan)}
+				until={longDate(plan.renewsAt)}
+			/>
+		{/if}
 	{/if}
 </div>

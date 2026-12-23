@@ -88,6 +88,8 @@ type Standing struct {
 	// BillingEmail is where invoices go; empty means the organization owner's.
 	BillingEmail string
 	Limits       Limits
+	// Subscription is the Paddle subscription behind the plan, if there is one.
+	Subscription Subscription
 }
 
 // Paid reports a plan the customer pays for, which a trial is not.
@@ -148,6 +150,10 @@ func (s *Service) Standing(ctx context.Context, organizationID string) (Standing
 		standing.BillingEmail = row.BillingEmail
 		standing.TrialClaimed = !row.TrialStartedAt.IsZero()
 		standing.TrialEndsAt = row.TrialEndsAt
+		standing.Subscription = Subscription{
+			ID: row.PaddleSubscriptionID, CustomerID: row.PaddleCustomerID, Status: row.SubscriptionStatus,
+			UpdatedAt: row.SubscriptionUpdatedAt, RenewsAt: row.RenewsAt, EndsAt: row.EndsAt,
+		}
 		// A paid plan outranks a trial still on the clock.
 		if standing.Plan == Free && row.TrialEndsAt.After(s.now()) {
 			standing.TrialActive = true

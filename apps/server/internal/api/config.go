@@ -32,6 +32,7 @@ var publicOperationIDs = map[string]struct{}{
 	"login":                              {},
 	"poll-cli-auth":                      {},
 	"readiness-check":                    {},
+	"get-plan-checkout-config":           {},
 	"register":                           {},
 	"join-hosted-waitlist":               {},
 	"request-password-reset":             {},

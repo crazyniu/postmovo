@@ -14,14 +14,15 @@ import (
 
 	"github.com/openpost/backend/internal/api/middleware"
 	"github.com/openpost/backend/internal/services/entitlements"
+	"github.com/openpost/backend/internal/services/postmovobilling"
 	"github.com/openpost/backend/internal/services/postmovoplans"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
 )
 
 // PostMovo's plans, as Buffer's: Free, Essentials and Team priced per channel,
 // and a 14-day Team trial the customer claims once. The plan belongs to the
-// organization; every workspace in it reads the same one. Checkout is not
-// wired yet, so the instance admin sets a paid plan.
+// organization; every workspace in it reads the same one. Paid plans are
+// bought in postmovo_plan_checkout.go; an instance admin can also set one.
 
 // PlansHandler serves the organization's plan. Without a plan service the
 // instance has no plans and reports so.
@@ -29,6 +30,8 @@ type PlansHandler struct {
 	db    *bun.DB
 	auth  middleware.Authenticator
 	plans *postmovoplans.Service
+	// billing sells the plans. It is nothing until Paddle is set up.
+	billing *postmovobilling.Service
 }
 
 // NewPlansHandler takes the instance's entitlement service: plans are on when
@@ -36,6 +39,18 @@ type PlansHandler struct {
 func NewPlansHandler(db *bun.DB, auth middleware.Authenticator, entitlement entitlements.Service) *PlansHandler {
 	plans, _ := entitlement.(*postmovoplans.Service)
 	return &PlansHandler{db: db, auth: auth, plans: plans}
+}
+
+// WithBilling lets customers buy the plans.
+func (h *PlansHandler) WithBilling(billing *postmovobilling.Service) *PlansHandler {
+	h.billing = billing
+	return h
+}
+
+type PlanSubscription struct {
+	Status   string     `json:"status" doc:"Paddle's subscription status, such as active or past_due"`
+	RenewsAt *time.Time `json:"renews_at,omitempty" doc:"When the next payment is due"`
+	EndsAt   *time.Time `json:"ends_at,omitempty" doc:"When a canceled subscription ends"`
 }
 
 type PlanTrial struct {
@@ -69,6 +84,8 @@ type PlanBody struct {
 	CheckoutAvailable bool       `json:"checkout_available" doc:"Whether paid plans can be bought here"`
 	Members           int        `json:"members" doc:"People in the organization"`
 	BillingEmail      string     `json:"billing_email,omitempty" doc:"Where invoices go; the organization owner's address until one is set. Only for callers who can manage the plan."`
+
+	Subscription *PlanSubscription `json:"subscription,omitempty" doc:"The subscription that pays for the plan. Absent on Free, in the trial and on a plan set by an instance admin."`
 }
 
 type PlanOutput struct {
@@ -97,6 +114,7 @@ type SetWorkspacePlanInput struct {
 }
 
 func (h *PlansHandler) RegisterRoutes(api huma.API) {
+	h.registerCheckoutRoutes(api)
 	huma.Register(api, huma.Operation{
 		OperationID: "get-workspace-plan", Method: http.MethodGet, Path: "/workspaces/{id}/plan",
 		Summary:     "Get the organization's plan",
@@ -148,6 +166,17 @@ func (h *PlansHandler) setBillingEmail(ctx context.Context, input *SetBillingEma
 	organizationID, err := h.plans.OrganizationOfWorkspace(ctx, input.ID)
 	if err != nil {
 		return nil, planLoadError(err)
+	}
+	if h.billing != nil {
+		invoiceEmail := email
+		if invoiceEmail == "" {
+			if invoiceEmail, err = h.plans.OwnerEmail(ctx, organizationID); err != nil {
+				return nil, huma.Error500InternalServerError("failed to load the billing email")
+			}
+		}
+		if err := h.billing.SetEmail(ctx, organizationID, invoiceEmail); err != nil {
+			return nil, planBillingError(ctx, err)
+		}
 	}
 	if err := h.plans.SetBillingEmail(ctx, organizationID, email); err != nil {
 		return nil, huma.Error500InternalServerError("failed to save the billing email")
@@ -248,7 +277,11 @@ func (h *PlansHandler) output(ctx context.Context, workspaceID, userID string, s
 			AppClients:               planLimit(standing.Limits.AppClients),
 		},
 		ConnectedChannels: connected, LockedAccountIDs: locked,
-		CanManage: requireWorkspaceLevel(ctx, h.db, workspaceID, userID, workspaceaccess.LevelAdminister) == nil,
+		CanManage:         requireWorkspaceLevel(ctx, h.db, workspaceID, userID, workspaceaccess.LevelAdminister) == nil,
+		CheckoutAvailable: h.billing != nil,
+	}
+	if subscription := standing.Subscription; subscription.Live() {
+		body.Subscription = &PlanSubscription{Status: subscription.Status, RenewsAt: planTime(subscription.RenewsAt), EndsAt: planTime(subscription.EndsAt)}
 	}
 	if standing.TrialActive {
 		endsAt := standing.TrialEndsAt

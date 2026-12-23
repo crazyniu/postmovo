@@ -20,6 +20,15 @@ type OrganizationPlan struct {
 	// BillingEmail is where invoices go; empty means the organization owner's.
 	BillingEmail string    `bun:"billing_email,notnull,default:''"`
 	UpdatedAt    time.Time `bun:"updated_at,notnull,default:current_timestamp"`
+
+	// The latest snapshot of the Paddle subscription that pays for the plan.
+	PaddleCustomerID      string    `bun:"paddle_customer_id,notnull,default:''"`
+	PaddleSubscriptionID  string    `bun:"paddle_subscription_id,notnull,default:''"`
+	SubscriptionStatus    string    `bun:"subscription_status,notnull,default:''"`
+	SubscriptionUpdatedAt time.Time `bun:"subscription_updated_at,nullzero"`
+	RenewsAt              time.Time `bun:"renews_at,nullzero"`
+	// EndsAt is set while a cancellation waits for the end of the period.
+	EndsAt time.Time `bun:"ends_at,nullzero"`
 }
 
 // APIUsageBucket counts the API requests a person's keys and AI connections
