@@ -37,6 +37,7 @@
 	import { formatSocialAccountName, getPlatformName } from '#lib/utils.ts';
 	import { tagsQueryOptions } from '#lib/postmovo/tags/api.ts';
 	import TagFilter from '#lib/postmovo/tags/tag-filter.svelte';
+	import { dayInZone } from '../publish/queue.ts';
 	import ReportExportDialog from './report-export-dialog.svelte';
 	import { reportMarkdown } from './report-markdown.ts';
 	import type { ReportContent } from './report-pdf.ts';
@@ -48,6 +49,7 @@
 		engagementRate,
 		formatWatchTime,
 		previousPeriod,
+		rangeDays,
 		rangeFilters,
 		rangeFromURL,
 		type InsightsRange
@@ -60,9 +62,10 @@
 	const workspace = $derived(workspaceCtx.currentWorkspace);
 	const workspaceId = $derived(workspace?.id ?? '');
 	const locale = getLocaleTag();
+	const timeZone = $derived(workspaceCtx.settings.timezone || 'UTC');
 
 	const selection = $derived(rangeFromURL(page.url));
-	const filters = $derived(rangeFilters(selection));
+	const filters = $derived(rangeFilters(selection, timeZone));
 	const channel = $derived(page.url.searchParams.get('channel') ?? '');
 	const tagsQuery = createQuery(() => tagsQueryOptions(workspaceId));
 	const tagFilter = $derived((page.url.searchParams.get('tags') ?? '').split(',').filter(Boolean));
@@ -121,14 +124,14 @@
 	let customOpen = $state(false);
 	let customFrom = $state('');
 	let customTo = $state('');
-	const today = () => new Date().toISOString().slice(0, 10);
+	const today = () => dayInZone(new Date(), timeZone);
 	const customValid = $derived(
 		Boolean(customFrom && customTo && customFrom <= customTo && customTo <= today())
 	);
 	function openCustom(open: boolean) {
 		if (open) {
-			customFrom = selection.from || overview?.range_start?.slice(0, 10) || '';
-			customTo = selection.to || overview?.range_end?.slice(0, 10) || today();
+			customFrom = selection.from || days?.start || '';
+			customTo = selection.to || days?.end || today();
 		}
 		customOpen = open;
 	}
@@ -150,46 +153,33 @@
 		...accounts.map((account) => ({ value: account.id, label: accountLabel(account) }))
 	]);
 
-	function shortDate(value: string | undefined) {
-		if (!value) return '';
-		return new Date(value).toLocaleDateString(locale, {
+	// A day of a chart, written YYYY-MM-DD.
+	function shortDate(day: string) {
+		return new Date(day).toLocaleDateString(locale, {
 			month: 'short',
 			day: 'numeric',
 			timeZone: 'UTC'
 		});
 	}
-	function longDate(value: string) {
-		return new Date(`${value.slice(0, 10)}T12:00:00Z`).toLocaleDateString(locale, {
+	function longDate(day: string) {
+		return new Date(`${day}T12:00:00Z`).toLocaleDateString(locale, {
 			month: 'short',
 			day: 'numeric',
 			year: 'numeric',
 			timeZone: 'UTC'
 		});
 	}
-	// The server cuts the range at the workspace's midnight, so its two instants
-	// are named by their day there, not by their UTC date.
-	function workspaceDay(value: string) {
-		return new Date(value).toLocaleDateString(locale, {
-			month: 'short',
-			day: 'numeric',
-			year: 'numeric',
-			timeZone: workspaceCtx.settings.timezone || 'UTC'
-		});
+	// The day a post went out in the workspace's time zone.
+	function sentDate(at: string | undefined) {
+		return at ? shortDate(dayInZone(at, timeZone)) : '';
 	}
+	const days = $derived(rangeDays(overview?.range_start, overview?.range_end, timeZone));
 	const rangeLabel = $derived(
-		overview?.range_start && overview.range_end
-			? m.analytics_range_dates({
-					from: workspaceDay(overview.range_start),
-					to: workspaceDay(overview.range_end)
-				})
-			: ''
+		days ? m.analytics_range_dates({ from: longDate(days.start), to: longDate(days.end) }) : ''
 	);
 	const comparedLabel = $derived.by(() => {
-		if (!overview?.range_start || !overview.range_end) return '';
-		const previous = previousPeriod(
-			overview.range_start.slice(0, 10),
-			overview.range_end.slice(0, 10)
-		);
+		if (!days) return '';
+		const previous = previousPeriod(days.start, days.end);
 		if (!previous) return rangeLabel;
 		return m.postmovo_insights_compared({
 			range: rangeLabel,
@@ -376,9 +366,7 @@
 			.filter(Boolean)
 			.join(' · ')
 	);
-	const reportFilename = $derived(
-		`insights-${overview?.range_start?.slice(0, 10) ?? ''}-${overview?.range_end?.slice(0, 10) ?? ''}`
-	);
+	const reportFilename = $derived(days ? `insights-${days.start}-${days.end}` : 'insights');
 	const reportContent = $derived<ReportContent>({
 		subtitle: reportSubtitle,
 		compared: comparedLabel,
@@ -407,7 +395,7 @@
 			points: series.points.map((point) => ({ date: shortDate(point.date), value: point.value }))
 		})),
 		posts: content.map((item) => ({
-			meta: `${accountLabel(accountByID.get(item.account_id)) || getPlatformName(item.platform)} · ${shortDate(item.published_at)}`,
+			meta: `${accountLabel(accountByID.get(item.account_id)) || getPlatformName(item.platform)} · ${sentDate(item.published_at)}`,
 			text: item.title || item.excerpt,
 			views: countOf(viewsOf(item)) || '–',
 			engagement: formatNumber(item.engagement)
@@ -708,8 +696,8 @@
 							m.postmovo_insights_whole_channel(),
 							wholeChannel.start && wholeChannel.end
 								? m.analytics_range_dates({
-										from: workspaceDay(wholeChannel.start),
-										to: workspaceDay(wholeChannel.end)
+										from: longDate(dayInZone(wholeChannel.start, timeZone)),
+										to: longDate(dayInZone(wholeChannel.end, timeZone))
 									})
 								: ''
 						)}
@@ -738,8 +726,8 @@
 					{channel}
 					{filters}
 					tagIds={tagFilter}
-					rangeStart={overview.range_start}
-					rangeEnd={overview.range_end}
+					{days}
+					{timeZone}
 					accountName={accountLabel(selectedAccount)}
 					avatarUrl={selectedAccount?.avatar_url}
 				/>
@@ -780,7 +768,7 @@
 									platform={item.platform}
 									accountName={accountLabel(account)}
 									avatarUrl={account?.avatar_url}
-									date={shortDate(item.published_at)}
+									date={sentDate(item.published_at)}
 									text={item.title || item.excerpt}
 									publicationId={item.publication_id ?? ''}
 									postKey={item.rendition_id || item.publication_id || ''}

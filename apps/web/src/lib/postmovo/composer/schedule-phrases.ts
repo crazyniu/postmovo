@@ -34,9 +34,19 @@ function word(source: string): RegExp {
 	return new RegExp(`(?<![\\p{L}\\p{N}])(?:${source})(?![\\p{L}\\p{N}])`, 'gu');
 }
 
+type Half = 'am' | 'pm' | 'night';
+
+/** A word the parser does not know, so it asks again instead of guessing. */
+const UNCLEAR = ' unclear ';
+
 /** " at 21:00 "; a clock the parser refuses stays refused. */
-function clock(hour: string, minute = '', half: 'am' | 'pm' | '' = ''): string {
+function clock(hour: string, minute = '', half: Half | '' = ''): string {
 	let value = Number(hour);
+	if (half === 'night') {
+		// Twelve or two at night can be the end of that day or the start of it.
+		if (value < 5 || value === 12) return UNCLEAR;
+		half = 'pm';
+	}
 	if (half === 'pm' && value < 12) value += 12;
 	if (half === 'am' && value === 12) value = 0;
 	return ` at ${String(value).padStart(2, '0')}:${(minute || '00').padStart(2, '0')} `;
@@ -44,7 +54,7 @@ function clock(hour: string, minute = '', half: 'am' | 'pm' | '' = ''): string {
 
 function monthDay(month: string, day: string, year = ''): string {
 	const name = MONTHS[Number(month) - 1];
-	return name ? ` ${name} ${day} ${year} ` : ` ? `;
+	return name ? ` ${name} ${day} ${year} ` : UNCLEAR;
 }
 
 function weekdays(words: string[], pattern: (source: string) => RegExp = word): Rule[] {
@@ -60,7 +70,7 @@ function hanNumber(text: string): string {
 	return String((tens ? HAN_DIGITS.indexOf(tens) : 1) * 10 + (ones ? HAN_DIGITS.indexOf(ones) : 0));
 }
 
-const ZH_HALVES = new Map<string, 'am' | 'pm'>([
+const ZH_HALVES = new Map<string, Half>([
 	['凌晨', 'am'],
 	['清晨', 'am'],
 	['早上', 'am'],
@@ -70,8 +80,8 @@ const ZH_HALVES = new Map<string, 'am' | 'pm'>([
 	['中午', 'pm'],
 	['下午', 'pm'],
 	['傍晚', 'pm'],
-	['晚上', 'pm'],
-	['晚', 'pm']
+	['晚上', 'night'],
+	['晚', 'night']
 ]);
 
 const ZH: Rule[] = [
@@ -123,6 +133,14 @@ const ZH: Rule[] = [
 	[/在/g, ' ']
 ];
 
+const JA_HALVES = new Map<string, Half>([
+	['午前', 'am'],
+	['朝', 'am'],
+	['午後', 'pm'],
+	['夕方', 'pm'],
+	['夜', 'night']
+]);
+
 const JA: Rule[] = [
 	[/(\d+)\s*分後/g, ' in $1 minutes '],
 	[/(\d+)\s*時間後/g, ' in $1 hours '],
@@ -139,15 +157,19 @@ const JA: Rule[] = [
 	[
 		/(午前|朝|午後|夜|夕方)?の?\s*(\d{1,2})\s*(?:[:：]\s*(\d{1,2})|時\s*(?:(\d{1,2})\s*分|(半))?)/g,
 		(half, hour, minutes, spoken, halfPast) =>
-			clock(
-				hour,
-				halfPast ? '30' : minutes || spoken,
-				!half ? '' : half === '午前' || half === '朝' ? 'am' : 'pm'
-			)
+			clock(hour, halfPast ? '30' : minutes || spoken, JA_HALVES.get(half) ?? '')
 	],
 	[/正午/g, ' noon '],
 	[/[のに]/g, ' ']
 ];
+
+const KO_HALVES = new Map<string, Half>([
+	['오전', 'am'],
+	['아침', 'am'],
+	['오후', 'pm'],
+	['저녁', 'pm'],
+	['밤', 'night']
+]);
 
 const KO: Rule[] = [
 	[/(\d+)\s*분\s*(?:후|뒤)에?/g, ' in $1 minutes '],
@@ -165,11 +187,7 @@ const KO: Rule[] = [
 	[
 		/(오전|아침|오후|저녁|밤)?\s*(\d{1,2})\s*(?:[:：]\s*(\d{1,2})|시\s*(?:(\d{1,2})\s*분|(반))?)/g,
 		(half, hour, minutes, spoken, halfPast) =>
-			clock(
-				hour,
-				halfPast ? '30' : minutes || spoken,
-				!half ? '' : half === '오전' || half === '아침' ? 'am' : 'pm'
-			)
+			clock(hour, halfPast ? '30' : minutes || spoken, KO_HALVES.get(half) ?? '')
 	],
 	[/정오/g, ' noon '],
 	[/에/g, ' ']
@@ -195,6 +213,7 @@ interface Words {
 	/** Parts of the day after or before the hour. */
 	am: string;
 	pm: string;
+	night?: string;
 	noon: string;
 	/** Joining words without a meaning of their own here. */
 	filler: string;
@@ -207,10 +226,14 @@ function rules(words: Words): Rule[] {
 		words.after
 			? new RegExp(`(\\d+)\\s*(?:${unit})\\s+(?:${words.after})(?!\\p{L})`, 'gu')
 			: new RegExp(`(?<!\\p{L})(?:${words.in})\\s+(\\d+)\\s*(?:${unit})(?!\\p{L})`, 'gu');
-	const halfOf = (text = ''): 'am' | 'pm' | '' =>
-		!text ? '' : new RegExp(`^(?:${words.am})$`, 'u').test(text) ? 'am' : 'pm';
+	const is = (text: string, source: string) => new RegExp(`^(?:${source})$`, 'u').test(text);
+	const halfOf = (text = ''): Half | '' => {
+		if (!text) return '';
+		if (is(text, words.am)) return 'am';
+		return words.night && is(text, words.night) ? 'night' : 'pm';
+	};
 	const time = `(\\d{1,2})(?:\\s*(?:${words.hourMark})(?!\\p{L})\\s*(\\d{2})?|[:.](\\d{2}))?`;
-	const half = `(${words.am}|${words.pm})`;
+	const half = `(${[words.am, words.pm, words.night].filter(Boolean).join('|')})`;
 	return [
 		[amount(words.minutes), ' in $1 minutes '],
 		[amount(words.hours), ' in $1 hours '],
@@ -356,7 +379,8 @@ const ES = rules({
 		'diciembre|dic'
 	],
 	am: 'de la mañana|por la mañana|de la madrugada',
-	pm: 'de la tarde|por la tarde|de la noche|por la noche',
+	pm: 'de la tarde|por la tarde',
+	night: 'de la noche|por la noche',
 	noon: 'al mediodía|mediodía|mediodia',
 	filler: 'a las?|las|el|al',
 	hourMark: 'horas?|hrs?|h'
@@ -471,7 +495,8 @@ const PT = rules({
 		'dezembro|dez'
 	],
 	am: 'da manhã|de manhã|da madrugada',
-	pm: 'da tarde|à tarde|de tarde|da noite|à noite',
+	pm: 'da tarde|à tarde|de tarde',
+	night: 'da noite|à noite',
 	noon: 'ao meio-dia|meio-dia',
 	filler: 'às|as|à|pelas|na|no|dia',
 	hourMark: 'horas?|hrs?|h'
@@ -505,7 +530,8 @@ const TR = rules({
 		'aralık'
 	],
 	am: 'sabah',
-	pm: 'öğleden sonra|akşam|gece',
+	pm: 'öğleden sonra|akşam',
+	night: 'gece',
 	noon: 'öğlen|öğle',
 	filler: 'saat|günü',
 	// 9'da, 15:30'da: the ending only says "at".

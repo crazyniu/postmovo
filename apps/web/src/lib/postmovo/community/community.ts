@@ -91,28 +91,29 @@ function threads<T extends Item>(items: readonly T[]): Thread<T>[] {
 	const byTime = [...items].sort(
 		(left, right) => Date.parse(itemTime(left)) - Date.parse(itemTime(right))
 	);
-	const remoteIds = new Set(byTime.map((item) => item.remote_id).filter(Boolean));
-	const list: Thread<T>[] = [];
-	const byRemote = new Map<string, Thread<T>>();
-	for (const item of byTime) {
-		const parent = item.parent_remote_id;
-		if (parent && remoteIds.has(parent)) continue;
-		const thread = { comment: item, replies: [] };
-		list.push(thread);
-		if (item.remote_id) byRemote.set(item.remote_id, thread);
-	}
-	for (const item of byTime) {
-		const parent = item.parent_remote_id;
-		if (!parent || !remoteIds.has(parent)) continue;
-		// Replies to a reply join the top comment's thread.
-		let root = byRemote.get(parent);
-		if (!root) {
-			const parentItem = byTime.find((candidate) => candidate.remote_id === parent);
-			root = parentItem?.parent_remote_id ? byRemote.get(parentItem.parent_remote_id) : undefined;
+	const byRemote = new Map<string, T>();
+	for (const item of byTime) if (item.remote_id) byRemote.set(item.remote_id, item);
+	// The comment a reply, or a reply to a reply, stands under in the end.
+	const topOf = (item: T): T => {
+		const passed = new Set([item]);
+		let top = item;
+		for (;;) {
+			const parent = top.parent_remote_id ? byRemote.get(top.parent_remote_id) : undefined;
+			if (!parent) return top;
+			// Comments that answer each other in a circle have no top.
+			if (passed.has(parent)) return item;
+			passed.add(parent);
+			top = parent;
 		}
-		root?.replies.push(item);
+	};
+	const byTop = new Map<T, Thread<T>>();
+	for (const item of byTime) {
+		if (topOf(item) === item) byTop.set(item, { comment: item, replies: [] });
 	}
-	return list;
+	for (const item of byTime) {
+		if (!byTop.has(item)) byTop.get(topOf(item))?.replies.push(item);
+	}
+	return [...byTop.values()];
 }
 
 type SyncState = Pick<

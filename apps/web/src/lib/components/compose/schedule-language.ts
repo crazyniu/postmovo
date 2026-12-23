@@ -130,7 +130,10 @@ function parseTime(input: string): { hour: number; minute: number } | null {
 
 	let hour = Number.parseInt(match[2], 10);
 	const minute = match[3] ? Number.parseInt(match[3], 10) : 0;
-	const laterHalf = /\b(?:afternoon|evening|tonight)\b/.test(input) && hour > 0 && hour < 12;
+	const evening = /\b(?:evening|tonight)\b/.test(input);
+	// "Tonight at 12" or "at 1" is not noon or 13:00: ask again.
+	if (evening && !match[4] && ((hour > 0 && hour < 5) || hour === 12)) return null;
+	const laterHalf = (evening || /\bafternoon\b/.test(input)) && hour > 0 && hour < 12;
 	const meridiem = match[4] ?? (laterHalf ? 'pm' : undefined);
 
 	if (!Number.isFinite(hour) || !Number.isFinite(minute) || minute < 0 || minute > 59) {
@@ -348,12 +351,10 @@ export function parseNaturalScheduleInput(
 			const year = explicitYear ?? yearOf(referenceNow, useUTC);
 			const candidate = createDate(year, month, day, useUTC);
 			if (!isExactDate(candidate, year, month, day, useUTC)) return null;
-			const withTime = applyTime(
-				candidate,
-				parseTime(normalized.replace(monthMatch[0], '')),
-				9,
-				useUTC
-			);
+			const rest = normalized.replace(monthMatch[0], '');
+			const time = parseTime(rest);
+			if (!time && /\d/.test(rest)) return null;
+			const withTime = applyTime(candidate, time, defaultHour(rest), useUTC);
 			if (!explicitYear && withTime.getTime() <= referenceNow.getTime()) {
 				addCalendarYears(withTime, 1, useUTC);
 				if (!isExactDate(withTime, year + 1, month, day, useUTC)) return null;
@@ -373,12 +374,10 @@ export function parseNaturalScheduleInput(
 		if (month >= 0 && month <= 11 && day >= 1 && day <= 31) {
 			const candidateDate = createDate(year, month, day, useUTC);
 			if (!isExactDate(candidateDate, year, month, day, useUTC)) return null;
-			const candidate = applyTime(
-				candidateDate,
-				parseTime(normalized.replace(slashDateMatch[0], '')),
-				9,
-				useUTC
-			);
+			const rest = normalized.replace(slashDateMatch[0], '');
+			const time = parseTime(rest);
+			if (!time && /\d/.test(rest)) return null;
+			const candidate = applyTime(candidateDate, time, defaultHour(rest), useUTC);
 			if (!slashDateMatch[3] && candidate.getTime() <= referenceNow.getTime()) {
 				addCalendarYears(candidate, 1, useUTC);
 				if (!isExactDate(candidate, year + 1, month, day, useUTC)) return null;

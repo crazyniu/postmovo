@@ -23,16 +23,25 @@ describe('relative dates with an explicit publish time', () => {
 		['december 25th at 9am', '2026-12-25', '09:00'],
 		['next week monday 10:00', '2026-12-14', '10:00'],
 		['friday 1 jan at 9am', '2027-01-01', '09:00'],
+		['tonight at 12am', '2026-12-14', '00:00'],
+		['dec 25 in the evening', '2026-12-25', '20:00'],
 		['9am', '2026-12-14', '09:00']
 	])('reads the day and the half of the day in "%s"', (input, date, time) => {
 		const actual = parseNaturalScheduleInput(input, new Date('2026-12-13T16:30:00Z'), 'UTC');
 		expect(actual?.date.toString()).toBe(date);
 		expect(actual?.time).toBe(time);
 	});
-	it.each(['christmas at 9am', 'tomorow at 9am', 'version 2', 'tomorrow at 26:00'])(
-		'does not schedule "%s" by the number alone',
-		(input) => {
-			expect(parseNaturalScheduleInput(input, new Date('2026-12-13T16:30:00Z'), 'UTC')).toBeNull();
-		}
-	);
+	it.each([
+		'christmas at 9am',
+		'tomorow at 9am',
+		'version 2',
+		'tomorrow at 26:00',
+		'dec 25 at 26:00',
+		'12/25 at 26:00',
+		'tonight at 12',
+		'tonight at 1:30',
+		'friday evening at 12'
+	])('does not schedule "%s" by the number alone', (input) => {
+		expect(parseNaturalScheduleInput(input, new Date('2026-12-13T16:30:00Z'), 'UTC')).toBeNull();
+	});
 });
