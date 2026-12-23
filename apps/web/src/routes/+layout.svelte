@@ -195,7 +195,6 @@
 
 	const standaloneRoutes = [
 		'/onboarding',
-		'/checkout',
 		'/subscribe',
 		'/verify-email',
 		'/legal-acceptance',
@@ -281,9 +280,8 @@
 			});
 	});
 	let isPublicCheckoutTransactionRoute = $derived(
-		// PostMovo fork: Paddle's payment links open the fork's payment page.
-		['/checkout', '/subscribe'].includes(currentPath) &&
-			Boolean(paddleTransactionIDFromSearchParams(page.url.searchParams))
+		// Paddle's own payment links open here without signing in.
+		currentPath === '/subscribe' && page.url.searchParams.has('_ptxn')
 	);
 	let isPublicRoute = $derived(
 		isErrorRoute ||
@@ -313,7 +311,6 @@
 			// PostMovo fork: a deleted account without a workspace went back to onboarding.
 			currentPath === '/account-deleted' ||
 			currentPath === '/invite' ||
-			currentPath === '/checkout' ||
 			currentPath === '/ownership-transfer' ||
 			isOrganizationOwnershipRoute ||
 			isErrorRoute
@@ -647,9 +644,7 @@
 			enabled={!isPreviewRoute &&
 				!isPublicProfileRoute &&
 				!publicRoutes.some((route) => currentPath.startsWith(route)) &&
-				!['/onboarding', '/checkout', '/ownership-transfer', '/legal-acceptance'].includes(
-					currentPath
-				)}
+				!['/onboarding', '/ownership-transfer', '/legal-acceptance'].includes(currentPath)}
 		/>
 		<NavigationProgress />
 		<!-- PostMovo fork: keep customers out of hidden areas. -->

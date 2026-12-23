@@ -234,8 +234,6 @@ export interface MCPActivityItem {
 	created_at: string;
 }
 
-export type ProviderCostSummary = components['schemas']['ProviderCostSummary'];
-
 export interface TeamMember {
 	user_id: string;
 	email: string;
