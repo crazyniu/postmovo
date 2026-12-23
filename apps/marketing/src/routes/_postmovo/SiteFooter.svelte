@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PostmovoWordmark from '@openpost/ui/components/postmovo-wordmark.svelte';
 	import { page } from '$app/state';
 	import { openTelemetryPreferences } from '@openpost/telemetry';
 	import ChevronsRight from '@lucide/svelte/icons/chevrons-right';
@@ -76,7 +77,7 @@
 		<div class="pm-footer-brand">
 			<a class="pm-footer-logo" href={localize('/')} aria-label={nav.home}>
 				<img src="/assets/brand/logo-dark.svg" alt="" width="34" height="34" />
-				<span>Post<span class="pm-brand-accent">Movo</span></span>
+				<PostmovoWordmark decorative />
 			</a>
 			<p>{t.tagline}</p>
 		</div>
@@ -302,9 +303,5 @@
 			align-items: flex-start;
 			padding-inline: 20px;
 		}
-	}
-	/* The coral of the PostMovo paper-plane tile. */
-	.pm-brand-accent {
-		color: #f74f30;
 	}
 </style>

@@ -5,6 +5,10 @@ import {
 	marketingErrorRecovery as page
 } from '../src/routes/_error-recovery.ts';
 import { siteLocales } from '../src/routes/_postmovo/i18n/locales.ts';
+import {
+	POSTMOVO_PURPLE_ON_DARK,
+	postmovoWordmark
+} from '../../../packages/ui/src/lib/postmovo-wordmark.ts';
 
 // The page the host serves for an unknown address. It works without the application bundle: the
 // site's own styles are inlined, and every asset has a root URL because the address can be nested.
@@ -29,6 +33,9 @@ const byPrefix = Object.fromEntries(
 	})
 );
 
+const { viewBox, post, movo } = postmovoWordmark;
+const wordmark = `<svg viewBox="${viewBox}" aria-hidden="true"><path fill="currentColor" d="${post}"/><path fill="${POSTMOVO_PURPLE_ON_DARK}" d="${movo}"/></svg>`;
+
 const html = `<!doctype html>
 <html lang="en">
   <head>
@@ -49,12 +56,12 @@ ${styles.join('\n')}
 .pm-site *, .pm-site *::before { box-sizing: border-box; }
 .pm-nf-header { padding: 20px clamp(20px, 4vw, 40px); }
 .pm-nf-brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: #fff; font-size: 20px; font-weight: 750; letter-spacing: -0.02em; text-decoration: none; }
-.pm-nf-brand span span { color: #f74f30; }
+.pm-nf-brand svg { width: auto; height: 0.74em; }
     </style>
   </head>
   <body class="pm-site pm-page">
     <header class="pm-nf-header">
-      <a class="pm-nf-brand" href="${page.homeHref}" aria-label="PostMovo home"><img src="/icon.svg" alt="" width="32" height="32" /><span>Post<span>Movo</span></span></a>
+      <a class="pm-nf-brand" href="${page.homeHref}" aria-label="PostMovo home"><img src="/icon.svg" alt="" width="32" height="32" />${wordmark}</a>
     </header>
     <main class="pm-nf">
       <div class="pm-nf-body">
