@@ -26,6 +26,9 @@ export const maxChannels = 100;
 // What the Free plan schedules ahead: posts on each channel, and threads in all.
 export const freeScheduledPosts = 10;
 export const freeScheduledThreads = 1;
+// How many ideas the Free plan keeps, and the API keys each plan gives a person.
+export const freeIdeas = 100;
+export const apiKeys = { free: 1, essentials: 3, team: 5 } as const;
 
 const paidPlan = (id: PaidPlanID): PaidPlan => {
 	const plan = paidPlans.find((candidate) => candidate.id === id);
@@ -91,6 +94,7 @@ export const pricingValues = {
 	essentials: usd(planMonthly('essentials', 1, 'yearly')),
 	team: usd(planMonthly('team', 1, 'yearly')),
 	posts: freeScheduledPosts,
+	ideas: freeIdeas,
 	trial: trialDays,
 	months: yearlyFreeMonths,
 	paid: yearlyPaidMonths,
@@ -131,7 +135,12 @@ const teamOnly = [false, false, true] as const;
 const compareCells = (texts: PricingMessages) => {
 	const word = (key: CompareWord) => fill(texts.compare.values[key], pricingValues);
 	return {
-		create: { ideas: all, tags: all, templates: all, drafts: all },
+		create: {
+			ideas: [String(freeIdeas), word('unlimited'), word('unlimited')],
+			tags: all,
+			templates: all,
+			drafts: all
+		},
 		publish: {
 			channels: [word('upTo'), word('perChannel'), word('perChannel')],
 			xChannels: paid,
@@ -142,7 +151,7 @@ const compareCells = (texts: PricingMessages) => {
 			versions: all,
 			firstComment: all,
 			shortLinks: all,
-			groups: all,
+			groups: paid,
 			media: all
 		},
 		community: { inbox: all, savedReplies: all, score: all },
@@ -153,7 +162,13 @@ const compareCells = (texts: PricingMessages) => {
 			approval: teamOnly,
 			workspaces: ['1', '1', word('several')]
 		},
-		agents: { mcp: all, api: all, cli: all, webhooks: all },
+		agents: {
+			mcp: all,
+			api: all,
+			apiKeys: [String(apiKeys.free), String(apiKeys.essentials), String(apiKeys.team)],
+			cli: all,
+			webhooks: all
+		},
 		support: { email: all }
 	} satisfies { [G in keyof CompareGroups]: Record<keyof CompareGroups[G]['rows'], PlanValues> };
 };

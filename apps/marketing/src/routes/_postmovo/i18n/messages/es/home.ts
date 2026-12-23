@@ -4,7 +4,7 @@ import type en from '../en/home';
 // the page.
 const home: typeof en = {
 	meta: {
-		title: 'PostMovo: programador de redes sociales para creadores y agentes de IA',
+		title: 'Programar publicaciones en redes sociales gratis - PostMovo',
 		description:
 			'Programa publicaciones y videos en {count} redes sociales desde un solo calendario, a mano o con ChatGPT y Claude. Gratis hasta {free} canales.'
 	},

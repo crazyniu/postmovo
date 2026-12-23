@@ -79,3 +79,22 @@ export function featurePageData(slug: string, texts: FeaturesMessages) {
 	if (!feature || !content) return undefined;
 	return { feature, content, texts: texts.page };
 }
+
+/** One feature as `/features` lists it: its headline and what each part of its page covers. */
+export interface FeatureSummary {
+	slug: string;
+	headline: string;
+	points: readonly string[];
+}
+
+/** What the page that lists every feature shows, in the menu's order. */
+export function featuresIndexData(texts: FeaturesMessages) {
+	const content = postmovoFeatures.flatMap(({ slug }): FeatureSummary[] => {
+		const feature = featureContent(slug, texts);
+		if (!feature) return [];
+		return [
+			{ slug, headline: feature.headline, points: feature.sections.map(({ title }) => title) }
+		];
+	});
+	return { content, texts: texts.page };
+}

@@ -166,6 +166,7 @@ describe('document head', () => {
 		).toMatchObject({
 			itemListElement: [
 				{ name: 'Home', item: 'https://postmovo.com' },
+				{ name: 'Features', item: 'https://postmovo.com/features' },
 				{ name: 'Publish', item: 'https://postmovo.com/features/publish' }
 			]
 		});

@@ -1,10 +1,16 @@
 <script lang="ts">
+	import ArrowRight from '@lucide/svelte/icons/arrow-right';
+	import ChartColumn from '@lucide/svelte/icons/chart-column';
 	import ChevronsRight from '@lucide/svelte/icons/chevrons-right';
+	import Clapperboard from '@lucide/svelte/icons/clapperboard';
 	import FileText from '@lucide/svelte/icons/file-text';
+	import Images from '@lucide/svelte/icons/images';
 	import Lightbulb from '@lucide/svelte/icons/lightbulb';
 	import MessageCircle from '@lucide/svelte/icons/message-circle';
 	import Share2 from '@lucide/svelte/icons/share-2';
 	import Star from '@lucide/svelte/icons/star';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import Type from '@lucide/svelte/icons/type';
 	import Users from '@lucide/svelte/icons/users';
 	import WandSparkles from '@lucide/svelte/icons/wand-sparkles';
 	import AnalyticsMock from './AnalyticsMock.svelte';
@@ -15,14 +21,24 @@
 	import Doodle from './Doodle.svelte';
 	import Faq, { type FaqItem } from './Faq.svelte';
 	import InboxMock from './InboxMock.svelte';
+	import ShowRow from './ShowRow.svelte';
 	import TeamMock from './TeamMock.svelte';
 	import { avatars, media } from './art';
-	import { fill, listNames, messages } from './i18n';
+	import { channelLimits, videoLimit } from './channel-limits';
+	import { currentLocale, fill, listNames, messages } from './i18n';
 	import { channelFormats } from './i18n/head';
+	import { siteLocale } from './i18n/locales';
 	import type { ChannelsMessages } from './i18n/messages/en/channels';
 	import { play, reveal } from './motion';
 	import { localPricingLine, usd } from './pricing';
-	import { channelList, channelName, openChannels, signupUrl, type PostmovoChannel } from './site';
+	import {
+		channelList,
+		channelName,
+		docsLinks,
+		openChannels,
+		signupUrl,
+		type PostmovoChannel
+	} from './site';
 
 	// One channel's page. Every channel uses this template: `texts` is its words in the page's
 	// language (`i18n/messages/*/channels.ts`), with the channel filled in.
@@ -59,6 +75,26 @@
 				: { icon: Users, tint: '#60a5fa', copy: texts.cards.teams }
 		].map((card) => ({ ...card, title: say(card.copy.title), text: say(card.copy.text) }))
 	);
+	// What one post may carry here, then what PostMovo does with it once it is out.
+	const limits = $derived.by(() => {
+		const { rows, yes, no } = texts.limits;
+		const own = channelLimits[channel.slug];
+		const lang = siteLocale(currentLocale()).lang;
+		const amount = (value: number) => new Intl.NumberFormat(lang).format(value);
+		const has = (value: boolean | undefined) => (value ? yes : no);
+		return [
+			{ icon: Type, label: rows.text, value: amount(own?.text ?? 0) },
+			{ icon: Images, label: rows.images, value: own?.images ? amount(own.images) : no },
+			{
+				icon: Clapperboard,
+				label: rows.video,
+				value: own?.video ? videoLimit(own.video, lang) || yes : no
+			},
+			{ icon: MessageCircle, label: rows.comments, value: has(channel.community) },
+			{ icon: ChartColumn, label: rows.insights, value: has(channel.insights) },
+			{ icon: Trash2, label: rows.deletes, value: has(own?.deletes) }
+		];
+	});
 	const lastRow = $derived(channel.insights ? texts.rows.analytics : texts.rows.inbox);
 
 	const faqs: FaqItem[] = $derived(
@@ -159,15 +195,13 @@
 				<p>{say(readsBack ? texts.rows.text : texts.rows.textPublish)}</p>
 			</div>
 			<div class="pm-rows">
-				<div class="pm-row" data-tone="magenta" use:reveal>
-					<div class="pm-row-stage"><CalendarMock focus={channel.slug} /></div>
-					<div class="pm-row-copy">
-						<h3>{say(texts.rows.allInOne.title)}</h3>
-						<p>{say(texts.rows.allInOne.text)}</p>
-					</div>
-				</div>
-				<div class="pm-row pm-row--flip" data-tone="violet" use:reveal>
-					<div class="pm-row-stage">
+				<ShowRow tone="magenta">
+					{#snippet stage()}<CalendarMock focus={channel.slug} />{/snippet}
+					<h3>{say(texts.rows.allInOne.title)}</h3>
+					<p>{say(texts.rows.allInOne.text)}</p>
+				</ShowRow>
+				<ShowRow tone="violet" flip>
+					{#snippet stage()}
 						<ChatMock
 							compact
 							agent="Claude"
@@ -191,14 +225,12 @@
 								}
 							]}
 						/>
-					</div>
-					<div class="pm-row-copy">
-						<h3>{say(texts.rows.ai.title)}</h3>
-						<p>{say(texts.rows.ai.text)}</p>
-					</div>
-				</div>
-				<div class="pm-row" data-tone="blue" use:reveal>
-					<div class="pm-row-stage">
+					{/snippet}
+					<h3>{say(texts.rows.ai.title)}</h3>
+					<p>{say(texts.rows.ai.text)}</p>
+				</ShowRow>
+				<ShowRow tone="blue">
+					{#snippet stage()}
 						<div class="pm-cross pm-window" aria-hidden="true" use:play>
 							<div class="pm-cross-src">
 								<img src={media[3]} alt="" width="200" height="200" />
@@ -224,33 +256,47 @@
 								{/each}
 							</div>
 						</div>
-					</div>
-					<div class="pm-row-copy">
-						<h3>{say(texts.rows.crossPost.title)}</h3>
-						<p>{say(texts.rows.crossPost.text)}</p>
-					</div>
-				</div>
-				<div class="pm-row pm-row--flip" data-tone="indigo" use:reveal>
-					<div class="pm-row-stage"><TeamMock /></div>
-					<div class="pm-row-copy">
-						<h3>{say(texts.rows.approvals.title)}</h3>
-						<p>{say(texts.rows.approvals.text)}</p>
-					</div>
-				</div>
-				<div class="pm-row" data-tone="purple" use:reveal>
-					<div class="pm-row-stage">
+					{/snippet}
+					<h3>{say(texts.rows.crossPost.title)}</h3>
+					<p>{say(texts.rows.crossPost.text)}</p>
+				</ShowRow>
+				<ShowRow tone="indigo" flip>
+					{#snippet stage()}<TeamMock />{/snippet}
+					<h3>{say(texts.rows.approvals.title)}</h3>
+					<p>{say(texts.rows.approvals.text)}</p>
+				</ShowRow>
+				<ShowRow tone="purple">
+					{#snippet stage()}
 						{#if channel.insights}
 							<AnalyticsMock platform={channel.slug} />
 						{:else}
 							<InboxMock platform={channel.slug} />
 						{/if}
-					</div>
-					<div class="pm-row-copy">
-						<h3>{say(lastRow.title)}</h3>
-						<p>{say(lastRow.text)}</p>
-					</div>
-				</div>
+					{/snippet}
+					<h3>{say(lastRow.title)}</h3>
+					<p>{say(lastRow.text)}</p>
+				</ShowRow>
 			</div>
+		</div>
+	</section>
+
+	<section class="pm-section pm-section--tight" aria-labelledby="pm-climits-title">
+		<div class="pm-wrap pm-climits" use:reveal>
+			<div class="pm-climits-copy">
+				<h2 id="pm-climits-title">{say(texts.limits.title)}</h2>
+				<p>{say(texts.limits.text)}</p>
+				<a class="pm-link" href={docsLinks.mediaLimits}
+					>{texts.limits.all}<ArrowRight aria-hidden="true" /></a
+				>
+			</div>
+			<dl class="pm-climits-grid">
+				{#each limits as limit (limit.label)}
+					<div>
+						<dt><limit.icon aria-hidden="true" />{limit.label}</dt>
+						<dd data-off={limit.value === texts.limits.no ? '' : undefined}>{limit.value}</dd>
+					</div>
+				{/each}
+			</dl>
 		</div>
 	</section>
 
@@ -601,57 +647,80 @@
 		display: grid;
 		gap: 12px;
 	}
-	.pm-row {
+	/* Limits: the channel's own numbers */
+	.pm-climits {
 		display: grid;
-		grid-template-columns: 1.15fr 1fr;
+		grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
 		align-items: center;
-		gap: 48px;
-		padding: 28px;
-		border-radius: 28px;
-		border: 1px solid rgb(255 255 255 / 0.12);
+		gap: 56px;
 	}
-	.pm-row[data-tone='magenta'] {
-		background: linear-gradient(135deg, #3b0a5c 0%, #7e0f9a 55%, #b316bf 100%);
-	}
-	.pm-row[data-tone='violet'] {
-		background: linear-gradient(135deg, #8b2ef0 0%, #6a1fd6 50%, #3e0f99 100%);
-	}
-	.pm-row[data-tone='blue'] {
-		background: linear-gradient(135deg, #0c2a9e 0%, #1739c9 55%, #2552ea 100%);
-	}
-	.pm-row[data-tone='indigo'] {
-		background: linear-gradient(135deg, #3b1fd8 0%, #2c17b0 55%, #22118a 100%);
-	}
-	.pm-row[data-tone='purple'] {
-		background: linear-gradient(135deg, #3c0d84 0%, #6514b6 55%, #8f1fe0 100%);
-	}
-	.pm-row--flip > .pm-row-stage {
-		order: 2;
-	}
-	.pm-row-stage {
-		background: #0e0e0e;
-		border-radius: 18px;
-		padding: 28px;
-		min-width: 0;
-	}
-	.pm-row-stage :global(.pm-window) {
-		box-shadow: none;
-	}
-	.pm-row-copy {
+	.pm-climits-copy {
 		display: grid;
-		gap: 12px;
-		padding-inline-end: 24px;
+		justify-items: start;
+		gap: 16px;
 	}
-	.pm-row-copy h3 {
-		font-size: clamp(24px, 2.4vw, 31px);
-		line-height: 1.12;
-		letter-spacing: -0.01em;
+	.pm-climits-copy h2 {
+		font-size: clamp(28px, 3vw, 38px);
+		line-height: 1.1;
 		text-wrap: balance;
 	}
-	.pm-row-copy p {
-		font-size: 16.5px;
+	.pm-climits-copy p {
+		color: var(--pm-muted);
+		font-size: 17px;
 		line-height: 1.45;
-		color: rgb(255 255 255 / 0.92);
+		text-wrap: pretty;
+	}
+	.pm-climits-copy .pm-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+	}
+	.pm-climits-copy .pm-link :global(svg) {
+		flex: none;
+		width: 18px;
+		height: 18px;
+	}
+	.pm-climits-grid {
+		margin: 0;
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1px;
+		overflow: hidden;
+		border-radius: 22px;
+		border: 1px solid var(--pm-line);
+		background: var(--pm-line);
+	}
+	.pm-climits-grid > div {
+		display: grid;
+		align-content: space-between;
+		gap: 18px;
+		padding: 22px 20px;
+		background: var(--pm-card);
+	}
+	.pm-climits-grid dt {
+		display: flex;
+		align-items: flex-start;
+		gap: 9px;
+		color: var(--pm-muted);
+		font-size: 14.5px;
+		line-height: 1.35;
+	}
+	.pm-climits-grid dt :global(svg) {
+		flex: none;
+		width: 18px;
+		height: 18px;
+		color: #a78bfa;
+	}
+	.pm-climits-grid dd {
+		margin: 0;
+		font-family: var(--pm-font-display);
+		font-size: clamp(20px, 1.9vw, 25px);
+		font-weight: 700;
+		line-height: 1.15;
+		letter-spacing: -0.015em;
+	}
+	.pm-climits-grid dd[data-off] {
+		color: var(--pm-faint);
 	}
 
 	/* Cross-post diagram */
@@ -727,15 +796,9 @@
 		}
 	}
 	@media (max-width: 960px) {
-		.pm-row {
-			grid-template-columns: 1fr;
+		.pm-climits {
+			grid-template-columns: minmax(0, 1fr);
 			gap: 28px;
-		}
-		.pm-row--flip > .pm-row-stage {
-			order: 0;
-		}
-		.pm-row-copy {
-			padding-inline-end: 0;
 		}
 	}
 	@media (max-width: 760px) {
@@ -751,15 +814,11 @@
 		.pm-ccard {
 			padding: 24px 20px;
 		}
-		.pm-row {
-			padding: 16px;
-			border-radius: 22px;
+		.pm-climits-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
-		.pm-row-stage {
-			padding: 14px;
-		}
-		.pm-row-copy {
-			padding: 0 8px 12px;
+		.pm-climits-grid > div {
+			padding: 16px 14px;
 		}
 		.pm-cross {
 			grid-template-columns: auto 40px 1fr;

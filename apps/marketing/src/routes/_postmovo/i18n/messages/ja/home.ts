@@ -4,7 +4,7 @@ import type en from '../en/home';
 // the page; keep them as they are.
 const home: typeof en = {
 	meta: {
-		title: 'PostMovo：クリエイターとAIエージェントのためのSNS予約投稿ツール',
+		title: 'SNS予約投稿・一括投稿ツール（無料プランあり） - PostMovo',
 		description:
 			'{count}のSNSへの投稿や動画を、1つのカレンダーからまとめて予約。自分の手でも、ChatGPTやClaude経由でも使えます。{free}チャンネルまで無料です。'
 	},

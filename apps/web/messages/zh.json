@@ -582,7 +582,7 @@
 	"cli_authorize_unknown_version": "未知版本",
 	"cli_authorize_unknown_os": "未知操作系统",
 	"auth_register_title": "打造你的内容团队 - PostMovo",
-	"auth_register_description": "把你正在做的事变成内容并发布到各处，添加银行卡前可先试用 14 天。",
+	"auth_register_description": "最多 {count} 个渠道免费，无需银行卡。",
 	"auth_register_selfhost_title": "创建你的 PostMovo 账号 - PostMovo",
 	"auth_register_loading": "正在创建账号…",
 	"auth_register_have_account": "已有账号？",

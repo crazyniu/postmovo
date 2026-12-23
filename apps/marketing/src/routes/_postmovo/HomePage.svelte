@@ -17,7 +17,7 @@
 	import { coverSources } from './cover-sources';
 	import { currentLocale, fill, localize, messages } from './i18n';
 	import { siteLocale } from './i18n/locales';
-	import { countUp, demo, glow, play, reveal } from './motion';
+	import { countUp, demo, play, reveal } from './motion';
 	import { freeChannels, localPricingLine, priceFrom, usd } from './pricing';
 	import {
 		agents,
@@ -181,7 +181,7 @@
 	<section class="pm-home-block" aria-labelledby="pm-core-title" id="features">
 		<div class="pm-wrap">
 			<h2 id="pm-core-title" class="sr-only">{t.core.heading}</h2>
-			<div class="pm-home-core" use:glow>
+			<div class="pm-home-core">
 				<article class="pm-home-card pm-card" use:demo use:reveal>
 					<div class="pm-home-shot" data-tone="violet"><CalendarMock /></div>
 					<div class="pm-home-copy">
@@ -225,7 +225,7 @@
 	<section class="pm-home-block" aria-labelledby="pm-more-title">
 		<div class="pm-wrap">
 			<h2 id="pm-more-title" class="pm-home-h2" use:reveal>{t.more.heading}</h2>
-			<div class="pm-home-trio" use:glow>
+			<div class="pm-home-trio">
 				<article class="pm-home-card pm-card" use:demo use:reveal>
 					<div
 						class="pm-home-shot pm-home-shot--sm"
@@ -352,7 +352,7 @@
 				<p>{t.resources.text}</p>
 			</header>
 			<!-- Each card is one link; what it shows inside is decoration for that link. -->
-			<div class="pm-home-bento" use:glow>
+			<div class="pm-home-bento">
 				<a class="pm-home-res pm-card" data-area="docs" href={docsLinks.home} use:demo use:reveal>
 					<span class="pm-home-res-go"><ArrowUpRight aria-hidden="true" /></span>
 					<h3>{links.docs.title}</h3>
@@ -457,7 +457,7 @@
 					>{t.facts.button}<ArrowRight aria-hidden="true" /></a
 				>
 			</div>
-			<ul class="pm-home-facts" use:glow>
+			<ul class="pm-home-facts">
 				{#each facts as fact, index (index)}
 					<li class="pm-card" use:reveal={{ delay: index * 80 }}>
 						<b use:countUp>{fact.value}</b><span>{fact.label}</span>

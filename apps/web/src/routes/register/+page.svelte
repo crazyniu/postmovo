@@ -17,6 +17,7 @@
 	import HostedWaitlist from '#lib/components/hosted-waitlist.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { onboardingPathForPlan } from '#lib/billing.ts';
+	import { FREE_CHANNEL_LIMIT } from '#lib/postmovo/billing/plans.ts';
 	import PurchaseChoiceSummary from '#lib/components/purchase-choice-summary.svelte';
 	import {
 		applyPurchaseChoice,
@@ -353,7 +354,7 @@
 		description={invitation
 			? m.invite_register_description({ inviter: invitation.inviter_name })
 			: hostedSignup
-				? m.auth_register_description()
+				? m.auth_register_description({ count: FREE_CHANNEL_LIMIT })
 				: undefined}
 		logoHref="/"
 	>

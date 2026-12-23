@@ -67,7 +67,7 @@ const staticMarketingEntries = [
   {
     path: "/",
     key: "home",
-    title: "PostMovo: Social media scheduler for creators and AI agents",
+    title: "Free social media scheduler and planner - PostMovo",
     socialTitle: "Every channel, one queue.",
     // The same words as the home page's own texts (apps/marketing .../i18n/messages/en/home.ts,
     // `meta`); a marketing test keeps the two alike.
@@ -198,6 +198,17 @@ const postmovoEntries = [
       lastModified: postmovoAgentPagesChanged,
     }),
   ),
+  postmovoEntry({
+    path: "/features",
+    key: "pm-features",
+    title: "Social media management tool for small teams - PostMovo",
+    socialTitle: "Every feature, one workspace.",
+    description:
+      "Everything PostMovo does: a content calendar, an ideas board, one comment inbox, analytics and reports, approvals, AI agents and an API.",
+    label: "Features",
+    priority: "0.8",
+    lastModified: postmovoPagesChanged,
+  }),
   ...postmovoFeatures.map((feature) =>
     postmovoEntry({
       path: `/features/${feature.slug}`,
@@ -213,10 +224,10 @@ const postmovoEntries = [
   postmovoEntry({
     path: "/channels",
     key: "pm-channels",
-    title: `Schedule posts to ${postmovoChannels.length} social networks from one calendar - PostMovo`,
+    title: `Post to all social media at once: ${postmovoChannels.length} networks - PostMovo`,
     socialTitle: "Every channel, one calendar.",
     description:
-      "Schedule posts and videos to YouTube, TikTok, Instagram, Facebook, LinkedIn, X, Threads, Pinterest and more from one calendar.",
+      "Write one post, adjust it for each network and schedule it everywhere at once: YouTube, TikTok, Bluesky, Mastodon, Discord, Telegram and more.",
     label: "Channels",
     priority: "0.8",
     lastModified: postmovoPagesChanged,

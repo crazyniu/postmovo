@@ -19,7 +19,12 @@ const features: typeof en = {
 		openingNext: 'Próximos a chegar',
 		moreTitle: 'Mais no PostMovo',
 		moreText:
-			'Um só espaço de trabalho para ideias, publicações, comentários, números e sua equipe.'
+			'Um só espaço de trabalho para ideias, publicações, comentários, números e sua equipe.',
+		hub: {
+			title: 'Uma ferramenta de gestão de redes sociais, do começo ao fim',
+			lead: 'Reúna ideias, agende posts, responda comentários e veja os números em um só workspace: por conta própria, com a equipe ou por um agente de IA.',
+			more: 'Mais sobre {name}'
+		}
 	},
 	publish: {
 		headline: 'Um calendário de redes sociais de arrastar e soltar',
@@ -77,7 +82,7 @@ const features: typeof en = {
 				points: [
 					'Texto e mídia para cada canal',
 					'Limites de tamanho e de mídia conferidos antes de agendar',
-					'Agendamento do primeiro comentário nos planos pagos'
+					'Agendamento do primeiro comentário'
 				],
 				aside: {
 					label: 'Uma ideia, três versões',
@@ -99,9 +104,9 @@ const features: typeof en = {
 			},
 			{
 				title: 'Saiba em que pé está cada post',
-				body: 'A página Publicar tem três abas, para você sempre saber o que está agendado, o que ainda está sendo escrito e o que já foi publicado. Você também pode excluir um post já enviado de uma Página do Facebook, do Instagram ou do YouTube, sem sair do PostMovo.',
+				body: 'A página Publicar tem uma aba para cada etapa, para você sempre saber o que está agendado, o que ainda está sendo escrito, o que aguarda aprovação e o que já foi publicado. Você também pode excluir um post já enviado do YouTube, Bluesky, Mastodon, WordPress e outras redes que permitem, sem sair do PostMovo.',
 				points: [
-					'Abas Fila, Rascunhos e Enviados',
+					'Abas Fila, Rascunhos, Aprovações e Enviados',
 					'Visualização em lista e em calendário',
 					'Exclua da rede um post já enviado'
 				],
@@ -115,6 +120,10 @@ const features: typeof en = {
 						{
 							text: 'Rascunhos',
 							note: 'Ainda sendo escritos'
+						},
+						{
+							text: 'Aprovações',
+							note: 'Aguardando aprovação'
 						},
 						{
 							text: 'Enviados',
@@ -274,7 +283,7 @@ const features: typeof en = {
 			},
 			{
 				question: 'Posso usar o quadro de ideias de graça?',
-				answer: ['Sim. O quadro de ideias faz parte do plano Grátis.']
+				answer: ['Sim. O plano Grátis guarda até 100 ideias. Os planos pagos não têm limite.']
 			}
 		]
 	},
@@ -515,7 +524,7 @@ const features: typeof en = {
 		sections: [
 			{
 				title: 'Traga a equipe inteira por um só preço',
-				body: 'O preço do PostMovo é por canal conectado, não por pessoa. No plano Team, você convida quantas pessoas precisar, e a fatura só muda quando você conecta outro canal.',
+				body: 'O preço do PostMovo é por canal conectado, não por pessoa. No plano Team, você convida quantas pessoas precisar, e a fatura só muda quando você adiciona canais ao plano.',
 				points: [
 					'Membros de equipe ilimitados no plano Team',
 					'Sem cobrança por pessoa',
@@ -571,10 +580,10 @@ const features: typeof en = {
 			},
 			{
 				title: 'Revisão antes de qualquer post ir ao ar',
-				body: 'Um editor envia um post a um aprovador, e o post aguarda na página Revisão até ser aprovado. Um espaço de trabalho também pode exigir revisão para todos os posts, o que é ideal para trabalhos com clientes.',
+				body: 'Um editor envia um post a um aprovador, e o post aguarda em Aprovações, na página Publicar, até ser aprovado. Um espaço de trabalho também pode exigir revisão para todos os posts, o que é ideal para trabalhos com clientes.',
 				points: [
 					'Envie um post para revisão',
-					'Uma página Revisão para o que está aguardando',
+					'Uma aba Aprovações para o que está aguardando',
 					'Exija revisão para todos os posts'
 				],
 				aside: {
@@ -584,7 +593,7 @@ const features: typeof en = {
 							text: 'Um editor escreve um post e envia para revisão'
 						},
 						{
-							text: 'O aprovador abre Revisão e aprova'
+							text: 'O aprovador abre Aprovações e aprova'
 						},
 						{
 							text: 'O post vai ao ar no horário agendado'
@@ -631,7 +640,9 @@ const features: typeof en = {
 			},
 			{
 				question: 'Onde aparecem os posts que aguardam aprovação?',
-				answer: ['Na página Revisão, que lista todos os posts que aguardam uma decisão.']
+				answer: [
+					'Em Aprovações, na página Publicar, que lista todos os posts que aguardam uma decisão.'
+				]
 			},
 			{
 				question: 'Qual plano inclui aprovações?',

@@ -332,6 +332,11 @@
 		aside {
 			display: none;
 		}
+		/* The columns are too narrow for the time and the mark side by side. */
+		:global(.pm-cal-ev-tile) {
+			top: auto;
+			bottom: 4px;
+		}
 		.pm-cal-col {
 			grid-template-rows: repeat(3, 70px);
 		}

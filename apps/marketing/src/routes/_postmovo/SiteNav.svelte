@@ -230,6 +230,11 @@
 							{@render integrations()}
 						{:else}
 							{@render described(menu.id === 'features' ? featureLinks : resourceLinks)}
+							{#if menu.id === 'features'}
+								<a class="pm-mega-more" href={localize('/features')}
+									>{t.allFeatures}<ArrowRight aria-hidden="true" /></a
+								>
+							{/if}
 						{/if}
 					</div>
 				</div>
@@ -304,6 +309,11 @@
 									{#each menu.id === 'features' ? featureLinks : resourceLinks as link (link.href)}
 										<a href={link.href}><link.icon aria-hidden="true" />{link.title}</a>
 									{/each}
+									{#if menu.id === 'features'}
+										<a class="pm-mobile-more" href={localize('/features')}
+											>{t.allFeatures}<ArrowRight aria-hidden="true" /></a
+										>
+									{/if}
 								</div>
 							{/if}
 						</div>

@@ -48,11 +48,11 @@ const pricing: typeof en = {
 				'Programmation par calendrier et file d’attente',
 				'{posts} publications programmées par canal',
 				'1 thread programmé',
-				'Tableau d’idées, étiquettes et modèles',
+				'{ideas} idées, plus étiquettes et modèles',
 				'Boîte de réception Communauté',
 				'Statistiques',
 				'Agents IA via MCP',
-				'API REST, CLI et SDK',
+				'API REST, CLI et SDK avec 1 clé API',
 				'1 utilisateur'
 			],
 			cta: 'Commencer gratuitement'
@@ -64,7 +64,8 @@ const pricing: typeof en = {
 			features: [
 				'Autant de canaux que vous en payez',
 				'Canaux X',
-				'Publications et threads programmés illimités',
+				'Publications programmées, threads et idées illimités',
+				'Groupes de canaux',
 				'1 utilisateur'
 			],
 			cta: 'Commencer'
@@ -157,6 +158,7 @@ const pricing: typeof en = {
 				rows: {
 					mcp: 'Serveur MCP pour Claude, ChatGPT, Cursor et d’autres',
 					api: 'API REST et SDK TypeScript',
+					apiKeys: 'Clés API par personne',
 					cli: 'CLI et nœud n8n',
 					webhooks: 'Webhooks'
 				}
@@ -211,7 +213,7 @@ const pricing: typeof en = {
 			{
 				question: 'Puis-je ajouter ou retirer des canaux plus tard ?',
 				answer: [
-					'Oui. Connectez ou déconnectez des canaux quand vous le souhaitez : votre facture suit le nombre de canaux connectés.'
+					'Oui. Ajoutez ou retirez des canaux de votre offre quand vous le souhaitez : le prix suit leur nombre.'
 				]
 			},
 			{

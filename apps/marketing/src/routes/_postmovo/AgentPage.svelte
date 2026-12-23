@@ -116,7 +116,7 @@
 			label: 'Content calendar',
 			channels: ['x', 'linkedin', 'instagram'],
 			title: 'Plan a whole week',
-			text: 'Plan a week of posts about our launch and space them out across my channels at the best open times.'
+			text: 'Plan a week of posts about our launch and space them out across my channels in the next open slots.'
 		},
 		{
 			label: 'Video',

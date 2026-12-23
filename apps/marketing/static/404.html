@@ -439,9 +439,9 @@ html.landing .pm-enter {
 	animation-delay: calc(var(--i, 0) * 90ms + 60ms);
 }
 /*
- * A card under the pointer stays where it is: its edge lights up around the pointer (`use:glow` on
- * the group writes `--gx` / `--gy`) and its ground gets a little lighter. Without `use:glow` the
- * light sits at the top of the card.
+ * A card under the pointer stays where it is: its edge lights up around the pointer (`cardLight` in
+ * motion.ts writes `--gx` / `--gy` and marks the group `data-glow`) and its ground gets a little
+ * lighter. For keyboard focus the light sits at the top of the card.
  */
 .pm-card {
 	position: relative;
@@ -482,7 +482,8 @@ html.landing .pm-enter {
 		transparent 70%
 	);
 }
-[data-glow] .pm-card::before {
+[data-glow] .pm-card::before,
+.pm-card[data-glow]::before {
 	opacity: 0.85;
 }
 @media (hover: hover) {
