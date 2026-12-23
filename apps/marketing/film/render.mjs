@@ -18,14 +18,9 @@ const workers = Number(option('workers', 4));
 const cues = option('cues');
 const server = serve();
 const browser = await chromium.launch({
-	channel: option('channel'),
-	// Chrome takes its toolbar's height off the picture, so the window is larger than a frame.
-	args: [
-		'--force-color-profile=srgb',
-		'--hide-scrollbars',
-		'--disable-lcd-text',
-		'--window-size=1920,1300'
-	]
+	// Needs the headless shell: desktop Chrome takes its toolbar's height off the picture.
+	executablePath: option('browser'),
+	args: ['--force-color-profile=srgb', '--hide-scrollbars', '--disable-lcd-text']
 });
 
 async function open() {
