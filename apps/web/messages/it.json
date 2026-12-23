@@ -569,7 +569,6 @@
 	"auth_register_password_long": "La password non deve contenere più di 1.024 caratteri",
 	"auth_register_failed": "La registrazione non è riuscita",
 	"purchase_choice_heading": "Il tuo piano",
-	"purchase_choice_change": "Cambiare",
 	"settings_price_per_month": "/mese",
 	"auth_confirm_password": "Conferma password",
 	"auth_register_legal_prefix": "Accetto i ",
@@ -2795,5 +2794,7 @@
 	"passkey_unsupported": "Questo browser non supporta le passkey. Usa un altro browser o un altro metodo di accesso.",
 	"passkey_register_cancelled": "La registrazione della passkey è stata annullata. Riprova quando vuoi.",
 	"passkey_verify_cancelled": "La verifica con passkey è stata annullata. Riprova quando vuoi.",
-	"postmovo_publish_approvals": "Approvazioni"
+	"postmovo_publish_approvals": "Approvazioni",
+	"postmovo_plan_monthly": "Mensile",
+	"postmovo_plan_yearly": "Annuale"
 }

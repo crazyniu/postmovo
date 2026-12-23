@@ -569,7 +569,6 @@
 	"auth_register_password_long": "A senha deve ter no máximo 1.024 caracteres",
 	"auth_register_failed": "Falha no cadastro",
 	"purchase_choice_heading": "Seu plano",
-	"purchase_choice_change": "Alterar",
 	"settings_price_per_month": "/mês",
 	"auth_confirm_password": "Confirmar senha",
 	"auth_register_legal_prefix": "Concordo com os",
@@ -1621,7 +1620,7 @@
 	"settings_token_scope_api_write_description": "Pode ler endpoints suportados e criar, editar, agendar, publicar ou repetir publicações.",
 	"settings_token_scope_cli": "CLI e automação",
 	"settings_token_scope_cli_description": "Para a CLI do PostMovo, CI, cron e scripts.",
-	"settings_plan_team": "Equipe",
+	"settings_plan_team": "Team",
 	"settings_billing_status_none": "Sem assinatura",
 	"settings_billing_status_active": "Ativo",
 	"settings_billing_status_trialing": "Teste",
@@ -2795,5 +2794,7 @@
 	"passkey_unsupported": "Este navegador não oferece suporte a chaves de acesso. Use outro navegador ou outro método de login.",
 	"passkey_register_cancelled": "O cadastro da chave de acesso foi cancelado. Tente novamente quando quiser.",
 	"passkey_verify_cancelled": "A verificação com chave de acesso foi cancelada. Tente novamente quando quiser.",
-	"postmovo_publish_approvals": "Aprovações"
+	"postmovo_publish_approvals": "Aprovações",
+	"postmovo_plan_monthly": "Mensal",
+	"postmovo_plan_yearly": "Anual"
 }

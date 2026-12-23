@@ -1,6 +1,6 @@
 // PostMovo fork: buying, changing and ending a plan. The server talks to
 // Paddle; the browser only opens Paddle's payment form.
-import type { Paddle, PaddleEventData } from '@paddle/paddle-js';
+import type { CheckoutSettings, Paddle, PaddleEventData } from '@paddle/paddle-js';
 import { client } from '#lib/api/client.ts';
 import type { components } from '#lib/api/types.js';
 import { apiProblem } from '#lib/errors.ts';
@@ -34,12 +34,7 @@ const inWorkspace = (id: string) => ({ params: { path: { id } } });
 
 export const MAX_CHANNELS = 1000;
 
-/** Where the payment page for an order lives. */
-export function subscribePath({ plan, channels, cycle }: PlanOrder): string {
-	return `/subscribe?plan=${plan}&channels=${channels}&cycle=${cycle}`;
-}
-
-/** The order in a payment page's address, or nothing when it names no paid plan. */
+/** The order in the payment page's address, or nothing when it names no paid plan. */
 export function orderFromSearch(search: Pick<URLSearchParams, 'get'>): PlanOrder | null {
 	const plan = search.get('plan');
 	const channels = Number(search.get('channels') ?? 1);
@@ -66,7 +61,9 @@ export async function confirmCheckout(workspaceId: string, transactionId: string
 		})
 	);
 	storePlan(workspaceId, plan);
-	return Boolean(plan.subscription);
+	if (!plan.subscription) return false;
+	await refreshInvoices(workspaceId);
+	return true;
 }
 
 export async function previewChange(workspaceId: string, wanted: PlanOrder): Promise<PlanChange> {
@@ -155,12 +152,6 @@ export function invoicesQueryOptions(workspaceId: string) {
 	};
 }
 
-/** Formats an amount counted in the currency's smallest unit: 1250 USD is $12.50. */
-export function formatSmallestUnit(amount: number, currency: string): string {
-	const format = new Intl.NumberFormat(getLocaleTag(), { style: 'currency', currency });
-	return format.format(amount / 10 ** (format.resolvedOptions().maximumFractionDigits ?? 2));
-}
-
 /** Paddle's name for the language: it tells Chinese scripts and Brazil apart. */
 function paddleLocale(tag: string): string {
 	if (tag === 'pt-BR') return tag;
@@ -168,7 +159,25 @@ function paddleLocale(tag: string): string {
 	return language === 'zh' ? 'zh-Hans' : language;
 }
 
-/** Loads Paddle's payment form. It draws itself into the element with `frame` as its class. */
+/** How the payment form looks. It draws itself into the element with `frame` as its class. */
+function formSettings(frame: string, dark: boolean): CheckoutSettings {
+	return {
+		displayMode: 'inline',
+		variant: 'one-page',
+		frameTarget: frame,
+		frameInitialHeight: 450,
+		// Paddle's page names no colour scheme: in a dark one the browser would
+		// put white behind it.
+		frameStyle:
+			'width: 100%; min-width: 286px; background-color: transparent; border: none; color-scheme: light;',
+		theme: dark ? 'dark' : 'light',
+		locale: paddleLocale(getLocaleTag()),
+		allowLogout: false,
+		showAddTaxId: true
+	};
+}
+
+/** Loads Paddle. A payment link in the page's address then opens by itself. */
 export async function loadPaddle(
 	frame: string,
 	dark: boolean,
@@ -191,20 +200,25 @@ export async function loadPaddle(
 		environment: config.environment,
 		token: config.client_token,
 		eventCallback: onEvent,
-		checkout: {
-			settings: {
-				displayMode: 'inline',
-				variant: 'one-page',
-				frameTarget: frame,
-				frameInitialHeight: 450,
-				frameStyle: 'width: 100%; min-width: 286px; background-color: transparent; border: none;',
-				theme: dark ? 'dark' : 'light',
-				locale: paddleLocale(getLocaleTag()),
-				allowLogout: false,
-				showAddTaxId: true
-			}
-		}
+		checkout: { settings: formSettings(frame, dark) }
 	});
 	if (!paddle) throw new Error('Paddle did not load');
 	return paddle;
+}
+
+/** Shows the form for a prepared payment, in today's language and colours. */
+export function openPaddle(
+	paddle: Paddle,
+	{
+		frame,
+		dark,
+		transactionId,
+		email
+	}: { frame: string; dark: boolean; transactionId: string; email: string }
+): void {
+	paddle.Checkout.open({
+		transactionId,
+		customer: { email },
+		settings: formSettings(frame, dark)
+	});
 }

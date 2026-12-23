@@ -74,6 +74,16 @@ export function planPrice(plan: PaidPlan, channels: number, cycle: BillingCycle)
 	);
 }
 
+/** The day a plan bought on `from` is paid again: a month or a year on, at most that month's last day. */
+export function renewalDate(from: Date, cycle: BillingCycle): Date {
+	const next = new Date(from);
+	next.setDate(1);
+	next.setMonth(next.getMonth() + (cycle === 'yearly' ? 12 : 1));
+	const lastDay = new Date(next.getFullYear(), next.getMonth() + 1, 0).getDate();
+	next.setDate(Math.min(from.getDate(), lastDay));
+	return next;
+}
+
 /** Whole days left until a trial ends, never below zero. */
 export function trialDaysLeft(endsAt: string | undefined, now: Date): number {
 	if (!endsAt) return 0;

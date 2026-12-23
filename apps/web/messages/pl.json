@@ -574,7 +574,6 @@
 	"auth_register_password_long": "Hasło może mieć maksymalnie 1024 znaki",
 	"auth_register_failed": "Nie udało się utworzyć konta.",
 	"purchase_choice_heading": "Twój plan",
-	"purchase_choice_change": "Zmień",
 	"settings_price_per_month": "/mies.",
 	"auth_confirm_password": "Potwierdź hasło",
 	"auth_register_legal_prefix": "Akceptuję",
@@ -2799,5 +2798,7 @@
 	"passkey_unsupported": "Ta przeglądarka nie obsługuje kluczy dostępu. Użyj innej przeglądarki lub innej metody logowania.",
 	"passkey_register_cancelled": "Rejestracja klucza dostępu została anulowana. Spróbuj ponownie w dogodnej chwili.",
 	"passkey_verify_cancelled": "Weryfikacja klucza dostępu została anulowana. Spróbuj ponownie w dogodnej chwili.",
-	"postmovo_publish_approvals": "Akceptacje"
+	"postmovo_publish_approvals": "Akceptacje",
+	"postmovo_plan_monthly": "Miesięcznie",
+	"postmovo_plan_yearly": "Rocznie"
 }
