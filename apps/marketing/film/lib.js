@@ -41,7 +41,8 @@ export function put(
 	node,
 	{ x = 0, y = 0, z = 0, s = 1, sx = s, sy = s, r = 0, rx = 0, ry = 0, o = 1, blur = 0 } = {}
 ) {
-	const hidden = o <= 0.002 || (sx === 0 && sy === 0);
+	// Near nothing, Chromium drops small shapes inside for good and the frames start to flicker.
+	const hidden = o <= 0.002 || (Math.abs(sx) < 0.03 && Math.abs(sy) < 0.03);
 	node.style.visibility = hidden ? 'hidden' : 'visible';
 	if (hidden) return;
 	node.style.transform = `translate3d(${x}px,${y}px,${z}px) rotateX(${rx}deg) rotateY(${ry}deg) rotate(${r}deg) scale(${sx},${sy})`;

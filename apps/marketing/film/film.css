@@ -41,7 +41,6 @@ body {
 	position: absolute;
 	left: 0;
 	top: 0;
-	will-change: transform, opacity;
 }
 /* Everything placed by its centre: the script writes x and y as the centre point. */
 .c {
@@ -63,7 +62,6 @@ body {
 }
 .word > span {
 	display: inline-block;
-	will-change: transform;
 }
 .caret {
 	display: inline-block;
