@@ -39,6 +39,14 @@ const mark = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" v
 </svg>
 `;
 
+/** The sender picture some mail apps show (BIMI), which accepts only the SVG Tiny PS profile. */
+const mailAvatar = `<svg xmlns="http://www.w3.org/2000/svg" version="1.2" baseProfile="tiny-ps" viewBox="0 0 512 512">
+  <title>PostMovo</title>
+  <rect width="512" height="512" fill="${POSTMOVO_PURPLE}"/>
+  <g transform="translate(51.2 51.2) scale(0.8)">${plane}</g>
+</svg>
+`;
+
 const wordmark = (post, movo) => {
   const { viewBox, width, height } = postmovoWordmark;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${viewBox}">
@@ -104,5 +112,6 @@ await Promise.all([
   write("assets/brand/pwa-maskable-512.png", await opaque(maskable, 512).toBuffer()),
   write("assets/brand/apple-touch-icon.png", await opaque(square, 180).toBuffer()),
   write("apps/marketing/static/apple-touch-icon.png", await opaque(square, 180).toBuffer()),
+  write("apps/marketing/static/bimi.svg", mailAvatar),
   write("apps/marketing/static/favicon.ico", await ico(rounded, [16, 32, 48])),
 ]);

@@ -2,50 +2,95 @@ package passwordmail
 
 import (
 	"html"
+	"regexp"
 	"strings"
+	"time"
 )
 
+// The colours of the PostMovo logo and website on a light page.
 const (
 	mailFont      = `font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif`
-	mailInk       = "#1c1917"
-	mailQuiet     = "#6b6560"
+	mailCanvas    = "#f3f0fc"
+	mailInk       = "#15101f"
+	mailQuiet     = "#675f7a"
+	mailLine      = "#e4dcf8"
 	mailAccent    = "#612bd3"
 	mailAccentInk = "#ffffff"
 )
 
-// mailPage puts the parts of a message under PostMovo's name. It uses tables and
-// inline styles because mail clients drop style sheets, and no images because
-// many clients block them until the reader allows them.
-func mailPage(parts ...string) string {
+var webAddressPattern = regexp.MustCompile(`https?://\S+`)
+
+// mailPage puts the parts of a message under PostMovo's logo. It uses tables and
+// inline styles because mail clients drop style sheets. The name stays text, so the
+// heading is complete while a client still blocks the logo's picture.
+func mailPage(appURL, preview string, parts ...string) string {
+	appURL = strings.TrimRight(strings.TrimSpace(appURL), "/")
+	logo, footer := "", "PostMovo"
+	if appURL != "" {
+		logo = `<td style="padding-right:10px"><img src="` + html.EscapeString(appURL+"/assets/brand/postmovo-mark.png?v=2") +
+			`" width="36" height="36" alt="" style="display:block;border:0"></td>`
+		footer = `<a href="` + html.EscapeString(appURL) + `" style="color:` + mailQuiet + `;text-decoration:none">` +
+			html.EscapeString(strings.TrimPrefix(strings.TrimPrefix(appURL, "https://"), "http://")) + `</a>`
+	}
 	return `<!doctype html><html lang="en"><head><meta charset="utf-8">` +
-		`<meta name="viewport" content="width=device-width,initial-scale=1"></head>` +
-		`<body style="margin:0;padding:0;background:#f5f4f2">` +
-		`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f4f2"><tr><td align="center" style="padding:32px 16px">` +
-		`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:12px"><tr>` +
-		`<td style="padding:32px 28px;` + mailFont + `;font-size:15px;line-height:1.55;color:` + mailInk + `">` +
-		`<p style="margin:0 0 24px;font-size:18px;font-weight:700">Post<span style="color:` + mailAccent + `">Movo</span></p>` +
+		`<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"></head>` +
+		`<body style="margin:0;padding:0;background:` + mailCanvas + `">` +
+		`<div style="display:none;max-height:0;overflow:hidden">` + html.EscapeString(preview) + `</div>` +
+		`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:` + mailCanvas + `"><tr><td align="center" style="padding:36px 16px">` +
+		`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;` + mailFont + `;color:` + mailInk + `">` +
+		`<tr><td style="padding:0 4px 20px"><table role="presentation" cellpadding="0" cellspacing="0"><tr>` + logo +
+		`<td style="font-size:21px;line-height:36px;font-weight:700;letter-spacing:-0.02em">Post<span style="color:` + mailAccent + `">Movo</span></td>` +
+		`</tr></table></td></tr>` +
+		`<tr><td style="padding:36px 32px 28px;background:#ffffff;border:1px solid ` + mailLine + `;border-top:4px solid ` + mailAccent +
+		`;border-radius:14px;font-size:16px;line-height:1.55">` +
 		strings.Join(parts, "") +
-		`</td></tr></table></td></tr></table></body></html>`
+		`</td></tr>` +
+		`<tr><td align="center" style="padding:20px 4px 0;font-size:13px;color:` + mailQuiet + `">` + footer + `</td></tr>` +
+		`</table></td></tr></table></body></html>`
 }
 
 func mailHeading(text string) string {
-	return `<h1 style="margin:0 0 12px;font-size:20px;line-height:1.35">` + html.EscapeString(text) + `</h1>`
+	return `<h1 style="margin:0 0 14px;font-size:24px;line-height:1.3;letter-spacing:-0.01em">` + html.EscapeString(text) + `</h1>`
 }
 
-func mailText(text string) string {
-	return `<p style="margin:0 0 16px">` + html.EscapeString(text) + `</p>`
+// mailText keeps the paragraphs and lines of the text. A link into the app, such as
+// those of the daily digest, reads "Open"; every other address stays visible.
+func mailText(text, appOrigin string) string {
+	var result strings.Builder
+	for _, paragraph := range strings.Split(strings.TrimSpace(text), "\n\n") {
+		body := strings.ReplaceAll(html.EscapeString(strings.TrimSpace(paragraph)), "\n", "<br>")
+		if appOrigin != "" {
+			body = webAddressPattern.ReplaceAllStringFunc(body, func(address string) string {
+				address, rest, cut := strings.Cut(address, "<br>")
+				if cut {
+					rest = "<br>" + rest
+				}
+				if !strings.HasPrefix(address, html.EscapeString(appOrigin)+"/") {
+					return address + rest
+				}
+				return `<a href="` + address + `" style="color:` + mailAccent + `;font-weight:600">Open</a>` + rest
+			})
+		}
+		result.WriteString(`<p style="margin:0 0 16px">` + body + `</p>`)
+	}
+	return result.String()
 }
 
 func mailNote(text string) string {
-	return `<p style="margin:0 0 8px;font-size:13px;color:` + mailQuiet + `">` + html.EscapeString(text) + `</p>`
+	return `<p style="margin:0 0 8px;font-size:14px;color:` + mailQuiet + `">` + html.EscapeString(text) + `</p>`
 }
 
 func mailButton(label, link string) string {
-	return `<p style="margin:24px 0"><a href="` + html.EscapeString(link) + `" style="display:inline-block;padding:12px 20px;` +
-		`border-radius:8px;background:` + mailAccent + `;color:` + mailAccentInk + `;font-weight:600;text-decoration:none">` +
-		html.EscapeString(label) + `</a></p>`
+	return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0"><tr><td style="border-radius:10px;background:` + mailAccent + `">` +
+		`<a href="` + html.EscapeString(link) + `" style="display:inline-block;padding:13px 24px;color:` + mailAccentInk +
+		`;font-weight:600;text-decoration:none">` + html.EscapeString(label) + `</a></td></tr></table>`
 }
 
 func mailCode(code string) string {
-	return `<p style="margin:20px 0;font-size:32px;font-weight:700;letter-spacing:0.2em">` + html.EscapeString(code) + `</p>`
+	return `<p style="margin:22px 0;padding:18px 12px;border-radius:12px;background:` + mailCanvas + `;color:` + mailAccent +
+		`;font-size:34px;line-height:1.2;font-weight:700;letter-spacing:0.22em;text-align:center">` + html.EscapeString(code) + `</p>`
+}
+
+func mailTime(value time.Time) string {
+	return value.UTC().Format("January 2, 2006 at 15:04 UTC")
 }

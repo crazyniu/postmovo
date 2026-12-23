@@ -23,14 +23,17 @@ const (
 )
 
 type ResendConfig struct {
-	APIKey  string
-	From    string
+	APIKey string
+	From   string
+	// AppURL is the public address of the app, which serves the logo in the mail.
+	AppURL  string
 	BaseURL string
 	Client  *http.Client
 }
 
 type ResendSender struct {
 	apiKey  string
+	appURL  string
 	from    *mail.Address
 	baseURL string
 	client  *http.Client
@@ -53,7 +56,7 @@ func NewResendSender(config ResendConfig) (*ResendSender, error) {
 	if client == nil {
 		client = &http.Client{Timeout: defaultTimeout}
 	}
-	return &ResendSender{apiKey: apiKey, from: from, baseURL: baseURL, client: client}, nil
+	return &ResendSender{apiKey: apiKey, appURL: config.AppURL, from: from, baseURL: baseURL, client: client}, nil
 }
 
 func (s *ResendSender) SendPasswordReset(ctx context.Context, message ResetMessage) error {
@@ -81,7 +84,7 @@ func (s *ResendSender) SendIdentityEmail(ctx context.Context, message IdentityMe
 }
 
 func (s *ResendSender) DeliverNotificationEmail(ctx context.Context, message notifications.EmailMessage) error {
-	content, err := notificationContent(notificationMessage(message))
+	content, err := notificationContent(deliveredNotification(message))
 	if err != nil {
 		return err
 	}
@@ -106,7 +109,7 @@ func (s *ResendSender) send(ctx context.Context, recipient, idempotencyKey strin
 		"to":      []string{strings.TrimSpace(recipient)},
 		"subject": content.Subject,
 		"text":    content.Text,
-		"html":    content.HTML,
+		"html":    content.html(s.appURL),
 	}
 	headers := map[string]string{
 		"Authorization": "Bearer " + s.apiKey,
@@ -122,12 +125,15 @@ type CloudflareConfig struct {
 	AccountID string
 	APIToken  string
 	From      string
-	BaseURL   string
-	Client    *http.Client
+	// AppURL is the public address of the app, which serves the logo in the mail.
+	AppURL  string
+	BaseURL string
+	Client  *http.Client
 }
 
 type CloudflareSender struct {
 	accountID string
+	appURL    string
 	apiToken  string
 	from      *mail.Address
 	baseURL   string
@@ -155,7 +161,7 @@ func NewCloudflareSender(config CloudflareConfig) (*CloudflareSender, error) {
 	if client == nil {
 		client = &http.Client{Timeout: defaultTimeout}
 	}
-	return &CloudflareSender{accountID: accountID, apiToken: apiToken, from: from, baseURL: baseURL, client: client}, nil
+	return &CloudflareSender{accountID: accountID, appURL: config.AppURL, apiToken: apiToken, from: from, baseURL: baseURL, client: client}, nil
 }
 
 func (s *CloudflareSender) SendPasswordReset(ctx context.Context, message ResetMessage) error {
@@ -183,7 +189,7 @@ func (s *CloudflareSender) SendIdentityEmail(ctx context.Context, message Identi
 }
 
 func (s *CloudflareSender) DeliverNotificationEmail(ctx context.Context, message notifications.EmailMessage) error {
-	content, err := notificationContent(notificationMessage(message))
+	content, err := notificationContent(deliveredNotification(message))
 	if err != nil {
 		return err
 	}
@@ -212,7 +218,7 @@ func (s *CloudflareSender) send(ctx context.Context, recipient string, content m
 		"to":      strings.TrimSpace(recipient),
 		"subject": content.Subject,
 		"text":    content.Text,
-		"html":    content.HTML,
+		"html":    content.html(s.appURL),
 	}
 	endpoint := fmt.Sprintf("%s/accounts/%s/email/sending/send", s.baseURL, url.PathEscape(s.accountID))
 	return sendJSON(ctx, s.client, endpoint, map[string]string{

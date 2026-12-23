@@ -446,12 +446,14 @@ func main() {
 		authMailSender, err = passwordmail.NewResendSender(passwordmail.ResendConfig{
 			APIKey: cfg.ResendAPIKey,
 			From:   cfg.EmailFrom,
+			AppURL: cfg.PublicURL,
 		})
 	case "cloudflare":
 		authMailSender, err = passwordmail.NewCloudflareSender(passwordmail.CloudflareConfig{
 			AccountID: cfg.CloudflareEmailAccountID,
 			APIToken:  cfg.CloudflareEmailAPIToken,
 			From:      cfg.EmailFrom,
+			AppURL:    cfg.PublicURL,
 		})
 	}
 	if err != nil {

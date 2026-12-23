@@ -30,6 +30,7 @@ func TestResendSenderUsesBearerAuthAndIdempotency(t *testing.T) {
 	sender, err := NewResendSender(ResendConfig{
 		APIKey:  "resend-secret",
 		From:    "PostMovo <hello@example.com>",
+		AppURL:  "https://app.example.com/",
 		BaseURL: server.URL,
 		Client:  server.Client(),
 	})
@@ -40,13 +41,40 @@ func TestResendSenderUsesBearerAuthAndIdempotency(t *testing.T) {
 	}))
 	require.Equal(t, "Verify your PostMovo email", received["subject"])
 	require.Contains(t, received["text"], "123456")
+	require.Contains(t, received["html"], `src="https://app.example.com/assets/brand/postmovo-mark.png`)
+	require.Contains(t, received["html"], ">123456</p>")
+}
+
+func TestIdentityEmailShowsItsCodeOnItsOwn(t *testing.T) {
+	content, err := notificationContent(notificationMessage(IdentityMessage{
+		Title: "Confirm your PostMovo sign-in email", Body: "The code expires in 15 minutes.", Code: "123456",
+	}))
+	require.NoError(t, err)
+	require.Contains(t, content.Text, "Your code is 123456.")
+	require.Contains(t, content.html(""), ">123456</p>")
+	require.Equal(t, "Your code is 123456.", content.Preview)
+
+	_, err = notificationContent(notificationMessage{Title: "Confirm", Code: "12<b>"})
+	require.Error(t, err)
+}
+
+func TestDigestKeepsItsLinesAndHidesOnlyTheAppsOwnAddresses(t *testing.T) {
+	content, err := notificationContent(notificationMessage{
+		Title:          "Your daily PostMovo digest",
+		Body:           "1. Post failed https://app.example.com/posts/1?a=1&b=2\n2. <i>New reply</i> https://elsewhere.example/x",
+		PreferencesURL: "https://app.example.com/settings?tab=notifications",
+	})
+	require.NoError(t, err)
+	page := content.html("https://app.example.com")
+	require.Contains(t, page, `1. Post failed <a href="https://app.example.com/posts/1?a=1&amp;b=2"`)
+	require.Contains(t, page, `>Open</a><br>2. &lt;i&gt;New reply&lt;/i&gt; https://elsewhere.example/x</p>`)
 }
 
 func TestApproverInvitationIncludesRoleAndAcceptanceLink(t *testing.T) {
 	content, err := workspaceInvitationContent(transactionalmail.WorkspaceInvitationMessage{WorkspaceName: "Agency client", InviterName: "Agency", Role: "approver", ExpiresAt: time.Now().Add(time.Hour), AcceptURL: "https://openpost.test/invite/example"})
 	require.NoError(t, err)
 	require.Contains(t, content.Text, "Role: Approver")
-	require.Contains(t, content.HTML, "https://openpost.test/invite/example")
+	require.Contains(t, content.html(""), "https://openpost.test/invite/example")
 }
 
 func TestNotificationContentRejectsUnsafeURLsAndHeaderInjection(t *testing.T) {
