@@ -33,7 +33,7 @@ func TestMetadataClientsUseAnyLoopbackPort(t *testing.T) {
 			Actor: workspaceaccess.ActorFacts{UserID: "user-1"}, UserID: "user-1", WorkspaceID: "ws-1",
 			ResponseType: "code", ClientID: client.URL + "/client.json", RedirectURI: redirectURI, Scope: "mcp:full",
 			CodeChallenge: pkceChallenge(verifier), CodeChallengeMethod: CodeChallengeMethodS256,
-			Resource: "https://app.openpost.test/mcp", ExpectedResource: "https://app.openpost.test/mcp",
+			Resource: "https://app.openpost.test/mcp", AcceptedResources: []string{"https://app.openpost.test/mcp"},
 		})
 	}
 

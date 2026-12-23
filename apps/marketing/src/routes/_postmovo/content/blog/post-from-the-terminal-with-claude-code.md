@@ -9,7 +9,7 @@ You need Claude Code, a PostMovo account and one connected channel. Channels are
 3. Ask for something that changes nothing.
 
 ```sh
-claude mcp add --transport http --scope user postmovo https://app.postmovo.com/mcp
+claude mcp add --transport http --scope user postmovo https://mcp.postmovo.com
 ```
 
 ```text

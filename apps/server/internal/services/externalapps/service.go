@@ -113,14 +113,16 @@ type AuthorizationResult struct {
 	RedirectURL, Code, InstallationID string
 }
 
-// MCPResource is this server's MCP resource URL and Resource is the RFC 8707
+// MCPResources are this server's MCP resource URLs and Resource is the RFC 8707
 // resource the client sent, if any.
 type ExchangeInput struct {
-	Code, ClientID, ClientSecret, RedirectURI, CodeVerifier, Resource, MCPResource string
+	Code, ClientID, ClientSecret, RedirectURI, CodeVerifier, Resource string
+	MCPResources                                                      []string
 }
 
 type RefreshInput struct {
-	ClientID, ClientSecret, RefreshToken, Resource, MCPResource string
+	ClientID, ClientSecret, RefreshToken, Resource string
+	MCPResources                                   []string
 }
 
 type TokenResult struct {
@@ -326,7 +328,7 @@ func (s *Service) exchange(ctx context.Context, code models.ExternalOAuthCode, a
 		if err := tx.NewSelect().Model(&installation).Where("id = ? AND revoked_at IS NULL", code.InstallationID).Scan(ctx); err != nil {
 			return ErrInvalidGrant
 		}
-		result, err = s.issueTokens(ctx, tx, installation, app.Name, code.Resource, input.Resource, input.MCPResource, now)
+		result, err = s.issueTokens(ctx, tx, installation, app.Name, code.Resource, input.Resource, input.MCPResources, now)
 		return err
 	})
 	return result, err
@@ -366,7 +368,7 @@ func (s *Service) Refresh(ctx context.Context, input RefreshInput) (*TokenResult
 		if err := tx.NewSelect().Model(&installation).Where("id = ? AND application_id = ? AND revoked_at IS NULL", current.InstallationID, app.ID).Scan(ctx); err != nil {
 			return ErrInvalidGrant
 		}
-		result, updateErr = s.issueTokens(ctx, tx, installation, app.Name, s.publicURL+"/api/v1", input.Resource, input.MCPResource, now)
+		result, updateErr = s.issueTokens(ctx, tx, installation, app.Name, s.publicURL+"/api/v1", input.Resource, input.MCPResources, now)
 		return updateErr
 	})
 	if errors.Is(err, ErrRefreshReplay) {
@@ -381,10 +383,9 @@ func (s *Service) Refresh(ctx context.Context, input RefreshInput) (*TokenResult
 // installation granted mcp:full or mcp:read receives an MCP-scoped token for the
 // MCP resource, and any other installation a delegated REST token. A client
 // that names a resource must name the one its scopes belong to.
-func (s *Service) tokenTarget(installation models.ExternalAppInstallation, apiResource, requested, mcpResource string) (audience, scope string, err error) {
-	mcpResource = strings.TrimRight(strings.TrimSpace(mcpResource), "/")
-	if mcpResource == "" {
-		mcpResource = s.publicURL + "/mcp"
+func (s *Service) tokenTarget(installation models.ExternalAppInstallation, apiResource, requested string, mcpResources []string) (audience, scope string, err error) {
+	if len(mcpResources) == 0 {
+		mcpResources = []string{s.publicURL + "/mcp"}
 	}
 	requested = strings.TrimRight(strings.TrimSpace(requested), "/")
 	granted := strings.Fields(installation.Scopes)
@@ -395,10 +396,13 @@ func (s *Service) tokenTarget(installation models.ExternalAppInstallation, apiRe
 		scope = apitokens.ScopeMCPRead
 	}
 	if scope != "" {
-		if requested != "" && requested != mcpResource {
+		if requested == "" {
+			return mcpResources[0], scope, nil
+		}
+		if !slices.Contains(mcpResources, requested) {
 			return "", "", ErrInvalidTarget
 		}
-		return mcpResource, scope, nil
+		return requested, scope, nil
 	}
 	if requested != "" && requested != strings.TrimRight(strings.TrimSpace(apiResource), "/") {
 		return "", "", ErrInvalidTarget
@@ -406,8 +410,8 @@ func (s *Service) tokenTarget(installation models.ExternalAppInstallation, apiRe
 	return apiResource, apitokens.ScopeExternalApp, nil
 }
 
-func (s *Service) issueTokens(ctx context.Context, tx bun.Tx, installation models.ExternalAppInstallation, name, apiResource, requestedResource, mcpResource string, now time.Time) (*TokenResult, error) {
-	resource, tokenScope, err := s.tokenTarget(installation, apiResource, requestedResource, mcpResource)
+func (s *Service) issueTokens(ctx context.Context, tx bun.Tx, installation models.ExternalAppInstallation, name, apiResource, requestedResource string, mcpResources []string, now time.Time) (*TokenResult, error) {
+	resource, tokenScope, err := s.tokenTarget(installation, apiResource, requestedResource, mcpResources)
 	if err != nil {
 		return nil, err
 	}

@@ -68,11 +68,15 @@ type AuthorizationRequest struct {
 	CodeChallenge       string
 	CodeChallengeMethod string
 	Resource            string
-	ExpectedResource    string
-	OrganizationID      string
-	IdentityProviderID  string
-	AssuredAt           time.Time
-	TokenExpiresAt      time.Time
+	// AcceptedResources are the addresses of the MCP endpoint a client may
+	// name. The first one is the default.
+	AcceptedResources []string
+	// Issuer is the authorization server's own URL.
+	Issuer             string
+	OrganizationID     string
+	IdentityProviderID string
+	AssuredAt          time.Time
+	TokenExpiresAt     time.Time
 }
 
 type AuthorizationResult struct {
@@ -81,13 +85,13 @@ type AuthorizationResult struct {
 }
 
 type TokenRequest struct {
-	GrantType        string
-	Code             string
-	RedirectURI      string
-	ClientID         string
-	CodeVerifier     string
-	Resource         string
-	ExpectedResource string
+	GrantType         string
+	Code              string
+	RedirectURI       string
+	ClientID          string
+	CodeVerifier      string
+	Resource          string
+	AcceptedResources []string
 }
 
 type TokenResult struct {
@@ -143,7 +147,7 @@ func (s *Service) CreateAuthorizationCode(ctx context.Context, input Authorizati
 	if err != nil {
 		return nil, err
 	}
-	resource, err := normalizeResource(input.Resource, input.ExpectedResource)
+	resource, err := normalizeResource(input.Resource, input.AcceptedResources)
 	if err != nil {
 		return nil, err
 	}
@@ -192,7 +196,7 @@ func (s *Service) CreateAuthorizationCode(ctx context.Context, input Authorizati
 		RedirectURL: buildRedirect(redirectURI.String(), map[string]string{
 			"code":  code,
 			"state": input.State,
-			"iss":   issuerFromResource(resource),
+			"iss":   issuer(input.Issuer, resource),
 		}),
 		Code: code,
 	}, nil
@@ -207,7 +211,7 @@ func (s *Service) DenyRedirect(ctx context.Context, input AuthorizationRequest) 
 	if err != nil {
 		return nil, err
 	}
-	if _, err := normalizeResource(input.Resource, input.ExpectedResource); err != nil {
+	if _, err := normalizeResource(input.Resource, input.AcceptedResources); err != nil {
 		return nil, err
 	}
 	if _, err := s.resolveClient(ctx, input.ClientID, redirectURI.String(), scope); err != nil {
@@ -427,10 +431,10 @@ func clientMetadataAllowsScope(rawScopes, requestedScope string) bool {
 }
 
 func validateExchangeResource(input TokenRequest, codeResource string) error {
-	if input.Resource != "" && strings.TrimSpace(input.Resource) != codeResource {
+	if resource := trimResource(input.Resource); resource != "" && resource != codeResource {
 		return ErrUnsupportedResource
 	}
-	if input.ExpectedResource != "" && strings.TrimRight(strings.TrimSpace(input.ExpectedResource), "/") != codeResource {
+	if len(input.AcceptedResources) > 0 && !slices.Contains(input.AcceptedResources, codeResource) {
 		return ErrUnsupportedResource
 	}
 	return nil
@@ -480,16 +484,20 @@ func normalizeResponseScope(scope string) (string, error) {
 	}
 }
 
-func normalizeResource(resource, expected string) (string, error) {
-	expected = strings.TrimRight(strings.TrimSpace(expected), "/")
-	resource = strings.TrimRight(strings.TrimSpace(resource), "/")
-	if expected == "" {
+// trimResource drops the trailing slash many clients add to a bare host.
+func trimResource(resource string) string {
+	return strings.TrimRight(strings.TrimSpace(resource), "/")
+}
+
+func normalizeResource(resource string, accepted []string) (string, error) {
+	resource = trimResource(resource)
+	if len(accepted) == 0 {
 		return resource, nil
 	}
 	if resource == "" {
-		return expected, nil
+		return accepted[0], nil
 	}
-	if resource != expected {
+	if !slices.Contains(accepted, resource) {
 		return "", ErrUnsupportedResource
 	}
 	return resource, nil
@@ -607,9 +615,10 @@ func buildRedirect(raw string, params map[string]string) string {
 	return redirect.String()
 }
 
-func issuerFromResource(resource string) string {
-	if resource == "" {
-		return ""
+// issuer falls back to the resource's origin when no URL is configured.
+func issuer(configured, resource string) string {
+	if configured != "" || resource == "" {
+		return configured
 	}
 	parsed, err := url.Parse(resource)
 	if err != nil {

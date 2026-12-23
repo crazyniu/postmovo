@@ -10121,6 +10121,8 @@ export interface components {
             admin_only: string[] | null;
             /** @description Feature areas the app hides */
             hidden: string[] | null;
+            /** @description Address of the MCP endpoint when it has a host of its own. Otherwise it is /mcp on the app's address */
+            mcp_url?: string;
         };
         FediverseLoginInputBody: {
             /**

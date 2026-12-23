@@ -23,7 +23,7 @@ Both endpoints share sign-in, access levels and behavior. Only the tool list dif
 Use this endpoint for most clients:
 
 ```text
-https://app.postmovo.com/mcp
+https://mcp.postmovo.com
 ```
 
 It lists each operation as its own tool, such as `list_workspaces`, `list_posts` or `create_post`, each with its input schema.
@@ -34,7 +34,7 @@ It lists each operation as its own tool, such as `list_workspaces`, `list_posts`
 Use this endpoint when the client has a strict tool or context limit:
 
 ```text
-https://app.postmovo.com/mcp/code
+https://mcp.postmovo.com/code
 ```
 
 It lists a small routing set instead of every operation:
@@ -63,6 +63,8 @@ After you change the endpoint, refresh the server in your client or start a new 
     more than one workspace, choose one or **All my workspaces**, then choose **Allow access**.
   </Step>
 </Steps>
+
+Assistants connected before 24 December 2026 use `https://app.postmovo.com/mcp`. That address keeps working, with the same sign-in, so there is nothing to change.
 
 Sign-in uses OAuth 2.1 with PKCE. Clients discover it from `https://app.postmovo.com/.well-known/oauth-authorization-server`. PostMovo does not offer dynamic client registration: a client identifies itself with a client metadata document, or with a client ID you type into its settings, which can be any name.
 
@@ -104,7 +106,7 @@ Requests from assistants count toward your plan's [API rate limits](/automate/ra
 
 ## Use the local bridge
 
-Some desktop clients only start local commands. The `postmovo-mcp` bridge is one: it runs on your computer and forwards to `https://app.postmovo.com/mcp` with a sign-in you saved.
+Some desktop clients only start local commands. The `postmovo-mcp` bridge is one: it runs on your computer and forwards to PostMovo with a sign-in you saved.
 
 <Steps>
   <Step title="Install the command-line tools.">

@@ -42,11 +42,11 @@ A missing, wrong, expired or revoked key answers `401`. A key that may not use a
 
 ## Choose an access level
 
-| Access level                 | Scope       | What the key can do                                                                                                              |
-| ---------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| **REST API read-only**       | `api:read`  | Read workspaces, channels, posts, media, jobs, comments and analytics                                                            |
-| **REST API read and change** | `api:write` | Everything above, plus create and change posts, schedule, publish, cancel and retry them, and upload media                       |
-| **CLI and automation**       | `cli:full`  | Everything you can do through the API, including channel queues, webhooks, ideas, tags and connect links. Also works with `/mcp` |
+| Access level                 | Scope       | What the key can do                                                                                                          |
+| ---------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| **REST API read-only**       | `api:read`  | Read workspaces, channels, posts, media, jobs, comments and analytics                                                        |
+| **REST API read and change** | `api:write` | Everything above, plus create and change posts, schedule, publish, cancel and retry them, and upload media                   |
+| **CLI and automation**       | `cli:full`  | Everything you can do through the API, including channel queues, webhooks, ideas, tags and connect links. Also works for MCP |
 
 Start with the lowest level that does the job. The SDK and the n8n node work with **REST API read and change**. The command-line tool and the queue, webhook, idea, tag and connect link operations need **CLI and automation**. A request the key may not make answers `403`.
 

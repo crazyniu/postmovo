@@ -7506,6 +7506,10 @@
 							"type": "string"
 						},
 						"type": ["array", "null"]
+					},
+					"mcp_url": {
+						"description": "Address of the MCP endpoint when it has a host of its own. Otherwise it is /mcp on the app's address",
+						"type": "string"
 					}
 				},
 				"required": ["admin_only", "hidden"],

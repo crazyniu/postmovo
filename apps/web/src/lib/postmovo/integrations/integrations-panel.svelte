@@ -21,11 +21,13 @@
 	import { developerQueryAPI } from '#lib/query/developer.ts';
 	import { showToast } from '#lib/toast.ts';
 	import { aiConnections, claudeCodeCommand, isClaudeConnection } from './connections.ts';
+	import { createMcpAddress } from '../mcp-address.svelte.ts';
 	import SettingsHeading from '../settings/settings-heading.svelte';
 
 	const docsBase = 'https://postmovo.com/docs/mcp';
-	const serverURL = `${globalThis.location?.origin ?? 'https://app.postmovo.com'}/mcp`;
-	const command = claudeCodeCommand(serverURL);
+	const mcpAddress = createMcpAddress();
+	const serverURL = $derived(mcpAddress.current);
+	const command = $derived(claudeCodeCommand(serverURL));
 	const prompts = [
 		m.postmovo_integrations_prompt_week(),
 		m.postmovo_integrations_prompt_write(),

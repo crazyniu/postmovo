@@ -13,13 +13,14 @@ const origin = 'https://app.example.test';
 
 describe('home guide', () => {
 	it('builds this instance’s addresses from its origin', () => {
-		expect(mcpServerURL(origin)).toBe('https://app.example.test/mcp');
+		expect(mcpServerURL(undefined, origin)).toBe('https://app.example.test/mcp');
+		expect(mcpServerURL('https://mcp.example.test', origin)).toBe('https://mcp.example.test');
 		expect(apiBaseURL(origin)).toBe('https://app.example.test/api/v1');
 		expect(agentGuideURL('chatgpt')).toBe('https://postmovo.com/agents/chatgpt');
 	});
 
 	it('gives each coding agent its own setup', () => {
-		const server = mcpServerURL(origin);
+		const server = mcpServerURL(undefined, origin);
 		expect(manualInstall('claude-code', server)).toBe(
 			'claude mcp add --transport http postmovo https://app.example.test/mcp'
 		);

@@ -111,6 +111,7 @@ type RouteDeps struct {
 	TrackedLinks                 trackedlinks.Config
 	FrontendURL                  string
 	PublicURL                    string
+	MCPURL                       string
 	DisableRegistrations         bool
 	DisableLinkedInThreadReplies bool
 	StockMediaEnabled            bool
@@ -255,7 +256,7 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	).RegisterRoutes(api)
 	handlers.NewOIDCHandler(deps.IdentityService, authHandler, deps.Authenticator).RegisterRoutes(api)
 	handlers.NewPublicProfileHandler(deps.DB, deps.PublicProfilesEnabled).RegisterRoutes(api)
-	handlers.NewFeatureVisibilityHandler(deps.Authenticator, deps.AdminOnlyFeatures).RegisterRoutes(api)
+	handlers.NewFeatureVisibilityHandler(deps.Authenticator, deps.AdminOnlyFeatures, deps.MCPURL).RegisterRoutes(api)
 
 	accountLifecycleHandler := handlers.NewAccountLifecycleHandler(
 		deps.DB,
@@ -330,6 +331,7 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	if mcpOAuthHandler == nil {
 		mcpOAuthHandler = handlers.NewMCPOAuthHandler(deps.MCPOAuthService, deps.Authenticator, deps.PublicURL)
 	}
+	mcpOAuthHandler.SetMCPURL(deps.MCPURL)
 	mcpOAuthHandler.SetRateLimiter(ratelimit.NewShared(deps.DB))
 	mcpOAuthHandler.SetIdentityService(deps.IdentityService)
 	mcpOAuthHandler.SetExternalApplicationService(deps.ExternalApps)

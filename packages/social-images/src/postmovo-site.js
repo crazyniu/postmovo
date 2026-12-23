@@ -2,7 +2,7 @@
 // Marketing pages render from it and the route manifest builds their titles and sitemap entries
 // from it, so a page and its metadata cannot drift apart.
 
-export const postmovoMcpUrl = "https://app.postmovo.com/mcp";
+export const postmovoMcpUrl = "https://mcp.postmovo.com";
 
 /** Search results cut a longer title off: 60 Latin letters, or half as many full-width characters. */
 export const postmovoTitleLimit = 60;

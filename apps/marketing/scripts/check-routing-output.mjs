@@ -45,7 +45,7 @@ assert.deepEqual(apiCatalog, {
 	linkset: [
 		{
 			anchor: 'https://postmovo.com',
-			item: [{ href: 'https://app.postmovo.com/api/v1' }, { href: 'https://app.postmovo.com/mcp' }]
+			item: [{ href: 'https://app.postmovo.com/api/v1' }, { href: 'https://mcp.postmovo.com' }]
 		},
 		{
 			anchor: 'https://app.postmovo.com/api/v1',
@@ -69,7 +69,7 @@ assert.deepEqual(apiCatalog, {
 			]
 		},
 		{
-			anchor: 'https://app.postmovo.com/mcp',
+			anchor: 'https://mcp.postmovo.com',
 			'service-desc': [
 				{
 					href: 'https://postmovo.com/.well-known/mcp/server-card.json',
@@ -97,7 +97,7 @@ assert.equal(mcpServerCard.name, 'crazyniu/postmovo');
 assert.deepEqual(mcpServerCard.remotes, [
 	{
 		type: 'streamable-http',
-		url: 'https://app.postmovo.com/mcp',
+		url: 'https://mcp.postmovo.com',
 		supportedProtocolVersions: ['2025-06-18', '2025-03-26']
 	}
 ]);

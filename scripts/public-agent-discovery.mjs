@@ -23,7 +23,7 @@ function renderMCPServerCard(version) {
     version,
     remotes: mcpServerCardBase.remotes.map((remote) => ({
       ...remote,
-      url: "https://app.postmovo.com/mcp",
+      url: "https://mcp.postmovo.com",
     })),
   };
 }

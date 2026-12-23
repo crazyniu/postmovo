@@ -55,6 +55,7 @@ type Config struct {
 	AdminOnlyFeatures      []string
 	// PostMovo fork: sell plans and enforce their limits.
 	PostmovoPlans                            bool
+	PostmovoMCPURL                           string
 	PostmovoNetworkReview                    PostmovoNetworkReview
 	LinkSharedHost, LinkCNAME, LinkCountryDB string
 	LinkStopIssuance                         bool
@@ -448,6 +449,7 @@ func finalizeLoadedConfig(cfg *Config, encryptionKeyIDErr error) {
 	cfg.setEncryptionKeyringLoadError(mediaSigningKeyErr)
 	cfg.AdminOnlyFeatures = loadAdminOnlyFeatures()
 	cfg.PostmovoPlans = loadPostmovoPlans()
+	cfg.PostmovoMCPURL = loadPostmovoMCPURL()
 	cfg.PostmovoNetworkReview = loadPostmovoNetworkReview()
 	cfg.TrustedProxyCIDRs = nil
 	for _, cidr := range strings.Split(getEnvDefault("OPENPOST_TRUSTED_PROXY_CIDRS", ""), ",") {
@@ -1182,6 +1184,9 @@ func (c *Config) validateSecurityRuntime() error {
 		if err != nil || (parsed.Scheme != "https" && parsed.Scheme != "http") || parsed.Host == "" || (parsed.Path != "" && parsed.Path != "/") {
 			return fmt.Errorf("OPENPOST_UPLOAD_URL must be an absolute http(s) origin")
 		}
+	}
+	if err := c.validatePostmovoMCPURL(); err != nil {
+		return err
 	}
 	for _, cidr := range c.TrustedProxyCIDRs {
 		if _, err := netguard.ParseTrustedProxyPrefix(cidr); err != nil {
