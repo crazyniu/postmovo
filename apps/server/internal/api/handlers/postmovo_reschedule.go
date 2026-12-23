@@ -69,16 +69,21 @@ func (h *PublicationHandler) rescheduleVariant(ctx context.Context, userID strin
 	if !at.After(time.Now()) {
 		return PublicationResponse{}, huma.Error400BadRequest("Pick a time in the future.")
 	}
+	var plan channelQueuePlan
+	if !waiting {
+		if plan, err = variantSchedulePlan(ctx, h.db, post, input.VariantID, at); err != nil {
+			return PublicationResponse{}, err
+		}
+		// Another channel's time passed while its queue is paused. It waits for
+		// that queue, so only the moved destination gets a new job.
+		waiting = !datedDraft && !plan.earliest.After(time.Now())
+	}
 	if waiting {
 		times := map[string]time.Time{input.VariantID: at}
 		if err := h.moveWaitingDestinations(ctx, post, input.Body.ExpectedRevision, times); err != nil {
 			return PublicationResponse{}, publicationApplicationError(err)
 		}
 		return h.publicationApplication().Get(ctx, userID, post.ID)
-	}
-	plan, err := variantSchedulePlan(ctx, h.db, post, input.VariantID, at)
-	if err != nil {
-		return PublicationResponse{}, err
 	}
 	return h.applySchedulePlan(ctx, userID, post, input.Body.ExpectedRevision, plan)
 }

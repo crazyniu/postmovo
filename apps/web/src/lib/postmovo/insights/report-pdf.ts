@@ -2,12 +2,14 @@
 // canvas from the numbers the page already shows, then the pages go through
 // the Image Editor's JPEG-page PDF builder.
 import { buildPdfFromJpegPages, type PdfImagePage } from '#lib/pdf-export.ts';
+import { fitText, wrapText } from './report-text.ts';
 
 export type ReportSection = 'summary' | 'top' | 'performance';
 
 export interface ReportKpi {
 	label: string;
 	value: string;
+	/** The change with its sign: + or −. */
 	delta?: string;
 }
 
@@ -63,6 +65,8 @@ const ink = '#16161a';
 const muted = '#6b6b76';
 const line = '#e4e4ea';
 const accent = '#612bd3';
+const rose = '#15803d';
+const fell = '#b91c1c';
 const font = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
 type Ctx = CanvasRenderingContext2D;
@@ -95,32 +99,11 @@ function text(
 }
 
 function fit(ctx: Ctx, value: string, width: number) {
-	if (ctx.measureText(value).width <= width) return value;
-	let end = value.length;
-	while (end > 0 && ctx.measureText(`${value.slice(0, end)}…`).width > width) end--;
-	return `${value.slice(0, end)}…`;
+	return fitText((part) => ctx.measureText(part).width, value, width);
 }
 
-/** Wraps text into at most `lines` lines of `width`. */
 function wrap(ctx: Ctx, value: string, width: number, lines: number) {
-	const words = value.replace(/\s+/g, ' ').trim().split(' ');
-	const out: string[] = [];
-	let current = '';
-	for (const word of words) {
-		const next = current ? `${current} ${word}` : word;
-		if (ctx.measureText(next).width <= width || !current) {
-			current = next;
-			continue;
-		}
-		out.push(current);
-		current = word;
-		if (out.length === lines) break;
-	}
-	if (out.length < lines && current) out.push(current);
-	if (out.length === lines && words.join(' ') !== out.join(' ')) {
-		out[lines - 1] = fit(ctx, `${out[lines - 1]}…`, width);
-	}
-	return out;
+	return wrapText((part) => ctx.measureText(part).width, value, width, lines);
 }
 
 function box(ctx: Ctx, x: number, y: number, w: number, h: number) {
@@ -234,7 +217,8 @@ function drawSummary(input: ReportInput) {
 			if (kpi.delta) {
 				ctx.font = `700 22px ${font}`;
 				const width = ctx.measureText(kpi.value).width;
-				text(ctx, kpi.delta, x + 22 + width, ty + 58, 12, '#15803d', 600);
+				const color = kpi.delta.startsWith('−') ? fell : rose;
+				text(ctx, kpi.delta, x + 22 + width, ty + 58, 12, color, 600);
 			}
 		} else {
 			text(ctx, input.labels.notAvailable, x + 14, ty + 56, 13, muted);
