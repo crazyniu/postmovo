@@ -12,10 +12,10 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// An account whose sign-in expired, or whose channel the plan locks, fails
-// before anything is sent. Once it is reconnected or the plan covers it, that
+// An account whose sign-in expired, whose channel the plan locks, or whose
+// owner is disabled fails before anything is sent. Once that is put right, the
 // destination can be retried; other unrecorded failures still cannot.
-func TestRetryAfterReconnectOrUpgradeWhenNothingWasSent(t *testing.T) {
+func TestRetryOnceTheCauseIsGoneWhenNothingWasSent(t *testing.T) {
 	t.Parallel()
 	db := testdb.New(t)
 	ctx := t.Context()
@@ -25,7 +25,7 @@ func TestRetryAfterReconnectOrUpgradeWhenNothingWasSent(t *testing.T) {
 	require.NoError(t, err)
 	_, err = db.NewInsert().Model(&models.Publication{ID: "post", WorkspaceID: "ws", CreatedByID: "user", Title: "Post", SourceContent: "Post", MetadataJSON: "{}", ReleasePlanJSON: "{}"}).Exec(ctx)
 	require.NoError(t, err)
-	for _, id := range []string{"a", "b", "c", "d"} {
+	for _, id := range []string{"a", "b", "c", "d", "e"} {
 		_, err = db.NewInsert().Model(&models.SocialAccount{ID: id, WorkspaceID: "ws", Slug: id, Platform: "youtube", AccountID: "provider-" + id, AccountUsername: id, AccessTokenEnc: []byte("token"), IsActive: true, CapabilityState: "{}"}).Exec(ctx)
 		require.NoError(t, err)
 	}
@@ -34,6 +34,7 @@ func TestRetryAfterReconnectOrUpgradeWhenNothingWasSent(t *testing.T) {
 		{ID: "unrecorded", PublicationID: "post", SocialAccountID: "b", TargetKey: "youtube:b", Position: 1, Status: models.RenditionStatusFailed, ErrorKind: "unknown", SettingsJSON: "{}"},
 		{ID: "signed-out-after-send", PublicationID: "post", SocialAccountID: "c", TargetKey: "youtube:c", Position: 2, Status: models.RenditionStatusFailed, ErrorKind: "reconnect_required", ErrorAction: "reconnect", SettingsJSON: "{}"},
 		{ID: "locked-by-plan", PublicationID: "post", SocialAccountID: "d", TargetKey: "youtube:d", Position: 3, Status: models.RenditionStatusFailed, ErrorKind: "billing_required", ErrorAction: "billing", SettingsJSON: "{}"},
+		{ID: "owner-disabled", PublicationID: "post", SocialAccountID: "e", TargetKey: "youtube:e", Position: 4, Status: models.RenditionStatusFailed, ErrorKind: "validation", ErrorCode: "account_disabled", ErrorAction: "retry", SettingsJSON: "{}"},
 	}
 	for index := range renditions {
 		_, err := db.NewInsert().Model(&renditions[index]).Exec(ctx)
@@ -59,9 +60,10 @@ func TestRetryAfterReconnectOrUpgradeWhenNothingWasSent(t *testing.T) {
 
 	retryable, err := lifecycle.RetryableFailedRenditions(ctx, db, "post")
 	require.NoError(t, err)
-	require.Len(t, retryable, 2)
+	require.Len(t, retryable, 3)
 	require.Equal(t, "signed-out", retryable[0].ID)
 	require.Equal(t, "locked-by-plan", retryable[1].ID)
+	require.Equal(t, "owner-disabled", retryable[2].ID)
 
 	inspected, err := lifecycle.RetryableDelivery(ctx, db, renditions[0])
 	require.NoError(t, err)
