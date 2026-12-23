@@ -20,7 +20,7 @@ export function deliveryStateLabel(state: string) {
 	if (state === 'queued') return m.common_queued();
 	if (state === 'submitted') return m.publication_delivery_submitted();
 	if (state === 'awaiting_user') return m.publication_delivery_awaiting_user();
-	if (state === 'processing') return m.publication_delivery_processing();
+	if (state === 'processing') return m.activity_status_processing();
 	if (state === 'provider_scheduled') return m.publication_delivery_provider_scheduled();
 	if (state === 'live') return m.publication_delivery_live();
 	if (state === 'rejected') return m.publication_delivery_rejected();

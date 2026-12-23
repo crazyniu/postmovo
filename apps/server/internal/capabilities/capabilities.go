@@ -3222,7 +3222,8 @@ func googlebusinessSettings() []SettingDefinition {
 
 func telegramSettings() []SettingDefinition {
 	return []SettingDefinition{
-		{Key: "chat_id", Label: "Chat", Type: "select", Control: "remote_picker", Required: true, OptionsSource: "telegram_chats"},
+		// PostMovo fork: a connected channel is one chat, so there is nothing to choose.
+		{Key: "chat_id", Label: "Chat", Legacy: true, Type: "select", Control: "remote_picker", OptionsSource: "telegram_chats"},
 		{Key: "disable_notification", Label: "Send silently", Type: "boolean"},
 		{Key: "protect_content", Label: "Protect forwarding", Type: "boolean"},
 	}

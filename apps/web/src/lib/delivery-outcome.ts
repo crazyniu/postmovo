@@ -1,4 +1,5 @@
-export type DeliveryOutcomeBucket = 'succeeded' | 'pending' | 'failed' | 'manual';
+/** `handed`: the network has the post and waits for the person, like a draft in the TikTok inbox. */
+export type DeliveryOutcomeBucket = 'succeeded' | 'handed' | 'pending' | 'failed' | 'manual';
 
 export type DeliveryOutcomeInput = {
 	status: string;
@@ -13,10 +14,12 @@ export type DeliveryOutcomeCounts = Record<DeliveryOutcomeBucket, number>;
 export function deliveryOutcomeBucket(rendition: DeliveryOutcomeInput): DeliveryOutcomeBucket {
 	const state = rendition.delivery?.state || rendition.status;
 	if (state === 'live' || state === 'published' || state === 'success') return 'succeeded';
+	if (state === 'awaiting_user') return 'handed';
+	// PostMovo fork: `reconcile` alone is no problem. PostMovo asks the network
+	// itself, and a video that is still processing needs nobody's attention.
 	if (
 		state === 'ambiguous' ||
 		state === 'manual_resolution' ||
-		rendition.delivery?.recovery_action === 'reconcile' ||
 		rendition.delivery?.recovery_action === 'manual_resolution'
 	) {
 		return 'manual';
@@ -28,6 +31,7 @@ export function deliveryOutcomeBucket(rendition: DeliveryOutcomeInput): Delivery
 export function deliveryOutcomeSummary(renditions: DeliveryOutcomeInput[]) {
 	const counts = {
 		succeeded: 0,
+		handed: 0,
 		pending: 0,
 		failed: 0,
 		manual: 0

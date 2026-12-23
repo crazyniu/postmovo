@@ -711,6 +711,9 @@ func main() {
 	for name, adapter := range providers {
 		registerRuntimeProvider(name, adapter)
 	}
+	if telegramConnectionService != nil {
+		postDeleteService.SetProvider(capabilities.ProviderTelegram, telegramConnectionService)
+	}
 	mediaSnapshotMu := &sync.RWMutex{}
 	storage, err := mediastore.New(context.Background(), mediastore.Config{
 		Driver:          cfg.StorageDriver,

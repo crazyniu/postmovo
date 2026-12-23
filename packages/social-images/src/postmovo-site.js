@@ -504,6 +504,7 @@ export const postmovoChannels = [
     formats: "Channel Posts",
     community: false,
     insights: false,
+    live: true,
   },
   {
     slug: "tumblr",

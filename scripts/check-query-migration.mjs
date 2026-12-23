@@ -155,6 +155,12 @@ const imperativeReadAllowlist = [
       "invitation-token preview for the invite, login and register pages, before any session or workspace state exists",
   },
   {
+    file: "apps/web/src/lib/components/telegram-connection-dialog.svelte",
+    endpoint: "/accounts/telegram/connection-code/{id}",
+    count: 1,
+    reason: "bounded poll of the one command the open dialog just issued",
+  },
+  {
     file: "apps/web/src/lib/postmovo/connect-link/api.ts",
     endpoint: "/connect/{path}",
     count: 1,

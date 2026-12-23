@@ -27,9 +27,11 @@ var accountOperationRules = []accountOperationRule{
 
 // RequiresMandatoryCertification reports whether provider requires recorded
 // certification evidence across operations regardless of global enforcement.
+// That evidence belongs to one connected account, so a network on this list is
+// closed to customers. PostMovo fork: Telegram left it after its live tests.
 func RequiresMandatoryCertification(provider string) bool {
 	switch strings.ToLower(strings.TrimSpace(provider)) {
-	case capabilities.ProviderPinterest, capabilities.ProviderTelegram, capabilities.ProviderGoogleBusiness:
+	case capabilities.ProviderPinterest, capabilities.ProviderGoogleBusiness:
 		return true
 	default:
 		return false

@@ -46,6 +46,7 @@ const providerColors = {
   tiktok: "#111111",
   x: "#302b28",
   youtube: "#ff0033",
+  "youtube-glyph": "#ff0033",
 };
 const imageCache = new Map();
 let fontsLoaded = false;
@@ -206,7 +207,42 @@ async function drawSubject(context, entry, icon, ink) {
   await drawIcon(context, icon, ink, 832, 179, 304);
 }
 
-async function drawBrand(context, { docs = false, y = 56 } = {}) {
+// PostMovo: the home card shows the networks one post goes to.
+const homeNetworks = [
+  "instagram",
+  "facebook",
+  "tiktok",
+  "youtube-glyph",
+  "threads",
+  "x",
+  "linkedin",
+  "pinterest",
+  "bluesky",
+  "mastodon",
+  "telegram",
+  "discord",
+];
+
+async function drawNetworks(context) {
+  const tile = 96;
+  const gap = 24;
+  for (const [index, network] of homeNetworks.entries()) {
+    const x = 816 + (index % 3) * (tile + gap);
+    const y = 87 + Math.floor(index / 3) * (tile + gap);
+    context.fillStyle = "#ffffff";
+    context.beginPath();
+    context.roundRect(x, y, tile, tile, 22);
+    context.fill();
+    const logo = await cachedImage(
+      join(root, `assets/logos/${network}.svg`),
+      providerColors[network],
+    );
+    drawContained(context, logo, x + 22, y + 22, tile - 44);
+  }
+}
+
+async function drawBrand(context, { docs = false } = {}) {
+  const y = 56;
   // PostMovo: the tile as a PNG. `logo.svg` embeds its picture, which canvas does not draw.
   const mark = await cachedImage(join(root, "assets/brand/postmovo-mark.png"));
   context.drawImage(mark, 64, y, 40, 40);
@@ -219,21 +255,15 @@ async function renderSocialCard(entry) {
   loadFonts();
   const canvas = createCanvas(SOCIAL_IMAGE_WIDTH, SOCIAL_IMAGE_HEIGHT);
   const context = canvas.getContext("2d");
-  if (entry.kind === "home") {
-    const art = await cachedImage(join(root, "assets/brand/social/home.png"));
-    context.drawImage(art, 0, 0, SOCIAL_IMAGE_WIDTH, SOCIAL_IMAGE_HEIGHT);
-    await drawBrand(context, { y: 100 });
-    return canvas.toBuffer("image/png");
-  }
-
   const docs = entry.kind === "docs";
+  const home = entry.kind === "home";
   const { icon, palette } = topicForEntry(entry);
   const provider = logoPath(entry);
   const ink = docs ? "#f6f1eb" : "#302b28";
   const subjectInk = docs && !provider ? palette.light : palette.ink;
   context.fillStyle = docs ? "#191512" : "#fbfaf7";
   context.fillRect(0, 0, SOCIAL_IMAGE_WIDTH, SOCIAL_IMAGE_HEIGHT);
-  context.fillStyle = docs && !provider ? palette.dark : palette.paper;
+  context.fillStyle = home ? "#ffe1d6" : docs && !provider ? palette.dark : palette.paper;
   context.fillRect(768, 0, 432, SOCIAL_IMAGE_HEIGHT);
 
   await drawBrand(context, { docs });
@@ -248,7 +278,8 @@ async function renderSocialCard(entry) {
   context.fillStyle = docs ? "#c6bbb3" : "#655b55";
   const label = docs ? `Docs / ${entry.sectionLabel || "Documentation"}` : entry.label;
   context.fillText(label === "Docs / Documentation" ? "Documentation" : label, 64, 566);
-  await drawSubject(context, entry, icon, subjectInk);
+  if (home) await drawNetworks(context);
+  else await drawSubject(context, entry, icon, subjectInk);
   return canvas.toBuffer("image/png");
 }
 

@@ -3,10 +3,8 @@
 	import type { components } from '#lib/api/types.js';
 	import { Badge } from '@openpost/ui/components/badge';
 	import { Button } from '@openpost/ui/components/button';
-	import { getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getPlatformName } from '#lib/utils.ts';
-	import { publishTimeZone } from '#lib/postmovo/publish/view-zone.svelte.ts';
 	import { deliveryRecoveryAction, deliveryStateLabel } from '#lib/delivery-presentation.ts';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 
@@ -76,14 +74,6 @@
 		}
 		return 'neutral' as const;
 	});
-
-	function formatAttempt(value: string) {
-		return new Intl.DateTimeFormat(getLocaleTag(), {
-			dateStyle: 'medium',
-			timeStyle: 'short',
-			timeZone: publishTimeZone()
-		}).format(new Date(value));
-	}
 </script>
 
 <article
@@ -108,17 +98,6 @@
 		{#if reason}
 			<p class="mt-1.5 text-sm text-destructive">{reason}</p>
 		{/if}
-		{#if delivery?.last_reconciled_at}
-			<p class="mt-1 text-xs text-muted-foreground">
-				{m.publication_delivery_reconciled({ date: formatAttempt(delivery.last_reconciled_at) })}
-			</p>
-		{:else if delivery?.next_reconciliation_at}
-			<p class="mt-1 text-xs text-muted-foreground">
-				{m.publication_delivery_reconciliation_due({
-					date: formatAttempt(delivery.next_reconciliation_at)
-				})}
-			</p>
-		{/if}
 		{#if recoveryAction === 'retry' && needsEdit && onEdit}
 			<Button class="mt-3" size="sm" onclick={() => onEdit?.(rendition.id)}>
 				{m.publication_delivery_edit_retry()}
@@ -127,7 +106,7 @@
 			<Button class="mt-3" size="sm" disabled={retrying} onclick={() => onRetry?.(rendition.id)}>
 				{retrying ? m.common_loading() : m.publication_delivery_retry()}
 			</Button>
-		{:else if recoveryAction === 'reconcile'}
+		{:else if presentedState === 'ambiguous' && recoveryAction === 'reconcile'}
 			<p class="mt-2 text-sm text-muted-foreground">{m.publication_delivery_reconcile()}</p>
 		{:else if recoveryAction === 'manual_resolution'}
 			<p class="mt-2 text-sm text-muted-foreground">

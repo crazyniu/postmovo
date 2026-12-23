@@ -162,6 +162,7 @@ func TestPostDeleteSupportFollowsNetworkConnectionAndGrant(t *testing.T) {
 		{"instagram login", "instagram", `{"connection_type":"instagram_login"}`, "", "instagram_business_basic", PostDeleteSupport{Reason: "Instagram only lets apps delete posts for accounts connected through Facebook. Delete it in the Instagram app."}},
 		{"bluesky app password", "bluesky", "{}", "", "", PostDeleteSupport{Supported: true}},
 		{"mastodon", "mastodon", "{}", "", "read write", PostDeleteSupport{Supported: true}},
+		{"telegram bot", "telegram", `{"connection_mode":"bot"}`, "", "", PostDeleteSupport{Supported: true}},
 		{"tiktok", "tiktok", "{}", "", "video.publish", PostDeleteSupport{Reason: "TikTok doesn't let apps delete posts. Delete it in the TikTok app."}},
 		{"external publishing connection", "facebook", "{}", "conn-1", "", PostDeleteSupport{Reason: "PostMovo can't delete posts on this connection. Delete it in the Facebook app."}},
 		{"network without delete yet", "x", "{}", "", "tweet.write", PostDeleteSupport{Reason: "PostMovo can't delete X posts yet. Delete it in the X app."}},
