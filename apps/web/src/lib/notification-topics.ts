@@ -39,22 +39,6 @@ const notificationPresentation = {
 	workspace_invite: {
 		label: m.common_workspace_invitation,
 		icon: { kind: 'theme', role: 'growth' }
-	},
-	ownership_transfer: {
-		label: m.notifications_event_ownership_transfer,
-		icon: { kind: 'theme', role: 'growth' }
-	},
-	security_action: {
-		label: m.notifications_event_security_action,
-		icon: { kind: 'theme', role: 'notification' }
-	},
-	access_changed: {
-		label: m.notifications_event_access_changed,
-		icon: { kind: 'theme', role: 'notification' }
-	},
-	critical_billing: {
-		label: m.notifications_event_critical_billing,
-		icon: { kind: 'theme', role: 'notification' }
 	}
 } as const;
 
@@ -81,7 +65,6 @@ function groupLabel(group: string): string {
 	if (group === 'publishing') return m.notifications_group_publishing();
 	if (group === 'conversations') return m.notifications_group_conversations();
 	if (group === 'workspace') return m.settings_workspace();
-	if (group === 'account') return m.notifications_group_account();
 	return m.notifications_type_unknown();
 }
 
@@ -108,7 +91,6 @@ const TONES = new Map<string, NotificationTone>([
 	['reply_failed', 'error'],
 	['webhook_failing', 'error'],
 	['account_needs_attention', 'warning'],
-	['critical_billing', 'warning'],
 	['post_published', 'success']
 ]);
 

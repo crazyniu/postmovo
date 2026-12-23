@@ -18,7 +18,6 @@ import (
 	"github.com/openpost/backend/internal/services/identity"
 	"github.com/openpost/backend/internal/services/medialifecycle"
 	"github.com/openpost/backend/internal/services/notifications"
-	"github.com/openpost/backend/internal/services/organizationdeletion"
 	"github.com/openpost/backend/internal/services/organizationguard"
 	"github.com/openpost/backend/internal/services/ratelimit"
 	"github.com/openpost/backend/internal/services/setupprojection"
@@ -30,16 +29,15 @@ import (
 )
 
 type WorkspaceHandler struct {
-	db                   *bun.DB
-	auth                 middleware.Authenticator
-	entitlement          entitlements.Service
-	notifications        *notifications.Service
-	team                 *workspaceteam.Service
-	setup                *setupprojection.Service
-	deletion             *workspacedeletion.Service
-	organizationDeletion *organizationdeletion.Service
-	frontendURL          string
-	inviteLimiter        *ratelimit.Limiter
+	db            *bun.DB
+	auth          middleware.Authenticator
+	entitlement   entitlements.Service
+	notifications *notifications.Service
+	team          *workspaceteam.Service
+	setup         *setupprojection.Service
+	deletion      *workspacedeletion.Service
+	frontendURL   string
+	inviteLimiter *ratelimit.Limiter
 }
 
 const (
@@ -70,7 +68,6 @@ func (h *WorkspaceHandler) SetNotificationService(service *notifications.Service
 
 func (h *WorkspaceHandler) SetSensitiveActionServices(authService *authservice.Service, identityService *identity.Service, decryptors ...workspacedeletion.AcceptURLDecryptor) {
 	h.deletion = workspacedeletion.NewService(h.db, authService, identityService, decryptors...)
-	h.organizationDeletion = organizationdeletion.NewService(h.db, authService, identityService, decryptors...)
 }
 
 type CreateWorkspaceInput struct {
@@ -190,74 +187,6 @@ type GetWorkspaceDeletionPreviewInput struct {
 
 type GetWorkspaceDeletionPreviewOutput struct {
 	Body WorkspaceDeletionPreview
-}
-
-type OrganizationDeletionInput struct {
-	PathID string `path:"id" doc:"Organization ID"`
-	Body   struct {
-		ConfirmName     string `json:"confirm_name" minLength:"1" doc:"Exact canonical Organization name"`
-		CurrentPassword string `json:"current_password,omitempty" doc:"Current account password"`
-		ReauthGrant     string `json:"reauth_grant,omitempty" doc:"One-time grant for organization.delete"`
-	}
-}
-
-type OrganizationDeletionOutput struct {
-	Body struct {
-		Deleted bool `json:"deleted"`
-	}
-}
-type OrganizationDeletionPreviewInput struct {
-	PathID string `path:"id" doc:"Organization ID"`
-}
-type OrganizationDeletionWorkspace struct {
-	WorkspaceID   string `json:"workspace_id"`
-	WorkspaceName string `json:"workspace_name"`
-}
-type OrganizationDeletionPendingWork struct {
-	PendingProviderWrites int `json:"pending_provider_writes"`
-	PendingJobs           int `json:"pending_jobs"`
-	PendingCleanupJobs    int `json:"pending_cleanup_jobs"`
-}
-type OrganizationDeletionPreview struct {
-	OrganizationID   string                          `json:"organization_id"`
-	OrganizationName string                          `json:"organization_name"`
-	Workspaces       []OrganizationDeletionWorkspace `json:"workspaces"`
-	BillingState     string                          `json:"billing_state" doc:"Latest local Paddle subscription state, or none"`
-	PendingWork      OrganizationDeletionPendingWork `json:"pending_work"`
-	AccessEffects    []string                        `json:"access_effects" enum:"organization_memberships,workspace_memberships,organization_credentials"`
-	Retained         []string                        `json:"retained" enum:"required_audit_evidence,required_billing_evidence"`
-	IrreversibleLoss []string                        `json:"irreversible_loss" enum:"workspaces,content,connected_accounts,media,settings"`
-	RecoveryPossible bool                            `json:"recovery_possible"`
-	Blockers         []WorkspaceDeletionBlocker      `json:"blockers"`
-}
-type OrganizationDeletionPreviewOutput struct{ Body OrganizationDeletionPreview }
-type OrganizationResponse struct {
-	ID        string `json:"id" doc:"Organization ID"`
-	Name      string `json:"name" doc:"Organization name"`
-	Role      string `json:"role" doc:"Current user's organization role"`
-	CreatedAt string `json:"created_at" doc:"Organization creation time"`
-}
-
-type ListOrganizationsOutput struct {
-	Body []OrganizationResponse
-}
-
-type OrganizationTeamInput struct {
-	PathID string `path:"id" doc:"Organization ID"`
-}
-
-type OrganizationMemberResponse struct {
-	UserID      string `json:"user_id" doc:"User ID"`
-	Email       string `json:"email" doc:"User email"`
-	DisplayName string `json:"display_name" doc:"User display name; empty when the user has not set one"`
-	Role        string `json:"role" enum:"owner,admin,member" doc:"Organization role"`
-}
-
-type OrganizationTeamOutput struct {
-	Body struct {
-		Members      []OrganizationMemberResponse `json:"members"`
-		CurrentSeats int64                        `json:"current_seats"`
-	}
 }
 
 type WorkspaceMemberResponse struct {
@@ -606,93 +535,6 @@ func (h *WorkspaceHandler) ListWorkspaceTeam(api huma.API) {
 	})
 }
 
-func (h *WorkspaceHandler) ListOrganizations(api huma.API) {
-	huma.Register(api, huma.Operation{
-		OperationID: "list-organizations",
-		Method:      http.MethodGet,
-		Path:        "/organizations",
-		Summary:     "List organizations for the current user",
-		Tags:        []string{tagWorkspaces},
-		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
-		Errors:      []int{403, 500},
-	}, func(ctx context.Context, _ *struct{}) (*ListOrganizationsOutput, error) {
-		if err := requireUnscopedOrganizationCredential(ctx); err != nil {
-			return nil, err
-		}
-		userID := middleware.GetUserID(ctx)
-		var rows []struct {
-			ID        string    `bun:"id"`
-			Name      string    `bun:"name"`
-			Role      string    `bun:"role"`
-			CreatedAt time.Time `bun:"created_at"`
-		}
-		err := h.db.NewSelect().
-			TableExpr("organizations AS o").
-			ColumnExpr("o.id, o.name, om.role, o.created_at").
-			Join("JOIN organization_members AS om ON om.organization_id = o.id").
-			Where("om.user_id = ?", userID).
-			Order("o.name ASC").
-			Scan(ctx, &rows)
-		if err != nil {
-			return nil, huma.Error500InternalServerError("failed to fetch organizations")
-		}
-		resp := &ListOrganizationsOutput{Body: []OrganizationResponse{}}
-		for _, row := range rows {
-			if tokenID := middleware.GetTokenID(ctx); tokenID != "" {
-				decision, err := identity.EvaluateOrganizationAccess(
-					ctx,
-					h.db,
-					row.ID,
-					userID,
-					middleware.GetSessionID(ctx),
-					tokenID,
-				)
-				if err != nil {
-					return nil, huma.Error500InternalServerError("failed to validate organization access")
-				}
-				if !decision.Allowed {
-					continue
-				}
-			}
-			resp.Body = append(resp.Body, OrganizationResponse{
-				ID:        row.ID,
-				Name:      row.Name,
-				Role:      row.Role,
-				CreatedAt: row.CreatedAt.UTC().Format(time.RFC3339),
-			})
-		}
-		return resp, nil
-	})
-}
-
-func (h *WorkspaceHandler) ListOrganizationTeam(api huma.API) {
-	huma.Register(api, huma.Operation{
-		OperationID: "list-organization-team",
-		Method:      http.MethodGet,
-		Path:        "/organizations/{id}/team",
-		Summary:     "List organization members",
-		Description: "Requires the Organization Owner or Admin role.",
-		Tags:        []string{tagWorkspaces},
-		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
-		Errors:      []int{403, 404},
-	}, func(ctx context.Context, input *OrganizationTeamInput) (*OrganizationTeamOutput, error) {
-		// Accepting any Workspace invitation, client ones included, adds an
-		// Organization membership, so membership alone must not reveal every
-		// member's email address.
-		if err := h.requireOrganizationAdmin(ctx, input.PathID, middleware.GetUserID(ctx)); err != nil {
-			return nil, err
-		}
-		members, err := h.listOrganizationMembers(ctx, input.PathID)
-		if err != nil {
-			return nil, huma.Error500InternalServerError("failed to fetch organization members")
-		}
-		resp := &OrganizationTeamOutput{}
-		resp.Body.Members = members
-		resp.Body.CurrentSeats = int64(len(members))
-		return resp, nil
-	})
-}
-
 func (h *WorkspaceHandler) CreateWorkspaceInvitation(api huma.API) {
 	huma.Register(api, huma.Operation{
 		OperationID:   "create-workspace-invitation",
@@ -992,27 +834,8 @@ func (h *WorkspaceHandler) checkCreateWorkspaceEntitlementWithDB(ctx context.Con
 	return nil
 }
 
-func requireUnscopedOrganizationCredential(ctx context.Context) error {
-	if strings.TrimSpace(middleware.GetWorkspaceID(ctx)) != "" {
-		return huma.Error403Forbidden("workspace-bound tokens cannot access organization-level resources")
-	}
-	return nil
-}
-
 func (h *WorkspaceHandler) requireOrganizationAdmin(ctx context.Context, organizationID, userID string) error {
 	return requireOrganizationAdminAccess(ctx, h.db, organizationID, userID)
-}
-
-func (h *WorkspaceHandler) listOrganizationMembers(ctx context.Context, organizationID string) ([]OrganizationMemberResponse, error) {
-	var rows []OrganizationMemberResponse
-	err := h.db.NewSelect().
-		TableExpr("organization_members AS om").
-		ColumnExpr("om.user_id, u.email, u.display_name, om.role").
-		Join("JOIN users AS u ON u.id = om.user_id").
-		Where("om.organization_id = ?", organizationID).
-		Order("u.email ASC").
-		Scan(ctx, &rows)
-	return rows, err
 }
 
 func (h *WorkspaceHandler) ListWorkspaces(api huma.API) {
@@ -1198,86 +1021,6 @@ func (h *WorkspaceHandler) DeleteWorkspace(api huma.API) {
 			Deleted bool `json:"deleted"`
 		}{Deleted: true}}, nil
 	})
-}
-
-func (h *WorkspaceHandler) GetOrganizationDeletionPreview(api huma.API) {
-	huma.Register(api, huma.Operation{
-		OperationID: "get-organization-deletion-preview",
-		Method:      http.MethodGet,
-		Path:        "/organizations/{id}/deletion-preview",
-		Summary:     "Preview permanent Organization deletion",
-		Description: "Lists every owned Workspace, the local Paddle state, pending external work, access effects, retained evidence, irreversible loss, and every current blocker. Only the current Organization Owner can inspect it.",
-		Tags:        []string{"Organizations"},
-		Errors:      []int{http.StatusUnauthorized, http.StatusForbidden, http.StatusNotFound, http.StatusInternalServerError},
-		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
-	}, func(ctx context.Context, input *OrganizationDeletionPreviewInput) (*OrganizationDeletionPreviewOutput, error) {
-		if h.organizationDeletion == nil {
-			return nil, huma.Error500InternalServerError("Organization deletion is not configured")
-		}
-		preview, err := h.organizationDeletion.Preview(ctx, input.PathID, organizationDeletionActor(ctx))
-		if err != nil {
-			return nil, organizationDeletionError(err)
-		}
-		body := OrganizationDeletionPreview{OrganizationID: preview.OrganizationID, OrganizationName: preview.OrganizationName, BillingState: preview.BillingState, AccessEffects: preview.AccessEffects, Retained: preview.Retained, IrreversibleLoss: preview.IrreversibleLoss, RecoveryPossible: preview.RecoveryPossible, Blockers: make([]WorkspaceDeletionBlocker, 0, len(preview.Blockers))}
-		body.Workspaces = make([]OrganizationDeletionWorkspace, 0, len(preview.Workspaces))
-		for _, workspace := range preview.Workspaces {
-			body.Workspaces = append(body.Workspaces, OrganizationDeletionWorkspace{WorkspaceID: workspace.ID, WorkspaceName: workspace.Name})
-		}
-		body.PendingWork = OrganizationDeletionPendingWork{PendingProviderWrites: preview.PendingWork.ProviderWrites, PendingJobs: preview.PendingWork.Jobs, PendingCleanupJobs: preview.PendingWork.CleanupJobs}
-		for _, blocker := range preview.Blockers {
-			body.Blockers = append(body.Blockers, WorkspaceDeletionBlocker{Code: blocker.Code, Message: blocker.Message})
-		}
-		return &OrganizationDeletionPreviewOutput{Body: body}, nil
-	})
-}
-
-func (h *WorkspaceHandler) DeleteOrganization(api huma.API) {
-	huma.Register(api, huma.Operation{
-		OperationID: "delete-organization",
-		Method:      http.MethodDelete,
-		Path:        "/organizations/{id}",
-		Summary:     "Permanently delete an Organization and all of its Workspaces",
-		Description: "Atomically deletes the complete Organization boundary after current-Owner authorization, exact canonical-name confirmation, recent authentication, and a final blocker check. Required content-free billing and audit evidence remains.",
-		Tags:        []string{"Organizations"},
-		Errors:      []int{http.StatusBadRequest, http.StatusUnauthorized, http.StatusForbidden, http.StatusNotFound, http.StatusConflict, http.StatusInternalServerError},
-		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
-	}, func(ctx context.Context, input *OrganizationDeletionInput) (*OrganizationDeletionOutput, error) {
-		if h.organizationDeletion == nil {
-			return nil, huma.Error500InternalServerError("Organization deletion is not configured")
-		}
-		err := h.organizationDeletion.Delete(ctx, input.PathID, organizationDeletionActor(ctx), organizationdeletion.Confirmation{CanonicalName: input.Body.ConfirmName, CurrentPassword: input.Body.CurrentPassword, ReauthGrant: input.Body.ReauthGrant})
-		if err != nil {
-			return nil, organizationDeletionError(err)
-		}
-		output := &OrganizationDeletionOutput{}
-		output.Body.Deleted = true
-		return output, nil
-	})
-}
-
-func organizationDeletionActor(ctx context.Context) organizationdeletion.Actor {
-	return organizationdeletion.Actor{UserID: middleware.GetUserID(ctx), SessionID: middleware.GetSessionID(ctx), TokenID: middleware.GetTokenID(ctx), WorkspaceBindingID: middleware.GetWorkspaceID(ctx)}
-}
-
-func organizationDeletionError(err error) error {
-	var useCaseErr *organizationdeletion.UseCaseError
-	if !errors.As(err, &useCaseErr) {
-		return huma.Error500InternalServerError("failed to process Organization deletion")
-	}
-	switch useCaseErr.Kind {
-	case organizationdeletion.ErrorInvalid:
-		return huma.Error400BadRequest(useCaseErr.Message)
-	case organizationdeletion.ErrorAuth:
-		return huma.Error401Unauthorized(useCaseErr.Message)
-	case organizationdeletion.ErrorForbidden:
-		return huma.Error403Forbidden(useCaseErr.Message)
-	case organizationdeletion.ErrorNotFound:
-		return huma.Error404NotFound(useCaseErr.Message)
-	case organizationdeletion.ErrorConflict:
-		return huma.Error409Conflict(useCaseErr.Message)
-	default:
-		return huma.Error500InternalServerError("failed to process Organization deletion")
-	}
 }
 
 func workspaceDeletionActor(ctx context.Context) workspacedeletion.Actor {

@@ -489,36 +489,24 @@ describe('workspace settings state', () => {
 		});
 	});
 
-	it('invalidates developer data after workspace and organization deletion', async () => {
-		const workspace = { ...workspaceA, organization_id: 'organization-a' };
-		for (const remove of ['workspace', 'organization'] as const) {
-			mocks.delete.mockResolvedValueOnce({
-				data: null,
-				error: null,
-				response: new Response(null, { status: 204 })
-			});
-			const context = new WorkspaceContext(true);
-			context.workspaces = [workspace];
-			queryClient.setQueryData(developerQueryKeys.apiTokens(), [{ id: 'token-1' }]);
-			queryClient.setQueryData(developerQueryKeys.mcpActivity(8), [{ id: 'call-1' }]);
+	it('invalidates developer data after workspace deletion', async () => {
+		mocks.delete.mockResolvedValueOnce({
+			data: null,
+			error: null,
+			response: new Response(null, { status: 204 })
+		});
+		const context = new WorkspaceContext(true);
+		context.workspaces = [workspaceA];
+		queryClient.setQueryData(developerQueryKeys.apiTokens(), [{ id: 'token-1' }]);
+		queryClient.setQueryData(developerQueryKeys.mcpActivity(8), [{ id: 'call-1' }]);
 
-			if (remove === 'workspace') {
-				await context.deleteWorkspace(workspace.id, {
-					confirmName: workspace.name,
-					currentPassword: 'password'
-				});
-			} else {
-				await context.deleteOrganization('organization-a', {
-					confirmName: 'Organization A',
-					currentPassword: 'password'
-				});
-			}
+		await context.deleteWorkspace(workspaceA.id, {
+			confirmName: workspaceA.name,
+			currentPassword: 'password'
+		});
 
-			expect(queryClient.getQueryState(developerQueryKeys.apiTokens())?.isInvalidated).toBe(true);
-			expect(queryClient.getQueryState(developerQueryKeys.mcpActivity(8))?.isInvalidated).toBe(
-				true
-			);
-		}
+		expect(queryClient.getQueryState(developerQueryKeys.apiTokens())?.isInvalidated).toBe(true);
+		expect(queryClient.getQueryState(developerQueryKeys.mcpActivity(8))?.isInvalidated).toBe(true);
 	});
 
 	it('ignores settings that arrive after a newer workspace switch', async () => {

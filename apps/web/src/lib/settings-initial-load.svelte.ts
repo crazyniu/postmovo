@@ -8,9 +8,7 @@ export const SETTINGS_INITIAL_LOAD_PARTICIPANT = {
 	authSessions: 'security.sessions',
 	apiTokens: 'developer.tokens',
 	mcpActivity: 'developer.mcp-activity',
-	schedule: 'workspace.schedule',
-	members: 'workspace.members',
-	ownership: 'organization.ownership'
+	members: 'workspace.members'
 } as const;
 
 export type SettingsInitialLoadParticipantID =
@@ -24,7 +22,6 @@ export interface SettingsInitialLoadPlan {
 interface SettingsInitialLoadScope {
 	userID: string;
 	workspaceID: string;
-	preferredOrganizationID?: string;
 	canEditQueue?: boolean;
 }
 
@@ -62,17 +59,8 @@ export function getSettingsInitialLoadPlan(
 				SETTINGS_INITIAL_LOAD_PARTICIPANT.apiTokens,
 				SETTINGS_INITIAL_LOAD_PARTICIPANT.mcpActivity
 			]);
-		case 'schedule':
-			return scopedPlan(tab, scope.workspaceID, [SETTINGS_INITIAL_LOAD_PARTICIPANT.schedule]);
 		case 'members':
 			return scopedPlan(tab, scope.workspaceID, [SETTINGS_INITIAL_LOAD_PARTICIPANT.members]);
-		case 'ownership':
-			return scopedPlan(
-				tab,
-				`${scope.userID}:${scope.preferredOrganizationID ?? ''}`,
-				[SETTINGS_INITIAL_LOAD_PARTICIPANT.ownership],
-				Boolean(scope.userID)
-			);
 		default:
 			return { key: `${tab}:`, participants: NO_PARTICIPANTS };
 	}

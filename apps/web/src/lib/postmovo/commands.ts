@@ -1,30 +1,16 @@
-// PostMovo fork: the command palette offers what the sidebar offers. Commands
-// of areas hidden from the signed-in user leave it.
-import type {
-	CommandPaletteGroup,
-	CommandPaletteItem
-} from '#lib/components/command-palette/palette-store.svelte.ts';
+// PostMovo fork: the command palette offers what the sidebar offers. Without a
+// link host the link commands leave it.
+import type { CommandPaletteGroup } from '#lib/components/command-palette/palette-store.svelte.ts';
 import { cachedHiddenAreas } from './settings-areas.ts';
 
-const commandAreas = new Map<string, string>([
-	['nav:links', 'links'],
-	['nav:link-clicks', 'links'],
-	['nav:media', 'media_library']
-]);
-
-export function postmovoCommandItems(
-	items: readonly CommandPaletteItem[],
-	hidden: readonly string[]
-): CommandPaletteItem[] {
-	return items.filter((item) => !hidden.includes(commandAreas.get(item.id) ?? ''));
-}
+const linkCommands = ['nav:links', 'nav:link-clicks'];
 
 export function postmovoCommands(groups: readonly CommandPaletteGroup[]): CommandPaletteGroup[] {
-	const hidden = cachedHiddenAreas() ?? [];
+	if (!cachedHiddenAreas().includes('links')) return [...groups];
 	return groups
 		.map((group) => ({
 			...group,
-			items: postmovoCommandItems(group.items, hidden)
+			items: group.items.filter((item) => !linkCommands.includes(item.id))
 		}))
 		.filter((group) => group.items.length > 0);
 }

@@ -16,11 +16,11 @@
 	import WorkspaceMenuItems from './workspace-menu-items.svelte';
 	import AccountPreferencesMenu from './account-preferences-menu.svelte';
 	import { commandPalette } from './command-palette/palette-store.svelte';
-	// PostMovo fork: the menu follows the sidebar: nothing of a hidden area.
+	// PostMovo fork: the menu follows the sidebar: no links without a link host.
 	import { createQuery } from '@tanstack/svelte-query';
-	import { featureVisibilityQueryOptions, moreMenuShown } from '#lib/postmovo/shell.ts';
+	import { featureVisibilityQueryOptions } from '#lib/postmovo/shell.ts';
 	const visibility = createQuery(() => featureVisibilityQueryOptions());
-	const hiddenAreas = $derived(visibility.data?.hidden ?? []);
+	const linksShown = $derived(!(visibility.data?.hidden ?? []).includes('links'));
 	const destinations = $derived(
 		primaryNavigation.filter(
 			(item) =>
@@ -105,7 +105,7 @@
 		<DropdownMenu.Separator />
 	{/if}
 	{#each destinations.filter((item) => item.id !== 'ideate' || workspaceCtx.currentWorkspace?.can_edit) as item (item.id)}
-		{#if visibility.isSuccess && moreMenuShown(item.id, hiddenAreas)}
+		{#if item.id !== 'links' || linksShown}
 			<DropdownMenu.Item
 				class="min-h-11 gap-3"
 				onclick={() => {

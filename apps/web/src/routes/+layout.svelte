@@ -17,7 +17,6 @@
 	import AppLoading from '#lib/components/app-loading.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import { Button } from '@openpost/ui/components/button';
-	import HiddenAreaGuard from '#lib/postmovo/hidden-area-guard.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { provideUiMessages } from '@openpost/ui/messages';
 	import { safeSameOriginRedirect } from '#lib/redirects.ts';
@@ -28,11 +27,7 @@
 	import { Toaster } from '@openpost/ui/components/sonner';
 	import { setUnsavedChanges, UnsavedChangesContext } from '#lib/unsaved-changes.svelte.ts';
 	import { initializeAppTelemetry } from '#lib/telemetry.ts';
-	import {
-		confinedApproverRedirect,
-		isConfinedApprover,
-		isOrganizationOwnershipSettingsRoute
-	} from '#lib/app-navigation.ts';
+	import { confinedApproverRedirect, isConfinedApprover } from '#lib/app-navigation.ts';
 	import TelemetryConsent from '@openpost/ui/components/telemetry-consent';
 	import { QueryClientProvider } from '@tanstack/svelte-query';
 	import { queryClient } from '#lib/query/client.ts';
@@ -180,7 +175,6 @@
 		'/preview',
 		'/account-deleted',
 		'/invite',
-		'/ownership-transfer',
 		'/cli/authorize',
 		'/oauth/authorize',
 		'/accounts/mastodon/callback',
@@ -274,7 +268,6 @@
 	let ssoChallengeWorkspaceID = $state('');
 	let ssoChallengePath = $state('');
 	let ssoChallengeRequestSequence = 0;
-	let isOrganizationOwnershipRoute = $derived(isOrganizationOwnershipSettingsRoute(page.url));
 	// The invite page joins a workspace itself; gating it on onboarding would
 	// remount it the moment the new workspace appears.
 	let routeSkipsWorkspaceBootstrap = $derived(
@@ -282,8 +275,6 @@
 			// PostMovo fork: a deleted account without a workspace went back to onboarding.
 			currentPath === '/account-deleted' ||
 			currentPath === '/invite' ||
-			currentPath === '/ownership-transfer' ||
-			isOrganizationOwnershipRoute ||
 			isErrorRoute
 	);
 	const workspaceAccessKey = $derived.by(() => {
@@ -516,19 +507,6 @@
 		}
 	}
 
-	// Ownership stays reachable without a usable workspace (none left, or one
-	// behind SSO), so it skips the onboarding and SSO gates. The app shell still
-	// shows the current workspace: load the list in the background, once per actor.
-	let ownershipWorkspaceActorID = '';
-	$effect(() => {
-		if (!isOrganizationOwnershipRoute) return;
-		const actorID = authState.user?.id ?? '';
-		if (authState.isLoading || !authState.isAuthenticated || !actorID) return;
-		if (ownershipWorkspaceActorID === actorID || workspaceCtx.currentWorkspace) return;
-		ownershipWorkspaceActorID = actorID;
-		void workspaceCtx.initialize().catch(() => undefined);
-	});
-
 	$effect(() => {
 		const actorID = authState.user?.id ?? '';
 		if (observedOnboardingActorID === null) observedOnboardingActorID = actorID;
@@ -607,7 +585,6 @@
 	<Tooltip.Provider>
 		<NavigationProgress />
 		<!-- PostMovo fork: keep customers out of hidden areas. -->
-		{#if authState.isAuthenticated}<HiddenAreaGuard />{/if}
 		{#if !isPreviewRoute}
 			<PwaManager />
 		{/if}

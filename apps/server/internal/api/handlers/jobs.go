@@ -104,7 +104,7 @@ func (h *JobHandler) getJob(ctx context.Context, input *GetJobInput) (*GetJobOut
 	if err := requireWorkspaceLevel(ctx, h.db, workspaceID, userID, workspaceaccess.LevelRead); err != nil {
 		return nil, err
 	}
-	isAdmin, err := h.isInstanceAdmin(ctx, userID)
+	isAdmin, err := isInstanceAdmin(ctx, h.db, userID)
 	if err != nil {
 		return nil, huma.Error500InternalServerError("failed to load user")
 	}
@@ -116,7 +116,7 @@ func (h *JobHandler) getJob(ctx context.Context, input *GetJobInput) (*GetJobOut
 
 func (h *JobHandler) listJobs(ctx context.Context, input *ListJobsInput) (*ListJobsOutput, error) {
 	userID := middleware.GetUserID(ctx)
-	isAdmin, err := h.isInstanceAdmin(ctx, userID)
+	isAdmin, err := isInstanceAdmin(ctx, h.db, userID)
 	if err != nil {
 		return nil, huma.Error500InternalServerError("failed to load user")
 	}
@@ -347,15 +347,19 @@ func listJobsOutput(body []JobResponse, total, limit, offset int) *ListJobsOutpu
 	return out
 }
 
-func (h *JobHandler) isInstanceAdmin(ctx context.Context, userID string) (bool, error) {
-	var user models.User
-	if err := h.db.NewSelect().
-		Model(&user).
-		Where("id = ?", userID).
-		Scan(ctx); err != nil {
-		return false, err
+// isInstanceAdmin reports whether the user administers this instance. An
+// empty user ID is an anonymous caller.
+func isInstanceAdmin(ctx context.Context, db *bun.DB, userID string) (bool, error) {
+	if userID == "" {
+		return false, nil
 	}
-	return user.IsAdmin, nil
+	var isAdmin bool
+	err := db.NewSelect().
+		Model((*models.User)(nil)).
+		Column("is_admin").
+		Where("id = ?", userID).
+		Scan(ctx, &isAdmin)
+	return isAdmin, err
 }
 
 func isBrowserSessionInstanceAdmin(ctx context.Context, isAdmin bool) bool {

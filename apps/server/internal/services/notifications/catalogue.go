@@ -39,10 +39,6 @@ var topicCatalogue = []topicPolicy{
 	// PostMovo fork: a workspace webhook endpoint that keeps failing.
 	newOptionalTopic(TypeWebhookFailing, "workspace", inAppDefaultOn, EmailFrequencyImmediate, materializeWebhookFailingOutcome),
 	newTransactionalTopic(TypeWorkspaceInvite, "workspace", materializeWorkspaceInvitationOutcome),
-	newTransactionalTopic(TypeOwnershipTransfer, "account", materializeOwnershipTransferOutcome),
-	newTransactionalTopic(TypeSecurityAction, "account", materializeRequiredAccountOutcome),
-	newTransactionalTopic(TypeAccessChanged, "account", materializeRequiredAccountOutcome),
-	newTransactionalTopic(TypeCriticalBilling, "account", materializeRequiredAccountOutcome),
 }
 
 func newOptionalTopic(id, group string, inApp inAppPolicy, defaultEmail EmailFrequency, materialize func(semanticOutcome) (createInput, error)) topicPolicy {

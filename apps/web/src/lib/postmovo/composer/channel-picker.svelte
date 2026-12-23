@@ -4,7 +4,6 @@
 	// tick and untick, and to connect another. A dot marks a chosen channel with
 	// something to fix. Upstream's Social Sets appear as Buffer's channel
 	// groups, a menu at the end of the row, for people who can see them.
-	import { createQuery } from '@tanstack/svelte-query';
 	import { Checkbox } from '@openpost/ui/components/checkbox';
 	import { Input } from '@openpost/ui/components/input';
 	import * as Popover from '@openpost/ui/components/popover';
@@ -15,7 +14,6 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import ChannelGroupsMenu from '../channel-groups/channel-groups-menu.svelte';
 	import type { ChannelGroup } from '../channel-groups/groups.ts';
-	import { featureVisibilityQueryOptions } from '../shell.ts';
 	import { matchingChannels } from './channel-search.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { createPlanStanding } from '../billing/plan-standing.svelte.ts';
@@ -41,10 +39,6 @@
 
 	let { selectedSetId = $bindable(''), onConnect, ...props }: Props = $props();
 
-	const visibility = createQuery(() => featureVisibilityQueryOptions());
-	const setsShown = $derived(
-		visibility.isSuccess && !(visibility.data.hidden ?? []).includes('social_sets')
-	);
 	const accounts = $derived(props.accounts.filter((account) => account.platform !== 'whatsapp'));
 	const selected = $derived(new Set(props.selectedAccountIds));
 	// Channels the plan locks can be taken off a post but not added to one.
@@ -224,15 +218,13 @@
 		</Popover.Content>
 	</Popover.Root>
 
-	{#if setsShown}
-		<ChannelGroupsMenu
-			workspaceId={props.workspaceId}
-			selectedAccountIds={props.selectedAccountIds}
-			bind:selectedSetId
-			disabled={props.disabled}
-			autoApplyDefault={props.autoApplyDefault}
-			onApply={props.onApply}
-			onSelectAll={props.onSelectAll}
-		/>
-	{/if}
+	<ChannelGroupsMenu
+		workspaceId={props.workspaceId}
+		selectedAccountIds={props.selectedAccountIds}
+		bind:selectedSetId
+		disabled={props.disabled}
+		autoApplyDefault={props.autoApplyDefault}
+		onApply={props.onApply}
+		onSelectAll={props.onSelectAll}
+	/>
 </div>

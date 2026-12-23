@@ -15,6 +15,6 @@ describe('postmovoSettingsGroup', () => {
 	it('orders Team before billing and unlisted ids last', () => {
 		expect(postmovoSettingsRank('members')).toBeLessThan(postmovoSettingsRank('plan'));
 		expect(postmovoSettingsRank('refer')).toBeLessThan(postmovoSettingsRank('integrations'));
-		expect(postmovoSettingsRank('unlisted')).toBeGreaterThan(postmovoSettingsRank('ownership'));
+		expect(postmovoSettingsRank('unlisted')).toBeGreaterThan(postmovoSettingsRank('plans'));
 	});
 });

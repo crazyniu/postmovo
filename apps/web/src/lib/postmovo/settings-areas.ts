@@ -1,30 +1,16 @@
+import type { components } from '#lib/api/types.js';
 import { queryClient } from '#lib/query/client.ts';
 import { featureVisibilityQueryOptions } from './shell.ts';
 
-// PostMovo fork: Settings tabs that belong to an admin-only feature area.
-// They leave the Settings rail where the area is hidden.
-const settingsTabAreas = new Map<string, string>([
-	['channel-groups', 'social_sets'],
-	['schedule', 'organization_settings'],
-	['people', 'organization_settings'],
-	['ownership', 'organization_settings']
-]);
-
-export function settingsTabHidden(tab: string, hiddenAreas: readonly string[] | undefined) {
-	const area = settingsTabAreas.get(tab);
-	return area !== undefined && (hiddenAreas ?? []).includes(area);
-}
-
-// The hidden areas the shell already loaded, for code outside components.
-export function cachedHiddenAreas(): readonly string[] | undefined {
-	return (
-		queryClient.getQueryData<{ hidden?: string[] | null }>(featureVisibilityQueryOptions().queryKey)
-			?.hidden ?? undefined
+// The features this instance cannot serve, for code outside components.
+export function cachedHiddenAreas(): readonly string[] {
+	const features = queryClient.getQueryData<components['schemas']['FeatureVisibilityResponse']>(
+		featureVisibilityQueryOptions().queryKey
 	);
+	return features?.hidden ?? [];
 }
 
-// A settings section of an admin-only area shows once visibility has loaded
-// and the area is not hidden, so hidden sections never flash in.
+// Shown once the answer has loaded, so a section this instance cannot serve never flashes in.
 export function settingsSectionShown(area: string, hiddenAreas: readonly string[] | undefined) {
 	return hiddenAreas !== undefined && !hiddenAreas.includes(area);
 }

@@ -42,7 +42,6 @@ type Config struct {
 	DisableRegistrations   bool
 	OAuthDCR               bool
 	MCPMode                string
-	AdminOnlyFeatures      []string
 	// PostMovo fork: sell plans and enforce their limits.
 	PostmovoPlans                            bool
 	PostmovoMCPURL                           string
@@ -363,7 +362,6 @@ func finalizeLoadedConfig(cfg *Config, encryptionKeyIDErr error) {
 	mediaSigningKey, mediaSigningKeyErr := getEncryptionKeyringEnvDefault("OPENPOST_MEDIA_SIGNING_KEY", cfg.EncryptionKey)
 	cfg.MediaSigningKey = mediaSigningKey
 	cfg.setEncryptionKeyringLoadError(mediaSigningKeyErr)
-	cfg.AdminOnlyFeatures = loadAdminOnlyFeatures()
 	cfg.PostmovoPlans = loadPostmovoPlans()
 	cfg.PostmovoMCPURL = loadPostmovoMCPURL()
 	cfg.PostmovoNetworkReview = loadPostmovoNetworkReview()
@@ -730,7 +728,7 @@ func (c *Config) ValidateManagedSettings() error {
 	if c.DisableTikTokDirectPost && c.DisableTikTokInboxUpload {
 		return fmt.Errorf("OPENPOST_DISABLE_TIKTOK_DIRECT_POST and OPENPOST_DISABLE_TIKTOK_INBOX_UPLOAD cannot both be true; TikTok needs at least one posting mode")
 	}
-	return validateAdminOnlyFeatures(c.AdminOnlyFeatures)
+	return nil
 }
 
 func (c *Config) invalidAuthenticationConfig() []string {

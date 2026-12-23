@@ -17,12 +17,11 @@
 		notificationTopicLabel,
 		notificationTopicTone
 	} from '#lib/notification-topics.ts';
-	import { runNotificationAction as runAction } from '#lib/notification-actions.ts';
 	import { formatActivityTime, formatFullTimestamp } from '#lib/relative-time.ts';
 	import {
-		presentNotification,
-		isSafeLocalNotificationHref
-	} from '#lib/notification-presentation.ts';
+		isSafeLocalNotificationHref,
+		runNotificationAction as runAction
+	} from '#lib/notification-actions.ts';
 	import PageContainer from '#lib/components/page-container.svelte';
 	import EmptyState from '#lib/components/empty-state.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
@@ -346,7 +345,6 @@
 							</h2>
 							<div class="divide-y rounded-lg border bg-card">
 								{#each group.items as notification (notification.id)}
-									{@const presentation = presentNotification(notification)}
 									{@const typeIcon = notificationTopicIcon(notification.type)}
 									{@const tone = notificationTopicTone(notification.type)}
 									{@const typeLabel = isKnownNotificationTopic(notification.type)
@@ -362,7 +360,7 @@
 											status: unread
 												? m.notifications_status_unread()
 												: m.notifications_status_read(),
-											title: presentation.title,
+											title: notification.title,
 											time: fullTime
 										})}
 										data-notification-id={notification.id}
@@ -397,7 +395,7 @@
 														disabled={readPending === notification.id}
 														onclick={() => void openNotification(notification)}
 													>
-														{presentation.title}
+														{notification.title}
 													</button>
 												{:else}
 													<h3
@@ -406,7 +404,7 @@
 															unread ? 'font-semibold' : 'font-medium'
 														]}
 													>
-														{presentation.title}
+														{notification.title}
 													</h3>
 												{/if}
 												<Tip label={fullTime}>
@@ -428,16 +426,16 @@
 													></span>
 												{/if}
 											</div>
-											{#if presentation.body}
+											{#if notification.body}
 												<p
 													class="mt-0.5 max-w-3xl text-sm leading-5 break-words text-muted-foreground"
 												>
-													{presentation.body}
+													{notification.body}
 												</p>
 											{/if}
-											{#if presentation.actions.length || unread}
+											{#if notification.actions?.length || unread}
 												<div class="mt-2 flex flex-wrap items-center gap-2">
-													{#each presentation.actions as action (`${action.label}:${action.href}:${action.operation}`)}
+													{#each notification.actions ?? [] as action (`${action.label}:${action.href}:${action.operation}`)}
 														<Button
 															variant="outline"
 															size="sm"
@@ -453,7 +451,7 @@
 															size="sm"
 															class={[
 																'text-muted-foreground',
-																presentation.actions.length === 0 && '-ms-2.5'
+																!notification.actions?.length && '-ms-2.5'
 															]}
 															disabled={readPending !== ''}
 															onclick={() => void markNotificationRead(notification)}

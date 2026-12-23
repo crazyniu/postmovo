@@ -10,7 +10,6 @@ import {
 	OpenPostQueryError,
 	openPostBootstrapQueryKeys,
 	openPostWorkspaceKey,
-	organizationQueryKeys,
 	seedAppBootstrap,
 	workspaceSettingsQueryKeys,
 	workspaceSettingsQueryOptions,
@@ -26,8 +25,7 @@ export type WorkspaceContextErrorCode =
 	| 'load-settings'
 	| 'settings-not-ready'
 	| 'save-settings'
-	| 'delete-workspace'
-	| 'delete-organization';
+	| 'delete-workspace';
 
 export class WorkspaceContextError extends Error {
 	constructor(
@@ -488,7 +486,6 @@ export class WorkspaceContext {
 			const message =
 				e instanceof Error && e.message ? e.message : m.settings_workspace_load_failed();
 			if (e instanceof OpenPostQueryError && (e.status === 403 || e.status === 404)) {
-				const lostWorkspace = this.workspaces.find((workspace) => workspace.id === workspaceID);
 				queryClient.removeQueries({
 					queryKey: openPostWorkspaceKey(workspaceID)
 				});
@@ -498,18 +495,7 @@ export class WorkspaceContext {
 				this.clearWorkspaceState();
 				await Promise.all([
 					this.invalidateBootstrapCache(),
-					queryClient.invalidateQueries({ queryKey: developerQueryKeys.all }),
-					queryClient.invalidateQueries({
-						queryKey: organizationQueryKeys.all(),
-						exact: true
-					}),
-					...(lostWorkspace?.organization_id
-						? [
-								queryClient.invalidateQueries({
-									queryKey: organizationQueryKeys.detailRoot(lostWorkspace.organization_id)
-								})
-							]
-						: [])
+					queryClient.invalidateQueries({ queryKey: developerQueryKeys.all })
 				]);
 				if (stateEpoch !== this.stateEpoch) return;
 				if (fallback) await this.setWorkspace(fallback);
@@ -698,9 +684,6 @@ export class WorkspaceContext {
 		}
 	): Promise<boolean> {
 		const stateEpoch = this.stateEpoch;
-		const organizationID = this.workspaces.find(
-			(workspace) => workspace.id === workspaceID
-		)?.organization_id;
 		const { error } = await client.DELETE('/workspaces/{id}', {
 			params: { path: { id: workspaceID } },
 			body: {
@@ -726,90 +709,13 @@ export class WorkspaceContext {
 		this.workspaces = this.workspaces.filter((workspace) => workspace.id !== workspaceID);
 		this.syncWorkspaceListCache();
 		queryClient.removeQueries({ queryKey: openPostWorkspaceKey(workspaceID) });
-		const invalidations = [
-			this.invalidateBootstrapCache(),
-			queryClient.invalidateQueries({ queryKey: developerQueryKeys.all })
-		];
-		if (organizationID) {
-			invalidations.push(
-				queryClient.invalidateQueries({
-					queryKey: organizationQueryKeys.detailRoot(organizationID)
-				})
-			);
-		}
-		await Promise.all(invalidations);
-		if (stateEpoch !== this.stateEpoch) return false;
-		const fallback = this.workspaces[0] ?? null;
-		if (this.currentWorkspace?.id === workspaceID) {
-			this.clearWorkspaceState();
-			if (fallback) await this.setWorkspace(fallback);
-		}
-		return stateEpoch === this.stateEpoch;
-	}
-
-	async deleteOrganization(
-		organizationID: string,
-		confirmation: {
-			confirmName: string;
-			currentPassword: string;
-			reauthGrant?: string;
-		}
-	): Promise<boolean> {
-		const stateEpoch = this.stateEpoch;
-		const { error } = await client.DELETE('/organizations/{id}', {
-			params: { path: { id: organizationID } },
-			body: {
-				confirm_name: confirmation.confirmName,
-				current_password: confirmation.currentPassword,
-				reauth_grant: confirmation.reauthGrant
-			}
-		});
-		if (stateEpoch !== this.stateEpoch) return false;
-		if (error) {
-			throw new WorkspaceContextError(
-				'delete-organization',
-				error.detail || m.organization_delete_failed(),
-				{ cause: error }
-			);
-		}
-		const deletedWorkspaceIDs = this.workspaces
-			.filter((workspace) => workspace.organization_id === organizationID)
-			.map((workspace) => workspace.id);
-		this.workspaces = this.workspaces.filter(
-			(workspace) => workspace.organization_id !== organizationID
-		);
-		this.syncWorkspaceListCache();
-		for (const workspaceID of deletedWorkspaceIDs) {
-			queryClient.removeQueries({
-				queryKey: openPostWorkspaceKey(workspaceID)
-			});
-		}
-		queryClient.removeQueries({
-			queryKey: organizationQueryKeys.detailRoot(organizationID)
-		});
-		queryClient.removeQueries({
-			queryKey: organizationQueryKeys.all(),
-			exact: true
-		});
 		await Promise.all([
 			this.invalidateBootstrapCache(),
-			queryClient.invalidateQueries({ queryKey: developerQueryKeys.all }),
-			queryClient.invalidateQueries({
-				queryKey: authQueryKeys.linkableOIDCProviders(),
-				exact: true
-			}),
-			queryClient.invalidateQueries({
-				queryKey: authQueryKeys.oidcIdentities(),
-				exact: true
-			}),
-			queryClient.invalidateQueries({
-				queryKey: authQueryKeys.security(),
-				exact: true
-			})
+			queryClient.invalidateQueries({ queryKey: developerQueryKeys.all })
 		]);
 		if (stateEpoch !== this.stateEpoch) return false;
 		const fallback = this.workspaces[0] ?? null;
-		if (this.currentWorkspace?.organization_id === organizationID) {
+		if (this.currentWorkspace?.id === workspaceID) {
 			this.clearWorkspaceState();
 			if (fallback) await this.setWorkspace(fallback);
 		}

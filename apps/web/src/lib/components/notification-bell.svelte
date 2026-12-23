@@ -8,12 +8,8 @@
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { formatActivityTime, formatFullTimestamp } from '#lib/relative-time.ts';
-	import { runNotificationAction } from '#lib/notification-actions.ts';
 	import { showToast } from '#lib/toast.ts';
-	import {
-		presentNotification,
-		isSafeLocalNotificationHref
-	} from '#lib/notification-presentation.ts';
+	import { isSafeLocalNotificationHref, runNotificationAction } from '#lib/notification-actions.ts';
 	import * as Popover from '@openpost/ui/components/popover';
 	import { Button } from '@openpost/ui/components/button';
 	import EmptyState from './empty-state.svelte';
@@ -73,8 +69,7 @@
 	function localHref(notification: Notification): string | undefined {
 		const href =
 			notification.href ||
-			presentNotification(notification).actions.find((action) => !action.operation && action.href)
-				?.href;
+			notification.actions?.find((action) => !action.operation && action.href)?.href;
 		return isSafeLocalNotificationHref(href) ? href : undefined;
 	}
 
@@ -185,7 +180,6 @@
 			{:else}
 				<div class="divide-y">
 					{#each unreadItems as notification (notification.id)}
-						{@const presentation = presentNotification(notification)}
 						<article class="p-3" data-notification-id={notification.id}>
 							{#if localHref(notification)}
 								<button
@@ -194,23 +188,23 @@
 									disabled={pending !== ''}
 									onclick={() => void openNotification(notification)}
 								>
-									<span class="block text-sm font-medium break-words">{presentation.title}</span>
-									{#if presentation.body}<span
+									<span class="block text-sm font-medium break-words">{notification.title}</span>
+									{#if notification.body}<span
 											class="mt-1 block text-sm leading-5 break-words text-muted-foreground"
-											>{presentation.body}</span
+											>{notification.body}</span
 										>{/if}
 								</button>
 							{:else}
-								<p class="text-sm font-medium break-words">{presentation.title}</p>
-								{#if presentation.body}<p
+								<p class="text-sm font-medium break-words">{notification.title}</p>
+								{#if notification.body}<p
 										class="mt-1 text-sm leading-5 break-words text-muted-foreground"
 									>
-										{presentation.body}
+										{notification.body}
 									</p>{/if}
 							{/if}
-							{#if presentation.actions.length}
+							{#if notification.actions?.length}
 								<div class="mt-2 flex flex-wrap gap-2">
-									{#each presentation.actions as action (`${action.label}:${action.href}:${action.operation}`)}
+									{#each notification.actions ?? [] as action (`${action.label}:${action.href}:${action.operation}`)}
 										<Button
 											variant="outline"
 											size="sm"

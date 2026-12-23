@@ -1,103 +1,16 @@
 package config
 
-import (
-	"fmt"
-	"slices"
-	"strings"
-)
-
-// An instance can hold a feature area back. It then appears for nobody in the
-// app, and only the instance admin can call its API. Editing one setting
-// releases it.
-
-// AdminOnlyFeaturesEnv names the variable that lists the features the
-// app does not offer. Set it to "none" to show every feature; an empty
-// value means unset, which keeps the default list.
-const AdminOnlyFeaturesEnv = "OPENPOST_ADMIN_ONLY_FEATURES"
-
-const adminOnlyFeaturesNone = "none"
-
-// AdminOnlyFeature identifies one customer-facing feature area that can be
-// limited to the instance admin.
-type AdminOnlyFeature struct {
-	ID    string
-	Label string
-}
-
-// AdminOnlyFeatureCatalog lists every feature area the setting accepts.
-var AdminOnlyFeatureCatalog = []AdminOnlyFeature{
-	{ID: "links", Label: "Tracked links"},
-	{ID: "media_library", Label: "Media library page"},
-	{ID: "stock_media", Label: "Free stock photos and videos in the media picker"},
-	{ID: "social_sets", Label: "Channel groups: Settings › Channel groups and the composer's groups menu"},
-	{ID: "extra_networks", Label: "Networks beyond Buffer's, Discord and Telegram, such as Slack, Pixelfed, PeerTube, Lemmy and PieFed"},
-	{ID: "organization_settings", Label: "Settings Buffer does not offer: the workspace posting schedule (channels keep their own), organization People and Ownership"},
-}
-
-// DefaultAdminOnlyFeatures is the PostMovo product scope: everything Buffer
-// does not offer, less what customers of Buffer and its peers expect anyway
-// (the media library, short links and channel groups, released 2026-12-20, and
-// the networks beyond Buffer's, released 2026-12-23).
-var DefaultAdminOnlyFeatures = []string{
-	"organization_settings",
-}
-
-// retiredAdminOnlyFeatures were areas once and no longer exist. A saved list
-// that still names one stays valid; the name is dropped.
-var retiredAdminOnlyFeatures = []string{
-	"themes", "studio", "public_profiles", "instance_settings", "automations", "messages", "grow",
-	"creative_tools", "brand_kit", "app_branding", "sso", "audit_log",
-}
-
-func loadAdminOnlyFeatures() []string {
-	if !isEnvSet(AdminOnlyFeaturesEnv) {
-		return slices.Clone(DefaultAdminOnlyFeatures)
+// UnavailableFeatures names what this instance cannot serve, so the app leaves
+// it out: tracked links need a host to serve them from (a shared one, or the
+// CNAME target customers point their own domain at), and stock photos and
+// videos need a provider key.
+func (c *Config) UnavailableFeatures() []string {
+	features := []string{}
+	if c.LinkSharedHost == "" && c.LinkCNAME == "" {
+		features = append(features, "links")
 	}
-	return parseAdminOnlyFeatures(getEnvDefault(AdminOnlyFeaturesEnv, ""))
-}
-
-// stockMediaFeature is the media picker's stock photo and video source.
-const stockMediaFeature = "stock_media"
-
-// linksFeature is the tracked links page and the link tracking controls.
-const linksFeature = "links"
-
-// EffectiveAdminOnlyFeatures is the admin-only list plus what this instance
-// cannot serve. Stock media needs a provider key; without one its source in
-// the media picker only shows an error, so customers do not get it. Tracked
-// links need a host to serve them from: a shared one, or the CNAME target
-// customers point their own domain at.
-func (c *Config) EffectiveAdminOnlyFeatures() []string {
-	features := slices.Clone(c.AdminOnlyFeatures)
-	configured := c.PexelsAPIKey != "" || c.UnsplashAccessKey != "" || c.PixabayAPIKey != ""
-	if !configured && !slices.Contains(features, stockMediaFeature) {
-		features = append(features, stockMediaFeature)
-	}
-	if c.LinkSharedHost == "" && c.LinkCNAME == "" && !slices.Contains(features, linksFeature) {
-		features = append(features, linksFeature)
+	if c.PexelsAPIKey == "" && c.UnsplashAccessKey == "" && c.PixabayAPIKey == "" {
+		features = append(features, "stock_media")
 	}
 	return features
-}
-
-func parseAdminOnlyFeatures(raw string) []string {
-	features := parseStringList(raw)
-	if len(features) == 1 && strings.EqualFold(features[0], adminOnlyFeaturesNone) {
-		return []string{}
-	}
-	return slices.DeleteFunc(features, func(feature string) bool {
-		return slices.Contains(retiredAdminOnlyFeatures, feature)
-	})
-}
-
-func validateAdminOnlyFeatures(features []string) error {
-	unknown := make([]string, 0)
-	for _, feature := range features {
-		if !slices.ContainsFunc(AdminOnlyFeatureCatalog, func(f AdminOnlyFeature) bool { return f.ID == feature }) {
-			unknown = append(unknown, feature)
-		}
-	}
-	if len(unknown) > 0 {
-		return fmt.Errorf("%s contains unknown features: %s", AdminOnlyFeaturesEnv, strings.Join(unknown, ", "))
-	}
-	return nil
 }

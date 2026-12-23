@@ -527,18 +527,3 @@ type WorkspaceLifecycleAuditEvent struct {
 	Action         string    `bun:",notnull" json:"action"`
 	CreatedAt      time.Time `bun:",nullzero,notnull,default:current_timestamp" json:"created_at"`
 }
-
-// OrganizationLifecycleAuditEvent survives Organization removal and contains
-// only the minimum permission-safe evidence needed by instance administrators.
-type OrganizationLifecycleAuditEvent struct {
-	bun.BaseModel `bun:"table:organization_lifecycle_audit_events"`
-
-	ID               string    `bun:",pk" json:"id"`
-	OrganizationID   string    `bun:"organization_id,notnull" json:"organization_id"`
-	OrganizationName string    `bun:"organization_name,notnull" json:"organization_name"`
-	WorkspaceCount   int       `bun:"workspace_count,notnull" json:"workspace_count"`
-	BillingState     string    `bun:"billing_state,notnull,default:'none'" json:"billing_state"`
-	ActorUserID      string    `bun:"actor_user_id,nullzero" json:"actor_user_id,omitempty"`
-	Action           string    `bun:",notnull" json:"action"`
-	CreatedAt        time.Time `bun:",nullzero,notnull,default:current_timestamp" json:"created_at"`
-}

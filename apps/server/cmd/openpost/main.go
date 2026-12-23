@@ -68,7 +68,6 @@ import (
 	"github.com/openpost/backend/internal/services/mediastore"
 	"github.com/openpost/backend/internal/services/mfa"
 	"github.com/openpost/backend/internal/services/notifications"
-	"github.com/openpost/backend/internal/services/organizationownership"
 	"github.com/openpost/backend/internal/services/passwordmail"
 	"github.com/openpost/backend/internal/services/planningruns"
 	"github.com/openpost/backend/internal/services/postgeneration"
@@ -670,7 +669,6 @@ func main() {
 		planningRuns.Register(planningruns.KindDiscovery, publicationdiscovery.RunExecutor(publicationDiscoveryService), "Publication discovery failed.")
 	}
 
-	organizationOwnershipService := organizationownership.NewService(db, notificationService, identityService)
 	features := accountfeatures.NewService(db, providers, &accountfeatures.EntitlementPlanPolicy{Entitlements: entitlementService})
 	if telegramConnectionService != nil {
 		features.SetAnalyticsSource(capabilities.ProviderTelegram, telegramConnectionService)
@@ -704,7 +702,7 @@ func main() {
 			Analytics:      analyticsService,
 			YouTubeProfile: youtubeProfileService,
 			BotIngress:     botIngressService, Engagement: engagementService, ProviderInbox: inboxIngress,
-			Notifications: notificationService, OrganizationOwnership: organizationOwnershipService,
+			Notifications:      notificationService,
 			Video:              videoProcessingService,
 			PublicationBuilder: publicationBuilderApplication,
 			PlanningRuns:       planningRuns,
@@ -795,7 +793,6 @@ func main() {
 		mcpHandler := handlers.NewMCPHandler(db, authenticator, entitlementService)
 		mcpHandler.SetRateLimiter(ratelimit.NewShared(db), 0, 0)
 		mcpHandler.SetToolMode(cfg.MCPMode)
-		mcpHandler.SetAdminOnlyFeatures(cfg.EffectiveAdminOnlyFeatures())
 		mcpHandler.SetServerVersion(version)
 		mcpHandler.SetMediaStorage(storage)
 		mcpHandler.SetMediaHandler(mediaHandler)
@@ -851,7 +848,7 @@ func main() {
 			EmailVerificationService:  emailVerificationService,
 			EmailChangeService:        emailChangeService,
 			EmailVerificationRequired: cfg.EmailVerificationRequired,
-			AdminOnlyFeatures:         cfg.EffectiveAdminOnlyFeatures(),
+			UnavailableFeatures:       cfg.UnavailableFeatures(),
 			AccountPolicy: handlers.AccountPolicy{
 				Required:       cfg.LegalAcceptanceRequired,
 				TermsURL:       cfg.TermsURL,
@@ -878,7 +875,6 @@ func main() {
 			AnalyticsService:             analyticsService,
 			EngagementService:            engagementService,
 			NotificationService:          notificationService,
-			OrganizationOwnershipService: organizationOwnershipService,
 			AppVersion:                   version,
 			AppRevision:                  runningBuildRevision(),
 			Edition:                      config.Edition,

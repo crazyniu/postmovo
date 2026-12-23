@@ -75,12 +75,6 @@ const imperativeReadAllowlist = [
     reason: "one-shot runtime initialization applied to the telemetry module",
   },
   {
-    file: "apps/web/src/lib/components/organization-delete-dialog.svelte",
-    endpoint: "/organizations/{id}/deletion-preview",
-    count: 1,
-    reason: "one-shot deletion preview for the organization delete confirmation",
-  },
-  {
     file: "apps/web/src/lib/components/workspace-delete-dialog.svelte",
     endpoint: "/workspaces/{id}/deletion-preview",
     count: 1,
@@ -91,12 +85,6 @@ const imperativeReadAllowlist = [
     endpoint: "/accounts/selections/{connection_id}",
     count: 1,
     reason: "OAuth callback one-shot load of the pending selection before app state exists",
-  },
-  {
-    file: "apps/web/src/routes/ownership-transfer/+page.svelte",
-    endpoint: "/organization-ownership-transfers/resolve",
-    count: 1,
-    reason: "transfer-token resolve from the invitation link, before workspace state exists",
   },
   {
     file: "apps/web/src/lib/invitations.ts",

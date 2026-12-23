@@ -1,19 +1,21 @@
-import { describe, expect, it } from 'vitest';
-import { postmovoCommandItems } from './commands.ts';
+import { afterEach, describe, expect, it } from 'vitest';
+import { queryClient } from '#lib/query/client.ts';
+import { postmovoCommands } from './commands.ts';
+import { featureVisibilityQueryOptions } from './shell.ts';
 
 const item = (id: string) => ({ id, label: id, run: () => {} });
+const groups = [{ id: 'nav', heading: 'Go to', items: [item('nav:posts'), item('nav:links')] }];
+const shownIDs = () => postmovoCommands(groups).flatMap((group) => group.items.map(({ id }) => id));
 
-describe('postmovoCommandItems', () => {
-	it('drops the commands of hidden areas', () => {
-		const items = postmovoCommandItems(
-			[item('nav:posts'), item('nav:links'), item('nav:inbox')],
-			['links']
-		);
-		expect(items.map((entry) => entry.id)).toEqual(['nav:posts', 'nav:inbox']);
+afterEach(() => queryClient.clear());
+
+describe('postmovoCommands', () => {
+	it('drops the link commands where links cannot be served', () => {
+		queryClient.setQueryData(featureVisibilityQueryOptions().queryKey, { hidden: ['links'] });
+		expect(shownIDs()).toEqual(['nav:posts']);
 	});
 
-	it('keeps every command when nothing is hidden', () => {
-		const all = [item('nav:inbox'), item('create:workflow')];
-		expect(postmovoCommandItems(all, [])).toEqual(all);
+	it('keeps every command otherwise', () => {
+		expect(shownIDs()).toEqual(['nav:posts', 'nav:links']);
 	});
 });

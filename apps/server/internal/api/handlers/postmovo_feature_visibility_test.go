@@ -1,7 +1,6 @@
 package handlers
 
 import (
-	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -12,11 +11,11 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func featureVisibilityRequest(t *testing.T, adminOnly []string, token string) (*httptest.ResponseRecorder, FeatureVisibilityResponse) {
+func featureVisibilityRequest(t *testing.T, unavailable []string, token string) *httptest.ResponseRecorder {
 	t.Helper()
 	e := echo.New()
 	api := humaecho.NewV4WithGroup(e, e.Group("/api/v1"), huma.DefaultConfig("Test", "1.0.0"))
-	NewFeatureVisibilityHandler(browserSessionTestAuthenticator(), adminOnly, "https://mcp.example.test").RegisterRoutes(api)
+	NewFeatureVisibilityHandler(browserSessionTestAuthenticator(), unavailable, "https://mcp.example.test").RegisterRoutes(api)
 
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/api/v1/feature-visibility", nil)
 	if token != "" {
@@ -24,31 +23,19 @@ func featureVisibilityRequest(t *testing.T, adminOnly []string, token string) (*
 	}
 	rec := httptest.NewRecorder()
 	e.ServeHTTP(rec, req)
-	var body FeatureVisibilityResponse
-	if rec.Code == http.StatusOK {
-		require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &body))
-	}
-	return rec, body
+	return rec
 }
 
-func TestFeatureVisibilityHidesAdminOnlyFeaturesFromEveryone(t *testing.T) {
-	rec, body := featureVisibilityRequest(t, []string{"media_library", "links"}, "web-token")
+func TestFeatureVisibilityNamesWhatTheInstanceCannotServe(t *testing.T) {
+	rec := featureVisibilityRequest(t, []string{"links"}, "web-token")
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
-	require.Equal(t, []string{"media_library", "links"}, body.AdminOnly)
-	require.Equal(t, []string{"media_library", "links"}, body.Hidden)
-}
+	require.Contains(t, rec.Body.String(), `"hidden":["links"]`)
+	require.Contains(t, rec.Body.String(), `"mcp_url":"https://mcp.example.test"`)
 
-func TestFeatureVisibilityWithoutAdminOnlyFeaturesHidesNothing(t *testing.T) {
-	rec, body := featureVisibilityRequest(t, nil, "web-token")
-	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
-	var raw map[string]json.RawMessage
-	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &raw))
-	require.JSONEq(t, `[]`, string(raw["admin_only"]))
-	require.JSONEq(t, `[]`, string(raw["hidden"]))
-	require.Empty(t, body.Hidden)
+	rec = featureVisibilityRequest(t, nil, "web-token")
+	require.Contains(t, rec.Body.String(), `"hidden":[]`)
 }
 
 func TestFeatureVisibilityRequiresAuthentication(t *testing.T) {
-	rec, _ := featureVisibilityRequest(t, []string{"media_library"}, "")
-	require.Equal(t, http.StatusUnauthorized, rec.Code)
+	require.Equal(t, http.StatusUnauthorized, featureVisibilityRequest(t, nil, "").Code)
 }

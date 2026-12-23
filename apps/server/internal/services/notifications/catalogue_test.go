@@ -7,9 +7,9 @@ import (
 )
 
 func TestTypedOutcomesRejectMissingOrUnsafeSemanticFacts(t *testing.T) {
-	_, err := NewOwnershipTransferOutcome("nominee-1", "", "Organization")
+	_, err := NewReplyFailedOutcome(ReplyFailedFacts{RecipientUserID: "user-1", WorkspaceID: "workspace-1"})
 	require.ErrorIs(t, err, ErrInvalidOutcome)
 
-	_, err = NewOwnershipTransferOutcome("nominee-1", "transfer-1", "\x00secret")
+	_, err = NewReplyFailedOutcome(ReplyFailedFacts{RecipientUserID: "user-1", WorkspaceID: "workspace-1", AttemptID: "attempt-1", Provider: "\x00secret"})
 	require.ErrorIs(t, err, ErrInvalidOutcome)
 }

@@ -34,15 +34,15 @@ PostMovo started as a fork of [OpenPost](https://github.com/getopenpost/openpost
 
 ## Where PostMovo's code is
 
-| Area           | Web                                                                                       | Server                                                                      |
-| -------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| Pages, sidebar | `apps/web/src/lib/postmovo/<area>/`, mounted by thin files in `routes/`                   | `internal/api/handlers/postmovo_*.go`                                       |
-| Feature areas  | `lib/postmovo/shell.ts`, `settings-areas.ts`                                              | `internal/config/postmovo_features.go`, `handlers/postmovo_feature_gate.go` |
-| Plans          | `lib/postmovo/billing/`                                                                   | `services/postmovoplans` (limits), `services/postmovobilling` (Paddle)      |
-| Webhooks       | `lib/postmovo/webhooks/`                                                                  | `services/workspacewebhooks`                                                |
-| Feeds          | `lib/postmovo/feeds/`                                                                     | `services/postmovofeeds`                                                    |
-| Public site    | `apps/marketing/src/routes/_postmovo/`; its languages in `_postmovo/i18n/`                | none                                                                        |
-| Public docs    | `apps/docs/content/docs/`; hidden routes in `packages/social-images/src/postmovo-docs.js` | none                                                                        |
+| Area           | Web                                                                                       | Server                                                                  |
+| -------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Pages, sidebar | `apps/web/src/lib/postmovo/<area>/`, mounted by thin files in `routes/`                   | `internal/api/handlers/postmovo_*.go`                                   |
+| Feature areas  | `lib/postmovo/shell.ts`, `settings-areas.ts`                                              | `internal/config/postmovo_features.go`: what this instance cannot serve |
+| Plans          | `lib/postmovo/billing/`                                                                   | `services/postmovoplans` (limits), `services/postmovobilling` (Paddle)  |
+| Webhooks       | `lib/postmovo/webhooks/`                                                                  | `services/workspacewebhooks`                                            |
+| Feeds          | `lib/postmovo/feeds/`                                                                     | `services/postmovofeeds`                                                |
+| Public site    | `apps/marketing/src/routes/_postmovo/`; its languages in `_postmovo/i18n/`                | none                                                                    |
+| Public docs    | `apps/docs/content/docs/`; hidden routes in `packages/social-images/src/postmovo-docs.js` | none                                                                    |
 
 ## Facts to know before changing something
 

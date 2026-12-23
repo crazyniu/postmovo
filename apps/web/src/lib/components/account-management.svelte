@@ -25,7 +25,6 @@
 		providerTitle
 	} from './account-presentation';
 	import { m } from '#lib/paraglide/messages.js';
-	import { featureVisibilityQueryOptions } from '#lib/postmovo/shell.ts';
 	import { offeredNetworks } from '#lib/postmovo/channel-networks.ts';
 	import ConnectGrid from '#lib/postmovo/channels/connect-grid.svelte';
 	import { planDialog } from '#lib/postmovo/billing/plan-dialog-state.svelte.ts';
@@ -228,12 +227,9 @@
 		if (result.isSuccess && selectedWorkspaceId === workspaceID) clearConnectionFailure();
 	}
 
+	const offeredProviderEntries = $derived(offeredNetworks(connectionProviderEntries));
 	// PostMovo fork: customers never see the networks waiting for the operator's
 	// setup.
-	const postmovoVisibility = createQuery(() => featureVisibilityQueryOptions());
-	const offeredProviderEntries = $derived(
-		offeredNetworks(connectionProviderEntries, postmovoVisibility.data?.hidden)
-	);
 	let directProviders = $derived(
 		offeredProviderEntries.filter((provider) => !providerNeedsAdminSetup(provider))
 	);

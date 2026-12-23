@@ -18,9 +18,7 @@ export const postmovoDocsName = "PostMovo";
  * on 2026-12-21. The list stays: `apps/docs/public/_redirects` sends these routes to the docs
  * home, and a page an upstream sync brings back under one of them stays out of the build.
  *
- * Most are features customers cannot use: the areas `DefaultAdminOnlyFeatures` hides
- * (`apps/server/internal/config/postmovo_features.go`). When an area is released, write its
- * guide, then remove its route here and its redirect.
+ * Most described features PostMovo has removed or does not offer.
  */
 export const postmovoHiddenDocsRoutes = Object.freeze([
   // PostMovo is a hosted service; running it yourself is not offered yet.

@@ -63,10 +63,8 @@
 		featureVisibilityQueryOptions,
 		channelAreaOf,
 		channelAreaPath,
-		releasedAreas,
 		type ChannelArea,
-		suggestedChannelPlatforms,
-		type OptionalArea
+		suggestedChannelPlatforms
 	} from '#lib/postmovo/shell.ts';
 
 	const sidebar = Sidebar.useSidebar();
@@ -210,7 +208,7 @@
 		...featureVisibilityQueryOptions(),
 		enabled: !confined
 	}));
-	const areas = $derived(visibility.data ? releasedAreas(visibility.data.admin_only ?? []) : []);
+	const linksShown = $derived(!(visibility.data?.hidden ?? []).includes('links'));
 
 	const workspaceName = $derived(workspace?.name ?? m.common_select_workspace());
 	const workspaceAvatar = $derived(getAuthenticatedMediaURL(workspace?.avatar_url.trim() ?? ''));
@@ -249,19 +247,19 @@
 	}
 </script>
 
-{#snippet areaLink(area: OptionalArea, size: string)}
-	{@const active = pathname === area.href || pathname.startsWith(`${area.href}/`)}
+{#snippet pageLink(path: string, icon: ThemeIconRole, label: string)}
+	{@const active = pathname === path || pathname.startsWith(`${path}/`)}
 	<Sidebar.MenuItem>
 		<Sidebar.MenuButton
 			isActive={active}
-			class="{size} [@media(pointer:coarse)]:h-11"
-			tooltipContent={area.label()}
+			class="h-9 text-sm [@media(pointer:coarse)]:h-11"
+			tooltipContent={label}
 			onclick={closeOnPhone}
 		>
 			{#snippet child({ props })}
-				<a {...props} href={resolveAppPath(area.href)} aria-current={active ? 'page' : undefined}>
-					<ThemeIcon role={area.icon} class="size-4" />
-					<span>{area.label()}</span>
+				<a {...props} href={resolveAppPath(path)} aria-current={active ? 'page' : undefined}>
+					<ThemeIcon role={icon} class="size-4" />
+					<span>{label}</span>
 				</a>
 			{/snippet}
 		</Sidebar.MenuButton>
@@ -377,9 +375,12 @@
 						{/if}
 					</Sidebar.MenuItem>
 				{/each}
-				{#each areas as area (area.id)}
-					{@render areaLink(area, 'h-9 text-sm')}
-				{/each}
+				{#if !confined}
+					{#if linksShown}
+						{@render pageLink('/analytics/links', 'link', m.compose_ai_context_links())}
+					{/if}
+					{@render pageLink('/media', 'media', m.postmovo_admin_media_library())}
+				{/if}
 			</Sidebar.Menu>
 
 			{#if !confined}

@@ -1,5 +1,4 @@
 // PostMovo fork: reads and lists for the Buffer-style sidebar.
-import type { ThemeIconRole } from '@openpost/ui/themes/index';
 import { client, type SocialAccount } from '#lib/api/client.ts';
 import { queryGET } from '#lib/query/transport.ts';
 import { m } from '#lib/paraglide/messages.js';
@@ -54,6 +53,8 @@ export function queuePausesQueryOptions(workspaceId: string) {
 	};
 }
 
+// What this instance cannot serve (`links` without a link host, `stock_media`
+// without a provider key) and the MCP endpoint's address.
 export function featureVisibilityQueryOptions() {
 	return {
 		staleTime: 5 * 60_000,
@@ -67,37 +68,6 @@ export function featureVisibilityQueryOptions() {
 			return data;
 		}
 	};
-}
-
-export type OptionalArea = {
-	id: string;
-	href: string;
-	icon: ThemeIconRole;
-	label: () => string;
-};
-
-// Areas with a page of their own, in sidebar order. The other admin-only
-// features live inside settings or the composer.
-const optionalAreaPages: OptionalArea[] = [
-	{
-		id: 'links',
-		href: '/analytics/links',
-		icon: 'link',
-		label: () => m.compose_ai_context_links()
-	},
-	{
-		id: 'media_library',
-		href: '/media',
-		icon: 'media',
-		label: () => m.postmovo_admin_media_library()
-	}
-];
-
-// The optional areas this instance offers join the main navigation. The rest
-// appear for nobody in the app: operators work in the separate admin console.
-export function releasedAreas(adminOnly: readonly string[]): OptionalArea[] {
-	const limited = new Set(adminOnly);
-	return optionalAreaPages.filter((area) => !limited.has(area.id));
 }
 
 const suggestedPlatforms = [
@@ -127,21 +97,6 @@ export function suggestedChannelPlatforms(
 	return suggestedPlatforms
 		.filter((platform) => open.has(platform) && !have.has(platform))
 		.slice(0, limit);
-}
-
-// Routes of each area OPENPOST_ADMIN_ONLY_FEATURES can hide, matched by prefix.
-const hiddenAreaRoutes = new Map<string, readonly string[]>([
-	['links', ['/analytics/links']],
-	['media_library', ['/media']]
-]);
-
-// Whether a page belongs to an area hidden from the current user.
-export function isHiddenAreaRoute(pathname: string, hidden: readonly string[]): boolean {
-	return hidden.some((area) =>
-		(hiddenAreaRoutes.get(area) ?? []).some(
-			(route) => pathname === route || pathname.startsWith(`${route}/`)
-		)
-	);
 }
 
 export const createPath = '/create';
@@ -175,14 +130,6 @@ export function removedRoutePath(pathname: string, search = ''): string | null {
 		return target === channelsPath && search ? `${target}&${search.slice(1)}` : target;
 	}
 	return null;
-}
-// The phone's More menu, as the sidebar: no entry of a hidden area.
-const moreMenuAreas = new Map<string, string>([
-	['links', 'links'],
-	['media', 'media_library']
-]);
-export function moreMenuShown(id: string, hidden: readonly string[]): boolean {
-	return !hidden.includes(moreMenuAreas.get(id) ?? '');
 }
 // A channel's own pages in the sidebar tree: Publish, Community and Insights
 // filtered to it, as Buffer's channel menu.
