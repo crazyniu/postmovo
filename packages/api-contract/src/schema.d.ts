@@ -354,6 +354,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/accounts/telegram/connection-code/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get what became of a Telegram connection command */
+        get: operations["get-telegram-connection-progress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/accounts/x/messaging/complete": {
         parameters: {
             query?: never;
@@ -12403,8 +12420,8 @@ export interface components {
              * @example https://example.com/api/v1/schemas/IssueTelegramConnectionCodeInputBody.json
              */
             readonly $schema?: string;
-            /** @description Canonical non-zero numeric Telegram chat ID that must redeem the command */
-            expected_chat_id: string;
+            /** @description Numeric Telegram chat ID. When set, only that chat can redeem the command */
+            expected_chat_id?: string;
             /** @description Workspace receiving the Telegram destination */
             workspace_id: string;
         };
@@ -12424,6 +12441,8 @@ export interface components {
              * @description When the one-time command expires
              */
             expires_at: string;
+            /** @description Identifies the command when asking what became of it */
+            id: string;
         };
         Item: {
             /** @description Account ID */
@@ -18233,6 +18252,24 @@ export interface components {
             /** Format: int64 */
             value: number;
         };
+        TelegramConnectionProgressOutputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/TelegramConnectionProgressOutputBody.json
+             */
+            readonly $schema?: string;
+            /**
+             * @description Why the chat was not connected
+             * @enum {string}
+             */
+            reason?: "bot_not_admin" | "bot_cannot_post" | "connected_elsewhere" | "other";
+            /**
+             * @description Whether the command was posted and the chat connected
+             * @enum {string}
+             */
+            state: "waiting" | "connected" | "failed";
+        };
         Template: {
             animated: boolean;
             blank_url: string;
@@ -21532,6 +21569,74 @@ export interface operations {
             };
             /** @description Forbidden */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "get-telegram-connection-progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description ID returned with the command */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TelegramConnectionProgressOutputBody"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

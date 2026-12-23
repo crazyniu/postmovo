@@ -21,8 +21,16 @@ describe('deliveryOutcomeBucket', () => {
 		expect(deliveryOutcomeBucket(rendition('manual_resolution'))).toBe('manual');
 	});
 
-	it('buckets reconcile and manual_resolution recovery actions as manual', () => {
-		expect(deliveryOutcomeBucket(rendition('queued', 'scheduled', 'reconcile'))).toBe('manual');
+	it('leaves a video the network still processes, or hands to the person, out of the problems', () => {
+		expect(deliveryOutcomeBucket(rendition('processing', 'publishing', 'reconcile'))).toBe(
+			'pending'
+		);
+		expect(deliveryOutcomeBucket(rendition('awaiting_user', 'publishing', 'reconcile'))).toBe(
+			'handed'
+		);
+	});
+
+	it('buckets the manual_resolution recovery action as manual', () => {
 		expect(deliveryOutcomeBucket(rendition('queued', 'scheduled', 'manual_resolution'))).toBe(
 			'manual'
 		);
@@ -49,11 +57,17 @@ describe('deliveryOutcomeSummary', () => {
 			rendition('rejected'),
 			rendition('ambiguous'),
 			rendition('manual_resolution'),
-			rendition('queued', 'scheduled', 'reconcile'),
+			rendition('awaiting_user'),
 			rendition('queued'),
 			rendition('submitted'),
 			rendition('processing')
 		]);
-		expect(summary).toEqual({ succeeded: 2, pending: 3, failed: 1, manual: 3 });
+		expect(summary).toEqual({
+			succeeded: 2,
+			handed: 1,
+			pending: 3,
+			failed: 1,
+			manual: 2
+		});
 	});
 });

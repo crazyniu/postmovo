@@ -88,13 +88,44 @@ func TestTelegramConnectionCodeIsWorkspaceBoundAndReturnedOnlyAtIssuance(t *test
 	require.NotContains(t, string(stored), output.Code)
 	require.NotContains(t, string(stored), "private-webhook-secret")
 
-	missingChatRequest := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/v1/accounts/telegram/connection-code", bytes.NewBufferString(`{"workspace_id":"workspace-1"}`))
-	missingChatRequest.Header.Set("Authorization", "Bearer web-token")
-	missingChatRequest.Header.Set("Content-Type", "application/json")
-	missingChatResponse := httptest.NewRecorder()
-	e.ServeHTTP(missingChatResponse, missingChatRequest)
-	require.Equal(t, http.StatusUnprocessableEntity, missingChatResponse.Code)
+	call := func(method, path, body string) *httptest.ResponseRecorder {
+		request := httptest.NewRequestWithContext(t.Context(), method, "/api/v1/accounts/telegram/connection-code"+path, bytes.NewBufferString(body))
+		request.Header.Set("Authorization", "Bearer web-token")
+		request.Header.Set("Content-Type", "application/json")
+		response := httptest.NewRecorder()
+		e.ServeHTTP(response, request)
+		return response
+	}
+	require.Equal(t, http.StatusBadRequest, call(http.MethodPost, "", `{"workspace_id":"workspace-1","expected_chat_id":"my channel"}`).Code)
+	response = call(http.MethodPost, "", `{"workspace_id":"workspace-1"}`)
+	require.Equal(t, http.StatusOK, response.Code, response.Body.String())
+	require.NoError(t, json.Unmarshal(response.Body.Bytes(), &output))
+
+	// The dialog follows the command: nothing posted, refused, then connected.
+	require.Equal(t, http.StatusNotFound, call(http.MethodGet, "/someone-elses", "").Code)
+	require.Contains(t, call(http.MethodGet, "/"+output.ID, "").Body.String(), `"state":"waiting"`)
+	_, err = db.NewUpdate().Model((*models.BotConnectionNonce)(nil)).Set("consumed_at = ?", now).Where("id = ?", output.ID).Exec(t.Context())
+	require.NoError(t, err)
+	event := &models.BotIngressEvent{
+		ID: "event-1", Provider: "telegram", ProviderEventID: "1", Kind: "telegram.connection_requested", WorkspaceID: "workspace-1",
+		ConnectionNonceID: output.ID, OccurredAt: now, CreatedAt: now, SafeErrorCode: string(telegramservice.CodeInsufficientPermissions),
+	}
+	_, err = db.NewInsert().Model(event).Exec(t.Context())
+	require.NoError(t, err)
+	failed := call(http.MethodGet, "/"+output.ID, "").Body.String()
+	require.Contains(t, failed, `"state":"failed"`)
+	require.Contains(t, failed, `"reason":"bot_cannot_post"`)
+	event.ProcessedAt, event.SafeErrorCode = now, ""
+	_, err = db.NewUpdate().Model(event).Column("processed_at", "safe_error_code").WherePK().Exec(t.Context())
+	require.NoError(t, err)
+	require.Contains(t, call(http.MethodGet, "/"+output.ID, "").Body.String(), `"state":"connected"`)
+
+	// Someone who may no longer connect channels learns nothing more.
+	_, err = db.NewUpdate().Model((*models.WorkspaceMember)(nil)).Set("role = ?", models.WorkspaceRoleViewer).Where("user_id = ?", "user-1").Exec(t.Context())
+	require.NoError(t, err)
+	require.Equal(t, http.StatusForbidden, call(http.MethodGet, "/"+output.ID, "").Code)
+
 	count, err := db.NewSelect().Model((*models.BotConnectionNonce)(nil)).Count(t.Context())
 	require.NoError(t, err)
-	require.EqualValues(t, 1, count)
+	require.EqualValues(t, 2, count)
 }

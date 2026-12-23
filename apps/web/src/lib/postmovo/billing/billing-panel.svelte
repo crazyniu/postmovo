@@ -386,7 +386,7 @@
 				<h2 id="billing-invoices" class="text-base font-semibold">
 					{m.postmovo_billing_invoices()}
 				</h2>
-				<InvoiceList workspaceId={workspace.id} subscribed={plan.subscribed} />
+				<InvoiceList workspaceId={workspace.id} available={plan.checkoutAvailable} />
 			</section>
 			<CancelSubscriptionDialog
 				bind:open={canceling}
