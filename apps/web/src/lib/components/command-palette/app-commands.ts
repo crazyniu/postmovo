@@ -1,6 +1,5 @@
 import { goto } from '$app/navigation';
 import { setMode } from 'mode-watcher';
-import { showToast } from '#lib/toast.ts';
 import { resolveAppPath } from '#lib/app-path.ts';
 import { m } from '#lib/paraglide/messages.js';
 import { ui } from '#lib/stores/ui.svelte.ts';
@@ -13,7 +12,6 @@ import {
 	ownsAnyOrganization,
 	settingsDestinationIcons
 } from '#lib/settings-navigation.ts';
-import { saveWorkflow } from '#lib/workflows/api.ts';
 import type { Workspace } from '#lib/api/client.ts';
 import type { UnsavedChangesContext } from '#lib/unsaved-changes.svelte.ts';
 import type {
@@ -40,22 +38,6 @@ export function createAppCommandProvider(context: AppCommandContext): CommandPro
 		if (context.unsavedChanges && !context.unsavedChanges.confirmDiscard('workspace-switch'))
 			return;
 		await workspaceCtx.setWorkspace(workspace);
-	}
-
-	async function newWorkflow() {
-		const workspaceID = workspaceCtx.currentWorkspace?.id;
-		if (!workspaceID) return;
-		try {
-			const workflow = await saveWorkflow(workspaceID, '', {
-				name: m.workflows_untitled(),
-				description: '',
-				expected_revision: 0,
-				definition: { schema: 1, source: { kind: 'manual' }, steps: [] }
-			});
-			await goto(resolveAppPath(`/workflows/${workflow.id}`));
-		} catch (cause) {
-			showToast(cause instanceof Error ? cause.message : m.workflows_operation_failed(), 'error');
-		}
 	}
 
 	function newPost() {
@@ -145,12 +127,6 @@ export function createAppCommandProvider(context: AppCommandContext): CommandPro
 				run: open('/media')
 			},
 			{
-				id: 'nav:automations',
-				label: m.nav_automations(),
-				icon: 'repeat',
-				run: open('/workflows')
-			},
-			{
 				id: 'nav:accounts',
 				label: m.postmovo_sidebar_channels(),
 				icon: 'organization',
@@ -186,13 +162,6 @@ export function createAppCommandProvider(context: AppCommandContext): CommandPro
 						label: m.common_new_post(),
 						icon: 'compose',
 						run: newPost
-					},
-					{
-						id: 'create:workflow',
-						label: m.workflows_new(),
-						icon: 'repeat',
-						keywords: [m.nav_automations()],
-						run: newWorkflow
 					}
 				]
 			: [];

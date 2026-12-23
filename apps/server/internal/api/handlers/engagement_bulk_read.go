@@ -29,7 +29,7 @@ type MarkEngagementReadOutput struct {
 	}
 }
 
-func (h *EngagementMessagingHandler) registerBulkEngagementRead(api huma.API) {
+func (h *EngagementHandler) registerBulkEngagementRead(api huma.API) {
 	huma.Register(api, huma.Operation{
 		OperationID: "mark-engagement-read", Method: http.MethodPost, Path: "/engagement/read",
 		Summary: "Mark all matching engagement read across every page",
@@ -38,7 +38,7 @@ func (h *EngagementMessagingHandler) registerBulkEngagementRead(api huma.API) {
 	}, h.markEngagementRead)
 }
 
-func (h *EngagementMessagingHandler) markEngagementRead(ctx context.Context, input *MarkEngagementReadInput) (*MarkEngagementReadOutput, error) {
+func (h *EngagementHandler) markEngagementRead(ctx context.Context, input *MarkEngagementReadInput) (*MarkEngagementReadOutput, error) {
 	if h.engagement == nil {
 		return nil, huma.Error503ServiceUnavailable("engagement service is unavailable")
 	}

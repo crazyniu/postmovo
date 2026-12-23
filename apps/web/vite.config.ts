@@ -82,7 +82,7 @@ const svelteKitPlugins = (
 								sameOrigin &&
 								request.mode === 'navigate' &&
 								!url.search &&
-								/^\/(?:$|media\/?$|(?:publications|calendar|settings|analytics|communications|growth)(?:\/|$))/.test(
+								/^\/(?:$|media\/?$|(?:publications|calendar|settings|analytics|communications)(?:\/|$))/.test(
 									url.pathname
 								),
 							handler: 'NetworkFirst',
@@ -146,8 +146,6 @@ const testMediaStubPlugin: Plugin = {
 export default defineConfig(({ command, isSsrBuild }) => {
 	const messages = messageChunks();
 	const config: UserConfig = {
-		// Editor extensions must share one state/view instance across transitive dependencies.
-		resolve: { dedupe: ['@codemirror/state', '@codemirror/view'] },
 		cacheDir:
 			isVitest && process.env.NODE_ENV === 'production'
 				? 'node_modules/.vite-vitest-production'

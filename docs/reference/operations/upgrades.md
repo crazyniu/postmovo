@@ -41,4 +41,4 @@ Stop OpenPost and [restore the matching pre-upgrade backup](backups.md#restore-p
 
 ## Optional account features after upgrade
 
-Direct messages, Comments and replies, Analytics, and Grow are optional and per connected account. New accounts start with each feature off. Manage supported features in the Account details drawer under **Settings → Workspace → Social accounts**. Existing accounts keep their current behavior: previous Inbox opt-ins become Direct messages choices, current Analytics and Engagement behavior remains enabled, Grow becomes enabled only where OpenPost already has stored Grow sync state, and other accounts receive explicit off choices.
+Comments and replies and Analytics are optional and per connected account. New accounts start with each feature off. Manage supported features in the Account details drawer under **Settings → Workspace → Social accounts**. Existing accounts keep their current behavior: current Analytics and Engagement behavior remains enabled, and other accounts receive explicit off choices.

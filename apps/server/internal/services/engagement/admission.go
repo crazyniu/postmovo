@@ -71,12 +71,12 @@ func (s *Service) queueEngagementActionWithDB(ctx context.Context, tx bun.Tx, ac
 	if err := s.prepareManualAction(ctx, tx, item, action, message); err != nil {
 		return "", err
 	}
-	job, err := s.enqueueEngagementActionJob(ctx, tx, actor, item, action, message, operationID, "")
+	job, err := s.enqueueEngagementActionJob(ctx, tx, actor, item, action, message, operationID)
 	if err != nil {
 		return "", err
 	}
 	err = s.persistEngagementActionReceipt(ctx, tx, actor, item, operationID, bodyHash, job.ID)
-	if err == nil && (action == "reply" || action == "private_reply") {
+	if err == nil && action == "reply" {
 		err = notifications.MarkEngagementRead(ctx, tx, actor.UserID, item.WorkspaceID, []string{item.ID})
 	}
 	return job.ID, err
@@ -87,9 +87,6 @@ func (s *Service) prepareManualAction(ctx context.Context, tx bun.Tx, item model
 		return err
 	}
 	if _, err := validateEngagementAction(item, action, message); err != nil {
-		return err
-	}
-	if err := s.stopAutomationForManualReply(ctx, tx, item, action); err != nil {
 		return err
 	}
 	if item.Kind == "review" {
@@ -127,10 +124,10 @@ func firstActionID(operationID string) string {
 }
 
 // enqueueEngagementActionJob records the provider action job in the caller's
-// transaction. automationID links a reply an automation drafted.
-func (s *Service) enqueueEngagementActionJob(ctx context.Context, db bun.IDB, actor Actor, item models.EngagementItem, action, message, operationID, automationID string) (*models.Job, error) {
+// transaction.
+func (s *Service) enqueueEngagementActionJob(ctx context.Context, db bun.IDB, actor Actor, item models.EngagementItem, action, message, operationID string) (*models.Job, error) {
 	id := uuid.NewString()
-	input := engagementActionJob{ItemID: item.ID, Action: action, Message: message, UserID: actor.UserID, ClientOperationID: firstActionID(operationID), AutomationID: automationID}
+	input := engagementActionJob{ItemID: item.ID, Action: action, Message: message, UserID: actor.UserID, ClientOperationID: firstActionID(operationID)}
 	if item.Kind == "review" {
 		input.ReviewJobID = id
 	}
@@ -161,21 +158,6 @@ func (s *Service) persistEngagementActionReceipt(ctx context.Context, tx bun.Tx,
 		}
 	}
 	return err
-}
-
-func (s *Service) stopAutomationForManualReply(ctx context.Context, tx bun.Tx, item models.EngagementItem, action string) error {
-	if action != "reply" {
-		return nil
-	}
-
-	if err := s.stopItemAutomation(ctx, tx, item); err != nil {
-		return err
-	}
-	if _, err := tx.NewUpdate().Model(&item).Set("automation_stopped_at = ?", s.now()).WherePK().Exec(ctx); err != nil {
-		return err
-	}
-
-	return nil
 }
 
 func (s *Service) requireEngagementFeature(ctx context.Context, tx bun.Tx, accountID string) error {

@@ -114,7 +114,7 @@ func TestWorkerNeverRequeuesAmbiguousProviderWrites(t *testing.T) {
 	db := createTestDB(t)
 	ctx := t.Context()
 	now := time.Now().UTC()
-	job, err := jobregistry.NewJob(jobregistry.TypeMessageSend, `{"id":"message-1"}`, now.Add(-time.Hour))
+	job, err := jobregistry.NewJob(jobregistry.TypeEngagementAction, `{"id":"action-1"}`, now.Add(-time.Hour))
 	require.NoError(t, err)
 	job.Status = jobStatusProcessing
 	job.LockedAt = now.Add(-20 * time.Minute)
@@ -136,7 +136,7 @@ func TestWorkerDoesNotFailJobRenewedDuringRecovery(t *testing.T) {
 	db := createTestDB(t)
 	ctx := t.Context()
 	now := time.Now().UTC()
-	job, err := jobregistry.NewJob(jobregistry.TypeMessageSend, `{"id":"message-1"}`, now.Add(-time.Hour))
+	job, err := jobregistry.NewJob(jobregistry.TypeEngagementAction, `{"id":"action-1"}`, now.Add(-time.Hour))
 	require.NoError(t, err)
 	job.Status = jobStatusProcessing
 	job.LockedAt = now.Add(-20 * time.Minute)

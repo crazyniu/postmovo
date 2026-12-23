@@ -884,8 +884,8 @@
   ],
   "newInsights": [
     {
-      "name": "AI builds and Workflow outcomes",
-      "description": "Accepted AI build outcomes and separate live Workflow successes/failures. Preview and test runs do not count toward live adoption.",
+      "name": "AI build outcomes",
+      "description": "Accepted AI build outcomes.",
       "dashboards": [890265],
       "query": {
         "kind": "InsightVizNode",
@@ -906,46 +906,6 @@
               "kind": "EventsNode",
               "event": "publication build failed",
               "math": "total"
-            },
-            {
-              "kind": "EventsNode",
-              "event": "workflow run finished",
-              "math": "total",
-              "custom_name": "Live Workflow succeeded",
-              "properties": [
-                {
-                  "type": "event",
-                  "key": "mode",
-                  "operator": "exact",
-                  "value": ["live"]
-                },
-                {
-                  "type": "event",
-                  "key": "outcome",
-                  "operator": "exact",
-                  "value": ["succeeded"]
-                }
-              ]
-            },
-            {
-              "kind": "EventsNode",
-              "event": "workflow run finished",
-              "math": "total",
-              "custom_name": "Live Workflow failed",
-              "properties": [
-                {
-                  "type": "event",
-                  "key": "mode",
-                  "operator": "exact",
-                  "value": ["live"]
-                },
-                {
-                  "type": "event",
-                  "key": "outcome",
-                  "operator": "exact",
-                  "value": ["failed"]
-                }
-              ]
             }
           ],
           "dateRange": {

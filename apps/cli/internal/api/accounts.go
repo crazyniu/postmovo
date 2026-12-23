@@ -23,11 +23,6 @@ type SocialAccount struct {
 	IsActive               bool   `json:"is_active"`
 	NeedsReconnect         bool   `json:"needs_reconnect,omitempty"`
 	ThreadRepliesSupported bool   `json:"thread_replies_supported"`
-	// messaging_supported and messages_enabled are deprecated
-	// compatibility shims (use GET /account-features), but the server
-	// still sends them, so --json projects them.
-	MessagingSupported     bool   `json:"messaging_supported"`
-	MessagesEnabled        bool   `json:"messages_enabled"`
 	LimitProfile           string `json:"limit_profile,omitempty"`
 	CapabilityCheckedAt    string `json:"capability_checked_at,omitempty"`
 	FediverseSoftware      string `json:"fediverse_software,omitempty"`

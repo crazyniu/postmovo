@@ -17,7 +17,6 @@ import (
 
 	"github.com/openpost/backend/internal/jobregistry"
 	"github.com/openpost/backend/internal/models"
-	"github.com/openpost/backend/internal/services/workflows"
 )
 
 // MaxFeeds bounds how many feeds one workspace follows.
@@ -29,9 +28,9 @@ const keepItems = 50
 // RefreshEvery is how often the background job reads each feed.
 const RefreshEvery = time.Hour
 
-// Reader fetches and parses one feed; the workflow source reader in production.
+// Reader fetches and parses one feed; HTTPReader in production.
 type Reader interface {
-	ReadFeed(ctx context.Context, address string) (workflows.FeedDocument, error)
+	ReadFeed(ctx context.Context, address string) (FeedDocument, error)
 }
 
 type Service struct {
@@ -44,7 +43,7 @@ func New(db *bun.DB, reader Reader) *Service {
 }
 
 // ReadError is a feed that could not be read or parsed. Its message is safe
-// to show: the workflow source reader words it for people.
+// to show: the reader words it for people.
 type ReadError struct{ Err error }
 
 func (e *ReadError) Error() string { return e.Err.Error() }
@@ -97,7 +96,7 @@ func (s *Service) Refresh(ctx context.Context, feed *models.ContentFeed) error {
 
 // newestItems keeps the first limit entries as the feed lists them; feeds
 // list newest first.
-func newestItems(entries []workflows.FeedEntry, limit int) []workflows.FeedEntry {
+func newestItems(entries []FeedEntry, limit int) []FeedEntry {
 	if len(entries) > limit {
 		return entries[:limit]
 	}

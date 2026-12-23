@@ -30,7 +30,7 @@ type FeatureStateResponse struct {
 	WorkspaceID       string   `json:"workspace_id" doc:"Workspace ID"`
 	SocialAccountID   string   `json:"social_account_id" doc:"Social account ID"`
 	Platform          string   `json:"platform" doc:"Provider key"`
-	Feature           string   `json:"feature" enum:"messaging,engagement,analytics,grow" doc:"Feature key"`
+	Feature           string   `json:"feature" enum:"engagement,analytics" doc:"Feature key"`
 	Supported         bool     `json:"supported" doc:"Whether provider supports this feature"`
 	Availability      string   `json:"availability" enum:"available,unsupported,missing_scope,plan_restricted" doc:"Availability state"`
 	ReasonCode        string   `json:"reason_code" enum:"available,unsupported,missing_scope,plan_restricted" doc:"Stable reason code"`
@@ -54,7 +54,7 @@ type SaveAccountFeaturesInput struct {
 		WorkspaceID string `json:"workspace_id" doc:"Workspace ID"`
 		Choices     []struct {
 			AccountID string `json:"account_id" doc:"Account ID"`
-			Feature   string `json:"feature" enum:"messaging,engagement,analytics,grow" doc:"Feature key"`
+			Feature   string `json:"feature" enum:"engagement,analytics" doc:"Feature key"`
 			Enabled   bool   `json:"enabled" doc:"Enabled value"`
 			Source    string `json:"source,omitempty" doc:"Decision source"`
 		} `json:"choices" doc:"Choices to save (complete batch)"`

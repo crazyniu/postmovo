@@ -267,13 +267,6 @@ export interface ProviderDelivery {
   error_http_status?: number;
 }
 
-/** Repost-specific override for a variant. */
-export interface RepostOverride {
-  mode: string;
-  target_account_ids?: string[];
-  rule?: Record<string, unknown>;
-}
-
 /** Account identity shown on a variant. */
 export interface PostVariantAccountIdentity {
   platform: string;
@@ -352,7 +345,6 @@ export interface Post {
   media?: MediaSummary[];
   random_delay_minutes?: number;
   random_delay_inherited?: boolean;
-  repost_override?: RepostOverride;
   review_state?: string;
   review_id?: string;
   review_epoch?: number;
@@ -439,8 +431,6 @@ export interface SocialAccount {
   is_active?: boolean;
   needs_reconnect?: boolean;
   limit_profile?: string;
-  messaging_supported?: boolean;
-  messages_enabled?: boolean;
   thread_replies_supported?: boolean;
   grant_destination_count?: number;
   shared_grant?: boolean;

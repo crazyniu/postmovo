@@ -31,7 +31,7 @@
 	import DestructiveConfirmDialog from '#lib/components/destructive-confirm-dialog.svelte';
 	import type { DestructiveActionOutcome } from '#lib/destructive-action-outcome.ts';
 	import { Button } from '@openpost/ui/components/button';
-	import { relativeClock } from '../inbox-shared.svelte.ts';
+	import { relativeClock } from '#lib/relative-clock.svelte.ts';
 	import * as Tabs from '@openpost/ui/components/tabs';
 
 	type NotificationAction = NonNullable<Notification['actions']>[number];

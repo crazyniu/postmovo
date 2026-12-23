@@ -7,7 +7,6 @@ import "github.com/openpost/backend/internal/models"
 type ConnectionFeatures interface {
 	AnalyticsAdapter
 	EngagementAdapter
-	MessagingAdapter
 }
 
 type FeatureResolver func(models.SocialAccount) ConnectionFeatures

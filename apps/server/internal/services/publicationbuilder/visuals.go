@@ -13,7 +13,7 @@ import (
 
 // VisualRenderer turns a planned visual recipe (a screenshot template or a
 // meme) into ready workspace media. Rendering is a server capability so
-// headless builds from Workflows and MCP finish with their image.
+// headless builds from MCP finish with their image.
 type VisualRenderer interface {
 	RenderVisual(ctx context.Context, workspaceID, userID string, document screenshottemplates.ScreenshotTemplateDocument, altText string) (models.MediaAttachment, error)
 }

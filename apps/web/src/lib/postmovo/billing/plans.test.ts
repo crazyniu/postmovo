@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import soldRates from '../../../../../server/internal/services/postmovobilling/rates.json';
-import { YEARLY_MONTHS, paidPlans, planPrice, trialDaysLeft } from './plans.ts';
+import { YEARLY_MONTHS, paidPlans, planPrice, renewalDate, trialDaysLeft } from './plans.ts';
 
 const essentials = paidPlans.find((plan) => plan.id === 'essentials')!;
 const team = paidPlans.find((plan) => plan.id === 'team')!;
@@ -37,6 +37,20 @@ describe('planPrice', () => {
 
 	it('never prices fewer than one channel', () => {
 		expect(planPrice(essentials, 0, 'monthly')).toBe(6);
+	});
+});
+
+describe('renewalDate', () => {
+	const day = (year: number, month: number, date: number) => new Date(year, month - 1, date, 15);
+
+	it('is the same day a month or a year later', () => {
+		expect(renewalDate(day(2026, 12, 24), 'monthly')).toEqual(day(2027, 1, 24));
+		expect(renewalDate(day(2026, 12, 24), 'yearly')).toEqual(day(2027, 12, 24));
+	});
+
+	it('stays inside a shorter month', () => {
+		expect(renewalDate(day(2027, 1, 31), 'monthly')).toEqual(day(2027, 2, 28));
+		expect(renewalDate(day(2028, 2, 29), 'yearly')).toEqual(day(2029, 2, 28));
 	});
 });
 

@@ -4,7 +4,6 @@ import (
 	"context"
 	"io"
 	"net/http"
-	"net/url"
 	"strings"
 	"testing"
 	"time"
@@ -31,34 +30,29 @@ func expectWrite(t *testing.T, body string) func(*http.Request) {
 
 func TestFeaturePermissions(t *testing.T) {
 	for _, test := range []struct {
-		network                            string
-		stats, comments, messages, reviews bool
+		network                  string
+		stats, comments, reviews bool
 	}{
-		{"instagram", true, true, true, false}, {"facebook", true, true, true, true},
-		{"x", true, true, true, false}, {"bluesky", true, true, true, false}, {"tiktok", true, true, true, false},
-		{"linkedin", true, true, false, false}, {"threads", true, true, false, false}, {"youtube", true, true, false, false},
-		{"pinterest", true, false, false, false}, {"googlebusiness", false, false, false, true},
-		{"telegram", false, false, true, false}, {"slack", false, false, true, false}, {"whatsapp", false, false, true, false}, {"snapchat", true, false, false, false}, {"discord", false, false, false, false},
+		{"instagram", true, true, false}, {"facebook", true, true, true},
+		{"x", true, true, false}, {"bluesky", true, true, false}, {"tiktok", true, true, false},
+		{"linkedin", true, true, false}, {"threads", true, true, false}, {"youtube", true, true, false},
+		{"pinterest", true, false, false}, {"googlebusiness", false, false, true},
+		{"telegram", false, false, false}, {"slack", false, false, false}, {"whatsapp", false, false, false}, {"snapchat", true, false, false}, {"discord", false, false, false},
 	} {
 		t.Run(test.network, func(t *testing.T) {
 			f := mockAccount(t, test.network)
 			require.Equal(t, test.stats, f.AnalyticsSupport().Content)
 			require.Equal(t, test.comments, f.EngagementSupport().Enabled)
-			require.Equal(t, test.messages, f.MessagingSupport().Enabled)
 			require.Equal(t, test.reviews, len(f.AccountActivitySupport()) > 0)
 		})
 	}
 	f := mockAccount(t, "instagram")
-	a := access{DisabledResourceGroups: []string{"analytics"}, ReadOnlyResourceGroups: []string{"messages"}}
+	a := access{DisabledResourceGroups: []string{"analytics"}}
 	f.state.FeatureAccess = a.features(map[string]string{"comments": "missing", "comments_read": "granted"}, true, true)
 	require.False(t, f.AnalyticsSupport().Account)
 	require.True(t, f.EngagementSupport().Enabled)
 	require.False(t, f.EngagementSupport().CanReply)
-	require.True(t, f.MessagingSupport().Enabled)
-	require.False(t, f.MessagingSupport().CanSend)
 	_, err := f.ReplyToComment(t.Context(), "", "user", "dest:post:comment", "answer")
-	require.ErrorIs(t, err, ErrForbidden)
-	_, err = f.SendMessage(t.Context(), "", platform.SendMessageRequest{AccountID: "user", RemoteConversationID: "c1", Body: "answer"})
 	require.ErrorIs(t, err, ErrForbidden)
 }
 
@@ -108,32 +102,6 @@ func TestCommentPagesAndScopedWrites(t *testing.T) {
 	require.NoError(t, f.HideComment(ctx, "", "user", "dest:post:1"))
 	require.Error(t, f.LikeComment(ctx, "", "user", "dest:post:1"))
 	require.NoError(t, f.DeleteComment(ctx, "", "user", "dest:post:1"))
-}
-
-func TestMessagingReadWindowAndScopedSend(t *testing.T) {
-	ctx := platform.WithWriteKey(t.Context(), "pw_stable")
-	const thread = `{"accountId":"dest","platform":"instagram","id":"thread","participantId":"fan","participantName":"Alex","unreadCount":2,"lastMessage":"Hi"}`
-	f := mockAccount(t, "instagram",
-		exchange{request: "GET /v2/conversations?accountId=dest&include=unreadCount&limit=10", status: 200, body: `{"data":[` + thread + `],"pagination":{"hasMore":true,"nextCursor":"older"}}`},
-		exchange{request: "GET /v2/conversations/thread/messages?limit=100&sort=sent-desc", status: 200, body: `{"data":[{"id":"m1","accountId":"dest","platform":"instagram","conversationId":"thread","direction":"incoming","message":"Hi","createdAt":"2026-12-10T12:00:00Z","attachments":[{"type":"image","url":"https://example.test/private"}]}],"pagination":{"hasMore":false}}`},
-		exchange{request: "GET /v2/conversations/thread", status: 200, body: strings.Replace(thread, "dest", "another", 1)},
-		exchange{request: "GET /v2/conversations/thread", status: 200, body: thread},
-		exchange{request: "POST /v2/messages", status: 200, check: expectWrite(t, `{"conversationId":"thread","message":"Hello"}`), body: `{"conversationId":"thread","messageId":"m2"}`},
-	)
-	page, err := f.FetchMessages(ctx, "", platform.FetchMessagesRequest{AccountID: "user", Limit: 100})
-	require.NoError(t, err)
-	require.Equal(t, "older", page.NextCursor)
-	require.Len(t, page.Conversations, 1)
-	c := page.Conversations[0]
-	require.Equal(t, time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC), c.ReplyWindowExpiresAt)
-	require.Equal(t, "inbound", c.Messages[0].Direction)
-	require.Empty(t, c.Messages[0].Attachments[0].URL)
-	input := platform.SendMessageRequest{AccountID: "user", RemoteConversationID: c.ID, CounterpartRemoteID: "fan", Body: "Hello"}
-	_, err = f.SendMessage(ctx, "", input)
-	require.ErrorIs(t, err, ErrForbidden)
-	result, err := f.SendMessage(ctx, "", input)
-	require.NoError(t, err)
-	require.Equal(t, "m2", result.RemoteMessageID)
 }
 
 func TestReviewReplyIsBoundToLocation(t *testing.T) {
@@ -190,23 +158,6 @@ func TestGoogleBusinessLocationInsights(t *testing.T) {
 	}
 }
 
-func TestSnapshotForwardsDeletionsWithoutRepeatingOldPreview(t *testing.T) {
-	f := mockAccount(t, "instagram",
-		exchange{request: "GET /v2/conversations?accountId=dest&include=unreadCount&limit=10", status: 200, body: `{"data":[{"accountId":"dest","platform":"instagram","id":"thread","lastMessage":"gone"}],"pagination":{"hasMore":false}}`},
-		exchange{request: "GET /v2/conversations/thread/messages?limit=100&sort=sent-desc", status: 200, body: `{"data":[
- {"id":"m3","accountId":"dest","platform":"instagram","conversationId":"thread","isDeleted":true},
- {"id":"m2","accountId":"dest","platform":"instagram","conversationId":"thread","contentNotRetained":true},
- {"id":"m1","accountId":"dest","platform":"instagram","conversationId":"thread","direction":"incoming","message":"hi","createdAt":"2026-12-10T12:00:00Z"}],"pagination":{"hasMore":false}}`})
-	page, err := f.FetchMessages(t.Context(), "", platform.FetchMessagesRequest{AccountID: "user", Limit: 100})
-	require.NoError(t, err)
-	require.Equal(t, []platform.DeletedProviderMessage{{ConversationID: "thread", MessageID: "m3"}, {ConversationID: "thread", MessageID: "m2"}}, page.DeletedMessages)
-	require.Len(t, page.Conversations, 1)
-	thread := page.Conversations[0]
-	require.Len(t, thread.Messages, 1)
-	require.Equal(t, "hi", thread.Messages[0].Body)
-	require.NotContains(t, thread.LastMessagePreview, "gone")
-}
-
 func TestReviewWriteDistinguishesDenialFromAmbiguousTimeout(t *testing.T) {
 	ctx := platform.WithWriteKey(t.Context(), "pw_stable")
 	f := mockAccount(t, "googlebusiness",
@@ -220,84 +171,4 @@ func TestReviewWriteDistinguishesDenialFromAmbiguousTimeout(t *testing.T) {
 	err = f.DeleteReviewReply(ctx, "", "user", "dest:123")
 	require.ErrorIs(t, err, errRequest)
 	require.NotErrorAs(t, err, &failure)
-}
-
-func TestFailedConversationAccountIsNotAnEmptyInbox(t *testing.T) {
-	f := mockAccount(t, "instagram", exchange{request: "GET /v2/conversations?accountId=dest&include=unreadCount&limit=10", status: 200, body: `{"data":[],"pagination":{"hasMore":false},"meta":{"accountsQueried":1,"accountsFailed":1,"failedAccounts":[{"accountId":"dest"}]}}`})
-	page, err := f.FetchMessages(t.Context(), "", platform.FetchMessagesRequest{AccountID: "user", Limit: 100})
-	require.Error(t, err)
-	require.Empty(t, page)
-}
-
-func TestInboxChangesResumeEveryPageBeforeAdvancingTime(t *testing.T) {
-	ctx := t.Context()
-	feed, ok := mockAccount(t, "instagram").ForAccount().(platform.IncrementalMessagingAdapter)
-	require.True(t, ok)
-	input := platform.FetchMessageEventsRequest{AccountID: "user", Limit: 20}
-	head, err := feed.FetchMessageEvents(ctx, "", input)
-	require.NoError(t, err)
-	require.True(t, head.Bootstrap)
-	_, err = time.Parse(time.RFC3339Nano, head.NextCursor)
-	require.NoError(t, err)
-	query := "include=unreadCount&limit=10&updatedSince=" + url.QueryEscape(head.NextCursor)
-	const next = "2026-12-11T22:56:40Z"
-	adapter := mockAccount(t, "instagram",
-		exchange{request: "GET /v2/conversations?accountId=dest&" + query, status: 200, body: `{"data":[],"pagination":{"hasMore":true,"nextCursor":"page/2"},"sync":{"nextUpdatedSince":null}}`},
-		exchange{request: "GET /v2/conversations?accountId=dest&cursor=page%2F2&" + query, status: 200, body: `{"data":[{"accountId":"dest","platform":"instagram","id":"thread"}],"pagination":{"hasMore":false},"sync":{"nextUpdatedSince":"` + next + `"}}`},
-		exchange{request: "GET /v2/conversations/thread/messages?limit=100&sort=sent-desc", status: 200, body: `{"data":[{"id":"gone","accountId":"dest","platform":"instagram","conversationId":"thread","isDeleted":true}],"pagination":{"hasMore":false}}`},
-		exchange{request: "GET /v2/conversations?accountId=dest&include=unreadCount&limit=10&updatedSince=" + url.QueryEscape(next), status: 200, body: `{"data":[],"pagination":{"hasMore":false},"sync":{"nextUpdatedSince":null}}`})
-	feed = adapter.ForAccount().(platform.IncrementalMessagingAdapter)
-	input.Cursor = head.NextCursor
-	first, err := feed.FetchMessageEvents(ctx, "", input)
-	require.NoError(t, err)
-	require.True(t, first.HasMore)
-	input.Cursor = first.NextCursor
-	second, err := feed.FetchMessageEvents(ctx, "", input)
-	require.NoError(t, err)
-	require.False(t, second.HasMore)
-	require.Equal(t, next, second.NextCursor)
-	require.Equal(t, []platform.DeletedProviderMessage{{ConversationID: "thread", MessageID: "gone"}}, second.DeletedMessages)
-	input.Cursor = second.NextCursor
-	invalid, err := feed.FetchMessageEvents(ctx, "", input)
-	require.Error(t, err)
-	require.Empty(t, invalid)
-}
-
-func TestConversationHistoryContinuesBeforeAdvancingInbox(t *testing.T) {
-	const thread = `{"data":[{"accountId":"dest","platform":"instagram","id":"thread"}],"pagination":{"hasMore":false},"sync":{"nextUpdatedSince":"2026-12-10T12:15:00Z"}}`
-	const newest = `{"data":[{"id":"out","accountId":"dest","platform":"instagram","conversationId":"thread","direction":"outgoing","message":"OK"}],"pagination":{"hasMore":true,"nextCursor":"older/2"}}`
-	const older = `{"data":[{"id":"in","accountId":"dest","platform":"instagram","conversationId":"thread","direction":"incoming","message":"Hi","createdAt":"2026-12-10T12:12:00Z"},{"id":"gone","accountId":"dest","platform":"instagram","conversationId":"thread","isDeleted":true}],"pagination":{"hasMore":false}}`
-	input := platform.FetchMessageEventsRequest{AccountID: "user", Limit: 10, Cursor: "2026-12-10T12:00:00Z"}
-	for _, status := range []int{200, 500} {
-		f := mockAccount(t, "instagram",
-			exchange{request: "GET /v2/conversations?accountId=dest&include=unreadCount&limit=10&updatedSince=" + url.QueryEscape(input.Cursor), status: 200, body: thread},
-			exchange{request: "GET /v2/conversations/thread/messages?limit=100&sort=sent-desc", status: 200, body: newest},
-			exchange{request: "GET /v2/conversations/thread/messages?cursor=older%2F2&limit=100&sort=sent-desc", status: status, body: older})
-		page, err := f.FetchMessageEvents(t.Context(), "", input)
-		if status == 500 {
-			require.Error(t, err)
-			require.Empty(t, page)
-			continue
-		}
-		require.NoError(t, err)
-		require.Equal(t, "2026-12-10T12:15:00Z", page.NextCursor)
-		require.Len(t, page.Conversations, 1)
-		require.Len(t, page.Conversations[0].Messages, 2)
-		require.Equal(t, "out", page.Conversations[0].LastRemoteMessageID)
-		require.Equal(t, time.Date(2026, 12, 11, 12, 12, 0, 0, time.UTC), page.Conversations[0].ReplyWindowExpiresAt)
-		require.Equal(t, []platform.DeletedProviderMessage{{ConversationID: "thread", MessageID: "gone"}}, page.DeletedMessages)
-	}
-}
-
-func TestFirstSyncFindsReplyWindowBeyondNewestPage(t *testing.T) {
-	now := time.Now().UTC().Truncate(time.Second)
-	inbound := now.Add(-time.Hour)
-	f := mockAccount(t, "instagram",
-		exchange{request: "GET /v2/conversations?accountId=dest&include=unreadCount&limit=10", status: 200, body: `{"data":[{"accountId":"dest","platform":"instagram","id":"thread"}],"pagination":{"hasMore":false}}`},
-		exchange{request: "GET /v2/conversations/thread/messages?limit=100&sort=sent-desc", status: 200, body: `{"data":[{"id":"out","accountId":"dest","platform":"instagram","conversationId":"thread","direction":"outgoing","createdAt":"` + now.Format(time.RFC3339) + `"}],"pagination":{"hasMore":true,"nextCursor":"older"}}`},
-		exchange{request: "GET /v2/conversations/thread/messages?cursor=older&limit=100&sort=sent-desc", status: 200, body: `{"data":[{"id":"in","accountId":"dest","platform":"instagram","conversationId":"thread","direction":"incoming","createdAt":"` + inbound.Format(time.RFC3339) + `"}],"pagination":{"hasMore":true,"nextCursor":"earlier"}}`})
-	page, err := f.FetchMessages(t.Context(), "", platform.FetchMessagesRequest{AccountID: "user", Limit: 10})
-	require.NoError(t, err)
-	require.Len(t, page.Conversations, 1)
-	require.Equal(t, inbound.Add(24*time.Hour), page.Conversations[0].ReplyWindowExpiresAt)
 }

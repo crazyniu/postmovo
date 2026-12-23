@@ -72,3 +72,10 @@ export function formatShortcut(binding: string, platform?: string): string {
 	const text = [...parts, key.toUpperCase()].join(isApplePlatform(platform) ? '' : '+');
 	return `\u2066${text}\u2069`;
 }
+
+/** Cmd+Enter on macOS and Ctrl+Enter elsewhere submits a reply. */
+export function isSubmitShortcut(
+	event: Pick<KeyboardEvent, 'key' | 'metaKey' | 'ctrlKey' | 'isComposing'>
+): boolean {
+	return event.key === 'Enter' && (event.metaKey || event.ctrlKey) && !event.isComposing;
+}

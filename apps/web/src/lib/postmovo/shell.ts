@@ -79,15 +79,12 @@ export type OptionalArea = {
 // Areas with a page of their own, in sidebar order. The other admin-only
 // features live inside settings or the composer.
 const optionalAreaPages: OptionalArea[] = [
-	{ id: 'automations', href: '/workflows', icon: 'repeat', label: () => m.nav_automations() },
-	{ id: 'messages', href: '/inbox/messages', icon: 'mail', label: () => m.common_messages() },
 	{
 		id: 'links',
 		href: '/analytics/links',
 		icon: 'link',
 		label: () => m.compose_ai_context_links()
 	},
-	{ id: 'grow', href: '/grow', icon: 'growth', label: () => m.account_setup_feature_grow_label() },
 	{
 		id: 'media_library',
 		href: '/media',
@@ -134,9 +131,6 @@ export function suggestedChannelPlatforms(
 
 // Routes of each area OPENPOST_ADMIN_ONLY_FEATURES can hide, matched by prefix.
 const hiddenAreaRoutes = new Map<string, readonly string[]>([
-	['automations', ['/workflows', '/automations']],
-	['messages', ['/inbox/messages']],
-	['grow', ['/grow']],
 	['links', ['/analytics/links']],
 	['media_library', ['/media']]
 ]);
@@ -169,6 +163,9 @@ const removedRoutes = new Map<string, string>([
 	['/templates', '/publications'],
 	['/prompts', '/publications'],
 	['/voice-profiles', '/publications'],
+	['/workflows', '/publications'],
+	['/automations', '/publications'],
+	['/grow', '/publications'],
 	['/themes', '/settings?tab=preferences']
 ]);
 export function removedRoutePath(pathname: string, search = ''): string | null {
@@ -181,7 +178,6 @@ export function removedRoutePath(pathname: string, search = ''): string | null {
 }
 // The phone's More menu, as the sidebar: no entry of a hidden area.
 const moreMenuAreas = new Map<string, string>([
-	['workflows', 'automations'],
 	['links', 'links'],
 	['media', 'media_library']
 ]);

@@ -48,7 +48,6 @@ const everythingButReview = [
 	'links',
 	'ideate',
 	'media',
-	'workflows',
 	'accounts',
 	'settings'
 ];
@@ -101,15 +100,11 @@ describe('review-only approver access', () => {
 			['/', null],
 			['/calendar', null],
 			['/community', null],
-			['/inbox/messages', null],
-			['/grow', null],
 			['/insights', null],
 			['/analytics/links', null],
 			['/analytics/links/clicks', null],
 			['/create', null],
 			['/media', null],
-			['/workflows', null],
-			['/workflows/reposts', null],
 			['/settings', null],
 			['/settings', 'general'],
 			['/settings', 'members'],

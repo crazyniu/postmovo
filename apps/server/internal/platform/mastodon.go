@@ -86,11 +86,3 @@ func (m *MastodonAdapter) Publish(ctx context.Context, accessToken, _ string, re
 	}
 	return result, nil
 }
-
-func (m *MastodonAdapter) Repost(ctx context.Context, accessToken, _ string, req RepostRequest) (RepostResult, error) {
-	return compatRepost(ctx, m.compat.instanceURL, accessToken, req, "mastodon")
-}
-
-func (m *MastodonAdapter) Unrepost(ctx context.Context, accessToken, _ string, req UnrepostRequest) error {
-	return compatUnrepost(ctx, m.compat.instanceURL, accessToken, req, "mastodon")
-}

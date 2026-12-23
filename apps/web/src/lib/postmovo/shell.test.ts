@@ -11,12 +11,7 @@ import {
 
 describe('PostMovo sidebar areas', () => {
 	it('lists only the released areas', () => {
-		expect(releasedAreas(['grow', 'sso']).map((area) => area.href)).toEqual([
-			'/workflows',
-			'/inbox/messages',
-			'/analytics/links',
-			'/media'
-		]);
+		expect(releasedAreas(['sso']).map((area) => area.href)).toEqual(['/analytics/links', '/media']);
 	});
 
 	it('suggests networks the workspace has not connected', () => {
@@ -35,8 +30,8 @@ describe('PostMovo sidebar areas', () => {
 	});
 
 	it('recognises pages of hidden areas only', () => {
-		expect(isHiddenAreaRoute('/inbox/messages', ['messages'])).toBe(true);
-		expect(isHiddenAreaRoute('/inbox/notifications', ['messages'])).toBe(false);
+		expect(isHiddenAreaRoute('/analytics/links/clicks', ['links'])).toBe(true);
+		expect(isHiddenAreaRoute('/analytics', ['links'])).toBe(false);
 		expect(isHiddenAreaRoute('/mediakit', ['media_library'])).toBe(false);
 		expect(isHiddenAreaRoute('/media', [])).toBe(false);
 	});
@@ -48,6 +43,9 @@ describe('PostMovo sidebar areas', () => {
 		expect(removedRoutePath('/record')).toBe('/publications');
 		expect(removedRoutePath('/recordings')).toBeNull();
 		expect(removedRoutePath('/prompts')).toBe('/publications');
+		expect(removedRoutePath('/workflows/reposts')).toBe('/publications');
+		expect(removedRoutePath('/automations')).toBe('/publications');
+		expect(removedRoutePath('/grow')).toBe('/publications');
 		expect(removedRoutePath('/themes')).toBe('/settings?tab=preferences');
 		expect(removedRoutePath('/themes/custom')).toBe('/settings?tab=preferences');
 	});
@@ -69,9 +67,9 @@ describe('PostMovo sidebar areas', () => {
 
 describe("the phone's More menu", () => {
 	it('keeps hidden areas out and shows the rest', () => {
-		expect(moreMenuShown('workflows', ['automations'])).toBe(false);
-		expect(moreMenuShown('media', ['automations'])).toBe(true);
-		expect(moreMenuShown('settings', ['automations'])).toBe(true);
+		expect(moreMenuShown('links', ['links'])).toBe(false);
+		expect(moreMenuShown('media', ['links'])).toBe(true);
+		expect(moreMenuShown('settings', ['links'])).toBe(true);
 	});
 });
 

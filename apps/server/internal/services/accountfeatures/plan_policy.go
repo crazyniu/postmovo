@@ -25,14 +25,10 @@ func (p *EntitlementPlanPolicy) Allowed(ctx context.Context, workspaceID, featur
 	feature = strings.TrimSpace(feature)
 	var key entitlements.LimitKey
 	switch feature {
-	case FeatureMessaging:
-		key = entitlements.LimitFeatureMessaging
 	case FeatureEngagement:
 		key = entitlements.LimitFeatureEngagement
 	case FeatureAnalytics:
 		key = entitlements.LimitFeatureAnalytics
-	case FeatureGrow:
-		key = entitlements.LimitFeatureGrow
 	default:
 		return false, "unknown feature"
 	}

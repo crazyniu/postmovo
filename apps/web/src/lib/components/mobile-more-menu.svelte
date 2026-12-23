@@ -24,7 +24,7 @@
 	const destinations = $derived(
 		primaryNavigation.filter(
 			(item) =>
-				['links', 'ideate', 'media', 'workflows', 'accounts', 'settings'].includes(item.id) &&
+				['links', 'ideate', 'media', 'accounts', 'settings'].includes(item.id) &&
 				isNavigationItemAvailable(item, workspaceCtx.currentWorkspace)
 		)
 	);
@@ -39,8 +39,6 @@
 				return 'idea';
 			case 'media':
 				return 'media';
-			case 'workflows':
-				return 'repeat';
 			case 'accounts':
 				return 'plugin';
 			default:
@@ -56,8 +54,6 @@
 				return m.common_create();
 			case 'media':
 				return m.postmovo_admin_media_library();
-			case 'workflows':
-				return m.nav_automations();
 			case 'accounts':
 				return m.postmovo_sidebar_channels();
 			default:

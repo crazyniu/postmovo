@@ -4,7 +4,7 @@
 
 	/**
 	 * One select-all header for account pickers whose contract supports
-	 * all/subset/none (e.g. the composer destination list, repost targets).
+	 * all/subset/none (e.g. the composer destination list).
 	 * Pickers where an empty list means "any" keep their own any-source
 	 * checkbox; they adopt the row only.
 	 */

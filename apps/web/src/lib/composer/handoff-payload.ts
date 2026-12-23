@@ -1,6 +1,5 @@
 import { readSharedPoll } from '#lib/components/compose/polls.ts';
 import { readTrackedLinks } from '#lib/components/compose/tracked-links.ts';
-import type { components } from '#lib/api/types.js';
 import type { HandoffJSONValue } from '#lib/editor-handoff.ts';
 import type { PostItem, VariantPost } from '#lib/components/compose/draft-utils.ts';
 import type { ComposerSettings, ComposerSettingValue } from '#lib/components/compose/modes.ts';
@@ -34,7 +33,6 @@ export interface ComposerHandoffPayload {
 	selected_date?: string;
 	selected_time: string | null;
 	random_delay_override: string;
-	repost_override: components['schemas']['Override'];
 	revision: number;
 }
 
@@ -203,76 +201,6 @@ function numberEntries(value: HandoffJSONValue | undefined): Array<[string, numb
 	return entries;
 }
 
-function repostRule(
-	value: HandoffJSONValue | undefined
-): components['schemas']['Rule'] | undefined {
-	const fields = valueFields(value);
-	const delaySeconds = numberValue(fields.get('delay_seconds'));
-	const evaluationWindowSeconds = numberValue(fields.get('evaluation_window_seconds'));
-	const minComments = numberValue(fields.get('min_comments'));
-	const minLikes = numberValue(fields.get('min_likes'));
-	const minReposts = numberValue(fields.get('min_reposts'));
-	const minViews = numberValue(fields.get('min_views'));
-	const plateauChecks = numberValue(fields.get('plateau_checks'));
-	const requirePlateau = booleanValue(fields.get('require_plateau'));
-	const thresholdMode = stringValue(fields.get('threshold_mode'));
-	const stages = repostStages(fields.get('stages'));
-	if (
-		delaySeconds === undefined ||
-		evaluationWindowSeconds === undefined ||
-		minComments === undefined ||
-		minLikes === undefined ||
-		minReposts === undefined ||
-		minViews === undefined ||
-		plateauChecks === undefined ||
-		requirePlateau === undefined ||
-		(thresholdMode !== 'all' && thresholdMode !== 'any') ||
-		(fields.has('stages') && !stages)
-	) {
-		return undefined;
-	}
-	const rule: components['schemas']['Rule'] = {
-		delay_seconds: delaySeconds,
-		evaluation_window_seconds: evaluationWindowSeconds,
-		min_comments: minComments,
-		min_likes: minLikes,
-		min_reposts: minReposts,
-		min_views: minViews,
-		plateau_checks: plateauChecks,
-		require_plateau: requirePlateau,
-		threshold_mode: thresholdMode
-	};
-	if (stages) rule.stages = stages;
-	return rule;
-}
-
-function repostStages(
-	value: HandoffJSONValue | undefined
-): components['schemas']['Stage'][] | undefined {
-	if (!Array.isArray(value)) return undefined;
-	const stages: components['schemas']['Stage'][] = [];
-	for (const entry of value) {
-		const fields = valueFields(entry);
-		const delaySeconds = numberValue(fields.get('delay_seconds'));
-		const unrepostPrevious = booleanValue(fields.get('unrepost_previous'));
-		if (delaySeconds === undefined || unrepostPrevious === undefined) return undefined;
-		stages.push({ delay_seconds: delaySeconds, unrepost_previous: unrepostPrevious });
-	}
-	return stages;
-}
-
-function repostOverride(value: HandoffJSONValue | undefined): components['schemas']['Override'] {
-	const fields = valueFields(value);
-	const mode = stringValue(fields.get('mode'));
-	if (mode !== 'off' && mode !== 'custom') return { mode: 'inherit' };
-	const override: components['schemas']['Override'] = { mode };
-	const targets = stringArray(fields.get('target_account_ids'));
-	if (targets) override.target_account_ids = targets;
-	const rule = repostRule(fields.get('rule'));
-	if (rule) override.rule = rule;
-	return override;
-}
-
 export function parseComposerHandoffPayload(
 	value: HandoffJSONValue
 ): ComposerHandoffPayload | null {
@@ -328,7 +256,6 @@ export function parseComposerHandoffPayload(
 		media_sizes: numberEntries(fields.get('media_sizes')),
 		selected_time: selectedTime,
 		random_delay_override: randomDelayOverride,
-		repost_override: repostOverride(fields.get('repost_override')),
 		revision
 	};
 	if (fields.has('cover_target')) {

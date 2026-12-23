@@ -33,7 +33,7 @@ type DismissCommentTriageInput struct {
 	}
 }
 
-func (h *EngagementMessagingHandler) registerCommentTriage(api huma.API) {
+func (h *EngagementHandler) registerCommentTriage(api huma.API) {
 	auth := huma.Middlewares{middleware.AuthMiddleware(api, h.auth)}
 	huma.Register(api, huma.Operation{
 		OperationID: "get-comment-triage", Method: http.MethodGet, Path: "/engagement/triage",

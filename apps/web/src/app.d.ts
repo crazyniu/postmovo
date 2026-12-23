@@ -8,9 +8,7 @@ declare global {
 		// interface Error {}
 		// interface Locals {}
 		// interface PageData {}
-		interface PageState {
-			workflowApprovalLink?: string;
-		}
+		// interface PageState {}
 		// interface Platform {}
 	}
 }

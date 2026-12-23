@@ -93,7 +93,7 @@ func TestOptionalProducerRechecksMuteWhenCreateReplaceOrEndRacesIt(t *testing.T)
 			service := NewService(db, Options{EmailDelivery: &recordingNotificationSender{}})
 			now := time.Date(2026, 8, 14, 12, 0, 0, 0, time.UTC)
 			service.now = func() time.Time { return now }
-			_, err := service.UpdatePreferenceSettings(t.Context(), MuteActor{UserID: "user-1"}, PreferenceUpdate{Preferences: Preferences{TypeNewMessage: {InApp: true, EmailFrequency: EmailFrequencyImmediate}}, DigestTime: "09:00", DigestTimezone: "UTC"})
+			_, err := service.UpdatePreferenceSettings(t.Context(), MuteActor{UserID: "user-1"}, PreferenceUpdate{Preferences: Preferences{TypeNewEngagement: {InApp: true, EmailFrequency: EmailFrequencyImmediate}}, DigestTime: "09:00", DigestTimezone: "UTC"})
 			require.NoError(t, err)
 			var mute Mute
 			if action != "create" {
@@ -104,7 +104,7 @@ func TestOptionalProducerRechecksMuteWhenCreateReplaceOrEndRacesIt(t *testing.T)
 			service.beforeOptionalMuteCheck = func() { close(paused); <-resume }
 			result := make(chan error, 1)
 			go func() {
-				result <- service.createWithDB(t.Context(), db, createInput{UserID: "user-1", WorkspaceID: "workspace-1", Type: TypeNewMessage, Title: action, DedupKey: "race:" + action})
+				result <- service.createWithDB(t.Context(), db, createInput{UserID: "user-1", WorkspaceID: "workspace-1", Type: TypeNewEngagement, Title: action, DedupKey: "race:" + action})
 			}()
 			<-paused
 			switch action {

@@ -32,17 +32,6 @@ type adminOnlyRoute struct {
 }
 
 var adminOnlyRoutes = []adminOnlyRoute{
-	{feature: "automations", path: "/workflows"},
-	{feature: "automations", path: "/workflow-connections"},
-	{feature: "automations", path: "/workflow-runs"},
-	{feature: "automations", path: "/workflow-run-summaries"},
-	{feature: "automations", path: "/workflow-sources"},
-	{feature: "automations", path: "/repost-automation"},
-	{feature: "automations", path: "/repost-account-grants"},
-	{feature: "messages", path: "/messages"},
-	{feature: "messages", path: "/accounts/x/messaging"},
-	{feature: "messages", path: "/accounts/{}/messaging"},
-	{feature: "grow", path: "/growth"},
 	{feature: "links", path: "/workspaces/{}/links"},
 	{feature: "creative_tools", path: "/memes"},
 	{feature: "stock_media", path: "/stock-media"},

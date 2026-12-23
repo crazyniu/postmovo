@@ -9,7 +9,8 @@
 	import { getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { showToast } from '#lib/toast.ts';
-	import { formatSmallestUnit, invoicesQueryOptions, invoiceURL, openLink } from './checkout.ts';
+	import { moneyFromSmallestUnit } from './billing.ts';
+	import { invoicesQueryOptions, invoiceURL, openLink } from './checkout.ts';
 
 	// A subscription that has ended keeps its invoices.
 	let { workspaceId, available }: { workspaceId: string; available: boolean } = $props();
@@ -59,7 +60,7 @@
 							>{/if}
 					</p>
 				</div>
-				<span class="tabular-nums">{formatSmallestUnit(invoice.total, invoice.currency)}</span>
+				<span class="tabular-nums">{moneyFromSmallestUnit(invoice.total, invoice.currency)}</span>
 				<Button
 					variant="ghost"
 					size="icon"

@@ -50,14 +50,9 @@ type Service struct {
 	usage                        *usage.Service
 	quota                        entitlements.Service
 	notifications                *notifications.Service
-	reposts                      RepostScheduler
 	readiness                    *providerreadiness.Service
 	telemetry                    telemetry.Recorder
 	userResolutions              *provideruserresolutions.Service
-}
-
-type RepostScheduler interface {
-	ScheduleForRendition(ctx context.Context, renditionID string) error
 }
 
 func NewService(db *bun.DB, tm *tokenmanager.TokenManager) *Service {
@@ -105,10 +100,6 @@ func (s *Service) SetEntitlement(entitlement entitlements.Service) {
 
 func (s *Service) SetNotificationService(service *notifications.Service) {
 	s.notifications = service
-}
-
-func (s *Service) SetRepostScheduler(service RepostScheduler) {
-	s.reposts = service
 }
 
 func (s *Service) SetProviderReadiness(service *providerreadiness.Service) {
@@ -537,15 +528,6 @@ func (s *Service) captureRenditionEvent(
 		Properties:  properties,
 	}); err != nil {
 		log.Printf("[Publisher] failed to enqueue rendition telemetry: %v", err)
-	}
-}
-
-func (s *Service) scheduleReposts(ctx context.Context, renditionID string) {
-	if s.reposts == nil {
-		return
-	}
-	if err := s.reposts.ScheduleForRendition(ctx, renditionID); err != nil {
-		log.Printf("[Publisher] failed to schedule repost automation for rendition %s: %v", renditionID, err)
 	}
 }
 

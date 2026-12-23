@@ -82,7 +82,6 @@ func ChangedAuthoredDomains(before, after PublicationResponse) []string {
 	add("media", !reflect.DeepEqual(left.media, right.media))
 	add("settings", !reflect.DeepEqual(left.settings, right.settings))
 	add("schedule", !reflect.DeepEqual(left.schedule, right.schedule))
-	add("repost automation", !reflect.DeepEqual(before.RepostOverride, after.RepostOverride))
 	sort.Strings(domains)
 	return domains
 }

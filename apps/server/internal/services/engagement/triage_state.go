@@ -51,7 +51,7 @@ func (s *Service) SetTriageEnabled(ctx context.Context, actor Actor, workspaceID
 			return err
 		}
 		if n, err := res.RowsAffected(); err == nil && n > 0 {
-			return inboxchanges.Append(ctx, tx, workspaceID, inboxchanges.Change{Kind: "engagement"})
+			return inboxchanges.Append(ctx, tx, workspaceID, inboxchanges.Change{})
 		}
 		return nil
 	})

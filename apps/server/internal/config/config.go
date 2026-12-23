@@ -64,8 +64,6 @@ type Config struct {
 	CORSOrigins                              []string
 	TrustedProxyCIDRs                        []string
 	AllowedPrivateCIDRs                      []string
-	WorkflowsAIEnabled                       bool
-	WorkflowsAIMonthlyCalls                  int64
 	WebAuthnRPID                             string
 	LegalAcceptanceRequired                  bool
 	TermsURL                                 string
@@ -459,8 +457,6 @@ func finalizeLoadedConfig(cfg *Config, encryptionKeyIDErr error) {
 			cfg.AllowedPrivateCIDRs = append(cfg.AllowedPrivateCIDRs, cidr)
 		}
 	}
-	cfg.WorkflowsAIEnabled = getEnvBoolWithAliases(true, "OPENPOST_WORKFLOWS_AI_ENABLED")
-	cfg.WorkflowsAIMonthlyCalls = getEnvInt64("OPENPOST_WORKFLOWS_AI_MONTHLY_CALL_LIMIT", 1000)
 	cfg.CORSOrigins = buildCORSOrigins(
 		cfg.FrontendURL,
 		getEnvWithFallbacks("OPENPOST_EXTRA_CORS_ORIGINS", "", "OPENPOST_CORS_EXTRA_ORIGINS"),
@@ -1188,9 +1184,6 @@ func (c *Config) validateSecurityRuntime() error {
 	}
 	if _, err := c.AllowedPrivateNetworks(); err != nil {
 		return err
-	}
-	if c.WorkflowsAIMonthlyCalls < 0 {
-		return fmt.Errorf("OPENPOST_WORKFLOWS_AI_MONTHLY_CALL_LIMIT must be >= 0")
 	}
 	return nil
 }

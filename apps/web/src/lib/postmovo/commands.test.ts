@@ -6,8 +6,8 @@ const item = (id: string) => ({ id, label: id, run: () => {} });
 describe('postmovoCommandItems', () => {
 	it('drops the commands of hidden areas', () => {
 		const items = postmovoCommandItems(
-			[item('nav:posts'), item('nav:inbox'), item('create:workflow')],
-			['automations']
+			[item('nav:posts'), item('nav:links'), item('nav:inbox')],
+			['links']
 		);
 		expect(items.map((entry) => entry.id)).toEqual(['nav:posts', 'nav:inbox']);
 	});

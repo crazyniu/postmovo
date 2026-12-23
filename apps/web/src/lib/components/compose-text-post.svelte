@@ -267,10 +267,7 @@
 	import ComposerSettingsSheet from './compose/composer-settings-sheet.svelte';
 	import PublicationReviewControl from './publication-review-control.svelte';
 	import ApprovalBanner from '#lib/postmovo/composer/approval-banner.svelte';
-	import {
-		createApprovalAvailability,
-		createRepostRulesVisibility
-	} from '#lib/postmovo/composer/approval.svelte.ts';
+	import { createApprovalAvailability } from '#lib/postmovo/composer/approval.svelte.ts';
 	import * as Sheet from '@openpost/ui/components/sheet';
 	import WorkspaceSwitchDialog from './compose/workspace-switch-dialog.svelte';
 	import { ComposerDestinationAction } from './compose/destination-action.svelte';
@@ -674,7 +671,6 @@
 	let showScheduleDialog = $state(false);
 	let scheduleInputError = $state('');
 	let randomDelayOverride = $state<string>('default');
-	let repostOverride = $state<components['schemas']['Override']>({ mode: 'inherit' });
 
 	const ai = new ComposerAIBuilder(composer);
 	let appliedRepurposeHandoffID = '';
@@ -1474,7 +1470,6 @@
 			scheduledDate: selectedDate?.toString() ?? null,
 			selectedTime,
 			randomDelayOverride,
-			repostOverride,
 			selectedWorkspaceId
 		});
 	}
@@ -2344,7 +2339,6 @@
 		publicationId = hydrated.publicationId;
 		revision = hydrated.revision;
 		reviewState = hydrated.reviewState;
-		repostOverride = hydrated.repostOverride;
 		ai.aiAppliedStrategies = hydrated.aiAppliedStrategies;
 		ai.aiAttachmentRequirements = hydrated.aiAttachmentRequirements;
 		selectedSocialSetId = hydrated.selectedSocialSetId;
@@ -2499,7 +2493,6 @@
 			selected_date: selectedDate?.toString(),
 			selected_time: selectedTime,
 			random_delay_override: randomDelayOverride,
-			repost_override: $state.snapshot(repostOverride),
 			revision
 		};
 		return payload;
@@ -2560,7 +2553,6 @@
 		}
 		selectedTime = payload.selected_time ?? null;
 		randomDelayOverride = payload.random_delay_override ?? 'default';
-		repostOverride = structuredClone(payload.repost_override ?? { mode: 'inherit' });
 		await loadAccounts(selectedWorkspaceId, selectedAccountIds);
 		await capabilityResolver.resolveCapabilities();
 		lastSavedSnapshot = getSaveSnapshot();
@@ -2625,7 +2617,6 @@
 		selectedDate = undefined;
 		selectedTime = null;
 		randomDelayOverride = 'default';
-		repostOverride = { mode: 'inherit' };
 		if (workspaces.length > 0) {
 			selectedWorkspaceId = workspaceCtx.currentWorkspace?.id ?? workspaces[0].id;
 			await ensureComposerWorkspace(selectedWorkspaceId);
@@ -3476,10 +3467,7 @@
 			const canonicalID = startingPublicationId || `publication-draft:${posts[0].key}`;
 			const canonical = publicationPayload(canonicalID);
 			const { workspace_id: _workspaceID, ...canonicalDraft } = canonical;
-			const publication: PublicationDraft = {
-				...canonicalDraft,
-				repost_override: $state.snapshot(repostOverride)
-			};
+			const publication: PublicationDraft = { ...canonicalDraft };
 			if (proposedSchedule) publication.scheduled_at = proposedSchedule;
 			if (proposedSchedule && randomDelayOverride !== 'default') {
 				publication.random_delay_minutes = effectiveRandomDelayMinutes;
@@ -4583,11 +4571,8 @@
 		clientReviewRequested = true;
 	}
 	const approval = createApprovalAvailability(() => selectedWorkspaceId);
-	const repostRules = createRepostRulesVisibility();
 	// PostMovo fork: an unsaved post may have nothing to set.
-	const hasPostSettings = $derived(
-		Boolean(onOpenVersionHistory || onCopyAsDraft || repostRules.shown)
-	);
+	const hasPostSettings = $derived(Boolean(onOpenVersionHistory || onCopyAsDraft));
 
 	// The next free queue slot, shown on the primary action before anyone presses it.
 	// A failed read keeps the generic label; pressing the primary reports the failure.
@@ -6797,13 +6782,6 @@
 
 <ComposerSettingsSheet
 	bind:open={composerSettingsOpen}
-	workspaceId={selectedWorkspaceId}
-	sourcePlatforms={[
-		...new Set(selectedAccounts.map((account) => getPlatformKey(account.platform)))
-	]}
-	bind:repostOverride
-	busy={isSaving || isSubmitting}
-	onRepostChange={scheduleAutoSave}
 	{onOpenVersionHistory}
 	{onCopyAsDraft}
 	{copyingDraft}

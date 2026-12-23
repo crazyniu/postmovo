@@ -9,20 +9,6 @@ export interface TelemetryEventMap {
     format: string;
     error_kind: string;
   };
-
-  "growth opened": { platform_count: number };
-  "growth recommendation shown": {
-    platform: string;
-    rank_bucket: string;
-    mutual_count_bucket: string;
-    follows_viewer: boolean;
-  };
-  "growth profile opened": {
-    platform: string;
-    rank_bucket: string;
-    mutual_count_bucket: string;
-    follows_viewer: boolean;
-  };
   "signup started": Record<string, never>;
   /** A new account sees its first page. The server owns `signup completed`. */
   "welcome opened": Record<string, never>;
@@ -76,14 +62,6 @@ export type TelemetryEventName = keyof TelemetryEventMap;
 export const eventPropertyAllowlists: Record<TelemetryEventName, readonly string[]> = {
   "marketing cta clicked": ["action", "placement", "target"],
   "video export failed": ["editor", "format", "error_kind"],
-  "growth opened": ["platform_count"],
-  "growth recommendation shown": [
-    "platform",
-    "rank_bucket",
-    "mutual_count_bucket",
-    "follows_viewer",
-  ],
-  "growth profile opened": ["platform", "rank_bucket", "mutual_count_bucket", "follows_viewer"],
   "signup started": [],
   "welcome opened": [],
   "publication publish requested": ["account_count", "is_thread"],

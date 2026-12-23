@@ -25,7 +25,7 @@
 
 	import type { DestructiveActionOutcome } from '#lib/destructive-action-outcome.ts';
 	import { toUserMessage } from '#lib/errors.ts';
-	import { isSubmitShortcut } from '#lib/inbox-triage.ts';
+	import { isSubmitShortcut } from '#lib/shortcuts.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { queryAPI } from '#lib/query/api.ts';
 	import { inboxQueryAPI } from '#lib/query/inbox.ts';

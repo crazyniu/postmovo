@@ -3,12 +3,13 @@ package platform
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
+	"html"
 	"io"
 	"mime"
 	"net/http"
 	"net/url"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -632,78 +633,6 @@ func compatFetchContentAnalytics(ctx context.Context, instanceURL, accessToken, 
 	return total, nil
 }
 
-func compatResolveStatusID(ctx context.Context, instanceURL, accessToken, sourceInstanceURL, externalID, externalURL, provider string) (string, error) {
-	statusID := strings.TrimSpace(externalID)
-	if strings.TrimSpace(sourceInstanceURL) != "" && strings.TrimRight(sourceInstanceURL, "/") != strings.TrimRight(instanceURL, "/") {
-		if strings.TrimSpace(externalURL) == "" {
-			return "", fmt.Errorf("%s cross-instance repost requires the source status url", provider)
-		}
-		endpoint := instanceURL + "/api/v2/search?q=" + url.QueryEscape(externalURL) + "&type=statuses&resolve=true&limit=1"
-		body, err := DoRequest(ctx, http.MethodGet, endpoint, nil, map[string]string{
-			headerAuthorization: bearerPrefix + accessToken,
-		})
-		if err != nil {
-			return "", fmt.Errorf("resolving %s status: %w", provider, err)
-		}
-		var result struct {
-			Statuses []struct {
-				ID string `json:"id"`
-			} `json:"statuses"`
-		}
-		if err := json.Unmarshal(body, &result); err != nil || len(result.Statuses) == 0 {
-			return "", fmt.Errorf("%s source status was not found on the target instance", provider)
-		}
-		statusID = result.Statuses[0].ID
-	}
-	if statusID == "" {
-		return "", fmt.Errorf("%s repost requires a source status id", provider)
-	}
-	return statusID, nil
-}
-
-func compatRepost(ctx context.Context, instanceURL, accessToken string, req RepostRequest, provider string) (RepostResult, error) {
-	statusID, err := compatResolveStatusID(ctx, instanceURL, accessToken, req.SourceInstanceURL, req.ExternalID, req.ExternalURL, provider)
-	if err != nil {
-		return RepostResult{}, err
-	}
-	body, err := DoRequest(ctx, http.MethodPost, instanceURL+"/api/v1/statuses/"+url.PathEscape(statusID)+"/reblog", nil, map[string]string{
-		headerAuthorization: bearerPrefix + accessToken,
-	})
-	if err != nil {
-		return RepostResult{}, fmt.Errorf("reposting on %s: %w", provider, err)
-	}
-	var result struct {
-		Reblog *struct {
-			ID string `json:"id"`
-		} `json:"reblog"`
-	}
-	if err := json.Unmarshal(body, &result); err != nil {
-		return RepostResult{}, fmt.Errorf("decoding %s repost: %w", provider, err)
-	}
-	if result.Reblog != nil && strings.TrimSpace(result.Reblog.ID) != "" {
-		statusID = result.Reblog.ID
-	}
-	return RepostResult{ExternalID: statusID, ExternalURL: req.ExternalURL}, nil
-}
-
-func compatUnrepost(ctx context.Context, instanceURL, accessToken string, req UnrepostRequest, provider string) error {
-	statusID := strings.TrimSpace(req.RepostExternalID)
-	if statusID == "" {
-		return fmt.Errorf("%s unrepost requires the target-local source status id", provider)
-	}
-	_, err := DoRequest(ctx, http.MethodPost, instanceURL+"/api/v1/statuses/"+url.PathEscape(statusID)+"/unreblog", nil, map[string]string{
-		headerAuthorization: bearerPrefix + accessToken,
-	})
-	if err == nil {
-		return nil
-	}
-	var httpErr *HTTPError
-	if errors.As(err, &httpErr) && (httpErr.StatusCode == http.StatusNotFound || httpErr.StatusCode == http.StatusGone) {
-		return nil
-	}
-	return fmt.Errorf("unreposting on %s: %w", provider, err)
-}
-
 // compatListComments reads replies through the Mastodon status-context API
 // shared by compatible servers.
 func compatListComments(ctx context.Context, instanceURL, accessToken, accountID, externalID, provider string) ([]Comment, error) {
@@ -714,7 +643,7 @@ func compatListComments(ctx context.Context, instanceURL, accessToken, accountID
 		return nil, fmt.Errorf("fetching %s replies: %w", provider, err)
 	}
 	var response struct {
-		Descendants []mastodonMessageStatus `json:"descendants"`
+		Descendants []mastodonStatus `json:"descendants"`
 	}
 	if err := json.Unmarshal(body, &response); err != nil {
 		return nil, fmt.Errorf("decoding %s replies: %w", provider, err)
@@ -756,7 +685,40 @@ func compatUnfavouriteComment(ctx context.Context, instanceURL, accessToken, com
 	return nil
 }
 
-func mastodonStatusComment(status mastodonMessageStatus, accountID string) Comment {
+type mastodonStatus struct {
+	ID          string `json:"id"`
+	URL         string `json:"url"`
+	Visibility  string `json:"visibility"`
+	InReplyToID string `json:"in_reply_to_id"`
+	Content     string `json:"content"`
+	CreatedAt   string `json:"created_at"`
+	EditedAt    string `json:"edited_at"`
+	Favourited  bool   `json:"favourited"`
+	Account     struct {
+		ID          string `json:"id"`
+		Acct        string `json:"acct"`
+		DisplayName string `json:"display_name"`
+		Avatar      string `json:"avatar"`
+	} `json:"account"`
+	Mentions []struct {
+		ID   string `json:"id"`
+		Acct string `json:"acct"`
+	} `json:"mentions"`
+	MediaAttachments []struct {
+		Type        string `json:"type"`
+		URL         string `json:"url"`
+		PreviewURL  string `json:"preview_url"`
+		Description string `json:"description"`
+	} `json:"media_attachments"`
+}
+
+var mastodonHTMLTags = regexp.MustCompile(`<[^>]+>`)
+
+func mastodonPlainText(value string) string {
+	return strings.TrimSpace(html.UnescapeString(mastodonHTMLTags.ReplaceAllString(value, "")))
+}
+
+func mastodonStatusComment(status mastodonStatus, accountID string) Comment {
 	attachments := make([]CommentAttachment, 0, len(status.MediaAttachments))
 	for _, attachment := range status.MediaAttachments {
 		attachments = append(attachments, CommentAttachment{

@@ -2,14 +2,10 @@ package handlers
 
 import (
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/services/trackedlinks"
-	"github.com/openpost/backend/internal/services/workflows"
-	"github.com/openpost/backend/internal/services/workspaceaccess"
 )
 
 func TestMCPTrackedLinksKeepRetryIdentityAndWorkspacePermissions(t *testing.T) {
@@ -70,37 +66,4 @@ func TestMCPTrackedLinksKeepRetryIdentityAndWorkspacePermissions(t *testing.T) {
 	failed("confirm=true", "admin", "manage_link_domain", map[string]any{"workspace_id": "ws-1", "action": "disable", "hostname": "go.customer.com"})
 	disabled := ok("admin", "manage_link_domain", map[string]any{"workspace_id": "ws-1", "action": "disable", "hostname": "go.customer.com", "confirm": true})
 	require.Equal(t, "disabled", disabled["status"])
-}
-
-func TestWorkflowTrackedLinkReplaysOnceAndLeavesPostsAlone(t *testing.T) {
-	t.Parallel()
-	srv := newMCPTestServer(t)
-	publications := srv.handler.publicationHandler()
-	input := workflows.EffectRequest{Kind: workflows.KindCreateLink, Inputs: map[string]any{"destination": "https://example.com/launch", "title": "Launch", "tags": "spring, launch"}, Authority: workspaceaccess.StoredAuthority{UserID: "user-1", WorkspaceID: "ws-1", OrganizationID: "organization-1", AssuredAt: time.Now().UTC()}, RunID: "run", StepID: "link", ExpiresAt: time.Now().Add(time.Hour)}
-	_, err := newTestWorkflowActions(publications).Execute(t.Context(), input)
-	require.ErrorContains(t, err, "tracked links are unavailable")
-
-	actions := NewWorkflowActionsWithEngagement(publications, nil, nil, nil, trackedlinks.Config{SharedHost: "go.example.net"})
-	first, err := actions.Execute(t.Context(), input)
-	require.NoError(t, err)
-	require.Equal(t, "https://go.example.net/"+first.Output["slug"].(string), first.Output["short_url"])
-	replay, err := actions.Execute(t.Context(), input)
-	require.NoError(t, err)
-	require.Equal(t, first, replay)
-	var links []models.TrackedLink
-	require.NoError(t, srv.db.NewSelect().Model(&links).Scan(t.Context()))
-	require.Len(t, links, 1)
-	require.Equal(t, []string{"spring", "launch"}, links[0].Tags)
-	posts, err := srv.db.NewSelect().Model((*models.Publication)(nil)).Count(t.Context())
-	require.NoError(t, err)
-	require.Zero(t, posts)
-
-	input.Kind, input.StepID, input.Inputs = workflows.KindLinkReport, "report", map[string]any{"link_id": first.Output["id"], "days": "7"}
-	report, err := actions.Execute(t.Context(), input)
-	require.NoError(t, err)
-	require.EqualValues(t, 0, report.Output["clicks"])
-	require.Len(t, report.Output["daily"], 7)
-	input.Authority.WorkspaceID = "ws-2"
-	_, err = actions.Execute(t.Context(), input)
-	require.Error(t, err, "another Workspace must not read this link")
 }

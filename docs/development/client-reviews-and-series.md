@@ -32,7 +32,7 @@ A monotonic review epoch prevents editing and reverting from reviving a prior ap
 
 Queue admission and fresh provider send/resume paths require the current approval. Media uploads also revalidate approval, including YouTube and PeerTube uploads that can create a public video. Resumable adapters check before mutations while retaining read-only provider reconciliation. First comments are part of the submitted destination settings and are checked before their own provider call. Immutable delivery receipts may still be inspected, replayed and reconciled after reviewer removal; that does not authorize another provider write.
 
-Automatic native reposts of reviewed posts are blocked because a new placement is outside the submitted version. Create a separate post and submit it instead. Explicit Inbox replies are separately authored conversation actions, not client-approved variants of the parent post. Delegated external-app credentials cannot call review operations; the existing operation allowlist fails closed. Human session and personal API-token callers remain subject to the same membership and reviewer checks.
+Explicit Inbox replies are separately authored conversation actions, not client-approved variants of the parent post. Delegated external-app credentials cannot call review operations; the existing operation allowlist fails closed. Human session and personal API-token callers remain subject to the same membership and reviewer checks.
 
 ## Review-only approver access
 

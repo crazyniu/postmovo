@@ -9,7 +9,6 @@ import (
 	"github.com/openpost/backend/internal/platform"
 	"github.com/openpost/backend/internal/services/providerwrite"
 	"github.com/openpost/backend/internal/services/publicationauth"
-	repostservice "github.com/openpost/backend/internal/services/reposts"
 )
 
 func publicationResponse(publication *models.Publication, media []MediaSummary) PublicationResponse {
@@ -38,7 +37,6 @@ func publicationResponse(publication *models.Publication, media []MediaSummary) 
 		RandomDelayMinutes:   publication.RandomDelayMinutes,
 		RandomDelayInherited: !publication.RandomDelayExplicit,
 		Metadata:             metadata,
-		RepostOverride:       repostservice.DecodeOverride(publication.RepostOverride),
 		CreatedAt:            publication.CreatedAt.Format(time.RFC3339),
 		UpdatedAt:            publication.UpdatedAt.Format(time.RFC3339),
 		Media:                media,

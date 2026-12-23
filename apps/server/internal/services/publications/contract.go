@@ -9,7 +9,6 @@ import (
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/services/providerreadiness"
 	"github.com/openpost/backend/internal/services/publicationsource"
-	repostservice "github.com/openpost/backend/internal/services/reposts"
 )
 
 type PublicationMediaInput = publicationsource.PublicationMediaInput
@@ -77,7 +76,7 @@ type CreatePublicationBody struct {
 	Media              []PublicationMediaInput   `json:"media,omitempty" doc:"Default ordered media"`
 	Segments           []PublicationSegmentInput `json:"segments,omitempty" doc:"Ordered canonical publication segments"`
 	Renditions         []RenditionInput          `json:"renditions,omitempty" doc:"Explicit platform/account renditions"`
-	RepostOverride     *repostservice.Override   `json:"repost_override,omitempty" doc:"Optional per-publication repost override"`
+	RepostOverride     any                       `json:"repost_override,omitempty" hidden:"true"` // Ignored; web tabs opened before 2026-12-23 still send it.
 }
 
 type PublicationUpdateBody struct {
@@ -98,7 +97,7 @@ type PublicationUpdateBody struct {
 	Metadata           map[string]interface{}    `json:"metadata,omitempty" doc:"Publication metadata"`
 	Segments           []PublicationSegmentInput `json:"segments,omitempty" doc:"Replacement ordered canonical segments"`
 	Renditions         []RenditionInput          `json:"renditions,omitempty" doc:"Replacement destination renditions saved in the same transaction"`
-	RepostOverride     *repostservice.Override   `json:"repost_override,omitempty" doc:"Replace the per-publication repost override"`
+	RepostOverride     any                       `json:"repost_override,omitempty" hidden:"true"` // Ignored; web tabs opened before 2026-12-23 still send it.
 }
 
 type ListPublicationsInput struct {
@@ -148,7 +147,6 @@ type PublicationResponse struct {
 	Renditions           []RenditionResponse          `json:"renditions"`
 	Segments             []PublicationSegmentResponse `json:"segments"`
 	Media                []MediaSummary               `json:"media"`
-	RepostOverride       repostservice.Override       `json:"repost_override"`
 }
 
 type PublicationSegmentResponse struct {

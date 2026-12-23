@@ -6,7 +6,6 @@ import {
   authQueryKeys,
   developerQueryKeys,
   emailChangeCachePlan,
-  featureQueryKeys,
   openPostBootstrapQueryKeys,
   openPostQueryKeys,
   organizationIdentityMutationCachePlan,
@@ -55,13 +54,12 @@ describe("mutation cache plans", () => {
     const otherAccounts = openPostQueryKeys.accounts("workspace-2");
     const readiness = accountCatalogQueryKeys.publishingReadiness("workspace-1");
     const socialSets = openPostQueryKeys.socialSets("workspace-1");
-    const features = featureQueryKeys.accountStates("workspace-1", ["account-1"]);
     const setup = workspaceSettingsQueryKeys.setup("workspace-1");
-    seed(client, accounts, otherAccounts, readiness, socialSets, features, setup);
+    seed(client, accounts, otherAccounts, readiness, socialSets, setup);
 
     await applyPlan(client, accountMutationCachePlan("workspace-1"));
 
-    for (const queryKey of [accounts, readiness, socialSets, features, setup]) {
+    for (const queryKey of [accounts, readiness, socialSets, setup]) {
       expectInvalidated(client, queryKey);
     }
     expect(client.getQueryState(otherAccounts)?.isInvalidated).toBe(false);

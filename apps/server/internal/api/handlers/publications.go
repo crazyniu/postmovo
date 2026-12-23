@@ -23,7 +23,6 @@ import (
 	"github.com/openpost/backend/internal/services/publicationpreflight"
 	publicationservice "github.com/openpost/backend/internal/services/publications"
 	"github.com/openpost/backend/internal/services/publicurl"
-	repostservice "github.com/openpost/backend/internal/services/reposts"
 	"github.com/openpost/backend/internal/services/usage"
 	"github.com/openpost/backend/internal/telemetry"
 	"github.com/uptrace/bun"
@@ -59,7 +58,6 @@ type PublicationHandler struct {
 	providersMu            sync.RWMutex
 	tokenSource            AccessTokenSource
 	publicMedia            *publicurl.MediaVerifier
-	reposts                *repostservice.Service
 	readiness              *providerreadiness.Service
 	connectors             *connectors.Registry
 	telemetry              telemetry.Recorder
@@ -91,10 +89,6 @@ func (h *PublicationHandler) SetConnectorRegistry(registry *connectors.Registry)
 
 func (h *PublicationHandler) SetPublicMediaVerifier(verifier *publicurl.MediaVerifier) {
 	h.publicMedia = verifier
-}
-
-func (h *PublicationHandler) SetRepostService(service *repostservice.Service) {
-	h.reposts = service
 }
 
 func (h *PublicationHandler) SetProviderReadiness(service *providerreadiness.Service) {
@@ -601,9 +595,6 @@ func applyPublicationFieldUpdates(publication *models.Publication, input Publica
 	if input.Metadata != nil {
 		publication.MetadataJSON = mustJSON(input.Metadata)
 		publication.ReleasePlanJSON = publication.MetadataJSON
-	}
-	if input.RepostOverride != nil {
-		publication.RepostOverride, _ = repostservice.EncodeOverride(*input.RepostOverride)
 	}
 }
 

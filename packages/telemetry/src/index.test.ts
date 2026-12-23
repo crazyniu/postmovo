@@ -456,65 +456,25 @@ describe("BrowserTelemetry", () => {
     expect(sdk.capture).not.toHaveBeenCalled();
   });
 
-  const recommendation = {
-    platform: "bluesky",
-    rank_bucket: "1-3",
-    mutual_count_bucket: "2-3",
-    follows_viewer: true,
-  };
+  const failure = { editor: "video", format: "mp4", error_kind: "encode" } as const;
 
   it("rejects sensitive values even when the property name is allowed", () => {
     const { sdk, subject } = configuredTelemetry();
-    for (const platform of [
+    for (const format of [
       "https://bsky.app/profile/jane",
       "person@example.com",
       "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjMifQ.signature",
       "token=private-token",
     ]) {
-      subject.capture("growth recommendation shown", { ...recommendation, platform });
+      subject.capture("video export failed", { ...failure, format });
     }
     subject.capture("billing checkout opened", {
       billing_period: "monthly",
       plan_id: "private draft",
     });
     expect(sdk.capture).not.toHaveBeenCalled();
-    subject.capture("growth recommendation shown", { ...recommendation });
-    expect(sdk.capture.mock.calls).toEqual([["growth recommendation shown", recommendation]]);
-  });
-
-  it("allows only privacy-safe growth properties and drops IDs/handles", () => {
-    const { sdk, subject } = configuredTelemetry();
-    const profile = {
-      platform: "mastodon",
-      rank_bucket: "4-6",
-      mutual_count_bucket: "0",
-      follows_viewer: false,
-    };
-    subject.capture("growth opened", { platform_count: 2 });
-    subject.capture("growth recommendation shown", { ...recommendation });
-    subject.capture("growth profile opened", { ...profile });
-    expect(sdk.capture.mock.calls).toEqual([
-      ["growth opened", { platform_count: 2 }],
-      ["growth recommendation shown", recommendation],
-      ["growth profile opened", profile],
-    ]);
-    // SAFETY: Exercise the runtime boundary with independently forbidden properties.
-    const captureUnchecked = subject.capture.bind(subject) as (
-      name: string,
-      properties: Properties,
-    ) => void;
-    for (const [key, value] of Object.entries({
-      handle: "@jane",
-      account_id: "acc-123",
-      recommendation_id: "rec-1",
-      bio: "secret bio",
-      workspace_id: "ws-1",
-    })) {
-      captureUnchecked("growth recommendation shown", { ...recommendation, [key]: value });
-      expect(sdk.capture).toHaveBeenCalledTimes(3);
-    }
-    captureUnchecked("growth opened", { platform_count: 2, workspace_id: "ws-1" });
-    expect(sdk.capture).toHaveBeenCalledTimes(3);
+    subject.capture("video export failed", { ...failure });
+    expect(sdk.capture.mock.calls).toEqual([["video export failed", failure]]);
   });
 
   it("scrubs common secrets and captures the same error object once", () => {

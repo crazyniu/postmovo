@@ -12,9 +12,7 @@ import { cachedHiddenAreas } from './settings-areas.ts';
 const commandAreas = new Map<string, string>([
 	['nav:links', 'links'],
 	['nav:link-clicks', 'links'],
-	['nav:media', 'media_library'],
-	['nav:automations', 'automations'],
-	['create:workflow', 'automations']
+	['nav:media', 'media_library']
 ]);
 
 export function postmovoCommandItems(

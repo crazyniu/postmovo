@@ -96,25 +96,6 @@ func ReviewFingerprints(ctx context.Context, db bun.IDB, publicationID string) (
 	return string(encoded), err
 }
 
-// A native repost is a new placement, outside the submitted post's approval.
-func RequireUnreviewedRepost(ctx context.Context, db bun.IDB, publicationID string) error {
-	var post models.Publication
-	if err := db.NewSelect().Model(&post).Column("review_id", "workspace_id").Where("id = ?", publicationID).Scan(ctx); err != nil {
-		return err
-	}
-	if post.ReviewID != "" {
-		return errors.New("automatic reposting is disabled for posts sent for client review; create and submit a separate post")
-	}
-	required, err := workspaceRequiresReview(ctx, db, post.WorkspaceID)
-	if err != nil {
-		return err
-	}
-	if required {
-		return errors.New("automatic reposting is disabled while this workspace requires client review for every post; create and submit a separate post")
-	}
-	return nil
-}
-
 // Immediate delivery cannot replace the timing explicitly approved by a client.
 // Scheduled delivery and recovery retain their existing authored-time checks.
 func requireReviewAdmission(ctx context.Context, db bun.IDB, input BatchInput) error {

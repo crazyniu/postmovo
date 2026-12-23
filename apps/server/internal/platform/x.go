@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io"
 	"mime/multipart"
@@ -22,16 +21,14 @@ import (
 
 type XAdapter struct {
 	BaseAdapter
-	consumerKey           string
-	consumerSecret        string
-	redirectURI           string
-	apiBaseURL            string
-	uploadBaseURL         string
-	requestStore          XRequestStore
-	messagingQuota        XMessagingQuotaGate
-	messagingQuotaPending sync.Map
-	requestMeta           sync.Map
-	cleanupDone           chan struct{}
+	consumerKey    string
+	consumerSecret string
+	redirectURI    string
+	apiBaseURL     string
+	uploadBaseURL  string
+	requestStore   XRequestStore
+	requestMeta    sync.Map
+	cleanupDone    chan struct{}
 	// OAuth 2.0 client of the same X app; see x_oauth2.go.
 	oauth2ClientID     string
 	oauth2ClientSecret string
@@ -763,45 +760,6 @@ func (x *XAdapter) setMediaAltText(ctx context.Context, accessToken, mediaID, al
 		headerContentType: contentTypeJSON,
 	})
 	return err
-}
-
-func (x *XAdapter) Repost(ctx context.Context, accessToken, targetAccountID string, req RepostRequest) (RepostResult, error) {
-	if strings.TrimSpace(targetAccountID) == "" || strings.TrimSpace(req.ExternalID) == "" {
-		return RepostResult{}, fmt.Errorf("x repost requires a target account and source post id")
-	}
-	body, err := json.Marshal(map[string]string{"tweet_id": req.ExternalID})
-	if err != nil {
-		return RepostResult{}, fmt.Errorf("marshaling X repost: %w", err)
-	}
-	_, err = x.doSignedRequest(
-		ctx,
-		accessToken,
-		http.MethodPost,
-		x.apiURL("/2/users/"+url.PathEscape(targetAccountID)+"/retweets"),
-		bytes.NewReader(body),
-		map[string]string{headerContentType: contentTypeJSON},
-	)
-	if err != nil {
-		return RepostResult{}, fmt.Errorf("reposting on X: %w", err)
-	}
-	return RepostResult{ExternalID: req.ExternalID, ExternalURL: req.ExternalURL}, nil
-}
-
-func (x *XAdapter) Unrepost(ctx context.Context, accessToken, targetAccountID string, req UnrepostRequest) error {
-	sourceID := strings.TrimSpace(req.SourceExternalID)
-	if strings.TrimSpace(targetAccountID) == "" || sourceID == "" {
-		return fmt.Errorf("x unrepost requires a target account and source post id")
-	}
-	_, err := x.doSignedRequest(ctx, accessToken, http.MethodDelete,
-		x.apiURL("/2/users/"+url.PathEscape(targetAccountID)+"/retweets/"+url.PathEscape(sourceID)), nil, nil)
-	if err == nil {
-		return nil
-	}
-	var httpErr *HTTPError
-	if errors.As(err, &httpErr) && (httpErr.StatusCode == http.StatusNotFound || httpErr.StatusCode == http.StatusGone) {
-		return nil
-	}
-	return fmt.Errorf("unreposting on X: %w", err)
 }
 
 //nolint:gocyclo // X payload fields have independent provider constraints that must fail closed here.

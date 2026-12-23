@@ -16,7 +16,6 @@ import (
 	"github.com/openpost/backend/internal/providerlimits"
 	"github.com/openpost/backend/internal/services/providerreadiness"
 	"github.com/openpost/backend/internal/services/publicationtracking"
-	repostservice "github.com/openpost/backend/internal/services/reposts"
 	"github.com/openpost/backend/internal/settingx"
 	"github.com/uptrace/bun"
 )
@@ -679,13 +678,6 @@ func loadReadinessAccountsWithDB(
 		result[account.ID] = account
 	}
 	return result, nil
-}
-
-func (h *PublicationHandler) validateRepostOverride(ctx context.Context, workspaceID, userID string, input repostservice.Override) (repostservice.Override, error) {
-	if h.reposts == nil {
-		return repostservice.NormalizeOverride(input)
-	}
-	return h.reposts.ValidateOverride(ctx, workspaceID, userID, repostRequestCredential(ctx), input)
 }
 
 // All enqueue callers retain the same actionable validation details, including

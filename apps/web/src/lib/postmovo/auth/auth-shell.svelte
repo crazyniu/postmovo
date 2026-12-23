@@ -103,6 +103,12 @@
 </main>
 
 <style>
+	/* The strip kept for the scrollbar belongs to the page, not to this frame. */
+	:global(html:has(.auth-shell)) {
+		background: #0e0e0e;
+		scrollbar-color: #2b2a2a #0e0e0e;
+	}
+
 	.auth-shell {
 		--background: #0e0e0e;
 		--foreground: #ffffff;

@@ -47,11 +47,9 @@ If `redirect_uri` is omitted, OpenPost derives it from `OPENPOST_APP_URL`.
 - Publishes one video URL through the Page videos endpoint.
 - Publishes one image or video as a Page Story when the Story profile is selected.
 - Lists, replies to, hides, and deletes eligible Page comments when Comments and replies is enabled for that Page.
-- Supports Page inbox collection for Direct messages when enabled and replies within Meta's reply window. Direct messages and Comments and replies are separate per-account choices that start off.
-- Grow is not available for Facebook.
 - Supports scheduling and platform variants through the normal OpenPost post flow.
 
-Direct messages, Comments and replies, and Analytics are optional and per connected Page. Disabling a feature stops future provider reads and writes without deleting history or revoking provider authorization. Availability depends on provider support, required scopes, and plan access as distinct facts.
+Comments and replies and Analytics are optional and per connected Page. Disabling a feature stops future provider reads and writes without deleting history or revoking provider authorization. Availability depends on provider support, required scopes, and plan access as distinct facts.
 
 ## Current Limits
 

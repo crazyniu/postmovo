@@ -408,7 +408,7 @@ func TestZernioKeyReplacementWhileRestrictingSignIn(t *testing.T) {
 func TestZernioFeatureOptInAndRotation(t *testing.T) {
 	s, actor, remote := setup(t)
 	ctx := t.Context()
-	remote.accounts[0].Features = zernio.FeatureAccess{Analytics: "read", Comments: "write", Messages: "write"}
+	remote.accounts[0].Features = zernio.FeatureAccess{Analytics: "read", Comments: "write"}
 	rows := configure(t, s, actor, "first-key")
 	var err error
 	id := rows[0].ID
@@ -418,17 +418,9 @@ func TestZernioFeatureOptInAndRotation(t *testing.T) {
 	var account models.SocialAccount
 	require.NoError(t, s.DB.NewSelect().Model(&account).Where("id=?", id).Scan(ctx))
 	original := resolve.For(account)
-	require.True(t, original.MessagingSupport().CanSend)
 	require.True(t, original.EngagementSupport().CanReply)
 	require.True(t, original.AnalyticsSupport().Content)
-	require.NoError(t, s.DB.RunInTx(ctx, nil, func(ctx context.Context, tx bun.Tx) error {
-		enabled, err := features.IsEffectiveEnabledWithDB(ctx, tx, id, "messaging")
-		require.NoError(t, err)
-		require.False(t, enabled)
-		return nil
-	}))
 	_, err = features.BatchSave(ctx, "one", actor, []accountfeatures.ChoiceInput{
-		{AccountID: id, Feature: "messaging", Enabled: true, Source: "settings"},
 		{AccountID: id, Feature: "engagement", Enabled: true, Source: "settings"},
 	})
 	require.NoError(t, err)
@@ -441,7 +433,6 @@ func TestZernioFeatureOptInAndRotation(t *testing.T) {
 			return nil
 		}))
 	}
-	check("messaging", true)
 	// PostMovo fork: analytics is on until someone turns it off, and that choice wins.
 	check("analytics", true)
 	_, err = features.BatchSave(ctx, "one", actor, []accountfeatures.ChoiceInput{
@@ -449,16 +440,20 @@ func TestZernioFeatureOptInAndRotation(t *testing.T) {
 	})
 	require.NoError(t, err)
 	check("analytics", false)
+	_, err = features.BatchSave(ctx, "one", actor, []accountfeatures.ChoiceInput{
+		{AccountID: id, Feature: "analytics", Enabled: true, Source: "settings"},
+	})
+	require.NoError(t, err)
 	check("engagement", true)
 	_, err = features.Read(ctx, "two", actor, []string{id})
 	require.Error(t, err)
 	remote.accounts[0].Features = zernio.FeatureAccess{Comments: "read"}
 	_, err = s.Profiles(ctx, actor, "one", "candidate")
 	require.NoError(t, err)
-	check("messaging", true)
+	check("analytics", true)
 	err = s.Configure(ctx, actor, "one", "replacement", "p1", []string{"instagram", "linkedin"})
 	require.NoError(t, err)
-	check("messaging", false)
+	check("analytics", false)
 	check("engagement", true)
 	_, err = s.credential(ctx, s.DB, account)
 	require.ErrorIs(t, err, ErrCredential)

@@ -18,7 +18,6 @@ function publicationFixture(workspaceId: string): Publication {
 		random_delay_inherited: false,
 		random_delay_minutes: 0,
 		renditions: [],
-		repost_override: { mode: 'inherit' },
 		revision: 1,
 		segments: [],
 		source_text: '',

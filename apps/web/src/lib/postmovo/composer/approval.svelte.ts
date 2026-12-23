@@ -4,7 +4,6 @@ import { createQuery } from '@tanstack/svelte-query';
 import { workspaceTeamQueryOptions } from '@openpost/query-catalog';
 import { workspaceSettingsQueryAPI } from '#lib/query/workspace-settings.ts';
 import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
-import { featureVisibilityQueryOptions } from '../shell.ts';
 
 export function createApprovalAvailability(workspaceId: () => string) {
 	const allowed = $derived(
@@ -24,16 +23,6 @@ export function createApprovalAvailability(workspaceId: () => string) {
 					(member) => member.role === 'approver' && member.status === 'active'
 				)
 			);
-		}
-	};
-}
-
-// Repost rules, the only setting an unsaved post has, belong to Automations.
-export function createRepostRulesVisibility() {
-	const visibility = createQuery(() => featureVisibilityQueryOptions());
-	return {
-		get shown() {
-			return visibility.isSuccess && !(visibility.data.hidden ?? []).includes('automations');
 		}
 	};
 }

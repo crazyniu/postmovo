@@ -27,9 +27,6 @@ type AdminOnlyFeature struct {
 
 // AdminOnlyFeatureCatalog lists every feature area the setting accepts.
 var AdminOnlyFeatureCatalog = []AdminOnlyFeature{
-	{ID: "automations", Label: "Automations: workflows and automatic reposts"},
-	{ID: "messages", Label: "Direct messages in the inbox"},
-	{ID: "grow", Label: "Grow: engagement automation"},
 	{ID: "links", Label: "Tracked links"},
 	{ID: "media_library", Label: "Media library page"},
 	{ID: "creative_tools", Label: "Composer creative tools: memes, screenshot templates, camera and AI images"},
@@ -48,9 +45,6 @@ var AdminOnlyFeatureCatalog = []AdminOnlyFeature{
 // (the media library, short links and channel groups, released 2026-12-20, and
 // the networks beyond Buffer's, released 2026-12-23).
 var DefaultAdminOnlyFeatures = []string{
-	"automations",
-	"messages",
-	"grow",
 	"creative_tools",
 	"brand_kit",
 	"app_branding",
@@ -61,7 +55,9 @@ var DefaultAdminOnlyFeatures = []string{
 
 // retiredAdminOnlyFeatures were areas once and no longer exist. A saved list
 // that still names one stays valid; the name is dropped.
-var retiredAdminOnlyFeatures = []string{"themes", "studio", "public_profiles", "instance_settings"}
+var retiredAdminOnlyFeatures = []string{
+	"themes", "studio", "public_profiles", "instance_settings", "automations", "messages", "grow",
+}
 
 func loadAdminOnlyFeatures() []string {
 	if !isEnvSet(AdminOnlyFeaturesEnv) {

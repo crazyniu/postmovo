@@ -9,7 +9,6 @@ export type PrimaryNavigationItem = {
 		| 'links'
 		| 'ideate'
 		| 'media'
-		| 'workflows'
 		| 'accounts'
 		| 'settings';
 	label: string;
@@ -24,21 +23,17 @@ export type AppRouteFamily =
 	| 'publications'
 	| 'review'
 	| 'communications'
-	| 'growth'
 	| 'analytics'
 	| 'links'
 	| 'media'
-	| 'workflows'
 	| 'settings';
 
 const appRouteFamilies = {
 	root: ['/'],
 	publications: ['/publications', '/calendar'],
 	review: ['/review'],
-	communications: ['/inbox', '/grow', '/community'],
-	growth: ['/grow'],
+	communications: ['/inbox', '/community'],
 	ideate: ['/create'],
-	workflows: ['/workflows'],
 	analytics: ['/insights'],
 	links: ['/analytics/links'],
 	media: ['/media'],
@@ -94,13 +89,6 @@ export const primaryNavigation: PrimaryNavigationItem[] = [
 		label: 'Media',
 		href: '/media',
 		family: 'media',
-		mobile: false
-	},
-	{
-		id: 'workflows',
-		label: 'Automations',
-		href: '/workflows',
-		family: 'workflows',
 		mobile: false
 	},
 	{
@@ -189,7 +177,7 @@ export function isSettingsTabAvailable(workspace: NavigationWorkspace, tab: stri
 	return !isConfinedApprover(workspace) || confinedApproverSettingsTabs.includes(tab);
 }
 
-const confinedApproverBlockedRoutes = ['/home', '/community', '/create', '/inbox/messages'];
+const confinedApproverBlockedRoutes = ['/home', '/community', '/create'];
 
 /**
  * Where a confined client goes instead of a workspace route they cannot use,

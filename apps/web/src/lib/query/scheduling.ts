@@ -81,18 +81,6 @@ export function createSchedulingQueryAPI(transport: QueryTransport): SchedulingQ
 			});
 			return data;
 		},
-		async getRepostAutomation(workspaceId, signal) {
-			const { data } = await queryGET({
-				signal,
-				fallback: m.repost_load_failed(),
-				request: (requestSignal) =>
-					transport.GET('/repost-automation', {
-						params: { query: { workspace_id: workspaceId } },
-						signal: requestSignal
-					})
-			});
-			return data;
-		},
 		async getPublishingOptions(_workspaceId, input, signal) {
 			const { data } = await queryGET({
 				signal,
