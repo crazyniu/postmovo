@@ -13,9 +13,7 @@ import {
 
 describe('PostMovo sidebar areas', () => {
 	it('lists only the released areas', () => {
-		expect(releasedAreas(['studio', 'grow', 'sso']).map((area) => area.href)).toEqual([
-			'/workflows',
-			'/inbox/messages',
+		expect(releasedAreas(['studio', 'sso']).map((area) => area.href)).toEqual([
 			'/analytics/links',
 			'/media'
 		]);
@@ -38,8 +36,8 @@ describe('PostMovo sidebar areas', () => {
 
 	it('recognises pages of hidden areas only', () => {
 		expect(isHiddenAreaRoute('/voice-profiles', ['studio'])).toBe(true);
-		expect(isHiddenAreaRoute('/inbox/messages', ['messages'])).toBe(true);
-		expect(isHiddenAreaRoute('/inbox/engagement', ['messages'])).toBe(false);
+		expect(isHiddenAreaRoute('/analytics/links/clicks', ['links'])).toBe(true);
+		expect(isHiddenAreaRoute('/analytics', ['links'])).toBe(false);
 		expect(isHiddenAreaRoute('/mediakit', ['media_library'])).toBe(false);
 		expect(isHiddenAreaRoute('/prompts', [])).toBe(false);
 	});
@@ -51,6 +49,11 @@ describe('PostMovo sidebar areas', () => {
 		expect(removedRoutePath('/record')).toBe('/publications');
 		expect(removedRoutePath('/recordings')).toBeNull();
 		expect(removedRoutePath('/prompts')).toBeNull();
+		expect(removedRoutePath('/workflows/reposts')).toBe('/publications');
+		expect(removedRoutePath('/automations')).toBe('/publications');
+		expect(removedRoutePath('/grow')).toBe('/publications');
+		expect(removedRoutePath('/inbox/messages')).toBe('/community');
+		expect(removedRoutePath('/inbox/engagement')).toBeNull();
 		expect(removedRoutePath('/themes')).toBe('/settings?tab=preferences');
 		expect(removedRoutePath('/themes/custom')).toBe('/settings?tab=preferences');
 	});
@@ -76,7 +79,7 @@ describe('postmovoNavigationPath', () => {
 
 	it("keeps hidden areas out of the phone's More menu", () => {
 		expect(moreMenuEntry('studio', '/prompts', ['studio'])).toBeNull();
-		expect(moreMenuEntry('workflows', '/workflows', ['automations'])).toBeNull();
+		expect(moreMenuEntry('links', '/analytics/links', ['links'])).toBeNull();
 		expect(moreMenuEntry('ideate', '/ideate', ['studio'])?.href).toBe('/create');
 		expect(moreMenuEntry('media', '/media', ['studio'])?.label?.()).toBe('Media library');
 		expect(moreMenuEntry('studio', '/prompts', [])).toEqual({ href: '/prompts' });

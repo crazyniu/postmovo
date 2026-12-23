@@ -82,7 +82,6 @@ export interface HydrateCanonicalPublicationInput {
 		| 'id'
 		| 'revision'
 		| 'review_state'
-		| 'repost_override'
 		| 'social_set_id'
 		| 'source_url'
 		| 'metadata'
@@ -98,7 +97,6 @@ export interface HydratedCanonicalPublication {
 	publicationId: string;
 	revision: number;
 	reviewState: string;
-	repostOverride: NonNullable<Publication['repost_override']>;
 	aiAppliedStrategies: AIPlatformStrategy[];
 	aiAttachmentRequirements: Record<string, AttachmentRequirement>;
 	selectedSocialSetId: string;
@@ -299,7 +297,6 @@ export function hydrateCanonicalPublication(
 		publicationId: publication.id,
 		revision: publication.revision,
 		reviewState: publication.review_state ?? '',
-		repostOverride: publication.repost_override ?? { mode: 'inherit' },
 		aiAppliedStrategies,
 		aiAttachmentRequirements,
 		selectedSocialSetId: publication.social_set_id ?? '',

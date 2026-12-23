@@ -118,8 +118,8 @@
       "name": "OpenRouter, Inc.",
       "role": "subprocessor",
       "use": "feature_triggered",
-      "purpose": "Routes optional AI requests: automatic image captioning, AI post and meme drafting, ideation, editor assistance, workflow AI steps, and structured AI decision evaluations.",
-      "data": "For image captioning: a 400-pixel JPEG thumbnail and up to 1,000 characters of relevant draft context (never the original image). For AI drafting and workflow text: the prompt, idea, and selected context submitted for the request. For AI decisions: bounded structured JSON state and evaluation criteria. Plus model and request metadata.",
+      "purpose": "Routes optional AI requests: automatic image captioning, AI post and meme drafting, ideation, editor assistance, and structured AI decision evaluations.",
+      "data": "For image captioning: a 400-pixel JPEG thumbnail and up to 1,000 characters of relevant draft context (never the original image). For AI drafting: the prompt, idea, and selected context submitted for the request. For AI decisions: bounded structured JSON state and evaluation criteria. Plus model and request metadata.",
       "location": "OpenRouter infrastructure; image captioning and content generation are restricted to a named EU model-hosting endpoint (azure/eu), while Jev decision models route to TypeSafe.",
       "transfer": "Managed requests deny provider data collection, disable provider fallbacks, and require a zero-data-retention endpoint. OpenRouter still keeps non-content request metadata as described in its policy.",
       "source_urls": [
@@ -135,7 +135,7 @@
       "role": "subprocessor",
       "use": "feature_triggered",
       "purpose": "Hosts the managed automatic image-captioning and content-generation models selected through OpenRouter.",
-      "data": "The thumbnail and bounded draft context for image captioning, or the idea, prompt, and selected context for user-initiated AI drafting and workflow text steps.",
+      "data": "The thumbnail and bounded draft context for image captioning, or the idea, prompt, and selected context for user-initiated AI drafting.",
       "location": "European Union endpoint selected as azure/eu.",
       "transfer": "The managed request disables fallbacks, denies data collection, and requires OpenRouter's zero-data-retention classification for this endpoint.",
       "source_urls": [
@@ -149,8 +149,8 @@
       "name": "TypeSafe (Jev via OpenRouter Decisions)",
       "role": "subprocessor",
       "use": "feature_triggered",
-      "purpose": "Evaluates structured yes/no, choice, and rubric decision questions for Post Builder checks and workflow decision steps without generating prose.",
-      "data": "Bounded structured JSON state (such as Post Builder draft/source context or workflow step input) and evaluation criteria sent through OpenRouter's Decisions API.",
+      "purpose": "Evaluates structured yes/no, choice, and rubric decision questions for Post Builder checks without generating prose.",
+      "data": "Bounded structured JSON state (such as Post Builder draft/source context) and evaluation criteria sent through OpenRouter's Decisions API.",
       "location": "Provider-operated infrastructure accessed through OpenRouter; EU in-region pinning is not currently available for typesafe/jev-1.13.",
       "transfer": "Managed decision requests pin the configured provider with allow_fallbacks disabled, deny data collection, and require OpenRouter's zero-data-retention flag. Non-EU decision processing and retention terms are reviewed before enabling new data flows such as Inbox triage.",
       "source_urls": [

@@ -10,7 +10,6 @@ export const SETTINGS_INITIAL_LOAD_PARTICIPANT = {
 	mcpActivity: 'developer.mcp-activity',
 	accounts: 'workspace.accounts',
 	accountProviders: 'workspace.account-providers',
-	reposts: 'workspace.reposts',
 	schedule: 'workspace.schedule',
 	members: 'workspace.members',
 	billing: 'organization.billing',
@@ -74,8 +73,6 @@ export function getSettingsInitialLoadPlan(
 				SETTINGS_INITIAL_LOAD_PARTICIPANT.accounts,
 				SETTINGS_INITIAL_LOAD_PARTICIPANT.accountProviders
 			]);
-		case 'reposts':
-			return scopedPlan(tab, scope.workspaceID, [SETTINGS_INITIAL_LOAD_PARTICIPANT.reposts]);
 		case 'schedule':
 			return scopedPlan(tab, scope.workspaceID, [SETTINGS_INITIAL_LOAD_PARTICIPANT.schedule]);
 		case 'members':

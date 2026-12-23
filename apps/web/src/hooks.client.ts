@@ -1,7 +1,5 @@
 import type { HandleClientError } from '@sveltejs/kit/hooks';
 
-import { captureXMessagingCallback } from '#lib/auth/x-messaging.ts';
-
 import { installMaintainerDiagnosticsCapture } from '#lib/diagnostics-report.ts';
 import { installCryptoRandomUUID } from '#lib/crypto-random-uuid.ts';
 import { configureProfiling } from '#lib/performance/profiling.ts';
@@ -130,7 +128,6 @@ export function markHealthyNavigation() {
  * update cannot interrupt an edit or export.
  */
 async function init() {
-	captureXMessagingCallback();
 	const locale = getLocale();
 	document.documentElement.lang = locale;
 	document.documentElement.dir = getTextDirection(locale);

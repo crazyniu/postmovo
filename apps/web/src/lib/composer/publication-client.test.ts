@@ -183,7 +183,6 @@ function publicationFixture(): Publication {
 		media: [],
 		segments: [],
 		renditions: [],
-		repost_override: { mode: 'inherit' },
 		random_delay_inherited: true,
 		random_delay_minutes: 0,
 		revision: 1,

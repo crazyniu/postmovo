@@ -397,8 +397,6 @@ function socialAccount(id: string, platform: string, account_username: string): 
 		instance_url: '',
 		is_active: true,
 		thread_replies_supported: true,
-		messaging_supported: false,
-		messages_enabled: false,
 		grant_destination_count: 1,
 		shared_grant: false
 	};

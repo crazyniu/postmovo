@@ -28,10 +28,6 @@
     "media_created",
     "settings_invitation_status_created"
   ],
-  "Custom": [
-    "composer_repost_custom",
-    "repost_custom_delay"
-  ],
   "Default": [
     "ideate_voice_default_badge",
     "social_set_default"
@@ -45,10 +41,6 @@
     "publication_edit_title",
     "series_edit_post"
   ],
-  "Editor": [
-    "settings_role_editor",
-    "workflows_edit"
-  ],
   "Engagement": [
     "analytics_summary_engagement",
     "engagement_heading"
@@ -59,24 +51,11 @@
   ],
   "Failed": [
     "activity_status_failed",
-    "activity_tab_failed",
-    "workflows_run_filter_failed"
+    "activity_tab_failed"
   ],
   "Favorite": [
     "media_favorite",
     "preview_favorite"
-  ],
-  "Following": [
-    "grow_following",
-    "preview_following"
-  ],
-  "Following {handle}": [
-    "grow_following_label",
-    "grow_following_progress_label"
-  ],
-  "Follows you": [
-    "grow_reason_follows_you",
-    "grow_view_follows_you"
   ],
   "Format": [
     "video_editor_export_container",
@@ -85,10 +64,6 @@
   "Ideate": [
     "compose_ai_build",
     "compose_ai_ideate"
-  ],
-  "Live": [
-    "publication_delivery_live",
-    "workflows_live"
   ],
   "Medium": [
     "stock_filter_medium",
@@ -171,7 +146,6 @@
   ],
   "Source": [
     "media_source",
-    "workflows_source",
     "workflows_utm_source"
   ],
   "System": [
@@ -185,10 +159,6 @@
   "Team": [
     "postmovo_settings_team",
     "settings_plan_team"
-  ],
-  "Text": [
-    "video_editor_tool_text",
-    "workflows_response_text"
   ],
   "Unavailable": [
     "accounts_provider_unavailable",

@@ -57,7 +57,7 @@
 	<CommunicationsNavigation {active} />
 	<div class="flex min-w-0 flex-wrap items-center gap-2">
 		<ListSearch
-			label={active === 'messages' ? m.messages_search() : m.engagement_search_placeholder()}
+			label={m.engagement_search_placeholder()}
 			bind:value={() => filters.search, (search) => update({ search })}
 			clearLabel={m.posts_clear_search()}
 			onclear={() => update({ search: '' })}
@@ -171,15 +171,5 @@
 				</Popover.Content>
 			</Popover.Root>
 		</div>
-		<Button
-			href="/grow"
-			variant="ghost"
-			size="sm"
-			class="ms-auto hidden h-11 sm:inline-flex sm:h-9"
-			data-testid="inbox-find-people"
-		>
-			<ThemeIcon role="users" class="size-4" />
-			{m.grow_find_people()}
-		</Button>
 	</div>
 </div>

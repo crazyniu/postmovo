@@ -21,9 +21,7 @@ const commandAreas = new Map<string, string>([
 	['nav:prompts', 'studio'],
 	['nav:links', 'links'],
 	['nav:link-clicks', 'links'],
-	['nav:media', 'media_library'],
-	['nav:automations', 'automations'],
-	['create:workflow', 'automations']
+	['nav:media', 'media_library']
 ]);
 
 const replacedCommands = new Map<string, { label: () => string; path: string }>([

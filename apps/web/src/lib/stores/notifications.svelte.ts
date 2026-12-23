@@ -6,7 +6,6 @@ import {
 	type NotificationQueryAPI
 } from '@openpost/query-catalog';
 import { InfiniteQueryObserver, type InfiniteData, type QueryClient } from '@tanstack/svelte-query';
-import { z } from 'zod';
 import { client } from '#lib/api/client.ts';
 import type { components } from '#lib/api/types.js';
 import type { QueryMutationSession } from '#lib/query/authorization-boundary.ts';
@@ -49,7 +48,6 @@ interface NotificationObserverEntry {
 }
 
 const PAGE_SIZE = 30;
-const messagePayload = z.object({ conversation_id: z.string() });
 export const NOTIFICATION_POLL_INTERVAL_MS = 30_000;
 
 const EMPTY_INBOX: NotificationInboxSnapshot = Object.freeze({
@@ -125,26 +123,6 @@ export class NotificationInboxStore {
 	): Promise<NotificationMutationResult> {
 		if (!workspaceID) return { ok: false };
 		return this.settleQuery(this.observerFor(workspaceID).refetch());
-	}
-
-	mayHaveUnreadMessage(workspaceID: string, conversationID: string) {
-		const inbox = this.snapshot(workspaceID);
-		if (!inbox.initialized) return inbox.loading || Boolean(inbox.error);
-		if (!inbox.unreadCount) return false;
-		let remaining = inbox.unreadCount;
-		for (const item of inbox.items) {
-			if (item.read_at) continue;
-			remaining--;
-			if (item.type !== 'new_message' || item.workspace_id !== workspaceID) continue;
-			try {
-				const payload = messagePayload.safeParse(JSON.parse(item.payload_json));
-				if (payload.data?.conversation_id === conversationID) return true;
-			} catch {
-				continue;
-			}
-		}
-		// Unloaded alerts can still match. Only the server decides which ones to acknowledge.
-		return remaining > 0;
 	}
 
 	reconcileInboxRead(view: { workspaceID: string; session: QueryMutationSession }) {

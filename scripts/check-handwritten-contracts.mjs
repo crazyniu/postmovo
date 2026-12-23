@@ -96,21 +96,6 @@ export const EXCLUSIONS = [
   },
   {
     artifact: "n8n",
-    operationId: "list-growth-recommendations",
-    reason: "Read-only growth insight; the v1 n8n selection covers publishing workflows.",
-  },
-  {
-    artifact: "n8n",
-    operationId: "list-conversations",
-    reason: "Stored conversation reads are outside the v1 n8n action set.",
-  },
-  {
-    artifact: "n8n",
-    operationId: "list-conversation-messages",
-    reason: "Stored conversation reads are outside the v1 n8n action set.",
-  },
-  {
-    artifact: "n8n",
     operationId: "list-notifications",
     reason: "Notification listing is outside the v1 n8n action set.",
   },
@@ -143,11 +128,6 @@ export const EXCLUSIONS = [
     artifact: "n8n",
     operationId: "resolve-effective-voice-profiles",
     reason: "Voice-profile reads back Create with AI and are outside the v1 n8n action set.",
-  },
-  {
-    artifact: "n8n",
-    operationId: "get-repost-automation",
-    reason: "Repost-rule reads are outside the v1 n8n action set.",
   },
   {
     artifact: "n8n",

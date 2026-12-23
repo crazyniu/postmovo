@@ -23,17 +23,9 @@ const notificationPresentation = {
 		label: m.notifications_event_account_needs_attention,
 		icon: { kind: 'theme', role: 'user' }
 	},
-	workflow_approval: {
-		label: m.notifications_event_workflow_approval,
-		icon: { kind: 'theme', role: 'feedback' }
-	},
 	new_engagement: {
 		label: m.notifications_event_new_engagement,
 		icon: { kind: 'theme', role: 'feedback' }
-	},
-	new_message: {
-		label: m.notifications_event_new_message,
-		icon: { kind: 'theme', role: 'mail' }
 	},
 	reply_failed: {
 		label: m.notifications_event_reply_failed,

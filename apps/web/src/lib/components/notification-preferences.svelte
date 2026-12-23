@@ -26,9 +26,7 @@
 		notificationTopicLabel,
 		type NotificationTopicDefinition
 	} from '#lib/notification-topics.ts';
-	import { featureVisibilityQueryOptions } from '#lib/postmovo/shell.ts';
 	import SettingsHeading from '#lib/postmovo/settings/settings-heading.svelte';
-	import { visibleNotificationTopics } from '#lib/postmovo/settings-areas.ts';
 	import { notificationTopicDescription } from '#lib/postmovo/notifications/topic-descriptions.ts';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import PageLoading from '#lib/components/page-loading.svelte';
@@ -69,16 +67,7 @@
 	let mutationWorkspaceID = '';
 	let preferences = $state.raw<Preferences>({});
 	let topicDefinitions = $state.raw<NotificationTopicDefinition[]>([]);
-	// PostMovo fork: leave out topics of admin-only areas, such as workflow approvals.
-	const featureVisibility = createQuery(
-		() => featureVisibilityQueryOptions(),
-		() => queryClient
-	);
-	const eventGroups = $derived(
-		notificationTopicGroups(
-			visibleNotificationTopics(topicDefinitions, featureVisibility.data?.hidden ?? undefined)
-		)
-	);
+	const eventGroups = $derived(notificationTopicGroups(topicDefinitions));
 	let savedSnapshot = $state('');
 	let emailAvailable = $state(false);
 	let emailAddress = $state('');

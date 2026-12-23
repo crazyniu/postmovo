@@ -25,9 +25,8 @@
 	const destinations = $derived(
 		primaryNavigation.filter(
 			(item) =>
-				['links', 'ideate', 'studio', 'media', 'workflows', 'accounts', 'settings'].includes(
-					item.id
-				) && isNavigationItemAvailable(item, workspaceCtx.currentWorkspace)
+				['links', 'ideate', 'studio', 'media', 'accounts', 'settings'].includes(item.id) &&
+				isNavigationItemAvailable(item, workspaceCtx.currentWorkspace)
 		)
 	);
 	const confined = $derived(isConfinedApprover(workspaceCtx.currentWorkspace));
@@ -43,8 +42,6 @@
 				return 'editors';
 			case 'media':
 				return 'media';
-			case 'workflows':
-				return 'repeat';
 			case 'accounts':
 				return 'plugin';
 			default:
@@ -62,8 +59,6 @@
 				return m.nav_studio();
 			case 'media':
 				return m.common_media();
-			case 'workflows':
-				return m.nav_automations();
 			case 'accounts':
 				return m.common_accounts();
 			default:

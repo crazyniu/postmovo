@@ -11,9 +11,9 @@
  *
  * ```ts
  * $effect(() =>
- *   registerCommandProvider('workflow', () => [
- *     { id: 'workflow', heading: m.nav_automations(), items: [
- *       { id: 'workflow:run', label: m.common_save(), shortcut: 's', run: save }
+ *   registerCommandProvider('template', () => [
+ *     { id: 'template', heading: m.common_edit(), items: [
+ *       { id: 'template:save', label: m.common_save(), shortcut: 's', run: save }
  *     ] }
  *   ], { order: -10 })
  * );

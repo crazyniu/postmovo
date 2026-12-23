@@ -2,7 +2,6 @@
 	import { Tip } from '@openpost/ui/components/tooltip';
 	import { UserFacingError, toUserMessage } from '#lib/errors.ts';
 	import YouTubeBrand from './youtube-brand.svelte';
-	import XMessagingSettings from '#lib/components/x-messaging-settings.svelte';
 	import { onDestroy, untrack } from 'svelte';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { auth, type AuthIdentityToken } from '#lib/stores/auth.ts';
@@ -416,10 +415,6 @@
 			?.configured_connection_modes?.includes('bot') ?? false
 	);
 	let hasConnectionFailure = $derived(Boolean(lastFailedMessage || providersLoadError));
-
-	function hasXMessaging(account: SocialAccount) {
-		return account.platform === 'x' && account.publishing_backend !== 'zernio';
-	}
 
 	function canRemoveAccount(account: SocialAccount) {
 		return (
@@ -1754,8 +1749,7 @@
 												{/if}
 											</div>
 										</div>
-										{#if canEditWorkspace || (canConnectWorkspace && hasXMessaging(account))}<DropdownMenu.Root
-											>
+										{#if canEditWorkspace}<DropdownMenu.Root>
 												<DropdownMenu.Trigger>
 													{#snippet child({ props })}
 														<Button
@@ -1772,11 +1766,6 @@
 													{/snippet}
 												</DropdownMenu.Trigger>
 												<DropdownMenu.Content align="end" class="w-64">
-													{#if hasXMessaging(account)}
-														<DropdownMenu.Item onclick={() => openEditAccount(account)}
-															>{m.x_messaging_manage()}</DropdownMenu.Item
-														>
-													{/if}
 													<DropdownMenu.Item onclick={() => openEditAccount(account)}
 														>{m.accounts_details()}</DropdownMenu.Item
 													>
@@ -2332,15 +2321,6 @@
 							onDismiss={() => (accountMetadataRefreshError = '')}
 						/>
 					{/if}
-					{#if hasXMessaging(editingAccount)}
-						{#key `${selectedWorkspaceId}:${editingAccount.id}`}
-							<XMessagingSettings
-								workspaceId={selectedWorkspaceId}
-								accountId={editingAccount.id}
-								canConnect={canConnectWorkspace}
-							/>
-						{/key}
-					{/if}
 					{#if editFeaturesLoading && !editFeaturesReady}
 						<div class="rounded-lg border p-3 text-sm text-muted-foreground">
 							{m.common_loading()}
@@ -2369,7 +2349,6 @@
 									accountId={editingAccount.id}
 									features={editFeatures}
 									selections={editFeatureSelections}
-									mode="details"
 									busy={editAccountLoading}
 									onToggle={(feature, checked) => {
 										editFeatureSelections = {

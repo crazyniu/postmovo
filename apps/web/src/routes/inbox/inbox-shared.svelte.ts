@@ -118,51 +118,37 @@ export function inboxViewGuard(workspaceId: () => string, viewKey: () => string)
 	};
 }
 
-const refreshSources = {
-	messages: {
-		url: '/messages/refresh',
-		root: inboxQueryKeys.conversationsRoot,
-		queued: m.messaging_refresh_queued,
-		unavailable: m.messaging_refresh_unavailable,
-		failed: m.messaging_refresh_failed
-	},
-	engagement: {
-		url: '/engagement/refresh',
-		root: inboxQueryKeys.engagementRoot,
-		queued: m.engagement_refresh_queued,
-		unavailable: m.engagement_refresh_unavailable,
-		failed: m.engagement_refresh_failed
-	}
-} as const;
-
 export function inboxRefresh(
-	channel: keyof typeof refreshSources,
 	guard: ReturnType<typeof inboxViewGuard>,
 	notify: (message: string, tone: 'success' | 'error') => void
 ) {
 	let busy = $state(false);
-	const source = refreshSources[channel];
 
-	async function run(conversationID = '') {
+	async function run() {
 		const view = guard.capture();
 		if (busy || !view.workspaceID) return;
 		busy = true;
 		try {
 			const result = await client
-				.POST(source.url, { body: { workspace_id: view.workspaceID } })
+				.POST('/engagement/refresh', { body: { workspace_id: view.workspaceID } })
 				.catch(() => undefined);
 			if (result && !settleQueryMutationSession(view.session, result.response)) return;
 			const status = result?.data?.status;
 			if (!result || result.error || status === 'failed' || status === 'unavailable') {
-				const reason = status === 'unavailable' ? source.unavailable : source.failed;
-				if (guard.isCurrent(view)) notify(reason(), 'error');
+				if (guard.isCurrent(view))
+					notify(
+						status === 'unavailable'
+							? m.engagement_refresh_unavailable()
+							: m.engagement_refresh_failed(),
+						'error'
+					);
 				return;
 			}
-			if (guard.isCurrent(view)) notify(source.queued(), 'success');
-			const roots: QueryKey[] = [source.root(view.workspaceID)];
-			if (conversationID) roots.push(inboxQueryKeys.messagesRoot(view.workspaceID, conversationID));
+			if (guard.isCurrent(view)) notify(m.engagement_refresh_queued(), 'success');
 			await reconcileQueryMutation(queryClient, view.session, {
-				invalidate: roots.map((queryKey) => ({ queryKey, refetchType: 'none' }))
+				invalidate: [
+					{ queryKey: inboxQueryKeys.engagementRoot(view.workspaceID), refetchType: 'none' }
+				]
 			});
 		} finally {
 			busy = false;
@@ -182,9 +168,9 @@ export function updateInfinitePages<Page>(queryKey: QueryKey, updatePage: (page:
 	);
 }
 
-export type ScrollAnchor = { id: string; top: number };
+type ScrollAnchor = { id: string; top: number };
 
-export function captureScrollAnchor(
+function captureScrollAnchor(
 	root: HTMLElement | Window | undefined,
 	attribute: string
 ): ScrollAnchor | null {
@@ -203,7 +189,7 @@ export function captureScrollAnchor(
 	return null;
 }
 
-export function restoreScrollAnchor(
+function restoreScrollAnchor(
 	root: HTMLElement | Window | undefined,
 	attribute: string,
 	anchor: ScrollAnchor

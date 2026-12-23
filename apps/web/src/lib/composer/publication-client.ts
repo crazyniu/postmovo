@@ -225,8 +225,7 @@ export function publicationDraft(publication: Publication): PublicationDraft {
 		metadata: publication.metadata,
 		media: mediaInput(publication.media),
 		segments: (publication.segments ?? []).map(publicationSegmentInput),
-		renditions: (publication.renditions ?? []).map(renditionInput),
-		repost_override: publication.repost_override
+		renditions: (publication.renditions ?? []).map(renditionInput)
 	};
 	if (publication.source_url) draft.source_url = publication.source_url;
 	if (publication.social_set_id) draft.social_set_id = publication.social_set_id;
@@ -280,8 +279,7 @@ function publicationUpdate(draft: PublicationDraft, expectedRevision: number): P
 			...segment,
 			settings: { tracked_links: [], ...segment.settings }
 		})),
-		renditions: draft.renditions,
-		repost_override: draft.repost_override
+		renditions: draft.renditions
 	};
 	if (draft.scheduled_at) {
 		update.scheduled_at = draft.scheduled_at;

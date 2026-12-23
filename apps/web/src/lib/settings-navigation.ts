@@ -264,14 +264,6 @@ const settingsDestinationDefinitions = [
 		access: 'everyone',
 		aliases: ['social-accounts'],
 		moved: true
-	},
-	{
-		id: 'reposts',
-		group: 'workspace',
-		label: m.common_reposts,
-		loadingVariant: 'list',
-		access: 'everyone',
-		moved: true
 	}
 ] as const satisfies readonly SettingsDestinationDefinition[];
 
@@ -398,7 +390,6 @@ export function settingsTabRedirect(id: SettingsDestinationID, url: ReadonlyURL)
 		const search = params.toString();
 		return `/accounts${search ? `?${search}` : ''}${url.hash}`;
 	}
-	if (id === 'reposts') return '/workflows/reposts';
 	return null;
 }
 
@@ -439,6 +430,5 @@ export const settingsDestinationIcons = {
 	ownership: 'organization',
 	people: 'users',
 	branding: 'appearance',
-	accounts: 'settings',
-	reposts: 'settings'
+	accounts: 'settings'
 } satisfies Record<SettingsDestinationID, ThemeIconRole>;

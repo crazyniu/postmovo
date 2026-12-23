@@ -22,7 +22,6 @@ describe('publication-codec hydration and serialization', () => {
 			id: 'pub-1',
 			revision: 4,
 			review_state: 'approved',
-			repost_override: { mode: 'inherit' },
 			social_set_id: 'set-1',
 			source_url: 'https://openpost.dev',
 			metadata: {},
