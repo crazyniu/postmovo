@@ -81,7 +81,7 @@ func TestAdminOnlyFeatureRoutesKeepAuthenticationFirst(t *testing.T) {
 }
 
 func TestAdminOnlyOperationMatchesPathTemplates(t *testing.T) {
-	all := []string{"app_branding", "links", "messages", "creative_tools", "stock_media"}
+	all := []string{"app_branding", "links", "messages", "creative_tools", "stock_media", "sso", "organization_settings"}
 	for _, tc := range []struct {
 		method, path string
 		hidden       bool
@@ -100,6 +100,22 @@ func TestAdminOnlyOperationMatchesPathTemplates(t *testing.T) {
 		// The app still reads its own branding.
 		{http.MethodGet, "/app-branding/{workspace_id}", false},
 		{http.MethodPut, "/app-branding/{workspace_id}", true},
+		{http.MethodGet, "/organizations/{organization_id}/identity-providers", true},
+		{http.MethodPost, "/organizations/{organization_id}/identity-providers", true},
+		{http.MethodPatch, "/organizations/{organization_id}/identity-providers/{provider_id}", true},
+		{http.MethodPut, "/organizations/{organization_id}/sso-policy", true},
+		{http.MethodPut, "/engagement/triage", true},
+		{http.MethodGet, "/engagement/triage", false},
+		// Hidden organization pages share these with pages customers use, or only
+		// their organization's owner can call them.
+		{http.MethodPost, "/posting-schedules", false},
+		{http.MethodPatch, "/workspaces/{id}/settings", false},
+		{http.MethodPatch, "/workspaces/{id}/members/{user_id}", false},
+		{http.MethodPatch, "/organizations/{id}/members/{user_id}", false},
+		{http.MethodPost, "/organizations/{id}/ownership-transfer", false},
+		{http.MethodPost, "/organization-ownership-transfers/accept", false},
+		{http.MethodDelete, "/organizations/{id}", false},
+		{http.MethodDelete, "/auth/account", false},
 	} {
 		require.Equal(t, tc.hidden, adminOnlyOperation(all, tc.method, tc.path), "%s %s", tc.method, tc.path)
 	}

@@ -52,12 +52,17 @@ var adminOnlyRoutes = []adminOnlyRoute{
 	{feature: "creative_tools", path: "/screenshot-templates"},
 	// The shell reads the workspace's branding; only changing it closes.
 	{feature: "app_branding", path: "/app-branding", writes: true},
+	{feature: "sso", path: "/organizations/{}/identity-providers"},
 	{feature: "sso", path: "/organizations/{}/sso-domains"},
 	{feature: "sso", path: "/organizations/{}/sso-policy"},
 	{feature: "audit_log", path: "/organizations/{}/audit-events"},
 	{feature: "audit_log", path: "/organizations/{}/identity-audit-events"},
 	{feature: "audit_log", path: "/workspaces/{}/access-audit"},
 	{feature: "public_profiles", path: "/public/profiles"},
+	// Only the AI comment labels close here. The posting schedule shares its
+	// operations with each channel's own times, and an organization's owner
+	// keeps the ownership and member role operations.
+	{feature: "organization_settings", path: "/engagement/triage", writes: true},
 }
 
 // adminOnlyMCPTools maps MCP operation names to their feature area.
