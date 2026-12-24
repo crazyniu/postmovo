@@ -378,36 +378,36 @@
 	</CommentCard>
 {/snippet}
 
+{#snippet titleTools()}
+	<SaveViewButton />
+	{#if kind === 'comment'}
+		<CommentScoreRing unanswered={waiting.comments} />
+	{/if}
+{/snippet}
+
+{#snippet headerActions()}
+	<Segmented
+		value={view}
+		options={viewOptions.map((option) => ({
+			value: option.id,
+			label: option.label(),
+			icon: option.icon,
+			href: hrefWith('view', option.id === 'list' ? 'list' : '')
+		}))}
+		label={m.postmovo_community_view()}
+		optionLabels="wide"
+	/>
+{/snippet}
+
 <PageContainer
 	title={m.common_inbox()}
 	themeIconRole="communications"
 	headerActionLayout="inline"
 	loading={initialLoading}
 	loadingLayout="list"
+	trailing={frameQuiet ? undefined : titleTools}
+	actions={frameQuiet ? undefined : headerActions}
 >
-	{#snippet trailing()}
-		{#if !frameQuiet}
-			<SaveViewButton />
-			{#if kind === 'comment'}
-				<CommentScoreRing unanswered={waiting.comments} />
-			{/if}
-		{/if}
-	{/snippet}
-	{#snippet actions()}
-		{#if !frameQuiet}
-			<Segmented
-				value={view}
-				options={viewOptions.map((option) => ({
-					value: option.id,
-					label: option.label(),
-					icon: option.icon,
-					href: hrefWith('view', option.id === 'list' ? 'list' : '')
-				}))}
-				label={m.postmovo_community_view()}
-				optionLabels="wide"
-			/>
-		{/if}
-	{/snippet}
 	{#snippet navigation()}
 		{#if !frameQuiet}
 			<div class="flex flex-col gap-3">

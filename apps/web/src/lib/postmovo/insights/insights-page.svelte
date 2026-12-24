@@ -502,66 +502,66 @@
 	</div>
 {/snippet}
 
+{#snippet titleTools()}
+	<SaveViewButton />
+{/snippet}
+
+{#snippet headerActions()}
+	{#if canEdit}
+		<Button
+			variant="outline"
+			disabled={refreshing || accounts.length === 0}
+			onclick={() => void refresh()}
+		>
+			<ThemeIcon role="refresh" class="size-4" />
+			<span class="max-sm:sr-only">{m.common_refresh()}</span>
+		</Button>
+	{/if}
+	<DropdownMenu.Root>
+		<DropdownMenu.Trigger disabled={!overview || accounts.length === 0}>
+			{#snippet child({ props })}
+				<Button {...props} variant="outline" data-testid="insights-export">
+					<ThemeIcon role="download" class="size-4" />
+					<span class="max-sm:sr-only">{m.common_export()}</span>
+					<ThemeIcon role="chevron-down" class="size-3.5 max-sm:hidden" />
+				</Button>
+			{/snippet}
+		</DropdownMenu.Trigger>
+		<DropdownMenu.Content align="end" class="w-72">
+			<DropdownMenu.Item onSelect={() => (reportOpen = true)}>
+				<ThemeIcon role="file" class="size-4" />
+				<span class="grid min-w-0 flex-1">
+					<span>{m.postmovo_report_pdf()}</span>
+					<span class="text-xs text-muted-foreground">{m.postmovo_report_pdf_hint()}</span>
+				</span>
+			</DropdownMenu.Item>
+			<DropdownMenu.Item onSelect={() => (exportOpen = true)}>
+				<ThemeIcon role="analytics" class="size-4" />
+				<span class="grid min-w-0 flex-1">
+					<span>{m.postmovo_report_spreadsheet()}</span>
+					<span class="text-xs text-muted-foreground">{m.postmovo_report_spreadsheet_hint()}</span>
+				</span>
+			</DropdownMenu.Item>
+			<DropdownMenu.Item onSelect={downloadMarkdown}>
+				<ThemeIcon role="code" class="size-4" />
+				<span class="grid min-w-0 flex-1">
+					<span>{m.postmovo_report_markdown()}</span>
+					<span class="text-xs text-muted-foreground">{m.postmovo_report_markdown_hint()}</span>
+				</span>
+			</DropdownMenu.Item>
+		</DropdownMenu.Content>
+	</DropdownMenu.Root>
+{/snippet}
+
 <PageContainer
 	title={m.common_analytics()}
 	themeIconRole="analytics"
 	headerActionLayout="inline"
 	loading={initialLoading}
 	loadingLayout="list"
+	trailing={frameQuiet ? undefined : titleTools}
+	actions={frameQuiet ? undefined : headerActions}
 >
-	{#snippet trailing()}
-		{#if !frameQuiet}<SaveViewButton />{/if}
-	{/snippet}
-	{#snippet actions()}
-		{#if !frameQuiet}
-			{#if canEdit}
-				<Button
-					variant="outline"
-					disabled={refreshing || accounts.length === 0}
-					onclick={() => void refresh()}
-				>
-					<ThemeIcon role="refresh" class="size-4" />
-					<span class="max-sm:sr-only">{m.common_refresh()}</span>
-				</Button>
-			{/if}
-			<DropdownMenu.Root>
-				<DropdownMenu.Trigger disabled={!overview || accounts.length === 0}>
-					{#snippet child({ props })}
-						<Button {...props} variant="outline" data-testid="insights-export">
-							<ThemeIcon role="download" class="size-4" />
-							<span class="max-sm:sr-only">{m.common_export()}</span>
-							<ThemeIcon role="chevron-down" class="size-3.5 max-sm:hidden" />
-						</Button>
-					{/snippet}
-				</DropdownMenu.Trigger>
-				<DropdownMenu.Content align="end" class="w-72">
-					<DropdownMenu.Item onSelect={() => (reportOpen = true)}>
-						<ThemeIcon role="file" class="size-4" />
-						<span class="grid min-w-0 flex-1">
-							<span>{m.postmovo_report_pdf()}</span>
-							<span class="text-xs text-muted-foreground">{m.postmovo_report_pdf_hint()}</span>
-						</span>
-					</DropdownMenu.Item>
-					<DropdownMenu.Item onSelect={() => (exportOpen = true)}>
-						<ThemeIcon role="analytics" class="size-4" />
-						<span class="grid min-w-0 flex-1">
-							<span>{m.postmovo_report_spreadsheet()}</span>
-							<span class="text-xs text-muted-foreground"
-								>{m.postmovo_report_spreadsheet_hint()}</span
-							>
-						</span>
-					</DropdownMenu.Item>
-					<DropdownMenu.Item onSelect={downloadMarkdown}>
-						<ThemeIcon role="code" class="size-4" />
-						<span class="grid min-w-0 flex-1">
-							<span>{m.postmovo_report_markdown()}</span>
-							<span class="text-xs text-muted-foreground">{m.postmovo_report_markdown_hint()}</span>
-						</span>
-					</DropdownMenu.Item>
-				</DropdownMenu.Content>
-			</DropdownMenu.Root>
-		{/if}
-	{/snippet}
 	{#snippet navigation()}
 		{#if !frameQuiet}
 			<div class="flex flex-wrap items-center gap-2">
