@@ -115,6 +115,12 @@ Every setting comes from the environment or its `_FILE` variant and is read at s
 | `OPENPOST_PADDLE_ENVIRONMENT` | To sell plans | empty | `sandbox` or `production`. The prefixes of the API key and the client token must match it. |
 | `OPENPOST_PADDLE_CLIENT_TOKEN` | To sell plans | empty | Browser-safe Paddle.js client token for the payment page. |
 | `OPENPOST_PADDLE_WEBHOOK_SECRET` | To sell plans | empty | Secret that verifies Paddle events sent to `/api/v1/plans/paddle/webhook`. |
+| `POSTMOVO_APP_STORE_ISSUER_ID` | To sell in the App Store | empty | Issuer ID of the In-App Purchase keys in App Store Connect. |
+| `POSTMOVO_APP_STORE_KEY_ID` | To sell in the App Store | empty | ID of the In-App Purchase key. |
+| `POSTMOVO_APP_STORE_PRIVATE_KEY` | To sell in the App Store | empty | Text of that key's `.p8` file. Line breaks may be written as `\n`. |
+| `POSTMOVO_GOOGLE_PLAY_SERVICE_ACCOUNT` | To sell in Google Play | empty | JSON key of the Google Cloud service account that reads and acknowledges purchases. |
+| `POSTMOVO_GOOGLE_PLAY_PUSH_ACCOUNT` | To sell in Google Play | empty | Address of the service account that Pub/Sub signs the pushed notifications as. |
+| `POSTMOVO_STORE_TEST_ORGANIZATIONS` | No | empty | Comma-separated organization IDs that may use sandbox and test purchases, such as the store reviewers' organization. |
 | `OPENPOST_PADDLE_API_BASE_URL` | No | Paddle API of the environment | Another address of the Paddle API, for tests. |
 | `OPENPOST_X_MONTHLY_BUDGET_MICROUSD` | No | `0` | Monthly X request budget per organization (UTC month, shared by its workspaces), in millionths of a US dollar. `0` sets no limit. |
 | `OPENPOST_X_POST_CREATE_COST_MICROUSD` | No | `15000` | Estimated X cost for a post without a URL, in millionths of a US dollar. Keep this aligned with current X pricing. |

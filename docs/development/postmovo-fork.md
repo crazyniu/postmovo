@@ -38,7 +38,7 @@ PostMovo started as a fork of [OpenPost](https://github.com/getopenpost/openpost
 | -------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | Pages, sidebar | `apps/web/src/lib/postmovo/<area>/`, mounted by thin files in `routes/`                   | `internal/api/handlers/postmovo_*.go`                                   |
 | Feature areas  | `lib/postmovo/shell.ts`, `settings-areas.ts`                                              | `internal/config/postmovo_features.go`: what this instance cannot serve |
-| Plans          | `lib/postmovo/billing/`                                                                   | `services/postmovoplans` (limits), `services/postmovobilling` (Paddle)  |
+| Plans          | `lib/postmovo/billing/`                                                                   | `services/postmovoplans` (limits), `services/postmovobilling` (Paddle), `services/postmovostores` (App Store, Google Play) |
 | Webhooks       | `lib/postmovo/webhooks/`                                                                  | `services/workspacewebhooks`                                            |
 | Feeds          | `lib/postmovo/feeds/`                                                                     | `services/postmovofeeds`                                                |
 | Public site    | `apps/marketing/src/routes/_postmovo/`; its languages in `_postmovo/i18n/`                | none                                                                    |
@@ -67,6 +67,9 @@ PostMovo started as a fork of [OpenPost](https://github.com/getopenpost/openpost
 - `POSTMOVO_PLANS=on` turns on Buffer's plans. Prices and limits follow Buffer's pricing page: check it before changing them. `postmovobilling/rates.json` and the web's `billing/plans.ts` must match; a test compares them. After a change of rates run `scripts/paddle-catalog.mjs` again.
 - Locked channels are computed, never stored: the oldest channels up to the plan's count stay open.
 - Paddle's events only name the subscription. `Sync` reads the state from Paddle, so an event can be repeated or late.
+- The App Store and Google Play work the same way in `postmovostores`: the phone and the notifications only name a purchase, the store says what it pays for. `postmovo_store_check` asks again when a notification is lost.
+- Product IDs such as `team-3-yearly` are App Store products and base plans of the one Google Play subscription `postmovo`. They can never be changed at the stores and stand in `postmovostores/products.go` and in the app's `features/plans/products.dart`.
+- Google Play starts a smaller plan at once, so `store_subscriptions` keeps the larger one until its paid period ends.
 - A failed usage count never blocks an API request. MCP sign-ins and app tokens do not count as API keys.
 - `POSTMOVO_MCP_URL` gives the MCP endpoint a host of its own (`https://mcp.postmovo.com`, `handlers/postmovo_mcp_host.go`). That host answers nothing else of the app; the app's `/mcp` keeps working. See [MCP](mcp.md#the-endpoints-own-host).
 - `POSTMOVO_API_URL` does the same for the HTTP API (`https://api.postmovo.com/v1`, `handlers/postmovo_api_host.go`). Provider callbacks, webhooks from the networks and `/oauth` stay on the app's address, where the platforms have them registered. See [API address](api-tokens.md#the-apis-own-host).

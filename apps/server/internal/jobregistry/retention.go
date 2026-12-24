@@ -35,7 +35,7 @@ var recurringJobTypes = []string{
 	TypeProviderInboxDrain,
 	TypeQueueReminderSweep, TypeYouTubeProfileSweep, TypeYouTubeProfileAccount,
 	TypeTrackedLinkSweep, TypeScheduledAccountCheck,
-	TypeMediaCleanup, TypeRefreshToken, TypePostmovoAccountDeletion,
+	TypeMediaCleanup, TypeRefreshToken, TypePostmovoAccountDeletion, TypePostmovoStoreCheck,
 }
 
 // PruneFinishedJobs deletes finished jobs whose last run is older than their

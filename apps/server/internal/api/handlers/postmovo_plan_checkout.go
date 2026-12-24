@@ -129,12 +129,13 @@ func (h *PlansHandler) registerCheckoutRoutes(api huma.API) {
 	}, h.checkoutConfig)
 }
 
-// RegisterWebhook takes Paddle's events. The signature is over the raw body,
+// RegisterWebhook takes the events of Paddle and the phone stores. The signature is over the raw body,
 // so the route is outside the API framework.
 func (h *PlansHandler) RegisterWebhook(e *echo.Echo) {
 	if h.billing != nil {
 		e.POST("/api/v1/plans/paddle/webhook", h.paddleWebhook)
 	}
+	h.registerStoreNotifications(e)
 }
 
 func (h *PlansHandler) paddleWebhook(c echo.Context) error {
