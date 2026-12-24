@@ -37,54 +37,55 @@ func (h *OAuthHandler) DisconnectAccount(api huma.API) {
 		Tags:        []string{tagAccounts},
 		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
 		Errors:      []int{403, 404, 409},
-	}, func(ctx context.Context, input *DisconnectAccountInput) (*struct{}, error) {
-		account, err := h.getEditableAccount(ctx, input.AccountID, middleware.GetUserID(ctx))
-		if err != nil {
-			return nil, err
-		}
-		if account.OAuthGrantID == "" {
-			return nil, huma.Error409Conflict(lastGrantDestinationMessage)
-		}
+	}, h.disconnectAccount)
+}
 
-		err = h.db.RunInTx(ctx, &sql.TxOptions{}, func(txCtx context.Context, tx bun.Tx) error {
-			if err := prepareDisconnect(txCtx, tx, account); err != nil {
-				return err
-			}
-			result, err := tx.NewUpdate().Model((*models.SocialAccount)(nil)).
-				Set("is_active = ?", false).
-				Where("id = ? AND workspace_id = ? AND oauth_grant_id = ? AND is_active = ?", account.ID, account.WorkspaceID, account.OAuthGrantID, true).
-				Exec(txCtx)
-			if err != nil {
-				return err
-			}
-			updated, err := result.RowsAffected()
-			if err != nil {
-				return err
-			}
-			if updated != 1 {
-				return sql.ErrNoRows
-			}
-			// PostMovo fork: tell the workspace's webhooks the channel stopped working.
-			if err := enqueueDisconnectedChannels(txCtx, tx, []models.SocialAccount{account}, time.Now().UTC()); err != nil {
-				return err
-			}
-			if account.Platform == "youtube" {
-				return dataretention.RetireYouTubeAccount(txCtx, tx, time.Now().UTC(), account.WorkspaceID, account.ID)
-			}
-			return nil
-		})
-		if errors.Is(err, errLastGrantDestination) {
-			return nil, huma.Error409Conflict(lastGrantDestinationMessage)
-		}
-		if errors.Is(err, sql.ErrNoRows) {
-			return nil, huma.Error404NotFound("active provider grant not found")
-		}
-		if err != nil {
-			return nil, huma.Error500InternalServerError("failed to disconnect account")
-		}
+func (h *OAuthHandler) disconnectAccount(ctx context.Context, input *DisconnectAccountInput) (*struct{}, error) {
+	account, err := h.getEditableAccount(ctx, input.AccountID, middleware.GetUserID(ctx))
+	if err != nil {
+		return nil, err
+	}
+	if account.OAuthGrantID == "" {
+		return nil, huma.Error409Conflict(lastGrantDestinationMessage)
+	}
 
-		return nil, nil
+	err = h.db.RunInTx(ctx, &sql.TxOptions{}, func(txCtx context.Context, tx bun.Tx) error {
+		if err := prepareDisconnect(txCtx, tx, account); err != nil {
+			return err
+		}
+		result, err := tx.NewUpdate().Model((*models.SocialAccount)(nil)).
+			Set("is_active = ?", false).
+			Where("id = ? AND workspace_id = ? AND oauth_grant_id = ? AND is_active = ?", account.ID, account.WorkspaceID, account.OAuthGrantID, true).
+			Exec(txCtx)
+		if err != nil {
+			return err
+		}
+		updated, err := result.RowsAffected()
+		if err != nil {
+			return err
+		}
+		if updated != 1 {
+			return sql.ErrNoRows
+		}
+		// PostMovo fork: tell the workspace's webhooks the channel stopped working.
+		if err := enqueueDisconnectedChannels(txCtx, tx, []models.SocialAccount{account}, time.Now().UTC()); err != nil {
+			return err
+		}
+		if account.Platform == "youtube" {
+			return dataretention.RetireYouTubeAccount(txCtx, tx, time.Now().UTC(), account.WorkspaceID, account.ID)
+		}
+		return nil
 	})
+	if errors.Is(err, errLastGrantDestination) {
+		return nil, huma.Error409Conflict(lastGrantDestinationMessage)
+	}
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, huma.Error404NotFound("active provider grant not found")
+	}
+	if err != nil {
+		return nil, huma.Error500InternalServerError("failed to disconnect account")
+	}
+	return nil, nil
 }
 
 func prepareDisconnect(ctx context.Context, tx bun.Tx, account models.SocialAccount) error {
@@ -129,28 +130,30 @@ func (h *OAuthHandler) RevokeAccountGrant(api huma.API) {
 		Tags:        []string{tagAccounts},
 		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
 		Errors:      []int{403, 404, 502},
-	}, func(ctx context.Context, input *RevokeAccountGrantInput) (*struct{}, error) {
-		userID := middleware.GetUserID(ctx)
-		account, err := h.getEditableAccount(ctx, input.AccountID, userID)
-		if err != nil {
-			return nil, err
+	}, h.revokeAccountGrant)
+}
+
+func (h *OAuthHandler) revokeAccountGrant(ctx context.Context, input *RevokeAccountGrantInput) (*struct{}, error) {
+	userID := middleware.GetUserID(ctx)
+	account, err := h.getEditableAccount(ctx, input.AccountID, userID)
+	if err != nil {
+		return nil, err
+	}
+	if err := h.revokeProviderAuthorization(ctx, account); err != nil {
+		log.Printf("failed to revoke provider authorization account=%s provider=%s: %v", account.ID, account.Platform, err)
+		return nil, huma.Error502BadGateway("failed to revoke provider authorization")
+	}
+	now := time.Now().UTC()
+	if err := h.db.RunInTx(ctx, &sql.TxOptions{}, func(txCtx context.Context, tx bun.Tx) error {
+		return persistAccountGrantRevocation(txCtx, tx, account, userID, now)
+	}); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, huma.Error404NotFound("provider grant not found")
 		}
-		if err := h.revokeProviderAuthorization(ctx, account); err != nil {
-			log.Printf("failed to revoke provider authorization account=%s provider=%s: %v", account.ID, account.Platform, err)
-			return nil, huma.Error502BadGateway("failed to revoke provider authorization")
-		}
-		now := time.Now().UTC()
-		if err := h.db.RunInTx(ctx, &sql.TxOptions{}, func(txCtx context.Context, tx bun.Tx) error {
-			return persistAccountGrantRevocation(txCtx, tx, account, userID, now)
-		}); err != nil {
-			if errors.Is(err, sql.ErrNoRows) {
-				return nil, huma.Error404NotFound("provider grant not found")
-			}
-			return nil, huma.Error500InternalServerError("failed to revoke provider grant")
-		}
-		h.cleanupRevokedYouTubeData(ctx, account, now)
-		return nil, nil
-	})
+		return nil, huma.Error500InternalServerError("failed to revoke provider grant")
+	}
+	h.cleanupRevokedYouTubeData(ctx, account, now)
+	return nil, nil
 }
 
 // Commit local revocation before attempting cleanup. The revoked grant itself

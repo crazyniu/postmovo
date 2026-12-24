@@ -6582,7 +6582,7 @@ export interface components {
             readonly $schema?: string;
             /** @description Limit the networks offered; omit to offer every network available */
             platforms?: string[] | null;
-            /** @description Where the end user goes when they finish or cancel: an https URL (http only for localhost). PostMovo adds connect_link_id, status (connected or cancelled) and account_ids. */
+            /** @description Where the end user goes when they finish or cancel: an https URL (http only on a private network). PostMovo adds connect_link_id, status (connected or cancelled) and account_ids. */
             return_url: string;
             workspace_id: string;
         };

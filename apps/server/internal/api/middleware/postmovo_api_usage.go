@@ -22,6 +22,27 @@ type rateLimited interface {
 	RateLimited() (message string, retryAfter time.Duration)
 }
 
+// Operations a self-hosted PostMovo calls in the background to keep the numbers
+// and comments of its cloud channels up to date.
+const (
+	OperationGetRelayChannel     = "get-relay-channel"
+	OperationCallRelayChannel    = "call-relay-channel"
+	OperationReleaseRelayChannel = "release-relay-channel"
+)
+
+// unmeteredOperations have a limit of their own instead of using up the plan's
+// API requests.
+var unmeteredOperations = operationSet(OperationGetRelayChannel, OperationCallRelayChannel, OperationReleaseRelayChannel)
+
+type unmeteredKey struct{}
+
+func meteringContext(ctx context.Context, operationID string) context.Context {
+	if _, unmetered := unmeteredOperations[operationID]; unmetered {
+		return context.WithValue(ctx, unmeteredKey{}, true)
+	}
+	return ctx
+}
+
 // WithAPIUsage meters API key requests on an instance with plans.
 func (s *CompositeService) WithAPIUsage(recorder APIUsageRecorder) *CompositeService {
 	s.usage = recorder
@@ -31,7 +52,7 @@ func (s *CompositeService) WithAPIUsage(recorder APIUsageRecorder) *CompositeSer
 // recordAPIUsage returns only the rate limit: a count that failed to save
 // must not turn a valid key away.
 func (s *CompositeService) recordAPIUsage(ctx context.Context, userID string) error {
-	if s.usage == nil {
+	if s.usage == nil || ctx.Value(unmeteredKey{}) != nil {
 		return nil
 	}
 	err := s.usage.RecordAPIRequest(ctx, userID)

@@ -157,6 +157,15 @@ func TestConnectLinkConnectsWithoutPostMovoLogin(t *testing.T) {
 	require.Equal(t, http.StatusUnauthorized, c.request(http.MethodPost, "/api/v1/connect-links",
 		map[string]any{"workspace_id": "ws-1", "return_url": "https://customer.example/done"}, false, "").Code)
 
+	// A self-hosted PostMovo often runs on a home network without a certificate.
+	for returnURL, allowed := range map[string]bool{
+		"http://localhost:8080/done": true, "http://nas/done": true, "http://nas.local:8080/done": true, "http://192.168.1.20:8080/done": true,
+		"http://100.101.102.103/done": true, "http://[fd00::1]:8080/done": true, "http://8.8.8.8/done": false, "http://nas.local.example/done": false,
+	} {
+		_, err := checkReturnURL(returnURL)
+		require.Equal(t, allowed, err == nil, returnURL)
+	}
+
 	link, token := c.createLink("threads")
 	require.Equal(t, "open", link.Status)
 	page := c.page(token)

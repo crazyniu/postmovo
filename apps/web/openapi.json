@@ -3758,7 +3758,7 @@
 						"type": ["array", "null"]
 					},
 					"return_url": {
-						"description": "Where the end user goes when they finish or cancel: an https URL (http only for localhost). PostMovo adds connect_link_id, status (connected or cancelled) and account_ids.",
+						"description": "Where the end user goes when they finish or cancel: an https URL (http only on a private network). PostMovo adds connect_link_id, status (connected or cancelled) and account_ids.",
 						"maxLength": 2048,
 						"minLength": 1,
 						"type": "string"
