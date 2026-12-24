@@ -176,6 +176,7 @@ func (h *OAuthHandler) appCallbackURL(ctx context.Context, input *OAuthCallbackI
 	query := url.Values{}
 	for name, value := range map[string]string{
 		"code": input.Code, "state": input.State, "error": input.Error, "error_description": input.ErrorDescription,
+		"connect_link_id": input.ConnectLinkID, "status": input.ConnectStatus,
 	} {
 		if value != "" {
 			query.Set(name, value)
@@ -204,6 +205,7 @@ func (h *OAuthHandler) AppCallback(api huma.API) {
 		resp, err := h.handleOAuthCallback(ctx, &OAuthCallbackInput{
 			Platform: input.Platform, Code: query.Get("code"), State: query.Get("state"),
 			Error: query.Get("error"), ErrorDescription: query.Get("error_description"),
+			ConnectLinkID: query.Get("connect_link_id"), ConnectStatus: query.Get("status"),
 		})
 		if err != nil {
 			return nil, err

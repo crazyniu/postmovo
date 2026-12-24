@@ -14,7 +14,8 @@ func isDiscordBotAccount(account models.SocialAccount) bool {
 }
 
 func isInstagramLoginAccount(account models.SocialAccount) bool {
-	return platform.AccountProviderKey(account.Platform, account.InstanceURL, account.CapabilityState) == "instagram:"+platform.ConnectionModeInstagramLogin
+	return account.Platform == capabilities.ProviderInstagram &&
+		accountCapabilityState(account)["connection_type"] == platform.ConnectionModeInstagramLogin
 }
 
 func discordChannelIssue(account models.SocialAccount, profile, outputProfile string, settings map[string]any) *capabilities.ValidationIssue {

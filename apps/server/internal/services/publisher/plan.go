@@ -455,7 +455,8 @@ func (s *Service) prepareOutputSettings(ctx context.Context, plan *deliveryPlan,
 			segment.mediaSettings[i] = capabilities.NormalizeMediaItemSettings(account.Platform, plan.rendition.OutputProfile, plan.rendition.Profile, item, segment.mediaSettings[i])
 		}
 	}
-	if account.Platform == "x" {
+	// PostMovo's cloud looks up the tagged people of its own channels.
+	if account.Platform == "x" && !platform.ConnectedThroughPostMovo(account.Platform, account.CapabilityState) {
 		request := &platform.PublishRequest{MediaSettings: segment.mediaSettings}
 		if err := s.withFreshToken(ctx, plan.deliveryTarget, func(token string, _ bool) error {
 			return s.resolveRenditionTaggedUsers(ctx, plan.publication.WorkspaceID, plan.provider, token, request)

@@ -304,6 +304,9 @@ func MergeAppConfigs(base []AppConfig, overrides ...AppConfig) []AppConfig {
 
 func AppConfigMergeKey(app AppConfig) string {
 	app = NormalizeAppConfig(app)
+	if app.ConnectionMode == ConnectionModePostMovo {
+		return app.Provider + ":" + app.ConnectionMode
+	}
 	if app.Provider == providerInstagram && app.ConnectionMode == ConnectionModeInstagramLogin {
 		return app.Provider + ":" + app.ConnectionMode
 	}
@@ -321,6 +324,9 @@ func AppConfigMergeKey(app AppConfig) string {
 // continue to resolve to the canonical incoming-webhook adapter.
 func AccountProviderKey(provider, instanceURL, capabilityStateJSON string) string {
 	provider = strings.ToLower(strings.TrimSpace(provider))
+	if ConnectedThroughPostMovo(provider, capabilityStateJSON) {
+		return provider + ":" + ConnectionModePostMovo
+	}
 	if provider == providerInstagram {
 		state := settingx.ReadPersistedStrings(capabilityStateJSON, provider+" account capability state")
 		if state["connection_type"] == ConnectionModeInstagramLogin {
@@ -353,6 +359,16 @@ func AccountProviderKey(provider, instanceURL, capabilityStateJSON string) strin
 		}
 	}
 	return provider
+}
+
+// ConnectedThroughPostMovo reports a channel that signed in on PostMovo's
+// cloud, with the PostMovo API key of this self-hosted server.
+func ConnectedThroughPostMovo(provider, capabilityStateJSON string) bool {
+	if !strings.Contains(capabilityStateJSON, `"`+CapabilityStateVia+`"`) {
+		return false
+	}
+	state := settingx.ReadPersistedStrings(capabilityStateJSON, provider+" account capability state")
+	return state[CapabilityStateVia] == ConnectionModePostMovo
 }
 
 func NormalizeAppConfig(app AppConfig) AppConfig {

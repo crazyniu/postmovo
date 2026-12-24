@@ -22,7 +22,6 @@ var namedErrors = map[string]error{
 	"comment_action_unsupported": platform.ErrUnsupportedCommentAction,
 	"post_delete_permission":     platform.ErrPostDeletePermission,
 	"post_delete_unsupported":    platform.ErrPostDeleteUnsupported,
-	"metadata_unsupported":       platform.ErrAccountMetadataRefreshUnsupported,
 }
 
 // ReconnectCode is the code of a call that failed because the channel must be

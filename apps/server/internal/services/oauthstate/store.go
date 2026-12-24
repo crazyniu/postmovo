@@ -15,6 +15,8 @@ import (
 const (
 	challengeType = "oauth_state"
 	defaultTTL    = 10 * time.Minute
+	// cloudTTL outlasts the 30 minutes PostMovo's sign-in page stays open.
+	cloudTTL = 35 * time.Minute
 )
 
 type Store struct {
@@ -38,6 +40,9 @@ type Payload struct {
 	ConnectAttempt string `json:"connect_attempt,omitempty"`
 	// App marks a sign-in the PostMovo phone app started and will finish.
 	App bool `json:"app,omitempty"`
+	// CloudWorkspaceID is the PostMovo account's workspace a self-hosted
+	// server's channel signs in to, when it does so with an API key.
+	CloudWorkspaceID string `json:"cloud_workspace_id,omitempty"`
 }
 
 func NewStore(db *bun.DB) *Store {
@@ -50,13 +55,17 @@ func (s *Store) Create(ctx context.Context, payload Payload) (string, error) {
 		return "", err
 	}
 
+	ttl := s.ttl
+	if payload.CloudWorkspaceID != "" {
+		ttl = max(ttl, cloudTTL)
+	}
 	state := uuid.NewString()
 	challenge := &models.AuthChallenge{
 		ID:        state,
 		UserID:    payload.UserID,
 		Type:      challengeType,
 		Payload:   string(raw),
-		ExpiresAt: time.Now().UTC().Add(s.ttl),
+		ExpiresAt: time.Now().UTC().Add(ttl),
 		CreatedAt: time.Now().UTC(),
 	}
 

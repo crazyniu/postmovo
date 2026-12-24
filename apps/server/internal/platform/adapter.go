@@ -22,6 +22,9 @@ type PublishRequest struct {
 	MediaSettings    []map[string]interface{}
 	Media            []MediaItem
 	ReplyToID        string
+	// OpenMedia opens a file the settings name by its media ID. It is set for
+	// publishers that take the files themselves.
+	OpenMedia func(ctx context.Context, mediaID string) (UploadMediaRequest, io.Closer, error)
 
 	// OperationID and IdempotencyKey identify one logical provider mutation.
 	// They never contain content or credentials. Adapters may use the
@@ -160,6 +163,7 @@ type UploadMediaRequest struct {
 	MimeType          string
 	Filename          string
 	Size              int64
+	SHA256            string
 	Width             int
 	Height            int
 	DurationMS        int64

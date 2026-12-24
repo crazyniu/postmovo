@@ -691,7 +691,7 @@ func hasBlockingIssues(issues []capabilities.ValidationIssue) bool {
 func validateRenditionOutput(account models.SocialAccount, rendition models.Rendition, segment RenditionSegmentResponse, media, destinationMedia []capabilities.MediaItem, settings map[string]any) []capabilities.ValidationIssue {
 	title := publicationFirstNonEmpty(segment.Title, rendition.Title)
 	description := publicationFirstNonEmpty(segment.Description, rendition.Description)
-	issues := capabilities.ValidateSegmentOutput(rendition.Platform, rendition.OutputProfile, rendition.Profile, segment.Body, title, description, media, destinationMedia, settings)
+	issues := capabilities.ValidateSegmentOutput(rendition.Platform, rendition.OutputProfile, rendition.Profile, segment.Body, title, description, filesForChannel(account, media), destinationMedia, settings)
 	return append(issues, instagramLoginSettingsIssues(account, rendition, settings)...)
 }
 
