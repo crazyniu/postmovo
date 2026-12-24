@@ -1,7 +1,8 @@
 // Draws the film's frames in Chromium and joins them with the sound track.
 //   bun render.mjs --out <folder> [--lang en] [--fps 60] [--workers 4] [--sound film.wav]
 // `--cues <file>` only writes the sound cues, for `sound.py`; `--poster <file>` only the still
-// picture the site shows before the film plays, with its middle free for the play button.
+// picture the site shows before the film plays, with its middle free for the play button; and
+// `--moments 16.5,40` only the pictures at those seconds, to look at.
 import { spawn } from 'node:child_process';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -18,6 +19,7 @@ const fps = Number(option('fps', 60));
 const workers = Number(option('workers', 4));
 const cues = option('cues');
 const poster = option('poster');
+const moments = option('moments');
 const server = serve();
 const browser = await chromium.launch({
 	// Needs the headless shell: desktop Chrome takes its toolbar's height off the picture.
@@ -41,10 +43,16 @@ if (cues) {
 	writeFileSync(cues, JSON.stringify(film));
 } else if (poster) {
 	await first.evaluate(() => {
-		window.draw(32.7);
+		window.draw(54.6);
 		for (const node of document.querySelectorAll('[data-middle]')) node.remove();
 	});
 	await first.screenshot({ path: poster });
+} else if (moments) {
+	mkdirSync(out, { recursive: true });
+	for (const at of moments.split(',').map(Number)) {
+		await first.evaluate((t) => window.draw(t), at);
+		await first.screenshot({ path: path.join(out, `at-${at.toFixed(2).padStart(5, '0')}.png`) });
+	}
 } else {
 	const total = Math.round(film.length * fps);
 	const frames = path.join(out, `frames-${lang}`);

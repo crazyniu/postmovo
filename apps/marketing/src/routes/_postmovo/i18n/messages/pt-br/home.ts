@@ -19,7 +19,7 @@ const home: typeof en = {
 		watch: 'Ver o vídeo',
 		title: 'PostMovo em {seconds} segundos',
 		description:
-			'Um vídeo curto sem narração: escreva um post uma vez, ajuste para cada rede, planeje a semana no calendário, peça a um assistente de IA, responda comentários e veja o que funcionou.'
+			'Um vídeo curto sem narração: escreva um post uma vez, ajuste para cada rede, publique em todas a partir de um calendário, deixe um assistente de IA planejar seus vídeos e responder aos comentários, faça o mesmo pelo celular, veja o que funcionou e rode tudo no seu próprio servidor.'
 	},
 	core: {
 		heading: 'Principais funcionalidades',

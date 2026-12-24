@@ -1,16 +1,17 @@
-// Serves the film with the site's own pictures and fonts: `bun serve.mjs [port]`.
+// Serves the film with the site's own pictures and fonts: `bun serve.mjs [port]`. A copy of this
+// folder with `assets/` and `fonts/` beside it runs without the repository.
 import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 
 const here = import.meta.dirname;
 const require = createRequire(path.join(here, '../package.json'));
-const font = (name, file) =>
-	path.join(
-		path.dirname(require.resolve(`@fontsource-variable/${name}/package.json`)),
-		'files',
-		file
-	);
+const font = (name, file) => {
+	const beside = path.join(here, 'fonts', file);
+	if (existsSync(beside)) return beside;
+	const pack = require.resolve(`@fontsource-variable/${name}/package.json`);
+	return path.join(path.dirname(pack), 'files', file);
+};
 const fonts = {
 	'/fonts/manrope.woff2': font('manrope', 'manrope-latin-wght-normal.woff2'),
 	'/fonts/dm-sans.woff2': font('dm-sans', 'dm-sans-latin-wght-normal.woff2')
