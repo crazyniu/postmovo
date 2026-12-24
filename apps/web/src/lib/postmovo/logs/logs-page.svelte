@@ -19,6 +19,7 @@
 	import { developerQueryAPI } from '#lib/query/developer.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { showToast } from '#lib/toast.ts';
+	import ApiButton from '../api/api-button.svelte';
 	import ActivityBars from '../kit/activity-bars.svelte';
 	import DataTable from '../kit/data-table.svelte';
 	import FilterMenu from '../kit/filter-menu.svelte';
@@ -275,6 +276,7 @@
 				testId="logs-period"
 			/>
 			<FilterMenu groups={filterGroups} testId="logs-filter" />
+			<ApiButton page="logs" />
 			<Button
 				variant="outline"
 				size="icon"
