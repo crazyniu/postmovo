@@ -388,6 +388,7 @@ func (h *CapabilityResolverHandler) resolveAccountCapability(
 	locale, region string,
 	input capabilities.ResolveInput,
 ) capabilities.ResolvedCapability {
+	input.Segments = segmentsForChannel(account, input.Segments)
 	resolved := capabilities.Resolve(account.Platform, input)
 	h.mergeAccountCapability(ctx, account, locale, region, input.Settings, input.Segments, &resolved)
 	return resolved

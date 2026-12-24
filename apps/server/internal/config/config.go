@@ -47,6 +47,8 @@ type Config struct {
 	PostmovoNetworkReview                    PostmovoNetworkReview
 	PostmovoStores                           PostmovoStores
 	PostmovoPushServiceAccount               string `json:"-"`
+	PostmovoAPIKey                           string `json:"-"`
+	PostmovoCloudURL                         string
 	LinkSharedHost, LinkCNAME, LinkCountryDB string
 	LinkStopIssuance                         bool
 	FrontendURL                              string
@@ -367,6 +369,7 @@ func finalizeLoadedConfig(cfg *Config, encryptionKeyIDErr error) {
 	cfg.PostmovoNetworkReview = loadPostmovoNetworkReview()
 	cfg.PostmovoStores = loadPostmovoStores()
 	cfg.PostmovoPushServiceAccount = getEnvDefault(PostmovoPushServiceAccountEnv, "")
+	cfg.loadPostmovoCloud()
 	cfg.TrustedProxyCIDRs = nil
 	for _, cidr := range strings.Split(getEnvDefault("OPENPOST_TRUSTED_PROXY_CIDRS", ""), ",") {
 		if cidr = strings.TrimSpace(cidr); cidr != "" {
@@ -1073,7 +1076,7 @@ func (c *Config) validateSecurityRuntime() error {
 			return fmt.Errorf("OPENPOST_UPLOAD_URL must be an absolute http(s) origin")
 		}
 	}
-	if err := c.validatePostmovoHosts(); err != nil {
+	if err := errors.Join(c.validatePostmovoHosts(), c.validatePostmovoCloud()); err != nil {
 		return err
 	}
 	for _, cidr := range c.TrustedProxyCIDRs {

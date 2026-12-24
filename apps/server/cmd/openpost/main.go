@@ -418,8 +418,13 @@ func main() {
 		publishSvc.SetProvider(capabilities.ProviderTelegram, telegramConnectionService)
 		break
 	}
+	cloudNetworks, err := newCloudNetworks(cfg) // PostMovo: networks connected with a PostMovo API key
+	if err != nil {
+		fatalf("failed to prepare the PostMovo API key: %v", err)
+	}
 	const providerEnvironment = providerreadiness.ProviderEnvironmentDevelopment
 	providerConfigurationCatalog, err := providerreadiness.NewConfigurationCatalog(
+		providerreadiness.RuntimeApps(cloudNetworks.apps(), providerreadiness.ConfigurationSourceEnvironment, providerEnvironment),
 		providerreadiness.RuntimeApps(dynamicMastodonApps, providerreadiness.ConfigurationSourceDynamic, providerEnvironment),
 		providerreadiness.OperatorRuntimeApps(cfg.ProviderApps, providerEnvironment),
 	)
@@ -466,6 +471,10 @@ func main() {
 	})
 	if err != nil {
 		fatalf("failed to build provider app registry: %v", err)
+	}
+	for _, entry := range cloudNetworks.entries(providers) {
+		providers[entry.Key] = entry.Adapter
+		providerEntries = append(providerEntries, entry)
 	}
 	blueskyPDSEntries, err := blueskyPDSRegistryEntries(context.Background(), db, providers)
 	if err != nil {

@@ -123,6 +123,11 @@ func TestRelayRunsACallWithTheStoredSignIn(t *testing.T) {
 		"granted_scopes":"read write","capability_state":{"account_kind":"creator"},"needs_reconnect":false}`, rec.Body.String())
 	require.NotContains(t, rec.Body.String(), "network-token")
 
+	_, err := r.db.NewUpdate().Model((*models.SocialAccount)(nil)).Set("account_avatar_url = ?", "/avatars/avatar_account_1.jpg").Where("id = 'acc-1'").Exec(t.Context())
+	require.NoError(t, err)
+	require.Contains(t, r.request(http.MethodGet, "acc-1", "").Body.String(), `"avatar_url":"https://app.openpost.test/avatars/avatar_account_1.jpg"`,
+		"the other server has to find the picture")
+
 	answer := r.call("acc-1/calls/comments", `{"external_id":"post-1"}`)
 	require.Nil(t, answer.Failure)
 	var comments []platform.Comment
@@ -150,7 +155,7 @@ func TestRelayReportsWhatWentWrongOnTheNetwork(t *testing.T) {
 	r.tokens.err = nil
 	require.Equal(t, "call_unsupported", r.call("acc-x/calls/comments", comments).Failure.Kind, "X bills every read")
 	require.Equal(t, "call_unsupported", r.call("acc-1/calls/mentions", `{"query":"a"}`).Failure.Kind)
-	require.Equal(t, http.StatusNotFound, r.request(http.MethodPost, "acc-1/calls/no-such-call", `{}`).Code)
+	require.Equal(t, http.StatusBadRequest, r.request(http.MethodPost, "acc-1/calls/no-such-call", `{}`).Code, "404 means the channel is gone")
 	require.Equal(t, http.StatusBadRequest, r.request(http.MethodPost, "acc-1/calls/comments", `{"external_id":7}`).Code)
 	require.Equal(t, http.StatusNotFound, r.request(http.MethodPost, "nobody/calls/comments", comments).Code)
 }

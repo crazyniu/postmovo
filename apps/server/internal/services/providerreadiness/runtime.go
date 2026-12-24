@@ -155,12 +155,18 @@ func (c *ConfigurationCatalog) Resolve(provider, instanceURL string, environment
 		app.ConnectionMode = platform.ConnectionModeInstagramLogin
 		fingerprintInstanceURL = ""
 	}
-	key := catalogKey(app)
-	if c != nil {
-		c.mu.RLock()
-		configured, ok := c.apps[key]
-		c.mu.RUnlock()
-		if ok {
+	if instanceURL == platform.ConnectionModePostMovo {
+		app.ConnectionMode = platform.ConnectionModePostMovo
+		fingerprintInstanceURL = ""
+	}
+	if configured, ok := c.registered(app); ok {
+		return configured
+	}
+	if app.ConnectionMode == "" {
+		// A network without an app of this server's own signs in through the
+		// PostMovo API key, when the server has one.
+		app.ConnectionMode = platform.ConnectionModePostMovo
+		if configured, ok := c.registered(app); ok {
 			return configured
 		}
 	}
@@ -172,6 +178,17 @@ func (c *ConfigurationCatalog) Resolve(provider, instanceURL string, environment
 		ProviderEnvironment: environment,
 		Evidence:            ConfigurationEvidence{State: ConfigurationStateMissing, Source: ConfigurationSourceUnknown},
 	}
+}
+
+func (c *ConfigurationCatalog) registered(app platform.AppConfig) (RuntimeConfiguration, bool) {
+	if c == nil {
+		return RuntimeConfiguration{}, false
+	}
+	key := catalogKey(app)
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	configured, ok := c.apps[key]
+	return configured, ok
 }
 
 // ContainsSubject reports whether the exact non-secret provider-app identity

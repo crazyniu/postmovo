@@ -19,19 +19,12 @@ type Comment struct {
 	Message   string `json:"message,omitempty"`
 }
 
-// ActivityReply answers a post or mention outside the channel's own posts.
-type ActivityReply struct {
-	CommentID string                          `json:"comment_id"`
-	Subject   inboxactivity.EngagementSubject `json:"subject"`
-	Message   string                          `json:"message"`
-}
-
 // Mention is what a person typed after the @.
 type Mention struct {
 	Query string `json:"query"`
 }
 
-// Nothing is the input or answer of a call that has none.
+// Nothing is the answer of a call that has none.
 type Nothing struct{}
 
 var (
@@ -45,16 +38,15 @@ var (
 		input.WorkspaceID = channel.WorkspaceID
 		return network.ResolveAccountPublishingCapabilities(ctx, channel.AccessToken, input)
 	})
-	Metadata = reads("metadata", func(ctx context.Context, network platform.AccountMetadataRefresher, channel Channel, _ Nothing) (*platform.UserProfile, error) {
-		return network.RefreshAccountMetadata(ctx, channel.AccessToken, platform.AccountMetadataRequest{
-			AccountID: channel.ExternalID, CapabilityState: channel.CapabilityState,
-		})
-	})
 	Mentions = reads("mentions", func(ctx context.Context, network platform.MentionLookupAdapter, channel Channel, input Mention) ([]platform.MentionCandidate, error) {
 		return network.LookupMentions(ctx, channel.AccessToken, input.Query)
 	})
 	ContentURL = reads("content-url", func(ctx context.Context, network platform.ContentURLResolver, channel Channel, input Post) (string, error) {
 		return network.ResolveContentURL(ctx, channel.AccessToken, channel.ExternalID, input.ExternalID)
+	})
+
+	PublicID = reads("public-id", func(ctx context.Context, network platform.PublicIDResolver, channel Channel, input Post) (string, error) {
+		return network.ResolvePublicID(ctx, channel.AccessToken, input.ExternalID)
 	})
 
 	AccountAnalytics = reads("account-analytics", func(ctx context.Context, network platform.AnalyticsAdapter, channel Channel, input platform.AccountAnalyticsRequest) (platform.AnalyticsValues, error) {
@@ -85,9 +77,6 @@ var (
 
 	Activity = reads("activity", func(ctx context.Context, network platform.AccountActivityAdapter, channel Channel, input platform.AccountActivityRequest) (platform.AccountActivityPage, error) {
 		return network.ListAccountActivity(ctx, channel.AccessToken, channel.ExternalID, input)
-	})
-	ReplyToActivity = writes("activity-reply", func(ctx context.Context, network platform.AccountActivityReplyAdapter, channel Channel, input ActivityReply) (string, error) {
-		return network.ReplyToAccountActivity(ctx, channel.AccessToken, channel.ExternalID, input.CommentID, input.Subject, input.Message)
 	})
 	Review = reads("review", func(ctx context.Context, network platform.ReviewAdapter, channel Channel, input Comment) (platform.AccountActivityItem, error) {
 		return network.GetReview(ctx, channel.AccessToken, channel.ExternalID, input.CommentID)

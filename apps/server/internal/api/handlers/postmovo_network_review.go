@@ -32,15 +32,18 @@ func (h *OAuthHandler) requireOpenNetworks(workspaceID string, platforms []strin
 // closeNetworksInReview shows the networks in review as planned.
 func (h *OAuthHandler) closeNetworksInReview(infos []ProviderInfo, workspaceID string) []ProviderInfo {
 	for i := range infos {
-		info := &infos[i]
-		if !h.networkClosed(info.Platform, workspaceID) {
-			continue
+		if h.networkClosed(infos[i].Platform, workspaceID) {
+			infos[i].plan()
 		}
-		info.Status = providerStatusPlanned
-		info.Configured = false
-		info.ConfiguredConnectionModes = nil
-		info.ConnectionReadiness = nil
-		info.Readiness = providerreadiness.UnavailableDecision(providerreadiness.OperationConnect)
 	}
 	return infos
+}
+
+// plan shows a network that can't be connected yet.
+func (info *ProviderInfo) plan() {
+	info.Status = providerStatusPlanned
+	info.Configured = false
+	info.ConfiguredConnectionModes = nil
+	info.ConnectionReadiness = nil
+	info.Readiness = providerreadiness.UnavailableDecision(providerreadiness.OperationConnect)
 }
