@@ -284,7 +284,7 @@ func classifyProviderSpecificFailure(err error, providerErr *platform.HTTPError)
 		failure := failureForKind(KindProviderServer, providerErr.Code, providerErr.StatusCode, 0)
 		failure.Retryable = true
 		failure.Action = ActionRetry
-		failure.Message = "Pinterest refused this Pin for now. PostMovo will try again later."
+		failure.Message = "Pinterest refused this Pin for now. PostMovo will try again."
 		return failure, true
 	}
 	if providerErr.Code == "linkedin:duplicate_content" {
@@ -422,7 +422,7 @@ func failureForKind(kind, code string, status int, retryAfter time.Duration) Fai
 		failure.Action = ActionRetry
 		failure.Retryable = true
 	case KindNetwork:
-		failure.Message = "PostMovo could not reach the provider and will try again by itself."
+		failure.Message = "The provider could not be reached. PostMovo will try again."
 		failure.Action = ActionRetry
 		failure.Retryable = true
 	case KindProviderServer:

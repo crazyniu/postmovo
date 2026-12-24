@@ -43,6 +43,12 @@ describe('deliveryOutcomeBucket', () => {
 		}
 	);
 
+	it('waits for the next try of a failed channel', () => {
+		const failed = rendition('rejected', 'failed', 'retry');
+		expect(deliveryOutcomeBucket({ ...failed, error_retryable: true })).toBe('pending');
+		expect(deliveryOutcomeBucket({ ...failed, error_retryable: false })).toBe('failed');
+	});
+
 	it('falls back to the rendition status when no delivery state is present', () => {
 		expect(deliveryOutcomeBucket({ status: 'live' })).toBe('succeeded');
 		expect(deliveryOutcomeBucket({ status: 'failed' })).toBe('failed');

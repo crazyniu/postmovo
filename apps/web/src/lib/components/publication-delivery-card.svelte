@@ -6,6 +6,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { serverWords } from '#lib/postmovo/server-words.ts';
 	import { getPlatformName } from '#lib/utils.ts';
+	import { triesAgain } from '#lib/delivery-outcome.ts';
 	import { deliveryRecoveryAction, deliveryStateLabel } from '#lib/delivery-presentation.ts';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 
@@ -14,7 +15,7 @@
 		ApiRendition,
 		'id' | 'platform' | 'status' | 'external_url' | 'delivery' | 'account'
 	> &
-		Partial<Pick<ApiRendition, 'error_message' | 'error_action'>>;
+		Partial<Pick<ApiRendition, 'error_message' | 'error_action' | 'error_retryable'>>;
 
 	let {
 		rendition,
@@ -42,8 +43,12 @@
 
 	const delivery = $derived(rendition.delivery);
 	const externalURL = $derived(delivery?.external_url || rendition.external_url);
-	const presentedState = $derived(delivery?.state || rendition.status);
-	const recoveryAction = $derived(deliveryRecoveryAction(delivery, rendition.status));
+	// PostMovo fork: a failed channel that is published again by itself asks nothing of the person.
+	const retriesItself = $derived(triesAgain(rendition));
+	const presentedState = $derived(retriesItself ? 'retrying' : delivery?.state || rendition.status);
+	const recoveryAction = $derived(
+		retriesItself ? 'none' : deliveryRecoveryAction(delivery, rendition.status)
+	);
 	// Validation-style failures cannot succeed on retry; the post needs an edit first.
 	const needsEdit = $derived(
 		rendition.error_action === 'edit' || delivery?.error_kind === 'validation'
@@ -60,7 +65,7 @@
 	const failed = $derived(['failed', 'rejected', 'manual_resolution'].includes(presentedState));
 	// The human reason leads; engine codes stay in the diagnostic report.
 	const reason = $derived(
-		failed
+		failed || retriesItself
 			? serverWords(errorMessage || rendition.error_message || delivery?.terminal_reason || '') ||
 					m.activity_unknown_failure()
 			: ''
@@ -68,7 +73,9 @@
 	const tone = $derived.by(() => {
 		if (['live', 'published', 'success'].includes(presentedState)) return 'success' as const;
 		if (failed) return 'destructive' as const;
-		if (['queued', 'submitted', 'processing', 'awaiting_user'].includes(presentedState)) {
+		if (
+			['queued', 'submitted', 'processing', 'awaiting_user', 'retrying'].includes(presentedState)
+		) {
 			return 'info' as const;
 		}
 		return 'neutral' as const;
@@ -95,7 +102,9 @@
 			<Badge {tone} class="shrink-0">{deliveryStateLabel(presentedState)}</Badge>
 		</div>
 		{#if reason}
-			<p class="mt-1.5 text-sm text-destructive">{reason}</p>
+			<p class={['mt-1.5 text-sm', failed ? 'text-destructive' : 'text-muted-foreground']}>
+				{reason}
+			</p>
 		{/if}
 		{#if recoveryAction === 'retry' && needsEdit && onEdit}
 			<Button class="mt-3" size="sm" onclick={() => onEdit?.(rendition.id)}>

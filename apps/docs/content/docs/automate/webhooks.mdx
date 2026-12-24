@@ -37,7 +37,7 @@ A webhook tells your server about an event when it happens, so you do not poll t
 | ---------------------- | ------------------------------------------------------------------------------------ |
 | `post.scheduled`       | A post gets a time                                                                   |
 | `post.published`       | A post is published on a channel                                                     |
-| `post.failed`          | A post fails on a channel                                                            |
+| `post.failed`          | A post could not be published on a channel, and no automatic retry follows           |
 | `post.partial`         | A post finished: some channels published and the rest failed                         |
 | `post.cancelled`       | A scheduled post is cancelled                                                        |
 | `account.connected`    | A channel is connected or reconnected                                                |
@@ -77,6 +77,7 @@ A post event looks like this:
 
 | Event                  | Fields in `data`                                                                                                    |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `post.failed`          | `platform`, `error_kind`, `error_code`, `http_status`. The reason in words is in `message`                          |
 | `post.partial`         | `published`: a list of `variant_id`, `account_id`, `url`. `failed`: a list of `variant_id`, `account_id`, `message` |
 | `account.connected`    | `account_id`, `platform`, `username`, `reconnected`                                                                 |
 | `channel.disconnected` | `account_id`, `platform`, `username`, `reason`, for example `auth_expired`                                          |

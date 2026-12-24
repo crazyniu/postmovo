@@ -22,6 +22,7 @@
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
 	import { getAuthenticatedMediaURL } from '#lib/media-url.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import { triesAgain } from '#lib/delivery-outcome.ts';
 	import { publicationStatusLabel } from '#lib/publication-status.ts';
 	import { analyticsQueryAPI } from '#lib/query/analytics.ts';
 	import { queryAPI } from '#lib/query/api.ts';
@@ -448,14 +449,19 @@
 												)}{#if when(rendition)}{` · ${when(rendition)}`}{/if}
 											</p>
 										</div>
-										<Badge tone={handedOver(rendition) ? 'warning' : postTone(rendition.status)}
+										<Badge
+											tone={handedOver(rendition)
+												? 'warning'
+												: postTone(triesAgain(rendition) ? 'retrying' : rendition.status)}
 											>{handedOver(rendition)
 												? m.postmovo_publish_finish_in({
 														platform: getPlatformName(rendition.platform)
 													})
 												: postedByPerson(rendition)
 													? m.postmovo_publish_by_you()
-													: publicationStatusLabel(rendition.status)}</Badge
+													: publicationStatusLabel(
+															triesAgain(rendition) ? 'retrying' : rendition.status
+														)}</Badge
 										>
 									</div>
 									{#if handedOver(rendition)}
@@ -471,7 +477,12 @@
 										</p>
 									{/if}
 									{#if rendition.status === 'failed' && rendition.error_message}
-										<p class="mt-2 text-xs text-destructive">
+										<p
+											class={[
+												'mt-2 text-xs',
+												triesAgain(rendition) ? 'text-muted-foreground' : 'text-destructive'
+											]}
+										>
 											{serverWords(rendition.error_message)}
 										</p>
 									{/if}

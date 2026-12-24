@@ -360,7 +360,7 @@ func MetaFailureMessageForItem(code string, item int) string {
 
 var metaFailureMessages = map[string]string{
 	"meta:trial_reel_limit:2207078":          "Instagram limits trial reels for this account right now. Wait, or turn off Trial Reel and publish again.",
-	"meta:rate_limit:368:1390008":            "Facebook limits posting for this account right now. PostMovo will try again later.",
+	"meta:rate_limit:368:1390008":            "Facebook limits posting for this account right now. PostMovo will try again.",
 	"meta:checkpoint:190:459":                "Facebook asks for a security check. Sign in at facebook.com and complete it, then reconnect this channel.",
 	"meta:checkpoint:instagram":              "Instagram asks for a sign-in check. Sign in at instagram.com and complete it, then reconnect this channel.",
 	"meta:missing_page_role:190:492":         "You no longer have a role on this Facebook Page. Ask an admin of the Page for one, then reconnect this channel.",

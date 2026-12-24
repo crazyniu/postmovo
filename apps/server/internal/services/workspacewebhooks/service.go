@@ -332,6 +332,9 @@ func EnqueueEvent(ctx context.Context, db bun.IDB, event models.PublicationLifec
 	if !json.Valid(data) {
 		data = json.RawMessage(`{}`)
 	}
+	if eventType == "post.failed" && anotherTryFollows(data) {
+		return nil
+	}
 	createdAt := event.CreatedAt
 	if createdAt.IsZero() {
 		createdAt = time.Now().UTC()

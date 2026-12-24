@@ -12,6 +12,9 @@ export function publicationStatusLabel(status: string): string {
 			return m.activity_status_failed();
 		case 'publishing':
 			return m.activity_status_publishing();
+		// PostMovo fork: not stored; a failed channel that is published again by itself.
+		case 'retrying':
+			return m.app_error_retrying();
 		case 'ready':
 			return m.common_pending();
 		default:
@@ -26,6 +29,7 @@ export function publicationStatusTone(status: string): PublicationStatusTone {
 		case 'failed':
 			return 'destructive';
 		case 'publishing':
+		case 'retrying':
 		case 'ready':
 			return 'info';
 		default:

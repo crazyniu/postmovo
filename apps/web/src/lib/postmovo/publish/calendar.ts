@@ -1,5 +1,6 @@
 // PostMovo fork: the Publish calendar. Month, week and day grids in the
 // workspace time zone: one entry per post with the networks it goes to.
+import { triesAgain } from '#lib/delivery-outcome.ts';
 import { offNetwork } from './network-deletion.ts';
 import {
 	dayInZone,
@@ -18,7 +19,8 @@ export type CalendarFilter = 'all' | CalendarStatus;
 type CalendarRendition = Pick<
 	Rendition,
 	'id' | 'status' | 'social_account_id' | 'schedule_override' | 'published_at'
->;
+> &
+	Partial<Pick<Rendition, 'error_retryable'>>;
 type CalendarPublication<R extends CalendarRendition> = {
 	id: string;
 	status?: string;
@@ -136,6 +138,7 @@ function renditionStatus(
 		case 'published':
 			return 'published';
 		case 'failed':
+			if (triesAgain(rendition)) return 'queued';
 			// A dismissed failure leaves the calendar; the post's other channels stay.
 			return publication.failure_dismissed_at ? null : 'failed';
 		default:
