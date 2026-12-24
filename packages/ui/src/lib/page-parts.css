@@ -1838,4 +1838,14 @@
     padding: var(--theme-page-gutter);
     border-top: var(--theme-border-width) var(--theme-border-style) var(--border);
   }
+  /* A field the buttons need stands above them. */
+  [data-slot="drawer-footer"][data-stacked] {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  [data-slot="drawer-footer"][data-stacked] > :last-child {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--theme-control-gap);
+  }
 }

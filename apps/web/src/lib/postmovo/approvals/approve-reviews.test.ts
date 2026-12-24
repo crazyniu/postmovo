@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { approveReviews, type ApprovalRequest, type ApprovalResult } from './review-inbox.ts';
+import { approveReviews, type ApprovalRequest, type ApprovalResult } from './approve-reviews.ts';
 
 const review = (n: number) => ({
 	id: `r${n}`,

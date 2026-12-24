@@ -11,7 +11,8 @@ export interface PostDates {
 	moment: (at: string | undefined) => string;
 }
 
-export function createPostDates(timeZone: string): PostDates {
+/** Without a zone, the browser's. */
+export function createPostDates(timeZone: string | undefined): PostDates {
 	const day = new Intl.DateTimeFormat(getLocaleTag(), { dateStyle: 'medium', timeZone });
 	const time = new Intl.DateTimeFormat(timeLocale(), {
 		hour: 'numeric',
