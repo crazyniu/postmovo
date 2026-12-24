@@ -74,7 +74,7 @@ class YourPlanPage extends ConsumerWidget {
               spacing: 4,
               children: [
                 Text(switch (plan.store) {
-                  'app_store' || 'google_play' => t.boughtIn(plan.store),
+                  final String store && ('app_store' || 'google_play') => t.boughtIn(store),
                   _ => t.boughtOnWeb,
                 }, style: Ty.bodyS.on(c.ink)),
                 Text(
@@ -287,7 +287,7 @@ class PaymentFailedPage extends ConsumerWidget {
         ),
         Semantics(header: true, child: Text(t.paymentFailed, style: Ty.large.on(c.ink))),
         Text(
-          here
+          here || store == null
               ? t.paymentFailedText(storeKey)
               : store == 'paddle'
               ? t.paymentFailedWeb

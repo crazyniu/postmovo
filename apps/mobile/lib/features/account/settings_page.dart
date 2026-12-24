@@ -404,7 +404,7 @@ class _DeleteAccountPageState extends ConsumerState<DeleteAccountPage> {
             style: Ty.body.on(c.ink2),
           ),
           Hint('globe', t.deleteAccountKeeps),
-          if (store == 'app_store' || store == 'google_play')
+          if (store case final String store && ('app_store' || 'google_play'))
             Hint('credit-card', t.deleteAccountStore(store)),
           for (final b in blocked)
             PmCard(
