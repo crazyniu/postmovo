@@ -3,6 +3,7 @@ package database
 import (
 	"context"
 	"io/fs"
+	"slices"
 	"testing/fstest"
 
 	"github.com/uptrace/bun"
@@ -31,6 +32,15 @@ func MigrateWithExtraFiles(ctx context.Context, db *bun.DB, extra map[string]str
 		return err
 	}
 	return migrate(ctx, db, files)
+}
+
+// MigrateUpTo applies the shipped schema files up to and including version.
+func MigrateUpTo(ctx context.Context, db *bun.DB, version int64) error {
+	files, err := loadSchemaFiles(schemaFS())
+	if err != nil {
+		return err
+	}
+	return migrate(ctx, db, slices.DeleteFunc(files, func(file schemaFile) bool { return file.Version > version }))
 }
 
 // ShippedSchemaVersions lists the versions of the embedded schema files in order.
