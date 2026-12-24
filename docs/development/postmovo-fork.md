@@ -73,7 +73,8 @@ PostMovo started as a fork of [OpenPost](https://github.com/getopenpost/openpost
 **Operators**
 
 - This repository has no operator pages and no `/admin` API. The admin console is a private site with its own code, sign-in and server; it reads the database through a role that sees only the columns it needs. All settings come from the environment.
-- `services/disabledaccounts` enforces `users.disabled_at`, the one thing the console asks of the server.
+- The console asks two things of the server, both through `users`: `services/disabledaccounts` enforces `disabled_at`, and `services/accountdeletion` looks every minute for `deletion_requested_at` and deletes those accounts the way their owners would. What has to be settled first ends up in `deletion_refusal`.
+- The only administrator cannot be deleted while others use the app; `openpost grant-admin` names another one first. Administration is never handed on by itself, the next account in line is a customer.
 - The console reads `users`, `user_identities`, `user_sessions`, `organizations`, `organization_members`, `organization_plans`, `workspaces`, `workspace_members`, `social_accounts`, `publications`, `renditions`, `jobs` and `schema_versions`. Do not rename their columns without telling the owner.
 
 **Web app**

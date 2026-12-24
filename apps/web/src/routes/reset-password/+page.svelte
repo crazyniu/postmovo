@@ -14,6 +14,7 @@
 	import FieldFeedback from '#lib/components/field-feedback.svelte';
 	import AuthShell from '#lib/postmovo/auth/auth-shell.svelte';
 	import { client } from '#lib/api/client.ts';
+	import { apiProblem, toUserMessage } from '#lib/errors.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
 	let token = $state('');
@@ -68,12 +69,21 @@
 		}
 
 		loading = true;
-		const { error: responseError } = await client.POST('/auth/password-reset/confirm', {
+		const { error: responseError, response } = await client.POST('/auth/password-reset/confirm', {
 			body: { token, new_password: newPassword }
 		});
 		loading = false;
 		if (responseError) {
-			error = responseError.detail ?? m.auth_login_failed();
+			// The new password was checked above, so a 400 is about the link.
+			if (response.status === 400) {
+				token = '';
+				error = m.auth_reset_invalid_link();
+			} else {
+				error = toUserMessage(
+					apiProblem({ error: responseError, response }),
+					m.settings_action_failed()
+				);
+			}
 			return;
 		}
 		token = '';

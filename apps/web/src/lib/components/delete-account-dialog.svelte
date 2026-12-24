@@ -3,6 +3,8 @@
 	import ReauthDeleteDialog from '#lib/components/reauth-delete-dialog.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import { client, type AccountDeletionImpact } from '#lib/api/client.ts';
+	import { confirmationFailure } from '#lib/auth/reauth.ts';
+	import { apiProblem, UserFacingError } from '#lib/errors.ts';
 	import { auth } from '#lib/stores/auth.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
@@ -28,7 +30,6 @@
 
 	const blockers = $derived(impact.blockers ?? []);
 	const ownershipTransfers = $derived(impact.ownership_transfers ?? []);
-	const instanceAdminTransfer = $derived(impact.instance_admin_transfer);
 
 	async function deleteAccount(payload: {
 		confirmText: string;
@@ -38,16 +39,19 @@
 		const actorID = get(auth).user?.id ?? '';
 		if (!actorID) return false;
 		const isCurrentDialog = () => open && get(auth).user?.id === actorID;
-		const { data, error: responseError } = await client.DELETE('/auth/account', {
+		const { data, error, response } = await client.DELETE('/auth/account', {
 			body: {
 				confirm_email: payload.confirmText.trim(),
 				current_password: payload.currentPassword,
 				reauth_grant: payload.reauthGrant
 			}
 		});
-		if (responseError || !data?.deleted) {
+		if (error || !data?.deleted) {
 			if (isCurrentDialog()) {
-				throw new Error(m.auth_login_failed(), { cause: responseError });
+				const problem = apiProblem({ error, response });
+				throw new UserFacingError(confirmationFailure(problem, payload.currentPassword), {
+					cause: problem
+				});
 			}
 			return false;
 		}
@@ -90,8 +94,8 @@
 	blockerTitle={m.settings_delete_blockers()}
 	confirmButtonLabel={m.settings_delete_submit()}
 	pendingButtonLabel={m.settings_delete_deleting()}
-	fallbackPreviewError={m.auth_login_failed()}
-	fallbackDeleteError={m.auth_login_failed()}
+	fallbackPreviewError={m.settings_action_failed()}
+	fallbackDeleteError={m.settings_action_failed()}
 	onDelete={deleteAccount}
 >
 	{#snippet preview()}
@@ -121,15 +125,6 @@
 					{/each}
 				</ul>
 			</InlineNotice>
-		{/if}
-
-		{#if instanceAdminTransfer}
-			<InlineNotice
-				tone="info"
-				message={m.settings_delete_admin_transfer({
-					email: instanceAdminTransfer.successor_email
-				})}
-			/>
 		{/if}
 	{/snippet}
 </ReauthDeleteDialog>

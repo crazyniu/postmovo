@@ -8,6 +8,7 @@
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import AuthShell from '#lib/postmovo/auth/auth-shell.svelte';
 	import { client } from '#lib/api/client.ts';
+	import { apiProblem, toUserMessage } from '#lib/errors.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { authConfigurationQueryOptions } from '@openpost/query-catalog';
@@ -28,12 +29,15 @@
 		event.preventDefault();
 		error = '';
 		loading = true;
-		const { error: responseError } = await client.POST('/auth/password-reset/request', {
+		const { error: responseError, response } = await client.POST('/auth/password-reset/request', {
 			body: { email }
 		});
 		loading = false;
 		if (responseError) {
-			error = responseError.detail ?? m.auth_login_failed();
+			error = toUserMessage(
+				apiProblem({ error: responseError, response }),
+				m.settings_action_failed()
+			);
 			return;
 		}
 		submitted = true;

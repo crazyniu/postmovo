@@ -12,6 +12,7 @@
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import StandaloneShell from '#lib/components/standalone-shell.svelte';
 	import { client } from '#lib/api/client.ts';
+	import { apiProblem, toUserMessage } from '#lib/errors.ts';
 	import { auth } from '#lib/stores/auth.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { page } from '$app/state';
@@ -50,13 +51,20 @@
 		const isCurrentRequest = () =>
 			requestSequence === submissionSequence && auth.isIdentityCurrent(identity);
 		loading = true;
-		const { data, error: responseError } = await client.POST('/auth/legal-acceptance', {
+		const {
+			data,
+			error: responseError,
+			response
+		} = await client.POST('/auth/legal-acceptance', {
 			body: { accepted_legal: true }
 		});
 		if (responseError || !data) {
 			if (isCurrentRequest()) {
 				loading = false;
-				error = responseError?.detail ?? m.auth_login_failed();
+				error = toUserMessage(
+					apiProblem({ error: responseError, response }),
+					m.settings_action_failed()
+				);
 			}
 			return;
 		}

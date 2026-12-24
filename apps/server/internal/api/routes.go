@@ -9,6 +9,7 @@ import (
 	"github.com/openpost/backend/internal/api/middleware"
 	"github.com/openpost/backend/internal/config"
 	"github.com/openpost/backend/internal/platform"
+	"github.com/openpost/backend/internal/services/accountdeletion"
 	"github.com/openpost/backend/internal/services/accountfeatures"
 	analyticsservice "github.com/openpost/backend/internal/services/analytics"
 	"github.com/openpost/backend/internal/services/apitokens"
@@ -211,10 +212,9 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 		deps.DB,
 		deps.AuthService,
 		deps.Authenticator,
-		deps.MediaStorage,
+		accountdeletion.NewService(deps.DB, deps.MediaStorage, deps.TokenEncryptor),
 	)
 	accountLifecycleHandler.SetIdentityService(deps.IdentityService)
-	accountLifecycleHandler.SetInvitationDecryptor(deps.TokenEncryptor)
 	accountLifecycleHandler.RegisterRoutes(api)
 
 	handlers.NewAPITokenHandler(deps.APITokenService, deps.Authenticator, deps.DB).WithPlans(deps.Entitlement).RegisterRoutes(api)

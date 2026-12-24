@@ -1,6 +1,7 @@
 import { m } from '#lib/paraglide/messages.js';
 import { browser } from '$app/env';
 import { client } from '#lib/api/client.ts';
+import { apiProblem, toUserMessage, UserFacingError, type ApiProblem } from '#lib/errors.ts';
 import { getPasskeyAssertion } from '#lib/auth/webauthn.ts';
 import { authQueryKeys } from '@openpost/query-catalog';
 import { queryClient } from '#lib/query/client.ts';
@@ -100,29 +101,45 @@ export function takeReauthGrant(action: string): string {
 	return stored.grant;
 }
 
-async function passkeyGrant(action: string): Promise<string> {
-	const { data: begin, error: beginError } = await client.POST('/auth/reauth/passkey/options', {
-		body: { action }
+/** A refusal in the app's own words. Only a wait is worth adding to them. */
+function refusal(problem: ApiProblem, words: string): UserFacingError {
+	return new UserFacingError(problem.status === 429 ? toUserMessage(problem, words) : words, {
+		cause: problem
 	});
-	if (beginError || !begin) {
-		throw new Error(beginError?.detail ?? m.reauth_passkey_start_failed());
+}
+
+/**
+ * What to show when an action that a password, passkey or sign-in confirms failed.
+ * A 401 after a typed password means that the password was wrong, not that the
+ * session ended.
+ */
+export function confirmationFailure(problem: ApiProblem, typedPassword = ''): string {
+	return problem.status === 401 && typedPassword
+		? m.workspace_delete_password_incorrect()
+		: toUserMessage(problem, m.settings_action_failed());
+}
+
+async function passkeyGrant(action: string): Promise<string> {
+	const begin = await client.POST('/auth/reauth/passkey/options', { body: { action } });
+	if (begin.error || !begin.data) {
+		throw refusal(apiProblem(begin), m.reauth_passkey_start_failed());
 	}
-	const credential = await getPasskeyAssertion(begin.options);
-	const { data, error } = await client.POST('/auth/reauth/passkey/verify', {
-		body: { challenge_id: begin.challenge_id, credential }
+	const credential = await getPasskeyAssertion(begin.data.options);
+	const { data, error, response } = await client.POST('/auth/reauth/passkey/verify', {
+		body: { challenge_id: begin.data.challenge_id, credential }
 	});
 	if (error || !data?.grant) {
-		throw new Error(error?.detail ?? m.reauth_passkey_failed());
+		throw refusal(apiProblem({ error, response }), m.reauth_passkey_failed());
 	}
 	return data.grant;
 }
 
 async function passwordGrant(action: string, password: string): Promise<string> {
-	const { data, error } = await client.POST('/auth/reauth/password', {
+	const { data, error, response } = await client.POST('/auth/reauth/password', {
 		body: { action, password }
 	});
 	if (error || !data?.grant) {
-		throw new Error(error?.detail ?? m.reauth_password_failed());
+		throw refusal(apiProblem({ error, response }), m.reauth_password_failed());
 	}
 	return data.grant;
 }
@@ -146,13 +163,13 @@ async function startOIDCReauth(
 		auth.isIdentityCurrent(identity) &&
 		`${window.location.pathname}${window.location.search}` === returnPath;
 	sessionStorage.removeItem(PENDING_ACTION_KEY);
-	const { data, error } = await client.POST('/auth/oidc/{provider_id}/reauth', {
+	const { data, error, response } = await client.POST('/auth/oidc/{provider_id}/reauth', {
 		params: { path: { provider_id: providerID } },
 		body: { action, return_path: returnPath, native: false }
 	});
 	if (!isCurrentRequest()) return;
 	if (error || !data?.authorization_url) {
-		throw new Error(error?.detail ?? m.reauth_identity_start_failed());
+		throw refusal(apiProblem({ error, response }), m.reauth_identity_start_failed());
 	}
 	sessionStorage.setItem(PENDING_ACTION_KEY, action);
 	if (!isCurrentRequest()) {
@@ -178,13 +195,13 @@ export async function startOIDCIdentityLink(
 		callerIsCurrent() &&
 		auth.isIdentityCurrent(identity) &&
 		`${window.location.pathname}${window.location.search}` === returnPath;
-	const { data, error } = await client.POST('/auth/oidc/{provider_id}/link', {
+	const { data, error, response } = await client.POST('/auth/oidc/{provider_id}/link', {
 		params: { path: { provider_id: providerID } },
 		body: { reauth_grant: reauthGrant, return_path: returnPath, native: false }
 	});
 	if (!isCurrentRequest()) return;
 	if (error || !data?.authorization_url) {
-		throw new Error(error?.detail ?? m.reauth_identity_link_start_failed());
+		throw refusal(apiProblem({ error, response }), m.reauth_identity_link_start_failed());
 	}
 	await openAuthorizationURL(data.authorization_url);
 }

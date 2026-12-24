@@ -39,6 +39,7 @@ import (
 	"github.com/openpost/backend/internal/platform"
 	"github.com/openpost/backend/internal/queue"
 	"github.com/openpost/backend/internal/services/accountavatar"
+	"github.com/openpost/backend/internal/services/accountdeletion"
 	"github.com/openpost/backend/internal/services/accountfeatures"
 	accountpreflightservice "github.com/openpost/backend/internal/services/accountpreflight"
 	"github.com/openpost/backend/internal/services/accountprovisioning"
@@ -709,6 +710,7 @@ func main() {
 			AccountPreflight:   accountPreflightService, ExternalWebhooks: externalWebhookService,
 			WorkspaceWebhooks: workspacewebhooks.New(db, tokenEncryptor).WithNotifications(notificationService),
 			PostDeletes:       postDeleteService,
+			AccountDeletions:  accountdeletion.NewService(db, storage, tokenEncryptor),
 		}
 		// Each lane claims its registered job kinds one at a time, so scheduled
 		// posts and inbox replies never wait behind builds, probes or sweeps.
@@ -729,6 +731,9 @@ func main() {
 			if err := laneWorker.ValidateExecutors(); err != nil {
 				fatal(err)
 			}
+		}
+		if err := accountdeletion.Schedule(context.Background(), db); err != nil {
+			fatalf("failed to schedule requested account deletions: %v", err)
 		}
 		if err := trackedlinks.Schedule(context.Background(), db); err != nil {
 			fatalf("failed to schedule link analytics: %v", err)

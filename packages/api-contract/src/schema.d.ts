@@ -5258,14 +5258,11 @@ export interface components {
              */
             readonly $schema?: string;
             blockers: components["schemas"]["DeletionBlocker"][] | null;
-            instance_admin_transfer?: components["schemas"]["DeletionInstanceAdminTransfer"];
             /** Format: int64 */
             media: number;
             /** Format: int64 */
             organizations: number;
             ownership_transfers: components["schemas"]["DeletionOwnershipTransfer"][] | null;
-            /** Format: int64 */
-            posts: number;
             /** Format: int64 */
             publications: number;
             /** Format: int64 */
@@ -7215,9 +7212,6 @@ export interface components {
             message: string;
             organization_id?: string;
             workspace_id?: string;
-        };
-        DeletionInstanceAdminTransfer: {
-            successor_email: string;
         };
         DeletionOwnershipTransfer: {
             organization_id: string;

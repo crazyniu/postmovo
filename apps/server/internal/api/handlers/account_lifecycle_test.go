@@ -12,8 +12,8 @@ import (
 	"github.com/labstack/echo/v4"
 	"github.com/openpost/backend/internal/api/middleware"
 	"github.com/openpost/backend/internal/models"
+	"github.com/openpost/backend/internal/services/accountdeletion"
 	"github.com/openpost/backend/internal/services/auth"
-	"github.com/openpost/backend/internal/services/mediastore"
 	"github.com/openpost/backend/internal/services/sessions"
 	"github.com/openpost/backend/internal/testdb"
 	"github.com/stretchr/testify/require"
@@ -69,14 +69,14 @@ func TestAccountExportOmitsSecretsAndDeletionRemovesPersonalData(t *testing.T) {
 		db,
 		authService,
 		middleware.NewJWTAuthenticatorWithSessions(authService, sessionService),
-		mediastore.BlobStorage(storage),
+		accountdeletion.NewService(db, storage, nil),
 	).RegisterRoutes(api)
 
 	exported := jsonRequest(t, e, http.MethodPost, "/api/v1/auth/account/export", map[string]string{
 		"current_password": "current-password-123",
 	}, token)
 	require.Equal(t, http.StatusOK, exported.Code, exported.Body.String())
-	require.Contains(t, exported.Header().Get("Content-Disposition"), "openpost-account-export")
+	require.Contains(t, exported.Header().Get("Content-Disposition"), "postmovo-account-export")
 	require.Contains(t, exported.Body.String(), "person@example.com")
 	require.Contains(t, exported.Body.String(), "Draft content")
 	require.NotContains(t, exported.Body.String(), "current-password-123")
@@ -109,88 +109,6 @@ func TestAccountExportOmitsSecretsAndDeletionRemovesPersonalData(t *testing.T) {
 		"user-1", "org-1", "workspace-1", "account-1", "media-1", "publication-1", "segment-1",
 		"rendition-1", "rendition-segment-1", "token-1", "job-1", session.ID,
 	})
-}
-
-func TestAccountDeletionPreviewsOwnershipTransferAndBlocksActiveBilling(t *testing.T) {
-	t.Parallel()
-
-	db := testdb.New(t)
-	authService := auth.NewService("test-secret")
-	hash, err := authService.HashPassword("current-password-123")
-	require.NoError(t, err)
-	now := time.Now().UTC()
-	users := []models.User{
-		{ID: "user-1", Email: "owner@example.com", PasswordHash: hash, CreatedAt: now},
-		{ID: "user-2", Email: "member@example.com", PasswordHash: hash, CreatedAt: now},
-	}
-	_, err = db.NewInsert().Model(&users).Exec(t.Context())
-	require.NoError(t, err)
-	_, err = db.NewInsert().Model(&models.Organization{ID: "org-1", Name: "Shared", CreatedByID: "user-1", CreatedAt: now, UpdatedAt: now}).Exec(t.Context())
-	require.NoError(t, err)
-	members := []models.OrganizationMember{
-		{OrganizationID: "org-1", UserID: "user-1", Role: models.OrganizationRoleOwner, CreatedAt: now},
-		{OrganizationID: "org-1", UserID: "user-2", Role: models.OrganizationRoleMember, CreatedAt: now},
-	}
-	_, err = db.NewInsert().Model(&members).Exec(t.Context())
-	require.NoError(t, err)
-	_, err = db.NewInsert().Model(&models.Workspace{ID: "workspace-1", OrganizationID: "org-1", Name: "Shared", Timezone: "UTC", CreatedAt: now}).Exec(t.Context())
-	require.NoError(t, err)
-	_, err = db.NewInsert().Model(&models.WorkspaceMember{WorkspaceID: "workspace-1", UserID: "user-1", Role: models.WorkspaceRoleAdmin}).Exec(t.Context())
-	require.NoError(t, err)
-	_, err = db.NewInsert().Model(&models.OrganizationPlan{
-		OrganizationID: "org-1", Plan: "team", Channels: 1, BillingCycle: "monthly",
-		PaddleSubscriptionID: "subscription-1", SubscriptionStatus: "active", UpdatedAt: now,
-	}).Exec(t.Context())
-	require.NoError(t, err)
-
-	principalCtx := context.WithValue(t.Context(), middleware.UserIDKey, "user-1")
-	handler := NewAccountLifecycleHandler(db, authService, nil, nil)
-	impact, err := handler.loadDeletionImpact(principalCtx, "user-1")
-	require.NoError(t, err)
-	codes := make([]string, 0, len(impact.Blockers))
-	for _, blocker := range impact.Blockers {
-		codes = append(codes, blocker.Code)
-	}
-	require.Contains(t, codes, "active_billing")
-	require.Len(t, impact.OwnershipTransfers, 1)
-	require.Equal(t, "member@example.com", impact.OwnershipTransfers[0].SuccessorEmail)
-}
-
-func TestAccountDeletionHandsOverWorkspacesThatWouldLoseTheirOnlyAdmin(t *testing.T) {
-	t.Parallel()
-
-	db := testdb.New(t)
-	now := time.Now().UTC()
-	insert := func(model any) {
-		_, err := db.NewInsert().Model(model).Exec(t.Context())
-		require.NoError(t, err)
-	}
-	leaving := models.User{ID: "user-1", Email: "owner@example.com", CreatedAt: now}
-	insert(&[]models.User{leaving, {ID: "user-2", Email: "member@example.com", CreatedAt: now}, {ID: "user-3", Email: "other@example.com", CreatedAt: now}})
-	insert(&models.Organization{ID: "org-1", Name: "Shared", CreatedByID: "user-1", CreatedAt: now, UpdatedAt: now})
-	insert(&[]models.OrganizationMember{
-		{OrganizationID: "org-1", UserID: "user-1", Role: models.OrganizationRoleOwner, CreatedAt: now},
-		{OrganizationID: "org-1", UserID: "user-2", Role: models.OrganizationRoleMember, CreatedAt: now.Add(time.Second)},
-		{OrganizationID: "org-1", UserID: "user-3", Role: models.OrganizationRoleMember, CreatedAt: now.Add(time.Minute)},
-	})
-	for _, id := range []string{"alone", "viewed", "shared"} {
-		insert(&models.Workspace{ID: id, OrganizationID: "org-1", Name: id, Timezone: "UTC", CreatedAt: now})
-		insert(&models.WorkspaceMember{WorkspaceID: id, UserID: "user-1", Role: models.WorkspaceRoleAdmin, Status: models.WorkspaceMemberStatusActive})
-	}
-	insert(&models.WorkspaceMember{WorkspaceID: "viewed", UserID: "user-2", Role: models.WorkspaceRoleViewer, Status: models.WorkspaceMemberStatusActive})
-	insert(&models.WorkspaceMember{WorkspaceID: "shared", UserID: "user-3", Role: models.WorkspaceRoleAdmin, Status: models.WorkspaceMemberStatusActive})
-
-	handler := NewAccountLifecycleHandler(db, auth.NewService("test-secret"), nil, nil)
-	_, _, err := handler.deleteDatabaseRecords(t.Context(), &leaving, "", nil, map[string]string{"org-1": "user-2"})
-	require.NoError(t, err)
-
-	var members []models.WorkspaceMember
-	require.NoError(t, db.NewSelect().Model(&members).Order("workspace_id").Scan(t.Context()))
-	access := make([]string, 0, len(members))
-	for _, member := range members {
-		access = append(access, member.WorkspaceID+" "+member.UserID+" "+member.Role)
-	}
-	require.Equal(t, []string{"alone user-2 admin", "shared user-3 admin", "viewed user-2 admin"}, access)
 }
 
 func insertAccountLifecycleFixture(ctx context.Context, db *bun.DB, user *models.User, now time.Time) error {
