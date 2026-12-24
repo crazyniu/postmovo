@@ -179,7 +179,9 @@ class _FlightState extends State<Flight> with SingleTickerProviderStateMixin {
       animation: _clock,
       builder: (context, _) {
         final t = Motion.settle.transform(_clock.value);
-        final line = widget.path(box.biggest).computeMetrics().first;
+        // A page still being laid out can have no size yet, and then no line either.
+        final line = widget.path(box.biggest).computeMetrics().firstOrNull;
+        if (line == null) return const SizedBox.expand();
         final spot = line.getTangentForOffset(line.length * t)!;
         final last = line.getTangentForOffset(line.length)!;
         return Stack(
