@@ -74,7 +74,7 @@ By hand, this test fails in week two, because somebody posts at 10:40 instead of
 
 [Start your four-week test for free](https://app.postmovo.com/register)
 
-The Free plan holds 10 scheduled posts per channel, so queue ten and add the last two in week two.
+Queue all twelve at once, so that no week is left out.
 
 ## Step 5: read the result
 

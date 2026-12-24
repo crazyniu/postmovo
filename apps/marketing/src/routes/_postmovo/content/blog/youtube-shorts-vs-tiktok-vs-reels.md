@@ -52,7 +52,7 @@ The YouTube title answers a search. The TikTok caption names a problem. The Inst
 
 [Post one clip to three networks for free](https://app.postmovo.com/register)
 
-The Free plan of PostMovo covers exactly these three channels, with 10 scheduled posts on each.
+PostMovo's smallest [plan](/pricing) has room for these three channels and two more.
 
 > **Tip:** Give the network you are learning on a time one day before the others. Look at where people leave the video, fix the opening, then swap the better version into the two posts that still wait.
 

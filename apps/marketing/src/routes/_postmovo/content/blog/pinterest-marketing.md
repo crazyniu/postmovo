@@ -68,7 +68,7 @@ The idea for a Halloween Pin comes in October, when it is too late for this year
 
 [Plan your Pins for the next season for free](https://app.postmovo.com/register)
 
-The [Ideas board](/features/create) holds 100 ideas on PostMovo's Free plan, more than half a year at three Pins a week, and the queue holds ten Pins at a time.
+A hundred ideas on PostMovo's [Ideas board](/features/create) last more than half a year at three Pins a week.
 
 Pinterest's own scheduler is free too. It takes ten Pins, up to 30 days ahead. Both ways are in [how to schedule Pinterest Pins](/blog/how-to-schedule-pinterest-pins).
 
@@ -119,7 +119,7 @@ Pinterest suggests [new, original Pins every week](https://business.pinterest.co
 
 1. **Week 1, look.** Choose three subjects from your shop or website. Find five search phrases for each. Create or rename five boards.
 2. **Week 2, make.** Pick four pages on your site that deserve visitors. Make three Pins for each: the result, a detail, one with text. Each title uses another phrase.
-3. **Week 3, publish.** Queue the twelve Pins, three a week, and never two for the same page on one day. Ten fit on the Free plan at once, so the last two wait on your Ideas board.
+3. **Week 3, publish.** Queue the twelve Pins, three a week, and never two for the same page on one day.
 4. **Week 4, prepare the season.** Open the group for the date that is two months away and make its first Pins. Look at your numbers once.
 
 After three months you will have about 36 Pins, and the first ones have had time to be found.

@@ -33,7 +33,7 @@ Read it as one or two rows, not all of them. Nobody with a business to run fills
 
 [Set your posting times for free](https://app.postmovo.com/register)
 
-The Free plan holds 10 scheduled posts per channel. At three a week, that is more than three weeks ahead.
+At three posts a week, a queue of ten lasts more than three weeks.
 
 ## What the networks say themselves
 

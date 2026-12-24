@@ -1,4 +1,4 @@
-To automate social media with n8n, start a workflow with a trigger such as an RSS feed or a new spreadsheet row, and end it with a node that puts the post on your social calendar. The PostMovo node does that last part: it creates a draft for each channel, checks it and schedules it. It works on the Free plan, and one key serves every network you connect.
+To automate social media with n8n, start a workflow with a trigger such as an RSS feed or a new spreadsheet row, and end it with a node that puts the post on your social calendar. The PostMovo node does that last part: it creates a draft for each channel, checks it and schedules it. It works on every plan, and one key serves every network you connect.
 
 ## What to build, and what not
 
@@ -112,7 +112,7 @@ One channel can fail while the others publish. Look in this order:
 
 To hear about it without looking, add n8n's Webhook node and register its production address in PostMovo under **Settings › Webhooks** with the event `post.failed`.
 
-A `402` is no error in your workflow. It is a plan limit: on [the Free plan](/pricing) each channel holds 10 scheduled posts. Free also allows 150 API requests in 15 minutes, so put a Wait node into a loop over many items.
+A `402` is no error in your workflow. It is about your plan: none has been chosen yet, or one of its limits is reached, and the message says which. Requests are limited as well ([the numbers](https://postmovo.com/docs/automate/rate-limits)), so put a Wait node into a loop over many items.
 
 ## Frequently asked questions
 
@@ -126,7 +126,7 @@ No, the node has actions only. Start with a Schedule Trigger, an RSS or spreadsh
 
 ### Can I automate social media with n8n for free?
 
-The PostMovo side is free for three channels, API key included. n8n itself can run on your own server.
+n8n itself can run on your own server at no charge. PostMovo is free for the first {{trial}} days, API key included, and costs from {{essentials}} a month after that.
 
 ### Can a person approve posts from a workflow?
 

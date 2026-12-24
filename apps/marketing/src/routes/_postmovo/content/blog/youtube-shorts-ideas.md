@@ -66,7 +66,7 @@ How to choose the moments is in [one long video, many short ones](/blog/one-long
 
 ## Pick five, film them, queue them
 
-A list in a browser tab films nothing. Move five ideas to a place where you see what is next. In PostMovo that is the [Ideas board](/features/create), which holds 100 ideas on the Free plan:
+A list in a browser tab films nothing. Move five ideas to a place where you see what is next. In PostMovo that is the [Ideas board](/features/create):
 
 1. Open **Create** and choose **New idea**. The title is your version of the idea: not "common mistake" but "Why paint runs on a door". Write the first line you will say as a note.
 2. Add a tag for the place or the set-up, such as `workbench`, `screen` or `outside`. Do this for ten ideas.
@@ -134,4 +134,4 @@ You can use a format, such as "three mistakes", with your own content. Re-upload
 
 ### Where can I collect Shorts ideas for free?
 
-A note on your phone works. PostMovo's Free plan has a board for 100 ideas, and each card can become a scheduled Short.
+A note on your phone works. PostMovo has a board for them, and each card can become a scheduled Short.

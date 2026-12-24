@@ -759,7 +759,7 @@ export const postmovoPostPlan = [
     topics: ["tools", "scheduling", "analytics"],
     summary:
       "Buffer charges per channel, Metricool per brand and extra for X. What each costs for real setups, what the free plans leave out, and a third option.",
-    action: "Compare it with your own three channels",
+    action: "Compare it with your own channels",
   },
   {
     slug: "instagram-mcp-server",
@@ -795,6 +795,7 @@ export const postmovoPostPlan = [
     slug: "post-to-all-social-media-at-once",
     title: "How to post to all social media at once",
     date: "2026-12-25",
+    updated: "2026-12-24",
     cover: "blog-94",
     topics: ["scheduling", "social-media-marketing", "automation"],
     summary:
@@ -825,11 +826,12 @@ export const postmovoPostPlan = [
     slug: "buffer-vs-hootsuite",
     title: "Buffer vs Hootsuite: prices and features compared",
     date: "2026-12-23",
+    updated: "2026-12-24",
     cover: "blog-83",
     topics: ["tools", "scheduling", "social-media-marketing"],
     summary:
       "Buffer, Hootsuite and PostMovo side by side: prices for 1, 5, 10 and 25 accounts, users, approvals, networks, reports and trials, checked in December 2026.",
-    action: "Plan next week in a free queue",
+    action: "Plan next week, free for 14 days",
   },
   {
     slug: "youtube-algorithm",
@@ -849,7 +851,7 @@ export const postmovoPostPlan = [
     topics: ["scheduling", "instagram"],
     summary:
       "Schedule Instagram Stories step by step, in Meta Business Suite or next to your posts in a queue: stickers, limits, and why the option is missing.",
-    action: "Schedule your Instagram Stories for free",
+    action: "Queue your next Instagram Stories for free",
   },
   {
     slug: "how-to-schedule-mastodon-posts",
@@ -858,7 +860,7 @@ export const postmovoPostPlan = [
     cover: "blog-43",
     topics: ["open-networks", "scheduling"],
     summary:
-      "Mastodon has no schedule button, but other apps on your account do. Steps for Phanpy, a free queue for a whole week, and all limits.",
+      "Mastodon has no schedule button, but other apps on your account do. Steps for Phanpy, a queue for a whole week, and all limits.",
     action: "Connect your Mastodon account and queue a week of posts",
   },
   {
@@ -875,11 +877,12 @@ export const postmovoPostPlan = [
     slug: "buffer-vs-later",
     title: "Buffer vs Later: which one fits you?",
     date: "2026-12-23",
+    updated: "2026-12-24",
     cover: "blog-84",
     topics: ["tools", "scheduling", "instagram"],
     summary:
       "Buffer, Later and PostMovo side by side: channels against social sets, prices for five cases, networks, limits, and what happens to Buffer's bio pages.",
-    action: "Put next week on a free calendar",
+    action: "Put next week on your calendar, free for 14 days",
   },
   {
     slug: "how-to-get-more-views-on-youtube-shorts",
@@ -925,10 +928,11 @@ export const postmovoPostPlan = [
     slug: "metricool-alternatives",
     title: "7 Metricool alternatives with prices and limits",
     date: "2026-12-23",
+    updated: "2026-12-24",
     cover: "blog-85",
     topics: ["tools", "analytics", "scheduling"],
     summary:
-      "Metricool alternatives for people who need LinkedIn on a free plan, X without a surcharge or cheaper approvals: PostMovo and six more, with prices.",
+      "Metricool alternatives for people who need LinkedIn and X without a surcharge, or cheaper approvals: PostMovo and six more, with prices.",
     action: "Run one brand's next week for free",
   },
   {
@@ -975,10 +979,11 @@ export const postmovoPostPlan = [
     slug: "sprout-social-alternatives",
     title: "7 Sprout Social alternatives for smaller budgets",
     date: "2026-12-23",
+    updated: "2026-12-24",
     cover: "blog-86",
     topics: ["tools", "social-media-marketing", "analytics"],
     summary:
-      "Three people and ten accounts cost $897 a month in Sprout Social and $100 in PostMovo. What you get, six more tools with prices, and how to switch.",
+      "Three people and ten accounts cost $897 a month in Sprout Social and $32.50 in PostMovo. What you get, six more tools with prices, and how to switch.",
     action: "Test approvals with your own team for 14 days",
   },
   {
@@ -1025,10 +1030,11 @@ export const postmovoPostPlan = [
     slug: "postiz-alternatives",
     title: "Postiz alternatives: open source, hosted and free",
     date: "2026-12-23",
+    updated: "2026-12-24",
     cover: "blog-87",
     topics: ["tools", "developers", "scheduling"],
     summary:
-      "Postiz alternatives: PostMovo hosted with a free plan, a comment inbox and approvals, and four open source projects for your own server, with costs.",
+      "Postiz alternatives: PostMovo hosted with a 14-day trial, a comment inbox and approvals, and four open source projects for your own server, with costs.",
     action: "Connect your first channel without a server",
   },
   {
@@ -1055,6 +1061,7 @@ export const postmovoPostPlan = [
     slug: "wordpress-auto-post-to-social-media",
     title: "WordPress auto post to social media: 4 ways and costs",
     date: "2026-12-23",
+    updated: "2026-12-24",
     cover: "blog-47",
     topics: ["automation", "tools", "scheduling"],
     summary:
@@ -1075,11 +1082,12 @@ export const postmovoPostPlan = [
     slug: "publer-alternatives",
     title: "7 Publer alternatives with prices for real setups",
     date: "2026-12-23",
+    updated: "2026-12-24",
     cover: "blog-88",
     topics: ["tools", "scheduling", "social-media-marketing"],
     summary:
-      "Statistics, API and AI access are extra in Publer and free in PostMovo. Both side by side, six more tools with prices, and how to move one week.",
-    action: "Rebuild one week of posts in a free queue",
+      "Statistics, API and AI access are extra in Publer and in every plan of PostMovo. Both side by side, six more tools with prices, and how to move one week.",
+    action: "Rebuild one week of posts, free for 14 days",
   },
   {
     slug: "tiktok-algorithm",
@@ -1275,6 +1283,7 @@ export const postmovoPostPlan = [
     slug: "rss-to-social-media",
     title: "RSS to social media: auto-post without doubles",
     date: "2026-12-23",
+    updated: "2026-12-24",
     cover: "blog-92",
     topics: ["automation", "developers", "tools"],
     summary:
@@ -1325,11 +1334,12 @@ export const postmovoPostPlan = [
     slug: "buffer-alternatives",
     title: "8 Buffer alternatives compared, with prices",
     date: "2026-12-23",
+    updated: "2026-12-24",
     cover: "blog-28",
     topics: ["tools", "social-media-marketing"],
     summary:
       "PostMovo and seven other Buffer alternatives with prices from December 2026: networks, free plans, limits, and how to move a week of posts in ten minutes.",
-    action: "Move next week's posts into a free queue",
+    action: "Move next week's posts over, free for 14 days",
   },
   {
     slug: "social-media-character-limits",
@@ -1355,10 +1365,11 @@ export const postmovoPostPlan = [
     slug: "hootsuite-alternatives",
     title: "7 Hootsuite alternatives for small teams",
     date: "2026-12-23",
+    updated: "2026-12-24",
     cover: "blog-29",
     topics: ["tools", "social-media-marketing"],
     summary:
-      "What a small team saves by leaving Hootsuite: PostMovo from $0, sums for one and three people, six other tools with prices, and how to move safely.",
+      "What a small team saves by leaving Hootsuite: PostMovo from $15.83 a month, sums for one and three people, six other tools with prices, and how to move safely.",
     action: "Queue next week's posts for free",
   },
   {
@@ -1375,6 +1386,7 @@ export const postmovoPostPlan = [
     slug: "free-social-media-schedulers",
     title: "The best free social media schedulers in 2027",
     date: "2026-12-23",
+    updated: "2026-12-24",
     cover: "blog-30",
     topics: ["tools", "scheduling"],
     summary:
@@ -1406,6 +1418,7 @@ export const postmovoPostPlan = [
     slug: "open-source-social-media-schedulers",
     title: "Open source social media schedulers compared",
     date: "2026-12-23",
+    updated: "2026-12-24",
     cover: "blog-27",
     topics: ["tools", "developers"],
     summary:
@@ -1429,7 +1442,7 @@ export const postmovoPostPlan = [
     cover: "blog-32",
     topics: ["scheduling", "open-networks", "social-media-marketing"],
     summary:
-      "Bluesky has no scheduler of its own. Connect a free tool with an app password, queue posts and threads, and stay within the 2026 limits.",
+      "Bluesky has no scheduler of its own. Connect a scheduler with an app password, queue posts and threads, and stay within the 2026 limits.",
     action: "Connect your Bluesky account and queue a week of posts",
   },
   {
@@ -1496,6 +1509,7 @@ export const postmovoPostPlan = [
     slug: "manage-multiple-social-media-accounts",
     title: "How to manage multiple social media accounts",
     date: "2026-12-23",
+    updated: "2026-12-24",
     cover: "blog-40",
     topics: ["social-media-marketing", "scheduling"],
     summary:
@@ -1520,7 +1534,7 @@ export const postmovoPostPlan = [
     cover: "blog-7",
     topics: ["video", "youtube", "scheduling"],
     summary:
-      "Schedule a YouTube video or a Short in Studio, or queue a week of Shorts for free. Steps, limits, and how to send one clip to TikTok as well.",
+      "Schedule a YouTube video or a Short in Studio, or queue a week of Shorts. Steps, limits, and how to send one clip to TikTok as well.",
     action: "Connect your YouTube channel and queue a week of Shorts",
   },
   {
@@ -1564,7 +1578,7 @@ export const postmovoPostPlan = [
     cover: "blog-8",
     topics: ["social-media-marketing", "community-channels", "scheduling"],
     summary:
-      "Discord has no send-later button. Schedule messages through a webhook for free, and show the time in every member's own time zone.",
+      "Discord has no send-later button. Schedule messages through a webhook, and show the time in every member's own time zone.",
     action: "Connect your Discord channel and schedule the next message",
   },
   {
@@ -1586,7 +1600,7 @@ export const postmovoPostPlan = [
     cover: "blog-9",
     topics: ["social-media-marketing", "community-channels", "scheduling"],
     summary:
-      "Hold the Send button to schedule a post in Telegram, or queue a whole week for your channel for free. Steps, limits and a sample week.",
+      "Hold the Send button to schedule a post in Telegram, or queue a whole week for your channel. Steps, limits and a sample week.",
     action: "Connect your Telegram channel and queue a week of posts",
   },
   {
@@ -1641,7 +1655,7 @@ export const postmovoPostPlan = [
     cover: "blog-10",
     topics: ["video", "tiktok", "scheduling"],
     summary:
-      "Schedule TikTok videos in TikTok Studio, or plan the same clip for TikTok and YouTube Shorts for free. Steps, limits and a weekly batch.",
+      "Schedule TikTok videos in TikTok Studio, or plan the same clip for TikTok and YouTube Shorts. Steps, limits and a weekly batch.",
     action: "Plan a week of TikTok videos on one calendar",
   },
   {

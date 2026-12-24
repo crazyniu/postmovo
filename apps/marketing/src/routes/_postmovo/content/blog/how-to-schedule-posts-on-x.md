@@ -1,4 +1,4 @@
-To schedule a post on X, write it at x.com, click the calendar icon below the text, choose a time and confirm. It is free, and the phone apps have the icon since late 2026. A thread, a poll or a post over 280 characters cannot be scheduled there. PostMovo schedules all three, for $6 per channel a month, and sends the same text to Bluesky, Threads or Mastodon.
+To schedule a post on X, write it at x.com, click the calendar icon below the text, choose a time and confirm. It is free, and the phone apps have the icon since late 2026. A thread, a poll or a post over 280 characters cannot be scheduled there. PostMovo schedules all three, from {{essentials}} a month for five channels, and sends the same text to Bluesky, Threads or Mastodon.
 
 ## Schedule a post on X in the browser
 
@@ -39,7 +39,7 @@ The last row surprises many subscribers. X Premium lets you write far more than 
 
 X's calendar icon is made for one post at a time. In PostMovo you set your hours once, and every new post takes the next free one.
 
-1. Choose **+** beside **Channels** and connect [X](/channels/x). X belongs to the paid plans, for the reason explained below. The 14-day Team trial includes it and asks for no card.
+1. Choose **+** beside **Channels** and connect [X](/channels/x). X is in every plan with a number of posts a month, for the reason explained below.
 2. Open the gear beside its name and set the posting times, for example weekdays at 9:00 and 5 PM.
 3. Choose **New** and write the post. Add up to four pictures or one video. The counter treats every link as 23 characters, as X does.
 4. For a thread, choose **Add post** under the text and write the next part. All parts go out together, in order.
@@ -58,7 +58,7 @@ If someone has to read the posts first, or several people write, that is a case 
 
 Other networks let approved apps publish at no cost. X charges per request. [The price list for its API](https://docs.x.com/x-api/getting-started/pricing) names $0.015 for creating a post and $0.20 for a post that contains a link.
 
-That sounds small until you count. Thirty posts with a link in a month cost the tool about six dollars, for one account. This is why several schedulers leave X out of their free plan or sell it separately. PostMovo does the same: no X on Free, and [paid plans](/pricing) from $6 per channel a month, or $5 with yearly billing.
+That sounds small until you count. Thirty posts with a link in a month cost the tool about six dollars, for one account. This is why several schedulers leave X out of their free plan or sell it separately. PostMovo has X in [every plan](/pricing), with 100, 300 or 1,000 posts a month. Posts with a link come in packs: 40 for $10.
 
 X's own scheduler costs nothing and handles single posts. PostMovo pays off as soon as you write threads and polls, run a second account, or want the same thought on LinkedIn and Threads as well.
 
@@ -103,7 +103,7 @@ No. Normal posts can be scheduled with a free account.
 
 ### Can you schedule a thread on X?
 
-Not in X's own composer. In PostMovo you write the parts below each other with **Add post**, and they go out together at the planned time. X is part of the paid plans and of the 14-day trial.
+Not in X's own composer. In PostMovo you write the parts below each other with **Add post**, and they go out together at the planned time. X is part of every plan.
 
 ### Do scheduled posts get less reach?
 

@@ -101,7 +101,7 @@ A pillar on paper is forgotten by March. As a tag, it is on every idea and every
 
 [Set up your first three pillars for free](https://app.postmovo.com/register)
 
-The Free plan holds 100 ideas, which is about eight months at three posts a week.
+At three posts a week, 100 ideas last about eight months.
 
 ## Spread the pillars across the week
 

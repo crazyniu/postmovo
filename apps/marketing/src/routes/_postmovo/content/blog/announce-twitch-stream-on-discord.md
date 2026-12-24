@@ -41,7 +41,7 @@ The announcements are the same work every week, so write them together on Sunday
 
 [Schedule your stream announcements for free](https://app.postmovo.com/register)
 
-[The Free plan](/pricing) covers three channels with 10 scheduled messages each, which is enough for Discord, Bluesky and your own [Twitch chat](/channels/twitch). In your chat, PostMovo can send a message at a set time, for example "Clip contest closes in ten minutes". Under **Platform settings**, **Send as** turns it into a colored announcement.
+[Every plan](/pricing) has room for Discord, Bluesky and your own [Twitch chat](/channels/twitch). In your chat, PostMovo can send a message at a set time, for example "Clip contest closes in ten minutes". Under **Platform settings**, **Send as** turns it into a colored announcement.
 
 What it does not do: it does not notice when you go live, so it does not replace the bot. A scheduled message also goes out when your internet is down. And messages sent through a Discord webhook ping nobody, which is right for the morning and wrong for "live now".
 
@@ -126,7 +126,7 @@ Streamcord and Sapphire both offer Twitch alerts for free. Streamcord also cover
 
 ### Can I schedule a stream announcement on Discord?
 
-Not in Discord itself. Connect the channel to a scheduler through a webhook. PostMovo does this on its Free plan, with up to 10 waiting messages per channel.
+Not in Discord itself. Connect the channel to a scheduler through a webhook. PostMovo does this, and the first {{trial}} days are free.
 
 ### Should I use @everyone when I go live?
 

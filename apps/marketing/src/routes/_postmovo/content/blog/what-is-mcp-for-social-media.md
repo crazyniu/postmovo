@@ -121,7 +121,7 @@ The assistant gets access to your scheduler, not to the accounts themselves. It 
 
 ### Does PostMovo's MCP server cost extra?
 
-No. It is part of every plan, and the Free plan covers three channels with 10 scheduled posts each. You pay for the assistant only if its own plan costs something.
+No. It is part of every plan, and the first {{trial}} days are free. You pay for the assistant only if its own plan costs something.
 
 ### Can the assistant publish without asking me?
 

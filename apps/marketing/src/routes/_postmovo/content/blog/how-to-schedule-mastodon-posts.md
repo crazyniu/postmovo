@@ -1,4 +1,4 @@
-Mastodon servers can hold a post and publish it later, but the official website and apps have no button for it. You schedule a post through another app on the same account, such as Phanpy or Elk in the browser and Tusky on Android, or through a scheduler. PostMovo is a scheduler: it adds a queue with fixed posting times and sends the same news to your other networks, free for up to three channels.
+Mastodon servers can hold a post and publish it later, but the official website and apps have no button for it. You schedule a post through another app on the same account, such as Phanpy or Elk in the browser and Tusky on Android, or through a scheduler. PostMovo is a scheduler: it adds a queue with fixed posting times and sends the same news to your other networks, free for the first {{trial}} days.
 
 ## App or scheduler: which one you need
 
@@ -49,7 +49,7 @@ The post waits in PostMovo and not on your server, so you can still change its t
 
 [Connect your Mastodon account for free](https://app.postmovo.com/register)
 
-[The Free plan](/pricing) holds 10 scheduled posts per channel and one scheduled thread at a time. The weak point: PostMovo has no timeline to read, so you still need a Mastodon app for conversations.
+[Plans](/pricing) start at {{essentials}} a month for five channels, with no limit on scheduled posts or threads. The weak point: PostMovo has no timeline to read, so you still need a Mastodon app for conversations.
 
 ## Limits of a scheduled post
 
@@ -113,4 +113,4 @@ If your server holds it, you can change only the time. In a scheduler such as Po
 
 ### Is there a free way to schedule Mastodon posts?
 
-Yes. Phanpy, Elk and Tusky are free. PostMovo's Free plan covers three channels with 10 scheduled posts each.
+Yes. Phanpy, Elk and Tusky are free. PostMovo is free for the first {{trial}} days.

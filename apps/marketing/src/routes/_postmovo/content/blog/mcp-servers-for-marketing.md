@@ -114,7 +114,7 @@ For most small teams, Google Analytics for numbers and PostMovo, which we make, 
 
 ### Are MCP servers free?
 
-Many cost nothing on top of the product. PostMovo's is part of every plan, also the free one. Ahrefs and Semrush use up units of a paid plan, and Zapier counts each action.
+Many cost nothing on top of the product. PostMovo's is part of every plan. Ahrefs and Semrush use up units of a paid plan, and Zapier counts each action.
 
 ### Is there an official MCP server for Google Search Console?
 

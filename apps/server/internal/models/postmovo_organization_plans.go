@@ -36,16 +36,6 @@ type OrganizationPlan struct {
 	EndsAt time.Time `bun:"ends_at,nullzero"`
 }
 
-// ChannelTrial remembers that a channel had its free trial, by a fingerprint
-// that does not say whose it is. It outlives the organization.
-type ChannelTrial struct {
-	bun.BaseModel `bun:"table:channel_trials"`
-
-	Channel        string    `bun:"channel,pk"`
-	OrganizationID string    `bun:"organization_id,notnull"`
-	CreatedAt      time.Time `bun:"created_at,notnull"`
-}
-
 // APIUsageBucket counts the API requests a person's keys and AI connections
 // made in one five-minute span.
 type APIUsageBucket struct {

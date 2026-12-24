@@ -65,7 +65,7 @@ Averages from millions of posts say little about 800 followers. Try this for eig
 
 [Start your eight-week LinkedIn test for free](https://app.postmovo.com/register)
 
-The Free plan of PostMovo holds 10 scheduled posts per channel, which is five weeks of this test. If you need subjects for sixteen posts, take them from [what to post on LinkedIn](/blog/what-to-post-on-linkedin).
+PostMovo takes all sixteen posts into the queue at once. If you need subjects for them, look at [what to post on LinkedIn](/blog/what-to-post-on-linkedin).
 
 ## Comments: which ones count
 

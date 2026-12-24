@@ -17,7 +17,7 @@ icon: ShieldCheck
 | ------ | ------------------------------------------------------ | ------------------------------------------------------------- |
 | `400`  | The request is malformed                               | Fix the request                                               |
 | `401`  | The key is missing, wrong, expired or revoked          | Replace the key                                               |
-| `402`  | A plan limit is reached, such as scheduled posts       | Read `detail`, then free space or change the plan             |
+| `402`  | No plan has been chosen, or a limit of it is reached   | Read `detail`, then choose or change the plan                 |
 | `403`  | The key or your role may not do this                   | Check the key's access level and workspace                    |
 | `404`  | The path or ID does not exist for this key             | Check the ID and the workspace                                |
 | `409`  | The post changed, or an idempotency key was reused     | Read the post again, then resend with the current revision    |

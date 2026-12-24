@@ -112,7 +112,7 @@ A clickable link in the profile needs 1,000 followers or a Verified Business Acc
 
 ## The weekly routine
 
-One hour of filming, one hour of cutting and texts, ten minutes a day for comments. That is a realistic amount for one person. The queue keeps the days, and [the Free plan](/pricing) covers TikTok and two more channels with ten waiting posts each. Comments you answer in the TikTok app, where you can also reply with a video. If a video needs a sound from the Commercial Music Library, let PostMovo send it to your TikTok inbox as a draft and add the sound there.
+One hour of filming, one hour of cutting and texts, ten minutes a day for comments. That is a realistic amount for one person. The queue keeps the days, and [every plan](/pricing) has room for TikTok, Instagram and YouTube with the same videos. Comments you answer in the TikTok app, where you can also reply with a video. If a video needs a sound from the Commercial Music Library, let PostMovo send it to your TikTok inbox as a draft and add the sound there.
 
 ## Frequently asked questions
 

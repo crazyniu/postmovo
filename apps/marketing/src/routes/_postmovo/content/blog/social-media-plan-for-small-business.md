@@ -87,7 +87,7 @@ The hour only works with a scheduler, because otherwise you have to come back fo
 
 [Fill your first week in one hour, free](https://app.postmovo.com/register)
 
-[The Free plan](/pricing) of PostMovo covers three channels, one more than this plan needs.
+The first {{trial}} days of PostMovo are free, and its [smallest plan](/pricing) covers five channels. You need two.
 
 ## An example, filled in
 

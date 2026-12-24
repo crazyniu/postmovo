@@ -93,7 +93,7 @@ One click per Short is left for you, because YouTube wants a person to approve e
 
 [Queue your next five Shorts for free](https://app.postmovo.com/register)
 
-The Free plan holds 10 scheduled posts per channel, which is two weeks of a Short every weekday. PostMovo starts the upload at the scheduled time, and YouTube then needs a moment to process the file.
+Ten Shorts are two weeks of one every weekday. PostMovo starts the upload at the scheduled time, and YouTube then needs a moment to process the file.
 
 ## Send the same clip to TikTok and Instagram
 
@@ -137,7 +137,7 @@ Not in this setup. It sees the file name and the details of the file. Give it on
 
 ### Is it free to schedule Shorts with Claude?
 
-PostMovo's Free plan includes the connection, three channels and 10 scheduled posts per channel. Your Claude account has to allow custom connectors.
+PostMovo is free for the first {{trial}} days, the connection included, and costs from {{essentials}} a month after that. Your Claude account has to allow custom connectors.
 
 ### Will the Shorts go out if my computer is off?
 

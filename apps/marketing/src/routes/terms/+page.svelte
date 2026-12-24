@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { formatPolicyEffectiveDate, legalPolicy } from '@openpost/legal-policy';
+	import { pricingValues } from '../_postmovo/pricing';
 
 	const effectiveDate = formatPolicyEffectiveDate(legalPolicy.terms);
 </script>
@@ -103,13 +104,24 @@
 
 		<h2>7. Plans and payment</h2>
 		<p>
-			Paid plans are priced per connected channel and shown on the <a href="/pricing"
-				>pricing page</a
-			>. The Free plan covers a limited number of channels at no cost; connecting more needs a paid
-			plan. Payments are processed by our reseller, which acts as the merchant of record and handles
-			sales tax and VAT. Subscriptions renew until you cancel. You can cancel any time in Settings
-			and keep access until the end of the period you paid for. We give notice before changing
-			prices for an existing subscription.
+			Each plan has a fixed price for a month or a year and a number of channels, shown on the
+			<a href="/pricing">pricing page</a>. Payments are processed by our reseller, which acts as the
+			merchant of record and handles sales tax and VAT.
+		</p>
+		<p>
+			You can try one plan free for {pricingValues.trial} days, and a channel can be part of a free trial
+			only once. If you gave a payment method when the trial started, the plan is charged on the day the
+			trial ends, unless you cancel before that. We email you before the first charge. An account that
+			has the Free plan keeps it, with its limits.
+		</p>
+		<p>
+			Subscriptions renew until you cancel. You can cancel any time in Settings and keep access
+			until the end of the period you paid for. If a payment fails and is not made good within 7
+			days, publishing stops. We give notice before changing prices for an existing subscription.
+		</p>
+		<p>
+			After a plan ends you can still sign in and see your posts. We keep your media for 90 days
+			after that and may then delete it.
 		</p>
 
 		<h2>8. Ending the service</h2>

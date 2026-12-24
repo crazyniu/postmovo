@@ -84,7 +84,7 @@ I film with a phone, alone, in [place]. Nothing I cannot film there.
 
 ## Stop copying: let ChatGPT save the post
 
-Copying each answer into each network is the slow part. Connect ChatGPT to a scheduler once, and the same chat writes to your calendar. We make PostMovo, and this is how it works there, on the Free plan too:
+Copying each answer into each network is the slow part. Connect ChatGPT to a scheduler once, and the same chat writes to your calendar. We make PostMovo, and this is how it works there, on every plan:
 
 1. Sign up and connect a channel with **+** beside **Channels**. Instagram, LinkedIn, TikTok, YouTube, Bluesky and [22 more networks](/channels) are on the list.
 2. In ChatGPT, turn on **Developer mode** under **Settings › Security and login**, if your account offers it. Open ChatGPT Plugins, select the plus button and paste `https://mcp.postmovo.com`.
@@ -96,7 +96,7 @@ Save the result in PostMovo as a draft with a version for each of my
 connected channels. Do not schedule it.
 ```
 
-For the idea prompts, use this line instead: "Save each one as an idea in PostMovo. Do not create posts." They then wait on [the Ideas board](/features/create), which holds 100 ideas on Free.
+For the idea prompts, use this line instead: "Save each one as an idea in PostMovo. Do not create posts." They then wait on [the Ideas board](/features/create), until you pick one.
 
 {{status:instagram,linkedin}}
 

@@ -47,7 +47,7 @@ Whichever you choose, write it down and keep it. A change of formula looks like 
 
 [See your engagement rates for free](https://app.postmovo.com/register)
 
-The Free plan covers three channels. The CSV export has all posts, if you want to go on in a spreadsheet.
+The CSV export has all posts, if you want to go on in a spreadsheet.
 
 ## What counts as an engagement?
 

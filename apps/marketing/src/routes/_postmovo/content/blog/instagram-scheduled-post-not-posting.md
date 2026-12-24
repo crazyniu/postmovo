@@ -37,7 +37,7 @@ Many of these errors are known before the planned hour. A scheduler can say so i
 
 [Schedule your Instagram posts with a safety net](https://app.postmovo.com/register)
 
-The [Free plan](/pricing) covers three channels with 10 waiting posts each, and the emails are part of it. What no tool can prevent: a restricted account, or a file that Instagram refuses for its content.
+The emails are part of [every plan](/pricing). What no tool can prevent: a restricted account, or a file that Instagram refuses for its content.
 
 ## The limits a file has to meet
 

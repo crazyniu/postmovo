@@ -1,15 +1,15 @@
-You can auto-post from WordPress to social media in two ways: with a plugin that sends a title and a link the moment you publish, or with a scheduler that turns each article into posts with their own text and time. PostMovo does the second for free on three channels: it reads your blog's feed, opens a new article as a draft, and can publish to WordPress itself.
+You can auto-post from WordPress to social media in two ways: with a plugin that sends a title and a link the moment you publish, or with a scheduler that turns each article into posts with their own text and time. PostMovo does the second: it reads your blog's feed, opens a new article as a draft, and can publish to WordPress itself.
 
 ## Four ways at a glance
 
 Prices are from December 2026.
 
-| Way                         | What it does                                                    | Cost                         | What to check                          |
-| --------------------------- | --------------------------------------------------------------- | ---------------------------- | -------------------------------------- |
-| PostMovo                    | Several posts from one article, each with its own text and time | Free for three channels      | You read each post before it goes out  |
-| Jetpack Social              | One post at the moment of publishing                            | Free, or $9.95 a month       | No X. Own text per network costs extra |
-| Other plugins               | The same with other networks                                    | From $0 to about $29 a month | More settings on your site             |
-| Automation service with RSS | Blogs that also feed other apps                                 | Free to about $20 a month    | Delay, and all posts look the same     |
+| Way                         | What it does                                                    | Cost                                                  | What to check                          |
+| --------------------------- | --------------------------------------------------------------- | ----------------------------------------------------- | -------------------------------------- |
+| PostMovo                    | Several posts from one article, each with its own text and time | {{trial}} days free, then from {{essentials}} a month | You read each post before it goes out  |
+| Jetpack Social              | One post at the moment of publishing                            | Free, or $9.95 a month                                | No X. Own text per network costs extra |
+| Other plugins               | The same with other networks                                    | From $0 to about $29 a month                          | More settings on your site             |
+| Automation service with RSS | Blogs that also feed other apps                                 | Free to about $20 a month                             | Delay, and all posts look the same     |
 
 ## 1. PostMovo: three posts from every article
 
@@ -27,7 +27,7 @@ This works for [Facebook](/channels/facebook), [LinkedIn](/channels/linkedin), [
 
 [Add your blog's feed for free](https://app.postmovo.com/register)
 
-[The Free plan](/pricing) covers three channels with 10 scheduled posts each. PostMovo sends nothing from a feed by itself: you read every post before it goes out. If you want drafts without a click, [an n8n workflow](/blog/rss-to-social-media) or [an AI assistant](/agents) writes them into the same queue.
+PostMovo sends nothing from a feed by itself: you read every post before it goes out. If you want drafts without a click, [an n8n workflow](/blog/rss-to-social-media) or [an AI assistant](/agents) writes them into the same queue.
 
 Do you already use a sharing plugin? Turn it off for the networks you plan in PostMovo. Two tools on the same account are the usual reason for double posts.
 
@@ -119,4 +119,4 @@ Most likely the connection ran out. It has to be renewed every two months under 
 
 ### Can I schedule WordPress posts and social posts together?
 
-Yes. Connect WordPress and your networks to PostMovo as channels, and both stand on the same calendar. The Free plan covers three channels.
+Yes. Connect WordPress and your networks to PostMovo as channels, and both stand on the same calendar. WordPress counts as one channel.

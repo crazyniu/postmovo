@@ -68,7 +68,7 @@ The first time, copy them from each network's own analytics. It is the slowest p
 
 [Make the next audit a short one, free](https://app.postmovo.com/register)
 
-The Free plan covers three channels. [Paid plans](/pricing) cover the rest of your list, from $6 per channel a month, or $5 with yearly billing.
+[Plans](/pricing) hold five, 15 or 100 channels, from {{essentials}} a month, so the whole list fits into one place.
 
 Compare each account with its own past. A comparison between networks says more about the networks than about you.
 

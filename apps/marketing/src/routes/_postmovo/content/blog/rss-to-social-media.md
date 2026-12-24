@@ -2,14 +2,14 @@ You can turn new RSS items into social media posts in four ways: a plugin on you
 
 ## Which way fits you
 
-| Way                                                                   | Cost to start               | Good for                                                                                        | Watch out for                                                            |
-| --------------------------------------------------------------------- | --------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| [Jetpack Social](https://jetpack.com/social/) (WordPress)             | Free, unlimited shares      | Your own blog to Facebook, Instagram, Threads, Bluesky, LinkedIn, Mastodon, Nextdoor and Tumblr | Own text per network needs the paid plan                                 |
-| [Blog2Social](https://wordpress.org/plugins/blog2social/) (WordPress) | Free version                | A long list of networks, also Telegram and Discord                                              | Parts of the automatic posting are paid                                  |
-| [IFTTT](https://ifttt.com/plans)                                      | Free, 1,000 credits a month | One feed to one network in five minutes                                                         | Little control over the text                                             |
-| [Zapier](https://zapier.com/pricing)                                  | Free, 100 tasks a month     | Feeds that also have to reach other apps                                                        | Each post uses a task. The next plan costs $19.99 a month, billed yearly |
-| PostMovo, which we make                                               | Free for three channels     | Choosing items and writing a text for each network                                              | One click per item; fully automatic only through n8n or the API          |
-| [n8n](https://n8n.io/pricing/)                                        | Free on your own server     | Filters, own texts, approval                                                                    | You build and look after it                                              |
+| Way                                                                   | Cost to start                                         | Good for                                                                                        | Watch out for                                                            |
+| --------------------------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| [Jetpack Social](https://jetpack.com/social/) (WordPress)             | Free, unlimited shares                                | Your own blog to Facebook, Instagram, Threads, Bluesky, LinkedIn, Mastodon, Nextdoor and Tumblr | Own text per network needs the paid plan                                 |
+| [Blog2Social](https://wordpress.org/plugins/blog2social/) (WordPress) | Free version                                          | A long list of networks, also Telegram and Discord                                              | Parts of the automatic posting are paid                                  |
+| [IFTTT](https://ifttt.com/plans)                                      | Free, 1,000 credits a month                           | One feed to one network in five minutes                                                         | Little control over the text                                             |
+| [Zapier](https://zapier.com/pricing)                                  | Free, 100 tasks a month                               | Feeds that also have to reach other apps                                                        | Each post uses a task. The next plan costs $19.99 a month, billed yearly |
+| PostMovo, which we make                                               | {{trial}} days free, then from {{essentials}} a month | Choosing items and writing a text for each network                                              | One click per item; fully automatic only through n8n or the API          |
+| [n8n](https://n8n.io/pricing/)                                        | Free on your own server                               | Filters, own texts, approval                                                                    | You build and look after it                                              |
 
 In PostMovo, feeds are part of every plan, also the free one. If your blog runs on WordPress, [the WordPress ways in detail](/blog/wordpress-auto-post-to-social-media) has the plugins as well.
 
@@ -24,7 +24,7 @@ This is the right way for most feeds, because three good links a week beat thirt
 
 [Turn your feed into posts for free](https://app.postmovo.com/register)
 
-[The Free plan](/pricing) holds 10 waiting posts per channel. LinkedIn, Facebook, Telegram, Bluesky and [most other networks](/channels) take a plain link well. On TikTok or YouTube a feed of articles has nothing to offer.
+LinkedIn, Facebook, Telegram, Bluesky and [most other networks](/channels) take a plain link well. On TikTok or YouTube a feed of articles has nothing to offer.
 
 PostMovo does not post feed items by itself. If you want that, build the workflow below. It puts the items into the same queue.
 
@@ -116,13 +116,13 @@ n8n's own trigger shows the first case well. Its [source code](https://github.co
 3. **Leave space.** Two hours or more between posts on one channel. Set the posting times once and the queue keeps the distance.
 4. **Name the source.** If the feed is not yours, add a sentence of your own, and do not copy the full text or the picture. Both belong to someone else.
 
-The API of the Free plan takes [150 requests in 15 minutes](https://postmovo.com/docs/automate/rate-limits). That is plenty for a blog, and too little for a loop over an old archive.
+The API takes [450 requests in 15 minutes](https://postmovo.com/docs/automate/rate-limits) on the smallest plan. That is plenty for a blog, and too little for a loop over an old archive.
 
 ## Frequently asked questions
 
 ### Can I post an RSS feed to social media for free?
 
-Yes. IFTTT has a free plan with 1,000 credits a month, Jetpack Social is free for WordPress, and n8n is free on your own server. PostMovo's Free plan includes feeds, the API and the n8n node for three channels.
+Yes. IFTTT has a free plan with 1,000 credits a month, Jetpack Social is free for WordPress, and n8n is free on your own server. PostMovo has feeds, the API and the n8n node in every plan, free for the first {{trial}} days.
 
 ### How do I stop RSS automation from posting twice?
 

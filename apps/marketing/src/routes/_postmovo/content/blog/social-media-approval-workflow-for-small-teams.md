@@ -38,7 +38,7 @@ Give each post one writer and one approver. A post with three approvers has none
 
 ## Set it up in PostMovo
 
-Approvals are part of the Team plan. It is priced per connected channel, not per person, so another approver adds nothing to the bill. See [pricing](/pricing) for the numbers.
+Approvals are part of the Team and Agency plans. Team costs {{team}} a month for 15 channels, however many people use it, so another approver adds nothing to the bill. See [pricing](/pricing) for all plans.
 
 1. Connect your accounts with **+** beside **Channels**. Roles and approvals work the same on [all 27 networks](/channels).
 2. Invite your team and give each person a role. Admins manage the workspace, editors write and schedule, approvers review and approve, and viewers can look without changing anything.
@@ -49,7 +49,7 @@ Approvals are part of the Team plan. It is priced per connected channel, not per
 
 [Try approvals with your team, free for 14 days](https://app.postmovo.com/register)
 
-The trial needs no card. [The collaboration page](/features/collaborate) has more on roles and reviews.
+[The collaboration page](/features/collaborate) has more on roles and reviews.
 
 ## What the approver checks
 
@@ -121,4 +121,4 @@ Yes. In PostMovo the Approver role reviews and approves posts but cannot write o
 
 ### Which PostMovo plan includes approvals?
 
-The Team plan. It is priced per connected channel and includes unlimited team members, access levels, content approval and several workspaces.
+Team, {{team}} a month for 15 channels, or Agency for up to 100. Both include unlimited team members, access levels, content approval and several workspaces.

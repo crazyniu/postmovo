@@ -57,7 +57,7 @@ A test fails most often because week three is busy. So film two weeks at once an
 
 [Queue your first six test Shorts for free](https://app.postmovo.com/register)
 
-The Free plan of PostMovo holds 10 scheduled Shorts. [YouTube Studio](/blog/how-to-schedule-youtube-videos-and-shorts) schedules them as well, one date at a time.
+PostMovo takes the whole batch at once. [YouTube Studio](/blog/how-to-schedule-youtube-videos-and-shorts) schedules them as well, one date at a time.
 
 ## Hold them to the end
 

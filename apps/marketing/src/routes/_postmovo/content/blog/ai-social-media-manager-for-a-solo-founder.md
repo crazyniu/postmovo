@@ -1,4 +1,4 @@
-An AI social media manager is an AI assistant with access to your scheduler. It turns your notes into posts, fills the calendar and sums up the numbers; the topics, the facts and the final yes stay with you. For a one-person company, Claude or ChatGPT plus a PostMovo account is enough to set one up this afternoon, and the scheduler part is free for three channels.
+An AI social media manager is an AI assistant with access to your scheduler. It turns your notes into posts, fills the calendar and sums up the numbers; the topics, the facts and the final yes stay with you. For a one-person company, Claude or ChatGPT plus a PostMovo account is enough to set one up this afternoon, and the scheduler part is free for the first {{trial}} days.
 
 ## Three ways to get one
 
@@ -29,7 +29,7 @@ One question settles most other cases: if the assistant gets it wrong, who notic
 
 ## Hire it in half an hour
 
-1. Sign up for PostMovo and connect up to three channels with **+** beside **Channels**. Take the ones where your customers already are. LinkedIn, Instagram, X, YouTube, Bluesky and [22 more](/channels) are on the list; X needs a paid plan.
+1. Sign up for PostMovo and connect your channels with **+** beside **Channels**. Start with the two or three where your customers already are. LinkedIn, Instagram, X, YouTube, Bluesky and [22 more](/channels) are on the list.
 2. Set the posting times behind the gear beside each channel's name. Two or three a week are plenty for one person. The assistant then never has to choose an hour.
 3. Open **Create › Ideas** and write down ten things you know: a question a customer asked, a mistake, a number, something you shipped. Rough notes are fine.
 4. Add the address below to your assistant as a connector, sign in and choose **Allow access**. The clicks are in the guides for [Claude](/blog/schedule-social-media-posts-with-claude) and [ChatGPT](/blog/schedule-social-media-posts-with-chatgpt).
@@ -88,7 +88,7 @@ Ten minutes of reading for three to five posts is the part you cannot skip. Comm
 
 ## What it costs
 
-On the PostMovo side a solo founder can stay at zero: [the Free plan](/pricing) has three channels, 10 scheduled posts for each, 100 ideas and the connection for assistants. Five channels on Essentials cost $30 a month, or $25 a month billed yearly, without a limit on scheduled posts. Your assistant's own plan comes on top, if you pay for one. It has to allow custom connectors.
+On the PostMovo side, [Essentials](/pricing) covers a solo founder: five channels for {{essentials}} a month, or {{essentials-yearly}} with yearly billing, with the connection for assistants and no limit on scheduled posts. The first {{trial}} days are free. Your assistant's own plan comes on top, if you pay for one. It has to allow custom connectors.
 
 ## Where it goes wrong
 
@@ -111,7 +111,7 @@ The assistant you already use every day, connected to a scheduler, is the cheape
 
 ### Is there a free AI social media manager?
 
-The scheduling half can be free: PostMovo's Free plan covers three channels and works with assistants over MCP. The assistant is free if its free plan allows custom connectors.
+For the first {{trial}} days, yes. PostMovo works with assistants over MCP from the first day, and plans start at {{essentials}} a month after that. The assistant itself is free if its free plan allows custom connectors.
 
 ### Can it post without my approval?
 

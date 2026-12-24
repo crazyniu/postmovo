@@ -1,4 +1,4 @@
-To schedule a TikTok video, upload it in TikTok Studio on a computer, switch the posting time from **Now** to **Schedule** and pick the date. If the same clip also goes to Instagram Reels or YouTube Shorts, plan it once in PostMovo: it queues the video for every network at the times you set, free for three channels.
+To schedule a TikTok video, upload it in TikTok Studio on a computer, switch the posting time from **Now** to **Schedule** and pick the date. If the same clip also goes to Instagram Reels or YouTube Shorts, plan it once in PostMovo: it queues the video for every network at the times you set, free for the first {{trial}} days.
 
 ## TikTok Studio or a scheduler: which one you need
 
@@ -25,7 +25,7 @@ Many accounts can also schedule on the phone, on the posting screen. If you do n
 
 ## Plan TikTok videos in PostMovo
 
-In PostMovo, [TikTok](/channels/tiktok) has its own queue and posting times, on [the Free plan](/pricing) too. You set the hours once and only add videos.
+In PostMovo, [TikTok](/channels/tiktok) has its own queue and posting times, on [every plan](/pricing). You set the hours once and only add videos.
 
 1. Choose **+** beside **Channels**, pick TikTok and approve the access on TikTok's own page. Business and personal accounts both connect.
 2. Open the gear beside the channel's name and set the posting times, for example every day at 18:00 in your viewers' time zone.

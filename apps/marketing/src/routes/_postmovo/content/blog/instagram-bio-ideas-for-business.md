@@ -95,7 +95,7 @@ People who read your bio look at the first rows of the grid next. If the bio say
 
 [Plan your next nine Instagram posts for free](https://app.postmovo.com/register)
 
-All nine fit on the Free plan of PostMovo. Take subjects from [30 Reels ideas for a business](/blog/instagram-reels-ideas-for-business).
+PostMovo queues all nine at once. Take subjects from [30 Reels ideas for a business](/blog/instagram-reels-ideas-for-business).
 
 ## The name field helps people find you
 

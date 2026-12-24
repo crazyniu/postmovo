@@ -1,4 +1,4 @@
-Our pick among the Publer alternatives is PostMovo. Statistics, a comment inbox, an API key and access for AI assistants are part of its Free plan, while Publer sells statistics, the API and AI access with the Business plan. It publishes to 27 networks, and Team has no price per person.
+Our pick among the Publer alternatives is PostMovo. Statistics, a comment inbox, an API key and access for AI assistants are part of every plan, while Publer sells statistics, the API and AI access with the Business plan. It publishes to 27 networks, and Team has no price per person.
 
 PostMovo is our own product. All prices were read on the makers' pages in December 2026.
 
@@ -6,18 +6,18 @@ PostMovo is our own product. All prices were read on the makers' pages in Decemb
 
 [Publer](https://publer.com/plans) has a calculator and no fixed list. Professional has no statistics, so for most people Business is the price to compare.
 
-|                             | Publer                                                                                     | PostMovo                                |
-| --------------------------- | ------------------------------------------------------------------------------------------ | --------------------------------------- |
-| Free plan                   | 3 accounts, no X, 10 waiting posts each                                                    | 3 channels, no X, 10 waiting posts each |
-| History on Free             | [24 hours](https://publer.com/help/en/article/what-are-publers-plans-and-pricing-15h4yqh/) | Stays                                   |
-| Statistics                  | Business                                                                                   | Every plan                              |
-| API                         | Business                                                                                   | Every plan                              |
-| AI assistants over MCP      | Business                                                                                   | Every plan                              |
-| Team members                | Each one costs extra                                                                       | No limit on Team                        |
-| 1 account with statistics   | $10 a month                                                                                | Free, or $6 without limits              |
-| 10 accounts with statistics | $63 a month                                                                                | 10 x $6 = $60                           |
+|                             | Publer                                                                                             | PostMovo                |
+| --------------------------- | -------------------------------------------------------------------------------------------------- | ----------------------- |
+| Free plan                   | 3 accounts, no X, 10 waiting posts each                                                            | No, {{trial}} days free |
+| History                     | [24 hours](https://publer.com/help/en/article/what-are-publers-plans-and-pricing-15h4yqh/) on Free | Stays                   |
+| Statistics                  | Business                                                                                           | Every plan              |
+| API                         | Business                                                                                           | Every plan              |
+| AI assistants over MCP      | Business                                                                                           | Every plan              |
+| Team members                | Each one costs extra                                                                               | No limit on Team        |
+| 5 accounts with statistics  | $35 a month                                                                                        | {{essentials}} a month  |
+| 10 accounts with statistics | $63 a month                                                                                        | {{team}} a month        |
 
-Prices are for monthly billing. With yearly billing, ten channels in PostMovo cost 10 x $5 = $50, and each channel after the tenth costs $3.33. [All plans](/pricing).
+Prices are for monthly billing. PostMovo's Essentials holds five channels and Team 15; with yearly billing they cost {{essentials-yearly}} and {{team-yearly}} a month. For a single account Publer costs less. [All plans](/pricing).
 
 ## What you get in PostMovo
 
@@ -59,7 +59,7 @@ Monthly billing.
 | Pallyy       | 15 posts a month, no video | $25 for one set of accounts | One person                   |
 | Vista Social | No                         | $99 for 15 profiles         | X costs $29 more per profile |
 
-- **[Buffer](https://buffer.com/pricing)** costs the same per channel as PostMovo, with fewer networks. [The comparison](/blog/buffer-alternatives).
+- **[Buffer](https://buffer.com/pricing)** charges for each channel, on fewer networks. [The comparison](/blog/buffer-alternatives).
 - **[Metricool](https://metricool.com/pricing/)** counts brands, with one profile per network in each. Three Instagram accounts are three brands. [More on it](/blog/metricool-alternatives).
 - **[SocialBee](https://socialbee.com/pricing/)** has no free plan. Ten profiles cost $49 a month.
 - **[SocialPilot](https://www.socialpilot.co/pricing)** sells packages of ten accounts and more, so a small setup pays for places it does not use.
@@ -78,7 +78,7 @@ There is a free plan with three accounts, ten waiting posts per account and no X
 
 ### What is the best free alternative to Publer?
 
-We recommend PostMovo, which we make. Its Free plan has the same number of accounts and waiting posts, and adds statistics, comments, an API key and AI assistants. [All free plans side by side](/blog/free-social-media-schedulers).
+Buffer's free plan has the same number of accounts and waiting posts, and statistics for the last 30 days. PostMovo, which we make, is free for {{trial}} days, with statistics, comments, an API key and AI assistants in every plan. [All free plans side by side](/blog/free-social-media-schedulers).
 
 ### Can I schedule many posts at once without a CSV file?
 
@@ -86,8 +86,8 @@ Yes. In PostMovo you tick **Create another** and add one post after the other to
 
 ### How much does Publer cost with statistics?
 
-Business costs $10 a month for one account, $35 for five and $63 for ten, with monthly billing. In PostMovo, statistics are part of every plan, also the free one.
+Business costs $10 a month for one account, $35 for five and $63 for ten, with monthly billing. In PostMovo, statistics are part of every plan, and five accounts cost {{essentials}}.
 
 ### Do I pay for each team member in PostMovo?
 
-No. Team costs $12 per channel, or $10 with yearly billing, and includes any number of editors, approvers and viewers.
+No. Team costs {{team}} a month for 15 channels, or {{team-yearly}} with yearly billing, and includes any number of editors, approvers and viewers.

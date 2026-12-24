@@ -1,4 +1,4 @@
-Telegram can schedule channel posts by itself: write the message, press and hold the Send button, choose **Schedule Message** and pick a time. On a computer, right-click the button instead. If you want a queue with fixed times, or the same news in Discord and Bluesky too, a scheduler such as PostMovo posts to your channel through a bot, free for up to three channels.
+Telegram can schedule channel posts by itself: write the message, press and hold the Send button, choose **Schedule Message** and pick a time. On a computer, right-click the button instead. If you want a queue with fixed times, or the same news in Discord and Bluesky too, a scheduler such as PostMovo posts to your channel through a bot, free for the first {{trial}} days.
 
 ## Telegram's scheduler or a tool: which one you need
 
@@ -36,7 +36,7 @@ At the planned time the post appears in your channel. PostMovo moves it to **Sen
 
 [Connect your Telegram channel for free](https://app.postmovo.com/register)
 
-[The Free plan](/pricing) holds 10 scheduled posts per channel, which is a week of daily posts with room for news. A group works the same way: add the bot to the group and post the command there. Each channel or group counts as one channel on your plan.
+A group works the same way: add the bot to the group and post the command there. Each channel or group counts as one of the five channels in [Essentials](/pricing).
 
 Two settings are worth knowing. Open **⋯** on the Telegram tab, then **Platform settings**. **Send silently** delivers the post without a notification sound, and **Protect forwarding** stops people from forwarding or saving it.
 
@@ -59,7 +59,7 @@ These limits have been stable for years, but Telegram can change them. If a post
 
 Channels go quiet when every post is written on the day. One session a week is easier to keep.
 
-1. Collect ideas as they come. The [Ideas board](/features/create) takes 100 of them on the Free plan.
+1. Collect ideas as they come, on the [Ideas board](/features/create).
 2. Once a week, open the seven best ones and choose **Create post** on each.
 3. Write the first line of every post first. Subscribers meet your post as a notification: the channel name and that line.
 4. Add six posts to the queue and leave one time free for news you cannot plan.
@@ -112,4 +112,4 @@ Yes. In Telegram, open the scheduled list from the calendar icon and select the 
 
 ### Is there a free tool to schedule Telegram posts?
 
-Telegram's scheduler is free. PostMovo's Free plan covers three channels with 10 scheduled posts each, and a Telegram channel is one of them.
+Telegram's own scheduler is free. PostMovo is free for the first {{trial}} days and costs from {{essentials}} a month for five channels after that.

@@ -6,7 +6,7 @@ You can schedule Instagram Stories for free in Meta Business Suite, on a compute
 | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
 | Meta Business Suite                                 | Free                                                                                                                 | Photo and video Stories planned at a desk                     |
 | Instagram app with Meta One Advanced, Expert or Max | [From $49.99 a month](https://about.fb.com/news/2026/09/introducing-meta-one-subscription-service-more-features-ai/) | People who already pay for the plan                           |
-| [PostMovo](/channels/instagram)                     | Free for three channels                                                                                              | Stories planned together with posts, Reels and other networks |
+| [PostMovo](/channels/instagram)                     | {{trial}} days free, then from {{essentials}} a month                                                                | Stories planned together with posts, Reels and other networks |
 | A reminder on your phone                            | Free                                                                                                                 | Stories with polls, quizzes or music                          |
 
 If you only need Stories, the first row is enough. Once posts, Reels and a second network join in, one calendar saves more time than any single app.
@@ -47,7 +47,7 @@ A clip does not have to vanish after a day. Add [YouTube](/channels/youtube) or 
 
 [Schedule your Instagram Stories for free](https://app.postmovo.com/register)
 
-The [Free plan](/pricing) holds 10 scheduled posts per channel, and a Story counts as one.
+A Story counts like any other post, and [no plan](/pricing) limits how many you schedule.
 
 ## Stickers and links: what survives scheduling
 
@@ -106,7 +106,7 @@ Plan the Stories together with your posts in one [content calendar](/blog/social
 
 ### Can I schedule Instagram Stories for free?
 
-Yes. Meta Business Suite is free and schedules photo and video Stories for Instagram and Facebook. PostMovo's Free plan does it too, together with two other channels. Scheduling inside the Instagram app needs a paid Meta One plan.
+Yes. Meta Business Suite is free and schedules photo and video Stories for Instagram and Facebook. PostMovo does it too, together with your other networks, free for the first {{trial}} days. Scheduling inside the Instagram app needs a paid Meta One plan.
 
 ### Can I schedule a Story with a poll?
 

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { formatPolicyEffectiveDate, legalPolicy } from '@openpost/legal-policy';
+	import { pricingValues } from '../_postmovo/pricing';
 
 	const effectiveDate = formatPolicyEffectiveDate(legalPolicy.refunds);
 </script>
@@ -24,8 +25,8 @@
 
 		<h2>Try before you pay</h2>
 		<p>
-			Every account starts on the Free plan, so you can check that PostMovo works for your channels
-			before paying anything.
+			Signing up, connecting channels and writing posts is free, and the first plan you choose
+			starts with {pricingValues.trial} free days. Cancel before they end and you pay nothing.
 		</p>
 
 		<h2>Cancelling</h2>

@@ -20,10 +20,10 @@ The client includes `workspaces`, `accounts`, `socialSets`, `posts`, `media`, `j
 
 ## workspaces
 
-| Method         | Purpose                        | Returns                |
-| -------------- | ------------------------------ | ---------------------- |
-| `list()`       | Workspaces the key can open    | `Promise<Workspace[]>` |
-| `create(name)` | Create a workspace (Team plan) | `Promise<Workspace>`   |
+| Method         | Purpose                                    | Returns                |
+| -------------- | ------------------------------------------ | ---------------------- |
+| `list()`       | Workspaces the key can open                | `Promise<Workspace[]>` |
+| `create(name)` | Create a workspace (Team and Agency plans) | `Promise<Workspace>`   |
 
 ```ts
 const [workspace] = await postmovo.workspaces.list();
@@ -147,7 +147,7 @@ Use `postmovo.links` to create short links and read their clicks. Creating a lin
 | `PostMovoError`                    | Error with `code`, `status`, `retryAfterMs`, `retryable`, `disposition` |
 | `describeVariant`, `summarizePost` | Turn variants into `published`, `failed`, or `unknown` outcomes         |
 | `iterateOffsetPages`               | Walk an offset-paged list with page and item limits                     |
-| `@postmovo/sdk/testing`         | `MockPostMovo` with scripted outcomes for tests                         |
+| `@postmovo/sdk/testing`            | `MockPostMovo` with scripted outcomes for tests                         |
 
 ## Not in the SDK
 

@@ -147,8 +147,7 @@ func (s *Service) ApplySubscription(ctx context.Context, organizationID string, 
 			Set("subscription_updated_at = ?, renews_at = ?, ends_at = ?", bun.NullTime{Time: subscription.UpdatedAt}, bun.NullTime{Time: subscription.RenewsAt}, bun.NullTime{Time: subscription.EndsAt}).
 			Set("updated_at = ?", s.now()).
 			Where("organization_id = ?", organizationID)
-		first := subscription.Live() && row.TrialStartedAt.IsZero()
-		if first {
+		if subscription.Live() && row.TrialStartedAt.IsZero() {
 			// The first subscription uses up the free trial, also one that was
 			// paid from the start.
 			update.Set("trial_started_at = ?", s.now())
@@ -156,14 +155,7 @@ func (s *Service) ApplySubscription(ctx context.Context, organizationID string, 
 		if _, err := update.Exec(ctx); err != nil {
 			return fmt.Errorf("saving organization subscription: %w", err)
 		}
-		if !first || !subscription.Trialing() {
-			return nil
-		}
-		rows, err := channelsWithDB(ctx, tx, organizationID)
-		if err != nil {
-			return err
-		}
-		return s.rememberTrial(ctx, tx, organizationID, channelsOf(rows))
+		return nil
 	})
 }
 

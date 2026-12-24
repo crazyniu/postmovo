@@ -1,4 +1,4 @@
-To schedule a Google Business Profile post, open your profile, choose **Posts**, then **Add post**, write it, turn on **Schedule this post** and pick the date and time. It is free, and Google can also repeat a post every week or month. PostMovo sends the same news to Google, Instagram, Facebook and 24 other networks from one draft, free for three channels.
+To schedule a Google Business Profile post, open your profile, choose **Posts**, then **Add post**, write it, turn on **Schedule this post** and pick the date and time. It is free, and Google can also repeat a post every week or month. PostMovo sends the same news to Google, Instagram, Facebook and 24 other networks from one draft, free for the first {{trial}} days.
 
 ## Schedule a post on Google itself
 
@@ -41,7 +41,7 @@ Google's scheduler is enough if Google is the only place you post. Most local bu
 
 PostMovo checks the post first: up to 1,500 characters, one JPEG or PNG picture, an event name of up to 58 characters, and an end date that is not before the start. Google then reviews every post. PostMovo lists it under **Sent** only when Google has put it live, and shows it as failed if Google refuses it.
 
-What stays on Google: posts with a video, posts that repeat by themselves, and answers to reviews. The [Free plan](/pricing) covers three channels with 10 waiting posts each.
+What stays on Google: posts with a video, posts that repeat by themselves, and answers to reviews. [Plans](/pricing) start at {{essentials}} a month for five channels.
 
 ## Why Google refuses a post
 
@@ -87,7 +87,7 @@ Two dates in the calendar matter more than any rhythm: a week before every holid
 
 ### Can you schedule Google Business Profile posts for free?
 
-Yes. Google's own scheduler is free, with repeats. PostMovo's Free plan does it as well, together with two more channels.
+Yes. Google's own scheduler is free, with repeats. PostMovo is free for the first {{trial}} days and sends the same post to your other networks.
 
 ### Can I schedule a post for several locations at once?
 
