@@ -44,6 +44,8 @@
     "OPENPOST_MASTODON_REDIRECT_URI": "https://app.postmovo.com/api/v1/accounts/mastodon/callback",
     "OPENPOST_LINK_SHARED_HOST": "go.postmovo.com",
     "OPENPOST_CLIENT_REVIEWS_ENABLED": "true",
+    // Sign in with Apple through Supabase. Apple's secret there ends after six months.
+    "OPENPOST_AUTH_SUPABASE_APPLE": "true",
     // Google Analytics, on the sign-in, sign-up, onboarding and checkout pages only.
     "OPENPOST_GOOGLE_ANALYTICS_ID": "G-H60TF2H2BG",
     // Only this Worker can reach the container, and it sets the client address itself.
