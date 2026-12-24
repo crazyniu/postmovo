@@ -9,7 +9,7 @@ import {
 	postmovoTitleLimit,
 	postmovoTitleWithoutBrand
 } from '@openpost/social-images/postmovo-site';
-import { paidChannel, pricingValues } from '../pricing';
+import { pricingValues } from '../pricing';
 import { channelList, features, type PostmovoChannel } from '../site';
 import { fill, named } from './fill';
 import {
@@ -81,8 +81,7 @@ function metaTexts(path: string, texts: Messages) {
 	if (featureMeta) return { meta: featureMeta, values: {} };
 	const channel = channelList.find((candidate) => `/channels/${candidate.slug}` === path);
 	if (!channel) return undefined;
-	const { title, titleShort, description, descriptionWithInsights, descriptionPaid } =
-		texts.pages.channel;
+	const { title, titleShort, description, descriptionWithInsights } = texts.pages.channel;
 	// The head names a channel in full ("Google Business Profile"), as the route manifest does.
 	const values = { name: channel.name, ...channelFormats(channel, texts.pages) };
 	const fits =
@@ -90,12 +89,7 @@ function metaTexts(path: string, texts: Messages) {
 	return {
 		meta: {
 			title: fits ? title : titleShort,
-			description:
-				channel.slug === paidChannel
-					? descriptionPaid
-					: channel.insights
-						? descriptionWithInsights
-						: description
+			description: channel.insights ? descriptionWithInsights : description
 		},
 		values
 	};

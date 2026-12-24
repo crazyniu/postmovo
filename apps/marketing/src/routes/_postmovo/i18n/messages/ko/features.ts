@@ -1,6 +1,6 @@
 import type en from '../en/features';
 
-// Feature page texts (`/features/<slug>`). `{free}`, `{price}` (a price with its currency sign:
+// Feature page texts (`/features/<slug>`). `{trial}`, `{price}` (a price with its currency sign:
 // never type a number or a sign next to it) and `{name}` (the feature's name from
 // `shell.nav.features`: 게시, 제작, 커뮤니티, 인사이트, 협업) are filled in by the page; keep them
 // as they are, and put no particle directly after `{name}`.
@@ -11,7 +11,7 @@ const features: typeof en = {
 	page: {
 		cta: '무료로 시작하기',
 		pricing: '요금제 보기',
-		note: '채널 {free}개까지 무료, 이후 채널당 월 {price}',
+		note: '{trial}일 무료, 이후 월 {price}부터',
 		sectionsLabel: '{name} 기능 소개',
 		worksTitle: '{name} 기능을 지원하는 채널',
 		worksText:
@@ -125,7 +125,7 @@ const features: typeof en = {
 			{
 				question: '게시물마다 요금이 붙나요?',
 				answer: [
-					'아니요. PostMovo 요금은 연결한 채널 수로 정해지며, 게시물 수로는 부과하지 않습니다. 무료 플랜에서는 채널을 3개까지 쓸 수 있습니다.'
+					'아니요. 플랜은 정액 요금이라 게시물을 몇 개 예약하든 금액이 같습니다. 월간 개수가 정해진 곳은 X뿐이며, X가 게시물마다 요금을 받기 때문입니다.'
 				]
 			},
 			{
@@ -260,13 +260,11 @@ const features: typeof en = {
 			},
 			{
 				question: '태그와 템플릿도 포함되나요?',
-				answer: ['네. 무료 플랜을 포함한 모든 플랜에 들어 있습니다.']
+				answer: ['네. 모든 플랜에 들어 있습니다.']
 			},
 			{
 				question: '아이디어 보드를 무료로 쓸 수 있나요?',
-				answer: [
-					'네. 무료 플랜에서는 아이디어를 100개까지 보관할 수 있고, 유료 플랜은 제한이 없습니다.'
-				]
+				answer: ['네. 아이디어 저장과 초안 작성에는 비용이 들지 않습니다.']
 			}
 		]
 	},
@@ -352,7 +350,7 @@ const features: typeof en = {
 			},
 			{
 				question: '커뮤니티는 요금에 포함되나요?',
-				answer: ['네. 무료 플랜을 포함한 모든 플랜에 들어 있습니다.']
+				answer: ['네. 모든 플랜에 들어 있습니다.']
 			}
 		]
 	},
@@ -469,7 +467,7 @@ const features: typeof en = {
 			},
 			{
 				question: '인사이트는 요금에 포함되나요?',
-				answer: ['네. 무료 플랜을 포함한 모든 플랜에 들어 있습니다.']
+				answer: ['네. 모든 플랜에 들어 있습니다.']
 			}
 		]
 	},
@@ -479,14 +477,18 @@ const features: typeof en = {
 		sections: [
 			{
 				title: '팀원이 늘어도 요금은 그대로',
-				body: 'PostMovo 요금은 사람 수가 아니라 연결한 채널 수로 정해집니다. Team 플랜에서는 필요한 만큼 사람을 초대할 수 있고, 요금은 플랜에 채널을 추가할 때만 달라집니다.',
-				points: ['Team 플랜은 팀원 무제한', '인원당 요금 없음', '연결한 채널 수로 정해지는 요금'],
+				body: 'PostMovo 플랜은 정액 요금이라 몇 명이 함께 쓰든 금액이 같습니다. Team과 Agency 플랜에서는 필요한 만큼 사람을 초대할 수 있고, 청구 금액은 그대로입니다.',
+				points: [
+					'Team과 Agency는 팀원 무제한',
+					'인원당 요금 없음',
+					'두 명이든 스무 명이든 같은 요금'
+				],
 				aside: {
 					label: 'Team 플랜에서는',
 					rows: [
 						{
 							text: '연결한 채널',
-							note: '채널당 결제'
+							note: '포함'
 						},
 						{
 							text: '팀원',
@@ -575,9 +577,7 @@ const features: typeof en = {
 		faqs: [
 			{
 				question: '팀원 한 명당 요금은 얼마인가요?',
-				answer: [
-					'없습니다. 플랜 요금은 연결한 채널 수로 정해지며, Team 플랜은 팀원 수에 제한이 없습니다.'
-				]
+				answer: ['없습니다. Team과 Agency 플랜은 정액 요금이며 팀원 수에 제한이 없습니다.']
 			},
 			{
 				question: '게시물을 작성하지는 못하고 승인만 하게 할 수 있나요?',
@@ -592,7 +592,7 @@ const features: typeof en = {
 			{
 				question: '승인 기능은 어느 플랜에 포함되나요?',
 				answer: [
-					'Team 플랜입니다. 팀원 무제한, 멤버별 접근 권한, 콘텐츠 승인, 여러 워크스페이스가 추가됩니다.'
+					'Team과 Agency 플랜입니다. 두 플랜 모두 팀원 무제한, 멤버별 접근 권한, 콘텐츠 승인, 여러 워크스페이스가 추가됩니다.'
 				]
 			}
 		]

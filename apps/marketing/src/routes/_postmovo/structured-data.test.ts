@@ -4,7 +4,7 @@ import { marketingRouteManifest } from '@openpost/social-images';
 import { film, filmShown } from './film';
 import { pageHead } from './i18n/head';
 import en from './i18n/messages/en/index';
-import { freeChannels, planMonthly, volumeBands } from './pricing';
+import { planMonthly, planTotal, priceFrom, pricingValues, usd } from './pricing';
 import { listPage } from './pages';
 import {
 	agents,
@@ -133,33 +133,33 @@ describe('structured data', () => {
 		expect(graph('/pricing').some((entry) => entry['@type'] === 'VideoObject')).toBe(false);
 	});
 
-	test('the pricing page offers the free plan and both paid plans at what a month costs', () => {
+	test('the pricing page offers each plan at what a month costs', () => {
 		const software = graph('/pricing').find((node) =>
 			[node['@type']].flat().includes('SoftwareApplication')
 		);
-		expect(software).toMatchObject({ offers: [{ price: '0' }, { price: '6' }, { price: '12' }] });
+		expect(software).toMatchObject({
+			offers: [
+				{ name: 'PostMovo Essentials', price: '19' },
+				{ name: 'PostMovo Team', price: '39' },
+				{ name: 'PostMovo Agency', price: '99' }
+			]
+		});
 	});
 });
 
 describe('prices', () => {
-	test('follow the plan source: three free channels, two months off a year, cheaper bands', () => {
-		expect(freeChannels).toBe(3);
-		expect(planMonthly('essentials', 1, 'monthly')).toBe(6);
-		expect(planMonthly('essentials', 1, 'yearly')).toBe(5);
-		expect(planMonthly('team', 3, 'yearly')).toBe(30);
-		expect(volumeBands.map((band) => [band.label, band.essentials, band.team])).toEqual([
-			['1–10', 6, 12],
-			['11–25', 4, 4],
-			['26–50', 3, 3],
-			['51+', 1, 2]
-		]);
+	test('follow the plan source: one price per plan, two months off a year', () => {
+		expect(priceFrom).toBe(19);
+		expect([planTotal('team', 'monthly'), planTotal('agency', 'monthly')]).toEqual([39, 99]);
+		expect(planTotal('essentials', 'yearly')).toBe(190);
+		expect(planMonthly('essentials', 'yearly')).toBe(16);
+		expect(pricingValues).toMatchObject({ trial: 14, months: 2, yearly: '$190' });
 	});
 
 	test('the pricing title names the same starting price as the page', () => {
 		const pricing = marketingRouteManifest.find((route) => route.path === '/pricing');
-		expect(pricing?.title).toContain(`free for ${freeChannels} channels`);
 		expect(pricing?.title).toContain(
-			`then $${planMonthly('essentials', 1, 'monthly')} per channel`
+			`from ${usd(priceFrom)} a month for ${pricingValues.essentialsChannels} channels`
 		);
 	});
 });
@@ -187,7 +187,7 @@ describe('search results', () => {
 			'Contact PostMovo. PostMovo preview card.'
 		);
 		expect(marketingRouteManifest.find((route) => route.path === '/pricing')?.imageAlt).toBe(
-			'Pay for the channels you use. Pricing. PostMovo preview card.'
+			'One flat price for all your channels. Pricing. PostMovo preview card.'
 		);
 	});
 

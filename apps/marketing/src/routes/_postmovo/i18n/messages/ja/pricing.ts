@@ -1,29 +1,24 @@
 import type en from '../en/pricing';
 
-// Pricing page texts. Words in braces are filled in by the page (`{free}`, `{price}`, `{total}`,
-// `{essentials}`, `{team}`, `{count}`, `{months}`, `{paid}`, `{first}`, `{posts}`, `{trial}`,
-// `{cta}`, `{plan}`): keep them as they are. Prices arrive with their currency sign ("$5"), so
-// never type a number or a sign next to one. Essentials and Team stay in English; the Free plan
-// is 無料プラン in running text.
+// Pricing page texts. Words in braces are filled in by the page (`{price}`, `{yearly}`,
+// `{essentialsChannels}`, `{trial}`, `{count}`, `{total}`, `{cta}`, `{plan}` and the like): keep them as
+// they are in every language. Prices arrive with their currency sign ("$19"), so never type a number
+// or a sign next to one. Essentials, Team, Agency and product names stay in English.
 const pricing: typeof en = {
 	meta: {
-		title: 'PostMovoの料金：{free}チャンネルまで無料、以降は1チャンネル{price}',
+		title: 'PostMovoの料金：{essentialsChannels}チャンネルで月額{price}から',
 		description:
-			'PostMovoは{free}チャンネルまで無料です。以降は1チャンネルあたり月額で、Essentialsが{essentials}、Teamが{team}。年払いなら{months}か月分お得です。'
+			'Essentialsは{essentialsChannels}チャンネルで月額{essentials}、Teamは{teamChannels}チャンネルで{team}、Agencyは{agencyChannels}チャンネルで{agency}。最初の{trial}日間は無料、年払いなら{months}か月分お得です。'
 	},
 	// One sentence other pages quote when they mention the price.
-	line: 'PostMovoは{free}チャンネルまで無料です。有料プランは1チャンネルあたり月額{price}から、年払いなら{yearly}からです。',
+	line: 'プランは{essentialsChannels}チャンネルで月額{price}、年払いなら年額{yearly}からです。どのプランも最初の{trial}日間は無料です。',
 	hero: {
 		// The words in square brackets get the hand-drawn underline. Keep one bracketed part.
-		title: 'チャンネル数で決まる[料金]',
-		text: '{free}チャンネルまでは無料で始められます。それ以降は接続したチャンネル数に応じた料金で、チャンネルを増やすほど追加分の単価が下がります。'
+		title: 'すべてのチャンネルを[定額]で',
+		text: '必要なチャンネル数に合うプランを選ぶだけです。すべてのSNS、キュー、AIエージェントがどのプランでも使え、最初の{trial}日間は無料です。'
 	},
 	controls: {
 		plans: 'プラン',
-		channelCount: 'チャンネル数',
-		fewer: 'チャンネルを減らす',
-		more: 'チャンネルを増やす',
-		oneChannel: '1チャンネル',
 		channels: '{count}チャンネル',
 		billing: 'お支払いサイクル',
 		monthly: '月払い',
@@ -32,75 +27,70 @@ const pricing: typeof en = {
 	},
 	plans: {
 		recommended: 'おすすめ',
-		freeSub: '{free}チャンネルまで',
 		perMonth: '/月',
 		billedYearly: '年払いで{total}',
 		billedMonthly: '月払い',
-		// Read by screen readers on each card's button: "Teamプランで始める".
+		// Read by screen readers on each card's button: "Get started on the Team plan".
 		ctaLabel: '{plan}プランで{cta}',
-		note: 'すべてのアカウントは無料プランから始まります。Teamはカード登録なしで{trial}日間、無料で試せます。チャンネルを増やしたいときや、チームを招待したいときは、アプリ内でアップグレードできます。',
-		free: {
-			name: '無料',
-			tagline: 'まず使い始めて、気になるチャンネルをすべて試したい方に。',
-			listLabel: '含まれる機能：',
-			features: [
-				'{free}チャンネルまで（Xは対象外）',
-				'カレンダーとキューでの予約',
-				'1チャンネルにつき予約投稿{posts}件',
-				'予約スレッド1件',
-				'アイデア{ideas}件、タグとテンプレート',
-				'コミュニティ受信トレイ',
-				'インサイト',
-				'MCP経由のAIエージェント',
-				'REST API、CLI、SDK（APIキー1個）',
-				'1ユーザー'
-			],
-			cta: '無料で始める'
-		},
+		// Under the cards while plans are not on sale yet, and from the day they are.
+		before:
+			'有料プランはまもなく始まります。それまでは、新しいアカウントを{free}チャンネルまで無料で使え、Teamもカード登録なしで{trial}日間試せます。',
+		note: '登録、チャンネルの接続、投稿の作成は無料で、カードも不要です。プランは、最初の投稿を公開するときに選びます。',
 		essentials: {
 			name: 'Essentials',
-			tagline: 'より多くのチャンネルに投稿するクリエイターや事業者の方に。',
-			listLabel: '無料プランのすべてに加えて：',
+			tagline: 'いくつかのチャンネルに1人で投稿する方に。',
+			listLabel: '含まれる機能：',
 			features: [
-				'契約した数だけのチャンネル',
-				'Xチャンネル',
-				'予約投稿、スレッド、アイデアが無制限',
-				'チャンネルグループ',
-				'1ユーザー',
-				'APIキー{essentialsKeys}個と、より多くのAPIリクエスト'
+				'{essentialsChannels}チャンネル',
+				'Xを含むすべてのSNS',
+				'予約投稿とスレッドが無制限',
+				'Xへの投稿は月{essentialsPosts}件',
+				'アイデア無制限',
+				'インサイト',
+				'コミュニティ受信トレイ',
+				'API、MCP、CLI（APIキー{essentialsKeys}個）',
+				'メディア容量{essentialsStorage}',
+				'1ユーザー'
 			],
 			cta: '始める'
 		},
 		team: {
 			name: 'Team',
-			tagline: '一緒に計画、レビュー、公開するチームや代理店の方に。',
+			tagline: '一緒に計画、レビュー、公開するチームの方に。',
 			listLabel: 'Essentialsのすべてに加えて：',
 			features: [
+				'{teamChannels}チャンネル',
 				'チームメンバー無制限',
 				'アクセス権限',
 				'投稿の承認',
 				'複数のワークスペース',
-				'APIキー{teamKeys}個と、最も多いAPIリクエスト'
+				'Xへの投稿は月{teamPosts}件',
+				'APIキー{teamKeys}個と、より多くのAPIリクエスト',
+				'メディア容量{teamStorage}'
+			],
+			cta: '始める'
+		},
+		agency: {
+			name: 'Agency',
+			tagline: '多くのチャンネルを運用する代理店やブランドの方に。',
+			listLabel: 'Teamのすべてに加えて：',
+			features: [
+				'{agencyChannels}チャンネル',
+				'Xへの投稿は月{agencyPosts}件',
+				'APIキー{agencyKeys}個と、最も多いAPIリクエスト',
+				'メディア容量{agencyStorage}'
 			],
 			cta: '始める'
 		}
 	},
-	volume: {
-		title: 'チャンネルを増やすほど単価が下がります',
-		text: '最初のチャンネルには通常料金がかかります。{first}チャンネルを超えると、追加するチャンネルはどれも割安になるので、規模が大きくなるほど1チャンネルあたりの平均単価が下がります。表の料金は、月払いの場合の1チャンネルあたりの月額です。年払いなら{months}か月分が無料になります。',
-		channels: 'チャンネル数',
-		each: '1チャンネル{price}'
-	},
 	compare: {
 		title: 'プランごとの機能を比較',
-		lede: 'AIエージェント、API、受信トレイ、インサイトはすべてのプランで使えます。有料プランでは、チャンネル数、公開まわりの機能、チームでの共同作業が加わります。',
+		lede: 'すべてのSNS、AIエージェント、API、受信トレイ、インサイトは、どのプランでも使えます。違うのは、チャンネル、人数、ワークスペースの数です。',
 		feature: '機能',
-		from: '1チャンネル月額{price}',
+		from: '月額{price}',
 		included: '利用可',
 		notIncluded: '利用不可',
 		values: {
-			upTo: '最大{free}',
-			perChannel: 'チャンネル単位で課金',
 			unlimited: '無制限',
 			several: '複数'
 		},
@@ -118,16 +108,16 @@ const pricing: typeof en = {
 				name: '公開',
 				rows: {
 					channels: 'チャンネル',
-					xChannels: 'Xチャンネル',
-					posts: '1チャンネルあたりの予約投稿数',
-					threads: '予約スレッド数',
+					networks: 'Xを含むすべてのSNS',
+					posts: '予約投稿とスレッド',
+					xPosts: 'Xへの月間投稿数',
 					calendar: 'ドラッグ＆ドロップ対応のカレンダー',
 					queue: 'チャンネルごとのキューと投稿時間',
 					versions: 'チャンネルごとの投稿バージョン',
 					firstComment: '最初のコメントの予約',
 					shortLinks: 'クリック計測つき短縮リンク',
 					groups: 'チャンネルグループ',
-					media: 'メディアライブラリ'
+					media: 'メディア容量'
 				}
 			},
 			community: {
@@ -161,7 +151,7 @@ const pricing: typeof en = {
 					mcp: 'Claude、ChatGPT、Cursorなどに対応するMCPサーバー',
 					api: 'REST APIとTypeScript SDK',
 					apiKeys: '1人あたりのAPIキー',
-					apiRequests: '1チャンネルあたりの月間APIリクエスト数（10チャンネルまで加算）',
+					apiRequests: '月間APIリクエスト数（全チャンネル接続時）',
 					cli: 'CLIとn8nノード',
 					webhooks: 'Webhook'
 				}
@@ -180,13 +170,13 @@ const pricing: typeof en = {
 			{
 				question: 'PostMovoは無料ですか？',
 				answer: [
-					'はい。無料プランでは、{free}チャンネルまで接続して、費用なしで投稿を予約できます。有料プランは1チャンネルあたり月額{price}から、年払いなら{yearly}からです。'
+					'登録、チャンネルの接続、投稿の作成は無料です。投稿の公開も最初の{trial}日間は無料で、その後のプランは{essentialsChannels}チャンネルで月額{price}からです。'
 				]
 			},
 			{
 				question: '無料トライアルはありますか？',
 				answer: [
-					'はい。どのアカウントでも、Teamプランの{trial}日間トライアルを、アプリ内から1回だけ、カードなしで始められます。終了後は無料プランに戻ります。チャンネルの接続はそのまま残り、最初の{free}チャンネルを超える分は、アップグレードするまでロックされます。'
+					'はい。どのプランも最初の{trial}日間は無料です。カードはプランを選ぶときに登録しますが、その日の請求はなく、最初のお支払いの前にメールでお知らせします。それまでに解約すれば、費用はかかりません。'
 				]
 			},
 			{
@@ -196,31 +186,39 @@ const pricing: typeof en = {
 				]
 			},
 			{
-				question: 'チャンネルが増えると料金はどう変わりますか？',
+				question: 'どのプランを選べばよいですか？',
 				answer: [
-					'最初の{first}チャンネルには通常料金がかかり、それ以降のチャンネルはどれも割安になります。このページの表に、チャンネル数の区分ごとの料金を載せています。'
+					'Essentialsは、{essentialsChannels}チャンネルまでを1人で使う方向けです。Teamは{teamChannels}チャンネルまで使え、無制限のチームメンバー、アクセス権限、投稿の承認、複数のワークスペースが加わります。Agencyは、同じ機能を{agencyChannels}チャンネルまで使えます。'
+				]
+			},
+			{
+				question: 'チャンネルを増やしたくなったら？',
+				answer: [
+					'「設定」からいつでも上のプランに切り替えられます。お支払いは、残り期間分の差額だけです。'
+				]
+			},
+			{
+				question: 'あとからチャンネルを入れ替えられますか？',
+				answer: [
+					'はい。いつでも接続を解除して、別のチャンネルを接続できます。数えるのは、同時に接続しているチャンネルだけです。'
+				]
+			},
+			{
+				question: '投稿数に上限はありますか？',
+				answer: [
+					'上限があるのはXだけです。Xでは投稿1件ごとに料金がかかるためです。Xへの投稿は、Essentialsが月{essentialsPosts}件、Teamが{teamPosts}件、Agencyが{agencyPosts}件、トライアル中は{trialPosts}件までです。リンク付きの投稿はXの料金が高いため、{linkPosts}件{linkPrice}のパックで別売りです。'
+				]
+			},
+			{
+				question: 'AIエージェントは含まれていますか？',
+				answer: [
+					'はい。すべてのプランで使えます。MCPサーバー、CLI、APIに追加料金はかからないので、ClaudeやChatGPTなど、どのエージェントにも予約投稿を任せられます。'
 				]
 			},
 			{
 				question: '月払いと年払い、どちらがよいですか？',
 				answer: [
-					'どちらでも大丈夫です。年払いなら{paid}か月分の料金で1年間使えます。Essentialsの1チャンネルは、月払いの{price}に対して月あたり{yearly}になります。'
-				]
-			},
-			{
-				question: 'EssentialsとTeamの違いは何ですか？',
-				answer: [
-					'Essentialsは1人で使う方向けです。Teamでは、無制限のチームメンバー、アクセス権限、投稿の承認、複数のワークスペースが加わります。'
-				]
-			},
-			{
-				question: 'あとからチャンネルを追加・削除できますか？',
-				answer: ['はい。プランのチャンネル数はいつでも増減でき、料金はその数に合わせて変わります。']
-			},
-			{
-				question: 'AIエージェントは含まれていますか？',
-				answer: [
-					'はい。無料プランを含むすべてのプランで使えます。MCPサーバー、CLI、APIに追加料金はかからないので、ClaudeやChatGPTなど、どのエージェントにも予約投稿を任せられます。'
+					'どちらでも大丈夫です。年払いなら{paid}か月分の料金で1年間使えます。Essentialsは年額{yearly}です。'
 				]
 			},
 			{

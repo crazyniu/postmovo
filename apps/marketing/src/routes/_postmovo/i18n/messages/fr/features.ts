@@ -1,6 +1,6 @@
 import type en from '../en/features';
 
-// Feature page texts (`/features/<slug>`). `{free}`, `{price}` (a price with its currency sign:
+// Feature page texts (`/features/<slug>`). `{trial}`, `{price}` (a price with its currency sign:
 // never type a number or a sign next to it) and `{name}` (the feature's name: Publier, Créer,
 // Communauté, Statistiques, Collaborer) are filled in by the page; keep them as they are.
 // App pages and tabs read as in the menus (Publier, Communauté, Statistiques, Accueil, Validation,
@@ -9,7 +9,7 @@ const features: typeof en = {
 	page: {
 		cta: 'Commencer gratuitement',
 		pricing: 'Voir les tarifs',
-		note: 'Gratuit jusqu’à {free} canaux, puis {price} par canal et par mois',
+		note: 'Gratuit pendant {trial} jours, puis à partir de {price} par mois',
 		sectionsLabel: '{name} en détail',
 		worksTitle: 'Canaux compatibles avec {name}',
 		worksText:
@@ -136,7 +136,7 @@ const features: typeof en = {
 			{
 				question: 'Y a-t-il des frais par publication ?',
 				answer: [
-					'Non. PostMovo est facturé par canal connecté, jamais par publication. L’offre gratuite couvre jusqu’à trois canaux.'
+					'Non. Chaque offre a un prix fixe, quel que soit le nombre de publications programmées. Seul X a un nombre par mois, parce que X fait payer chaque publication.'
 				]
 			},
 			{
@@ -281,13 +281,11 @@ const features: typeof en = {
 			},
 			{
 				question: 'Les étiquettes et les modèles sont-ils inclus ?',
-				answer: ['Oui. Ils font partie de toutes les offres, y compris l’offre gratuite.']
+				answer: ['Oui. Ils font partie de toutes les offres.']
 			},
 			{
 				question: 'Puis-je utiliser le tableau d’idées gratuitement ?',
-				answer: [
-					'Oui. L’offre gratuite conserve jusqu’à 100 idées. Les offres payantes n’ont pas de limite.'
-				]
+				answer: ['Oui. Enregistrer des idées et rédiger des brouillons ne coûte rien.']
 			}
 		]
 	},
@@ -389,7 +387,7 @@ const features: typeof en = {
 			},
 			{
 				question: 'La boîte de réception Communauté est-elle incluse dans le prix ?',
-				answer: ['Oui. Elle fait partie de toutes les offres, y compris l’offre gratuite.']
+				answer: ['Oui. Elle fait partie de toutes les offres.']
 			}
 		]
 	},
@@ -514,7 +512,7 @@ const features: typeof en = {
 			},
 			{
 				question: 'La section Statistiques est-elle incluse dans le prix ?',
-				answer: ['Oui. Elle fait partie de toutes les offres, y compris l’offre gratuite.']
+				answer: ['Oui. Elle fait partie de toutes les offres.']
 			}
 		]
 	},
@@ -524,18 +522,18 @@ const features: typeof en = {
 		sections: [
 			{
 				title: 'Toute l’équipe pour un seul prix',
-				body: 'PostMovo est facturé par canal connecté, pas par personne. Avec l’offre Team, invitez autant de personnes que nécessaire : la facture ne change que lorsque vous ajoutez des canaux à votre offre.',
+				body: 'Chez PostMovo, chaque offre a un prix fixe, quel que soit le nombre de personnes. Avec les offres Team et Agency, invitez autant de personnes que nécessaire : la facture ne change pas.',
 				points: [
-					'Membres d’équipe illimités avec l’offre Team',
+					'Membres d’équipe illimités avec Team et Agency',
 					'Aucuns frais par personne',
-					'Un seul prix par canal connecté'
+					'Le même prix pour deux personnes ou pour vingt'
 				],
 				aside: {
 					label: 'Avec l’offre Team',
 					rows: [
 						{
 							text: 'Canaux connectés',
-							note: 'Facturés par canal'
+							note: 'Inclus'
 						},
 						{
 							text: 'Membres d’équipe',
@@ -629,7 +627,7 @@ const features: typeof en = {
 			{
 				question: 'Combien coûte un membre d’équipe ?',
 				answer: [
-					'Rien. Les offres sont facturées par canal connecté, et l’offre Team inclut un nombre illimité de membres.'
+					'Rien. Les offres Team et Agency ont un prix fixe, avec un nombre illimité de membres.'
 				]
 			},
 			{
@@ -647,7 +645,7 @@ const features: typeof en = {
 			{
 				question: 'Quelle offre inclut la validation des publications ?',
 				answer: [
-					'L’offre Team. Elle ajoute un nombre illimité de membres, des niveaux d’accès, la validation des contenus et plusieurs espaces de travail.'
+					'Les offres Team et Agency. Toutes deux ajoutent un nombre illimité de membres, des niveaux d’accès, la validation des contenus et plusieurs espaces de travail.'
 				]
 			}
 		]

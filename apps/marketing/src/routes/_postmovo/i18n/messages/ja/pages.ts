@@ -1,7 +1,7 @@
 import type en from '../en/pages';
 
 // Browser-tab and search-result texts of the feature and channel pages, and the words for what
-// each channel publishes. `{count}`, `{name}`, `{free}`, `{formats}` and `{formatsText}` are
+// each channel publishes. `{count}`, `{name}`, `{trial}`, `{formats}` and `{formatsText}` are
 // filled in by the page; keep them as they are. Formats use each network's own Japanese words
 // (リール, ストーリーズ, ショート, ピン; 投票 on X, アンケート on LinkedIn) joined with "・"; `title`
 // and `text` are the same in Japanese.
@@ -49,14 +49,11 @@ const pages: typeof en = {
 	// One channel's page. A channel with Insights uses `descriptionWithInsights`.
 	channel: {
 		title: '{name}予約投稿ツール：{formats} - PostMovo',
-		titleShort: '無料の{name}予約投稿ツール - PostMovo',
+		titleShort: '{name}予約投稿ツール（{trial}日間無料） - PostMovo',
 		description:
-			'{name}の{formatsText}を1つのカレンダーから予約。下書きはAIエージェントに任せられます。{free}チャンネルまで無料。',
+			'{name}の{formatsText}を1つのカレンダーから予約。下書きはAIエージェントに任せられます。最初の{trial}日間は無料。',
 		descriptionWithInsights:
-			'{name}の{formatsText}を1つのカレンダーから予約。下書きはAIエージェントに任せ、成果はインサイトで確認できます。{free}チャンネルまで無料。',
-		// For a channel the Free plan leaves out.
-		descriptionPaid:
-			'{name}の{formatsText}を1つのカレンダーから予約。下書きはAIエージェントに任せ、成果はインサイトで確認できます。{name}は有料プランで使えます。'
+			'{name}の{formatsText}を1つのカレンダーから予約。下書きはAIエージェントに任せ、成果はインサイトで確認できます。{trial}日間無料。'
 	},
 	// What each channel publishes. Sentences use them as "{name}の{formatsText}を…".
 	formats: {

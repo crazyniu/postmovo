@@ -1,7 +1,7 @@
 import type en from '../en/pages';
 
 // Browser-tab and search-result texts for the feature and channel pages, and the words for what
-// each channel publishes. `{count}`, `{name}`, `{free}`, `{formats}` and `{formatsText}` are filled
+// each channel publishes. `{count}`, `{name}`, `{trial}`, `{formats}` and `{formatsText}` are filled
 // in by the page; keep them as they are. No particle may follow `{name}`, `{formats}` or
 // `{formatsText}` directly: put a noun after them ("{name} 채널은", "{formatsText} 예약을").
 // Format names follow each network's Korean app: 릴스, 스토리, 핀 are localized, Shorts is not.
@@ -49,14 +49,11 @@ const pages: typeof en = {
 	// One channel's page. A channel with Insights uses `descriptionWithInsights`.
 	channel: {
 		title: '{name} 예약 게시 도구: {formats} - PostMovo',
-		titleShort: '무료 {name} 예약 게시 도구 - PostMovo',
+		titleShort: '{name} 예약 게시 도구, {trial}일 무료 - PostMovo',
 		description:
-			'{name} {formatsText} 예약을 캘린더 하나에서 관리하고 초안은 AI 에이전트에 맡기세요. 채널 {free}개까지 무료입니다.',
+			'{name} {formatsText} 예약을 캘린더 하나에서 관리하고 초안은 AI 에이전트에 맡기세요. 처음 {trial}일은 무료입니다.',
 		descriptionWithInsights:
-			'{name} {formatsText} 예약을 캘린더 하나에서 관리하고, 초안은 AI 에이전트에 맡기고, 성과도 확인하세요. 채널 {free}개까지 무료입니다.',
-		// For a channel the Free plan leaves out.
-		descriptionPaid:
-			'{name} {formatsText} 예약을 캘린더 하나에서 관리하고, 초안은 AI 에이전트에 맡기고, 성과도 확인하세요. {name} 채널은 유료 플랜에 포함됩니다.'
+			'{name} {formatsText} 예약을 캘린더 하나에서 관리하고, 초안은 AI 에이전트에 맡기고, 성과도 확인하세요. {trial}일 동안 무료입니다.'
 	},
 	// What each channel publishes. Korean needs no separate sentence form, so `title` and `text`
 	// are the same words. Three or more items are joined with commas, two with 과/와.

@@ -1,18 +1,18 @@
 import type en from '../en/home';
 
-// Home page texts. `{count}`, `{free}`, `{channels}`, `{mcpUrl}` and `{pricing}` are filled in by
+// Home page texts. `{count}`, `{trial}`, `{channels}`, `{mcpUrl}` and `{pricing}` are filled in by
 // the page; keep them as they are.
 const home: typeof en = {
 	meta: {
-		title: 'Outil gratuit de planification réseaux sociaux - PostMovo',
+		title: 'Planification réseaux sociaux, {trial} jours gratuits - PostMovo',
 		description:
-			'Programmez publications et vidéos sur {count} réseaux sociaux depuis un seul calendrier, à la main ou via ChatGPT et Claude. Gratuit jusqu’à {free} canaux.'
+			'Programmez publications et vidéos sur {count} réseaux sociaux depuis un seul calendrier, à la main ou via ChatGPT et Claude. Gratuit les {trial} premiers jours.'
 	},
 	hero: {
 		title: 'Programmez et publiez sur vos réseaux sociaux [depuis un seul endroit]',
 		sub: 'Rédigez une publication une seule fois, mettez-la en file d’attente pour {count} réseaux, répondez aux commentaires et voyez ce qui fonctionne. Faites-le vous-même, ou confiez-le à ChatGPT ou Claude.',
 		cta: 'Commencer gratuitement',
-		note: 'Gratuit jusqu’à {free} canaux',
+		note: 'Gratuit les {trial} premiers jours',
 		channelsLabel: 'Canaux pris en charge'
 	},
 	film: {
@@ -111,12 +111,12 @@ const home: typeof en = {
 		button: 'Voir les tarifs',
 		networks: 'réseaux sociaux où publier',
 		assistants: 'assistants et agents IA à connecter',
-		free: 'canaux dans l’offre gratuite',
-		price: 'par canal et par mois, ou {yearly} en facturation annuelle'
+		trial: 'jours gratuits pour essayer',
+		price: 'par mois pour {essentialsChannels} canaux, ou {yearly} par an'
 	},
 	cta: {
 		title: 'Publiez sur vos réseaux sociaux [à l’heure prévue]',
-		note: 'Sans carte bancaire. Gratuit jusqu’à {free} canaux.'
+		note: 'Gratuit les {trial} premiers jours. L’inscription ne demande pas de carte.'
 	},
 	faq: {
 		title: 'Questions fréquentes',
@@ -164,7 +164,7 @@ const home: typeof en = {
 			{
 				question: 'Puis-je travailler en équipe ?',
 				answer: [
-					'Oui. L’offre Team inclut un nombre illimité de membres, des niveaux d’accès et la validation des contenus : une publication peut ainsi attendre sa relecture avant d’être mise en ligne.'
+					'Oui. Les offres Team et Agency incluent un nombre illimité de membres, des niveaux d’accès et la validation des contenus : une publication peut ainsi attendre sa relecture avant d’être mise en ligne.'
 				]
 			},
 			{

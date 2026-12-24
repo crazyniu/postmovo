@@ -1,16 +1,16 @@
 import type en from '../en/features';
 
 // Feature pages at `/features/<slug>`. `page` holds the words every feature page shares; each
-// other entry is one feature's page. `{free}` (how many channels are free), `{price}` (a price
+// other entry is one feature's page. `{trial}` (how many days are free), `{price}` (a price
 // with its currency sign, so never type a number or a sign next to it) and `{name}` (the feature's
 // name: Publicar, Crear, Comunidad, Estadísticas, Colaborar) are filled in by the page.
 // App pages and tabs: Publicar, Comunidad, Estadísticas, Inicio, Revisión, Cola, Borradores,
-// Enviadas. Roles: Administrador, Editor, Aprobador, Lector. Plans: Gratis, Team.
+// Enviadas. Roles: Administrador, Editor, Aprobador, Lector.
 const features: typeof en = {
 	page: {
 		cta: 'Empieza gratis',
 		pricing: 'Ver precios',
-		note: 'Gratis hasta {free} canales; después, {price} por canal al mes',
+		note: '{trial} días gratis; después, desde {price} al mes',
 		sectionsLabel: 'Qué hace {name}',
 		worksTitle: '{name} funciona con estos canales',
 		worksText:
@@ -137,7 +137,7 @@ const features: typeof en = {
 			{
 				question: '¿Se cobra por cada publicación?',
 				answer: [
-					'No. El precio de PostMovo es por canal conectado, nunca por publicación. El plan Gratis cubre hasta tres canales.'
+					'No. Cada plan tiene un precio fijo, programes las publicaciones que programes. Solo X tiene un número al mes, porque X cobra por cada publicación.'
 				]
 			},
 			{
@@ -282,11 +282,11 @@ const features: typeof en = {
 			},
 			{
 				question: '¿Están incluidas las etiquetas y las plantillas?',
-				answer: ['Sí. Forman parte de todos los planes, incluido el Gratis.']
+				answer: ['Sí. Forman parte de todos los planes.']
 			},
 			{
 				question: '¿Puedo usar el tablero de ideas gratis?',
-				answer: ['Sí. El plan Gratis guarda hasta 100 ideas. Los planes de pago no tienen límite.']
+				answer: ['Sí. Guardar ideas y escribir borradores no cuesta nada.']
 			}
 		]
 	},
@@ -388,7 +388,7 @@ const features: typeof en = {
 			},
 			{
 				question: '¿Comunidad está incluida en el precio?',
-				answer: ['Sí. Forma parte de todos los planes, incluido el Gratis.']
+				answer: ['Sí. Forma parte de todos los planes.']
 			}
 		]
 	},
@@ -517,7 +517,7 @@ const features: typeof en = {
 			},
 			{
 				question: '¿Estadísticas está incluida en el precio?',
-				answer: ['Sí. Forma parte de todos los planes, incluido el Gratis.']
+				answer: ['Sí. Forma parte de todos los planes.']
 			}
 		]
 	},
@@ -527,18 +527,18 @@ const features: typeof en = {
 		sections: [
 			{
 				title: 'Todo el equipo por un solo precio',
-				body: 'El precio de PostMovo es por canal conectado, no por persona. En el plan Team puedes invitar a todas las personas que necesites, y la factura solo cambia cuando añades canales a tu plan.',
+				body: 'En PostMovo cada plan tiene un precio fijo, trabajen en él las personas que trabajen. En los planes Team y Agency puedes invitar a todas las personas que necesites, y la factura no cambia.',
 				points: [
-					'Miembros del equipo ilimitados en el plan Team',
+					'Miembros del equipo ilimitados en Team y Agency',
 					'Sin cuota por persona',
-					'Un precio por canal conectado'
+					'El mismo precio para dos personas que para veinte'
 				],
 				aside: {
 					label: 'En el plan Team',
 					rows: [
 						{
 							text: 'Canales conectados',
-							note: 'Se factura por canal'
+							note: 'Incluidos'
 						},
 						{
 							text: 'Miembros del equipo',
@@ -632,7 +632,7 @@ const features: typeof en = {
 			{
 				question: '¿Cuánto cuesta un miembro del equipo?',
 				answer: [
-					'Nada. Los planes se cobran por canal conectado, y el plan Team incluye miembros del equipo ilimitados.'
+					'Nada. Los planes Team y Agency tienen un precio fijo, con miembros del equipo ilimitados.'
 				]
 			},
 			{
@@ -650,7 +650,7 @@ const features: typeof en = {
 			{
 				question: '¿Qué plan incluye las aprobaciones?',
 				answer: [
-					'El plan Team. Añade miembros del equipo ilimitados, niveles de acceso, aprobación de contenido y varios espacios de trabajo.'
+					'Los planes Team y Agency. Ambos añaden miembros del equipo ilimitados, niveles de acceso, aprobación de contenido y varios espacios de trabajo.'
 				]
 			}
 		]

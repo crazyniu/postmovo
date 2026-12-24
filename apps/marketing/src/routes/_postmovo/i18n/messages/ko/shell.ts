@@ -1,7 +1,7 @@
 import type en from '../en/shell';
 
 // Texts every page shares: the header, the language menu, the footer and the closing band.
-// `{price}` (a price with its currency sign), `{free}` and `{year}` are filled in by the page.
+// `{price}` (a price with its currency sign), `{trial}` and `{year}` are filled in by the page.
 // Section words used in all three files: Publish 게시, Create 제작, Community 커뮤니티,
 // Insights 인사이트, Collaborate 협업. Pricing as a page name is 요금제, a plan is 플랜.
 const shell: typeof en = {
@@ -118,7 +118,7 @@ const shell: typeof en = {
 	},
 	cta: {
 		title: '시작할 준비가 되셨나요?',
-		text: '채널을 연결하고 몇 분 만에 첫 게시물을 예약하세요. 채널 {free}개까지 무료입니다.',
+		text: '채널을 연결하고 몇 분 만에 첫 게시물을 예약하세요. 처음 {trial}일은 무료입니다.',
 		button: '{price}로 시작하기'
 	}
 };

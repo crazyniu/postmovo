@@ -2,7 +2,7 @@ import type en from '../en/channels';
 
 // Texts of the channels page (`index`) and of each channel's page (`page`). Words in braces are
 // filled in by the page; keep them as they are: `{name}`, `{formats}`, `{formatsText}`, `{names}`
-// ("A, B 및 C"), `{open}` ("A, B 또는 C"), `{count}`, `{free}`, `{pricing}`.
+// ("A, B 및 C"), `{open}` ("A, B 또는 C"), `{count}`, `{trial}`, `{pricing}`.
 // One set of sentences serves every channel, so no particle that depends on the final sound
 // (은/는, 이/가, 을/를, 와/과, 로/으로) may follow `{name}`, `{formats}`, `{formatsText}`,
 // `{names}` or `{open}`. Put a noun in between ("{name} 채널은", "{formatsText} 예약을") or use
@@ -19,7 +19,7 @@ const channels: typeof en = {
 		openingSoon: '오픈 예정',
 		band: {
 			title: '게시물 하나로 모든 채널에',
-			text: '채널을 연결하고 몇 분 만에 첫 게시물을 예약하세요. 채널 {free}개까지 무료입니다.'
+			text: '채널을 연결하고 몇 분 만에 첫 게시물을 예약하세요. 처음 {trial}일은 무료입니다.'
 		},
 		faq: [
 			{
@@ -41,7 +41,7 @@ const channels: typeof en = {
 				]
 			},
 			{
-				question: '채널 하나당 요금은 얼마인가요?',
+				question: 'PostMovo 요금은 얼마인가요?',
 				answer: ['{pricing}']
 			},
 			{
@@ -298,10 +298,8 @@ const channels: typeof en = {
 			},
 			free: {
 				question: '무료 {name} 예약 게시 도구가 있나요?',
-				answer: '{pricing}',
-				// For a channel the Free plan leaves out.
-				answerPaid:
-					'{name} 채널은 유료 플랜에 포함됩니다. 요금은 채널당 월 {price}부터이며, 연간 결제 시 월 {yearly}부터입니다. 무료 플랜으로는 다른 채널을 {free}개까지 연결할 수 있습니다.'
+				answer:
+					'PostMovo는 처음 {trial}일 동안 무료입니다. 그 이후 플랜은 채널 {essentialsChannels}개 기준 월 {price}부터이며, {name} 채널도 포함됩니다.'
 			},
 			analytics: {
 				question: 'PostMovo는 어떤 {name} 분석 데이터를 보여 주나요?',

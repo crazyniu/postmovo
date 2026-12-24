@@ -1,7 +1,7 @@
 import type en from '../en/shell';
 
 // Texts every page shares: the header, the language menu, the footer and the closing band.
-// `{price}` (a price with its currency sign), `{free}` and `{year}` are filled in by the page.
+// `{price}` (a price with its currency sign), `{trial}` and `{year}` are filled in by the page.
 const shell: typeof en = {
 	skipToContent: 'Zum Inhalt springen',
 	// The button says the current language by its own name; this names the control for screen readers.
@@ -114,7 +114,7 @@ const shell: typeof en = {
 	},
 	cta: {
 		title: 'Bereit loszulegen?',
-		text: 'Verbinde deine Kanäle und plane deinen ersten Beitrag in wenigen Minuten. Für bis zu {free} Kanäle ist das kostenlos.',
+		text: 'Verbinde deine Kanäle und plane deinen ersten Beitrag in wenigen Minuten. Die ersten {trial} Tage sind kostenlos.',
 		button: 'Für {price} starten'
 	}
 };

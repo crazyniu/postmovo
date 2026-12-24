@@ -1,18 +1,18 @@
 import type en from '../en/home';
 
-// Home page texts. `{count}`, `{free}`, `{channels}`, `{mcpUrl}` and `{pricing}` are filled in by
+// Home page texts. `{count}`, `{trial}`, `{channels}`, `{mcpUrl}` and `{pricing}` are filled in by
 // the page; keep them as they are.
 const home: typeof en = {
 	meta: {
-		title: 'SNS予約投稿・一括投稿ツール（無料プランあり） - PostMovo',
+		title: 'SNS予約投稿・一括投稿ツール（{trial}日間無料） - PostMovo',
 		description:
-			'{count}のSNSへの投稿や動画を、1つのカレンダーからまとめて予約。自分の手でも、ChatGPTやClaude経由でも使えます。{free}チャンネルまで無料です。'
+			'{count}のSNSへの投稿や動画を、1つのカレンダーからまとめて予約。自分の手でも、ChatGPTやClaude経由でも使えます。最初の{trial}日間は無料です。'
 	},
 	hero: {
 		title: 'SNSの予約投稿を、[ひとつの場所で]',
 		sub: '一度書いた投稿を{count}のSNSに予約して、コメントに返信し、成果を確認。自分で進めても、ChatGPTやClaudeに任せてもかまいません。',
 		cta: '無料で始める',
-		note: '{free}チャンネルまで無料',
+		note: '最初の{trial}日間は無料',
 		channelsLabel: '対応チャンネル'
 	},
 	film: {
@@ -110,12 +110,12 @@ const home: typeof en = {
 		button: '料金を見る',
 		networks: 'のSNSに投稿できます',
 		assistants: 'のAIアシスタントとエージェントを接続できます',
-		free: 'チャンネルまで無料プランで使えます',
-		price: '1チャンネルあたりの月額（年払いなら{yearly}）'
+		trial: '日間、無料で試せます',
+		price: '{essentialsChannels}チャンネルの月額（年払いなら年額{yearly}）'
 	},
 	cta: {
 		title: 'SNSの投稿を[予定どおりに]',
-		note: 'クレジットカードは不要です。{free}チャンネルまで無料。'
+		note: '最初の{trial}日間は無料。登録にカードは不要です。'
 	},
 	faq: {
 		title: 'よくある質問',
@@ -163,7 +163,7 @@ const home: typeof en = {
 			{
 				question: 'チームで使えますか？',
 				answer: [
-					'はい。Teamプランでは、チームメンバーが無制限で、アクセス権限と投稿の承認も使えます。投稿をレビューしてから公開できます。'
+					'はい。TeamプランとAgencyプランでは、チームメンバーが無制限で、アクセス権限と投稿の承認も使えます。投稿をレビューしてから公開できます。'
 				]
 			},
 			{

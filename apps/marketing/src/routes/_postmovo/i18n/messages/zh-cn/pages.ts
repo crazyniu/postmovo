@@ -1,7 +1,7 @@
 import type en from '../en/pages';
 
 // Browser-tab and search texts of the feature and channel pages, and the words for what each
-// channel publishes. `{count}`, `{name}` (a channel's name, always Latin letters), `{free}`,
+// channel publishes. `{count}`, `{name}` (a channel's name, always Latin letters), `{trial}`,
 // `{formats}` and `{formatsText}` are filled in by the page.
 //
 // Every `formats` entry ends in a Chinese character, and sentences place `{formats}` /
@@ -51,14 +51,11 @@ const pages: typeof en = {
 	// One channel's page. A channel with Insights uses `descriptionWithInsights`.
 	channel: {
 		title: '{name} 排期工具：{formats}定时发布 - PostMovo',
-		titleShort: '免费的 {name} 定时发布工具 - PostMovo',
+		titleShort: '{name} 定时发布工具，{trial} 天免费 - PostMovo',
 		description:
-			'在一个日历上定时发布 {name} {formatsText}，草稿交给 AI 智能体来写。最多 {free} 个渠道免费。',
+			'在一个日历上定时发布 {name} {formatsText}，草稿交给 AI 智能体来写。前 {trial} 天免费。',
 		descriptionWithInsights:
-			'在一个日历上定时发布 {name} {formatsText}，草稿交给 AI 智能体来写，再到“洞察”里看清什么内容有效。最多 {free} 个渠道免费。',
-		// For a channel the Free plan leaves out.
-		descriptionPaid:
-			'在一个日历上定时发布 {name} {formatsText}，草稿交给 AI 智能体来写，再到“洞察”里看清什么内容有效。{name} 需要付费版。'
+			'在一个日历上定时发布 {name} {formatsText}，草稿交给 AI 智能体来写，再到“洞察”里看清什么内容有效。前 {trial} 天免费。'
 	},
 	// What each channel publishes, in the words the networks use in Simplified Chinese. `title`
 	// and `text` are the same here: Chinese has no capitals to tell them apart.

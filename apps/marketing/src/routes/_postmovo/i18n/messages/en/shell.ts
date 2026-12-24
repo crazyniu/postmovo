@@ -1,5 +1,5 @@
 // Texts every page shares: the header, the language menu, the footer and the closing band.
-// `{price}` (a price with its currency sign), `{free}` and `{year}` are filled in by the page:
+// `{price}` (a price with its currency sign), `{trial}` and `{year}` are filled in by the page:
 // keep them as they are in every language. Product, channel and agent names (PostMovo, YouTube,
 // Claude, ChatGPT, Cursor, MCP, API, CLI, n8n, SDK) stay in English.
 const shell = {
@@ -114,7 +114,7 @@ const shell = {
 	},
 	cta: {
 		title: 'Ready to get started?',
-		text: 'Connect your channels and schedule your first post in minutes. It is free for up to {free} channels.',
+		text: 'Connect your channels and schedule your first post in minutes. The first {trial} days are free.',
 		button: 'Start for {price}'
 	}
 };

@@ -9,7 +9,12 @@
 	const comments = $derived([
 		{ avatar: 3, name: 'Leo P.', text: 'Where did you get that ring light? 🔥', platform },
 		{ avatar: 1, name: 'Sam K.', text: 'Part 2 please!!', platform: 'instagram' },
-		{ avatar: 4, name: 'Mina C.', text: 'Does this work on the free plan?', platform: 'facebook' }
+		{
+			avatar: 4,
+			name: 'Mina C.',
+			text: 'Does this work with several accounts?',
+			platform: 'facebook'
+		}
 	]);
 </script>
 

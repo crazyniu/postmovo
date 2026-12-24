@@ -1,7 +1,7 @@
 import type en from '../en/shell';
 
 // Texts every page shares: the header, the language menu, the footer and the closing band.
-// `{price}` (a price with its currency sign), `{free}` and `{year}` are filled in by the page.
+// `{price}` (a price with its currency sign), `{trial}` and `{year}` are filled in by the page.
 // Product, channel and agent names stay in English. Section names used on every page:
 // Publish 公開, Create 作成, Community コミュニティ, Insights インサイト, Collaborate コラボレーション.
 const shell: typeof en = {
@@ -117,7 +117,7 @@ const shell: typeof en = {
 	},
 	cta: {
 		title: 'さっそく始めてみませんか？',
-		text: 'チャンネルを接続すれば、数分で最初の投稿を予約できます。{free}チャンネルまで無料です。',
+		text: 'チャンネルを接続すれば、数分で最初の投稿を予約できます。最初の{trial}日間は無料です。',
 		button: '{price}で始める'
 	}
 };

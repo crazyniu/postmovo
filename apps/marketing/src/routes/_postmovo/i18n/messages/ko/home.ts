@@ -1,18 +1,18 @@
 import type en from '../en/home';
 
-// Home page texts. `{count}`, `{free}`, `{channels}`, `{mcpUrl}` and `{pricing}` are filled in by
+// Home page texts. `{count}`, `{trial}`, `{channels}`, `{mcpUrl}` and `{pricing}` are filled in by
 // the page; keep them as they are.
 const home: typeof en = {
 	meta: {
-		title: '무료 SNS 예약 업로드 및 관리 툴 - PostMovo',
+		title: 'SNS 예약 업로드 및 관리 툴, {trial}일 무료 - PostMovo',
 		description:
-			'캘린더 하나로 게시물과 동영상을 {count}개 SNS에 예약하세요. 직접 해도 되고 ChatGPT나 Claude에 맡겨도 됩니다. 채널 {free}개까지 무료입니다.'
+			'캘린더 하나로 게시물과 동영상을 {count}개 SNS에 예약하세요. 직접 해도 되고 ChatGPT나 Claude에 맡겨도 됩니다. 처음 {trial}일은 무료입니다.'
 	},
 	hero: {
 		title: '소셜 미디어 예약과 게시를 [한곳에서]',
 		sub: '게시물을 한 번만 작성해 {count}개 SNS에 예약하고, 댓글에 답하고, 성과를 확인하세요. 직접 해도 좋고, ChatGPT나 Claude에 맡겨도 좋습니다.',
 		cta: '무료로 시작하기',
-		note: '채널 {free}개까지 무료',
+		note: '처음 {trial}일 무료',
 		channelsLabel: '지원 채널'
 	},
 	film: {
@@ -111,12 +111,12 @@ const home: typeof en = {
 		button: '요금제 보기',
 		networks: '개 소셜 네트워크에 게시',
 		assistants: '개 AI 어시스턴트와 에이전트 연결 가능',
-		free: '개 채널까지 무료 플랜으로 사용',
-		price: '채널당 월 요금, 연간 결제 시 {yearly}'
+		trial: '일 동안 무료 체험',
+		price: '채널 {essentialsChannels}개 월 요금, 연간 결제 시 연 {yearly}'
 	},
 	cta: {
 		title: '소셜 미디어를 [일정대로] 게시하세요',
-		note: '카드가 필요 없습니다. 채널 {free}개까지 무료.'
+		note: '처음 {trial}일은 무료이고, 가입에는 카드가 필요 없습니다.'
 	},
 	faq: {
 		title: '자주 묻는 질문',
@@ -164,7 +164,7 @@ const home: typeof en = {
 			{
 				question: '팀과 함께 쓸 수 있나요?',
 				answer: [
-					'네. Team 플랜에는 팀원 무제한, 멤버별 접근 권한, 콘텐츠 승인이 포함되어 있어, 게시물이 나가기 전에 검토를 거치게 할 수 있습니다.'
+					'네. Team과 Agency 플랜에는 팀원 무제한, 멤버별 접근 권한, 콘텐츠 승인이 포함되어 있어, 게시물이 나가기 전에 검토를 거치게 할 수 있습니다.'
 				]
 			},
 			{

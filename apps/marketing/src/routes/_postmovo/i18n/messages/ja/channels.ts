@@ -3,7 +3,7 @@ import type en from '../en/channels';
 // Texts of the channels page (`index`) and of each channel's page (`page`). Words in braces are
 // filled in by the page; keep them as they are: `{name}` (the channel's name), `{formats}` and
 // `{formatsText}` (what it publishes, from `pages.formats`), `{names}` (channel names joined as
-// "A、B、C"), `{open}` (the open channels joined as "A、B、またはC"), `{count}`, `{free}` and
+// "A、B、C"), `{open}` (the open channels joined as "A、B、またはC"), `{count}`, `{trial}` and
 // `{pricing}` (the price sentence from `pricing.line`). No sentence may depend on which channel
 // `{name}` is. Product and assistant names stay in English.
 const channels: typeof en = {
@@ -17,7 +17,7 @@ const channels: typeof en = {
 		openingSoon: '近日対応',
 		band: {
 			title: '1つの投稿を、すべてのチャンネルへ',
-			text: 'チャンネルを接続すれば、数分で最初の投稿を予約できます。{free}チャンネルまで無料です。'
+			text: 'チャンネルを接続すれば、数分で最初の投稿を予約できます。最初の{trial}日間は無料です。'
 		},
 		faq: [
 			{
@@ -39,7 +39,7 @@ const channels: typeof en = {
 				]
 			},
 			{
-				question: '1チャンネルあたりの料金はいくらですか？',
+				question: 'PostMovoの料金はいくらですか？',
 				answer: ['{pricing}']
 			},
 			{
@@ -297,10 +297,8 @@ const channels: typeof en = {
 			},
 			free: {
 				question: '無料で使える{name}予約投稿ツールはありますか？',
-				answer: '{pricing}',
-				// For a channel the Free plan leaves out.
-				answerPaid:
-					'{name}は有料プランで使えます。料金は1チャンネルあたり月額{price}から、年払いなら{yearly}からです。無料プランでは、ほかのチャンネルを{free}つまで接続できます。'
+				answer:
+					'PostMovoは最初の{trial}日間、無料で使えます。その後のプランは{essentialsChannels}チャンネルで月額{price}からで、{name}も含まれます。'
 			},
 			analytics: {
 				question: 'PostMovoでは{name}のどんな分析データを見られますか？',

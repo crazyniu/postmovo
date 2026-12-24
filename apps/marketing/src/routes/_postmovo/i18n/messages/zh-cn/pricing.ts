@@ -1,28 +1,24 @@
 import type en from '../en/pricing';
 
-// Pricing page texts. Words in braces are filled in by the page (`{free}`, `{price}`, `{total}`,
-// `{essentials}`, `{team}`, `{count}`, `{months}`, `{paid}`, `{first}`, `{posts}`, `{trial}`,
-// `{cta}`, `{plan}`). Prices arrive with their currency sign ("$5"), so never type a number or a
-// sign next to one. Essentials and Team stay in English; Free is 免费版.
+// Pricing page texts. Words in braces are filled in by the page (`{price}`, `{yearly}`,
+// `{essentialsChannels}`, `{trial}`, `{count}`, `{total}`, `{cta}`, `{plan}` and the like): keep them as
+// they are in every language. Prices arrive with their currency sign ("$19"), so never type a number
+// or a sign next to one. Essentials, Team, Agency and product names stay in English.
 const pricing: typeof en = {
 	meta: {
-		title: 'PostMovo 价格：{free} 个渠道免费，之后每个渠道每月 {price}',
+		title: 'PostMovo 价格：{essentialsChannels} 个渠道每月 {price} 起',
 		description:
-			'PostMovo 最多 {free} 个渠道免费。之后 Essentials 每个渠道每月 {essentials}，Team 每个渠道每月 {team}；按年付费可省 {months} 个月。'
+			'Essentials 每月 {essentials}，含 {essentialsChannels} 个渠道；Team 每月 {team}，含 {teamChannels} 个；Agency 每月 {agency}，含 {agencyChannels} 个。前 {trial} 天免费，按年付费可省 {months} 个月。'
 	},
 	// One sentence other pages quote when they mention the price.
-	line: 'PostMovo 最多 {free} 个渠道免费。付费版每个渠道每月 {price} 起，按年付费则为 {yearly} 起。',
+	line: '套餐每月 {price} 起，按年付费为每年 {yearly}，含 {essentialsChannels} 个渠道。每个套餐前 {trial} 天都免费。',
 	hero: {
 		// The words in square brackets get the hand-drawn underline. Keep one bracketed part.
-		title: '[价格]跟着渠道数量走',
-		text: '最多 {free} 个渠道，免费起步。超出后按已连接的渠道付费，渠道越多，单价越低。'
+		title: '所有渠道，[一个固定价]',
+		text: '选一个渠道数够用的套餐就行。所有平台、队列和 AI 智能体每个套餐都有，前 {trial} 天免费。'
 	},
 	controls: {
-		plans: '版本',
-		channelCount: '渠道数量',
-		fewer: '减少渠道',
-		more: '增加渠道',
-		oneChannel: '1 个渠道',
+		plans: '套餐',
 		channels: '{count} 个渠道',
 		billing: '付费周期',
 		monthly: '按月',
@@ -31,75 +27,70 @@ const pricing: typeof en = {
 	},
 	plans: {
 		recommended: '推荐',
-		freeSub: '最多 {free} 个渠道',
 		perMonth: '/月',
 		billedYearly: '按年付费，共 {total}',
 		billedMonthly: '按月付费',
 		// Read by screen readers on each card's button: "Get started on the Team plan".
-		ctaLabel: '{cta}（版本：{plan}）',
-		note: '每个账号都从免费版开始。Team 可免费试用 {trial} 天，无需绑卡。需要更多渠道或想带上团队时，在应用内升级即可。',
-		free: {
-			name: '免费',
-			tagline: '适合刚起步、想把关心的渠道都试一遍的你。',
-			listLabel: '包含：',
-			features: [
-				'最多 {free} 个渠道，不含 X',
-				'日历和队列排期',
-				'每个渠道 {posts} 条定时帖子',
-				'1 个定时帖子串',
-				'{ideas} 条灵感，以及标签和模板',
-				'互动收件箱',
-				'洞察',
-				'通过 MCP 接入 AI 智能体',
-				'REST API、CLI 和 SDK，含 1 个 API 密钥',
-				'1 位用户'
-			],
-			cta: '免费开始使用'
-		},
+		ctaLabel: '{cta}（套餐：{plan}）',
+		// Under the cards while plans are not on sale yet, and from the day they are.
+		before:
+			'付费套餐即将开放。在此之前，新账号可以免费使用 {free} 个渠道，还能试用 Team {trial} 天，无需绑卡。',
+		note: '注册、连接渠道和写帖子都免费，也不用绑卡。第一条帖子要发出时，再选套餐。',
 		essentials: {
 			name: 'Essentials',
-			tagline: '适合要发布到更多渠道的创作者和企业。',
-			listLabel: '包含免费版的全部功能，另加：',
+			tagline: '适合一个人运营几个渠道。',
+			listLabel: '包含：',
 			features: [
-				'付费多少个渠道，就能连接多少个',
-				'X 渠道',
-				'定时帖子、帖子串和灵感数量不限',
-				'渠道分组',
-				'1 位用户',
-				'{essentialsKeys} 个 API 密钥，API 请求额度更高'
+				'{essentialsChannels} 个渠道',
+				'所有平台，包括 X',
+				'定时帖子和帖子串数量不限',
+				'X 每月 {essentialsPosts} 条帖子',
+				'灵感数量不限',
+				'洞察',
+				'互动收件箱',
+				'API、MCP 和 CLI，含 {essentialsKeys} 个 API 密钥',
+				'{essentialsStorage} 媒体空间',
+				'1 位用户'
 			],
 			cta: '开始使用'
 		},
 		team: {
 			name: 'Team',
-			tagline: '适合一起规划、审核和发布的团队与代理机构。',
-			listLabel: '包含 Essentials 版的全部功能，另加：',
+			tagline: '适合一起规划、审核和发布的团队。',
+			listLabel: '包含 Essentials 的全部功能，另加：',
 			features: [
+				'{teamChannels} 个渠道',
 				'团队成员数量不限',
 				'权限级别',
 				'内容审批',
 				'多个工作区',
-				'{teamKeys} 个 API 密钥，API 请求额度最高'
+				'X 每月 {teamPosts} 条帖子',
+				'{teamKeys} 个 API 密钥，API 请求额度更高',
+				'{teamStorage} 媒体空间'
+			],
+			cta: '开始使用'
+		},
+		agency: {
+			name: 'Agency',
+			tagline: '适合渠道很多的代理机构和品牌。',
+			listLabel: '包含 Team 的全部功能，另加：',
+			features: [
+				'{agencyChannels} 个渠道',
+				'X 每月 {agencyPosts} 条帖子',
+				'{agencyKeys} 个 API 密钥，API 请求额度最高',
+				'{agencyStorage} 媒体空间'
 			],
 			cta: '开始使用'
 		}
 	},
-	volume: {
-		title: '渠道越多，单价越低',
-		text: '最初的几个渠道按全价计费。超过 {first} 个渠道后，每新增一个渠道都更便宜，所以渠道越多，平均单价越低。表中是按月付费时每个渠道每月的价格；按年付费可省 {months} 个月。',
-		channels: '渠道',
-		each: '每个 {price}'
-	},
 	compare: {
-		title: '对比各版本包含的功能',
-		lede: 'AI 智能体、API、收件箱和洞察，所有版本都有。付费版增加更多渠道、发布进阶功能和团队协作。',
+		title: '对比各套餐包含的功能',
+		lede: '所有平台、AI 智能体、API、收件箱和洞察，每个套餐都有。区别在于渠道、人数和工作区的数量。',
 		feature: '功能',
-		from: '每个渠道每月 {price}',
+		from: '每月 {price}',
 		included: '包含',
 		notIncluded: '不包含',
 		values: {
-			upTo: '最多 {free} 个',
-			perChannel: '按渠道付费',
 			unlimited: '不限',
 			several: '多个'
 		},
@@ -117,16 +108,16 @@ const pricing: typeof en = {
 				name: '发布',
 				rows: {
 					channels: '渠道',
-					xChannels: 'X 渠道',
-					posts: '每个渠道的定时帖子数',
-					threads: '定时帖子串',
+					networks: '所有平台，包括 X',
+					posts: '定时帖子和帖子串',
+					xPosts: 'X 每月帖子数',
 					calendar: '可拖放的日历',
 					queue: '每个渠道各自的队列和发布时间',
 					versions: '每条帖子在各渠道有独立版本',
 					firstComment: '首条评论定时发布',
 					shortLinks: '带点击统计的短链接',
 					groups: '渠道分组',
-					media: '媒体库'
+					media: '媒体空间'
 				}
 			},
 			community: {
@@ -160,7 +151,7 @@ const pricing: typeof en = {
 					mcp: '适用于 Claude、ChatGPT、Cursor 等的 MCP 服务器',
 					api: 'REST API 和 TypeScript SDK',
 					apiKeys: '每人的 API 密钥数',
-					apiRequests: '每个渠道每月的 API 请求数（最多按 10 个渠道累加）',
+					apiRequests: '每月 API 请求数（渠道全部连接时）',
 					cli: 'CLI 和 n8n 节点',
 					webhooks: 'Webhook'
 				}
@@ -179,13 +170,13 @@ const pricing: typeof en = {
 			{
 				question: 'PostMovo 免费吗？',
 				answer: [
-					'免费。免费版可以连接最多 {free} 个渠道并定时发帖，不花一分钱。付费版每个渠道每月 {price} 起，按年付费则为 {yearly} 起。'
+					'注册、连接渠道和写帖子都不花钱。发布在前 {trial} 天也免费；之后套餐每月 {price} 起，含 {essentialsChannels} 个渠道。'
 				]
 			},
 			{
 				question: '有免费试用吗？',
 				answer: [
-					'有。每个账号都可以在应用内开启一次 {trial} 天的 Team 版试用，无需绑卡。试用结束后会回到免费版：渠道保持连接，但前 {free} 个之外的渠道会被锁定，升级后才能解锁。'
+					'有，每个套餐前 {trial} 天都免费。选套餐时填写银行卡，当天不扣款，首次扣款前我们会发邮件提醒。在那之前取消，就完全不用付费。'
 				]
 			},
 			{
@@ -195,32 +186,34 @@ const pricing: typeof en = {
 				]
 			},
 			{
-				question: '渠道增多后，价格怎么变？',
+				question: '我该选哪个套餐？',
 				answer: [
-					'前 {first} 个渠道按全价计费，之后每个渠道都更便宜。本页的表格列出了各渠道数量区间的单价。'
+					'Essentials 适合一个人使用，最多 {essentialsChannels} 个渠道。Team 增加了不限数量的团队成员、权限级别、内容审批和多个工作区，含 {teamChannels} 个渠道。Agency 功能相同，最多 {agencyChannels} 个渠道。'
 				]
 			},
 			{
-				question: '按月付好，还是按年付好？',
-				answer: [
-					'都可以。按年付费只收 {paid} 个月的费用就能用一整年：Essentials 每个渠道折合每月 {yearly}，按月付费则是 {price}。'
-				]
+				question: '渠道不够用怎么办？',
+				answer: ['随时可以在“设置”中换到更高的套餐，只需补上剩余周期的差价。']
 			},
 			{
-				question: 'Essentials 和 Team 有什么区别？',
-				answer: [
-					'Essentials 适合个人使用。Team 增加了不限数量的团队成员、权限级别、内容审批和多个工作区。'
-				]
+				question: '之后可以换渠道吗？',
+				answer: ['可以。随时断开一个，再连接另一个。只计算同时连接着的渠道。']
 			},
 			{
-				question: '之后可以增减渠道吗？',
-				answer: ['可以。套餐里的渠道数量随时可以增减，价格会跟着变化。']
+				question: '帖子数量有限制吗？',
+				answer: [
+					'只有 X 有限制，因为 X 按每条帖子收费。在 X 上，Essentials 每月 {essentialsPosts} 条，Team {teamPosts} 条，Agency {agencyPosts} 条，试用期间 {trialPosts} 条。X 对带链接的帖子收费更高，所以单独按包出售：{linkPrice} 可发 {linkPosts} 条。'
+				]
 			},
 			{
 				question: '包含 AI 智能体吗？',
 				answer: [
-					'包含，所有版本都有，免费版也不例外。MCP 服务器、CLI 和 API 不另收费，Claude、ChatGPT 或任何智能体都能替你排期。'
+					'包含，每个套餐都有。MCP 服务器、CLI 和 API 不另收费，Claude、ChatGPT 或任何智能体都能替你排期。'
 				]
+			},
+			{
+				question: '按月付好，还是按年付好？',
+				answer: ['都可以。按年付费只收 {paid} 个月的费用就能用一整年，Essentials 每年 {yearly}。']
 			},
 			{
 				question: '销售税和增值税由谁处理？',

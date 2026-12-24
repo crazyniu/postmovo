@@ -4,7 +4,7 @@
 // its headline, the sections with their side card (`aside`) and its questions. The feature's
 // name and menu line come from `shell.nav.features`, its title and description from `pages`.
 //
-// Words in braces are filled in by the page: `{free}` (how many channels are free), `{price}` (a
+// Words in braces are filled in by the page: `{trial}` (how many days are free), `{price}` (a
 // price with its currency sign, so never type a number or a sign next to it) and `{name}` (the
 // feature's name). Keep them as they are in every language. Names of app pages and tabs (Publish,
 // Community, Insights, Home, Review, Queue, Drafts, Sent), of roles (Admin, Editor, Approver,
@@ -14,7 +14,7 @@ const features = {
 	page: {
 		cta: 'Get started for free',
 		pricing: 'See pricing',
-		note: 'Free for up to {free} channels, then {price} per channel a month',
+		note: 'Free for {trial} days, then from {price} a month',
 		sectionsLabel: 'What {name} does',
 		worksTitle: '{name} works with these channels',
 		worksText:
@@ -141,7 +141,7 @@ const features = {
 			{
 				question: 'Is there a fee for each post?',
 				answer: [
-					'No. PostMovo is priced per connected channel, never per post. The Free plan covers up to three channels.'
+					'No. A plan has one price, however many posts you schedule. Only X has a number of posts a month, because X charges for each one.'
 				]
 			},
 			{
@@ -284,11 +284,11 @@ const features = {
 			},
 			{
 				question: 'Are tags and templates included?',
-				answer: ['Yes. Both are part of every plan, the Free plan included.']
+				answer: ['Yes. Both are part of every plan.']
 			},
 			{
 				question: 'Can I use the ideas board for free?',
-				answer: ['Yes. The Free plan keeps up to 100 ideas. Paid plans have no limit.']
+				answer: ['Yes. Saving ideas and writing drafts costs nothing.']
 			}
 		]
 	},
@@ -386,7 +386,7 @@ const features = {
 			},
 			{
 				question: 'Is Community included in the price?',
-				answer: ['Yes. It is part of every plan, the Free plan included.']
+				answer: ['Yes. It is part of every plan.']
 			}
 		]
 	},
@@ -503,7 +503,7 @@ const features = {
 			},
 			{
 				question: 'Is Insights included in the price?',
-				answer: ['Yes. It is part of every plan, the Free plan included.']
+				answer: ['Yes. It is part of every plan.']
 			}
 		]
 	},
@@ -513,18 +513,18 @@ const features = {
 		sections: [
 			{
 				title: 'Bring the whole team for one price',
-				body: 'PostMovo is priced per connected channel, not per person. On the Team plan you can invite as many people as you need, and the bill only changes when you add channels to your plan.',
+				body: 'A PostMovo plan has one price, however many people work in it. On the Team and Agency plans you can invite as many people as you need, and the bill stays the same.',
 				points: [
-					'Unlimited team members on the Team plan',
+					'Unlimited team members on Team and Agency',
 					'No fee per person',
-					'One price per connected channel'
+					'The same price for two people or twenty'
 				],
 				aside: {
 					label: 'On the Team plan',
 					rows: [
 						{
 							text: 'Connected channels',
-							note: 'Billed per channel'
+							note: 'Included'
 						},
 						{
 							text: 'Team members',
@@ -613,9 +613,7 @@ const features = {
 		faqs: [
 			{
 				question: 'How much does a team member cost?',
-				answer: [
-					'Nothing. Plans are priced per connected channel, and the Team plan has unlimited team members.'
-				]
+				answer: ['Nothing. The Team and Agency plans have one price, with unlimited team members.']
 			},
 			{
 				question: 'Can someone approve posts without being able to write them?',
@@ -632,7 +630,7 @@ const features = {
 			{
 				question: 'Which plan includes approvals?',
 				answer: [
-					'The Team plan. It adds unlimited team members, access levels, content approval and several workspaces.'
+					'The Team and Agency plans. Both add unlimited team members, access levels, content approval and several workspaces.'
 				]
 			}
 		]

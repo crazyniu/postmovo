@@ -25,7 +25,7 @@
 	import { currentLocale, fill, localize, messages } from './i18n';
 	import { siteLocale } from './i18n/locales';
 	import { countUp, demo, play, reveal } from './motion';
-	import { freeChannels, localPricingLine, priceFrom, pricingValues, usd } from './pricing';
+	import { localPricingLine, priceFrom, pricingValues, usd } from './pricing';
 	import {
 		agents,
 		channelList,
@@ -45,7 +45,7 @@
 	const t = $derived(messages().home);
 	const links = $derived(messages().shell.nav.resources);
 	const allChannels = $derived(messages().shell.nav.integrations.allChannels);
-	const counts = { count: channelList.length, live: openChannels.length, free: freeChannels };
+	const counts = { ...pricingValues, count: channelList.length, live: openChannels.length };
 
 	// Two rows of thirteen tiles; the last one opens the list of all channels.
 	const channelsShown = 25;
@@ -121,7 +121,7 @@
 	const facts = $derived([
 		{ value: String(channelList.length), label: t.facts.networks },
 		{ value: String(agents.length), label: t.facts.assistants },
-		{ value: String(freeChannels), label: t.facts.free },
+		{ value: String(pricingValues.trial), label: t.facts.trial },
 		{ value: usd(priceFrom), label: fill(t.facts.price, pricingValues) }
 	]);
 

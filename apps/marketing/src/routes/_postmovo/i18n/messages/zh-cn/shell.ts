@@ -1,7 +1,7 @@
 import type en from '../en/shell';
 
 // Texts every page shares: the header, the language menu, the footer and the closing band.
-// `{price}` (a price with its currency sign), `{free}` and `{year}` are filled in by the page.
+// `{price}` (a price with its currency sign), `{trial}` and `{year}` are filled in by the page.
 // Product, channel and agent names stay in English.
 const shell: typeof en = {
 	skipToContent: '跳到正文',
@@ -112,7 +112,7 @@ const shell: typeof en = {
 	},
 	cta: {
 		title: '准备好开始了吗？',
-		text: '几分钟就能连接渠道、排好第一条帖子。最多 {free} 个渠道免费。',
+		text: '几分钟就能连接渠道、排好第一条帖子。前 {trial} 天免费。',
 		button: '{price} 开始使用'
 	}
 };

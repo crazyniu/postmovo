@@ -32,7 +32,7 @@
 	import { siteLocale } from './i18n/locales';
 	import type { ChannelsMessages } from './i18n/messages/en/channels';
 	import { play, reveal } from './motion';
-	import { localPricingLine, paidChannel, pricingValues, usd } from './pricing';
+	import { localPricingLine, pricingValues, usd } from './pricing';
 	import {
 		channelList,
 		channelName,
@@ -130,10 +130,7 @@
 						? texts.faq.available.answerDraft
 						: texts.faq.available.answerOpen
 			},
-			{
-				question: texts.faq.free.question,
-				answer: channel.slug === paidChannel ? texts.faq.free.answerPaid : texts.faq.free.answer
-			},
+			texts.faq.free,
 			...(channel.insights ? [texts.faq.analytics] : []),
 			texts.faq.assistant,
 			texts.faq.api

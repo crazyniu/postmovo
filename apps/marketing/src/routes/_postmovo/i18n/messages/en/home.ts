@@ -1,16 +1,16 @@
-// Home page texts. `{count}`, `{live}` (how many networks are open today), `{free}`, `{seconds}`, `{channels}`, `{mcpUrl}` and `{pricing}` are filled in by
+// Home page texts. `{count}`, `{live}` (how many networks are open today), `{trial}`, `{seconds}`, `{channels}`, `{mcpUrl}` and `{pricing}` are filled in by
 // the page; keep them as they are in every language.
 const home = {
 	meta: {
-		title: 'Free social media scheduler and planner - PostMovo',
+		title: 'Social media scheduler and planner, {trial} days free - PostMovo',
 		description:
-			'Schedule posts and videos to {count} social networks from one calendar, by hand or through ChatGPT and Claude. Free for up to {free} channels.'
+			'Schedule posts and videos to {count} social networks from one calendar, by hand or through ChatGPT and Claude. Free for the first {trial} days.'
 	},
 	hero: {
 		title: 'Schedule and publish your social media [from one place]',
 		sub: 'Write a post once, queue it for {count} networks, answer comments and see what works. Do it yourself, or let ChatGPT or Claude do it for you.',
 		cta: 'Get started for free',
-		note: 'Free for up to {free} channels',
+		note: 'Free for the first {trial} days',
 		channelsLabel: 'Supported channels'
 	},
 	film: {
@@ -108,15 +108,15 @@ const home = {
 		title: 'The numbers, up front',
 		text: 'What PostMovo covers and what it costs, before you sign up.',
 		button: 'See pricing',
-		// Each line stands under a big number: channels, assistants, free channels, the monthly price.
+		// Each line stands under a big number: networks, assistants, free days, the monthly price.
 		networks: 'social networks to publish to',
 		assistants: 'AI assistants and agents you can connect',
-		free: 'channels on the free plan',
-		price: 'a month per channel, or {yearly} billed yearly'
+		trial: 'free days to try it',
+		price: 'a month for {essentialsChannels} channels, or {yearly} a year'
 	},
 	cta: {
 		title: 'Put your social media [on a schedule]',
-		note: 'No card needed. Free for up to {free} channels.'
+		note: 'Free for the first {trial} days. Signing up needs no card.'
 	},
 	faq: {
 		title: 'Frequently asked questions',
@@ -164,7 +164,7 @@ const home = {
 			{
 				question: 'Can I work with a team?',
 				answer: [
-					'Yes. The Team plan has unlimited team members, access levels and content approval, so a post can wait for review before it goes out.'
+					'Yes. The Team and Agency plans have unlimited team members, access levels and content approval, so a post can wait for review before it goes out.'
 				]
 			},
 			{

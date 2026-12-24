@@ -1,18 +1,18 @@
 import type en from '../en/home';
 
-// Home page texts. `{count}`, `{free}`, `{channels}`, `{mcpUrl}` and `{pricing}` are filled in by
+// Home page texts. `{count}`, `{trial}`, `{channels}`, `{mcpUrl}` and `{pricing}` are filled in by
 // the page.
 const home: typeof en = {
 	meta: {
-		title: 'Agendar posts nas redes sociais grátis - PostMovo',
+		title: 'Agendar posts nas redes sociais, {trial} dias grátis - PostMovo',
 		description:
-			'Agende posts e vídeos em {count} redes sociais a partir de um só calendário, por conta própria ou pelo ChatGPT e pelo Claude. Grátis para até {free} canais.'
+			'Agende posts e vídeos em {count} redes sociais a partir de um só calendário, por conta própria ou pelo ChatGPT e pelo Claude. {trial} dias grátis.'
 	},
 	hero: {
 		title: 'Agende e publique nas suas redes sociais [em um só lugar]',
 		sub: 'Escreva um post uma vez, coloque na fila para {count} redes, responda comentários e veja o que funciona. Faça você mesmo ou deixe o ChatGPT ou o Claude fazer por você.',
 		cta: 'Comece grátis',
-		note: 'Grátis para até {free} canais',
+		note: 'Grátis nos primeiros {trial} dias',
 		channelsLabel: 'Canais compatíveis'
 	},
 	film: {
@@ -111,12 +111,12 @@ const home: typeof en = {
 		button: 'Ver preços',
 		networks: 'redes sociais para publicar',
 		assistants: 'assistentes e agentes de IA que você pode conectar',
-		free: 'canais no plano grátis',
-		price: 'ao mês por canal, ou {yearly} na cobrança anual'
+		trial: 'dias grátis para testar',
+		price: 'ao mês para {essentialsChannels} canais, ou {yearly} ao ano'
 	},
 	cta: {
 		title: 'Coloque suas redes sociais [em dia]',
-		note: 'Sem cartão. Grátis para até {free} canais.'
+		note: 'Grátis nos primeiros {trial} dias. Criar a conta não pede cartão.'
 	},
 	faq: {
 		title: 'Perguntas frequentes',
@@ -164,7 +164,7 @@ const home: typeof en = {
 			{
 				question: 'Posso trabalhar em equipe?',
 				answer: [
-					'Sim. O plano Team tem membros de equipe ilimitados, níveis de acesso e aprovação de conteúdo, para que um post possa aguardar revisão antes de ir ao ar.'
+					'Sim. Os planos Team e Agency têm membros de equipe ilimitados, níveis de acesso e aprovação de conteúdo, para que um post possa aguardar revisão antes de ir ao ar.'
 				]
 			},
 			{

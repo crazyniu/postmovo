@@ -1,18 +1,18 @@
 import type en from '../en/home';
 
-// Home page texts. `{count}`, `{free}`, `{channels}`, `{mcpUrl}` and `{pricing}` are filled in by
+// Home page texts. `{count}`, `{trial}`, `{channels}`, `{mcpUrl}` and `{pricing}` are filled in by
 // the page.
 const home: typeof en = {
 	meta: {
-		title: 'Kostenloses Social-Media-Planungstool - PostMovo',
+		title: 'Social-Media-Planungstool, {trial} Tage kostenlos - PostMovo',
 		description:
-			'Plane Beiträge und Videos für {count} soziale Netzwerke in einem Kalender, selbst oder über ChatGPT und Claude. Kostenlos für bis zu {free} Kanäle.'
+			'Plane Beiträge und Videos für {count} soziale Netzwerke in einem Kalender, selbst oder über ChatGPT und Claude. Die ersten {trial} Tage sind kostenlos.'
 	},
 	hero: {
 		title: 'Plane und veröffentliche deine Social-Media-Beiträge [an einem Ort]',
 		sub: 'Schreib einen Beitrag einmal, plane ihn für {count} Netzwerke ein, beantworte Kommentare und sieh, was funktioniert. Mach es selbst oder überlass es ChatGPT oder Claude.',
 		cta: 'Kostenlos starten',
-		note: 'Kostenlos für bis zu {free} Kanäle',
+		note: 'Die ersten {trial} Tage kostenlos',
 		channelsLabel: 'Unterstützte Kanäle'
 	},
 	film: {
@@ -111,12 +111,12 @@ const home: typeof en = {
 		button: 'Preise ansehen',
 		networks: 'soziale Netzwerke zum Veröffentlichen',
 		assistants: 'KI-Assistenten und -Agenten zum Verbinden',
-		free: 'Kanäle im kostenlosen Tarif',
-		price: 'pro Kanal und Monat, bei jährlicher Abrechnung {yearly}'
+		trial: 'Tage kostenlos testen',
+		price: 'im Monat für {essentialsChannels} Kanäle, oder {yearly} im Jahr'
 	},
 	cta: {
 		title: 'Bring deine Social-Media-Beiträge [in den Zeitplan]',
-		note: 'Keine Karte nötig. Kostenlos für bis zu {free} Kanäle.'
+		note: 'Die ersten {trial} Tage sind kostenlos. Registrieren geht ohne Karte.'
 	},
 	faq: {
 		title: 'Häufige Fragen',
@@ -164,7 +164,7 @@ const home: typeof en = {
 			{
 				question: 'Kann ich im Team arbeiten?',
 				answer: [
-					'Ja. Im Team-Tarif gibt es unbegrenzt viele Teammitglieder, Zugriffsstufen und die Freigabe von Inhalten. So kann ein Beitrag auf die Prüfung warten, bevor er rausgeht.'
+					'Ja. In den Tarifen Team und Agency gibt es unbegrenzt viele Teammitglieder, Zugriffsstufen und die Freigabe von Inhalten. So kann ein Beitrag auf die Prüfung warten, bevor er rausgeht.'
 				]
 			},
 			{

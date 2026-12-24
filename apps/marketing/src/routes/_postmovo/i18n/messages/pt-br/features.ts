@@ -1,6 +1,6 @@
 import type en from '../en/features';
 
-// Feature page texts (`/features/<slug>`). `{free}` (how many channels are free), `{price}` (a
+// Feature page texts (`/features/<slug>`). `{trial}` (how many days are free), `{price}` (a
 // price with its currency sign, so never type a number or a sign next to it) and `{name}` (the
 // feature's name: Publicar, Criar, Comunidade, Análises, Colaborar) are filled in by the page.
 // App pages and tabs: Publicar, Comunidade, Análises, Início, Revisão, Fila, Rascunhos, Enviados.
@@ -10,7 +10,7 @@ const features: typeof en = {
 	page: {
 		cta: 'Comece grátis',
 		pricing: 'Ver preços',
-		note: 'Grátis para até {free} canais; depois, {price} por canal ao mês',
+		note: 'Grátis por {trial} dias; depois, a partir de {price} ao mês',
 		sectionsLabel: 'O que você faz em {name}',
 		worksTitle: 'Canais compatíveis com {name}',
 		worksText:
@@ -137,7 +137,7 @@ const features: typeof en = {
 			{
 				question: 'O PostMovo cobra por post?',
 				answer: [
-					'Não. O preço do PostMovo é por canal conectado, nunca por post. O plano Grátis cobre até três canais.'
+					'Não. Cada plano tem um preço fixo, não importa quantos posts você agende. Só o X tem um número por mês, porque o X cobra por cada post.'
 				]
 			},
 			{
@@ -280,11 +280,11 @@ const features: typeof en = {
 			},
 			{
 				question: 'As tags e os modelos estão incluídos?',
-				answer: ['Sim. Fazem parte de todos os planos, inclusive do Grátis.']
+				answer: ['Sim. Fazem parte de todos os planos.']
 			},
 			{
 				question: 'Posso usar o quadro de ideias de graça?',
-				answer: ['Sim. O plano Grátis guarda até 100 ideias. Os planos pagos não têm limite.']
+				answer: ['Sim. Salvar ideias e escrever rascunhos não custa nada.']
 			}
 		]
 	},
@@ -386,7 +386,7 @@ const features: typeof en = {
 			},
 			{
 				question: 'A Comunidade está incluída no preço?',
-				answer: ['Sim. Faz parte de todos os planos, inclusive do Grátis.']
+				answer: ['Sim. Faz parte de todos os planos.']
 			}
 		]
 	},
@@ -515,7 +515,7 @@ const features: typeof en = {
 			},
 			{
 				question: 'As Análises estão incluídas no preço?',
-				answer: ['Sim. Fazem parte de todos os planos, inclusive do Grátis.']
+				answer: ['Sim. Fazem parte de todos os planos.']
 			}
 		]
 	},
@@ -525,18 +525,18 @@ const features: typeof en = {
 		sections: [
 			{
 				title: 'Traga a equipe inteira por um só preço',
-				body: 'O preço do PostMovo é por canal conectado, não por pessoa. No plano Team, você convida quantas pessoas precisar, e a fatura só muda quando você adiciona canais ao plano.',
+				body: 'No PostMovo, cada plano tem um preço fixo, não importa quantas pessoas trabalhem nele. Nos planos Team e Agency, você convida quantas pessoas precisar, e a fatura continua a mesma.',
 				points: [
-					'Membros de equipe ilimitados no plano Team',
+					'Membros de equipe ilimitados no Team e no Agency',
 					'Sem cobrança por pessoa',
-					'Um preço por canal conectado'
+					'O mesmo preço para duas pessoas ou para vinte'
 				],
 				aside: {
 					label: 'No plano Team',
 					rows: [
 						{
 							text: 'Canais conectados',
-							note: 'Cobrança por canal'
+							note: 'Incluídos'
 						},
 						{
 							text: 'Membros de equipe',
@@ -630,7 +630,7 @@ const features: typeof en = {
 			{
 				question: 'Quanto custa cada membro da equipe?',
 				answer: [
-					'Nada. Os planos são cobrados por canal conectado, e o plano Team tem membros de equipe ilimitados.'
+					'Nada. Os planos Team e Agency têm um preço fixo, com membros de equipe ilimitados.'
 				]
 			},
 			{
@@ -648,7 +648,7 @@ const features: typeof en = {
 			{
 				question: 'Qual plano inclui aprovações?',
 				answer: [
-					'O plano Team. Ele adiciona membros de equipe ilimitados, níveis de acesso, aprovação de conteúdo e vários espaços de trabalho.'
+					'Os planos Team e Agency. Ambos adicionam membros de equipe ilimitados, níveis de acesso, aprovação de conteúdo e vários espaços de trabalho.'
 				]
 			}
 		]

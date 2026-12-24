@@ -9,7 +9,7 @@ import type en from '../en/channels';
 //   {names}        channel names joined as a list ("A、B和C")
 //   {open}         the channels open today, joined with "or" ("A、B或C")
 //   {count}        how many networks PostMovo publishes to
-//   {free}         how many channels are free
+//   {trial}        how many days are free
 //   {pricing}      the price sentence from `pricing.line`
 // Product and assistant names (PostMovo, Claude, ChatGPT, Codex, MCP, REST API, SDK, CLI) stay
 // in English.
@@ -24,7 +24,7 @@ const channels: typeof en = {
 		openingSoon: '即將開放',
 		band: {
 			title: '一則貼文，所有頻道',
-			text: '連結你的頻道，幾分鐘內就能排好第一則貼文。最多 {free} 個頻道免費。'
+			text: '連結你的頻道，幾分鐘內就能排好第一則貼文。前 {trial} 天免費。'
 		},
 		faq: [
 			{
@@ -44,7 +44,7 @@ const channels: typeof en = {
 				answer: ['可以。貼文寫一次、選好頻道，排程前再為每個頻道調整各自的文字、媒體與設定。']
 			},
 			{
-				question: '每個頻道要多少錢？',
+				question: 'PostMovo 要多少錢？',
 				answer: ['{pricing}']
 			},
 			{
@@ -298,10 +298,8 @@ const channels: typeof en = {
 			},
 			free: {
 				question: '有免費的 {name} 排程工具嗎？',
-				answer: '{pricing}',
-				// For a channel the Free plan leaves out.
-				answerPaid:
-					'{name} 需要付費方案，每個頻道每月 {price} 起，年繳則為 {yearly} 起。免費方案可以連結最多 {free} 個其他頻道。'
+				answer:
+					'PostMovo 前 {trial} 天免費。之後方案每月 {price} 起，包含 {essentialsChannels} 個頻道，{name} 也包括在內。'
 			},
 			analytics: {
 				question: 'PostMovo 會顯示哪些 {name} 分析數據？',
