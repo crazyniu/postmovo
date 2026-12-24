@@ -72,16 +72,21 @@ func renditionOutcomeStatus(failure Failure) string {
 	return models.RenditionStatusFailed
 }
 
+// markPublicationPublishing notes when a post goes out. Another try for a
+// destination that failed leaves that moment as it is.
 func (s *Service) markPublicationPublishing(ctx context.Context, publication *models.Publication) error {
 	now := time.Now().UTC()
 	return s.fencedTx(ctx, func(ctx context.Context, tx bun.Tx) error {
+		again := tx.NewSelect().Model((*models.Rendition)(nil)).ColumnExpr("1").
+			Where("rendition.publication_id = ?", publication.ID).
+			Where("rendition.status = ? AND rendition.error_message <> ''", models.RenditionStatusScheduled)
 		_, err := tx.NewUpdate().Model((*models.Publication)(nil)).
 			Set("status = ?", models.PublicationStatusPublishing).
-			Set("actual_run_at = CASE WHEN status IN (?) AND actual_run_at IS NOT NULL THEN actual_run_at ELSE ? END", bun.List([]string{
+			Set("actual_run_at = CASE WHEN (status IN (?) OR EXISTS (?)) AND actual_run_at IS NOT NULL THEN actual_run_at ELSE ? END", bun.List([]string{
 				models.PublicationStatusPublishing,
 				models.PublicationStatusPublished,
 				models.PublicationStatusFailed,
-			}), now).
+			}), again, now).
 			Set("updated_at = ?", now).
 			Where("id = ?", publication.ID).
 			Exec(ctx)

@@ -16,7 +16,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { queryAPI } from '#lib/query/api.ts';
 	import { inboxQueryAPI } from '#lib/query/inbox.ts';
-	import { formatActivityTime } from '#lib/relative-time.ts';
+	import { formatShortActivityTime } from '#lib/relative-time.ts';
 	import { auth } from '#lib/stores/auth.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { getPlatformName, socialAccountName } from '#lib/utils.ts';
@@ -135,7 +135,7 @@
 					commentCount(group.threads.reduce((sum, { replies }) => sum + 1 + replies.length, 0))
 				]
 			: [authorOf(group), nameOf(group.accountId)];
-		return [...parts, formatActivityTime(group.latestAt)].filter(Boolean).join(' · ');
+		return [...parts, formatShortActivityTime(group.latestAt)].filter(Boolean).join(' · ');
 	}
 	const authorOf = (group: PostGroup<EngagementItem>) => {
 		const mention = group.threads[0]?.comment;

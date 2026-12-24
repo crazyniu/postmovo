@@ -7,6 +7,8 @@ export interface PostDates {
 	day: (at: string | undefined) => string;
 	/** "10:52 PM". */
 	time: (at: string | undefined) => string;
+	/** That time where room is short: "10 PM" for a full hour on a 12-hour clock. */
+	short: (at: string | undefined) => string;
 	/** "Dec 23, 10:52 PM GMT+8". */
 	moment: (at: string | undefined) => string;
 	/** "Dec 23, 2026, 10:52 PM GMT+8". */
@@ -21,6 +23,15 @@ export function createPostDates(timeZone: string | undefined): PostDates {
 		minute: '2-digit',
 		timeZone
 	});
+	const hour = new Intl.DateTimeFormat(timeLocale(), { hour: 'numeric', timeZone });
+	const short = (at: string | undefined) => {
+		if (!at) return '';
+		const date = new Date(at);
+		const whole =
+			time.resolvedOptions().hour12 &&
+			time.formatToParts(date).some((part) => part.type === 'minute' && part.value === '00');
+		return (whole ? hour : time).format(date);
+	};
 	const moment = new Intl.DateTimeFormat(timeLocale(), {
 		month: 'short',
 		day: 'numeric',
@@ -44,6 +55,7 @@ export function createPostDates(timeZone: string | undefined): PostDates {
 	return {
 		day: write(day),
 		time: write(time),
+		short,
 		moment: withZone(moment),
 		full: withZone(full)
 	};

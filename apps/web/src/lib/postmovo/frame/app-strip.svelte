@@ -15,11 +15,11 @@
 	import { createQuery } from '@tanstack/svelte-query';
 	import { workspaceAccountsQueryOptions } from '@openpost/query-catalog';
 	import { resolveAppPath } from '#lib/app-path.ts';
+	import { destinationAccountLabel } from '#lib/components/account-presentation.ts';
 	import { toUserMessage } from '#lib/errors.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { queryAPI } from '#lib/query/api.ts';
 	import { showToast } from '#lib/toast.ts';
-	import { socialAccountName } from '#lib/utils.ts';
 	import { openLink, paymentMethodURL } from '../billing/checkout.ts';
 	import { planDialog } from '../billing/plan-dialog-state.svelte.ts';
 	import { createPlanStanding, planName } from '../billing/plan-standing.svelte.ts';
@@ -89,7 +89,9 @@
 				about: signedOut.map((channel) => channel.id),
 				message:
 					signedOut.length === 1
-						? m.postmovo_publish_reconnect_banner({ channel: socialAccountName(signedOut[0]) })
+						? m.postmovo_publish_reconnect_banner({
+								channel: destinationAccountLabel(signedOut[0])
+							})
 						: m.postmovo_frame_reconnect_many({ count: signedOut.length }),
 				action: m.video_editor_gate_reconnect_cta(),
 				mend: reconnect

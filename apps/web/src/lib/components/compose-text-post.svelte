@@ -3468,6 +3468,12 @@
 		if (firstGlobalError) void focusComposerIssue(firstGlobalError);
 	}
 
+	/** A window that is about to close takes its own notes with it. */
+	function confirmDone(message: string, closes: boolean) {
+		if (closes) showToast(message, 'success');
+		else success = message;
+	}
+
 	async function moveToDrafts() {
 		if (!publicationId || isSaving || isSubmitting) return;
 		error = '';
@@ -3481,7 +3487,7 @@
 			isSaving = true;
 			await (await sessionFor(selectedWorkspaceId, publicationId)).cancel();
 			lastSavedSnapshot = getSaveSnapshot();
-			success = m.compose_moved_to_drafts();
+			confirmDone(m.compose_moved_to_drafts(), Boolean(onSuccess));
 			ui.invalidatePublications(
 				{
 					workspaceId: selectedWorkspaceId,
@@ -3562,7 +3568,7 @@
 			}
 
 			lastSavedSnapshot = getSaveSnapshot();
-			success = m.compose_changes_saved();
+			confirmDone(m.compose_changes_saved(), navigateOnSuccess && Boolean(onSuccess));
 			soundPreferences.play('success');
 			if (scheduledAt) void celebrateSchedule();
 			ui.invalidatePublications(

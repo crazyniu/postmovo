@@ -11,6 +11,20 @@ const DAY = 24 * HOUR;
  * Pair it with `formatFullTimestamp` for the `title` and accessible label.
  */
 export function formatActivityTime(value: string | undefined, now = Date.now()): string {
+	return activityTime(value, now, 'long', { hour: 'numeric', minute: '2-digit' });
+}
+
+/** The same where there is little room: "5m ago" within a day, then the date alone. */
+export function formatShortActivityTime(value: string | undefined, now = Date.now()): string {
+	return activityTime(value, now, 'narrow', {});
+}
+
+function activityTime(
+	value: string | undefined,
+	now: number,
+	style: Intl.RelativeTimeFormatStyle,
+	clock: Intl.DateTimeFormatOptions
+): string {
 	if (!value) return '';
 	const date = new Date(value);
 	if (Number.isNaN(date.getTime())) return '';
@@ -18,25 +32,18 @@ export function formatActivityTime(value: string | undefined, now = Date.now()):
 	const distance = Math.abs(difference);
 	if (distance < 45_000) return m.notifications_time_just_now();
 	const locale = getLocaleTag();
-	if (distance < HOUR) {
-		return new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(
-			Math.round(difference / MINUTE),
-			'minute'
-		);
-	}
 	if (distance < DAY) {
-		return new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(
-			Math.round(difference / HOUR),
-			'hour'
-		);
+		const relative = new Intl.RelativeTimeFormat(locale, { numeric: 'auto', style });
+		return distance < HOUR
+			? relative.format(Math.round(difference / MINUTE), 'minute')
+			: relative.format(Math.round(difference / HOUR), 'hour');
 	}
 	const sameYear = date.getFullYear() === new Date(now).getFullYear();
 	return new Intl.DateTimeFormat(locale, {
 		month: 'short',
 		day: 'numeric',
 		year: sameYear ? undefined : 'numeric',
-		hour: 'numeric',
-		minute: '2-digit'
+		...clock
 	}).format(date);
 }
 

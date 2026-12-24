@@ -22,7 +22,7 @@ it('offers each network with its account kinds and signs in on choice', async ()
 	});
 
 	const instagram = page.getByTestId('provider-card-instagram');
-	await expect.element(instagram).toHaveTextContent('Business, Creator, or Personal');
+	await expect.element(instagram).toHaveTextContent('Business or Creator');
 	await instagram.click();
 	expect(onselect).toHaveBeenCalledExactlyOnceWith(providers[0]);
 

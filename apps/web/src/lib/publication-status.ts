@@ -1,7 +1,5 @@
 import { m } from '#lib/paraglide/messages.js';
 
-export type PublicationStatusTone = 'neutral' | 'info' | 'success' | 'destructive';
-
 export function publicationStatusLabel(status: string): string {
 	switch (status) {
 		case 'scheduled':
@@ -15,40 +13,12 @@ export function publicationStatusLabel(status: string): string {
 		// PostMovo fork: not stored; a failed channel that is published again by itself.
 		case 'retrying':
 			return m.app_error_retrying();
+		// Not stored either: out on some of its networks, failed on others.
+		case 'partly':
+			return m.postmovo_status_partly();
 		case 'ready':
 			return m.common_pending();
 		default:
 			return m.activity_status_draft();
-	}
-}
-
-export function publicationStatusTone(status: string): PublicationStatusTone {
-	switch (status) {
-		case 'published':
-			return 'success';
-		case 'failed':
-			return 'destructive';
-		case 'publishing':
-		case 'retrying':
-		case 'ready':
-			return 'info';
-		default:
-			return 'neutral';
-	}
-}
-
-export function publicationStatusTextClass(status: string): string {
-	switch (status) {
-		case 'scheduled':
-			return 'text-warning-foreground';
-		case 'publishing':
-		case 'ready':
-			return 'text-info-foreground';
-		case 'published':
-			return 'text-success-foreground';
-		case 'failed':
-			return 'text-destructive';
-		default:
-			return 'text-muted-foreground';
 	}
 }

@@ -2,9 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
 	calendarDays,
 	calendarEntries,
-	calendarGroups,
 	monthWeeks,
-	type CalendarPost,
 	minutesInZone,
 	minutesFromOffset,
 	placeEntries,
@@ -19,6 +17,8 @@ type FixtureRendition = {
 	social_account_id: string;
 	schedule_override?: string;
 	published_at?: string;
+	error_message?: string;
+	error_retryable?: boolean;
 };
 
 describe('Publish calendar', () => {
@@ -88,7 +88,7 @@ describe('Publish calendar', () => {
 
 		expect([...days.keys()].toSorted()).toEqual(['2026-12-18', '2026-12-19']);
 		expect(days.get('2026-12-18')?.map((entry) => entry.at)).toEqual(['2026-12-18T09:02:00Z']);
-		expect(days.get('2026-12-19')?.[0]).toMatchObject({ status: 'queued' });
+		expect(days.get('2026-12-19')?.[0]).toMatchObject({ stage: 'planned' });
 	});
 
 	it('keeps a sent channel on the day it went out while another one still waits', () => {
@@ -114,38 +114,83 @@ describe('Publish calendar', () => {
 			]
 		});
 
-		expect(days.get('2026-12-15')?.[0]).toMatchObject({ status: 'published' });
-		expect(days.get('2026-12-17')?.[0]).toMatchObject({ status: 'queued' });
+		expect(days.get('2026-12-15')?.[0]).toMatchObject({ stage: 'out' });
+		expect(days.get('2026-12-17')?.[0]).toMatchObject({ stage: 'planned' });
 	});
 
-	it('keeps the channel that went out once the failure of another is dismissed', () => {
+	it('shows a post once, where it went out, whatever became of its networks', () => {
 		const post = {
 			id: 'p1',
 			status: 'failed',
 			scheduled_at: '2026-12-15T09:00:00Z',
+			// Trying one again must not take the others along.
+			actual_run_at: '2026-12-15T09:40:00Z',
 			renditions: [
+				{ id: 'broke', status: 'failed', social_account_id: 'fb' },
+				{
+					id: 'again',
+					status: 'published',
+					social_account_id: 'th',
+					published_at: '2026-12-15T09:41:00Z'
+				},
 				{
 					id: 'sent',
 					status: 'published',
 					social_account_id: 'ig',
 					published_at: '2026-12-15T09:00:30Z'
 				},
-				{ id: 'broke', status: 'failed', social_account_id: 'fb' }
+				{
+					id: 'going',
+					status: 'scheduled',
+					social_account_id: 'x',
+					error_message: 'X did not answer.'
+				}
 			] satisfies FixtureRendition[]
 		};
-		const states = (publication: typeof post & { failure_dismissed_at?: string }) =>
+		const entries = (publication: typeof post & { failure_dismissed_at?: string }) =>
 			[...calendarEntries({ timeZone: 'UTC', publications: [publication] }).values()]
 				.flat()
-				.map((entry) => entry.status);
+				.map(({ at, stage, renditions }) => ({ at, stage, on: renditions.map(({ id }) => id) }));
 
-		expect(states(post).toSorted()).toEqual(['failed', 'published']);
-		expect(states({ ...post, failure_dismissed_at: '2026-12-15T10:00:00Z' })).toEqual([
-			'published'
+		expect(entries(post)).toEqual([
+			{ at: '2026-12-15T09:00:30Z', stage: 'out', on: ['broke', 'again', 'sent', 'going'] }
 		]);
-		// PostMovo publishes it again by itself: it still waits.
-		const [sent, broke] = post.renditions;
-		const again = { ...post, renditions: [sent, { ...broke, error_retryable: true }] };
-		expect(states(again).toSorted()).toEqual(['published', 'queued']);
+		// A dismissed failure leaves the calendar, the others stay.
+		expect(entries({ ...post, failure_dismissed_at: '2026-12-15T10:00:00Z' })[0].on).toEqual([
+			'again',
+			'sent',
+			'going'
+		]);
+	});
+
+	it('gives a network with its own time an entry of its own', () => {
+		const days = calendarEntries({
+			timeZone: 'UTC',
+			publications: [
+				{
+					id: 'p1',
+					status: 'scheduled',
+					scheduled_at: '2026-12-18T09:00:00Z',
+					renditions: [
+						{ id: 'ig', status: 'scheduled', social_account_id: 'ig' },
+						{
+							id: 'yt',
+							status: 'scheduled',
+							social_account_id: 'yt',
+							schedule_override: '2026-12-18T11:00:00Z'
+						},
+						{ id: 'fb', status: 'scheduled', social_account_id: 'fb' }
+					]
+				}
+			]
+		});
+		const entries = days.get('2026-12-18') ?? [];
+
+		expect(entries.map(({ renditions }) => renditions.map(({ id }) => id))).toEqual([
+			['ig', 'fb'],
+			['yt']
+		]);
+		expect(new Set(entries.map(({ key }) => key)).size).toBe(2);
 	});
 
 	it('turns a day, hour and quarter into the instant in the workspace time zone', () => {
@@ -219,7 +264,7 @@ describe('Publish calendar', () => {
 		});
 
 		expect(days.get('2026-12-18')?.[0]).toMatchObject({
-			status: 'draft',
+			stage: 'draft',
 			at: '2026-12-18T09:00:00Z'
 		});
 	});
@@ -246,38 +291,11 @@ describe('Publish calendar', () => {
 			]
 		});
 
-		expect(days.get('2026-12-18')?.map((entry) => entry.key)).toEqual(['p1:r1']);
-	});
-
-	it('shows a post once with every channel that shares its minute and state', () => {
-		type Fixture = CalendarPost<{ id: string }, { id: string }>;
-		const post = (id: string, rendition: string, at: string, status: Fixture['status']) =>
-			({
-				key: `${id}:${rendition}`,
-				at,
-				status,
-				publication: { id },
-				rendition: { id: rendition }
-			}) satisfies Fixture;
-		const groups = calendarGroups([
-			post('p1', 'ig', '2026-12-18T09:00:00Z', 'queued'),
-			post('p1', 'fb', '2026-12-18T09:00:20Z', 'queued'),
-			// Its own time: a second entry for the same post.
-			post('p1', 'yt', '2026-12-18T11:00:00Z', 'queued'),
-			post('p2', 'ig', '2026-12-18T09:00:00Z', 'published'),
-			// Failed beside a channel that went out: its own entry.
-			post('p2', 'fb', '2026-12-18T09:00:00Z', 'failed')
-		]);
-
-		expect(groups).toHaveLength(4);
-		expect(groups.map((group) => group.renditions.map((rendition) => rendition.id))).toEqual([
-			['ig', 'fb'],
-			['yt'],
-			['ig'],
-			['fb']
-		]);
-		expect(new Set(groups.map((group) => group.key)).size).toBe(4);
-		expect(groups[0].rendition.id).toBe('ig');
+		expect(
+			days
+				.get('2026-12-18')
+				?.map(({ publication, renditions }) => [publication.id, renditions.map(({ id }) => id)])
+		).toEqual([['p1', ['r1']]]);
 	});
 
 	it('leaves out a last week that lies wholly in the next month', () => {

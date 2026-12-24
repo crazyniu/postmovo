@@ -63,8 +63,7 @@
 			if (!planned) return;
 			open = false;
 			showToast(
-				m.calendar_draft_planned({
-					title: draft.title,
+				m.postmovo_calendar_draft_planned({
 					date: new Date(scheduledAt).toLocaleString(getLocaleTag(), {
 						timeZone,
 						dateStyle: 'medium',
