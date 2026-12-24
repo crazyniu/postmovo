@@ -1,6 +1,5 @@
 <script lang="ts">
-	// PostMovo fork: the composer as a dialog over the page, like Buffer's
-	// Create post. New post links (`/?…`) and Edit links marked
+	// PostMovo fork: the composer as a drawer over the page. New post links (`/?…`) and Edit links marked
 	// `data-composer-modal` open it through a shallow navigation; closing it
 	// returns to the page underneath, saving the draft through the composer's
 	// own navigation guard. The composer's code loads once the page is quiet, so
@@ -8,7 +7,7 @@
 	import { onMount, untrack } from 'svelte';
 	import { beforeNavigate, goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import * as Dialog from '@openpost/ui/components/dialog';
+	import * as Drawer from '@openpost/ui/components/drawer';
 	import { ProtectedIcon } from '@openpost/ui/themes/icons/index';
 	import { m } from '#lib/paraglide/messages.js';
 	import { sidebarPreferences } from '#lib/stores/sidebar-preferences.svelte.ts';
@@ -17,7 +16,6 @@
 	import { hasNoChannel } from '#lib/postmovo/channels/channel-standing.svelte.ts';
 	import { connectDialog } from '#lib/postmovo/channels/connect-dialog.svelte.ts';
 	import { refreshPublishViews } from '#lib/postmovo/publish/api.ts';
-	import { composerHeader } from './composer-header.svelte.ts';
 	import {
 		composerModalTarget,
 		describesPost,
@@ -121,23 +119,13 @@
 
 <svelte:window onclickcapture={openEditLink} />
 
-<Dialog.Root
+<Drawer.Root
 	open={mode !== null}
 	onOpenChange={(open) => {
 		if (!open) close();
 	}}
 >
-	<Dialog.Content
-		showCloseButton={false}
-		mobileLayout="fullscreen"
-		class={[
-			'flex flex-col gap-0 overflow-hidden p-0 text-sm sm:max-h-none sm:translate-y-0',
-			composerHeader.expanded
-				? 'sm:top-2 sm:h-[calc(100dvh-1rem)] sm:max-w-[calc(100%-1rem)]'
-				: 'sm:top-6 sm:h-[calc(100dvh-3rem)] sm:max-w-[min(78rem,calc(100%-3rem))]'
-		]}
-		data-testid="composer-modal"
-	>
+	<Drawer.Content size="full" data-testid="composer-modal">
 		{#if mode}
 			{#await composerBody()}
 				<div class="grid flex-1 place-items-center" role="status" data-testid="composer-loading">
@@ -151,5 +139,5 @@
 				<Body target={mode} />
 			{/await}
 		{/if}
-	</Dialog.Content>
-</Dialog.Root>
+	</Drawer.Content>
+</Drawer.Root>

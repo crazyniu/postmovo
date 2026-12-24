@@ -56,13 +56,18 @@ export class ComposerEditorHandoff {
 			this.host.error = m.media_upload_too_many({ maximum: this.host.composerMediaLimit });
 		}
 		if (added.length > 0) {
-			const context = this.media.imagePreparationContext,
-				target = this.media.pasteMediaTargetForPost(targetPost);
+			const target = this.media.pasteMediaTargetForPost(targetPost);
 			const postContext = this.host.getEditorContentForPost(targetPost);
 			if (!target) return;
 			const prepared = await this.media.prepareNewImageIds(added, this.host.selectedWorkspaceId);
-			if (!prepared || context !== this.media.imagePreparationContext) return;
-			this.media.setPasteTargetMediaIds(target, [...current, ...prepared]);
+			// Accounts and their settings may still have been loading: the files join
+			// whatever the post holds by now.
+			const post = this.host.posts.find((candidate) => candidate.key === target.postKey);
+			if (!prepared || !post) return;
+			this.media.setPasteTargetMediaIds(
+				target,
+				this.host.mergeMediaIds(this.host.getEditorMediaIdsForPost(post), prepared)
+			);
 			void this.media.generateMissingMediaAltText(prepared, postContext);
 		}
 		this.finishInitialMediaHandoff();

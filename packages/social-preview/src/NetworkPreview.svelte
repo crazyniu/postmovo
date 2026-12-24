@@ -65,7 +65,7 @@
 {/snippet}
 
 {#snippet body()}
-  {#if editing()?.text}{@render editing()!.text(primary)}{:else if primary.text && usesMarkdown(platform)}
+  {#if editing()?.text}{@render editing()!.text!(primary)}{:else if primary.text && usesMarkdown(platform)}
     <div class="words"><MarkdownText text={primary.text} {platform} mentions={primary.mentions} /></div>
   {:else if primary.text}<p class="words" dir="auto"><RichText text={primary.text} {platform} mentions={primary.mentions} /></p>{/if}
 {/snippet}

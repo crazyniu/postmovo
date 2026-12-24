@@ -32,7 +32,6 @@
 	import VideoApproval from '#lib/postmovo/publish/video-approval.svelte';
 	import { awaitsVideoApproval } from '#lib/postmovo/publish/post-views.ts';
 	import { composerModal, composerPlace } from '#lib/postmovo/composer/composer-modal.ts';
-	import { composerPrefs } from '#lib/postmovo/composer/composer-prefs.svelte.ts';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import PublicationReviewControl from '#lib/components/publication-review-control.svelte';
 	import PublicationReviewPreview from '#lib/components/publication-review-preview.svelte';
@@ -650,10 +649,7 @@
 				{initialWorkspaceId}
 				{initialAccountIds}
 				{initialMediaIds}
-				onSuccess={(createAnother) =>
-					void handleSuccess(
-						createAnother ?? (publication?.status === 'draft' && composerPrefs.createAnother)
-					)}
+				onSuccess={(createAnother) => void handleSuccess(createAnother)}
 				onDeleted={() => void handleSuccess()}
 				onOpenVersionHistory={() => (historyOpen = true)}
 				onCopyAsDraft={publication.status === 'scheduled' ? () => void copyAsDraft() : undefined}

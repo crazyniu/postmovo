@@ -14,7 +14,6 @@
 	import InlineNotice from './inline-notice.svelte';
 	import { Button } from '@openpost/ui/components/button';
 	import { m } from '#lib/paraglide/messages.js';
-	import { composerPrefs } from '#lib/postmovo/composer/composer-prefs.svelte.ts';
 	import { composerModal, composerPlace } from '#lib/postmovo/composer/composer-modal.ts';
 
 	// PostMovo fork: a new post is always the dialog over a page, and the URL is the dialog's.
@@ -80,9 +79,9 @@
 		goto(resolve('/'), { shallow: true, replace: true });
 	}
 
-	// PostMovo fork: like Buffer, a scheduled or shared post returns to the page
-	// under the dialog, unless the author ticked "Create another".
-	function handleComposerSuccess(createAnother = composerPrefs.createAnother) {
+	// A finished post returns to the page under the drawer, unless its author
+	// asked for another one.
+	function handleComposerSuccess(createAnother = false) {
 		handleComposerReset();
 		if (!createAnother) modal?.close();
 	}

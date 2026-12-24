@@ -68,7 +68,7 @@
   aria-label={previewLabel}
 >
   {#if model.platform === "unsupported"}
-    {#if editor}
+    {#if editor?.text}
       <div class="fallback-editor">
         <p role="status">{t().unavailableBody}</p>
         {#each model.segments as segment, index (segment.id)}

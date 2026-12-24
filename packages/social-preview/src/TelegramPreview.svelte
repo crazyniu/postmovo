@@ -51,7 +51,7 @@
       {:else if model.format === "video"}
         <PreviewMedia media={[]} emptyLabel={t().videoPreview} />
       {/if}
-      {#if editing()?.text && segment}{@render editing()!.text(segment)}{:else if segment?.text}<p dir="auto"><RichText text={segment.text} platform="telegram" mentions={segment.mentions} /></p>{/if}
+      {#if editing()?.text && segment}{@render editing()!.text!(segment)}{:else if segment?.text}<p dir="auto"><RichText text={segment.text} platform="telegram" mentions={segment.mentions} /></p>{/if}
       {#if card?.kind === "link"}<PreviewAttachment {card} {segment} platform="telegram" />{/if}
       <footer>
         <span class="views"><Eye aria-hidden="true" />0</span>

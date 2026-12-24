@@ -14,8 +14,7 @@ export interface ImageSize {
 export function fittedImageSettings(
 	settings: ComposerSettings,
 	original: ImageSize,
-	fitted: ImageSize,
-	restore = false
+	fitted: ImageSize
 ): ComposerSettings {
 	const next = { ...settings };
 	if (!original.width || !original.height || !fitted.width || !fitted.height) return next;
@@ -23,10 +22,7 @@ export function fittedImageSettings(
 	const sx = (original.width * scale) / fitted.width;
 	const sy = (original.height * scale) / fitted.height;
 	const position = (value: number, factor: number) =>
-		Math.max(
-			0,
-			Math.min(1, restore ? (value - (1 - factor) / 2) / factor : (1 - factor) / 2 + value * factor)
-		);
+		Math.max(0, Math.min(1, (1 - factor) / 2 + value * factor));
 	for (const key of ['user_tags', 'product_tags']) {
 		const raw = parseComposerSettingOptionalString(settings[key]);
 		if (!raw) continue;

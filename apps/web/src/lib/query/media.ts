@@ -257,12 +257,6 @@ export async function queryMediaMetadata(
 	return runWithCallerAbort(options.signal, () => queryClient.query(queryOptions));
 }
 
-/** Whether a file is still there. One in the Trash has no address any more. */
-export async function mediaExists(workspaceId: string, mediaId: string): Promise<boolean> {
-	const { media } = await queryMediaMetadata(workspaceId, [mediaId], { force: true });
-	return Boolean(media[0]?.url);
-}
-
 function parseMediaMetadataResponse(value: MediaMetadataJSONValue): MediaMetadataResult {
 	const media = valueFields(value).get('media');
 	if (!Array.isArray(media)) return { media: [] };

@@ -17,7 +17,6 @@ function setup(selected: (typeof tiktok)[]) {
 	const composer = $state({ posts: [{ key: 'p1', mediaIds: ['clip'] }], selected });
 	const host = {
 		selectedWorkspaceId: 'ws',
-		activeVariantAccountId: null,
 		resolvedCapabilities: {},
 		get selectedAccounts() {
 			return composer.selected;

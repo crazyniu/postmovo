@@ -1,5 +1,4 @@
 {
-  "All": ["common_all", "compose_all", "compose_all_channels"],
   "Channel": ["accounts_fediverse_channel", "common_channel"],
   "Color": ["image_editor_color", "video_editor_marker_color"],
   "Content": ["settings_instance_content", "workflows_utm_content"],
@@ -13,6 +12,7 @@
   "Name": ["media_sort_name", "settings_sso_dns_name"],
   "New mention": ["postmovo_notification_mention_title", "saved_mentions_new"],
   "None": ["chart_none", "common_none"],
+  "Now": ["postmovo_when_now", "preview_now"],
   "Off": [
     "notifications_email_frequency_off",
     "settings_configuration_disabled",

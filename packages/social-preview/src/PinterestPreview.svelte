@@ -36,7 +36,7 @@
     </div>
     {#if model.card?.domain}<span class="domain">{model.card.domain}</span>{/if}
     {#if model.title || editing()?.title}<h2 dir="auto">{#if editing()?.title && primary}{@render editing()!.title!(model.title ?? "", primary)}{:else}{model.title}{/if}</h2>{/if}
-    {#if editing()?.text && primary}{@render editing()!.text(primary)}{:else if primary?.text}<p dir="auto">{primary.text}</p>{/if}
+    {#if editing()?.text && primary}{@render editing()!.text!(primary)}{:else if primary?.text}<p dir="auto">{primary.text}</p>{/if}
     <div class="author">
       <PreviewAvatar identity={model.identity} size={32} />
       <strong>{model.identity.displayName || t().yourName}</strong>

@@ -12,14 +12,14 @@
 	import type { Attachment } from './attachment.ts';
 	import MediaStill from './media-still.svelte';
 	import UploadProgress from './upload-progress.svelte';
-	import type { VideoCover } from './video-cover.svelte.ts';
+	import type { CoverView } from './video-cover.svelte.ts';
 
 	interface Props {
 		media: ComposerMedia;
 		file: Attachment;
 		altTexts: ReadonlyMap<string, string>;
 		altTextMaxLength?: number;
-		cover?: VideoCover;
+		cover?: CoverView;
 		onPlay: (button: HTMLButtonElement) => void;
 		onRemove: () => void;
 	}
@@ -39,9 +39,9 @@
 			size ? formatSize(size, { maximumFractionDigits: 0 }) : ''
 		].filter(Boolean)
 	);
-	// 112 pixels high, as wide as the video, within reason.
+	// 96 pixels high, as wide as the video, within reason.
 	const width = $derived(
-		Math.round(112 * Math.min(1.78, Math.max(0.56, (facts?.width || 16) / (facts?.height || 9))))
+		Math.round(96 * Math.min(1.78, Math.max(0.56, (facts?.width || 16) / (facts?.height || 9))))
 	);
 	const editingAlt = $derived(Boolean(mediaId) && media.editingAltMediaId === mediaId);
 </script>
@@ -59,7 +59,7 @@
 	<div class="flex gap-3">
 		<button
 			type="button"
-			class="relative h-28 shrink-0 overflow-hidden rounded-lg bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+			class="relative h-24 shrink-0 overflow-hidden rounded-lg bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
 			style:width="{width}px"
 			aria-label={m.preview_video_play()}
 			onclick={(event) => onPlay(event.currentTarget)}
@@ -71,7 +71,7 @@
 				cover={cover?.current}
 				class="size-full object-cover"
 			/>
-			<PlayMark size={40} />
+			<PlayMark size={28} />
 		</button>
 		<div class="flex min-w-0 flex-1 flex-col justify-between">
 			<div class="flex items-start gap-2">
@@ -119,7 +119,6 @@
 	{#if editingAlt}
 		<div class="mt-3">
 			<GridAltEditor
-				variant="panel"
 				{mediaId}
 				value={altTexts.get(mediaId) ?? ''}
 				maxLength={altTextMaxLength}

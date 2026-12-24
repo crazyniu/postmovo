@@ -162,7 +162,7 @@
 			<button
 				{...props}
 				type="button"
-				class="flex size-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-50 md:size-7"
+				data-slot="content-tool"
 				aria-label={m.postmovo_emoji_insert()}
 				title={m.postmovo_emoji_insert()}
 				data-testid="composer-emoji"><Smile class="size-4" aria-hidden="true" /></button

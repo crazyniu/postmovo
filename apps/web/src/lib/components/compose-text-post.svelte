@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { Tip } from '@openpost/ui/components/tooltip';
 	import { formatWallClockTime } from '#lib/relative-time.ts';
-	import { readLocalStorage, writeLocalStorage } from '#lib/safe-storage.ts';
 	import {
 		accountMentionMinimumQueryLength,
 		joinPostText,
@@ -31,15 +30,9 @@
 		type LinkDraft,
 		type LinkChoice
 	} from './compose/links';
-	import { settingLabel } from '#lib/setting-label.ts';
 	import PreviewLinkEditor from './compose/preview-link-editor.svelte';
 	import PreviewPollEditor from './compose/preview-poll-editor.svelte';
-	import type {
-		PreviewCard,
-		PreviewMedia,
-		PreviewPoll,
-		PreviewSegment
-	} from '@openpost/social-preview';
+	import type { PreviewCard, PreviewSegment } from '@openpost/social-preview';
 	import { usesMarkdown, withoutMarks } from '@openpost/social-preview/markdown-marks';
 	import type { Snippet } from 'svelte';
 	import type { PreparedToolDraft } from '#lib/composer/tool-draft-storage.ts';
@@ -70,7 +63,7 @@
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { resolveAppPath } from '#lib/app-path.ts';
-	import { MediaQuery, SvelteMap, SvelteSet } from 'svelte/reactivity';
+	import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 	import { client, type SocialAccount, type Workspace } from '#lib/api/client.ts';
 	import {
 		loadCapabilityCatalog,
@@ -103,18 +96,11 @@
 	import { getOptionalUnsavedChanges } from '#lib/unsaved-changes.svelte.ts';
 	import { Button } from '@openpost/ui/components/button';
 	import { Input } from '@openpost/ui/components/input';
-	import ChannelPicker from '#lib/postmovo/composer/channel-picker.svelte';
-	// PostMovo fork: required details grouped per channel, raw option values in words.
-	import ComposerRequiredFields from '#lib/postmovo/composer/required-details.svelte';
 	import { postLanguages } from '#lib/postmovo/composer/post-languages.ts';
 	import { createChannelStanding } from '#lib/postmovo/channels/channel-standing.svelte.ts';
-	import ComposerConnectActions from '#lib/postmovo/composer/connect-actions.svelte';
-	import ComposerPublishActions from '#lib/postmovo/composer/delivery-actions.svelte';
 	// PostMovo fork: the Ideas button shows only where AI writing is set up.
 	import ComposerAIActionButton from '#lib/postmovo/composer/ai-action-button.svelte';
 	import ComposerDeliveryFeedback from './composer-delivery-feedback.svelte';
-	import ComposerDestinationTabs from './composer-destination-tabs.svelte';
-	import ComposerVariantToolbar from './composer-variant-toolbar.svelte';
 	// PostMovo fork: Buffer's snippets, inserted from the toolbar or added to new posts.
 	import SnippetsMenu from '#lib/postmovo/snippets/snippets-menu.svelte';
 	import EmojiPicker from '#lib/postmovo/emoji/emoji-picker.svelte';
@@ -128,32 +114,36 @@
 	import { showToast } from '#lib/toast.ts';
 	import { planLockedChannels } from '#lib/postmovo/billing/plan-standing.svelte.ts';
 	import ComposerTags from '#lib/postmovo/composer/composer-tags.svelte';
-	import ComposerTools from '#lib/postmovo/composer/composer-tools.svelte';
 	import { formatText } from '#lib/postmovo/format/unicode-format.ts';
 	import { overLimitHighlights } from '#lib/postmovo/format/over-limit.ts';
 	import { snippetsQueryOptions } from '#lib/postmovo/snippets/api.ts';
 	import { autoSnippetText } from '#lib/postmovo/snippets/auto-add.ts';
 	import ComposerCharCounter from './composer-char-counter.svelte';
 	import ComposerMediaGrid from './composer-media-grid.svelte';
-	import ComposerMediaActions from './composer-media-actions.svelte';
 	// PostMovo fork: media goes straight into the post; formats, problems and the
 	// cover show beside it.
 	import { COMPOSER_FILE_TYPES } from '#lib/composer/media-queue.ts';
 	import { fileDialogTypes } from '#lib/media-input.ts';
 	import { attachments } from '#lib/postmovo/composer/attachment.ts';
-	import { channelFormats } from '#lib/postmovo/composer/channel-formats.ts';
 	import CoverDialog from '#lib/postmovo/composer/cover-dialog.svelte';
-	import FormatRow from '#lib/postmovo/composer/format-row.svelte';
-	import MediaDropRow from '#lib/postmovo/composer/media-drop-row.svelte';
-	import MediaMenu from '#lib/postmovo/composer/media-menu.svelte';
 	import MediaProblems from '#lib/postmovo/composer/media-problems.svelte';
-	import UploadList from '#lib/postmovo/composer/upload-list.svelte';
 	import { mediaProblems } from '#lib/postmovo/composer/media-problems.ts';
 	import { VideoCover } from '#lib/postmovo/composer/video-cover.svelte.ts';
 	import { youtubeTitle } from '#lib/postmovo/composer/youtube-title.ts';
 	import SaveIndicator from './save-indicator.svelte';
-	import { DraftCheck, draftIssues } from './compose/preflight.svelte';
-	import ComposerValidationMenu from './composer-validation-menu.svelte';
+	import AccountStrip from '#lib/postmovo/composer/account-strip.svelte';
+	import ComposerMenu from '#lib/postmovo/composer/composer-menu.svelte';
+	import DestinationRow from '#lib/postmovo/composer/destination-row.svelte';
+	import MediaBar from '#lib/postmovo/composer/media-bar.svelte';
+	import { mediaMisfit } from '#lib/postmovo/composer/media-fit.ts';
+	import PreviewPane from '#lib/postmovo/composer/preview-pane.svelte';
+	import ReusePanel from '#lib/postmovo/composer/reuse-panel.svelte';
+	import SubmitBar from '#lib/postmovo/composer/submit-bar.svelte';
+	import WhenToPost, { type PostTiming } from '#lib/postmovo/composer/when-to-post.svelte';
+	import ChoiceBar from '#lib/postmovo/kit/choice-bar.svelte';
+	import FormSection from '#lib/postmovo/kit/form-section.svelte';
+	import SwitchRow from '#lib/postmovo/kit/switch-row.svelte';
+	import type { Publication as StoredPost } from '#lib/postmovo/publish/queue.ts';
 	import InlineNotice from './inline-notice.svelte';
 	import DestinationNoticeList from './destination-notice-list.svelte';
 	import { destinationNotices, type DestinationNotice } from './compose/setting-rules';
@@ -170,7 +160,7 @@
 	} from '#lib/text-cards.ts';
 	import { getPlatformKey, socialAccountName } from '#lib/utils.ts';
 	import { CalendarDate, isEqualDay } from '@internationalized/date';
-	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
+	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { ui } from '#lib/stores/ui.svelte.ts';
 	import ReorderList from '#lib/components/reorder-list.svelte';
 	import { m } from '#lib/paraglide/messages.js';
@@ -182,17 +172,21 @@
 		hasAnyContent,
 		type VariantPost,
 		arraysEqual,
-		makeVariantRecord,
 		normalizeVariantRecord,
 		variantRecordEquals
 	} from './compose/draft-utils';
-	import { uniquePlatformLimits } from '#lib/platform-limits.ts';
+	import { platformTextLength, uniquePlatformLimits } from '#lib/platform-limits.ts';
 	import {
 		destinationAccountLabel as accountContextLabel,
 		destinationPlatformName,
 		readinessStateMessage
 	} from './account-presentation';
 	import { editorAccountIdAfterVariantLoad } from './compose/editor-target';
+	import {
+		activeRequiredDestinationFields,
+		requiredFieldIsMissing
+	} from './compose/required-destination-fields';
+	import DestinationSettings from './destination-settings.svelte';
 	import { isActionableAccountIssue } from './compose/account-attention';
 	import { accountNeedsSegmentCopy } from './compose/segment-overrides';
 	import {
@@ -230,9 +224,7 @@
 	} from './compose/publication-codec';
 	import { soundPreferences } from '#lib/stores/sound-preferences.svelte.ts';
 	import { celebrateSchedule } from '#lib/celebrate-schedule.ts';
-	import { requestDestructiveAction } from '#lib/destructive-action.ts';
 	import AppToast from './app-toast.svelte';
-	import AppSelect from './app-select.svelte';
 	import { toUserMessage, UserFacingError } from '#lib/errors.ts';
 	import { destinationMediaRequirement } from './compose/destination-media';
 	import DestructiveConfirmDialog from './destructive-confirm-dialog.svelte';
@@ -253,8 +245,6 @@
 		previewTextHighlighter,
 		utf8MentionsToPreviewRanges
 	} from '#lib/compose-preview.ts';
-	import ComposerPreview from '#lib/components/composer-preview.svelte';
-	import { openPreviewWindow, type PreviewWindowSession } from '#lib/preview-window.ts';
 	import { uploadMediaFile } from '#lib/media-upload-client.ts';
 	import { composerURLs, firstComposerURL } from './compose/composer-links';
 	import {
@@ -276,15 +266,11 @@
 	import { ComposerEditorHandoff } from './compose/editor-handoff.svelte';
 	import { ComposerCapabilityResolver } from './compose/capability-resolver.svelte';
 	import ComposerAIWorkspace from './compose/composer-ai-workspace.svelte';
-	import ComposerSettingsSheet from './compose/composer-settings-sheet.svelte';
 	import PublicationReviewControl from './publication-review-control.svelte';
 	import ApprovalBanner from '#lib/postmovo/composer/approval-banner.svelte';
 	import { createApprovalAvailability } from '#lib/postmovo/composer/approval.svelte.ts';
-	import * as Sheet from '@openpost/ui/components/sheet';
 	import WorkspaceSwitchDialog from './compose/workspace-switch-dialog.svelte';
-	import { ComposerDestinationAction } from './compose/destination-action.svelte';
 	import { followDelivery, withRetried } from './compose/delivery-follow';
-	import DestinationActionDialog from './compose/destination-action-dialog.svelte';
 	import { ComposerAIBuilder } from './compose/ai-builder.svelte';
 	import AIStrategySummary from './compose/ai-strategy-summary.svelte';
 	import type {
@@ -306,7 +292,7 @@
 		initialWorkspaceId?: string | null;
 		initialAccountIds?: string[];
 		initialMediaIds?: string[];
-		/** `createAnother` overrides the author's saved choice for this one post. */
+		/** With `createAnother` an empty post follows. */
 		onSuccess?: (createAnother?: boolean) => void;
 		onDeleted?: () => void | Promise<void>;
 		onDraftCreated?: (id: string) => void;
@@ -368,18 +354,6 @@
 		},
 		get pageURL() {
 			return place.url;
-		},
-		get settingsAccountId() {
-			return settingsAccountId;
-		},
-		set settingsAccountId(value) {
-			settingsAccountId = value;
-		},
-		get settingsDialogOpen() {
-			return settingsDialogOpen;
-		},
-		set settingsDialogOpen(value) {
-			settingsDialogOpen = value;
 		},
 		get textComposerMode() {
 			return textComposerMode;
@@ -556,26 +530,7 @@
 	let draftConflict = $state(false);
 	let conflictDialogOpen = $state(false);
 	let linkUrl = $state('');
-	/** A prompt opened from Prompts, shown above the editor until dismissed. */
-	let composerSettingsOpen = $state(false);
 	let pollEditorPostKey = $state<string | null>(null);
-	const sidePreviewStorageKey = 'openpost-composer-side-preview';
-	// The side preview is remembered per device; wide containers show it by default.
-	let sidePreviewVisible = $state(readLocalStorage(sidePreviewStorageKey) !== 'off');
-	const wideLayout = new MediaQuery('min-width: 1280px');
-
-	// Below the side preview's width the preview opens in a sheet instead of a separate window.
-	let compactPreviewOpen = $state(false);
-
-	// A channel's tab already shows the post in the network's look, so there the
-	// finished post appears at the side only on request.
-	let channelPreviewShown = $state(false);
-
-	function toggleSidePreview() {
-		sidePreviewVisible = !sidePreviewVisible;
-		writeLocalStorage(sidePreviewStorageKey, sidePreviewVisible ? 'on' : 'off');
-	}
-
 	let workspaces = $state.raw<Workspace[]>([]);
 	let selectedWorkspaceId = $state<string>('');
 	const compositionClaimedWorkspaceIDs = new SvelteSet<string>();
@@ -594,7 +549,6 @@
 	let workspaceSettingsError = $state('');
 	let workspaceChangeNotice = $state('');
 	let scheduleNotice = $state('');
-	let advancingStaleSchedule = false;
 	let workspaceSwitchState = $state.raw<ComposerWorkspaceSwitchState | null>(null);
 	let leaveEditorForWorkspaceID = '';
 	let accountLoadError = $state('');
@@ -624,9 +578,13 @@
 	let selectedDate = $state<CalendarDate | undefined>(undefined);
 	let selectedTime = $state<string | null>(null);
 	let suggestingSlot = $state(false);
-	let showScheduleDialog = $state(false);
 	let scheduleInputError = $state('');
-	let randomDelayOverride = $state<string>('default');
+	/** How the post leaves the composer, as its author chose it. */
+	let chosenTiming = $state<PostTiming>('');
+	const timing = $derived<PostTiming>(chosenTiming || (selectedDate ? 'schedule' : ''));
+	let schedulePickerOpen = $state(false);
+	/** The time zone the time is read in, when it is not the workspace's. */
+	let scheduleZone = $state('');
 
 	const ai = new ComposerAIBuilder(composer);
 	let toolDraftApplied = false;
@@ -645,11 +603,7 @@
 		void variants;
 		untrack(() => composerMedia.releaseStaleFits());
 	});
-	composerMedia.onSharedMediaEdit = () => {
-		sharedEdit = { ...sharedEdit, media: true };
-	};
 	const editorHandoff = new ComposerEditorHandoff(composer, composerMedia);
-	const destinationActions = new ComposerDestinationAction(composer);
 
 	let settingsByAccount = $state<Record<string, ComposerSettings>>({});
 	let captionMentionsByAccount = $state<
@@ -668,13 +622,6 @@
 	let fileInput = $state<HTMLInputElement | null>(null);
 	let filePostIndex = 0;
 	let validationIssues = $state<ValidationIssue[]>([]);
-	let settingsDialogOpen = $state(false);
-	let initialSetting = $state('');
-	$effect(() => {
-		if (!settingsDialogOpen) initialSetting = '';
-	});
-	let settingsAccountId = $state('');
-
 	const capabilityResolver = new ComposerCapabilityResolver(composer);
 	const videoCover = new VideoCover(composer, composerMedia);
 
@@ -698,11 +645,6 @@
 	let lastSavedSnapshot = $state('');
 	let lastSavedScheduleAt = $state('');
 	let appliedInitialContextKey = $state('');
-	const previewSessions = new SvelteMap<string, PreviewWindowSession>();
-	let pollCreationAccountID = $state<string | undefined>();
-	let previewPollEditingKeys = new SvelteSet<string>();
-	const randomDelayOptions = [0, 5, 10, 15, 30, 45, 60];
-	const desktopComposerControls = new MediaQuery('min-width: 768px');
 	const accountControlLoading = $derived(loadingWorkspaces || loadingAccounts);
 	const canConnectAccounts = $derived(
 		(!selectedWorkspaceId || workspaceCtx.currentWorkspace?.id === selectedWorkspaceId) &&
@@ -777,7 +719,7 @@
 		return session;
 	}
 
-	const scheduleTimezoneLabel = $derived(workspaceCtx.settings.timezone || 'UTC');
+	const scheduleTimezoneLabel = $derived(scheduleZone || workspaceCtx.settings.timezone || 'UTC');
 
 	const allTimeSlots = $derived.by(() => {
 		const start = workspaceCtx.settings.slot_start_hour;
@@ -792,8 +734,6 @@
 		}
 		return slots;
 	});
-
-	const timeSlots = $derived(selectedDate ? slotsForDate(selectedDate) : allTimeSlots);
 
 	function slotsForDate(date: CalendarDate): string[] {
 		const validSlots = allTimeSlots.filter((slot) =>
@@ -812,14 +752,8 @@
 	const hasContent = $derived(hasAnyContent(posts));
 	const hasPendingPasteMediaUploads = $derived(composerMedia.pasteMediaUploads.length > 0);
 	const canBuildPost = $derived(
-		!isThread &&
-			!activeVariantAccountId &&
-			!isSubmitting &&
-			!isSaving &&
-			!ai.buildingPost &&
-			!hasPendingPasteMediaUploads
+		!isThread && !isSubmitting && !isSaving && !ai.buildingPost && !hasPendingPasteMediaUploads
 	);
-	const totalChars = $derived(posts.reduce((sum, p) => sum + p.content.length, 0));
 	const textComposerMode = $derived<ComposerModeKey>(isThread ? 'thread' : 'post');
 	const autoSavesDraft = $derived(!isEditMode || initialPublication?.status === 'draft');
 	const savingEdits = $derived(isSaving && !autoSavesDraft);
@@ -874,76 +808,56 @@
 	// multi-image profile. Destination-specific limits are resolved and block
 	// validation/publishing without discarding the user's media selection.
 	const composerMediaLimit = MAX_COMPOSER_DRAFT_MEDIA;
-	const settingsAccount = $derived(
-		accounts.find((account) => account.id === settingsAccountId) ?? null
-	);
-	// PostMovo fork: the YouTube destination whose settings sit under the text:
-	// the open YouTube tab, or the only YouTube channel on All. Other fields stay
-	// in the settings dialog.
-	const inlineSettingsAccount = $derived.by(() => {
-		const youtube = (account: SocialAccount) => getPlatformKey(account.platform) === 'youtube';
-		if (activeVariantAccount) return youtube(activeVariantAccount) ? activeVariantAccount : null;
-		const channels = selectedAccounts.filter(youtube);
-		return channels.length === 1 ? channels[0] : null;
-	});
-	// YouTube resolves its fields once a video is attached; until then the
-	// required details above ask for one.
-	const inlineSettingsReady = $derived(
-		inlineSettingsAccount
-			? visibleSettings(inlineSettingsAccount).some((field) =>
-					inlineSettingsFields.includes(field.key)
-				)
-			: false
-	);
-	$effect(() => {
-		const account = inlineSettingsAccount;
-		if (account && inlineSettingsReady) {
-			untrack(() => void capabilityResolver.loadDestinationOptions(account));
-		}
-	});
-	const inlineSettingsFields = [
-		'title',
-		'category_id',
-		'privacy',
-		'license',
-		'playlist_id',
-		'tags',
-		'notify_subscribers',
-		'embeddable',
-		'self_declared_made_for_kids',
-		'contains_synthetic_media',
-		'first_comment'
-	];
-	const settingsDialogFields = $derived(
-		settingsAccount
-			? visibleSettings(settingsAccount).filter(
-					(field) =>
-						// A video's description is the text of its channel's tab.
-						field.key !== nativeDescriptionKey(settingsAccount) &&
-						(!activePost?.poll ||
-							activePost.poll.destinations[settingsAccount.id]?.mode === 'legacy' ||
-							!field.key.startsWith('poll_'))
-				)
-			: []
-	);
-	const settingsDialogValues = $derived(
-		settingsAccount ? dialogSettingsForAccount(settingsAccount) : {}
-	);
-	const settingsDialogMedia = $derived(mediaForSettingsDialog());
-	const settingsDialogMediaValues = $derived(
-		settingsAccount ? mediaSettingsForDialog(settingsAccount) : {}
-	);
-	// PostMovo fork: accounts whose link URL follows the post's link choice
-	// rather than a URL typed into an older publication's settings.
-	const linkedAccountIds = $derived(
-		new Set(
-			posts[0]
-				? selectedAccounts
-						.filter((account) => linkChoice(posts[0].link, account.id).mode !== 'legacy')
-						.map((account) => account.id)
-				: []
-		)
-	);
+	/** What most YouTube videos need; the network's other fields wait below these. */
+	const firstSettings = new Map<string, readonly string[]>([
+		['instagram', ['collaborators', 'first_comment']],
+		[
+			'tiktok',
+			[
+				'content_posting_method',
+				'privacy_level',
+				'photo_title',
+				'comment',
+				'duet',
+				'stitch',
+				'commercial_content',
+				'brand_organic_toggle',
+				'brand_content_toggle',
+				'is_aigc',
+				'auto_add_music'
+			]
+		],
+		['linkedin', ['first_comment', 'visibility']],
+		['x', ['reply_settings', 'made_with_ai', 'paid_partnership']],
+		['threads', ['topic_tag', 'reply_control', 'spoiler', 'ghost_post']],
+		['mastodon', ['visibility', 'sensitive', 'spoiler_text']],
+		['bluesky', ['reply_gate', 'languages', 'self_labels']],
+		[
+			'youtube',
+			[
+				'title',
+				'category_id',
+				'privacy',
+				'license',
+				'playlist_id',
+				'tags',
+				'notify_subscribers',
+				'embeddable',
+				'self_declared_made_for_kids',
+				'contains_synthetic_media',
+				'first_comment'
+			]
+		]
+	]);
+	/** The fields of an account's row. A description is the post's text, a shared poll its own part. */
+	function settingsFieldsFor(account: SocialAccount): SettingDefinition[] {
+		const description = nativeDescriptionKey(account);
+		const ownPoll =
+			!activePost?.poll || activePost.poll.destinations[account.id]?.mode === 'legacy';
+		return visibleSettings(account).filter(
+			(field) => field.key !== description && (ownPoll || !field.key.startsWith('poll_'))
+		);
+	}
 	// PostMovo fork: a link format's URL comes from the post text unless the
 	// author chose another one, as delivery resolves it. Readiness checks the
 	// same value, so a link in the text never asks for the URL again.
@@ -975,38 +889,23 @@
 			'publish'
 		)
 	);
-	const activeAltTextMaxLength = $derived.by(() => {
-		const scopeAccounts = activeVariantAccount ? [activeVariantAccount] : selectedAccounts;
-		let tightest: number | undefined;
-		for (const account of scopeAccounts) {
+	/** The longest description the networks shown here take. */
+	function altTextLimit(accounts: readonly SocialAccount[]): number | undefined {
+		const limits = accounts.flatMap((account) => {
 			const field = visibleSettings(account).find((item) => item.key === 'alt_text');
-			const limit = field?.constraints?.max_length;
-			if (limit !== undefined && limit > 0) {
-				tightest = tightest === undefined ? limit : Math.min(tightest, limit);
-			}
-		}
-		return tightest;
-	});
-	const editorMediaAltTexts = $derived.by(() => {
+			return field?.constraints?.max_length || [];
+		});
+		return limits.length ? Math.min(...limits) : undefined;
+	}
+	function altTextsFor(accountId: string | null): Map<string, string> {
+		if (!accountId) return composerMedia.mediaAltTexts;
 		const values = new SvelteMap(composerMedia.mediaAltTexts);
-		if (activeVariantAccountId) {
-			for (const [mediaId, settings] of Object.entries(mediaSettingsByAccount)) {
-				const alt = parseComposerSettingOptionalString(settings[activeVariantAccountId]?.alt_text);
-				if (alt !== undefined) values.set(mediaId, alt);
-			}
+		for (const [mediaId, settings] of Object.entries(mediaSettingsByAccount)) {
+			const alt = parseComposerSettingOptionalString(settings[accountId]?.alt_text);
+			if (alt !== undefined) values.set(mediaId, alt);
 		}
 		return values;
-	});
-	const settingsDialogEmptyHint = $derived.by(() => {
-		if (!settingsAccount || settingsDialogFields.length || settingsDialogMedia.length) return '';
-		return capabilityResolver.capabilityReadinessCurrent &&
-			getPlatformKey(settingsAccount.platform) === 'youtube' &&
-			capabilityResolver.resolvedCapabilities[settingsAccount.id]?.issues?.some(
-				(issue) => issue.code === 'media_required'
-			)
-			? m.compose_settings_add_video_hint({ all: m.compose_all() })
-			: '';
-	});
+	}
 	const localBlockers = $derived(globalFormBlockers());
 	const validationDestinations = $derived(
 		selectedAccounts.map((account) => ({
@@ -1082,25 +981,6 @@
 	const firstGlobalError = $derived(
 		globalIssues.find((issue) => issue.severity === 'error') ?? null
 	);
-	const draftCheck = new DraftCheck(() =>
-		JSON.stringify([workspaceCtx.currentWorkspace?.id, getSaveSnapshot()])
-	);
-	const visibleGlobalIssues = $derived(
-		hasContent ? [...globalIssues, ...draftIssues(draftCheck.result, validationDestinations)] : []
-	);
-	function checkDraft() {
-		return draftCheck.run(async (signal) => {
-			const draft = publicationPayload(publicationId || `publication-draft:${posts[0].key}`);
-			const body = publicationId
-				? { draft, publication_id: publicationId, expected_revision: revision }
-				: { draft };
-			const { data } = await client.POST('/publications/preflight', {
-				signal,
-				body
-			});
-			return data;
-		});
-	}
 	const accountIssues = $derived.by(() =>
 		Object.fromEntries(
 			selectedAccounts
@@ -1149,116 +1029,136 @@
 
 	const immediate = $derived(deliveryState('publish_immediate'));
 	const scheduled = $derived(deliveryState('publish_scheduled'));
-	const canQuickSchedule = $derived(scheduled.enabled && selectedWorkspaceSettingsReady);
-	const publishDisabledReason = $derived.by(() => {
-		if (selectedAccounts.length === 0) return m.compose_publish_needs_destination();
-		if (!capabilityResolver.capabilityReadinessKnown) return m.common_loading();
-		if (immediate.reasons.length === 1) return immediate.reasons[0];
-		if (immediate.reasons.length > 1)
-			return m.compose_fix_issues_to_publish({ count: immediate.reasons.length });
-		return m.compose_publishing_issues();
-	});
-	const scheduleDisabledReason = $derived(
-		selectedAccounts.length === 0
-			? m.compose_schedule_needs_destination()
-			: scheduled.enabled
-				? m.common_loading()
-				: scheduled.reasons.length === 1
-					? scheduled.reasons[0]
-					: scheduled.reasons.length > 1
-						? m.compose_fix_issues_to_schedule({ count: scheduled.reasons.length })
-						: m.compose_publishing_issues()
-	);
 
-	const canSaveEditedPost = $derived(
-		hasContent &&
-			selectedAccountIds.length > 0 &&
-			(!(selectedDate && selectedTime) || scheduled.enabled)
-	);
-
-	const activeVariantAccount = $derived(
-		activeVariantAccountId ? (accounts.find((a) => a.id === activeVariantAccountId) ?? null) : null
-	);
-
-	// Networks that join a multi-post thread into one post, for the visible tab.
+	// Networks that join a multi-post thread into one post.
 	const joinedAccounts = $derived(
 		posts.length > 1
-			? (activeVariantAccount ? [activeVariantAccount] : selectedAccounts).filter(
+			? selectedAccounts.filter(
 					(account) =>
 						capabilityResolver.resolvedCapabilities[account.id]?.segment_strategy === 'join'
 				)
 			: []
 	);
-	const activeAccountIssues = $derived(
-		activeVariantAccount ? accountIssueMessages(activeVariantAccount) : []
-	);
-	// What the author last changed on All. The notice only covers that change.
-	let sharedEdit = $state({ text: false, media: false });
-	let keptSeparateAccountIds = $state.raw<string[]>([]);
-	// Destinations the author customized whose text or media differs from the change just made on All.
-	// Media fitted for a destination is derived from All, not customized.
-	const skippedCustomAccounts = $derived(
-		activeVariantAccountId || (!sharedEdit.text && !sharedEdit.media)
-			? []
-			: selectedAccounts.filter(
-					(account) =>
-						!keptSeparateAccountIds.includes(account.id) &&
-						variants.has(account.id) &&
-						skippedFields(account.id).length > 0
-				)
-	);
-	const skippedCustomMessage = $derived.by(() => {
-		const accounts = new Intl.ListFormat(getLocaleTag(), {
-			style: 'long',
-			type: 'conjunction'
-		}).format(skippedCustomAccounts.map(accountContextLabel));
-		const fields = new Set(skippedCustomAccounts.flatMap((account) => skippedFields(account.id)));
-		if (fields.has('content') && fields.has('media'))
-			return m.compose_custom_not_applied_both({ accounts });
-		return fields.has('media')
-			? m.compose_custom_not_applied_media({ accounts })
-			: m.compose_custom_not_applied_text({ accounts });
+	/** Why an account cannot take the files of the post, in any of its forms. */
+	const misfits = $derived.by((): Record<string, string> => {
+		const shared = posts.flatMap((post) => mimesOf(post.mediaIds, uploadsFor(post, null)));
+		return Object.fromEntries(
+			accounts.flatMap((account) => {
+				const mimes = ownFiles(account.id)
+					? posts.flatMap((post) =>
+							mimesOf(getVariantMediaIds(account.id, post.key) ?? [], uploadsFor(post, account.id))
+						)
+					: shared;
+				const reason = mediaMisfit(getPlatformKey(account.platform), capabilities, mimes);
+				return reason ? [[account.id, reason]] : [];
+			})
+		);
 	});
-	// The side preview follows the open account tab; on All the author picks the network.
-	let sidePreviewAccountId = $state('');
-	const sidePreviewAccount = $derived(
-		activeVariantAccount ??
-			selectedAccounts.find((account) => account.id === sidePreviewAccountId) ??
+	function mimesOf(mediaIds: readonly string[], uploads: readonly { file: File }[]): string[] {
+		return [
+			...mediaIds.map((id) => composerMedia.mediaMimeTypes.get(id) ?? ''),
+			...uploads.map(({ file }) => file.type)
+		].filter(Boolean);
+	}
+	/** The files still on their way to the post, or to one account's own files. */
+	function uploadsFor(post: PostItem, accountId: string | null) {
+		return composerMedia.pasteMediaUploadsForTarget({
+			workspaceId: selectedWorkspaceId,
+			postKey: post.key,
+			variantAccountId: accountId
+		});
+	}
+
+	// The accounts whose rows are open, and the one the preview shows.
+	const openRows = new SvelteSet<string>();
+	let previewAccountId = $state('');
+	const previewAccount = $derived(
+		selectedAccounts.find((account) => account.id === previewAccountId) ??
 			selectedAccounts[0] ??
 			null
 	);
-	const activeVariantIsUnsynced = $derived(
-		activeVariantAccountId ? variants.has(activeVariantAccountId) : false
-	);
-	const editorTextIsYouTubeDescription = $derived(
-		activeVariantAccount
-			? getPlatformKey(activeVariantAccount.platform) === 'youtube'
-			: sharedTextIsYouTubeDescription
-	);
-
-	const editorTargetAccounts = $derived.by(() => {
-		if (activeVariantAccountId) return activeVariantAccount ? [activeVariantAccount] : [];
-		return selectedAccounts.filter((account) => !variants.has(account.id));
-	});
-	const editorPlatformLimits = $derived(
-		uniquePlatformLimits(editorTargetAccounts, capabilityResolver.resolvedCapabilities)
-	);
-
-	const effectiveRandomDelayMinutes = $derived.by(() => {
-		if (randomDelayOverride === 'default') return workspaceCtx.settings.random_delay_minutes;
-		const value = Number(randomDelayOverride);
-		return Number.isFinite(value)
-			? Math.max(0, Math.round(value))
-			: workspaceCtx.settings.random_delay_minutes;
-	});
-	const randomDelaySelectOptions = $derived.by(() => {
-		const options = new SvelteSet(randomDelayOptions);
-		const selected = Number(randomDelayOverride);
-		if (randomDelayOverride !== 'default' && Number.isFinite(selected)) {
-			options.add(selected);
+	function openRow(account: SocialAccount) {
+		openRows.add(account.id);
+		previewAccountId = account.id;
+		void capabilityResolver.loadSettings(account);
+	}
+	function toggleRow(account: SocialAccount) {
+		if (openRows.has(account.id)) openRows.delete(account.id);
+		else openRow(account);
+	}
+	// A row opens by itself once, when the network first asks for something.
+	const asked = new Set<string>();
+	$effect(() => {
+		for (const account of selectedAccounts) {
+			if (asked.has(account.id) || !missingSetting(account)) continue;
+			asked.add(account.id);
+			untrack(() => openRow(account));
 		}
-		return Array.from(options).sort((a, b) => a - b);
 	});
+	function missingSetting(account: SocialAccount): boolean {
+		return activeRequiredDestinationFields(
+			[account.id],
+			capabilityResolver.resolvedCapabilities,
+			requiredValuesByAccount
+		).some((field) =>
+			requiredFieldIsMissing(field.setting, requiredValuesByAccount[account.id] ?? {})
+		);
+	}
+	/** Files, text and descriptions go where the author is working: the post, or one account. */
+	function workOn(accountId: string | null) {
+		if (activeVariantAccountId !== accountId) activeVariantAccountId = accountId;
+	}
+	function enter(postIndex: number, account: SocialAccount | null) {
+		if (activePostIndex !== postIndex) activePostIndex = postIndex;
+		workOn(account?.id ?? null);
+	}
+	// Files dropped beside every field go to the post itself.
+	function dragOverWindow(event: DragEvent) {
+		if (!event.defaultPrevented) workOn(null);
+		composerMedia.handleDragOver(event);
+	}
+	function dropOnWindow(event: DragEvent) {
+		if (!event.defaultPrevented) workOn(null);
+		composerMedia.handleDrop(event);
+	}
+	/** Opens an account's row for one post of the thread. */
+	function openDestination(accountId: string, postIndex: number): SocialAccount | undefined {
+		activePostIndex = postIndex;
+		const account = selectedAccounts.find((item) => item.id === accountId);
+		if (account) openRow(account);
+		return account;
+	}
+	/** Files an AI draft asked for that are still missing. */
+	const openRequirements = $derived(
+		Object.entries(ai.aiAttachmentRequirements).filter(
+			([accountId, requirement]) =>
+				selectedAccountIds.includes(accountId) &&
+				!posts.some((post) =>
+					(getVariantMediaIds(accountId, post.key) ?? post.mediaIds).some((id) =>
+						composerMedia.mediaMimeTypes.get(id)?.startsWith(`${requirement.kind}/`)
+					)
+				)
+		)
+	);
+	/** What the networks say about the files without refusing the post; the rest stands in the rows. */
+	const fileWarnings = $derived(
+		posts
+			.flatMap((post) =>
+				mediaProblems(
+					selectedAccounts.filter((account) => !misfits[account.id]),
+					openIssues,
+					post.key
+				)
+			)
+			.filter((problem) => !problem.blocking)
+	);
+	const sharedLimits = $derived(
+		uniquePlatformLimits(
+			selectedAccounts.filter((account) => !nativeHasCustomText(account)),
+			capabilityResolver.resolvedCapabilities
+		)
+	);
+	const effectiveRandomDelayMinutes = $derived(workspaceCtx.settings.random_delay_minutes);
 
 	function applyInitialScheduleDate(dateParam: string | null, timeParam: string | null) {
 		const date = parseScheduleDateParam(dateParam);
@@ -1433,7 +1333,6 @@
 			aiAttachmentRequirements: ai.aiAttachmentRequirements,
 			scheduledDate: selectedDate?.toString() ?? null,
 			selectedTime,
-			randomDelayOverride,
 			selectedWorkspaceId
 		});
 	}
@@ -1522,26 +1421,16 @@
 		});
 	}
 
-	function mediaForSettingsDialog(): Array<{ id: string; label: string; mimeType: string }> {
+	function mediaForSettings(account: SocialAccount) {
 		const mediaIDs = activePost
-			? settingsAccount
-				? (getVariantMediaIds(settingsAccount.id, activePost.key) ?? activePost.mediaIds)
-				: getEditorMediaIdsForPost(activePost)
+			? (getVariantMediaIds(account.id, activePost.key) ?? activePost.mediaIds)
 			: [];
 		return mediaIDs.map((id, index) => ({
 			id,
 			label: `${m.compose_uploaded_media()} ${index + 1}`,
-			mimeType: composerMedia.mediaMimeTypes.get(id) ?? 'application/octet-stream'
+			mimeType: composerMedia.mediaMimeTypes.get(id) ?? 'application/octet-stream',
+			values: { ...(mediaSettingsByAccount[id]?.[account.id] ?? {}) }
 		}));
-	}
-
-	function mediaSettingsForDialog(account: SocialAccount): Record<string, ComposerSettings> {
-		return Object.fromEntries(
-			settingsDialogMedia.map((item) => [
-				item.id,
-				{ ...(mediaSettingsByAccount[item.id]?.[account.id] ?? {}) }
-			])
-		);
 	}
 
 	function pollProjection(post: PostItem, account: SocialAccount, tracked = true) {
@@ -1820,28 +1709,6 @@
 		selectedAccounts.filter((account) => cardRequestForAccount(account))
 	);
 
-	function openAccountPreview(account: SocialAccount) {
-		previewSessions.get(account.id)?.close();
-		const session = openPreviewWindow(account.id, previewForAccount(account));
-		if (!session) {
-			error = m.preview_open_failed();
-			return;
-		}
-		previewSessions.set(account.id, session);
-	}
-
-	$effect(() => {
-		for (const [accountId, session] of previewSessions) {
-			const account = accounts.find((candidate) => candidate.id === accountId);
-			if (!account || !selectedAccountIds.includes(accountId)) {
-				session.close();
-				previewSessions.delete(accountId);
-				continue;
-			}
-			session.update(previewForAccount(account));
-		}
-	});
-
 	function updateAccountSetting(account: SocialAccount, key: string, value: ProviderSettingValue) {
 		const caption = captionMentionsByAccount[account.id];
 		if (caption?.field === key && caption.body !== String(value ?? '')) {
@@ -1956,9 +1823,8 @@
 		capabilityResolver.scheduleCapabilityResolve();
 	}
 
-	async function uploadDestinationSettingFile(setting: SettingDefinition, file: File) {
-		const account = settingsAccount;
-		if (!account || !selectedWorkspaceId) {
+	async function uploadSettingFile(account: SocialAccount, setting: SettingDefinition, file: File) {
+		if (!selectedWorkspaceId) {
 			throw new UserFacingError(m.compose_please_select_workspace());
 		}
 		const uploaded = await uploadMediaFile({ workspaceId: selectedWorkspaceId, file });
@@ -2172,8 +2038,6 @@
 		return -1;
 	}
 
-	let pendingTextFocus = $state<{ accountId: string; key: string }>();
-
 	function focusIssueTarget(target: HTMLElement | null) {
 		target?.scrollIntoView({
 			block: 'center',
@@ -2182,66 +2046,35 @@
 		target?.focus({ preventScroll: true });
 	}
 
-	// A destination preview loads asynchronously. Its editor can mount after the tab switch.
-	function focusMountedText(node: HTMLElement, key: string) {
-		const request = pendingTextFocus;
-		if (!request || request.key !== key || request.accountId !== activeVariantAccountId) return;
-		void tick().then(() => {
-			if (!node.isConnected || pendingTextFocus !== request) return;
-			pendingTextFocus = undefined;
-			focusIssueTarget(node.querySelector<HTMLElement>('[role="textbox"]'));
-		});
-	}
-
+	/** Opens what an issue is about and puts the cursor there. */
 	async function focusComposerIssue(issue: ComposerIssue) {
-		pendingTextFocus = undefined;
-		if (issue.mediaId) composerMedia.previewMediaOpen = true;
-
 		const postIndex = composerIssuePostIndex(issue);
 		if (postIndex >= 0) activePostIndex = postIndex;
-
-		const account = issue.accountId
-			? selectedAccounts.find((candidate) => candidate.id === issue.accountId)
-			: null;
-		const destinationSetting =
-			account && issue.field
-				? visibleSettings(account).find((setting) => setting.key === issue.field)
-				: null;
-		const targetsTextField = ['body', 'description', 'source_text', 'text'].includes(
-			issue.field ?? ''
-		);
-		if (account && destinationSetting) {
-			initialSetting = destinationSetting.key;
-			activeVariantAccountId = account.id;
-			capabilityResolver.openDestinationSettings(account);
-		} else if (account && targetsTextField && postIndex >= 0) {
-			activeVariantAccountId =
-				issue.field === 'text' || variants.has(account.id) ? account.id : null;
-			if (activeVariantAccountId) {
-				pendingTextFocus = { accountId: account.id, key: posts[postIndex].key };
-				return;
-			}
-		} else if (account) {
-			activeVariantAccountId = account.id;
-		}
-
+		const account = selectedAccounts.find((candidate) => candidate.id === issue.accountId);
+		if (account) openRow(account);
 		await tick();
-		let target: HTMLElement | null = null;
-		if (destinationSetting) {
-			// The lazy settings dialog owns focus once its fields mount.
-			return;
-		} else if (account && issue.field === 'media' && !issue.mediaId) {
-			target = document.getElementById('composer-variant-add-media');
-		} else if (issue.mediaId) {
-			target = document.querySelector<HTMLElement>(
-				`${composerMedia.previewMediaOpen && activeVariantAccountId ? '[data-testid="composer-media-editor"] ' : ''}[data-composer-media-id="${CSS.escape(issue.mediaId)}"]`
-			);
-		} else if (postIndex >= 0) {
-			target = document.getElementById(`post-textarea-${postIndex}`);
-		} else if (account) {
-			target = document.getElementById(`composer-destination-${account.id}`);
-		}
-		focusIssueTarget(target);
+		const row = account
+			? composerContentElement?.querySelector<HTMLElement>(
+					`[data-account-id="${CSS.escape(account.id)}"]`
+				)
+			: null;
+		const find = (selector: string, within = row) =>
+			within?.querySelector<HTMLElement>(selector) ?? null;
+		const file = issue.mediaId && `[data-composer-media-id="${CSS.escape(issue.mediaId)}"]`;
+		const text = ['body', 'description', 'source_text', 'text'].includes(issue.field ?? '');
+		focusIssueTarget(
+			(issue.field &&
+				find(
+					`[data-setting="${CSS.escape(issue.field)}"] :is(input, textarea, button, [tabindex])`
+				)) ||
+				(file && (find(file) ?? find(file, composerContentElement))) ||
+				(issue.field === 'media' &&
+					(find('[data-slot="media-bar-button"]') ??
+						find('[data-slot="media-bar-button"]', composerContentElement))) ||
+				(text && find('[role="textbox"]')) ||
+				(row && !text ? find('button') : null) ||
+				document.getElementById(`post-textarea-${Math.max(0, postIndex)}`)
+		);
 	}
 
 	function firstValidationIssue(): ComposerIssue | null {
@@ -2356,11 +2189,6 @@
 		return variant.mediaIds;
 	}
 
-	function getVariantPayloadForSave(): Record<string, Record<string, VariantPost>> {
-		return Object.fromEntries(
-			Array.from(variants.entries()).map(([accountId, values]) => [accountId, values])
-		);
-	}
 	function getEditorContentForPost(post: PostItem): string {
 		if (!activeVariantAccountId) return post.content;
 		return getVariantContent(activeVariantAccountId, post.key) ?? post.content;
@@ -2419,15 +2247,18 @@
 			posts = posts.map((item, index) =>
 				index === postIndex ? { ...item, mediaIds: next } : item
 			);
-			sharedEdit = { ...sharedEdit, media: true };
 		}
 		scheduleAutoSave();
 		capabilityResolver.scheduleCapabilityResolve();
 	}
 
-	function chooseFiles(postIndex: number) {
+	function chooseFiles(postIndex: number, kind: 'image' | 'video') {
+		if (!fileInput) return;
 		filePostIndex = postIndex;
-		fileInput?.click();
+		fileInput.accept = fileDialogTypes(
+			COMPOSER_FILE_TYPES.filter((type) => type.startsWith(`${kind}/`))
+		);
+		fileInput.click();
 	}
 
 	function openMediaPicker(postIndex: number) {
@@ -2484,7 +2315,8 @@
 		validationIssues = [];
 		selectedDate = undefined;
 		selectedTime = null;
-		randomDelayOverride = 'default';
+		chosenTiming = '';
+		scheduleZone = '';
 		if (workspaces.length > 0) {
 			selectedWorkspaceId = workspaceCtx.currentWorkspace?.id ?? workspaces[0].id;
 			await ensureComposerWorkspace(selectedWorkspaceId);
@@ -2739,8 +2571,6 @@
 		ai.dispose();
 		capabilityResolver.dispose();
 		composerMedia.dispose();
-		for (const session of previewSessions.values()) session.close();
-		previewSessions.clear();
 		unsubscribeComposerSession?.();
 	});
 
@@ -3023,9 +2853,9 @@
 		showDeleteConfirm = false;
 		selectedDate = undefined;
 		selectedTime = null;
-		showScheduleDialog = false;
 		scheduleInputError = '';
-		randomDelayOverride = 'default';
+		chosenTiming = '';
+		scheduleZone = '';
 		posts = [makeEmptyPost()];
 		activePostIndex = 0;
 		composerMedia.clearMetadata();
@@ -3035,8 +2865,8 @@
 		segmentSettingsByPost = {};
 		mediaSettingsByAccount = {};
 		validationIssues = [];
-		settingsDialogOpen = false;
-		settingsAccountId = '';
+		openRows.clear();
+		asked.clear();
 		capabilityResolver.resetForWorkspaceChange();
 		selectedWorkspaceId = value;
 		accounts = [];
@@ -3105,20 +2935,6 @@
 	function mediaRequirement(account: SocialAccount) {
 		return destinationMediaRequirement(getPlatformKey(account.platform), capabilities);
 	}
-	const mediaRequirementMessages = {
-		video: m.compose_needs_video,
-		media: m.compose_needs_media
-	};
-	const accountConstraints = $derived.by((): Record<string, string> => {
-		if (hasPendingPasteMediaUploads || posts.some((post) => post.mediaIds.length > 0)) return {};
-		return Object.fromEntries(
-			accounts.flatMap((account) => {
-				const requirement = mediaRequirement(account);
-				if (!requirement) return [];
-				return [[account.id, mediaRequirementMessages[requirement]()]];
-			})
-		);
-	});
 
 	// The automatic default set leaves out destinations that need media until the post has some.
 	let pruneAutomaticSelection = false;
@@ -3216,14 +3032,20 @@
 		return issue.targetLabel ? `${issue.targetLabel}: ${issue.message}` : issue.message;
 	}
 
+	/** "Instagram Reel" stands under Instagram already, so it reads "Reel" there. */
+	function formatName(account: SocialAccount, label: string): string {
+		const network = `${destinationPlatformName(account)} `;
+		if (!label.startsWith(network)) return label;
+		const name = label.slice(network.length);
+		return name.charAt(0).toLocaleUpperCase() + name.slice(1);
+	}
+
 	function destinationFormatOptions(account: SocialAccount) {
 		const resolved = capabilityResolver.resolvedCapabilities[account.id];
 		const current = requestedOutputProfiles[account.id] || resolved?.output_profile || '';
 		const options = (resolved?.available_formats ?? []).map((format) => ({
 			value: format.output_profile,
-			label: format.compatible
-				? format.label
-				: m.compose_format_needs_changes({ format: format.label })
+			label: formatName(account, format.label)
 		}));
 		if (current && !options.some((option) => option.value === current)) {
 			options.unshift({ value: current, label: current });
@@ -3312,9 +3134,6 @@
 			const { workspace_id: _workspaceID, ...canonicalDraft } = canonical;
 			const publication: PublicationDraft = { ...canonicalDraft };
 			if (proposedSchedule) publication.scheduled_at = proposedSchedule;
-			if (proposedSchedule && randomDelayOverride !== 'default') {
-				publication.random_delay_minutes = effectiveRandomDelayMinutes;
-			}
 			const session = await sessionFor(workspaceId, startingPublicationId);
 			if (options.saveAsCopy) session.reset();
 			session.edit(publication);
@@ -3583,7 +3402,8 @@
 			activeVariantAccountId = null;
 			selectedDate = undefined;
 			selectedTime = null;
-			randomDelayOverride = 'default';
+			chosenTiming = '';
+			scheduleZone = '';
 			showDeleteConfirm = false;
 			unsavedChanges?.clear(unsavedChangesKey);
 			await onDeleted?.();
@@ -3603,10 +3423,6 @@
 		}
 	}
 
-	function requestDraftDelete(event: MouseEvent) {
-		void requestDestructiveAction(event, () => (showDeleteConfirm = true), deleteDraft);
-	}
-
 	let composerContentElement: HTMLDivElement | null = $state(null);
 
 	// Mod+Enter adds a post to the thread; Mod+Shift+Enter runs the primary action.
@@ -3619,19 +3435,12 @@
 		event.preventDefault();
 		event.stopPropagation();
 		if (!event.shiftKey) {
-			if (!activeVariantAccountId && !isSubmitting) addPost();
+			if (!isSubmitting) addPost();
 			return;
 		}
 		if (isSubmitting || savingEdits) return;
-		if (!autoSavesDraft) {
-			if (canSaveEditedPost) void saveEditedPost();
-		} else if (connectsFirst) {
-			if (canConnectAccounts) void openConnectDialog();
-		} else if (canQuickSchedule) {
-			void quickSchedule();
-		} else {
-			focusFirstBlocker();
-		}
+		if (submission.enabled) void submission.run();
+		else focusFirstBlocker();
 	}
 
 	function focusFirstBlocker() {
@@ -3795,9 +3604,7 @@
 				return;
 			}
 			if (!isSchedulableInstant(scheduledAt, effectiveRandomDelayMinutes)) {
-				// Moving to the next slot changes the time on the button; scheduling
-				// waits for another press so the post never goes out at an unseen time.
-				if (!(await advanceStaleSchedule())) error = scheduleTooSoonMessage();
+				error = scheduleTooSoonMessage();
 				return;
 			}
 		}
@@ -4131,51 +3938,6 @@
 		}
 	}
 
-	function activateVariantTab(accountId: string | null) {
-		activeVariantAccountId = accountId;
-		composerMedia.previewMediaOpen = false;
-		previewPollEditingKeys.clear();
-	}
-
-	function unsyncAccount(accountId: string) {
-		if (!variants.has(accountId)) {
-			variants = new Map([...variants, [accountId, makeVariantRecord(posts)]]);
-		}
-		activeVariantAccountId = accountId;
-		scheduleAutoSave();
-	}
-
-	function editAccountVersion(accountId: string) {
-		if (variants.has(accountId)) {
-			activateVariantTab(accountId);
-			return;
-		}
-		unsyncAccount(accountId);
-	}
-
-	function detachSharedContent(accountId: string) {
-		const record = normalizeVariantRecord(variants.get(accountId), posts);
-		for (const post of posts) {
-			const variant = record[post.key];
-			variant.content = getVariantContent(accountId, post.key) ?? post.content;
-			variant.mediaIds = [...(getVariantMediaIds(accountId, post.key) ?? post.mediaIds)];
-			variant.contentInherited = false;
-			variant.mediaInherited = false;
-			composerMedia.snapshotAccountMediaAltTexts(accountId, variant.mediaIds);
-		}
-		variants = new SvelteMap(variants).set(accountId, record);
-		scheduleAutoSave();
-	}
-
-	function restoreSharedContent(account: SocialAccount) {
-		const key = nativeDescriptionKey(account);
-		if (key) {
-			captionMentionsByAccount = { ...captionMentionsByAccount, [account.id]: null };
-			updateAccountSetting(account, key, '');
-		}
-		resyncAccount(account.id);
-	}
-
 	function resyncAccount(accountId: string) {
 		composerMedia.resetAccountMediaAltTexts(accountId);
 		if (!variants.has(accountId)) return;
@@ -4195,43 +3957,54 @@
 		);
 	}
 
-	function skippedFields(accountId: string): ('content' | 'media')[] {
-		const fields: ('content' | 'media')[] = [];
-		if (sharedEdit.text && variantFieldDiffers(accountId, 'content')) fields.push('content');
-		if (sharedEdit.media && variantFieldDiffers(accountId, 'media')) fields.push('media');
-		return fields;
+	/** Files chosen for this account alone. A picture made smaller for it is still the post's. */
+	function ownFiles(accountId: string): boolean {
+		return posts.some(
+			(post) =>
+				getVariantMediaIds(accountId, post.key) !== null &&
+				!composerMedia.isFitDerived(accountId, post.key)
+		);
 	}
-
-	function variantFieldDiffers(accountId: string, field: 'content' | 'media'): boolean {
-		return posts.some((post) => {
-			if (field === 'content') {
-				const content = getVariantContent(accountId, post.key);
-				return content !== null && content.trim() !== post.content.trim();
-			}
-			if (composerMedia.isFitDerived(accountId, post.key)) return false;
-			const mediaIds = getVariantMediaIds(accountId, post.key);
-			return mediaIds !== null && mediaIds.join('\n') !== post.mediaIds.join('\n');
-		});
-	}
-
-	function applySharedToCustomVariants() {
-		for (const account of skippedCustomAccounts) {
-			for (const field of skippedFields(account.id)) resetNativeField(account, field);
-		}
-		sharedEdit = { text: false, media: false };
+	function setOwnFiles(account: SocialAccount, on: boolean) {
+		if (on) {
+			posts.forEach((post, index) => {
+				const files = getVariantMediaIds(account.id, post.key) ?? post.mediaIds;
+				composerMedia.keepFit(account.id, post.key);
+				composerMedia.setVariantMediaIds(account.id, index, [...files]);
+			});
+		} else resetVariantField(account.id, 'media');
+		validationIssues = [];
 		scheduleAutoSave();
+		capabilityResolver.scheduleCapabilityResolve();
 	}
-
-	function keepCustomVariantsSeparate() {
-		keptSeparateAccountIds = [
-			...keptSeparateAccountIds,
-			...skippedCustomAccounts.map((account) => account.id)
-		];
-		sharedEdit = { text: false, media: false };
+	// What an account said before it went back to the post's text, for as long as
+	// the composer is open.
+	const setAside = new Map<string, Map<string, PostTextValue>>();
+	function setOwnText(account: SocialAccount, on: boolean) {
+		const joined = joinedDescriptionKey(account);
+		const sources = joined ? posts.slice(0, 1) : posts;
+		if (!on) {
+			setAside.set(
+				account.id,
+				new Map(sources.map((post) => [post.key, editorValue(post, account)]))
+			);
+			resetOwnText(account);
+			return;
+		}
+		const before = setAside.get(account.id);
+		for (const post of sources) {
+			const value = before?.get(post.key) ?? editorValue(post, account);
+			accountTextChanged(post, posts.indexOf(post), value, account);
+		}
 	}
-
-	function variantHasMediaOverride(accountId: string): boolean {
-		return Object.values(variants.get(accountId) ?? {}).some((variant) => !variant.mediaInherited);
+	function resetOwnText(account: SocialAccount) {
+		const key = nativeDescriptionKey(account);
+		if (key && nativeHasCaptionOverride(account)) {
+			captionMentionsByAccount = { ...captionMentionsByAccount, [account.id]: null };
+			updateAccountSetting(account, key, '');
+		}
+		if (variantHasContentOverride(account.id)) resetVariantField(account.id, 'content');
+		capabilityResolver.scheduleCapabilityResolve();
 	}
 
 	function resetVariantField(accountId: string, field: 'content' | 'media') {
@@ -4268,16 +4041,6 @@
 		scheduleAutoSave();
 	}
 
-	function openScheduleDialog() {
-		if (!selectedWorkspaceSettingsReady) {
-			error = m.compose_load_workspace_settings_failed();
-			workspaceSettingsError = error;
-			return;
-		}
-		scheduleInputError = '';
-		showScheduleDialog = true;
-	}
-
 	async function fillNextSlot(showComposerError = false): Promise<boolean> {
 		if (!selectedWorkspaceId) return false;
 		if (!selectedWorkspaceSettingsReady) {
@@ -4287,6 +4050,8 @@
 		}
 		const requestSequence = ++nextSlotRequestSequence;
 		const workspaceId = selectedWorkspaceId;
+		// The queue lives in the workspace's time zone.
+		scheduleZone = '';
 		const timeZone = scheduleTimezoneLabel;
 		suggestingSlot = true;
 		try {
@@ -4346,72 +4111,157 @@
 		return false;
 	}
 
-	async function suggestNextSlot() {
-		await fillNextSlot(false);
-	}
-
-	function selectedScheduleIsReachable(): boolean {
-		const scheduledAt = getScheduledAt();
-		return !scheduledAt || isSchedulableInstant(scheduledAt, effectiveRandomDelayMinutes);
-	}
-
 	function scheduleTooSoonMessage(): string {
 		return effectiveRandomDelayMinutes > 0
 			? m.compose_schedule_too_soon_for_delay({ minutes: effectiveRandomDelayMinutes })
 			: m.compose_schedule_future();
 	}
 
-	// A draft's selected time goes stale while the composer stays open. Once the
-	// random delay could run it before now, the server refuses it, so move it to
-	// the next open slot and say so. Scheduled posts keep their time.
-	async function advanceStaleSchedule(): Promise<boolean> {
-		if (advancingStaleSchedule || !autoSavesDraft || !selectedDate || !selectedTime) return false;
-		// PostMovo fork: opening a post that awaits approval changes nothing on it, or the
-		// request would end. Approving it gives it a new time.
-		if (reviewState === 'pending') return false;
-		if (!selectedWorkspaceSettingsReady || selectedScheduleIsReachable()) return false;
-		advancingStaleSchedule = true;
-		const missed = formatScheduledDisplay();
-		try {
-			if (!(await fillNextSlot(false))) return false;
-			scheduleNotice = m.compose_schedule_moved_to_next_slot({
-				missed,
-				schedule: formatScheduledDisplay()
-			});
-			return selectedScheduleIsReachable();
-		} finally {
-			advancingStaleSchedule = false;
-		}
-	}
-
+	let clock = $state(Date.now());
 	$effect(() => {
-		if (!autoSavesDraft || !selectedDate || !selectedTime || !selectedWorkspaceSettingsReady) {
-			return;
-		}
-		void effectiveRandomDelayMinutes;
-		const check = () =>
-			untrack(() => {
-				if (!isSubmitting && !isSaving && !suggestingSlot) void advanceStaleSchedule();
-			});
-		const checkWhenVisible = () => {
-			if (document.visibilityState === 'visible') check();
-		};
-		check();
-		const timer = setInterval(check, 30_000);
-		document.addEventListener('visibilitychange', checkWhenVisible);
-		return () => {
-			clearInterval(timer);
-			document.removeEventListener('visibilitychange', checkWhenVisible);
-		};
+		const timer = setInterval(() => (clock = Date.now()), 30_000);
+		return () => clearInterval(timer);
+	});
+	/** Why the post cannot go out at the chosen time. */
+	const scheduleProblem = $derived.by(() => {
+		void clock;
+		if (timing !== 'schedule' || !selectedDate || !selectedTime) return '';
+		const instant = getScheduledAt();
+		if (!instant) return m.compose_invalid_timezone_time();
+		return isSchedulableInstant(instant, effectiveRandomDelayMinutes)
+			? ''
+			: scheduleTooSoonMessage();
 	});
 
-	async function quickSchedule() {
-		if (!selectedDate || !selectedTime) {
-			if (!(await fillNextSlot(true))) return;
+	// A time put aside by "Now" or "Queue" comes back with "Schedule".
+	let timeAside: { date: CalendarDate; time: string | null } | undefined;
+	function chooseTiming(next: Exclude<PostTiming, ''>) {
+		const timed = next === 'schedule' || next === 'draft';
+		if (timed && !selectedDate && timeAside) {
+			selectedDate = timeAside.date;
+			selectedTime = timeAside.time;
 		}
-		showScheduleDialog = false;
-		await publish(false);
+		if (!timed) {
+			if (selectedDate) timeAside = { date: selectedDate, time: selectedTime };
+			selectedDate = undefined;
+			selectedTime = null;
+		}
+		chosenTiming = next;
+		scheduleInputError = '';
+		error = '';
+		scheduleAutoSave();
 	}
+	function chooseDate(date: CalendarDate | undefined, time: string | null) {
+		selectedDate = date;
+		selectedTime = time;
+		scheduleInputError = '';
+		scheduleAutoSave();
+	}
+
+	function chooseTimeZone(timeZone: string) {
+		scheduleZone = timeZone === workspaceCtx.settings.timezone ? '' : timeZone;
+		scheduleInputError = '';
+		scheduleAutoSave();
+	}
+
+	async function saveAsDraft() {
+		if (!autoSavesDraft) {
+			await (lastSavedScheduleAt ? moveToDrafts() : saveEditedPost());
+			return;
+		}
+		clearAutoSaveTimer();
+		if (!(await saveDraft())) return;
+		showToast(m.common_draft_saved(), 'success');
+		onSuccess?.();
+	}
+	async function sendToQueue() {
+		if (!(await fillNextSlot(true))) return;
+		if (autoSavesDraft) await publish(false);
+		else await saveEditedPost();
+	}
+
+	interface Submission {
+		label: string;
+		enabled: boolean;
+		reasons?: readonly string[];
+		run: () => void | Promise<void>;
+	}
+	const waits = (label: string): Submission => ({ label, enabled: false, run: () => undefined });
+	/** What the button at the foot does, for the way the author chose. */
+	const submission = $derived.by((): Submission => {
+		if (timing === 'draft')
+			return {
+				label: m.common_save_draft(),
+				enabled: hasContent && !hasPendingPasteMediaUploads,
+				run: saveAsDraft
+			};
+		if (withoutChannel)
+			return {
+				label: m.postmovo_sidebar_connect_channel(),
+				enabled: canConnectAccounts,
+				run: openConnectDialog
+			};
+		if (!timing) return waits(m.postmovo_submit_choose_when());
+		const count = selectedAccounts.length;
+		if (!count) return waits(m.postmovo_submit_choose_accounts());
+		if (timing === 'schedule' && !(selectedDate && selectedTime))
+			return {
+				label: m.postmovo_submit_pick_time(),
+				enabled: true,
+				run: () => {
+					schedulePickerOpen = true;
+				}
+			};
+		if (approvalFirst && autoSavesDraft)
+			return {
+				label: m.review_send(),
+				enabled: hasContent,
+				run: openClientReview
+			};
+		const outlet = timing === 'now' ? immediate : scheduled;
+		const checks = {
+			enabled:
+				hasContent &&
+				outlet.enabled &&
+				!scheduleProblem &&
+				(timing === 'now' || selectedWorkspaceSettingsReady),
+			reasons: hasContent ? outlet.reasons : []
+		};
+		if (timing === 'now')
+			return {
+				...checks,
+				label:
+					count === 1
+						? m.postmovo_submit_now_one()
+						: m.postmovo_submit_now_many({ count: String(count) }),
+				run: () => publish(true)
+			};
+		if (timing === 'queue')
+			return {
+				...checks,
+				label:
+					count === 1
+						? m.postmovo_submit_queue_one()
+						: m.postmovo_submit_queue_many({ count: String(count) }),
+				run: sendToQueue
+			};
+		if (!autoSavesDraft)
+			return { ...checks, label: m.common_save_changes(), run: () => void saveEditedPost() };
+		return {
+			...checks,
+			label:
+				count === 1
+					? m.postmovo_submit_schedule_one()
+					: m.postmovo_submit_schedule_many({ count: String(count) }),
+			run: () => publish(false)
+		};
+	});
+	const timingStatus = $derived.by(() => {
+		if (timing === 'now') return m.postmovo_when_goes_now();
+		if (timing === 'queue') return m.postmovo_when_next_queue();
+		if (timing === 'draft') return m.postmovo_when_saved_draft();
+		return selectedDate ? formatScheduledDisplay() : m.postmovo_when_none();
+	});
 
 	function formatScheduledDisplay(): string {
 		if (!selectedDate) return m.compose_schedule();
@@ -4458,27 +4308,18 @@
 		() => $auth.user?.id
 	);
 	const approvalFirst = $derived(approval.comesFirst && reviewState !== 'approved');
-	// PostMovo fork: an unsaved post may have nothing to set.
-	const hasPostSettings = $derived(Boolean(onOpenVersionHistory || onCopyAsDraft));
-	// PostMovo fork: without a channel the footer leads to connecting one, and
-	// the bar above the text has nothing to choose from.
-	const connectsFirst = $derived(withoutChannel && autoSavesDraft);
-	const controlsHidden = $derived(resultShown || connectsFirst);
-
-	// The next free queue slot, shown on the primary action before anyone presses it.
-	// A failed read keeps the generic label; pressing the primary reports the failure.
+	// The next free slot of the queue, named before anyone chooses it.
 	const queueSlotQuery = createQuery(() => ({
 		...nextPostingSlotQueryOptions(schedulingQueryAPI, selectedWorkspaceId),
 		// The open slot changes as time passes, so the label follows it.
 		refetchInterval: 60_000,
 		enabled:
-			!isEditMode &&
 			Boolean(selectedWorkspaceId) &&
 			workspaceCtx.settingsReady &&
 			workspaceCtx.currentWorkspace?.id === selectedWorkspaceId
 	}));
 	const queueSlotLabel = $derived.by(() => {
-		const slot = isEditMode ? '' : (queueSlotQuery.data?.slot_time ?? '');
+		const slot = queueSlotQuery.data?.slot_time ?? '';
 		if (!slot) return '';
 		const [datePart, timePart = ''] = slot.split('T');
 		const [year, month, day] = datePart.split('-').map(Number);
@@ -4554,31 +4395,17 @@
 	function nativeHasCustomText(account: SocialAccount): boolean {
 		return variantHasContentOverride(account.id) || nativeHasCaptionOverride(account);
 	}
-	function nativeEditableText(post: PostItem): string {
-		if (activeVariantAccount && posts.indexOf(post) === 0) {
-			const key = nativeDescriptionKey(activeVariantAccount);
-			const value = key
-				? parseComposerSettingOptionalString(settingsByAccount[activeVariantAccount.id]?.[key])
-				: undefined;
-			if (value !== undefined && (value || captionMentionsByAccount[activeVariantAccount.id]))
-				return value;
-		}
-		if (activeVariantAccount && joinedDescriptionKey(activeVariantAccount))
-			return authoredJoinedBody(activeVariantAccount);
-		return getEditorContentForPost(post);
-	}
-	function resetNativeField(account: SocialAccount, field: 'content' | 'media') {
-		if (field === 'content') {
+	/** What an account says: its own words, or the post's while it has none. */
+	function accountText(post: PostItem, account: SocialAccount): string {
+		if (posts.indexOf(post) === 0) {
 			const key = nativeDescriptionKey(account);
-			const hasCaptionOverride = nativeHasCaptionOverride(account);
-			const resetCaptionOnly = Boolean(joinedDescriptionKey(account) && hasCaptionOverride);
-			if (key && hasCaptionOverride) {
-				captionMentionsByAccount = { ...captionMentionsByAccount, [account.id]: null };
-				updateAccountSetting(account, key, '');
-			}
-			if (resetCaptionOnly) return;
+			const value = key
+				? parseComposerSettingOptionalString(settingsByAccount[account.id]?.[key])
+				: undefined;
+			if (value !== undefined && (value || captionMentionsByAccount[account.id])) return value;
 		}
-		resetVariantField(account.id, field);
+		if (joinedDescriptionKey(account)) return authoredJoinedBody(account);
+		return getVariantContent(account.id, post.key) ?? post.content;
 	}
 
 	function initialLinkDraft(post: PostItem): LinkDraft {
@@ -4632,48 +4459,6 @@
 			settingsForAccount(account)
 		);
 	}
-	function previewSourcePosts(segment: PreviewSegment): PostItem[] {
-		if (activeVariantAccount && joinedDescriptionKey(activeVariantAccount))
-			return posts.slice(0, 1);
-		if (
-			activeVariantAccount &&
-			posts.length > 1 &&
-			capabilityResolver.resolvedCapabilities[activeVariantAccount.id]?.segment_strategy === 'join'
-		)
-			return posts;
-		const post = posts.find((item) => item.key === segment.id);
-		return post ? [post] : [];
-	}
-	function handleNativeTextChange(
-		post: PostItem,
-		index: number,
-		value: string,
-		mentions?: MentionMetadata
-	) {
-		if (!activeVariantAccountId) return;
-		const id = activeVariantAccountId;
-		if (!post.link && accountTextURL(value))
-			posts = posts.map((item) =>
-				item.key === post.key ? { ...item, link: initialLinkDraft(post) } : item
-			);
-		const account = activeVariantAccount;
-		if (account && joinedDescriptionKey(account)) {
-			// A native caption replaces the delivered description, not authored source text.
-			const field = joinedDescriptionKey(account)!;
-			captionMentionsByAccount = {
-				...captionMentionsByAccount,
-				[id]: { field, body: value, mentions: mentions ?? { version: 1, spans: [] } }
-			};
-			updateAccountSetting(account, field, value);
-			return;
-		}
-		if (account) {
-			const key = nativeDescriptionKey(account);
-			if (key) updateAccountSetting(account, key, value);
-		}
-		unsyncAccount(id);
-		handleVariantChange(id, index, value, mentions);
-	}
 	function pollDestinationFor(post: PostItem, account: SocialAccount) {
 		return {
 			id: account.id,
@@ -4709,18 +4494,18 @@
 		scheduleAutoSave();
 		capabilityResolver.scheduleCapabilityResolve();
 	}
-	function customizePollText(post: PostItem, account: SocialAccount, index: number) {
-		activeVariantAccountId = account.id;
-		activePostIndex = index;
-		unsyncAccount(account.id);
-		if (post.poll?.destinations[account.id]?.mode === 'text') {
-			const body = pollProjection(post, account, false).body;
-			handleVariantChange(account.id, index, body);
-			updateSharedPoll(post, {
-				...post.poll,
-				destinations: { ...post.poll.destinations, [account.id]: { mode: 'omit' } }
-			});
+	function customizePollText(post: PostItem, account: SocialAccount) {
+		openRow(account);
+		if (post.poll?.destinations[account.id]?.mode !== 'text') {
+			setOwnText(account, true);
+			return;
 		}
+		const body = pollProjection(post, account, false).body;
+		accountTextChanged(post, posts.indexOf(post), { body }, account);
+		updateSharedPoll(post, {
+			...post.poll,
+			destinations: { ...post.poll.destinations, [account.id]: { mode: 'omit' } }
+		});
 	}
 
 	function setPostContent(index: number, value: string, mentions?: MentionMetadata) {
@@ -4745,16 +4530,6 @@
 		if (index === 0) linkUrl = firstComposerURL(value);
 		ai.postBuilderError = '';
 		scheduleAutoSave();
-	}
-
-	function setEditorContent(index: number, value: string, mentions?: MentionMetadata) {
-		if (value.trim()) void startFirstComposition('text');
-		if (activeVariantAccountId && activeVariantIsUnsynced) {
-			handleVariantChange(activeVariantAccountId, index, value, mentions);
-			return;
-		}
-		if (!activeVariantAccountId) sharedEdit = { ...sharedEdit, text: true };
-		setPostContent(index, value, mentions);
 	}
 
 	function destinationSettingsForAccount(account: SocialAccount): ComposerSettings {
@@ -4819,26 +4594,86 @@
 		}
 		return { body, mentions: metadata ? validTextMentions(body, metadata.spans) : undefined };
 	}
-	function editorValue(post: PostItem, native = false): PostTextValue {
-		const body = native ? nativeEditableText(post) : getEditorContentForPost(post);
-		return accountEditorValue(post, activeVariantAccount, body, native);
+	function editorValue(post: PostItem, account: SocialAccount | null): PostTextValue {
+		return account
+			? accountEditorValue(post, account, accountText(post, account), true)
+			: accountEditorValue(post, null, post.content, false);
 	}
-	function editorChanged(post: PostItem, index: number, value: PostTextValue, native = false) {
-		const metadata: MentionMetadata | undefined =
-			value.mentions === undefined ? undefined : { version: 1, spans: value.mentions };
-		if (native && activeVariantAccount) {
-			if (nativeDescriptionKey(activeVariantAccount)) {
-				handleNativeTextChange(post, index, value.body, metadata);
-				return;
-			}
-			if (!activeVariantIsUnsynced) unsyncAccount(activeVariantAccount.id);
+	function sharedTextChanged(index: number, value: PostTextValue) {
+		if (value.body.trim()) void startFirstComposition('text');
+		setPostContent(index, value.body, mentionsOf(value));
+	}
+	function mentionsOf(value: PostTextValue): MentionMetadata | undefined {
+		return value.mentions === undefined ? undefined : { version: 1, spans: value.mentions };
+	}
+	function accountTextChanged(
+		post: PostItem,
+		index: number,
+		value: PostTextValue,
+		account: SocialAccount
+	) {
+		if (!post.link && accountTextURL(value.body))
+			posts = posts.map((item) =>
+				item.key === post.key ? { ...item, link: initialLinkDraft(post) } : item
+			);
+		const joined = joinedDescriptionKey(account);
+		if (joined) {
+			// A native caption replaces the delivered description, not authored source text.
+			captionMentionsByAccount = {
+				...captionMentionsByAccount,
+				[account.id]: {
+					field: joined,
+					body: value.body,
+					mentions: mentionsOf(value) ?? { version: 1, spans: [] }
+				}
+			};
+			updateAccountSetting(account, joined, value.body);
+			return;
 		}
-		setEditorContent(index, value.body, metadata);
+		const description = nativeDescriptionKey(account);
+		if (description) updateAccountSetting(account, description, value.body);
+		handleVariantChange(account.id, index, value.body, mentionsOf(value));
+	}
+	/** How much of a network's text limit an account's longest part uses. */
+	function textUsage(account: SocialAccount): { count: number; limit: number } | undefined {
+		const [limit] = uniquePlatformLimits([account], capabilityResolver.resolvedCapabilities);
+		if (!limit) return undefined;
+		const texts =
+			capabilityResolver.resolvedCapabilities[account.id]?.segment_strategy === 'join'
+				? [outgoingJoinedBody(account)]
+				: posts.map((post) => destinationPostText(post, account).body);
+		if (nativeHasCaptionOverride(account) && posts[0]) texts[0] = accountText(posts[0], account);
+		return {
+			count: Math.max(...texts.map((text) => platformTextLength(limit.key, text))),
+			limit: limit.limit
+		};
+	}
+	/** The name a network gives the form the post takes there, such as "Reel". */
+	function formatLabel(account: SocialAccount): string {
+		const options = destinationFormatOptions(account);
+		const current = formatValue(account);
+		return options.length > 1
+			? (options.find((option) => option.value === current)?.label ?? '')
+			: '';
+	}
+	function formatValue(account: SocialAccount): string {
+		return (
+			requestedOutputProfiles[account.id] ||
+			capabilityResolver.resolvedCapabilities[account.id]?.output_profile ||
+			''
+		);
+	}
+	function rowIssues(account: SocialAccount): string[] {
+		// Files the network cannot take at all are the one thing to solve first.
+		const misfit = misfits[account.id];
+		return misfit ? [misfit] : (accountIssues[account.id] ?? []);
 	}
 	// PostMovo fork: a new post starts with the workspace's auto-added snippet,
 	// once, unless it already has text (a restored or prepared draft).
 	const snippets = createQuery(() => snippetsQueryOptions(selectedWorkspaceId));
-	const postEditors: Record<number, ReturnType<typeof PostEditor> | undefined> = $state({});
+	const postEditors: Record<string, ReturnType<typeof PostEditor> | undefined> = $state({});
+	const editorKey = (post: PostItem, account: SocialAccount | null) =>
+		`${account?.id ?? ''}/${post.key}`;
 	let autoSnippetPending = untrack(() => !initialPublication && !initialToolDraft);
 	$effect(() => {
 		if (!autoSnippetPending || !snippets.isSuccess || publicationId) return;
@@ -4847,79 +4682,77 @@
 		if (!text || hasContent || posts.length !== 1) return;
 		posts = [{ ...posts[0], content: text }];
 	});
-	// Inserts at the post's cursor. The emoji picker stays open, so it keeps focus.
-	function insertIntoPost(index: number, text: string, focus = true) {
-		const editor = postEditors[index];
+	// Inserts at the text's cursor. The emoji picker stays open, so it keeps focus.
+	function insertInto(key: string, text: string, focus = true) {
+		const editor = postEditors[key];
 		if (!editor) return;
 		editor.insertText(text);
 		if (focus) editor.focus();
 	}
-	// PostMovo fork: Buffer's Tools panel takes the side panel's place; Tools
-	// and Preview sit in the frame's title bar.
-	let toolsOpen = $state(false);
-	function toggleTools() {
-		toolsOpen = !toolsOpen;
-		if (toolsOpen) compactPreviewOpen = false;
-	}
-	function togglePreviewPanel() {
-		if (toolsOpen) {
-			toolsOpen = false;
-			if (wideLayout.current && sidePreviewShown) return;
-		}
-		if (!wideLayout.current) compactPreviewOpen = true;
-		else if (activeVariantAccount) channelPreviewShown = !channelPreviewShown;
-		else toggleSidePreview();
-	}
-	const sidePreviewShown = $derived(
-		activeVariantAccount ? channelPreviewShown : sidePreviewVisible
-	);
-	const previewPanelShown = $derived(
-		!toolsOpen && (wideLayout.current ? sidePreviewShown : compactPreviewOpen)
-	);
-	// A template or snippet goes where the cursor is; an account's own version
-	// has no shared editor, so there it is added to the end of the post.
-	function insertFromTools(text: string) {
-		const index = activePostIndex;
-		if (postEditors[index]) {
-			insertIntoPost(index, text);
+	// An earlier post or a template joins what is written, so nothing is lost. A
+	// thread keeps its parts when the composer is still empty.
+	let reuseOpen = $state(false);
+	async function reusePost(post: StoredPost) {
+		reuseOpen = false;
+		workOn(null);
+		const parts = [...(post.segments ?? [])]
+			.sort((left, right) => left.position - right.position)
+			.map((segment) => ({
+				...makeEmptyPost(),
+				content: segment.body,
+				mentions: readMentionMetadata(segment.body, segment.settings?.mentions),
+				mediaIds: (segment.media ?? []).map((media) => media.id)
+			}));
+		if (!parts.length)
+			parts.push({
+				...makeEmptyPost(),
+				content: post.source_text ?? '',
+				mentions: undefined,
+				mediaIds: (post.media ?? []).map((media) => media.id)
+			});
+		const mediaIds = parts.flatMap((part) => part.mediaIds);
+		if (mediaIds.length) await composerMedia.hydrateMediaMetadata(selectedWorkspaceId, mediaIds);
+		if (!hasContent) {
+			posts = parts;
+			variants = normalizeVariantsMap(variants, posts);
+			activePostIndex = 0;
+			linkUrl = firstComposerURL(parts[0].content);
+			void startFirstComposition(mediaIds.length ? 'media' : 'text');
+			scheduleAutoSave();
+			capabilityResolver.scheduleCapabilityResolve();
 			return;
 		}
-		const post = posts[index];
-		if (!post) return;
-		const content = post.content.trim() ? `${post.content}\n\n${text}` : text;
-		posts = posts.map((entry, at) => (at === index ? { ...entry, content } : entry));
+		reuseText(parts.map((part) => part.content.trim()).join('\n\n'));
+		const post_ = posts[activePostIndex];
+		if (post_ && mediaIds.length)
+			setEditorMediaIds(activePostIndex, mergeMediaIds(post_.mediaIds, mediaIds));
+	}
+	function reuseText(text: string) {
+		reuseOpen = false;
+		workOn(null);
+		const content = posts[activePostIndex]?.content.trim() ?? '';
+		sharedTextChanged(activePostIndex, { body: content ? `${content}\n\n${text}` : text });
 	}
 	$effect(() =>
 		resultShown
 			? undefined
 			: composerHeader.fill({ leading: composerHeaderLeading, actions: composerHeaderActions })
 	);
-	const mentionMinimumQueryLength = $derived(
-		activeVariantAccount
-			? accountMentionMinimumQueryLength(
-					activeVariantAccount.platform,
-					activeVariantAccount.account_kind
-				)
-			: 0
-	);
+	function mentionMinimum(account: SocialAccount | null): number {
+		return account ? accountMentionMinimumQueryLength(account.platform, account.account_kind) : 0;
+	}
 	function mentionLookup(
-		native = false
+		account: SocialAccount | null
 	): ((query: string, signal: AbortSignal) => Promise<MentionCandidate[]>) | undefined {
-		const account = activeVariantAccount;
 		const workspaceId = selectedWorkspaceId;
 		if (!account) return (query, signal) => searchSavedMentions(workspaceId, query, signal);
 		if (
 			!supportsAccountMentionLookup(account.platform, account.account_kind) ||
-			(native && nativeDescriptionKey(account))
+			nativeDescriptionKey(account)
 		)
 			return undefined;
-
-		const minimumQueryLength = accountMentionMinimumQueryLength(
-			account.platform,
-			account.account_kind
-		);
 		return (query, signal) =>
-			lookupComposerMentions(workspaceId, account.id, query, signal, minimumQueryLength);
+			lookupComposerMentions(workspaceId, account.id, query, signal, mentionMinimum(account));
 	}
 	function createSavedMention(query: string, complete: (candidate: MentionCandidate) => void) {
 		mentionDialog = {
@@ -4992,15 +4825,13 @@
 		}
 	});
 	/** Whose text the open editor changes: one account's own version, or the shared text. */
-	function linkScope(post: PostItem): string | null {
-		return activeVariantAccountId && getVariantContent(activeVariantAccountId, post.key) !== null
-			? activeVariantAccountId
-			: null;
+	function linkScope(post: PostItem, account: SocialAccount | null): string | null {
+		return account && getVariantContent(account.id, post.key) !== null ? account.id : null;
 	}
-	function trackedHighlights(post: PostItem, text: string) {
+	function trackedHighlights(post: PostItem, text: string, account: SocialAccount | null) {
 		if (!post.trackedLinks) return [];
-		const ids = activeVariantAccountId
-			? [activeVariantAccountId]
+		const ids = account
+			? [account.id]
 			: linkTracking.scopeAccounts(post.key, null).map((account) => account.id);
 		const starts = new Set(
 			ids.flatMap((id) => validTrackedLinks(text, post.trackedLinks, id).map((link) => link.start))
@@ -5021,8 +4852,8 @@
 	}
 	/** Counts what the longest destination sends, because a short URL changes the length. */
 	function countedText(post: PostItem): string {
-		const text = getEditorContentForPost(post);
-		if (activeVariantAccount || !post.trackedLinks) return text;
+		const text = post.content;
+		if (!post.trackedLinks) return text;
 		const outputs = linkTracking
 			.scopeAccounts(post.key, null)
 			.map((account) => outgoingBody(post, account));
@@ -5032,10 +4863,6 @@
 		);
 	}
 	const textShortening = new ComposerTextShortening(composer);
-
-	function setActivePost(index: number) {
-		activePostIndex = index;
-	}
 
 	async function startFirstComposition(signal: 'text' | 'media' | 'content_mode') {
 		const workspaceID = selectedWorkspaceId;
@@ -5060,16 +4887,6 @@
 		} finally {
 			compositionClaimPendingWorkspaceIDs.delete(workspaceID);
 		}
-	}
-
-	// PostMovo fork: "Create another" with Save draft keeps the composer open
-	// on an empty post, as it does after scheduling.
-	async function saveDraftAndStartNew() {
-		if (!(await saveDraft())) return;
-		resetAfterSuccessfulPublication();
-		onSuccess?.();
-		success = m.common_draft_saved();
-		scheduleUiTimeout(() => (success = ''), 3000);
 	}
 
 	function resetAfterSuccessfulPublication() {
@@ -5105,7 +4922,8 @@
 		ai.postBuilderError = '';
 		selectedDate = undefined;
 		selectedTime = null;
-		randomDelayOverride = 'default';
+		chosenTiming = '';
+		scheduleZone = '';
 	}
 </script>
 
@@ -5137,366 +4955,6 @@
 	{/await}
 {/if}
 
-{#snippet sharedPollControl(post: PostItem, i: number, presentation: 'summary' | 'dialog')}
-	<SharedPollEditor
-		{presentation}
-		creationAccountID={pollCreationAccountID}
-		value={post.poll}
-		body={post.content}
-		destinations={selectedAccounts.map((account) => ({
-			id: account.id,
-			label: accountContextLabel(account),
-			fields: visibleSettings(account),
-			body: getVariantContent(account.id, post.key) ?? post.content,
-			error: sharedPollError(post, account)
-		}))}
-		onChange={(poll) => updateSharedPoll(post, poll)}
-		activeDestinationId={activeVariantAccountId}
-		open={pollEditorPostKey === post.key}
-		onOpenChange={(open) => (pollEditorPostKey = open ? post.key : null)}
-		onOpenDestination={(id) => {
-			activeVariantAccountId = id;
-			activePostIndex = i;
-		}}
-		onLegacySettings={(id) => {
-			activePostIndex = i;
-			const account = selectedAccounts.find((item) => item.id === id);
-			if (account) capabilityResolver.openDestinationSettings(account);
-		}}
-		onCustomizeText={(id) => {
-			activeVariantAccountId = id;
-			activePostIndex = i;
-			unsyncAccount(id);
-			const account = selectedAccounts.find((item) => item.id === id);
-			if (account && post.poll?.destinations[id]?.mode === 'text') {
-				const text = pollProjection(post, account, false).body;
-				handleVariantChange(id, i, text);
-				updateSharedPoll(post, {
-					...post.poll,
-					destinations: { ...post.poll.destinations, [id]: { mode: 'omit' } }
-				});
-			}
-		}}
-	/>
-{/snippet}
-
-{#snippet nativePostMedia(
-	media: PreviewMedia,
-	display: Snippet,
-	segment: PreviewSegment | undefined
-)}
-	{@const sourceIndexes = posts.flatMap((post, index) =>
-		(capabilityResolver.resolvedCapabilities[activeVariantAccountId!]?.segment_strategy ===
-			'join' ||
-			post.key === (segment?.id ?? posts[0]?.key)) &&
-		getEditorMediaIdsForPost(post).includes(media.id)
-			? [index]
-			: []
-	)}
-	{#if sourceIndexes.length}
-		<div class="relative h-full w-full" tabindex="-1" data-composer-media-id={media.id}>
-			{@render display()}
-			<ComposerMediaActions
-				overlay
-				mediaId={media.id}
-				altTexts={editorMediaAltTexts}
-				altTextMaxLength={activeAltTextMaxLength}
-				captioningIds={composerMedia.captioningMediaIds}
-				failedCaptionIds={composerMedia.failedCaptionMediaIds}
-				editing={composerMedia.editingAltMediaId === media.id}
-				onRetryCaption={composerMedia.retryMediaAltText}
-				onRemove={() => {
-					for (const index of sourceIndexes) {
-						const ids = getEditorMediaIdsForPost(posts[index]);
-						composerMedia.removeMedia(index, ids.indexOf(media.id));
-					}
-				}}
-				onAltText={composerMedia.setMediaAltText}
-				onToggleAlt={() =>
-					(composerMedia.editingAltMediaId =
-						composerMedia.editingAltMediaId === media.id ? null : media.id)}
-				onDoneAlt={() => (composerMedia.editingAltMediaId = null)}
-			/>
-		</div>
-	{:else}
-		{@render display()}
-	{/if}
-{/snippet}
-
-{#snippet nativePostText(segment: PreviewSegment)}
-	{@const sourcePosts = previewSourcePosts(segment)}
-	{#each sourcePosts as post (post.key)}
-		{@const index = posts.findIndex((item) => item.key === post.key)}
-		<div
-			class="min-w-0"
-			{@attach (node) => focusMountedText(node, post.key)}
-			role="region"
-			aria-label={m.compose_drop_zone({ number: index + 1 })}
-			onfocusin={() => setActivePost(index)}
-			ondragover={(event) => composerMedia.handleDragOver(event, index)}
-			ondrop={(event) => composerMedia.handleDrop(event, index)}
-		>
-			{#key `${post.key}:${activeVariantAccountId ?? 'shared'}`}
-				<PostEditor
-					id="post-textarea-{index}"
-					label={editorTextIsYouTubeDescription ? m.common_description() : m.common_post_text()}
-					value={editorValue(post, true)}
-					onchange={(value) => editorChanged(post, index, value, true)}
-					lookup={mentionLookup(true)}
-					highlight={(text) => [
-						...(activeVariantAccount
-							? previewTextHighlighter(activeVariantAccount.platform)(text)
-							: []),
-						...trackedHighlights(post, text)
-					]}
-					minimumQueryLength={mentionMinimumQueryLength}
-					oncreate={activeVariantAccountId ? undefined : createSavedMention}
-					mentionScope={activeVariantAccount
-						? {
-								provider: activeVariantAccount.platform,
-								authority: activeVariantAccount.instance_url
-							}
-						: undefined}
-					onpaste={(event) => composerMedia.handlePaste(event, index)}
-					onpasted={({ start, end }) =>
-						void linkTracking.pasted(post.key, linkScope(post), start, end)}
-					onfocus={() => setActivePost(index)}
-					placeholder={m.compose_ai_idea_placeholder()}
-					disabled={isSubmitting || ai.buildingPost}
-					class="native-post-input w-full rounded-sm border-0 bg-transparent p-0 shadow-none outline-none"
-					style="min-height:44px; font:inherit; color:inherit; line-height:inherit;"
-				/>
-			{/key}
-			{#if !previewPollEditingKeys.has(post.key)}
-				{@const body = projectTrackedLinks(
-					{ body: nativeEditableText(post) },
-					post.trackedLinks,
-					activeVariantAccountId ?? ''
-				).body.trim()}
-				{@const output = (
-					sourcePosts.length === 1 ? segment.text : pollProjection(post, activeVariantAccount!).body
-				).trim()}
-				{#if output.startsWith(body) && output.trim() !== body}<p
-						class="mt-2 whitespace-pre-wrap"
-						dir="auto"
-					>
-						{output.slice(body.length).trim()}
-					</p>{/if}
-			{/if}
-		</div>
-	{/each}
-{/snippet}
-
-{#snippet nativePostTitle(title: string, segment: PreviewSegment)}
-	{@const fields = activeVariantAccount ? visibleSettings(activeVariantAccount) : []}
-	{@const definition = fields.find(
-		(field) =>
-			['title', 'video_title', 'pin_title', 'event_title'].includes(field.key) &&
-			!field.unavailable_reason
-	)}
-	{#if definition && activeVariantAccount}
-		<Input
-			aria-label={settingLabel(definition)}
-			value={String(settingsForAccount(activeVariantAccount)[definition.key] ?? '')}
-			placeholder={title || settingLabel(definition)}
-			maxlength={definition.constraints?.max_length}
-			disabled={isSubmitting || ai.buildingPost}
-			oninput={(event) =>
-				updateAccountSetting(activeVariantAccount!, definition.key, event.currentTarget.value)}
-			class="w-full border-transparent bg-transparent px-0 shadow-none"
-			style="font:inherit; color:inherit;"
-		/>
-	{:else}{title}{/if}
-{/snippet}
-
-{#snippet nativeLinkCard(card: PreviewCard, segment: PreviewSegment, display: Snippet)}
-	{@const post = posts.find((item) => item.key === segment.id) ?? posts[0]}
-	{#if post && activeVariantAccount}
-		<PreviewLinkEditor
-			disabled={isSubmitting || ai.buildingPost}
-			{card}
-			{display}
-			provider={getPlatformKey(activeVariantAccount.platform)}
-			fields={visibleSettings(activeVariantAccount, post)}
-			values={{
-				...settingsForAccount(activeVariantAccount),
-				...segmentSettingsByPost[post.key]?.[activeVariantAccount.id]
-			}}
-			choice={linkChoice(post.link, activeVariantAccount.id)}
-			postURL={accountTextURL(getVariantContent(activeVariantAccount.id, post.key) ?? post.content)}
-			onSave={(choice, changes) => savePreviewLink(post, activeVariantAccount!, choice, changes)}
-		/>
-	{/if}
-{/snippet}
-
-{#snippet nativePoll(preview: PreviewPoll, segment: PreviewSegment, display: Snippet)}
-	{@const post = posts.find((item) => item.key === segment.id) ?? posts[0]}
-	{@const index = posts.findIndex((item) => item.key === post?.key)}
-	{#if post && activeVariantAccount}
-		<PreviewPollEditor
-			value={post.poll}
-			{preview}
-			{display}
-			destination={pollDestinationFor(post, activeVariantAccount)}
-			settings={pollProjection(post, activeVariantAccount).settings}
-			disabled={isSubmitting || ai.buildingPost}
-			onChange={(poll) => updateSharedPoll(post, poll)}
-			onLegacyChange={(changes) => updatePreviewSettings(activeVariantAccount!, index, changes)}
-			onCustomizeText={() => customizePollText(post, activeVariantAccount!, index)}
-			onEditingChange={(editing) => {
-				if (editing) previewPollEditingKeys.add(post.key);
-				else previewPollEditingKeys.delete(post.key);
-			}}
-		/>
-	{/if}
-{/snippet}
-
-<!-- Controls shared by the phone and desktop composer toolbars. -->
-{#snippet composerHeaderLeading()}
-	{#if selectedWorkspaceId}
-		<ComposerTags workspaceId={selectedWorkspaceId} {publicationId} disabled={isSubmitting} />
-	{/if}
-{/snippet}
-
-{#snippet composerHeaderActions()}
-	<Button
-		variant={toolsOpen ? 'secondary' : 'ghost'}
-		size="sm"
-		class="h-11 gap-1.5 md:h-8"
-		aria-pressed={toolsOpen}
-		onclick={toggleTools}
-		data-testid="composer-tools-toggle"
-	>
-		<ThemeIcon role="sparkles" class="size-4" />
-		<span class="max-sm:sr-only">{m.common_tools()}</span>
-	</Button>
-	{#if desktopComposerControls.current && !withoutChannel && (wideLayout.current || sidePreviewAccount)}
-		<Button
-			variant={previewPanelShown ? 'secondary' : 'ghost'}
-			size="sm"
-			class="h-11 gap-1.5 md:h-8"
-			aria-pressed={previewPanelShown}
-			onclick={togglePreviewPanel}
-			data-testid="composer-side-preview-toggle"
-		>
-			<ThemeIcon role="eye" class="size-4" />
-			<span class="max-sm:sr-only">{m.compose_preview()}</span>
-		</Button>
-	{/if}
-{/snippet}
-
-{#snippet composerTools()}
-	<ComposerTools
-		workspaceId={selectedWorkspaceId}
-		{publicationId}
-		text={posts[activePostIndex]?.content ?? ''}
-		onInsert={insertFromTools}
-	/>
-{/snippet}
-
-{#snippet socialSetControl()}
-	{#if selectedWorkspaceId && accounts.length > 0}
-		<ChannelPicker
-			workspaceId={selectedWorkspaceId}
-			{accounts}
-			{selectedAccountIds}
-			{accountIssues}
-			{accountConstraints}
-			bind:selectedSetId={selectedSocialSetId}
-			disabled={savingEdits || isSubmitting}
-			autoApplyDefault={!initialPublication && !publicationId}
-			onApply={applySocialSet}
-			onToggle={(account) => toggleAccount(account.id)}
-			onSelectAll={selectAllAccounts}
-			onClearAll={clearAllAccounts}
-			onConnect={canConnectAccounts ? () => void openConnectDialog() : undefined}
-		/>
-	{/if}
-{/snippet}
-
-{#snippet saveIndicator()}
-	{#if autoSavesDraft}
-		<SaveIndicator
-			saving={isSaving}
-			saved={savedIndicatorVisible}
-			savingLabel={m.common_saving()}
-			savedLabel={m.image_editor_saved()}
-			testId="composer-save-indicator"
-		/>
-	{/if}
-{/snippet}
-
-{#snippet validationMenu()}
-	{#if accounts.length > 0}
-		<ComposerValidationMenu
-			issues={visibleGlobalIssues}
-			check={draftCheck}
-			onCheck={hasContent && selectedAccounts.length ? checkDraft : undefined}
-			onSelect={focusComposerIssue}
-			onShorten={textShortening.shortenFromIssue}
-			shorteningIssueId={textShortening.shorteningKey}
-		/>
-	{/if}
-{/snippet}
-
-{#snippet connectActions()}
-	<ComposerConnectActions
-		{saveIndicator}
-		canSave={hasContent || Boolean(publicationId)}
-		busy={isSubmitting || savingEdits || isDeleting}
-		onConnect={canConnectAccounts ? () => void openConnectDialog() : undefined}
-		onDelete={publicationId ? requestDraftDelete : undefined}
-	/>
-{/snippet}
-
-{#snippet deliveryActions(className?: string)}
-	{@const hasSchedule = selectedDate && selectedTime}
-	{@const scheduleLabel = autoSavesDraft || hasSchedule ? formatScheduledDisplay() : ''}
-	{@const queueLabel = queueSlotLabel
-		? m.compose_queue_at_slot({ schedule: queueSlotLabel })
-		: m.compose_queue_next_slot()}
-	{@const busy = isSubmitting || savingEdits || (autoSavesDraft && deliveryFeedback.length > 0)}
-	{#key autoSavesDraft}
-		<ComposerPublishActions
-			class={className}
-			queued={!hasSchedule}
-			when={hasSchedule ? scheduleLabel : queueSlotLabel}
-			{scheduleLabel}
-			{busy}
-			deleting={isDeleting}
-			canOpenSchedule={selectedWorkspaceSettingsReady}
-			canPublish={immediate.enabled}
-			{publishDisabledReason}
-			onSchedule={openScheduleDialog}
-			onPublish={() => publish(true)}
-			onSaveAndNew={() => void saveDraftAndStartNew()}
-			onRequestApproval={approval.canRequest ? openClientReview : undefined}
-			{approvalFirst}
-			onDelete={!autoSavesDraft || publicationId ? requestDraftDelete : undefined}
-			primary={autoSavesDraft
-				? {
-						kind: 'schedule',
-						label: hasSchedule
-							? m.compose_schedule_selected_time({ schedule: scheduleLabel })
-							: queueLabel,
-						busy: suggestingSlot,
-						enabled: canQuickSchedule,
-						disabledReason: scheduleDisabledReason,
-						blockedReasons: scheduled.reasons,
-						onBlocked: focusFirstBlocker,
-						onQuickSchedule: quickSchedule
-					}
-				: {
-						kind: 'edit',
-						saving: isSaving,
-						enabled: canSaveEditedPost,
-						onSave: () => saveEditedPost(),
-						onMoveToDrafts: lastSavedScheduleAt ? moveToDrafts : undefined
-					}}
-		/>
-	{/key}
-{/snippet}
-
 {#if ConnectDialog}
 	<ConnectDialog
 		bind:open={connectDialogOpen}
@@ -5510,9 +4968,9 @@
 		textShortening.handleShortenUndoShortcut(event);
 		handleComposerShortcut(event);
 	}}
-	ondragover={resultShown ? undefined : (event) => composerMedia.handleDragOver(event)}
+	ondragover={resultShown ? undefined : (event) => dragOverWindow(event)}
 	ondragleave={composerMedia.handleDragLeave}
-	ondrop={resultShown ? undefined : (event) => composerMedia.handleDrop(event)}
+	ondrop={resultShown ? undefined : (event) => dropOnWindow(event)}
 />
 
 <Input
@@ -5530,152 +4988,383 @@
 	}}
 />
 
+{#snippet composerHeaderLeading()}
+	{#if selectedWorkspaceId}
+		<ComposerTags workspaceId={selectedWorkspaceId} {publicationId} disabled={isSubmitting} />
+	{/if}
+{/snippet}
+
+{#snippet composerHeaderActions()}
+	{#if autoSavesDraft}
+		<SaveIndicator
+			saving={isSaving}
+			saved={savedIndicatorVisible}
+			savingLabel={m.common_saving()}
+			savedLabel={m.image_editor_saved()}
+			testId="composer-save-indicator"
+		/>
+	{/if}
+	<ComposerMenu
+		{publicationId}
+		text={posts[activePostIndex]?.content ?? ''}
+		copying={copyingDraft}
+		onHistory={onOpenVersionHistory}
+		onCopy={onCopyAsDraft}
+		onDelete={publicationId && !isDeleting ? () => (showDeleteConfirm = true) : undefined}
+	/>
+{/snippet}
+
+<!-- The files of the post, or of one account when it has its own. -->
+{#snippet filesOf(post: PostItem, i: number, account: SocialAccount | null)}
+	{@const accountId = account?.id ?? null}
+	{@const mediaIds = (accountId ? getVariantMediaIds(accountId, post.key) : null) ?? post.mediaIds}
+	{@const uploads = uploadsFor(post, accountId)}
+	{@const count = mediaIds.length + uploads.length}
+	{@const refused = composerMedia.refusedFiles(post, accountId)}
+	<MediaBar
+		small={count > 0 || i > 0 || Boolean(account)}
+		blocked={isSubmitting
+			? m.tip_wait_for_save()
+			: count >= composerMediaLimit
+				? m.tip_media_limit_reached({ count: composerMediaLimit })
+				: ''}
+		libraryBlocked={uploads.length > 0 ? m.tip_wait_for_uploads() : ''}
+		onChoose={(kind) => chooseFiles(i, kind)}
+		onLibrary={() => openMediaPicker(i)}
+	/>
+	{#if refused.length > 0}
+		<InlineNotice
+			tone="error"
+			size="compact"
+			class="m-2.5"
+			dismissLabel={m.common_dismiss()}
+			onDismiss={() => (composerMedia.pasteMediaFeedback = null)}
+		>
+			<ul data-testid="composer-paste-feedback">
+				{#each refused as message (message)}<li>{message}</li>{/each}
+			</ul>
+		</InlineNotice>
+	{/if}
+	{#if count > 0}
+		<div class="px-2.5 pt-2.5">
+			<ComposerMediaGrid
+				media={composerMedia}
+				{mediaIds}
+				{uploads}
+				altTexts={altTextsFor(accountId)}
+				altTextMaxLength={altTextLimit(account ? [account] : selectedAccounts)}
+				cover={i === 0 ? videoCover.viewFor(accountId) : undefined}
+				onRemove={(mediaIndex) => composerMedia.removeMedia(i, mediaIndex)}
+			/>
+		</div>
+	{/if}
+{/snippet}
+
+<!-- The words of the post, or of one account when it has its own. -->
+{#snippet textOf(post: PostItem, i: number, account: SocialAccount | null)}
+	{@const key = editorKey(post, account)}
+	{@const limits = account
+		? uniquePlatformLimits([account], capabilityResolver.resolvedCapabilities)
+		: sharedLimits}
+	{@const describes = account
+		? nativeDescriptionKey(account) === 'description'
+		: sharedTextIsYouTubeDescription}
+	{@const locked = isSubmitting || ai.buildingPost}
+	<PostEditor
+		bind:this={postEditors[key]}
+		id={account ? `post-textarea-${account.id}-${i}` : `post-textarea-${i}`}
+		label={describes ? m.common_description() : m.common_post_text()}
+		value={editorValue(post, account)}
+		onchange={(value) =>
+			account ? accountTextChanged(post, i, value, account) : sharedTextChanged(i, value)}
+		lookup={mentionLookup(account)}
+		minimumQueryLength={mentionMinimum(account)}
+		oncreate={account ? undefined : createSavedMention}
+		mentionScope={account
+			? { provider: account.platform, authority: account.instance_url }
+			: undefined}
+		onpaste={(event) => composerMedia.handlePaste(event, i)}
+		onpasted={({ start, end }) =>
+			void linkTracking.pasted(post.key, linkScope(post, account), start, end)}
+		highlight={(text) => [
+			...(account ? previewTextHighlighter(account.platform)(text) : []),
+			...trackedHighlights(post, text, account),
+			...overLimitHighlights(text, limits)
+		]}
+		placeholder={i > 0
+			? m.compose_add_to_thread()
+			: describes
+				? m.compose_describe_video()
+				: m.postmovo_composer_write()}
+		class="w-full border-0 bg-transparent px-2.5 py-2.5 text-sm leading-5 text-foreground"
+		style="min-height: {account || i > 0 ? '4.5rem' : '7rem'};"
+		disabled={locked}
+	/>
+	<div data-slot="content-tools">
+		{#if !account && i === 0}
+			<Tip label={m.postmovo_composer_reuse()}>
+				{#snippet trigger(props)}
+					<button
+						{...props}
+						type="button"
+						data-slot="content-tool"
+						disabled={locked}
+						aria-label={m.postmovo_composer_reuse()}
+						onclick={() => (reuseOpen = true)}
+						data-testid="composer-reuse-open"><ThemeIcon role="history" class="size-4" /></button
+					>
+				{/snippet}
+			</Tip>
+		{/if}
+		<SnippetsMenu
+			workspaceId={selectedWorkspaceId}
+			disabled={locked}
+			onInsert={(text) => insertInto(key, text)}
+		/>
+		<EmojiPicker disabled={locked} onPick={(emoji) => insertInto(key, emoji, false)} />
+		<FormatMenu
+			disabled={locked}
+			hasSelection={() => postEditors[key]?.hasSelection() ?? false}
+			onFormat={(format) =>
+				postEditors[key]?.transformSelection((text) => formatText(text, format))}
+		/>
+		{#if !account}
+			{#if !post.poll}
+				{@const pollsWork =
+					selectedAccounts.length === 0 ||
+					selectedAccounts.some((item) => supportsNativePoll(visibleSettings(item)))}
+				<Tip label={pollsWork ? m.compose_add_poll() : m.compose_poll_account_unsupported()}>
+					{#snippet trigger(props)}
+						<button
+							{...props}
+							type="button"
+							data-slot="content-tool"
+							class={pollsWork ? undefined : 'opacity-50'}
+							disabled={locked || accountControlLoading}
+							aria-disabled={!pollsWork}
+							aria-label={m.compose_add_poll()}
+							onclick={() => pollsWork && (pollEditorPostKey = post.key)}
+							data-testid="composer-poll"><ThemeIcon role="poll" class="size-4" /></button
+						>
+					{/snippet}
+				</Tip>
+			{/if}
+			<Tip label={m.compose_add_post()}>
+				{#snippet trigger(props)}
+					<button
+						{...props}
+						type="button"
+						data-slot="content-tool"
+						disabled={locked}
+						aria-label={m.compose_add_post()}
+						aria-keyshortcuts="Control+Enter Meta+Enter"
+						onclick={addPost}
+						data-testid="composer-add-post"><ThemeIcon role="add" class="size-4" /></button
+					>
+				{/snippet}
+			</Tip>
+		{/if}
+		<TrackedLinksButton
+			rows={linkTracking.rows(post.key, linkScope(post, account))}
+			disabled={locked}
+			onclick={() => linkTracking.open(post.key, linkScope(post, account))}
+		/>
+		{#if !account && i === 0 && !isThread}
+			<ComposerAIActionButton
+				building={ai.buildingPost}
+				disabled={!canBuildPost}
+				onclick={ai.buildPostWithAI}
+			/>
+		{/if}
+		<span class="ms-auto">
+			<ComposerCharCounter
+				content={account ? editorValue(post, account).body : countedText(post)}
+				{limits}
+				shortening={textShortening.shorteningKey === 'counter'}
+				onShorten={account ? undefined : (limit) => textShortening.shortenFromCounter(i, limit)}
+			/>
+		</span>
+	</div>
+{/snippet}
+
+<!-- One post of the thread, or what one account has instead. -->
+{#snippet contentPart(
+	post: PostItem,
+	i: number,
+	account: SocialAccount | null,
+	part: 'text' | 'files' | 'both'
+)}
+	<div
+		data-slot="content-part"
+		data-receiving={(composerMedia.dropPostIndex === i &&
+			activeVariantAccountId === (account?.id ?? null)) ||
+			undefined}
+		role="region"
+		aria-label={account
+			? `${accountContextLabel(account)}, ${m.compose_drop_zone({ number: i + 1 })}`
+			: m.compose_drop_zone({ number: i + 1 })}
+		onpointerdowncapture={() => enter(i, account)}
+		onfocusin={() => enter(i, account)}
+		ondragover={(event) => {
+			enter(i, account);
+			composerMedia.handleDragOver(event, i);
+		}}
+		ondrop={(event) => composerMedia.handleDrop(event, i)}
+	>
+		{#if part !== 'text'}{@render filesOf(post, i, account)}{/if}
+		{#if part !== 'files'}{@render textOf(post, i, account)}{/if}
+	</div>
+{/snippet}
+
+{#snippet pollControl(post: PostItem, i: number)}
+	<SharedPollEditor
+		value={post.poll}
+		body={post.content}
+		destinations={selectedAccounts.map((account) => pollDestinationFor(post, account))}
+		onChange={(poll) => updateSharedPoll(post, poll)}
+		activeDestinationId={null}
+		open={pollEditorPostKey === post.key}
+		onOpenChange={(open) => (pollEditorPostKey = open ? post.key : null)}
+		onOpenDestination={(id) => openDestination(id, i)}
+		onLegacySettings={(id) => openDestination(id, i)}
+		onCustomizeText={(id) => {
+			const account = openDestination(id, i);
+			if (account) customizePollText(post, account);
+		}}
+	/>
+{/snippet}
+
+{#snippet nativeLinkCard(card: PreviewCard, segment: PreviewSegment, display: Snippet)}
+	{@const post = posts.find((item) => item.key === segment.id) ?? posts[0]}
+	{#if post && previewAccount}
+		{@const account = previewAccount}
+		<PreviewLinkEditor
+			disabled={isSubmitting || ai.buildingPost}
+			{card}
+			{display}
+			provider={getPlatformKey(account.platform)}
+			fields={visibleSettings(account, post)}
+			values={{
+				...settingsForAccount(account),
+				...segmentSettingsByPost[post.key]?.[account.id]
+			}}
+			choice={linkChoice(post.link, account.id)}
+			postURL={accountTextURL(getVariantContent(account.id, post.key) ?? post.content)}
+			onSave={(choice, changes) => savePreviewLink(post, account, choice, changes)}
+		/>
+	{/if}
+{/snippet}
+
+<!-- What is set for one account alone. -->
+{#snippet accountForm(account: SocialAccount)}
+	{@const resolved = capabilityResolver.resolvedCapabilities[account.id]}
+	{@const preview = previewForAccount(account)}
+	{#if resolved?.posting_as}
+		<p class="text-muted-foreground">{m.compose_posting_to({ name: resolved.posting_as })}</p>
+	{/if}
+	{#if accountUsesManualFormat(account)}
+		<ChoiceBar
+			value={formatValue(account)}
+			options={destinationFormatOptions(account)}
+			label={m.compose_format_for_account({ account: accountContextLabel(account) })}
+			disabled={isSubmitting}
+			onpick={(value) => selectDestinationFormat(account, value)}
+			testId="composer-format-choice"
+		/>
+	{/if}
+	<DestinationSettings
+		{account}
+		settings={settingsFieldsFor(account)}
+		first={firstSettings.get(getPlatformKey(account.platform))}
+		values={dialogSettingsForAccount(account)}
+		mediaItems={mediaForSettings(account)}
+		mediaValues={Object.fromEntries(
+			mediaForSettings(account).map((item) => [item.id, item.values])
+		)}
+		notices={resolved?.notices ?? []}
+		optionGroups={capabilityResolver.destinationOptionsByAccount[account.id] ?? {}}
+		optionNextCursors={capabilityResolver.destinationOptionCursorsByAccount[account.id] ?? {}}
+		loading={!resolved && !capabilityResolver.capabilityResolveError}
+		optionsLoading={capabilityResolver.destinationOptionsLoadingAccountIds.has(account.id)}
+		optionsError={capabilityResolver.destinationOptionsErrors[account.id] ?? ''}
+		formatValue={formatValue(account)}
+		textCardSavedPreview={savedCardPreviews[account.id]}
+		textCardText={preview.segments.map((segment) => segment.text).join('\n\n')}
+		textCardAttachmentCount={preview.media.length}
+		onChange={(key, value) => updateAccountSetting(account, key, value)}
+		onMediaChange={(mediaId, key, value) => updateMediaAccountSetting(account, mediaId, key, value)}
+		onOptionSearch={(setting, search) => {
+			if (setting.options_source)
+				void capabilityResolver.loadDestinationOptions(
+					account,
+					true,
+					setting.options_source,
+					search
+				);
+		}}
+		onOptionLoadMore={(setting) => {
+			if (setting.options_source)
+				void capabilityResolver.loadDestinationOptions(
+					account,
+					true,
+					setting.options_source,
+					'',
+					true
+				);
+		}}
+		onRetry={() => void capabilityResolver.loadDestinationOptions(account, true)}
+		onFileChange={(setting, file) => uploadSettingFile(account, setting, file)}
+		onEditCover={videoCover.takesCover(account.id) ? () => videoCover.edit(account.id) : undefined}
+		emptyTitle={titleWhenEmpty(account)}
+	/>
+	{#each posts as post, i (post.key)}
+		{#if post.poll}
+			<PreviewPollEditor
+				value={post.poll}
+				destination={pollDestinationFor(post, account)}
+				settings={pollProjection(post, account).settings}
+				disabled={isSubmitting || ai.buildingPost}
+				onChange={(poll) => updateSharedPoll(post, poll)}
+				onLegacyChange={(changes) => updatePreviewSettings(account, i, changes)}
+				onCustomizeText={() => customizePollText(post, account)}
+			/>
+		{/if}
+	{/each}
+	<SwitchRow
+		label={m.postmovo_composer_own_text()}
+		icon="edit"
+		checked={nativeHasCustomText(account)}
+		disabled={isSubmitting}
+		onchange={(on) => setOwnText(account, on)}
+		testId="composer-own-text"
+	>
+		<div data-slot="content-box">
+			{#each joinedDescriptionKey(account) ? posts.slice(0, 1) : posts as post, i (post.key)}
+				{@render contentPart(post, i, account, 'text')}
+			{/each}
+		</div>
+	</SwitchRow>
+	<SwitchRow
+		label={m.postmovo_composer_own_media()}
+		icon="image"
+		checked={ownFiles(account.id)}
+		disabled={isSubmitting}
+		onchange={(on) => setOwnFiles(account, on)}
+		testId="composer-own-media"
+	>
+		<div data-slot="content-box">
+			{#each posts as post, i (post.key)}
+				{@render contentPart(post, i, account, 'files')}
+			{/each}
+		</div>
+	</SwitchRow>
+{/snippet}
+
 <div
 	class="flex min-h-0 flex-1 flex-col overflow-hidden"
 	data-testid="text-thread-composer-content"
 	bind:this={composerContentElement}
 >
-	{#if !desktopComposerControls.current}
-		<div
-			class={['sticky top-0 z-20 border-b bg-background px-3 py-1.5', controlsHidden && 'hidden']}
-			data-testid="mobile-composer-controls"
-			data-keyboard-collapse
-		>
-			<div class="flex min-w-0 items-center gap-1">
-				<div class="min-w-0 flex-1">
-					{@render socialSetControl()}
-				</div>
-				{#if accountControlLoading}
-					<Tip label={m.compose_accounts_loading()}>
-						{#snippet trigger(tipProps)}
-							<!-- A disabled button gets no pointer events, so the wrapper carries its tooltip. -->
-							<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-							<span {...tipProps} tabindex="0" class="inline-flex shrink-0">
-								<Button
-									type="button"
-									variant="outline"
-									size="icon"
-									class="size-11 shrink-0"
-									disabled
-									aria-label={m.compose_accounts_loading()}
-									data-testid="composer-account-loading"
-								>
-									<ProtectedIcon
-										icon="loading"
-										class="size-4 animate-spin motion-reduce:animate-none"
-									/>
-								</Button>
-							</span>
-						{/snippet}
-					</Tip>
-				{/if}
-				{@render saveIndicator()}
-				{@render validationMenu()}
-				{#if sidePreviewAccount}
-					<Button
-						type="button"
-						variant="ghost"
-						size="icon"
-						class="size-11 shrink-0 text-muted-foreground"
-						onclick={togglePreviewPanel}
-						aria-label={m.compose_show_preview()}
-						data-testid="composer-phone-preview"
-					>
-						<ThemeIcon role="eye" class="size-4" />
-					</Button>
-				{/if}
-				{#if hasPostSettings}
-					<Button
-						type="button"
-						variant="ghost"
-						size="icon"
-						class="size-11 shrink-0 text-muted-foreground"
-						onclick={() => (composerSettingsOpen = true)}
-						aria-label={m.compose_post_settings()}
-					>
-						<ThemeIcon role="settings" class="size-4" />
-					</Button>
-				{/if}
-			</div>
-		</div>
-	{:else}
-		<div
-			class={[
-				'flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3',
-				controlsHidden && 'hidden'
-			]}
-			data-testid="desktop-composer-controls"
-		>
-			<div class="flex flex-wrap items-center gap-2">
-				{@render socialSetControl()}
-
-				{#if accountControlLoading}
-					<Button
-						type="button"
-						variant="ghost"
-						size="sm"
-						class="gap-1.5 text-xs"
-						disabled
-						data-testid="composer-account-loading"
-					>
-						<ProtectedIcon
-							icon="loading"
-							class="size-3.5 animate-spin motion-reduce:animate-none"
-						/>
-						{m.compose_accounts_loading()}
-					</Button>
-				{/if}
-				{@render saveIndicator()}
-			</div>
-
-			<div class="flex flex-wrap items-center gap-1.5 md:gap-2">
-				{@render validationMenu()}
-				{#if hasPostSettings}
-					<Button
-						variant="ghost"
-						size="icon"
-						class="text-muted-foreground"
-						onclick={() => (composerSettingsOpen = true)}
-						aria-label={m.compose_post_settings()}
-					>
-						<ThemeIcon role="settings" class="size-4" />
-					</Button>
-				{/if}
-			</div>
-		</div>
-	{/if}
-
-	{#if showScheduleDialog}
-		{#await import('./composer-schedule-dialog.svelte') then { default: ComposerScheduleDialog }}
-			<ComposerScheduleDialog
-				workspaceId={selectedWorkspaceId}
-				bind:open={showScheduleDialog}
-				bind:selectedDate
-				bind:selectedTime
-				{timeSlots}
-				timezone={scheduleTimezoneLabel}
-				weekStartsOn={workspaceCtx.weekStartsOn}
-				externalError={scheduleInputError}
-				suggesting={suggestingSlot}
-				submitting={isSubmitting}
-				canSchedule={scheduled.enabled}
-				blockedReason={scheduled.enabled ? '' : scheduleDisabledReason}
-				bind:randomDelayOverride
-				randomDelayOptions={randomDelaySelectOptions}
-				defaultRandomDelayMinutes={workspaceCtx.settings.random_delay_minutes}
-				onSuggest={suggestNextSlot}
-				submitLabel={!autoSavesDraft ? m.compose_reschedule() : undefined}
-				onSchedule={async () => {
-					if (!autoSavesDraft) await saveEditedPost(false);
-					else await publish(false);
-				}}
-				onRequestApproval={autoSavesDraft && approval.canRequest ? openClientReview : undefined}
-				approvalFirst={autoSavesDraft && approvalFirst}
-				onClear={() => (scheduleInputError = '')}
-			/>
-		{/await}
-	{/if}
-
 	{#if workspaceLoadError}
 		<AppToast
 			message={workspaceLoadError}
@@ -5740,48 +5429,44 @@
 	{/if}
 	<p class="sr-only" role="status" aria-live="polite">{composerMedia.pasteMediaAnnouncement}</p>
 
-	<div class="flex min-h-0 flex-1 overflow-hidden">
-		<!-- Compose Column -->
-		<div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
-			{#if resultShown}
-				<ComposerDeliveryFeedback
-					workspaceId={selectedWorkspaceId}
-					renditions={deliveryFeedback}
-					notices={publishedNotices}
-					accountLabels={deliveryAccountLabels}
-					accountAvatars={Object.fromEntries(
-						accounts.map((account) => [account.id, account.account_avatar_url])
-					)}
-					workspaceActivated={Boolean(activationPublicationID)}
-					retryingRenditionID={retryingDeliveryRenditionID}
-					onRetry={retryDeliveryRendition}
-					onEdit={editFailedDelivery}
-					onManualResolution={(renditionID) => {
-						const accountID = deliveryFeedback.find(
-							(rendition) => rendition.id === renditionID
-						)?.social_account_id;
-						return goto(resolveAppPath(accountRecoveryHref(accountID)));
-					}}
-					onCreateAnother={() => leaveDeliveryFeedback(true)}
-					onDone={() => leaveDeliveryFeedback(false)}
-				/>
-			{/if}
-			<!-- PostMovo fork: the writing column grows with the expanded dialog. -->
-			<div
-				class={[
-					'mx-auto w-full px-3 py-4 md:px-6 md:py-6',
-					composerHeader.expanded ? 'max-w-4xl' : 'max-w-2xl',
-					resultShown && 'hidden'
-				]}
-			>
+	{#if resultShown}
+		<div class="min-h-0 flex-1 overflow-y-auto">
+			<ComposerDeliveryFeedback
+				workspaceId={selectedWorkspaceId}
+				renditions={deliveryFeedback}
+				notices={publishedNotices}
+				accountLabels={deliveryAccountLabels}
+				accountAvatars={Object.fromEntries(
+					accounts.map((account) => [account.id, account.account_avatar_url])
+				)}
+				workspaceActivated={Boolean(activationPublicationID)}
+				retryingRenditionID={retryingDeliveryRenditionID}
+				onRetry={retryDeliveryRendition}
+				onEdit={editFailedDelivery}
+				onManualResolution={(renditionID) => {
+					const accountID = deliveryFeedback.find(
+						(rendition) => rendition.id === renditionID
+					)?.social_account_id;
+					return goto(resolveAppPath(accountRecoveryHref(accountID)));
+				}}
+				onCreateAnother={() => leaveDeliveryFeedback(true)}
+				onDone={() => leaveDeliveryFeedback(false)}
+			/>
+		</div>
+	{/if}
+
+	<div data-slot="split-view" class={resultShown ? 'hidden' : undefined}>
+		<div data-slot="split-form">
+			<div data-slot="split-form-body">
 				{#if error}
-					<InlineNotice
-						tone="error"
-						class="mb-3"
-						message={error}
-						dismissLabel={m.common_dismiss()}
-						onDismiss={() => (error = '')}
-					/>
+					<div {@attach (node) => node.scrollIntoView({ block: 'nearest' })}>
+						<InlineNotice
+							tone="error"
+							message={error}
+							dismissLabel={m.common_dismiss()}
+							onDismiss={() => (error = '')}
+						/>
+					</div>
 				{/if}
 				<ApprovalBanner
 					state={reviewState === 'approved' && !autoSavesDraft ? '' : reviewState}
@@ -5789,26 +5474,42 @@
 					canRequest={approval.canRequest}
 					onOpen={openClientReview}
 				/>
-				{#each Object.entries(ai.aiAttachmentRequirements).filter(([accountID]) => selectedAccountIds.includes(accountID) && (!activeVariantAccountId || activeVariantAccountId === accountID)) as [accountID, requirement] (accountID)}
+
+				{#if selectedWorkspaceId}
+					<div class="grid gap-3">
+						<AccountStrip
+							workspaceId={selectedWorkspaceId}
+							{accounts}
+							{selectedAccountIds}
+							issues={accountIssues}
+							{misfits}
+							selectedSetId={selectedSocialSetId}
+							disabled={savingEdits || isSubmitting}
+							loading={accountControlLoading}
+							autoApplyDefault={!initialPublication && !publicationId}
+							onApply={applySocialSet}
+							onToggle={(account) => toggleAccount(account.id)}
+							onSelectAll={selectAllAccounts}
+							onClear={clearAllAccounts}
+							onConnect={canConnectAccounts ? () => void openConnectDialog() : undefined}
+						/>
+					</div>
+				{/if}
+
+				{#each openRequirements as [accountID, requirement] (accountID)}
 					{@const account = selectedAccounts.find((item) => item.id === accountID)}
-					{@const attached = posts.some((post) =>
-						(getVariantMediaIds(accountID, post.key) ?? post.mediaIds).some((id) =>
-							composerMedia.mediaMimeTypes.get(id)?.startsWith(`${requirement.kind}/`)
-						)
-					)}
-					{#if !attached}
-						<section class="mb-3 rounded-lg border border-dashed p-3 text-sm">
-							<p class="font-medium">
-								{account ? accountLabel(account) : ''}: {requirement.kind === 'video'
-									? m.ideate_video_needed()
-									: m.ideate_image_needed()}
-							</p>
-							<p class="mt-1 text-muted-foreground">{requirement.brief}</p>
+					<InlineNotice
+						tone="warning"
+						size="compact"
+						label="{account ? accountLabel(account) : ''}: {requirement.kind === 'video'
+							? m.ideate_video_needed()
+							: m.ideate_image_needed()}"
+						message={requirement.brief}
+					>
+						{#snippet actions()}
 							<Button
-								type="button"
 								variant="ghost"
 								size="sm"
-								class="mt-2"
 								onclick={() => {
 									ai.requirementReviewId = accountID;
 									ai.requirementReviewText = posts[0]
@@ -5816,146 +5517,110 @@
 										: '';
 								}}>{m.ideate_remove_requirement()}</Button
 							>
-						</section>
-					{/if}
+						{/snippet}
+					</InlineNotice>
 				{/each}
-				{#if selectedAccounts.length > 0}
-					<section class="mb-3" aria-label={m.postmovo_sidebar_channels()}>
-						<div class="flex items-center border-b">
-							<ComposerDestinationTabs
-								accounts={selectedAccounts}
-								activeAccountId={activeVariantAccountId}
-								onActivate={activateVariantTab}
-								{accountLabel}
-								issuesFor={accountIssueMessages}
-								isCustomFor={(account) =>
-									nativeHasCustomText(account) || variantHasMediaOverride(account.id)}
-							/>
-						</div>
-						{#if activeVariantAccount}
-							{@const postingAs =
-								capabilityResolver.resolvedCapabilities[activeVariantAccount.id]?.posting_as}
-							<div
-								class={[
-									'flex items-center pt-1',
-									postingAs ? 'justify-between gap-2' : 'justify-end'
-								]}
-							>
-								{#if postingAs}
-									<p class="min-w-0 truncate text-xs text-muted-foreground">
-										{m.compose_posting_to({ name: postingAs })}
-									</p>
-								{/if}
-								<ComposerVariantToolbar
-									hasContentOverride={nativeHasCustomText(activeVariantAccount)}
-									resetTextLabel={nativeHasCustomText(activeVariantAccount) &&
-									(!joinedDescriptionKey(activeVariantAccount) ||
-										nativeHasCaptionOverride(activeVariantAccount))
-										? joinedDescriptionKey(activeVariantAccount)
-											? m.common_reset()
-											: m.compose_reset_field()
-										: undefined}
-									hasMediaOverride={variantHasMediaOverride(activeVariantAccount.id)}
-									isUnsynced={activeVariantIsUnsynced}
-									uploadsPending={hasPendingPasteMediaUploads}
-									restorableImages={composerMedia.restorableImages}
-									restorablePending={!!composerMedia.fittingImageId}
-									multiAccount={selectedAccounts.length > 1}
-									onUseOriginalImage={composerMedia.restoreOriginalImage}
-									onSettings={() =>
-										capabilityResolver.openDestinationSettings(activeVariantAccount!)}
-									onResetField={(field) => resetNativeField(activeVariantAccount!, field)}
-									onToggleSync={() => {
-										const account = activeVariantAccount!;
-										if (nativeHasCustomText(account) || variantHasMediaOverride(account.id))
-											restoreSharedContent(account);
-										else detachSharedContent(account.id);
-									}}
-									onResync={() => restoreSharedContent(activeVariantAccount!)}
-									onDestinationAction={destinationActions.openDestinationAction}
-								/>
-							</div>
-						{/if}
-					</section>
-				{/if}
-
-				{#if joinedAccounts.length > 0}
-					<p class="mb-3 text-sm text-muted-foreground" data-testid="composer-thread-joined">
-						{m.compose_thread_joined_on({
-							networks: [...new Set(joinedAccounts.map(destinationPlatformName))].join(', ')
-						})}
-					</p>
-				{/if}
-				{#if activeVariantAccount && activeAccountIssues.length > 0}
-					<InlineNotice
-						tone="warning"
-						size="compact"
-						class="mb-3"
-						label={destinationPlatformName(activeVariantAccount)}
-					>
-						<ul class="space-y-0.5" data-testid="composer-account-issues">
-							{#each activeAccountIssues as issue (issue)}<li>{issue}</li>{/each}
-						</ul>
-						{#snippet actions()}
-							{#if accountNeedsReconnect(activeVariantAccount!)}
-								<Button
-									variant="ghost"
-									size="sm"
-									href={resolveAppPath(accountRecoveryHref(activeVariantAccount!.id))}
-									data-testid="composer-account-recovery"
-									>{m.postmovo_publish_reconnect_channel()}</Button
-								>
-							{/if}
-							<Button
-								variant="ghost"
-								size="sm"
-								onclick={() => capabilityResolver.openDestinationSettings(activeVariantAccount!)}
-								>{m.compose_platform_settings()}</Button
-							>
-						{/snippet}
-					</InlineNotice>
-				{/if}
-				{#if skippedCustomAccounts.length > 0}
-					<InlineNotice tone="warning" size="compact" class="mb-3" message={skippedCustomMessage}>
-						{#snippet actions()}
-							<Button variant="ghost" size="sm" onclick={applySharedToCustomVariants}
-								>{m.compose_custom_apply_too()}</Button
-							>
-							<Button variant="ghost" size="sm" onclick={keepCustomVariantsSeparate}
-								>{m.compose_custom_keep_separate()}</Button
-							>
-						{/snippet}
-					</InlineNotice>
-				{/if}
 				{#if ai.visibleAIStrategies.length > 0}
 					<AIStrategySummary strategies={ai.visibleAIStrategies} />
 				{/if}
 
-				{#if textCardAccounts.length && !textCardNoticeDismissed}
-					<InlineNotice
-						class="mb-3"
-						message={m.text_card_notice({
-							platform: [...new Set(textCardAccounts.map(destinationPlatformName))].join(', ')
-						})}
-						dismissLabel={m.common_dismiss()}
-						onDismiss={() => (textCardNoticeDismissed = true)}
-					>
-						{#snippet actions()}<Button
-								variant="ghost"
-								size="sm"
-								aria-label={m.text_card_customize()}
-								onclick={() =>
-									capabilityResolver.openDestinationSettings(
-										activeVariantAccount && textCardAccounts.includes(activeVariantAccount)
-											? activeVariantAccount
-											: textCardAccounts[0]
-									)}
-								><ThemeIcon role="settings" class="size-4 sm:hidden" /><span
-									class="hidden sm:inline">{m.text_card_customize()}</span
-								></Button
-							>{/snippet}
-					</InlineNotice>
-				{/if}
+				<FormSection label={m.settings_instance_content()} testId="composer-content">
+					<div data-slot="content-box">
+						<ReorderList
+							items={posts}
+							scope={`${selectedWorkspaceId}:${publicationId}`}
+							label={m.common_post_text()}
+							onReorder={handleReorder}
+						>
+							{#snippet item(post, i, handle)}
+								{#if isThread}
+									<div data-slot="content-part-head">
+										<button
+											type="button"
+											data-slot="content-tool"
+											class="cursor-grab active:cursor-grabbing"
+											aria-label={`${m.compose_thread_post({ number: i + 1 })}. ${m.common_drag_to_reorder()}`}
+											{...handle}><ThemeIcon role="drag" class="size-4" /></button
+										>
+										<span class="flex-1 text-muted-foreground"
+											>{m.compose_thread_post({ number: i + 1 })}</span
+										>
+										<button
+											type="button"
+											data-slot="content-tool"
+											onclick={() => removePost(i)}
+											aria-label={m.compose_remove_post()}
+											title={m.compose_remove_post()}
+											><ThemeIcon role="delete" class="size-4" /></button
+										>
+									</div>
+								{/if}
+								{@render contentPart(post, i, null, 'both')}
+								<div class="px-2.5 empty:hidden">{@render pollControl(post, i)}</div>
+							{/snippet}
+						</ReorderList>
+					</div>
+					{#if undoReorderIDs}
+						<Button variant="ghost" size="sm" class="justify-self-start" onclick={undoThreadReorder}
+							>{m.interaction_reorder_undo()}</Button
+						>
+					{/if}
+					{#if joinedAccounts.length > 0}
+						<p class="text-muted-foreground" data-testid="composer-thread-joined">
+							{m.compose_thread_joined_on({
+								networks: [...new Set(joinedAccounts.map(destinationPlatformName))].join(', ')
+							})}
+						</p>
+					{/if}
+					{#if composerMedia.fittingImageId || composerMedia.imagePreparationNotice}
+						<p class="text-muted-foreground" role="status">
+							{composerMedia.fittingImageId
+								? m.common_preparing_image()
+								: composerMedia.imagePreparationNotice}
+						</p>
+					{/if}
+					<MediaProblems problems={fileWarnings} />
+					{#if ai.postBuilderError}
+						<p class="text-destructive" role="alert">{ai.postBuilderError}</p>
+					{:else if ai.generationUndo}
+						<InlineNotice
+							size="compact"
+							message={m.compose_ai_ready({ count: selectedAccounts.length })}
+						>
+							{#snippet actions()}
+								{#if isThread}
+									<Button variant="ghost" size="sm" onclick={ai.convertGeneratedThreadToPost}
+										>{m.compose_ai_convert_to_post()}</Button
+									>
+								{/if}
+								{#if ai.latestGenerationUndo && ai.latestGenerationUndo !== ai.generationUndo}
+									<Button variant="ghost" size="sm" onclick={ai.undoLatestGenerationApply}
+										>{m.common_undo()}</Button
+									>
+								{/if}
+								<Button variant="ghost" size="sm" onclick={ai.restoreIdea}
+									>{m.compose_ai_restore_idea()}</Button
+								>
+							{/snippet}
+						</InlineNotice>
+					{/if}
+					{#if textCardAccounts.length && !textCardNoticeDismissed}
+						<InlineNotice
+							size="compact"
+							message={m.text_card_notice({
+								platform: [...new Set(textCardAccounts.map(destinationPlatformName))].join(', ')
+							})}
+							dismissLabel={m.common_dismiss()}
+							onDismiss={() => (textCardNoticeDismissed = true)}
+						>
+							{#snippet actions()}
+								<Button variant="ghost" size="sm" onclick={() => openRow(textCardAccounts[0])}
+									>{m.text_card_customize()}</Button
+								>
+							{/snippet}
+						</InlineNotice>
+					{/if}
+				</FormSection>
 				{#each selectedAccounts as account (account.id)}
 					<TextCardPreview
 						request={cardRequestForAccount(account)}
@@ -5967,697 +5632,103 @@
 					/>
 				{/each}
 
-				{#if (activeVariantAccount && composerMedia.fittingImageId) || composerMedia.imagePreparationNotice}<p
-						class="py-2 text-sm text-muted-foreground"
-						role="status"
-					>
-						{composerMedia.fittingImageId
-							? m.common_preparing_image()
-							: composerMedia.imagePreparationNotice}
-					</p>{/if}
-				{#if activeVariantAccount}
-					{@const accountPreview = previewForAccount(activeVariantAccount)}
-					{@const post = activePost}
-					{#key activeVariantAccount.id}
-						<div data-testid="composer-account-editor">
-							<ComposerPreview
-								model={previewForAccount(activeVariantAccount)}
-								editor={{
-									text: nativePostText,
-									media: composerMedia.previewMediaOpen ? undefined : nativePostMedia,
-									title: nativePostTitle,
-									card: nativeLinkCard,
-									poll: nativePoll
-								}}
-							/>
-							{#if post}
-								{@const pendingMediaUploads = composerMedia.visiblePasteMediaUploads(post)}
-								{@const mediaBlockedReason = isSubmitting
-									? m.tip_wait_for_save()
-									: getEditorMediaIdsForPost(post).length + pendingMediaUploads.length >=
-										  composerMediaLimit
-										? m.tip_media_limit_reached({ count: composerMediaLimit })
-										: ''}
-								<div class="flex flex-wrap items-center gap-2 py-2">
-									<MediaMenu
-										id="composer-variant-add-media"
-										blocked={mediaBlockedReason}
-										libraryBlocked={pendingMediaUploads.length > 0 ? m.tip_wait_for_uploads() : ''}
-										onChoose={() => chooseFiles(activePostIndex)}
-										onLibrary={() => openMediaPicker(activePostIndex)}
-									/>
-									{#if posts.some((source) => getEditorMediaIdsForPost(source).length)}
-										<Button
-											variant="ghost"
-											size="sm"
-											aria-expanded={composerMedia.previewMediaOpen}
-											onclick={() =>
-												(composerMedia.previewMediaOpen = !composerMedia.previewMediaOpen)}
-											>{m.compose_edit_media()}</Button
-										>
-									{/if}
-									{#if videoCover.channels.length > 0 && !composerMedia.previewMediaOpen}
-										<Button variant="ghost" size="sm" onclick={() => videoCover.edit()}
-											>{m.compose_cover()}</Button
-										>
-									{/if}
-									{#if !post.poll && !accountPreview.poll && supportsNativePoll(visibleSettings(activeVariantAccount))}
-										<Button
-											variant="ghost"
-											size="icon"
-											aria-label={m.compose_add_poll()}
-											disabled={accountControlLoading}
-											aria-busy={accountControlLoading}
-											onclick={() => {
-												pollCreationAccountID = activeVariantAccount!.id;
-												pollEditorPostKey = post.key;
-											}}><ThemeIcon role="poll" class="size-4" /></Button
-										>
-									{/if}
-									<TrackedLinksButton
-										rows={linkTracking.rows(post.key, linkScope(post))}
-										disabled={isSubmitting || ai.buildingPost}
-										onclick={() => linkTracking.open(post.key, linkScope(post))}
-									/>
-									<ComposerCharCounter
-										content={accountPreview.segments[0]?.text ?? ''}
-										limits={editorPlatformLimits}
-									/>
-								</div>
-								<FormatRow
-									formats={channelFormats(
-										[activeVariantAccount],
-										capabilityResolver.resolvedCapabilities,
-										requestedOutputProfiles,
-										filesForAccount(activeVariantAccount, post).length
-									)}
-									disabled={isSubmitting}
-									onChange={selectDestinationFormat}
-								/>
-								{#if composerMedia.previewMediaOpen}
-									<div data-testid="composer-media-editor">
-										{#each posts as source, index (source.key)}
-											<div
-												role="region"
-												aria-label={m.compose_drop_zone({ number: index + 1 })}
-												onfocusin={() => setActivePost(index)}
-											>
-												<ComposerMediaGrid
-													media={composerMedia}
-													mediaIds={getEditorMediaIdsForPost(source)}
-													uploads={composerMedia.visiblePasteMediaUploads(source)}
-													altTexts={editorMediaAltTexts}
-													altTextMaxLength={activeAltTextMaxLength}
-													cover={index === 0 ? videoCover : undefined}
-													onRemove={(mediaIndex) => composerMedia.removeMedia(index, mediaIndex)}
-												/>
-											</div>
-										{/each}
-									</div>
-								{:else}
-									<UploadList
-										uploads={pendingMediaUploads}
-										queue={composerMedia.pasteMediaUploadQueue}
-									/>
-								{/if}
-							{/if}
-							{#each posts as sourcePost, index (sourcePost.key)}
-								{#if sourcePost.poll && !accountPreview.segments.some((segment) => segment.id === sourcePost.key && segment.poll)}
-									<div class="border-t py-3">
-										<PreviewPollEditor
-											value={sourcePost.poll}
-											destination={pollDestinationFor(sourcePost, activeVariantAccount)}
-											settings={pollProjection(sourcePost, activeVariantAccount).settings}
-											onChange={(poll) => updateSharedPoll(sourcePost, poll)}
-											onLegacyChange={(values) =>
-												updatePreviewSettings(activeVariantAccount!, index, values)}
-											onCustomizeText={() =>
-												customizePollText(sourcePost, activeVariantAccount!, index)}
-										/>
-									</div>
-								{/if}
-								{@render sharedPollControl(sourcePost, index, 'dialog')}
-							{/each}
-						</div>
-					{/key}
-				{:else}
-					<!-- Posts. PostMovo fork: framed as a card, like Buffer's editor. -->
-					<div
-						class="space-y-0 rounded-xl border bg-card px-4 pt-2 pb-1 transition-colors focus-within:border-primary/50"
-						data-testid="composer-editor-card"
-					>
-						{#if undoReorderIDs}<Button variant="ghost" size="sm" onclick={undoThreadReorder}
-								>{m.interaction_reorder_undo()}</Button
-							>{/if}
-						<ReorderList
-							items={posts}
-							scope={`${selectedWorkspaceId}:${publicationId}`}
-							label={m.common_post_text()}
-							onReorder={handleReorder}
-						>
-							{#snippet item(post, i, handle)}
-								{@const editorContent = getEditorContentForPost(post)}
-								{@const editorMediaIds = getEditorMediaIdsForPost(post)}
-								{@const pendingMediaUploads = composerMedia.visiblePasteMediaUploads(post)}
-								{@const pasteFeedback = composerMedia.visiblePasteMediaFeedback(post)}
-								{@const editorMediaCount = editorMediaIds.length + pendingMediaUploads.length}
-								{@const receivesFiles = composerMedia.dropPostIndex === i}
-								{@const addMediaBlockedReason = isSubmitting
-									? m.tip_wait_for_save()
-									: editorMediaCount >= composerMediaLimit
-										? m.tip_media_limit_reached({ count: composerMediaLimit })
-										: !!activeVariantAccountId && !activeVariantIsUnsynced
-											? m.tip_customize_to_change_media()
-											: ''}
-								<div
-									class="group/post relative {receivesFiles && editorMediaCount > 0
-										? 'bg-primary/5'
-										: ''}"
-									role="region"
-									aria-label={m.compose_drop_zone({ number: i + 1 })}
-									onfocusin={() => setActivePost(i)}
-									ondragover={(e) => composerMedia.handleDragOver(e, i)}
-									ondrop={(e) => composerMedia.handleDrop(e, i)}
-								>
-									{#if isThread && i < posts.length - 1}
-										<div class="absolute start-3 top-0 bottom-0 w-px bg-border"></div>
-									{/if}
-
-									<div class="relative flex gap-3 {isThread ? 'ps-7' : ''}">
-										{#if isThread}
-											<div class="relative flex flex-col items-center pt-3">
-												<button
-													type="button"
-													class="drag-handle -ms-6 flex size-11 cursor-grab items-center justify-center rounded-md text-muted-foreground opacity-70 transition-opacity hover:bg-muted hover:opacity-100 focus-visible:opacity-100 active:cursor-grabbing md:-ms-4 md:size-6 md:opacity-0 md:group-hover/post:opacity-60 [@media(pointer:coarse)]:size-11"
-													aria-label={`${m.compose_thread_post({ number: i + 1 })}. ${m.common_drag_to_reorder()}`}
-													{...handle}
-												>
-													<ThemeIcon role="drag" class="h-4 w-4" />
-												</button>
-											</div>
-										{/if}
-
-										<div class="min-w-0 flex-1">
-											<div class="relative">
-												{#key `${post.key}:${activeVariantAccountId ?? 'shared'}`}
-													<PostEditor
-														bind:this={postEditors[i]}
-														id="post-textarea-{i}"
-														label={editorTextIsYouTubeDescription
-															? m.common_description()
-															: m.common_post_text()}
-														value={editorValue(post)}
-														onchange={(value) => editorChanged(post, i, value)}
-														lookup={mentionLookup()}
-														minimumQueryLength={mentionMinimumQueryLength}
-														oncreate={activeVariantAccountId ? undefined : createSavedMention}
-														onpaste={(event) => composerMedia.handlePaste(event, i)}
-														onpasted={({ start, end }) =>
-															void linkTracking.pasted(post.key, linkScope(post), start, end)}
-														highlight={(text) => [
-															...trackedHighlights(post, text),
-															...overLimitHighlights(text, editorPlatformLimits)
-														]}
-														onfocus={() => setActivePost(i)}
-														placeholder={i === 0
-															? editorTextIsYouTubeDescription
-																? m.compose_describe_video()
-																: m.compose_ai_idea_placeholder()
-															: m.compose_add_to_thread()}
-														class="relative z-10 w-full border-0 bg-transparent py-2 {isThread
-															? 'pe-12'
-															: 'pe-3 md:pe-4'} text-base leading-7 text-foreground md:py-3 md:text-lg md:leading-8"
-														style="min-height: {i === 0 ? '120px' : '56px'};"
-														disabled={isSubmitting ||
-															ai.buildingPost ||
-															(!!activeVariantAccountId && !activeVariantIsUnsynced)}
-													/>
-												{/key}
-											</div>
-
-											{#if pasteFeedback.length > 0}
-												<div
-													class="mb-3 flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs text-destructive"
-													role="status"
-													aria-live="polite"
-													data-testid="composer-paste-feedback"
-												>
-													<ul class="min-w-0 flex-1 space-y-1">
-														{#each pasteFeedback as message (message)}
-															<li>{message}</li>
-														{/each}
-													</ul>
-													<button
-														type="button"
-														class="flex size-7 shrink-0 items-center justify-center rounded-md hover:bg-destructive/10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-														onclick={() => (composerMedia.pasteMediaFeedback = null)}
-														aria-label={m.common_dismiss()}
-													>
-														<ThemeIcon role="close" class="size-3.5" />
-													</button>
-												</div>
-											{/if}
-
-											{#if editorMediaCount > 0}
-												<ComposerMediaGrid
-													media={composerMedia}
-													mediaIds={editorMediaIds}
-													uploads={pendingMediaUploads}
-													altTexts={editorMediaAltTexts}
-													altTextMaxLength={activeAltTextMaxLength}
-													cover={i === 0 ? videoCover : undefined}
-													onRemove={(mediaIndex) => composerMedia.removeMedia(i, mediaIndex)}
-												/>
-												{#if !isThread}
-													<FormatRow
-														formats={channelFormats(
-															selectedAccounts,
-															capabilityResolver.resolvedCapabilities,
-															requestedOutputProfiles,
-															editorMediaCount
-														)}
-														disabled={isSubmitting}
-														onChange={selectDestinationFormat}
-													/>
-												{/if}
-												<MediaProblems
-													problems={mediaProblems(selectedAccounts, openIssues, post.key)}
-												/>
-											{:else if !post.poll && !addMediaBlockedReason && (activePostIndex === i || receivesFiles)}
-												<MediaDropRow
-													receiving={receivesFiles}
-													onChoose={() => chooseFiles(i)}
-													onLibrary={() => openMediaPicker(i)}
-												/>
-											{/if}
-
-											{@render sharedPollControl(post, i, 'summary')}
-
-											<!-- Bottom bar -->
-											<div
-												class="flex flex-wrap items-center gap-2 pb-2 transition-opacity {activePostIndex ===
-												i
-													? 'opacity-100'
-													: 'pointer-events-none opacity-0'}"
-											>
-												<MediaMenu
-													blocked={addMediaBlockedReason}
-													libraryBlocked={pendingMediaUploads.length > 0
-														? m.tip_wait_for_uploads()
-														: ''}
-													onChoose={() => chooseFiles(i)}
-													onLibrary={() => openMediaPicker(i)}
-												/>
-												{#if !post.poll}
-													{@const anyDestinationSupportsPolls =
-														selectedAccounts.length === 0 ||
-														selectedAccounts.some((account) =>
-															supportsNativePoll(visibleSettings(account))
-														)}
-													{@const pollDisabled =
-														accountControlLoading || !anyDestinationSupportsPolls}
-													<Tip
-														label={!accountControlLoading && !anyDestinationSupportsPolls
-															? m.compose_poll_account_unsupported()
-															: ''}
-													>
-														{#snippet trigger(tipProps)}
-															<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-															<span
-																{...tipProps}
-																tabindex={pollDisabled ? 0 : undefined}
-																class="inline-flex"
-															>
-																<button
-																	type="button"
-																	class="flex size-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-50 md:size-7"
-																	disabled={pollDisabled}
-																	aria-busy={accountControlLoading}
-																	onclick={() => {
-																		pollCreationAccountID = undefined;
-																		pollEditorPostKey = post.key;
-																	}}
-																	aria-label={m.compose_add_poll()}
-																>
-																	<ThemeIcon role="poll" class="h-3.5 w-3.5" />
-																</button>
-															</span>
-														{/snippet}
-													</Tip>
-												{/if}
-
-												<SnippetsMenu
-													workspaceId={selectedWorkspaceId}
-													disabled={isSubmitting ||
-														ai.buildingPost ||
-														(!!activeVariantAccountId && !activeVariantIsUnsynced)}
-													onInsert={(text) => insertIntoPost(i, text)}
-												/>
-												<EmojiPicker
-													disabled={isSubmitting ||
-														ai.buildingPost ||
-														(!!activeVariantAccountId && !activeVariantIsUnsynced)}
-													onPick={(emoji) => insertIntoPost(i, emoji, false)}
-												/>
-												<FormatMenu
-													disabled={isSubmitting ||
-														ai.buildingPost ||
-														(!!activeVariantAccountId && !activeVariantIsUnsynced)}
-													hasSelection={() => postEditors[i]?.hasSelection() ?? false}
-													onFormat={(format) =>
-														postEditors[i]?.transformSelection((text) => formatText(text, format))}
-												/>
-
-												<ComposerCharCounter
-													content={countedText(post)}
-													limits={editorPlatformLimits}
-													shortening={textShortening.shorteningKey === 'counter'}
-													onShorten={(limit) => textShortening.shortenFromCounter(i, limit)}
-												/>
-
-												<TrackedLinksButton
-													rows={linkTracking.rows(post.key, linkScope(post))}
-													disabled={isSubmitting || ai.buildingPost}
-													onclick={() => linkTracking.open(post.key, linkScope(post))}
-												/>
-
-												<button
-													type="button"
-													class="-mx-2 flex min-h-11 items-center gap-1.5 px-2 text-xs whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground md:mx-0 md:min-h-7 md:px-0"
-													onclick={addPost}
-													aria-keyshortcuts="Control+Enter Meta+Enter"
-												>
-													<ThemeIcon role="add" class="h-3 w-3" />{m.compose_add_post()}
-												</button>
-
-												{#if i === 0 && !activeVariantAccountId && !isThread}
-													<ComposerAIActionButton
-														building={ai.buildingPost}
-														disabled={!canBuildPost}
-														onclick={ai.buildPostWithAI}
-													/>
-												{/if}
-											</div>
-
-											{#if i === 0 && !activeVariantAccountId && !isThread && ai.postBuilderError}
-												<p class="border-t py-3 text-sm text-destructive" role="alert">
-													{ai.postBuilderError}
-												</p>
-											{:else if i === 0 && !activeVariantAccountId && ai.generationUndo}
-												<div class="space-y-3 border-t py-3">
-													<div class="flex flex-wrap items-center gap-2">
-														<p class="min-w-0 flex-1 text-sm text-muted-foreground">
-															{m.compose_ai_ready({ count: selectedAccounts.length })}
-														</p>
-														{#if isThread}
-															<Button
-																type="button"
-																variant="ghost"
-																size="sm"
-																class="min-h-11 md:min-h-8"
-																onclick={ai.convertGeneratedThreadToPost}
-															>
-																{m.compose_ai_convert_to_post()}
-															</Button>
-														{/if}
-														{#if ai.latestGenerationUndo && ai.latestGenerationUndo !== ai.generationUndo}
-															<Button
-																type="button"
-																variant="ghost"
-																size="sm"
-																class="min-h-11 gap-1.5 md:min-h-8"
-																onclick={ai.undoLatestGenerationApply}
-															>
-																<ThemeIcon role="undo" class="size-3.5" />
-																{m.common_undo()}
-															</Button>
-														{/if}
-														<Button
-															type="button"
-															variant="ghost"
-															size="sm"
-															class="min-h-11 gap-1.5 md:min-h-8"
-															onclick={ai.restoreIdea}
-														>
-															<ThemeIcon role="undo" class="size-3.5" />
-															{m.compose_ai_restore_idea()}
-														</Button>
-													</div>
-												</div>
-											{/if}
-											{#if isThread}
-												<button
-													type="button"
-													class="absolute end-0 top-1 z-20 flex size-11 items-center justify-center rounded-md text-muted-foreground opacity-70 transition-opacity hover:bg-muted hover:text-destructive focus-visible:opacity-100 md:top-3 md:size-7 md:opacity-0 md:group-hover/post:opacity-100 [@media(pointer:coarse)]:size-11"
-													onclick={() => removePost(i)}
-													aria-label={m.compose_remove_post()}
-												>
-													<ThemeIcon role="delete" class="h-3.5 w-3.5" />
-												</button>
-											{/if}
-										</div>
-									</div>
-								</div>
-							{/snippet}
-						</ReorderList>
-					</div>
-				{/if}
-				<!-- PostMovo fork: what a channel still needs comes after the text. -->
-				{#if !activeVariantAccountId && selectedAccounts.length > 0}
-					<!-- YouTube's own panel below holds its required fields already. -->
-					<ComposerRequiredFields
-						accounts={inlineSettingsReady
-							? selectedAccounts.filter((account) => account !== inlineSettingsAccount)
-							: selectedAccounts}
-						resolvedByAccount={capabilityResolver.resolvedCapabilities}
-						valuesByAccount={requiredValuesByAccount}
-						{linkedAccountIds}
-						optionGroupsByAccount={capabilityResolver.destinationOptionsByAccount}
-						optionErrorsByAccount={capabilityResolver.destinationOptionsErrors}
-						optionsLoadingAccountIds={capabilityResolver.destinationOptionsLoadingAccountIds}
-						onChange={updateAccountSetting}
-						onOptionSearch={(account, setting, search) => {
-							if (setting.options_source)
-								void capabilityResolver.loadDestinationOptions(
-									account,
-									true,
-									setting.options_source,
-									search
-								);
-						}}
-						onAddMedia={() => chooseFiles(activePostIndex)}
-						mediaActionDisabled={hasPendingPasteMediaUploads}
-					/>
-				{/if}
-				{#if inlineSettingsAccount && inlineSettingsReady && !(settingsDialogOpen && settingsAccountId === inlineSettingsAccount.id)}
-					{@const account = inlineSettingsAccount}
-					<!-- PostMovo fork: YouTube settings sit under the text, like Buffer. -->
-					<section
-						class="mt-4 rounded-lg border p-4"
-						aria-labelledby="composer-inline-settings-title"
-						data-testid="composer-inline-settings"
-					>
-						<div class="mb-3 flex items-center gap-2">
-							<h2
-								id="composer-inline-settings-title"
-								class="min-w-0 flex-1 truncate text-sm font-semibold"
-							>
-								{m.compose_account_settings({ platform: destinationPlatformName(account) })}
-							</h2>
-							<Button
-								variant="ghost"
-								size="sm"
-								onclick={() => capabilityResolver.openDestinationSettings(account)}
-								data-testid="composer-inline-settings-more"
-								><ThemeIcon role="settings" class="size-4" />{m.common_more_options()}</Button
-							>
-						</div>
-						{#await import('./destination-settings-dialog.svelte') then { default: DestinationSettingsDialog }}
-							<DestinationSettingsDialog
-								inline
-								fieldOrder={inlineSettingsFields}
+				{#if selectedAccounts.length > 0}
+					<div data-testid="composer-destinations">
+						{#each selectedAccounts as account (account.id)}
+							<DestinationRow
 								{account}
-								notices={capabilityResolver.resolvedCapabilities[account.id]?.notices ?? []}
-								settings={visibleSettings(account)}
-								values={dialogSettingsForAccount(account)}
-								optionGroups={capabilityResolver.destinationOptionsByAccount[account.id] ?? {}}
-								optionNextCursors={capabilityResolver.destinationOptionCursorsByAccount[
-									account.id
-								] ?? {}}
-								optionsLoading={capabilityResolver.destinationOptionsLoadingAccountIds.has(
-									account.id
-								)}
-								optionsError={capabilityResolver.destinationOptionsErrors[account.id] ?? ''}
-								formatValue={requestedOutputProfiles[account.id] ||
-									capabilityResolver.resolvedCapabilities[account.id]?.output_profile ||
-									''}
-								formatOptions={accountUsesManualFormat(account)
-									? destinationFormatOptions(account)
-									: []}
-								onFormatChange={(value) => selectDestinationFormat(account, value)}
-								onChange={(key, value) => updateAccountSetting(account, key, value)}
-								onOptionSearch={(setting, search) => {
-									if (setting.options_source) {
-										void capabilityResolver.loadDestinationOptions(
-											account,
-											true,
-											setting.options_source,
-											search
-										);
-									}
-								}}
-								onOptionLoadMore={(setting) => {
-									if (setting.options_source) {
-										void capabilityResolver.loadDestinationOptions(
-											account,
-											true,
-											setting.options_source,
-											'',
-											true
-										);
-									}
-								}}
-								onRetry={() => void capabilityResolver.loadDestinationOptions(account, true)}
-								onFileChange={(setting, file) => {
-									settingsAccountId = account.id;
-									return uploadDestinationSettingFile(setting, file);
-								}}
-								emptyTitle={titleWhenEmpty(account)}
-							/>
-						{/await}
-					</section>
-				{/if}
-			</div>
-		</div>
-		{#if resultShown}
-			<!-- The result stands alone. -->
-		{:else if wideLayout.current && toolsOpen}
-			<aside
-				class="flex w-[22rem] shrink-0 flex-col border-s bg-muted/20"
-				aria-label={m.common_tools()}
-				data-testid="composer-tools-panel"
-			>
-				{@render composerTools()}
-			</aside>
-		{:else if wideLayout.current && sidePreviewShown && sidePreviewAccount}
-			{@const sidePreviewModel = previewForAccount(sidePreviewAccount)}
-			<aside
-				class="flex w-[22rem] shrink-0 flex-col border-s bg-muted/20"
-				aria-label={m.compose_preview()}
-				data-testid="composer-side-preview"
-			>
-				<div
-					class="flex shrink-0 items-center justify-between gap-2 border-b bg-background/60 px-4 py-3"
-				>
-					{@render previewHeading(sidePreviewAccount)}
-					<div class="flex shrink-0 gap-1">
-						<Button
-							variant="ghost"
-							size="icon-sm"
-							class="text-muted-foreground"
-							onclick={() => openAccountPreview(sidePreviewAccount)}
-							title={m.compose_full_preview()}
-							aria-label={m.compose_full_preview()}
-							data-testid="composer-full-preview"
-						>
-							<ThemeIcon role="external-link" class="size-4" />
-						</Button>
-						<Button
-							variant="ghost"
-							size="icon-sm"
-							class="text-muted-foreground"
-							onclick={togglePreviewPanel}
-							aria-label={m.compose_hide_preview()}
-							data-testid="composer-side-preview-hide"
-						>
-							<ThemeIcon role="close" class="size-4" />
-						</Button>
+								format={formatLabel(account)}
+								usage={textUsage(account)}
+								issues={rowIssues(account)}
+								open={openRows.has(account.id)}
+								onToggle={() => toggleRow(account)}
+							>
+								{#snippet solve()}
+									{#if accountNeedsReconnect(account)}
+										<Button
+											variant="outline"
+											size="xs"
+											href={resolveAppPath(accountRecoveryHref(account.id))}
+											data-testid="composer-account-recovery"
+											>{m.postmovo_publish_reconnect_channel()}</Button
+										>
+									{/if}
+									<Button
+										variant="outline"
+										size="xs"
+										disabled={isSubmitting || savingEdits}
+										onclick={() => toggleAccount(account.id)}
+										data-testid="composer-leave-out">{m.postmovo_composer_leave_out()}</Button
+									>
+								{/snippet}
+								{@render accountForm(account)}
+							</DestinationRow>
+						{/each}
 					</div>
-				</div>
-				<div class="min-h-0 flex-1 overflow-y-auto">
-					<ComposerPreview model={sidePreviewModel} />
-				</div>
-			</aside>
-		{/if}
-	</div>
-	<div
-		class={['shrink-0 border-t bg-background px-3 py-2 md:px-4 md:py-3', resultShown && 'hidden']}
-		data-testid="mobile-composer-action-bar"
-	>
-		<DestinationNoticeList
-			notices={publishNotices}
-			accountLabels={deliveryAccountLabels}
-			class="mb-2"
+				{/if}
+
+				<WhenToPost
+					{timing}
+					date={selectedDate}
+					time={selectedTime}
+					timeZone={scheduleTimezoneLabel}
+					weekStartsOn={workspaceCtx.weekStartsOn}
+					nextSlot={queueSlotLabel}
+					error={scheduleInputError || scheduleProblem}
+					disabled={isSubmitting || savingEdits}
+					bind:pickerOpen={schedulePickerOpen}
+					onTiming={chooseTiming}
+					onDate={chooseDate}
+					onTimeZone={chooseTimeZone}
+				/>
+			</div>
+			<SubmitBar
+				label={submission.label}
+				enabled={submission.enabled}
+				busy={isSubmitting || savingEdits || suggestingSlot || deliveryFeedback.length > 0}
+				reasons={submission.reasons}
+				onReason={focusFirstBlocker}
+				onSubmit={() => void submission.run()}
+			>
+				{#snippet notices()}
+					<DestinationNoticeList notices={publishNotices} accountLabels={deliveryAccountLabels} />
+				{/snippet}
+				{#snippet beside()}
+					{#if approval.canRequest && autoSavesDraft && !approvalFirst && timing !== 'draft'}
+						<Button
+							variant="outline"
+							disabled={!hasContent || isSubmitting}
+							onclick={openClientReview}
+							data-testid="composer-request-approval">{m.review_send()}</Button
+						>
+					{/if}
+				{/snippet}
+			</SubmitBar>
+		</div>
+		<PreviewPane
+			accounts={selectedAccounts}
+			shown={previewAccount}
+			model={previewAccount ? previewForAccount(previewAccount) : undefined}
+			editor={{ card: nativeLinkCard }}
+			status={timingStatus}
+			usage={previewAccount ? textUsage(previewAccount) : undefined}
+			onShow={(account) => (previewAccountId = account.id)}
 		/>
-		{#if connectsFirst}
-			{@render connectActions()}
-		{:else}
-			{@render deliveryActions('w-full')}
-		{/if}
 	</div>
 </div>
 
-{#snippet previewHeading(account: SocialAccount)}
-	{#if !activeVariantAccount && selectedAccounts.length > 1}
-		<AppSelect
-			class="h-8 min-w-0 flex-1 text-sm"
-			ariaLabel={m.compose_preview_as()}
-			value={account.id}
-			options={selectedAccounts.map((option) => ({
-				value: option.id,
-				label: `${accountLabel(option)} · ${destinationPlatformName(option)}`
-			}))}
-			onValueChange={(value) => (sidePreviewAccountId = value)}
-		/>
-	{:else}
-		<p class="min-w-0 truncate text-sm font-medium">
-			{m.compose_preview()} · {destinationPlatformName(account)}
-		</p>
-	{/if}
-{/snippet}
-
-{#if !wideLayout.current}
-	<Sheet.Root bind:open={toolsOpen}>
-		<Sheet.Content
-			side={desktopComposerControls.current ? 'right' : 'bottom'}
-			class="w-full! gap-0 p-0 max-sm:max-h-[90dvh] max-sm:rounded-t-xl sm:max-w-md!"
-			data-testid="composer-tools-sheet"
-		>
-			<Sheet.Header class="sr-only">
-				<Sheet.Title>{m.common_tools()}</Sheet.Title>
-			</Sheet.Header>
-			{@render composerTools()}
-		</Sheet.Content>
-	</Sheet.Root>
-{/if}
-
-{#if !wideLayout.current && sidePreviewAccount}
-	<Sheet.Root bind:open={compactPreviewOpen}>
-		<Sheet.Content
-			side={desktopComposerControls.current ? 'right' : 'bottom'}
-			class="w-full! gap-0 p-0 max-sm:max-h-[90dvh] max-sm:rounded-t-xl sm:max-w-md!"
-			data-testid="composer-compact-preview"
-		>
-			<Sheet.Header class="border-b px-4 py-3 pe-16 text-start">
-				<Sheet.Title class="sr-only">{m.compose_preview()}</Sheet.Title>
-				{@render previewHeading(sidePreviewAccount)}
-			</Sheet.Header>
-			<div class="min-h-0 flex-1 overflow-y-auto">
-				<ComposerPreview model={previewForAccount(sidePreviewAccount)} />
-			</div>
-		</Sheet.Content>
-	</Sheet.Root>
+{#if reuseOpen}
+	<ReusePanel
+		workspaceId={selectedWorkspaceId}
+		{publicationId}
+		timeZone={workspaceCtx.settings.timezone || 'UTC'}
+		onClose={() => (reuseOpen = false)}
+		onPost={(post) => void reusePost(post)}
+		onTemplate={reuseText}
+	/>
 {/if}
 
 <ComposerAIWorkspace {ai} accounts={selectedAccounts} workspaceId={selectedWorkspaceId} />
-
-<DestinationActionDialog
-	action={destinationActions}
-	accounts={selectedAccounts}
-	activeAccountId={activeVariantAccountId}
-	uploadsPending={hasPendingPasteMediaUploads}
-	{accountLabel}
-/>
 
 <PublicationReviewControl
 	trigger={false}
@@ -6667,13 +5738,6 @@
 	prepare={prepareClientReview}
 	onChanged={applyClientReview}
 	bind:openRequest={clientReviewRequested}
-/>
-
-<ComposerSettingsSheet
-	bind:open={composerSettingsOpen}
-	{onOpenVersionHistory}
-	{onCopyAsDraft}
-	{copyingDraft}
 />
 
 <MediaPicker
@@ -6717,112 +5781,6 @@
 	}}
 />
 
-{#if settingsDialogOpen}
-	{#await import('./destination-settings-dialog.svelte') then { default: DestinationSettingsDialog }}
-		<DestinationSettingsDialog
-			bind:open={settingsDialogOpen}
-			{initialSetting}
-			textCardSavedPreview={settingsAccount ? savedCardPreviews[settingsAccount.id] : undefined}
-			textCardText={settingsAccount
-				? authoredPreviewForAccount(settingsAccount)
-						.segments.map((segment) => segment.text)
-						.join('\n\n')
-				: ''}
-			textCardAttachmentCount={settingsAccount
-				? authoredPreviewForAccount(settingsAccount).media.length
-				: 0}
-			account={settingsAccount}
-			notices={settingsAccount
-				? (capabilityResolver.resolvedCapabilities[settingsAccount.id]?.notices ?? [])
-				: []}
-			postingAs={settingsAccount
-				? (capabilityResolver.resolvedCapabilities[settingsAccount.id]?.posting_as ?? '')
-				: ''}
-			settings={settingsDialogFields}
-			loading={Boolean(settingsAccount) &&
-				!capabilityResolver.resolvedCapabilities[settingsAccount?.id ?? ''] &&
-				!capabilityResolver.capabilityResolveError}
-			emptySettingsHint={settingsDialogEmptyHint}
-			onAddMedia={settingsAccount?.id === activeVariantAccountId &&
-			activePost &&
-			!isSubmitting &&
-			!hasPendingPasteMediaUploads
-				? () => {
-						settingsDialogOpen = false;
-						chooseFiles(activePostIndex);
-					}
-				: undefined}
-			values={settingsDialogValues}
-			mediaItems={settingsDialogMedia}
-			mediaValues={settingsDialogMediaValues}
-			optionGroups={settingsAccount
-				? (capabilityResolver.destinationOptionsByAccount[settingsAccount.id] ?? {})
-				: {}}
-			optionNextCursors={settingsAccount
-				? (capabilityResolver.destinationOptionCursorsByAccount[settingsAccount.id] ?? {})
-				: {}}
-			optionsLoading={settingsAccount
-				? capabilityResolver.destinationOptionsLoadingAccountIds.has(settingsAccount.id)
-				: false}
-			optionsError={settingsAccount
-				? (capabilityResolver.destinationOptionsErrors[settingsAccount.id] ?? '')
-				: ''}
-			scopeLabel={isThread ? m.compose_thread_post({ number: activePostIndex + 1 }) : ''}
-			formatValue={settingsAccount
-				? requestedOutputProfiles[settingsAccount.id] ||
-					capabilityResolver.resolvedCapabilities[settingsAccount.id]?.output_profile ||
-					''
-				: ''}
-			formatOptions={settingsAccount && accountUsesManualFormat(settingsAccount)
-				? destinationFormatOptions(settingsAccount)
-				: []}
-			socialSet={selectedSocialSetId && selectedWorkspaceId
-				? { workspaceId: selectedWorkspaceId, id: selectedSocialSetId }
-				: undefined}
-			onFormatChange={(value) => {
-				if (settingsAccount) selectDestinationFormat(settingsAccount, value);
-			}}
-			onChange={(key, value) => {
-				if (settingsAccount) updateAccountSetting(settingsAccount, key, value);
-			}}
-			onMediaChange={(mediaID, key, value) => {
-				if (settingsAccount) updateMediaAccountSetting(settingsAccount, mediaID, key, value);
-			}}
-			onOptionSearch={(setting, search) => {
-				if (settingsAccount && setting.options_source) {
-					void capabilityResolver.loadDestinationOptions(
-						settingsAccount,
-						true,
-						setting.options_source,
-						search
-					);
-				}
-			}}
-			onOptionLoadMore={(setting) => {
-				if (settingsAccount && setting.options_source) {
-					void capabilityResolver.loadDestinationOptions(
-						settingsAccount,
-						true,
-						setting.options_source,
-						'',
-						true
-					);
-				}
-			}}
-			onRetry={() => {
-				if (settingsAccount) {
-					void capabilityResolver.loadDestinationOptions(settingsAccount, true);
-				}
-			}}
-			onFileChange={uploadDestinationSettingFile}
-			onEditCover={settingsAccount && videoCover.takesCover(settingsAccount.id)
-				? () => videoCover.edit(settingsAccount!.id)
-				: undefined}
-			emptyTitle={settingsAccount ? titleWhenEmpty(settingsAccount) : ''}
-		/>
-	{/await}
-{/if}
-
 {#if videoCover.editing}
 	<CoverDialog cover={videoCover} channels={videoCover.editing} workspaceId={selectedWorkspaceId} />
 {/if}
@@ -6848,35 +5806,3 @@
 	onSaveCopy={saveConflictedTextDraftAsCopy}
 	onOverwrite={overwriteSavedTextDraft}
 />
-
-<style>
-	.destination-tabs-scrollbar {
-		scrollbar-width: thin;
-		scrollbar-color: color-mix(in oklch, var(--foreground) 22%, transparent) transparent;
-	}
-
-	.destination-tabs-scrollbar::-webkit-scrollbar {
-		height: 6px;
-	}
-
-	.destination-tabs-scrollbar::-webkit-scrollbar-track {
-		background: transparent;
-	}
-
-	.destination-tabs-scrollbar::-webkit-scrollbar-button {
-		display: none;
-		width: 0;
-		height: 0;
-	}
-
-	.destination-tabs-scrollbar::-webkit-scrollbar-thumb {
-		border-radius: 999px;
-		background-color: color-mix(in oklch, var(--foreground) 22%, transparent);
-	}
-
-	@media (hover: hover) and (pointer: fine) {
-		.destination-tabs-scrollbar::-webkit-scrollbar-thumb:hover {
-			background-color: color-mix(in oklch, var(--foreground) 34%, transparent);
-		}
-	}
-</style>

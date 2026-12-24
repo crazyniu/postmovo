@@ -24,12 +24,18 @@ export interface CoverChannel {
 	source: string;
 }
 
+/** The cover where a video is shown, and the way to choose it. */
+export interface CoverView {
+	readonly channels: readonly CoverChannel[];
+	readonly current: Cover | null;
+	readonly edit: () => void;
+}
+
 type VideoCoverHost = Pick<
 	ComposerHost,
 	| 'selectedWorkspaceId'
 	| 'selectedAccounts'
 	| 'posts'
-	| 'activeVariantAccountId'
 	| 'resolvedCapabilities'
 	| 'getVariantMediaIds'
 	| 'settingsForAccount'
@@ -109,14 +115,23 @@ export class VideoCover {
 		})
 	);
 
-	/** The channels that take a cover of the video shown: the open tab's, or all that share it. */
+	/** The channels that show the post's own video. */
 	readonly channels = $derived.by(() => {
-		const tab = this.host.activeVariantAccountId;
 		const shared = this.sourceFor(null);
-		return this.all.filter(({ account, source }) => (tab ? account.id === tab : source === shared));
+		return this.all.filter(({ source }) => source === shared);
 	});
-
 	readonly current = $derived(this.coverOfChannels(this.channels));
+
+	/** The cover of the post's video, or of the one an account has for itself. */
+	viewFor(accountId: string | null): CoverView {
+		if (!accountId) return this;
+		const channels = this.all.filter(({ account }) => account.id === accountId);
+		return {
+			channels,
+			current: this.coverOfChannels(channels),
+			edit: () => this.edit(accountId)
+		};
+	}
 
 	coverOfChannels(channels: readonly CoverChannel[]): Cover | null {
 		const covers = channels.flatMap((channel) => this.coverFor(channel) ?? []);
@@ -132,7 +147,7 @@ export class VideoCover {
 	takesCover = (accountId: string): boolean =>
 		this.all.some(({ account }) => account.id === accountId);
 
-	/** Opens the dialog for every channel shown, or only for this one. */
+	/** Opens the dialog for every channel that shares the video, or only for this one. */
 	edit = (accountId?: string) => {
 		const channels = accountId
 			? this.all.filter(({ account }) => account.id === accountId)

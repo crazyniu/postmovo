@@ -163,7 +163,6 @@
 			savedValue={media.alt_text}
 			saving={altSaving}
 			{canEdit}
-			variant="panel"
 			onChange={(next) => (altText = next)}
 			onCommit={onSaveAlt}
 		/>
