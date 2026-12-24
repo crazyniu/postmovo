@@ -6,6 +6,7 @@
   "invite_landing_heading": "Rejoindre {workspace}",
   "notifications_event_webhook_failing": "Le webhook échoue systématiquement",
   "notifications_open_settings": "Réglages de notification",
+  "postmovo_composer_channels_choose": "Choisir des canaux",
   "postmovo_mail_change_confirm": "Confirmez votre e-mail de connexion PostMovo",
   "postmovo_mail_change_confirm_body": "Le code expire dans 15 minutes. Votre e-mail de connexion actuel reste actif jusqu’à ce que vous confirmiez celui-ci.",
   "postmovo_mail_change_requested": "Changement de votre e-mail de connexion PostMovo demandé",

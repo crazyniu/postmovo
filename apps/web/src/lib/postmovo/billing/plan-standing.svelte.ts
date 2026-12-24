@@ -265,7 +265,7 @@ export function createPlanStanding(workspaceId: () => string) {
 		get trialEndsAt(): string | undefined {
 			return data?.trial.ends_at;
 		},
-		/** People in the organization, and how many the plan allows (undefined: no limit). */
+		/** People with access to a workspace, and how many the plan allows (undefined: no limit). */
 		get members(): number {
 			return data?.members ?? 0;
 		},

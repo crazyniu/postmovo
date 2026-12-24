@@ -6,6 +6,7 @@
   "invite_landing_heading": "Unisciti a {workspace}",
   "notifications_event_webhook_failing": "Il webhook continua a non funzionare",
   "notifications_open_settings": "Impostazioni di notifica",
+  "postmovo_composer_channels_choose": "Scegli i canali",
   "postmovo_mail_change_confirm": "Conferma la tua e-mail di accesso a PostMovo",
   "postmovo_mail_change_confirm_body": "Il codice scade tra 15 minuti. La tua e-mail di accesso attuale resta attiva finché non confermi questa.",
   "postmovo_mail_change_requested": "Richiesta di modifica della tua e-mail di accesso a PostMovo",

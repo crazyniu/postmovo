@@ -6,6 +6,7 @@
   "invite_landing_heading": "{workspace} beitreten",
   "notifications_event_webhook_failing": "Webhook schlägt wiederholt fehl",
   "notifications_open_settings": "Benachrichtigungs­einstellungen",
+  "postmovo_composer_channels_choose": "Kanäle auswählen",
   "postmovo_mail_change_confirm": "Bestätige deine Anmelde-E-Mail-Adresse für PostMovo",
   "postmovo_mail_change_confirm_body": "Der Code läuft in 15 Minuten ab. Deine bisherige Anmelde-E-Mail-Adresse gilt, bis du diese bestätigst.",
   "postmovo_mail_change_requested": "Änderung deiner Anmelde-E-Mail-Adresse für PostMovo angefordert",

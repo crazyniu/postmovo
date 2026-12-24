@@ -6,6 +6,7 @@
   "invite_landing_heading": "Присоединиться к «{workspace}»",
   "notifications_event_webhook_failing": "Webhook постоянно завершается с ошибкой",
   "notifications_open_settings": "Настройки уведомлений",
+  "postmovo_composer_channels_choose": "Выбрать каналы",
   "postmovo_mail_change_confirm": "Подтвердите почту для входа в PostMovo",
   "postmovo_mail_change_confirm_body": "Код действует 15 минут. Прежняя почта для входа работает, пока вы не подтвердите эту.",
   "postmovo_mail_change_requested": "Запрошена смена почты для входа в PostMovo",

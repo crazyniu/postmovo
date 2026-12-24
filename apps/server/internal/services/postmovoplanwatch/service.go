@@ -1,6 +1,7 @@
 // Package postmovoplanwatch does what follows from an organization's plan: it
-// writes the day before a free trial costs money, lets planned posts go on that
-// waited for a plan, and says how many wait when a plan has ended.
+// writes the day before a free trial costs money, pauses people a smaller plan
+// has no seat for, lets planned posts go on that waited for a plan, and says how
+// many still wait.
 package postmovoplanwatch
 
 import (
@@ -65,13 +66,16 @@ func (s *Service) HandleJob(ctx context.Context, jobType, payload string) error 
 	case s == nil:
 		return nil
 	case jobType == jobregistry.TypePostmovoPlanSweep:
-		return errors.Join(s.announceCharges(ctx), s.resumePaid(ctx, ""))
+		return errors.Join(s.announceCharges(ctx), s.fitEverybody(ctx), s.resumePaid(ctx, ""), s.followFreeTrials(ctx))
 	}
 	var change postmovoplans.Change
 	if err := json.Unmarshal([]byte(payload), &change); err != nil {
 		return fmt.Errorf("decode plan change: %w", err)
 	}
-	return errors.Join(s.resumePaid(ctx, change.OrganizationID), s.tellWhatWaits(ctx, change.OrganizationID))
+	if change.ChannelsOnly {
+		return s.resumePaid(ctx, change.OrganizationID)
+	}
+	return errors.Join(s.fitPeople(ctx, change.OrganizationID), s.resumePaid(ctx, change.OrganizationID), s.tellWhatWaits(ctx, change.OrganizationID))
 }
 
 // announceCharges writes to everybody whose free trial ends within a day and
@@ -128,15 +132,33 @@ func (s *Service) announceCharge(ctx context.Context, trial models.OrganizationP
 	})
 }
 
-// tellWhatWaits writes to whoever paid when a subscription is over and planned
-// posts wait for the next one.
+// followFreeTrials does it for trials without a card, which end by themselves.
+// A trial of the last day may come up again; its mail goes out once.
+func (s *Service) followFreeTrials(ctx context.Context) error {
+	var ended []string
+	now := s.now()
+	if err := s.db.NewSelect().Model((*models.OrganizationPlan)(nil)).Column("organization_id").
+		Where("plan = ? AND trial_ends_at > ? AND trial_ends_at <= ?", string(postmovoplans.Free), now.Add(-24*time.Hour), now).
+		Order("trial_ends_at ASC").Scan(ctx, &ended); err != nil {
+		return fmt.Errorf("loading free trials that ended: %w", err)
+	}
+	var failed error
+	for _, organizationID := range ended {
+		failed = errors.Join(failed, s.tellWhatWaits(ctx, organizationID))
+	}
+	return failed
+}
+
+// tellWhatWaits writes to whoever pays when planned posts wait, because the
+// subscription is over or because a smaller plan locks their channels.
 func (s *Service) tellWhatWaits(ctx context.Context, organizationID string) error {
 	standing, err := s.plans.Standing(ctx, organizationID)
 	if err != nil {
 		return err
 	}
-	ended := standing.Subscription
-	if ended.ID == "" || ended.Live() {
+	subscription := standing.Subscription
+	ended := subscription.ID != "" && !subscription.Live()
+	if standing.Plan == postmovoplans.None && !ended {
 		return nil
 	}
 	channels, err := s.plans.Unpaid(ctx, standing)
@@ -152,11 +174,22 @@ func (s *Service) tellWhatWaits(ctx context.Context, organizationID string) erro
 	if waiting == 0 {
 		return nil
 	}
-	return s.write(ctx, standing, "plan-ended:"+string(ended.Store)+":"+ended.ID, func(words wording.Words, home homeWorkspace) notifications.PlanMail {
+	posts := strconv.Itoa(waiting)
+	if ended {
+		return s.write(ctx, standing, "plan-ended:"+string(subscription.Store)+":"+subscription.ID, func(words wording.Words, home homeWorkspace) notifications.PlanMail {
+			return notifications.PlanMail{
+				Title: words.Say("postmovo_mail_ended_title"), Body: words.Say("postmovo_mail_ended_body", "count", posts),
+				Label: words.Say("postmovo_plan_choose"), Href: home.plansHref(),
+			}
+		})
+	}
+	// Once for a plan and the time that is paid for.
+	key := "channels-locked:" + organizationID + ":" + string(standing.Plan) + ":" + subscription.RenewsAt.UTC().Format(time.DateOnly)
+	return s.write(ctx, standing, key, func(words wording.Words, home homeWorkspace) notifications.PlanMail {
 		return notifications.PlanMail{
-			Title: words.Say("postmovo_mail_ended_title"),
-			Body:  words.Say("postmovo_mail_ended_body", "count", strconv.Itoa(waiting)),
-			Label: words.Say("postmovo_plan_choose"), Href: home.plansHref(),
+			Title: words.Say("postmovo_mail_locked_title"),
+			Body:  words.Say("postmovo_mail_locked_body", "channels", strconv.FormatInt(standing.Limits.Channels, 10), "count", posts),
+			Label: words.Say("postmovo_composer_channels_choose"), Href: home.plansHref() + "&channels=1",
 		}
 	})
 }

@@ -136,6 +136,7 @@ type SetWorkspacePlanInput struct {
 func (h *PlansHandler) RegisterRoutes(api huma.API) {
 	h.registerCheckoutRoutes(api)
 	h.registerStoreRoutes(api)
+	h.registerChannelRoutes(api)
 	huma.Register(api, huma.Operation{
 		OperationID: "get-workspace-plan", Method: http.MethodGet, Path: "/workspaces/{id}/plan",
 		Summary:     "Get the organization's plan",

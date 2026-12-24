@@ -6,6 +6,7 @@
   "invite_landing_heading": "{workspace} 참여",
   "notifications_event_webhook_failing": "Webhook이 계속 실패합니다",
   "notifications_open_settings": "알림 설정",
+  "postmovo_composer_channels_choose": "채널 선택",
   "postmovo_mail_change_confirm": "PostMovo 로그인 이메일 확인",
   "postmovo_mail_change_confirm_body": "코드는 15분 후 만료됩니다. 확인할 때까지 현재 로그인 이메일이 유지됩니다.",
   "postmovo_mail_change_requested": "PostMovo 로그인 이메일 변경 요청",

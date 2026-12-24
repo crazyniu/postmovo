@@ -456,6 +456,8 @@ type WorkspaceMember struct {
 	CreatedAt     time.Time `bun:",nullzero,notnull,default:current_timestamp" json:"created_at"`
 	UpdatedAt     time.Time `bun:",nullzero,notnull,default:current_timestamp" json:"updated_at"`
 	DeactivatedAt time.Time `bun:"deactivated_at,nullzero" json:"deactivated_at,omitempty"`
+	// PlanPausedAt is set while a smaller plan keeps the person out (PostMovo).
+	PlanPausedAt time.Time `bun:"plan_paused_at,nullzero" json:"-"`
 }
 
 type WorkspaceInvitation struct {

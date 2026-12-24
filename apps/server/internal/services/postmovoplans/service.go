@@ -273,22 +273,29 @@ func (s *Service) SetBillingEmail(ctx context.Context, organizationID, email str
 	return nil
 }
 
-// Members counts the people in the organization.
+// Members counts the people who work in the organization's workspaces.
 func (s *Service) Members(ctx context.Context, organizationID string) (int, error) {
-	count, err := s.db.NewSelect().Model((*models.OrganizationMember)(nil)).Where("organization_id = ?", organizationID).Count(ctx)
-	if err != nil {
+	var count int
+	if err := s.db.NewSelect().TableExpr("workspace_members AS member").ColumnExpr("count(DISTINCT member.user_id)").
+		Join("JOIN workspaces AS workspace ON workspace.id = member.workspace_id").
+		Where("workspace.organization_id = ? AND member.status = ?", organizationID, models.WorkspaceMemberStatusActive).
+		Scan(ctx, &count); err != nil {
 		return 0, fmt.Errorf("counting organization members: %w", err)
 	}
-	return int(count), nil
+	return count, nil
 }
 
 // StandingOfUser returns the best plan among the organizations a person
 // belongs to. API keys, app clients and API usage belong to the person, so
-// they follow that plan. A person in no organization is on Free.
+// they follow that plan. One that keeps the person out does not count, and a
+// person in no organization is on Free.
 func (s *Service) StandingOfUser(ctx context.Context, userID string) (Standing, error) {
 	var organizationIDs []string
-	if err := s.db.NewSelect().Model((*models.OrganizationMember)(nil)).Column("organization_id").
-		Where("user_id = ?", userID).Order("created_at ASC").Scan(ctx, &organizationIDs); err != nil {
+	if err := s.db.NewSelect().TableExpr("organization_members AS seat").ColumnExpr("seat.organization_id").
+		Where("seat.user_id = ?", userID).
+		Where(`NOT EXISTS (SELECT 1 FROM workspace_members AS member JOIN workspaces AS workspace ON workspace.id = member.workspace_id
+			WHERE member.user_id = seat.user_id AND workspace.organization_id = seat.organization_id AND member.plan_paused_at IS NOT NULL)`).
+		OrderExpr("seat.created_at ASC").Scan(ctx, &organizationIDs); err != nil {
 		return Standing{}, fmt.Errorf("loading organizations: %w", err)
 	}
 	best := Standing{Plan: Free, BillingCycle: "monthly", Limits: limitsFor(Free, 0)}
@@ -320,19 +327,22 @@ func (s *Service) ResetTrial(ctx context.Context, organizationID string) error {
 type channelRow struct {
 	Channel
 
-	ID string `bun:"id"`
+	ID          string `bun:"id"`
+	WorkspaceID string `bun:"workspace_id"`
 }
 
+// channelsWithDB lists the organization's channels in the order the plan gives
+// them its places: first those somebody chose to keep, then the oldest.
 func channelsWithDB(ctx context.Context, db bun.IDB, organizationID string) ([]channelRow, error) {
 	var rows []channelRow
 	err := db.NewSelect().
 		TableExpr("social_accounts AS account").
-		ColumnExpr("account.id, account.platform, account.account_id, account.instance_url").
+		ColumnExpr("account.id, account.workspace_id, account.platform, account.account_id, account.instance_url").
 		ColumnExpr("COALESCE(NULLIF(account.account_username, ''), account.platform) AS name").
 		Join("JOIN workspaces AS workspace ON workspace.id = account.workspace_id").
 		Where("workspace.organization_id = ?", organizationID).
 		Where("account.is_active = ?", true).
-		OrderExpr("account.created_at ASC, account.id ASC").
+		OrderExpr("account.plan_kept DESC, account.created_at ASC, account.id ASC").
 		Scan(ctx, &rows)
 	if err != nil {
 		return nil, fmt.Errorf("loading organization channels: %w", err)
@@ -340,28 +350,33 @@ func channelsWithDB(ctx context.Context, db bun.IDB, organizationID string) ([]c
 	return rows, nil
 }
 
-// Channels returns how many channels the organization has connected and which
-// of them the plan locks: X channels on a plan without X, and every channel
-// past the plan's count, oldest kept first. A locked channel stays connected
-// and keeps its posts, but nothing publishes to it.
-func (s *Service) Channels(ctx context.Context, standing Standing) (connected int, locked []string, err error) {
-	rows, err := channelsWithDB(ctx, s.db, standing.OrganizationID)
-	if err != nil {
-		return 0, nil, err
-	}
+// lockedChannels names the channels the limits leave without a place.
+func lockedChannels(rows []channelRow, limits Limits) []string {
 	kept := int64(0)
-	locked = []string{}
+	locked := []string{}
 	for _, row := range rows {
 		switch {
-		case row.Platform == platformX && !standing.Limits.X:
+		case row.Platform == platformX && !limits.X:
 			locked = append(locked, row.ID)
-		case standing.Limits.Channels != Unlimited && kept >= standing.Limits.Channels:
+		case limits.Channels != Unlimited && kept >= limits.Channels:
 			locked = append(locked, row.ID)
 		default:
 			kept++
 		}
 	}
-	return len(rows), locked, nil
+	return locked
+}
+
+// Channels returns how many channels the organization has connected and which
+// of them the plan locks: X channels on a plan without X, and every channel
+// past the plan's count. A locked channel stays connected and keeps its posts,
+// but nothing publishes to it.
+func (s *Service) Channels(ctx context.Context, standing Standing) (connected int, locked []string, err error) {
+	rows, err := channelsWithDB(ctx, s.db, standing.OrganizationID)
+	if err != nil {
+		return 0, nil, err
+	}
+	return len(rows), lockedChannels(rows, standing.Limits), nil
 }
 
 // Check answers upstream's limit checks from the plan: connected channels,

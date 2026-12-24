@@ -199,6 +199,7 @@ type WorkspaceMemberResponse struct {
 	CreatedAt     string  `json:"created_at" doc:"When access was first granted"`
 	UpdatedAt     string  `json:"updated_at" doc:"When access last changed"`
 	DeactivatedAt *string `json:"deactivated_at,omitempty" doc:"When access was temporarily deactivated"`
+	PausedByPlan  bool    `json:"paused_by_plan,omitempty" doc:"The plan has no seat for the person. Their access returns by itself with a larger one."`
 }
 
 type WorkspaceInvitationResponse struct {
@@ -1090,6 +1091,7 @@ func workspaceMemberResponse(member workspaceteam.Member) WorkspaceMemberRespons
 		Role: member.Role, Status: member.Status,
 		CreatedAt: formatRequiredTime(member.CreatedAt), UpdatedAt: formatRequiredTime(member.UpdatedAt, member.CreatedAt),
 		DeactivatedAt: optionalTime(member.DeactivatedAt),
+		PausedByPlan:  !member.PlanPausedAt.IsZero(),
 	}
 }
 
@@ -1136,6 +1138,8 @@ func invitationAcceptanceHTTPError(err error) error {
 	switch workspaceteam.ErrorKindOf(err) {
 	case workspaceteam.ErrorNotFound, workspaceteam.ErrorForbidden, workspaceteam.ErrorConflict, workspaceteam.ErrorInvalid:
 		return huma.Error409Conflict("This invitation cannot be accepted. Ask a Workspace administrator for a new invitation.")
+	case workspaceteam.ErrorPayment:
+		return huma.NewError(http.StatusPaymentRequired, err.Error())
 	default:
 		return huma.Error500InternalServerError("failed to accept workspace invitation")
 	}

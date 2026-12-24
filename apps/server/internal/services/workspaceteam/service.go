@@ -692,14 +692,18 @@ func (s *Service) FindInvitationByID(ctx context.Context, invitationID string) (
 }
 
 func (s *Service) AcceptInvitation(ctx context.Context, invitation models.WorkspaceInvitation, userID string) error {
+	seats, err := s.seatDecision(ctx, invitation.WorkspaceID)
+	if err != nil {
+		return err
+	}
 	userID = strings.TrimSpace(userID)
 	now := s.now()
 	return s.db.RunInTx(ctx, &sql.TxOptions{}, func(txCtx context.Context, tx bun.Tx) error {
-		return s.acceptInvitation(txCtx, tx, invitation, userID, now)
+		return s.acceptInvitation(txCtx, tx, invitation, userID, seats, now)
 	})
 }
 
-func (s *Service) acceptInvitation(ctx context.Context, tx bun.Tx, invitation models.WorkspaceInvitation, userID string, now time.Time) error {
+func (s *Service) acceptInvitation(ctx context.Context, tx bun.Tx, invitation models.WorkspaceInvitation, userID string, seats entitlements.Decision, now time.Time) error {
 	if err := lockWorkspace(ctx, tx, invitation.WorkspaceID); err != nil {
 		return err
 	}
@@ -719,6 +723,9 @@ func (s *Service) acceptInvitation(ctx context.Context, tx bun.Tx, invitation mo
 		return err
 	}
 	if err := ensureNotWorkspaceMember(ctx, tx, invitation.WorkspaceID, userID); err != nil {
+		return err
+	}
+	if err := requireSeat(ctx, tx, invitation.WorkspaceID, seats); err != nil {
 		return err
 	}
 	if err := createAcceptedMemberships(ctx, tx, invitation, userID, now); err != nil {
@@ -997,11 +1004,15 @@ func persistMemberState(
 	deactivatedAt time.Time,
 	now time.Time,
 ) error {
-	result, err := tx.NewUpdate().Model((*models.WorkspaceMember)(nil)).
+	update := tx.NewUpdate().Model((*models.WorkspaceMember)(nil)).
 		Set("role = ?", newRole).Set("status = ?", newStatus).Set("updated_at = ?", now).
 		Set("deactivated_at = ?", nullTime(deactivatedAt)).
-		Where("workspace_id = ? AND user_id = ? AND role = ? AND status = ?", input.WorkspaceID, input.SubjectUserID, member.Role, member.Status).
-		Exec(ctx)
+		Where("workspace_id = ? AND user_id = ? AND role = ? AND status = ?", input.WorkspaceID, input.SubjectUserID, member.Role, member.Status)
+	if newStatus != member.Status {
+		// PostMovo fork: from here on an administrator decides, not the plan.
+		update = update.Set("plan_paused_at = NULL")
+	}
+	result, err := update.Exec(ctx)
 	if err != nil {
 		return err
 	}

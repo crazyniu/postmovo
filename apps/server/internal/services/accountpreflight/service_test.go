@@ -58,6 +58,11 @@ func seedPreflightCandidate(t *testing.T, db *bun.DB, runAt time.Time) {
 	require.NoError(t, err)
 	_, err = db.NewInsert().Model(&models.Workspace{ID: "workspace-1", OrganizationID: "org-1", Name: "Launch"}).Exec(t.Context())
 	require.NoError(t, err)
+	_, err = db.NewInsert().Model(&[]models.WorkspaceMember{
+		{WorkspaceID: "workspace-1", UserID: "user-1", Role: models.WorkspaceRoleEditor, Status: models.WorkspaceMemberStatusActive},
+		{WorkspaceID: "workspace-1", UserID: "user-2", Role: models.WorkspaceRoleEditor, Status: models.WorkspaceMemberStatusActive},
+	}).Exec(t.Context())
+	require.NoError(t, err)
 	_, err = db.NewInsert().Model(&models.SocialAccount{
 		ID: "account-1", WorkspaceID: "workspace-1", Slug: "account", Platform: "x",
 		AccountID: "provider-account-1", AccountUsername: "Founder", DisplayName: "Founder", CapabilityState: "{}",
@@ -103,6 +108,9 @@ func seedPreflightReconnectRecipients(t *testing.T, db *bun.DB, connectorID stri
 		{WorkspaceID: "workspace-1", UserID: "admin-2", Role: models.WorkspaceRoleAdmin, Status: models.WorkspaceMemberStatusActive},
 		{WorkspaceID: "workspace-1", UserID: "editor-1", Role: "editor", Status: models.WorkspaceMemberStatusActive},
 		{WorkspaceID: "workspace-1", UserID: "admin-inactive", Role: models.WorkspaceRoleAdmin, Status: models.WorkspaceMemberStatusInactive},
+	}
+	if connectorID != "admin-1" {
+		members = append(members, models.WorkspaceMember{WorkspaceID: "workspace-1", UserID: connectorID, Role: "editor", Status: models.WorkspaceMemberStatusActive})
 	}
 	_, err = db.NewInsert().Model(&members).Exec(ctx)
 	require.NoError(t, err)
