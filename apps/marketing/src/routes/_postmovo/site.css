@@ -220,6 +220,10 @@
 	fill: currentColor;
 	overflow: visible;
 }
+/* A mark with its own colours would drown in the tile's. */
+.pm-tile-white path {
+	fill: currentColor;
+}
 
 /* Sections */
 .pm-section {

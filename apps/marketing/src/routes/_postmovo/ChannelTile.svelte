@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Store from '@lucide/svelte/icons/store';
-	import { isBlackBrand, markFit } from '#lib/postmovo/mark-fit.ts';
+	import { isBlackBrand, isColouredMark, markFit } from '#lib/postmovo/mark-fit.ts';
 	import PlatformGlyph from '../_components/PlatformGlyph.svelte';
 	import { channelColor } from './site';
 
@@ -17,6 +17,7 @@
 
 <span
 	class="pm-tile {className}"
+	class:pm-tile-white={isColouredMark(platform)}
 	style:width="{size}px"
 	style:height="{size}px"
 	style:background={inverted ? '#fff' : channelColor(platform)}

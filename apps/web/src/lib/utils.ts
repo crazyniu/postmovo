@@ -205,7 +205,7 @@ export const PLATFORM_COLORS = {
 	tiktok: 'bg-zinc-900',
 	pinterest: 'bg-red-700',
 	reddit: 'bg-orange-600',
-	slack: 'bg-purple-800',
+	slack: 'bg-[#4a154b]',
 	whatsapp: 'bg-green-600',
 	snapchat: 'bg-yellow-400',
 	telegram: 'bg-sky-500',
