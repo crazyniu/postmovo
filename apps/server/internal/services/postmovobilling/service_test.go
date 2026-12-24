@@ -34,8 +34,8 @@ type fakePaddle struct {
 	charges  []any
 	declined bool
 	// silent leaves a charge without an answer.
-	silent bool
-	changes  int
+	silent  bool
+	changes int
 }
 
 var declinedPayment = map[string]any{"error": map[string]any{"type": "request_error", "code": "subscription_payment_declined", "detail": "declined"}}
