@@ -1198,10 +1198,10 @@
     text-align: start;
     transition: background-color 120ms;
   }
-  [data-slot="choice"]:is(label, button):not(:disabled) {
+  [data-slot="choice"]:is(a, label, button):not(:disabled) {
     cursor: pointer;
   }
-  [data-slot="choice"]:is(label, button):not(:disabled):hover {
+  [data-slot="choice"]:is(a, label, button):not(:disabled):hover {
     background: var(--navigation-hover);
   }
   [data-slot="choice"]:has([role="radio"][data-state="checked"]) {

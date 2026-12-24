@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { BarChart } from '@openpost/ui/components/charts';
 	import { Button } from '@openpost/ui/components/button';
-	import { resolveAppPath } from '#lib/app-path.ts';
-	import SectionHeading from '#lib/components/section-heading.svelte';
+	import { Panel } from '@openpost/ui/components/panel';
 	import { getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { TrackedLinkReport } from '#lib/query/tracked-links.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
+	import ChartCard from '#lib/postmovo/kit/chart-card.svelte';
 	import { formatClicks } from './format.ts';
 	import {
 		breakdownLabel,
@@ -15,9 +15,15 @@
 		type BreakdownDimension
 	} from './report-labels.ts';
 
-	let { dimension, report }: { dimension: BreakdownDimension; report: TrackedLinkReport } =
-		$props();
-	const uid = $props.id();
+	let {
+		dimension,
+		report,
+		onlink
+	}: {
+		dimension: BreakdownDimension;
+		report: TrackedLinkReport;
+		onlink?: (id: string) => void;
+	} = $props();
 	const limit = 5;
 	let expanded = $state(false);
 	const rows = $derived(breakdownRows(report, dimension));
@@ -42,18 +48,12 @@
 	}
 </script>
 
-<section class="min-w-0 border-t pt-3" aria-labelledby={uid}>
-	<div class="mb-2 flex items-center justify-between gap-2">
-		<SectionHeading id={uid} level={3}>{title}</SectionHeading>
-		{#if dimension === 'hour' && workspaceCtx.settingsReady}
-			<span class="text-end text-xs wrap-anywhere text-muted-foreground"
-				>{workspaceCtx.settings.timezone || 'UTC'}</span
-			>
-		{:else if dimension !== 'hour'}
-			<span class="text-xs text-muted-foreground">{m.common_clicks()}</span>
-		{/if}
-	</div>
-	{#if dimension === 'hour'}
+{#if dimension === 'hour'}
+	<ChartCard
+		{title}
+		description={workspaceCtx.settingsReady ? workspaceCtx.settings.timezone || 'UTC' : ''}
+		wide
+	>
 		<BarChart
 			data={hourly}
 			x="label"
@@ -63,31 +63,29 @@
 			locale={getLocaleTag()}
 			ariaLabel={title}
 		/>
-	{:else}
+	</ChartCard>
+{:else}
+	<Panel {title} tools={unit}>
 		<ol class="space-y-1">
 			{#each expanded ? rows : rows.slice(0, limit) as row (row.label)}
 				{@const label = breakdownLabel(dimension, row.label, report.links)}
 				{@const link = dimension === 'link' && report.links.find((item) => item.id === row.label)}
 				{@const share = report.clicks > 0 ? row.clicks / report.clicks : 0}
-				<li class="relative flex min-h-9 items-center gap-2 rounded-sm px-2.5 text-sm">
+				<li class="relative flex min-h-9 items-center gap-2 px-2">
 					<span
-						class="absolute inset-y-0 start-0 rounded-sm bg-primary/10"
+						class="absolute inset-y-0 start-0 bg-primary/10"
 						style:width={Math.min(100, share * 100) + '%'}
 						aria-hidden="true"
 					></span>
 					{#if dimension === 'country' && flag(row.label)}
 						<span class="relative" aria-hidden="true">{flag(row.label)}</span>
 					{/if}
-					{#if link}
-						<a
-							class="relative min-w-0 flex-1 truncate font-medium underline-offset-4 hover:underline"
+					{#if link && onlink}
+						<button
+							type="button"
+							class="relative min-w-0 flex-1 truncate rounded-sm text-start font-medium underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
 							title={label}
-							href={resolveAppPath('/analytics/links/' + link.id)}
-						>
-							{#if link.title}<span class="block truncate"><bdi>{link.title}</bdi></span>{/if}
-							<bdi class={link.title ? 'block truncate text-xs text-muted-foreground' : ''}
-								>{label}</bdi
-							></a
+							onclick={() => onlink(link.id)}><bdi>{link.title || label}</bdi></button
 						>
 					{:else}
 						<span class="relative min-w-0 flex-1 truncate" title={label}><bdi>{label}</bdi></span>
@@ -111,5 +109,7 @@
 				<span class="sr-only">{title}</span>
 			</Button>
 		{/if}
-	{/if}
-</section>
+	</Panel>
+{/if}
+
+{#snippet unit()}<span>{m.common_clicks()}</span>{/snippet}
