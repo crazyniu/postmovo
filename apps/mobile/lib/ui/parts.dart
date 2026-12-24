@@ -64,9 +64,13 @@ class RowCard extends StatelessWidget {
         children: [
           for (final (i, row) in rows.indexed) ...[
             if (i > 0)
-              Padding(
-                padding: EdgeInsetsDirectional.only(start: inset),
-                child: Divider(height: 1, thickness: 1, color: context.c.line),
+              Rise(
+                order: i,
+                dy: 0,
+                child: Padding(
+                  padding: EdgeInsetsDirectional.only(start: inset),
+                  child: Divider(height: 1, thickness: 1, color: context.c.line),
+                ),
               ),
             Rise(order: i, dy: 8, child: row),
           ],

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' show PathMetric;
 
+import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -24,12 +25,9 @@ class LaunchCurtain extends ConsumerStatefulWidget {
 }
 
 class _LaunchCurtainState extends ConsumerState<LaunchCurtain> with TickerProviderStateMixin {
-  late final _intro = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1250),
-  );
-  late final _leave = AnimationController(vsync: this, duration: const Duration(milliseconds: 720));
-  bool _begun = false, _ready = false, _gone = false;
+  late final _intro = AnimationController(vsync: this), _leave = AnimationController(vsync: this);
+  Ticker? _ticker;
+  bool _begun = false, _ready = false, _leaving = false, _gone = false;
 
   @override
   void didChangeDependencies() {
@@ -42,9 +40,24 @@ class _LaunchCurtainState extends ConsumerState<LaunchCurtain> with TickerProvid
     } else {
       // The first frames of a cold start are slow: the loop begins when the picture stands.
       WidgetsBinding.instance.addPostFrameCallback(
-        (_) => mounted ? _intro.forward().whenComplete(_introDone) : null,
+        (_) => mounted ? _play(_intro, 1250, _introDone) : null,
       );
     }
+  }
+
+  /// Goes on from picture to picture instead of by the clock: while the app loads, some pictures
+  /// take long, and by the clock the plane would jump over most of its loop.
+  void _play(AnimationController part, int milliseconds, VoidCallback done) {
+    var last = Duration.zero;
+    _ticker?.dispose();
+    _ticker = createTicker((now) {
+      final step = math.min((now - last).inMicroseconds, 22000);
+      last = now;
+      part.value += step / (milliseconds * 1000);
+      if (part.value < 1) return;
+      _ticker!.stop();
+      done();
+    })..start();
   }
 
   void _introDone() {
@@ -53,18 +66,19 @@ class _LaunchCurtainState extends ConsumerState<LaunchCurtain> with TickerProvid
   }
 
   void _open() {
-    if (!mounted || !_ready || _leave.isAnimating || _gone) return;
+    if (!mounted || !_ready || _leaving || _gone) return;
     if (ref.read(sessionProvider).state == SessionState.starting) return;
     // One frame for the page beneath, which may have come this moment.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _leave.isAnimating || _gone) return;
-      curtainUp.value = true;
-      _leave.forward().whenComplete(() => mounted ? setState(() => _gone = true) : null);
+      if (!mounted || _leaving || _gone) return;
+      _leaving = curtainUp.value = true;
+      _play(_leave, 720, () => setState(() => _gone = true));
     });
   }
 
   @override
   void dispose() {
+    _ticker?.dispose();
     _intro.dispose();
     _leave.dispose();
     super.dispose();

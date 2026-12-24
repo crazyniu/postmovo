@@ -431,15 +431,10 @@ func (s *Service) rowFor(current state, owner string, known, before *row) *row {
 		Store: string(current.Store), SubscriptionID: current.ID, OrganizationID: owner, ProductID: current.ProductID,
 		Status: current.Status, Test: current.Test, PaidUntil: current.PaidUntil, UpdatedAt: current.readAt,
 	}
+	if current.Replaced && known.live() && (known.Status != statusReplaced || known.CheckAt.After(current.readAt)) {
+		return known.replacedAt(current.readAt)
+	}
 	switch {
-	case current.Replaced && known.live() && (known.Status != statusReplaced || known.CheckAt.After(current.readAt)):
-		// Google ends the old purchase before the new one arrives.
-		*next = *known
-		if known.Status != statusReplaced {
-			next.Status, next.CheckAt = statusReplaced, current.readAt.Add(checkRetry)
-		}
-		next.UpdatedAt = current.readAt
-		return next
 	case !current.live():
 	case current.NextProductID != "":
 		next.NextProductID, next.NextAt = current.NextProductID, current.PaidUntil
@@ -454,6 +449,17 @@ func (s *Service) rowFor(current state, owner string, known, before *row) *row {
 	}
 	next.CheckAt = nextCheck(current, next.NextAt)
 	return next
+}
+
+// replacedAt is the row while its successor is on the way: Google ends the old
+// purchase before the new one arrives.
+func (r *row) replacedAt(now time.Time) *row {
+	next := *r
+	if r.Status != statusReplaced {
+		next.Status, next.CheckAt = statusReplaced, now.Add(checkRetry)
+	}
+	next.UpdatedAt = now
+	return &next
 }
 
 // paidFor is how long the row's own plan is paid for.
@@ -554,7 +560,12 @@ func (s *Service) give(ctx context.Context, current state, next, known, before *
 			return err
 		}
 	}
-	// Google gives the money back at once. Only the buyer can end it at Apple.
+	return s.turnAway(ctx, current)
+}
+
+// turnAway ends a second subscription. Google gives the money back at once;
+// only the buyer can end it at Apple.
+func (s *Service) turnAway(ctx context.Context, current state) error {
 	if current.Unacknowledged && current.Replaces == "" {
 		if err := s.google.refund(ctx, current.ID); err != nil {
 			return fmt.Errorf("refunding the second purchase: %w", err)

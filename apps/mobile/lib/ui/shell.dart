@@ -54,6 +54,7 @@ class _ShellState extends ConsumerState<Shell> {
       return const ApprovalsPage(home: true);
     }
     final now = widget.shell.currentIndex;
+    final side = Directionality.of(context) == TextDirection.rtl ? -.06 : .06;
     return Scaffold(
       resizeToAvoidBottomInset: false,
       body: Stack(
@@ -64,11 +65,17 @@ class _ShellState extends ConsumerState<Shell> {
                 ignoring: i != now,
                 child: ExcludeSemantics(
                   excluding: i != now,
-                  child: AnimatedOpacity(
-                    opacity: i == now ? 1 : 0,
-                    duration: Motion.tab,
-                    curve: Curves.easeOut,
-                    child: TickerMode(enabled: i == now, child: page),
+                  // The old place is gone at once, the new one glides in from its own side.
+                  child: AnimatedSlide(
+                    offset: i == now || context.calm ? Offset.zero : Offset(i < now ? -side : side, 0),
+                    duration: Duration(milliseconds: i == now ? 380 : 120),
+                    curve: Motion.settle,
+                    child: AnimatedOpacity(
+                      opacity: i == now ? 1 : 0,
+                      duration: Duration(milliseconds: i == now ? 260 : 90),
+                      curve: i == now ? const Interval(.25, 1, curve: Curves.easeOut) : Curves.easeOut,
+                      child: TickerMode(enabled: i == now, child: page),
+                    ),
                   ),
                 ),
               ),
