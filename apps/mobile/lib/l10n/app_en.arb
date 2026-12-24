@@ -2033,5 +2033,13 @@
   "widgetSignIn": "Sign in to see your posts",
   "widgetPhoto": "From a photo",
   "widgetIdea": "Save an idea",
-  "widgetTurn": "Your turn"
+  "widgetTurn": "Your turn",
+  "speakPrivacy": "PostMovo gets nothing until you save.",
+  "skipFailed": "Leave them out",
+  "altFilmTitle": "Describe this video",
+  "altFilmText": "For people who can’t see it. Networks read it too.",
+  "partAdd": "Add another part",
+  "partRemove": "Remove this part",
+  "partRemoved": "Part removed.",
+  "partsShared": "Written in several parts. Change them under Everywhere."
 }

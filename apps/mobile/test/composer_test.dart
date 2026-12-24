@@ -164,6 +164,84 @@ void main() {
     expect(post.version('ch-1').settings, {'method': 'DIRECT_POST'});
   });
 
+  test('the name follows the first line until somebody names the post', () {
+    final post = writer();
+    void had(String title, String body) => post.saved = {
+      'title': title,
+      'segments': [
+        {'id': 'a', 'body': body},
+      ],
+    };
+    post.first.text = 'Three new coffees\nand more';
+    expect(post.title, 'Three new coffees');
+    had('Three', 'Three');
+    expect(post.title, 'Three new coffees', reason: 'saved in the middle of a word');
+    Json named(String title) =>
+        Version.of({
+          'title': title,
+          'segments': [
+            {'publication_segment_id': 'a', 'title_override': title, 'media_inherited': true},
+          ],
+        }).input(
+          'ch-1',
+          [Part(id: 'a')],
+          title: post.title,
+          was: 'Three',
+        );
+    expect(named('Three')['title'], 'Three new coffees');
+    expect(((named('Three')['segments'] as List).first as Json)['title_override'], isNull);
+    expect(named('For YouTube')['title'], 'For YouTube');
+    had('Spring launch', 'Three');
+    expect(post.title, 'Spring launch');
+  });
+
+  test('parts written here reach a thread, a part taken away leaves nothing behind', () async {
+    final post = writer()..channels.add('ch-1');
+    post.first.text = 'One';
+    post.fits = {
+      'ch-1': Fit({
+        'output_profile': 'threads.post',
+        'available_formats': [
+          {'output_profile': 'threads.post', 'compatible': true},
+          {'output_profile': 'threads.thread', 'compatible': true},
+        ],
+      }),
+    };
+    expect(post.canGoOn, isTrue);
+    post.addPart();
+    post.parts[1].text = 'Two';
+    Json sent() => post.version('ch-1').input('ch-1', post.parts);
+    expect(sent()['output_profile'], 'threads.thread');
+    expect(sent().containsKey('segments'), isFalse);
+
+    // As the server answers: one row for each part.
+    Json row(String id) => {
+      'publication_segment_id': id,
+      if (id == 'a') 'title_override': 'One',
+      'media_inherited': true,
+      'settings': null,
+    };
+    post.parts = [Part(id: 'a', text: 'One'), Part(id: 'b', text: 'Two')];
+    post.versions['ch-1'] = Version.of({
+      'title': 'One',
+      'output_profile': 'threads.thread',
+      'format_locked': true,
+      'segments': [row('a'), row('b')],
+    });
+    expect(post.canGoOn, isTrue);
+    post.addPart();
+    expect(sent().containsKey('segments'), isFalse, reason: 'the third part would be left out');
+    post
+      ..removePart(2)
+      ..removePart(1);
+    expect(
+      [for (final s in sent()['segments'] as List) (s as Json)['publication_segment_id']],
+      ['a'],
+    );
+    expect(sent()['format_locked'], isFalse);
+    post.settle();
+  });
+
   test('both versions mark only what the other does not have', () {
     final (a, b) = differences('Three new coffees today', 'Three coffees from today');
     String marked(List<(String, bool)> p) => p.where((x) => x.$2).map((x) => x.$1.trim()).join();

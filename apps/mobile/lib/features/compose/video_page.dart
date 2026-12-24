@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,6 +18,7 @@ import '../../ui/tokens.dart';
 import 'channel_settings.dart';
 import 'compose_page.dart';
 import 'composer.dart';
+import 'film.dart';
 
 /// The film of a post: play it, choose the picture people see first, see where it is too long.
 class VideoPage extends ConsumerStatefulWidget {
@@ -36,9 +36,8 @@ class _VideoPageState extends ConsumerState<VideoPage> {
   static const _count = 7;
 
   late Attachment _film = widget.film;
-  VideoPlayerController? _player, _reader;
-  final _plate = GlobalKey();
-  var _frames = <ui.Image?>[];
+  VideoPlayerController? _player;
+  var _frames = <Uint8List?>[];
   bool _broken = false;
   Timer? _settle;
   double? _drag;
@@ -53,20 +52,19 @@ class _VideoPageState extends ConsumerState<VideoPage> {
   void dispose() {
     _settle?.cancel();
     _player?.dispose();
-    _reader?.dispose();
-    for (final f in _frames) {
-      f?.dispose();
-    }
     super.dispose();
+  }
+
+  (Uri, Map<String, String>) get _place {
+    if (_film.file case final XFile file) return (Film.of(file.path), const {});
+    final address = mediaUrl(_film.raw!['url'] as String? ?? '');
+    return (Uri.parse(address), mediaHeaders(address, ref.read(sessionProvider).token));
   }
 
   VideoPlayerController _controller() {
     if (_film.file case final XFile file) return VideoPlayerController.file(File(file.path));
-    final address = mediaUrl(_film.raw!['url'] as String? ?? '');
-    return VideoPlayerController.networkUrl(
-      Uri.parse(address),
-      httpHeaders: mediaHeaders(address, ref.read(sessionProvider).token),
-    );
+    final (place, headers) = _place;
+    return VideoPlayerController.networkUrl(place, httpHeaders: headers);
   }
 
   Future<void> _open() async {
@@ -89,31 +87,14 @@ class _VideoPageState extends ConsumerState<VideoPage> {
     if (mounted) setState(() {});
   }
 
-  /// The strip shows the film itself, drawn by a second player nobody sees.
+  /// The strip shows the film itself.
   Future<void> _read(Attachment film) async {
-    final reader = _controller();
-    _reader = reader;
-    try {
-      await reader.initialize();
-      await reader.setVolume(0);
+    final (place, headers) = _place;
+    final step = _length ~/ _count;
+    for (var i = 0; i < _count; i++) {
+      final image = await Film.frame(place, at: step * i + step ~/ 2, size: 240, headers: headers);
       if (!mounted || film != _film) return;
-      setState(() {});
-      final eye = FilmEye(_plate, () => mounted && film == _film);
-      (await eye.first())?.dispose();
-      final step = reader.value.duration.inMilliseconds ~/ _count;
-      for (var i = 0; i < _count; i++) {
-        await reader.seekTo(Duration(milliseconds: step * i + step ~/ 2));
-        final image = await eye.next();
-        if (!mounted || film != _film) return image?.dispose();
-        if (image == null) continue;
-        setState(() => _frames[i] = image);
-      }
-    } on Object {
-      // The strip stays plain; the big picture still follows the finger.
-    } finally {
-      if (_reader == reader) _reader = null;
-      if (mounted) setState(() {});
-      await reader.dispose();
+      setState(() => _frames[i] = image);
     }
   }
 
@@ -298,15 +279,6 @@ class _VideoPageState extends ConsumerState<VideoPage> {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              if (_reader case final VideoPlayerController reader when reader.value.isInitialized)
-                RepaintBoundary(
-                  key: _plate,
-                  child: FittedBox(
-                    fit: BoxFit.cover,
-                    clipBehavior: Clip.hardEdge,
-                    child: SizedBox.fromSize(size: reader.value.size, child: VideoPlayer(reader)),
-                  ),
-                ),
               VideoPlayer(player),
               Center(
                 child: AnimatedOpacity(
@@ -381,7 +353,7 @@ class _VideoPageState extends ConsumerState<VideoPage> {
                               Expanded(
                                 child: f == null
                                     ? ColoredBox(color: c.fill)
-                                    : RawImage(image: f, fit: BoxFit.cover),
+                                    : Image.memory(f, fit: BoxFit.cover),
                               ),
                           ],
                         ),
