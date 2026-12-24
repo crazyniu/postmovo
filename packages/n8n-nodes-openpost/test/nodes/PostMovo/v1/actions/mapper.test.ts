@@ -14,7 +14,7 @@ describe("PostMovo request mapper", () => {
       baseUrl: "https://example.com",
       mapper,
       itemIndex: 2,
-      executionId: "exec-1",
+      run: "run-1",
       parameters: {
         get(name, fallback) {
           return (
@@ -36,7 +36,7 @@ describe("PostMovo request mapper", () => {
     });
 
     expect(request.options.url).toBe("https://example.com/api/v1/publications");
-    expect(request.options.headers?.["Idempotency-Key"]).toBe("n8n:exec-1:post.create:2");
+    expect(request.options.headers?.["Idempotency-Key"]).toStartWith("n8n:post.create:");
     expect(request.options.body).toMatchObject({
       workspace_id: "ws-1",
       title: "Launch",
@@ -55,7 +55,7 @@ describe("PostMovo request mapper", () => {
       baseUrl: "https://example.com",
       mapper,
       itemIndex: 0,
-      executionId: "exec-1",
+      run: "run-1",
       offset: 50,
       parameters: {
         get(name, fallback) {
@@ -93,7 +93,7 @@ test("mention lookup sends the search in the GET query", () => {
     baseUrl: "https://example.com",
     mapper,
     itemIndex: 0,
-    executionId: "exec",
+    run: "run-1",
     parameters: {
       get(name, fallback) {
         return name === "accountId" ? "account-1" : name === "query" ? "A & B" : fallback;
@@ -123,7 +123,7 @@ test("tracked link creation carries the retry identity in the body", () => {
       baseUrl: "https://example.com",
       mapper,
       itemIndex: 1,
-      executionId: "exec",
+      run: "run-1",
       parameters: {
         get(name, fallback) {
           const values: Record<string, unknown> = {
@@ -140,7 +140,7 @@ test("tracked link creation carries the retry identity in the body", () => {
 
   expect(build().url).toBe("https://example.com/api/v1/workspaces/ws-1/links");
   expect(build().body).toEqual({
-    request_id: "n8n:exec:trackedLink.create:1",
+    request_id: expect.stringMatching(/^n8n:trackedLink\.create:[0-9a-f]{16}$/),
     links: [{ destination: "https://example.com/a?utm_source=n8n", tags: ["spring", "launch"] }],
   });
   expect(build("order-7").body).toMatchObject({ request_id: "order-7" });

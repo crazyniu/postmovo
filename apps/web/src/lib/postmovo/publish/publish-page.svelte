@@ -31,7 +31,11 @@
 	import PlanDraftDialog from '#lib/calendar/plan-draft-dialog.svelte';
 	import type { PlannableDraft } from '#lib/calendar/draft-plan.ts';
 	import { createComposerPublicationClient } from '#lib/composer/publication-client.ts';
-	import { deliveryRecoveryAction } from '#lib/delivery-presentation.ts';
+	import {
+		deliveryNeedsEdit,
+		deliveryRecoveryAction,
+		unsentPart
+	} from '#lib/delivery-presentation.ts';
 	import type { DestructiveActionOutcome } from '#lib/destructive-action-outcome.ts';
 	import { requestDestructiveAction } from '#lib/destructive-action.ts';
 	import { toUserMessage } from '#lib/errors.ts';
@@ -52,6 +56,7 @@
 	import { channelNeedsReconnect, queuePausesQueryOptions } from '#lib/postmovo/shell.ts';
 	import { createChannelStanding } from '#lib/postmovo/channels/channel-standing.svelte.ts';
 	import { connectDialog } from '#lib/postmovo/channels/connect-dialog.svelte.ts';
+	import { reconnectAction, refreshSignedOut } from '#lib/postmovo/channels/reconnect.ts';
 	import FirstChannel from '#lib/postmovo/channels/first-channel.svelte';
 	import { resumeQueue } from '#lib/postmovo/channels/queue-pause.ts';
 	import {
@@ -243,6 +248,7 @@
 		() => [...items(scheduledQuery), ...items(failedQuery)],
 		(publication, failed) => {
 			refreshPublishViews(publication.workspace_id);
+			refreshSignedOut(publication.workspace_id, publication.renditions ?? []);
 			if (failed && !(drawerOpen && drawerPost?.id === publication.id))
 				tellFailed(publication, () => openPost(publication));
 		}
@@ -846,24 +852,20 @@
 		}
 	}
 
-	// A validation failure cannot pass on retry: edit a copy of the post instead.
+	// A refused post cannot pass on retry: edit a copy for the channels that did not get it.
 	const editRetryKeys = new Map<string, string>();
-	async function editAndRetry(publication: Publication) {
-		let key = editRetryKeys.get(publication.id);
+	async function editAndRetry(publication: Publication, rendition: Rendition) {
+		let key = editRetryKeys.get(rendition.id);
 		if (!key) {
 			key = crypto.randomUUID();
-			editRetryKeys.set(publication.id, key);
+			editRetryKeys.set(rendition.id, key);
 		}
-		const outcome = await duplicatePublicationAsDraft(publication, {
+		const outcome = await duplicatePublicationAsDraft(unsentPart(publication, rendition.id), {
 			idempotencyKey: key,
 			failureMessage: m.publication_edit_retry_failed()
 		});
 		if (outcome.status === 'failed') showToast(outcome.message, 'error');
 		if (outcome.status === 'created') await openComposerDialog(postHref(outcome.draft));
-	}
-
-	function needsEdit(rendition: Rendition) {
-		return rendition.error_action === 'edit' || rendition.delivery?.error_kind === 'validation';
 	}
 
 	async function dismissFailure(publication: Publication) {
@@ -1167,23 +1169,31 @@
 				{m.postmovo_publish_checking_hint({ platform: getPlatformName(rendition.platform) })}
 			</p>
 		{:else if canEdit && !triesAgain(rendition)}
+			{@const signIn = reconnectAction(accountByID.get(rendition.social_account_id))}
+			{#if recovery === 'manual_resolution'}
+				<p class="mt-2 text-xs text-muted-foreground">
+					{m.publication_delivery_manual_resolution_help()}
+				</p>
+			{/if}
 			<div class="mt-2 flex flex-wrap gap-2">
-				{#if recovery === 'retry' && needsEdit(rendition)}
-					<Button size="sm" onclick={() => void editAndRetry(publication)}
+				{#if signIn}
+					<Button size="sm" onclick={signIn}>{m.postmovo_publish_reconnect_channel()}</Button>
+				{/if}
+				{#if recovery === 'manual_resolution' || (recovery === 'retry' && deliveryNeedsEdit(rendition))}
+					<Button
+						variant={recovery === 'retry' ? 'default' : 'outline'}
+						size="sm"
+						onclick={() => void editAndRetry(publication, rendition)}
 						>{m.publication_delivery_edit_retry()}</Button
 					>
-				{:else if recovery === 'retry' || recovery === 'manual_resolution'}
+				{:else if recovery === 'retry'}
 					<!-- After a reconnect the same post can go out again (#50). -->
 					<Button
+						variant={signIn ? 'outline' : 'default'}
 						size="sm"
 						disabled={busy !== ''}
 						onclick={() => void retry(publication, rendition)}
 						>{m.publication_delivery_retry()}</Button
-					>
-				{/if}
-				{#if canConnect && (recovery === 'manual_resolution' || needsReconnectByID(rendition.social_account_id))}
-					<Button variant="outline" size="sm" onclick={() => reconnect(rendition.social_account_id)}
-						>{m.postmovo_publish_reconnect_channel()}</Button
 					>
 				{/if}
 			</div>

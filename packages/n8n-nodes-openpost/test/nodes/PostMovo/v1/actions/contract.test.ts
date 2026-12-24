@@ -82,7 +82,7 @@ describe("PostMovo node against the API contract", () => {
         baseUrl: "https://example.com",
         mapper,
         itemIndex: 0,
-        executionId: "run",
+        run: "run",
         parameters: { get: (name, fallback) => values.get(name) ?? fallback },
       });
 

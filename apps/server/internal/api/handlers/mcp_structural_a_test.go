@@ -8,6 +8,8 @@ import (
 	"time"
 
 	"github.com/openpost/backend/internal/models"
+	"github.com/openpost/backend/internal/platform"
+	"github.com/openpost/backend/internal/services/providerwrite"
 	"github.com/stretchr/testify/require"
 )
 
@@ -215,20 +217,24 @@ func TestMCPRetryOpsValidateBeforeDispatch(t *testing.T) {
 	})
 	require.Contains(t, mcpErrorMessage(t, empty), "no retryable failed destinations")
 
-	_, err := srv.db.NewInsert().Model(&models.Rendition{
-		ID: "rendition-retry-1", PublicationID: postID, SocialAccountID: "account-1",
-		Platform: "x", Profile: models.ContentProfileShortText, Body: "Retry me",
-		SettingsJSON: "{}", Status: models.RenditionStatusFailed,
-	}).Exec(ctx)
-	require.NoError(t, err)
-
 	unknown := mcpCallOperation(t, srv, "web-token", "retry-unknown", mcpToolRetryOne, map[string]any{
 		"post_id": postID, "variant_id": "variant-does-not-exist", "expected_revision": revision,
 	})
 	require.Contains(t, mcpErrorMessage(t, unknown), "variant not found")
 
+	// The network may have taken this one already: a second send could post it twice.
+	seedPipelinePublication(t, srv.db, models.PublicationStatusFailed)
+	seedPipelineRendition(t, srv.db, "rendition-retry-1", "x", models.RenditionStatusFailed, 0, time.Time{})
+	seedPipelineAttempt(t, srv.db, "attempt-retry-1", "", "rendition-retry-1", providerwrite.StatusAmbiguous)
+	_, err := srv.db.NewInsert().Model(&models.ProviderDelivery{
+		ID: "delivery-retry-1", WorkspaceID: "ws-1", PublicationID: pipelinePublicationID, RenditionID: "rendition-retry-1",
+		SocialAccountID: "account-1", TargetKey: "x", Provider: "x", State: providerwrite.DeliveryAmbiguous,
+		CurrentAttemptID: "attempt-retry-1", CurrentAttemptNumber: 1, CurrentAttemptCreatedAt: time.Now().UTC(),
+		RetrySafety: string(platform.PublishRetryNever),
+	}).Exec(ctx)
+	require.NoError(t, err)
 	unsafe := mcpCallOperation(t, srv, "web-token", "retry-unsafe", mcpToolRetryOne, map[string]any{
-		"post_id": postID, "variant_id": "rendition-retry-1", "expected_revision": revision,
+		"post_id": pipelinePublicationID, "variant_id": "rendition-retry-1", "expected_revision": 1,
 	})
-	require.Contains(t, mcpErrorMessage(t, unsafe), "safe delivery outcome")
+	require.Contains(t, mcpErrorMessage(t, unsafe), "resolved manually before another send")
 }
