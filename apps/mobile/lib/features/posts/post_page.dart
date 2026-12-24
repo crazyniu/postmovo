@@ -192,6 +192,11 @@ class _PostPageState extends ConsumerState<PostPage> {
     if (mounted) ref.invalidate(postProvider(widget.id));
   });
 
+  void _turn(Post post, Outlet o) =>
+      context.push('/ready/${post.id}?channel=${o.channelId}').then((_) {
+        if (mounted) ref.invalidate(postProvider(widget.id));
+      });
+
   void _again(Post post) => context.push('/compose', extra: post);
 
   void _more(Post post) => showSheet<void>(context, (sheet) {
@@ -263,16 +268,28 @@ class _PostPageState extends ConsumerState<PostPage> {
       foot: !writes
           ? null
           : switch (post.state) {
+              // Nothing is left for PostMovo to send.
+              PostState.planned
+                  when post.due != null && post.outlets.every((o) => o.byPerson || o.isLive) =>
+                BigButton(t.getReady, onTap: () => _turn(post, post.due!)),
               PostState.planned => Row(
                 spacing: 10,
                 children: [
                   Expanded(
-                    child: BigButton(
-                      t.postNow,
-                      kind: Kind.soft,
-                      busy: _busy,
-                      onTap: () => _now(post),
-                    ),
+                    // "Post now" would only bring the reminder forward.
+                    child:
+                        post.outlets.every((o) => o.byPerson || o.isLive) && post.turns.isNotEmpty
+                        ? BigButton(
+                            t.getReady,
+                            kind: Kind.soft,
+                            onTap: () => _turn(post, post.turns.first),
+                          )
+                        : BigButton(
+                            t.postNow,
+                            kind: Kind.soft,
+                            busy: _busy,
+                            onTap: () => _now(post),
+                          ),
                   ),
                   Expanded(child: BigButton(t.edit, onTap: () => _edit(post))),
                 ],
@@ -319,13 +336,19 @@ class _PostPageState extends ConsumerState<PostPage> {
         RowCard(inset: 55, [
           for (final o in post.outlets)
             () {
-              final out = channels[o.channelId]?.signedOut ?? false;
+              final out = !o.isLive && !o.byPerson && (channels[o.channelId]?.signedOut ?? false);
               return PmRow(
                 lead: Avatar(url: o.avatar, name: o.name, platform: o.platform),
                 title: o.name,
                 sub: out ? t.signedOutBy(networkName(o.platform)) : networkName(o.platform),
                 subColor: out ? c.bad : null,
-                end: out
+                end: o.isLive
+                    ? _Mark('check', t.stateLive, c.ok)
+                    : o.waitsForPerson
+                    ? (o == post.due
+                          ? SmallButton(t.getReady, kind: Kind.primary, onTap: () => _turn(post, o))
+                          : _Mark('bell', t.youPostIt, c.brandText))
+                    : out
                     ? SmallButton(
                         t.signIn,
                         kind: Kind.primary,
@@ -646,13 +669,14 @@ class _PostPageState extends ConsumerState<PostPage> {
             onTap: () => SharePlus.instance.share(ShareParams(uri: Uri.parse(links.first.link!))),
           ),
       ]),
-      Center(
-        child: Text(
-          numbers?.at == null ? t.numbersLater : t.numbersFrom(context.fromNow(numbers!.at!)),
-          textAlign: TextAlign.center,
-          style: Ty.cap.on(c.ink3),
+      if (post.outlets.any((o) => !o.byPerson))
+        Center(
+          child: Text(
+            numbers?.at == null ? t.numbersLater : t.numbersFrom(context.fromNow(numbers!.at!)),
+            textAlign: TextAlign.center,
+            style: Ty.cap.on(c.ink3),
+          ),
         ),
-      ),
     ];
   }
 }

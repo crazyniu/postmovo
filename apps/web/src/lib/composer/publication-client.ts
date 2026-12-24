@@ -321,6 +321,7 @@ function renditionInput(rendition: NonNullable<Publication['renditions']>[number
 		profile: rendition.profile,
 		output_profile: rendition.output_profile,
 		format_locked: rendition.format_locked,
+		delivery_mode: rendition.delivery_mode,
 		body: rendition.body,
 		title: rendition.title,
 		description: rendition.description,

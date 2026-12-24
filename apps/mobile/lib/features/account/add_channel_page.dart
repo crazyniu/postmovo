@@ -11,6 +11,7 @@ import '../../ui/parts.dart';
 import '../../ui/tokens.dart';
 import '../plans/buy.dart';
 import '../posts/posts_data.dart';
+import '../start/know_page.dart';
 import 'account_data.dart';
 import 'channels_page.dart';
 import 'connect.dart';
@@ -51,8 +52,13 @@ class _AddChannelPageState extends ConsumerState<AddChannelPage> {
   }
 
   Future<void> _connect(Network network) async {
+    final first = ref.read(channelsProvider).value?.isEmpty ?? false;
     setState(() => _busy = network.platform);
     final done = await addChannel(context, ref, network);
+    if (done && first && await wantsKnowPage(ref)) {
+      if (mounted) context.pushReplacement('/know');
+      return;
+    }
     if (!mounted) return;
     setState(() => _busy = null);
     if (done) context.pop();

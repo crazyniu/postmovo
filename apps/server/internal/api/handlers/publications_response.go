@@ -57,6 +57,8 @@ func renditionResponse(rendition models.Rendition, media []MediaSummary) Renditi
 		FormatLocked:     rendition.FormatLocked,
 		ScheduleOverride: formatOptionalTime(rendition.ScheduleOverride),
 		PublishedAt:      formatOptionalTime(rendition.PublishedAt),
+		DeliveryMode:     publicationFirstNonEmpty(rendition.DeliveryMode, models.DeliveryAutomatic),
+		RemindAt:         formatOptionalTime(rendition.RemindAt),
 		Body:             rendition.Body,
 		Title:            rendition.Title,
 		Description:      rendition.Description,

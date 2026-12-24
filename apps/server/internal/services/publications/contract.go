@@ -50,6 +50,8 @@ type RenditionInput struct {
 	OutputProfile    string                  `json:"output_profile,omitempty" doc:"Resolved provider-qualified output profile"`
 	FormatLocked     *bool                   `json:"format_locked,omitempty" doc:"Preserve the selected format when source content changes. Defaults to true when output_profile is provided. Pass false to keep future format selection automatic."`
 	ScheduleOverride *time.Time              `json:"schedule_override,omitempty" doc:"Optional destination-specific schedule"`
+	DeliveryMode     string                  `json:"delivery_mode,omitempty" enum:"automatic,reminder" doc:"Who posts this destination: automatic lets PostMovo publish it, reminder reminds the person to post it themselves. Omitted keeps the stored choice, or automatic for a new destination."`
+	RemindAt         time.Time               `json:"-"`
 	Body             string                  `json:"body,omitempty" doc:"Platform-specific body"`
 	Title            string                  `json:"title,omitempty" doc:"Platform-specific title"`
 	Description      string                  `json:"description,omitempty" doc:"Platform-specific description"`
@@ -172,6 +174,8 @@ type RenditionResponse struct {
 	FormatLocked     bool                       `json:"format_locked"`
 	ScheduleOverride string                     `json:"schedule_override,omitempty"`
 	PublishedAt      string                     `json:"published_at,omitempty" doc:"When this destination went out"`
+	DeliveryMode     string                     `json:"delivery_mode" enum:"automatic,reminder" doc:"Who posts this destination: PostMovo, or the person after a reminder. A reminder destination stays scheduled until the person says it is out."`
+	RemindAt         string                     `json:"remind_at,omitempty" doc:"Later reminder the person asked for, if any"`
 	Body             string                     `json:"body"`
 	Title            string                     `json:"title"`
 	Description      string                     `json:"description"`

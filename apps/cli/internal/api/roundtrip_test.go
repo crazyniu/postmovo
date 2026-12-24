@@ -308,6 +308,8 @@ const fullPublicationFixture = `{
 			"error_retryable": true,
 			"error_retry_at": "2026-07-04T21:10:00Z",
 			"error_action": "retry",
+			"delivery_mode": "reminder",
+			"remind_at": "2026-07-04T21:30:00Z",
 			"network_deletion": {"supported": true, "reconnect_required": false, "state": "deleted", "at": "2026-07-04T21:20:00Z"}
 		}
 	],

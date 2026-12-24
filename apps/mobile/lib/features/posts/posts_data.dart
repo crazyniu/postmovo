@@ -49,6 +49,12 @@ final monthPostsProvider = Provider.family<AsyncValue<List<Post>>, DateTime>((re
       );
 });
 
+/// All planned posts from now on, as far as this month's answer reaches: at least two weeks.
+final comingPostsProvider = FutureProvider<List<Post>>((ref) async {
+  final all = await ref.watch(_monthPosts(DateTime.now().month1).future);
+  return all.where((p) => p.state == PostState.planned).toList();
+});
+
 final monthSlotsProvider = FutureProvider.family<List<Slot>, DateTime>((ref, month) async {
   final workspace = await ref.watch(workspaceProvider.future);
   final now = DateTime.now(), end = month.plusMonths(1).plusDays(14);

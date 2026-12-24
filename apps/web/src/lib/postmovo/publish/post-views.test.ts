@@ -5,6 +5,7 @@ import {
 	platformChannels,
 	platformsOf,
 	awaitsUser,
+	postedByPerson,
 	postDate,
 	postDateRange,
 	postLayout,
@@ -100,6 +101,12 @@ describe('post views', () => {
 		};
 		expect(tabDate(post, 'queue')).toBe('2026-12-20T09:00:00Z');
 		expect(tabDate(post, 'queue', (channel) => channel.id === 'ig')).toBe('2026-12-22T15:00:00Z');
+	});
+
+	it('marks a channel the person posts themselves only while it waits for them', () => {
+		expect(postedByPerson({ status: 'scheduled', delivery_mode: 'reminder' })).toBe(true);
+		expect(postedByPerson({ status: 'scheduled', delivery_mode: 'automatic' })).toBe(false);
+		expect(postedByPerson({ status: 'published', delivery_mode: 'reminder' })).toBe(false);
 	});
 
 	it('keeps the sending time of a post that waits in the TikTok inbox', () => {

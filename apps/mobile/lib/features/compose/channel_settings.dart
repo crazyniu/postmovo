@@ -11,8 +11,10 @@ import '../../ui/controls.dart';
 import '../../ui/marks.dart';
 import '../../ui/parts.dart';
 import '../../ui/tokens.dart';
+import '../reminders/who_sheet.dart';
 import 'compose_page.dart';
 import 'composer.dart';
+import 'time_sheet.dart';
 
 /// Format and settings of one channel, as the server describes them. The app knows no network by
 /// name here: a new setting on the server shows up without a new app.
@@ -125,7 +127,14 @@ class ChannelSettings extends ConsumerWidget {
               post.touch();
             },
           ),
-        if (rows.isNotEmpty) RowCard(rows, inset: 0),
+        RowCard(inset: 0, [
+          PmRow(
+            title: t.whoPosts,
+            value: version.byPerson ? t.iPostShort : t.autoPostsShort,
+            onTap: () => _who(context, ref),
+          ),
+          ...rows,
+        ]),
         if (waiting.isNotEmpty)
           Text(t.finishOnComputer(waiting.join(', ')), style: Ty.sub.on(context.c.warn)),
       ],
@@ -174,6 +183,25 @@ class ChannelSettings extends ConsumerWidget {
       ],
     ),
   );
+  Future<void> _who(BuildContext context, WidgetRef ref) async {
+    final version = post.version(channel.id), at = post.at;
+    final mine = await askWhoPosts(
+      context,
+      channel: channel,
+      byPerson: version.byPerson,
+      // The time the bar below shows.
+      at: at != null && at.isAfter(DateTime.now())
+          ? at
+          : ref.read(nextSlotsProvider(post.channels.join(','))).firstOrNull,
+      others: [
+        for (final id in post.channels)
+          if (id != channel.id && !post.version(id).byPerson) ?post.fits[id]?.platform,
+      ],
+    );
+    if (mine == null || mine == version.byPerson) return;
+    version.byPerson = mine;
+    post.touch();
+  }
 
   /// "Instagram Reel" beside its two brothers is just "Reel".
   String _short(String label) {

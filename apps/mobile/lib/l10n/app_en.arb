@@ -1799,5 +1799,228 @@
   "discardText": "What you said isn’t saved yet.",
   "ideaSaved": "Idea saved.",
   "addText": "Add",
-  "notReady": "Not ready to go out yet. Open it to see what’s missing."
+  "notReady": "Not ready to go out yet. Open it to see what’s missing.",
+  "knowTitle": "Know when it goes out",
+  "knowText": "We’ll tell you when a post is live, when one fails, and when someone asks you something.",
+  "knowTurnOn": "Turn on notifications",
+  "knowSample": "Ember is back · {networks}",
+  "@knowSample": {
+    "placeholders": {
+      "networks": {
+        "type": "String"
+      }
+    }
+  },
+  "notesOff": "Notifications are off",
+  "notesOffSub": "Turn them on in the phone’s settings",
+  "openSettings": "Open settings",
+  "turnOn": "Turn on",
+  "prefSlots": "A day has free slots",
+  "prefSlotsSub": "In the evening, for the next day",
+  "noteTurn": "Your turn on {network}",
+  "@noteTurn": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "noteTurnText": "Tap, and we copy the text and save your media for you.",
+  "noteSlots": "{n, plural, =1{A free slot tomorrow} other{{n} free slots tomorrow}}",
+  "@noteSlots": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "noteSlotsText": "Fill one with an idea you already have.",
+  "getReady": "Get it ready",
+  "in30": "In 30 min",
+  "updatesChannel": "Posts and comments",
+  "remindersChannel": "Your turn to post",
+  "whoPosts": "Who posts it",
+  "whoPostsTo": "Who posts it to {network}?",
+  "@whoPostsTo": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "autoPosts": "PostMovo posts it",
+  "autoPostsShort": "PostMovo",
+  "autoPostsAt": "By itself, {when}",
+  "@autoPostsAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "autoPostsSub": "By itself, at the time you pick",
+  "iPost": "I post it",
+  "iPostShort": "You",
+  "iPostSub": "We remind you, with everything ready",
+  "withMusic": "Trending music",
+  "withStickers": "Stickers",
+  "withPolls": "Polls",
+  "withEffects": "Effects",
+  "othersAuto": "{n, plural, =1{{networks} still goes out by itself.} other{{networks} still go out by themselves.}}",
+  "@othersAuto": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "remindMeAt": "Remind me at {time}",
+  "@remindMeAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "remindMe": "Remind me",
+  "youPostIt": "You post it",
+  "yourTurn": "Your turn",
+  "remindedAt": "We remind you at {time}",
+  "@remindedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "plannedAtTime": "Planned for {when}",
+  "@plannedAtTime": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "textCopied": "Text copied",
+  "textCopiedSub": "Paste it in the caption",
+  "noTextToCopy": "No text to copy",
+  "savingMedia": "{n, plural, =1{Saving your file} other{Saving {n} files}}",
+  "@savingMedia": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaSaved": "{n, plural, =1{Photo saved} other{{n} photos saved}}",
+  "@mediaSaved": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "videoSaved": "{n, plural, =1{Video saved} other{{n} videos saved}}",
+  "@videoSaved": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "filesSaved": "{n} files saved",
+  "@filesSaved": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaSavedSub": "First in your camera roll",
+  "mediaNotSaved": "Couldn’t save your media",
+  "mediaNotSavedSub": "Share it straight to {network} instead",
+  "@mediaNotSavedSub": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "shareIt": "Share",
+  "finishMusic": "Add your music",
+  "finishTouch": "Add your finishing touch",
+  "finishSub": "Then share it on {network}",
+  "@finishSub": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "openNetwork": "Open {network}",
+  "@openNetwork": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "remindIn30": "Remind me in 30 min",
+  "copyAgain": "Copy the text again",
+  "remindedLater": "We’ll remind you at {time}",
+  "@remindedLater": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "isItLive": "Is it live on {network}?",
+  "@isItLive": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "isItLiveSub": "Then it moves to Live in your calendar.",
+  "yesLive": "Yes, it’s live",
+  "notYet": "Not yet",
+  "addPostLink": "Add the link",
+  "postLinkLabel": "Link to the post (optional)",
+  "markedLive": "Marked as live on {network}",
+  "@markedLive": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "alreadyLive": "It’s live already",
+  "alreadyLiveText": "Nothing left to do on {network}.",
+  "@alreadyLiveText": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "notYours": "This one goes out by itself",
+  "notYoursText": "There’s nothing for you to do.",
+  "allowReminders": "Allow notifications so that we can remind you",
+  "widgetNext": "Next, {time}",
+  "@widgetNext": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetFree": "Free slot",
+  "widgetNone": "Nothing more today",
+  "widgetNoneText": "Tap plus to plan a post.",
+  "widgetSignIn": "Sign in to see your posts",
+  "widgetPhoto": "From a photo",
+  "widgetIdea": "Save an idea",
+  "widgetTurn": "Your turn"
 }

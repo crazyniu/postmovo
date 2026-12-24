@@ -12234,6 +12234,11 @@
 						"description": "Platform-specific body",
 						"type": "string"
 					},
+					"delivery_mode": {
+						"description": "Who posts this destination: automatic lets PostMovo publish it, reminder reminds the person to post it themselves. Omitted keeps the stored choice, or automatic for a new destination.",
+						"enum": ["automatic", "reminder"],
+						"type": "string"
+					},
 					"description": {
 						"description": "Platform-specific description",
 						"type": "string"
@@ -12307,6 +12312,11 @@
 					"delivery": {
 						"$ref": "#/components/schemas/ProviderDeliveryResponse"
 					},
+					"delivery_mode": {
+						"description": "Who posts this destination: PostMovo, or the person after a reminder. A reminder destination stays scheduled until the person says it is out.",
+						"enum": ["automatic", "reminder"],
+						"type": "string"
+					},
 					"description": {
 						"type": "string"
 					},
@@ -12370,6 +12380,10 @@
 						"description": "When this destination went out",
 						"type": "string"
 					},
+					"remind_at": {
+						"description": "Later reminder the person asked for, if any",
+						"type": "string"
+					},
 					"schedule_override": {
 						"type": "string"
 					},
@@ -12405,6 +12419,7 @@
 					"profile",
 					"output_profile",
 					"format_locked",
+					"delivery_mode",
 					"body",
 					"title",
 					"description",

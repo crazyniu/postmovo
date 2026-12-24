@@ -55,6 +55,7 @@ describe('publication-codec hydration and serialization', () => {
 					profile: 'image_post',
 					output_profile: 'instagram.feed',
 					format_locked: true,
+					delivery_mode: 'automatic',
 					status: 'draft',
 					error_retryable: false,
 					body: 'Joined output',

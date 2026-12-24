@@ -51,6 +51,34 @@
 	<string>Take pictures and videos for your posts.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Pick pictures and videos for your posts.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Save the pictures and videos of a post you publish yourself.</string>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>instagram</string>
+		<string>snssdk1233</string>
+		<string>barcelona</string>
+		<string>fb</string>
+		<string>twitter</string>
+		<string>youtube</string>
+		<string>linkedin</string>
+		<string>pinterest</string>
+		<string>bluesky</string>
+		<string>tg</string>
+		<string>discord</string>
+		<string>tumblr</string>
+		<string>twitch</string>
+		<string>mastodon</string>
+		<string>kick</string>
+	</array>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
+	<key>FlutterDeepLinkingEnabled</key>
+	<false/>
+	<key>FirebaseMessagingInstallationIdEnabled</key>
+	<true/>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Speak an idea instead of typing it, and record videos with sound.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>

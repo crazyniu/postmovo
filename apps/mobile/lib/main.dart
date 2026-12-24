@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/router.dart';
 import 'core/settings.dart';
+import 'core/upkeep.dart';
 import 'features/plans/store.dart';
 import 'features/start/launch_curtain.dart';
 import 'l10n/strings.dart';
@@ -21,6 +22,7 @@ class PostMovo extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(cashierProvider);
+    ref.watch(upkeepProvider);
     return MaterialApp.router(
       title: 'PostMovo',
       debugShowCheckedModeBanner: false,

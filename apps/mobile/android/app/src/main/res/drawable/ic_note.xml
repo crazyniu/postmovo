@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The paper plane in white: Android colours the small sign of a notification itself. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="420" android:viewportHeight="420">
+    <group android:translateX="-52" android:translateY="-62">
+        <path android:fillColor="#FFFFFF" android:pathData="M149,156L453,226L217,260Z"/>
+        <path android:fillColor="#B3FFFFFF" android:pathData="M217,260L453,226L168,375Z"/>
+        <path android:strokeColor="#FFFFFF" android:strokeWidth="24" android:strokeLineCap="round" android:pathData="M194,263C183,265.500 172.500,269.500 162.500,274.700"/>
+        <path android:strokeColor="#FFFFFF" android:strokeWidth="24" android:strokeLineCap="round" android:pathData="M137,291.500C130.500,296.500 124.500,302 118.500,308"/>
+        <path android:strokeColor="#FFFFFF" android:strokeWidth="24" android:strokeLineCap="round" android:pathData="M100.500,329C95.500,335.500 91,342.500 87,349.500"/>
+        <path android:strokeColor="#FFFFFF" android:strokeWidth="24" android:strokeLineCap="round" android:pathData="M75.500,374C74,378 72.500,382.500 71,387"/>
+    </group>
+</vector>

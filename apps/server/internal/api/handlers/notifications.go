@@ -159,6 +159,7 @@ func (h *NotificationHandler) RegisterRoutes(api huma.API) {
 
 	h.registerMuteRoutes(api)
 	h.registerQueueReminderRoutes(api)
+	h.registerPushRoutes(api)
 }
 
 func (h *NotificationHandler) registerQueueReminderRoutes(api huma.API) {

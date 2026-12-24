@@ -209,13 +209,15 @@ class Part {
 
 /// What one channel does differently.
 class Version {
-  Version({this.text, this.format, Json? settings, this.raw}) : settings = settings ?? {};
+  Version({this.text, this.format, this.byPerson = false, Json? settings, this.raw})
+    : settings = settings ?? {};
 
   factory Version.of(Json r) {
     final segments = (r['segments'] as List? ?? const []).cast<Json>();
     return Version(
       text: segments.length == 1 ? segments.first['body_override'] as String? : null,
       format: r['format_locked'] == true ? r['output_profile'] as String? : null,
+      byPerson: r['delivery_mode'] == 'reminder',
       settings: {...?(r['settings'] as Json?)},
       raw: r,
     );
@@ -266,6 +268,9 @@ class Version {
 
   /// Null lets the server choose what fits the media.
   String? format;
+
+  /// The person posts it; PostMovo reminds them.
+  bool byPerson;
   final Json settings;
   final Json? raw;
 
@@ -288,6 +293,7 @@ class Version {
         'schedule_override': ?old['schedule_override'],
       },
       'output_profile': ?format,
+      'delivery_mode': byPerson ? 'reminder' : 'automatic',
       'format_locked': format != null,
       'settings': settings,
       if (arranged || (parts.length == 1 && (text != null || segments.isNotEmpty)))
@@ -327,6 +333,7 @@ class Fit {
 
   String get format => raw['output_profile'] as String? ?? '';
   String get label => raw['label'] as String? ?? '';
+  String? get platform => raw['platform'] as String?;
   List<Json> get formats => [
     for (final f in raw['available_formats'] as List? ?? const [])
       if ((f as Json)['compatible'] == true || f['output_profile'] == format) f,
@@ -496,7 +503,13 @@ class Composer extends ChangeNotifier {
           old = before[channelId];
       versions[channelId] = fill || old == null
           ? fresh
-          : Version(text: old.text, format: old.format, settings: old.settings, raw: r);
+          : Version(
+              text: old.text,
+              format: old.format,
+              byPerson: old.byPerson,
+              settings: old.settings,
+              raw: r,
+            );
     }
     for (final e in before.entries) {
       versions.putIfAbsent(e.key, () => e.value);

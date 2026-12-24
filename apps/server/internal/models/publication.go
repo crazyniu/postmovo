@@ -112,6 +112,8 @@ type Rendition struct {
 	FormatLocked     bool      `bun:"format_locked,notnull,default:false" json:"format_locked"`
 	ScheduleOverride time.Time `bun:"schedule_override,nullzero" json:"schedule_override,omitempty"`
 	PublishedAt      time.Time `bun:"published_at,nullzero" json:"published_at,omitempty"`
+	DeliveryMode     string    `bun:"delivery_mode,nullzero,notnull,default:'automatic'" json:"delivery_mode"`
+	RemindAt         time.Time `bun:"remind_at,nullzero" json:"remind_at,omitempty"`
 	Body             string    `bun:",notnull,default:''" json:"body"`
 	Title            string    `bun:",notnull,default:''" json:"title"`
 	Description      string    `bun:",notnull,default:''" json:"description"`

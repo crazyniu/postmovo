@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_ground" android:orientation="vertical" android:padding="14dp">
+    <ImageView android:id="@+id/widget_plus"
+        android:layout_width="44dp" android:layout_height="44dp"
+        android:background="@drawable/widget_brand" android:contentDescription="@string/widget_new"
+        android:padding="11dp" android:src="@drawable/widget_plus"/>
+    <!-- Widgets know no Space. -->
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
+    <LinearLayout android:id="@+id/widget_idea"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:minHeight="34dp" android:orientation="horizontal">
+        <ImageView android:layout_width="18dp" android:layout_height="18dp" android:layout_marginEnd="8dp"
+            android:contentDescription="@null" android:src="@drawable/widget_idea"/>
+        <TextView android:id="@+id/widget_idea_text"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:ellipsize="end" android:maxLines="1" android:text="@string/widget_idea"
+            android:textColor="@color/widget_ink" android:textSize="14sp"/>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/widget_photo"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:minHeight="34dp" android:orientation="horizontal">
+        <ImageView android:layout_width="18dp" android:layout_height="18dp" android:layout_marginEnd="8dp"
+            android:contentDescription="@null" android:src="@drawable/widget_photo"/>
+        <TextView android:id="@+id/widget_photo_text"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:ellipsize="end" android:maxLines="1" android:text="@string/widget_photo"
+            android:textColor="@color/widget_ink" android:textSize="14sp"/>
+    </LinearLayout>
+</LinearLayout>

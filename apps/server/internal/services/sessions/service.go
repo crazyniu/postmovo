@@ -119,7 +119,9 @@ func (s *Service) RevokeSession(ctx context.Context, userID, sessionID string) e
 	if rows == 0 {
 		return sql.ErrNoRows
 	}
-	return nil
+	// PostMovo: the phone of an ended session gets no more pushes.
+	_, err = s.db.NewDelete().Model((*models.PushDevice)(nil)).Where("session_id = ?", sessionID).Exec(ctx)
+	return err
 }
 
 func (s *Service) TouchLastUsedAt(ctx context.Context, sessionID string, at time.Time) error {
