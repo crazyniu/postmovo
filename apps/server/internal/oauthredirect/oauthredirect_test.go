@@ -9,15 +9,15 @@ import (
 func TestParseAcceptsWebsitesAndAppsOnTheComputer(t *testing.T) {
 	t.Parallel()
 	for raw, onComputer := range map[string]bool{
-		"https://claude.ai/api/mcp/auth_callback":           false,
-		"https://localhost/callback":                        true,
-		"http://localhost:7777/oauth/callback":              true,
-		"http://127.0.0.1:19876/mcp/oauth/callback":         true,
-		"http://[::1]:8080/callback":                        true,
-		"cursor://anysphere.cursor-mcp/oauth/callback":      true,
-		" https://www.cursor.com/agents/mcp/oauth/callback": false,
+		"https://claude.ai/api/mcp/auth_callback":          false,
+		"https://localhost/callback":                       true,
+		"http://localhost:7777/oauth/callback":             true,
+		"http://127.0.0.1:19876/mcp/oauth/callback":        true,
+		"http://[::1]:8080/callback":                       true,
+		"cursor://anysphere.cursor-mcp/oauth/callback":     true,
+		"https://www.cursor.com/agents/mcp/oauth/callback": false,
 	} {
-		parsed, ok := Parse(raw)
+		parsed, ok := Parse(" " + raw + " ")
 		require.True(t, ok, raw)
 		require.Equal(t, onComputer, OnComputer(parsed), raw)
 	}
