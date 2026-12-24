@@ -13,8 +13,15 @@ describe('deliveryOutcomeBucket', () => {
 	});
 
 	it.each(['rejected', 'failed'])('buckets %s as failed', (state) => {
-		expect(deliveryOutcomeBucket(rendition(state))).toBe('failed');
+		expect(deliveryOutcomeBucket(rendition(state, 'failed'))).toBe('failed');
 	});
+
+	it.each(['scheduled', 'publishing'])(
+		'forgets an older refusal while the channel is %s again',
+		(status) => {
+			expect(deliveryOutcomeBucket(rendition('rejected', status))).toBe('pending');
+		}
+	);
 
 	it('buckets ambiguous and manual_resolution as manual', () => {
 		expect(deliveryOutcomeBucket(rendition('ambiguous'))).toBe('manual');
@@ -60,7 +67,7 @@ describe('deliveryOutcomeSummary', () => {
 		const summary = deliveryOutcomeSummary([
 			rendition('live'),
 			rendition('published'),
-			rendition('rejected'),
+			rendition('rejected', 'failed'),
 			rendition('ambiguous'),
 			rendition('manual_resolution'),
 			rendition('awaiting_user'),

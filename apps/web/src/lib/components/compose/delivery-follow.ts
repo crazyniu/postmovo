@@ -22,6 +22,18 @@ function pause(ms: number, signal: AbortSignal): Promise<void> {
 }
 
 /**
+ * The channels once one of them goes out again: that one waits for its new
+ * outcome, whatever its last try said, and the others keep theirs.
+ */
+export function withRetried(outcomes: DeliveryOutcome[], retriedID: string): DeliveryOutcome[] {
+	return outcomes.map((outcome) => {
+		if (outcome.id !== retriedID) return outcome;
+		const { id, platform, social_account_id, target_key } = outcome;
+		return { id, platform, social_account_id, target_key, status: 'scheduled' };
+	});
+}
+
+/**
  * Reads the stored result of a publish until every destination has finished.
  * Publishing runs in the background, so the first answer always says "pending".
  */

@@ -72,6 +72,9 @@
 	let retryingRenditionID = $state('');
 	let recoveryMessage = $state('');
 	let recoveryFailed = $state(false);
+	// A post that goes out again counts as planned until it is picked up, and a
+	// planned post opens in the editor.
+	let goesAgain = $state(false);
 	let copying = $state(false);
 	let removeDialogOpen = $state(false);
 	let pendingRemoval = $state.raw<Publication | null>(null);
@@ -95,6 +98,7 @@
 	);
 	const readOnlyPublication = $derived(
 		!workspaceCtx.currentWorkspace?.can_edit ||
+			goesAgain ||
 			publication?.status === 'published' ||
 			publication?.status === 'publishing' ||
 			publication?.status === 'failed' ||
@@ -106,7 +110,10 @@
 	followGoingOut(
 		() => (publication && readOnlyPublication ? [publication] : []),
 		(stored) => {
-			if (stored.id === publication?.id) publication = stored;
+			if (stored.id === publication?.id) {
+				publication = stored;
+				recoveryMessage = '';
+			}
 			refreshPublishViews(stored.workspace_id);
 			refreshSignedOut(stored.workspace_id, stored.renditions ?? []);
 		}
@@ -330,6 +337,7 @@
 			if (!(await reconcilePublicationRecovery(operation))) return;
 			if (!recoveryViewIsCurrent(operation, requestSequence)) return;
 			recoveryMessage = m.publication_delivery_retry_queued();
+			goesAgain = true;
 			await loadPublication(currentPublication.id, currentPublication.workspace_id, true);
 		} catch {
 			if (recoveryViewIsCurrent(operation, requestSequence)) {
@@ -463,6 +471,7 @@
 			retryingRenditionID = '';
 			recoveryMessage = '';
 			recoveryFailed = false;
+			goesAgain = false;
 			copying = false;
 			copyError = '';
 			copyRequest = { of: '', key: '' };

@@ -17,9 +17,19 @@ export function triesAgain(rendition: { status?: string; error_retryable?: boole
 	return rendition.status === 'failed' && rendition.error_retryable === true;
 }
 
+/**
+ * Where a channel stands: what its network said last, else its own status. An
+ * older refusal no longer counts while the channel waits for another try.
+ */
+export function deliveryStanding(rendition: DeliveryOutcomeInput): string {
+	const said = rendition.delivery?.state;
+	const goesAgain = rendition.status === 'scheduled' || rendition.status === 'publishing';
+	return said && !(said === 'rejected' && goesAgain) ? said : rendition.status;
+}
+
 export function deliveryOutcomeBucket(rendition: DeliveryOutcomeInput): DeliveryOutcomeBucket {
 	if (triesAgain(rendition)) return 'pending';
-	const state = rendition.delivery?.state || rendition.status;
+	const state = deliveryStanding(rendition);
 	if (state === 'live' || state === 'published' || state === 'success') return 'succeeded';
 	if (state === 'awaiting_user') return 'handed';
 	// PostMovo fork: `reconcile` alone is no problem. PostMovo asks the network

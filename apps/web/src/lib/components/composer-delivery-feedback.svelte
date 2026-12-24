@@ -9,7 +9,7 @@
 	import { Button } from '@openpost/ui/components/button';
 	import { ProtectedIcon } from '@openpost/ui/themes/icons/index';
 	import { m } from '#lib/paraglide/messages.js';
-	import { deliveryOutcomeSummary } from '#lib/delivery-outcome.ts';
+	import { deliveryOutcomeSummary, deliveryStanding } from '#lib/delivery-outcome.ts';
 	import DestinationNoticeList from './destination-notice-list.svelte';
 	import type { DestinationNotice } from './compose/setting-rules';
 	import PublicationDeliveryCard from './publication-delivery-card.svelte';
@@ -89,7 +89,7 @@
 		{#each renditions as rendition (rendition.id)}
 			<!-- Until the worker picks it up, a post shared now still counts as scheduled. -->
 			<PublicationDeliveryCard
-				rendition={rendition.status === 'scheduled' && !rendition.delivery
+				rendition={deliveryStanding(rendition) === 'scheduled'
 					? { ...rendition, status: 'publishing' }
 					: rendition}
 				variant="compact"
