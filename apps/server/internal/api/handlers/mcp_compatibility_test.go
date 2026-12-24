@@ -33,7 +33,7 @@ func TestMCPBase64UploadRejectsInvalidOrUnauthorizedFiles(t *testing.T) {
 		{"outside workspace", "web-token", "ws-other", "launch.png", compatibilityPNG, "", "workspace"},
 		{"bad base64", "web-token", "ws-1", "launch.png", "!!invalid!!", "", "base64"},
 		{"empty", "web-token", "ws-1", "launch.png", "", "", "content_base64"},
-		{"active document", "web-token", "ws-1", "launch.png", base64.StdEncoding.EncodeToString([]byte("<!DOCTYPE html><html><script>alert(1)</script></html>")), "image/png", "not supported"},
+		{"active document", "web-token", "ws-1", "launch.png", base64.StdEncoding.EncodeToString([]byte("<!DOCTYPE html><html><script>alert(1)</script></html>")), "image/png", "cannot be uploaded"},
 		{"MIME mismatch", "web-token", "ws-1", "launch.mp4", compatibilityPNG, "video/mp4", "does not match"},
 		{"too large", "web-token", "ws-1", "launch.png", base64.StdEncoding.EncodeToString(make([]byte, 8*1024*1024+1)), "", "8 MiB"},
 		{"invalid data URL", "web-token", "ws-1", "launch.png", "data:image/png," + compatibilityPNG, "", "base64"},
