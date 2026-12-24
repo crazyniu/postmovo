@@ -15,6 +15,7 @@ export const previewPlatforms = [
   "tiktok",
   "discord",
   "telegram",
+  "slack",
   "pinterest",
   "reddit",
   "googlebusiness",
@@ -239,6 +240,7 @@ export const previewCapabilities: Record<PreviewPlatform, PreviewCapability> = {
     cards: ["link"],
     maxImages: 10,
   },
+  slack: { formats: ["post"], media: ["image"], cards: ["link"], maxImages: 10 },
   pinterest: {
     formats: ["photo", "video"],
     media: commonMedia,
@@ -287,6 +289,7 @@ export const platformNames: Record<PreviewPlatformKey, string> = {
   tiktok: "TikTok",
   discord: "Discord",
   telegram: "Telegram",
+  slack: "Slack",
   pinterest: "Pinterest",
   reddit: "Reddit",
   googlebusiness: "Google Business Profile",

@@ -86,6 +86,7 @@ const pages = {
 		mastodon: { title: 'Posts & Threads', text: 'posts & threads' },
 		discord: { title: 'Channel Announcements', text: 'channel announcements' },
 		telegram: { title: 'Channel Posts', text: 'channel posts' },
+		slack: { title: 'Channel Messages', text: 'channel messages' },
 		tumblr: { title: 'Text, Photo & Video Posts', text: 'text, photo & video posts' },
 		wordpress: { title: 'Blog Posts', text: 'blog posts' },
 		devto: { title: 'Articles', text: 'articles' },

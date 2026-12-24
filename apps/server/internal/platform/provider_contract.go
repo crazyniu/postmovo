@@ -31,7 +31,6 @@ type ProviderAppContract struct {
 }
 
 var providerAppContracts = map[string]ProviderAppContract{
-	providerSlack + ":" + ConnectionModeBot:                {Provider: providerSlack, ConnectionMode: ConnectionModeBot, AdapterBacked: true, BuiltIn: true},
 	providerBluesky + ":" + ConnectionModeAppPassword:      {Provider: providerBluesky, ConnectionMode: ConnectionModeAppPassword, AdapterBacked: true, BuiltIn: true},
 	providerDevNull + ":" + ConnectionModeSSHSignature:     {Provider: providerDevNull, ConnectionMode: ConnectionModeSSHSignature, AdapterBacked: true, BuiltIn: true},
 	providerDiscord + ":" + ConnectionModeWebhook:          {Provider: providerDiscord, ConnectionMode: ConnectionModeWebhook, AdapterBacked: true, BuiltIn: true},
@@ -53,6 +52,7 @@ var providerAppContracts = map[string]ProviderAppContract{
 	providerTumblr + ":" + ConnectionModeOAuth:             {Provider: providerTumblr, ConnectionMode: ConnectionModeOAuth, RequiredFields: []string{"client_id", "client_secret", "redirect_uri"}, AdapterBacked: true},
 	providerTwitch + ":" + ConnectionModeOAuth:             {Provider: providerTwitch, ConnectionMode: ConnectionModeOAuth, RequiredFields: []string{"client_id", "client_secret", "redirect_uri"}, AdapterBacked: true},
 	providerKick + ":" + ConnectionModeOAuth:               {Provider: providerKick, ConnectionMode: ConnectionModeOAuth, RequiredFields: []string{"client_id", "client_secret", "redirect_uri"}, AdapterBacked: true},
+	providerSlack + ":" + ConnectionModeOAuth:              {Provider: providerSlack, ConnectionMode: ConnectionModeOAuth, RequiredFields: []string{"client_id", "client_secret", "redirect_uri"}, AdapterBacked: true},
 	providerDribbble + ":" + ConnectionModeOAuth:           {Provider: providerDribbble, ConnectionMode: ConnectionModeOAuth, RequiredFields: []string{"client_id", "client_secret", "redirect_uri"}, AdapterBacked: true},
 	providerFacebook + ":" + ConnectionModeOAuth:           {Provider: providerFacebook, ConnectionMode: ConnectionModeOAuth, RequiredFields: []string{"client_id"}, AdapterBacked: true},
 	providerGoogleBusiness + ":" + ConnectionModeOAuth:     {Provider: providerGoogleBusiness, ConnectionMode: ConnectionModeOAuth, RequiredFields: []string{"client_id"}, AdapterBacked: true},
@@ -121,7 +121,7 @@ func normalizeConnectionMode(provider, connectionMode string, app AppConfig) str
 			return ConnectionModeBot
 		}
 		return ConnectionModeWebhook
-	case providerTelegram, providerSlack:
+	case providerTelegram:
 		return ConnectionModeBot
 	case providerMastodon, providerPixelfed:
 		return ConnectionModeOAuthOOB

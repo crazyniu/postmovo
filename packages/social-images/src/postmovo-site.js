@@ -315,6 +315,15 @@ export const postmovoChannels = [
     live: true,
   },
   {
+    slug: "slack",
+    name: "Slack",
+    color: "#4A154B",
+    formats: "Channel Messages",
+    community: false,
+    insights: false,
+    live: true,
+  },
+  {
     slug: "tumblr",
     name: "Tumblr",
     color: "#36465D",

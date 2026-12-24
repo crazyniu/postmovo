@@ -279,7 +279,7 @@ func (h *OAuthHandler) collectAccountSaveInputs(ctx context.Context, pending *mo
 		return nil, huma.Error500InternalServerError("failed to decrypt pending account selection")
 	}
 
-	if pending.Platform != "linkedin" && len(normalizedSelections) > 1 {
+	if pending.Platform != "linkedin" && pending.Platform != "slack" && len(normalizedSelections) > 1 {
 		return nil, huma.Error400BadRequest("this provider supports one account per connection")
 	}
 	saveInputs := make([]account_saver.SaveAccountInput, 0, len(normalizedSelections))

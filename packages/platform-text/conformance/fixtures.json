@@ -34,6 +34,7 @@
     "tumblr": 50000,
     "twitch": 500,
     "kick": 500,
+    "slack": 12000,
     "dribbble": 10000
   },
   "counts": [

@@ -79,6 +79,7 @@ const pages: typeof en = {
 		mastodon: { title: '帖子和帖子串', text: '帖子和帖子串' },
 		discord: { title: '频道公告', text: '频道公告' },
 		telegram: { title: '频道帖子', text: '频道帖子' },
+		slack: { title: '频道消息', text: '频道消息' },
 		tumblr: { title: '文字、图片和视频', text: '文字、图片和视频' },
 		wordpress: { title: '博客文章', text: '博客文章' },
 		devto: { title: '文章', text: '文章' },

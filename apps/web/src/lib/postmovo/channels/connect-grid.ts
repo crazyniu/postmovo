@@ -16,6 +16,7 @@ const accountKinds = new Map<string, () => string>([
 	['googlebusiness', () => m.postmovo_connect_kind_google_business()],
 	['discord', () => m.postmovo_connect_kind_discord()],
 	['telegram', () => m.postmovo_connect_kind_telegram()],
+	['slack', () => m.accounts_fediverse_channel()],
 	['pixelfed', () => m.postmovo_connect_kind_pixelfed()],
 	['peertube', () => m.postmovo_connect_kind_peertube()],
 	['lemmy', () => m.postmovo_connect_kind_communities()],

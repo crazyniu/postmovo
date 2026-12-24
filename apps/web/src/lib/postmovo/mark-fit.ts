@@ -22,6 +22,7 @@ const fits = new Map<string, MarkFit>([
 	['mastodon', { scale: 0.66, line: 0 }],
 	['discord', { scale: 0.7, line: 0 }],
 	['telegram', { scale: 0.66, line: 0 }],
+	['slack', { scale: 0.6, line: 0 }],
 	['wordpress', { scale: 0.76, line: 0.25 }],
 	['devto', { scale: 0.8, line: 0 }],
 	['nostr', { scale: 0.66, line: 0 }],

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"net/url"
 	"testing"
 	"time"
 
@@ -17,88 +18,97 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-type slackTestProvider struct{ platform.SlackAdapter }
+const slackTestBotToken = "xoxb-unit-fake"
 
-func (*slackTestProvider) Channel(_ context.Context, _, channel string) (*platform.UserProfile, error) {
-	return &platform.UserProfile{ID: channel, Username: "#updates", CapabilityState: map[string]string{"slack_bot": "T01:U01"}}, nil
+type slackTestProvider struct{ *platform.SlackAdapter }
+
+func (slackTestProvider) ExchangeCode(context.Context, string, map[string]string) (*platform.TokenResult, error) {
+	return &platform.TokenResult{AccessToken: slackTestBotToken, TokenType: "Bearer", Extra: map[string]string{"scope": "chat:write", "_grant_subject": "T01:U01"}}, nil
 }
 
-func TestSlackBotSetupAndScheduling(t *testing.T) {
+func (slackTestProvider) ListAccountSelections(context.Context, *platform.TokenResult) ([]platform.AccountSelectionOption, error) {
+	return []platform.AccountSelectionOption{{ID: "C1234567", DisplayName: "#updates"}, {ID: "C7654321", DisplayName: "#sales"}}, nil
+}
+
+func (slackTestProvider) SelectAccount(_ context.Context, token *platform.TokenResult, id string) (*platform.SelectedAccount, error) {
+	return &platform.SelectedAccount{AccountID: id, AccountUsername: "#" + id, Token: token, CapabilityState: map[string]string{"slack_bot": "T01:U01"}}, nil
+}
+
+func TestSlackSignInConnectsSeveralChannelsAndSchedules(t *testing.T) {
 	t.Parallel()
 	ctx := t.Context()
 	db := newMCPTestServer(t).db
 	e := echo.New()
 	api := humaecho.NewV4WithGroup(e, e.Group("/api/v1"), huma.DefaultConfig("Test", "1"))
-	_, err := db.ExecContext(ctx, "UPDATE users SET is_admin = TRUE WHERE id='user-1'")
-	require.NoError(t, err)
-	apps := []platform.AppConfig{{Provider: "slack"}}
+	apps := []platform.AppConfig{{Provider: "slack", ClientID: "1.2", ClientSecret: "app-secret", RedirectURI: "https://openpost.test/api/v1/accounts/slack/callback"}}
 	providers, _, err := platform.BuildAdapterRegistry(apps, platform.RegistryOptions{})
 	require.NoError(t, err)
-	require.IsType(t, &platform.SlackAdapter{}, providers["slack"])
-	providers["slack"] = &slackTestProvider{}
+	adapter, ok := providers["slack"].(*platform.SlackAdapter)
+	require.True(t, ok)
+	providers["slack"] = slackTestProvider{adapter}
 	runtime, err := providerreadiness.NewConfigurationCatalog(providerreadiness.OperatorRuntimeApps(apps, providerreadiness.ProviderEnvironmentProduction))
 	require.NoError(t, err)
 	readiness := providerreadiness.NewService(providerreadiness.NewRepository(db), providerreadiness.ServiceOptions{ManagedProduction: true, Configurations: runtime, DefaultControl: providerreadiness.RuntimeControlStateEnabled})
 	encryptor := crypto.NewTokenEncryptor("test-master-key")
-	h := NewOAuthHandler(db, encryptor, providers, browserSessionTestAuthenticator(), false, "")
+	h := NewOAuthHandler(db, encryptor, providers, browserSessionTestAuthenticator(), false, "https://openpost.test")
 	h.SetProviderReadiness(readiness)
 	h.ListProviders(api)
-	h.RegisterSlack(api)
-	h.registerZernio(api, &zernioStub{})
-	setupSignIn(t, e, []string{"slack"})
-	slackOption := func() ProviderInfo {
-		t.Helper()
-		response := publicationApplicationRequest(ctx, t, e, http.MethodGet, "/api/v1/accounts/providers?workspace_id=ws-1", nil)
-		require.Equal(t, http.StatusOK, response.Code)
-		var infos []ProviderInfo
-		require.NoError(t, json.Unmarshal(response.Body.Bytes(), &infos))
-		var options []ProviderInfo
-		for _, p := range infos {
-			if p.Platform == "slack" {
-				options = append(options, p)
-			}
+	h.GetAuthURL(api)
+	h.Callback(api)
+	h.CompleteAccountSelection(api)
+
+	listed := publicationApplicationRequest(ctx, t, e, http.MethodGet, "/api/v1/accounts/providers?workspace_id=ws-1", nil)
+	require.Equal(t, http.StatusOK, listed.Code)
+	var infos []ProviderInfo
+	require.NoError(t, json.Unmarshal(listed.Body.Bytes(), &infos))
+	var offered []ProviderInfo
+	for _, info := range infos {
+		if info.Platform == "slack" {
+			offered = append(offered, info)
 		}
-		require.Len(t, options, 1)
-		return options[0]
 	}
-	admin := slackOption()
-	require.True(t, admin.Readiness.Connectable, "%+v", admin.Readiness)
-	require.Equal(t, "bot", admin.AuthMode)
-	require.True(t, admin.ZernioAvailable)
-	require.True(t, admin.ZernioManage)
-	const token = "xoxb-unit-fake"
-	input := map[string]string{"workspace_id": "ws-1", "bot_token": token, "channel_id": "C1234567"}
-	saved := publicationApplicationRequest(ctx, t, e, http.MethodPost, "/api/v1/accounts/slack/channel", input)
-	require.NotContains(t, saved.Body.String(), token)
-	require.Equal(t, 200, saved.Code, saved.Body.String())
-	var account models.SocialAccount
-	require.NoError(t, db.NewSelect().Model(&account).Where("workspace_id='ws-1' AND platform='slack'").Scan(ctx))
-	require.Equal(t, "C1234567", account.AccountID)
-	require.NotEmpty(t, account.OAuthGrantID)
-	require.Empty(t, account.PublishingConnectionID)
-	require.Empty(t, account.AccessTokenEnc)
+	require.Len(t, offered, 1)
+	require.Equal(t, "oauth", offered[0].AuthMode)
+	require.True(t, offered[0].Readiness.Connectable, "%+v", offered[0].Readiness)
+
+	started := publicationApplicationRequest(ctx, t, e, http.MethodGet, "/api/v1/accounts/slack/auth-url?workspace_id=ws-1", nil)
+	require.Equal(t, http.StatusOK, started.Code, started.Body.String())
+	var auth struct {
+		URL string `json:"url"`
+	}
+	require.NoError(t, json.Unmarshal(started.Body.Bytes(), &auth))
+	approval, err := url.Parse(auth.URL)
+	require.NoError(t, err)
+	require.Equal(t, "slack.com", approval.Host)
+	returned := publicationApplicationRequest(ctx, t, e, http.MethodGet, "/api/v1/accounts/slack/callback?code=granted&state="+url.QueryEscape(approval.Query().Get("state")), nil)
+	require.Equal(t, http.StatusTemporaryRedirect, returned.Code, returned.Body.String())
+	location, err := url.Parse(returned.Header().Get("Location"))
+	require.NoError(t, err)
+	require.Equal(t, "selection_required", location.Query().Get("status"))
+	saved := publicationApplicationRequest(ctx, t, e, http.MethodPost, "/api/v1/accounts/selections/"+location.Query().Get("connection_id")+"/complete", map[string]any{"selection_ids": []string{"C1234567", "C7654321"}})
+	require.Equal(t, http.StatusOK, saved.Code, saved.Body.String())
+	require.NotContains(t, saved.Body.String(), slackTestBotToken)
+
+	var accounts []models.SocialAccount
+	require.NoError(t, db.NewSelect().Model(&accounts).Where("workspace_id='ws-1' AND platform='slack'").Order("account_id").Scan(ctx))
+	require.Len(t, accounts, 2)
+	require.Equal(t, "C1234567", accounts[0].AccountID)
+	require.Equal(t, "C7654321", accounts[1].AccountID)
+	require.NotEmpty(t, accounts[0].OAuthGrantID)
+	require.Equal(t, accounts[0].OAuthGrantID, accounts[1].OAuthGrantID, "one approval serves every channel of the workspace")
 	var grant models.OAuthGrant
-	require.NoError(t, db.NewSelect().Model(&grant).Where("id = ? AND workspace_id = ?", account.OAuthGrantID, account.WorkspaceID).Scan(ctx))
-	require.NotContains(t, string(grant.AccessTokenEnc), token)
+	require.NoError(t, db.NewSelect().Model(&grant).Where("id = ?", accounts[0].OAuthGrantID).Scan(ctx))
+	require.NotContains(t, string(grant.AccessTokenEnc), slackTestBotToken)
 	decrypted, err := encryptor.Decrypt(grant.AccessTokenEnc)
 	require.NoError(t, err)
-	require.Equal(t, token, decrypted)
-	_, err = db.ExecContext(ctx, "UPDATE workspace_members SET role='editor' WHERE user_id='user-1' AND workspace_id='ws-1'")
-	require.NoError(t, err)
-	member := slackOption()
-	require.Equal(t, "zernio", member.AuthMode)
-	require.True(t, member.ZernioAvailable)
-	require.False(t, member.ZernioManage)
-	denied := publicationApplicationRequest(ctx, t, e, http.MethodPost, "/api/v1/accounts/slack/channel", input)
-	require.Equal(t, http.StatusForbidden, denied.Code)
-	require.NotContains(t, denied.Body.String(), token)
+	require.Equal(t, slackTestBotToken, decrypted)
 
 	handler := NewPublicationHandler(db, testAuthenticator{}, nil)
 	handler.SetProviderReadiness(readiness)
 	handler.RegisterRoutes(api)
 	draft := publicationApplicationRequest(ctx, t, e, http.MethodPost, "/api/v1/publications", map[string]any{
 		"workspace_id": "ws-1", "content_profile": "short_text", "title": "Orchard", "source_text": "Orchard in bloom", "segments": []map[string]any{{"body": "Orchard in bloom"}}, "scheduled_at": time.Now().UTC().Add(time.Hour),
-		"renditions": []map[string]any{{"social_account_id": account.ID}},
+		"renditions": []map[string]any{{"social_account_id": accounts[0].ID}, {"social_account_id": accounts[1].ID}},
 	})
 	require.Equal(t, 200, draft.Code, draft.Body.String())
 	var pub PublicationResponse

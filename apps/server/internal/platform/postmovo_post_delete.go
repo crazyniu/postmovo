@@ -55,6 +55,7 @@ var postDeleteScopes = map[string][]string{
 	providerTwitch:   {twitchScopeDelete},
 	providerKick:     {"moderation:chat_message:manage"},
 	providerDribbble: {"upload"},
+	providerSlack:    {slackScopeWrite},
 	providerBluesky:  nil,
 	providerMastodon: {"write", "write:statuses"},
 	providerPixelfed: {"write", "write:statuses"},

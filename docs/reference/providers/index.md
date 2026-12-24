@@ -25,7 +25,7 @@ What each network needs before people can connect it.
 | Google Business | Google OAuth                  | Google-approved provider app                    | Configurable | See [Google Business](googlebusiness.md).                                              |
 | Telegram        | Instance-owned bot            | Bot token, username, and webhook secret         | Configurable | See [Telegram](telegram.md).                                                           |
 | Discord         | OAuth bot or incoming webhook | Bot application for OAuth bot mode              | Built-in     | Users can connect a bot guild or webhook; text and streamed attachments are supported. |
-| Slack           | Bot token and channel ID      | None                                            | Built-in     | Direct setup requires both instance and workspace admin access.                        |
+| Slack           | OAuth 2.0                     | Client ID + secret                              | Configurable | One approval per Slack workspace; each channel is an account.                          |
 | dev/null        | SSH private key               | None                                            | Built-in     | Users connect with username + private key; commits are signed on their GitHub account. |
 
 Start with one network. Check that its callback works before you add another. A configured app may still need the network's approval and a valid account grant.
@@ -129,6 +129,7 @@ A platform can offer a feature while OpenPost still marks its implementation mis
 - **Discord:** Connect an incoming webhook URL or an instance-configured OAuth bot. OpenPost streams attachments and uses a safe 10 MiB file limit because Discord's actual limit can vary by server and account.
 - **WordPress, DEV, Hashnode, Nostr and listmonk:** No operator setup. Customers paste their own credential: a WordPress application password, a DEV API key, a Hashnode access token (writing needs a blog on Hashnode Pro), a Nostr private key or a listmonk API token. DEV, Hashnode and listmonk take text only, because PostMovo's media links expire.
 - **Tumblr, Twitch, Kick and Dribbble:** Register an OAuth application with the network and use provider keys `tumblr`, `twitch`, `kick` and `dribbble` with redirect URI `/api/v1/accounts/<provider>/callback`. Twitch and Kick send messages to the connected account's own chat. Dribbble needs an account that may upload shots. Live tests still apply.
+- **Slack:** Create a Slack app with the bot scopes `chat:write`, `chat:write.public`, `channels:read`, `groups:read` and `files:write`, and redirect URI `/api/v1/accounts/slack/callback`. Use provider key `slack`. Activate public distribution before other Slack workspaces connect. Keep token rotation off; PostMovo does not refresh Slack tokens.
 - **Whop:** No operator setup. Customers paste an API key of their own Whop business with the permissions `company:basic:read`, `forum:read` and `forum:post:create`. Whop's API has no way to delete a post.
 - **dev/null:** Connect with a username and a dedicated SSH private key whose public half is on your GitHub account. New accounts need approval before commits are public, and dev/null allows 10 commits a minute. See the [dev/null boundary](devnull.md).
 

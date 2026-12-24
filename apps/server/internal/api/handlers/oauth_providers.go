@@ -155,7 +155,6 @@ func (h *OAuthHandler) fediverseCapabilityState(ctx context.Context, platformNam
 func (h *OAuthHandler) RegisterPublishingConnections(api huma.API, key config.ZernioKey) {
 	h.zernio = key
 	h.RegisterZernio(api)
-	h.RegisterSlack(api)
 }
 
 func (h *OAuthHandler) ListProviders(api huma.API) {
@@ -410,10 +409,6 @@ func (h *OAuthHandler) withPublishingConnections(ctx context.Context, workspace 
 	manage := publishingconnections.AuthorizeManagement(ctx, h.db, actor, workspace) == nil
 	var configured bool
 	if manage {
-		if _, ok := h.provider("slack"); ok {
-			slack := ProviderInfo{Platform: "slack", DisplayName: "Slack", AuthMode: "bot", Description: "Connect a channel with a Slack bot token.", Capabilities: []string{"Channel messages", "Scheduling"}}
-			infos = append(infos, applyProviderAvailabilityReadiness(ctx, h.readiness, []ProviderInfo{slack})...)
-		}
 		configured, err = publishingconnections.Configured(ctx, h.db, workspace)
 		if err != nil {
 			return nil, err

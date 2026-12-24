@@ -77,6 +77,7 @@ const pages: typeof en = {
 		mastodon: { title: '게시물과 스레드', text: '게시물과 스레드' },
 		discord: { title: '채널 공지', text: '채널 공지' },
 		telegram: { title: '채널 게시물', text: '채널 게시물' },
+		slack: { title: '채널 메시지', text: '채널 메시지' },
 		tumblr: { title: '텍스트, 사진, 동영상', text: '텍스트, 사진, 동영상' },
 		wordpress: { title: '블로그 글', text: '블로그 글' },
 		devto: { title: '아티클', text: '아티클' },

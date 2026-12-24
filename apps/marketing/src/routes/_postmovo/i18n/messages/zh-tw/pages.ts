@@ -78,6 +78,7 @@ const pages: typeof en = {
 		mastodon: { title: '貼文與串文', text: '貼文與串文' },
 		discord: { title: '頻道公告', text: '頻道公告' },
 		telegram: { title: '頻道貼文', text: '頻道貼文' },
+		slack: { title: '頻道訊息', text: '頻道訊息' },
 		tumblr: { title: '文字、照片與影片', text: '文字、照片與影片' },
 		wordpress: { title: '部落格文章', text: '部落格文章' },
 		devto: { title: '文章', text: '文章' },

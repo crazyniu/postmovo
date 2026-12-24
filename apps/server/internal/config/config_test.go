@@ -254,25 +254,24 @@ func TestLoadSupportsProviderBotContracts(t *testing.T) {
 
 	cfg := Load()
 
-	require.Len(t, cfg.ProviderApps, 16)
+	require.Len(t, cfg.ProviderApps, 15)
 	require.Equal(t, "devnull", cfg.ProviderApps[1].Provider)
 	require.Equal(t, "ssh_signature", cfg.ProviderApps[1].ConnectionMode)
 	require.Equal(t, "webhook", cfg.ProviderApps[2].ConnectionMode)
 	require.Equal(t, "peertube", cfg.ProviderApps[3].Provider)
 	require.Equal(t, "lemmy", cfg.ProviderApps[4].Provider)
 	require.Equal(t, "piefed", cfg.ProviderApps[5].Provider)
-	require.Equal(t, "slack", cfg.ProviderApps[6].Provider)
 	for offset, provider := range []string{"wordpress", "devto", "hashnode", "nostr", "listmonk", "whop"} {
-		require.Equal(t, provider, cfg.ProviderApps[7+offset].Provider)
+		require.Equal(t, provider, cfg.ProviderApps[6+offset].Provider)
 	}
-	require.Equal(t, "pinterest", cfg.ProviderApps[13].Provider)
-	require.Equal(t, "https://app.postmovo.com/api/v1/accounts/pinterest/callback", cfg.ProviderApps[13].RedirectURI)
-	require.Equal(t, "telegram", cfg.ProviderApps[14].Provider)
-	require.Equal(t, "openpost_bot", cfg.ProviderApps[14].BotUsername)
-	require.Empty(t, cfg.ProviderApps[14].RedirectURI)
-	require.Equal(t, "discord", cfg.ProviderApps[15].Provider)
-	require.Equal(t, "bot", cfg.ProviderApps[15].ConnectionMode)
-	require.Equal(t, "https://app.postmovo.com/api/v1/accounts/discord/callback", cfg.ProviderApps[15].RedirectURI)
+	require.Equal(t, "pinterest", cfg.ProviderApps[12].Provider)
+	require.Equal(t, "https://app.postmovo.com/api/v1/accounts/pinterest/callback", cfg.ProviderApps[12].RedirectURI)
+	require.Equal(t, "telegram", cfg.ProviderApps[13].Provider)
+	require.Equal(t, "openpost_bot", cfg.ProviderApps[13].BotUsername)
+	require.Empty(t, cfg.ProviderApps[13].RedirectURI)
+	require.Equal(t, "discord", cfg.ProviderApps[14].Provider)
+	require.Equal(t, "bot", cfg.ProviderApps[14].ConnectionMode)
+	require.Equal(t, "https://app.postmovo.com/api/v1/accounts/discord/callback", cfg.ProviderApps[14].RedirectURI)
 }
 
 func TestOauthRedirectFromFrontendPreferesExplicitEnv(t *testing.T) {
@@ -381,10 +380,19 @@ func TestZernioServerKeyRequiresOneWorkspaceAndSupportsSecretFiles(t *testing.T)
 	require.ErrorContains(t, Load().ValidateRuntime(), "OPENPOST_ZERNIO_WORKSPACE_ID")
 }
 
-func TestRegistersNativeSlack(t *testing.T) {
+func TestOffersSlackOnlyWithItsApp(t *testing.T) {
+	t.Setenv("OPENPOST_APP_URL", "https://app.example.com")
 	providers, _, err := platform.BuildAdapterRegistry(Load().ProviderApps, platform.RegistryOptions{})
 	require.NoError(t, err)
+	require.NotContains(t, providers, "slack")
+
+	t.Setenv("SLACK_CLIENT_ID", "1.2")
+	t.Setenv("SLACK_CLIENT_SECRET", "secret")
+	providers, _, err = platform.BuildAdapterRegistry(Load().ProviderApps, platform.RegistryOptions{})
+	require.NoError(t, err)
 	require.IsType(t, &platform.SlackAdapter{}, providers["slack"])
+	address, _ := providers["slack"].GenerateAuthURL("state")
+	require.Contains(t, address, "redirect_uri=https%3A%2F%2Fapp.example.com%2Fapi%2Fv1%2Faccounts%2Fslack%2Fcallback")
 }
 
 func TestDecisionAIConfigPrecedence(t *testing.T) {

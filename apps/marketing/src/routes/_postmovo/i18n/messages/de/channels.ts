@@ -207,6 +207,11 @@ const channels: typeof en = {
 					'Füge den PostMovo-Bot deinem Kanal oder deiner Gruppe als Admin hinzu, der posten darf, und sende dort einen Befehl.',
 				rule: 'Der Text unter einem Bild oder Video hat eine kürzere Grenze. Was nicht hineinpasst, folgt als zweite Nachricht.'
 			},
+			slack: {
+				connect:
+					'Erlaube PostMovo in deinem Slack-Workspace und wähle dann die Kanäle für deine Beiträge.',
+				rule: 'Lade PostMovo zuerst in einen privaten Kanal ein. Es sendet deine Beiträge und liest deine Unterhaltungen nicht.'
+			},
 			tumblr: {
 				connect:
 					'Melde dich mit Tumblr an. Beiträge landen in deinem Hauptblog, wenn du keinen anderen wählst.',

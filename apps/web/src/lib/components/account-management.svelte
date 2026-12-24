@@ -11,7 +11,6 @@
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import CredentialConnectDialog from '#lib/components/credential-connect-dialog.svelte';
 	import OAuthConfirmDialog from '#lib/components/oauth-confirm-dialog.svelte';
-	import AccountSlackDialog from './account-slack-dialog.svelte';
 	import CredentialNetworkDialog from '#lib/postmovo/credential-network-dialog.svelte';
 	import FediverseConnectDialog from '#lib/components/fediverse-connect-dialog.svelte';
 	import TelegramConnectionDialog from '#lib/components/telegram-connection-dialog.svelte';
@@ -131,7 +130,6 @@
 	let discordError = $state('');
 	let oauthConfirmOpen = $state(false);
 	let oauthConfirmProvider = $state.raw<ProviderEntry | null>(null);
-	let slackRequest = $state.raw<ConnectionRequest | null>(null);
 	let credentialRequest = $state.raw<{
 		request: ConnectionRequest;
 		provider: ProviderEntry;
@@ -286,7 +284,6 @@
 			activeAccountScope = workspaceID;
 			connectionMutationSequence += 1;
 			oauthConfirmOpen = false;
-			slackRequest = null;
 			credentialRequest = null;
 			blueskyModalOpen = false;
 			blueskyLoading = false;
@@ -949,9 +946,6 @@
 			case 'discord':
 				connectDiscord();
 				break;
-			case 'slack':
-				slackRequest = beginConnectionRequest();
-				break;
 			case 'telegram':
 				telegramModalOpen = true;
 				break;
@@ -1073,15 +1067,6 @@
 	}}
 />
 
-{#if slackRequest && canConnectWorkspace && $auth.user?.id === slackRequest.identity.userID}
-	{@const request = slackRequest}
-	<AccountSlackDialog
-		workspaceID={request.workspaceID}
-		isCurrent={() => isCurrentConnectionRequest(request)}
-		onClose={() => (slackRequest = null)}
-		onConnected={(connection) => finishConnection(request, connection, () => (slackRequest = null))}
-	/>
-{/if}
 {#if credentialRequest && canConnectWorkspace && $auth.user?.id === credentialRequest.request.identity.userID}
 	{@const { request, provider } = credentialRequest}
 	<CredentialNetworkDialog

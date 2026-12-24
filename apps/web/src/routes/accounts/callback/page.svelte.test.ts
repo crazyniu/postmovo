@@ -151,6 +151,34 @@ describe('account OAuth callback selection flow', () => {
 		expect(screen.container.textContent).not.toContain('Account connected');
 	});
 
+	it('finds and connects several Slack channels at once', async () => {
+		mocks.get.mockResolvedValue({
+			data: {
+				...pendingSelection,
+				platform: 'slack',
+				options: Array.from({ length: 12 }, (_, index) => ({
+					id: `C${index}`,
+					display_name: index === 11 ? '#launches' : `#team-${index}`,
+					username: 'Orchard'
+				}))
+			},
+			error: null
+		});
+		setCallbackUrl('status=selection_required&platform=slack&connection_id=conn_123');
+
+		const screen = await renderCallbackPage();
+		await screen.getByRole('checkbox').nth(3).click();
+		await screen.getByRole('searchbox', { name: 'Search channels' }).fill('LAUNCH');
+		await expect.element(screen.getByText('#team-3')).not.toBeInTheDocument();
+		await screen.getByRole('checkbox').click();
+		await screen.getByRole('button', { name: /Connect/ }).click();
+
+		expect(mocks.post).toHaveBeenCalledWith('/accounts/selections/{connection_id}/complete', {
+			params: { path: { connection_id: 'conn_123' } },
+			body: { selection_ids: ['C3', 'C11'] }
+		});
+	});
+
 	it('returns rejected account-selection completion to scoped account management', async () => {
 		mocks.post.mockRejectedValueOnce(new Error('Connection interrupted.'));
 		setCallbackUrl('status=selection_required&platform=instagram&connection_id=conn_123');
