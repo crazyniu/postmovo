@@ -22,8 +22,10 @@ import '../features/plans/plans_data.dart';
 import '../features/plans/your_plan_page.dart';
 import '../features/posts/post_page.dart';
 import '../features/posts/posts_page.dart';
+import '../features/reminders/ready_page.dart';
 import '../features/start/email_page.dart';
 import '../features/start/first_channel_page.dart';
+import '../features/start/know_page.dart';
 import '../features/start/welcome_page.dart';
 import '../models/post.dart';
 import '../ui/shell.dart';
@@ -220,6 +222,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       rising('/ideas/:id', (_, s) => IdeaPage(id: s.pathParameters['id'])),
       side('/community/:id', (_, s) => CommentPage(s.pathParameters['id']!)),
       rising('/first-channel', (_, _) => const FirstChannelPage()),
+      rising('/know', (_, _) => const KnowPage()),
+      rising(
+        '/ready/:id',
+        (_, s) => ReadyPage(s.pathParameters['id']!, channelId: s.uri.queryParameters['channel']),
+      ),
       rising('/account', (_, _) => const AccountPage()),
       rising('/notifications', (_, _) => const NotificationsPage()),
       side('/channels', (_, _) => const ChannelsPage()),

@@ -10,6 +10,7 @@ import '../../ui/tokens.dart';
 import '../account/account_data.dart';
 import '../account/account_page.dart';
 import '../account/add_channel_page.dart';
+import 'know_page.dart';
 
 /// The one step a new account needs before anything can go out.
 class FirstChannelPage extends ConsumerStatefulWidget {
@@ -25,6 +26,10 @@ class _FirstChannelPageState extends ConsumerState<FirstChannelPage> {
   Future<void> _connect(Network network) async {
     setState(() => _busy = network.platform);
     final done = await addChannel(context, ref, network);
+    if (done && await wantsKnowPage(ref)) {
+      if (mounted) context.pushReplacement('/know');
+      return;
+    }
     if (!mounted) return;
     setState(() => _busy = null);
     if (done) context.pop();

@@ -56,6 +56,9 @@ class Outlet {
     required this.at,
     required this.settings,
     required this.format,
+    this.byPerson = false,
+    this.ownTime,
+    this.remindAt,
   });
 
   final String id, channelId, platform, name, avatar, status, body, format;
@@ -65,11 +68,20 @@ class Outlet {
   final DateTime? at;
   final Json settings;
 
+  /// The person posts it; PostMovo only reminds them.
+  final bool byPerson;
+
+  /// The channel's own time and the later reminder the person asked for, when there are any.
+  final DateTime? ownTime, remindAt;
+
+  bool get waitsForPerson => byPerson && status == 'scheduled';
   bool get isLive => status == 'published';
   bool get isFailed => status == 'failed';
 
   factory Outlet.of(Json j) {
     final account = j['account'] as Json? ?? const {};
+    final segments = (j['segments'] as List? ?? const []).cast<Json>(), own = _media(j['media']);
+    DateTime? time(String key) => DateTime.tryParse(j[key] as String? ?? '')?.toLocal();
     return Outlet(
       id: j['id'] as String,
       channelId: j['social_account_id'] as String,
@@ -77,15 +89,20 @@ class Outlet {
       name: account['display_name'] as String? ?? account['username'] as String? ?? '',
       avatar: account['avatar_url'] as String? ?? '',
       status: j['status'] as String? ?? 'draft',
-      body: j['body'] as String? ?? '',
-      media: _media(j['media']),
+      body: segments.isEmpty
+          ? j['body'] as String? ?? ''
+          : segments.map((s) => s['body'] as String? ?? '').where((s) => s.isNotEmpty).join('\n\n'),
+      media: own.isNotEmpty ? own : segments.expand((s) => _media(s['media'])).toList(),
       link: j['external_url'] as String?,
       error: j['error_message'] as String?,
       errorKind: j['error_kind'] as String?,
       retryable: j['error_retryable'] == true,
-      at: DateTime.tryParse(j['published_at'] as String? ?? '')?.toLocal(),
+      at: time('published_at'),
       settings: j['settings'] as Json? ?? const {},
       format: j['output_profile'] as String? ?? '',
+      byPerson: j['delivery_mode'] == 'reminder',
+      ownTime: time('schedule_override'),
+      remindAt: time('remind_at'),
     );
   }
 }
@@ -105,9 +122,10 @@ class Post {
     required this.source,
     required this.dismissed,
     required this.reviewState,
+    this.authorId = '',
   });
 
-  final String id, status, text, title, source;
+  final String id, status, text, title, source, authorId;
   final int revision;
   final DateTime? plannedAt, ranAt;
   final DateTime updatedAt;
@@ -131,6 +149,20 @@ class Post {
       _ => PostState.draft,
     };
   }
+
+  /// What the person still posts themselves.
+  Iterable<Outlet> get turns => outlets.where((o) => o.waitsForPerson);
+
+  /// When a channel goes out, or when the person is reminded of it.
+  DateTime? timeOf(Outlet o) {
+    final planned = o.ownTime ?? plannedAt, later = o.remindAt;
+    return later != null && (planned == null || later.isAfter(planned)) ? later : planned;
+  }
+
+  /// The first channel whose time has come and that waits for the person.
+  Outlet? get due => turns
+      .where((o) => !(o.ownTime ?? plannedAt ?? DateTime.now()).isAfter(DateTime.now()))
+      .firstOrNull;
 
   List<String> get platforms => {for (final o in outlets) o.platform}.toList();
   Media? get cover => media.firstOrNull ?? outlets.expand((o) => o.media).firstOrNull;
@@ -163,6 +195,7 @@ class Post {
       source: j['creation_source'] as String? ?? 'web',
       dismissed: j['failure_dismissed_at'] != null,
       reviewState: j['review_state'] as String?,
+      authorId: j['created_by'] as String? ?? '',
     );
   }
 }

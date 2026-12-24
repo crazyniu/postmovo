@@ -19,6 +19,7 @@ import '../../ui/tokens.dart';
     PostState.draft => (t.stateDraft, c.ink3),
     PostState.planned when post.reviewState == 'pending' => (t.stateWaiting, c.warn),
     PostState.planned when post.reviewState == 'changes_requested' => (t.stateReturned, c.warn),
+    PostState.planned when post.due != null => (t.yourTurn, c.warn),
     PostState.planned => (context.fromNow(post.at!), c.ink3),
   };
 }

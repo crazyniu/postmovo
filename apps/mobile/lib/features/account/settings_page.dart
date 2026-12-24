@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/api.dart';
 import '../../core/browser_sign_in.dart';
+import '../../core/notes.dart';
+import '../../core/push.dart';
 import '../../core/session.dart';
 import '../../core/settings.dart';
 import '../../ui/controls.dart';
@@ -57,6 +59,7 @@ class SettingsPage extends ConsumerWidget {
       gap: 10,
       children: [
         _Head(t.tellMeWhen),
+        const _PhoneSwitch(),
         if (!state.hasValue)
           state.hasError
               ? TroubleBox(state.error!, onRetry: () => ref.invalidate(topicsProvider))
@@ -73,9 +76,11 @@ class SettingsPage extends ConsumerWidget {
               ('new_engagement', t.prefComment),
               ('post_review', t.prefReview),
               ('account_needs_attention', t.prefSignedOut),
+              ('free_slots', t.prefSlots),
             ])
               PmRow(
                 title: name,
+                sub: topic == 'free_slots' ? t.prefSlotsSub : null,
                 end: PmSwitch(
                   topics.on(topic),
                   label: name,
@@ -157,6 +162,57 @@ class SettingsPage extends ConsumerWidget {
       ],
     );
   });
+}
+
+/// Shown only while this phone keeps the notifications to itself.
+class _PhoneSwitch extends ConsumerStatefulWidget {
+  const _PhoneSwitch();
+
+  @override
+  ConsumerState<_PhoneSwitch> createState() => _PhoneSwitchState();
+}
+
+class _PhoneSwitchState extends ConsumerState<_PhoneSwitch> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// The person may come back from the phone's settings.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) ref.invalidate(pushProvider);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t, push = ref.watch(pushProvider).value;
+    if (push == null || !push.offered || push.allowed == Allowed.yes) {
+      return const SizedBox.shrink();
+    }
+    final refused = push.allowed == Allowed.no;
+    return PmCard(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      child: PmRow(
+        title: t.notesOff,
+        sub: refused ? t.notesOffSub : null,
+        end: SmallButton(
+          refused ? t.openSettings : t.turnOn,
+          kind: Kind.primary,
+          onTap: refused
+              ? Notes.plugin.openAppNotificationSettings
+              : ref.read(pushProvider.notifier).ask,
+        ),
+      ),
+    );
+  }
 }
 
 class _Head extends StatelessWidget {
