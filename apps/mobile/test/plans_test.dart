@@ -20,7 +20,10 @@ void main() {
       'trial': {'available': true, 'active': false, 'days': 14},
       'can_manage': true,
     });
-    expect((plan.free, plan.full, plan.hasX, plan.trialOpen, plan.on), (true, true, false, true, 3));
+    expect(
+      (plan.free, plan.full, plan.hasX, plan.trialOpen, plan.on),
+      (true, true, false, true, 3),
+    );
     expect(plan.order, isNull);
   });
 

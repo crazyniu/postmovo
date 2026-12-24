@@ -212,13 +212,15 @@ func (h *OAuthHandler) AppCallback(api huma.API) {
 		resp.Body(capture)
 		out := &appConnectOutput{}
 		out.Body.Status = "failed"
-		if accounts := connectLocationParam(capture.location, "new_channels"); accounts != "" {
+		accounts := connectLocationParam(capture.location, "new_channels")
+		switch {
+		case accounts != "":
 			out.Body.Status, out.Body.AccountIDs = "connected", strings.Split(accounts, ",")
-		} else if connectLocationParam(capture.location, "status") == "selection_required" {
+		case connectLocationParam(capture.location, "status") == "selection_required":
 			out.Body.Status, out.Body.ConnectionID = "choose", connectLocationParam(capture.location, "connection_id")
-		} else if connectLocationParam(capture.location, "oauth_status") == "cancelled" {
+		case connectLocationParam(capture.location, "oauth_status") == "cancelled":
 			out.Body.Status = "cancelled"
-		} else {
+		default:
 			out.Body.Reason = connectLocationParam(capture.location, "oauth_reason")
 		}
 		return out, nil
