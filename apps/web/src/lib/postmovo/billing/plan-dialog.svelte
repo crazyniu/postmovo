@@ -11,6 +11,7 @@
 	import PlanPayment from './plan-payment.svelte';
 	import { createPlanStanding, planName } from './plan-standing.svelte.ts';
 	import PlansPanel from './plans-panel.svelte';
+	import XLinksDialog from './x-links-dialog.svelte';
 
 	const step = $derived(planDialog.step);
 	const workspaceId = $derived(workspaceCtx.currentWorkspace?.id ?? '');
@@ -19,47 +20,51 @@
 	onMount(planDialog.attach);
 </script>
 
-<Dialog.Root bind:open={planDialog.open}>
-	<!-- A click beside the dialog must not throw a half-filled payment away. -->
-	<Dialog.Content
-		mobileLayout="fullscreen"
-		interactOutsideBehavior={step.kind === 'plans' ? 'close' : 'ignore'}
-		class={step.kind === 'plans'
-			? 'content-start gap-6 p-5 text-sm sm:max-w-5xl sm:p-7'
-			: 'content-start gap-0 p-0 text-sm sm:max-w-4xl has-[[data-testid=subscribe-done]]:[&>[data-slot=dialog-close]]:text-white max-md:[&>[data-slot=dialog-close]]:text-white'}
-		data-testid="plan-dialog"
-	>
-		{#if step.kind === 'plans'}
-			<Dialog.Header class="sm:text-center">
-				<Dialog.Title class="text-2xl! leading-8! font-bold! tracking-tight"
-					>{plan.plan === 'none'
-						? m.postmovo_plan_choose()
-						: m.postmovo_plan_dialog_title()}</Dialog.Title
-				>
-			</Dialog.Header>
-			<PlansPanel />
-		{:else}
-			<Dialog.Title class="sr-only"
-				>{step.kind === 'pay'
-					? m.postmovo_subscribe_title({ plan: planName(step.order.plan) })
-					: m.postmovo_plan_review_title()}</Dialog.Title
-			>
-			{#if step.kind === 'pay'}
-				<PlanPayment
-					order={step.order}
-					{workspaceId}
-					place="dialog"
-					onBack={planDialog.back}
-					onDone={close}
-				/>
+{#if step.kind === 'x-links'}
+	<XLinksDialog {workspaceId} />
+{:else}
+	<Dialog.Root bind:open={planDialog.open}>
+		<!-- A click beside the dialog must not throw a half-filled payment away. -->
+		<Dialog.Content
+			mobileLayout="fullscreen"
+			interactOutsideBehavior={step.kind === 'plans' ? 'close' : 'ignore'}
+			class={step.kind === 'plans'
+				? 'content-start gap-6 p-5 text-sm sm:max-w-5xl sm:p-7'
+				: 'content-start gap-0 p-0 text-sm sm:max-w-4xl has-[[data-testid=subscribe-done]]:[&>[data-slot=dialog-close]]:text-white max-md:[&>[data-slot=dialog-close]]:text-white'}
+			data-testid="plan-dialog"
+		>
+			{#if step.kind === 'plans'}
+				<Dialog.Header class="sm:text-center">
+					<Dialog.Title class="text-2xl! leading-8! font-bold! tracking-tight"
+						>{plan.plan === 'none'
+							? m.postmovo_plan_choose()
+							: m.postmovo_plan_dialog_title()}</Dialog.Title
+					>
+				</Dialog.Header>
+				<PlansPanel />
 			{:else}
-				<PlanChangeReview
-					{workspaceId}
-					order={step.order}
-					onBack={planDialog.back}
-					onDone={close}
-				/>
+				<Dialog.Title class="sr-only"
+					>{step.kind === 'pay'
+						? m.postmovo_subscribe_title({ plan: planName(step.order.plan) })
+						: m.postmovo_plan_review_title()}</Dialog.Title
+				>
+				{#if step.kind === 'pay'}
+					<PlanPayment
+						order={step.order}
+						{workspaceId}
+						place="dialog"
+						onBack={planDialog.back}
+						onDone={close}
+					/>
+				{:else}
+					<PlanChangeReview
+						{workspaceId}
+						order={step.order}
+						onBack={planDialog.back}
+						onDone={close}
+					/>
+				{/if}
 			{/if}
-		{/if}
-	</Dialog.Content>
-</Dialog.Root>
+		</Dialog.Content>
+	</Dialog.Root>
+{/if}

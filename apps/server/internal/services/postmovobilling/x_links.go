@@ -2,11 +2,15 @@ package postmovobilling
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"log/slog"
+	"net/http"
 	"slices"
 	"time"
 
 	"github.com/PaddleHQ/paddle-go-sdk/v5"
+	"github.com/PaddleHQ/paddle-go-sdk/v5/pkg/paddleerr"
 
 	"github.com/openpost/backend/internal/services/postmovoplans"
 )
@@ -62,7 +66,7 @@ func (s *Service) BuyXLinks(ctx context.Context, organizationID string) error {
 		Items:            []paddle.CreateSubscriptionChargeItems{*paddle.NewCreateSubscriptionChargeItemsSubscriptionChargeItemFromCatalog(pack)},
 		OnPaymentFailure: paddle.PtrTo(paddle.SubscriptionOnPaymentFailurePreventChange),
 	}); err != nil {
-		return paddleError("charging X posts with a link", err)
+		return chargeError(ctx, err)
 	}
 
 	// The money is taken. The rest goes on when the browser is gone, and what
@@ -83,6 +87,18 @@ func (s *Service) BuyXLinks(ctx context.Context, organizationID string) error {
 		case <-time.After(chargePause):
 		}
 	}
+}
+
+// chargeError answers a charge that failed. Only a refusal from Paddle means
+// that no money was taken; after anything else, trying again could charge twice.
+func chargeError(ctx context.Context, err error) error {
+	const action = "charging X posts with a link"
+	var refused *paddleerr.Error
+	if errors.As(err, &refused) && refused.Type == paddleerr.ErrorTypeRequestError {
+		return paddleError(action, err)
+	}
+	slog.ErrorContext(ctx, "plan billing failed", "error", fmt.Errorf("%s: %w", action, err))
+	return refuse(http.StatusBadGateway, "Paddle did not answer, so the payment may have gone through. Check your invoices before you try again.")
 }
 
 // xLinks returns the subscription that pays for a pack, and the pack.

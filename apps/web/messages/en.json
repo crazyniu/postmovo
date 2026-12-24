@@ -3274,5 +3274,22 @@
 	"postmovo_subscribe_trial_done": "{channels} included. Nothing is charged before {date}.",
 	"postmovo_billing_first_bill_on": "{amount} plus tax on {date}. Cancel before then and you pay nothing.",
 	"postmovo_billing_ends_on": "Ends on {date}",
-	"postmovo_billing_cancel_body_none": "You keep {plan} until {date}. After that nothing is published until you choose a plan again. Your channels and posts stay."
+	"postmovo_billing_cancel_body_none": "You keep {plan} until {date}. After that nothing is published until you choose a plan again. Your channels and posts stay.",
+	"postmovo_x_posts": "Posts on X",
+	"postmovo_x_posts_month": "{used}/{limit} used, new count on {date}",
+	"postmovo_x_posts_trial": "{used}/{limit} used in your free trial",
+	"postmovo_x_links_left": "With a link: {count} left",
+	"postmovo_x_links_add": "Add {count} with a link",
+	"postmovo_x_links_title": "Posts with a link on X",
+	"postmovo_x_links_body": "X charges us more for posts with a link. A pack adds {count} of them, and they don’t expire.",
+	"postmovo_x_links_pack": "{count} posts with a link",
+	"postmovo_x_links_once": "Paid once, tax included, with your plan’s payment method.",
+	"postmovo_x_links_pay": "Pay {amount}",
+	"postmovo_x_links_waiting": "Your post is ready and goes out once they are added.",
+	"postmovo_x_links_admin": "Ask a workspace admin to add them.",
+	"postmovo_x_links_added": "{count} posts with a link added",
+	"postmovo_x_links_late": "Your payment went through. The posts show up under Plans and billing within a minute.",
+	"postmovo_x_links_failed": "The posts weren’t added.",
+	"postmovo_x_links_uncertain": "No answer came back, so the payment may have gone through. Check your invoices before you try again.",
+	"postmovo_x_links_extra": "Posts with a link on X are extra: {price} for {count}."
 }

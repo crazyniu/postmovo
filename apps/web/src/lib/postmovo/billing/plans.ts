@@ -5,6 +5,10 @@
 export const FREE_CHANNEL_LIMIT = 3;
 export const YEARLY_MONTHS = 10;
 export const TRIAL_DAYS = 14;
+/** Posts on X during the free trial. */
+export const TRIAL_X_POSTS = 10;
+/** X charges more for a post with a link, so those come in packs. The price is in US dollars. */
+export const X_LINK_PACK = { price: 10, posts: 40 };
 
 export type PaidPlanID = 'essentials' | 'team' | 'agency';
 /**
@@ -18,13 +22,21 @@ export interface PaidPlan {
 	/** US dollars a month, billed monthly. */
 	monthly: number;
 	channels: number;
+	/** Posts a month on X. */
+	xPosts: number;
 }
 
 export const paidPlans: readonly PaidPlan[] = [
-	{ id: 'essentials', monthly: 19, channels: 5 },
-	{ id: 'team', monthly: 39, channels: 15 },
-	{ id: 'agency', monthly: 99, channels: 100 }
+	{ id: 'essentials', monthly: 19, channels: 5, xPosts: 100 },
+	{ id: 'team', monthly: 39, channels: 15, xPosts: 300 },
+	{ id: 'agency', monthly: 99, channels: 100, xPosts: 1000 }
 ];
+
+export function paidPlan(id: PaidPlanID): PaidPlan {
+	const plan = paidPlans.find((candidate) => candidate.id === id);
+	if (!plan) throw new Error(`Unknown plan ${id}`);
+	return plan;
+}
 
 export type BillingCycle = 'monthly' | 'yearly';
 

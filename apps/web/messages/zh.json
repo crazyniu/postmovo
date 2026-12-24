@@ -3274,5 +3274,22 @@
 	"postmovo_subscribe_trial_done": "包含 {channels}。{date}之前不会扣款。",
 	"postmovo_billing_first_bill_on": "{date}扣款 {amount}（另加税费）。在那之前取消，不收任何费用。",
 	"postmovo_billing_ends_on": "{date}结束",
-	"postmovo_billing_cancel_body_none": "{plan} 可用到 {date}。之后不再发布任何内容，直到你再次选择套餐。渠道和帖子都会保留。"
+	"postmovo_billing_cancel_body_none": "{plan} 可用到 {date}。之后不再发布任何内容，直到你再次选择套餐。渠道和帖子都会保留。",
+	"postmovo_x_posts": "X 帖子",
+	"postmovo_x_posts_month": "已用 {used}/{limit}，{date}重新计数",
+	"postmovo_x_posts_trial": "免费试用期内已用 {used}/{limit}",
+	"postmovo_x_links_left": "带链接的：还剩 {count} 篇",
+	"postmovo_x_links_add": "加购 {count} 篇带链接的",
+	"postmovo_x_links_title": "X 上带链接的帖子",
+	"postmovo_x_links_body": "X 对带链接的帖子收费更高。加购一次可发 {count} 篇，不会过期。",
+	"postmovo_x_links_pack": "{count} 篇带链接的帖子",
+	"postmovo_x_links_once": "一次性付款，已含税费，用套餐的付款方式支付。",
+	"postmovo_x_links_pay": "支付 {amount}",
+	"postmovo_x_links_waiting": "帖子已准备好，加购后会自动发出。",
+	"postmovo_x_links_admin": "请工作区管理员加购。",
+	"postmovo_x_links_added": "已加购 {count} 篇带链接的帖子",
+	"postmovo_x_links_late": "付款成功。一分钟内会显示在“套餐与账单”里。",
+	"postmovo_x_links_failed": "没有加购成功。",
+	"postmovo_x_links_uncertain": "没有收到回应，款项可能已经扣除。再试之前，请先查看发票。",
+	"postmovo_x_links_extra": "X 上带链接的帖子另外收费：{count} 篇 {price}。"
 }

@@ -1,15 +1,17 @@
-// Plans and prices for the marketing pages. Prices and channels come from the app's own plan
-// source (apps/web/src/lib/postmovo/billing/plans.ts), and what each plan holds beside them follows
-// the server's limits (apps/server/internal/services/postmovoplans/limits.go). Change a plan there
-// first, then here.
+// Plans and prices for the marketing pages. Prices, channels and posts on X come from the app's own
+// plan source (apps/web/src/lib/postmovo/billing/plans.ts), and what each plan holds beside them
+// follows the server's limits (apps/server/internal/services/postmovoplans/limits.go). Change a plan
+// there first, then here.
 import {
 	FREE_CHANNEL_LIMIT,
 	TRIAL_DAYS,
+	TRIAL_X_POSTS,
+	X_LINK_PACK,
 	YEARLY_MONTHS,
+	paidPlan,
 	paidPlans,
 	planPrice,
 	type BillingCycle,
-	type PaidPlan,
 	type PaidPlanID
 } from '#lib/postmovo/billing/plans.ts';
 import { fill } from './i18n/fill';
@@ -24,9 +26,7 @@ export type PricingMessages = typeof englishPricing;
  */
 export const plansOnSale: boolean = false;
 
-// What each plan holds beside its channels: posts a month on X, gigabytes of media and API keys
-// for each person.
-const xPosts = { essentials: 100, team: 300, agency: 1000 } satisfies Record<PaidPlanID, number>;
+// What each plan holds beside those: gigabytes of media and API keys for each person.
 const storage = { essentials: 20, team: 100, agency: 500 } satisfies Record<PaidPlanID, number>;
 const apiKeys = { essentials: 3, team: 5, agency: 10 } satisfies Record<PaidPlanID, number>;
 // API requests in 30 days once every channel of the plan is connected: each channel adds its share
@@ -36,15 +36,7 @@ const apiRequests = {
 	team: 100_000,
 	agency: 300_000
 } satisfies Record<PaidPlanID, number>;
-// Posts on X during a trial, and the pack that pays for posts with a link there.
-const trialXPosts = 10;
-const linkPack = { price: 10, posts: 40 };
 
-const paidPlan = (id: PaidPlanID): PaidPlan => {
-	const plan = paidPlans.find((candidate) => candidate.id === id);
-	if (!plan) throw new Error(`Unknown plan ${id}`);
-	return plan;
-};
 const channels = {
 	essentials: paidPlan('essentials').channels,
 	team: paidPlan('team').channels,
@@ -88,12 +80,12 @@ export const planValues = (lang: string) => {
 	const size = gigabytes(lang);
 	return {
 		...pricingValues,
-		essentialsPosts: number.format(xPosts.essentials),
-		teamPosts: number.format(xPosts.team),
-		agencyPosts: number.format(xPosts.agency),
-		trialPosts: number.format(trialXPosts),
-		linkPosts: number.format(linkPack.posts),
-		linkPrice: usd(linkPack.price),
+		essentialsPosts: number.format(paidPlan('essentials').xPosts),
+		teamPosts: number.format(paidPlan('team').xPosts),
+		agencyPosts: number.format(paidPlan('agency').xPosts),
+		trialPosts: number.format(TRIAL_X_POSTS),
+		linkPosts: number.format(X_LINK_PACK.posts),
+		linkPrice: usd(X_LINK_PACK.price),
 		essentialsKeys: apiKeys.essentials,
 		teamKeys: apiKeys.team,
 		agencyKeys: apiKeys.agency,

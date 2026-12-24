@@ -10,7 +10,7 @@
 	import { toUserMessage } from '#lib/errors.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
-	import { longDate, planBillingLine } from './billing.ts';
+	import { longDate, money, planBillingLine } from './billing.ts';
 	import CancelSubscriptionDialog from './cancel-subscription-dialog.svelte';
 	import PhoneStoreNotice from './phone-store-notice.svelte';
 	import PlanCard from './plan-card.svelte';
@@ -19,6 +19,7 @@
 	import { claimTrial, createPlanStanding, planName } from './plan-standing.svelte.ts';
 	import {
 		FREE_CHANNEL_LIMIT,
+		X_LINK_PACK,
 		fittingPlan,
 		paidPlans,
 		planPrice,
@@ -213,6 +214,12 @@
 			</PlanCard>
 		{/each}
 	</div>
+	<p class="text-center text-sm text-muted-foreground">
+		{m.postmovo_x_links_extra({
+			count: X_LINK_PACK.posts,
+			price: money(X_LINK_PACK.price, 'USD')
+		})}
+	</p>
 	<div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm">
 		<a
 			class="font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"

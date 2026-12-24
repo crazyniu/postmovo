@@ -1,19 +1,21 @@
 // PostMovo fork: what each plan holds beside the one below it, for the plan
-// cards and the order beside the payment form. The numbers are the server's:
-// apps/server/internal/services/postmovoplans/limits.go.
+// cards and the order beside the payment form. The numbers typed here are the
+// server's: apps/server/internal/services/postmovoplans/limits.go.
 import { m } from '#lib/paraglide/messages.js';
 import { channelCount, wholeNumber } from './billing.ts';
-import type { PaidPlanID } from './plans.ts';
+import { paidPlan, type PaidPlanID } from './plans.ts';
 
-const xPosts = (count: number) => m.postmovo_plan_feature_x_posts({ count: wholeNumber(count) });
+const channels = (id: PaidPlanID) => channelCount(paidPlan(id).channels);
+const xPosts = (id: PaidPlanID) =>
+	m.postmovo_plan_feature_x_posts({ count: wholeNumber(paidPlan(id).xPosts) });
 const storage = (gigabytes: number) => m.postmovo_plan_feature_storage({ size: `${gigabytes} GB` });
 
 export const planFeatures = {
 	essentials: [
-		() => channelCount(5),
+		() => channels('essentials'),
 		m.postmovo_plan_feature_networks,
 		m.postmovo_plan_feature_unlimited_posts,
-		() => xPosts(100),
+		() => xPosts('essentials'),
 		m.postmovo_plan_feature_unlimited_ideas,
 		m.postmovo_nav_insights,
 		m.postmovo_plan_feature_community,
@@ -22,18 +24,18 @@ export const planFeatures = {
 		m.postmovo_plan_feature_one_user
 	],
 	team: [
-		() => channelCount(15),
+		() => channels('team'),
 		m.postmovo_plan_feature_members,
 		m.postmovo_plan_feature_access,
 		m.postmovo_plan_feature_approval,
 		m.postmovo_plan_feature_workspaces,
-		() => xPosts(300),
+		() => xPosts('team'),
 		() => m.postmovo_plan_feature_more_api({ count: 5 }),
 		() => storage(100)
 	],
 	agency: [
-		() => channelCount(100),
-		() => xPosts(1000),
+		() => channels('agency'),
+		() => xPosts('agency'),
 		() => m.postmovo_plan_feature_more_api({ count: 10 }),
 		() => storage(500)
 	]

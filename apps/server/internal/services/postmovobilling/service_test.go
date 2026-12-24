@@ -33,6 +33,8 @@ type fakePaddle struct {
 	// charges are the one-time payments, newest first.
 	charges  []any
 	declined bool
+	// silent leaves a charge without an answer.
+	silent bool
 	changes  int
 }
 
@@ -89,6 +91,10 @@ func (f *fakePaddle) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case "POST /subscriptions/{id}/charge":
 		if f.declined {
 			reply(http.StatusBadRequest, declinedPayment)
+			return
+		}
+		if f.silent {
+			w.WriteHeader(http.StatusGatewayTimeout)
 			return
 		}
 		require.Equal(f.t, map[string]any{
@@ -408,6 +414,12 @@ func TestAPackOfXPostsWithALinkIsPaidAndAddedOnce(t *testing.T) {
 	require.Equal(t, http.StatusPaymentRequired, refusal.Status)
 	require.Zero(t, bought())
 	fake.declined = false
+
+	fake.silent = true
+	require.ErrorAs(t, service.BuyXLinks(ctx, "org-1"), &refusal)
+	require.Equal(t, http.StatusBadGateway, refusal.Status)
+	require.Contains(t, refusal.Message, "Check your invoices")
+	fake.silent = false
 
 	require.NoError(t, service.BuyXLinks(ctx, "org-1"))
 	require.EqualValues(t, 40, bought())
