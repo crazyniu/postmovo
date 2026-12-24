@@ -18,6 +18,7 @@ import '../../ui/shell.dart';
 import '../../ui/tab_header.dart';
 import '../../ui/tokens.dart';
 import '../account/account_data.dart';
+import '../compose/kept.dart';
 import 'calendar.dart';
 import 'post_card.dart';
 import 'posts_data.dart';
@@ -92,6 +93,7 @@ class _PostsPageState extends ConsumerState<PostsPage> with WidgetsBindingObserv
     final waiting = workspace == null || !workspace.approves
         ? 0
         : ref.watch(reviewsProvider(workspace.id)).value?.length ?? 0;
+    final kept = ref.watch(keptHereProvider).where((k) => !k.isIdea).toList();
     return SafeArea(
       bottom: false,
       child: Column(
@@ -119,6 +121,8 @@ class _PostsPageState extends ConsumerState<PostsPage> with WidgetsBindingObserv
                   Reveal(
                     child: _month
                         ? null
+                        : kept.isNotEmpty
+                        ? KeptStrip(kept)
                         : ref.watch(offlineProvider)
                         ? const OfflineStrip()
                         : waiting > 0

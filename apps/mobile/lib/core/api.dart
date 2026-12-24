@@ -25,6 +25,9 @@ class ApiError implements Exception {
   final Trouble trouble;
   final int? status;
 
+  /// Passes by itself: worth trying again later without asking anybody.
+  bool get passing => trouble == Trouble.offline || trouble == Trouble.server || status == 429;
+
   /// The server's own sentence. Only kept where it is written for people.
   final String? detail;
   final String? code;
@@ -113,6 +116,15 @@ class Api {
 
   Future<Json> post(String path, [Object? body, Json? query]) =>
       _run(() => dio.post(path, data: body, queryParameters: _clean(query)));
+
+  /// A request that may be sent again after a lost answer: the server does it once per [key].
+  Future<Json> postOnce(String path, String key, Object? body) => _run(
+    () => dio.post(
+      path,
+      data: body,
+      options: Options(headers: {'Idempotency-Key': key}),
+    ),
+  );
   Future<Json> put(String path, [Object? body]) => _run(() => dio.put(path, data: body));
   Future<Json> patch(String path, [Object? body]) => _run(() => dio.patch(path, data: body));
   Future<Json> delete(String path, [Json? query, Object? body]) =>

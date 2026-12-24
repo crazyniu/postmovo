@@ -67,7 +67,7 @@ class ChannelSettings extends ConsumerWidget {
     final now = formats.indexWhere((f) => f['output_profile'] == fit.format);
     final rows = <Widget>[], waiting = <String>[];
     for (final s in fit.settings) {
-      if (!_applies(s, fit, values)) continue;
+      if (!applies(s, fit, values)) continue;
       final name = names(s['label'] as String? ?? '');
       if (!_simple.contains(s['type']) || _big.contains(s['control'])) {
         if (s['required'] == true) waiting.add(name);
@@ -104,7 +104,7 @@ class ChannelSettings extends ConsumerWidget {
     return rest.isEmpty ? label : rest[0].toUpperCase() + rest.substring(1);
   }
 
-  static bool _applies(Json s, Fit fit, Json values) {
+  static bool applies(Json s, Fit fit, Json values) {
     if (s['scope'] != 'destination') return false;
     // The look of a text card is a job for the big screen; the phone keeps light or dark.
     final key = s['key'] as String;

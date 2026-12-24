@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api.dart';
 import '../../core/session.dart';
 import '../../models/post.dart';
+import '../compose/kept.dart';
 
 /// A note for later. The title and the body are what the web app shows for it.
 class Idea {
@@ -15,6 +16,7 @@ class Idea {
     required this.mediaIds,
     required this.createdAt,
     required this.postId,
+    this.kept,
   });
 
   final Json raw;
@@ -23,6 +25,23 @@ class Idea {
   final List<String> mediaIds;
   final DateTime createdAt;
   final String? postId;
+
+  /// Still on this phone only, or not like this on the server.
+  final Kept? kept;
+
+  factory Idea.ofKept(Kept kept) => Idea(
+    raw: kept.raw,
+    id: kept.key,
+    revision: 0,
+    title: kept.raw['title'] as String? ?? '',
+    body: kept.raw['body'] as String? ?? '',
+    mediaIds: const [],
+    createdAt: kept.saved == null
+        ? kept.changedAt
+        : DateTime.parse(kept.saved!['created_at'] as String).toLocal(),
+    postId: null,
+    kept: kept,
+  );
 
   String get text => [title, body].where((s) => s.isNotEmpty).join('\n\n');
 
@@ -137,18 +156,17 @@ final ideasProvider = FutureProvider<IdeaBoard>((ref) async {
 });
 
 /// Puts an idea at the end of a group; "" takes it out of all groups.
-Future<void> placeIdea(WidgetRef ref, String id, String group) async {
-  final workspace = await ref.read(workspaceProvider.future), board = ref.read(ideasProvider).value;
-  final there =
-      board?.groups.where((g) => g.id == group && group.isNotEmpty).firstOrNull?.ideas ??
-      const <Idea>[];
-  await ref.read(apiProvider).post('/idea-board/place', {
-    'workspace_id': workspace.id,
+Future<void> placeIdeaAt(Api api, String workspaceId, String id, String group) async {
+  final board = group.isEmpty
+      ? const <String, dynamic>{}
+      : await api.get('/idea-board', {'workspace_id': workspaceId});
+  final there = [
+    for (final p in (board['placements'] as List? ?? const []).cast<Json>())
+      if (p['group_id'] == group && p['item_id'] != id) p,
+  ]..sort((a, b) => (a['position'] as int? ?? 0).compareTo(b['position'] as int? ?? 0));
+  await api.post('/idea-board/place', {
+    'workspace_id': workspaceId,
     'group_id': group,
-    'item_ids': [
-      for (final idea in there)
-        if (idea.id != id) idea.id,
-      id,
-    ],
+    'item_ids': [for (final p in there) p['item_id'], id],
   });
 }

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
@@ -10,6 +11,8 @@ import '../../core/api.dart';
 import '../../core/days.dart';
 import '../../models/people.dart';
 import '../../models/post.dart';
+import 'channel_settings.dart';
+import 'kept.dart';
 
 /// A picture or film of the post: already on the server, or on its way there.
 class Attachment {
@@ -19,14 +22,57 @@ class Attachment {
       mime = raw['mime_type'] as String? ?? '';
   Attachment.local(XFile this.file) : raw = null, mime = _mime(file);
 
+  /// One that is on the server and of which only the id is known.
+  Attachment.known(String this.id)
+    : raw = {'id': id, 'mime_type': 'image/jpeg', 'url': '/media/$id'},
+      file = null,
+      mime = 'image/jpeg';
+
+  factory Attachment.kept(Json j, String folder) {
+    final raw = j['raw'] as Json?;
+    final item = raw != null
+        ? Attachment.saved(raw)
+        : Attachment.local(
+            XFile(
+              '$folder/${j['path']}',
+              name: j['name'] as String?,
+              mimeType: j['mime'] as String?,
+            ),
+          );
+    return item
+      ..id = j['id'] as String?
+      ..alt = j['alt'] as String? ?? ''
+      ..coverAt = j['cover_at'] as int?
+      ..photo = j['photo'] == null ? null : Attachment.kept(j['photo'] as Json, folder);
+  }
+
+  Json get json => {
+    'raw': raw,
+    'path': file?.path.split('/').last,
+    'name': file?.name,
+    'mime': mime,
+    'id': id,
+    'alt': alt,
+    'cover_at': coverAt,
+    'photo': photo?.json,
+  };
+
   final Json? raw;
   final XFile? file;
   final String mime;
   String? id;
   double progress = 0;
-  bool failed = false;
+
+  /// Refused by the server, or waiting for a connection.
+  bool failed = false, waiting = false;
   String alt = '';
 
+  /// A film's cover: a moment of it in milliseconds, or a picture of its own. Null leaves it as it is.
+  int? coverAt;
+  Attachment? photo;
+
+  bool get pending => id == null && !failed && !waiting;
+  int? get cover => coverAt ?? raw?['thumbnail_timestamp_ms'] as int?;
   bool get isVideo => mime.startsWith('video/');
   Media? get media => raw == null ? null : Media.of(raw!);
 
@@ -36,14 +82,14 @@ class Attachment {
       'media_id': id,
       if (r?['role'] case final String role) 'role': role,
       if (alt.isNotEmpty || r?['alt_text'] != null) 'alt_text': alt,
-      if (r?['thumbnail_timestamp_ms'] case final int at) 'thumbnail_timestamp_ms': at,
+      'thumbnail_timestamp_ms': ?cover,
       if (r?['settings'] case final Json settings) 'settings': settings,
     };
   }
 
   /// Brings the file to the server; [onStep] is called whenever the ring should move.
   Future<void> send(Api api, String workspaceId, VoidCallback onStep) async {
-    failed = false;
+    failed = waiting = false;
     progress = 0;
     onStep();
     try {
@@ -87,6 +133,11 @@ class Attachment {
         'accept_pending': true,
       });
       id = done['id'] as String;
+    } on ApiError catch (e) {
+      e.passing ? waiting = true : failed = true;
+    } on DioException catch (e) {
+      final status = e.response?.statusCode ?? 500;
+      status >= 500 ? waiting = true : failed = true;
     } catch (_) {
       failed = true;
     }
@@ -123,6 +174,20 @@ class Part {
     raw: j,
   );
 
+  factory Part.kept(Json j, String folder) => Part(
+    id: j['id'] as String?,
+    text: j['text'] as String,
+    media: [for (final m in j['media'] as List) Attachment.kept(m as Json, folder)],
+    raw: j['raw'] as Json,
+  );
+
+  Json get json => {
+    'id': id,
+    'text': text,
+    'raw': raw,
+    'media': [for (final m in media) m.json],
+  };
+
   final String? id;
   final Json raw;
   String text;
@@ -153,6 +218,46 @@ class Version {
       format: r['format_locked'] == true ? r['output_profile'] as String? : null,
       settings: {...?(r['settings'] as Json?)},
       raw: r,
+    );
+  }
+
+  factory Version.kept(Json j) => Version(
+    text: j['text'] as String?,
+    format: j['format'] as String?,
+    settings: j['settings'] as Json,
+    raw: j['raw'] as Json?,
+  );
+
+  Json get json => {'text': text, 'format': format, 'settings': settings, 'raw': raw};
+
+  /// The same for a new post: its parts are not in the server's list yet.
+  Version loose(Map<String, String> partNames) {
+    final old = raw;
+    if (old == null) return this;
+    return Version(
+      text: text,
+      format: format,
+      settings: settings,
+      raw: {
+        for (final key in ['target_key', 'profile', 'title', 'description']) key: old[key],
+        'segments': [
+          for (final s in (old['segments'] as List? ?? const []).cast<Json>())
+            {
+              ...s,
+              'publication_segment_id':
+                  partNames[s['publication_segment_id']] ?? s['publication_segment_id'],
+              if (s['source_overrides'] case final List sources)
+                'source_overrides': [
+                  for (final o in sources.cast<Json>())
+                    {
+                      ...o,
+                      if (partNames[o['publication_segment_id']] case final String name)
+                        'publication_segment_id': name,
+                    },
+                ],
+            },
+        ],
+      },
     );
   }
 
@@ -236,14 +341,43 @@ class Fit {
   };
 }
 
-enum SaveState { fresh, dirty, saving, saved, failed }
+/// Settings that take a picture as the cover of a film.
+const coverPictures = {'cover_media_id', 'thumbnail_media_id'};
+
+/// `kept`: the phone has it, the server will get it with the next connection.
+enum SaveState { fresh, dirty, saving, saved, kept, failed }
 
 /// The post being written: its parts, its channels, and how it gets to the server.
 class Composer extends ChangeNotifier {
-  Composer(this.api, this.workspaceId);
+  Composer(this.api, this.workspaceId, {this.box, String? key, this.offline})
+    : key = key ?? Outbox.newKey();
+
+  /// Goes on where the phone's own copy ends.
+  factory Composer.kept(Api api, Kept kept, Outbox box, {bool Function()? offline}) {
+    final raw = kept.raw,
+        post = Composer(api, kept.workspaceId, box: box, key: kept.key, offline: offline);
+    post
+      ..saved = kept.saved
+      ..parts = [for (final p in raw['parts'] as List) Part.kept(p as Json, kept.folder)]
+      ..at = DateTime.tryParse(raw['at'] as String? ?? '')?.toLocal()
+      ..state = kept.dirty ? SaveState.kept : SaveState.saved
+      ..theirs = kept.theirs
+      ..wish = kept.wish
+      ..late = kept.late
+      ..refused = kept.refused
+      ..fromIdea = raw['idea'] as Json?
+      .._creating = raw['creating'] as Json?;
+    post.channels.addAll(kept.channels);
+    (raw['versions'] as Json).forEach((id, v) => post.versions[id] = Version.kept(v as Json));
+    return post;
+  }
 
   final Api api;
-  final String workspaceId;
+  final String workspaceId, key;
+
+  /// Where the phone keeps what the server does not have. Null for a mere look at a post.
+  final Outbox? box;
+  final bool Function()? offline;
 
   Json? saved;
   List<Part> parts = [Part()];
@@ -254,41 +388,80 @@ class Composer extends ChangeNotifier {
   SaveState state = SaveState.fresh;
   ApiError? trouble;
 
-  Timer? _saveSoon, _checkSoon;
+  /// The post as somebody else left it while this one was changed here.
+  Json? theirs;
+  Wish? wish;
+  DateTime? late;
+  String? refused;
+
+  /// The idea this post is made of: workspace_id, item_id and expected_revision for the link back.
+  Json? fromIdea;
+
+  /// The first request of a new post, until its answer is there.
+  Json? _creating;
+
+  Timer? _saveSoon, _checkSoon, _keepSoon, _again;
   Future<void>? _running;
   int _changes = 0, _checks = 0;
-
-  /// Runs once when the server has the post for the first time.
-  Future<void> Function(String id)? onCreated;
   bool _gone = false;
 
   String? get id => saved?['id'] as String?;
   bool get planned => saved?['status'] == 'scheduled';
   bool get empty => parts.every((p) => p.text.trim().isEmpty && p.media.isEmpty);
-  bool get uploading => parts.any((p) => p.media.any((m) => m.id == null && !m.failed));
-  bool get changed => state == SaveState.dirty || state == SaveState.failed;
+  bool get uploading => parts.any((p) => p.media.any((m) => m.pending));
+  bool get waiting => _all.any((m) => m.waiting);
+  bool get changed =>
+      state == SaveState.dirty || state == SaveState.failed || state == SaveState.kept;
+  String get mediaMark => [
+    for (final p in parts)
+      for (final m in p.media) '${m.id ?? m.hashCode} ${m.cover} ${m.alt}',
+  ].join('|');
+  Iterable<Attachment> get _all sync* {
+    for (final p in parts) {
+      for (final m in p.media) {
+        yield m;
+        if (m.photo case final Attachment photo) yield photo;
+      }
+    }
+  }
+
   Part get first => parts.first;
 
   Version version(String channelId) => versions[channelId] ??= Version();
   String textOf(String channelId) =>
       versions[channelId]?.text ?? parts.map((p) => p.text).join('\n\n');
 
-  Future<void> open(String id) async => _take(await api.get('/publications/$id'), fill: true);
+  Future<void> open(String id) async => take(await api.get('/publications/$id'));
 
-  /// Starts a new post from one that is there: text, pictures and channels, no time.
+  /// Fills it without asking the channels.
+  void look(Json raw) => _take(raw, fill: true, quiet: true);
+
+  /// Shows the post as the server has it.
+  void take(Json raw) => _take(raw, fill: true);
+
+  /// Starts a new post from one that is there: everything but its time.
   void copy(Json raw) {
-    parts = [for (final s in raw['segments'] as List? ?? const []) Part.of(s as Json)]
-        .map((p) => Part(text: p.text, media: p.media))
-        .toList();
-    if (parts.isEmpty) parts = [Part()];
-    channels.addAll([
-      for (final r in raw['renditions'] as List? ?? const [])
-        (r as Json)['social_account_id'] as String,
-    ]);
+    take(raw);
+    detach();
+    at = null;
     touch();
   }
 
-  void _take(Json raw, {bool fill = false}) {
+  /// Makes a post of its own out of it, with nothing the server knows.
+  void detach() {
+    final names = {
+      for (final (i, p) in parts.indexed)
+        if (p.id != null) p.id!: 'p$i',
+    };
+    saved = theirs = wish = late = refused = _creating = null;
+    parts = [for (final p in parts) Part(text: p.text, media: p.media, raw: p.raw)];
+    for (final e in [...versions.entries]) {
+      versions[e.key] = e.value.loose(names);
+    }
+    state = SaveState.dirty;
+  }
+
+  void _take(Json raw, {bool fill = false, bool quiet = false}) {
     saved = raw;
     if (fill) {
       parts = [for (final s in raw['segments'] as List? ?? const []) Part.of(s as Json)];
@@ -301,17 +474,17 @@ class Composer extends ChangeNotifier {
         ]);
       at = DateTime.tryParse(raw['scheduled_at'] as String? ?? '')?.toLocal();
       state = SaveState.saved;
-      check();
+      if (!quiet) check();
     } else {
       // The parts keep their pictures and what was typed meanwhile; only the names come from the server.
       final rows = (raw['segments'] as List? ?? const []).cast<Json>();
       parts = [
         for (final (i, p) in parts.indexed)
           Part(
-            id: i < rows.length ? rows[i]['id'] as String : p.id,
+            id: i < rows.length ? rows[i]['id'] as String : null,
             text: p.text,
             media: p.media,
-            raw: i < rows.length ? rows[i] : p.raw,
+            raw: i < rows.length ? rows[i] : const {},
           ),
       ];
     }
@@ -335,10 +508,12 @@ class Composer extends ChangeNotifier {
   void touch({bool save = true}) {
     _changes++;
     state = SaveState.dirty;
+    wish = late = refused = null;
     notifyListeners();
     check();
+    _keepSoon ??= Timer(const Duration(milliseconds: 250), () => unawaited(keep()));
     // A planned post only changes when the person says so.
-    if (!save || planned) return;
+    if (!save || planned || theirs != null) return;
     _saveSoon?.cancel();
     _saveSoon = Timer(const Duration(milliseconds: 1200), () {
       if (!empty) unawaited(store().catchError((_) {}));
@@ -361,6 +536,39 @@ class Composer extends ChangeNotifier {
     'renditions': [for (final ch in channels) version(ch).input(ch, parts)],
   };
 
+  /// Writes everything the server does not have into the phone.
+  Future<void> keep() async {
+    _keepSoon?.cancel();
+    _keepSoon = null;
+    final box = this.box;
+    if (box == null) return;
+    final done = state == SaveState.saved || state == SaveState.fresh;
+    if ((done &&
+            theirs == null &&
+            late == null &&
+            refused == null &&
+            !_all.any((m) => m.id == null)) ||
+        (empty && id == null)) {
+      return box.drop(key);
+    }
+    await box.put(key, {
+      'kind': 'post',
+      'workspace_id': workspaceId,
+      'saved': saved,
+      'parts': [for (final p in parts) p.json],
+      'channels': [...channels],
+      'versions': {for (final e in versions.entries) e.key: e.value.json},
+      'at': at?.iso,
+      'dirty': !done || _all.any((m) => m.id == null),
+      'theirs': theirs,
+      'wish': wish?.json,
+      'late': late?.iso,
+      'refused': refused,
+      'idea': fromIdea,
+      'creating': _creating,
+    });
+  }
+
   /// Sends the whole post. Calls made meanwhile wait and send what is newer.
   Future<void> store({DateTime? plan}) async {
     _saveSoon?.cancel();
@@ -378,52 +586,247 @@ class Composer extends ChangeNotifier {
 
   Future<void> _store(DateTime? plan) async {
     final mark = _changes;
+    if (theirs != null) throw const ApiError(Trouble.conflict);
+    if (offline?.call() ?? false) _missed(const ApiError(Trouble.offline));
     state = SaveState.saving;
     if (!_gone) notifyListeners();
     try {
-      final body = _body();
       final time = plan ?? (saved?['scheduled_at'] == null ? null : at);
-      final Json answer;
+      Json answer;
       if (id == null) {
-        answer = await api.post('/publications', {
-          ...body,
-          'workspace_id': workspaceId,
-          'scheduled_at': ?plan?.iso,
-        });
-        final tell = onCreated;
-        onCreated = null;
-        // The post is safe already; a missing link back must not look like a failed save.
-        if (tell != null) unawaited(tell(answer['id'] as String).catchError((_) {}));
+        final again = _creating != null;
+        final first = _creating ??= {
+          'key': Outbox.newKey(),
+          'body': {..._body(), 'workspace_id': workspaceId, 'scheduled_at': ?plan?.iso},
+        };
+        await keep();
+        answer = await api.postOnce('/publications', first['key'] as String, first['body']);
+        _creating = null;
+        if (again) {
+          // The first try may have arrived with an older text; what is here now follows.
+          _take(answer);
+          await _link();
+          return await _store(plan);
+        }
       } else {
         answer = await api.put('/publications/$id', {
-          ...body,
+          ..._body(),
           'expected_revision': saved!['revision'],
           if (time != null && time.isAfter(DateTime.now())) 'scheduled_at': time.iso,
         });
       }
-      state = _changes == mark ? SaveState.saved : SaveState.dirty;
-      trouble = null;
-      _take(answer);
-      if (_changes != mark && !planned) touch();
+      _settled(answer, mark);
+      await _link();
     } on ApiError catch (e) {
-      state = SaveState.failed;
-      trouble = e;
-      if (!_gone) notifyListeners();
-      rethrow;
+      if (!e.passing) _creating = null;
+      if (id != null && (e.trouble == Trouble.conflict || e.trouble == Trouble.gone)) {
+        if (await _meet(plan, mark)) return;
+      }
+      _missed(e);
+    }
+  }
+
+  void _settled(Json answer, int mark) {
+    state = _changes == mark ? SaveState.saved : SaveState.dirty;
+    trouble = null;
+    _take(answer);
+    if (_changes != mark && !planned && !_gone) {
+      touch();
+    } else {
+      unawaited(keep());
+    }
+  }
+
+  Never _missed(ApiError e) {
+    state = e.passing ? SaveState.kept : SaveState.failed;
+    trouble = e;
+    unawaited(keep());
+    if (!_gone) {
+      notifyListeners();
+      _again?.cancel();
+      if (e.passing && !planned) _again = Timer(const Duration(seconds: 20), retry);
+    }
+    throw e;
+  }
+
+  /// The connection may be back: sends what a missing one left here.
+  void retry() {
+    if (_gone) return;
+    for (final m in _all.where((m) => m.waiting).toList()) {
+      unawaited(upload(m));
+    }
+    if (state == SaveState.kept && !planned && !empty && theirs == null) {
+      unawaited(store().catchError((_) {}));
+    }
+  }
+
+  /// Somebody was faster. True when the server has just this already, because only its answer to an
+  /// earlier try was lost. What has gone out or been deleted leaves the text here as a new draft.
+  Future<bool> _meet(DateTime? plan, int mark) async {
+    final Json fresh;
+    try {
+      fresh = await api.get('/publications/$id');
+    } on ApiError catch (e) {
+      if (e.trouble != Trouble.gone) return false;
+      detach();
+      refused = goneMark;
+      return false;
+    }
+    if (_open(fresh) && (fresh['revision'] as int) <= (saved!['revision'] as int)) return false;
+    return meet(fresh, plan: plan, mark: mark);
+  }
+
+  static bool _open(Json post) => const {'draft', 'scheduled'}.contains(post['status']);
+
+  static const goneMark = 'gone', outMark = 'out';
+
+  bool meet(Json fresh, {DateTime? plan, int? mark}) {
+    final other = Composer(api, workspaceId)..look(fresh);
+    final time = plan ?? at, there = other.at;
+    final sameTime = plan == null || (there != null && there.isAtSameMomentAs(time!));
+    if (sameTime && jsonEncode(_essence) == jsonEncode(other._essence)) {
+      _settled(fresh, mark ?? _changes);
+      return true;
+    }
+    if (_open(fresh)) {
+      theirs = fresh;
+    } else {
+      detach();
+      refused = outMark;
+    }
+    return false;
+  }
+
+  /// What a person would call the content of the post.
+  Object get _essence {
+    Object? bare(Object? v) => v is Json
+        ? {
+            for (final k in v.keys.toList()..sort())
+              if (v[k] != null && v[k] != '' && v[k] != false) k: bare(v[k]),
+          }
+        : v;
+    final on = [...channels]..sort();
+    return [
+      for (final p in parts)
+        [
+          p.text.trim(),
+          for (final m in p.media) [m.id, m.alt, m.cover ?? 0],
+        ],
+      for (final ch in on)
+        [ch, versions[ch]?.text, versions[ch]?.format, bare(versions[ch]?.settings ?? const {})],
+    ];
+  }
+
+  /// Takes the version on the server; the one of the phone is given up.
+  void adopt() {
+    final other = theirs!;
+    settle();
+    take(other);
+    unawaited(keep());
+  }
+
+  /// Forgets what is not saved.
+  void settle() {
+    theirs = wish = late = refused = null;
+    _saveSoon?.cancel();
+    _keepSoon?.cancel();
+    _keepSoon = null;
+    for (final p in parts) {
+      p.media.removeWhere((m) => m.id == null);
+    }
+    state = SaveState.saved;
+  }
+
+  /// Puts the phone's version over the one on the server.
+  void rebase() {
+    final other = theirs!;
+    theirs = null;
+    _take(other);
+    touch();
+  }
+
+  /// The post an idea became is linked to it. A missing link must not look like a failed save.
+  Future<void> _link() async {
+    final idea = fromIdea;
+    if (idea == null || id == null) return;
+    fromIdea = null;
+    try {
+      await api.post('/scratchpad/drafts/$id', idea);
+    } on ApiError {
+      // The idea stays in the list; the post is safe.
     }
   }
 
   /// Plans the post, or sends it at once when [plan] is null.
   Future<void> launch(DateTime? plan) async {
+    for (final m in _all.where((m) => m.waiting).toList()) {
+      await upload(m);
+    }
+    if (waiting) _missed(const ApiError(Trouble.offline));
+    if (_all.any((m) => m.coverAt != null || m.photo != null)) await _check();
     await store(plan: plan);
-    if (plan != null && planned) return;
-    final revision = {'expected_revision': saved!['revision']};
-    await api.post('/publications/$id/${plan == null ? 'publish-now' : 'schedule'}', revision);
+    // Not when an earlier try has done it and only its answer was lost.
+    if (_open(saved!) && (plan == null || !planned)) {
+      final revision = saved!['revision'];
+      final act = plan == null ? 'publish-now' : 'schedule';
+      await api.postOnce('/publications/$id/$act', '$act-$id-$revision', {
+        'expected_revision': revision,
+      });
+    }
+    wish = null;
+    state = SaveState.saved;
+    await keep();
+  }
+
+  /// The key was pressed without a connection: remembered, and done when the phone is online.
+  Future<void> remember(DateTime? plan) async {
+    wish = Wish(at: plan, pressed: DateTime.now());
+    late = refused = null;
+    if (state == SaveState.saved) state = SaveState.kept;
+    await keep();
+  }
+
+  /// Sends a post nobody has open. False while the connection is still missing.
+  Future<bool> deliver() async {
+    _gone = true;
+    final pressed = wish;
+    try {
+      if (pressed != null && pressed.passed) {
+        late = pressed.at ?? pressed.pressed;
+        wish = null;
+        // A planned post stays as it was; a draft at least reaches the other devices.
+        planned ? await keep() : await _bring();
+        return true;
+      }
+      if (pressed != null) {
+        await launch(pressed.at);
+      } else {
+        await _bring();
+      }
+      return true;
+    } on ApiError catch (e) {
+      if (e.passing || e.trouble == Trouble.signedOut) return false;
+      wish = null;
+      if (theirs == null) refused ??= e.detail ?? '';
+      await keep();
+      return true;
+    }
+  }
+
+  Future<void> _bring() async {
+    for (final m in _all.where((m) => m.id == null).toList()) {
+      await upload(m);
+    }
+    await store();
+    if (_all.any((m) => m.failed)) refused = '';
+    if (waiting) state = SaveState.kept;
+    await keep();
   }
 
   // ---- what the channels say ----
 
   void check() {
+    if (_gone) return;
     _checkSoon?.cancel();
     if (channels.isEmpty) {
       fits = {};
@@ -459,29 +862,97 @@ class Composer extends ChangeNotifier {
             if (versions[ch]?.format case final String format) ch: format,
         },
       });
-      if (_gone || mark != _checks) return;
+      if (mark != _checks) return;
       fits = {
         for (final a in (answer['accounts'] as List? ?? const []).cast<Json>())
           a['account_id'] as String: Fit(a),
       };
-      notifyListeners();
+      final covered = _cover();
+      if (_gone) return;
+      covered ? touch() : notifyListeners();
     } on ApiError {
       // The limits come back with the next change; writing goes on without them.
     }
   }
 
+  /// Gives the chosen cover to every channel with a setting for it. True when that changed something.
+  bool _cover() {
+    final film = first.media.where((m) => m.isVideo).firstOrNull;
+    if (film == null || (film.coverAt == null && film.photo == null)) return false;
+    var changed = false;
+    for (final ch in channels) {
+      final fit = fits[ch], values = version(ch).settings;
+      if (fit == null) continue;
+      void set(String key, Object? value) {
+        if (values[key] == value) return;
+        value == null ? values.remove(key) : values[key] = value;
+        changed = true;
+      }
+
+      for (final s in fit.settings.where((s) => ChannelSettings.applies(s, fit, values))) {
+        final key = s['key'] as String;
+        if (s['control'] == 'cover_frame') set(key, film.photo == null ? film.coverAt : null);
+        // A picture that is still on its way is set with the next check.
+        if (coverPictures.contains(key) && (film.photo == null || film.photo!.id != null)) {
+          set(key, film.photo?.id);
+        }
+      }
+    }
+    return changed;
+  }
+
   // ---- pictures and films ----
 
-  Future<void> attach(List<XFile> files) async {
-    final added = [for (final f in files) Attachment.local(f)];
-    first.media.addAll(added);
+  /// Picks from the phone move into its own folder first: the cache may be emptied any time.
+  Future<Attachment> _own(XFile file) async =>
+      Attachment.local(box == null ? file : await box!.take(key, file));
+
+  Future<void> attach(List<XFile> files, {Part? to}) async {
+    final added = [for (final f in files) await _own(f)];
+    if (_gone) return;
+    (to ?? first).media.addAll(added);
     touch(save: false);
     await Future.wait(added.map(upload));
   }
 
+  /// Another film in the place of this one.
+  Future<Attachment> replace(Attachment old, XFile file) async {
+    final fresh = await _own(file);
+    for (final p in parts) {
+      final i = p.media.indexOf(old);
+      if (i >= 0) p.media[i] = fresh;
+    }
+    touch(save: false);
+    unawaited(upload(fresh));
+    return fresh;
+  }
+
+  void coverFrame(Attachment film, int at) {
+    film
+      ..coverAt = at
+      ..photo = null;
+    _cover();
+    touch();
+  }
+
+  Future<void> coverPhoto(Attachment film, XFile file) async {
+    final photo = await _own(file);
+    film
+      ..photo = photo
+      ..coverAt = null;
+    touch(save: false);
+    await upload(photo);
+  }
+
   Future<void> upload(Attachment a) async {
     await a.send(api, workspaceId, () => _gone ? null : notifyListeners());
-    if (a.id != null && !_gone && parts.any((p) => p.media.contains(a))) touch();
+    if (_gone) return;
+    if (!_all.contains(a)) return;
+    a.id != null ? touch() : unawaited(keep());
+    if (a.waiting) {
+      _again?.cancel();
+      _again = Timer(const Duration(seconds: 20), retry);
+    }
   }
 
   void remove(Attachment a) {
@@ -491,8 +962,8 @@ class Composer extends ChangeNotifier {
     touch();
   }
 
-  void reorder(int from, int to) {
-    final media = first.media, item = media.removeAt(from);
+  void reorder(Part part, int from, int to) {
+    final media = part.media, item = media.removeAt(from);
     media.insert(to, item);
     touch();
   }
@@ -502,6 +973,8 @@ class Composer extends ChangeNotifier {
     _gone = true;
     _saveSoon?.cancel();
     _checkSoon?.cancel();
+    _again?.cancel();
+    if (_keepSoon != null) unawaited(keep());
     super.dispose();
   }
 }

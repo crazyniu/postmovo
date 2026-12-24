@@ -1,9 +1,7 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/api.dart';
 import '../../core/days.dart';
 import '../../core/session.dart';
 import '../../models/post.dart';
@@ -14,7 +12,9 @@ import '../../ui/shell.dart';
 import '../../ui/tab_header.dart';
 import '../../ui/tokens.dart';
 import '../posts/post_card.dart';
+import '../compose/kept.dart';
 import 'ideas_data.dart';
+import 'kept_idea.dart';
 
 /// Notes as loose cards in two columns. A line at the top takes a thought in one go.
 class IdeasPage extends ConsumerStatefulWidget {
@@ -43,25 +43,21 @@ class _IdeasPageState extends ConsumerState<IdeasPage> {
     if (_busy || lines.first.isEmpty) return;
     setState(() => _busy = true);
     try {
-      final workspace = await ref.read(workspaceProvider.future), api = ref.read(apiProvider);
-      final saved = await api.post(
-        '/scratchpad',
-        Idea.input(
-          workspace.id,
+      final workspace = await ref.read(workspaceProvider.future);
+      final trouble = await keepIdea(
+        ref,
+        KeptIdea(
+          key: Outbox.newKey(),
+          workspaceId: workspace.id,
           title: lines.first.trim(),
           body: lines.skip(1).join('\n').trim(),
-          mediaIds: const [],
+          group: (_group ?? '').isEmpty ? null : _group,
         ),
       );
-      if (_group case final String group when group.isNotEmpty) {
-        await placeIdea(ref, saved['id'] as String, group);
-      }
-      await HapticFeedback.lightImpact();
       _quick.clear();
-      if (mounted) FocusScope.of(context).unfocus();
-      ref.invalidate(ideasProvider);
-    } on ApiError catch (e) {
-      if (mounted) say(context, troubleText(context, e), bad: true);
+      if (!mounted) return;
+      FocusScope.of(context).unfocus();
+      tellIdea(context, trouble);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -71,10 +67,16 @@ class _IdeasPageState extends ConsumerState<IdeasPage> {
   Widget build(BuildContext context) {
     final t = context.t, state = ref.watch(ideasProvider), board = state.value;
     final group = board?.groups.where((g) => g.id == _group).firstOrNull;
+    final kept = ref.watch(keptHereProvider).where((k) => k.isIdea).toList(),
+        here = {for (final k in kept) ?k.id};
     final word = _search.text.trim().toLowerCase();
     final shown = [
+      for (final k in kept)
+        if (group == null || group.id == (k.raw['group'] ?? ''))
+          if (word.isEmpty || k.text.toLowerCase().contains(word)) Idea.ofKept(k),
       for (final idea in group?.ideas ?? board?.all ?? const <Idea>[])
-        if (word.isEmpty || idea.text.toLowerCase().contains(word)) idea,
+        if (!here.contains(idea.id))
+          if (word.isEmpty || idea.text.toLowerCase().contains(word)) idea,
     ];
     return SafeArea(
       bottom: false,
@@ -82,7 +84,9 @@ class _IdeasPageState extends ConsumerState<IdeasPage> {
         children: [
           TabHeader(
             title: t.tabIdeas,
-            sub: board == null ? null : t.savedCount(board.all.length),
+            sub: board == null
+                ? null
+                : t.savedCount(board.all.length + kept.where((k) => k.id == null).length),
             action: (board?.all.length ?? 0) < 4
                 ? null
                 : RoundButton(
@@ -145,7 +149,7 @@ class _IdeasPageState extends ConsumerState<IdeasPage> {
                     const SizedBox(height: 16),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: board == null
+                    child: board == null && kept.isEmpty
                         ? state.hasError
                               ? TroubleBox(
                                   state.error!,
@@ -158,7 +162,7 @@ class _IdeasPageState extends ConsumerState<IdeasPage> {
                             title: word.isEmpty ? t.noIdeas : t.nothingFound,
                             text: word.isEmpty ? t.noIdeasText : '',
                           )
-                        : _Columns(board: board, ideas: shown),
+                        : _Columns(board: board ?? const IdeaBoard([], [], {}), ideas: shown),
                   ),
                 ],
               ),
@@ -320,6 +324,27 @@ class _Card extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: Ty.cap.on(tinted ? c.brandText : c.ink3),
                   ),
+                  if (idea.kept case final Kept kept) ...[
+                    const SizedBox(height: 6),
+                    Row(
+                      spacing: 5,
+                      children: [
+                        PmIcon(
+                          kept.asks ? 'triangle-alert' : 'smartphone',
+                          size: 14,
+                          color: kept.asks ? c.warn : c.brandText,
+                        ),
+                        Flexible(
+                          child: Text(
+                            (kept.refused ?? '').isNotEmpty ? kept.refused! : t.onThisPhone,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: Ty.cap.on(kept.asks ? c.warn : c.brandText),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ),

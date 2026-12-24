@@ -10,6 +10,7 @@ import '../../ui/parts.dart';
 import '../../ui/tokens.dart';
 import '../posts/posts_data.dart';
 import 'compose_page.dart';
+import 'kept.dart';
 
 /// What the New button offers. Pictures come through the system's own picker, so the app never
 /// asks to see the whole photo library.
@@ -40,6 +41,8 @@ class _NewSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.c, t = context.t, drafts = ref.watch(draftsProvider).value;
+    final kept = ref.watch(keptHereProvider).where((k) => !k.isIdea).toList(),
+        there = {for (final k in kept) ?k.id};
     Widget big(
       String icon,
       String title,
@@ -132,7 +135,11 @@ class _NewSheet extends ConsumerWidget {
         PmRow(
           icon: 'clock',
           title: t.drafts,
-          sub: drafts == null ? '' : t.unfinished(drafts.length),
+          sub: drafts == null && kept.isEmpty
+              ? ''
+              : t.unfinished(
+                  kept.length + (drafts ?? const []).where((p) => !there.contains(p.id)).length,
+                ),
           onTap: () => _go(context, '/drafts'),
         ),
       ],
