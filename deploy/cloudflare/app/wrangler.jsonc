@@ -9,6 +9,7 @@
     { "pattern": "app.postmovo.com/*", "zone_name": "postmovo.com" },
     { "pattern": "go.postmovo.com/*", "zone_name": "postmovo.com" },
     { "pattern": "mcp.postmovo.com/*", "zone_name": "postmovo.com" },
+    { "pattern": "api.postmovo.com/*", "zone_name": "postmovo.com" },
   ],
   // Cloudflare answers for the web app's own files near the visitor. Everything else, including a
   // file of the previous version during a rollout, goes to the Worker and the container.
@@ -36,6 +37,8 @@
     "OPENPOST_PUBLIC_URL": "https://app.postmovo.com",
     // AI assistants connect here. The app's own /mcp keeps answering.
     "POSTMOVO_MCP_URL": "https://mcp.postmovo.com",
+    // Scripts and tools call the API here, at /v1. The app's own /api/v1 keeps answering.
+    "POSTMOVO_API_URL": "https://api.postmovo.com",
     "OPENPOST_DISABLE_REGISTRATIONS": "false",
     // Mastodon and Pixelfed return here after sign-in instead of showing a code.
     "OPENPOST_MASTODON_REDIRECT_URI": "https://app.postmovo.com/api/v1/accounts/mastodon/callback",

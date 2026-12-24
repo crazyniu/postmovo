@@ -44,7 +44,7 @@ type Config struct {
 	MCPMode                string
 	// PostMovo fork: sell plans and enforce their limits.
 	PostmovoPlans                            bool
-	PostmovoMCPURL                           string
+	PostmovoMCPURL, PostmovoAPIURL           string
 	PostmovoNetworkReview                    PostmovoNetworkReview
 	LinkSharedHost, LinkCNAME, LinkCountryDB string
 	LinkStopIssuance                         bool
@@ -363,7 +363,8 @@ func finalizeLoadedConfig(cfg *Config, encryptionKeyIDErr error) {
 	cfg.MediaSigningKey = mediaSigningKey
 	cfg.setEncryptionKeyringLoadError(mediaSigningKeyErr)
 	cfg.PostmovoPlans = loadPostmovoPlans()
-	cfg.PostmovoMCPURL = loadPostmovoMCPURL()
+	cfg.PostmovoMCPURL = loadPostmovoHost(PostmovoMCPURLEnv)
+	cfg.PostmovoAPIURL = loadPostmovoHost(PostmovoAPIURLEnv)
 	cfg.PostmovoNetworkReview = loadPostmovoNetworkReview()
 	cfg.TrustedProxyCIDRs = nil
 	for _, cidr := range strings.Split(getEnvDefault("OPENPOST_TRUSTED_PROXY_CIDRS", ""), ",") {
@@ -1070,7 +1071,7 @@ func (c *Config) validateSecurityRuntime() error {
 			return fmt.Errorf("OPENPOST_UPLOAD_URL must be an absolute http(s) origin")
 		}
 	}
-	if err := c.validatePostmovoMCPURL(); err != nil {
+	if err := c.validatePostmovoHosts(); err != nil {
 		return err
 	}
 	for _, cidr := range c.TrustedProxyCIDRs {

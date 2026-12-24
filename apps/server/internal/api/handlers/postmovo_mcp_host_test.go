@@ -36,7 +36,7 @@ func newMCPHostServer(t *testing.T) *mcpOAuthTestServer {
 	mcp.SetPublicURL(testMCPAppURL)
 	mcp.SetMCPURL(testMCPHostURL)
 	mcp.RegisterRoutes(e)
-	NewPublicDiscoveryHandler(testMCPAppURL, testMCPHostURL, "1.2.3").RegisterRoutes(e)
+	NewPublicDiscoveryHandler(testMCPAppURL, testMCPHostURL, "", "1.2.3").RegisterRoutes(e)
 	e.GET("/*", func(c echo.Context) error { return c.HTML(http.StatusOK, "the web app") })
 	srv.echo = e
 	return srv

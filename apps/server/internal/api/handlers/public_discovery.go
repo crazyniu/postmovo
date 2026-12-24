@@ -56,13 +56,15 @@ var baseMCPServerCard = mustLoadMCPServerCardBase()
 type PublicDiscoveryHandler struct {
 	publicURL     string
 	mcpURL        string
+	apiURL        string
 	serverVersion string
 }
 
-func NewPublicDiscoveryHandler(publicURL, mcpURL, serverVersion string) *PublicDiscoveryHandler {
+func NewPublicDiscoveryHandler(publicURL, mcpURL, apiURL, serverVersion string) *PublicDiscoveryHandler {
 	return &PublicDiscoveryHandler{
 		publicURL:     strings.TrimRight(strings.TrimSpace(publicURL), "/"),
 		mcpURL:        mcpURL,
+		apiURL:        apiURL,
 		serverVersion: serverCardVersion(serverVersion),
 	}
 }
@@ -86,7 +88,7 @@ func (h *PublicDiscoveryHandler) robots(c echo.Context) error {
 
 func (h *PublicDiscoveryHandler) apiCatalog(c echo.Context) error {
 	baseURL := requestBaseURL(c.Request(), h.publicURL)
-	apiURL := baseURL + "/api/v1"
+	apiURL := preferredAPIURL(baseURL, h.apiURL)
 	mcpURL := preferredMCPURL(baseURL, h.mcpURL)
 	c.Response().Header().Set(echo.HeaderContentType, apiCatalogMediaType)
 	c.Response().Header().Set("Link", `</.well-known/api-catalog>; rel="api-catalog"`)
