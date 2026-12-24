@@ -1,6 +1,6 @@
 ---
 title: Schedule posts with the API
-description: Create a post over HTTP, add it to a channel's queue, schedule it for an exact time or publish it now, upload a video to YouTube and read each result.
+description: Create a post over HTTP, add it to a channel's queue, schedule it for an exact time or publish it now, prepare a YouTube video and read each result.
 icon: Send
 ---
 
@@ -66,6 +66,8 @@ The answer has `valid` and a list of `issues`, such as text that is too long for
 ## Schedule or publish
 
 Every action takes the `revision` you last read as `expected_revision`. If the post changed in the meantime, the request answers `409` and changes nothing.
+
+A post that goes to YouTube answers `409` too: [a person approves it](/automate/data-model#youtube-needs-your-approval) in PostMovo.
 
 <Tabs group="schedule">
   <Tab title="Exact time">
@@ -145,7 +147,7 @@ curl https://api.postmovo.com/v1/publications/pub_.../renditions \
   }'
 ```
 
-`GET /accounts/{account_id}/destination-options` returns the settings a channel accepts. Read it before you send network-specific `settings`.
+`GET /accounts/{account_id}/destination-options` returns the settings a channel accepts. Read it before you send network-specific `settings`. For YouTube, use the settings in [Post a video to YouTube](#post-a-video-to-youtube).
 
 ## Post a video to YouTube
 
@@ -190,8 +192,12 @@ curl https://api.postmovo.com/v1/publications \
 `privacy` is `private`, `unlisted` or `public`. Use `short_video` as the profile for a Short.
 
   </Step>
-  <Step title="Validate, then schedule or publish.">
-    Use the requests above. A large video takes time to process on YouTube after PostMovo sends it.
+  <Step title="Check the draft, then approve it in PostMovo.">
+
+Use the `/validate` request above. The post stays a draft until a person signed in to PostMovo opens it in **Publish → Drafts**, chooses **Edit** and then **Add to Queue**, **Share now** or **Custom time**. A key cannot do this step; see [YouTube needs your approval](/automate/data-model#youtube-needs-your-approval).
+
+A large video takes time to process on YouTube after PostMovo sends it.
+
   </Step>
 </Steps>
 
@@ -204,7 +210,7 @@ curl https://api.postmovo.com/v1/publications/pub_... \
   -H "Authorization: Bearer $POSTMOVO_TOKEN"
 ```
 
-Each rendition has a `status`, the `external_url` of the published post, and `error_message` with `error_retryable` when it failed. `GET /publications/{id}/events` lists what happened in order. To be told instead of asking, [add a webhook](/automate/webhooks).
+Each rendition has a `status`, the `external_url` of the published post, and `error_message` with `error_retryable` when it failed. For YouTube, the link and YouTube's own message are left out. `GET /publications/{id}/events` lists what happened in order. To be told instead of asking, [add a webhook](/automate/webhooks).
 
 `POST /publications/{id}/retry-failed` retries the channels that failed and leaves the ones that succeeded alone.
 

@@ -84,8 +84,8 @@ post = response.json()
   <Tab title="CLI">
 
 ```sh
-postmovo post create --accounts discord-acme,mastodon-acme \\
-  --content "Version 2.4 is out. Imports now check every row before saving." \\
+postmovo post create --accounts discord-acme,mastodon-acme \
+  --content "Version 2.4 is out. Imports now check every row before saving." \
   --schedule 2026-12-28T14:00:00+01:00
 ```
 
@@ -166,6 +166,8 @@ Response (trimmed):
 ```
 
 The command-line tool creates and schedules in one command.
+
+A post that goes to YouTube answers `409`: [a person approves it](/automate/data-model#youtube-needs-your-approval) in PostMovo.
 
 See [Schedule a publication](/api-reference/posts/schedule-publication) in the API reference.
 

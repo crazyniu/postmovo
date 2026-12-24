@@ -125,18 +125,21 @@ func TestAQueuedVideoStillNeedsThePerson(t *testing.T) {
 	t.Parallel()
 	db := seedVideoPost(t)
 	ctx := t.Context()
-	batchID, _, err := publicationauth.CreateBatch(ctx, db, authorizeVideo(signedIn, videoOnYouTube))
+	batchID, receipts, err := publicationauth.CreateBatch(ctx, db, authorizeVideo(signedIn, videoOnYouTube))
 	require.NoError(t, err)
-	check := func() error {
+	require.Len(t, receipts, 1)
+	check := func(batchID string) error {
 		_, err := publicationauth.ValidateBatch(ctx, db, publicationauth.ValidateInput{
 			BatchID: batchID, PublicationID: videoPost, RenditionID: videoOnYouTube,
 			JobID: "job-" + videoOnYouTube, Action: publicationauth.ActionPublish,
 		})
 		return err
 	}
-	require.NoError(t, check())
-	_, err = db.NewUpdate().Model((*models.PublicationAuthorization)(nil)).Set("actor_origin = ?", publicationauth.OriginAPI).
-		Where("batch_id = ?", batchID).Exec(ctx)
+	require.NoError(t, check(batchID))
+	byProgram := receipts[0]
+	byProgram.ID, byProgram.BatchID = "receipt-from-before", "batch-from-before"
+	byProgram.ActorOrigin, byProgram.ActorSessionID, byProgram.ActorTokenID = publicationauth.OriginAPI, "", "token-1"
+	_, err = db.NewInsert().Model(&byProgram).Exec(ctx)
 	require.NoError(t, err)
-	require.ErrorIs(t, check(), youtubepolicy.ErrPersonRequired)
+	require.ErrorIs(t, check(byProgram.BatchID), youtubepolicy.ErrPersonRequired)
 }

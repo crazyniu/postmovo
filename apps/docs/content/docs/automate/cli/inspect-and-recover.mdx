@@ -61,7 +61,7 @@ postmovo post reply-comment <comment-id> --body "Thanks for asking."
 
 `<variant-id>` is the `id` of a channel's variant in `post view`. `hide-comment` and `delete-comment`, which needs `--confirm`, moderate a comment.
 
-The `inbox` commands read the same comments as the **Community** page of the app:
+The `inbox` commands read the same comments as the **Community** page of the app, [except YouTube's](/automate/data-model#youtube-needs-your-approval):
 
 ```sh
 postmovo inbox list --kind comment --unread --limit 50

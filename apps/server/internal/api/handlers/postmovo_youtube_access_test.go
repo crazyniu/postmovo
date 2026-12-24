@@ -52,7 +52,7 @@ func seedYouTubePost(t *testing.T, db *bun.DB, workspaceID string) {
 		&models.SocialAccount{
 			ID: youTubeChannelID, WorkspaceID: workspaceID, Platform: "youtube", AccountID: "UC-at-youtube", Slug: "youtube-wool-studio",
 			Alias: "Main channel", AccountUsername: "Wool Studio", AccountAvatarURL: "/avatars/wool-studio.jpg",
-			AccessTokenEnc: []byte("token"), IsActive: true, CreatedAt: now,
+			GrantedScopes: "https://www.googleapis.com/auth/youtube.upload", AccessTokenEnc: []byte("token"), IsActive: true, CreatedAt: now,
 		},
 		&models.MediaAttachment{
 			ID: "short", WorkspaceID: workspaceID, FilePath: "short.mp4", FileHash: "short", MimeType: "video/mp4", OriginalFilename: "short.mp4",

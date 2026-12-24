@@ -5,7 +5,7 @@ icon: Braces
 full: true
 ---
 
-One API key lets your code do what you do in the PostMovo app: save drafts, add them to a channel's queue, schedule or publish them, upload media and read the result for each channel. YouTube, Discord, Bluesky, Mastodon and [more networks](/guides/accounts) can be connected today.
+One API key lets your code do what you do in the PostMovo app: save drafts, add them to a channel's queue, schedule or publish them, upload media and read the result for each channel. YouTube, Discord, Bluesky, Mastodon and [more networks](/guides/accounts) can be connected today. A YouTube post stays a draft until [a person approves it](/automate/data-model#youtube-needs-your-approval) in PostMovo.
 
 ```sh
 curl https://api.postmovo.com/v1/workspaces \
@@ -72,8 +72,8 @@ All four use the same API, the same workspace permissions and the same [request 
   <Card
     href="/automate/api/publications#post-a-video-to-youtube"
     icon="Video"
-    title="Upload videos to YouTube"
-    description="Send the file, set the title and privacy, schedule it."
+    title="Prepare YouTube videos"
+    description="Send the file, title and privacy, then approve the draft."
   />
   <Card
     href="/automate/webhooks"

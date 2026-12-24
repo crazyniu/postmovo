@@ -4,7 +4,7 @@ description: Read stored PostMovo results through the API, with totals, changes 
 icon: ChartColumn
 ---
 
-PostMovo collects results from each network in the background. The analytics requests read what is already stored, so they are fast and never call a network. `last_synced_at` says when the numbers were last collected.
+PostMovo collects results from each network in the background. The analytics requests read what is already stored, so they are fast and never call a network. `last_synced_at` says when the numbers were last collected. YouTube's numbers are [in the app only](/automate/data-model#youtube-needs-your-approval); lists and totals here cover your other channels.
 
 ## Read a period
 
@@ -36,7 +36,7 @@ curl "https://api.postmovo.com/v1/analytics?workspace_id=ws_...&days=30" \
 
 `trends` holds what came in per day. Older posts are read every few days, so their gain is shared evenly over the days since the last reading.
 
-What each network reports differs. YouTube reports views and watch time; a Discord or Telegram post may report few or no numbers.
+What each network reports differs: a Discord or Telegram post may report few or no numbers.
 
 ## Read one post
 
@@ -51,7 +51,7 @@ curl "https://api.postmovo.com/v1/analytics/publications/pub_...?workspace_id=ws
 
 ## How often numbers are collected
 
-Every hour in a post's first hours, once a day after three days, every three days after a week and every two weeks after a month, for one year. YouTube videos have no end, X ends after a week, Pinterest after 90 days and a story after a day.
+Every hour in a post's first hours, once a day after three days, every three days after a week and every two weeks after a month, for one year. X ends after a week, Pinterest after 90 days and a story after a day.
 
 ## Export
 

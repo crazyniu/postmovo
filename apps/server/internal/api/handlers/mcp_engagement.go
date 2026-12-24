@@ -344,7 +344,7 @@ func (h *MCPHandler) getPostMetrics(ctx context.Context, userID string, args map
 		text = fmt.Sprintf("No stored analytics for post %s yet; variants report zeros until the analytics service collects provider measurements.", post.ID)
 	}
 	if hidden {
-		text += " " + youtubepolicy.ErrDataUnavailable.Error()
+		text += " " + youtubepolicy.ErrDataUnavailable.Error() + "."
 	}
 	return map[string]any{
 		"content": []mcpContent{{Type: "text", Text: text}},

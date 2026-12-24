@@ -24,6 +24,15 @@ Notifications address members without a request, so `notifications.createWithDB`
 
 `TestReviewOnlyReachableEndpointsAreListed` fails when another file uses the scoped read. `internal/api/review_only_sweep_test.go` calls every operation as a confined approver and expects 403, 404 or an entry in one of its two lists; it does not cover the Echo routes or MCP tools. Signed media links and notifications sent before the setting was turned on stay valid.
 
+## YouTube
+
+A person approves every upload to YouTube, also in a workspace that uses no approvals. A program (an API key, an AI app, the CLI, the SDK, n8n, a connected app, a self-hosted server with a cloud key) prepares drafts and gets no YouTube data. Customers read this in [YouTube needs your approval](https://postmovo.com/docs/automate/data-model#youtube-needs-your-approval).
+
+- `apps/server/internal/youtubepolicy` owns the rule and its messages. The auth middleware marks a request as a program's when it carries a key or a token instead of the person's own sign-in.
+- `publicationauth/youtube.go` refuses the receipt a program asks for, and the worker checks the receipt's origin again before it sends. Every queued write needs a receipt, so a new endpoint cannot go around it.
+- A handler that answers with YouTube data takes it out through `handlers/postmovo_youtube_access.go`. Webhooks do the same in `lifecycle` and `workspacewebhooks`.
+- A destination in `reminder` mode is not affected: the person posts it.
+
 ## Scheduling several drafts
 
 Preview and confirmation are separate requests for up to 20 posts; a preview creates nothing.

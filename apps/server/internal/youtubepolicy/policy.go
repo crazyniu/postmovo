@@ -24,9 +24,9 @@ const Label = "YouTube"
 // The answers a program gets. They are shown to people by AI apps, so they
 // say what to do instead.
 const (
-	refusedMessage = "This post goes to YouTube, so a person has to approve it: open it in PostMovo and schedule or publish it there. To edit an already scheduled post from here, cancel its schedule first."
-	dataMessage    = "YouTube comments, numbers and channel details are only available to a person signed in to PostMovo."
-	connectMessage = "A YouTube channel can only be connected by a person signed in to PostMovo."
+	refusedMessage = "This post goes to YouTube, so a person has to approve it: open it in PostMovo and schedule or publish it there. To edit an already scheduled post from here, cancel its schedule first"
+	dataMessage    = "YouTube comments, numbers and channel details are only available to a person signed in to PostMovo"
+	connectMessage = "A YouTube channel can only be connected by a person signed in to PostMovo"
 	failedMessage  = "This video did not go out on YouTube. Open the post in PostMovo to see why."
 )
 

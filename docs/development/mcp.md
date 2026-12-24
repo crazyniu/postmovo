@@ -62,6 +62,7 @@ Tools speak of posts and variants. The older names (`create_publication`, `rendi
 - **Lists.** `list_posts` and `list_media` return 20 items (at most 100), `list_post_events` 100 (at most 200), each with `has_more`, `next_cursor` and `total_count`. `list_variant_comments` returns 50 (at most 100) in the network's order.
 - **Media.** `upload_media_from_url` refuses private and local addresses. `upload_media_base64` takes 8 MiB. Larger local files use `render_local_media_upload`: its picker gets a ticket for one use within ten minutes, bound to the workspace and the person. All of them run the normal upload checks and quota.
 - **Limits.** Plans, quotas, membership and channel ownership are checked as in the web app.
+- **YouTube.** An assistant prepares drafts. Scheduling, queueing, publishing and retrying are refused with a link to the post, and YouTube data is left out. See [YouTube](approvals.md#youtube).
 - **Not offered:** connecting or disconnecting channels, bulk changes, webhook settings. An assistant sends people to the app with `get_dashboard_link`.
 
 Calls are stored in `mcp_tool_calls` with the client, the result and the duration, and shown in Settings; `GET /api/v1/mcp/activity` returns them.

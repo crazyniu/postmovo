@@ -146,10 +146,14 @@ Use `post create` with `--content-profile` for platform-specific post types and 
 
 ```sh
 postmovo post create --content-profile link_share --accounts linkedin --url https://postmovo.com --content "Launch notes"
-postmovo post create --content-profile short_video --accounts youtube,tiktok --video-title "Short title" --video-description "YouTube description" --caption "TikTok caption" --media ./short.mp4
-postmovo post create --content-profile long_video --accounts youtube --video-title "Full walkthrough" --video-description "Long-form description" --privacy private --media ./walkthrough.mp4 --schedule next-slot
+postmovo post create --content-profile short_video --accounts tiktok --caption "TikTok caption" --media ./short.mp4 --schedule next-slot
+postmovo post create --content-profile long_video --accounts youtube --video-title "Full walkthrough" --video-description "Long-form description" --privacy private --media ./walkthrough.mp4
 postmovo post schedule post_123 --at "tomorrow 9am"
 ```
+
+A YouTube post stays a draft until a person approves it in PostMovo, so make it a
+post of its own and leave out `--schedule`. See
+[YouTube needs your approval](https://postmovo.com/docs/automate/data-model#youtube-needs-your-approval).
 
 Continue the same post lifecycle without dropping to raw HTTP:
 

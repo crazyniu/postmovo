@@ -60,10 +60,10 @@ Response (trimmed):
   "status": "published",
   "renditions": [
     {
-      "social_account_id": "acc_youtube",
-      "platform": "youtube",
+      "social_account_id": "acc_mastodon",
+      "platform": "mastodon",
       "status": "published",
-      "external_url": "https://www.youtube.com/watch?v=..."
+      "external_url": "https://mastodon.social/@acme/..."
     },
     {
       "social_account_id": "acc_discord",
@@ -75,6 +75,8 @@ Response (trimmed):
   ]
 }
 ```
+
+For a YouTube video, the link and YouTube's own message are [left out](/automate/data-model#youtube-needs-your-approval).
 
 For the history in order, read its events:
 
@@ -130,9 +132,9 @@ Response (trimmed):
 [
   {
     "type": "published",
-    "platform": "youtube",
+    "platform": "mastodon",
     "status": "published",
-    "summary": "Published on YouTube",
+    "summary": "Published on Mastodon",
     "created_at": "2026-12-28T13:00:04Z"
   }
 ]

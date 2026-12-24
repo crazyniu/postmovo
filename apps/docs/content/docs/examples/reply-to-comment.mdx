@@ -67,7 +67,7 @@ Response (trimmed):
   "items": [
     {
       "id": "eng_...",
-      "platform": "youtube",
+      "platform": "mastodon",
       "author_name": "Sam",
       "body": "Does this work with CSV files?",
       "can_reply": true,
@@ -78,6 +78,8 @@ Response (trimmed):
   "next_cursor": ""
 }
 ```
+
+Comments on YouTube videos are [in the app only](/automate/data-model#youtube-needs-your-approval).
 
 ### 2. Queue a reply
 
@@ -145,7 +147,7 @@ queued = response.json()
   <Tab title="CLI">
 
 ```sh
-postmovo inbox act eng_... --action reply \\
+postmovo inbox act eng_... --action reply \
   --message "Yes, CSV and Excel files both work." --operation-id reply-eng-1
 ```
 

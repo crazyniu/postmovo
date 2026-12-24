@@ -48,6 +48,8 @@ To give a channel its own time zone, send an IANA name such as `America/New_York
 
 `channel-free-slots` covers at most six weeks. Past times are never free.
 
+A key cannot queue a post that goes to YouTube: [a person approves it](/automate/data-model#youtube-needs-your-approval) in PostMovo.
+
 ## Pause a queue
 
 `POST /accounts/{id}/queue/pause` stops a channel from publishing. Queued posts keep their order and wait. `POST /accounts/{id}/queue/resume` starts it again, and `GET /posting-schedules/queue-pauses` lists every paused queue in the workspace.

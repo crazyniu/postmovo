@@ -46,17 +46,17 @@ try {
 }
 ```
 
-| Code                           | What to do                                                        |
-| ------------------------------ | ----------------------------------------------------------------- |
-| `missing_config`               | Set the key, the workspace or `baseUrl`                           |
-| `unauthorized`                 | Replace a wrong, expired or revoked key                           |
-| `forbidden`                    | Check the key's access level and workspace                        |
-| `not_found`                    | Check the ID and the workspace                                    |
-| `conflict`                     | Read the post again and merge with its newest revision            |
-| `validation`                   | Fix the request or the issue a network reports                    |
-| `rate_limited`                 | Wait for `retryAfterMs`. See [rate limits](/automate/rate-limits) |
-| `operation_failed`             | Read the job and the post's events                                |
-| `timeout`, `network`, `server` | Read the saved post before you repeat a write                     |
+| Code                           | What to do                                                                                                                                        |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `missing_config`               | Set the key, the workspace or `baseUrl`                                                                                                           |
+| `unauthorized`                 | Replace a wrong, expired or revoked key                                                                                                           |
+| `forbidden`                    | Check the key's access level and workspace                                                                                                        |
+| `not_found`                    | Check the ID and the workspace                                                                                                                    |
+| `conflict`                     | Read the post again and merge with its newest revision, or [approve a YouTube post](/automate/data-model#youtube-needs-your-approval) in PostMovo |
+| `validation`                   | Fix the request or the issue a network reports                                                                                                    |
+| `rate_limited`                 | Wait for `retryAfterMs`. See [rate limits](/automate/rate-limits)                                                                                 |
+| `operation_failed`             | Read the job and the post's events                                                                                                                |
+| `timeout`, `network`, `server` | Read the saved post before you repeat a write                                                                                                     |
 
 Every error also carries a `disposition`: `never`, `after-delay`, `after-reconnect` or `reconcile-first`. `reconcile-first` means the request may have run, so read the saved post before you try again.
 

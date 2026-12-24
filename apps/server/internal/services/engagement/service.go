@@ -1730,6 +1730,15 @@ type StateChange struct {
 	FollowUp *bool
 }
 
+// exceptYouTubeForPrograms leaves YouTube comments as they are when a program
+// outside PostMovo asks.
+func exceptYouTubeForPrograms(ctx context.Context, query *bun.UpdateQuery) *bun.UpdateQuery {
+	if !youtubepolicy.Outside(ctx) {
+		return query
+	}
+	return query.Where("platform <> ?", youtubepolicy.Platform)
+}
+
 func (s *Service) SetEngagementState(ctx context.Context, actor Actor, workspaceID string, ids []string, change StateChange) error {
 	if err := s.authorize(ctx, workspaceID, actor, workspaceaccess.LevelEdit); err != nil {
 		return err
@@ -1750,9 +1759,7 @@ func (s *Service) SetEngagementState(ctx context.Context, actor Actor, workspace
 		}
 		query := tx.NewUpdate().Model((*models.EngagementItem)(nil)).
 			Where("workspace_id = ? AND id IN (?)", workspaceID, bun.List(ids))
-		if youtubepolicy.Outside(ctx) {
-			query = query.Where("platform <> ?", youtubepolicy.Platform)
-		}
+		query = exceptYouTubeForPrograms(ctx, query)
 		read, archived := change.Read, change.Archived
 		if read != nil {
 			if *read {

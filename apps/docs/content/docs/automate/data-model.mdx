@@ -44,4 +44,27 @@ Publishing, retries and comment replies run as jobs. The request returns a `job_
 
 ## IDs
 
-IDs are opaque strings. Store them as you receive them and never build one yourself. The `slug` of a channel, such as `youtube-acme`, is a readable name the command-line tool accepts, but the API wants the `id`.
+IDs are opaque strings. Store them as you receive them and never build one yourself. The `slug` of a channel, such as `mastodon-acme`, is a readable name the command-line tool accepts, but the API wants the `id`.
+
+## YouTube needs your approval
+
+A program prepares a YouTube post. A person signed in to PostMovo approves it by scheduling or publishing it there. YouTube's rules for API clients ask for this. A program is anything that works with a key or a token: your own code, the command-line tool, the SDK, n8n, an AI assistant or a connected app.
+
+| What a program asks for                                                  | What happens                                                                                                                         |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Create or edit a draft: title, description, privacy, media, desired time | Works.                                                                                                                               |
+| Cancel a scheduled post, or delete a post in PostMovo                    | Works.                                                                                                                               |
+| Schedule, publish, queue or retry a post, or edit a scheduled one        | Answers `409`. A draft stays a draft.                                                                                                |
+| Read comments, numbers or channel details                                | Lists and totals leave them out. A direct request, such as one comment, answers `403`.                                               |
+| Connect a YouTube channel                                                | [Connect links](/api-reference/connect-links/create-connect-link) made with a key do not offer YouTube. Asking for it answers `403`. |
+
+The `409` says what to do next:
+
+> This post goes to YouTube, so a person has to approve it: open it in PostMovo and schedule or publish it there. To edit an already scheduled post from here, cancel its schedule first
+
+To approve a post, open it in **Publish → Drafts** and choose **Edit**. Check it, then [choose when it goes out](/guides/publishing#choose-when-it-goes-out): **Add to Queue**, **Share now** or **Custom time**.
+
+- **Make YouTube a post of its own.** A post that goes to YouTube and to other channels is refused as a whole.
+- **Programs see a neutral channel.** The list of channels shows its PostMovo `id`, the platform `youtube`, the name `YouTube`, the alias you gave it and a `slug` such as `youtube-1a2b3c4d`. The channel's own name and picture, links to videos and YouTube's error messages stay in PostMovo.
+- **[Webhooks](/automate/webhooks) still report** that a YouTube post was published or failed.
+- **Versions you post yourself after a reminder** (`delivery_mode` is `reminder`) are not affected.

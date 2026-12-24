@@ -454,7 +454,7 @@ func mcpRetryFailedVariantsTool() mcpOperationDefinition {
 	return mcpOperationDescriptor(map[string]any{
 		"name":        mcpToolRetryFailed,
 		"title":       "Retry failed variants",
-		"description": "Queue one retry batch for the remaining safely retryable failed destination variants. Returns the post state and durable retry job ID.",
+		"description": "Queue one retry batch for the remaining safely retryable failed destination variants. Returns the post state and durable retry job ID." + mcpYouTubeSendRule,
 		"inputSchema": map[string]any{
 			"type": "object",
 			"properties": map[string]any{
@@ -481,7 +481,7 @@ func mcpRetryVariantTool() mcpOperationDefinition {
 	return mcpOperationDescriptor(map[string]any{
 		"name":        mcpToolRetryOne,
 		"title":       "Retry variant",
-		"description": "Queue a retry for one failed destination variant with a confirmed safe delivery outcome. Returns the post state and durable retry job ID.",
+		"description": "Queue a retry for one failed destination variant with a confirmed safe delivery outcome. Returns the post state and durable retry job ID." + mcpYouTubeSendRule,
 		"inputSchema": map[string]any{
 			"type": "object",
 			"properties": map[string]any{

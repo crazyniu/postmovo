@@ -11,7 +11,7 @@ icon: Plug
 
 </BeforeYouStart>
 
-PostMovo's MCP server gives an assistant the same things you do in the app: read channels, posts, queues, comments and results, and, with full access, write drafts, upload media, schedule, publish and reply. Every call is checked against your own access to the workspace.
+PostMovo's MCP server gives an assistant the same things you do in the app: read channels, posts, queues, comments and results, and, with full access, write drafts, upload media, schedule, publish and reply. Every call is checked against your own access to the workspace. YouTube is different: the assistant prepares a draft, and [you approve it](/automate/data-model#youtube-needs-your-approval) in PostMovo.
 
 ## Choose an endpoint
 
@@ -94,7 +94,7 @@ Before anything goes out, check the workspace, channels, text, media and time. A
 
 ### Connect without OAuth
 
-If a client can only send a fixed header, create an API key in **Settings → API** with **CLI and automation** access and send it as `Authorization: Bearer <key>`. That key can do everything you can, so store it in the client's secret settings or an environment variable, never in a chat or a committed file. See [API keys](/automate/authentication).
+If a client can only send a fixed header, create an API key in **Settings → API** with **CLI and automation** access and send it as `Authorization: Bearer <key>`. That key can do almost everything you can, so store it in the client's secret settings or an environment variable, never in a chat or a committed file. See [API keys](/automate/authentication).
 
 ## See and remove connections
 

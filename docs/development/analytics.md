@@ -57,7 +57,7 @@ The sweep uniqueness rule applies to pending sweeps. A running sweep can queue i
 
 ## API and UI
 
-`GET /api/v1/analytics` reads stored data only. The account, sort, range, and offset are bound into the opaque next cursor. It returns flat content references for publications, metric metadata, and totals and trends calculated before content pagination. Account growth remains explicitly account-wide. Page reads never call a provider.
+`GET /api/v1/analytics` reads stored data only. The account, sort, range, and offset are bound into the opaque next cursor. It returns flat content references for publications, metric metadata, and totals and trends calculated before content pagination. Account growth remains explicitly account-wide. Page reads never call a provider. A program gets no YouTube numbers: `analytics/postmovo_youtube.go` narrows the channels to the others (see [YouTube](approvals.md#youtube)).
 
 `GET /api/v1/analytics/publications/{id}` answers for one post: every destination it went out on, also those without numbers and those the network no longer has, how its views grew, and whether a read is under way. The post's details in the app use it.
 
