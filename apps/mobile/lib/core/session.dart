@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
@@ -53,13 +55,11 @@ class SessionNotifier extends Notifier<Session> {
     state = Session(state.state, token: state.token, workspaceId: id);
   }
 
-  /// Ends the session here and on the server.
+  /// Ends the session here at once, and on the server as soon as it answers.
   Future<void> signOut() async {
-    try {
-      await ref.read(apiProvider).post('/auth/logout');
-    } on ApiError {
-      // Without a connection the phone still forgets the account.
-    }
+    // Not the shared one: it depends on this session.
+    final last = Api(token: state.token, onSignedOut: () {});
+    unawaited(last.post('/auth/logout').then<void>((_) {}, onError: (_) {}));
     await drop();
   }
 
